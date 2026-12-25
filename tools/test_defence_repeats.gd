@@ -68,8 +68,11 @@ func _reveal(size: int) -> void:
 	var defs1: Array = _defences(listener)
 	check(first.moves == ["reveal"] and defs1.size() == 1 and defs1[0].effects.is_empty(), "a first gift defence records one receipt-only defence entry")
 	var w1: float = defs1[0].weight
-	var once = listener.suspicion.duplicate(true)
 	w.day += 1
+	# A new day ages what the listener holds (attention; the acting layer, Michael, Dec 15), so the
+	# comparison starts from the new day's own refresh: what's checked is that the repeat adds nothing.
+	Mind.refresh_beliefs(w, listener, " (new day)")
+	var once = listener.suspicion.duplicate(true)
 	Mind.defend_self(w, d, accuser.id, spoken)
 	check(listener.suspicion == once and _defences(listener).size() == 1 and is_equal_approx(_defences(listener)[0].weight, w1), "repeating the same gift explanation tomorrow adds no second discount or weight")
 	# Lowering trust while re-defending cannot overwrite a stronger prior hearing weight.
@@ -104,8 +107,11 @@ func _challenges(size: int) -> void:
 	d.suspicion[source.id] = 0.2
 	var first = Mind.defend_self(w, d, source.id)
 	check("pair_other" in first.moves and not ("lying" in first.moves) and not ("misled" in first.moves), "suspecting the other more, a named pair gets the rival explanation only")
-	var once = observer.suspicion.duplicate(true)
 	w.day += 1
+	# A new day ages what the listener holds (attention; the acting layer, Michael, Dec 15), so the
+	# comparison starts from the new day's own refresh: what's checked is that the repeat adds nothing.
+	Mind.refresh_beliefs(w, observer, " (new day)")
+	var once = observer.suspicion.duplicate(true)
 	Mind.defend_self(w, d, source.id)
 	check(observer.suspicion == once and _defences(observer).size() == 1, "the same rival does not stack on the next day")
 	var g2 = _game(size)
@@ -128,8 +134,11 @@ func _challenges(size: int) -> void:
 	d2.suspicion[source2.id] = 0.5
 	var second = Mind.defend_self(w2, d2, source2.id)
 	check("lying" in second.moves and not ("pair_other" in second.moves), "trusting the other more, a confident nominee says the reading is a lie, and only that")
-	var once2 = observer2.suspicion.duplicate(true)
 	w2.day += 1
+	# A new day ages what the listener holds (attention; the acting layer, Michael, Dec 15), so the
+	# comparison starts from the new day's own refresh: what's checked is that the repeat adds nothing.
+	Mind.refresh_beliefs(w2, observer2, " (new day)")
+	var once2 = observer2.suspicion.duplicate(true)
 	Mind.defend_self(w2, d2, source2.id)
 	check(observer2.suspicion == once2 and _defences(observer2).size() == 1, "the same challenge does not stack on the next day")
 	var challenges = _defences(observer2).filter(func(entry): return entry.meta.scope.type == "challenge")

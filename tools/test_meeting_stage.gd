@@ -43,6 +43,7 @@ func _run() -> void:
 	await process_frame
 	_test_portraits(scene)
 	await _test_stage()
+	await _test_block_panel()
 	await _test_meeting(scene)
 	print("Meeting stage: %d checks, %d failures" % [_checks, _fails])
 	scene.queue_free()
@@ -58,6 +59,15 @@ func _test_portraits(scene) -> void:
 	_check(same, "the stage and the day conversation share one set of portraits")
 	_check(VNPortraits.texture("isolde", "nonsense") == VNPortraits.texture("isolde", "neutral"), "an unknown expression falls back to neutral")
 
+
+## Who's on the block, set before the section joins the tree (a new meeting): the portrait still shows.
+func _test_block_panel() -> void:
+	var panel = preload("res://ui/block_panel.gd").new()
+	panel.show_block("isolde", "Isolde", 3)
+	root.add_child(panel)
+	await process_frame
+	_check(panel.face.photo.size.x > 30.0 and panel.face.photo.texture != null, "the portrait is laid out at once (%s)" % panel.face.photo.size)
+	panel.queue_free()
 
 func _test_stage() -> void:
 	var holder = Control.new()
@@ -157,18 +167,74 @@ func _test_meeting(scene) -> void:
 	scene._run("vote no")
 	var res: Dictionary = g.w.meeting["results"].back()
 	_check(mv.stage_busy() == (not mv._deferred.is_empty()) and mv.animating(), "the vote waits for the speakers before it, and counts as animating")
+	# Playtest 58715 (Codex on #1167): through the ordinary command, the ballot's result waits for
+	# the count: the sidebar's new tally card (and its pin) is held while the hands go round.
+	_check(mv.counting() and scene._side_after_count, "the sidebar holds the tally card while the count runs")
 	mv.finish()
 	_check(not mv.animating() and mv._target.size() == res["order"].size(), "finishing skips to the full count")
 	_check(mv._after_count.is_empty(), "what was said after the tally comes forward once the count is done")
 	mv.stage.clear()
+	if mv.stage.busy() or scene._side_after_count:
+		mv.settled.emit()   # what follows the count, heard out
+	_check(not scene._side_after_count, "once the count and what follows it are done, the sidebar catches up")
 	# Synthetic: a vote waiting on the stage starts the moment the stage clears.
+	# Who's on the block (Michael, Dec 22) changes only once the count that put them there is done.
+	var panel = mv.block_panel
+	var was_block: String = g.w.meeting["block"]
+	var was_count: int = g.w.meeting["block_count"]
+	g.w.meeting["block"] = ""
+	g.w.meeting["block_count"] = 0
+	mv.refresh()
+	_check(panel.person_name == "Nobody" and panel.note == "" and not panel.face.visible, "nobody's on the block: an empty ring")
+	await process_frame
+	await process_frame
+	_check(panel.is_visible_in_tree() and mv._tally_rect(mv._tally_height()).encloses(Rect2(panel.position, panel.size)), "in the circle it's in the bar underneath")
+	_check(not "On the block" in mv._tally_text(), "whose text no longer says it")
+	g.w.meeting["block"] = t.id
+	g.w.meeting["block_count"] = 6
 	mv._seen_results = 0
 	mv.stage.push([_speech(t.id, t.name, "Spare me.")])
 	mv.refresh()
+	_check(panel.person_name == "Nobody", "a vote still to be counted doesn't show in the section")
+	_check(mv.stage.status_pill.get_global_rect().grow(2.0).encloses(Rect2(panel.global_position, panel.size)), "while someone speaks it's in the bar above (%s in %s)" % [Rect2(panel.global_position, panel.size), mv.stage.status_pill.get_global_rect()])
 	_check(not mv._deferred.is_empty() and mv._t < 0.0, "a vote doesn't count over a speaker")
 	mv.stage.clear()
 	_check(mv._deferred.is_empty() and mv._t >= 0.0, "the hand starts once the stage clears")
+	_check(panel.person_name == "Nobody", "nor while the hands go round")
 	mv.finish()
+	_check(panel.person_id == t.id and panel.person_name == t.name and panel.note == "6 votes" and panel.face.visible and panel.face.photo.size.x > 20.0, "then it does, with their portrait and votes (%s, %s)" % [panel.person_name, panel.note])
+	g.w.meeting["block"] = ""
+	mv.refresh()
+	_check(panel.person_name == "Nobody" and panel.note == "tied at 6", "a tie clears it, and says so")
+	# What the vote needs has its own line, and the speech starts under it.
+	g.w.meeting["block"] = t.id
+	g.w.meeting["pending"] = {"by": other.id, "nominee": g.w.living()[1].id}
+	mv.stage.push([_speech(t.id, t.name, "Spare me.")])
+	await process_frame
+	await process_frame
+	var bar: Rect2 = mv.stage.status_pill.get_global_rect()
+	_check(mv.stage.votes_line.visible and bar.grow(2.0).encloses(mv.stage.votes_line.get_global_rect()) and mv.stage.bubble.get_global_rect().position.y >= bar.end.y, "the votes needed fit in the bar, over the speech (%s, %s, %s, %s)" % [mv.stage.votes_line.visible, mv.stage.votes_line.get_global_rect(), bar, mv.stage.bubble.get_global_rect()])
+	# A narrow view (a larger UI scale): one line across the bar, whoever it is, clear of the rest.
+	var usual: float = mv.stage.size.x
+	for wide in [780.0, 620.0, 520.0]:
+		mv.stage.set_anchors_preset(Control.PRESET_TOP_LEFT)
+		mv.stage.size = Vector2(wide, 420.0)
+		panel.show_block(t.id, "Bartholomew", 10)
+		mv._place_block()
+		var shown: float = panel.face.position.x + (panel._row_width()) * panel._fit()
+		_check(mv.stage.narrow() and panel.one_line and shown <= panel.size.x and panel._row_left() > 0.0, "at %d wide it's one line that fits (%.0f of %.0f)" % [int(wide), shown, panel.size.x])
+		_check(mv.stage.bubble.size.y > 100.0 and mv.stage.status_pill.get_rect().end.y <= mv.stage.bubble.position.y, "with room left for the speech (%.0f)" % mv.stage.bubble.size.y)
+	mv.stage.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	mv._place_block()
+	_check(is_equal_approx(mv.stage.size.x, usual) and panel.one_line == mv.stage.narrow(), "and it goes back")
+	await process_frame
+	_check(mv.stage.votes_line.get_visible_line_count() == mv.stage.votes_line.get_line_count(), "and every line of them shows (%d of %d)" % [mv.stage.votes_line.get_visible_line_count(), mv.stage.votes_line.get_line_count()])
+	_check(not mv.stage.votes_line.get_global_rect().intersects(Rect2(panel.global_position, panel.size).grow(-2.0)), "clear of who's on the block")
+	g.w.meeting["pending"] = {}
+	mv.stage.clear()
+	g.w.meeting["block"] = was_block
+	g.w.meeting["block_count"] = was_count
+	mv.refresh()
 	# Close the meeting: whatever the gallows says keeps the circle up until it's heard.
 	for i in range(60):
 		if g.state not in ["meeting", "nomination"]:

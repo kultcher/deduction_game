@@ -168,7 +168,7 @@ func _daily_ask_rate() -> void:
 			tries += 1
 			asks += int(not VigilSuspect.ask(w, n).is_empty())
 	var rate: float = float(asks) / maxf(1.0, float(tries))
-	_check(tries >= 120 and rate > 0.12 and rate < 0.38, "a trusting NPC with a suspect asks on about a quarter of days (%d of %d)" % [asks, tries])
+	_check(tries >= 120 and rate > 0.04 and rate < 0.22, "a trusting NPC with a suspect asks on about one day in eight (%d of %d; Michael, Dec 12)" % [asks, tries])
 	var w3 = _game(9200).w
 	var p3 = _pair(w3)
 	var n3 = p3[0]
@@ -241,7 +241,7 @@ func _offer_flow() -> void:
 	g2.command("yes")
 	var b2: float = n2.trust
 	_settle(g2, t2.home_block)
-	_check(absf((n2.trust - b2) - Tuning.Trust.PROMISE_KEPT_BONUS) < 0.001, "kept, the usual kept-promise trust")
+	_check(absf((n2.trust - b2) - Tuning.Trust.LOOKOUT_KEPT_BONUS) < 0.001, "kept, the smaller Lookout rapport (Michael, Dec 12; %.3f)" % (n2.trust - b2))
 	# Said no.
 	var g3 = _game(9250)
 	var p3 = _pair(g3.w)
@@ -285,6 +285,21 @@ func _scripted_ask() -> void:
 	_talk_to(g2, n2)
 	GameConversation._maybe_lookout_ask(g2, n2)
 	_check(g2.pending_request.is_empty(), "and only on its day")
+	# One NPC-initiated ask a conversation (Michael, Dec 16 and 17; Codex on #1073): one that has
+	# already asked the player its question doesn't ask for a lookout too, even a scripted one. The
+	# deal is any with two living good townsfolk, found with tools/fixture_seeds.gd (Codex on #1085).
+	var found4: Dictionary = FixtureSeeds.search_deal(func(gg): return {"ok": true} if gg.w.living_good().size() >= 2 else {}, 10)
+	if found4.is_empty():
+		_check(false, "a deal with two good townsfolk")
+	else:
+		var g4 = found4.g
+		var n4 = g4.w.living_good()[0]
+		g4.w.scripted = {"lookouts": [{"day": g4.w.day, "asker": n4.id, "suspect": g4.w.living_good()[1].id}]}
+		_talk_to(g4, n4)
+		g4.talk_npc_asked = true
+		GameConversation._maybe_lookout_ask(g4, n4)
+		_check(g4.pending_request.is_empty(), "an NPC that already asked its question this talk doesn't ask for a lookout too")
+		_terms_are_not_an_ask(found4.seed if found4.has("seed") else -1)
 	# Any deal with two living good townsfolk will do: found with tools/fixture_seeds.gd, and the
 	# talk is run until its questions are spent, whatever each question costs (Codex on #876).
 	var found: Dictionary = FixtureSeeds.search_deal(func(gg): return {"ok": true} if gg.w.living_good().size() >= 2 else {}, 10)
@@ -435,3 +450,44 @@ func _evil_ask_deterministic_and_logged() -> void:
 	var has_lie: bool = added.any(func(x): return x["type"] == "think" and x["actor"] == e.id and bool(x["data"].get("lie", false)) and "Lookout ask" in x["reason"])
 	var ask_lie: bool = added.any(func(x): return x["type"] == "think" and x["data"].get("topic", "") == "lookout_ask" and x["actor"] == e.id and bool(x["data"].get("lie", false)))
 	_check(has_lie and ask_lie and req.get("suspect", "") == sg.id, "evil Lookout scapegoat/bluff-reason ask logs a lie with its reason")
+
+
+## "Yes" to setting terms on a disclosure (confidence_request) only; every other draw passes through
+## (Codex on #1085).
+func _always(_day, _phase, _id, topic, _target, _event, draw, _count):
+	return 0.0 if topic == "confidence_request" else draw
+
+## The terms an NPC sets on a disclosure the player asked for aren't its ask (Michael, Dec 17; Codex
+## on #1085): after a confidence request, an end-of-talk lookout can still come up. The player asks
+## for a gift a good soul holds back on, and the draw for setting terms is steered to "yes" (#1016).
+func _terms_are_not_an_ask(_sd: int) -> void:
+	var found: Dictionary = FixtureSeeds.search_deal(func(gg): return {"ok": true} if gg.w.living_good().size() >= 2 else {}, 10)
+	if found.is_empty():
+		_check(false, "a deal with two good townsfolk for the terms case")
+		return
+	var g = found.g
+	var w = g.w
+	w.decision_draw_override = Callable(self, "_always")
+	var asker = null
+	for n in w.living_good():
+		if n.claim_public or n == w.living_good()[-1]:
+			continue
+		n.trust = 0.45
+		n.max_tier = 0
+		_talk_to(g, n)
+		g.command("ask gift")
+		if g.pending_request.get("kind", "") == "confidence":
+			asker = n
+			break
+	w.decision_draw_override = Callable()
+	_check(asker != null, "a townsperson asked for their gift sets terms (keep it quiet)")
+	if asker == null:
+		return
+	_check(not g.talk_npc_asked, "setting terms on a disclosure doesn't use up the NPC's one ask")
+	g.command("yes")
+	var t = w.living_good()[-1]
+	w.scripted = {"lookouts": [{"day": w.day, "asker": asker.id, "suspect": t.id, "when": "end"}]}
+	g.pending_request = {}
+	GameConversation._maybe_lookout_ask(g, asker, "end")
+	_check(g.pending_request.get("kind", "") == "lookout", "so an end-of-talk lookout can still come up after it")
+

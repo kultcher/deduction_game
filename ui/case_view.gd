@@ -18,6 +18,7 @@ const EvidenceContext = preload("res://ui/evidence_context.gd")
 const Metrics = preload("res://game/case_metrics.gd")
 const CaseState = preload("res://ui/case_state.gd")
 const UITheme = preload("res://ui/theme.gd")
+const TermDefs = preload("res://ui/term_defs.gd")
 const CardModel = preload("res://game/card_model.gd")
 const BoardView = preload("res://ui/board_view.gd")
 const DeductionTray = preload("res://ui/deduction_tray.gd")
@@ -61,9 +62,11 @@ var theory_label: Label
 var conf_opt: OptionButton:
 	get: return profile.conf_opt
 var hidden_check: CheckBox
+var staged_elsewhere: Array = []   # and those only in another of its tabs
 var staged: Array = []        # board cards currently in the Case Workshop (marked on the board)
 var workshop                  # ui/workshop_drawer.gd
 var trace_solver              # ui/trace_solver_panel.gd
+var circumstantial           # ui/circumstantial_panel.gd
 var location_solver           # ui/location_solver_panel.gd
 var workshop_execute: Callable  # runs a workshop command through the main screen
 var canvas: Control
@@ -128,6 +131,7 @@ func build(font: Font) -> void:
 		b.toggle_mode = true
 		b.add_theme_font_size_override("font_size", 20)
 		b.set_meta("view", v)
+		b.tooltip_text = TermDefs.TIPS["view_" + v]
 		view_tabs.append(b)
 	var controls = HBoxContainer.new()
 	controls.add_theme_constant_override("separation", 18)
@@ -152,6 +156,7 @@ func build(font: Font) -> void:
 	match_opt.tooltip_text = "Any: match any selected filter. All: match each selected filter group. Applies to both cards and the grid."
 	hidden_check = CheckBox.new()
 	hidden_check.text = "Show hidden"
+	hidden_check.tooltip_text = TermDefs.TIPS.show_hidden
 	hidden_check.toggled.connect(func(on):
 		g.show_hidden = on
 		_refresh_cards()
@@ -175,16 +180,16 @@ func build(font: Font) -> void:
 	var navigation = HBoxContainer.new()
 	navigation.alignment = BoxContainer.ALIGNMENT_END
 	controls.add_child(navigation)
-	_btn(navigation, "◀", func(): _goto_day(board.day_in_view() - 1))
+	_btn(navigation, "◀", func(): _goto_day(board.day_in_view() - 1)).tooltip_text = TermDefs.TIPS.day_before
 	day_label = Label.new()
 	day_label.custom_minimum_size.x = 82
 	day_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	day_label.add_theme_color_override("font_color", UITheme.color("accent"))
 	navigation.add_child(day_label)
-	_btn(navigation, "▶", func(): _goto_day(board.day_in_view() + 1))
-	_btn(navigation, "Fit day", func(): _goto_day(board.day_in_view()))
-	_btn(navigation, "Fit selection", func(): board.fit_selection())
-	_btn(navigation, "Whole case", func(): board.fit_all())
+	_btn(navigation, "▶", func(): _goto_day(board.day_in_view() + 1)).tooltip_text = TermDefs.TIPS.day_after
+	_btn(navigation, "Fit day", func(): _goto_day(board.day_in_view())).tooltip_text = TermDefs.TIPS.fit_day
+	_btn(navigation, "Fit selection", func(): board.fit_selection()).tooltip_text = TermDefs.TIPS.fit_selection
+	_btn(navigation, "Whole case", func(): board.fit_all()).tooltip_text = TermDefs.TIPS.whole_case
 	canvas = Control.new()
 	canvas.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	canvas.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -216,9 +221,10 @@ func build(font: Font) -> void:
 		var key: String = entry[0]
 		var toggle = _btn(dock, entry[1], func(): set_panel_open(key, not panels[key].visible))
 		toggle.toggle_mode = true
+		toggle.tooltip_text = TermDefs.TIPS["dock_" + key]
 		panel_buttons[key] = toggle
 	_btn(dock, "Notes", func(): notes_requested.emit())
-	_btn(dock, "Roles", func(): roles_requested.emit())
+	_btn(dock, "Roles", func(): roles_requested.emit()).tooltip_text = TermDefs.TIPS.roles
 	card_menu = PopupMenu.new()
 	card_menu.id_pressed.connect(_on_card_action)
 	add_child(card_menu)
@@ -306,12 +312,26 @@ func build(font: Font) -> void:
 	trace_solver.commit_requested.connect(func(sel_map: Dictionary):
 		open_workshop_trace_chain(sel_map))
 	traces_panel.content.add_child(trace_solver)
+	# Tall enough to show its buttons without scrolling (Michael, Dec 22; playtests 84166 and 38229).
+	traces_panel.content.minimum_size_changed.connect(traces_panel.fit_contents)
+	traces_panel.visibility_changed.connect(traces_panel.fit_contents)
 	workshop.trace_solver_requested.connect(func(sel_map: Dictionary):
 		if not sel_map.is_empty():
 			trace_solver.set_selection(sel_map)
 		else:
 			trace_solver.refresh()
 		set_panel_open("traces", true))
+	var circ_panel = _make_panel("circumstantial", "Circumstantial Evidence", Vector2(900, 700))
+	circumstantial = preload("res://ui/circumstantial_panel.gd").new()
+	circumstantial.commit_requested.connect(func(who: String, toward: String, ids: Array):
+		visible = true
+		workshop.open(0.5)
+		workshop.add_circumstantial_set(who, toward, ids)
+		_refresh_staged())
+	circ_panel.content.add_child(circumstantial)
+	workshop.circumstantial_requested.connect(func(who: String, toward: String, ids: Array):
+		circumstantial.open_on(who if who != "" else circumstantial.person, toward, ids)
+		set_panel_open("circumstantial", true))
 	var where_panel = _make_panel("whereabouts", "Whereabouts", Vector2(900, 600))
 	location_solver = LocationSolverPanel.new()
 	location_solver.person_clicked.connect(func(pid: String):
@@ -335,7 +355,8 @@ func _make_panel(key: String, title: String, initial_size: Vector2):
 	panel.size = initial_size
 	panel.set_meta("initial_size", initial_size)
 	panels[key] = panel
-	panel.visibility_changed.connect(func(): panel_buttons[key].set_pressed_no_signal(panel.visible))
+	if panel_buttons.has(key):   # the Circumstantial panel opens from the Workshop alone
+		panel.visibility_changed.connect(func(): panel_buttons[key].set_pressed_no_signal(panel.visible))
 	return panel
 
 func set_panel_open(key: String, on: bool) -> void:
@@ -454,6 +475,8 @@ func _layout_panels() -> void:
 	if not _panels_placed:
 		panels["cards"].move_to(Vector2(8, 8))
 		panels["profile"].move_to(Vector2(canvas.size.x - panels["profile"].size.x - 8, 8))
+		if panels.has("circumstantial"):
+			panels["circumstantial"].move_to(Vector2(8, 8))   # beside the Workshop, not over it
 		if panels.has("traces"):
 			panels["traces"].move_to(Vector2(maxf(16.0, (canvas.size.x - panels["traces"].size.x) * 0.5), 24.0))
 		if panels.has("whereabouts"):
@@ -520,6 +543,7 @@ func set_game(game) -> void:
 	profile.setup(g, state)
 	trace_solver.set_game(g)
 	location_solver.set_game(g)
+	circumstantial.set_game(g)
 	workshop.collapse()
 	workshop.set_game(g)
 	_fill_kinds()
@@ -542,6 +566,8 @@ func refresh() -> void:
 		trace_solver.refresh()
 	if location_solver != null and panels.has("whereabouts") and panels["whereabouts"].visible:
 		location_solver.refresh()
+	if circumstantial != null and panels["circumstantial"].visible:
+		circumstantial.refresh()
 	if visible:
 		workshop.refresh()
 	_refresh_staged()
@@ -583,6 +609,7 @@ func _meta(o: OptionButton) -> String:
 func _multi(parent: Node, title: String, store: Dictionary) -> MenuButton:
 	var mb = MenuButton.new()
 	mb.text = title + " ▾"
+	mb.tooltip_text = TermDefs.TIPS["filter_" + title.to_lower()]
 	mb.flat = false
 	var pm: PopupMenu = mb.get_popup()
 	pm.hide_on_checkable_item_selection = false
@@ -599,7 +626,7 @@ func _store(title: String) -> Dictionary:
 func _fill_kinds() -> void:
 	var kp: PopupMenu = kind_menu.get_popup()
 	kp.clear()
-	for k in CardModel.VIEW_KINDS[state.view]:
+	for k in CardModel.VIEW_KINDS[state.view].filter(func(x): return not CardModel.FILED_UNDER.has(x)):
 		kp.add_check_item(k)
 		kp.set_item_metadata(kp.item_count - 1, k)
 	_fill_kinds_view = state.view
@@ -668,7 +695,7 @@ func _refresh_cards() -> void:
 		if state.view != "all" and c["kind"] != "deduction" and first_evidence:
 			first_evidence = false
 			card_list.add_header("── %s ──" % CardModel.VIEW_NAMES[state.view], UITheme.color("muted"))
-		var line = ("[hidden] " if c.get("hidden", false) else "") + CardList.line_for(c)
+		var line = ("[hidden] " if c.get("hidden", false) else "") + CardList.line_for(c, g.w)
 		if g.debug_overlay:
 			var dbg: String = g.debug_card_text(c)
 			if dbg != "":
@@ -758,7 +785,9 @@ func add_to_workshop(num: int) -> void:
 func open_workshop(num: int = 0) -> void:
 	visible = true
 	workshop.open(0.5)
-	if num > 0:
+	if num > 0 and num <= g.board.size() and g.board[num - 1].has("workshop_case"):
+		workshop.editor.tabs.open_filed(num)   # "Update case #4 in the Workshop first"
+	elif num > 0:
 		add_to_workshop(num)
 
 func open_workshop_profile(person_id: String, facet: String = "home_work") -> void:
@@ -775,7 +804,7 @@ func open_workshop_trace_chain(selected_by_night: Dictionary) -> String:
 	var node_id: String = workshop.add_trace_chain(selected_by_night)
 	_refresh_staged()
 	if node_id != "":
-		status_label.text = "Committed Trace Chain (%d night%s) to the Case Workshop." % [selected_by_night.size(), "" if selected_by_night.size() == 1 else "s"]
+		status_label.text = "Added a Trace Chain card to the Case Workshop."
 	return node_id
 
 func open_workshop_whereabouts(question: Dictionary) -> String:
@@ -784,7 +813,7 @@ func open_workshop_whereabouts(question: Dictionary) -> String:
 	var node_id: String = workshop.add_whereabouts(question)
 	_refresh_staged()
 	if node_id != "":
-		status_label.text = "Committed a Whereabouts card to the Case Workshop."
+		status_label.text = "Added a Whereabouts card to the Case Workshop."
 	else:
 		status_label.text = "Nothing recorded for that day yet: watch a block or hear where people were first."
 	return node_id
@@ -792,8 +821,10 @@ func open_workshop_whereabouts(question: Dictionary) -> String:
 func _refresh_staged() -> void:
 	if workshop == null or workshop.editor == null or g == null:
 		staged = []
+		staged_elsewhere = []
 	else:
 		staged = workshop.editor.board_numbers()
+		staged_elsewhere = workshop.editor.other_numbers()
 	if board != null:
 		board.queue_redraw()
 

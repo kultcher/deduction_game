@@ -11,6 +11,8 @@ placeholder.
 - **Notes from the talk:** Claude's analysis and suggested versions. Michael hasn't ruled on
   these unless his notes say so.
 
+Eight later pitches, one from each lead, are in [role_pitches_dec21.md](role_pitches_dec21.md).
+
 Section 7 has the ideas of Claude's that Michael flagged, and section 8 the principles that
 came out of the talk.
 
@@ -427,7 +429,7 @@ came out of the talk.
   flavour, and potentially an upside if it kills a minion. If that's too harmful to evil,
   the limit could be "any evil", though that feels forced.
 - **Notes from the talk:** three structural problems:
-  1. **A second killer.** The judge assumes the Demon makes every kill (the Brute stays
+  1. **A second killer.** The judge assumes the Demon makes every kill (the Maniac stays
      experimental for this reason). The Vigilante's traces would need a second killer
      modelled. The main blocker.
   2. **Good would have to lie** to hide a murder, which the model doesn't handle.
@@ -498,7 +500,7 @@ came out of the talk.
   - Detaining a suspected Hexer means nobody dies that night: a fair test of one Demon.
   - **Holding overnight instead:** a guaranteed alibi; to avoid solving the case, a living
     minion makes the kill in the Demon's place. Costly: the solver would need a minion
-    killer, as with the Brute.
+    killer, as with the Maniac.
   - **A minion version runs into the Breathstealer's problem:** an effect evil can only aim
     at good proves its target good. It would need to be able to detain a teammate, or a good
     Constable on the same script, or detention that looks like the town's own law.
@@ -571,7 +573,8 @@ Claude-Seneschal's notes on the brainstorm, not decisions:
 - **The Inquirer and the Reporter** should wait for NPC questions
   ([npc_questions.md](npc_questions.md)).
 - **Siren option A** ties to the claimed-home-gift rule (a home gift seen out at night as moderate
-  evidence; Michael, Dec 11).
+  evidence; Michael, Dec 11). *Vicar's note: that extra weight was dropped on Dec 12, since the
+  movement model already weighs a believed claim.*
 - **An early check by Quill on the judge's cost:** the Doubleganger, the Vigilante, the counting
   Frail, the Copycat and the Entwined.
 - **The hidden burden slot** is contested: several burdens here (the Doubleganger, Magnet) compete

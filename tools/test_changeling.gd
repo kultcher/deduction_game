@@ -57,7 +57,7 @@ func _borrowed_face() -> void:
 	n.claim_public = false
 	n.secret_mod = ""
 	# Sure to volunteer what it saw.
-	n.traits.gossip = 1.0
+	n.traits.discretion = 0.0
 	n.traits.confidence = 1.0
 	# The town knows their gift, one that stays at home.
 	v.claimed_role = v.role
@@ -242,6 +242,7 @@ func _sim() -> void:
 	check(ScriptDef.status_of("changeling") == "ready" and "changeling" in ScriptDef.default_minions(), "it is on the Default script")
 	var faces: Dictionary = {}
 	var named_self: int = 0
+	var self_off_home: int = 0
 	var face_seen: int = 0
 	var off_face: int = 0
 	var vigil_block: String = cl.home_block
@@ -264,17 +265,44 @@ func _sim() -> void:
 					continue
 				if b.who == cl.id:
 					named_self += 1
-				if b.who == w.changeling_face:
+					if str(b.get("block", "")) != cl.home_block:
+						self_off_home += 1
+				if b.who == w.changeling_face and str(b.get("block", "")) != cl.home_block:
 					if b.has("really") and b.really != cl.id:
 						check(false, "a marked glimpse names the Changeling (%s)" % str(b.really))
 					face_seen += 1
-				elif not others_out:
+				elif not others_out and b.who != cl.id:
 					off_face += 1
-	check(named_self == 0, "nobody ever glimpses it as itself")
+	# On its own block it walks as itself and puts the stolen face on as it leaves its street, so its
+	# neighbours can see it leave home (Michael, Dec 12); anywhere else it's the stolen face.
+	check(self_off_home == 0, "nobody glimpses it as itself away from its own block")
+	check(named_self > 0, "its neighbours sometimes glimpse it as itself on its own block (%d in 40 nights)" % named_self)
 	check(face_seen > 0, "people glimpse the stolen face (%d in 40 nights)" % face_seen)
 	check(off_face == 0, "alone on the streets, only the stolen face is seen")
+	# The stolen face's owner, at home on the Changeling's own block, can see it leave home there,
+	# where it walks as itself, and never sees it wearing their own face (Codex on #971).
+	var owner = w.npcs.filter(func(x): return x.alive and x.id != cl.id and not x.is_evil())[0]
+	var owner_home: String = owner.home_block
+	owner.home_block = cl.home_block
+	var owner_saw_cl: int = 0
+	var owner_saw_self: int = 0
+	for night in range(40):
+		for n in w.npcs:
+			n.beliefs = []
+		w._night_movement("", "", null, "")
+		w.changeling_face = owner.id
+		owner.out_last_night = false
+		w._night_sightings()
+		for b in owner.beliefs:
+			if str(b.get("kind", "")) == "saw":
+				owner_saw_cl += int(b.who == cl.id)
+				owner_saw_self += int(b.who == owner.id)
+	check(owner_saw_cl > 0 and owner_saw_self == 0, "the stolen face's owner sees it leave home on its own block (%d in 40 nights), never in their own face (%d)" % [owner_saw_cl, owner_saw_self])
+	owner.home_block = owner_home
+	# Two frames (Michael, Dec 11): it wears the Demon frame, or the scapegoat when there's none.
 	var sg: String = str(w.evil_plan.get("scapegoat", ""))
-	check(sg == "" or not w.by_id[sg].alive or faces.has(sg), "it wears the scapegoat")
+	var df: String = str(w.evil_plan.get("demon_frame", ""))
+	check((df != "" and faces.has(df)) or sg == "" or not w.by_id[sg].alive or faces.has(sg), "it wears evil's Demon frame (or its scapegoat)")
 	var nw = C.role_def("nightwatch")
 	check(w.night_face_of(cl.id) == w.changeling_face, "a Night Watch reads the face")
 	check(w.night_face_of("nobody") == "nobody" and nw != null, "anyone else looks like themselves")
@@ -299,8 +327,9 @@ func _rules() -> void:
 		if m != target:
 			m.suspicion[target.id] = 0.9
 	w.evil_plan["scapegoat"] = ""
+	w.evil_plan["demon_frame"] = ""
 	var pick: Dictionary = cdef.pick_face(w, cl)
-	check(str(pick.face) == target.id and str(pick.why) != "", "with no scapegoat, it wears the good soul the town suspects most, and says why (%s)" % [pick])
+	check(str(pick.face) == target.id and str(pick.why) != "", "with no frame, it wears the good soul the town suspects most, and says why (%s)" % [pick])
 	# A teammate is never worn, even as the scapegoat or the most suspected.
 	var mate = w.evil_team().filter(func(m): return m != cl)[0]
 	w.evil_plan["scapegoat"] = mate.id
@@ -337,23 +366,40 @@ func _rules() -> void:
 	# A summons merges into that walk: still one.
 	w._summon(cl, cl.home_block)
 	check(w.night_walkers.filter(func(x): return x["id"] == cl.id).size() == 1, "a Confessor's summons adds no second walk")
-	# Its bluff: a gift that stays at home (Michael, Dec 10). The plan made again over bluffs set here,
-	# in the order the deal hands them out: the Seer to the Demon, the Lamplighter to the Changeling.
+	# Its bluff is chosen as any Minion's, with no lean (Michael, Dec 12, replacing his Dec 10
+	# preference for a gift that stays at home). The plan made again over bluffs set here, in the
+	# order the deal hands them out.
 	var fellow = w.by_id[w.minion_ids.filter(func(id): return id != cl.id)[0]]
 	var was_role: String = fellow.role
-	w.bluffs = ["seer", "lamplighter", "sexton"]
 	w.minion_ids = [cl.id, fellow.id]
 	fellow.role = "poisoner"
-	var traded: Dictionary = Evil.make_plan(w)["bluffs"]
-	check(traded[cl.id] == "sexton" and traded[fellow.id] == "lamplighter" and traded[w.demon_id] == "seer", "it trades a walking bluff to a Minion that walks in its own person (%s)" % [traded])
-	fellow.role = "scion"
-	var kept: Dictionary = Evil.make_plan(w)["bluffs"]
-	check(kept[cl.id] == "lamplighter" and kept[fellow.id] == "sexton", "not to one that never walks, who'd be no better placed (%s)" % [kept])
-	w.minion_ids = [cl.id]
-	var alone: Dictionary = Evil.make_plan(w)["bluffs"]
-	check(alone[cl.id] == "sexton" and alone[w.demon_id] == "seer", "the only Minion takes a bluff nobody holds (%s)" % [alone])
-	w.bluffs = ["seer", "sexton", "lamplighter"]
-	check(Evil.make_plan(w)["bluffs"][cl.id] == "sexton", "a bluff that stays at home is kept")
+	w.bluffs = ["seer", "lamplighter", "nightwatch"]
+	var plain: Dictionary = Evil.make_plan(w)["bluffs"]
+	check(plain[w.demon_id] == "seer" and plain[cl.id] == "lamplighter" and plain[fellow.id] == "nightwatch", "the Changeling keeps the gift the deal hands it, traded to nobody (%s)" % [plain])
+	# When the pool holds only one gift that walks at night, the Demon takes it about two games in
+	# three (Michael, Dec 12; DEMON_LONE_WALK_BLUFF).
+	w.bluffs = ["seer", "clerk", "lamplighter"]
+	var took := 0
+	for k in range(200):
+		w.rng.seed = 9100 + k
+		var b2: Dictionary = Evil.make_plan(w)["bluffs"]
+		if b2[w.demon_id] == "lamplighter":
+			took += 1
+			check(b2.values().count("lamplighter") == 1, "the gift it takes isn't left with a Minion too") if took == 1 else null
+	check(took >= 110 and took <= 150, "with one walking gift in the pool, the Demon bluffs it about two games in three (%d in 200)" % took)
+	# The same rate when the deal hands it the walking gift first: the rest of the time it takes the
+	# first gift that stays at home, and the Minion who held that one gets the walker.
+	w.bluffs = ["lamplighter", "seer", "clerk"]
+	var kept := 0
+	var leaked := 0
+	for k in range(200):
+		w.rng.seed = 9100 + k
+		var b3: Dictionary = Evil.make_plan(w)["bluffs"]
+		if b3[w.demon_id] == "lamplighter":
+			kept += 1
+		elif b3[w.demon_id] != "seer" or b3.values().count("lamplighter") != 1:
+			leaked += 1
+	check(kept >= 110 and kept <= 150 and leaked == 0, "dealt the walking gift first, the Demon keeps it about two games in three, else bluffs the Seer (%d in 200; %d odd)" % [kept, leaked])
 	w.minion_ids = [cl.id, fellow.id]
 	fellow.role = was_role
 
@@ -631,9 +677,9 @@ func _derive_face(plan: Dictionary, listener, teller) -> void:
 	var watch: Dictionary = {"id": "their-watch", "fact_id": "their-watch", "kind": "report", "role": "nightwatch", "source": teller.id, "subject": "", "subjects": [listener.id],
 		"night": 0, "block": "square", "data": {"block": "square", "seen": [listener.id]}, "observed_at": {"day": 0, "phase": "night"}}
 	var sd_on: Dictionary = _derive_with(plan, [sighting, alibi], ["changeling", "scion"])
-	var sd_off: Dictionary = _derive_with(plan, [sighting, alibi], ["scion", "brute"])
+	var sd_off: Dictionary = _derive_with(plan, [sighting, alibi], ["scion", "revenant"])
 	var nw_on: Dictionary = _derive_with(plan, [watch], ["changeling", "scion"])
-	var nw_off: Dictionary = _derive_with(plan, [watch], ["scion", "brute"])
+	var nw_off: Dictionary = _derive_with(plan, [watch], ["scion", "revenant"])
 	var nk: String = "%s:0" % teller.id
 	var fc: float = Activity.view_face_chance(_view_with(plan, [], ["changeling", "scion"]), 0)
 	check(fc > 0.0, "a face chance on the first night (%.3f)" % fc)

@@ -15,7 +15,7 @@ const GameBoard = preload("res://game/game_board.gd")
 const C = preload("res://sim/content.gd")
 const Tuning = preload("res://sim/tuning.gd")
 const Game = preload("res://game/game.gd")
-const Mind = preload("res://sim/mind.gd")
+const Draw = preload("res://tools/fixtures/decision_draw.gd")
 const MindSupport = preload("res://sim/mind_support.gd")
 const MindMeeting = preload("res://sim/mind_meeting.gd")
 const FixtureSeeds = preload("res://tools/fixture_seeds.gd")
@@ -193,10 +193,11 @@ func _test_consensus() -> void:
 
 ## Beliefs are set directly, as in _test_weighing: this checks who qualifies, not how a belief forms.
 func _test_vibes() -> void:
-	# Two good townsfolk, neither under the Unrequited's spell (it never speaks against its beloved).
+	# Two good townsfolk, neither under the Unrequited's spell (it never speaks against its beloved), and nothing
+	# the town has heard for the second, which the first could back instead (Michael, Dec 23; test_back_reason).
 	var found: Dictionary = FixtureSeeds.search(2, func(fg):
 		var good: Array = fg.w.living().filter(func(n): return not n.is_evil() and n.secret_mod != "unrequited")
-		return {"s": good[0], "d": good[1]} if good.size() >= 2 else {})
+		return {"s": good[0], "d": good[1]} if good.size() >= 2 and MindSupport.heard_reason_for(fg.w, good[0], good[1], {}).is_empty() else {})
 	_check(not found.is_empty(), "a day-2 meeting with two good townsfolk")
 	if found.is_empty():
 		return
@@ -209,16 +210,22 @@ func _test_vibes() -> void:
 	s.beliefs = []
 	s.known_claims = {}
 	var ctx: Dictionary = {"for_ids": [], "accused": 0, "spoken": [], "nominator": "player", "case_facts": []}
-	Mind.forced_decisions = {"support_vibes": true}
+	var warm_draw := Draw.new(g.w, s.id, "support_vibes", 0.0, d.id, "for")
 	s.suspicion[d.id] = 0.1
 	s.npc_trust[d.id] = 0.58
 	var warm: Dictionary = MindSupport.choose(g.w, s, d, ctx)
+	_check(warm_draw.finish(g.w), "one roll for the nominee")
 	_check(warm.get("move", "") == "vibes" and warm.get("side", "") == "for", "someone on good terms with the nominee may speak up for them (%s)" % str(warm))
 	s.npc_trust[d.id] = 0.5
+	var indifferent := Draw.new(g.w, s.id, "support_vibes", null, d.id, "for", -1, false)
 	_check(MindSupport.choose(g.w, s, d, ctx).is_empty(), "someone indifferent to them doesn't")
+	_check(indifferent.finish(g.w), "no support roll for indifferent")
 	s.suspicion[d.id] = 0.7
+	var cold_draw := Draw.new(g.w, s.id, "support_vibes", 0.0, d.id, "against")
 	var cold: Dictionary = MindSupport.choose(g.w, s, d, ctx)
+	_check(cold_draw.finish(g.w), "one roll against the nominee")
 	_check(cold.get("move", "") == "vibes" and cold.get("side", "") == "against", "someone who suspects them may say so (%s)" % str(cold))
 	g.w.meeting["accusations"] = [{"by": s.id, "target": d.id}]
+	var accuser := Draw.new(g.w, s.id, "support_vibes", null, d.id, "against", -1, false)
 	_check(MindSupport.choose(g.w, s, d, ctx).is_empty(), "but not after accusing them at this meeting")
-	Mind.forced_decisions = {}
+	_check(accuser.finish(g.w), "no support roll for accuser")

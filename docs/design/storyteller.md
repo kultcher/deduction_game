@@ -188,6 +188,8 @@ The [Augur rework](../archive/design/augur_rework.md) uses the Augur's first fre
 
 **Dec 7 (Michael):** poison from the previous night breaks the Augur's reading (option a). The Augur's Field Manual entry says so. Quill builds it in batch 2.
 
+**Dec 23 (Michael), replacing Dec 7:** the learning is the ability, so poison that lands that same night breaks the reading. Built Dec 24 ([augur.md](../roles/augur.md)).
+
 ## Chronicler
 
 - **What does the Storyteller choose?** Three other people, presented together without identifying which person fills which slot. A healthy trio contains an ordinary townsfolk, a Burden holder, and a Minion, judged by who they were at case start. A named person can have died by the time the reading arrives.
@@ -218,7 +220,7 @@ The [Augur rework](../archive/design/augur_rework.md) uses the Augur's first fre
 
 Under the [Confessor rework](../archive/design/confessor_rework.md), the Confessor chooses whom to summon in the moment. The two meet at the target's workplace or one of their two haunts, a third of the time each. The person summoned doesn't remember it: they are taken as if in a trance and honestly say they stayed home, as on a Sleepwalker's night. A summoned evil NPC still takes its own night action afterward, and doesn't remember the summons either.
 
-- **What does the Storyteller choose?** Little. The Confessor picks the target, and Marked uses the rework's usual 50% chance to trigger forgetting. Optionally, the Storyteller may choose which of the three meeting places is used, in place of the even draw.
+- **What does the Storyteller choose?** Little. The Confessor picks the target, and a Marked soul is forgotten at the shared rate (65%, or 80% or 50% by lean; Dec 6). Optionally, the Storyteller may choose which of the three meeting places is used, in place of the even draw.
 - **When is it fixed?** The summons and its reading resolve that night.
 - **How can a true reading help good?** A remembered confession proves the named person good if the Confessor was healthy. On "I forgot", the Confessor still knows the meeting place, so anyone seen out whose workplace or haunt fits it is a candidate. Once the Confessor reveals, it can explain a sighting that the person summoned can't: "I summoned Agnes" accounts for a walk Agnes honestly denies.
 - **How can a true reading favor evil?** A good villager is seen out and truthfully says they were home, which looks like a lie until the Confessor speaks. If the Confessor stays hidden or dies, the sighting stays unexplained. When a Confessor is on the script, any evil NPC seen out can say "perhaps the Confessor called me", and only the real Confessor can confirm or deny it. On "I forgot", suspicion can also fall on an unrelated good villager seen near the meeting place.
@@ -228,6 +230,17 @@ Under the [Confessor rework](../archive/design/confessor_rework.md), the Confess
 **Batch 5 (decided Dec 7, built in #860), under the evil lean:** inverted: evils read as good, and goods get "I don't remember".
 
 **Dec 8 (Michael):** every Marked check follows the Storyteller's per-lean rates (65% neutral, 80% leaning evil, 50% leaning good), for consistency. Here that's the chance Marked triggers forgetting, which replaces the rework's flat 50%. Built in #860.
+
+## Diviner
+
+*Experimental (Michael, Dec 24); the name is a placeholder.* The Dowser rework: learns only whether at least one of the crowd is a Minion.
+
+- **What does the Storyteller choose?** Whether each Marked person in the group registers as a Minion, at the lean's usual Marked rate.
+- **When is it fixed?** No standing choice. It is resolved when the Diviner reads that day's crowd.
+- **Who counts?** A Scion does until it becomes the Demon. The Demon doesn't, nor does someone the Revenant turned.
+- **How can a true reading help good?** A "no" clears the whole group of being Minions, though any of them could still be the Demon. A "yes" about a small group is a lead.
+- **How can a true reading favor evil?** A "yes" about a big crowd says little, and casts doubt on everyone in it. A "no" can be mistaken for clearing the Demon.
+- **Broken:** wrong three times in four, whichever way the Storyteller leans.
 
 ## Dowser
 
@@ -254,6 +267,20 @@ Under the [Confessor rework](../archive/design/confessor_rework.md), the Confess
 **Dec 6 (Michael):** the judge reads a Marked registration at 65%, replacing the Dec 5 even odds. The Storyteller uses 65%, 80% or 50% by lean.
 
 **Batch 5 (decided Dec 7, built in #860), under the evil lean:** as the Gravedigger, but it never shows a Demon-killed person as evil.
+
+## Gainsayer
+
+*Experimental (Michael, Dec 24). The role is in [docs/roles/gainsayer.md](../roles/gainsayer.md). Quill's draft, with Michael's Dec 24 rulings and the suggestions he adopted.*
+
+- **What does the Storyteller choose?** Which absent Minion, which absent burden, and which person who isn't the Demon. Fixed at game start. A Marked soul can be the person only when the Mark doesn't register as the Demon, at the Mark's own rates.
+- **How can a true reading help good?** It rules out a Minion and a burden, so a claim or reading that names either is a lie or a mistake, and takes one person off the list of possible Demons.
+- **How can a true reading favor evil?** When the person is a Minion, who gets true cover.
+- **How can a mistaken reading help evil?** By clearing the Demon, hiding the Poisoner or the Revenant, or telling a Delusional holder that nobody is Delusional.
+- **Healthy, Balanced and Spiteful:** drawn evenly, whatever the lean. If the lean picked Minions, about 7 in 10 people it cleared would be Minions, and players would learn to suspect whoever it names. Drawn evenly, it's 1 in 4 in a town of ten and 1 in 5 in a town of seven.
+- **Healthy, Friendly:** a weighted draw, never a certainty. It favours ruling out the Poisoner and Delusional, and clearing a good soul over a Minion.
+- **Broken, Balanced and Spiteful:** two lies and a truth, or two truths and a lie. Each fact goes the lean's way 65% of the time, on Spiteful too. The burden is usually true, unless Delusional is the one in play, when it usually names Delusional. The Minion is usually false, naming a dealt Minion that's hard to confirm (the Poisoner and the Revenant first). The person is the Demon or a Minion, but about one time in four a good soul (Michael, Dec 24), and settles the count.
+- **Broken, Friendly:** no lean. Each fact is wrong three times in four on its own. When it falsely rules out a Minion, it prefers one likely to show itself, the Changeling or the Scion.
+- **Always:** a broken reading never clears the good soul evil is framing as the Demon.
 
 ## Gravedigger
 
@@ -394,6 +421,12 @@ The reworked Martyr can publicly declare once per case when the meeting settles 
   2. higher-value ongoing roles, or the Ill-Omened;
   3. first-night roles;
   4. the Martyr, almost never.
+
+  That order is for an evil lean. **On Friendly (Michael, Dec 22):** a weighted draw, heavily against the most
+  powerful roles (Night Watch, Seer, Dowser and the like). It can be the Martyr sometimes. Otherwise it prefers
+  first-night roles, or "soft" information roles like the Psychologist. The weights are in
+  [seer.md](../roles/seer.md#making-the-reading). Built in #1279. Before, Friendly always took
+  the Martyr when there was one.
 - **A Marked soul checked by the Seer** usually registers as the Demon: about 80% of the time, as a baseline. (Superseded later on Dec 6: 65% under a neutral lean, 80% under an evil lean and 50% under a good lean, matching the judge's 65%.)
 - **The judge reads that registration at 65%** (Michael, Dec 6, later): "it fires more often than not, but by no means a guarantee", as Clocktower players think of it. The Storyteller's own baseline stays at about 80%. Lantern builds it.
 
@@ -420,6 +453,8 @@ The reworked Martyr can publicly declare once per case when the meeting settles 
 **Batch 3 (built, #849; Michael, Dec 6–7):** a Marked soul reads as evil at the lean's Marked rate (65% neutral, 80% evil, 50% good; the old rate with the Storyteller off). Broken readings never lean good.
 - **Broken, neutral:** wrong three times in four.
 - **Broken, leaning evil:** picks a block where everyone is good, and says its folk don't share an alignment.
+  **Michael, Dec 22:** any other block is wrong three times in four, so the answer can't simply be turned around.
+  Overall it's wrong about 9 times in 10 on Balanced. Built in #1285.
 
 ## Veteran
 
@@ -435,6 +470,20 @@ The reworked Martyr can publicly declare once per case when the meeting settles 
 **Dec 8 (Michael), its description:** "The first time the Demon attacks the Veteran, they survive. If they still live, they learn which block the attacker came from." Built with batch 4 (#858); the Field Manual and Workshop note follow it (#862).
 
 **Dec 8 (Michael), the information changes:** a surviving Veteran learns the attacker's **home block**, where it came from, not the last block on its route. That matches the new description, "they learn which block the attacker came from". Built in #864 (Quill).
+
+## Wakeman
+
+*Experimental (Michael, Dec 24); the name is a placeholder.* The Night Watch rework: walks to a block each night and learns of one person who was out there, or one who wasn't. People at home don't count as there. With nobody out it is always "wasn't", and it is never told that the block was empty.
+
+- **What does the Storyteller choose?** Which kind of answer, and whom it names. It prefers "was there" when it can.
+- **When is it fixed?** No standing choice. It is resolved for the block walked to that night.
+- **A sound gift generally helps good,** best first: an evil soul seen out; a good walker evil has been framing, seen where their gift takes them; anyone else seen out; someone framed, not seen; any other good soul, not seen. An evil soul is named as "not seen" only when there is nobody else. Leaning evil it is still true, but any true answer will do.
+- **At the murder** a good soul who really walked there is named late, since being seen there hurts them. It clears someone instead.
+- **"Wasn't there"** prefers someone who lives on that block. A sound gift never says it of someone who walked there behind a stolen face.
+- **A night nobody can be seen** (Vindictus) reads like any quiet one: always "wasn't".
+- **Broken: wrong three times in four,** whichever way the Storyteller leans, so nobody can simply turn it round (Michael, Dec 24). The rest of
+  the time it gives an ordinary true answer, "was there" when it can, without the lean towards helping good.
+- **When it's wrong,** it never clears evil's Demon frame, and nor does it when it's right. Its harmful answers clear the Demon or show the Demon frame at a murder; elsewhere they show the Demon while it hunted another block, or else evil's Minion frame out walking. Leaning evil it gives those; otherwise about half the time, and another false one the rest.
 
 ## Warden
 
@@ -506,7 +555,7 @@ Most Storyteller choices for Burdens happen at setup. Apply the case script's pl
 
 The Revenant's possession target is a Storyteller choice. The role entries above cover how Poisoner-induced mistakes can affect each gift.
 
-The Poisoner, Brute and Scion have no Storyteller choice: whom they target is the evil NPC's own decision (Beadle's). They have no entries and no Phase 2 batch (Michael, Dec 6). The same goes for the Breathstealer, which becomes an experimental Demon (Michael, Dec 6). The Changeling, now a Default Minion, has no entry yet.
+The Poisoner, Maniac and Scion have no Storyteller choice: whom they target is the evil NPC's own decision (Beadle's). They have no entries and no Phase 2 batch (Michael, Dec 6). The same goes for the Breathstealer, which becomes an experimental Demon (Michael, Dec 6). The Changeling, now a Default Minion, has no entry yet.
 
 ### Revenant
 

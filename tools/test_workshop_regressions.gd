@@ -301,7 +301,7 @@ func _evil_subject_never_accepts() -> void:
 		var g = _game(sd)
 		var e = g.w.evil_team()[0]
 		for type in ["evil", "demon"]:
-			var mask: Dictionary = preload("res://sim/presentation_reply.gd")._evil_mask(g.w, e, {"type": type, "a": e.id}, 0, false)
+			var mask: Dictionary = preload("res://sim/presentation_reply.gd")._evil_mask(g.w, e, {"type": type, "a": e.id}, false)
 			tried += 1
 			if mask.get("stance", "") == "accept":
 				accepted += 1
@@ -790,9 +790,17 @@ func _test_live_voiced_trace_and_hub_delivery() -> void:
 	listener.work = "bakery"
 	listener.haunts = ["mill", "well"]
 	listener.trust = 0.85
-	listener.traits["gossip"] = 0.9
+	listener.traits.discretion = 0.1
 	target.work = "bakery"
 	target.haunts = ["tavern", "graveyard"]
+	# Every mind knows the town's workplaces (Michael, Dec 15: NPCs know common knowledge from the
+	# start), so a second known worker at the Bakery or the Tavern is a second candidate for the
+	# farthing and the hub rightly stops landing. This check is about the voiced line of a hub that
+	# lands, so nobody else works at either place in this hand-set town.
+	var elsewhere: Array = C.LOCATIONS.keys().filter(func(loc): return loc not in ["bakery", "tavern"])
+	for p in g.w.npcs:
+		if p != listener and p != target and p.work in ["bakery", "tavern"]:
+			p.work = elsewhere[0]
 	var trace_card = {
 		"n": 1, "kind": "trace", "source": "evidence", "day": 1, "phase": C.EVENING, "crime_night": 1,
 		"victim": victim.id, "scene": "scene_" + victim.id, "scene_block": victim.home_block,

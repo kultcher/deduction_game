@@ -5,7 +5,7 @@
 ##   - its disclosure is tiered (MARKED_SHARE): announced at the first meeting, shared
 ##     privately with whoever it trusts (the share scales with trust, to the player as to a
 ##     friend), or held until it's nominated or a reading names it evil;
-##   - the forced reveal is "I've carried the mark since birth", in answer to a reading that
+##   - the forced reveal is "I've been Marked since birth" (Michael, Dec 20: the burden word in the line), in answer to a reading that
 ##     calls it evil, at the meeting or in private;
 ##   - burdens are unique, so a second claim is a lie and the real holder counter-claims.
 ## Evil bluffs a burden reactively (an evil reading of it calls for Marked), only from burdens
@@ -16,6 +16,8 @@ extends RefCounted
 const C = preload("res://sim/content.gd")
 const Tuning = preload("res://sim/tuning.gd")
 const Gifts = preload("res://sim/gifts.gd")
+const ValueTally = preload("res://sim/value_tally.gd")  # the sweep's source tracker (log-only)
+const EvilFrames = preload("res://sim/evil_frames.gd")
 
 static func _mind():
 	return load("res://sim/mind.gd")
@@ -118,18 +120,19 @@ static func claim(w, n, kind: String, public: bool, why: String, audience: Strin
 		var bl = w.by_id[str(extra["beloved"])]
 		# The grave only if the beloved was dead by the night it answers for (Codex on #548).
 		var grave: bool = not _alive_on_night(bl, int(extra["day"])) if extra.has("day") else not bl.alive
-		var me: String = ("was at the graveyard, at %s's grave. I loved them, and now they'll never know" % bl.name) if grave else ("went to %s's door. I've cared for them a long while, and they've no idea" % bl.name)
+		var me: String = ("was at the graveyard, at %s's grave. My love for them was Unrequited, and now they'll never know" % bl.name) if grave else ("went to %s's door. I hold an Unrequited love for them, and they've no idea" % bl.name)
 		# Michael's Nov 21 lines (Herald): the door, or the grave once the beloved is dead.
 		line = _mind().say_voiced(n, "burden_unrequited_grave" if grave else "burden_unrequited_reveal", "...I wasn't home. I %s. Please, keep it quiet." % me, {"secret": me, "beloved": bl.name})
-		text = "%s admitted they have an unrequited love for %s." % [n.name, bl.name]
+		line["burden"] = "unrequited"  # shown beside the words as the burden's name (Herald, #1166; Michael, Dec 20)
+		text = "%s admitted they have an Unrequited love for %s." % [n.name, bl.name]
 	elif not rival.is_empty() and not n.is_evil():
 		# The real holder answers a claim already made: one of them is lying.
 		var r = w.by_id[rival[0]]
-		line = _mind().say_voiced(n, "burden_marked_counterclaim", "%s isn't Marked. I am: I've carried the mark since birth." % r.name, {"rival": r.name, "claimant": r.name})
-		text = "%s says they, not %s, carry the mark: a gift may read them as evil." % [n.name, r.name]
+		line = _mind().say_voiced(n, "burden_marked_counterclaim", "%s isn't Marked. I am: I've been Marked since birth." % r.name, {"rival": r.name, "claimant": r.name})
+		text = "%s says they, not %s, are Marked: a gift may read them as evil." % [n.name, r.name]
 	else:
-		line = _mind().say_voiced(n, "burden_marked_public" if public else "burden_marked_private", "I've carried the mark since birth. A gift may read me as evil, but I am not.")
-		text = "%s says they've carried the mark since birth: a gift may read them as evil." % n.name
+		line = _mind().say_voiced(n, "burden_marked_public" if public else "burden_marked_private", "I've been Marked since birth. A gift may read me as evil, but I am not.")
+		text = "%s says they've been Marked since birth: a gift may read them as evil." % n.name
 	var told: Dictionary = told_at(w)
 	var fact: Dictionary = {"kind": "secret", "subject": [n.id], "owner": n.id, "source": n.id, "secret_kind": kind,
 		"mod": kind, "burden": true, "public": public, "text": text, "observed_at": told}
@@ -206,9 +209,10 @@ static func _unrequited_counterclaim(w, n, others: Array) -> Dictionary:
 	var r = w.by_id[others[0]]
 	var res: Dictionary = claim(w, n, "unrequited", true, "%s claimed my burden" % r.id, "town", {"beloved": b.id})
 	res["line"] = _mind().say_voiced(n, "burden_unrequited_counterclaim",
-		"%s is lying. The unrequited love is mine: I've cared for %s a long while, and they've no idea." % [r.name, b.name],
+		"%s is lying. The Unrequited love is mine: I've cared for %s a long while, and they've no idea." % [r.name, b.name],
 		{"claimant": r.name, "beloved": b.name})
-	res["fact"]["text"] = "%s says they, not %s, have an unrequited love: for %s." % [n.name, r.name, b.name]
+	res["line"]["burden"] = "unrequited"
+	res["fact"]["text"] = "%s says they, not %s, have an Unrequited love: for %s." % [n.name, r.name, b.name]
 	reveal_cost(w, n, w.living())
 	w.dlog.think(n.id, "counterclaim", "%s claimed my burden: I come out with my love for %s before the town." % [r.name, b.name], {"burden": "unrequited", "rival": r.id, "beloved": b.id})
 	return res
@@ -231,17 +235,17 @@ static func answer_evil_reading(w, n, rd: Dictionary, public: bool, audience: St
 		return _with_since_birth(n, claim(w, n, "marked", public, "a reading that named it evil", audience), reader, public)
 	return {}
 
-## The forced reveal's words (Herald, Michael's Nov 21 lines): "carried the mark since birth",
+## The forced reveal's words (Herald, Michael's Nov 21 lines): "been Marked since birth" (reworded Dec 20),
 ## naming the reader when the answer knows who read them. Dialogue only.
 static func _since_birth(n, reader: String, public: bool) -> Dictionary:
 	if reader != "":
-		return _mind().say_voiced(n, "burden_marked_since_birth", "I've carried the mark since birth. A gift may read me as evil, but I am not.", {"reader": reader})
-	return _mind().say_voiced(n, "burden_marked_public" if public else "burden_marked_private", "I've carried the mark since birth. A gift may read me as evil, but I am not.")
+		return _mind().say_voiced(n, "burden_marked_since_birth", "I've been Marked since birth. A gift may read me as evil, but I am not.", {"reader": reader})
+	return _mind().say_voiced(n, "burden_marked_public" if public else "burden_marked_private", "I've been Marked since birth. A gift may read me as evil, but I am not.")
 
 ## A plain claim made in answer to a reading takes the forced reveal's words; a counter-claim
 ## keeps its own.
 static func _with_since_birth(n, res: Dictionary, reader: String, public: bool) -> Dictionary:
-	if not res.is_empty() and str(res.get("line", {}).get("statement", "")) == "I've carried the mark since birth. A gift may read me as evil, but I am not.":
+	if not res.is_empty() and str(res.get("line", {}).get("statement", "")) == "I've been Marked since birth. A gift may read me as evil, but I am not.":
 		res["line"] = _since_birth(n, reader, public)
 	return res
 
@@ -484,8 +488,8 @@ static func setup_unrequited(w) -> void:
 			continue
 		var b = w.by_id[n.beloved]
 		n.secret = {"kind": "unrequited", "burden": true, "beloved": b.id, "dest": b.home_block,
-			"text": "has an unrequited love for %s" % b.name,
-			"me": "went to %s's door. I've cared for them a long while, and they've no idea" % b.name}
+			"text": "has an Unrequited love for %s" % b.name,
+			"me": "went to %s's door. I hold an Unrequited love for them, and they've no idea" % b.name}
 		n.npc_trust[b.id] = 1.0 - Tuning.Setup.INITIAL_TRUST_JITTER
 		n.suspicion[b.id] = minf(float(n.suspicion.get(b.id, Tuning.Setup.INITIAL_SUSPICION_BASE)), Tuning.Setup.INITIAL_SUSPICION_BASE + Tuning.Setup.INITIAL_SUSPICION_FRIEND)
 
@@ -507,13 +511,14 @@ static func unrequited_visit(w, n) -> String:
 	var b = w.by_id[n.beloved]
 	if not b.alive:
 		n.secret["dest"] = "hill"
-		n.secret["me"] = "was at the graveyard, at %s's grave. I loved them, and now they'll never know" % b.name
+		n.secret["me"] = "was at the graveyard, at %s's grave. My love for them was Unrequited, and now they'll never know" % b.name
 		return "hill"
 	# Walking to someone on the same block still counts as being out (as Night Watch on its own block).
 	return b.home_block
 
 ## What any Unrequited confession or gossip adds to its fact: the beloved, the burden flag,
-## the date and the card's words ("X admitted they have an unrequited love for Y", §9 item 11).
+## the date and the card's words ("X admitted they have an Unrequited love for Y", §9 item 11; the
+## burden's name capitalised, so the card carries its styling: Herald, Michael, Dec 20).
 ## Empty for any other secret.
 static func errand_extras(w, o) -> Dictionary:
 	if str(o.secret.get("kind", "")) != "unrequited":
@@ -522,10 +527,16 @@ static func errand_extras(w, o) -> Dictionary:
 	if b == null:
 		return {}
 	return {"secret_kind": "unrequited", "mod": "unrequited", "burden": true, "beloved": b.id,
-		"observed_at": told_at(w), "text": "%s admitted they have an unrequited love for %s." % [o.name, b.name]}
+		"observed_at": told_at(w), "text": "%s admitted they have an Unrequited love for %s." % [o.name, b.name]}
 
 static func with_errand(w, o, fact: Dictionary) -> Dictionary:
+	var nd: int = int(fact.get("day", -1)) if int(fact.get("phase", -1)) == C.NIGHT else -1
 	fact.merge(errand_extras(w, o), true)
+	# A confession that answers for a night keeps the night in its card's words, so the same love
+	# confessed for two nights is two cards, not one card told twice (playtest 58715: Merrin's
+	# Night 3 confession rejoined her Night 2 card; Michael, Dec 20, via Herald). DRAFT wording.
+	if nd >= 0 and fact.get("burden", false):
+		fact["text"] = str(fact["text"]).trim_suffix(".") + (" (out on night %d)." % nd)
 	return fact
 
 ## Defending within reason (§9 item 13): a reading it would volunteer that implicates the
@@ -564,6 +575,10 @@ static func gossip_against_beloved(w, n, item: Dictionary) -> bool:
 			who = [str(item.get("about", ""))]
 		"meeting":
 			who = [str(item.get("about", "")), str(item.get("with", ""))]
+		"player_word":
+			if str(item.get("direction", "")) != "evil":
+				return false
+			who = [str(item.get("about", ""))]
 		"reading":
 			if item.get("relay", false) or str(item.get("from", "")) != n.id:
 				var entry: Dictionary = item.get("entry", {}) if item.get("entry") is Dictionary else {}
@@ -646,7 +661,7 @@ static func unrequited_bluff_beloved(w, n, nd: int, block: String, mine: String 
 ## does it mean to (evil's scapegoat)? Then claiming to love them can't be believed (playtest
 ## 90470: Lian named Kiran, whom it was accusing that day).
 static func _turned_on(w, n, m) -> bool:
-	if m.id == str(w.evil_plan.get("scapegoat", "")):
+	if EvilFrames.is_frame(w, m.id):
 		return true
 	return w.public_log.any(func(e): return str(e.get("by", "")) == n.id and str(e.get("kind", "")) in ["accusation", "nomination", "vote_yes"] and m.id in e.get("subjects", []))
 
@@ -676,7 +691,7 @@ static func reveal_cost(w, o, listeners: Array) -> void:
 			continue
 		heard[l.id] = true
 		var before: float = float(l.npc_trust.get(o.id, 0.5))
-		l.npc_trust[o.id] = clampf(before - loss, 0.0, 1.0)
+		ValueTally.set_npc(l, o.id, clampf(before - loss, 0.0, 1.0), "hid an unrequited love")
 		w.dlog.add("npc_trust", l.id, o.id, {"from": snappedf(before, 0.01), "to": snappedf(l.npc_trust[o.id], 0.01), "why": "unrequited_reveal"},
 			"%s trusts %s less: they hid an unrequited love for %s." % [l.name, o.name, w.by_id[str(o.secret.get("beloved", ""))].name])
 	o.dialogue_memory["unrequited_reveal_heard"] = heard
@@ -695,7 +710,8 @@ static func spell_breaks(w, n) -> Dictionary:
 	n.secret_known = true
 	n.secret_public = true
 	w.dlog.think(n.id, "spell_breaks", "Can't keep believing %s is good: suspicion %.2f. Gives up the burden." % [b.name, float(n.suspicion[b.id])], {"burden": "unrequited", "beloved": b.id, "day": w.day})
-	var line: Dictionary = _mind().say_voiced(n, "burden_unrequited_spell_breaks", "I kept telling myself %s was good. I can't keep telling myself that, not after this." % b.name, {"beloved": b.name})
+	var line: Dictionary = _mind().say_voiced(n, "burden_unrequited_spell_breaks", "My love for %s was Unrequited, and I kept telling myself they were good. I can't, not after this." % b.name, {"beloved": b.name})
+	line["burden"] = "unrequited"
 	var fact: Dictionary = with_errand(w, n, {"kind": "secret", "subject": [n.id], "owner": n.id, "source": n.id, "public": true})
 	fact["spell_broken"] = true
 	reveal_cost(w, n, w.living())

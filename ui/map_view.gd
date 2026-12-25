@@ -62,6 +62,7 @@ static var MAP_BLOCKS: Dictionary = LAYOUT.blocks           # each block's area 
 static var MAP_PADS: Dictionary = LAYOUT.pads               # building lots: centre x, centre y, width, height, lot art ("" = none)
 static var MAP_COTTAGES: Dictionary = LAYOUT.cottages       # cottage spots per block (lot centres), filled in order
 static var MAP_STREETS: Dictionary = LAYOUT.streets         # a stretch of path on each block, for people out and about
+static var MAP_LAMPS: Array = LAYOUT.lamps                 # street lamps, at the foot of each post (Michael, Dec 24)
 static var MAP_SIGNS: Dictionary = LAYOUT.signs             # where each block's name sign sits
 const PAPER_ART = {
 	"bakery": "buildings_paper/bakery", "smithy": "buildings_paper/smithy",
@@ -166,11 +167,14 @@ var _ui_overlay: Control
 var _ui_commands: Array = []
 ## Standees, drawn first on the UI overlay: above the grade, under everything else there.
 var _ui_standees: Array = []
+var _lit_windows: Array = []   # each building's glowing panes, drawn over the night's grade
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	clip_contents = true
 	_lighting.attach(self)
+	if BESPOKE:
+		_lighting.set_lights(MAP_PX, MAP_LAMPS)
 	_lighting.on_change = func():
 		if _ui_overlay != null:
 			_ui_overlay.queue_redraw()
@@ -202,7 +206,30 @@ func set_phase_lighting(phase: int, animate: bool = true) -> void:
 func set_lighting_deferred(hold: bool) -> void:
 	_lighting.set_hold(hold, not reduced_motion)
 
+## How a crowd of `count` at a spot `spot_w` map units wide fits at map scale `scale`: how many
+## stand in a row, and how far they shrink (1 = full size). A crowd spreads a little wider
+## than its building and shrinks to fit one row before it takes a second.
+static func crowd_fit(spot_w: float, count: int, scale: float) -> Dictionary:
+	var h: float = clampf(62.0 * scale, 25.0, 138.0)
+	var hh: float = h
+	var avail: float = maxf(spot_w * scale * 1.5, h * 1.8)
+	if count * hh * 0.78 > avail:
+		hh = maxf(h * 0.55, avail / (count * 0.78))
+	return {"per_row": maxi(1, int(avail / (hh * 0.78))), "shrink": hh / h}
+
+## The map's scale for a view rect, as _fit works it out.
+func _scale_at(view: Rect2) -> float:
+	return minf(size.x / view.size.x, size.y / view.size.y)
+
+## Whether the zoom is animating now.
+func _zooming() -> bool:
+	return _zoom_tween != null and _zoom_tween.is_valid() and _zoom_tween.is_running()
+
 func zoom_to(block: String, animate: bool = true) -> void:
+	if block == "":
+		# Back out to the town: the block chosen at night is let go, outline and all
+		# (Michael, Dec 20: the orange box stayed after zooming out).
+		selected_block = ""
 	if zoom_block == block:
 		return
 	if block != "":
@@ -344,6 +371,11 @@ func _road_points(a: String, b: String) -> Array:
 
 # ---------------------------------------------------------------- drawing
 
+## A building's lit windows (Michael, Dec 24), made from its art by tools/art/window_glow.py.
+func _light_windows(rel: String, r: Rect2) -> void:
+	if ResourceLoader.exists("res://assets/art/window_glow/%s.png" % rel):
+		_lit_windows.append([_art("window_glow/" + rel, 1.0), r])
+
 func _art(rel: String, scale: float = 0.5):
 	return UITheme.tex("art/" + rel, scale)
 
@@ -409,21 +441,43 @@ func _draw_art(tex, rect: Rect2, mode: String = "contain", tint: Color = Color.W
 	draw_texture_rect(tex, r, false, tint)
 	return r
 
-func _sign(font, text: String, center: Vector2, fs: int, active: bool = false, is_obstacle: bool = true) -> Rect2:
+## The blocks' own signs are a pale gold, bold and a little larger, so they stand apart from the
+## buildings' cream ones (Michael, Dec 23). The cream plaque is tinted, so its frame stays the same.
+const BLOCK_SIGN_TINT := Color(1.03, 1.03, 0.82)
+const BLOCK_SIGN_FS := 17.0
+const BLOCK_SIGN_BOLD := 0.6   # Berenika ships in one weight, so it's thickened here
+static var _block_font: FontVariation = null
+static var _gold: Dictionary = {}   # the last plaque tinted, so it isn't made again each frame
+
+static func block_sign_font() -> Font:
+	if _block_font == null:
+		_block_font = FontVariation.new()
+		_block_font.base_font = UITheme.plaque_font()
+		_block_font.variation_embolden = BLOCK_SIGN_BOLD
+	return _block_font
+
+static func _gold_plaque(cream: StyleBoxTexture) -> StyleBoxTexture:
+	if _gold.get("of") != cream:
+		var tinted: StyleBoxTexture = cream.duplicate()
+		tinted.modulate_color = BLOCK_SIGN_TINT
+		_gold = {"of": cream, "box": tinted}
+	return _gold["box"]
+
+func _sign(font, text: String, center: Vector2, fs: int, active: bool = false, is_obstacle: bool = true, block: bool = false) -> Rect2:
 	# Room for the plaque's end caps (about 0.57 fs a side) and a little air: Berenika runs wide (Limner).
 	var w = font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x + fs * 2.1
 	var h = fs * 1.9
 	var r = Rect2(center - Vector2(w / 2.0, h / 2.0), Vector2(w, h))
 	if is_obstacle:
 		_label_obstacles.append(r)
-	_ui_commands.append({"kind": "sign", "rect": r, "text": text, "fs": fs, "active": active})
+	_ui_commands.append({"kind": "sign", "rect": r, "text": text, "fs": fs, "active": active, "block": block})
 	return r
 
-func _draw_sign_on(canvas: Control, font, r: Rect2, text: String, fs: int, active: bool) -> void:
+func _draw_sign_on(canvas: Control, font, r: Rect2, text: String, fs: int, active: bool, block: bool = false) -> void:
 	var h: float = r.size.y
 	var plaque = UITheme.nine("ui/plaque_red" if active else "ui/plaque_cream", h, [h * 0.3, h * 0.25, h * 0.3, h * 0.25])
 	if plaque != null:
-		canvas.draw_style_box(plaque, r)
+		canvas.draw_style_box(_gold_plaque(plaque) if block and not active else plaque, r)
 	else:
 		canvas.draw_rect(r, UITheme.color("paper"))
 	canvas.draw_string(font, Vector2(r.position.x, r.position.y + h * 0.68), text, HORIZONTAL_ALIGNMENT_CENTER, r.size.x, fs,
@@ -436,6 +490,7 @@ func _draw() -> void:
 	_speech_icons.clear()
 	_ui_commands.clear()
 	_ui_standees.clear()
+	_lit_windows.clear()
 	if g == null:
 		draw_rect(Rect2(Vector2.ZERO, size), UITheme.color("bg"))
 		if _ui_overlay != null:
@@ -519,6 +574,8 @@ func _draw() -> void:
 			var art = _art(PAPER_ART[l], 0.5) if BESPOKE and PAPER_ART.has(l) else _art("buildings/" + BUILDING_ART.get(l, "cottage_red"), 0.5)
 			var graves: bool = BESPOKE and l == "graveyard"   # the graveyard is drawn from its parts
 			var drawn = _draw_graveyard(w, tint) if graves else (_draw_art(art, LR.grow_individual(0, LR.size.y * 0.1, 0, 0), "contain", tint) if art != null else LR)
+			if BESPOKE and PAPER_ART.has(l) and not graves:
+				_light_windows(PAPER_ART[l], drawn)
 			if art == null and not graves:
 				draw_rect(LR, Color(0.3, 0.26, 0.22) * tint)
 				draw_rect(LR, UITheme.color("border"), false, 1.5)
@@ -533,7 +590,8 @@ func _draw() -> void:
 				_ui_commands.append({"kind": "rect_outline", "rect": drawn.grow(2), "color": UITheme.color("accent"), "width": 2.0})
 			var marker: String = _action_marker(l)
 			if marker != "":
-				action_markers.append({"art": marker, "at": Vector2(drawn.get_center().x, drawn.position.y + drawn.size.y * 0.25), "loc": l})
+				var drop: float = TOWN_HALL_MARKER_DROP if l == "town_hall" else MARKER_DROP
+				action_markers.append({"art": marker, "at": Vector2(drawn.get_center().x, drawn.position.y + drawn.size.y * drop), "loc": l})
 			# Someone's there you can't see yet: a count, not a name.
 			var unseen = g.unseen_at_ui(l) if g.state in ["day", "talk", "approach"] else 0
 			if unseen > 0:
@@ -558,8 +616,12 @@ func _draw() -> void:
 			var hd = _draw_art(cot, HR.grow(HR.size.x * (0.22 if own != null else 0.15)), "contain", tint) if cot != null else HR
 			if cot == null:
 				draw_rect(HR, Color(0.22, 0.2, 0.18))
-			if own == null:
-				draw_circle(Vector2(hd.get_center().x, hd.end.y - hd.size.y * 0.12), maxf(3.0, 5.0 * _scale), C.npc_color(n.id))
+			if own != null and n.alive:   # a dead person's cottage stays dark
+				_light_windows(cottage_art(n), hd)
+			# Who lives here: the case board's coloured initial, small, at the bottom middle of the
+			# cottage, on the overlay at every zoom (playtest 73956; Michael, Dec 21). It replaces
+			# the generic cottage's coloured door dot.
+			_ui_commands.append(resident_marker(n, hd))
 			var sid = "scene_" + n.id
 			if w.scenes.has(sid):
 				draw_line(hd.position, hd.end, Color(0.85, 0.15, 0.15), 3.0)
@@ -567,6 +629,10 @@ func _draw() -> void:
 			elif not n.alive:
 				draw_line(hd.position, hd.end, Color(0.2, 0.55, 0.95), 3.0)
 				draw_line(hd.position + Vector2(hd.size.x, 0), hd.position + Vector2(0, hd.size.y), Color(0.2, 0.55, 0.95), 3.0)
+			if w.scenes.has(sid):
+				var mark_tex = UITheme.tex(scene_mark(w.scenes[sid]))
+				if mark_tex != null:
+					_ui_commands.append({"kind": "scene_mark", "tex": mark_tex, "rect": scene_mark_rect(hd)})
 			if zoom_block != "":
 				if (_hover.get("kind", "") == "home" and _hover.get("id", "") == n.id) or (_hover.get("kind", "") == "scene" and _hover.get("id", "") == sid):
 					_ui_commands.append({"kind": "hover_box", "rect": hd.grow(3), "radius": 7, "bw": 2})
@@ -584,7 +650,12 @@ func _draw() -> void:
 					_hits.append({"rect": HR, "kind": "home", "id": n.id, "label": "%s's home" % n.name, "hint": home_hint})
 		# The block's name on a sign.
 		var sign_at: Vector2 = _p(_px(MAP_SIGNS[b])) + Vector2(0, _fs(16)) if BESPOKE else Vector2(R.get_center().x, R.position.y + _fs(16))
-		_sign(font, C.block_name(b).trim_prefix("the "), sign_at, _fs(15), b == selected_block)
+		_sign(block_sign_font(), C.block_name(b).trim_prefix("the "), sign_at, _fs(BLOCK_SIGN_FS), b == selected_block, true, true)
+	# The street lamps, over the cottages behind them.
+	var lamp_art = _art(Geo.LAMP_ART, 0.5) if BESPOKE else null
+	if lamp_art != null:
+		for foot in MAP_LAMPS:
+			_draw_art(lamp_art, _r(_px_rect(Geo.lamp_box(foot))), "contain", tint)
 	_queue_selection_marks()
 	# Reserve the back control before placing names (it is painted afterwards).
 	if zoom_block != "": _label_obstacles.append(Rect2(0, 0, 150, 46))
@@ -616,12 +687,16 @@ func _draw_ui_overlay() -> void:
 	var canvas: Control = _ui_overlay
 	var font = UITheme.plaque_font()   # the map's plaques and signs (Michael, Nov 29)
 	var standee_tint: Color = _lighting.standee_tint()
+	var lit: float = _lighting.lamp_level()
+	if lit > 0.0:
+		for lw in _lit_windows:
+			canvas.draw_texture_rect(lw[0], lw[1], false, Color(1, 1, 1, lit))
 	for sd in _ui_standees:
 		canvas.draw_texture_rect(sd["tex"], sd["rect"], false, standee_tint)
 	for cmd in _ui_commands:
 		match cmd["kind"]:
 			"sign":
-				_draw_sign_on(canvas, font, cmd["rect"], cmd["text"], cmd["fs"], cmd["active"])
+				_draw_sign_on(canvas, block_sign_font() if cmd["block"] else font, cmd["rect"], cmd["text"], cmd["fs"], cmd["active"], cmd["block"])
 			"rect_outline":
 				canvas.draw_rect(cmd["rect"], cmd["color"], false, cmd["width"])
 			"hover_box":
@@ -659,7 +734,15 @@ func _draw_ui_overlay() -> void:
 					var pill: Rect2 = cmd["pill"]
 					canvas.draw_style_box(UITheme.flat(UITheme.color("paper"), UITheme.color("border"), 1, 8, 0), pill)
 					canvas.draw_string(font, pill.position + Vector2(5, cmd["pill_fs"] + 1), cmd["pill_txt"], HORIZONTAL_ALIGNMENT_LEFT, -1, cmd["pill_fs"], UITheme.color("ink"))
-			"speech_icon":
+			"resident":
+				var rc: Vector2 = cmd["center"]
+				var rrad: float = cmd["r"]
+				canvas.draw_circle(rc + Vector2(1.0, 1.5), rrad, Color(0, 0, 0, 0.4))
+				canvas.draw_circle(rc, rrad, cmd["color"])
+				canvas.draw_arc(rc, rrad, 0, TAU, 24, Color(0.08, 0.08, 0.1, 0.85), 1.5)
+				var rfs: int = int(rrad * 1.15)
+				canvas.draw_string(UITheme.serif(), rc + Vector2(-rrad, rfs * 0.36), cmd["initial"], HORIZONTAL_ALIGNMENT_CENTER, rrad * 2.0, rfs, UITheme.color("ink"))
+			"speech_icon", "scene_mark":
 				canvas.draw_texture_rect(cmd["tex"], cmd["rect"], false, Color.WHITE)
 			"unseen_badge":
 				var bc: Vector2 = cmd["center"]
@@ -691,6 +774,11 @@ func _action_marker(l: String) -> String:
 	if l == "town_hall" and g.w.phase in [C.MORNING, C.AFTERNOON] and g.w.town_hall_uses_left > 0:
 		return "ui/map_markers/town_hall_records"
 	return ""
+
+## Where an action marker's foot stands, as a share of its building's height from the top. The Town
+## Hall's sits lower, on the building, so it doesn't cover the cottage above (Michael, Dec 22).
+const MARKER_DROP = 0.25
+const TOWN_HALL_MARKER_DROP = 0.425
 
 func _queue_action_marker(font, mk: Dictionary) -> void:
 	var t = UITheme.tex(mk.art, 0.25)
@@ -731,6 +819,12 @@ func _queue_selection_marks() -> void:
 		if C.LOCATIONS.has(l):
 			_ui_commands.append({"kind": "rect_outline", "rect": _r(_loc_rect(l)).grow(3), "color": Color(col.r, col.g, col.b, 0.45), "width": maxf(1.5, 2.0 * _scale)})
 
+## How far below the top of the standee's box each bubble is anchored, as a share of the
+## standee's height (Michael, Dec 20: the free bubble floated too far above the head, as the
+## art leaves room over it, and the busy bubble sat low enough to hide the talkers).
+const FREE_DROP = 0.10
+const BUSY_DROP = 0.08
+
 ## Where a speech bubble sits: the busy bubble centred on `anchor` (between the two
 ## talkers), the free bubble centred over `anchor` (the top of one person's standee).
 ## Sized from the standee height, capped so a zoomed-in map doesn't grow giant bubbles.
@@ -740,6 +834,26 @@ static func speech_icon_rect(anchor: Vector2, standee_h: float, busy: bool) -> R
 	if busy:
 		return Rect2(anchor - Vector2(w, h) / 2.0, Vector2(w, h))
 	return Rect2(Vector2(anchor.x - w / 2.0, anchor.y - h - 2.0), Vector2(w, h))
+
+## The resident marker for `n`'s cottage drawn in `cottage`: their colour and initial, centred
+## on the cottage's bottom edge, sized from the cottage (8 to 15 px radius), faded once they've
+## died (Michael, Dec 21).
+static func resident_marker(n, cottage: Rect2) -> Dictionary:
+	var r: float = clampf(cottage.size.x * 0.15, 8.0, 15.0)
+	var col: Color = C.npc_color(n.id)
+	return {"kind": "resident", "center": Vector2(cottage.get_center().x, cottage.end.y - r * 0.6), "r": r,
+		"color": col if n.alive else Color(col, 0.45), "initial": n.name.substr(0, 1)}
+
+## A Demon victim's cottage carries a mark at its top left: a question mark while its trace is
+## still to be found, a checkmark once the player has searched it (Michael, Dec 20).
+static func scene_mark(scene: Dictionary) -> String:
+	return "ui/map_markers/scene_searched" if bool(scene.get("searched", false)) else "ui/map_markers/scene_unsearched"
+
+## The mark sits over the cottage art's top-left corner, sized from the cottage and capped
+## so it stays a small badge at every zoom.
+static func scene_mark_rect(cottage: Rect2) -> Rect2:
+	var s: float = clampf(cottage.size.x * 0.3, 14.0, 34.0)
+	return Rect2(cottage.position - Vector2(s, s) * 0.2, Vector2(s, s))
 
 ## Queue one busy/free speech bubble and its hover tooltip. The hit is tooltip-only
 ## (kind "speech"): clicking it changes nothing, so the whole-town view still exposes
@@ -809,14 +923,14 @@ func _draw_people(font) -> void:
 		var rect: Rect2 = rects[key]
 		var members: Array = groups[key]
 		var sr: Rect2 = _r(rect)
-		# A crowd at one spot spreads a little wider than the building and shrinks to fit in
-		# one row, rather than stacking standees on top of each other.
-		var hh = h
-		var avail = maxf(sr.size.x * 1.5, h * 1.8)
-		if members.size() * hh * 0.78 > avail:
-			hh = maxf(h * 0.55, avail / (members.size() * 0.78))
+		# A crowd at one spot spreads a little wider than the building and shrinks to fit;
+		# while the zoom animates it already takes the rows it will have when the zoom ends:
+		# the standees' height is capped while the map scales freely, so working the rows out
+		# each frame moved people between rows mid-zoom (Michael, Dec 20: standees "jitter").
+		var fit: Dictionary = crowd_fit(rect.size.x, members.size(), _scale_at(_view_rect()) if _zooming() else _scale)
+		var hh = h * fit.shrink
+		var per_row: int = fit.per_row
 		var step = hh * 0.78
-		var per_row = maxi(1, int(avail / step))
 		var placements: Array = []
 		var rows: Array = people_rows(members, per_row)
 		for row_index in range(rows.size()):
@@ -883,7 +997,7 @@ func _draw_people(font) -> void:
 				if person.busy_with != "" and placed_people.has(person.busy_with):
 					var partner: Dictionary = placed_people[person.busy_with]
 					var anchor := Vector2((here.foot.x + partner.foot.x) / 2.0,
-						minf(here.rect.position.y, partner.rect.position.y) + hh * 0.30)
+						minf(here.rect.position.y, partner.rect.position.y) + BUSY_DROP * hh)
 					_queue_speech_icon(true, person.id, person.busy_with,
 						speech_icon_rect(anchor, hh, true),
 						"%s and %s" % [person.name, partner.n.name],
@@ -892,12 +1006,12 @@ func _draw_people(font) -> void:
 					bubbled[person.busy_with] = true
 				elif person.busy_with != "":
 					_queue_speech_icon(true, person.id, person.busy_with,
-						speech_icon_rect(Vector2(here.foot.x, here.rect.position.y + hh * 0.30), hh, true),
+						speech_icon_rect(Vector2(here.foot.x, here.rect.position.y + BUSY_DROP * hh), hh, true),
 						person.name, "busy talking")
 					bubbled[person.id] = true
 				elif person.available() and not person.silenced:
 					_queue_speech_icon(false, person.id, "",
-						speech_icon_rect(Vector2(here.foot.x, here.rect.position.y), hh, false),
+						speech_icon_rect(Vector2(here.foot.x, here.rect.position.y + FREE_DROP * hh), hh, false),
 						"%s the %s" % [person.name, person.occupation], "free to talk")
 					bubbled[person.id] = true
 

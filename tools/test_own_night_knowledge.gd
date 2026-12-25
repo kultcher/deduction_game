@@ -6,7 +6,7 @@
 ## listener's own view, so a made-up sighting of the listener hardly moved it.
 ##   - each home night has its card; with the Sleepwalker on the script it carries that
 ##     secret's self-doubt, otherwise the tiny own-reading error;
-##   - an evil planter's fake street sighting of the listener, told to it, raises the planter;
+##   - an evil planter's fake sighting of the listener away from home, told to it, raises the planter;
 ##   - so does an evil Medium's invented relay of the listener;
 ##   - a real Sleepwalker, honestly seen out, stays far from sure the sighter lied.
 ## Cases are searched for (tools/fixture_seeds.gd), on connections.
@@ -85,14 +85,26 @@ func _missing(label: String) -> void:
 
 
 func _init() -> void:
-	# 1. An evil planter's fake street sighting of a good person who was home (a sighting
-	# on their own block, "seen leaving home", barely clashes with being home).
-	var f: Dictionary = Seeds.framed_sighting(2, false, "street", 0.0, Seeds.SEEDS_FROM, 0.5)  # heard nearly in full (Lantern, Nov 20)
+	# 1. An evil planter's fake sighting of a good person who was home, out in the street away
+	# from their block (one on their own block, "seen leaving home", barely clashes with being
+	# home). Built at a real deal's meeting by Seeds.told_frame: searched for as it happened, the
+	# case had all but gone under two frames (Lantern, Dec 12, on #955). No Changeling: the fear
+	# of one wearing the subject's face takes most of the lift (see told_frame).
+	var f: Dictionary = Seeds.told_frame(2, Seeds.SEEDS_FROM, true)
+	var e: Dictionary = {}
+	# A subject already all but sure the planter is evil (0.9 without the card) has no room left
+	# for the lift checked below: skipped, as test_connections_pairings skips that ceiling
+	# (seed 100443 on #955: Kiran at 0.94 on Odette without it).
+	while not f.is_empty():
+		e = _effect(f.g, f.subject, f.sighter, func(c): return str(c.get("kind", "")) == "sighting" and str(c.get("source", "")) == f.sighter and f.subject in c.get("subjects", [c.get("subject", "")]))
+		if not e.is_empty() and float(e.without) < 0.9:
+			break
+		print("NOTE: seed %d skipped: %s already holds %s at %.2f without the fake sighting (the ceiling)" % [int(f.seed), f.subject, f.sighter, float(e.get("without", -1.0))])
+		f = Seeds.told_frame(2, int(f.seed) + 1, true)
 	if f.is_empty():
 		_missing("a planter's fake sighting")
 	else:
 		var g = f.g
-		var e: Dictionary = _effect(g, f.subject, f.sighter, func(c): return str(c.get("kind", "")) == "sighting" and str(c.get("source", "")) == f.sighter and f.subject in c.get("subjects", [c.get("subject", "")]))
 		var label: String = "seed %d: %s, sighted by %s" % [f.seed, f.subject, f.sighter]
 		print("%s: %.3f with the sighting, %.3f without" % [label, e.with, e.without])
 		var n = g.w.by_id[f.subject]

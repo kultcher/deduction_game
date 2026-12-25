@@ -3,7 +3,8 @@
 ## - A judgement made before on the same inputs is handed back, not made again.
 ## - Beliefs are the same with the cache on and off: a whole passive game played both ways
 ##   leaves the same dev log and the same suspicions, and with `cache_verify` every kept
-##   answer equals a fresh one.
+##   answer equals a fresh one, as does every doubted reading the role check batches (including
+##   those beside route reports, under the exact route guard).
 ## - The key is what a judgement reads: an unrelated card, the meeting's talk or attention's
 ##   bookkeeping keep an answer; the judged card, a death, trust or a Magistrate reading
 ##   with new talk make it be judged again.
@@ -92,6 +93,10 @@ func _games() -> void:
 		var checked: Dictionary = _play(spec[0], spec[1], spec[2])
 		check(checked.stats.wrong == 0 and checked.stats.hits == kept.stats.hits, "seed %d: every kept answer equals a fresh one (%d checked)" % [spec[0], checked.stats.hits])
 		check(checked.suspicion == plain.suspicion, "seed %d: and checking changes nothing" % spec[0])
+		# The exact route guard (Lantern, Dec 20, on #1175): doubted readings are batched beside
+		# route reports, and cache_verify has just checked each batched one against the old path.
+		var bs: Dictionary = CaseEval.batch_swaps
+		check(int(bs.with_route_reports) > 0, "seed %d: doubted readings beside route reports are batched, and each matched the old path (%d of %d batched; %d sent down the old path)" % [spec[0], int(bs.with_route_reports), int(bs.batched), int(bs.routed_out)])
 		Connections.cache_verify = false
 
 

@@ -3,22 +3,39 @@
 ## back a case. `m` is the main control.
 extends RefCounted
 
+const Sfx = preload("res://ui/sfx.gd")
 const LiveWorkshopFields = preload("res://ui/live_workshop_fields.gd")
 const Game = preload("res://game/game.gd")
 const C = preload("res://sim/content.gd")
 const Mind = preload("res://sim/mind.gd")
 const MindPodium = preload("res://sim/mind_podium.gd")
+const GameMeeting = preload("res://game/game_meeting.gd")
 const CardList = preload("res://ui/card_list.gd")
 const EvidenceContext = preload("res://ui/evidence_context.gd")
+const OptionBadge = preload("res://ui/option_badge.gd")
+const ColumnMenus = preload("res://ui/column_menus.gd")
+const TermDefs = preload("res://ui/term_defs.gd")
+
+## The card pickers' size, and their tallest.
+const CARD_PICKER := Vector2(560, 420)
 
 static func show(m, content: Control, anchor: Control) -> void:
-	# Clicking the same button again closes its menu.
+	# Clicking the same button again closes its menu, and that click doesn't open it again. A
+	# picker with no anchor (the card pickers) was opened by the button just clicked, which has
+	# the focus.
+	var opener = anchor if anchor != null else m.get_viewport().gui_get_focus_owner()
+	if opener is BaseButton and ColumnMenus.reopening(m.popup, opener.get_instance_id()):
+		m._popup_anchor = null
+		content.queue_free()
+		return
 	if m.popup.visible and anchor != null and anchor == m._popup_anchor:
 		m.popup.hide()
 		m._popup_anchor = null
 		content.queue_free()
 		return
 	m._popup_anchor = anchor
+	if opener is BaseButton:
+		ColumnMenus.opened_by(m.popup, opener)
 	var original_content = content
 	content = preload("res://ui/column_menus.gd").balance(content)
 	if content != original_content:
@@ -34,6 +51,7 @@ static func show(m, content: Control, anchor: Control) -> void:
 	bar.add_child(sp)
 	var x = Button.new()
 	x.text = "✕ Close"
+	Sfx.mark(x, "none")   # the menu's closing page is the sound
 	x.pressed.connect(func():
 		m.popup.hide()
 		m._popup_anchor = null)
@@ -61,6 +79,9 @@ static func nomination_menu(m, anchor: Control, id: String) -> void:
 		var go = m._button(v, "Nominate on case #%d: %s" % [deck.n, deck.text], func():
 			m.popup.hide()
 			m._run("nominate %s #%d" % [id, deck.n]))
+		Sfx.mark(go, "none")   # the nomination's staff strike carries it (sfx catalog §6; Michael, Dec 20)
+		# Its own line, not the general Nominate one (Michael, Dec 20 and 22); a case the town has
+		# already heard says that instead.
 		if m.g.already_public(deck):
 			go.tooltip_text = public_tip
 		m._button(v, "Update case #%d in the Workshop first" % deck.n, func():
@@ -79,6 +100,7 @@ static func nomination_menu(m, anchor: Control, id: String) -> void:
 	var raw = m._button(v, "Nominate without a case", func():
 		m.popup.hide()
 		m._run("nominate %s raw" % id))
+	Sfx.mark(raw, "none")
 	raw.tooltip_text = "Rests on your word alone: the town will want more, and a wrong call costs your credibility."
 	show(m, v, anchor)
 
@@ -103,17 +125,22 @@ static func press_menu(m, anchor: Control, id: String) -> void:
 	if case_n > 0:
 		case_cards = Array(m.g.board[case_n - 1].get("supports", [])).map(func(x): return int(x))
 	var fits = func(c): return MindPodium.card_fits(m.g.w, t, c)
+	var just = func(c): return GameMeeting.press_refusal(m.g, c)
 	if case_cards.any(func(n): return n >= 1 and n <= m.g.board.size() and fits.call(m.g.board[n - 1])):
 		m._button(v, "Press a card from case #%d…" % case_n, func():
 			m.popup.hide()
-			card(m, "Press %s with which card from the case?" % t.name, func(c): return int(c.n) in case_cards and fits.call(c), func(num, _x): m._run("press card %d" % num), false))
+			card(m, "Press %s with which card from the case?" % t.name, func(c): return int(c.n) in case_cards and fits.call(c), func(num, _x): m._run("press card %d" % num), false, false, "", false, just))
 	var press_card_btn = m._button(v, "Press them with a card…", func():
 		m.popup.hide()
-		card(m, "Press %s with which card?" % t.name, fits, func(num, _x): m._run("press card %d" % num), false))
+		card(m, "Press %s with which card?" % t.name, fits, func(num, _x): m._run("press card %d" % num), false, false, "", false, just))
 	if not m.g.board.any(fits):
 		press_card_btn.disabled = true
 		press_card_btn.tooltip_text = "No cards on the board give %s something specific to answer." % t.name
 	show(m, v, anchor)
+
+## A role named in a picker shows its own description, as the script editor does (Michael, Dec 22).
+static func role_tip(role: String) -> String:
+	return str(C.ROLES.get(role, {}).get("desc", ""))
 
 static func column(title: String) -> VBoxContainer:
 	var v = VBoxContainer.new()
@@ -137,7 +164,7 @@ static func ask_gift(m, anchor: Control) -> void:
 	for r in m.g.w.case_script.town:
 		m._button(gifts, C.role_name(r), func():
 			m.popup.hide()
-			m._run("ask are " + C.role_name(r).to_lower()))
+			m._run("ask are " + C.role_name(r).to_lower())).tooltip_text = role_tip(r)
 	h.add_child(gifts)
 	show(m, h, anchor)
 
@@ -151,6 +178,7 @@ static func can_take_back(g, c: Dictionary) -> bool:
 
 static func confirm_withdraw(m, num: int) -> ConfirmationDialog:
 	var dialog = ConfirmationDialog.new()
+	Sfx.mark(dialog.get_ok_button(), "commit")
 	dialog.dialog_text = "Take back case #%d in public? If the town still thinks it was wrong at dawn, it may cost you some of their trust." % num
 	m.add_child(dialog)
 	dialog.confirmed.connect(func():
@@ -162,9 +190,11 @@ static func confirm_withdraw(m, num: int) -> ConfirmationDialog:
 
 static func confirm_ward(m, id: String) -> ConfirmationDialog:
 	var dialog = ConfirmationDialog.new()
+	Sfx.mark(dialog.get_ok_button(), "none")   # the chalk plays instead (sfx catalog §5; Michael, Dec 19)
 	dialog.dialog_text = "This spends your only ward. Ward %s?" % m.g.w.by_id[id].name
 	m.add_child(dialog)
 	dialog.confirmed.connect(func():
+		Sfx.cue(m, "ward")
 		m._run("ward " + id)
 		dialog.queue_free(), CONNECT_ONE_SHOT)
 	dialog.canceled.connect(dialog.queue_free, CONNECT_ONE_SHOT)
@@ -194,9 +224,12 @@ static func offer(m, anchor: Control) -> void:
 		var col = column("Apologise for… (uses a question)")
 		for i in range(open.size()):
 			var idx: int = i + 1
-			m._button(col, Game.grievance_text(open[i]), func():
+			# Only there while an apology is owed (Michael, Dec 18: mark contextual options).
+			var sorry = m._button(col, Game.grievance_text(open[i]), func():
 				m.popup.hide()
 				m._run("apologise %d" % idx))
+			sorry.tooltip_text = TermDefs.TIPS.apologise
+			OptionBadge.mark(sorry)
 		var h = HBoxContainer.new()
 		h.add_theme_constant_override("separation", 16)
 		h.add_child(v)
@@ -279,17 +312,20 @@ static func ask_about(m, anchor: Control) -> void:
 	for r in m.g.w.case_script.town:
 		m._button(gifts, C.role_name(r), func():
 			m.popup.hide()
-			m._run("ask about " + C.role_name(r).to_lower()))
+			m._run("ask about " + C.role_name(r).to_lower())).tooltip_text = role_tip(r)
 	h.add_child(gifts)
 	show(m, h, anchor)
 
-static func people(m, anchor: Control, title: String, cb: Callable, allowed: Callable) -> void:
+## `refusal`: why someone can't be chosen, or "" if they can. The reason is their tooltip, in the
+## words the game refuses the typed command with (Michael, Dec 22).
+static func people(m, anchor: Control, title: String, cb: Callable, refusal: Callable) -> void:
 	var v = column(title)
 	for n in m.g.w.living():
 		var b = m._button(v, n.name, func():
 			m.popup.hide()
 			cb.call(n.id), C.npc_color(n.id))
-		b.disabled = not allowed.call(n)
+		b.tooltip_text = str(refusal.call(n))
+		b.disabled = b.tooltip_text != ""
 	show(m, v, anchor)
 
 static func list(m, anchor: Control, title: String, items: Array) -> void:
@@ -306,9 +342,11 @@ static func list(m, anchor: Control, title: String, items: Array) -> void:
 ## Pick a card from the board. allow_none: offer "without a card". with_target: offer the
 ## optional for/against override for 'present'.
 ## `note`: a line under the title, such as why the list is empty.
-static func card(m, title: String, keep: Callable, cb: Callable, allow_none: bool, with_target: bool = false, note: String = "") -> void:
+## `workshop` adds a button that opens the Case Workshop, for the case pickers: a case can be
+## built there and then presented from the picker (playtest 35941, U10).
+static func card(m, title: String, keep: Callable, cb: Callable, allow_none: bool, with_target: bool = false, note: String = "", workshop: bool = false, refusal: Callable = Callable()) -> void:
 	var v = VBoxContainer.new()
-	v.custom_minimum_size = Vector2(560, 420)
+	v.custom_minimum_size = CARD_PICKER
 	var t = Label.new()
 	t.text = title
 	t.add_theme_color_override("font_color", Color(0.95, 0.88, 0.6))
@@ -318,6 +356,9 @@ static func card(m, title: String, keep: Callable, cb: Callable, allow_none: boo
 		note_label.name = "PickerNote"
 		note_label.text = note
 		note_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		# Its width, or it measures as a column of single words and stretches the window to the
+		# height of the screen (Michael, Dec 22; playtest 32927).
+		note_label.custom_minimum_size.x = CARD_PICKER.x
 		v.add_child(note_label)
 	var f = LineEdit.new()
 	f.placeholder_text = "filter: person, place, kind, d2, n1, text; join with + (greta+night)"
@@ -333,14 +374,32 @@ static func card(m, title: String, keep: Callable, cb: Callable, allow_none: boo
 	var fill = func():
 		lst.reset()
 		lst.context_numbers = EvidenceContext.numbers(m.g)
+		# Hiding tidies the board; it doesn't take a filed case back. Hidden cases stay in the
+		# pickers, marked as the case board marks them, while other hidden cards stay out
+		# (playtest 35941, U12: a hidden case was listed in the Workshop but missing here).
+		var was_showing: bool = m.g.show_hidden
+		m.g.show_hidden = true
 		var cs: Array = m.g.filter_cards(f.text)
+		m.g.show_hidden = was_showing
 		cs.reverse()  # newest first
 		for c in cs:
+			var hidden: bool = c.get("hidden", false)
+			if hidden and not was_showing and c["kind"] != "deduction":
+				continue
 			if with_target and not m.show_day_sightings and m.is_day_sighting(c):
 				continue
 			if keep.call(c):
-				lst.add(CardList.line_for(c), c["n"], c["text"], CardList.color_for(c, Color(0.95, 0.8, 0.45) if c["kind"] == "deduction" else CardList.tint_for(c)))
+				# Greyed out with its reason: about them, but not to be used (Michael, Dec 23).
+				var why_not: String = refusal.call(c) if refusal.is_valid() else ""
+				if why_not != "":
+					var off = lst.add(CardList.line_for(c, m.g.w) + "\n" + why_not, c["n"], why_not, Color(0.55, 0.55, 0.55))
+					off.set_selectable(0, false)
+					continue
+				lst.add(("[hidden] " if hidden else "") + CardList.line_for(c, m.g.w), c["n"], c["text"], CardList.color_for(c, Color(0.95, 0.8, 0.45) if c["kind"] == "deduction" else CardList.tint_for(c)))
 	fill.call()
+	# Compact when there's little to list; searching doesn't change its height.
+	var rows: int = lst.get_root().get_child_count() if lst.get_root() != null else 0
+	v.custom_minimum_size.y = clampf(170.0 + rows * 46.0, 260.0, CARD_PICKER.y)
 	f.text_changed.connect(func(_x): fill.call())
 	if with_target:
 		var sight_check: CheckBox = m._day_sightings_check(func(): fill.call())
@@ -354,6 +413,7 @@ static func card(m, title: String, keep: Callable, cb: Callable, allow_none: boo
 		mode = OptionButton.new()
 		for choice in ["Let them read it", "Speak for…", "Speak against…"]:
 			mode.add_item(choice)
+		mode.tooltip_text = TermDefs.TIPS.card_stance
 		row.add_child(mode)
 		who = OptionButton.new()
 		for n in m.g.w.living():
@@ -381,6 +441,12 @@ static func card(m, title: String, keep: Callable, cb: Callable, allow_none: boo
 		m._button(row2, "Without a card", func():
 			m.popup.hide()
 			cb.call(0, ""))
+	if workshop:
+		# Wording approved (Michael, Dec 21; playtest 35941, U10).
+		var open_ws = m._button(row2, "Open the Case Workshop", func():
+			m.popup.hide()
+			m._open_live_workshop())
+		open_ws.name = "PickerWorkshop"
 	m._button(row2, "Cancel", func(): m.popup.hide())
 	show(m, v, null)
 
@@ -400,10 +466,15 @@ static func reacts_to(n, c: Dictionary) -> bool:
 	if c.get("tavern_gossip", false) or not c.get("pressable", true) or not c.get("workshop_usable", true):
 		return false
 	var kind: String = str(c.get("kind", ""))
-	# Deductions, and a ward or scorched-sigil receipt, which has its own effect when shown
+	# Deductions, and a ward receipt, which has its own effect when shown
 	# (GamePresentation._show_ward_context; Codex on #807).
-	if kind in ["deduction", "ward", "scorched_sigil"]:
+	if kind in ["deduction", "ward"]:
 		return true
+	# Not the scorched sigil of a ward that held: the warded one announces it at the meeting, and
+	# shown in a talk it drew a blank answer (playtest 58715; Michael, Dec 20; "a ward is announced,
+	# not shown", Nov 29).
+	if kind == "scorched_sigil":
+		return false
 	var subj: Array = c.get("subject", [])
 	match kind:
 		"sighting", "secret":

@@ -49,7 +49,7 @@ func _game(sd: int):
 func _prime(w, s, l, bond: float) -> void:
 	s.npc_trust[l.id] = bond
 	s.traits["privacy"] = 0.0
-	s.traits["gossip"] = 0.0
+	s.traits.discretion = 1.0
 	s.claim_public = false
 	s.protect_lock = false
 	s.pressure = 0.0
@@ -275,7 +275,7 @@ func _test_player_hears_second_hand() -> void:
 	var again: Dictionary = Social.gossip_item(w, l)
 	_check(again.get("facts", []).is_empty() or again.facts[0].get("role", "") != s.role or again.facts[0].get("kind", "") != "claim",
 		"the same second-hand claim isn't told to the player twice")
-	l.traits["gossip"] = 1.0
+	l.traits.discretion = 0.0
 	l.trust = 1.0
 	l.pressure = 1.0
 	var asked: Dictionary = Social.answer_about_role(w, l, s.role)
@@ -303,7 +303,7 @@ func _test_opinion_mentions_second_hand() -> void:
 		_check(false, "setup: a claim for the opinion note")
 		return
 	Social._deliver(w, s, l, item)
-	l.traits["gossip"] = 1.0
+	l.traits.discretion = 0.0
 	l.trust = 1.0
 	l.pressure = 1.0
 	var op: Dictionary = Mind.answer_opinion(w, l, s)
@@ -318,7 +318,7 @@ func _test_opinion_mentions_second_hand() -> void:
 	var op2: Dictionary = Mind.answer_opinion(w, l, s)
 	_check(not op2.facts.any(func(x): return x.get("kind", "") == "claim" and s.id in x.get("subject", [])),
 		"the second-hand claim isn't repeated on a second ask")
-	l.traits["gossip"] = 0.0
+	l.traits.discretion = 1.0
 	l.trust = 0.0
 	l.pressure = 0.0
 	l.told_to.erase("player|role_claim:" + s.id)

@@ -12,10 +12,12 @@ const GameBoard = preload("res://game/game_board.gd")
 const C = preload("res://sim/content.gd")
 const Tuning = preload("res://sim/tuning.gd")
 const Mind = preload("res://sim/mind.gd")
+const Gifts = preload("res://sim/gifts.gd")
 const Social = preload("res://sim/social.gd")
 const Dialogue = preload("res://sim/dialogue.gd")
 const RecentSightings = preload("res://game/recent_sightings.gd")
 const VigilSuspect = preload("res://sim/vigil_suspect.gd")
+const GameQuestions = preload("res://game/game_questions.gd")
 
 
 ## BACKLOG "A whereabouts contradiction gets an irrelevant gift refusal" (78148; Quill, with
@@ -35,7 +37,7 @@ static func press_contradiction(g, n, pc: Dictionary) -> Dictionary:
 		if x.get("kind", "") == "sighting" and int(x.get("phase", -1)) == C.NIGHT and n.id in x.get("subject", []) and x.get("source", "") != n.id:
 			nd = int(x.get("day", -1))
 			blk = str(x.get("block", ""))
-		elif x.get("kind", "") == "info" and x.get("role", "") == "nightwatch" and n.id in x.get("data", {}).get("seen", []) and x.get("source", "") != n.id:
+		elif x.get("kind", "") == "info" and n.id in Gifts.seen_out(x) and x.get("source", "") != n.id:
 			nd = int(x.get("day", -1))
 			blk = str(x.get("data", {}).get("block", ""))
 		if nd < 0:
@@ -139,8 +141,10 @@ static func _maybe_divulge(g, skip_id: String = "") -> bool:
 		n.pressed_today = 0  # They initiated this free disclosure, not another interrogation.
 		var r: Dictionary = Mind.keep_request(g.w, n, 4 if n.trust >= 0.6 else 3)
 		g._lines(r["lines"])
-		g.approach["events"] = g.events.slice(from)
 		GameBoard._facts(g, r["facts"])
+		# After the facts are filed, so the cards they file reach the conversation's card tag
+		# (Codex on #1160).
+		g.approach["events"] = g.events.slice(from)
 		g._prompt("(That cost you nothing.) 'accept' to keep talking (uses this phase's action) or 'decline'.")
 		return true
 	return false
@@ -156,7 +160,8 @@ static func _approach_command(g, verb: String, rest: String) -> void:
 			n.pressed_today = 0  # A new conversation they chose to initiate.
 			g.state = "talk"
 			g.moved = true
-			g.loc = n.loc
+			# An NPC at home is at the bare "home"; the player calls at that NPC's own door.
+			g.loc = "home_" + n.id if n.loc == "home" else n.loc
 			g.w.player_loc = g.loc
 			g.talk_with = n
 			Mind.Dialogue.begin_conversation(n.dialogue_memory)
@@ -177,7 +182,9 @@ static func _approach_command(g, verb: String, rest: String) -> void:
 			else:
 				g._line(Mind.greeting_line(g.w, n, greeting_context(g, n), false))
 			g._prompt(_talk_options(g, n))
+			GameQuestions.begin(g, n)
 			_maybe_lookout_ask(g, n)
+			GameQuestions.maybe_ask(g, n)
 		"decline", "no", "n":
 			g.state = "day"
 			g.w.dlog.add("approach_declined", "player", n.id)
@@ -364,7 +371,9 @@ static func _repeat_refusal(n, response: Dictionary) -> void:
 		line["statement"] = rep_fb
 
 
-static func _talk_command(g, verb: String, rest: String) -> void:
+## `free`: this is the answer to the NPC's own question (a Lookout card shown for "Did you see
+## anyone?"), so it uses no question and isn't one of the player's (Codex on #1068).
+static func _talk_command(g, verb: String, rest: String, free: bool = false) -> void:
 	var n = g.talk_with
 	var r = {}
 	if not g.pending_request.is_empty():
@@ -491,11 +500,16 @@ static func _talk_command(g, verb: String, rest: String) -> void:
 			if pr.has("error"):
 				g._err(pr["error"])
 				return
+			# Shown to them, even a card with nothing to argue ("nobody stirred"): it isn't asked for again.
+			var shown: int = rest.strip_edges().split(" ", false)[0].trim_prefix("#").to_int()
+			var seen_by: Dictionary = g.cards_shown.get(n.id, {})
+			seen_by[shown] = true
+			g.cards_shown[n.id] = seen_by
 			if pr.has("flat"):
 				g._narr(pr["flat"])
 				return
 			g._narr("(%s)" % pr["note"])
-			_talk_command(g, pr["verb"], pr["rest"])
+			_talk_command(g, pr["verb"], pr["rest"], free)
 			return
 		"convince", "argue":
 			var num0 = rest.strip_edges().trim_prefix("#").to_int()
@@ -586,7 +600,7 @@ static func _talk_command(g, verb: String, rest: String) -> void:
 		"apologise":
 			pass  # answered above
 		"bye", "leave", "done":
-			if g.questions_left == 3 and g.free_repeats == 0 and not g.talk_approached and not g.talk_offered:
+			if g.questions_left == 3 and g.free_repeats == 0 and not g.talk_approached and not g.talk_offered and not g.talk_answered:
 				# Nothing asked yet: you think better of it, and the phase isn't spent.
 				g._narr("You think better of it and leave %s be. (No time spent.)" % n.name)
 				g.w.dlog.add("player_talk_cancel", "player", n.id, {})
@@ -613,7 +627,9 @@ static func _talk_command(g, verb: String, rest: String) -> void:
 	var repeat: bool = r.get("repeated", false)
 	if repeat and g.free_repeats >= 1:
 		repeat = false  # once is a slip; after that it's wasting their time
-	if repeat:
+	if free:
+		pass  # the answer to their question: no question used, repeat or not
+	elif repeat:
 		g.free_repeats += 1
 	else:
 		g.questions_left -= 1
@@ -625,6 +641,8 @@ static func _talk_command(g, verb: String, rest: String) -> void:
 	_remember_dialogue_exchange(g, n, verb, rest, r)
 	if r.has("request") and not (r["request"]["kind"] == "protect" and _promised_to(g, n)):
 		g.pending_request = r["request"]
+		# The terms an NPC sets on a disclosure the player asked for (keep it quiet, ward my door) aren't
+		# its own ask, so they don't use up the one ask a conversation (Michael, Dec 17; Codex on #1085).
 		g.w.dlog.add("npc_request", n.id, "player", {"kind": g.pending_request["kind"]})
 		var what: String = "keep it quiet" if g.pending_request["kind"] == "confidence" else ("ward their door" if g.pending_request["what"] == "ward" else "keep a lookout on %s" % C.block_name(str(g.pending_request.get("block", n.home_block))))
 		g._prompt("(They ask you to %s. 'yes' or 'no': answering is free.)" % what)
@@ -640,6 +658,9 @@ static func _talk_command(g, verb: String, rest: String) -> void:
 		_close_conversation(g)
 	else:
 		g._prompt("(%d question%s left)" % [g.questions_left, "" if g.questions_left == 1 else "s"])
+		if not free:
+			g.talk_player_asks += 1
+			GameQuestions.maybe_ask(g, n)
 
 
 ## Yes or no to what they just asked of you (free). Any other command is a no, and goes ahead.
@@ -671,6 +692,8 @@ static func _answer_request(g, n, verb: String, rest: String) -> bool:
 
 
 static func _answer_request_now(g, n, rq: Dictionary, verb: String, rest: String) -> bool:
+	if rq.get("kind", "") == "question":
+		return GameQuestions.answer(g, n, rq, verb, rest)
 	var yes: bool = verb in ["yes", "y", "agree", "accept"] or (verb == "promise" and rest.strip_edges() == "")
 	var no: bool = verb in ["no", "n", "refuse", "decline"]
 	g.w.dlog.add("npc_request_answer", "player", n.id, {"kind": rq["kind"], "yes": yes, "implicit": not (yes or no)})
@@ -830,6 +853,7 @@ static func _offer_lookout(g, n) -> void:
 static func _put_request(g, n, rq: Dictionary) -> void:
 	g._line(rq["line"])
 	g.pending_request = rq
+	g.talk_npc_asked = true  # one NPC-initiated ask a conversation (Michael, Dec 16)
 	g.w.dlog.add("npc_request", n.id, "player", {"kind": rq["kind"], "suspect": rq.get("suspect", "")})
 	var t = g.w.by_id[rq["suspect"]]
 	var rem: String = (" %d question%s left" % [g.questions_left, "" if g.questions_left == 1 else "s"]) if g.questions_left > 0 else ""
@@ -840,6 +864,10 @@ static func _put_request(g, n, rq: Dictionary) -> void:
 ## keep a Lookout on someone they suspect (sim/vigil_suspect.gd), or a scripted case makes them.
 static func _maybe_lookout_ask(g, n, timing: String = "start") -> bool:
 	if n.silenced or not g.pending_request.is_empty() or _promised_to(g, n):
+		return false
+	# One NPC-initiated ask a conversation (Michael, Dec 16 and 17): an NPC that already asked the
+	# player its question doesn't ask for a lookout too (Codex on #1073).
+	if g.talk_npc_asked:
 		return false
 	var rq: Dictionary = VigilSuspect.ask(g.w, n, timing)
 	if not rq.is_empty():
@@ -874,7 +902,9 @@ static func _settle_offers(g) -> void:
 		# A Lookout they asked for or named, not traded for: nobody's safety was at stake.
 		var lookout: bool = p.size() > 3 and p[3] == "suspect"
 		if p[1]:
-			Mind.set_trust(g.w, n, n.trust + Tuning.Trust.PROMISE_KEPT_BONUS, "the Demonologist kept their word (%s)" % p[2])
+			# A Lookout it asked for or named earns less than a ward (Michael, Dec 12): rapport only.
+			var bonus: float = Tuning.Trust.LOOKOUT_KEPT_BONUS if lookout else Tuning.Trust.PROMISE_KEPT_BONUS
+			Mind.set_trust(g.w, n, n.trust + bonus, "the Demonologist kept their word (%s)" % p[2])
 			g._narr("You keep your word to %s." % n.name)
 			if not lookout:
 				n.fear_eased = true  # less afraid to say what they are, from now on
@@ -895,21 +925,24 @@ static func _settle_offers(g) -> void:
 		g.protect_pending.erase(n.id)
 		g.w.dlog.add("player_offer_settled", "player", n.id, {"what": p[2], "kept": p[1]})
 	g.offer = {}
+	GameQuestions.lapse(g)  # today's vote promises lapse with the day
 
 
 ## Asked about someone, a talker may add where that person tends to be off work: one or
-## both of their haunts, more likely with Gossip and trust in you.
+## both of their haunts, more likely the less discreet they are and the more they trust you. Only haunts the
+## speaker actually knows (Mind.known_haunts_of; Michael, Dec 16) — the same rule the
+## trace pointer uses.
 static func _maybe_tell_haunts(g, n, t, r: Dictionary) -> void:
 	if n.silenced:
 		return
-	var unknown: Array = t.haunts.filter(func(x): return not (x in g.known_haunts.get(t.id, [])))
+	var unknown: Array = Mind.known_haunts_of(n, t).filter(func(x): return not (x in g.known_haunts.get(t.id, [])))
 	if unknown.is_empty():
 		return
 	# Nothing known of their haunts yet: more likely to come up (Nov 10).
 	var none_known: float = Tuning.Dialogue.SHARE_HAUNTS_NONE_KNOWN_BONUS if g.known_haunts.get(t.id, []).is_empty() else 0.0
-	var p = clampf(Tuning.Dialogue.SHARE_HAUNTS_BASE + Tuning.Dialogue.SHARE_HAUNTS_GOSSIP_SCALE * n.traits.get("gossip", 0.5) + Tuning.Dialogue.SHARE_HAUNTS_TRUST_SCALE * (n.trust - 0.5) + none_known, 0.0, Tuning.Dialogue.SHARE_HAUNTS_CAP)
+	var p = clampf(Tuning.Dialogue.SHARE_HAUNTS_BASE + Tuning.Dialogue.SHARE_HAUNTS_INDISCRETION_SCALE * Mind.indiscretion(n) + Tuning.Dialogue.SHARE_HAUNTS_TRUST_SCALE * (n.trust - 0.5) + none_known, 0.0, Tuning.Dialogue.SHARE_HAUNTS_CAP)
 	var roll = g.w.rng.randf()
-	g.w.observe_decision(n, "share_haunts", roll < p, {"inputs": {"gossip": n.traits.get("gossip", 0.5), "trust": n.trust}, "probability": p, "draw": roll, "threshold": p, "comparison": "<", "thresholds": {"all": p * Tuning.Dialogue.SHARE_HAUNTS_ALL_SHARE, "one": p}, "outcome_chances": {"all": p * Tuning.Dialogue.SHARE_HAUNTS_ALL_SHARE, "one": p * (1.0 - Tuning.Dialogue.SHARE_HAUNTS_ALL_SHARE), "none": 1.0 - p}}, t.id)
+	g.w.observe_decision(n, "share_haunts", roll < p, {"inputs": {"discretion": Mind.trait_of(n, "discretion"), "trust": n.trust}, "probability": p, "draw": roll, "threshold": p, "comparison": "<", "thresholds": {"all": p * Tuning.Dialogue.SHARE_HAUNTS_ALL_SHARE, "one": p}, "outcome_chances": {"all": p * Tuning.Dialogue.SHARE_HAUNTS_ALL_SHARE, "one": p * (1.0 - Tuning.Dialogue.SHARE_HAUNTS_ALL_SHARE), "none": 1.0 - p}}, t.id)
 	if roll >= p:
 		return
 	var tell: Array = unknown if roll < p * Tuning.Dialogue.SHARE_HAUNTS_ALL_SHARE else [unknown[0]]
@@ -938,14 +971,15 @@ static func _record_trait_receipt(g, target, key: String, tier: String, source_i
 ## Asked about someone, a talker may also say what that person is like: one trait,
 ## unlocking its bar in the profile. Friends know any trait; anyone else only the
 ## observable ones. The wording follows how the speaker feels about them.
-const OBSERVABLE_TRAITS = ["privacy", "gossip", "confidence", "composure"]
+const OBSERVABLE_TRAITS = ["privacy", "discretion", "confidence", "composure"]
 const TRAIT_WORDS = {
 	"privacy": {"low": ["an open book", "an open book about their own affairs", "someone who can't keep a thing to themselves"],
 		"mid": ["willing to share when it suits them", "willing to share about themselves when it suits them", "careful what they share about themselves"],
 		"high": ["private, and keeps their own counsel", "someone who keeps their own affairs close", "secretive"]},
-	"gossip": {"low": ["discreet", "someone who keeps out of other people's business", "close-mouthed about everyone"],
+	# Discretion (Michael, Dec 18: Gossip renamed and inverted): a busybody is low.
+	"discretion": {"low": ["always the first to know the news", "someone who loves passing on what they've heard", "a terrible gossip"],
 		"mid": ["happy to pass on news if you ask", "willing to pass on news if asked", "someone who'll talk if you ask"],
-		"high": ["always the first to know the news", "someone who loves passing on what they've heard", "a terrible gossip"]},
+		"high": ["discreet", "someone who keeps out of other people's business", "close-mouthed about everyone"]},
 	"confidence": {"low": ["careful, and thinks twice", "someone who second-guesses themselves", "a pushover"],
 		"mid": ["sensible, and open to reason", "neither stubborn nor easily swayed", "set in their ways, now and then"],
 		"high": ["principled", "sure of themselves and hard to budge", "pigheaded"]},
@@ -966,8 +1000,8 @@ static func _maybe_tell_trait(g, n, t, r: Dictionary) -> void:
 	var allowed: Array = (Mind.C.TRAITS if friend else OBSERVABLE_TRAITS).filter(func(k): return not t.revealed_traits.has(k))
 	if allowed.is_empty():
 		return
-	var p = clampf(Tuning.Dialogue.SHARE_TRAIT_BASE + Tuning.Dialogue.SHARE_TRAIT_GOSSIP_SCALE * n.traits.get("gossip", 0.5) + Tuning.Dialogue.SHARE_TRAIT_TRUST_SCALE * (n.trust - 0.5) + (Tuning.Dialogue.SHARE_TRAIT_FRIEND_BONUS if friend else 0.0), 0.0, Tuning.Dialogue.SHARE_TRAIT_CAP)
-	if not g.w.decision_roll(n, "share_observed_trait", p, {"gossip": n.traits.get("gossip", 0.5), "trust": n.trust, "friend": friend}, t.id):
+	var p = clampf(Tuning.Dialogue.SHARE_TRAIT_BASE + Tuning.Dialogue.SHARE_TRAIT_INDISCRETION_SCALE * Mind.indiscretion(n) + Tuning.Dialogue.SHARE_TRAIT_TRUST_SCALE * (n.trust - 0.5) + (Tuning.Dialogue.SHARE_TRAIT_FRIEND_BONUS if friend else 0.0), 0.0, Tuning.Dialogue.SHARE_TRAIT_CAP)
+	if not g.w.decision_roll(n, "share_observed_trait", p, {"discretion": Mind.trait_of(n, "discretion"), "trust": n.trust, "friend": friend}, t.id):
 		return
 	var key: String = g.w.decision_pick(n, "shared_trait_choice", allowed, {}, t.id)
 	var tier: String = Mind.C.tier(t.traits[key])
@@ -989,9 +1023,6 @@ static func _maybe_tell_trait(g, n, t, r: Dictionary) -> void:
 	g.w.dlog.add("trait_reveal", n.id, t.id, {"trait": key, "tier": tier, "value": t.traits[key], "via": n.id, "friend": friend, "rival": rival})
 
 
-const MAX_BONDS_TOLD = 2
-
-
 ## Town bonds use the haunt disclosure chance, but remain attributed profile notes.
 ## No relationship card or hidden Lover/private trust information is generated.
 static func _maybe_tell_relationships(g, n, t, r: Dictionary) -> void:
@@ -1009,21 +1040,28 @@ static func _maybe_tell_relationships(g, n, t, r: Dictionary) -> void:
 			unknown.append({"key": key, "bond": bond})
 	if unknown.is_empty():
 		return
-	var p = clampf(Tuning.Dialogue.SHARE_HAUNTS_BASE + Tuning.Dialogue.SHARE_HAUNTS_GOSSIP_SCALE * n.traits.get("gossip", 0.5) + Tuning.Dialogue.SHARE_HAUNTS_TRUST_SCALE * (n.trust - 0.5), 0.0, Tuning.Dialogue.SHARE_HAUNTS_CAP)
+	var p = clampf(Tuning.Dialogue.SHARE_HAUNTS_BASE + Tuning.Dialogue.SHARE_HAUNTS_INDISCRETION_SCALE * Mind.indiscretion(n) + Tuning.Dialogue.SHARE_HAUNTS_TRUST_SCALE * (n.trust - 0.5), 0.0, Tuning.Dialogue.SHARE_HAUNTS_CAP)
 	var roll = g.w.rng.randf()
-	g.w.observe_decision(n, "share_relationships", roll < p, {"inputs": {"gossip": n.traits.get("gossip", 0.5), "trust": n.trust}, "probability": p, "draw": roll, "threshold": p, "comparison": "<", "thresholds": {"all": p * Tuning.Dialogue.SHARE_RELATIONSHIPS_ALL_SHARE, "one": p}, "outcome_chances": {"all": p * Tuning.Dialogue.SHARE_RELATIONSHIPS_ALL_SHARE, "one": p * (1.0 - Tuning.Dialogue.SHARE_RELATIONSHIPS_ALL_SHARE), "none": 1.0 - p}}, t.id)
+	g.w.observe_decision(n, "share_relationships", roll < p, {"inputs": {"discretion": Mind.trait_of(n, "discretion"), "trust": n.trust}, "probability": p, "draw": roll, "threshold": p, "comparison": "<", "outcome_chances": {"one": p, "none": 1.0 - p}}, t.id)
 	if roll >= p:
+		return
+	# The opinion line already named the speaker's own tie to the subject: that is this answer's
+	# one relationship (Michael, Dec 18; Codex on #1094). Checked after the roll, so the decision
+	# draws are unchanged.
+	if not stated.is_empty():
 		return
 	# Filtered after the roll so the decision draws are unchanged. Ties to the dead belong to
 	# grief and gossip, not a "who are they close to" answer; the speaker's own ties come
-	# first; never more than two in one answer.
+	# first.
 	var living: Callable = func(e): return e.bond.people.all(func(id): return g.w.by_id[id].alive)
 	var said: Callable = func(e): return stated.any(func(sb): return sb.kind == e.bond.kind and e.bond.people.all(func(id): return id in sb.people))
 	unknown = unknown.filter(func(e): return living.call(e) and not said.call(e))
 	if unknown.is_empty():
 		return
 	unknown.sort_custom(func(a, b): return (n.id in a.bond.people) and not (n.id in b.bond.people))
-	var tell: Array = unknown.slice(0, MAX_BONDS_TOLD) if roll < p * Tuning.Dialogue.SHARE_RELATIONSHIPS_ALL_SHARE else [unknown[0]]
+	# At most one of the subject's ties per answer (Michael, Dec 18), the speaker's own first.
+	# The roll above is unchanged, so the decision draws are too.
+	var tell: Array = [unknown[0]]
 	var used_keys: Array = []
 	for entry in tell:
 		var bond: Dictionary = entry.bond

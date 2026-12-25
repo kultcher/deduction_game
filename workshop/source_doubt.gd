@@ -9,6 +9,7 @@
 ##   3. Public proofs (Revenant curse, trusted/own Gravedigger execution readings, Martyr/Demon-victim sincerity),
 ##   4. Unowned template deduction metadata (`meta.conclusion` + `weight`, never `effects`) until Phase 4.
 extends RefCounted
+const WatchReports = preload("res://workshop/watch_reports.gd")
 
 const Tuning = preload("res://sim/tuning.gd")
 const ScriptDef = preload("res://sim/script_def.gd")
@@ -18,6 +19,7 @@ const PublicEvidence = preload("res://workshop/public_evidence.gd")
 const ReadingChallenges = preload("res://workshop/reading_challenges.gd")
 const TimeModel = preload("res://workshop/chronology.gd")
 const History = preload("res://workshop/live_history.gd")
+const Gifts = preload("res://sim/gifts.gd")
 
 ## The poison self-doubt (off for measuring and for tests of other doubt).
 static var poison_self_doubt: bool = true
@@ -338,8 +340,9 @@ static func derive(plan: Dictionary, ledger: Dictionary = {}, seed_doubt: Dictio
 				k_night = int(c.get("observed_at", {}).get("day", c.get("night", -1)))
 				# The night a Poisoner would have acted: a night reading's own, or for any reading
 				# by day (a Martyr's or Sexton's evening one too, whose card carries the coming
-				# night) the night before, whose poison still holds (Codex on #232).
-				p_night = k_night if str(c.get("observed_at", {}).get("phase", "")) == "night" else k_night - 1
+				# night) the night before, whose poison still holds (Codex on #232). An Augur learns
+				# its day that night, so that night's (Michael, Dec 23; History.poison_night).
+				p_night = preload("res://workshop/live_history.gd").poison_night(c, k_night)
 			if k_night < 0:
 				continue
 			# A Registrar's night-0 register can't be poisoned, only made wrong by Delusional
@@ -374,12 +377,12 @@ static func derive(plan: Dictionary, ledger: Dictionary = {}, seed_doubt: Dictio
 			var o_src: String = str(c.get("source", ""))
 			if o_src == "" or o_src == self_id or o_src in ["player", "evidence", "town"]:
 				continue
-			if str(c.get("role", "")) == "nightwatch" or count_mixable(view, listener, c):
+			if str(c.get("role", "")) in WatchReports.ROLES or count_mixable(view, listener, c):
 				continue
 			var o_night: int = int(c.get("observed_at", {}).get("day", c.get("night", -1)))
 			if o_night < 0 or (str(c.get("role", "")) == "registrar" and o_night == 0):
 				continue
-			var o_pnight: int = o_night if str(c.get("observed_at", {}).get("phase", "")) == "night" else o_night - 1
+			var o_pnight: int = preload("res://workshop/live_history.gd").poison_night(c, o_night)
 			var o_pi: float = ReadingChallenges.poison_chance(view, listener, o_pnight, o_src)
 			if o_pi <= 0.0:
 				continue
@@ -558,6 +561,31 @@ static func count_broken_chance(view: Dictionary, listener: Dictionary, card: Di
 	var delusional: float = _deal_delusion(view, src) if could_hold_secret("lamplighter", "delusional") else 0.0
 	return 1.0 - (1.0 - poison) * (1.0 - delusional)
 
+## The error a Night Watch list or Monitor report carries into the movement model where nothing
+## mixes it whole: its watcher's poison chance that night, and for another's list the Delusional
+## prior too (the judge weighs a Delusional Monitor, or the listener itself, world by world). With
+## the flat 8% gone (Michael, Dec 21: a list's doubt comes only from its watcher's poison and
+## Delusional chance), a list past the mixing cap, the listener's own, or a Monitor's report would
+## otherwise carry none. 0 for a mixed list or any other card.
+static func unmixed_error(view: Dictionary, listener: Dictionary, card: Dictionary) -> float:
+	if not view.get("live_activity", false) or str(card.get("kind", "")) != "report" or card.get("quoted", false) or card.get("duty_only", false):
+		return 0.0
+	var role: String = str(card.get("role", ""))
+	var src: String = str(card.get("source", ""))
+	if not role in ["nightwatch", "wakeman", "monitor"] or src in ["", "player", "evidence", "town"] or list_broken_chance(view, listener, card) > 0.0:
+		return 0.0
+	var me: String = str(listener.get("id", listener.get("knowledge", {}).get("self", "")))
+	if role == "nightwatch" and src != me:
+		return _list_broken_base(view, listener, card)
+	# A broken Wakeman's reading isn't empty: it's wrong about the one person it names SEER_BROKEN_WRONG of the time,
+	# and true the rest (sim/roles/wakeman.gd; Michael, Dec 24). So that share of the chance it's broken is the chance
+	# it's wrong, its own reader's and an argued one included: nothing to mix as a whole.
+	var wrong: float = Tuning.Storyteller.SEER_BROKEN_WRONG if role == "wakeman" else 1.0
+	if role == "wakeman" and src != me:
+		return wrong * _watch_broken(view, listener, card, src)
+	var night: int = int(card.get("night", card.get("observed_at", {}).get("day", -1)))
+	return wrong * maxf(ReadingChallenges.poison_chance(view, listener, night, "" if src == me else src), _argued_doubt(listener, card))
+
 static func _list_broken_base(view: Dictionary, listener: Dictionary, card: Dictionary) -> float:
 	if not list_mix_enabled or not view.get("live_activity", false) or str(card.get("kind", "")) != "report" or str(card.get("role", "")) != "nightwatch" or card.get("quoted", false) or card.get("duty_only", false):
 		return 0.0
@@ -565,10 +593,23 @@ static func _list_broken_base(view: Dictionary, listener: Dictionary, card: Dict
 	var me: String = str(listener.get("id", listener.get("knowledge", {}).get("self", "")))
 	if src == "" or src == me or src in ["player", "evidence", "town"]:
 		return 0.0
+	return _watch_broken(view, listener, card, src)
+
+
+## The chance another watcher's gift was broken that night: poison, Delusion, or what the listener was persuaded of.
+static func _watch_broken(view: Dictionary, listener: Dictionary, card: Dictionary, src: String) -> float:
 	var night: int = int(card.get("night", card.get("observed_at", {}).get("day", -1)))
 	var poison: float = ReadingChallenges.poison_chance(view, listener, night, src)
-	var delusional: float = _deal_delusion(view, src) if could_hold_secret("nightwatch", "delusional") else 0.0
-	return 1.0 - (1.0 - poison) * (1.0 - delusional)
+	var delusional: float = _deal_delusion(view, src) if could_hold_secret(str(card.get("role", "")), "delusional") else 0.0
+	return maxf(1.0 - (1.0 - poison) * (1.0 - delusional), _argued_doubt(listener, card))
+
+## How sure the listener is, from arguments it took to heart ("their gift was turned that night"),
+## that this reading's gift failed: its honest doubt of the reading (SharedLedger._doubt_adjusted),
+## without how the reading reached it (CaseEval._with_reading_doubt keeps the two apart as
+## "gift_doubt"). Without it a listener persuaded that a watcher was poisoned kept believing the
+## list; the flat 8% had hidden that (Dec 22; test_beliefs).
+static func _argued_doubt(listener: Dictionary, card: Dictionary) -> float:
+	return clampf(float(listener.get("gift_doubt", listener.get("reading_doubt", {})).get(card.get("id", ""), 0.0)), 0.0, 1.0)
 
 ## Another reader's chance of being the Delusional by the deal alone (RoleConstraints._deal_share,
 ## over the worlds the listener's own-burden knowledge allows): the shared Delusion doubt's prior
@@ -590,6 +631,8 @@ static func _deal_delusion(view: Dictionary, src: String) -> float:
 ##     summoned walks and sincerely believes it stayed home), 0 without a Confessor;
 ##   - a Night Watch list naming `self_id` on such a night: the summons, or the list's gift
 ##     broken that night (poison, or the teller's Delusion on the script);
+##   - a sighting of `self_id` by someone whose own Confessor reading says it called `self_id` that
+##     night, -1: the sighting is that summons, true or made up (playtest 84166; Lantern, Dec 22);
 ##   - anything else, -1: a Lamplighter's count names no one, a Monitor names a role, a
 ##     Confessor's summons is exactly that, and a reading about `self_id`'s alignment or role
 ##     is weighed by the role constraints. So are claims it can't pin on their teller: quoted,
@@ -613,10 +656,12 @@ static func innocent_share_of_claim(view: Dictionary, card: Dictionary, self_id:
 	var nightwatch: bool = false
 	if kind == "sighting" and not card.get("duty_claim", false) and not card.get("duty_only", false):
 		named = self_id in card.get("subjects", [card.get("subject", "")])
-	elif kind == "report" and role == "nightwatch" and not card.get("duty_only", false) and card.get("data") is Dictionary:
-		named = self_id in card.data.get("seen", [])
+	elif WatchReports.is_watch(card) and not card.get("duty_only", false):
+		named = self_id in WatchReports.seen(card)
 		nightwatch = true
 	if not named or night < 0:
+		return -1.0
+	if not nightwatch and _told_of_summons(view, src, self_id, night):
 		return -1.0
 	var own: Dictionary = view.get("own_home", {})
 	if str(own.get("self", "")) != self_id or not own.get("nights", {}).has(str(night)):
@@ -626,12 +671,21 @@ static func innocent_share_of_claim(view: Dictionary, card: Dictionary, self_id:
 	if nightwatch:
 		var lst: Dictionary = listener if not listener.is_empty() else {"id": self_id, "knowledge": {"self": self_id}}
 		var poison: float = ReadingChallenges.poison_chance(view, lst, night, src)
-		var delusional: float = _deal_delusion(view, src) if could_hold_secret("nightwatch", "delusional") else 0.0
+		var delusional: float = _deal_delusion(view, src) if could_hold_secret(role, "delusional") else 0.0
 		broken = 1.0 - (1.0 - poison) * (1.0 - delusional)
 	# A Changeling's stolen face is priced by the judge itself (the movement model's face chance),
 	# so the judge's own honest share for a sighting carries it (reading_false_share; Michael,
 	# Dec 6: one estimate, from the rules and the listener's suspicion, no tuned rate).
 	return clampf(1.0 - (1.0 - summon) * (1.0 - broken), 0.0, 1.0)
+
+## Whether `src`'s own Confessor reading in the view says it called `self_id` out on `night`.
+static func _told_of_summons(view: Dictionary, src: String, self_id: String, night: int) -> bool:
+	for c in view.get("cards", []):
+		if str(c.get("kind", "")) == "report" and str(c.get("role", "")) == "confessor" and str(c.get("source", "")) == src \
+				and not c.get("quoted", false) and not c.has("relay_source") and c.get("data") is Dictionary \
+				and str(c.data.get("target", "")) == self_id and int(c.get("night", c.get("observed_at", {}).get("day", -1))) == night:
+			return true
+	return false
 
 ## A reading the listener may know is false (Beadle's "readings proven false", part 2b of
 ## docs/design/lied_about_me.md; Michael, Dec 6): {p_false, honest_share, p_false_prior}, or {} when it can't
@@ -657,7 +711,7 @@ static func reading_false_share(view: Dictionary, card: Dictionary, listener: Di
 	if str(card.get("kind", "")) == "sighting":
 		return _sighting_false_share(view, card, listener)
 	if str(card.get("kind", "")) != "report" or bool(card.get("quoted", false)) or card.has("relay_source") \
-			or str(card.get("role", "")) in ["", "nightwatch"] or not view.get("world_options", {}).get("roles", false):
+			or str(card.get("role", "")) in ["", "nightwatch", "wakeman"] or not view.get("world_options", {}).get("roles", false):
 		return {}
 	var source: String = str(card.get("source", ""))
 	var id: String = str(card.get("id", ""))
@@ -734,7 +788,7 @@ static func _content_table(view: Dictionary, card: Dictionary, listener: Diction
 	if self_id != "" and str(card.get("source", "")) != self_id:
 		for c in view.get("cards", []):
 			if str(c.get("kind", "")) == "report" and str(c.get("source", "")) == self_id and not bool(c.get("quoted", false)) \
-					and not c.has("relay_source") and str(c.get("role", "")) not in ["", "nightwatch"] and str(c.get("id", "")) != str(card.get("id", "")):
+					and not c.has("relay_source") and str(c.get("role", "")) not in ["", "nightwatch", "wakeman"] and str(c.get("id", "")) != str(card.get("id", "")):
 				var own: Dictionary = c.duplicate()
 				own["content_only"] = true
 				checked.append(own)
@@ -826,6 +880,17 @@ static func _sighting_false_share(view: Dictionary, card: Dictionary, listener: 
 			or card.has("relay_source") or Solver.person_index(view, source) < 0 or source == me \
 			or not view.get("cards", []).any(func(c): return str(c.get("id", "")) == id):
 		return {}
+	var shares: Dictionary = _honest_and_face(view, listener, source)
+	if shares.is_empty():
+		return {}
+	return {"p_false": clampf(1.0 - float(nights[str(night)]), 0.0, 1.0), "honest_share": shares.honest_share, "face_share": shares.face_share}
+
+## The listener's judge of `source` once the view's cards are counted: {honest_share, face_share},
+## or {} with no weight. honest_share: the share of its worlds in which `source` is good.
+## face_share: the part of that only a Changeling's stolen face explains, the honest share less
+## the same judgement with the face taken away (every other honest way, the summons, the
+## listener's own error, stays). 0 with no Changeling on the script.
+static func _honest_and_face(view: Dictionary, listener: Dictionary, source: String) -> Dictionary:
 	var w1: PackedFloat64Array = _world_posterior(load("res://workshop/case_eval.gd"), view, listener, source)
 	var universe: Array = Solver.universe(view)
 	if w1.size() != universe.size():
@@ -833,9 +898,6 @@ static func _sighting_false_share(view: Dictionary, card: Dictionary, listener: 
 	var honest: float = _good_share(view, universe, w1, source)
 	if honest < 0.0:
 		return {}
-	# face_share: the part of the honest share only a Changeling's stolen face explains, the
-	# honest share less the same judgement with the face taken away (every other honest way,
-	# the summons, the listener's own error, stays). 0 with no Changeling on the script.
 	var face: float = 0.0
 	if preload("res://workshop/live_activity_base.gd").changeling_share(view) > 0.0:
 		var off: Dictionary = view.duplicate()
@@ -844,7 +906,113 @@ static func _sighting_false_share(view: Dictionary, card: Dictionary, listener: 
 		var honest_off: float = _good_share(off, universe, w0, source) if w0.size() == universe.size() else -1.0
 		if honest_off >= 0.0:
 			face = clampf(honest - honest_off, 0.0, honest)
-	return {"p_false": clampf(1.0 - float(nights[str(night)]), 0.0, 1.0), "honest_share": clampf(honest, 0.0, 1.0), "face_share": face}
+	return {"honest_share": clampf(honest, 0.0, 1.0), "face_share": face}
+
+## A heard sighting the listener's own knowledge contradicts, split by why an honest teller might
+## have told it (Beadle's "caught lying about others" beside "lied about me"; Michael, Dec 12: a
+## sighting your own eyes contradict is less than a hard fact under a Changeling, and no catch at
+## all for a walking Lamplighter or Sexton). `known` is the contradicting fact:
+## - {"kind": "home"}: the sighting names the listener on a night it knows it spent at home;
+## - {"kind": "seen", "who": Y, "block": B}: the listener itself saw Y on block B that night, and
+##   the sighting puts Y on another block, or the card is a vouch (an alibi: Y was home) and B isn't
+##   Y's own block. For a vouch, face_share is the chance the listener's own glimpse was the
+##   Changeling in Y's face, which would make the vouch true; walker_share is 0.
+## Returns {} when nothing contradicts it (another night, the same block, a quoted or relayed copy,
+## a teller unknown to the view, a card missing from the view). Otherwise:
+## - p_false: the chance the sighting is false given the known fact (the listener's own error);
+## - honest_share: the share of the listener's worlds, the sighting counted, in which its teller
+##   is good (the judge's own estimate, as reading_false_share);
+## - face_share: the part of honest_share only a Changeling's stolen face explains;
+## - walker_share: 1 where Y may have walked past both places, a Lamplighter's round (claimed) or a
+##   Sexton's tolling night (a toll claimed that night); else 0. Michael's no-catch case;
+## - mistake_share: the rest of honest_share (the teller's honest error, a summons and the like).
+## `card` must be in view.cards.
+static func sighting_false_share(view: Dictionary, card: Dictionary, listener: Dictionary, known: Dictionary) -> Dictionary:
+	var out: Dictionary = {}
+	match str(known.get("kind", "")):
+		"home":
+			out = _sighting_false_share(view, card, listener)
+			if out.is_empty():
+				return {}
+			out["walker_share"] = 0.0
+		"seen":
+			var who: String = str(known.get("who", ""))
+			var seen_block: String = str(known.get("block", ""))
+			var me: String = str(listener.get("id", view.get("own_home", {}).get("self", "")))
+			var source: String = str(card.get("source", ""))
+			var id: String = str(card.get("id", ""))
+			var block: String = str(card.get("block", card.get("content", {}).get("block", "")))
+			# A vouch ("Y was home", "I saw Y go in and never come out": an alibi card about Y) is
+			# contradicted by Y seen out off its own block; on its own block Y may only have been
+			# leaving home (Beadle's vouch; Michael, Dec 12).
+			var vouch: bool = str(card.get("kind", "")) == "alibi" and not bool(card.get("admitted", false))
+			var y_home: String = ""
+			for p in view.get("people", []):
+				if str(p.get("id", "")) == who:
+					y_home = str(p.get("home", ""))
+			var contradicts: bool = (seen_block != y_home and y_home != "") if vouch else (block != "" and block != seen_block)
+			if who == "" or seen_block == "" or not (vouch or str(card.get("kind", "")) == "sighting") or not who in card.get("subjects", [card.get("subject", "")]) \
+					or not contradicts or bool(card.get("quoted", false)) or card.has("relay_source") \
+					or source == "" or source == me or source == who or Solver.person_index(view, source) < 0 \
+					or not view.get("cards", []).any(func(c): return str(c.get("id", "")) == id):
+				return {}
+			var shares: Dictionary = _honest_and_face(view, listener, source)
+			if shares.is_empty():
+				return {}
+			var night: int = int(card.get("night", card.get("observed_at", {}).get("day", -1)))
+			var face_part: float = float(shares.face_share)
+			if vouch or seen_block != y_home:
+				# An honest teller then needs the stolen face, on the listener's glimpse or on the
+				# teller's own, or a slip: the face's part of the honest share is the face chance over
+				# the two. The judgement with the face taken away can't isolate it here, since the sighter
+				# contest reads the face on the teller's evil side too (Codex on #993, for a vouch; for a
+				# sighting it came out as nothing at all in seed 100004, #1238). Seen on its own block, Y
+				# may only have been leaving for the other, so the old difference stands.
+				var fc: float = preload("res://workshop/live_activity_profiles.gd").view_face_chance(view, night, who)
+				face_part = float(shares.honest_share) * fc / (fc + Tuning.Workshop.OWN_ERR) if fc > 0.0 else 0.0
+			out = {"p_false": clampf(1.0 - Tuning.Workshop.OWN_ERR, 0.0, 1.0), "honest_share": shares.honest_share, "face_share": face_part,
+				"walker_share": 0.0 if vouch else _walked_past_both(view, who, night)}
+		_:
+			return {}
+	out["mistake_share"] = clampf(float(out.honest_share) - float(out.face_share), 0.0, 1.0)
+	return out
+
+## 1 where `who` may have walked past more than one block on `night` by a gift the listener has
+## heard them claim: a Lamplighter's round, or a Sexton's toll told for that night; else 0.
+static func _walked_past_both(view: Dictionary, who: String, night: int) -> float:
+	for c in view.get("cards", []):
+		if str(c.get("source", "")) != who or bool(c.get("quoted", false)):
+			continue
+		var role: String = str(c.get("role", ""))
+		var kind: String = str(c.get("kind", ""))
+		if role == "lamplighter" and kind in ["claim", "report"]:
+			return 1.0
+		if role == "sexton" and kind == "report" and int(c.get("night", c.get("data", {}).get("night", -1))) == night:
+			return 1.0
+	return 0.0
+
+## The pre-filter for a heard reading about someone else (Beadle's "caught lying about others",
+## readings; Michael, Dec 12): the people both it and one of the listener's own readings speak to,
+## the listener itself aside (a reading naming it is "lied about me"). [] means nothing to check:
+## its own readings can't contradict it, so behaviour skips the judge (reading_false_share, through
+## LieGuilt.reading_false), which costs a whole judgement. Anything it returns still goes to that
+## judge, which weighs the listener's own readings with their own doubt (the chance its gift was
+## poisoned, the shared Delusion doubt, "my gift may have been turned"): the filter only says
+## where to look, never how sure to be. `own` is the listener's own reading entries (its info_log,
+## the made-up ones left out by the caller); `entry` the heard reading.
+static func reading_clash_people(own: Array, entry: Dictionary, self_id: String) -> Array:
+	var heard: Array = Gifts.subjects(entry).filter(func(x): return str(x) != self_id)
+	if heard.is_empty():
+		return []
+	var out: Array = []
+	for e in own:
+		if not e is Dictionary:
+			continue
+		for x in Gifts.subjects(e):
+			if str(x) != self_id and x in heard and not x in out:
+				out.append(x)
+	out.sort()
+	return out
 
 ## The share of a world posterior in which `source` is good, or -1 with no weight.
 static func _good_share(view: Dictionary, universe: Array, w: PackedFloat64Array, source: String) -> float:
@@ -943,8 +1111,7 @@ static func _player_failed_gift(view: Dictionary, listener: Dictionary, cards: A
 			# A Registrar's night-0 register can't be poisoned (sim/roles/registrar.gd), so a
 			# call on it carries no poison chance, only the call; a Medium's transmission of it
 			# can be poisoned (Codex on #270).
-			var by_night: bool = transmission or str(rc.get("observed_at", {}).get("phase", "")) == "night"
-			var r_night: int = r_day if by_night else r_day - 1
+			var r_night: int = r_day if transmission else preload("res://workshop/live_history.gd").poison_night(rc, r_day)
 			var no_poison: bool = not poison_possible or (not transmission and str(rc.get("role", "")) == "registrar" and r_day == 0)
 			var prior: float = 0.0 if no_poison else ReadingChallenges.poison_chance(view, listener, r_night, r_id)
 			var w_doubt: float = maxf(call_doubt(c_player), witness_doubt(prior, c_player))

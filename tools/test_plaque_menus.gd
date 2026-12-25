@@ -45,10 +45,40 @@ func _run() -> void:
 		if not mp.is_item_separator(i):
 			entries += 1
 	check(_buttons(mp).size() == entries, "one button per entry (%d of %d)" % [_buttons(mp).size(), entries])
-	var reduced: Array = _buttons(mp).filter(func(b): return "Reduced motion" in b.text)
-	check(not reduced.is_empty() and reduced[0].toggle_mode and reduced[0].button_pressed == scene.reduced_motion, "a tick entry shows its state as a pressed plaque")
+	# The build is a small footnote at the bottom right, not a greyed entry (Michael, Dec 20).
+	var note: Label = panel.find_child("Footnote", true, false) if is_instance_valid(panel) else null
+	var label: String = preload("res://ui/game_settings.gd").version_label()
+	check(label == "" or (note != null and note.text == label and note.horizontal_alignment == HORIZONTAL_ALIGNMENT_RIGHT), "the build sits as a footnote under More's entries (%s)" % label)
+	# Clicking More again while its panel is open closes it, not a flicker closed and open
+	# again (Michael, Dec 19). The click lands on the button: the panel closes on the press
+	# outside it, then the button's own press arrives.
 	if is_instance_valid(panel):
 		panel.hide()
+	more.show_popup()
+	await _frames()
+	check(not ColumnMenus.is_open(mp), "clicking More while it's open closes it, rather than reopening it")
+	await create_timer(ColumnMenus.RECLICK_MS / 1000.0 + 0.1).timeout
+	more.show_popup()
+	await _frames()
+	check(ColumnMenus.is_open(mp), "and a later click opens it again")
+	# A slow or held click on the button (playtest 35941, U1/U2): the panel closes on the press,
+	# the button's press arrives well past the quick-reclick window, and it still only closes.
+	# Headless has no pointer to put on the button, so the close is marked as the button's own.
+	panel = mp.get_meta("column_popup") if mp.has_meta("column_popup") else null
+	if is_instance_valid(panel):
+		panel.hide()
+	mp.set_meta("column_closed_on_button", Time.get_ticks_msec())
+	await create_timer(ColumnMenus.RECLICK_MS / 1000.0 + 0.2).timeout
+	more.show_popup()
+	await _frames()
+	check(not ColumnMenus.is_open(mp), "a held click on the button while it's open still closes it")
+	more.show_popup()
+	await _frames()
+	check(ColumnMenus.is_open(mp), "and the next click opens it")
+	# Escape with the pointer resting on the button isn't a click (Codex on #1212): with no mouse
+	# button held, the close isn't the button's, so the next click opens it.
+	check(not ColumnMenus.mouse_down() and not ColumnMenus.closed_on_button(mp), "with no mouse button held, a close isn't the button's click")
+	ColumnMenus.close(mp)
 	await _frames()
 
 	scene._open_case_view()

@@ -11,7 +11,7 @@
 ##                     case before anything else: the base case becomes "as filed + X".
 ##                     Repeatable.
 ## --challenge X=MODE  also try it with a reading challenge: X is a person (every report of
-##                     theirs in the case) or a fact-id prefix; MODE is lying, misled or unlikely.
+##                     theirs in the case) or a fact-id prefix; MODE is lying or misled.
 ##                     Repeatable; "--challenge fenwick=lying" is the "Fenwick lied" case.
 ## --listener a,b      only these minds
 ## --why               after each presentation, print why that mind moved as far as it did:

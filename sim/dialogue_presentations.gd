@@ -5,14 +5,28 @@
 extends RefCounted
 
 const C = preload("res://sim/content.gd")
+const EvilFrames = preload("res://sim/evil_frames.gd")
 const Dialogue = preload("res://sim/dialogue.gd")
 const Solver = preload("res://workshop/solver.gd")
 
 const ACCUSING_TYPES = ["evil", "demon", "lied", "notrole", "suspicious", "unreliable"]
+## A case that clears someone ("X is good", "X isn't the Demon"). A listener it doesn't fully
+## persuade answers about clearing them, not with its own Demon suspect, which read as if the
+## player had accused them (Michael, Dec 21; playtest 35941, B1).
+const DEFEND_TYPES = ["good", "notdemon"]
+const DEFEND_LINES = {
+	"present_defend_partial": "You've eased my mind about {target} a little, but I'm not ready to call them good.",
+	"present_defend_reject": "That doesn't clear {target} for me.",
+	"present_defend_open": "It could be as you say, but other accounts fit too; I won't clear {target} on this alone.",
+}
+## Every case that speaks for someone. Some voices' replies are written for an accusation ("darkens
+## my view of Agnes"); a voice whose line sounds wrong here has a second one under the same key
+## with "_clear", and the rest use the ordinary line (playtest 32927; lines approved by Michael, Dec 22).
+const CLEARING_TYPES = ["good", "notdemon", "marked", "truthful", "misled"]
 ## Premises the "seen elsewhere / the traces" movement notes can speak to: whether someone is
 ## on the killer's side. Role, secret, Marked and misled premises don't.
 const MOVEMENT_NOTE_TYPES = ["evil", "demon", "suspicious", "good", "notdemon"]
-const MARKED_PING_ROLES = ["seer", "dowser", "clerk", "gravedigger", "hearthwitch", "surveyor", "augur", "magistrate", "executor", "registrar"]
+const MARKED_PING_ROLES = ["seer", "diviner", "dowser", "clerk", "gravedigger", "hearthwitch", "surveyor", "augur", "magistrate", "executor", "registrar"]
 
 const FALSE_SELF_EXPRESSIONS = {
 	"bart": "harsh", "constance": "harsh", "dorian": "concerned", "edda": "harsh",
@@ -99,6 +113,17 @@ static func _own_standouts(w, listener_id: String, suspicion_map: Dictionary, ex
 	var acc: String = ids[1] if ids.size() > 1 and second >= OWN_STANDOUT_MIN and second - third >= OWN_STANDOUT_GAP else ""
 	return {"demon_id": ids[0], "accomplice_id": acc}
 
+## Who a listener's "my stronger suspicion remains..." reply leaves out: the case's own subject,
+## and, for a Minion voicing its good self, its own Demon (Michael, Dec 15: a Demon bussing its
+## Minion in a reply is fine; a Minion never names its own Demon here). Evil voices its good
+## self's reply when the stances agree, and that self's standouts can include the Demon. The good
+## self may still name its next suspect, or nobody.
+static func _standout_exclusions(w, listener_id: String, stance_subject: String) -> Array:
+	var out: Array = [stance_subject]
+	if w.by_id.has(listener_id) and w.by_id[listener_id].is_evil() and listener_id != w.demon_id and w.by_id.has(w.demon_id):
+		out.append(w.demon_id)
+	return out
+
 ## Extract at most two suspects from a rival world (top Demon + single highest-suspicion #2 evil).
 ## Never names a third evil member; promotes a living evil successor if the starting Demon died.
 static func _pick_rival_pair(w, listener_id: String, suspicion_map: Dictionary, alt: Dictionary, epoch: String) -> Dictionary:
@@ -138,6 +163,78 @@ static func _pick_rival_pair(w, listener_id: String, suspicion_map: Dictionary, 
 	return {"demon_id": demon_id, "accomplice_id": accomplice_id}
 
 
+## Approved with the voiced lines (Michael, Dec 23): what moved a listener, said after its answer. "_against": it moved them away
+## from the claim. {cause} and {second} are `_cause_phrase`s.
+const REASON_LINES = {
+	"reason_cards": "It's {cause} that does it.",
+	"reason_two": "It's {cause} and {second}, taken together, that do it.",
+	"reason_beside_own": "It's your case set beside something I already knew.",
+	"reason_together": "It's how your pieces fit together that does it.",
+	"reason_cards_against": "If anything, {cause} points me the other way.",
+	"reason_two_against": "If anything, {cause} and {second}, taken together, point me the other way.",
+	"reason_beside_own_against": "Set beside something I already knew, it points me the other way.",
+	"reason_together_against": "Put together, your pieces point me the other way.",
+	"reason_movement_against": "Who went where points me the other way.",
+}
+
+static func _reason_line(w, listener_id: String, reason: Dictionary, swayed: bool, said_against: bool = false) -> String:
+	var slots: Dictionary = {}
+	var kind: String = str(reason.kind)
+	var cards: Array = reason.get("about", []).map(func(card): return _cause_phrase(w, listener_id, card))
+	if kind in ["cards", "together"] and not cards.is_empty():
+		kind = "two" if cards.size() > 1 else "cards"
+		slots["cause"] = cards[0]
+		if cards.size() > 1:
+			slots["second"] = cards[1]
+	# An answer that has just said the case points the other way needs only the cause: "If anything, …the other way"
+	# would say it twice.
+	var plain: bool = swayed or (said_against and kind in ["cards", "two", "together"])
+	var key: String = "reason_" + kind + ("" if plain else "_against")
+	return Dialogue.voice_line(listener_id, key, str(REASON_LINES[key]).format(slots), slots)
+
+
+## The reason an evil soul gives for an answer its good self didn't, or "": logged as part of the lie.
+static func override_reason(w, n, ctype: String, stance: String, already: bool, causes: Dictionary) -> String:
+	if already or stance not in ["accept", "partial"] or not (ctype in MOVEMENT_NOTE_TYPES or ctype == "marked"):
+		return ""
+	var reason: Dictionary = causes.get("down" if ctype in CLEARING_TYPES else "up", {})
+	if reason.is_empty():
+		return ""
+	var line: String = _reply_line(n.id, ctype, "present_move_trace_lean", "The movements favor that reading, though as circumstantial support rather than proof.") \
+		if reason.kind == "movement" else _reason_line(w, n.id, reason, true)
+	w.dlog.think(n.id, "lie", "Gives a reason from the case for an answer its good self didn't give.", {"lie": true, "why": "an answer that never says why would stand out", "reason": reason.kind, "cards": reason.cards})
+	return line
+
+
+## One of the case's cards, as the listener would name it inside a line.
+static func _cause_phrase(w, listener_id: String, card: Dictionary) -> String:
+	var name_of := func(id: String) -> String: return "me" if id == listener_id else (w.by_id[id].name if w.by_id.has(id) else "them")
+	var whose := func(id: String) -> String: return "my" if id == listener_id else ("your" if id == "player" else str(name_of.call(id)) + "'s")
+	var teller: String = str(card.get("source", ""))
+	var when: String = C.spoken_when(int(card.night), int(w.day)) if int(card.get("night", -1)) >= 0 else ""
+	match str(card.get("kind", "")):
+		"report":
+			if str(card.get("relay_source", "")) != "":
+				return "what %s passed on" % ("I" if str(card.relay_source) == listener_id else str(name_of.call(str(card.relay_source))))
+			return "%s %s reading" % [whose.call(teller), C.role_name(str(card.role))]
+		"sighting":
+			var seen: Array = card.get("subjects", [card.get("subject", "")]).map(func(p): return name_of.call(str(p)))
+			return ("%s sighting of %s %s" % [whose.call(teller), " and ".join(PackedStringArray(seen)), when]).strip_edges()
+		"alibi":
+			var about: String = str(card.get("subject", teller))
+			if teller != "" and teller != about:   # a witness's word on someone else (Codex on #1400)
+				return ("%s word on where %s %s" % [whose.call(teller), "I was" if about == listener_id else str(name_of.call(about)) + " was", when]).strip_edges()
+			return ("%s word on where %s %s" % [whose.call(about), "I was" if about == listener_id else "they were", when]).strip_edges()
+		"claim":
+			return "%s claim to be the %s" % [whose.call(teller), C.role_name(str(card.role))]
+		"secret_claim":
+			return "%s burden" % whose.call(str(card.get("subject", teller)))
+		"trace":
+			if teller in ["player", "evidence"]:
+				return "the trace you found"
+	return "that trace"
+
+
 static func _append_movement_notes(w, listener_id: String, ctype: String, stance_subject: String, ev: Dictionary, parts: Array, used_circumstantial: bool, allow_lean: bool) -> void:
 	var mov: Array = ev.get("movement", [])
 	if mov.is_empty():
@@ -147,7 +244,7 @@ static func _append_movement_notes(w, listener_id: String, ctype: String, stance
 	if has_alibi_challenge and not used_circumstantial:
 		parts.append(Dialogue.voice_line(listener_id, "present_circumstantial_only", "If the linked observation is accurate, the home alibi is false; that remains circumstantial."))
 	elif allow_lean and has_move_trace and not used_circumstantial:
-		parts.append(Dialogue.voice_line(listener_id, "present_move_trace_lean", "The movements favor that reading, though as circumstantial support rather than proof."))
+		parts.append(_reply_line(listener_id, ctype, "present_move_trace_lean", "The movements favor that reading, though as circumstantial support rather than proof."))
 	var target_prefix: String = (w.by_id[stance_subject].name + "'s ") if (stance_subject != "" and w.by_id.has(stance_subject)) else ""
 	var re_seen := RegEx.new()
 	re_seen.compile("^Seen elsewhere:\\s+(.+?)'s sighting on night (\\d+)")
@@ -189,10 +286,44 @@ static func _attach_expression(listener_id: String, line: Dictionary, cue_key: S
 	return line
 
 
-static func render_repeat(n, from_meeting: bool, canonical: String, tic_memory: Dictionary) -> Dictionary:
+static func render_repeat(n, from_meeting: bool, canonical: String, tic_memory: Dictionary, ctype: String = "") -> Dictionary:
 	var key: String = "present_repeat_meeting" if from_meeting else "present_repeat_private"
-	var voiced: String = Dialogue.apply_tics(n.id, Dialogue.voice_line(n.id, key, canonical), tic_memory)
+	var voiced: String = Dialogue.apply_tics(n.id, _reply_line(n.id, ctype, key, canonical), tic_memory)
 	return {"speaker": n.id, "name": n.name, "text": voiced, "statement": canonical}
+
+
+## How anyone answers a case about themselves that neither speaks for them nor calls them evil:
+## "present_false_self" (a flat denial), "present_self_unsure", or "" to answer it as any other case.
+## Good and evil answer alike, so the reply doesn't show which they are (Michael, Dec 22):
+## - "was turned": a soul knows its own side, so everyone denies it. One turned and since freed
+##   remembers nothing of it, so a flat denial could be wrong: it keeps its ordinary answer until that's
+##   designed (BACKLOG, Dec 22).
+## - "carries a hidden burden" (only Delusional can be argued, which hides from its holder): unsure,
+##   unless they know of a burden of their own, or have claimed one: there's one to a soul.
+## - "readings that don't fit together": unsure, but told they lied, they deny it.
+static func about_self_key(w, n, conclusion: Dictionary) -> String:
+	match str(conclusion.get("type", "")):
+		"turned":
+			return "" if not n.is_evil() and int(n.freed_day) >= 0 else "present_false_self"
+		"secret_mod":
+			var knows: bool = (n.secret_mod != "" and bool(n.burden_self_known)) or preload("res://sim/burdens.gd").claimed_by(w, n) != ""
+			return "present_false_self" if knows else "present_self_unsure"
+		"inconsistent":
+			return "present_false_self" if str(conclusion.get("cause", "any")) == "lying" else "present_self_unsure"
+	return ""
+
+## A filed case's conclusion as it's answered: with the cause its premise named, which the board's plain form leaves
+## out, and the type a "holds a Burden" case is answered as (Deduction.spoken_type).
+static func with_cause(conclusion: Dictionary, workshop_case) -> Dictionary:
+	var cause: String = str(workshop_case.get("conclusion", {}).get("cause", "")) if workshop_case is Dictionary else ""
+	var type: String = preload("res://sim/deduction.gd").spoken_type(conclusion)
+	if type != str(conclusion.get("type", "")):
+		conclusion = conclusion.merged({"type": type}, true)
+	return conclusion if cause == "" else conclusion.merged({"cause": cause})
+
+static func render_about_self(n, key: String, canonical: String, tic_memory: Dictionary) -> Dictionary:
+	var voiced: String = Dialogue.apply_tics(n.id, Dialogue.voice_line(n.id, key, canonical), tic_memory)
+	return _attach_expression(n.id, {"speaker": n.id, "name": n.name, "text": voiced, "statement": canonical}, key)
 
 
 static func render_self_support(n, variant: String, canonical: String, tic_memory: Dictionary) -> Dictionary:
@@ -228,6 +359,13 @@ static func points_elsewhere(w, rivals: Array, skip: Array) -> String:
 		return ""
 	return ""
 
+## A voice's line for this reply: its clearing version, if it has one and the case speaks for someone.
+static func clear_key(id: String, key: String) -> String:
+	return key + "_clear" if Dialogue.has_voice(id) and Dialogue.Voices.VOICES[id].has(key + "_clear") else key
+
+static func _reply_line(id: String, ctype: String, key: String, fallback: String, slots: Dictionary = {}) -> String:
+	return Dialogue.voice_line(id, clear_key(id, key) if ctype in CLEARING_TYPES else key, fallback, slots)
+
 static func _clash_follow(listener, key: String, ctype: String, target_label: String) -> String:
 	const NEUTRAL: String = "Still, it changes how I see %s."
 	if key != "present_clashes_moved":
@@ -236,11 +374,30 @@ static func _clash_follow(listener, key: String, ctype: String, target_label: St
 		return NEUTRAL % target_label
 	return Dialogue.voice_line(listener.id, key, NEUTRAL % target_label, {"target": target_label})
 
-static func render_workshop_reply(w, listener, root_conclusion: Dictionary, targets: Array, assessment: Dictionary, view: Dictionary, snapshot: Dictionary, believed_stance: String, already_aligned: bool, nothing_new: bool, canonical: String, tic_memory: Dictionary) -> Dictionary:
+## `vote_gap`: for a listener the case moved only partway, how far it still is from voting to
+## hang the case's subject (its dry vote's margin, below zero) right after the case; null when it
+## would vote yes or the case isn't an accusation of one person. It turns the partial reply into
+## one that says the vote hasn't moved (Michael, Dec 15: the 24% "partial with no vote" mismatch).
+## `vote`: how the listener would vote on the case's one subject, where its answer alone would mislead
+## (Michael, Dec 22; Lantern found listeners answer a case one way and vote the other): "no_hang" when it
+## agrees but still wouldn't hang them, "would_hang" when it turns the case down but meant to hang them
+## already, else "" (WorkshopPresentation._vote_beside_answer).
+## `reason`: what moved the listener (ReplyReason.of), or {}: said after its answer, and the notes on movements
+## only when movements were it (Michael, Dec 23: a minor piece of the case read as what swayed them).
+static func render_workshop_reply(w, listener, root_conclusion: Dictionary, targets: Array, assessment: Dictionary, view: Dictionary, snapshot: Dictionary, believed_stance: String, already_aligned: bool, nothing_new: bool, canonical: String, tic_memory: Dictionary, vote_gap = null, vote: String = "", reason: Dictionary = {}) -> Dictionary:
 	if not Dialogue.has_voice(listener.id):
 		return {"speaker": listener.id, "name": listener.name, "text": canonical, "statement": canonical}
 	var ctype: String = str(root_conclusion.get("type", ""))
 	var stance_subject: String = str(root_conclusion.get("a", ""))
+	# Told before the town that they're good, they thank the player, as they do in private and as
+	# evil always has. A good soul used to answer about itself by name ("Already had Bartholomew
+	# pegged there"), which told the player who was evil (playtest 32927 follow-up). Only for a case
+	# that speaks for them: "you were turned" or "you hide a burden" earns no thanks (Codex on #1274).
+	if stance_subject == listener.id and ctype in CLEARING_TYPES:
+		return render_self_support(listener, "thanks", canonical, tic_memory)
+	var self_key: String = about_self_key(w, listener, root_conclusion) if stance_subject == listener.id else ""
+	if self_key != "":   # even when the case holds something they know is wrong: evil couldn't match that denial
+		return render_about_self(listener, self_key, canonical, tic_memory)
 	var target_label: String = _target_label(w, targets, stance_subject)
 	var reasoning: Dictionary = assessment.get("reasoning", {})
 	var private_checks: Dictionary = reasoning.get("private_checks", {})
@@ -260,38 +417,40 @@ static func render_workshop_reply(w, listener, root_conclusion: Dictionary, targ
 	var suspects: Array = []
 	var used_circumstantial: bool = false
 	var allow_lean: bool = true
+	var ran_out: bool = false   # no "I didn't combine it all" on top of this route
 
 	if bool(private_checks.get("fatal", false)):
 		var obj0: String = str(private_checks.get("objections", [""])[0]) if not private_checks.get("objections", []).is_empty() else ""
-		var about_me: bool = (stance_subject == listener.id and ctype in ACCUSING_TYPES) or "about me" in obj0
+		# Only about themselves: a case against someone else they know is good gets "present_false_known".
+		var about_me: bool = stance_subject == listener.id or (stance_subject == "" and "about me" in obj0)
 		primary_key = "present_false_self" if about_me else "present_false_known"
-		parts.append(Dialogue.voice_line(listener.id, primary_key, canonical))
+		parts.append(_reply_line(listener.id, ctype, primary_key, canonical))
 		allow_lean = false
 	elif path_kind == "pattern" and agreement > 0.0:
 		primary_key = "present_circumstantial_only"
-		parts.append(Dialogue.voice_line(listener.id, primary_key, canonical))
+		parts.append(_reply_line(listener.id, ctype, primary_key, canonical))
 		used_circumstantial = true
 		allow_lean = false
 		if ctype in ["evil", "demon", "good", "marked"] and believed_stance in ["accept", "partial"]:
-			var follow_k: String = "present_accept_open" if believed_stance == "accept" else "present_partial"
-			parts.append(Dialogue.voice_line(listener.id, follow_k, canonical, {"target": target_label}))
+			var follow_k: String = _accept_key("present_accept_open", vote) if believed_stance == "accept" else _partial_key(ctype, targets, vote_gap)
+			parts.append(_reply_line(listener.id, ctype, follow_k, canonical, {"target": target_label}))
 	elif path_kind == "conditional" and believed_stance == "reject":
 		# "Your extra guesses" only when the case didn't move them: a listener it moved says
 		# so, whatever answers it carried (triage 2.5, playtest 44542).
 		primary_key = "present_conditional"
-		parts.append(Dialogue.voice_line(listener.id, primary_key, canonical))
+		parts.append(_reply_line(listener.id, ctype, primary_key, canonical))
 		allow_lean = false
 	elif bool(ev.get("impossible", false)):
 		primary_key = "present_false_known"
-		parts.append(Dialogue.voice_line(listener.id, primary_key, canonical))
+		parts.append(_reply_line(listener.id, ctype, primary_key, canonical))
 		allow_lean = false
 	elif (status == "inconsistent") if bounded else ((not bool(ev.get("consistent", true)) or str(assessment.get("assessment", {}).get("status", "")) == "conflicting") and believed_stance == "reject"):
 		primary_key = "present_conflict_weighing"
-		parts.append(Dialogue.voice_line(listener.id, primary_key, canonical))
+		parts.append(_reply_line(listener.id, ctype, primary_key, canonical))
 		allow_lean = false
 		if believed_stance in ["accept", "partial"]:
 			# After a clash, "Fits what I know" contradicts it: "still, it moves me" (playtest 23973).
-			var inc_follow: String = "present_clashes_moved" if believed_stance == "accept" else "present_partial"
+			var inc_follow: String = "present_clashes_moved" if believed_stance == "accept" else _partial_key(ctype, targets, vote_gap)
 			parts.append(_clash_follow(listener, inc_follow, ctype, target_label))
 	elif status == "rival_found" and reasoning.get("rival") is Dictionary and not reasoning.rival.is_empty():
 		var epoch: String = str(root_conclusion.get("at", "now"))
@@ -299,16 +458,20 @@ static func render_workshop_reply(w, listener, root_conclusion: Dictionary, targ
 		# These lines say "my stronger suspicion remains...": the names must be the
 		# listener's own standouts, not the rival world's (playtest 13910: nine listeners
 		# all named the same rival-world Demon from near-flat suspicions).
-		var pair: Dictionary = _own_standouts(w, listener.id, listener.suspicion, [stance_subject])
+		var pair: Dictionary = _own_standouts(w, listener.id, listener.suspicion, _standout_exclusions(w, listener.id, stance_subject))
 		var demon_id: String = str(pair.get("demon_id", ""))
 		var acc_id: String = str(pair.get("accomplice_id", ""))
 		if believed_stance == "reject" and already_aligned:
 			primary_key = "present_already"
-			parts.append(Dialogue.voice_line(listener.id, primary_key, canonical, {"target": target_label}))
+			parts.append(_reply_line(listener.id, ctype, primary_key, canonical, {"target": target_label}))
+		elif ctype in DEFEND_TYPES and believed_stance != "accept":
+			# A defence case: about clearing its subject (Michael, Dec 21; playtest 35941, B1).
+			primary_key = "present_defend_partial" if believed_stance == "partial" else ("present_defend_open" if demon_id == "" else "present_defend_reject")
+			parts.append(_reply_line(listener.id, ctype, primary_key, DEFEND_LINES[primary_key].format({"target": target_label}), {"target": target_label}))
 		elif demon_id == "":
 			# Nobody stands out: the rival only shows the case isn't decisive.
-			primary_key = "present_accept_open" if believed_stance == "accept" else ("present_partial" if believed_stance == "partial" else "present_alt_open")
-			parts.append(Dialogue.voice_line(listener.id, primary_key, "Other explanations fit as well as yours; it doesn't settle it for me." if primary_key == "present_alt_open" else canonical, {"target": target_label}))
+			primary_key = _accept_key("present_accept_open", vote) if believed_stance == "accept" else (_partial_key(ctype, targets, vote_gap) if believed_stance == "partial" else _reject_key("present_alt_open", vote))
+			parts.append(_reply_line(listener.id, ctype, primary_key, "Other explanations fit as well as yours; it doesn't settle it for me." if primary_key == "present_alt_open" else canonical, {"target": target_label}))
 		elif demon_id != "" and w.by_id.has(demon_id):
 			var d_name: String = w.by_id[demon_id].name
 			named.append(demon_id)
@@ -320,43 +483,61 @@ static func render_workshop_reply(w, listener, root_conclusion: Dictionary, targ
 				match believed_stance:
 					"accept":
 						primary_key = "present_alt_accept"
-						parts.append(Dialogue.voice_line(listener.id, primary_key, canonical, {"demon": d_name, "accomplice": a_name, "target": target_label}))
+						parts.append(_reply_line(listener.id, ctype, primary_key, canonical, {"demon": d_name, "accomplice": a_name, "target": target_label}))
 					"partial":
 						primary_key = "present_alt_partial"
-						parts.append(Dialogue.voice_line(listener.id, primary_key, canonical, {"demon": d_name, "accomplice": a_name, "target": target_label}))
+						parts.append(_reply_line(listener.id, ctype, primary_key, canonical, {"demon": d_name, "accomplice": a_name, "target": target_label}))
 					_:
 						primary_key = "present_alt_reject"
-						parts.append(Dialogue.voice_line(listener.id, primary_key, canonical, {"demon": d_name, "accomplice": a_name}))
+						parts.append(_reply_line(listener.id, ctype, primary_key, canonical, {"demon": d_name, "accomplice": a_name}))
 			else:
 				match believed_stance:
 					"accept":
 						primary_key = "present_alt_accept_solo"
-						parts.append(Dialogue.voice_line(listener.id, primary_key, canonical, {"demon": d_name, "target": target_label}))
+						parts.append(_reply_line(listener.id, ctype, primary_key, canonical, {"demon": d_name, "target": target_label}))
 					"partial":
 						primary_key = "present_alt_partial_solo"
-						parts.append(Dialogue.voice_line(listener.id, primary_key, canonical, {"demon": d_name, "target": target_label}))
+						parts.append(_reply_line(listener.id, ctype, primary_key, canonical, {"demon": d_name, "target": target_label}))
 					_:
 						primary_key = "present_alt_reject_solo"
-						parts.append(Dialogue.voice_line(listener.id, primary_key, canonical, {"demon": d_name}))
+						parts.append(_reply_line(listener.id, ctype, primary_key, canonical, {"demon": d_name}))
 			var marked_id: String = str(alt.get("marked", ""))
 			if marked_id != "" and marked_id != listener.id and w.by_id.has(marked_id) and _is_marked_relevant(marked_id, root_conclusion, snapshot, reasoning):
 				named.append(marked_id)
-				parts.append(Dialogue.voice_line(listener.id, "present_alt_marked", "", {"marked": w.by_id[marked_id].name}))
+				parts.append(_reply_line(listener.id, ctype, "present_alt_marked", "", {"marked": w.by_id[marked_id].name}))
 		else:
-			primary_key = "present_accept_open" if believed_stance == "accept" else ("present_partial" if believed_stance == "partial" else "present_unmoved")
-			parts.append(Dialogue.voice_line(listener.id, primary_key, canonical, {"target": target_label}))
+			primary_key = _accept_key("present_accept_open", vote) if believed_stance == "accept" else (_partial_key(ctype, targets, vote_gap) if believed_stance == "partial" else _reject_key("present_unmoved", vote))
+			parts.append(_reply_line(listener.id, ctype, primary_key, canonical, {"target": target_label}))
 	elif bounded and status not in ["provisional", "entailed_in_attention", "rival_found", "inconsistent", "counterexample_found", ""]:
 		# No version of events fits the case and what they already hold (support search
 		# empty from the start): it clashes with their own beliefs, not "too many pieces"
 		# (Case 12926: 3-report case, 9-12 accepted cards of their own).
 		var clashes: bool = status == "unresolved" and bool(reasoning.get("support_exhausted", false)) and int(reasoning.get("support_tested", 0)) == 0
-		primary_key = "present_clashes_own" if clashes else "present_lost_thread"
-		parts.append(Dialogue.voice_line(listener.id, primary_key, canonical if not clashes else "That doesn't square with what I already know; I can't make it all fit together, though I'm not saying you're wrong."))
-		if believed_stance in ["accept", "partial"]:
-			# The case still moved them: after "it clashes with what I know", not "Fits what I
-			# know" (playtest 23973: Bart). After "I lost the thread" the usual line stands.
-			var b_key: String = ("present_clashes_moved" if clashes else "present_accept_open") if believed_stance == "accept" else "present_partial"
-			parts.append(_clash_follow(listener, b_key, ctype, target_label))
+		if clashes:
+			primary_key = "present_clashes_own"
+			parts.append(_reply_line(listener.id, ctype, primary_key, "That doesn't square with what I already know; I can't make it all fit together, though I'm not saying you're wrong."))
+			if believed_stance in ["accept", "partial"]:
+				# The case still moved them: after "it clashes with what I know", not "Fits what I
+				# know" (playtest 23973: Bart).
+				var b_key: String = "present_clashes_moved" if believed_stance == "accept" else _partial_key(ctype, targets, vote_gap)
+				parts.append(_clash_follow(listener, b_key, ctype, target_label))
+		else:
+			# They ran out of tries at fitting everything they hold together, usually two dozen cards or
+			# more, whatever the size of the case. "Too many pieces to follow" blames the case, so it's
+			# said only when the case has more reports than they can take in at once (their Insight's
+			# attention), and never by someone it convinced or partly convinced (Michael, Dec 22, "Approve
+			# Quill's fix"; playtest 38229: said of a 3-report case by two who then agreed with it).
+			ran_out = true
+			var too_big: bool = snapshot.get("selected", []).size() > int(reasoning.get("limits", {}).get("cards", 1 << 30))
+			if believed_stance == "accept":
+				primary_key = _accept_key("present_accept_open", vote)
+			elif believed_stance == "partial":
+				primary_key = _partial_key(ctype, targets, vote_gap)
+			elif too_big:
+				primary_key = "present_lost_thread"
+			else:
+				primary_key = "present_already" if already_aligned else _reject_key("present_unmoved", vote)
+			parts.append(_reply_line(listener.id, ctype, primary_key, canonical, {"target": target_label}))
 	elif agreement <= -0.2 or (status == "counterexample_found" and bool(reasoning.get("support_exhausted", false))):
 		var rival_id: String = ""
 		if believed_stance != "accept":
@@ -365,71 +546,125 @@ static func render_workshop_reply(w, listener, root_conclusion: Dictionary, targ
 			primary_key = "present_points_elsewhere"
 			named.append(rival_id)
 			suspects.append(rival_id)
-			parts.append(Dialogue.voice_line(listener.id, primary_key, canonical, {"target": target_label, "rival": w.by_id[rival_id].name}))
+			parts.append(_reply_line(listener.id, ctype, primary_key, canonical, {"target": target_label, "rival": w.by_id[rival_id].name}))
 		elif believed_stance == "accept":
-			primary_key = "present_accept_open"
-			parts.append(Dialogue.voice_line(listener.id, primary_key, canonical, {"target": target_label}))
+			primary_key = _accept_key("present_accept_open", vote)
+			parts.append(_reply_line(listener.id, ctype, primary_key, canonical, {"target": target_label}))
 		elif believed_stance == "partial":
-			primary_key = "present_partial"
-			parts.append(Dialogue.voice_line(listener.id, primary_key, canonical, {"target": target_label}))
+			primary_key = _partial_key(ctype, targets, vote_gap)
+			parts.append(_reply_line(listener.id, ctype, primary_key, canonical, {"target": target_label}))
 		else:
-			primary_key = "present_weighs_against"
-			parts.append(Dialogue.voice_line(listener.id, primary_key, canonical, {"target": target_label}))
+			primary_key = _reject_key("present_weighs_against", vote)
+			parts.append(_reply_line(listener.id, ctype, primary_key, canonical, {"target": target_label}))
 	else:
 		match believed_stance:
 			"accept":
 				var solid: bool = status == "entailed_in_attention" or int(reasoning.get("rivals_tested", 0)) > 3 or (not bounded and float(ev.get("posterior", 0.0)) >= 0.9)
 				if solid:
-					primary_key = "present_accept_solid"
-					parts.append(Dialogue.voice_line(listener.id, primary_key, canonical))
+					primary_key = _accept_key("present_accept_solid", vote)
+					parts.append(_reply_line(listener.id, ctype, primary_key, canonical, {"target": target_label}))
 				else:
-					primary_key = "present_accept_open"
-					parts.append(Dialogue.voice_line(listener.id, primary_key, canonical, {"target": target_label}))
+					primary_key = _accept_key("present_accept_open", vote)
+					parts.append(_reply_line(listener.id, ctype, primary_key, canonical, {"target": target_label}))
 			"partial":
-				primary_key = "present_partial"
-				parts.append(Dialogue.voice_line(listener.id, primary_key, canonical, {"target": target_label}))
+				primary_key = _partial_key(ctype, targets, vote_gap)
+				parts.append(_reply_line(listener.id, ctype, primary_key, canonical, {"target": target_label}))
 			_:
 				if already_aligned or (nothing_new and str(assessment.get("stance", "")) == "accept"):
 					primary_key = "present_already"
-					parts.append(Dialogue.voice_line(listener.id, primary_key, canonical, {"target": target_label}))
+					parts.append(_reply_line(listener.id, ctype, primary_key, canonical, {"target": target_label}))
 				else:
-					primary_key = "present_unmoved"
-					parts.append(Dialogue.voice_line(listener.id, primary_key, canonical, {"target": target_label}))
+					primary_key = _reject_key("present_unmoved", vote)
+					parts.append(_reply_line(listener.id, ctype, primary_key, canonical, {"target": target_label}))
 
-	if bounded and primary_key not in ["present_lost_thread", "present_clashes_own", "present_false_self", "present_false_known"]:
+	if bounded and not ran_out and primary_key not in ["present_clashes_own", "present_false_self", "present_false_known"]:
 		var ignored_arr: Array = reasoning.get("ignored", [])
 		var pres_rep: Array = snapshot.get("selected", []) if snapshot.has("selected") else view.get("listener", {}).get("knowledge", {}).get("presented_reports", [])
 		var ignored_presented: bool = ignored_arr.any(func(id): return id in pres_rep)
 		if ignored_presented or not reasoning.get("ignored_lines", []).is_empty():
-			parts.append(Dialogue.voice_line(listener.id, "present_partial_attention", ""))
+			parts.append(_reply_line(listener.id, ctype, "present_partial_attention", ""))
 
+	var unexplained: int = parts.size()
 	# The movement notes ("seen elsewhere, so not the killer", "the movements incline me") only
 	# fit premises about whether someone is the killer's side (premises pass step 1; playtest
 	# issue #5: "Dorian is the Warden" drew a killer clause).
 	if primary_key not in ["present_false_self", "present_false_known", "present_conditional"] and ctype in MOVEMENT_NOTE_TYPES:
-		_append_movement_notes(w, listener.id, ctype, stance_subject, ev, parts, used_circumstantial, allow_lean)
+		# "The movements lean your way" contradicts a reply that has just said the evidence points
+		# the other way (Michael, Dec 22; playtest 32927).
+		var against: bool = primary_key in ["present_points_elsewhere", "present_weighs_against"]
+		var swayed: bool = bool(reason.get("up", true)) != (ctype in CLEARING_TYPES)   # toward the claim
+		var said: int = parts.size()
+		if reason.get("kind", "") == "movement":
+			_append_movement_notes(w, listener.id, ctype, stance_subject, ev, parts, used_circumstantial, allow_lean and not against and swayed)
+		if not reason.is_empty() and targets.size() <= 1 and parts.size() == said and not (swayed and reason.kind == "movement"):
+			parts.append(_reason_line(w, listener.id, reason, swayed, against))
 
+	# Log only: whether a reason was said.
+	var gave_reason: bool = parts.size() > unexplained
 	var joined: String = " ".join(PackedStringArray(parts.filter(func(s): return str(s).strip_edges() != "")))
 	if joined == "":
 		joined = canonical
 	joined = Dialogue.apply_tics(listener.id, joined, tic_memory)
-	var line: Dictionary = {"speaker": listener.id, "name": listener.name, "text": joined, "statement": canonical, "reply_key": primary_key, "reply_named": named, "reply_suspects": suspects}
+	var line: Dictionary = {"speaker": listener.id, "name": listener.name, "text": joined, "statement": canonical, "reply_key": primary_key, "reply_named": named, "reply_suspects": suspects, "gave_reason": gave_reason}
+	# Whether the reply says how they'd vote, first or after another clause: the short answer in the room
+	# strip then says it of the same people (ResponseBundles.CHIME_VOTES; Michael, Dec 22).
+	var vote_key: String = _accept_key("", vote) + _reject_key("", vote)
+	if vote_key != "" and parts.has(_reply_line(listener.id, ctype, vote_key, canonical, {"target": target_label})):
+		line["vote_reply"] = vote
 	return _attach_expression(listener.id, line, primary_key)
+
+
+## The accepting or refusing reply's key, given how they'd vote (`vote`, above).
+static func _accept_key(key: String, vote: String) -> String:
+	return "present_accept_no_hang" if vote == "no_hang" else key
+
+static func _reject_key(key: String, vote: String) -> String:
+	return "present_reject_would_hang" if vote == "would_hang" else key
+
+
+## The partial reply's key. A listener the case moved only partway, who still wouldn't vote to
+## hang its one subject (`vote_gap` below zero), says so: near the yes line, a long way short, or
+## in between (Michael, Dec 15, approved lines; bands Herald's small call). Otherwise the
+## plain partial reply. The "but I'm more worried about {demon}" replies keep their own words:
+## they already say the suspicion lies elsewhere.
+const PARTIAL_VOTE_TYPES = ["evil", "demon", "suspicious"]
+const PARTIAL_NEAR_GAP = 0.05   # within this of the yes line: "very nearly persuades me"
+const PARTIAL_FAR_GAP = 0.15    # further short than this: "a long way yet"
+
+static func _partial_key(ctype: String, targets: Array, vote_gap) -> String:
+	# A case that speaks for someone eases the listener's mind; it doesn't trouble it (the lines
+	# Michael approved on Dec 21, now on every route: playtest 32927).
+	if ctype in CLEARING_TYPES:
+		return "present_defend_partial"
+	# A filed case reaches here with no targets (its subject is the conclusion's); a direct
+	# accusation of several people has no one vote to speak of.
+	if vote_gap == null or ctype not in PARTIAL_VOTE_TYPES or targets.size() > 1 or float(vote_gap) >= 0.0:
+		return "present_partial"
+	var gap: float = -float(vote_gap)
+	if gap <= PARTIAL_NEAR_GAP:
+		return "present_partial_near"
+	if gap > PARTIAL_FAR_GAP:
+		return "present_partial_far"
+	return "present_partial_short"
 
 
 ## Render an Evil listener's presentation reaction when overriding their good-shadow or
 ## answering about themselves, using the exact same Batch 5 voice pool as Good listeners.
-static func render_evil_override(w, n, conclusion: Dictionary, stance: String, already: bool, repeated: bool, audience: String, canonical: String, tic_memory: Dictionary) -> Dictionary:
+## `causes`: what in the case could have moved its good self each way ({"up", "down"}: ReplyReason.toward). An
+## answer that says it was moved gives a reason as a good listener's does, by the same rule; one that never said
+## why would stand out (Beadle, Dec 24). A refusal, a repeat or an "already thought so" gives none, as theirs do.
+static func render_evil_override(w, n, conclusion: Dictionary, stance: String, already: bool, repeated: bool, audience: String, canonical: String, tic_memory: Dictionary, causes: Dictionary = {}) -> Dictionary:
 	if not Dialogue.has_voice(n.id):
 		return {"speaker": n.id, "name": n.name, "text": canonical, "statement": canonical}
-	if repeated:
-		return render_repeat(n, audience == "town", canonical, tic_memory)
 	var ctype: String = str(conclusion.get("type", ""))
+	if repeated:
+		return render_repeat(n, audience == "town", canonical, tic_memory, ctype)
 	var target_id: String = str(conclusion.get("a", ""))
 	if target_id == n.id:
-		if ctype in ACCUSING_TYPES:
-			var self_def: String = Dialogue.apply_tics(n.id, Dialogue.voice_line(n.id, "present_false_self", canonical), tic_memory)
-			return _attach_expression(n.id, {"speaker": n.id, "name": n.name, "text": self_def, "statement": canonical}, "present_false_self")
+		# Anything but a case that speaks for it is denied, as a good soul denies a false one (Codex on #1274).
+		if not (ctype in CLEARING_TYPES):
+			var self_key: String = about_self_key(w, n, conclusion)
+			return render_about_self(n, self_key if self_key != "" else "present_false_self", canonical, tic_memory)
 		return render_self_support(n, "thanks", canonical, tic_memory)
 	var target_label: String = w.by_id[target_id].name if (target_id != "" and w.by_id.has(target_id)) else "that"
 	var key: String = "present_unmoved"
@@ -439,11 +674,11 @@ static func render_evil_override(w, n, conclusion: Dictionary, stance: String, a
 	elif stance == "accept":
 		key = "present_accept_open"
 	elif stance == "partial":
-		key = "present_partial"
+		key = _partial_key(ctype, [], null)
 	else:
 		# Deterministic non-RNG variation: when rejecting an accusation against a teammate,
 		# Evil may cite its non-evil scapegoat as top Demon suspect (+ #2 non-evil suspect).
-		var sg_id: String = str(w.evil_plan.get("scapegoat", ""))
+		var sg_id: String = EvilFrames.push_target(w, false, n.id, true)  # its non-evil scapegoat, never the Revenant frame (Michael, Dec 18)
 		var h: int = absi(hash(n.id + "|evil_pres|" + ctype + "|" + target_id + "|" + str(w.day)))
 		if ctype in ["evil", "demon", "suspicious"] and sg_id != "" and sg_id != target_id and sg_id != n.id and w.by_id.has(sg_id) and w.by_id[sg_id].alive and not w.by_id[sg_id].is_evil() and (h % 2 == 0):
 			var non_evil_others: Array = []
@@ -462,6 +697,10 @@ static func render_evil_override(w, n, conclusion: Dictionary, stance: String, a
 			else:
 				key = "present_alt_reject_solo"
 				slots = {"demon": w.by_id[sg_id].name}
-	var text: String = Dialogue.apply_tics(n.id, Dialogue.voice_line(n.id, key, canonical, slots), tic_memory)
+	var said: String = _reply_line(n.id, ctype, key, canonical, slots)
+	var why: String = override_reason(w, n, ctype, stance, already, causes)
+	if why != "":
+		said += " " + why
+	var text: String = Dialogue.apply_tics(n.id, said, tic_memory)
 	# The kind of reply its mask shows, so a summarised meeting bundles it as it sounds.
-	return _attach_expression(n.id, {"speaker": n.id, "name": n.name, "text": text, "statement": canonical, "reply_key": key if key != "present_alt_reject" and key != "present_alt_reject_solo" else ""}, key)
+	return _attach_expression(n.id, {"speaker": n.id, "name": n.name, "text": text, "statement": canonical, "reply_key": key if key != "present_alt_reject" and key != "present_alt_reject_solo" else "", "gave_reason": why != ""}, key)

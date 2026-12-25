@@ -1,17 +1,26 @@
 ## The night's kill as a wheel of fortune (Michael, Nov 22).
 ##   - The wheel: a red rim with spokes and a hub, and a slice for each living person, in
-##     their colour, with their portrait. A small dagger sits on the right rim, pointing in.
+##     their colour, with their portrait. A pitchfork (Michael's art, Dec 20)
+##     sits on the right rim, pointing in. The rim is dark walnut, not red, so the red
+##     pitchfork stands out against it (Michael, Dec 20).
 ##     The portraits turn with the wheel (Michael, Nov 22); the victim's lands upright, level
-##     with the dagger.
-##   - The spin: the wheel spins and slows until the victim's slice stops under the dagger.
-##   - Isolating: everything else fades, and the victim's slice and the dagger glide to the
+##     with the pitchfork.
+##   - The spin: the wheel spins and slows until the victim's slice stops under the pitchfork.
+##   - Isolating: everything else fades, and the victim's slice and the pitchfork glide to the
 ##     centre, a little larger.
-##   - A kill: after a beat the dagger stabs in, the wheel shakes, the screen flashes red, and a red
-##     X is left over the portrait.
-##   - No kill (the fakeout): the wheel lands on someone harmless; the dagger bumps them,
+##   - A kill: after a beat the pitchfork stabs in, the wheel shakes, the screen flashes red,
+##     and the portrait is torn apart like paper, jagged and red at the tear, its strips flung
+##     away (PaperTear, Michael, Dec 19-20; it was a red X).
+##   - The player's ward held: the wheel lands on the warded door; the pitchfork bumps it,
 ##     bounces off and tumbles off screen.
-##   - Reduced motion: no spin and no shake. The slice and dagger fade in at the centre,
-##     then the X fades in (or the dagger fades away).
+##   - Any other night without a kill (`collapse`): the wheel lands on no one. As it slows to
+##     half its top speed the pitchfork goes limp and falls away, and the wheel keeps turning,
+##     slower and slower to a lazy idle, until the player moves on. A bounce off a face would
+##     point at whoever a Warden saved, which the player mustn't learn from a save that isn't
+##     theirs (Michael, Dec 21; playtest 73956).
+##   - Reduced motion: no spin and no shake. The slice and pitchfork fade in at the centre,
+##     then the tears appear and the strips fade (or the pitchfork fades away). A collapse
+##     shows the still wheel, and the pitchfork fades.
 ## Every frame is a pure function of one clock (`t`), so a skip, a test or a capture can
 ## jump to any moment. Herald places it and owns the flow around it; it shakes only its own
 ## stage, and `struck` is the hook for a sound or a wider shake.
@@ -20,37 +29,46 @@
 extends Control
 
 const PortraitFx = preload("res://ui/portrait_fx.gd")
-const CrossMark = preload("res://ui/fx/cross_mark.gd")
+const PaperTear = preload("res://ui/fx/paper_tear.gd")
+const PITCHFORK = preload("res://assets/art/decor/pitchfork.png")
 const UITheme = preload("res://ui/theme.gd")
 
 ## The wheel has stopped on its slice.
 signal landed
-## The dagger has struck (the stab, or the harmless bump).
+## The pitchfork has struck (the stab, or the harmless bump).
 signal struck
 ## The whole beat is over; the final picture holds.
 signal finished
 
-const RIM = Color(0.55, 0.08, 0.07)
-const RIM_DARK = Color(0.30, 0.04, 0.04)
+const RIM = Color(0.33, 0.21, 0.12)        # dark walnut (Michael, Dec 20: the red rim fought the pitchfork)
 const GOLD = Color(0.82, 0.59, 0.24)
-const INK = Color(0.05, 0.08, 0.12)
 const BLOOD = Color(0.80, 0.07, 0.06)
-const STEEL = Color(0.86, 0.88, 0.91)
 
 ## The wheel's radius as a share of the smaller side of the rect.
 const RADIUS = 0.38
-## How far the wheel sits left of centre, so the dagger's grip fits on the right.
+## How far the wheel sits left of centre, so the pitchfork's shaft fits on the right.
 const SHIFT = 0.07
 ## Where a portrait sits along its slice, as a share of the radius.
 const PORTRAIT_AT = 0.6
 ## How much larger the isolated slice grows.
 const FOCUS_SCALE = 1.5
 const TURNS = 3
+## The collapse (Michael, Dec 21): the wheel starts at the kill spin's top speed, slows toward a
+## lazy idle, and the pitchfork gives out as it passes half its top speed.
+const COLLAPSE_IDLE = 0.9       # radians a second the wheel keeps turning at, at last
+const COLLAPSE_EASE = 0.7       # how quickly it slows (per second)
+const COLLAPSE_FALL = 1.0       # seconds the pitchfork takes to sag and fall away
+## On the strike the victim's face pops forward to this size before it tears, so the rips
+## read (the isolated face alone is only a few dozen pixels across).
+const TEAR_POP = 2.2
+## The torn face as a picture: about its size on a 4K screen (Michael, Dec 24: it looked low-res).
+const DISC_PX = 576
 
 var reduced_motion: bool = false
 var playing: bool = false
 var t: float = 0.0
 var kill: bool = true
+var collapse: bool = false   # no landing: the pitchfork gives out and the wheel spins on (see above)
 var people: Array = []
 var victim_index: int = 0
 ## The wheel's turn when the spin starts (NAN: a turn of its own choosing).
@@ -59,8 +77,8 @@ var start_angle: float = NAN
 var stage: Control
 var frame: Control
 var slices: Array = []
-var dagger: Control
-var mark: Control
+var pitchfork: Control    # the pointer (Michael's pitchfork, Dec 20)
+var tear: Control         # the victim's portrait torn apart (PaperTear), built on a kill
 var flash: ColorRect
 
 var _plan: Dictionary = {}
@@ -77,11 +95,8 @@ func _init() -> void:
 	add_child(stage)
 	frame = WheelFrame.new()
 	frame.name = "Frame"
-	dagger = Dagger.new()
-	dagger.name = "Dagger"
-	mark = CrossMark.new()
-	mark.name = "Mark"
-	mark.color = BLOOD
+	pitchfork = Pitchfork.new()
+	pitchfork.name = "Pitchfork"
 	flash = ColorRect.new()
 	flash.name = "Flash"
 	flash.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -89,14 +104,16 @@ func _init() -> void:
 	flash.top_level = true   # the flash covers the whole screen, not just the wheel's rect
 
 
-## Plays the night's beat. `step`: `people` (an array of {id, name, color, portrait}, the
-## living in wheel order; portrait and color are optional), `victim` (an id) and `kill`
+## Plays the night's beat. `step`: `people` (an array of {id, name, color, portrait, large}, the
+## living in wheel order; portrait and color are optional, and so is large, a bigger portrait of
+## the victim for the tear), `victim` (an id) and `kill`
 ## (false for the no-kill fakeout, which lands on `victim` harmlessly). Optional
 ## `start_angle`: the wheel's turn when the spin begins, so a second kill in one night can
 ## pick up where the first stopped (pass the first's `end_angle()`).
 func play(step: Dictionary) -> void:
 	people = step.get("people", [])
 	kill = bool(step.get("kill", true))
+	collapse = not kill and bool(step.get("collapse", false))
 	start_angle = float(step.get("start_angle", NAN))
 	victim_index = maxi(0, people.map(func(p): return str(p.get("id", ""))).find(str(step.get("victim", ""))))
 	_build()
@@ -121,14 +138,25 @@ func ends_at() -> float:
 func skip_to_end() -> void:
 	if _plan.is_empty():
 		return
-	t = _plan.end
+	t = maxf(t, _plan.end)
 	_apply()
 	# Stopped before the signals go out: a `finished` handler may start the next one (Codex).
+	# A collapse's wheel keeps turning past its end all the same (see advance()).
 	playing = false
 	_emit_due()
 
 
 func advance(delta: float) -> void:
+	if collapse and not _plan.is_empty():
+		# The wheel never stops. Its beat ends as usual (`playing` goes false and `finished` goes
+		# out, so the overlay moves on to the line below), but it keeps turning until the player
+		# moves on and the overlay clears it.
+		t += delta
+		_apply()
+		if playing and t >= _plan.end:
+			playing = false
+		_emit_due()
+		return
 	if not playing:
 		return
 	t = minf(t + delta, _plan.end)
@@ -151,7 +179,7 @@ func _notification(what: int) -> void:
 func _emit_due() -> void:
 	var plan: Dictionary = _plan
 	for k in ["landed", "strike", "end"]:
-		if t >= _plan[k] and not _emitted.has(k):
+		if _plan.has(k) and t >= _plan[k] and not _emitted.has(k):   # a collapse never lands
 			_emitted[k] = true
 			match k:
 				"landed": landed.emit()
@@ -166,7 +194,7 @@ func _emit_due() -> void:
 func _build() -> void:
 	for c in stage.get_children():
 		stage.remove_child(c)
-		if not c in [frame, dagger, mark, flash]:
+		if not c in [frame, pitchfork, flash]:
 			c.queue_free()
 	slices = []
 	var n: int = maxi(1, people.size())
@@ -185,6 +213,7 @@ func _build() -> void:
 		face.texture = PortraitFx.square(tex)
 		face.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		face.stretch_mode = TextureRect.STRETCH_SCALE
+		face.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS   # small and turning: no shimmer
 		face.material = PortraitFx.material(true)
 		PortraitFx.set_ring(face, true, GOLD)
 		s.add_child(face)
@@ -193,10 +222,18 @@ func _build() -> void:
 		slices.append(s)
 	stage.add_child(frame)
 	# The victim's slice draws above the frame, so it can leave the wheel cleanly.
-	if not slices.is_empty():
+	if not slices.is_empty() and not collapse:   # a collapse has no victim to lift
 		stage.move_child(slices[victim_index], -1)
-	stage.add_child(dagger)
-	stage.add_child(mark)
+	stage.add_child(pitchfork)
+	tear = null
+	if kill and not slices.is_empty():
+		tear = PaperTear.new()
+		tear.name = "Tear"
+		tear.mode = "demon"
+		tear.reduced_motion = reduced_motion
+		# Each person tears their own way, the same way every time (presentation only).
+		tear.tear_seed = hash(str(people[victim_index].get("id", ""))) & 0x7fffffff
+		stage.add_child(tear)
 	stage.add_child(flash)
 	frame.count = n
 	_layout()
@@ -221,26 +258,85 @@ func _layout() -> void:
 		s.face.pivot_offset = s.face.size / 2.0
 		s.face.position = Vector2(r * PORTRAIT_AT, 0.0) - s.face.size / 2.0
 		s.queue_redraw()
-	dagger.length = r * 0.46
-	dagger.queue_redraw()
-	mark.size = Vector2.ONE * pr * 2.0 * FOCUS_SCALE * 1.15
-	mark.pivot_offset = mark.size / 2.0
-	mark.queue_redraw()
+	pitchfork.length = r * 0.56
+	pitchfork.queue_redraw()
+	if tear != null:
+		# The torn piece is the victim's face as the wheel draws it: their colour behind the
+		# portrait, cut to the circle, with its gold ring.
+		tear.size = Vector2.ONE * pr * 2.0 * FOCUS_SCALE
+		tear.fall_px = d * 0.5 / TEAR_POP   # strips fly the width of the stage (in the popped face's scale)
+		if tear.texture == null:
+			var v = slices[victim_index]
+			var large = people[victim_index].get("large", null)
+			tear.texture = _face_disc(PortraitFx.square(large) if large != null else v.face.texture, v.color.lerp(RIM, 0.18), DISC_PX)
+		tear.build()
+
+
+## The victim's face as one picture, for the tear: their colour, the portrait over it, cut
+## to the circle with its gold ring, as PortraitFx draws it on the wheel. Made once a kill.
+static func _face_disc(face: Texture2D, fill: Color, side: int) -> Texture2D:
+	var img := Image.create(side, side, false, Image.FORMAT_RGBA8)
+	img.fill(fill)
+	if face != null:
+		var src: Image = face.get_image()
+		if src.is_compressed():
+			src.decompress()
+		src.convert(Image.FORMAT_RGBA8)
+		src.clear_mipmaps()
+		src.resize(side, side, Image.INTERPOLATE_LANCZOS)
+		img.blend_rect(src, Rect2i(0, 0, side, side), Vector2i.ZERO)
+	# Only the ring's own pixels are worked out one by one; outside it is cleared a row at a time.
+	for y in range(side):
+		var dy: float = (y + 0.5) / side - 0.5
+		var reach: int = ceili(sqrt(maxf(0.25 - dy * dy, 0.0)) * side) + 1
+		var clear_w: int = maxi(0, side / 2 - reach)
+		img.fill_rect(Rect2i(0, y, clear_w, 1), Color(0, 0, 0, 0))
+		img.fill_rect(Rect2i(side - clear_w, y, clear_w, 1), Color(0, 0, 0, 0))
+		var plain: int = int(sqrt(maxf(0.43 * 0.43 - dy * dy, 0.0)) * side) - 1   # half the untouched middle
+		var x: int = clear_w - 1
+		while x < side - clear_w - 1:
+			x += 1
+			if plain > 0 and x == side / 2 - plain:
+				x = side / 2 + plain
+			var d: float = Vector2((x + 0.5) / side - 0.5, dy).length()
+			var c: Color = img.get_pixel(x, y)
+			var band: float = smoothstep(0.43, 0.445, d) * (1.0 - smoothstep(0.485, 0.5, d))
+			c = c.lerp(GOLD, band)
+			c.a *= 1.0 - smoothstep(0.48, 0.5, d)
+			img.set_pixel(x, y, c)
+	return ImageTexture.create_from_image(img)
 
 
 # --- The timeline -----------------------------------------------------------------------
 
 func _make_plan() -> Dictionary:
+	var torn: float = tear.ends_at() if tear != null else 0.0
+	var falls: float = tear.collapse_at() if tear != null else 0.0
+	if collapse:
+		if reduced_motion:
+			return {"appear": [0.0, 0.4], "strike": 0.8, "fall": [0.8, 1.2], "end": 1.4}
+		var gone: float = 0.3 + collapse_after()
+		# `spin` is where the ratchet clicks while it slows; the wheel turns on past it.
+		return {"appear": [0.0, 0.3], "spin": [0.3, gone + 0.9], "strike": gone,
+			"fall": [gone, gone + COLLAPSE_FALL], "end": gone + COLLAPSE_FALL + 0.2}
 	if reduced_motion:
-		return {"appear": [0.0, 0.4], "landed": 0.4, "strike": 1.1, "mark": [1.1, 1.4], "end": 2.0}
+		var rp = {"appear": [0.0, 0.4], "landed": 0.4, "strike": 1.1, "end": 2.0}
+		if kill:
+			rp["tear"] = [1.1, 1.1 + torn]
+			rp["fade"] = [1.1 + falls, 1.1 + falls + 0.4]
+			rp["end"] = 1.1 + torn
+		return rp
 	var p = {"appear": [0.0, 0.3], "spin": [0.3, 2.5], "landed": 2.5, "isolate": [2.75, 3.3],
 		"windup": [3.55, 3.8]}
 	if kill:
 		p["stab"] = [3.8, 3.92]
 		p["strike"] = 3.92
-		p["mark"] = [3.95, 4.25]
+		p["tear"] = [3.92, 3.92 + torn]
+		p["retract"] = [4.07, 4.37]                    # the pitchfork pulls out as the tears run
+		p["pop"] = [3.92, 4.1]                          # the face pops forward off its slice
+		p["fade"] = [3.92 + falls, 3.92 + falls + 0.3]  # the pitchfork goes as the strips fly
 		p["shake"] = [3.92, 4.3]
-		p["end"] = 4.9
+		p["end"] = 3.92 + torn
 	else:
 		p["bump"] = [3.8, 4.08]
 		p["strike"] = 4.08
@@ -257,9 +353,32 @@ static func _smooth(u: float) -> float:
 	return u * u * (3.0 - 2.0 * u)
 
 
+## The kill spin's top speed (radians a second), at its start: the collapse starts there too.
+func top_speed() -> float:
+	var n: int = maxi(1, people.size())
+	return 4.0 * (TAU * TURNS + TAU / n * 0.5 + 0.7) / 2.2
+
+## Seconds into a collapse's spin until it has slowed to half its top speed.
+func collapse_after() -> float:
+	var w0: float = top_speed()
+	return log((w0 - COLLAPSE_IDLE) / (0.5 * w0 - COLLAPSE_IDLE)) / COLLAPSE_EASE
+
+## The wheel's turn speed at time `tt` (radians a second), for a collapse.
+func collapse_speed(tt: float) -> float:
+	var dt: float = maxf(0.0, tt - 0.3)
+	return COLLAPSE_IDLE + (top_speed() - COLLAPSE_IDLE) * exp(-COLLAPSE_EASE * dt)
+
 ## The wheel's rotation at time `tt`: several turns, slowing to a stop with the victim's
-## slice (its middle) under the dagger, on the right.
+## slice (its middle) under the pitchfork, on the right. A collapse slows toward its idle and
+## never stops.
 func wheel_rotation(tt: float) -> float:
+	if collapse:
+		var base: float = 0.0 if is_nan(start_angle) else start_angle
+		if reduced_motion:
+			return base
+		var dt: float = maxf(0.0, tt - 0.3)
+		var w0: float = top_speed()
+		return base - (COLLAPSE_IDLE * dt + (w0 - COLLAPSE_IDLE) / COLLAPSE_EASE * (1.0 - exp(-COLLAPSE_EASE * dt)))
 	var n: int = maxi(1, people.size())
 	var step: float = TAU / n
 	var rest: float = -victim_index * step
@@ -275,6 +394,8 @@ func wheel_rotation(tt: float) -> float:
 
 ## The wheel's turn once it has stopped: pass it as the next spin's `start_angle`.
 func end_angle() -> float:
+	if collapse:
+		return fposmod(wheel_rotation(t), TAU)
 	var n: int = maxi(1, people.size())
 	return fposmod(-victim_index * TAU / n, TAU)
 
@@ -290,6 +411,9 @@ func _apply() -> void:
 	var n: int = maxi(1, people.size())
 	var step: float = TAU / n
 	var appear: float = _smooth(_u(t, _plan.appear))
+	if collapse:
+		_apply_collapse(c, r, rot, step, appear)
+		return
 	var iso: float = 1.0 if reduced_motion else _smooth(_u(t, _plan.isolate))
 
 	# The wheel and the other slices.
@@ -320,7 +444,7 @@ func _apply() -> void:
 	var face_c: Vector2 = (v.position + Vector2(r * PORTRAIT_AT, 0.0).rotated(v.rotation) * v.scale.x) if v != null else mid
 	var face_r: float = pr * (v.scale.x if v != null else 1.0)
 
-	# The dagger: resting on the rim, pointing in, then following the slice.
+	# The pitchfork: resting on the rim, pointing in, then following the slice.
 	var rest_tip: Vector2 = v.position + Vector2(r * 0.93, 0.0) * v.scale.x if v != null else c + Vector2(r * 0.93, 0)
 	if reduced_motion:
 		rest_tip = face_c + Vector2(face_r * 1.25, 0.0)
@@ -335,6 +459,8 @@ func _apply() -> void:
 			var stab: float = _u(t, _plan.stab)
 			var into: Vector2 = face_c + Vector2(face_r * 0.15, 0.0)
 			tip = tip.lerp(into, stab * stab)
+			tip = tip.lerp(rest_tip, _smooth(_u(t, _plan.retract)))
+			d_alpha *= 1.0 - _u(t, _plan.fade)
 		else:
 			var bump: float = _smooth(_u(t, _plan.bump))
 			var touch: Vector2 = face_c + Vector2(face_r * 1.02, 0.0)
@@ -354,35 +480,38 @@ func _apply() -> void:
 	else:
 		if not kill:
 			d_alpha *= 1.0 - _smooth(_u(t, [_plan.strike, _plan.strike + 0.4]))
-	dagger.position = tip
-	dagger.rotation = d_rot
-	dagger.scale = Vector2.ONE * d_scale
-	dagger.modulate.a = d_alpha
-	dagger.visible = d_alpha > 0.001
+		else:
+			d_alpha *= 1.0 - _u(t, _plan.fade)
+	pitchfork.position = tip
+	pitchfork.rotation = d_rot
+	pitchfork.scale = Vector2.ONE * d_scale
+	pitchfork.modulate.a = d_alpha
+	pitchfork.visible = d_alpha > 0.001
 
-	# The portrait's own jolt when the dagger bumps it.
+	# The portrait's own jolt when the pitchfork bumps it.
 	if v != null and not reduced_motion and not kill:
 		var jolt: float = _u(t, [_plan.strike, _plan.strike + 0.2])
 		if jolt > 0.0 and jolt < 1.0:
 			v.position += Vector2(-r * 0.05 * sin(PI * jolt), 0.0)
 
-	# The X, the flash and the shake.
+	# The tear, the flash and the shake. From the strike the victim's face is the torn
+	# paper; their slice fades as the strips fly.
 	if kill:
-		var m: float = _u(t, _plan.mark)
-		mark.visible = m > 0.0
-		mark.position = face_c - mark.size / 2.0
-		if reduced_motion:
-			mark.set_progress(1.0, 1.0)
-			mark.modulate.a = _smooth(m)
-		else:
-			mark.set_progress(clampf(m * 2.0, 0.0, 1.0), clampf(m * 2.0 - 1.0, 0.0, 1.0))
-			mark.modulate.a = 1.0
+		var torn_now: bool = t >= _plan.strike
+		var pop: float = 1.0 if reduced_motion else _smooth(_u(t, _plan.pop))
+		if v != null:
+			v.face.visible = not torn_now
+			if torn_now:
+				v.modulate.a = appear * (1.0 - pop)   # the slice falls away as the face lifts off it
+		if tear != null:
+			tear.visible = torn_now
+			tear.position = face_c - tear.size / 2.0
+			tear.pivot_offset = tear.size / 2.0
+			tear.scale = Vector2.ONE * lerpf(1.0, TEAR_POP, pop)
+			tear.set_t(maxf(0.0, t - _plan.strike))
 		var fl: float = _u(t, [_plan.strike, _plan.strike + (0.3 if reduced_motion else 0.35)])
 		flash.color.a = (0.18 if reduced_motion else 0.45) * (1.0 - fl) if t >= _plan.strike else 0.0
-		if v != null:
-			PortraitFx.set_grey_amount(v.face, 0.6 * _u(t, _plan.mark))
 	else:
-		mark.visible = false
 		flash.color.a = 0.0
 	var shake: Vector2 = Vector2.ZERO
 	if kill and not reduced_motion:
@@ -391,6 +520,51 @@ func _apply() -> void:
 			var amp: float = _geo.d * 0.022 * (1.0 - sh)
 			shake = Vector2(sin(t * 97.0), cos(t * 83.0)) * amp
 	stage.position = shake
+
+
+## A collapse: the whole wheel turning, no slice isolated, and the pitchfork at the rim going limp
+## as the wheel passes half speed: it sags tines-down, slips off the rim and fades as it falls.
+## With reduced motion the wheel stands still and the pitchfork just fades.
+func _apply_collapse(c: Vector2, r: float, rot: float, step: float, appear: float) -> void:
+	var sc: float = lerpf(0.92, 1.0, appear)
+	frame.position = c
+	frame.rotation = rot
+	frame.scale = Vector2.ONE * sc
+	frame.modulate.a = appear
+	for i in range(slices.size()):
+		var s = slices[i]
+		s.position = c
+		s.rotation = rot + i * step
+		s.scale = frame.scale
+		s.modulate.a = appear
+		s.face.visible = true
+	var rest_tip: Vector2 = c + Vector2(r * 0.93, 0.0) * sc
+	var tip: Vector2 = rest_tip
+	var d_rot: float = 0.0
+	var d_alpha: float = appear
+	var f: float = _u(t, _plan.fall)
+	if reduced_motion:
+		d_alpha *= 1.0 - _smooth(f)
+	elif f > 0.0:
+		# Limp: it droops from near the end of its handle, as if the hand holding it went slack, so
+		# the tines swing down, away from the wheel; then it drops and fades before it's gone far.
+		var grip: Vector2 = rest_tip + Vector2((pitchfork as Pitchfork).length * sc * 0.85, 0.0)
+		var sag: float = clampf(f / 0.5, 0.0, 1.0)
+		sag = sag * sag * (3.0 - 2.0 * sag)
+		d_rot = -1.2 * sag
+		tip = grip + (rest_tip - grip).rotated(d_rot)
+		var drop: float = maxf(0.0, f - 0.4) / 0.6
+		tip += Vector2(r * 0.04 * drop, r * 0.6 * drop * drop)
+		d_alpha *= 1.0 - _smooth(clampf((f - 0.55) / 0.45, 0.0, 1.0))
+	pitchfork.position = tip
+	pitchfork.rotation = d_rot
+	pitchfork.scale = Vector2.ONE * sc
+	pitchfork.modulate.a = d_alpha
+	pitchfork.visible = d_alpha > 0.001
+	flash.color.a = 0.0
+	stage.position = Vector2.ZERO
+	if tear != null:
+		tear.visible = false
 
 
 ## The current isolated portrait's centre on screen (for Herald's captions).
@@ -425,7 +599,7 @@ class Slice extends Control:
 		for k in range(steps, -1, -1):
 			var a: float = -half + 2.0 * half * k / steps
 			pts.append(Vector2(cos(a), sin(a)) * r_hub)
-		var fill: Color = color.lerp(Color(0.55, 0.08, 0.07), 0.18)
+		var fill: Color = color.lerp(Color(0.33, 0.21, 0.12), 0.18)   # toward the walnut rim
 		draw_colored_polygon(pts, fill)
 		# A soft darker band at the outer edge, so each slice has some depth.
 		var band = PackedVector2Array()
@@ -452,7 +626,7 @@ class WheelFrame extends Control:
 		var r: float = radius
 		var rim_w: float = r * 0.1
 		var gold := Color(0.82, 0.59, 0.24)
-		var rim := Color(0.55, 0.08, 0.07)
+		var rim := Color(0.33, 0.21, 0.12)   # dark walnut (Michael, Dec 20)
 		var ink := Color(0.05, 0.08, 0.12)
 		# A shadow, offset down and right whatever the wheel's turn.
 		var off: Vector2 = Vector2(r * 0.025, r * 0.04).rotated(-rotation)
@@ -476,36 +650,19 @@ class WheelFrame extends Control:
 		draw_circle(Vector2.ZERO, r * 0.03, rim.darkened(0.3))
 
 
-## A small dagger, its tip at the origin, pointing left (into the wheel).
-class Dagger extends Control:
+## The pitchfork (Michael's art, Dec 20), its middle prong's tip at the origin, pointing
+## left (into the wheel), with a soft shadow. `length` is tip to butt.
+class Pitchfork extends Control:
 	var length: float = 60.0
+	const TIP_Y = 0.513   # the middle prong's tip, as a share of the art's height from the top
 
 	func _init() -> void:
 		mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 	func _draw() -> void:
+		var tex: Texture2D = PITCHFORK
 		var L: float = length
-		var w: float = L * 0.09
-		var steel := Color(0.86, 0.88, 0.91)
-		var gold := Color(0.82, 0.59, 0.24)
-		var ink := Color(0.05, 0.08, 0.12)
-		var shadow := Vector2(L * 0.03, L * 0.05)
-		var blade = PackedVector2Array([Vector2(0, 0), Vector2(L * 0.56, -w), Vector2(L * 0.56, w)])
-		var shade = PackedVector2Array()
-		for p in blade:
-			shade.append(p + shadow)
-		draw_colored_polygon(shade, Color(0, 0, 0, 0.3))
-		draw_colored_polygon(blade, steel)
-		draw_colored_polygon(PackedVector2Array([Vector2(0, 0), Vector2(L * 0.56, 0), Vector2(L * 0.56, w)]), steel.darkened(0.22))
-		var outline = blade.duplicate()
-		outline.append(blade[0])
-		draw_polyline(outline, ink, maxf(1.5, L * 0.02), true)
-		# The guard, the grip and the pommel.
-		draw_rect(Rect2(L * 0.56, -L * 0.17, L * 0.06, L * 0.34), gold)
-		draw_rect(Rect2(L * 0.56, -L * 0.17, L * 0.06, L * 0.34), ink, false, maxf(1.0, L * 0.015))
-		draw_rect(Rect2(L * 0.62, -w * 0.75, L * 0.27, w * 1.5), Color(0.36, 0.13, 0.08))
-		for k in range(4):
-			var x: float = L * (0.65 + 0.06 * k)
-			draw_line(Vector2(x, -w * 0.75), Vector2(x + L * 0.03, w * 0.75), Color(0.2, 0.07, 0.05), maxf(1.0, L * 0.012))
-		draw_circle(Vector2(L * 0.93, 0), L * 0.065, gold)
-		draw_arc(Vector2(L * 0.93, 0), L * 0.065, 0.0, TAU, 24, ink, maxf(1.0, L * 0.015), true)
+		var h: float = L * tex.get_height() / tex.get_width()
+		var r := Rect2(Vector2(0.0, -h * TIP_Y), Vector2(L, h))
+		draw_texture_rect(tex, Rect2(r.position + Vector2(L * 0.02, L * 0.035), r.size), false, Color(0, 0, 0, 0.3))
+		draw_texture_rect(tex, r, false)

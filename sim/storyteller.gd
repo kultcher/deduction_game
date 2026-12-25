@@ -53,6 +53,7 @@ const SETUP_CHOICES = {
 	"clerk": "the pair named and the role heard",
 	"archivist": "the pair named and the Minion role",
 	"rumormonger": "the pair named",
+	"gainsayer": "the Minion, burden and person named",
 	"registrar": "the three roles on the list",
 	"chronicler": "the trio",
 	"executor": "the person assigned",
@@ -99,6 +100,7 @@ var reads: Array = []      # {night, lean, top3, top3_evil, demon_first, evil_in
 var drama: Array = []      # {day, phase, kind, ...} for the reveal
 var choices: Dictionary = {}  # kind -> {made, favoured_evil, favoured_good, even}
 var dealt: bool = false       # the deal is done (after_deal ran): setup choices are made at once
+var lamp_offsets: Dictionary = {}  # broken Lamplighter id -> its kept offset from the claim baseline (Quill, Dec 21)
 
 
 static func resolve_mode(w) -> String:
@@ -254,14 +256,18 @@ func _count(kind: String, favour: String) -> void:
 ## `evil_ability`: the choice is an evil ability's (a mistaken reading); see the header.
 ## `weight`: an option's weight in the draw among the pool, whatever the lean (default: even).
 ## Used where Michael wants an option rarer by design (the Archivist's Revenant).
-func choose(w, kind: String, options: Array, score: Callable = Callable(), ctx: Dictionary = {}, setup: bool = false, evil_ability: bool = false, weight: Callable = Callable()):
+## `good_weight`: leaning good, a weighted draw among all the options instead of the lowest score,
+## so the good lean isn't predictable (the Red Herring; Michael, Dec 22).
+func choose(w, kind: String, options: Array, score: Callable = Callable(), ctx: Dictionary = {}, setup: bool = false, evil_ability: bool = false, weight: Callable = Callable(), good_weight: Callable = Callable()):
 	if options.is_empty():
 		return null
 	if mode == "off":
 		return w.pick(options)
 	var favour: String = _favour(setup, evil_ability) if score.is_valid() else ""
 	var pool: Array = options
-	if favour != "":
+	if favour == GOOD and good_weight.is_valid():
+		weight = good_weight
+	elif favour != "":
 		var scores: Array = options.map(func(o): return float(score.call(o)))
 		var best: float = scores.max() if favour == EVIL else scores.min()
 		pool = []
@@ -414,6 +420,9 @@ func choose_chance(w, kind: String, p: float, evil_if_true: bool, ctx: Dictionar
 ## (tests, tutorials, sweeps: "each choice is the world's own draw, as before Phase 2"). Without
 ## one, off draws at the judge's rate. (Bailiff, Dec 7: since #799 an off Storyteller drew the
 ## Gravedigger's and Executor's Marked charge at 65%, not their 30%.)
+## The judge keeps the neutral rate for every reader, though a first-night reading usually falls
+## under a lean, where a Marked soul registers more often (or less, for a Friendly Storyteller):
+## left as it is on purpose (Michael, Dec 22).
 func marked_check(w, reader, subject, _as_what: String, off_rate: float = -1.0) -> bool:
 	if mode == "off" and off_rate >= 0.0:
 		return w.chance(off_rate)
@@ -465,7 +474,12 @@ func registers_evil(w, reader, subject) -> bool:
 ## try hard to hide a real evil in a big crowd). Arbitrary ones are the other counts up to the
 ## town's evil (`cap`); beyond it only if nothing else is left. Off: `off_pick` (the reader's own
 ## earlier draw), so the world's stream is as before.
-func mistaken_count(w, kind: String, reader, truth: int, size: int, cap: int, off_pick: Callable):
+##
+## `at_least` (A1; Michael, Dec 12): no count below it, so a broken Dowser with evil's Demon frame
+## in the group never reads 0 and clears it, at any group size. Truth + 1 (2, when the truth is 1)
+## stays among the plausible counts where the group and the town's evil allow it; with no broken
+## count left at or above it, the true count (Michael's fallback), so the frame isn't cleared.
+func mistaken_count(w, kind: String, reader, truth: int, size: int, cap: int, off_pick: Callable, at_least: int = 0):
 	if mode == "off":
 		return off_pick.call()
 	var plausible: Array = []
@@ -484,6 +498,15 @@ func mistaken_count(w, kind: String, reader, truth: int, size: int, cap: int, of
 			arbitrary.append(c)
 	if plausible.is_empty() and arbitrary.is_empty():
 		arbitrary = wild
+	if at_least > 0:
+		var p2: Array = plausible.filter(func(c): return c >= at_least)
+		var a2: Array = arbitrary.filter(func(c): return c >= at_least)
+		if p2.is_empty() and a2.is_empty():
+			# Nothing broken left at or above it (the Demon alone in a crowd with its frame, the
+			# town's evil at 1): Michael's fallback, the true count, or 2 (Dec 12; Codex on #953).
+			return truth if truth >= at_least else mini(2, size)
+		plausible = p2
+		arbitrary = a2
 	return choose_mistaken(w, kind, plausible, arbitrary, {"for": reader.id, "truth": truth})
 
 
@@ -492,7 +515,9 @@ func mistaken_count(w, kind: String, reader, truth: int, size: int, cap: int, of
 ## `evil_answer` when the gift gives one (it may be the truth: Michael's rule), else wrong at the
 ## same rate; never leaning good (an evil ability). Returns the answer heard, and keeps a wrong
 ## one for the reveal. Callers keep their own draw with the Storyteller off.
-func broken_yes_no(w, kind: String, reader, truth: bool, evil_answer, subjects: Array, ctx: Dictionary = {}) -> bool:
+## `record`: false when the caller may still change the answer and keeps the note itself (the
+## Registrar's Demon-frame guard; Codex on #987).
+func broken_yes_no(w, kind: String, reader, truth: bool, evil_answer, subjects: Array, ctx: Dictionary = {}, record: bool = true) -> bool:
 	var p_evil: float = Tuning.Storyteller.SEER_BROKEN_WRONG  # no answer of its own: as under neutral
 	if evil_answer != null:
 		p_evil = 1.0 if bool(evil_answer) != truth else 0.0
@@ -500,7 +525,7 @@ func broken_yes_no(w, kind: String, reader, truth: bool, evil_answer, subjects: 
 	c["for"] = reader.id
 	var wrong: bool = choose_chance(w, kind, Tuning.Storyteller.SEER_BROKEN_WRONG, true, c, false, true, p_evil)
 	var heard: bool = (not truth) if wrong else truth
-	if wrong:
+	if wrong and record:
 		note_reading(w, broken_cause(reader), reader, subjects, heard, truth)
 	return heard
 

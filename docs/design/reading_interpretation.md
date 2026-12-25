@@ -12,6 +12,10 @@ yet.** Written by Claude-Vicar.
 - **Evil's side** (how to bluff each gift) is left out until that behaviour is worked on
   (Michael, Nov 21). It feeds the "Smarter evil" and "Good NPCs lie tactically" work.
 
+> **Moving to [docs/roles/](../roles/README.md) (Michael, Dec 22):** one file per role, with how each works in
+> the code. The general rules, the Seer, the Dowser and the Surveyor are there now, and those copies are the current ones.
+> The rest of this note moves as each role is written.
+
 ---
 
 ## 1. The ground everyone reasons from

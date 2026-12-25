@@ -62,7 +62,7 @@ static func card_clears(card: Dictionary, id: String, claims: bool = false) -> b
 			var conclusion: Dictionary = card.get("conclusion", {})
 			if conclusion.get("a", "") != id or card.get("unfounded", false):
 				return false
-			return conclusion.get("type", "") in ["good", "notdemon", "truthful", "secret", "marked", "red_herring"]
+			return preload("res://sim/deduction.gd").spoken_type(conclusion) in ["good", "notdemon", "truthful", "secret", "marked", "red_herring"]
 		"info":
 			return id in Gifts.clears(card)
 		"death", "vigil", "secret":
@@ -187,7 +187,13 @@ static func hear_accusation(w, n, suspect, card: Dictionary) -> Dictionary:
 		if Evil.is_teammate(w, n, suspect.id):
 			var stakes = Evil.teammate_value(w, suspect.id) * (0.3 + Evil.public_heat(w, suspect))
 			if evil_override(w, n, "private case", stakes, 0.5, "the Demonologist's case against %s" % suspect.id):
+				# Half persuaded aloud, so it says why, as its good self would (Beadle, Dec 24).
+				var why: String = Presentations.override_reason(w, n, "evil", str(er.get("stance", "")), false, sr.get("causes", {}))
+				if why != "" and not er.lines.is_empty():
+					er.lines[-1]["text"] = str(er.lines[-1].text) + " " + why
 				return er
+			if load("res://sim/presentation_reply.gd").hides_what_it_knew(w, n, suspect.id, sr.get("causes", {})) and not sr.lines.is_empty():
+				sr.lines[0]["text"] = str(sr.causes.unexplained)
 		return sr
 	if w.workshop_present.is_valid():
 		var interpreted: Dictionary = w.workshop_present.call(n, card, [suspect.id], "accuse", "private", true)
@@ -243,9 +249,9 @@ static func hear_defence(w, n, whos, card: Dictionary) -> Dictionary:
 		var r = w.rng.randf()
 		w.observe_decision(n, "defence_reply", r < (0.6 if who.is_evil() else 0.7), {"probability": 0.6 if who.is_evil() else 0.7, "draw": r, "comparison": "<", "inputs": {}}, who.id)
 		if who.is_evil():
-			lines.append(_mind().say_voiced(n, "present_accept_open" if r < 0.6 else "present_partial", "Fair enough. I'll think better of %s." % who.name if r < 0.6 else "Maybe. I'll keep an open mind about %s." % who.name, {"target": who.name}))
+			lines.append(_mind().say_voiced(n, Presentations.clear_key(n.id, "present_accept_open") if r < 0.6 else "present_defend_partial", "Fair enough. I'll think better of %s." % who.name if r < 0.6 else "Maybe. I'll keep an open mind about %s." % who.name, {"target": who.name}))
 		else:
-			lines.append(_mind().say_voiced(n, "present_partial" if r < 0.7 else "present_unmoved", "Maybe. I'll keep an open mind about %s." % who.name if r < 0.7 else "That doesn't clear %s." % who.name, {"target": who.name}))
+			lines.append(_mind().say_voiced(n, "present_defend_partial" if r < 0.7 else "present_unmoved", "Maybe. I'll keep an open mind about %s." % who.name if r < 0.7 else "That doesn't clear %s." % who.name, {"target": who.name}))
 		var dr = shadow_eval(w, n, func(sh): return hear_defence(w, sh, whos, card)) if C.SHADOW_SELF else null
 		if dr != null:
 			# Evil would rather a good person stay suspect: worth more if they're a threat.
@@ -265,7 +271,7 @@ static func hear_defence(w, n, whos, card: Dictionary) -> Dictionary:
 	if times > 0:
 		lines.append(_mind().say_voiced(n, "present_repeat_private", "You've told me that already."))
 	else:
-		lines.append(_mind().say_voiced(n, "present_partial", "Maybe. I'll keep an open mind about %s." % gname, {"target": gname}))
+		lines.append(_mind().say_voiced(n, "present_defend_partial", "Maybe. I'll keep an open mind about %s." % gname, {"target": gname}))
 	return {"lines": lines, "facts": [], "repeated": times > 0}
 
 ## A card that implicates one of several people (a Seer "yes" on two): the case is split
@@ -342,7 +348,7 @@ static func gossip(w) -> Dictionary:
 	var present: Array = w.npcs_at("tavern").filter(func(n): return not n.silenced)
 	if present.is_empty():
 		return {"lines": ["The tavern is nearly empty. Nobody to overhear."], "facts": []}
-	var weights: Array = present.map(func(m): return 0.1 + _mind().trait_of(m, "gossip"))
+	var weights: Array = present.map(func(m): return 0.1 + _mind().indiscretion(m))
 	var total = 0.0
 	for x in weights:
 		total += x
@@ -357,7 +363,7 @@ static func gossip(w) -> Dictionary:
 	if w.dlog.live_feed != null and w.dlog.live_feed.enabled:
 		var speaker_weights = {}
 		for i in range(present.size()): speaker_weights[present[i].id] = weights[i]
-		w.observe_decision(speaker, "gossip_speaker", speaker.name, {"weights": speaker_weights, "selected": speaker.id, "draw": observed_draw, "comparison": "cumulative weights", "inputs": {"gossip": _mind().trait_of(speaker, "gossip")}})
+		w.observe_decision(speaker, "gossip_speaker", speaker.name, {"weights": speaker_weights, "selected": speaker.id, "draw": observed_draw, "comparison": "cumulative weights", "inputs": {"discretion": _mind().trait_of(speaker, "discretion")}})
 	if speaker.is_evil():
 		var fake = Evil.fake_gossip(w, speaker)
 		if fake != null:

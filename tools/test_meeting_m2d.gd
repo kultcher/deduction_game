@@ -91,21 +91,26 @@ func _test_resistance() -> void:
 	var v = good[0]
 	var t = good[1]
 	var blk = good[2]
-	var lines: Array = MindVote.vote_resistance_lines(g.w, _res(g, v, t, {"parts": {"prefers_block": -0.4}, "margin": -0.2, "yes": false}, blk.id))
+	var lines: Array = _fresh_lines(g.w, _res(g, v, t, {"parts": {"prefers_block": -0.4}, "margin": -0.2, "yes": false}, blk.id))
 	_check(lines.size() == 1 and blk.name in str(lines[0].get("statement", "")), "a voter who'd sooner hang the one on the block says so")
-	lines = MindVote.vote_resistance_lines(g.w, _res(g, v, t, {"parts": {"martyr_reluctance": -0.5}, "margin": -0.6, "yes": false}))
+	# Playtest 58715 (Michael, Dec 20): the same reason isn't given twice at one meeting. A second
+	# ballot later in the same meeting, another voter with that same reason, keeps quiet.
+	var again: Array = MindVote.vote_resistance_lines(g.w, _res(g, good[3], t, {"parts": {"prefers_block": -0.4}, "margin": -0.2, "yes": false}, blk.id))
+	_check(again.is_empty(), "a second voter with the same reason at the same meeting keeps quiet")
+	_check(str(g.w.meeting.get("said", {}).get("vote:vote_no_prefers_block", "")) == v.id, "the meeting remembers who gave it first")
+	lines = _fresh_lines(g.w, _res(g, v, t, {"parts": {"martyr_reluctance": -0.5}, "margin": -0.6, "yes": false}))
 	_check(lines.size() == 1 and "not ready to put a rope" in str(lines[0].get("statement", "")), "a role's own reluctance is voiced as reluctance")
-	lines = MindVote.vote_resistance_lines(g.w, _res(g, v, t, {"parts": {}, "margin": -0.1, "yes": false}))
+	lines = _fresh_lines(g.w, _res(g, v, t, {"parts": {}, "margin": -0.1, "yes": false}))
 	_check(lines.size() == 1 and "just not enough" in str(lines[0].get("statement", "")), "a near miss with no other reason is 'short of rope'")
-	lines = MindVote.vote_resistance_lines(g.w, _res(g, v, t, {"parts": {}, "margin": -1.5, "yes": false}))
+	lines = _fresh_lines(g.w, _res(g, v, t, {"parts": {}, "margin": -1.5, "yes": false}))
 	_check(lines.is_empty(), "a no that wasn't close and had no reason stays unexplained")
 	var r: Dictionary = _res(g, v, t, {"parts": {"prefers_block": -0.4}, "margin": -0.2, "yes": false}, blk.id)
 	v.dialogue_memory["accepted_cases"][t.id]["day"] = g.w.day - 1
-	lines = MindVote.vote_resistance_lines(g.w, r)
+	lines = _fresh_lines(g.w, r)
 	_check(lines.is_empty(), "only a case accepted today counts")
 	r = _res(g, v, t, {"parts": {"prefers_block": -0.4}, "margin": -0.2, "yes": false}, blk.id)
 	v.silenced = true
-	_check(MindVote.vote_resistance_lines(g.w, r).is_empty(), "the silenced don't explain their vote")
+	_check(_fresh_lines(g.w, r).is_empty(), "the silenced don't explain their vote")
 	v.silenced = false
 	# Cap: three who accepted and voted no; two speak.
 	var many: Dictionary = {"nominee": t.id, "by": "player", "yes": [], "no": [], "count": 1, "threshold": 4, "outcome": "fails",
@@ -114,10 +119,18 @@ func _test_resistance() -> void:
 		n.dialogue_memory["accepted_cases"] = {t.id: {"day": g.w.day, "key": "test"}}
 		many.no.append(n.id)
 		many.voter_parts[n.id] = {"parts": {}, "margin": -0.1, "yes": false}
-	_check(MindVote.vote_resistance_lines(g.w, many).size() == Tuning.Meeting.MAX_VOTE_RESISTANCE_SPEAKERS, "at most %d voters explain themselves" % Tuning.Meeting.MAX_VOTE_RESISTANCE_SPEAKERS)
+	# All three short of the rope: the first gives it, the second in its other wording, and no one
+	# repeats either (playtest 58715; Michael, Dec 20 evening: second wordings approved).
+	var alike: Array = _fresh_lines(g.w, many)
+	_check(alike.size() == 2 and str(alike[0].get("statement", "")) != str(alike[1].get("statement", "")), "three voters with the same general reason: two give it, in two wordings")
+	_check("wondering isn't hanging" in str(alike[1].get("statement", "")), "the second in the approved second wording (%s)" % str(alike[1].get("statement", "")) if alike.size() > 1 else "the second in the approved second wording")
+	# Three reasons of their own (two alike): the cap still holds.
+	many.voter_parts[good[3].id] = {"parts": {"martyr_reluctance": -0.5}, "margin": -0.6, "yes": false}
+	many.voter_parts[good[4].id] = {"parts": {"martyr_reluctance": -0.5}, "margin": -0.6, "yes": false}
+	_check(_fresh_lines(g.w, many).size() == Tuning.Meeting.MAX_VOTE_RESISTANCE_SPEAKERS, "at most %d voters explain themselves" % Tuning.Meeting.MAX_VOTE_RESISTANCE_SPEAKERS)
 	# Evil: its good self would have voted yes; the no came from the override and is never voiced as such.
 	var evil = g.w.living().filter(func(n): return n.is_evil())[0]
-	lines = MindVote.vote_resistance_lines(g.w, _res(g, evil, t, {"parts": {"suspicion": 0.7}, "margin": 0.3, "yes": true}, blk.id))
+	lines = _fresh_lines(g.w, _res(g, evil, t, {"parts": {"suspicion": 0.7}, "margin": 0.3, "yes": true}, blk.id))
 	_check(lines.size() == 1 and blk.name in str(lines[0].get("statement", "")), "an evil voter covering a no gives an ordinary townsperson's reason")
 
 
@@ -147,3 +160,10 @@ func _test_case_hinge() -> void:
 				"against a filed case resting on a night sighting, the nominee gives their account of that night (%s)" % ", ".join(PackedStringArray(df.moves)))
 		else:
 			_check(not ("dispute_night" in df.moves), "a raw nomination gets the ordinary defence (%s)" % ", ".join(PackedStringArray(df.moves)))
+
+
+## Each case here is its own meeting: the town's once-a-meeting record of vote explanations
+## (MindVote.VOTE_LINES_ONCE; Michael, Dec 20) starts empty for it.
+func _fresh_lines(w, res: Dictionary) -> Array:
+	w.meeting.erase("said")
+	return MindVote.vote_resistance_lines(w, res)

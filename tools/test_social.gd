@@ -141,15 +141,17 @@ func _test_veteran_combo() -> void:
 		w.public_claims.append({"day": 1, "who": vet.id, "role": "veteran"})
 		# Make them the obvious target.
 		Evil.add_intel(w, w.demon(), "threat", vet.id, 6.0, "test")
-		var kt = Evil.choose_kill_target(w)
-		if kt != vet.id:
+		# The Poisoner strikes first (Michael, Dec 24), so the two settle it beforehand.
+		if Evil._veteran_to_break(w) != vet.id:
 			continue
 		asked += 1
-		var pt = Evil.choose_poison_target(w, kt)
-		if pt == vet.id:
+		if Evil.choose_poison_target(w) != vet.id:
+			continue
+		Evil.note_poisoned(w, vet.id)
+		if not Evil.kill_parts(w, w.demon(), vet, false).has("veteran_first_attack_wasted") and Evil.choose_kill_target(w) == vet.id:
 			killed += 1
-	print("Veteran targeted in %d cases; poisoned first in %d" % [asked, killed])
-	_check(asked > 0 and killed == asked, "the Poisoner poisons the Veteran the demon is going for")
+	print("Veteran wanted dead in %d cases; poisoned, then chosen, in %d" % [asked, killed])
+	_check(asked > 0 and killed == asked, "the Poisoner poisons the Veteran the demon is going for, and the demon goes for them")
 
 ## Off your block, only people at work or talking are visible; on it, everyone there.
 func _test_visibility() -> void:
@@ -270,7 +272,7 @@ func _test_fake_watch_story() -> void:
 		w.evil_plan["fake_watch"]["1"] = "hill"
 		m.info_log.append({"day": 1, "role": "nightwatch", "fake": true, "shared": false, "true": false,
 			"data": {"block": "hill", "seen": [goods[0].id]}, "text": "I watched Chapel Hill: I saw %s out" % goods[0].name})
-		m.traits["gossip"] = 0.9
+		m.traits.discretion = 0.1
 		# No privacy, so it doesn't decline to say it was home (the home-refusal roll, Dec 4):
 		# the willing answer is what's checked.
 		m.traits["privacy"] = 0.0
@@ -305,7 +307,7 @@ func _test_ask_seen() -> void:
 	w.player_loc = "tavern"
 	x.loc = "tavern"
 	y.loc = "smithy"
-	n.traits["gossip"] = 1.0
+	n.traits.discretion = 0.0
 	w.phase = 1
 	n.beliefs = [
 		{"kind": "saw", "who": x.id, "loc": "tavern", "block": "square", "day": 1, "phase": 1, "with": ""},

@@ -113,7 +113,7 @@ func _init() -> void:
 	var board_rect: Rect2 = cv.board.get_global_rect()
 	var board_pan: Vector2 = cv.board.pan
 	var board_zoom: float = cv.board.zoom
-	for key in cv.panels:
+	for key in cv.panel_buttons:   # the Circumstantial panel has none: it opens from the Workshop
 		cv.panel_buttons[key].emit_signal("pressed")
 		await process_frame
 		_check(cv.panels[key].visible and cv.panel_buttons[key].button_pressed, "%s opens from the dock" % key)
@@ -180,7 +180,7 @@ func _init() -> void:
 	g = scene.g
 	cv = scene.case_view
 	_check(cv.panels.values().all(func(p): return not p.visible), "a new case starts with tools minimized again")
-	_check("not recorded" in scene.theory_label.text, "console reminds the player to record a theory")
+	_check(scene.get("theory_label") == null, "no private-theory banner above the map (Michael, Dec 19)")
 	cv.prof_opt.select(0)
 	cv._refresh_profile()
 	var id = cv.prof_opt.get_item_metadata(0)
@@ -188,7 +188,7 @@ func _init() -> void:
 		if cv.guess_opt.get_item_metadata(i) == "demon":
 			cv.guess_opt.select(i)
 	cv._on_save_profile()
-	_check(g.guesses[id]["guess"] == "demon" and g.w.by_id[id].name in scene.theory_label.text, "profile guess updates the persistent banner")
+	_check(g.guesses[id]["guess"] == "demon", "profile guess is saved")
 	scene._open_theory()
 	_check(cv.visible and cv.panels["profile"].visible and cv.prof_opt.get_item_metadata(cv.prof_opt.selected) == id, "Record theory opens the saved candidate's profile")
 	GameScreens.capture_prediction(g, "before_night")
@@ -220,6 +220,25 @@ func _init() -> void:
 	scene._on_town_person_clicked(t.id)
 	await process_frame
 	_check(g.state == "day" and not g.moved and g.w.phase == inspected_phase and scene.profile.current() == t.id, "clicking a person inspects without moving or spending the phase")
+	# Choosing someone else from the profile's name list moves the Find action to them (Codex on #1137).
+	var other = null
+	for n in g.w.living():
+		if n != t and g.can_see_ui(n):
+			other = n
+			break
+	if other != null:
+		var opt: OptionButton = scene.profile.person_opt
+		for i in range(opt.item_count):
+			if opt.get_item_metadata(i) == other.id:
+				opt.select(i)
+				opt.item_selected.emit(i)
+		await process_frame
+		_check(scene.actions.get_children().any(func(b): return b is Button and not b.is_queued_for_deletion() and b.text.begins_with("Find %s at " % other.name)),
+			"choosing %s from the name list moves Find to them" % other.name)
+		scene._on_town_person_clicked(t.id)
+		await process_frame
+	await _press_find(scene, t.name)
+	_check(not g.moved and scene.map.zoom_block == g.w.loc_block(t.loc), "Find looks closer at their block without moving (Michael, Dec 20)")
 	var talk_button = scene.actions.get_children().filter(func(b): return b is Button and not b.is_queued_for_deletion() and b.text == "Talk to " + t.name)
 	_check(talk_button.size() == 1, "inspecting a visible person offers an explicit Talk action")
 	TalkConfirm.set_skip_confirm(false)
@@ -675,6 +694,7 @@ func _approach_talk(scene) -> void:
 	_check(none.is_empty(), "nobody's offered for a talk before you've clicked anyone (Nov 7)")
 	scene._on_town_person_clicked(n.id)   # the townsfolk list (map people wait for a committed block, Nov 29)
 	await process_frame
+	await _press_find(scene, n.name)
 	var talk: Array = scene.actions.get_children().filter(func(button): return button is Button and not button.is_queued_for_deletion() and button.text == "Talk to " + n.name)
 	_check(talk.size() == 1, "the disclosed approach has one real Talk button")
 	if not talk.is_empty():
@@ -691,6 +711,14 @@ func _approach_talk(scene) -> void:
 	MainActions.talk_to_person(scene, n.id)
 	await process_frame
 	_check(g.state == "day" and not g.moved and g.loc == "", "an expired approach location cannot make the action follow an unseen NPC")
+
+## Find, then talk (Michael, Dec 20): from the town, "Find <name> at <block>" looks closer at
+## their block first; there, "Talk to <name>" appears.
+func _press_find(scene, who: String) -> void:
+	for b in scene.actions.get_children():
+		if b is Button and not b.is_queued_for_deletion() and b.text.begins_with("Find %s at " % who):
+			b.pressed.emit()
+	await process_frame
 
 ## "Talk to" from the profile asks first when it walks you (Michael, Nov 29): say Talk.
 func _confirm_talk(scene) -> void:

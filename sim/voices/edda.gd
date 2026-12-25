@@ -53,8 +53,10 @@ const LINES = {
 	"support_exonerate_recall": "Don't go forgetting what my gift told me: {reading}.",
 	"support_doubt_for": "I've known {target} since we were young, and they never had it in them... did they?",
 	"vote_yes_doubtful_friend": "Forgive me, {nominee}. I've known you since we were young, and it near breaks me to do this.",
+	"vote_yes_swing_close": "I voted to hang {nominee}, though it was a near thing: {reason}.",   # Michael, Dec 18
+	"vote_yes_close": "Aye, though it was touch and go for me.",   # Michael, Dec 18
 	"call_on_share": "Since you ask, dear, there's something I've not said yet:",
-	"call_on_nothing": "I've told the town all I know, and that's the honest truth.",
+	"call_on_nothing": "I've said all I've a mind to say, dear.",
 	"withheld_defer_friend": "There's more, but it touches someone dear to me. Let me be sure before I say it.",
 	"withheld_defer_burden": "It isn't mine alone to tell, love.",
 	"withheld_defer_distrust": "I'll share it when I'm good and ready, {asker}, not before.",
@@ -77,6 +79,7 @@ const LINES = {
 	"defence_reveal": "Of course I was out after dark, dear—I'm the {role}. That's the work.",
 	"defence_lying": "Well, if that's what {source} says, then {source} is lying through their teeth.",
 	"defence_lying_alone": "{source} is lying through their teeth, and that's the long and short of it.",
+	"defence_lying_night": "{source}'s word on {when} is a bad egg. I was home that night, and I'd like to know why they'd tell you different.",   # Michael, Dec 22
 	"press_witness_lying": "{witness} never saw me. That's a lie.",
 	"defence_lied": "{source} lied, rest them, and that's the long and short of it.",
 	"doubt_own_gift": "My readings have gone sour somehow. I fear something's soured the gift itself.",
@@ -88,6 +91,7 @@ const LINES = {
 	"defence_misled": "A good gift can go sour in the night, friends—{source}'s sight could have been turned.",
 	"defence_true_sighting": "{source}'s got that right, I was out that night. Here's how it was.",
 	"defence_desperation": "I don't know what's got everyone looking my way tonight, dear, but I know my own soul: I'm not evil.",
+	"defence_framed": "This is evil's cooking, and I'm what's been put in the pot. Don't swallow it.",   # Michael, Dec 22
 	"offer_thanks": "Well, aren't you a comfort, dear. I'll sleep a little easier tonight.",
 	"distrust_action": "A burned hand remembers the kettle, dear—I don't trust you. {action}",
 	"distrust_outsider": "You're an outsider to us, dear, and I'm not sure I can trust you yet.",
@@ -168,13 +172,18 @@ const LINES = {
 	"chime_partly": "Could be, but I'd not swear to it.",
 	"chime_unconvinced": "That won't wash with me.",
 	"chime_other": "That won't wash. I'd look at {name}.",
+	"chime_no_hang": "True, but not hanging true.",   # Michael, Dec 22
+	"chime_would_hang": "Doesn't all track, but I'd hang them anyway.",   # Michael, Dec 22
 	"augur_reading_hot": "It ran Hot. In the {phase} of {day}, at {building}, the Demon was under the same roof as me.",
 	"augur_reading_warm": "It ran Warm. In the {phase} of {day}, at {building}, evil was about, near enough.",
 	"augur_reading_cold": "It ran Cold. In the {phase} of {day}, at {building}, no evil came near me.",
 	"day_only_here": "Nobody you aren't looking at right now.",
+	"day_you_were_there": "You were right there yourself, you goose. Are you getting enough sleep?",   # Michael, Dec 22
 	"duty_warden": "Planted right outside {target}'s door to keep trouble out.",
 	"duty_nightwatch": "Keeping an eye over {block} on night watch.",
 	"nightwatch_withhold": "You can have my post; who strolled past it stays with me for now.",
+	"duty_wakeman": "Sitting up with {block} while the rest of you sleep.",
+	"wakeman_withhold": "You can have the place. The name I came home with keeps till later.",
 	"duty_lamplighter": "Making the rounds with my lamp-pole, same as any night.",
 	"duty_medium_hearth": "Sitting quiet at {target}'s hearth, listening to what lingered.",
 	"duty_medium_plain": "Sitting quiet by a cold hearth, listening to what lingered.",
@@ -196,6 +205,11 @@ const LINES = {
 	"present_accept_solid": "Lay all that on the table and it bakes right through; you've convinced me.",
 	"present_accept_open": "That hangs together tidy enough, and it shifts me on {target}, even if there's still a crumb of room for doubt.",
 	"present_partial": "You've budged me a notch on {target}, though there's not quite enough flour in the bowl to settle it.",
+	"present_partial_short": "You've given me pause on {target}, but that's not dough enough to hang them with.",   # Michael, Dec 15
+	"present_partial_near": "That's very nearly risen. A little more, and I'd vote against {target}.",   # Michael, Dec 15
+	"present_partial_far": "It moves me a pinch, but I'm a long way yet from voting against {target}.",   # Michael, Dec 15
+	"present_accept_no_hang": "I'll take your word on that much, but it's not enough for me to hang {target}.",   # Michael, Dec 22
+	"present_reject_would_hang": "Doesn't all track, to my eye. No matter, I already mean to vote for hanging {target}.",   # Michael, Dec 22
 	"present_unmoved": "Turn those reports how you like, they don't change my mind on {target}.",
 	"present_already": "Save your breath on {target}; I'd already reckoned as much myself.",
 	"present_alt_accept": "Now, {demon} could still be our Demon with {accomplice} mixed up in it too, yet on the whole this still shifts me on {target}.",
@@ -204,6 +218,10 @@ const LINES = {
 	"present_alt_accept_solo": "Now, {demon} could still be our Demon, yet on the whole this still shifts me on {target}.",
 	"present_alt_partial_solo": "That budges me a notch on {target}, though my nose still says {demon} is the Demon.",
 	"present_alt_reject_solo": "Way I read the pot, I'm still most suspicious {demon} is the Demon.",
+	# A defence case that doesn't fully persuade (Michael, Dec 21; playtest 35941, B1).
+	"present_defend_partial": "That eases me a notch on {target}, but I'll not call them good yet.",
+	"present_defend_reject": "Turn it how you like, that doesn't clear {target}.",
+	"present_defend_open": "Might be as you say. Might be otherwise. {target} stays on my list.",
 	"present_alt_marked": "More so if {marked} is carrying the Mark.",
 	"present_points_elsewhere": "That points the other way on {target} if you ask me; puts the heat much closer to {rival}.",
 	"present_weighs_against": "Those scraps point away from your take on {target}, plain and simple.",
@@ -215,8 +233,19 @@ const LINES = {
 	"present_partial_attention": "I didn't try juggling every single scrap you put in there at once.",
 	"present_false_self": "Don't try pinning that apron on me; I know my own doings firsthand!",
 	"present_false_known": "That goes flat against what I know with my own eyes.",
+	"present_self_unsure": "I can't see that in myself, dear, but I'll not swear to it.",
 	"present_circumstantial_only": "Sneaking about when you claimed to be abed smells smoky, sure enough, though smoke alone doesn't prove the Demon.",
 	"present_move_trace_lean": "Where folks walked tips the pan your way, even if it's circumstantial rather than gospel.",
+	# What moved them, after their answer to a case: approved by Michael, Dec 23.
+	"reason_cards": "It's {cause} that's done it.",
+	"reason_two": "It's {cause} and {second} that have done it, the pair of them together.",
+	"reason_beside_own": "There's something I knew already, and your case sits well with it.",
+	"reason_together": "It's no one bit of it. It's the whole lot in the one pot.",
+	"reason_cards_against": "If anything, {cause} tips me the other way.",
+	"reason_two_against": "If anything, {cause} and {second} tip me the other way, the pair of them.",
+	"reason_beside_own_against": "There's something I knew already, and beside that, this tips me the other way.",
+	"reason_together_against": "Stir it all together and it tips me the other way.",
+	"reason_movement_against": "Where folk went tips me the other way.",
 	"present_seen_elsewhere": "Mind you, {subject} being seen elsewhere {when} makes them an unlikely killer that night.",
 	"present_role_fit": "{subject}'s tracks fit a {role}'s nightly rounds, though anyone can claim the apron.",
 	"present_repeat_meeting": "Heard you lay that out at the hall; my answer's still the same.",
@@ -272,7 +301,7 @@ const LINES = {
 	"role_query_reading": "They reckoned {reading}.",
 	"role_already_claimed": "No, dear; I told you plain already, I'm the {role}.",
 	"role_already_claimed_none": "No, love, not me.",
-	"defence_red_herring": "Bless {source}'s eyes, the Seer's gift always catches a crooked glare off one honest neighbor, and clearly that's me! Check who else they named!",
+	"defence_red_herring": "Bless {source}'s eyes, the Seer's gift always catches a crooked glare off one honest neighbour, and clearly that's me: the Red Herring!",   # one lane, the Red Herring (Michael, Dec 21; playtest 73956)
 	"warden_doors_report": "One doorstep a night gets my watch, dear: {doors}.",
 	"warden_saves_claim": "Not a soul perished the nights I stood over {saves}; I reckon the Demon tried that latch and my watch sent it packing.",
 	"meeting_relay_reading": "Word found its way to me from the {role}, neighbors: {reading}.",
@@ -283,7 +312,6 @@ const LINES = {
 	"meeting_note_anon": "I heard {a} and {b} were seen chatting at {place}, {when}.",
 	"role_query_heard_tier0": "I've heard of a {role}, but it's not my place to say.",
 	"role_query_source_only": "Between you and me, {who} is the {role}. What it's shown them, I couldn't say.",
-	"role_query_not_me_leadin": "Not me, love, I'm no {role}.",
 	"defence_pair_other": "{source} put it down to one of two names. Well, my apron's clean, so you'd best look sharp at {other}.",
 	"defence_group_named": "{source} cast the net over a few of us. Well, my apron's clean, so you'd best look sharp at {others}.",
 	"defence_group_others": "{source} cast a wide net over a good few of us. My apron's clean, so sift the rest of the catch.",
@@ -318,14 +346,14 @@ const LINES = {
 	"anger_accused_my_friend": "You accused {subject} before the whole town. They're dear to me.",
 	"anger_backed_hanging": "You backed hanging {subject}, love. I didn't want that.",
 	# Burdens (Michael, Nov 21): held for the Burdens build. The Ill-Omened warnings wait on his redraft.
-	"burden_marked_since_birth": "I've carried the mark since I was born, dear. Gifts read me crooked; that's all {reader} saw.",
+	"burden_marked_since_birth": "I've been Marked since I was born, dear. Gifts read me crooked; that's all {reader} saw.",
 	"burden_marked_counterclaim": "{claimant} isn't Marked, love. I am, and there's only ever the one.",
 	"burden_marked_private": "Keep this under your hat, dear: I'm Marked. If a gift ever names me evil, that's why.",
 	"burden_marked_public": "Best you all hear it plain: I'm Marked. A gift may read me evil, and it'd be wrong.",
-	"burden_unrequited_reveal": "I was out because I went to {beloved}'s door, dear. I care for them. They don't know.",
+	"burden_unrequited_reveal": "I was out because I went to {beloved}'s door, dear. I've an Unrequited love for them, and they don't know.",
 	"burden_unrequited_defend": "Not {beloved}, love. You'll need more flour in the bowl than that.",
-	"burden_unrequited_spell_breaks": "I've stood up for {beloved} long enough, dear. I can't any more.",
-	"burden_unrequited_grave": "I went to {beloved}'s grave, dear. I cared for them, and they never knew.",
+	"burden_unrequited_spell_breaks": "An Unrequited love kept me standing up for {beloved}, dear. I can't any more.",
+	"burden_unrequited_grave": "I went to {beloved}'s grave, dear. My love for them was Unrequited, and they never knew.",
 	"burden_ill_omened_counterclaim": "{claimant}'s lying through their teeth. The omen's mine, and there's only one.",
 	"burden_denial": "Me, {burden}? No, love. Whoever told you that is wrong.",
 	"burden_double_claim": "{a} and {b} both say they're {burden}, dear. There's only one; one of them's lying.",
@@ -346,12 +374,15 @@ const LINES = {
 	# A good night-walker seen off its gift's walk (Michael, Nov 29).
 	"defence_reveal_where": "Not on {seen}, mind, not {when}. My gift had me at {block}.",
 	# The real Unrequited, when another claims its burden (Michael, Nov 29).
-	"burden_unrequited_counterclaim": "{claimant}'s spinning you a tale. That burden's mine. I've cared for {beloved} a good while, and they've not the faintest idea.",
+	"burden_unrequited_counterclaim": "{claimant}'s spinning you a tale. That Unrequited love's mine. I've cared for {beloved} a good while, and they've not the faintest idea.",
 	# Thanks for a ward, at the meeting after it (Michael, Nov 29).
 	"ward_thanks": "Credit where it's due: the Demonologist warded my door last night.",
 	"ward_thanks_quiet": "Demon didn't trouble me, as it turned out.",
 	"ward_thanks_other_victim": "Shame it did nothing for {name}.",
 	"sighting_borrowed_face": "But {name}'s proven good, and I know what I saw. So who'd gone and borrowed their face?",
+	"own_face_watch": "I was watching {block} {when} and saw myself stroll by. I know where I was standing, so that's a Changeling in my face.",   # Michael, Dec 22
+	"own_face_seen": "On {block} {when}, I saw someone going about with my face on. That'll be a Changeling, and a cheeky one.",   # Michael, Dec 22
+	"own_face_answer": "That was no more me on {block} {when} than the kettle was. A Changeling had my face on, and I saw it go by.",   # Michael, Dec 22
 	"ward_thanks_attacked": "Just as well, because the Demon came for me, and I'd be dead without it.",
 	# A Lookout on someone they suspect (Michael, Nov 29; approved). Slots: {name} the suspect, {block} their home block.
 	"lookout_offer_suspect": "Watch {name}, then. See if they stir from {block} tonight.",
@@ -365,4 +396,73 @@ const LINES = {
 	"rebut_lied_about_me_unsure": ["I don't know where {liar} got that. I was home on {night}.", "Someone was out, perhaps, but not me. I was home on {night}."],
 	"rebut_lied_about_me_private": ["{liar} told the town {claim}? It's a lie. I was home on {night}.", "Well, that's a lie, and a poor one. I was home on {night}."],
 	"rebut_lied_about_me_private_unsure": ["I'll not guess at {liar}'s reasons. I was home on {night}; that's what I know.", "Wrong, whatever the reason. I was home on {night}."],
+	"confront_bluff_marked": ["Aye, {reader}'s reading is true. I carry the Mark. Good as ever underneath, mind."],   # Michael, Dec 12
+	"confront_reader_lying": ["{reader}'s not telling you straight, love."],
+	"confront_reader_lying_to_town": ["{reader}'s not telling it straight, and I'd say so to their face."],   # Michael, Dec 23
+	"confront_gift_turned": ["{reader}'s honest enough, but their gift's been turned."],
+	"confront_suggest_confessor": ["If anyone saw me on {night}, that's the Confessor's doing."],
+	"confront_suggest_changeling": ["Weren't me on {block} that night, dear. I do wonder if something borrowed my face."],   # Michael, Dec 22
+	"suggest_changeling_public": "I was home on {night}, not traipsing about {block}. Makes me wonder if something's borrowed my face.",   # Michael, Dec 22
+	"suggest_changeling_public_again": "Same as I told you before: home on {night}. If that was my face on {block}, maybe something had borrowed it.",   # Michael, Dec 23
+	# Backing a reason the town has already heard, at a nomination (Michael, Dec 23): agreement, nothing new.
+	"back_reading_against": "I'll take {reader}'s reading as good. It does {target} no favors.",
+	"back_sighting_against": "If {witness} said {target} was out on {night}, that's good enough for me.",
+	"back_contradiction_against": "{target}'s story has a hole in it, and we've all been shown where.",
+	"back_reading_for": "{reader}'s reading is good enough for me, and it's kind to {target}.",
+	"back_home_for": "{witness} told us {target} was tucked up at home on {night}, and I believe it.",
+	"confront_deny": ["No, dear. Whatever {reader} says about {night}, it isn't so."],
+	"confront_deny_to_town": ["It isn't so, whatever {reader} says about {night}. Hear me, all of you."],   # Michael, Dec 23
+	"confront_deny_plain": ["That reading's wrong, love. I'm not evil."],   # Michael, Dec 12
+	"confront_deny_plain_to_town": ["That reading's wrong. I'm not evil, and I'll say it to all of you."],   # Michael, Dec 23
+	"rebut_reading_demon_death": ["{liar}'s reading put me with {dead}, and the Demon took {dead}. Leaves me, and it's wrong. Let's not waste the evening."],   # Michael, Dec 12
+	"rebut_reading_demon_death_unsure": ["The Demon took {dead}, rest them. I can't account for {liar}'s reading, but it isn't me."],
+	"rebut_reading_cleared": ["{liar}'s reading had me with {cleared}, and {cleared}'s proven good. So it's me, it says, and it's wrong."],
+	"rebut_reading_cleared_unsure": ["{cleared} is good, no argument. Neither am I evil, dear."],
+	"rebut_seen_elsewhere": ["{liar} says {subject} was by {claim_block} on {night}. I saw {subject} at {seen_block}, love, plain as day."],   # Michael, Dec 12
+	"rebut_seen_elsewhere_unsure": ["I'd have said {subject} was at {seen_block} on {night}, not by {claim_block}."],
+	"rebut_seen_out": ["{liar} says {subject} kept home on {night}. Not so. I saw {subject} out at {seen_block}."],   # Michael, Dec 12
+	"rebut_seen_out_unsure": ["I'm fairly sure that was {subject} out at {seen_block} on {night}."],
+	"nominate_withheld_revenant": ["I'd put {want} forward, but they could be the Revenant, and hanging them would turn one of us. That's a batch I'll not spoil."],   # Michael, Dec 15
+	"question_suspect": "You've had a good look at us all by now. Who's worrying you most? No sense both of us guessing.",   # NPC questions (Michael, Dec 17)
+	"question_sure_good": "Who here would you put your trust in? Good to know whose shoulder's sound.",
+	"question_claim": "{target} says they're the {role}. Do you believe it? A plain answer'll do.",
+	"question_claim_pair": "{target} and {other} both say they're the {role}. Only room for one. Which d'you believe?",
+	"question_vote": "If {target}'s nominated tonight, would you vote to hang them? Better I know now.",
+	"question_seen": "You were up keeping watch last night. See anyone stirring?",
+	"question_declined": "Suit yourself. No harm in asking.",
+	"question_reply_agree": "Thought as much of {target} myself.",
+	"question_reply_contradict": "{target}? Can't see it, myself.",
+	"question_reply_neutral": "Right. I'll chew on that.",
+	"question_reply_named_me": "Me? You'll want to look again.",
+	"question_reply_named_me_good": "Me? Well, that's good of you. I'll not forget it.",
+	"question_reply_vote_yes": "Good. That's settled, then. I'll hold you to it.",
+	"question_reply_vote_no": "Fair. You'd want more than I've got.",
+	"question_reply_unsure": "No, nor can I. Not yet. It'll come clear.",
+	"ask_about_hanged": "{subject}? Hanged, God rest them.",   # Taking stock (Michael, Dec 17)
+	"stock_evil_sure": "{subject} was one of them, near enough certain. Good riddance, I suppose.",
+	"stock_evil": "I'd say {subject} was one of them.",
+	"stock_unsure": "Can't tell you what {subject} was, honestly. Not yet.",
+	"stock_good": "I fear {subject} was innocent. Nothing to be done for it now.",
+	"stock_good_sure": "{subject} was innocent, I'm near certain. We'll have to do better.",
+	"question_stock_latest": "Did we get it right, hanging {target}? Plain answer.",
+	"question_stock": "{target}, that we hanged. One of them, would you say?",
+	"question_count": "How many of the evil have we hanged, d'you reckon?",
+	"stock_count": "By my count, that's {count} of the {total} evil hanged.",
+	"stock_count_range": "By my count, that's {count} of the {total} evil hanged. Maybe {most}.",
+	"stock_count_none": "By my count, not one of the {total} evil has hanged yet.",
+	"stock_meaning_full": "If that's so, we've all our work still ahead of us.",
+	"stock_meaning_thinned": "If I'm right, the Demon's Minions are thinned. Good. Keep at it.",
+	"stock_meaning_alone": "If I'm right, the Demon may be on its own now. One more to find.",
+	"question_reply_count_agree": "That's my count too.",
+	"question_reply_count_contradict": "Is it? I make it {count}.",
+	"stock_room_evil": "One of them, plain as day.",
+	"stock_room_unsure": "Couldn't tell you.",
+	"stock_room_good": "Innocent, more's the pity.",
+	"meeting_accuse_player_word": "Plain speaking: I don't trust {target}, and the Demonologist told me as much, in private.",
+	"support_player_word_for": "The Demonologist told me in private that {target}'s good, and I'll take their word over a rope.",
+	"support_player_word_against": "The Demonologist told me in private they've got their doubts about {target}. So have I.",
+	"question_held_to_word": "That's not what you told me last time.",
+	"answer_evidence_backs": "And I'll tell you for why.",
+	"answer_evidence_against": "Mind, there's something you should hear.",
+	"meeting_relay_contest": "Hold on, {teller}, {dead} told me different. {Pronoun} said that {reading}.",   # Michael, Dec 21
 }

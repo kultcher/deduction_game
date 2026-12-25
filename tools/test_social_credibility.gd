@@ -212,7 +212,7 @@ func _neutral_opinion() -> void:
 	if n == null:
 		check(false, "a good speaker and subject with no bond")
 		return
-	n.traits.gossip = 1.0
+	n.traits.discretion = 0.0
 	n.traits.insight = 1.0
 	n.npc_trust[t.id] = 0.5
 	n.workshop_state = {}
@@ -268,7 +268,7 @@ func _distrust() -> void:
 		Mind.set_trust(w, n, 0.59, "the Demonologist nominated me")
 		Mind.set_trust(w, n, 0.1, "private hidden role or alignment reason")
 		check(n.distrust_memory.action == "You broke your promise to me.", "largest actual, quotable loss is remembered for both alignments")
-		n.traits.gossip = 0.0
+		n.traits.discretion = 1.0
 		n.pressed_today = 0
 		var reply = Mind.answer_opinion(w, n, t)
 		check(not reply.lines.is_empty(), "low-gossip townsfolk still answer opinion questions")
@@ -332,7 +332,7 @@ func _relationships() -> void:
 	w.town_relationships = [{"kind": "friend", "people": [a.id, b.id]}, {"kind": "rival", "people": [a.id, c.id]}]
 	# A friendship added after public bonds were captured is not one of them.
 	a.friends.append(hidden_friend.id)
-	source.traits.gossip = 1.0
+	source.traits.discretion = 0.0
 	source.trust = 1.0
 	var probe = RandomNumberGenerator.new()
 	var reveal_state: int = 0
@@ -351,13 +351,35 @@ func _relationships() -> void:
 	w.rng.state = skip_state
 	GameConversation._maybe_tell_relationships(g, source, a, r)
 	check(g.known_relationships.is_empty() and r.lines.is_empty(), "haunt-equivalent chance can withhold relationship notes")
+	# A speaker who is the subject's friend names that bond in the opinion itself (the line
+	# MindDialogue.answer_opinion makes for a friend); that is the answer's one relationship, so
+	# even a revealing roll adds no other (Michael, Dec 18; Codex on #1094).
+	var friendship: Dictionary = {"kind": "friend", "people": [source.id, a.id]}
+	w.town_relationships.append(friendship)
+	source.friends.append(a.id)
+	a.friends.append(source.id)
+	var own_r = {"lines": [{"text": "%s is a dear friend." % a.name, "relationship": friendship.duplicate(true)}], "facts": []}
+	w.rng.state = reveal_state
+	probe.state = reveal_state
+	probe.randf()
+	GameConversation._maybe_tell_relationships(g, source, a, own_r)
+	check(g.known_relationships.is_empty() and own_r.lines.size() == 1 and w.rng.state == probe.state, "a friend's opinion names their own bond, and a revealing roll adds no other")
+	w.town_relationships.erase(friendship)
+	source.friends.erase(a.id)
+	a.friends.erase(source.id)
 	w.rng.state = reveal_state
 	probe.state = reveal_state
 	probe.randf()
 	var board_before = JSON.stringify(g.board)
 	GameConversation._maybe_tell_relationships(g, source, a, r)
-	check(g.known_relationships.size() == 2 and w.rng.state == probe.state, "haunt-equivalent all-notes roll reveals both public bonds with one draw")
+	# One of the subject's ties per answer, whatever the roll (Michael, Dec 18).
+	check(g.known_relationships.size() == 1 and w.rng.state == probe.state, "a revealing roll names one public bond, with one draw")
 	check(r.facts.is_empty() and JSON.stringify(g.board) == board_before, "relationship learning creates profile notes and no evidence")
+	check(g.profile_data(b.id).relationships.size() + g.profile_data(c.id).relationships.size() == 1, "and only one of the subject's two bonds is named")
+	# Asked again, the other bond can come out.
+	w.rng.state = reveal_state
+	GameConversation._maybe_tell_relationships(g, source, a, r)
+	check(g.known_relationships.size() == 2, "a second question can name the other bond")
 	var notes: Array = g.profile_data(a.id).relationships
 	check(notes.size() == 2 and notes.all(func(text): return text.begins_with(source.name + " says ")), "profile notes retain their attributed source")
 	check(g.profile_data(b.id).relationships.size() == 1 and g.profile_data(c.id).relationships.size() == 1, "a learned bond appears on both participants' profiles")
@@ -495,7 +517,7 @@ func _test_2_1_no_gossip_cutoffs() -> void:
 	g.new_case(92974, 7, null, NO_BURDENS)
 	var n = g.w.living_good()[0]
 	var other = g.w.living_good()[1]
-	n.traits["gossip"] = 0.05
+	n.traits.discretion = 0.95
 	n.pressure = 0.0
 	n.trust = 0.75
 	var op: Dictionary = Mind.answer_opinion(g.w, n, other)
@@ -760,7 +782,9 @@ func _test_3_3_non_circular_credibility_dawn_and_tiered_weights() -> void:
 	Credibility.record(uninformed, "evil", innocent.id, 1, Tuning.Trust.CRED_WEIGHT_FORMAL)
 	Mind.apply_info(g.w, uninformed, witness, {"day": 1, "phase": 0, "role": "dowser", "data": {"group": [innocent.id], "count": 1}, "text": "independent dowser"}, 0.5)
 	Credibility.dawn(g)
-	_check(uninformed.credibility > 0.52,
+	# Above 0.51, not 0.52: the acting layer (Michael, Dec 15) pulls the listener's belief toward its
+	# prior, so the same corroboration raises credibility a little less (0.516).
+	_check(uninformed.credibility > 0.51,
 		"independent corroboration moves posterior past CRED_CORROBORATION_MIN and raises Credibility at Dawn (%.3f)" % uninformed.credibility)
 
 	# 4) Tiered claim weights: 1.0 formal deduction/nomination outweighs 0.35 casual statement,
@@ -821,7 +845,9 @@ func _test_3_3_non_circular_credibility_dawn_and_tiered_weights() -> void:
 	for _d in range(3):
 		Credibility.dawn(g)
 	var after_three_misses: float = uninformed.credibility
-	_check(after_three_misses < after_one_miss - 0.06 and after_three_misses < 0.30,
+	# Under 0.33 (was 0.30): the acting layer's softer beliefs (Michael, Dec 15) leave three misses at
+	# about 0.317; the compounding against one miss is the point, and still holds.
+	_check(after_three_misses < after_one_miss - 0.06 and after_three_misses < 0.33,
 		"three wrong formal claims compound substantially further than one miss (%.3f vs %.3f)" % [after_three_misses, after_one_miss])
 
 
@@ -855,7 +881,7 @@ func _test_knob3_zero_walker_daytime_rumor_fuel() -> void:
 
 	w.day = 2
 	w.phase = C.MORNING
-	speaker.traits["gossip"] = 0.85
+	speaker.traits.discretion = 0.15
 	# Routines alone cannot become observations, including when memories are stale.
 	for memory in [[], [{"kind": "saw", "who": third.id, "loc": "bakery", "block": w.loc_block("bakery"), "day": 0, "phase": C.MORNING}]]:
 		speaker.beliefs = memory

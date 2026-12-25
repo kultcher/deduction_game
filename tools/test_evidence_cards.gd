@@ -154,14 +154,21 @@ func ward_evidence():
 	for n in g.w.living_good():
 		n.role = "clerk"
 		n.secret_mod = ""
-		if n != target:
-			for i in range(20): g.w.evil_plan.failed.append(n.id)
+	# The one claimed Seer among spent Clerks: whom the Demon wants most tonight. It used to be picked because evil had
+	# been out near them, which counts for nothing since #1380.
+	target.role = "seer"
+	FixtureSeeds.inject_claim(target, "seer", true)
+	# The burdens are gone, so evil's knowledge of who was dealt the Ill-Omened goes too: left in,
+	# the Demon spares the target as better hanged than killed, and nothing attacks the ward.
+	g.w.evil_plan["omen_holder"] = ""
 	g.state = "night"
 	g.command("ward " + target.id)
 	var spent: Array = g.board.filter(func(c): return c.kind == "ward")
 	var sigils: Array = g.board.filter(func(c): return c.kind == "scorched_sigil")
 	check(spent.size() == 1 and spent[0].target == target.id and spent[0].loc == "home_" + target.id and spent[0].night == 1, "spending a ward records protectee, door and night")
 	check(g.w.ward_saves.any(func(save): return save.target == target.id and save.night == 1) and sigils.size() == 1, "an actual blocked attack leaves one scorched-sigil card next morning")
+	# "An attack", not "the Demon": a ward stops a Hexer or a Maniac too (Michael, Dec 21).
+	check(sigils.size() == 1 and "an attack came to that door" in str(sigils[0].text) and not ("Demon" in str(sigils[0].text)), "the sigil card says an attack came, without saying whose")
 	if sigils.is_empty(): return
 	var sigil: Dictionary = sigils[0]
 	check(sigil.private and not sigil.learned.any(func(d): return d.public), "the newly found sigil is player-only")
@@ -175,14 +182,15 @@ func ward_evidence():
 	other.silenced = true
 	var deliveries = g.workshop_deliveries.size()
 	g.command("present %d" % sigil.n)
-	check(is_equal_approx(other.trust, 0.35) and g.questions_left == 2, "private showing rewards even an evil/silenced listener and costs one question")
+	# Trust is the warded one's only; every listener takes the sigil as a claim proven right (Michael, Dec 12).
+	check(is_equal_approx(other.trust, 0.3) and str(other.claim_record.get(target.id, {}).get("type", "")) == "good" and g.questions_left == 2, "private showing counts for even an evil/silenced listener as a claim proven right, gives it no trust, and costs one question")
 	g.command("present %d" % sigil.n)
-	check(is_equal_approx(other.trust, 0.35), "repeated private showing cannot reward the same listener twice")
+	check(is_equal_approx(other.trust, 0.3) and other.claim_record.size() == 1, "repeated private showing changes nothing more")
 	g.state = "meeting"
 	g.presented_today = false
 	g.command("present %d" % sigil.n)
-	check(is_equal_approx(target.trust, 0.5) and is_equal_approx(other.trust, 0.35), "meeting showing grants protectee +0.20 total and skips previously rewarded listeners")
-	check(g.w.living().all(func(n): return n == target or is_equal_approx(n.trust, 0.35)), "every other living NPC receives +0.05 irrespective of alignment")
+	check(is_equal_approx(target.trust, 0.5) and is_equal_approx(other.trust, 0.3), "meeting showing grants protectee +0.20 total")
+	check(g.w.living().all(func(n): return n == target or (is_equal_approx(n.trust, 0.3) and str(n.claim_record.get(target.id, {}).get("type", "")) == "good")), "every other living NPC, either alignment, takes it as a claim proven right and no trust (Michael, Dec 12)")
 	check(not g.presented_today and g.shown_protection.has(int(sigil.n)) and sigil.learned.any(func(d): return d.public) and not sigil.private, "meeting showing leaves the day's floor free and makes the receipt public")
 	var trust_now: float = target.trust
 	g.command("present %d" % sigil.n)
@@ -344,15 +352,35 @@ func _talk_to(g, n) -> void:
 
 
 func _haunts() -> void:
-	var g = _game(7111)
+	# Setup-only deal (CLAUDE.md's fixture rule): the scenario sets workplaces, haunts
+	# and friendships by hand, so the search only supplies a 10-NPC cast.
+	var found: Dictionary = FixtureSeeds.search_deal(func(gg): return {"cast": true} if gg.w.npcs.size() >= 4 else {}, 10)
+	_check(not found.is_empty(), "a 10-NPC deal for the haunt-sharing scenario exists")
+	var g = found.g
 	var w = g.w
 	var t = w.npcs[1]
 	_check(g.profile_data(t.id)["haunts"] == "", "nobody's haunts are known at the start")
+	# A speaker who doesn't know the target's haunts never reveals them, however chatty
+	# and trusting (Michael, Dec 16): not a friend, no shared workplace or haunt.
+	t.work = "chapel"
+	t.haunts = ["tavern", "graveyard"]
+	var stranger = w.npcs[2]
+	stranger.work = "smithy"
+	stranger.haunts = ["mill", "well"]
+	stranger.friends = []
+	stranger.traits.discretion = 0.0
+	stranger.trust = 1.0
+	stranger.silenced = false
+	for k in range(6):
+		_talk_to(g, stranger)
+		g.command("ask about " + t.id)
+	_check(g.known_haunts.get(t.id, []).is_empty(), "asking someone who doesn't know their haunts reveals none")
+	w.npcs[3].friends = [t.id]   # a friend knows both haunts, so the loop below can land
 	var told = false
 	for n in w.npcs:
 		if n == t:
 			continue
-		n.traits["gossip"] = 1.0
+		n.traits.discretion = 0.0
 		n.trust = 1.0
 		n.silenced = false
 		for k in range(6):
@@ -386,20 +414,23 @@ func _corroboration() -> void:
 	_check("also seen by" in CardList.line_for(g.board[mine - 1]), "the card list says who else saw it")
 	var plain = {"kind": "sighting", "subject": [x], "source": "player", "text": "x"}
 	_check(not g.board[mine - 1].get("corroborated_by", []).is_empty() and plain.get("corroborated_by", []).is_empty(), "corroborated card records its independent witness while an uncorroborated card stays bare")
-	# A witness asked about a pair you saw yourself leaves it out and backs your card instead.
+	# A witness asked about a pair you saw yourself still says so, but it backs your card instead of
+	# making a new one (Michael, Dec 22; they used to leave it out).
 	var seen = GameBoard.seen_pairs(g)
 	_check(not seen.is_empty(), "your own conversation cards are known as seen pairs")
 	var n = w.by_id[ids[4]]
-	n.traits["gossip"] = 1.0
+	n.traits.discretion = 0.0
 	n.traits["insight"] = 1.0
 	n.beliefs.append({"kind": "saw", "who": x, "loc": "tavern", "block": "square", "day": 1, "phase": 0, "how": "street", "with": y})
 	w.day = 1
 	w.phase = 1
 	var r = Mind.answer_today(w, n, "morning", "", seen)
 	var t: String = Speech.said(r["lines"][0])
-	_check(not (w.by_id[x].name + " at") in t, "a pair you saw yourself isn't repeated to you (%s)" % t)
-	_check(r["facts"].any(func(f): return f.get("silent", false)), "...but it's kept as silent backing")
+	_check(w.by_id[x].name in t and w.by_id[y].name in t, "a pair you saw yourself is named like anyone else (%s)" % t)
+	_check(r["facts"].any(func(f): return f.get("silent", false)), "...as silent backing")
+	var had: Array = g.board.filter(func(c): return x in c.get("subject", [])).map(func(c): return c.n)
 	GameBoard._facts(g, r["facts"])
+	_check(g.board.filter(func(c): return x in c.get("subject", [])).map(func(c): return c.n) == had, "...with no new card about them")
 	_check(n.id in g.board[mine - 1].get("corroborated_by", []), "...which lands on your card")
 
 
@@ -445,8 +476,12 @@ func _cite_provenance() -> void:
 
 
 ## Meeting-flow step 2: the nominee's defence moves.
+## Twenty deals, not ten (Dec 12): over ten, the direct median sat on two deals where hearing the
+## Seer moved the listener not at all, and Michael's bluff rule (#966) moved it from +0.017 to 0.
+const RELAY_DEALS := 20
+
 func _relay_unnamed() -> void:
-	# Over ten deals from the fixture range, not one seed (#804 moved seed 7340's into an outlier, where the listener's
+	# Over twenty deals from the fixture range, not one seed (#804 moved seed 7340's into an outlier, where the listener's
 	# whole picture shifted at once). In each: three good people with no reason of their own
 	# about the target before hearing anything. One hears the Seer's private reading and relays
 	# it to the second; the third hears it from the Seer.
@@ -468,7 +503,7 @@ func _relay_unnamed() -> void:
 			Mind.refresh_beliefs(rr[1], x, "test: before hearing the Seer")
 		var fr: Array = cands.filter(func(x): return Mind.reason_status(rr[1], x, rr[3].id)["kind"] == "none")
 		return {"r": rr, "fresh": fr} if fr.size() >= 3 else {}
-	while deals < 10:
+	while deals < RELAY_DEALS:
 		var found: Dictionary = FixtureSeeds.search_deal(eligible, 10, from, 5 * FixtureSeeds.SEEDS_COUNT)
 		if found.is_empty():
 			break
@@ -487,7 +522,11 @@ func _relay_unnamed() -> void:
 		var rs = Mind.reason_status(w, n, t.id)
 		kinds.append(rs["kind"])
 		# shared_private: a joint reason built partly on the relay; still not citable as is.
-		all_uncited = all_uncited and rs["kind"] in ["relay", "none", "shared_private"] and Mind.citable_reason(w, n, t.id, "town") == ""
+		# private: the listener's own reading (taken with the others) once the relay lifts the target
+		# over the reason bar (the acting layer's smaller moves lowered that bar; Dec 16). Never the
+		# relayed reading itself.
+		var own_reason: bool = rs["kind"] == "private" and str(rs.get("eid", "")).begins_with("info:%s:" % n.id)
+		all_uncited = all_uncited and (rs["kind"] in ["relay", "none", "shared_private"] or own_reason) and Mind.citable_reason(w, n, t.id, "town") == ""
 		var lis = fresh[1]
 		var before = lis.suspicion[t.id]
 		var lines: Array = []
@@ -501,8 +540,8 @@ func _relay_unnamed() -> void:
 		var b2 = lis2.suspicion[t.id]
 		Mind.apply_info(w, lis2, seer, seer.info_log[0], Mind.heard_weight(lis2, seer))
 		direct_moves.append(lis2.suspicion[t.id] - b2)
-	if deals < 10:
-		_check(false, "ten deals with three good people who hold no reason about the target (found %d)" % deals)
+	if deals < RELAY_DEALS:
+		_check(false, "%d deals with three good people who hold no reason about the target (found %d)" % [RELAY_DEALS, deals])
 		return
 	_check(all_uncited, "a reading heard in private is a relay, not citable, and can't be quoted as is (%s)" % str(kinds))
 	_check(named_ok, "the gift is named, the person isn't: %s" % text)
@@ -510,8 +549,10 @@ func _relay_unnamed() -> void:
 	# chance can even fall), which would swamp a mean.
 	relayed_moves.sort()
 	direct_moves.sort()
-	var rel_med: float = (relayed_moves[4] + relayed_moves[5]) / 2.0
-	var dir_med: float = (direct_moves[4] + direct_moves[5]) / 2.0
+	var mid: int = RELAY_DEALS / 2
+	var rel_med: float = (relayed_moves[mid - 1] + relayed_moves[mid]) / 2.0
+	var dir_med: float = (direct_moves[mid - 1] + direct_moves[mid]) / 2.0
+	print("NOTE: relayed moves %s; direct moves %s" % [str(relayed_moves.map(func(x): return snappedf(x, 0.001))), str(direct_moves.map(func(x): return snappedf(x, 0.001)))])
 	_check(dir_med > 0.0 and rel_med < dir_med * 0.6, "typically much weaker than hearing it from the Seer (median %.3f vs %.3f over %d deals)" % [rel_med, dir_med, deals])
 
 

@@ -1,21 +1,28 @@
 ## The grim reveal overlay and the final screen (stage 1; docs/design/grim_reveal.md).
 ## A full-screen sheet over the town: a lead line, Limner's RevealCard for one person at a
 ## time (about 90% x 74% of the screen), their key moments beneath, a row of the town's
-## portraits, and Next / Skip. After the last person, or on Skip, the final screen: every
-## truth at once, the player's locked guesses against it (right or wrong only; scoring comes later),
+## portraits, and Next / Skip. After the last person, or on Skip, the score (Michael, Dec 24), then the final screen: every
+## truth at once, the player's locked guesses against it (right or wrong only),
 ## the detail views as tabs, and Watch again. Presentation only.
 extends Control
 
+const Sfx = preload("res://ui/sfx.gd")
+const Soundtrack = preload("res://ui/soundtrack.gd")
+const InfluencePanel = preload("res://ui/reveal/influence_panel.gd")
 const RevealPlan = preload("res://ui/reveal/reveal_plan.gd")
 const RevealCard = preload("res://ui/reveal/reveal_card.gd")
-const GameScreens = preload("res://game/game_screens.gd")
+const ScoreView = preload("res://ui/reveal/score_view.gd")
+const Snapshot = preload("res://ui/archive/case_snapshot.gd")
 const UITheme = preload("res://ui/theme.gd")
 const VNPortraits = preload("res://ui/vn_portraits.gd")
 const C = preload("res://sim/content.gd")
 
 ## Wording (Michael, Nov 21: approved).
 const NEXT = "Next"
-const SKIP = "Skip to the end"
+const SKIP = "Skip to the score"
+const SKIP_NO_SCORE = "Skip to the end"  # a saved case from before scoring
+const TO_GRIMOIRE = "Open the grimoire"
+const TO_SCORE = "Back to the score"
 const FINAL_TITLE = "The grimoire"
 const WATCH_AGAIN = "Watch again"
 const CLOSE = "Close"
@@ -37,7 +44,11 @@ const CARD_H = 0.74
 const SHEET_PAD = 0.01
 const TILE = 56
 
-var g
+## The votes are all weighed: the influence report is whole (the archive saves the case again).
+signal weighed
+
+var g   # null when the case comes from the archive
+var _saved: Dictionary = {}   # the archive's copy (CaseSnapshot), when there's no game
 var plan: Dictionary = {}
 var index: int = -1
 var reduced_motion: bool = false
@@ -49,8 +60,13 @@ var _next: Button
 var _skip: Button
 var _stage: Control
 var _final: Control
+var _score: Dictionary = {}   # the score sheet, {} for a saved case from before scoring
+var _score_page: Control
 var _tiles: Dictionary = {}
 var _on_close: Callable
+var _comparison: Thread
+var _closing := false   # Close was pressed while a comparison ran
+var _influence: PanelContainer   # the final screen's influence panel, filled once the votes are weighed
 
 
 ## Opens over `parent` and starts the reveal. `verdict` maps person ids to the guesses locked in the daily windows.
@@ -61,11 +77,127 @@ static func open(parent: Control, game, verdict: Dictionary, on_close: Callable 
 	v.reduced_motion = reduced
 	v._on_close = on_close
 	v.plan = RevealPlan.build(game, verdict)
+	v._score = Snapshot.score_of(game)
 	v.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	parent.add_child(v)
 	v._build()
+	v.set_process(not game.influence.pending.is_empty())
 	v.start()
 	return v
+
+
+## Opens a case from the archive (CaseArchive.reveal): the same reveal, with no game behind it.
+static func open_saved(parent: Control, saved: Dictionary, on_close: Callable = Callable(), reduced: bool = false) -> Control:
+	var v = load("res://ui/reveal/reveal_overlay.gd").new()
+	v.name = "GrimReveal"
+	v._saved = saved
+	v.reduced_motion = reduced
+	v._on_close = on_close
+	v.plan = saved.plan
+	v._score = saved.get("score", {})
+	v.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	parent.add_child(v)
+	v._build()
+	v.set_process(false)
+	v.start()
+	return v
+
+## The reveal has its own music (Michael, Dec 20); leaving it goes back to the title's or the
+## playlist's, whichever screen is showing.
+func _enter_tree() -> void:
+	Soundtrack.mood(self, "end")
+
+
+func _exit_tree() -> void:
+	# Finish at most the current voter. Reopening the reveal resumes the rest.
+	if _comparison != null:
+		g.influence.apply_comparison(_comparison.wait_to_finish())
+		_comparison = null
+	var title: Node = get_tree().root.find_child("TitleScreen", true, false)
+	Soundtrack.mood(self, "title" if title is CanvasItem and title.visible else "play")
+
+
+# The solver owns shared scratch state. Use one worker only after gameplay
+# ends, never alongside a command (Michael, Dec 21). Skip and reduced motion
+# can show the truth grid immediately, even if comparisons are still queued.
+func _process(_delta: float) -> void:
+	if _comparison != null:
+		if _comparison.is_alive():
+			return
+		g.influence.apply_comparison(_comparison.wait_to_finish())
+		_comparison = null
+	if _closing:
+		_leave()
+		return
+	if g.influence.pending.is_empty():
+		set_process(false)
+		if _influence != null:
+			_influence.fill(InfluencePanel.Report.build(g), not reduced_motion)
+		weighed.emit()
+		return
+	_comparison = Thread.new()
+	if _comparison.start(g.influence.next_comparison()) != OK:
+		_comparison = null
+		g.influence.apply_comparison(g.influence.next_comparison().call())
+
+
+## Votes are still being compared, so nothing else may use the solver: they share its caches.
+func scoring() -> bool:
+	return is_processing()
+
+
+## Closing never waits (Michael, Dec 21): the reveal goes from the screen at once. If a comparison
+## is running, this stays behind, unseen, only to keep clicks from the town until it ends (the
+## case board uses the same solver). It took 2.4 s at worst on a slow machine, a third of a second
+## typically. The rest of the queue waits for the reveal to be opened again.
+func _close() -> void:
+	if _closing:
+		return
+	if _comparison == null:
+		_leave()
+		return
+	_closing = true
+	for child in get_children():
+		if child is CanvasItem:
+			child.hide()
+	Soundtrack.mood(self, "play")
+
+
+## The keyboard stays in the reveal while it's up, and does nothing once it's closing. A button
+## still focused in the town would answer Enter, and Case board would use the solver mid-comparison
+## (Quill on #1241, Dec 22).
+func _input(ev: InputEvent) -> void:
+	if not (ev is InputEventKey or ev is InputEventJoypadButton):
+		return
+	if _closing or not _has_focus():
+		get_viewport().set_input_as_handled()
+	# Once the key has done its work: Tab can walk out to the town's buttons. Once a key, never on
+	# the focus changing, which two reveals (a test's) would answer to each other for ever.
+	_take_focus.call_deferred()
+
+
+func _has_focus() -> bool:
+	var at: Control = get_viewport().gui_get_focus_owner()
+	return at != null and is_ancestor_of(at)
+
+
+## Next while the cards play, Close on the final screen: Enter works on both. No focus ring until
+## the player uses the keyboard.
+func _take_focus() -> void:
+	if _closing or not is_inside_tree() or _has_focus():
+		return
+	var to: Button = _final.find_child("Close", true, false) if _final != null else (_score_page.find_child("OpenGrimoire", true, false) if _score_page != null else _next)
+	if to != null and to.is_visible_in_tree():
+		to.grab_focus(true)
+
+
+func _leave() -> void:
+	set_process(false)
+	var cb: Callable = _on_close
+	queue_free()
+	if cb.is_valid():
+		cb.call()
+
 
 func _build() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
@@ -114,6 +246,10 @@ func _build() -> void:
 	card.reduced_motion = reduced_motion
 	card.mouse_filter = Control.MOUSE_FILTER_PASS
 	card.finished.connect(_on_card_finished)
+	# Each role card dealt off the deck flicks, and the seal stamps as the true card settles
+	# (sfx catalog §7; Michael, Dec 20).
+	card.card_dealt.connect(func(): Sfx.cue(self, "grim_deal"))
+	card.landed.connect(func(): Sfx.cue(self, "grim_stamp"))
 	_stage.add_child(card)
 	_moments = Label.new()
 	_moments.name = "Moments"
@@ -152,24 +288,37 @@ func _build() -> void:
 		_tiles[s.npc] = t
 	_skip = Button.new()
 	_skip.name = "Skip"
-	_skip.text = SKIP
+	_skip.text = SKIP_NO_SCORE if _score.is_empty() else SKIP
+	_skip.tooltip_text = preload("res://ui/term_defs.gd").TIPS.reveal_skip
 	_skip.flat = true
-	_skip.pressed.connect(show_final)
+	# A flat button takes the plaque's ink colour, which all but vanished on the dark shade; it's
+	# light text on navy, like the lead line above (Herald, Dec 19 scale and resolution pass).
+	_skip.add_theme_color_override("font_color", UITheme.color("text"))
+	_skip.add_theme_color_override("font_hover_color", UITheme.color("accent"))
+	_skip.add_theme_color_override("font_pressed_color", UITheme.color("accent"))
+	_skip.add_theme_color_override("font_focus_color", UITheme.color("accent"))
+	_skip.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_skip.pressed.connect(show_score)
 	bar.add_child(_skip)
 	_next = Button.new()
 	_next.name = "Next"
 	_next.text = NEXT
+	# Centred in the strip at its own height and given room for the word, not stretched into a
+	# tall plaque the strip's full height.
+	_next.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_next.custom_minimum_size = Vector2(120, 0)
 	_next.pressed.connect(next)
 	bar.add_child(_next)
 
 func start() -> void:
+	_influence = null
 	index = -1
-	if _final != null:
-		_final.queue_free()
-		_final = null
+	_put_away()
 	_stage.visible = true
 	_lead.text = plan.lead.text
+	Sfx.cue(self, "grim_open")   # the grimoire thumped open
 	next()
+	_take_focus()
 
 ## Next: while a card is still playing, land it at once; otherwise go to the next person.
 func next() -> void:
@@ -178,9 +327,10 @@ func next() -> void:
 		return
 	index += 1
 	if index >= plan.steps.size():
-		show_final()
+		show_score()
 		return
 	var s: Dictionary = plan.steps[index].duplicate()
+	Sfx.cue(self, "grim_page")   # a page for each person
 	s["portrait"] = _portrait(s.npc)
 	_moments.text = "\n".join(PackedStringArray(s.get("moments", [])))
 	_moments.modulate.a = 0.0
@@ -194,15 +344,62 @@ func next() -> void:
 func _on_card_finished() -> void:
 	_moments.modulate.a = 1.0
 
+func _put_away() -> void:
+	for page in [_final, _score_page]:
+		if page != null:
+			page.hide()   # lets go of the keyboard now, so _take_focus can hand it on (Bailiff's review of #1427)
+			page.queue_free()
+	_final = null
+	_score_page = null
+
+
+## The score, between the last person and the final screen (Michael, Dec 24). A saved case from before scoring has none,
+## and goes straight on.
+func show_score() -> void:
+	if _score.is_empty():
+		show_final()
+		return
+	if card.playing:
+		card.skip_to_end()
+	_stage.visible = false
+	_put_away()
+	Sfx.cue(self, "grim_page")
+	_score_page = VBoxContainer.new()
+	_score_page.name = "ScorePage"
+	_score_page.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 24)
+	_score_page.add_theme_constant_override("separation", 12)
+	add_child(_score_page)
+	var scroll := ScrollContainer.new()
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_score_page.add_child(scroll)
+	var middle := CenterContainer.new()
+	middle.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	middle.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.add_child(middle)
+	var sheet = ScoreView.new()
+	sheet.build(_score, reduced_motion, size.x - 80.0 if size.x > 0.0 else ScoreView.WIDE)
+	middle.add_child(sheet)
+	var buttons := HBoxContainer.new()
+	buttons.alignment = BoxContainer.ALIGNMENT_END
+	_score_page.add_child(buttons)
+	for b in [["WatchAgain", WATCH_AGAIN, start], ["OpenGrimoire", TO_GRIMOIRE, show_final]]:
+		var button := Button.new()
+		button.name = b[0]
+		button.text = b[1]
+		button.pressed.connect(b[2])
+		buttons.add_child(button)
+	_take_focus()
+
 ## The final screen: every truth at once, the verdict against it, the detail views.
 func show_final() -> void:
 	if card.playing:
 		card.skip_to_end()
 	_stage.visible = false
-	if _final != null:
-		_final.queue_free()
+	_put_away()
 	_final = _final_screen()
 	add_child(_final)
+	_take_focus()
 
 func _final_screen() -> Control:
 	var root = MarginContainer.new()
@@ -233,14 +430,19 @@ func _final_screen() -> Control:
 	grid.columns = 5
 	grid.add_theme_constant_override("h_separation", 18)
 	grid.add_theme_constant_override("v_separation", 8)
-	truth.add_child(grid)
+	var spread := BoxContainer.new()
+	spread.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	spread.add_theme_constant_override("separation", 26)
+	truth.add_child(spread)
+	grid.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	spread.add_child(grid)
 	for h in ["", HEAD_PERSON, HEAD_TRUTH, HEAD_GUESS, HEAD_MOMENT]:
 		var l = Label.new()
 		l.text = h
 		l.add_theme_color_override("font_color", UITheme.color("muted"))
 		grid.add_child(l)
 	var by_cast: Array = plan.steps.duplicate()
-	var cast_order: Array = g.w.npcs.map(func(n): return n.id)
+	var cast_order: Array = Snapshot.cast_order(g) if g != null else _saved.cast
 	by_cast.sort_custom(func(a, b): return cast_order.find(a.npc) < cast_order.find(b.npc))
 	for s in by_cast:
 		var face = TextureRect.new()
@@ -269,15 +471,30 @@ func _final_screen() -> Control:
 		mo.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		mo.custom_minimum_size = Vector2(360, 0)
 		grid.add_child(mo)
-	for pair in [[TAB_GRIMOIRE, GameScreens._grimoire(g)], [TAB_LIES, GameScreens._lies(g)], [TAB_TALK, GameScreens._exchanges(g)]]:
+	_influence = InfluencePanel.new()
+	_influence.build(InfluencePanel.Report.build(g) if g != null else _saved.report)
+	spread.add_child(_influence)
+	# Stack the report on smaller windows or when long role names fill the grid.
+	var fit := func():
+		spread.vertical = truth.size.x < grid.get_combined_minimum_size().x + 530
+	truth.resized.connect(fit)
+	fit.call()
+	var pages: Array = Snapshot.pages(g) if g != null else _saved.pages
+	for i in pages.size():
 		var tx = TextEdit.new()
-		tx.name = pair[0]
-		tx.text = pair[1]
+		tx.name = [TAB_GRIMOIRE, TAB_LIES, TAB_TALK][i]
+		tx.text = pages[i]
 		tx.editable = false
 		tabs.add_child(tx)
 	var buttons = HBoxContainer.new()
 	buttons.alignment = BoxContainer.ALIGNMENT_END
 	box.add_child(buttons)
+	if not _score.is_empty():
+		var back = Button.new()
+		back.name = "BackToScore"
+		back.text = TO_SCORE
+		back.pressed.connect(show_score)
+		buttons.add_child(back)
 	var again = Button.new()
 	again.name = "WatchAgain"
 	again.text = WATCH_AGAIN
@@ -286,11 +503,7 @@ func _final_screen() -> Control:
 	var close = Button.new()
 	close.name = "Close"
 	close.text = CLOSE
-	close.pressed.connect(func():
-		var cb: Callable = _on_close
-		queue_free()
-		if cb.is_valid():
-			cb.call())
+	close.pressed.connect(_close)
 	buttons.add_child(close)
 	return root
 

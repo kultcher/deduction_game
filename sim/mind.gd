@@ -93,7 +93,7 @@ static func _challenged(n, response: Dictionary, card: Dictionary) -> Dictionary
 			# sighting. Someone else's sighting of the speaker (the player's vigil, a
 			# neighbour's window) gets the plain opener (playtest 89077, finding 2).
 			var own_sighting: bool = str(card.get("source", "")) == n.id
-			var is_visual: bool = own_sighting and (card.get("kind", "") in ["sighting", "vigil"] or (card.get("kind", "") == "info" and card.get("role", "") == "nightwatch"))
+			var is_visual: bool = own_sighting and (card.get("kind", "") in ["sighting", "vigil"] or (card.get("kind", "") == "info" and card.get("role", "") in ["nightwatch", "wakeman"]))
 			var rephrased: Dictionary = line.duplicate(true)
 			rephrased["text"] = voiced(n, "doubted", line["text"], fact_id(card), {"challenged": true, "visual": is_visual})["text"]
 			response["lines"][i] = rephrased
@@ -102,6 +102,12 @@ static func _challenged(n, response: Dictionary, card: Dictionary) -> Dictionary
 
 static func trait_of(n, t: String) -> float:
 	return n.traits.get(t, 0.5)
+
+## How readily someone passes things on: Discretion turned over (Michael, Dec 18: the Gossip trait
+## became Discretion, inverted). Taken back to the deal's 0.01 grid, so it is exactly the value the
+## old Gossip held and every roll that reads it comes out as before.
+static func indiscretion(n) -> float:
+	return snappedf(1.0 - trait_of(n, "discretion"), 0.01)
 
 ## Effective paranoia (rises with the dead; composure dampens).
 static func paranoia(w, n) -> float:
@@ -116,21 +122,12 @@ static func sigmoid(x: float) -> float:
 
 ## Weighted roll. parts: named score contributions; a total of 0 means 50/50.
 ## Logged with the breakdown so every decision is traceable.
-## Test-only: topic -> bool answers that `decide` returns without drawing (Beadle, Dec 6; like
-## Connections.force_row). Play never sets it, so golden is unchanged; a forced answer skips the
-## draw, so the random stream differs from an unforced run.
-static var forced_decisions: Dictionary = {}
-
-static func decide(w, n, topic: String, parts: Dictionary, why: String) -> bool:
-	if forced_decisions.has(topic):
-		var forced: bool = bool(forced_decisions[topic])
-		w.dlog.think(n.id, topic, "%s -> %s (forced by a test)" % [why, "yes" if forced else "no"], {"forced": forced})
-		return forced
+static func decide(w, n, topic: String, parts: Dictionary, why: String, target: String = "", event: String = "") -> bool:
 	var total = 0.0
 	for k in parts:
 		total += parts[k]
 	var p = sigmoid(total * Tuning.Mind.SIGMOID_SLOPE)
-	var r = w.rng.randf()
+	var r = w.decision_draw(n, topic, target, event)
 	var yes = r < p
 	var d = {}
 	for k in parts:
@@ -149,6 +146,8 @@ static func decide(w, n, topic: String, parts: Dictionary, why: String) -> bool:
 static func set_trust(w, n, value: float, why: String) -> void:
 	var old: float = n.trust
 	n.trust = clampf(value, 0.0, n.trust_cap)
+	if ValueTally.on and not n.is_shadow:
+		ValueTally.note("rapport", ValueTally.reason_key(w, why), n.trust - old)  # log-only (the sweep's source tracker)
 	var action = _trust_action(w, why)
 	var loss: float = old - n.trust
 	if action != "" and loss > float(n.distrust_memory.get("loss", 0.0)):
@@ -206,6 +205,8 @@ static func apologise(w, n, index: int) -> Dictionary:
 	if g["evidence"]:
 		share *= 1.0 - clampf((ins - Tuning.Mind.APOLOGY_EVIDENCE_INSIGHT_PIVOT) * Tuning.Mind.APOLOGY_EVIDENCE_INSIGHT_SLOPE, 0.0, Tuning.Mind.APOLOGY_EVIDENCE_DAMP_CAP)
 	var repair: float = g["drop"] * share
+	if str(g["why"]).begins_with("the Demonologist spread my secret"):
+		lift_secret_cap(w, n)
 	# Fading may already have repaid part of it; together they never exceed the limit.
 	repair = minf(repair, maxf(0.0, _repay_limit(g) - float(g.get("repaired", 0.0))))
 	g["repaired"] = float(g.get("repaired", 0.0)) + repair
@@ -383,6 +384,9 @@ static func _append_distrust(w, n, lines: Array) -> void:
 		lines.append(say_voiced(n, "distrust_outsider", "You're an outsider, I'm not sure I can trust you."))
 
 static func cap_trust(w, n, cap: float, why: String) -> void:
+	# Kept by reason even when it doesn't lower the ceiling, so lifting one cap (an apology for a
+	# spread secret) leaves the others in place (Codex on #954).
+	n.trust_caps[why] = minf(float(n.trust_caps.get(why, 1.0)), cap)
 	if cap < n.trust_cap:
 		w.dlog.trace_event("value_change", n.id, "player", {"quantity": "trust_cap",
 			"from": n.trust_cap, "to": cap}, why)
@@ -390,6 +394,22 @@ static func cap_trust(w, n, cap: float, why: String) -> void:
 		w.dlog.add("trust_cap", n.id, "player", {"cap": cap}, why)
 		if n.trust > cap:
 			set_trust(w, n, cap, why)
+
+## An apology for a spread secret lifts the cap that spreading it set, once per person
+## (Michael, Dec 12; D18): a betrayal still costs, but can be repaired. Any other cap (grief)
+## still holds.
+static func lift_secret_cap(w, n) -> void:
+	if n.trust_cap >= 1.0 or w.dlog.entries.any(func(e): return e["type"] == "trust_cap_lifted" and e["actor"] == n.id):
+		return
+	var cap := 1.0
+	for why in n.trust_caps:
+		if not str(why).begins_with("the Demonologist spread my secret"):
+			cap = minf(cap, float(n.trust_caps[why]))
+	if cap <= n.trust_cap:
+		return
+	w.dlog.trace_event("value_change", n.id, "player", {"quantity": "trust_cap", "from": n.trust_cap, "to": cap}, "apology: the secret's cap lifted")
+	w.dlog.add("trust_cap_lifted", n.id, "player", {"from": n.trust_cap, "to": cap}, "%s forgives the spread secret enough to trust again." % n.name)
+	n.trust_cap = cap
 
 ## End of each day: bonus for keeping a confessed secret.
 ## How much of a grievance can ever be repaid (by fading and apology together).
@@ -671,7 +691,7 @@ static func tell_save(w, warden, protectee, night: int, belief: float) -> void:
 	w.defer_beliefs = was_defer
 	flush_beliefs(w, protectee)
 	if susp(protectee, warden.id) < Tuning.Social.GOSSIP_BELIEVED_BELOW:
-		protectee.npc_trust[warden.id] = clampf(protectee.npc_trust.get(warden.id, 0.5) + Tuning.Roles.WARDEN_SAVE_TRUST * belief, 0.0, 1.0)
+		ValueTally.set_npc(protectee, warden.id, clampf(protectee.npc_trust.get(warden.id, 0.5) + Tuning.Roles.WARDEN_SAVE_TRUST * belief, 0.0, 1.0), "warden save (saved)")
 
 static func warden_target(w, n) -> String:
 	return C.role_def("warden").pick_targets(w, n, _mind())
@@ -781,6 +801,9 @@ static func next_nomination(w):
 static func settled_remark(w) -> Dictionary:
 	return MindMeeting.settled_remark(w)
 
+static func curse_remark(w, by: String = "") -> Dictionary:
+	return MindMeeting.curse_remark(w, by)
+
 static func case_against(w, n, t_id: String, limit: int = 3) -> Array:
 	return MindNomination.case_against(w, n, t_id, limit)
 
@@ -871,8 +894,11 @@ static func _confidence_request(w, n, tier: int, refusal: Dictionary) -> Diction
 static func keep_request(w, n, tier: int) -> Dictionary:
 	return MindDialogue.keep_request(w, n, tier)
 
-static func answer_gift(w, n, force_tier: int = 0, count_question: bool = true) -> Dictionary:
-	return MindAnswers.answer_gift(w, n, force_tier, count_question)
+static func answer_gift(w, n, force_tier: int = 0, count_question: bool = true, volunteered: bool = false) -> Dictionary:
+	return MindAnswers.answer_gift(w, n, force_tier, count_question, volunteered)
+
+static func volunteer_until(n) -> int:
+	return MindAnswers.volunteer_until(n)
 
 static func _answer_gift_impl(w, n, force_tier: int, trace_id: int, count_question: bool = true) -> Dictionary:
 	return MindAnswers._answer_gift_impl(w, n, force_tier, trace_id, count_question)

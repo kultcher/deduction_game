@@ -302,7 +302,8 @@ const OCCUPATIONS = {
 ## Social traits, 0..1. Each entry is [base, volatility]: the case value is rolled once as
 ## base ± volatility and stays constant for the case.
 ##  privacy:    how closed they are about themselves (role, relationships, whereabouts)
-##  gossip:     how readily they talk about others
+##  discretion: how little they pass on about others (a busybody is low; was Gossip, inverted,
+##              Michael, Dec 18)
 ##  confidence: boldness of lies when pushed; conviction in nominating/voting; slow opinion shifts
 ##  insight:    keenness of logic; resistance to weak arguments
 ##  composure:  emotional control; hides attitude cues; resists pressure (and paranoia)
@@ -323,50 +324,51 @@ static func npc_color(id: String) -> Color:
 
 const CAST = [
 	{"id": "agnes", "name": "Agnes", "pron": "she", "style": "warm", "blurb": "a widow who knows everyone's business",
-		"traits": {"privacy": [0.2, 0.1], "gossip": [0.9, 0.05], "confidence": [0.5, 0.2], "insight": [0.4, 0.15], "composure": [0.3, 0.1]}},
+		"traits": {"privacy": [0.2, 0.1], "discretion": [0.1, 0.05], "confidence": [0.5, 0.2], "insight": [0.4, 0.15], "composure": [0.3, 0.1]}},
 	{"id": "bart", "name": "Bartholomew", "pron": "he", "style": "gruff", "blurb": "a broad-shouldered man of few words",
-		"traits": {"privacy": [0.7, 0.1], "gossip": [0.15, 0.1], "confidence": [0.75, 0.1], "insight": [0.4, 0.2], "composure": [0.7, 0.1]}},
+		"traits": {"privacy": [0.7, 0.1], "discretion": [0.85, 0.1], "confidence": [0.75, 0.1], "insight": [0.4, 0.2], "composure": [0.7, 0.1]}},
 	{"id": "constance", "name": "Constance", "pron": "she", "style": "formal", "blurb": "precise, pious and quick to judge",
-		"traits": {"privacy": [0.5, 0.2], "gossip": [0.4, 0.2], "confidence": [0.8, 0.05], "insight": [0.6, 0.1], "composure": [0.5, 0.2]}},
+		"traits": {"privacy": [0.5, 0.2], "discretion": [0.6, 0.2], "confidence": [0.8, 0.05], "insight": [0.6, 0.1], "composure": [0.5, 0.2]}},
 	{"id": "dorian", "name": "Dorian", "pron": "he", "style": "nervous", "blurb": "a twitchy young man who sleeps badly",
-		"traits": {"privacy": [0.75, 0.15], "gossip": [0.5, 0.25], "confidence": [0.2, 0.1], "insight": [0.5, 0.2], "composure": [0.15, 0.1]}},
+		"traits": {"privacy": [0.75, 0.15], "discretion": [0.5, 0.25], "confidence": [0.2, 0.1], "insight": [0.5, 0.2], "composure": [0.15, 0.1]}},
 	{"id": "edda", "name": "Edda", "pron": "she", "style": "plain", "blurb": "cheerful, practical, hard to rattle",
-		"traits": {"privacy": [0.4, 0.25], "gossip": [0.6, 0.1], "confidence": [0.55, 0.1], "insight": [0.55, 0.1], "composure": [0.85, 0.05]}},
+		"traits": {"privacy": [0.4, 0.25], "discretion": [0.4, 0.1], "confidence": [0.55, 0.1], "insight": [0.55, 0.1], "composure": [0.85, 0.05]}},
 	{"id": "fenwick", "name": "Fenwick", "pron": "he", "style": "warm", "blurb": "a jovial storyteller with a loose tongue",
-		"traits": {"privacy": [0.15, 0.1], "gossip": [0.8, 0.15], "confidence": [0.6, 0.25], "insight": [0.3, 0.1], "composure": [0.4, 0.2]}},
+		"traits": {"privacy": [0.15, 0.1], "discretion": [0.2, 0.15], "confidence": [0.6, 0.25], "insight": [0.3, 0.1], "composure": [0.4, 0.2]}},
 	{"id": "greta", "name": "Greta", "pron": "she", "style": "gruff", "blurb": "sharp-eyed and suspicious of outsiders",
-		"traits": {"privacy": [0.8, 0.05], "gossip": [0.3, 0.2], "confidence": [0.7, 0.15], "insight": [0.75, 0.1], "composure": [0.6, 0.15]}},
+		"traits": {"privacy": [0.8, 0.05], "discretion": [0.7, 0.2], "confidence": [0.7, 0.15], "insight": [0.75, 0.1], "composure": [0.6, 0.15]}},
 	{"id": "hollis", "name": "Hollis", "pron": "he", "style": "formal", "blurb": "an old scholar who weighs every word",
-		"traits": {"privacy": [0.6, 0.1], "gossip": [0.25, 0.3], "confidence": [0.45, 0.1], "insight": [0.9, 0.05], "composure": [0.8, 0.1]}},
+		"traits": {"privacy": [0.6, 0.1], "discretion": [0.75, 0.3], "confidence": [0.45, 0.1], "insight": [0.9, 0.05], "composure": [0.8, 0.1]}},
 	{"id": "isolde", "name": "Isolde", "pron": "she", "style": "nervous", "blurb": "soft-spoken and easily frightened",
-		"traits": {"privacy": [0.65, 0.2], "gossip": [0.45, 0.15], "confidence": [0.25, 0.15], "insight": [0.45, 0.25], "composure": [0.25, 0.15]}},
+		"traits": {"privacy": [0.65, 0.2], "discretion": [0.55, 0.15], "confidence": [0.25, 0.15], "insight": [0.45, 0.25], "composure": [0.25, 0.15]}},
 	{"id": "jory", "name": "Jory", "pron": "he", "style": "plain", "blurb": "a cheerful lad who never stops moving",
-		"traits": {"privacy": [0.3, 0.3], "gossip": [0.7, 0.2], "confidence": [0.5, 0.3], "insight": [0.35, 0.15], "composure": [0.45, 0.25]}},
+		"traits": {"privacy": [0.3, 0.3], "discretion": [0.3, 0.2], "confidence": [0.5, 0.3], "insight": [0.35, 0.15], "composure": [0.45, 0.25]}},
 	# Affable and quick-witted; loves everyone else's business, guards his own; deflects with humour.
 	{"id": "kiran", "name": "Kiran", "pron": "he", "style": "warm", "blurb": "an affable wit who loves everyone's business but his own",
-		"traits": {"privacy": [0.8, 0.1], "gossip": [0.85, 0.1], "confidence": [0.6, 0.15], "insight": [0.55, 0.15], "composure": [0.7, 0.1]}},
+		"traits": {"privacy": [0.8, 0.1], "discretion": [0.15, 0.1], "confidence": [0.6, 0.15], "insight": [0.55, 0.15], "composure": [0.7, 0.1]}},
 	# Blunt, practical, quietly generous; no patience for speculation, moved by hard evidence.
 	{"id": "lian", "name": "Lian", "pron": "she", "style": "gruff", "blurb": "blunt and practical, with no patience for idle talk",
-		"traits": {"privacy": [0.45, 0.15], "gossip": [0.2, 0.1], "confidence": [0.6, 0.15], "insight": [0.8, 0.1], "composure": [0.7, 0.1]}},
+		"traits": {"privacy": [0.45, 0.15], "discretion": [0.8, 0.1], "confidence": [0.6, 0.15], "insight": [0.8, 0.1], "composure": [0.7, 0.1]}},
 	# A theatrical worrier who predicts catastrophe loudly, and is first to help when it comes.
 	{"id": "merrin", "name": "Merrin", "pron": "they", "style": "nervous", "blurb": "a theatrical worrier who always sees disaster coming",
-		"traits": {"privacy": [0.2, 0.1], "gossip": [0.85, 0.1], "confidence": [0.6, 0.2], "insight": [0.25, 0.1], "composure": [0.15, 0.1]}},
+		"traits": {"privacy": [0.2, 0.1], "discretion": [0.15, 0.1], "confidence": [0.6, 0.2], "insight": [0.25, 0.1], "composure": [0.15, 0.1]}},
 	# Patient, observant, keeps confidences; asks precise questions; clings to a theory she's built.
 	{"id": "nisha", "name": "Nisha", "pron": "she", "style": "formal", "blurb": "patient and observant, and slow to let go of a theory",
-		"traits": {"privacy": [0.7, 0.1], "gossip": [0.2, 0.1], "confidence": [0.85, 0.05], "insight": [0.85, 0.05], "composure": [0.75, 0.1]}},
+		"traits": {"privacy": [0.7, 0.1], "discretion": [0.8, 0.1], "confidence": [0.85, 0.05], "insight": [0.85, 0.05], "composure": [0.75, 0.1]}},
 	# Quiet, dryly funny, fiercely independent; remembers promises and slights; won't follow a crowd.
 	{"id": "odette", "name": "Odette", "pron": "she", "style": "plain", "blurb": "quiet, dry and fiercely her own woman",
-		"traits": {"privacy": [0.7, 0.1], "gossip": [0.3, 0.15], "confidence": [0.8, 0.1], "insight": [0.6, 0.15], "composure": [0.6, 0.15]}},
+		"traits": {"privacy": [0.7, 0.1], "discretion": [0.7, 0.15], "confidence": [0.8, 0.1], "insight": [0.6, 0.15], "composure": [0.6, 0.15]}},
 ]
 
-const TRAITS = ["privacy", "gossip", "confidence", "insight", "composure"]
+const TRAITS = ["privacy", "discretion", "confidence", "insight", "composure"]
 
 ## In-character descriptions for revealed traits. %s = name.
 const TRAIT_TEXT = {
 	"privacy": {"low": "%s is an open book about their own affairs", "mid": "%s shares about themselves when it suits them",
 		"high": "%s keeps their own affairs close"},
-	"gossip": {"low": "%s keeps out of other people's business", "mid": "%s will pass on news if asked",
-		"high": "%s loves to pass on what they've heard"},
+	# Discretion (Michael, Dec 18: Gossip renamed and inverted): a busybody is low.
+	"discretion": {"low": "%s loves to pass on what they've heard", "mid": "%s will pass on news if asked",
+		"high": "%s keeps out of other people's business"},
 	"confidence": {"low": "%s second-guesses themselves", "mid": "%s holds their views with some conviction",
 		"high": "%s is sure of themselves and hard to budge"},
 	"insight": {"low": "%s is swayed by a good speech", "mid": "%s wants some reason before they're convinced",
@@ -385,7 +387,7 @@ const ROLES = {
 	"archivist": {"name": "Archivist", "align": "good", "kind": "info", "first_night": true,
 		"desc": "Starts knowing that one of two people is a particular minion."},
 	"augur": {"name": "Augur", "align": "good", "kind": "info", "day": true,
-		"desc": "Each night, learns how close they came to evil that day. Hot: the Demon was at the same building as them. The Demon also learns this. Warm: the Demon was on their block, or a Minion was at the same building. Cold: Neither. Its reading of the day is broken if it was poisoned the night before."},
+		"desc": "Each night, learns how close they came to evil that day. Hot: the Demon was at the same building as them. The Demon also learns this. Warm: the Demon was on their block, or a Minion was at the same building. Cold: Neither."},
 	"chronicler": {"name": "Chronicler", "align": "good", "kind": "info",
 		"desc": "On night 2, learns three other people (living or dead): at case start, one was an ordinary townsfolk, one carried a secret, and one was a minion."},
 	"clerk": {"name": "Clerk", "align": "good", "kind": "info", "first_night": true,
@@ -394,6 +396,9 @@ const ROLES = {
 		"desc": "Each night, summons one living person to confess at their workplace or one of their haunts, and learns whether their spirit is good. The summoned remembers nothing and believes they stayed home. Evil souls leave the Confessor no memory of who came, only of where."},
 	"monitor": {"name": "Monitor", "align": "good", "kind": "info",
 		"desc": "Each night (not the night before you arrived), learns the role of one person who walked abroad on their home block, or that no one walked by their house. Never receives window night sightings."},
+	# Placeholder name and wording (Michael, Dec 24).
+	"diviner": {"name": "Diviner", "align": "good", "kind": "info", "day": true,
+		"desc": "The first time each day the Diviner is out in public on a block with two or more others, learns whether at least one of them is a Minion."},
 	"dowser": {"name": "Dowser", "align": "good", "kind": "info", "day": true,
 		"desc": "The first time each day the Dowser is out in public on a block with two or more others, learns how many of them are evil."},
 	"executor": {"name": "Executor", "align": "good", "kind": "info",
@@ -410,12 +415,18 @@ const ROLES = {
 		"desc": "Each night after the first Demon kill, visits an unvisited Demon victim's hearth, or revisits the most recent victim. Learns something they knew but never shared, if anything new remains."},
 	"nightwatch": {"name": "Night Watch", "align": "good", "kind": "info", "night_walk": true,
 		"desc": "Each night, watches one block and learns who moved through it. Is out on that block."},
+	# Placeholder name and wording (Michael, Dec 24).
+	"wakeman": {"name": "Wakeman", "align": "good", "kind": "info", "night_walk": true,
+		"desc": "Each night, watches one block and learns either one person who was out there, or one who wasn't. Is out on that block."},
 	"psychologist": {"name": "Psychologist", "align": "good", "kind": "info",
 		"desc": "Each night (not the night before you arrived), learns either two statements they heard directly that day (at least one of which was a lie or misreading), or that none of the eligible statements they heard that day were false."},
 	"registrar": {"name": "Registrar", "align": "good", "kind": "info",
 		"desc": "Starts knowing three roles on the script (at most one minion, never the Demon), at least one of which is in play. Each night from night 1, checks one person and learns if they hold one of those roles."},
 	"rumormonger": {"name": "Rumormonger", "align": "good", "kind": "info", "first_night": true,
 		"desc": "Starts knowing that one of two people carries a particular burden."},
+	# Experimental (Michael, Dec 24; docs/roles/gainsayer.md). Herald's role text, approved by Michael (Dec 24).
+	"gainsayer": {"name": "Gainsayer", "align": "good", "kind": "info", "first_night": true,
+		"desc": "Starts knowing one minion and one burden that aren't in play, and one person who isn't the Demon."},
 	"seer": {"name": "Seer", "align": "good", "kind": "info",
 		"desc": "Each night, picks two people and learns if either is the Demon. One good soul reads falsely as the Demon."},
 	"sexton": {"name": "Sexton", "align": "good", "kind": "protect",
@@ -429,16 +440,18 @@ const ROLES = {
 	"hearthwitch": {"name": "Hearthwitch", "align": "good", "kind": "info",
 		"desc": "Each night, learns how many of their two living lane-neighbours are evil. (Benched: not in the script.)"},
 	"demon": {"name": "Demon", "align": "evil", "kind": "evil",
-		"desc": "Kills one person each night (not the night before you arrived), walking to their block to do it."},
+		"desc": "Kills one person each night (not the night before you arrived), walking to their block to do it. Can attack someone who is already dead to fake a quiet night."},
 	"daykiller": {"name": "Hexer", "align": "evil", "kind": "evil", "day": true,
 		"desc": "Never walks by night. Once a day it hexes a public place it's in; that night one good soul who works or idles there dies."},
 	"poisoner": {"name": "Poisoner", "align": "evil", "kind": "evil", "minion": true, "night_walk": true,
 		"desc": "Each night, poisons one person; their gift fails or lies until the next night."},
 	"breathstealer": {"name": "Breathstealer", "align": "evil", "kind": "evil",
 		"desc": "Each night, walks to a person's home. That person is silenced the next day and dies the following night."},
+	"vindictus": {"name": "Vindictus", "align": "evil", "kind": "evil",
+		"desc": "Kills one person each night (not the night before you arrived), walking to their block to do it. If a Minion was hanged that day, nobody can be seen out that night."},
 	"revenant": {"name": "Revenant", "align": "evil", "kind": "evil", "minion": true, "day": true,
 		"desc": "Hides a totem somewhere each day it has none in play. If hanged while a totem is hidden, a good soul who voted for it turns evil until the totem is found (not while the Sexton's bell suppresses minions)."},
-	"brute": {"name": "Brute", "align": "evil", "kind": "evil", "minion": true, "night_walk": true,
+	"maniac": {"name": "Maniac", "align": "evil", "kind": "evil", "minion": true, "night_walk": true,
 		"desc": "While you are alive, you hunt and kill in place of the Demon (dropping two traces); the Demon stays home. You register as a minion, not the Demon."},
 	"changeling": {"name": "Changeling", "align": "evil", "kind": "evil", "minion": true, "night_walk": true,
 		"desc": "Each night, walks every block wearing one person's face. Anyone who glimpses it sees that person."},
@@ -447,16 +460,16 @@ const ROLES = {
 }
 
 ## The script: what may be in play in a case. No duplicates.
-const GOOD_ROLES = ["archivist", "augur", "chronicler", "clerk", "confessor", "dowser", "executor", "gravedigger", "lamplighter",
-	"magistrate", "martyr", "medium", "monitor", "nightwatch", "psychologist", "registrar", "rumormonger", "seer", "sexton", "surveyor", "veteran", "warden"]
-const MINION_ROLES = ["brute", "changeling", "poisoner", "revenant", "scion"]
-const EVIL_ROLES = ["demon", "daykiller", "breathstealer", "brute", "changeling", "poisoner", "revenant", "scion"]
+const GOOD_ROLES = ["archivist", "augur", "chronicler", "clerk", "confessor", "diviner", "dowser", "executor", "gainsayer", "gravedigger", "lamplighter",
+	"magistrate", "martyr", "medium", "monitor", "nightwatch", "psychologist", "registrar", "rumormonger", "seer", "sexton", "surveyor", "veteran", "wakeman", "warden"]
+const MINION_ROLES = ["changeling", "maniac", "poisoner", "revenant", "scion"]
+const EVIL_ROLES = ["demon", "daykiller", "breathstealer", "vindictus", "changeling", "maniac", "poisoner", "revenant", "scion"]
 ## Gifts that produce readings to share.
-const INFO_ROLES = ["archivist", "augur", "chronicler", "clerk", "confessor", "dowser", "executor", "gravedigger", "hearthwitch",
-	"lamplighter", "magistrate", "medium", "monitor", "nightwatch", "psychologist", "registrar", "rumormonger", "seer", "surveyor"]
+const INFO_ROLES = ["archivist", "augur", "chronicler", "clerk", "confessor", "diviner", "dowser", "executor", "gainsayer", "gravedigger", "hearthwitch",
+	"lamplighter", "magistrate", "medium", "monitor", "nightwatch", "psychologist", "registrar", "rumormonger", "seer", "surveyor", "wakeman"]
 ## Setup protection: at least two start-knowledge gifts and one strong identifier.
-const START_ROLES = ["archivist", "clerk", "surveyor", "rumormonger"]
-const IDENTIFIER_ROLES = ["seer", "dowser", "gravedigger", "augur", "registrar"]
+const START_ROLES = ["archivist", "clerk", "surveyor", "rumormonger", "gainsayer"]
+const IDENTIFIER_ROLES = ["seer", "diviner", "dowser", "gravedigger", "augur", "registrar"]
 ## Case sizes: townsfolk (one carries the secret), minions, demon.
 const SETUPS = Tuning.Setup.SETUPS
 
@@ -472,7 +485,7 @@ static func has_readings(r: String) -> bool:
 ## asks C.is_demon(role) instead of comparing with "demon". Only the night-walking Demon is
 ## built; "daykiller" is reserved for the day-killing demon (marks a place by day, kills at
 ## night without walking) and isn't a dealable role yet.
-const DEMON_ROLES = ["demon"]
+const DEMON_ROLES = ["demon", "vindictus"]
 const DAY_DEMONS = ["daykiller"]
 const DELAYED_DEMONS = ["breathstealer"]
 
@@ -519,10 +532,10 @@ const HINT_PACKAGES = {
 	"official": {"roles": ["archivist", "clerk", "chronicler", "registrar"], "name": "a gift of official business",
 		"card": "official business",
 		"text": "My gift deals in records and reports, the town's official business."},
-	"affairs": {"roles": ["magistrate", "surveyor", "rumormonger"], "name": "a gift of the town's affairs",
+	"affairs": {"roles": ["magistrate", "surveyor", "rumormonger", "gainsayer"], "name": "a gift of the town's affairs",
 		"card": "the town's affairs",
 		"text": "My gift deals in the town's affairs: its streets, its quarrels and its whispers."},
-	"night_sight": {"roles": ["seer", "nightwatch", "lamplighter", "hearthwitch", "monitor", "medium"], "name": "a night-sight gift",
+	"night_sight": {"roles": ["seer", "nightwatch", "wakeman", "lamplighter", "hearthwitch", "monitor", "medium"], "name": "a night-sight gift",
 		"card": "night sight",
 		"text": "My gift shows me things in the dark hours."},
 	"the_dead": {"roles": ["gravedigger", "medium", "executor", "martyr"], "name": "a gift of the dead",
@@ -531,7 +544,7 @@ const HINT_PACKAGES = {
 	"shelter": {"roles": ["warden", "veteran", "sexton"], "name": "a sheltering gift",
 		"card": "shelter",
 		"text": "My gift is a kind of shelter against the Demon and those who serve it."},
-	"people": {"roles": ["dowser", "psychologist", "confessor", "augur", "seer"], "name": "a gift for reading people",
+	"people": {"roles": ["diviner", "dowser", "psychologist", "confessor", "augur", "seer"], "name": "a gift for reading people",
 		"card": "reading people",
 		"text": "My gift lets me read people for what they truly are."},
 	"justice": {"roles": ["magistrate", "executor", "gravedigger", "martyr"], "name": "a gift of the gallows",
@@ -543,7 +556,7 @@ const HINT_PACKAGES = {
 	"chosen": {"roles": ["registrar", "seer", "confessor"], "name": "a searching gift",
 		"card": "searching",
 		"text": "My gift lets me look into whomever I choose."},
-	"against_dark": {"roles": ["nightwatch", "lamplighter", "psychologist", "sexton"], "name": "a gift of light against the dark",
+	"against_dark": {"roles": ["nightwatch", "wakeman", "lamplighter", "psychologist", "sexton"], "name": "a gift of light against the dark",
 		"card": "light against dark",
 		"text": "My gift brings to light what the night would keep hidden."},
 	"conquer_death": {"roles": ["medium", "martyr", "warden"], "name": "a gift that cheats death",

@@ -22,6 +22,9 @@ func check(ok: bool, label: String) -> void:
 		fails += 1
 
 func _init() -> void:
+	# The judge's own helper on chosen numbers: the acting layer (Michael, Dec 15 and 16) changes the
+	# listener's suspicion that feeds these priors, and has its own checks.
+	preload("res://workshop/connections.gd").acting_layer = false
 	# These checks compare the doubt a heard argument brings with none at all; the standing
 	# poison self-doubt on one's own readings (test_poison_self_doubt) is off here.
 	SourceDoubt.poison_self_doubt = false

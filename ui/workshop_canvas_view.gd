@@ -1,12 +1,14 @@
 ## Freeform cards and strings. Input only edits the separate canvas model.
 extends Control
 signal selected(id: String)
-signal answer_requested(id: String)
+signal open_requested(id: String)   # a card's own tool: circumstantial, Trace Chain or Whereabouts
 signal link_requested(id: String)
 signal context_requested(id: String)
 signal layout_changed
 signal cards_dropped(numbers: Array)     # board cards dragged onto the Workshop
 signal removal_requested(id: String)     # a card dragged out past the left edge
+signal file_requested(id: String)        # a premise's own File button
+signal link_cancelled
 signal field_requested(id: String, field: String)  # a field on a card was clicked
 signal group_removal_requested(ids: Array)   # Delete with a box selection (Nov 10)
 signal background_context_requested(at: Vector2)   # a right-click (not a drag) on empty canvas
@@ -20,12 +22,11 @@ const UITheme = preload("res://ui/theme.gd")
 const TraceSolver = preload("res://workshop/trace_solver.gd")
 const LocationSolver = preload("res://workshop/location_solver.gd")
 const TraceTooltip = preload("res://ui/trace_tooltip.gd")
+const TermDefs = preload("res://ui/term_defs.gd")
+const AssumptionCards = preload("res://ui/workshop_assumptions.gd")
 var model
 var zoom = 0.85
 var pan = Vector2(50, 10)
-## Screen px from the canvas's left edge to the end of the floating tools column
-## (Dec 7): the drag-out-to-remove label is drawn clear of it. 0 when no column floats.
-var overlay_width := 0.0
 var linking = ""
 var hit: Dictionary = {}
 var drag = ""
@@ -50,9 +51,16 @@ var _right_from = null
 var edge_marks: Array = []
 var fields: Dictionary = {}   # id -> [{rect, field}] clickable fields, in screen space
 var tips: Array = []          # [{rect, text}] tooltips for drawn badges and fields
-var answer_buttons: Dictionary = {}   # id -> screen rect of the card's Details button
+var file_buttons: Dictionary = {}     # premise id -> screen rect of its File button
+var file_state: Callable    # (id) -> {label, disabled, tip, number}: how a premise draws that button
+var open_buttons: Dictionary = {}   # id -> screen rect of the Open button, on cards made in a tool
+var assumed: Array = []             # what the town already weighs in these cases (ui/workshop_assumptions.gd)
+var put_away: Dictionary = {}       # assumption id -> true (a tab) or false (open), once the player has said
+var assumed_at: Array = []          # where each is on screen
+var needed: Dictionary = {}         # card id -> the unmade choices on it that can matter (game/case_choices.gd)
 var badges: Dictionary = {}   # id -> {category, text, reason, ready, issues} from the test juror
 var clashing: Dictionary = {} # card ids the test juror says clash with the chosen explanation
+var gather_set: Callable     # (person) -> their circumstantial record (game/circumstantial_set.gd), for a card that holds some
 var detail_label: Callable    # (node) -> {text, icon}: the premise's extra field, if any
 const PREMISE_H = 236.0
 const STRENGTH_COLORS = {"empty": Color("8a8378"), "contradicts": Color("b55a4c"), "none": Color("8a8378"), "weak": Color("c98a3d"), "moderate": Color("c9b03d"), "strong": Color("5f9a55"), "damning": Color("3e7f47")}
@@ -91,7 +99,7 @@ func body(id: String) -> Array:
 		var observation = Solver.card_by_id(model.view, node.dispute.preferred)
 		var lines: Array = [home.text, observation.text, "If the observation is accurate, the home alibi is false.", "Circumstantial; does not prove evil."]
 		if model.report_doubtable(id):
-			lines.append("Or the report is false: Inspect to doubt it instead.")
+			lines.append("Or the report is false: right-click to doubt it instead.")
 		return lines
 	if node.kind == "modifier":
 		return [Solver.card_by_id(model.view, node.card).text, "Player hypothesis: " + node.mode, "Link supporting evidence here. The jury may reject your explanation."]
@@ -108,7 +116,7 @@ func body(id: String) -> Array:
 	for fault in node.get("faults", {}).values():
 		result.append("Possible poison: %s (%s)" % [fault.window, "unsupported" if fault.get("basis", "") == "" else "cites " + fault.basis])
 	var slots: Array = node.answers.get(card.id, {}).get("slots", node.answers.get(card.id, {}).get("positive", []))
-	if card.kind == "report" and card.role in ["surveyor", "rumormonger", "dowser", "lamplighter", "clerk", "archivist", "seer", "chronicler", "magistrate", "augur"]:
+	if card.kind == "report" and not card.get("duty_only", false) and card.role in ["surveyor", "rumormonger", "dowser", "lamplighter", "clerk", "archivist", "seer", "chronicler", "magistrate", "augur"]:
 		var count: int = 0
 		if card.role == "seer":
 			count = 1 if card.data.get("yes", false) else 0
@@ -164,6 +172,19 @@ func world_rect(id: String) -> Rect2:
 		lines += _lines(paragraph, WIDTH - 32, 16).size()
 	return Rect2(Vector2(model.nodes[id].at[0], model.nodes[id].at[1]), Vector2(WIDTH, 96 + lines * 20))
 
+## The gold outline on an unmade choice that can matter (Michael, Dec 23): one round each choice.
+## Each person seen out is a choice of their own; a row of chips is one.
+const NEEDED_GOLD = Color("e0a526")
+func needed_rings(id: String) -> Array:
+	var rings: Dictionary = {}
+	for f in fields.get(id, []):
+		if f.field in needed.get(id, []):
+			var kind: String = str(f.field).get_slice(":", 0)
+			var key: String = f.field if kind == "why" else kind
+			var r: Rect2 = f.rect.grow_side(SIDE_BOTTOM, 36.0 * zoom) if kind == "why" else f.rect   # their name and answer are under the face
+			rings[key] = rings[key].merge(r) if rings.has(key) else r
+	return rings.values().map(func(r): return r.grow(5.0 * zoom))
+
 func _screen(rect: Rect2) -> Rect2:
 	return Rect2(rect.position * zoom + pan, rect.size * zoom)
 
@@ -178,7 +199,8 @@ func _draw() -> void:
 	hit.clear()
 	fields.clear()
 	tips.clear()
-	answer_buttons.clear()
+	open_buttons.clear()
+	file_buttons.clear()
 	for id in model.nodes:
 		if not model.nodes[id].has("merged"):
 			hit[id] = _screen(world_rect(id))
@@ -209,6 +231,9 @@ func _draw() -> void:
 			link_labels.append({"at": points[12], "text": "given " + model.title(edge.from), "fs": 13, "color": color})
 	for id in hit:
 		_draw_card(id, hit[id])
+		for ring in needed_rings(id):
+			draw_style_box(CanvasSkin.flat(Color.TRANSPARENT, NEEDED_GOLD, 3, 8, 0), ring)
+	AssumptionCards.draw(self)
 	for lbl in link_labels:
 		var lfs: int = int(lbl["fs"])
 		var lw: float = font.get_string_size(lbl["text"], HORIZONTAL_ALIGNMENT_LEFT, -1, lfs).x + 12.0
@@ -232,7 +257,7 @@ func _draw() -> void:
 		draw_rect(br, Color("7fc4ff"), false, 1.5)
 	if drag_out:
 		draw_rect(Rect2(Vector2.ZERO, Vector2(10, size.y)), Color(0.85, 0.3, 0.25, 0.9))
-		draw_string(font, Vector2(overlay_width + 18, 30), "Release to remove from the Workshop", HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color(1, 0.75, 0.7))
+		draw_string(font, Vector2(18, 30), "Release to remove from the Workshop", HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color(1, 0.75, 0.7))
 
 func _draw_card(id: String, rect: Rect2) -> void:
 	var node: Dictionary = model.nodes[id]
@@ -276,12 +301,8 @@ func _draw_card(id: String, rect: Rect2) -> void:
 		for line in _lines(paragraph, WIDTH - 32, 16):
 			draw_string(font, rect.position + Vector2(16, y) * zoom, line, HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(1, roundi(16 * zoom)), ink)
 			y += 20
-	var answer = _answer_rect(rect)
 	var link = _link_rect(rect)
-	draw_style_box(CanvasSkin.flat(Color("f1e9d6"), Color("8c795c"), 1, 3, 0), answer)
 	draw_style_box(CanvasSkin.flat(Color("f1e9d6"), Color("8c795c"), 1, 3, 0), link)
-	answer_buttons[id] = answer
-	draw_string(font, answer.position + Vector2(12, 20) * zoom, "Inspect" if node.kind == "contradiction" else "Answer", HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(1, roundi(15 * zoom)), ink)
 	draw_string(font, link.position + Vector2(19, 20) * zoom, "Link", HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(1, roundi(15 * zoom)), ink)
 
 ## Premise card: who, what claim, any detail the claim needs, the test juror's
@@ -297,6 +318,9 @@ func _draw_premise(id: String, rect: Rect2) -> void:
 	_card_frame(id, rect, paper, Color("665c4c"))
 	draw_rect(Rect2(rect.position, Vector2(rect.size.x, 38 * zoom)), header)
 	var label: String = "Premise" if draft or not conclusion.is_empty() else "Supporting premise"
+	var filing: Dictionary = file_state.call(id) if file_state.is_valid() else {}
+	if int(filing.get("number", 0)) > 0:
+		label = "Case #%d" % int(filing.number)
 	draw_string(font, rect.position + Vector2(14, 25) * zoom, label, HORIZONTAL_ALIGNMENT_LEFT, -1, _fs(15), ink)
 	# Strength chip (test juror) on the header, right-aligned.
 	var badge: Dictionary = badges.get(id, {})
@@ -304,11 +328,11 @@ func _draw_premise(id: String, rect: Rect2) -> void:
 		var chip_text: String = "…"
 		var chip_color = Color("8a8378")
 		var ring = null
-		var tip: String = "The test juror (public facts, default trust) is judging this case…"
+		var tip: String = "Working out how strong this case is…"
 		if badge.get("ready", true) == false:
 			chip_text = "Can't judge"
 			chip_color = Color("b55a4c")
-			tip = "The test juror can't judge this case yet:\n• " + "\n• ".join(PackedStringArray(badge.get("issues", []).slice(0, 6)))
+			tip = "This case can't be judged yet:\n• " + "\n• ".join(PackedStringArray(badge.get("issues", []).slice(0, 6)))
 		elif badge.has("category"):
 			chip_text = STRENGTH_TEXT.get(badge.category, badge.category)
 			chip_color = STRENGTH_COLORS.get(badge.category, chip_color)
@@ -331,7 +355,10 @@ func _draw_premise(id: String, rect: Rect2) -> void:
 				chip_text = "Doesn't fit"
 				chip_color = Color("b55a4c")
 				notes.append(badge.headline + " The clashing cards are outlined in red.")
-			notes.append("Test juror: " + juror_text + ("\n" + badge.reason if badge.get("reason", "") != "" else ""))
+			# The top tier's own lines already say who they're about, and an empty case has nobody to judge it.
+			if ring == null and juror_text != "" and badge.category != "empty":
+				juror_text = "To an ordinary townsperson, " + juror_text[0].to_lower() + juror_text.substr(1)
+			notes.append(juror_text + ("\n" + badge.reason if badge.get("reason", "") != "" else ""))
 			for c in badge.get("listener", {}).get("challenges", []):
 				notes.append(Live.lie_call_line(c, func(pid): return Solver.person_name(model.view, pid)))
 			if badge.get("change", "") != "":
@@ -341,7 +368,7 @@ func _draw_premise(id: String, rect: Rect2) -> void:
 				notes.append(POINTS_ELSEWHERE_TIP % Solver.person_name(model.view, str(conclusion.get("target", ""))))
 			if badge.get("town_note", "") != "":
 				# The one warning shown beside the strength itself (connections model only).
-				chip_text += " · " + {"refresh": "Refresh", "presses": "No new belief"}.get(badge.get("town_note_kind", ""), "No new info")
+				chip_text += " · " + {"refresh": "Refresh", "presses": "No new belief", "mostly": "Mostly heard"}.get(badge.get("town_note_kind", ""), "Already heard")
 				notes.append(badge.town_note)
 			if badge.get("raises_text", "") != "":
 				notes.append(badge.raises_text)
@@ -375,7 +402,7 @@ func _draw_premise(id: String, rect: Rect2) -> void:
 	var what = Rect2(rect.position + Vector2(12, 114) * zoom, Vector2(WIDTH - 24, 34) * zoom)
 	_field_box(what, false)
 	var picked_type: String = shown.get("type", "")
-	var claim_text: String = ("Choose a claim" if picked_type == "" else model.premise_text(picked_type, str(shown.get("target", "")))) if draft else ("Supporting evidence (no claim)" if conclusion.is_empty() else model.premise_text(str(conclusion.type), str(conclusion.get("target", ""))))
+	var claim_text: String = ("Choose a claim" if picked_type == "" else model.premise_text(picked_type, str(shown.get("target", "")))) if draft else ("Supporting evidence (no claim)" if conclusion.is_empty() else model.premise_text(model.menu_type(conclusion), str(conclusion.get("target", ""))))
 	draw_string(font, what.position + Vector2(12, 23) * zoom, claim_text, HORIZONTAL_ALIGNMENT_LEFT, what.size.x - 40 * zoom, _fs(16), muted if draft and picked_type == "" else ink)
 	_caret(what)
 	fields[id].append({"rect": what, "field": "type"})
@@ -393,10 +420,18 @@ func _draw_premise(id: String, rect: Rect2) -> void:
 		_caret(extra)
 		fields[id].append({"rect": extra, "field": detail.get("field", "detail")})
 		tips.append({"rect": extra, "text": detail.get("tip", "Click to choose.")})
-	# No Details entry for a premise: the fields on the card are the editor.
+	# The fields on a premise's card are its editor.
 	var link = _link_rect(rect)
 	draw_style_box(CanvasSkin.flat(Color("f1e9d6"), Color("8c795c"), 1, 3, 0), link)
 	draw_string(font, link.position + Vector2(19, 20) * zoom, "Link", HORIZONTAL_ALIGNMENT_LEFT, -1, _fs(15), ink)
+	if not filing.is_empty():
+		var off: bool = filing.disabled
+		var file = file_rect(rect)
+		file_buttons[id] = file
+		draw_style_box(CanvasSkin.flat(Color("d9c9a8") if off else Color("7a3b2e"), Color("a8977a") if off else Color("4d241c"), 1, 3, 0), file)
+		var file_w: float = font.get_string_size(filing.label, HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x
+		draw_string(font, file.position + Vector2((FILE_W - file_w) / 2.0, 20) * zoom, filing.label, HORIZONTAL_ALIGNMENT_LEFT, -1, _fs(15), Color("8f8266") if off else Color("fbf6ea"))
+		tips.append({"rect": file, "text": filing.tip})
 
 func _fs(base: int) -> int:
 	return maxi(1, roundi(base * zoom))
@@ -437,8 +472,29 @@ func _draw_face(person: String, center: Vector2, radius: float) -> void:
 		uvs.append((origin + (d * 0.5 + Vector2(0.5, 0.5)) * span) / dims)
 	draw_polygon(points, PackedColorArray([Color.WHITE]), uvs, tex)
 
-func _answer_rect(rect: Rect2) -> Rect2:
+func _open_rect(rect: Rect2) -> Rect2:
 	return Rect2(rect.position + Vector2(15 * zoom, rect.size.y - 39 * zoom), Vector2(98, 28) * zoom)
+
+## The Open button on a card made in a tool. The other cards have no such button: their choices are on
+## the card and the rest is in the right-click menu (Michael, Dec 23).
+func _draw_open(id: String, rect: Rect2, paper: Color, edge: Color, ink: Color) -> void:
+	if not has_tool(id):
+		return
+	var at = _open_rect(rect)
+	open_buttons[id] = at
+	draw_style_box(CanvasSkin.flat(paper, edge, 1, 3, 0), at)
+	draw_string(font, at.position + Vector2(14, 20) * zoom, "Open", HORIZONTAL_ALIGNMENT_LEFT, -1, _fs(15), ink)
+
+## Whether card `id` was made in a tool that can open it again.
+func has_tool(id: String) -> bool:
+	var node: Dictionary = model.nodes.get(id, {})
+	return node.get("kind", "") in ["trace_chain", "whereabouts"] or (node.get("kind", "") == "circumstantial" and node.get("person", "") != "")
+
+const FILE_W = 112.0
+
+## A premise's File button, in the corner where a tool's cards have Open.
+func file_rect(rect: Rect2) -> Rect2:
+	return Rect2(rect.position + Vector2(12 * zoom, rect.size.y - 39 * zoom), Vector2(FILE_W, 28) * zoom)
 
 func _link_rect(rect: Rect2) -> Rect2:
 	return Rect2(rect.position + Vector2(rect.size.x - 98 * zoom, rect.size.y - 39 * zoom), Vector2(82, 28) * zoom)
@@ -475,7 +531,7 @@ func _draw_edge_marks() -> void:
 		edge_marks.append({"rect": r, "ids": buckets[b]})
 		tips.append({"rect": r, "text": "%d card%s this way. Click to look." % [n, "" if n == 1 else "s"]})
 
-## Bring these cards into view, centred, keeping the zoom unless they won't fit.
+## Bring these cards into view, centred in the canvas, keeping the zoom unless they won't fit.
 func centre_on(ids: Array) -> void:
 	var bounds = Rect2()
 	var first = true
@@ -490,7 +546,7 @@ func centre_on(ids: Array) -> void:
 		var fit: float = minf((size.x - 100) / bounds.size.x, (size.y - 60) / bounds.size.y)
 		if fit < zoom:
 			zoom = clampf(fit, 0.35, 1.5)
-	pan = size / 2.0 - bounds.get_center() * zoom
+	pan = view_centre() - bounds.get_center() * zoom
 	queue_redraw()
 
 func _gui_input(event: InputEvent) -> void:
@@ -551,6 +607,9 @@ func _gui_input(event: InputEvent) -> void:
 					centre_on(mark.ids)
 					accept_event()
 					return
+		if event.button_index == MOUSE_BUTTON_LEFT and linking == "" and AssumptionCards.press(self, event.position):
+			accept_event()
+			return
 		# Empty space: left-drag pans, shift+left-drag draws a selection box (Michael, Nov 17).
 		if event.button_index == MOUSE_BUTTON_LEFT and chosen == "":
 			if event.shift_pressed:
@@ -572,6 +631,9 @@ func _gui_input(event: InputEvent) -> void:
 				_right_from = event.position
 		elif event.button_index == MOUSE_BUTTON_LEFT and chosen != "":
 			var was_linking: bool = linking != ""
+			if event.double_click and linking == chosen:
+				accept_event()   # a double-click on Link: its first press began the link
+				return
 			selected.emit(chosen)
 			if was_linking:
 				return
@@ -580,9 +642,12 @@ func _gui_input(event: InputEvent) -> void:
 					field_requested.emit(chosen, f.field)
 					accept_event()
 					return
-			if event.double_click or (answer_buttons.has(chosen) and answer_buttons[chosen].has_point(event.position)):
-				answer_requested.emit(chosen)
-			elif _link_rect(hit[chosen]).has_point(event.position):
+			if file_buttons.has(chosen) and file_buttons[chosen].has_point(event.position):
+				file_requested.emit(chosen)
+			elif has_tool(chosen) and (event.double_click or (open_buttons.has(chosen) and open_buttons[chosen].has_point(event.position))):
+				open_requested.emit(chosen)
+			elif event.double_click or _link_rect(hit[chosen]).has_point(event.position):
+				# Double-click opens a tool's card and starts a link on any other (Michael, Dec 23).
 				link_requested.emit(chosen)
 			else:
 				drag = chosen
@@ -607,6 +672,8 @@ func _gui_input(event: InputEvent) -> void:
 	elif event is InputEventKey and event.pressed and event.keycode == KEY_ESCAPE and (linking != "" or not group.is_empty() or box_from != null):
 		# Something to cancel: cancel it and keep the key. With nothing to cancel, Esc goes on
 		# to the Case board (it closes, or leaves fullscreen).
+		if linking != "":
+			link_cancelled.emit()
 		linking = ""
 		group = []
 		box_from = null
@@ -619,7 +686,11 @@ func _gui_input(event: InputEvent) -> void:
 		accept_event()
 		queue_redraw()
 
-func fit_case(all_evidence: bool = false, max_zoom: float = 1.1, left_offset: float = 0.0) -> void:
+## The middle of the canvas, where fits and centring aim.
+func view_centre() -> Vector2:
+	return size / 2.0
+
+func fit_case(all_evidence: bool = false, max_zoom: float = 1.1) -> void:
 	var ids: Array = model.nodes.keys() if all_evidence else model.ancestors(model.selected)
 	var bounds = Rect2()
 	var first = true
@@ -628,21 +699,27 @@ func fit_case(all_evidence: bool = false, max_zoom: float = 1.1, left_offset: fl
 			continue
 		bounds = world_rect(id) if first else bounds.merge(world_rect(id))
 		first = false
+	if not first and not assumed.is_empty():
+		var places: Dictionary = {}
+		for id in model.nodes:
+			if not model.nodes[id].has("merged"):
+				places[id] = world_rect(id)
+		for seat in AssumptionCards.seats(self, places):
+			if seat.host in ids:
+				bounds = bounds.merge(seat.rect)
 	if not first:
-		zoom = clampf(minf((size.x - left_offset - 100) / bounds.size.x, (size.y - 60) / bounds.size.y), 0.35, max_zoom)
-		pan = Vector2((size.x + left_offset - bounds.size.x * zoom) / 2.0 - bounds.position.x * zoom, (size.y - bounds.size.y * zoom) / 2.0 - bounds.position.y * zoom)
+		zoom = clampf(minf((size.x - 100) / bounds.size.x, (size.y - 60) / bounds.size.y), 0.35, max_zoom)
+		pan = Vector2((size.x - bounds.size.x * zoom) / 2.0 - bounds.position.x * zoom, (size.y - bounds.size.y * zoom) / 2.0 - bounds.position.y * zoom)
 	queue_redraw()
 
 ## First open of a fresh case (Michael, Dec 7): fit like fit_case, but allow zooming
 ## in to INITIAL_ZOOM — the shared 1.1 cap left the premise card too small to read
 ## on the half-width sheet (it landed ~0.73x). The shared cap is untouched, so the
-## "All cards" / "Fit case" buttons still fit at most 1.1x. The fit also centres on
-## the canvas clear of the floating tools column (left_offset), so the premise
-## doesn't park underneath the buttons with its title clipped.
+## "All cards" / "Fit case" buttons still fit at most 1.1x.
 const INITIAL_ZOOM = 1.25
 
 func fit_case_initial() -> void:
-	fit_case(false, INITIAL_ZOOM, overlay_width)
+	fit_case(false, INITIAL_ZOOM)
 
 func _can_drop_data(_at: Vector2, data) -> bool:
 	return data is Dictionary and data.has("cards")
@@ -662,6 +739,16 @@ func _get_tooltip(at: Vector2) -> String:
 	for i in range(tips.size() - 1, -1, -1):
 		if tips[i].rect.has_point(at):
 			return tips[i].text + ("\n" + EvidenceContext.EXPLANATION if context else "")
+	# The two buttons drawn on a card: the topmost card under the pointer, as a click takes it.
+	var top: String = ""
+	for id in hit:
+		if hit[id].has_point(at):
+			top = id
+	if top != "":
+		if open_buttons.has(top) and open_buttons[top].has_point(at):
+			return TermDefs.TIPS.card_open
+		if _link_rect(hit[top]).has_point(at):
+			return TermDefs.TIPS.card_link
 	for id in hit:
 		if hit[id].has_point(at) and model.nodes.has(id) and model.nodes[id].kind == "trace_chain":
 			var traces: Array = CardLayout.chain_traces(self, id)
@@ -738,10 +825,6 @@ func _draw_profile_info(id: String, rect: Rect2) -> void:
 	for line in lay.summaries:
 		draw_string(font, rect.position + Vector2(16, sy + 11) * zoom, line, HORIZONTAL_ALIGNMENT_LEFT, (WIDTH - 32) * zoom, _fs(13), ink)
 		sy += 17.0
-	var answer = _answer_rect(rect)
-	answer_buttons[id] = answer
-	draw_style_box(CanvasSkin.flat(Color("f1e9d6"), Color("8c795c"), 1, 3, 0), answer)
-	draw_string(font, answer.position + Vector2(14, 20) * zoom, "Details", HORIZONTAL_ALIGNMENT_LEFT, -1, _fs(15), ink)
 	var link = _link_rect(rect)
 	draw_style_box(CanvasSkin.flat(Color("f1e9d6"), Color("8c795c"), 1, 3, 0), link)
 	draw_string(font, link.position + Vector2(19, 20) * zoom, "Link", HORIZONTAL_ALIGNMENT_LEFT, -1, _fs(15), ink)
@@ -755,23 +838,23 @@ func _draw_circumstantial(id: String, rect: Rect2) -> void:
 	var head = Rect2(rect.position, Vector2(rect.size.x, 40 * zoom))
 	draw_rect(head, header)
 	var orphan: bool = model.hub_premise_targets(id).is_empty()
-	var chip_text: String = "Needs a premise" if orphan else ("Stage 2 · %d" % lay.incoming_count)
+	var of_person: bool = model.nodes[id].get("person", "") != ""
+	var chip_text: String = "Needs a premise" if orphan else ("%d item%s" % [lay.incoming_count, "" if lay.incoming_count == 1 else "s"] if of_person else "Stage 2 · %d" % lay.incoming_count)
 	var chip_col: Color = Color("c98a3d") if orphan else Color("3e665f")
 	var cw: float = font.get_string_size(chip_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x + 14.0
-	draw_string(font, rect.position + Vector2(12, 25) * zoom, "Circumstantial Hub", HORIZONTAL_ALIGNMENT_LEFT, rect.size.x - (cw + 22) * zoom, _fs(15), ink)
+	draw_string(font, rect.position + Vector2(12, 25) * zoom, model.title(id) if of_person else "Circumstantial Hub", HORIZONTAL_ALIGNMENT_LEFT, rect.size.x - (cw + 22) * zoom, _fs(15), ink)
 	var chip = Rect2(rect.position + Vector2(WIDTH - cw - 8, 9) * zoom, Vector2(cw, 22) * zoom)
 	draw_style_box(CanvasSkin.flat(chip_col, chip_col.darkened(0.25), 1, 9, 0), chip)
 	draw_string(font, chip.position + Vector2(7, 16) * zoom, chip_text, HORIZONTAL_ALIGNMENT_LEFT, -1, _fs(12), Color("fbf6ea"))
-	tips.append({"rect": chip, "text": "Link this hub into an accusatory Premise card so its supporting material is evaluated." if orphan else "Connected to a Premise: logical cards keep full Stage 1 weight; social framing adds up to +0.015 per incident (+0.045 cap)."})
+	if of_person:
+		tips.append({"rect": rect, "text": "\n".join(PackedStringArray(CardLayout.circumstantial_lines(self, id)))})
+	tips.append({"rect": chip, "text": TermDefs.TIPS.circ_orphan if orphan and of_person else TermDefs.TIPS.circ_card if of_person else "Link this hub into an accusatory Premise card so its supporting material is evaluated." if orphan else "Connected to a Premise: logical cards keep full Stage 1 weight; social framing adds up to +0.015 per incident (+0.045 cap)."})
 	var y: float = 54.0
 	for ln in lay.lines:
 		draw_string(font, rect.position + Vector2(16, y + 11) * zoom, ln, HORIZONTAL_ALIGNMENT_LEFT, (WIDTH - 32) * zoom, _fs(13), ink)
 		y += 17.0
 	fields[id] = []
-	var answer = _answer_rect(rect)
-	answer_buttons[id] = answer
-	draw_style_box(CanvasSkin.flat(Color("e6f0ee"), Color("5b7f79"), 1, 3, 0), answer)
-	draw_string(font, answer.position + Vector2(14, 20) * zoom, "Details", HORIZONTAL_ALIGNMENT_LEFT, -1, _fs(15), ink)
+	_draw_open(id, rect, Color("e6f0ee"), Color("5b7f79"), ink)
 	var link = _link_rect(rect)
 	draw_style_box(CanvasSkin.flat(Color("e6f0ee"), Color("5b7f79"), 1, 3, 0), link)
 	draw_string(font, link.position + Vector2(19, 20) * zoom, "Link", HORIZONTAL_ALIGNMENT_LEFT, -1, _fs(15), ink)
@@ -792,6 +875,7 @@ func _draw_whereabouts(id: String, rect: Rect2) -> void:
 	var chip = Rect2(rect.position + Vector2(WIDTH - cw - 8, 9) * zoom, Vector2(cw, 22) * zoom)
 	draw_style_box(CanvasSkin.flat(chip_col, chip_col.darkened(0.25), 1, 9, 0), chip)
 	draw_string(font, chip.position + Vector2(7, 16) * zoom, chip_text, HORIZONTAL_ALIGNMENT_LEFT, -1, _fs(12), Color("fbf6ea"))
+	tips.append({"rect": rect, "text": "\n".join(PackedStringArray(CardLayout.whereabouts_rows(self, id)))})
 	tips.append({"rect": chip, "text": "Your record of who was where that day, as one card. Link it into a Premise: the town hears your watches through it."})
 	var y: float = 52.0
 	for ln in lay.lines:
@@ -800,10 +884,7 @@ func _draw_whereabouts(id: String, rect: Rect2) -> void:
 	fields[id] = []
 	for el in lay.els:
 		_draw_element(id, rect.position, el)
-	var answer = _answer_rect(rect)
-	answer_buttons[id] = answer
-	draw_style_box(CanvasSkin.flat(Color("eef1e6"), Color("62785c"), 1, 3, 0), answer)
-	draw_string(font, answer.position + Vector2(14, 20) * zoom, "Details", HORIZONTAL_ALIGNMENT_LEFT, -1, _fs(15), ink)
+	_draw_open(id, rect, Color("eef1e6"), Color("62785c"), ink)
 	var link = _link_rect(rect)
 	draw_style_box(CanvasSkin.flat(Color("eef1e6"), Color("62785c"), 1, 3, 0), link)
 	draw_string(font, link.position + Vector2(19, 20) * zoom, "Link", HORIZONTAL_ALIGNMENT_LEFT, -1, _fs(15), ink)
@@ -824,7 +905,7 @@ func _draw_trace_chain(id: String, rect: Rect2) -> void:
 	var chip = Rect2(rect.position + Vector2(WIDTH - cw - 8, 9) * zoom, Vector2(cw, 22) * zoom)
 	draw_style_box(CanvasSkin.flat(chip_col, chip_col.darkened(0.25), 1, 9, 0), chip)
 	draw_string(font, chip.position + Vector2(7, 16) * zoom, chip_text, HORIZONTAL_ALIGNMENT_LEFT, -1, _fs(12), Color("fbf6ea"))
-	tips.append({"rect": chip, "text": "Bundled physical trace chain + discovered workplace/haunt receipts. Link into a Premise (and link night sightings here or to the Premise on 2-trace scenes)."})
+	tips.append({"rect": chip, "text": "The traces you've matched, with the workplaces and haunts that fit them. Link this to a premise. Where a scene has two traces, link night sightings too: they can show which trace was only a passer-by's."})
 	var y: float = 52.0
 	for ln in lay.lines:
 		draw_string(font, rect.position + Vector2(16, y + 11) * zoom, ln, HORIZONTAL_ALIGNMENT_LEFT, (WIDTH - 32) * zoom, _fs(13), ink)
@@ -832,10 +913,7 @@ func _draw_trace_chain(id: String, rect: Rect2) -> void:
 	fields[id] = []
 	for el in lay.els:
 		_draw_element(id, rect.position, el)
-	var answer = _answer_rect(rect)
-	answer_buttons[id] = answer
-	draw_style_box(CanvasSkin.flat(Color("f3ead7"), Color("8c7250"), 1, 3, 0), answer)
-	draw_string(font, answer.position + Vector2(14, 20) * zoom, "Details", HORIZONTAL_ALIGNMENT_LEFT, -1, _fs(15), ink)
+	_draw_open(id, rect, Color("f3ead7"), Color("8c7250"), ink)
 	var link = _link_rect(rect)
 	draw_style_box(CanvasSkin.flat(Color("f3ead7"), Color("8c7250"), 1, 3, 0), link)
 	draw_string(font, link.position + Vector2(19, 20) * zoom, "Link", HORIZONTAL_ALIGNMENT_LEFT, -1, _fs(15), ink)
@@ -860,7 +938,7 @@ func _draw_evidence(id: String, rect: Rect2) -> void:
 		var tag = Rect2(rect.position + Vector2(0, -24) * zoom, Vector2(rect.size.x, 22) * zoom)
 		draw_style_box(CanvasSkin.flat(Color("c0392b"), Color("7d2a20"), 1, 6, 0), tag)
 		draw_string(font, tag.position + Vector2(8, 16) * zoom, tag_text, HORIZONTAL_ALIGNMENT_LEFT, tag.size.x - 16 * zoom, _fs(13), Color("fbf6ea"))
-		tips.append({"rect": tag, "text": tag_text + ". If that card is accurate, this one is false. Inspect this card to doubt the other instead, or to remove the contradiction."})
+		tips.append({"rect": tag, "text": tag_text + ". If that card is accurate, this one is false. Right-click this card to doubt the other instead, or to remove the contradiction."})
 	if node.kind == "modifier" and str(lie_call(str(card.get("id", ""))).get("kind", "")) == "draw" and contradicted_by == "":
 		var so = Rect2(rect.position + Vector2(0, -24) * zoom, Vector2(rect.size.x, 22) * zoom)
 		draw_style_box(CanvasSkin.flat(Color("8c795c"), TOP_RING, 1, 6, 0), so)
@@ -874,7 +952,7 @@ func _draw_evidence(id: String, rect: Rect2) -> void:
 	if role_icon != null:
 		draw_texture_rect(role_icon, Rect2(rect.position + Vector2(x, 8) * zoom, Vector2(24, 24) * zoom), false)
 		x += 28.0
-	var title: String = ("Challenge · " if node.kind == "modifier" else "") + model.title(id).trim_prefix("Misled reading").trim_prefix("Suspected lie").trim_prefix("Unlikely reading")
+	var title: String = ("Challenge · " if node.kind == "modifier" else "") + model.title(id).trim_prefix("Misled reading").trim_prefix("Suspected lie")
 	if node.kind == "modifier":
 		title = "Challenge"
 	var time_text: String = CardLayout.time_text(self, card)
@@ -885,30 +963,27 @@ func _draw_evidence(id: String, rect: Rect2) -> void:
 		draw_style_box(CanvasSkin.flat(Color("f1e9d6"), Color("8c795c"), 1, 8, 0), chip)
 		draw_string(font, chip.position + Vector2(7, 15) * zoom, time_text, HORIZONTAL_ALIGNMENT_LEFT, -1, _fs(12), ink)
 	var note: String = str(card.get("support_note", ""))
-	tips.append({"rect": head, "text": card.get("text", "") + ("\n" + note if note != "" else "")})
+	var gift: String = CardLayout.gift_note(card)
+	var said: String = card.get("text", "") + ("\n" + gift if gift != "" else "")
+	tips.append({"rect": head, "text": said + ("\n" + note if note != "" else "")})
 	if CardLayout.unsupported(self, card):
 		var bad = Rect2(rect.position + Vector2(0, 40) * zoom, Vector2(rect.size.x, 4) * zoom)
 		draw_rect(bad, Color("b55a4c"))
 		var badge = Rect2(rect.position + Vector2(WIDTH - 118, 46) * zoom, Vector2(110, 20) * zoom)
 		draw_style_box(CanvasSkin.flat(Color("b55a4c"), Color("7d3a30"), 1, 8, 0), badge)
 		draw_string(font, badge.position + Vector2(8, 15) * zoom, "Can't be judged", HORIZONTAL_ALIGNMENT_LEFT, -1, _fs(12), Color("fbf6ea"))
-		tips.append({"rect": badge, "text": "The shared model can't read this card yet, so a case that uses it can't be presented:\n" + note})
+		tips.append({"rect": badge, "text": "The town can't judge this card yet, so a case that uses it can't be presented:\n" + note})
 	var y: float = 50.0
 	for line in lay.text:
 		_draw_named(line, rect.position + Vector2(16, y + 12) * zoom, _fs(14), ink)
 		y += 18.0
-	tips.append({"rect": Rect2(rect.position + Vector2(0, 46) * zoom, Vector2(WIDTH, maxf(y - 46, 4)) * zoom), "text": card.get("text", "")})
+	tips.append({"rect": Rect2(rect.position + Vector2(0, 46) * zoom, Vector2(WIDTH, maxf(y - 46, 4)) * zoom), "text": said})
 	fields[id] = []
 	for el in lay.els:
 		_draw_element(id, rect.position, el)
 	var link = _link_rect(rect)
 	draw_style_box(CanvasSkin.flat(Color("f1e9d6"), Color("8c795c"), 1, 3, 0), link)
 	draw_string(font, link.position + Vector2(19, 20) * zoom, "Link", HORIZONTAL_ALIGNMENT_LEFT, -1, _fs(15), ink)
-	if lay.details:
-		var answer = _answer_rect(rect)
-		answer_buttons[id] = answer
-		draw_style_box(CanvasSkin.flat(Color("f1e9d6"), Color("8c795c"), 1, 3, 0), answer)
-		draw_string(font, answer.position + Vector2(14, 20) * zoom, "Details", HORIZONTAL_ALIGNMENT_LEFT, -1, _fs(15), ink)
 
 func _draw_element(id: String, origin: Vector2, el: Dictionary) -> void:
 	var ink = Color("2c2720")

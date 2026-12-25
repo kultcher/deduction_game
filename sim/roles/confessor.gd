@@ -94,6 +94,16 @@ func _spoken_text(d: Dictionary, nm: Callable, speaker: String = "") -> String:
 	return Dialogue.voice_line(speaker, "confessor_reading_remembered", plain, {"name": who, "place": place}) if speaker != "" and place != "" else plain
 
 
+## Passed on, only what was read, never the reader's own flourish: gossip had "Disappointingly pure,
+## as it happens" (playtest 84166, note 2), and a relay "…in the night. they don't remember who"
+## (playtest 38229, note 3).
+func retold_text(w, e: Dictionary) -> String:
+	var d: Dictionary = e.get("data", {})
+	if not bool(d.get("forgot", false)) and str(d.get("target", "")) == "":
+		return super(w, e)
+	return _spoken_text(d, func(id: String) -> String: return w.by_id[id].name if w.by_id.has(id) else id)
+
+
 func generate_reading(w, n, ctx: Dictionary, _mind) -> Dictionary:
 	if w.day < min_gift_day:
 		return {}
@@ -210,7 +220,9 @@ func generate_bluff_reading(w, n, _plan: Dictionary, s: String, mate, _asked: Ar
 	var data: Dictionary = {}
 	var why: String = ""
 	# Michael, Nov 18: a Minion tries to vouch for its Demon; a Demon or Scion tilts toward
-	# blending in, by vouching for a good soul the town already trusts.
+	# blending in, by vouching for a good soul the town already trusts. A Minion blends in now and
+	# then too, about one time in three (Michael, Dec 24): when its first reading always cleared the
+	# Demon, a doubtful Confessor's first name gave the Demon away.
 	# Each soul once: the same name night after night would give it away.
 	var Evil = load("res://sim/evil.gd")
 	var vouched: Array = []
@@ -219,12 +231,13 @@ func generate_bluff_reading(w, n, _plan: Dictionary, s: String, mate, _asked: Ar
 			vouched.append(str(e["data"]["target"]))
 	var demon = w.by_id.get(w.demon_id)
 	var trusted = Evil.most_trusted_good(w, [n.id, s] + vouched)
-	if not Evil.blends_in(w, n) and demon != null and demon != n and demon.alive and not (demon.id in vouched):
-		data = {"target": demon.id, "good": true}
-		why = "cleared %s, its Demon, as good" % demon.id
-	elif Evil.blends_in(w, n) and trusted != null and w.chance(1.0 - Tuning.Evil.BLUFF_BLEND_PROB):
+	var leans: bool = Evil.blends_in(w, n)
+	if trusted != null and w.chance(1.0 - Tuning.Evil.BLUFF_BLEND_PROB if leans else Tuning.Evil.BLUFF_BLEND_PROB):
 		data = {"target": trusted.id, "good": true}
 		why = "vouched for %s, a good soul the town trusts, to pass as an honest Confessor" % trusted.id
+	elif not leans and demon != null and demon != n and demon.alive and not (demon.id in vouched):
+		data = {"target": demon.id, "good": true}
+		why = "cleared %s, its Demon, as good" % demon.id
 	elif mate != null and mate != n and mate.alive and not (mate.id in vouched):
 		data = {"target": mate.id, "good": true}
 		why = "cleared %s, a fellow evil, as good" % mate.id

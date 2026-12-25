@@ -98,7 +98,18 @@ static func _chance_chronicler(view: Dictionary) -> float:
 ##   movement) while MonitorScoreWorld scores "walked" tables in LiveActivity. The
 ##   Lamplighter's count isn't checked anywhere, so it takes the share.
 ## - cards with no report table.
-const ROLE_CONTENT_FIXED = ["nightwatch", "warden", "veteran", "seer", "martyr"]
+const ROLE_CONTENT_FIXED = ["nightwatch", "wakeman", "warden", "veteran", "seer", "martyr"]
+
+## Whether `card` is a Warden's claimed save. It speaks only for the person guarded (Michael, Dec 22):
+## its chance of naming someone good is the listener's own (uses_table_chance_content), so what it
+## says of them neither raises nor lowers its teller, whose one credit comes apart (CaseEval._save_factors).
+static func is_save(card: Dictionary) -> bool:
+	return str(card.get("role", "")) == "warden" and str(card.get("kind", "")) == "report" and card.get("data") is Dictionary and bool(card.data.get("saved", false))
+
+## How much a claimed save counts for (LiveActivity.mark_guards); 1 for any other card, or a save in a
+## view built by hand.
+static func save_share(card: Dictionary) -> float:
+	return clampf(float(card.get("save_share", 1.0)), 0.0, 1.0) if is_save(card) else 1.0
 
 ## Whether `card` computes its bluff-fit chance `q` from the world-share of its report table
 ## (weighted by the listener's class weights in `CaseEval.evaluate`), rather than a fixed rule.
@@ -106,12 +117,16 @@ static func uses_table_chance_content(card: Dictionary) -> bool:
 	if card.get("player_word", false):
 		return false
 	var role_id: String = str(card.get("role", ""))
+	if is_save(card):
+		return true
 	if role_id in ROLE_CONTENT_FIXED or role_id == "chronicler":
 		return false
 	var rdef = Solver.C.role_def(role_id)
 	if rdef != null and rdef.shape == "SECRET_PAIR":
 		return false
 	return card.get("kind", "") == "report"
+
+static var _chance_content_cache: Dictionary = {}
 
 static func chance_content(view: Dictionary, card: Dictionary) -> float:
 	# The player's own word "X holds secret S" (SharedLedger._add_player_words) names X
@@ -122,7 +137,7 @@ static func chance_content(view: Dictionary, card: Dictionary) -> float:
 	if card.get("player_word", false):
 		return 1.0
 	var role_id: String = str(card.get("role", ""))
-	if role_id in ROLE_CONTENT_FIXED:
+	if role_id in ROLE_CONTENT_FIXED and not is_save(card):
 		return _chance_content_fixed(view, card)
 	if role_id == "chronicler":
 		return _chance_chronicler(view)
@@ -130,9 +145,29 @@ static func chance_content(view: Dictionary, card: Dictionary) -> float:
 	if rdef != null and rdef.shape == "SECRET_PAIR":
 		return _chance_rumormonger(view, card.get("data", {}))
 	if card.get("kind", "") == "report":
+		if card.has("passed_by"):
+			card = card.duplicate()  # how likely its content is by chance doesn't turn on who passed it on
+			card.erase("passed_by")
+		var cc_ref: Array = [
+			Solver._universe_key(view), view.people, view.get("timeline", {}), view.get("chronology", {}),
+			card.get("kind", ""), card.get("event", ""), card.get("id", ""), card.get("role", ""),
+			card.get("source", ""), card.get("night", -1), card.get("observed_at", {}),
+			card.get("reported_at"), card.get("data", {}), card.get("quoted", false),
+			card.get("testimony_only", false), card.get("duty_only", false), card.get("omen_claimants", []),
+		]
+		if role_id == "confessor" and bool(card.get("data", {}).get("forgot", false)):
+			cc_ref.append(Solver.confessor_meet_mask(view, card))
+		if role_id in ["clerk", "archivist", "gravedigger", "executor", "registrar"]:
+			cc_ref.append([view.get("script_town", []), view.get("script_minions", []), view.get("script_demons", [])])
+		var cc_key: String = SolverBackend.cache_key(cc_ref)
+		if _chance_content_cache.has(cc_key):
+			var cc_hit: float = float(_chance_content_cache[cc_key])
+			SolverBackend.lru_touch(_chance_content_cache, cc_key, cc_hit)
+			return cc_hit
 		# Among worlds where the source could read healthily (the table only holds there).
 		var tab: PackedByteArray = Solver.report_table(view, card)
 		var valid: PackedByteArray = _valid_table(view, card)
+		var cc_val: float
 		if not tab.is_empty() and valid.size() == tab.size():
 			var n_valid: int = valid.count(1)
 			if n_valid > 0:
@@ -140,7 +175,15 @@ static func chance_content(view: Dictionary, card: Dictionary) -> float:
 				for i in range(tab.size()):
 					if tab[i] == 1 and valid[i] == 1:
 						n_hold += 1
-				return clampf(float(n_hold) / float(n_valid), Tuning.Workshop.CHANCE_CONTENT_FLOOR, 1.0)
+				cc_val = clampf(float(n_hold) / float(n_valid), Tuning.Workshop.CHANCE_CONTENT_FLOOR, 1.0)
+			else:
+				cc_val = _chance_content_fixed(view, card)
+		else:
+			cc_val = _chance_content_fixed(view, card)
+		if _chance_content_cache.size() >= 512:
+			SolverBackend.evict_half(_chance_content_cache)
+		_chance_content_cache[cc_key] = cc_val
+		return cc_val
 	return _chance_content_fixed(view, card)
 
 ## The per-shape estimates used before Nov 5 (kept for cards without a report table).
@@ -151,17 +194,16 @@ static func _chance_content_fixed(view: Dictionary, card: Dictionary) -> float:
 		return _chance_chronicler(view)
 	if role_id in ["augur", "magistrate", "confessor"]:
 		return 0.5
-	if role_id in ["monitor", "martyr", "nightwatch"]:
+	if role_id in ["monitor", "martyr", "nightwatch", "wakeman"]:
 		# Night Watch's list is checked in LiveActivity while its report_table holds in every
 		# valid world (when all seen were alive), so q = 1.0 avoids double-counting / free
 		# honesty credit (just like Monitor and Martyr).
 		return 1.0
 	if role_id == "warden":
 		# Ordinary door reports hold in all valid worlds (guard physics live in LiveActivity /
-		# RoleConstraints), so q = 1.0 avoids free honesty credit. Quiet-night save claims
-		# (`data.saved == true`) constrain the saved target to be good in Solver.report_table,
-		# so they keep q = 0.5 (Codex P2 on #726).
-		return 0.5 if bool(d.get("saved", false)) else 1.0
+		# RoleConstraints), so q = 1.0 avoids free honesty credit. A quiet-night save claim is
+		# checked by its table (is_save).
+		return 1.0
 	var rdef = Solver.C.role_def(role_id)
 	if rdef != null:
 		if rdef.shape == "SECRET_PAIR":
@@ -186,7 +228,7 @@ static var _valid_cache: Dictionary = {}
 
 ## Per world: can this card's source give a healthy reading? (cached per card and universe)
 static func _valid_table(view: Dictionary, card: Dictionary) -> PackedByteArray:
-	var ref: Array = [Solver._universe_key(view), card.kind, card.get("source", ""), card.get("observed_at", {}), card.get("role", ""), view.get("timeline", {}), card.get("testimony_only", false), card.get("reported_at"), card.get("duty_only", false), card.get("omen_claimants", [])]
+	var ref: Array = [Solver._universe_key(view), card.kind, card.get("source", ""), card.get("observed_at", {}), card.get("role", ""), view.get("timeline", {}), card.get("testimony_only", false), card.get("reported_at"), card.get("duty_only", false), card.get("omen_claimants", []), card.get("passed_by", {})]
 	var key: int = hash(ref)
 	if _valid_cache.has(key) and _valid_cache[key].ref == ref:
 		return _valid_cache[key].out
@@ -354,6 +396,7 @@ static func reading_error(view: Dictionary, card: Dictionary, listener: Dictiona
 	if (card.has("relay_source") or card.has("route_origin")) and rel.has(card.id) and card.get("accuracy_origin", "") != card.id:
 		r *= float(rel[card.id])  # the hearing route itself
 	r *= float(listener.get("challenge_reports", {}).get(card.id, 1.0)) * float(listener.get("challenge_sources", {}).get(card.get("source", ""), 1.0))
+	r *= save_share(card)  # what else could explain the quiet night
 	if card.kind == "report" and TimeModel.disowned(view, card, listener.get("knowledge", {}).get("known_events", [])):
 		r = 0.0
 	var base_err: float = OWN_ERR if card.id in own_ids else DEFAULT_ERR

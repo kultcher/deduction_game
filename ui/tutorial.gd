@@ -10,7 +10,7 @@
 ##   forbid     command prefixes refused even when nothing else is limited (["records"])
 ##   require_case  an npc id whose filed case a `nominate` command must cite (cannot be `raw`)
 ##   unlock_commands  `off_commands` prefixes re-enabled for this step (["search"])
-##   unlock_buttons   `off_buttons` prefixes re-enabled for this step (["Search here"])
+##   unlock_buttons   `off_buttons` prefixes re-enabled for this step (["Search "])
 ##   board_gate Case Board / Workshop gate during this step: "read", "add_hollis_n1",
 ##              "open_drawer", "workshop_premise", "workshop_link", "workshop_badge",
 ##              "workshop_file", or "tab_statements"
@@ -97,6 +97,8 @@ var _panel_moved: bool = false
 var _dragging: bool = false
 var _drag_offset: Vector2 = Vector2.ZERO
 var _spotlight_time: float = 0.0
+## The buttons that lead to the tavern's gossip on the first evening, in the order they appear.
+const EVENING_ROUTE = ["Examine the Square", "Visit the Square", "Travel to the Square", "Listen to the gossip"]
 var _vp_connected: Viewport = null
 var _board_bound = null
 var overlay: Control          # the yellow-orange highlight round a spotlight
@@ -318,25 +320,38 @@ func decorate(main) -> void:
 	var step: Dictionary = current()
 	if step.is_empty():
 		return
-	var unlocked_btns: Array = step.get("unlock_buttons", [])
 	for parent in [main.actions, main.conversation_view.controls]:
 		if parent == null:
 			continue
-		for b in parent.get_children():
-			if not (b is Button) or b.is_queued_for_deletion():
+		# Buttons one level down too, for any that sit in a row of their own (Codex on #1215).
+		var btns: Array = []
+		for child in parent.get_children():
+			if child is Button:
+				btns.append(child)
+			elif child is Container:
+				btns.append_array(child.get_children().filter(func(x): return x is Button))
+		for b in btns:
+			if b.is_queued_for_deletion():
 				continue
-			if _matches(b.text, off_buttons) and not _matches(b.text, unlocked_btns):
+			var held: String = button_block(b.text)
+			if held != "":
 				b.disabled = true
-				b.tooltip_text = Text.OFF_REASON
-				continue
-			var explicitly_greyed: bool = step.has("grey") and _matches(b.text, step["grey"])
-			var implicitly_greyed: bool = step.has("buttons") and not _matches(b.text, step["buttons"]) and not _matches(b.text, ALWAYS_BUTTONS)
-			if explicitly_greyed or implicitly_greyed:
-				b.disabled = true
-				b.tooltip_text = reason(step)
+				b.tooltip_text = held
 			if step.has("highlight") and _matches(b.text, step["highlight"]) and not b.disabled:
 				b.add_theme_stylebox_override("normal", _highlight_style())
 				b.set_meta("tutorial_highlight", true)
+
+## Why this step greys an action button with this label, or "" if it's live. The map's shortcut
+## asks too (ui/main.gd _sync_shortcut).
+func button_block(label: String) -> String:
+	var step: Dictionary = current()
+	if step.is_empty():
+		return ""
+	if _matches(label, off_buttons) and not _matches(label, step.get("unlock_buttons", [])):
+		return Text.OFF_REASON
+	var explicitly_greyed: bool = step.has("grey") and _matches(label, step["grey"])
+	var implicitly_greyed: bool = step.has("buttons") and not _matches(label, step["buttons"]) and not _matches(label, ALWAYS_BUTTONS)
+	return reason(step) if explicitly_greyed or implicitly_greyed else ""
 
 ## Greys out submenu buttons inside a picker popup when the step names `popup_buttons`.
 func decorate_popup(root: Node) -> void:
@@ -574,6 +589,7 @@ func _build_panel() -> void:
 	panel.mouse_filter = Control.MOUSE_FILTER_STOP
 	panel.mouse_default_cursor_shape = Control.CURSOR_MOVE
 	panel.gui_input.connect(_on_panel_gui_input)
+	panel.tooltip_text = preload("res://ui/term_defs.gd").TIPS.note_drag
 	layer.add_child(panel)
 	_build_extras(layer)
 	var col := VBoxContainer.new()
@@ -857,6 +873,15 @@ func spotlight_rects() -> Array[Rect2]:
 				if b is Control and b.is_visible_in_tree() and str(b.get_meta("view", "")) == want_view:
 					out.append(b.get_global_rect().grow(6))
 		return out
+	# The evening's trip to the tavern, whichever way is showing (playtest 58715: the playtester
+	# clicked the Tavern and the greyed "Visit the Square", and only the map's "Travel to the
+	# Square" moved on). Every visible step of the way is ringed and live.
+	if key == "evening_route":
+		for label in EVENING_ROUTE:
+			var b: Control = target("button:" + label)
+			if b != null:
+				out.append(b.get_global_rect().grow(6))
+		return out
 	if key == "board_cards:hollis_n1":
 		var cv3 = m.get("case_view") if m != null else null
 		if cv3 != null and cv3.is_visible_in_tree() and cv3.board != null and cv3.board.is_visible_in_tree() and m.g != null:
@@ -911,9 +936,13 @@ func spotlight_rects() -> Array[Rect2]:
 	if key == "workshop_file_button":
 		var cv7 = m.get("case_view") if m != null else null
 		if cv7 != null and cv7.is_visible_in_tree() and cv7.workshop != null and not cv7.workshop.is_collapsed() and cv7.workshop.editor != null:
-			var fb = cv7.workshop.editor.file_button
-			if fb is Control and fb.is_visible_in_tree():
-				out.append(fb.get_global_rect().grow(6))
+			var ed7 = cv7.workshop.editor
+			var hollis: String = find_premise_id(ed7, "hollis", "evil", false)
+			if hollis != "" and ed7.canvas.is_visible_in_tree():
+				var file_r: Rect2 = ed7.canvas.file_rect(ed7.canvas._screen(ed7.canvas.world_rect(hollis)))
+				var gr7: Rect2 = _clipped_global(ed7.canvas, file_r, 6.0)
+				if gr7.has_area():
+					out.append(gr7)
 		return out
 	var c: Control = target(key)
 	if c != null:
@@ -1128,10 +1157,10 @@ func decorate_case_board() -> void:
 				_set_gate_btn(ch, gate != "", gate != "", tip)
 	if cv.workshop != null and cv.workshop.editor != null:
 		var ed = cv.workshop.editor
-		if ed.tools != null:
+		if ed.top_row != null:
 			var lock_tools: bool = gate.begins_with("workshop_")
-			for ch in ed.tools.get_children():
-				if not (ch is Button):
+			for ch in ed.top_row.get_children() + ed.bottom_row.get_children():
+				if not (ch is Button) or ch == ed.debug_menu:
 					continue
 				if ch.text in ["All cards", "Fit case", "Fullscreen", "Exit fullscreen"]:
 					_set_gate_btn(ch, false, false, tip)
@@ -1139,16 +1168,8 @@ func decorate_case_board() -> void:
 					_set_gate_btn(ch, lock_tools or ed._undo.is_empty(), lock_tools, tip)
 				else:
 					_set_gate_btn(ch, lock_tools, lock_tools, tip)
-		if ed.file_button != null:
-			if gate != "" and gate != "workshop_file":
-				ed.file_button.disabled = true
-				ed.file_button.tooltip_text = tip
-			else:
-				var premise_ok: bool = ed.board != null and ed.board.nodes.has(ed.board.selected) \
-					and ed.board.nodes[ed.board.selected].kind == "premise" \
-					and not ed.board.nodes[ed.board.selected].get("conclusion", {}).is_empty()
-				ed.file_button.disabled = not premise_ok
-				ed.file_button.tooltip_text = ed.FILE_NEEDS_CASE if ed.file_button.disabled else ""
+		ed.file_lock = tip if gate != "" and gate != "workshop_file" else ""
+		ed.canvas.queue_redraw()
 
 ## Board numbers for the player's Night 1 Market lookout on Hollis and Hollis's Night 1 alibi.
 func hollis_n1_cards(g) -> Array[int]:

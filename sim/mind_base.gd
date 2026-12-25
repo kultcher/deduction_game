@@ -23,6 +23,26 @@ static func _mind():
 	return load("res://sim/mind.gd")
 
 
+## The haunts of `o` that `n` knows without being told (regulars know regulars): their
+## own, anyone's haunt that is their own workplace or one of their own haunts, and all
+## of their friends' haunts (Michael, Nov 29: NPCs know the haunts it makes sense for
+## them to know). Canonical here so the trace pointer and the Workshop view
+## (WorkshopBridge.known_haunts) read the same knowledge (Michael, Dec 16).
+static func known_haunts_of(n, o) -> Array:
+	var spots: Array = [n.work] + n.haunts
+	return o.haunts.filter(func(h): return o.id == n.id or o.id in n.friends or h in spots)
+
+
+## Every haunt `n` knows, by person: {npc id: [loc, ...]}.
+static func known_haunts(w, n) -> Dictionary:
+	var out: Dictionary = {}
+	for o in w.npcs:
+		var known: Array = known_haunts_of(n, o)
+		if not known.is_empty():
+			out[o.id] = known
+	return out
+
+
 ## Fields copied once, when the shadow is made (a turned NPC's good mind carries over).
 const SHADOW_COPY = ["traits", "trait_base", "work_phases", "haunts", "friends", "rivals",
 	"suspicion", "npc_trust", "ledger", "honesty", "discounted", "believed_roles",

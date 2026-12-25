@@ -29,6 +29,10 @@ const VIEW_KINDS = {
 		"opinion", "accusation", "secret", "nomination", "execution", "death", "quiet", "martyr", "curse", "curse_lifted", "omen", "silenced", "knell", "deduction"],
 }
 
+## Kinds with no filter of their own: they show under another's. A scorched sigil is what a ward
+## leaves when someone is attacked, so "ward" shows both (Michael, Dec 22).
+const FILED_UNDER = {"scorched_sigil": "ward"}
+
 ## Facts that can reach you more than once (told privately, then publicly; relayed by
 ## someone else): repeats add a disclosure to the existing card instead of a new card.
 const MERGE_KINDS = ["claim", "info", "town_hall", "sighting", "alibi", "home", "work", "haunt", "trait", "bond"]
@@ -48,10 +52,13 @@ static func disclosure_scope(card: Dictionary) -> String:
 static func shared_privately(card: Dictionary) -> bool:
 	return disclosure_scope(card) == "private"
 
-## Badge ids a card would carry, in display order. Scaffolding: the board doesn't draw
-## these yet. confidential: card numbers you promised to keep quiet (Game.confidences).
+## Badge ids a card would carry, in display order. confidential: card numbers you
+## promised to keep quiet (Game.confidences). Tavern gossip leads: it is the badge that
+## says the card can't go in the Case Workshop (Michael, Dec 16).
 static func badges(card: Dictionary, confidential: Dictionary = {}) -> Array:
 	var out: Array = []
+	if _rumour(card):
+		out.append("tavern_gossip")
 	if shared_privately(card):
 		out.append("private")
 	if confidential.has(card.get("n", 0)):
@@ -109,6 +116,8 @@ static func about(card: Dictionary) -> Array:
 		for x in d.get(key, []):
 			if not (x in out):
 				out.append(x)
+	if str(card.get("role", "")) == "wakeman" and str(d.get("who", "")) != "" and not (d["who"] in out):
+		out.append(d["who"])   # seen out or not, it's about them
 	for key2 in ["executed", "nominator", "nominee"]:
 		if d.has(key2) and str(d[key2]) != "" and not (d[key2] in out):
 			out.append(d[key2])
@@ -149,7 +158,10 @@ static func place_markers(card: Dictionary, learned_day: int = -1, learned_phase
 			if card.get("role", "") == "nightwatch" and d.has("block"):
 				for who3 in d.get("seen", []):
 					out.append({"who": who3, "block": d["block"], "loc": "", "time": t, "mark": "dotted" if is_rumour else "ability"})
-			elif card.get("role", "") == "dowser" and d.has("block"):
+			elif card.get("role", "") == "wakeman" and d.has("block"):
+				if d.get("out", false):   # someone not seen out is placed nowhere
+					out.append({"who": str(d.get("who", "")), "block": d["block"], "loc": "", "time": t, "mark": "dotted" if is_rumour else "ability"})
+			elif card.get("role", "") in ["dowser", "diviner"] and d.has("block"):
 				# One node for the reading, on the Dowser (their icon and "evil / scanned");
 				# the tooltip names the group. Not a dot per person: those read as a crowd.
 				out.append({"who": src if src != "rumour" else "", "block": d["block"], "loc": "", "time": t, "mark": "dotted" if is_rumour else "dowser"})

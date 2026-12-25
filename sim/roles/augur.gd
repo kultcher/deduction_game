@@ -1,15 +1,16 @@
 ## Augur role definition and simulation hooks.
 ##
 ## The Augur rework (docs/design/augur_rework.md; Michael, Nov 21-22, released Nov 28). Each
-## evening (from day 1) it learns how close it came to evil in its first free part of the day
-## (the morning, else the afternoon, if it didn't work it), at the place it spent it:
+## night (from day 1) it learns how close it came to evil in the first free part of the day it spent
+## out in town (morning, afternoon or evening; Michael, Dec 23), at the place it spent it:
 ##   hot:  the Demon was at the same place;
 ##   warm: the Demon was elsewhere on that block, or a Minion was at the same place;
 ##   cold: neither.
 ## A Marked townsfolk registers as the Demon (Setup.MARKED_DEMON_CHANCE): a false Hot at the
-## place, a false Warm on the block. A Scion that hasn't risen is a Minion, not the Demon. A
-## first free part spent at home (or anywhere but the town's places) gives no reading. The
-## reading's data: {level, phase (0 morning, 1 afternoon), loc}. The judge: Solver.augur_*.
+## place, a false Warm on the block. A Scion that hasn't risen is a Minion, not the Demon. A free
+## part spent at home is passed over for the next; none out, no reading. Learning is the gift, so that
+## night's poison breaks it, and one hanged or turned that evening learns nothing (Michael, Dec 23). The
+## reading's data: {level, phase (0 morning, 1 afternoon, 2 evening), loc}. The judge: Solver.augur_*.
 extends "res://sim/role_def.gd"
 
 
@@ -23,15 +24,14 @@ func _init() -> void:
 	# Its reading is of the day, learned at the start of that night (Michael, Dec 7).
 	learns_at_night = true
 	# Michael's card text (Nov 22).
-	desc = "Each night, learns how close they came to evil that day. Hot: the Demon was at the same building as them. The Demon also learns this. Warm: the Demon was on their block, or a Minion was at the same building. Cold: Neither. Its reading of the day is broken if it was poisoned the night before."
+	desc = "Each night, learns how close they came to evil that day. Hot: the Demon was at the same building as them. The Demon also learns this. Warm: the Demon was on their block, or a Minion was at the same building. Cold: Neither."
 	shape = "AUGUR_CROSSING"
 	marked_registers = true
 	min_gift_day = 1
 
 
-## A reading of the day, stamped the evening of that day (day >= 1). It's learned at the start
-## of the night (Michael, Dec 7) but stamped as of the day it reads, so the judge's rule for a
-## by-day reading holds unchanged: the poison that broke it is the night before's.
+## A reading of the day, stamped the evening of that day (day >= 1), though it's learned that night: the
+## poison that breaks it is that night's (Michael, Dec 23; it was the night before's, Dec 7).
 func is_valid_gift_time(observed_at: Dictionary) -> bool:
 	return int(observed_at.get("day", -1)) >= 1 and str(observed_at.get("phase", "")) == "evening"
 
@@ -41,7 +41,12 @@ const LEVELS: Array = ["cold", "warm", "hot"]
 
 ## The log's short form (Michael, Nov 28): "HOT at the smithy (morning)".
 func short_text(d: Dictionary, _src: String, _nm: Callable) -> String:
-	return "%s at %s (%s)" % [str(d.get("level", "?")).to_upper(), content().loc_name(str(d.get("loc", ""))), "morning" if int(d.get("phase", 0)) == 0 else "afternoon"]
+	return "%s at %s (%s)" % [str(d.get("level", "?")).to_upper(), content().loc_name(str(d.get("loc", ""))), part_name(int(d.get("phase", 0)))]
+
+
+## The part of the day a reading is of: "morning", "afternoon" or "evening".
+static func part_name(phase: int) -> String:
+	return ["morning", "afternoon", "evening"][clampi(phase, 0, 2)]
 
 
 ## Michael's wording (Nov 28). Every spoken form of a reading comes through here: the
@@ -62,7 +67,7 @@ func reading_text(data: Dictionary, day: int) -> String:
 ## building, day, when}.
 func reading_slots(data: Dictionary, day: int) -> Dictionary:
 	var C = content()
-	var phase: String = "morning" if int(data.get("phase", 0)) == 0 else "afternoon"
+	var phase: String = part_name(int(data.get("phase", 0)))
 	return {"level": str(data.get("level", "cold")), "phase": phase, "building": C.loc_name(str(data.get("loc", ""))),
 		"day": C.spoken_day(day), "when": "the %s of %s" % [phase, C.spoken_day(day)]}
 
@@ -71,23 +76,18 @@ func _spoken_text(level: String, day: int, phase: int, loc: String) -> String:
 	return reading_text({"level": level, "phase": phase, "loc": loc}, day)
 
 
-## At the very start of the night (World.resolve_night, before the poison of the night before
-## wears off and before the Demon chooses its kill; Michael, Dec 7): the Augur learns how close it
-## came to evil that day. Last night's poison, which covered the day it saw, breaks the reading.
-## On a real Hot the Demon learns of it before it chooses whom to kill.
+## Early in the night (World.resolve_night), after the Poisoner has struck and before the Demon chooses its
+## kill (Michael, Dec 23): the Augur learns how close it came to evil that day. Poison that lands tonight, or
+## an omen from this evening's hanging, breaks the reading. One that is dead by then, or that the Revenant's
+## curse turned this evening, learns nothing. On a real Hot the Demon learns of it before it chooses.
 func run_night_start(w, ag, mind) -> void:
 	if w.day < min_gift_day or w.phase != content().NIGHT:
 		return
-	# Good during the day it reads: a soul the Revenant's curse turned at this evening's hanging
-	# still learned its day, as when the reading came before the meeting (Codex on #817).
-	var good_that_day: bool = not ag.is_evil() or (bool(ag.turned) and int(ag.turned_day) == w.day)
-	if good_that_day and not ag.info_log.any(func(e): return e.get("role", "") == "augur" and int(e.get("day", -1)) == w.day):
+	if ag.alive and not ag.is_evil() and not ag.info_log.any(func(e): return e.get("role", "") == "augur" and int(e.get("day", -1)) == w.day):
 		var entry: Dictionary = generate_reading(w, ag, {"night_start": true}, mind)
 		if not entry.is_empty():
 			entry["phase"] = content().EVENING  # stamped as of the day it reads (is_valid_gift_time)
 			w._add_info(ag, entry)
-			if not broken_on_day(ag, w.day) and ag.gift_broken() and bool(entry.get("true", true)):
-				entry["why"] = ""  # only the omen of this evening's hanging, after the day it read
 			mind.update_from_own_info(w)
 			# The Demon learns of a Hot on it (Michael, Nov 22): only when it was really there,
 			# not a Marked soul's or a broken gift's.
@@ -97,17 +97,16 @@ func run_night_start(w, ag, mind) -> void:
 				load("res://sim/evil.gd").note_augur_hot(w, w.day)
 
 
-## The Augur's first free part of the day (0 morning, 1 afternoon) and the town place it
-## spent it at: {} if it worked both, or spent the first free one anywhere but a town place.
+## The first free part of the day the Augur spent out in town (0 morning, 1 afternoon, 2 evening) and the
+## place: {} if it spent none out. A part at home is passed over for the next (Michael, Dec 23).
 func first_free(w, npc, day_num: int) -> Dictionary:
 	var C = content()
-	for ph in [C.MORNING, C.AFTERNOON]:
+	for ph in [C.MORNING, C.AFTERNOON, C.EVENING]:
 		if ph in npc.work_phases:
 			continue
 		var h: String = str(npc.history.get(w.time_key(day_num, ph), ""))
-		if not C.LOCATIONS.has(h):
-			return {}
-		return {"phase": ph, "loc": h}
+		if C.LOCATIONS.has(h):
+			return {"phase": ph, "loc": h}
 	return {}
 
 
@@ -160,15 +159,7 @@ func true_level(w, me, day_num: int, phase: int, loc: String, with_marked: bool 
 	return {"level": "hot" if hot else ("warm" if warm else "cold"), "marked": marked, "demon_at": demon_at, "demon_near": demon_near, "crowd": crowd}
 
 
-## Whether the Augur's gift was broken for a day it reads: last night's poison (still on at the
-## start of the night, before it wears off) or Delusion, or an omen that fell on an earlier
-## evening. Not an omen that fell at this day's meeting, after the day it reads (Codex on #817):
-## the judge's omen window starts at that night.
-static func broken_on_day(ag, day_num: int) -> bool:
-	return ag.poisoned or ag.secret_mod == "delusional" or (int(ag.omen_poisoned_day) >= 0 and int(ag.omen_poisoned_day) < day_num)
-
-
-## The Demon as of a day's morning and afternoon. The reading is learned at the start of the
+## The Demon as of a day, up to its meeting. The reading is learned at the start of the
 ## night, after the meeting, so a Scion that rose at that day's hanging wasn't the Demon yet:
 ## the hanged Demon was, and the Scion was a Minion (Codex on #817; the judge reads it the
 ## same way, Solver.augur_later_hangings).
@@ -201,9 +192,10 @@ func generate_reading(w, ag, ctx: Dictionary, _mind) -> Dictionary:
 	var level: String = str(seen.level)
 	var why: String = "a Marked soul reads as the Demon" if seen.marked else ""
 	var st = w.storyteller
-	if broken_on_day(ag, w.day):
+	if ag.gift_broken():
 		if st != null and st.is_active():
 			level = _broken_level(w, ag, seen, st)
+			level = _not_clearing(w, ag, level, str(seen.level), int(free.phase), str(free.loc))
 		else:
 			var others: Array = LEVELS.filter(func(l): return l != level)
 			level = others[w.rng.randi() % others.size()]
@@ -252,6 +244,22 @@ func _broken_level(w, ag, seen: Dictionary, st) -> String:
 	return str(st.choose_mistaken(w, "augur_mistaken", plausible, arbitrary, {"for": ag.id, "level": healthy}))
 
 
+## No broken reading clears evil's Demon frame (Michael, Dec 12): a Cold or Warm where the frame
+## spent that part of the day (EvilFrames.clears_demon_frame) becomes the nearest level that
+## doesn't clear it, other than the healthy one: Warm, then Hot. With none left, the healthy level
+## (the fallback, as the Dowser's A1).
+func _not_clearing(w, ag, level: String, healthy: String, phase: int, loc: String) -> String:
+	var EF = load("res://sim/evil_frames.gd")
+	var probe := func(l: String) -> bool:
+		return EF.clears_demon_frame(w, {"role": "augur", "day": w.day, "data": {"level": l, "phase": phase, "loc": loc}})
+	if not probe.call(level):
+		return level
+	for l in ["warm", "hot"]:
+		if l != healthy and not probe.call(l):
+			return l
+	return healthy
+
+
 ## An evil Augur claimant's made-up reading for today, close to what a real Augur where it was
 ## would have learned (the Dowser's guideline, #160: stay close to the truth). It shields the
 ## Demon when it was at the place in a small crowd, and may frame the scapegoat if it was there.
@@ -259,8 +267,7 @@ func generate_bluff_reading(w, n, _plan: Dictionary, s: String, _mate, _asked: A
 	var C = content()
 	if w.day < min_gift_day or w.phase != C.NIGHT:
 		return {}
-	# Any Augur reading of the day, made up or real: a soul the curse turned at this evening's
-	# hanging already learned its day (run_night_start), so it makes nothing up on top of it.
+	# One reading a day.
 	if n.info_log.any(func(e): return e.get("role", "") == "augur" and int(e.get("day", -1)) == w.day):
 		return {}
 	var free: Dictionary = first_free(w, n, w.day)
@@ -286,7 +293,10 @@ func generate_bluff_reading(w, n, _plan: Dictionary, s: String, _mate, _asked: A
 
 func fake_medium_reading(w, _n, dd, s: String, _sg, d, _goods: Array, _other: Callable, e: Dictionary, demon_implicated: bool) -> Dictionary:
 	var C = content()
-	var r_day: int = maxi(1, int(e.get("day", 1)))
+	# No day to have read yet: an Augur hanged on the first day never learned it (Michael, Dec 23).
+	if int(e.get("day", 1)) < min_gift_day:
+		return {}
+	var r_day: int = int(e.get("day", 1))
 	e["day"] = r_day
 	e["phase"] = C.EVENING
 	var sg = w.by_id.get(s)

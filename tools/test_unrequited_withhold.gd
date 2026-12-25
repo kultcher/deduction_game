@@ -83,7 +83,7 @@ func _init() -> void:
 			var t: Dictionary = _setup(sd, broken)
 			var l = t.w.living().filter(func(m): return m != t.o and m != t.b and m != t.x)[0]
 			t.o.suspicion[t.b.id] = 0.8
-			t.o.traits["gossip"] = 1.0
+			t.o.traits.discretion = 0.0
 			for i in range(12):
 				var item = Social._pick_item(t.w, t.o, l)
 				if item == null:
@@ -133,7 +133,7 @@ func _init() -> void:
 	for sd in range(54800, 54830):
 		var t: Dictionary = _setup(sd, false)
 		t.o.beliefs = t.o.beliefs.filter(func(e): return not (e.get("kind", "") == "saw" and int(e.get("phase", -1)) == C.NIGHT))
-		t.o.traits["gossip"] = 1.0
+		t.o.traits.discretion = 0.0
 		var l = t.w.living().filter(func(m): return m != t.o and m != t.b and m != t.x)[0]
 		t.o.beliefs.append({"kind": "saw", "who": t.x.id, "day": t.w.day, "phase": 0, "loc": "tavern", "block": t.x.home_block, "with": ""})
 		t.o.beliefs.append({"kind": "saw", "who": t.b.id, "day": t.w.day, "phase": 1, "loc": "tavern", "block": t.x.home_block, "with": ""})
@@ -153,7 +153,7 @@ func _init() -> void:
 		t.o.beliefs = t.o.beliefs.filter(func(e): return not (e.get("kind", "") == "saw" and int(e.get("phase", -1)) == C.NIGHT))
 		t.o.beliefs.append({"kind": "saw", "who": t.b.id, "block": t.o.home_block, "day": t.w.day - 1, "phase": C.NIGHT, "how": "window"})
 		t.o.beliefs.append({"kind": "saw", "who": t.x.id, "day": t.w.day, "phase": 0, "loc": "tavern", "block": t.x.home_block, "with": ""})
-		t.o.traits["gossip"] = 1.0
+		t.o.traits.discretion = 0.0
 		t.o.suspicion[t.b.id] = 0.95
 		t.o.suspicion[t.x.id] = 0.8
 		var l = t.w.living().filter(func(m): return m != t.o and m != t.b and m != t.x)[0]
@@ -243,11 +243,13 @@ func _init() -> void:
 	_check(not counted_blocked and counted_window, "a held sighting of the beloved counts for a Call on only if it could otherwise be told (secret walk: %s, window: %s)" % [counted_blocked, counted_window])
 
 	# Asked its opinion of someone, it doesn't mention their meeting with the beloved (Codex on #654).
+	# `after`: the meeting came after the player's choice, so it's one the player didn't see; any other is
+	# left out whatever the spell (Michael, Dec 21; #1191).
 	var op := [0, 0]
 	for broken in [false, true]:
 		var t: Dictionary = _setup(54875, broken)
 		var loc: String = str(t.x.work) if "work" in t.x and str(t.x.work) != "" else ""
-		t.o.beliefs.append({"kind": "saw", "who": t.x.id, "day": t.w.day, "phase": 0, "loc": loc if loc != "" else "tavern", "block": t.x.home_block, "with": t.b.id})
+		t.o.beliefs.append({"kind": "saw", "who": t.x.id, "day": t.w.day, "phase": 0, "loc": loc if loc != "" else "tavern", "block": t.x.home_block, "with": t.b.id, "after": true})
 		var ls: Array = []
 		var fs: Array = []
 		MindDialogue._meeting_note(t.w, t.o, t.x, ls, fs)
@@ -283,7 +285,7 @@ func _init() -> void:
 	for broken in [false, true]:
 		var t: Dictionary = _setup(54875, broken)
 		t.w.phase = C.EVENING
-		t.o.traits["gossip"] = 1.0
+		t.o.traits.discretion = 0.0
 		t.o.beliefs.append({"kind": "saw", "who": t.b.id, "day": t.w.day, "phase": 1, "loc": "tavern", "block": t.x.home_block, "with": ""})
 		var reply: Dictionary = {"lines": [], "facts": []}
 		RecentSightings.append_to(t.w, t.o, t.b, reply, [])

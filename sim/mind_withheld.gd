@@ -118,6 +118,7 @@ static func answer_private(w, n, asker, claim: Dictionary) -> Dictionary:
 	var role: String = str(claim.role)
 	if n.is_evil():
 		_evil().backfill_start_reading(w, n, role)
+		_evil().recheck_lies(w, n)
 	var held: Array = n.info_log.filter(func(e): return not e.get("shared", false) and not e.get("disowned", false) and str(e.get("role", "")) == role \
 		and not Social._told(n, asker, "reading:%d:%s" % [int(e.get("day", -1)), str(e.get("role", ""))]))
 	if held.is_empty():
@@ -154,6 +155,7 @@ static func answer_private(w, n, asker, claim: Dictionary) -> Dictionary:
 			return {"outcome": kind, "reason": reason}
 		w.dlog.think(n.id, "withheld_answer", "Asked by %s for the %s's reading: tells them." % [asker.name, C.role_name(role)], {"outcome": "shared", "asker": asker.id})
 	for e in share:
+		_evil().tell_quiet(w, n, e)
 		var key: String = "reading:%d:%s" % [int(e.get("day", -1)), str(e.get("role", ""))]
 		Social._deliver(w, n, asker, {"kind": "reading", "entry": e, "about": "", "from": n.id, "key": key, "lie": e.get("fake", false)})
 	return {"outcome": "shared", "reason": ""}

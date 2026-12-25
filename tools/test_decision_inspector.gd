@@ -167,6 +167,9 @@ func _main_ui() -> void:
 	_check(scene.roll_button.visible and scene.roll_window.visible and scene.g.prediction_spoiled and scene.g.w.rng.state == state, "Debug opens inspector without RNG and preserves unscored identification rule")
 	MainRoles.set_pinned(scene, true)
 	_check(scene.roles_dock.visible and scene.roll_window.visible and scene.g.w.rng.state == state, "pinned Roles and live inspector coexist without changing game RNG")
+	# A fixed deal: the title screen's is random, and a rare one makes no roll while setting up (seeds
+	# 224 and 231 of 1 to 300, with seven people), which failed main's CI once (Bailiff, Dec 23).
+	scene.seed_box.value = 1
 	scene._new_case()
 	_check(scene.roles_pinned and scene.g.debug_overlay and scene.roll_window.feed == scene.g.decision_feed and not scene.g.decision_feed.records.is_empty(), "new case preserves pin/debug preferences and binds the inspector to fresh setup checks")
 	scene.debug_check.button_pressed = false
@@ -229,7 +232,7 @@ func _parity() -> void:
 	await process_frame
 
 ## The merged batch must keep its approved filters and draw order while exposing
-## new decision points to the inspector. Deliberately use low Gossip and a friend.
+## new decision points to the inspector. Deliberately use high Discretion and a friend.
 func _batch4_decisions() -> void:
 	var on = Game.new()
 	var off = Game.new()
@@ -249,7 +252,7 @@ func _batch4_decisions() -> void:
 		n.silenced = false
 		n.home_block = "square"
 		n.history[w.time_key(2, C.NIGHT)] = "home:square"
-		n.traits.gossip = 0.0
+		n.traits.discretion = 1.0
 		n.traits.composure = 0.0
 		n.traits.privacy = 0.0  # no home refusal roll: this counts the willingness draw alone
 		n.npc_trust[t.id] = 0.95
@@ -271,7 +274,7 @@ func _batch4_decisions() -> void:
 			replies.append(Mind.answer_night(g.w, g.w.living_good()[0], 2))
 			g.w.dlog.end_action()
 		_check(replies[0] == replies[1] and _fingerprint(on) == _fingerprint(off), "batch-4 direct report response/state is identical with inspector on/off: " + str(expected))
-		_check(on.w.rng.state == probe.state and off.w.rng.state == probe.state, "95 percent willingness remains the sole draw; old friend/Gossip filters stay removed")
+		_check(on.w.rng.state == probe.state and off.w.rng.state == probe.state, "95 percent willingness remains the sole draw; old friend/Discretion filters stay removed")
 		var rows = on.decision_feed.records.filter(func(e): return e.kind == "direct_night_sightings")
 		_check(rows.size() == 1 and rows[0].details.draw == draw and rows[0].details.threshold == 0.95 and rows[0].result == expected and rows[0].estimate.chance == 0.95, "inspector displays the exact new willingness draw, cutoff, outcome and chance")
 		_check(rows[0].trigger == "ask night" and rows[0].stats.eligible_sightings == 1 and off.decision_feed.records.is_empty(), "new willingness row retains command/input context and stays disabled in control")
@@ -283,7 +286,7 @@ func _batch4_decisions() -> void:
 		var before_rng = on.w.rng.state
 		for g in [on, off]:
 			var n = g.w.living_good()[0]
-			n.traits.gossip = 0.6 if eligible else 0.1
+			n.traits.discretion = 0.4 if eligible else 0.9
 			n.traits.confidence = 0.6 if eligible else 0.1
 			n.told_to = {}
 			var lines: Array = []
@@ -292,7 +295,7 @@ func _batch4_decisions() -> void:
 			replies.append({"lines": lines, "facts": facts})
 		_check(replies[0] == replies[1] and _fingerprint(on) == _fingerprint(off) and on.w.rng.state == before_rng, "volunteering threshold and facts preserve on/off parity without RNG: " + str(eligible))
 		var row: Dictionary = on.decision_feed.records.filter(func(e): return e.kind == "volunteer_night_sightings")[0]
-		_check(row.result == eligible and row.estimate.type == "deterministic" and row.stats.gossip == (0.6 if eligible else 0.1) and row.details.threshold == 1.2, "inspector shows raw volunteering stats and threshold without inventing a probability")
+		_check(row.result == eligible and row.estimate.type == "deterministic" and row.stats.discretion == (0.4 if eligible else 0.9) and row.details.threshold == 1.2, "inspector shows raw volunteering stats and threshold without inventing a probability")
 
 	# Refusing whereabouts can expose an off-home sighting only through the
 	# existing privacy-slip draw; capture must show that exact sample too.
@@ -312,7 +315,7 @@ func _batch4_decisions() -> void:
 			n.claim_public = false
 			n.info_log = []
 			n.secret_mod = ""
-			n.traits.gossip = 1.0
+			n.traits.discretion = 0.0
 			n.traits.confidence = 0.0
 			n.traits.privacy = 1.0
 			n.traits.composure = 0.0

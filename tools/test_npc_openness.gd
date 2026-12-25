@@ -48,7 +48,7 @@ func _items_per_chat() -> void:
 		var b = w.living_good()[1]
 		a.npc_trust[b.id] = bond
 		b.npc_trust[a.id] = bond
-		a.traits["gossip"] = 1.0
+		a.traits.discretion = 0.0
 		a.traits["privacy"] = 0.0
 		# Only the sightings below are on offer: a gift reading of its own (a Surveyor's, say)
 		# would be passed on as well.
@@ -112,6 +112,42 @@ func _late_relay_at_meeting() -> void:
 	var again: Array = []
 	MindMeeting._late_relay(w, n, again, [])
 	_check(again.is_empty(), "told once")
+	# A second soul the dead told the same reading: it agrees rather than repeating it (Michael, Dec 21;
+	# playtest 35941, B3). Set up as the first teller above; a third, told a different reading, tells it.
+	var second = goods[4]
+	second.known_claims[dead.id] = {"role": "seer", "readings": [entry.duplicate(true)], "via": dead.id, "first_claimed_day": 0}
+	second.npc_trust[dead.id] = 1.0
+	second.traits["privacy"] = 0.0
+	# The scoped draw to speak is fixed (#1016; Codex on #1218): one invocation, no retries.
+	w.decision_draw_override = func(_day, _phase, _who, topic, _target, _event, draw, _size):
+		return 0.0 if topic == "late_relay" else draw
+	var l2: Array = []
+	var f2: Array = []
+	MindMeeting._late_relay(w, second, l2, f2)
+	_check(not l2.is_empty() and str(l2[0].get("statement", "")) == "They told me the same thing." or (not l2.is_empty() and str(l2[0].get("key", "")) == "meeting_late_relay_same"), "a second teller of the same reading agrees: %s" % (str(l2[0].get("statement", "")) if not l2.is_empty() else "(nothing)"))
+	_check(not f2.is_empty() and "told them the same" in str(f2[0].get("text", "")) and f2[0].get("via", "") == second.id, "its card says the same reading, via the second teller")
+	var third = goods[5]
+	var other_entry: Dictionary = entry.duplicate(true)
+	other_entry["data"] = {"pair": [goods[2].id, goods[3].id], "yes": true}
+	other_entry["text"] = "I learned that one of them is the Demon."
+	third.known_claims[dead.id] = {"role": "seer", "readings": [other_entry], "via": dead.id, "first_claimed_day": 0}
+	third.npc_trust[dead.id] = 1.0
+	third.traits["privacy"] = 0.0
+	var l3: Array = []
+	var f3: Array = []
+	MindMeeting._late_relay(w, third, l3, f3)
+	_check(not l3.is_empty() and "Before" in str(l3[0].get("statement", "")), "told a different reading, it tells it in full")
+	# At a later meeting, "They told me the same thing" would answer whoever spoke last, so the same reading
+	# is told in full again (Michael, Dec 22; playtest 32927, where Hollis said it a day after Agnes).
+	w.open_meeting()
+	var fourth = goods[6]
+	fourth.known_claims[dead.id] = {"role": "seer", "readings": [entry.duplicate(true)], "via": dead.id, "first_claimed_day": 0}
+	fourth.npc_trust[dead.id] = 1.0
+	fourth.traits["privacy"] = 0.0
+	var l4: Array = []
+	var f4: Array = []
+	MindMeeting._late_relay(w, fourth, l4, f4)
+	_check(not l4.is_empty() and "Before" in str(l4[0].get("statement", "")), "at a later meeting, the same reading is told in full: %s" % (str(l4[0].get("statement", "")) if not l4.is_empty() else "(nothing)"))
 
 func _no_self_agreement() -> void:
 	var g = _game()

@@ -92,21 +92,12 @@ func _readings() -> void:
 		board.nodes[root].conclusion.target = "hollis"
 		var id: String = Live.Evidence.normalize_card(g.board[number - 1]).id
 		board.connect_cards("e:" + id, root)
-		var original = Ghost.live(Live.snapshot(g, board.compile(root)))
-		check(board.add_modifier("e:" + id, "unlikely") == "", "unlikely available on every Surveyor count")
+		check(board.add_modifier("e:" + id, "unlikely") != "" and board.compile(root).reading_challenges.is_empty(), "no count can be called unlikely (removed, Michael, Dec 22)")
+		check(board.add_modifier("e:" + id, "misled") == "", "a count can be called mistaken")
 		var modifier: String = board.selected
 		var value = board.compile(root)
-		check(value.cards == [id] and value.reading_challenges[id].mode == "unlikely", "attached modifier preserves a single original")
-		var preview = Ghost.live(Live.snapshot(g, value))
-		check(preview.ready, "live challenge preview supported")
-		var finding: Dictionary = preview.proposal.reading_challenges[0]
-		check(finding.supported == (number == count1), "rare and ordinary counts receive different challenge assessments")
-		check(finding.multiplier < 1 if number == count1 else finding.multiplier == 1, "only grounded challenge discounts the report")
-		if number == count1:
-			check(finding.fraction > 0 and finding.fraction < 0.05, "rare result is possible, not proof of error")
-		else:
-			check(preview.proposal.effects == original.proposal.effects, "unsupported challenge adds no numeric effect")
-		board.add_modifier("e:" + id, "misled")
+		check(value.cards == [id] and value.reading_challenges[id].mode == "misled", "attached modifier preserves a single original")
+		check(Ghost.live(Live.snapshot(g, value)).ready, "live challenge preview supported")
 		var unsupported = Ghost.live(Live.snapshot(g, board.compile(root)))
 		check(unsupported.proposal.reading_challenges[0].multiplier == 1, "bare Misled modifier supplies no free discount")
 		board.add_modifier("e:" + id, "lying")
@@ -225,22 +216,21 @@ func _ui() -> void:
 	editor.add_evidence(number)
 	var evidence: String = editor.board.selected
 	editor._context(evidence)
-	check(not editor.context_menu.is_item_disabled(editor.context_menu.get_item_index(202)), "ordinary Surveyor offers Unlikely without a menu spoiler")
+	check(not editor.context_menu.is_item_disabled(editor.context_menu.get_item_index(200)) and editor.context_menu.get_item_index(202) < 0, "a reading offers Mistaken, and no Unlikely call")
 	editor.context_menu.hide()
 	editor._context_action(200)
 	var modifier: String = editor.board.selected
 	check(editor.board.nodes[modifier].kind == "modifier" and editor.board.nodes[modifier].mode == "misled", "actual context action attaches Misled card")
 	editor.board.connect_cards(modifier, premise)
-	editor._open_answer(modifier)
-	var selectors: Array = editor.case_box.find_children("*", "OptionButton", true, false)
-	check(selectors.size() == 1, "modifier inspection offers one explanation selector")
-	selectors[0].item_selected.emit(1)
-	check(editor.board.nodes[modifier].mode == "lying", "actual answer signal changes the proposed cause")
-	editor.answer_window.hide()
+	# The card's own chips change the call, and each sets the one it names.
+	for pick in ["lying", "impaired", "delusional"]:
+		LiveWorkshopFields.set_evidence_field(editor, modifier, "mode:" + pick)
+		check(editor.board.nodes[modifier].mode == pick, "the card's chip sets %s (got %s)" % [pick, editor.board.nodes[modifier].mode])
+	LiveWorkshopFields.set_evidence_field(editor, modifier, "mode:lying")
 	editor.board.selected = premise
 	var filed: int = editor._file()
 	check(filed > 0 and g.board[filed - 1].workshop_case.reading_challenges.size() == 1, "UI filing retains modifier semantics")
-	check(editor.status.text.contains(str(number)), "filing feedback lists included originals")
+	check(number in Live.supports(g, g.board[filed - 1].workshop_case).numbers and editor.status.text.contains("#%d" % filed), "the filed case holds the original, and the note gives its number")
 	editor.refresh()
 	check(editor.board.nodes.has(modifier), "live refresh retains attached modifier")
 	editor._context(modifier)
@@ -278,7 +268,7 @@ func _ownership() -> void:
 	var filed = Live.file(g, board.compile(root_id))
 	GamePresentation._evaluate_deduction(g, n, g.board[filed - 1], 1.0)
 	var initial: Dictionary = n.workshop_state.requested.duplicate(true)
-	board.add_modifier("e:" + id, "unlikely")
+	board.add_modifier("e:" + id, "misled")
 	var modifier: String = board.selected
 	filed = Live.file(g, board.compile(root_id), filed)
 	check(n.workshop_state.requested == initial, "editing and filing alone do not change live challenge effects")

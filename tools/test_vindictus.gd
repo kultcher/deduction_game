@@ -1,0 +1,211 @@
+## The Vindictus (placeholder name; Michael, Dec 24): a Demon that kills as the base one does, and on a night
+## after a Minion's hanging nobody can be seen out. Checks, on real hangings and nights:
+##   - dark: no glimpse, no face met, no neighbour seen staying in, nothing for the player's lookout, and a
+##     Night Watch that sees nobody; the kill and its trace as usual, and the Lamplighter's count true;
+##   - not dark: a good soul's hanging, one the curse turned, or another Demon on the script;
+##   - a Marked soul's hanging brings it at the Storyteller's rate, and evil isn't told;
+##   - evil makes up no sighting of a night it knows was dark.
+##   godot --headless --path . --script res://tools/test_vindictus.gd
+extends SceneTree
+
+const C = preload("res://sim/content.gd")
+const Evil = preload("res://sim/evil.gd")
+const ScriptDef = preload("res://sim/script_def.gd")
+const Tuning = preload("res://sim/tuning.gd")
+const FixtureSeeds = preload("res://tools/fixture_seeds.gd")
+
+var checks := 0
+var fails := 0
+
+func check(ok: bool, label: String) -> void:
+	checks += 1
+	print(("PASS " if ok else "FAIL ") + label)
+	if not ok:
+		fails += 1
+
+func _init() -> void:
+	_dark()
+	_not_dark()
+	_marked()
+	_scion()
+	print("Vindictus: %d checks, %d failures" % [checks, fails])
+	quit(1 if fails else 0)
+
+## Nightfall on day 2 of a ten-person deal with this Demon, a good Night Watch, a good Lamplighter and two Minions.
+func _deal(demon: String = "vindictus") -> Dictionary:
+	var script := func():
+		var sc = ScriptDef.default_script()
+		sc.demons = [demon]
+		sc.forced = ["nightwatch", "lamplighter", "poisoner"]
+		return sc
+	var f: Dictionary = FixtureSeeds.search_deal(func(g):
+		var w = g.w
+		var nw = w.living_with_role("nightwatch")
+		var la = w.living_with_role("lamplighter")
+		var mins: Array = w.evil_team().filter(func(m): return m.id != w.demon_id)
+		if nw == null or la == null or nw.secret_mod == "delusional" or la.secret_mod == "delusional" or mins.size() < 2 or w.living_with_role("sexton") != null:
+			return {}
+		# The Minion to hang: not the Poisoner, whose walk is one to be seen, nor a Revenant or a Scion.
+		for m in mins:
+			if m.role in ["changeling", "maniac"]:
+				return {"nw": nw, "la": la, "minion": m}
+		return {}, 10, FixtureSeeds.SEEDS_FROM, 400, script)
+	if f.is_empty():
+		check(false, "a deal with a %s, a watch, a Lamplighter and a Minion to hang" % demon)
+		return {}
+	f["w"] = f.g.w
+	f.w.day = 2
+	f.w.phase = C.EVENING
+	return f
+
+func _night_beliefs(w) -> Array:
+	var out: Array = []
+	for m in w.npcs:
+		out.append_array(m.beliefs.filter(func(b): return int(b.get("day", -1)) == 2 and int(b.get("phase", -1)) == C.NIGHT and str(b.get("kind", "")) in ["saw", "stayed_in", "own_face"]))
+	return out
+
+func _reading(n) -> Dictionary:
+	for e in n.info_log:
+		if str(e.get("role", "")) == n.role and int(e.get("day", -1)) == 2:
+			return e
+	return {}
+
+func _dark() -> void:
+	var f: Dictionary = _deal()
+	if f.is_empty():
+		return
+	var w = f.w
+	check(w.demon().role == "vindictus" and C.is_demon("vindictus") and not C.is_day_demon("vindictus"), "the Vindictus is dealt as the Demon, and walks")
+	w.execute(f.minion.id, {"by": "player"})
+	w.player_vigil = w.demon().home_block   # watching the Demon's own door
+	var alive: int = w.living().size()
+	w.resolve_night()
+	check(w.is_dark(2) and not bool(w.dark_nights[2].marked), "a Minion hanged that day: the night is dark")
+	check(w.night_walkers.any(func(wk): return wk.id == w.demon_id), "the Demon walked")
+	check(_night_beliefs(w).is_empty(), "nobody saw anyone, or anyone stay in (%s)" % str(_night_beliefs(w)))
+	check(w.player_vigil_seen.is_empty(), "nor did the player's lookout")
+	var watch: Dictionary = _reading(f.nw)
+	check(watch.is_empty() or f.nw.gift_broken() or (watch.data.seen.is_empty() and "I saw nobody" in str(watch.text)), "the Night Watch saw nobody (%s)" % str(watch.get("text", "")))
+	var lamp: Dictionary = _reading(f.la)
+	var out: int = w.night_walkers.filter(func(wk): return wk.id != f.la.id).size()
+	check(lamp.is_empty() or f.la.gift_broken() or (int(lamp.data.count) == out and out > 0), "the Lamplighter still counts who's out (%s, %d out)" % [str(lamp.get("data", {})), out])
+	check(w.living().size() == alive - 1 or w.dlog.entries.any(func(e): return e.type == "kill_failed" and int(e.day) == 2), "and the kill went ahead")
+	# Evil keeps to it.
+	check(Evil.knows_dark(w, 2), "evil knows: it was its own Minion")
+	w.day = 3
+	w.phase = C.MORNING
+	Evil.plan_daily_frame(w)
+	check(w.evil_plan["planter_sighting"].is_empty(), "so it plants no sighting of that night")
+	check(w.evil_team().filter(func(m): return m.alive).all(func(m): return Evil.fake_night_sighting(w, m, 2) == null), "and makes none up when asked")
+	# The other ways it could make one up (the stand-in review of #1409), each draw set to yes. Injected: a frame to
+	# aim at, and an outing it can't explain on a script with a Changeling that's dead.
+	w.decision_draw_override = func(_d, _p, _who, _topic, _target, _event, _draw, _n): return 0.0
+	var teller = w.evil_team().filter(func(m): return m.alive)[0]
+	var OwnFace = load("res://sim/own_face.gd")
+	var was_role: String = teller.claimed_role
+	teller.claimed_role = "seer"
+	teller.history[w.time_key(2, C.NIGHT)] = "night:docks"
+	if not "changeling" in w.case_script.minions:
+		w.case_script.minions.append("changeling")
+	for m in w.npcs:
+		if m.role == "changeling":
+			m.alive = false
+			m.death_day = 2
+			m.death_cause = "executed"
+	var frame: String = load("res://sim/evil_frames.gd").plant_target(w, true)
+	var late := func() -> Dictionary: return Evil._fake_dead_reading(w, teller, f.minion, "nightwatch", frame, 2, true)
+	check(Evil.fake_gossip(w, teller) == null and not OwnFace.fake_pays(w, teller, 2) and late.call().is_empty(), "nor by a tavern rumour, its own face met, or a dead Night Watch's word")
+	var dark: Dictionary = w.dark_nights
+	w.dark_nights = {}
+	check(Evil.fake_gossip(w, teller) != null and OwnFace.fake_pays(w, teller, 2) and not late.call().is_empty(), "all three of which it could on another night")
+	w.dark_nights = dark
+	w.decision_draw_override = Callable()
+	teller.claimed_role = was_role
+	w.day = 2
+	w.phase = C.NIGHT
+	var walk: Dictionary = w.night_walkers.filter(func(wk): return wk.id == w.demon_id)[0]
+	check(w._evil_faces_on(walk.block).is_empty(), "and it doesn't take a watch's empty list for a wrong one")
+	w.dark_nights = {}
+	check(w.demon_id in w._evil_faces_on(walk.block), "where on another night it would look for its Demon")
+	w.dark_nights = dark
+	var e = w.evil_team().filter(func(m): return m.alive)[0]
+	var bluff: Dictionary = C.role_def("nightwatch").generate_bluff_reading(w, e, w.evil_plan, str(w.evil_plan.get("scapegoat", "")), null, [])
+	check(bluff.entry.data.seen.is_empty(), "a Night Watch bluff says it saw nobody (%s)" % str(bluff.entry.text))
+
+func _not_dark() -> void:
+	var f: Dictionary = _deal()
+	if f.is_empty():
+		return
+	var w = f.w
+	var good = w.living_good().filter(func(m): return m != f.nw and m != f.la and m.secret_mod == "" and not m.role in ["martyr", "veteran"])[0]
+	w.execute(good.id, {"by": "player"})
+	w.resolve_night()
+	check(not w.is_dark(2), "a good soul hanged: an ordinary night")
+	check(w.visible_walkers().size() == w.night_walkers.size() and not w.night_walkers.is_empty(), "whose walkers can be seen")
+	var t: Dictionary = _deal()
+	var turned = t.w.living_good().filter(func(m): return m != t.nw and m != t.la and m.secret_mod == "" and not m.role in ["martyr", "veteran"])[0]
+	t.w.turn_evil(turned, "test")   # as the Revenant's curse does
+	t.w.execute(turned.id, {"by": "player"})
+	check(C.role_def("vindictus").dark_tonight(t.w, t.w.demon()).is_empty(), "nor does one the curse turned count as a Minion")
+	var o: Dictionary = _deal("demon")
+	o.w.execute(o.minion.id, {"by": "player"})
+	o.w.resolve_night()
+	check(o.w.dark_nights.is_empty(), "with the base Demon, a hanged Minion changes nothing")
+
+## Seneschal's small calls (Dec 24): a Scion, before and after it rises, the Demon's own hanging, and the bell.
+func _scion() -> void:
+	var script := func():
+		var sc = ScriptDef.default_script()
+		sc.demons = ["vindictus"]
+		sc.forced = ["scion", "sexton"]
+		return sc
+	var find := func(g):
+		var sc = g.w.living_with_role("scion")
+		var sx = g.w.living_with_role("sexton")
+		return {} if sc == null or sx == null else {"scion": sc}
+	var f: Dictionary = FixtureSeeds.search_deal(find, 10, FixtureSeeds.SEEDS_FROM, 400, script)
+	if f.is_empty():
+		check(false, "a deal with a Scion and a Sexton")
+		return
+	var w = f.g.w
+	w.day = 2
+	w.phase = C.EVENING
+	w.execute(f.scion.id, {"by": "player"})
+	w.sexton_suppression_night = 2   # as the bell tolled tonight leaves it
+	w._settle_dark()
+	check(w.is_dark(2), "a hanged Scion counts as a Minion, and the bell doesn't stop the dark")
+	f = FixtureSeeds.search_deal(find, 10, FixtureSeeds.SEEDS_FROM, 400, script)
+	w = f.g.w
+	w.day = 2
+	w.phase = C.EVENING
+	w.execute(w.demon_id, {"by": "player"})
+	check(w.demon_id == f.scion.id and f.scion.role == "vindictus" and f.scion.alive, "the Demon hanged, the Scion rises as the Vindictus")
+	w._settle_dark()
+	check(not w.is_dark(2), "and the Demon's hanging brings no dark")
+	w.day = 3
+	check(C.role_def("vindictus").dark_tonight(w, w.demon()).is_empty(), "nor does it the night after")
+	var other: Array = w.evil_team().filter(func(m): return m.alive and m.id != w.demon_id and C.is_minion(m.role))
+	check(not other.is_empty(), "another Minion lives")
+	if not other.is_empty():
+		w.phase = C.EVENING
+		w.execute(other[0].id, {"by": "player"})
+		w._settle_dark()
+		check(w.is_dark(3), "and the risen Scion's own nights go dark, once a Minion hangs")
+
+func _marked() -> void:
+	var f: Dictionary = _deal()
+	if f.is_empty():
+		return
+	var w = f.w
+	var mk = w.living_good().filter(func(m): return m != f.nw and m != f.la and not m.role in ["martyr", "veteran"])[0]
+	mk.secret_mod = "marked"   # injected: the deal has one burden, and not always this one
+	w.execute(mk.id, {"by": "player"})
+	w.storyteller.lean = "neutral"
+	var n: int = 0
+	for i in 400:
+		var d: Dictionary = C.role_def("vindictus").dark_tonight(w, w.demon())
+		n += int(not d.is_empty() and bool(d.marked))
+	# 65% of 400, three standard deviations either way.
+	check(absf(n / 400.0 - Tuning.Setup.MARKED_CHECK_CHANCE) < 0.075, "a Marked soul's hanging brings the dark at the Storyteller's neutral rate (%.2f)" % (n / 400.0))
+	w.dark_nights[2] = {"hanged": mk.id, "marked": true}
+	check(w.is_dark(2) and not Evil.knows_dark(w, 2), "and evil isn't told")

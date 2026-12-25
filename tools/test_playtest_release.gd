@@ -44,7 +44,8 @@ func _run() -> void:
 	var title = scene.title_screen
 	check(title != null and not title.visible, "the title screen is built and stays hidden headless")
 	var names: Array = title.buttons.get_children().map(func(b): return b.text)
-	check(names == ["New case", "How to play", "Tutorial", "Settings", "Quit"], "it offers New case / How to play / Tutorial / Settings / Quit (%s)" % ", ".join(PackedStringArray(names)))
+	# Credits joined the list before Quit (release readiness, Dec 19).
+	check(names == ["New case", "How to play", "Tutorial", "Past cases", "Settings", "Credits", "Quit"], "it offers New case / How to play / Tutorial / Past cases / Settings / Credits / Quit (%s)" % ", ".join(PackedStringArray(names)))
 	check(title.logo.texture != null, "the logo is loaded")
 	var vig = title.get_node_or_null("Vignette")
 	check(vig != null and vig.texture != null and title.BG_EDGE.get_luminance() < 0.05 and title.BG_EDGE.r > title.BG_EDGE.b,
@@ -111,6 +112,35 @@ func _run() -> void:
 	g = scene.g   # a fresh case after the trip to the title
 	g.log_dir = "user://test_logs"
 
+	# Replay tutorial, from the Diabologue (Michael, Dec 21; maintenance report A-H1).
+	scene.open_field_manual()
+	await _frames()
+	scene.get_node("FieldManual").find_child("ReplayTutorial", true, false).pressed.emit()
+	await _frames()
+	var replay_ask = scene.get_node_or_null("QuitConfirm")
+	check(replay_ask != null and replay_ask.visible and scene.g == g and scene.tutorial == null, "mid-case, Replay tutorial asks before the case is lost")
+	if replay_ask != null:
+		check(replay_ask.find_children("*", "Label", true, false)[0].text == "Start the tutorial? This case isn't saved.", "it says the case isn't saved")
+		replay_ask.hide()   # Stay
+		await _frames()
+		check(scene.g == g and scene.tutorial == null, "Stay keeps the case")
+	scene._replay_tutorial()
+	await _frames()
+	scene.get_node("QuitConfirm").find_child("Quit", true, false).pressed.emit()
+	await _frames()
+	check(scene.tutorial != null and scene.g != g, "saying yes starts the tutorial")
+	scene.show_main_menu()
+	await _frames()
+	check(title.visible and scene.tutorial == null, "back at the title")
+	scene._replay_tutorial()
+	await _frames()
+	check(not title.visible and scene.tutorial != null and scene.get_node_or_null("QuitConfirm") == null, "from the title, it closes the title and starts without asking")
+	scene._end_tutorial()
+	scene._new_case()
+	await _frames()
+	g = scene.g
+	g.log_dir = "user://test_logs"
+
 	# The More menu.
 	var mp: PopupMenu = scene.more_popup
 	var items: Array = []
@@ -118,7 +148,10 @@ func _run() -> void:
 		items.append(mp.get_item_text(i))
 	check("Settings…" in items and "Save my case log" in items and "Diabologue" in items,
 		"More offers Settings, Save my case log and the Diabologue")
-	check(("Write dev log" in items) == not GameSettings.release_ui(), "the dev log entry shows only in a debug build")
+	check(not ("Write dev log" in items) and not ("Case Workshop" in items) and not ("Replay tutorial" in items) and not ("Reduced motion" in items),
+		"More no longer offers the dev log, the Workshop, the tutorial or reduced motion (Michael, Dec 20)")
+	check(mp.get_meta("column_footnote", "") == GameSettings.version_label() and not (GameSettings.version_label() in items) if GameSettings.version_label() != "" else true,
+		"the build is a footnote, not an entry")
 	check(scene.debug_check.visible == not GameSettings.release_ui(), "so does the Debug toggle")
 	check(scene.input.is_visible_in_tree() == not GameSettings.release_ui(), "and the command line")
 
@@ -173,6 +206,16 @@ func _run() -> void:
 	GameSettings.set_ui_scale(0.90, root)
 	check(GameSettings.resolution_key() == "1280x800" and GameSettings.resolution_size() == Vector2i(1280, 800), "chosen resolution persists in settings")
 	check(is_equal_approx(GameSettings.ui_scale(), 0.90) and is_equal_approx(root.content_scale_factor, 0.90), "UI scale persists and applies to the window")
+	# A first run on a short screen starts at 125%, until the player picks a scale (Michael, Dec 19).
+	check(GameSettings.default_ui_scale(800) == 1.25 and GameSettings.default_ui_scale(720) == 1.25 and GameSettings.default_ui_scale(801) == 1.0 and GameSettings.default_ui_scale(1080) == 1.0,
+		"the default UI scale is 125% on a screen 800 px tall or less, else 100%")
+	if FileAccess.file_exists(test_cfg):
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(test_cfg))
+	GameSettings._test_screen_height = 800
+	check(is_equal_approx(GameSettings.ui_scale(), 1.25), "a first run on a 1280x800 screen (the Steam Deck) starts at 125%")
+	GameSettings.set_ui_scale(1.0, root)
+	check(is_equal_approx(GameSettings.ui_scale(), 1.0), "and a scale the player picks is kept")
+	GameSettings._test_screen_height = 0
 	root.content_scale_factor = prev_scale
 	GameSettings._test_settings_path = ""
 	if FileAccess.file_exists(test_cfg):
@@ -182,8 +225,8 @@ func _run() -> void:
 	var was: bool = scene.reduced_motion
 	panel.hide()
 	scene._set_reduced_motion(not was)
-	check(scene.reduced_motion != was and scene.map.reduced_motion != was and mp.is_item_checked(mp.get_item_index(scene.MoreItem.REDUCED_MOTION)) != was,
-		"reduced motion reaches the map and the More menu's tick")
+	check(scene.reduced_motion != was and scene.map.reduced_motion != was and scene.headlines.reduced_motion != was,
+		"reduced motion reaches the map and the headlines")
 	scene._set_reduced_motion(was)
 	check(motion != null, "the reduced-motion box is there")
 
@@ -275,7 +318,7 @@ func _run() -> void:
 	var vl: String = GameSettings.version_label()
 	var sha: String = preload("res://sim/build_info.gd").short_commit()
 	check(vl.begins_with("Playtest build 0.1") and (sha == "" or vl.ends_with("(%s)" % sha)), "the version label names the build (%s)" % vl)
-	check(title.version_label.text == vl and items.has(vl), "on the title screen and in More")
+	check(title.version_label.text == vl and mp.get_meta("column_footnote", "") == vl, "on the title screen, and as More's footnote (Michael, Dec 20)")
 
 	# Plaque menus size each entry to its text (Michael, Nov 29: "7 townsfolk (5 gifts" was cut).
 	var cm = preload("res://ui/column_menus.gd")

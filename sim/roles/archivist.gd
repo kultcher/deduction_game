@@ -93,7 +93,10 @@ func fake_medium_reading(w, _n, dd, s: String, _sg, _d, _goods: Array, other: Ca
 		return {}
 	var C = content()
 	var pair2: Array = w.shuffled([s, o4.id])
-	var mr: String = w.pick(w.case_script.minions.filter(func(x): return x != "breathstealer" or w.living_with_role("breathstealer") != null))
+	# Never the Revenant while evil pushes its own Revenant as the Minion frame: named, the town fears its
+	# curse and won't hang it (Michael, Dec 18, Q1).
+	var no_rv: bool = load("res://sim/evil_frames.gd").revenant_frame(w) != ""
+	var mr: String = w.pick(w.case_script.minions.filter(func(x): return (x != "breathstealer" or w.living_with_role("breathstealer") != null) and not (no_rv and x == "revenant")))
 	e["data"] = {"pair": pair2, "role": mr}
 	e["text"] = "I learned that one of %s is the %s" % [w._names(pair2), C.role_name(mr)]
 	return {"entry": e, "why": "made up a reading from the late Archivist %s naming %s, evil's scapegoat, as a Minion" % [dd.id, s], "frames": true}

@@ -7,7 +7,8 @@ const UITheme = preload("res://ui/theme.gd")
 
 const EXPRESSIONS = ["neutral", "warm", "harsh", "concerned", "sorrowful"]
 ## Temporarily disconnected (Michael, Dec 8): expression cues still arrive, but every VN
-## portrait stays on its neutral face until this is switched back on.
+## portrait stays on its neutral face until this is switched back on. The paper puppets in the
+## conversation view do show them, by moving their own pieces (Michael, Dec 24).
 const EXPRESSION_SWITCHING_ENABLED = false
 const CONSTANCE_EXPRESSIONS = {
 	"warm": "res://assets/art/portrait_expression_poc/constance-warm-v1.png",
@@ -22,6 +23,14 @@ const CONSTANCE_EXPRESSIONS = {
 ## temporarily disconnected above. The older neutral faces were deleted on Dec 6 (Michael:
 ## "delete the unused portraits").
 const PAPER_DIR = "res://assets/art/portraits_paper/%s.webp"
+
+
+## The head and shoulders at full size, for a scene that shows one large: the same picture as
+## art/portraits/, which is only 440 px tall (tools/art/small_portraits.py makes both).
+const LARGE_DIR = "res://assets/art/portraits_large/%s.webp"
+
+static func large(id: String) -> Texture2D:
+	return load(LARGE_DIR % id) if ResourceLoader.exists(LARGE_DIR % id) else UITheme.tex("art/portraits/" + id)
 
 
 ## The portrait for `id` wearing `expression` (falls back to neutral, then the small portrait).

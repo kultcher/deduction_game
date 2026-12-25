@@ -3,25 +3,21 @@
 ## card. Split from ui/live_case_workshop.gd (Tier 2, Nov 20); each takes the editor as `m`.
 extends RefCounted
 
+const ColumnMenus = preload("res://ui/column_menus.gd")
 const Live = preload("res://game/workshop_canvas.gd")
 
 # ------------------------------------------------------------ premises on the card
 
-## Add a premise. Blank unless a claim type was preselected (scripted callers).
+## A blank premise to fill in: the open tab's if nothing's been done with it, or a new tab's (one case to a tab;
+## Michael, Dec 23). Filled in when a claim type was preselected (scripted callers).
 static func add_premise(m) -> void:
-	if m.board.nodes.values().filter(func(n): return n.kind == "premise").size() >= 12:
-		m.status.text = "A case board holds up to twelve premises."
-		return
-	var at: Vector2 = (m.canvas.size / 2.0 - m.canvas.pan) / m.canvas.zoom - Vector2(150, 110)
+	if not m.board.nodes.has(m.case_root) or not preload("res://ui/workshop_undo.gd")._blank(m.board, m.case_root):
+		m.tabs.new_tab()
+	m.board.selected = m.case_root
 	if m.premise_type.selected >= 0:
 		var people: Array = m.session.scenario.public_view.people
-		var target: String = people[maxi(m.premise_person.selected, 0)].id
-		m.board.selected = m.board.add_premise(target, (m.premise_types() + ["support"])[m.premise_type.selected], at)
-		if not m.board.nodes[m.board.selected].conclusion.is_empty():
-			m.case_root = m.board.selected
-	else:
-		m.board.selected = m.board.add_blank_premise(at)
-	m._session_changed()
+		set_premise_field(m, m.case_root, "person", people[maxi(m.premise_person.selected, 0)].id)
+		set_premise_field(m, m.case_root, "type", (m.premise_types() + ["support"])[m.premise_type.selected])
 
 ## Choose one field of a premise: "person", "type", "role", "mod", "report", "epoch".
 static func set_premise_field(m, id: String, field: String, value) -> void:
@@ -43,14 +39,14 @@ static func set_premise_field(m, id: String, field: String, value) -> void:
 		elif type != "" and pick.has("target"):
 			node.erase("draft")
 			node.erase("pick")
-			node.conclusion = {"type": type, "target": pick.get("target", m.board._default_target()), "at": m.board.view.alignment_epoch}
+			node.conclusion = m.board.new_conclusion(type, pick.get("target", m.board._default_target()), m.board.view.alignment_epoch)
 			default_detail(m, node)
 			m.case_root = id
 	elif field == "type" and value == "support":
 		node.conclusion = {}
 	elif field == "type":
 		var target: String = node.conclusion.get("target", m.board._default_target())
-		node.conclusion = {"type": value, "target": target, "at": node.conclusion.get("at", m.board.view.alignment_epoch) if value in m.EPOCH_TYPES else m.board.view.alignment_epoch}
+		node.conclusion = m.board.new_conclusion(value, target, node.conclusion.get("at", m.board.view.alignment_epoch) if value in m.EPOCH_TYPES else m.board.view.alignment_epoch)
 		default_detail(m, node)
 		m.case_root = id
 	elif field == "person":
@@ -72,31 +68,27 @@ static func set_premise_field(m, id: String, field: String, value) -> void:
 static func prefill_premise(m, target: String, type: String = "evil") -> String:
 	if m.board == null:
 		return ""
-	for id in m.board.nodes:
-		var node: Dictionary = m.board.nodes[id]
-		# The same claim about the same alignment: after a curse, a premise about someone's
-		# original alignment isn't the one to reuse (Codex, #370).
-		var c: Dictionary = node.get("conclusion", {})
-		if node.kind == "premise" and str(c.get("type", "")) == type and str(c.get("target", "")) == target \
-				and (not (type in m.EPOCH_TYPES) or str(c.get("at", m.board.view.alignment_epoch)) == str(m.board.view.alignment_epoch)):
-			m.board.selected = id
-			m.case_root = id
-			m.canvas.centre_on([id])
-			m._edit()
-			return id
-	var blank: String = ""
-	for id in m.board.nodes:
-		var node: Dictionary = m.board.nodes[id]
-		if node.kind == "premise" and node.get("draft", false) and node.get("pick", {}).is_empty():
-			blank = id
-			break
-	if blank == "":
-		var at: Vector2 = (m.canvas.size / 2.0 - m.canvas.pan) / m.canvas.zoom - Vector2(150, 110)
-		blank = m.board.add_blank_premise(at)
+	# The same claim about the same alignment: after a curse, a premise about someone's original alignment
+	# isn't the one to reuse (Codex, #370).
+	var found: int = m.tabs.find_claim(target, type, str(m.board.view.alignment_epoch) if type in m.EPOCH_TYPES else "")
+	if found >= 0:
+		m.tabs.show_tab(found)
+		m.board.selected = m.case_root
+		m.canvas.centre_on([m.case_root])
+		m._edit()
+		return m.case_root
+	if not _untouched(m.board.nodes.get(m.case_root, {})):
+		m.tabs.new_tab()
+	var blank: String = m.case_root
+	if not _untouched(m.board.nodes.get(blank, {})):
+		return ""   # a guided step holds the tabs
 	set_premise_field(m, blank, "person", target)
 	set_premise_field(m, blank, "type", type)
 	m.canvas.centre_on([blank])
 	return blank
+
+static func _untouched(node: Dictionary) -> bool:
+	return node.get("draft", false) and node.get("pick", {}).is_empty()
 
 static func default_detail(m, node: Dictionary) -> void:
 	var conclusion: Dictionary = node.conclusion
@@ -108,10 +100,24 @@ static func default_detail(m, node: Dictionary) -> void:
 				conclusion["role"] = claims[0].role if not claims.is_empty() else roles[0]
 		"secret_mod":
 			if not conclusion.has("mod"):
-				conclusion["mod"] = Live.Assess.HIDDEN_BURDENS[0]
+				conclusion["mod"] = _default_burden(m, conclusion) if conclusion.get("holds", false) else Live.Assess.HIDDEN_BURDENS[0]
 		"inconsistent":
 			if not conclusion.has("cause"):
 				conclusion["cause"] = "any"
+
+## The burden a new "holds a Burden" starts on: the one the person has claimed on this canvas, else the script's first.
+static func _default_burden(m, conclusion: Dictionary) -> String:
+	var dealt: Array = m.board.script_burdens()
+	for card in m.board.view.cards:
+		if card.kind == "secret_claim" and str(card.get("subject", "")) == str(conclusion.target) and str(card.get("data", {}).get("secret_kind", "")) in dealt:
+			return str(card.data.secret_kind)
+	return dealt[0] if not dealt.is_empty() else ""
+
+## The premises the type menu offers about `target`: not the ones taken off it (OFF_MENU; Michael,
+## Dec 23), and "was turned" only once a curse has fallen. `current`, the type the premise already
+## holds, stays either way.
+static func types_offered(m, current: String, target: String, cursed: bool) -> Array:
+	return m.premise_types().filter(func(t): return (t == current or (t not in m.OFF_MENU and (t != "turned" or cursed) and (t != "holds" or not m.board.script_burdens().is_empty()))) and m.board.premise_offered(t, target))
 
 static func reports_for(m, person: String) -> Array:
 	return m.board.view.cards.filter(func(card): return card.kind == "report" and card.source == person and not card.has("relay_source") and not card.get("testimony_only", false))
@@ -127,7 +133,7 @@ static func detail_label(m, node: Dictionary) -> Dictionary:
 				"tip": "The gift this premise is about. It judges the person's own declaration; it doesn't assign an unclaimed role."}
 		"secret_mod":
 			return {"field": "mod", "text": m.C.secret_name(conclusion.get("mod", "")), "icon": m.WorkshopSkin.tex("ui/roles/" + conclusion.get("mod", ""), 0.06),
-				"tip": "Which hidden burden you're arguing they hold, unknown even to them."}
+				"tip": "Which burden you're arguing they hold." if conclusion.get("holds", false) else "Which hidden burden you're arguing they hold, unknown even to them."}
 		"inconsistent":
 			return {"field": "cause", "text": m.INCONSISTENT_CAUSE_NAMES.get(conclusion.get("cause", "any"), "Any cause"),
 				"tip": "Link two or more of their readings. The cause decides the blame: a lie raises suspicion of them, poisoning points at whoever was out that night, Delusional clears them."}
@@ -145,6 +151,9 @@ static func detail_label(m, node: Dictionary) -> Dictionary:
 
 static func field_popup(m, id: String, field: String) -> void:
 	var node: Dictionary = m.board.nodes[id]
+	# A click on the field whose menu is open only closes it (ui/column_menus.gd).
+	if ColumnMenus.reopening(m.field_menu, id + "|" + field):
+		return
 	if node.kind == "trace_chain":
 		if field == "sync_trace_chain":
 			m.board.sync_trace_chain(id)
@@ -175,6 +184,7 @@ static func field_popup(m, id: String, field: String) -> void:
 			m.canvas.queue_redraw()
 			m.field_menu.position = Vector2i(m.get_viewport().get_mouse_position())
 			m.field_menu.reset_size()
+			_field_opened(m, id, field)
 			m.field_menu.popup()
 		elif field.begins_with("facet:"):
 			m.board.toggle_profile_facet(id, field.trim_prefix("facet:"))
@@ -208,7 +218,7 @@ static func field_popup(m, id: String, field: String) -> void:
 			# could have risen (CanvasModel.premise_offered; Michael, Nov 19).
 			# A draft holds its person in `pick` until both fields are chosen (Codex on #305).
 			var p_target: String = str(node.get("pick", {}).get("target", "")) if node.get("draft", false) else str(node.get("conclusion", {}).get("target", ""))
-			var types: Array = m.premise_types().filter(func(t): return (t != "turned" or cursed or str(node.get("conclusion", {}).get("type", "")) == "turned") and m.board.premise_offered(t, p_target))
+			var types: Array = types_offered(m, m.board.menu_type(node.get("conclusion", {})), p_target, cursed)
 			for i in range(types.size()):
 				m.field_menu.add_item(m.board.premise_text(types[i], p_target), values.size())
 				var hanged_demon: bool = types[i] == "demon" and m.board.premise_text(types[i], p_target) == m.board.HANGED_DEMON_TEXT
@@ -227,7 +237,7 @@ static func field_popup(m, id: String, field: String) -> void:
 					m.field_menu.add_item(m.C.role_name(role), values.size())
 				values.append(role)
 		"mod":
-			for kind in m.C.SECRET_MOD_LIST:
+			for kind in (m.board.script_burdens() if node.conclusion.get("holds", false) else m.C.SECRET_MOD_LIST):
 				m.field_menu.add_item(m.C.secret_name(kind), values.size())
 				values.append(kind)
 		"cause":
@@ -250,7 +260,13 @@ static func field_popup(m, id: String, field: String) -> void:
 	m.canvas.queue_redraw()
 	m.field_menu.position = Vector2i(m.get_viewport().get_mouse_position())
 	m.field_menu.reset_size()
+	_field_opened(m, id, field)
 	m.field_menu.popup()
+
+static func _field_opened(m, id: String, field: String) -> void:
+	var canvas = m.canvas
+	ColumnMenus.opened(m.field_menu, id + "|" + field, func():
+		return is_instance_valid(canvas) and canvas.fields.get(id, []).any(func(f): return f.field == field and f.rect.has_point(canvas.get_local_mouse_position())))
 
 static func field_chosen(m, index: int) -> void:
 	if m._field_target.is_empty() or index < 0 or index >= m._field_target.values.size():
@@ -262,6 +278,13 @@ static func field_chosen(m, index: int) -> void:
 		return
 	if target.field == "profile_person":
 		m.board.set_profile_person(target.id, target.values[index])
+		m._edit()
+		return
+	if target.field == "there":
+		var asked: Dictionary = m.board.nodes[target.id]
+		var who: String = target.values[index]
+		asked.answers[asked.card] = {"positive": [who], "slots": [who]} if who != "" else {}
+		m.board.selected = target.id
 		m._edit()
 		return
 	if target.field == "why":
@@ -289,18 +312,22 @@ static func set_evidence_field(m, id: String, field: String) -> void:
 	m.board.selected = id
 	if kind == "mode":
 		var passing_on: bool = str(node.get("attribution", "")) == "transmission"
-		if node.kind == "modifier" and not (value == "unlikely" and (card.get("role", "") != "surveyor" or not card.get("data", {}).has("count"))) \
-				and not (passing_on and value not in preload("res://workshop/reading_challenges.gd").TRANSMISSION_MODES):
+		if node.kind == "modifier" and not (passing_on and value not in preload("res://workshop/reading_challenges.gd").TRANSMISSION_MODES):
 			node.mode = value
 			m._edit()
 		return
 	if kind == "side":
-		# A Medium relay's challenged side. The passing-on takes only a lie or a failed gift,
-		# so a mode about the reading itself becomes a lie.
+		# A Medium relay's challenged side. The passing-on takes only a lie or a failed gift; an
+		# honest-mistake call stays one, or leaves nothing chosen (ReadingChallenges.passing_on_mode).
 		if node.kind == "modifier" and card.has("relay_source") and value in preload("res://workshop/reading_challenges.gd").RELAY_ATTRIBUTIONS:
 			node["attribution"] = value
-			if value == "transmission" and node.mode not in preload("res://workshop/reading_challenges.gd").TRANSMISSION_MODES:
-				node.mode = "lying"
+			if value == "transmission":
+				var was: String = str(node.mode)
+				node.mode = preload("res://workshop/reading_challenges.gd").passing_on_mode(m.board.view, card, was)
+				if node.mode == "" and was != "":
+					node["reading_mode"] = was  # the player's call on the reading, if they switch back
+			elif node.mode == "":
+				node.mode = str(node.get("reading_mode", preload("res://workshop/reading_challenges.gd").HONEST))
 			m._edit()
 		return
 	if kind == "why":
@@ -322,16 +349,43 @@ static func reason_menu(m, id: String, card: Dictionary, person: String) -> void
 	var key: String = "%s:%d" % [person, card.get("night", -1)]
 	var options: Array = [["unexplained", ""]]
 	m.field_menu.add_item("? Unexplained", 0)
-	for claim in m.board.view.cards.filter(func(c): return c.kind == "claim" and c.subject == person):
+	# Only the claims that can explain a walk that night: any other left the case ungradable (Quill, Dec 23).
+	var claims: Array = preload("res://game/case_choices.gd").outing_claims(m.board.view, person, int(card.get("night", -1)))
+	for claim in claims.filter(func(c): return c.kind == "claim"):
 		m.field_menu.add_item("Out on their gift: " + m.C.role_name(claim.role) + " claim", options.size())
 		options.append(["gift", claim.id])
 	m.field_menu.add_item("Evil errand", options.size())
 	options.append(["evil", ""])
-	if m.board.view.get("live_activity", false):
-		for claim in m.board.view.cards.filter(func(c): return c.kind == "secret_claim" and c.subject == person and str(c.get("data", {}).get("secret_kind", "")) == "unrequited"):
-			m.field_menu.add_item(UNREQUITED_REASON, options.size())
-			options.append(["secret", claim.id])
+	for claim in claims.filter(func(c): return c.kind == "secret_claim"):
+		m.field_menu.add_item(UNREQUITED_REASON, options.size())
+		options.append(["secret", claim.id])
 	m._field_target = {"id": id, "field": "why", "values": options, "key": key}
+	m.field_menu.position = Vector2i(m.get_viewport().get_mouse_position())
+	m.field_menu.reset_size()
+	m.field_menu.popup()
+
+## Whether card `id` is an Augur's Hot reading: the Demon was there with them. The card has no room
+## for the whole town's faces, so the right-click menu asks.
+static func asks_who_was_there(m, id: String) -> bool:
+	var node: Dictionary = m.board.nodes[id]
+	if node.kind != "evidence":
+		return false
+	var card: Dictionary = m._report(node.card)
+	return card.get("kind", "") == "report" and card.get("role", "") == "augur" and not card.get("unweighable", false) \
+		and card.get("data", {}) is Dictionary and str(card.get("data", {}).get("level", "")) == "hot"
+
+static func there_menu(m, id: String) -> void:
+	var card: Dictionary = m._report(m.board.nodes[id].card)
+	var named: Array = m.board.nodes[id].answers.get(card.id, {}).get("positive", [])
+	m.field_menu.clear()
+	var values: Array = [""]
+	m.field_menu.add_radio_check_item("? No one named", 0)
+	m.field_menu.set_item_checked(0, named.is_empty())
+	for person in m.board.view.people.filter(func(p): return p.id != card.source):
+		m.field_menu.add_radio_check_item(person.name, values.size())
+		m.field_menu.set_item_checked(values.size(), person.id in named)
+		values.append(person.id)
+	m._field_target = {"id": id, "field": "there", "values": values}
 	m.field_menu.position = Vector2i(m.get_viewport().get_mouse_position())
 	m.field_menu.reset_size()
 	m.field_menu.popup()

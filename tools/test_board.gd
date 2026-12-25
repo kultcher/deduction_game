@@ -12,6 +12,7 @@ const UITheme = preload("res://ui/theme.gd")
 const CardList = preload("res://ui/card_list.gd")
 const Mind = preload("res://sim/mind.gd")
 const Psychologist = preload("res://sim/roles/psychologist.gd")
+const BoardView = preload("res://ui/board_view.gd")
 
 var fails = 0
 
@@ -30,6 +31,7 @@ func _init() -> void:
 	_test_state_filters()
 	_test_theme_fallback()
 	_test_private_scope_hook()
+	_test_convo_pairs_share_a_line()
 	print("FAILURES: %d" % fails)
 	quit()
 
@@ -312,6 +314,7 @@ func _test_gossip_upgrade_clears_rumour_flags() -> void:
 		"data": {"pair": [b.id, c.id], "role": "archivist"},
 		"text": "Rumour says the Clerk saw the Archivist among %s and %s." % [b.name, c.name],
 	})
+	_check("tavern_gossip" in CardModel.badges(g.board[gossip_n - 1]), "a tavern-gossip card carries the tavern gossip badge")
 	var upgraded_n: int = GameBoard.add_card(g, {
 		"kind": "info", "role": "clerk", "day": 0,
 		"source": a.id, "subject": [b.id, c.id],
@@ -325,6 +328,7 @@ func _test_gossip_upgrade_clears_rumour_flags() -> void:
 	_check(card.get("workshop_usable", true), "upgraded card is workshop_usable")
 	_check(card.get("pressable", true), "upgraded card is pressable")
 	_check(card.get("source", "") == a.id, "upgraded card attributes the named reader")
+	_check(not ("tavern_gossip" in CardModel.badges(card)), "and the badge goes with the rumour flags")
 
 func _test_psychologist_day_role_summary() -> void:
 	var g = _game(8107)
@@ -350,3 +354,26 @@ func _check(ok: bool, what: String) -> void:
 	print(("PASS " if ok else "FAIL ") + what)
 	if not ok:
 		fails += 1
+
+## Two people seen talking sit side by side on one line of a cell, so the conversation's node
+## lands between them (playtest 73956: Bartholomew ended a line and Greta began the next, and
+## the node floated between the lines, over Odette and Constance's).
+func _test_convo_pairs_share_a_line() -> void:
+	# The playtest's cell: someone, Odette, Constance, Bartholomew | Greta, four to a line.
+	var whos: Array = ["agnes", "odette", "constance", "bart", "greta"]
+	var pairs: Array = [["odette", "constance"], ["bart", "greta"]]
+	var order: Array = BoardView.dot_order(whos, pairs, 4)
+	var line_of = func(who): return order.find(whos.find(who)) / 4
+	var next_to = func(a, b): return absi(order.find(whos.find(a)) - order.find(whos.find(b))) == 1
+	_check(order.size() == whos.size() and order.duplicate().all(func(i): return order.count(i) == 1), "every dot is drawn once (%s)" % str(order))
+	_check(next_to.call("odette", "constance") and line_of.call("odette") == line_of.call("constance"), "Odette and Constance side by side on one line")
+	_check(next_to.call("bart", "greta") and line_of.call("bart") == line_of.call("greta"), "Bartholomew and Greta side by side on one line (%s)" % str(order))
+	# With three to a line, an unpaired dot fills the gap a second pair would otherwise straddle.
+	var o2: Array = BoardView.dot_order(["a", "b", "c", "d", "e"], [["a", "b"], ["c", "d"]], 3)
+	_check(o2.find(2) / 3 == o2.find(3) / 3 and absi(o2.find(2) - o2.find(3)) == 1, "a later single fills the end of a line so a pair isn't split (%s)" % str(o2))
+	# With no talk, the order is unchanged.
+	_check(BoardView.dot_order(whos, [], 4) == [0, 1, 2, 3, 4], "with no conversations the order is unchanged")
+	_check(BoardView.dot_order(whos, [["odette", "constance"]], 4) == [1, 2, 0, 3, 4], "a talking pair comes first; the rest keep their order")
+	# Partners apart in the list are drawn together.
+	var o3: Array = BoardView.dot_order(["a", "b", "c", "d"], [["a", "d"]], 4)
+	_check(absi(o3.find(0) - o3.find(3)) == 1, "partners far apart in the list are drawn together (%s)" % str(o3))

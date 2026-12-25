@@ -132,7 +132,12 @@ func _after_the_save() -> void:
 	_check(str(w.evil_plan["scapegoat"]) != s.c.id, "a scapegoat found proven innocent at the morning check is replaced (%s)" % str(w.evil_plan["scapegoat"]))
 	w.evil_plan["scapegoat"] = keep_sg
 	var faker = w.by_id[w.demon_id]
-	_check(str(C.role_def("changeling").pick_face(w, faker).face) == now_sg, "a Changeling that night wears the new scapegoat's face")
+	# Two frames: it wears the Demon frame, or the new scapegoat when there's none; never the proven one.
+	var want_face: String = Evil.EvilFrames.frame_for(w, "changeling_face")
+	if want_face == "":
+		want_face = now_sg
+	var face_now: String = str(C.role_def("changeling").pick_face(w, faker).face)
+	_check(face_now == want_face and face_now not in [s.c.id, s.m.id], "a Changeling that night wears evil's frame, not the one just proven innocent (%s)" % face_now)
 	w.evil_plan["scapegoat"] = s.c.id
 	_check(str(C.role_def("changeling").pick_face(w, faker).face) not in [s.c.id, ""], "never the proven one's, while there's another")
 	_check(w.executed_today == s.m.id, "the Martyr's hanging is the day's execution")
@@ -385,7 +390,7 @@ func _spares() -> void:
 			m.suspicion[x.id] = 0.42
 			m.npc_trust[x.id] = 0.2
 			m.traits["confidence"] = 1.0
-			m.traits["gossip"] = 1.0
+			m.traits.discretion = 0.0
 			w.meeting["block"] = ""
 			m.gift_used = spent
 			var nom = MindMeeting._good_nomination(w, m, w.meeting, "")
@@ -528,8 +533,8 @@ func _bluffer_drops_old_cover() -> void:
 		var e0 = ev[0]
 		w.evil_plan["bluffs"][e0.id] = "seer"
 		e0.info_log.append({"day": 1, "role": "seer", "fake": true, "shared": false, "true": false, "data": {"pair": [s.c.id, s.m.id], "yes": true}, "text": "an old Seer bluff"})
-		# And one still held back, due out at the next pass (Codex on #641, second finding).
-		e0.held_fakes.append({"until": w.day, "entry": {"day": w.day, "role": "seer", "fake": true, "shared": false, "true": false, "data": {"pair": [s.c.id, s.m.id], "yes": false}, "text": "a held-back Seer bluff"}})
+		# And one it was keeping quiet (Codex on #641, second finding).
+		e0.info_log.append({"quiet": true, "hold_until": w.day, "day": w.day, "role": "seer", "fake": true, "shared": false, "true": false, "data": {"pair": [s.c.id, s.m.id], "yes": false}, "text": "a held-back Seer bluff"})
 		# Its shadow (what its good self would believe) takes the Seer bluff as its own reading.
 		Mind.update_from_own_info(w)
 		var had_shadow: bool = e0.shadow != null and e0.shadow.info_log.any(func(x): return x.get("role", "") == "seer")
@@ -541,7 +546,6 @@ func _bluffer_drops_old_cover() -> void:
 		Evil.make_fake_info(w)
 		var old: Array = e0.info_log.filter(func(x): return x.get("role", "") == "seer")
 		ok = ok and old.all(func(x): return not x.get("shared", false) and x.get("disowned", false)) and not decl.get("facts", []).any(func(f): return str(f.get("role", "")) == "seer")
-		ok = ok and not e0.held_fakes.any(func(h): return str(h.get("entry", {}).get("role", "")) == "seer")
 		# Its shadow is now a Martyr's, without the Seer bluff's evidence (Codex on #641, third).
 		if had_shadow:
 			shadows += 1

@@ -3,14 +3,28 @@
 ## Every button becomes the same text command the CLI uses. `m` is the main control.
 extends RefCounted
 
+const Sfx = preload("res://ui/sfx.gd")
 const GameDayNight = preload("res://game/game_day_night.gd")
 const C = preload("res://sim/content.gd")
 const Mind = preload("res://sim/mind.gd")
 const Declaration = preload("res://game/demon_declaration.gd")
 const GameMeeting = preload("res://game/game_meeting.gd")
-## Draft wording (Michael, Dec 9).
-const NO_CASE_NOTE = "You have no cases naming this person. File one in the Case Workshop."
+# Says what to do next, and the picker carries a button to the Workshop (Michael, Dec 21;
+# playtest 35941, U10).
+const NO_CASE_NOTE = "No case names %s yet. Build one in the Case Workshop, then present it here."   # approved (Michael, Dec 21)
+# The floor's picker with nothing filed at all: the note showed only at a nomination (Michael,
+# Dec 21; playtest 35941, U10).
+const NO_CASES_NOTE = "You haven't filed a case yet. Build one in the Case Workshop, then present it here."
+## The vote row ignores clicks this soon after it's built (playtest 58715, the playtester's top
+## issue): "hear" runs without a busy overlay, so a second click on Proceed was handled after the
+## row was rebuilt and landed on whatever took Proceed's place, spending the once-per-case
+## Clemency. Long enough to swallow that queued click, too short for a deliberate one.
+const VOTE_SETTLE_MS = 450
 const Pickers = preload("res://ui/main_pickers.gd")
+const OptionBadge = preload("res://ui/option_badge.gd")
+const FreeTag = preload("res://ui/free_tag.gd")
+const UITheme = preload("res://ui/theme.gd")
+const TermDefs = preload("res://ui/term_defs.gd")
 ## A Lookout request on a suspect: agree or decline (Michael, Nov 29, approved).
 const LOOKOUT_AGREE = "Watch %s tonight"
 const LOOKOUT_DECLINE = "Not tonight"
@@ -30,7 +44,7 @@ static func approach(m, w) -> void:
 				if psid != "" and w.by_id.has(psid):
 					var psus = w.by_id[psid]
 					lookout_lbl = "a lookout on %s (%s) tonight" % [psus.name, C.block_name(psus.home_block)]
-			m._button(m.actions, "Promise it: %s (free)" % ("your ward on their door (%s; promise does not spend it)" % Pickers.ward_remaining(m) if pk == "ward" else lookout_lbl), func(): m._run("yes"))
+			FreeTag.mark(m._button(m.actions, "Promise it: %s" % ("your ward on their door (%s; promise does not spend it)" % Pickers.ward_remaining(m) if pk == "ward" else lookout_lbl), func(): m._run("yes")))
 			m._button(m.actions, "Say no", func(): m._run("no"))
 		"divulge":
 			m._button(m.actions, "Keep talking (uses this phase)", func(): m._run("accept"))
@@ -138,16 +152,27 @@ static func _build(m) -> void:
 			m.action_title.text = "Day %d: the town meeting" % w.day
 			# No "Show the town" for wards and scorched sigils: the warded one announces it at the
 			# meeting and the trust follows from that (Beadle, #639; Michael, Nov 29).
+			if not m.g.stock_beat.is_empty():
+				# Taking stock of yesterday's hanging: say where you stand before the town, or carry on
+				# and keep quiet (docs/design/npc_questions.md, stage 2b; wording Michael, Dec 17).
+				var hanged: String = w.by_id[str(m.g.stock_beat["target"])].name
+				m._button(m.actions, "Say %s was one of them" % hanged, func(): m._run("agree")).tooltip_text = TermDefs.TIPS.say_evil
+				m._button(m.actions, "Say %s was innocent" % hanged, func(): m._run("disagree")).tooltip_text = TermDefs.TIPS.say_good
+				# While the town takes stock, only the answers and keeping quiet show: the meeting's
+				# other options wait (playtest 35941, U7; as an NPC's private question, #1196).
+				m._button(m.actions, "Let the town speak (wait)", func(): m._run("wait"))
+				return
 			m._button(m.actions, "Let the town speak (wait)", func(): m._run("wait"))
 			if not m.g.presented_today:
 				m._button(m.actions, "Present a case…", func(): Pickers.card(m, "Present a case…",
-					func(c): return c["kind"] == "deduction", func(num, _x): m._run("present %d" % num), false))
+					func(c): return c["kind"] == "deduction", func(num, _x): m._run("present %d" % num), false,
+					false, "" if m.g.board.any(func(c): return c["kind"] == "deduction" and not c.get("deleted", false)) else NO_CASES_NOTE, true))
 			# Call on someone to share what they haven't said (withheld readings, Michael, Nov 22).
 			var call = m._button(m.actions, "Call on…", func(): pass)
 			call.disabled = GameMeeting.called_on_today(m.g)
 			if call.disabled:
 				call.tooltip_text = GameMeeting.CALLED_ALREADY
-			call.pressed.connect(func(): Pickers.people(m, call, "Call on whom?", func(id): m._run("call " + id), func(n): return GameMeeting.call_on_rejection(m.g, n) == ""))
+			call.pressed.connect(func(): Pickers.people(m, call, "Call on whom?", func(id): m._run("call " + id), func(n): return GameMeeting.call_on_rejection(m.g, n)))
 			# Take back a filed case in public (BACKLOG "Believable public revisions", Nov 18).
 			var taking: Callable = func(c): return Pickers.can_take_back(m.g, c)
 			var take_back = m._button(m.actions, "Take back a case…", func(): Pickers.card(m, "Take back a case in public",
@@ -167,7 +192,7 @@ static func _build(m) -> void:
 			nom.disabled = "player" in w.meeting.get("nominators", [])
 			if nom.disabled:
 				nom.tooltip_text = "No nominations remaining"
-			nom.pressed.connect(func(): Pickers.people(m, nom, "Nominate whom?", func(id): Pickers.nomination_menu(m, nom, id), func(n): return w.can_nominate("player", n.id) == ""))
+			nom.pressed.connect(func(): Pickers.people(m, nom, "Nominate whom?", func(id): Pickers.nomination_menu(m, nom, id), func(n): return w.can_nominate("player", n.id)))
 			var done = m._button(m.actions, "Close the meeting", func(): m.close_meeting())
 			done.disabled = not m.g.town_quiet
 			if not m.g.town_quiet:
@@ -175,10 +200,12 @@ static func _build(m) -> void:
 		"nomination":
 			var nm: Dictionary = w.meeting["pending"]
 			m.action_title.text = "Vote on %s" % w.by_id[nm["nominee"]].name
+			m._vote_row_built_ms = Time.get_ticks_msec()
 			if nm.get("proceeded", false):
 				# After Proceed (or Present, or auto-Proceed): the vote, and Clemency.
-				m._button(m.actions, "Vote to execute", func(): m._run("vote yes"))
-				m._button(m.actions, "Vote to spare", func(): m._run("vote no"))
+				# A vote, like Clemency below, is spent at once: the weightier commit sound (sfx catalog §2).
+				Sfx.mark(m._button(m.actions, "Vote to execute", settled(m, func(): m._run("vote yes"))), "commit")
+				Sfx.mark(m._button(m.actions, "Vote to spare", settled(m, func(): m._run("vote no"))), "commit")
 			else:
 				# Phase 1 (Dec 1 rework): Present, Press and Proceed from the start; the
 				# vote buttons wait until Proceed. Present is always shown but disabled
@@ -191,12 +218,12 @@ static func _build(m) -> void:
 				var put = m._button(m.actions, "Present a case about them…", func():
 					Pickers.card(m, "Present a case about %s" % w.by_id[nominee].name,
 						func(c): return GameMeeting.nomination_case_rejection(m.g, c, nominee) == "", func(num, _x): m._run("case %d" % num), false,
-						false, NO_CASE_NOTE if cases.is_empty() else ""))
+						false, NO_CASE_NOTE % w.by_id[nominee].name if cases.is_empty() else "", true))
 				if m.g.statement_used:
 					put.disabled = true
 					put.tooltip_text = "You've already put a case on this nomination."
 				else:
-					put.tooltip_text = "Put one filed case about them to the town before the vote. It doesn't use your Present." if not cases.is_empty() else NO_CASE_NOTE
+					put.tooltip_text = "Put one filed case about them to the town before the vote. It doesn't use your Present." if not cases.is_empty() else NO_CASE_NOTE % w.by_id[nominee].name
 				if nm.get("press", "") == "open":
 					var pr = m._button(m.actions, "Press them before the town…", func(): pass)
 					pr.tooltip_text = "One public question before the town weighs in."
@@ -206,7 +233,7 @@ static func _build(m) -> void:
 			# From the start of the nomination, as the prompt says (Michael, Nov 27); it waited for
 			# Proceed (playtest, Nov 30).
 			if w.tools["clemency"] > 0 and nm["by"] != "player":
-				m._button(m.actions, "Invoke Clemency (once per case)", func(): m._run("clemency"))
+				Sfx.mark(m._button(m.actions, "Invoke Clemency (once per case)", settled(m, func(): m._run("clemency"))), "clemency")   # a bell (Michael, Dec 20)
 		"night":
 			m.action_title.text = "Night %d: your night work" % w.day
 			# Ward and Lookout exclude each other (Michael, Dec 7).
@@ -233,9 +260,8 @@ static func _build(m) -> void:
 			vig.pressed.connect(func(): Pickers.list(m, vig, "Watch which block?", C.BLOCKS.keys().map(func(b): return [C.block_name(b), "lookout " + b, null])))
 			if w.tools["ward"] > 0:
 				var wd = m._button(m.actions, "Ward someone… (%s)" % Pickers.ward_remaining(m), func(): pass)
-				wd.pressed.connect(func(): Pickers.people(m, wd, "Ward whom?", func(id): Pickers.confirm_ward(m, id), func(n): return n.alive))
+				wd.pressed.connect(func(): Pickers.people(m, wd, "Ward whom?", func(id): Pickers.confirm_ward(m, id), func(_n): return ""))
 			m._button(m.actions, "Sleep", func(): m._run("sleep"))
-			hint(m, "Tip: click a block or a person on the map to pick them.")
 		"over":
 			m.action_title.text = "The case is closed."
 			if m.reveal_seen_for != m.g:
@@ -262,23 +288,39 @@ static func talk_to_person(m, id: String) -> void:
 static func day(m, w) -> void:
 	if not m.g.moved:
 		m.action_title.text = "Day %d, %s: where will you go?" % [w.day, C.PHASES[w.phase].to_lower()]
-		var picked = w.by_id.get(m._day_pick)
+		# The person chosen: the one clicked this phase, or whoever the profile shows (the
+		# first in town by default; Michael, Dec 20).
+		var picked = w.by_id.get(m._day_pick if m._day_pick != "" else m.profile.current())
 		if picked != null and picked.alive and m.g.can_see_ui(picked):
-			# It walks you to their block, so it asks first (Michael, Nov 29).
-			var talk = m._button(m.actions, "Talk to %s" % picked.name, func():
-				preload("res://ui/talk_confirm.gd").request(m, m.g, picked.id, func(): talk_to_person(m, picked.id)), C.npc_color(picked.id))
-			talk.disabled = picked.busy_with != ""
+			# Find, then talk (Michael, Dec 20): from the town, "Find <name> at <block>" only
+			# looks closer at their block, committing nothing; there, "Talk to <name>" walks you
+			# over, asking first as before (Michael, Nov 29).
+			var their_block: String = preload("res://ui/talk_confirm.gd").destination_block(m.g, picked.id)
+			if their_block != "" and m.map.zoom_block != their_block:
+				m._button(m.actions, "Find %s at %s" % [picked.name, C.block_name(their_block)], func():
+					m.map.zoom_to(their_block)
+					m.map.refresh()
+					refresh(m), C.npc_color(picked.id))
+			else:
+				var talk = m._button(m.actions, "Talk to %s" % picked.name, func():
+					preload("res://ui/talk_confirm.gd").request(m, m.g, picked.id, func(): talk_to_person(m, picked.id)), C.npc_color(picked.id))
+				talk.disabled = picked.busy_with != ""
+				talk.tooltip_text = TermDefs.TIPS.talk_busy if talk.disabled else TermDefs.TIPS.talk_chosen
 		if m.map.zoom_block != "" and C.BLOCKS.has(m.map.zoom_block):
 			# Zoomed in on a block: go there (its busiest spot; the other is a free step away),
 			# to its crime scene, or back out.
 			var zb: String = m.map.zoom_block
-			hint(m, "Click a spot on the block to go straight there, or a person to inspect their profile.")
+			# A click on a spot now picks it for a shortcut
+			# rather than going straight there (playtest 35941, U4; wording Michael, Dec 21).
+			hint(m, "Click a spot on the block for a shortcut there, or a person to inspect their profile.")
+			# The shortcut itself sits on the map, beside "Travel to <block>" (Michael, Dec 22):
+			# _sync_travel_button in ui/main.gd.
 			m._button(m.actions, "Visit %s" % C.block_name(zb), func():
 				preload("res://ui/travel_confirm.gd").request(m, m.g, zb, func(): m._run("go " + zb)))
 			for sid in w.scenes:
 				if w.scenes[sid].get("block", "") == zb:
 					var scene_id: String = sid
-					m._button(m.actions, "Go to %s (crime scene)" % w.scenes[scene_id]["name"], func(): m._run("go " + scene_id))
+					m._button(m.actions, "Go to %s (crime scene)" % w.scenes[scene_id]["name"], func(): m._run("go " + scene_id)).tooltip_text = TermDefs.TIPS.go_to_scene
 			m._button(m.actions, "Back to town view", func():
 				m.map.zoom_to("")
 				refresh(m))
@@ -299,10 +341,11 @@ static func day(m, w) -> void:
 	var here: Array = GameDayNight._present(m.g, m.g.loc)
 	for n in here:
 		if n.busy_with == "":
-			m._button(m.actions, "Talk to %s" % n.name, func(): m._run("talk " + n.id), C.npc_color(n.id))
+			m._button(m.actions, "Talk to %s" % n.name, func(): m._run("talk " + n.id), C.npc_color(n.id)).tooltip_text = TermDefs.TIPS.talk_here
 		else:
 			var b = m._button(m.actions, "%s is deep in conversation" % n.name, func(): pass, C.npc_color(n.id))
 			b.disabled = true
+			b.tooltip_text = TermDefs.TIPS.talk_busy_here
 	# Moving within the block is always free now (#586), so the rest of the block is a step away.
 	for l in w.locations_on(w.loc_block(m.g.loc)):
 		if l == m.g.loc or l.begins_with("home_"):
@@ -310,9 +353,10 @@ static func day(m, w) -> void:
 		var who: Array = GameDayNight._present(m.g, l).filter(func(x): return x.busy_with == "")
 		if not who.is_empty():
 			for n in who:
-				m._button(m.actions, "Talk to %s (at %s)" % [n.name, w.loc_name(l)], func(): m._run("talk " + n.id), C.npc_color(n.id))
+				m._button(m.actions, "Talk to %s (at %s)" % [n.name, w.loc_name(l)], func(): m._run("talk " + n.id), C.npc_color(n.id)).tooltip_text = TermDefs.TIPS.talk_across
 	if not m.g.loc.begins_with("home_") and not C.is_player_building(m.g.loc):
-		m._button(m.actions, "Search here", func(): m._run("search"))
+		# Named for the place (Michael, Dec 21; playtest 35941, U5).
+		m._button(m.actions, "Search %s" % w.loc_name(m.g.loc), func(): m._run("search"))
 	if m.g.loc == "town_hall":
 		var th_open: bool = w.phase in [C.MORNING, C.AFTERNOON]
 		var th_left: int = w.town_hall_uses_left
@@ -321,10 +365,78 @@ static func day(m, w) -> void:
 			th_lbl = "Check the Town Hall records (0 left)"
 		var th_btn = m._button(m.actions, th_lbl, func(): m._run("records"))
 		th_btn.disabled = (not th_open) or not w.town_hall_open_today()
-		if th_left > 0 and not w.town_hall_open_today():
-			th_btn.tooltip_text = m.TOWN_HALL_READ_TODAY
+		if th_btn.disabled:
+			th_btn.tooltip_text = records_refusal(m)
 	m._button(m.actions, "Wait", func(): m._run("wait"))
 	hint(m, "You can still step to the other spot on this block (click it on the map).")
+
+## Why the Town Hall's records can't be read now, or "": the one reason every records button gives
+## (review of #1253: the map's shortcut gave the opening hours when today's visit was used).
+static func records_refusal(m) -> String:
+	var w = m.g.w
+	if w.town_hall_uses_left > 0 and not w.town_hall_open_today():
+		return m.TOWN_HALL_READ_TODAY
+	if w.town_hall_uses_left <= 0 or not (w.phase in [C.MORNING, C.AFTERNOON]):
+		return "The records are open mornings and afternoons, while visits are left."
+	return ""
+
+## The shortcut for a building picked on a zoomed block before committing to it (playtest 35941,
+## U4): what you'd do there, and the commands that walk there and do it. {} when nothing is
+## picked. The Town Hall's records, the tavern's gossip, a crime scene's search; elsewhere, going
+## to the spot.
+static func place_shortcut(m, loc: String) -> Dictionary:
+	if loc == "" or m.g == null:
+		return {}
+	var w = m.g.w
+	if w.scenes.has(loc):
+		return {"label": "Search %s" % w.scenes[loc]["name"], "cmds": ["go " + loc, "search"]}
+	match loc:
+		"town_hall":
+			var shut: String = records_refusal(m)
+			return {"label": "Check the Town Hall records", "cmds": ["go town_hall", "records"], "disabled": shut != "", "tip": shut}
+		"tavern":
+			var evening: bool = w.phase == C.EVENING
+			return {"label": "Listen to the gossip", "cmds": ["go tavern", "gossip"], "disabled": not evening,
+				"tip": "" if evening else "The gossip is in the evening."}
+	return {"label": "Go to %s" % w.loc_name(loc), "cmds": ["go " + loc]}
+
+## The answers to an NPC's question (docs/design/npc_questions.md; game/game_questions.gd). Wording
+## drafted for Michael's approval (Dec 16).
+static func question_buttons(m, n, rq: Dictionary) -> void:
+	var by: Dictionary = m.g.w.by_id
+	var tid: String = str(rq.get("target", ""))
+	var oid: String = str(rq.get("other", ""))
+	match str(rq.get("answers", "")):
+		"person":
+			var title: String = "Your top suspect" if rq.get("q", "") == "suspect" else "Someone you're sure is good"
+			var pb = m._button(m.actions, "Name someone…  ▸", func(): pass, C.npc_color(n.id))
+			FreeTag.mark(pb)
+			pb.pressed.connect(func(): Pickers.people(m, pb, title, func(id): m._run("answer " + id), func(_p): return ""))
+		"yesno":
+			var yes_lbl: String = "Yes, I'd vote to hang %s" % by[tid].name if rq.get("q", "") == "vote" else "Yes, I believe %s" % by[tid].name
+			var no_lbl: String = "No, I wouldn't" if rq.get("q", "") == "vote" else "No, I doubt %s" % by[tid].name
+			if rq.get("q", "") == "stock":
+				# Taking stock of a hanging (Michael, Dec 17; wording a draft for his approval).
+				yes_lbl = "Yes, %s was one of them" % by[tid].name
+				no_lbl = "No, I think %s was innocent" % by[tid].name
+			FreeTag.mark(m._button(m.actions, yes_lbl, func(): m._run("answer yes"), C.npc_color(tid)))
+			FreeTag.mark(m._button(m.actions, no_lbl, func(): m._run("answer no")))
+			FreeTag.mark(m._button(m.actions, "I'm not sure", func(): m._run("answer unsure")))
+		"pair":
+			FreeTag.mark(m._button(m.actions, "I believe %s" % by[tid].name, func(): m._run("answer " + tid), C.npc_color(tid)))
+			FreeTag.mark(m._button(m.actions, "I believe %s" % by[oid].name, func(): m._run("answer " + oid), C.npc_color(oid)))
+			FreeTag.mark(m._button(m.actions, "I can't say which", func(): m._run("answer neither")))
+		"number":
+			for k in range(int(rq.get("most", 0)) + 1):
+				var lbl: String = "None of them" if k == 0 else ("%d of them" % k)
+				FreeTag.mark(m._button(m.actions, lbl, func(): m._run("answer %d" % k), C.npc_color(n.id)))
+			FreeTag.mark(m._button(m.actions, "I'm not sure", func(): m._run("answer unsure")))
+		"card":
+			for c in rq.get("cards", []):
+				var num: int = int(c.n)
+				FreeTag.mark(m._button(m.actions, "Tell them what your Lookout saw (#%d)" % num, func(): m._run("answer #%d" % num), C.npc_color(n.id)))
+	FreeTag.mark(m._button(m.actions, "I'd rather not say", func(): m._run("decline")))
+
 
 static func talk(m, w) -> void:
 	var n = m.g.talk_with
@@ -333,7 +445,13 @@ static func talk(m, w) -> void:
 	if not m.g.pending_request.is_empty():
 		var rq: Dictionary = m.g.pending_request
 		var sid: String = str(rq.get("suspect", ""))
-		if rq["kind"] == "lookout" and m.g.w.by_id.has(sid):
+		if rq["kind"] == "question":
+			# While their question is open, only its answers and "rather not say" show: the
+			# conversation's other options wait until you answer or decline (playtest 73956;
+			# Michael, Dec 21).
+			question_buttons(m, n, rq)
+			return
+		elif rq["kind"] == "lookout" and m.g.w.by_id.has(sid):
 			# A Lookout on someone they suspect (Michael, Nov 29; wording approved).
 			m._button(m.actions, LOOKOUT_AGREE % m.g.w.by_id[sid].name, func(): m._run("yes"), C.npc_color(sid))
 			m._button(m.actions, LOOKOUT_DECLINE, func(): m._run("no"))
@@ -342,8 +460,8 @@ static func talk(m, w) -> void:
 			var vigil_ask: String = "Promise a lookout on %s (%s) tonight" % [m.g.w.by_id[sid].name, blk_lbl] if sid != "" and m.g.w.by_id.has(sid) else "Promise a lookout on %s tonight" % blk_lbl
 			var ask: String = "Promise to keep it quiet" if rq["kind"] == "confidence" else (
 				"Promise your ward on their door (%s; promise does not spend it)" % Pickers.ward_remaining(m) if rq.get("what", "") == "ward" else vigil_ask)
-			m._button(m.actions, ask + " (free)", func(): m._run("yes"), C.npc_color(n.id))
-			m._button(m.actions, "Say no (free)", func(): m._run("no"))
+			FreeTag.mark(m._button(m.actions, ask, func(): m._run("yes"), C.npc_color(n.id)))
+			FreeTag.mark(m._button(m.actions, "Say no", func(): m._run("no")))
 		if not end_request:
 			hint(m, "Anything else you do counts as no.")
 	if end_request:
@@ -357,6 +475,9 @@ static func talk(m, w) -> void:
 		gb.pressed.connect(func(): Pickers.ask_gift(m, gb))
 	var ob = m._button(m.actions, "Offer…  ▸", func(): pass)
 	ob.pressed.connect(func(): Pickers.offer(m, ob))
+	# An apology is owed: the Offer menu holds it, so mark the way in (Michael, Dec 18).
+	if not Mind.open_grievances(n).is_empty():
+		OptionBadge.mark(ob)
 	if not n.silenced:
 		var wb = m._button(m.actions, "Ask where they were and who they saw…  ▸", func(): pass)
 		wb.pressed.connect(func(): Pickers.ask_when(m, wb))
@@ -366,14 +487,18 @@ static func talk(m, w) -> void:
 	if not n.silenced and (n.max_tier >= 3 or n.claim_public) and asks.has(n.claimed_role) and w.phase != C.NIGHT:
 		var rb = m._button(m.actions, "Ask them to use their gift tonight…  ▸", func(): pass)
 		rb.pressed.connect(func(): Pickers.gift_request(m, rb, n.claimed_role, asks[n.claimed_role]))
+		OptionBadge.mark(rb)  # only there once their gift is in the open (Michael, Dec 18)
 	for k in ([] if n.silenced else n.hints):
 		if w.by_id[k].alive:
 			# They hinted at a private reason at the meeting: ask them for it.
-			m._button(m.actions, "Ask why they suspect %s" % w.by_id[k].name, func(): m._run("ask why"), C.npc_color(k))
+			# Only there after their hint at the meeting (Michael, Dec 18: mark contextual options).
+			OptionBadge.mark(m._button(m.actions, "Ask why they suspect %s" % w.by_id[k].name, func(): m._run("ask why"), C.npc_color(k)))
 			break
 	m._button(m.actions, "Present a card…", func(): Pickers.card(m, "Present a card to %s" % n.name,
 		func(c): return Pickers.reacts_to(n, c),
-		func(num, extra): m._run(("present %d" % num) + extra), false, true))
+		func(num, extra): m._run(("present %d" % num) + extra), false, true,
+		# In a talk too, the note and the Workshop button when no case is about them (playtest 35941, U10).
+		NO_CASE_NOTE % n.name if GameMeeting.nomination_cases(m.g, n.id).is_empty() else "", true))
 	m._button(m.actions, "Leave", func(): m._run("bye"))
 
 static func hint(m, t: String) -> void:
@@ -387,3 +512,11 @@ static func hint(m, t: String) -> void:
 	l.add_theme_color_override("font_color", Color(0.65, 0.65, 0.7))
 	m.actions.add_child(l)
 
+
+## `cb`, unless the vote row was built under VOTE_SETTLE_MS ago: a click queued before the row was
+## rebuilt can't land on a vote or on Clemency (playtest 58715).
+static func settled(m, cb: Callable) -> Callable:
+	return func():
+		if Time.get_ticks_msec() - int(m._vote_row_built_ms) < VOTE_SETTLE_MS:
+			return
+		cb.call()

@@ -1,8 +1,8 @@
 ## BACKLOG "Quiet-night evidence argued by the player" (Michael, Nov 17), the judge side: a
 ## Warden's guard of a door on a night the Demon killed nobody. Where the Warden and the
 ## guarded person are both good, the quiet is the guard holding, so the Demon's walk that
-## night ended at that door, as for the player's held ward (the scorched sigil). It holds at
-## the reliability of a claimed save, shared with any other living Veteran claimant.
+## night ended at that door, as for the player's held ward (the scorched sigil). It holds as far
+## as nothing else explains the quiet (test_warden_save_worth).
 ##   godot --headless --path . --script res://tools/test_warden_quiet_route.gd
 extends SceneTree
 
@@ -86,7 +86,7 @@ func _run() -> void:
 	var guarded: float = _lean(quiet, [seen, _guard("t")])
 	_check(base > 0.0 and guarded > base * 1.2, "seen on the guarded door's block on a quiet night: the guard makes d likelier the Demon (%.3f -> %.3f)" % [base, guarded])
 	var fs: Array = LiveActivity.factors(quiet, [seen, _guard("t")], {})
-	_check(not fs.is_empty() and fs[0].has("guards") and is_equal_approx(float(fs[0].guards.items[0].r), Tuning.Roles.WARDEN_SAVE_RELIABILITY), "the guard holds at a claimed save's reliability")
+	_check(not fs.is_empty() and fs[0].has("guards") and is_equal_approx(float(fs[0].guards.items[0].r), 1.0), "with nothing else to explain the quiet, the guard explains it (Michael, Dec 22)")
 	# Elsewhere: d seen on another block that night counts against d once the Demon went to the docks.
 	var away: Dictionary = _sighting("d", 1, "square")
 	_check(_lean(quiet, [away, _guard("t")]) < _lean(quiet, [away]), "seen on another block on that night: the guard makes d less likely the Demon")
@@ -103,7 +103,7 @@ func _run() -> void:
 	_check(plain[0].has("guards"), "a guard report without a claimed save still counts on a quiet night")
 	var vet: Dictionary = {"id": "vet", "fact_id": "vet", "kind": "claim", "source": "h", "subject": "h", "role": "veteran", "night": -1, "data": {}, "observed_at": {"day": 1, "phase": "morning"}}
 	var vf: Array = LiveActivity.factors(quiet, [seen, _guard("t"), vet], {})
-	_check(vf[0].has("guards") and is_equal_approx(float(vf[0].guards.items[0].r), Tuning.Roles.WARDEN_SAVE_RELIABILITY / 2.0), "a living Veteran claimant halves it (%.3f)" % float(vf[0].guards.items[0].r))
+	_check(vf[0].has("guards") and is_equal_approx(float(vf[0].guards.items[0].r), 0.5), "a living Veteran claimant halves it (%.3f)" % float(vf[0].guards.items[0].r))
 	# The diagnostic switch.
 	LiveActivity.quiet_guards_enabled = false
 	var off: float = _lean(quiet, [seen, _guard("t")])
@@ -187,10 +187,13 @@ func _listener_doubt(quiet: Dictionary, seen: Dictionary) -> void:
 	var guard: Dictionary = _guard("t")
 	var half: Array = CaseEval._route_trusted([seen, guard], {"reading_doubt": {"guard": 0.5}})
 	var hf: Array = LiveActivity.factors(quiet, half, {})
-	_check(hf[0].has("guards") and is_equal_approx(float(hf[0].guards.items[0].r), Tuning.Roles.WARDEN_SAVE_RELIABILITY * 0.5), "an honest doubt of one half halves the route (%.3f)" % float(hf[0].guards.items[0].r))
+	_check(hf[0].has("guards") and is_equal_approx(float(hf[0].guards.items[0].r), 0.5), "an honest doubt of one half halves the route (%.3f)" % float(hf[0].guards.items[0].r))
 	var none: Array = CaseEval._route_trusted([seen, guard], {"challenge_sources": {"a": 0.0}})
 	_check(is_equal_approx(_lean(quiet, none), _lean(quiet, [seen])), "a challenge that sets the Warden's word aside leaves the route alone")
-	_check(CaseEval._route_trusted([seen, guard], {}) == [seen, guard], "a listener with no doubt reads the cards as they are")
+	var plain: Dictionary = _guard("t", 1, false)
+	_check(CaseEval._route_trusted([seen, plain], {}) == [seen, plain], "a listener with no doubt reads the cards as they are")
+	var whole: Dictionary = CaseEval._route_trusted([seen, guard], {})[1]
+	_check(not whole.has("route_trust") and is_equal_approx(float(whole.get("save_credit", 0.0)), Tuning.Roles.WARDEN_SAVE_CREDIT), "and a claimed save carries its Warden's full credit")
 	# Through the judge: the subject's chance with the guard, with half doubt, and without.
 	var view: Dictionary = quiet.duplicate(true)
 	view.cards = [seen, guard]

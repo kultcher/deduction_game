@@ -6,8 +6,10 @@ extends Control
 signal filed
 signal changed
 signal trace_solver_requested(selected_by_night: Dictionary)
+signal circumstantial_requested(person: String, toward: String, card_ids: Array)
 signal location_solver_requested(question: Dictionary)
 
+const Sfx = preload("res://ui/sfx.gd")
 const UITheme = preload("res://ui/theme.gd")
 const Editor = preload("res://ui/live_case_workshop.gd")
 
@@ -71,6 +73,7 @@ func set_game(game) -> void:
 		editor.cards_dropped.connect(_drop_cards)
 		editor.contents_changed.connect(func(): changed.emit())
 		editor.trace_solver_requested.connect(func(sel): trace_solver_requested.emit(sel))
+		editor.circumstantial_requested.connect(func(who, toward, ids): circumstantial_requested.emit(who, toward, ids))
 		editor.location_solver_requested.connect(func(q): location_solver_requested.emit(q))
 		editor.fullscreen_toggled.connect(func(): set_fullscreen(not fullscreen))
 		sheet.add_child(editor)
@@ -151,6 +154,7 @@ func add_card(number: int) -> void:
 	if c.kind == "deduction" or c.get("tavern_gossip", false) or not c.get("workshop_usable", true) or editor == null:
 		return
 	editor.add_evidence(number)
+	Sfx.cue(self, "workshop")   # a card slid into the Workshop (sfx catalog §3; Michael, Dec 19)
 	_flash = 1.0
 	handle.queue_redraw()
 	if is_collapsed():
@@ -173,6 +177,17 @@ func add_circumstantial_hub() -> void:
 	handle.queue_redraw()
 	if is_collapsed():
 		_pulse()
+
+func add_circumstantial_set(person: String, toward: String, card_ids: Array) -> String:
+	if g == null or editor == null:
+		return ""
+	var id: String = editor.add_circumstantial_set(person, toward, card_ids)
+	if id != "":
+		_flash = 1.0
+		handle.queue_redraw()
+		if is_collapsed():
+			_pulse()
+	return id
 
 func add_whereabouts(question: Dictionary) -> String:
 	if g == null or editor == null:
@@ -304,6 +319,7 @@ func _drop_cards(numbers: Array) -> void:
 		return
 	if editor.add_evidence_many(nums).is_empty():
 		return
+	Sfx.cue(self, "workshop")
 	_flash = 1.0
 	handle.queue_redraw()
 	if is_collapsed():

@@ -14,6 +14,7 @@
 ## build_case) and declares the demon type on two-kind scripts (_declaration_command).
 ## --no-crosscheck and --no-declare give the earlier bot, for paired sweep cells.
 ##
+## --force-town ID[,ID] deals those town gifts, adding them to the script (an experimental one: --force-town diviner).
 ## --force-demon ID deals that demon type (the Demon stays on the script too, so the
 ## solver weighs both): e.g. --force-demon daykiller for the Hexer.
 ## --storyteller MODE sets the Storyteller's hand during play (sim/storyteller.gd): auto (play's
@@ -25,6 +26,9 @@
 ## --results-jsonl appends one flat `sweep_v1` record per finished game (tools/sweep_record.gd)
 ## and flushes after each, so a killed run keeps what it finished. --sha tags the records.
 ## Both read finished state only: no world RNG draws, no decisions changed.
+## --probe res://tools/probes/x.gd[,...] runs read-only probes around each command (the agency
+## review's instrumentation, Michael, Dec 14; tools/probes/probe_out.gd), writing JSONL rows to
+## --probe-out (default res://logs/probe). Probes never change the game.
 ##
 ## --passive: a control player who does nothing (waits every phase, declines approaches,
 ## never nominates, votes no, sleeps). The town's win rate on its own: the floor.
@@ -65,6 +69,7 @@ const Game = preload("res://game/game.gd")
 const C = preload("res://sim/content.gd")
 const Tuning = preload("res://sim/tuning.gd")
 const Mind = preload("res://sim/mind.gd")
+const Stock = preload("res://sim/taking_stock.gd")
 const Metrics = preload("res://game/case_metrics.gd")
 const BotWorkshop = preload("res://tools/autoplay_workshop.gd")
 const Analyst = preload("res://tools/analyst.gd")
@@ -73,9 +78,12 @@ const ScriptDef = preload("res://sim/script_def.gd")
 const ScriptBuilder = preload("res://sim/script_builder.gd")
 const Declaration = preload("res://game/demon_declaration.gd")
 const SweepRecord = preload("res://tools/sweep_record.gd")
+const SweepTaps = preload("res://tools/sweep_taps.gd")
+const ValueTally = preload("res://sim/value_tally.gd")
 const Storyteller = preload("res://sim/storyteller.gd")
 const VoteShape = preload("res://tools/vote_shape.gd")
 const EvidenceStats = preload("res://tools/evidence_stats.gd")
+const ProbeOut = preload("res://tools/probes/probe_out.gd")
 
 ## Analyst decision thresholds on the juror's posterior P(evil) (bot policy, not game tuning).
 const TELL_P = 0.55
@@ -105,6 +113,8 @@ var no_present = false       # --no-present (Phase 0 silent-bot cell)
 var present_and_vote = false # --present-and-vote (Phase 0 silent-bot cell)
 var _no_present_filed_day: int = -1
 var trace_enabled = false
+var probe_specs: String = ""  # --probe a.gd,b.gd: read-only agency probes (tools/probes/probe_out.gd)
+var probe_dir: String = ""    # --probe-out DIR (default res://logs/probe)
 var no_workshop_cases = false
 var no_hub = false
 var talked = {}
@@ -126,6 +136,7 @@ var analyst = {}
 var _belief_key = ""
 var _belief_cache = {}
 var dynamic_scripts = false
+var force_town: Array = []     # --force-town ID[,ID]: deal these town gifts, adding them to the script
 var force_minion = ""         # --force-minion ID: deal this minion, adding it to the script
 var storyteller_mode = ""     # --storyteller MODE (sim/storyteller.gd); "" = play's default
 var force_demon = ""          # --force-demon ID: deal this demon type, with the Demon also on the script (demon types step 3)
@@ -133,6 +144,7 @@ var m4 = true
 var _demon_key = ""
 var _demon_guess = ""
 var last_commands: int = 0
+var sweep_taps: bool = false  # --results-jsonl: the read-only belief-model taps (tools/sweep_taps.gd)
 var last_guard: int = 0
 ## The Marked watch (tools/sweep_record.gd): the good town's mean evil chance for each person,
 ## sampled at each dawn and after each meeting. Reads only.
@@ -157,6 +169,7 @@ func _init() -> void:
 	dynamic_scripts = args.has("dynamic")
 	force_demon = str(args.get("force-demon", ""))
 	force_minion = str(args.get("force-minion", ""))
+	force_town = Array(str(args.get("force-town", "")).split(",", false))
 	storyteller_mode = str(args.get("storyteller", ""))
 	if storyteller_mode != "" and not storyteller_mode in Storyteller.MODES:
 		push_error("--storyteller must be one of %s (got %s)" % [str(Storyteller.MODES), storyteller_mode])
@@ -184,6 +197,12 @@ func _init() -> void:
 			quit(1)
 			return
 		jsonl.seek_end()
+		sweep_taps = true
+		ValueTally.on = true  # the source tracker for rapport, credibility and NPC trust (log-only)
+	# Agency probes (tools/probes/probe_out.gd; Michael, Dec 14): read-only hooks around each command.
+	if args.has("probe"):
+		probe_specs = str(args["probe"])
+		probe_dir = str(args.get("probe-out", ""))
 	no_workshop_cases = args.has("no-workshop-cases")
 	no_hub = args.has("no-hub")
 	# The solver is C# only (Nov 4 cutover); --backend is accepted for old scripts and ignored.
@@ -297,7 +316,16 @@ func _play(seed_v: int, npc_count: int, log_dir: String, echo: bool) -> Dictiona
 		if not force_minion in case_script.minions:
 			case_script.minions.append(force_minion)
 		case_script.forced = case_script.forced + [force_minion]
+	for gift in force_town:
+		if case_script == null:
+			case_script = ScriptDef.default_script()
+		if not gift in case_script.town:
+			case_script.town.append(gift)
+		case_script.forced = case_script.forced + [gift]
 	_out(g.new_case(seed_v, npc_count, case_script))
+	if sweep_taps:
+		SweepTaps.attach(g)
+	ValueTally.reset()  # after the deal: its social seeding (starting confides and bonds) is the starting state
 	if echo:
 		g.w.dlog.echo = true
 	var guard = 0
@@ -307,6 +335,11 @@ func _play(seed_v: int, npc_count: int, log_dir: String, echo: bool) -> Dictiona
 	_mw_last_key = ""
 	ev_stats = EvidenceStats.new_acc()
 	_mw_sample()
+	var probes: Array = ProbeOut.load_probes(probe_specs) if probe_specs != "" else []
+	var probe_writer = ProbeOut.new(probe_dir, seed_v) if not probes.is_empty() else null
+	for p in probes:
+		if p.has_method("begin"):
+			p.begin(g, seed_v, probe_writer)
 	while g.state != "over" and guard < 600:
 		guard += 1
 		if g.state == "night" and recorded_day != g.w.day:
@@ -319,13 +352,24 @@ func _play(seed_v: int, npc_count: int, log_dir: String, echo: bool) -> Dictiona
 			cmd = _unblocked(cmd)
 		_out("\n> " + cmd)
 		var action_kind = new_action_kind(g, cmd)
+		for p in probes:
+			if p.has_method("before"):
+				p.before(g, cmd, guard)
 		var reply: String = g.command(cmd)
+		for p in probes:
+			if p.has_method("after"):
+				p.after(g, cmd, reply, guard)
 		if action_kind != "" and not g.last_events.any(func(e): return e.k == "error"):
 			new_talk_counts[action_kind] += 1
 		_out(reply)
 		_mw_sample()
 		if "Cannot present" in reply:
 			blocked_cmds[cmd] = true # never retry a blocked presentation
+	for p in probes:
+		if p.has_method("finish"):
+			p.finish(g)
+	if probe_writer != null:
+		probe_writer.close()
 	last_commands = guard
 	last_guard = guard
 	var w = g.w
@@ -465,7 +509,7 @@ func _scale_snapshot() -> Dictionary:
 		for o in others:
 			var act: float = Mind.action_susp(n, o.id)
 			top_action = maxf(top_action, act)
-			var own_clear: float = Tuning.Meeting.NOMINATION_OWN_CLEAR_RELIEF if n.cleared.has(o.id) else 0.0
+			var own_clear: float = load("res://sim/mind_meeting.gd").own_clear_relief(n, o.id)
 			var cooloff: float = Mind.nomination_cooloff(w, n.id, o.id)
 			top_nom_score = maxf(top_nom_score, act - own_clear - cooloff)
 		# End-of-day score readiness, including cooloff and own-clear relief.
@@ -649,6 +693,37 @@ func _top_suspect():
 			best = n
 	return [best, best_s]
 
+## The active bot's honest answer to an NPC's question, from its reading of the board (_scores): its
+## top suspect; someone proven good, or nobody; the likelier claimant; a vote it would cast; last
+## night's first Lookout card; a hanging judged as it reads them; the hanged it reads as evil.
+func _answer_question(rq: Dictionary) -> String:
+	var sc: Dictionary = _scores()
+	var w = g.w
+	var t: String = str(rq.get("target", ""))
+	match str(rq.get("q", "")):
+		"suspect":
+			var ts = _top_suspect()
+			return "answer " + ts[0].id if ts[0] != null else "decline"
+		"sure_good":
+			for n in w.living():
+				if w.proven_good(n.id):
+					return "answer " + n.id
+			return "decline"
+		"claim":
+			if str(rq.get("answers", "")) == "pair":
+				var o: String = str(rq.get("other", ""))
+				return "answer " + (t if sc.get(t, 0.0) <= sc.get(o, 0.0) else o)
+			return "yes" if sc.get(t, 0.0) <= DEFEND_P else ("no" if sc.get(t, 0.0) >= VOTE_P else "unsure")
+		"vote", "stock":
+			return "yes" if sc.get(t, 0.0) >= VOTE_P else "no"
+		"seen":
+			var cards: Array = rq.get("cards", [])
+			return "answer #%d" % int(cards[0].n) if not cards.is_empty() else "decline"
+		"count":
+			var k: int = Stock.executed(w).filter(func(d): return sc.get(d.id, 0.0) >= VOTE_P).size()
+			return "answer %d" % mini(k, int(rq.get("most", 0)))
+	return "decline"
+
 ## Public UI knowledge only. Deterministic simple rules avoid repeated free-action loops.
 static func new_talk_option(game, used: Dictionary) -> String:
 	if game.state == "approach" and game.approach.get("agenda", "") == "protect":
@@ -658,6 +733,8 @@ static func new_talk_option(game, used: Dictionary) -> String:
 	var n = game.talk_with
 	if n.silenced: return ""
 	if not game.pending_request.is_empty():
+		# NPC questions (docs/design/npc_questions.md): the bot declines in stage 1 (Michael, Dec 16).
+		if game.pending_request.kind == "question": return "decline"
 		if game.pending_request.kind == "confidence": return "yes"
 		var kind: String = game.pending_request.get("what", "vigil")
 		return "yes" if game.offer.is_empty() and (kind != "ward" or game.w.tools.ward > 0) else "no"
@@ -699,6 +776,8 @@ static func new_action_kind(game, command: String) -> String:
 	if command in ["yes", "no", "accept", "decline"]:
 		if game.state == "approach" and game.approach.get("agenda") == "protect": return "answer_protection"
 		if game.state == "talk" and not game.pending_request.is_empty():
+			# A declined NPC question isn't one of the counted actions (NEW_ACTIONS), so the reports keep their columns.
+			if game.pending_request.kind == "question": return ""
 			return "answer_confidence" if game.pending_request.kind == "confidence" else "answer_protection"
 	if game.state == "night":
 		if command == "ward " + str(game.offer.get("ward", "")): return "keep_ward"
@@ -775,6 +854,10 @@ func _decide_inner() -> String:
 			"night":
 				return "sleep"
 		return "look"
+	# NPC questions (docs/design/npc_questions.md, stage 3): the active bot answers from its own reading,
+	# as a player would; the passive one declines (Michael, Dec 17).
+	if g.state == "talk" and not g.pending_request.is_empty() and str(g.pending_request.get("kind", "")) == "question":
+		return _answer_question(g.pending_request)
 	var new_option = new_talk_option(g, talk_policy_used)
 	if new_option != "": return new_option
 	match g.state:
@@ -838,6 +921,9 @@ func _decide_inner() -> String:
 			var others: Array = w.living().filter(func(m): return m != n)
 			return "ask about " + others[rng.randi_range(0, others.size() - 1)].id
 		"meeting":
+			if not g.stock_beat.is_empty():
+				# Taking stock of yesterday's hanging (2b): it says where its own reading puts them.
+				return "agree" if _scores().get(str(g.stock_beat["target"]), 0.0) >= VOTE_P else "disagree"
 			var decl: String = _declaration_command()
 			if decl != "":
 				return decl

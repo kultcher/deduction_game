@@ -1,5 +1,6 @@
 ## Records the night kill wheel (ui/fx/kill_wheel.gd) and the execution mark
-## (ui/fx/execution_mark.gd) as PNG frames: a kill, the no-kill fakeout, then an execution.
+## (ui/fx/execution_mark.gd) as PNG frames: a kill, a held ward's bounce, a quiet night's collapse,
+## then an execution.
 ## Needs a real renderer:
 ##   xvfb-run -a godot --path . --rendering-driver opengl3 --resolution 1920x1080 --script res://tools/kill_wheel_capture.gd -- <out_dir> [reduced]
 ## then: ffmpeg -framerate 30 -i <out_dir>/f%04d.png -pix_fmt yuv420p kill_wheel.mp4
@@ -47,21 +48,23 @@ func _run() -> void:
 	wheel.set_process(false)   # after entering the tree: a node with _process re-enables it on ready
 	for _i in range(3):
 		await process_frame
-	for step in [{"people": people, "victim": "greta", "kill": true}, {"people": people, "victim": "kiran", "kill": false}]:
+	# A kill; the player's ward holding (the bounce); any other quiet night (the collapse: the
+	# pitchfork gives out and the wheel turns on, so it's held two seconds longer).
+	for step in [{"people": people, "victim": "greta", "kill": true}, {"people": people, "victim": "kiran", "kill": false},
+			{"people": people, "victim": "", "kill": false, "collapse": true}]:
 		wheel.play(step)
-		var frames = int((wheel.ends_at() + 0.6) * FPS)
+		var frames = int((wheel.ends_at() + (2.6 if step.get("collapse", false) else 0.6)) * FPS)
 		for i in range(frames):
 			wheel.advance(1.0 / FPS)
 			await _frame()
 	wheel.visible = false
 
-	# The execution: a portrait card greys and is struck through.
+	# The execution: the condemned's portrait, as the cutscene shows it, greys and is torn.
 	var face = TextureRect.new()
-	face.texture = PortraitFx.square(UITheme.tex("art/portraits/dorian", 0.25))
+	face.texture = UITheme.tex("art/portraits/dorian", 0.5)
 	face.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	face.stretch_mode = TextureRect.STRETCH_SCALE
-	face.material = PortraitFx.material(true)
-	face.size = Vector2(360, 360)
+	face.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	face.size = Vector2(SIZE.x * 0.3, SIZE.y * 0.64)   # the pacing overlay's portrait box
 	face.position = (Vector2(SIZE) - face.size) / 2.0
 	root.add_child(face)
 	for i in range(int(0.4 * FPS)):

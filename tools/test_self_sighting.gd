@@ -2,16 +2,12 @@
 ## about whoever told it (docs/belief_model.md, Nov 12; Reasoner.direct_checks).
 ##   - A plain sighting or a Medium's relay is kept in the weighing, not rejected; a Night
 ##     Watch list is still set aside (Reasoner.direct_checks says why).
-##   - In real games: the framed NPC holds it against an evil sighter; a Sleepwalker seen by an
-##     honest sighter stays well short of certain (Tuning.Workshop.SLEEPWALK_SELF_DOUBT); an
-##     evil Medium's invented relay counts against them (test_relay_bluff).
+##   - Resolve real nights, then deliver the planter's story or the Medium bluff directly.
+##     Played relay delivery remains in test_relay_bluff_games and test_own_night_knowledge.
 extends SceneTree
-
+const SightingCase = preload("res://tools/fixtures/sighting_case.gd")
 const Seeds = preload("res://tools/fixture_seeds.gd")
-
-const Game = preload("res://game/game.gd")
 const Reasoner = preload("res://workshop/reasoner.gd")
-const Mind = preload("res://sim/mind.gd")
 
 var checks: int = 0
 var fails: int = 0
@@ -54,49 +50,34 @@ func _init() -> void:
 	knowledge.own_outings["1"] = true
 	check(Reasoner.direct_checks(view, case_data, knowledge).objections.is_empty(), "no objection when I really was out")
 
-	# Real games (passive play to a meeting), each a kind of case found in the Nov 12 survey
-	# (then seeds 100034, 100031 and 100020); searched for, so play changes don't break them
-	# (tools/fixture_seeds.gd).
-	_framed_case(Seeds.framed_sighting(2, false, "street"))
-	_found_case(Seeds.relay(3, func(t): return t.is_evil(), true), "listener", "teller", func(p): return p >= 0.8, "an evil relayer's invented relay of the listener doesn't clear them")
+	for kind in ["street", "relay", "relay_face"]:
+		_scenario(kind)
 	print("Self-sighting: %d checks, %d failures" % [checks, fails])
 	quit(1 if fails else 0)
 
 
-## What the fake sighting itself does to its subject's view of the sighter (Seeds.cards_effect:
-## with the card held, and left out), not where the case ends up: that depends on the deal's
-## other cards. #837 moved the search onto seed 100006, where Hollis's other cards hold Fenwick
-## at 0.17; the fake sighting lifts that to 0.42, short of the old 0.6 bar on the end state
-## (Quill, Dec 7). As in test_connections_pairings, the check is inside the sighting's own
-## night, and the overall change is printed (Michael, Nov 20 interim).
-func _framed_case(found: Dictionary) -> void:
-	var label: String = "a framed person holds the planter's fake sighting against them, in its night"
+func _scenario(kind: String) -> void:
+	var found := SightingCase.build(kind, check)
 	if found.is_empty():
-		check(false, "%s (no seed in %d..%d has the case)" % [label, Seeds.SEEDS_FROM, Seeds.SEEDS_FROM + Seeds.SEEDS_COUNT - 1])
 		return
-	var sg: String = str(found.sighter)
-	var sub: String = str(found.subject)
-	var fake := func(c): return str(c.get("kind", "")) == "sighting" and str(c.get("source", "")) == sg and sub in c.get("subjects", [c.get("subject", "")]) and not c.has("relay_source")
-	var eff: Dictionary = Seeds.cards_effect(found.g, sub, [sg], fake)
-	var night_lift: float = float(eff.get("item_with", {}).get(sg, 0.0)) - float(eff.get("item_without", {}).get(sg, 0.0))
-	print("NOTE: overall, the fake sighting moves %s's chance %s is evil from %.2f to %.2f (seed %d)" % [sub, sg, float(eff.get("without", {}).get(sg, -1.0)), float(eff.get("with", {}).get(sg, -1.0)), int(found.seed)])
-	check(not eff.is_empty() and int(eff.get("dropped", 0)) > 0 and night_lift > 0.0, "%s (%+.2f log-odds; seed %d: %s on %s)" % [label, night_lift, int(found.seed), sub, sg])
-
-
-func _found_case(found: Dictionary, listener_key: String, teller_key: String, ok: Callable, label: String) -> void:
-	if found.is_empty():
-		check(false, "%s (no seed in %d..%d has the case)" % [label, Seeds.SEEDS_FROM, Seeds.SEEDS_FROM + Seeds.SEEDS_COUNT - 1])
+	var teller = found.teller
+	var listener = found.listener
+	var relay := kind != "street"
+	var label: String = found.label
+	var match_card: Callable = found.match_card
+	var firsthand := Seeds.recast_firsthand.bind(teller.id)
+	var eff := Seeds.cards_effect(found.g, listener.id, [teller.id], match_card, firsthand if relay else Callable())
+	print("Effect ", eff)
+	if eff.get("dropped", 0) != 1 or not eff.item_with.has(teller.id):
+		check(false, label + " expected one weighed night-one sighting")
 		return
-	var g = found.g
-	var listener: String = str(found[listener_key])
-	var teller: String = str(found[teller_key])
-	label += " (seed %d: %s on %s)" % [int(found.seed), listener, teller]
-	var n = g.w.by_id.get(listener)
-	var key: String = n.id + ":good"
-	g._workshop_evaluations.erase(key)
-	var was_defer: bool = g.w.defer_beliefs
-	g.w.defer_beliefs = false
-	Mind.refresh_beliefs(g.w, n, " (test)")
-	g.w.defer_beliefs = was_defer
-	var p: float = float(g._workshop_evaluations.get(key, {}).get("proposal", {}).get("effects", {}).get(teller, {}).get("posterior", -1.0))
-	check(ok.call(p), "%s (%.2f)" % [label, p])
+	var prior := float(eff.item_without.get(teller.id, 0.0))
+	var lift := float(eff.item_with[teller.id]) - prior
+	print("Night lift: %+.6f log-odds" % lift)
+	check(lift > 0, label + " raises suspicion within night one")
+	if relay:
+		check(eff.without[teller.id] >= 0.0 and eff.with[teller.id] > eff.without[teller.id], label + " raises overall suspicion")
+		# Lantern, #911: without Poisoner or Delusional, the relay has no extra honest
+		# explanation. Revisit if the judge ever weighs a lie by the dead source itself.
+		check(eff.item_recast.has(teller.id) and lift >= float(eff.item_recast[teller.id]) - prior - 0.000001,
+			label + " relayer answers for the sighting like a firsthand teller")

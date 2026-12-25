@@ -21,9 +21,12 @@ var _landing: ScrollContainer
 var _landing_cards: Array[Button] = []
 var _syncing_topics := false
 var _back: Button
+## Starts the tutorial again, from the contents page (Michael, Dec 20; it was in More). Empty
+## where the tutorial can't start.
+var replay_tutorial: Callable = Callable()
 
 ## One entry point for Help and tutorial callers. An unknown ID leaves the screen alone.
-static func open(host: Control, script_roles: Array, page_id: String = "", include_drafts: bool = false) -> bool:
+static func open(host: Control, script_roles: Array, page_id: String = "", include_drafts: bool = false, replay_tutorial: Callable = Callable()) -> bool:
 	var manual = host.get_node_or_null("FieldManual")
 	if manual != null and not manual.is_queued_for_deletion():
 		return manual.show_page(page_id)
@@ -38,6 +41,7 @@ static func open(host: Control, script_roles: Array, page_id: String = "", inclu
 	manual.transient = true
 	manual.exclusive = true
 	manual._pages = pages
+	manual.replay_tutorial = replay_tutorial
 	host.add_child(manual)
 	manual.show_page(page_id)
 	## The embedded window uses the host's logical coordinates under canvas stretching.
@@ -112,6 +116,7 @@ func _make_topics() -> Tree:
 	tree.hide_root = true
 	tree.select_mode = Tree.SELECT_ROW
 	tree.allow_search = false
+	tree.auto_tooltip = false   # rows would repeat their own words (Michael, Dec 22)
 	var ink := UITheme.color("ink")
 	var edge := UITheme.color("border")
 	tree.add_theme_stylebox_override("panel", UITheme.flat(UITheme.color("paper"), edge, 1, 4, 10))
@@ -161,6 +166,17 @@ func _make_landing() -> ScrollContainer:
 	heading.add_theme_font_size_override("font_size", 36)
 	heading.add_theme_color_override("font_color", UITheme.color("ink"))
 	stack.add_child(heading)
+	if replay_tutorial.is_valid():
+		var tutorial := Button.new()
+		tutorial.name = "ReplayTutorial"
+		tutorial.text = "Replay tutorial"
+		tutorial.tooltip_text = preload("res://ui/term_defs.gd").TIPS.replay_tutorial
+		tutorial.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+		tutorial.pressed.connect(func():
+			var start: Callable = replay_tutorial
+			queue_free()
+			start.call_deferred())
+		stack.add_child(tutorial)
 	var grid := GridContainer.new()
 	grid.columns = LANDING_COLUMNS
 	grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -195,7 +211,6 @@ func _make_card(section: Dictionary) -> Control:
 	body.add_child(_card_label(entry.get("description", ""), UITheme.serif(), 17, "ink_soft"))
 	var press := Button.new()
 	press.flat = true
-	press.tooltip_text = section.title
 	press.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	var over := UITheme.flat(Color(UITheme.color("accent"), 0.3), UITheme.color("red"), 2, 4, 0)
 	for style in ["normal", "disabled"]:
@@ -262,7 +277,6 @@ func _add_topic(parent: TreeItem, node: Dictionary, depth: int) -> void:
 	var item := _topics.create_item(parent)
 	item.set_text(0, ("%s  %s" % [node.number, node.title]) if not node.number.is_empty() else node.title)
 	item.set_metadata(0, node.id)
-	item.set_tooltip_text(0, node.title)
 	if depth == 0:
 		item.set_custom_font(0, UITheme.font_face(UITheme.serif(), true))
 	for child in node.children:

@@ -2,6 +2,8 @@
 ## cover (split from `sim/mind.gd`; part of Mind's inheritance chain).
 extends "res://sim/mind_base.gd"
 
+const ValueTally = preload("res://sim/value_tally.gd")  # the sweep's source tracker (log-only)
+
 
 # ---------------------------------------------------------------- shadow self
 
@@ -63,12 +65,22 @@ static func _make_shadow(w, n):
 ## have been at home.
 static func _shadow_sync(w, n, s) -> void:
 	for f in ["alive", "death_day", "loc", "working", "busy_with", "silenced", "trust", "trust_cap", "credibility",
-			"pressure", "claimed_role", "claim_public", "max_tier", "told_readings", "night_block", "out_last_night"]:
+			"pressure", "claimed_role", "claim_public", "max_tier", "told_readings", "night_block", "out_last_night",
+			# The player's answers to this NPC's questions: its good self heard them too
+			# (docs/design/npc_questions.md). Shared, not copied: only the real NPC writes them.
+			"player_answers", "player_words"]:
 		s.set(f, n.get(f))
 	for k in n.npc_trust:
 		s.npc_trust[k] = n.npc_trust[k]
 	for k in n.claim_record:
-		s.claim_record[k] = n.claim_record[k].duplicate(true)
+		# The claim-time belief snapshot (Muse #6) is each mind's own: an evil NPC's real one
+		# knows its team, so the shadow keeps the snapshot its good self took, or none.
+		var e: Dictionary = n.claim_record[k].duplicate(true)
+		var own: Dictionary = s.claim_record.get(k, {})
+		e.erase("p_then")
+		if own.has("p_then") and str(own.get("type", "")) == str(e.get("type", "")):
+			e["p_then"] = own.p_then
+		s.claim_record[k] = e
 	s.history = n.history.duplicate()
 	var seen: Dictionary = n.shadow_seen
 	while seen["beliefs"] < n.beliefs.size():
@@ -91,8 +103,8 @@ static func _shadow_own_info(w, n) -> void:
 		while seen["fake"] < n.info_log.size():
 			var e: Dictionary = n.info_log[seen["fake"]]
 			seen["fake"] += 1
-			if not e.get("fake", false):
-				continue
+			if not e.get("fake", false) or (e.get("quiet", false) and not e.get("heard", false)):
+				continue  # one it keeps quiet and nobody has heard is no part of its story yet
 			var mine = e.duplicate(true)
 			s.info_log.append(mine)
 			s.applied_info = s.info_log.size()
@@ -111,8 +123,67 @@ static func shadow_replace_own_info(w, n, old_entry: Dictionary, new_entry: Dict
 			s.ledger.erase(_mind().info_eid(s.id, e))
 			var mine: Dictionary = new_entry.duplicate(true)
 			s.info_log[i] = mine
+			_shadow_unclear(w, s, e)
 			_mind().apply_info(w, s, s, mine, C.SHADOW_OWN_READING_WEIGHT)
 			return)
+
+## Whoever only `gone` cleared for good self `s` (a Seer's "no", a Registrar's match), now that the
+## reading is out of its log, isn't cleared any more. Another of its readings, or public proof, still
+## counts (Codex on #916).
+static func _shadow_unclear(w, s, gone: Dictionary) -> void:
+	var clears := func(entries: Array) -> Dictionary:
+		var kept: Dictionary = s.cleared
+		s.cleared = {}
+		for e in entries:
+			var rdef = C.role_def(str(e.get("role", "")))
+			if rdef != null:
+				rdef.on_reading_heard(s, s, e, true)
+		var out: Dictionary = s.cleared
+		s.cleared = kept
+		return out
+	var still: Dictionary = clears.call(s.info_log)
+	for id in clears.call([gone]):
+		if w.proven_good(id):
+			continue
+		if still.has(id):
+			s.cleared[id] = still[id]  # what's left may clear less: a Seer's "no" rules out only the Demon
+		else:
+			s.cleared.erase(id)
+
+## A made-up reading n has begun keeping quiet, unheard (`hold` false), drops out of what its good
+## self goes by: it would turn that self on a teammate for a reading nobody knows of. One told
+## after all, or safe again (`hold` true), comes back. One _shadow_own_info hasn't reached yet is
+## its to copy.
+static func shadow_hold_own_info(w, n, entry: Dictionary, hold: bool) -> void:
+	var at: int = -1
+	for i in range(n.info_log.size()):
+		if is_same(n.info_log[i], entry):
+			at = i
+	if n.shadow == null or at < 0 or at >= int(n.shadow_seen.get("fake", 0)):
+		return
+	shadow_run(w, n, func(s):
+		var mine_at: int = -1
+		for i in range(s.info_log.size()):
+			var e: Dictionary = s.info_log[i]
+			if e.get("fake", false) and e.get("role", "") == entry.get("role", "") and e.get("day", -1) == entry.get("day", -1) and e.get("data", {}) == entry.get("data", {}):
+				mine_at = i
+		if hold and mine_at < 0:
+			var mine: Dictionary = entry.duplicate(true)
+			s.info_log.append(mine)
+			s.applied_info = s.info_log.size()
+			_mind().apply_info(w, s, s, mine, C.SHADOW_OWN_READING_WEIGHT)
+		elif not hold and mine_at >= 0:
+			var gone: Dictionary = s.info_log[mine_at]
+			s.ledger.erase(_mind().info_eid(s.id, gone))
+			s.info_log.remove_at(mine_at)
+			_shadow_unclear(w, s, gone)
+			s.applied_info = s.info_log.size()
+			_mind().refresh_beliefs(w, s, "no longer goes by a reading kept quiet")
+		else:
+			return
+		# Now, even where a meeting puts refreshes off: the choice it was looked at for reads this
+		# self's suspicions next (Codex on #916).
+		_mind().flush_beliefs(w, s))
 
 ## Step 2: should evil NPC n break cover, doing the evil choice instead of what its good
 ## self would? stakes: what the evil choice buys (a teammate saved, a frame pushed);
@@ -167,6 +238,11 @@ static func capture_pre_turn_snapshot(w, n) -> Dictionary:
 static func restore_pre_turn_snapshot(w, n) -> void:
 	var snap: Dictionary = n.pre_turn_snapshot if n.pre_turn_snapshot is Dictionary else {}
 	var turned_shadow = n.shadow
+	# The sweep's source tracker (sim/value_tally.gd; Codex on #1150): what the restore gives back
+	# is noted as the curse lifting, so the sources still add up to how far each value moved.
+	var tally_before: Dictionary = {}
+	if ValueTally.on and not n.is_shadow and not snap.is_empty():
+		tally_before = {"trust": n.trust, "credibility": n.credibility, "npc_trust": n.npc_trust.duplicate()}
 	if not snap.is_empty():
 		var fields: Dictionary = snap.get("fields", {})
 		for f in fields:
@@ -181,6 +257,16 @@ static func restore_pre_turn_snapshot(w, n) -> void:
 		n.claim_public = bool(snap.get("claim_public", n.claim_public))
 		n.max_tier = int(snap.get("max_tier", n.max_tier))
 		n.told_readings = int(snap.get("told_readings", n.told_readings))
+	if not tally_before.is_empty():
+		ValueTally.note("rapport", "the curse lifted (restored)", n.trust - float(tally_before.trust))
+		ValueTally.note("credibility", "the curse lifted (restored)", n.credibility - float(tally_before.credibility))
+		var keys: Dictionary = {}
+		for k in n.npc_trust:
+			keys[k] = true
+		for k in tally_before.npc_trust:
+			keys[k] = true
+		for k in keys:
+			ValueTally.note("npc_trust", "the curse lifted (restored)", float(n.npc_trust.get(k, 0.5)) - float(tally_before.npc_trust.get(k, 0.5)))
 	# Public hearings from the turned period (meeting testimony, volunteered sightings,
 	# defences) were heard by the good-self shadow; carry those forward, nothing private.
 	if turned_shadow != null:

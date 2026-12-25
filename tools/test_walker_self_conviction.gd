@@ -60,7 +60,7 @@ func _check_walker(label: String, view: Dictionary, cards: Array, person: Dictio
 	var cs_minion: float = _score_cs(view, cards, {"evil": (1 << 0) | (1 << 6), "demon": 6, "marked": -1})
 	var cs_demon: float = _score_cs(view, cards, {"evil": (1 << 0) | (1 << 6), "demon": 0, "marked": -1})
 	var cs_m_ratio: float = cs_minion / maxf(cs_good, 1e-12)
-	_check(cs_demon >= 0.0, "%s: the Demon's column scores (%.3g)" % [label, cs_demon])
+	_check(cs_demon >= 0.0, "%s: the Demon's column scores (%s)" % [label, String.num_scientific(cs_demon)])
 	_check(cs_m_ratio < 1.25, "%s: honest own report is near-neutral (minion/good=%.3fx)" % [label, cs_m_ratio])
 
 
@@ -81,7 +81,9 @@ func _init() -> void:
 		"data": {"target": "b", "block": "market", "saved": true},
 	}
 	var q_w_saved: float = CaseEval.chance_content(v_w, w_saved)
-	_check(is_equal_approx(q_w_saved, 0.5), "warden save claim: keeps chance_content 0.5 (q=%.3f)" % q_w_saved)
+	# A save says "the soul I guarded is good": where the Warden is good, 4 of the other 6 are. A fixed
+	# 0.5 here credited the teller for it (Michael, Dec 22: a save's credit to its Warden comes apart).
+	_check(is_equal_approx(q_w_saved, 4.0 / 6.0), "warden save claim: chance_content is the town's own share of good souls (q=%.3f)" % q_w_saved)
 
 	# 2. Night Watch report on a block (night 1, duty_only isolates teller's own movement factor).
 	var v_nw: Dictionary = _base_view()

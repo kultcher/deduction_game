@@ -239,7 +239,7 @@ func refusal_privacy():
 	n.claim_public = false
 	n.info_log = []
 	n.secret_mod = ""
-	n.traits.gossip = 1.0
+	n.traits.discretion = 0.0
 	n.traits.confidence = 0.0
 	n.traits.privacy = 1.0
 	n.traits.composure = 0.0
@@ -329,7 +329,7 @@ func refusal_privacy():
 	check(filtered_watch, "fixture exercises a refusing fake-watch path")
 	n.claimed_role = ""
 	n.info_log = []
-	n.traits.gossip = 0.0
+	n.traits.discretion = 1.0
 	n.beliefs = [{"kind": "saw", "who": target.id, "block": "market", "day": 1, "phase": C.NIGHT, "how": "street"}]
 	var gossip_checked := false
 	for seed_value in range(1, 60):
@@ -343,10 +343,10 @@ func refusal_privacy():
 		var reply = Mind.answer_night(w, n, 1)
 		if reply.facts.any(func(f): return f.kind == "refusal"):
 			if probe.randf() < 0.25: probe.randf()
-			check(w.rng.state == probe.state and (not reply.facts.any(func(f): return f.kind == "sighting") or reply.lines.any(func(line): return "not that I was there" in line.text)), "low Gossip no longer vetoes direct answers, but the existing privacy slip gate still applies")
+			check(w.rng.state == probe.state and (not reply.facts.any(func(f): return f.kind == "sighting") or reply.lines.any(func(line): return "not that I was there" in line.text)), "high Discretion no longer vetoes direct answers, but the existing privacy slip gate still applies")
 			gossip_checked = true
 			break
-	check(gossip_checked, "some seed reached the low-Gossip check (Steward Nov 19 silent skip)")
+	check(gossip_checked, "some seed reached the high-Discretion check (Steward Nov 19 silent skip)")
 	# The unaware-Sleepwalker home-account check is retired with the Sleepwalker (burdens,
 	# ScriptDef.RETIRED_IDS).
 
@@ -609,7 +609,7 @@ func _own_gift_refusal() -> void:
 		n.claim_public = false
 		n.max_tier = 0
 		n.trust = 0.0
-		n.traits.gossip = 1.0
+		n.traits.discretion = 0.0
 		n.known_claims = {}
 		g.w.public_claims = []
 		var response = Social.answer_about_role(g.w, n, "seer")
@@ -973,5 +973,10 @@ func approach_fatigue():
 	var divulged = GameConversation._maybe_divulge(g)
 	check(divulged and n.pressed_today == 0, "promised free disclosure itself resets fatigue before its opening answer (delivered %s, fatigue %d)" % [divulged, n.pressed_today])
 	check(n.trust >= before, "promised disclosure adds no old question-fatigue trust penalty")
+	# Codex on #1160: the cards the disclosure files travel with its saved events, so the
+	# conversation's card tag can show them.
+	var board_cards: Array = g.events.filter(func(e): return e.get("k", "") == "card").map(func(e): return int(e.n))
+	var saved_cards: Array = g.approach.get("events", []).filter(func(e): return e.get("k", "") == "card").map(func(e): return int(e.n))
+	check(saved_cards.all(func(k): return k in board_cards) and (board_cards.is_empty() or not saved_cards.is_empty()), "the disclosure's saved events carry the cards it filed (%s)" % str(saved_cards))
 	GameConversation._approach_command(g, "accept", "")
 	check(g.questions_left == 3 and n.pressed_today == 0, "continuing a promised disclosure has a playtest_followups__fresh question allowance")

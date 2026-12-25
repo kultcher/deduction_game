@@ -30,12 +30,16 @@ static func script_minions(g) -> Array:
 	return (sc.minions if sc != null else ScriptDef.default_minions()).duplicate()
 
 
-## The chance this case deals a Confessor (the Confessor rework): the town roles a town of
-## its size draws, over the script's town list; 0 when the list has none. Public: the script.
+## The chance this case deals a Confessor (the Confessor rework).
 static func confessor_share(g) -> float:
+	return gift_share(g, "confessor")
+
+## The chance this case deals a town role: the town roles a town of its size draws, over the
+## script's town list; 0 when the list has none. Public: the script.
+static func gift_share(g, role: String) -> float:
 	var sc = g.w.case_script
 	var town: Array = sc.town if sc != null else ScriptDef.DEFAULT_TOWN
-	if town.is_empty() or not "confessor" in town:
+	if town.is_empty() or not role in town:
 		return 0.0
 	var cfg: Dictionary = C.SETUPS.get(g.w.n_npcs, {})
 	return clampf(float(cfg.get("town", town.size())) / float(town.size()), 0.0, 1.0)
@@ -55,7 +59,7 @@ static func capture(g, selected: Array, listener_id: String = "", venue: String 
 		"public_events": [], "rules": {"initial_evil_count": 1 + C.SETUPS.get(g.w.n_npcs, {"minions": 1}).minions,
 			"modifier_options": g.w.case_script.secrets.duplicate() if g.w.case_script != null else C.SECRET_MOD_LIST.duplicate(), "one_modifier_kind": true,
 			"other_modifier_holders": 1, "roles": possible_roles(g),
-			"town": script_town(g), "minions": script_minions(g), "demons": script_demons(g), "confessor_share": confessor_share(g),
+			"town": script_town(g), "minions": script_minions(g), "demons": script_demons(g), "confessor_share": confessor_share(g), "veteran_share": gift_share(g, "veteran"),
 			"declared_demon": g.w.declared_demon_type},
 		# Only the Demonologist's own view holds the raw watch record. A listener hears it
 		# through day-log receipts cited in a case (watch_log, workshop/location_solver.gd).
@@ -81,11 +85,7 @@ static func capture(g, selected: Array, listener_id: String = "", venue: String 
 			input.public_events[-1].at = {"day": event.day, "phase": "evening"}
 			input.public_events[-1]["data"] = {"condemned": str(event.get("condemned", "")), "saved": bool(event.get("saved", false))}
 		if event.kind == "vote":
-			input.public_events[-1]["data"] = {}
-			for field in ["nominee", "nominator", "yes", "no", "player_yes", "count", "threshold", "outcome"]:
-				if event.get("data", {}).has(field):
-					var value = event.data[field]
-					input.public_events[-1].data[field] = value.duplicate(true) if value is Array else value
+			input.public_events[-1]["data"] = preload("res://workshop/public_evidence.gd").vote_record(event.get("data", {}))
 	# Public role claims are public record for a presented case (Michael, Dec 7): each person's
 	# latest. Kept beside the public events, not among them: only a case put to a juror reads
 	# them (PublicEvidence.presented), never an NPC's own refresh.
@@ -123,7 +123,13 @@ static func capture(g, selected: Array, listener_id: String = "", venue: String 
 				input.issues.append({"code": "cover_unavailable", "fact": "", "detail": listener_id})
 			else:
 				_listener(input, n, now, g.w)
+				_town_profile(g, input)
 				input.listener["recency"] = preload("res://sim/recency.gd").snapshot(g.w, n)
+				# Each stored nomination carries the badge of the nominator's claim, for its lift
+				# (Michael, Dec 16: nominations graded; game/case_lift.gd).
+				if input.listener.has("connections"):
+					for e in input.listener.connections.get("nominations", []):
+						e["lift_cat"] = preload("res://game/case_lift.gd").nomination_cat(g, e)
 	return Evidence.normalize(input)
 
 static func _collect(g, number, numbers: Array, arguments: Array, issues: Array, path: Array) -> void:
@@ -145,7 +151,7 @@ static func _collect(g, number, numbers: Array, arguments: Array, issues: Array,
 	numbers.append(number)
 	if card.get("kind") == "deduction":
 		var conclusion = {}
-		for key in ["type", "a", "b", "role", "night", "mod", "card"]:
+		for key in ["type", "a", "b", "role", "night", "mod", "card", "holds"]:
 			if card.get("conclusion", {}).has(key):
 				var value = card.conclusion[key]
 				conclusion[key] = value.duplicate(true) if value is Array or value is Dictionary else value
@@ -171,6 +177,19 @@ static func _lean(n) -> Dictionary:
 		belief[id] = belief[id] - mean
 	return belief
 
+## Common knowledge (Michael, Dec 15: NPCs know common knowledge from the start): every mind
+## holds the town's home and work cards (GameBoard._home_cards) from setup, as its own receipts,
+## so a reading about a block or a workplace can be paired with who lives or works there
+## without a case bringing the card. Bonds are not included (who knows which relationships is
+## still open).
+## Built from each person's home and workplace as they stand now, in the same form as the player's
+## setup receipts (so the two are one fact), not copied from those receipts: a home that changes
+## after setup must not leave a stale card the judge rejects.
+static func _town_profile(g, input: Dictionary) -> void:
+	for p in g.w.npcs:
+		for card in GameBoard.town_profile_cards(g, p):
+			input.receipts.append({"card": card, "private": true})
+
 static func _listener(input: Dictionary, n, now: Dictionary, w = null) -> void:
 	# "trust" is how far the shared model takes the player's word: credibility, not rapport.
 	input["listener"] = {"id": n.id, "name": n.name, "trust": n.credibility, "rapport": n.trust, "lean": _lean(n),
@@ -189,6 +208,10 @@ static func _listener(input: Dictionary, n, now: Dictionary, w = null) -> void:
 	var remembered: Dictionary = n.workshop_state.get("connections", {})
 	input.listener["connections"] = {"day": int(now.get("day", -1)), "core": remembered.get("core", {}).duplicate(true),
 		"nominations": remembered.get("nominations", []).duplicate(true)}
+	# The player's answers to this mind's questions, for the acting layer (Connections.words_push;
+	# docs/design/npc_questions.md). Absent when the player has said nothing to it.
+	if not n.player_words.is_empty():
+		input.listener.connections["words"] = n.player_words.duplicate(true)
 	input.listener["disowned_reports"] = []
 	for key in n.history:
 		if str(key).ends_with(":3"):
@@ -210,9 +233,32 @@ static func _listener(input: Dictionary, n, now: Dictionary, w = null) -> void:
 		input["regular_haunts"] = known_haunts(w, n)
 		input["own_home"] = own_home(w, n, input.listener.own_outings)
 		if not n.is_evil():
-			input["own_burden"] = own_burden(n)
+			# An evil NPC's good self (its shadow) knows the burden its real self holds: the shadow
+			# carries no burden fields, so it read as holding none, ruling itself out as the Marked
+			# and leaving the Mark free for someone else (playtest 58715, note 8: Dorian, turned by
+			# the curse, claimed the only Mark and then weighed Isolde being Marked).
+			input["own_burden"] = own_burden(n, w.by_id.get(n.id, n) if n.is_shadow else n)
 			input.listener["withheld"] = withheld_seen(w, n)
+		# The Demon's kill nights as the town saw them, for spared suspicion (Connections.spared;
+		# Michael, Dec 13): public deaths and public claims only, the same for every listener.
+		input.listener["spared"] = spared_nights(w)
 	for belief in n.beliefs:
+		# A neighbour it saw go in and not come out: its own eyes, weighed as everyone it tells weighs
+		# it, in the form it's told (MindAnswers.sighting_report), so telling it adds nothing twice.
+		# Never the alibi evil made up for its Demon. Before, the witness alone ignored it, and
+		# believed a lie its own window disproved (playtest 38229, Lian on Nisha; Michael, Dec 22).
+		if belief.get("kind") == "stayed_in" and not belief.get("fake", false):
+			var alibi = {"kind": "alibi", "source": n.id, "subject": [belief.who], "home": true, "witness": true,
+				"day": belief.day, "phase": belief.phase, "block": belief.get("block", ""), "text": "I saw them go in for the night and not come out."}
+			alibi["when"] = CardModel.when(alibi, now.day, now.phase)
+			input.receipts.append({"card": alibi, "private": true})
+		# The Changeling, met wearing its own face (Michael, Dec 22): certain, for the one who saw it.
+		# Never a made-up one.
+		if belief.get("kind") == "own_face" and not belief.get("fake", false):
+			var face = {"kind": "own_face", "source": n.id, "subject": [n.id], "day": belief.day, "phase": belief.phase,
+				"block": belief.get("block", ""), "text": "I saw my own face out there."}
+			face["when"] = CardModel.when(face, now.day, now.phase)
+			input.receipts.append({"card": face, "private": true})
 		if belief.get("kind") != "saw":
 			continue
 		var card = {"kind": "sighting", "source": n.id, "subject": [belief.who],
@@ -251,6 +297,33 @@ static func withheld_seen(w, n) -> Array:
 			"day": int(r.get("day", 0)), "kind": str(r.get("kind", "")), "shared_day": shared_tick / 4 if shared_tick >= 0 else -1})
 	return out
 
+## The nights the Demon killed, each with what every soul alive that night was worth to its kill:
+## [{"night", "values": {id: value}}]. For Connections.spared (Michael, Dec 13). The worth is
+## Evil.public_claim_value of the gift the soul had claimed in public by that day (its latest
+## claim then; 0 without one): the role and the night only, so a past night never changes later
+## and no private state leaks in (Codex on #1012). A night with no Demon death (a ward, a failed
+## kill) says nothing about whom it chose, and is left out. Alive that night: still living, or
+## died later, or the night's own victim; a hanging on day n comes before night n.
+static func spared_nights(w) -> Array:
+	var Evil = load("res://sim/evil.gd")
+	var out: Array = []
+	for night in range(0, w.day + 1):
+		var victims: Array = w.npcs.filter(func(n): return not n.alive and str(n.death_cause) == "demon" and int(n.death_day) == night)
+		if victims.is_empty():
+			continue
+		var claimed: Dictionary = {}
+		for pc in w.public_claims:  # in the order made, so a later claim replaces an earlier one
+			if int(pc.get("day", 0)) <= night:
+				claimed[str(pc.get("who", ""))] = str(pc.get("role", ""))
+		var values: Dictionary = {}
+		for n in w.npcs:
+			var d: int = int(n.death_day)
+			if not (n.alive or d > night or (d == night and str(n.death_cause) == "demon")):
+				continue
+			values[n.id] = float(Evil.public_claim_value(claimed[n.id], night)) if claimed.has(n.id) else 0.0
+		out.append({"night": night, "values": values})
+	return out
+
 static func _reading(source: String, e: Dictionary) -> Dictionary:
 	var card = {"kind": "info", "source": source, "subject": [], "role": e.get("role", ""),
 		"day": e.get("day", -1), "data": e.get("data", {}), "text": e.get("text", "")}
@@ -264,11 +337,15 @@ static func _reading(source: String, e: Dictionary) -> Dictionary:
 ## Seneschal): {"self", "kind"}. A burden is known to its holder unless it's hidden
 ## (ScriptDef.HIDDEN_SECRETS: the Delusional), so "kind" is the burden it holds and knows,
 ## or "" for none it would know of. An evil NPC passes none: its view is its good self's.
-static func own_burden(n) -> Dictionary:
-	var held: String = str(n.secret_mod)
+## `holder`: whose burden it is, the real self for a cover mind (playtest 58715, note 8); the
+## Delusion eligibility stays the mind's own gift, a cover's being the gift it claims (Codex on
+## #1169: an evil soul's real gift isn't what its good self reasons from).
+static func own_burden(n, holder = null) -> Dictionary:
+	var h = holder if holder != null else n
+	var held: String = str(h.secret_mod)
 	# delusional_ok: whether its gift could be the Delusional one (the deal's placement rules),
 	# for its own Delusion prior (CaseEval.own_delusion_prior; shared Delusion doubt, Nov 22).
-	return {"self": n.id, "kind": held if held != "" and bool(n.burden_self_known) and held not in ScriptDef.HIDDEN_SECRETS else "",
+	return {"self": n.id, "kind": held if held != "" and bool(h.burden_self_known) and held not in ScriptDef.HIDDEN_SECRETS else "",
 		"delusional_ok": preload("res://workshop/source_doubt.gd").could_hold_secret(str(n.role), "delusional")}
 
 ## The nights an NPC knows it spent at home, for its movement model (view.own_home):
@@ -302,12 +379,4 @@ static func own_home(_w, n, outings: Dictionary) -> Dictionary:
 ## It's knowledge for the trace and presence models (view.regular_haunts), not evidence: it
 ## never enters the ledger, ownership or citations.
 static func known_haunts(w, n) -> Dictionary:
-	var spots: Array = [n.work] + n.haunts
-	var out: Dictionary = {}
-	for o in w.npcs:
-		var friend: bool = o.id in n.friends
-		for h in o.haunts:
-			if o.id != n.id and not friend and not h in spots:
-				continue
-			out[o.id] = out.get(o.id, []) + [h]
-	return out
+	return preload("res://sim/mind.gd").known_haunts(w, n)

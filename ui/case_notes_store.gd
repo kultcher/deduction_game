@@ -5,6 +5,7 @@
 ## directory is passed.
 extends RefCounted
 
+const ScriptDef = preload("res://sim/script_def.gd")
 const NOTES_DIR := "user://notes"
 
 static func _active(dir: String) -> bool:
@@ -12,8 +13,15 @@ static func _active(dir: String) -> bool:
 
 ## The case's key: "case_<number>_<town size>_<script tag>", the tag a short hash of the script.
 static func case_key(w) -> String:
-	var script_text: String = JSON.stringify(w.case_script.to_dict()) if w.case_script != null else ""
-	return "case_%d_%d_%08x" % [w.seed_value, w.npcs.size(), script_text.hash() & 0xffffffff]
+	return key_of(w.seed_value, w.npcs.size(), w.case_script.to_dict() if w.case_script != null else {})
+
+## The same key from its parts, for a case read back from a log (ui/archive/log_import.gd).
+static func key_of(seed_value: int, size: int, script: Dictionary) -> String:
+	var script_text: String = JSON.stringify(script) if not script.is_empty() else ""
+	# A renamed role keeps its first id here, so a case played before the rename keeps its key, and its notes with it.
+	for old in ScriptDef.RENAMED_IDS:
+		script_text = script_text.replace("\"%s\"" % ScriptDef.RENAMED_IDS[old], "\"%s\"" % old)
+	return "case_%d_%d_%08x" % [seed_value, size, script_text.hash() & 0xffffffff]
 
 static func path_for(key: String, dir: String = NOTES_DIR) -> String:
 	return "%s/%s.txt" % [dir, key]

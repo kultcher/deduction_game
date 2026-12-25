@@ -50,26 +50,45 @@ static func _factors_dispatch(view: Dictionary, cards: Array, value: Dictionary)
 		input.append({"day_demon_share": day_demon_share(view), "watched": view.get("watched", []), "hex_on": hex_factor_enabled,
 			"presence_cards": cards.filter(func(c): return c.get("kind", "") in ["context", "location", "evening", "watch_log"]).map(func(c): return [c.get("id", ""), c.get("data", {}), c.get("source", "")] + ([float(c.get("hearing_weight", 1.0))] if c.get("testimony_only", false) else []))})
 	var mixed: Array = cards.filter(func(c): return float(c.get("broken_chance", 0.0)) > 0.0 or c.get("count_mix", false) or not c.get("omen_claimants", []).is_empty()).map(func(c): return [c.get("id", ""), float(c.get("broken_chance", 0.0)), c.get("count_mix", false), c.get("omen_claimants", [])])
+	if cards.any(func(c): return c.get("count_rest", false)):
+		input.append({"count_rest": cards.filter(func(c): return c.get("count_rest", false)).map(func(c): return c.get("id", ""))})
 	if not mixed.is_empty():
 		input.append({"list_mix": mixed})
 		if mixed.any(func(m): return m[2]):
 			# A count's impossibility reads the listener's own sightings (certain_for_count;
 			# Codex on #346): key on who is listening, even with no home nights in the input.
 			input.append(str(view.get("own_home", {}).get("self", "")))
+	var dark_share: float = DarkNights.share(view)
+	if dark_share > 0.0:
+		# The Vindictus: the hangings are in the timeline, keyed above.
+		input.append({"dark_nights": [dark_share, DarkNights.most(view), view.get("script_minions", [])]})
+	if view.has("faces_end"):
+		input.append({"faces_end": [view.faces_end, view.get("faces_after", 0.0)]})  # no stolen face once the Changeling is known dead
+	# The sighting contests read which sightings are the listener's own (_disproved_vouches).
+	input.append({"listener": str(view.get("own_home", {}).get("self", ""))})
+	var when: Array = told_when(cards)
+	if not when.is_empty():
+		input.append({"told_when": when})  # whether a walk was told before a neighbour denied it (_answered_walks)
 	# The order the cards came in: the factor build reads the whole list, and its sums follow
 	# that order, so the same cards in another order can score a last bit apart. Keyed on the
 	# movement cards alone, a hit could return the other order's factor, and beliefs then
 	# depended on whether CaseEval's own cache had run this compile before (seed 692, Beadle's
 	# #662: Agnes on Bart moved ~1e-17 with CaseEval.cache_enabled; Lantern, Nov 30).
+	# Every card, in order (Lantern, Dec 20, on #1175): the build packs every card
+	# (_pack_activity_cards: reports of any gift, refusals and claims set walk rates) and reads
+	# context cards for relationships(), so a filtered list let two listeners whose cards differed
+	# only in, say, a Dowser report share one factor (seed 54875, record 280).
 	input.append(cards.map(func(c): return str(c.get("id", ""))))
-	var key = hash(input)
-	if cache.has(key) and cache[key].input == input:
-		return cache[key].result
+	var key: String = SolverBackend.cache_key(input)
+	if cache.has(key):
+		var hit: Array = cache[key]
+		SolverBackend.lru_touch(cache, key, hit)
+		return hit
 	var result: Array = _factors_cs(view, cards, observations)
 	_ensure_factor_handle(result[0])
-	if cache.size() >= 2048:
+	if cache.size() >= 1024:
 		SolverBackend.evict_half(cache)
-	cache[key] = {"input": input.duplicate(true), "result": result}
+	cache[key] = result
 	return result
 
 static func score(world: Dictionary, factor: Dictionary) -> float:

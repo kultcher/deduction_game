@@ -599,7 +599,8 @@ Relayed by Seneschal.
 - **The Unrequited's night visit:** 65% a night, with a walk at least every other night.
 - **The generic secret errand retires.** The judge's 10% per-person "secret errand" allowance
   goes, and the Unrequited is the only good burden holder who walks for a secret reason. This
-  settles the allowance questions in sections 6 and 9: no general allowance is left.
+  settles the allowance questions in sections 6 and 9: no general allowance is left. Night
+  secrets as a whole are abandoned (Michael, Dec 21: night secrets abandoned for strictly mechanical solutions).
 - **When an Unrequited reveals,** good listeners lose trust in them by the same amount as
   when a secret is spread.
 - **When the spell breaks:** at the existing "truly suspects" level. Michael: "That feels a
@@ -679,3 +680,15 @@ Relayed by Seneschal; the wording follows his message closely.
   keeps full weight. Argon's probe (10 NPCs, seeds 1, 3 and 4): 0.70 sits between 0.65, where the
   player's word barely helps a real Marked, and 0.75.
 
+
+## 18. A confessed secret names its night (Michael, Dec 20)
+
+From playtest 58715 (the Coroner's review, note 4). Merrin explained her nights out with the same
+Unrequited card (#114) for Night 2, Night 3 and her defences. Each press logged a new claim for that
+night, but neither the line nor the card said which night it answered.
+
+**Decided (Michael, Dec 20):**
+- the night goes into the confessed secret's card;
+- an answer matching an earlier night's gets a "same as before" prefix.
+
+Beadle and Herald are building it.

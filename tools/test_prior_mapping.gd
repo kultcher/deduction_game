@@ -23,6 +23,9 @@ func _check(ok: bool, label: String) -> void:
 		fails += 1
 
 func _init():
+	# The judge's own helper on chosen numbers: the acting layer (Michael, Dec 15 and 16) changes the
+	# listener's suspicion that feeds these priors, and has its own checks.
+	preload("res://workshop/connections.gd").acting_layer = false
 	_check(CaseEval.prior_k == Tuning.Workshop.PRIOR_K and Tuning.Workshop.PRIOR_K > 0.0, "the live prior uses the relative mapping")
 	_check(exp(Tuning.Workshop.PRIOR_K * 0.1) < 1.3, "a 0.1 suspicion gap is worth less than 1.3x odds (was about 5x)")
 	# A constructed fixture, independent of how play unfolds: on Day 1 the Seer is given

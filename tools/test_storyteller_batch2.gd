@@ -89,8 +89,11 @@ func _init() -> void:
 	_check(stamped.size() == 1 and int(stamped[0].get("phase", -1)) == C.EVENING and int(stamped[0].day) == 2, "run at the start of the night, it's stamped the evening of the day it read (%s)" % str(stamped))
 	_check(Augur.learns_at_night and Augur.day, "the Augur is a day gift learned at night")
 
-	# ---- 2. A broken Augur (last night's poison, still on it at the start of the night).
+	# ---- 2. A broken Augur (poisoned tonight, before it learns; Michael, Dec 23).
 	a.poisoned = true
+	# No Demon frame here, so these are the lean's own rules: a frame where the Augur's crowd is
+	# is never cleared (Michael, Dec 12), checked in test_storyteller_demon_frame.
+	w.evil_plan["demon_frame"] = ""
 	# Nobody near: healthy Cold. Wrong 75% of the time under neutral and leaning good; leaning
 	# evil too (no Demon, no Marked soul), and then a Hot on the crowd when there is one.
 	for m in goods.slice(1, 3):
@@ -130,21 +133,19 @@ func _init() -> void:
 	mk.secret_mod = ""
 	mk.history[w.time_key(2, C.AFTERNOON)] = other
 
-	# ---- 3a. The omen (Codex on #817): one that fell at this day's meeting, after the day it
-	# reads, leaves the reading healthy; one that fell the evening before breaks it.
-	_check(not Augur.broken_on_day(a, 2), "a healthy Augur reads its day healthy")
+	# ---- 3a. The omen (Michael, Dec 23; it was an earlier evening's only, Codex on #817): one that fell at
+	# this day's hanging breaks the reading learned that night, as it does other gifts.
+	_check(not a.gift_broken(), "a healthy Augur")
 	a.omen_poisoned_day = 2
-	_check(not Augur.broken_on_day(a, 2) and a.gift_broken(), "an omen that fell at this day's hanging doesn't break the day's reading")
 	_lean(w, "neutral")
-	var om: Dictionary = _levels(w, Augur, a, 100)
+	var om: Dictionary = _levels(w, Augur, a, 400)
 	var om_truth: String = str(Augur.true_level(w, a, 2, C.AFTERNOON, loc, true, null).level)
-	_check(int(om.get(om_truth, 0)) == 100, "and the reading works (%s; healthy %s)" % [str(om), om_truth])
-	a.omen_poisoned_day = 1
-	_check(Augur.broken_on_day(a, 2), "an omen that fell the evening before breaks it")
+	var om_wrong: float = 1.0 - int(om.get(om_truth, 0)) / 400.0
+	_check(absf(om_wrong - Tuning.Storyteller.AUGUR_BROKEN_WRONG) < 0.08, "an omen from this evening's hanging breaks it (%s; healthy %s)" % [str(om), om_truth])
 	a.omen_poisoned_day = -1
 
-	# ---- 3a'. Turned by the Revenant's curse at this day's hanging (Codex on #817): it was good
-	# the day it reads, so it still learns it, and makes up no second reading of that day.
+	# ---- 3a'. Turned by the Revenant's curse at this day's hanging: it's evil before it can learn
+	# (Michael, Dec 23; it used to learn the day, Codex on #817).
 	var saved_role: String = a.role
 	a.role = "augur"
 	a.alignment = "evil"
@@ -153,12 +154,7 @@ func _init() -> void:
 	a.info_log = a.info_log.filter(func(e): return not (e.get("role", "") == "augur" and int(e.get("day", -1)) == 2))
 	var n0: int = a.info_log.size()
 	Augur.run_night_start(w, a, Mind)
-	_check(a.info_log.size() == n0 + 1 and not a.info_log[-1].get("fake", false), "a soul turned at this day's hanging still learns the day it was good")
-	_check(Augur.generate_bluff_reading(w, a, w.evil_plan, "", null, []).is_empty(), "and makes up no second reading of that day")
-	a.info_log = a.info_log.slice(0, n0)
-	a.turned_day = 1
-	Augur.run_night_start(w, a, Mind)
-	_check(a.info_log.size() == n0, "one turned on an earlier day learns nothing real")
+	_check(a.info_log.size() == n0, "a soul turned at this day's hanging learns nothing real")
 	a.role = saved_role
 	a.alignment = "good"
 	a.turned = false

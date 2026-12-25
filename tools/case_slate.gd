@@ -102,16 +102,40 @@ const CASES = {
 	"seer_contradiction_burden": "The same cards, argued \"G carries a hidden burden: Delusional\"",
 	"seer_once": "The real Seer's \"yes\" on S and G + its claim, alone (the control for seer_dowser_zero)",
 	"seer_dowser_zero": "The real Seer's \"yes\" on S and G + the real Dowser's \"0 evil\" among G and two good, argued \"S is evil\"",
+	# "X holds a Burden" (Michael, Dec 23), for the holder and for a bluffer, and for two rivals in turn.
+	"holds_marked_rescue": "marked_rescue's cards, argued \"M holds a Burden: Marked\"",
+	"holds_marked_bluff": "marked_bluff's cards, argued \"S holds a Burden: Marked\"",
+	"holds_marked_counter": "marked_counter's cards (two claimants), argued for the bluffer S",
+	"holds_marked_counter_wrong": "The same cards, argued for the real holder M",
+	"holds_omen_bluff": "omen_bluff's cards, argued \"S holds a Burden: Ill-Omened\"",
+	"holds_omen_real": "omen_real's cards, argued \"M holds a Burden: Ill-Omened\"",
+	"holds_unrequited_walk": "unrequited_walk's cards, argued \"U holds a Burden: Unrequited\"",
+	"holds_unrequited_bluff": "unrequited_bluff's cards, argued \"S holds a Burden: Unrequited\"",
+	"holds_seer_contradiction": "seer_contradiction's cards, argued \"G holds a Burden: Delusional\"",
+	"holds_marked_unclaimed": "The real Seer's \"yes\" on a Marked M who hasn't said so, argued \"M holds a Burden: Marked\"",
+	# A claimed Ill-Omened hanged: the next night's readings fail if the claim was true. Votes are on the Demon.
+	"holds_omen_hanged": "M (real) hanged as Ill-Omened, day 2; the Seer's \"yes\" on the Demon and A, night 1, then a false \"no\", night 2",
+	"holds_omen_hanged_poisoner": "The same, with a Poisoner on the script",
+	"holds_omen_hanged_bluff": "A Minion hanged claiming Ill-Omened, day 2; the Seer's true \"yes\" on the Demon and A, both nights",
 	"unrequited_walk": "A sighting of U on their beloved's block, night 1 + U's Unrequited claim (real, day 1), argued \"U is evil\" (subject U)",
 	"unrequited_bluff": "A sighting of S on the victim's block on the kill night + S's Unrequited claim naming someone on another block (a bluff, after the sighting), argued \"S is evil\"",
 }
 
 var _texts: Dictionary = {}
+var _credibility: float = 0.7
 
 func _init() -> void:
 	# SLATE_NO_DERIVED_DOUBT=1: the average listener holds no derived doubt (before Nov 22).
 	if OS.get_environment("SLATE_NO_DERIVED_DOUBT") == "1":
 		preload("res://game/profile_judge.gd").derived_doubt = false
+	# SLATE_PUSH=0.5: half the push of "holds a Burden"; SLATE_CREDIBILITY=0.5: how far the town trusts the player.
+	if OS.get_environment("SLATE_PUSH") != "":
+		preload("res://workshop/burden_case.gd").push_scale = float(OS.get_environment("SLATE_PUSH"))
+	if OS.get_environment("SLATE_CREDIBILITY") != "":
+		_credibility = float(OS.get_environment("SLATE_CREDIBILITY"))
+	# SLATE_NO_WORDS=1: the player's word on a burden isn't heard, so only a case's cards count.
+	if OS.get_environment("SLATE_NO_WORDS") == "1":
+		preload("res://workshop/shared_ledger_facts.gd").player_words = false
 	var args: Array = OS.get_cmdline_user_args()
 	var per_case: int = 10
 	var path: String = "user://case_slate.jsonl"
@@ -180,6 +204,9 @@ func _one(sd: int, name: String, before_only: bool = false) -> Dictionary:
 	# the witnesses and gift holders the case draws on.
 	var innocent: bool = name.ends_with("_innocent")
 	var base: String = name.trim_suffix("_innocent")
+	# "holds_<case>": the same cards, argued "X holds a Burden" (Michael, Dec 23) of the case's subject.
+	var holds: bool = base.begins_with("holds_")
+	base = base.trim_prefix("holds_")
 	var lie_call: bool = base.begins_with("lie_")
 	if innocent and not lie_call:
 		if min_ev == null:
@@ -188,7 +215,7 @@ func _one(sd: int, name: String, before_only: bool = false) -> Dictionary:
 		goods = goods.filter(func(n): return n != s)
 	for p in w.npcs:
 		p.trust = 0.7
-		p.credibility = 0.7
+		p.credibility = _credibility
 		for id in p.suspicion:
 			p.suspicion[id] = 0.25
 	w.day = 3
@@ -222,6 +249,44 @@ func _one(sd: int, name: String, before_only: bool = false) -> Dictionary:
 			cited += [reading, claim_s, mark]
 			sources += [seer, s]
 			premise = "marked"
+		"marked_unclaimed":
+			var seer = _holder(goods, "seer", [])
+			if seer == null:
+				return {}
+			var pool: Array = goods.filter(func(n): return n != seer)
+			s = pool[-1]
+			_give_burden(w, s, "marked")
+			cited.append(_add(g, {"kind": "info", "source": seer.id, "role": "seer", "day": 1, "phase": C.NIGHT, "data": {"pair": [s.id, pool[0].id], "yes": true},
+				"text": "%s's Seer: %s or %s is the Demon" % [seer.name, s.name, pool[0].name]}))
+			cited.append(_add(g, {"kind": "claim", "subject": [seer.id], "role": "seer", "source": seer.id, "text": "%s claims the Seer" % seer.name}))
+		"omen_hanged", "omen_hanged_poisoner", "omen_hanged_bluff":
+			_add_burden(w, "ill_omened")
+			var bluffed: bool = base.ends_with("_bluff")
+			var seer = _holder(goods, "seer", [])
+			if seer == null or min_ev == null or w.case_script == null:
+				return {}
+			var pool: Array = goods.filter(func(n): return n != seer)
+			s = min_ev if bluffed else pool[-1]
+			if not bluffed:
+				_give_burden(w, s, "ill_omened")
+			if base.ends_with("_poisoner"):
+				if not ("poisoner" in w.case_script.minions):
+					w.case_script.minions.append("poisoner")
+			else:
+				w.case_script.minions.erase("poisoner")
+			for night in [1, 2]:
+				var yes: bool = night == 1 or bluffed
+				cited.append(_add(g, {"kind": "info", "source": seer.id, "role": "seer", "day": night, "phase": C.NIGHT, "data": {"pair": [dem.id, pool[0].id], "yes": yes},
+					"text": "%s's Seer (night %d): %s%s or %s is the Demon" % [seer.name, night, "" if yes else "neither ", dem.name, pool[0].name]}))
+			cited.append(_add(g, {"kind": "claim", "subject": [seer.id], "role": "seer", "source": seer.id, "text": "%s claims the Seer" % seer.name}))
+			cited.append(_add(g, {"kind": "secret", "source": s.id, "subject": [s.id], "owner": s.id, "secret_kind": "ill_omened", "day": 1, "phase": 1, "text": "%s: hang me and you'll all pay for it" % s.name}))
+			w.day = 2
+			s.alive = false
+			s.death_cause = "executed"
+			w.public_event("omen_hanged", [s.id], "world")
+			GameBoard.add_card(g, {"kind": "execution", "subject": [s.id], "source": "player", "day": 2, "phase": C.EVENING, "alive_before": w.living().size() + 1,
+				"text": "The town hanged %s on day 2." % s.name})
+			w.day = 3
 		"marked_counter", "marked_counter_wrong", "burden_clash", "burden_clash_wrong":
 			# S is the Demon, bluffing a burden; M, a good townsperson, really holds Marked and
 			# says so. The "_wrong" twins argue against M instead.
@@ -344,7 +409,7 @@ func _one(sd: int, name: String, before_only: bool = false) -> Dictionary:
 					return {}
 			cited.append(_add(g, _sight(wit, s, b.home_block, 1)))
 			cited.append(_add(g, {"kind": "secret", "source": s.id, "subject": [s.id], "owner": s.id, "secret_kind": "unrequited", "beloved": named.id,
-				"day": 1 if real_love else 2, "phase": 1, "text": "%s admitted they have an unrequited love for %s." % [s.name, named.name]}))
+				"day": 1 if real_love else 2, "phase": 1, "text": "%s admitted they have an Unrequited love for %s." % [s.name, named.name]}))
 			sources += [wit] if real_love else [wit, b]
 		"lie_seer", "lie_seer_reversed", "lie_gravedigger":
 			# Word against word: the Minion bluffs the gift, the real holder reads, the player
@@ -507,7 +572,8 @@ func _one(sd: int, name: String, before_only: bool = false) -> Dictionary:
 				# The innocent hanged; a Minion, bluffing the Gravedigger, calls them a Minion.
 				s.alive = false
 				s.death_cause = "executed"
-				w.public_log.append({"day": 2, "kind": "execution", "subjects": [s.id], "by": ""})
+				GameBoard.add_card(g, {"kind": "execution", "subject": [s.id], "source": "player", "day": 2, "phase": C.EVENING, "alive_before": w.living().size() + 1,
+				"text": "The town hanged %s on day 2." % s.name})
 				cited.append(_add(g, {"kind": "info", "source": min_ev.id, "role": "gravedigger", "day": 2, "phase": C.NIGHT, "data": {"executed": s.id, "role": min_ev.role}, "text": "%s's Gravedigger: hanged %s was the %s" % [min_ev.name, s.name, min_ev.role]}))
 				cited.append(_add(g, {"kind": "claim", "subject": [min_ev.id], "role": "gravedigger", "source": min_ev.id, "text": "%s claims the gravedigger" % min_ev.name}))
 				sources += [min_ev]
@@ -648,7 +714,13 @@ func _one(sd: int, name: String, before_only: bool = false) -> Dictionary:
 	w.meeting["block"] = ""
 	w.meeting["block_count"] = 0
 	if before_only:
-		return MindVote.would_vote(w, s.id)
+		var unheard: Dictionary = MindVote.would_vote(w, s.id)
+		var other_claimant = _other_claimant(g, cited, s)
+		if other_claimant != null:
+			unheard["rival_yes"] = MindVote.would_vote(w, other_claimant.id).yes.size()
+			unheard["rival_sus"] = _mean(listeners, other_claimant)
+		unheard["sus"] = _mean(listeners, s)
+		return unheard
 	var before_each: Dictionary = {}
 	for l in listeners:
 		before_each[l.id] = float(l.suspicion.get(s.id, 0.0))
@@ -656,11 +728,23 @@ func _one(sd: int, name: String, before_only: bool = false) -> Dictionary:
 	var model = CanvasModel.new(view)
 	model.contradiction_links = true
 	model.marked_answers = false
+	var burden_cards: Array = cited.filter(func(num): return g.board[int(num) - 1].kind == "secret")
+	var claimant = _other_claimant(g, cited, s)
+	if holds:
+		var kind: String = s.secret_mod
+		for num in burden_cards:
+			if g.board[int(num) - 1].source == s.id:
+				kind = str(g.board[int(num) - 1].secret_kind)
+		if base == "seer_contradiction":
+			kind = "delusional"
+		premise = "secret_mod:" + (kind if kind != "" else "marked")
 	# "type:detail" sets the premise's cause ("inconsistent") or burden ("secret_mod").
 	var premise_parts: PackedStringArray = premise.split(":")
 	var p_id: String = model.add_premise(s.id, premise_parts[0], Vector2(400, 40))
 	if premise_parts.size() > 1:
 		model.nodes[p_id].conclusion["cause" if premise_parts[0] == "inconsistent" else "mod"] = premise_parts[1]
+	if holds:
+		model.nodes[p_id].conclusion["holds"] = true
 	for num in cited:
 		for id in model.nodes:
 			var nd = model.nodes[id]
@@ -697,6 +781,14 @@ func _one(sd: int, name: String, before_only: bool = false) -> Dictionary:
 	row["voters_good"] = votes_after.yes.size() + votes_after.no.size()
 	row["threshold"] = int(votes_after.threshold)
 	row["crosses"] = bool(votes_after.crosses)
+	# The subject's and any rival claimant's standing, without and with the case ("X holds a Burden", Dec 24).
+	row["sus_before"] = votes_before.sus
+	row["sus_after"] = _mean(listeners, s)
+	if claimant != null:
+		row["rival_before"] = votes_before.rival_sus
+		row["rival_after"] = _mean(listeners, claimant)
+		row["rival_yes_before"] = votes_before.rival_yes
+		row["rival_yes_after"] = MindVote.would_vote(w, claimant.id).yes.size()
 	# Among the good who heard the case (its sources and the dead don't): a big case uses up
 	# much of the town as sources, who vote without having heard it.
 	var heard_ids: Array = heard.map(func(l): return l.id)
@@ -730,6 +822,17 @@ func _one(sd: int, name: String, before_only: bool = false) -> Dictionary:
 		row["issues"] = tj.get("issues", [])
 		print("  %s seed %d: not ready: %s" % [name, sd, row.issues])
 	return row
+
+
+## Someone other than `s` who claims a burden in the case, or null.
+func _other_claimant(g, cited: Array, s):
+	if not s.alive:
+		return g.w.by_id[g.w.demon_id]   # a hanged claimant's cases are read by what they do to the Demon
+	for num in cited:
+		var c: Dictionary = g.board[int(num) - 1]
+		if c.kind == "secret" and c.source != s.id:
+			return g.w.by_id[c.source]
+	return null
 
 
 ## Puts `kind` on the script's burden list, so the judge's worlds can deal it.

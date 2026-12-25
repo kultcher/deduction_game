@@ -6,7 +6,9 @@
 extends RefCounted
 
 const C = preload("res://sim/content.gd")
+const Score = preload("res://game/score.gd")
 const World = preload("res://sim/world.gd")
+const RevealFrames = preload("res://game/reveal_frames.gd")
 
 ## Wording (Michael, Nov 21: approved).
 const LEAD_TIMELINE = "Here is how the town truly stood, one soul at a time."
@@ -32,6 +34,7 @@ const MOMENT_HANGED = "Hanged on the %s."
 const MOMENT_MARTYR = "Died at the gallows in another's place on the %s."
 ## The burden tag that drops in after the role (grim_reveal.md section 3: "…and Delusional").
 const BURDEN_TAG = "…and %s"
+const SCION_TEXT = "Scion (promoted to Demon)"
 const MOMENT_TURNED = "Turned evil by the Revenant's curse on the %s."
 
 ## Fakeouts (the pitch's Q4): eligible people, a chance tied to how strong the false belief
@@ -131,11 +134,13 @@ static func step_for(g, n, verdict: Dictionary) -> Dictionary:
 		"dead": not n.alive, "burden": (BURDEN_TAG % C.secret_name(n.secret_mod)) if n.secret_mod != "" else "",
 		"burden_name": C.secret_name(n.secret_mod) if n.secret_mod != "" else "",
 		"fakeout_role": "", "align_text": ALIGN_EVIL if n.is_evil() else ALIGN_GOOD,
-		"role_text": "Scion (promoted to Demon)" if n.id == w.scion_rose else C.role_name(n.role),
+		"role_text": SCION_TEXT if n.id == w.scion_rose else C.role_name(n.role),
 		"moments": key_moments(g, n)}
 	if guess != "?" and guess != "":
 		step["guess"] = GUESS_LINE % guess_text(guess)
-		step["guess_correct"] = guess_correct(guess, n)
+		# As it was when the guess was locked, as the score has it: a risen Scion named as the Scion, and someone the
+		# curse had turned by then (Bailiff's review of #1427).
+		step["guess_correct"] = (guess == "scion" and n.id == w.scion_rose) or guess_correct(guess, n, Score.evil_when(n, load("res://ui/daily_guess.gd").locked_day(g)))
 	else:
 		step["guess"] = ""
 	return step
@@ -151,11 +156,11 @@ static func guess_text(guess: String) -> String:
 
 ## A role guess is right on the exact role; "good" or "evil" on the alignment. A Demon guess
 ## on a Scion promoted to Demon counts, as the role it ended as.
-static func guess_correct(guess: String, n) -> bool:
+static func guess_correct(guess: String, n, evil: bool) -> bool:
 	if guess == "good":
-		return not n.is_evil()
+		return not evil
 	if guess == "evil":
-		return n.is_evil()
+		return evil
 	return guess == n.role
 
 
@@ -217,7 +222,17 @@ static func key_moments(g, n) -> Array:
 	# A quiet poisoning is a footnote: after how they died, not before it.
 	if quiet.size() > 0 and misled.is_empty() and out.size() < MAX_MOMENTS:
 		out.append(MOMENT_POISONED_QUIET % _night(quiet[0]))
-	return out.slice(0, MAX_MOMENTS)
+	# Evil's frames and the Changeling's faces lead, so the slice to MAX_MOMENTS never drops
+	# them (Michael, Dec 12: the reveal shows them; Codex on #992).
+	var lead: Array = []
+	var framed: String = RevealFrames.card_line(w, n.id)
+	if framed != "":
+		lead.append(framed)
+	if n.role == "changeling":
+		var worn: String = RevealFrames.faces_card_line(w)
+		if worn != "":
+			lead.append(worn)
+	return (lead + out).slice(0, MAX_MOMENTS)
 
 
 ## Whether a log entry happened at night: Night, or Setup (day 0, the night before arrival).

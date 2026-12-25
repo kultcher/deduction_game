@@ -24,13 +24,14 @@ static func approach_candidate(w, skip_id: String = ""):
 			continue
 		var s = 0.0
 		var a = ""
-		var gos = trait_of(n, "gossip")
+		var gos = indiscretion(n)   # Discretion turned over (Michael, Dec 18)
 		if n.is_evil():
 			# Same conditions as a good NPC with news: unshared (fake) readings and some trust.
-			var sg: String = w.evil_plan.get("scapegoat", "")
+			var sg: String = Evil.EvilFrames.push_target(w, false, n.id)
 			var fresh = 0
-			for i in range(n.told_readings, n.info_log.size()):
-				if not n.info_log[i]["shared"] and not n.told_to.has("player|approached:%d" % i):
+			Evil.recheck_lies(w, n)
+			for i in range(n.told_readings, Mind.volunteer_until(n)):
+				if not n.info_log[i]["shared"] and not n.told_to.has("player|approached:%d" % i) and not n.dialogue_memory.get("told_player_readings", {}).has(str(i)):
 					fresh += 1
 			if fresh > 0 and n.trust >= Tuning.Social.APPROACH_NEWS_MIN_TRUST and sg != "" and w.by_id[sg].alive:
 				s = (1.0 - trait_of(n, "privacy")) + n.trust - Tuning.Social.APPROACH_NEWS_OFFSET
@@ -39,13 +40,13 @@ static func approach_candidate(w, skip_id: String = ""):
 			var unshared = n.info_log.size() - n.told_readings
 			var hidden_new = 0
 			for i in range(n.told_readings, n.info_log.size()):
-				if not n.info_log[i]["shared"] and not n.told_to.has("player|approached:%d" % i):
+				if not n.info_log[i]["shared"] and not n.told_to.has("player|approached:%d" % i) and not n.dialogue_memory.get("told_player_readings", {}).has(str(i)):
 					hidden_new += 1
 			if hidden_new > 0 and n.trust >= Tuning.Social.APPROACH_NEWS_MIN_TRUST and unshared > 0:
 				s = (1.0 - trait_of(n, "privacy")) + n.trust - Tuning.Social.APPROACH_NEWS_OFFSET
 				a = "news"
-		if gos >= Tuning.Social.APPROACH_GOSSIP_MIN and has_gossip(w, n):
-			var gs = gos - Tuning.Social.APPROACH_GOSSIP_OFFSET
+		if gos >= Tuning.Social.APPROACH_GOSSIP_INDISCRETION_MIN and has_gossip(w, n):
+			var gs = gos - Tuning.Social.APPROACH_GOSSIP_INDISCRETION_OFFSET
 			if gs > s:
 				s = gs
 				a = "gossip"
@@ -60,7 +61,7 @@ static func approach_candidate(w, skip_id: String = ""):
 		if n.id == skip_id:
 			s = 0.0
 			a = "just talked"
-		w.observe_decision(n, "approach_score", s >= Tuning.Social.APPROACH_SCORE_THRESHOLD, {"inputs": {"gossip": gos, "privacy": trait_of(n, "privacy"), "trust": n.trust, "composure": trait_of(n, "composure")}, "score": s, "threshold": Tuning.Social.APPROACH_SCORE_THRESHOLD, "comparison": ">=", "draw": noise_draw, "noise": noise, "noise_min": 0.0, "noise_max": Tuning.Social.APPROACH_NOISE, "agenda": a, "note": "Threshold chance excludes competing NPCs; highest score chooses the approach"})
+		w.observe_decision(n, "approach_score", s >= Tuning.Social.APPROACH_SCORE_THRESHOLD, {"inputs": {"discretion": trait_of(n, "discretion"), "privacy": trait_of(n, "privacy"), "trust": n.trust, "composure": trait_of(n, "composure")}, "score": s, "threshold": Tuning.Social.APPROACH_SCORE_THRESHOLD, "comparison": ">=", "draw": noise_draw, "noise": noise, "noise_min": 0.0, "noise_max": Tuning.Social.APPROACH_NOISE, "agenda": a, "note": "Threshold chance excludes competing NPCs; highest score chooses the approach"})
 		if s > best_s:
 			best_s = s
 			best = n
@@ -101,15 +102,17 @@ static func approach_open(w, n, agenda: String) -> Dictionary:
 			# Never twice for the same reading (Michael, Nov 19): every reading this approach was
 			# about is marked, so a reading held back from the answer (the disclosure gate kept it,
 			# and told_readings didn't move) can't bring them back with the same news.
-			for i in range(n.told_readings, n.info_log.size()):
+			# One it's keeping quiet, and any past it, isn't what it came about.
+			Evil.recheck_lies(w, n)
+			for i in range(n.told_readings, Mind.volunteer_until(n)):
 				n.told_to["player|approached:%d" % i] = true
-			var r: Dictionary = Mind.answer_gift(w, n, 4)
+			var r: Dictionary = Mind.answer_gift(w, n, 4, true, true)
 			n.pressed_today -= 1
 			lines.append(Mind.say_voiced(n, "approach_open_gift", "I've been meaning to find you."))
 			lines += r["lines"]
 			facts += r["facts"]
-			if agenda == "frame":
-				var sg = w.by_id[w.evil_plan["scapegoat"]]
+			var sg = w.by_id.get(Evil.EvilFrames.push_target(w, false, n.id)) if agenda == "frame" else null
+			if sg != null:
 				var why = Evil.cite(w, n, Evil.bluff_reason(w, n, sg))
 				w.dlog.think(n.id, "lie", "Sought you out to push %s, evil's scapegoat." % sg.name)
 				var reason_s: String = ((why[0].to_upper() + why.substr(1)).trim_suffix(".") + ".") if why != "" else "Something's off about them."
@@ -158,19 +161,32 @@ static func _gossip_items(w, n) -> Array:
 			out.append(["hearsay", i])
 	return out
 
+## Whether n has gossip it can really tell. A hinted gift whose source it hides isn't: tell_hearsay gives nothing
+## for one, and the player would spend the phase on "I thought I had something" (playtest 84166, finding 1).
 static func has_gossip(w, n) -> bool:
-	return not _gossip_items(w, n).is_empty()
+	return _gossip_items(w, n).any(func(it): return it[0] == "secret" or _can_tell(w, n, int(it[1])))
+
+static func _can_tell(w, n, i: int) -> bool:
+	var h: Dictionary = n.hearsay[i]
+	return not (h["kind"] == "role_hint" and w.by_id.has(h["from"]) and hides_source(w, n, h))
 
 ## A busybody's best bit of news for the player: a secret, a relayed reading or sighting,
 ## never one they've already told you or one the whole town heard at a meeting.
+## A secret takes a roll, which leaves the way open to other news. With no other, having come to the player with
+## it, n tells it (playtest 84166, finding 1).
 static func gossip_item(w, n) -> Dictionary:
 	var items: Array = _gossip_items(w, n)
+	var other_news: bool = items.any(func(it): return it[0] == "hearsay" and _can_tell(w, n, int(it[1])))
+	var last_secret: String = ""
+	for it in items:
+		if it[0] == "secret":
+			last_secret = it[1]
 	for it in items:
 		if it[0] != "secret":
 			continue
 		var owner: String = it[1]
 		var o = w.by_id[owner]
-		if w.decision_roll(n, "approach_gossip_direct", Tuning.Social.APPROACH_SECRET_DIRECT_BASE + Tuning.Social.APPROACH_SECRET_DIRECT_GOSSIP_SCALE * trait_of(n, "gossip"), {"gossip": trait_of(n, "gossip")}):
+		if w.decision_roll(n, "approach_gossip_direct", Tuning.Social.APPROACH_SECRET_DIRECT_BASE + Tuning.Social.APPROACH_SECRET_DIRECT_INDISCRETION_SCALE * indiscretion(n), {"discretion": trait_of(n, "discretion")}) or (not other_news and owner == last_secret):
 			n.told_to["player|secret:" + owner] = true
 			w.dlog.think(n.id, "gossip", "Tells the player %s's secret (heard via %s)." % [owner, n.known_secrets[owner]])
 			o.secret_spread_by_npc = true
@@ -189,71 +205,80 @@ static func gossip_item(w, n) -> Dictionary:
 	for it in items:
 		if it[0] != "hearsay":
 			continue
-		var i: int = it[1]
-		var h: Dictionary = n.hearsay[i]
-		var src = w.by_id.get(h["from"])
-		n.told_to["player|hs:%d" % i] = true
-		if h["kind"] == "reading" and src != null and hides_source(w, n, h):
-			var ea: Dictionary = h["entry"]
-			var role_a: String = C.role_name(ea["role"])
-			var rd_a: String = reading_clause(ea)
-			return {"lines": [Mind.say_voiced(n, "gossip_reading_anon", "Word reached me of a %s's reading: %s." % [role_a, rd_a], {"role": role_a, "reading": rd_a})],
-				"facts": [anon_reading_fact(w, n, src, ea)]}
-		if h["kind"] == "reading" and src != null:
-			var e: Dictionary = h["entry"]
-			var f = Mind.info_fact(w, src, e)
-			f["via"] = n.id
-			f["text"] = "Via %s: " % n.name + f["text"]
-			var out_facts_r: Array = [f] + PsychologistRole.companion_facts(w, src, e, n.id)
-			var role_s: String = C.role_name(e["role"])
-			var report_s: String = C.third_person(e["text"])
-			var reading_fallback: String = "%s told me their gift is %s, and that %s." % [src.name, role_s, report_s]
-			return {"lines": [Mind.say_voiced(n, "gossip_reading", reading_fallback, {"source": src.name, "role": role_s, "report": report_s})], "facts": out_facts_r}
-		if h["kind"] in ["role_claim", "role_hint"] and src != null and hides_source(w, n, h):
-			# A private claim or hint is about its source: hidden, it names no one (Beadle's default,
-			# Nov 28): "Someone's told me they're the Seer. It isn't mine to say who."
-			if h["kind"] == "role_hint":
-				continue
-			n.told_to["player|role_claim:" + src.id] = true
-			var arn: String = C.role_name(h["role"])
-			return {"lines": [Mind.say_voiced(n, "role_query_claim_anon", "Someone's told me they're the %s. It isn't mine to say who." % arn, {"role": arn})],
-				"facts": [{"kind": "claim", "role": h["role"], "subject": [], "source": "rumour", "anonymous": true, "via": n.id,
-					"text": "Via %s: someone privately claims to be the %s." % [n.name, arn]}]}
-		if h["kind"] == "role_claim" and src != null:
-			n.told_to["player|role_claim:" + src.id] = true
-			var crn: String = C.role_name(h["role"])
-			var claim_fb: String = "Between us, %s told me they're the %s." % [src.name, crn]
-			return {"lines": [Mind.say_voiced(n, "role_query_private_direct", claim_fb, {"who": src.name, "role": crn})],
-				"facts": [{"kind": "claim", "subject": [src.id], "role": h["role"], "source": src.id, "via": n.id, "private": true,
-					"text": "Via %s: %s privately claims to be the %s." % [n.name, src.name, crn]}]}
-		if h["kind"] == "role_hint" and src != null:
-			n.told_to["player|role_hint:" + src.id] = true
-			var hp: String = h["package"]
-			var hint_fb: String = "Between us, %s hinted their gift is %s." % [src.name, C.HINT_PACKAGES[hp]["name"]]
-			return {"lines": [Mind.say(n, hint_fb)],
-				"facts": [{"kind": "hint", "subject": [src.id], "source": src.id, "via": n.id, "private": true, "package": hp,
-					"roles": C.HINT_PACKAGES[hp]["roles"].duplicate(),
-					"text": "Via %s: %s hinted at %s (%s)." % [n.name, src.name, C.HINT_PACKAGES[hp]["name"],
-						C.package_roles_text(hp, w.case_script)]}]}
-		if h["kind"] == "sighting" and hides_source(w, n, h):
-			var who_a = w.by_id[h["about"]]
-			var blk_a: String = C.block_name(h["block"])
-			var when_a: String = C.spoken_when(int(h["day"]), w.day)
-			return {"lines": [Mind.say_voiced(n, "gossip_sighting_anon", "I heard %s was out on %s %s." % [who_a.name, blk_a, when_a], {"who": who_a.name, "block": blk_a, "when": when_a})],
-				"facts": [{"kind": "sighting", "subject": [who_a.id], "block": h["block"], "day": h["day"], "phase": C.NIGHT, "source": "", "anonymous": true, "via": n.id,
-					"text": "Via %s: someone saw %s on %s on night %d." % [n.name, who_a.name, blk_a, h["day"]]}]}
-		if h["kind"] == "sighting":
-			var mh_s: Dictionary = h  # (the item as heard; the Muddler hook is gone)
-			var who = w.by_id[mh_s["about"]]
-			var by = w.by_id[mh_s["from"]].name if w.by_id.has(mh_s["from"]) else "someone"
-			var block_s: String = C.block_name(mh_s["block"])
-			var night_s: String = C.spoken_when(int(mh_s["day"]), w.day)  # spoken: "last night", "on the second night"
-			var sighting_fallback: String = "%s says %s was out on %s %s." % [by, who.name, block_s, night_s]
-			var s_fact_out: Dictionary = {"kind": "sighting", "subject": [who.id], "block": mh_s["block"], "day": mh_s["day"], "phase": C.NIGHT, "source": mh_s["from"], "via": n.id,
-				"text": "Via %s: %s saw %s on %s on night %d." % [n.name, by, who.name, block_s, mh_s["day"]]}
-			return {"lines": [Mind.say_voiced(n, "gossip_sighting", sighting_fallback, {"source": by, "subject": who.name, "block": block_s, "night": night_s})],
-				"facts": [s_fact_out]}
+		var told: Dictionary = tell_hearsay(w, n, int(it[1]))
+		if not told.is_empty():
+			return told
 	return {"lines": [Mind.say_voiced(n, "gossip_empty", "...Well, I thought I had something. The price of bread, mostly.")], "facts": []}
+
+
+## Tells the player hearsay item i of n's ({lines, facts}), marking it told; {} when it isn't one to
+## tell (a hinted gift with its source hidden). Shared by gossip_item and the answer disclosures
+## (sim/answer_disclosure.gd).
+static func tell_hearsay(w, n, i: int) -> Dictionary:
+	var h: Dictionary = n.hearsay[i]
+	var src = w.by_id.get(h["from"])
+	n.told_to["player|hs:%d" % i] = true
+	if h["kind"] == "reading" and src != null and hides_source(w, n, h):
+		var ea: Dictionary = h["entry"]
+		var role_a: String = C.role_name(ea["role"])
+		var rd_a: String = reading_clause(w, ea)
+		return {"lines": [Mind.say_voiced(n, "gossip_reading_anon", "Word reached me of a %s's reading: %s." % [role_a, rd_a], {"role": role_a, "reading": rd_a})],
+			"facts": [anon_reading_fact(w, n, src, ea)]}
+	if h["kind"] == "reading" and src != null:
+		var e: Dictionary = h["entry"]
+		var f = Mind.info_fact(w, src, e)
+		f["via"] = n.id
+		f["text"] = "Via %s: " % n.name + f["text"]
+		var out_facts_r: Array = [f] + PsychologistRole.companion_facts(w, src, e, n.id)
+		var role_s: String = C.role_name(e["role"])
+		var report_s: String = reading_clause(w, e)
+		var reading_fallback: String = "%s told me their gift is %s, and that %s." % [src.name, role_s, report_s]
+		return {"lines": [Mind.say_voiced(n, "gossip_reading", reading_fallback, {"source": src.name, "role": role_s, "report": report_s})], "facts": out_facts_r}
+	if h["kind"] in ["role_claim", "role_hint"] and src != null and hides_source(w, n, h):
+		# A private claim or hint is about its source: hidden, it names no one (Beadle's default,
+		# Nov 28): "Someone's told me they're the Seer. It isn't mine to say who."
+		if h["kind"] == "role_hint":
+			return {}
+		n.told_to["player|role_claim:" + src.id] = true
+		var arn: String = C.role_name(h["role"])
+		return {"lines": [Mind.say_voiced(n, "role_query_claim_anon", "Someone's told me they're the %s. It isn't mine to say who." % arn, {"role": arn})],
+			"facts": [{"kind": "claim", "role": h["role"], "subject": [], "source": "rumour", "anonymous": true, "via": n.id,
+				"text": "Via %s: someone privately claims to be the %s." % [n.name, arn]}]}
+	if h["kind"] == "role_claim" and src != null:
+		n.told_to["player|role_claim:" + src.id] = true
+		var crn: String = C.role_name(h["role"])
+		var claim_fb: String = "Between us, %s told me they're the %s." % [src.name, crn]
+		return {"lines": [Mind.say_voiced(n, "role_query_private_direct", claim_fb, {"who": src.name, "role": crn})],
+			"facts": [{"kind": "claim", "subject": [src.id], "role": h["role"], "source": src.id, "via": n.id, "private": true,
+				"text": "Via %s: %s privately claims to be the %s." % [n.name, src.name, crn]}]}
+	if h["kind"] == "role_hint" and src != null:
+		n.told_to["player|role_hint:" + src.id] = true
+		var hp: String = h["package"]
+		var hint_fb: String = "Between us, %s hinted their gift is %s." % [src.name, C.HINT_PACKAGES[hp]["name"]]
+		return {"lines": [Mind.say(n, hint_fb)],
+			"facts": [{"kind": "hint", "subject": [src.id], "source": src.id, "via": n.id, "private": true, "package": hp,
+				"roles": C.HINT_PACKAGES[hp]["roles"].duplicate(),
+				"text": "Via %s: %s hinted at %s (%s)." % [n.name, src.name, C.HINT_PACKAGES[hp]["name"],
+					C.package_roles_text(hp, w.case_script)]}]}
+	if h["kind"] == "sighting" and hides_source(w, n, h):
+		var who_a = w.by_id[h["about"]]
+		var blk_a: String = C.block_name(h["block"])
+		var when_a: String = C.spoken_when(int(h["day"]), w.day)
+		return {"lines": [Mind.say_voiced(n, "gossip_sighting_anon", "I heard %s was out on %s %s." % [who_a.name, blk_a, when_a], {"who": who_a.name, "block": blk_a, "when": when_a})],
+			"facts": [{"kind": "sighting", "subject": [who_a.id], "block": h["block"], "day": h["day"], "phase": C.NIGHT, "source": "", "anonymous": true, "via": n.id,
+				"text": "Via %s: someone saw %s on %s on night %d." % [n.name, who_a.name, blk_a, h["day"]]}]}
+	if h["kind"] == "sighting":
+		var mh_s: Dictionary = h  # (the item as heard; the Muddler hook is gone)
+		var who = w.by_id[mh_s["about"]]
+		var by = w.by_id[mh_s["from"]].name if w.by_id.has(mh_s["from"]) else "someone"
+		var block_s: String = C.block_name(mh_s["block"])
+		var night_s: String = C.spoken_when(int(mh_s["day"]), w.day)  # spoken: "last night", "on the second night"
+		var sighting_fallback: String = "%s says %s was out on %s %s." % [by, who.name, block_s, night_s]
+		var s_fact_out: Dictionary = {"kind": "sighting", "subject": [who.id], "block": mh_s["block"], "day": mh_s["day"], "phase": C.NIGHT, "source": mh_s["from"], "via": n.id,
+			"text": "Via %s: %s saw %s on %s on night %d." % [n.name, by, who.name, block_s, mh_s["day"]]}
+		return {"lines": [Mind.say_voiced(n, "gossip_sighting", sighting_fallback, {"source": by, "subject": who.name, "block": block_s, "night": night_s})],
+			"facts": [s_fact_out]}
+	return {}
 
 # ---------------------------------------------------------------- asking about a role
 
@@ -310,7 +335,6 @@ static func answer_is_role(w, n, role: String) -> Dictionary:
 	if (n.claim_public or n.max_tier >= 3) and n.claimed_role == role:
 		return Mind.answer_gift(w, n)
 	Mind.on_question(w, n)
-	var rn = C.role_name(role)
 	var mine: String = w.evil_plan["bluffs"][n.id] if n.is_evil() else n.role
 	var said: bool = n.claim_public or n.max_tier >= 3
 	if said:
@@ -335,17 +359,10 @@ static func answer_is_role(w, n, role: String) -> Dictionary:
 		var cost = Tuning.Trust.WRONG_ROLE_GUESS_STEP * n.role_guesses
 		Mind.set_trust(w, n, n.trust - cost, "the Demonologist guessed my gift wrong (%s; %d wrong so far)" % [role, n.role_guesses])
 		w.dlog.think(n.id, "about_role", "Asked if they are the %s (wrong): gives the usual non-answer." % role)
-		# Not theirs, and not a gift they claim: if word of it reached them, they say so, by the
-		# same tiers as "have you heard of a <gift>?" (Michael, Nov 28), after a lead-in sentence
-		# ("I'm not the <gift> myself."). A holder or a bluffer of that gift never gets here
-		# (`right` above).
-		var th: Dictionary = tiered_heard(w, n, role)
-		if th["told"]:
-			var lead: String = "I'm not the %s myself." % rn
-			var lead_v: String = Dialogue.voice_line(n.id, "role_query_not_me_leadin", lead, {"role": rn})
-			var ld: Dictionary = Mind.say(n, lead_v + " " + " ".join(PackedStringArray(th["voiced"])))
-			ld["statement"] = lead + " " + " ".join(PackedStringArray(th["parts"]))
-			return {"lines": [ld], "facts": th["facts"], "refusal_line": -1}
+		# A wrong guess gets the same plain deflection as a right one, even when word of that gift
+		# reached them: "I'm not the <gift> myself" and what they heard (Nov 28) set a wrong guess
+		# apart from a right one, which a closed NPC deflects. What they heard of a gift comes out
+		# only through "have you heard of a <gift>?" (Michael, Dec 12, option 2).
 	var line = "Why do you keep asking me that?" if n.role_guesses >= 3 else "What my gift is, I'll keep to myself."
 	var guess_key = "guess_3" if n.role_guesses >= 3 else "guess_1"
 	if n.role_guesses == 2:
@@ -475,17 +492,18 @@ static func _mark_told(n, key: String, level: int) -> void:
 
 ## What `n` passes on, asked about `role`, of what others told it, by tiers (Michael, Nov 28;
 ## see answer_about_role). Returns {parts, voiced, facts, told, heard_any, tier}; marks what it
-## told. Used for "have you heard of a <gift>?" and "are you the <gift>?" alike.
+## told. Used for "have you heard of a <gift>?" only; a wrong "are you the <gift>?" gets the
+## plain deflection (Michael, Dec 12).
 static func tiered_heard(w, n, role: String) -> Dictionary:
 	var rn: String = C.role_name(role)
 	var voiced_chunks: Array = []
 	var facts: Array = []
 	# What they heard of this gift from others, told by tiers of openness to the Demonologist
-	# (Michael, Nov 28): Gossip and trust in you (and pressure) against RELAY_TIER_*. Tier 1 the
+	# (Michael, Nov 28): indiscretion (the reverse of Discretion) and trust in you (and pressure) against RELAY_TIER_*. Tier 1 the
 	# reading, its reader unnamed (a private claim: "someone's told me"); tier 2 who, without the
 	# reading; tier 3 both. Below tier 1, having heard something, a plain "I've heard of them".
 	# The dead are told in full whatever the tier.
-	var score: float = trait_of(n, "gossip") * Tuning.Social.ROLE_WILLING_GOSSIP_SCALE + n.trust * Tuning.Social.ROLE_WILLING_TRUST_SCALE + n.pressure * Tuning.Social.ROLE_WILLING_PRESSURE_SCALE
+	var score: float = indiscretion(n) * Tuning.Social.ROLE_WILLING_INDISCRETION_SCALE + n.trust * Tuning.Social.ROLE_WILLING_TRUST_SCALE + n.pressure * Tuning.Social.ROLE_WILLING_PRESSURE_SCALE
 	var tier: int = 0
 	if score > Tuning.Social.RELAY_TIER_BOTH:
 		tier = 3
@@ -523,7 +541,7 @@ static func tiered_heard(w, n, role: String) -> Dictionary:
 				for rk in item["rkeys"]:
 					_mark_told(n, rk, 3)
 				for e in item["readings"]:
-					var said_rd: String = reading_clause(e)
+					var said_rd: String = reading_clause(w, e)
 					add.call("They said %s." % said_rd, "role_query_reading", {"reading": said_rd})
 					var f = Mind.info_fact(w, who, e)
 					f["via"] = n.id
@@ -541,7 +559,7 @@ static func tiered_heard(w, n, role: String) -> Dictionary:
 			facts.append({"kind": "claim", "role": role, "subject": [], "source": "rumour", "anonymous": true, "via": n.id,
 				"text": "Via %s: someone privately claims to be the %s." % [n.name, rn]})
 		for e in item["readings"]:
-			var clause: String = reading_clause(e)
+			var clause: String = reading_clause(w, e)
 			add.call("I've not met the %s myself, but word of its reading reached me: %s." % [rn, clause], "role_query_reading_anon", {"role": rn, "reading": clause})
 			facts.append(anon_reading_fact(w, n, item["src"], e))
 	# The dead: named, in full, whatever the tier.
@@ -555,7 +573,7 @@ static func tiered_heard(w, n, role: String) -> Dictionary:
 		facts.append({"kind": "claim", "subject": [dw.id], "role": role, "source": dw.id, "via": n.id, "private": true,
 			"text": "Via %s: the late %s claimed to be the %s." % [n.name, dw.name, rn]})
 		for e in item["readings"]:
-			var said_d: String = reading_clause(e)
+			var said_d: String = reading_clause(w, e)
 			add.call("They said %s." % said_d, "role_query_reading", {"reading": said_d})
 			var fd = Mind.info_fact(w, dw, e)
 			fd["via"] = n.id

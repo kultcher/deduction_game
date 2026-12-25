@@ -105,6 +105,7 @@ static func request(host: Control, g, block: String, go: Callable) -> void:
 		box.add_child(l)
 	var skip := CheckBox.new()
 	skip.text = "Don't ask again"   # the theme draws its box (Limner, #595)
+	skip.tooltip_text = preload("res://ui/term_defs.gd").TIPS.dont_ask
 	box.add_child(skip)
 	var row := HBoxContainer.new()
 	row.alignment = BoxContainer.ALIGNMENT_END

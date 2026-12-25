@@ -1,5 +1,15 @@
 # No Saints at Sundown | NPC reasoning and player agency
 
+**Status (Michael, Dec 14): open for review and planning; nothing is built until Michael picks.**
+Michael finds the "unassigned suspicion" angle (idea 1 below) worth exploring: it reflects how
+people play Clocktower, sensing how many evils remain without naming them all. Narrowing by exclusion
+(Priority item 9 in `BACKLOG.md`, and [exclusion_narrowing_argon.md](exclusion_narrowing_argon.md))
+comes off hold for review and planning only. **Lantern** leads, with **Beadle**, **Quill** and
+**Herald**: the leads review this note, propose experiments and a concrete plan, and Michael picks.
+A related new backlog item, "Reasoning styles" (Lantern adds it, `[open]`), covers NPCs who approach
+facts differently. Written by GPT Astra; landed by Vicar from Seneschal's branch, text unchanged below
+this header. Nothing here was re-run by Vicar.
+
 **Design review · 14 December 2026 · For the simulation, Workshop and dialogue teams**
 
 **Decision requested** — Should villagers be allowed to leave some suspicion unassigned? If so, what can a player demonstrate with already-public evidence that the village would otherwise miss?

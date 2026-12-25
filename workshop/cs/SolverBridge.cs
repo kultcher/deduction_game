@@ -7,6 +7,7 @@ namespace Demonologist.Workshop;
 public partial class SolverBridge : RefCounted
 {
     private static long _contextEpoch = 0;
+    private static long _movementEpoch = 0;
 
     // Transient buffers for multi-array CompileOwnCounts unpack without extra allocations:
     private static int[] _lastOwnOf = Array.Empty<int>();
@@ -21,6 +22,7 @@ public partial class SolverBridge : RefCounted
     public static void ClearContext()
     {
         _contextEpoch++;
+        _movementEpoch++;
         _lastOwnOf = Array.Empty<int>();
         _lastOwnFlatCodes = Array.Empty<byte>();
         _lastOwnCounts = Array.Empty<double>();
@@ -36,6 +38,7 @@ public partial class SolverBridge : RefCounted
     }
 
     public static long GetContextEpoch() => _contextEpoch;
+    public static long GetMovementEpoch() => _movementEpoch;
     public static int GetCachedUniverseCount() => SolverContext.CachedUniverseCount;
     public static int GetRegisteredHandleCount() => SolverContext.RegisteredHandleCount;
     public static int GetRegisteredMovementFactorCount() => SolverContext.RegisteredMovementFactorCount;
@@ -76,6 +79,12 @@ public partial class SolverBridge : RefCounted
 
     public static void ClearCompiledCases() =>
         SolverContext.ClearCompiledCases();
+
+    public static void ClearMovementFactors()
+    {
+        _movementEpoch++;
+        SolverContext.ClearMovementFactors();
+    }
 
     // --- Bit-Exact Numerical Helpers (Slice C0 / C0b Math Audit) ---
 
@@ -247,7 +256,6 @@ public partial class SolverBridge : RefCounted
             SolverContext.ResolveWorlds(universeHandle, subsetIndices, fallbackWorlds),
             headerInts, publicRolesInts, forcedLampIndices, cardInts);
 
-    public static void ActivitySetSecretErrand(bool on) => LiveActivityKernel.SecretErrand = on;
 
     /// <summary>
     /// Injects every sim/tuning.gd constant used by C# kernels (single source of truth).
@@ -258,11 +266,11 @@ public partial class SolverBridge : RefCounted
         double vigilMiss,
         double walkerClaimGift,
         double walkerClaimHome,
-        double walkerClaimSecret,
+        double stayHomeWalk,
         double monitorBrokenWalkedChance)
     {
         RoleConstraintsKernel.MarkedCheckChance = markedCheckChance;
-        LiveActivityKernel.ConfigureTuning(vigilMiss, walkerClaimGift, walkerClaimHome, walkerClaimSecret, monitorBrokenWalkedChance);
+        LiveActivityKernel.ConfigureTuning(vigilMiss, walkerClaimGift, walkerClaimHome, stayHomeWalk, monitorBrokenWalkedChance);
     }
 
     public static bool IsTuningConfigured() =>
@@ -274,7 +282,7 @@ public partial class SolverBridge : RefCounted
         ["vigil_miss"] = LiveActivityKernel.VigilMiss,
         ["walker_claim_gift"] = LiveActivityKernel.WalkerClaimGift,
         ["walker_claim_home"] = LiveActivityKernel.WalkerClaimHome,
-        ["walker_claim_secret"] = LiveActivityKernel.WalkerClaimSecret,
+        ["stay_home_walk"] = LiveActivityKernel.StayHomeWalk,
         ["monitor_broken_walked_chance"] = LiveActivityKernel.MonitorBrokenWalkedChance,
     };
 
@@ -297,7 +305,7 @@ public partial class SolverBridge : RefCounted
         double savedVigil = LiveActivityKernel.VigilMiss;
         double savedGift = LiveActivityKernel.WalkerClaimGift;
         double savedHome = LiveActivityKernel.WalkerClaimHome;
-        double savedSecret = LiveActivityKernel.WalkerClaimSecret;
+        double savedStay = LiveActivityKernel.StayHomeWalk;
         double savedMonitorBroken = LiveActivityKernel.MonitorBrokenWalkedChance;
         try
         {
@@ -322,18 +330,18 @@ public partial class SolverBridge : RefCounted
             catch (InvalidOperationException) { threwMonitor = true; }
 
             bool threwNan = false;
-            try { ConfigureTuning(double.NaN, savedVigil, savedGift, savedHome, savedSecret, savedMonitorBroken); }
+            try { ConfigureTuning(double.NaN, savedVigil, savedGift, savedHome, savedStay, savedMonitorBroken); }
             catch (ArgumentOutOfRangeException) { threwNan = true; }
 
             bool threwInf = false;
-            try { ConfigureTuning(savedMarkedCheck, double.PositiveInfinity, savedGift, savedHome, savedSecret, savedMonitorBroken); }
+            try { ConfigureTuning(savedMarkedCheck, double.PositiveInfinity, savedGift, savedHome, savedStay, savedMonitorBroken); }
             catch (ArgumentOutOfRangeException) { threwInf = true; }
 
             return threwMarkedCheck && threwVigil && threwGift && threwMonitor && threwNan && threwInf;
         }
         finally
         {
-            ConfigureTuning(savedMarkedCheck, savedVigil, savedGift, savedHome, savedSecret, savedMonitorBroken);
+            ConfigureTuning(savedMarkedCheck, savedVigil, savedGift, savedHome, savedStay, savedMonitorBroken);
         }
     }
 
@@ -373,6 +381,37 @@ public partial class SolverBridge : RefCounted
         RoleConstraintsKernel.FitsWeights(
             SolverContext.ResolveWorlds(universeHandle, subsetIndices, fallbackWorlds),
             headerInts, publicRolesInts, forcedLampIndices, cardInts, memoSlot);
+
+    public static double[] RoleFitsWeightsBatch(
+        int universeHandle,
+        int[] subsetIndices,
+        long[] fallbackWorlds,
+        int[] baseHeader,
+        int[] basePubRoles,
+        int[] forcedLampIndices,
+        int[] baseCardInts,
+        int hasPersonal,
+        int[] persHeader,
+        int[] persPubRoles,
+        int[] reportCardIndices,
+        int[] reportForbidden,
+        int[] swapCardIndices,
+        int[] swapForbidden,
+        double defaultErr,
+        double[] wAll,
+        double[] rsWeights,
+        int[] mcCardSpecs,
+        int[] mcCardIndices,
+        int[] mcBlockMasks,
+        double mcMarkedEvilChance,
+        int mcSelfIdx,
+        double[] cfWeights) =>
+        RoleConstraintsKernel.FitsWeightsBatch(
+            SolverContext.ResolveWorlds(universeHandle, subsetIndices, fallbackWorlds),
+            baseHeader, basePubRoles, forcedLampIndices, baseCardInts,
+            hasPersonal, persHeader, persPubRoles,
+            reportCardIndices, reportForbidden, swapCardIndices, swapForbidden,
+            defaultErr, wAll, rsWeights, mcCardSpecs, mcCardIndices, mcBlockMasks, mcMarkedEvilChance, mcSelfIdx, cfWeights);
 
     public static byte[] RoleFitsTable(
         long[] packedWorlds,
@@ -446,12 +485,13 @@ public partial class SolverBridge : RefCounted
         int[] whoIndices,
         double[] factors,
         int[] stmtTicks,
+        int[] passers,
         bool hasCurse,
         int curseFrom,
         int curseUntil) =>
         RoleConstraintsKernel.BluffWeightsFactors(
             SolverContext.ResolveWorlds(universeHandle, subsetIndices, fallbackWorlds),
-            whoIndices, factors, stmtTicks, hasCurse, curseFrom, curseUntil);
+            whoIndices, factors, stmtTicks, passers, hasCurse, curseFrom, curseUntil);
 
     public static double[] RoleBluffWeightsTemporalByHandle(
         int universeHandle,
@@ -504,10 +544,21 @@ public partial class SolverBridge : RefCounted
         int curseFrom,
         int curseUntil,
         int[] cardInts,
-        double[] cardDoubles) =>
-        LiveActivityKernel.ComputeAllProfiles(
+        double[] cardDoubles)
+    {
+        var key = new SolverContext.ProfileCacheKey(
             includeConverted, personHomes, personDeathBeforeNight, demonAttackEvents,
             hasCurse, curseFrom, curseUntil, cardInts, cardDoubles);
+        if (SolverContext.TryGetLiveProfiles(in key, out double[] cached))
+        {
+            return cached;
+        }
+        double[] result = LiveActivityKernel.ComputeAllProfiles(
+            includeConverted, personHomes, personDeathBeforeNight, demonAttackEvents,
+            hasCurse, curseFrom, curseUntil, cardInts, cardDoubles);
+        SolverContext.StoreLiveProfiles(in key, result);
+        return result;
+    }
 
     public static double LiveCrossingProbability(
         int personIdx,
@@ -559,11 +610,89 @@ public partial class SolverBridge : RefCounted
     public static void LiveAttachContests(int factorHandle, int[] ints, double[] doubles) =>
         LiveActivityKernel.AttachContests(factorHandle, ints, doubles);
 
-    public static void LiveAttachListMix(int factorHandle, int watcher, double broken, double altScale, bool toldCursed, int nextHandle, int altHandle, int omenMask) =>
-        LiveActivityKernel.AttachListMix(factorHandle, watcher, broken, altScale, toldCursed, nextHandle, altHandle, false, false, omenMask);
+    public static double[] LiveComputeContestBatch(
+        bool includeConverted,
+        int[] personHomes,
+        int[] personDeaths,
+        int[] demonEvents,
+        bool hasCurse,
+        int curseFrom,
+        int curseUntil,
+        double nwErr,
+        double goodOwnAlibiOut,
+        double stayHomeAlibiOut,
+        double faceShare,
+        int faceEnds,
+        double faceAfterEnd,
+        int innocentsMask,
+        int[] faceIdleByRole,
+        double[] baseCardReportErrs,
+        int[] cardMeta,
+        int baseCardCount,
+        int summonOffset,
+        int summonCount,
+        int nextIncTok,
+        int[] baseInts,
+        double[] baseDoubles,
+        int[] cardRemoveMask,
+        int[] cardCursedMask,
+        int[] cardPassers,
+        bool delayedDemon,
+        int[] guardNights,
+        int[] guardTargets,
+        int[] altQueries,
+        int[] outQueries,
+        int[] outPrivCards) =>
+        LiveActivityKernel.ComputeContestBatch(
+            includeConverted, personHomes, personDeaths, demonEvents, hasCurse, curseFrom, curseUntil,
+            nwErr, goodOwnAlibiOut, stayHomeAlibiOut,
+            faceShare, faceEnds, faceAfterEnd, innocentsMask, faceIdleByRole, baseCardReportErrs, cardMeta,
+            baseCardCount, summonOffset, summonCount, nextIncTok, baseInts, baseDoubles,
+            cardRemoveMask, cardCursedMask, cardPassers,
+            delayedDemon, guardNights, guardTargets, altQueries, outQueries, outPrivCards);
 
-    public static void LiveAttachCountMix(int factorHandle, int watcher, double broken, double altScale, bool toldCursed, int nextHandle, int altHandle, bool soundZero, int omenMask) =>
-        LiveActivityKernel.AttachListMix(factorHandle, watcher, broken, altScale, toldCursed, nextHandle, altHandle, true, soundZero, omenMask);
+    public static double[] LiveComputeScionSplitsBatch(
+        int[] personHomes,
+        int[] personDeaths,
+        int[] demonEvents,
+        bool hasCurse,
+        int curseFrom,
+        int curseUntil,
+        double nwErr,
+        double goodOwnAlibiOut,
+        double stayHomeAlibiOut,
+        double faceShare,
+        int faceEnds,
+        double faceAfterEnd,
+        int innocentsMask,
+        int[] faceIdleByRole,
+        double[] baseCardReportErrs,
+        int[] cardMeta,
+        int[] cardNights,
+        int baseCardCount,
+        int summonCount,
+        int[] baseInts,
+        double[] baseDoubles,
+        bool delayedDemon,
+        int[] guardNights,
+        int[] guardTargets,
+        int[] execDays,
+        int[] sceneQueries) =>
+        LiveActivityKernel.ComputeScionSplitsBatch(
+            personHomes, personDeaths, demonEvents, hasCurse, curseFrom, curseUntil,
+            nwErr, goodOwnAlibiOut, stayHomeAlibiOut,
+            faceShare, faceEnds, faceAfterEnd, innocentsMask, faceIdleByRole, baseCardReportErrs, cardMeta, cardNights,
+            baseCardCount, summonCount, baseInts, baseDoubles,
+            delayedDemon, guardNights, guardTargets, execDays, sceneQueries);
+
+    public static void LiveAttachListMix(int factorHandle, int watcher, double broken, double altScale, bool toldCursed, int nextHandle, int altHandle, int omenMask, int passers) =>
+        LiveActivityKernel.AttachListMix(factorHandle, watcher, broken, altScale, toldCursed, nextHandle, altHandle, false, false, omenMask, passers);
+
+    public static void LiveAttachDarkMix(int factorHandle, int nextHandle, int altHandle, int[] ints, double[] doubles) =>
+        LiveActivityKernel.AttachDarkMix(factorHandle, nextHandle, altHandle, ints, doubles);
+
+    public static void LiveAttachCountMix(int factorHandle, int watcher, double broken, double altScale, bool toldCursed, int nextHandle, int altHandle, bool soundZero, int omenMask, int passers) =>
+        LiveActivityKernel.AttachListMix(factorHandle, watcher, broken, altScale, toldCursed, nextHandle, altHandle, true, soundZero, omenMask, passers);
 
     public static void LiveAttachGuards(int factorHandle, int[] ints, double[] doubles) =>
         LiveActivityKernel.AttachGuards(factorHandle, ints, doubles);
@@ -853,4 +982,18 @@ public partial class SolverBridge : RefCounted
         double total) =>
         CaseEvalKernel.BlendDoubtedFits(
             ccHandle, fits, allSound, aloneBrokens, contentPs, rIndices, flatAlts, total);
+
+    public static double[] CaseEvalCombineFits(
+        int nc,
+        int[] which,
+        double[] t,
+        byte[] declarations,
+        double defaultErr,
+        double[] rsWeights,
+        double[] mcWeights,
+        double[] cfWeights,
+        double[] wAll,
+        double[] weights) =>
+        CaseEvalKernel.CombineFits(
+            nc, which, t, declarations, defaultErr, rsWeights, mcWeights, cfWeights, wAll, weights);
 }

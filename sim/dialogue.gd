@@ -368,13 +368,25 @@ static func contextualize(id: String, statement: String, cue: String, subject_na
 
 ## Render a bounded single-slot or slotless voice line while preserving the canonical statement.
 ## Never accesses world/NPC state or RNG; returns fallback verbatim for unvoiced IDs.
+## One of several generic wordings for a line no voice of its own covers, picked the way voice
+## variants are (the speaker, the key and the slots; deterministic), so two speakers drawing the
+## same generic line say it differently (Michael, Dec 20: "at least one variant for each"). Pass
+## the result as say_voiced's fallback.
+static func variant(id: String, key: String, options: Array, slots: Dictionary = {}) -> String:
+	if options.is_empty():
+		return ""
+	return str(options[hash(id + ":" + key + str(slots)) % options.size()])
+
+
 static func voice_line(id: String, key: String, fallback: String, slots: Dictionary = {}) -> String:
 	if not has_voice(id):
 		return fallback
 	var entry = Voices.VOICES[id].get(key, "")
-	# A key may hold variants: the slots pick one, the same way every time (deterministic).
+	# A key may hold variants: the speaker and the slots pick one, the same way every time
+	# (deterministic). The speaker is in the pick so two people saying the same thing don't draw
+	# the same wording (playtest 58715; Michael, Dec 20).
 	if entry is Array:
-		entry = entry[hash(key + str(slots)) % entry.size()] if not entry.is_empty() else ""
+		entry = entry[hash(id + ":" + key + str(slots)) % entry.size()] if not entry.is_empty() else ""
 	var template: String = str(entry)
 	if template.is_empty():
 		return fallback

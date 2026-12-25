@@ -12,7 +12,7 @@ static func _a(noun: String) -> String:
 	return ("an " if noun.length() > 0 and noun[0].to_upper() in ["A", "E", "I", "O", "U"] else "a ") + noun
 
 static func _anonymize_reading_text(w, src_id: String, e: Dictionary) -> String:
-	var raw: String = C.third_person(str(e.get("text", "")))
+	var raw: String = C.third_person(Gifts.retold_text(w, e))
 	if src_id != "" and w.by_id.has(src_id):
 		var nm: String = w.by_id[src_id].name
 		if nm in raw:
@@ -92,7 +92,7 @@ static func tavern_evening_gossip(g) -> Dictionary:
 		var ik: String = str(it.get("kind", ""))
 		var share_group: String = "share:%d" % candidates.size()
 		group_mult[share_group] = 1.0 if rec_day == w.day else Tuning.Social.TAVERN_YESTERDAY_MULT
-		if ik in ["opinion", "unease", "case", ""]:
+		if ik in ["opinion", "unease", "case", "player_word", ""]:
 			continue
 		if ik == "reading":
 			var e: Dictionary = it.get("entry", {})

@@ -2,6 +2,7 @@
 ## (blocked presentations cost nothing and say why), case revisions, and free repeats.
 ## (Was test_legacy_migration; renamed 2026-11-04.)
 extends SceneTree
+const CaseWords = preload("res://game/case_words.gd")
 const GamePresentation = preload("res://game/game_presentation.gd")
 const GameBoard = preload("res://game/game_board.gd")
 const Game = preload("res://game/game.gd")
@@ -10,6 +11,7 @@ const Shared = preload("res://workshop/shared_ledger.gd")
 const Canvas = preload("res://workshop/canvas_model.gd")
 const LiveCanvas = preload("res://game/workshop_canvas.gd")
 const Profiler = preload("res://workshop/profiler.gd")
+const WP = preload("res://game/workshop_presentation.gd")
 var checks = 0
 var fails = 0
 
@@ -17,6 +19,7 @@ func _init() -> void:
 	_reversible_totals()
 	_blocked_submission()
 	_revisions_and_repeats()
+	_bounded_stance()
 	print("Presentation contracts: %d checks, %d failures" % [checks, fails])
 	quit(1 if fails else 0)
 
@@ -77,7 +80,7 @@ func _blocked_submission() -> void:
 	g.state = "meeting"
 	g.presented_today = false
 	var reply = g.command("present %d" % ded)
-	check("Cannot present" in reply and "totem" in reply, "a meeting submission explains the unsupported card")
+	check("Cannot present" in reply and CaseWords.CARD in reply, "a meeting submission explains the unsupported card")
 	check(not g.presented_today and _state(g) == before, "blocked meeting spends no floor, RNG, trust or belief")
 	g.state = "talk"
 	g.talk_with = target
@@ -93,7 +96,7 @@ func _blocked_submission() -> void:
 	g.questions_left = 3
 	var ordinary = g.command("convince %d" % ded)
 	# No legacy route for presentations (Oct 25): ordinary play blocks it too, with the reason.
-	check("Cannot present" in ordinary and "totem" in ordinary and g.questions_left == 3, "ordinary play blocks an unsupported presentation with its reason (a refusal, not an unprepared refresh)")
+	check("Cannot present" in ordinary and CaseWords.CARD in ordinary and g.questions_left == 3, "ordinary play blocks an unsupported presentation with its reason (a refusal, not an unprepared refresh)")
 
 func _state(g) -> String:
 	return JSON.stringify([g.w.rng.state, g.w.npcs.map(func(n): return [n.trust, n.pressure, n.suspicion, n.ledger, n.secret_spread, n.workshop_state, n.shadow.suspicion if n.shadow != null else {}])])
@@ -132,7 +135,7 @@ func _revisions_and_repeats() -> void:
 	check(revised > original and g.board[original - 1].superseded_by == revised and g.board[revised - 1].revises == original, "revisions preserve both historical card numbers")
 	check(n.suspicion == beliefs and n.workshop_state.presentations.has(str(original)), "filing alone leaves the listener on the version actually heard")
 	GamePresentation._evaluate_deduction(g, n, g.board[revised - 1], 1.0, true)
-	check(n.workshop_state.facts.size() == 2 and n.workshop_state.requested.get(fixture.target.id, 0.0) >= effect, "new corroboration counts in full without demoting the old support")
+	check(_without_town(g, n.workshop_state.facts).size() == 2 and n.workshop_state.requested.get(fixture.target.id, 0.0) >= effect, "new corroboration counts in full without demoting the old support")
 	var control = _revision_fixture()
 	control.canvas.connect_cards(control.a, control.canvas.selected)
 	control.canvas.connect_cards(control.b, control.canvas.selected)
@@ -159,6 +162,35 @@ func _revisions_and_repeats() -> void:
 	check(unchanged == _state(g), "the free repeat changes no beliefs, pressure, trust or RNG")
 	g.command("convince %d" % revised)
 	check(g.questions_left == 2, "a second repeat still costs a question")
+
+## The voiced stance reads suspicion bounded, as every consumer does (agency narrative check B5,
+## Dec 15). The stored vector is an exact, reversible sum and can sit below 0 once a case's earlier
+## effect is taken back (workshop/jury.gd); the controlled input sets such a stored value directly.
+func _bounded_stance() -> void:
+	var g = _clean()
+	var n = g.w.living_good()[0]
+	var t: String = g.w.living().filter(func(p): return p != n)[0].id
+	n.suspicion[t] = -0.11
+	check(WP.bounded_suspicion(n, t) == 0.0, "a stored suspicion below 0 reads as 0")
+	var before: float = WP.bounded_suspicion(n, t)
+	n.suspicion[t] = -0.05
+	var after: float = WP.bounded_suspicion(n, t)
+	check(WP.belief_stance("evil", -0.11, -0.05) == "accept", "read raw, -0.11 to -0.05 would voice agreement (the bug)")
+	check(WP.belief_stance("evil", before, after) == "reject", "bounded, a move that stays below 0 is no move toward the case")
+	n.suspicion[t] = 0.4
+	check(is_equal_approx(WP.bounded_suspicion(n, t), 0.4), "a suspicion in range reads unchanged")
+	n.suspicion[t] = 2.0
+	check(is_equal_approx(WP.bounded_suspicion(n, t), 1.5), "above the cap it reads at the cap, as Mind.susp")
+
+## Every mind holds the town's home and work cards as common knowledge (Michael, Dec 15: NPCs
+## know common knowledge from the start). The fact counts here are of the case's evidence, so
+## leave those out.
+func _without_town(g, ids: Array) -> Array:
+	var town: Dictionary = {}
+	for p in g.w.npcs:
+		for c in GameBoard.town_profile_cards(g, p):
+			town[Shared.Evidence.normalize_card(c).id] = true
+	return ids.filter(func(id): return not town.has(id))
 
 func check(ok: bool, label: String) -> void:
 	checks += 1

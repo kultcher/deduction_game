@@ -43,7 +43,7 @@ Michael:
 The limit on an NPC moves from *which cards it reads* to *which cards it weighs together*. Settled by Michael between Nov 10 and Nov 12; the reasons are in the archive.
 
 - **Every card counts alone,** at its single-card value, always. Nothing is ever out of view, so nothing can be evicted. Claims, confessed secrets and profile cards are context: they explain other cards without joining sets together.
-- **Built-in pairings:** cards that mean little alone are always read with their partner, for every NPC (a night's movement cards; an Augur reading with that day's sightings; a Psychologist reading with its statements; a trace with profile cards; two or more claims of one gift).
+- **Built-in pairings:** cards that mean little alone are always read with their partner, for every NPC (a night's movement cards, a Confessor's reading of that night among them since Dec 23; an Augur reading with that day's sightings; a Psychologist reading with its statements; a trace with profile cards; two or more claims of one gift).
 - **The core:** each NPC weighs its firsthand knowledge together with whatever is worth more next to it than apart. The bar follows Insight (Michael, Nov 17): 0.8 for the dullest NPC, 0.1 for the sharpest, in a straight line between, at every town size (it was 0.4 for everyone). See "Insight sets the core's bar" below.
   - The seed is its own readings, the night holding a Night Watch's or Lamplighter's own reports, and a night it was wrongly sighted ("he says he saw me out, and I wasn't").
     - *Built (Michael, Nov 21; landed with Burdens, #547):* the wrongly sighted night leaves the seed. See "Firsthand means only what the NPC itself read, saw or did" below.
@@ -86,7 +86,7 @@ Was `Tuning.Workshop.CONNECTIONS`, on since Nov 16 (#160), and removed with the 
 | Pairing | Read together | Context |
 |---|---|---|
 | A night | that night's sightings, home alibis, Night Watch reports and Lamplighter counts | the named people's claims and confessed secrets |
-| An Augur day | every Augur reading that day, and that day's sightings | claims, known work schedules |
+| An Augur day | every Augur reading that day, and that day's sightings (the evening's too, if a reading is of the evening) | claims, known work schedules |
 | A Psychologist reading | the reading and its two statements | none |
 | A trace | the trace | profile cards |
 | A double claim | every claim of one gift, when two or more people claim it | the other held cards that name a claimant, except night and trace cards |
@@ -179,7 +179,7 @@ Small PRs; Bailiff merges. Every PR: golden identical with the switch off, its o
 | 4b | Stored-case rules: reused cards don't stack, the movement connection isn't counted twice, "suspicious" pressure | **Merged, #150** |
 | 6 | Caching: identical beliefs with the cache on and off; timing against today | **Merged, #151.** Halves a game; the cost bar is not met |
 | 4c | Buy-in fade (triage 4.3) | **Merged, #153** |
-| 5.2 | The Workshop's "No new info" note | **Merged, #154** |
+| 5.2 | The Workshop's "Already heard" note | **Merged, #154** |
 | | "Suspicious" pressure from what the cards point at | **Merged, #155** |
 | Default | `CONNECTIONS = true`, seed fixtures found by search, legacy-mechanics tests pinned | **Merged, #160 (Nov 16)** |
 | End to end | The seven prototype criteria through the module on fresh passive seeds, and a new human log | **Not done.** Tally's Nov 14 cells stand in for the paired part (below) |
@@ -341,15 +341,16 @@ Triage 4.2 and 4.4, with two calls Michael made that evening. Switch on only; go
 - **44542, in the game.** Chance Fenwick is evil at dawn of day 2, 0.5 a day → buy-in: Greta 24 → 20%, Hollis 19 → 15%, Jory 33 → 27%, Kiran 37 → 31% (18, 13, 19 and 22% the evening before). The case keeps 0.86–0.9 a day for these four.
 - **It applies to NPC nominators' cases too** (Michael, Nov 14: keep it so). A case can now count for up to 28 days, against 4.
 
-### The Workshop's "No new info" note (#154, merged; Lantern, Nov 14)
+### The Workshop's "Already heard" note ("No new info" until Dec 22; #154, merged; Lantern, Nov 14)
 
 Triage 5.2 with Michael's five rulings of Nov 14. Switch on only; nothing is computed or shown with it off.
 
-- **Where:** on the Test juror's strength chip ("Moderate · No new info"), with the full sentence in its tooltip. The strength itself is unchanged.
+- **Where:** on the Test juror's strength chip ("Moderate · Already heard"), with the full sentence in its tooltip. The strength itself is unchanged.
 - **How:** the game's stored-case rules run for a neutral listener who holds only this case's cards and the cards of the player's public cases, without the watch record. No NPC's knowledge is read.
 - **The notes:**
-  - no note if any card is one the town hasn't heard;
-  - "No new info" when every card is public and together they add under 0.2 log-odds for anyone, when a public case of yours today already holds these cards, or when the public record settles the subject;
+  - never "Already heard" if any card is one the town hasn't heard;
+  - "Mostly heard" (Michael, Dec 22; `mostly_heard_note`) when at least half the case's strength is already heard and what's left would earn a lower grade than the badge;
+  - "Already heard" when every card is public and together they add under 0.2 log-odds for anyone, when a public case of yours today already holds these cards, or when the public record settles the subject;
   - "Adds no new belief, but still presses X" for a "suspicious" repeat;
   - "Refreshes your day-D argument" when the same cards were put to the town on an earlier day.
 - **Limits:** a bigger case on a later day gets no note even if its extra cards add little; "still presses" shows only from 0.15 pressure (#155); the "settled" note is untested.
@@ -477,6 +478,33 @@ relayed alibi's already was.
   took him from 0.83 to 0.46 for Nisha. With the relayer contested they no longer clear him.
 - Seed 929 (Nov 13), the case that found it, is the same shape.
 
+### A reading heard only second-hand may be the passer's invention (Lantern, Dec 24; Michael, Dec 23)
+
+Evil can tell the town that the dead confided a reading they never gave (`Evil.dead_invention`). The
+judge took it as the dead soul's own words, whoever said it, so a lie told by the Demon was blamed on
+the dead. On seed 3003 (Quill), Lian, the Demon, gave the late Nisha an Augur reading; Isolde, the real
+Augur, took Nisha for the liar at 87%.
+
+- Now, in a world where **everyone** who passed the reading on is evil, it says nothing: not what it
+  reads, and not that its reader holds that gift. It's one rule for the living and the dead, though evil
+  only invents for the dead today. A Medium's relay keeps its own rule (`relay_source`).
+- `SharedLedger.passers` decides who that is, from what each hearing records
+  (`passed_on` on the receipt, there only while it's second-hand). Hearing it from its reader, before or after, makes it theirs. What the
+  player presents counts as the player heard it.
+- `heard_in_public` can't stand in for "heard from the reader": a late relay before the town sets it too.
+- The doubt goes to the passer, so an honest one who repeats a false reading is suspected for it. That's
+  meant: the listener can't tell who made it up.
+- There, nothing in the judge may turn on it: the test makes up a reading of each kind, passed on by one other
+  person, and every town where they're evil must weigh the same as if it had never been heard.
+- **Night Watch lists** (Michael, Dec 23), and a Confessor's summons or a Monitor's quiet night, count
+  through the movement model, so there whoever passed one on is contested for it beside its reader
+  (`LiveActivity._sighting_contests`, `passers_of`). That covers what it says of the passer too: a
+  watcher's own list never speaks of the watcher, but an invented one can clear whoever invented it.
+- **Lamplighter counts and Monitor reports** (Michael, Dec 23) say nothing either where everyone who passed them on is evil
+  (`LiveActivity.packed_passers`; the kernel's `ListMixPassers` and Monitor tables).
+- **Not covered:** the reader is still taken to have been out on that gift's round the night the reading names.
+- `tools/test_second_hand_readings.gd`; seed 3003's inputs are in `tests/fixtures/seed_3003/`.
+
 ### "Was my reading poisoned?" (Lantern with Quill, Nov 17-18)
 
 Michael's direction: no half-doubt, no new number; more doubt when the clashing source is
@@ -594,16 +622,18 @@ casting the rest of the list as out. The game set such a list aside instead, voi
 and doubted the watcher in general.
 
 - **The model.** Another's Night Watch list is sound or broken as a whole.
-  - **Sound:** every name at the small per-name error, as before.
+  - **Sound:** every name at the small per-name error (8% until Dec 21; now 0.5%, a numerical guard. Michael, Dec 21: the doubt comes only from the watcher's poison and Delusional chance).
   - **Broken:** it says nothing about who walked that night, so it clears nobody.
 - **The broken chance.** It's the watcher's chance of a failed gift that night,
   1 − (1 − poison)(1 − Delusional), with no new number:
   - the poison chance, read with the night's outings (`ReadingChallenges.poison_chance`);
   - the Delusional prior the listener applies to its own gift (`DELUSIONAL_SELF_DOUBT`), when
     Delusional is on the script and a Night Watch can hold it.
-  - See `SourceDoubt.list_broken_chance`.
-- **An evil watcher.** In a world where the watcher is evil, the sighting contest already lets
-  an evil teller say anything.
+  - See `SourceDoubt.list_broken_chance`. A list past the mixing cap, the listener's own list, and a Monitor's report aren't mixed whole, so they carry the same chance name by name (`SourceDoubt.unmixed_error`, Dec 21).
+- **An evil watcher.** In a world where the watcher is evil, the sighting contest lets an evil
+  teller say anything, about everyone the list names and everyone it leaves out. Until Dec 22 only
+  the names were contested, so a liar's "nobody stirred" still told against an honest walker even
+  in worlds where it was lying (playtest 35941, Hollis's lists on Dorian; Michael, Dec 21).
 - **How it's weighed.** The judge weighs sound against broken by fit. The movement factor is
   built with and without the list, and the kernel mixes the two in each world where the watcher
   is good (`LiveActivity._list_mix`, `LiveActivityKernel.ScoreMixed`). The kernel's scores are
@@ -674,6 +704,14 @@ Martyr by the whole town, so a Clerk's pair naming the Martyr with them in it, o
 that failed proves nothing. Each reading is otherwise judged once, when it's heard, which is
 always before such a save; so the save has it judged once more, and its teller earns what's left
 up to a known fact's trust (`ReadingConfirm.proved_in_public`, `Social.reading_confirm_trust`).
+
+**An echo of the hanging (Dec 21; playtest 35941).** A reading that names as evil someone already
+hanged, or someone the listener itself voted to hang, earns nothing on the alignment side: the
+town (or the listener) already said it, so agreeing with it shows nothing a bluffer couldn't
+guess. It confirms only through its content. In 35941 Lian's "Merrin, whom we hanged, was the
+Revenant", with no curse fired, earned trust from every voter that way (`ReadingConfirm._echoed`;
+Michael, Dec 21). The same day the trust a confirmation earns was cut by about a third (small
+0.04, moderate 0.08, known 0.15; `Tuning.Trust.READING_TRUST_*`).
 
 ## Weighing a case as an average listener would (Nov 19)
 
@@ -754,13 +792,33 @@ readings the judge checks, 10 of them false):
   90-98% sure the hanged were evil reads that they were good, and they were (seeds 3040, 3084).
   The town hanged good people; she wonders whether her gift was turned. That's semi-realistic,
   and the player can untangle it.
-- **Not covered:** readings that hold in every world (a Warden's quiet night, a Lamplighter's
-  count, a Night Watch list, a Psychologist's or Sexton's reading) and a Medium's relays never
-  get an entry: their clash is weighed through movement, or not at all. About 40% of own
-  readings in the measurement. BACKLOG "Gift doubt for readings the judge doesn't check"
-  ([open]) is the follow-up.
+- **Not covered:** readings that hold in every world (a Warden's quiet night, a Night Watch
+  list, a Psychologist's or Sexton's reading) and a Medium's relays never get an entry: their
+  clash is weighed through movement, or not at all. With a Lamplighter's counts, that was about
+  40% of own readings in the measurement. Michael chose to leave these as they are (Dec 24).
+- **A Lamplighter's own count that can't be true** (Michael, Dec 24) is the one exception: it
+  counted fewer out than it saw itself that night, or than the traces it knows of allow. It's then
+  sure its gift was turned (`own_count_impossible`, the movement model's `count_ruled_out`).
+  Anyone else's word never decides it, as they could be lying. With a Changeling on the script,
+  only a count of nobody beside someone it saw out does.
 - **Behaviour:** nothing reads it yet besides tools; beliefs, votes and hangings don't move
   (golden identical apart from the stored doubt). Beadle's #316 makes it speak.
+
+### When an Augur learns its day (Lantern, Dec 24; Michael, Dec 23)
+
+An Augur learns its day early that night, after the Poisoner strikes and before the Demon does. Its card is still
+stamped the evening it reads, so `History.learned_at` gives the judge the time that matters, for any gift marked
+`learns_at_night`.
+
+- **That night's poison** is the chance it was broken (`History.poison_night`); it was the night before's. An omen
+  covers it only from that evening's hanging.
+- **Hanged that evening, it learned nothing,** so a reading of that day in its name is made up and says nothing. One
+  turned by the curse that evening was already read as evil. One the Demon killed that night had learned it first.
+- **It can read an evening,** weighed against where people were that evening. The evening's sightings join the
+  Augur's day, or are its context where they already sit with a trace.
+- **A morning at home means an evening out** (`DayPresence._evening_out`; `World._choose_idle_location`): the likelier
+  someone stayed in that morning, the likelier they went out in the evening. The Hexer's daytime evidence reads it too.
+- `tools/test_augur_judge.gd`, `tools/test_day_presence.gd`.
 
 ### A sighting places its teller (Lantern, Nov 20; Michael's decision)
 
@@ -786,7 +844,7 @@ told only once a walking gift that explains them has been claimed (Beadle, follo
 
 ### Firsthand means only what the NPC itself read, saw or did (Michael, Nov 21)
 
-*Built: it landed on main with Burdens (#547).* From the BACKLOG_POLISH item "Being lied about can pull in evidence that clears the liar".
+*Built: it landed on main with Burdens (#547).* From the former BACKLOG_POLISH item "Being lied about can pull in evidence that clears the liar".
 - **The rule:** firsthand means only what the NPC itself read, saw or did. Anything someone else said is secondhand.
 - **The change:** someone else's sighting of the NPC, on a night the NPC knows it was home, no longer seeds its core. That was the core's only secondhand seed.
   - The sighting still counts fully against its teller, because the NPC's own knowledge that it was home contradicts it.
@@ -806,7 +864,7 @@ must have been the face told an NPC nothing about the others seen that night.
   the Demon came for them. Never one the Revenant's curse may have turned.
 - **How much:** Bayes over whose face it was, with no new constant. It is strongest when the
   innocent had no reason to be out and the glimpse is well believed. It nearly vanishes when the
-  innocent claims a gift or a secret that walks, or when the glimpse is doubted. A gift counts only
+  innocent claims a gift or a burden that walks (the Unrequited), or when the glimpse is doubted. A gift counts only
   on nights it goes out: a Medium has nobody to visit until the night after the first kill. Worked by hand
   for ten living souls and a Changeling surely dealt, the others' chance of being the face goes
   from 11% to about 4% on a firsthand glimpse of the innocent, and to about 9% on one heard at
@@ -852,6 +910,76 @@ public claim in their ledgers.
   beliefs and so what they choose to reveal. In the tutorial, Greta kept her Gravedigger reading,
   and the town no longer backed the case on Dorian.
 
+## The acting layer: attention, the squash and the lift (Michael, Dec 15 and 16)
+
+The connections model above is the **judge**: an exact deduction over the cards a listener holds.
+Since the agency move it is no longer what an NPC acts on. NPCs simulate a human mind, and the
+exact deduction let every listener track a fine chain of reasoning in full, forever, and put the
+town's beliefs where a player's argument rarely moved them (the agency lead pair, Dec 14–16:
+`docs/design/npc_reasoning_player_agency_astra.md`, Quill's scenario suite). Michael, Dec 15: "loosen the perfect
+solver math". `Connections.refresh` now returns two values:
+
+- `judge_posterior`: the judge's value, as before (one shift to the evil count; proved and settled
+  people fixed).
+- `posterior`: the **acting value**, which suspicion, nominations, votes and speech read.
+
+How the acting value differs (constants in `sim/tuning.gd`):
+
+1. **Attention** (`Connections.attention`). An item of others' cards counts at
+   `ATTENTION_FLOOR + (1 - floor) * exp(-days * decay)`: floor 0.5; decay 0.7 a day at Insight 0
+   down to 0.2 at Insight 1; days since the item's newest card was learned or brought up again
+   (Recency's `card_refresh`: a presentation, or a nomination's or accusation's stated reasons,
+   evil voicing a frame included). The listener's own readings and the core count in full.
+   This is the judge's item lean scaled before combining, so it moves the judge's value too; it
+   is the one part that does.
+2. **The squash** (`Connections.act_squash`). In log-odds, `prior + ACT_SQUASH * (judge - prior -
+   lifted) + lifted`, ACT_SQUASH 0.7. Proved and settled people keep the judge's value. The result
+   no longer sums to the evil count.
+3. **The lift** (`Connections.lift_shares`). `lifted` holds every stored case's own joint push
+   (in full, as before) and, for each item holding a card a case cited, the share
+   `(L - 0.7) / 0.3` of its lean, L by the case's badge: weak 0.8, moderate 0.9, strong or damning
+   1.0; none or contradicts, no lift. It fades by `CASE_FADE` a day since the case was stored;
+   overlapping cases take the largest. No presenter trust: the badge already is the case's
+   strength. The badge is the Test juror's category: on a player's presentation, the one the
+   player saw (`snapshot.lift_cat`, through `SharedLedger` into the stored case); on an NPC
+   nomination, the juror's grade of the nominator's claim against its target from its cited
+   cards on the case board (`game/case_lift.gd`, set in `WorkshopBridge.capture`). A citation
+   with no graded case behind it, such as a meeting accusation or a relay, only refreshes
+   attention (Michael, Dec 16: "no lift for an ungraded citation"; Quill's scenario 8 found an
+   exemption for every citation put Negligible cases at full strength).
+
+4. **The player's word** (`Connections.words_push`; stage 1 of `docs/design/npc_questions.md`,
+   Michael, Dec 16). When an NPC asks the player a question and the answer names someone ("my top
+   suspect is Hollis", "I believe Lian is the Seer"), the answer leaves a push on the asker's acting
+   value of that person, in log-odds: `Tuning.Questions.WORD_*` times the listener's credibility in
+   the player (`presenter_trust`), faded by `CASE_FADE` a day. It is added after the squash and never
+   enters the judge, so a word is never a witness and nothing proves it. Proved and settled people
+   keep their value. The latest word about a person replaces an earlier one.
+
+The vote side moved with it, since acting suspicion sits nearer the prior: `VOTE_BASE_NEED`
+0.52 → 0.45, `NOMINATION_BASE` 0.65 → 0.57, `NOMINATION_FLOOR` 0.40 → 0.32 (Beadle). Naming a
+companion in a day defence and warming to a nominator one already suspects (`backing_trust`)
+used the nomination floor; they keep 0.40 under their own constant, `SUSPECT_NAMING_FLOOR`
+(Michael, Dec 16), so they stay where they were gated; lowering them is a backlog item.
+
+**Who reads which.** Everything that reads `Mind.susp` or the refresh's `posterior` reads the
+acting value: suspicion, nominations, votes, speech, and the Test juror's neutral listener (`Jury.refresh` →
+`jury_consequences`), so the Workshop badge is graded on what a listener would act on, as in
+every measured run. Michael kept it that way (Dec 16: the badge grades how hard a case will land,
+not the bare deduction). Measured on 23 bot presentations (10 NPCs, seeds 100000–100009), 6 show
+one badge weaker than the judge's own value would give (2 of 5 Strong show Moderate, 4 of 7
+Moderate show Weak) and none stronger; the lift reads the same badge. Reason attribution measures on the judge's scale: its leave-one-out
+(`drop_card_posterior`) compares `judge_posterior` with the judge's value without the card, and a
+suspect gets reasons when the judge's move reaches `REASON_MIN_SUSPECT_REQUESTED` as well as the
+acting move; the squash only sets how far the NPC acts on them. `judge_posterior` is there for that
+and any check that needs the exact deduction. `Connections.acting_layer = false` gives the judge's value everywhere, for tests of
+a judgement's arithmetic.
+
+**What it did** (the gate pairs, 10 NPCs; final figures in the PR and handoff entry): a Strong
+case carries a listener it reaches far more often (Quill's round 9: 44% → 68%; Moderate 55% →
+62%; Weak 25% → 20%), while the town's own momentum (meetings with no hanging, nominations,
+unanimous votes, good's passive wins) stays near where it was.
+
 ## Known issues
 
 ### A fully doubted reading can clear its teller below a bare claim (Lantern, Dec 6; tabled by Michael)
@@ -877,10 +1005,36 @@ public claim in their ledgers.
 - **Parked:** `claude/doubted-reading-scale` holds a one-line experiment, rescoring the broken share at likelihood 1 in `CaseEval._said_nothing_at_chance`. Results were mixed: it didn't fix 100009, and it shifted beliefs about unrelated readings.
 - **Pick it up** if a playtest shows a teller cleared because someone was sure their gift was turned.
 
+### Trust as the default for every report (measured by Lantern, dropped by Michael, Dec 23)
+
+**Don't propose this again without something new.** Readings and sightings already count by trust in
+their teller. A few reports don't: a Night Watch list, whom a Confessor called and where, a Medium's
+passed-on sighting, a vouch ("I saw them go in"), and a claimed gift that walks as an excuse for being
+out. The idea was to count these at half plus half times trust too, for playtest 84166.
+
+- **Why dropped:** too big a hit to evil ("that sounds like a potentially big hit to evil"), and 84166
+  passes without it. It stays as a regression test.
+- **Forty ten-soul towns, played with and without it, no player acting** (main at `79edf7ce`):
+
+| | Without | With | Night Watch part only (39 of the towns) |
+|---|---|---|---|
+| Good hanged | 55 | 38 | 47 |
+| Evil hanged | 44 | 58 | 47 |
+| Good wins | 12 | 15 | 13 |
+| Unanimous votes | 49 of 420 | 31 of 473 | 35 of 420 |
+
+- The change in who hangs is unlikely to be luck (about 1 in 50 for each). The Night Watch part alone
+  could be (about 1 in 3).
+- **It didn't pick out liars.** An honest watcher's list lost as much as an evil one's (12.7 to 8.1
+  points of suspicion moved, and 16.8 to 10.5). Evil claims the Night Watch more than any other gift, and
+  25 of the 55 good people hanged had been named by an evil list.
+- **Only deep distrust says much:** a watcher trusted below 0.35 was evil 91% of the time; anywhere above
+  that, about 60%.
+
 ### Judge priors and the Storyteller (audit, Lantern, Dec 6)
 
 Michael's principle (Nov 30, Dec 6): NPCs weigh every possibility the script allows as equally likely, and don't know how the Storyteller deals.
 - **Deal shares already follow it:** the world list, the burden and Delusion shares, the Confessor's and the Changeling's chance of being in play, and the number of minions.
-- **Behaviour rates are a person's guesses, not deal machinery:** `DEMON_VICTIM_GOOD`, `EVIL_SIGHTER_TRUTH`, the own-alibi and refusal weights, the walk profiles, `CONFESSOR_SUMMON_WORKPLACE`, `BURDEN_BLUFF_*`, `OWN_DELUSION_PRIOR` and `NIGHTWATCH_REPORT_ERROR`.
+- **Behaviour rates are a person's guesses, not deal machinery:** `DEMON_VICTIM_GOOD`, `EVIL_SIGHTER_TRUTH`, the own-alibi and refusal weights, the walk profiles, `CONFESSOR_SUMMON_WORKPLACE`, `BURDEN_BLUFF_*`, `OWN_DELUSION_PRIOR` and `CONFESSOR_REPORT_ERROR` (`NIGHTWATCH_REPORT_ERROR` was one until Dec 21, when Michael removed it).
 - **`GRAVEDIGGER_MARKED_EVIL_CHANCE` (30%) copied the sim's implementation.** Michael (Dec 6, option 1; correcting an earlier relay) first moved the judge's Gravedigger and Executor to the even chance, `MARKED_EVIL_CHANCE` (#783).
 - **A Marked soul checked by name, 65% (Michael, Dec 6, later):** "it fires more often than not, but by no means a guarantee", as players think of it. Every gift whose reading of a Marked soul the judge weighs now reads `MARKED_CHECK_CHANCE` (0.65): the Seer's "Demon", the Augur's false Hot or Warm, the Gravedigger's, Executor's and Archivist's "evil role", the Monitor's match, the counting gifts (Dowser, Hearthwitch, Surveyor, Magistrate), and the Martyr's and Registrar's evil registration, which the judge took at full weight before. It replaces #783's even odds. `MARKED_EVIL_CHANCE` and `MARKED_DEMON_CHANCE` are the sim's draws only. The sim's draws are Quill's (Storyteller batch 1). The Field Manual states no figure: #777 closed unmerged (Herald's audit, #793).

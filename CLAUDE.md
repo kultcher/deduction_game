@@ -1,4 +1,4 @@
-# Demonologist: notes for Claude
+# No Saints at Sundown: notes for Claude
 
 A single-player social deduction game (Blood on the Clocktower-inspired) in Godot 4.7.2
 .NET, GDScript with the case judge's kernel in C#. Michael is the designer and sole
@@ -20,13 +20,15 @@ developer; agents do the coding, testing and all of Git.
    `docs/workshop_reasoning_status.md` for the current status of premises, attention and
    memory, card answers, solver assumptions, and interlinked premises,
    `TUNING_NARRATIVE.md` for how the systems push on each other. `README.md` has the code
-   map and the dev-log format. The numbers all live in `sim/tuning.gd`.
+   map and the dev-log format. Shared gameplay tuning lives in `sim/tuning.gd`.
 
 ## Sessions and who owns what
 
 Each standing session is a Claude Code session with a domain. Michael names its role in
 the first message. Sign handoff entries `Claude-<Name>`. Sessions don't share memory: the
-handoff log and PRs are how they talk, not Michael relaying.
+handoff log and PRs are how they talk, not Michael relaying. The table lists standing
+ownership and delegated roles, not every contributor. Astra (Codex), Muse and Vagabond
+take assigned work and coordinate with the listed owner when it crosses domains.
 
 | Agent | Owns |
 |---|---|
@@ -35,12 +37,14 @@ handoff log and PRs are how they talk, not Michael relaying.
 | **Lantern** | The belief model (`workshop/connections.gd`, `docs/belief_model.md`), including the purge of what connections replaced. |
 | **Beadle** | NPC behaviour: how beliefs become what NPCs say, do, vote and lie about. Nominations and votes, accusations and defences, disclosure and hiding a gift, evil-team play (bluffs, fabricated readings, the scapegoat plan, evil meetings), night movement and searching (mostly `sim/mind*.gd`, `sim/evil.gd`, `sim/social.gd`). Lantern owns the beliefs; Herald owns the wording. |
 | **Quill** | Evidence and challenges: reading challenges, the graded test, evidence types, the Test juror. |
-| **Herald** | What the player sees and reads: UI, the case board and Workshop UI, art integration, dialogue and voices (`docs/DIALOGUE_DESIGN.md`), and onboarding and tutorials once mechanics settle. |
-| **Limner** (visuals) | Visual art and effects: shaders, portrait art treatment (the line boil, `docs/line_boil.md`), animation, and the art pipeline and its tools. Presentation only: never touches the simulation, and golden stays identical. Herald keeps the UI, layout and wiring screens together; Limner coordinates with Herald wherever its work lands in a UI scene. Keeps shaders cheap and says what they cost (speed belongs to Argon). |
+| **Herald** | What the player sees and reads: UI, the case board and Workshop UI, art integration, dialogue and voices (`docs/DIALOGUE_DESIGN.md`), and onboarding and the guided tutorial. |
+| **Limner** (visuals) | Visual art and effects: shaders, portrait art treatment, paper-puppet rigs and movement, animation, and putting art in the game. Directs Artisan's work and reviews its PRs for look and fit. Presentation only: never touches the simulation, and golden stays identical. Herald keeps the UI, layout and wiring screens together; Limner coordinates with Herald wherever its work, or Artisan's, lands in a UI scene. Keeps shaders cheap and says what they cost (speed belongs to Argon). |
+| **Artisan** (art assets, under Limner) | Makes the art Limner puts in the game: cutting portraits into puppet layers, Blender paper models and renders, and the tools for both (`tools/art/papercraft/`, `docs/art/papercraft_cutter.md`). Takes work from Limner or Michael. Changes to how a character looks go to Michael. Presentation only: doesn't edit `ui/` or the simulation, and golden stays identical. Limner reviews its PRs before Bailiff. |
 | **Vicar** (design) | Design discussion, brainstorming and documentation, with Michael directly. **Writes no game code.** Owns `DESIGN.md` (its shape and design reasoning; leads still update docs for what they build) and design notes under `docs/design/` (proposals, explorations, options awaiting a decision). Records Michael's decisions, dated, and tells Seneschal which lead should build them. Keeps `CHANGELOG.md` (what changed, by day, in game terms) current from main's merges and the handoff entries. |
+| **Dot** (docs upkeep) | Keeps the core docs true to the game: after each batch of merges, checks `DESIGN.md` and `TUNING_NARRATIVE.md` against the code and updates what has shipped. Changes Markdown only, never records open work as finished, and keeps Michael's dated decisions as they stand. Works on `dot/<topic>` branches and signs handoff entries `Dot`. Vicar still owns `DESIGN.md`'s shape and its design reasoning. |
 | **Coroner** (per playtest) | Playtest review: one fresh session per playtest, started by Seneschal. Replays the log at its own build, explains the decisive moments, and writes `docs/playtests/<seed>.md`, following `docs/playtests/README.md`. Routes bugs and balance findings to the owning lead, proposals to Seneschal, design questions to Vicar. Changes no game code. |
 | **Tally** (on request) | Balance sweeps and analysis. Run as a subagent or a fresh session when asked; not a standing session. |
-| **Steward** (scheduled) | Maintenance: a scheduled task, Monday and Thursday early morning (US Eastern). A STANDARD pass Monday, DEEP Thursday, following `docs/maintenance/README.md`. Opens a PR with `docs/maintenance/<date>.md` and any doc-only fixes; code findings go in the report for the owning lead. |
+| **Steward** (scheduled) | Maintenance: a scheduled task, Monday early morning (US Eastern), a STANDARD pass (Michael, Dec 16: the Thursday DEEP run is off), following `docs/maintenance/README.md`. Opens a PR with `docs/maintenance/<date>.md` and any doc-only fixes; code findings go in the report for the owning lead. |
 
 - **Picking work:** when a lead finishes, it may start any `BACKLOG.md` item tagged
   `[decided]` in its domain, and says which in its handoff entry. `[open]` and
@@ -53,8 +57,17 @@ handoff log and PRs are how they talk, not Michael relaying.
   is fine.
 - **Performance belongs to Argon** (Gemini, through Antigravity in VS Code). It works on
   `argon/<topic>` branches, follows this file like any agent, signs handoff entries
-  `Argon`, and Bailiff reviews and merges its PRs. Speed changes must be zero drift (golden
-  identical at `--tol 0`, `Connections.cache_verify` clean). Claude sessions stay off
+  `Argon`, and Bailiff reviews and merges its PRs.
+  **Speed changes must not change the game (Michael, Dec 20).** A speed-only PR passes when:
+  - its golden capture shows no change to anything an NPC says or does, or to any
+    nomination, vote, hanging, kill or outcome;
+  - any difference in private belief values is under 0.01;
+  - Lantern has traced the cause and confirmed it's harmless (rounding or the order sums
+    are done in, not a change in reasoning);
+  - `Connections.cache_verify` is clean.
+
+  A PR that drifts this way still re-baselines golden in the same PR, like any
+  golden-moving change, and merges one at a time. Claude sessions stay off
   performance work. Lantern reviews any Argon change that would alter what NPCs believe,
   not just how fast. When Argon and a lead touch the same files, a handoff entry says
   which PR merges first. The older route still works as a backup: a zip of full files plus
@@ -68,22 +81,22 @@ Set `GODOT` to the Godot 4.7.2 .NET binary (`--headless` works everywhere below)
 dotnet build Demonologist.csproj -c Debug                         # after pulling or switching branches
 $GODOT --headless --path . --import                               # after adding any file or asset
 python3 tools/run_gd_tests.py --godot $GODOT test_beliefs test_codex_fixes  # named suites
-python3 tools/run_gd_tests.py --godot $GODOT --timeout 2400       # all ~155 suites, ~40 min
+python3 tools/run_gd_tests.py --godot $GODOT --timeout 2400       # all local suites (timeout is per suite)
 $GODOT --headless --path . --script res://tools/golden_capture.gd -- --out /tmp/goldA
 python3 tools/golden_diff.py tools/golden/<CI BASELINE dir> /tmp/goldA --tol 0 --ignore engine
 $GODOT --headless --path . --script res://tools/autoplay.gd -- --seed 1 --games 5 --npcs 10 [--passive]
 python3 tools/tuning_index.py                                     # after editing sim/tuning.gd comments
 ```
 
-CI on a PR picks a lane from the files it changes (Michael, Dec 1; details in `ci.yml`'s header):
-- **docs:** only `.md` files. Nothing runs.
-- **presentation:** only `ui/`, `assets/`, `fonts/`, `addons/`, `.md` and test scripts. The fast
+CI on a PR picks a lane from the files it changes (Michael, Dec 1; details in `.github/workflows/ci.yml`):
+- **docs:** only `.md` files. Classification runs; suites and golden are skipped.
+- **presentation:** only `ui/`, `assets/`, `fonts/`, `addons/`, `.md`, `tools/test_*.gd` and their `.uid` files, and `tools/ci_fast_suites.txt`. The fast
   list runs, and golden is skipped.
 - **code:** anything else. The fast list and golden run.
 - **belief:** anything under `sim/`, `workshop/` or `game/`. The fast list, the slow list and
   golden run.
 
-In every lane, the suites the PR adds or changes run too. The fast list
+In test-running lanes, the suites the PR adds or changes run too. The fast list
 (`tools/ci_fast_suites.txt`) holds suites of about 15 s or less. The slow list
 (`tools/ci_slow_suites.txt`) is kept to about 15 minutes. Shards are balanced by the times in
 `tools/ci_suite_times.txt`. Main and the nightly run run everything, and a red nightly is fixed
@@ -92,7 +105,9 @@ the next day. Run a suite by itself with
 still exit 0, so use the runner, which checks the text.
 
 The cloud environment's setup script installs Godot at `/usr/local/bin/godot`
-(`GODOT=godot`) and the .NET 8 SDK.
+(`GODOT=/usr/local/bin/godot`) and the .NET 8 SDK. Give `run_gd_tests.py` the full path: it
+resolves `--godot` against the working directory, so a bare `godot` fails every suite as
+"infrastructure".
 
 ## Rules
 
@@ -104,7 +119,7 @@ The cloud environment's setup script installs Godot at `/usr/local/bin/godot`
 - **Workshop/reasoning status:** any PR that changes premises, NPC attention or memory,
   card answers, solver assumptions, or interlinked premises updates
   `docs/workshop_reasoning_status.md` in the same PR, following that file's update rule.
-- **Docs-only PRs** (only `.md` files, which the code doesn't read) skip CI; Bailiff still
+- **Docs-only PRs** (only `.md` files, which the code doesn't read) skip the suites and golden; Bailiff still
   reviews and merges them, and they need no golden check. If you already have an open
   docs-only PR, add further docs changes to it (each with its own handoff file) rather than
   opening another. Don't add docs-only changes to a code PR that's waiting in the golden
@@ -119,16 +134,21 @@ The cloud environment's setup script installs Godot at `/usr/local/bin/godot`
   explain, resolve it, then comment `@codex review` (the one `@` mention allowed in
   GitHub text). Its findings have nearly always been real. A follow-up commit that changes
   only strings, docs or tests needs no new review (Michael, Nov 19).
+- **When Codex is over its usage limit,** a fresh Claude review by someone who didn't write the code
+  stands in for it, to the same standard, until Codex is back (Michael, Dec 22). Bailiff arranges it.
 - **How Bailiff checks a PR before merging (Michael, Nov 21; replaces the Nov 19 rule):**
   - **Zero-drift and text-only PRs:** Bailiff relies on CI, with no local re-run. CI's
-    golden diff and suites run on the PR merged with main.
+    golden diff and suites run on the PR merged with main. A speed PR that moves golden
+    within the speed rule above (Michael, Dec 20) is checked as a golden-moving PR, plus
+    a capture comparison showing every action and outcome unchanged and Lantern's
+    confirmation of the cause.
   - **Golden-moving PRs and changes to what NPCs believe (`sim/`, `workshop/`):** when
     CI's last run included every code merge to main since, Bailiff relies on CI's suites
     and runs only a quick local check on current main: a golden capture against the
     PR's baseline, the catalogue check (`tools/tuning_index.py` leaves
     `tuning_catalogue.md` unchanged), and the suites the PR touches. About 5 to 10
     minutes.
-  - **A full local run (about an hour)** only when CI's run is stale against code merged
+  - **A full local run** only when CI's run is stale against code merged
     to main since, or the PR's files overlap a recent merge.
   - **Wording and docs PRs:** may be batched into one merge pass.
 - **Git:** never force-push, never delete remote branches (Michael does), never rewrite
@@ -146,7 +166,19 @@ The cloud environment's setup script installs Godot at `/usr/local/bin/godot`
   from someone who could really make them (the real holder, or an evil bluffer). Set claims
   with `FixtureSeeds.inject_claim`, and give its `deliberate` argument a reason when a good
   soul's claim is meant to be wrong. A test that must inject something the game can't produce
-  says so in a comment, with the reason. New suites are `tools/test_*.gd`; add any that runs in
+  says so in a comment, with the reason. Seeds and outcomes (Michael, Dec 13):
+  - **Scenario tests** find their deal with `tools/fixture_seeds.gd`, using bounded, setup-only
+    searches: a search finds the right cast or conditions, never the outcome under test.
+  - **Behavioural outcomes** are exercised deterministically, through controlled inputs and the
+    scoped decision draws (#1016), not by searching for a game where the outcome happened.
+  - **Statistical tests** may use a documented, fixed seed cohort, so populations stay comparable
+    across changes. The suite states the cohort, its size, the expected rate and tolerance, and
+    asserts that the eligible count is non-zero.
+  - **Historical regression tests** may keep a specific seed when reproducing that recorded game
+    is the point. The test cites the playtest or PR, and fails loudly if the deal no longer
+    reproduces.
+
+  New suites are `tools/test_*.gd`; add any that runs in
   under about 15 seconds to `tools/ci_fast_suites.txt`, at its alphabetical place (the list
   is kept sorted so that PRs don't all conflict on its last line). A slower suite runs on main
   and the nightly run only, unless it has caught PR breaks in what NPCs do or believe. Then it
@@ -185,8 +217,8 @@ The cloud environment's setup script installs Godot at `/usr/local/bin/godot`
   list them under "Small calls made on Michael's behalf" in the PR body and in the doc
   that tracks the item.
 - **Player-facing wording is his:** offer a draft and a recommendation.
-- **Sweeps aren't a merge gate.** Balance sweeps run overnight (`balance-sweep.yml`,
-  `docs/balance_sweep.md`) when asked. Tuning is by feel ("in hindsight, was this case
+- **Sweeps aren't a merge gate.** Follow the dispatch status in `docs/balance_sweep.md`;
+  don't resume paused sweeps without Michael's go-ahead. Tuning is by feel ("in hindsight, was this case
   unsolvable or too easy?"); the balance targets in DESIGN are loose guides.
 - He refers to items by backlog or triage number, playtests by seed, PRs by number.
 
@@ -212,7 +244,10 @@ reveal at the end is part of the payoff.
 - "Claim" means any stated information, not only a role claim.
 - Dialogue: refined words are fine, modern ones (data, variable, constraint) aren't;
   nights are spoken as ordinals ("the second night").
-- The 10-NPC town is the default; the 7-NPC town is for tutorials and early games.
-- The core loop is settled and fun. The work now is refinement and expansion. Onboarding
-  and tutorials come after mechanics settle, so they aren't redone.
+- The 7-NPC town is the starting size and the introductory experience: the guided tutorial
+  and early cases. The 10-NPC town is the core experience, where most games are played
+  (Michael, Dec 16; refines Nov 16).
+- The core loop is settled and fun; the work now is refinement and expansion. The guided
+  tutorial's beats are set. It needs polish, and a recheck that it still plays out correctly
+  after recent changes (Michael, Dec 16).
 - C# is the only solver; there is no GDScript fallback.

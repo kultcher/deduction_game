@@ -146,6 +146,9 @@ static func susp(n, target_id: String) -> float:
 static func trait_of(n, t: String) -> float:
 	return _mind().trait_of(n, t)
 
+static func indiscretion(n) -> float:
+	return _mind().indiscretion(n)
+
 static func voiced(n, kind: String, statement: String, event_id: String = "", context: Dictionary = {}) -> Dictionary:
 	return _mind().voiced(n, kind, statement, event_id, context)
 

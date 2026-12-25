@@ -1,8 +1,10 @@
 ## A ward is announced, not shown (Michael, Nov 29; sim/ward_thanks.gd):
 ##   - at the next meeting, the warded NPC thanks the Demonologist, then "the Demon didn't come"
 ##     or "the Demon came for me", good and evil alike, honestly;
-##   - trust (option (a)): a quiet night, the warded one WARD_SIGIL_BONUS; a stopped attack,
-##     everyone WARD_SIGIL_BONUS and the warded one WARD_SIGIL_TARGET_BONUS more; once;
+##   - trust, the warded one's only (Michael, Dec 12): a quiet night WARD_SIGIL_BONUS; a stopped
+##     attack WARD_SIGIL_BONUS + WARD_SIGIL_TARGET_BONUS; once;
+##   - credibility (Michael, Dec 12): a stopped attack, announced or its sigil shown, is a claim
+##     proven right for every living listener, recorded once and in full; a quiet night, none;
 ##   - a stopped attack posts `ward_announced` {night}; a quiet night posts nothing;
 ##   - silenced, it says nothing (the trust still applies); the card then can't be shown again.
 ##   godot --headless --path . --script res://tools/test_ward_thanks.gd
@@ -14,6 +16,7 @@ const Tuning = preload("res://sim/tuning.gd")
 const WardThanks = preload("res://sim/ward_thanks.gd")
 const GameMeeting = preload("res://game/game_meeting.gd")
 const GameBoard = preload("res://game/game_board.gd")
+const GamePresentation = preload("res://game/game_presentation.gd")
 
 var checks = 0
 var fails = 0
@@ -44,6 +47,7 @@ func _init() -> void:
 	_stopped_attack()
 	_evil_and_silenced()
 	_card_shown_once()
+	_sigil_shown()
 	_no_double_reward()
 	_warden_reweighs()
 	print("Ward thanks: %d checks, %d failures" % [checks, fails])
@@ -96,8 +100,8 @@ func _stopped_attack() -> void:
 	_check(str(w.evil_plan["scapegoat"]) not in ["", n.id], "evil gives up a scapegoat the Demon is known to have come for (Michael, Dec 10)")
 	var s: String = _said(r)
 	_check(r["attacked"] and s.contains("the Demon came for me"), "a stopped attack: 'the Demon came for me, and I'd be dead without it' (%s)" % s)
-	_check(is_equal_approx(other.trust, minf(1.0, o0 + Tuning.Trust.WARD_SIGIL_BONUS)) and is_equal_approx(n.trust, minf(1.0, t0 + Tuning.Trust.WARD_SIGIL_BONUS + Tuning.Trust.WARD_SIGIL_TARGET_BONUS)),
-		"everyone trusts the Demonologist more, the saved one most")
+	_check(is_equal_approx(other.trust, o0) and is_equal_approx(n.trust, minf(1.0, t0 + Tuning.Trust.WARD_SIGIL_BONUS + Tuning.Trust.WARD_SIGIL_TARGET_BONUS)),
+		"the saved one trusts the Demonologist more; the others' trust is unchanged (Michael, Dec 12)")
 	var ev: Array = _events(w, "ward_announced")
 	_check(ev.size() == 1 and n.id in ev[0].get("subjects", []) and int(ev[0].get("data", {}).get("night", -1)) == 1, "it posts ward_announced for the saved one, with the night")
 
@@ -131,8 +135,52 @@ func _card_shown_once() -> void:
 	GameBoard._facts(g, [{"kind": "scorched_sigil", "source": "evidence", "subject": [n.id], "target": n.id, "loc": "home_" + n.id, "block": n.home_block, "night": 1, "day": 1, "phase": C.NIGHT, "private": true,
 		"text": "You alone found a scorched sigil on %s's door." % n.name}])
 	var card: Dictionary = g.board[-1]
+	for l in w.living():
+		l.claim_record = {}
 	GameMeeting._ward_thanks(g)
 	_check(g.shown_protection.has(int(card.n)) and not card.get("private", true), "the sigil is known to the town after the thanks, and can't be shown again")
+	_check(w.living().all(func(l): return l.id == n.id or (str(l.claim_record.get(n.id, {}).get("type", "")) == "good" and not l.claim_record[n.id].has("p_then"))),
+		"every listener takes the stopped attack as a claim proven right, in full (Michael, Dec 12)")
+	# A quiet night proves nothing: no credibility.
+	var g2 = _game()
+	var w2 = g2.w
+	var q = w2.living_good()[0]
+	w2.ward_nights[1] = q.id
+	for l in w2.living():
+		l.claim_record = {}
+	GameMeeting._ward_thanks(g2)
+	_check(w2.living().all(func(l): return not l.claim_record.has(q.id)), "a quiet night records no claim")
+	# Silenced, the warded one announces nothing, so no one records it (Codex on #959).
+	var g3 = _game()
+	var w3 = g3.w
+	var s = w3.living_good()[0]
+	s.silenced = true
+	w3.ward_nights[1] = s.id
+	w3.ward_saves.append({"target": s.id, "night": 1})
+	for l in w3.living():
+		l.claim_record = {}
+	GameMeeting._ward_thanks(g3)
+	_check(w3.living().all(func(l): return not l.claim_record.has(s.id)), "a silenced warded soul's stopped attack, unannounced, records no claim")
+
+## Showing the scorched sigil: trust for the warded one only, a claim proven right for each
+## listener (Michael, Dec 12).
+func _sigil_shown() -> void:
+	var g = _game()
+	var w = g.w
+	var n = w.living_good()[0]
+	var other = w.living_good()[1]
+	GameBoard._facts(g, [{"kind": "scorched_sigil", "source": "evidence", "subject": [n.id], "target": n.id, "loc": "home_" + n.id, "block": n.home_block, "night": 1, "day": 1, "phase": C.NIGHT, "private": true,
+		"text": "You alone found a scorched sigil on %s's door." % n.name}])
+	var card: Dictionary = g.board[-1]
+	var t0: float = n.trust
+	var o0: float = other.trust
+	other.claim_record = {}
+	GamePresentation._show_ward_context(g, card, [n, other])
+	_check(is_equal_approx(other.trust, o0) and is_equal_approx(n.trust, minf(1.0, t0 + Tuning.Trust.WARD_SIGIL_BONUS + Tuning.Trust.WARD_SIGIL_TARGET_BONUS)), "shown the sigil, only the warded one trusts the Demonologist more")
+	_check(str(other.claim_record.get(n.id, {}).get("type", "")) == "good", "a listener shown it takes it as a claim proven right")
+	var t1: float = n.trust
+	GamePresentation._show_ward_context(g, card, [n, other])
+	_check(is_equal_approx(n.trust, t1), "shown again, no more trust")
 
 ## Shown the scorched sigil earlier that day, a listener had its trust then: not again (Codex on #639).
 func _no_double_reward() -> void:
@@ -142,9 +190,9 @@ func _no_double_reward() -> void:
 	var shown = w.living_good()[1]
 	w.ward_nights[1] = n.id
 	w.ward_saves.append({"target": n.id, "night": 1})
-	var s0: float = shown.trust
-	WardThanks.announce(w, [shown.id])
-	_check(is_equal_approx(shown.trust, s0), "a listener already shown the sigil isn't rewarded twice")
+	var s0: float = n.trust
+	WardThanks.announce(w, [n.id, shown.id])
+	_check(is_equal_approx(n.trust, s0), "the warded one, already shown the sigil, isn't rewarded twice")
 
 ## A Warden that took a quiet night as its own save hears the ward announced: it credits itself
 ## less, as when the ward card was shown (Codex on #639).

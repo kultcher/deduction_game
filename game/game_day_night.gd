@@ -165,7 +165,9 @@ static func _day_command(g, verb: String, rest: String) -> void:
 				g.w.dlog.think(n.id, "reconsider", "Tells the player they've come round to %s." % said)
 				g._lines([Mind.reconsideration_line(n, said)])
 			g._narr("You draw %s aside. %s" % [n.name, GameConversation._talk_options(g, n)])
+			GameConversation.GameQuestions.begin(g, n)
 			GameConversation._maybe_lookout_ask(g, n)
+			GameConversation.GameQuestions.maybe_ask(g, n)
 		"search", "s":
 			if not g.moved:
 				g._err("First choose where to spend this phase ('go <place>').")
@@ -565,6 +567,18 @@ static func _night_command(g, verb: String, rest: String) -> void:
 			g._err("At night: %slookout <block> | sleep" % ("ward <name> | " if g.w.tools["ward"] > 0 else ""))
 
 
+## "You saw A and B leave their homes." or "You didn't see A, B and C leave their homes.", for the watched block's
+## residents, or "" for nobody. One alone left "her home" (or his, or their), by the cast's own pronouns. The words say
+## what the player saw, on every script alike: someone unseen may still have been out (Michael, Dec 24).
+static func lookout_line(w, ids: Array, seen: bool) -> String:
+	if ids.is_empty():
+		return ""
+	var names: Array = ids.map(func(i): return w.by_id[i].name)
+	var listed: String = names[0] if names.size() == 1 else ", ".join(PackedStringArray(names.slice(0, names.size() - 1))) + " and " + names.back()
+	var home: String = "their homes" if names.size() > 1 else {"she": "her", "he": "his"}.get(str(w.by_id[ids[0]].pron), "their") + " home"
+	return "%s %s leave %s." % ["You saw" if seen else "You didn't see", listed, home]
+
+
 static func _resolve_night(g) -> void:
 	GameScreens.capture_prediction(g, "before_night")
 	# Each NPC's hunches at day's end: tomorrow's Confidence resists moves against them.
@@ -577,6 +591,12 @@ static func _resolve_night(g) -> void:
 				mind.workshop_state["committed_requested"] = mind.workshop_state.get("requested", {}).duplicate(true)
 	GameConversation._settle_offers(g)
 	var vig: String = g.w.player_vigil
+	# Who lives on the watched block as the night begins: the lookout watches their doors.
+	var watched: Array = g.w.living().filter(func(n): return n.home_block == vig).map(func(n): return n.id) if vig != "" else []
+	var refresh_total := 0
+	for n in g.w.living():
+		refresh_total += 2 if n.shadow != null else 1
+	g.reset_progress(refresh_total)
 	g.w.resolve_night()
 	for e in g.w.public_log:
 		if e["kind"] == "knell" and e["day"] == g.w.day:
@@ -584,15 +604,20 @@ static func _resolve_night(g) -> void:
 			GameBoard._facts(g, [{"kind": "knell", "subject": [], "source": "player", "day": g.w.day, "phase": C.EVENING,
 				"text": "Night %d: the Sexton tolled the death knell (no gift that walks abroad should work)." % g.w.day}])
 	if vig != "":
-		if g.w.player_vigil_seen.is_empty():
-			g._narr("You kept watch over %s all night. Nobody stirred." % C.block_name(vig))
-			GameBoard._facts(g, [{"kind": "vigil", "subject": [], "block": vig, "source": "player", "day": g.w.day, "phase": C.NIGHT,
-				"text": "Night %d lookout on %s: nobody stirred." % [g.w.day, C.block_name(vig)]}])
+		# Everyone who lives there is in one list or the other (Michael, Dec 24; playtest 73956). That includes someone who
+		# was out unseen, such as a walker killed out there: a name in neither would give that away.
+		var seen: Array = g.w.player_vigil_seen.duplicate()
+		var unseen_line: String = lookout_line(g.w, watched.filter(func(i): return not i in seen), false)
+		var result: String = "You saw nobody go out." if seen.is_empty() else lookout_line(g.w, seen, true)
+		g._narr("You kept watch over %s all night. %s" % [C.block_name(vig), result])
+		if unseen_line != "":
+			g._narr(unseen_line)
+		var text: String = "Night %d lookout on %s: y%s" % [g.w.day, C.block_name(vig), result.substr(1)] + ((" " + unseen_line) if unseen_line != "" else "")
+		if seen.is_empty():
+			GameBoard._facts(g, [{"kind": "vigil", "subject": [], "block": vig, "source": "player", "day": g.w.day, "phase": C.NIGHT, "text": text}])
 		else:
-			var names: Array = g.w.player_vigil_seen.map(func(i): return g.w.by_id[i].name)
-			g._narr("You kept watch over %s. In the night, %s went out." % [C.block_name(vig), ", ".join(PackedStringArray(names))])
-			GameBoard._facts(g, [{"kind": "sighting", "subject": g.w.player_vigil_seen.duplicate(), "block": vig, "source": "player",
-				"day": g.w.day, "phase": C.NIGHT, "vigil": true, "text": "Night %d lookout on %s: you saw %s go out." % [g.w.day, C.block_name(vig), ", ".join(PackedStringArray(names))]}])
+			GameBoard._facts(g, [{"kind": "sighting", "subject": seen, "block": vig, "source": "player",
+				"day": g.w.day, "phase": C.NIGHT, "vigil": true, "text": text}])
 	g.w.player_vigil = ""
 	if g.w.game_over:
 		return
@@ -628,6 +653,7 @@ static func _fallbacks_text(g) -> String:
 
 
 static func _morning_report(g) -> void:
+	g.influence.snapshot(g.w, "dawn")
 	g._hdr("Day %d, Morning" % g.w.day)
 	if g.unprepared_refreshes.size() > g._unprepared_reported:
 		g._narr("[dev] %d refresh(es) the shared model couldn't prepare since the last report kept the last good beliefs. Type 'fallbacks' for details." % (g.unprepared_refreshes.size() - g._unprepared_reported))
@@ -663,8 +689,10 @@ static func _morning_report(g) -> void:
 			g._narr(held)
 			g._headline("ward", held)
 			var saved = g.w.by_id[save.target]
+			# "An attack", not "the Demon": a Hexer never walks, and a Maniac hunts in the Demon's
+			# place, yet a ward stops either (Michael, Dec 21).
 			GameBoard._facts(g, [{"kind": "scorched_sigil", "source": "evidence", "subject": [saved.id], "target": saved.id, "loc": "home_" + saved.id, "block": saved.home_block, "night": save.night, "day": save.night, "phase": C.NIGHT, "private": true,
-				"text": "You alone found a scorched sigil on %s's door on %s: the Demon came to that door on night %d and your ward held." % [saved.name, C.block_name(saved.home_block), save.night]}])
+				"text": "You alone found a scorched sigil on %s's door on %s: an attack came to that door on night %d and your ward held." % [saved.name, C.block_name(saved.home_block), save.night]}])
 	g._screen(GameScreens._map(g))
 	GameScreens._card_workers(g)
 	GameScreens._card_conversations(g)

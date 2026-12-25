@@ -7,6 +7,7 @@
 ## UI panels (`ui/`) and test suites can continue calling `g.<fn>(...)` unchanged.
 extends RefCounted
 
+const CaseWords = preload("res://game/case_words.gd")
 const GameBoard = preload("res://game/game_board.gd")
 const Tuning = preload("res://sim/tuning.gd")
 const C = preload("res://sim/content.gd")
@@ -90,10 +91,10 @@ static func _presentation_gate(g, card: Dictionary, listeners: Array, targets: A
 	# (Michael, Nov 19), not "remove the unsupported card".
 	var shown: Array = preload("res://game/workshop_canvas.gd").player_issues(g, card.get("workshop_case", {}), check.issues, int(card.get("n", 0)))
 	if shown != check.issues:
-		g._err("Cannot present. " + "; ".join(PackedStringArray(shown)))
+		g._err("Cannot present. " + " ".join(PackedStringArray(CaseWords.plain(g, shown))))
 		return false
-	var reason = "Card #%d: %s" % [card.get("n", 0), "; ".join(PackedStringArray(check.issues))]
-	g._err("Cannot present. " + reason + " Remove the unsupported card and present the rest.")
+	var reason = "Card #%d: %s" % [card.get("n", 0), " ".join(PackedStringArray(CaseWords.plain(g, check.issues)))]
+	g._err("Cannot present. " + reason)   # each line says what to do
 	return false
 
 
@@ -153,9 +154,7 @@ static func _presentation_rejection(g, card: Dictionary) -> String:
 	elif WorkshopPresentation.Evidence.contains_opinion(card):
 		speech = [card]
 	if not speech.is_empty():
-		if speech[0].kind == "info":
-			return "A relayed opinion is not evidence. Cite the deceased person's supporting observations or readings."
-		return "An %s is not evidence. Cite the supporting observations or readings." % speech[0].kind
+		return CaseWords.OPINION
 	return ""
 
 
@@ -201,7 +200,7 @@ static func _evaluate_deduction(g, n, ded: Dictionary, scale: float, speak: bool
 	var span = WorkshopProfiler.open("listener", n.id)
 	# The player argued this to them: it joins their track record (game/credibility.gd).
 	var said: Dictionary = ded.get("conclusion", {})
-	preload("res://game/credibility.gd").record(n, str(said.get("type", "")), str(said.get("a", "")), g.w.day, Tuning.Trust.CRED_WEIGHT_FORMAL, int(ded.get("n", 0)))
+	preload("res://game/credibility.gd").record(n, str(said.get("type", "")), str(said.get("a", "")), g.w.day, Tuning.Trust.CRED_WEIGHT_FORMAL, int(ded.get("n", 0)), true, {}, "presented case")
 	preload("res://game/credibility.gd").record_case_secrets(n, ded, g.w.day)
 	var result: Dictionary = _evaluate_deduction_inner(g, n, ded, scale, speak, venue)
 	WorkshopProfiler.close(span)
@@ -535,8 +534,11 @@ static func _show_ward_context(g, card: Dictionary, listeners: Array) -> Diction
 				continue
 			heard.append(listener.id)
 			rewarded.append(listener.id)
-			var bonus: float = Tuning.Trust.WARD_SIGIL_BONUS + (Tuning.Trust.WARD_SIGIL_TARGET_BONUS if listener.id == card.target else 0.0)
-			Mind.set_trust(g.w, listener, listener.trust + bonus, "the Demonologist showed a scorched ward sigil")
+			# Trust for the warded one only; every listener takes it as a claim proven right
+			# (Michael, Dec 12; sim/ward_thanks.gd).
+			if listener.id == card.target:
+				Mind.set_trust(g.w, listener, listener.trust + Tuning.Trust.WARD_SIGIL_BONUS + Tuning.Trust.WARD_SIGIL_TARGET_BONUS, "the Demonologist showed a scorched ward sigil")
+			preload("res://game/credibility.gd").record_sigil(listener, str(card.target), g.w.day)
 		g.sigil_heard[card.n] = heard
 	var ward_night: int = int(card.get("night", card.get("day", -1)))
 	g.w.dlog.add("player_ward_context", "player", card.get("target", ""), {"card": card.n, "night": ward_night, "kind": str(card.get("kind", "")), "listeners": listeners.map(func(n): return n.id), "rewarded": rewarded, "public": public_show})
@@ -604,6 +606,24 @@ static func room_heading(g, target: String) -> String:
 ## summarised: those who answered alike speak as one, a representative in full and the rest in
 ## a word (Michael, Nov 19; game/response_bundles.gd). The log keeps every answer. Used at the
 ## meeting's floor and for a case laid before a nomination.
+## Whether listener `n` would vote to hang `target` right now (MindVote.dry_vote, which leaves the
+## game as it found it), or null when the vote can't be read. An evil listener is read through
+## its good self, as its cover answers (Michael, Dec 16), and only when that self already exists,
+## so reading never creates one early. The good self is read as it stands, not through
+## Mind.shadow_eval, whose sync would bring it up to date sooner than play does and so change it
+## (as _partial_vote_gap reads it in workshop_presentation.gd).
+static func _vote_on(g, n, target: String):
+	if not g.w.by_id.has(target) or target == n.id or not n.alive:
+		return null
+	var voter = n
+	if n.is_evil():
+		if n.shadow == null:
+			return null
+		voter = n.shadow
+	var dv: Dictionary = preload("res://sim/mind_vote.gd").dry_vote(g.w, voter, target)
+	return null if dv.is_empty() else bool(dv.get("yes", false))
+
+
 static func hear_town(g, listeners: Array, ded: Dictionary, scale: float, venue: String, progress: Callable = Callable()) -> void:
 	var target: String = str(ded.get("conclusion", {}).get("a", ""))
 	var kind: String = str(ded.get("conclusion", {}).get("type", "evil"))
@@ -614,16 +634,26 @@ static func hear_town(g, listeners: Array, ded: Dictionary, scale: float, venue:
 		if progress.is_valid():
 			await progress.call(n.name)
 		var mind = n.shadow if n.is_evil() and n.shadow != null else n
-		var before: float = float(mind.suspicion.get(target, 0.0))
+		# Bounded as the stance reads it (WP.bounded_suspicion; agency narrative check B5).
+		var before: float = WP.bounded_suspicion(mind, target, 0.0)
+		var vote_before = _vote_on(g, n, target)
 		var r: Dictionary = _evaluate_deduction(g, n, ded, scale, true, venue)
-		var after: float = float(mind.suspicion.get(target, 0.0))
+		var after: float = WP.bounded_suspicion(mind, target, 0.0)
+		var vote_after = _vote_on(g, n, target)
 		var standing: Dictionary = WP.room_standing(kind, before, after, bool(r.get("masked", false)))
-		answers.append({"id": n.id, "name": n.name, "lines": r.get("lines", []), "facts": r.get("facts", []),
+		# Whether its answer says how it would vote (Presentations.render_workshop_reply): in the strip too.
+		var said_vote: String = ""
+		if not r.get("lines", []).is_empty() and r.lines[0] is Dictionary:
+			said_vote = str(r.lines[0].get("vote_reply", ""))
+		answers.append({"id": n.id, "name": n.name, "lines": r.get("lines", []), "facts": r.get("facts", []), "vote_reply": said_vote,
 			"agreement": float(r.get("agreement", 0.0)), "stance": str(r.get("dialogue", {}).get("stance", "")),
 			# Movement toward the case's claim: a clearing case (good, Marked) is persuasive when
 			# suspicion falls (Codex on #806), as WorkshopPresentation.belief_toward has it.
 			"delta": WP.belief_toward(kind, before, after), "held": standing.held, "holds": standing.holds,
-			"trust": float(n.trust), "seat": seat})
+			"trust": float(n.trust), "seat": seat,
+			# Whether the case changed how they'd vote on its subject (Michael, Dec 18: changed
+			# minds speak first among the town's answers).
+			"vote_changed": vote_before != null and vote_after != null and vote_before != vote_after})
 		seat += 1
 	for said in ResponseBundles.arrange(answers, target, room_heading(g, target)):
 		if said is Dictionary and said.has("facts") and not said.has("speaker"):

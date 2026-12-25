@@ -11,6 +11,10 @@
 extends RefCounted
 
 const Game = preload("res://game/game.gd")
+const Evil = preload("res://sim/evil.gd")
+const Social = preload("res://sim/social.gd")
+const Mind = preload("res://sim/mind.gd")
+const C = preload("res://sim/content.gd")
 
 const SEEDS_FROM: int = 100000
 const SEEDS_COUNT: int = 60
@@ -97,8 +101,10 @@ static func was_out(w, n, nd: int) -> bool:
 ## `subject_trust`: the subject must trust the sighter at least this much, so it hears the
 ## sighting nearly in full (an unshared sighting is weighed by the hearer's trust in its teller).
 ## How far framed_sighting searches: a frame away from home that a bystander weighs against
-## the subject's own home alibi is rarer than the other cases (Nov 20), so 3× the usual.
-const FRAMED_SEEDS: int = 3 * SEEDS_COUNT
+## the subject's own home alibi is rarer than the other cases (Nov 20), so 5× the usual (Dec 12:
+## after #913 the first planter street frame told in full sat at 100183, and under Michael's Dec 12
+## bluff rule at 100257; a street sighting waits on a walking claim).
+const FRAMED_SEEDS: int = 5 * SEEDS_COUNT
 
 ## `l`'s trust in `s` as a lie's hearing weight reads it (Social._deliver): never below the
 ## first caught-lying drop's "from" less the old flat loss, else as it stands.
@@ -154,6 +160,58 @@ static func framed_sighting(day: int, need_bystander: bool = false, how: String 
 		return {}, 7, from, SEEDS_FROM + FRAMED_SEEDS - from)
 
 
+## An evil member's made-up window sighting of a good person who was home, told to the town at
+## the day-`day` meeting of a real deal: {"seed", "g", "sighter", "subject", "night"}, or {}.
+## The sighter's claim lets it be home at its window on the first night, on a block other than
+## the subject's; the subject was home that night and trusted it enough to hear it nearly in full.
+## It's the planter's window frame (Evil.plan_daily_frame), the meeting's volunteered sighting
+## and its public delivery (Social.deliver_public_sighting), as the game does them. Only who it
+## names is chosen here, the subject who suspects the sighter least: under two frames the plant
+## goes to the Demon frame, often someone really out that night, and on #955 framed_sighting found
+## one such case in 600 seeds (Lantern, Dec 12).
+## `no_changeling`: only a deal with no Changeling dealt, and the script is then made to say so.
+## A Changeling the town only fears may have worn the subject's face, which leaves the sighter
+## honest and takes most of what the lie costs it (on #955, seeds 100000-100030: +0.3 to +1.2
+## log-odds with it on the script, +3 to +6 off it). The game deals no script without one: that
+## part is an injection, as test_poison_self_doubt takes an undealt Poisoner off the script.
+static func told_frame(day: int, from: int = SEEDS_FROM, no_changeling: bool = false) -> Dictionary:
+	var f: Dictionary = search(day, func(g):
+		var w = g.w
+		var nd: int = 1
+		if nd < Evil.first_walk_night(w) or (no_changeling and w.npcs.any(func(p): return str(p.role) == "changeling")):
+			return {}
+		var best: Dictionary = {}
+		var low: float = INF
+		for m in w.evil_team():
+			var bluff: String = str(w.evil_plan.get("bluffs", {}).get(m.id, ""))
+			if not m.alive or m.silenced or Evil.bluff_forbids_window(bluff, nd) or Evil.bluff_forbids_window(str(m.claimed_role), nd) or "monitor" in [bluff, str(m.claimed_role)]:
+				continue
+			# One story per night: a member with a made-up sighting or watch report for that night
+			# already has its account of it.
+			if w.evil_plan.get("fake_sightings", {}).get("%s:%d" % [m.id, nd]) is Dictionary or not Evil._own_fake_reading(m, nd, "nightwatch").is_empty():
+				continue
+			for t in w.living_good():
+				if t == m or was_out(w, t, nd) or str(t.home_block) == str(m.home_block) or float(t.npc_trust.get(m.id, 0.5)) < 0.5:
+					continue
+				var sus: float = float(t.suspicion.get(m.id, 0.0))
+				if sus < low:
+					low = sus
+					best = {"sighter": m.id, "subject": t.id, "night": nd}
+		return best, 7, from, SEEDS_COUNT)
+	if f.is_empty():
+		return f
+	var w = f.g.w
+	var m = w.by_id[f.sighter]
+	var sb: Dictionary = {"kind": "saw", "who": f.subject, "loc": "", "block": str(m.home_block), "day": int(f.night), "phase": C.NIGHT, "how": "window", "detail": "street"}
+	w.evil_plan["fake_sightings"]["%s:%d" % [m.id, int(f.night)]] = sb.duplicate(true)
+	var rep: Dictionary = Mind.sighting_report(w, m, sb, int(f.night))
+	m.told_to["town|sighting:%s:%s:%d:%d:%s" % [m.id, f.subject, int(f.night), C.NIGHT, str(sb.block)]] = true
+	Social.deliver_public_sighting(w, m, rep.fact)
+	if no_changeling:
+		w.case_script.minions = w.case_script.minions.filter(func(r): return r != "changeling")
+	return f
+
+
 ## A good person's honest sighting of a real Sleepwalker, out on a night they believe they
 ## spent at home, that the Sleepwalker holds: {"sighter", "subject"}.
 ## A rare case (a Sleepwalker must be dealt and seen), so it searches further than the rest.
@@ -185,8 +243,27 @@ static func relay(day: int, relayer_ok: Callable, about_listener: bool = false, 
 				var item: Dictionary = c.data.item
 				if about_listener and not (str(item.get("who", "")) == l.id and not was_out(w, l, int(item.get("night", -1)))):
 					continue
+				# Seen on their own street fits being home (Nov 17), so such a relay contradicts
+				# nothing the listener knows: an evil Medium's harmless one is exactly that
+				# (Evil._fake_medium_item). Only a relay placing them away from home is the case.
+				if about_listener and str(item.get("block", "")) == l.home_block:
+					continue
 				return {"listener": l.id, "teller": teller.id}
 		return {}, 7, from)
+
+
+## Counterfactual only. This copy retains the original ID and must never enter a listener ledger.
+static func recast_firsthand(c: Dictionary, teller_id: String) -> void:
+	if str(c.get("kind", "")) != "sighting":
+		return
+	c.erase("relay_source")
+	c.erase("relay_role")
+	c.erase("relay_observed_at")
+	c["source"] = teller_id
+	# The relayer's word about the sighting alone: a relay says nothing of where the relayer
+	# was, so its own-word yardstick doesn't place it either (a sighting places its teller,
+	# Nov 20; LiveActivity.teller_place_eligible).
+	c["places_teller"] = false
 
 
 ## What a teller's Medium relays do to the listener's chance of the teller being evil, under
@@ -202,28 +279,23 @@ static func relay(day: int, relayer_ok: Callable, about_listener: bool = false, 
 ## "doesn't clear its relayer". "sightings" and "readings" count each kind relayed.
 static func relay_effect(g, listener_id: String, teller_id: String) -> Dictionary:
 	var is_relay = func(c): return str(c.get("relay_source", "")) == teller_id
-	var recast = func(c: Dictionary) -> void:
-		if str(c.get("kind", "")) != "sighting":
-			return
-		c.erase("relay_source")
-		c.erase("relay_role")
-		c.erase("relay_observed_at")
-		c["source"] = teller_id
-		# The relayer's word about the sighting alone: a relay says nothing of where the relayer
-		# was, so its own-word yardstick doesn't place it either (a sighting places its teller,
-		# Nov 20; LiveActivity.teller_place_eligible).
-		c["places_teller"] = false
+	var recast := recast_firsthand.bind(teller_id)
 	var eff: Dictionary = cards_effect(g, listener_id, [teller_id], is_relay, recast)
 	if eff.is_empty():
 		return {}
 	var readings: Dictionary = cards_effect(g, listener_id, [teller_id], func(c): return is_relay.call(c) and str(c.get("kind", "")) != "sighting")
+	# The laundered case: the relayed readings weighed as the dead's own honest word (relay_source
+	# dropped), what the #265 bug did (Lantern, Dec 21, on #1206).
+	var is_rr = func(c): return is_relay.call(c) and str(c.get("kind", "")) != "sighting"
+	var laundered: Dictionary = cards_effect(g, listener_id, [teller_id], is_rr, func(c): c.erase("relay_source"); return c)
 	var counts := {"sightings": 0, "readings": 0}
 	var plan: Dictionary = g._workshop_plans.get(listener_id + ":good", {})
 	for c in plan.get("prepared", {}).get("view", {}).get("cards", []):
 		if is_relay.call(c):
 			counts["sightings" if str(c.get("kind", "")) == "sighting" else "readings"] += 1
 	return {"with": float(eff.with[teller_id]), "without": float(eff.without[teller_id]), "firsthand": float(eff.recast[teller_id]), "relayed": int(eff.dropped),
-		"readings_without": float(readings.get("without", {}).get(teller_id, -1.0)) if not readings.is_empty() else -1.0, "sightings": counts.sightings, "readings": counts.readings}
+		"readings_without": float(readings.get("without", {}).get(teller_id, -1.0)) if not readings.is_empty() else -1.0, "sightings": counts.sightings, "readings": counts.readings,
+		"readings_as_dead": float(laundered.recast[teller_id]) if not laundered.is_empty() else -1.0}
 
 
 ## What some of a listener's held cards do, under connections: {"with": {id: chance},
@@ -290,7 +362,7 @@ static func cards_effect(g, listener_id: String, ids: Array, drop: Callable, rec
 				recast.call(c)
 		recast_r = Connections.refresh(view, plan.prepared.case, weigher, held, state)
 	Connections.cache_enabled = was_cache
-	var out: Dictionary = {"with": {}, "without": {}, "dropped": dropped.filter(func(id): return id in held).size(), "item_with": {}, "item_without": {}}
+	var out: Dictionary = {"item_recast": {}, "with": {}, "without": {}, "dropped": dropped.filter(func(id): return id in held).size(), "item_with": {}, "item_without": {}}
 	# The lean of the item (a night, say) that holds the dropped cards, with them and without:
 	# what the cards do inside the night they sit in, apart from how the core regroups.
 	var item_key: String = ""
@@ -298,7 +370,7 @@ static func cards_effect(g, listener_id: String, ids: Array, drop: Callable, rec
 		if it.cards.any(func(id): return id in dropped):
 			item_key = str(it.key)
 	for id in ids:
-		for pair in [[with_, "item_with"], [without, "item_without"]]:
+		for pair in [[with_, "item_with"], [without, "item_without"], [recast_r, "item_recast"]]:
 			for it in pair[0].get("items", []):
 				if str(it.key) == item_key:
 					out[pair[1]][id] = float(it.get("lean", {}).get(id, 0.0))

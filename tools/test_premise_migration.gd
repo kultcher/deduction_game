@@ -42,6 +42,7 @@ func _run() -> void:
 
 	# The model: each retired type is brought up to date, and nothing else changes.
 	var board = ed.board
+	board.one_premise = false   # as a canvas from before tabs, which held several
 	var minion: String = _old_premise(board, who.id, "minion", Vector2(0, 0))
 	var gift: String = _old_premise(board, other.id, "role", Vector2(400, 0), {"role": "seer"})
 	var conflict: String = _old_premise(board, "", "conflict", Vector2(800, 0))
@@ -75,13 +76,33 @@ func _run() -> void:
 	ed.case_world = null
 	ed.refresh()
 	await process_frame
-	check(ed.board.nodes.has(minion) and ed.board.nodes[minion].conclusion.type == "evil", "a saved board's Minion premise opens as \"is evil\"")
-	check(ed.board.nodes.has(conflict) and ed.board.nodes[conflict].conclusion.is_empty(), "and its conflict premise opens unclaimed")
+	check(ed.case_root == minion and ed.board.nodes[minion].conclusion.type == "evil", "a saved board's Minion premise opens as \"is evil\"")
+	var roots: Array = ed.tabs.tabs.map(func(t): return t.root)
+	check(roots.size() == 4 and conflict in roots and ed.tabs._premise(roots.find(conflict)).conclusion.is_empty(), "each premise in a tab, and its conflict premise unclaimed (%s)" % [roots])
 
 	# Undo restores a snapshot the same way.
-	ed._undo = {"canvas": saved.duplicate(true), "root": minion, "files": {}}
+	var alone: Dictionary = ed.tabs.tabs[roots.find(minion)].canvas.duplicate(true)
+	alone.nodes[minion].conclusion = {"type": "minion", "target": who.id, "at": board.view.alignment_epoch}
+	ed.clear_workshop()
+	ed._undo.canvas = alone
 	ed._undo_remove()
-	check(ed.board.nodes[minion].conclusion.type == "evil" and ed.board.nodes[conflict].conclusion.is_empty(), "an undo snapshot from before the trim is brought up to date too")
+	check(ed.board.nodes[minion].conclusion.type == "evil" and ed.case_root == minion, "an undo snapshot from before the trim is brought up to date too")
+	# Two premises came off the menu (Michael, Dec 23), but one already on the board keeps its own.
+	var Fields = preload("res://ui/live_workshop_fields.gd")
+	var target: String = who.id
+	Fields.field_popup(ed, minion, "type")
+	var shown: Array = ed._field_target["values"]
+	ed.field_menu.hide()
+	check(not ("notdemon" in shown) and not ("inconsistent" in shown), "neither \"is not the Demon\" nor \"readings that don't fit together\" is offered (%s)" % [shown])
+	check(["evil", "suspicious", "good", "demon"].all(func(t): return t in shown), "the everyday premises still are")
+	for old in ["notdemon", "inconsistent"]:
+		ed.board.one_premise = false   # beside the first, to look at its menu
+		var held: String = _old_premise(ed.board, target, old, Vector2(0, 900))
+		Fields.field_popup(ed, held, "type")
+		var own: Array = ed._field_target["values"]
+		ed.field_menu.hide()
+		check(old in own and own.filter(func(t): return t in ed.OFF_MENU).size() == 1, "a premise already saying \"%s\" keeps it in its menu, and only that one" % ed.board.PREMISE_TEXT[old])
+	check(not ("turned" in Fields.types_offered(ed, "evil", target, false)) and "turned" in Fields.types_offered(ed, "evil", target, true), "\"was turned\" is offered once a curse has fallen")
 	print("Premise migration: %d checks, %d failures" % [checks, fails])
 	scene.queue_free()
 	quit(1 if fails else 0)

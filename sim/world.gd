@@ -65,6 +65,10 @@ func setup(seed_in: int, npc_count: int = 7, on_cast_ready: Callable = Callable(
 	# default (balanced), so other cases stay trace-identical.
 	if storyteller_setting != "balanced":
 		dlog.add("storyteller_setting", "world", "", {"setting": storyteller_setting, "mode": storyteller.mode})
+	# The "Good townsfolk may lie" switch (Michael, Dec 24), so a replay plays by the same rule. Only when it's on, so every
+	# other case stays trace-identical.
+	if good_lies:
+		dlog.add("good_lies", "world", "", {"on": true})
 	# A script that deals one kind of Demon starts declared (game/demon_declaration.gd).
 	var kinds: Dictionary = {}
 	for d in (case_script.demons if not case_script.demons.is_empty() else ["demon"]):
@@ -96,7 +100,10 @@ func setup(seed_in: int, npc_count: int = 7, on_cast_ready: Callable = Callable(
 		for t in C.TRAITS:
 			var bv: Array = c["traits"][t]
 			n.trait_base[t] = bv[0]
-			n.traits[t] = snappedf(clampf(bv[0] + rng.randf_range(-bv[1], bv[1]), 0.0, 1.0), 0.01)
+			# Discretion is the old Gossip turned over (Michael, Dec 18): the same draw, stored the
+			# other way up, so a busybody is low and every deal plays out as before.
+			var jitter: float = rng.randf_range(-bv[1], bv[1])
+			n.traits[t] = snappedf(clampf(bv[0] - jitter if t == "discretion" else bv[0] + jitter, 0.0, 1.0), 0.01)
 		var occ: Dictionary = C.OCCUPATIONS[occs[i]]
 		n.occupation = occ["title"]
 		n.work = occ["work"]
@@ -153,6 +160,9 @@ func setup(seed_in: int, npc_count: int = 7, on_cast_ready: Callable = Callable(
 
 	resolve_night()
 	day = 1
+	# The first day's frames, scripted overrides included, for the reveal's history; the morning
+	# review only starts on day 2 (Codex on #992). Record-only: nothing reads it in play.
+	Evil.record_frames(self)
 	phase = C.MORNING
 	start_phase()
 	dlog.end_action()
@@ -267,6 +277,11 @@ func _choose_idle_location(n) -> String:
 					return f.work
 			return pick(social)
 		C.EVENING:
+			# Nobody spends both free parts of a day at home (Michael, Dec 23): someone who stayed in this
+			# morning goes out, to the evening's other places in their usual shares. The same draw decides.
+			if r >= 0.4 and r < 0.65 and str(n.history.get(time_key(day, C.MORNING), "")).begins_with("home"):
+				r = (r - 0.4) / 0.25 * 0.75
+				r = r if r < 0.4 else r + 0.25
 			if r < 0.4:
 				return "tavern"
 			if r < 0.65:
@@ -371,8 +386,10 @@ func _witness_meeting(a, b) -> void:
 		if x == a or x == b or x.at_home() or x.loc != a.loc:
 			continue
 		for pr in [[a, b], [b, a]]:
+			# `after`: talked after the player's choice, so the town view never showed it; only these are
+			# news to the player (Michael, Dec 21; playtest 73956).
 			x.beliefs.append({"kind": "saw", "who": pr[0].id, "loc": a.loc, "block": loc_block(a.loc),
-				"day": day, "phase": phase, "with": pr[1].id})
+				"day": day, "phase": phase, "with": pr[1].id, "after": true})
 
 ## After the player's action: remaining idlers on the same location may pair off.
 func _post_pair(talked_id: String) -> void:

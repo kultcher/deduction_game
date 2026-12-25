@@ -5,6 +5,9 @@ extends Control
 
 signal new_case_requested
 signal settings_requested
+signal credits_requested
+## Past Cases: the case archive (Michael, Dec 23).
+signal archive_requested
 signal quit_requested
 ## How to play: the main scene opens the Diabologue (ui/wiki).
 signal how_to_play_requested
@@ -13,6 +16,7 @@ signal tutorial_requested
 
 const UITheme = preload("res://ui/theme.gd")
 const GameSettings = preload("res://ui/game_settings.gd")
+const Soundtrack = preload("res://ui/soundtrack.gd")
 const LOGO := "res://assets/ui/title_logo.webp"
 ## The background: warm near-black at the edges, a touch of ember light behind the logo.
 const BG_EDGE := Color(0.035, 0.02, 0.02)
@@ -68,7 +72,10 @@ func _init() -> void:
 	_button("New case", func(): new_case_requested.emit())
 	_button("How to play", func(): how_to_play_requested.emit())
 	tutorial_button = _button(TUTORIAL_LABEL, func(): tutorial_requested.emit())
+	tutorial_button.tooltip_text = preload("res://ui/term_defs.gd").TIPS.title_tutorial
+	_button("Past cases", func(): archive_requested.emit()).tooltip_text = preload("res://ui/term_defs.gd").TIPS.title_archive
 	_button("Settings", func(): settings_requested.emit())
+	_button("Credits", func(): credits_requested.emit())   # release readiness (Dec 19)
 	_button("Quit", func(): quit_requested.emit())
 
 	version_label = Label.new()
@@ -140,6 +147,12 @@ func open() -> void:
 	_wrap_focus()
 	var first: Button = buttons.get_child(0)
 	first.grab_focus()
+
+
+## The title has its own music, and leaving it returns to the case's playlist (Michael, Dec 20).
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_VISIBILITY_CHANGED and is_inside_tree():
+		Soundtrack.mood(self, "title" if visible else "play")
 
 
 ## Tab and the arrow keys cycle through the title's own buttons, so focus never reaches the

@@ -3,11 +3,22 @@
 extends "res://sim/mind_dialogue_base.gd"
 
 
-static func answer_gift(w, n, force_tier: int = 0, count_question: bool = true) -> Dictionary:
+## How far into its log n would go unasked: up to the first lie it's keeping quiet that the player
+## hasn't heard (told_readings counts from the front, so nothing past it is told either).
+static func volunteer_until(n) -> int:
+	for i in range(n.told_readings, n.info_log.size()):
+		var e: Dictionary = n.info_log[i]
+		if e.get("quiet", false) and not e.get("shared", false) and not e.get("disowned", false) and not told_privately(n, i):
+			return i
+	return n.info_log.size()
+
+## `volunteered`: n came to the player with its readings unasked, so it leaves out a lie it's keeping
+## quiet (Michael, Dec 11; Codex on #916).
+static func answer_gift(w, n, force_tier: int = 0, count_question: bool = true, volunteered: bool = false) -> Dictionary:
 	var id = w.dlog.decision(n.id, "gift_disclosure", "start", null,
 		{"force_tier": force_tier, "prior_tier": n.max_tier, "public": n.claim_public,
 			"trust": n.trust, "pressure": n.pressure, "questions_today": n.pressed_today, "count_question": count_question})
-	var result = _answer_gift_impl(w, n, force_tier, id, count_question)
+	var result = _answer_gift_impl(w, n, force_tier, id, count_question, volunteered)
 	if result.facts.any(func(f): return f.get("kind", "") == "refusal"):
 		result["refusal_line"] = result.lines.size() - 1
 		_append_distrust(w, n, result.lines)
@@ -16,7 +27,7 @@ static func answer_gift(w, n, force_tier: int = 0, count_question: bool = true) 
 			"role_claim": n.claimed_role, "public": n.claim_public}, "", id)
 	return result
 
-static func _answer_gift_impl(w, n, force_tier: int, trace_id: int, count_question: bool = true) -> Dictionary:
+static func _answer_gift_impl(w, n, force_tier: int, trace_id: int, count_question: bool = true, volunteered: bool = false) -> Dictionary:
 	if count_question:
 		_dialogue().on_question(w, n)
 	var lines: Array = []
@@ -132,14 +143,19 @@ static func _answer_gift_impl(w, n, force_tier: int, trace_id: int, count_questi
 		return {"lines": lines, "facts": facts}
 	# Readings: public ones are always repeated; private ones need tier 4.
 	var readings: Array = []
+	Evil.recheck_lies(w, n)
+	var until: int = volunteer_until(n) if volunteered else n.info_log.size()
+	var left_out: int = 0
 	for i in range(n.info_log.size()):
 		var e: Dictionary = n.info_log[i]
 		if e.get("disowned", false):
 			continue
-		if e["shared"] or i < n.told_readings or tier >= 4 and not withholding:
+		if e["shared"] or told_privately(n, i) or tier >= 4 and not withholding and i < until:
 			readings.append(e)
+		elif i >= until:
+			left_out += 1  # passed over in silence, not refused
 	if tier >= 4 and not withholding:
-		n.told_readings = n.info_log.size()
+		n.told_readings = until
 		n.max_tier = 4
 	if evil and not readings.is_empty():
 		w.dlog.think(n.id, "lie", "Recited its made-up %s readings." % C.role_name(role))
@@ -163,7 +179,10 @@ static func _answer_gift_impl(w, n, force_tier: int, trace_id: int, count_questi
 	for e in readings:
 		facts.append(info_fact(w, n, e))
 		facts.append_array(PsychRoleD.companion_facts(w, n, e))
-	var held = n.info_log.size() - readings.size()
+	if not volunteered:
+		_quiet_lies_told(w, n, readings, lines)
+	# One it has dropped (the turned-gift excuse) isn't being kept back.
+	var held = n.info_log.filter(func(e): return not e.get("disowned", false)).size() - readings.size() - left_out
 	if held > 0:
 		var scripted_hold: bool = load("res://sim/scripted_case.gd").holds_readings(w, n)
 		var afraid: bool = _dialogue()._afraid(w, n)
@@ -194,13 +213,13 @@ static func _answer_gift_impl(w, n, force_tier: int, trace_id: int, count_questi
 		lines.append(say_voiced(n, "empty_readings", "It hasn't shown me anything yet."))
 	return {"lines": lines, "facts": facts}
 
-## How much they share of what they saw of others: Gossip (and pressure) set the count.
+## How much they share of what they saw of others: how indiscreet they are (and pressure) set the count.
 static func _gossip_share(w, n, topic: String) -> int:
-	# No Gossip cutoff (Oct 30): the least talkative still share one thing.
-	var g = trait_of(n, "gossip")
+	# No cutoff (Oct 30): the most discreet still share one thing.
+	var g = indiscretion(n)
 	var count = 1 + int(round((g + n.pressure * Tuning.Dialogue.GOSSIP_SHARE_PRESSURE_SCALE) * Tuning.Dialogue.GOSSIP_SHARE_MULT))
 	w.dlog.decision(n.id, "gossip_share", "outcome", count,
-		{"topic": topic, "gossip": g, "pressure": n.pressure})
+		{"topic": topic, "discretion": trait_of(n, "discretion"), "pressure": n.pressure})
 	return count
 
 ## Whose door a Warden (or an evil Warden bluff) says they guarded on night nd. A bluff
@@ -246,6 +265,79 @@ static func _home_refuses(w, n, nd: int) -> bool:
 	return w.decision_roll(n, "home_refusal", p, {"privacy": privacy})
 
 
+## Repeated answers marked as such (Michael, Dec 20, via Herald; playtest 58715; the wording approved
+## Dec 20, option 1 the main line). The secret confessed again for another night: "Again, I ..."
+## rather than the first confession's words; a home alibi after a home night: "The same as the night
+## before, I'm afraid: ...". Herald adds per-voice lines under these keys.
+static func confessed_secret_before(n, nd: int) -> bool:
+	return n.dialogue_memory.get("secret_confessed_nights", []).any(func(x): return int(x) != nd)
+
+static func note_secret_confessed(n, nd: int) -> void:
+	var nights: Array = n.dialogue_memory.get("secret_confessed_nights", [])
+	if not (nd in nights):
+		nights.append(nd)
+	n.dialogue_memory["secret_confessed_nights"] = nights
+
+## One of several approved wordings, picked by speaker, key and slots: deterministic, no draw. The
+## pick is Dialogue.variant's, so every generic line with variants chooses the same way.
+static func repeat_variant(n, key: String, options: Array, slots: Dictionary) -> String:
+	var t: String = load("res://sim/dialogue.gd").variant(n.id, key, options, slots)
+	for k in slots:
+		t = t.replace("{%s}" % k, str(slots[k]))
+	return t
+
+## Shown a sighting of them and answering with a home alibi, they acknowledge the sighting first
+## (key press_first_account_seen; Michael, Dec 20, via Herald: "make sure it fires"; playtest 58715,
+## note 5: pressed with the card, Isolde and Jory only repeated their alibis). `line` is the alibi.
+static func seen_but_home(n, line: Dictionary) -> Dictionary:
+	var lead: String = repeat_variant(n, "press_first_account_seen", ["Whoever says they saw me is mistaken.", "Then someone's eyes deceived them.", "I don't know who you've been listening to, but"], {})
+	var lc := func(t: String) -> String: return t if t.length() == 0 or t.begins_with("I ") or t.begins_with("I'") else t.substr(0, 1).to_lower() + t.substr(1)
+	var tail_s: String = str(line.get("statement", ""))
+	var tail_t: String = str(line.get("text", tail_s))
+	if lead.ends_with("but"):
+		tail_s = lc.call(tail_s)
+		tail_t = lc.call(tail_t)
+	var out: Dictionary = say_voiced(n, "press_first_account_seen", "%s %s" % [lead, tail_s], {"alibi": tail_t})
+	return out
+
+## An Unrequited soul's confession is tagged with its burden, shown beside the words (Herald, #1166;
+## Michael, Dec 20: the Unrequited burden made visible). Other secrets get no tag.
+static func tag_secret(n, line: Dictionary) -> Dictionary:
+	if str(n.secret.get("kind", "")) == "unrequited":
+		line["burden"] = "unrequited"
+	return line
+
+## The secret said again for another night, as a line (key night_account_same_secret).
+static func same_secret_line(n) -> Dictionary:
+	var me: String = n.secret.get("me", n.secret["text"])
+	var fb: String = repeat_variant(n, "night_account_same_secret", ["Again, I {secret}. Please, keep it quiet.", "As before, I {secret}. I'd thank you to keep it quiet."], {"secret": me})
+	return tag_secret(n, say_voiced(n, "night_account_same_secret", fb, {"secret": me}))
+
+## The private confession of the secret for night `nd`: the first one's words, or the repeat when it
+## was confessed for another night before. Notes the night either way.
+static func private_secret_line(n, nd: int) -> Dictionary:
+	var me: String = n.secret.get("me", n.secret["text"])
+	var again: bool = confessed_secret_before(n, nd)
+	note_secret_confessed(n, nd)
+	if again:
+		return same_secret_line(n)
+	return tag_secret(n, say_voiced(n, "confess_secret_private", "...I wasn't home. I %s. Please, keep it quiet." % me, {"secret": me}))
+
+## A home alibi for a night whose night before it also answered for at home, prefixed as a repeat
+## (key night_account_same_as_before). Only when that earlier account is one it gave.
+static func same_home_as_before(n, nd: int, line: Dictionary) -> Dictionary:
+	var prior: Dictionary = n.dialogue_memory.get("night_accounts", {}).get(str(nd - 1), {})
+	if not (str(prior.get("kind", "")) == "alibi" and bool(prior.get("home", false)) and str(prior.get("source", n.id)) == n.id):
+		return line
+	var inner_s: String = str(line.get("statement", ""))
+	var inner_t: String = str(line.get("text", inner_s))
+	# Mid-sentence, the answer keeps "I" and names as written; anything else starts lower-case.
+	var lc := func(t: String) -> String: return t if t.length() == 0 or t.begins_with("I ") or t.begins_with("I'") else t.substr(0, 1).to_lower() + t.substr(1)
+	var slots: Dictionary = {"earlier": C.ordinal_night(nd - 1)}
+	var prefix: String = repeat_variant(n, "night_account_same_as_before", ["The same as the night before, I'm afraid:", "No different from {earlier}:"], slots)
+	slots["answer"] = lc.call(inner_t)
+	return say_voiced(n, "night_account_same_as_before", "%s %s" % [prefix, lc.call(inner_s)], slots)
+
 static func answer_night(w, n, night: int = -1) -> Dictionary:
 	_dialogue().on_question(w, n)
 	var lines: Array = []
@@ -281,7 +373,7 @@ static func answer_night(w, n, night: int = -1) -> Dictionary:
 		how = duty_res["how"]
 		duty_role = n.claimed_role
 	elif not was_out:
-		lines.append(home_alibi(w, n, nd))
+		lines.append(same_home_as_before(n, nd, home_alibi(w, n, nd)))
 		facts.append(_alibi_home(n, nd))
 		vantage = n.home_block
 	elif _honest_outing(w, n, nd) == "reveal":
@@ -328,9 +420,9 @@ static func answer_night(w, n, night: int = -1) -> Dictionary:
 			n.secret_known = true
 			if confessed_before_town(n, nd):
 				# Told before the town already: no plea to keep it quiet, the podium's words again.
-				lines.append(say_voiced(n, "confess_secret_public", "I wasn't out for anything wicked. I %s." % n.secret.get("me", n.secret["text"]), {"secret": n.secret.get("me", n.secret["text"])}))
+				lines.append(tag_secret(n, say_voiced(n, "confess_secret_public", "I wasn't out for anything wicked. I %s." % n.secret.get("me", n.secret["text"]), {"secret": n.secret.get("me", n.secret["text"])})))
 			else:
-				lines.append(say_voiced(n, "confess_secret_private", "...I wasn't home. I %s. Please, keep it quiet." % n.secret.get("me", n.secret["text"]), {"secret": n.secret.get("me", n.secret["text"])}))
+				lines.append(private_secret_line(n, nd))
 			vantage = block
 			how = "street"
 			facts.append(Burdens.with_errand(w, n, {"kind": "secret", "subject": [n.id], "owner": n.id, "block": block, "day": nd, "phase": C.NIGHT, "source": n.id,
@@ -380,18 +472,21 @@ static func answer_night(w, n, night: int = -1) -> Dictionary:
 		if _night_gift_result(w, n, nd, duty_role, lines, facts):
 			# The watch result was just told in words and on the board: the night's
 			# sightings are that result, so they aren't rolled for or told again.
+			load("res://sim/own_face.gd").answer(w, n, nd, vantage, false, lines, facts)
 			return {"lines": lines, "facts": facts}
 	# Asking for whereabouts must not disclose a watch result the gift question withheld.
 	if C.has_role_def(n.claimed_role):
 		var withhold_msg: String = C.role_def(n.claimed_role).withholds_night_sightings(n, nd, _mind())
 		if withhold_msg != "":
-			lines.append(say_voiced(n, "nightwatch_withhold", withhold_msg))
+			lines.append(say_voiced(n, str(n.claimed_role) + "_withhold", withhold_msg))
 			return {"lines": lines, "facts": facts}
+	# Its own stolen face, met that night, comes before who else it saw (Michael, Dec 22).
+	var own_face: bool = load("res://sim/own_face.gd").answer(w, n, nd, vantage, refused_whereabouts, lines, facts)
 	var seen: Array = n.beliefs.filter(func(b): return b["kind"] in ["saw", "stayed_in"] and b["day"] == nd and b["phase"] == C.NIGHT)
 	var reported: Array = []
 	var told_fake = null  # a made-up sighting added below, logged as a lie only once told
 	for b in seen:
-		if n.is_evil() and Evil.is_teammate(w, n, b["who"]) and b["kind"] == "saw":
+		if n.is_evil() and Evil.is_teammate(w, n, b["who"]) and b["kind"] == "saw" and not b.get("backs", false):
 			w.dlog.think(n.id, "lie", "Left out seeing %s, a fellow evil, at night." % w.by_id[b["who"]].name)
 			continue
 		if b["kind"] == "saw" and Burdens.withholds_info_on_beloved(w, n, [str(b["who"])], "a sighting"):
@@ -438,7 +533,8 @@ static func answer_night(w, n, night: int = -1) -> Dictionary:
 			Evil.note_told_sighting(w, n, told_fake)
 	# Some alibi wordings already say they saw nobody ("didn't see a soul"): don't repeat it.
 	var said_nobody: bool = lines.any(func(l): return l is Dictionary and SAW_NOBODY_MARKERS.any(func(m): return m in str(l.get("text", "")).to_lower()))
-	if reported.is_empty() and not (was_out and not n.is_evil()) and not said_nobody:
+	# Nor an evil soul bluffing the Wakeman: a real one, out on its round, never says so here (Dec 24).
+	if reported.is_empty() and not own_face and not (was_out and not n.is_evil()) and not said_nobody and duty_role != "wakeman":
 		lines.append(say_voiced(n, "night_saw_nobody", "I saw nobody."))
 	var groups: Array = []
 	for b in reported:
@@ -488,6 +584,7 @@ static func _night_gift_result(w, n, nd: int, role: String, lines: Array, facts:
 		else:
 			lines.append(say_voiced(n, "night_gift_result_none", "My gift showed me nothing that night."))
 		return false
+	Evil.recheck_lies(w, n)
 	var told: Array = tonight.filter(func(e): return reading_disclosed(n, e))
 	if told.size() == tonight.size():
 		if in_sightings:
@@ -531,12 +628,32 @@ static func _night_gift_result(w, n, nd: int, role: String, lines: Array, facts:
 	for e in fresh:
 		facts.append(info_fact(w, n, e))
 		facts.append_array(PsychRoleN.companion_facts(w, n, e))
+	_quiet_lies_told(w, n, fresh, lines)
 	return in_sightings and fresh.any(func(e): return e in tonight)
+
+## Lies among `told` that the liar was keeping quiet, now that the player has asked: it may say its
+## gift was turned (Evil.blames_turned_gift). In private it isn't the town's to weigh, so there's no
+## public event; if the town gets the reading too, it says so again there.
+static func _quiet_lies_told(w, n, told: Array, lines: Array) -> void:
+	for e in told:
+		if not e.get("quiet", false):
+			continue
+		Evil.tell_quiet(w, n, e)
+		if Evil.blames_turned_gift(w, n, e):
+			n.gift_doubt["said"] = w.day
+			n.gift_doubt["private"] = true
+			lines.append(load("res://sim/mind_meeting.gd").gift_doubt_line(n))
+			w.dlog.think(n.id, "lie", "Told you its gift as the %s might have been turned, to explain away a made-up reading." % C.role_name(str(e.get("role", ""))), {"lie": true})
+
+## Whether n has told the player its reading at index i in private: everything before told_readings,
+## or one told out of order (an answer that drew it out, sim/answer_disclosure.gd; Codex on #1077).
+static func told_privately(n, i: int) -> bool:
+	return i >= 0 and (i < n.told_readings or n.dialogue_memory.get("told_player_readings", {}).has(str(i)))
 
 ## A reading the player already heard, privately or at a meeting.
 static func reading_disclosed(n, entry: Dictionary) -> bool:
 	var index: int = n.info_log.find(entry)
-	return not entry.get("disowned", false) and (entry.get("shared", false) or (index >= 0 and index < n.told_readings))
+	return not entry.get("disowned", false) and (entry.get("shared", false) or told_privately(n, index))
 
 ## An evil member's made-up Night Watch report for night nd, or {}.
 static func _fake_watch_entry(n, nd: int) -> Dictionary:
@@ -567,10 +684,17 @@ static func sighting_report(w, n, b: Dictionary, nd: int) -> Dictionary:
 	else:
 		before = "I did see "
 		after = " out on %s %s." % [bn, C.spoken_when(nd, w.day)]
+	var fact: Dictionary = {"kind": "sighting", "subject": [who.id], "block": b["block"], "day": nd, "phase": C.NIGHT, "source": n.id, "how": b.get("how", "street"),
+		"text": "%s says they saw %s on %s on night %d%s." % [n.name, who.name, bn, nd, how]}
+	if how != "":
+		# What the window line says: "leave their house" or "out in the street". Kept for the
+		# interface's "near the murder" tag, which must follow the line even when it's a lie or a
+		# stolen face (Michael, Dec 20, via Seneschal). Not in LiveEvidence.FIELDS, and nothing in
+		# the sim, the judge or the Workshop reads it.
+		fact["detail"] = "leaving_home" if b.get("detail", "") == "leaving_home" else "street"
 	return {"line": say(n, before + who.name + after),
 		"observation": {"kind": "sighting", "subject": who.name, "scene": _dialogue()._observation_scene(n, b, nd), "before": before, "after": after},
-		"fact": {"kind": "sighting", "subject": [who.id], "block": b["block"], "day": nd, "phase": C.NIGHT, "source": n.id, "how": b.get("how", "street"),
-			"text": "%s says they saw %s on %s on night %d%s." % [n.name, who.name, bn, nd, how]}}
+		"fact": fact}
 
 ## Only observations from this phase are redundant when the named person is
 ## visibly beside the player now. Older memories and other spots on the block matter.
@@ -587,7 +711,7 @@ static func sighting_is_here(w, b: Dictionary, who: String, near_loc: String = "
 ## this phase), "morning" / "afternoon" / "evening" (today), "yesterday", or "yesterday
 ## morning" / "yesterday afternoon" / "yesterday evening". They say where they were
 ## (daytime whereabouts are open to anyone's eyes), then who they saw: as many as their
-## memory (Insight) holds and their Gossip lets them share.
+## memory (Insight) holds and their Discretion lets them share.
 static func answer_today(w, n, when: String = "", near_loc: String = "", seen_pairs: Dictionary = {}) -> Dictionary:
 	_dialogue().on_question(w, n)
 	var lines: Array = []
@@ -628,17 +752,24 @@ static func answer_today(w, n, when: String = "", near_loc: String = "", seen_pa
 	if not was.is_empty():
 		was_s = ", and ".join(PackedStringArray(was))
 		was_s = was_s[0].to_upper() + was_s.substr(1)
+	# What comes before whom they saw. Asked about a time the player spent there with them, they say
+	# so, amused or puzzled (Michael, Dec 22; playtest 38229). Only for one time of day, so that
+	# "there" is plain.
+	var lead_s: String = (was_s + ". ") if was_s != "" else ""
+	var lead_stated: String = lead_s
+	if was.size() == 1 and phases.size() == 1 and _player_was_there(w, n, facts[0]):
+		lead_s += Dialogue.voice_line(n.id, "day_you_were_there", "You were there.") + " "
+		lead_stated += "You were there. "
 	var limit = _gossip_share(w, n, "share_sightings")
 	# Someone who sought you out to tell you their gift is open with you for that conversation
-	# (Nov 7): they share every sighting they remember, not just what their Gossip allows.
+	# (Nov 7): they share every sighting they remember, not just what their Discretion allows.
 	var opened_up: bool = n.dialogue_memory.get("conversation", {}).get("opened_up", false)
 	if opened_up:
 		limit = maxi(limit, Tuning.Dialogue.DAY_MEMORY_BASE + int(round(trait_of(n, "insight") * Tuning.Dialogue.DAY_MEMORY_INSIGHT_SCALE)))
 	if limit == 0:
-		var refuse_prefix: String = (was_s + ". ") if was_s != "" else ""
 		var refuse_tail: String = Dialogue.voice_line(n.id, "day_sightings_refuse", "Who else goes where is none of my business.")
-		var refuse_line: Dictionary = say(n, refuse_prefix + refuse_tail)
-		refuse_line["statement"] = refuse_prefix + "Who else goes where is none of my business."
+		var refuse_line: Dictionary = say(n, lead_s + refuse_tail)
+		refuse_line["statement"] = lead_stated + "Who else goes where is none of my business."
 		lines.append(refuse_line)
 		return {"lines": lines, "facts": facts}
 	# Memory: they recall only their most recent few sightings (more with Insight), one per person.
@@ -646,10 +777,9 @@ static func answer_today(w, n, when: String = "", near_loc: String = "", seen_pa
 	var before: Array = n.beliefs.filter(func(b): return b["kind"] == "saw" and b["phase"] != C.NIGHT and in_frame.call(b))
 	var seen: Array = before.filter(func(b): return not sighting_is_here(w, b, b["who"], near_loc))
 	if seen.is_empty() and not before.is_empty():
-		var here_prefix: String = (was_s + ". ") if was_s != "" else ""
 		var here_tail: String = Dialogue.voice_line(n.id, "day_only_here", "Nobody but who you can see around you for yourself.")
-		var here_line: Dictionary = say(n, here_prefix + here_tail)
-		here_line["statement"] = here_prefix + "Nobody but who you can see around you for yourself."
+		var here_line: Dictionary = say(n, lead_s + here_tail)
+		here_line["statement"] = lead_stated + "Nobody but who you can see around you for yourself."
 		lines.append(here_line)
 		return {"lines": lines, "facts": facts}
 	var recalled: Array = []
@@ -673,6 +803,9 @@ static func answer_today(w, n, when: String = "", near_loc: String = "", seen_pa
 		if Dialogue.has_voice(n.id):
 			var saw_nobody_tail: String = Dialogue.voice_line(n.id, "day_saw_nobody", "saw nobody worth mentioning.")
 			empty_spoken = (was_s + ", and " + saw_nobody_tail) if was_s != "" else ("I " + saw_nobody_tail)
+			if lead_stated.ends_with("You were there. "):
+				empty_spoken = lead_s + "I " + saw_nobody_tail
+				empty_canonical = lead_stated + "I saw nobody worth mentioning."
 		var empty_line: Dictionary = say(n, empty_spoken)
 		empty_line["statement"] = empty_canonical
 		lines.append(empty_line)
@@ -699,41 +832,34 @@ static func answer_today(w, n, when: String = "", near_loc: String = "", seen_pa
 				"source": n.id, "text": "%s saw %s and %s talking at %s, day %d %s." % [n.name, who.name, pn.name, where, b["day"], C.PHASES[b["phase"]]]}
 			people[partner] = true
 			if seen_pairs.has("talk:%s|%d|%d" % [",".join(PackedStringArray(pair)), b["day"], b["phase"]]):
-				# You saw this pair yourself: they leave it out, but it backs your card.
+				# You saw this pair yourself: they still say so (they can't know whom you've seen), but
+				# it makes no new card and backs yours (Michael, Dec 22; playtest 38229, where Jory
+				# answered "Nobody except who's literally right here!").
 				conv["silent"] = true
-				facts.append(conv)
-				continue
 			# A witnessed conversation is its own approved predicate. It must never
 			# become mere co-presence or an invented shared arrival/departure.
 			parts.append({"kind": "report", "event_id": fact_id(conv),
 				"statement": "I saw %s at %s, talking with %s, %s." % [who.name, where, pn.name, when_s]})
 			facts.append(conv)
+			if conv.get("silent", false):
+				continue   # nor a card for either of them alone
 		else:
 			var seen_fact: Dictionary = {"kind": "sighting", "subject": [who.id], "block": b["block"], "day": b["day"], "phase": b["phase"], "source": n.id,
 				"text": "%s saw %s on %s, day %d %s." % [n.name, who.name, C.block_name(b["block"]), b["day"], C.PHASES[b["phase"]]]}
 			if seen_pairs.has("saw:%s|%d|%d|%s" % [who.id, b["day"], b["phase"], b["block"]]):
-				# You saw them there yourself: left out, but it backs your card.
+				# You saw them there yourself: named all the same, with no new card, as above.
 				seen_fact["silent"] = true
-				facts.append(seen_fact)
-				continue
 			var place_id: String = "loc:" + b["loc"] if b["loc"] != "" else "block:" + b["block"]
 			parts.append(Observations.presence(n.id, who.id, who.name, place_id, b["day"], b["phase"], where, when_s))
 			facts.append(seen_fact)
 			continue
 		facts.append({"kind": "sighting", "subject": [who.id], "block": b["block"], "day": b["day"], "phase": b["phase"], "source": n.id,
 			"text": "%s saw %s on %s, day %d %s." % [n.name, who.name, C.block_name(b["block"]), b["day"], C.PHASES[b["phase"]]]})
-	if parts.is_empty():
-		var silent_prefix: String = (was_s + ". ") if was_s != "" else ""
-		var silent_tail: String = Dialogue.voice_line(n.id, "day_only_here", "Nobody you didn't see for yourself.")
-		var silent_line: Dictionary = say(n, silent_prefix + silent_tail)
-		silent_line["statement"] = silent_prefix + "Nobody you didn't see for yourself."
-		lines.append(silent_line)
-		return {"lines": lines, "facts": facts}
 	var reports = Dialogue.compose_turn(n.id, parts, {"audience": "player", "speech_act": "answer",
 		"trust": n.trust, "pressure": n.pressure}, n.dialogue_memory, was_s != "")
 	var spoken: String = " ".join(PackedStringArray(reports.map(func(r): return r.text)))
 	# Honest forgetting (Michael, Nov 19): when memory, not discretion, dropped people they
-	# saw, they say so without naming anyone. Never when Gossip held anyone back, so it
+	# saw, they say so without naming anyone. Never when Discretion held anyone back, so it
 	# can't stand in for discretion; an evil speaker's teammates never count (skipped above).
 	if recalled.size() <= limit:
 		var forgotten: int = 0
@@ -747,5 +873,12 @@ static func answer_today(w, n, when: String = "", near_loc: String = "", seen_pa
 		if forgotten > 0:
 			w.dlog.think(n.id, "forgot", "Can't place %d more seen in that time (memory %d)." % [forgotten, memory])
 			spoken += " " + Dialogue.voice_line(n.id, "day_forgot_others", "There were others, but I can't place them.")
-	lines.append(say(n, ((was_s + ". ") if was_s != "" else "") + spoken))
+	lines.append(say(n, lead_s + spoken))
 	return {"lines": lines, "facts": facts}
+
+## Whether the Demonologist was at the same place as `n` at the time `own` (n's account of where they
+## were) speaks of.
+static func _player_was_there(w, n, own: Dictionary) -> bool:
+	var at: String = str(own.loc)
+	var been: Array = w.player_visits.get(w.time_key(int(own.day), int(own.phase)), [])
+	return at in been or (at.begins_with("home") and "home_" + n.id in been)

@@ -1,6 +1,8 @@
 ## Editable presentation graph. Layout never supplies evidence or increases its weight.
 extends RefCounted
+const WatchReports = preload("res://workshop/watch_reports.gd")
 const Solver = preload("res://workshop/solver.gd")
+const BurdenCase = preload("res://workshop/burden_case.gd")
 const Graph = preload("res://workshop/case_graph.gd")
 const C = preload("res://sim/content.gd")
 const TraceSolver = preload("res://workshop/trace_solver.gd")
@@ -31,6 +33,13 @@ var auto_cards: Array = []
 ## editor, premises step 2), instead of merging into one contradiction card (the fixture
 ## workshop).
 var contradiction_links: bool = false
+## One premise to a canvas (Workshop tabs; Michael, Dec 23). The editor turns it on once it has tabs. Then a second
+## premise is refused, so premises can't support each other and no card is "given" one.
+var one_premise: bool = false
+
+## Whether another premise may go on this canvas.
+func can_add_premise() -> bool:
+	return not one_premise or not nodes.values().any(func(n): return n.kind == "premise")
 
 func _init(public_view: Dictionary) -> void:
 	view = public_view
@@ -87,17 +96,22 @@ func migrate_retired_premises() -> int:
 
 func add_blank_premise(at: Vector2) -> String:
 	var id: String = add_premise("", "support", at)
+	if id == "":
+		return ""
 	nodes[id]["draft"] = true
 	return id
 
+## "" where the canvas already has its one premise (`one_premise`).
 func add_premise(target: String, type: String, at: Vector2) -> String:
+	if not can_add_premise():
+		return ""
 	serial += 1
 	var id = "p:%d" % serial
 	while nodes.has(id):
 		serial += 1
 		id = "p:%d" % serial
 	nodes[id] = {"id": id, "kind": "premise", "at": [at.x, at.y], "positions": {},
-		"conclusion": {} if type == "support" else {"type": type, "target": target, "at": view.alignment_epoch}}
+		"conclusion": {} if type == "support" else new_conclusion(type, target, view.alignment_epoch)}
 	version += 1
 	return id
 
@@ -208,6 +222,26 @@ func add_circumstantial_hub(at: Vector2 = Vector2(360, 260)) -> String:
 		serial += 1
 		id = "ch:%d" % serial
 	nodes[id] = {"id": id, "kind": "circumstantial", "at": [at.x, at.y]}
+	selected = id
+	version += 1
+	return id
+
+## A circumstantial card that already holds its evidence: `person`'s behaviour, toward `toward` ("" for
+## anyone), as the ids of the original cards (Michael, Dec 22; playtest 32927). It compiles to exactly what
+## linking those cards to it by hand would. One card for each person and whom it's toward: adding
+## again replaces its cards.
+func add_circumstantial_set(person: String, toward: String, receipt_ids: Array, at: Vector2 = Vector2(360, 260)) -> String:
+	if receipt_ids.is_empty():
+		return ""
+	var id: String = ""
+	for nid in nodes:
+		if nodes[nid].kind == "circumstantial" and nodes[nid].get("person", "") == person and nodes[nid].get("toward", "") == toward:
+			id = nid
+	if id == "":
+		id = add_circumstantial_hub(at)
+		nodes[id]["person"] = person
+		nodes[id]["toward"] = toward
+	nodes[id]["receipt_ids"] = receipt_ids.duplicate()
 	selected = id
 	version += 1
 	return id
@@ -473,8 +507,8 @@ func add_modifier(id: String, mode: String, attribution: String = "") -> String:
 			return "Say which side of the relay you're challenging: the Medium's passing-on (a lie or a failed gift) or the dead person's original reading."
 	else:
 		attribution = ""
-	if report.kind != "report" or report.get("testimony_only", false) or mode not in ["misled", "lying", "unlikely", "impaired", "delusional"] or (mode == "unlikely" and (report.get("role", "") != "surveyor" or not report.get("data", {}).has("count"))):
-		return "This modifier is not supported for that evidence type."
+	if report.kind != "report" or report.get("testimony_only", false) or mode not in RC.MODES:
+		return "This card can't be challenged that way."
 	# Mistaken needs a cause the script allows that could have fooled this gift (Nov 18).
 	if RC.canonical(mode) == RC.HONEST and not RC.honest_allowed(view, report, attribution):
 		return "Nothing in this town could have fooled that gift."
@@ -579,10 +613,10 @@ func _gift_observations(a: Dictionary, b: Dictionary) -> Array:
 			continue
 		var observation = Solver.card_by_id(view, node.card)
 		var night: int = observation.get("night", -1)
-		if night < 1 or not (observation.kind == "sighting" or (observation.kind == "report" and observation.role == "nightwatch")):
+		if night < 1 or not (observation.kind == "sighting" or WatchReports.is_watch(observation)):
 			continue
 		var choices = {"citations": {"%s:%d" % [claim.subject, night]: claim.id}}
-		if claim.subject in observation.get("data", {}).get("seen", observation.get("subjects", [observation.get("subject", "")])) and not Graph.valid_citation(view, choices, claim.subject, night).is_empty():
+		if claim.subject in (WatchReports.seen(observation) if WatchReports.is_watch(observation) else observation.get("subjects", [observation.get("subject", "")])) and not Graph.valid_citation(view, choices, claim.subject, night).is_empty():
 			result.append(observation)
 	return result
 
@@ -754,7 +788,12 @@ func compile(root: String, include_arguments: bool = true) -> Dictionary:
 	for id in all:
 		var node: Dictionary = nodes[id]
 		if node.kind == "evidence":
-			result.answers.merge(node.answers.duplicate(true), true)
+			# An answer picked and cleared again keeps empty lists; it's no answer, so the case is the same as
+			# if the card were never touched. Counted as one, a listener could grant "your extra choices", and
+			# the juror blame "your chosen explanation" (playtest 32927, case #92; Herald, Dec 23).
+			for card_id in node.answers:
+				if not answer_parts(node.answers[card_id]).is_empty():
+					result.answers[card_id] = node.answers[card_id].duplicate(true)
 			if not node.has("merged"):
 				result.reasons.merge(node.reasons.duplicate(true), true)
 				result.citations.merge(node.citations.duplicate(true), true)
@@ -769,7 +808,7 @@ func compile(root: String, include_arguments: bool = true) -> Dictionary:
 			result.faults = Graph.combine_faults(result.faults, node.get("faults", {}))
 		elif node.kind == "contradiction":
 			result.disputes.append(node.dispute.duplicate(true))  # drafts from before step 2
-		elif node.kind == "modifier":
+		elif node.kind == "modifier":  # mode "" (nothing chosen) is kept: it blocks filing (WorkshopCanvas.status)
 			result.reading_challenges[node.card] = {"mode": node.mode, "supports": _evidence(ancestors(id)).filter(func(card): return card != node.card)}
 			if node.has("attribution"):
 				result.reading_challenges[node.card]["attribution"] = node.attribution
@@ -874,6 +913,10 @@ func _evidence(ids: Array) -> Array:
 				for tid in nodes[id].get(field, []):
 					if tid not in result:
 						result.append(tid)
+		elif nodes[id].kind == "circumstantial":
+			for cid in nodes[id].get("receipt_ids", []):
+				if cid not in result:
+					result.append(cid)
 		elif nodes[id].kind == "whereabouts":
 			for field in ["log_ids", "report_ids"]:
 				for wid in nodes[id].get(field, []):
@@ -896,6 +939,22 @@ func premise_text(type: String, target: String) -> String:
 		return HANGED_DEMON_TEXT
 	return PREMISE_TEXT.get(type, "is " + type)
 
+## The menu's name for a premise: its type, or "holds" for "holds a Burden" (Michael, Dec 23), which is a
+## "secret_mod" premise with "holds" set (workshop/burden_case.gd).
+static func menu_type(conclusion: Dictionary) -> String:
+	return "holds" if BurdenCase.is_holds(conclusion) else str(conclusion.get("type", ""))
+
+## The conclusion a menu type makes about `target`.
+static func new_conclusion(type: String, target: String, at: String) -> Dictionary:
+	if type == "holds":
+		return {"type": "secret_mod", "holds": true, "target": target, "at": at}
+	return {"type": type, "target": target, "at": at}
+
+## The burdens this town's script could deal, in the game's order.
+func script_burdens() -> Array:
+	var dealt: Array = view.get("world_options", {}).get("modifiers", [])
+	return Solver.C.SECRET_MOD_LIST.filter(func(m): return m in dealt)
+
 ## Whether the type menu offers this premise for this target.
 func premise_offered(type: String, target: String) -> bool:
 	if type not in ["demon", "notdemon"] or target == "" or Solver.hanged_context(view, target).is_empty():
@@ -907,7 +966,7 @@ func premise_offered(type: String, target: String) -> bool:
 
 const PREMISE_TEXT = {"evil": "is evil", "suspicious": "is suspicious", "good": "is good", "marked": "is Marked",
 	"demon": "is the Demon",
-	"notdemon": "is not the Demon", "secret_mod": "carries a hidden burden", "turned": "was turned by the Revenant's curse",
+	"notdemon": "is not the Demon", "secret_mod": "carries a hidden burden", "holds": "holds a Burden", "turned": "was turned by the Revenant's curse",
 	"notrole": "is bluffing their claimed gift", "lied": "lied about a reading", "truthful": "told the truth about a reading",
 	"misled": "was misled by a reading", "unreliable": "gave an unreliable reading", "inconsistent": "has readings that don't fit together"}
 
@@ -918,20 +977,24 @@ func title(id: String) -> String:
 			return "New premise"
 		if node.conclusion.is_empty():
 			return "Supporting evidence"
-		return "%s %s" % [Solver.person_name(view, node.conclusion.target), premise_text(str(node.conclusion.type), str(node.conclusion.get("target", "")))]
+		return "%s %s" % [Solver.person_name(view, node.conclusion.target), premise_text(menu_type(node.conclusion), str(node.conclusion.get("target", "")))]
 	if node.kind == "contradiction":
 		return "Contradicted home alibi"
 	if node.kind == "modifier":
-		var mode_title: String = {"misled": preload("res://workshop/reading_challenges.gd").HONEST_LABEL + " reading", "lying": "Suspected lie", "unlikely": "Unlikely reading", "impaired": preload("res://workshop/reading_challenges.gd").HONEST_LABEL + " reading", "delusional": preload("res://workshop/reading_challenges.gd").HONEST_LABEL + ": " + preload("res://workshop/reading_challenges.gd").DELUSION_ALL_ALONG_LABEL.to_lower()}[node.mode]
-		return mode_title + (" · " + RELAY_SIDE_TEXT.get(node.attribution, "") if node.has("attribution") else "")
+		var mode_title: String = {"misled": preload("res://workshop/reading_challenges.gd").HONEST_LABEL + " reading", "lying": "Suspected lie", "impaired": preload("res://workshop/reading_challenges.gd").HONEST_LABEL + " reading", "delusional": preload("res://workshop/reading_challenges.gd").HONEST_LABEL + ": " + preload("res://workshop/reading_challenges.gd").DELUSION_ALL_ALONG_LABEL.to_lower()}.get(node.mode, "")
+		var side_title: String = RELAY_SIDE_TEXT.get(node.attribution, "") if node.has("attribution") else ""
+		return " · ".join(PackedStringArray([mode_title, side_title].filter(func(s): return s != "")))
 	if node.kind == "profile_info":
 		return "%s's Profile" % Solver.person_name(view, node.get("person", ""))
 	if node.kind == "circumstantial":
+		if node.get("person", "") != "":
+			var whose: String = Solver.person_name(view, node.person)
+			return "%s · toward %s" % [whose, Solver.person_name(view, node.toward)] if node.get("toward", "") != "" else "%s's behaviour" % whose
 		return "Circumstantial Evidence"
 	if node.kind == "whereabouts":
 		return "Whereabouts · " + LocationSolver.label(view, node.get("question", {}))
 	if node.kind == "trace_chain":
-		var n_cnt: int = node.get("trace_ids", []).size()
+		var n_cnt: int = node.get("selected_by_night", {}).keys().filter(func(k): return str(k) != TraceSolver.MARK).size()
 		return "Trace Chain (%d night%s)" % [n_cnt, "" if n_cnt == 1 else "s"]
 	var card = Solver.card_by_id(view, node.card)
 	if card.has("relay_source"):
@@ -1011,8 +1074,11 @@ func restore(value, session) -> String:
 			if not n.get("person") is String or not view.people.any(func(p): return p.id == n.person) or not n.get("facets") is Array or not n.facets.all(func(f): return f in PROFILE_FACETS) or not n.get("receipt_ids") is Array or not n.receipt_ids.all(func(rid): return rid is String and not Solver.card_by_id(view, rid).is_empty()):
 				return "Invalid profile info card."
 		elif n.kind == "circumstantial":
-			if n.keys().any(func(k): return k not in ["id", "kind", "at"]):
+			if n.keys().any(func(k): return k not in ["id", "kind", "at", "person", "toward", "receipt_ids"]):
 				return "Invalid circumstantial hub."
+			if n.has("person") and (not n.get("receipt_ids") is Array or not n.receipt_ids.all(func(cid): return cid is String and not Solver.card_by_id(view, cid).is_empty()) \
+					or not [n.person, n.get("toward", "")].all(func(p): return p is String and (p == "" or view.people.any(func(q): return q.id == p)))):
+				return "Invalid circumstantial set."
 		elif n.kind == "trace_chain":
 			if not n.get("selected_by_night") is Dictionary or not n.get("trace_ids") is Array or n.trace_ids.is_empty() or not n.get("sibling_trace_ids") is Array or not n.get("death_ids") is Array or not n.get("receipt_ids") is Array:
 				return "Invalid trace chain."
@@ -1029,10 +1095,14 @@ func restore(value, session) -> String:
 				if not n[arr_name].all(func(cid): return cid is String and not Solver.card_by_id(view, cid).is_empty()):
 					return "Invalid whereabouts receipt."
 		elif n.kind == "modifier":
+			var RC = preload("res://workshop/reading_challenges.gd")
+			var passed_on: Dictionary = Solver.card_by_id(view, str(n.get("card", "")))
+			if passed_on.has("relay_source") and str(n.get("attribution", "")) == "transmission" and n.get("mode") is String and n.mode == "":
+				continue  # moved to the Medium's side, nothing chosen yet
 			var probe: Dictionary = {"mode": n.get("mode"), "supports": []}
 			if n.has("attribution"):
 				probe["attribution"] = n.attribution
-			if not preload("res://workshop/reading_challenges.gd").valid(view, n.get("card", ""), probe):
+			if not RC.valid(view, n.get("card", ""), probe):
 				return "Invalid reading modifier."
 		elif not Graph.valid_dispute(view, n.get("dispute")) or not n.get("children") is Array or n.children.size() != 2 or not n.get("prior_links") is Array or n.prior_links.size() > 160:
 			return "Invalid contradiction provenance."
@@ -1085,6 +1155,8 @@ func apply_answer(card: Dictionary, previous: Dictionary, kind: String, value: S
 			count = 0 if bool(cdata.get("same", false)) else maxi(1, res_cnt - 1)
 		elif role in ["dowser", "lamplighter", "surveyor"]:
 			count = int(cdata.get("count", 0))
+		elif role == "diviner":
+			count = cdata.get("group", []).size() if bool(cdata.get("yes", false)) else 0
 		elif role == "magistrate":
 			count = 0 if bool(cdata.get("same", false)) else 1
 		elif role == "augur":
@@ -1124,13 +1196,13 @@ func apply_answer(card: Dictionary, previous: Dictionary, kind: String, value: S
 			if value != "marked" or marked_answers_open():
 				answer["registration"] = value
 		"pick":
-			if (role in ["dowser", "magistrate"] or is_parity_surv) and not marked_answers:
+			if (role in ["diviner", "dowser", "magistrate"] or is_parity_surv) and not marked_answers:
 				if value in positive:
 					positive.erase(value)
 				elif positive.size() < count:
 					positive.append(value)
 				answer["slots"] = positive.duplicate()
-			elif role in ["dowser", "magistrate"] or is_parity_surv:
+			elif role in ["diviner", "dowser", "magistrate"] or is_parity_surv:
 				# ? -> registered (evil or Marked) -> registered as Marked -> ?
 				if value not in positive:
 					if positive.size() < count:

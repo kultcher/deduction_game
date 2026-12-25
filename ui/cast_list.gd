@@ -85,13 +85,15 @@ func _draw() -> void:
 		var slots_x = pr.end.x - 20 - slot_count * (slot + 4)
 		var text_w = maxf(0, slots_x - tx - (8 if slot_count > 0 else 0))
 		draw_circle(Vector2(tx + 4, pr.position.y + 21), 4, C.npc_color(n.id))
-		# Their places (workplace, then haunts as you learn them), right of the name.
+		# Their places (workplace, then haunts as you learn them), right of the name: 4 px in
+		# and 2 px down from where they were, clear of the plaque's top corner (Michael, Dec 19).
 		var places_w: float = 3 * PLACE_SIDE + 2 * PLACE_GAP
-		var places_x: float = tx + text_w - places_w
-		PlaceIcons.draw_slots(self, _font, Vector2(places_x, pr.position.y + 9), PLACE_SIDE, PLACE_GAP, PlaceIcons.slots(g, n), UITheme.color("paper_dim") if sel else UITheme.color("ink_soft"), not n.alive)
+		var places_x: float = tx + text_w - places_w - 4
+		PlaceIcons.draw_slots(self, _font, Vector2(places_x, pr.position.y + 11), PLACE_SIDE, PLACE_GAP, PlaceIcons.slots(g, n), UITheme.color("paper_dim") if sel else UITheme.color("ink_soft"), not n.alive)
 		var name_w = maxf(0, text_w - 14 - places_w - 6)
 		draw_string(_font, Vector2(tx + 14, pr.position.y + 26), _fit_text(n.name + ("" if n.alive else "  +"), name_w, 17), HORIZONTAL_ALIGNMENT_LEFT, name_w, 17, ink if (n.alive or sel) else UITheme.color("ink_soft"))
-		draw_string(_font, Vector2(tx, pr.end.y - 12), _fit_text(_sub_line(n), text_w, 13), HORIZONTAL_ALIGNMENT_LEFT, text_w, 13, UITheme.color("paper_dim") if sel else UITheme.color("ink_soft"))
+		# The status line 2 px higher, off the plaque's bottom edge (Michael, Dec 19).
+		draw_string(_font, Vector2(tx, pr.end.y - 14), _fit_text(_sub_line(n), text_w, 13), HORIZONTAL_ALIGNMENT_LEFT, text_w, 13, UITheme.color("paper_dim") if sel else UITheme.color("ink_soft"))
 		var cy = pr.position.y + (pr.size.y - slot) / 2.0
 		if claim != "":
 			_role_mark(claim, Rect2(slots_x, cy, slot, slot), Color(1, 1, 1, 0.65) if not relayed.is_empty() else Color.WHITE, sel)

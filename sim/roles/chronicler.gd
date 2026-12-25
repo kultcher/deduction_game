@@ -35,6 +35,11 @@ func kill_claim_spent(w, _n) -> bool:
 	return w.day > 2
 
 
+## Public: its one reading is in after night 2, by the rules everyone knows (Codex on #1012).
+func public_claim_spent(night: int) -> bool:
+	return night > 2
+
+
 ## Before night 2 has fired, hide strongly so it doesn't claim empty-handed and draw a Demon
 ## kill (Michael, Nov 29); once the reading is in (Day 3+), claim freely like a one-shot gift.
 func score_public_claim(w, n, parts: Dictionary) -> void:

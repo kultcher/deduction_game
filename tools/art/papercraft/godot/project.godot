@@ -1,0 +1,19 @@
+config_version=5
+
+[application]
+config/name="Papercraft style test"
+run/main_scene="res://puppet/puppet.tscn"
+config/features=PackedStringArray("4.5", "Forward Plus")
+
+[display]
+window/size/viewport_width=1024
+window/size/viewport_height=1536
+window/stretch/mode="canvas_items"
+window/stretch/aspect="keep"
+
+[rendering]
+anti_aliasing/quality/msaa_3d=2
+lights_and_shadows/directional_shadow/size=8192
+lights_and_shadows/directional_shadow/soft_shadow_filter_quality=4
+environment/ssao/quality=3
+environment/defaults/default_clear_color=Color(0.94, 0.94, 0.925, 1)

@@ -6,6 +6,7 @@ extends Control
 
 ## The Town Hall refusal (Michael, Dec 6; approved Dec 7), reused on the greyed button and marker.
 const TOWN_HALL_READ_TODAY = "You have already been through the Town Hall's records today. Come back tomorrow."
+const Sfx = preload("res://ui/sfx.gd")
 const Game = preload("res://game/game.gd")
 const C = preload("res://sim/content.gd")
 const TermDefs = preload("res://ui/term_defs.gd")
@@ -28,6 +29,8 @@ const Roles = preload("res://ui/main_roles.gd")
 const Actions = preload("res://ui/main_actions.gd")
 const DailyGuess = preload("res://ui/daily_guess.gd")
 const RevealOverlay = preload("res://ui/reveal/reveal_overlay.gd")
+const CaseArchive = preload("res://ui/archive/case_archive.gd")
+const CaseSnapshot = preload("res://ui/archive/case_snapshot.gd")
 const PacingOverlay = preload("res://ui/pacing/pacing_overlay.gd")
 const PacingPlans = preload("res://ui/pacing/pacing_plans.gd")
 const DeliberatingOverlay = preload("res://ui/deliberating_overlay.gd")
@@ -38,11 +41,14 @@ var tutorial = null
 var _case_override: Dictionary = {}   # the tutorial's fixed case, while one runs
 var out: RichTextLabel
 var log_panel: PanelContainer
+var log_jump: Button   # the log's "Scroll to bottom" (ui/log_jump.gd)
 var cmd_blocker: Control
 var deliberating
 var defer_deliberating: bool = true
+var use_worker_thread: bool = true
+var _worker_thread: Thread = null
 var _cmd_busy: bool = false
-var _est_deliberation_sec: float = 0.0
+var _est_deliberation_sec: Dictionary = {}
 var input: LineEdit
 var seed_box: SpinBox
 var tutorial_skip_button: Button
@@ -66,6 +72,9 @@ var case_state = CaseState.new()   # view, filters and selection shared by every
 var map
 var map_stage: Control
 var travel_button: Button   # "Travel to <block>" at the foot of a block's close-up (Michael, Nov 28)
+var travel_row: HFlowContainer   # that button, then the shortcut for a building picked on the block (Michael, Dec 22)
+var shortcut_step: HBoxContainer
+var shortcut_button: Button
 var gossip_button: Button   # "Listen to the gossip" once committed to the Square, evenings (Dec 1)
 var town_hall_button: Button   # "Check the Town Hall Records (n/3)" once committed to the Square, morning/afternoon (Dec 1)
 var conversation_view
@@ -85,6 +94,7 @@ var conversation_finished = false
 ## no portrait over the phase change, "speaking" the approacher and your choices. The key
 ## tells a new approach from the one already on screen.
 var approach_stage = ""
+var case_board_button: Button   # the top bar's Case board: a filed card flies to it (ui/fx/card_filing.gd)
 var _approach_key = ""
 ## Crime-scene traces from the last search, shown one at a time in the conversation view.
 var inspect_pages: Array = []
@@ -96,7 +106,6 @@ var popup: PopupPanel
 var mono: SystemFont
 var history: Array = []
 var hist_i = 0
-var theory_label: Label
 var roll_window
 var roll_button: Button
 var debug_check: CheckBox
@@ -112,6 +121,8 @@ var _popup_anchor = null
 var _case_seed = -1
 var show_script_at_start = true   # the script opens when a case begins
 var _last_state = ""
+var _side_after_count: bool = false   # the sidebar's refresh waits for the vote count (after_count)
+var _vote_row_built_ms: int = -100000   # when the nomination's vote row was last built (main_actions.settled)
 var _ward_target = ""       # choosing a night action does not own map highlighting
 var notes_win: Window
 var notes_edit: TextEdit
@@ -119,6 +130,10 @@ var notes_dir: String = CaseNotesStore.NOTES_DIR
 ## The running case's notes key, fixed when it starts; "" for the tutorial's case, whose notes
 ## are never kept (not even after the tutorial ends mid-case).
 var _notes_key: String = ""
+var archive_dir: String = CaseArchive.default_dir()
+var old_logs_dir: String = "user://logs"   # where cases from before the archive are read from
+var script_is_dynamic: bool = false   # the script came from the New Case screen's Dynamic pick
+var _archived: Dictionary = {}        # {"g", "id", "when", "case"}: the finished case in the archive, as last saved
 var roles_win: Window
 var toolkit_win: Window   # ui/main_toolkit.gd
 var toolkit_box: VBoxContainer
@@ -138,6 +153,7 @@ var headlines
 ## The screen is built in ui/main_layout.gd; this script keeps the state and the command flow.
 func _ready() -> void:
 	defer_deliberating = DisplayServer.get_name() != "headless"
+	use_worker_thread = DisplayServer.get_name() != "headless"
 	reduced_motion = GameSettings.reduced_motion()
 	if DisplayServer.get_name() != "headless":
 		get_tree().auto_accept_quit = false   # the window's close button asks first (Nov 29)
@@ -158,7 +174,10 @@ func _consume_headlines() -> void:
 		rest.append(event)
 	if plan.is_empty():
 		for event in rest:
-			headlines.enqueue(event)
+			if str(event.get("kind", "")) in AFTER_COUNT_HEADLINES:
+				after_count(func(): headlines.enqueue(event))
+			else:
+				headlines.enqueue(event)
 		return
 	pacing_open = true
 	if tutorial != null:
@@ -189,6 +208,21 @@ func _open_pacing_when_settled(plan: Array, rest: Array) -> void:
 			open_reveal())
 
 const PACED_HEADLINES = ["execution", "martyr", "death", "quiet"]
+## Headlines that give away a vote's result: they wait for the count (playtest 58715).
+const AFTER_COUNT_HEADLINES = ["block"]
+
+
+## Runs `cb` once the meeting's vote count has finished and the stage has emptied, or now if no
+## count is running. A ballot's result (the "on the block" headline, its tally card in the
+## sidebar and the pin) showed while the hands were still going round (playtest 58715).
+func after_count(cb: Callable) -> void:
+	if meeting_view != null and meeting_view.counting():
+		var game = g
+		meeting_view.settled.connect(func():
+			if g == game:   # not into the next case, if one starts before the count ends
+				cb.call(), CONNECT_ONE_SHOT)
+	else:
+		cb.call()
 ## Off for suites that drive the town with real mouse input and don't test the sequence.
 var pacing_enabled: bool = true
 var pacing_open: bool = false
@@ -275,6 +309,7 @@ func _on_new_case_start(count: int, script_def, case_seed: int) -> void:
 		if int(size_opt.get_item_metadata(i)) == count:
 			size_opt.select(i)
 	current_script = script_def
+	script_is_dynamic = new_case_screen.dynamic_mode
 	seed_box.value = case_seed
 	_end_tutorial()
 	_new_case()
@@ -307,16 +342,20 @@ func _new_case() -> void:
 			remove_child(node)
 			node.queue_free()
 	_reveal_after_pacing = false
+	if meeting_view != null:
+		meeting_view.cancel_arrival()
+	_side_after_count = false   # a sidebar refresh waiting on the last case's count doesn't carry over
 	daily_guess_open = false
 	daily_guess_off_for = null
 	reveal_seen_for = null
-	_est_deliberation_sec = 0.0
+	_est_deliberation_sec = {}
 	_deferred_meeting_events = []
 	meeting_show_map = false
 	approach_stage = ""
 	_approach_key = ""
 	_deferred_log_events = []
 	_day_pick = ""
+	_loc_pick = ""
 	# No one carries over from the last case as chosen (Nov 29).
 	case_state.selected_person = ""
 	conversation_show_map = false
@@ -340,8 +379,10 @@ func _new_case() -> void:
 		# tutorial's fixed case keeps the game's own.
 		if new_case_screen != null:
 			g.storyteller_setting = new_case_screen.storyteller
+			g.good_lies = new_case_screen.chosen_good_lies()
 		_print(g.new_case(int(seed_box.value), int(size_opt.get_item_metadata(size_opt.selected)),
 			current_script.duplicate_script() if current_script != null else null))
+	g.influence.defer_votes = true
 	_consume_headlines()
 	# The Mistaken term's tooltip names only the causes this case's script allows.
 	TextTerms.set_honest_causes(preload("res://workshop/reading_challenges.gd").game_honest_causes(g.w.case_script))
@@ -373,10 +414,12 @@ func _input(ev: InputEvent) -> void:
 			and input.is_visible_in_tree() and not (title_screen != null and title_screen.visible):
 		input.grab_focus()
 func _open_case_view() -> void:
+	if _held_for_reveal():
+		return   # the board uses the solver, as the reveal does while it compares votes
 	case_view.refresh()
 	case_view.visible = true
 
-enum MoreItem { SIDEBAR, LOG, WORKSHOP, NEW_CASE, SUSPICIONS, REDUCED_MOTION, EXIT, SETTINGS, SAVE_LOG, VERSION, MANUAL, TUTORIAL, MAIN_MENU }
+enum MoreItem { SIDEBAR, NEW_CASE, SUSPICIONS, EXIT, SETTINGS, SAVE_LOG, MANUAL, MAIN_MENU, CREDITS }
 ## The More menu's last entry (Michael, Nov 22).
 const EXIT_GAME = "Exit Game"
 const MAIN_MENU = "Main Menu"   # DRAFT (Michael, Dec 6)
@@ -385,23 +428,16 @@ func _on_more(i: int) -> void:
 	match i:
 		MoreItem.SIDEBAR:
 			side.visible = not side.visible
-		MoreItem.LOG:
-			_run("log")
-		MoreItem.WORKSHOP:
-			_open_live_workshop()
 		MoreItem.NEW_CASE:
 			_open_new_case_screen()
 		MoreItem.SUSPICIONS:
 			open_daily_guess(Callable())
-		MoreItem.REDUCED_MOTION:
-			_set_reduced_motion(not reduced_motion)
-			GameSettings.set_reduced_motion(reduced_motion)
 		MoreItem.MANUAL:
 			open_field_manual()
-		MoreItem.TUTORIAL:
-			start_tutorial()
 		MoreItem.SETTINGS:
 			_open_settings()
+		MoreItem.CREDITS:
+			open_credits()
 		MoreItem.SAVE_LOG:
 			_save_tester_log()
 		MoreItem.EXIT:
@@ -416,8 +452,35 @@ func _set_reduced_motion(on: bool) -> void:
 		map.reduced_motion = on
 	if conversation_view != null:
 		conversation_view.set_reduced_motion(on)   # a paper puppet showing now (Codex on #784)
-	if more_popup != null:
-		more_popup.set_item_checked(more_popup.get_item_index(MoreItem.REDUCED_MOTION), on)
+	if headlines != null:
+		headlines.reduced_motion = on   # the headline clouds fade in place
+
+## Past Cases, over the title screen (Michael, Dec 23).
+func open_archive() -> void:
+	if has_node("PastCases"):
+		return
+	var screen = preload("res://ui/archive/archive_screen.gd").open(self, archive_dir, reduced_motion, old_logs_dir)
+	screen.closed.connect(func(): title_screen.open())
+	screen.play_requested.connect(func(facts: Dictionary):
+		screen.queue_free()
+		title_screen.hide()
+		_replay_case(facts))
+
+## Deals an archived case again: its seed, town size, script and Storyteller. The New Case screen keeps
+## its own Storyteller and script choice; its town size follows the case being played, as after any case.
+func _replay_case(facts: Dictionary) -> void:
+	var usual: Array = [new_case_screen.storyteller, new_case_screen.dynamic_mode, new_case_screen.good_lies]
+	new_case_screen.storyteller = facts.storyteller
+	new_case_screen.good_lies = facts.get("good_lies", false)
+	new_case_screen.dynamic_mode = facts.script_kind == "dynamic"
+	_on_new_case_start(facts.people.size(), preload("res://sim/script_def.gd").from_dict(facts.script), facts.seed)
+	new_case_screen.storyteller = usual[0]
+	new_case_screen.dynamic_mode = usual[1]
+	new_case_screen.good_lies = usual[2]
+
+## The credits and licences (release readiness, Dec 19), from the title screen or More.
+func open_credits() -> void:
+	preload("res://ui/credits_panel.gd").open(self)
 
 func _open_settings() -> void:
 	SettingsPanel.open(self, _set_reduced_motion)
@@ -431,7 +494,22 @@ func open_field_manual(page_id: String = "") -> bool:
 	if g != null and g.w.case_script != null:
 		var sheet = g.w.case_script
 		script_roles = sheet.town + sheet.minions + sheet.demons
-	return FieldManual.open(self, script_roles, page_id, not GameSettings.release_ui())
+	# Its contents page offers the tutorial again (Michael, Dec 20; it was in More).
+	return FieldManual.open(self, script_roles, page_id, not GameSettings.release_ui(), _replay_tutorial)
+
+## "Replay tutorial" in the Diabologue. From the title it closes the title first, and its music
+## with it, as the title's own Tutorial does. Mid-case it asks before the case is lost, as Main
+## Menu does (Michael, Dec 21; maintenance report A-H1).
+func _replay_tutorial() -> void:
+	if _cmd_busy or (g != null and (g.workshop_presenting or g.meeting_streaming())):
+		return
+	if title_screen != null and title_screen.visible:
+		title_screen.hide()
+		start_tutorial()
+	elif g != null and not g.w.game_over:
+		QuitConfirm.request(self, true, "tutorial", start_tutorial)
+	else:
+		start_tutorial()
 
 ## Back to the title screen (Michael, Dec 6). Mid-case it asks first, as leaving does; the case
 ## stays behind the title until a new one is dealt, and any tutorial ends.
@@ -447,6 +525,8 @@ func _request_main_menu() -> void:
 
 func show_main_menu() -> void:
 	_end_tutorial()
+	Sfx.set_loop(self, "crowd", false)
+	meeting_view.cancel_arrival()
 	# The case's own windows (the script, Case notes, any picker or popup) close, so none sits
 	# over the title or its New Case screen (Codex on #809).
 	for win in find_children("*", "Window", true, false):
@@ -457,6 +537,11 @@ func show_main_menu() -> void:
 ## Asks first (playtest release, Nov 29); mid-case it says the case isn't saved.
 func _request_quit() -> void:
 	QuitConfirm.request(self, g != null and not g.w.game_over)
+
+func _exit_tree() -> void:
+	if _worker_thread != null and _worker_thread.is_started():
+		_worker_thread.wait_to_finish()
+		_worker_thread = null
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_CLOSE_REQUEST and DisplayServer.get_name() != "headless":
@@ -497,12 +582,54 @@ func open_reveal() -> void:
 	if pacing_open:
 		_reveal_after_pacing = true   # the hanging or the night plays out first
 		return
+	_archive_case()
 	reveal_seen_for = g
-	RevealOverlay.open(self, g, DailyGuess.verdict(g), Callable(), reduced_motion)
+	var reveal := RevealOverlay.open(self, g, DailyGuess.verdict(g), Callable(), reduced_motion)
+	reveal.weighed.connect(_archive_case.bind(true))
+	# The reveal compares votes on another thread, with the solver the case board uses too. Behind
+	# it, the board's timers pause (the Workshop re-judges a case 0.45 s after a refresh) and the
+	# screen's refreshes wait (Bailiff on #1240, Dec 22).
+	case_view.process_mode = Node.PROCESS_MODE_DISABLED
+	reveal.tree_exited.connect(func():
+		# Closing while the last vote was being compared, or before they all were: keep what's known now
+		# (Codex on #1343).
+		if _archived.get("g") == g and _archived.case.facts.influence.unfinished:
+			_archive_case(true)
+		case_view.process_mode = Node.PROCESS_MODE_INHERIT
+		if _refresh_after_reveal:
+			_refresh_after_reveal = false
+			_refresh_all.call_deferred(), CONNECT_ONE_SHOT)
+
+## Keeps a finished case in the archive (Michael, Dec 23), as soon as it's over, so quitting before or
+## during the reveal still leaves it there. `again` saves the same entry once the reveal has weighed
+## every vote. The tutorial's case isn't kept: it has no notes key.
+func _archive_case(again: bool = false) -> void:
+	if g == null or g.state != "over" or _notes_key == "" or (_archived.get("g") == g and not again):
+		return
+	if archive_dir == CaseArchive.default_dir() and DisplayServer.get_name() == "headless":
+		return
+	if _archived.get("g") != g:
+		var when: int = int(Time.get_unix_time_from_system())
+		_archived = {"g": g, "when": when, "id": CaseArchive.new_id(_notes_key, when)}
+	var kind: String = "default" if g.w.case_script == null or g.w.case_script.is_default() else ("dynamic" if script_is_dynamic else "custom")
+	_archived["case"] = CaseSnapshot.build(g, DailyGuess.verdict(g), kind)
+	CaseArchive.save(_archived.id, _archived.when, _archived.case, archive_dir)
+
+
+var _refresh_after_reveal: bool = false
+
+## True while the grim reveal is comparing votes: a refresh waits until it has gone.
+func _held_for_reveal() -> bool:
+	var reveal = get_node_or_null("GrimReveal")
+	if reveal == null or not reveal.scoring():
+		return false
+	_refresh_after_reveal = true
+	return true
 
 ## Closing the meeting: the daily guess comes first, unless it's off for this case.
 func close_meeting() -> void:
-	if daily_guess_off_for == g:
+	# Off for this case, or off in Settings (Michael, Dec 20).
+	if daily_guess_off_for == g or not GameSettings.ask_suspicions():
 		_run("done")
 		return
 	open_daily_guess(func(_confirmed): _run("done"))
@@ -539,6 +666,9 @@ func _on_notes_changed() -> void:
 	g.case_notes = notes_edit.text
 	if _notes_key != "":
 		CaseNotesStore.save_notes(_notes_key, g.case_notes, notes_dir)
+	if _archived.get("g") == g:
+		_archived.case.facts.notes = g.case_notes   # written after the case ended
+		CaseArchive.save(_archived.id, _archived.when, _archived.case, archive_dir)
 ## The Notes button: a second click while the window is open puts it away again.
 func _toggle_notes() -> void:
 	if notes_win.visible:
@@ -609,23 +739,47 @@ func _on_tutorial_skipped() -> void:
 func refresh_actions() -> void:
 	Actions.refresh(self)
 
-const DELIBERATION_VERBS = ["wait", "sleep", "ward", "lookout", "bye", "leave", "done", "gossip", "vote", "nominate", "call", "present", "accuse"]
+const DELIBERATION_DAWN_VERBS = ["sleep", "ward", "lookout"]
+const DELIBERATION_CASE_VERBS = ["present", "press", "done", "nominate", "call", "accuse"]
+const DELIBERATION_LIGHT_VERBS = ["wait", "bye", "leave", "gossip", "vote"]
+const DELIBERATION_VERBS = ["wait", "sleep", "ward", "lookout", "bye", "leave", "done", "gossip", "vote", "nominate", "call", "present", "press", "accuse"]
+
+func _deliberation_bucket(cmd: String) -> String:
+	var verb0: String = cmd.strip_edges().get_slice(" ", 0).to_lower()
+	if verb0 in DELIBERATION_DAWN_VERBS:
+		return "dawn"
+	if verb0 in DELIBERATION_CASE_VERBS:
+		return "case"
+	if verb0 in DELIBERATION_LIGHT_VERBS or verb0 in READING_VERBS:
+		return "light"
+	if g != null and g.state == "talk" and int(g.questions_left) <= 1:
+		return "light"
+	return ""
 
 func _is_deliberation_cmd(cmd: String) -> bool:
-	var verb0: String = cmd.strip_edges().get_slice(" ", 0).to_lower()
-	if verb0 in DELIBERATION_VERBS or verb0 in READING_VERBS:
-		return true
-	return g != null and g.state == "talk" and int(g.questions_left) <= 1
+	return _deliberation_bucket(cmd) != ""
 
 func _should_show_deliberating(cmd: String) -> bool:
-	if not _is_deliberation_cmd(cmd):
+	var bucket: String = _deliberation_bucket(cmd)
+	if bucket == "":
 		return false
-	if _est_deliberation_sec >= DeliberatingOverlay.SHOW_DELAY:
+	# Separate timing buckets and always show for Day 2+ dawns so fast daytime commands
+	# never hide a long dawn, and a slow dawn never flashes on "bye"/"vote" (Michael, Dec 20).
+	if bucket == "dawn" and g != null and g.w != null and g.w.day >= 2:
 		return true
-	return _est_deliberation_sec <= 0.0 and g != null and g.w != null and g.w.day >= 2 and g.w.living().size() >= 8
+	var est: float = float(_est_deliberation_sec.get(bucket, 0.0))
+	if est >= DeliberatingOverlay.SHOW_DELAY:
+		return true
+	return est <= 0.0 and bucket in ["dawn", "case"] and g != null and g.w != null and g.w.day >= 2 and g.w.living().size() >= 8
 
-func _record_deliberation_time(sec: float) -> void:
-	_est_deliberation_sec = sec if _est_deliberation_sec <= 0.0 else (0.6 * sec + 0.4 * _est_deliberation_sec)
+func _record_deliberation_bucket(bucket: String, sec: float) -> void:
+	if bucket == "":
+		return
+	var prev: float = float(_est_deliberation_sec.get(bucket, 0.0))
+	_est_deliberation_sec[bucket] = sec if prev <= 0.0 else (0.6 * sec + 0.4 * prev)
+
+func _record_deliberation_time(cmd: String, sec: float) -> void:
+	_record_deliberation_bucket(_deliberation_bucket(cmd), sec)
 
 func _run(cmd: String) -> void:
 	# While a finished conversation or a reading holds the old phase, nothing runs until the
@@ -641,53 +795,121 @@ func _run(cmd: String) -> void:
 		return
 	var phase_before: Array = [g.w.day, g.w.phase, g.state in ["meeting", "nomination"]]
 	cast_list.prime()
-	if defer_deliberating and _should_show_deliberating(cmd):
-		_run_deferred(cmd, previous_state, phase_before)
+	var show_now: bool = _should_show_deliberating(cmd)
+	if defer_deliberating and (show_now or (use_worker_thread and _is_deliberation_cmd(cmd))):
+		_run_deferred(cmd, previous_state, phase_before, show_now)
 		return
 	var t0: int = Time.get_ticks_msec()
 	var out: String = g.command(cmd)
 	if _is_deliberation_cmd(cmd):
-		_record_deliberation_time(float(Time.get_ticks_msec() - t0) / 1000.0)
+		_record_deliberation_time(cmd, float(Time.get_ticks_msec() - t0) / 1000.0)
 	await _after_run(cmd, previous_state, phase_before, out)
 
-func _run_deferred(cmd: String, previous_state: String, phase_before: Array) -> void:
+func _run_deferred(cmd: String, previous_state: String, phase_before: Array, show_immediately: bool = true) -> void:
 	var game = g
-	var raw = await _run_with_overlay(func(): return game.command(cmd) if game == g else "", true, 0.0, true)
+	var raw = await _run_with_overlay(func(): return game.command(cmd) if game == g else "", show_immediately, -1.0, cmd, false)
 	if game != g or not is_inside_tree() or raw == null:
 		return
 	await _after_run(cmd, previous_state, phase_before, str(raw))
 
-## Shows the overlay (waiting one frame so it draws) and blocks input while running `work`
-## synchronously on the main thread.
-func _run_with_overlay(work: Callable, show_overlay: bool, ratio: float = 0.0, track_time: bool = false) -> Variant:
+## Shows the overlay and blocks input while running `work`. When `use_worker_thread` is on
+## (windowed play), `work` runs on a background Thread so the UI stays responsive, the
+## indeterminate spinner animates, and dawn refreshes update live progress (Michael, Dec 20).
+func _run_with_overlay(work: Callable, show_overlay: bool, ratio: float = -1.0, track_cmd: String = "", keep_open: bool = false) -> Variant:
 	_cmd_busy = true
 	if input != null:
 		input.editable = false
 	if cmd_blocker != null:
 		cmd_blocker.visible = true
-	if show_overlay and deliberating != null:
-		deliberating.show_progress(ratio)
-		_place_deliberating()
-		await get_tree().process_frame
-		if not is_inside_tree():
-			deliberating.finish()
+	if use_worker_thread:
+		var t0: int = Time.get_ticks_msec()
+		var shown: bool = false
+		if show_overlay and deliberating != null:
+			if ratio < 0.0:
+				deliberating.show_indeterminate()
+			else:
+				deliberating.show_progress(ratio)
+			_place_deliberating()
+			shown = true
+		var box: Array = [null]
+		_worker_thread = Thread.new()
+		var err: int = _worker_thread.start(func():
+			box[0] = work.call()
+			return true)
+		if err != OK:
+			_worker_thread = null
+			box[0] = work.call()
+		else:
+			var left_tree: bool = false
+			while _worker_thread != null and _worker_thread.is_alive():
+				await get_tree().process_frame
+				if not is_inside_tree():
+					left_tree = true
+					break
+				var cur_elapsed: float = float(Time.get_ticks_msec() - t0) / 1000.0
+				if not shown and cur_elapsed >= DeliberatingOverlay.THREAD_SHOW_DELAY and deliberating != null:
+					if ratio < 0.0:
+						deliberating.show_indeterminate()
+					else:
+						deliberating.show_progress(ratio)
+					_place_deliberating()
+					shown = true
+				if shown and deliberating != null and ratio < 0.0 and g != null:
+					var prog: Vector2i = g.read_progress()
+					if prog.y > 0 and prog.x > 0:
+						deliberating.show_progress(clampf(float(prog.x) / float(prog.y), 0.02, 0.98))
+						_place_deliberating()
+			if _worker_thread != null:
+				_worker_thread.wait_to_finish()
+				_worker_thread = null
+			if left_tree:
+				if deliberating != null:
+					deliberating.finish()
+				if cmd_blocker != null:
+					cmd_blocker.visible = false
+				_cmd_busy = false
+				return null
+		var elapsed: float = float(Time.get_ticks_msec() - t0) / 1000.0
+		if track_cmd != "":
+			_record_deliberation_time(track_cmd, elapsed)
+		if not keep_open:
+			if deliberating != null:
+				deliberating.finish()
 			if cmd_blocker != null:
 				cmd_blocker.visible = false
 			_cmd_busy = false
-			return null
+		return box[0]
+	if show_overlay and deliberating != null:
+		if ratio < 0.0:
+			deliberating.show_indeterminate()
+		else:
+			deliberating.show_progress(ratio)
+		_place_deliberating()
+		# Wait two process frames (not frame_post_draw, which hangs in headless) so the newly
+		# shown card paints before the synchronous work blocks the main thread (Michael, Dec 20).
+		for _f in range(2):
+			await get_tree().process_frame
+			if not is_inside_tree():
+				deliberating.finish()
+				if cmd_blocker != null:
+					cmd_blocker.visible = false
+				_cmd_busy = false
+				return null
 	var t0: int = Time.get_ticks_msec()
 	var result = work.call()
 	var elapsed: float = float(Time.get_ticks_msec() - t0) / 1000.0
-	if track_time:
-		_record_deliberation_time(elapsed)
-	if deliberating != null:
-		deliberating.finish()
-	if cmd_blocker != null:
-		cmd_blocker.visible = false
-	_cmd_busy = false
+	if track_cmd != "":
+		_record_deliberation_time(track_cmd, elapsed)
+	if not keep_open:
+		if deliberating != null:
+			deliberating.finish()
+		if cmd_blocker != null:
+			cmd_blocker.visible = false
+		_cmd_busy = false
 	return result
 
 func _after_run(cmd: String, previous_state: String, phase_before: Array, out: String) -> void:
+	_cue_town(cmd)
 	if tutorial != null and await tutorial.after_command(cmd):
 		return   # a failure sent the tutorial back to its checkpoint
 	# A conversation that ran out of questions ended the phase too: what comes after it (the
@@ -782,6 +1004,8 @@ func _capture_meeting(previous_state: String) -> void:
 	var was: bool = previous_state in ["meeting", "nomination"]
 	if g.state in ["meeting", "nomination"] and not was:
 		meeting_view.arrive()
+	elif was and not g.state in ["meeting", "nomination"]:
+		Sfx.cue(self, "staff")   # and closes it
 	if was or g.state in ["meeting", "nomination"]:
 		meeting_view.consume(g.last_events)
 func _capture_conversation(previous_state: String, cmd: String) -> void:
@@ -955,13 +1179,14 @@ func _run_seq_deferred(cmds: Array) -> void:
 			break
 		var phase_before: Array = [g.w.day, g.w.phase, g.state in ["meeting", "nomination"]]
 		cast_list.prime()
-		if _should_show_deliberating(c):
-			await _run_deferred(c, before, phase_before)
+		var show_now: bool = _should_show_deliberating(c)
+		if show_now or (use_worker_thread and _is_deliberation_cmd(c)):
+			await _run_deferred(c, before, phase_before, show_now)
 		else:
 			var t0: int = Time.get_ticks_msec()
 			var res: String = g.command(c)
 			if _is_deliberation_cmd(c):
-				_record_deliberation_time(float(Time.get_ticks_msec() - t0) / 1000.0)
+				_record_deliberation_time(c, float(Time.get_ticks_msec() - t0) / 1000.0)
 			await _after_run(c, before, phase_before, res)
 		if g.meeting_streaming() or g.state == "approach" or _presenting():
 			break
@@ -987,17 +1212,19 @@ func _stream_meeting() -> void:
 				deliberating.finish()
 			if cmd_blocker != null:
 				cmd_blocker.visible = false
+			_cmd_busy = false
 			continue
-		var show_now: bool = defer_deliberating and (stream_elapsed >= DeliberatingOverlay.SHOW_DELAY or _est_deliberation_sec >= DeliberatingOverlay.SHOW_DELAY)
+		var show_now: bool = defer_deliberating and (stream_elapsed >= DeliberatingOverlay.SHOW_DELAY or float(_est_deliberation_sec.get("stream", 0.0)) >= DeliberatingOverlay.SHOW_DELAY)
 		var started: int = Time.get_ticks_msec()
 		if show_now:
 			var ratio: float = clampf(float(step_i) / float(total_est), 0.0, 0.99)
-			await _run_with_overlay(func(): if game == g: game.testimony_step(); return null, true, ratio, false)
+			await _run_with_overlay(func(): if game == g: game.testimony_step(); return null, true, ratio, "", true)
 			if game != g or not is_inside_tree():
 				break
 		else:
 			g.testimony_step()
 		var step_sec: float = float(Time.get_ticks_msec() - started) / 1000.0
+		_record_deliberation_bucket("stream", step_sec)
 		stream_elapsed += step_sec
 		step_i += 1
 		meeting_view.consume(g.last_events)
@@ -1025,8 +1252,12 @@ func finish_streaming() -> void:
 	_refresh_all()
 var _last_phase_key = ""
 var _day_pick: String = ""   # the person you clicked this phase (the profile panel's default doesn't count)
+var _loc_pick: String = ""   # a building picked on the zoomed block before committing to it (U4)
 
 func _refresh_all() -> void:
+	_archive_case()
+	if _held_for_reveal():
+		return
 	if conversation_finished or _phase_held:
 		# The talk's last answer (or a reading: the records, gossip, a scene's traces) has
 		# already ended the phase in the game, but the screen holds the old one (the clock, the
@@ -1038,6 +1269,7 @@ func _refresh_all() -> void:
 		map_stage.visible = true
 		conversation_view.visible = true
 		meeting_view.visible = false
+		Sfx.set_loop(self, "crowd", false)
 		input.editable = false
 		return
 	if pacing_open:
@@ -1045,6 +1277,8 @@ func _refresh_all() -> void:
 		# night-kill cutscene is queued/playing (Michael, Nov 25). If the condemned's
 		# last words are still on the courtroom stage, let the stage finish first.
 		var last_words_now: bool = meeting_view != null and meeting_view.presenting()
+		# The meeting is over by now: its crowd fades as the sequence begins (Codex on #1132).
+		Sfx.set_loop(self, "crowd", false)
 		if last_words_now:
 			Actions.refresh(self)
 			map_stage.visible = false
@@ -1071,9 +1305,18 @@ func _refresh_all() -> void:
 		map.zoom_to("")
 		map.selected_block = ""
 		_day_pick = ""
+		_loc_pick = ""
 	if g.state in ["day", "talk", "approach"] and g.moved:
 		map.zoom_to(g.w.loc_block(g.loc))
-	_refresh_side()
+	if meeting_view != null and meeting_view.counting():
+		if not _side_after_count:
+			_side_after_count = true
+			after_count(func():
+				_side_after_count = false
+				_refresh_side()
+				_cue_new_cards())
+	else:
+		_refresh_side()
 	Actions.refresh(self)
 	var meeting = g.state in ["meeting", "nomination"]
 	if not meeting or (g.state == "nomination" and _last_state != "nomination") or (g.state == "meeting" and _last_state == "nomination") or meeting_view.presenting():
@@ -1084,6 +1327,8 @@ func _refresh_all() -> void:
 	map_stage.visible = conversation_finished or reading or (not meeting and not last_words) or meeting_show_map
 	conversation_view.visible = conversation_finished or (g.state == "talk" and not conversation_show_map) or reading or (g.state == "approach" and approach_stage != "")
 	meeting_view.visible = (meeting or last_words) and not meeting_show_map and not conversation_finished and not reading
+	# The gathered town murmurs, very quietly, while the meeting is on screen (Michael, Dec 20).
+	Sfx.set_loop(self, "crowd", meeting and meeting_view.visible)
 	input.editable = not conversation_finished and not _presenting()
 	if meeting:
 		meeting_view.refresh()
@@ -1099,6 +1344,45 @@ func _refresh_all() -> void:
 	day_label.text = "Day %d\n%s" % [g.w.day, phase_name]
 	if case_view.visible:
 		case_view.refresh()
+	if not _side_after_count:
+		_cue_new_cards()   # while a count runs, the pin comes with the sidebar, after it
+
+## The town's sounds after a command (sfx catalog §4; Michael, Dec 20): footsteps on the ground of
+## the block a walk arrives in, and rummaging when a search goes ahead. A walk-then-talk sequence
+## runs each command through here too, so its walk is heard; a refused command plays nothing.
+func _cue_town(cmd: String) -> void:
+	if g.last_events.any(func(e): return str(e.get("k", "")) == "error"):
+		return
+	var verb: String = cmd.strip_edges().get_slice(" ", 0).to_lower()
+	if verb == "go":
+		Sfx.cue(self, str(Sfx.GROUND.get(g.w.loc_block(str(g.loc)), "walk_dirt")))
+	elif verb in ["search", "s"]:
+		Sfx.cue(self, "search")
+	elif verb == "lookout":
+		Sfx.cue(self, "lookout")   # the night's choices, like the ward's chalk (Michael, Dec 20)
+	elif verb == "sleep":
+		Sfx.cue(self, "sleep")
+
+## A board card by its number, or {} (for the card tag in a conversation).
+func card_by_number(n: int) -> Dictionary:
+	if g == null:
+		return {}
+	for c in g.board:
+		if int(c.get("n", -1)) == n:
+			return c
+	return {}
+## A card pinned when new evidence lands on the board (sfx catalog §3; Michael, Dec 19): once
+## for each refresh that brings new cards, however many, as the screen catches up. A new case
+## starts the count afresh, so dealing one is silent.
+var _cards_heard := -1
+var _cards_game = null
+func _cue_new_cards() -> void:
+	var n: int = g.board.filter(func(c): return c.get("kind", "") != "deduction").size()
+	if _cards_game != g:
+		_cards_game = g
+	elif n > _cards_heard:
+		Sfx.cue(self, "pin")
+	_cards_heard = n
 ## The Day/Phase plaque on every screen (Michael, Nov 27): top centre of the map (and of a
 ## conversation over it), the meeting circle's top-left corner, or beside the Case board's
 ## "Back to town".
@@ -1106,9 +1390,9 @@ func _process(_delta: float) -> void:
 	if _cmd_busy:
 		_place_deliberating()
 		return
-	_place_day_panel()
 	_sync_travel_button()
 	_place_nav_crumbs()
+	_place_day_panel()   # after the breadcrumbs, which it keeps clear of
 	_place_deliberating()
 
 func _place_deliberating() -> void:
@@ -1148,12 +1432,41 @@ func _sync_travel_button() -> void:
 		# Greyed out once read today, as well as at 0/3 (Michael, Dec 7): the sim refuses a second
 		# read the same day, and the tooltip says so in his approved words.
 		town_hall_button.disabled = g == null or not g.w.town_hall_open_today()
-		town_hall_button.tooltip_text = TOWN_HALL_READ_TODAY if g != null and g.w.town_hall_uses_left > 0 and not g.w.town_hall_open_today() else ""
+		var shut: String = Actions.records_refusal(self) if town_hall_button.disabled and g != null else ""
+		town_hall_button.tooltip_text = shut if shut != "" else TermDefs.control_tip("Check the Town Hall records")
 	if show:
 		var label: String = "Travel to %s" % C.block_name(zb)
 		if travel_button.text != label:
 			travel_button.text = label
 		travel_button.set_meta("block", zb)
+	_sync_shortcut(zb if show else "")
+
+## The second step beside "Travel to <block>": what you'd do at the building picked there.
+func _sync_shortcut(zb: String) -> void:
+	var picked: String = _loc_pick if zb != "" and _loc_pick != "" and g.w.loc_block(_loc_pick) == zb else ""
+	var shortcut: Dictionary = Actions.place_shortcut(self, picked)
+	shortcut_step.visible = not shortcut.is_empty()
+	if shortcut.is_empty():
+		return
+	if shortcut_button.text != shortcut["label"]:
+		shortcut_button.text = shortcut["label"]
+	# Greyed before its travel can run when the tutorial forbids it (Codex on #1215).
+	var held: String = tutorial.button_block(shortcut["label"]) if tutorial != null and tutorial.active() else ""
+	shortcut_button.disabled = held != "" or bool(shortcut.get("disabled", false))
+	# Why it's greyed, or what it does; "Go to" is a visit to the block at that spot.
+	var tip: String = held if held != "" else str(shortcut.get("tip", ""))
+	if tip == "":
+		tip = TermDefs.control_tip(shortcut["label"])
+	shortcut_button.tooltip_text = tip if tip != "" else TermDefs.control_tip("Visit")
+
+func _on_shortcut_pressed() -> void:
+	if _cmd_busy or g == null or _loc_pick == "":
+		return
+	var shortcut: Dictionary = Actions.place_shortcut(self, _loc_pick)
+	if shortcut.is_empty() or shortcut.get("disabled", false):
+		return
+	var cmds: Array = shortcut["cmds"]
+	preload("res://ui/travel_confirm.gd").request(self, g, g.w.loc_block(_loc_pick), func(): _run_seq(cmds))
 
 func _on_travel_pressed() -> void:
 	if _cmd_busy or g == null or not travel_button.has_meta("block"):
@@ -1192,10 +1505,25 @@ func _place_day_panel() -> void:
 	elif meeting_view != null and meeting_view.visible:
 		# The top seat of the circle holds the top centre: take the free top-left corner.
 		var mr: Rect2 = meeting_view.get_global_rect()
-		day_panel.global_position = mr.position + Vector2(12.0, 8.0)
+		day_panel.global_position = _clear_of_crumbs(mr.position + Vector2(12.0, 8.0), mr)
 	else:
 		var r: Rect2 = map_stage.get_global_rect()
-		day_panel.global_position = Vector2(round(r.position.x + (r.size.x - day_panel.size.x) / 2.0), r.position.y + 8.0)
+		day_panel.global_position = _clear_of_crumbs(Vector2(round(r.position.x + (r.size.x - day_panel.size.x) / 2.0), r.position.y + 8.0), r)
+
+## Where the day plaque goes when its usual place at `pos` in the stage `r` would touch the
+## breadcrumbs, as on a Steam Deck at 125% and 150%: further left on the same line, or below them
+## when the line has no room for both (Michael, Dec 24: both read in full).
+const CRUMBS_GAP = 8.0
+func _clear_of_crumbs(pos: Vector2, r: Rect2) -> Vector2:
+	if nav_crumbs == null or not nav_crumbs.visible:
+		return pos
+	var crumbs: Rect2 = nav_crumbs.get_global_rect()
+	if pos.x + day_panel.size.x + CRUMBS_GAP <= crumbs.position.x:
+		return pos
+	var left: float = floorf(crumbs.position.x - CRUMBS_GAP - day_panel.size.x)
+	if left >= r.position.x + 4.0:
+		return Vector2(left, pos.y)
+	return Vector2(pos.x, crumbs.end.y + CRUMBS_GAP)
 
 ## Hold the map's sunrise/sunset wave whenever a cutscene, meeting or non-approach
 ## conversation covers the map so the player sees the sweep when returning to town.
@@ -1256,6 +1584,12 @@ func _on_map_clicked(kind: String, id: String) -> void:
 				map.zoom_to(target_block)
 				Actions.refresh(self)
 				map.refresh()
+			elif not g.moved and map.zoom_block == target_block and kind in ["location", "scene"]:
+				# On the block you're looking at, a building is picked before committing to the
+				# block: the map's foot offers [Travel to the block] > [what you'd do there], the
+				# second a shortcut (playtest 35941, U4).
+				_loc_pick = id
+				Actions.refresh(self)
 			return
 	if kind == "npc":
 		_day_pick = id
@@ -1342,11 +1676,10 @@ func _day_sightings_check(refill: Callable) -> CheckBox:
 			_refresh_side())
 	return box
 func _refresh_side() -> void:
+	if _held_for_reveal():
+		return
 	if g == null or side_list == null:
 		return
-	theory_label.text = g.theory_status()
-	if not g.w.game_over:
-		theory_label.text += " — Record your demon guess before voting; it costs no time."
 	side_list.reset()
 	side_list.context_numbers = EvidenceContext.numbers(g)
 	var cards: Array = g.filter_cards(side_filter.text)
@@ -1362,7 +1695,7 @@ func _refresh_side() -> void:
 		else:
 			col = CardList.tint_for(c)
 		var dbg = g.debug_card_text(c) if g.debug_overlay else ""
-		side_list.add("%s%s" % [CardList.line_for(c), ("\n      ⟨" + dbg + "⟩") if dbg != "" else ""], c["n"], c["text"], CardList.color_for(c, col))
+		side_list.add("%s%s" % [CardList.line_for(c, g.w), ("\n      ⟨" + dbg + "⟩") if dbg != "" else ""], c["n"], c["text"], CardList.color_for(c, col))
 	_refresh_profile()
 func _refresh_profile() -> void:
 	if g != null:

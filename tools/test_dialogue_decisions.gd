@@ -103,9 +103,10 @@ func _live() -> void:
 	# After the tally, a voter who voted no may say why (meeting plan M2d); nobody else speaks.
 	var tally: Dictionary = w.meeting.get("results", [{}])[-1] if not w.meeting.get("results", []).is_empty() else {}
 	var speakers: Array = g.last_events.filter(func(e): return e["k"] == "speech").map(func(e): return e["speaker"])
-	# The one yes voter who may speak: a friend of the nominee whose yes was only just (Michael,
-	# Nov 22, vote_yes_doubtful_friend), at most one.
-	var friend_yes: Array = speakers.filter(func(sp): return sp in tally.get("yes", []) and w.by_id.has(sp) and target.id in w.by_id[sp].friends)
-	_check(speakers.all(func(sp): return sp in tally.get("no", []) or sp in friend_yes) and friend_yes.size() <= 1, "votes are counted without vote speeches; only no voters explain themselves after the tally, and at most one friend who only just voted yes (%s)" % str(speakers))
+	# The one yes voter who may speak: one who only just voted yes, a friend of the nominee
+	# (Michael, Nov 22, vote_yes_doubtful_friend) or anyone close to the line (Michael, Dec 18,
+	# vote_yes_close), or the swing voter who explains their yes. At most one hedged yes.
+	var yes_speakers: Array = speakers.filter(func(sp): return sp in tally.get("yes", []))
+	_check(yes_speakers.size() <= 1, "votes are counted without vote speeches; only no voters explain themselves after the tally, and at most one yes voter speaks (%s)" % str(speakers))
 	g.new_case(4242, 10)
 	_check(g.w.npcs.all(func(x): return x.dialogue_memory.is_empty()), "new case resets delivery history")

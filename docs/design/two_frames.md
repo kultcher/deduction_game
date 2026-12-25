@@ -45,13 +45,27 @@ was measured.
 - **The Demon frame should be a real claimed night walker** where possible.
 - **A known Ill-Omened** is a normal candidate for either frame.
 - **Baseline constants approved:** `MINION_FRAME_KILL_SPARE` 0.5, `FRAME_READING_LEAN` 0.3,
-  `FRAME_PLENTY` 0.6.
+  `FRAME_PLENTY` 0.6. (Dec 23: `FRAME_PLENTY` replaced by `FRAME_ACCUSERS`, three people accusing the frame in
+  public since yesterday; Michael.)
 - **A broken Night Watch off the kill block never shows the Demon frame;** the Minion frame is fine.
 - **Fallback** is today's choice of scapegoat. The Storyteller's setup isn't aimed at frames, and
   the two sides don't collaborate.
 - **The Storyteller's rules are unbraked** (settling question C).
 - **The reveal** puts the frames on the cards (the final frames only); the full history goes in the
   text grimoire.
+- **The reveal's wording (Michael, Dec 12, Herald's draft approved):** any soul evil ever framed
+  shows the last frame it held, even if evil moved on. Cards: "Evil framed them as a Minion." / "Evil
+  framed them as the Demon." The Changeling's card: "Wore Isolde's face on the second night, and
+  Jory's on the third." (nights in its own face left out). Text grimoire: "framed as a Minion on
+  days 1–2, then as the Demon from day 3", and "faces worn: Isolde (second night), Jory (third
+  night)". These replace "evil's scapegoat" and "evil's demon frame" (Dec 11, below).
+- **Two small calls on the Changeling's line (Michael, Dec 12):**
+  - The night before the player arrived reads "on the night before you arrived", the game's
+    existing phrase.
+  - A face worn on consecutive nights is grouped. Card: "Wore Nisha's face on the night before you
+    arrived through the first night, and Constance's on the second to fourth nights." Grimoire:
+    "faces worn: Nisha (night before you arrived through the first night), Constance (second to
+    fourth nights)". A single night reads as approved above.
 
 - **A frame proven innocent is replaced the same evening,** not at the next morning's look, for
   both frames, as #910 already does for the scapegoat (Michael, Dec 11).
@@ -207,8 +221,14 @@ Three steps, each its own PR, each moving golden:
 
 1. **Two frames.** The plan holds both, the morning look scores both, and each lie, accusation and
    vote goes to the right one. The early and late push, the kill and the frame memory come with it.
-2. **Choosing from readings** (section 4).
-3. **The brakes** (section 6).
+2. **Choosing from readings** (section 4). Built by Beadle (Dec 12): `Evil._reading_lean`, a
+   "readings" part in the morning scores, `FRAME_READING_LEAN` 0.3.
+3. **The brakes** (section 6). Built by Beadle (Dec 12): `EvilFrames.braked`, `brake` and
+   `town_chance` (FabricationCheck's neutral listener on the public cards, cached while the record
+   stands), `FRAME_PLENTY` 0.6 (since Dec 23, `EvilFrames.recent_accusers` and `FRAME_ACCUSERS` 3 in
+   their place), noticed on the Demon's Insight roll once a day per frame; braked
+   made-up readings swap to an alternative (`Evil._spare_braked`); a second evil voice turns to the
+   other frame (`MindMeeting._mate_accused_today`). The Storyteller's rules call `frame_for(..., true)`.
 
 It should wait for the open PRs that change the same code: 910 (proven-innocent scapegoats), 911 to
 913 (the Changeling), 915 (late sightings), 916 (second look at lies) and 917 (what a kill proves).

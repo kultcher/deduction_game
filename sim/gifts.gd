@@ -6,6 +6,7 @@
 ##   {pair, secret}            Rumormonger: one of two carries a secret
 ##   {nbrs|group, count}       Hearthwitch, Dowser: how many of these are evil
 ##   {block, seen}             Night Watch: who passed
+##   {block, who, out}         Wakeman: one person seen out there, or not
 ##   {executed, role}          Gravedigger: what the hanged really were
 ##   {block, same} / {count}   Surveyor (block alignment parity), Lamplighter (others out)
 ##   {trio}                    Chronicler: case-start townsfolk, secret-holder, and minion
@@ -21,9 +22,26 @@
 extends RefCounted
 
 const C = preload("res://sim/content.gd")
+const WatchReports = preload("res://workshop/watch_reports.gd")
 
 static func group_of(d: Dictionary) -> Array:
 	return d.get("group", d.get("nbrs", []))
+
+## Which reading this is, for matching a public telling back to it: {"role", "src", "made",
+## "against", "for"}: its gift, the soul who first learned it, the night or day it was learned,
+## and whom it points toward evil and speaks for (sorted copies). A Medium's relay of a reading
+## is the dead soul's reading; a relay that tells something else (a fabrication, a broken
+## Medium) differs in what it says, so it isn't taken for the real one (two frames, Codex on #972).
+static func identity(teller_id: String, e: Dictionary) -> Dictionary:
+	var d: Dictionary = e.get("data", {})
+	var it: Dictionary = d.get("item", {})
+	if str(e.get("role", "")) == "medium" and str(it.get("type", "")) == "reading" and it.get("entry", null) is Dictionary:
+		return identity(str(d.get("dead", "")), it["entry"])
+	var against: Array = implicated(e).duplicate()
+	against.sort()
+	var cleared: Array = clears(e).duplicate()
+	cleared.sort()
+	return {"role": str(e.get("role", "")), "src": teller_id, "made": int(e.get("day", -1)), "against": against, "for": cleared}
 
 ## People the reading points toward evil.
 static func implicated(e: Dictionary) -> Array:
@@ -43,6 +61,11 @@ static func clears(e: Dictionary) -> Array:
 		return rdef.clears(d)
 	return []
 
+## Whom the reading says its reader saw out on its block that night: a Night Watch's list, or the one a Wakeman saw. To
+## anyone named, it's a sighting of them (Michael, Dec 24: the Wakeman is the Night Watch reworked).
+static func seen_out(e: Dictionary) -> Array:
+	return WatchReports.seen_in(str(e.get("role", "")), e.get("data", {}))
+
 ## Everyone the reading names.
 static func subjects(e: Dictionary) -> Array:
 	var d: Dictionary = e.get("data", {})
@@ -55,6 +78,8 @@ static func subjects(e: Dictionary) -> Array:
 		var v: String = d.get(k, "")
 		if v != "" and not (v in out):
 			out.append(v)
+	if str(e.get("role", "")) == "wakeman" and d.has("who"):
+		out.append(d.who)
 	var it: Dictionary = d.get("item", {})
 	for x in subjects(it["entry"]) if it.get("type", "") == "reading" else ([it.get("who", ""), it.get("about", "")]):
 		if x != "" and not (x in out):
@@ -63,6 +88,12 @@ static func subjects(e: Dictionary) -> Array:
 
 static func _names(ids: Array, nm: Callable) -> String:
 	return " / ".join(PackedStringArray(ids.map(nm)))
+
+## A reading as someone other than its reader passes it on: what was read, without the reader's own
+## flourishes (RoleDef.retold_text). Still first person; C.third_person turns it.
+static func retold_text(w, e: Dictionary) -> String:
+	var rdef = C.role_def(str(e.get("role", "")))
+	return rdef.retold_text(w, e) if rdef != null else str(e.get("text", ""))
 
 ## A one-line summary for the board (names via nm: id -> display name).
 static func short_text(role: String, d: Dictionary, src: String, nm: Callable) -> String:

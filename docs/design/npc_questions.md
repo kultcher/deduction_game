@@ -1,7 +1,11 @@
 # The town asks back: NPCs question the player, and the town takes stock
 
-**Status: decided by Michael (Dec 11), including the proposals in section 3. Nothing built.**
-Michael's idea, discussed with Claude-Vicar on Dec 11. Nothing built.
+**Status: decided by Michael (Dec 11), including the proposals in section 3; the build decisions
+of Dec 16–17 are recorded below and in #1078. All planned stages are built (Claude-Vagabond):
+stage 1, the five questions (#1068); taking stock in private (#1072) and at the meeting (#1073);
+answers passed on, cited and held to (#1076); answers drawing out what the asker knows (#1077).
+The unbuilt questions are the backlog item "More NPC questions" (Dec 18).**
+Michael's idea, discussed with Claude-Vicar on Dec 11.
 
 Two features that strengthen each other:
 1. **Taking stock:** from the second execution, NPCs say in public what they think the dead were, how
@@ -39,6 +43,173 @@ Two features that strengthen each other:
 
 **For later:** after "I think X is evil", the asker can ask "Why?" and the player can present a case
 to them directly.
+
+## Decided for the build (Michael with Claude-Vagabond, Dec 16)
+
+Settled before stage 1 was built. Where these differ from the sections below, these stand.
+
+- **Equal asking across alignments.** Every question is asked at the same rate whatever the asker's
+  alignment, including "Who's your top suspect?" and "Is there anyone you're sure is good?". Only
+  what the asker does with the answer depends on alignment. This replaces the table's "evil often" and
+  "the Demon especially", which would have made the questions a tell.
+- **How an answer counts in belief:** a push on the asker's acting suspicion of the person named
+  (`docs/belief_model.md`, the acting layer), scaled by the asker's credibility in the player and fading
+  day by day as a stored case does. The judge's deduction is untouched, so the player's word is never
+  a witness that proves anything. The size varies by question, with the meeting's accusation and
+  defence as the baseline (Michael).
+- **"Did you see anyone last night?":** the player answers with one of their own Lookout cards from
+  last night, or declines. No made-up sightings.
+- **"Would you vote for X?":** "Yes" promises a vote to hang X if X is nominated that day; the promise
+  lapses if nobody nominates X. "No" promises nothing. Breaking it angers the asker only.
+- **"Is there anyone you're sure is good?" from the Demon:** evil already knows who's good, and killing
+  the person the player named would be a tell, so the Demon avoids killing them that night (Michael).
+  This replaces "a target for tonight" in the table.
+- **Answers are recorded from stage 1,** so stage 3 only adds gossip and citation.
+- **One NPC-initiated ask per conversation,** the existing requests (confidence, protection, a Lookout)
+  included; those come first. The confidence or protection request that comes with a disclosure the
+  player asked for is the terms of the NPC's answer, not an ask it volunteers, so it doesn't count and
+  can follow a question (Michael, Dec 17, on Codex's #1068 finding).
+- **Frequency: about 70% of conversations** (Michael), not half, because on some days the player has
+  only one conversation.
+- **Two questions a day at most, and variety (Michael, Dec 17).** Once the town has asked the player
+  two questions in a day, nobody asks again until the next day. A kind already asked that day is a
+  quarter as likely to be chosen again (`Questions.MAX_PER_DAY`, `Questions.REPEAT_WEIGHT`).
+- **No questions on day 1** in stage 1. Each question also needs something to be about: a public claim,
+  a suspect the asker holds, a Lookout card from last night.
+- **Taking stock** (stage 2) lifts the Nov 10 "no opinion of the dead" for the executed only.
+- **The autoplay bot declines** in stage 1; an answering policy comes later, for sweeps.
+
+## Decided for taking stock (Michael with Claude-Vagabond, Dec 17)
+
+- **Two PRs.** 2a, in private: the readout of the hanged, opinions of the executed, the two questions,
+  evil's lies. 2b, the meeting beat. 2a first.
+- **"Was X a Minion?"** is part of "Did we get that right?": that phrasing for the latest hanging,
+  "Was X one of them?" for an earlier one. Same answers and effects.
+- **The evil count is public** and comes from the deal (two or three Minions now, more in a larger
+  town later).
+- **Evil's choice** follows the existing blend-or-disrupt rule (`Evil.blend_chance`, Nov 18): blending,
+  it says what the town's good souls mostly think, agreeing with a true Minion's hanging included;
+  disrupting, it calls a hanged innocent one of them (the lull) or a hanged teammate innocent (doubt).
+- **"X was a Minion" said in public (2b) works as an accusation does:** the trust effects carry over
+  (those who agree warm to the speaker). Town pressure on the dead would do nothing, since it only
+  steers nominations and votes, so feeding stock-taking talk into the evil count is a later step,
+  after a playtest.
+
+- **Approved (Michael, Dec 17):** the five reading cut-offs, `WORD_STOCK`, the count question's
+  rapport rule, and the draft wording and buttons.
+- **A hanged Demon whose game goes on (a Scion took over) stays "one of the evil".** NPCs don't
+  reason about how a Demon's power passes; the town shouldn't sound expert in Demons (Michael, Dec 17).
+
+### Built in 2a (Dec 17)
+
+- `sim/taking_stock.gd`: each hanged person read in five bands from the NPC's acting suspicion
+  (`TakingStock.SURE_EVIL` 0.7, `EVIL` 0.5, `GOOD` 0.3, `SURE_GOOD` 0.15), the count against the
+  deal's evil total, and what it means ("full strength", "thinned", "the Demon may be alone").
+- Asked about someone hanged, an NPC takes stock of them; those the Demon killed still get no opinion.
+- "This case" tallies its hangings with the same readings, so the two never disagree, and adds the
+  count. (It used the raw posterior at 0.7 and 0.3 before; those two constants are gone.)
+- Evil holds to what it said aloud of a hanged person, unless something newly said has moved the town to the
+  other side (Michael, Dec 21), and logs each lie with its reason.
+- Questions: **stock** (yes, no, unsure; pushes the asker's view of the dead by `WORD_STOCK` 0.35 at
+  full credibility, and goes on the credibility record) and **count** (a number up to the hangings;
+  rapport only: agreeing with their count warms them, being two or more off cools them).
+
+### Built in 2b (Dec 17)
+
+- **When:** at the meeting, after the testimony and before the floor opens, from the second hanging
+  on, about yesterday's hanging only (`TakingStock.beat_target`). An earlier hanging isn't raised
+  again; nothing is said after a single hanging.
+- **Once a game, by chance (Michael, Dec 18: less scripted):** on each day the beat could happen, it
+  does with a chance of `TakingStock.BEAT_CHANCE` (0.5), from a seeded town draw for that day
+  (`beat_draw`, steerable in tests as topic "stock_beat"), and once it has happened it doesn't happen
+  again that game (`w.stock_beat_day`). A day with no speakers doesn't use it up. Every reader (the
+  room strip, the agreement trust, the player's agree/disagree prompt, the autoplay bot) goes through
+  `beat_target`, so they all follow the same gate.
+- **Who speaks** (`beat_speakers`): the clearest view first (ties by a fixed draw), then the clearest
+  who reads it the other way, then one more only if near certain; three at most. Those who can't say
+  don't speak, nor do the silenced. Each says what they make of the hanged and the count; the first
+  also says what it means. Evil speaks from its cover, by the 2a rule.
+- **The room strip** shows everyone else: "One of them, I'd say." / "Hard to say." /
+  "Innocent, I fear.", under the heading "What the town makes of X's hanging:".
+- **Wording (Michael, Dec 17):** "The talk turns to X's hanging."; the prompt "Say where you stand:
+  'agree' if X was one of them, 'disagree' if X was innocent. Anything else, and you keep your
+  counsel."; the buttons "Say X was one of them" / "Say X was innocent"; and "You tell the town you
+  believe X was one of them / was innocent."
+- **Trust, as an accusation** (Michael, Dec 17): each listener who reads the hanged the same way as
+  a speaker warms to that speaker (`Social.agreement_trust`, once a day per pair). No pressure on
+  nominations: the dead can't be nominated.
+- **The player** may say "agree" (X was one of them) or "disagree" (X was innocent) before the town,
+  or carry on and keep quiet. Saying it is a statement on every listener's credibility record, and
+  moves rapport by each listener's own reading (`Questions.AGREE_BONUS` up, `CONTRADICT_DROP` down;
+  no change for a listener who can't say). It doesn't push anyone's view: that stays a private answer.
+- **Voiced lines for the three room-strip keys:** built in all 15 voices (#1077; approved by
+  Michael, Dec 17).
+- **For later:** feeding the beat into the evil count, after a playtest.
+
+## Decided for stage 3: passed on, cited, held to (Michael with Claude-Vagabond, Dec 17)
+
+- **What travels:** a top suspect, someone sure to be good, and a verdict on a hanging. Not the count
+  (names nobody), a vote promise (between the player and the asker) or a Lookout card (evidence
+  already).
+- **How much it counts:** as any passed-on opinion does (`Social.HEARSAY_TRUST_SCALE` x trust in the
+  teller, capped at `HEARSAY_WEIGHT_CAP`): about three-eighths of the asker's push at ordinary trust.
+  No new constant (Michael: reuse the existing relay weights). One hop from the asker; after that it
+  travels as any hearsay does.
+- **On the record:** the hearer's record of the player takes it at the same weight, so a later proof
+  counts for or against the player with everyone who heard it.
+- **No comparison of notes:** an NPC hearing that the player told someone else otherwise isn't built,
+  and needn't be (Michael).
+- **Evil** passes on only the player's words that mislead (a good soul suspected, one of its own
+  vouched for, a hanging misjudged), and keeps quiet on the rest. It never invents what the player said.
+- **Cited:** at the meeting, an NPC with no reason of its own may give the player's word as its reason,
+  when it agrees with what it's saying; that puts it on every listener's record.
+- **Held to it:** moving to hang someone the player told an NPC was good (nominating or voting yes),
+  or telling an asker the opposite of before, costs that NPC's trust as a broken promise does; a broken
+  vote promise already did (Michael).
+- **The bot:** the passive player answers nothing; the active one answers from its own reading of the
+  board, as it plays otherwise (Michael).
+
+### Built in stage 3 (Dec 17)
+
+- `sim/player_words.gd`: what an answer said, the share items (`Social._pick_item`, weighted as a
+  passed-on case of the player's), hearing them (`Social._deliver`), the citation and the "held to it"
+  rules. The record goes through `w.player_statement` (set by the game), so the sim doesn't call the
+  game.
+- Citations: an accusation with no reason of its own ("I don't trust X. The Demonologist told me as
+  much, in private."), and a supporter at a trial ("The Demonologist told me, in private, that X is
+  good." / "...that they suspect X."). The reply "That's not what you told me before." and the
+  narration "N remembers you vouched for X." (wording approved by Michael, Dec 17).
+- `tools/autoplay.gd`: the active bot answers questions and the meeting beat from its own reading.
+
+## Decided: answers draw out what the asker knows (Michael with Claude-Vagabond, Dec 17)
+
+- **When:** the player's answer names someone (or the question's subject) that the asker holds
+  something about. The asker then has a better chance to tell it, once a day.
+- **The chance:** the asker's openness today plus `Questions.ANSWER_DISCLOSURE_OPENNESS`, the same
+  bump as being pressed again (0.15).
+- **What it can tell:**
+  - its own reading, which needs the full tier, as "ask gift" does;
+  - its own night sighting;
+  - hearsay it would pass on to the player anyway (Michael: gossip counts too, and it's rare enough
+    to feel like a treat).
+
+  Sightings and hearsay need the partial tier. Never what the town already has, nor what the player
+  already has.
+- **Two framings, not four (Michael).** The asker's reply already says whether it agrees. The framing
+  says whether what it tells fits its own view ("And I'll tell you why.") or cuts against it ("Still,
+  there's something you should know.").
+- **Evil uses it from what it already has:** a made-up reading of its bluffed gift, a sighting it
+  already made up, or something true. It tells only what misleads, and invents nothing on the spot.
+  With nothing that fits, it adds no reason, as a good soul with nothing adds none (Michael).
+
+### Built (Dec 17)
+
+- `sim/answer_disclosure.gd`, called from `NpcQuestions.answer`. Its facts go to the board.
+- `Social.tell_hearsay` is split out of `gossip_item`, which behaves as before, so both can tell
+  one item.
+- **Small call:** a reading is told this way only once the asker has named its gift to the player (or
+  to the town). A reading would name the gift, and naming it is a decision of its own (fear,
+  confidence requests).
 
 ## 1. Taking stock
 

@@ -1,11 +1,12 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://bsa1rsag5j6l3"]
 
-[ext_resource type="Script" path="res://ui/map_layout/map_layout.gd" id="1_o4j3t"]
-[ext_resource type="Texture2D" path="res://assets/art/map/town_open.png" id="2_edfpy"]
-[ext_resource type="Script" path="res://ui/map_layout/map_area.gd" id="3_tyx0l"]
-[ext_resource type="Script" path="res://ui/map_layout/map_sign.gd" id="4_7gxkj"]
-[ext_resource type="Script" path="res://ui/map_layout/map_pad.gd" id="5_1ck3t"]
-[ext_resource type="Script" path="res://ui/map_layout/map_cottage.gd" id="6_2b4ra"]
+[ext_resource type="Script" uid="uid://c3fxnykqp0w5k" path="res://ui/map_layout/map_layout.gd" id="1_o4j3t"]
+[ext_resource type="Texture2D" uid="uid://bn5v461o6pq8i" path="res://assets/art/map/town_open.png" id="2_edfpy"]
+[ext_resource type="Script" uid="uid://bcc5tkm1q440t" path="res://ui/map_layout/map_area.gd" id="3_tyx0l"]
+[ext_resource type="Script" uid="uid://jy62160tjv6v" path="res://ui/map_layout/map_sign.gd" id="4_7gxkj"]
+[ext_resource type="Script" uid="uid://biadmkg0q74x0" path="res://ui/map_layout/map_pad.gd" id="5_1ck3t"]
+[ext_resource type="Script" uid="uid://yx6tlm1c4l83" path="res://ui/map_layout/map_cottage.gd" id="6_2b4ra"]
+[ext_resource type="Script" path="res://ui/map_layout/map_lamp.gd" id="7_lamps"]
 
 [node name="MapLayout" type="Node2D" unique_id=958509804]
 script = ExtResource("1_o4j3t")
@@ -13,13 +14,14 @@ script = ExtResource("1_o4j3t")
 [node name="BaseMap" type="Sprite2D" parent="." unique_id=1619682234]
 texture = ExtResource("2_edfpy")
 centered = false
+metadata/_edit_lock_ = true
 
 [node name="Blocks" type="Node2D" parent="." unique_id=972717075]
 
 [node name="market" type="Node2D" parent="Blocks" unique_id=286938671]
 position = Vector2(0, 20)
 script = ExtResource("3_tyx0l")
-size = Vector2(600, 400)
+size = Vector2(650, 400)
 
 [node name="hill" type="Node2D" parent="Blocks" unique_id=1243338903]
 position = Vector2(880, 0)
@@ -29,12 +31,12 @@ size = Vector2(656, 420)
 [node name="square" type="Node2D" parent="Blocks" unique_id=1070572924]
 position = Vector2(830, 400)
 script = ExtResource("3_tyx0l")
-size = Vector2(706, 420)
+size = Vector2(706, 460)
 
 [node name="docks" type="Node2D" parent="Blocks" unique_id=1227744015]
-position = Vector2(0, 640)
+position = Vector2(0, 595)
 script = ExtResource("3_tyx0l")
-size = Vector2(860, 384)
+size = Vector2(860, 429)
 
 [node name="Streets" type="Node2D" parent="." unique_id=518843989]
 
@@ -65,7 +67,7 @@ color = Color(0.4, 1, 0.5, 0.9)
 [node name="Buildings" type="Node2D" parent="." unique_id=962780020]
 
 [node name="smithy" type="Node2D" parent="Buildings" unique_id=2004479774]
-position = Vector2(440, 165)
+position = Vector2(466, 166)
 script = ExtResource("5_1ck3t")
 size = Vector2(230, 105)
 lot_art = "terrain/dirt_b"
@@ -77,7 +79,7 @@ size = Vector2(250, 115)
 lot_art = "terrain/dirt_a"
 
 [node name="chapel" type="Node2D" parent="Buildings" unique_id=586433762]
-position = Vector2(1355, 268)
+position = Vector2(1366, 255)
 script = ExtResource("5_1ck3t")
 size = Vector2(230, 125)
 lot_art = "terrain/dirt_c"
@@ -104,13 +106,13 @@ script = ExtResource("5_1ck3t")
 size = Vector2(120, 80)
 
 [node name="mill" type="Node2D" parent="Buildings" unique_id=2003470391]
-position = Vector2(190, 775)
+position = Vector2(186, 752)
 script = ExtResource("5_1ck3t")
 size = Vector2(270, 130)
 lot_art = "terrain/dirt_a"
 
 [node name="wharf" type="Node2D" parent="Buildings" unique_id=1316504631]
-position = Vector2(615, 872)
+position = Vector2(638, 891)
 script = ExtResource("5_1ck3t")
 size = Vector2(280, 105)
 lot_art = "terrain/dirt_b"
@@ -120,84 +122,106 @@ lot_art = "terrain/dirt_b"
 [node name="market" type="Node2D" parent="Cottages" unique_id=457992986]
 
 [node name="spot1" type="Node2D" parent="Cottages/market" unique_id=193421279]
-position = Vector2(150, 118)
+position = Vector2(156, 132)
 script = ExtResource("6_2b4ra")
 
 [node name="spot2" type="Node2D" parent="Cottages/market" unique_id=1943863488]
-position = Vector2(280, 112)
+position = Vector2(290, 142)
 script = ExtResource("6_2b4ra")
 preview_cottage = "bartholomew"
 
 [node name="spot3" type="Node2D" parent="Cottages/market" unique_id=1769404336]
-position = Vector2(380, 290)
+position = Vector2(400, 323)
 script = ExtResource("6_2b4ra")
 preview_cottage = "constance"
 
 [node name="hill" type="Node2D" parent="Cottages" unique_id=2125131856]
 
 [node name="spot1" type="Node2D" parent="Cottages/hill" unique_id=1513420925]
-position = Vector2(1010, 112)
+position = Vector2(1000, 214)
 script = ExtResource("6_2b4ra")
 preview_cottage = "dorian"
 
 [node name="spot2" type="Node2D" parent="Cottages/hill" unique_id=1894640082]
-position = Vector2(1200, 262)
+position = Vector2(1201, 279)
 script = ExtResource("6_2b4ra")
 preview_cottage = "edda"
 
 [node name="spot3" type="Node2D" parent="Cottages/hill" unique_id=28782326]
-position = Vector2(1360, 95)
+position = Vector2(1346, 119)
 script = ExtResource("6_2b4ra")
 preview_cottage = "fenwick"
 
 [node name="square" type="Node2D" parent="Cottages" unique_id=1749868936]
 
 [node name="spot1" type="Node2D" parent="Cottages/square" unique_id=1506450057]
-position = Vector2(985, 505)
+position = Vector2(1015, 512)
 script = ExtResource("6_2b4ra")
 preview_cottage = "greta"
 
 [node name="spot2" type="Node2D" parent="Cottages/square" unique_id=1910979483]
-position = Vector2(1285, 745)
+position = Vector2(1289, 738)
 script = ExtResource("6_2b4ra")
 preview_cottage = "hollis"
 
 [node name="spot3" type="Node2D" parent="Cottages/square" unique_id=1527049203]
-position = Vector2(1385, 735)
+position = Vector2(1410, 714)
 script = ExtResource("6_2b4ra")
 preview_cottage = "isolde"
 
 [node name="docks" type="Node2D" parent="Cottages" unique_id=1124477475]
 
 [node name="spot1" type="Node2D" parent="Cottages/docks" unique_id=1456564962]
-position = Vector2(390, 738)
+position = Vector2(392, 759)
 script = ExtResource("6_2b4ra")
 preview_cottage = "jory"
 
 [node name="spot2" type="Node2D" parent="Cottages/docks" unique_id=2052948331]
-position = Vector2(320, 838)
+position = Vector2(298, 825)
 script = ExtResource("6_2b4ra")
 preview_cottage = "kiran"
 
 [node name="spot3" type="Node2D" parent="Cottages/docks" unique_id=789860752]
-position = Vector2(85, 842)
+position = Vector2(460, 877)
 script = ExtResource("6_2b4ra")
 preview_cottage = "lian"
 
 [node name="Signs" type="Node2D" parent="." unique_id=965973074]
 
 [node name="market" type="Node2D" parent="Signs" unique_id=449093972]
-position = Vector2(330, 30)
+position = Vector2(533, 226)
 script = ExtResource("4_7gxkj")
 
 [node name="hill" type="Node2D" parent="Signs" unique_id=1416439916]
-position = Vector2(1110, 170)
+position = Vector2(1198, 342)
 script = ExtResource("4_7gxkj")
 
 [node name="square" type="Node2D" parent="Signs" unique_id=1476231058]
-position = Vector2(1260, 420)
+position = Vector2(1191, 790)
 script = ExtResource("4_7gxkj")
 
 [node name="docks" type="Node2D" parent="Signs" unique_id=670646906]
 position = Vector2(400, 612)
 script = ExtResource("4_7gxkj")
+
+[node name="Lamps" type="Node2D" parent="." unique_id=1437671202]
+
+[node name="lamp1" type="Node2D" parent="Lamps" unique_id=648563996]
+position = Vector2(620, 362)
+script = ExtResource("7_lamps")
+
+[node name="lamp2" type="Node2D" parent="Lamps" unique_id=1692975436]
+position = Vector2(325, 376)
+script = ExtResource("7_lamps")
+
+[node name="lamp3" type="Node2D" parent="Lamps" unique_id=869949150]
+position = Vector2(1243, 211)
+script = ExtResource("7_lamps")
+
+[node name="lamp4" type="Node2D" parent="Lamps" unique_id=1807665179]
+position = Vector2(1117, 504)
+script = ExtResource("7_lamps")
+
+[node name="lamp5" type="Node2D" parent="Lamps" unique_id=1582723311]
+position = Vector2(524, 817)
+script = ExtResource("7_lamps")

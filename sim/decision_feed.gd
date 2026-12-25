@@ -12,11 +12,28 @@ var next_sequence = 0
 var action_id = 0
 var trigger = ""
 var resolve_actor: Callable
+## Guards `records` and `version` while a deliberation command runs on a worker thread
+## and the Rolls window polls from the main thread (Codex on #1207).
+var _mutex := Mutex.new()
 
 func clear() -> void:
+	_mutex.lock()
 	records.clear()
 	version += 1
+	_mutex.unlock()
 	changed.emit()
+
+func current_version() -> int:
+	_mutex.lock()
+	var v: int = version
+	_mutex.unlock()
+	return v
+
+func snapshot() -> Dictionary:
+	_mutex.lock()
+	var out: Dictionary = {"version": version, "records": records.duplicate()}
+	_mutex.unlock()
+	return out
 
 func begin_action(label: String, context: Dictionary) -> void:
 	if not enabled: return
@@ -35,7 +52,7 @@ func observe(actor: String, kind: String, stage: String, result, details: Dictio
 		for key in context:
 			if parts.keys().any(func(part): return str(part).contains(key)) or details.has(key) or (key == "privacy" and parts.has("openness")) or (key == "composure" and parts.has("pressure")):
 				stats[key] = context[key]
-	for key in ["trust", "pressure", "composure", "paranoia", "confidence", "insight", "gossip"]:
+	for key in ["trust", "pressure", "composure", "paranoia", "confidence", "insight", "discretion"]:
 		if details.has(key): stats[key] = details[key]
 	var event = {"seq": next_sequence + 1, "action_id": action_id, "trigger": trigger,
 		"actor": actor, "name": who.get("name", actor), "target": target, "stream": source,
@@ -43,9 +60,11 @@ func observe(actor: String, kind: String, stage: String, result, details: Dictio
 		"stats": stats, "details": details.duplicate(true)}
 	next_sequence += 1
 	event["estimate"] = estimate(details, result)
+	_mutex.lock()
 	records.append(event)
 	if records.size() > LIMIT: records.pop_front()
 	version += 1
+	_mutex.unlock()
 	if console and (source != "shadow" or console_shadow): print(format_record(event))
 	changed.emit()
 

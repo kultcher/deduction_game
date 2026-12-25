@@ -98,7 +98,7 @@ func compact_answers():
 	n.secret_mod = ""
 	n.claimed_role = ""
 	n.home_block = "square"
-	n.traits.gossip = 1.0
+	n.traits.discretion = 0.0
 	n.traits.insight = 1.0
 	n.traits.privacy = 0.0  # no home refusal roll: this counts the sighting draws alone
 	n.pressure = 0.0
@@ -158,7 +158,7 @@ func co_present_sightings():
 	a.loc = "tavern"
 	b.loc = "well" # Same block, different place.
 	c.loc = "smithy"
-	n.traits.gossip = 1.0
+	n.traits.discretion = 0.0
 	n.traits.insight = 1.0
 	n.pressure = 0.0
 	n.beliefs = [
@@ -200,7 +200,7 @@ func direct_night_willingness():
 	n.claimed_role = ""
 	n.home_block = "square"
 	n.history[w.time_key(2, C.NIGHT)] = "home:square"
-	n.traits.gossip = 0.0
+	n.traits.discretion = 1.0
 	n.traits.privacy = 0.0  # no home refusal roll: this counts the willingness draw alone
 	n.npc_trust[t.id] = 0.95
 	n.beliefs = [{"kind": "saw", "who": t.id, "block": "square", "day": 2, "phase": C.NIGHT, "how": "window"}]
@@ -229,7 +229,7 @@ func direct_night_willingness():
 	n.pressed_today = 0
 	w.rng.state = willing_state()
 	var all = Mind.answer_night(w, n, 2)
-	check(all.facts.filter(func(f): return f.kind == "sighting").size() == 6, "approved direct willingness replaces both the Gossip count/cutoff and trusted-friend omission")
+	check(all.facts.filter(func(f): return f.kind == "sighting").size() == 6, "approved direct willingness replaces both the Discretion count/cutoff and trusted-friend omission")
 
 
 # ---- test_fixes
@@ -275,7 +275,7 @@ func _where_were_you() -> void:
 			break
 	var w = g.w
 	var n = w.living().filter(func(x): return not x.silenced)[0]  # (a silenced townsperson can't answer)
-	n.traits["gossip"] = 0.9
+	n.traits.discretion = 0.1
 	_talk_to(g, n)
 	var r = Mind.answer_today(w, n, "yesterday afternoon")
 	var t: String = Speech.said(r["lines"][0])
@@ -345,7 +345,7 @@ func _whereabouts() -> void:
 	var n = w.living_good()[0]
 	w.day = 2
 	n.history[w.time_key(1, C.EVENING)] = "wharf"
-	n.traits["gossip"] = 0.0
+	n.traits.discretion = 1.0
 	n.pressure = 0.0
 	var r = Mind.answer_today(w, n, "yesterday evening")
 	var own: Array = r["facts"].filter(func(c): return c.get("self_report", false))
@@ -390,8 +390,8 @@ func _watch_disclosure() -> void:
 	n.max_tier = 3
 	n.trust = 0.1
 	n.traits["privacy"] = 1.0
-	n.traits["gossip"] = 1.0
-	n.info_log = [{"day": 1, "role": "nightwatch", "data": {"block": "hill", "seen": []}, "fake": true, "shared": true, "text": "I watched Chapel Hill: nobody stirred"},
+	n.traits.discretion = 0.0
+	n.info_log = [{"day": 1, "role": "nightwatch", "data": {"block": "hill", "seen": []}, "fake": true, "shared": true, "text": "I watched Chapel Hill: I saw nobody"},
 		{"day": 2, "role": "nightwatch", "data": {"block": "hill", "seen": [target.id]}, "fake": true, "shared": false, "text": "I watched Chapel Hill"}]
 	n.told_readings = 1
 	w.evil_plan["fake_watch"]["2"] = "hill"

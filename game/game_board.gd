@@ -13,7 +13,8 @@ const CardModel = preload("res://game/card_model.gd")
 
 
 ## Using a confidential card at the meeting breaks your word to whoever told you: a trust
-## blow (like a broken offer), unless they've since gone public themselves.
+## blow (like a broken offer), unless they've since gone public themselves. A second or later
+## break with the same person costs CONFIDENCE_BROKEN_REPEAT_MULT of it (Michael, Dec 12; D18).
 static func _break_confidences(g, nums: Array) -> void:
 	for num in nums:
 		if not g.confidences.has(num):
@@ -24,6 +25,8 @@ static func _break_confidences(g, nums: Array) -> void:
 			continue
 		# 0.05 for the open, 0.15 typical, 0.25 for the very private.
 		var loss: float = Tuning.Trust.CONFIDENCE_BROKEN_BASE + Tuning.Trust.CONFIDENCE_BROKEN_PRIVACY * n.traits.get("privacy", 0.5)
+		if g.w.dlog.entries.any(func(e): return e["type"] == "player_confidence_broken" and e["target"] == n.id):
+			loss *= Tuning.Trust.CONFIDENCE_BROKEN_REPEAT_MULT
 		Mind.set_trust(g.w, n, n.trust - loss, "the Demonologist broke my confidence (card #%d) at the meeting" % num)
 		g.w.dlog.add("player_confidence_broken", "player", n.id, {"card": num})
 		g._narr("%s stiffens. You promised to keep that between you." % n.name)
@@ -47,7 +50,18 @@ static func _home_cards(g) -> void:
 	var people: Array = g.w.npcs.duplicate()
 	people.sort_custom(func(a, b): return a.name < b.name)
 	for n in people:
-		add_profile_receipt(g, {
+		for card in town_profile_cards(g, n):
+			add_profile_receipt(g, card)
+
+## The town's home and work cards for one person, as they stand now: the player's setup receipts,
+## and every mind's common knowledge (WorkshopBridge._town_profile; Michael, Dec 15).
+static func town_profile_cards(g, n) -> Array:
+	var cards: Array = []
+	# A home or workplace that isn't part of this town (a hand-set fixture) gives no card rather
+	# than a card no one can read: the judge would reject it, and naming it would crash.
+	var home_ok: bool = str(n.home_block) in C.BLOCKS
+	var work_ok: bool = str(n.work) in C.LOCATIONS and C.loc_block(str(n.work)) in C.BLOCKS
+	var both: Array = [{
 			"kind": "home",
 			"subject": [n.id],
 			"block": n.home_block,
@@ -55,21 +69,25 @@ static func _home_cards(g) -> void:
 			"phase": 0,
 			"source": "town",
 			"class": "concrete",
-			"text": "%s lives on %s." % [n.name, C.block_name(n.home_block)],
-		})
-		add_profile_receipt(g, {
+			"text": "%s lives on %s." % [n.name, C.block_name(n.home_block)] if home_ok else "",
+		}, {
 			"kind": "work",
 			"subject": [n.id],
 			"loc": n.work,
-			"block": g.w.loc_block(n.work),
+			"block": g.w.loc_block(n.work) if work_ok else "",
 			"work_phases": n.work_phases.duplicate(),
 			"occupation": n.occupation,
 			"day": 0,
 			"phase": 0,
 			"source": "town",
 			"class": "concrete",
-			"text": "%s works %s at %s." % [n.name, C.phase_list(n.work_phases), g.w.loc_name(n.work)],
-		})
+			"text": "%s works %s at %s." % [n.name, C.phase_list(n.work_phases), g.w.loc_name(n.work)] if work_ok else "",
+		}]
+	if home_ok:
+		cards.append(both[0])
+	if work_ok:
+		cards.append(both[1])
+	return cards
 
 
 static func add_profile_receipt(g, fact: Dictionary) -> int:
@@ -409,7 +427,12 @@ static func file_deduction(g, conclusion: Dictionary, supports: Array, workshop_
 static func hide_card(g, num: int, on: bool) -> String:
 	if num < 1 or num > g.board.size() or g.board[num - 1].get("deleted", false):
 		return "No such card."
-	g.board[num - 1]["hidden"] = on
+	var c: Dictionary = g.board[num - 1]
+	# Logged so a playtest review can tell when a case or card was put away (Michael, Dec 21; playtest 35941). The entry's
+	# own day and phase say when.
+	if bool(c.get("hidden", false)) != on:
+		g.w.dlog.add("card_hidden" if on else "card_unhidden", "player", "", {"card": num, "kind": str(c.get("kind", ""))}, str(c.get("text", "")))
+	c["hidden"] = on
 	return "Card #%d %s." % [num, "hidden ('showhidden' to see hidden cards)" if on else "shown again"]
 
 

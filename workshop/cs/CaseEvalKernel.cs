@@ -174,6 +174,18 @@ internal static class CaseEvalKernel
         };
     }
 
+    /// <summary>A Psychologist-named statement's chance of being true in a world: a good speaker's
+    /// holds but for the usual error, an evil one's at the untrusted rate (Michael, Dec 12). By
+    /// alignment alone: the world classes key Delusion only for the case's tellers
+    /// (RoleConstraintsKernel.CoarseMask), and a named speaker needn't be one, so a speaker's broken
+    /// gift stays in the usual error rather than splitting classes the rest of the case never reads.</summary>
+    internal static double PsychStatementTrue(WorldEntry w, int speaker, bool convEvil, double untrusted, double fail)
+    {
+        // A good speaker's statement fails at `fail`: the usual error and, for a gift reading, the
+        // deal's broken-gift chance (option (b), Michael, Dec 12), folded in by the packer.
+        return SolverKernel.EvilIndex(w, speaker, convEvil) ? untrusted : 1.0 - fail;
+    }
+
     /// <summary>The reading's chance in a world, with the Scion branch (Solver.augur_world_outcome_prob).</summary>
     internal static double AugurWorldProb(double[] blob, int srcIdx, int demon, int evil, int marked, int level)
     {
@@ -329,10 +341,10 @@ internal static class CaseEvalKernel
         // Augment markedMask and compute unrequitedMask from movement factors so CoarseMask
         // and the Unrequited split only distinguish people the movement model actually reads.
         int unrequitedMask = 0;
-        int mfCount = moveFactorSpecs.Length / 4;
+        int mfCount = moveFactorSpecs.Length / 5;
         for (int f = 0; f < mfCount; f++)
         {
-            int off = f * 4;
+            int off = f * 5;
             int fKind = moveFactorSpecs[off];
             if (fKind == 0 && isLive)
             {
@@ -375,19 +387,27 @@ internal static class CaseEvalKernel
                 }
             }
         }
-        // A leading marker quad [-2, -2, k, 0] says the next k quads are the background's own
+        // A leading marker quad [-2, -2, k, 0] says the next k specs (ForbiddenStride each) are the background's own
         // (a presented case's public claims, read by the baseline fit) and the rest the case's
         // (its cited cards plus the background). Classes then split on each, so worlds the two
-        // fits read differently never share a representative (Codex on #814). Without the
-        // marker the array is the case's alone, as before.
+        // fits read differently never share a representative (Codex on #814). Its fourth slot
+        // says how many specs after those are the case's readings taken as bare claims (the
+        // declaration-only check, CaseEval._fits_over), split on by a bit of their own (#1245).
+        // Without the marker the array is the case's alone, as before.
         int[] bgSpecs = null;
+        int[] toldSpecs = null;
         if (forbiddenSpecs.Length >= 4 && forbiddenSpecs[0] == -2 && forbiddenSpecs[1] == -2)
         {
-            int bgLen = forbiddenSpecs[2] * 4;
-            bgSpecs = forbiddenSpecs[4..(4 + bgLen)];
-            forbiddenSpecs = forbiddenSpecs[(4 + bgLen)..];
+            int bgLen = forbiddenSpecs[2] * RoleConstraintsKernel.ForbiddenStride;
+            int toldLen = forbiddenSpecs[3] * RoleConstraintsKernel.ForbiddenStride;
+            if (bgLen > 0)
+                bgSpecs = forbiddenSpecs[4..(4 + bgLen)];
+            if (toldLen > 0)
+                toldSpecs = forbiddenSpecs[(4 + bgLen)..(4 + bgLen + toldLen)];
+            forbiddenSpecs = forbiddenSpecs[(4 + bgLen + toldLen)..];
         }
-        bool hasForbidden = isLive && rolesOn && (forbiddenSpecs.Length > 0 || (bgSpecs != null && bgSpecs.Length > 0));
+        bool hasForbidden = isLive && rolesOn && (forbiddenSpecs.Length > 0 || bgSpecs != null || toldSpecs != null);
+        long forbiddenStates = 2L * (bgSpecs != null ? 2L : 1L) * (toldSpecs != null ? 2L : 1L);
 
         long[] worlds = SolverContext.ResolveWorlds(universeHandle, Array.Empty<int>(), fallbackWorlds);
         int n = worlds.Length;
@@ -414,7 +434,7 @@ internal static class CaseEvalKernel
             }
             if (hasForbidden)
             {
-                rmBound *= 2L;
+                rmBound *= forbiddenStates;
             }
         }
         bool wide = k > MaxPackedDigits;
@@ -510,16 +530,20 @@ internal static class CaseEvalKernel
             {
                 long hit = RoleConstraintsKernel.HasForbiddenPair(
                     new WorldEntry(worlds[i]), forbiddenSpecs, isLive, false, hasCurse, curseFrom, curseUntil) ? 1L : 0L;
+                long state = hit;
                 if (bgSpecs != null)
                 {
                     long bgHit = RoleConstraintsKernel.HasForbiddenPair(
                         new WorldEntry(worlds[i]), bgSpecs, isLive, false, hasCurse, curseFrom, curseUntil) ? 1L : 0L;
-                    rms[i] = rms[i] * 4L + bgHit * 2L + hit;
+                    state += bgHit * 2L;
                 }
-                else
+                // A world a claim already rules out weighs nothing either way: no split needed.
+                if (toldSpecs != null && hit == 0L && RoleConstraintsKernel.HasForbiddenPair(
+                        new WorldEntry(worlds[i]), toldSpecs, isLive, false, hasCurse, curseFrom, curseUntil))
                 {
-                    rms[i] = rms[i] * 2L + hit;
+                    state += forbiddenStates / 2L;
                 }
+                rms[i] = rms[i] * forbiddenStates + state;
             }
         }
 
@@ -798,7 +822,7 @@ internal static class CaseEvalKernel
         int nc = rep.Length;
         double[] outBuf = new double[nc];
         Array.Fill(outBuf, 1.0);
-        int nFactors = moveFactorSpecs.Length / 4;
+        int nFactors = moveFactorSpecs.Length / 5;
         if (nc == 0 || nFactors == 0)
         {
             return outBuf;
@@ -806,8 +830,11 @@ internal static class CaseEvalKernel
 
         for (int f = 0; f < nFactors; f++)
         {
-            int off = f * 4;
+            int off = f * 5;
             int kind = moveFactorSpecs[off];
+            // Who passed this reading on, if it was only ever heard second-hand: where they're all evil it was
+            // made up and says nothing (Michael, Dec 23; Codex on #1376).
+            int passedOn = moveFactorSpecs[off + 4];
             if (kind == 0)
             {
                 int handle = moveFactorSpecs[off + 1];
@@ -834,6 +861,10 @@ internal static class CaseEvalKernel
                 {
                     long wRaw = worlds[rep[c]];
                     var w = new WorldEntry(wRaw);
+                    if (RoleConstraintsKernel.PassersEvil(passedOn, w.Evil, w.HasConverted ? w.ConvertedRaw : -1))
+                    {
+                        continue;
+                    }
                     if (SolverKernel.EvilIndex(w, srcIdx, augConvEvil) || (augIsLive && !WorldDomainKernel.Healthy(wRaw, srcIdx)))
                     {
                         continue;
@@ -843,6 +874,52 @@ internal static class CaseEvalKernel
                         ? zeroMult
                         : ((1.0 - defaultErr) * (pOut / pRef) + defaultErr);
                     outBuf[c] *= mult;
+                }
+                continue;
+            }
+
+            if (kind == 3)
+            {
+                // The Psychologist's pair (case_eval_classes.gd _psych_factors; Michael, Dec 12):
+                // in a world where it reads soundly, 1 - tA * tB, weighed against p_ref like the
+                // Augur's reading; an evil or broken Psychologist's pair says nothing.
+                int packedP = moveFactorSpecs[off + 1];
+                int pSrc = packedP & 0xFF;
+                int pA = (packedP >> 8) & 0xFF;
+                int pB = (packedP >> 16) & 0xFF;
+                bool pConvEvil = ((packedP >> 24) & 1) != 0;
+                bool pIsLive = ((packedP >> 25) & 1) != 0;
+                double pRefP = moveFactorDoubles[f * 2];
+                double untrusted = (moveFactorSpecs[off + 2] & 0xFFFFF) / 1000000.0;
+                int pRelay = ((moveFactorSpecs[off + 2] >> 20) & 0xFF) - 1;
+                bool aConv = ((packedP >> 26) & 1) != 0;
+                bool bConv = ((packedP >> 27) & 1) != 0;
+                bool relayConv = ((packedP >> 28) & 1) != 0;
+                double errP = moveFactorDoubles[f * 2 + 1];
+                int brokenPacked = moveFactorSpecs[off + 3];
+                double brokenA = (brokenPacked & 0xFFFF) / 10000.0;  // A's fail chance as good
+                double brokenB = ((brokenPacked >> 16) & 0xFFFF) / 10000.0;
+                for (int c = 0; c < nc; c++)
+                {
+                    long wRaw = worlds[rep[c]];
+                    var w = new WorldEntry(wRaw);
+                    if (RoleConstraintsKernel.PassersEvil(passedOn, w.Evil, w.HasConverted ? w.ConvertedRaw : -1))
+                    {
+                        continue;
+                    }
+                    if (SolverKernel.EvilIndex(w, pSrc, pConvEvil) || (pIsLive && !WorldDomainKernel.Healthy(wRaw, pSrc)))
+                    {
+                        continue;
+                    }
+                    // A relaying Medium evil or broken at the relay may have made it up (Codex on #961).
+                    if (pRelay >= 0 && (SolverKernel.EvilIndex(w, pRelay, relayConv) || (pIsLive && !WorldDomainKernel.Healthy(wRaw, pRelay))))
+                    {
+                        continue;
+                    }
+                    double tA = PsychStatementTrue(w, pA, aConv, untrusted, brokenA);
+                    double tB = PsychStatementTrue(w, pB, bConv, untrusted, brokenB);
+                    double pOut = 1.0 - tA * tB;
+                    outBuf[c] *= (1.0 - errP) * (pOut / pRefP) + errP;
                 }
                 continue;
             }
@@ -1335,7 +1412,7 @@ internal static class CaseEvalKernel
         double[] brokenPartShares,
         double[] postFitsMult)
     {
-        // evalInts layout (9 ints):
+        // evalInts layout (9 ints, plus optional curse knowledge masks at [9..10]):
         //  [0] ns (own states count)
         //  [1] ko (own reports count)
         //  [2] hasBias (0/1)
@@ -1345,6 +1422,8 @@ internal static class CaseEvalKernel
         //  [6] computePivotal (0/1)
         //  [7] needExpandedPost (0/1)
         //  [8] fallbackNc (unused when ccHandle >= 0)
+        //  [9] curseEvilMask (optional: rule out classes where world.evil matches)
+        // [10] curseConvMask (optional: rule out classes where world.converted matches)
         // tuningDoubles layout (4 doubles):
         //  [0] DEFAULT_ERR
         //  [1] LR_WEAK
@@ -1392,6 +1471,8 @@ internal static class CaseEvalKernel
         bool biasConvEvil = evalInts[5] != 0;
         bool computePivotal = evalInts[6] != 0;
         bool needExpandedPost = evalInts[7] != 0;
+        int curseEvilMask = evalInts.Length > 9 ? evalInts[9] : 0;
+        int curseConvMask = evalInts.Length > 10 ? evalInts[10] : 0;
 
         double defaultErr = tuningDoubles[0];
         double lrWeak = tuningDoubles[1];
@@ -1511,7 +1592,8 @@ internal static class CaseEvalKernel
         }
 
         double[] activeFits = fits;
-        if (brokenPartIndices.Length > 0 || postFitsMult.Length == nc)
+        bool hasCurseMask = curseEvilMask != 0 || curseConvMask != 0;
+        if (brokenPartIndices.Length > 0 || postFitsMult.Length == nc || hasCurseMask)
         {
             double[] adjFits = (double[])fits.Clone();
             if (brokenPartIndices.Length > 0)
@@ -1555,6 +1637,28 @@ internal static class CaseEvalKernel
             else if (postFitsMult.Length != 0)
             {
                 throw new ArgumentException($"CaseEvalKernel.EvaluatePosterior: postFitsMult length mismatch (nc={nc}, len={postFitsMult.Length})");
+            }
+            if (hasCurseMask)
+            {
+                // Replace GDScript TimeModel.evil_at per-class loop with packed bitmask check (case 58715).
+                long[] curseWorlds = SolverContext.ResolveWorlds(
+                    universeHandle >= 0 ? universeHandle : cc.UniverseHandle,
+                    Array.Empty<int>(),
+                    fallbackWorlds);
+                int[] curseRep = cc.Rep;
+                for (int x = 0; x < nc; x++)
+                {
+                    if (adjFits[x] == 0.0)
+                    {
+                        continue;
+                    }
+                    var we = new WorldEntry(curseWorlds[curseRep[x]]);
+                    int conv = we.ConvertedOrMinusOne;
+                    if (((we.Evil & curseEvilMask) != 0) || (conv >= 0 && ((curseConvMask & (1 << conv)) != 0)))
+                    {
+                        adjFits[x] = 0.0;
+                    }
+                }
             }
             activeFits = adjFits;
         }
@@ -1885,5 +1989,50 @@ internal static class CaseEvalKernel
             }
         }
         return result;
+    }
+
+    public static double[] CombineFits(
+        int nc,
+        int[] which,
+        double[] t,
+        byte[] declarations,
+        double defaultErr,
+        double[] rsWeights,
+        double[] mcWeights,
+        double[] cfWeights,
+        double[] wAll,
+        double[] weights)
+    {
+        double[] outFits = new double[nc];
+        bool hasDecl = declarations.Length > 0;
+        bool hasRs = rsWeights.Length > 0;
+        bool hasMc = mcWeights.Length > 0;
+        bool hasCf = cfWeights.Length > 0;
+        bool hasWAll = wAll.Length > 0;
+        bool hasWeights = weights.Length > 0;
+        for (int x = 0; x < which.Length; x++)
+        {
+            double content = t[x];
+            if (content == 0.0 && hasDecl && declarations[x] != 0)
+            {
+                content = defaultErr;
+            }
+            if (content > 0.0 && hasRs)
+            {
+                content *= rsWeights[x];
+            }
+            if (content > 0.0 && hasMc)
+            {
+                content *= mcWeights[x];
+            }
+            if (content > 0.0 && hasCf)
+            {
+                content *= cfWeights[x];
+            }
+            int cls = which[x];
+            double wMult = hasWAll ? wAll[cls] : (hasWeights ? weights[x] : 1.0);
+            outFits[cls] = content * wMult;
+        }
+        return outFits;
     }
 }

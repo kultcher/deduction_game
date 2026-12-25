@@ -146,7 +146,7 @@ func _init() -> void:
 	_check(st.choose_chance(w, "test_ch", 0.1, true) == true and st.choose_chance(w, "test_ch", 0.9, false) == false, "leaning evil, a chance comes out evil's way")
 	_check(int(st.choices.get("test_evil", {}).get("favoured_evil", 0)) == 20, "choices are counted by kind and favour: %s" % str(st.choices.get("test_evil", {})))
 	_check(w.dlog.entries.any(func(e): return e["type"] == "storyteller_choice" and e["data"].get("kind", "") == "test_evil"), "a choice is in the dev log")
-	_check(st.drama.any(func(d): return d.kind == "choice" and d.get("picked", "") == "a"), "a leaned choice is kept for the reveal")
+	_check(st.drama.any(func(d): return d.kind == "choice" and str(d.get("picked", "")) == "a"), "a leaned choice is kept for the reveal")
 	var tie_picks: Dictionary = {}
 	for i in 40:
 		tie_picks[st.choose(w, "test_tie", ["a", "a2", "c"], func(o): return {"a": 1.0, "a2": 1.0, "c": -1.0}[o])] = true

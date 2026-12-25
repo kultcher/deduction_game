@@ -32,7 +32,7 @@ func _init() -> void:
 		"vigil_miss": float(Tuning.Workshop.VIGIL_MISS),
 		"walker_claim_gift": float(Tuning.Workshop.WALKER_CLAIM_GIFT),
 		"walker_claim_home": float(Tuning.Workshop.WALKER_CLAIM_HOME),
-		"walker_claim_secret": float(Tuning.Workshop.WALKER_CLAIM_SECRET),
+		"stay_home_walk": float(Tuning.Workshop.STAY_HOME_WALK),
 		"monitor_broken_walked_chance": float(Tuning.Roles.MONITOR_BROKEN_WALKED_CHANCE),
 	}
 	_check(cs_tuning.size() == expected.size(),

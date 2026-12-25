@@ -486,10 +486,11 @@ func _test_evil_daily_planter_and_meeting_patience() -> void:
 	m2.home_block = "hill"
 	demon.home_block = "square"
 	sg.home_block = "docks"
-	m1.traits["gossip"] = 0.75
-	m2.traits["gossip"] = 0.40
-	demon.traits["gossip"] = 0.90
+	m1.traits.discretion = 0.25
+	m2.traits.discretion = 0.6
+	demon.traits.discretion = 0.1
 	w.evil_plan["scapegoat"] = sg.id
+	w.evil_plan["one_frame"] = true  # the planter's mechanics, with one frame (two frames have test_evil_frames)
 	w.evil_plan["bluffs"][m1.id] = "rumormonger"
 	w.evil_plan["bluffs"][m2.id] = "archivist"
 	w.evil_plan["fake_sightings"] = {}
@@ -508,8 +509,8 @@ func _test_evil_daily_planter_and_meeting_patience() -> void:
 	var non_planter_fs = Evil.fake_night_sighting(w, m2, 1)
 	_check(non_planter_fs == null, "non-planter Evil teammate is locked out of inventing competing Night-1 scapegoat sightings")
 
-	# Whisper pairing bonus targets high-Gossip trusting Good townsfolk until MAX_DIRECT_PLANTS is reached.
-	gossip_good.traits["gossip"] = 0.80
+	# Whisper pairing bonus targets low-Discretion trusting Good townsfolk until MAX_DIRECT_PLANTS is reached.
+	gossip_good.traits.discretion = 0.2
 	gossip_good.npc_trust[m1.id] = 0.65
 	var nb_active: float = Social.news_bonus(w, m1, gossip_good)
 	_check(nb_active >= Tuning.Social.PLANTER_WHISPER_BONUS - 1e-5, "daily_planter receives +0.65 whisper news_bonus with trusting high-gossip villager (%.2f)" % nb_active)
@@ -520,7 +521,7 @@ func _test_evil_daily_planter_and_meeting_patience() -> void:
 	_check(int(w.evil_plan.get("plants_today", 0)) == 2, "plants_today increments on direct planter whispers to Good villagers")
 	# A third villager the planter could otherwise whisper to: no planter bonus now (an ordinary
 	# good-news bonus from the villager's own side may remain; the deal decides that).
-	goods[4].traits["gossip"] = 0.80
+	goods[4].traits.discretion = 0.2
 	goods[4].npc_trust[m1.id] = 0.65
 	var nb_after: float = Social.news_bonus(w, m1, goods[4])
 	_check(nb_after < Tuning.Social.PLANTER_WHISPER_BONUS - 1e-5, "daily_planter whisper bonus stops once MAX_DIRECT_PLANTS (2) is reached (%.2f)" % nb_after)

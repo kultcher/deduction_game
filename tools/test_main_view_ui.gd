@@ -39,6 +39,13 @@ func _run() -> void:
 	scene._refresh_all()
 	await _frames()
 
+	# The Town tab marks where you are and stays pressed when clicked (Michael, Dec 20).
+	var town_tab: Button = scene.find_child("TownTab", true, false)
+	check(town_tab != null and town_tab.button_pressed, "the Town tab shows pressed")
+	if town_tab != null:
+		town_tab.button_pressed = false   # what a click on a pressed toggle does
+		check(town_tab.button_pressed, "and a click doesn't unpress it")
+
 	# At night, a heading says Ward and Lookout exclude each other (Michael, Dec 7).
 	var was_state: String = g.state
 	g.state = "night"
@@ -50,13 +57,12 @@ func _run() -> void:
 	g.state = was_state
 	preload("res://ui/main_actions.gd").refresh(scene)
 
-	# --- 4. Profile panel: full-size from the first paint, dropdown-only while empty.
+	# --- 4. Profile panel: full-size from the first paint, with the first person chosen.
 	var prof = scene.profile
-	check(prof.current() == "", "nobody is chosen at game start")
-	check(prof.person_opt.text == "Choose someone", "the empty panel keeps its dropdown-only look")
+	check(prof.current() == g.w.living()[0].id, "the first person in town is chosen at game start (Michael, Dec 20)")
 	var empty_min: Vector2 = prof.get_combined_minimum_size()
 	var empty_size: Vector2 = prof.size
-	check(empty_min == Vector2(580, 721), "the empty panel already reserves the filled footprint (%s)" % empty_min)
+	check(empty_min == Vector2(580, 721), "the panel reserves the filled footprint from the first paint (%s)" % empty_min)
 	var first = g.w.living()[0]
 	scene._select_person(first.id)
 	await _frames()
@@ -188,7 +194,7 @@ func _run() -> void:
 	check(scene.map._action_marker("town_hall") != "", "the map marker stays on a day already read (greyed when drawn)")
 	g.w.town_hall_day = -1   # once a day (Michael, Dec 6): as if the next day
 	scene._sync_travel_button()
-	check(not scene.town_hall_button.disabled and scene.town_hall_button.tooltip_text == "", "the next day it's open again")
+	check(not scene.town_hall_button.disabled and scene.town_hall_button.tooltip_text.begins_with("Learn two roles"), "the next day it's open again")
 	scene.town_hall_button.pressed.emit()
 	await _frames(8)
 	check(g.w.town_hall_uses_left == 1, "pressing it at the Town Hall consults without walking (uses left %d)" % g.w.town_hall_uses_left)
@@ -238,7 +244,8 @@ func _run() -> void:
 	var gossip := {"kind": "sighting", "subject": [who.id], "phase": C.NIGHT, "tavern_gossip": true}
 	check(Pickers.reacts_to(who, night_seen) and Pickers.reacts_to(who, reading) and Pickers.reacts_to(who, case_card), "the picker offers a night sighting of them, a reading pairing them, and any case")
 	check(not Pickers.reacts_to(who, day_seen) and not Pickers.reacts_to(who, unrelated) and not Pickers.reacts_to(who, gossip), "but not a day sighting, a card about someone else, or tavern gossip")
-	check(Pickers.reacts_to(who, {"n": 90, "kind": "ward", "subject": [], "text": "ward"}) and Pickers.reacts_to(who, {"n": 91, "kind": "scorched_sigil", "subject": [], "text": "sigil"}), "and a ward or scorched-sigil receipt, which has its own effect when shown (Codex on #807)")
+	check(Pickers.reacts_to(who, {"n": 90, "kind": "ward", "subject": [], "text": "ward"}), "and a ward receipt, which has its own effect when shown (Codex on #807)")
+	check(not Pickers.reacts_to(who, {"n": 91, "kind": "scorched_sigil", "subject": [], "text": "sigil"}), "but not a held ward's scorched sigil, which the warded one announces (playtest 58715; Michael, Dec 20)")
 
 	scene.queue_free()
 	print("Main-view UI: %d checks, %d failures" % [checks, fails])

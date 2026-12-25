@@ -8,6 +8,7 @@ const C = preload("res://sim/content.gd")
 const Tuning = preload("res://sim/tuning.gd")
 const ScriptDef = preload("res://sim/script_def.gd")
 const SourceDoubt = preload("res://workshop/source_doubt.gd")
+const Activity = preload("res://workshop/live_activity_base.gd")
 const ReasonAttribution = preload("res://workshop/reason_attribution.gd")
 
 
@@ -23,10 +24,19 @@ static func view_for(w, n) -> Dictionary:
 	view["own_home"] = {"self": n.id, "block": n.home_block, "nights": nights}
 	var sc = w.case_script
 	var town: Array = sc.town if sc != null else ScriptDef.DEFAULT_TOWN
-	var share: float = 0.0
-	if not town.is_empty() and "confessor" in town:
-		share = clampf(float(C.SETUPS.get(w.n_npcs, {}).get("town", town.size())) / float(town.size()), 0.0, 1.0)
-	view["confessor_share"] = share
+	var dealt: float = clampf(float(C.SETUPS.get(w.n_npcs, {}).get("town", town.size())) / float(town.size()), 0.0, 1.0) if not town.is_empty() else 0.0
+	view["confessor_share"] = dealt if "confessor" in town else 0.0
+	view["veteran_share"] = dealt if "veteran" in town else 0.0  # another reason for a quiet night (LiveActivity.quiet_rivals)
+	# Who could still be the Confessor, as the judge has it (LiveAssessment.prepare; Michael, Dec 21).
+	var gifts: Dictionary = {n.id: [n.role]}
+	for id in n.known_claims:
+		var heard: String = str(n.known_claims[id].get("role", ""))
+		if heard != "" and id != n.id:
+			gifts[id] = [heard]
+	for pc in w.public_claims:
+		if str(pc["who"]) != n.id:
+			gifts[str(pc["who"])] = gifts.get(str(pc["who"]), []) + [str(pc["role"])]
+	Activity.mark_confessor_open(view, gifts)
 	view["script_town"] = town.duplicate()
 	view["script_minions"] = (sc.minions if sc != null else ScriptDef.default_minions()).duplicate()
 	return view
@@ -60,16 +70,32 @@ static func _face_roll(w, n, teller_id: String, night: int) -> float:
 	return r.randf()
 
 
+## Whether `teller_id` has told of calling `n` out that night, as the Confessor (true or made up). Then a sighting
+## of `n` out is that summons, never a lie to it (SourceDoubt.innocent_share_of_claim). Read from what's been told, since
+## a meeting's facts reach the listener's own record only once the speaker is done (playtest 84166: Fenwick's
+## trust in Odette collapsed between the two).
+static func told_summons(w, n, teller_id: String, night: int) -> bool:
+	if not w.by_id.has(teller_id):
+		return false
+	var t = w.by_id[teller_id]
+	return t.claim_public and str(t.claimed_role) == "confessor" and t.info_log.any(func(e): return str(e.get("role", "")) == "confessor" \
+		and bool(e.get("shared", false)) and int(e.get("day", -1)) == night and str(e.get("data", {}).get("target", "")) == n.id)
+
 ## How sure `n` is that `teller_id`'s claim about it was a lie: 1 - the honest-mistake share,
 ## or -1 when the claim isn't provably false to it. `claim`: {"kind": "sighting", "night"} (a
-## sighting of it out) or {"kind": "nightwatch", "night", "seen"} (a Night Watch list).
+## sighting of it out) or {"kind": "nightwatch", "night", "seen"} (a Night Watch list;
+## a Wakeman's one person with "role": "wakeman").
 static func guilt(w, n, teller_id: String, claim: Dictionary) -> float:
 	var night: int = int(claim.get("night", -1))
 	var card: Dictionary
 	var nightwatch: bool = str(claim.get("kind", "")) == "nightwatch"
+	# The judge's helper has the same rule, from the cards it holds (SourceDoubt._told_of_summons, Lantern).
+	if not nightwatch and told_summons(w, n, teller_id, night):
+		return -1.0
 	if nightwatch:
-		card = {"kind": "report", "role": "nightwatch", "source": teller_id, "night": night,
-			"data": {"seen": claim.get("seen", []).duplicate()}}
+		var role: String = str(claim.get("role", "nightwatch"))
+		card = {"kind": "report", "role": role, "source": teller_id, "night": night,
+			"data": {"who": n.id, "out": n.id in claim.get("seen", []), "block": str(claim.get("block", ""))} if role == "wakeman" else {"seen": claim.get("seen", []).duplicate()}}
 	else:
 		card = {"kind": "sighting", "source": teller_id, "subjects": [n.id], "night": night}
 	var share: float = SourceDoubt.innocent_share_of_claim(view_for(w, n), card, n.id)

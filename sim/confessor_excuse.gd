@@ -20,7 +20,9 @@
 ##   - it forgot who came, elsewhere: whoever came, came somewhere else.
 ##   A Confessor already public always answers. A hidden one comes forward only to confirm, and
 ##   only if it chooses to (the reveal's usual cost against the defender's danger). An evil NPC
-##   publicly claiming the Confessor answers too: it confirms a teammate, and denies anyone else.
+##   publicly claiming the Confessor answers too, in keeping with its own made-up reading for that
+##   night: it confirms a teammate unless that reading says otherwise, when it says nothing, and
+##   denies anyone else.
 extends RefCounted
 
 const C = preload("res://sim/content.gd")
@@ -83,19 +85,24 @@ static func told_other_account(d, nd: int) -> bool:
 ## Evil's lie: it was home that night, and the summons explains the sighting. Logged as a lie
 ## with its reason; its account of that night becomes "home".
 static func evil_excuse(w, d, nd: int, loc: String) -> Dictionary:
+	var lines: Array = [load("res://sim/mind_podium.gd")._home_alibi(w, d, nd), excuse_line(w, d, nd, loc)]
+	var home: Dictionary = says_home(w, d, nd)
+	w.dlog.think(d.id, "lie", "Seen out on night %d, it says it was home and blames the Confessor's summons (it meets at %s, a place of its own)." % [nd, C.loc_name(loc)], {"lie": true})
+	return {"lines": lines, "facts": [home]}
+
+## The town hears it was home that night (whatever words said so), and that becomes its account of it: owning
+## the walk later is a changed story. The fact.
+static func says_home(w, d, nd: int) -> Dictionary:
 	var Podium = load("res://sim/mind_podium.gd")
-	var lines: Array = [Podium._home_alibi(w, d, nd)]
 	var home: Dictionary = Podium._alibi_home(d, nd)
 	var accounts: Dictionary = d.dialogue_memory.get("night_accounts", {})
 	accounts[str(nd)] = home
 	d.dialogue_memory["night_accounts"] = accounts
-	if not (nd in d.lied_nights):
+	if str(d.history.get(w.time_key(nd, C.NIGHT), "")).begins_with("night:") and not (nd in d.lied_nights):
 		d.lied_nights.append(nd)
 	# The town hears its home account as any account given before it (Codex on #643).
 	Podium._town_hears(w, d, [home])
-	lines.append(excuse_line(w, d, nd, loc))
-	w.dlog.think(d.id, "lie", "Seen out on night %d, it says it was home and blames the Confessor's summons (it meets at %s, a place of its own)." % [nd, C.loc_name(loc)], {"lie": true})
-	return {"lines": lines, "facts": [home]}
+	return home
 
 ## Its reading for night nd, or {}.
 static func _reading_of(c, nd: int) -> Dictionary:
@@ -119,12 +126,22 @@ static func _answerer(w, d, nd: int, block: String) -> Dictionary:
 			var mine: Dictionary = _reading_of(c, nd)
 			var loc_b: String = str(mine.get("data", {}).get("loc", ""))
 			var ally: bool = load("res://sim/evil.gd").is_teammate(w, c, d.id)
+			var data_b: Dictionary = mine.get("data", {})
 			if ally:
+				# Its reading for that night already names someone else, or says it forgot who came: "I called
+				# them" would contradict it, so it says nothing (Beadle, Dec 24; found checking Vicar's
+				# confessor.md, #1387).
+				if not data_b.is_empty() and str(data_b.get("target", "")) != d.id:
+					w.dlog.think(c.id, "confessor_answer", "Can't back %s's summons excuse for night %d: its own reading for that night says otherwise." % [d.name, nd], {"kind": "silent"})
+					continue
 				return {"by": c, "kind": "confirm", "other": "", "loc": loc_b, "reveal": false, "lie": true}
 			var other: String = str(mine.get("data", {}).get("target", ""))
 			if other != "" and other != d.id:
 				return {"by": c, "kind": "deny_other", "other": other, "loc": loc_b, "reveal": false, "lie": false}
-			return {"by": c, "kind": "came_elsewhere", "other": "", "loc": loc_b, "reveal": false, "lie": true}
+			# It "forgot" who came, and to a place on that very block: it says so, as a real one would
+			# (same source).
+			var here: bool = bool(data_b.get("forgot", false)) and loc_b != "" and C.loc_block(loc_b) == block
+			return {"by": c, "kind": "came_here" if here else "came_elsewhere", "other": "", "loc": loc_b, "reveal": false, "lie": true}
 		if c.role != "confessor":
 			continue
 		var e: Dictionary = _reading_of(c, nd)
@@ -186,7 +203,7 @@ static func answer(w, d, nd: int, block: String) -> Dictionary:
 	elif not bool(_reading_of(c, nd).get("shared", true)):
 		# Already public but that night's reading untold: it tells it now, by the usual claim path,
 		# since the answer itself carries no weight (Codex on #643).
-		_meeting()._go_public(w, c, lines, facts)
+		_meeting()._go_public(w, c, lines, facts, true, true, true)
 	var when: String = C.spoken_when(nd, w.day)
 	var place: String = C.loc_name(str(a["loc"])) if str(a["loc"]) != "" else C.block_name(block)
 	match str(a["kind"]):

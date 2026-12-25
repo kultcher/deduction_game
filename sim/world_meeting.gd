@@ -2,6 +2,8 @@
 ## `sim/world.gd`; part of World's inheritance chain).
 extends "res://sim/world_base.gd"
 
+const ValueTally = preload("res://sim/value_tally.gd")  # the sweep's source tracker (log-only)
+
 
 # ---------------------------------------------------------------- town meeting
 
@@ -64,9 +66,10 @@ func open_nomination(by: String, nominee: String, reason: String = "") -> Dictio
 	if by == "player":
 		Mind.set_trust(self, target, target.trust - Tuning.Trust.NOMINATED_BY_PLAYER_DROP, "the Demonologist nominated me")
 	else:
-		target.npc_trust[by] = clampf(target.npc_trust.get(by, 0.5) - Tuning.Trust.NOMINATED_NPC_TRUST_DROP, 0.0, 1.0)
+		ValueTally.set_npc(target, by, clampf(target.npc_trust.get(by, 0.5) - Tuning.Trust.NOMINATED_NPC_TRUST_DROP, 0.0, 1.0), "nominated me")
 		dlog.add("npc_trust", nominee, by, {"to": target.npc_trust[by]}, "%s nominated me" % by)
 		Social.backing_trust(self, nominee, by, "nominated %s, whom I suspect too" % nominee)
+		Evil.note_said(self, by_id[by], nominee, "against")
 	dlog.add("nomination", by, nominee, {"reason": reason, "on_block": meeting["block"], "block_count": meeting["block_count"]})
 	return nm
 
@@ -96,7 +99,7 @@ func clemency() -> void:
 	meeting["pending"] = {}
 
 ## Count the votes on the pending nomination and update who is on the block.
-func vote_pending(player_yes: bool) -> Dictionary:
+func vote_pending(player_yes: bool, observe: Callable = Callable()) -> Dictionary:
 	set_log_time()
 	# Step 6 (meeting plan M2d): every reveal, press answer, supporter and player card so far
 	# is in each voter's beliefs before they decide.
@@ -126,7 +129,11 @@ func vote_pending(player_yes: bool) -> Dictionary:
 			else:
 				no.append(v.id)
 			continue
-		if Mind.vote(self, v, nid, nm["by"], player_yes, nm["statement"], yes.size()):
+		var cast: bool = Mind.vote(self, v, nid, nm["by"], player_yes, nm["statement"], yes.size())
+		# Read the exact refresh before the next vote or the nominee's trust changes.
+		if observe.is_valid() and not v.is_evil() and meeting.vote_parts.has(vid):
+			observe.call(v, nid, nm["by"], meeting.vote_parts[vid])
+		if cast:
 			yes.append(v.id)
 			public_event("vote_yes", [nid], v.id)
 		else:
@@ -161,10 +168,10 @@ func vote_pending(player_yes: bool) -> Dictionary:
 	if nominee_npc.alive:
 		for v in yes:
 			if v != nid and by_id.has(v):
-				nominee_npc.npc_trust[v] = clampf(nominee_npc.npc_trust.get(v, 0.5) - Tuning.Social.TRUST_VOTED_AGAINST, 0.0, 1.0)
+				ValueTally.set_npc(nominee_npc, v, clampf(nominee_npc.npc_trust.get(v, 0.5) - Tuning.Social.TRUST_VOTED_AGAINST, 0.0, 1.0), "voted to hang me")
 		for v in no:
 			if v != nid and by_id.has(v):
-				nominee_npc.npc_trust[v] = clampf(nominee_npc.npc_trust.get(v, 0.5) + Tuning.Social.TRUST_VOTED_FOR, 0.0, 1.0)
+				ValueTally.set_npc(nominee_npc, v, clampf(nominee_npc.npc_trust.get(v, 0.5) + Tuning.Social.TRUST_VOTED_FOR, 0.0, 1.0), "voted to spare me")
 	Social.vote_agreement_trust(self, nid, yes, no)
 	if player_yes:
 		var t = by_id[nid]
@@ -247,7 +254,11 @@ func turn_evil(v, why: String) -> void:
 	if str(evil_plan.get("scapegoat", "")) == v.id:
 		evil_plan["scapegoat"] = ""  # fallback if no living good remains
 		Evil._pick_scapegoat(self, "%s turned evil" % v.id)
-		Evil._forget_frames(self)
+		Evil._forget_frames(self, v.id)
+	if str(evil_plan.get("demon_frame", "")) == v.id:
+		evil_plan["demon_frame"] = ""
+		Evil._pick_demon_frame(self, "%s turned evil" % v.id)
+		Evil._forget_frames(self, v.id)
 	for m in evil_team():
 		if m != v:
 			Evil.add_intel(self, m, "teammate", v.id, 0.0, "%s has joined us (%s)" % [v.name, why])
@@ -264,6 +275,7 @@ func free_turned() -> String:
 		return ""
 	v.alignment = "good"
 	v.turned = false
+	v.freed_day = day  # evil knows when its team shrank (FabricationCheck.evil_as_taken; Codex on #1180)
 	v.intel = {}
 	for e in v.info_log:
 		if e.get("fake", false):
@@ -300,7 +312,7 @@ func _grief(ex, res: Dictionary) -> void:
 		var nom: String = res.get("by", "")
 		if nom != "" and nom != "player" and nom != f.id:
 			Mind.add_resentment(self, f, nom, Tuning.Trust.RESENTMENT_NOMINATOR_SCALE * strength, ex.id, "nominator")
-			f.npc_trust[nom] = clampf(f.npc_trust.get(nom, 0.5) - Tuning.Trust.GRIEF_NPC_NOMINATOR_DROP * strength, 0.0, 1.0)
+			ValueTally.set_npc(f, nom, clampf(f.npc_trust.get(nom, 0.5) - Tuning.Trust.GRIEF_NPC_NOMINATOR_DROP * strength, 0.0, 1.0), "grief: nominated a friend")
 		for v in yes_voters:
 			if v != f.id and v != nom:
 				Mind.add_resentment(self, f, v, Tuning.Trust.RESENTMENT_VOTER_SCALE * strength, ex.id, "voter")

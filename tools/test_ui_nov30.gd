@@ -1,5 +1,5 @@
 ## Michael's Nov 30 UI fixes (his wife's playtest): Clemency from the start of a nomination;
-## File / update case greyed out until a case is selected; a block reading names who lives
+## A premise's File button greyed out until it argues something; a block reading names who lives
 ## there; the board outlines where the player was each phase and kept each lookout.
 ##   godot --headless --path . --script res://tools/test_ui_nov30.gd
 extends SceneTree
@@ -103,6 +103,15 @@ func _run() -> void:
 	await process_frame
 	labels = _labels(scene)
 	check(labels.has("Vote to execute") and labels.has("Vote to spare") and not labels.has("Present a case about them…") and not labels.has("Proceed"), "pressing with a case on the nomination auto-Proceeds to the vote-only step")
+	# Playtest 58715: a click that arrives just as the vote row is rebuilt is swallowed, so a
+	# second click meant for Proceed can't cast a vote or spend Clemency.
+	var spare: Button = _button(scene, "Vote to spare")
+	spare.pressed.emit()
+	check(g.state == "nomination", "a click on the rebuilt vote row at once is ignored")
+	scene._vote_row_built_ms = Time.get_ticks_msec() - MainActions.VOTE_SETTLE_MS - 1
+	var hit := [false]
+	MainActions.settled(scene, func(): hit[0] = true).call()
+	check(hit[0], "a deliberate click, once the row has settled, goes through")
 	g.command("vote no")
 	check(g.state == "meeting", "and the vote resolves the nomination")
 
@@ -115,13 +124,13 @@ func _run() -> void:
 	check(floor != null and floor.tooltip_text == "Put a filed case to the whole town. Once per meeting.", "the floor button is 'Present a case…' with its tooltip (%s)" % (floor.tooltip_text if floor != null else "<missing>"))
 	check(not _labels(scene).has("Present a deduction to everyone…"), "the old 'Present a deduction' label is gone")
 
-	# File / update case: greyed out, with a reason, until a case is selected.
+	# A premise's File button: greyed out, with a reason, until it argues something.
 	scene._open_live_workshop()
 	await process_frame
 	var ws = scene.case_view.workshop.editor
 	ws._sync()
-	var fb: Button = ws.file_button
-	check(fb != null and fb.disabled and fb.tooltip_text == ws.FILE_NEEDS_CASE, "File is greyed out with a reason when no case is selected")
+	var filing: Dictionary = ws.file_state(ws.board.selected)
+	check(filing.disabled and filing.tip == ws.FILE_NEEDS_CASE, "File is greyed out with a reason on a blank premise")
 
 	# A block reading names its residents, the dead marked.
 	var blk: String = g.w.npcs[0].home_block

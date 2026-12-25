@@ -1,12 +1,15 @@
 ## Player-raised questions about a report. Never consult referee truth.
 extends RefCounted
+const WatchReports = preload("res://workshop/watch_reports.gd")
 const Tuning = preload("res://sim/tuning.gd")
 const Solver = preload("res://workshop/solver.gd")
 const Domain = preload("res://workshop/world_domain.gd")
+const LiveFactors = preload("res://workshop/live_activity_factors.gd")
 static var cache: Dictionary = {}
 static var fraction_cache: Dictionary = {}
 static var _index_cache: Dictionary = {}
-const MODES = ["misled", "lying", "unlikely", "impaired", "delusional"]
+## ("unlikely", a call on a Surveyor's count, was removed on Dec 22 (Michael): no gift gives one.)
+const MODES = ["misled", "lying", "impaired", "delusional"]
 ## One honest-mistake call (Michael, Nov 18, via Seneschal): "misled" and "failed gift"
 ## ("impaired") are one label. The reading is wrong, but its teller is honest: a failed
 ## gift, a misleading registration, or a cause the caller can't name. It doubts the
@@ -24,7 +27,7 @@ const HONEST_TIP = "The reading was wrong, but honestly told: something fooled t
 ## reader's readings. The labels are Michael's (Nov 22: "Mistaken that night", which covers
 ## poison, a Red Herring and Marked, and "Delusional all along"); the tips are drafts.
 const NIGHT_ONLY_LABEL = "Mistaken that night"
-const NIGHT_ONLY_TIP = "Something fooled the gift that night only: poison, or a misleading registration."
+const NIGHT_ONLY_TIP = "Something fooled the gift that night only: poison, or someone the gift misreads."
 const DELUSION_ALL_ALONG_LABEL = "Delusional all along"
 const DELUSION_ALL_ALONG_TIP = "Their gift has never worked: every reading of theirs in this case is doubted."
 
@@ -138,10 +141,22 @@ const CaseEval = preload("res://workshop/case_eval.gd")
 ## place ("original"). A relay must name one; relays of relays and relayed opinions aren't
 ## cards here, so they stay unsupported.
 const RELAY_ATTRIBUTIONS = ["transmission", "original"]
-## What can be said of the Medium's passing-on: a lie, an honest mistake (named "impaired"
-## there: a failed gift), or a Delusional gift. "Unlikely", and the old name "misled", are
-## about the reading itself, so they belong to the original.
-const TRANSMISSION_MODES = ["lying", "impaired", "delusional"]
+## What can be said of the Medium's passing-on: a lie, or an honest mistake (named "impaired"
+## there: a failed gift). The old name "misled" is about the reading itself, so it belongs to
+## the original. So does "Delusional all along": it doubts every reading its reader
+## told (reader_group), which leaves out what a Medium passes on, so there it would say no more than
+## Mistaken (a small call of Nov 22, on Michael's behalf; Herald's question on #1253, Dec 22).
+const TRANSMISSION_MODES = ["lying", "impaired"]
+
+## What a call becomes when the player moves it from the dead person's reading to the Medium's
+## passing-on. An honest mistake stays one, "Delusional all along" included, and never turns into an
+## accusation. It becomes "" (nothing chosen) where nothing on the script could have fooled the
+## passing-on: the player chooses, so the game never picks an accusation they didn't make
+## (Seneschal, Dec 22). A lie stays a lie.
+static func passing_on_mode(view: Dictionary, card: Dictionary, mode: String) -> String:
+	if canonical(mode) == HONEST or mode == "delusional":
+		return HONEST if honest_allowed(view, card, "transmission") else ""
+	return mode if mode in TRANSMISSION_MODES else ""
 
 ## Whether the script can deal Delusional (the view's world options; unknown keeps it).
 static func delusion_possible(view: Dictionary) -> bool:
@@ -174,7 +189,7 @@ static func valid(view: Dictionary, id: String, value) -> bool:
 	# A Mistaken call needs a cause the script allows that could reach this reading (Nov 18).
 	if value is Dictionary and canonical(value.get("mode", "")) == HONEST and not honest_allowed(view, card, str(value.get("attribution", ""))):
 		return false
-	return value is Dictionary and value.get("mode") in MODES and card.get("kind") == "report" and not card.get("testimony_only", false) and (value.mode != "unlikely" or (card.get("role") == "surveyor" and card.get("data", {}).has("count"))) and value.get("supports", []) is Array and value.get("supports", []).all(func(root): return root != id and not Solver.card_by_id(view, root).is_empty())
+	return value is Dictionary and value.get("mode") in MODES and card.get("kind") == "report" and not card.get("testimony_only", false) and value.get("supports", []) is Array and value.get("supports", []).all(func(root): return root != id and not Solver.card_by_id(view, root).is_empty())
 
 static func quality(listener: Dictionary, source: String) -> float:
 	if source == listener.id or source == "evidence":
@@ -201,7 +216,7 @@ static func assess(view: Dictionary, value: Dictionary, listener: Dictionary, ca
 	if selected.is_empty():
 		return {"reports": {}, "sources": {}, "results": []}
 	var input = [view.people, view.get("timeline", {}), view.get("live_activity", false), view.get("world_options", {}), view.evil_count, selected, cards, listener.knowledge, listener.suspicion, listener.npc_trust, listener.trust,
-		listener.get("reading_reliability", {}), view.get("script_minions", []), value.get("reasons", {}), listener.get("player_credibility", -1.0), player_judgement, preload("res://workshop/live_activity.gd").summon_reach(view)]
+		listener.get("reading_reliability", {}), view.get("script_minions", []), value.get("reasons", {}), listener.get("player_credibility", -1.0), player_judgement, preload("res://workshop/live_activity.gd").summon_reach(view), value.get("cards", [])]
 	var key = hash(input)
 	if cache.has(key) and cache[key].input == input:
 		return cache[key].result
@@ -229,7 +244,18 @@ static func assess(view: Dictionary, value: Dictionary, listener: Dictionary, ca
 		var counted = _fraction(view, report, listener.knowledge, reference)
 		var fraction: float = counted.fraction
 		var has_reference: bool = counted.possible
-		var grounds: Array = cards.filter(func(c): return c.id in challenge.get("supports", []) and c.id != id and not c.get("quoted", false) and quality(listener, c.source) >= Tuning.Workshop.CHALLENGE_GROUND_MIN_QUALITY)
+		# The teller's own statements are exempt from the trust floor on grounds, cited or not: they
+		# are weighed against the teller's own words (Michael, Dec 21; Codex on #1208).
+		var grounds: Array = cards.filter(func(c): return c.id in challenge.get("supports", []) and c.id != id and not c.get("quoted", false) and (quality(listener, c.source) >= Tuning.Workshop.CHALLENGE_GROUND_MIN_QUALITY or (challenge.mode == "lying" and str(c.get("source", "")) == teller)))
+		# A lie call with no grounds takes the speaker's own other statements in the case as its
+		# grounds (Michael, Dec 21; playtest 73956: "he lied about the count" beside his own
+		# sighting). Not an NPC's defence, which keeps its own grounds. The trust floor doesn't
+		# apply: these are the teller's words, weighed against the teller's words.
+		var self_default: bool = false
+		if challenge.mode == "lying" and challenge.get("supports", []).is_empty() and not challenge.get("npc_defence", false):
+			var in_case: Array = value.get("cards", [])
+			grounds = cards.filter(func(c): return c.id != id and not c.get("quoted", false) and str(c.get("source", "")) == teller and str(c.get("kind", "")) != "context" and (in_case.is_empty() or c.id in in_case))
+			self_default = not grounds.is_empty()
 		var conflict = false
 		var self_presence_conflict = false
 		var strength = 1.0
@@ -249,24 +275,51 @@ static func assess(view: Dictionary, value: Dictionary, listener: Dictionary, ca
 					var sg1 = Solver.solve(view, day_grounds, {}, {}, listener.knowledge)
 					if sg1.worlds.is_empty() or not sg1.movement_ok:
 						conflict = true
-			if conflict and attribution != "transmission" and report.get("role", "") in ["nightwatch", "warden", "medium", "lamplighter"]:
+			# A Lamplighter count's clash is soft: the count is mixed (sound or broken), so no
+			# grounds ever empty the worlds. It clashes when the grounds rule out its sound branch
+			# by the movement model's own test (Lantern's #1200: the teller's own sighting, or the
+			# listener's own, against it). Lie calls only (Michael, Dec 21; playtest 73956).
+			if not conflict and challenge.mode == "lying" and str(report.get("role", "")) == "lamplighter" and report.get("data", {}).has("count"):
+				conflict = not alone.worlds.is_empty() and alone.movement_ok and LiveFactors.count_ruled_out(view, report, grounds + [report], str(listener.get("id", "")))
+			if conflict and attribution != "transmission" and report.get("role", "") in ["nightwatch", "wakeman", "warden", "medium", "lamplighter"]:
 				var duty_probe: Dictionary = report.duplicate(true)
 				duty_probe["duty_only"] = true
 				var duty_together = Solver.solve(view, grounds + [duty_probe], {}, {}, listener.knowledge)
 				self_presence_conflict = alone.movement_ok and not duty_together.movement_ok
 			for ground in grounds:
 				strength = minf(strength, quality(listener, ground.source))
+		# One speaker's own statements clashing (Michael, Dec 21; playtest 73956): at least one of
+		# them is false whichever it is, so the clash stands. The "which side is wrong" trust
+		# contest below would weigh the teller against itself and cancel to nothing; it's
+		# skipped. Whether it was a lie or an honest failure is still weighed below, as for any
+		# clash. Lie calls only.
+		var self_clash: bool = false
+		if conflict and challenge.mode == "lying":
+			var own: Array = grounds.filter(func(gc): return str(gc.source) == teller)
+			if own.size() == grounds.size():
+				self_clash = true
+			elif not own.is_empty():
+				var own_alone = Solver.solve(view, own, {}, {}, listener.knowledge)
+				var own_with = Solver.solve(view, own + [report], {}, {}, listener.knowledge)
+				var own_ok: bool = not own_alone.worlds.is_empty() and own_alone.movement_ok
+				self_clash = own_ok and (own_with.worlds.is_empty() or not own_with.movement_ok)
+				# A count's clash is soft, as above: the teller's own statements alone rule its
+				# sound branch out (Codex on #1208).
+				if not self_clash and own_ok and str(report.get("role", "")) == "lamplighter" and report.get("data", {}).has("count"):
+					self_clash = LiveFactors.count_ruled_out(view, report, own + [report], str(listener.get("id", "")))
+			if self_clash:
+				strength = 1.0
 		# The player's call itself adds weight to its grounds' side (Michael, Nov 19): the
 		# listener's trust in the player's judgement, and a little for the Demonologist's
 		# expertise. Lie calls only (the other modes discount the reading, which Michael's
 		# decision doesn't cover; Codex on #352). Never an NPC's defence, and not when the
 		# player's own word is a ground.
-		if conflict and challenge.mode == "lying" and not challenge.get("npc_defence", false) and not grounds.any(func(gc): return str(gc.source) == "player"):
+		if conflict and not self_clash and challenge.mode == "lying" and not challenge.get("npc_defence", false) and not grounds.any(func(gc): return str(gc.source) == "player"):
 			strength = maxf(strength, minf(strength * judgement_boost(listener), Tuning.Workshop.WITNESS_QUALITY_MAX))
 		# A clash says one side is wrong, not which. Before: the grounds were taken as true,
 		# so a challenge landed whichever side lied, on trust in the grounds alone.
 		var contest_lost: bool = false
-		if conflict and clash_rule != "legacy":
+		if conflict and clash_rule != "legacy" and not self_clash:
 			var q_r: float = quality(listener, teller)
 			# P(reading is the broken side | clash) - P(grounds are), with each side reliable
 			# at its teller's quality: (q_g - q_r) / (1 - q_r q_g).
@@ -282,16 +335,14 @@ static func assess(view: Dictionary, value: Dictionary, listener: Dictionary, ca
 				strength = 0.0
 			else:
 				strength = share
-		var supported = (fraction == 0.0 and has_reference) or conflict or (challenge.mode == "unlikely" and fraction < 0.05 and has_reference)
+		var supported = (fraction == 0.0 and has_reference) or conflict
 		var accuracy_agreement = 0.0
 		var multiplier = 1.0
 		var note = "You question that report, but the cited evidence does not establish a problem."
 		if supported:
-			accuracy_agreement = 0.8 * strength if conflict else (0.9 if fraction == 0.0 else 0.6)
-			multiplier = 1.0 - (0.65 * strength if conflict else (0.75 if fraction == 0.0 else 0.35))
-			note = "The report conflicts with the cited evidence. Its contents deserve less weight; the cause remains uncertain." if conflict else ("That report cannot fit the established facts under its good, healthy-source assumptions." if fraction == 0.0 else "That count requires an unusually restrictive town layout. I will treat it with some caution, though it may be accurate.")
-		elif challenge.mode == "unlikely":
-			note = "That count fits ordinary town layouts. Calling it unlikely supplies no reason to discount it."
+			accuracy_agreement = 0.8 * strength if conflict else 0.9
+			multiplier = 1.0 - (0.65 * strength if conflict else 0.75)
+			note = "The report conflicts with the cited evidence. Its contents deserve less weight; the cause remains uncertain." if conflict else "That report cannot fit the established facts under its good, healthy-source assumptions."
 		var registration: bool = false
 		if challenge.mode == HONEST and report.role == "seer" and report.data.yes:
 			var joint = Solver.solve(view, grounds + [report], {}, {}, listener.knowledge)
@@ -392,7 +443,7 @@ static func assess(view: Dictionary, value: Dictionary, listener: Dictionary, ca
 						m_card.night = int(m_card.get("relay_observed_at", {}).get("day", -1))
 					if not m_card.is_empty():
 						candidates.merge(poisoner_candidates(view, m_card, value, cards))
-			elif challenge.mode in ["unlikely", "delusional"]:
+			elif challenge.mode == "delusional":
 				cause_agreement = maxf(cause_agreement, g_agree)
 			backfire = graded.backfire
 		# Citing less credible grounds against a more credible reading backfires.
@@ -404,7 +455,7 @@ static func assess(view: Dictionary, value: Dictionary, listener: Dictionary, ca
 		# with the grounds weighs against that world. Discounting the reading's reliability
 		# would make it fit everywhere and throw that clash away (belief-model plan, Phase 1).
 		# So an accepted "lying" challenge leaves the reading and its source's other readings
-		# at full reliability; honest-error modes (misled, impaired, unlikely, Delusional)
+		# at full reliability; honest-error modes (misled, impaired, Delusional)
 		# still discount them. The reply and the floor nudge (Jury) still use the result.
 		if challenge.mode != "lying":
 			for member in group:
@@ -414,6 +465,11 @@ static func assess(view: Dictionary, value: Dictionary, listener: Dictionary, ca
 		result.results.append({"card": id, "mode": challenge.mode, "supported": supported, "fraction": fraction,
 			"agreement": cause_agreement, "accuracy_agreement": accuracy_agreement, "multiplier": multiplier, "source": teller, "note": note,
 			"graded": graded, "backfire": backfire, "candidates": candidates, "group": group})
+		# Stored only when they hold, so every other challenge's record is unchanged.
+		if self_clash:
+			result.results[-1]["self_clash"] = true
+		if self_default:
+			result.results[-1]["self_grounds"] = true
 		if attribution != "":
 			# Only a relay's challenge names its side and night (a plain reading's stay its own).
 			result.results[-1]["attribution"] = attribution
@@ -604,8 +660,8 @@ static func _outing_poison_chance(view: Dictionary, listener: Dictionary, night:
 		var blk: String = str(c.get("block", ""))
 		if c.get("kind", "") == "sighting":
 			who = c.get("subjects", [c.get("subject", "")])
-		elif c.get("kind", "") == "report" and str(c.get("role", "")) == "nightwatch" and c.get("data") is Dictionary:
-			who = c.data.get("seen", [])
+		elif WatchReports.is_watch(c):
+			who = WatchReports.seen(c)
 			blk = str(c.data.get("block", blk))
 		for x in who:
 			var xs: String = str(x)
@@ -741,8 +797,8 @@ static func poisoner_candidates(view: Dictionary, report: Dictionary, value: Dic
 		var blk: String = str(c.get("block", ""))
 		if c.get("kind", "") == "sighting" and int(c.get("night", -1)) == night:
 			seen = c.get("subjects", [c.get("subject", "")])
-		elif c.get("kind", "") == "report" and c.get("role", "") == "nightwatch" and int(c.get("night", -1)) == night:
-			seen = c.get("data", {}).get("seen", [])
+		elif WatchReports.is_watch(c) and int(c.get("night", -1)) == night:
+			seen = WatchReports.seen(c)
 			blk = str(c.get("data", {}).get("block", blk))
 		for person in seen:
 			var key: String = "%s:%d" % [person, night]

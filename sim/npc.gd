@@ -74,6 +74,7 @@ var confessor_visited: Array = []  # Confessor: people already visited (they vis
 var confessor_last: String = ""     # Confessor: whom it summoned last night (never two nights running)
 var summoned_nights: Dictionary = {} # night -> block: taken out by the Confessor's summons, in a trance (it believes it stayed home)
 var turned_day = -1
+var freed_day = -1            # the day a curse on them lifted (the totem found), or -1
 
 ## Suspicion of each other NPC id (0 = trusting, 1+ = convinced evil).
 ## Unclamped totals; use Mind.susp / Mind.suspicion_view when reading beliefs.
@@ -92,6 +93,7 @@ var credibility = Tuning.Trust.CREDIBILITY_START
 ## Conclusions the player argued to them: target id -> {type: "evil"|"good", day}.
 var claim_record = {}
 var trust_cap = 1.0
+var trust_caps: Dictionary = {}  # every cap set on trust, by its reason (the lowest per reason), lowering or not
 ## Trust in each other NPC, 0..1 (0.5 neutral). Replaces the old loyalty trait.
 var npc_trust = {}
 ## Scrutiny from accusations and nominations; decays each night.
@@ -101,16 +103,15 @@ var consensus_pressure = {}
 var pressed_today = 0
 var role_guesses = 0        # times the player has asked 'are you the <gift>?' and guessed wrong
 var talked_day = -1      # last day the player had a conversation with them
-var cleared = {}         # ids their own Seer reading said are not the demon
+var cleared = {}         # id -> true (a Registrar's match, a Martyr's save: good) or "demon" (a Seer's own "no": not the Demon, though maybe a Minion)
 var heard = {}           # card text -> times the player has used it on them (diminishing returns)
 
 ## Beliefs: list of dictionaries, e.g. {kind:"saw", who, loc, block, day, phase}
 var beliefs: Array = []
 ## Ability results: {day, role, data, text, true:bool, why, shared}
 var info_log: Array = []
-var held_fakes: Array = []  # evil fabrications held back a day (FabricationCheck): {"entry", "until"}
-var bluff_frame: Dictionary = {}  # a bluffer's frame memory: {"sg": scapegoat when told, "implicated": [ids its told readings implicated]}
-var gift_doubt: Dictionary = {}  # "my gift may have been turned", waiting to be said: {"day", "role", "why", "first"}; "said": the day it was
+var bluff_frame: Dictionary = {}  # a bluffer's frame memory, per frame: {frame id: [ids its told readings implicated]}
+var gift_doubt: Dictionary = {}  # "my gift may have been turned", waiting to be said: {"day", "role", "why", "first"}; "said": the day it was; "private": only to the player so far
 var warden_log = {}          # Warden only: "night" -> who they guarded
 var warden_saves = {}        # Warden only: "night" -> {target, belief}: quiet nights they take as their save
 
@@ -134,6 +135,11 @@ var hearsay: Array = []      # facts heard from other NPCs: {kind, about, from (
 var known_claims = {}        # npc id -> {role, readings: [entries], via}
 var known_secrets = {}       # owner id -> who told them (owner id if confided directly)
 var player_cases: Array = [] # cards the player used to make a case to them
+## The town asks back (docs/design/npc_questions.md): what the player said when this NPC asked,
+## [{day, kind, answer, target, other}], and the acting-suspicion push each answer left,
+## {person id: {"push": signed log-odds at full credibility, "day": int}} (the latest per person).
+var player_answers: Array = []
+var player_words: Dictionary = {}
 var lied_nights: Array = []  # nights they said they were home when they weren't (good NPCs hiding a gift or secret; evil hiding its work)
 var told_to = {}             # "listener|key" -> true: what they've already told whom
 var dialogue_memory = {}     # presentation only: delivered statements / variant counts per audience

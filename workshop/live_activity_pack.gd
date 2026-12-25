@@ -27,7 +27,7 @@ static func _move_role_code(role: String) -> int:
 	if role == "":
 		return 0
 	match role:
-		"nightwatch":
+		"nightwatch", "wakeman":  # a Wakeman is a watch that speaks of one person (slot 16)
 			return 1
 		"warden":
 			return 2
@@ -74,7 +74,9 @@ static func _pack_view_env(view: Dictionary, ids: Array) -> Dictionary:
 	# The face switch (#805's face_off view) is keyed too.
 	var demon_kinds: Array = ["demon_death", "demon_attack", "silenced"] if delayed_share > 0.0 else ["demon_death", "demon_attack"]
 	var demon_evs: Array = tl.get("events", []).filter(func(ev): return str(ev.get("kind", "")) in demon_kinds)
-	var env_in: Array = [ids, view.people, tl.get("deaths", {}), demon_evs, view.get("chronology", {}), float(view.get("confessor_share", 0.0)), view.get("regular_haunts", {}), view.get("script_minions", []), view.get("evil_count", 2), delayed_share, bool(view.get("face_off", false))]
+	var env_in: Array = [ids, view.people, tl.get("deaths", {}), demon_evs, view.get("chronology", {}), float(view.get("confessor_share", 0.0)), view.get("regular_haunts", {}), view.get("script_minions", []), view.get("evil_count", 2), delayed_share, bool(view.get("face_off", false)), view.get("confessor_open"), view.get("confessor_told")]
+	if view.has("faces_end"):
+		env_in.append(["faces_end", view.faces_end, view.get("faces_after", 0.0)])
 	var innocents: Array = face_innocents(view)
 	if not innocents.is_empty():
 		env_in.append(innocents)  # whose glimpse uses up a night's one stolen face (face_used)
@@ -96,6 +98,11 @@ static func _pack_view_env(view: Dictionary, ids: Array) -> Dictionary:
 	# then, with a delayed Demon possible, (-2, its share in thousandths) and each visit night n as
 	# (-(n + 10), victim), from demon_visits.
 	var demon_events := PackedInt32Array([-3, int(round(minion_walk_rate(view) * 1000.0))])
+	# (-4, the minion rate out in its own face, in thousandths), only where a Changeling makes it lower.
+	var itself_rate: int = int(round(minion_walk_rate_as_itself(view) * 1000.0))
+	if itself_rate != demon_events[1]:
+		demon_events.append(-4)
+		demon_events.append(itself_rate)
 	if delayed_share > 0.0:
 		demon_events.append(-2)
 		demon_events.append(int(round(delayed_share * 1000.0)))
@@ -122,6 +129,14 @@ static func _pack_view_env(view: Dictionary, ids: Array) -> Dictionary:
 	var summon: Array = []
 	var c_share: float = float(view.get("confessor_share", 0.0))
 	if c_share > 0.0:
+		# Who could still be the Confessor, as masks (LiveActivityBase.mark_confessor_open); -1 with no stamp.
+		var open_mask: int = -1
+		var told_mask: int = 0
+		if view.has("confessor_open"):
+			open_mask = 0
+			for i in range(n):
+				open_mask |= (1 << i) if ids[i] in view.confessor_open else 0
+				told_mask |= (1 << i) if ids[i] in view.confessor_told else 0
 		var known: Dictionary = view.get("regular_haunts", {})
 		for i in range(n):
 			var sp: Dictionary = view.people[i]
@@ -131,10 +146,10 @@ static func _pack_view_env(view: Dictionary, ids: Array) -> Dictionary:
 			summon.append({"person": i, "work": _block_code(C.loc_block(work)) if C.LOCATIONS.has(work) else -1,
 				"h0": -2 if 0 >= h_cnt else (_block_code(C.loc_block(str(hs[0]))) if hs.size() > 0 and C.LOCATIONS.has(str(hs[0])) else -1),
 				"h1": -2 if 1 >= h_cnt else (_block_code(C.loc_block(str(hs[1]))) if hs.size() > 1 and C.LOCATIONS.has(str(hs[1])) else -1),
-				"share": c_share, "p_work": Tuning.Roles.CONFESSOR_SUMMON_WORKPLACE})
+				"share": c_share, "open": open_mask, "told": told_mask, "p_work": Tuning.Roles.CONFESSOR_SUMMON_WORKPLACE})
 	var env_out: Dictionary = {
 		"summon": summon,
-		"face": {"share": changeling_share(view), "deaths": deaths, "innocents": innocents, "idle": gift_idle_through(view)},
+		"face": {"share": changeling_share(view), "deaths": deaths, "innocents": innocents, "idle": gift_idle_through(view), "ends": int(view.get("faces_end", 2147483647)), "after_end": float(view.get("faces_after", 0.0))},
 		"homes": homes,
 		"deaths": deaths,
 		"demon_events": demon_events,
@@ -147,7 +162,30 @@ static func _pack_view_env(view: Dictionary, ids: Array) -> Dictionary:
 	_env_cache[env_k] = {"input": env_in.duplicate(true), "env": env_out}
 	return env_out
 
-static func _pack_activity_cards(ids: Array, homes: PackedInt32Array, cards: Array, answers: Dictionary, role_tok_map: Dictionary, curse: Dictionary = {}, summon: Array = [], face: Dictionary = {}) -> Dictionary:
+## How often a good person out that night still says "I was home" (or refuses to say), by what they
+## have claimed among these cards (Michael, Dec 21): GOOD_OWN_ALIBI_OUT for a claimed walker, who
+## hides a gift, and for the unclaimed; STAY_HOME_ALIBI_OUT for a gift that stays home. Three keep
+## the older rate, having a reason: a lie since excused (its own `out_rate`), a claimed Unrequited,
+## and a Sexton on a night it says it tolled. A real Unrequited's own worlds keep it too (card slot 19).
+static func _own_home_out_rate(card: Dictionary, cards: Array) -> float:
+	if card.has("out_rate"):
+		return float(card.out_rate)
+	var who: String = str(card.get("subject", card.get("source", "")))
+	var role: String = role_of(cards, who)
+	if role == "" or bool(C.ROLES.get(role, {}).get("night_walk", false)):
+		return GOOD_OWN_ALIBI_OUT
+	var night: int = int(card.get("night", -1))
+	for c in cards:
+		if bool(c.get("quoted", false)):
+			continue
+		if str(c.get("kind", "")) == "secret_claim" and claim_walks(c) and str(c.get("subject", c.get("source", ""))) == who:
+			return GOOD_OWN_ALIBI_OUT
+		if str(c.get("kind", "")) == "report" and str(c.get("role", "")) == "sexton" and str(c.get("source", "")) == who \
+				and int(c.get("data", {}).get("night", c.get("night", -1))) == night:
+			return GOOD_OWN_ALIBI_OUT
+	return STAY_HOME_ALIBI_OUT
+
+static func _pack_activity_cards(ids: Array, homes: PackedInt32Array, cards: Array, answers: Dictionary, role_tok_map: Dictionary, curse: Dictionary = {}, summon: Array = [], face: Dictionary = {}, compact: bool = true) -> Dictionary:
 	var c_count: int = cards.size()
 	# A night someone says the Sexton's bell tolled: the bell stops the minions, and the
 	# Changeling walks in its own face (Michael, Dec 6), so no glimpse that night is a stolen
@@ -158,6 +196,12 @@ static func _pack_activity_cards(ids: Array, homes: PackedInt32Array, cards: Arr
 		for tc in cards:
 			if str(tc.get("kind", "")) == "report" and str(tc.get("role", "")) == "sexton" and not bool(tc.get("quoted", false)):
 				tolled_nights[int(tc.get("night", tc.get("data", {}).get("night", -1)))] = true
+		# Nor on any night after the Changeling is known for certain to be dead (mark_faces_end).
+		for ec in cards:
+			if float(face.get("after_end", 0.0)) <= 0.0 and int(ec.get("night", -1)) >= int(face.get("ends", 2147483647)):
+				tolled_nights[int(ec.night)] = true
+	# "I saw my own face": how far it's believed, a Changeling is in play and that night's face is spoken for.
+	var own: Dictionary = own_faces(cards, tolled_nights) if float(face.get("share", 0.0)) > 0.0 else {"any": 0.0, "nights": {}}
 	# One face a night: what glimpses of people proven innocent leave for everyone else's.
 	var innocents: Array = face.get("innocents", [])
 	var glimpsed: Dictionary = {}
@@ -173,26 +217,20 @@ static func _pack_activity_cards(ids: Array, homes: PackedInt32Array, cards: Arr
 	var card_doubles := PackedFloat64Array()
 	card_ints.resize((c_count + summon.size()) * _CARD_STRIDE)
 	card_doubles.resize((c_count + summon.size()) * 2)
-	# The Confessor's summons (_pack_view_env's "summon"): one card per person after the
-	# real ones (kind 10, night -1, so no night reads it), for the path builder only.
-	for s_i in range(summon.size()):
-		var s_off: int = (c_count + s_i) * _CARD_STRIDE
-		var sm: Dictionary = summon[s_i]
-		card_ints[s_off] = 10
-		card_ints[s_off + 3] = int(sm.person)
-		card_ints[s_off + 9] = -1
-		card_ints[s_off + 10] = int(sm.work)
-		card_ints[s_off + 11] = int(sm.h0)
-		card_ints[s_off + 12] = int(sm.h1)
-		card_ints[s_off + 15] = -1 - s_i
-		card_doubles[(c_count + s_i) * 2] = float(sm.share)
-		card_doubles[(c_count + s_i) * 2 + 1] = float(sm.p_work)
 	var inc_map: Dictionary = {}
-	var default_nw_err: float = Tuning.Workshop.NIGHTWATCH_REPORT_ERROR
+	var nw_err: float = Tuning.Workshop.NIGHTWATCH_REPORT_ERROR
+	var id_idx: Dictionary = {}
+	for ii in range(ids.size()):
+		id_idx[ids[ii]] = ii
+	# Compact away cards LiveActivity.cs never reads (kind 0 without relay, duplicate/extra
+	# MoveRoleOther claims/reports) while preserving RoleOf, RoleHearing, and hasSourceHw parity.
+	var first_role_by_src: Dictionary = {}
+	var other_slot_by_src: Dictionary = {}
+	var src_emitted_hw: Dictionary = {}
+	var out_i: int = 0
 
 	for c_i in range(c_count):
 		var card: Dictionary = cards[c_i]
-		var off: int = c_i * _CARD_STRIDE
 		var k_str: String = str(card.get("kind", ""))
 		var kind_code: int = 0
 		match k_str:
@@ -212,21 +250,110 @@ static func _pack_activity_cards(ids: Array, homes: PackedInt32Array, cards: Arr
 				kind_code = 8
 			"secret_claim":
 				kind_code = 9
+		var has_relay: bool = card.has("relay_source")
+		var quoted: bool = bool(card.get("quoted", false))
+		var testimony_only: bool = bool(card.get("testimony_only", false))
+		var has_hw: bool = card.has("hearing_weight")
+		var src_idx: int = int(id_idx.get(str(card.get("source", "")), -1))
+		if kind_code == 0 and not has_relay:
+			if not compact or (src_idx >= 0 and has_hw and not src_emitted_hw.has(src_idx)):
+				var m_off: int = out_i * _CARD_STRIDE
+				card_ints[m_off + 1] = (1 << 3) if has_hw else 0
+				card_ints[m_off + 2] = src_idx
+				card_ints[m_off + 3] = -1
+				card_ints[m_off + 9] = -1
+				card_ints[m_off + 10] = -1
+				card_ints[m_off + 12] = -1
+				card_ints[m_off + 13] = -1
+				card_ints[m_off + 14] = -2
+				if compact:
+					src_emitted_hw[src_idx] = true
+				out_i += 1
+			continue
+		if has_relay and not quoted:
+			var r_src: int = int(id_idx.get(str(card.relay_source), -1))
+			if r_src >= 0 and not first_role_by_src.has(r_src):
+				first_role_by_src[r_src] = "medium"
+		var role_str: String = str(card.get("role", ""))
+		var move_rc: int = _move_role_code(role_str)
+		if compact and (kind_code == 7 or kind_code == 8) and not has_relay and move_rc == 6:
+			if quoted or testimony_only or src_idx < 0:
+				if src_idx >= 0 and has_hw and not src_emitted_hw.has(src_idx):
+					var m_off: int = out_i * _CARD_STRIDE
+					card_ints[m_off + 1] = (1 << 3)
+					card_ints[m_off + 2] = src_idx
+					card_ints[m_off + 3] = -1
+					card_ints[m_off + 9] = -1
+					card_ints[m_off + 10] = -1
+					card_ints[m_off + 12] = -1
+					card_ints[m_off + 13] = -1
+					card_ints[m_off + 14] = -2
+					src_emitted_hw[src_idx] = true
+					out_i += 1
+				continue
+			if first_role_by_src.has(src_idx):
+				if str(first_role_by_src[src_idx]) == role_str and other_slot_by_src.has(src_idx):
+					var prev_i: int = int(other_slot_by_src[src_idx])
+					if has_hw:
+						card_ints[prev_i * _CARD_STRIDE + 1] |= (1 << 3)
+						src_emitted_hw[src_idx] = true
+					card_doubles[prev_i * 2] = maxf(card_doubles[prev_i * 2], float(card.get("hearing_weight", 1.0)))
+				elif has_hw and not src_emitted_hw.has(src_idx):
+					var m_off: int = out_i * _CARD_STRIDE
+					card_ints[m_off + 1] = (1 << 3)
+					card_ints[m_off + 2] = src_idx
+					card_ints[m_off + 3] = -1
+					card_ints[m_off + 9] = -1
+					card_ints[m_off + 10] = -1
+					card_ints[m_off + 12] = -1
+					card_ints[m_off + 13] = -1
+					card_ints[m_off + 14] = -2
+					src_emitted_hw[src_idx] = true
+					out_i += 1
+				continue
+			first_role_by_src[src_idx] = role_str
+			other_slot_by_src[src_idx] = out_i
+			var o_off: int = out_i * _CARD_STRIDE
+			card_ints[o_off] = 8
+			# Preserve FlagRoleIsNightWalk (bit 9) on the compacted card (Lantern on #1264).
+			card_ints[o_off + 1] = ((1 << 3) if has_hw else 0) | ((1 << 9) if bool(C.ROLES.get(role_str, {}).get("night_walk", false)) else 0)
+			card_ints[o_off + 2] = src_idx
+			card_ints[o_off + 3] = -1
+			card_ints[o_off + 7] = 6
+			card_ints[o_off + 8] = _intern_tok(role_tok_map, "_other")
+			card_ints[o_off + 9] = -1
+			card_ints[o_off + 10] = -1
+			card_ints[o_off + 12] = -1
+			card_ints[o_off + 13] = -1
+			card_ints[o_off + 14] = -2
+			card_doubles[out_i * 2] = float(card.get("hearing_weight", 1.0))
+			card_doubles[out_i * 2 + 1] = nw_err
+			if has_hw:
+				src_emitted_hw[src_idx] = true
+			out_i += 1
+			continue
+		if (kind_code == 7 or kind_code == 8) and not quoted and not testimony_only and src_idx >= 0 and not first_role_by_src.has(src_idx):
+			first_role_by_src[src_idx] = role_str
+			# Keep slot tracking when a relayed MoveRoleOther card comes first so later compacted
+			# claims of the same role merge into it (Codex on #1264).
+			if move_rc == 6:
+				other_slot_by_src[src_idx] = out_i
+
+		var off: int = out_i * _CARD_STRIDE
 		card_ints[off] = kind_code
 
-		var quoted: bool = bool(card.get("quoted", false))
-		var has_relay: bool = card.has("relay_source")
-		var role_str: String = str(card.get("role", ""))
 		var data: Dictionary = card.get("data", {}) if card.get("data") is Dictionary else {}
 		var flags: int = 0
 		if quoted:
 			flags |= (1 << 0)
-		if bool(card.get("testimony_only", false)):
+		if testimony_only:
 			flags |= (1 << 1)
 		if has_relay:
 			flags |= (1 << 2)
-		if card.has("hearing_weight"):
+		if has_hw:
 			flags |= (1 << 3)
+			if src_idx >= 0:
+				src_emitted_hw[src_idx] = true
 		if bool(card.get("complete", false)):
 			flags |= (1 << 4)
 		if card.has("guard_claim"):
@@ -243,7 +370,7 @@ static func _pack_activity_cards(ids: Array, homes: PackedInt32Array, cards: Arr
 			flags |= (1 << 11)  # FlagAdmitted: a person's own "I was out"
 		if kind_code == 1 and teller_place_eligible(card, ids):
 			flags |= (1 << 12)  # FlagTellerAt
-			if homes[ids.find(str(card.source))] == _block_code(str(card.block)):
+			if homes[int(id_idx.get(str(card.source), -1))] == _block_code(str(card.block)):
 				flags |= (1 << 13)  # FlagTellerAtHome: from their window
 			if teller_told_cursed(curse, card):
 				flags |= (1 << 14)  # FlagTellerToldCursed
@@ -257,15 +384,14 @@ static func _pack_activity_cards(ids: Array, homes: PackedInt32Array, cards: Arr
 			card_ints[off + 17] = r_mask
 		card_ints[off + 1] = flags
 
-		var src_idx: int = ids.find(str(card.get("source", "")))
 		card_ints[off + 2] = src_idx
 		var subj_raw = card.get("subject", "")
-		card_ints[off + 3] = ids.find(subj_raw) if subj_raw is String else -1
+		card_ints[off + 3] = int(id_idx.get(subj_raw, -1)) if subj_raw is String else -1
 
 		var subjs_mask: int = 0
 		if card.has("subjects") and card.subjects is Array:
 			for s_id in card.subjects:
-				var s_i: int = ids.find(s_id)
+				var s_i: int = int(id_idx.get(s_id, -1))
 				if s_i >= 0:
 					subjs_mask |= (1 << s_i)
 		elif subj_raw is String and card_ints[off + 3] >= 0:
@@ -274,30 +400,35 @@ static func _pack_activity_cards(ids: Array, homes: PackedInt32Array, cards: Arr
 
 		var excl_mask: int = 0
 		for ex_id in card.get("excluded", []):
-			var ex_i: int = ids.find(ex_id)
+			var ex_i: int = int(id_idx.get(ex_id, -1))
 			if ex_i >= 0:
 				excl_mask |= (1 << ex_i)
 		card_ints[off + 5] = excl_mask
 
-		var move_rc: int = _move_role_code(role_str)
 		card_ints[off + 7] = move_rc
-		card_ints[off + 8] = _intern_tok(role_tok_map, role_str)
+		# Preserve role-token parity between compacted and relayed MoveRoleOther cards so
+		# LiveActivityKernel.RoleHearing takes the max across both (Codex on #1264).
+		var tok_role: String = "_other" if compact and (kind_code == 7 or kind_code == 8) and not quoted and not testimony_only and move_rc == 6 and src_idx >= 0 and str(first_role_by_src.get(src_idx, "")) == role_str else role_str
+		card_ints[off + 8] = _intern_tok(role_tok_map, tok_role)
 		card_ints[off + 9] = int(card.get("night", -1))
 		card_ints[off + 10] = _block_code(str(card.get("block", "")))
 
 		if kind_code == 7 and move_rc == 1: # nightwatch
 			var seen_m: int = 0
-			for sn_id in data.get("seen", []):
-				var sn_i: int = ids.find(sn_id)
+			for sn_id in WatchReports.seen(card):
+				var sn_i: int = int(id_idx.get(sn_id, -1))
 				if sn_i >= 0:
 					seen_m |= (1 << sn_i)
 			card_ints[off + 6] = seen_m
 			card_ints[off + 11] = _block_code(str(data.get("block", "")))
+			# The one person it speaks of, as a mask (the Wakeman; an unknown name is nobody here); 0 for a list.
+			var about: String = WatchReports.only_about(card)
+			card_ints[off + 16] = 0 if about == "" else 1 << int(id_idx.get(about, 30))
 			card_ints[off + 18] = 0  # who has an error of their own ([19]): set with the stolen face, below
 		elif kind_code == 7 and move_rc == 9: # confessor: the meeting place's block in [11], the named good in [16]
 			var cf_loc: String = str(data.get("loc", ""))
 			card_ints[off + 11] = _block_code(C.loc_block(cf_loc)) if C.LOCATIONS.has(cf_loc) else -1
-			card_ints[off + 16] = ids.find(str(data.get("target", ""))) if bool(data.get("good", false)) else -1
+			card_ints[off + 16] = int(id_idx.get(str(data.get("target", "")), -1)) if bool(data.get("good", false)) else -1
 		elif kind_code == 7 and move_rc == 7: # monitor: home block; walked flag in [17]
 			card_ints[off + 11] = _block_code(str(data.get("block", "")))
 			card_ints[off + 17] = 1 if bool(data.get("walked", false)) else 0
@@ -307,7 +438,7 @@ static func _pack_activity_cards(ids: Array, homes: PackedInt32Array, cards: Arr
 			var pos_m: int = 0
 			if not answers.is_empty():
 				for pos_id in answers.get(card.get("id", ""), {}).get("positive", []):
-					var pos_i: int = ids.find(pos_id)
+					var pos_i: int = int(id_idx.get(pos_id, -1))
 					if pos_i < 0:
 						pos_m = -1
 						break
@@ -320,7 +451,7 @@ static func _pack_activity_cards(ids: Array, homes: PackedInt32Array, cards: Arr
 			card_ints[off + 11] = _block_code(str(data.get("material", "")))
 
 		if has_relay:
-			card_ints[off + 12] = ids.find(str(card.relay_source))
+			card_ints[off + 12] = int(id_idx.get(str(card.relay_source), -1))
 			if not quoted:
 				card_ints[off + 13] = int(card.relay_observed_at.day)
 				card_ints[off + 14] = homes[src_idx] if src_idx >= 0 else -2
@@ -346,37 +477,81 @@ static func _pack_activity_cards(ids: Array, homes: PackedInt32Array, cards: Arr
 			card_ints[off + 18] = int(app.get("from", 0))
 			card_ints[off + 19] = int(app.get("through", -1))
 			# The beloved an Unrequited claim names (LiveActivityKernel.UnrequitedLikelihood), or -1.
-			card_ints[off + 16] = ids.find(str(data.get("beloved", ""))) if claim_walks(card) else -1
+			card_ints[off + 16] = int(id_idx.get(str(data.get("beloved", "")), -1)) if claim_walks(card) else -1
 			# The night an announced spell break stops the visits (the meeting's day), or -1.
 			card_ints[off + 17] = int(card.get("observed_at", {}).get("day", -1)) if bool(data.get("spell_broken", false)) else -1
 
-		card_doubles[c_i * 2] = (1.0 - float(card.get("self_doubt", 0.0))) if card.get("known_self", false) else (float(card.answer_weight) if kind_code == 11 else float(card.get("hearing_weight", 1.0)))
+		card_doubles[out_i * 2] = (1.0 - float(card.get("self_doubt", 0.0))) if card.get("known_self", false) else (float(card.answer_weight) if kind_code == 11 else float(card.get("hearing_weight", 1.0)))
 		# The second slot: a report's error, or an alibi's or refusal's good out-rate (out_rate, an excused lie).
-		card_doubles[c_i * 2 + 1] = float(card.get("out_rate", GOOD_OWN_ALIBI_OUT)) if kind_code == 5 or kind_code == 11 else clampf(float(card.get("report_error", default_nw_err)), 0.02, 0.45)
+		if kind_code == 5 or kind_code == 11:
+			card_doubles[out_i * 2 + 1] = _own_home_out_rate(card, cards)
+			# The rate a holder of the Unrequited keeps, in billionths (LiveActivityKernel.UnrequitedLikelihood).
+			card_ints[off + 19] = roundi(float(card.get("out_rate", GOOD_OWN_ALIBI_OUT)) * 1e9)
+		else:
+			card_doubles[out_i * 2 + 1] = clampf(float(card.get("report_error", nw_err)), nw_err, 0.45)
 		# A Changeling on the script (FlagMayBeFace): this glimpse may be its stolen face, and a
 		# Night Watch list may name a face. Off the script, nothing here changes.
-		var face_share: float = float(face.get("share", 0.0))
+		var named: Array = []
+		if not own.nights.is_empty():
+			named = card.get("subjects", [card.get("subject", "")]) if kind_code == 1 else WatchReports.seen(card) if kind_code == 7 and move_rc == 1 else []
+		var face_share: float = share_told(float(face.get("share", 0.0)), own, named)
+		if int(card.get("night", -1)) >= int(face.get("ends", 2147483647)):
+			face_share *= float(face.get("after_end", 0.0))  # as far as that death may be wrong
 		if face_share > 0.0 and not tolled_nights.has(int(card.get("night", -1))):
-			var fc: float = face_chance(face_share, face.deaths, int(card.get("night", -1)))
-			var fc_rest: float = face_left(fc, float(used.get(int(card.get("night", -1)), 0.0)))
+			var c_night: int = int(card.get("night", -1))
+			var fc: float = face_chance(face_share, face.deaths, c_night)
+			var fc_rest: float = face_left(fc, float(used.get(c_night, 0.0)))
+			var kept: int = int(glimpsed_mask.get(c_night, 0))  # who has a chance of their own, in [18] and [19]
+			if own.nights.has(c_night):
+				# Whoever told of their own face there keeps its chance; it leaves the others less.
+				var before: float = fc
+				fc_rest = face_told(fc_rest, own, c_night)
+				fc = face_told(before, own, c_night)
+				for who in own.nights[c_night]:
+					if who in named and id_idx.has(who):
+						kept = (kept if kind_code != 1 else 0) | (1 << int(id_idx[who]))
+						# Seen where they say they were anyway, there's nothing for the face to explain.
+						var there: String = str(card.get("block", "")) if kind_code == 1 else str(card.get("data", {}).get("block", ""))
+						fc = maxf(fc, before if says_there(cards, who, c_night, there, range(ids.size()).filter(func(h): return homes[h] == _block_code(there)).map(func(h): return ids[h])) else face_told(before, own, c_night, who))
 			if kind_code == 1 and face_eligible(card, ids):
 				card_ints[off + 1] |= (1 << 17)
 				# By person, like a list below: one glimpse may name several people, and an innocent
 				# among them mustn't keep the whole chance for the rest (Codex on #911).
-				card_doubles[c_i * 2 + 1] = fc_rest
+				card_doubles[out_i * 2 + 1] = fc_rest
 				if fc_rest < fc:
-					card_ints[off + 18] |= int(glimpsed_mask.get(int(card.get("night", -1)), 0))
+					card_ints[off + 18] |= kept
 					card_ints[off + 19] = roundi(fc * 1e9)
-			elif kind_code == 7 and role_str == "nightwatch":
+			elif kind_code == 7 and move_rc == 1 and (card_ints[off + 16] == 0 or card_ints[off + 6] != 0):
+				# (A Wakeman's "wasn't there" is never told of a stolen face, so it takes no error from one.)
 				# A list speaks of everyone, so its error is by person (Codex on #911): the proven
 				# innocent keep the whole chance, in [18] (who) and [19] (their error, in billionths).
-				var told_err: float = card_doubles[c_i * 2 + 1]
-				card_doubles[c_i * 2 + 1] = clampf(maxf(told_err, fc_rest), 0.02, 0.45)
+				var told_err: float = card_doubles[out_i * 2 + 1]
+				card_doubles[out_i * 2 + 1] = clampf(maxf(told_err, fc_rest), nw_err, 0.45)
 				if fc_rest < fc:
-					card_ints[off + 18] |= int(glimpsed_mask.get(int(card.get("night", -1)), 0))
-					card_ints[off + 19] = roundi(clampf(maxf(told_err, fc), 0.02, 0.45) * 1e9)
+					card_ints[off + 18] |= kept
+					card_ints[off + 19] = roundi(clampf(maxf(told_err, fc), nw_err, 0.45) * 1e9)
+		out_i += 1
 
-	return {"ints": card_ints, "doubles": card_doubles}
+	card_ints.resize((out_i + summon.size()) * _CARD_STRIDE)
+	card_doubles.resize((out_i + summon.size()) * 2)
+	# The Confessor's summons (_pack_view_env's "summon"): one card per person after the
+	# real ones (kind 10, night -1, so no night reads it), for the path builder only.
+	for s_i in range(summon.size()):
+		var s_off: int = (out_i + s_i) * _CARD_STRIDE
+		var sm: Dictionary = summon[s_i]
+		card_ints[s_off] = 10
+		card_ints[s_off + 3] = int(sm.person)
+		card_ints[s_off + 9] = -1
+		card_ints[s_off + 10] = int(sm.work)
+		card_ints[s_off + 11] = int(sm.h0)
+		card_ints[s_off + 12] = int(sm.h1)
+		card_ints[s_off + 15] = -1 - s_i
+		card_ints[s_off + 16] = int(sm.get("open", -1))
+		card_ints[s_off + 17] = int(sm.get("told", 0))
+		card_doubles[(out_i + s_i) * 2] = float(sm.share)
+		card_doubles[(out_i + s_i) * 2 + 1] = float(sm.p_work)
+
+	return {"ints": card_ints, "doubles": card_doubles, "count": out_i, "base_cards": c_count, "summon_count": summon.size(), "next_inc_tok": inc_map.size() + 1}
 
 static func routes(view: Dictionary, cards: Array, answers: Dictionary = {}, knowledge: Dictionary = {}, strict_reports: bool = true) -> Dictionary:
 	if not SolverBackend.profiling_enabled:
@@ -398,7 +573,7 @@ static func _has_route_night(cards: Array) -> bool:
 			continue
 		if int(c.get("night", -1)) < 0:
 			continue
-		if k in ["sighting", "coverage", "alibi"] or is_night_refusal(c) or (k == "report" and str(c.get("role", "")) in ["nightwatch", "warden", "lamplighter", "veteran", "medium", "monitor", "confessor"]):
+		if k in ["sighting", "coverage", "alibi"] or is_night_refusal(c) or (k == "report" and str(c.get("role", "")) in ["nightwatch", "wakeman", "warden", "lamplighter", "veteran", "medium", "monitor", "confessor"]):
 			return true
 	return false
 
@@ -426,19 +601,21 @@ static func _route_cache_cards(cards: Array, answers: Dictionary, strict_reports
 		elif kind_s == "alibi":
 			out.append(["alibi", night, str(c.get("subject", "")), bool(c.get("known_self", false))])
 		elif kind_s == "coverage":
-			out.append(["coverage", night, str(c.get("block", "")), c.get("excluded", [])])
+			out.append(["coverage", night, str(c.get("block", "")), c.get("excluded", []), float(c.get("hearing_weight", 1.0)) < 1.0])
 		elif is_night_refusal(c):
 			out.append(["refusal", night])
 		elif kind_s == "report":
 			if role_s == "lamplighter":
 				var pos: Array = answers.get(c.get("id", ""), {}).get("positive", []) if not answers.is_empty() else []
 				out.append(["lamplighter", night, str(c.get("source", "")), bool(c.get("duty_only", false)), int(c.get("data", {}).get("count", 0)), pos])
-			elif role_s in ["nightwatch", "warden", "medium", "monitor", "veteran", "confessor"]:
+			elif role_s in ["nightwatch", "wakeman", "warden", "medium", "monitor", "veteran", "confessor"]:
 				if not strict_reports:
 					out.append(["r_night", night])
 				elif role_s == "nightwatch":
 					var nw_d: Dictionary = c.get("data", {}) if c.get("data") is Dictionary else {}
 					out.append(["nw", night, str(c.get("source", "")), bool(c.get("duty_only", false)), str(nw_d.get("block", "")), nw_d.get("seen", [])])
+				elif role_s == "wakeman":
+					out.append(["wk", night, str(c.get("source", "")), bool(c.get("duty_only", false)), str(c.get("data", {}).get("block", "")), WatchReports.only_about(c), WatchReports.seen(c)])
 				elif role_s == "monitor":
 					var m_d: Dictionary = c.get("data", {}) if c.get("data") is Dictionary else {}
 					out.append(["mon", night, str(c.get("source", "")), bool(c.get("duty_only", false)), str(m_d.get("block", "")), bool(m_d.get("walked", false))])
@@ -451,32 +628,93 @@ static func _route_cache_cards(cards: Array, answers: Dictionary, strict_reports
 					out.append(["r_night", night])
 	return out
 
+## Single-pass equivalent of view.people.map(func(p): return _move_role_code(role_of(cards, p.id, knowledge))).
+static func _all_move_role_codes(ids: Array, cards: Array, knowledge: Dictionary) -> PackedInt32Array:
+	var n: int = ids.size()
+	var codes := PackedInt32Array()
+	codes.resize(n)
+	var assigned := PackedByteArray()
+	assigned.resize(n)
+	var id_to_idx: Dictionary = {}
+	for i in range(n):
+		id_to_idx[ids[i]] = i
+	var remaining: int = n
+	var self_id = knowledge.get("self", "")
+	if self_id is String and id_to_idx.has(self_id):
+		var self_i: int = int(id_to_idx[self_id])
+		codes[self_i] = _move_role_code(str(knowledge.get("own_role", "")))
+		assigned[self_i] = 1
+		remaining -= 1
+	for card in cards:
+		if remaining <= 0:
+			break
+		if bool(card.get("quoted", false)):
+			continue
+		if card.has("relay_source"):
+			var r_id = card.get("relay_source")
+			if id_to_idx.has(r_id):
+				var ri: int = int(id_to_idx[r_id])
+				if assigned[ri] == 0:
+					codes[ri] = 5  # _move_role_code("medium")
+					assigned[ri] = 1
+					remaining -= 1
+		if not bool(card.get("testimony_only", false)):
+			var k: String = str(card.get("kind", ""))
+			if k == "claim" or k == "report":
+				var s_id = card.get("source", "")
+				if id_to_idx.has(s_id):
+					var si: int = int(id_to_idx[s_id])
+					if assigned[si] == 0:
+						codes[si] = _move_role_code(str(card.role))
+						assigned[si] = 1
+						remaining -= 1
+	return codes
+
 static func _routes_dispatch(view: Dictionary, cards: Array, answers: Dictionary, knowledge: Dictionary, strict_reports: bool) -> Dictionary:
+	if strict_reports:
+		# Whether the cards can all be true: a watch that saw nobody clashes with no outing on a night that may have
+		# been dark (the Vindictus; Michael, Dec 24), unless someone it takes in full did see someone.
+		var Dark = preload("res://workshop/dark_nights.gd")
+		var maybe: Dictionary = Dark.nights(view)
+		for night in maybe:
+			if Dark.could_be(view, cards, night, maybe[night], knowledge):
+				cards = Dark.unseen(cards, night)
 	if not _has_route_night(cards):
 		return {"okay": true, "nights": {}, "forced_lamp": []}
 	# Checked list of fields read by _routes_cs / LiveEvaluateRoutes (note: re-check if
 	# future lie-about-me work adds knowledge.evil to LiveEvaluateRoutes).
-	var ids: Array = view.people.map(func(p): return p.id)
+	var people: Array = view.people
+	var ids: Array = []
+	var people_homes: Array = []
+	ids.resize(people.size())
+	people_homes.resize(people.size())
+	for pi in range(people.size()):
+		var p: Dictionary = people[pi]
+		var pid = p.id
+		ids[pi] = pid
+		people_homes[pi] = [pid, p.get("home", "")]
 	var has_changeling: bool = changeling_share(view) > 0.0
-	var people_homes: Array = view.people.map(func(p): return [p.id, p.get("home", "")])
 	var deaths: Dictionary = view.get("timeline", {}).get("deaths", {})
 	var route_knowledge: Array = [
 		str(knowledge.get("self", "")) if knowledge.get("self") is String else "",
 		str(knowledge.get("own_role", "")),
 		knowledge.get("own_outings", {}),
 	]
-	var person_roles: Array = view.people.map(func(p): return role_of(cards, p.id, knowledge))
+	# EvaluateRoutes reads only each person's movement role code (0..9), never the role name.
+	var person_roles: PackedInt32Array = _all_move_role_codes(ids, cards, knowledge)
 	# EvaluateRoutes reads no face chance ([18]/[19] or a sighting's second slot), so the
 	# proven innocent stay out of this key (Argon on #911).
 	var input = [people_homes, deaths, person_roles, _route_cache_cards(cards, answers, strict_reports, has_changeling, ids), route_knowledge, strict_reports, has_changeling,
 		summon_reach(view)]  # the Confessor's summons opens three-block routes (#914)
-	var key = hash(input)
-	if route_cache.has(key) and route_cache[key].input == input:
-		return route_cache[key].result
+	var key: String = SolverBackend.cache_key(input)
+	if route_cache.has(key):
+		var hit: Dictionary = route_cache[key]
+		SolverBackend.lru_touch(route_cache, key, hit)
+		return hit
 	var result: Dictionary = _routes_cs(view, cards, answers, knowledge, strict_reports)
 	if route_cache.size() >= 4096:
 		SolverBackend.evict_half(route_cache)
-	route_cache[key] = {"input": input.duplicate(true), "result": result}
+	route_cache[key] = result
 	return result
 
 static func _routes_cs(view: Dictionary, cards: Array, answers: Dictionary, knowledge: Dictionary, strict_reports: bool) -> Dictionary:

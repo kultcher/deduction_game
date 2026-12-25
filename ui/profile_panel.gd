@@ -19,6 +19,7 @@ const UITheme = preload("res://ui/theme.gd")
 const Formatter = preload("res://ui/text_formatter.gd")
 const Renderer = preload("res://ui/rich_text_renderer.gd")
 const FormattedTextLabel = preload("res://ui/formatted_text_label.gd")
+const TermDefs = preload("res://ui/term_defs.gd")
 
 const TABS = ["About", "Their claims", "About them"]
 const EMPTY_PROMPT = "Choose someone"   # the name list, before anyone is chosen
@@ -95,7 +96,9 @@ func build() -> void:
 	info.add_theme_constant_override("separation", 2)
 	hb.add_child(info)
 	name_label = Label.new()
-	UITheme.set_headline(name_label, 22 if compact else 26)   # Michael, Nov 29
+	# Pirata One, two steps under the other headlines: at the old sizes it was the loudest thing on
+	# the parchment (Limner; Michael, Dec 19). Was 22 / 26 (Michael, Nov 29).
+	UITheme.set_headline(name_label, 20 if compact else 24)
 	info.add_child(name_label)
 	sub_label = Label.new()
 	sub_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -179,6 +182,7 @@ func build() -> void:
 		var k = i
 		var b = Button.new()
 		b.text = TABS[i]
+		b.tooltip_text = ["", TermDefs.TIPS.tab_claims, TermDefs.TIPS.tab_about_them][i]
 		b.toggle_mode = true
 		b.add_theme_font_size_override("font_size", 15)
 		b.pressed.connect(func():
@@ -211,6 +215,7 @@ func build() -> void:
 	pv.add_child(bars)
 	body = FormattedTextLabel.new()
 	body.card_links_require_modifier = true
+	body.card_link_tip = TermDefs.TIPS.profile_card_link
 	body.connect("manual_requested", manual_requested.emit)
 	body.bbcode_enabled = true
 	body.hint_underlined = false
@@ -283,8 +288,14 @@ func setup(game, st) -> void:
 		person_opt.add_item(n.name)
 		person_opt.set_item_metadata(person_opt.item_count - 1, n.id)
 		person_opt.set_item_icon(person_opt.item_count - 1, _swatch(C.npc_color(n.id)))
-	# Nobody is chosen at the start of a case: the pane waits for a click (Nov 29).
-	person_opt.select(-1)
+	# The first person in town is chosen at the start of a case (Michael, Dec 20, undoing
+	# Nov 29's empty pane), the first living one if the first has died.
+	var first: int = 0
+	for i in range(g.w.npcs.size()):
+		if g.w.npcs[i].alive:
+			first = i
+			break
+	person_opt.select(first if person_opt.item_count > 0 else -1)
 	_setting = false
 	refresh()
 
@@ -497,7 +508,8 @@ func _render_entries(cards: Array, id: String) -> void:
 		if not cb.is_empty():
 			heard.append("also seen by " + ", ".join(PackedStringArray(cb.map(func(x): return "you" if x == "player" else (g.w.by_id[x].name if g.w.by_id.has(x) else x)))))
 		var opacity = UITheme.HIDDEN_CARD_ALPHA if c.get("hidden", false) else 1.0
-		_append_profile("\n%s " % CardModel.time_label(t), {"base_color": Color("8a7a5a"), "opacity": opacity})
+		# One bullet per entry, so each card reads as its own item (playtest 73956; Michael, Dec 21).
+		_append_profile("\n• %s " % CardModel.time_label(t), {"base_color": Color("8a7a5a"), "opacity": opacity})
 		body.push_meta("card:%d" % c["n"])
 		_append_profile("#%d %s" % [c["n"], c.get("text", "")], {"base_color": Color("7a1f1a") if c.get("kind", "") == "deduction" else UITheme.color("ink"),
 			"opacity": opacity, "role_context": c.get("kind", "") == "claim"}, c["n"])

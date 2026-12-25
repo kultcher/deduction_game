@@ -22,7 +22,8 @@ func _init() -> void:
 
 ## The Red Herring is the Storyteller's choice (Phase 2). Leaning evil, it prefers, in order
 ## (Michael, Dec 6): a night-walker (a walking gift or the Unrequited), an ongoing gift or the
-## Ill-Omened, a first-night gift; the Martyr almost never. Otherwise drawn evenly.
+## Ill-Omened, a first-night gift; the Martyr almost never. Leaning good, a weighted draw against
+## the strongest gifts (Michael, Dec 22; red_herring_good_weight). Otherwise drawn evenly.
 func setup_world(w, holder) -> void:
 	# With the Storyteller active, it chooses once the deal is done (the Burden placed):
 	# Storyteller.after_deal -> choose_red_herring (Codex on #799). A Seer made after the deal
@@ -40,7 +41,7 @@ func setup_world(w, holder) -> void:
 func choose_red_herring(w, holder) -> void:
 	var cands = w.npcs.filter(func(m): return m != holder and not m.is_evil())
 	var pick = w.storyteller.choose(w, "seer_red_herring", cands, func(m): return red_herring_value(m),
-		{"for": holder.id}, true)
+		{"for": holder.id}, true, false, Callable(), func(m): return red_herring_good_weight(m))
 	holder.red_herring = pick.id
 
 
@@ -56,6 +57,25 @@ static func red_herring_value(m) -> float:
 	if rd != null and rd.first_night:
 		return 1.0
 	return 0.0
+
+
+## How likely `m` is to be the Red Herring when the Storyteller leans good, against the others
+## (Michael, Dec 22; Tuning.Storyteller.RED_HERRING_GOOD_WEIGHTS). It replaced "whoever helps evil
+## least", which was the Martyr every time one was in town, and so a giveaway. Someone the Unrequited
+## or Ill-Omened burden makes useful to evil is never better than middling, whatever their gift.
+static func red_herring_good_weight(m) -> float:
+	var weights: Dictionary = Tuning.Storyteller.RED_HERRING_GOOD_WEIGHTS
+	var role: String = str(m.role)
+	if role == "martyr":
+		return float(weights["martyr"])
+	var worth: float = load("res://sim/evil.gd").public_claim_value(role, 1)
+	if worth >= Tuning.Evil.KILL_INFO_CLAIM + Tuning.Evil.KILL_IDENTIFIER_BONUS:
+		return float(weights["strong"])
+	var rd = content().role_def(role)
+	if rd != null and rd.kind == "info" and not rd.night_walk and worth < Tuning.Evil.KILL_INFO_CLAIM \
+			and not (str(m.secret_mod) in ["unrequited", "ill_omened"]):
+		return float(weights["soft"])
+	return float(weights["middle"])
 
 
 ## A "yes" the Seer doubts doesn't mean a turned gift: the Red Herring is part of the gift, so every
@@ -86,8 +106,8 @@ func on_reading_heard(listener, source, entry: Dictionary, fresh: bool) -> void:
 	if d.get("yes", true):
 		return
 	for i in d.get("pair", []):
-		if i != listener.id:
-			listener.cleared[i] = true
+		if i != listener.id and not listener.cleared.has(i):
+			listener.cleared[i] = "demon"  # only not the Demon: see MindMeeting.own_clear_relief
 
 
 func try_reading_defence(_w, d, src, src_id: String, rd: Dictionary, mind, workshop_ledger) -> Dictionary:
@@ -96,7 +116,9 @@ func try_reading_defence(_w, d, src, src_id: String, rd: Dictionary, mind, works
 		return {
 			"handled": true,
 			"move": "red_herring",
-			"line": mind.say_voiced(d, "defence_red_herring", "%s keeps finding me because I'm the one the Seer always misreads. Look at who else they named." % src.name, {"source": src.name}),
+			# One lane: the move says the Seer is misled, so the line doesn't also point at the
+			# others named (Michael, Dec 21; playtest 73956).
+			"line": mind.say_voiced(d, "defence_red_herring", "%s keeps finding me because I'm the one soul the Seer always misreads: the Red Herring." % src.name, {"source": src.name}),
 			"hearing_scale": absf(float(Tuning.Roles.SEER.red_herring_defence_eff)),
 			"scope": {"type": "challenge", "mode": "misled", "reading": workshop_ledger.reading(src_id, rd).id},
 		}
@@ -320,6 +342,12 @@ func generate_reading(w, n, _ctx: Dictionary, mind) -> Dictionary:
 		else:
 			wrong = w.chance(0.5)
 		reported_yes = (not yes) if wrong else yes
+		# No broken reading clears evil's Demon frame (Michael, Dec 12): with it in the pair, a
+		# broken Seer reads "Yes", which may be the truth (the fallback, as the Dowser's A1).
+		if st != null and st.is_active() and not reported_yes:
+			var df: String = load("res://sim/evil_frames.gd").frame(w, "demon")
+			if df != "" and df in pair:
+				reported_yes = true
 		if reported_yes != yes and st != null:
 			st.note_reading(w, st.broken_cause(n), n, pair, "yes" if reported_yes else "no", "yes" if yes else "no")
 	elif herring_hit and not true_yes and st != null:
@@ -359,7 +387,7 @@ func generate_bluff_reading(w, n, _plan: Dictionary, s: String, mate, asked: Arr
 			pair.append(w.pick(fill))
 		yes = s in pair
 		why = "looked where asked; %s" % ["framed evil's scapegoat" if yes else "made up a reading that harmed nobody"]
-	elif w.by_id[s].alive and (w.day % 2 == 1 or w.day == 0 or late) and not others_s.is_empty():
+	elif s != "" and w.by_id[s].alive and (w.day % 2 == 1 or w.day == 0 or late) and not others_s.is_empty():
 		pair = [s, w.pick(others_s)]
 		yes = true
 		why = "said %s, evil's scapegoat, read as the Demon" % s

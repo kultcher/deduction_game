@@ -17,6 +17,7 @@ const Mind = preload("res://sim/mind.gd")
 const Deduction = preload("res://sim/deduction.gd")
 const Evil = preload("res://sim/evil.gd")
 const CaseMetrics = preload("res://game/case_metrics.gd")
+const RevealFrames = preload("res://game/reveal_frames.gd")
 
 
 static func _intro(g) -> void:
@@ -253,6 +254,7 @@ static func _board(g, filter: String) -> String:
 
 
 static func _ending(g) -> void:
+	g.influence.snapshot(g.w, "final")
 	g._headline("ending", "Victory" if g.w.winner == "good" else "Defeat", g.w.end_reason)
 	var frozen: Dictionary = g.prediction_snapshots[-1] if not g.prediction_snapshots.is_empty() else {}
 	g.case_summary = CaseMetrics.summarize(g.w, frozen, g.prediction_spoiled, g.board, g.prediction_snapshots)
@@ -288,8 +290,15 @@ static func _grimoire(g) -> String:
 			extra.append("turned evil by the Revenant on day %d%s" % [tday, "" if n.turned else ", freed when the totem burned"])
 		if n.is_evil() and not n.turned and g.w.evil_plan.get("bluffs", {}).has(n.id):
 			extra.append("bluffed %s" % C.role_name(g.w.evil_plan["bluffs"][n.id]))
-		if n.id == g.w.evil_plan.get("scapegoat", ""):
-			extra.append("evil's scapegoat")
+		# Evil's frames, day by day, and the Changeling's faces by night (Michael, Dec 12; these
+		# replace "evil's scapegoat" and "evil's demon frame").
+		var framed: String = RevealFrames.grimoire_line(g.w, n.id)
+		if framed != "":
+			extra.append(framed)
+		if n.role == "changeling":
+			var worn: String = RevealFrames.faces_grimoire_line(g.w)
+			if worn != "":
+				extra.append(worn)
 		if not n.secret.is_empty():
 			extra.append("secret: " + n.secret["text"])
 		if n.secret_mod != "":
@@ -306,8 +315,20 @@ static func _grimoire(g) -> String:
 		out.append("  %-12s %-11s %-5s %s" % [n.name, role_label, n.alignment.to_upper(), "; ".join(extra)])
 		out.append("  %-12s traits: %s; rapport %.2f, credibility %.2f" % ["", ", ".join(traits), n.trust, n.credibility])
 	out.append("Demon temperament: %s." % g.w.evil_plan["mood"])
+	out.append_array(_dark_nights(g.w))
 	out.append("Type 'grimoire lies' to see every lie and false reading with its reason, or 'grimoire talk' for who told whom what.")
 	return "\n".join(out)
+
+
+## The nights the Vindictus hid everyone, and why. Told only once the case is over: nothing in play may hint at one
+## (Michael, Dec 24).
+static func _dark_nights(w) -> PackedStringArray:
+	var out = PackedStringArray()
+	for night in w.dark_nights:
+		var dark: Dictionary = w.dark_nights[night]
+		var why: String = "%s, who was Marked, had been hanged that day and seemed a Minion" if dark.marked else "%s, a Minion, had been hanged that day"
+		out.append("Night %d: %s, so the Vindictus hid the whole town. Nobody could be seen out." % [int(night), why % w.by_id[dark.hanged].name])
+	return out
 
 
 ## Hindsight: every piece of information NPCs passed to each other, and the evil team's
@@ -609,6 +630,10 @@ static func named_in(g, id: String) -> Array:
 					out.append("learned upon death to be the %s (#%d: %s's Executor reading, day %d)" % [C.role_name(str(d.get("role", ""))), c["n"], src, c.get("day", 1)])
 				else:
 					out.append("named as Executor charge (#%d: %s's Executor reading, night 0)" % [c["n"], src])
+			continue
+		if role_id == "gainsayer":
+			if str(d.get("person", "")) == id:
+				out.append("not the Demon (#%d: %s's Gainsayer reading, night 0)" % [c["n"], src])
 			continue
 		if role_id == "registrar":
 			if str(d.get("target", "")) == id:

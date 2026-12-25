@@ -36,7 +36,7 @@ static func evaluate(w, n, ded: Dictionary, board: Array, scale: float, speak: b
 	var audience = "player" if scale >= 1.0 else "town"
 	var delivery_memory: Dictionary = n.dialogue_memory if speak and not n.silenced else n.dialogue_memory.duplicate(true)
 	if n.is_evil():
-		return _evil(w, n, ded, board, scale, c, target, facts, key, times, audience, delivery_memory, trace_id)
+		return _evil(w, n, ded, board, scale, c, target, facts, key, times, audience, delivery_memory, trace_id, speak)
 	if w.workshop_present.is_valid():
 		var interpreted: Dictionary = w.workshop_present.call(n, ded, [], "deduction", "private" if scale >= 1.0 else ("nomination" if scale <= 0.5 else "meeting"), speak)
 		if not interpreted.is_empty():
@@ -49,37 +49,58 @@ static func evaluate(w, n, ded: Dictionary, board: Array, scale: float, speak: b
 # ---------------------------------------------------------------- evil listeners
 
 static func _evil(w, n, ded: Dictionary, board: Array, scale: float, c: Dictionary, target, facts: Array,
-		key: String, times: int, audience: String, delivery_memory: Dictionary, trace_id: int) -> Dictionary:
+		key: String, times: int, audience: String, delivery_memory: Dictionary, trace_id: int, speak: bool = true) -> Dictionary:
 	var lines: Array = []
 	var workshop_covered = false
 	if target != null and target.is_evil() and c["type"] in ACCUSING:
 		Evil.add_intel(w, n, "player_suspects", target.id, 0.0, "the Demonologist argues: %s" % Deduction.conclusion_text(w, c))
 	w.dlog.add("argument", n.id, c.get("a", ""), {"conclusion": c, "evil": true}, "Evil hears the argument: %s" % ded["text"])
-	var seen = false
-	for k in n.heard:
-		if k != key and k.begins_with("ded:%s|" % Deduction.conclusion_key(c)):
-			seen = true
-	var mask = _evil_mask(w, n, c, times, seen)
+	var ask := func(): return Mind.shadow_eval(w, n, func(sh): return evaluate(w, sh, ded, board, scale, false))
+	# A case put again: the answer it chose last time, while its good self still thinks what it did then, or has come round
+	# to that answer. Otherwise, or if it never answered as evil (the curse turned it since), it chooses afresh, as for a
+	# new case. So its good self is asked first (the stand-in reviews of #1410).
+	var sr = ask.call() if times > 0 and C.SHADOW_SELF else null
+	var before: Dictionary = n.dialogue_memory.get("case_answers", {}).get(key, {}) if times > 0 else {}
+	if not before.is_empty() and not (str(sr.dialogue.get("stance", "")) if target != n and sr != null and sr.has("dialogue") else "") in [str(before.mine), str(before.stance)]:
+		before = {}
+	var mask = _evil_mask(w, n, c, _agreed_before(n, c), before)
 	var approved = descriptor(w, c, facts, mask.get("stance", "partial"))
 	var cover_stance: String = ""
 	approved["special"] = mask.get("special", "")
 	approved["already"] = mask.get("already", false)
 	if approved["stance"] != "accept" and approved["special"] == "":
 		_evil_reason(w, n, c, ded, approved)
+	var masked_answer: Dictionary = approved.duplicate(true)
+	var causes: Dictionary = {}   # what in the case could have moved its good self, each way
+	var mine_answer: Dictionary = {}
 	# Shadow self (step 2): answer as their good self would, unless breaking cover is
 	# worth it. Arguments about themselves keep the mask ("it's about me").
 	if C.SHADOW_SELF:
-		var sr = Mind.shadow_eval(w, n, func(sh): return evaluate(w, sh, ded, board, scale, false))
+		if times == 0:
+			sr = ask.call()
 		# Refused for their good self (a listener-specific exit): refuse too, as a good
 		# listener would, rather than answer through the mask (Michael, Nov 20: no fallback).
 		if sr != null and sr.get("blocked", false):
 			return {"blocked": true, "lines": sr.get("lines", []), "facts": [], "agreement": 0.0}
 		workshop_covered = sr != null and sr.get("workshop", false)
+		causes = sr.get("causes", {}) if sr != null else {}
+		if times > 0 and causes.has("held"):   # a case put again: what it already counted for (ReplyReason.held)
+			causes = causes.duplicate()
+			for way in ["up", "down"]:
+				if causes[way].is_empty():
+					causes[way] = causes.held[way]
+		if target == n and workshop_covered and sr["dialogue"].get("same_again", false):
+			# Told the same thing about itself again: "same as before", as a good soul says, not the
+			# denial word for word (playtest 38229, finding 1).
+			approved["voiced_text"] = sr["dialogue"]["voiced_text"]
 		if target != n and sr != null and sr.has("dialogue"):
 			var mine: Dictionary = sr["dialogue"]
+			mine_answer = mine
 			cover_stance = str(mine.get("stance", ""))
 			if mine.get("stance", "") == approved["stance"]:
 				approved = mine.duplicate(true)
+			elif not before.is_empty():
+				pass   # nothing has changed for its good self: it stands by the answer it gave
 			else:
 				var rank = {"reject": 0, "partial": 1, "accept": 2}
 				var dev = absf(rank.get(mine["stance"], 1) - rank.get(approved["stance"], 1)) / 2.0
@@ -93,19 +114,65 @@ static func _evil(w, n, ded: Dictionary, board: Array, scale: float, c: Dictiona
 		for field in ["stance", "special", "reason", "alternative", "source", "preferred"]:
 			if prior.has(field):
 				approved[field] = prior[field]
+	var forced: String = ""   # the answer what it has said aloud leaves it: "own", or "half" when none of its own fits
+	var said: String = Evil.said_side(w, n, c.get("a", "")) if audience == "town" else ""
+	if said != "" and _side_of(c, str(approved["stance"])) not in ["", said]:
+		# It has taken the other side aloud at this meeting: whichever of its two answers agrees with that
+		# is the one it gives. When neither does, the case has changed its mind, and the answer says so
+		# (Michael, Dec 22; playtest 32927). Checked after a repeated case takes up its earlier answer, which
+		# may be from before it took this side (Bailiff on #1268).
+		var fits: Dictionary = _answer_that_fits(c, said, [mine_answer, masked_answer])
+		forced = "own" if not fits.is_empty() else ""
+		if fits.is_empty() and times > 0:
+			# A case it accepted, spoke against since, and hears again: nothing in it is new, so it half-agrees rather
+			# than turn back to the answer it has gone against (Bailiff on #1268).
+			fits = descriptor(w, c, facts, "partial")
+			fits["special"] = ""
+			fits["already"] = false
+			_evil_reason(w, n, c, ded, fits)
+			forced = "half"
+		if not fits.is_empty():
+			approved = fits.duplicate(true)
+			if times > 0 and bool(mine_answer.get("same_again", false)):
+				approved.erase("voiced_text")   # "the same as before", which it isn't
+			w.dlog.think(n.id, "argument", "Evil: has already spoken %s %s at this meeting, and answers to match." % [said, c.get("a", "")],
+				{"use": "said_" + said, "target": c.get("a", "")})
+	if audience == "town" and speak and not n.silenced:
+		Evil.note_said(w, n, c.get("a", ""), _side_of(c, str(approved["stance"])))
+	if speak and not n.silenced and str(c.get("a", "")) == n.id and Deduction.spoken_type(c) in ["turned", "secret_mod", "inconsistent"]:
+		# It says of itself what a good soul in its place would (Presentations.about_self_key).
+		w.dlog.think(n.id, "lie", ("Denies having turned, though the curse turned it." if n.turned and c["type"] == "turned"
+			else "Answers a claim about itself as a good soul would."), {"lie": true, "why": "an answer only evil gives would show what it is", "claim": c["type"]})
+	if approved.get("voiced_text", "") == mine_answer.get("voiced_text", "-") and hides_what_it_knew(w, n, str(c.get("a", "")), causes):
+		approved["voiced_text"] = causes.unexplained
+		approved["voiced_reason"] = false
 	if not n.silenced:
 		if workshop_covered:
 			if approved.has("voiced_text"):
 				var v_shadow: String = Mind.Dialogue.apply_tics(n.id, str(approved["voiced_text"]), delivery_memory)
 				lines.append({"speaker": n.id, "name": n.name, "text": v_shadow, "statement": str(approved.get("special", v_shadow)),
 					# The good shadow's reply kind, so the answer bundles like a good listener's (Codex, #373).
-					"reply_key": str(approved.get("voiced_reply_key", "")), "reply_named": approved.get("voiced_named", [])})
+					"reply_key": str(approved.get("voiced_reply_key", "")), "reply_named": approved.get("voiced_named", []), "vote_reply": str(approved.get("voiced_vote", "")),
+					"gave_reason": bool(approved.get("voiced_reason", false))})
 			else:
+				# "Same as before" only when its good self would say so: a good listener answers a later day's
+				# repeat on its merits (Michael, Nov 20; Beadle, Dec 24).
 				var canon_ev: String = Mind.Dialogue.decision(n.id, approved, audience, delivery_memory.duplicate(true))["text"]
-				lines.append(Presentations.render_evil_override(w, n, c, str(approved.get("stance", "partial")), bool(approved.get("already", false)), times > 0 and delivery_memory.get("decisions", {}).has(JSON.stringify([audience, Deduction.conclusion_key(c)])), audience, canon_ev, delivery_memory))
+				lines.append(Presentations.render_evil_override(w, n, Presentations.with_cause(c, ded.get("workshop_case", {})), str(approved.get("stance", "partial")), bool(approved.get("already", false)), forced == "" and bool(mine_answer.get("same_again", false)), audience, canon_ev, delivery_memory, causes))
 		else:
 			lines.append(line(n, approved, audience, delivery_memory))
-	w.dlog.add("argument_stance", n.id, c.get("a", ""), {"key": Deduction.conclusion_key(c), "stance": approved["stance"], "evil": true, "repeat": times > 0})
+	# What it stands by is the answer it chose, kept while it repeats it. A half-agreement it was only left with by what it
+	# had said aloud lasts for that meeting, as what it said does (Evil.said_side). One of its own two answers, chosen afresh
+	# to match what it had said, is kept: it stands by that at the next meeting too.
+	var answers: Dictionary = n.dialogue_memory.get("case_answers", {})
+	if before.is_empty() and forced != "half":
+		answers[key] = {"stance": str(approved["stance"]), "special": "" if approved.has("voiced_text") else str(approved.get("special", "")), "mine": cover_stance}
+	n.dialogue_memory["case_answers"] = answers
+	# `reply_key`: the voiced reply's key when it is the good shadow's, for the sweep's "lost the
+	# thread" count (Michael, Dec 20). Log only.
+	var reply_key: String = str(approved.get("voiced_reply_key", "")) if workshop_covered and approved.has("voiced_text") else ""
+	w.dlog.add("argument_stance", n.id, c.get("a", ""), {"key": Deduction.conclusion_key(c), "stance": approved["stance"], "evil": true, "repeat": times > 0, "reply_key": reply_key,
+		"override": workshop_covered and not approved.has("voiced_text"), "gave_reason": not lines.is_empty() and bool(lines[-1].get("gave_reason", false))})
 	w.dlog.decision(n.id, "argument", "outcome", approved, {"route": "evil_mask",
 		"agreement": 0.0, "updates_real_beliefs": false, "repeat_count": times}, c.get("a", ""), trace_id)
 	# "masked": what they said isn't what their good cover would say, so the cover's beliefs
@@ -113,6 +180,26 @@ static func _evil(w, n, ded: Dictionary, board: Array, scale: float, c: Dictiona
 	return {"lines": lines, "agreement": 0.0, "repeated": times > 0, "dialogue": approved, "workshop": workshop_covered,
 		"masked": str(approved["stance"]) != cover_stance}
 
+
+## The side of the case's subject an answer takes aloud: "for", "against", or "" when it takes neither.
+static func _side_of(c: Dictionary, stance: String) -> String:
+	var points: String = "against" if c["type"] in ["evil", "demon", "lied", "notrole", "suspicious"] else "for" if c["type"] in ["good", "notdemon", "truthful"] else ""
+	if points == "" or stance not in ["accept", "reject"]:
+		return ""
+	return points if stance == "accept" else ("for" if points == "against" else "against")
+
+## Whether evil drops its good self's "something I already knew" from an answer about `subject`. About a teammate, what
+## the good self knew can be a sighting of them that evil keeps back when asked (MindAnswers), so the hint would lead
+## to nothing (Beadle, Dec 24). The good self doesn't know its team, so it's settled here, where evil takes its answer.
+static func hides_what_it_knew(w, n, subject: String, causes: Dictionary) -> bool:
+	return causes.has("unexplained") and subject != n.id and Evil.is_teammate(w, n, subject)
+
+## The first of these answers that doesn't speak against the side already taken aloud, or {}.
+static func _answer_that_fits(c: Dictionary, said: String, answers: Array) -> Dictionary:
+	for a in answers:
+		if not a.is_empty() and _side_of(c, str(a["stance"])) in ["", said]:
+			return a
+	return {}
 
 ## An evil listener's stated reason for not being convinced, drawn from the same kinds of
 ## reason good listeners give (another explanation, shaky evidence, a likelier suspect),
@@ -129,7 +216,7 @@ static func _evil_reason(w, n, c: Dictionary, ded: Dictionary, approved: Diction
 		approved["reason"] = "quality"
 	else:
 		approved["reason"] = "weak"
-	var sg = w.by_id.get(w.evil_plan.get("scapegoat", ""))
+	var sg = w.by_id.get(Evil.EvilFrames.push_target(w, false, n.id))
 	if c["type"] in ["evil", "demon"] and sg != null and sg.alive and sg.id != c.get("a", "") and sg != n and (h / 16) % 2 == 0:
 		approved["preferred"] = sg.name
 
@@ -143,18 +230,26 @@ static func _evil_argument_stakes(w, n, c: Dictionary, target) -> float:
 	if target.is_evil():
 		var v = Evil.teammate_value(w, target.id)
 		return v * (0.3 + Evil.public_heat(w, target)) if accusing else 0.4 * v
-	var sg = target.id == w.evil_plan.get("scapegoat", "")
+	var sg = Evil.EvilFrames.is_frame(w, target.id)
 	if accusing:
 		return 0.25 + (0.35 if sg else 0.0)
 	return 0.3 + (0.2 if Evil.intel_threat(n, target.id) > 0.0 else 0.0)
 
 
+## Whether evil has agreed to a case for this before, on whatever evidence: only then is it "already convinced" (the
+## stand-in review of #1410; it used to be any it had heard).
+static func _agreed_before(n, c: Dictionary) -> bool:
+	var answers: Dictionary = n.dialogue_memory.get("case_answers", {})
+	return answers.keys().any(func(k): return str(k).begins_with("ded:%s|" % Deduction.conclusion_key(c)) and str(answers[k].stance) == "accept")
+
 ## An evil listener's reply: drawn from the same lines a good listener uses, according to
 ## what serves evil, so the wording carries no alignment tell.
-static func _evil_mask(w, n, c: Dictionary, times: int, seen: bool) -> Dictionary:
+## A case put again gets the answer it gave before (`before`): it used to half-agree every time, whatever it had said,
+## and even to a case against itself (Quill and Beadle, Dec 24).
+static func _evil_mask(w, n, c: Dictionary, agreed: bool, before: Dictionary = {}) -> Dictionary:
 	# Same branch order and RNG draws as the original mask; only its output is structured.
-	if times > 0:
-		return {"stance": "partial"}
+	if not before.is_empty():
+		return {"stance": str(before.stance), "special": str(before.special)}
 	var target = w.by_id.get(c.get("a", ""))
 	var accusing = c["type"] in ACCUSING
 	var serves = 0.5
@@ -168,8 +263,8 @@ static func _evil_mask(w, n, c: Dictionary, times: int, seen: bool) -> Dictionar
 			serves = 0.1 if accusing else 0.9
 		else:
 			serves = 0.85 if accusing else 0.3
-	var r = w.rng.randf()
-	if serves >= 0.7 and seen:
+	var r = w.decision_draw(n, "evil_town_case", str(c.get("a", "")))
+	if serves >= 0.7 and agreed:
 		return {"stance": "accept", "already": true}
 	if serves >= 0.7 and r < 0.65:
 		return {"stance": "accept"}

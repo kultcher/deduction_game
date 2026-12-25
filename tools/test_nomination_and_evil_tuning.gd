@@ -31,12 +31,40 @@ func _init() -> void:
 	_test_baseline_slope_and_confidence_scaling()
 	_test_failed_vote_cooloff_pivot_and_endgame_taper()
 	_test_evil_scapegoat_readiness_and_cooloff()
+	_test_seer_no_doesnt_hold_back()
 	if fails == 0:
 		print("test_nomination_and_evil_tuning: ALL %d CHECKS PASSED" % checks)
 		quit(0)
 	else:
 		printerr("test_nomination_and_evil_tuning: %d/%d FAILED" % [fails, checks])
 		quit(1)
+
+## A Seer's own "no" rules out only the Demon, so it doesn't hold its nomination back (Michael, Dec 22). A
+## Registrar's match says the person is good, and still does. The suspicion is set directly.
+func _test_seer_no_doesnt_hold_back() -> void:
+	var g = _game(2601, 7)
+	var w = g.w
+	var n = w.living_good()[0]
+	var target = w.living_good()[1]
+	var other = w.living_good()[2]
+	w.day = 1
+	w.meeting = {"block": "", "nominated": []}
+	n.traits["confidence"] = 0.5
+	C.role_def("seer").on_reading_heard(n, n, {"role": "seer", "day": 1, "data": {"pair": [target.id, other.id], "yes": false}}, true)
+	_check(n.cleared.has(target.id), "a Seer's own no still marks them, for whom it looks at next")
+	n.suspicion[target.id] = Tuning.Meeting.NOMINATION_BASE + 0.05
+	var nom = Mind._good_nomination(w, n, w.meeting, "")
+	_check(nom != null and nom["nominee"] == target.id, "a Seer nominates someone its no named, if it suspects them enough")
+	# Injected: one soul never holds both gifts. It's here to check that the stronger mark wins, whichever
+	# comes first.
+	C.role_def("registrar").on_reading_heard(n, n, {"role": "registrar", "day": 1, "data": {"target": target.id, "roles": ["clerk", "dowser", "warden"], "yes": true}}, true)
+	_check(Mind._good_nomination(w, n, w.meeting, "") == null, "a Registrar's match still holds it back")
+	C.role_def("seer").on_reading_heard(n, n, {"role": "seer", "day": 2, "data": {"pair": [target.id, other.id], "yes": false}}, true)
+	_check(Mind._good_nomination(w, n, w.meeting, "") == null, "and a later no doesn't undo that")
+	# The match dropped from its log, the "no" left: what remains says less (MindShadow._shadow_unclear).
+	n.info_log = [{"role": "seer", "day": 2, "data": {"pair": [target.id, other.id], "yes": false}}]
+	preload("res://sim/mind_shadow.gd")._shadow_unclear(w, n, {"role": "registrar", "day": 1, "data": {"target": target.id, "roles": ["clerk", "dowser", "warden"], "yes": true}})
+	_check(str(n.cleared.get(target.id, "")) == "demon", "with only the no left, they're cleared of being the Demon alone")
 
 func _test_baseline_slope_and_confidence_scaling() -> void:
 	var g = _game(2601, 7)
@@ -46,13 +74,16 @@ func _test_baseline_slope_and_confidence_scaling() -> void:
 	w.day = 1
 	w.meeting = {"block": "", "nominated": []}
 	n.traits["confidence"] = 0.5
-	# Day 1 at 0.5 confidence and 0 dead -> threshold = 0.65 - 0.05 = 0.60
-	n.suspicion[target.id] = 0.58
-	_check(Mind._good_nomination(w, n, w.meeting, "") == null, "Day 1 mid-confidence NPC holds fire at 0.58 (< 0.60 threshold)")
-	# Raising confidence to 0.90 lowers threshold by 0.20 * (0.4 * 2.0) = 0.16 -> 0.44!
+	# Day 1 at 0.5 confidence and 0 dead -> threshold = BASE - SLOPE (0.52 since the acting layer
+	# lowered the base to 0.57; Michael, Dec 16). The suspicion sits just under it.
+	var day1_thr: float = Tuning.Meeting.NOMINATION_BASE - Tuning.Meeting.NOMINATION_DAY_SLOPE
+	var held: float = day1_thr - 0.02
+	n.suspicion[target.id] = held
+	_check(Mind._good_nomination(w, n, w.meeting, "") == null, "Day 1 mid-confidence NPC holds fire at %.2f (< %.2f threshold)" % [held, day1_thr])
+	# Raising confidence to 0.90 lowers threshold by 0.20 * (0.4 * 2.0) = 0.16
 	n.traits["confidence"] = 0.90
 	var bold_nom = Mind._good_nomination(w, n, w.meeting, "")
-	_check(bold_nom != null and bold_nom["nominee"] == target.id, "Day 1 high-confidence (0.90) NPC nominates at 0.58 (threshold 0.44)")
+	_check(bold_nom != null and bold_nom["nominee"] == target.id, "Day 1 high-confidence (0.90) NPC nominates at %.2f (threshold %.2f)" % [held, day1_thr - 0.16])
 
 	# Verify threshold_parts sum matches threshold exactly across days
 	n.traits["confidence"] = 0.65

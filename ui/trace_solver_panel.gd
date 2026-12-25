@@ -130,7 +130,7 @@ class SuspectTile extends Control:
 
 
 var g
-var selected_by_night: Dictionary = {} # night_int -> trace_card_id
+var selected_by_night: Dictionary = {} # night_int -> trace_card_id, or the Maniac's two (TraceSolver.MARK)
 var last_evaluation: Dictionary = {}
 var _case_world = null
 
@@ -215,8 +215,8 @@ func _init() -> void:
 
 	commit_btn = Button.new()
 	commit_btn.name = "CommitTraceChain"
-	commit_btn.text = "Commit to Workshop"
-	commit_btn.tooltip_text = "Creates or updates a bundled Trace Chain node on the Case Workshop canvas with these traces and your discovered location receipts."
+	commit_btn.text = "Add to Workshop"
+	commit_btn.tooltip_text = "Put these traces into your case as one card."
 	commit_btn.pressed.connect(_on_commit)
 	footer.add_child(commit_btn)
 
@@ -233,17 +233,18 @@ func set_game(game) -> void:
 
 
 func toggle_trace(night: int, card_id: String) -> void:
-	if selected_by_night.get(night, "") == card_id:
-		selected_by_night.erase(night)
-	else:
-		selected_by_night[night] = card_id
+	selected_by_night = TraceSolver.toggled(selected_by_night, night, card_id, last_evaluation.get("matrix", {}).get("maniac_script", false))
+	refresh()
+
+
+## Marks a hanged person as having been the Maniac, or takes the mark off (Michael, Dec 24).
+func toggle_mark(person: String) -> void:
+	selected_by_night = TraceSolver.marked(selected_by_night, person)
 	refresh()
 
 
 func set_selection(selection_map: Dictionary) -> void:
-	selected_by_night.clear()
-	for k in selection_map:
-		selected_by_night[int(k)] = str(selection_map[k])
+	selected_by_night = selection_map.duplicate(true)   # refresh() tidies it
 	refresh()
 
 
@@ -270,7 +271,7 @@ func refresh() -> void:
 	empty_label.visible = cols.is_empty()
 	matrix_scroll.visible = not cols.is_empty()
 	if not cols.is_empty():
-		matrix_scroll.custom_minimum_size.y = 224.0 if int(matrix.max_rows) >= 2 else 140.0
+		matrix_scroll.custom_minimum_size.y = {1: 140.0, 2: 224.0}.get(int(matrix.max_rows), 312.0)
 	_rebuild_matrix(matrix)
 	_rebuild_suspects(last_evaluation)
 	_update_footer(last_evaluation)
@@ -304,7 +305,7 @@ func _rebuild_matrix(matrix: Dictionary) -> void:
 			if r_idx < col.rows.size():
 				var cell: Dictionary = col.rows[r_idx]
 				var cid: String = str(cell.id)
-				var active: bool = selected_by_night.get(night, "") == cid
+				var active: bool = cid in TraceSolver.lit(selected_by_night, night)
 				var btn = Button.new()
 				btn.toggle_mode = true
 				btn.button_pressed = active
@@ -339,6 +340,9 @@ Places: %s
 				btn.add_theme_stylebox_override("pressed", UITheme.flat(Color("5e4728"), Color("f0cf82"), 2, 6, 6))
 				btn.add_theme_stylebox_override("hover", UITheme.flat(style_bg.lightened(0.08), Color("f0cf82"), 2, 6, 6))
 				btn.add_theme_font_size_override("font_size", 13)
+				# These cells are dark, and the theme's button lettering is ink for its cream plaques: an unlit trace couldn't be read.
+				for state in ["font_color", "font_hover_color", "font_focus_color", "font_pressed_color", "font_hover_pressed_color"]:
+					btn.add_theme_color_override(state, UITheme.color("paper"))
 				var n_capture: int = night
 				var c_capture: String = cid
 				btn.pressed.connect(func(): toggle_trace(n_capture, c_capture))
@@ -412,7 +416,7 @@ func _rebuild_suspects(ev: Dictionary) -> void:
 
 
 func _update_footer(ev: Dictionary) -> void:
-	var sel_count: int = ev.get("selected_traces", []).size()
+	var sel_count: int = ev.get("selected_by_night", {}).keys().filter(func(k): return k is int).size()
 	clear_btn.disabled = sel_count == 0
 	commit_btn.disabled = sel_count == 0
 	if sel_count == 0:

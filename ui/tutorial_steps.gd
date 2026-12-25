@@ -10,7 +10,7 @@ const C = preload("res://sim/content.gd")
 ## Off for the whole tutorial (tutorial_beats.md §1): the ward, Clemency and searching a place.
 ## The daily guess is off too (main.start_tutorial). Command prefixes, then button-label prefixes.
 const OFF_COMMANDS := ["ward", "offer ward", "clemency", "search"]
-const OFF_BUTTONS := ["Ward ", "Keep your word: ward", "Invoke Clemency", "Search here"]
+const OFF_BUTTONS := ["Ward ", "Keep your word: ward", "Invoke Clemency", "Search "]   # "Search <place>" (playtest 35941, U5)
 
 const STEPS = [
 	# ---- Before day 1: the goal, winning and losing, the script ---------------------------
@@ -25,7 +25,7 @@ const STEPS = [
 	# ask on Hollis.
 	{"id": "d1_morning", "spotlight": "map",
 		"allow": ["go agnes", "go hill", "go chapel", "talk agnes"],
-		"buttons": ["Talk to Agnes"], "until": {"talk_with": "agnes"}},
+		"buttons": ["Find Agnes", "Talk to Agnes"], "until": {"talk_with": "agnes"}},   # find, then talk (Michael, Dec 20)
 	{"id": "d1_talk",
 		"allow": ["ask gift"], "forbid": ["bye", "leave", "done"],
 		"buttons": ["Ask about Agnes's gift", "Ask about their readings"],
@@ -44,8 +44,9 @@ const STEPS = [
 	# Afternoon, free (Hollis can be talked to now), but the Town Hall waits for day 2.
 	{"id": "d1_afternoon", "forbid": ["records"], "grey": ["Check the Town Hall"], "until": {"phase": C.EVENING}},
 	# Evening, forced: the tavern's gossip. The tavern is on the Square: only that trip.
-	{"id": "d1_evening", "allow": ["go tavern", "go square", "gossip"],
-		"buttons": ["Listen to the gossip"], "until": {"cmd": "gossip"}},
+	# Every button on the way is live and ringed (playtest 58715).
+	{"id": "d1_evening", "allow": ["go tavern", "go square", "gossip"], "spotlight": "evening_route",
+		"buttons": ["Examine the Square", "Visit the Square", "Travel to the Square", "Listen to the gossip"], "until": {"cmd": "gossip"}},
 	# The meeting: the town's two nominations come first, then the votes (a tie, scripted).
 	{"id": "d1_meeting", "allow": ["wait", "hear", "vote", "guess"],
 		"buttons": ["Let the town speak", "Proceed", "Vote to", "Close the meeting"], "until": {"state": "nomination"}},
@@ -66,7 +67,7 @@ const STEPS = [
 	{"id": "d2_records", "allow": [], "buttons": [], "until": {"ack": true, "reading_closed": true}},
 	# Afternoon, forced: find Hollis at the tavern, and ask about last night first.
 	{"id": "d2_afternoon", "allow": ["go tavern", "go square", "talk hollis"],
-		"buttons": ["Talk to Hollis"], "until": {"talk_with": "hollis"}},
+		"buttons": ["Find Hollis", "Talk to Hollis"], "until": {"talk_with": "hollis"}},   # find, then talk (Michael, Dec 20)
 	{"id": "d2_talk",
 		"allow": ["ask night"], "forbid": ["bye", "leave", "done"],
 		"buttons": ["Ask where they were"],
@@ -125,7 +126,7 @@ const STEPS = [
 		"grey": ["Wave them off"],
 		"until": {"talk_with": "greta"}},
 	{"id": "d3", "checkpoint": true, "reset_when": {"hanged_other_than": ["dorian"], "winner": "evil"},
-		"unlock_commands": ["search"], "unlock_buttons": ["Search here"], "dismiss": true,
+		"unlock_commands": ["search"], "unlock_buttons": ["Search "], "dismiss": true,
 		"until": {"state": "over"}},
 	{"id": "end", "until": {"ack": true}},
 ]
@@ -158,8 +159,8 @@ func prepare_workshop_premise(main) -> void:
 	if pid != "":
 		ed._select_card(pid)
 	if ed.canvas != null:
-		ed.canvas.fit_case(true, ed.canvas.INITIAL_ZOOM, ed.canvas.overlay_width)
-		ed.canvas.call_deferred("fit_case", true, ed.canvas.INITIAL_ZOOM, ed.canvas.overlay_width)
+		ed.canvas.fit_case(true, ed.canvas.INITIAL_ZOOM)
+		ed.canvas.call_deferred("fit_case", true, ed.canvas.INITIAL_ZOOM)
 
 func show_workshop_badge(main) -> void:
 	if main == null or main.get("case_view") == null or main.case_view.workshop == null:

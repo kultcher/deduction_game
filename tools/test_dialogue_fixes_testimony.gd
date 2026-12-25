@@ -13,6 +13,7 @@ const RecentSightings = preload("res://game/recent_sightings.gd")
 const Voices = preload("res://sim/dialogue_voices.gd")
 const Tuning = preload("res://sim/tuning.gd")
 const C = preload("res://sim/content.gd")
+const FixtureSeeds = preload("res://tools/fixture_seeds.gd")
 
 var checks = 0
 var fails = 0
@@ -29,11 +30,13 @@ func _init() -> void:
 	_caught_out_opener()
 	_ask_why_free()
 	_reading_clause()
+	_retold_confessions()
 	_saw_nobody_markers()
 	_public_sighting_subject()
 	_own_standouts()
 	_meeting_echo()
 	_own_sightings_left_out()
+	_minion_spares_demon()
 	print("Playtest 13910 dialogue: %d checks, %d failures" % [checks, fails])
 	quit(1 if fails else 0)
 
@@ -139,6 +142,29 @@ func _reading_clause() -> void:
 	_check(st == "Last night, I learned that a Surveyor was abroad on the Square.", "one time phrase, one full stop: %s" % st)
 	_check(MindMeeting.reading_body("on Chapel Hill I sensed 1 evil..") == "on Chapel Hill I sensed 1 evil", "reading_body strips closing punctuation")
 
+## 6c: a Confessor's reading is kept in their own voice. Passed on, it carries only what was read
+## (playtests 84166, note 2, and 38229, note 3).
+func _retold_confessions() -> void:
+	var w = _game().w
+	var role = load("res://sim/content.gd").role_def("confessor")
+	var nm = func(id: String) -> String: return w.by_id[id].name
+	var who = w.living_good()[0]
+	var bad: Array = []
+	var lines: Array = []
+	for data in [{"target": who.id, "good": true, "loc": "smithy"}, {"forgot": true, "loc": "chapel"}]:
+		for speaker in w.npcs:
+			# Built as the role builds it: its own voiced text beside its data.
+			var e: Dictionary = {"role": "confessor", "day": 1, "data": data, "text": role._spoken_text(data, nm, speaker.id)}
+			var body: String = Social._anonymize_reading_text(w, speaker.id, e) if speaker != who else ""
+			for said in [Social.reading_clause(w, e), body, role.content().role_def("medium").medium_text(w, speaker, {"type": "reading", "entry": e}).get_slice("never told us: ", 1)]:
+				if said == "":
+					continue
+				if not lines.has(said):
+					lines.append(said)
+				if ". " in said or said[0] != said[0].to_lower() or "Disappointingly" in said:
+					bad.append(said)
+	_check(bad.is_empty() and lines.size() == 2, "every speaker's confession is retold the same plain way: %s %s" % [lines, bad.slice(0, 3)])
+
 ## 6b: an alibi that already says "didn't see a soul" isn't followed by "saw nobody".
 func _saw_nobody_markers() -> void:
 	var jory_alibi: Array = Voices.VOICES.get("jory", {}).get("alibi", [])
@@ -177,6 +203,29 @@ func _own_standouts() -> void:
 	pick = Presentations._own_standouts(w, me.id, sharp)
 	_check(pick["demon_id"] == others[0].id and pick["accomplice_id"] == others[1].id, "two clear standouts are named")
 	_check(Presentations._own_standouts(w, me.id, sharp, [others[0].id])["demon_id"] == others[1].id, "the case's own subject is excluded")
+	_check(Presentations._standout_exclusions(w, me.id, "x") == ["x"], "a good listener excludes only the case's subject")
+
+## Michael, Dec 15: in a case reply, a Minion never names its own Demon among its standouts;
+## the Demon may still name its Minions (bussing is fine).
+func _minion_spares_demon() -> void:
+	var found: Dictionary = FixtureSeeds.search_deal(func(g):
+		var w = g.w
+		var minions: Array = w.evil_team().filter(func(m): return m.id != w.demon_id)
+		return {"minion": minions[0]} if not minions.is_empty() and w.by_id.has(w.demon_id) else {}, 10)
+	_check(not found.is_empty(), "a deal with a Minion and a Demon")
+	if found.is_empty():
+		return
+	var w = found.g.w
+	var minion = found.minion
+	var demon = w.by_id[w.demon_id]
+	var excl: Array = Presentations._standout_exclusions(w, minion.id, "x")
+	_check(demon.id in excl and "x" in excl, "a Minion leaves its Demon out (seed %d)" % found.seed)
+	var hot := {}
+	for p in w.living():
+		hot[p.id] = 0.2
+	hot[demon.id] = 0.7
+	_check(Presentations._own_standouts(w, minion.id, hot, excl)["demon_id"] != demon.id, "a Minion never offers its Demon, even as its hottest suspicion")
+	_check(not minion.id in Presentations._standout_exclusions(w, demon.id, "x"), "the Demon may still name its Minion")
 
 ## 15: a reason or "X is lying" already said at this meeting is pointed back to.
 func _meeting_echo() -> void:
@@ -197,7 +246,7 @@ func _own_sightings_left_out() -> void:
 	var w = g.w
 	var speaker = w.living_good()[0]
 	var target = w.living_good()[1]
-	speaker.traits["gossip"] = 1.0
+	speaker.traits.discretion = 0.0
 	speaker.silenced = false
 	w.day = 1
 	w.phase = 2

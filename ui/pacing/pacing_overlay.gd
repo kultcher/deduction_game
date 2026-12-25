@@ -5,14 +5,18 @@
 ## or "Skip", ends the whole sequence: the log already holds every line. Reduced motion has
 ## no shake, flash or spin, and halves the pauses (a small call on Michael's behalf).
 ##
-## The art and motion are Limner's: KillWheel and ExecutionMark (ui/fx/). Without them this
-## falls back to a plain portrait, a drawn X and a named slice, so the flow works either way.
+## The art and motion are Limner's: KillWheel and ExecutionMark (ui/fx/), which tear the
+## portrait like paper (Michael, Dec 20; the old drawn-X fallback is gone with the X).
 extends Control
 
 signal done
 
 const UITheme = preload("res://ui/theme.gd")
+const VNPortraits = preload("res://ui/vn_portraits.gd")
 const C = preload("res://sim/content.gd")
+const KillWheel = preload("res://ui/fx/kill_wheel.gd")
+const ExecutionMark = preload("res://ui/fx/execution_mark.gd")
+const CutsceneSounds = preload("res://ui/pacing/cutscene_sounds.gd")
 
 const CONTINUE = "Continue"
 const SKIP = "Skip"
@@ -38,6 +42,7 @@ var _waiting: bool = false      # waiting on Continue
 var _tweens: Array = []
 var _shake_left: float = 0.0
 var _last_angle: float = NAN    # where the last wheel stopped, for the next spin
+var _sounds                     # the sequence's sounds, cued on its beats (ui/pacing/cutscene_sounds.gd)
 
 ## Opens over `parent` and plays `beats`. Calls `then` when it ends, however it ends.
 static func open(parent: Control, world, beat_list: Array, reduced: bool = false, then: Callable = Callable()) -> Control:
@@ -50,6 +55,7 @@ static func open(parent: Control, world, beat_list: Array, reduced: bool = false
 	parent.add_child(o)
 	if then.is_valid():
 		o.done.connect(then, CONNECT_ONE_SHOT)
+	o._sounds = CutsceneSounds.new(o, beat_list)
 	o._build()
 	o._next()
 	return o
@@ -82,6 +88,7 @@ func _build() -> void:
 	_skip = Button.new()
 	_skip.name = "Skip"
 	_skip.text = SKIP
+	_skip.tooltip_text = preload("res://ui/term_defs.gd").TIPS.cutscene_skip
 	_skip.flat = true
 	_skip.add_theme_color_override("font_color", UITheme.color("muted"))
 	_skip.anchor_left = 0.9
@@ -122,6 +129,8 @@ func _next() -> void:
 		finish()
 		return
 	var b: Dictionary = beats[index]
+	if _sounds != null:
+		_sounds.beat(b)
 	match str(b.get("type", "")):
 		"fade":
 			_tween(_shade, "color:a", float(b.get("to", 1.0)), FADE_SECS)
@@ -172,6 +181,8 @@ func _process(delta: float) -> void:
 		position = Vector2(randf_range(-1, 1), randf_range(-1, 1)) * SHAKE_PX * k
 		if _shake_left <= 0.0:
 			position = Vector2.ZERO
+	if _sounds != null:
+		_sounds.tick(_busy)
 	if index < 0 or index >= beats.size() or _waiting:
 		return
 	if _busy != null:
@@ -203,7 +214,14 @@ func click() -> void:
 		_go_on()
 		return
 	if _busy != null and is_instance_valid(_busy) and _busy.has_method("skip_to_end"):
+		# Its sounds hear the jump to the end before it's let go: the strike still sounds (the
+		# first tick hooks its signals, even on a click in its first frame) and the tears still
+		# due sound as one (Codex on #1136).
+		if _sounds != null:
+			_sounds.tick(_busy)
 		_busy.skip_to_end()
+		if _sounds != null:
+			_sounds.tick(_busy)
 		_busy = null
 		return
 	for t in _tweens:
@@ -248,7 +266,7 @@ func _show_portrait(id: String) -> void:
 	_clear_stage_keep_text()
 	var p = TextureRect.new()
 	p.name = "Portrait"
-	p.texture = UITheme.tex("art/portraits/" + id, 0.5)
+	p.texture = VNPortraits.large(id)   # it fills most of the screen: the small one looked low-res (Michael, Dec 24)
 	p.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	p.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	p.anchor_left = 0.35
@@ -275,42 +293,36 @@ func _show_panel(text: String) -> void:
 	panel.anchor_right = 0.8
 	panel.anchor_top = 0.35
 	panel.anchor_bottom = 0.65
-	var l = Label.new()
-	l.text = text
+	# Names in their own colours: a lookout's result is all names (Michael, Dec 22).
+	var l = RichTextLabel.new()
+	l.bbcode_enabled = true
+	l.text = preload("res://ui/name_colours.gd").bbcode(text)
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	l.add_theme_font_size_override("font_size", 20)
-	l.add_theme_color_override("font_color", UITheme.color("text"))
+	l.scroll_active = false
+	l.fit_content = true
+	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	l.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	l.add_theme_font_size_override("normal_font_size", 20)
+	l.add_theme_color_override("default_color", UITheme.color("text"))
 	panel.add_child(l)
 	_stage.add_child(panel)
 
-## Greys the condemned's portrait and smashes a blue X down (Limner's ExecutionMark).
+## Greys the condemned's portrait and tears it apart (Limner's ExecutionMark). No screen
+## shake: the execution is clean and somber (Michael, Dec 20).
 func _mark() -> void:
 	if _centre == null:
 		_left = 0.0
 		return
-	if ResourceLoader.exists("res://ui/fx/execution_mark.gd"):
-		var m = load("res://ui/fx/execution_mark.gd").play(_centre, reduced_motion)
-		_busy = m
-		if not reduced_motion:
-			_shake(0.5)
-		return
-	# Fallback: grey it and draw the X.
-	_centre.modulate = Color(0.5, 0.5, 0.5)
-	var x = _CrossX.new()
-	x.colour = BLUE_X
-	x.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	_centre.add_child(x)
-	_left = _secs(0.6)
-
-const BLUE_X = Color("5d8fe0")
-const RED_X = Color("d0322e")
+	_busy = ExecutionMark.play(_centre, reduced_motion)
 
 ## One spin of Limner's KillWheel, then the screen shakes on the strike.
 func _wheel(b: Dictionary) -> void:
 	_clear_stage_keep_text()
 	var people: Array = b.get("people", []).duplicate(true)
 	for p in people:
-		p["portrait"] = UITheme.tex("art/portraits/" + str(p.id), 0.5)
+		p["portrait"] = UITheme.tex("art/portraits/" + str(p.id))
+		if str(p.id) == str(b.get("victim", "")):
+			p["large"] = VNPortraits.large(str(p.id))   # their face pops forward as it tears
 	var holder = Control.new()
 	holder.name = "WheelHolder"
 	holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -325,50 +337,23 @@ func _wheel(b: Dictionary) -> void:
 	holder.offset_bottom = side / 2.0
 	_stage.add_child(holder)
 	_centre = holder
-	if ResourceLoader.exists("res://ui/fx/kill_wheel.gd"):
-		var wheel = load("res://ui/fx/kill_wheel.gd").new()
-		wheel.name = "KillWheel"
-		wheel.reduced_motion = reduced_motion
-		wheel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-		holder.add_child(wheel)
-		if bool(b.get("kill", true)) and not reduced_motion:
-			wheel.struck.connect(func(): _shake(1.0))
-		var step: Dictionary = {"people": people, "victim": str(b.get("victim", "")), "kill": bool(b.get("kill", true))}
-		if not is_nan(_last_angle):
-			step["start_angle"] = _last_angle   # a second kill spins on from where the first stopped
-		wheel.play(step)
-		wheel.finished.connect(func():
-			if wheel.has_method("end_angle"):
-				_last_angle = wheel.end_angle())
-		_busy = wheel
-		return
-	# Fallback: the victim's portrait, marked red for a kill.
-	var p = TextureRect.new()
-	p.texture = UITheme.tex("art/portraits/" + str(b.get("victim", "")), 0.5)
-	p.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	p.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	p.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	holder.add_child(p)
-	if bool(b.get("kill", true)):
-		var x = _CrossX.new()
-		x.colour = RED_X
-		x.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-		p.add_child(x)
-	_left = _secs(1.0)
+	var wheel = KillWheel.new()
+	wheel.name = "KillWheel"
+	wheel.reduced_motion = reduced_motion
+	wheel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	holder.add_child(wheel)
+	if bool(b.get("kill", true)) and not reduced_motion:
+		wheel.struck.connect(func(): _shake(1.0))
+	var step: Dictionary = {"people": people, "victim": str(b.get("victim", "")), "kill": bool(b.get("kill", true)),
+		"collapse": bool(b.get("collapse", false))}
+	if not is_nan(_last_angle):
+		step["start_angle"] = _last_angle   # a second kill spins on from where the first stopped
+	wheel.play(step)
+	wheel.finished.connect(func(): _last_angle = wheel.end_angle())
+	_busy = wheel
 
 func _shake(strength: float) -> void:
 	if reduced_motion:
 		return
 	_shake_left = SHAKE_SECS * strength
 
-## A plain X for the fallback, when Limner's components aren't there.
-class _CrossX extends Control:
-	var colour: Color = Color.WHITE
-	func _init() -> void:
-		mouse_filter = Control.MOUSE_FILTER_IGNORE
-	func _draw() -> void:
-		var s: Vector2 = size
-		var m: float = minf(s.x, s.y) * 0.2
-		var wdt: float = maxf(4.0, minf(s.x, s.y) * 0.08)
-		draw_line(Vector2(m, m), s - Vector2(m, m), colour, wdt, true)
-		draw_line(Vector2(s.x - m, m), Vector2(m, s.y - m), colour, wdt, true)

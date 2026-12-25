@@ -1,3 +1,18 @@
+# Limiting NPC narrowing by exclusion: Michael's discussion with Argon
+
+**Status: review and planning only (Michael, Dec 14); on hold from Dec 12.** Lantern leads a review,
+with Beadle, Quill and Herald, alongside Astra's design review
+[npc_reasoning_player_agency_astra.md](npc_reasoning_player_agency_astra.md); they propose
+experiments and a plan, and nothing is built until Michael picks.
+Lantern reviewed Argon's prototype the same day and found it needs rebuilding; the findings and six
+open questions are in the backlog item. Backlog: Priority item 9, "Limit NPC narrowing by exclusion". Below is the
+discussion between Michael ("ME") and Argon, verbatim, including Argon's tool log. Argon's
+prototype is `mock/narrowing-suppression` (`9fdb20ee`, never merges); the sweep results are on
+`sweep-results/run-48426808454` (main) and `sweep-results/run-48426812647` (prototype). Nothing
+here was re-run by Vicar.
+
+---
+
 ME:
 
 So hopping back to that idea about scaling down the weights until something is heard in a case. Can we sim that out a bit, maybe using that last playtest log? Doesn't have to be a perfect recreation, but I just want to get a sense of how much much we would need to cut the weight by for it to matter. I suppose maybe that last playtest case isn't the best since it had such strong clears, but let's start there anyway just to judge the extreme case.

@@ -71,9 +71,9 @@ with the mouse; the typed prompt still works as a fallback.
   handle; **More > Case Workshop** opens it). Double-click or drag board cards onto it;
   drag them back out to remove them. Build a case there: a premise (click its fields to
   choose who and what), linked evidence cards with their answers clicked on the card,
-  challenges (misled, lying, unlikely), and a test-juror strength label (with a "No new
+  challenges (mistaken, lying), and a test-juror strength label (with a "No new
   info" note when the town already has what the case says), then **File case** to get a
-  presentable card. Left-drag on empty canvas to box-select cards, right-drag to pan. See [Building a case](#how-to-play) below.
+  presentable card. Shift+left-drag on empty canvas to box-select cards, left-drag or right-drag to pan. See [Building a case](#how-to-play) below.
 - **Debug** shows what NPCs privately make of things (each card's influence on those who've
   heard it; how the town credits and suspects each person). Turning it on mid-case leaves
   your identification unscored.
@@ -183,7 +183,7 @@ add the Augur, Chronicler, Confessor, Executor, Magistrate, Monitor and Registra
 - **Revenant:** hides a totem somewhere. Hanged with a totem hidden, it turns a good
   yes-voter evil. `search` at the totem's location burns it.
 - **Scion:** becomes the demon if the demon is executed while five or more are alive.
-- **Brute** (experimental, not dealt automatically): hunts and kills in the demon's place
+- **Maniac** (experimental, not dealt automatically, never on a script with the Scion): hunts and kills in the demon's place
   while alive; the demon stays home.
 
 Two kinds of Demon: the **Demon** walks to its victim's home at night; the **Hexer**
@@ -250,7 +250,7 @@ patterns that can tip a close case but never carry one. Tavern rumours can't be 
 
 **Night.** Most people stay home. Evil goes out to act, and so does anyone whose gift
 chooses a place (Night Watch, the Warden at the door it guards, the Medium, the
-Lamplighter) or whose secret takes them out (Lovers, Sleepwalker). Every block is joined to
+Lamplighter) or whose Burden takes them out (the Unrequited's visit; night secrets are abandoned, Michael, Dec 21). Every block is joined to
 every other, so a walker is seen only on their own block (leaving home) or where they went;
 the Lamplighter walks every block. A vigil shows you who leaves home on its block, and no one
 else (not walkers arriving, nor the Lamplighter or Sexton on their tour). The town
@@ -322,9 +322,20 @@ sim/social.gd     NPC-to-NPC exchanges, peer gift talk, agreement trust, confirm
                   tavern (gossip, the town's mood) in social_tavern.gd: one inheritance chain
                   over sim/social_base.gd, so Social's functions are unchanged
 sim/evil.gd       evil team AI: plan, bluffs, scapegoat, kill/poison choice, fabrications
+sim/evil_frames.gd  evil's two frames (who its story names as the Demon and as a Minion) and
+                  which frame each kind of lie goes to; the one place callers ask
+sim/borrowed_face.gd  a witness saying aloud that the Changeling may have worn someone's face
+sim/confront.gd   how someone answers when the player confronts them with a secret
 sim/fabrication_check.gd  whether a fabricated reading would point the town at its teller
 sim/lie_guilt.gd  how sure an NPC is that a claim about itself was a lie, not an honest slip
 sim/presentation_reply.gd  replies to speech the Workshop doesn't judge; evil's mask
+sim/npc_questions.gd, answer_disclosure.gd, player_words.gd
+                  the town asks back: who asks the player what, what the player's answer draws
+                  out of the asker, and the player's words remembered, passed on and cited
+sim/taking_stock.gd  what an NPC makes of the town's hangings, said in private
+sim/fake_truth.gd, value_tally.gd
+                  log-only sweep counters (an evil soul's made-up reading that came out true;
+                  where rapport, credibility and trust come from); nothing reads them back
 sim/dialogue.gd, dialogue_voices.gd, dialogue_decisions.gd, dialogue_presentations.gd
                   dialogue composer: words decided statements in a character's voice
 sim/voices/       one file per character: that voice's lines (dialogue_voices.gd assembles them)
@@ -340,8 +351,17 @@ workshop/         the shared case judge: case_eval.gd (possible worlds), connect
                   by day: the Hexer, the Breathstealer), live_assessment.gd (card adapters),
                   source_doubt.gd, reason_attribution.gd (reasons NPCs cite),
                   reading_confirm.gd (does a reading confirm what the listener knows),
-                  circumstantial.gd (the hub), chronology.gd (curse epochs),
+                  circumstantial.gd (the hub; its panel is
+                  ui/circumstantial_panel.gd over game/circumstantial_set.gd), chronology.gd (curse epochs),
                   canvas_model.gd (the board's case model), solver_backend.gd
+workshop/jury_base.gd, jury_target.gd, jury_consequences.gd
+workshop/reason_attribution_base.gd, _whys.gd, _loo.gd, _scoring.gd
+workshop/shared_ledger_facts.gd, shared_ledger_evaluate.gd
+workshop/live_assessment_validity.gd, live_assessment_cards.gd
+workshop/reasoner_search.gd
+                  the parts of Jury, ReasonAttribution, SharedLedger, LiveAssessment and
+                  Reasoner (#995): each is one inheritance chain under the file that keeps
+                  the class's name, so its functions are unchanged
 workshop/live_activity_base.gd, live_activity_profiles.gd, live_activity_pack.gd,
    live_activity_factors.gd
                   LiveActivity's constants, movement inputs and per-person profiles, the C#
@@ -361,6 +381,13 @@ game/workshop_*.gd, credibility.gd
 game/card_model.gd     card times, views, rows and markers
 game/board_model.gd    case board layout as data
 game/case_metrics.gd   post-case outcome and identification analysis
+game/score.gd          the score at the end of a case: every objective and its points, in one table
+game/reveal_frames.gd  what the end-of-game reveal says about evil's frames and the Changeling's faces
+game/game_questions.gd  puts the town's questions to the player and records the answers
+game/case_lift.gd      the badge behind a stored case's lift (the Test juror's grade)
+game/influence_record.gd, influence_evidence.gd, influence_attribution.gd
+                  post-case observations of who swayed whom, never read by a decision, for
+                  the reveal's influence report (ui/reveal/influence_*.gd)
 game/release_smoke.gd  `-- --smoke-test`: an exported build plays one case and quits (autoload)
 sim/build_info.gd, addons/build_stamp/
                   version and commit: git in a checkout, the export's stamp in a build
@@ -375,10 +402,21 @@ ui/paper_puppet.gd, puppet_portrait.gd, puppets/
                   paper-puppet portraits (a rig per character) in the conversation view
 ui/main_toolkit.gd  the player's own abilities window (the Ward, Clemency, the Lookout)
 ui/deliberating_overlay.gd  the progress card shown while a slow command runs
+ui/case_notes_store.gd  the player's free-form notes, saved per case (number, town size, script)
+ui/player_profile.gd    whose saved things these are: one default profile until profiles arrive
+ui/archive/             Past Cases (archive_screen.gd), its figures (case_record.gd), old logs read in (log_import.gd), finished cases kept as files (case_archive.gd) and the plain data in them (case_snapshot.gd)
 ui/tutorial_steps.gd, tutorial_text.gd
                   the guided first case's steps, and the narrator's words (sim/tutorial_case.gd
                   is the case itself)
 ui/soundtrack.gd  background music (autoload `Soundtrack`; silent in headless runs)
+ui/sfx.gd         interface sounds        ui/pacing/cutscene_sounds.gd  execution and reveal sounds
+ui/fx/            effects: paper_tear.gd (deaths), cloud_veil.gd (headline clouds),
+                  card_filing.gd (a conversation's card filed to the board), kill_wheel.gd,
+                  execution_mark.gd
+ui/credits_panel.gd  the credits and every licence the build carries
+ui/option_badge.gd, free_tag.gd, hint_caption.gd
+                  marks on dialogue options (new, free) and the caption under a role hint
+ui/murder_tag.gd  the "near the murder" tag on a sighting   ui/log_jump.gd  the log's "Scroll to bottom"
 ui/live_case_workshop.gd, workshop_drawer.gd  the Case Workshop board
 ui/case_view.gd   full-screen case board, with board_view.gd, case_state.gd,
                   deduction_tray.gd, card_list.gd, board_panel.gd, board_icons.gd
@@ -388,6 +426,7 @@ ui/text_terms.gd, text_formatter.gd, rich_text_renderer.gd, formatted_text_label
    inline_icons.gd, log_text.gd
                   shared text system (coloured names and roles, inline icons)
 ui/term_defs.gd   the mechanics terms and control tooltips (learning resources)
+ui/tooltip_wrap.gd  wraps long tooltips
 ui/headline_overlay.gd  headline notices   ui/decision_window.gd  the decision inspector
 ui/theme.gd       papercraft theme      tools/dialogue_preview.gd  voice comparison
 tools/cli.gd      terminal frontend      tools/autoplay.gd, analyst.gd  bot player
@@ -442,6 +481,7 @@ Main entry types:
 | `player_command` | each command the player typed and the full text they saw |
 | `state_digest` | after each command and Workshop filing: a full-precision hash of every mind's suspicion, trust, credibility, NPC trust and Workshop state (real and shadow), and the world's random-stream state. `tools/replay_log.gd` compares them and prints the first command where the replay's state differs, and whose. |
 | `tavern_evening_gossip`, `town_hall` | what the tavern let you overhear; a Town Hall consultation |
+| `card_hidden`, `card_unhidden` | the player hid a board card, or showed it again: its number, kind and text |
 | `player_guess`, `prediction_snapshot`, `prediction_spoiled` | private theory revisions; frozen copies before votes, executions and nights; debug-reveal exclusion |
 | `player_execution_context`, `case_summary` | known card IDs and theory before execution; final identity credit, survival, wrongful-execution fraction and player stance |
 

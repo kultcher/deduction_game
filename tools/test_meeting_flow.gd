@@ -232,7 +232,7 @@ func pressed_nights():
 				g.w.day = 2
 				g.w.night_walkers = []
 				n.traits.composure = 1.0
-				n.traits.gossip = 0.0
+				n.traits.discretion = 1.0
 				n.pressure = 0.0
 				n.pressed_today = 0
 				n.max_tier = 0
@@ -301,7 +301,7 @@ func pressed_nights():
 	h.secret = {}
 	h.secret_mod = ""
 	h.traits.composure = 1.0
-	h.traits.gossip = 0.0
+	h.traits.discretion = 1.0
 	card.subject = [h.id]
 	var first = Mind.press(home.w, h, card)
 	var second = Mind.press(home.w, h, card)
@@ -346,7 +346,7 @@ func volunteered_sightings():
 	for person in w.npcs: person.alive = true
 	n.home_block = "square"
 	n.secret_mod = ""
-	n.traits.gossip = 0.6
+	n.traits.discretion = 0.4
 	n.traits.confidence = 0.6
 	n.traits.composure = 0.0
 	n.claimed_role = ""
@@ -364,7 +364,7 @@ func volunteered_sightings():
 	Mind._volunteer_night_sightings(w, n, lines, facts)
 	check(facts.size() == 1, "a night sighting is volunteered to the town only once")
 	n.told_to = {}
-	n.traits.gossip = 0.55
+	n.traits.discretion = 0.45
 	lines = []
 	facts = []
 	Mind._volunteer_night_sightings(w, n, lines, facts)
@@ -399,7 +399,7 @@ func volunteered_sightings():
 	evil.home_block = "square"
 	evil.claimed_role = ""
 	evil.secret_mod = ""
-	evil.traits.gossip = 1.0
+	evil.traits.discretion = 0.0
 	evil.traits.confidence = 1.0
 	evil.beliefs = [n.beliefs[0], {"kind": "saw", "who": w.demon().id, "block": "square", "day": 2, "phase": C.NIGHT, "how": "window"}]
 	facts = []
@@ -429,7 +429,7 @@ func _silenced_speakers() -> void:
 		n.working = false
 		n.busy_with = ""
 	speaker.loc = "tavern"
-	speaker.traits["gossip"] = 1.0
+	speaker.traits.discretion = 0.0
 	speaker.trust = 0.8 # the fixture's approach needs a trusting speaker; don't rely on the seed
 	speaker.beliefs.append({"kind": "saw", "who": target.id, "block": target.home_block, "day": w.day - 1, "phase": C.NIGHT})
 	speaker.silenced = true
@@ -578,6 +578,32 @@ func _defence_moves() -> void:
 	_check("pair_other" in df2["moves"], "named in a Seer's pair, they point at the other (%s)" % str(df2["moves"]))
 	var def_scopes: Array = lis.ledger.values().filter(func(e): return e.meta.get("kind") == "defence").map(func(e): return e.meta.get("scope", {}))
 	_check(def_scopes.any(func(sc): return sc.get("type") == "rival" and sc.get("other") == o.id), "rival defence scope records the other member of the pair")
+	# A reading naming the pair but accusing nobody (a Seer's "no"; a Rumormonger's "one of them is
+	# Delusional" alike): "it isn't me, look at the other" doesn't follow (Michael, Dec 21; playtest
+	# 35941, B2). A deal with a real good Seer, found setup-only (Codex on #1218); the reading is its
+	# own, claimed as its holder would.
+	var found_b: Dictionary = FixtureSeeds.search_deal(func(g):
+		var seers: Array = g.w.living_good().filter(func(x): return x.role == "seer")
+		if seers.is_empty() or g.w.living_good().size() < 3:
+			return {}
+		return {"ok": true, "seer": seers[0].id}, 10)
+	if found_b.is_empty():
+		_check(false, "a deal with a good Seer")
+	else:
+		var w2b = found_b["g"].w
+		var seer_b = w2b.by_id[found_b["seer"]]
+		var others_b: Array = w2b.living_good().filter(func(x): return x != seer_b)
+		var d2b = others_b[0]
+		var ob = others_b[1]
+		FixtureSeeds.inject_claim(seer_b, "seer")
+		seer_b.claim_public = true
+		seer_b.info_log = [{"day": 0, "role": "seer", "data": {"pair": [d2b.id, ob.id], "yes": false}, "text": "I looked at them: neither reads as the demon", "shared": true, "true": true}]
+		seer_b.applied_info = 0
+		Mind.update_from_own_info(w2b)
+		d2b.suspicion[ob.id] = 0.6
+		d2b.suspicion[seer_b.id] = 0.1
+		var df2b = Mind.defend_self(w2b, d2b, seer_b.id)
+		_check(not ("pair_other" in df2b["moves"]), "named in a Seer's 'no', they don't point at the other (%s)" % str(df2b["moves"]))
 	# Nothing to show: a plea, with almost no sway.
 	var g3 = _game(7370)
 	var w3 = g3.w
@@ -674,7 +700,13 @@ func _test_bandwagon_pullback_vs_model_standout() -> void:
 		w.stances[a.id] = {"target": target.id, "day": w.day}
 	Mind.refresh_consensus(w, voter, target.id)
 	var chorus_p: float = float(voter.consensus_pressure.get(target.id, 0.0))
+	# A vote-formula check, like the standout below: hold the shared refresh so the voter stays
+	# uninformed. Without it the vote reconsiders through the voter's own beliefs, which follow
+	# the game's first night and moved this voter to 0.48 on the target when the evil bluff roll
+	# (DEMON_LONE_WALK_BLUFF) shifted the dice.
+	g._workshop_busy = true
 	_check(chorus_p < 0.17 and not Mind.vote(w, voter, target.id, accusers[0].id, false, "", 0), "3-voice bare bandwagon (%.3f) cannot stampede an uninformed voter over the 0.52 bar" % chorus_p)
+	g._workshop_busy = false
 
 	# Even 5 voices cap at CONSENSUS_CAP = 0.22.
 	for a in w.npcs:
@@ -712,8 +744,11 @@ func _test_death_spiral_pullback_and_threshold_parts_parity() -> void:
 	voter.traits["composure"] = 0.5
 	voter.cleared.clear()
 	voter.workshop_state.clear()
+	# Lukewarm: the same distance under the base yes-line as 0.40 was under 0.52, so the check
+	# keeps its meaning when the acting layer lowered the line (0.45; Michael, Dec 16).
+	var lukewarm: float = Tuning.Meeting.VOTE_BASE_NEED - 0.12
 	for m in w.npcs:
-		voter.suspicion[m.id] = 0.40
+		voter.suspicion[m.id] = lukewarm
 		voter.npc_trust[m.id] = 0.50
 
 	# With 3 dead at mid composure: paranoia = 0.07 * 3 * 0.7 = 0.147.
@@ -723,7 +758,7 @@ func _test_death_spiral_pullback_and_threshold_parts_parity() -> void:
 	voter.consensus_pressure.clear()
 	g._workshop_busy = true # threshold formula only; keep the fixture suspicions exact
 	var panic_yes: bool = Mind.vote(w, voter, target.id, "player", false, "", 0)
-	_check(not panic_yes, "3 deaths in a 10-NPC game no longer drop the vote bar below 0.40 on lukewarm suspects")
+	_check(not panic_yes, "3 deaths in a 10-NPC game no longer drop the vote bar below a lukewarm suspicion (%.2f)" % lukewarm)
 
 	var evals: Array = w.dlog.trace_events().filter(func(ev): return ev.type == "decision" and ev.data.kind == "vote" and ev.data.stage == "evaluation" and ev.actor == voter.id)
 	_check(not evals.is_empty(), "recorded structured vote evaluation with dead villagers")
@@ -981,7 +1016,7 @@ func public_sightings():
 		for id in n.npc_trust: n.npc_trust[id] = 0.5
 		if not n.is_evil(): n.role = "clerk"
 	speaker.home_block = "square"
-	speaker.traits.gossip = 0.6
+	speaker.traits.discretion = 0.4
 	speaker.traits.confidence = 0.6
 	speaker.traits.composure = 0.0
 	speaker.secret_mod = ""
@@ -1045,7 +1080,7 @@ func _meeting_sighting_prefix_and_gallows() -> void:
 	var facts: Array = []
 	n.secret_mod = ""
 	n.silenced = false
-	n.traits.gossip = 1.0
+	n.traits.discretion = 0.0
 	n.traits.confidence = 1.0
 	n.beliefs = [b]
 	n.told_to.clear()

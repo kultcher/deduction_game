@@ -104,7 +104,9 @@ rather than forbidding it.
   - **the Lamplighter** counts it once, while the sightings imply several walkers. The mismatch
     with the night's claims becomes a clue;
   - **the Night Watch** sees a face, so a healthy Night Watch can be wrong without being
-    poisoned. That needs a line in the reading guide;
+    poisoned. That needs a line in the reading guide. When the Changeling wears someone also out
+    on the watched block, the list names that face twice, and the judge reads it as a living
+    Changeling out there that night (Michael, Dec 12: read it literally);
   - **the Monitor and the Augur** read the real person, so they cut through the disguise. If a
     new threat should arrive with its answer (progression.md), the Monitor is close to being
     one already.

@@ -63,11 +63,15 @@ static func build(m, embedded: bool) -> void:
 	for ch in m.roles_box.get_children():
 		m.roles_box.remove_child(ch)
 		ch.queue_free()
-	build_sheet(m.roles_box, m.g.w.case_script, m.g.w.n_npcs, m.g.w.minion_ids.size(), m.g.w, embedded)
+	build_sheet(m.roles_box, m.g.w.case_script, m.g.w.n_npcs, m.g.w.minion_ids.size(), m.g.w, embedded, m.g.w.good_lies)
+
+## The "good people may lie" switch: its name (a draft) and what it means (Michael, Dec 24).
+const GOOD_LIES_NAME = "Good townsfolk may lie"
+const GOOD_LIES_TIP = "Good people may claim a gift they don't hold, to tempt the Demon or to stay safe, and take it back later. Evil can also fake this behavior, so it doesn't prove anyone's alignment."
 
 ## The script sheet for any script, in play or not (the New Case screen's Preview, Michael,
 ## Dec 7). `w` is the case in play, for who has claimed what; null before a case is dealt.
-static func build_sheet(box: Container, sc, n_npcs: int, minions: int, w, embedded: bool) -> void:
+static func build_sheet(box: Container, sc, n_npcs: int, minions: int, w, embedded: bool, good_lies: bool = false) -> void:
 	# Every script sheet opens with the script's name in the headline face (Michael, Dec 7).
 	var title = Label.new()
 	title.name = "ScriptName"
@@ -77,6 +81,17 @@ static func build_sheet(box: Container, sc, n_npcs: int, minions: int, w, embedd
 	UITheme.set_headline(title, 26)
 	title.add_theme_color_override("font_color", UITheme.color("red"))
 	box.add_child(title)
+	# The case's rule about good people lying, where the player can see it at any time: it changes what a claim is worth
+	# (docs/design/good_lies.md, section 12; Michael, Dec 24).
+	if good_lies:
+		var rule = Label.new()
+		rule.name = "GoodLiesRule"
+		rule.text = GOOD_LIES_NAME
+		rule.tooltip_text = GOOD_LIES_TIP
+		rule.mouse_filter = Control.MOUSE_FILTER_STOP
+		rule.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		rule.add_theme_color_override("font_color", UITheme.color("ink"))
+		box.add_child(rule)
 	# Four stacked sections, as on a Clocktower script sheet: gifts, secrets, minions, demons.
 	# Each lays its roles out in two columns in the window, one when pinned beside the profile.
 	var sections = VBoxContainer.new()
@@ -131,6 +146,18 @@ static func burden_claimers(w, kind: String) -> Array:
 		elif w.burden_told.has("%s|player" % id):
 			out.append("%s (told you)" % w.by_id[id].name)
 	return out
+
+## The bold word a role's text leads with, or "". Night Walker marks whoever goes out at night by gift,
+## burden or evil work: those with `night_walk`, and three that walk without it (Michael, Dec 22). The
+## Confessor's summoned aren't marked: anyone can be called out. Never the Hexer, which stays in.
+const NIGHT_WALKERS = ["demon", "breathstealer", "vindictus", "unrequited"]
+
+static func keyword(r: String) -> String:
+	if r in ScriptDef.HIDDEN_SECRETS:
+		return "Hidden:"   # a hidden burden's tag (Michael, Nov 21), bold since Dec 22
+	if r == "sexton":
+		return "Night Walker (one-time)."   # out only on the night its bell tolls
+	return "Night Walker." if r in NIGHT_WALKERS or bool(C.ROLES.get(r, {}).get("night_walk", false)) else ""
 
 static func team_icon_material(team_color: Color) -> ShaderMaterial:
 	if _icon_shader == null:
@@ -200,13 +227,19 @@ static func group(w, parent: Container, title: String, roles: Array, team: Strin
 		nm.add_theme_font_size_override("font_size", 16)
 		nm.add_theme_color_override("font_color", team_color)
 		col.add_child(nm)
-		var d = Label.new()
+		var d = RichTextLabel.new()
 		d.name = "Desc_" + r
-		# A hidden burden's rules text leads with its tag (Michael, Nov 21: "Hidden: ...").
-		d.text = C.ROLES[r]["desc"] if C.ROLES.has(r) else (("Hidden: " if r in ScriptDef.HIDDEN_SECRETS else "") + C.SECRET_MODS[r]["desc"])
+		d.bbcode_enabled = true
+		d.fit_content = true
+		d.scroll_active = false
+		d.mouse_filter = Control.MOUSE_FILTER_IGNORE   # the page scrolls under it, as it did over a Label
+		var lead: String = keyword(r)
+		d.text = ("[b]%s[/b] " % lead if lead != "" else "") + str(C.ROLES[r]["desc"] if C.ROLES.has(r) else C.SECRET_MODS[r]["desc"])
 		d.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		d.add_theme_font_size_override("font_size", 14)
-		d.add_theme_color_override("font_color", UITheme.color("ink_soft"))
+		UITheme.rich_text_fonts(d, UITheme.serif())
+		for size_name in ["normal_font_size", "bold_font_size"]:
+			d.add_theme_font_size_override(size_name, 14)
+		d.add_theme_color_override("default_color", UITheme.color("ink_soft"))
 		col.add_child(d)
 		var who: Array = []
 		if w == null:

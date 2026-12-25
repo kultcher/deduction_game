@@ -5,11 +5,11 @@
 ##   godot --headless --path . --script res://tools/test_sexton_fake_toll.gd
 extends SceneTree
 
-const Game = preload("res://game/game.gd")
-const ScriptDef = preload("res://sim/script_def.gd")
 const FixtureSeeds = preload("res://tools/fixture_seeds.gd")
+const DEAL_LIMIT = 12
+const ScriptDef = preload("res://sim/script_def.gd")
 const C = preload("res://sim/content.gd")
-const Mind = preload("res://sim/mind.gd")
+const Draw = preload("res://tools/fixtures/decision_draw.gd")
 
 var checks: int = 0
 var fails: int = 0
@@ -23,69 +23,71 @@ func check(ok: bool, label: String) -> void:
 func _initialize() -> void:
 	call_deferred("_run")
 
-func _step_to_night(g) -> void:
-	for _i in range(200):
-		if g.state in ["night", "over"]:
-			break
-		match str(g.state):
-			"approach": g.command("decline")
-			"nomination": g.command("vote no" if g.w.meeting.pending.get("proceeded", false) else "hear")
-			"meeting": g.command("done" if g.town_quiet else "wait")
-			_: g.command("wait")
-
-## The first fixture seed whose Demon gets the forced Sexton bluff, made to fake its toll on
-## night 1 (Beadle, Dec 6): the toll is a nightly weighing, and waiting for one cost minutes of
-## play on some deals. The answer is forced for that one night only; the later nights run
-## unforced, so the once-per-case guard is tested honestly. {g, n, night, seed}.
-func _faked() -> Dictionary:
-	for seed_v in range(FixtureSeeds.SEEDS_FROM, FixtureSeeds.SEEDS_FROM + FixtureSeeds.SEEDS_COUNT):
-		var sc = ScriptDef.default_script()
-		if not "sexton" in sc.town:
-			continue
-		sc.forced_bluffs = ["sexton"]
-		var g := Game.new()
-		g.new_case(seed_v, 10, sc)
+# Codex on #1020. Select the cast before exercising any toll decision.
+func _deal(sc) -> Dictionary:
+	var pick := func(g) -> Dictionary:
 		var d = g.w.demon()
-		if str(g.w.evil_plan["bluffs"].get(d.id, "")) != "sexton":
-			continue
-		# A forced bluff is out of play, so forcing the topic moves only the bluffer.
-		if g.w.npcs.any(func(m): return m.alive and not m.is_evil() and m.role == "sexton"):
-			continue
-		_step_to_night(g)
-		if g.state == "over":
-			continue
-		Mind.forced_decisions["sexton_toll"] = true
-		g.command("sleep")
-		Mind.forced_decisions.erase("sexton_toll")
-		var fn: int = int(d.dialogue_memory.get("fake_toll_night", -1))
-		if fn >= 0:
-			return {"g": g, "n": d, "night": fn, "seed": seed_v}
-	return {}
+		if d == null or g.w.evil_plan.bluffs.get(d.id) != "sexton" or g.w.npcs.any(func(m): return m.role == "sexton"):
+			return {}
+		return {"demon": d}
+	var found := FixtureSeeds.search_deal(pick, 7, FixtureSeeds.SEEDS_FROM, DEAL_LIMIT, sc)
+	check(not found.is_empty(), "need a Demon bluffing an absent Sexton within %d deals" % DEAL_LIMIT)
+	return found
 
+
+# The script assigns its first forced bluff to the Demon. Exercise the real
+# fabrication pass without simulating several days of unrelated meetings.
 func _run() -> void:
-	var f: Dictionary = _faked()
-	check(not f.is_empty(), "the Sexton-bluffing Demon, made to toll on night 1, fakes it then")
-	if f.is_empty():
-		print("Sexton fake toll: %d checks, %d failures" % [checks, fails])
+	var sc = ScriptDef.default_script()
+	sc.forced_bluffs = ["sexton"]
+	if not sc.ok(7):
+		check(false, str(sc.check(7).errors))
 		quit(1)
 		return
-	var g = f.g
-	var w = g.w
-	var d = f.n
-	var nd: int = int(f.night)
+	var deal := _deal(sc)
+	if deal.is_empty():
+		quit(1)
+		return
+	var w = deal.g.w
+	var d = deal.demon
 	var sdef = C.role_def("sexton")
+	check(w.evil_plan.bluffs.get(d.id) == "sexton" and not w.npcs.any(func(m): return m.role == "sexton"), "only a bluff")
+	w.phase = C.NIGHT
+	w.day = 0
+	var draw := Draw.new(w, d.id, "sexton_toll", null, "", "", -1, false)
+	check(sdef.generate_bluff_reading(w, d, w.evil_plan, "", null, []).is_empty(), "no toll on setup night")
+	check(draw.finish(w), "setup night skips the roll")
+	var nd := 1
+	w.day = nd
+	draw = Draw.new(w, d.id, "sexton_toll", 1.0)
+	check(sdef.generate_bluff_reading(w, d, w.evil_plan, "", null, []).is_empty(), "high roll declines")
+	check(draw.finish(w) and not d.dialogue_memory.has("fake_toll_night"), "declining does not spend the toll")
+	# Start the positive case on a fresh deal so it really is the first attempt.
+	deal = _deal(sc)
+	if deal.is_empty():
+		quit(1)
+		return
+	w = deal.g.w
+	d = deal.demon
+	w.phase = C.NIGHT
+	w.day = nd
+	check(w.evil_plan.bluffs.get(d.id) == "sexton", "Demon assigned the forced bluff")
+	# A missing draw on this eligible night is a failure. Never try another deal.
+	draw = Draw.new(w, d.id, "sexton_toll", 0.0)
+	w.resolve_night()
+	check(draw.finish(w) and d.dialogue_memory.get("fake_toll_night") == nd, "night one rolls once and spends the toll")
 	var fakes: Array = d.info_log.filter(func(e): return str(e.get("role", "")) == "sexton")
 	check(fakes.size() == 1 and int(fakes[0].get("day", -1)) == nd and nd >= 1, "one fake toll, on night %d (not night 0)" % nd)
 	check(fakes.size() == 1 and bool(fakes[0].get("fake", false)) and str(fakes[0].get("why", "")).begins_with("evil fabrication"), "it's a logged lie, with its reason")
 	check(w.sexton_suppression_night != nd and w.sexton_tolled_night != nd, "no bell actually rang: minions aren't suppressed")
-	# More nights: still only one.
-	for _n in range(3):
-		if g.state == "over":
-			break
-		_step_to_night(g)
-		if g.state == "over":
-			break
-		g.command("sleep")
+	if fakes.size() != 1:
+		quit(1)
+		return
+	w.day = nd + 1
+	draw = Draw.new(w, d.id, "sexton_toll", null, "", "", -1, false)
+	w.resolve_night()
+	check(draw.finish(w), "spent toll never rolls on the next night")
+	w.phase = C.EVENING
 	check(d.info_log.filter(func(e): return str(e.get("role", "")) == "sexton").size() == 1, "never a second toll")
 	# The night's story, once it has claimed the Sexton.
 	d.claimed_role = "sexton"
@@ -93,27 +95,11 @@ func _run() -> void:
 	check(not sdef.uses_night_duty_alibi(w, d, nd + 1, false), "but not for another night")
 	# Told on the real Sexton's timing.
 	var e: Dictionary = fakes[0]
-	var day_was: int = w.day
-	w.day = nd + 1
-	check(not sdef.may_share_reading(w, d, e), "the day after the 'toll' it keeps quiet, as a real Sexton does while the bell holds")
 	# Nor in private gossip: the NPC-to-NPC share offers it only on that timing (Codex on #741).
 	var Social = load("res://sim/social.gd")
-	# A good listener, living if any is left (the extra nights can leave the town with none).
-	var goods: Array = w.npcs.filter(func(m): return not m.is_evil())
-	goods.sort_custom(func(a, b): return a.alive and not b.alive)
-	var listener = goods[0]
-	var offers: Callable = func() -> bool:
-		for i in 40:
-			var it = Social._pick_item(w, d, listener)
-			if it is Dictionary and str(it.get("kind", "")) == "reading" and str(it.get("entry", {}).get("role", "")) == "sexton":
-				return true
-		return false
-	var was_shared: bool = bool(e.get("shared", false))
-	e["shared"] = false
-	check(not offers.call(), "nor gossips of it the day after")
-	w.day = nd + 2
-	check(sdef.may_share_reading(w, d, e), "from the second morning it may tell of it")
-	e["shared"] = was_shared
+	var listener = w.living_good()[0]
+	d.npc_trust[listener.id] = 1.0
+	w.dlog.live_feed.enabled = true
 	# At the meeting (Codex on #741): out as the Sexton, it tells the town of the toll on the
 	# real one's timing, in the real one's words, once.
 	var MM = load("res://sim/mind_meeting.gd")
@@ -123,12 +109,22 @@ func _run() -> void:
 		MM._go_public(w, d, ls, fs)
 		return fs.any(func(x): return str(x.get("duty", "")) == "sexton" and bool(x.get("public", false)) and int(x.get("day", -1)) == nd)
 	d.claim_public = true
-	d.dialogue_memory.erase("toll_told_public")
-	w.day = nd + 1
-	check(not told.call(), "at the meeting the day after, it doesn't yet tell of the toll")
-	w.day = nd + 2
-	check(told.call(), "from the second day, it tells the town it tolled the bell, as a real Sexton does")
+	check(not d.dialogue_memory.get("toll_told_public", false), "toll still private")
+	# Inspect eligibility before disclosure on each day. No sampling or rewinding.
+	for day in [nd + 1, nd + 2]:
+		w.day = day
+		w.dlog.configure_trace(true)
+		var item = Social._pick_item(w, d, listener)
+		var rolls = w.dlog.trace_events().filter(func(ev): return ev.type == "decision" and ev.data.kind == "npc_share")
+		var due: bool = day == nd + 2
+		# With no other gossip on day two, _pick_item returns null before
+		# drawing. Day three must still produce a roll with the toll in it.
+		var key := "reading:%d:sexton" % nd
+		var empty_pool: bool = rolls.is_empty() and item == null
+		var valid: bool = rolls.size() == 1 and rolls[0].data.details.weights.has(key) == due
+		check(valid or (not due and empty_pool), "gossip eligibility on day %d" % day)
+		check(sdef.may_share_reading(w, d, e) == due, "gift timing on day %d" % day)
+		check(told.call() == due, "public toll on day %d only when due" % day)
 	check(not told.call(), "and only once")
-	w.day = day_was
-	print("Sexton fake toll (seed %d): %d checks, %d failures" % [int(f.seed), checks, fails])
+	print("Sexton fake toll (seed %d): %d checks, %d failures" % [w.seed_value, checks, fails])
 	quit(1 if fails else 0)

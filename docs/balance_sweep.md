@@ -9,6 +9,85 @@ Sinners the next, each split 1 Friendly : 2 Balanced : 1 Spiteful across its cel
 `script` field makes that possible; the dispatch inputs are in "The alternating plan" below.
 Not yet run.
 
+## Watch in the next sweeps (Michael, Dec 13)
+
+Sweeps stay on hold until Michael says. When they run, check these, against the reference figure
+where there is one. Every item is now **[recorded]**: each game's record has a `watch` field
+(see the schema below), and the report has a "Watch list" section per cell (Beadle, Dec 13,
+after Bailiff's check of main `fd2f0f5`). Read the sections as follows:
+- **Claim worth** is the public record's (`Evil.public_claim_value`: the role and the night only),
+  since the finished game no longer holds the live state evil's own value reads. Strong is worth
+  4 or more (the identifying gifts and the Night Watch), mid 3, low 2. A spent first-night gift,
+  a Martyr or a Veteran is worth nothing. The Warden is counted apart.
+- **Kill picks** count the Demon's actual kills, on nights it killed someone, against everyone good
+  alive that night: the same measure as the reference. A kill the Warden stopped isn't a pick.
+
+**Spared suspicion** (#1012, #1014)
+- How often evil's Demon frame is a surviving strong good claimant, by kill nights survived since
+  the claim (0, 1, 2 or more): reference 36% of days after one, 49% after two.
+- The Demon's pick rate per kill night, by claim worth: reference strong 65%, mid 41%, never
+  claimed 8%. The Warden on its own: 3.0 on the kill list, picked 22% (a small sample).
+- Strong good claimants hanged: reference 3 of 67.
+
+**Two frames** (#955, #972, #974)
+- Wrongful hangings per game, and the frame evil held on each hanged soul that day (Demon, Minion,
+  both or neither): reference 0.87 → 1.07 a game, and the Demon frame hanged 11 → 17 times in 30
+  games, after #974.
+
+**Town health**
+- Good's win rate: reference 39% in Beadle's 120 passive games.
+- The share of "unanimous but the nominee" votes: reference 9.6%.
+
+**New behaviours: check that each fires and stays rare**
+- Lookout asks: target about one every 2.5 days across the town; good askers name evil 81% of the
+  time. Lookouts the player kept are listed beside them (bot cells).
+- Vouches for a claim, window alibis for a nominee, and vouches caught (#993, #997), with the
+  meeting's rebuttals of a lie about another. There's no separate "contested" event.
+- Readings about others doubted (#985, #1000).
+- Confronting a secret (#996). Its lies are shown apart from the lies total.
+- Evil's alibi lies (#1004).
+
+**Bluffs**
+- The Demon bluffing the only walking gift in the pool (the grimoire's dealt pool and the Demon's
+  opening bluff): target about 65% (#966). The bluff table also counts each bluff's Demon picks.
+
+**Evil's second thoughts, lost threads and the block (Michael, Dec 20)** [recorded; no reference
+figures yet]
+- The Demon changing its kill choice, per kill choice, counted for each reason apart: the kill would
+  lend credence to a reading against it (`what_it_proves`), or would cost it its Demon frame
+  (`keep_demon_frame`).
+- Evil reworking a made-up reading that would be bad for the team (the fabrication check), per
+  made-up reading, with the readings kept, slipped through, held back and told true instead.
+- "I lost the thread": a listener answering a presented case that way, per fresh hearing.
+- The "rather hang the one on the block" preference costing a yes, per good vote and per game.
+- Bare accusations ("something's off", no reason) per living NPC-evening, evil against good:
+  target about 1.5× (#1106; 1.52 in Beadle's Dec 18 run), with evil's borrowed reasons and held
+  tongues.
+- The Revenant as evil's frame (#1107): games dealt, switched to, hanged, hanged with its curse
+  ready, and evil's wins. Reference: switched in 10 of 10 Revenant games, hanged with the curse in
+  3 of 10 (Beadle's Dec 19 run).
+
+**The evidence side** (Michael, Dec 20; Quill, with Lantern's "cases the town reads backwards")
+- **Case reach by badge** (bot cells; `watch.case_reach`): each listener's first hearing of a
+  presented case, by the badge the player saw. Columns:
+  - the voiced accept / partial / reject;
+  - the mean belief move toward the claim, and how often the belief moved against it;
+  - how often the case's own push on its target points against the claim. This is what the cards
+    themselves say to that listener, apart from the refresh's other terms (Lantern). Two caveats:
+    when a case merges with the listener's own core, its push is what its cards add on top of their
+    own readings; and the badge lift isn't part of the push.
+  - Near-the-line carry, as a stand-in with no dry votes: of the listeners who voted on the case's
+    target that day, how many voted yes and how many sat within 0.05 of the line. It shows who was
+    carried, not a before and after.
+- **NPC nominations by grade** (`watch.nomination_grades`): the badge `case_lift` gave each NPC
+  nomination's cited cards ("none" means bare or never graded), and the yes votes each grade drew.
+- **Evil's made-up readings that come out true** (`watch.fake_truth`): per faked gift, the latest
+  version of each reading, judged against the world when evil logged it ("true by chance or on
+  purpose"; Beadle's `lie_rework.truth` counts the readings told true on purpose). Reference
+  (40 passive games, Dec 18): Gravedigger 50%, Dowser 37%, Lamplighter 35%, Seer 12%, Night Watch
+  6%, 22% overall. Gifts without a plain truth test (Medium, Psychologist, Rumormonger, Sexton)
+  aren't judged.
+
 ## Running it
 
 Actions ▸ **Balance sweep** ▸ Run workflow (or `gh api
@@ -19,11 +98,12 @@ repos/kultcher/deduction_game/actions/workflows/balance-sweep.yml/dispatches -f 
 |---|---|---|
 | `seed_start` | 100000 | First case seed. Every cell uses the same seeds, so a seed pairs across modes. |
 | `games_per_cell` | 2000 | Games per cell. |
-| `cells` | 7/10 NPCs × passive/bot | JSON list of `{"npcs", "mode", "insight"}`; `mode` is `passive`, `bot`, `bot_pre_m4` (`--pre-m4`), `no_present` (`--no-present`: files cases but never presents) or `present_vote` (`--present-and-vote`: no vigils, wards or searches); any mode but `passive` may end `_nocross` (`--no-crosscheck`) and/or `_nodeclare` (`--no-declare`). (The `_connections` and `_legacy` suffixes went with the belief-model switch in purge phase 3, Nov 18.) An optional `"force_demon"` (for example `"daykiller"`) passes `--force-demon` and keeps the cell's records apart. An optional `"storyteller"` (`off`, `neutral`, `evil` or `good`; play is `auto`) passes `--storyteller` for the Storyteller three-way test, and the mode then ends `_st_<mode>`, which keeps the cell apart and pairs it with the passive cell of the same setting. An optional `"script": "default"` deals The Usual Sinners instead of a dynamic script (`sweep_shard.py --script default`, autoplay without `--dynamic`); the mode then ends `_sinners` (after any `_st_`), which keeps those records apart and pairs them with the passive cell on the same script. |
+| `cells` | 7/10 NPCs × passive/bot | JSON list of `{"npcs", "mode", "insight"}`; `mode` is `passive`, `bot`, `bot_pre_m4` (`--pre-m4`), `no_present` (`--no-present`: files cases but never presents) or `present_vote` (`--present-and-vote`: no vigils, wards or searches); any mode but `passive` may end `_nocross` (`--no-crosscheck`) and/or `_nodeclare` (`--no-declare`). (The `_connections` and `_legacy` suffixes went with the belief-model switch in purge phase 3, Nov 18.) An optional `"force_demon"` (for example `"daykiller"`) passes `--force-demon` and keeps the cell's records apart. An optional `"storyteller"` (`off`, `neutral`, `evil` or `good`; play is `auto`) passes `--storyteller` for the Storyteller three-way test, and the mode then ends `_st_<mode>`, which keeps the cell apart and pairs it with the passive cell of the same setting. An optional `"script": "default"` deals The Usual Sinners instead of a dynamic script (`sweep_shard.py --script default`, autoplay without `--dynamic`); the mode then ends `_sinners` (after any `_st_`), which keeps those records apart and pairs them with the passive cell on the same script. An optional `"probe"` (comma-separated scripts, for example `"res://tools/probes/agency_judge.gd,res://tools/probes/agency_presentation.gd,res://tools/probes/agency_reply.gd"`) runs the read-only agency probes (`tools/probes/probe_out.gd`) in every game: each shard keeps their rows under `probe/`, and the collect job merges them into `probe_<name>.jsonl.gz`, one file per probe, in the report artifact and on the results branch. Cells share seeds, so each merged row gains `"cell"` (for example `10_bot_1`). Probes never change a game or its record, so the records keep their cell; only the shard job name gains `_probe`. |
 | `costs` | measured | Seconds per game per core, by `<npcs>_<mode>`. Only sizes the shards. |
 | `target_hours` | 3 | Planned hours per shard job (the hard cap is 6). |
 | `max_shards` | 200 | Safety bound on the number of jobs. |
 | `ref` | dispatched ref | What to sweep. |
+| `recollect_run` | blank | Re-collect only: the id of an earlier run whose collect job failed. Planning and shards are skipped; the collect job downloads that run's shard artifacts (they're kept 30 days) and runs the dispatched ref's collect step on them, then uploads the report and pushes `sweep-results/run-<this run>` as usual. A re-run of the failed job wouldn't help, since it keeps the workflow it was dispatched with. Dispatch from `main` with only this input set. |
 
 The **plan** job splits each cell into seed ranges sized to `target_hours`. Each
 **shard** job builds the game and runs `tools/sweep_shard.py`: four `autoplay.gd`
@@ -74,7 +154,7 @@ take three quarters of it.
   seeded by the case seed, so a game is reproducible from its seed and size alone. Without
   `--dynamic` (a `"script": "default"` cell) it deals The Usual Sinners, and the record's mode
   ends `_sinners`.
-  Experimental roles (the Brute) aren't drawn. `--results-jsonl FILE` appends one record
+  Experimental roles (the Maniac) aren't drawn. `--results-jsonl FILE` appends one record
   per finished game and flushes after each; `--sha` tags them. The game prints
   `SWEEP_BEGIN n` / `SWEEP_END n` around each case.
 - `tools/sweep_record.gd` builds the record.
@@ -85,6 +165,29 @@ take three quarters of it.
   keeping only flagged games' (engine errors, stuck, or wall time over 5× the running
   median).
 - `tools/sweep_report.py` writes the report (standard library only).
+  `tools/test_sweep_report.py` checks its counter tables on made-up records.
+
+## Counters: evil's bluffs and Minions against the good roles dealt (Michael, Dec 24)
+
+The report's "Counters" section looks for a good role that catches out one particular bluff, or changes how one particular Minion
+does. It needs no field the records didn't already have.
+
+- **Bluff against a good role:** for each role evil claimed before the town, how often the bluffer was hanged, and how often good
+  won, with that good role in town and without it.
+- **Minion against a good role:** good's win rate with both dealt, against what each does apart: (role alone) + (Minion alone) −
+  (neither). A strong role or a weak Minion isn't a counter by itself.
+- **What's pooled:** each size and player, over every Storyteller setting and build. A forced demon type, The Usual Sinners and each
+  Insight stay apart. **A deal counts once** however many times it was played, as the average of its games; for a bluff, of
+  the games where that bluff was made.
+- **What's listed:** pairs with at least 30 deals on each side, and under a 1% chance of a gap this big if the pair did nothing. A
+  bluff must differ as clearly from what the same role does to evil's other bluffs. Each table says how many pairs were
+  compared and how many chance alone would list.
+- **\* marks what stands out:** it also holds up against the number of pairs compared (Benjamini-Hochberg at 10%, so about 1 marked
+  pair in 10 would be chance). Without the mark it's a lead to check. Every pair compared is in the summary JSON, under `counters`.
+- **One sweep is thin.** To pool several, `zcat` their `sweep_merged.jsonl.gz` files into one and run the report on it.
+  Read only the Counters section from that: the other sections keep one build's record per seed.
+- **Reference (Dec 25):** evil bluffing Lamplighter with a real Night Watch in town. With the bot at 10 NPCs the bluffer was hanged 84% of the
+  time against 59% without, over 994 deals from the nine sweeps of Dec 18 to 24.
 
 ## Record schema (`sweep_v1`)
 
@@ -100,7 +203,8 @@ One JSON object per game. Flat fields:
   counters `exec_good`, `exec_evil`, `kills`, `lies`, `nominations`, `clemency`, `pairs`,
   `shares`, `evil_shares`, `approaches`, `deductions`, `arguments`, `workshop_cases`,
   `hub_cases`, `cross_cases`, `declarations`, `declarations_right` (the last three from the
-  Phase 5 bot, #137).
+  Phase 5 bot, #137), `vigils`, `vigils_seen`, `vigils_demon` (Lookouts the player kept, those
+  that saw someone, those that saw the Demon).
 - **From `case_summary`:** `demon_evidence_on_board`, `demon_evidence_reachable`
   (booleans), `nights`, `executions` (one row each), `demon_identified`,
   `both_identified`, `identified_but_lost`, `good_initial`, `good_surviving`,
@@ -147,6 +251,125 @@ One JSON object per game. Flat fields:
     `first_nominated_after` (the first day it was nominated after the hanging, or -1),
     `hanged` (hanged after the holder) and `survived`. The dawn sample is the first look at a
     new day, before any conversation an NPC opens at dawn.
+- **The watch list** (Michael, Dec 13; read-only): `watch` holds raw tallies the report sums.
+  - `kill_pick`: `{bucket: [exposed, killed]}`, per kill night (a night the Demon killed someone),
+    for each soul good that night and alive (a soul the Revenant turned is left out while evil, from
+    the `turned` and `freed` log entries), bucketed by the worth of its latest public claim by then
+    (`strong`, `mid`, `low`, `zero`, `warden`, `unclaimed`).
+  - `strong_claimants`: `[strong public claimants good at case start, hanged while good]`, worth
+    taken at the first claim.
+  - `spared_frame`: `{"0"|"1"|"2": [claimant-days, Demon-framed]}`. For each day a good strong
+    claimant was alive and good that morning after its first public claim (not the unplayed day a
+    timeout ends on), the kill nights since the claim (capped at
+    2), and whether `evil_plan.frame_history` held it as the Demon frame that day.
+  - `wrongful_by_frame`: souls good when hanged (the Martyr who died in a substitution; not one
+    the Revenant turned, as `exec_good` counts), by the frame
+    held on them that day: `demon`, `minion`, `both`, `unframed`.
+  - `bluff_pool`: the grimoire's dealt bluff `pool`, `pool_walkers`, the Demon's opening
+    `demon_bluff`, and `demon_bluff_walks`.
+  - `counts`: `lookout_asks`, `lookout_asks_good`, `lookout_asks_good_on_evil` (asker and suspect
+    by alignment at case start), `vouches`, `exonerate_alibi`, `exonerate_other` (supporter moves),
+    `vouch_catches` (listeners who caught a window alibi), `vouches_caught` (distinct liar, subject
+    and night), `rebut_lie_other`, `readings_doubted`, `alibi_lies`, and `confronts`: every
+    confrontation answer, the sum of `confront_honest` (a good soul's denial or guess),
+    `confront_lies` (evil's denials, also in `lies`) and `confront_admissions` (the Mark owned to the
+    player, real or bluffed). A sighting answered with the older "the witness is lying" isn't
+    counted.
+  - Michael's Dec 20 additions (read-only; golden identical):
+    - `kill_switch`: `choices` (the Demon's `kill_choice` thinks), `zag` (unpredictable choices, not
+      tested), `proof` (the think's logged `pick_before_proof` and `pick` differ, from Dec 20) and
+      `frame` (with `keep_demon_frame` taken out of the logged totals, someone strictly beats the
+      logged `pick`; a tie keeps it, and this ignores how the proof weighing would then treat the
+      new leader).
+    - `lie_rework`: `readings` (made-up readings in any soul's log at the end), `unvetted`, and the
+      last fabrication-check outcome of the rest: `ok`, `slipped`, `reworked`, `held`, `truth`
+      (`truth`: told true on purpose, when the lie gained little, #1111). "On purpose" is by evil's
+      belief (FabricationCheck.believed_true). Quill's fake_info truth flag counts readings true by
+      the game's rules, by chance or on purpose, so a swap can be untrue by that flag through a
+      Marked soul or a Delusional quirk evil doesn't know about. Such a case is worth seeing
+      (agreed with Quill, Dec 20).
+    - `cant_follow`: `heard` (`argument_stance` rows that aren't repeats: one listener hearing one
+      case; an evil listener's only when it voiced its good self's reply, Quill), `lost_thread`
+      (reply key `present_lost_thread`) and `clashes_own` (`present_clashes_own`, apart). The rows
+      carry `reply_key` from Dec 20.
+    - `block_pref`: `votes` (every good voter's `vote` think, an early no included; alignment as
+      the log goes, so a curse at that hanging doesn't reclassify the vote before it), `with_pref`
+      (scored, carrying `prefers_block`) and `withheld` (a no that the preference turned from a
+      yes, judged on the think's unrounded `exact_margin`, logged from Dec 20). The report also counts games with any.
+    - `bare_accuse`: `evil_bare`, `good_bare`, `evil_accusations`, `good_accusations` (meeting
+      accusations, from the `accusation_line` entry's `kind`, and floor speakers against a nominee,
+      from `supporter`'s `bare`, a pile-on counted once; both carry the speaker's `evil`),
+      `evil_evenings` and `good_evenings` (living NPC-days, by alignment at that day's meeting:
+      the log's turns and frees up to its hanging), `borrowed` and `held` (evil's
+      `borrowed_reason` and `bare_accuse_held` thinks). `accusation_line` and the two `supporter`
+      fields are written from Dec 20 (log only).
+    - `revenant_frame`: `dealt` (1 when a Revenant was dealt evil), `frame_on` (evil switched to it:
+      a `revenant_frame_on` think), `hanged`, `hanged_cursed` (a `turned` entry the day it hanged)
+      and `evil_won`.
+- **How good votes were decided** (`tools/vote_attribution.gd`, read-only; the narrowing and agency
+  plan, I3, Michael, Dec 14): `vote_attribution`, raw tallies over every good vote actually cast, read
+  from each `vote_tally`'s own `voter_parts`. `votes`, `yes`, `close` (within 0.05 of the line),
+  `pivotal` (one vote either way would have changed the tally's outcome), `close_pivotal`,
+  `after_case` and `after_case_yes` (the voter heard a case about that nominee the same day), and
+  `flips_alone` / `pivotal_flips_alone`: per score term, the votes it flips on its own when removed.
+  The report's "How good votes were decided" section sums them per cell.
+- **The belief model at the vote** (`tools/sweep_taps.gd`, read-only; Lantern, Michael, Dec 20):
+  `vote_gap`, over each good voter's ballot. The influence recorder's `compare()` already runs
+  right after each good voter's own pre-vote refresh, so a recorder subclass reads that refresh's
+  stored result: the judge's chance that the nominee is evil, and the acting one (after the
+  acting squash, the badge lift and the player's words), which the vote read. It adds no
+  refresh and no solver call, and it's attached only under `--results-jsonl`.
+  - `n`: ballots read.
+  - `gap_sum`, `abs_gap_sum`: acting minus judge, signed and absolute.
+  - `split`: ballots where the two values sit on opposite sides of even odds;
+    `split_acting_higher`: those where the acting value is the higher.
+  - `on_evil` and `on_good` (`n`, `judge_sum`, `acting_sum`): split by the nominee's alignment.
+  - The report reads it per cell, so by Insight. The acting layer pulls each value toward the
+    voter's prior, and nominees are usually suspected, so the acting value mostly sits below the
+    judge's. In 4 passive games (seeds 100000–100003) it sat 0.04 lower on average, and on 7% of
+    ballots on the other side of even odds, always the lower.
+- **Killer traces the town can't match** (`tools/sweep_taps.gd`, read-only; at game end, with no
+  solver call): `killer_traces`, over each searched kill scene's "locations" trace left by the
+  Demon who killed there (the scene's own killer trace; a passing night-walker's is left out).
+  - `searched`: traces counted.
+  - `seen`: the killer's work is among the trace's places, or a haunt of theirs the player has
+    learned (a board card, a profile receipt, `known_haunts`) names one.
+  - `unseen`: the killer fits the trace only through haunts the player hasn't learned.
+  - `no_fit`: the killer frequents none of the trace's places.
+  - Why it matters: listeners weigh a place-trace only against the places they know, so an
+    `unseen` trace reads as "unknown" for the killer. It lifts whoever's places do fit (seed
+    100008, #1113).
+  - It's read at the end, so a haunt learned after the search counts as seen.
+- **Where rapport, credibility and NPC trust come from** (`sim/value_tally.gd`, log-only; Lantern,
+  Michael, Dec 20): `value_sources`, kind → source → `[times, sum of changes, sum of absolute
+  changes]` for this game. It's off unless autoplay runs under `--results-jsonl`, and it's reset
+  after the deal, so the deal's own social seeding (starting confides and bonds, trust jitter)
+  counts as the starting state.
+  - `rapport`: each NPC's trust in the player, noted in `Mind.set_trust`. The source is its reason
+    string with names, numbers and anything in parentheses dropped.
+  - `credibility`: noted at dawn, when it moves toward the track record's target.
+    - "track record: <kind>" is each kind of claim's exact share of that move. The kinds include
+      presented case, nomination, bare nomination, voted to hang, spoke for or against a nominee,
+      took stock at the meeting, answered a question, said in conversation, direct claim, doubted
+      reading's teller is good, scorched sigil, and secret named in a case.
+    - Beside those: "pull toward the middle", "demon-type declaration offset" and "clamp".
+    - Plus "changed the Demon-type declaration", the one-off penalty.
+  - `npc_trust`: one NPC's trust in another, at each write, by a named source. Examples: agreement,
+    accused me, voted to hang me or spare me, nominated me, a reading confirmed, a private share,
+    confided in, caught lying, grief, warden saves, and a hidden unrequited love.
+  - A shadow mind's copies aren't counted. A freed Revenant victim's restored values are noted as
+    "the curse lifted (restored)" under each value. `tools/test_value_tally.gd` checks that the
+    sources add up to each value's actual movement.
+  - The report's "Where rapport, credibility and NPC trust come from" section lists, per cell,
+    each source's share of the value's movement, times per game, mean change per event and net
+    per game. A share of 40% or more is flagged dominant, under 1% near zero. A passive player
+    does almost nothing, so passive cells show the town's own drift.
+  - **Passive cells' rapport is one rule, not drift.** The player must vote yes or no on every
+    ballot; there's no abstaining. The passive player votes no every time, and a nominee warms by
+    `VOTED_NO_ON_ME_RISE` (0.04) to a player who votes no on them, unless the player nominated them
+    (Michael, Nov 19). So "the Demonologist voted to spare me" is the passive cells' only rapport
+    source, once per ballot: about 10.8 a game and +0.43 a game at 10 NPCs in the Dec 20 Balanced
+    sweep (run 50592318395). Read rapport's sources from the bot cells.
 - **Evidence impact** (`tools/evidence_stats.gd`, read-only): `evidence_kinds`, `evidence_combos`,
   and `evidence_cases`, sampled after each meeting across good living NPCs for leans `|lean| >= 0.05`
   (`n`, `sum_abs`, `max_abs`, `n_pos_evil`, `sum_pos_evil`, `n_pos_good`, `sum_pos_good`,

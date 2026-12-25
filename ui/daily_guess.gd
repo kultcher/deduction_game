@@ -11,6 +11,7 @@ extends Control
 const C = preload("res://sim/content.gd")
 const CaseMetrics = preload("res://game/case_metrics.gd")
 const UITheme = preload("res://ui/theme.gd")
+const TermDefs = preload("res://ui/term_defs.gd")
 const PortraitFx = preload("res://ui/portrait_fx.gd")
 
 ## Wording (Michael, Nov 21: all approved; "we can tweak it later if needed").
@@ -76,6 +77,12 @@ static func locked(g) -> Array:
 	for i in range(ss.size()):
 		out.append(stored[i].duplicate() if i < stored.size() else {"id": "", "type": _default_type(ss[i])})
 	return out
+
+
+## The day the last guess was locked, or -1.
+static func locked_day(g) -> int:
+	var history: Array = g.get_meta(META_LOCKED, {}).get("history", []) if g.has_meta(META_LOCKED) else []
+	return int(history[-1].day) if not history.is_empty() else -1
 
 
 ## The circles as the window opens: the locked guesses, then empty circles prefilled from the
@@ -206,6 +213,8 @@ func build(dont_ask: Callable) -> void:
 	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(center)
 	_panel = PanelContainer.new()
+	# The gold edge the other dark popups wear (Michael, Dec 20: it had no border).
+	_panel.add_theme_stylebox_override("panel", UITheme.flat(UITheme.color("popup"), UITheme.color("accent").darkened(0.15), 2, 6, 16))
 	_panel.modulate.a = 0.0
 	center.add_child(_panel)
 	var box = VBoxContainer.new()
@@ -241,11 +250,13 @@ func build(dont_ask: Callable) -> void:
 	var confirm_button = Button.new()
 	confirm_button.name = "Confirm"
 	confirm_button.text = CONFIRM
+	confirm_button.tooltip_text = TermDefs.TIPS.guess_confirm
 	confirm_button.pressed.connect(confirm)
 	buttons.add_child(confirm_button)
 	var skip = Button.new()
 	skip.name = "Skip"
 	skip.text = SKIP
+	skip.tooltip_text = TermDefs.TIPS.guess_skip
 	skip.pressed.connect(func(): _finish(false))
 	buttons.add_child(skip)
 	# A box to tick, taken up when you Confirm or Skip (Michael, Nov 29: it showed as bare text
@@ -253,6 +264,7 @@ func build(dont_ask: Callable) -> void:
 	var off = CheckBox.new()
 	off.name = "DontAsk"
 	off.text = DONT_ASK
+	off.tooltip_text = TermDefs.TIPS.guess_dont_ask
 	# It sits on the dark panel (Michael's playtest): light text, the theme draws the box.
 	for k in ["font_color", "font_focus_color", "font_pressed_color"]:
 		off.add_theme_color_override(k, UITheme.color("text"))
@@ -309,6 +321,7 @@ func _circle(i: int) -> Dictionary:
 	root.add_child(name_label)
 	var types = OptionButton.new()
 	types.name = "Type"
+	types.tooltip_text = TermDefs.TIPS.guess_kind
 	types.add_item(TYPE_PLACEHOLDER)
 	types.set_item_metadata(0, "")
 	for t in _slots[i].types:
@@ -319,6 +332,7 @@ func _circle(i: int) -> Dictionary:
 		# One Demon type on the script: it's given, so the button shows it and doesn't open.
 		types.select(1)
 		types.disabled = true
+		types.tooltip_text = TermDefs.TIPS.one_demon_kind
 	root.add_child(types)
 	return {"root": root, "face": face, "name": name_label, "types": types}
 
@@ -345,10 +359,14 @@ func _refresh_circle(i: int) -> void:
 			c.types.select(k)
 
 func _open_picker(i: int, anchor: Control) -> void:
+	# A click on the circle whose picker is open only closes it (ui/column_menus.gd).
+	if _picker != null and preload("res://ui/column_menus.gd").reopening(_picker, anchor.get_instance_id()):
+		return
 	if _picker != null:
 		_picker.queue_free()
 	_picker = PopupPanel.new()
 	_picker.name = "Picker"
+	preload("res://ui/column_menus.gd").opened_by(_picker, anchor)
 	add_child(_picker)
 	var box = VBoxContainer.new()
 	_picker.add_child(box)
@@ -365,6 +383,7 @@ func _open_picker(i: int, anchor: Control) -> void:
 		b.expand_icon = true
 		b.custom_minimum_size = Vector2(PICKER_PORTRAIT_SIZE + 24, PICKER_PORTRAIT_SIZE + 28)
 		b.text = n.name
+		preload("res://ui/name_colours.gd").ink(b, n.id)
 		b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		b.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP
 		var ok: bool = pickable(g, _slots[i].role, n.id)

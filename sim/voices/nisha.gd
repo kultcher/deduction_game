@@ -53,8 +53,10 @@ const LINES = {
 	"support_exonerate_recall": "Set what my gift told me against this charge: {reading}.",
 	"support_doubt_for": "I've known {target} a long time, and nothing in all that time points to this. Still, I can't rule it out.",
 	"vote_yes_doubtful_friend": "Forgive me, {nominee}. I've known you as a friend, but the facts of the case reveal you as something else.",
+	"vote_yes_swing_close": "I voted to hang {nominee}, though only just: {reason}.",   # Michael, Dec 18
+	"vote_yes_close": "Aye, though it was a close thing for me.",   # Michael, Dec 18
 	"call_on_share": "Since you ask, there's something I haven't put before the town yet:",
-	"call_on_nothing": "I've told the town everything I know.",
+	"call_on_nothing": "I've said as much as I'm willing to say.",
 	"withheld_defer_friend": "There's more, but it touches someone close to me, and I want to be certain before I say it.",
 	"withheld_defer_burden": "It isn't mine alone to tell.",
 	"withheld_defer_distrust": "I'll share it when it's worth sharing, {asker}, not because you asked.",
@@ -77,6 +79,7 @@ const LINES = {
 	"defence_reveal": "My night movement has a straightforward explanation: I was out because I'm the {role}.",
 	"defence_lying": "If that reading is on the board, then {source} is fabricating it. Ask why.",
 	"defence_lying_alone": "That reading is false, so {source} made it up. Ask why.",
+	"defence_lying_night": "{source}'s word on {when} is false: I was home that night. Ask why they'd say otherwise.",   # Michael, Dec 22
 	"press_witness_lying": "{witness}'s claim is false. I wasn't there.",
 	"defence_lied": "That reading was false, so {source} made it up.",
 	"doubt_own_gift": "My readings don't fit together, and the likeliest reason is that something has turned my gift.",
@@ -88,6 +91,7 @@ const LINES = {
 	"defence_misled": "You are treating an untested reading as certain fact—{source}'s gift could have been turned.",
 	"defence_true_sighting": "{source}'s sighting is correct: I was out that night. The reason is straightforward.",
 	"defence_desperation": "I haven't solved the full board yet, but I know my own alignment: I am not evil.",
+	"defence_framed": "Ask who gains if I hang. Evil does. I'm being framed, and you mustn't finish it for them.",   # Michael, Dec 22
 	"offer_thanks": "Good. Adding protection to my block reduces the risk tonight—I appreciate it.",
 	"distrust_action": "Your prior actions have cost you my confidence. {action}",
 	"distrust_outsider": "You're an unverified outsider; I'm not sure I can trust you.",
@@ -107,6 +111,7 @@ const LINES = {
 	"protect_wait_tomorrow": "Execute your end of the agreement tonight, and I'll find you tomorrow with the full disclosure.",
 	"protect_kept_word": "You honored the agreement last night. Here is the disclosure I promised.",
 	"trapped_night_out": "I'll concede the contradiction: I was out. That falsifies my home alibi, not my innocence.",
+	"trapped_night_out_refused": "I'll concede it: I was out, and I withheld that. Withholding it doesn't disprove my innocence.",
 	"sleepwalk_excuse": "I have no recollection of leaving home—though I have a history of sleepwalking, which would account for the sighting.",
 	"confess_secret_private": "...To resolve the sighting without muddying the board: I wasn't home. I {secret}. Keep that private.",
 	"confess_secret_public": "My night movement had a non-evil cause: I {secret}.",
@@ -168,13 +173,18 @@ const LINES = {
 	"chime_partly": "Maybe. I'm not sure all the pieces line up.",
 	"chime_unconvinced": "The case doesn't follow.",
 	"chime_other": "It doesn't follow. Consider {name}.",
+	"chime_no_hang": "It holds, but I wouldn't hang them.",   # Michael, Dec 22
+	"chime_would_hang": "Parts of it don't fit. I'd hang them anyway.",   # Michael, Dec 22
 	"augur_reading_hot": "My reading ran Hot: in the {phase} of {day}, at {building}, the Demon was in the same place as me.",
 	"augur_reading_warm": "My reading ran Warm: in the {phase} of {day}, at {building}, evil was nearby.",
 	"augur_reading_cold": "My reading ran Cold: in the {phase} of {day}, at {building}, no evil came near me.",
 	"day_only_here": "No one outside the people visibly present here.",
+	"day_you_were_there": "You were there as well. Are you checking my account, or your own memory?",   # Michael, Dec 22
 	"duty_warden": "Assigned to {target}'s door on Warden coverage.",
 	"duty_nightwatch": "Monitoring {block} on Night Watch duty.",
 	"nightwatch_withhold": "That's my watch sector; whom I observed there stays in reserve for now.",
+	"duty_wakeman": "Keeping the wake over {block}. It tells me about one person a night.",
+	"wakeman_withhold": "That's where I was. I came away with one name, and I'm keeping it back for now.",
 	"duty_lamplighter": "Completing the full four-block lamp circuit, as expected.",
 	"duty_medium_hearth": "At {target}'s hearth, extracting what unshared knowledge remained.",
 	"duty_medium_plain": "Extracting what unshared knowledge remained with the dead.",
@@ -196,6 +206,11 @@ const LINES = {
 	"present_accept_solid": "Across the premises I checked, every other possibility falls; I'm convinced.",
 	"present_accept_open": "Your account fits every premise I tested and shifts my read on {target}, though I haven't run down every other possibility.",
 	"present_partial": "A coherent account. It moves my read on {target} slightly, without closing the case.",
+	"present_partial_short": "It gives me pause about {target}, but not yet cause to hang them.",   # Michael, Dec 15
+	"present_partial_near": "That very nearly persuades me. One more sound point, and I'd vote against {target}.",   # Michael, Dec 15
+	"present_partial_far": "It moves me slightly, but I'm a long way from voting against {target}.",   # Michael, Dec 15
+	"present_accept_no_hang": "Your case holds. But it's one thing to believe it, and another to hang {target} on it.",   # Michael, Dec 22
+	"present_reject_would_hang": "This case adds little. I have my own reasons, and I already mean to vote for hanging {target}.",   # Michael, Dec 22
 	"present_unmoved": "Those reports don't shift my read on {target}.",
 	"present_already": "That's already baked into my current read on {target}.",
 	"present_alt_accept": "The possibility of {demon} as the Demon and {accomplice} evil too still stands, though the weight of it shifts my read on {target}.",
@@ -204,6 +219,10 @@ const LINES = {
 	"present_alt_accept_solo": "The possibility of {demon} as the Demon still stands, though the weight of it shifts my read on {target}.",
 	"present_alt_partial_solo": "It nudges {target} slightly on my board, though the stronger read still has {demon} as the Demon.",
 	"present_alt_reject_solo": "I'm still weighting {demon} highest as the Demon, so this doesn't flip my board.",
+	# A defence case that doesn't fully persuade (Michael, Dec 21; playtest 35941, B1).
+	"present_defend_partial": "It moves {target} slightly toward good on my board. Not enough to clear them.",
+	"present_defend_reject": "That doesn't clear {target} on my board.",
+	"present_defend_open": "That's one reading. Others fit as well, so {target} stays uncleared on my board.",
 	"present_alt_marked": "Especially if {marked} being Marked explains that ping.",
 	"present_points_elsewhere": "Those premises weigh against your conclusion on {target} and point toward {rival} instead.",
 	"present_weighs_against": "Those premises weigh against your conclusion on {target}.",
@@ -215,8 +234,19 @@ const LINES = {
 	"present_partial_attention": "I didn't integrate every peripheral card in that submission.",
 	"present_false_self": "Hard stop: I have firsthand knowledge of my own actions, so that premise is false.",
 	"present_false_known": "Your account contradicts something I know firsthand.",
+	"present_self_unsure": "I can't confirm that of myself, and I can't rule it out.",
 	"present_circumstantial_only": "That flags a suspicious pattern and falsifies the home alibi, though by itself it stays circumstantial rather than proving evil.",
 	"present_move_trace_lean": "Taken together, the movements tilt toward your account, though they don't rule the others out.",
+	# What moved them, after their answer to a case: approved by Michael, Dec 23.
+	"reason_cards": "The part that carries it, for me, is {cause}.",
+	"reason_two": "Two parts carry it: {cause}, and {second} beside it.",
+	"reason_beside_own": "I already knew something, and your case meets it. That's the link I was missing.",
+	"reason_together": "No single part carries it. It's how each one bears on the rest.",
+	"reason_cards_against": "Look again at {cause}, though. It leads me the other way.",
+	"reason_two_against": "Look again at {cause} and {second}, side by side. They lead me the other way.",
+	"reason_beside_own_against": "I already knew something. If I set your case beside it, I'm led the other way.",
+	"reason_together_against": "Set your parts side by side, though, and they lead me the other way.",
+	"reason_movement_against": "Follow who went where, and it leads me the other way.",
 	"present_seen_elsewhere": "Note that {subject}'s sighting elsewhere {when} cuts strongly against them executing that kill.",
 	"present_role_fit": "{subject}'s sightings match expected {role} traffic: consistent corroboration, not proof.",
 	"present_repeat_meeting": "I heard that case at the meeting; my judgement is unchanged.",
@@ -272,7 +302,7 @@ const LINES = {
 	"role_query_reading": "Their logged reading was that {reading}.",
 	"role_already_claimed": "No. You already have my claim recorded: I'm the {role}.",
 	"role_already_claimed_none": "No, that slot isn't mine.",
-	"defence_red_herring": "{source}'s gift naming me again and again fits the Seer's Red Herring: one good soul it always reads wrongly. Look to the others in those pairs.",
+	"defence_red_herring": "{source}'s gift naming me again and again fits the Seer's Red Herring: one good soul it always reads wrongly. That's me.",   # one lane, the Red Herring (Michael, Dec 21; playtest 73956)
 	"warden_doors_report": "My record covers one guarded door per night: {doors}.",
 	"warden_saves_claim": "No kill resolved on the nights I guarded {saves}; the cleanest explanation is that the Demon targeted them and hit my protection.",
 	"meeting_relay_reading": "Passing along an unattributed reading from the {role}: {reading}.",
@@ -283,7 +313,6 @@ const LINES = {
 	"meeting_note_anon": "I heard {a} and {b} were seen talking at {place}, {when}.",
 	"role_query_heard_tier0": "I've heard of one, but it's not my place to say.",
 	"role_query_source_only": "Between us, {who} is the {role}. What it showed them, I couldn't say.",
-	"role_query_not_me_leadin": "I'm not the {role}.",
 	"defence_pair_other": "{source}'s reading names one of two. Since I know I'm good, it falls on {other}.",
 	"defence_group_named": "{source}'s reading names one of a few. Since I know I'm good, it falls on {others}.",
 	"defence_group_others": "{source}'s reading names one of several. Since I know I'm good, it falls on the others in it.",
@@ -318,14 +347,14 @@ const LINES = {
 	"anger_accused_my_friend": "You accused {subject} before the whole town. They're dear to me.",
 	"anger_backed_hanging": "You backed hanging {subject}. I didn't want that.",
 	# Burdens (Michael, Nov 21): held for the Burdens build. The Ill-Omened warnings wait on his redraft.
-	"burden_marked_since_birth": "I've carried the mark since birth, so gifts read me wrong. That's what {reader} observed, not evil.",
+	"burden_marked_since_birth": "I've been Marked since birth, so gifts read me wrong. That's what {reader} observed, not evil.",
 	"burden_marked_counterclaim": "{claimant} isn't Marked. I am, and there's only one per town, so their claim can't hold.",
 	"burden_marked_private": "Keep this between us: I'm Marked. If a gift ever names me evil, that's the explanation.",
 	"burden_marked_public": "For the record: I'm Marked. A gift may read me as evil; that reading would be wrong.",
-	"burden_unrequited_reveal": "The explanation is simple: I went to {beloved}'s door. I care for them. They don't know.",
+	"burden_unrequited_reveal": "The explanation is simple: I went to {beloved}'s door. I hold an Unrequited love for them. They don't know.",
 	"burden_unrequited_defend": "I can't accept that of {beloved} on this footing. You'll need more than that.",
-	"burden_unrequited_spell_breaks": "I've defended {beloved} long enough. The evidence won't let me any more.",
-	"burden_unrequited_grave": "I went to {beloved}'s grave. I cared for them, and they never knew.",
+	"burden_unrequited_spell_breaks": "An Unrequited love kept me defending {beloved}. The evidence won't let me any more.",
+	"burden_unrequited_grave": "I went to {beloved}'s grave. My love for them was Unrequited, and they never knew.",
 	"burden_ill_omened_counterclaim": "{claimant} is lying. I'm the Ill-Omened, and there's only one.",
 	"burden_denial": "I'm not {burden}. Whoever told you that is mistaken.",
 	"burden_double_claim": "{a} and {b} both say they're {burden}. There's only one, so one of them is lying.",
@@ -346,12 +375,15 @@ const LINES = {
 	# A good night-walker seen off its gift's walk (Michael, Nov 29).
 	"defence_reveal_where": "Not on {seen}, {when}. My gift took me to {block}.",
 	# The real Unrequited, when another claims its burden (Michael, Nov 29).
-	"burden_unrequited_counterclaim": "{claimant} is lying. The unrequited love is mine: I've cared for {beloved} a long time, and they don't know.",
+	"burden_unrequited_counterclaim": "{claimant} is lying. The Unrequited love is mine: I've cared for {beloved} a long time, and they don't know.",
 	# Thanks for a ward, at the meeting after it (Michael, Nov 29).
 	"ward_thanks": "I thank the Demonologist for the ward on my door last night.",
 	"ward_thanks_quiet": "The Demon didn't come for me.",
 	"ward_thanks_other_victim": "I wish it could have helped {name} as well.",
 	"sighting_borrowed_face": "But {name} is proven good. If it wasn't {name} I saw, then someone was wearing their face. Who?",
+	"own_face_watch": "I watched {block} {when} and saw myself out there. I was on watch, so it wasn't me: a Changeling's wearing my face.",   # Michael, Dec 22
+	"own_face_seen": "I saw someone with my face on {block} {when}. It wasn't me, and only a Changeling could manage that.",   # Michael, Dec 22
+	"own_face_answer": "The one on {block} {when} was a Changeling. I can say so for certain: I saw it that night, and it had my face.",   # Michael, Dec 22
 	"ward_thanks_attacked": "It mattered: the Demon came for me, and I'd be dead without it.",
 	# A Lookout on someone they suspect (Michael, Nov 29; approved). Slots: {name} the suspect, {block} their home block.
 	"lookout_offer_suspect": "Then watch {name}. See whether they leave their house on {block} tonight.",
@@ -365,4 +397,70 @@ const LINES = {
 	"rebut_lied_about_me_unsure": ["I can't say what {liar} observed. I can say I was home on {night}.", "Separate what {liar} saw from who it was. It wasn't me. I was home on {night}."],
 	"rebut_lied_about_me_private": ["False. I was home on {night}. {liar} knows it, which makes it a lie, not an error.", "{liar} told the town {claim}? I was home on {night}. Weigh {liar}'s other claims accordingly."],
 	"rebut_lied_about_me_private_unsure": ["Error or lie, the claim is wrong. I was home on {night}.", "I won't guess at {liar}'s reason. The fact is I was home on {night}."],
+	"confront_bluff_marked": ["{reader}'s reading is true. I'm Marked. It reads me as evil, but I'm good."],   # Michael, Dec 12
+	"confront_reader_lying": ["{reader}'s reading is false. Ask what they stand to gain."],
+	"confront_gift_turned": ["I think {reader} reports it honestly. Their gift has been turned."],
+	"confront_suggest_confessor": ["A sighting of me on {night} fits the Confessor better than it fits me."],
+	"confront_suggest_changeling": ["It wasn't me on {block} on {night}. Could whoever it was have worn my face?"],   # Michael, Dec 22
+	"suggest_changeling_public": "I was home on {night}, so it wasn't me on {block}. Has anyone considered a Changeling?",   # Michael, Dec 22
+	"suggest_changeling_public_again": "My answer hasn't changed: I was home on {night}. Before you hang me over {block}, shouldn't you rule out a Changeling?",   # Michael, Dec 23
+	# Backing a reason the town has already heard, at a nomination (Michael, Dec 23): agreement, nothing new.
+	"back_reading_against": "I've no better reason than {reader}'s reading, but I believe it. It counts against {target}.",
+	"back_sighting_against": "I keep returning to what {witness} told us: {target} was out on {night}. I believe it.",
+	"back_contradiction_against": "We've heard where {target}'s account doesn't fit. I'm still not satisfied.",
+	"back_reading_for": "Weigh {reader}'s reading before you vote. I believe it, and it favors {target}.",
+	"back_home_for": "Don't overlook what {witness} told us: {target} stayed in on {night}. I believe it.",
+	"confront_deny": ["No. Whatever {reader} says about {night}, it isn't so."],
+	"confront_deny_plain": ["That reading is wrong. I'm not evil."],   # Michael, Dec 12
+	"rebut_reading_demon_death": ["{liar}'s reading named {dead} and me. The Demon took {dead}, so by elimination it names me. It's false."],   # Michael, Dec 12
+	"rebut_reading_demon_death_unsure": ["With {dead} taken by the Demon, the reading points at me. I can't explain it, but it's wrong."],
+	"rebut_reading_cleared": ["{liar}'s reading named {cleared} and me. {cleared} is proven good, so it names me. It's false."],
+	"rebut_reading_cleared_unsure": ["{cleared} is proven good. The reading is still wrong about me."],
+	"rebut_seen_elsewhere": ["{liar} says {subject} was by {claim_block} on {night}. I saw {subject} at {seen_block}. Both can't be true."],   # Michael, Dec 12
+	"rebut_seen_elsewhere_unsure": ["{liar} says {claim_block}. I'm fairly confident I saw {subject} at {seen_block}."],
+	"rebut_seen_out": ["{liar} says {subject} was home on {night}. I saw {subject} out at {seen_block}."],   # Michael, Dec 12
+	"rebut_seen_out_unsure": ["I believe I saw {subject} out at {seen_block} on {night}, which doesn't fit {liar}'s claim."],
+	"nominate_withheld_revenant": ["I'd name {want}, but they could be the Revenant, and their hanging would turn one of us."],   # Michael, Dec 15
+	"question_suspect": "You've had a chance to observe us. If you had to name one suspect, who would it be?",   # NPC questions (Michael, Dec 17)
+	"question_sure_good": "Is there anyone you're sure is good? Sure enough that I could build on it?",
+	"question_claim": "{target} says they're the {role}. Do you believe it, or have you only found nothing against it yet?",
+	"question_claim_pair": "{target} and {other} both claim the {role}. If one is true, the other isn't. Which do you believe?",
+	"question_vote": "If {target} is nominated tonight, would you vote to hang them? I'm asking what you'd do, not what you suspect.",
+	"question_seen": "You kept watch last night. Did you see anyone out, and if so, where?",
+	"question_declined": "All right. I'll work it out another way.",
+	"question_reply_agree": "That's where I'd arrived with {target} as well.",
+	"question_reply_contradict": "{target}? That doesn't fit what I have.",
+	"question_reply_neutral": "All right. I'll weigh that against the rest.",
+	"question_reply_named_me": "Me? Then something in your reasoning has gone astray.",
+	"question_reply_named_me_good": "Me? Thank you. I'll remember you said so.",
+	"question_reply_vote_yes": "Good. I'll note that, and hold you to it.",
+	"question_reply_vote_no": "Understood. You'd want more than I have. That's a fair standard.",
+	"question_reply_unsure": "Nor can I. Not yet. There's a piece missing.",
+	"ask_about_hanged": "{subject}. The town hanged them.",   # Taking stock (Michael, Dec 17)
+	"stock_evil_sure": "Everything I have says {subject} was one of them. I'm near certain.",
+	"stock_evil": "I think {subject} was one of them. I'd want one more thing to be sure.",
+	"stock_unsure": "I can't say what {subject} was. It could go either way.",
+	"stock_good": "I fear {subject} was innocent. I'd want to know where we went wrong.",
+	"stock_good_sure": "{subject} was innocent; I'm near certain. Then we have to ask what misled us.",
+	"question_stock_latest": "Do you think we got it right with {target}? I'd like a second reading.",
+	"question_stock": "{target}, whom we hanged: one of them, would you say?",
+	"question_count": "How many of the evil do you think we've hanged? I'd like to set it against my own count.",
+	"stock_count": "By my count, we've hanged {count} of the {total} evil.",
+	"stock_count_range": "By my count, {count} of the {total} evil are hanged, {most} if the doubtful ones fall that way.",
+	"stock_count_none": "By my count, we've hanged none of the {total} evil so far.",
+	"stock_meaning_full": "If that's so, we're facing all of them still.",
+	"stock_meaning_thinned": "If I'm right, the Demon's Minions are thinned. That narrows things.",
+	"stock_meaning_alone": "If I'm right, the Demon may be alone now. Then we're looking for one.",
+	"question_reply_count_agree": "That matches my count.",
+	"question_reply_count_contradict": "Is it? I make it {count}. We should compare how we got there.",
+	"stock_room_evil": "One of them, by everything I have.",
+	"stock_room_unsure": "It could go either way.",
+	"stock_room_good": "Innocent, if I'm reading it right.",
+	"meeting_accuse_player_word": "My read on {target} isn't clean, and the Demonologist told me, in private, that theirs isn't either.",
+	"support_player_word_for": "The Demonologist told me, in private, that {target} is good. Set that beside the rest.",
+	"support_player_word_against": "The Demonologist told me, in private, that they suspect {target}. That's worth weighing.",
+	"question_held_to_word": "That doesn't match what you told me before.",
+	"answer_evidence_backs": "And I can show you why.",
+	"answer_evidence_against": "Still, there's something you should weigh.",
+	"meeting_relay_contest": "That isn't what {dead} told me. {Pronoun} told me that {reading}.",   # Michael, Dec 21
 }

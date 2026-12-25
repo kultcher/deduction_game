@@ -40,7 +40,7 @@ func _init() -> void:
 	add_theme_constant_override("separation", 8)
 
 	intro_label = Label.new()
-	intro_label.text = "Cross-reference who was where. Pick a death, a silencing or a place, and see what you know of everyone's day: what you saw, what others told you, and work hours. Committing adds one Whereabouts card that hands the town your record of that day."
+	intro_label.text = "Cross-reference who was where. Pick a death, a silencing or a place, and see what you know of everyone's day: what you saw, what others told you, and work hours. This adds one Whereabouts card that hands the town your record of that day."
 	intro_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	intro_label.add_theme_font_size_override("font_size", 14)
 	intro_label.add_theme_color_override("font_color", UITheme.color("muted"))
@@ -51,11 +51,13 @@ func _init() -> void:
 	add_child(pick_row)
 	question_pick = OptionButton.new()
 	question_pick.name = "QuestionPick"
+	question_pick.tooltip_text = preload("res://ui/term_defs.gd").TIPS.where_question
 	question_pick.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	question_pick.item_selected.connect(_on_question_picked)
 	pick_row.add_child(question_pick)
 	place_pick = OptionButton.new()
 	place_pick.name = "PlacePick"
+	place_pick.tooltip_text = preload("res://ui/term_defs.gd").TIPS.where_place
 	for l in LocationSolver.DayPresence.PLACES:
 		place_pick.add_item(C.loc_name(l))
 		place_pick.set_item_metadata(place_pick.item_count - 1, l)
@@ -103,7 +105,7 @@ func _init() -> void:
 	footer.add_child(summary_label)
 	commit_btn = Button.new()
 	commit_btn.name = "CommitWhereabouts"
-	commit_btn.text = "Commit to Workshop"
+	commit_btn.text = "Add to Workshop"
 	commit_btn.tooltip_text = "Adds (or updates) a Whereabouts card on the Case Workshop canvas, citing your record of that day and the sightings others told you."
 	commit_btn.pressed.connect(func():
 		if not question.is_empty():
@@ -190,6 +192,7 @@ func _rebuild(view: Dictionary, res: Dictionary) -> void:
 	for row in res.get("rows", []):
 		var nb = Button.new()
 		nb.text = str(row.name)
+		nb.tooltip_text = preload("res://ui/term_defs.gd").TIPS.where_person
 		nb.flat = true
 		nb.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		nb.custom_minimum_size = Vector2(NAME_W, 0)

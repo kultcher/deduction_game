@@ -82,6 +82,7 @@
 ## game stores the memory in the NPC's workshop_state.connections; caching is a later step).
 extends RefCounted
 
+const Recency = preload("res://sim/recency.gd")
 const Tuning = preload("res://sim/tuning.gd")
 const CaseEval = preload("res://workshop/case_eval.gd")
 const Solver = preload("res://workshop/solver.gd")
@@ -119,6 +120,10 @@ static var buy_in: bool = true
 ## Premise centring, option B (Michael, Nov 18). Off for measuring and for tests that check
 ## a case's arithmetic on chosen numbers.
 static var premise_centring: bool = true
+## The acting layer (attention, the squash and the lift; Michael, Dec 15). Off, a refresh's
+## posterior is the judge's own value, for tests that check a judgement's arithmetic on chosen
+## numbers. The judge's value is always returned beside it as judge_posterior.
+static var acting_layer: bool = true
 ## Developer capture (off): one record per judgement a refresh makes, for measuring what a
 ## cache would save. {"listener", "section" (baseline, items, core, cases), "key" (the set
 ## judged), "cards", "usec", "result" (a hash of the chances it gave)}. Read-only; the
@@ -141,9 +146,21 @@ const CASE_FLOOR: float = Tuning.Workshop.CONNECTIONS_CASE_FLOOR
 const WITHHELD_DEFER: float = Tuning.Workshop.WITHHELD_DEFER_FACTOR
 const WITHHELD_DEFLECT: float = Tuning.Workshop.WITHHELD_DEFLECT_FACTOR
 const WITHHELD_DAY_STEP: float = Tuning.Workshop.WITHHELD_DAY_STEP
+## Spared suspicion: the Demon passed over a claimant it wanted dead (spared).
+const SPARED_BETA: float = Tuning.Workshop.SPARED_THREAT_BETA
+const SPARED_CREDIT: float = Tuning.Workshop.SPARED_CREDIT
+const SPARED_CAP: float = Tuning.Workshop.SPARED_CAP
 ## A case the listener bought fades slower: up to CASE_FADE_BOUGHT a day (buy_in_rate).
 const CASE_FADE_BOUGHT: float = Tuning.Workshop.CONNECTIONS_CASE_FADE_BOUGHT
 const CASE_BUYIN_FULL: float = Tuning.Workshop.CONNECTIONS_CASE_BUYIN_FULL
+## The acting layer (Michael, Dec 15: acting layer and attention; Dec 16: lift by badge):
+## act_squash, attention, lift_shares.
+const ACT_SQUASH: float = Tuning.Workshop.CONNECTIONS_ACT_SQUASH
+const ATTENTION_FLOOR: float = Tuning.Workshop.CONNECTIONS_ATTENTION_FLOOR
+const ATTENTION_DECAY_DULL: float = Tuning.Workshop.CONNECTIONS_ATTENTION_DECAY_DULL
+const ATTENTION_DECAY_SHARP: float = Tuning.Workshop.CONNECTIONS_ATTENTION_DECAY_SHARP
+const LIFT_LEVELS: Dictionary = {"weak": Tuning.Workshop.CONNECTIONS_LIFT_WEAK, "moderate": Tuning.Workshop.CONNECTIONS_LIFT_MODERATE,
+	"strong": Tuning.Workshop.CONNECTIONS_LIFT_STRONG, "damning": Tuning.Workshop.CONNECTIONS_LIFT_STRONG}
 
 const ReadingChallenges = preload("res://workshop/reading_challenges.gd")
 
@@ -157,13 +174,16 @@ const LIST_KEYS: Array = ["lines", "derived", "arguments", "circumstantial", "te
 const MAP_KEYS: Array = ["positions", "answers", "reasons", "citations", "faults", "challenges", "reading_challenges"]
 
 const CONTEXT_KINDS: Array = ["claim", "secret_claim", "context"]
-const NIGHT_KINDS: Array = ["sighting", "alibi", "coverage", "refusal"]  # a refusal only with its night (is_night)
+const NIGHT_KINDS: Array = ["sighting", "alibi", "coverage", "refusal", "own_face"]  # a refusal only with its night (is_night)
 ## Reports read with their night's movement cards. A Warden's guard is one: on a quiet night
 ## it says the Demon came to the guarded door (LiveActivity._quiet_guards), which only means
 ## something beside who was seen near that block that night. Alone it moved no one (Quill,
 ## Nov 19: a guard cited with a sighting on the guarded block counted as the sighting alone,
-## while the Test juror, judging the case whole, counted both).
-const NIGHT_ROLES: Array = ["lamplighter", "nightwatch", "warden"]
+## while the Test juror, judging the case whole, counted both). A Confessor's reading is one too: it
+## says where the soul it called was that night. Read apart, "I was home" counted against the
+## Confessor once for the reading and again for any sighting it explains, and a lookout showing the
+## soul going out never vouched for it (playtest 84166, Fenwick on Odette; Michael, Dec 22).
+const NIGHT_ROLES: Array = ["lamplighter", "nightwatch", "wakeman", "warden", "confessor"]
 const TRACE_KINDS: Array = ["trace"]
 ## What the Hexer factor reads besides the profile cards (LiveActivity: presence_cards).
 const DAY_KINDS: Array = ["location", "watch_log", "evening"]
@@ -218,10 +238,27 @@ static func case_for(template_case: Dictionary, ids: Array) -> Dictionary:
 static var cache_enabled: bool = true
 static var cache_verify: bool = false
 static var cache_stats: Dictionary = {"hits": 0, "misses": 0, "wrong": 0}
+## Incremental daily core rebuild (Lantern & Michael, Dec 20): on a new day with unchanged
+## seed/firsthand cards, re-test only items with cards gained since the last full rebuild or
+## touching someone whose status changed (died, hanged, claimed, cleared, proven).
+## `core_verify` also runs the full rebuild and logs any member/lean difference.
+static var incremental_daily_core: bool = true
+static var core_verify: bool = false
+static var core_verify_stats: Dictionary = {"checked": 0, "member_diffs": 0, "lean_diffs": 0, "max_lean_diff": 0.0, "retested_items": 0, "total_candidates": 0, "diffs": []}
 static var _kept: Dictionary = {}
+
+static func reset_core_verify_stats() -> void:
+	core_verify_stats = {"checked": 0, "member_diffs": 0, "lean_diffs": 0, "max_lean_diff": 0.0, "retested_items": 0, "total_candidates": 0, "diffs": []}
 const KEPT_MAX: int = 6000
 const SOFT_EVENTS: Array = ["nomination", "meeting", "vote", "vote_yes", "accusation", "reading", "clear"]
 const SOFT_READERS: Array = ["magistrate"]
+const DAY_READERS: Array = ["augur", "sexton"]
+
+
+## A publicly claimed Sexton, which a presented case reads without a card of theirs (PublicEvidence.claim_cards):
+## their silence is weighed by the day (RoleConstraints.sexton_silence_factors; Lantern on #1287).
+static func _public_sexton(view: Dictionary) -> bool:
+	return view.get("timeline", {}).get("events", []).any(func(e): return str(e.get("kind", "")) == "public_claim" and str(e.get("data", {}).get("role", "")) == "sexton")
 
 
 static func judge_key(view: Dictionary, template_case: Dictionary, listener: Dictionary, ids: Array, hex: bool) -> String:
@@ -229,16 +266,22 @@ static func judge_key(view: Dictionary, template_case: Dictionary, listener: Dic
 	var cards: Array = []
 	var names: Array = []
 	var soft: bool = false
+	var needs_day: bool = _public_sexton(view) or view.has("confessor_open") or LiveActivity.day_demon_share(view) > 0.0 or not template_case.get("citations", {}).is_empty()
 	for c in view.get("cards", []):
 		var judged: bool = c.id in ids or c.id in own
 		if judged:
 			cards.append(c)
-			soft = soft or str(c.get("role", "")) in SOFT_READERS
+			var role_s: String = str(c.get("role", ""))
+			soft = soft or role_s in SOFT_READERS
+			needs_day = needs_day or role_s in DAY_READERS
 			for name in [c.get("accuracy_origin", ""), Solver.semantic_key(c), c.get("fact_id", ""), c.id]:
 				if name != "" and name not in names:
 					names.append(name)
 	var around: Dictionary = view.duplicate(false)
 	around.erase("cards")
+	around.erase("phase")  # no reader in workshop/
+	if not needs_day:
+		around.erase("day")  # read only by confessor_open, Hexer/DayPresence, Augur, Sexton, or citations
 	var timeline: Dictionary = around.get("timeline", {})
 	if not soft and timeline.has("events"):
 		timeline = timeline.duplicate(false)
@@ -248,6 +291,15 @@ static func judge_key(view: Dictionary, template_case: Dictionary, listener: Dic
 	who.erase("trust")
 	who.erase("player_credibility")
 	who.erase("insight")  # sets the core's bar only; the judge never reads it
+	# CaseEval never reads these (connections/recency/theories/source_doubt/withheld/spared); keeping
+	# them busted the judge cache whenever attention, stored cases, source doubt, refusals, or
+	# spared kill nights changed (case 58715; B2 credibility/refresh reuse).
+	who.erase("connections")
+	who.erase("recency")
+	who.erase("source_doubt")
+	who.erase("theories")
+	who.erase("withheld")
+	who.erase("spared")
 	var heard: Dictionary = {}
 	var all_heard: Dictionary = listener.get("reading_reliability", {})
 	for name in names:
@@ -255,13 +307,24 @@ static func judge_key(view: Dictionary, template_case: Dictionary, listener: Dic
 			heard[name] = all_heard[name]
 	who["reading_reliability"] = heard
 	# The role check's honest doubt about a reading (CaseEval._doubted_role_fits), keyed by
-	# card id: only the judged cards' doubts belong in the key.
+	# card id: only the judged cards' doubts belong in the key. Same for reading_route and
+	# reading_source_doubt (CaseEval._with_reading_doubt reads only card in cards; PR #756).
 	var doubted: Dictionary = {}
 	var all_doubt: Dictionary = listener.get("reading_doubt", {})
+	var routed: Dictionary = {}
+	var all_route: Dictionary = listener.get("reading_route", {})
+	var src_doubt: Dictionary = {}
+	var all_src_doubt: Dictionary = listener.get("reading_source_doubt", {})
 	for c in cards:
 		if all_doubt.has(c.id):
 			doubted[c.id] = all_doubt[c.id]
+		if all_route.has(c.id):
+			routed[c.id] = all_route[c.id]
+		if all_src_doubt.has(c.id):
+			src_doubt[c.id] = all_src_doubt[c.id]
 	who["reading_doubt"] = doubted
+	who["reading_route"] = routed
+	who["reading_source_doubt"] = src_doubt
 	# Attention's bookkeeping (which reports a presentation put in front of the listener)
 	# is the union model's; no judgement reads it (as Solver._query_knowledge).
 	var known: Dictionary = listener.get("knowledge", {}).duplicate(false)
@@ -280,15 +343,19 @@ static func _prepare_key_ctx(view: Dictionary, bare: Dictionary, listener: Dicti
 	var n_cards: int = cards_arr.size()
 	var card_pos: Dictionary = {}
 	var card_soft: Array = []
+	var card_needs_day: Array = []
 	var card_names: Array = []
 	var own_indices: Array = []
 	card_soft.resize(n_cards)
+	card_needs_day.resize(n_cards)
 	card_names.resize(n_cards)
 	for i in range(n_cards):
 		var c: Dictionary = cards_arr[i]
 		var cid: String = str(c.get("id", ""))
 		card_pos[cid] = i
-		card_soft[i] = str(c.get("role", "")) in SOFT_READERS
+		var role_s: String = str(c.get("role", ""))
+		card_soft[i] = role_s in SOFT_READERS
+		card_needs_day[i] = role_s in DAY_READERS
 		var cnames: Array = []
 		for name in [c.get("accuracy_origin", ""), Solver.semantic_key(c), c.get("fact_id", ""), cid]:
 			if name != "" and name not in cnames:
@@ -296,23 +363,45 @@ static func _prepare_key_ctx(view: Dictionary, bare: Dictionary, listener: Dicti
 		card_names[i] = cnames
 		if own_set.has(cid):
 			own_indices.append(i)
+	var view_needs_day: bool = _public_sexton(view) or view.has("confessor_open") or LiveActivity.day_demon_share(view) > 0.0 or not bare.get("citations", {}).is_empty()
 	var around_soft: Dictionary = view.duplicate(false)
 	around_soft.erase("cards")
-	var around_soft_hash: int = hash(around_soft)
-	var around_nosoft_hash: int = around_soft_hash
+	around_soft.erase("phase")
+	var around_soft_day_hash: int = hash(around_soft)
+	var around_soft_noday_hash: int = around_soft_day_hash
+	if around_soft.has("day"):
+		var around_soft_noday: Dictionary = around_soft.duplicate(false)
+		around_soft_noday.erase("day")
+		around_soft_noday_hash = hash(around_soft_noday)
+	var around_nosoft_day_hash: int = around_soft_day_hash
+	var around_nosoft_noday_hash: int = around_soft_noday_hash
 	var timeline: Dictionary = around_soft.get("timeline", {})
 	if timeline.has("events"):
 		var around_nosoft: Dictionary = around_soft.duplicate(false)
 		var tl_nosoft: Dictionary = timeline.duplicate(false)
 		tl_nosoft["events"] = timeline.events.filter(func(e): return str(e.get("kind", "")) not in SOFT_EVENTS)
 		around_nosoft["timeline"] = tl_nosoft
-		around_nosoft_hash = hash(around_nosoft)
+		around_nosoft_day_hash = hash(around_nosoft)
+		if around_nosoft.has("day"):
+			var around_nosoft_noday: Dictionary = around_nosoft.duplicate(false)
+			around_nosoft_noday.erase("day")
+			around_nosoft_noday_hash = hash(around_nosoft_noday)
+		else:
+			around_nosoft_noday_hash = around_nosoft_day_hash
 	var who_base: Dictionary = listener.duplicate(false)
 	who_base.erase("trust")
 	who_base.erase("player_credibility")
 	who_base.erase("insight")
+	who_base.erase("connections")
+	who_base.erase("recency")
+	who_base.erase("source_doubt")
+	who_base.erase("theories")
+	who_base.erase("withheld")
+	who_base.erase("spared")
 	who_base["reading_reliability"] = {}
 	who_base["reading_doubt"] = {}
+	who_base["reading_route"] = {}
+	who_base["reading_source_doubt"] = {}
 	var known: Dictionary = listener.get("knowledge", {}).duplicate(false)
 	known.erase("presented_reports")
 	known.erase("attention_reports")
@@ -330,7 +419,7 @@ static func _prepare_key_ctx(view: Dictionary, bare: Dictionary, listener: Dicti
 		card_bcode[i] = bcode
 		if bcode > 0:
 			has_burden = true
-		var is_nl: bool = str(c.get("kind", "")) == "report" and str(c.get("role", "")) in ["nightwatch", "lamplighter"]
+		var is_nl: bool = str(c.get("kind", "")) == "report" and str(c.get("role", "")) in ["nightwatch", "wakeman", "lamplighter", "monitor"]
 		card_is_nw_ll[i] = is_nl
 		if is_nl:
 			has_nw_ll = true
@@ -358,6 +447,7 @@ static func _prepare_key_ctx(view: Dictionary, bare: Dictionary, listener: Dicti
 				card_bmissed[i] = false
 	var list_mix_max := 0
 	var card_nw_broken: Array = []
+	var card_unmixed_err: Array = []
 	var card_ll_mixable: Array = []
 	var card_ll_night: Array = []
 	var card_ll_broken: Array = []
@@ -366,6 +456,7 @@ static func _prepare_key_ctx(view: Dictionary, bare: Dictionary, listener: Dicti
 		var SourceDoubt = preload("res://workshop/source_doubt.gd")
 		list_mix_max = SourceDoubt.LIST_MIX_MAX
 		card_nw_broken.resize(n_cards)
+		card_unmixed_err.resize(n_cards)
 		card_ll_mixable.resize(n_cards)
 		card_ll_night.resize(n_cards)
 		card_ll_broken.resize(n_cards)
@@ -373,6 +464,7 @@ static func _prepare_key_ctx(view: Dictionary, bare: Dictionary, listener: Dicti
 		for i in range(n_cards):
 			var c: Dictionary = cards_arr[i]
 			card_nw_broken[i] = -1.0
+			card_unmixed_err[i] = 0.0
 			card_ll_mixable[i] = false
 			card_ll_night[i] = -1
 			card_ll_broken[i] = 0.0
@@ -381,6 +473,8 @@ static func _prepare_key_ctx(view: Dictionary, bare: Dictionary, listener: Dicti
 				var role_str: String = str(c.get("role", ""))
 				if role_str == "nightwatch":
 					card_nw_broken[i] = float(SourceDoubt.list_broken_chance(view, listener, c))
+				if role_str != "lamplighter":
+					card_unmixed_err[i] = float(SourceDoubt.unmixed_error(view, listener, c))
 				else:
 					var mixable: bool = SourceDoubt.count_mixable(view, listener, c)
 					card_ll_mixable[i] = mixable
@@ -395,10 +489,14 @@ static func _prepare_key_ctx(view: Dictionary, bare: Dictionary, listener: Dicti
 		"cards_arr": cards_arr,
 		"card_pos": card_pos,
 		"card_soft": card_soft,
+		"card_needs_day": card_needs_day,
 		"card_names": card_names,
 		"own_indices": own_indices,
-		"around_soft_hash": around_soft_hash,
-		"around_nosoft_hash": around_nosoft_hash,
+		"view_needs_day": view_needs_day,
+		"around_soft_day_hash": around_soft_day_hash,
+		"around_soft_noday_hash": around_soft_noday_hash,
+		"around_nosoft_day_hash": around_nosoft_day_hash,
+		"around_nosoft_noday_hash": around_nosoft_noday_hash,
 		"who_base": who_base,
 		"all_heard": listener.get("reading_reliability", {}),
 		"has_burden": has_burden,
@@ -412,6 +510,7 @@ static func _prepare_key_ctx(view: Dictionary, bare: Dictionary, listener: Dicti
 		"list_mix_max": list_mix_max,
 		"card_is_nw_ll": card_is_nw_ll,
 		"card_nw_broken": card_nw_broken,
+		"card_unmixed_err": card_unmixed_err,
 		"card_ll_mixable": card_ll_mixable,
 		"card_ll_night": card_ll_night,
 		"card_ll_broken": card_ll_broken,
@@ -432,17 +531,20 @@ static func _judge_key_fast(ctx: Dictionary, template_case: Dictionary, listener
 	idxs.sort()
 	var cards_arr: Array = ctx.cards_arr
 	var card_soft: Array = ctx.card_soft
+	var card_needs_day: Array = ctx.card_needs_day
 	var card_names: Array = ctx.card_names
 	var cards: Array = []
 	var names: Array = []
 	var soft: bool = false
+	var needs_day: bool = bool(ctx.view_needs_day) or (template_case != ctx.bare and not template_case.get("citations", {}).is_empty())
 	for pos in idxs:
 		cards.append(cards_arr[pos])
 		soft = soft or bool(card_soft[pos])
+		needs_day = needs_day or bool(card_needs_day[pos])
 		for name in card_names[pos]:
 			if name not in names:
 				names.append(name)
-	var around_h: int = ctx.around_soft_hash if soft else ctx.around_nosoft_hash
+	var around_h: int = (ctx.around_soft_day_hash if needs_day else ctx.around_soft_noday_hash) if soft else (ctx.around_nosoft_day_hash if needs_day else ctx.around_nosoft_noday_hash)
 	var tmpl_h: int = ctx.bare_hash if template_case == ctx.bare else hash(template_case)
 	var all_heard: Dictionary = listener.get("reading_reliability", {})
 	var heard: Dictionary = {}
@@ -451,22 +553,40 @@ static func _judge_key_fast(ctx: Dictionary, template_case: Dictionary, listener
 			heard[name] = all_heard[name]
 	var all_doubt: Dictionary = listener.get("reading_doubt", {})
 	var doubted: Dictionary = {}
+	var all_route: Dictionary = listener.get("reading_route", {})
+	var routed: Dictionary = {}
+	var all_src_doubt: Dictionary = listener.get("reading_source_doubt", {})
+	var src_doubt: Dictionary = {}
 	for c in cards:
 		if all_doubt.has(c.id):
 			doubted[c.id] = all_doubt[c.id]
+		if all_route.has(c.id):
+			routed[c.id] = all_route[c.id]
+		if all_src_doubt.has(c.id):
+			src_doubt[c.id] = all_src_doubt[c.id]
 	var who_h: int
 	if listener == ctx.listener:
 		var who_base: Dictionary = ctx.who_base
 		who_base["reading_reliability"] = heard
 		who_base["reading_doubt"] = doubted
+		who_base["reading_route"] = routed
+		who_base["reading_source_doubt"] = src_doubt
 		who_h = hash(who_base)
 	else:
 		var who: Dictionary = listener.duplicate(false)
 		who.erase("trust")
 		who.erase("player_credibility")
 		who.erase("insight")
+		who.erase("connections")
+		who.erase("recency")
+		who.erase("source_doubt")
+		who.erase("theories")
+		who.erase("withheld")
+		who.erase("spared")
 		who["reading_reliability"] = heard
 		who["reading_doubt"] = doubted
+		who["reading_route"] = routed
+		who["reading_source_doubt"] = src_doubt
 		var known: Dictionary = listener.get("knowledge", {}).duplicate(false)
 		known.erase("presented_reports")
 		known.erase("attention_reports")
@@ -559,10 +679,13 @@ static func _mix_key_fast_inner(ctx: Dictionary, idxs: Array, cards: Array, list
 		elif bool(card_native_mixed[pos]):
 			var c: Dictionary = cards_arr[pos]
 			mixed.append([str(c.get("id", "")), float(c.get("broken_chance", 0.0)), bool(c.get("count_mix", false))])
+		elif float(ctx.card_unmixed_err[pos]) > 0.0:
+			mixed.append([str(cards_arr[pos].get("id", "")), float(ctx.card_unmixed_err[pos]), "error"])
 	return hash(mixed) if burden == 0 else hash([hash(mixed), burden])
 
 
-## The broken chance of each Night Watch list and Lamplighter count the judgement would mix
+## The broken chance of each Night Watch list and Lamplighter count the judgement would mix, and
+## the error an unmixed list or a Monitor's report carries (SourceDoubt.unmixed_error)
 ## (CaseEval._list_broken), in the key itself: it reads the night's outings from the whole
 ## view, which the rest of the key leaves out (Lantern, Nov 19; the Lamplighter fix (b)). Exact
 ## whatever the chance reads; only makes the key finer, so lists stay as they were.
@@ -576,12 +699,14 @@ static func _mix_key_inner(view: Dictionary, listener: Dictionary, cards: Array)
 	var burden: int = 0
 	if cards.any(func(c): return Solver.Roles.burden_code(c) > 0):
 		burden = hash([Solver.Roles.burden_claim_factors(view, cards), Solver.Roles.missed_triggers(view, cards)])
-	if not cards.any(func(c): return str(c.get("kind", "")) == "report" and str(c.get("role", "")) in ["nightwatch", "lamplighter"]):
+	if not cards.any(func(c): return str(c.get("kind", "")) == "report" and str(c.get("role", "")) in ["nightwatch", "wakeman", "lamplighter", "monitor"]):
 		return burden
 	var mixed: Array = []
 	for c in CaseEval._list_broken(view, cards, listener):
 		if c.has("broken_chance") or c.get("count_mix", false):
 			mixed.append([str(c.get("id", "")), float(c.get("broken_chance", 0.0)), bool(c.get("count_mix", false))])
+		elif c.has("report_error"):
+			mixed.append([str(c.get("id", "")), float(c.report_error), "error"])
 	return hash(mixed) if burden == 0 else hash([hash(mixed), burden])
 
 
@@ -626,10 +751,39 @@ static func _slim(ev: Dictionary) -> Dictionary:
 
 static func _judge(view: Dictionary, template_case: Dictionary, listener: Dictionary, ids: Array, hex: bool = false) -> Dictionary:
 	var was: bool = LiveActivity.hex_factor_enabled
+	var was_verify: bool = CaseEval.verify_shortcuts
+	var mm_before: int = CaseEval.shortcut_mismatches
 	LiveActivity.hex_factor_enabled = hex
-	var ev: Dictionary = CaseEval.evaluate(view, case_for(template_case, ids), listener)
+	if cache_verify:
+		CaseEval.verify_shortcuts = true
+	var ev: Dictionary = CaseEval.evaluate(_without_soft_events(view, listener, ids), case_for(template_case, ids), listener)
+	if cache_verify and CaseEval.shortcut_mismatches > mm_before:
+		cache_stats.wrong += CaseEval.shortcut_mismatches - mm_before
 	LiveActivity.hex_factor_enabled = was
+	CaseEval.verify_shortcuts = was_verify
 	return ev
+
+
+## The view a judgement reads: without the soft events (votes, accusations, said readings, the
+## meeting) unless a judged card reads them, as `judge_key` keys it; nominations stay (below). A kept answer and a fresh
+## one then always see the same timeline (Lantern, Dec 21, on #1230: a yes vote, left out of
+## the key, still moved a fresh judgement in its last digits, so cache on and off parted).
+static func _without_soft_events(view: Dictionary, listener: Dictionary, ids: Array) -> Dictionary:
+	var timeline: Dictionary = view.get("timeline", {})
+	if not timeline.has("events"):
+		return view
+	var own: Array = listener.get("knowledge", {}).get("own_reports", [])
+	for c in view.get("cards", []):
+		if (c.id in ids or c.id in own) and str(c.get("role", "")) in SOFT_READERS:
+			return view
+	var out: Dictionary = view.duplicate(false)
+	var tl: Dictionary = timeline.duplicate(false)
+	# Nominations stay: a burden claim made after an unsilenced nomination is a missed forced
+	# trigger (RoleConstraints.missed_forced_trigger; Michael, Nov 22), which the key carries
+	# itself through _mix_key's missed_triggers (Codex on #1233).
+	tl["events"] = timeline.events.filter(func(e): return str(e.get("kind", "")) not in SOFT_EVENTS or str(e.get("kind", "")) == "nomination")
+	out["timeline"] = tl
+	return out
 
 
 static func logit(p: float, clip: float = CLIP) -> float:
@@ -709,6 +863,32 @@ static func items(by_id: Dictionary, held: Array, people: Array, row_name: Strin
 				if p not in who:
 					who.append(p)
 		return context.filter(func(c): return by_id[c].kind in kinds and (by_id[c].kind == "context" or str(by_id[c].get("subject", by_id[c].get("source", ""))) in who or str(by_id[c].get("source", "")) in who))
+	# "X holds a Burden" (Michael, Dec 23; workshop/burden_case.gd): the player's word that X is the holder, read
+	# beside anything about X or about a rival, someone else who has claimed a burden. Only one is in play, so
+	# backing one holder tells against the others, their claims and what those claims would excuse. A group that
+	# holds any of the case's own new cards, or reads one as context, reads the word without the case's evidence, which is counted there.
+	var holder_words: Array = by_id.values().filter(func(c): return c.get("context_only", false) and c.has("holds"))
+	holder_words.sort_custom(func(a, b): return str(a.id) < str(b.id))
+	var burden_claimants: Array = []
+	if not holder_words.is_empty():
+		for id in held:
+			if by_id[id].kind == "secret_claim":
+				burden_claimants.append(str(by_id[id].get("subject", "")))
+	var holder_ctx := func(ids: Array, ctx: Array) -> Array:
+		if holder_words.is_empty():
+			return ctx
+		var got: Array = ctx.duplicate()
+		var who: Array = []
+		for id in ids:
+			if not names_memo.has(id):
+				names_memo[id] = _names(by_id, [id], people)
+			who = _union(who, names_memo[id])
+		for w in holder_words:
+			if str(w.push) not in held or str(w.push) in ids:
+				continue
+			if str(w.holds) in who or burden_claimants.any(func(p): return p in who):
+				got.append(str(w.push) if w.get("rests_on", []).any(func(x): return x in ids or x in ctx) else str(w.id))
+		return got
 	var is_night := func(c: Dictionary) -> bool:
 		return (c.kind in NIGHT_KINDS or (c.kind == "report" and str(c.get("role", "")) in NIGHT_ROLES)) and int(c.get("night", -1)) >= 0
 	if row_name == "walker":
@@ -717,7 +897,7 @@ static func items(by_id: Dictionary, held: Array, people: Array, row_name: Strin
 		if not mv.is_empty():
 			for id in mv:
 				placed[id] = true
-			out.append({"key": "movement", "ids": mv, "ctx": explain.call(mv, CONTEXT_KINDS), "kind": "movement"})
+			out.append({"key": "movement", "ids": mv, "ctx": holder_ctx.call(mv, explain.call(mv, CONTEXT_KINDS)), "kind": "movement"})
 	else:
 		var nights: Dictionary = {}
 		for id in held:
@@ -731,7 +911,9 @@ static func items(by_id: Dictionary, held: Array, people: Array, row_name: Strin
 		for k in night_keys:
 			for id in nights[k]:
 				placed[id] = true
-			out.append({"key": "night:%d" % k, "ids": nights[k], "ctx": explain.call(nights[k], ["claim", "secret_claim"]), "kind": "unit"})
+			# "I saw my own face" on another night still says a Changeling is about (Michael, Dec 22).
+			var faces: Array = held.filter(func(id): return by_id[id].kind == "own_face" and id not in nights[k])
+			out.append({"key": "night:%d" % k, "ids": nights[k], "ctx": holder_ctx.call(nights[k], explain.call(nights[k], ["claim", "secret_claim"]) + faces), "kind": "unit"})
 		for id in held:
 			if by_id[id].kind in TRACE_KINDS and not placed.has(id):
 				placed[id] = true
@@ -754,12 +936,20 @@ static func items(by_id: Dictionary, held: Array, people: Array, row_name: Strin
 	augur_keys.sort()
 	for day in augur_keys:
 		var same: Array = held.filter(func(x): return by_id[x].kind == "location" and int(by_id[x].get("day", -1)) == day and not placed.has(x))
-		if same.is_empty() and work_ctx.is_empty():
+		# A reading of the evening is read against that evening's sightings (Michael, Dec 23: it can read one).
+		var eve: Array = []
+		if augur_days[day].any(func(x): return by_id[x].get("data") is Dictionary and int(by_id[x].data.get("phase", -1)) == 2):
+			eve = held.filter(func(x): return by_id[x].kind == "evening" and int(by_id[x].get("day", by_id[x].get("observed_at", {}).get("day", -1))) == day)
+			same.append_array(eve.filter(func(x): return not placed.has(x)))
+		if same.is_empty() and eve.is_empty() and work_ctx.is_empty():
 			continue
 		var ids: Array = augur_days[day] + same
 		for x in ids:
 			placed[x] = true
 		var ctx: Array = explain.call(ids, ["claim"])
+		for x in eve:
+			if not x in ids and not x in ctx:
+				ctx.append(x)
 		for x in work_ctx:
 			if not x in ctx:
 				ctx.append(x)
@@ -921,7 +1111,7 @@ static func items(by_id: Dictionary, held: Array, people: Array, row_name: Strin
 	# without them a Seer's "yes" on a person who claims, or is argued, to be Marked counts in
 	# full against them, while the joint judgement explains it by the mark (Marked badge
 	# against the town, Nov 22).
-	var burden_ctx: Array = held.filter(func(x): return by_id[x].kind == "secret_claim" or by_id[x].get("player_word", false))
+	var burden_ctx: Array = held.filter(func(x): return by_id[x].kind == "secret_claim" or (by_id[x].get("player_word", false) and not by_id[x].has("holds")))
 	var burden_about := func(ids: Array) -> Array:
 		var got: Array = []
 		if burden_ctx.is_empty():
@@ -948,11 +1138,13 @@ static func items(by_id: Dictionary, held: Array, people: Array, row_name: Strin
 			continue
 		for id in ids:
 			placed[id] = true
-		out.append({"key": "teller:" + tk, "ids": ids, "ctx": burden_about.call(ids), "kind": "unit"})
+		out.append({"key": "teller:" + tk, "ids": ids, "ctx": holder_ctx.call(ids, burden_about.call(ids)), "kind": "unit"})
 	for id in held:
 		if not placed.has(id):
 			var c: Dictionary = by_id[id]
-			var lone_ctx: Array = burden_about.call([id]) if c.kind == "report" and not c.get("player_word", false) else []
+			var lone_ctx: Array = holder_ctx.call([id], burden_about.call([id])) if c.kind == "report" and not c.get("player_word", false) else []
+			if c.kind == "secret_claim":
+				lone_ctx = holder_ctx.call([id], [])   # a rival's claim, or X's own
 			out.append({"key": id, "ids": [id], "ctx": lone_ctx, "kind": "card"})
 	if row_name == "hexer":
 		# The Hexer's day evidence, in one always-on connection (see the header).
@@ -1023,7 +1215,7 @@ static func lean(run: Dictionary, ids: Array, hex: bool = false) -> Dictionary:
 ## What a set of cards says given its context: lean(set + context) - lean(context).
 ## Returns {"lean": {id: log-odds} for everyone, "impossible": bool}.
 static func set_value(run: Dictionary, ids: Array, ctx: Array) -> Dictionary:
-	var outside: Array = ctx.filter(func(c): return c not in ids)
+	var outside: Array = outside_of(run, ids, ctx)
 	var a: Dictionary = lean(run, _union(ids, outside))
 	var b: Dictionary = lean(run, outside)
 	if a.impossible or b.impossible:
@@ -1032,6 +1224,23 @@ static func set_value(run: Dictionary, ids: Array, ctx: Array) -> Dictionary:
 	for p in run.others:
 		out[p] = float(a.lean.get(p, 0.0)) - float(b.lean.get(p, 0.0))
 	return {"lean": out, "impossible": false}
+
+
+## A set's context cards that aren't in it. Groups choose which form of a "holds a Burden" word they read (`items`),
+## so a merged set could hold both, or the full one beside the cards its strength came from: there it's read as the
+## push alone, once (Lantern's review, Dec 24).
+static func outside_of(run: Dictionary, ids: Array, ctx: Array) -> Array:
+	var outside: Array = ctx.filter(func(c): return c not in ids)
+	for id in outside.duplicate():
+		var w: Dictionary = run.get("by_id", {}).get(id, {})
+		if not w.get("context_only", false):
+			continue
+		var push: String = str(w.push)
+		if push in ids or push in outside:
+			outside.erase(id)
+		elif w.rests_on.any(func(x): return x in ids or x in outside):
+			outside[outside.find(id)] = push
+	return outside
 
 
 ## Several items as one set: {"ids": every card in them, "ctx": every context card}.
@@ -1078,28 +1287,223 @@ static func seed_keys(item_list: Array, firsthand_ids: Array) -> Array:
 	return out
 
 
-## Which items to test against the seed now: every candidate when the core is rebuilt (a
-## new day, a changed seed, or no memory), otherwise only those with a newly held card.
-## Always-on connections and the seed itself are never candidates.
-## memory: {"day", "seed", "firsthand", "members", "known"} or {}.
-## Returns {"rebuilt": bool, "test": [keys], "kept": [keys]}.
-static func candidates(item_list: Array, seeds: Array, firsthand_ids: Array, memory: Dictionary, day: int) -> Dictionary:
-	var rebuilt: bool = memory.is_empty() or int(memory.get("day", -99)) != day \
-		or memory.get("seed", []) != seeds or memory.get("firsthand", []) != firsthand_ids
+const _STATUS_EVENTS: Array = ["demon_death", "execution", "martyr", "martyr_declared", "clear", "omen_hanged"]
+
+
+## Comparable status snapshot per person for incremental daily core rebuilds
+## (Lantern & Michael, Dec 20): deaths, hangings, claims, clears, and proofs.
+static func _person_status(run: Dictionary, by_id: Dictionary, held: Array, proved: Dictionary) -> Dictionary:
+	var events_by_p: Dictionary = {}
+	var claims_by_p: Dictionary = {}
+	var people: Array = run.get("people", run.get("others", []))
+	for p in people:
+		events_by_p[p] = []
+		claims_by_p[p] = []
+	for e in run.get("view", {}).get("timeline", {}).get("events", []):
+		var kind: String = str(e.get("kind", ""))
+		if kind not in _STATUS_EVENTS:
+			continue
+		var day_i: int = int(e.get("at", {}).get("day", e.get("day", -1)))
+		var tag: String = "%s:%d" % [kind, day_i]
+		var who: Array = []
+		for s in e.get("subjects", []):
+			var ss: String = str(s)
+			if ss != "" and ss not in who:
+				who.append(ss)
+		var by_p: String = str(e.get("by", ""))
+		if by_p != "" and by_p not in who:
+			who.append(by_p)
+		var cond_p: String = str(e.get("data", {}).get("condemned", ""))
+		if cond_p != "" and cond_p not in who:
+			who.append(cond_p)
+		for p in who:
+			if events_by_p.has(p):
+				events_by_p[p].append(tag)
+	for id in held:
+		var c: Dictionary = by_id.get(id, {})
+		if c.is_empty():
+			continue
+		if str(c.get("kind", "")) in ["claim", "secret_claim"]:
+			var subj: String = str(c.get("subject", c.get("source", "")))
+			if claims_by_p.has(subj):
+				var role_s: String = str(c.get("role", c.get("data", {}).get("role", "")))
+				if role_s != "" and role_s not in claims_by_p[subj]:
+					claims_by_p[subj].append(role_s)
+				# A confessed burden keeps its kind in data.secret_kind, with no role
+				# (LiveAssessment.activity_card; Codex on #1186).
+				var d_c = c.get("data", {})
+				var burden_s: String = str(d_c.get("secret_kind", "")) if typeof(d_c) == TYPE_DICTIONARY else ""
+				if burden_s != "" and ("burden:" + burden_s) not in claims_by_p[subj]:
+					claims_by_p[subj].append("burden:" + burden_s)
+	var pub_roles: Dictionary = run.listener.get("knowledge", {}).get("public_roles", {})
+	for p in pub_roles:
+		var ps: String = str(p)
+		var rs: String = str(pub_roles[p])
+		if claims_by_p.has(ps) and rs != "" and rs not in claims_by_p[ps]:
+			claims_by_p[ps].append(rs)
+	var out: Dictionary = {}
+	for p in people:
+		var evs: Array = events_by_p[p]
+		evs.sort()
+		var cls: Array = claims_by_p[p]
+		cls.sort()
+		var b_val: float = float(run.baseline.get(p, 0.5))
+		var b_state: String = "cleared" if b_val <= FIXED else ("proven" if b_val >= 1.0 - FIXED else "open")
+		var p_state: String = ""
+		if proved.has(p):
+			var pv: float = float(proved[p])
+			p_state = "cleared" if pv <= FIXED else ("proven" if pv >= 1.0 - FIXED else "")
+		out[p] = [evs, cls, b_state, p_state]
+	return out
+
+
+## What the judge reads of one held card for this listener, as a fingerprint: the card itself
+## (its hearing weight and every other field), its reading doubt (by id) and its reliability (by
+## each name judge_key keys it on). Kept per card at a full rebuild (rebuild_known), so a daily
+## rebuild re-tests an item whose card the listener now weighs differently, as when a teller
+## voices self-doubt about a reading (Codex on #1186).
+static func _card_print(by_id: Dictionary, listener: Dictionary, id: String) -> int:
+	var c: Dictionary = by_id.get(id, {})
+	var rel: Dictionary = listener.get("reading_reliability", {})
+	var rels: Array = []
+	for name in [c.get("accuracy_origin", ""), Solver.semantic_key(c) if not c.is_empty() else "", c.get("fact_id", ""), id]:
+		if str(name) != "":
+			rels.append(rel.get(name, null))
+	return hash([c, listener.get("reading_doubt", {}).get(id, null), rels])
+
+
+static func _block_residents(view: Dictionary) -> Dictionary:
+	var out: Dictionary = {}
+	for p in view.get("people", []):
+		if typeof(p) != TYPE_DICTIONARY:
+			continue
+		var home: String = str(p.get("home", ""))
+		var pid: String = str(p.get("id", ""))
+		if home == "" or pid == "":
+			continue
+		if not out.has(home):
+			out[home] = []
+		out[home].append(pid)
+	return out
+
+
+## Everyone a set of cards touches: named people, plus for any card naming nobody beyond
+## its own source (e.g. a Surveyor block reading or global count), the residents of the
+## block(s) it covers — or everyone if it names no block either (Lantern on #1186, Dec 20).
+static func _touched_people(by_id: Dictionary, ids: Array, people: Array, block_residents: Dictionary) -> Array:
+	var out: Array = []
+	for id in ids:
+		var c: Dictionary = by_id.get(id, {})
+		if c.is_empty():
+			continue
+		var names: Array = _names(by_id, [id], people)
+		for p in names:
+			if p not in out:
+				out.append(p)
+		var src: String = str(c.get("source", ""))
+		var non_src: bool = false
+		for p in names:
+			if p != src:
+				non_src = true
+				break
+		if non_src:
+			continue
+		var blocks: Array = []
+		var top_block: String = str(c.get("block", ""))
+		if top_block != "":
+			blocks.append(top_block)
+		var d = c.get("data", {})
+		if typeof(d) == TYPE_DICTIONARY:
+			var db: String = str(d.get("block", ""))
+			if db != "" and db not in blocks:
+				blocks.append(db)
+			var dbs = d.get("blocks", [])
+			if typeof(dbs) == TYPE_ARRAY:
+				for b in dbs:
+					var bs: String = str(b)
+					if bs != "" and bs not in blocks:
+						blocks.append(bs)
+		var covered: bool = false
+		for b in blocks:
+			if block_residents.has(b):
+				covered = true
+				for rp in block_residents[b]:
+					if rp not in out:
+						out.append(rp)
+		if not covered:
+			return people.duplicate()
+	return out
+
+
+## Which items to test against the seed now: every candidate on a full rebuild (no memory,
+## changed seed/firsthand cards, changed cards inside the seed items, or a new day without
+## incremental state). On a new day with `incremental_ctx.enabled`, re-tests current core
+## members, items with cards gained since the last full rebuild, and items touching someone
+## in `incremental_ctx.changed_people` (Lantern & Michael, Dec 20). Same day: only items
+## with a newly held card. Always-on connections and seeds are never tested.
+## memory: {"day", "seed", "firsthand", "members", "known", optional "rebuild_known" ({card id: _card_print}),
+## "rebuild_status", "seed_cards"} or {}. Pass incremental_ctx.prints, the held cards' prints now.
+## Returns {"rebuilt": bool, "incremental": bool, "test": [keys], "kept": [keys]}.
+static func candidates(item_list: Array, seeds: Array, firsthand_ids: Array, memory: Dictionary, day: int, incremental_ctx: Dictionary = {}) -> Dictionary:
+	var ctx_seed_cards: Array = incremental_ctx.get("seed_cards", [])
+	var seed_cards_changed: bool = not ctx_seed_cards.is_empty() and memory.has("seed_cards") and memory.get("seed_cards", []) != ctx_seed_cards
+	var full_rebuild: bool = memory.is_empty() or memory.get("seed", []) != seeds or memory.get("firsthand", []) != firsthand_ids
+	var day_changed: bool = not full_rebuild and int(memory.get("day", -99)) != day
+	# Fix 1 (Lantern on #1186, Dec 20): only force a full rebuild for changed seed_cards on a
+	# new day so same-day refreshes keep their existing membership unchanged.
+	var use_incremental: bool = day_changed and not seed_cards_changed and bool(incremental_ctx.get("enabled", false)) and memory.has("rebuild_known")
+	var rebuilt: bool = full_rebuild or day_changed
 	var known: Dictionary = memory.get("known", {})
+	var r_known: Dictionary = memory.get("rebuild_known", {})
+	var changed_people: Dictionary = incremental_ctx.get("changed_people", {})
+	var by_id: Dictionary = incremental_ctx.get("by_id", {})
+	var people: Array = incremental_ctx.get("people", [])
+	var block_residents: Dictionary = incremental_ctx.get("block_residents", {})
 	var before: Array = memory.get("members", [])
 	var test: Array = []
 	var kept: Array = []
 	for it in item_list:
 		if it.kind in ALWAYS_ON or it.key in seeds:
 			continue
-		if rebuilt:
+		if full_rebuild or (day_changed and not use_incremental):
 			test.append(it.key)
+		elif use_incremental:
+			# Fix 3 (Lantern on #1186, Dec 20): always re-test current core members daily.
+			if it.key in before:
+				test.append(it.key)
+				continue
+			# A new Night Watch report since the last full rebuild can change which two lists are
+			# mixed as possibly broken (SourceDoubt._mix_selected: the latest two in the view), so an
+			# old list's weighing moves with no change to its own card: items holding one are
+			# re-tested then (Codex on #1186).
+			if bool(incremental_ctx.get("new_night_watch", false)) and _union(it.ids, it.get("ctx", [])).any(func(id): return str(by_id.get(id, {}).get("role", "")) == "nightwatch" and str(by_id.get(id, {}).get("kind", "")) == "report"):
+				test.append(it.key)
+				continue
+			# A Sexton's claim or toll weighs more each day it goes untold from day 4
+			# (RoleConstraints.sexton_silence_factors), with no card changing: re-tested daily
+			# (Codex on #1186).
+			if _union(it.ids, it.get("ctx", [])).any(func(id): return str(by_id.get(id, {}).get("role", "")) == "sexton"):
+				test.append(it.key)
+				continue
+			# New in its context counts too: a confession, bond or home card can change how the
+			# item meets the seed without touching its own cards (Codex on #1186).
+			# New or reweighed: a card held since the last full rebuild whose judge inputs changed
+			# counts too (_card_print; Codex on #1186). An old memory without prints re-tests.
+			var prints: Dictionary = incremental_ctx.get("prints", {})
+			var is_new: bool = _union(it.ids, it.get("ctx", [])).any(func(id): return not r_known.has(id) or (prints.has(id) and r_known[id] != prints[id]))
+			var touches_changed: bool = false
+			if not is_new and not changed_people.is_empty():
+				for p in _touched_people(by_id, _union(it.ids, it.get("ctx", [])), people, block_residents):
+					if changed_people.has(p):
+						touches_changed = true
+						break
+			if is_new or touches_changed:
+				test.append(it.key)
 		elif it.key in before:
 			kept.append(it.key)
 		elif it.ids.any(func(id): return not known.has(id)):
 			test.append(it.key)
-	return {"rebuilt": rebuilt, "test": test, "kept": kept}
+	return {"rebuilt": rebuilt, "incremental": use_incremental, "test": test, "kept": kept}
 
 
 ## The core's members after a round of tests (item order), and the memory to keep.
@@ -1117,11 +1521,37 @@ static func membership(item_list: Array, kept: Array, tested: Dictionary, thresh
 	return out
 
 
-static func core_memory(day: int, seeds: Array, firsthand_ids: Array, members: Array, held: Array) -> Dictionary:
+static func core_memory(day: int, seeds: Array, firsthand_ids: Array, members: Array, held: Array, rebuild_known: Dictionary = {}, rebuild_status: Dictionary = {}, seed_cards: Array = []) -> Dictionary:
 	var known: Dictionary = {}
 	for id in held:
 		known[id] = true
-	return {"day": day, "seed": seeds.duplicate(), "firsthand": firsthand_ids.duplicate(), "members": members.duplicate(), "known": known}
+	var out: Dictionary = {"day": day, "seed": seeds.duplicate(), "firsthand": firsthand_ids.duplicate(), "members": members.duplicate(), "known": known}
+	if not rebuild_known.is_empty():
+		out["rebuild_known"] = rebuild_known.duplicate()
+	if not rebuild_status.is_empty():
+		out["rebuild_status"] = rebuild_status.duplicate(true)
+	if not seed_cards.is_empty():
+		out["seed_cards"] = seed_cards.duplicate(true)
+	return out
+
+
+static func _core_lean_for(run: Dictionary, by_key: Dictionary, values: Dictionary, seeds: Array, members: Array) -> Dictionary:
+	var keys: Array = seeds + members
+	var all: Dictionary = pool(keys.map(func(k): return by_key[k]))
+	var out: Dictionary = {"cards": all.ids.size(), "lean": {}, "impossible": false}
+	if keys.size() < 2:
+		return out
+	var together: Dictionary = set_value(run, all.ids, all.ctx)
+	if together.impossible:
+		out.impossible = true
+		return out
+	for p in run.others:
+		var beyond: float = float(together.lean[p])
+		for k in keys:
+			beyond -= float(values[k].lean.get(p, 0.0))
+		if not is_zero_approx(beyond):
+			out.lean[p] = beyond
+	return out
 
 
 static func _no_core(seeds: Array, firsthand_ids: Array) -> Dictionary:
@@ -1159,7 +1589,35 @@ static func core(run: Dictionary, by_id: Dictionary, item_list: Array, values: D
 		# Its own knowledge doesn't fit together: nothing can be weighed against it.
 		out.impossible = true
 		return out
-	var plan: Dictionary = candidates(item_list, seeds, first, memory, day)
+	var seed_ids_sorted: Array = seed_set.ids.duplicate()
+	seed_ids_sorted.sort()
+	var seed_ctx_sorted: Array = seed_set.ctx.duplicate()
+	seed_ctx_sorted.sort()
+	# The seed is compared by its cards, not by how each is weighed: a seed card the listener comes
+	# to weigh differently (a Night Watch report in its own night, newly doubted) doesn't force a
+	# full rebuild. Accepted as an approximation, with 0 differences measured in core_verify
+	# (Michael, Dec 21, on #1186; Codex raised it), as his "no forced full rebuild" call.
+	var seed_cards: Array = [seed_ids_sorted, seed_ctx_sorted]
+	var cur_status: Dictionary = _person_status(run, by_id, held, out.proved)
+	var cur_prints: Dictionary = {}
+	for id in held:
+		cur_prints[id] = _card_print(by_id, run.listener, str(id))
+	var prev_status: Dictionary = memory.get("rebuild_status", {})
+	var changed_people: Dictionary = {}
+	if not prev_status.is_empty():
+		for p in cur_status:
+			if not prev_status.has(p) or cur_status[p] != prev_status[p]:
+				changed_people[p] = true
+	var plan: Dictionary = candidates(item_list, seeds, first, memory, day, {
+		"enabled": incremental_daily_core,
+		"by_id": by_id,
+		"people": run.get("people", run.get("others", [])),
+		"changed_people": changed_people,
+		"block_residents": _block_residents(run.get("view", {})),
+		"seed_cards": seed_cards,
+		"prints": cur_prints,
+		"new_night_watch": held.any(func(id): return not memory.get("rebuild_known", {}).has(id) and str(by_id.get(id, {}).get("role", "")) == "nightwatch" and str(by_id.get(id, {}).get("kind", "")) == "report"),
+	})
 	out.rebuilt = plan.rebuilt
 	for key in plan.test:
 		var it: Dictionary = by_key[key]
@@ -1171,23 +1629,76 @@ static func core(run: Dictionary, by_id: Dictionary, item_list: Array, values: D
 		for p in run.others:
 			most = maxf(most, absf(float(joint.lean[p]) - float(seed_value.lean[p]) - float(values[key].lean.get(p, 0.0))))
 		out.tested[key] = most
-	out.members = membership(item_list, plan.kept, out.tested, join_bar(run.listener))
-	out.memory = core_memory(day, seeds, first, out.members, held)
-	var keys: Array = seeds + out.members
-	var all: Dictionary = pool(keys.map(func(k): return by_key[k]))
-	out.cards = all.ids.size()
-	if keys.size() < 2:
-		return out
-	var together: Dictionary = set_value(run, all.ids, all.ctx)
-	if together.impossible:
+	var bar: float = join_bar(run.listener)
+	out.members = membership(item_list, plan.kept, out.tested, bar)
+	var is_full_rebuild: bool = bool(plan.rebuilt) and not bool(plan.get("incremental", false))
+	var save_r_known: Dictionary = {}
+	var save_r_status: Dictionary = {}
+	var save_seed_cards: Array = []
+	if is_full_rebuild:
+		save_r_known = cur_prints.duplicate()
+		save_r_status = cur_status
+		save_seed_cards = seed_cards
+	else:
+		save_r_known = memory.get("rebuild_known", {})
+		save_r_status = memory.get("rebuild_status", {})
+		save_seed_cards = memory.get("seed_cards", [])
+		if save_r_known.is_empty():
+			save_r_known = cur_prints.duplicate()
+		if save_r_status.is_empty():
+			save_r_status = cur_status
+		if save_seed_cards.is_empty():
+			save_seed_cards = seed_cards
+	out.memory = core_memory(day, seeds, first, out.members, held, save_r_known, save_r_status, save_seed_cards)
+	var solved: Dictionary = _core_lean_for(run, by_key, values, seeds, out.members)
+	out.cards = solved.cards
+	if solved.impossible:
 		out.impossible = true
 		return out
-	for p in run.others:
-		var beyond: float = float(together.lean[p])
-		for k in keys:
-			beyond -= float(values[k].lean.get(p, 0.0))
-		if not is_zero_approx(beyond):
-			out.lean[p] = beyond
+	out.lean = solved.lean
+	if core_verify and bool(plan.get("incremental", false)):
+		var ref_tested: Dictionary = {}
+		var cand_count: int = 0
+		for it in item_list:
+			if it.kind in ALWAYS_ON or it.key in seeds:
+				continue
+			cand_count += 1
+			if out.tested.has(it.key):
+				ref_tested[it.key] = out.tested[it.key]
+				continue
+			var r_joint: Dictionary = set_value(run, _union(seed_set.ids, it.ids), _union(seed_set.ctx, it.ctx))
+			if r_joint.impossible or values[it.key].impossible:
+				continue
+			var r_most := 0.0
+			for p in run.others:
+				r_most = maxf(r_most, absf(float(r_joint.lean[p]) - float(seed_value.lean[p]) - float(values[it.key].lean.get(p, 0.0))))
+			ref_tested[it.key] = r_most
+		var ref_members: Array = membership(item_list, [], ref_tested, bar)
+		var ref_solved: Dictionary = _core_lean_for(run, by_key, values, seeds, ref_members)
+		var max_d: float = 0.0
+		for p in run.others:
+			max_d = maxf(max_d, absf(float(out.lean.get(p, 0.0)) - float(ref_solved.lean.get(p, 0.0))))
+		core_verify_stats.checked = int(core_verify_stats.checked) + 1
+		core_verify_stats.retested_items = int(core_verify_stats.retested_items) + plan.test.size()
+		core_verify_stats.total_candidates = int(core_verify_stats.total_candidates) + cand_count
+		var members_differ: bool = out.members != ref_members
+		if members_differ:
+			core_verify_stats.member_diffs = int(core_verify_stats.member_diffs) + 1
+		if max_d > 1e-9:
+			core_verify_stats.lean_diffs = int(core_verify_stats.lean_diffs) + 1
+		if max_d > float(core_verify_stats.max_lean_diff):
+			core_verify_stats.max_lean_diff = max_d
+		if (members_differ or max_d > 1e-9) and core_verify_stats.diffs.size() < 50:
+			var added: Array = out.members.filter(func(k): return k not in ref_members)
+			var dropped: Array = ref_members.filter(func(k): return k not in out.members)
+			core_verify_stats.diffs.append({
+				"listener": str(run.listener.get("id", "")),
+				"day": day,
+				"added": added,
+				"dropped": dropped,
+				"max_lean_diff": max_d,
+				"changed_people": changed_people.keys(),
+			})
 	return out
 
 
@@ -1213,6 +1724,109 @@ static func value(run: Dictionary, item: Dictionary) -> Dictionary:
 		if not is_zero_approx(moved):
 			out[p] = moved
 	return {"lean": out, "impossible": false}
+
+
+## Attention (Michael, Dec 15: acting layer and attention): how much of an item's lean the
+## listener counts, ATTENTION_FLOOR + (1 - floor) * exp(-age * decay), age the days since its
+## newest card was learned or brought up again (Recency's card_refresh: a presentation, or a
+## nomination's or accusation's stated reasons), decay from ATTENTION_DECAY_DULL at Insight 0 to
+## ATTENTION_DECAY_SHARP at Insight 1. An item holding one of the listener's own readings counts
+## in full; so does the core (it isn't an item). 1 with no recency (a listener built without a
+## game, e.g. a fixture) or with the acting layer off.
+static func attention(listener: Dictionary, by_id: Dictionary, it: Dictionary) -> float:
+	if not acting_layer:
+		return 1.0
+	var rec: Dictionary = listener.get("recency", {})
+	if rec.is_empty():
+		return 1.0
+	var own: Array = listener.get("knowledge", {}).get("own_reports", [])
+	var today: int = int(rec.get("today", 0))
+	var refresh: Dictionary = rec.get("card_refresh", {})
+	var insight: float = clampf(float(listener.get("insight", 0.5)), 0.0, 1.0)
+	var k: float = lerpf(ATTENTION_DECAY_DULL, ATTENTION_DECAY_SHARP, insight)
+	var best_age: int = 1 << 30
+	for id in it.get("ids", []):
+		if id in own:
+			return 1.0
+		var c: Dictionary = by_id.get(id, {})
+		var learned: int = Recency._day(c.get("learned_at", null), Recency._day(c.get("observed_at", null), today))
+		var refreshed: int = int(refresh.get(str(id), -1))
+		best_age = mini(best_age, maxi(0, today - maxi(learned, refreshed)))
+	if best_age >= 1 << 29:
+		return 1.0
+	return ATTENTION_FLOOR + (1.0 - ATTENTION_FLOOR) * exp(-float(best_age) * k)
+
+
+## The lift (Michael, Dec 16: lift by badge, nominations graded, no lift for an ungraded
+## citation): per card id, the fraction of its own value a stored case puts outside the acting
+## squash. A case's badge (its lift_cat, the Test juror's category: CaseLift) gives its cards a
+## share L of their value (LIFT_LEVELS; none or contradicts: ACT_SQUASH, no lift), as the
+## fraction (L - squash) / (1 - squash), fading by CASE_FADE a day since the case was stored.
+## Overlapping cases take the largest. No presenter trust. A citation with no graded case (a
+## meeting accusation, a relay) only refreshes attention. {} when nothing lifts.
+static func lift_shares(core_state: Dictionary) -> Dictionary:
+	if not acting_layer or ACT_SQUASH >= 1.0:
+		return {}
+	var day: int = int(core_state.get("day", -1))
+	var out: Dictionary = {}
+	for cs in core_state.get("cases", []):
+		var l: float = float(LIFT_LEVELS.get(str(cs.get("lift_cat", "")), ACT_SQUASH))
+		if l <= ACT_SQUASH:
+			continue
+		var f: float = pow(CASE_FADE, maxi(0, day - int(cs.get("day", day))))
+		var e: float = (l - ACT_SQUASH) / (1.0 - ACT_SQUASH) * f
+		for id in cs.get("cards", []):
+			out[str(id)] = maxf(float(out.get(str(id), 0.0)), e)
+	return out
+
+
+## The acting squash (Michael, Dec 15: "loosen the perfect solver math"): what the listener
+## acts on, pulled toward its own prior in log-odds, prior + ACT_SQUASH * (judge - prior - lifted)
+## + lifted, where lifted is the stored cases' push and the lifted share of their cards' items,
+## so a lifted case counts at its badge's share. Proved and settled people keep the judge's
+## value. The result no longer sums to the evil count. The judge's own value is kept as
+## judge_posterior.
+static func act_squash(others: Array, prior: Dictionary, settled: Dictionary, proved: Dictionary, lifted: Dictionary) -> Dictionary:
+	if not acting_layer:
+		return {"posterior": settled.posterior, "shift": settled.shift, "judge_posterior": settled.posterior}
+	var post: Dictionary = settled.posterior.duplicate()
+	for p in others:
+		var v: float = float(post.get(p, 0.5))
+		if proved.has(p) or v <= FIXED or v >= 1.0 - FIXED:
+			continue
+		var lp: float = logit(float(prior.get(p, v)))
+		var c: float = float(lifted.get(p, 0.0))
+		post[p] = chance(lp + ACT_SQUASH * (logit(v) - lp - c) + c)
+	return {"posterior": post, "shift": settled.shift, "judge_posterior": settled.posterior}
+
+
+## The player's word, from answering the listener's questions (docs/design/npc_questions.md;
+## Michael, Dec 16): each answer's push, in log-odds, on the acting value only, after the squash.
+## core_state.words is {person: {"push": signed log-odds at full credibility, "day": int}}; the
+## push counts at the listener's credibility in the player (presenter_trust) and fades by CASE_FADE
+## a day, as a stored case does. The judge's value is untouched: a word is never a witness. Proved
+## and settled people keep their value. No words, or no acting layer, changes nothing.
+static func words_push(others: Array, settled: Dictionary, proved: Dictionary, listener: Dictionary, core_state: Dictionary) -> Dictionary:
+	var words: Dictionary = core_state.get("words", {})
+	if words.is_empty() or not acting_layer:
+		return settled
+	var day: int = int(core_state.get("day", -1))
+	var trust: float = presenter_trust(listener, "player")
+	var post: Dictionary = settled.posterior.duplicate()
+	for p in others:
+		if not words.has(p):
+			continue
+		var v: float = float(post.get(p, 0.5))
+		if proved.has(p) or v <= FIXED or v >= 1.0 - FIXED:
+			continue
+		var wd: Dictionary = words[p]
+		var push: float = float(wd.get("push", 0.0)) * trust * pow(CASE_FADE, maxi(0, day - int(wd.get("day", day))))
+		if absf(push) < 0.001:
+			continue
+		post[p] = chance(logit(v) + push)
+	var out: Dictionary = settled.duplicate()
+	out["posterior"] = post
+	return out
 
 
 ## One belief refresh under connections: everyone's chance of being evil from the cards in
@@ -1262,6 +1876,10 @@ static func refresh(view: Dictionary, case_data: Dictionary, listener: Dictionar
 	# judgements, and a centred value there would turn the suppressed part into a false
 	# interaction that the core (in full) or a case would add back (Codex on #246).
 	var brought: Dictionary = core_state.get("brought", {}) if premise_centring else {}
+	# The lift (Michael, Dec 16): per card, the share a stored case's badge puts outside the
+	# acting squash; `lifted` gathers each person's lifted lean for act_squash.
+	var lift: Dictionary = lift_shares(core_state)
+	var lifted: Dictionary = {}
 	for it in item_list:
 		var v: Dictionary = value(run, it)
 		values[it.key] = v
@@ -1275,15 +1893,34 @@ static func refresh(view: Dictionary, case_data: Dictionary, listener: Dictionar
 			for p in v.lean:
 				centred[p] = float(v.lean[p]) * (1.0 if p in aimed else PREMISE_SHARE)
 			v = {"lean": centred, "impossible": false}
-		var entry: Dictionary = {"key": it.key, "kind": it.kind, "cards": it.ids, "ctx": it.ctx, "lean": v.lean}
+		# Attention (Michael, Dec 15): an item counts by how fresh its cards are in the listener's mind.
+		var att: float = attention(listener, by_id, it)
+		if att < 1.0 and not v.impossible:
+			var scaled: Dictionary = {}
+			for p in v.lean:
+				scaled[p] = float(v.lean[p]) * att
+			v = {"lean": scaled, "impossible": false}
+		var entry: Dictionary = {"key": it.key, "kind": it.kind, "cards": it.ids, "ctx": it.ctx, "lean": v.lean, "attention": att}
 		if v.impossible:
 			entry["impossible"] = true
 		for p in v.lean:
 			total[p] += float(v.lean[p])
+		# A stored case's badge lifts its cards' items out of the squash (Michael, Dec 16). A card
+		# brought up again with no graded case behind it only refreshed attention, above (Quill,
+		# Dec 16, scenario 8: an exemption for every citation put Negligible cases at full strength).
+		if not lift.is_empty() and not v.impossible:
+			var lift_share: float = 0.0
+			for id in it.ids:
+				lift_share = maxf(lift_share, float(lift.get(str(id), 0.0)))
+			entry["lift"] = lift_share  # the fraction of this item's value outside the squash
+			if lift_share > 0.0:
+				for p in v.lean:
+					lifted[p] = float(lifted.get(p, 0.0)) + lift_share * float(v.lean[p])
 		entries.append(entry)
 	Profiler.close(part)
 	# The core: what the listener's own knowledge and the cards tied to it say together,
 	# beyond their own values.
+	run["by_id"] = by_id   # merged sets read a "holds a Burden" word by its cards (outside_of)
 	part = Profiler.open("core")
 	run["section"] = "core"
 	var own: Dictionary = core(run, by_id, item_list, values, ids, core_state)
@@ -1293,7 +1930,6 @@ static func refresh(view: Dictionary, case_data: Dictionary, listener: Dictionar
 	for p in own.lean:
 		total[p] += float(own.lean[p])
 	# Stored cases: what each says together beyond its cards' own values, at its weight.
-	run["by_id"] = by_id
 	part = Profiler.open("cases")
 	run["section"] = "cases"
 	var told: Dictionary = cases(run, item_list, values, own, core_state.get("cases", []), int(core_state.get("day", -1)))
@@ -1303,12 +1939,22 @@ static func refresh(view: Dictionary, case_data: Dictionary, listener: Dictionar
 	var held_back: Dictionary = withheld(listener, int(core_state.get("day", -1)), others)
 	for p in held_back.lean:
 		total[p] += float(held_back.lean[p])
+	var passed_over: Dictionary = spared(listener, others)
+	for p in passed_over.lean:
+		total[p] += float(passed_over.lean[p])
 	var settled: Dictionary = combine(others, baseline, total, own.proved)
+	# The acting layer (Michael, Dec 15): what the listener acts on is the judge's value squashed
+	# toward its prior, except the stored cases' own push and what their badges lift, in full.
+	for p in told.lean:
+		lifted[p] = float(lifted.get(p, 0.0)) + float(told.lean[p])
+	settled = act_squash(others, run.prior, settled, own.proved, lifted)
+	settled = words_push(others, settled, own.proved, listener, core_state)
 	Profiler.count("connections_judgements", int(run.judgements))
 	Profiler.count("connections_kept", int(cache_stats.hits) - kept_before)
 	Profiler.close(span)
 	return {"prior": run.prior, "baseline": baseline, "posterior": settled.posterior, "shift": settled.shift, "row": run.row, "impossible": false,
-		"items": entries, "core": own, "core_memory": memory, "cases": told, "withheld": held_back, "judgements": run.judgements}
+		"items": entries, "core": own, "core_memory": memory, "cases": told, "withheld": held_back, "spared": passed_over, "judgements": run.judgements,
+		"judge_posterior": settled.judge_posterior}
 
 
 ## Leave-one-out posterior for ReasonAttribution._connections_drop: holds the listener's
@@ -1320,7 +1966,8 @@ static func drop_card_posterior(view: Dictionary, case_data: Dictionary, listene
 	var core_res: Dictionary = full_result.get("core", {})
 	if full_result.is_empty() or bool(full_result.get("impossible", false)) or not full_result.has("posterior") \
 			or not full_result.has("baseline") or bool(core_res.get("impossible", false)) or not core_res.has("firsthand"):
-		return refresh(view, case_data, listener, held.filter(func(id): return id != cid), core_state).get("posterior", {})
+		var wo: Dictionary = refresh(view, case_data, listener, held.filter(func(id): return id != cid), core_state)
+		return wo.get("judge_posterior", wo.get("posterior", {}))
 	var settled_post: Dictionary = _drop_card_fixed_core(view, case_data, listener, held, core_state, full_result, cid, shared_memo, false)
 	if cache_verify:
 		var prev_cache: bool = cache_enabled
@@ -1385,6 +2032,7 @@ static func _drop_card_fixed_core(view: Dictionary, case_data: Dictionary, liste
 	for c in view.cards:
 		by_id[c.id] = c
 	var ids_wo: Array = held.filter(func(id): return id != cid and by_id.has(id))
+	run["by_id"] = by_id
 	ids_wo.sort()
 	var item_list_wo: Array = items(by_id, ids_wo, people, run.row)
 	var old_items: Array = full_result.get("items", [])
@@ -1403,6 +2051,9 @@ static func _drop_card_fixed_core(view: Dictionary, case_data: Dictionary, liste
 	var brought: Dictionary = core_state.get("brought", {}) if premise_centring else {}
 	var values_wo: Dictionary = {}
 	var brought_deferred: Array = []
+	# Reasons are measured on the judge's scale (against the refresh's judge_posterior), with the
+	# attention refresh applied to each item, so a card's share of a reason is measured like with
+	# like and the reason thresholds keep their meaning; the squash only sets how far an NPC acts.
 	run["section"] = "items"
 	for it in item_list_wo:
 		var nk: String = str(it.key)
@@ -1412,7 +2063,14 @@ static func _drop_card_fixed_core(view: Dictionary, case_data: Dictionary, liste
 			for p in old_lean:
 				total[p] += float(old_lean[p])
 			if brought.is_empty() or it.ids.is_empty() or not it.ids.all(func(id): return brought.has(id)):
-				values_wo[nk] = {"lean": old_lean, "impossible": bool(old_entry.get("impossible", false))}
+				# The entry's lean is scaled by attention; the core and the cases subtract the raw value.
+				var raw: Dictionary = old_lean
+				var old_att: float = float(old_entry.get("attention", 1.0))
+				if old_att < 1.0 and old_att > 0.0:
+					raw = {}
+					for p in old_lean:
+						raw[p] = float(old_lean[p]) / old_att
+				values_wo[nk] = {"lean": raw, "impossible": bool(old_entry.get("impossible", false))}
 			else:
 				brought_deferred.append(it)
 		else:
@@ -1429,6 +2087,12 @@ static func _drop_card_fixed_core(view: Dictionary, case_data: Dictionary, liste
 				for p in lean_used:
 					centred[p] = float(lean_used[p]) * (1.0 if p in aimed else PREMISE_SHARE)
 				lean_used = centred
+			var att: float = attention(listener, by_id, it)
+			if att < 1.0 and not v.impossible:
+				var scaled: Dictionary = {}
+				for p in lean_used:
+					scaled[p] = float(lean_used[p]) * att
+				lean_used = scaled
 			for p in lean_used:
 				total[p] += float(lean_used[p])
 
@@ -1475,15 +2139,27 @@ static func _drop_card_fixed_core(view: Dictionary, case_data: Dictionary, liste
 			core_wo = _no_core(seeds_wo, first_wo)
 			core_wo["members"] = members_wo
 			core_wo["rebuilt"] = false
-			var own_wo: Dictionary = lean(run, first_wo)
-			if not own_wo.impossible:
-				for p in others:
-					var settled: bool = run.baseline[p] <= FIXED or run.baseline[p] >= 1.0 - FIXED
-					if not settled and (own_wo.chance[p] <= FIXED or own_wo.chance[p] >= 1.0 - FIXED):
-						core_wo.proved[p] = own_wo.chance[p]
-			var seed_set_wo: Dictionary = pool(seeds_wo.map(func(k): return new_by_key[k]))
-			var seed_value_wo: Dictionary = set_value(run, seed_set_wo.ids, seed_set_wo.ctx)
-			if seed_value_wo.impossible:
+			if not verify_fresh and first_wo == core_res.get("firsthand", []):
+				core_wo.proved = core_res.get("proved", {}).duplicate()
+			else:
+				var own_wo: Dictionary = lean(run, first_wo)
+				if not own_wo.impossible:
+					for p in others:
+						var settled: bool = run.baseline[p] <= FIXED or run.baseline[p] >= 1.0 - FIXED
+						if not settled and (own_wo.chance[p] <= FIXED or own_wo.chance[p] >= 1.0 - FIXED):
+							core_wo.proved[p] = own_wo.chance[p]
+			var seed_same: bool = not verify_fresh and seeds_wo == core_res.get("seed", [])
+			if seed_same:
+				for sk in seeds_wo:
+					if not old_by_key.has(sk) or not same_item.call(new_by_key[sk], old_by_key[sk]):
+						seed_same = false
+						break
+			var seed_impossible: bool = false
+			if not seed_same:
+				var seed_set_wo: Dictionary = pool(seeds_wo.map(func(k): return new_by_key[k]))
+				var seed_value_wo: Dictionary = set_value(run, seed_set_wo.ids, seed_set_wo.ctx)
+				seed_impossible = bool(seed_value_wo.impossible)
+			if seed_impossible:
 				core_wo.impossible = true
 			else:
 				var all_wo: Dictionary = pool(core_keys_wo.map(func(k): return new_by_key[k]))
@@ -1537,7 +2213,6 @@ static func _drop_card_fixed_core(view: Dictionary, case_data: Dictionary, liste
 				var bkey2: String = str(bit.key)
 				if not values_wo.has(bkey2):
 					values_wo[bkey2] = value(run, bit)
-			run["by_id"] = by_id
 			run["section"] = "cases"
 			cases_lean = cases(run, item_list_wo, values_wo, core_wo, case_list, int(core_state.get("day", -1))).get("lean", {})
 	for p in cases_lean:
@@ -1548,6 +2223,10 @@ static func _drop_card_fixed_core(view: Dictionary, case_data: Dictionary, liste
 	for p in held_lean:
 		if total.has(p):
 			total[p] += float(held_lean[p])
+	var spared_lean: Dictionary = spared(listener, others).lean if (verify_fresh or not full_result.has("spared")) else full_result.spared.get("lean", {})
+	for p in spared_lean:
+		if total.has(p):
+			total[p] += float(spared_lean[p])
 	return combine(others, run.baseline, total, core_wo.get("proved", {})).posterior
 
 
@@ -1596,6 +2275,51 @@ static func withheld(listener: Dictionary, day: int, others: Array) -> Dictionar
 			continue
 		lean[cur.claimant] = float(lean.get(cur.claimant, 0.0)) + size
 		entries.append({"claimant": cur.claimant, "role": cur.role, "night": cur.night, "kind": cur.kind, "days": days, "lean": size})
+	return {"lean": lean, "entries": entries}
+
+
+## Spared suspicion (docs/design/spared_suspicion.md; Michael, Dec 13): "the Demon killed V, not
+## X." For each night the Demon killed (`listener.spared`, game/workshop_bridge.gd spared_nights),
+## a living claimant X it wanted dead looks more likely evil by how much likelier the night's
+## pick was with X out of its choices (an evil X is never a choice) than in them: the Demon picks
+## in proportion to e^(SPARED_BETA x kill value), so the odds move by
+## 1 + (e^(SPARED_BETA x value_X) - 1) / (the sum of e^(SPARED_BETA x value) over the others alive).
+## Only the value above an ordinary soul's counts, so anyone worth nothing extra to the Demon
+## gets nothing: "the Demon never kills its own" is the baseline's already (victims are known
+## good), and isn't counted twice. Another strong claimant alive shares the risk and shrinks it.
+## The listener credits SPARED_CREDIT of the summed log-odds, at most SPARED_CAP. Who the town
+## suspects or the Warden guards isn't read: the Demon's own list is (Warden: watch, Dec 13).
+## Returns {"lean": {id: log-odds}, "entries": [{on, nights, lean}]}.
+static func spared(listener: Dictionary, others: Array) -> Dictionary:
+	var lean: Dictionary = {}
+	var entries: Array = []
+	var nights: Array = listener.get("spared", [])
+	if nights.is_empty() or SPARED_CREDIT <= 0.0:
+		return {"lean": lean, "entries": entries}
+	var self_id: String = str(listener.get("id", ""))
+	for x in others:
+		if x == self_id:
+			continue
+		var lift: float = 0.0
+		var count: int = 0
+		for night in nights:
+			var values: Dictionary = night.get("values", {})
+			var vx: float = float(values.get(x, 0.0))
+			if vx <= 0.0:
+				continue
+			var rest: float = 0.0
+			for o in values:
+				if o != x:
+					rest += exp(SPARED_BETA * float(values[o]))
+			if rest <= 0.0:
+				continue
+			lift += log(1.0 + (exp(SPARED_BETA * vx) - 1.0) / rest)
+			count += 1
+		if count == 0:
+			continue
+		var size: float = minf(SPARED_CAP, SPARED_CREDIT * lift)
+		lean[x] = size
+		entries.append({"on": x, "nights": count, "lean": size})
 	return {"lean": lean, "entries": entries}
 
 
@@ -1812,7 +2536,7 @@ static func interaction(run: Dictionary, by_key: Dictionary, values: Dictionary,
 	# still assessed (their discount and the floor under a teller; Codex on #151).
 	if keys.size() + ((0 if extra.is_empty() else 1) if held_together_rule else extra.size()) < 2 and challenges.is_empty():
 		return {"lean": zero, "impossible": false, "results": [], "cards": ids.size()}
-	var outside: Array = set_.ctx.filter(func(c): return c not in ids)
+	var outside: Array = outside_of(run, ids, set_.ctx)
 	var together: Dictionary = lean_challenged(run, _union(ids, outside), challenges)
 	var context: Dictionary = lean(run, outside)
 	var cited: Dictionary = {"lean": zero.duplicate(), "impossible": false}
@@ -1843,7 +2567,7 @@ static func interaction(run: Dictionary, by_key: Dictionary, values: Dictionary,
 static func points(run: Dictionary, by_key: Dictionary, keys: Array, extra: Array = [], challenges: Dictionary = {}) -> Dictionary:
 	var set_: Dictionary = pool(keys.map(func(k): return by_key[k]))
 	var ids: Array = _union(extra.filter(func(id): return id not in set_.ids), set_.ids)
-	var outside: Array = set_.ctx.filter(func(c): return c not in ids)
+	var outside: Array = outside_of(run, ids, set_.ctx)
 	var together: Dictionary = lean_challenged(run, _union(ids, outside), challenges)
 	var context: Dictionary = lean(run, outside)
 	var out: Dictionary = {}
@@ -2035,6 +2759,9 @@ static func summary(result: Dictionary) -> Dictionary:
 	var held_back: Array = result.get("withheld", {}).get("entries", [])
 	if not held_back.is_empty():
 		short["withheld"] = held_back.map(func(e): return {"on": e.claimant, "kind": e.kind, "days": int(e.days), "lean": snappedf(float(e.lean), 0.001)})
+	var passed: Array = result.get("spared", {}).get("entries", [])
+	if not passed.is_empty():
+		short["spared"] = passed.map(func(e): return {"on": e.on, "nights": int(e.nights), "lean": snappedf(float(e.lean), 0.001)})
 	return short
 
 

@@ -53,8 +53,10 @@ const LINES = {
 	"support_exonerate_recall": "Have you forgotten? My gift told me this: {reading}!",
 	"support_doubt_for": "I've known {target} for so long! Surely they couldn't be the fiend's own... could they?",
 	"vote_yes_doubtful_friend": "Woe and heartbreak! Forgive me, {nominee}—even the dearest may hide the darkest heart!",
+	"vote_yes_swing_close": "I voted to hang {nominee}, though only just, heaven help me: {reason}.",   # Michael, Dec 18
+	"vote_yes_close": "Aye, though it was a near thing for me!",   # Michael, Dec 18
 	"call_on_share": "Since you ask, I must unburden myself of something I've kept back:",
-	"call_on_nothing": "I've laid bare all I know before the town, every dreadful scrap of it!",
+	"call_on_nothing": "I've said all I dare to say! Press me no further, I beg you!",
 	"withheld_defer_friend": "There's more, but it touches someone dear to me, and I'll not damn them by a hasty word! Let me be sure!",
 	"withheld_defer_burden": "It isn't mine alone to tell! Some secrets are a shield!",
 	"withheld_defer_distrust": "I'll speak it when I choose, {asker}, not wrung from me like this!",
@@ -77,6 +79,7 @@ const LINES = {
 	"defence_reveal": "I braved the night only because I am the {role}! I was doing my duty in the gloom!",
 	"defence_lying": "Then {source} speaks with the serpent's own tongue! They are lying to send me to the gallows!",
 	"defence_lying_alone": "{source} speaks with the serpent's own tongue! They are lying to send me to the gallows!",
+	"defence_lying_night": "{source}'s word on {when} is a wicked falsehood! I was home that night, behind my own door! Why would they say such a thing?",   # Michael, Dec 22
 	"press_witness_lying": "{witness} saw no such thing!",
 	"defence_lied": "{source} lied, and now they carry the lie to the grave!",
 	"doubt_own_gift": "Woe! My readings are rotten at the root, I fear. Something may have turned my gift!",
@@ -88,6 +91,7 @@ const LINES = {
 	"defence_misled": "Have we forgotten that dark arts curdle honest sight?! {source}'s gift could have been turned!",
 	"defence_true_sighting": "{source} beheld me truly, I was abroad that night! Hear the reason, I beg you.",
 	"defence_desperation": "Heaven witness my tears, I don't know what madness has seized this hall, but I know I'm not evil!",
+	"defence_framed": "Evil's own hand is in this! It has painted me a villain, and I beg you, do not believe it!",   # Michael, Dec 22
 	"offer_thanks": "Oh, bless your soul! A shield against the prowling dark—I might actually close my eyes tonight!",
 	"distrust_action": "How dare I trust you after such a blow?! {action}",
 	"distrust_outsider": "You are an outsider cloaked in mystery, and I'm not sure I can trust you!",
@@ -157,7 +161,7 @@ const LINES = {
 	"nomination_no_reasons": "I have only the dread in my bones to offer tonight, yet I do not trust {target}!",
 	"nomination_recap": "Have we forgotten the warnings already spoken?! {recap}.",
 	"nomination_held_reason": "And one darker reason more I daren't breathe before the fiend!",
-	"night_saw_nobody": "Not a living soul stirred in the gloom!",
+	"night_saw_nobody": "I saw not a living soul in the gloom!",
 	"night_sightings_refuse": "Heaven help me, I'm not ready to name who I glimpsed in the dark!",
 	"day_sightings_refuse": "Must I spy upon my neighbors in broad daylight too?!",
 	"day_saw_nobody": "saw not a soul along the way.",
@@ -168,13 +172,18 @@ const LINES = {
 	"chime_partly": "Perhaps, yet dread gnaws at me!",
 	"chime_unconvinced": "No, no, this cannot be!",
 	"chime_other": "Not that! I dread it's {name}!",
+	"chime_no_hang": "True, alas! But not the gallows!",   # Michael, Dec 22
+	"chime_would_hang": "Can it be so? Yet to the gallows with them!",   # Michael, Dec 22
 	"augur_reading_hot": "Hot! Hot! In the {phase} of {day}, at {building}, the Demon was there with me! Heaven help us!",
 	"augur_reading_warm": "Warm! In the {phase} of {day}, at {building}, evil was close by! I knew it!",
 	"augur_reading_cold": "Cold, thank heaven. In the {phase} of {day}, at {building}, no evil came near me.",
 	"day_only_here": "None save the souls standing right beside us!",
+	"day_you_were_there": "You were there! You stood among us! Heavens, what has befallen your memory?",   # Michael, Dec 22
 	"duty_warden": "Barring {target}'s door with my own trembling frame against the fiend!",
 	"duty_nightwatch": "Keeping perilous watch over {block} in the dead of night!",
 	"nightwatch_withhold": "Ask not whom I glimpsed there yet—naming my post is peril enough!",
+	"duty_wakeman": "Keeping the wake over {block}, alone with the dreadful dark!",
+	"wakeman_withhold": "I have told you where, and that is peril enough! The name must stay with me.",
 	"duty_lamplighter": "Bearing flame along the lamp route while shadows pressed close!",
 	"duty_medium_hearth": "Communing in dread silence beside {target}'s cold hearth!",
 	"duty_medium_plain": "Communing in dread silence with the departed!",
@@ -194,16 +203,29 @@ const LINES = {
 	"gift_req_agree_watch": "At your word, I shall keep watch over {block} tonight!",
 	"readings_stand": "All I told you before still stands, alas!",
 	"present_accept_solid": "Every dreadful sign points the selfsame way! There is no denying it now; I am convinced!",
+	"present_accept_solid_clear": "Every sign points the selfsame way, and a merciful way at that! There is no denying it now; I am convinced!",
 	"present_accept_open": "Alas, your grim reckoning fits what I weighed and darkens my view of {target}, even if unseen perils remain!",
+	"present_accept_open_clear": "Heaven be thanked, your reckoning fits what I weighed and lifts some of the shadow from {target}, even if unseen perils remain!",
 	"present_partial": "Oh, that stirs fresh unease in me toward {target}, though I daren't call the matter sealed yet!",
+	"present_partial_short": "Oh, you've given me pause about {target}, but not yet cause to hang them!",   # Michael, Dec 15
+	"present_partial_near": "Oh, that very nearly persuades me! A little more, and I'd vote against {target}!",   # Michael, Dec 15
+	"present_partial_far": "It stirs me a little, but I'm a long way yet from voting against {target}!",   # Michael, Dec 15
+	"present_accept_no_hang": "Oh, you've swayed me, you have! But to hang {target}? I can't, not on this!",   # Michael, Dec 22
+	"present_reject_would_hang": "I wonder at that, truly, but it hardly matters! I already mean to see {target} hang!",   # Michael, Dec 22
 	"present_unmoved": "Even with all those whispers laid out, my sense of {target} remains unmoved!",
 	"present_already": "My poor nerves had already reached that very conclusion about {target}!",
 	"present_alt_accept": "True, {demon} may yet be the fiend with {accomplice} in league beside them, yet even so, my view of {target} has darkened!",
+	"present_alt_accept_clear": "True, {demon} may yet be the fiend with {accomplice} in league beside them, yet even so, {target} stands in a kinder light to me now!",
 	"present_alt_partial": "That shifts my dread a fraction toward {target}, though I still fear most that {demon} is the Demon and {accomplice} is wicked too!",
 	"present_alt_reject": "No, my darkest suspicion still rests on {demon} as the Demon, and {accomplice} is surely steeped in it too!",
 	"present_alt_accept_solo": "True, {demon} may yet be the fiend, yet even so, my view of {target} has darkened!",
+	"present_alt_accept_solo_clear": "True, {demon} may yet be the fiend, yet even so, {target} stands in a kinder light to me now!",
 	"present_alt_partial_solo": "That shifts my dread a fraction toward {target}, though I still fear most that {demon} is the Demon!",
 	"present_alt_reject_solo": "No, my darkest suspicion still rests on {demon} as the Demon!",
+	# A defence case that doesn't fully persuade (Michael, Dec 21; playtest 35941, B1).
+	"present_defend_partial": "That lifts my dread of {target} a fraction, though I dare not call them good!",
+	"present_defend_reject": "Even laid out so, it cannot clear {target} in my eyes!",
+	"present_defend_open": "Perhaps, perhaps! But other tellings fit as darkly, and I'll not clear {target} on this!",
 	"present_alt_marked": "All the more if poor {marked} bears the dreadful Mark!",
 	"present_points_elsewhere": "No, those signs point away from your claim on {target} and turn my dread upon {rival}!",
 	"present_weighs_against": "No, those very signs point away from your claim upon {target}!",
@@ -215,11 +237,24 @@ const LINES = {
 	"present_partial_attention": "I could not hold every tangled thread of your case in my head at once!",
 	"present_false_self": "Accuse me?! Preposterous! Whatever my faults, I know my own soul and my own threshold!",
 	"present_false_known": "No, that shatters against what I know with my own waking eyes!",
+	"present_self_unsure": "Is that in me? I can't feel it, and that frightens me more!",
 	"present_circumstantial_only": "Caught creeping abroad after swearing they were abed! A dark sign indeed, though mortal folly can mimic the fiend!",
 	"present_move_trace_lean": "The shadowy paths tip the scales toward your telling, though dread suspicion is not final proof!",
+	# What moved them, after their answer to a case: approved by Michael, Dec 23.
+	"reason_cards": "It was {cause} that struck me, right to the heart!",
+	"reason_two": "It was {cause}, and then {second}! One alone I might have doubted, but the two together!",
+	"reason_beside_own": "I knew something already, and when you spoke, oh, the two rang out together!",
+	"reason_together": "No single word of it, but all at once, like every bell in town!",
+	"reason_cards_against": "Oh, but {cause} drags my thoughts the other way!",
+	"reason_two_against": "Oh, but {cause} and {second}, together, drag my thoughts the other way!",
+	"reason_beside_own_against": "Oh, I knew something already, and beside it your case drags my thoughts the other way!",
+	"reason_together_against": "Oh, but hear it all together, and it drags my thoughts the other way!",
+	"reason_movement_against": "Oh, think who went where! It drags my thoughts the other way.",
+	"present_move_trace_lean_clear": "The shadowy paths tip the scales toward your telling, though they are not final proof!",
 	"present_seen_elsewhere": "Yet {subject} being glimpsed elsewhere {when} argues fiercely against their hand in that murder!",
 	"present_role_fit": "{subject}'s nocturnal wanderings fit the {role}'s calling, though appearances can deceive!",
 	"present_repeat_meeting": "I heard your warning in the hall! My verdict remains unaltered!",
+	"present_repeat_meeting_clear": "I heard your plea in the hall! My verdict remains unaltered!",
 	"present_repeat_private": "You laid these selfsame signs before me already; my judgment stands!",
 	"self_support_thanks": "Oh, bless your soul for believing me in this suspicious town!",
 	"self_support_weak": "Bless your kindness, though I fear that scrap alone won't clear my name!",
@@ -272,7 +307,7 @@ const LINES = {
 	"role_query_reading": "And they swore {reading}.",
 	"role_already_claimed": "Heaven forbid, no! Did I not tell you I am the {role}?!",
 	"role_already_claimed_none": "Never!",
-	"defence_red_herring": "Cursed luck! I am plainly the hapless innocent whom {source}'s Seer-sight forever misreads! Turn your eyes upon the others named beside me!",
+	"defence_red_herring": "Cursed luck! I am plainly the hapless innocent whom {source}'s Seer-sight forever misreads: the Red Herring!",   # one lane, the Red Herring (Michael, Dec 21; playtest 73956)
 	"warden_doors_report": "Night by night I keep breathless vigil at a single door: {doors}.",
 	"warden_saves_claim": "Not a drop of blood fell when I shielded {saves}! The fiend itself clawed at that threshold and my watch drove it back!",
 	"meeting_relay_reading": "Hear me, townsfolk, secret word reached me from the {role}: {reading}!",
@@ -283,7 +318,6 @@ const LINES = {
 	"meeting_note_anon": "I heard {a} and {b} were seen talking at {place}, {when}! What could it mean?",
 	"role_query_heard_tier0": "I've heard of a {role}! But it's not my place to say—truly it isn't!",
 	"role_query_source_only": "Between us, {who} is the {role}! What it's shown them, heaven only knows.",
-	"role_query_not_me_leadin": "Me, the {role}? Heavens, no!",
 	"defence_pair_other": "{source} named two souls under shadow! My own soul is spotless, so turn your dreadful gaze upon {other}!",
 	"defence_group_named": "{source}'s reading cast a shadow over several souls! My own soul is spotless, so turn your dreadful gaze upon {others}!",
 	"defence_group_others": "{source}'s reading cast a shadow over a whole host of souls! My own is spotless, so turn your dreadful gaze upon the rest!",
@@ -318,14 +352,14 @@ const LINES = {
 	"anger_accused_my_friend": "You accused {subject} before the whole town! They're so dear to me!",
 	"anger_backed_hanging": "You backed hanging {subject}! I didn't want that, heaven knows!",
 	# Burdens (Michael, Nov 21): held for the Burdens build. The Ill-Omened warnings wait on his redraft.
-	"burden_marked_since_birth": "Woe, the curse of my cradle! I've carried the mark since birth; gifts read me crooked. That is all {reader} saw!",
+	"burden_marked_since_birth": "Woe, the curse of my cradle! I've been Marked since birth; gifts read me crooked. That is all {reader} saw!",
 	"burden_marked_counterclaim": "Falsehood! {claimant} isn't Marked. The mark is mine, and there's only one!",
 	"burden_marked_private": "Swear you'll keep it close: I'm Marked! If some gift ever names me evil, that is why, I beg you remember!",
 	"burden_marked_public": "Hear me before doom finds me: I'm Marked! A gift may read me evil, and it would be wrong!",
-	"burden_unrequited_reveal": "Oh, have it from me then! I went to {beloved}'s door. I care for them so, and they don't know!",
+	"burden_unrequited_reveal": "Oh, have it from me then! I went to {beloved}'s door. My love for them is Unrequited, and they don't know!",
 	"burden_unrequited_defend": "Not {beloved}, not on so little! Bring me more than shadows, I beg you!",
-	"burden_unrequited_spell_breaks": "Woe! I've defended {beloved} long enough, and my heart can't bear to any more!",
-	"burden_unrequited_grave": "I went to {beloved}'s grave! I loved them, and now they never shall know it!",
+	"burden_unrequited_spell_breaks": "Woe! My Unrequited heart defended {beloved} long enough, and it can't bear to any more!",
+	"burden_unrequited_grave": "I went to {beloved}'s grave! My love was Unrequited, and now they never shall know it!",
 	"burden_ill_omened_counterclaim": "{claimant} lies! The omen is mine, woe is me, and there's only one!",
 	"burden_denial": "Me, {burden}? Heaven forbid! Whoever told you that is wrong!",
 	"burden_double_claim": "Ominous! {a} and {b} both say they're {burden}, yet there's only one. One of them is lying!",
@@ -346,12 +380,15 @@ const LINES = {
 	# A good night-walker seen off its gift's walk (Michael, Nov 29).
 	"defence_reveal_where": "But I was never on {seen} {when}, never! My gift took me to {block}!",
 	# The real Unrequited, when another claims its burden (Michael, Nov 29).
-	"burden_unrequited_counterclaim": "{claimant} is lying! It's me, heaven help me! I've loved {beloved} for ever so long, and they've never had the faintest idea!",
+	"burden_unrequited_counterclaim": "{claimant} is lying! The Unrequited love is mine, heaven help me! I've loved {beloved} for ever so long, and they've never had the faintest idea!",
 	# Thanks for a ward, at the meeting after it (Michael, Nov 29).
 	"ward_thanks": "Oh, I must thank the Demonologist! They warded my door last night!",
 	"ward_thanks_quiet": "And the Demon stayed away, heaven be praised!",
 	"ward_thanks_other_victim": "Oh, but it could do nothing for poor {name}, heaven help them!",
 	"sighting_borrowed_face": "But {name} is proven good! Then what was it I saw, wearing that dear face like a mask?",
+	"own_face_watch": "I watched {block} {when}, and beheld myself, walking! A Changeling goes about in my face! Oh, it chills the blood!",   # Michael, Dec 22
+	"own_face_seen": "I saw my own face upon {block} {when}, and no soul of mine behind it! A Changeling walks among us!",   # Michael, Dec 22
+	"own_face_answer": "It was not I on {block} {when}! It was a Changeling, and I saw it with these very eyes, wearing my face!",   # Michael, Dec 22
 	"ward_thanks_attacked": "And the Demon came for me! Came for me! I'd be dead without that ward!",
 	# A Lookout on someone they suspect (Michael, Nov 29; approved). Slots: {name} the suspect, {block} their home block.
 	"lookout_offer_suspect": "Oh, watch {name}! See if they slip out on {block} tonight, heaven help us!",
@@ -365,4 +402,70 @@ const LINES = {
 	"rebut_lied_about_me_unsure": ["It wasn't me, I swear it. I was home on {night}, with the shutters barred.", "I don't know what {liar} saw in that dark, but it wasn't me. Home on {night}."],
 	"rebut_lied_about_me_private": ["{liar} said that? Then the rot runs deeper than I feared. I was home on {night}.", "A lie! I was home on {night}, and {liar} knows it."],
 	"rebut_lied_about_me_private_unsure": ["Perhaps {liar} saw a shadow. Not me. I was home on {night}.", "Whatever walked that night, it wasn't me. I was home on {night}."],
+	"confront_bluff_marked": ["It's true! I carry the Mark! A curse upon me, but I'm good, I swear it!"],   # Michael, Dec 12
+	"confront_reader_lying": ["{reader} lies! I can see it in their eyes!"],
+	"confront_gift_turned": ["{reader}'s gift is turned! A dark sign, if ever there was one!"],
+	"confront_suggest_confessor": ["Seen on {night}? The Confessor's work, not mine!"],
+	"confront_suggest_changeling": ["It was not I on {block}! Could something have worn my face? I shudder to think of it!"],   # Michael, Dec 22
+	"suggest_changeling_public": "I was safe at home on {night}! Then who walked {block}? Dare I say it... a Changeling, in my face?",   # Michael, Dec 22
+	"suggest_changeling_public_again": "Again I say it, I was at home on {night}! Might not a Changeling have walked {block} in my place?",   # Michael, Dec 23
+	# Backing a reason the town has already heard, at a nomination (Michael, Dec 23): agreement, nothing new.
+	"back_reading_against": "I believe {reader}'s reading, every word! Oh, {target}, how it darkens your name!",
+	"back_sighting_against": "I believe {witness}! {target} walked abroad on {night}, and I tremble to think why!",
+	"back_contradiction_against": "{target}'s tale is torn clean through, and we have all heard where!",
+	"back_reading_for": "I put my faith in {reader}'s reading! It pleads for {target}!",
+	"back_home_for": "I believe {witness}! {target} never stirred from home on {night}!",
+	"confront_deny": ["No! Whatever {reader} says about {night}, it is false!"],
+	"confront_deny_plain": ["A false reading! I am not evil, I swear it!"],   # Michael, Dec 12
+	"rebut_reading_demon_death": ["{liar}'s reading named me with {dead}, and the Demon took {dead}! Now it points at me! A cruel falsehood!"],   # Michael, Dec 12
+	"rebut_reading_demon_death_unsure": ["The Demon took {dead}, woe! But it isn't me, I swear!"],
+	"rebut_reading_cleared": ["{liar}'s reading named me with {cleared}, and {cleared} is proven good! So it falls on me! It's false!"],
+	"rebut_reading_cleared_unsure": ["{cleared} is good, praise be! But I am not evil!"],
+	"rebut_seen_elsewhere": ["{liar} says {subject} was by {claim_block} on {night}! But I saw {subject} at {seen_block}, I swear it!"],   # Michael, Dec 12
+	"rebut_seen_elsewhere_unsure": ["{liar} says {claim_block}, but I'd swear I saw {subject} at {seen_block}! Dark omens either way!"],
+	"rebut_seen_out": ["{liar} says {subject} was home on {night}! I saw {subject} out at {seen_block}, wandering in the dark!"],   # Michael, Dec 12
+	"rebut_seen_out_unsure": ["I'm all but certain I saw {subject} out at {seen_block} on {night}!"],
+	"nominate_withheld_revenant": ["Oh, I'd name {want}, but I fear they could be the Revenant, and their hanging would turn one of us!"],   # Michael, Dec 15
+	"question_suspect": "You've watched this wretched town with your own eyes. Tell me whom you fear most. I'd rather know which shadow to watch!",   # NPC questions (Michael, Dec 17)
+	"question_sure_good": "Is there a single soul here you're sure is good? Give me one name to cling to.",
+	"question_claim": "{target} swears they're the {role}. Do you believe it? So much may hang on it!",
+	"question_claim_pair": "{target} and {other} both claim the {role}! Two of them, for one gift! Which do you believe?",
+	"question_vote": "If {target} is nominated tonight, would you vote to hang them? I have to know before the rope comes out.",
+	"question_seen": "You kept watch through that dreadful night! Did you see anyone out there?",
+	"question_declined": "Secrets, secrets. Very well, I'll bear the suspense.",
+	"question_reply_agree": "So it isn't only me! I thought the very same of {target}.",
+	"question_reply_contradict": "{target}? No, no, I can't see it at all.",
+	"question_reply_neutral": "Oh, that'll keep me up tonight. I'll think on it.",
+	"question_reply_named_me": "Me?! Of all the souls in this town? You can't mean that!",
+	"question_reply_named_me_good": "Me? Oh, you've no idea what that means to me. I won't forget it.",
+	"question_reply_vote_yes": "Then I'll hold you to it, come what may.",
+	"question_reply_vote_no": "I see. You'd want more than I have, then. I pray we don't wait too long for it.",
+	"question_reply_unsure": "Nor can I! Not yet, and it's agony.",
+	"ask_about_hanged": "{subject}! Sent to the rope, God rest them.",   # Taking stock (Michael, Dec 17)
+	"stock_evil_sure": "{subject} was one of them, I'm near certain! The shadow lifts a little.",
+	"stock_evil": "I think {subject} was one of them. I pray I'm right!",
+	"stock_unsure": "What {subject} was, I can't say, and the not knowing is torment!",
+	"stock_good": "I fear {subject} was innocent. Oh, the weight of it!",
+	"stock_good_sure": "{subject} was innocent. I'm near certain. There's no undoing it.",
+	"question_stock_latest": "Did we hang the right soul in {target}? I can't stop asking myself.",
+	"question_stock": "{target}, whom we sent to the rope: were they truly one of them?",
+	"question_count": "How many of the evil have we hanged? Tell me we're not still facing them all!",
+	"stock_count": "By my count, we've hanged {count} of the {total} evil! If only I could be sure.",
+	"stock_count_range": "By my count, {count} of the {total} evil are hanged. Maybe {most}, if fortune smiles.",
+	"stock_count_none": "By my count, not one of the {total} evil has hanged! Not one!",
+	"stock_meaning_full": "If that's so, every last one of them still walks among us!",
+	"stock_meaning_thinned": "If I'm right, their ranks are thinned. A small mercy in a dark time.",
+	"stock_meaning_alone": "If I'm right, the Demon may be alone now. Cornered things are the most dangerous!",
+	"question_reply_count_agree": "Yes! That's my count too.",
+	"question_reply_count_contradict": "Is it? I make it {count}! Oh, I hope one of us is right.",
+	"stock_room_evil": "One of them! I felt it in my bones!",
+	"stock_room_unsure": "The signs won't say!",
+	"stock_room_good": "Innocent! Oh, the weight of it!",
+	"meeting_accuse_player_word": "A chill follows {target}, neighbors, and the Demonologist felt it too—they told me so in private!",
+	"support_player_word_for": "The Demonologist told me in private that {target} is good, and I believe it in my bones!",
+	"support_player_word_against": "The Demonologist told me in private that they suspect {target}—and I felt it coming!",
+	"question_held_to_word": "But that's not what you told me before!",
+	"answer_evidence_backs": "And the signs aren't all I have!",
+	"answer_evidence_against": "And yet—something you must hear!",
+	"meeting_relay_contest": "No, no! That's not what {dead} told me at all! {Pronoun} told me that {reading}!",   # Michael, Dec 21
 }

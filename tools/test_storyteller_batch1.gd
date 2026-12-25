@@ -85,6 +85,34 @@ func _init() -> void:
 	_check(herrings.size() >= 3, "neutral, the Red Herring is drawn evenly (%d different)" % herrings.size())
 	_check(seer_rd.red_herring_value(w.by_id[goods[1].id]) >= -1.0 and (goods.filter(func(m): return m.role == "martyr").is_empty() or seer_rd.red_herring_value(goods.filter(func(m): return m.role == "martyr")[0]) < 0.0), "the Martyr is the least wanted Red Herring")
 
+	# Leaning good (Friendly), a weighted draw, never one fixed answer (Michael, Dec 22): the strongest
+	# gifts are rare but not never, first-night and soft information gifts likeliest, the Martyr
+	# sometimes. The cast is these goods with their roles set for the check, so every kind is in it.
+	_lean(w, "good")
+	var was_cast: Dictionary = {}
+	var cast: Array = ["nightwatch", "dowser", "psychologist", "clerk", "martyr", "warden"]
+	var seated: Array = goods.filter(func(m): return m != holder)
+	for i in seated.size():
+		was_cast[seated[i].id] = [seated[i].role, seated[i].secret_mod]
+		seated[i].role = cast[i % cast.size()]
+		seated[i].secret_mod = ""
+	var by_role: Dictionary = {}
+	for i in 3000:
+		seer_rd.choose_red_herring(w, holder)
+		var rr: String = str(w.by_id[holder.red_herring].role)
+		by_role[rr] = int(by_role.get(rr, 0)) + 1
+	var per_seat := func(r: String) -> float: return float(by_role.get(r, 0)) / float(seated.filter(func(m): return m.role == r).size())
+	print("  leaning good, the Red Herring over 3000 draws: %s" % by_role)
+	_check(cast.all(func(r): return by_role.get(r, 0) > 0), "leaning good, every role can be the Red Herring: %s" % by_role)
+	_check(["psychologist", "clerk"].all(func(r): return per_seat.call(r) > 1.5 * maxf(per_seat.call("martyr"), per_seat.call("warden"))), "a first-night or soft gift is likelier than the Martyr or the Warden")
+	_check(["nightwatch", "dowser"].all(func(r): return per_seat.call(r) < 0.5 * minf(per_seat.call("martyr"), per_seat.call("warden"))), "and the strongest gifts are the rarest")
+	seated[0].role = "clerk"
+	seated[0].secret_mod = "unrequited"
+	_check(is_equal_approx(seer_rd.red_herring_good_weight(seated[0]), Tuning.Storyteller.RED_HERRING_GOOD_WEIGHTS["middle"]), "an Unrequited Clerk, whom evil would like, is only middling")
+	for m in seated:
+		m.role = was_cast[m.id][0]
+		m.secret_mod = was_cast[m.id][1]
+
 	# ---- 2. Marked registration: neutral at the judge's rate, evil and good at their own.
 	var subj = goods[1]
 	var marked_rate := func(mode: String) -> float:
@@ -132,10 +160,18 @@ func _init() -> void:
 	seer_holder.red_herring = goods.filter(func(m): return m != seer_holder)[0].id
 	var tally := func(mode: String) -> Dictionary:
 		_lean(w, mode)
-		var t: Dictionary = {"demon": 0, "demon_no": 0, "rh": 0, "rh_yes": 0, "plain": 0, "plain_wrong": 0}
+		var t: Dictionary = {"demon": 0, "demon_no": 0, "rh": 0, "rh_yes": 0, "plain": 0, "plain_wrong": 0, "frame": 0, "frame_yes": 0}
+		var df: String = load("res://sim/evil_frames.gd").frame(w, "demon")
 		for i in 600:
 			var e: Dictionary = seer_rd.generate_reading(w, seer_holder, {}, Mind)
 			var pair: Array = e.data.pair
+			# Evil's Demon frame in the pair: never cleared, whatever else is there (Michael,
+			# Dec 12), checked below; the lean's own rules are checked on the other pairs.
+			if df != "" and pair.has(df):
+				t.frame += 1
+				if e.data.yes:
+					t.frame_yes += 1
+				continue
 			if pair.has(w.demon_id):
 				t.demon += 1
 				if not e.data.yes:
@@ -151,6 +187,7 @@ func _init() -> void:
 		return t
 	var te: Dictionary = tally.call("evil")
 	_check(te.demon > 0 and te.demon_no == te.demon, "leaning evil, a broken Seer looking at the Demon reads No (%d of %d)" % [te.demon_no, te.demon])
+	_check(te.frame_yes == te.frame, "leaning evil, a broken Seer with the Demon frame in the pair reads Yes (%d of %d)" % [te.frame_yes, te.frame])
 	_check(te.rh > 0 and te.rh_yes == te.rh, "leaning evil, a broken Seer looking at the Red Herring or a Marked soul reads Yes (%d of %d)" % [te.rh_yes, te.rh])
 	_check(te.plain > 30 and absf(float(te.plain_wrong) / te.plain - Tuning.Storyteller.SEER_BROKEN_WRONG) < 0.12, "leaning evil, anyone else is wrong at the neutral rate (%d of %d)" % [te.plain_wrong, te.plain])
 	for mode in ["neutral", "good"]:

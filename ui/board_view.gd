@@ -26,6 +26,7 @@ const PortraitBadge = preload("res://ui/portrait_badge.gd")
 const EvidenceContext = preload("res://ui/evidence_context.gd")
 const TraceArt = preload("res://ui/trace_art.gd")
 const TraceTooltip = preload("res://ui/trace_tooltip.gd")
+const MurderTag = preload("res://ui/murder_tag.gd")
 
 const HEAD_W = 132.0     # row labels (screen pixels, not zoomed)
 const HEAD_H = 34.0      # time labels
@@ -305,11 +306,20 @@ func _draw() -> void:
 			var slot: int = 0
 			var drawn: Dictionary = {}   # who -> dot centre (world), first dot per person
 			var convos: Array = []
+			var dots: Array = []
 			for k in range(idxs.size()):
 				var it: Dictionary = lay["items"][idxs[k]]
 				if it["mark"] == "convo":
 					convos.append(it)
-					continue
+				else:
+					dots.append(it)
+			# Two people seen talking sit side by side on one line, so the conversation's node
+			# lands between them rather than between two lines (playtest 73956).
+			var pairs: Array = []
+			for cv in convos:
+				pairs.append(g.board[cv["card"] - 1].get("subject", []))
+			for di in dot_order(dots.map(func(d): return d["who"]), pairs, _per_line()):
+				var it: Dictionary = dots[di]
 				_draw_dot(it, row, col, slot)
 				if it["who"] != "" and not drawn.has(it["who"]):
 					drawn[it["who"]] = _dot_center(row, col, slot)
@@ -323,8 +333,12 @@ func _draw() -> void:
 				var subj: Array = g.board[it2["card"] - 1].get("subject", [])
 				var anchors: Array = subj.filter(func(p): return drawn.has(p)).map(func(p): return drawn[p])
 				var at: Vector2
-				if anchors.size() >= 2:
+				if anchors.size() >= 2 and is_equal_approx(anchors[0].y, anchors[1].y):
 					at = (anchors[0] + anchors[1]) / 2.0 - Vector2(0, DOT * 0.5)
+				elif anchors.size() >= 2:
+					# Still split over two lines (a crowded cell): mark the upper one's shoulder.
+					var upper: Vector2 = anchors[0] if anchors[0].y < anchors[1].y else anchors[1]
+					at = upper + Vector2(DOT * 0.42, -DOT * 0.42)
 				elif anchors.size() == 1:
 					at = anchors[0] + Vector2(DOT * 0.42, -DOT * 0.42)
 				else:
@@ -399,6 +413,9 @@ func _draw_card_item(it: Dictionary, row: String, col: String, k: int) -> void:
 		draw_rect(r.grow(2), UITheme.color("string") if selected else UITheme.color("accent"), false, 2.0)
 	if n in _staged():
 		draw_circle(r.position + Vector2(r.size.x - 4, 4), 4, UITheme.color("accent"))
+	elif n in _staged("staged_elsewhere"):   # in another Workshop tab (Michael, Dec 23)
+		draw_circle(r.position + Vector2(r.size.x - 4, 4), 4.5, Color(0.2, 0.17, 0.12, 0.6))
+		draw_arc(r.position + Vector2(r.size.x - 4, 4), 4, 0, TAU, 24, UITheme.color("accent"), 1.5, true)
 
 ## A card at reading zoom (option B, Michael, Nov 18): the speaker's colour bar on the
 ## left; a gutter down the right with the kind icon on top and the role or place icon
@@ -427,7 +444,8 @@ func _draw_card_face(it: Dictionary, card: Dictionary, n: int, r: Rect2, fade: C
 			text = "Voted against hanging %s" % names.get(card.get("nominee", ""), "?")
 		"nominator":
 			text = "Nominated %s" % names.get(card.get("nominee", ""), "?")
-	# The card text, 2px up from 13.5 once Dumbledor was in (Michael, Nov 29).
+	# The card text, 2px up from 13.5 once the card face was in (Michael, Nov 29).
+	# Almendra since Dec 19 (Michael), in place of Dumbledor.
 	var fs = UITheme.card_size(clampf(15.5 * zoom, 14, 30))
 	var small = UITheme.card_size(clampf(10.0 * zoom, 9, 20))
 	var tab_fs = int(clampf(10.0 * zoom, 9, 20))   # the badges stay in the serif
@@ -497,7 +515,8 @@ func _draw_card_face(it: Dictionary, card: Dictionary, n: int, r: Rect2, fade: C
 
 ## Badges a card carries (names approved by Michael, Nov 18): "private" (told to you
 ## privately), "in confidence" (you promised to keep it quiet), "context" (background that
-## can't establish guilt alone). [label, colour].
+## can't establish guilt alone), and "tavern gossip" (unattributed rumour, which can't go
+## in the Case Workshop; Michael, Dec 16). [label, colour].
 ## Where the player was (Nov 30): each day phase's block ("visit") and each lookout's block
 ## ("lookout"), as [{block, time: {day, phase}, kind}]. The phases they saw in full.
 static func presence(game) -> Array:
@@ -535,7 +554,16 @@ const RESIDENTS_PREFIX = "Residents: "   # Approved by Michael (Nov 30)
 func _badges(card: Dictionary, n: int) -> Array:
 	var out: Array = []
 	for b in CardModel.badges(card, g.confidences):
-		out.append(["private", Color(0.25, 0.42, 0.62)] if b == "private" else ["in confidence", UITheme.color("red").darkened(0.15)])
+		match b:
+			"tavern_gossip":
+				out.append(["tavern gossip", Color(0.55, 0.38, 0.16)])
+			"private":
+				out.append(["private", Color(0.25, 0.42, 0.62)])
+			_:
+				out.append(["in confidence", UITheme.color("red").darkened(0.15)])
+	# A night sighting on a murder block that night (Michael, Dec 20; ui/murder_tag.gd).
+	if MurderTag.near_murder(g.w, card):
+		out.append([MurderTag.LABEL, UITheme.color("red").darkened(0.35)])
 	if context_numbers.has(n):
 		out.append(["context", Color(0.42, 0.40, 0.36)])
 	if card.get("withdrawn", false):
@@ -557,10 +585,10 @@ func _draw_tab(at: Vector2, label: String, col: Color, fs: int, fade: Color) -> 
 ## Text wrapped to `width`, cut to `max_lines`, the last line ending in "…" when cut.
 ## Laid-out paragraphs are cached by text, size and width.
 var _para_cache: Dictionary = {}
-## The card's face for its words, the serif for its digits: Dumbledor's 1 reads as an I, so
-## "D1E" would read "DIE" (Nov 29). Digits keep the serif size the card text stands in for.
+## The card's face for its words, the serif for its digits: the card face's 1 reads as an I, so
+## "D1E" would read "DIE" (Nov 29, Dumbledor; Almendra's old-style 1 does too, so it stays: Dec 19). Digits keep the serif size the card text stands in for.
 func _add_card_runs(para: TextParagraph, text: String, fs: int) -> void:
-	# A point up, so the serif 1 stands as tall as Dumbledor's D beside it (Limner).
+	# A point up, so the serif 1 stands as tall as the card face's D beside it (Limner).
 	var digit_fs: int = maxi(1, int(round(fs * 100.0 / UITheme.card_size(100))) + 1)
 	var run: String = ""
 	var run_digits: bool = false
@@ -715,8 +743,49 @@ static func extras_tip(count: int) -> String:
 		return "1 additional person was there; you don't know who."
 	return "%d additional people were there; you don't know who." % count
 
+static func _per_line() -> int:
+	return maxi(1, int((COL_W - 8.0) / (DOT + 6.0)))
+
+## The order to draw a cell's dots in, as indices into `whos` (each dot's person, "" for none):
+## talking pairs first (the first dots of the two people in one of `pairs`, a conversation's
+## subject), each pair side by side, then everyone else in the given order. A pair that would
+## straddle a line break waits behind an unpaired dot when there is one (playtest 73956).
+static func dot_order(whos: Array, pairs: Array, per_line: int) -> Array:
+	var first: Dictionary = {}   # who -> index of their first dot
+	for i in range(whos.size()):
+		if whos[i] != "" and not first.has(whos[i]):
+			first[whos[i]] = i
+	var partner: Dictionary = {}   # index -> partner's index
+	for p in pairs:
+		if p.size() >= 2 and first.has(p[0]) and first.has(p[1]) and p[0] != p[1]:
+			var a: int = first[p[0]]
+			var b: int = first[p[1]]
+			if not partner.has(a) and not partner.has(b):
+				partner[a] = b
+				partner[b] = a
+	var out: Array = []
+	var placed: Dictionary = {}
+	var singles: Array = range(whos.size()).filter(func(k): return not partner.has(k))
+	for i in range(whos.size()):
+		if not partner.has(i) or placed.has(i):
+			continue
+		if per_line > 1 and out.size() % per_line == per_line - 1:
+			for k in singles:
+				if not placed.has(k):
+					out.append(k)
+					placed[k] = true
+					break
+		out.append(i)
+		out.append(partner[i])
+		placed[i] = true
+		placed[partner[i]] = true
+	for k in singles:
+		if not placed.has(k):
+			out.append(k)
+	return out
+
 func _dot_center(row: String, col: String, k: int) -> Vector2:
-	var per_line = maxi(1, int((COL_W - 8.0) / (DOT + 6.0)))
+	var per_line = _per_line()
 	return Vector2(col_x[col] + 4.0 + (k % per_line) * (DOT + 6.0) + DOT / 2.0 + 2.0, row_y[row] + ROW_PAD / 2.0 + (k / per_line) * (DOT + 18.0) + DOT / 2.0)
 
 ## A conversation you saw or were told of: a small node between the two people's dots
@@ -783,10 +852,10 @@ func _draw_dot(it: Dictionary, row: String, col: String, k: int) -> void:
 			draw_rect(sq, UITheme.color("bg") * fade)
 			draw_rect(sq, col_c, false, maxf(2.0, 3.5 * zoom))
 		"dowser":
-			# A Dowser reading: the Dowser's colour ring, their gift's icon, and evil / scanned.
+			# A Dowser's or Diviner's reading: its holder's colour ring, their gift's icon, and evil / scanned (or yes / no).
 			draw_circle(c, rad, UITheme.color("paper") * fade)
 			draw_arc(c, rad - 2 * zoom, 0, TAU, 28, col_c, maxf(2.0, 4.0 * zoom))
-			var dt = UITheme.tex("ui/roles/dowser", 0.12)
+			var dt = UITheme.tex("ui/roles/" + str(g.board[n - 1].get("role", "dowser")), 0.12)
 			if dt != null:
 				var isz: float = rad * 1.35
 				draw_texture_rect(dt, Rect2(c - Vector2(isz, isz) / 2.0, Vector2(isz, isz)), false, Color(1, 1, 1, 1) * fade)
@@ -802,7 +871,7 @@ func _draw_dot(it: Dictionary, row: String, col: String, k: int) -> void:
 	if mark == "dowser":
 		var dcard: Dictionary = g.board[n - 1]
 		var dd: Dictionary = dcard.get("data", {})
-		var frac: String = "%d/%d" % [int(dd.get("count", 0)), dd.get("group", []).size()]
+		var frac: String = ("yes" if dd.get("yes", false) else "no") if dd.has("yes") else "%d/%d" % [int(dd.get("count", 0)), dd.get("group", []).size()]
 		var ffs = int(clampf(13 * zoom, 8, 26))
 		var fw: float = _font.get_string_size(frac, HORIZONTAL_ALIGNMENT_LEFT, -1, ffs).x + 8.0 * zoom
 		var pill := Rect2(c + Vector2(rad * 0.25, rad * 0.35), Vector2(fw, ffs + 4.0 * zoom))
@@ -823,6 +892,13 @@ func _draw_dot(it: Dictionary, row: String, col: String, k: int) -> void:
 				lab = "home"
 			var lw = (DOT + 6.0) * zoom
 			draw_string(_font, c + Vector2(-lw / 2, rad + 11 * zoom), lab, HORIZONTAL_ALIGNMENT_CENTER, lw, int(clampf(8 * zoom, 7, 16)), UITheme.color("text") * fade)
+	# Near the murder: a small dark-red pip on the dot's shoulder, as the card face has its
+	# tab (Michael, Dec 20; ui/murder_tag.gd).
+	if mark in ["solid", "hollow", "ability", "dotted"] and MurderTag.near_murder(g.w, g.board[n - 1]):
+		var pc: Vector2 = c + Vector2(rad, -rad) * 0.72
+		var pr: float = maxf(3.0, rad * 0.32)
+		draw_circle(pc, pr + maxf(1.0, 1.2 * zoom), UITheme.color("paper") * fade)
+		draw_circle(pc, pr, UITheme.color("red").darkened(0.35) * fade)
 	if n == state.selected_card or n == _hover:
 		draw_arc(c, rad + 4 * zoom, 0, TAU, 28, UITheme.color("string") if n == state.selected_card else UITheme.color("accent"), 2.0)
 
@@ -957,11 +1033,11 @@ func _draw_headers() -> void:
 	var corner = {"places": "Places" if state.rows_by == "place" else "People", "statements": "About", "process": "People"}
 	draw_string(_font, Vector2(10, HEAD_H - 11), corner.get(lay["view"], ""), HORIZONTAL_ALIGNMENT_LEFT, HEAD_W - 14, 14, UITheme.color("muted"))
 
-func _staged() -> Array:
+func _staged(which: String = "staged") -> Array:
 	var p = get_parent()
 	while p != null and not ("staged" in p):
 		p = p.get_parent()
-	return p.staged if p != null else []
+	return p.get(which) if p != null else []
 
 # ---------------------------------------------------------------- input
 
@@ -1066,6 +1142,8 @@ func _get_tooltip(at: Vector2) -> String:
 	var card: Dictionary = g.board[h["n"] - 1]
 	_tip_card = card if card.get("kind", "") == "trace" else {}
 	var t = "#%d  %s" % [card["n"], card.get("text", "")]
+	if MurderTag.near_murder(g.w, card):
+		t += "\n" + MurderTag.TIP
 	if card.get("kind", "") == "omen":
 		# The marker's tooltip is the burden's rules text (Michael, Nov 21).
 		t += "\n%s: %s" % [C.secret_name("ill_omened"), C.SECRET_MODS["ill_omened"]["desc"]]

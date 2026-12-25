@@ -54,6 +54,7 @@ func _play(seed_v: int, size: int) -> Game:
 	return g
 
 func _init() -> void:
+	await process_frame
 	var at_meeting: Game = null
 	var overnight: Game = null
 	for seed_v in range(1, 40):
@@ -65,7 +66,9 @@ func _init() -> void:
 		if g.has_meta("good_pick") and g.w.by_id[g.get_meta("good_pick")].is_evil():
 			continue
 		if _ended_at_meeting(g):
-			if at_meeting == null:
+			# A game with a good soul who has room for a death line, for _check_martyr (the acting
+			# layer, Dec 16, moved which games end at a meeting and how full their souls' lines are).
+			if at_meeting == null and not _martyr_candidates(g).is_empty():
 				at_meeting = g
 		elif overnight == null:
 			overnight = g
@@ -80,6 +83,7 @@ func _init() -> void:
 	if at_meeting != null:
 		_check_martyr(at_meeting)
 		_check_overlay(at_meeting, DailyGuess.verdict(at_meeting))
+		await _check_pending_report(at_meeting)
 	if overnight != null:
 		check(not RevealPlan.is_final_three(overnight.w), "an ending on a night kill isn't a final-three hanging, even on the hanging's day (Codex on #499)")
 		var v: Dictionary = DailyGuess.verdict(overnight)
@@ -93,6 +97,9 @@ func _check_plan(g: Game) -> void:
 	var plan: Dictionary = RevealPlan.build(g, verdict)
 	var ids: Array = plan.steps.map(func(s): return s.npc)
 	var tag: String = "seed %d" % w.seed_value
+	var history: Array = g.influence.events
+	check(history[-1].kind == "final" and history[-1].data.cast.size() == w.living().size()
+		and history.filter(func(e): return e.kind == "final").size() == 1, "%s: one final living cast after the outcome" % tag)
 	check(ids.size() == w.npcs.size() and ids.all(func(id): return ids.count(id) == 1), "%s: everyone is revealed once" % tag)
 	var dead_order: Array = []
 	for e in w.dlog.entries:
@@ -128,14 +135,19 @@ func _check_plan(g: Game) -> void:
 	check(not wrong.is_empty() and wrong.all(func(s): return not s.get("guess_correct", true)), "%s: a wrong guess is marked wrong" % tag)
 	check(plan.steps.all(func(s): return s.align_text == (RevealPlan.ALIGN_EVIL if s.evil else RevealPlan.ALIGN_GOOD)), "%s: each card's alignment text matches" % tag)
 
+## Living good souls (never Marked) with room for a death line, fewest moments first.
+func _martyr_candidates(g: Game) -> Array:
+	var goods: Array = g.w.npcs.filter(func(x): return not x.is_evil() and x.alive and x.secret_mod != "marked" and RevealPlan.key_moments(g, x).size() < RevealPlan.MAX_MOMENTS)
+	goods.sort_custom(func(a, b): return RevealPlan.key_moments(g, a).size() < RevealPlan.key_moments(g, b).size())
+	return goods
+
 ## Codex on #499: a Martyr who died in another's place isn't reported as hanged.
 func _check_martyr(g: Game) -> void:
 	# Someone good with room for a death line: at most one key moment of their own while alive
 	# (a fixed seed's game moves as beliefs change; Lantern, Nov 21).
 	# The fewest moments first, and never a Marked soul (its burden is a moment of its own once
 	# it's dead), so the death line has room whatever the deal.
-	var goods: Array = g.w.npcs.filter(func(x): return not x.is_evil() and x.alive and x.secret_mod != "marked" and RevealPlan.key_moments(g, x).size() < RevealPlan.MAX_MOMENTS)
-	goods.sort_custom(func(a, b): return RevealPlan.key_moments(g, a).size() < RevealPlan.key_moments(g, b).size())
+	var goods: Array = _martyr_candidates(g)
 	if goods.is_empty():
 		goods = g.w.npcs.filter(func(x): return not x.is_evil() and x.secret_mod != "marked")
 		goods.sort_custom(func(a, b): return RevealPlan.key_moments(g, a).size() < RevealPlan.key_moments(g, b).size())
@@ -154,18 +166,28 @@ func _check_martyr(g: Game) -> void:
 	n.death_cause = keep[1]
 	n.death_day = keep[2]
 	# Codex on #499: a made-up daytime reading (the Augur's, at evening) is dated by day.
-	var liar = g.w.npcs.filter(func(x): return x.is_evil())[0]
+	# The soul with the most room for the line once its own made-up readings are set aside: the
+	# dating is what's checked, and a Changeling's worn faces and a false claim can fill an evil
+	# soul's two (the acting layer, Dec 16, moved which game this is). The log's order is restored.
 	var entries: Array = g.w.dlog.entries
-	var saved: Array = entries.filter(func(e): return e["type"] == "fake_info" and e["actor"] == liar.id)
-	for e in saved:
+	var original: Array = entries.duplicate()
+	var fakes: Array = entries.filter(func(e): return e["type"] == "fake_info")
+	for e in fakes:
 		entries.erase(e)
+	var liar = null
+	var room: int = 1 << 20
+	for x in g.w.npcs:
+		var used: int = RevealPlan.key_moments(g, x).size()
+		if used < room:
+			room = used
+			liar = x
 	entries.append({"type": "fake_info", "actor": liar.id, "target": "", "day": 2, "phase": "Evening", "data": {}, "reason": ""})
 	check(RevealPlan.key_moments(g, liar).has(RevealPlan.MOMENT_FABRICATED % "second day"), "a made-up evening reading is dated by day (got %s)" % str(RevealPlan.key_moments(g, liar)))
 	entries.pop_back()
 	entries.append({"type": "fake_info", "actor": liar.id, "target": "", "day": 2, "phase": "Night", "data": {}, "reason": ""})
 	check(RevealPlan.key_moments(g, liar).has(RevealPlan.MOMENT_FABRICATED % "second night"), "a made-up night reading is dated by night")
-	entries.pop_back()
-	entries.append_array(saved)
+	entries.clear()
+	entries.append_array(original)
 	# Codex on #499: a poisoned reading is matched by its own recorded cause, not by day number,
 	# so a daytime gift poisoned the night before reads as poisoned; a Marked misread doesn't.
 	var reader = g.w.npcs.filter(func(x): return not x.is_evil() and x.secret_mod == "")[0]
@@ -196,6 +218,12 @@ func _check_overlay(g: Game, verdict: Dictionary) -> void:
 	# Limner's screenshots: the key moments start below the card's paper sheet, not under it.
 	var sheet = v.get_node("Stage/Sheet")
 	check(v.get_node("Stage/Moments").anchor_top > sheet.anchor_bottom, "the key moments sit below the paper sheet")
+	# The Dec 19 scale pass: Skip is light text on the dark shade (it took the plaque's ink and
+	# barely showed), and Next keeps its own height rather than filling the strip.
+	var skip_btn: Button = v.find_child("Skip", true, false)
+	var next_btn: Button = v.find_child("Next", true, false)
+	check(skip_btn.get_theme_color("font_color") == preload("res://ui/theme.gd").color("text"), "Skip to the end is light text on the dark shade")
+	check(next_btn.size_flags_vertical == Control.SIZE_SHRINK_CENTER and skip_btn.size_flags_vertical == Control.SIZE_SHRINK_CENTER, "Skip and Next sit centred in the strip at their own height")
 	# And a long tooltip measures its wrapped height, so it isn't placed off the window.
 	var ftl = preload("res://ui/formatted_text_label.gd").new()
 	host.add_child(ftl)
@@ -214,19 +242,31 @@ func _check_overlay(g: Game, verdict: Dictionary) -> void:
 	check(v.index == was + 1, "a click on the reveal moves on to the next person")
 	check(v._stage.mouse_filter == Control.MOUSE_FILTER_PASS and v.card.mouse_filter != Control.MOUSE_FILTER_STOP, "the stage and the card pass clicks up to the overlay")
 	var guard := 0
-	while v._final == null and guard < 100:
+	while v._score_page == null and guard < 100:
 		guard += 1
 		v.next()
-	check(v._final != null and not v._stage.visible, "Next through everyone reaches the final screen")
+	check(v._score_page != null and not v._stage.visible, "Next through everyone reaches the score")
+	(v._score_page.find_child("OpenGrimoire", true, false) as Button).pressed.emit()
+	check(v._final != null and not v._stage.visible, "and the score leads to the final screen")
 	var grid = v._final.find_child("TruthGrid", true, false)
 	check(grid != null and grid.get_child_count() == 5 * (g.w.npcs.size() + 1), "the final screen lists every person's truth")
+	var influence = v._final.find_child("YourInfluence", true, false)
+	check(influence != null and not influence.rows.is_empty(), "the town tab includes daily influence observations")
+	if influence != null:
+		var detail = influence.find_child("InfluenceLedger", true, false)
+		var more = influence.find_child("InfluenceDetails", true, false)
+		check(not detail.visible, "the ledger starts collapsed")
+		more.button_pressed = true
+		check(detail.visible, "details expand in place")
+		influence.buttons[0].pressed.emit()
+		check(influence.selected == 0 and "Day 1" in influence.day_detail.text, "select a day on both graphs")
 	var score: Array = v.verdict_score()
 	check(score[0] >= 1 and score[1] == g.w.npcs.filter(func(n): return n.is_evil()).size(), "the summary counts the evil named rightly (got %s)" % str(score))
 	check(v._final.find_child("Every lie", true, false) != null and v._final.find_child("Who told whom what", true, false) != null, "the detail views are tabs on the final screen")
 	(v._final.find_child("WatchAgain", true, false) as Button).pressed.emit()
 	check(v._stage.visible and v.index == 0, "Watch again starts the reveal over")
 	(v.find_child("Skip", true, false) as Button).pressed.emit()
-	check(v._final != null and not v._stage.visible, "Skip goes straight to the final screen")
+	check(v._score_page != null and v._final == null and not v._stage.visible, "Skip goes straight to the score")
 	var reduced = RevealOverlay.open(host, g, verdict, Callable(), true)
 	check(reduced.card.reduced_motion, "the reduced-motion setting reaches the card")
 
@@ -244,3 +284,91 @@ func _ended_at_meeting(g) -> bool:
 			return false
 	return true
 
+
+
+# Isolate overlay scheduling from solver timing. Two placeholder tasks let the test
+# control when the report is ready. test_influence_cases covers the actual worker arithmetic.
+class QueuedReport extends "res://game/influence_record.gd":
+	func next_comparison() -> Callable:
+		var row: Dictionary = pending.back()
+		return func(): return row
+
+	func apply_comparison(row: Dictionary) -> void:
+		assert(pending.back() == row)
+		pending.pop_back()
+
+
+# Close never waits (Michael, Dec 21). The slow task stands in for a long comparison.
+class SlowReport extends QueuedReport:
+	func next_comparison() -> Callable:
+		var row: Dictionary = pending.back()
+		return func():
+			OS.delay_msec(600)
+			return row
+
+
+func _check_close(g: Game, host: Control, done) -> void:
+	var record := SlowReport.new()
+	record.events = done.events
+	record.pending = [{"task": 1}, {"task": 2}]
+	g.influence = record
+	var closed := [0]
+	var overlay = RevealOverlay.open(host, g, DailyGuess.verdict(g), func(): closed[0] += 1, true)
+	overlay.show_final()
+	overlay._process(0.0)
+	check(overlay.scoring(), "the reveal says it's still comparing votes")
+	var t := Time.get_ticks_msec()
+	overlay._final.find_child("Close", true, false).pressed.emit()
+	check(Time.get_ticks_msec() - t < 200, "Close returns at once while a comparison runs")
+	check(overlay.get_children().all(func(c): return not (c is CanvasItem) or not c.visible), "the reveal is gone from the screen")
+	check(overlay.is_inside_tree() and overlay.mouse_filter == Control.MOUSE_FILTER_STOP and closed[0] == 0,
+		"clicks are kept from the town until the comparison ends")
+	overlay._close()   # a second press changes nothing
+	for i in 400:
+		await process_frame
+		if not is_instance_valid(overlay):
+			break
+		OS.delay_msec(5)
+	check(not is_instance_valid(overlay) and closed[0] == 1, "then it goes, once")
+	check(record.pending.size() == 1, "the finished comparison is kept and the rest wait for a reopening")
+	record.pending.clear()
+	overlay = RevealOverlay.open(host, g, DailyGuess.verdict(g), func(): closed[0] += 1, true)
+	overlay.show_final()
+	check(not overlay.scoring(), "nothing left to compare")
+	overlay._final.find_child("Close", true, false).pressed.emit()
+	check(overlay.is_queued_for_deletion() and closed[0] == 2, "with nothing running, Close just closes")
+
+
+func _check_pending_report(g: Game) -> void:
+	await process_frame
+	var host := Control.new()
+	root.add_child(host)
+	var record := QueuedReport.new()
+	record.events = g.influence.events
+	g.influence = record
+	var summary := record.summarize()
+	record.pending = [{"task": 1}, {"task": 2}]
+	var overlay = RevealOverlay.open(host, g, DailyGuess.verdict(g), Callable(), true)
+	overlay.show_final()
+	var early = overlay._influence
+	check(overlay._final.find_child("TruthGrid", true, false) != null and early != null and early.waiting,
+		"immediate skip shows the town, with the influence panel open and waiting on the votes")
+	check(record.pending.size() == 2, "opening the panel doesn't finish the queue on the main thread")
+	overlay._process(0.0)
+	host.remove_child(overlay)
+	overlay.free()
+	check(record.pending.size() == 1, "closing joins only the running comparison")
+	overlay = RevealOverlay.open(host, g, DailyGuess.verdict(g))
+	overlay.show_final()
+	overlay.start()
+	overlay.show_final()
+	for i in 120:
+		await process_frame
+		if not overlay.is_processing():
+			break
+	check(record.pending.is_empty() and overlay._influence != null and not overlay._influence.waiting
+		and overlay._final.is_ancestor_of(overlay._influence),
+		"reopening and watching again attach the completed report")
+	check(record.summarize() == summary, "watching again preserves the report")
+	await _check_close(g, host, record)
+	host.queue_free()

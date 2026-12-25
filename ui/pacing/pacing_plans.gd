@@ -1,14 +1,13 @@
 ## The beats of the execution and the night's reveal (Michael, Nov 22; ui/pacing/pacing_overlay.gd
-## plays them). Reads the finished day or night from the world; changes nothing, and draws
-## the fakeout's landing from its own generator, never the world's.
+## plays them). Reads the finished day or night from the world and changes nothing.
 ##
 ## A beat is a dictionary with a "type":
 ##   fade      {"to": alpha}                       the shade goes towards black
 ##   portrait  {"id"}                              the condemned's portrait, centred
 ##   headline  {"text", "pos": "above"|"below", "colour"}   BBCode allowed (a name in colour)
 ##   beat      {"secs"}                            a pause
-##   mark      {"id"}                              grey the portrait, smash a blue X (Limner's ExecutionMark)
-##   wheel     {"people", "victim", "kill"}        Limner's KillWheel, then the screen shakes on the strike
+##   mark      {"id"}                              grey the portrait and tear it apart (Limner's ExecutionMark)
+##   wheel     {"people", "victim", "kill", "warded", "collapse"}   Limner's KillWheel, then the screen shakes on the strike
 ##   panel     {"text"}                            the night's result, in a VN-style panel
 ##   continue  {}                                  wait for the player
 ##   clear     {}                                  empty the stage for the next part
@@ -19,6 +18,9 @@ const C = preload("res://sim/content.gd")
 ## Wording (Michael, Nov 22: approved as written).
 const EXEC_ABOVE = "%s was condemned and hanged at dusk..."
 const EXEC_BELOW = "... but evil still lurks in Hollowmere."
+## When the hanging wins the case: "evil still lurks" is false there, just before Victory says the
+## town is saved (playtest 58715; Michael, Dec 20: approved as written).
+const EXEC_WON_BELOW = "... and with them died the Demon. Hollowmere is saved."
 const MARTYR_ABOVE = "%s died at the gallows in %s's place..."
 ## A Martyr declared and the condemned hanged anyway (Michael, Dec 7: approved as written).
 ## The same whether it was a bluff, a failed gift, or the condemned was evil.
@@ -57,12 +59,20 @@ static func execution(w, executed: String, martyr: Dictionary = {}, failed_by: S
 		{"type": "beat", "secs": BEAT},
 		{"type": "mark", "id": dead},
 		{"type": "beat", "secs": BEAT},
-		{"type": "headline", "text": EXEC_BELOW, "pos": "below", "colour": WHITE},
+		_below(w),
 		{"type": "continue"},
 	]
 
+
+## The line under the torn portrait: the town saved when this hanging ended the case for good, else
+## evil still at large. A win carries "won" so the toll gives way to the victory bell that follows.
+static func _below(w) -> Dictionary:
+	if w.game_over and w.winner == "good":
+		return {"type": "headline", "text": EXEC_WON_BELOW, "pos": "below", "colour": WHITE, "won": true}
+	return {"type": "headline", "text": EXEC_BELOW, "pos": "below", "colour": WHITE}
+
 ## The night's reveal at dawn: the night's own result (`result`, already said in the log),
-## then one wheel per Demon kill, or the fakeout when the Demon killed nobody.
+## then one wheel per Demon kill, or a wheel that lands on no one when the Demon killed nobody.
 ## `living_before` is everyone alive when the night began, in cast order.
 static func night(w, result: String, living_before: Array, ward_target: String = "") -> Array:
 	var out: Array = []
@@ -76,8 +86,13 @@ static func night(w, result: String, living_before: Array, ward_target: String =
 	var alive: Array = living_before.duplicate()
 	if kills.is_empty():
 		var warded: bool = ward_target in alive
-		var landing: String = ward_target if warded else _fakeout(w, alive)
-		out.append({"type": "wheel", "people": _people(w, alive), "victim": landing, "kill": false})
+		# `warded`: the wheel lands on the warded door and the strike rings off the ward (a glass
+		# rebuff); the line below says so at once, so the sound tells nothing the screen doesn't
+		# (Michael, Dec 20). Any other quiet night lands on no one: the pitchfork collapses as the
+		# wheel slows, so a bounce never points at whoever a Warden saved, or at anyone at all
+		# (Michael, Dec 21; playtest 73956).
+		out.append({"type": "wheel", "people": _people(w, alive), "victim": ward_target if warded else "",
+			"kill": false, "warded": warded, "collapse": not warded})
 		out.append({"type": "headline", "text": (WARD_BELOW % _named(w, ward_target)) if warded else QUIET_BELOW, "pos": "below", "colour": BLUE})
 		out.append({"type": "continue"})
 		return out
@@ -99,11 +114,3 @@ static func _people(w, ids: Array) -> Array:
 ## A name in its own colour, as BBCode.
 static func _named(w, id: String) -> String:
 	return "[color=#%s]%s[/color]" % [C.npc_color(id).to_html(false), w.by_id[id].name]
-
-## Where a harmless spin lands: drawn from the case and the night, on its own generator.
-static func _fakeout(w, alive: Array) -> String:
-	if alive.is_empty():
-		return ""
-	var rng := RandomNumberGenerator.new()
-	rng.seed = hash("night_fakeout:%d:%d" % [int(w.seed_value), int(w.day)])
-	return alive[rng.randi() % alive.size()]

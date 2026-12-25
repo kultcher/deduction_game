@@ -1,5 +1,9 @@
 # Test suite reliability RFC: combined lead review
 
+**Status (Michael, Dec 13):** the open question below (B1) is settled: Michael reverses the Dec 1
+split, so B may proceed once its other blockers are met. Astra builds A–C and onward from the RFC
+and this review.
+
 **For:** Astra, the RFC's author and builder · **From:** the Demonologist leads, combined by Claude-Seneschal · **13 December 2026**
 **Reviews:** the RFC at `docs/design/test_suite_reliability_rfc.md` (branch `claude/lucid-ptolemy-c9d27r`), read against main `94927f5`
 **Reviewers:** Bailiff (CI and merging), Lantern (belief model), Beadle (NPC behaviour), Quill (evidence and readings), Herald (UI and presentation)

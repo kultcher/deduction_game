@@ -65,6 +65,7 @@ var case_notes = ""       # the player's free-form notes on the case
 var town_quiet = false     # the town has had its say since the last nomination (allows 'done')
 var talk_approached = false  # this conversation began with them approaching you (it costs the phase)
 var statement_used = false # the player has put their one case on the pending nomination
+var answered_reading = "" # the reading the nominee's defence just answered: not to be pressed again (Michael, Dec 23)
 var presented_today = false # player has had the meeting floor today
 var public_presentations = {} # card number -> the day you last put that case to the town (floor, nomination, statement)
 var public_citations = {}     # card numbers of plain cards you've cited at a meeting
@@ -73,6 +74,8 @@ var notes = {}              # npc id -> player's note
 var guesses = {}            # npc id -> {guess, confidence 1..3}
 var guess_history: Array = []
 var prediction_snapshots: Array = []
+const InfluenceRecord = preload("res://game/influence_record.gd")
+var influence = InfluenceRecord.new()
 var prediction_spoiled = false
 var case_summary: Dictionary = {}
 var show_hidden = false     # include cards the player has hidden
@@ -90,6 +93,24 @@ var _testimony = {}   # streamed testimony in progress (Mind.testimony_start sta
 ## Something the person you're talking to asked of you (free to answer): {kind, npc, ...}
 ## kind "confidence" (keep it quiet) or "protect" (a ward or vigil tonight).
 var pending_request = {}
+## The town asks back (game/game_questions.gd): this conversation's NPC-initiated ask is used up,
+## how many questions the player has asked in it, and after how many the NPC asks its own (-1: none).
+var talk_npc_asked = false
+var talk_player_asks = 0
+var talk_ask_slot = -1
+## The player answered the NPC's question in this conversation: leaving now spends the phase, as any
+## exchange does (Codex on #1068: otherwise 'bye' cancels for free and the answer's rapport can be had again).
+var talk_answered = false
+## "Yes, I'd vote to hang them": asker id -> {target, day}, settled at that nominee's vote.
+var vote_promises = {}
+## Plain cards the player has shown each NPC in conversation: npc id -> {card number: true}. "Did you
+## see anyone?" doesn't ask for a Lookout card they've already been shown.
+var cards_shown = {}
+## The questions the town has put to the player: [{day, q}]. Two a day at most, and a kind already
+## asked that day is less likely again (Michael, Dec 17).
+var questions_put = []
+## Taking stock at today's meeting, awaiting the player's word: {target, day}, or {} (game_meeting).
+var stock_beat = {}
 ## Promised their gift once you'd kept a ward/vigil promise: id -> true until tonight settles.
 var protect_pending = {}
 ## Kept that promise: they come to tell you the next day, at no cost. [ids]
@@ -118,6 +139,9 @@ var log_dir = "user://logs"
 ## impartial, balanced, spiteful; older keys load through LEGACY_SETTINGS). Set before new_case;
 ## the case keeps it.
 var storyteller_setting: String = "balanced"
+## Good people may lie about their gift in the next case, and anyone may take a claim back (docs/design/good_lies.md, section 12;
+## Michael, Dec 24). Set before new_case; the case keeps it. Nothing acts on it yet.
+var good_lies: bool = false
 var log_paths: Array = []
 var debug = false
 var detailed_logging = false # opt-in in-memory trace for tests/tools; off in normal play
@@ -184,7 +208,7 @@ func _line(x) -> void:
 			event["expression_strength"] = x.get("expression_strength", 1)
 		# A summarised meeting answer (Michael, Nov 19): a full answer carries the room strip;
 		# the others' own words go to the log only.
-		for key in ["room", "room_hold", "bundled"]:
+		for key in ["room", "room_hold", "bundled", "vote_line"]:
 			if x.has(key):
 				event[key] = x[key]
 		_ev(event)
@@ -242,10 +266,20 @@ func new_case(seed_in: int, npc_count: int = 7, case_script = null, scripted: Di
 		return "A case presentation is still being assessed."
 	# Each case starts from empty shared-model memo tables (and picks up tuning changes).
 	WorkshopCaches.clear_all()
+	preload("res://game/case_lift.gd").clear_cache()  # a case's lift badges (Michael, Dec 16)
 	workshop_draft = {}
 	public_presentations = {}
 	public_citations = {}
 	town_vibe_heard = {}
+	# The town asks back (game/game_questions.gd): nothing carries over from the last case (Codex on #1068).
+	vote_promises = {}
+	talk_npc_asked = false
+	talk_player_asks = 0
+	talk_ask_slot = -1
+	talk_answered = false
+	cards_shown = {}
+	questions_put = []
+	stock_beat = {}
 	workshop_deliveries = []
 	workshop_comparisons = []
 	workshop_whys = []
@@ -267,6 +301,7 @@ func new_case(seed_in: int, npc_count: int = 7, case_script = null, scripted: Di
 	guesses = {}
 	guess_history = []
 	prediction_snapshots = []
+	influence = InfluenceRecord.new()
 	prediction_spoiled = false
 	case_summary = {}
 	log_paths = []
@@ -297,6 +332,7 @@ func new_case(seed_in: int, npc_count: int = 7, case_script = null, scripted: Di
 	w.case_script = case_script
 	w.scripted = scripted.duplicate(true)
 	w.storyteller_setting = storyteller_setting
+	w.good_lies = good_lies
 	w.setup(seed_in, npc_count, func(_world): _attach_workshop_world())
 	RoleDef.script_secrets = w.case_script.secrets.duplicate() if w.case_script != null else []
 	CardModel.homes = {}
@@ -316,6 +352,29 @@ func new_case(seed_in: int, npc_count: int = 7, case_script = null, scripted: Di
 
 ## Where everyone lives is common knowledge: one card per resident, so arguments about
 ## where someone could have walked at night can cite it.
+## Thread-safe progress counter for long commands (e.g. dawn belief refreshes) polled by
+## the UI's DeliberatingOverlay while a command runs on a worker thread (Michael, Dec 20).
+var _progress_mutex := Mutex.new()
+var _progress_done: int = 0
+var _progress_total: int = 0
+
+func reset_progress(total: int = 0) -> void:
+	_progress_mutex.lock()
+	_progress_done = 0
+	_progress_total = total
+	_progress_mutex.unlock()
+
+func advance_progress() -> void:
+	_progress_mutex.lock()
+	_progress_done += 1
+	_progress_mutex.unlock()
+
+func read_progress() -> Vector2i:
+	_progress_mutex.lock()
+	var out := Vector2i(_progress_done, _progress_total)
+	_progress_mutex.unlock()
+	return out
+
 func _attach_workshop_world() -> void:
 	var weak_game = weakref(self)
 	var weak_world = weakref(w)
@@ -323,10 +382,13 @@ func _attach_workshop_world() -> void:
 		var game = weak_game.get_ref()
 		if game != null and game.w == weak_world.get_ref():
 			WorkshopOwnership.refresh(game, n)
+			game.advance_progress()
 	w.workshop_reasons = func(n):
 		var game = weak_game.get_ref()
 		if game != null and game.w == weak_world.get_ref():
 			WorkshopOwnership.reasons_for(game, n)
+	w.player_statement = func(n, direction: String, target: String, day: int, weight: float):
+		Credibility.record(n, direction, target, day, weight, 0, true, {}, "said in conversation")
 	w.workshop_roots = func(card):
 		var game = weak_game.get_ref()
 		if game == null or game.w != weak_world.get_ref():
@@ -365,6 +427,7 @@ func command(line: String) -> String:
 	if text == "":
 		return ""
 	_canvas_status_memo = {}
+	reset_progress(0)
 	events = []
 	if w != null:
 		w.set_log_time()
@@ -384,6 +447,8 @@ func workshop_command(line: String, progress: Callable) -> String:
 	var parts = line.split(" ", false, 1)
 	if parts.size() != 2 or not ((state == "meeting" and parts[0] in ["present", "nominate"]) or (state == "nomination" and parts[0] == "case")):
 		return command(line)
+	if state == "meeting":
+		stock_beat = {}  # presenting or nominating keeps quiet on the stock-taking, as any meeting verb does
 	workshop_presenting = true
 	events = []
 	w.set_log_time()
@@ -637,7 +702,6 @@ func can_see_ui(n) -> bool:
 
 const OBSERVABLE_TRAITS = GameConversation.OBSERVABLE_TRAITS
 const TRAIT_WORDS = GameConversation.TRAIT_WORDS
-const MAX_BONDS_TOLD = GameConversation.MAX_BONDS_TOLD
 
 
 func _repeat_refusal(n, response: Dictionary) -> void:

@@ -5,11 +5,14 @@ extends PanelContainer
 const UITheme = preload("res://ui/theme.gd")
 
 const SHOW_DELAY := 1.5
+const THREAD_SHOW_DELAY := 0.4
 const RING_SIZE := 56.0
 const RING_THICKNESS := 4.5
 
 class _CircularRing extends Control:
 	var ratio: float = 0.0
+	var indeterminate: bool = false
+	var spin_angle: float = 0.0
 	var track_color: Color = Color(0.66, 0.65, 0.68, 0.28)
 	var fill_color: Color = Color(0.95, 0.83, 0.52)
 
@@ -19,7 +22,9 @@ class _CircularRing extends Control:
 		if radius <= 1.0:
 			return
 		draw_arc(center, radius, 0.0, TAU, 48, track_color, RING_THICKNESS, true)
-		if ratio > 0.001:
+		if indeterminate:
+			draw_arc(center, radius, spin_angle, spin_angle + 0.6 * PI, 24, fill_color, RING_THICKNESS, true)
+		elif ratio > 0.001:
 			draw_arc(center, radius, -PI * 0.5, -PI * 0.5 + clampf(ratio, 0.0, 1.0) * TAU, 48, fill_color, RING_THICKNESS, true)
 
 var title_label: Label
@@ -64,7 +69,25 @@ func _init() -> void:
 	pct_label.add_theme_font_size_override("font_size", 15)
 	box.add_child(pct_label)
 
+func _process(delta: float) -> void:
+	if visible and ring != null and ring.indeterminate:
+		ring.spin_angle = fmod(ring.spin_angle + delta * TAU * 0.9, TAU)
+		ring.queue_redraw()
+
+func show_indeterminate() -> void:
+	progress = 0.0
+	ring.ratio = 0.0
+	ring.indeterminate = true
+	ring.visible = true
+	pct_label.text = ""
+	pct_label.visible = false
+	visible = true
+	ring.queue_redraw()
+
 func show_progress(ratio: float = 0.0) -> void:
+	ring.indeterminate = false
+	ring.visible = true
+	pct_label.visible = true
 	progress = clampf(ratio, 0.0, 1.0)
 	ring.ratio = progress
 	pct_label.text = "%d%%" % roundi(progress * 100.0)
@@ -75,4 +98,8 @@ func finish() -> void:
 	visible = false
 	progress = 0.0
 	ring.ratio = 0.0
+	ring.indeterminate = false
+	ring.spin_angle = 0.0
+	ring.visible = true
 	pct_label.text = "0%"
+	pct_label.visible = true

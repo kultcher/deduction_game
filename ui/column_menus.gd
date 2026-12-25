@@ -2,7 +2,54 @@
 extends RefCounted
 const C = preload("res://sim/content.gd")
 const UITheme = preload("res://ui/theme.gd")
+const NameColours = preload("res://ui/name_colours.gd")
 const LIMIT = 8
+## How soon after its panel closes a press on the menu's button counts as the same click.
+const RECLICK_MS = 250
+## How long a close made by clicking the menu's own button waits for that click to arrive at
+## the button (a held click's release can come well after the panel closed).
+const RECLICK_HOLD_MS = 1500
+
+## For a menu opened from code rather than by a MenuButton or dropdown of its own. A click on what
+## opened it closes it (the click outside), then arrives as a fresh press and used to open it again
+## (Michael, Dec 22; playtest 32927: the menus in a conversation, after #1212 fixed only the
+## dropdowns). Call `reopening` before opening: true means this press only closed the menu, so
+## stop. Then `opened`: `key` says what opened it, and `over` whether the pointer is on it.
+static func reopening(menu: Window, key) -> bool:
+	# Still up when the press arrives: this press closes it.
+	var opener: Array = menu.get_meta("opener", [])
+	if opener.size() == 2 and str(opener[0]) == str(key) and (is_open(menu) if menu is PopupMenu else menu.visible):
+		if menu is PopupMenu:
+			close(menu)
+		else:
+			menu.hide()
+		if menu.has_meta("closed_by_opener"):
+			menu.remove_meta("closed_by_opener")
+		return true
+	var closed: Array = menu.get_meta("closed_by_opener", [])
+	if menu.has_meta("closed_by_opener"):
+		menu.remove_meta("closed_by_opener")
+	return closed.size() == 2 and str(closed[0]) == str(key) and Time.get_ticks_msec() - int(closed[1]) < RECLICK_HOLD_MS
+
+static func opened(menu: Window, key, over: Callable) -> void:
+	menu.set_meta("opener", [key, over])
+	if menu is PopupMenu:
+		return   # its panel of buttons reports the close (show_columns)
+	if not menu.has_meta("opener_watched"):
+		menu.set_meta("opener_watched", true)
+		menu.popup_hide.connect(func(): note_closed(menu))
+
+## A button, or any control, that opens a menu.
+static func opened_by(menu: Window, opener: Control) -> void:
+	var held = weakref(opener)
+	opened(menu, opener.get_instance_id(), func():
+		var o = held.get_ref()
+		return o != null and o.is_visible_in_tree() and o.get_global_rect().has_point(o.get_global_mouse_position()))
+
+static func note_closed(menu: Window) -> void:
+	var opener: Array = menu.get_meta("opener", [])
+	if opener.size() == 2 and mouse_down() and opener[1].call():
+		menu.set_meta("closed_by_opener", [opener[0], Time.get_ticks_msec()])
 
 static func watch(node: Node) -> void:
 	var tree = node.get_tree()
@@ -19,6 +66,29 @@ static func bind(menu: PopupMenu) -> void:
 		return
 	menu.set_meta("column_menu_bound", true)
 	menu.about_to_popup.connect(func():
+		# A click on the menu's own button while its panel is open closes the panel (the
+		# click outside it), then reaches the button, which opened it again: a flicker.
+		# That click now just closes it (Michael, Dec 19).
+		# Not by timing alone: a slow or held click lands long after the panel closed, and
+		# reopened it (playtest 35941, U1/U2). If the closing click was on the button itself,
+		# that click only closes it, however long it took.
+		# And the press can arrive before the panel closes: a MenuButton or dropdown opens on the
+		# press itself, while its panel is still up. That press closes it (playtest 32927; the two
+		# marks below cover the other order).
+		var panel = menu.get_meta("column_popup") if menu.has_meta("column_popup") else null
+		if _owned_by_button(menu) and is_instance_valid(panel) and panel.visible:
+			(func():
+				close(menu)
+				# This press has done its closing: the next one opens the menu.
+				menu.set_meta("column_closed_at", -RECLICK_MS)
+				menu.set_meta("column_closed_on_button", -RECLICK_HOLD_MS)).call_deferred()
+			return
+		var closed_by_button: bool = Time.get_ticks_msec() - int(menu.get_meta("column_closed_on_button", -RECLICK_HOLD_MS)) < RECLICK_HOLD_MS
+		if _owned_by_button(menu) and (closed_by_button or Time.get_ticks_msec() - int(menu.get_meta("column_closed_at", -RECLICK_MS)) < RECLICK_MS):
+			menu.set_meta("column_closed_at", -RECLICK_MS)
+			menu.set_meta("column_closed_on_button", -RECLICK_HOLD_MS)
+			menu.hide.call_deferred()
+			return
 		var count = 0
 		for i in range(menu.item_count):
 			if not menu.is_item_separator(i): count += 1
@@ -76,6 +146,9 @@ static func show_columns(menu: PopupMenu) -> void:
 	var owner = menu.get_parent().get_window()
 	var popup = PopupPanel.new()
 	popup.name = "ColumnMenu"
+	# It stands in for a dropdown, so it ticks for the item chosen but plays no page as it
+	# opens and closes (ui/sfx.gd META_WINDOW; Codex on #1124). Set before it enters the tree.
+	popup.set_meta("sfx_window", "none")
 	# A window added to the root doesn't inherit the screen's theme: carry it over, or the
 	# buttons come out as the engine's grey boxes.
 	popup.theme = theme_for(menu)
@@ -84,6 +157,13 @@ static func show_columns(menu: PopupMenu) -> void:
 	owner.add_child(popup)
 	menu.set_meta("column_popup", popup)
 	popup.popup_hide.connect(popup.queue_free, CONNECT_ONE_SHOT)
+	popup.popup_hide.connect(func():
+		if is_instance_valid(menu): note_closed(menu), CONNECT_ONE_SHOT)
+	popup.popup_hide.connect(func():
+		if is_instance_valid(menu) and _owned_by_button(menu):
+			menu.set_meta("column_closed_at", Time.get_ticks_msec())
+			if closed_on_button(menu):
+				menu.set_meta("column_closed_on_button", Time.get_ticks_msec()), CONNECT_ONE_SHOT)
 	var weak_popup = weakref(popup)
 	menu.tree_exiting.connect(func():
 		var window = weak_popup.get_ref()
@@ -91,9 +171,11 @@ static func show_columns(menu: PopupMenu) -> void:
 	var scroll = ScrollContainer.new()
 	scroll.follow_focus = true
 	popup.add_child(scroll)
+	var content = VBoxContainer.new()
+	scroll.add_child(content)
 	var row = HBoxContainer.new()
 	row.add_theme_constant_override("separation", 12)
-	scroll.add_child(row)
+	content.add_child(row)
 	var columns: Array = []
 	var all: Array = []
 	var section_rows = {}
@@ -125,8 +207,12 @@ static func show_columns(menu: PopupMenu) -> void:
 			button.clip_text = text_w > MAX_ENTRY_WIDTH
 			button.custom_minimum_size = Vector2(clampf(text_w, 200.0, MAX_ENTRY_WIDTH), 30)
 			button.alignment = HORIZONTAL_ALIGNMENT_LEFT
-			button.tooltip_text = menu.get_item_tooltip(index) + "\n" + menu.get_item_text(index)
+			# The entry's own tooltip. The label is repeated only when it's cut short (Michael, Dec 22:
+			# no tooltip that just says the label again).
+			var tip_lines: Array = [menu.get_item_tooltip(index), menu.get_item_text(index) if button.clip_text else ""]
+			button.tooltip_text = "\n".join(PackedStringArray(tip_lines.filter(func(t): return t != "")))
 			button.disabled = menu.is_item_disabled(index)
+			NameColours.ink(button, NameColours.person_in(menu.get_item_text(index)))   # (Michael, Dec 22)
 			button.set_meta("menu_index", index)
 			if menu.is_item_checkable(index) or menu.is_item_radio_checkable(index):
 				# A box, ticked or not, says "this is a setting" before it's on (Limner).
@@ -165,12 +251,43 @@ static func show_columns(menu: PopupMenu) -> void:
 	popup.window_input.connect(func(event):
 		if event is InputEventKey and event.pressed and event.keycode == KEY_ESCAPE:
 			popup.hide())
-	_fit_popup(popup, scroll, row, at)
+	# A footnote under the entries, at the bottom right (the build, in More; Michael, Dec 20).
+	if menu.has_meta("column_footnote") and str(menu.get_meta("column_footnote")) != "":
+		var note := Label.new()
+		note.name = "Footnote"
+		note.text = str(menu.get_meta("column_footnote"))
+		note.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		note.add_theme_font_size_override("font_size", 13)
+		note.add_theme_color_override("font_color", UITheme.color("muted"))
+		content.add_child(note)
+	_fit_popup(popup, scroll, content, at)
 	for button in all:
 		if button.get_meta("menu_index") == focused:
 			button.grab_focus()
 			return
 	if not all.is_empty(): all[0].grab_focus()
+
+## Whether a button opens the menu (a MenuButton or OptionButton). Only its press can open
+## the menu right after the panel closes, and a click elsewhere closes the panel without one;
+## a context menu, popped up from code at a new spot, isn't held back.
+## Whether the pointer is on the menu's own button as its panel closes: the click that closed
+## it is a click on the button, which would otherwise open it again.
+static func closed_on_button(menu: PopupMenu) -> bool:
+	var button = menu.get_parent()
+	if not (button is Control) or not button.is_visible_in_tree():
+		return false
+	# A click closed it, not Escape with the pointer resting on the button (Codex on #1212).
+	if not mouse_down():
+		return false
+	return button.get_global_rect().has_point(button.get_global_mouse_position())
+
+## Whether a mouse button is held as the panel closes: the close came from a click.
+static func mouse_down() -> bool:
+	return Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) or Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT)
+
+static func _owned_by_button(menu: PopupMenu) -> bool:
+	var button = menu.get_parent()
+	return button is MenuButton or button is OptionButton
 
 ## Whether the menu is showing, as itself or as its panel of buttons.
 static func is_open(menu: PopupMenu) -> bool:

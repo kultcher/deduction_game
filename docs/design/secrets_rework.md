@@ -1,6 +1,6 @@
 # Secrets: a rework (design note)
 
-**Superseded in part (Nov 20): the rework is now scoped as "burdens" in [burdens.md](burdens.md), which wins where the two differ. This note keeps the earlier reasoning.** **Status: backlogged (Michael, Nov 17; BACKLOG section 4). Direction in section 2, with Michael's Nov 18 decisions (good NPCs lying about their gift, unique secrets, one hidden kind per script); nothing built.** Started
+**Night secrets abandoned (Michael, Dec 21: night secrets abandoned for strictly mechanical solutions):** nothing here that puts a good soul out at night for a private reason no mechanic explains (the Lovers, the flavour secrets, a secret errand) is coming back. A Burden whose walking is its mechanic (the Unrequited; Sleepwalker 2.0 on deck in burdens.md) isn't a night secret. **Superseded in part (Nov 20): the rework is now scoped as "burdens" in [burdens.md](burdens.md), which wins where the two differ. This note keeps the earlier reasoning.** **Status: backlogged (Michael, Nov 17; BACKLOG section 4). Direction in section 2, with Michael's Nov 18 decisions (good NPCs lying about their gift, unique secrets, one hidden kind per script); nothing built.** Started
 Nov 17 from a talk between Michael and Claude-Vicar. Whoever builds it: Lantern and
 Quill (the judge), Beadle (how NPCs claim, hide and bluff), Herald (wording, UI).
 Performance figures here are counts read from the code, not timings; Argon would measure.
@@ -202,8 +202,7 @@ A Minion whose presence adds secrets to the town. Can the extras come from the f
   look once evil can claim knowing kinds. The Rumormonger's two-name rule may no longer be
   needed for knowing kinds.
 - **The benched flavour secrets** (insomnia, smuggling, debt; `C.USE_FLAVOR_SECRETS`) were
-  benched because they put too many innocents out. They are knowing kinds by nature, so
-  this structure is where they'd return, if ever.
+  benched because they put too many innocents out. Abandoned (Michael, Dec 21: night secrets abandoned for strictly mechanical solutions); they won't return.
 
 ## 8. Open for Michael
 

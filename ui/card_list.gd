@@ -37,6 +37,7 @@ func _context_input(ev: InputEvent) -> void:
 
 const C = preload("res://sim/content.gd")
 const UITheme = preload("res://ui/theme.gd")
+const MurderTag = preload("res://ui/murder_tag.gd")
 
 const KIND_LABELS = {"ward": "Ward", "scorched_sigil": "Scorched sigil", "info": "Reading", "deduction": "Theory", "alibi": "Alibi", "home": "Home", "haunt": "Haunt",
 	"conversation": "Talk", "accusation": "Accusation", "case": "Case"}
@@ -49,9 +50,13 @@ func readable(size: int = 15) -> void:
 	add_theme_constant_override("item_margin", 6)
 
 ## "#12  Sighting · Nisha saw Hollis on the Square" (the card's kind as a word, then its text).
-static func line_for(c: Dictionary) -> String:
+## Given the world, a night sighting on that night's murder block says so after its kind:
+## "#12  Sighting (near the murder) · ..." (Michael, Dec 20; ui/murder_tag.gd).
+static func line_for(c: Dictionary, w = null) -> String:
 	var k: String = c.get("kind", "")
 	var label: String = KIND_LABELS.get(k, k.capitalize())
+	if w != null and MurderTag.near_murder(w, c):
+		label += " (%s)" % MurderTag.LABEL
 	var also = ""
 	var cb: Array = c.get("corroborated_by", [])
 	if not cb.is_empty():

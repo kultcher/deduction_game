@@ -20,7 +20,7 @@
 ## The asker is the Demonologist ("player") or an NPC pressing at the meeting
 ## (MindWithheld.meeting_press, Michael, Nov 28): the same rules, with distrust read from the
 ## claimant's trust in that NPC.
-## - Holding back, evil: "I've told the town all I know", a lie (keeping its bluff back).
+## - Holding back, evil: the same "call_on_nothing", logged as a lie (keeping its bluff back).
 extends RefCounted
 
 const Tuning = preload("res://sim/tuning.gd")
@@ -88,7 +88,7 @@ static func respond(w, n, asker_id: String = "player") -> Dictionary:
 	# "say it before the town?" decision, pushed a little.
 	if not held.is_empty():
 		if n.claim_public or M._public_claim_decision(w, n, bump) != "":
-			M._public_disclosure(w, n, lines, facts)
+			M._public_disclosure(w, n, lines, facts, true, true, true)
 	M._late_relay(w, n, lines, facts)
 	M._volunteer_night_sightings(w, n, lines, facts, bump)
 	var still: Array = _unshared_readings(w, n)
@@ -102,12 +102,12 @@ static func respond(w, n, asker_id: String = "player") -> Dictionary:
 		return {"lines": lines, "facts": facts, "outcome": "shared", "reason": "", "lie": false}
 	if still.is_empty() and still_late.is_empty() and still_seen.is_empty():
 		w.dlog.think(n.id, "call_on", "Called on by %s: has nothing more to tell." % by, {"outcome": "nothing", "asker": asker_id})
-		return {"lines": [_mind().say_voiced(n, "call_on_nothing", "I've told the town all I know.")], "facts": [],
+		return {"lines": [_nothing_line(n)], "facts": [],
 			"outcome": "nothing", "reason": "", "lie": false}
 	if n.is_evil():
 		var why: String = "keeps its %s bluff back for now" % str(w.evil_plan.get("bluffs", {}).get(n.id, "gift"))
-		w.dlog.think(n.id, "lie", "Called on by %s: says it has told all it knows, though it %s." % [by, why], {"lie": true, "why": why, "outcome": "nothing", "asker": asker_id})
-		return {"lines": [_mind().say_voiced(n, "call_on_nothing", "I've told the town all I know.")], "facts": [],
+		w.dlog.think(n.id, "lie", "Called on by %s: says it has said all it will, though it %s." % [by, why], {"lie": true, "why": why, "outcome": "nothing", "asker": asker_id})
+		return {"lines": [_nothing_line(n)], "facts": [],
 			"outcome": "nothing", "reason": "", "lie": true}
 	var reason: String = _defer_reason(w, n, still + still_late, still_seen, asker_id)
 	var line: Dictionary = refusal_line(n, reason, asker_name)
@@ -124,6 +124,13 @@ static func respond(w, n, asker_id: String = "player") -> Dictionary:
 		claim = {"day": int(still_seen[0].get("day", -1)), "role": ""}
 	_withheld().record_refusal(w, asker_id, n, claim, "meeting", outcome, reason)
 	return {"lines": [line], "facts": [], "outcome": outcome, "reason": reason, "lie": false}
+
+## "I've said all I'm willing to say" (Michael, Dec 22; replaces "I've told the town all I know",
+## and the deflection of Dec 20 for someone who hadn't said a word). True of someone with nothing
+## left, of someone who has said little, and of an evil soul keeping a bluff back, and it doesn't
+## show which. The outcome is still "nothing".
+static func _nothing_line(n) -> Dictionary:
+	return _mind().say_voiced(n, "call_on_nothing", "I've said all I'm willing to say.")
 
 ## The spoken refusal for a reason ("" for a plain deflection), to `asker_name`.
 static func refusal_line(n, reason: String, asker_name: String = "Demonologist") -> Dictionary:

@@ -8,6 +8,7 @@ const Presentation = preload("res://game/workshop_presentation.gd")
 const Evidence = preload("res://workshop/live_evidence.gd")
 const LiveCanvas = preload("res://game/workshop_canvas.gd")
 const Canvas = preload("res://workshop/canvas_model.gd")
+const Shared = preload("res://workshop/shared_ledger.gd")
 var checks = 0
 var fails = 0
 
@@ -112,7 +113,7 @@ func _direct_and_migration() -> void:
 	var group = [target, source]
 	n.pressed_today = 0
 	var grouped = Mind.hear_group_case(g.w, n, group, g.board[card - 1])
-	check(grouped.get("workshop", false) and n.workshop_state.facts.size() == 1, "group presentations assess individual questions against one shared evidence set")
+	check(grouped.get("workshop", false) and _without_town(g, n.workshop_state.facts).size() == 1, "group presentations assess individual questions against one shared evidence set")
 
 func _venues_and_mixed() -> void:
 	var results: Array = []
@@ -314,6 +315,16 @@ func _self_support_paths() -> void:
 
 func _close(a: Dictionary, b: Dictionary) -> bool:
 	return a.size() == b.size() and a.keys().all(func(k): return b.has(k) and absf(a[k] - b[k]) < 0.000001)
+
+## Every mind holds the town's home and work cards as common knowledge (Michael, Dec 15: NPCs
+## know common knowledge from the start). The fact counts here are of the case's evidence, so
+## leave those out.
+func _without_town(g, ids: Array) -> Array:
+	var town: Dictionary = {}
+	for p in g.w.npcs:
+		for c in GameBoard.town_profile_cards(g, p):
+			town[Shared.Evidence.normalize_card(c).id] = true
+	return ids.filter(func(id): return not town.has(id))
 
 func check(ok: bool, label: String) -> void:
 	checks += 1

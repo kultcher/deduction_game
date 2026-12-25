@@ -223,11 +223,15 @@ func _test_own_reading_poisoned() -> void:
 	var w = t["w"]
 	var L = t["L"]
 	L.role = "seer"
+	var s_pre = Mind.susp(L, t["C"].id)
 	Mind.apply_info(w, L, L, _seer(1, t["C"].id, t["D"].id), 1.0)
 	var s0 = Mind.susp(L, t["C"].id)
 	_doubt(t, L.id, 1)
 	var s1 = Mind.susp(L, t["C"].id)
-	_check(s0 > 0.12 and s1 < s0 and Mind.reliability(L, L.id, 1) < 0.5, "own poisoned reading stops implicating people")
+	# The reading implicates C against C's value before it, not a fixed bar: the acting layer
+	# (Michael, Dec 15) pulls what the listener acts on toward its prior, which put this reading at
+	# 0.1197 against the old 0.12.
+	_check(s0 > s_pre + 0.005 and s1 < s0 and Mind.reliability(L, L.id, 1) < 0.5, "own poisoned reading stops implicating people")
 
 func _test_sightings_not_poisoned() -> void:
 	var t = _setup(5111)

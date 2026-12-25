@@ -245,9 +245,9 @@ func _test_augur_sim_and_workshop() -> void:
 		m.history[w.time_key(1, C.MORNING)] = "home:" + m.home_block
 		m.history[w.time_key(1, C.AFTERNOON)] = "home:" + m.home_block
 		m.history[w.time_key(1, C.EVENING)] = "tavern"
-	# Case A: the first free part spent at home: no reading (the evening doesn't count).
-	var r_no: Dictionary = C.role_def("augur").generate_reading(w, aug, {"night_start": true}, Mind)
-	_check(r_no.is_empty(), "Augur gives no reading when its first free part of the day is spent at home")
+	# Case A: the first free part spent at home: it reads the next, here the evening (Michael, Dec 23).
+	var r_ev: Dictionary = C.role_def("augur").generate_reading(w, aug, {"night_start": true}, Mind)
+	_check(int(r_ev.get("data", {}).get("phase", -1)) == C.EVENING and "evening" in str(r_ev.get("text", "")), "Augur reads the evening when its earlier free part was spent at home (%s)" % str(r_ev.get("text", "")))
 
 	# Case B: the Augur at the tavern, the Demon at the well on the same block: Warm.
 	aug.history[w.time_key(1, C.AFTERNOON)] = "tavern"
@@ -519,10 +519,14 @@ func _test_psychologist_workshop_solver_and_challenges() -> void:
 	model.connect_cards(e0, prem)
 	model.connect_cards(e1, prem)
 
-	# Unanswered [P, s0, s1]: base worlds with all 3 true together conflict on a known-good Psychologist
+	# Unanswered [P, s0, s1]: the pair is weighed per world, not a hard contradiction (F25; Michael,
+	# Dec 12): with both statements cited it no longer rules out every sound-Psychologist world, and
+	# it already points at the likelier liar with no answer given.
 	var compiled_open: Dictionary = model.compile(prem)
 	var base_an: Dictionary = Solver.analyze(cview, compiled_open, {"good": [psych.id]})
-	_check(base_an.entailment == "conflicting" and not base_an.conflicts.is_empty(), "Solver detects 3-way incompatibility across Psychologist pair and both cited statements")
+	_check(base_an.entailment != "conflicting", "an unanswered Psychologist pair with both statements cited is weighed, not a contradiction (%s)" % base_an.entailment)
+	var ev_open: Dictionary = CaseEval.evaluate(cview, compiled_open)
+	_check(ev_open.posterior > ev_open.prior, "and it raises the chance the liar is evil with no answer given (%.3f -> %.3f)" % [ev_open.prior, ev_open.posterior])
 
 	# Selecting liar's slot + Source lied resolves the conflict and raises posterior on liar
 	model.nodes[ep].answers[p_card.id] = model.apply_answer(p_card, {}, "psych_pick", liar_slot)

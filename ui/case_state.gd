@@ -100,7 +100,7 @@ func _involves(g, card: Dictionary, id: String) -> bool:
 				if m["who"] == id:
 					return true
 			# A Dowser reading is one node on the Dowser, but it's about the whole group.
-			if card.get("kind", "") == "info" and card.get("role", "") == "dowser" and id in card.get("data", {}).get("group", []):
+			if card.get("kind", "") == "info" and card.get("role", "") in ["dowser", "diviner"] and id in card.get("data", {}).get("group", []):
 				return true
 			return false
 	return id in CardModel.about(card) or card.get("source", "") == id or card.get("via", "") == id or id in card.get("yes", [])
@@ -112,7 +112,7 @@ func apply(g) -> Array:
 	if not kinds.is_empty():
 		var ks = {}
 		for c in cards:
-			if kinds.has(c["kind"]):
+			if kinds.has(CardModel.FILED_UNDER.get(c["kind"], c["kind"])):
 				ks[c["n"]] = true
 		lists.append(ks)
 	if not people.is_empty():

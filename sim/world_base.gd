@@ -26,6 +26,9 @@ var defer_beliefs = false
 var pending_beliefs: Array = []
 var workshop_present: Callable
 var workshop_roots: Callable # Read-only resolution of a relayed board case.
+## The player's word on the record (game/credibility.gd): func(listener, direction, target, day, weight).
+## Set by the game; the sim calls it when the player's answers are passed on or cited (sim/player_words.gd).
+var player_statement: Callable
 var workshop_reading_false: Callable # a heard reading the listener may know is false (LieGuilt.reading_false)
 var detailed_logging = false    # opt-in in-memory trace for tests/tools; off in normal play
 var trace_build = ""            # optional caller-supplied git/build identifier
@@ -103,16 +106,25 @@ var town_hall_day: int = -1
 var _town_hall_rng: RandomNumberGenerator = null
 var storyteller = null           # the Storyteller during play (sim/storyteller.gd), made at setup
 var storyteller_setting: String = "balanced"  # the player's Storyteller setting (Storyteller.SETTINGS), fixed for the case
+var good_lies: bool = false      # good people may lie about their gift, and anyone may take a claim back (Michael, Dec 24); fixed for the case
 var player_ward = ""
 var ward_saves: Array = [] # Player-only aftermath, recorded only when their sigil stops an attack.
 var ward_nights: Dictionary = {} # night -> the NPC the Demonologist warded (its thanks at the next meeting)
+var stock_beat_day: int = -1     # the day the meeting took stock of a hanging (once a game; Michael, Dec 18), -1 before
+var wake_block: String = ""    # where the Wakeman walks tonight, "" when nowhere
 var confessor_loc: String = "" # tonight's summons place (the Confessor rework), "" when none
 var player_vigil = ""
 var player_vigil_seen: Array = []
+var dark_nights: Dictionary = {}  # night -> {hanged, marked}: nobody could be seen out (the Vindictus)
 ## A scripted case (the tutorial): what it fixes instead of rolling. Empty for every ordinary case
 ## (sim/scripted_case.gd).
 var scripted: Dictionary = {}
-var player_loc = ""
+var player_loc = "":
+	set(at):
+		player_loc = at
+		if at != "" and not at in player_visits.get(time_key(), []):
+			player_visits[time_key()] = player_visits.get(time_key(), []) + [at]
+var player_visits: Dictionary = {}   # time_key -> [places the Demonologist went], for "You were there!" (Mind.answer_today)
 var phase_player_loc = ""   # where the Demonologist spent the phase now ending (the Hexer's wariness)
 
 var game_over = false
@@ -140,9 +152,20 @@ func pick(arr: Array):
 func chance(p: float) -> bool:
 	return rng.randf() < p
 
+## Test RFC H1/H2 (Michael, Dec 13). Only decision_roll, decision_pick and Mind.decide use this hook.
+## Always take the real draw first. Keyed, daily and Storyteller rolls stay independent.
+## Optional per-world callback, never installed in play or stored in a save.
+var decision_draw_override: Callable
+
+func decision_draw(n, topic: String, target: String = "", event: String = "") -> float:
+	var draw: float = rng.randf()
+	if decision_draw_override.is_valid():
+		return decision_draw_override.call(day, phase, n.id if n != null else "world", topic, target, event, draw, 0)
+	return draw
+
 ## The original single draw and comparison, with an observational decision record.
 func decision_roll(n, topic: String, p: float, inputs: Dictionary = {}, target: String = "", comparison: String = "<") -> bool:
-	var draw = rng.randf()
+	var draw := decision_draw(n, topic, target)
 	var yes = draw <= p if comparison == "<=" else draw < p
 	if dlog.live_feed != null and dlog.live_feed.enabled:
 		dlog.decision(n.id if n != null else "world", topic, "roll", yes,
@@ -152,6 +175,8 @@ func decision_roll(n, topic: String, p: float, inputs: Dictionary = {}, target: 
 func decision_pick(n, topic: String, options: Array, inputs: Dictionary = {}, target: String = ""):
 	if options.is_empty(): return null
 	var index = rng.randi_range(0, options.size() - 1)
+	if decision_draw_override.is_valid():
+		index = decision_draw_override.call(day, phase, n.id if n != null else "world", topic, target, "", index, options.size())
 	if dlog.live_feed != null and dlog.live_feed.enabled:
 		var weights = {}
 		var labels = {}
@@ -229,8 +254,11 @@ func evil_team() -> Array:
 
 ## The NPC holding a role who's alive, or null.
 func living_with_role(r: String):
-	var n = npc_with_role(r)
-	return n if n != null and n.alive else null
+	# The living one: a Scion takes the hanged Demon's role, so two people can share it.
+	for n in npcs:
+		if n.role == r and n.alive:
+			return n
+	return null
 
 ## Gifts that read people see a Marked townsfolk as evil (or the demon) half the time.
 func registers_evil(n) -> bool:

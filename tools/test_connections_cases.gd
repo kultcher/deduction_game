@@ -39,6 +39,9 @@ func check(ok: bool, label: String) -> void:
 
 
 func _init() -> void:
+	# These checks are the judge's arithmetic: the acting layer (attention, the squash and the
+	# lift; Michael, Dec 15 and 16) moves what an NPC acts on off these sums, and has its own checks.
+	Connections.acting_layer = false
 	# This suite checks a case's arithmetic on chosen numbers; premise centring (option B)
 	# rescales what a case's cards say on bystanders, and has its own suite
 	# (test_premise_centring).
@@ -356,7 +359,7 @@ func _card_id(g, n, number: int) -> String:
 ## common shift.
 func _adds_up(c: Dictionary) -> bool:
 	for id in c.posterior:
-		var total: float = float(c.core.lean.get(id, 0.0)) + float(c.cases.lean.get(id, 0.0)) + float(c.get("withheld", {}).get("lean", {}).get(id, 0.0))
+		var total: float = float(c.core.lean.get(id, 0.0)) + float(c.cases.lean.get(id, 0.0)) + float(c.get("withheld", {}).get("lean", {}).get(id, 0.0)) + float(c.get("spared", {}).get("lean", {}).get(id, 0.0))  # spared: Michael, Dec 13
 		for it in c.items:
 			total += float(it.lean.get(id, 0.0))
 		var settled: bool = c.baseline[id] <= Connections.FIXED or c.baseline[id] >= 1.0 - Connections.FIXED
@@ -384,6 +387,9 @@ func _presented() -> void:
 	var s: Dictionary = _seer_case("evil")
 	var c: Dictionary = s.proposal.get("connections", {})
 	check(s.filed > 0 and not c.is_empty(), "a filed case presented to a listener is assessed with the model on")
+	var seen: Array = s.g.influence.events.filter(func(e): return e.kind == "presentation" and e.data.listener == s.n.id)
+	check(seen.size() == 1 and seen[0].data.card == s.filed and seen[0].data.subject == s.p[3].id
+		and seen[0].data.selected.size() == 2, "the post-case record links the listener to both selected reports")
 	if c.is_empty():
 		return
 	var entries: Array = c.cases.entries
@@ -722,6 +728,9 @@ func _nominations(seed_v: int, npcs: int, day: int) -> Dictionary:
 		stored += store.size()
 		var seen: Dictionary = {}
 		for cs in store:
+			check(g.influence.events.any(func(e): return (e.kind == "nomination" and e.day == cs.day
+				and e.data.by == cs.presenter and e.data.nominee == cs.target and e.data.cited == cs.cards)),
+				"%s: the reveal retained the nomination cards heard by %s" % [tag, n.id])
 			if str(cs.presenter) == n.id:
 				own_kept = true
 			if cs.cards.is_empty() or int(cs.day) > int(g.w.day) or str(cs.type) != "evil" or not g.w.by_id.has(str(cs.target)) or not g.w.by_id.has(str(cs.presenter)):

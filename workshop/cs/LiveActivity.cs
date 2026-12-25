@@ -44,7 +44,7 @@ internal static class LiveActivityKernel
     private static double _vigilMiss = double.NaN;
     private static double _walkerClaimGift = double.NaN;
     private static double _walkerClaimHome = double.NaN;
-    private static double _walkerClaimSecret = double.NaN;
+    private static double _stayHomeWalk = double.NaN;
     private static double _monitorBrokenWalkedChance = double.NaN;
 
     private static double RequireTuning(double value, string name)
@@ -58,15 +58,15 @@ internal static class LiveActivityKernel
     public static double VigilMiss => RequireTuning(_vigilMiss, nameof(VigilMiss));
     public static double WalkerClaimGift => RequireTuning(_walkerClaimGift, nameof(WalkerClaimGift));
     public static double WalkerClaimHome => RequireTuning(_walkerClaimHome, nameof(WalkerClaimHome));
-    public static double WalkerClaimSecret => RequireTuning(_walkerClaimSecret, nameof(WalkerClaimSecret));
+    public static double StayHomeWalk => RequireTuning(_stayHomeWalk, nameof(StayHomeWalk));
     public static double MonitorBrokenWalkedChance => RequireTuning(_monitorBrokenWalkedChance, nameof(MonitorBrokenWalkedChance));
 
     public static bool IsTuningConfigured =>
         !double.IsNaN(_vigilMiss) && !double.IsNaN(_walkerClaimGift)
-        && !double.IsNaN(_walkerClaimHome) && !double.IsNaN(_walkerClaimSecret)
+        && !double.IsNaN(_walkerClaimHome) && !double.IsNaN(_stayHomeWalk)
         && !double.IsNaN(_monitorBrokenWalkedChance);
 
-    public static void ConfigureTuning(double vigilMiss, double walkerClaimGift, double walkerClaimHome, double walkerClaimSecret, double monitorBrokenWalkedChance)
+    public static void ConfigureTuning(double vigilMiss, double walkerClaimGift, double walkerClaimHome, double stayHomeWalk, double monitorBrokenWalkedChance)
     {
         if (double.IsNaN(vigilMiss) || double.IsInfinity(vigilMiss))
             throw new ArgumentOutOfRangeException(nameof(vigilMiss), "VigilMiss must be finite.");
@@ -74,14 +74,14 @@ internal static class LiveActivityKernel
             throw new ArgumentOutOfRangeException(nameof(walkerClaimGift), "WalkerClaimGift must be finite.");
         if (double.IsNaN(walkerClaimHome) || double.IsInfinity(walkerClaimHome))
             throw new ArgumentOutOfRangeException(nameof(walkerClaimHome), "WalkerClaimHome must be finite.");
-        if (double.IsNaN(walkerClaimSecret) || double.IsInfinity(walkerClaimSecret))
-            throw new ArgumentOutOfRangeException(nameof(walkerClaimSecret), "WalkerClaimSecret must be finite.");
+        if (double.IsNaN(stayHomeWalk) || double.IsInfinity(stayHomeWalk))
+            throw new ArgumentOutOfRangeException(nameof(stayHomeWalk), "StayHomeWalk must be finite.");
         if (double.IsNaN(monitorBrokenWalkedChance) || double.IsInfinity(monitorBrokenWalkedChance))
             throw new ArgumentOutOfRangeException(nameof(monitorBrokenWalkedChance), "MonitorBrokenWalkedChance must be finite.");
         _vigilMiss = vigilMiss;
         _walkerClaimGift = walkerClaimGift;
         _walkerClaimHome = walkerClaimHome;
-        _walkerClaimSecret = walkerClaimSecret;
+        _stayHomeWalk = stayHomeWalk;
         _monitorBrokenWalkedChance = monitorBrokenWalkedChance;
     }
 
@@ -90,7 +90,7 @@ internal static class LiveActivityKernel
         _vigilMiss = double.NaN;
         _walkerClaimGift = double.NaN;
         _walkerClaimHome = double.NaN;
-        _walkerClaimSecret = double.NaN;
+        _stayHomeWalk = double.NaN;
         _monitorBrokenWalkedChance = double.NaN;
     }
     public const int KindAlibi = 5;
@@ -156,15 +156,29 @@ internal static class LiveActivityKernel
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private static double ChanceFor(int cardIdx, int off, int personBit, int[] cardInts, double[] cardDoubles) =>
         (cardInts[off + 18] & personBit) != 0 ? cardInts[off + 19] * 1e-9 : cardDoubles[cardIdx * 2 + 1];
+    // Someone a vigil should have seen leave and didn't: missed at VigilMiss, as far as the listener
+    // credits the player's word, as it does what the vigil did see (Michael, Dec 21: "X did not leave
+    // their home" and "nobody stirred" rest on the player's word alike).
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private static double VigilAbsence(int cardIdx, double[] cardDoubles) =>
+        1.0 - cardDoubles[cardIdx * 2] * (1.0 - VigilMiss);
+    // How often a good person out still says "home" (live_activity_pack.gd _own_home_out_rate). A
+    // holder of the Unrequited has a visit to hide whatever gift they claim (Michael, Dec 21), so
+    // their own worlds read the older rate, in slot 19 in billionths.
+    [System.ThreadStatic] private static bool _unrequitedWorld;
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private static double OwnHomeOutRate(int cardIdx, int off, int[] cardInts, double[] cardDoubles) =>
+        _unrequitedWorld ? cardInts[off + 19] * 1e-9 : cardDoubles[cardIdx * 2 + 1];
     private static double FaceClose() => _faceChance < 0.0 ? 1.0 : _faceChance + (1.0 - _faceChance) * _faceProd;
-
-    /// The generic secret errand (every good person ~10% likely to walk on an errand): retired
-    /// with the flavour secrets (Michael, Nov 21); the switch is for measuring it.
-    public static bool SecretErrand = false;
 
     // Movement role codes (slot 7):
     public const int MoveRoleEmpty = 0;
     public const int MoveRoleNightwatch = 1;
+    /// A Wakeman's reading is packed as a watch that speaks of one person only (the mask in slot 16;
+    /// 0 for a list, which speaks of everyone): of the rest it says nothing (Michael, Dec 24).
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private static bool WatchSilentOn(int off, int personBit, int[] cardInts) =>
+        cardInts[off + 16] != 0 && (cardInts[off + 16] & personBit) == 0;
     public const int MoveRoleWarden = 2;
     public const int MoveRoleLamplighter = 3;
     public const int MoveRoleVeteran = 4;
@@ -180,7 +194,6 @@ internal static class LiveActivityKernel
     // Profile kind codes:
     private const int ProfOrdinary = 0;
     private const int ProfGift = 1;
-    private const int ProfSecret = 2;
     private const int ProfMinion = 3;
     private const int ProfDemon = 4;
 
@@ -210,9 +223,13 @@ internal static class LiveActivityKernel
         /// <summary>The blocks of the walker's own errand, which is all it remembers: BlockMask
         /// without a summons on the way.</summary>
         public readonly int OwnMask;
+        /// <summary>A minion out in someone else's face (the Changeling; Michael, Dec 12, option (a);
+        /// Codex on #963): a glimpse that may be a stolen face can't see it as itself, but a Vigil, a
+        /// trace or a toll-night sighting still can.</summary>
+        public readonly bool Disguised;
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public PathSpec(int blockMask, int firstBlock, int lastBlock, bool isLampTour, double weight = 1.0, bool summoned = false, int ownMask = -1)
+        public PathSpec(int blockMask, int firstBlock, int lastBlock, bool isLampTour, double weight = 1.0, bool summoned = false, int ownMask = -1, bool disguised = false)
         {
             BlockMask = blockMask;
             FirstBlock = firstBlock;
@@ -221,15 +238,19 @@ internal static class LiveActivityKernel
             Weight = weight;
             Summoned = summoned;
             OwnMask = ownMask >= 0 ? ownMask : blockMask;
+            Disguised = disguised;
         }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public PathSpec WithWeight(double weight) => new(BlockMask, FirstBlock, LastBlock, IsLampTour, weight, Summoned, OwnMask);
+        public PathSpec WithWeight(double weight) => new(BlockMask, FirstBlock, LastBlock, IsLampTour, weight, Summoned, OwnMask, Disguised);
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public PathSpec AsDisguised(double weight) => new(BlockMask, FirstBlock, LastBlock, IsLampTour, weight, Summoned, OwnMask, true);
 
         /// <summary>This walk with the Confessor's summons on `block` first: home, the meeting
         /// place, then its own errand. It remembers only the errand.</summary>
         public PathSpec Via(int block, double weight = 1.0) =>
-            new(BlockMask | (1 << block), FirstBlock, LastBlock, IsLampTour, weight, false, OwnMask);
+            new(BlockMask | (1 << block), FirstBlock, LastBlock, IsLampTour, weight, false, OwnMask, Disguised);
 
         public bool Out
         {
@@ -365,8 +386,37 @@ internal static class LiveActivityKernel
         /// holds Ill-Omened, every good reader's gift was poisoned that night, so a good teller's
         /// list or count takes the broken branch outright (Codex on #547). 0 for none.</summary>
         public int ListMixOmenMask;
+        /// <summary>A night after a hanging that may have been one nobody could be seen on (the Vindictus;
+        /// Michael, Dec 24; LiveActivity._dark_mix), or null. The factor's own profiles go unused.</summary>
+        public DarkMixData Dark;
+        /// <summary>Who passed the list or count on, where it was heard only second-hand (LiveActivity.packed_passers;
+        /// Michael, Dec 23): in a world where they're all evil it's their invention, and takes the evil teller's
+        /// path. 0 for one heard from its reader.</summary>
+        public int ListMixPassers;
         /// <summary>Monitor `walked == true` role-crossing tables attached via AttachMonitorTables.</summary>
         public MonitorTableData[] MonitorTables = Array.Empty<MonitorTableData>();
+    }
+
+    /// <summary>One night weighed as an ordinary one (Next) and as a dark one (Alt), by whether the hanged soul was a
+    /// Minion; or, with TypeShare, the whole town with another Demon (Next) and with the Vindictus (Alt).</summary>
+    internal sealed class DarkMixData
+    {
+        public CompiledMovementFactor Next;
+        public CompiledMovementFactor Alt;
+        public int[] Hanged = Array.Empty<int>();
+        /// <summary>Who could have risen as a Scion had the hanged soul been the Demon; 0 where none could.</summary>
+        public int Heirs;
+        /// <summary>The chance the Demon is the Vindictus, when this mixes the two; 0 for one night's node.</summary>
+        public double TypeShare;
+        public double MarkedChance;
+        /// <summary>Who told of seeing someone that night (-1 outside the town), whether under the curse, and how
+        /// often a good one and an evil one say so on a dark night, against Alt, which leaves it out.</summary>
+        public int[] Tellers = Array.Empty<int>();
+        public bool[] ToldCursed = Array.Empty<bool>();
+        /// <summary>Who passed it on, where it was heard only second-hand: evil's invention where they're all evil.</summary>
+        public int[] Passers = Array.Empty<int>();
+        public double[] GoodSays = Array.Empty<double>();
+        public double[] EvilSays = Array.Empty<double>();
     }
 
     /// <summary>Compiled per-card data for a Monitor "a R walked on B" report (walked == true).
@@ -374,6 +424,8 @@ internal static class LiveActivityKernel
     /// is the broken/lying Monitor baseline for naming a specific role.</summary>
     internal sealed class MonitorTableData
     {
+        /// <summary>Who passed the report on, where it was heard only second-hand (LiveActivity.packed_passers).</summary>
+        public int Passers;
         public int SourceIdx;
         public int Night;
         public int RoleKind;            // 0 good, 1 minion, 2 demon, -1 off-script
@@ -742,7 +794,7 @@ internal static class LiveActivityKernel
                                 // (The listener's own home night is soft: a Sleepwalker may walk.)
                                 pathOk = pathOk && !isOut;
                             }
-                            else if (kind == KindCoverage && (cardInts[off + 5] & (1 << i)) == 0)
+                            else if (kind == KindCoverage && cardDoubles[c * 2] >= 1.0 && (cardInts[off + 5] & (1 << i)) == 0)
                             {
                                 pathOk = pathOk && !path.VigilSees(cardInts[off + 10]);
                             }
@@ -753,7 +805,7 @@ internal static class LiveActivityKernel
                                 {
                                     pathOk = pathOk && isOut && watchBlk >= 0 && path.LastBlock == watchBlk;
                                 }
-                                else if (strictReports && (flags & FlagDutyOnly) == 0)
+                                else if (strictReports && (flags & FlagDutyOnly) == 0 && !WatchSilentOn(off, 1 << i, cardInts))
                                 {
                                     bool inPath = path.HasBlock(watchBlk);
                                     bool inSeen = (cardInts[off + 6] & (1 << i)) != 0;
@@ -938,50 +990,32 @@ internal static class LiveActivityKernel
             }
         }
 
+        // A good person is home or out on a walking gift, nothing else: the generic "night secret"
+        // (a good soul out on an errand of their own) is gone, its share kept home (Michael, Dec 21:
+        // night secrets abandoned for strictly mechanical solutions). Only a burden that walks
+        // (Unrequited) explains a good walk now, in its own worlds and through a claim of it.
         if (roleCode != MoveRoleEmpty && hasSourceHw)
         {
             double strength = RoleHearing(personIdx, roleToken, roleCode, cardInts, cardDoubles, cardCount);
             outProfKinds[0] = ProfOrdinary;
-            outProfWeights[0] = SolverBridge.GodotLerpf(0.75, gift ? WalkerClaimHome : 0.9, strength);
+            outProfWeights[0] = SolverBridge.GodotLerpf(0.85, gift ? WalkerClaimHome : 1.0, strength);
             outProfKinds[1] = ProfGift;
             outProfWeights[1] = SolverBridge.GodotLerpf(0.15, gift ? WalkerClaimGift : 0.0, strength);
-            outProfKinds[2] = ProfSecret;
-            outProfWeights[2] = SolverBridge.GodotLerpf(0.1, gift ? WalkerClaimSecret : 0.1, strength);
-            profCount = 3;
+            profCount = 2;
         }
         else if (roleCode != MoveRoleEmpty && !gift)
         {
             outProfKinds[0] = ProfOrdinary;
-            outProfWeights[0] = 0.9;
-            outProfKinds[1] = ProfSecret;
-            outProfWeights[1] = 0.1;
-            profCount = 2;
+            outProfWeights[0] = 1.0;
+            profCount = 1;
         }
         else
         {
             outProfKinds[0] = ProfOrdinary;
-            outProfWeights[0] = gift ? WalkerClaimHome : 0.75;
+            outProfWeights[0] = gift ? WalkerClaimHome : 0.85;
             outProfKinds[1] = ProfGift;
             outProfWeights[1] = gift ? WalkerClaimGift : 0.15;
-            outProfKinds[2] = ProfSecret;
-            outProfWeights[2] = gift ? WalkerClaimSecret : 0.1;
-            profCount = 3;
-        }
-        if (!SecretErrand)
-        {
-            // Retired: the errand's share stays home. An Unrequited claim still raises its
-            // claimant's ordinary walk rate (FlagClaimWalks, in BuildProfilePaths).
-            for (int p = 0; p < profCount; p++)
-            {
-                if (outProfKinds[p] == ProfSecret)
-                {
-                    outProfWeights[0] += outProfWeights[p];
-                    outProfKinds[p] = outProfKinds[profCount - 1];
-                    outProfWeights[p] = outProfWeights[profCount - 1];
-                    profCount -= 1;
-                    break;
-                }
-            }
+            profCount = 2;
         }
     }
 
@@ -1018,12 +1052,17 @@ internal static class LiveActivityKernel
         // thousandths), then, with a delayed Demon possible, (-2, its share in thousandths); its
         // visits follow as (-(night + 10), victim).
         double minionRate = 0.25;
+        double minionItselfRate = -1.0;
         double delayedShare = 0.0;
         for (int h = 0; h + 1 < demonAttackEvents.Length && demonAttackEvents[h] > -10 && demonAttackEvents[h] < 0; h += 2)
         {
             if (demonAttackEvents[h] == -3) minionRate = demonAttackEvents[h + 1] / 1000.0;
+            else if (demonAttackEvents[h] == -4) minionItselfRate = demonAttackEvents[h + 1] / 1000.0;
             else if (demonAttackEvents[h] == -2) delayedShare = demonAttackEvents[h + 1] / 1000.0;
         }
+        // The share of a minion's walks in its own face (the rest disguised): 1 without a Changeling.
+        double itselfShare = (profKind == ProfMinion && minionItselfRate >= 0.0 && minionRate > 0.0)
+            ? Math.Clamp(minionItselfRate / minionRate, 0.0, 1.0) : 1.0;
         bool delayedDemon = delayedShare > 0.0;
         double rate = profKind switch
         {
@@ -1033,8 +1072,7 @@ internal static class LiveActivityKernel
             // The Confessor (and the Warden, except against a delayed Demon) has no gift on night 0
             // (min_gift_day = 1), so a night-0 outing isn't their gift.
             ProfGift => night < 1 ? (roleCode == MoveRoleConfessor ? 0.0 : (roleCode == MoveRoleWarden ? delayedShare : 1.0)) : 1.0,
-            ProfSecret => 0.55,
-            _ => 0.05
+            _ => StayHomeWalk
         };
 
         if (profKind == ProfOrdinary && !skipClaimBump)
@@ -1044,11 +1082,12 @@ internal static class LiveActivityKernel
                 int off = c * CardStride;
                 int flags = cardInts[off + 1];
                 if (cardInts[off] == KindSecretClaim && (flags & FlagQuoted) == 0
-                    && (SecretErrand || (flags & FlagClaimWalks) != 0)
+                    && (flags & FlagClaimWalks) != 0
                     && cardInts[off + 3] == personIdx
                     && night >= cardInts[off + 18] && night <= cardInts[off + 19])
                 {
-                    double candRate = SolverBridge.GodotLerpf(0.05, 0.55, cardDoubles[c * 2]);
+                    // A claimed Unrequited holder's visit rate, as far as the claim is believed.
+                    double candRate = SolverBridge.GodotLerpf(StayHomeWalk, 0.55, cardDoubles[c * 2]);
                     if (candRate > rate)
                     {
                         rate = candRate;
@@ -1211,7 +1250,16 @@ internal static class LiveActivityKernel
                 PathSpec path = (profKind == ProfGift && roleCode == MoveRoleLamplighter)
                     ? PathSpec.LampTour(home, baseWeight)
                     : PathSpec.Route(home, dest, baseWeight);
-                result.Add(path);
+                if (itselfShare < 1.0)
+                {
+                    // Out in its own face, or in another's (Michael, Dec 12, option (a)).
+                    result.Add(path.WithWeight(baseWeight * itselfShare));
+                    result.Add(path.AsDisguised(baseWeight * (1.0 - itselfShare)));
+                }
+                else
+                {
+                    result.Add(path);
+                }
             }
         }
 
@@ -1258,6 +1306,24 @@ internal static class LiveActivityKernel
                 if (night < personDeathBeforeNight[p])
                 {
                     living++;
+                }
+            }
+            // The Confessor's own chance of being in play, once nobody alive that night has claimed
+            // it: weighed by how many of the living could still be it (LiveActivityBase.summon_share
+            // and mark_confessor_open; Michael, Dec 21). A mask of -1 is a view with no stamp.
+            int open = cardInts[off + 16];
+            if (open != -1 && share > 0.0)
+            {
+                int alive = 0;
+                for (int p = 0; p < personDeathBeforeNight.Length; p++)
+                {
+                    if (night < personDeathBeforeNight[p])
+                        alive |= 1 << p;
+                }
+                if ((alive & cardInts[off + 17]) == 0)
+                {
+                    double fit = share * BitOperations.PopCount((uint)(open & alive)) / Math.Max(1, living);
+                    share = fit > 0.0 ? fit / (fit + 1.0 - share) : 0.0;
                 }
             }
             double chance = share <= 0.0 ? 0.0 : share / Math.Max(1, living - 2);
@@ -1407,6 +1473,12 @@ internal static class LiveActivityKernel
                 }
                 if ((cardInts[off + 4] & personBit) != 0)
                 {
+                    // A glimpse that may be a stolen face can't see a disguised walk as this person
+                    // (Michael, Dec 12, option (a); Codex on #963); a Vigil or toll night still can.
+                    if (path.Disguised && (flags & FlagMayBeFace) != 0)
+                    {
+                        isOut = false;
+                    }
                     int blk = cardInts[off + 10];
                     bool complete = (flags & FlagComplete) != 0;
                     bool matchesBlock = (blk == -1) || (complete ? path.VigilSees(blk) : path.HasBlock(blk));
@@ -1429,7 +1501,7 @@ internal static class LiveActivityKernel
                 }
                 if ((flags & FlagComplete) != 0 && (cardInts[off + 5] & personBit) == 0)
                 {
-                    return !path.VigilSees(cardInts[off + 10]) ? 1.0 : VigilMiss;
+                    return !path.VigilSees(cardInts[off + 10]) ? 1.0 : VigilAbsence(cardIdx, cardDoubles);
                 }
                 return 1.0;
             }
@@ -1437,7 +1509,7 @@ internal static class LiveActivityKernel
             {
                 if ((cardInts[off + 5] & personBit) == 0)
                 {
-                    return !path.VigilSees(cardInts[off + 10]) ? 1.0 : VigilMiss;
+                    return !path.VigilSees(cardInts[off + 10]) ? 1.0 : VigilAbsence(cardIdx, cardDoubles);
                 }
                 return 1.0;
             }
@@ -1476,7 +1548,7 @@ internal static class LiveActivityKernel
                         }
                         // The card's own good out-rate: GoodOwnAlibiOut, higher while an excuse
                         // for a caught lie stands (LiveAssessment._mark_excuses, packed second).
-                        return !isOut ? 1.0 : cardDoubles[cardIdx * 2 + 1];
+                        return !isOut ? 1.0 : OwnHomeOutRate(cardIdx, off, cardInts, cardDoubles);
                     }
                     // Anyone at home says "home"; one out who is evil says it too (it's hiding
                     // something); a good person out, told on by another, rarely would (Michael,
@@ -1494,7 +1566,7 @@ internal static class LiveActivityKernel
                 {
                     return 1.0;
                 }
-                double refusalBase = currentAlign == AlignGood ? cardDoubles[cardIdx * 2 + 1] : 1.0;
+                double refusalBase = currentAlign == AlignGood ? OwnHomeOutRate(cardIdx, off, cardInts, cardDoubles) : 1.0;
                 return Math.Pow(refusalBase, cardDoubles[cardIdx * 2]);
             }
             case KindReport:
@@ -1515,7 +1587,7 @@ internal static class LiveActivityKernel
                     }
                     if (cardInts[off + 16] == personIdx)
                     {
-                        double cfErr = Math.Clamp(cardDoubles[cardIdx * 2 + 1], 0.02, 0.45);
+                        double cfErr = cardDoubles[cardIdx * 2 + 1];
                         return path.HasBlock(cfBlk) ? 1.0 - cfErr : cfErr;
                     }
                     return 1.0;
@@ -1546,7 +1618,7 @@ internal static class LiveActivityKernel
                     {
                         return currentAlign == AlignGood ? ((isOut && blk >= 0 && path.LastBlock == blk) ? 1.0 : 0.0) : 1.0;
                     }
-                    if ((flags & FlagDutyOnly) != 0)
+                    if ((flags & FlagDutyOnly) != 0 || WatchSilentOn(off, personBit, cardInts))
                     {
                         return 1.0;
                     }
@@ -1650,7 +1722,7 @@ internal static class LiveActivityKernel
 
         var reportsByNight = BuildReportsByNight(nights, relevantIndices, cardInts);
 
-        for (int p = 0; p < nPeople; p++)
+        void EvalPerson(int p)
         {
             int b = p * stride;
             outBuf[b] = ComputePersonLikelihoodCore(
@@ -1667,6 +1739,18 @@ internal static class LiveActivityKernel
                 outBuf[b + 3] = ComputePersonLikelihoodCore(
                     p, AlignConverted, nights, reportsByNight, personHomes, personDeathBeforeNight,
                     demonAttackEvents, hasCurse, curseFrom, curseUntil, cardInts, cardDoubles, cardCount);
+            }
+        }
+
+        if (nPeople >= 4 && relevantIndices.Count >= 8)
+        {
+            System.Threading.Tasks.Parallel.For(0, nPeople, EvalPerson);
+        }
+        else
+        {
+            for (int p = 0; p < nPeople; p++)
+            {
+                EvalPerson(p);
             }
         }
 
@@ -1713,8 +1797,16 @@ internal static class LiveActivityKernel
         var reportsByNight = BuildReportsByNight(nights, relevantIndices, cardInts);
         for (int p = 0; p < nPeople; p++)
         {
-            outBuf[p] = UnrequitedLikelihood(p, visitChance, nights, reportsByNight, personHomes, personDeathBeforeNight,
-                demonAttackEvents, cardInts, cardDoubles, cardCount);
+            _unrequitedWorld = true;
+            try
+            {
+                outBuf[p] = UnrequitedLikelihood(p, visitChance, nights, reportsByNight, personHomes, personDeathBeforeNight,
+                    demonAttackEvents, cardInts, cardDoubles, cardCount);
+            }
+            finally
+            {
+                _unrequitedWorld = false;
+            }
         }
         return outBuf;
     }
@@ -2520,8 +2612,9 @@ internal static class LiveActivityKernel
 
     /// <summary>AttachListMix with the omen claimants whose window covers the list or count
     /// (CompiledMovementFactor.ListMixOmenMask).</summary>
-    public static void AttachListMix(int factorHandle, int watcher, double broken, double altScale, bool toldCursed, int nextHandle, int altHandle, bool evilTakesAlt, bool soundZero, int omenMask)
+    public static void AttachListMix(int factorHandle, int watcher, double broken, double altScale, bool toldCursed, int nextHandle, int altHandle, bool evilTakesAlt, bool soundZero, int omenMask, int passers = 0)
     {
+        SolverContext.GetMovementFactor(factorHandle).ListMixPassers = passers;
         SolverContext.GetMovementFactor(factorHandle).ListMixOmenMask = omenMask;
         SolverContext.GetMovementFactor(factorHandle).ListMixToldCursed = toldCursed;
         var factor = SolverContext.GetMovementFactor(factorHandle);
@@ -2553,6 +2646,82 @@ internal static class LiveActivityKernel
         }
         SetListNorm(f.ListMixNext, src);
         SetListNorm(f.ListMixAlt, src);
+        SetListNorm(f.Dark?.Next, src);
+        SetListNorm(f.Dark?.Alt, src);
+    }
+
+    /// <summary>ints: [heirs, H, hanged x H, then per teller: who, told cursed, passers]. doubles: [type share, the Marked's
+    /// chance, then per teller how often a good one says it, and an evil one].</summary>
+    public static void AttachDarkMix(int factorHandle, int nextHandle, int altHandle, int[] ints, double[] doubles)
+    {
+        var factor = SolverContext.GetMovementFactor(factorHandle);
+        int h = ints[1];
+        int tellers = (doubles.Length - 2) / 2;
+        var dark = new DarkMixData
+        {
+            Next = SolverContext.GetMovementFactor(nextHandle),
+            Alt = SolverContext.GetMovementFactor(altHandle),
+            Heirs = ints[0],
+            Hanged = ints.AsSpan(2, h).ToArray(),
+            TypeShare = doubles[0],
+            MarkedChance = doubles[1],
+            Tellers = new int[tellers],
+            ToldCursed = new bool[tellers],
+            Passers = new int[tellers],
+            GoodSays = new double[tellers],
+            EvilSays = new double[tellers],
+        };
+        for (int t = 0; t < tellers; t++)
+        {
+            dark.Tellers[t] = ints[2 + h + 3 * t];
+            dark.ToldCursed[t] = ints[3 + h + 3 * t] != 0;
+            dark.Passers[t] = ints[4 + h + 3 * t];
+            dark.GoodSays[t] = doubles[2 + 2 * t];
+            dark.EvilSays[t] = doubles[3 + 2 * t];
+        }
+        factor.Dark = dark;
+        SetListNorm(dark.Alt, factor);
+    }
+
+    /// <summary>The chance that night was dark in this world: certain where a Minion was hanged, the usual rate where a
+    /// Marked soul was. Someone the Revenant turned is no Minion, and the Demon's own hanging doesn't bring it.</summary>
+    private static double DarkChance(WorldEntry world, DarkMixData dark)
+    {
+        double ordinary = 1.0;
+        int demon = world.DemonOrMinusOne;
+        foreach (int who in dark.Hanged)
+        {
+            int bit = 1 << who;
+            if ((world.Evil & bit) != 0)
+            {
+                if (who != demon)
+                    ordinary *= demon >= 0 && (dark.Heirs & (1 << demon)) != 0 ? 0.5 : 0.0;
+            }
+            else if (world.Marked == who)
+            {
+                ordinary *= 1.0 - dark.MarkedChance;
+            }
+        }
+        return 1.0 - ordinary;
+    }
+
+    private static double ScoreDark(WorldEntry world, DarkMixData dark)
+    {
+        if (dark.TypeShare > 0.0)
+            return (1.0 - dark.TypeShare) * ScoreMixed(world, dark.Next) + dark.TypeShare * ScoreMixed(world, dark.Alt);
+        double p = DarkChance(world, dark);
+        if (p <= 0.0)
+            return ScoreMixed(world, dark.Next);
+        double said = 1.0;
+        for (int t = 0; t < dark.Tellers.Length; t++)
+        {
+            int who = dark.Tellers[t];
+            bool evil = who >= 0 && ((world.Evil & (1 << who)) != 0 || (dark.ToldCursed[t] && world.ConvertedOrMinusOne == who))
+                || RoleConstraintsKernel.PassersEvil(dark.Passers[t], world.Evil, world.ConvertedOrMinusOne);
+            said *= evil ? dark.EvilSays[t] : dark.GoodSays[t];
+        }
+        double next = p < 1.0 ? ScoreMixed(world, dark.Next) : 0.0;
+        return (1.0 - p) * next + p * said * ScoreMixed(world, dark.Alt);
     }
 
     public static void AttachMonitorTables(int factorHandle, int[] ints, double[] doubles)
@@ -2588,6 +2757,7 @@ internal static class LiveActivityKernel
             bool hasConv = (flags & 4) != 0;
             bool demonRoleMatchesActual = (flags & 8) != 0;
             bool nobody = (flags & 16) != 0;
+            int passers = ints[iPos++];
 
             var claimed = new int[n];
             for (int p = 0; p < n; p++)
@@ -2617,6 +2787,7 @@ internal static class LiveActivityKernel
                 NightCursed = nightCursed,
                 DemonRoleMatchesActual = demonRoleMatchesActual,
                 Nobody = nobody,
+                Passers = passers,
                 BrokenChance = brokenChance,
                 HearingWeight = hearingWeight,
                 MarkedEvilChance = markedEvilChance,
@@ -2795,7 +2966,8 @@ internal static class LiveActivityKernel
             if (src < 0)
                 continue;
             bool evilTeller = (world.Evil & (1 << src)) != 0
-                || (mt.ToldCursed && world.ConvertedOrMinusOne == src);
+                || (mt.ToldCursed && world.ConvertedOrMinusOne == src)
+                || RoleConstraintsKernel.PassersEvil(mt.Passers, world.Evil, world.ConvertedOrMinusOne);
             if (evilTeller)
                 continue;
 
@@ -2878,6 +3050,13 @@ internal static class LiveActivityKernel
         {
             mask |= MonitorMarkedMask(factor.ListMixNext);
             mask |= MonitorMarkedMask(factor.ListMixAlt);
+        }
+        if (factor.Dark != null)
+        {
+            foreach (int who in factor.Dark.Hanged)
+                mask |= 1 << who;
+            mask |= MonitorMarkedMask(factor.Dark.Next);
+            mask |= MonitorMarkedMask(factor.Dark.Alt);
         }
         return mask;
     }
@@ -3098,10 +3277,13 @@ internal static class LiveActivityKernel
     /// (CompiledMovementFactor.ListMixWatcher).</summary>
     private static double ScoreMixed(WorldEntry world, CompiledMovementFactor factor)
     {
+        if (factor.Dark != null)
+            return ScoreDark(world, factor.Dark);
         if (factor.ListMixWatcher < 0)
             return ScoreWorldCore(world, factor);
         bool evilTeller = (world.Evil & (1 << factor.ListMixWatcher)) != 0
-            || (factor.ListMixToldCursed && world.ConvertedOrMinusOne == factor.ListMixWatcher);
+            || (factor.ListMixToldCursed && world.ConvertedOrMinusOne == factor.ListMixWatcher)
+            || RoleConstraintsKernel.PassersEvil(factor.ListMixPassers, world.Evil, world.ConvertedOrMinusOne);
         if (evilTeller && factor.ListMixEvilTakesAlt)
             return factor.ListMixAltScale * ScoreMixed(world, factor.ListMixAlt);
         // A good teller's reading under a fallen omen, in a world where its claimant truly held
@@ -3113,6 +3295,8 @@ internal static class LiveActivityKernel
         if (evilTeller)
             return sound;
         double b = factor.ListMixBroken;
+        if (b == 0.0)
+            return sound;   // a teller's spare counts (_spare_counts): only an evil teller reads the other branch
         // Both on the sound branch's scale: the broken branch divides by the sound branch's
         // good profiles (NormGood, SetListNorm).
         return (1.0 - b) * sound + b * factor.ListMixAltScale * ScoreMixed(world, factor.ListMixAlt);
@@ -3455,5 +3639,996 @@ internal static class LiveActivityKernel
             }
         }
         return num / Math.Max(den, 1e-12);
+    }
+
+    private readonly struct PackedCardsBuf
+    {
+        public readonly int[] Ints;
+        public readonly double[] Doubles;
+        public readonly int CardCount;
+
+        public PackedCardsBuf(int[] ints, double[] doubles, int cardCount)
+        {
+            Ints = ints;
+            Doubles = doubles;
+            CardCount = cardCount;
+        }
+    }
+
+    private static PackedCardsBuf FilterPackedCards(
+        int[] srcInts,
+        double[] srcDoubles,
+        int summonOffset,
+        int summonCount,
+        int[] keepIndices)
+    {
+        int kept = keepIndices.Length;
+        int total = kept + summonCount;
+        int[] dstInts = new int[total * CardStride];
+        double[] dstDoubles = new double[total * 2];
+        for (int i = 0; i < kept; i++)
+        {
+            int si = keepIndices[i];
+            Array.Copy(srcInts, si * CardStride, dstInts, i * CardStride, CardStride);
+            dstDoubles[i * 2] = srcDoubles[si * 2];
+            dstDoubles[i * 2 + 1] = srcDoubles[si * 2 + 1];
+        }
+        if (summonCount > 0)
+        {
+            Array.Copy(srcInts, summonOffset * CardStride, dstInts, kept * CardStride, summonCount * CardStride);
+            Array.Copy(srcDoubles, summonOffset * 2, dstDoubles, kept * 2, summonCount * 2);
+        }
+        return new PackedCardsBuf(dstInts, dstDoubles, kept);
+    }
+
+    private static PackedCardsBuf WithForcedOutings(
+        PackedCardsBuf told,
+        int summonCount,
+        int[] routeHeader,
+        int[] personHomes,
+        int[] personDeaths,
+        double nwErr,
+        int baseNextIncTok)
+    {
+        int n = personHomes.Length;
+        int[] raw = EvaluateRoutes(routeHeader, personHomes, personDeaths, Array.Empty<int>(), told.Ints, told.Doubles);
+        int flCnt = raw[1];
+        int mPos = 2 + flCnt;
+        int mCnt = raw[mPos];
+        int forcedCount = 0;
+        for (int ni = 0; ni < mCnt; ni++)
+        {
+            int b = mPos + 1 + ni * 3;
+            if (raw[b + 1] > 0)
+            {
+                int mask = raw[b + 2];
+                for (int p = 0; p < n; p++)
+                {
+                    if ((mask & (1 << p)) != 0)
+                    {
+                        forcedCount++;
+                    }
+                }
+            }
+        }
+        if (forcedCount == 0)
+        {
+            return told;
+        }
+        int newCardCount = told.CardCount + forcedCount;
+        int total = newCardCount + summonCount;
+        int[] dstInts = new int[total * CardStride];
+        double[] dstDoubles = new double[total * 2];
+        Array.Copy(told.Ints, 0, dstInts, 0, told.CardCount * CardStride);
+        Array.Copy(told.Doubles, 0, dstDoubles, 0, told.CardCount * 2);
+
+        int wi = told.CardCount;
+        int incTok = baseNextIncTok;
+        for (int ni = 0; ni < mCnt; ni++)
+        {
+            int b = mPos + 1 + ni * 3;
+            int night = raw[b];
+            int compCnt = raw[b + 1];
+            int foMask = raw[b + 2];
+            if (compCnt <= 0)
+            {
+                continue;
+            }
+            for (int p = 0; p < n; p++)
+            {
+                if ((foMask & (1 << p)) == 0)
+                {
+                    continue;
+                }
+                int off = wi * CardStride;
+                dstInts[off] = KindSighting;
+                dstInts[off + 1] = 0;
+                dstInts[off + 2] = -1;
+                dstInts[off + 3] = p;
+                dstInts[off + 4] = 1 << p;
+                dstInts[off + 5] = 0;
+                dstInts[off + 7] = 0;
+                dstInts[off + 8] = 0;
+                dstInts[off + 9] = night;
+                dstInts[off + 10] = -1;
+                dstInts[off + 12] = -1;
+                dstInts[off + 13] = -1;
+                dstInts[off + 14] = -2;
+                dstInts[off + 15] = incTok++;
+                dstDoubles[wi * 2] = 1.0;
+                dstDoubles[wi * 2 + 1] = nwErr;
+                wi++;
+            }
+        }
+        if (summonCount > 0)
+        {
+            Array.Copy(told.Ints, told.CardCount * CardStride, dstInts, newCardCount * CardStride, summonCount * CardStride);
+            Array.Copy(told.Doubles, told.CardCount * 2, dstDoubles, newCardCount * 2, summonCount * 2);
+        }
+        return new PackedCardsBuf(dstInts, dstDoubles, newCardCount);
+    }
+
+    private static double[] ProfilesCached(
+        bool includeConverted,
+        int[] personHomes,
+        int[] personDeaths,
+        int[] demonEvents,
+        bool hasCurse,
+        int curseFrom,
+        int curseUntil,
+        PackedCardsBuf buf)
+    {
+        var key = new SolverContext.ProfileCacheKey(
+            includeConverted, personHomes, personDeaths, demonEvents,
+            hasCurse, curseFrom, curseUntil, buf.Ints, buf.Doubles);
+        if (SolverContext.TryGetLiveProfiles(in key, out double[] cached))
+        {
+            return cached;
+        }
+        double[] res = ComputeAllProfiles(
+            includeConverted, personHomes, personDeaths, demonEvents,
+            hasCurse, curseFrom, curseUntil, buf.Ints, buf.Doubles);
+        SolverContext.StoreLiveProfiles(in key, res);
+        return res;
+    }
+
+    private static int FaceChanceBits(double v) =>
+        (int)Math.Round(v * 1e9, MidpointRounding.AwayFromZero);
+
+    private static double Clamp01(double v) => v < 0.0 ? 0.0 : (v > 1.0 ? 1.0 : v);
+
+    private static void RecomputeFaceFields(
+        PackedCardsBuf buf,
+        int[] personDeaths,
+        double faceShare,
+        int faceEnds,
+        double faceAfterEnd,
+        int innocentsMask,
+        int[] faceIdleByRole,
+        double nwErr,
+        double[] baseCardReportErrs,
+        int[] srcOrigIdx)
+    {
+        if (faceShare <= 0.0)
+        {
+            return;
+        }
+        int n = personDeaths.Length;
+        int cardCount = buf.CardCount;
+        int[] ints = buf.Ints;
+        double[] doubles = buf.Doubles;
+
+        // Gather tolled nights from unquoted Sexton reports.
+        var tolledNights = new HashSet<int>();
+        for (int c = 0; c < cardCount; c++)
+        {
+            int off = c * CardStride;
+            if (ints[off] == KindReport && ints[off + 7] == MoveRoleSexton && (ints[off + 1] & FlagQuoted) == 0)
+            {
+                int tn = ints[off + 9] >= 0 ? ints[off + 9] : ints[off + 17];
+                tolledNights.Add(tn);
+            }
+        }
+
+        // Compute face_used and glimpsedMask per night from proven innocents.
+        var usedByNight = new Dictionary<int, double>();
+        var glimpsedMaskByNight = new Dictionary<int, int>();
+        double stayHome = StayHomeWalk;
+        double unclaimedWalk = 0.85 * stayHome + 0.15 * 1.0;
+
+        if (innocentsMask != 0)
+        {
+            for (int who = 0; who < n; who++)
+            {
+                int whoBit = 1 << who;
+                if ((innocentsMask & whoBit) == 0)
+                {
+                    continue;
+                }
+                var heard = new Dictionary<int, double>();
+                var knownOut = new Dictionary<int, double>();
+                for (int c = 0; c < cardCount; c++)
+                {
+                    int off = c * CardStride;
+                    int kind = ints[off];
+                    int flags = ints[off + 1];
+                    int nightC = ints[off + 9];
+                    double wc = Clamp01(doubles[c * 2]);
+                    bool subjsHas = (ints[off + 4] & whoBit) != 0;
+                    bool eligible = kind == KindSighting
+                        && (flags & (FlagQuoted | FlagComplete | FlagAdmitted | FlagHasGuardClaim | FlagDutyOnly)) == 0
+                        && ints[off + 2] >= 0;
+                    if (eligible && subjsHas)
+                    {
+                        double prev = heard.TryGetValue(nightC, out double hv) ? hv : 0.0;
+                        heard[nightC] = Math.Max(prev, wc);
+                    }
+                    else if ((flags & FlagQuoted) != 0)
+                    {
+                        continue;
+                    }
+                    else if (kind == KindSighting && (flags & FlagAdmitted) != 0 && subjsHas)
+                    {
+                        double prev = knownOut.TryGetValue(nightC, out double kv) ? kv : 0.0;
+                        knownOut[nightC] = Math.Max(prev, wc);
+                    }
+                    else if (kind == KindReport && ints[off + 7] == MoveRoleConfessor && ints[off + 16] == who)
+                    {
+                        double prev = knownOut.TryGetValue(nightC, out double kv) ? kv : 0.0;
+                        knownOut[nightC] = Math.Max(prev, wc);
+                    }
+                }
+                if (heard.Count == 0)
+                {
+                    continue;
+                }
+                var ri = RoleOf(who, -1, 0, 0, false, ints, cardCount);
+                // RoleOf returns -5 for an implicit Medium inferred from an unquoted relay (Codex on #1338).
+                bool hasRole = ri.RoleToken != 0;
+                double strength = 0.0;
+                if (hasRole)
+                {
+                    bool anyHw = false;
+                    for (int c = 0; c < cardCount; c++)
+                    {
+                        int off = c * CardStride;
+                        if (ints[off + 2] == who && (ints[off + 1] & FlagHasHearingWeight) != 0)
+                        {
+                            anyHw = true;
+                            break;
+                        }
+                    }
+                    strength = anyHw ? RoleHearing(who, ri.RoleToken, ri.MoveRoleCode, ints, doubles, cardCount) : 1.0;
+                }
+                double wHome = hasRole ? (0.85 + ((ri.IsNightWalk ? WalkerClaimHome : 1.0) - 0.85) * strength) : 0.85;
+                double wGift = hasRole ? (0.15 + ((ri.IsNightWalk ? WalkerClaimGift : 0.0) - 0.15) * strength) : 0.15;
+                double walk = wHome * stayHome + wGift * 1.0;
+                double still = unclaimedWalk + (stayHome - unclaimedWalk) * strength;
+                int idleThrough = (ri.MoveRoleCode >= 0 && ri.MoveRoleCode < faceIdleByRole.Length) ? faceIdleByRole[ri.MoveRoleCode] : -1;
+
+                foreach (var kvp in heard)
+                {
+                    int night = kvp.Key;
+                    double hw = kvp.Value;
+                    bool broken = false;
+                    double visitRate = 0.0;
+                    for (int c = 0; c < cardCount; c++)
+                    {
+                        int off = c * CardStride;
+                        if (ints[off] != KindSecretClaim || (ints[off + 1] & FlagQuoted) != 0 || (ints[off + 1] & FlagClaimWalks) == 0)
+                        {
+                            continue;
+                        }
+                        int subj = ints[off + 3] >= 0 ? ints[off + 3] : ints[off + 2];
+                        if (subj != who)
+                        {
+                            continue;
+                        }
+                        if (ints[off + 17] >= 0 && night >= ints[off + 17])
+                        {
+                            broken = true;
+                            break;
+                        }
+                    }
+                    if (!broken)
+                    {
+                        for (int c = 0; c < cardCount; c++)
+                        {
+                            int off = c * CardStride;
+                            if (ints[off] != KindSecretClaim || (ints[off + 1] & FlagQuoted) != 0 || (ints[off + 1] & FlagClaimWalks) == 0)
+                            {
+                                continue;
+                            }
+                            int subj = ints[off + 3] >= 0 ? ints[off + 3] : ints[off + 2];
+                            if (subj != who)
+                            {
+                                continue;
+                            }
+                            int from = ints[off + 18];
+                            int thru = ints[off + 19] >= 0 ? ints[off + 19] : night;
+                            if (night >= from && night <= thru)
+                            {
+                                double ew = Clamp01(doubles[c * 2]);
+                                double vr = stayHome + (0.55 - stayHome) * ew;
+                                if (vr > visitRate)
+                                {
+                                    visitRate = vr;
+                                }
+                            }
+                        }
+                    }
+                    double bRate = night <= idleThrough ? still : walk;
+                    double there = Math.Max(bRate, visitRate) / 4.0;
+                    double q = hw * there + (1.0 - hw);
+                    double toldOut = knownOut.TryGetValue(night, out double tov) ? tov : 0.0;
+                    q = toldOut + (1.0 - toldOut) * q;
+                    if (q >= 1.0)
+                    {
+                        continue;
+                    }
+                    double prevUsed = usedByNight.TryGetValue(night, out double uv) ? uv : 0.0;
+                    usedByNight[night] = prevUsed + (1.0 / Math.Max(q, 0.001) - 1.0);
+                    int prevMask = glimpsedMaskByNight.TryGetValue(night, out int mv) ? mv : 0;
+                    glimpsedMaskByNight[night] = prevMask | whoBit;
+                }
+            }
+        }
+
+        // Update FlagMayBeFace / [18] / [19] / doubles[c*2+1] for sightings and Night Watch reports.
+        for (int c = 0; c < cardCount; c++)
+        {
+            int off = c * CardStride;
+            int kind = ints[off];
+            int flags = ints[off + 1];
+            int cNight = ints[off + 9];
+            int origIdx = srcOrigIdx[c];
+            double rawErr = (origIdx >= 0 && origIdx < baseCardReportErrs.Length) ? baseCardReportErrs[origIdx] : nwErr;
+            if (kind == KindSighting)
+            {
+                bool eligible = (flags & (FlagQuoted | FlagComplete | FlagAdmitted | FlagHasGuardClaim | FlagDutyOnly)) == 0
+                    && ints[off + 2] >= 0;
+                if (!eligible)
+                {
+                    continue;
+                }
+                double effShare = cNight >= faceEnds ? faceShare * faceAfterEnd : faceShare;
+                if (tolledNights.Contains(cNight) || effShare <= 0.0)
+                {
+                    ints[off + 1] = flags & ~FlagMayBeFace;
+                    ints[off + 18] = 0;
+                    ints[off + 19] = 0;
+                    doubles[c * 2 + 1] = rawErr;
+                    continue;
+                }
+                int living = 0;
+                for (int i = 0; i < n; i++)
+                {
+                    if (cNight < personDeaths[i])
+                    {
+                        living++;
+                    }
+                }
+                double fc = Clamp01(effShare / Math.Max(1, living - 1));
+                double used = usedByNight.TryGetValue(cNight, out double uv) ? uv : 0.0;
+                double fcRest = fc / (1.0 + fc * used);
+                ints[off + 1] = flags | FlagMayBeFace;
+                doubles[c * 2 + 1] = fcRest;
+                if (fcRest < fc)
+                {
+                    ints[off + 18] = glimpsedMaskByNight.TryGetValue(cNight, out int gm) ? gm : 0;
+                    ints[off + 19] = FaceChanceBits(fc);
+                }
+                else
+                {
+                    ints[off + 18] = 0;
+                    ints[off + 19] = 0;
+                }
+            }
+            else if (kind == KindReport && ints[off + 7] == MoveRoleNightwatch)
+            {
+                double effShare = cNight >= faceEnds ? faceShare * faceAfterEnd : faceShare;
+                if (tolledNights.Contains(cNight) || effShare <= 0.0
+                    // A Wakeman's "wasn't there" is never told of a stolen face, so it takes no error from one.
+                    || (ints[off + 16] != 0 && ints[off + 6] == 0))
+                {
+                    ints[off + 18] = 0;
+                    ints[off + 19] = 0;
+                    doubles[c * 2 + 1] = rawErr;
+                    continue;
+                }
+                int living = 0;
+                for (int i = 0; i < n; i++)
+                {
+                    if (cNight < personDeaths[i])
+                    {
+                        living++;
+                    }
+                }
+                double fc = Clamp01(effShare / Math.Max(1, living - 1));
+                double used = usedByNight.TryGetValue(cNight, out double uv) ? uv : 0.0;
+                double fcRest = fc / (1.0 + fc * used);
+                double clampedRest = Math.Clamp(Math.Max(rawErr, fcRest), nwErr, 0.45);
+                doubles[c * 2 + 1] = clampedRest;
+                if (fcRest < fc)
+                {
+                    ints[off + 18] = glimpsedMaskByNight.TryGetValue(cNight, out int gm) ? gm : 0;
+                    ints[off + 19] = FaceChanceBits(Math.Clamp(Math.Max(rawErr, fc), nwErr, 0.45));
+                }
+                else
+                {
+                    ints[off + 18] = 0;
+                    ints[off + 19] = 0;
+                }
+            }
+        }
+    }
+
+    private static void RecomputeOwnHomeOutRates(
+        PackedCardsBuf buf,
+        int[] cardMeta,
+        int[] srcOrigIdx,
+        double goodOwnAlibiOut,
+        double stayHomeAlibiOut)
+    {
+        int cardCount = buf.CardCount;
+        int[] ints = buf.Ints;
+        double[] doubles = buf.Doubles;
+        for (int c = 0; c < cardCount; c++)
+        {
+            int origIdx = srcOrigIdx[c];
+            if (origIdx < 0 || (cardMeta[origIdx] & 4) == 0)
+            {
+                continue;
+            }
+            int off = c * CardStride;
+            int who = ints[off + 3] >= 0 ? ints[off + 3] : ints[off + 2];
+            var ri = RoleOf(who, -1, 0, 0, false, ints, cardCount);
+            if (ri.RoleToken == 0 || ri.IsNightWalk)
+            {
+                doubles[c * 2 + 1] = goodOwnAlibiOut;
+                continue;
+            }
+            int cNight = ints[off + 9];
+            bool useGood = false;
+            for (int j = 0; j < cardCount; j++)
+            {
+                int jOff = j * CardStride;
+                int jFlags = ints[jOff + 1];
+                if ((jFlags & FlagQuoted) != 0)
+                {
+                    continue;
+                }
+                int jKind = ints[jOff];
+                if (jKind == KindSecretClaim && (jFlags & FlagClaimWalks) != 0)
+                {
+                    int jWho = ints[jOff + 3] >= 0 ? ints[jOff + 3] : ints[jOff + 2];
+                    if (jWho == who)
+                    {
+                        useGood = true;
+                        break;
+                    }
+                }
+                else if (jKind == KindReport && ints[jOff + 7] == MoveRoleSexton
+                    && ints[jOff + 2] == who && ints[jOff + 17] == cNight)
+                {
+                    useGood = true;
+                    break;
+                }
+            }
+            doubles[c * 2 + 1] = useGood ? goodOwnAlibiOut : stayHomeAlibiOut;
+        }
+    }
+
+    /// <summary>
+    /// Batched sighting-contest evaluation over uncompacted base cards (cards 0..baseCardCount-1,
+    /// followed by summonCount summon cards). Eliminates GDScript subset filtering, double packing,
+    /// and per-subset boundary round-trips for alt_of, _guard_alt, and outsider_profiles.
+    /// cardMeta bits: 1 = affectsFace, 2 = affectsRole, 4 = dynamicOutRate (alibi/refusal without out_rate).
+    /// outQueries stride-4: [altIdx, privStart, privCount, isFullPriv], indexing into outPrivCards.
+    /// Returned flat buffer layout:
+    ///   [0 .. A*n*stride - 1]: alt profiles
+    ///   [.. + A*guardSubsets*n]: guard demon columns (guardSubsets = (1&lt;&lt;G)-1 when G&gt;0 else 0)
+    ///   [.. + O*n*stride]: outsider profiles
+    /// </summary>
+    public static double[] ComputeContestBatch(
+        bool includeConverted,
+        int[] personHomes,
+        int[] personDeaths,
+        int[] demonEvents,
+        bool hasCurse,
+        int curseFrom,
+        int curseUntil,
+        double nwErr,
+        double goodOwnAlibiOut,
+        double stayHomeAlibiOut,
+        double faceShare,
+        int faceEnds,
+        double faceAfterEnd,
+        int innocentsMask,
+        int[] faceIdleByRole,
+        double[] baseCardReportErrs,
+        int[] cardMeta,
+        int baseCardCount,
+        int summonOffset,
+        int summonCount,
+        int nextIncTok,
+        int[] baseInts,
+        double[] baseDoubles,
+        int[] cardRemoveMask,
+        int[] cardCursedMask,
+        int[] cardPassers,
+        bool delayedDemon,
+        int[] guardNights,
+        int[] guardTargets,
+        int[] altQueries,
+        int[] outQueries,
+        int[] outPrivCards)
+    {
+        int n = personHomes.Length;
+        int stride = includeConverted ? 4 : 3;
+        int aCount = altQueries.Length / 2;
+        int oCount = outQueries.Length / 4;
+        int gCount = guardNights.Length;
+        int gSubs = gCount > 0 ? ((1 << gCount) - 1) : 0;
+
+        int altLen = aCount * n * stride;
+        int guardLen = aCount * gSubs * n;
+        int outLen = oCount * n * stride;
+        double[] result = new double[altLen + guardLen + outLen];
+
+        int[] routeHeader = new int[] { n, 0, -1, 0, 0, 0 };
+        var keepBuf = new int[baseCardCount];
+        bool needFaceCheck = faceShare > 0.0;
+        bool hasDynamicOutRate = false;
+        for (int c = 0; c < baseCardCount; c++)
+        {
+            if ((cardMeta[c] & 4) != 0)
+            {
+                hasDynamicOutRate = true;
+                break;
+            }
+        }
+        var privExcl = new bool[baseCardCount];
+
+        var toldByAlt = new PackedCardsBuf[aCount];
+        var minusByAlt = new PackedCardsBuf[aCount];
+
+        // Prebuild guard demon-event arrays once for all alternatives.
+        int[][] guardEvs = BuildGuardEvents(demonEvents, delayedDemon, guardNights, guardTargets);
+
+        // Step A: alt profiles + guard subsets.
+        for (int a = 0; a < aCount; a++)
+        {
+            int fullMask = altQueries[a * 2];
+            int cursedIdx = altQueries[a * 2 + 1];
+            int cursedBit = cursedIdx >= 0 ? (1 << cursedIdx) : 0;
+            int k = 0;
+            bool removedFace = false;
+            bool removedRole = false;
+            for (int c = 0; c < baseCardCount; c++)
+            {
+                if ((cardRemoveMask[c] & fullMask) != 0 || (cursedBit != 0 && (cardCursedMask[c] & cursedBit) != 0)
+                    || RoleConstraintsKernel.PassersEvil(cardPassers[c], fullMask, cursedIdx))
+                {
+                    int meta = cardMeta[c];
+                    if (needFaceCheck && (meta & 1) != 0)
+                    {
+                        removedFace = true;
+                    }
+                    if (hasDynamicOutRate && (meta & 2) != 0)
+                    {
+                        removedRole = true;
+                    }
+                    continue;
+                }
+                if (baseInts[c * CardStride] == 0 && (baseInts[c * CardStride + 1] & (FlagHasRelaySource | FlagHasHearingWeight)) == 0)
+                {
+                    continue;
+                }
+                keepBuf[k++] = c;
+            }
+            int[] kept = new int[k];
+            Array.Copy(keepBuf, 0, kept, 0, k);
+            PackedCardsBuf told = FilterPackedCards(baseInts, baseDoubles, summonOffset, summonCount, kept);
+            if (removedFace)
+            {
+                RecomputeFaceFields(told, personDeaths, faceShare, faceEnds, faceAfterEnd, innocentsMask, faceIdleByRole, nwErr, baseCardReportErrs, kept);
+            }
+            if (removedRole)
+            {
+                RecomputeOwnHomeOutRates(told, cardMeta, kept, goodOwnAlibiOut, stayHomeAlibiOut);
+            }
+            PackedCardsBuf minus = WithForcedOutings(told, summonCount, routeHeader, personHomes, personDeaths, nwErr, nextIncTok);
+            toldByAlt[a] = told;
+            minusByAlt[a] = minus;
+
+            double[] prof = ProfilesCached(includeConverted, personHomes, personDeaths, demonEvents, hasCurse, curseFrom, curseUntil, minus);
+            Array.Copy(prof, 0, result, a * n * stride, n * stride);
+
+            if (gSubs > 0)
+            {
+                int gBase = altLen + a * gSubs * n;
+                for (int s = 0; s < gSubs; s++)
+                {
+                    double[] gp = ProfilesCached(includeConverted, personHomes, personDeaths, guardEvs[s], hasCurse, curseFrom, curseUntil, minus);
+                    int colOff = gBase + s * n;
+                    for (int p = 0; p < n; p++)
+                    {
+                        result[colOff + p] = gp[p * stride + 2];
+                    }
+                }
+            }
+        }
+
+        // Step B: outsider profiles (for private cards and/or disproved vouches).
+        int outBase = altLen + guardLen;
+        for (int o = 0; o < oCount; o++)
+        {
+            int altIdx = outQueries[o * 4];
+            int privStart = outQueries[o * 4 + 1];
+            int privCount = outQueries[o * 4 + 2];
+            bool isFullPriv = outQueries[o * 4 + 3] != 0;
+            for (int pi = 0; pi < privCount; pi++)
+            {
+                privExcl[outPrivCards[privStart + pi]] = true;
+            }
+            PackedCardsBuf outBuf;
+            if (altIdx >= 0)
+            {
+                int fullMask = altQueries[altIdx * 2];
+                int cursedIdx = altQueries[altIdx * 2 + 1];
+                int cursedBit = cursedIdx >= 0 ? (1 << cursedIdx) : 0;
+                int k = 0;
+                bool removedFace = false;
+                bool removedRole = false;
+                for (int c = 0; c < baseCardCount; c++)
+                {
+                    if ((cardRemoveMask[c] & fullMask) != 0 || (cursedBit != 0 && (cardCursedMask[c] & cursedBit) != 0) || privExcl[c]
+                        || RoleConstraintsKernel.PassersEvil(cardPassers[c], fullMask, cursedIdx))
+                    {
+                        int meta = cardMeta[c];
+                        if (needFaceCheck && (meta & 1) != 0)
+                        {
+                            removedFace = true;
+                        }
+                        if (hasDynamicOutRate && (meta & 2) != 0)
+                        {
+                            removedRole = true;
+                        }
+                        continue;
+                    }
+                    if (baseInts[c * CardStride] == 0 && (baseInts[c * CardStride + 1] & (FlagHasRelaySource | FlagHasHearingWeight)) == 0)
+                    {
+                        continue;
+                    }
+                    keepBuf[k++] = c;
+                }
+                int[] kept = new int[k];
+                Array.Copy(keepBuf, 0, kept, 0, k);
+                if (isFullPriv)
+                {
+                    PackedCardsBuf src = minusByAlt[altIdx];
+                    int origToldCount = toldByAlt[altIdx].CardCount;
+                    int forcedTail = src.CardCount - origToldCount;
+                    int total = k + forcedTail + summonCount;
+                    int[] dstInts = new int[total * CardStride];
+                    double[] dstDoubles = new double[total * 2];
+                    for (int i = 0; i < k; i++)
+                    {
+                        int si = kept[i];
+                        Array.Copy(baseInts, si * CardStride, dstInts, i * CardStride, CardStride);
+                        dstDoubles[i * 2] = baseDoubles[si * 2];
+                        dstDoubles[i * 2 + 1] = baseDoubles[si * 2 + 1];
+                    }
+                    if (forcedTail > 0)
+                    {
+                        Array.Copy(src.Ints, origToldCount * CardStride, dstInts, k * CardStride, forcedTail * CardStride);
+                        Array.Copy(src.Doubles, origToldCount * 2, dstDoubles, k * 2, forcedTail * 2);
+                    }
+                    if (summonCount > 0)
+                    {
+                        Array.Copy(baseInts, summonOffset * CardStride, dstInts, (k + forcedTail) * CardStride, summonCount * CardStride);
+                        Array.Copy(baseDoubles, summonOffset * 2, dstDoubles, (k + forcedTail) * 2, summonCount * 2);
+                    }
+                    outBuf = new PackedCardsBuf(dstInts, dstDoubles, k + forcedTail);
+                    if (removedFace || removedRole)
+                    {
+                        int[] keptExt = new int[k + forcedTail];
+                        Array.Copy(kept, 0, keptExt, 0, k);
+                        for (int fi = 0; fi < forcedTail; fi++)
+                        {
+                            keptExt[k + fi] = -1;
+                        }
+                        if (removedFace)
+                        {
+                            RecomputeFaceFields(outBuf, personDeaths, faceShare, faceEnds, faceAfterEnd, innocentsMask, faceIdleByRole, nwErr, baseCardReportErrs, keptExt);
+                        }
+                        if (removedRole)
+                        {
+                            RecomputeOwnHomeOutRates(outBuf, cardMeta, keptExt, goodOwnAlibiOut, stayHomeAlibiOut);
+                        }
+                    }
+                }
+                else
+                {
+                    PackedCardsBuf toldOut = FilterPackedCards(baseInts, baseDoubles, summonOffset, summonCount, kept);
+                    if (removedFace)
+                    {
+                        RecomputeFaceFields(toldOut, personDeaths, faceShare, faceEnds, faceAfterEnd, innocentsMask, faceIdleByRole, nwErr, baseCardReportErrs, kept);
+                    }
+                    if (removedRole)
+                    {
+                        RecomputeOwnHomeOutRates(toldOut, cardMeta, kept, goodOwnAlibiOut, stayHomeAlibiOut);
+                    }
+                    outBuf = WithForcedOutings(toldOut, summonCount, routeHeader, personHomes, personDeaths, nwErr, nextIncTok);
+                }
+            }
+            else
+            {
+                int k = 0;
+                bool removedFace = false;
+                bool removedRole = false;
+                for (int c = 0; c < baseCardCount; c++)
+                {
+                    if (privExcl[c])
+                    {
+                        int meta = cardMeta[c];
+                        if (needFaceCheck && (meta & 1) != 0)
+                        {
+                            removedFace = true;
+                        }
+                        if (hasDynamicOutRate && (meta & 2) != 0)
+                        {
+                            removedRole = true;
+                        }
+                        continue;
+                    }
+                    if (baseInts[c * CardStride] == 0 && (baseInts[c * CardStride + 1] & (FlagHasRelaySource | FlagHasHearingWeight)) == 0)
+                    {
+                        continue;
+                    }
+                    keepBuf[k++] = c;
+                }
+                int[] kept = new int[k];
+                Array.Copy(keepBuf, 0, kept, 0, k);
+                if (isFullPriv)
+                {
+                    int forcedTail = summonOffset - baseCardCount;
+                    int total = k + forcedTail + summonCount;
+                    int[] dstInts = new int[total * CardStride];
+                    double[] dstDoubles = new double[total * 2];
+                    for (int i = 0; i < k; i++)
+                    {
+                        int si = kept[i];
+                        Array.Copy(baseInts, si * CardStride, dstInts, i * CardStride, CardStride);
+                        dstDoubles[i * 2] = baseDoubles[si * 2];
+                        dstDoubles[i * 2 + 1] = baseDoubles[si * 2 + 1];
+                    }
+                    if (forcedTail > 0)
+                    {
+                        Array.Copy(baseInts, baseCardCount * CardStride, dstInts, k * CardStride, forcedTail * CardStride);
+                        Array.Copy(baseDoubles, baseCardCount * 2, dstDoubles, k * 2, forcedTail * 2);
+                    }
+                    if (summonCount > 0)
+                    {
+                        Array.Copy(baseInts, summonOffset * CardStride, dstInts, (k + forcedTail) * CardStride, summonCount * CardStride);
+                        Array.Copy(baseDoubles, summonOffset * 2, dstDoubles, (k + forcedTail) * 2, summonCount * 2);
+                    }
+                    outBuf = new PackedCardsBuf(dstInts, dstDoubles, k + forcedTail);
+                    if (removedFace || removedRole)
+                    {
+                        int[] keptExt = new int[k + forcedTail];
+                        Array.Copy(kept, 0, keptExt, 0, k);
+                        for (int fi = 0; fi < forcedTail; fi++)
+                        {
+                            keptExt[k + fi] = -1;
+                        }
+                        if (removedFace)
+                        {
+                            RecomputeFaceFields(outBuf, personDeaths, faceShare, faceEnds, faceAfterEnd, innocentsMask, faceIdleByRole, nwErr, baseCardReportErrs, keptExt);
+                        }
+                        if (removedRole)
+                        {
+                            RecomputeOwnHomeOutRates(outBuf, cardMeta, keptExt, goodOwnAlibiOut, stayHomeAlibiOut);
+                        }
+                    }
+                }
+                else
+                {
+                    PackedCardsBuf toldOut = FilterPackedCards(baseInts, baseDoubles, summonOffset, summonCount, kept);
+                    if (removedFace)
+                    {
+                        RecomputeFaceFields(toldOut, personDeaths, faceShare, faceEnds, faceAfterEnd, innocentsMask, faceIdleByRole, nwErr, baseCardReportErrs, kept);
+                    }
+                    if (removedRole)
+                    {
+                        RecomputeOwnHomeOutRates(toldOut, cardMeta, kept, goodOwnAlibiOut, stayHomeAlibiOut);
+                    }
+                    outBuf = WithForcedOutings(toldOut, summonCount, routeHeader, personHomes, personDeaths, nwErr, nextIncTok);
+                }
+            }
+            for (int pi = 0; pi < privCount; pi++)
+            {
+                privExcl[outPrivCards[privStart + pi]] = false;
+            }
+            double[] prof = ProfilesCached(includeConverted, personHomes, personDeaths, demonEvents, hasCurse, curseFrom, curseUntil, outBuf);
+            Array.Copy(prof, 0, result, outBase + o * n * stride, n * stride);
+        }
+
+        return result;
+    }
+
+    private static int[][] BuildGuardEvents(int[] demonEvents, bool delayedDemon, int[] guardNights, int[] guardTargets)
+    {
+        int gCount = guardNights.Length;
+        int gSubs = gCount > 0 ? ((1 << gCount) - 1) : 0;
+        int[][] guardEvs = gSubs > 0 ? new int[gSubs][] : Array.Empty<int[]>();
+        for (int sub = 1; sub <= gSubs; sub++)
+        {
+            int add = 0;
+            for (int j = 0; j < gCount; j++)
+            {
+                if ((sub & (1 << j)) != 0)
+                {
+                    add += 2;
+                }
+            }
+            int[] evSub = new int[demonEvents.Length + add];
+            Array.Copy(demonEvents, 0, evSub, 0, demonEvents.Length);
+            int ep = demonEvents.Length;
+            for (int j = 0; j < gCount; j++)
+            {
+                if ((sub & (1 << j)) != 0)
+                {
+                    evSub[ep++] = delayedDemon ? -(guardNights[j] + 10) : guardNights[j];
+                    evSub[ep++] = guardTargets[j];
+                }
+            }
+            guardEvs[sub - 1] = evSub;
+        }
+        return guardEvs;
+    }
+
+    /// <summary>
+    /// Batched Scion succession split evaluation over uncompacted base cards.
+    /// For each execution day d in execDays, builds side 2*d (pre: night &lt; 0 || night &lt; execDay)
+    /// and side 2*d+1 (post: night &lt; 0 || night &gt;= execDay), recomputes face/out-rate fields if
+    /// needed, evaluates profiles (stride 3, walking demon), optional guard_alt demon columns, and
+    /// requested scene crossings.
+    /// Returned flat buffer layout:
+    ///   [0 .. S*n*3 - 1]: side profiles (S = 2 * execDays.Length)
+    ///   [.. + S*gSubs*n]: guard demon columns per side
+    ///   [.. + Q*n*cStride]: scene crossings (cStride = hasCurse ? 3 : 2, Q = sceneQueries.Length / 3)
+    /// </summary>
+    public static double[] ComputeScionSplitsBatch(
+        int[] personHomes,
+        int[] personDeaths,
+        int[] demonEvents,
+        bool hasCurse,
+        int curseFrom,
+        int curseUntil,
+        double nwErr,
+        double goodOwnAlibiOut,
+        double stayHomeAlibiOut,
+        double faceShare,
+        int faceEnds,
+        double faceAfterEnd,
+        int innocentsMask,
+        int[] faceIdleByRole,
+        double[] baseCardReportErrs,
+        int[] cardMeta,
+        int[] cardNights,
+        int baseCardCount,
+        int summonCount,
+        int[] baseInts,
+        double[] baseDoubles,
+        bool delayedDemon,
+        int[] guardNights,
+        int[] guardTargets,
+        int[] execDays,
+        int[] sceneQueries)
+    {
+        int n = personHomes.Length;
+        int dCount = execDays.Length;
+        int sCount = dCount * 2;
+        int[][] guardEvs = BuildGuardEvents(demonEvents, delayedDemon, guardNights, guardTargets);
+        int gSubs = guardEvs.Length;
+        int qCount = sceneQueries.Length / 3;
+        int cStride = hasCurse ? 3 : 2;
+
+        int profLen = sCount * n * 3;
+        int guardBase = profLen;
+        int guardLen = sCount * gSubs * n;
+        int sceneBase = guardBase + guardLen;
+        int sceneLen = qCount * n * cStride;
+        double[] result = new double[profLen + guardLen + sceneLen];
+
+        bool needFaceCheck = faceShare > 0.0;
+        bool hasDynamicOutRate = false;
+        for (int c = 0; c < baseCardCount; c++)
+        {
+            if ((cardMeta[c] & 4) != 0)
+            {
+                hasDynamicOutRate = true;
+                break;
+            }
+        }
+
+        var keepBuf = new int[baseCardCount];
+        var sideBufs = new PackedCardsBuf[sCount];
+        for (int s = 0; s < sCount; s++)
+        {
+            int execDay = execDays[s >> 1];
+            bool isPre = (s & 1) == 0;
+            int k = 0;
+            bool removedFace = false;
+            bool removedRole = false;
+            for (int c = 0; c < baseCardCount; c++)
+            {
+                int ng = cardNights[c];
+                bool keep = ng < 0 || (isPre ? ng < execDay : ng >= execDay);
+                if (!keep)
+                {
+                    int meta = cardMeta[c];
+                    if (needFaceCheck && (meta & 1) != 0)
+                    {
+                        removedFace = true;
+                    }
+                    if (hasDynamicOutRate && (meta & 2) != 0)
+                    {
+                        removedRole = true;
+                    }
+                    continue;
+                }
+                if (baseInts[c * CardStride] == 0 && (baseInts[c * CardStride + 1] & (FlagHasRelaySource | FlagHasHearingWeight)) == 0)
+                {
+                    continue;
+                }
+                keepBuf[k++] = c;
+            }
+            int[] kept = new int[k];
+            Array.Copy(keepBuf, 0, kept, 0, k);
+            PackedCardsBuf sideBuf = FilterPackedCards(baseInts, baseDoubles, baseCardCount, summonCount, kept);
+            if (removedFace)
+            {
+                RecomputeFaceFields(sideBuf, personDeaths, faceShare, faceEnds, faceAfterEnd, innocentsMask, faceIdleByRole, nwErr, baseCardReportErrs, kept);
+            }
+            if (removedRole)
+            {
+                RecomputeOwnHomeOutRates(sideBuf, cardMeta, kept, goodOwnAlibiOut, stayHomeAlibiOut);
+            }
+            sideBufs[s] = sideBuf;
+
+            double[] prof = ProfilesCached(false, personHomes, personDeaths, demonEvents, hasCurse, curseFrom, curseUntil, sideBuf);
+            Array.Copy(prof, 0, result, s * n * 3, n * 3);
+
+            if (gSubs > 0)
+            {
+                int gOff = guardBase + s * gSubs * n;
+                for (int sub = 0; sub < gSubs; sub++)
+                {
+                    double[] gp = ProfilesCached(false, personHomes, personDeaths, guardEvs[sub], hasCurse, curseFrom, curseUntil, sideBuf);
+                    int colOff = gOff + sub * n;
+                    for (int p = 0; p < n; p++)
+                    {
+                        result[colOff + p] = gp[p * 3 + 2];
+                    }
+                }
+            }
+        }
+
+        for (int q = 0; q < qCount; q++)
+        {
+            int sideIdx = sceneQueries[q * 3];
+            int night = sceneQueries[q * 3 + 1];
+            int blk = sceneQueries[q * 3 + 2];
+            PackedCardsBuf sb = sideBufs[sideIdx];
+            double[] rawC = ComputeSceneCrossings(
+                night, blk, hasCurse, personHomes, personDeaths, demonEvents,
+                hasCurse, curseFrom, curseUntil, sb.Ints, sb.Doubles);
+            Array.Copy(rawC, 0, result, sceneBase + q * n * cStride, n * cStride);
+        }
+
+        return result;
     }
 }

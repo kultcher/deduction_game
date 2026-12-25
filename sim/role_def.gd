@@ -29,14 +29,18 @@ var tags: Array = []
 var status: String = "ready"
 var first_night: bool = false
 var night_walk: bool = false
+## Out only on some nights (the Sexton, on its toll night). Owning one night out then says nothing about
+## another; a gift that walks every night it can explains them all (BorrowedFace.routine_covers; Michael, Dec 22).
+var walks_some_nights: bool = false
 var day: bool = false
-## A day gift learned at the start of the night (the Augur; Michael, Dec 7): its reading and
+## A day gift learned at night (the Augur; Michael, Dec 7 and 23): its reading and
 ## evil's made-up one come with the night, not the evening.
 var learns_at_night: bool = false
 var minion: bool = false
 
 # Reading shape & solver metadata
-# Shapes: "GROUP_COUNT", "ROLE_AT_SITE", "PING", "ROLE_IN_GROUP", "SECRET_PAIR", "SOCIAL_PAIR", "NIGHT_ROUTE", "NIGHT_EVENT", "NONE"
+# Shapes: "GROUP_COUNT", "ROLE_AT_SITE", "PING", "ROLE_IN_GROUP", "SECRET_PAIR", "SOCIAL_PAIR", "NIGHT_ROUTE",
+# "NIGHT_SPOT" (Wakeman: one person seen out on a block, or not: data["block"], ["who"], ["out"]), "NIGHT_EVENT", "NONE"
 var shape: String = "NONE"
 var produces_readings: bool = false
 var marked_registers: bool = false
@@ -67,6 +71,7 @@ var role_target_pool: String = "good"
 
 # ROLE_AT_SITE shape parameters:
 # - site_mode: "group_count" (Dowser: crowd on a block; Hearthwitch: living lane neighbours)
+#              or "group_minion" (Diviner: whether any of a crowd is a Minion, data["yes"])
 #              or "hearth_relay" (Medium: visits a dead victim's hearth and relays one item)
 # - site_group_key: "group" (Dowser) or "nbrs" (Hearthwitch)
 var site_mode: String = "group_count"
@@ -165,6 +170,8 @@ func implicated(d: Dictionary) -> Array:
 		"ROLE_AT_SITE":
 			if site_mode == "group_count":
 				return group_of(d) if d.get("count", 0) > 0 else []
+			if site_mode == "group_minion":
+				return group_of(d) if d.get("yes", false) else []
 		"ROLE_IN_GROUP":
 			if role_target_pool in ["minion", "demon"]:
 				return _role_group_list(d)
@@ -190,6 +197,9 @@ func clears(d: Dictionary) -> Array:
 		"ROLE_AT_SITE":
 			if site_mode == "group_count":
 				return group_of(d) if d.get("count", 0) == 0 else []
+			# Of being a Minion only: any of them may still be the Demon (Michael, Dec 24).
+			if site_mode == "group_minion":
+				return [] if d.get("yes", false) else group_of(d)
 		"ROLE_IN_GROUP":
 			if role_target_pool == "good":
 				return _role_group_list(d)
@@ -203,6 +213,12 @@ func clears(d: Dictionary) -> Array:
 ## One-line summary for the case board and logs.
 func short_text(_d: Dictionary, src: String, _nm: Callable) -> String:
 	return "%s %s reading" % [src, display_name]
+
+
+## A reading's wording when someone other than its reader passes it on, still in the first person.
+## A role whose readings are kept in the reader's own voice gives the plain wording here.
+func retold_text(_w, e: Dictionary) -> String:
+	return str(e.get("text", ""))
 
 
 # ---------------------------------------------------------------- belief & social weights (mind.gd)
@@ -330,6 +346,14 @@ func run_day_gift(_w, _holder, _mind, _evil) -> void:
 ## killing them for it (`Evil._public_threat`; Michael, Nov 20). First-night gifts are
 ## handled there; the Chronicler and Executor override this.
 func kill_claim_spent(_w, _n) -> bool:
+	return false
+
+
+## The same, as the town can tell it from the public record alone on night `night`: only rules
+## anyone knows, never the holder's private state (Codex on #1012). The judge's spared-suspicion
+## reading uses it (Evil.public_claim_value). The Chronicler overrides it; the Executor's spend
+## turns on its private assignment, so the town can't tell, and it stays false.
+func public_claim_spent(_night: int) -> bool:
 	return false
 
 

@@ -26,12 +26,16 @@ const WorldDomain = preload("res://workshop/world_domain.gd")
 
 static func clear_all() -> void:
 	CaseEval._valid_cache.clear()
+	CaseEval._chance_content_cache.clear()
 	CaseEval._index_cache.clear()
 	CaseEval._premise_cache.clear()
 	CaseEval._compiled.clear()
 	CaseEval._cc_handles.clear()
 	CaseEval._cc_handles_epoch = -1
+	CaseEval._cc_movement_epoch = -1
 	CaseEval._cc_generation += 1
+	CaseEval.shortcut_mismatches = 0
+	CaseEval.batch_swaps = {"batched": 0, "routed_out": 0, "with_route_reports": 0}
 	CaseEval._coarse_cache.clear()
 	CaseEval._own_cache.clear()
 	CaseEval._own_checked_cache.clear()
@@ -54,6 +58,10 @@ static func clear_all() -> void:
 	LiveActivity._mru_handle = -1
 	LiveActivity._mru_norm = 0
 	LiveActivity._mru_epoch = -1
+	LiveActivity._factor_clear_pending = false
+	LiveActivity._contests_result_cache.clear()
+	LiveActivity._log_good_cache.clear()
+	LiveActivity._core_cache.clear()
 	LiveActivity._env_cache.clear()
 	ReadingChallenges.cache.clear()
 	ReadingChallenges.fraction_cache.clear()

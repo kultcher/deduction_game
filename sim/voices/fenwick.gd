@@ -72,8 +72,10 @@ const LINES = {
 	"support_exonerate_recall": "Cast your minds back, my friends, to what my gift told me: {reading}.",
 	"support_doubt_for": "I've known {target} an age, and in every tale I could tell of them, they would never stoop to this... would they?",
 	"vote_yes_doubtful_friend": "Of all the endings I'd have written for you, {nominee}, this was never one. Forgive me.",
+	"vote_yes_swing_close": "I voted to hang {nominee}, though by a whisker: {reason}.",   # Michael, Dec 18
+	"vote_yes_close": "Aye, though for me the tale nearly turned the other way!",   # Michael, Dec 18
 	"call_on_share": "Since you ask, a chapter I've not yet read aloud:",
-	"call_on_nothing": "The tale is told in full, my friend; there are no pages left.",
+	"call_on_nothing": "That's all the tale I'm willing to tell, my friend. There'll be no encore.",
 	"withheld_defer_friend": "There's more, but it touches a dear friend, and I'll not misread the scene. Let me be sure.",
 	"withheld_defer_burden": "It isn't mine alone to tell. Some stories belong to others.",
 	"withheld_defer_distrust": "I'll tell it when the moment's right, {asker}, not on your cue.",
@@ -96,6 +98,7 @@ const LINES = {
 	"defence_reveal": "If I was abroad beneath the moon, it is because I am the {role}! That was my work!",
 	"defence_lying": "Then {source} is spinning a darker tale than I ever did! They are lying—ask yourselves why!",
 	"defence_lying_alone": "{source} is spinning a darker tale than I ever did! They are lying; ask yourselves why!",
+	"defence_lying_night": "{source}'s tale of {when} is pure invention! I was at home that night. Now, why would they cast me in it?",   # Michael, Dec 22
 	"press_witness_lying": "Saw me? {witness}? A lie, plain and simple!",
 	"defence_lied": "Our late {source} spun a false tale, alas! They lied!",
 	"doubt_own_gift": "Alas, my readings ring false, like a ballad sung off-key! I fear some foul hand has turned my gift.",
@@ -107,6 +110,7 @@ const LINES = {
 	"defence_misled": "Even the finest instrument can be knocked out of tune—{source}'s gift could have been turned!",
 	"defence_true_sighting": "{source} tells it true: I did tread the boards that night! Hear my side of the scene.",
 	"defence_desperation": "I have no grand speech left in me, neighbors: I don't know what's going on, but I know I'm not evil.",
+	"defence_framed": "This is evil's plot, friends, and I'm its chosen villain. Don't play the part it's written for you!",   # Michael, Dec 22
 	"offer_thanks": "A guardian at the gate! Most generous, my friend—I shall sleep like a king.",
 	"distrust_action": "Forgive the chill in the air, my friend, but I don't trust you. {action}",
 	"distrust_outsider": "You're an outsider with a mysterious past, and I'm not sure I can trust you yet.",
@@ -176,7 +180,7 @@ const LINES = {
 	"nomination_no_reasons": "Call it a storyteller's hunch if you must, neighbors, yet I do not trust {target}!",
 	"nomination_recap": "Recall the clues already on our stage: {recap}.",
 	"nomination_held_reason": "And I hold one twist more that isn't ripe for the telling yet!",
-	"night_saw_nobody": "Nary a soul stirred upon that stage!",
+	"night_saw_nobody": "Nary a soul did I spy upon that stage!",
 	"night_sightings_refuse": "Who else graced the dark must stay unsaid for now!",
 	"day_sightings_refuse": "A gentleman doesn't play town crier on his neighbors' strolls!",
 	"day_saw_nobody": "crossed paths with nobody of note.",
@@ -187,13 +191,18 @@ const LINES = {
 	"chime_partly": "A fine tale, though I've my doubts!",
 	"chime_unconvinced": "A pretty tale, and no more!",
 	"chime_other": "Pretty tale! I'd cast {name} instead.",
+	"chime_no_hang": "A true tale, but no gallows!",   # Michael, Dec 22
+	"chime_would_hang": "A shaky tale, but the gallows all the same!",   # Michael, Dec 22
 	"augur_reading_hot": "Hot, friends! In the {phase} of {day}, at {building}, the Demon shared the very stage with me!",
 	"augur_reading_warm": "Warm! In the {phase} of {day}, at {building}, evil lurked just off stage.",
 	"augur_reading_cold": "Cold. In the {phase} of {day}, at {building}, no villain set foot in my scene.",
 	"day_only_here": "Only the good company you see right before you!",
+	"day_you_were_there": "And who should be there beside me but you! Was my company so dull?",   # Michael, Dec 22
 	"duty_warden": "Standing sentinel at {target}'s door beneath the stars!",
 	"duty_nightwatch": "Keeping faithful watch over {block}!",
 	"nightwatch_withhold": "You have the stage I watched; the players I saw upon it must wait!",
+	"duty_wakeman": "Keeping the wake upon {block}, a lone figure in the dark!",
+	"wakeman_withhold": "The stage I'll grant you! The name I carried off it must wait for a later act.",
 	"duty_lamplighter": "Tending the lamps from lane to lane to hold back the dark!",
 	"duty_medium_hearth": "Keeping solemn company at {target}'s cold hearth, communing with the departed.",
 	"duty_medium_plain": "Keeping solemn company with the departed, as my gift asks.",
@@ -215,6 +224,11 @@ const LINES = {
 	"present_accept_solid": "Every thread ties off cleanly! A watertight third act; I'm wholly convinced.",
 	"present_accept_open": "Your telling fits the facts on stage and changes how I see {target}, even if a rival twist could still lurk in the wings.",
 	"present_partial": "A persuasive sketch on {target}! It moves me partway, though the finale still wants firmer proof.",
+	"present_partial_short": "You've given me pause about {target}! Though not, as yet, cause to send them to the gallows.",   # Michael, Dec 15
+	"present_partial_near": "So very nearly persuaded! One more scene, and I'd vote against {target}.",   # Michael, Dec 15
+	"present_partial_far": "It stirs me a little, but the curtain's a long way yet from falling on {target}.",   # Michael, Dec 15
+	"present_accept_no_hang": "A persuasive tale, and I'm persuaded! But not so far as to hang {target}.",   # Michael, Dec 22
+	"present_reject_would_hang": "I've heard better tales, friend. No matter: I already mean to see {target} hang!",   # Michael, Dec 22
 	"present_unmoved": "A neat bit of staging, yet those accounts don't shift my view of {target}.",
 	"present_already": "You're preaching to the converted on {target}; I'd already written them into that very part!",
 	"present_alt_accept": "Mind you, {demon} could still be our Demon with {accomplice} playing accomplice, yet your case rings true enough to change how I see {target}!",
@@ -223,8 +237,13 @@ const LINES = {
 	"present_alt_accept_solo": "Mind you, {demon} could still be our Demon, yet your case rings true enough to change how I see {target}!",
 	"present_alt_partial_solo": "You've moved me a touch on {target}, though I still cast {demon} as the likelier Demon.",
 	"present_alt_reject_solo": "For my coin, I still suspect {demon} is the Demon of this piece!",
+	# A defence case that doesn't fully persuade (Michael, Dec 21; playtest 35941, B1).
+	"present_defend_partial": "You've softened my view of {target} a touch, though I'm not ready to cast them as good.",
+	"present_defend_reject": "A fine defence, yet it doesn't clear {target} in my eyes.",
+	"present_defend_open": "A plausible reading, but not the only one; I won't clear {target} on this alone.",
 	"present_alt_marked": "All the more if {marked} is our unwitting Marked soul!",
 	"present_points_elsewhere": "Far from pinning {target}, those clues swing the spotlight straight toward {rival}!",
+	"present_points_elsewhere_clear": "Far from clearing {target}, those clues swing the spotlight straight toward {rival}!",
 	"present_weighs_against": "Alas, those clues point away from that conclusion on {target}!",
 	"present_conflict_weighing": "Those tales collide head-on, so I'm weighing which narrator has led us astray.",
 	"present_conditional": "The finale only lands if we grant the extra leaps you've written in!",
@@ -234,8 +253,19 @@ const LINES = {
 	"present_partial_attention": "I confess I didn't weave every side-thread of your tale together at once.",
 	"present_false_self": "Me, the villain of the piece?! Madness! I know my own part firsthand.",
 	"present_false_known": "Alas, your script collides with something I know for certain myself.",
+	"present_self_unsure": "A curious part to cast me in. I don't know the role, but I can't swear I'm not playing it.",
 	"present_circumstantial_only": "Oh, a broken alibi raises an eyebrow alright, though skulking in the wings isn't proof of a dark pact by itself!",
 	"present_move_trace_lean": "The footfalls tilt the story neatly toward your telling, persuasive if not final proof!",
+	# What moved them, after their answer to a case: approved by Michael, Dec 23.
+	"reason_cards": "The turn in the tale, for me, is {cause}.",
+	"reason_two": "The turn in the tale is {cause}, with {second} hard on its heels.",
+	"reason_beside_own": "You see, I came to your tale already knowing something, and the two belong together.",
+	"reason_together": "No single scene does it, my friend. It's the whole tale, told at once.",
+	"reason_cards_against": "Ah, but {cause} turns the tale the other way for me.",
+	"reason_two_against": "Ah, but {cause} and {second}, side by side, turn the tale the other way for me.",
+	"reason_beside_own_against": "You see, I came to your tale already knowing something, and beside that it turns the other way.",
+	"reason_together_against": "Ah, but tell it all in one breath and your tale turns the other way!",
+	"reason_movement_against": "Consider who went where, my friend. It turns the tale the other way.",
 	"present_seen_elsewhere": "Mind you, {subject}'s cameo elsewhere {when} argues strongly against them striking the blow!",
 	"present_role_fit": "{subject}'s wanderings suit a {role}'s part nicely, though costume alone isn't proof!",
 	"present_repeat_meeting": "I caught that monologue at the meeting! My review stands unchanged.",
@@ -291,7 +321,7 @@ const LINES = {
 	"role_query_reading": "Their report was that {reading}.",
 	"role_already_claimed": "Ah, no, my friend! Remember my part: I am the {role}!",
 	"role_already_claimed_none": "Alas, no!",
-	"defence_red_herring": "Alas, every Seer suffers one tragic blind spot, and {source}'s visions keep snagging on innocent me! Look instead at my co-stars in those pings!",
+	"defence_red_herring": "Alas, every Seer suffers one tragic blind spot, and {source}'s visions keep snagging on innocent me! I am the Red Herring of this tale!",   # one lane, the Red Herring (Michael, Dec 21; playtest 73956)
 	"warden_doors_report": "Each night I station my watch before a single door: {doors}.",
 	"warden_saves_claim": "Dawn broke bloodless when I guarded {saves}! I am certain the Demon came prowling and my vigil turned the beast away!",
 	"meeting_relay_reading": "Hark, neighbors, a dispatch reached me from our {role}: {reading}!",
@@ -302,7 +332,6 @@ const LINES = {
 	"meeting_note_anon": "Rumour has it {a} and {b} shared a scene at {place}, {when}.",
 	"role_query_heard_tier0": "A {role}? I've heard tell of one, but that's not my line to speak.",
 	"role_query_source_only": "Between us, {who} plays the {role}. What it's shown them, the script doesn't say.",
-	"role_query_not_me_leadin": "Alas, the {role} is not my part to play.",
 	"defence_pair_other": "{source}'s vision cast two players in shadow! Since I play on the side of the angels, look squarely at {other}!",
 	"defence_group_named": "{source}'s reading threw a shadow across a few of us! As I'm on the side of the angels, look squarely at {others}!",
 	"defence_group_others": "{source}'s reading threw a shadow across half the street! As I'm on the side of the angels, go hunting among the rest!",
@@ -337,14 +366,14 @@ const LINES = {
 	"anger_accused_my_friend": "You accused {subject} before the whole town. They're dear to me, my friend.",
 	"anger_backed_hanging": "You backed hanging {subject}. I didn't want that ending.",
 	# Burdens (Michael, Nov 21): held for the Burdens build. The Ill-Omened warnings wait on his redraft.
-	"burden_marked_since_birth": "Ah, a familiar plot! I've carried the mark since birth, my friend; gifts read me wrong. That's all {reader} saw.",
+	"burden_marked_since_birth": "Ah, a familiar plot! I've been Marked since birth, my friend; gifts read me wrong. That's all {reader} saw.",
 	"burden_marked_counterclaim": "{claimant}, Marked? Miscast! The mark is mine, and the part has only one player.",
 	"burden_marked_private": "Between us and the wings, my friend: I'm Marked. If a gift ever names me evil, that's why.",
 	"burden_marked_public": "Hear me, good people! I'm Marked. A gift may read me as evil; it would be wrong.",
-	"burden_unrequited_reveal": "If you must have the scene: I went to {beloved}'s door. I care for them. They don't know.",
+	"burden_unrequited_reveal": "If you must have the scene: I went to {beloved}'s door. An Unrequited love, my friend. They don't know.",
 	"burden_unrequited_defend": "{beloved}, the villain? I can't believe it. You'll need a stronger script than that.",
-	"burden_unrequited_spell_breaks": "I've played {beloved}'s champion long enough. I can't any more.",
-	"burden_unrequited_grave": "I went to {beloved}'s grave. I cared for them, and they never knew.",
+	"burden_unrequited_spell_breaks": "I've played {beloved}'s champion long enough, an Unrequited role. I can't any more.",
+	"burden_unrequited_grave": "I went to {beloved}'s grave. An Unrequited love, and they never knew.",
 	"burden_ill_omened_counterclaim": "{claimant} is lying! I'm the Ill-Omened, and there's only one such part.",
 	"burden_denial": "Me, {burden}? Miscast, my friend! Whoever told you that is wrong.",
 	"burden_double_claim": "{a} and {b} both play {burden}? There's only one such part; one of them is lying.",
@@ -365,12 +394,15 @@ const LINES = {
 	# A good night-walker seen off its gift's walk (Michael, Nov 29).
 	"defence_reveal_where": "But {seen}, {when}? Never! My gift led me to {block}.",
 	# The real Unrequited, when another claims its burden (Michael, Nov 29).
-	"burden_unrequited_counterclaim": "{claimant} plays a part that isn't theirs! The unrequited heart is mine, friends: I have long adored {beloved}, and they've never guessed!",
+	"burden_unrequited_counterclaim": "{claimant} plays a part that isn't theirs! The Unrequited heart is mine, friends: I have long adored {beloved}, and they've never guessed!",
 	# Thanks for a ward, at the meeting after it (Michael, Nov 29).
 	"ward_thanks": "Friends, I must thank the Demonologist, who warded my door last night!",
 	"ward_thanks_quiet": "And happily, the Demon never took the stage at my door.",
 	"ward_thanks_other_victim": "But it did nothing for poor {name}, and there's no fine way to say that.",
 	"sighting_borrowed_face": "And yet {name} is proven good! So who was playing the part of {name} that night?",
+	"own_face_watch": "I kept watch on {block} {when}, and there upon the stage walked... myself! A Changeling is playing me!",   # Michael, Dec 22
+	"own_face_seen": "On {block} {when}, I saw a figure with a most familiar face: mine! A Changeling, playing me!",   # Michael, Dec 22
+	"own_face_answer": "The figure on {block} {when} was my understudy, a Changeling in my face! I watched the performance myself!",   # Michael, Dec 22
 	"ward_thanks_attacked": "And what timing! The Demon came for me, and but for that ward, this would be my final bow.",
 	# A Lookout on someone they suspect (Michael, Nov 29; approved). Slots: {name} the suspect, {block} their home block.
 	"lookout_offer_suspect": "Then train your eyes on {name}, friend! See if they creep from {block} tonight!",
@@ -384,4 +416,72 @@ const LINES = {
 	"rebut_lied_about_me_unsure": ["{liar} tells a story I don't recognise. I was home on {night}.", "Whoever {liar} saw, it wasn't me. Home on {night}, I swear it."],
 	"rebut_lied_about_me_private": ["So that's the story {liar} is telling. It's false. I was home on {night}.", "Not even I'd embroider that far. I was home on {night}, and {liar} knows it."],
 	"rebut_lied_about_me_private_unsure": ["I can't think why {liar} would say it. I was home on {night}.", "A mistake, perhaps. But it wasn't me. I was home on {night}."],
+	"confront_bluff_marked": ["A confession, then! {reader} reads true: I bear the Mark. A good man with a bad shadow, my friends."],   # Michael, Dec 12
+	"confront_reader_lying": ["{reader} is spinning you a tale, my friend, and a poor one."],
+	"confront_reader_lying_to_town": ["{reader} is spinning you all a tale, my friends, and a poor one."],   # Michael, Dec 23
+	"confront_gift_turned": ["{reader} believes every word, I'm sure. Their gift has simply been turned."],
+	"confront_suggest_confessor": ["Seen out on {night}? Then you saw the Confessor's handiwork, not mine."],
+	"confront_suggest_changeling": ["It wasn't me on {block} on {night}. Might someone have worn my face like a costume?"],   # Michael, Dec 22
+	"suggest_changeling_public": "On {block} on {night}? I was at home, friends! Might some Changeling have been playing my part?",   # Michael, Dec 22
+	"suggest_changeling_public_again": "My lines haven't changed, friends: on {night} I was at home! Perhaps a Changeling took my part on {block}?",   # Michael, Dec 23
+	# Backing a reason the town has already heard, at a nomination (Michael, Dec 23): agreement, nothing new.
+	"back_reading_against": "I'm with {reader} on this one! That reading casts {target} in a poor light.",
+	"back_sighting_against": "{witness} told us {target} was abroad on {night}, friends, and I believe the tale!",
+	"back_contradiction_against": "There's a hole in the plot of {target}'s tale, friends, and it's already been pointed out!",
+	"back_reading_for": "Remember {reader}'s reading, friends! I believe it, and it flatters {target}.",
+	"back_home_for": "By {witness}'s account, {target} never made an entrance on {night}! I believe it, friends.",
+	"confront_deny": ["No, my friend. Whatever {reader} says about {night}, it never happened."],
+	"confront_deny_to_town": ["No, my friends. Whatever {reader} says about {night}, there's no truth in it."],   # Michael, Dec 23
+	"confront_deny_plain": ["A false reading, my friends! I'm no villain."],   # Michael, Dec 12
+	"rebut_reading_demon_death": ["{liar}'s reading cast me alongside {dead}, and the Demon took {dead}. So the finger swings to me, and it's a false one."],   # Michael, Dec 12
+	"rebut_reading_demon_death_unsure": ["The Demon took {dead}, a tragedy. I can't untangle {liar}'s reading, but I'm not the villain of it."],
+	"rebut_reading_cleared": ["{liar}'s reading cast me with {cleared}, and {cleared} is proven good. That leaves me holding the part, and it's a false one."],
+	"rebut_reading_cleared_unsure": ["{cleared}'s proven good. I'm not the evil one either, my friends."],
+	"rebut_seen_elsewhere": ["A curious tale from {liar}: {subject} by {claim_block} on {night}! Only I saw {subject} at {seen_block} that very night."],   # Michael, Dec 12
+	"rebut_seen_elsewhere_unsure": ["{liar} says {claim_block}. I'd have sworn on my best hat I saw {subject} at {seen_block}."],
+	"rebut_seen_out": ["{liar} has {subject} snug at home on {night}. But I saw {subject} abroad at {seen_block}, my friends!"],   # Michael, Dec 12
+	"rebut_seen_out_unsure": ["Unless my eyes deceive me, and they rarely do, {subject} was out at {seen_block} on {night}."],
+	"nominate_withheld_revenant": ["I'd cast {want} as our villain, but they could be the Revenant, and their hanging would turn one of us. A tragic finale I won't stage!"],   # Michael, Dec 15
+	"question_suspect": "Now then. You've been watching this town like a hawk. Surely you've a favourite villain by now. Who is it?",   # NPC questions (Michael, Dec 17)
+	"question_sure_good": "Tell me, is there anyone here you'd swear by? A fellow likes to know his friends before the tale turns dark.",
+	"question_claim": "{target} would have us believe they're the {role}. Do you buy it?",
+	"question_claim_pair": "Here's a pretty puzzle: {target} and {other} both claim the {role}. Which has the true tale, would you say?",
+	"question_vote": "Suppose {target} is put up tonight. Would you vote to hang them?",
+	"question_seen": "You kept watch last night, didn't you? Come on, then. Did anyone stir?",
+	"question_declined": "Ah, saving the best part for later. I respect that.",
+	"question_reply_agree": "Ha! Great minds. I'd thought the very same of {target}.",
+	"question_reply_contradict": "{target}? Now that's a twist I can't follow.",
+	"question_reply_neutral": "Hm! I'll mull that over.",
+	"question_reply_named_me": "Me? You wound me! You can't mean it.",
+	"question_reply_named_me_good": "Me? Well! That's a kindness I shan't forget.",
+	"question_reply_vote_yes": "Splendid. I'll hold you to it.",
+	"question_reply_vote_no": "Ah. You'd want a better story than mine, then.",
+	"question_reply_unsure": "No, nor I. The ending's not written yet.",
+	"ask_about_hanged": "Ah, {subject}. The rope had the last word there.",   # Taking stock (Michael, Dec 17)
+	"stock_evil_sure": "{subject}? One of them, mark my words. I'm near certain of it.",
+	"stock_evil": "If you want my reading of the tale, {subject} was one of them.",
+	"stock_unsure": "{subject}'s part in the story is one I still can't read.",
+	"stock_good": "I fear {subject} was innocent. Not every tale ends as it should.",
+	"stock_good_sure": "{subject} was innocent, I'm near certain. That's a chapter none of us should be proud of.",
+	"question_stock_latest": "So, {target} and the rope. Did we get that chapter right, do you think?",
+	"question_stock": "Now, {target}, whom we hanged: villain of the piece, or not?",
+	"question_count": "Tell me, by your count, how many of the villains have we hanged?",
+	"stock_count": "Tally it up and you get {count} of the {total} evil on the gallows, by my count.",
+	"stock_count_range": "By my count, the gallows has had {count} of the {total} evil. Perhaps {most}, if the tale's kind.",
+	"stock_count_none": "By my count, the gallows hasn't had one of the {total} evil yet. Not a happy chapter.",
+	"stock_meaning_full": "If that's so, every villain in the piece is still on the stage.",
+	"stock_meaning_thinned": "If I'm right, the Demon's cast of Minions has thinned.",
+	"stock_meaning_alone": "If I'm right, the Demon may be playing alone now. The last act, perhaps.",
+	"question_reply_count_agree": "Ha! That's my tally exactly.",
+	"question_reply_count_contradict": "Is it? My tally says {count}.",
+	"stock_room_evil": "One of the villains, mark my words!",
+	"stock_room_unsure": "That chapter's still unwritten!",
+	"stock_room_good": "Innocent! A tragedy, friends.",
+	"meeting_accuse_player_word": "Look closely at {target}, my friends! The Demonologist whispered as much to me, in private.",
+	"support_player_word_for": "Hear this, friends! The Demonologist told me, in private, that {target} is good!",
+	"support_player_word_against": "A twist, friends! The Demonologist told me in private that they suspect {target}!",
+	"question_held_to_word": "Ha! That's not the tune you sang before!",
+	"answer_evidence_backs": "And there's a tale behind it!",
+	"answer_evidence_against": "And yet, a twist you ought to hear!",
+	"meeting_relay_contest": "Ah, but the tale {dead} told me ran otherwise! {Pronoun} swore to me that {reading}.",   # Michael, Dec 21
 }

@@ -1,5 +1,8 @@
 extends SceneTree
+
+const GameScript = preload("res://game/game.gd")
 const MainActions = preload("res://ui/main_actions.gd")
+const FreeTag = preload("res://ui/free_tag.gd")
 const C = preload("res://sim/content.gd")
 const Mind = preload("res://sim/mind.gd")
 const PuppetPortrait = preload("res://ui/puppet_portrait.gd")
@@ -26,6 +29,13 @@ func _run() -> void:
 	scene._new_case()
 	scene.roles_win.hide()
 	await process_frame
+	# The speaker's name: centred, in the header face, over a short gold rule; no rule when
+	# there's no name, as for an approach's opening line (Michael, Dec 19).
+	var cv0 = scene.conversation_view
+	cv0.begin("greta", "Greta")
+	_check(cv0.speaker.horizontal_alignment == HORIZONTAL_ALIGNMENT_CENTER and cv0.speaker.get_theme_font("font") == preload("res://ui/theme.gd").headline_font() and cv0.name_rule.visible, "the name is centred in the header face, with its rule")
+	cv0.show_item("", null, "Someone wants a word.")
+	_check(not cv0.name_rule.visible, "no rule under an empty name")
 	# Every playable townsperson resolves to their own large portrait.
 	for cast_member in C.CAST:
 		var id: String = cast_member.id
@@ -38,6 +48,12 @@ func _run() -> void:
 			texture = scene.conversation_view._expression_texture(id, "neutral")
 		_check(texture != null and texture.get_size() == Vector2(1024, 1536), "line 21")
 		_check(texture == scene.conversation_view._expression_texture(id, "neutral"), "line 22")
+		# The portrait stands on the bottom edge, flush with the window below (Michael, Dec 19).
+		var v = scene.conversation_view
+		var pr: Rect2 = v.portrait.get_rect()
+		var shown: Texture2D = v.portrait.texture
+		var art_h: float = shown.get_size().y * minf(pr.size.x / shown.get_size().x, (v.size.y * (1.0 - v.PORTRAIT_FRAME[1])) / shown.get_size().y)
+		_check(v.size.y <= 0.0 or (is_equal_approx(pr.end.y, v.size.y) and absf(pr.size.y - art_h) < 1.0), "%s's portrait fills its box and stands on the bottom edge (%s in %s)" % [id, str(pr), str(v.size)])
 		for expression in ["warm", "harsh", "concerned", "sorrowful"]:
 			var variant: Texture2D = scene.conversation_view._expression_texture(id, expression)
 			_check(variant == texture, "line 25 (expression switching disconnected)")
@@ -67,9 +83,26 @@ func _run() -> void:
 	_check(choice_buttons.size() >= 2, "line 49")
 	for button in choice_buttons:
 		_check(button.size.y < 100, "line 51")
+	# An NPC's question hides the conversation's other options until it's answered or declined
+	# (playtest 73956; Michael, Dec 21). The request is set by hand for the UI check, in the shape
+	# game/game_questions.gd gives a "vote" question.
+	var other = g.w.living().filter(func(x): return x != n)[0]
+	g.pending_request = {"kind": "question", "q": "vote", "answers": "yesno", "target": other.id}
+	MainActions.refresh(scene)
+	await process_frame
+	var q_labels: Array = choice_view.controls.get_children().filter(func(c): return c is Button and c.visible).map(func(c): return c.text)
+	_check(q_labels.size() == 4 and q_labels.back() == "I'd rather not say", "an open question shows only its answers and decline (%s)" % str(q_labels))
+	# Each answer carries the "free" tag and its tooltip, not "(free)" in the label (Michael,
+	# Dec 21; playtest 35941, U8).
+	var q_buttons: Array = choice_view.controls.get_children().filter(func(c): return c is Button and c.visible)
+	_check(q_buttons.all(func(b): return FreeTag.tagged(b) and b.tooltip_text == FreeTag.TIP), "every answer carries the free tag and its tooltip")
+	_check(q_buttons.all(func(b): return b.get_node(FreeTag.NAME).get_global_rect().position.x >= b.get_global_rect().position.x + b.get_theme_font("font").get_string_size(b.text, HORIZONTAL_ALIGNMENT_LEFT, -1, b.get_theme_font_size("font_size")).x), "and the tag sits clear of the words")
+	_check(not q_labels.any(func(t): return t.begins_with("Leave") or t.begins_with("Offer") or t.begins_with("Present")), "no Leave, Offer or Present while the question is open")
+	_check(not choice_view.action_hint.visible, "no 'anything else counts as no' hint under a question")
 	g.pending_request = {}
 	MainActions.refresh(scene)
 	_check(not choice_view.action_hint.visible, "line 54")
+	_check(choice_view.controls.get_children().any(func(c): return c is Button and c.visible and c.text == "Leave"), "the other options come back once it's answered")
 	var view = scene.conversation_view
 	var neutral: Texture2D = view.portrait.texture
 	# Expression switching is temporarily disconnected (Michael, Dec 8): cues arrive, but
@@ -99,6 +132,52 @@ func _run() -> void:
 	_check(view.speech.visible_characters == 0 and view.reveal_hint.visible, "line 82")
 	view._process(10.0)
 	_check(view.speech.visible_characters == view.reveal_total and not view.reveal_hint.visible, "line 84")
+	# The card a line files sits on the paper's corner once the line is all shown (Michael, Dec 20,
+	# option A). The card is a real one from the deal's board; the game emits {"k": "card"} beside
+	# the line that filed it (GameBoard._facts), which this pairs by hand.
+	var real: Dictionary = g.board.filter(func(c): return c.get("kind", "") != "deduction")[0]
+	view.consume([{"k": "speech", "speaker": n.id, "text": "That I will tell you, and no more."}, {"k": "card", "n": int(real.n)}])
+	_check(not view.card_tag.visible, "the card waits while the line is revealed")
+	view._process(10.0)
+	_check(view.card_tag.visible and view.card_tag.find_child("Number", true, false).text == "#%d" % int(real.n), "then shows on the paper with its number (#%d)" % int(real.n))
+	_check(view.card_tag.find_child("Kind", true, false).text != "" and view.card_tag.tooltip_text.contains(str(real.get("text", "")).left(12)), "its kind, and the card's own line as its tooltip")
+	_check(view.card_tag.get_node("Sheet0").visible and not view.card_tag.get_node("Sheet1").visible, "one card, no fan")
+	view.consume([{"k": "speech", "speaker": n.id, "text": "Nothing more."}])
+	view.reveal_all()
+	_check(not view.card_tag.visible, "a line that files nothing shows no card")
+	# Codex on #1160: an item page (a trace, the records) after a line that filed a card shows none.
+	view.consume([{"k": "speech", "speaker": n.id, "text": "Take this."}, {"k": "card", "n": int(real.n)}])
+	view.reveal_all()
+	view.show_item("Records", null, "The parish records.")
+	view.reveal_all()
+	_check(not view.card_tag.visible, "an item page doesn't carry the last line's card")
+	view.begin(n.id, n.name)   # back to the conversation
+	# Playtest 35941 (U11): accepting an approach moved the player, and the sightings filed on
+	# arriving joined the speaker's row. Only cards right after their own line are theirs.
+	var other_card: Dictionary = g.board.filter(func(c): return c.get("kind", "") != "deduction")[-1]
+	view.consume([{"k": "speech", "speaker": n.id, "text": "Walk with me."}, {"k": "card", "n": int(real.n)},
+		{"k": "narration", "text": "You arrive at the Drowned Lamb."}, {"k": "card", "n": int(other_card.n)}])
+	view.reveal_all()
+	_check(view.card_tag.visible and view.card_tag.find_child("Number", true, false).text == "#%d" % int(real.n) and not view.card_tag.get_node("Sheet1").visible,
+		"a card filed after something else happened isn't pulled into the speaker's row")
+	view.consume([{"k": "narration", "text": "You arrive at the Drowned Lamb."}, {"k": "card", "n": int(other_card.n)}, {"k": "speech", "speaker": n.id, "text": "Here we are."}])
+	view.reveal_all()
+	_check(not view.card_tag.visible, "nor one filed before they spoke")
+	# Playtest 58715 (Michael, Dec 20): the burden's word sits inside the line itself, styled as the
+	# burden, not in a tag beside it. Every voice's Unrequited and Marked lines say it.
+	var Voices = load("res://sim/dialogue_voices.gd")
+	var lacking: Array = []
+	for vid in Voices.VOICES:
+		for key in ["burden_unrequited_reveal", "burden_unrequited_grave", "burden_unrequited_spell_breaks", "burden_unrequited_counterclaim"]:
+			if not "Unrequited" in str(Voices.VOICES[vid].get(key, "Unrequited")):
+				lacking.append("%s/%s" % [vid, key])
+		for key in ["burden_marked_since_birth", "burden_marked_counterclaim", "burden_marked_private", "burden_marked_public"]:
+			if not "Marked" in str(Voices.VOICES[vid].get(key, "Marked")):
+				lacking.append("%s/%s" % [vid, key])
+	_check(lacking.is_empty(), "every voice's Unrequited and Marked line names the burden (%s)" % str(lacking))
+	var mark_from: int = g.events.size()
+	g._line({"speaker": n.id, "name": n.name, "text": "My love for them is Unrequited.", "statement": "x", "burden": "unrequited"})
+	_check(GameScript.render(g.events.slice(mark_from)) == "%s: \"My love for them is Unrequited.\"" % n.name, "and the log adds no tag beside it")
 	view.begin(n.id, n.name)
 	# Curated cues follow spoken delivery, including through the real event boundary.
 	var speaker_data = {"id": "isolde", "name": "Isolde"}
@@ -115,18 +194,20 @@ func _run() -> void:
 	_check(g.events.size() == 1 and g.events[0].get("expression") == "concerned", "line 98")
 	view.begin("isolde", "Isolde")
 	view.consume(g.events)
-	_check(view.portrait.texture == view._expression_texture("isolde", "neutral"), "line 101")
+	# Her puppet, or her neutral portrait without one; expression cues leave either alone.
+	var isolde: Texture2D = view.portrait.texture
+	_check(isolde is ViewportTexture or isolde == view._expression_texture("isolde", "neutral"), "line 101")
 	view.consume([{"k": "speech", "speaker": "isolde", "text": "Thank you.", "expression": "warm", "expression_strength": 1},
 		{"k": "speech", "speaker": "isolde", "text": "I'm frightened.", "expression": "concerned", "expression_strength": 2},
 		{"k": "speech", "speaker": "bart", "text": "Other speaker", "expression": "harsh", "expression_strength": 9}])
-	_check(view.portrait.texture == view._expression_texture("isolde", "neutral"), "line 105")
+	_check(view.portrait.texture == isolde, "line 105")
 	view.consume([{"k": "speech", "speaker": "isolde", "text": "I was afraid.", "expression": "concerned", "expression_strength": 2},
 		{"k": "speech", "speaker": "isolde", "text": "I won't stand for it.", "expression": "harsh", "expression_strength": 2}])
-	_check(view.portrait.texture == view._expression_texture("isolde", "neutral"), "line 108")
+	_check(view.portrait.texture == isolde, "line 108")
 	view.consume([{"k": "narration", "text": "No speech"}])
-	_check(view.portrait.texture == view._expression_texture("isolde", "neutral"), "line 110")
+	_check(view.portrait.texture == isolde, "line 110")
 	view.consume([{"k": "speech", "speaker": "isolde", "text": "That's not for me to say."}])
-	_check(view.portrait.texture == view._expression_texture("isolde", "neutral"), "line 112")
+	_check(view.portrait.texture == isolde, "line 112")
 	g.events = before_events
 	view.begin(n.id, n.name)
 	_check(scene.conversation_view.controls.get_children().any(func(c): return c is Button and c.text == "Leave"), "line 115")

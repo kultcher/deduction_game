@@ -48,6 +48,7 @@ func _late_frames() -> void:
 		var n = w.evil_team()[0]
 		var sg = w.living_good()[0]
 		w.evil_plan["scapegoat"] = sg.id
+		w.evil_plan["one_frame"] = true  # one frame: the made-up sighting is the scapegoat's
 		w.evil_plan["daily_planter"] = ""
 		w.evil_plan["bluffs"][n.id] = "clerk"  # at its window, not out on a gift
 		var far: Array = C.BLOCKS.keys().filter(func(b): return b != n.home_block and b != sg.home_block)

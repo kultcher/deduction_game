@@ -179,6 +179,9 @@ func _witness_lying() -> void:
 	var n = w.living_good()[0]
 	var witness = w.living_good()[1]
 	n.traits.confidence = 0.9
+	# No privacy: a private soul at home sometimes won't say where it was at all (Michael, Dec 4),
+	# a roll on the world's stream that any change upstream can flip. That's not what this checks.
+	n.traits["privacy"] = 0.0
 	n.claim_public = false
 	n.claimed_role = ""
 	n.secret = {}
@@ -191,6 +194,7 @@ func _witness_lying() -> void:
 	var g2 = _game()
 	var n2 = g2.w.living_good()[0]
 	n2.traits.confidence = 0.2
+	n2.traits["privacy"] = 0.0
 	n2.history[g2.w.time_key(1, C.NIGHT)] = "home:" + n2.home_block
 	var card2 = card.duplicate(true)
 	card2["source"] = g2.w.living_good()[1].id
@@ -212,16 +216,16 @@ func _bluff_change_clean() -> void:
 	w.evil_plan.bluffs[m.id] = old
 	m.info_log = m.info_log.filter(func(x): return not x.get("fake", false))
 	m.info_log.append({"role": old, "day": 0, "fake": true, "shared": false, "data": {}, "text": "old, seen by the shadow"})
-	m.held_fakes = [{"entry": {"role": old, "day": 1, "fake": true, "data": {}, "text": "old, held"}, "until": w.day}]
 	Mind._shadow_own_info(w, m)
+	m.info_log.append({"role": old, "day": 1, "fake": true, "shared": false, "quiet": true, "data": {}, "text": "old, kept quiet"})
 	var cursor_before: int = int(m.shadow_seen.get("fake", 0))
 	var rival = w.living_good()[0]
 	rival.claim_public = true
 	rival.claimed_role = old
 	_check(MindMeeting.switch_taken_bluff(w, m), "the switch happens with an untold fabrication of the old bluff")
 	var now: String = str(w.evil_plan.bluffs[m.id])
-	_check(not m.info_log.any(func(x): return x.get("fake", false) and x.get("role", "") == old) and not m.held_fakes.any(func(h): return h.entry.role == old),
-		"no fabrication of the old bluff is left, in the log or held back")
+	_check(not m.info_log.any(func(x): return x.get("fake", false) and x.get("role", "") == old),
+		"no fabrication of the old bluff is left, told, untold or kept quiet")
 	_check(m.shadow != null and m.shadow.role == now and not m.shadow.info_log.any(func(x): return x.get("fake", false) and x.get("role", "") == old),
 		"the shadow takes the new gift (%s) and drops the old readings" % (m.shadow.role if m.shadow != null else "none"))
 	_check(int(m.shadow_seen.get("fake", -1)) == cursor_before - 1 and int(m.shadow_seen.get("fake", -1)) <= m.info_log.size(),

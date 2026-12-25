@@ -1,16 +1,17 @@
-## The Workshop canvas: the board, the answer window, the context menu and the subwindows.
+## The Workshop canvas: the board, the context menu and the subwindows.
 ## The base of the live Workshop (ui/live_case_workshop.gd), which builds the screen itself.
 extends "res://ui/case_workshop.gd"
+const Sfx = preload("res://ui/sfx.gd")   # also used by ui/live_case_workshop.gd, which extends this
 const CanvasModel = preload("res://workshop/canvas_model.gd")
 const CanvasView = preload("res://ui/workshop_canvas_view.gd")
 const Ghost = preload("res://workshop/ghost_juror.gd")
 const ComparisonText = preload("res://ui/workshop_comparison.gd")
 var board
 var canvas
-var answer_window: Window
 var context_menu: PopupMenu
 var context_id = ""
-var answer_id = ""
+## After the menu entry a double-click on the card does (wording approved by Michael, Dec 23).
+const BY_DOUBLE_CLICK = "  ·  double-click"
 var case_root = ""
 var premise_person: OptionButton
 var premise_type: OptionButton
@@ -53,8 +54,9 @@ func _select_card(id: String) -> void:
 		var from: String = canvas.linking
 		canvas.linking = ""
 		var error: String = board.connect_cards(from, id)
+		Sfx.cue(self, "link" if error == "" else "refuse")   # the string tied (sfx catalog §3; Michael, Dec 19)
 		_session_changed()
-		status.text = error if error != "" else "Connected. The link's evidence is shared, not counted again."
+		say(error)   # "" clears the note: the string on the canvas shows the link (Michael, Dec 22)
 		return
 	board.selected = id
 	if board.nodes[id].kind == "premise" and not board.nodes[id].conclusion.is_empty():
@@ -65,32 +67,12 @@ func _select_card(id: String) -> void:
 func _begin_link(id: String) -> void:
 	canvas.linking = id
 	canvas.queue_redraw()
-	status.text = "Linking from %s. Click a destination card; Esc cancels." % board.title(id)
-
-func _open_answer(id: String) -> void:
-	# Premises have no Details entry (Dec 1): their fields on the card are the editor.
-	# This is the one choke point for the card click, double-click and context menu.
-	if board.nodes.has(id) and board.nodes[id].kind == "premise":
-		return
-	answer_id = id
-	focus_card = board.nodes[id].get("card", "")
-	active_line = ""
-	_refresh_case()
-	answer_window.popup_centered_clamped()
-
-func _active_choices() -> Dictionary:
-	return board.nodes[answer_id] if board != null and board.nodes.has(answer_id) else session.case_data
-
-func _card_available(card: Dictionary) -> bool:
-	return board != null and board.nodes.has("e:" + card.id)
+	say("Linking from %s. Click a destination card; Esc cancels." % board.title(id), "guide")
 
 func _context(id: String) -> void:
 	context_id = id
 	context_menu.clear()
-	# Premises have no Details entry (Dec 1): no Answer item for them.
-	if board.nodes[id].kind != "premise":
-		context_menu.add_item("Answer / inspect", 0)
-	context_menu.add_item("Link to another card", 1)
+	context_menu.add_item("Link to another card" + ("" if canvas.has_tool(id) else BY_DOUBLE_CLICK), 1)
 	if board.nodes[id].kind == "evidence":
 		var report = _report(board.nodes[id].card)
 		if report.has("relay_source"):
@@ -99,13 +81,14 @@ func _context(id: String) -> void:
 				context_menu.add_item("Challenge: " + board.RELAY_SIDE_TEXT[entry[1]], entry[0])
 				context_menu.set_item_disabled(context_menu.get_item_index(entry[0]), report.kind != "report" or report.get("testimony_only", false))
 		else:
-			for entry in [[200, preload("res://workshop/reading_challenges.gd").HONEST_LABEL.to_lower(), "misled"], [201, "lying", "lying"], [202, "unlikely reading", "unlikely"]]:
+			for entry in [[200, preload("res://workshop/reading_challenges.gd").HONEST_LABEL.to_lower(), "misled"], [201, "lying", "lying"]]:
 				context_menu.add_item("Challenge: " + entry[1], entry[0])
-				context_menu.set_item_disabled(context_menu.get_item_index(entry[0]), report.kind != "report" or report.get("unweighable", false) or (entry[2] == "unlikely" and (report.get("role", "") != "surveyor" or not report.get("data", {}).has("count"))))
+				context_menu.set_item_disabled(context_menu.get_item_index(entry[0]), report.kind != "report" or report.get("unweighable", false))
 	if board.nodes[id].kind == "modifier":
-		context_menu.add_item("Remove modifier (keep evidence and links)", 203)
+		context_menu.add_item("Remove this challenge (keep the card and its links)", 203)
 	if board.nodes[id].kind == "contradiction":
 		context_menu.add_item("Unlink merged contradiction", 2)
+		context_menu.set_item_tooltip(context_menu.get_item_index(2), preload("res://ui/term_defs.gd").TIPS.unmerge)
 	if board.nodes[id].kind == "premise":
 		context_menu.add_item("Remove premise (keep its evidence)", 3)
 	var edges: Array = board.links.filter(func(e): return e.from == id or e.to == id)
@@ -121,22 +104,20 @@ func _context(id: String) -> void:
 	context_menu.popup()
 
 func _context_action(action: int) -> void:
-	if action in [200, 201, 202]:
-		var error = board.add_modifier(context_id, ["misled", "lying", "unlikely"][action - 200])
+	if action in [200, 201]:
+		var error = board.add_modifier(context_id, ["misled", "lying"][action - 200])
 		_session_changed()
 		if error != "":
-			status.text = error
+			say(error)
 	elif action in [210, 211]:
 		# The passing-on starts as a lie, the original as an honest mistake; the card's chips change it.
 		var error_r = board.add_modifier(context_id, "lying" if action == 210 else "misled", "transmission" if action == 210 else "original")
 		_session_changed()
 		if error_r != "":
-			status.text = error_r
+			say(error_r)
 	elif action == 203:
 		board.remove_modifier(context_id)
 		_session_changed()
-	elif action == 0:
-		_open_answer(context_id)
 	elif action == 1:
 		_begin_link(context_id)
 	elif action == 2:

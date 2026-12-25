@@ -322,10 +322,20 @@ static func keep_request(w, n, tier: int) -> Dictionary:
 
 ## Asked about someone who has died: they say so, and offer no opinion of them (Nov 10). The
 ## haunt roll still follows, framed in the past tense (game_conversation._maybe_tell_haunts).
+## Someone the town hanged is the exception: they take stock of them, what they think they were and
+## how many of the evil that leaves (sim/taking_stock.gd; Michael, Dec 17).
 static func answer_about_dead(w, n, t) -> Dictionary:
 	on_question(w, n)
-	var lines: Array = [say_voiced(n, "ask_about_dead", "%s is gone now, God rest them." % t.name, {"subject": t.name})]
+	var hanged: bool = str(t.death_cause) == "executed"
+	# Someone hanged gets its own opening: several voices' line for the dead says their opinion no
+	# longer matters, which the stock-taking that follows would contradict.
+	var lines: Array = [say_voiced(n, "ask_about_hanged", "We hanged %s, God rest them." % t.name, {"subject": t.name}) if hanged
+		else say_voiced(n, "ask_about_dead", "%s is gone now, God rest them." % t.name, {"subject": t.name})]
 	var facts: Array = []
+	if hanged:
+		var take: Dictionary = load("res://sim/taking_stock.gd").private_take(w, n, t)
+		lines.append_array(take.lines)
+		facts.append_array(take.facts)
 	# What the dead told them, or was heard of theirs, is no longer theirs to keep (Michael, Nov 28).
 	_second_hand_gift_note(w, n, t, lines, facts)
 	return {"lines": lines, "facts": facts}
@@ -337,7 +347,7 @@ static func answer_opinion(w, n, t) -> Dictionary:
 	var facts: Array = []
 	var text = ""
 	var level = 0.0
-	# No hard Gossip cutoff: even discreet townsfolk give an opinion when asked directly.
+	# No hard Discretion cutoff: even discreet townsfolk give an opinion when asked directly.
 	# Same pipeline for both alignments: a suspicion level plus an optional grounded reason.
 	var why = ""
 	var lie = false
@@ -354,7 +364,7 @@ static func answer_opinion(w, n, t) -> Dictionary:
 				var stakes = Evil.teammate_value(w, t.id) * (0.3 + Evil.public_heat(w, t))
 				if not evil_override(w, n, "opinion", stakes, 0.5, "good self distrusts teammate %s (%.2f)" % [t.id, tl]):
 					level = tl
-		elif t.id == w.evil_plan["scapegoat"]:
+		elif Evil.EvilFrames.is_frame(w, t.id):
 			level = 0.85
 			why = Evil.bluff_reason(w, n, t)
 			lie = true
@@ -380,7 +390,7 @@ static func answer_opinion(w, n, t) -> Dictionary:
 	# the subject is evil (the suspicion level, which picks the line), how far they credit the
 	# subject's word (honesty, an optional clause), and their bond (friend or rival, said
 	# alongside, never instead). Bonds are stated truthfully by both alignments.
-	var close = n.npc_trust.get(t.id, 0.5) > 0.7 and not (n.is_evil() and t.id == w.evil_plan["scapegoat"])
+	var close = n.npc_trust.get(t.id, 0.5) > 0.7 and not (n.is_evil() and Evil.EvilFrames.is_frame(w, t.id))
 	var bond: String = "friend" if (t.id in n.friends or close) else ("rival" if t.id in n.rivals else "")
 	var combined: bool = false   # the line itself states the bond
 	var agree: Dictionary = {}
@@ -482,13 +492,16 @@ static func _meeting_note(w, n, t, lines: Array, facts: Array) -> void:
 	for b in n.beliefs:
 		if b.get("kind", "") == "saw" and b.get("phase", C.NIGHT) != C.NIGHT and str(b.get("with", "")) != "" and str(b.get("loc", "")) != "" \
 				and t.id in [str(b.get("who", "")), str(b["with"])] and int(b.get("day", -1)) >= w.day - 1:
-			cands.append({"a": str(b["who"]), "b": str(b["with"]), "loc": str(b["loc"]), "block": str(b.get("block", "")), "day": int(b["day"]), "phase": int(b["phase"]), "witness": n.id})
+			cands.append({"a": str(b["who"]), "b": str(b["with"]), "loc": str(b["loc"]), "block": str(b.get("block", "")), "day": int(b["day"]), "phase": int(b["phase"]), "witness": n.id, "after": bool(b.get("after", false))})
 	for h in n.hearsay:
 		if str(h.get("kind", "")) == "meeting" and t.id in [str(h.get("about", "")), str(h.get("with", ""))] and int(h.get("day", -1)) >= w.day - 1 \
 				and w.by_id.has(str(h.get("witness", ""))):
-			cands.append({"a": str(h["about"]), "b": str(h["with"]), "loc": str(h["loc"]), "block": str(h.get("block", "")), "day": int(h["day"]), "phase": int(h["phase"]), "witness": str(h["witness"])})
+			cands.append({"a": str(h["about"]), "b": str(h["with"]), "loc": str(h["loc"]), "block": str(h.get("block", "")), "day": int(h["day"]), "phase": int(h["phase"]), "witness": str(h["witness"]), "after": bool(h.get("after", false))})
 	# Under the spell, not a meeting of its beloved's (Codex on #654).
 	cands = cands.filter(func(c): return not Burdens.withholds_info_on_beloved(w, n, [str(c["a"]), str(c["b"])], "a sighting"))
+	# Only a meeting after the player's choice: one the town view showed is the player's already
+	# (Michael, Dec 21; playtest 73956: Agnes reported Bartholomew and Greta's talk, a duplicate card).
+	cands = cands.filter(func(c): return bool(c["after"]))
 	var got: Dictionary = {}
 	var other_id: String = ""
 	var key: String = ""
@@ -565,7 +578,7 @@ static func _second_hand_gift_note(w, n, t, lines: Array, facts: Array) -> void:
 			continue
 		if Burdens.relay_against_beloved(w, n, e):
 			continue
-		var said: String = C.third_person(load("res://sim/mind_meeting.gd").reading_body(str(e.get("text", ""))))
+		var said: String = C.third_person(load("res://sim/mind_meeting.gd").reading_body(Gifts.retold_text(w, e)))
 		lines.append(say_voiced(n, "role_query_reading", "They said %s." % said, {"reading": said}))
 		var f: Dictionary = load("res://sim/mind_meeting.gd").info_fact(w, t, e)
 		f["via"] = n.id
@@ -602,8 +615,10 @@ static func _observation_lines(n, groups: Array, audience: String, speech_act: S
 
 
 ## Deterministic reaction when shown or pressed with a structured crime-scene trace.
-## Minions never volunteer their Demon when suggesting someone else who fits a prong,
-## and any haunt pointer reveals only a true town haunt via profile_haunts (never lying about haunts).
+## Minions never volunteer their Demon when suggesting someone else who fits a prong.
+## A pointer prefers a haunt the speaker actually knows (Mind.known_haunts_of) over the
+## candidate's workplace, and never reveals a haunt they don't know (Michael, Dec 16);
+## any haunt pointer reveals only a true town haunt via profile_haunts.
 static func react_to_trace(w, n, card: Dictionary, known_haunts: Dictionary = {}, already_counted: bool = false) -> Dictionary:
 	if not already_counted:
 		on_question(w, n)
@@ -619,8 +634,8 @@ static func react_to_trace(w, n, card: Dictionary, known_haunts: Dictionary = {}
 	}
 	var fits_me: bool = w.actor_fits_trace_truth(n, tr_check)
 	var is_minion: bool = n.is_evil() and n.id != w.demon_id
-	# Pick a deterministic deflection pointer if willing (gossip + trust) or deflecting off oneself.
-	var share_score: float = 0.35 * trait_of(n, "gossip") + 0.45 * n.trust + (0.20 if fits_me else 0.0)
+	# Pick a deterministic deflection pointer if willing (indiscretion + trust) or deflecting off oneself.
+	var share_score: float = 0.35 * indiscretion(n) + 0.45 * n.trust + (0.20 if fits_me else 0.0)
 	var pointer_target = null
 	var pointer_loc: String = ""
 	var pointer_is_haunt: bool = false
@@ -638,25 +653,28 @@ static func react_to_trace(w, n, card: Dictionary, known_haunts: Dictionary = {}
 			if not is_equal_approx(sa, sb):
 				return sa > sb
 			return a.id < b.id)
-		if not candidates.is_empty():
-			pointer_target = candidates[0]
-			if card.get("trace_family", "") == "locations":
-				var locs: Array = card.get("locs", [])
-				if pointer_target.work in locs:
-					pointer_loc = pointer_target.work
-				else:
-					var already: Array = known_haunts.get(pointer_target.id, [])
-					for h in pointer_target.haunts:
-						if h in locs and not (h in already):
-							pointer_loc = h
-							pointer_is_haunt = true
-							break
-					if pointer_loc == "":
-						for h in pointer_target.haunts:
-							if h in locs:
-								pointer_loc = h
-								pointer_is_haunt = true
-								break
+		# The most-suspected candidate they can actually point at: for a locations trace
+		# that takes a haunt of theirs the speaker knows, or their workplace, in the trace.
+		for cand in candidates:
+			if card.get("trace_family", "") != "locations":
+				pointer_target = cand
+				break
+			var locs: Array = card.get("locs", [])
+			var already: Array = known_haunts.get(cand.id, [])
+			var shareable: Array = _mind().known_haunts_of(n, cand).filter(func(h): return h in locs)
+			# A haunt the player doesn't know yet first, then any known haunt, then work.
+			var fresh: Array = shareable.filter(func(h): return not (h in already))
+			if not fresh.is_empty():
+				pointer_loc = fresh[0]
+				pointer_is_haunt = true
+			elif not shareable.is_empty():
+				pointer_loc = shareable[0]
+				pointer_is_haunt = true
+			elif cand.work in locs:
+				pointer_loc = cand.work
+			if pointer_loc != "":
+				pointer_target = cand
+				break
 	if fits_me:
 		match card.get("trace_family", ""):
 			"locations":
@@ -701,8 +719,9 @@ static func _hidden_thing(w, n) -> String:
 ## scapegoat when there is one, logged as a lie.
 ## The cut-offs are in sim/tuning.gd (Dialogue.CASE_*). An Unrequited under the spell keeps
 ## its doubts of the beloved to itself here too (Michael, Nov 29; Codex on #810).
-const CASE_RIGHT_AT = Tuning.Dialogue.CASE_RIGHT_AT
-const CASE_WRONG_AT = Tuning.Dialogue.CASE_WRONG_AT
+## The hangings are tallied as taking stock reads them (sim/taking_stock.gd, Dec 17), so "This case"
+## and "Ask about" a hanged person never disagree, evil's blend-or-disrupt included; after the tally
+## comes the count of the evil hanged and what it means.
 const CASE_SUSPECT_AT = Tuning.Dialogue.CASE_SUSPECT_AT
 const CASE_TRUST_AT = Tuning.Dialogue.CASE_TRUST_AT
 
@@ -715,21 +734,18 @@ static func answer_case(w, n) -> Dictionary:
 		mind = n.shadow if n.shadow != null else n
 	var lines: Array = []
 	# The hangings.
-	var post: Dictionary = mind.workshop_state.get("action", {}).get("raw_posterior", {})
+	var Stock = load("res://sim/taking_stock.gd")
 	var right: int = 0
 	var wrong: int = 0
-	var hanged: int = 0
-	for e in w.executions:
-		if e.get("martyr", false):
-			continue
-		hanged += 1
-		var p = post.get(str(e.get("id", "")))
-		if p == null:
-			continue
-		if float(p) >= CASE_RIGHT_AT:
+	var dead: Array = Stock.executed(w)
+	var hanged: int = dead.size()
+	for d in dead:
+		var b: String = str(Stock.stated(w, n, d).band)
+		if Stock.is_evil_band(b):
 			right += 1
-		elif float(p) <= CASE_WRONG_AT:
+		elif Stock.is_good_band(b):
 			wrong += 1
+	Stock.say_count(w, n)
 	var key: String
 	var text: String
 	if hanged == 0:
@@ -751,6 +767,8 @@ static func answer_case(w, n) -> Dictionary:
 		key = "case_going_unsure"
 		text = "I can't yet say whether we've hanged the right ones."
 	lines.append(say_voiced(n, key, text))
+	if hanged > 0:
+		lines.append_array(Stock.count_lines(w, n))
 	# Whom they most suspect, and whom they most trust, of the living.
 	var top_s = null
 	var top_sv: float = CASE_SUSPECT_AT
@@ -769,13 +787,13 @@ static func answer_case(w, n) -> Dictionary:
 			top_s = o
 			top_sv = sv
 		var tv: float = float(mind.npc_trust.get(o.id, 0.5))
-		if evil and o.id == w.evil_plan["scapegoat"]:
+		if evil and Evil.EvilFrames.is_frame(w, o.id):
 			tv = 0.0
 		if tv > top_tv:
 			top_t = o
 			top_tv = tv
 	if evil:
-		var sg: String = str(w.evil_plan["scapegoat"])
+		var sg: String = Evil.EvilFrames.push_target(w, false, n.id)
 		if sg != "" and w.by_id.has(sg) and w.by_id[sg].alive and sg != n.id and (top_s == null or top_s.id != sg):
 			top_s = w.by_id[sg]
 			lie = true

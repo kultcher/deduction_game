@@ -12,6 +12,7 @@ const CanvasModel = preload("res://workshop/canvas_model.gd")
 const Activity = preload("res://workshop/live_activity.gd")
 const Ghost = preload("res://workshop/ghost_juror.gd")
 const Mind = preload("res://sim/mind.gd")
+const FixtureSeeds = preload("res://tools/fixture_seeds.gd")
 
 var checks = 0
 var fails = 0
@@ -35,6 +36,17 @@ func _game(sd: int = 801, count: int = 10):
 	g.detailed_logging = false
 	g.new_case(sd, count)
 	return g
+
+## A fresh 7-NPC deal with a Demon, a Minion and at least three living good, found by
+## setup-only search (CLAUDE.md's fixture rule) rather than a named seed: the pointer
+## scenarios below set workplaces, haunts, trust and suspicion by hand, so the deal only
+## has to supply the cast.
+func _pointer_game():
+	var found: Dictionary = FixtureSeeds.search_deal(func(g):
+		var minions: Array = g.w.npcs.filter(func(n): return n.is_evil() and n != g.w.demon())
+		return {"cast": true} if g.w.demon() != null and not minions.is_empty() and g.w.living_good().size() >= 3 else {}, 7)
+	_check(not found.is_empty(), "a 7-NPC deal with a Demon, a Minion and three living good exists")
+	return found.get("g")
 
 func _test_200_seed_feasibility_and_nonsubset() -> void:
 	var total_traces = 0
@@ -182,7 +194,7 @@ func _test_scion_epoch_safety() -> void:
 	_check(Activity.score(c_demon_world, factor_both) > Activity.score(scion_world, factor_both), "Execution day's night (night == exec_day) is evaluated against the surviving Scion rather than the Demon hanged earlier that evening")
 
 func _test_npc_trace_reactions_and_minion_guard() -> void:
-	var g = _game(1505, 7)
+	var g = _pointer_game()
 	var w = g.w
 	var demon = w.demon()
 	var minions: Array = w.npcs.filter(func(p): return p.is_evil() and p != demon)
@@ -197,7 +209,8 @@ func _test_npc_trace_reactions_and_minion_guard() -> void:
 	minion.work = "smithy"
 	minion.haunts = ["graveyard", "well"]
 	minion.trust = 0.85
-	minion.traits["gossip"] = 0.9
+	minion.traits.discretion = 0.1
+	minion.friends = [townie.id]   # so the minion knows the townie's haunts to point at one
 	# The deflection ranks candidates by the minion's (cover) suspicion. Since Oct 30 bonds
 	# no longer seed suspicion, so make the townie the obvious pick, as the seeds used to.
 	for mind in [minion, minion.shadow]:
@@ -222,14 +235,15 @@ func _test_npc_trace_reactions_and_minion_guard() -> void:
 	var joined: String = " ".join(PackedStringArray(p_reply.lines.map(func(l): return l.text if l is Dictionary else str(l))))
 	_check(joined.contains("frame") or joined.contains("stringing scraps"), "pressing an NPC with a multi-trace deduction triggers the forceful frame-up denial")
 	# Pressing with a single structured trace card in live conversation saves disclosed haunts to known_haunts and profile_receipts.
-	var g_press = _game(1505, 7)
+	var g_press = _pointer_game()
 	var speaker = g_press.w.living_good()[0]
 	var target_p = g_press.w.living_good()[1]
 	var vic_p = g_press.w.living_good()[2]
 	speaker.work = "bakery"
 	speaker.haunts = ["mill", "well"]
 	speaker.trust = 0.9
-	speaker.traits["gossip"] = 0.95
+	speaker.traits.discretion = 0.05
+	speaker.friends = [target_p.id]   # knows the target's haunts, so the pointer can name one
 	target_p.work = "chapel"
 	target_p.haunts = ["tavern", "graveyard"]
 	for other in g_press.w.npcs:
@@ -247,3 +261,41 @@ func _test_npc_trace_reactions_and_minion_guard() -> void:
 	g_press.questions_left = 3
 	g_press.command("press %d" % tnum)
 	_check("tavern" in g_press.known_haunts.get(target_p.id, []) and not GameBoard.profile_receipts_for(g_press, target_p.id, "haunts").is_empty(), "pressing with a trace card persists any disclosed haunt to known_haunts and profile_receipts")
+
+	# Pointer rules (Michael, Dec 16): a haunt the speaker knows beats the workplace,
+	# a haunt they don't know is never shared, and pressing with a trace that doesn't
+	# fit the pressed NPC still gets the pointer.
+	var g2 = _pointer_game()
+	var sp = g2.w.living_good()[0]
+	var cand = g2.w.living_good()[1]
+	var vic2 = g2.w.living_good()[2]
+	sp.work = "smithy"
+	sp.haunts = ["mill", "well"]
+	sp.trust = 0.9
+	sp.traits.discretion = 0.05
+	sp.friends = []
+	cand.work = "bakery"
+	cand.haunts = ["tavern", "graveyard"]
+	for other in g2.w.npcs:
+		if other not in [sp, cand]:
+			other.work = "chapel"
+			other.haunts = ["wharf", "graveyard"]
+	sp.suspicion[cand.id] = 0.9
+	var card2 = {"n": 1, "kind": "trace", "source": "evidence", "day": 1, "phase": C.EVENING,
+		"victim": vic2.id, "trace_family": "locations", "trace_subtype": "token",
+		"locs": ["bakery", "tavern"], "item_label": "a grease-darkened brass farthing", "text": "Trace card"}
+	# The speaker doesn't know the candidate's tavern haunt (not a friend, no shared
+	# spot), so the pointer falls back to the workplace rather than revealing it.
+	var r_unknown: Dictionary = Mind.react_to_trace(g2.w, sp, card2, {}, true)
+	_check(r_unknown.get("profile_haunts", []).is_empty(), "a haunt the speaker doesn't know is never shared")
+	var joined_unknown: String = " ".join(PackedStringArray(r_unknown.lines.map(func(l): return l.get("statement", l.text) if l is Dictionary else str(l))))
+	_check(joined_unknown.contains("works at"), "with no known haunt to share, the pointer names the workplace (%s)" % joined_unknown)
+	# Once they're friends the speaker knows the haunt, and it beats the workplace.
+	sp.friends = [cand.id]
+	var r_known: Dictionary = Mind.react_to_trace(g2.w, sp, card2, {}, true)
+	_check(r_known.get("profile_haunts", []).any(func(ph): return ph.subject == cand.id and ph.loc == "tavern"), "a known haunt is preferred over the workplace")
+	# Pressing someone the trace doesn't fit still gets the pointer (no dismissal).
+	var r_press: Dictionary = Mind.press(g2.w, sp, card2, {})
+	var joined_press: String = " ".join(PackedStringArray(r_press.lines.map(func(l): return l.text if l is Dictionary else str(l))))
+	_check(not joined_press.contains("What has that to do with me"), "pressing with a non-fitting trace isn't dismissed")
+	_check(r_press.get("profile_haunts", []).any(func(ph): return ph.subject == cand.id and ph.loc == "tavern"), "and the press path carries the pointer")

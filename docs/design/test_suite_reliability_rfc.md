@@ -1,5 +1,18 @@
 # Test suite reliability and runtime
 
+**Status (Michael, Dec 13):** accepted for building. Astra builds the overhaul piece by piece from
+this RFC plus the combined lead review ([test_suite_reliability_rfc_review.md](test_suite_reliability_rfc_review.md)).
+Michael reverses his Dec 1 decision that main and the nightly run keep their own suite split, so
+change B may put full runs through the PR picker. The RFC below is as written by GPT Astra.
+
+**Seeds and outcomes (Michael, Dec 13), now in CLAUDE.md's Tests rule:** scenario tests use
+bounded, setup-only searches with `tools/fixture_seeds.gd` (finding the cast or conditions, never
+the outcome); behavioural outcomes are exercised deterministically through controlled inputs and
+the scoped decision draws (#1016); statistical tests may use a documented fixed seed cohort, stating
+its size, expected rate and tolerance, and asserting a non-zero eligible count; historical
+regression tests may keep a specific seed, citing the playtest or PR and failing loudly if the deal
+no longer reproduces.
+
 **Deduction Village Game · Testing RFC · Review draft · 12 December 2026**  
 [Project repository](https://github.com/kultcher/deduction_game) · [Health-check baseline](https://github.com/kultcher/deduction_game/tree/9e5d02d9) · Implementation pending review
 
@@ -91,6 +104,14 @@ If a case still needs control, inject a **roll** scoped to a single world and ke
 
 For an eligible attempt expect exactly one matching draw. For an ineligible attempt expect zero. Fail on unused required overrides, repeated draws or unexpected keys in the controlled scope. Other decisions retain their normal behavior. Clear overrides with the fixture. No global queue, serialized switches or changes to normal RNG order. Require a clean golden diff before merging any production hook.
 
+### Which draws a fixture controls
+
+The per-world callback replaces `Mind.forced_decisions` (review H1 and H2). Only `Mind.decide`, `decision_roll` and `decision_pick` use it. They consume the real shared-stream draw first. The fixture substitutes a float for a probability or a valid integer index for a choice. Matching call sequences keep the same RNG state. A different outcome can still lead to different calls later.
+
+Use `tools/fixtures/decision_draw.gd` for a single action. Capture the world, day, phase, actor, topic, target and event when installing the expectation. Supply a phase explicitly if the command advances into it. Keep the fixture alive and assert `finish(w)` immediately after the action. Pass `eligible=false` to check that no draw occurs. Only one expectation can be active per world.
+
+For local keyed rolls, choose the seed and inputs. For daily mood, choose the actor, day and traits. For broken readings, run the scenario under each Storyteller mode (off, neutral, evil, good) and call `read_town`. The decision callback leaves all three alone. See the appendix for other independent streams.
+
 ## 5. CI and diagnosis
 
 [Workflow](https://github.com/kultcher/deduction_game/blob/main/.github/workflows/ci.yml) · [Runner](https://github.com/kultcher/deduction_game/blob/main/tools/run_gd_tests.py) · [Shard picker](https://github.com/kultcher/deduction_game/blob/main/tools/ci_pick_suites.py) · [Historical weights](https://github.com/kultcher/deduction_game/blob/main/tools/ci_suite_times.txt)
@@ -136,3 +157,17 @@ For each conversion record the old check, replacement, retained integration path
 4. **CI.** Does meeting-stream require isolation for a reason beyond runtime? Which slow suites have caught unique regressions and should stay on the PR path?
 
 Please return each finding with **section, severity, concrete failure example, proposed change and verification**. Identify blockers separately from follow-up ideas. The first implementation decision is whether to proceed with A–C. Broader migration depends on what the pilot demonstrates.
+
+## Appendix · Random draw audit
+
+Snapshot of main `9eabff1` with the H1 replacement. Paths are relative to `sim/` with the `.gd` suffix omitted. Recheck with `git grep -nE 'RandomNumberGenerator.new\(|rng\.randf\(' -- 'sim/*.gd'`. This inventory covers those matches, plus the daily hash and the integer choice.
+
+| Stream | Files and lines | Fixture control |
+| --- | --- | --- |
+| World decisions | world_base 149 and the integer draw in `decision_pick` | Scoped callback after consumption |
+| Other world draws and initialization | world_base 16, 141 · world 168, 253, 327 · world_night 663 · evil 127, 708, 1219, 1267, 1411, 2450 · mind_cases 243, 349 · presentation_reply 163, 171 · roles/breathstealer 66 · roles/confessor 60 · roles/warden 41 · social 344, 364 · social_approaches 58 | Real world seed and state |
+| Local keyed | burdens 75, 260, 296, 316, 399, 503, 642 · confront 40 · evil 168, 434, 2058 · evil_frames 123 · lie_guilt 58 · mind_dialogue 551 · mind_meeting 742, 749, 751 · social 764 · social_approaches 356, 374 · social_seed 27 · social_tavern 78, 373 | Fixed keys and seed |
+| Daily mood | mind_dialogue 240 | Actor, day and salt |
+| Storyteller | storyteller 95, 237, 293, 363, 394, 402, 443 · roles/archivist 207 · roles/clerk 101 · roles/psychologist 264 | Set the lean and world inputs |
+| Independent deal, shadow and town hall streams | storyteller_deal 83 · mind_shadow 53 · world_base 323 | Stable world and actor inputs |
+| Script builder | script_builder 133, 164 | Explicit nonzero script seed |

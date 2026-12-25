@@ -17,6 +17,10 @@ const SocialSeed = preload("res://sim/social_seed.gd")
 static func trait_of(n, t: String) -> float:
 	return n.traits.get(t, 0.5)
 
+## Discretion turned over, on the deal's grid (Mind.indiscretion).
+static func indiscretion(n) -> float:
+	return snappedf(1.0 - trait_of(n, "discretion"), 0.01)
+
 static func _told(s, l, key: String) -> bool:
 	return s.told_to.has(l.id + "|" + key)
 
@@ -95,9 +99,9 @@ static func anon_reading_fact(w, teller, src, e: Dictionary) -> Dictionary:
 	f["anonymous"] = true
 	f["via"] = teller.id
 	f["text"] = "Via %s: a %s's reading, its reader unnamed (%s %d): %s." % [teller.name, C.role_name(str(e.get("role", ""))),
-		"day" if e.has("phase") else "night", int(e.get("day", -1)), Mind.MindMeeting.reading_body(str(e.get("text", "")))]
+		"day" if e.has("phase") else "night", int(e.get("day", -1)), Mind.MindMeeting.reading_body(Gifts.retold_text(w, e))]
 	return f
 
 ## A reading for a voiced line: third person, no closing stop (Herald, Nov 28).
-static func reading_clause(e: Dictionary) -> String:
-	return C.third_person(Mind.MindMeeting.reading_body(str(e.get("text", ""))))
+static func reading_clause(w, e: Dictionary) -> String:
+	return C.third_person(Mind.MindMeeting.reading_body(Gifts.retold_text(w, e)))

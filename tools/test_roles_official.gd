@@ -1,6 +1,7 @@
 ## Gifts of official business (hint package 'official'): Surveyor, Clerk, Archivist, Chronicler, Magistrate, Registrar; plus the Seer's pair reading, which the Clerk/Archivist suite shares.
 ## Merged from: test_chunk2_world_mask_roles, test_chunk3_executor_registrar, test_workshop_clerk_archivist_seer, test_workshop_surveyor_answers.
 extends SceneTree
+const LiveWorkshopFields = preload("res://ui/live_workshop_fields.gd")
 
 const GamePresentation = preload("res://game/game_presentation.gd")
 const GameConversation = preload("res://game/game_conversation.gd")
@@ -211,12 +212,12 @@ func _test_surveyor_rework_and_workshop() -> void:
 	_check(not solved_sq3.worlds.is_empty() and solved_sq3.worlds.all(func(w): return (int(w.evil) & sq_mask) == 0),
 		"3-home Square same=true clears all 3 residents in 2-evil non-Marked worlds (%d worlds)" % solved_sq3.worlds.size())
 
-	# Challenge gate: 'unlikely' is disabled on new parity Surveyor and enabled only on legacy count Surveyor:
+	# 'Unlikely', a call on a Surveyor's count, was removed (Michael, Dec 22):
 	var c_legacy: Dictionary = {"id": "sv_leg", "fact_id": "sv_leg", "kind": "report", "source": people[0].id,
 		"role": "surveyor", "night": 0, "observed_at": {"day": 0, "phase": "night"}, "data": {"count": 2}, "text": "2 blocks."}
 	view.cards.append(c_legacy)
-	_check(not ReadingChallenges.valid(view, "sv_same", {"mode": "unlikely", "supports": []}) and ReadingChallenges.valid(view, "sv_leg", {"mode": "unlikely", "supports": []}),
-		"ReadingChallenges restricts 'unlikely' mode to legacy count-based Surveyor cards")
+	_check(not ReadingChallenges.valid(view, "sv_same", {"mode": "unlikely", "supports": []}) and not ReadingChallenges.valid(view, "sv_leg", {"mode": "unlikely", "supports": []}),
+		"no Surveyor reading can be called 'unlikely', not even an old count")
 
 
 func _test_chronicler_sim_and_workshop() -> void:
@@ -280,13 +281,14 @@ func _test_chronicler_sim_and_workshop() -> void:
 	_check(trio.size() == 3 and chr.id not in trio and orig_minion.id in trio and mk.id in trio and trio.any(func(x): return x in [ord1.id, ord2.id, ord3.id]),
 		"Chronicler Night-2 reading never names self, places Marked in secret slot, and reads case-start Minion/folk across death, Scion, and curse")
 	# Revenant + Night Watch regression: turning evil's scapegoat immediately re-picks a new
-	# living good scapegoat (dropping old frames), and Night Watch bluff never names self in seen.
+	# living good scapegoat, dropping the turned one's frame memory (per frame since two frames;
+	# the other frame's story is kept: Codex on #955), and Night Watch bluff never names self in seen.
 	w.evil_plan["scapegoat"] = ord2.id
-	orig_minion.bluff_frame = {"sg": ord2.id, "implicated": [ord2.id]}
+	orig_minion.bluff_frame = {ord2.id: [ord2.id], "other_frame": ["kept"]}
 	w.turn_evil(ord2, "test turned scapegoat")
 	var new_sg: String = str(w.evil_plan.get("scapegoat", ""))
-	_check(new_sg != "" and new_sg != ord2.id and w.by_id[new_sg].alive and not w.by_id[new_sg].is_evil() and orig_minion.bluff_frame.is_empty(),
-		"turn_evil immediately re-picks a living good scapegoat and drops old frames when the scapegoat turns evil")
+	_check(new_sg != "" and new_sg != ord2.id and w.by_id[new_sg].alive and not w.by_id[new_sg].is_evil() and not orig_minion.bluff_frame.has(ord2.id) and orig_minion.bluff_frame.get("other_frame", []) == ["kept"],
+		"turn_evil immediately re-picks a living good scapegoat and drops the turned one's frame memory, keeping the other frame's (%s)" % str(orig_minion.bluff_frame))
 	var nw_bluff: Dictionary = C.role_def("nightwatch").generate_bluff_reading(w, ord2, w.evil_plan, ord2.id, null, [])
 	_check(not (ord2.id in nw_bluff.get("entry", {}).get("data", {}).get("seen", [])),
 		"Night Watch bluff reading never names self in seen")
@@ -865,21 +867,17 @@ func _ui() -> void:
 
 	editor.add_evidence(number)
 	var evidence: String = editor.board.selected
-	editor._open_answer(evidence)
-	var selectors: Array = editor.case_box.find_children("*", "OptionButton", true, false)
-	check(selectors.size() == 2, "live Seer answer offers person and registration-cause choices")
-	selectors[0].item_selected.emit(1)
-	selectors = editor.case_box.find_children("*", "OptionButton", true, false)
-	selectors[1].item_selected.emit(2)
 	var id: String = editor.board.nodes[evidence].card
-	check(editor.board.nodes[evidence].answers[id].positive == [editor._report(id).data.pair[0]] and editor.board.nodes[evidence].answers[id].registration == "red_herring", "actual Seer UI retains chosen person and cause together")
-	selectors = editor.case_box.find_children("*", "OptionButton", true, false)
-	selectors[0].item_selected.emit(2)
-	check(editor.board.nodes[evidence].answers[id].registration == "red_herring", "changing the selected person preserves the registration explanation")
-	editor.answer_window.hide()
-	check(str(editor.canvas.body(evidence)).contains("Red Herring"), "closed Seer card displays its registration explanation")
+	var named: Array = editor._report(id).data.pair
+	# Clicked on the card, where the questions are asked.
+	LiveWorkshopFields.set_evidence_field(editor, evidence, "pick:" + named[0])
+	LiveWorkshopFields.set_evidence_field(editor, evidence, "reg:red_herring")
+	check(editor.board.nodes[evidence].answers[id].positive == [named[0]] and editor.board.nodes[evidence].answers[id].registration == "red_herring", "the Seer's card keeps the chosen person and cause together")
+	LiveWorkshopFields.set_evidence_field(editor, evidence, "pick:" + named[1])
+	check(editor.board.nodes[evidence].answers[id].positive == [named[1]] and editor.board.nodes[evidence].answers[id].registration == "red_herring", "changing the person keeps the cause")
+	check(str(editor.canvas.body(evidence)).contains("Red Herring"), "the Seer's card displays its registration explanation")
 	editor._context(evidence)
-	check(editor.context_menu.is_item_disabled(editor.context_menu.get_item_index(202)), "Unlikely stays visible but disabled for unsupported reading types")
+	check(editor.context_menu.get_item_index(202) < 0 and editor.context_menu.get_item_index(201) >= 0, "the menu offers no Unlikely call, and still offers Lying")
 	editor.context_menu.hide()
 	editor.queue_free()
 	await process_frame

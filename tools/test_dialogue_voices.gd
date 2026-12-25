@@ -32,6 +32,8 @@ const BATCH7_SLOTS = {
 	"pressed_warden_night_alt": {"target": "Agnes", "when": "last night"},
 	"pressed_nightwatch_night": {"block": "the Docks", "when": "last night"},
 	"pressed_nightwatch_night_alt": {"block": "the Docks", "when": "last night"},
+	"duty_wakeman": {"block": "the Docks"},
+	"wakeman_withhold": {},
 	"pressed_lamplighter_night": {"when": "last night"},
 	"pressed_lamplighter_night_alt": {"when": "last night"},
 	"pressed_medium_night": {"hearth": "Rowan's hearth", "when": "last night"},
@@ -70,6 +72,11 @@ const BATCH5_SLOTS = {
 	"present_accept_solid": {},
 	"present_accept_open": {"target": "Edda"},
 	"present_partial": {"target": "Edda"},
+	"present_partial_short": {"target": "Edda"},
+	"present_partial_near": {"target": "Edda"},
+	"present_partial_far": {"target": "Edda"},
+	"present_accept_no_hang": {"target": "Edda"},
+	"present_reject_would_hang": {"target": "Edda"},
 	"present_unmoved": {"target": "Edda"},
 	"present_already": {"target": "Edda"},
 	"present_alt_accept": {"demon": "Fenwick", "accomplice": "Odette", "target": "Edda"},
@@ -79,6 +86,9 @@ const BATCH5_SLOTS = {
 	"present_alt_partial_solo": {"demon": "Fenwick", "target": "Edda"},
 	"present_alt_reject_solo": {"demon": "Fenwick"},
 	"present_alt_marked": {"marked": "Isolde"},
+	"present_defend_partial": {"target": "Edda"},
+	"present_defend_reject": {"target": "Edda"},
+	"present_defend_open": {"target": "Edda"},
 	"present_points_elsewhere": {"target": "Edda", "rival": "Fenwick"},
 	"present_weighs_against": {"target": "Edda"},
 	"present_conflict_weighing": {},
@@ -86,6 +96,7 @@ const BATCH5_SLOTS = {
 	"present_lost_thread": {},
 	"present_partial_attention": {},
 	"present_false_self": {},
+	"present_self_unsure": {},
 	"present_false_known": {},
 	"present_circumstantial_only": {},
 	"present_move_trace_lean": {},
@@ -261,7 +272,7 @@ func first_person_notes():
 	var n = w.living_good()[0]
 	var t = w.living_good()[1]
 	var other = w.living_good()[2]
-	n.traits.gossip = 1.0
+	n.traits.discretion = 0.0
 	n.trust = 1.0
 	var probe = RandomNumberGenerator.new()
 	var reveal_state: int = 0
@@ -298,7 +309,7 @@ func first_person_notes():
 	n.pressure = 1.0 # Allow self-trait replies even when exercising low gossip.
 	for key in g.OBSERVABLE_TRAITS:
 		for tier in [0.0, 0.5, 1.0]:
-			n.traits.gossip = 1.0
+			n.traits.discretion = 0.0
 			n.traits[key] = tier
 			n.revealed_traits = {}
 			for known in C.TRAITS:
@@ -421,7 +432,7 @@ func _test_spoken_when_and_sighting_dedup() -> void:
 	n.claimed_role = "nightwatch"
 	n.claim_public = true
 	w.public_claims.append({"day": 2, "who": n.id, "role": "nightwatch"})
-	n.traits["gossip"] = 1.0
+	n.traits.discretion = 0.0
 	n.traits["confidence"] = 1.0
 	n.traits["insight"] = 1.0
 	n.pressure = 2.0
@@ -505,11 +516,20 @@ func _test_support_lines() -> void:
 
 
 func _test_voice_pack_completeness_and_symmetry() -> void:
-	var ref_keys: Array = Voices.VOICES["agnes"].keys()
+	# A voice may have its own words for the town, or for the player alone, where its usual line speaks to the
+	# other ("_to_town", "_private"; Michael, Dec 23). They aren't part of the shared set.
+	var ref_keys: Array = Voices.VOICES["agnes"].keys().filter(func(k): return not str(k).ends_with("_to_town"))
 	ref_keys.sort()
-	_check(ref_keys.size() == 349, "Agnes voice pack contains all 349 keys (got %d; +1 anger_broke_lookout, +1 sighting_borrowed_face, -2 quarter trace keys, +4 rebut_lied_about_me, +4 chime, +3 seer_yes, +9 support)" % ref_keys.size())
+	_check(ref_keys.size() == 443, "Agnes voice pack contains all 443 keys (got %d; +2 duty_wakeman and wakeman_withhold (Michael, Dec 24), +9 reason_* (Michael, Dec 23), +5 back_* (Michael, Dec 23), +1 suggest_changeling_public_again (Michael, Dec 23), +3 own_face_watch, own_face_seen and own_face_answer (Michael, Dec 22), +1 suggest_changeling_public (Michael, Dec 22), +1 defence_lying_night (Michael, Dec 22), +2 chime_no_hang and chime_would_hang (Michael, Dec 22), +2 day_you_were_there and defence_framed (Michael, Dec 22), +2 present_accept_no_hang and present_reject_would_hang (Michael, Dec 22), +1 present_self_unsure (Michael, Dec 22), +1 meeting_relay_contest (Michael, Dec 21), +3 present_defend_partial/reject/open (Michael, Dec 21; playtest 35941, B1), +2 vote_yes_swing_close and vote_yes_close (Michael, Dec 18), +9 meeting beat, citations and answer disclosures (Michael, Dec 17), +17 taking stock (Michael, Dec 17), +15 NPC questions (Michael, Dec 17), +1 nominate_withheld_revenant (Michael, Dec 15), +3 present_partial_short/near/far (Michael, Dec 15), -1 role_query_not_me_leadin (unread since #990), +7 confront, +2 rebut_seen_out, +4 rebut_reading, +2 rebut_seen_elsewhere, +1 anger_broke_lookout, +1 sighting_borrowed_face, -2 quarter trace keys, +4 rebut_lied_about_me, +4 chime, +3 seer_yes, +9 support)" % ref_keys.size())
 	for id in CAST_IDS:
-		var ks: Array = Voices.VOICES[id].keys().filter(func(k): return k != "target_epithets")
+		# A voice may have a second line for a case that clears someone ("_clear") or for a night it
+		# refused to speak of ("_refused"), where its own ordinary line sounds wrong (playtest 32927).
+		var extra: Array = Voices.VOICES[id].keys().filter(func(k): return not ref_keys.has(k) and ["_clear", "_refused", "_to_town", "_private"].any(func(x): return str(k).ends_with(x)))
+		for k in extra:
+			var base: String = str(k).trim_suffix("_clear").trim_suffix("_refused").trim_suffix("_to_town").trim_suffix("_private")
+			var slots_of := func(t: String) -> Array: return ["{target}", "{demon}", "{accomplice}", "{rival}", "{source}", "{other}", "{others}"].filter(func(sl): return sl in t)
+			_check(ref_keys.has(base) and slots_of.call(str(Voices.VOICES[id][k])) == slots_of.call(str(Voices.VOICES[id].get(base, ""))), "%s's %s stands in for a line with the same names" % [id, k])
+		var ks: Array = Voices.VOICES[id].keys().filter(func(k): return k != "target_epithets" and not extra.has(k))
 		ks.sort()
 		_check(ks == ref_keys, "%s shares identical key schema with Agnes" % id)
 
@@ -533,6 +553,18 @@ func _test_voice_pack_completeness_and_symmetry() -> void:
 	# Doubting one's own gift (Michael, Nov 17): good and evil say the same line.
 	all_string_keys["doubt_own_gift"] = {}
 	all_string_keys["sighting_borrowed_face"] = {"name": "Agnes"}
+	# "I saw my own face", on watch and otherwise, and answering a sighting with it (Michael, Dec 22): good and evil say the same line.
+	for ok in ["own_face_watch", "own_face_seen", "own_face_answer"]:
+		all_string_keys[ok] = {"block": "Mill Lane", "when": "on the second night"}
+	# Wondering aloud, to the town, if a Changeling explains a sighting (Michael, Dec 22): good and evil alike.
+	all_string_keys["suggest_changeling_public"] = {"block": "Mill Lane", "night": "the second night"}
+	all_string_keys["suggest_changeling_public_again"] = {"block": "Mill Lane", "night": "the second night"}   # said once already at this meeting (Michael, Dec 23)
+	# Backing a reason the town has already heard (Michael, Dec 23): good and evil alike.
+	all_string_keys["back_reading_against"] = {"target": "Merrin", "reader": "Edda"}
+	all_string_keys["back_sighting_against"] = {"target": "Merrin", "witness": "Hollis", "night": "the second night"}
+	all_string_keys["back_contradiction_against"] = {"target": "Merrin"}
+	all_string_keys["back_reading_for"] = {"target": "Merrin", "reader": "Edda"}
+	all_string_keys["back_home_for"] = {"target": "Merrin", "witness": "Hollis", "night": "the second night"}
 	# Filling a quiet meeting (Michael, Nov 20): any speaker, evil included, so no slots.
 	all_string_keys["silence_breaker"] = {}
 	# Night-sighting rebuttals (Michael, Nov 20): block terms, said by good and evil alike.
@@ -860,7 +892,7 @@ func _test_batch7_conversations_press_roles_and_meetings() -> void:
 	speaker.claim_public = true
 	speaker.max_tier = 4
 	speaker.trust = 0.95
-	speaker.traits["gossip"] = 0.95
+	speaker.traits.discretion = 0.05
 	other.claim_public = false
 	speaker.known_claims[other.id] = {
 		"role": "seer",
@@ -945,10 +977,11 @@ func _test_all_15_voices_slice5_keys() -> void:
 	var agnes_table: Dictionary = Voices.VOICES["agnes"]
 	var total_str: int = 0
 	var dear_str: int = 0
+	var endearment := RegEx.create_from_string("\\b(dear|love)\\b")   # whole words: {beloved} is a name slot
 	for k in agnes_table:
 		if agnes_table[k] is String:
 			total_str += 1
 			var low: String = String(agnes_table[k]).to_lower()
-			if "dear" in low or "love" in low:
+			if endearment.search(low) != null:
 				dear_str += 1
 	_check(total_str > 0 and float(dear_str) / float(total_str) <= 0.30, "Agnes endearment ratio remains restrained (<= 30%%)")
