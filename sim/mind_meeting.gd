@@ -68,7 +68,7 @@ static func testimony_step(w, st: Dictionary) -> Dictionary:
 		# With "Good townsfolk may lie" on, a claim can be taken back for another, once a game (Michael, Dec 24; sim/take_back.gd).
 		var change: Dictionary = TakeBack.wants(w, n) if w.good_lies else {}
 		if not change.is_empty():
-			TakeBack.take_back(w, n, change.now, change.why, lines, facts)
+			TakeBack.take_back(w, n, change.now, change.why, lines, facts, change.how, change.rival)
 		elif not n.claim_public and _public_claim_decision(w, n) != "":
 			_public_disclosure(w, n, lines, facts)
 		elif n.claim_public:
@@ -857,6 +857,12 @@ static func _change_bluff(w, n, old: String, new: String, keep_told: bool = fals
 		s.role = new if C.ROLES.has(new) and C.ROLES[new]["align"] == "good" else ""
 	Evil.backfill_start_reading(w, n, new)
 
+## A Minion's one roll per game on whether it's looking to double-claim at all (Michael, Nov 20).
+static func double_claim_draw(w, l) -> float:
+	var intent := RandomNumberGenerator.new()
+	intent.seed = hash([w.seed_value, l.id, "minion_double_claim_intent"])
+	return intent.randf()
+
 ## A Minion that hears a claim may take that gift as its own bluff: a deliberate double
 ## claim (Michael, Nov 19). Never the Demon or a Scion, never once it has claimed, nor if a
 ## told fake reading commits it to its bluff. Heat (being already implicated, Evil.exposure's
@@ -883,9 +889,7 @@ static func choose_double_claim(w, l, rival, role: String) -> bool:
 	# at all? Then at each claim it hears, heat decides whether it acts: already implicated
 	# (Evil.exposure's public talk), it lets the chance pass. Both draws are its own, seeded
 	# from the case, so the world's stream moves only when a double claim is made.
-	var intent := RandomNumberGenerator.new()
-	intent.seed = hash([w.seed_value, l.id, "minion_double_claim_intent"])
-	var intent_draw: float = intent.randf()
+	var intent_draw: float = double_claim_draw(w, l)
 	if intent_draw >= Tuning.Evil.MINION_DOUBLE_CLAIM_CHANCE:
 		return false
 	var heat: float = float(Evil.exposure(w, l).get("public_talk", 0.0))

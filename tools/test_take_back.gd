@@ -13,6 +13,7 @@ const C = preload("res://sim/content.gd")
 const Evil = preload("res://sim/evil.gd")
 const TakeBack = preload("res://sim/take_back.gd")
 const MindMeeting = preload("res://sim/mind_meeting.gd")
+const Tuning = preload("res://sim/tuning.gd")
 const FixtureSeeds = preload("res://tools/fixture_seeds.gd")
 
 var checks := 0
@@ -82,8 +83,9 @@ func _run() -> void:
 	check(TakeBack.wants(w, m).is_empty(), "nor just before a vote on them")
 	w.meeting.nominated = []
 	var pool: Array = w.bluffs.duplicate()
-	w.bluffs = pool.filter(func(r): return not r in ["nightwatch", "wakeman", "confessor", "medium", "warden"])
-	check(TakeBack.wants(w, m).is_empty(), "nor with no spare gift that explains the night: it stands firm")
+	w.bluffs = pool.filter(func(r): return not r in ["nightwatch", "wakeman", "confessor", "medium", "warden", "lamplighter"])
+	check(TakeBack.wants(w, m).is_empty(), "nor with no spare gift that explains the night, while most of the town hasn't claimed: it stands firm")
+	_guess(w, m)
 	w.bluffs = pool
 
 	# What the lie did: someone acted on a reading that spoke against another. Injected where the bluff's own named nobody.
@@ -121,6 +123,56 @@ func _run() -> void:
 	check(TakeBack.wants(w, m).is_empty() and TakeBack.take_back(w, m, f.was, "again", [], []).is_empty(), "never a second time")
 
 	_real_holder(f.seed)
+
+## With no spare: a guess once most of the town has claimed, and a double claim on its rare roll (Michael, Dec 25).
+func _guess(w, m) -> void:
+	# Injected: the living good come out with their real gifts, all but those who walk, until most have.
+	var was: Dictionary = {}
+	var walkers: Array = ["nightwatch", "wakeman", "confessor", "medium", "warden", "lamplighter"]
+	for g in w.living_good():
+		was[g.id] = [g.claim_public, g.claimed_role]
+	var claims: Array = w.public_claims.duplicate()
+	for g in w.living_good():
+		if not g.role in walkers:
+			g.claim_public = true
+			g.claimed_role = g.role
+			w.public_claims.append({"day": 1, "who": g.id, "role": g.role})
+	var hidden: Array = w.living_good().filter(func(g): return not g.claim_public)
+	var next: Dictionary = TakeBack.next_gift(w, m)
+	print("  %d of %d have claimed; it would take %s" % [w.living_good().size() - hidden.size(), w.living_good().size(), next])
+	check(next.get("how", "") == "guess" and next.role in walkers and TakeBack.would_cover(w, m, next.role, 1) and not w.public_claims.any(func(pc): return pc.role == next.role), "with most of the town out, it guesses at a gift nobody has claimed")
+	check(TakeBack.guess_gift(w, m) == next.role, "and keeps to the same guess")
+	# Injected: a good person has told it in private that they hold that gift.
+	m.known_claims["%s" % w.living_good()[0].id] = {"role": next.role}
+	var g0 = w.living_good()[0]
+	g0.claim_public = false
+	g0.claimed_role = ""
+	check(TakeBack.guess_gift(w, m) != next.role, "never one it's been told someone holds")
+	m.known_claims.erase(g0.id)
+	# Injected: someone good has claimed a gift that walks, and none is left to guess at. The rare roll is found by its own draw.
+	w.public_claims.append({"day": 1, "who": g0.id, "role": "nightwatch"})
+	g0.claim_public = true
+	g0.claimed_role = "nightwatch"
+	var town: Array = w.case_script.town
+	w.case_script.town = town.filter(func(r): return not r in walkers)
+	var kept_seed: int = w.seed_value
+	while MindMeeting.double_claim_draw(w, m) < Tuning.Evil.MINION_DOUBLE_CLAIM_CHANCE:
+		w.seed_value += 1
+	check(TakeBack.next_gift(w, m).is_empty(), "with nothing left to guess at, nearly always it stands firm")
+	while MindMeeting.double_claim_draw(w, m) >= Tuning.Evil.MINION_DOUBLE_CLAIM_CHANCE:
+		w.seed_value += 1
+	next = TakeBack.next_gift(w, m)
+	check(next.get("how", "") == "double" and next.rival == g0.id and next.role == "nightwatch", "and now and then takes a gift someone good has claimed")
+	var role: String = m.role
+	m.role = "scion"
+	check(TakeBack.next_gift(w, m).is_empty(), "but never a Scion")
+	m.role = role
+	w.seed_value = kept_seed
+	w.case_script.town = town
+	w.public_claims = claims
+	for g in w.living_good():
+		g.claim_public = was[g.id][0]
+		g.claimed_role = was[g.id][1]
 
 func _real_holder(seed_v: int) -> void:
 	var f: Dictionary = _deal(seed_v)
