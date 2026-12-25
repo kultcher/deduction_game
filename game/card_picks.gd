@@ -33,7 +33,7 @@ const TRIAL: float = 0.01
 ## Case `ded` has just been put to `listeners`, and they've answered. Anything an earlier version earned went on counting until
 ## now, so that its going, like this version's coming, shows in no reply (stand-in review of #1477). `moved` is each listener's
 ## suspicion of the subject before and after the case, {id: [before, after]}: a poor score can undo what the case did to them, and
-## no more, so a wrong pick never leaves them further from the claim than silence would have.
+## no more, so a wrong pick never leaves them further from the claim than silence would have (Michael, Dec 25).
 static func heard(g, listeners: Array, ded: Dictionary, moved: Dictionary = {}) -> void:
 	if not ded.has("workshop_case"):
 		return

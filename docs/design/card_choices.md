@@ -1,6 +1,6 @@
 # Card choices: a case is heard more strongly when the player reads its cards right
 
-**Status:** built, Dec 25 (`game/card_picks.gd`); **the cost of a wrong pick waits for Michael.** He settled the other rules on Dec 23 to 25. The branch `mock/card-choices` has the
+**Status:** built, Dec 25 (`game/card_picks.gd`). Michael settled the rules on Dec 23 to 25, the cost of a wrong pick last. The branch `mock/card-choices` has the
 earlier options and why this one was chosen.
 
 ## What it does
@@ -17,7 +17,7 @@ option, and choosing to narrow things down is a risk for a reward (Michael, Dec 
   the player's own board. So an obvious pick earns next to nothing, and a wrong long shot costs little.
 - **The push:** it grows evenly to its top at a score of 1.0, about three good picks (confirmed Dec 25). The top is 0.5 in log-odds, as much as telling an NPC your top
   suspect. It's the same size for "X is evil" and "X is good".
-- **A poor score** *(proposed)*: it pushes the other way by the same measure, but no further than the case itself moved each listener. So wrong picks can undo
+- **A poor score** (Michael, Dec 25): it pushes the other way by the same measure, but no further than the case itself moved each listener. So wrong picks can undo
   a case and never turn anyone against it. The cost stands if the case is put again, and leaves what an earlier case about them earned.
 - **One judgement counts once:** several Lying calls on one person (Michael, Dec 25), one gift called Delusional, one Burden's holder. It's right only if all of them are.
 - **No extra cost for waffling.**
@@ -95,7 +95,7 @@ At half the cost, picking at random on a false claim comes out about even (+0.01
 
 The last column is a second run on 20 of the towns. Hangings barely move: with every pick wrong, at most one outcome changed in each row.
 
-**Why the limit is proposed.** Without it, wrong picks do more than weaken a case: at the same cost, 65% of those who heard a false claim ended up further from it than before
+**Why there's a limit.** Without it, wrong picks do more than weaken a case: at the same cost, 65% of those who heard a false claim ended up further from it than before
 the player spoke, against 16% with the limit. That also gives the truth away. Defend someone evil with bad picks, and the votes against them go up.
 
 **With every pick right,** votes to hang went from 119 to 139 of 252 for the guilty, and from 44 to 34 of 184 for the innocent. Two more of the guilty would hang.
@@ -126,9 +126,9 @@ is working out what the average listener doubts (`SourceDoubt.derive`), and most
 - *What makes a good case,* in place of "Answered questions": "**Answers you believe in.** Answer a card's question when you have a reason to. A right answer strengthens your case, a wrong
   one can weaken it, and a blank costs nothing."
 
-## The reveal line (approved Dec 25; drafts for Michael, its own PR)
+## The reveal line (wording approved by Michael, Dec 25)
 
-One line in the end-of-game reveal for each vote the picks changed, in the style of the others there:
+One line in the end-of-game reveal for each vote the picks changed, in its own PR (#1479):
 - "Day 3   You read the cards right, and it won you Lian's vote to hang Agnes."
 - "Day 3   You read the cards right, and it won you two votes to spare Jory."
 - "Day 4   You read the cards wrong, and it lost you Edda's vote to hang Dorian."

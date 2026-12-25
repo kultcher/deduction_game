@@ -1,7 +1,7 @@
 # Telling the player that picks on cards are a risk
 
-**Claude-Herald.** Branch `claude/card-choices-words`, over `claude/card-choices` (#1477) at 06a9165ee. The two merge together (Michael, Dec 25).
-**Next:** Quill merges it into #1477. Michael looks at the Field Manual text.
+**Claude-Herald.** Branch `claude/card-choices-words`, over `claude/card-choices` (#1477) at c68850e8c. Its own PR, merged straight after #1477 (Michael, Dec 25).
+**Next:** Bailiff merges #1477, then this. Michael looks at the Field Manual text.
 
 - **The approved wording is in:** the rule in a card's hover text, "Click again to clear it." on a picked answer, "To leave it out, remove this card." on a Lying or Mistaken call, and the
   warning when a case keeps an earlier answer.

@@ -1,6 +1,6 @@
 # Card choices: right picks make a case land harder
 
-**Claude-Quill, Dec 25.** Base: main 74c6cb199. Branch `claude/card-choices`. Status: PR open, on hold for Michael's answer on the cost of a wrong pick.
+**Claude-Quill, Dec 25.** Base: main 74c6cb199. Branch `claude/card-choices`. Status: PR open, approved by Michael; it merges together with Herald's card wording.
 
 **Why:** Michael gave the go on Dec 25 to the rules settled on Dec 24. What the player picks on a card changed nothing until now.
 
@@ -12,7 +12,7 @@
 - Three constants in `Tuning.CardPicks`: the top push 0.5, the score that earns it 1.0, and how far a pick has to help the claim, 1.5 times.
 
 **Wrong picks (Michael, Dec 25):** a blank answer is free, and a wrong pick can weaken the case. As built, it costs as much as a right one gains, but can only undo what the case
-did to each listener (`CardPicks.heard`, `Tuning.CardPicks.MISS_SHARE`). **That cost waits for his approval.** Several Lying calls on one person now count once.
+did to each listener (`CardPicks.heard`, `Tuning.CardPicks.MISS_SHARE`). He approved the cost and the limit the same day. Several Lying calls on one person now count once.
 
 **Measured** on 199 cases in 21 towns of ten at day 3, nobody playing. The tables, the options for the cost and the draft wording are in the design note.
 
@@ -27,4 +27,4 @@ the curse was judged as if never turned. `test_card_picks` covers each. Michael 
 `SourceDoubt.derive` and the rest one `CaseEval` over every card on the board. Then each listener is brought up to date three times, about half a second in all; the count is
 the same for every score on purpose, so that the wait gives nothing away. Running it behind the game would need a solver whose caches aren't shared with the case board.
 
-**Next, as their own PRs:** the reveal line for votes the picks changed (mine, once Michael has chosen the wording), and the tooltips, filing note and manual text (Herald's).
+**Next, as their own PRs:** the reveal line for votes the picks changed (#1479), and the tooltips, filing note and manual text (Herald's).
