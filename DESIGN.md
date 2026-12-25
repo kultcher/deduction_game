@@ -585,6 +585,12 @@ Benched: **Hearthwitch** (learns how many living lane-neighbours are evil; kept 
 
 - Evil NPCs know each other and receive bluffs (good roles on the script but not in play,
   at least one more than the evil team's size).
+  - **Every set has one role that walks at night and one with ongoing info,** as separate bluffs (Michael, Dec 24;
+    `StorytellerDeal._curate_bluffs`, [tailored_bluffs.md](docs/design/tailored_bluffs.md)). A Lamplighter fits both but fills only
+    one. The rest are wildcards, with a lean towards a first-night role. When the good people hold every role of one kind, the
+    nearest set is dealt. Forced bluffs count towards the two.
+  - **The Lamplighter is about seven times less likely** when a good Night Watch was dealt, who'd contradict its counts.
+  - It's the same on every Storyteller setting.
 - A demon kill is **strong but not certain** evidence of goodness: future demons may kill
   their own minion. Rules text must not promise otherwise.
 - The demon cannot target the player. **(prototype)**

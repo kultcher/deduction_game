@@ -1,23 +1,30 @@
 # Tailored evil bluffs (design note)
 
-**Status: decided and cleared to build (Michael, Dec 24, 2026, through Seneschal). Owner Beadle.** Not built yet. The decision below
-replaces most of this note, which Claude-Vicar wrote from Beadle's and Lantern's notes. Sections 2 to 4 are still useful
-reference. Sections 1 and 5 to 7 weren't chosen, and are kept for the record.
+**Status: built (Michael, Dec 24, 2026, through Seneschal). Owner Beadle.** The decision below replaces most of this note, which
+Claude-Vicar wrote from Beadle's and Lantern's notes. Sections 2 to 4 are still useful reference. Sections 1 and 5 to 7 weren't
+chosen, and are kept for the record.
 
 ## The decision (Michael, Dec 24)
 
 The goal is to help evil, by not giving it bluffs that a good role in play easily counters.
-- **Every set has at least one role that walks at night, one with ongoing information and one with first-night information,** as
-  separate bluffs. Any other bluff in the set is a wildcard. So a set of three is one of each.
+- **Every set has at least one role that walks at night and one with ongoing information,** as separate bluffs. Any other bluff in
+  the set is a wildcard.
+- **Lean towards one with first-night information,** by 2.5, about the pull walker cover has. Michael first asked for it in every set, then
+  chose the lean from the counts: a seven-person town has three bluffs, so evil could never have been dealt a Martyr, Veteran, Sexton,
+  Gravedigger or Executor, and a player could have trusted those claims.
 - **Lean away from the Lamplighter when a Night Watch is in play:** about seven times less likely. Michael called it "honestly the
   only super hard counter I can think of". The sweeps agree (Seneschal): it's the only pairing that clearly stands out, with
   82% hanged against 60%.
 - **The same on every Storyteller setting.** Friendly, Balanced and Spiteful no longer differ here.
 - **Dropped:** "always at least one that can be caught". Section 5 shows the deal often couldn't keep it.
 
-**Not covered by the decision** (assumed by Claude-Vicar; Seneschal to correct):
-- Forced bluffs in custom games, and evil choosing who takes which bluff, stay as they are.
-- When the good roles already hold every role of one kind on the script, the set goes without that kind.
+**How it's built**
+- **Walking:** Night Watch, Lamplighter, Medium, Warden, Confessor and Wakeman. Not the Sexton, who walks once.
+- **Ongoing information:** every gift that keeps learning. Not the Executor or Gravedigger, which wait on a death or a hanging.
+- **First night:** Archivist, Clerk, Surveyor, Rumormonger and Registrar.
+- A role that fits two, like the Lamplighter or Registrar, fills only one.
+- Forced bluffs in custom games stay as they are and count towards the kinds. Evil still chooses who takes which bluff.
+- When the good roles already hold every role of one kind on the script, the nearest set is dealt, and the log says so.
 
 ## 1. The earlier direction (Michael, Dec 23; replaced Dec 24)
 
