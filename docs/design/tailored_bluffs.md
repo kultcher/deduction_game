@@ -1,8 +1,14 @@
 # Tailored evil bluffs (design note)
 
-**Status: decided and cleared to build (Michael, Dec 24, 2026, through Seneschal). Owner Beadle.** Not built yet. The decision below
-replaces most of this note, which Claude-Vicar wrote from Beadle's and Lantern's notes. Sections 2 to 4 are still useful
-reference. Sections 1 and 5 to 7 weren't chosen, and are kept for the record.
+**Status: decided, but on hold while it's measured (Michael, Dec 24, 2026, through Seneschal). Owner Beadle.** Today's bluffs stay until then. The
+decision below replaces most of this note, which Claude-Vicar wrote from Beadle's and Lantern's notes. Sections 2 to 4 are still
+useful reference. Sections 1 and 5 to 7 weren't chosen, and are kept for the record.
+
+**The first measurement (Beadle), in seven-person towns with no player:**
+- With the full rules, evil people were hanged 42% of the time, up from 33%, over the 117 deals where the bluffs changed. So it's no gain for evil, and
+  possibly worse.
+- The Lamplighter lean alone didn't help either (39 deals).
+- **Next:** ten-person sweeps with the bot, then Michael decides.
 
 ## The decision (Michael, Dec 24)
 

@@ -436,7 +436,7 @@ static func circumstantial_layout(m, id: String) -> Dictionary:
 	return {"h": h, "lines": wrapped, "incoming_count": incoming.size() + held.size()}
 
 ## A Trace Chain's lines on a Maniac script: whose each night is, the hanging the player marked, and who fits which (Michael, Dec 24).
-## The wording is a draft.
+## The wording is approved (Michael, Dec 24).
 static func _maniac_lines(m, ev: Dictionary) -> Array:
 	var lines: Array = []
 	var mark: Dictionary = {}

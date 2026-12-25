@@ -92,6 +92,7 @@ const LINES = {
 	"defence_true_sighting": "{source} saw true, I was out that night. Do let me explain before you draw conclusions.",
 	"defence_desperation": "I don't pretend to know what's going on in this circus, but I know I'm not evil.",
 	"defence_framed": "I'm being framed, and not even cleverly. I'd hate to be hanged by evil's second-rate work.",   # Michael, Dec 22
+	"take_back_claim": "I'm not the {role}. I said I was because I was afraid. I'd hoped to have a better reason than that.",   # a lie told to stay safe (Michael, Dec 25)
 	"offer_thanks": "Well, how unexpectedly gallant of you. I may actually sleep a little easier.",
 	"distrust_action": "Do forgive my lack of warmth, but I don't trust you. {action}",
 	"distrust_outsider": "You're an outsider, and I'm not in the habit of trusting strangers.",
@@ -433,6 +434,8 @@ const LINES = {
 	"rebut_seen_elsewhere_unsure": ["{liar} says {claim_block}. I'd have said {seen_block}, but who listens to me."],
 	"rebut_seen_out": ["{liar} says {subject} stayed home on {night}. I saw {subject} out at {seen_block}. Someone's mistaken, and it isn't me."],   # Michael, Dec 12
 	"rebut_seen_out_unsure": ["I rather think I saw {subject} out at {seen_block} on {night}."],
+	"rebut_stayed_in": "How curious, {claimant}. I saw you go in on {night}. If you came out again, I missed it.",   # Michael, Dec 24
+	"stayed_in_doubt": "{claimant} was out on {night}, were they? I saw them go in. I must have blinked when they came out again.",   # Michael, Dec 24
 	"nominate_withheld_revenant": ["I'd name {want}, but they could be the Revenant, and their hanging would turn one of us. Hardly worth the encore."],   # Michael, Dec 15
 	"question_suspect": "You've been watching us all. I'll indulge my curiosity: who do you suspect most?",   # NPC questions (Michael, Dec 17)
 	"question_sure_good": "Is there anyone you're sure is good? I'm keeping a very short list.",

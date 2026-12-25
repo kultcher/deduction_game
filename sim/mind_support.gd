@@ -302,7 +302,8 @@ static func window_alibis(w, s, d, ctx: Dictionary) -> Array:
 			nights[int(c.get("day", -1))] = true
 	var out: Array = []
 	for b in s.beliefs:
-		if b.get("kind", "") == "stayed_in" and b.get("who", "") == d.id and nights.has(int(b.get("day", -2))):
+		# Never one made up to frame them, which evil may not have got to say (Bailiff on #1465).
+		if b.get("kind", "") == "stayed_in" and not b.get("frame", false) and b.get("who", "") == d.id and nights.has(int(b.get("day", -2))):
 			if not s.told_to.has("town|alibi:%s:%d" % [d.id, int(b.day)]):
 				out.append(b)
 	return out

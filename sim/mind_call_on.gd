@@ -67,7 +67,7 @@ static func _untold_late(w, n) -> Array:
 			# back is a refusal, not "nothing" (Codex on #654). `_late_relay` still won't tell it.
 			if not e is Dictionary or M._reading_public(w, w.by_id[src_id], e):
 				continue
-			if n.told_to.has("town|late:%s:%d:%s" % [src_id, int(e.get("day", -1)), str(e.get("role", ""))]):
+			if n.told_to.has("town|late:%s:%s" % [src_id, load("res://sim/gifts.gd").night_key(e)]):
 				continue
 			out.append(e)
 	return out

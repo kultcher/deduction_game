@@ -92,6 +92,7 @@ const LINES = {
 	"defence_true_sighting": "{source}'s got that right, I was out that night. Here's how it was.",
 	"defence_desperation": "I don't know what's got everyone looking my way tonight, dear, but I know my own soul: I'm not evil.",
 	"defence_framed": "This is evil's cooking, and I'm what's been put in the pot. Don't swallow it.",   # Michael, Dec 22
+	"take_back_claim": "I said I was the {role}, and I'm not. I got scared and said something foolish. Better you hear it from me.",   # a lie told to stay safe (Michael, Dec 25)
 	"offer_thanks": "Well, aren't you a comfort, dear. I'll sleep a little easier tonight.",
 	"distrust_action": "A burned hand remembers the kettle, dear—I don't trust you. {action}",
 	"distrust_outsider": "You're an outsider to us, dear, and I'm not sure I can trust you yet.",
@@ -436,6 +437,8 @@ const LINES = {
 	"rebut_seen_elsewhere_unsure": ["I'd have said {subject} was at {seen_block} on {night}, not by {claim_block}."],
 	"rebut_seen_out": ["{liar} says {subject} kept home on {night}. Not so. I saw {subject} out at {seen_block}."],   # Michael, Dec 12
 	"rebut_seen_out_unsure": ["I'm fairly sure that was {subject} out at {seen_block} on {night}."],
+	"rebut_stayed_in": "Out, were you, {claimant}? I saw you go in on {night}, as I was drawing the curtains, and never saw you come out.",   # Michael, Dec 24
+	"stayed_in_doubt": "{claimant}, out on {night}? I saw them go in as I was shutting up for the night, and never saw them come out.",   # Michael, Dec 24
 	"nominate_withheld_revenant": ["I'd put {want} forward, but they could be the Revenant, and hanging them would turn one of us. That's a batch I'll not spoil."],   # Michael, Dec 15
 	"question_suspect": "You've had a good look at us all by now. Who's worrying you most? No sense both of us guessing.",   # NPC questions (Michael, Dec 17)
 	"question_sure_good": "Who here would you put your trust in? Good to know whose shoulder's sound.",

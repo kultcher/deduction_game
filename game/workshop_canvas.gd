@@ -20,10 +20,13 @@ static func view(g) -> Dictionary:
 	for p in g.w.npcs:
 		names[p.id] = p.name
 	var shorts: Dictionary = {}
+	var late_notes: Dictionary = {}   # a reading told in two parts says so under both cards (Michael, Dec 25)
 	for number in numbers:
 		if number >= 1 and number <= g.board.size():
 			var board_card: Dictionary = g.board[number - 1]
 			shorts[Evidence.normalize_card(board_card).id] = str(CardModel.short_text(board_card, names)).replace("\n", " ")
+			if CardModel.late_note(board_card) != "":
+				late_notes[Evidence.normalize_card(board_card).id] = CardModel.late_note(board_card) + "."
 	var cards: Array = []
 	for receipt in snapshot.evidence:
 		var content: Dictionary = receipt.content
@@ -81,6 +84,9 @@ static func view(g) -> Dictionary:
 				cards[-1].unweighable = false
 			if activity.get("testimony_only", false):
 				cards[-1].support_note = "Context only: " + activity.context_note if activity.kind == "context" else "Hearsay: the teller can't say whose reading it was, or prove the gift."
+	for c in cards:
+		if late_notes.has(c.id):
+			c.support_note = (str(c.support_note) + " " + late_notes[c.id]).strip_edges()
 	# Excuses for a caught "I was home" soften or contradict it, as in a listener's view.
 	Assess._mark_excuses(cards, int(snapshot.now.day))
 	var history = Assess.History.chronology(snapshot.public_events, snapshot.people, snapshot.now)
@@ -1362,7 +1368,7 @@ static func trace_summary(g, value: Dictionary) -> Dictionary:
 	var struct_traces: Array = cited_cards.filter(func(c): return c.kind == "trace" and c.get("data", {}).has("family"))
 	if struct_traces.is_empty():
 		return {"has_traces": false}
-	# Group cited structured traces by scene so two-trace scenes evaluate as (Killer / Passer) pairs.
+	# Group cited structured traces by scene, so a scene is read whole: whose is which isn't known.
 	var scenes_map: Dictionary = {}
 	var scene_order: Array = []
 	for tc in struct_traces:
@@ -1381,25 +1387,21 @@ static func trace_summary(g, value: Dictionary) -> Dictionary:
 		var missing_notes: Array = []
 		for sc_id in scene_order:
 			var group: Array = scenes_map[sc_id]
-			if group.size() >= 2:
-				var e0: Dictionary = Activity.evaluate_trace_for_person(prepared.view, cited_cards, group[0], p.id)
-				var e1: Dictionary = Activity.evaluate_trace_for_person(prepared.view, cited_cards, group[1], p.id)
-				if e0.state == "contradicts" and e1.state == "contradicts":
-					scene_contra = true
-				elif e0.state != "matches" and e1.state != "matches":
-					for evx in [e0, e1]:
-						if evx.state == "unknown" and evx.missing != "" and evx.missing not in missing_notes:
-							missing_notes.append(evx.missing)
-			else:
-				var ev: Dictionary = Activity.evaluate_trace_for_person(prepared.view, cited_cards, group[0], p.id)
-				if int(group[0].data.get("scene_trace_count", 1)) >= 2 and ev.state != "matches":
-					var note = "other scene trace uncited"
-					if note not in missing_notes:
-						missing_notes.append(note)
-				elif ev.state == "contradicts":
-					scene_contra = true
-				elif ev.state == "unknown" and ev.missing != "" and ev.missing not in missing_notes:
-					missing_notes.append(ev.missing)
+			# One trace is the killer's, or two at a scene of three: only the Maniac's can hold that many (Michael, Dec 24).
+			var total: int = maxi(group.size(), int(group[0].data.get("scene_trace_count", 1)))
+			var need: int = 2 if total >= 3 else 1
+			var uncited: int = total - group.size()
+			var seen: Array = group.map(func(tc): return Activity.evaluate_trace_for_person(prepared.view, cited_cards, tc, p.id))
+			var fits: int = seen.filter(func(ev): return ev.state == "matches").size()
+			var open: Array = seen.filter(func(ev): return ev.state == "unknown")
+			if fits >= need:
+				continue
+			if fits + open.size() + uncited < need:
+				scene_contra = true
+				continue
+			for note in (["other scene trace uncited"] if uncited > 0 else open.map(func(ev): return ev.missing)):
+				if note != "" and note not in missing_notes:
+					missing_notes.append(note)
 		if scene_contra:
 			contradicted.append(p.name)
 		elif not missing_notes.is_empty():
@@ -1411,7 +1413,9 @@ static func trace_summary(g, value: Dictionary) -> Dictionary:
 		var group: Array = scenes_map[sc_id]
 		var t0: Dictionary = group[0]
 		var total_at_scene: int = int(t0.data.get("scene_trace_count", group.size()))
-		if group.size() == 1 and total_at_scene >= 2:
+		if total_at_scene >= 3:
+			pairing_lines.append("• Three-trace scene (%d linked): 2 traces are the Maniac's and 1 is a passing night-walker's." % group.size())
+		elif group.size() == 1 and total_at_scene >= 2:
 			pairing_lines.append("• Two-trace scene note: only 1 of 2 traces from this cottage is linked (50% passer chance until paired).")
 		elif group.size() >= 2:
 			var t1: Dictionary = group[1]
@@ -1435,7 +1439,7 @@ static func trace_summary(g, value: Dictionary) -> Dictionary:
 					elif w_e0 == "matches" and w_e1 == "matches":
 						pairing_lines.append("• Scene pairing: %s (possible walker) fits both traces; either trace could still be the killer's." % wk.name)
 			else:
-				pairing_lines.append("• Two-trace scene: 1 trace is the killer's and 1 is a passing night-walker's (link sightings or Watch reports on %s to separate them)." % Assess.C.block_name(sblock))
+				pairing_lines.append("• Two-trace scene: 1 trace is the killer's and 1 is a passing night-walker's%s (link sightings or Watch reports on %s to separate them)." % [", or both are the Maniac's" if "maniac" in prepared.view.get("script_minions", []) else "", Assess.C.block_name(sblock)])
 	var lines: Array = ["Trace narrowing across living townsfolk (%d cited trace%s):" % [struct_traces.size(), "s" if struct_traces.size() > 1 else ""]]
 	lines.append("• Fits cited scene trace(s): " + (", ".join(PackedStringArray(compatible)) if not compatible.is_empty() else "none confirmed yet"))
 	lines.append("• Unresolved (missing info): " + (", ".join(PackedStringArray(unresolved)) if not unresolved.is_empty() else "none"))

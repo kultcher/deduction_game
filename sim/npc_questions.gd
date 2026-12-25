@@ -121,7 +121,7 @@ static func _others(w, n) -> Array:
 ## rival is someone else living who claims the same gift ("" if none). Latest claim per person.
 static func claims(w, n) -> Array:
 	var latest: Dictionary = {}
-	for pc in w.public_claims:
+	for pc in w.standing_claims():
 		var who: String = str(pc.get("who", ""))
 		if who == n.id or not w.by_id.has(who) or not w.by_id[who].alive:
 			continue

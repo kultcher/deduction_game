@@ -46,7 +46,25 @@ static func identity(teller_id: String, e: Dictionary) -> Dictionary:
 ## What tells one reading from another in who has been told what: its night and gift, and a fact told late apart from the
 ## first reading of the same night (the Gainsayer's).
 static func telling_key(e: Dictionary) -> String:
-	return "reading:%d:%s%s" % [int(e.get("day", -1)), str(e.get("role", "")), ":late" if e.get("late", false) else ""]
+	return "reading:" + night_key(e)
+
+## Which of a holder's readings it is: its night and gift. A Gainsayer can have two from the first night, the second a fact told late, and
+## neither is the other told differently (Bailiff on #1460).
+static func night_key(e: Dictionary) -> String:
+	return "%d:%s%s" % [int(e.get("day", -1)), str(e.get("role", "")), ":late" if e.get("late", false) else ""]
+
+## Whether `s` can tell `l` this one privately yet: a fact told late goes only to someone who has heard the ones before it, from `s` or
+## with the town (docs/roles/gainsayer.md; Bailiff on #1460).
+static func follows_on(s, l, e: Dictionary) -> bool:
+	if not e.get("late", false):
+		return true
+	return s.info_log.any(func(o): return not o.get("late", false) and str(o.get("role", "")) == str(e.get("role", "")) and int(o.get("day", -1)) == int(e.get("day", -1)) \
+		and (o.get("shared", false) or load("res://sim/social.gd")._told(s, l, telling_key(o))))
+
+## Whether its teller has taken this one back with the claim it was told under (sim/take_back.gd). Nobody cites it, passes it on or
+## answers for it again (Bailiff on #1468). Apart from "disowned", which also marks what someone said while turned.
+static func withdrawn(e: Dictionary) -> bool:
+	return e.has("withdrawn_day")
 
 ## People the reading points toward evil.
 static func implicated(e: Dictionary) -> Array:

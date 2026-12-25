@@ -92,6 +92,7 @@ const LINES = {
 	"defence_true_sighting": "{source}'s observation is accurate: I was out that night. Permit me to account for it.",
 	"defence_desperation": "I cannot account for the suspicion directed at me, but one fact is certain: I am not evil.",
 	"defence_framed": "The case against me is evil's contrivance. To hang me would be to finish its work.",   # Michael, Dec 22
+	"take_back_claim": "I must correct something I said. I am not the {role}. I knew it was false when I said it; I was afraid.",   # a lie told to stay safe (Michael, Dec 25)
 	"offer_thanks": "A most welcome precaution, Demonologist. I shall rest considerably easier.",
 	"distrust_action": "My confidence in your good faith is regrettably low. {action}",
 	"distrust_outsider": "As you are an outsider to the town, I am not yet sure I can trust you.",
@@ -433,6 +434,8 @@ const LINES = {
 	"rebut_seen_elsewhere_unsure": ["{liar} says {claim_block}. My own observation, which I hold firmly, puts {subject} at {seen_block}."],
 	"rebut_seen_out": ["{liar} asserts {subject} remained at home on {night}. I observed {subject} at {seen_block}."],   # Michael, Dec 12
 	"rebut_seen_out_unsure": ["I believe, with fair confidence, that I saw {subject} at {seen_block} on {night}."],
+	"rebut_stayed_in": "I happened to observe you going indoors on {night}, {claimant}. I did not observe you leaving again.",   # Michael, Dec 24
+	"stayed_in_doubt": "{claimant}'s account of {night} troubles me. I saw them go indoors, and did not see them emerge, though I can't say I was looking.",   # Michael, Dec 24
 	"nominate_withheld_revenant": ["I would name {want}; however, they could be the Revenant, in which case their hanging would turn one of us."],   # Michael, Dec 15
 	"question_suspect": "You have had some time to observe the folk of this town. I am curious, strictly as a matter of method, whom you suspect most.",   # NPC questions (Michael, Dec 17)
 	"question_sure_good": "Is there anyone you are sure is good? Sure, mind, not merely inclined to think so. I should like to know on whom I can rely.",

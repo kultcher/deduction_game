@@ -420,7 +420,7 @@ static func night_route_rebuttal(w, d, nd: int, block: String) -> Dictionary:
 ## Whether the defender could know of something that turned the Demon away on night nd: only
 ## public or held signals, never why the night was really quiet.
 static func knows_of_thwart(w, d, nd: int) -> bool:
-	for pc in w.public_claims:
+	for pc in w.standing_claims():
 		var qdef = C.role_def(str(pc.get("role", ""))) if C.has_role_def(str(pc.get("role", ""))) else null
 		if qdef != null and qdef.can_cause_quiet_night:
 			return true

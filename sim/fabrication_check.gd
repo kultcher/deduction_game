@@ -375,7 +375,7 @@ static func believed_true(w, entry: Dictionary, as_taken: bool = false, holder_i
 			# Evil knows which Minions were dealt and who its Demon is; of the burden, only what the Ill-Omened
 			# tells it (it knows who holds that one). A fact it can't check doesn't count against the reading.
 			var mn: String = str(d.get("minion", ""))
-			if mn != "" and w.initial_minion_ids.any(func(id): return w.by_id.has(id) and str(w.by_id[id].role) == mn):
+			if mn != "" and mn in load("res://sim/roles/gainsayer.gd").dealt_minions(w):
 				return 0
 			var gp: String = str(d.get("person", ""))
 			if gp != "" and gp == demon_now:

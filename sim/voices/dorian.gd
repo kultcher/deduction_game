@@ -92,6 +92,7 @@ const LINES = {
 	"defence_true_sighting": "Okay, {source}'s not wrong, I was out that night! Let me explain, please.",
 	"defence_desperation": "I know I'm defending myself terribly, sorry, and I don't know what's going on, but I know I'm not evil!",
 	"defence_framed": "I'm being framed. I know that's what anyone would say, but evil wants this. Please, don't go along with it.",   # Michael, Dec 22
+	"take_back_claim": "I'm not the {role}. I know I said I was. I was scared, and then I'd said it, and I didn't know how to take it back. I'm sorry.",   # a lie told to stay safe (Michael, Dec 25)
 	"offer_thanks": "Oh—really? Thank you! Honestly, I'll sleep a lot easier knowing someone's watching out.",
 	"distrust_action": "Sorry, it's just hard to trust you right now! {action}",
 	"distrust_outsider": "You're an outsider, sorry, and I'm not sure I can trust you yet.",
@@ -435,6 +436,8 @@ const LINES = {
 	"rebut_seen_elsewhere_unsure": ["I think, I'm nearly sure, I saw {subject} at {seen_block} on {night}, not by {claim_block}."],
 	"rebut_seen_out": ["{liar} says {subject} was home on {night}. I hate to say it, but I saw {subject} out at {seen_block}."],   # Michael, Dec 12
 	"rebut_seen_out_unsure": ["I might be muddled, but I think {subject} was out at {seen_block} on {night}."],
+	"rebut_stayed_in": "Sorry, {claimant}, but I saw you go in on {night}. I was only closing the shutters. I didn't see you come out again.",   # Michael, Dec 24
+	"stayed_in_doubt": "It's probably nothing, but {claimant} says they were out on {night}, and I saw them go in. I didn't see them come out. I wasn't spying!",   # Michael, Dec 24
 	"nominate_withheld_revenant": ["I'd name {want}, honestly, but they could be the Revenant, and then hanging them would turn one of us. I can't risk that."],   # Michael, Dec 15
 	"question_suspect": "You've been watching all of us, haven't you? Sorry, that sounds like an accusation. Who do you suspect most? I'm not trying to trap you.",   # NPC questions (Michael, Dec 17)
 	"question_sure_good": "Is there anyone you're sure of? I'd like to know whom I can lean on. That sounds needy. It is a bit needy.",

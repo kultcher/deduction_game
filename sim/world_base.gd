@@ -62,6 +62,9 @@ var changeling_id: String = ""      # who walked in a stolen face last night, or
 var changeling_face: String = ""    # whose face it wore
 var town_relationships: Array = [] # Rolled public bonds, captured before secret Lovers add a friendship.
 var public_claims: Array = []       # {day, who, role}
+## Claims taken back before the town (sim/take_back.gd; Michael, Dec 24): {who, was, now, day, phase, venue, hearers, why}. Always
+## empty with "Good townsfolk may lie" off. Who claims what now is standing_claims(); public_claims stays the whole record.
+var claims_withdrawn: Array = []
 var withheld_refusals: Array = []   # refusals to give an owed reading (sim/mind_withheld.gd has the shape)
 var stances = {}                    # accuser id -> {target, day}: their latest public accusation
 var defences = {}                   # supporter id -> {target, day}: their latest public word for someone (M2c)
@@ -109,6 +112,7 @@ var storyteller_setting: String = "balanced"  # the player's Storyteller setting
 var good_lies: bool = false      # good people may lie about their gift, and anyone may take a claim back (Michael, Dec 24); fixed for the case
 var player_ward = ""
 var ward_saves: Array = [] # Player-only aftermath, recorded only when their sigil stops an attack.
+var ability_log: Array = []     # which ability chose whom, and whether it worked (sim/ability_log.gd): hidden truth
 var ward_nights: Dictionary = {} # night -> the NPC the Demonologist warded (its thanks at the next meeting)
 var stock_beat_day: int = -1     # the day the meeting took stock of a hanging (once a game; Michael, Dec 18), -1 before
 var wake_block: String = ""    # where the Wakeman walks tonight, "" when nowhere
@@ -414,6 +418,10 @@ func _names(ids: Array) -> String:
 ## Whether a Martyr's save proved this soul good before the town (playtest 73881, Michael's note 4).
 func proven_good(id: String) -> bool:
 	return public_log.any(func(e): return e["kind"] == "martyr_declared" and id in e["subjects"] and e.get("data", {}).get("saved", false))
+
+## The public claims that still stand: all of them but those taken back.
+func standing_claims() -> Array:
+	return load("res://sim/take_back.gd").standing(self) if not claims_withdrawn.is_empty() else public_claims
 
 func public_event(kind: String, subjects: Array, by: String, data: Dictionary = {}) -> void:
 	if subjects.is_empty():

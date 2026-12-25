@@ -393,8 +393,62 @@ internal static class LiveActivityKernel
         /// Michael, Dec 23): in a world where they're all evil it's their invention, and takes the evil teller's
         /// path. 0 for one heard from its reader.</summary>
         public int ListMixPassers;
+        /// <summary>A script with a Maniac on it: which Minion, if any, does the killing (AttachManiac), or null.</summary>
+        public ManiacData Maniac;
         /// <summary>Monitor `walked == true` role-crossing tables attached via AttachMonitorTables.</summary>
         public MonitorTableData[] MonitorTables = Array.Empty<MonitorTableData>();
+    }
+
+    /// <summary>A Minion who hunts in the Demon's place until they're hanged, the Demon at home meanwhile
+    /// (docs/design/maniac_judge.md; Michael, Dec 24). One hidden fact for the whole case: no Maniac was dealt, or one
+    /// of the world's Minions is it, each as likely as any Minion on the script (1 / Kinds). ManiacScore.</summary>
+    internal sealed class ManiacData
+    {
+        public int Kinds;
+        /// <summary>The chance a passer leaves a trace at a scene (Tuning.Setup.EXTRA_TRACE_CHANCE).</summary>
+        public double ExtraTrace;
+        /// <summary>The first night each person could no longer hunt: their hanging, or never.</summary>
+        public int[] Ends = Array.Empty<int>();
+        /// <summary>Killed at night: the Maniac never kills itself, so not the Maniac.</summary>
+        public int Barred;
+        /// <summary>Each told toll of the Sexton's bell: a night the Maniac kept home and the Demon hunted, where its teller is good.</summary>
+        public ManiacBell[] Bells = Array.Empty<ManiacBell>();
+        /// <summary>The same evidence with the hunter home on some nights, as the "demon" column: for the Demon by
+        /// [bell + 1][the Maniac], and for the Maniac by [bell + 1]. Null means no night at home, this factor itself.</summary>
+        public CompiledMovementFactor[][] DemonHome = Array.Empty<CompiledMovementFactor[]>();
+        public CompiledMovementFactor[] Hunter = Array.Empty<CompiledMovementFactor>();
+        public int[] SceneNights = Array.Empty<int>();
+        /// <summary>A third cited trace's weights, by scene, or empty.</summary>
+        public double[][] W3 = Array.Empty<double[]>();
+        public ManiacReading[] Readings = Array.Empty<ManiacReading>();
+    }
+
+    /// <summary>A Sexton's toll, with who told it and who passed it on.</summary>
+    internal struct ManiacBell
+    {
+        public int Night;
+        public ManiacTeller By;
+        /// <summary>The chance the gift was poisoned that night: it rang, and stopped nobody.</summary>
+        public double Broken;
+    }
+
+    /// <summary>Who told a reading, the Medium who relayed it from the dead (-1: nobody), who passed it on, and the hanged
+    /// Ill-Omened claimants whose window covers it.</summary>
+    internal struct ManiacTeller
+    {
+        public int Source, Relay, Passers, OmenMask;
+        public bool ToldCursed;
+    }
+
+    /// <summary>A reading that says something of who the Maniac is, given what RoleConstraints already made of it: a
+    /// Veteran's (who could have come from there) or a Gravedigger's (whether the hanged Minion was the Maniac).</summary>
+    internal struct ManiacReading
+    {
+        public bool IsRole;
+        public ManiacTeller By;
+        public int Night, Mask, CanHunt;
+        public bool NamesManiac;
+        public double Broken;
     }
 
     /// <summary>One night weighed as an ordinary one (Next) and as a dark one (Alt), by whether the hanged soul was a
@@ -427,6 +481,8 @@ internal static class LiveActivityKernel
         /// <summary>Who passed the report on, where it was heard only second-hand (LiveActivity.packed_passers).</summary>
         public int Passers;
         public int SourceIdx;
+        /// <summary>The role it names is the Maniac's (ManiacScore).</summary>
+        public bool NamesManiac;
         public int Night;
         public int RoleKind;            // 0 good, 1 minion, 2 demon, -1 off-script
         public int TargetGoodIdx;       // 0..TownCount-1 if RoleKind == 0, else -1
@@ -1054,11 +1110,13 @@ internal static class LiveActivityKernel
         double minionRate = 0.25;
         double minionItselfRate = -1.0;
         double delayedShare = 0.0;
+        int homeNights = 0;   // (-5, nights as bits): the Demon keeps home then, a Maniac hunting (Maniac.home_events)
         for (int h = 0; h + 1 < demonAttackEvents.Length && demonAttackEvents[h] > -10 && demonAttackEvents[h] < 0; h += 2)
         {
             if (demonAttackEvents[h] == -3) minionRate = demonAttackEvents[h + 1] / 1000.0;
             else if (demonAttackEvents[h] == -4) minionItselfRate = demonAttackEvents[h + 1] / 1000.0;
             else if (demonAttackEvents[h] == -2) delayedShare = demonAttackEvents[h + 1] / 1000.0;
+            else if (demonAttackEvents[h] == -5) homeNights = demonAttackEvents[h + 1];
         }
         // The share of a minion's walks in its own face (the rest disguised): 1 without a Changeling.
         double itselfShare = (profKind == ProfMinion && minionItselfRate >= 0.0 && minionRate > 0.0)
@@ -1066,7 +1124,7 @@ internal static class LiveActivityKernel
         bool delayedDemon = delayedShare > 0.0;
         double rate = profKind switch
         {
-            ProfDemon => night > 0 ? 1.0 : delayedShare,
+            ProfDemon => night > 0 ? (night < 31 && (homeNights & (1 << night)) != 0 ? 0.0 : 1.0) : delayedShare,
             // From the public script (live_activity_pack.gd's leading (-3, thousandths)).
             ProfMinion => minionRate,
             // The Confessor (and the Warden, except against a delayed Demon) has no gift on night 0
@@ -2724,6 +2782,236 @@ internal static class LiveActivityKernel
         return (1.0 - p) * next + p * said * ScoreMixed(world, dark.Alt);
     }
 
+    /// <summary>ints: [kinds, barred, B, per bell (night, source, relay, told cursed, passers, omen claimants), n ends, then per bell state (0 none,
+    /// then each bell): the hunter's factor handle or -1, then n Demon-home handles or -1; S, per scene (night, has a third
+    /// trace); R, per reading (is a role, source, relay, passers, omen claimants, night, mask, can hunt, told cursed | names it * 2)].
+    /// doubles: [extra trace chance, a broken chance per bell, n weights per third trace, then a broken chance per reading].</summary>
+    public static void AttachManiac(int factorHandle, int[] ints, double[] doubles)
+    {
+        var factor = SolverContext.GetMovementFactor(factorHandle);
+        int n = factor.PeopleCount;
+        int i = 0;
+        int d = 0;
+        var mz = new ManiacData { Kinds = ints[i++], Barred = ints[i++], ExtraTrace = doubles[d++] };
+        mz.Bells = new ManiacBell[ints[i++]];
+        for (int b = 0; b < mz.Bells.Length; b++)
+            mz.Bells[b] = new ManiacBell
+            {
+                Night = ints[i++],
+                By = new ManiacTeller { Source = ints[i++], Relay = ints[i++], ToldCursed = ints[i++] != 0, Passers = ints[i++], OmenMask = ints[i++] },
+                Broken = doubles[d++],
+            };
+        mz.Ends = ints.AsSpan(i, n).ToArray();
+        i += n;
+        mz.DemonHome = new CompiledMovementFactor[mz.Bells.Length + 1][];
+        mz.Hunter = new CompiledMovementFactor[mz.Bells.Length + 1];
+        CompiledMovementFactor At(int h) => h < 0 ? null : SolverContext.GetMovementFactor(h);
+        for (int b = 0; b <= mz.Bells.Length; b++)
+        {
+            mz.Hunter[b] = At(ints[i++]);
+            mz.DemonHome[b] = new CompiledMovementFactor[n];
+            for (int p = 0; p < n; p++)
+                mz.DemonHome[b][p] = At(ints[i++]);
+        }
+        int scenes = ints[i++];
+        mz.SceneNights = new int[scenes];
+        mz.W3 = new double[scenes][];
+        for (int s = 0; s < scenes; s++)
+        {
+            mz.SceneNights[s] = ints[i++];
+            mz.W3[s] = ints[i++] != 0 ? SliceDoubles(doubles, ref d, n) : Array.Empty<double>();
+        }
+        mz.Readings = new ManiacReading[ints[i++]];
+        for (int r = 0; r < mz.Readings.Length; r++)
+        {
+            var rd = new ManiacReading { IsRole = ints[i++] != 0 };
+            rd.By = new ManiacTeller { Source = ints[i++], Relay = ints[i++], Passers = ints[i++], OmenMask = ints[i++] };
+            rd.Night = ints[i++];
+            rd.Mask = ints[i++];
+            rd.CanHunt = ints[i++];
+            int flags = ints[i++];
+            rd.By.ToldCursed = (flags & 1) != 0;
+            rd.NamesManiac = (flags & 2) != 0;
+            rd.Broken = doubles[d++];
+            mz.Readings[r] = rd;
+        }
+        factor.Maniac = mz;
+    }
+
+    /// <summary>The world weighed over who did the killing: the Demon, or each Minion in turn as the Maniac.</summary>
+    private static double ManiacScore(WorldEntry world, CompiledMovementFactor factor)
+    {
+        var mz = factor.Maniac;
+        int demon = world.DemonOrMinusOne;
+        int minions = world.Evil & ~(1 << demon);
+        double each = 1.0 / RoleConstraintsKernel.KindsLeft(minions, mz.Barred, mz.Kinds);
+        double none = Math.Max(0.0, 1.0 - each * BitOperations.PopCount((uint)(minions & ~mz.Barred)));
+        double total = 0.0;
+        if (none > 0.0)
+        {
+            double direct = ManiacReadings(world, mz, -1, -1);
+            // Three traces take a killer who leaves two: never the Demon alone.
+            for (int s = 0; s < factor.SceneTables.Length && direct > 0.0; s++)
+            {
+                if (factor.SceneTables[s].SceneTraceCount > 2)
+                    direct = 0.0;
+            }
+            if (direct > 0.0)
+                total = none * direct * DirectScore(world, factor, false, -1);
+        }
+        int bell = -1;
+        for (int b = 0; b < mz.Bells.Length && bell < 0; b++)
+        {
+            if (Sound(world, mz.Bells[b].By, false))
+                bell = b;
+        }
+        for (int left = minions; left != 0; left &= left - 1)
+        {
+            int m = BitOperations.TrailingZeroCount((uint)left);
+            if ((mz.Barred & (1 << m)) != 0)
+                continue;
+            // A poisoned Sexton rang it and stopped nobody, and still tells of it: the Maniac hunted that night too.
+            double failed = bell >= 0 ? mz.Bells[bell].Broken : 1.0;
+            for (int k = 0; k < 2; k++)
+            {
+                double part = k == 0 ? 1.0 - failed : failed;
+                double read = part > 0.0 ? ManiacReadings(world, mz, m, k == 0 ? bell : -1) : 0.0;
+                if (read > 0.0)
+                    total += each * part * read * HunterScore(world, factor, m, k == 0 ? bell : -1);
+            }
+        }
+        return total;
+    }
+
+    /// <summary>Whether a reading says anything in this world: nobody who could have made it up is evil (its reader, the Medium
+    /// who relayed it, or everyone who passed it on), nor was the gift broken for the whole case or by an omen.
+    /// `exempt`: a gift that doesn't break (a Veteran's).</summary>
+    private static bool Sound(WorldEntry world, in ManiacTeller by, bool exempt)
+    {
+        bool Bad(int who) => who >= 0 && (world.Evil & (1 << who)) != 0;
+        bool Deluded(int who) => who >= 0 && world.EffectiveModifier == WorldEntry.ModDelusional && (world.Holders & (1 << who)) != 0;
+        int teller = by.Relay >= 0 ? by.Relay : by.Source;
+        if (Bad(by.Source) || Bad(by.Relay) || (by.ToldCursed && teller >= 0 && world.ConvertedOrMinusOne == teller)
+            || RoleConstraintsKernel.PassersEvil(by.Passers, world.Evil, world.ConvertedOrMinusOne) || Deluded(by.Relay))
+            return false;
+        return exempt || !(Deluded(by.Source)
+            || (by.OmenMask != 0 && world.EffectiveModifier == WorldEntry.ModIllOmened && (world.Holders & by.OmenMask) != 0));
+    }
+
+    private static bool Hunts(ManiacData mz, int m, int bell, int night) =>
+        m >= 0 && night > 0 && night < mz.Ends[m] && !(bell >= 0 && mz.Bells[bell].Night == night);
+
+    /// <summary>How much likelier the readings are with this Maniac (-1: none) than over everyone it could be, which
+    /// RoleConstraints has already counted.</summary>
+    private static double ManiacReadings(WorldEntry world, ManiacData mz, int m, int bell)
+    {
+        double result = 1.0;
+        int demon = world.DemonOrMinusOne;
+        int minions = world.Evil & ~(1 << demon);
+        for (int r = 0; r < mz.Readings.Length; r++)
+        {
+            var it = mz.Readings[r];
+            if (!Sound(world, it.By, !it.IsRole))
+                continue;
+            if (it.IsRole)
+            {
+                if ((minions & it.Mask) == 0)
+                    continue;
+                bool isIt = m >= 0 && it.Mask == 1 << m;
+                double kinds = RoleConstraintsKernel.KindsLeft(minions, mz.Barred, mz.Kinds);
+                double fits = it.NamesManiac == isIt ? (isIt ? kinds : kinds / Math.Max(kinds - 1.0, 1.0)) : 0.0;
+                result *= (1.0 - it.Broken) * fits + it.Broken;
+                continue;
+            }
+            double could = RoleConstraintsKernel.HunterFrom(demon, minions, it.Mask, it.CanHunt, mz.Barred, mz.Kinds);
+            // Where nobody could have come from there, a good teller's gift was broken, which the role check weighs.
+            if (could <= 0.0)
+                continue;
+            int hunter = Hunts(mz, m, bell, it.Night) ? m : demon;
+            result *= (1.0 - it.Broken) * ((it.Mask & (1 << hunter)) != 0 ? 1.0 / could : 0.0) + it.Broken;
+        }
+        return result;
+    }
+
+    /// <summary>The evidence with this Minion as the Maniac: they walk to each victim's door until they're hanged, and
+    /// the Demon keeps home until then.</summary>
+    private static double HunterScore(WorldEntry world, CompiledMovementFactor factor, int m, int bell)
+    {
+        var mz = factor.Maniac;
+        int demon = world.DemonOrMinusOne;
+        int unreq = UnrequitedHolder(world, factor);
+        var asDemon = mz.DemonHome[bell + 1][m] ?? factor;
+        var asHunter = mz.Hunter[bell + 1] ?? factor;
+        double[] divisor = factor.NormGood ?? factor.ProfGood;
+        double result = 1.0;
+        for (int i = 0; i < factor.PeopleCount; i++)
+        {
+            var from = i == demon ? asDemon : (i == m ? asHunter : factor);
+            // The Maniac moves as the Demon does; i == m reads the hunter's column.
+            double pVal = PersonValue(i, world.Evil, world.ConvertedOrMinusOne, demon, i == demon || i == m, factor.HasConvertedProfiles,
+                from.ProfGood, from.ProfMinion, from.ProfDemon, from.ProfConverted, from.Contests, factor.Contests, factor.ContestTruth, false,
+                from.Guards, unreq, factor.ProfUnrequited);
+            result *= Math.Max(pVal, GdFloor1e30) / Math.Max(divisor[i], GdFloor1e30);
+        }
+        for (int s = 0; s < factor.SceneTables.Length; s++)
+        {
+            var st = factor.SceneTables[s];
+            result *= Hunts(mz, m, bell, mz.SceneNights[s])
+                ? ManiacScene(world, factor, st, mz.W3[s], m)
+                : (st.SceneTraceCount > 2 ? 0.0 : SceneOne(world.Evil, world.ConvertedOrMinusOne, demon, st, factor.TracePasserEps, factor.TraceUnknownWeight));
+            if (result <= 0.0)
+                return 0.0;
+        }
+        return result * MonitorScoreWorld(world, factor.MonitorTables, false, -1, 0, m, bell, mz);
+    }
+
+    /// <summary>A scene where the Maniac left two traces: one alone was never theirs, and a third is a passer's. Every way
+    /// of telling theirs apart is as likely. How many there are counts too, against how often the Demon's own scene
+    /// shows as many (its second is always a passer's).</summary>
+    private static double ManiacScene(WorldEntry world, CompiledMovementFactor factor, SceneTableData st, double[] w3, int m)
+    {
+        if (st.SceneTraceCount < 2)
+            return 0.0;
+        int evil = world.Evil;
+        int conv = world.ConvertedOrMinusOne;
+        int demon = world.DemonOrMinusOne;
+        double eps = factor.TracePasserEps;
+        double w1 = st.W1[m];
+        if (st.SceneTraceCount == 2)
+        {
+            double own = st.TwoCited ? w1 * st.W2[m] : w1;
+            double demonShows = factor.Maniac.ExtraTrace * PasserChance(evil, conv, demon, -1, st, eps);
+            double alone = 1.0 - factor.Maniac.ExtraTrace * PasserChance(evil, conv, m, demon, st, eps);
+            return own * alone / Math.Max(demonShows, 1e-12);
+        }
+        double p1 = PasserExpectedWeight(evil, conv, m, st, st.W1, eps, factor.TraceUnknownWeight, demon);
+        if (!st.TwoCited)
+            return (2.0 * w1 + p1) / 3.0;
+        double w2 = st.W2[m];
+        double p2 = PasserExpectedWeight(evil, conv, m, st, st.W2, eps, factor.TraceUnknownWeight, demon);
+        if (w3.Length == 0)
+            return (w1 * w2 + w1 * p2 + p1 * w2) / 3.0;
+        double p3 = PasserExpectedWeight(evil, conv, m, st, w3, eps, factor.TraceUnknownWeight, demon);
+        return (w1 * w2 * p3 + w1 * p2 * w3[m] + p1 * w2 * w3[m]) / 3.0;
+    }
+
+    /// <summary>The chance anyone but the killer passed that door (and `home`, who kept in).</summary>
+    private static double PasserChance(int evilMask, int convIdx, int killer, int home, SceneTableData st, double eps)
+    {
+        double nobody = 1.0 - eps;
+        for (int j = 0; j < st.CrossGood.Length; j++)
+        {
+            if (j == killer || j == home || j == st.VictimIdx)
+                continue;
+            nobody *= 1.0 - Math.Clamp(CrossOf(st, j, evilMask, convIdx), 0.0, 1.0);
+        }
+        return 1.0 - nobody;
+    }
+
+    private static double CrossOf(SceneTableData st, int j, int evilMask, int convIdx) =>
+        convIdx == j && st.CrossConverted.Length == st.CrossGood.Length ? st.CrossConverted[j]
+            : ((evilMask & (1 << j)) != 0 ? st.CrossMinion[j] : st.CrossGood[j]);
+
     public static void AttachMonitorTables(int factorHandle, int[] ints, double[] doubles)
     {
         var factor = SolverContext.GetMovementFactor(factorHandle);
@@ -2757,6 +3045,7 @@ internal static class LiveActivityKernel
             bool hasConv = (flags & 4) != 0;
             bool demonRoleMatchesActual = (flags & 8) != 0;
             bool nobody = (flags & 16) != 0;
+            bool namesManiac = (flags & 32) != 0;
             int passers = ints[iPos++];
 
             var claimed = new int[n];
@@ -2787,6 +3076,7 @@ internal static class LiveActivityKernel
                 NightCursed = nightCursed,
                 DemonRoleMatchesActual = demonRoleMatchesActual,
                 Nobody = nobody,
+                NamesManiac = namesManiac,
                 Passers = passers,
                 BrokenChance = brokenChance,
                 HearingWeight = hearingWeight,
@@ -2813,7 +3103,7 @@ internal static class LiveActivityKernel
     /// Summing P_walk(R) over every script role R plus P_nobody equals 1 identically.
     /// </summary>
     internal static (double pWalk, double pNobody) MonitorWalkedAndNobodyProb(
-        MonitorTableData mt, WorldEntry world, bool dayType, int demonOverride = -1)
+        MonitorTableData mt, WorldEntry world, bool dayType, int demonOverride = -1, int maniac = -2, bool maniacHunts = false)
     {
         int n = mt.CrossGood.Length;
         int src = mt.SourceIdx;
@@ -2837,7 +3127,9 @@ internal static class LiveActivityKernel
             if (p == conv && mt.CrossConverted.Length > p)
                 c[p] = mt.CrossConverted[p];
             else if (p == demon)
-                c[p] = dayType ? mt.CrossMinion[p] : mt.CrossDemon[p];
+                c[p] = maniacHunts ? 0.0 : (dayType ? mt.CrossMinion[p] : mt.CrossDemon[p]);
+            else if (maniacHunts && p == maniac)
+                c[p] = mt.CrossDemon[p];
             else if ((evil & (1 << p)) != 0)
                 c[p] = mt.CrossMinion[p];
             else
@@ -2885,7 +3177,8 @@ internal static class LiveActivityKernel
             else if (isOrigEvil)
             {
                 if (mt.RoleKind == 1 && mt.MinionCount > 0)
-                    match = 1.0 / mt.MinionCount;
+                    match = maniac == -2 ? 1.0 / mt.MinionCount
+                        : (p == maniac ? (mt.NamesManiac ? 1.0 : 0.0) : (mt.NamesManiac ? 0.0 : 1.0 / Math.Max(mt.MinionCount - 1, 1)));
             }
             else
             {
@@ -2954,7 +3247,7 @@ internal static class LiveActivityKernel
 
     internal static double MonitorScoreWorld(
         WorldEntry world, MonitorTableData[] tables, bool dayType,
-        int priorDemon = -1, int priorUntil = 0)
+        int priorDemon = -1, int priorUntil = 0, int maniac = -2, int bell = -1, ManiacData mz = null)
     {
         if (tables.Length == 0)
             return 1.0;
@@ -2975,7 +3268,7 @@ internal static class LiveActivityKernel
             if (scriptRoles <= 0)
                 continue;
             int demonOverride = (priorDemon >= 0 && mt.Night < priorUntil) ? priorDemon : -1;
-            var (pWalk, pNobody) = MonitorWalkedAndNobodyProb(mt, world, dayType, demonOverride);
+            var (pWalk, pNobody) = MonitorWalkedAndNobodyProb(mt, world, dayType, demonOverride, maniac, mz != null && Hunts(mz, maniac, bell, mt.Night));
             // Evil/broken baseline for naming a specific role: q = MonitorBrokenWalkedChance / S.
             // A broken Monitor says anything plausible, as a broken Dowser does (Michael, Nov 30:
             // not the sim's exact pattern of mistakes), so its branch is neutral.
@@ -3407,6 +3700,8 @@ internal static class LiveActivityKernel
     {
         int dIdx = world.DemonOrMinusOne;
         int evil = world.Evil;
+        if (factor.Maniac != null && dIdx >= 0 && !dayType)
+            return ManiacScore(world, factor);
         double direct = DirectScore(world, factor, dayType);
         var splits = factor.ScionSplits;
         for (int k = 0; k < splits.Length; k++)
@@ -3420,7 +3715,8 @@ internal static class LiveActivityKernel
         return direct;
     }
 
-    private static double DirectScore(WorldEntry world, CompiledMovementFactor factor, bool dayType) =>
+    /// <summary>`maniac`: -1 where the script has one and it wasn't dealt, for a Monitor that names a Minion; -2 otherwise.</summary>
+    private static double DirectScore(WorldEntry world, CompiledMovementFactor factor, bool dayType, int maniac = -2) =>
         BaseScore(
             factor.PeopleCount,
             world.Evil,
@@ -3441,7 +3737,7 @@ internal static class LiveActivityKernel
             factor.NormGood,
             UnrequitedHolder(world, factor),
             factor.ProfUnrequited)
-        * MonitorScoreWorld(world, factor.MonitorTables, dayType);
+        * MonitorScoreWorld(world, factor.MonitorTables, dayType, -1, 0, maniac);
 
     /// <summary>The good Unrequited holder whose own profile column applies in this world, or -1
     /// (burdens prototype). The Scion split branches keep the plain good column (an
@@ -3474,6 +3770,84 @@ internal static class LiveActivityKernel
         return preS * postS * MonitorScoreWorld(world, factor.MonitorTables, dayType, split.ExecutedIdx, split.ExecDay);
     }
 
+    /// <summary>How well one person's evenings fit this world, before the divisor. `hunts`: they read the Demon's column
+    /// (the Demon, or the Maniac in its place). `balance`: the contests whose C weighs an invented word, the same whoever
+    /// did the killing.</summary>
+    private static double PersonValue(
+        int i,
+        int evilMask,
+        int convIdx,
+        int demonIdx,
+        bool hunts,
+        bool hasConvertedProfiles,
+        double[] profGood,
+        double[] profMinion,
+        double[] profDemon,
+        double[] profConverted,
+        SightingContest[] contests,
+        SightingContest[] balance,
+        double contestTruth,
+        bool dayType,
+        GuardSet guards,
+        int unreqIdx,
+        double[] profUnreq)
+    {
+        double pVal;
+        int align;   // 0 good, 1 minion, 2 demon, 3 converted: the contest's Alt column
+        if (convIdx == i && hasConvertedProfiles)
+        {
+            pVal = profConverted[i];
+            align = 3;
+        }
+        else if (hunts)
+        {
+            pVal = profDemon[i];
+            align = dayType ? 1 : 2;
+            if (guards != null && !dayType)
+                pVal = GuardedDemon(guards, i, evilMask, convIdx, demonIdx, pVal);
+        }
+        else if ((evilMask & (1 << i)) != 0)
+        {
+            pVal = profMinion[i];
+            align = 1;
+        }
+        else
+        {
+            pVal = i == unreqIdx ? profUnreq![i] : profGood[i];
+            align = 0;
+        }
+        if (contests != null && i < contests.Length && contests[i] != null)
+        {
+            var ct = contests[i];
+            int m = 0;
+            int convJ = -1;   // a sighter converted by the curse in this world
+            for (int j = 0; j < ct.Sighters.Length; j++)
+            {
+                int s = ct.Sighters[j];
+                if ((evilMask & (1 << s)) != 0 || demonIdx == s)
+                    m |= 1 << j;
+                else if (convIdx == s && ct.ConvAlt[j] != null)
+                    convJ = j;
+            }
+            if (convJ >= 0)
+            {
+                int mc = m | (1 << convJ);
+                double altV = ct.ConvAlt[convJ][mc - 1][align];
+                if (align == 2 && guards != null && ct.ConvGuardAlt != null && ct.ConvGuardAlt[convJ] != null && ct.ConvGuardAlt[convJ][mc - 1] != null)
+                    altV = GuardedMix(guards, evilMask, convIdx, demonIdx, altV, Column(ct.ConvGuardAlt[convJ][mc - 1]), -1);
+                pVal = contestTruth * pVal + (1.0 - contestTruth) * balance[i].ConvC[convJ][mc - 1] * altV;
+            }
+            else if (m != 0)
+            {
+                double altV = ct.Alt[m - 1][align];
+                if (align == 2 && guards != null && ct.GuardAlt != null)
+                    altV = GuardedMix(guards, evilMask, convIdx, demonIdx, altV, Column(ct.GuardAlt[m - 1]), -1);
+                pVal = contestTruth * pVal + (1.0 - contestTruth) * balance[i].C[m - 1] * altV;
+            }
+        }
+        return pVal;
+    }
+
     private static double BaseScore(
         int nPeople,
         int evilMask,
@@ -3499,59 +3873,8 @@ internal static class LiveActivityKernel
         double result = 1.0;
         for (int i = 0; i < nPeople; i++)
         {
-            double pVal;
-            int align;   // 0 good, 1 minion, 2 demon, 3 converted: the contest's Alt column
-            if (convIdx == i && hasConvertedProfiles)
-            {
-                pVal = profConverted[i];
-                align = 3;
-            }
-            else if (demonIdx == i)
-            {
-                pVal = profDemon[i];
-                align = dayType ? 1 : 2;
-                if (guards != null && !dayType)
-                    pVal = GuardedDemon(guards, i, evilMask, convIdx, demonIdx, pVal);
-            }
-            else if ((evilMask & (1 << i)) != 0)
-            {
-                pVal = profMinion[i];
-                align = 1;
-            }
-            else
-            {
-                pVal = i == unreqIdx ? profUnreq![i] : profGood[i];
-                align = 0;
-            }
-            if (contests != null && i < contests.Length && contests[i] != null)
-            {
-                var ct = contests[i];
-                int m = 0;
-                int convJ = -1;   // a sighter converted by the curse in this world
-                for (int j = 0; j < ct.Sighters.Length; j++)
-                {
-                    int s = ct.Sighters[j];
-                    if ((evilMask & (1 << s)) != 0 || demonIdx == s)
-                        m |= 1 << j;
-                    else if (convIdx == s && ct.ConvAlt[j] != null)
-                        convJ = j;
-                }
-                if (convJ >= 0)
-                {
-                    int mc = m | (1 << convJ);
-                    double altV = ct.ConvAlt[convJ][mc - 1][align];
-                    if (align == 2 && guards != null && ct.ConvGuardAlt != null && ct.ConvGuardAlt[convJ] != null && ct.ConvGuardAlt[convJ][mc - 1] != null)
-                        altV = GuardedMix(guards, evilMask, convIdx, demonIdx, altV, Column(ct.ConvGuardAlt[convJ][mc - 1]), -1);
-                    pVal = contestTruth * pVal + (1.0 - contestTruth) * ct.ConvC[convJ][mc - 1] * altV;
-                }
-                else if (m != 0)
-                {
-                    double altV = ct.Alt[m - 1][align];
-                    if (align == 2 && guards != null && ct.GuardAlt != null)
-                        altV = GuardedMix(guards, evilMask, convIdx, demonIdx, altV, Column(ct.GuardAlt[m - 1]), -1);
-                    pVal = contestTruth * pVal + (1.0 - contestTruth) * ct.C[m - 1] * altV;
-                }
-            }
+            double pVal = PersonValue(i, evilMask, convIdx, demonIdx, demonIdx == i, hasConvertedProfiles, profGood, profMinion, profDemon,
+                profConverted, contests, contests, contestTruth, dayType, guards, unreqIdx, profUnreq);
             result *= Math.Max(pVal, GdFloor1e30) / Math.Max(divisor[i], GdFloor1e30);
         }
         result *= SceneScore(evilMask, convIdx, demonIdx, sceneTables, eps, unkWeight);
@@ -3574,25 +3897,28 @@ internal static class LiveActivityKernel
         for (int s = 0; s < sceneTables.Length; s++)
         {
             var st = sceneTables[s];
-            double w1d = st.W1[demonIdx];
-            if (st.TwoCited)
-            {
-                double w2d = st.W2[demonIdx];
-                double ep2 = PasserExpectedWeight(evilMask, convIdx, demonIdx, st, st.W2, eps, unkWeight);
-                double ep1 = PasserExpectedWeight(evilMask, convIdx, demonIdx, st, st.W1, eps, unkWeight);
-                total *= 0.5 * (w1d * ep2 + w2d * ep1);
-            }
-            else if (st.SceneTraceCount >= 2)
-            {
-                double epSingle = PasserExpectedWeight(evilMask, convIdx, demonIdx, st, st.W1, eps, unkWeight);
-                total *= 0.5 * w1d + 0.5 * epSingle;
-            }
-            else
-            {
-                total *= w1d;
-            }
+            total *= SceneOne(evilMask, convIdx, demonIdx, st, eps, unkWeight);
         }
         return total;
+    }
+
+    /// <summary>One scene where the Demon killed: one trace is its own, and a second a passer's.</summary>
+    private static double SceneOne(int evilMask, int convIdx, int demonIdx, SceneTableData st, double eps, double unkWeight)
+    {
+        double w1d = st.W1[demonIdx];
+        if (st.TwoCited)
+        {
+            double w2d = st.W2[demonIdx];
+            double ep2 = PasserExpectedWeight(evilMask, convIdx, demonIdx, st, st.W2, eps, unkWeight);
+            double ep1 = PasserExpectedWeight(evilMask, convIdx, demonIdx, st, st.W1, eps, unkWeight);
+            return 0.5 * (w1d * ep2 + w2d * ep1);
+        }
+        if (st.SceneTraceCount >= 2)
+        {
+            double epSingle = PasserExpectedWeight(evilMask, convIdx, demonIdx, st, st.W1, eps, unkWeight);
+            return 0.5 * w1d + 0.5 * epSingle;
+        }
+        return w1d;
     }
 
     private static double PasserExpectedWeight(
@@ -3602,7 +3928,8 @@ internal static class LiveActivityKernel
         SceneTableData st,
         double[] traceWeights,
         double eps,
-        double unkWeight)
+        double unkWeight,
+        int atHome = -1)
     {
         double num = eps * unkWeight;
         double den = eps;
@@ -3612,7 +3939,7 @@ internal static class LiveActivityKernel
 
         for (int j = 0; j < nPeople; j++)
         {
-            if (j == demonIdx || j == st.VictimIdx)
+            if (j == demonIdx || j == st.VictimIdx || j == atHome)
             {
                 continue;
             }

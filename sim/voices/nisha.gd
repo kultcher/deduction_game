@@ -92,6 +92,7 @@ const LINES = {
 	"defence_true_sighting": "{source}'s sighting is correct: I was out that night. The reason is straightforward.",
 	"defence_desperation": "I haven't solved the full board yet, but I know my own alignment: I am not evil.",
 	"defence_framed": "Ask who gains if I hang. Evil does. I'm being framed, and you mustn't finish it for them.",   # Michael, Dec 22
+	"take_back_claim": "Set aside what I told you as the {role}. I'm not the {role}. I was afraid of what the truth would bring down on me.",   # a lie told to stay safe (Michael, Dec 25)
 	"offer_thanks": "Good. Adding protection to my block reduces the risk tonight—I appreciate it.",
 	"distrust_action": "Your prior actions have cost you my confidence. {action}",
 	"distrust_outsider": "You're an unverified outsider; I'm not sure I can trust you.",
@@ -434,6 +435,8 @@ const LINES = {
 	"rebut_seen_elsewhere_unsure": ["{liar} says {claim_block}. I'm fairly confident I saw {subject} at {seen_block}."],
 	"rebut_seen_out": ["{liar} says {subject} was home on {night}. I saw {subject} out at {seen_block}."],   # Michael, Dec 12
 	"rebut_seen_out_unsure": ["I believe I saw {subject} out at {seen_block} on {night}, which doesn't fit {liar}'s claim."],
+	"rebut_stayed_in": "{claimant}, I noticed you going in on {night}, and I didn't see you come out. How does that fit with being out?",   # Michael, Dec 24
+	"stayed_in_doubt": "{claimant} says they were out on {night}. I noticed them go in, and didn't see them come out. I could have missed it, but it doesn't fit.",   # Michael, Dec 24
 	"nominate_withheld_revenant": ["I'd name {want}, but they could be the Revenant, and their hanging would turn one of us."],   # Michael, Dec 15
 	"question_suspect": "You've had a chance to observe us. If you had to name one suspect, who would it be?",   # NPC questions (Michael, Dec 17)
 	"question_sure_good": "Is there anyone you're sure is good? Sure enough that I could build on it?",

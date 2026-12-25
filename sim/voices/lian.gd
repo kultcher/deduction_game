@@ -92,6 +92,7 @@ const LINES = {
 	"defence_true_sighting": "{source}'s sighting is accurate. I was out. Account follows.",
 	"defence_desperation": "I don't have the full picture yet, but I know I'm not evil—don't throw this vote away.",
 	"defence_framed": "I'm being framed. Hanging me only helps evil. Don't.",   # Michael, Dec 22
+	"take_back_claim": "I'm not the {role}. I lied because I was afraid. Disregard anything I told you as the {role}.",   # a lie told to stay safe (Michael, Dec 25)
 	"offer_thanks": "Good. Practical coverage helps—I'll sleep a little easier.",
 	"distrust_action": "Your track record with me is bad: I don't trust you. {action}",
 	"distrust_outsider": "You're an outsider, I'm not sure I can trust you.",
@@ -434,6 +435,8 @@ const LINES = {
 	"rebut_seen_elsewhere_unsure": ["{liar} says {claim_block}. I'm fairly sure it was {seen_block}. Check it."],
 	"rebut_seen_out": ["{liar} says {subject} was home on {night}. I saw {subject} out at {seen_block}."],   # Michael, Dec 12
 	"rebut_seen_out_unsure": ["I think {subject} was out at {seen_block} on {night}. Worth checking."],
+	"rebut_stayed_in": "{claimant}, I saw you go in on {night}. I didn't see you come out. Explain that.",   # Michael, Dec 24
+	"stayed_in_doubt": "{claimant} says they were out on {night}. I saw them go in, not come out. Check it.",   # Michael, Dec 24
 	"nominate_withheld_revenant": ["I'd name {want}, but they could be the Revenant. Hang them and one of us turns."],   # Michael, Dec 15
 	"question_suspect": "You've had time to watch the town. Who's your strongest suspect?",   # NPC questions (Michael, Dec 17)
 	"question_sure_good": "Who are you sure is good? I need to know who I can work with.",

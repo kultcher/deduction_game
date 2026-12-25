@@ -293,7 +293,7 @@ static func evil_burden_bluff(w, n, kind: String, why: String) -> bool:
 	var p: float = Tuning.Burden.BLUFF_REACTIVE + Tuning.Burden.BLUFF_SILENCE_PER_DAY * silent_days(w)
 	if contested:
 		p *= Tuning.Burden.BLUFF_UNREQUITED_CONTESTED_DAMP
-	if w.public_claims.any(func(pc): return str(pc.get("role", "")) == "rumormonger"):
+	if w.standing_claims().any(func(pc): return str(pc.get("role", "")) == "rumormonger"):
 		p *= Tuning.Burden.BLUFF_RUMORMONGER_DAMP
 	p *= 1.0 - _evil().caution(w, n)
 	var r := RandomNumberGenerator.new()
@@ -418,7 +418,7 @@ static func rumor_showed_omen(w) -> bool:
 		if str(e.get("kind", "")) != "reading" or not w.by_id.has(e["by"]):
 			continue
 		for ie in w.by_id[e["by"]].info_log:
-			if ie.get("role", "") == "rumormonger" and ie.get("shared", false) and str(ie.get("data", {}).get("secret", "")) == "ill_omened":
+			if ie.get("role", "") == "rumormonger" and ie.get("shared", false) and not Gifts.withdrawn(ie) and str(ie.get("data", {}).get("secret", "")) == "ill_omened":
 				return true
 	return false
 

@@ -28,7 +28,7 @@ func _init() -> void:
 	_check(MapLighting.transition_duration(C.AFTERNOON, C.EVENING) > MapLighting.transition_duration(C.MORNING, C.AFTERNOON),
 		"dusk wave lasts longer than morning->afternoon")
 
-	# 3. MapView attaches BackBufferCopy -> LightingOverlay -> UIOverlay in order.
+	# 3. MapView attaches MapAir (the weather) -> BackBufferCopy -> LightingOverlay -> UIOverlay in order.
 	var host := Control.new()
 	host.size = Vector2(1000, 700)
 	root.add_child(host)
@@ -37,13 +37,13 @@ func _init() -> void:
 	host.add_child(mv)
 	await process_frame
 
-	_check(mv.get_child_count() == 3, "MapView has 3 overlay children (backbuffer, lighting, ui)")
-	_check(mv.get_child(0) is BackBufferCopy, "child 0 is BackBufferCopy")
-	_check(mv.get_child(1) is ColorRect and mv.get_child(1).material is ShaderMaterial,
-		"child 1 is ColorRect with ShaderMaterial")
-	_check(mv.get_child(2) is Control and mv.get_child(2).name == "MapUIOverlay",
-		"child 2 is MapUIOverlay above the lighting pass")
-	_check(mv.get_child(1).mouse_filter == Control.MOUSE_FILTER_IGNORE and mv.get_child(2).mouse_filter == Control.MOUSE_FILTER_IGNORE,
+	_check(mv.get_child_count() == 4 and mv.get_child(0) == mv._air, "MapView has 4 overlay children (weather, backbuffer, lighting, ui)")
+	_check(mv.get_child(1) is BackBufferCopy, "child 1 is BackBufferCopy")
+	_check(mv.get_child(2) is ColorRect and mv.get_child(2).material is ShaderMaterial,
+		"child 2 is ColorRect with ShaderMaterial")
+	_check(mv.get_child(3) is Control and mv.get_child(3).name == "MapUIOverlay",
+		"child 3 is MapUIOverlay above the lighting pass")
+	_check(mv.get_child(2).mouse_filter == Control.MOUSE_FILTER_IGNORE and mv.get_child(3).mouse_filter == Control.MOUSE_FILTER_IGNORE,
 		"lighting and UI overlays ignore mouse input so MapView hits still work")
 
 	# 4. Game phase mapping & initial snap (no animation on set_game).
@@ -111,11 +111,11 @@ func _init() -> void:
 	# standees are drawn above the grade with a milder tint, so faces read at night.
 	var lt = mv._lighting
 	lt.set_phase(C.AFTERNOON, false)
-	_check(not mv.get_child(1).visible and not mv.get_child(0).visible, "a settled afternoon switches the grade and its copy off")
+	_check(not mv.get_child(2).visible and not mv.get_child(1).visible, "a settled afternoon switches the grade and its copy off")
 	lt.set_phase(C.EVENING, true)
-	_check(mv.get_child(1).visible and mv.get_child(0).visible, "a transition out of afternoon switches them back on")
+	_check(mv.get_child(2).visible and mv.get_child(1).visible, "a transition out of afternoon switches them back on")
 	lt.set_phase(C.NIGHT, false)
-	_check(mv.get_child(1).visible, "night keeps the grade on")
+	_check(mv.get_child(2).visible, "night keeps the grade on")
 	var tint: Color = lt.standee_tint()
 	_check(tint == MapLighting.STANDEE_TINTS[C.NIGHT] and tint.get_luminance() > 0.7, "night standees keep a mild, readable tint")
 	lt.set_phase(C.AFTERNOON, false)
