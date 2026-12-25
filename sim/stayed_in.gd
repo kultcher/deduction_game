@@ -109,9 +109,14 @@ static func framer(w, who, nd: int):
 
 ## Whether anyone but them has told the town of seeing them out at night, on any night: a sighting, or a watch's list.
 static func publicly_seen_out(w, id: String) -> bool:
-	if w.public_log.any(func(e): return str(e.get("kind", "")) == "sighting" and id in e.get("subjects", []) and str(e.get("by", "")) != id):
-		return true
-	return w.npcs.any(func(o): return o.id != id and o.info_log.any(func(e): return e.get("shared", false) and id in load("res://sim/gifts.gd").seen_out(e)))
+	for o in w.npcs:
+		if o.id != id and o.told_to.keys().any(func(k): return str(k).begins_with("town|sighting:%s:%s:" % [o.id, id])):
+			return true
+		if o.id != id and o.info_log.any(func(e): return e.get("shared", false) and id in load("res://sim/gifts.gd").seen_out(e)):
+			return true
+		if o.hearsay.any(func(h): return h.get("public", false) and str(h.get("kind", "")) == "sighting" and str(h.get("about", "")) == id and str(h.get("from", "")) != id):
+			return true
+	return false
 
 ## Whether evil soul `l` has a believable story for it: a neighbour, at home that night as far as anyone has heard, with nothing it
 ## has said or means to claim against it.
