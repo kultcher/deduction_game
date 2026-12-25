@@ -6,9 +6,16 @@
 ##   data["person"]  a living person, never the Gainsayer, who isn't the Demon at case start
 ## The facts are about case start: the Scion can be named, since it isn't the Demon then.
 ## The person can be a Minion: the fact clears them of being the Demon, not of being evil.
+##
+## Holding back (Michael, Dec 24; Beadle's triggers): it sometimes keeps the burden fact, and says it's
+## keeping something. The kept fact is in no reading until it's told: it waits in
+## dialogue_memory["gainsayer_held"], so no way of sharing a reading can let it out early. Told, it's a
+## reading of its own from the same night (`release_held`), which the town weighs as part of the same
+## gift's word.
 extends "res://sim/role_def.gd"
 
 const EvilFrames = preload("res://sim/evil_frames.gd")
+const HELD = "gainsayer_held"
 
 
 func _init() -> void:
@@ -19,7 +26,8 @@ func _init() -> void:
 	tags = ["first_night_info"]
 	status = "experimental"
 	first_night = true
-	desc = "Starts knowing one Minion and one burden that aren't in play, and one person who isn't the Demon."
+	# Herald's draft, approved (Michael, Dec 24).
+	desc = "Starts knowing one minion and one burden that aren't in play, and one person who isn't the Demon."
 	shape = "EXCLUSION"
 
 
@@ -45,8 +53,8 @@ func short_text(d: Dictionary, _src: String, nm: Callable) -> String:
 	return ", ".join(PackedStringArray(parts))
 
 
-## The spoken reading. Draft wording, for Michael (player-facing wording is his).
-static func reading_text(w, d: Dictionary) -> String:
+## The spoken reading: plain draft wording. Herald's voiced lines aren't wired yet (Michael, Dec 24).
+static func reading_text(w, d: Dictionary, holding: bool = false, late: bool = false) -> String:
 	var C = content()
 	var parts: Array = []
 	if str(d.get("minion", "")) != "":
@@ -57,11 +65,18 @@ static func reading_text(w, d: Dictionary) -> String:
 		parts.append("%s isn't the Demon" % w.by_id[str(d["person"])].name)
 	if parts.is_empty():
 		return ""
+	var said: String
 	if parts.size() == 1:
-		return "I learned that %s" % parts[0]
-	if parts.size() == 2:
-		return "I learned that %s, and that %s" % parts
-	return "I learned that %s, that %s, and that %s" % parts
+		said = "I learned that %s" % parts[0]
+	elif parts.size() == 2:
+		said = "I learned that %s, and that %s" % parts
+	else:
+		said = "I learned that %s, that %s, and that %s" % parts
+	if late:
+		return "There was a third thing. " + said
+	if holding:
+		return said + ". There's a third thing. I'm keeping it for now"
+	return said
 
 
 # ---------------------------------------------------------------- what's in play
@@ -95,28 +110,28 @@ static func secrets_out(w) -> Array:
 	return w.case_script.secrets.filter(func(s): return str(s) != live)
 
 
-## Who a healthy Gainsayer could name: anyone but itself and the Demon.
-static func person_pool(w, n) -> Array:
-	return w.npcs.filter(func(m): return m != n and m.id != w.demon_id)
+## Who a healthy Gainsayer could name: anyone but itself and the Demon. A Marked soul only when the Mark
+## doesn't register as the Demon for this reading, at the Mark's own rates (Quill, Dec 24: about a third as
+## often as anyone else on a neutral lean, a fifth leaning evil, half on Friendly).
+static func person_pool(w, n, st) -> Array:
+	var pool: Array = w.npcs.filter(func(m): return m != n and m.id != w.demon_id)
+	var marked: Array = pool.filter(func(m): return str(m.secret_mod) == "marked")
+	for m in marked:
+		var reads_demon: bool = st.marked_check(w, n, m, "the Demon") if st != null else w.chance(Tuning.Setup.MARKED_CHECK_CHANCE)
+		if reads_demon and pool.size() > 1:
+			pool.erase(m)
+	return pool
 
 
-## A Marked soul is weighted against (Michael, Dec 24): it "may register as the Demon".
-static func person_weight(m) -> float:
-	return float(Tuning.Roles.GAINSAYER.marked_weight) if str(m.secret_mod) == "marked" else 1.0
-
-
-func _weighted_pick(w, pool: Array):
-	var total: float = 0.0
-	for m in pool:
-		total += person_weight(m)
-	if total <= 0.0:
-		return w.pick(pool)
-	var r: float = w.rng.randf() * total
-	for m in pool:
-		r -= person_weight(m)
-		if r < 0.0:
-			return m
-	return pool[-1]
+## Friendly's weighted draws (Quill, Dec 24): more likely to rule out the Poisoner or Delusional, and to
+## clear a good soul than a Minion. A weighted draw, never a certainty.
+static func friendly_weight(x) -> float:
+	var favoured: bool
+	if x is String:
+		favoured = str(x) in ["poisoner", "delusional"]
+	else:
+		favoured = not x.is_evil()
+	return float(Tuning.Roles.GAINSAYER.friendly_weight) if favoured else 1.0
 
 
 # ---------------------------------------------------------------- the reading
@@ -143,40 +158,61 @@ func generate_reading(w, n, _ctx: Dictionary, _mind) -> Dictionary:
 		return {}
 	if active and not wrong.is_empty():
 		st.note_reading(w, st.broken_cause(n), n, [str(d.get("person", ""))], d.duplicate(), "wrong: " + ", ".join(PackedStringArray(wrong)))
+	n.dialogue_memory.erase(HELD)
+	if _holds_back(w, n, d):
+		n.dialogue_memory[HELD] = {"secret": d.secret, "true": not ("secret" in wrong), "cause": st.broken_cause(n) if active else ("delusional" if n.secret_mod == "delusional" and not n.poisoned else "poisoned")}
+		w.dlog.think(n.id, "withhold", "Keeps back the burden it learned isn't in play, for now.", {"gainsayer": d.secret})
+		d.secret = ""
+		wrong.erase("secret")
+		return {"data": d, "true": wrong.is_empty(), "text": reading_text(w, d, true)}
 	return {"data": d, "true": wrong.is_empty(), "text": reading_text(w, d)}
+
+
+## Whether it keeps the burden fact back (Michael, Dec 24): only with another fact to tell first.
+static func _holds_back(w, n, d: Dictionary) -> bool:
+	if str(d.get("secret", "")) == "" or (str(d.get("minion", "")) == "" and str(d.get("person", "")) == ""):
+		return false
+	return w.decision_roll(n, "gainsayer_hold_back", float(Tuning.Roles.GAINSAYER.hold_back_chance), {}, "")
 
 
 func _healthy(w, n, st) -> Dictionary:
 	var mins: Array = minions_out(w)
 	var secs: Array = secrets_out(w)
-	var pool: Array = person_pool(w, n)
+	var pool: Array = person_pool(w, n, st)
 	var d: Dictionary = {"minion": "", "secret": "", "person": ""}
 	if st != null:
-		d.minion = str(st.choose(w, "gainsayer_minion", mins, Callable(), {"for": n.id}, true)) if not mins.is_empty() else ""
-		d.secret = str(st.choose(w, "gainsayer_secret", secs, Callable(), {"for": n.id}, true)) if not secs.is_empty() else ""
-		var p = st.choose(w, "gainsayer_person", pool, Callable(), {"for": n.id}, true, false, func(m): return person_weight(m))
+		# Drawn evenly under Balanced and Spiteful, whatever the lean: leaning Minions would teach players to
+		# suspect whoever it names (Quill, Dec 24). A zero score lets only Friendly's weighted draw apply.
+		var flat := func(_x): return 0.0
+		d.minion = str(st.choose(w, "gainsayer_minion", mins, flat, {"for": n.id}, true, false, Callable(), friendly_weight)) if not mins.is_empty() else ""
+		d.secret = str(st.choose(w, "gainsayer_secret", secs, flat, {"for": n.id}, true, false, Callable(), friendly_weight)) if not secs.is_empty() else ""
+		var p = st.choose(w, "gainsayer_person", pool, flat, {"for": n.id}, true, false, Callable(), friendly_weight)
 		d.person = p.id if p != null else ""
 	else:
 		d.minion = str(w.pick(mins)) if not mins.is_empty() else ""
 		d.secret = str(w.pick(secs)) if not secs.is_empty() else ""
-		var p = _weighted_pick(w, pool) if not pool.is_empty() else null
+		var p = w.pick(pool)
 		d.person = p.id if p != null else ""
 	return d
 
 
-## Poisoned or Delusional, not under the evil lean: each fact rolled separately, wrong three
-## times in four like the other gifts' broken readings (Michael, Dec 24). A wrong fact is false:
-## a dealt Minion, the burden in play, the Demon. A fact that comes out right is drawn as for a
-## healthy Gainsayer, except that the person is never evil's Demon frame (Michael, Dec 12: no
+## Poisoned or Delusional, not under the evil lean (neutral, Friendly, or the Storyteller off): each fact
+## rolled separately, wrong three times in four like the other gifts' broken readings (Michael, Dec 24). A
+## wrong fact is false: a dealt Minion, the burden in play, the Demon. Friendly falsely rules out a Minion
+## likely to show itself, the Changeling or the Scion, first (Quill, Dec 24). A fact that comes out right is
+## drawn as for a healthy Gainsayer, except that the person is never evil's Demon frame (Michael, Dec 12: no
 ## broken reading clears it).
 func _broken_neutral(w, n, st) -> Dictionary:
 	var p_wrong: float = Tuning.Storyteller.SEER_BROKEN_WRONG
-	var healthy: Dictionary = _healthy(w, n, st)
-	var d: Dictionary = healthy.duplicate()
+	var d: Dictionary = _healthy(w, n, st).duplicate()
 	var wrong: Array = []
 	var dealt: Array = dealt_minions(w)
 	if not dealt.is_empty() and _roll(w, st, "gainsayer_broken_minion", p_wrong, n):
-		d.minion = str(st.choose(w, "gainsayer_mistaken_minion", dealt, Callable(), {"for": n.id}, false, true)) if st != null else str(w.pick(dealt))
+		if st != null:
+			var shows := func(r): return float(Tuning.Roles.GAINSAYER.friendly_weight) if (st.lean == st.GOOD and str(r) in ["changeling", "scion"]) else 1.0
+			d.minion = str(st.choose(w, "gainsayer_mistaken_minion", dealt, Callable(), {"for": n.id}, false, true, shows))
+		else:
+			d.minion = str(w.pick(dealt))
 		wrong.append("minion")
 	var live: String = secret_in(w)
 	if live != "" and _roll(w, st, "gainsayer_broken_secret", p_wrong, n):
@@ -188,10 +224,9 @@ func _broken_neutral(w, n, st) -> Dictionary:
 	elif st != null and d.person != "":
 		var df: String = EvilFrames.frame(w, "demon")
 		if df != "" and d.person == df:
-			var others: Array = person_pool(w, n).filter(func(m): return m.id != df)
+			var others: Array = person_pool(w, n, st).filter(func(m): return m.id != df)
 			if not others.is_empty():
-				var p = st.choose(w, "gainsayer_person", others, Callable(), {"for": n.id}, true, false, func(m): return person_weight(m))
-				d.person = p.id
+				d.person = st.choose(w, "gainsayer_person", others, Callable(), {"for": n.id}, true).id
 	return {"data": d, "wrong": wrong}
 
 
@@ -201,16 +236,26 @@ func _roll(w, st, kind: String, p: float, n) -> bool:
 	return st.choose_chance(w, kind, p, true, {"for": n.id}, false, true)
 
 
-## Poisoned or Delusional under the evil lean (Michael, Dec 24): two lies and a truth, or two
-## truths and a lie, never all true or all false.
-## - The burden is usually true, being the easiest fact to check; but when Delusional is the one
-##   in play it's usually false, naming Delusional, which nobody can disprove.
-## - The Minion is usually false, naming a dealt Minion that's hard to confirm: the Poisoner and
-##   the Revenant first.
-## - The person is the Demon (a lie) or a Minion (true), so it clears evil either way. It's drawn
-##   last and settles the count.
-## "Usually" is the lean's share (Storyteller.choose_chance leaning evil); the rest is drawn at the
-## neutral rate. Never a good soul, so it never clears evil's Demon frame.
+## Whether a broken fact goes evil's way under the evil lean: the lean's share of the time (LEAN_SHARE, 65%),
+## otherwise rolled at the neutral rate. On Spiteful too, where other leaned choices hold every time, so that
+## broken readings there aren't all alike (Quill, Dec 24; adopted by Michael).
+func _lean_roll(w, st, kind: String, p: float, evil_if_true: bool, n) -> bool:
+	var leaned: bool = st.rng.randf() < Tuning.Storyteller.LEAN_SHARE
+	var result: bool = evil_if_true if leaned else st.rng.randf() < p
+	st._count(kind, st.EVIL if leaned else "")
+	st._log_choice(w, kind, st.EVIL if leaned else "", 2, result, {"for": n.id})
+	return result
+
+
+## Poisoned or Delusional under the evil lean (Michael, Dec 24): two lies and a truth, or two truths and a
+## lie, never all true or all false.
+## - The burden is usually true, being the easiest fact to check; but when Delusional is the one in play
+##   it's usually false, naming Delusional, which nobody can disprove.
+## - The Minion is usually false, naming a dealt Minion that's hard to confirm: the Poisoner and the
+##   Revenant first.
+## - The person is the Demon (a lie) or a Minion (true), but about one time in four a good soul (true),
+##   never evil's Demon frame (Michael, Dec 24: otherwise proving the gift broken would prove the cleared
+##   person evil). It's drawn last and settles the count.
 func _broken_evil_lean(w, n, st) -> Dictionary:
 	var p_wrong: float = Tuning.Storyteller.SEER_BROKEN_WRONG
 	var d: Dictionary = _healthy(w, n, st)
@@ -221,7 +266,7 @@ func _broken_evil_lean(w, n, st) -> Dictionary:
 	if live != "" and d.secret != "":
 		facts += 1
 		# evil_if_true: a false burden fact helps evil only when it hides Delusional.
-		if st.choose_chance(w, "gainsayer_broken_secret", p_wrong, live == "delusional", {"for": n.id}, false, true):
+		if _lean_roll(w, st, "gainsayer_broken_secret", p_wrong, live == "delusional", n):
 			d.secret = live
 			wrong.append("secret")
 	elif live != "":
@@ -233,7 +278,7 @@ func _broken_evil_lean(w, n, st) -> Dictionary:
 		facts += 1  # no burden was dealt: the fact can only be true
 	if not dealt.is_empty():
 		facts += 1
-		if d.minion == "" or st.choose_chance(w, "gainsayer_broken_minion", p_wrong, true, {"for": n.id}, false, true):
+		if d.minion == "" or _lean_roll(w, st, "gainsayer_broken_minion", p_wrong, true, n):
 			d.minion = str(st.choose(w, "gainsayer_mistaken_minion", dealt, func(r): return hard_to_confirm(str(r)), {"for": n.id}, false, true))
 			wrong.append("minion")
 	elif d.minion != "":
@@ -248,12 +293,17 @@ func _broken_evil_lean(w, n, st) -> Dictionary:
 		lie = true   # the others are all true: the person must lie
 	else:
 		lie = st.rng.randf() < 0.5
-	if lie or minions.is_empty():
+	var df: String = EvilFrames.frame(w, "demon")
+	var goods: Array = person_pool(w, n, st).filter(func(m): return not m.is_evil() and m.id != df)
+	# A good soul is a true fact: allowed unless the other facts are all true, when the person must lie.
+	var truth_allowed: bool = not (facts > 0 and wrong.is_empty())
+	if truth_allowed and not goods.is_empty() and st.rng.randf() < float(Tuning.Roles.GAINSAYER.broken_person_good_share):
+		d.person = st.choose(w, "gainsayer_mistaken_person", goods, Callable(), {"for": n.id}, false, true).id
+	elif lie or minions.is_empty():
 		d.person = w.demon_id
 		wrong.append("person")
 	else:
-		var m = st.choose(w, "gainsayer_mistaken_person", minions, Callable(), {"for": n.id}, false, true)
-		d.person = m.id
+		d.person = st.choose(w, "gainsayer_mistaken_person", minions, Callable(), {"for": n.id}, false, true).id
 	return {"data": d, "wrong": wrong}
 
 
@@ -264,19 +314,101 @@ static func hard_to_confirm(role: String) -> float:
 	return 1.0 if role in ["poisoner", "revenant"] else 0.0
 
 
+# ---------------------------------------------------------------- holding back, and telling it
+
+## Whether it still keeps a fact back.
+static func holding(n) -> bool:
+	return n.dialogue_memory.has(HELD)
+
+
+## Whether the town has heard it say it's keeping something: its two-fact reading told before the town.
+static func held_known(n) -> bool:
+	return holding(n) and n.info_log.any(func(e): return str(e.get("role", "")) == "gainsayer" and bool(e.get("shared", false)))
+
+
+## Why it would tell the kept fact now, or "" (Beadle, Dec 24): someone has claimed that burden before the
+## town, or a Rumormonger's shared pair names it; it's up for hanging; four or fewer are alive. Asked outright
+## and its last words aren't built: neither path lets a reading out today.
+static func release_reason(w, n) -> String:
+	if not holding(n) or not n.alive:
+		return ""
+	var kept: String = str(n.dialogue_memory[HELD].get("secret", ""))
+	if not w.burden_claims.get(kept + ":public", []).is_empty():
+		return "someone claimed %s" % kept
+	for m in w.npcs:
+		if m.claim_public and m.claimed_role == "rumormonger":
+			for e in m.info_log:
+				if str(e.get("role", "")) == "rumormonger" and bool(e.get("shared", false)) and str(e.get("data", {}).get("secret", "")) == kept:
+					return "a Rumormonger named %s" % kept
+	if w.meeting is Dictionary and str(w.meeting.get("pending", {}).get("nominee", "")) == n.id:
+		return "it's up for hanging"
+	if w.living().size() <= 4:
+		return "four or fewer are left"
+	return ""
+
+
+## Tell the kept fact: a reading of its own, from the first night, shared by the usual ways from now on.
+static func release_held(w, n, why: String) -> void:
+	var held: Dictionary = n.dialogue_memory.get(HELD, {})
+	n.dialogue_memory.erase(HELD)
+	if str(held.get("secret", "")) == "":
+		return
+	var d: Dictionary = {"minion": "", "secret": str(held.secret), "person": ""}
+	var e: Dictionary = {"data": d, "text": reading_text(w, d, false, true), "day": 0, "role": "gainsayer", "shared": false,
+		"true": bool(held.get("true", true)), "late": true}
+	if bool(held.get("fake", false)):
+		e["fake"] = true
+		e["true"] = false
+		e["why"] = "evil fabrication: " + str(held.get("why", "kept back, as a real Gainsayer might"))
+	elif not e["true"]:
+		e["why"] = str(held.get("cause", "poisoned"))
+	n.info_log.append(e)
+	w.dlog.think(n.id, "withhold", "Tells the burden it kept back, since %s." % why, {"gainsayer": d.secret, "lie": e.get("fake", false)})
+
+
+## Each morning, for every living holder and bluffer (World._day_gifts).
+static func check_all(w) -> void:
+	for n in w.living():
+		if holding(n):
+			var why: String = release_reason(w, n)
+			if why != "":
+				release_held(w, n, why)
+
+
+## At the meeting, before it tells its readings: the kept fact goes with them when a reason has come up.
+func on_public_update(w, n, _lines: Array, _facts: Array, _mind) -> void:
+	var why: String = release_reason(w, n)
+	if why != "":
+		release_held(w, n, why)
+
+
+func on_public_claim(w, n, lines: Array, facts: Array, mind) -> void:
+	on_public_update(w, n, lines, facts, mind)
+
+
+func on_bluff_public(w, n, lines: Array, facts: Array, mind) -> void:
+	on_public_update(w, n, lines, facts, mind)
+
+
+## The kept fact keeps a claimed Gainsayer worth something to the Demon, once it has heard there's more
+## (Beadle, Dec 24; adopted by Michael): Evil.kill_parts.
+func kill_claim_spent(_w, n) -> bool:
+	return not held_known(n)
+
+
 # ---------------------------------------------------------------- evil's bluff
 
-## Made on the first night, from what evil knows. The Minion fact is always true: evil knows
-## which Minions are in play. The burden is true whenever the Ill-Omened is on the script, since
-## evil knows who holds it: if it's in play, any other burden; if not, the Ill-Omened itself.
-## Otherwise it's a guess, and Delusional is the safest one, since its holder doesn't know they
-## carry it. The person is the prize: the Demon, a teammate, or a good bystander, never evil's
-## Demon frame (no evil bluff clears it; Michael, Dec 12).
+## Made on the first night, from what evil knows (Beadle, Dec 24; adopted by Michael). The Minion fact is
+## always true: evil knows which Minions are in play. The burden is true whenever the Ill-Omened is on the
+## script, since evil knows who holds it; otherwise a guess, Delusional about half the time (always would give
+## bluffers away), and never a burden a teammate has claimed or means to claim. The person is mostly a trusted
+## good soul, only sometimes the Demon (a Demon bluffing it can't name itself), never evil's Demon frame (no
+## evil bluff clears it; Michael, Dec 12). It holds the burden back as often as a real one would.
 func generate_bluff_reading(w, n, _plan: Dictionary, _s: String, _mate, _asked: Array) -> Dictionary:
 	if w.day != 0:
 		return {}
 	var mins: Array = minions_out(w)
-	var d: Dictionary = {"minion": str(w.pick(mins)) if not mins.is_empty() else "", "secret": _bluff_secret(w), "person": ""}
+	var d: Dictionary = {"minion": str(w.pick(mins)) if not mins.is_empty() else "", "secret": _bluff_secret(w, n), "person": ""}
 	var T: Dictionary = Tuning.Roles.GAINSAYER
 	var df: String = EvilFrames.frame(w, "demon")
 	var why: String = ""
@@ -293,35 +425,54 @@ func generate_bluff_reading(w, n, _plan: Dictionary, _s: String, _mate, _asked: 
 		var goods: Array = bluff_bystanders(w, n).filter(func(id): return id != df)
 		if goods.is_empty():
 			return {}
-		d.person = str(w.pick(goods))
-		why = "named %s, a good soul, to look honest" % d.person
+		var ST = load("res://sim/storyteller.gd")
+		var rank: Array = ST.town_rank(w)
+		var trusted: Array = goods.filter(func(id): return ST.is_trusted(rank, id))
+		d.person = str(w.pick(trusted if not trusted.is_empty() else goods))
+		why = "named %s, a good soul %s, to look honest" % [d.person, "the town trusts" if not trusted.is_empty() else "of the town"]
+	n.dialogue_memory.erase(HELD)
+	if _holds_back(w, n, d):
+		n.dialogue_memory[HELD] = {"secret": d.secret, "fake": true, "why": "kept back the burden it claimed to learn, as a real Gainsayer might"}
+		d.secret = ""
+		return {"entry": {"data": d, "text": reading_text(w, d, true)}, "why": why}
 	return {"entry": {"data": d, "text": reading_text(w, d)}, "why": why}
 
 
-static func _bluff_secret(w) -> String:
-	var secs: Array = w.case_script.secrets
+## The burden a bluffer names: see generate_bluff_reading.
+static func _bluff_secret(w, n) -> String:
+	var taken: Array = []
+	for k in w.burden_claims:
+		if str(k).ends_with(":public") and w.burden_claims[k].any(func(id): return w.by_id.has(id) and w.by_id[id].is_evil()):
+			taken.append(str(k).trim_suffix(":public"))
+	for id in w.evil_plan.get("burden_bluffs", {}):
+		if id != n.id:
+			taken.append(str(w.evil_plan["burden_bluffs"][id]))
+	var secs: Array = w.case_script.secrets.filter(func(s): return not (str(s) in taken))
 	if secs.is_empty():
 		return ""
-	if "ill_omened" in secs:
+	if "ill_omened" in w.case_script.secrets:
 		var live: String = secret_in(w)
 		if live == "ill_omened":
 			var others: Array = secs.filter(func(s): return s != "ill_omened")
 			return str(w.pick(others)) if not others.is_empty() else ""
-		return "ill_omened"
-	if "delusional" in secs:
+		if "ill_omened" in secs:
+			return "ill_omened"
+	if "delusional" in secs and w.chance(float(Tuning.Roles.GAINSAYER.bluff_delusional_share)):
 		return "delusional"
-	return str(w.pick(secs))
+	var rest: Array = secs.filter(func(s): return s != "delusional")
+	return str(w.pick(rest if not rest.is_empty() else secs))
 
 
 ## The same facts with a different good bystander named (FabricationCheck: a better lie).
 func bluff_alternatives(w, n, _plan: Dictionary, _s: String, _mate, entry: Dictionary) -> Array:
 	var d: Dictionary = entry.get("data", {})
 	var df: String = EvilFrames.frame(w, "demon")
+	var holding_now: bool = holding(n)
 	var out: Array = []
 	for b in bluff_bystanders(w, n):
 		if b == str(d.get("person", "")) or b == df:
 			continue
 		var d2: Dictionary = d.duplicate()
 		d2["person"] = b
-		out.append({"entry": {"data": d2, "text": reading_text(w, d2)}, "why": "names %s instead" % b})
+		out.append({"entry": {"data": d2, "text": reading_text(w, d2, holding_now)}, "why": "names %s instead" % b})
 	return cap_alternatives(w, out)

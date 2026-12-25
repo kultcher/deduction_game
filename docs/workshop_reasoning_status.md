@@ -655,7 +655,8 @@ not NPC memory of the answer as a fact.
 - **A Gainsayer's reading** (experimental; Michael, Dec 24; `SolverKernel.ContentGainsayer`) holds in a town only if the person
   it names isn't that town's Demon and the town's burden isn't the one it names. The person may still be a Minion. The Minion
   fact cuts no town, since towns don't hold which Minion roles were dealt. A reading thought broken says nothing, as a whole;
-  there's no per-fact "wrong three times in four" allowance yet.
+  there's no per-fact "wrong three times in four" allowance yet. A burden fact it kept back and told later is a second reading
+  from the same night, checked on its own.
 - **A Night Watch list or Monitor report** is doubted only as far as its watcher may have been
   poisoned or Delusional (Michael, Dec 21). The flat 8% error on top is gone
   (`SourceDoubt.unmixed_error` covers the ones not weighed whole). From a watcher taken for evil, a

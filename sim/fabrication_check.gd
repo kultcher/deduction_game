@@ -371,6 +371,20 @@ static func believed_true(w, entry: Dictionary, as_taken: bool = false, holder_i
 			if not (w.by_id.has(a) and w.by_id.has(b)):
 				return -1
 			return 1 if bool(d["same"]) == (ev.call(a) == ev.call(b)) else 0
+		"gainsayer":
+			# Evil knows which Minions were dealt and who its Demon is; of the burden, only what the Ill-Omened
+			# tells it (it knows who holds that one). A fact it can't check doesn't count against the reading.
+			var mn: String = str(d.get("minion", ""))
+			if mn != "" and w.initial_minion_ids.any(func(id): return w.by_id.has(id) and str(w.by_id[id].role) == mn):
+				return 0
+			var gp: String = str(d.get("person", ""))
+			if gp != "" and gp == demon_now:
+				return 0
+			var gsec: String = str(d.get("secret", ""))
+			var omen: bool = w.npcs.any(func(m): return str(m.secret_mod) == "ill_omened")
+			if gsec == "ill_omened" and omen:
+				return 0
+			return 1 if (mn != "" or gp != "" or gsec != "") else -1
 	return -1
 
 

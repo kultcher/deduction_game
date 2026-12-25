@@ -1,34 +1,35 @@
 # Gainsayer
 
-**Status:** first draft of a new role, for Michael's comments (Dec 24, 2026). Not built, and unchecked by the leads.
-The idea is from [general_roles_brainstorm.md](../design/general_roles_brainstorm.md#excisor), where it was the Excisor; the person fact
-replaces its optional "one gift not in play" (Michael, Dec 24).
+**Status:** an experimental role, built (Dec 24, 2026). Michael's rulings and the leads' answers, as he adopted
+them, are in. The leads answered from the draft (collected by Claude-Seneschal), but haven't checked the build.
+The idea is from [general_roles_brainstorm.md](../design/general_roles_brainstorm.md#excisor), where it was the
+Excisor; the person fact replaces its optional "one gift not in play" (Michael, Dec 24).
 Written by Claude.
 
-- **Part 1 is how it should work:** Michael's rulings, dated. Sections marked *(proposed)* are suggestions he
-  hasn't ruled on.
-- **Part 2, how it works today,** and **Part 3, where they differ,** follow once it's built. Until then, the open
-  questions are at the end.
+- **Part 1 is how it should work:** Michael's rulings, dated, including the leads' suggestions he adopted (marked
+  with whose they were). Sections marked *(proposed)* are suggestions he hasn't ruled on.
+- **Part 2 is how it works today,** read from the code on `claude/excisor` (Dec 24).
+- **Part 3 is where the two differ.** Nothing there has been settled in either direction.
 
 The rules every role shares are in [general_rules.md](general_rules.md).
 
 | | |
 |---|---|
 | **Side and kind** | Good; information, first night only |
-| **In game** | "Starts knowing one Minion and one burden that aren't in play, and one person who isn't the Demon." (Michael, Dec 24; wording to approve) |
+| **In game** | "Starts knowing one minion and one burden that aren't in play, and one person who isn't the Demon." (Herald's wording, approved by Michael, Dec 24) |
 | **Walks at night** | No |
-| **Code** | `sim/roles/gainsayer.gd` (being built); values in `Tuning.Roles.GAINSAYER`, and the broken rate shared with the other gifts in `Storyteller.SEER_BROKEN_WRONG` |
-| **On a script** | Not on the default one. Starts as an experimental role *(proposed)*. |
+| **Code** | `sim/roles/gainsayer.gd`; the judge's side in `SolverKernel.ContentGainsayer`; values in `Tuning.Roles.GAINSAYER` and `Evil.KILL_GAINSAYER_HELD_SHARE`, the broken rate in `Storyteller.SEER_BROKEN_WRONG` |
+| **On a script** | Experimental, not on the default script, so it only turns up on other scripts. |
 
 ---
 
 # Part 1. How it should work
 
-*Michael, Dec 24, unless marked proposed.*
+*Michael, Dec 24, unless another date is given or it's marked proposed.*
 
 ## The reading
 
-The Gainsayer starts knowing three facts, all learned together on the first night:
+The Gainsayer starts knowing three facts, learned together on the first night:
 - **A Minion not in play:** one Minion role on the script that wasn't dealt.
 - **A burden not in play:** one burden on the script that wasn't dealt.
 - **A person who isn't the Demon:** one living person, never the Gainsayer.
@@ -38,64 +39,77 @@ The Gainsayer starts knowing three facts, all learned together on the first nigh
   rises later, the fact wasn't wrong, and nothing needs to say so.
 - The person named **can be a Minion.** The fact clears them of being the Demon, not of being evil.
 - The Minion and the burden are picked from the script, so a role that can't be in play is never named.
-- Under a neutral Storyteller, each pick is at random among those that fit.
-- **There's no Red Herring** (Michael, Dec 24): the Seer's false Demon registers only to the Seer.
-- **A Marked soul can be named, but is weighted against** (Michael, Dec 24). The Mark "may register as the
-  Demon", so it's less likely to be picked as someone who isn't. How strongly is for tuning: half an ordinary
-  person's chance would be a starting point *(proposed)*.
+- **There's no Red Herring:** the Seer's false Demon registers only to the Seer.
+- **A Marked soul can be named, but less often.** It's named only when the Mark doesn't register as the Demon,
+  at the Mark's own rates (Quill's suggestion, adopted): about a third as often as anyone else on a neutral lean,
+  a fifth leaning evil and half on Friendly.
 - It was read before the game began, so nobody had been turned.
 - It can still be poisoned: the Poisoner acts on the first night, before anyone learns anything.
+
+## Holding back
+
+**It sometimes keeps the burden fact back, and tells it later** (Michael). When it does, it says it's keeping
+something, or the late fact would look made up on the spot (Beadle's suggestion, adopted).
+
+**It tells the kept fact when** (Beadle's triggers, adopted):
+- someone claims that burden, or a Rumormonger's shared pair names it;
+- it's nominated, or asked for it outright;
+- four or fewer are alive;
+- in its last words.
+
+If someone has already claimed that burden before it first speaks, it tells all three at once.
+
+**The town takes the late fact as part of the same reading,** not a changed story, and holding it back doesn't count
+against the Gainsayer (Lantern).
 
 ## Reading "the Changeling isn't in play"
 
 - One Minion role fewer is possible. The default script has four ready Minions. With one ruled out, a town of seven
   has one of three left, and a town of ten has two of three.
-- **Anyone who claims it is lying,** or the Gainsayer is broken. Nobody good claims a Minion, so this mostly matters
-  through other gifts: an Archivist who says "one of two is the Changeling" now contradicts the Gainsayer.
+- Nobody good claims a Minion, so this mostly matters through other gifts: an Archivist who says "one of two is the
+  Changeling" now contradicts the Gainsayer.
 - Or the Gainsayer was poisoned on the first night, or is Delusional.
 
-## Reading "Marked isn't in play"
+## Reading "nobody is Marked"
 
 - Everyone knows that one burden is in play. With one of the default four ruled out, it's one of three.
-- **Anyone who claims the excluded burden is lying,** or the Gainsayer is broken. This is the strongest fact of the
-  three, because people do claim burdens, and evil bluffs them.
+- **Someone who claims the excluded burden:** one of them is lying, or the Gainsayer was poisoned on the first night
+  (Quill's correction). A Delusional Gainsayer doesn't help the claimant: Delusional is then the one burden in play,
+  so the claimant is still lying.
 - A Rumormonger who says "one of two is Marked" now contradicts the Gainsayer.
-- Or the Gainsayer was poisoned on the first night, or is Delusional.
 
 ## Reading "Agnes isn't the Demon"
 
 - Agnes is good, or a Minion.
 - In a town of ten, that's one of nine others cleared of being the Demon. In a town of seven, one of six.
+- **On a Maniac script** (the Brute), it says little about who has been killing, since the Maniac kills in the
+  Demon's place (Quill).
 - Or the Gainsayer was poisoned on the first night, or is Delusional.
 
 ## How a person named reads it *(proposed)*
 
-**The named person, good:** it tells them nothing new. It gives them an ally, since an Gainsayer they trust has
+**The named person, good:** it tells them nothing new. It gives them an ally, since a Gainsayer they trust has
 vouched for them in public, and a reason to back the Gainsayer's claim.
 
-**The named person, a Minion:** cover they didn't have to ask for, and which is true. Evil knows it's true, so it
-also tells the team that this fact, at least, isn't broken.
+**The named person, a Minion:** cover they didn't have to ask for, and which is true.
 
 **The Demon, named:** the Demon knows the fact is false, so the Gainsayer is poisoned, Delusional or an evil bluffer.
-If it isn't a teammate's bluff, the team knows the Gainsayer's gift was broken. It would likely rather keep the cover
-than expose the Gainsayer.
+If it isn't a teammate's bluff, the team knows the gift was broken, and remembers it.
 
-**Anyone holding or claiming the excluded burden:** if the claim is real, the Gainsayer's burden fact is wrong, so
-they know it was broken. That makes them the person most likely to challenge the Gainsayer in public.
+**Anyone holding the excluded burden:** they know the Gainsayer's gift was broken, which makes them the person most
+likely to challenge it in public.
 
-**Evil, in general,** can check the Minion fact against what it knows, and also the burden fact whenever the
-Ill-Omened is on the script (see "Evil's side"). So evil often knows whether a Gainsayer's reading was broken before
-the town does.
+**Evil, in general,** can check the Minion and person facts against what it knows, and the burden fact whenever the
+Ill-Omened is on the script. So evil often knows whether a reading was broken before the town does.
 
 ## Choosing whom to read
 
 It doesn't, and the player can't ask it to.
 
-## Hiding and revealing *(proposed)*
+## Hiding and revealing
 
-Like the Surveyor, it holds one reading, and once that's out it has nothing more for the Demon to fear. So it's
-likely to reveal on **day 1.** The burden fact is worth most once burdens start being claimed, so an Gainsayer who
-held back might speak up when someone claims the excluded one.
+It comes out early, usually at the first meeting or two. Someone private or calm under pressure takes longer
+(Beadle).
 
 ## With other readings *(proposed)*
 
@@ -103,108 +117,170 @@ held back might speak up when someone claims the excluded one.
 
 | Together | Suggests |
 |---|---|
-| A claim of the excluded burden | **Strongly:** the claimant is lying (most likely evil), or the Gainsayer is broken or evil. |
+| A claim of the excluded burden | One of them is lying, or the Gainsayer was poisoned on the first night. Everything else about the two decides which (Lantern). |
 | An Archivist's pair for the excluded Minion | One of the two readings is wrong or a lie. |
 | A Rumormonger's pair for the excluded burden | One of the two readings is wrong or a lie. |
 | A Seer's "yes" on a pair with the named person | **Moderately:** it's the other one, or the named person is the Seer's Red Herring. |
-| A Seer's "yes" on the named person and someone else, then a "no" on the other | **Moderately:** the named person is the Red Herring. |
 | The named person seen out at night, claiming a role that doesn't walk | **Mildly:** they may be a Minion. The Gainsayer never cleared them of that. |
 
-## When it's poisoned or Delusional
+**The three facts share one soundness** (Lantern): if one is proven false, the others lose their weight too.
 
-- **Each fact is rolled separately** (Michael, Dec 24): each is wrong three times in four, like the other gifts'
-  broken readings.
-- **A wrong fact is always a false one:**
-  - **Minion:** names a Minion that is in play. In a town of ten, one of the two, at random.
-  - **Burden:** names the one burden that is in play. If the Gainsayer is Delusional, that's Delusional itself, so a
-    broken Gainsayer may tell itself it can't be Delusional.
-  - **Person:** names the Demon.
-- **A fact that comes out right** is drawn as for a healthy Gainsayer.
-- **It never clears evil's Demon frame** *(proposed, from the general rule of Dec 12)*: a broken person fact that
-  comes out right never names the good soul evil is framing as the Demon.
+## The Storyteller
 
-### When the Storyteller leans evil (Michael, Dec 24)
+What it chooses, and why, is in [storyteller.md](../design/storyteller.md#gainsayer). In short:
 
-A broken reading is **two lies and a truth, or two truths and a lie.** It's never all true or all false. Each
-fact leans its own way:
+**A healthy reading:**
+- **Balanced and Spiteful:** drawn evenly, whatever the lean (Quill's suggestion, adopted). If the lean picked
+  Minions, most people it cleared would be Minions, and players would learn to suspect whoever it names.
+- **Friendly:** a weighted draw, never a certainty. It favours ruling out the Poisoner and Delusional, and clearing
+  a good soul over a Minion (Quill's suggestion, adopted).
 
-| Fact | Usually | Why |
-|---|---|---|
-| **Burden** | **True:** names a burden that isn't in play. | It's the easiest fact to check, since people claim burdens. |
-| **Burden, when Delusional is the real one** | **False:** names Delusional. | Nobody can disprove it, since its holder doesn't know. It also keeps the Delusional holder trusting their own gift. |
-| **Minion** | **False:** names a Minion that is dealt, preferring one that's hard to confirm. The Poisoner and the Revenant come first. | A Poisoner leaves no sign of itself, and a Revenant shows only if it's hanged with a totem hidden. A Changeling's stolen faces or a Scion's rising would give it away sooner. |
-| **Person** | **The Demon or a Minion.** Naming the Demon is a lie, and naming a Minion is true. | Either way the fact clears evil. It can never name a good soul, so it never clears evil's Demon frame. |
+**A broken reading (poisoned or Delusional):**
+- **Neutral and Friendly:** each fact is wrong three times in four, rolled separately. A wrong fact is always a false
+  one: a dealt Minion, the burden in play (Delusional itself, for a Delusional Gainsayer), or the Demon. A Friendly
+  reading that falsely rules out a Minion prefers one likely to show itself, the Changeling or the Scion (Quill's
+  suggestion, adopted).
+- **Balanced and Spiteful, which lean evil on the first night:** two lies and a truth, or two truths and a lie. Each
+  fact goes the lean's way 65% of the time, on Spiteful too, so broken readings there aren't all alike (Quill's
+  suggestion, adopted):
 
-**How the three combine** *(proposed)*: the facts that lean true and false are drawn first, and then the person
-fact settles the count. Naming the Demon makes it a lie and naming a Minion a truth, so the person fact can always
-bring the reading to one or two lies:
-- Burden true and Minion false: the person is the Demon or a Minion, either way.
-- Burden false (Delusional) and Minion false: the person must be a Minion.
-- If a leaning fact comes out the other way (they lean "usually", not always) and leaves two truths, the person is
-  the Demon.
+  | Fact | Usually | Why |
+  |---|---|---|
+  | **Burden** | **True:** names a burden that isn't in play. | It's the easiest fact to check, since people claim burdens. |
+  | **Burden, when Delusional is the real one** | **False:** names Delusional. | Nobody can disprove it, since its holder doesn't know. |
+  | **Minion** | **False:** names a dealt Minion that's hard to confirm, the Poisoner and the Revenant first. | A Changeling's stolen faces or a Scion's rising would give it away sooner. |
+  | **Person** | **The Demon (a lie) or a Minion (true).** About one time in four a good soul (true), never the one evil is framing as the Demon. | Otherwise proving the gift broken would prove the cleared person evil (Michael). It's drawn last and settles the count. |
 
-**What "usually" means** is for tuning *(proposed)*. The Balanced setting's share, `LEAN_SHARE` (65%), is the
-obvious starting point, with the rest drawn as under neutral and then held to one or two lies.
+- **Always:** a broken reading never clears the good soul evil is framing as the Demon (Dec 12).
 
-What the Storyteller chooses, and why, would go in [storyteller.md](../design/storyteller.md); it has no entry
-yet.
+## Evil's side
 
-## Evil's side *(proposed)*
+**Bluffing it** (Beadle's suggestions, adopted). Evil only bluffs roles nobody good was dealt, so a real Gainsayer
+counter-claiming happens only when a Minion has copied a good person's claim on purpose: about 1 game in 20 per
+Minion (Quill's correction).
+- **The Minion fact is always true:** evil knows which Minions are in play.
+- **The burden fact is safe whenever the Ill-Omened is on the script** (found building it). Evil knows who the
+  Ill-Omened is, so it knows whether it's in play: if it is, evil names any other burden; if not, it names the
+  Ill-Omened itself.
+- **Otherwise it's a guess,** wrong one time in three. It names Delusional about half the time, since always would
+  give bluffers away, and never a burden a teammate has claimed or means to claim. It's settled on the first night,
+  so the lie is fixed.
+- **The person is mostly a trusted good soul,** only sometimes the Demon. A Demon bluffing it can't name itself.
+  No evil bluff clears the Demon frame.
+- **It holds back as often as a real one,** or holding back would prove someone good.
 
-**Bluffing it.** Any evil soul can claim the Gainsayer, if it's on the script and not in play. What the bluffer
-knows decides how safe each fact is:
+**What catches it:** a real holder of the excluded burden; a later Gravedigger or Executor reading showing the
+excluded Minion was in play.
 
-- **The Minion fact is safe.** Evil knows which Minions are in play, so a bluffer can always name one that isn't,
-  and be right.
-- **The burden fact is safe whenever the Ill-Omened is on the script** (found building it, Dec 24). Evil knows
-  who the Ill-Omened is, so it always knows whether it's in play:
-  - if it is, evil knows the burden and names any other;
-  - if it isn't, evil names the Ill-Omened itself, and is right.
-- **On a script without the Ill-Omened, the burden is a guess.** It's wrong one time in three, and a real holder
-  of that burden can then expose it. **Naming Delusional is the safest guess:** it's just as likely to be wrong,
-  but its holder doesn't know they carry it, so nobody can expose the lie until the reveal.
-- **The person fact is the prize.** The bluffer can name the Demon as "not the Demon", which is strong cover. It
-  can also name a teammate, or a trusted good soul to look honest. Evil's usual rule still holds: **no evil bluff
-  clears the Demon frame.**
+**Killing it** (Beadle's table, adopted):
 
-**What catches it:**
-- The real Gainsayer counter-claiming, since gifts are unique.
-- A real holder of the excluded burden.
-- A later Gravedigger or Executor reading that shows the excluded Minion was in play.
+| | Worth to the Demon |
+|---|---|
+| Not claimed | Nothing special |
+| Claimed, all three told | Little, below someone who has claimed nothing |
+| Claimed, one still held | About half a claimed Seer's, once the Demon has heard there's more |
+| It wrongly cleared the Demon | Left alive. The Demon remembers this gift was broken. |
 
-**Killing it.** Once it has claimed, its gift is spent, so it should be worth little to the Demon, like the
-Surveyor. The exception is an Gainsayer whose person fact named the Demon falsely: keeping them alive keeps the
-cover.
-
-**Poisoning it.** Only the first night matters, and nobody has claimed by then, so the Poisoner hits it by luck.
+**Poisoning it.** Only the first night matters. Poisoning it later does nothing, even with a fact still held.
 
 ---
 
-# On a script *(proposed)*
+# Part 2. How it works today
+
+Read from the code on `claude/excisor`, Dec 24.
+
+## Making the reading
+
+`generate_reading`, on the first night only:
+1. **Healthy:** the Minion and burden from those on the script that weren't dealt, the person from everyone but
+   itself and the Demon. A Marked soul is left out when the Mark registers as the Demon for this reading
+   (`Storyteller.marked_check`). Friendly's weighted draw counts its favoured options twice (`friendly_weight`, 2.0).
+2. **Broken, not leaning evil:** three separate rolls at `SEER_BROKEN_WRONG` (75%). A right person fact that lands on
+   the Demon frame is drawn again.
+3. **Broken, leaning evil:** the burden and Minion facts are drawn first, each going the lean's way at `LEAN_SHARE`
+   (65%); then the person: a good soul (not the frame) 25% of the time when a truth is allowed; otherwise the Demon
+   when a lie is needed, a Minion when a truth is, and either when both are allowed.
+4. **Holding back:** with the burden and another fact to tell, it keeps the burden back 35% of the time
+   (`hold_back_chance`). The kept fact waits in `dialogue_memory["gainsayer_held"]`, in no reading at all, so no way
+   of sharing a reading can let it out early. Its reading says "There's a third thing. I'm keeping it for now".
+
+*Measured (`tools/test_gainsayer.gd`, one 10-person deal, 300 to 400 readings each):* broken on a neutral lean, each
+fact false 75% to 78% of the time; leaning evil on Spiteful, the burden false 24%, the Minion false 91%, and a good
+soul named 24%; Friendly, a good soul cleared 84% of the time against an even 71%.
+
+## Telling a kept fact
+
+Checked each morning (`World._day_gifts`) and at the meeting before it speaks (`on_public_update`, and
+`on_bluff_public` for a bluffer). When a reason has come up, the fact becomes a reading of its own from the first
+night (`release_held`): "There was a third thing. I learned that nobody is Marked". The usual ways of sharing
+readings tell it from then on.
+
+## How others take it
+
+- **The judge** (`SolverKernel.ContentGainsayer`) keeps a town only if the person named isn't its Demon and its burden
+  isn't the one named. The Minion fact cuts no town: towns don't hold which Minion roles were dealt.
+- *Measured (`tools/test_gainsayer_judge.gd`, a 7-person town's listener at the day-1 meeting):* from a good, sound
+  Gainsayer, the chance the person named is the Demon goes from 26% to 0.2%, and the chance the burden named is in
+  play from 26% to 0.3%. The person can still be a Minion.
+- **A reading thought broken says nothing, as a whole** (Michael, Dec 24). A listener who holds the burden named knows
+  the reading was broken, so its person fact then says little too.
+- **From someone evil,** passed on or as the reader, it changes nothing in the towns where they're evil
+  (`test_second_hand_readings`).
+- **Hinting at its gift,** it speaks of the town's affairs.
+
+## Evil and the Gainsayer
+
+- **Killing it:** from day 1 its claim is worth nothing and its gift counts as spent, unless the town has heard it's
+  keeping something. Then its claim is worth half a claimed Seer's (`KILL_GAINSAYER_HELD_SHARE`), with no spent
+  penalty.
+- **Taking it for Delusional:** evil judges a shared Gainsayer reading by the Minion and person facts, and by the
+  burden fact where the Ill-Omened is concerned (`FabricationCheck.believed_true`). One that cleared its Demon
+  falsely is taken for a Delusional soul's, so the Demon spares it (smarter evil 3.1).
+- **Bluffing it:** the person is the Demon 20% of the time, a teammate 10%, otherwise a good soul the town trusts
+  where there is one (`bluff_demon_share`, `bluff_mate_share`). The burden guess names Delusional 50% of the time
+  (`bluff_delusional_share`).
+
+## The values
+
+| Constant | Value | What it does |
+|---|---|---|
+| `Roles.GAINSAYER.friendly_weight` | 2.0 | Friendly's favoured options, against 1.0 for the rest *(proposed)* |
+| `Roles.GAINSAYER.hold_back_chance` | 0.35 | How often it keeps the burden back *(proposed)* |
+| `Roles.GAINSAYER.bluff_demon_share`, `bluff_mate_share` | 0.2, 0.1 | The bluff's person *(proposed)* |
+| `Roles.GAINSAYER.bluff_delusional_share` | 0.5 | A guessing bluffer naming Delusional (Beadle, adopted) |
+| `Roles.GAINSAYER.broken_person_good_share` | 0.25 | A good soul as a broken person fact, leaning evil (Michael) |
+| `Evil.KILL_GAINSAYER_HELD_SHARE` | 0.5 | Its worth while holding back, as a share of a claimed Seer's (Beadle, adopted) |
+| `Storyteller.SEER_BROKEN_WRONG` | 0.75 | A broken fact being wrong, shared with the other gifts |
+| `Storyteller.LEAN_SHARE` | 0.65 | A broken fact going the evil lean's way, on Spiteful too |
+
+**Tests:** `test_gainsayer` (41 checks), `test_gainsayer_judge` (9), and a case in `test_second_hand_readings`.
+
+---
+
+# Part 3. Where they differ
+
+| | Should | Does today | Who |
+|---|---|---|---|
+| 1 | Tells a kept fact when asked outright, or in its last words | Neither: no path lets a reading out there today (last words tell no readings) | Beadle |
+| 2 | Its own lines (Herald's drafts, four voices) | Plain draft wording; not wired (Michael, Dec 24: not yet) | Herald |
+| 3 | The Minion fact clashes with readings that name that Minion (Lantern) | Cuts nothing, and clashes with nothing | Lantern |
+| 4 | A late fact is part of the same reading | A second reading from the same night. Each is checked on its own, though the gift's soundness that night is shared | Lantern |
+| 5 | "The Scion isn't the Demon" stays true after it rises | The judge reads each town's Demon, so after a Scion rises it can read as false where the Scion rose (the Registrar's check has the same shape) | Lantern |
+| 6 | A broken reading, per fact, is wrong three times in four | No allowance of its own: a reading thought broken says nothing | Lantern |
+
+---
+
+# On a script
 
 These answer the design questions in [new_role_checklist.md](../design/new_role_checklist.md#1-design-questions-answer-in-the-roles-design-note).
 
 | | |
 |---|---|
-| **Script tags** | `first_night_info`. Not `demon_id`: clearing one person isn't a direct Demon finder, and `demon_id` is capped at one per script (the Seer or the Augur). |
-| **Start roles** | Join `START_ROLES`, with the Archivist, Clerk, Surveyor and Rumormonger, so it counts toward the deal's two start-knowledge gifts. |
-| **Hint family** | Not "official business", which is crowded (Michael, Dec 24). *(Proposed:)* "The town's affairs: its streets, its quarrels and its whispers", with the Magistrate, Surveyor and Rumormonger. Gainsaying is answering the town's whispers, and the family has only three roles. |
-| **Jinxes** | None needed. Its overlaps with the Archivist and Rumormonger are contradictions that catch lies, not duplicates. |
-| **Script limits** | It needs at least one Minion and one burden on the script that aren't all dealt. Only a custom script can fall short. The script editor warns when one does (Michael, Dec 24): "The Gainsayer doesn't have any valid targets for one or more of its readings." (wording to approve) If such a script is launched anyway, the fact with nothing to name is skipped *(proposed)*. |
-| **Burdens it can carry** | All four. Delusional makes every fact broken. Marked and the Unrequited change nothing about the reading. The Ill-Omened changes nothing either. |
-| **Sexton, Scion, Changeling** | The Sexton's bell doesn't matter (it's a first-night reading, and the bell comes later). The Scion is covered above. It doesn't deal in sightings, so the Changeling doesn't matter. |
+| **Script tags** | `first_night_info`. Not `demon_id`: clearing one person isn't a direct Demon finder, and `demon_id` is capped at one per script. |
+| **Start roles** | In `START_ROLES`, with the Archivist, Clerk, Surveyor and Rumormonger. |
+| **Hint family** | "The town's affairs", with the Magistrate, Surveyor and Rumormonger (Michael: not the crowded "official business"). |
+| **Jinxes** | None. Its overlaps with the Archivist and Rumormonger are contradictions that catch lies, not duplicates. |
+| **Script limits** | The script editor warns, each only when it applies (Herald's wording, approved): "The Gainsayer learns a minion that isn't in play, but a 10-person town would deal every minion on this script. Add another." and "The Gainsayer learns a burden that isn't in play, but every burden on this script would be dealt. Add another." Launched anyway, the fact with nothing to name is skipped. |
+| **Burdens it can carry** | All four. Delusional makes every fact broken. The others change nothing about the reading. |
 | **Strong against** | Burden bluffs, and scripts with few Minions. |
-| **Weak against** | The Poisoner (a broken fact is three-quarters likely to name the Demon as cleared), and scripts with the Ill-Omened (evil's burden bluff is then always true). |
-
----
-
-# Open questions
-
-1. **The name.** The Gainsayer (Michael, Dec 24), renamed from the Excisor.
-2. **How the judge takes a claimed-burden contradiction.** The draft treats "claims the excluded burden" as
-   strong against the claimant. Lantern would need to say how the judge weighs that against the Gainsayer being
-   broken or lying.
-3. **The judge and the evil lean's pattern.** Under the evil lean, a broken person fact always clears evil. The
-   judge still treats a reading it thinks broken as saying nothing, as for every gift (Michael, Dec 24).
-4. **Who checks it.** By the checklist, Beadle checks behaviour and evil's side, Quill the Storyteller and broken
-   readings, and Lantern the judge. This draft hasn't been through any of them.
+| **Weak against** | The Poisoner, scripts with the Ill-Omened (evil's burden bluff is then always true), and Maniac scripts (the person fact says little about the killer). |

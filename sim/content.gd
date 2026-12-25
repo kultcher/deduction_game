@@ -424,9 +424,9 @@ const ROLES = {
 		"desc": "Starts knowing three roles on the script (at most one minion, never the Demon), at least one of which is in play. Each night from night 1, checks one person and learns if they hold one of those roles."},
 	"rumormonger": {"name": "Rumormonger", "align": "good", "kind": "info", "first_night": true,
 		"desc": "Starts knowing that one of two people carries a particular burden."},
-	# Experimental (Michael, Dec 24; docs/roles/gainsayer.md). Wording awaits his approval.
+	# Experimental (Michael, Dec 24; docs/roles/gainsayer.md). Herald's role text, approved by Michael (Dec 24).
 	"gainsayer": {"name": "Gainsayer", "align": "good", "kind": "info", "first_night": true,
-		"desc": "Starts knowing one Minion and one burden that aren't in play, and one person who isn't the Demon."},
+		"desc": "Starts knowing one minion and one burden that aren't in play, and one person who isn't the Demon."},
 	"seer": {"name": "Seer", "align": "good", "kind": "info",
 		"desc": "Each night, picks two people and learns if either is the Demon. One good soul reads falsely as the Demon."},
 	"sexton": {"name": "Sexton", "align": "good", "kind": "protect",
