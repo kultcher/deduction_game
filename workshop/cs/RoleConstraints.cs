@@ -86,6 +86,9 @@ internal static class RoleConstraintsKernel
     /// A burden claim after a missed forced trigger (role_constraints.gd missed_forced_trigger;
     /// Michael, Nov 22): the claimant let the trigger pass unclaimed, so they don't hold it.
     public const int FlagMissedTrigger = 1 << 19;
+    /// <summary>A Gainsayer's reading that a Minion (slot 18) isn't in play: from a good teller whose gift was sound, no
+    /// reading that finds that Minion can be true beside it.</summary>
+    public const int FlagExcludesRole = 1 << 20;
 
     // ROLE_IN_GROUP target pool codes (slot 17):
     // A KindSecretClaim card's burden (slot 19; role_constraints.gd): the world modifier code
@@ -1064,11 +1067,24 @@ internal static class RoleConstraintsKernel
 
         // 4. Veteran approach check (lines 177-186)
         int demon = world.DemonOrMinusOne;
+        int ruledOut = -1;   // the Minion a sound Gainsayer says isn't in play (FlagExcludesRole)
         for (int c = 0; c < baseCardCount; c++)
         {
             int off = c * CardStride;
             int kind = cardInts[off];
             int flags = cardInts[off + 1];
+            if (kind == KindReport && (flags & (FlagExcludesRole | FlagQuoted)) == FlagExcludesRole && !MadeUp(off) && !Lied(off))
+            {
+                int teller = cardInts[off + 2];
+                bool broken = bluffs && (flags & FlagContentOnly) == 0
+                    && ((world.EffectiveModifier == WorldEntry.ModDelusional && teller >= 0 && (world.Holders & (1 << teller)) != 0)
+                        || ((flags & FlagOmenWindow) != 0 && world.EffectiveModifier == WorldEntry.ModIllOmened && (world.Holders & headerInts[14]) != 0));
+                if (!broken)
+                {
+                    ruledOut = cardInts[off + 18];
+                }
+                continue;
+            }
             if (kind != KindReport || (flags & FlagQuoted) != 0 || cardInts[off + 5] != RoleVeteran || MadeUp(off) || Lied(off))
             {
                 continue;
@@ -1479,7 +1495,7 @@ internal static class RoleConstraintsKernel
                             }
                         }
                     }
-                    if (!AssignRole(assignRoles, assignMasks, ref assignCount, readRoleId, groupMask & poolMask))
+                    if ((ruledOut >= 0 && readRoleId == ruledOut) || !AssignRole(assignRoles, assignMasks, ref assignCount, readRoleId, groupMask & poolMask))
                     {
                         if (markedInPair)
                         {
@@ -1810,6 +1826,14 @@ internal static class RoleConstraintsKernel
                 {
                     return 0.0;
                 }
+            }
+        }
+
+        for (int a = 0; ruledOut >= 0 && a < assignCount; a++)
+        {
+            if (assignRoles[a] == ruledOut)
+            {
+                return 0.0;
             }
         }
 

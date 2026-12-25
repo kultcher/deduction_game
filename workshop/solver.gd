@@ -551,7 +551,7 @@ static func _report_table_cs(view: Dictionary, universe_key: String, u_worlds: A
 					if gs_p < 0:
 						content_mode = 1
 					else:
-						target_or_secret = gs_p | ((gs_s + 1) << 5)
+						target_or_secret = gs_p | ((gs_s + 1) << 5) | (augur_later_hanged_mask(view, int(obs_at.get("day", -1)) + 1) << 8)
 				elif role_str == "rumormonger":
 					content_mode = 4
 					for pid in data.get("pair", []):
@@ -1848,6 +1848,16 @@ static func _report_content_impl(view: Dictionary, world: Dictionary, card: Dict
 			if (a_ans_m & reg_d_m) != a_ans_m:
 				return false
 		return true
+	if card.role == "gainsayer":
+		# As the kernel (SolverKernel.ContentGainsayer).
+		var gs_who: String = str(d.get("person", ""))
+		if gs_who != "":
+			var gs_i: int = person_index(view, gs_who)
+			if gs_i < 0:
+				return false
+			if int(world.get("demon", -1)) == gs_i and augur_later_hanged_mask(view, int(card.get("observed_at", {}).get("day", -1)) + 1) & int(world.evil) & ~(1 << gs_i) == 0:
+				return false
+		return str(d.get("secret", "")) == "" or str(world.get("modifier", "")) != str(d.secret)
 	var is_parity_surveyor: bool = card.role == "surveyor" and d.has("block") and d.has("same")
 	if is_parity_surveyor or card.role == "magistrate":
 		if not answer.get("blocks", []).is_empty():

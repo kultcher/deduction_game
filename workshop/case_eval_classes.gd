@@ -1090,7 +1090,7 @@ static var batch_swaps: Dictionary = {"batched": 0, "routed_out": 0, "with_route
 
 static func _report_content_affects_fits(card: Dictionary, cards: Array) -> bool:
 	var r: String = str(card.get("role", ""))
-	if r in ["seer", "gravedigger", "executor", "registrar", "martyr", "sexton", "veteran", "lamplighter", "magistrate"]:
+	if r in ["gainsayer", "seer", "gravedigger", "executor", "registrar", "martyr", "sexton", "veteran", "lamplighter", "magistrate"]:
 		return true
 	if r == "nightwatch":
 		var nw_seen = card.get("data", {}).get("seen", []) if card.get("data") is Dictionary else []
