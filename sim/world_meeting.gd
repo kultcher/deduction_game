@@ -18,6 +18,7 @@ func open_meeting() -> void:
 	# A meeting is its own speaking scope for verbal tics (sim/dialogue.gd TICS).
 	for n in npcs:
 		Mind.Dialogue.begin_scope(n.dialogue_memory)
+	C.role_def("coroner").choose_before_meeting(self, living_with_role("coroner"))
 	# Hold belief refreshes from here until each speaker's turn (or the end of the
 	# testimony): one refresh per mind instead of one now and another a moment later.
 	defer_beliefs = true

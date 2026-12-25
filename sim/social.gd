@@ -68,6 +68,8 @@ static func converse(w, a, b, when: String) -> void:
 	for p in [[a, b], [b, a]]:
 		SocialSeed.maybe_seed(w, p[0], p[1])
 		SocialSeed.maybe_pass_seed(w, p[0], p[1])
+		if str(p[0].role) == "coroner":
+			C.role_def("coroner").maybe_confide(w, p[0], p[1])
 	# Each side can pass on several things; every further item needs more trust, and each
 	# pick keeps the idle-chat chance, so a conversation can trail off (Nov 5).
 	for p in [[a, b], [b, a]]:
@@ -329,7 +331,7 @@ static func _pick_item(w, s, l):
 					{"kind": "reading", "entry": ie, "about": "", "from": dsrc.id, "key": ikey, "relay": true, "late": true, "lie": true,
 						"via": dsrc.id, "day_heard": int(inv.get("drawn", w.day)), "public": false}])
 	for h in s.hearsay.slice(-4):
-		if h.get("public", false) or h["from"] == l.id or h.get("about", "") in [s.id, l.id] or h["kind"] in ["secret", "day_sighting", "meeting", "unease", "role_hint", "role_claim"]:
+		if h.get("public", false) or not Gifts.may_pass_on(w, h.get("entry")) or h["from"] == l.id or h.get("about", "") in [s.id, l.id] or h["kind"] in ["secret", "day_sighting", "meeting", "unease", "role_hint", "role_claim"]:
 			continue
 		if str(h.get("kind", "")) == "player_word" and str(h.get("via", "")) == l.id:
 			continue

@@ -1,9 +1,17 @@
-## Coroner role definition and simulation hooks.
+## Coroner role definition and simulation hooks (docs/roles/coroner.md; Michael, Dec 25). It replaced the Executor.
 ##
-## Shape: CORONER ({target, assigned} on night 0; {target, role} the morning after that
-## person dies). Marked registers as an evil role 30% of the time on the death reading;
-## Delusional or Morning-active Poison corrupts the learned role on the death reading.
+## Once a game, just before a meeting, it secretly chooses someone. The morning after they die it learns their side, and every role
+## whose working ability chose them (AbilityLog.roles_on). One that never dies tells it nothing.
+##
+## The reading: {"target", "chosen": the day it chose them, "align": "good" | "evil", "roles": [ids, sorted, each once]}. No roles is a
+## real answer: nothing chose them. "partial": true when some are held back.
+## Before that it keeps its choice to itself. It may tell one person it trusts, as a card of its own dated when it's told:
+## {"target", "chosen", "assigned": true}. That says what the Coroner did, so a broken gift never changes it (Lantern, Dec 25).
 extends "res://sim/role_def.gd"
+
+const AbilityLog = preload("res://sim/ability_log.gd")
+## By this day's meeting it chooses whether or not anyone tempting has come forward: waiting longer risks dying first.
+const LAST_DAY = 2
 
 
 func _init() -> void:
@@ -11,23 +19,18 @@ func _init() -> void:
 	display_name = "Coroner"
 	align = "good"
 	kind = "info"
-	tags = ["ongoing_info", "evil_id", "role_id", "targeted_role_id"]
-	desc = "At case start, learns one person. Should they die, learns their role the next morning."
+	tags = ["evil_id", "role_id"]
+	desc = "Once per case, before a meeting, secretly chooses someone. The morning after they die, learns their alignment, and every role whose ability chose them."
 	shape = "CORONER"
 	marked_registers = true
 
 
 func is_valid_gift_time(observed_at: Dictionary) -> bool:
-	var d: int = int(observed_at.get("day", -1))
-	var ph: String = str(observed_at.get("phase", ""))
-	return (d == 0 and ph == "night") or (d >= 1 and ph == "morning")
+	# The reading comes in the morning. Whom it chose is told whenever it confides that.
+	return int(observed_at.get("day", -1)) >= 1
 
 
-func is_ongoing_info() -> bool:
-	return true
-
-
-## Its assigned person has died, or the reading is in (Michael, Nov 20: spent one-shots
+## Its person has died, or the reading is in (Michael, Nov 20: spent one-shots
 ## score nothing).
 func kill_claim_spent(w, n) -> bool:
 	return n.coroner_resolved or (n.coroner_target != "" and not (w.by_id.has(n.coroner_target) and w.by_id[n.coroner_target].alive))
@@ -41,70 +44,146 @@ func gift_live_tonight(w, n) -> bool:
 	return w.by_id.has(n.coroner_target) and w.by_id[n.coroner_target].alive
 
 
-## While the death reading is still to come: the base day-tapered ongoing-info terms;
-## once it has resolved, the gift is spent.
+## Until its list is in, it hides as a gift still to come does. With the list, the gift is spent, so it tells the town.
 func score_public_claim(w, n, parts: Dictionary) -> void:
 	if n.coroner_resolved:
 		parts["one_shot_gift"] = Tuning.Roles.ONE_SHOT_GIFT_CLAIM
 	else:
-		var ongoing: float = ongoing_info_claim_term(w.day)
-		if ongoing != 0.0:
-			parts["gift_keeps_giving"] = ongoing
+		parts["gift_keeps_giving"] = _still_to_come(w)
 
 
 func score_reveal_cost(w, n, parts: Dictionary) -> void:
 	if not n.coroner_resolved:
-		var ongoing: float = ongoing_info_claim_term(w.day)
-		if ongoing != 0.0:
-			parts["gift_keeps_giving"] = -ongoing
+		parts["gift_keeps_giving"] = -_still_to_come(w)
+
+
+func score_disclosure_tier(w, n, gift_terms: Dictionary) -> void:
+	if not n.coroner_resolved:
+		gift_terms["gift_keeps_giving"] = _still_to_come(w)
+
+
+func _still_to_come(w) -> float:
+	return Tuning.Roles.ONGOING_INFO_EARLY_CLAIM if w.day <= 1 else Tuning.Roles.ONGOING_INFO_CLAIM_D2
 
 
 func implicated(d: Dictionary) -> Array:
-	if not d.has("role"):
-		return []
-	var r_align: String = content().ROLES.get(str(d.get("role", "")), {}).get("align", "good")
-	var tgt: String = str(d.get("target", ""))
-	return [tgt] if (tgt != "" and r_align == "evil") else []
+	return [str(d.target)] if str(d.get("align", "")) == "evil" else []
 
 
 func clears(d: Dictionary) -> Array:
-	if not d.has("role"):
-		return []
-	var r_align: String = content().ROLES.get(str(d.get("role", "")), {}).get("align", "good")
-	var tgt: String = str(d.get("target", ""))
-	return [tgt] if (tgt != "" and r_align == "good") else []
+	return [str(d.target)] if str(d.get("align", "")) == "good" else []
 
 
 func short_text(d: Dictionary, _src: String, nm: Callable) -> String:
 	var who: String = nm.call(str(d.get("target", "")))
-	if d.has("role"):
-		return "%s = %s" % [who, content().role_name(str(d.get("role", "")))]
-	return "Sworn to %s" % who
+	if d.get("assigned", false):
+		return "Chose %s" % who
+	var roles: Array = d.get("roles", [])
+	return "%s: %s%s" % [who, str(d.get("align", "side not told")), "; nothing chose them" if roles.is_empty() else "; " + ", ".join(PackedStringArray(roles.map(func(r): return content().role_name(r))))]
 
 
-func _assigned_text(tgt_name: String) -> String:
-	return "I was named Coroner for %s; if they die, I will learn what they were" % tgt_name
+func _chosen_text(tgt_name: String, chosen: int) -> String:
+	return "I chose %s, before the meeting on day %d. If they die, I'll learn what was done to them" % [tgt_name, chosen]
 
 
-func _role_text(tgt_name: String, role_id: String) -> String:
-	return "As Coroner for %s, I learned upon their death that they were the %s" % [tgt_name, content().role_name(role_id)]
+## The reading in plain words (a draft: the spoken lines are Herald's and Michael's).
+func _reading_text(tgt_name: String, d: Dictionary) -> String:
+	var parts: Array = []
+	if d.has("align"):
+		parts.append("%s was %s" % [tgt_name, d.align])
+	var names: Array = d.get("roles", []).map(func(r): return "the " + content().role_name(r))
+	if names.is_empty():
+		parts.append("no ability had ever chosen them" if d.has("align") else "no ability had ever chosen %s" % tgt_name)
+	else:
+		var listed: String = names[0] if names.size() == 1 else "%s and %s" % [", ".join(PackedStringArray(names.slice(0, -1))), names[-1]]
+		parts.append("%s had chosen %s" % [listed, "them" if d.has("align") else tgt_name])
+	return "I learned that " + ", and that ".join(PackedStringArray(parts))
 
 
-func generate_reading(w, n, _ctx: Dictionary, _mind) -> Dictionary:
-	if w.day != 0:
-		return {}
-	var others: Array = w.npcs.filter(func(m): return m != n)
-	if others.is_empty():
-		return {}
-	var tgt = w.pick(others)
-	n.coroner_target = tgt.id
-	n.coroner_resolved = false
-	return {
-		"data": {"target": tgt.id, "assigned": true},
-		"true": true,
-		"text": _assigned_text(tgt.name),
-	}
+# ---------------------------------------------------------------- choosing
 
+## Just before a meeting (World.open_meeting). It chooses once it knows of someone claiming a gift worth taking from the town, before the
+## town or to it in private; by the second day's meeting, someone anyway (Michael, Dec 25).
+func choose_before_meeting(w, n) -> void:
+	if n == null or not n.alive or n.is_evil() or n.coroner_target != "" or w.day < 1:
+		return
+	var why: String = "claims a gift the town can't spare"
+	var pick: String = _tempting(w, n)
+	if pick == "" and w.day < LAST_DAY:
+		w.dlog.think(n.id, "coroner_choice", "Knows of nobody the Demon would want yet: waits to choose.")
+		return
+	if pick == "":
+		pick = _trusted(w, n)
+		why = "someone it trusts, before it's too late to choose"
+	if pick == "":
+		return
+	n.coroner_target = pick
+	n.coroner_day = w.day
+	w.dlog.add("coroner_choice", n.id, pick, {"day": w.day, "why": why}, "%s (Coroner) secretly chooses %s: %s." % [n.name, w.by_id[pick].name, why])
+
+
+## Whoever claims the gift worth most to the town, as the town itself reckons it (MindSupport.protect_value, not the Demon's own list), that it
+## believes; the more trusted of two alike. Only a gift with work still to do. "" for nobody.
+func _tempting(w, n) -> String:
+	var Support = load("res://sim/mind_support.gd")
+	var best: String = ""
+	var best_s: Array = []
+	for m in w.living():
+		if m == n or load("res://sim/mind.gd").susp(n, m.id) >= Tuning.Meeting.VOUCH_MAX_SUSP:
+			continue
+		var parts: Dictionary = Support.protect_value(w, n, m)
+		if not (parts.has("readings_to_come") or parts.has("protects_the_town")):
+			continue
+		var s: Array = [parts.values().reduce(func(a, b): return a + b, 0.0), float(n.npc_trust.get(m.id, 0.5)), m.id]
+		if best == "" or best_s < s:
+			best = m.id
+			best_s = s
+	return best
+
+
+## Someone it trusts who has claimed nothing that it knows of; failing that, whoever it trusts most.
+func _trusted(w, n) -> String:
+	var others: Array = w.living().filter(func(m): return m != n)
+	var quiet: Array = others.filter(func(m): return not m.claim_public and str(n.known_claims.get(m.id, {}).get("role", "")) == "")
+	var pool: Array = quiet if not quiet.is_empty() else others
+	pool.sort_custom(func(a, b):
+		var ta: float = float(n.npc_trust.get(a.id, 0.5)) - load("res://sim/mind.gd").susp(n, a.id)
+		var tb: float = float(n.npc_trust.get(b.id, 0.5)) - load("res://sim/mind.gd").susp(n, b.id)
+		return ta > tb if ta != tb else a.id < b.id)
+	return pool[0].id if not pool.is_empty() else ""
+
+
+# ---------------------------------------------------------------- confiding
+
+## In a private talk, it may tell one person it trusts whom it chose, so that somebody can back up its word later (Michael, Dec 25). The
+## trust and the chance are those of passing a reading through a friend (SocialSeed).
+func maybe_confide(w, n, l) -> bool:
+	if n.is_evil() or str(n.role) != id or n.coroner_target in ["", l.id] or n.coroner_resolved or not w.by_id[n.coroner_target].alive or n.dialogue_memory.has("coroner_confided"):
+		return false
+	if float(n.npc_trust.get(l.id, 0.5)) < Tuning.Social.SEED_TRUST_MIN or n.dialogue_memory.get("coroner_weighed", {}).has(l.id):
+		return false
+	var weighed: Dictionary = n.dialogue_memory.get("coroner_weighed", {})
+	weighed[l.id] = w.day   # once each, as a seed is
+	n.dialogue_memory["coroner_weighed"] = weighed
+	var draw: float = load("res://sim/social_seed.gd")._roll(w, [w.day, n.id, l.id, "coroner_confide"])
+	w.dlog.decision(n.id, "coroner_confide", "tell", draw < Tuning.Social.SEED_CHANCE, {"p": Tuning.Social.SEED_CHANCE, "draw": draw, "to": l.id})
+	if draw >= Tuning.Social.SEED_CHANCE:
+		return false
+	var e: Dictionary = {"role": id, "day": w.day, "phase": w.phase, "shared": false, "true": true,
+		"data": {"target": n.coroner_target, "chosen": n.coroner_day, "assigned": true}, "text": _chosen_text(w.by_id[n.coroner_target].name, n.coroner_day)}
+	n.dialogue_memory["coroner_confided"] = {"to": l.id, "day": w.day, "entry": e}
+	load("res://sim/social.gd")._deliver(w, n, l, {"kind": "reading", "entry": e, "about": "", "from": n.id, "key": "coroner_choice:" + n.id})
+	w.dlog.think(n.id, "coroner_confide", "Tells %s, whom it trusts, that it chose %s." % [l.name, w.by_id[n.coroner_target].name], {"to": l.id})
+	return true
+
+
+## Whoever it told keeps it to themselves while the person lives, so evil can't play around the choice.
+func may_pass_on(w, e: Dictionary) -> bool:
+	var d: Dictionary = e.get("data", {})
+	return not d.get("assigned", false) or not w.by_id.has(str(d.get("target", ""))) or not w.by_id[str(d.target)].alive
+
+
+# ---------------------------------------------------------------- the reading
 
 func run_morning_gift(w, n) -> bool:
 	if w.day < 1 or w.phase != content().MORNING or n == null or not n.alive or n.is_evil():
@@ -115,68 +194,34 @@ func run_morning_gift(w, n) -> bool:
 	if ex.alive:
 		return false
 	n.coroner_resolved = true
-	var C = content()
-	var broken: bool = n.gift_broken()
-	var true_role: String = "scion" if ex.id == w.scion_rose and ex.death_cause != "executed" else ex.role
-	# Note: if `ex` was the promoted Scion killed later (impossible while Demon lives unless
-	# executed ending the game), `ex.role` is `"demon"`; if `ex` was the original Demon who
-	# hung when Scion promoted, `ex.role` is `"demon"`.
-	true_role = ex.role
-	var role: String = true_role
-	var entry: Dictionary = {}
 	var st = w.storyteller
-	# Whether a Marked soul registers is the Storyteller's call (Phase 2), at the judge's rate
-	# under a neutral lean, as for the Gravedigger. The rest of the Coroner joins in a later batch.
-	var reg: bool = false
-	if ex.secret_mod == "marked":
-		reg = st.marked_check(w, n, ex, "evil", Tuning.Roles.GRAVEDIGGER.marked_evil_chance) if st != null else w.chance(Tuning.Roles.GRAVEDIGGER.marked_evil_chance)
-	var GD = C.role_def("gravedigger")
-	if reg:
-		var evil_roles: Array = w.case_script.demons + w.case_script.minions
-		# As the Gravedigger (batch 5): leaning evil, a Minion role really in play.
-		role = st.choose(w, "coroner_marked_role", evil_roles, func(r): return 1.0 if r in GD.minion_roles_in_play(w) else 0.0,
-			{"for": n.id, "subject": ex.id}) if st != null else w.pick(evil_roles)
+	var align_true: String = "evil" if ex.is_evil() else "good"
+	var d: Dictionary = {"target": ex.id, "chosen": n.coroner_day, "align": align_true, "roles": AbilityLog.roles_on(w, ex.id)}
+	var entry: Dictionary = {}
+	# Whether a Marked soul reads as evil is the Storyteller's call, at the judge's rate under a neutral lean, as for the Gravedigger. The
+	# list reads abilities, not people, so the Mark never touches it.
+	if ex.secret_mod == "marked" and (st.marked_check(w, n, ex, "evil", Tuning.Roles.GRAVEDIGGER.marked_evil_chance) if st != null else w.chance(Tuning.Roles.GRAVEDIGGER.marked_evil_chance)):
+		d.align = "evil"
 		entry["why"] = "a Marked soul reads as evil"
-		if not broken and st != null:
-			st.note_reading(w, "marked", n, [ex.id], role, true_role)  # the reading heard is the Marked one
-	if broken:
-		var pool: Array = (w.case_script.town + w.case_script.demons + w.case_script.minions).filter(
-			func(x): return x != true_role and x != "coroner" and x != "hearthwitch"
-		)
-		# Never evil for one the Demon killed or the town saw proven good (Michael, Dec 11), whatever
-		# the Storyteller.
-		var good_only: bool = GD.never_reads_evil(w, ex)
-		if good_only:
-			pool = pool.filter(func(x): return not (x in evil_roles_of(w)))
-		var picked = null
-		# A Martyr who died in someone's place reads as the Martyr, mostly (Michael, Dec 11).
-		if GD.proven_martyr(ex) and not GD.martyr_reads_wrong(w, n, ex):
-			picked = true_role
-			pool = []
-		elif st != null and st.is_active():
-			# As the Gravedigger's mistaken reading (batch 5; Michael, Dec 7), but one the Demon
-			# killed never reads as evil (the Demon doesn't kill its own), nor one the town saw
-			# proven good (Michael, Dec 11).
-			var opts: Dictionary = GD.mistaken_options(w, ex)
-			var keep := func(r): return r != "coroner" and (not good_only or not (r in evil_roles_of(w)))
-			var plaus: Array = opts.plausible.filter(keep)
-			var arb: Array = opts.arbitrary.filter(keep)
-			if good_only:
-				for r in w.case_script.town:
-					if r != true_role and keep.call(r) and r != "hearthwitch" and not (r in plaus) and not (r in arb):
-						arb.append(r)
-			picked = st.choose_mistaken(w, "coroner_mistaken", plaus, arb, {"for": n.id, "subject": ex.id})
-		if picked != null:
-			role = str(picked)
-			if st != null and role != true_role:
-				st.note_reading(w, st.broken_cause(n), n, [ex.id], role, true_role)
-		elif not pool.is_empty():
-			role = w.pick(pool)
-	entry["data"] = {"target": ex.id, "role": role}
-	entry["true"] = (role == true_role)
-	entry["text"] = _role_text(ex.name, role)
+		if st != null:
+			st.note_reading(w, "marked", n, [ex.id], "evil", align_true)
+	entry["data"] = d
+	entry["true"] = d.align == align_true
+	entry["text"] = _reading_text(ex.name, d)
 	w._add_info(n, entry)
 	return true
+
+
+# ---------------------------------------------------------------- evil's bluff
+# STILL THE EXECUTOR'S (one person named on the first night, then their role): how a bluffer uses a list waits for Michael (Vicar, Dec 25). So
+# does a broken gift's reading, which is true for now.
+
+func _assigned_text(tgt_name: String) -> String:
+	return "I was named Coroner for %s; if they die, I will learn what they were" % tgt_name
+
+
+func _role_text(tgt_name: String, role_id: String) -> String:
+	return "As Coroner for %s, I learned upon their death that they were the %s" % [tgt_name, content().role_name(role_id)]
 
 
 static func C_GD():

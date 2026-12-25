@@ -555,6 +555,11 @@ func may_share_reading(_w, _n, _entry: Dictionary) -> bool:
 	return true
 
 
+## Whether someone who was told this reading of theirs in private may pass it on yet (Coroner: not whom it chose, while they live).
+func may_pass_on(_w, _entry: Dictionary) -> bool:
+	return true
+
+
 ## Lines and cards added when `n` comes out with this role before the town (Sexton: the toll).
 func on_public_claim(_w, _n, _lines: Array, _facts: Array, _mind) -> void:
 	pass

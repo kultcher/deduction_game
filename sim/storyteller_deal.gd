@@ -67,10 +67,10 @@ static func is_curated_ongoing_info(role_id: String) -> bool:
 	return rdef != null and rdef.is_ongoing_info()
 
 
-## Posthumous evil-ID: learns a dead person's role (Coroner, Gravedigger).
+## Posthumous evil-ID: learns a dead person's role (Gravedigger) or side (Coroner).
 static func is_posthumous_evil_id(role_id: String) -> bool:
 	var t: Array = ScriptDef.tags_of(role_id)
-	return "evil_id" in t and "targeted_role_id" in t
+	return "evil_id" in t and ("targeted_role_id" in t or role_id == "coroner")
 
 
 ## Live evil-ID: a reading that can identify evil among the living (incl. Demon-ID).
