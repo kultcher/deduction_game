@@ -58,6 +58,15 @@ func _cards() -> void:
 	print("  odds of evil: %.2f for a modest lie, %.2f if it touched someone, %.2f if the new gift explains a night out" % [modest, harm, excuse])
 	check(modest > 1.0 and harm > modest and excuse > modest, "a lie that touched someone, or a new gift that explains a night out, looks worse than a modest one")
 	check(is_equal_approx(odds.call(town.call("dowser", [out])), modest), "a new gift that stays home explains nothing")
+	# A Medium has nowhere to go until the Demon's first victim is a night dead.
+	var medium := func(died: int) -> bool:
+		var cards: Array = [_c("claim", "claim", "x", "medium", 1), _c("w", Withdrawn.KIND, "x", "", 3, {"was": "medium", "now": "warden"}), out]
+		Withdrawn.apply(cards, [{"kind": "demon_death", "subjects": ["z"], "at": {"day": died, "phase": "night"}}])
+		return cards[1].data.excuse
+	check(medium.call(1) and not medium.call(0), "a Medium seen out before anyone had died is excused by a new gift, and not once someone had")
+	var early: Dictionary = out.duplicate(true)
+	early.night = 0
+	check(is_equal_approx(odds.call(town.call("warden", [early])), modest) and is_equal_approx(odds.call(town.call("warden", [out])), excuse), "nor does one that wasn't yet out on that night")
 	var evs: Array = [{"kind": Speech.PUBLIC_CLAIM, "by": "x", "subjects": ["x"], "at": {"day": 1, "phase": "evening"}, "data": {"role": "seer"}}]
 	check(Withdrawn.public_events(evs, plain).is_empty() and Withdrawn.public_events(evs, []).size() == 1, "nor does the public record hold them to it, for whoever heard")
 	check(Withdrawn.factors([_c("claim", "claim", "x", "seer", 1)]).is_empty(), "nobody looks worse without one")

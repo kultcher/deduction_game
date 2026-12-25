@@ -27,5 +27,8 @@ They're guesses until good people really lie, and should then match how often ea
 **Measured:** golden identical. In one real town, taking back a Night Watch claim that had named someone took the teller from 18% to 35%, and the person named from
 3% to 22%, once that list no longer counted.
 
+**After the review:** "explains a night they'd been seen out" is now asked of that night, not of the gift in general. In 50 whole games of Beadle's, evil took a claim
+back twice, both seen out: a Dowser and a Medium, each becoming a Warden. A Medium goes nowhere before the Demon's first victim is a night dead, so that one now counts.
+
 **Not done:** the rate for a good liar who hasn't taken it back, for when claims are in dispute (step 2). An invented "Bart took it back" isn't weighed, as nobody
 in the town can make one up.

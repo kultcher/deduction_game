@@ -112,7 +112,7 @@ static func prepare(snapshot: Dictionary) -> Dictionary:
 			card["logical_origin"] = card.id
 			card["accuracy_origin"] = "health:" + card.id
 			card["route_origin"] = card.id
-	Withdrawn.apply(cards)  # before anything reads the claims
+	Withdrawn.apply(cards, snapshot.public_events)  # before anything reads the claims
 	_mark_excuses(cards, int(snapshot.now.day))
 	if not cards.any(func(c): return c.id in snapshot.selected):
 		result.issues.append("No supported reading is presented.")
