@@ -181,7 +181,7 @@ This is the Executor (`sim/roles/executor.gd`).
 | 1 | Named the Coroner | The Executor. Old saves need to keep loading, as for the Maniac (#1440) | Quill |
 | 2 | Chooses someone once, before a meeting | Given a random person on the first night | Beadle |
 | 3 | Learns every role that chose them, and their alignment | Learns their role | Beadle |
-| 4 | The game keeps a record of which working abilities chose whom | Not checked yet | Quill |
+| 4 | The game keeps a record of which working abilities chose whom | **Built** (Dec 25): `AbilityLog.roles_on` in `sim/ability_log.gd`. No role reads it yet | Quill |
 | 5 | A bluffer builds a list, and can say it chose whoever just died | Names a charge, then a role | Beadle |
 | 6 | The town weighs a list | Weighs a single role | Lantern |
 | 7 | Cards, voices, the role text and the manual | Written for the Executor | Herald |

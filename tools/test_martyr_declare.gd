@@ -15,6 +15,7 @@ extends SceneTree
 const Game = preload("res://game/game.gd")
 const C = preload("res://sim/content.gd")
 const Tuning = preload("res://sim/tuning.gd")
+const AbilityLog = preload("res://sim/ability_log.gd")
 const MartyrDeclare = preload("res://sim/martyr_declare.gd")
 const Evil = preload("res://sim/evil.gd")
 const Burdens = preload("res://sim/burdens.gd")
@@ -90,6 +91,7 @@ func _saves_good() -> void:
 	_check(not s.m.alive and s.c.alive and w.meeting.has("martyr"), "the Martyr hangs in their place; the condemned lives")
 	_check(w.public_log.any(func(e): return str(e.get("kind", "")) == "martyr_declared" and s.m.id in e.get("subjects", []) and bool(e.get("data", {}).get("saved", false))), "it posts martyr_declared {saved: true}")
 	_check(s.m.claim_public and s.m.claimed_role == "martyr", "the declaration is its public claim")
+	_check(AbilityLog.roles_on(w, s.c.id).has("martyr"), "its offer is on the record of who chose whom")
 
 ## Playtest 73881: what the town and evil do once the save has proved someone good.
 func _after_the_save() -> void:
@@ -207,6 +209,7 @@ func _poisoned_fails() -> void:
 	w.end_meeting()
 	var decl: Dictionary = w.meeting.get("martyr_declared", {})
 	_check(str(decl.get("by", "")) == s.m.id and not bool(decl.get("saved", true)) and not s.c.alive and s.m.alive, "poisoned, it declares and fails: the condemned hangs")
+	_check(AbilityLog.roles_on(w, s.c.id).has("martyr") == false and w.ability_log.any(func(r): return r.role == "martyr" and r.why == "poisoned"), "an offer that couldn't work is kept on the record, and doesn't count")
 	_check(w.meeting.has("martyr_failed") and s.m.info_log.any(func(e): return e.get("role", "") == "martyr" and bool(e.get("data", {}).get("evil", false)) and e.get("shared", false)), "and it tells the town they were evil, or its gift failed")
 
 func _evil_condemned() -> void:
@@ -312,6 +315,7 @@ func _evil_bluff() -> void:
 				grabbed += 1
 				var by = w.by_id[str(decl2["by"])]
 				once = once and by.is_evil() and not bool(decl2.get("saved", true)) and w.evil_plan.get("martyr_bluffed", false)
+				once = once and not w.ability_log.any(func(r): return r.role == "martyr")  # a bluffed offer chose nobody
 		# A teammate on the block: never (checked on the first 40).
 		if sd >= 7140:
 			continue

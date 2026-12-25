@@ -109,6 +109,7 @@ var storyteller_setting: String = "balanced"  # the player's Storyteller setting
 var good_lies: bool = false      # good people may lie about their gift, and anyone may take a claim back (Michael, Dec 24); fixed for the case
 var player_ward = ""
 var ward_saves: Array = [] # Player-only aftermath, recorded only when their sigil stops an attack.
+var ability_log: Array = []     # which ability chose whom, and whether it worked (sim/ability_log.gd): hidden truth
 var ward_nights: Dictionary = {} # night -> the NPC the Demonologist warded (its thanks at the next meeting)
 var stock_beat_day: int = -1     # the day the meeting took stock of a hanging (once a game; Michael, Dec 18), -1 before
 var wake_block: String = ""    # where the Wakeman walks tonight, "" when nowhere
