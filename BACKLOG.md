@@ -145,9 +145,8 @@ Each item goes to Michael through Seneschal before it's built, since some still 
    **Decided (Michael, Dec 24):**
    - **Renamed the Maniac.** Built (#1440).
    - **Never on a script with the Scion.** Built (#1440): dynamic scripts hold to it, and a custom script with both can't be used.
-   - **It needs a mechanism like the Scion's handoff** in the trace solver and the judge.
    - **Its purpose:** "Scion covers for a Demon who gets caught early, Maniac covers the Demon early by looking like the Demon."
-   - **Where:** dynamic and custom scripts for now, with any Demon.
+   - **Where:** dynamic and custom scripts for now, in the end with any Demon.
    - **Killing:** it always kills like the ordinary Demon, with a much more random choice of victim. The real Demon's own rules start the night the
      Maniac is executed. On a night the bell tolls, the Demon hunts instead.
    - **Bluffs:** the Demon keeps the walking bluff if it walks; a Hexer prefers bluffs that don't.
@@ -159,11 +158,11 @@ Each item goes to Michael through Seneschal before it's built, since some still 
      - townsfolk use the number of traces once they've been told it;
      - start with the script's own odds;
      - it may kill someone just poisoned;
-     - the warning is approved as written.
+     - the message shown when a script has both the Maniac and the Scion is approved as written.
    - **Still open:** a value for how random its choice of victim is, and whether evil should cover for the Maniac.
 
-   Owners: **Quill** (the rename, the script rule and the trace solver) and **Lantern** (the judge, the hunts and kill scoring), both
-   planning. `[decided: direction]`
+   Owners: **Quill** (the rename, the script rule and the trace solver) and **Lantern** (the judge, the hunts and kill scoring), with
+   **Beadle** (the kill) and **Herald** (the panel). `[decided]`
 
    - **Maniac kills scored as hexes on custom scripts.** **[later]**
 

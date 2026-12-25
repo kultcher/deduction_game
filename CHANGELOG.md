@@ -26,6 +26,8 @@ None of these is on a built-in script. The names are placeholders.
   out. #1417
 
 ### Evil's behaviour (Beadle)
+- **The Brute is now the Maniac** (Michael), and never shares a script with the Scion. A custom script with both can't be used, and says why.
+  It's still experimental, so normal games don't change. Old saves still load. #1440
 - **The Hexer weighs its victims as every Demon does** (Michael). It counts what evil hears in private and who has turned on
   evil, and spares people evil is framing, keeping poisoned or taking for Delusional. In 24 games each way, the places it
   hexed had someone evil was framing among their regulars 73% of the time, down from 83%. With nobody worth going for, it
@@ -105,8 +107,8 @@ None of these is on a built-in script. The names are placeholders.
 - **Evil's bluffs are chosen to help evil** (Michael). Every set will have a night walker and a gift with
   ongoing readings, and will lean towards one with a first-night reading too. The Lamplighter becomes a rare bluff when a Night
   Watch is in play. The Storyteller's setting makes no difference. Beadle.
-- **The Brute becomes the Maniac** (Michael), never on a script with the Scion. It kills in the Demon's place, so that it looks like the Demon early
-  on. The plans for the judge and the trace solver are approved. Quill and Lantern.
+- **The Maniac comes into play** (Michael). It kills in the Demon's place, so that it looks like the Demon early on. The plans for the judge and the
+  trace solver are approved. Quill and Lantern.
 - **The Poisoner and Demon choose their targets together** once they've talked (Michael), and make a known Veteran a priority. Beadle.
 - **Good people may lie tactically** (Michael): a Veteran baiting the Demon, or someone under pressure hiding a valuable gift. Good and
   evil can each take back a claim once a game, and that's built first. One switch covers it all, off by default. The design is in
