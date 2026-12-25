@@ -14,6 +14,7 @@ const TakeBack = preload("res://sim/take_back.gd")
 const Podium = preload("res://sim/mind_podium.gd")
 const Meeting = preload("res://sim/mind_meeting.gd")
 const Mind = preload("res://sim/mind.gd")
+const Social = preload("res://sim/social.gd")
 const FixtureSeeds = preload("res://tools/fixture_seeds.gd")
 
 var checks := 0
@@ -77,6 +78,27 @@ func _run() -> void:
 	check(Evil.known_role(d, s) == "martyr", "the Demon takes the claim at its word")
 	Evil.add_intel(w, d, "heard_claim", s.id, 0.0, "told in private", {"teller": s.id, "role": "seer"})
 	check(Evil.known_role(d, s) == "seer", "unless it was told otherwise in private")
+	# A friend it told before. Injected: the confidence, and later a death.
+	var two: Array = w.living_good().filter(func(n): return n != s)
+	var friend = two[0]
+	var stranger = two[1]
+	friend.known_claims[s.id] = {"role": "seer", "readings": [], "via": s.id, "first_claimed_day": 1}
+	stranger.known_claims.erase(s.id)
+	check(Lie.keeps_secret(s, friend) and not Lie.keeps_secret(s, stranger), "a friend it told before knows better")
+	var tells := func(n) -> bool: 
+		return range(300).any(func(_i):
+			var it = Social._pick_item(w, s, n)   # null when it has nothing to say
+			return it != null and str(it.get("kind", "")) == "reading")
+	check(not s.info_log.is_empty() and tells.call(friend) and not tells.call(stranger), "it tells its readings in private to that friend, and to nobody else")
+	var said_dead := func() -> Array:
+		var fs: Array = []
+		load("res://sim/mind_dialogue.gd")._second_hand_gift_note(w, friend, s, [], fs)
+		return fs.filter(func(x): return str(x.get("kind", "")) == "claim" and str(x.role) == "seer")
+	check(said_dead.call().is_empty(), "the friend keeps the secret while it lives")
+	s.alive = false
+	check(not said_dead.call().is_empty(), "and tells you of it once it's dead")
+	s.alive = true
+	friend.known_claims.erase(s.id)
 	# Coming clean. Each event is made here, then undone.
 	var other = w.living_good().filter(func(n): return n != s)[0]
 	s.info_log.append({"day": 2, "role": "seer", "shared": false, "text": "test", "data": {"picks": [d.id], "target": d.id, "pair": [d.id, other.id], "yes": true}, "true": true, "subjects": [d.id]})

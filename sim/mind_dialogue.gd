@@ -556,9 +556,11 @@ static func _meeting_note(w, n, t, lines: Array, facts: Array) -> void:
 ## readings it heard from them, named. An evil NPC does so only now and then
 ## (Tuning.Social.EVIL_RELAY_SURFACE), and never a reading pointing at the Demon.
 static func _second_hand_gift_note(w, n, t, lines: Array, facts: Array) -> void:
-	if t.alive or t.claim_public or t == n:
-		return
 	var kc: Dictionary = n.known_claims.get(t.id, {})
+	# Of someone who claimed one gift before the town and told `n` another, it tells what it was told, good or evil (good_lies.md, section 6).
+	var two_stories: bool = w.good_lies and not kc.is_empty() and str(kc.get("role", "")) != str(t.claimed_role)
+	if t.alive or t == n or (t.claim_public and not two_stories):
+		return
 	var role: String = str(kc.get("role", ""))
 	if role == "" or not C.ROLES.has(role) or n.told_to.has("player|dead_claim:" + t.id):
 		return

@@ -177,7 +177,7 @@ static func _choose_good(w, s, d, ctx: Dictionary) -> Dictionary:
 			return {"move": "exonerate", "side": "for", "how": "alibi", "beliefs": alibis}
 	# 2. Vouch: they confided their gift before today, and I trust them.
 	var kc: Dictionary = s.known_claims.get(d.id, {})
-	if not kc.is_empty() and int(kc.get("first_claimed_day", 99)) <= w.day - 1 and trust >= Tuning.Meeting.VOUCH_MIN_TRUST and sus < Tuning.Meeting.VOUCH_MAX_SUSP:
+	if not kc.is_empty() and not load("res://sim/safety_lie.gd").keeps_secret(d, s) and int(kc.get("first_claimed_day", 99)) <= w.day - 1 and trust >= Tuning.Meeting.VOUCH_MIN_TRUST and sus < Tuning.Meeting.VOUCH_MAX_SUSP:
 		var v_parts: Dictionary = {"base": Tuning.Meeting.VOUCH_BASE,
 			"believes_good": ((1.0 - sus) - Tuning.Meeting.SUPPORT_GOOD_PIVOT) * Tuning.Meeting.SUPPORT_GOOD_SLOPE * dang,
 			"trust": (trust - 0.5) * Tuning.Meeting.SUPPORT_TRUST_SLOPE * dang}

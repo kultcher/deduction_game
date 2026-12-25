@@ -18,6 +18,10 @@ static func standing(n) -> String:
 	var role: String = str(n.dialogue_memory.get("safety_lie", {}).get("role", ""))
 	return role if role != "" and not n.is_evil() and n.claim_public and str(n.claimed_role) == role else ""
 
+## Whether `l` was told `n`'s real gift in private while `n` claims another before the town: a secret for `l` to keep.
+static func keeps_secret(n, l) -> bool:
+	return standing(n) != "" and str(l.known_claims.get(n.id, {}).get("role", "")) == str(n.role)
+
 ## What `n` names when it comes out before the town: the lie it has just chosen, else its own gift.
 static func claim_of(n) -> String:
 	var lie: Dictionary = n.dialogue_memory.get("safety_lie", {})
