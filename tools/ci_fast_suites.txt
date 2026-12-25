@@ -155,6 +155,7 @@ test_lookout_stayed_home
 test_lost_thread
 test_main_view_ui
 test_maniac_judge
+test_maniac_trace_panel
 test_maniac_traces
 test_map_air
 test_map_graveyard
