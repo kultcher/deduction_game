@@ -67,6 +67,7 @@ record is `docs/archive/playtest_triage_2026-11-13.md`.
   1. Evil's invented content that echoes a public claim shouldn't count as a lucky hit
   2. A lying Medium's account still counts as evidence
   3. A false role counted twice
+  4. Are NPCs harder to fool than they should be?
 
 Tags: **[decided]** = direction agreed, ready to build; **[open]** = path not chosen yet;
 **[watch]** = no change, keep an eye on it; **[tentative]** = proposal for later design or
@@ -144,17 +145,24 @@ Each item goes to Michael through Seneschal before it's built, since some still 
    **Decided (Michael, Dec 24):**
    - **Renamed the Maniac.** Built (#1440).
    - **Never on a script with the Scion.** Built (#1440): dynamic scripts hold to it, and a custom script with both can't be used.
-   - **It needs a mechanism like the Scion's handoff** in the trace solver and the judge.
    - **Its purpose:** "Scion covers for a Demon who gets caught early, Maniac covers the Demon early by looking like the Demon."
-   - **Where:** dynamic and custom scripts for now, with any Demon.
+   - **Where:** dynamic and custom scripts for now, in the end with any Demon.
    - **Killing:** it always kills like the ordinary Demon, with a much more random choice of victim. The real Demon's own rules start the night the
      Maniac is executed. On a night the bell tolls, the Demon hunts instead.
    - **Bluffs:** the Demon keeps the walking bluff if it walks; a Hexer prefers bluffs that don't.
    - **No faked quiet nights.** Passers can leave a third trace.
-   - **Not cleared to build** beyond the rename and the script rule, until the plans are back.
+   - **Approved to build:** Lantern's plan for the judge ([maniac_judge.md](docs/design/maniac_judge.md)) and Quill's for the trace solver
+     ([maniac_traces.md](docs/design/maniac_traces.md)). Michael's answers to them:
+     - it goes only with the Demons the judge is ready for, in Lantern's order;
+     - the solver doesn't say that three traces mean the Maniac. The manual says "The Maniac always leaves two";
+     - townsfolk use the number of traces once they've been told it;
+     - start with the script's own odds;
+     - it may kill someone just poisoned;
+     - the message shown when a script has both the Maniac and the Scion is approved as written.
+   - **Still open:** a value for how random its choice of victim is, and whether evil should cover for the Maniac.
 
-   Owners: **Quill** (the rename, the script rule and the trace solver) and **Lantern** (the judge, the hunts and kill scoring), both
-   planning. `[decided: direction]`
+   Owners: **Quill** (the rename, the script rule and the trace solver) and **Lantern** (the judge, the hunts and kill scoring), with
+   **Beadle** (the kill) and **Herald** (the panel). `[decided]`
 
    - **Maniac kills scored as hexes on custom scripts.** **[later]**
 
@@ -176,8 +184,9 @@ Each item goes to Michael through Seneschal before it's built, since some still 
 
      [open]
 
-6. **Good NPCs lie tactically** (Michael moved it to Priority, Dec 24). **Nothing is cleared to build.** Claude-Vicar leads the design with
-   Beadle and Lantern: [docs/design/good_lies.md](docs/design/good_lies.md).
+6. **Good NPCs lie tactically** (Michael moved it to Priority, Dec 24). **Approved to build (Michael, Dec 24)** in the design
+   note's order, taking back a claim first: [docs/design/good_lies.md](docs/design/good_lies.md). Owners **Beadle** and **Lantern**, with **Herald** (the switch and
+   wording). `[decided]`
 
    **Michael's plan (Dec 24):** two reasons, baiting and safety, gated by Confidence.
    - **Baiting,** mostly the Veteran for now: claim a role the Demon most wants dead, to be attacked.
@@ -185,7 +194,8 @@ Each item goes to Michael through Seneschal before it's built, since some still 
      true role later.
    - **To work out:** taking a claim back, for good and evil; how the Demon tells truth, bait and hiding apart; sharing the true role
      in private; what else this changes.
-   - **It can be switched on and off,** and is left out at first for new players. Taking back a claim is built first.
+   - **One switch for all of it,** off by default, on the New Case screen. It stays hidden from players until safety lies are in.
+   - **One change of claim a game each.** Shielding a friend is left out for now.
 
    The earlier item, as it stood:
 
@@ -512,6 +522,11 @@ From the belief-model doc's open items (`docs/belief_model.md`), as of Nov 16.
   Surveyor, suspects Isolde, who claims the same gift, at 70%. Once a case against Isolde makes Fenwick think it through,
   that falls to 48%. Measure how common it is first. Fixing it would make people less harsh on someone claiming their gift.
   Owner **Lantern**. `[open]`
+
+- **Are NPCs harder to fool than they should be?** (Michael accepted, Dec 24.) An investigation told as a story: follow how suspicion shifts over several
+  days, especially of people at zero suspicion, and judge whether NPCs are still a bit harder to fool than they should be. Start
+  from Lantern's Dec 24 measurement of the zero floor (about 100 ten-person games), including the few replies that agree when
+  nothing moved. Not a priority. Owner **Lantern**. `[open]`
 
 ## Closed
 

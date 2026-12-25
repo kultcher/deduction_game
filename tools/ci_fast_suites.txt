@@ -109,6 +109,7 @@ test_framed_plea
 test_frameless_bluffs
 test_gift_doubt
 test_gift_doubt_good
+test_good_lies_switch
 test_gossip_offer
 test_gossip_tiers
 test_gravedigger_bluff
@@ -153,6 +154,7 @@ test_log_jump_headlines
 test_lookout_stayed_home
 test_lost_thread
 test_main_view_ui
+test_maniac_traces
 test_map_graveyard
 test_map_lighting
 test_map_return

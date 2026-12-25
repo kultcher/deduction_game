@@ -31,7 +31,7 @@ The Psychologist pair (section 3): 12 December 2026, against `c3da8175`. The Cha
 at the podium (card answers): 24 December 2026, against `c4da6c94`. What evil has been told in private, and who it takes for
 the Augur (section 2): 24 December 2026, against `936b23b7`. The Diviner (sections 3 and 4): 24 December 2026, against
 `92f47a5a` with #1401. Knowing the Changeling was dead (section 4): 24 December
-2026, against `1a3bdd82` with #1413.
+2026, against `1a3bdd82` with #1413. The Maniac's traces (section 3): 25 December 2026, against `a31a61ef`.
 
 ## Keeping this current
 
@@ -479,6 +479,8 @@ Most on-card answers are the player's theory, not evidence:
   anyone there who could have been one that day, or "because Marked"; its "no" asks nothing. Any number
   of the crowd can be picked, even more than the town has Minions, and the strength is the same however many are.
   The Diviner's card asks on the faces it read; a Wakeman's asks why the person was out only when it saw them out;
+- on a Trace Chain with the Maniac on the script (experimental), which traces of a night one killer left (two for the Maniac, one for
+  the Demon), and which hanged person was the Maniac. The judge doesn't read either choice, and doesn't know of the Maniac yet;
 - which blocks or residents a counting reading names;
 - who registered as Marked;
 - a Seer registration cause;
@@ -571,6 +573,11 @@ not NPC memory of the answer as a fact.
   outright. A Night Watch's own list counts as its own glimpse
   (`_disproved_vouches`; Michael, Dec 22). A person's own word about its own night is
   still priced by its alignment (`_sighting_contests` in `workshop/live_activity_factors.gd`).
+- **"I never saw them come out", against someone who has told of a walk that night** (Michael, Dec 24: "Suspecting both seems ideal";
+  `_answered_walks`): an evil witness may have heard the walk claimed and picked this lie because of it, so what the walker had said
+  stays out of how often a liar would tell it. The two share the suspicion. It applies only where the walk was told first, or at the same
+  meeting: the night's own account of a walking gift, or an outing they owned to. A claimed gift alone isn't enough, and a Medium's word
+  from the dead is priced as before. An honest witness is still taken to be right that they stayed in all night.
 - **A witness weighs its own window alibi.** Someone who saw a neighbour go in and never come out
   holds that as a card of its own, told or not: the same card its spoken words make, so telling it
   adds nothing twice. Before, only those it told weighed it (playtest 38229; Michael, Dec 22). The
@@ -780,6 +787,13 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
 
 ## Change log
 
+- **2026-12-25 (the Maniac's traces, experimental; Michael, Dec 24):** A Trace Chain took one trace a night, as one killer's. → With the
+  Maniac on the script it can take two, as the Maniac's, and mark a hanged person as having been the Maniac. The
+  player's theory only: no listener weighs it. Other scripts are unchanged. `test_maniac_traces`. (#1448)
+- **2026-12-24 ("I never saw them come out", against a walker; Michael, Dec 24):** One neighbour's word against someone who had told of a
+  walk that night all but convicted the walker, and made the neighbour look better, since the judge thought hardly anyone would make it
+  up. → An evil witness may have picked the lie because it heard the claim, so the two share the suspicion. `test_never_left`,
+  `test_contest_batch_parity`.
 - **2026-12-24 (a Lamplighter's own impossible count; Michael, Dec 24):** A good Lamplighter whose count couldn't be true, given
   who it saw out itself, never doubted its gift. → It's now sure its gift was turned that night, and tells the town so with the line
   every gift already has. Other people's word never causes it. `test_own_gift_doubt`.

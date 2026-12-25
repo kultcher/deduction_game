@@ -93,6 +93,9 @@ static func _compile_impl(view: Dictionary, cards: Array, case_data: Dictionary,
 	elif view.get("chronology", {}).has("curse"):
 		# Under a curse, when something was said decides whether its teller was still good.
 		key_input.append(cards.map(func(c): return c.get("reported_at")))
+	var told_when: Array = Movement.Live.told_when(cards)
+	if not told_when.is_empty():
+		key_input.append(["told_when", told_when])  # whether a walk was told before a neighbour denied it (LiveActivity._answered_walks)
 	if cards.any(func(c): return c.get("role", "") in ["augur", "psychologist"]) and not case_data.get("reading_challenges", {}).is_empty():
 		# A challenged Augur or Psychologist reading drops its factor (_augur_factors, _psych_factors).
 		key_input.append(case_data.get("reading_challenges", {}).keys())
