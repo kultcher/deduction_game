@@ -761,6 +761,7 @@ reads through another tuning constant. An unindexed value is not necessarily unu
 | `KILL_FAILED_CAUTION_GAIN` | `1.0` |  | `sim/evil.gd` |
 | `KILL_FAILED_CAUTION_CAP` | `1.5` |  | `sim/evil.gd` |
 | `KILL_NOISE` | `0.8` |  | `sim/evil.gd` |
+| `KILL_NOISE_MANIAC` | `12.0` | The same for the Maniac, whose choice is much more random (Michael, Dec 25): it kills the Demon's own first choice on about half its nights, where the Demon does on nine in ten. The Demon keeps KILL_NOISE, also on nights it hunts itself. | `sim/evil.gd` |
 | `KILL_UNPREDICTABLE_CHANCE` | `0.03` |  | `sim/evil.gd` |
 | `KILL_PROOF_MAX` | `3.0` | What a kill would prove (Michael, Dec 10; playtest 73881, note 8). A murder all but proves its victim good, so the town trusts that person's readings more. Of its likeliest targets (the top three, within reach of the first), the Demon marks down those whose death would leave its side looking guiltier. The most it can take off: enough to cancel a claimed info gift (KILL_INFO_CLAIM), not much more. | `sim/evil.gd` |
 | `KILL_PROOF_FULL` | `0.08` | How much likelier than under the kindest death the town must think the Demon is the Demon (its own neck only, Michael Dec 11; Minions count for nothing) to take the whole of KILL_PROOF_MAX off. 0.3 → 0.08 (Beadle, Dec 12): judged by the Demon alone the differences are a few points, and at 0.3 it changed the kill on 2 nights in 100; at 0.08, 9 in 119 (30 passive games, seeds 100000-100029), about Michael's 1 in 10. | `sim/evil.gd` |
@@ -883,6 +884,9 @@ reads through another tuning constant. An unindexed value is not necessarily unu
 | `STAY_HOME_WALK` | `0.01` | How often a good person with no reason to be out is out anyway: 1 night in 100 (0.05 until Dec 22; Michael, Dec 21, option A of docs/design/nothing_explains_it.md). Passed to `LiveActivity.cs` via `SolverBackend.sync_tuning()`. | `workshop/live_activity_profiles.gd` |
 | `DEMON_VICTIM_GOOD` | `0.95` | Someone the Demon killed was good. The Demon only ever picks the good, but the town keeps this doubt so the dead aren't proven good and their readings near-certain (Michael, Dec 21: leave it). | `workshop/public_evidence.gd` |
 | `REFUSAL_LR` | `1.5` |  | `workshop/speech_evidence.gd` |
+| `WITHDRAWN_CLAIM_ODDS` | `2.0` | Taking a claim back (only with "Good townsfolk may lie" on; docs/design/good_lies.md, section 4). How much likelier evil is to have done it than someone good. Starting values (Michael, Dec 24), to be matched to how often each side really does it. From one in three evil, a modest lie brings someone to even odds. | `workshop/withdrawn_claims.gd` |
+| `WITHDRAWN_HARM_ODDS` | `2.0` | Times this where a reading told under the old gift pointed at someone, or cleared them: two in three. | `workshop/withdrawn_claims.gd` |
+| `WITHDRAWN_EXCUSE_ODDS` | `1.5` | Times this where the new gift explains a night they'd been seen out and the old one didn't: three in four with both. | `workshop/withdrawn_claims.gd` |
 | `CONCLUSION_COEFFS` | `{ "evil": 0.45, "demon": 0.45, "good": -0.4, "marked": -0.1, "suspicious": 0....` | Consequence & Jury conclusion weights and stance thresholds | `workshop/jury_target.gd` |
 | `STANCE_ACCEPT` | `0.6` |  | `workshop/consequences.gd`, `workshop/jury_target.gd` |
 | `STANCE_PARTIAL` | `0.35` |  | `workshop/consequences.gd`, `workshop/jury_target.gd` |

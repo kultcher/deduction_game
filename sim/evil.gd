@@ -1985,7 +1985,10 @@ static func choose_kill_target(w) -> String:
 	# "have the Demon avoid killing the Poisoner's target"). Not a suspected Veteran whose one save is unspent, poisoned so as
 	# to be killed (one who has survived an attack already is like anyone else: Bailiff's review of #1436); nor the
 	# one who can only be the Augur that read it Hot (Michael, Dec 23); nor when nobody else is left to kill.
-	var spare: Array = pool.filter(func(n): return n.id != augur and poisoned_tonight(w, n.id) and not (believed_veteran(w, n) and not (n.id in plan["failed"])))
+	# The Maniac doesn't care whom it kills (Michael, Dec 24): it may take someone just poisoned.
+	var careful: bool = w.night_killer() == d
+	var luck: float = Tuning.Evil.KILL_NOISE if careful else Tuning.Evil.KILL_NOISE_MANIAC   # whom it picks is much more random (Michael, Dec 25)
+	var spare: Array = pool.filter(func(n): return careful and n.id != augur and poisoned_tonight(w, n.id) and not (believed_veteran(w, n) and not (n.id in plan["failed"])))
 	# If everyone else would survive the attack as far as it knows, it kills the poisoned one after all (Michael, Dec 24).
 	var others: Array = pool.filter(func(n): return not (n in spare))
 	if not spare.is_empty():
@@ -1993,7 +1996,7 @@ static func choose_kill_target(w) -> String:
 	for n in pool:
 		var parts: Dictionary = kill_parts(w, d, n, warden_claimed)
 		var noise_draw = w.rng.randf()
-		parts["noise"] = snappedf(noise_draw * Tuning.Evil.KILL_NOISE, 0.01)
+		parts["noise"] = snappedf(noise_draw * luck, 0.01)
 		var total = 0.0
 		for k in parts:
 			total += parts[k]
@@ -2012,7 +2015,7 @@ static func choose_kill_target(w) -> String:
 		best_s = scores[augur]["total"]
 	else:
 		augur = ""
-	w.observe_ranked(d, "kill_ranking", observed, best, Tuning.Evil.KILL_NOISE)
+	w.observe_ranked(d, "kill_ranking", observed, best, luck)
 	# Now and then the demon does something nobody would predict: it passes over its top
 	# three and takes someone else.
 	var zag = false
@@ -2252,7 +2255,7 @@ static func _veteran_to_break(w) -> String:
 	if d == null or not d.alive or w.day < 1 or not w.living_good().any(func(n): return believed_veteran(w, n)):
 		return ""
 	# A Hexer's victim is drawn from the regulars of its hexed place, not chosen, unless a Maniac hunts for it (Codex on #1404).
-	if C.is_day_demon(d.role) and not C.role_def("maniac").is_active_hunter(w, w.living_with_role("maniac")):
+	if C.is_day_demon(d.role) and w.night_killer() == d:
 		return ""
 	var best: String = ""
 	var best_s: float = -5.0
@@ -3060,6 +3063,8 @@ static func back_walking_claim(w, m) -> void:
 	var walks: Dictionary = told_walks(w, d)
 	for k in walks:
 		var nd: int = int(k)
+		if nd in w.evil_plan.get("maniac_nights", []):
+			continue   # the Maniac hunted and the Demon really was home: evil's cover is for the true Demon only (Michael, Dec 24)
 		if nd < 0 or nd >= w.day or knows_dark(w, nd) or str(walks[k]) != str(m.home_block) or str(walks[k]) in [strike_block(w, nd), strike_block(w, nd, true)]:
 			continue
 		var key: String = "%s:%d" % [m.id, nd]
