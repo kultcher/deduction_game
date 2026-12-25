@@ -124,6 +124,7 @@ It comes out early, usually at the first meeting or two. Someone private or calm
 | The named person seen out at night, claiming a role that doesn't walk | **Mildly:** they may be a Minion. The Gainsayer never cleared them of that. |
 
 **The three facts share one soundness** (Lantern): if one is proven false, the others lose their weight too.
+**Accepted exception (Michael, Dec 25):** a fact told late is weighed as a second reading, so proving one reading false doesn't sink the other.
 
 ## The Storyteller
 
@@ -266,8 +267,7 @@ readings tell it from then on.
 |---|---|---|---|
 | 1 | Tells a kept fact when asked outright, or in its last words | Neither: no path lets a reading out there today (last words tell no readings) | Beadle |
 | 2 | Its own lines, in all fifteen voices (approved, Dec 24) | Built for telling the reading, keeping one back, and each way the kept fact comes out (Michael, Dec 25). Not built: someone claiming the burden after it's been told, the claimant's objection and the Gainsayer's answer to it | Beadle, then Herald |
-| 4 | A late fact is part of the same reading | A second reading from the same night. Each is as doubtful as the other, but proving one false doesn't sink the other. Left (Lantern, Dec 25): it only matters where one is proven false, and mending it means changing how every doubted reading is weighed | Lantern |
-| 5 | A broken reading, per fact, is wrong three times in four | No allowance of its own: a reading thought broken says nothing | Lantern |
+| 3 | A broken reading, per fact, is wrong three times in four | No allowance of its own: a reading thought broken says nothing | Lantern |
 
 ---
 
