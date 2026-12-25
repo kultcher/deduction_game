@@ -576,6 +576,11 @@ not NPC memory of the answer as a fact.
   outright. A Night Watch's own list counts as its own glimpse
   (`_disproved_vouches`; Michael, Dec 22). A person's own word about its own night is
   still priced by its alignment (`_sighting_contests` in `workshop/live_activity_factors.gd`).
+- **"I never saw them come out", against someone who has told of a walk that night** (Michael, Dec 24: "Suspecting both seems ideal";
+  `_answered_walks`): an evil witness may have heard the walk claimed and picked this lie because of it, so what the walker had said
+  stays out of how often a liar would tell it. The two share the suspicion. It applies only where the walk was told first, or at the same
+  meeting: the night's own account of a walking gift, or an outing they owned to. A claimed gift alone isn't enough, and a Medium's word
+  from the dead is priced as before. An honest witness is still taken to be right that they stayed in all night.
 - **A witness weighs its own window alibi.** Someone who saw a neighbour go in and never come out
   holds that as a card of its own, told or not: the same card its spoken words make, so telling it
   adds nothing twice. Before, only those it told weighed it (playtest 38229; Michael, Dec 22). The
@@ -788,6 +793,10 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
 - **2026-12-24 ("You never left your house"; Michael, Dec 24):** A neighbour who had noticed someone stay in never brought it up when
   that person claimed to have been out. → They say so, before the town or to the player in private, as ordinary testimony. How it's
   weighed is unchanged. `test_stayed_in`. (#1437)
+- **2026-12-24 ("I never saw them come out", against a walker; Michael, Dec 24):** One neighbour's word against someone who had told of a
+  walk that night all but convicted the walker, and made the neighbour look better, since the judge thought hardly anyone would make it
+  up. → An evil witness may have picked the lie because it heard the claim, so the two share the suspicion. `test_never_left`,
+  `test_contest_batch_parity`.
 - **2026-12-24 (a Lamplighter's own impossible count; Michael, Dec 24):** A good Lamplighter whose count couldn't be true, given
   who it saw out itself, never doubted its gift. → It's now sure its gift was turned that night, and tells the town so with the line
   every gift already has. Other people's word never causes it. `test_own_gift_doubt`.

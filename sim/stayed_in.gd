@@ -1,13 +1,14 @@
 ## "You never left your house" (Michael, Dec 24). Someone at home may have noticed a neighbour go in for the night and not
 ## come out again (World's NIGHT_NEIGHBOUR_ALIBI_CHANCE). When that neighbour later says they were out that night, for any
 ## reason, they can say so: to the claimant's face before the town, or to the player in private when asked about them.
-## The glimpse is only ever had of someone who really stayed in, so it's never said falsely. The one made-up version, a
-## Minion's alibi for its Demon (Evil.alibi_lies), isn't used: evil never says it of its own side. An evil witness can still
-## say it, truly, of someone good. What they say is heard as any neighbour's "they stayed in" is.
+## The glimpse is only ever had of someone who really stayed in, so an honest neighbour never says it falsely. Evil never says it
+## of its own side: a Minion's made-up alibi for its Demon (Evil.alibi_lies) isn't used here. An evil witness can say it, truly, of
+## someone good; and now and then it makes it up, to frame them (framer, below). What they say is heard as any neighbour's "they stayed in" is.
 extends RefCounted
 
 const C = preload("res://sim/content.gd")
 const Evil = preload("res://sim/evil.gd")
+const Tuning = preload("res://sim/tuning.gd")
 
 static func _mind():
 	return load("res://sim/mind.gd")
@@ -63,6 +64,10 @@ static func answerers(w, who, facts: Array) -> Array:
 			continue
 		var able: Array = w.living().filter(func(l): return not l.silenced and not l.told_to.has(_town_key(who, nd)) and not noticed(w, l, who, nd).is_empty())
 		if able.is_empty():
+			var liar = framer(w, who, nd)
+			if liar != null:
+				said[str(nd)] = true
+				out.append({"by": liar, "night": nd})
 			continue
 		able.sort_custom(func(a, b):
 			var ca: float = _mind().trait_of(a, "confidence")
@@ -72,6 +77,59 @@ static func answerers(w, who, facts: Array) -> Array:
 		out.append({"by": able[0], "night": nd})
 	return out
 
+## Evil framing someone good who has told the town they were out, "very carefully" (Michael, Dec 24): "Only on Day 3 or later, and
+## only if no other sightings of the person are in public testimony." The evil neighbour to say it, or null, once a game. Evil goes by
+## what they said, which it can't know to be true, and by what the town has heard; never by sightings nobody has made public.
+static func framer(w, who, nd: int):
+	if w.day < 3 or who.is_evil() or w.evil_plan.is_empty() or w.evil_plan.has("stayed_in_frame") or Evil.knows_dark(w, nd) or publicly_seen_out(w, who.id):
+		return null
+	var able: Array = w.living().filter(func(l): return _could_frame(w, l, who, nd))
+	if able.is_empty():
+		return null
+	# A Minion before the Demon, then the one more sure of themselves.
+	able.sort_custom(func(a, b):
+		var da: bool = a.id == w.demon_id
+		var db: bool = b.id == w.demon_id
+		if da != db:
+			return db
+		var ca: float = _mind().trait_of(a, "confidence")
+		var cb: float = _mind().trait_of(b, "confidence")
+		return ca > cb if ca != cb else a.id < b.id)
+	var l = able[0]
+	var p: float = Tuning.Evil.STAYED_IN_FRAME_CHANCE
+	if not w.decision_roll(l, "frame_stayed_in", p, {"night": nd}, who.id):
+		return null
+	w.evil_plan["stayed_in_frame"] = {"by": l.id, "of": who.id, "night": nd, "day": w.day}
+	l.beliefs.append({"kind": "stayed_in", "who": who.id, "loc": "", "block": who.home_block, "day": nd, "phase": C.NIGHT, "how": "window", "fake": true, "frame": true})
+	w.dlog.think(l.id, "lie", "Makes up seeing %s go in on night %d and never come out: they've told the town they were out, and nobody else has said they saw them." % [who.name, nd],
+		{"lie": true, "why": "frames someone good who says they were out", "subject": who.id, "night": nd, "p": p})
+	w.dlog.add("stayed_in_frame", l.id, who.id, {"night": nd, "p": p, "true_walk": str(who.history.get(w.time_key(nd, C.NIGHT), "home")).begins_with("night:")},
+		"%s (evil) will say %s stayed in on night %d. [LIE]" % [l.name, who.name, nd])
+	return l
+
+## Whether anyone but them has told the town of seeing them out at night, on any night: a sighting, or a watch's list.
+static func publicly_seen_out(w, id: String) -> bool:
+	if w.public_log.any(func(e): return str(e.get("kind", "")) == "sighting" and id in e.get("subjects", []) and str(e.get("by", "")) != id):
+		return true
+	return w.npcs.any(func(o): return o.id != id and o.info_log.any(func(e): return e.get("shared", false) and id in load("res://sim/gifts.gd").seen_out(e)))
+
+## Whether evil soul `l` has a believable story for it: a neighbour, at home that night as far as anyone has heard, with nothing it
+## has said or means to claim against it.
+static func _could_frame(w, l, who, nd: int) -> bool:
+	if not l.is_evil() or l.turned or l.silenced or l == who or str(l.home_block) != str(who.home_block) or l.told_to.has(_town_key(who, nd)):
+		return false
+	var bluff: String = str(w.evil_plan.get("bluffs", {}).get(l.id, ""))
+	for r in [bluff, str(l.claimed_role)]:
+		if Evil.bluff_forbids_window(r, nd):
+			return false
+	var acct: Dictionary = l.dialogue_memory.get("night_accounts", {}).get(str(nd), {})
+	if not acct.is_empty() and not (str(acct.get("kind", "")) == "alibi" and bool(acct.get("home", false))):
+		return false
+	if publicly_seen_out(w, l.id):
+		return false
+	# Not when it has told anyone it saw them that night.
+	return not l.told_to.keys().any(func(k): return ("saw:%s:%d" % [who.id, nd]) in str(k) or ("sighting:%s:%d" % [who.id, nd]) in str(k) or ("sighting:%s:%s:%d" % [l.id, who.id, nd]) in str(k))
+
 ## The mark a supporter's "they never left" leaves too, so nobody tells the town the same glimpse twice.
 static func _town_key(who, nd: int) -> String:
 	return "town|alibi:%s:%d" % [who.id, nd]
@@ -79,6 +137,9 @@ static func _town_key(who, nd: int) -> String:
 ## `l` says it to `who`'s face, and the town hears it.
 static func say_to_town(w, l, who, nd: int, lines: Array, facts: Array) -> void:
 	var b: Dictionary = noticed(w, l, who, nd)
+	var made_up: Array = l.beliefs.filter(func(x): return x.get("frame", false) and str(x.who) == who.id and int(x.day) == nd)
+	if b.is_empty() and not made_up.is_empty() and _could_frame(w, l, who, nd):
+		b = made_up[0]
 	if b.is_empty():
 		return
 	lines.append(_mind().say_voiced(l, "rebut_stayed_in", "%s, I saw you go in on %s. I never saw you come out." % [who.name, C.ordinal_night(nd)],
@@ -88,11 +149,13 @@ static func say_to_town(w, l, who, nd: int, lines: Array, facts: Array) -> void:
 	facts.append(f)
 	l.told_to[_town_key(who, nd)] = true
 	load("res://sim/mind_podium.gd")._town_hears(w, l, [f])
-	# A statement everyone heard, for the Psychologist, as a home alibi told in answer to a lie is (Codex on #762). Always true.
+	# A statement everyone heard, for the Psychologist, as a home alibi told in answer to a lie is (Codex on #762). A lie
+	# only when it's made up of someone who was out.
+	var lie: bool = b.get("fake", false) and str(who.history.get(w.time_key(nd, C.NIGHT), "home")).begins_with("night:")
 	for m in w.living():
 		if m != l:
-			load("res://sim/roles/psychologist.gd").record_heard(w, m, l.id, f, false)
-	w.dlog.add("said_stayed_in", l.id, who.id, {"night": nd, "public": true}, "%s tells %s before the town: saw them go in on night %d, and never come out." % [l.name, who.name, nd])
+			load("res://sim/roles/psychologist.gd").record_heard(w, m, l.id, f, lie, "lying" if lie else "")
+	w.dlog.add("said_stayed_in", l.id, who.id, {"night": nd, "public": true, "fake": b.get("fake", false)}, "%s tells %s before the town: saw them go in on night %d, and never come out." % [l.name, who.name, nd])
 
 ## Answered on the spot: at the podium, in a defence, when called on, or when pressed for a reading held back.
 static func answer_now(w, who, lines: Array, facts: Array) -> void:
