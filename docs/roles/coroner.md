@@ -83,6 +83,7 @@ that goes by who was at a place doesn't count.
 - **By the day 2 meeting it chooses anyway:** the most tempting claimant it knows of, or else someone it trusts who has claimed
   nothing. Waiting longer risks dying first.
 - **It goes by the town's idea of a valuable gift,** not the Demon's own list.
+- **A hanging at the meeting straight after counts.** If its person is hanged that evening, it learns the next morning *(proposed, Beadle)*.
 - **It will often miss.** In a small count (18 nights), the Demon killed someone claiming a strong gift on about 7 in 10 of the nights one was alive, but not
   always the same one.
 
@@ -152,6 +153,8 @@ misses. A bluffer can always say it chose whoever just died.
 - add a teammate's bluff, which then looks real;
 - add the Poisoner, to throw doubt on what the dead person read, or leave it out, to back a reading evil knows was false;
 - call a good person who was hanged evil, so the town thinks it's ahead.
+
+**A bluffer keeps to a name it has given** *(proposed, Beadle)*. Once it has told someone whom it "chose", it can't switch to whoever just died.
 
 **How it's caught** *(proposed)*: each lie can clash with someone else's word. That may be the reader it left out, whoever really holds the gift it added, or a
 Gravedigger.
