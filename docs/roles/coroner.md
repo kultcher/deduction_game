@@ -1,11 +1,10 @@
 # Coroner
 
-**Status:** designed with Michael, and **cleared to build** (Michael, Dec 25, 2026, through Seneschal). Not built yet. The points marked *(proposed)* and
-the draft role text still need Michael's yes. It replaces the Executor, which is what the
+**Status:** designed with Michael, and **cleared to build** (Michael, Dec 25, 2026, through Seneschal). Not built yet. It replaces the Executor, which is what the
 game has today. Lantern has read the design for the judge's side, and Beadle for the rest. Written by Claude-Vicar.
 
-- **Part 1 is how it should work:** Michael's rulings, dated. Anything marked *(proposed)* is mine or a lead's, for Michael to
-  change.
+- **Part 1 is how it should work:** Michael's rulings. He has approved how it chooses, what goes on the list, what a broken gift does, its secrecy and
+  the role text. What's still marked *(proposed)* follows from those: how people read a list, and how evil uses one.
 - **Part 2 is how the Executor works today,** read from the code (Dec 25).
 - **Part 3 is what has to change.**
 
@@ -14,7 +13,7 @@ The rules every role shares are in [general_rules.md](general_rules.md).
 | | |
 |---|---|
 | **Side and kind** | Good; information, once per game |
-| **In game** *(draft, for Michael)* | "Once per case, before a meeting, secretly chooses someone. The morning after they die, learns their alignment, and every role whose ability chose them." |
+| **In game** | "Once per case, before a meeting, secretly chooses someone. The morning after they die, learns their alignment, and every role whose ability chose them." |
 | **Walks at night** | No |
 | **Code** | `sim/roles/executor.gd` today |
 | **On a script** | Not on the default one |
@@ -34,8 +33,8 @@ The rules every role shares are in [general_rules.md](general_rules.md).
 3. **It's a one-time effect that has to hit the person it named.** If they never die, it learns nothing. That's what balances it against the
    Gravedigger.
 
-**The list covers everything** from the first night to their death *(proposed)*. It gives roles only: never who holds them, how often they acted, or
-on which night *(proposed)*.
+**The list covers everything** from the first night to their death. It gives roles only: never who holds them, how often they acted, or
+on which night.
 
 ## What puts a role on the list
 
@@ -48,7 +47,7 @@ that goes by who was at a place doesn't count.
 | Martyr | Whom it offers to hang for |
 | Confessor | Whom it summons. That's random, but counts as the Storyteller's choice |
 | Archivist, Chronicler, Clerk, Rumormonger | Whom the Storyteller names to it |
-| Gainsayer *(proposed)* | Who it's told isn't the Demon |
+| Gainsayer | Who it's told isn't the Demon |
 | Poisoner | Whom it poisons |
 | Changeling | Whose face it wears |
 | Revenant | Whom its curse turns |
@@ -56,7 +55,7 @@ that goes by who was at a place doesn't count.
 
 | Not on the list | Why |
 |---|---|
-| Night Watch, Monitor, Wakeman *(proposed)*, Lamplighter, Surveyor, Dowser, Diviner, Augur | It goes by a place, and who was there |
+| Night Watch, Monitor, Wakeman, Lamplighter, Surveyor, Dowser, Diviner, Augur | It goes by a place, and who was there |
 | Magistrate, Gravedigger | It goes by who nominated, or who was hanged |
 | Psychologist | It goes by statements |
 | Medium | It comes after the death |
@@ -65,7 +64,7 @@ that goes by who was at a place doesn't count.
 
 **Only working abilities count.** A poisoned or Delusional one doesn't, so an innocent person who misread can be painted as a liar.
 
-**Two finer points** *(proposed)*:
+**Two finer points:**
 - **A failed attack counts.** If the Demon came for them and was stopped, it's on the list, even if they're hanged later.
 - **An ability the Sexton's bell stopped** wasn't working, so it doesn't count.
 
@@ -79,11 +78,11 @@ that goes by who was at a place doesn't count.
 ## Choosing whom
 
 - **Usually on day 1 or 2,** and preferably a high-value role the Demon is likely to target.
-- **It can wait** *(proposed, Beadle)*. Before each meeting, it chooses if it knows of someone claiming a gift the Demon would want dead, in public or to it in
+- **It can wait.** Before each meeting, it chooses if it knows of someone claiming a gift the Demon would want dead, in public or to it in
   private. Otherwise it waits.
-- **By the day 2 meeting it chooses anyway** *(proposed, Beadle)*: the most tempting claimant it knows of, or else someone it trusts who has claimed
+- **By the day 2 meeting it chooses anyway:** the most tempting claimant it knows of, or else someone it trusts who has claimed
   nothing. Waiting longer risks dying first.
-- **It goes by the town's idea of a valuable gift,** not the Demon's own list *(proposed, Beadle)*.
+- **It goes by the town's idea of a valuable gift,** not the Demon's own list.
 - **It will often miss.** In a small count (18 nights), the Demon killed someone claiming a strong gift on about 7 in 10 of the nights one was alive, but not
   always the same one.
 
@@ -104,21 +103,29 @@ turned.
 
 Or the Coroner is poisoned, Delusional, or an evil bluffer.
 
-## Hiding and revealing *(proposed)*
+## Hiding and revealing
 
 - **Before its person dies, it keeps quiet about the choice,** so evil can't play around it.
 - **It may tell one person it trusts whom it chose.** If that person dies, somebody can back up the Coroner's word. A bluffer can't easily match that.
 - **Once it has its list, it tells the town.** Its gift is spent, so it has little left to protect.
 - **The list has a cost.** Saying a Warden guarded that door also tells the Demon there's a Warden.
 
-## Burdens, poison and Delusion *(proposed)*
+## When its gift is broken
 
-- **Broken on the morning it reads,** three times in four its list has one role swapped: a real one missing and a false one in its place. Otherwise the list is true. That
-  matches the other broken gifts, so nobody who learns it was broken knows exactly what's wrong (Quill). Its alignment reading can be wrong too.
-- **A Marked person** may read as evil. The list isn't affected, since it reads abilities and not people. If the Demon also killed them at night, the two clash and
-  give the Marked away.
-- **The Storyteller** picks which role is swapped, and whether the Marked person registers. Leaning evil, it would leave out an honest reader or add a teammate's
-  bluff.
+A gift that's poisoned or Delusional on the morning it reads goes wrong like this. The Storyteller chooses the details.
+
+- **Usually** (no evil lean): three times in four, the list has one role swapped, a real one missing and a false one in its place. Otherwise the list is true. That matches the
+  other broken gifts, so nobody who learns it was broken knows exactly what's wrong (Quill).
+- **Leaning evil:** it goes wrong the way an evil bluffer would lie, to implicate someone evil is framing or to support a bluff. For example, it leaves out a reader evil is
+  framing, or adds the role a teammate claims.
+- **It has to stay believable, either way.** If the list has more than one role, at least one is correct. *(Proposed, from that rule: someone who died at night still has a
+  killer on their list, since a list without one would be plainly wrong.)*
+- **The alignment** can be wrong too.
+
+## A Marked person
+
+They may read as evil. The list isn't affected, since it reads abilities and not people. If the Demon also killed them at night, the two clash and
+give the Marked away.
 
 ## With other gifts *(proposed)*
 

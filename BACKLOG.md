@@ -285,7 +285,7 @@ Nothing open. The last item, Log hiding and unhiding a card, was built Dec 24 (H
 
 - **The Coroner, replacing the Executor** (Michael, Dec 25). Once per case, before a meeting, it secretly chooses someone. The morning after they
   die, it learns their alignment and every role whose working ability chose them. **Cleared to build (Michael, Dec 25),** as an exception to the
-  hold. The role doc is [docs/roles/coroner.md](docs/roles/coroner.md); its *(proposed)* points wait for Michael's yes. Owners: **Beadle**
+  hold. The role doc is [docs/roles/coroner.md](docs/roles/coroner.md). Owners: **Beadle**
   (choosing, the readings and evil's bluff), **Quill** (the rename, the record of who chose whom, the Storyteller's choices), **Lantern** (the judge) and **Herald**
   (cards, voices and wording). `[decided]`
 
