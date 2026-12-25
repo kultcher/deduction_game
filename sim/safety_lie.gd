@@ -1,0 +1,73 @@
+## Good people lying to stay safe (docs/design/good_lies.md, sections 6 and 11, step 2; Michael, Dec 24). Only with "Good townsfolk may
+## lie" on (World.good_lies). Pressed before the town for a gift the Demon would want, someone confident who would have held it back names a
+## modest gift instead: never volunteered, and only ever in place of holding back (Vicar, Dec 25). At a later meeting they come clean, by the
+## same act evil uses (TakeBack), once it matters more than hiding. The truth stays available in private to a Demonologist they trust.
+extends RefCounted
+
+const C = preload("res://sim/content.gd")
+const Gifts = preload("res://sim/gifts.gd")
+
+## Gifts the Demon has little reason to kill for, with nothing to report, the best first (good_lies.md, section 6).
+const MODEST: Array = ["martyr", "sexton", "veteran"]
+
+static func _back(): return load("res://sim/take_back.gd")
+static func _meeting(): return load("res://sim/mind_meeting.gd")
+
+## The false gift `n` stands by before the town, or "".
+static func standing(n) -> String:
+	var role: String = str(n.dialogue_memory.get("safety_lie", {}).get("role", ""))
+	return role if role != "" and not n.is_evil() and n.claim_public and str(n.claimed_role) == role else ""
+
+## What `n` names when it comes out before the town: the lie it has just chosen, else its own gift.
+static func claim_of(n) -> String:
+	var lie: Dictionary = n.dialogue_memory.get("safety_lie", {})
+	return str(lie.role) if lie.get("telling", false) else str(n.role)
+
+## Whether the Demon would come for someone with this gift: by the worth evil gives a claim of it.
+static func _worth_hiding(role: String) -> bool:
+	return not role in MODEST and not role in C.START_ROLES and (role in C.INFO_ROLES or load("res://sim/tuning.gd").Evil.KILL_CLAIM_BY_ROLE.has(role))
+
+## The gift `d` claims rather than hold back, or "". Its confidence is the chance ("a Kiran is much more likely to bluff than an Isolde").
+static func choose(w, d) -> String:
+	if not w.good_lies or d.is_evil() or d.claim_public or d.dialogue_memory.has("safety_lie") or not _worth_hiding(str(d.role)) \
+			or w.case_script == null or load("res://sim/scripted_case.gd").on(w):
+		return ""
+	# One nobody it knows of claims, and that explains any night the town has heard it was out.
+	var out: Array = _back().seen_out(w, d).keys()
+	var fits: Array = MODEST.filter(func(r): return r in w.case_script.town and _meeting().rival_claimants(w, d, r).is_empty() \
+		and out.all(func(nd): return _back().would_cover(w, d, r, nd)))
+	if fits.is_empty() or not w.decision_roll(d, "safety_lie", clampf(float(d.traits.get("confidence", 0.5)), 0.0, 1.0), {"as": fits[0]}):
+		return ""
+	return str(fits[0])
+
+## `d` claims `role` before the town.
+static func tell(w, d, role: String, lines: Array, facts: Array) -> void:
+	d.dialogue_memory["safety_lie"] = {"role": role, "day": w.day, "telling": true}
+	_meeting()._go_public(w, d, lines, facts, false, false)
+	d.dialogue_memory["safety_lie"].erase("telling")
+	w.dlog.add("safety_lie", d.id, "", {"as": role, "true_role": d.role}, "%s claims to be the %s, to keep it from the Demon that they're the %s." % [d.name, C.role_name(role), C.role_name(d.role)])
+	w.dlog.think(d.id, "lie", "Pressed before the town, claimed to be the %s: naming the %s would bring the Demon." % [C.role_name(role), C.role_name(d.role)], {"lie": true, "good": true, "as": role, "true_role": d.role, "why": "to stay safe from the Demon"})
+
+## Why `n` would come clean at its turn in a meeting: {cause, why}, or {}.
+static func comes_clean(w, n) -> Dictionary:
+	var role: String = standing(n)
+	if role == "" or n.silenced or _back().done(w, n.id):
+		return {}
+	var rivals: Array = _meeting().rival_claimants(w, n, role)
+	if not rivals.is_empty():  # its lie is hurting someone who may be honest (section 3: nearly always)
+		return {"cause": "real_holder", "why": "%s claims the %s too" % [w._names(rivals), C.role_name(role)]}
+	for nd in _back().seen_out(w, n):
+		if not _back().would_cover(w, n, role, nd):
+			return {"cause": "seen_out", "why": "seen out on night %d, which the %s doesn't explain" % [nd, C.role_name(role)]}
+	if w.living().size() <= 4:
+		return {"cause": "few_left", "why": "only %d are left alive" % w.living().size()}
+	var accused: Array = w.meeting.get("accusations", []).map(func(a): return str(a.get("target", "")))
+	for e in n.info_log:
+		if e.get("shared", false) or e.get("disowned", false):
+			continue
+		if int(e.get("day", -1)) >= int(n.dialogue_memory.safety_lie.day) and not Gifts.implicated(e).is_empty():
+			return {"cause": "reading", "why": "a new reading points at %s" % w._names(Gifts.implicated(e))}
+		var saved: Array = Gifts.clears(e).filter(func(x): return x in accused)
+		if not saved.is_empty():
+			return {"cause": "reading", "why": "its reading speaks for %s, whom the town accuses" % w._names(saved)}
+	return {}

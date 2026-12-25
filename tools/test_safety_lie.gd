@@ -1,0 +1,115 @@
+## Good people lying to stay safe (sim/safety_lie.gd; docs/design/good_lies.md, sections 6 and 9; Michael, Dec 24):
+##   - with "Good townsfolk may lie" off nobody does; with it on, only someone who would have held back, by their confidence;
+##   - they claim a modest gift nobody else claims, that explains where they've been seen, and tell no reading;
+##   - in private they repeat it, or tell a Demonologist they trust the truth; evil told the truth goes by that;
+##   - they come clean, once, when the real holder speaks up, a new reading points at someone, they're seen out, few are left, or they hang.
+## A real deal found by its cast. The draws, places and later events are made here, and say so.
+##   godot --headless --path . --script res://tools/test_safety_lie.gd
+extends SceneTree
+
+const C = preload("res://sim/content.gd")
+const Evil = preload("res://sim/evil.gd")
+const Lie = preload("res://sim/safety_lie.gd")
+const TakeBack = preload("res://sim/take_back.gd")
+const Podium = preload("res://sim/mind_podium.gd")
+const Meeting = preload("res://sim/mind_meeting.gd")
+const Mind = preload("res://sim/mind.gd")
+const FixtureSeeds = preload("res://tools/fixture_seeds.gd")
+
+var checks := 0
+var fails := 0
+
+func check(ok: bool, label: String) -> void:
+	checks += 1
+	print(("PASS " if ok else "FAIL ") + label)
+	if not ok:
+		fails += 1
+
+func _init() -> void:
+	_run()
+	print("Safety lie: %d checks, %d failures" % [checks, fails])
+	quit(1 if fails else 0)
+
+## A good Seer nobody has heard of, on day 2, holding back at the podium. `bold`: its draw to lie comes up.
+func _deal(on: bool = true, bold: bool = true) -> Dictionary:
+	var f: Dictionary = FixtureSeeds.search_deal(func(g):
+		var s = g.w.living_with_role("seer")
+		return {"s": s} if s != null and not s.is_evil() and "martyr" in g.w.case_script.town and g.w.living_with_role("martyr") == null else {}, 7)
+	if f.is_empty():
+		return f
+	var w = f.g.w
+	w.good_lies = on
+	w.day = 2
+	w.phase = C.EVENING
+	w.meeting = {"nominated": [f.s.id], "accusations": [], "block": ""}
+	# Drawn: it won't name its gift or hint, and it does or doesn't dare to lie.
+	w.decision_draw_override = func(_d, _p, _who, topic, _t, _e, _draw, _n): return (0.0 if bold else 0.999) if topic == "safety_lie" else 0.999
+	f["out"] = Podium.press_role(w, f.s, true)
+	return f
+
+func _wants(f: Dictionary) -> String:
+	return str(TakeBack.wants(f.g.w, f.s).get("cause", ""))
+
+func _run() -> void:
+	var off: Dictionary = _deal(false)
+	check(not off.is_empty(), "a good Seer, with the Martyr on the script and undealt (setup only)")
+	if off.is_empty():
+		return
+	check(not off.s.claim_public and off.out.outcome != "claim", "with the switch off, it holds back as today")
+	var meek: Dictionary = _deal(true, false)
+	check(not meek.s.claim_public and meek.out.outcome == off.out.outcome, "on, someone who doesn't dare holds back the same way")
+	var f: Dictionary = _deal()
+	var w = f.g.w
+	var s = f.s
+	check(s.claim_public and s.claimed_role == "martyr" and Lie.standing(s) == "martyr" and f.out.outcome == "claim", "someone who dares claims the Martyr")
+	check(f.out.facts.any(func(x): return x.kind == "claim" and x.role == "martyr") and not f.out.facts.any(func(x): return x.kind == "info") and not s.info_log.any(func(e): return e.get("shared", false)), "and tells the town no reading")
+	check(w.dlog.entries.any(func(e): return e.type == "safety_lie" and e.actor == s.id), "its reason is logged")
+	check(_wants(f) == "", "it stands by it with nothing to come clean for")
+	# In private.
+	w.decision_draw_override = Callable()
+	s.trust = 0.0
+	var a: Dictionary = Mind.answer_gift(w, s)
+	check(a.facts.any(func(x): return x.kind == "claim" and x.role == "martyr") and not a.facts.any(func(x): return str(x.get("role", "")) == "seer"), "a Demonologist it doesn't trust hears the same lie")
+	var b: Dictionary = Mind.answer_gift(w, s, 3)
+	check(b.facts.any(func(x): return x.kind == "claim" and x.role == "seer" and x.private) and s.claimed_role == "martyr" and s.claim_public, "one it trusts hears the truth, in private, and the town's claim stays")
+	# Evil: its public claim, until it has told one of them the truth. Injected: the word evil keeps of a private claim.
+	var d = w.demon()
+	check(Evil.known_role(d, s) == "martyr", "the Demon takes the claim at its word")
+	Evil.add_intel(w, d, "heard_claim", s.id, 0.0, "told in private", {"teller": s.id, "role": "seer"})
+	check(Evil.known_role(d, s) == "seer", "unless it was told otherwise in private")
+	# Coming clean. Each event is made here, then undone.
+	var other = w.living_good().filter(func(n): return n != s)[0]
+	s.info_log.append({"day": 2, "role": "seer", "shared": false, "text": "test", "data": {"picks": [d.id], "target": d.id, "pair": [d.id, other.id], "yes": true}, "true": true, "subjects": [d.id]})
+	var new_reading: String = _wants(f)
+	s.info_log.pop_back()
+	check(new_reading == "reading", "it comes clean for a new reading that points at someone: %s" % new_reading)
+	other.told_to["town|sighting:%s:%s:1:%d:%s" % [other.id, s.id, C.NIGHT, other.home_block]] = true
+	check(_wants(f) == "seen_out", "or once it's known to have been out, which a Martyr isn't")
+	other.told_to.erase("town|sighting:%s:%s:1:%d:%s" % [other.id, s.id, C.NIGHT, other.home_block])
+	other.known_claims.clear()
+	s.known_claims[other.id] = {"role": "martyr"}
+	check(_wants(f) == "real_holder", "or when someone else claims the gift")
+	var trusts: float = other.npc_trust.get(s.id, 0.5)
+	var lines: Array = []
+	var facts: Array = []
+	var change: Dictionary = TakeBack.wants(w, s)
+	TakeBack.take_back(w, s, change.now, change.why, lines, facts, change.how, change.rival)
+	check(s.claimed_role == "seer" and s.claim_public and Lie.standing(s) == "" and facts.any(func(x): return x.kind == TakeBack.KIND) and facts.any(func(x): return x.kind == "claim" and x.role == "seer"), "it takes the Martyr back and claims the Seer")
+	check(other.npc_trust.get(s.id, 0.5) < trusts and w.claims_withdrawn.size() == 1, "which costs it trust")
+	check(Evil.known_role(d, s) == "seer" and _wants(f) == "" and Lie.choose(w, s) == "", "and it's done with lying for the game")
+	# In its own defence, with nobody pressing it.
+	for on in [false, true]:
+		var o: Dictionary = _deal(on, false)
+		o.g.w.decision_draw_override = func(_d, _p, _who, topic, _t, _e, _draw, _n): return 0.0 if topic == "safety_lie" else 0.999
+		var said: Dictionary = Mind.defend_self(o.g.w, o.s, o.g.w.living().filter(func(n): return n != o.s)[0].id)
+		check(said.facts.any(func(x): return x.kind == "claim" and x.role == "martyr") == on, "defending itself with its gift kept back, it %s" % ("may lie too" if on else "never lies with the switch off"))
+	# About to hang.
+	var h: Dictionary = _deal()
+	var last: Dictionary = Meeting.last_words(h.g.w, h.s)
+	check(h.s.claimed_role == "seer" and h.g.w.claims_withdrawn.size() == 1 and last.facts.any(func(x): return x.kind == TakeBack.KIND), "about to hang, it tells the truth with its last words")
+	# Few left. Injected: deaths, down to four.
+	var q: Dictionary = _deal()
+	for n in q.g.w.living_good().filter(func(n): return n != q.s):
+		if q.g.w.living().size() > 4:
+			n.alive = false
+	check(_wants(q) == "few_left", "or with four left alive")

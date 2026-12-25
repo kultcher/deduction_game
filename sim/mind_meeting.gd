@@ -193,6 +193,8 @@ static func _queue_reactions(w, st: Dictionary, s, facts: Array) -> void:
 		if l.is_evil():
 			LampBluff.drop(w, l)  # it may have just heard that a Night Watch is in play (Michael, Dec 22)
 		var my_role: String = str(w.evil_plan.get("bluffs", {}).get(l.id, "")) if l.is_evil() else str(l.role)
+		if load("res://sim/safety_lie.gd").standing(l) in claimed:
+			my_role = str(l.claimed_role)  # its false gift's real holder may have spoken: it answers at the same meeting (good_lies.md, section 3)
 		var trigger: int = 0
 		var subject: String = ""
 		if l.is_evil() and my_role in claimed and switch_taken_bluff(w, l):
@@ -1291,7 +1293,7 @@ static func _go_public(w, n, lines: Array, facts: Array, share_readings: bool = 
 		share_readings = false
 	var newly_claimed: bool = not n.claim_public
 	if not n.claim_public:
-		var claim: String = w.evil_plan["bluffs"][n.id] if n.is_evil() else n.role
+		var claim: String = w.evil_plan["bluffs"][n.id] if n.is_evil() else load("res://sim/safety_lie.gd").claim_of(n)
 		n.claimed_role = claim
 		n.claim_public = true
 		n.max_tier = maxi(n.max_tier, 3)
@@ -1302,7 +1304,7 @@ static func _go_public(w, n, lines: Array, facts: Array, share_readings: bool = 
 		for l in w.living():
 			if l != n:
 				hear_claim(w, l, n.id, claim, Tuning.Mind.PUBLIC_CLAIM_HEARING_WEIGHT, "public")
-		if C.has_role_def(n.role) and not n.is_evil():
+		if C.has_role_def(n.role) and not n.is_evil() and claim == n.role:
 			C.role_def(n.role).on_public_claim(w, n, lines, facts, _mind())
 	elif C.has_role_def(n.role) and not n.is_evil() and n.claimed_role == n.role:
 		C.role_def(n.role).on_public_update(w, n, lines, facts, _mind())
@@ -1548,6 +1550,8 @@ static func last_words(w, n) -> Dictionary:
 		return {"lines": ["%s tries to speak, but no sound comes. Their voice is still stolen." % n.name], "facts": []}
 	var lines: Array = []
 	var facts: Array = []
+	if load("res://sim/safety_lie.gd").standing(n) != "":
+		TakeBack.take_back(w, n, n.role, "it's about to hang", lines, facts)  # for the town's sake, and the record (good_lies.md, section 6)
 	var claim: String = w.evil_plan["bluffs"][n.id] if n.is_evil() else n.role
 	var already_claimed: bool = n.claim_public and n.claimed_role == claim
 	if n.claim_public and n.claimed_role != claim:

@@ -7,7 +7,7 @@
 ##   - the new gift is then claimed as any gift is, with its readings.
 ## Evil does it when it has been caught (cornered), and only for a gift that explains every night it's known to have been out.
 ## It tries, in order (Michael, Dec 25): its safe spare; a guess at a gift nobody has claimed, once most of the town has; and, as
-## rarely as any double claim, a gift someone good has claimed. Otherwise it stands firm. Good people have nothing to take back until they can lie (step 2); the act is the same for them.
+## rarely as any double claim, a gift someone good has claimed. Otherwise it stands firm. Good people take back only a lie told to stay safe (sim/safety_lie.gd), and only for the truth.
 extends RefCounted
 
 const C = preload("res://sim/content.gd")
@@ -26,6 +26,9 @@ static func done(w, id: String) -> bool:
 
 ## The gift `n` would change to at its turn, with why, or {}: {now, why, cause}.
 static func wants(w, n) -> Dictionary:
+	if w.good_lies and not n.is_evil():
+		var clean: Dictionary = load("res://sim/safety_lie.gd").comes_clean(w, n)
+		return {} if clean.is_empty() else {"now": str(n.role), "why": clean.why, "cause": clean.cause, "how": "truth", "rival": ""}
 	if not w.good_lies or not n.is_evil() or n.turned or n.silenced or not n.claim_public or done(w, n.id):
 		return {}  # a turned soul keeps its own gift as its cover, and it's true
 	if n.id in w.meeting.get("nominated", []) or str(w.meeting.get("block", "")) == n.id:

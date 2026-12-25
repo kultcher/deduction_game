@@ -110,6 +110,11 @@ static func press_role(w, d, grounds: bool) -> Dictionary:
 			w.dlog.think(d.id, "lie", "Pressed before the town, claimed to be the %s, as cover." % C.role_name(role), {"bluff": role, "true_role": d.role})
 		MindMeeting._public_disclosure(w, d, lines, facts, true, true, true)
 		return {"lines": lines, "facts": facts, "outcome": "claim"}
+	# It would hold back: a confident good person may name a modest gift instead ("Good townsfolk may lie"; Michael, Dec 24).
+	var lie: String = load("res://sim/safety_lie.gd").choose(w, d)
+	if lie != "":
+		load("res://sim/safety_lie.gd").tell(w, d, lie, lines, facts)
+		return {"lines": lines, "facts": facts, "outcome": "claim"}
 	var pk: String = C.hint_package(w, role)
 	if pk != "":
 		var hint_parts: Dictionary = parts.duplicate()

@@ -1141,9 +1141,12 @@ static func intel_threat(m, id: String) -> float:
 ## (Michael, Dec 23: "any of the info known in the public section should apply the same whether heard privately or
 ## publicly, but anything told privately shouldn't have any special treatment"). `m` null: the public claim alone.
 static func known_role(m, n) -> String:
-	if n.claim_public:
+	# Where someone has told evil one gift in private and claims another before the town, it goes by the private one (Michael, Dec 24): only a
+	# good person's lie to stay safe can differ.
+	var lying: bool = load("res://sim/safety_lie.gd").standing(n) != ""
+	if n.claim_public and not lying:
 		return str(n.claimed_role)
-	var role: String = ""
+	var role: String = str(n.claimed_role) if lying else ""
 	var day: int = -2
 	if m != null:
 		for k in m.intel:
