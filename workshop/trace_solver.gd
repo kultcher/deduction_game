@@ -646,14 +646,14 @@ static func compile_assessment(view: Dictionary, selected_by_night: Dictionary) 
 		var primary: Dictionary = {}
 		var others: Array = []
 		for r in col.rows:
-			if primary.is_empty() and str(r.id) == on[0]:
+			# On a Maniac script, in the scene's own order: which are one killer's is the player's theory, handed on as `lit`,
+			# and it mustn't choose what the judge sees.
+			if primary.is_empty() and (matrix.maniac_script or str(r.id) == on[0]):
 				primary = r
 			else:
 				others.append(r)
 		if primary.is_empty():
 			continue
-		# The Maniac's other trace before a passer's.
-		others = others.filter(func(r): return str(r.id) in on) + others.filter(func(r): return not str(r.id) in on)
 		var sibling: Dictionary = others[0] if not others.is_empty() else {}
 		if primary.id not in covered_trace_ids:
 			covered_trace_ids.append(primary.id)
