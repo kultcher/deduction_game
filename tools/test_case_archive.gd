@@ -101,6 +101,7 @@ func _run() -> void:
 	var g = Game.new()
 	g.log_dir = LOGS
 	g.detailed_logging = false
+	g.good_lies = true   # so the entry and the log have the "Good townsfolk may lie" switch to keep; nothing in play acts on it
 	g.new_case(3, 7)
 	_play(g)
 	check(g.state == "over", "the case played to its end")
@@ -133,6 +134,7 @@ func _run() -> void:
 func _check_facts(g, f: Dictionary) -> void:
 	var w = g.w
 	check(typeof(f.seed) == TYPE_INT and f.seed == 3 and f.population == 7 and f.storyteller == w.storyteller_setting, "seed, population and Storyteller setting")
+	check(f.good_lies == true, "whether good people could lie")
 	check(f.won == (w.winner == "good") and f.day == w.day and f.ending == w.end_reason, "won or lost, how and on which day")
 	check(f.good_alive == w.living_good().size() and f.good_alive + f.evil_alive == w.living().size(), "how many of each side were left")
 	check(f.people.size() == 7 and f.people.all(func(p): return p.role == w.by_id[p.id].role and p.evil == w.by_id[p.id].is_evil() and p.alive == w.by_id[p.id].alive), "everyone's true role")
@@ -155,7 +157,7 @@ func _check_log(g, own: Dictionary) -> void:
 	check(not read.is_empty() and read.source == "log", "a finished case's log is read")
 	if read.is_empty():
 		return
-	for key in ["case_key", "seed", "population", "storyteller", "script_kind", "script", "won", "day", "ending", "good_alive", "good_total", "evil_alive", "evil_total",
+	for key in ["case_key", "seed", "population", "storyteller", "good_lies", "script_kind", "script", "won", "day", "ending", "good_alive", "good_total", "evil_alive", "evil_total",
 			"demon", "first_demon", "nominations", "votes", "demon_lookouts", "identified", "spoiled"]:
 		check(Snapshot.plain(read[key]) == own[key], "from its log: %s (%s, saved as %s)" % [key, str(read[key]).left(60), str(own[key]).left(60)])
 	for key in ["name", "role", "role_text", "evil", "alive", "burden", "death_cause", "death_day", "lies"]:

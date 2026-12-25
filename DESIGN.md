@@ -133,12 +133,12 @@ it means the game must teach its own way of thinking and make evidence very read
   9. The other gifts give their readings.
   10. The Demon's kill happens.
   11. People learn what they saw from windows and in the street.
-  - **Today step 3 comes in its place only with an Augur on the script,** dealt or not, and from the second night
-    (`World.poison_comes_first`; #1404). Otherwise the Demon chooses first, the Poisoner then picks someone else, and
-    the poison lands after everyone has walked, before the guard goes up. Beadle is bringing the list's order to every script.
-  - **Who steers around whom** (Michael, Dec 24: "We can just invert who steers around who"): the Demon will avoid killing
-    whoever the Poisoner chose, in place of the Poisoner avoiding the Demon's victim. Not built yet: on Augur scripts it
-    leans away by 4 instead.
+  - **Who steers around whom** (Michael, Dec 24: "We can just invert who steers around who"): the Demon passes over whoever was just
+    poisoned, where the Poisoner used to avoid the Demon's victim (`Evil.choose_kill_target`). The exceptions are a suspected
+    Veteran who hasn't been attacked yet, whom the two agree beforehand to poison and kill; an Augur the Demon has worked out; and when nobody else is left, or everyone else would survive the
+    attack as far as it knows (Michael, Dec 24): an unattacked Veteran, or someone the Demonologist promised to ward.
+    If the bell stopped the poison, there's nobody to pass over. A Hexer's victim is drawn from its hexed place, so it can still
+    be the one just poisoned.
   - **Readings come before the kill** (`C.INFO_BEFORE_KILL`, true; false gives BotC's kill-first order). Our dead can't
     speak, so a victim's last reading only reaches the town through a Medium.
   - **The list is the order things are decided and take effect.** To the townsfolk a night is one instant: nobody can say
@@ -1649,9 +1649,7 @@ log, never in `w.npcs`. Plan and history: `docs/archive/shadow_self_plan.md`.
   - **An Augur it can work out is its first target** (Michael, Dec 23; `Evil.augur_target`): when a Hot on the Demon leaves
     only one person who could be the Augur. Its suspects take in everyone it shared a building with that day, the evening
     included.
-  - **It leans away from someone just poisoned** (Michael, Dec 23; `KILL_JUST_POISONED`, −4), where the Poisoner strikes first, so
-    the poison isn't wasted. A suspected Veteran is the exception: the two settle beforehand that the Poisoner breaks
-    their gift for the Demon to kill them.
+  - **It passes over whoever was just poisoned** (Michael, Dec 24), so the poison isn't wasted. See "Night order" for the exceptions.
 - **After a failed kill**, the Demon avoids trying the same door while a protector might
   still save the target. A living person glimpsed there, a living Warden claimant, or
   room on the script for an unclaimed Warden can keep the penalty in place. The Demon
@@ -1668,11 +1666,11 @@ log, never in `w.npcs`. Plan and history: `docs/archive/shadow_self_plan.md`.
   gift. Hearsay and sightings through a borrowed face don't trigger that inference.
 - **Poisoner sense** (Michael, Dec 22; playtest 32927): someone the poison would do nothing to tonight
   (a spent gift, judged from the claims evil knows of, or someone evil takes to be Delusional) is chosen only when
-  nobody else is left. It always walks, since poisoning isn't an optional ability, unless the Demon's
-  victim is the last good soul. It weighs the gift someone claims, before the town or to evil in private,
+  nobody else is left. It always walks, since poisoning isn't an optional ability. It weighs the gift someone claims, before the
+  town or to evil in private,
   not who has accused evil in public, told the town of seeing evil out, or shared a reading that
-  points at evil. The Demon's kill weighs the first two. It poisons a suspected Warden on
-  nights the Demon goes for someone prominent, and can poison a claimed Veteran first so the kill lands.
+  points at evil. The Demon's kill weighs the first two. It leans to a suspected Warden, who could be at the door
+  of tonight's kill, and can poison a claimed Veteran first so the kill lands.
 - **On the block**, with no Scion fallback, the Demon backs any live counter-nomination
   (survival overrides cover) and may cast the vote that ties and clears its minion.
 

@@ -62,7 +62,7 @@ static func facts(g, plan: Dictionary, report: Dictionary, kind: String) -> Dict
 		steps[s.npc] = s
 	return {"schema": SCHEMA, "build": {"version": BuildInfo.version(), "commit": BuildInfo.commit()},
 		"case_key": CaseNotesStore.case_key(w), "seed": w.seed_value, "population": w.npcs.size(),
-		"storyteller": w.storyteller_setting, "script_kind": kind,
+		"storyteller": w.storyteller_setting, "good_lies": w.good_lies, "script_kind": kind,
 		"script": w.case_script.to_dict() if w.case_script != null else {},
 		"won": w.winner == "good", "day": w.day, "ending": w.end_reason,
 		"good_alive": w.living_good().size(), "good_total": w.npcs.size() - evil.size(),
