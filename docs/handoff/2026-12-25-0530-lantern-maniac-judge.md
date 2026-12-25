@@ -21,8 +21,8 @@ for staying home, and an honest Veteran the Maniac attacked looked like a liar.
 - Kept judgements against fresh ones in two Maniac games: about 5,300 reused, none wrong.
 
 **For whoever comes next**
-- The town doesn't leave a passer's trace at the Maniac's scenes yet (Beadle), so the third-trace rule is tested on made cards only. The player's compiled trace
-  cards carry two traces at most, so a third reaches the judge only as a card of its own (Quill).
+- The town doesn't leave a passer's trace at the Maniac's scenes yet (Beadle), so the third-trace rule is tested on made cards only. A third trace
+  in a Trace Chain (`w3`, Quill's #1448) is read here already, so the two PRs can merge in either order. What the player lit is a theory, and isn't read.
 - Whom the Maniac kills is still chosen as the Demon would. When it's more random, nothing here needs to change.
 - `Maniac.enabled` is a measuring switch for tools only.
 

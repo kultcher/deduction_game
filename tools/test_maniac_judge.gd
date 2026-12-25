@@ -209,6 +209,22 @@ func _traces() -> void:
 	var three: PackedFloat64Array = _scores(v, [_trace("t1", 1, 0, 3, _home(a)), _trace("t2", 1, 1, 3, _home(a)), _trace("t3", 1, 2, 3, _home(b))])
 	check(one[_town(b, a)] < 1e-6 and two[_town(b, a)] > 1.0, "one trace is never the Maniac's: with b at home, the Demon must be someone else; two are (%s, %s)" % [one[_town(b, a)], two[_town(b, a)]])
 	check(three[_town(b, a)] > 0.0, "three traces are the Maniac's two and a passer's")
+	# The same scene from the player's Trace Chain (TraceSolver's compiled scenes, which carry the third as w3; Quill, #1448).
+	var chain: Dictionary = v.duplicate(true)
+	var fits := func(who: String) -> Array: return ids.map(func(id): return 1.0 if id == who else 0.2)
+	var scene: Dictionary = {"scene": "scene_" + victim, "night": 1, "scene_block": _home(victim), "victim_id": victim, "selected_trace_id": "",
+		"two_cited": true, "scene_trace_count": 3, "w1": fits.call(b), "w2": fits.call(a), "w3": fits.call(a)}
+	chain["trace_assessments"] = [{"digest": "three", "scenes": [scene]}]
+	# Against the same Demon with someone the traces don't fit as the Minion.
+	var over := func(view_: Dictionary) -> float:
+		var s: PackedFloat64Array = _scores(view_, [_kept_home(1, me)])
+		return s[_town(b, a)] / s[_town(b, teller)]
+	var with_third: float = over.call(chain)
+	var blind: Dictionary = chain.duplicate(true)
+	blind.trace_assessments[0].digest = "two"
+	blind.trace_assessments[0].scenes[0].erase("w3")
+	var without: float = over.call(blind)
+	check(with_third > without, "a Trace Chain's third trace is read too: two that fit a make a likelier the Maniac (%s against %s)" % [with_third, without])
 
 
 ## b walks to the second victim's after a's hanging. With a hanged as the Maniac that's the Demon's own first kill.

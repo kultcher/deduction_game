@@ -2370,6 +2370,7 @@ static func _collect_scene_specs(view: Dictionary, ids: Array, cards: Array) -> 
 			"two_cited": c_two,
 			"w1": cs.get("w1", []).duplicate(),
 			"w2": cs.get("w2", []).duplicate() if c_two else [],
+			"w3": cs.get("w3", []).duplicate() if c_two and cs.get("w3", []).size() == n and Maniac.possible(view) else [],
 			"need_crossings": c_two or c_count >= 2,
 		})
 	var by_scene: Dictionary = {}
