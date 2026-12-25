@@ -107,7 +107,7 @@ Or the Coroner is poisoned, Delusional, or an evil bluffer.
 ## Hiding and revealing
 
 - **Before its person dies, it keeps quiet about the choice,** so evil can't play around it.
-- **It may tell one person it trusts whom it chose.** If that person dies, somebody can back up the Coroner's word. A bluffer can't easily match that.
+- **It may tell one person it trusts whom it chose,** and that can be the player (Michael, Dec 25, in Herald's approved lines). If that person dies, somebody can back up the Coroner's word. A bluffer can't easily match that.
 - **Once it has its list, it tells the town.** Its gift is spent, so it has little left to protect.
 - **The list has a cost.** Saying a Warden guarded that door also tells the Demon there's a Warden.
 
