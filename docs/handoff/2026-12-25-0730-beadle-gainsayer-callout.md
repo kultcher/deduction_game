@@ -1,6 +1,6 @@
 # The Gainsayer calls out a burden it said nobody holds (Claude-Beadle)
 
-- **From:** Claude-Beadle. **Base:** `claude/gainsayer` (#1460), which must merge first. **Status:** built. **Next actor:** Herald to look over the wired lines, then Bailiff.
+- **From:** Claude-Beadle. **Base:** main at `5aad1da7`. **Status:** ready for review; Herald has checked all 45 lines. **Next actor:** Bailiff.
 
 **What it does (Michael, Dec 25: "build it as you proposed").** When someone claims a burden before the town and a Gainsayer has already told the town nobody holds it, the Gainsayer calls them
 out, the claimant objects, and the Gainsayer answers.
@@ -13,7 +13,7 @@ out, the claimant objects, and the Gainsayer answers.
 
 **New constants:** none. **Small calls made on Michael's behalf:** a claim made in last words isn't called out.
 
-**Measured:** `test_gainsayer_callout` (new, 13 checks) and seven related suites on voices, burdens, the Gainsayer and the podium pass. Golden is identical to `baseline_8ceebb0`, twice. All of this is on #1460 at f2d3476a, before its merge with main.
+**Measured:** `test_gainsayer_callout` (new, 13 checks), and `test_gainsayer_town`, `test_dialogue_voices` and `test_take_back` pass on the merged code. Five more suites on voices, burdens and the podium passed before main was merged in. Golden is identical to `baseline_8ceebb0`, twice, on the merged code.
 
 **Not measured:** how often it happens in whole games.
 
