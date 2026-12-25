@@ -214,6 +214,13 @@ it means the game must teach its own way of thinking and make evidence very read
   (15%). Neighbours at home sometimes notice someone stayed in (20%): a true
   **witness alibi** card, which counts in full. The witness weighs it too, told or not, as much as
   those it tells do (Michael, Dec 22 and 23; playtest 38229).
+- **"You never left your house"** (Michael, Dec 24; `sim/stayed_in.gd`). When someone tells the town they were out on a night, for
+  any reason, a neighbour who noticed them go in says so to their face: "I saw you go in, and I never saw you come out." At the
+  meeting they wait their turn to answer; at the podium, after a defence and when the claimant is called on they answer on the spot. One neighbour, once for each
+  night. Asked about the person in private, they tell you. It's ordinary testimony: a card, and the town hears it. Nobody says it of
+  a teammate or an Unrequited's beloved, nor against their own account of that night. The glimpse is only ever had of someone who
+  really stayed in, so for now the line is always true. Evil inventing it against a good person, "very carefully", is approved and
+  not built yet.
 - **Sightings are told from where you say you were.** From home: "from my window, I saw X
   leave their house"; out: "I saw X out on the Docks". Someone who claims home won't report
   what they saw on another block (a rattled few let it slip: a catchable contradiction).

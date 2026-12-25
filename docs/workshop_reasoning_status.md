@@ -31,7 +31,8 @@ The Psychologist pair (section 3): 12 December 2026, against `c3da8175`. The Cha
 at the podium (card answers): 24 December 2026, against `c4da6c94`. What evil has been told in private, and who it takes for
 the Augur (section 2): 24 December 2026, against `936b23b7`. The Diviner (sections 3 and 4): 24 December 2026, against
 `92f47a5a` with #1401. Knowing the Changeling was dead (section 4): 24 December
-2026, against `1a3bdd82` with #1413. The Maniac's traces (section 3): 25 December 2026, against `a31a61ef`.
+2026, against `1a3bdd82` with #1413. The Maniac's traces (section 3): 25 December 2026, against `a31a61ef`. A neighbour who noticed
+you stay in (section 2): 25 December 2026, against `6b3a5ca2`.
 
 ## Keeping this current
 
@@ -408,6 +409,10 @@ Recency is attention-only (`sim/recency.gd`):
   with a dead good soul who never claimed publicly may invent a reading for it (`Evil.dead_invention`): in a gift that fits,
   or in the very gift the dead had told evil of in private, for a night evil hasn't heard of. Only a listener
   the dead told otherwise can catch it.
+- **A neighbour who noticed you stay in** (`dialogue_memory.said_out`, `sim/stayed_in.gd`; Michael, Dec 24): each person keeps the
+  nights they've told the town they were out, and whether a neighbour has answered it. A neighbour with a real `stayed_in` belief
+  for that night answers once, and the town hears it as a window alibi. The judge weighs it as it did before: only how often
+  it's said has changed. The made-up alibi below is never used for it.
 - **A made-up alibi for the Demon** (`Evil.alibi_lies`; Michael, Dec 12): a Minion home on its
   Demon's block, on a night the Demon went out, may hold a `stayed_in` belief about the Demon that
   never happened (`fake: true`, a window glimpse), on a roll of its Insight times the pressure on the
@@ -803,6 +808,9 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
 - **2026-12-25 (the Maniac's traces, experimental; Michael, Dec 24):** A Trace Chain took one trace a night, as one killer's. → With the
   Maniac on the script it can take two, as the Maniac's, and mark a hanged person as having been the Maniac. The
   player's theory only: no listener weighs it. Other scripts are unchanged. `test_maniac_traces`. (#1448)
+- **2026-12-24 ("You never left your house"; Michael, Dec 24):** A neighbour who had noticed someone stay in never brought it up when
+  that person claimed to have been out. → They say so, before the town or to the player in private, as ordinary testimony. How it's
+  weighed is unchanged. `test_stayed_in`. (#1437)
 - **2026-12-24 ("I never saw them come out", against a walker; Michael, Dec 24):** One neighbour's word against someone who had told of a
   walk that night all but convicted the walker, and made the neighbour look better, since the judge thought hardly anyone would make it
   up. → An evil witness may have picked the lie because it heard the claim, so the two share the suspicion. `test_never_left`,
