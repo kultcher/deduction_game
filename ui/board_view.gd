@@ -496,6 +496,9 @@ func _draw_card_face(it: Dictionary, card: Dictionary, n: int, r: Rect2, fade: C
 	# Reserve room for the reminder: the main text gives up a line if it must, and the reminder
 	# is left out when even that doesn't fit, so nothing spills off the card (Codex on #294).
 	var main_lines: int = mini(max_lines, 2) if note != "" else max_lines
+	# A main text of one line keeps only that one, so a long reminder (a Coroner's list) has the rest.
+	if note != "" and _card_font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x <= width * 0.97:
+		main_lines = mini(max_lines, 1)
 	var note_lines: int = 0
 	if note != "":
 		var room: float = r.end.y - pad - heard_h - top

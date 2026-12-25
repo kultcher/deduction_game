@@ -95,9 +95,12 @@ func _run() -> void:
 	for m in w.npcs:
 		names[m.id] = m.name
 	var card: Dictionary = g.board[GameBoard.add_card(g, Mind.info_fact(w, n, e)) - 1]
-	check(CardModel.short_text(card, names) == "%s was good,\nchosen by %s" % [x.name, listed], "the board: %s" % CardModel.short_text(card, names))
+	check(CardModel.short_text(card, names) == "%s was good,\nchosen by the %s" % [x.name, listed.replace(", ", " and the ")], "the board: %s" % CardModel.short_text(card, names))
 	check(x.id in CardModel.about(card), "about the one who died")
-	check(Screens.named_in(g, x.id).any(func(l): return l.begins_with("good, and chosen by " + listed)), "on their profile: %s" % [Screens.named_in(g, x.id)])
+	check(Screens.named_in(g, x.id).any(func(l): return l.begins_with("good, and chosen by the %s (" % listed.replace(", ", " and the "))), "on their profile: %s" % [Screens.named_in(g, x.id)])
+	var three: Array = ["demon", "poisoner", "seer"]
+	check(C.role_def("coroner").short_text({"target": x.id, "align": "evil", "roles": three}, "", func(i): return names[i]) == x.name + " was evil,\nchosen by Demon, Poisoner, Seer", "a longer list, in short on a small card")
+	check(C.role_def("coroner").listed(three) == "the Demon, the Poisoner and the Seer" and C.role_def("coroner").listed(["seer"]) == "the Seer", "and in full elsewhere")
 	check(C.role_def("coroner").short_text(none.data, "", func(i): return names[i]).ends_with("and nothing chose them"), "an empty list says so")
 	check(C.role_def("coroner").short_text(chose.data, "", func(i): return names[i]) == "Chose " + x.name, "and a choice told early")
 	check(CardLayout.gift_note({"kind": "report", "role": "coroner", "data": e.data}) != CardLayout.gift_note({"kind": "report", "role": "coroner", "data": chose.data}), "each with its own note in the Workshop")

@@ -627,7 +627,7 @@ static func named_in(g, id: String) -> Array:
 		if role_id == "coroner":
 			if str(d.get("target", "")) == id:
 				if d.has("align"):
-					var chosen_by: String = ", ".join(PackedStringArray(d.get("roles", []).map(func(r): return C.role_name(str(r)))))
+					var chosen_by: String = C.role_def("coroner").listed(d.get("roles", []))
 					out.append("%s, and %s (#%d: %s's Coroner reading, day %d)" % [str(d.align), "chosen by " + chosen_by if chosen_by != "" else "chosen by nothing", c["n"], src, c.get("day", 1)])
 				elif d.has("role"):
 					out.append("learned upon death to be the %s (#%d: %s's Coroner reading, day %d)" % [C.role_name(str(d.get("role", ""))), c["n"], src, c.get("day", 1)])

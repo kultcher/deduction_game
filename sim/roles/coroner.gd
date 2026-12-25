@@ -79,11 +79,20 @@ func short_text(d: Dictionary, _src: String, nm: Callable) -> String:
 	if d.get("assigned", false):
 		return "Chose %s" % who
 	var roles: Array = d.get("roles", [])
-	var by: String = ", ".join(PackedStringArray(roles.map(func(r): return content().role_name(r))))
+	# In full for one or two; more won't fit a small card, so those are the bare names (Michael, Dec 25).
+	var by: String = listed(roles) if roles.size() <= 2 else ", ".join(PackedStringArray(roles.map(func(r): return content().role_name(r))))
 	if not d.has("align"):
 		return "%s: %s" % [who, "chosen by " + by if by != "" else "nothing chose them"]
-	# Their side first, and the list in small type below ("\n"). DRAFT wording, for Michael.
+	# Their side first, and the list in small type below ("\n"). Wording approved by Michael, Dec 25.
 	return "%s was %s,\n%s" % [who, str(d.align), "chosen by " + by if by != "" else "and nothing chose them"]
+
+
+## "the Demon and the Seer", "the Demon, the Poisoner and the Seer"; "" for none.
+static func listed(roles: Array) -> String:
+	var names: Array = roles.map(func(r): return "the " + load("res://sim/content.gd").role_name(str(r)))
+	if names.size() < 2:
+		return "" if names.is_empty() else names[0]
+	return "%s and %s" % [", ".join(PackedStringArray(names.slice(0, -1))), names[-1]]
 
 
 func _chosen_text(tgt_name: String, chosen: int) -> String:
@@ -95,12 +104,11 @@ func _reading_text(tgt_name: String, d: Dictionary) -> String:
 	var parts: Array = []
 	if d.has("align"):
 		parts.append("%s was %s" % [tgt_name, d.align])
-	var names: Array = d.get("roles", []).map(func(r): return "the " + content().role_name(r))
-	if names.is_empty():
+	var by: String = listed(d.get("roles", []))
+	if by == "":
 		parts.append("no ability had ever chosen them" if d.has("align") else "no ability had ever chosen %s" % tgt_name)
 	else:
-		var listed: String = names[0] if names.size() == 1 else "%s and %s" % [", ".join(PackedStringArray(names.slice(0, -1))), names[-1]]
-		parts.append("%s had chosen %s" % [listed, "them" if d.has("align") else tgt_name])
+		parts.append("%s had chosen %s" % [by, "them" if d.has("align") else tgt_name])
 	return "I learned that " + ", and that ".join(PackedStringArray(parts))
 
 
