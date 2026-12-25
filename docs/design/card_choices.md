@@ -108,14 +108,23 @@ listener afterwards adds about half a second, the same whatever the score. The p
 It can't safely run behind the game as things stand. The case board uses the same solver, whose caches are shared, so the two must not run at once (Michael, Dec 21). About half the time
 is working out what the average listener doubts (`SourceDoubt.derive`), and most of the rest is weighing the whole board once.
 
-## The player has to know (drafts for Michael, with Herald)
+## What the player is told (approved by Michael, Dec 25; built by Herald)
 
 - **On a card with something to answer,** in its hover text: "You can leave this blank, and nothing changes. A right answer makes your case land harder; a wrong one can make
-  it land softer."
-- **On anything already picked:** "Click again to clear it." On a Lying or Mistaken call: "To leave it out, remove this card."
-- **On filing a case that keeps an earlier answer:** "This case keeps your earlier answer: Dorian's Dowser reading (Edda). If it's wrong, it can weaken this case. Clear it on the card
-  to leave it out."
-- **In the Field Manual,** under "Case Workshop": the same, and that nobody ever tells you which answers were right.
+  it land softer." Only where an answer can be scored, so not on a Lamplighter's card, or for why someone was out or which of a Psychologist's statements was false.
+- **On an answer already picked:** "Click again to clear it." Where the person may be Marked, the second click says that instead, so the line waits until the next click
+  really does clear it. On a Lying or Mistaken call: "To leave it out, remove this card."
+- **On filing a case that keeps an earlier answer:** "This case keeps your earlier answer: Dorian's Dowser reading (Edda). If it's wrong, it can weaken this case. Clear it on the
+  card to leave it out." With several, "If one is wrong, it can weaken this case. Clear them on the card to leave them out."
+
+**In the Field Manual (draft, for Michael).** Two passages there say the opposite today, telling the player to answer every question.
+
+- *Case Workshop,* in place of "Some cards ask you a question…": "Some cards ask you a question, like who a reading means or which Role a Town Hall record means. **Answering is a
+  gamble.** Leave it blank, and nothing changes. A right answer makes your case land harder with everyone who hears it, and the less obvious it was, the more it helps. A wrong one can make
+  it land softer. The same goes for calling a reading Lying or Mistaken. Nobody will tell you which answers were right while the case is open.
+  (Saying why someone was out at night, whom a Lamplighter counted, or which of a Psychologist's statements was false never carries this risk.)"
+- *What makes a good case,* in place of "Answered questions": "**Answers you believe in.** Answer a card's question when you have a reason to. A right answer strengthens your case, a wrong
+  one can weaken it, and a blank costs nothing."
 
 ## The reveal line (approved Dec 25; drafts for Michael, its own PR)
 
