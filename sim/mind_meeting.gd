@@ -1065,6 +1065,8 @@ static func info_fact(w, n, e: Dictionary) -> Dictionary:
 		"text": "%s (as %s, %s %d): %s." % [n.name, C.role_name(e["role"]), "day" if e.has("phase") else "night", e["day"], reading_body(str(e["text"]))]}
 	if e.has("phase"):
 		f["phase"] = e["phase"]
+	if e.get("late", false):
+		f["late"] = true   # kept back when the rest was told: the board shows the two together
 	return f
 
 # ---------------------------------------------------------------- citing reasons

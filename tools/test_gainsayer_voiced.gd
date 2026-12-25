@@ -12,6 +12,9 @@ const Dialogue = preload("res://sim/dialogue.gd")
 const Voices = preload("res://sim/dialogue_voices.gd")
 const Gifts = preload("res://sim/gifts.gd")
 const Screens = preload("res://game/game_screens.gd")
+const GameBoard = preload("res://game/game_board.gd")
+const BoardModel = preload("res://game/board_model.gd")
+const CardModel = preload("res://game/card_model.gd")
 const Presentations = preload("res://sim/dialogue_presentations.gd")
 const LiveEvidence = preload("res://workshop/live_evidence.gd")
 
@@ -107,6 +110,30 @@ func _run() -> void:
 	by.alive = true
 	var again: String = Mind._info_intent(w, gs, part).statement
 	check(again == _line(w, gs, "gainsayer_minion", part.data) + " " + _line(w, gs, "gainsayer_person", part.data), "once it's out, the first two don't promise a third: %s" % again)
+
+	# ---- the two cards of one reading, tied together on your board
+	for order in [[part, late], [late, part]]:
+		var before: int = g.board.size()
+		var a: int = GameBoard.add_card(g, Mind.info_fact(w, gs, order[0]))
+		var b: int = GameBoard.add_card(g, Mind.info_fact(w, gs, order[1]))
+		var first: Dictionary = g.board[(a if order[0] == part else b) - 1]
+		var second: Dictionary = g.board[(b if order[0] == part else a) - 1]
+		var told: String = "told first" if order[0] == part else "heard the other way round"
+		check(g.board.size() == before + 2 and second.get("late_of", 0) == first.n and first.get("late_card", 0) == second.n, "two cards, each naming the other (%s)" % told)
+		var lay: Dictionary = BoardModel.layout(g.board, "statements", {"day": w.day, "phase": 0, "people": w.npcs.map(func(m): return {"id": m.id, "name": m.name, "alive": m.alive})})
+		var cell: Array = lay.cells.get("%s|0:%d" % [part.data.person, C.NIGHT], []).map(func(i): return lay.items[i].card)
+		check(cell.find(second.n) == cell.find(first.n) + 1 and cell.has(first.n), "side by side on the row of the person it names: %s" % [cell])
+		check(not part.data.person in CardModel.about(second), "without the later one being about them")
+		check(str(first.n) in CardModel.late_note(second) and str(second.n) in CardModel.late_note(first), "the notes: %s / %s" % [CardModel.late_note(second), CardModel.late_note(first)])
+		check(BoardModel.links(first).pair == [second.n] and BoardModel.links(second).pair == [first.n], "and a thread between them")
+		g.board.resize(before)   # taken off again for the next order
+		for index in [g._card_keys, g._fact_keys, g._reading_keys]:
+			for k in index.keys():
+				if int(index[k]) > before:
+					index.erase(k)
+	var plain: Dictionary = g.board[GameBoard.add_card(g, Mind.info_fact(w, gs, whole)) - 1]
+	check(CardModel.late_note(plain) == "", "a reading told whole has no note")
+	g.board.pop_back()
 
 	# ---- the end-of-case list
 	check(not late.text in Screens._lies(g), "a true late fact isn't on the list of lies")

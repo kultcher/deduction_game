@@ -37,6 +37,7 @@ func _context_input(ev: InputEvent) -> void:
 
 const C = preload("res://sim/content.gd")
 const UITheme = preload("res://ui/theme.gd")
+const CardModel = preload("res://game/card_model.gd")
 const MurderTag = preload("res://ui/murder_tag.gd")
 
 const KIND_LABELS = {"ward": "Ward", "scorched_sigil": "Scorched sigil", "info": "Reading", "deduction": "Theory", "alibi": "Alibi", "home": "Home", "haunt": "Haunt",
@@ -71,7 +72,10 @@ static func line_for(c: Dictionary, w = null) -> String:
 		if c.get("withdrawn", false):
 			history.append("taken back on day %d" % int(c.get("withdrawn_day", 0)))
 	var revision = " (" + "; ".join(PackedStringArray(history)) + ")" if not history.is_empty() else ""
-	return "#%d  %s · %s%s%s" % [c["n"], label, c.get("text", ""), revision, also]
+	var late: String = CardModel.late_note(c)
+	if late != "":
+		late = "  (%s)" % (late[0].to_lower() + late.substr(1))
+	return "#%d  %s · %s%s%s%s" % [c["n"], label, c.get("text", ""), revision, also, late]
 
 static func _name_of(id: String) -> String:
 	for n in C.CAST:

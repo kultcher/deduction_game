@@ -20,10 +20,13 @@ static func view(g) -> Dictionary:
 	for p in g.w.npcs:
 		names[p.id] = p.name
 	var shorts: Dictionary = {}
+	var late_notes: Dictionary = {}   # a reading told in two parts says so under both cards (Michael, Dec 25)
 	for number in numbers:
 		if number >= 1 and number <= g.board.size():
 			var board_card: Dictionary = g.board[number - 1]
 			shorts[Evidence.normalize_card(board_card).id] = str(CardModel.short_text(board_card, names)).replace("\n", " ")
+			if CardModel.late_note(board_card) != "":
+				late_notes[Evidence.normalize_card(board_card).id] = CardModel.late_note(board_card) + "."
 	var cards: Array = []
 	for receipt in snapshot.evidence:
 		var content: Dictionary = receipt.content
@@ -81,6 +84,9 @@ static func view(g) -> Dictionary:
 				cards[-1].unweighable = false
 			if activity.get("testimony_only", false):
 				cards[-1].support_note = "Context only: " + activity.context_note if activity.kind == "context" else "Hearsay: the teller can't say whose reading it was, or prove the gift."
+	for c in cards:
+		if late_notes.has(c.id):
+			c.support_note = (str(c.support_note) + " " + late_notes[c.id]).strip_edges()
 	# Excuses for a caught "I was home" soften or contradict it, as in a listener's view.
 	Assess._mark_excuses(cards, int(snapshot.now.day))
 	var history = Assess.History.chronology(snapshot.public_events, snapshot.people, snapshot.now)
