@@ -2268,10 +2268,10 @@ static func _veteran_to_break(w) -> String:
 			best = n.id
 	return best if best != "" and believed_veteran(w, w.by_id[best]) and not (best in w.evil_plan["failed"]) else ""
 
-## Where the Poisoner `m` has been told the Hexer laid today's hex, or "" (Michael, Dec 24). Nothing while a Brute hunts in
+## Where the Poisoner `m` has been told the Hexer laid today's hex, or "" (Michael, Dec 24). Nothing while a Maniac hunts in
 ## the Hexer's place, as the hex kills nobody then.
 static func told_of_hex(w, m) -> String:
-	if C.role_def("brute").is_active_hunter(w, w.living_with_role("brute")):
+	if C.role_def("maniac").is_active_hunter(w, w.living_with_role("maniac")):
 		return ""
 	for k in m.intel:
 		var it: Dictionary = m.intel[k]

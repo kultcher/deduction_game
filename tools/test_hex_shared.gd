@@ -85,8 +85,8 @@ func _run() -> void:
 	w.day = 3
 	check(Evil.told_of_hex(w, p) == "", "yesterday's hex counts for nothing")
 	w.day = 2
-	# A Brute hunting in the Hexer's place leaves the hex nobody to kill. Injected: another Minion's role.
+	# A Maniac hunting in the Hexer's place leaves the hex nobody to kill. Injected: another Minion's role.
 	var mn: Array = w.evil_team().filter(func(m): return m != hx and m != p)
 	if not mn.is_empty():
-		mn[0].role = "brute"
-		check(Evil.told_of_hex(w, p) == "", "nor does one laid while a Brute hunts")
+		mn[0].role = "maniac"
+		check(Evil.told_of_hex(w, p) == "", "nor does one laid while a Maniac hunts")
