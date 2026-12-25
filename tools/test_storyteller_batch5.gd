@@ -1,5 +1,5 @@
 ## Storyteller Phase 2, batch 5 (sim/storyteller.gd; Michael's Dec 7 rules for the evil lean):
-## the Burdens' placement, the Chronicler, Confessor, Psychologist, Executor and Revenant, and the
+## the Burdens' placement, the Chronicler, Confessor, Psychologist, Coroner and Revenant, and the
 ## Confessor's and Martyr's Marked checks on the per-lean rates. The good lean stays neutral.
 ## Calls the hooks on a dealt 10-NPC case with the Storyteller's mode set by hand.
 extends SceneTree
@@ -206,12 +206,12 @@ func _init() -> void:
 	var pair: Array = PS.weightiest(w, stmts, st)
 	_check(pair[0] == stmts[2] and pair[1] == stmts[1], "a sighting of an evil soul, then a sighting, before any alibi")
 
-	# ---- 6. Executor, broken: one the Demon killed never reads as evil.
-	var EX = C.role_def("executor")
+	# ---- 6. Coroner, broken: one the Demon killed never reads as evil.
+	var EX = C.role_def("coroner")
 	var exe = goods[5]
 	var dead = goods[6]
 	var ex_saved_role: String = exe.role
-	exe.role = "executor"
+	exe.role = "coroner"
 	exe.poisoned = true
 	dead.alive = false
 	dead.death_cause = "demon"
@@ -222,8 +222,8 @@ func _init() -> void:
 	for mode in ["evil", "neutral"]:
 		_lean(w, mode)
 		for i in 300:
-			exe.executor_target = dead.id
-			exe.executor_resolved = false
+			exe.coroner_target = dead.id
+			exe.coroner_resolved = false
 			EX.run_morning_gift(w, exe)
 			var e: Dictionary = exe.info_log[-1]
 			var r: String = str(e.data.get("role", ""))
@@ -232,13 +232,13 @@ func _init() -> void:
 			else:
 				shown_good += 1
 			exe.info_log.pop_back()
-	_check(bad == 0 and shown_good == 600, "a broken Executor never shows the Demon's victim as evil, nor as its true role (%d bad)" % bad)
+	_check(bad == 0 and shown_good == 600, "a broken Coroner never shows the Demon's victim as evil, nor as its true role (%d bad)" % bad)
 	# Hanged instead, leaning evil: the Gravedigger's plausible Minion most of the time.
 	dead.death_cause = "executed"
 	_lean(w, "evil")
 	var minion_r: float = _rate(300, func():
-		exe.executor_target = dead.id
-		exe.executor_resolved = false
+		exe.coroner_target = dead.id
+		exe.coroner_resolved = false
 		EX.run_morning_gift(w, exe)
 		var r: String = str(exe.info_log.pop_back().data.get("role", ""))
 		return r in w.case_script.minions)

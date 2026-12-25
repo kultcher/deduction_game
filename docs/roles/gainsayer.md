@@ -171,7 +171,7 @@ Minion (Quill's correction).
   bluff clears the Demon frame.
 - **It holds back as often as a real one,** or holding back would prove someone good.
 
-**What catches it:** a real holder of the excluded burden; a later Gravedigger or Executor reading showing the
+**What catches it:** a real holder of the excluded burden; a later Gravedigger or Coroner reading showing the
 excluded Minion was in play.
 
 **Killing it** (Beadle's table, adopted):
@@ -225,7 +225,7 @@ soul named 24%; Friendly, a good soul cleared 84% of the time against an even 71
 
 - **The judge** (`SolverKernel.ContentGainsayer`) keeps a town only if the person named isn't its Demon and its burden
   isn't the one named. The Minion fact cuts no town by itself: towns don't hold which Minion roles were dealt. But no reading
-  that finds that Minion can be true beside it, so an Archivist, Gravedigger or Executor who names it clashes with a good, sound Gainsayer.
+  that finds that Minion can be true beside it, so an Archivist, Gravedigger or Coroner who names it clashes with a good, sound Gainsayer.
 - **A Scion counts until it rises:** where someone evil has been hanged since, today's Demon may have been a Minion when the Gainsayer
   learned they weren't the Demon.
 - *Measured (`tools/test_gainsayer_judge.gd`, a 7-person town's listener at the day-1 meeting):* from a good, sound

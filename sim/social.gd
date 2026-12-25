@@ -851,7 +851,7 @@ static func caught_lying_about_other(w, l, teller_id: String, subject_id: String
 ## It can't tell a lie from a mistake (a poisoned reader, say), so it reacts to the falsehood
 ## itself. Once per teller and claim. Returns whether it reacted.
 const EVIL_ASSERTING_SHAPES = ["PING", "GROUP_COUNT", "ROLE_AT_SITE", "ROLE_IN_GROUP"]
-const EVIL_ASSERTING_GIFTS = ["martyr", "executor"]
+const EVIL_ASSERTING_GIFTS = ["martyr", "coroner"]
 
 static func _asserts_evil(e: Dictionary) -> bool:
 	var role: String = str(e.get("role", ""))

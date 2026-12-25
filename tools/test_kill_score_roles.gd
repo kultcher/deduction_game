@@ -2,7 +2,7 @@
 ## info gifts 3.0, the Lamplighter and Psychologist 2.0, a claimed Warden 3.0, a Sexton
 ## 2.0 while its bell is unrung; one shared +1.0 for the identifiers (Seer, Augur, Dowser,
 ## Confessor); the Registrar's own +0.75; spent one-shots (the Chronicler after night 3,
-## the Executor once its person is dead) and first-night gifts after the first night score 0.
+## the Coroner once its person is dead) and first-night gifts after the first night score 0.
 extends SceneTree
 const Game = preload("res://game/game.gd")
 const Evil = preload("res://sim/evil.gd")
@@ -22,7 +22,7 @@ func _init() -> void:
 	_table()
 	_sexton_after_bell()
 	_chronicler_spent()
-	_executor_spent()
+	_coroner_spent()
 	_unclaimed()
 	print("Kill score by role: %d checks, %d failures" % [checks, fails])
 	quit(1 if fails else 0)
@@ -75,15 +75,15 @@ func _chronicler_spent() -> void:
 	g.w.day = 3
 	_check(is_zero_approx(_claim_score(g.w, n)), "the Chronicler scores nothing after night 2")
 
-func _executor_spent() -> void:
+func _coroner_spent() -> void:
 	var g = _game()
-	var n = _claimant(g, "executor")
+	var n = _claimant(g, "coroner")
 	var t = g.w.living_good()[1]
-	n.executor_target = t.id
-	n.executor_resolved = false
-	_check(is_equal_approx(_claim_score(g.w, n), 3.0), "the Executor scores 3.0 while its person lives")
+	n.coroner_target = t.id
+	n.coroner_resolved = false
+	_check(is_equal_approx(_claim_score(g.w, n), 3.0), "the Coroner scores 3.0 while its person lives")
 	t.alive = false
-	_check(is_zero_approx(_claim_score(g.w, n)), "the Executor scores nothing once its person is dead")
+	_check(is_zero_approx(_claim_score(g.w, n)), "the Coroner scores nothing once its person is dead")
 
 func _unclaimed() -> void:
 	var g = _game()

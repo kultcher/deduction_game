@@ -56,7 +56,7 @@ const SETUP_CHOICES = {
 	"gainsayer": "the Minion, burden and person named",
 	"registrar": "the three roles on the list",
 	"chronicler": "the trio",
-	"executor": "the person assigned",
+	"coroner": "the person assigned",
 }
 ## Setup choices that only arise with a Marked soul in the town: whether they register.
 const SETUP_MARKED_CHOICES = {
@@ -412,14 +412,14 @@ func choose_chance(w, kind: String, p: float, evil_if_true: bool, ctx: Dictionar
 
 
 ## Whether a Marked soul registers for a reader's check: as the Demon to a Seer, as evil to a
-## Gravedigger or Executor. Neutral draws at the judge's rate (Setup.MARKED_CHECK_CHANCE);
+## Gravedigger or Coroner. Neutral draws at the judge's rate (Setup.MARKED_CHECK_CHANCE);
 ## leaning evil at MARKED_CHECK_EVIL, leaning good at MARKED_CHECK_GOOD. Marked is a Burden on
 ## a good soul, not an evil ability, so a good lean may lower it. The role keeps it for the
 ## reveal (note_reading "marked") once its final reading actually uses it (Codex on #799).
 ## `off_rate`: the reader's own rate from before Phase 2, drawn when the Storyteller is off
 ## (tests, tutorials, sweeps: "each choice is the world's own draw, as before Phase 2"). Without
 ## one, off draws at the judge's rate. (Bailiff, Dec 7: since #799 an off Storyteller drew the
-## Gravedigger's and Executor's Marked charge at 65%, not their 30%.)
+## Gravedigger's and Coroner's Marked charge at 65%, not their 30%.)
 ## The judge keeps the neutral rate for every reader, though a first-night reading usually falls
 ## under a lean, where a Marked soul registers more often (or less, for a Friendly Storyteller):
 ## left as it is on purpose (Michael, Dec 22).

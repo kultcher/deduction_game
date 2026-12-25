@@ -154,7 +154,7 @@ static func derive(plan: Dictionary, ledger: Dictionary = {}, seed_doubt: Dictio
 		if csrc == "" or csrc in ["player", "evidence", "town"]:
 			continue
 		if csrc == self_id:
-			if ckind == "report" and crole in ["gravedigger", "executor"] and card.get("data", {}).has("role"):
+			if ckind == "report" and crole in ["gravedigger", "coroner"] and card.get("data", {}).has("role"):
 				var ex_self: String = str(card.get("data", {}).get("executed" if crole == "gravedigger" else "target", ""))
 				var role_self: String = str(card.get("data", {}).get("role", ""))
 				var obs_day_self: int = int(card.get("observed_at", {}).get("day", cnight))
@@ -187,7 +187,7 @@ static func derive(plan: Dictionary, ledger: Dictionary = {}, seed_doubt: Dictio
 				honest[nw_key] = maxf(float(honest.get(nw_key, 0.0)), nw_real)
 				pre_eval[csrc + ":*"] = maxf(float(pre_eval.get(csrc + ":*", 0.0)), Tuning.Workshop.DOUBT_FALSE_NW_GENERAL * nw_real)
 				flag_dishonest.call(csrc + ":*", Tuning.Workshop.DOUBT_FALSE_NW_GENERAL * nw_real)
-		if ckind == "report" and crole in ["gravedigger", "executor"] and card.get("data", {}).has("role"):
+		if ckind == "report" and crole in ["gravedigger", "coroner"] and card.get("data", {}).has("role"):
 			var ex_id: String = str(card.get("data", {}).get("executed" if crole == "gravedigger" else "target", ""))
 			var ex_role: String = str(card.get("data", {}).get("role", ""))
 			var obs_day_e: int = int(card.get("observed_at", {}).get("day", cnight))
@@ -237,7 +237,7 @@ static func derive(plan: Dictionary, ledger: Dictionary = {}, seed_doubt: Dictio
 	var npc_trust: Dictionary = listener.get("npc_trust", {})
 	for card in cards:
 		var grole: String = str(card.get("role", ""))
-		if card.get("quoted", false) or str(card.get("kind", "")) != "report" or grole not in ["gravedigger", "executor"] or not card.get("data", {}).has("role"):
+		if card.get("quoted", false) or str(card.get("kind", "")) != "report" or grole not in ["gravedigger", "coroner"] or not card.get("data", {}).has("role"):
 			continue
 		var gsrc: String = str(card.get("source", ""))
 		if gsrc in ["", self_id, "player", "evidence", "town"]:

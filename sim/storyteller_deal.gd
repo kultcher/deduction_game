@@ -59,15 +59,15 @@ static func _clamp_score(s: float) -> float:
 	return maxf(float(Tuning.Storyteller.SCORE_FLOOR), s)
 
 
-## Ongoing info check for curation: Executor is excluded (conditional one-shot).
+## Ongoing info check for curation: Coroner is excluded (conditional one-shot).
 static func is_curated_ongoing_info(role_id: String) -> bool:
-	if role_id == "executor":
+	if role_id == "coroner":
 		return false
 	var rdef = C.role_def(role_id)
 	return rdef != null and rdef.is_ongoing_info()
 
 
-## Posthumous evil-ID: learns a dead person's role (Executor, Gravedigger).
+## Posthumous evil-ID: learns a dead person's role (Coroner, Gravedigger).
 static func is_posthumous_evil_id(role_id: String) -> bool:
 	var t: Array = ScriptDef.tags_of(role_id)
 	return "evil_id" in t and "targeted_role_id" in t
@@ -161,7 +161,7 @@ static func _score_town_bag(w, good: Array, mins: Array, burden_kind: String) ->
 		s += float(T.ONGOING_INFO_BELOW_FLOOR)
 
 	# Live evil-identifiers (readings of the living) and posthumous ones (a dead person's
-	# role: Executor, Gravedigger) are separate pools; the posthumous play pattern is
+	# role: Coroner, Gravedigger) are separate pools; the posthumous play pattern is
 	# different and rarely reaches the Demon, so its excess penalty is much softer.
 	var evil_id_cnt: int = good.filter(func(r):
 		return is_live_evil_id(r)

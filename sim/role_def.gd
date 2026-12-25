@@ -344,14 +344,14 @@ func run_day_gift(_w, _holder, _mind, _evil) -> void:
 
 ## Whether a claimant's one-shot gift has done all it will, so the Demon no longer values
 ## killing them for it (`Evil._public_threat`; Michael, Nov 20). First-night gifts are
-## handled there; the Chronicler and Executor override this.
+## handled there; the Chronicler and Coroner override this.
 func kill_claim_spent(_w, _n) -> bool:
 	return false
 
 
 ## The same, as the town can tell it from the public record alone on night `night`: only rules
 ## anyone knows, never the holder's private state (Codex on #1012). The judge's spared-suspicion
-## reading uses it (Evil.public_claim_value). The Chronicler overrides it; the Executor's spend
+## reading uses it (Evil.public_claim_value). The Chronicler overrides it; the Coroner's spend
 ## turns on its private assignment, so the town can't tell, and it stays false.
 func public_claim_spent(_night: int) -> bool:
 	return false

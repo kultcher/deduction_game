@@ -379,7 +379,7 @@ func to_dict() -> Dictionary:
 ## one loads without it, so an old custom script keeps working (the Muddler, Nov 20).
 const RETIRED_IDS = ["muddler", "lovers", "sleepwalker"]
 ## Ids that were renamed: old id -> new. Saved scripts, playtest marks, archived cases and old logs may hold the old one.
-const RENAMED_IDS = {"brute": "maniac"}   # Michael, Dec 24
+const RENAMED_IDS = {"brute": "maniac", "executor": "coroner"}   # Michael, Dec 24 and 25
 
 
 ## `id` as it is today.
@@ -402,6 +402,8 @@ static func with_current_ids(v):
 			var word: String = old.capitalize()
 			if word in v:
 				var whole := RegEx.create_from_string("\\b%s\\b" % word)
+				if word[0] in "AEIOU":   # "an Executor" is now "a Coroner"
+					v = RegEx.create_from_string("\\b([Aa])n (?=%s\\b)" % word).sub(v, "$1 ", true)
 				v = whole.sub(v, display(RENAMED_IDS[old]), true)
 		return v
 	if v is Array:

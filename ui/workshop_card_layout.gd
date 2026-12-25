@@ -255,7 +255,7 @@ static func evidence_layout(m, id: String) -> Dictionary:
 			els.append({"t": "face", "p": p, "at": Vector2(36 + (i % 5) * m.FACE_STEP, y + m.FACE_R + 2 + (i / 5) * (m.FACE_R * 2 + 16)), "r": m.FACE_R,
 				"state": "on" if p in positive else "", "field": "pick:" + p, "tip": Solver.person_name(m.model.view, p) + ": click if you think they turned"})
 		y += ceili(eligible.size() / 5.0) * (m.FACE_R * 2 + 16) + 8.0
-	elif card.kind == "report" and role == "executor":
+	elif card.kind == "report" and role == "coroner":
 		var ex_t: String = Solver.person_name(m.model.view, str(card.data.get("target", "")))
 		var ex_lbl: String = ("Charge: %s" % ex_t) if card.data.get("assigned", false) else ("%s was %s" % [ex_t, C.role_name(str(card.data.get("role", "")))])
 		els.append({"t": "label", "at": Vector2(16, y + 14), "text": ex_lbl})
@@ -346,8 +346,8 @@ const GIFT_NOTES := {
 	"veteran": "This claims the first survived Demon attack and the block the attacker came from. If the report is sound, the attacker lives on that block.",
 	"martyr": "The Martyr declared to die in this person's place, but the town hanged this person all the same. If the gift was sound, they're evil or Marked.",   # approved by Michael, Dec 23
 	"sexton": "A healthy toll suppresses all minion abilities until the next night. Townsfolk gifts continue. Hearing or claiming the bell alone does not establish that the gift worked.",
-	"executor": "Names the deceased charge's role the morning after they died. An evil-role result can also come from a good Marked person.",
-	"executor_charge": "Records the Executor's case-start charge; consistency requires any later death reading from this Executor to name the same person.",
+	"coroner": "Names the deceased charge's role the morning after they died. An evil-role result can also come from a good Marked person.",
+	"coroner_charge": "Records the Coroner's case-start charge; consistency requires any later death reading from this Coroner to name the same person.",
 	"registrar": "Checks whether the named person holds one of the three roles on the slate (Marked can falsely match a minion role on the slate).",
 	"registrar_slate": "Lists the three script roles on this Registrar's slate; at least one is in play if the Registrar is good and healthy.",
 	"monitor": "Learns the role of someone who walked abroad on their home block, or that no one walked by their house (Marked can register as an evil role).",
@@ -359,8 +359,8 @@ static func gift_note(card: Dictionary) -> String:
 	if card.get("kind", "") != "report" or (card.get("duty_only", false) and role != "sexton"):
 		return ""
 	var data: Dictionary = card.get("data", {}) if card.get("data") is Dictionary else {}
-	if role == "executor" and data.get("assigned", false):
-		role = "executor_charge"
+	if role == "coroner" and data.get("assigned", false):
+		role = "coroner_charge"
 	elif role == "registrar" and not data.has("target"):
 		role = "registrar_slate"
 	return GIFT_NOTES.get(role, "")

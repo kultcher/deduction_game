@@ -455,7 +455,7 @@ func _says_nothing(a: Array) -> void:
 		"veteran": [{"attacked": quiet, "block": "square"}, {"day": quiet, "phase": "night"}], "martyr": [{"target": x, "evil": true}, {"day": 2, "phase": "evening"}],
 		"sexton": [{"night": 2}, {"day": 2, "phase": "evening"}], "chronicler": [{"trio": [x, y, living[4]]}, {"day": 1, "phase": "night"}],
 		"augur": [{"level": "hot", "phase": 0, "loc": "tavern"}, {"day": 2, "phase": "evening"}],
-		"magistrate": [{"nominator": x, "nominee": y, "same": false}, night], "executor": [{"target": x, "assigned": true}, {"day": 0, "phase": "night"}],
+		"magistrate": [{"nominator": x, "nominee": y, "same": false}, night], "coroner": [{"target": x, "assigned": true}, {"day": 0, "phase": "night"}],
 		"registrar": [{"roles": ["seer", "clerk", str(view.script_minions[0])], "target": x, "yes": true}, night],
 		"nightwatch": [{"block": "square", "seen": [x, x]}, night], "wakeman": [{"block": "square", "who": x, "out": true}, night],
 		"lamplighter": [{"count": 2}, night], "warden": [{"target": x}, night],

@@ -17,10 +17,10 @@ const Solver = preload("res://workshop/solver.gd")
 const Jury = preload("res://workshop/jury.gd")
 const Domain = preload("res://workshop/world_domain.gd")
 const C = preload("res://sim/content.gd")
-const ROLES = ["gainsayer", "surveyor", "rumormonger", "diviner", "dowser", "clerk", "archivist", "seer", "nightwatch", "wakeman", "warden", "gravedigger", "veteran", "lamplighter", "medium", "martyr", "sexton", "psychologist", "chronicler", "augur", "magistrate", "executor", "registrar", "monitor", "confessor"]
+const ROLES = ["gainsayer", "surveyor", "rumormonger", "diviner", "dowser", "clerk", "archivist", "seer", "nightwatch", "wakeman", "warden", "gravedigger", "veteran", "lamplighter", "medium", "martyr", "sexton", "psychologist", "chronicler", "augur", "magistrate", "coroner", "registrar", "monitor", "confessor"]
 ## Gifts whose readings mean something only where a town says which evil soul is the Demon: without it a Diviner's "no
 ## Minion" would clear the Demon too (Codex on #1408), and a Seer's "yes" would hold nowhere (Beadle on #782).
-const IDENTITY_GIFTS = ["gainsayer", "archivist", "diviner", "seer", "gravedigger", "chronicler", "augur", "executor", "registrar"]
+const IDENTITY_GIFTS = ["gainsayer", "archivist", "diviner", "seer", "gravedigger", "chronicler", "augur", "coroner", "registrar"]
 const Evidence = preload("res://workshop/live_evidence.gd")
 const History = preload("res://workshop/live_history.gd")
 const LiveActivity = preload("res://workshop/live_activity.gd")
@@ -106,7 +106,7 @@ static func reading_valid(receipt: Dictionary, ids: Array, modifiers: Array) -> 
 				and receipt.observed_at.phase == "evening" and receipt.observed_at.day >= 1
 		"magistrate":
 			return data.get("nominator") in ids and data.get("nominee") in ids and data.nominator != data.nominee and data.nominator != receipt.source and data.get("same") is bool and receipt.observed_at.phase == "night" and receipt.observed_at.day >= 1
-		"executor":
+		"coroner":
 			if not (data.get("target") in ids and data.target != receipt.source):
 				return false
 			if data.get("assigned") == true:

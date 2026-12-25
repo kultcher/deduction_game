@@ -174,7 +174,7 @@ locations (`go scene_greta`, or `go greta`).
 its icon and who has claimed it. The Default script draws from fifteen good gifts
 (Archivist, Clerk, Dowser, Gravedigger, Lamplighter, Martyr, Medium, Night Watch,
 Psychologist, Rumormonger, Seer, Sexton, Surveyor, Veteran, Warden); custom scripts can
-add the Augur, Chronicler, Confessor, Executor, Magistrate, Monitor and Registrar. The minions:
+add the Augur, Chronicler, Confessor, Coroner, Magistrate, Monitor and Registrar. The minions:
 
 - **Poisoner:** each night one person's gift fails or lies until the next night.
 - **Breathstealer:** once a day silences someone on its block from that evening's meeting

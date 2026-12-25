@@ -109,8 +109,8 @@ The Storyteller decides how far to lean before it makes each choice, rather than
 
 **Settled (Michael, Dec 6, latest): the Storyteller in play, calibration, and a setting.**
 1. **The judge reads a Marked registration at 65% for every reader:** the Seer, Augur,
-   Gravedigger, Executor, Archivist, and the counting gifts (the Dowser and others). This
-   replaces the Dec 5 even odds for the Gravedigger and Executor. In the simulation, the rate is
+   Gravedigger, Coroner, Archivist, and the counting gifts (the Dowser and others). This
+   replaces the Dec 5 even odds for the Gravedigger and Coroner. In the simulation, the rate is
    0.65 under a neutral lean, 0.80 under an evil lean and 0.50 under a good lean. Lantern builds
    the judge side.
 2. **The Storyteller is always on in play.** "Off" exists only for tests, tutorials and sweeps.
@@ -231,6 +231,33 @@ Under the [Confessor rework](../archive/design/confessor_rework.md), the Confess
 
 **Dec 8 (Michael):** every Marked check follows the Storyteller's per-lean rates (65% neutral, 80% leaning evil, 50% leaning good), for consistency. Here that's the chance Marked triggers forgetting, which replaces the rework's flat 50%. Built in #860.
 
+## Coroner
+
+*Being built (Michael, Dec 25); it replaces the Executor.* Once per case, before a meeting, it secretly chooses someone. The morning after they die, it learns their alignment and every role whose working ability chose them. The full design is in [docs/roles/coroner.md](../roles/coroner.md).
+
+- **What does the Storyteller choose?** With a sound gift, only whether a Marked person reads as evil. With a broken one, how the list and the alignment go wrong. The Coroner picks its own person.
+- **When is it fixed?** The morning after its person dies, if the Coroner is still alive. The gift is broken or not as it stands that morning.
+- **How can a true reading help good?** It backs everyone who really read the dead person, and catches anyone who only says they did. For someone hanged, it says whether the town was right.
+- **How can a true reading favor evil?** An honest reader who was poisoned each time isn't on the list, so they look like a liar. A Marked person can read as evil.
+- **How can a mistaken reading help evil?** Leave out an honest reader evil is framing, or add the role a teammate claims.
+- **Additional considerations.** Nobody holds a list of what's missing, so a false list is caught only by other people's words. It has to be one the town could believe.
+
+**A sound gift's list is always true.** The Storyteller never changes it, and a Marked person's list isn't affected, since it reads abilities and not people. They read as evil at the usual rates: 65%, or 80% and 50% by lean.
+
+**Broken, no evil lean (Michael, Dec 25):** the list is wrong three times in four, with one real role swapped for a false one. Otherwise it's true.
+
+**Broken, leaning evil (Michael, Dec 25):** "skew closer to how evil would bluff it, using it specifically to implicate a frame or support a bluff".
+- With such a lie to tell, the list always tells it. With none, it's wrong three times in four. This follows the Surveyor and Registrar (Quill).
+- Best first *(proposed)*: leave out a role that someone evil is framing claims to hold and to have used on the dead person; then add a role an evil teammate claims to have used on them.
+
+**Whichever way it leans, it has to be believable (Michael, Dec 25):** if there are several roles on the list, at least one is right. From that *(proposed)*:
+- Someone the Demon killed always has their killer on the list. If that's the only role, a wrong list adds a false one beside it.
+- If nothing is on the list, a wrong one just adds a false role. In ordinary games about a third of the Demon's victims have only their killer on it, and about a third of the hanged have nothing (Beadle, 60 games), so both are common.
+- A second killer is never added, since that would suggest a Maniac who may not exist.
+- A false role is always one on the script, and never the Coroner.
+
+**The alignment** can be wrong too (Michael, Dec 25). It's never "evil" for someone the Demon killed, or someone the town saw proven good, as for the Gravedigger (Michael, Dec 11). How often it goes wrong for anyone else isn't settled.
+
 ## Diviner
 
 *Experimental (Michael, Dec 24); the name is a placeholder.* The Dowser rework: learns only whether at least one of the crowd is a Minion.
@@ -255,19 +282,6 @@ Under the [Confessor rework](../archive/design/confessor_rework.md), the Confess
 - **Broken, neutral:** never the true count. Half the time one off the truth, otherwise another count, never more evils than the town has.
 - **Broken, leaning evil:** like a bluffing Dowser: one off the truth, and only one over in a crowd of four or more.
 
-## Executor
-
-- **What does the Storyteller choose?** Who the Executor is assigned at setup. If that person is Marked, the Storyteller also chooses whether they register as evil and which Demon or Minion role they register as.
-- **When is it fixed?** The assignment is fixed at game start. Resolve the role and any Marked registration on the morning after the assigned person dies, if the Executor is still alive.
-- **How can a true reading help good?** As with the Gravedigger, identify a dead evil or restore trust in the information a dead townsfolk left behind. The Executor can also learn the role of a Demon victim.
-- **How can a true reading favor evil?** A healthy reading can implicate a dead innocent who registers as evil through Marked. The setup choice also affects whether the town gets a reading in time to use it.
-- **How can a mistaken reading help evil?** Use the Gravedigger's guidance. Discredit a trusted townsfolk with a plausible evil role, or back a dead evil NPC's good claim and distort the town's count of surviving evil.
-- **Additional considerations.** This is a one-shot reading on one preassigned person, whose death can come from any cause. Prefer assignments that have a reasonable chance of producing useful information while the case is still live.
-
-**Dec 6 (Michael):** the judge reads a Marked registration at 65%, replacing the Dec 5 even odds. The Storyteller uses 65%, 80% or 50% by lean.
-
-**Batch 5 (decided Dec 7, built in #860), under the evil lean:** as the Gravedigger, but it never shows a Demon-killed person as evil.
-
 ## Gainsayer
 
 *Experimental (Michael, Dec 24). The role is in [docs/roles/gainsayer.md](../roles/gainsayer.md). Quill's draft, with Michael's Dec 24 rulings and the suggestions he adopted.*
@@ -291,7 +305,7 @@ Under the [Confessor rework](../archive/design/confessor_rework.md), the Confess
 - **How can a mistaken reading help evil?** Label a trusted townsfolk as a Minion after their death to discredit their information and make the town think one fewer evil is alive. Reporting a hanged Minion as good can keep the town looking for a threat it already removed.
 - **Additional considerations.** Choose a role that fits what the town already knows. If the Archivist named the deceased as a possible Poisoner and the evidence still supports that, favor Poisoner. The Chronicler can support the possibility that the deceased was a Minion, with the specific role coming from other evidence.
 
-**Dec 11 (Michael), a Martyr hanged in someone's place and so proven good:** an evil Gravedigger or Executor bluffing always shows the Martyr. A poisoned or Delusional reader names the Martyr wrongly 1 time in 10 (`MARTYR_BROKEN_WRONG` 0.1). Under an evil lean it always reads true, to mislead the town into thinking the reader isn't broken, or that the Poisoner struck elsewhere. That misdirection is for the player only; the town doesn't model it. Built in #927.
+**Dec 11 (Michael), a Martyr hanged in someone's place and so proven good:** an evil Gravedigger or Coroner bluffing always shows the Martyr. A poisoned or Delusional reader names the Martyr wrongly 1 time in 10 (`MARTYR_BROKEN_WRONG` 0.1). Under an evil lean it always reads true, to mislead the town into thinking the reader isn't broken, or that the Poisoner struck elsewhere. That misdirection is for the player only; the town doesn't model it. Built in #927.
 
 **Batch 1 lean (Michael, Dec 6):** a poisoned Gravedigger reading a good person shows a plausible Minion. Usually not the Revenant. Not the Changeling once it's late enough that the lack of odd night sightings has likely ruled one out.
 

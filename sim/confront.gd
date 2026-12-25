@@ -146,7 +146,7 @@ static func changeling_fits(w, n, nd: int, block: String) -> bool:
 		and not load("res://sim/borrowed_face.gd").known_toll(w, n, nd) and not knows_changeling_dead(w, n, nd)
 
 ## Whether `n` really knows the Changeling was dead by night `nd` (Michael, Dec 22): from its own Gravedigger's
-## or Executor's reading, or one it has heard from someone publicly proven innocent (a Martyr's save,
+## or Coroner's reading, or one it has heard from someone publicly proven innocent (a Martyr's save,
 ## the Demon's victim). No one else's word is enough
 ## (Lantern's test, as the judge has it). Hanged on day D it's gone from night D; killed in the night, from the
 ## next.
@@ -160,7 +160,7 @@ static func knows_changeling_dead(w, n, nd: int) -> bool:
 		if src == n or not BorrowedFace.proven(w, src.id):
 			continue
 		for e in src.info_log:
-			if not (str(e.get("role", "")) in ["gravedigger", "executor"]):
+			if not (str(e.get("role", "")) in ["gravedigger", "coroner"]):
 				continue
 			for r in ledger.get(_mind().info_eid(src.id, e), {}).get("meta", {}).get("workshop_receipts", {}).values():
 				# Heard only from others so far: it may be the passer's invention, even said before the town (Michael,
@@ -171,7 +171,7 @@ static func knows_changeling_dead(w, n, nd: int) -> bool:
 				if paths.is_empty() or bool(r.get("heard_in_public", false)) or paths.any(func(p): return str(p.get("via", "")) == src.id):
 					known.append(e)
 	return known.any(func(e):
-		if not (e is Dictionary) or not (str(e.get("role", "")) in ["gravedigger", "executor"]) or str(e.get("data", {}).get("role", "")) != "changeling":
+		if not (e is Dictionary) or not (str(e.get("role", "")) in ["gravedigger", "coroner"]) or str(e.get("data", {}).get("role", "")) != "changeling":
 			return false
 		var dead = w.by_id.get(str(e.data.get("executed", e.data.get("target", ""))))
 		return dead != null and not dead.alive and (int(dead.death_day) < nd or (int(dead.death_day) == nd and str(dead.death_cause) == "executed")))

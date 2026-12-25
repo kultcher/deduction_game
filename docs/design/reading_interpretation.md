@@ -137,7 +137,7 @@ and the actual odds (Michael, Nov 21).
 The order (Michael, Nov 21):
 1. the reading gifts that name people: Seer, Dowser, Surveyor, Augur, Confessor, Registrar,
    Clerk;
-2. the gifts that start out knowing something: Archivist, Rumormonger, Chronicler, Executor;
+2. the gifts that start out knowing something: Archivist, Rumormonger, Chronicler;
 3. the night watchers: Night Watch, Lamplighter, Monitor;
 4. the dead: Gravedigger, Medium;
 5. the Magistrate, the Psychologist, and the protective gifts.

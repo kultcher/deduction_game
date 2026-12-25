@@ -386,7 +386,7 @@ static func _report_table_dispatch(view: Dictionary, card: Dictionary, positive:
 	if str(card.get("role", "")) == "confessor" and bool(card.get("data", {}).get("forgot", false)):
 		# Who could have met the Confessor reads the listener's haunt knowledge (Codex on #614).
 		inputs.append(confessor_meet_mask(view, card))
-	if str(card.get("role", "")) in ["clerk", "archivist", "gravedigger", "executor", "registrar"]:
+	if str(card.get("role", "")) in ["clerk", "archivist", "gravedigger", "coroner", "registrar"]:
 		inputs.append([view.get("script_town", []), view.get("script_minions", []), view.get("script_demons", [])])
 	var passed: PackedInt32Array = Roles.passed_masks(view, card) if not content_only else PackedInt32Array([0, 0])
 	if passed[0] != 0:
@@ -479,7 +479,7 @@ static func _report_table_cs(view: Dictionary, universe_key: String, u_worlds: A
 			var ar_r: String = str(data.get("role", ""))
 			if not role_on_script(view, ar_r) or not C.is_minion(ar_r):
 				pre_fail = true
-		if not pre_fail and role_str == "executor":
+		if not pre_fail and role_str == "coroner":
 			var ex_t_idx: int = person_index(view, str(data.get("target", "")))
 			if ex_t_idx < 0 or (not testimony_only and src_idx >= 0 and ex_t_idx == src_idx):
 				pre_fail = true
@@ -637,7 +637,7 @@ static func _report_table_cs(view: Dictionary, universe_key: String, u_worlds: A
 						content_mode = 14
 						target_or_secret = _pack_role_target_code(gd_ti, str(data.get("role", "")), true, false)
 						pair_or_group_mask = Roles._scion_exec_alive_demon_mask(view, person_ids(view), gd_id) if _scion_on_script(view) else 0
-				elif role_str == "executor":
+				elif role_str == "coroner":
 					if data.has("role") and not bool(data.get("assigned", false)):
 						var ex_id: String = str(data.get("target", ""))
 						var ex_ti: int = person_index(view, ex_id)
@@ -729,7 +729,7 @@ static func _report_table_cs(view: Dictionary, universe_key: String, u_worlds: A
 			testim_mask = pair_t
 			testim_secret_code = _secret_mod_code(str(data.get("secret", "")))
 			testim_shape = 7
-		elif role_str == "executor":
+		elif role_str == "coroner":
 			var ex_ti: int = person_index(view, str(data.get("target", "")))
 			if ex_ti < 0:
 				pre_testim_fail = true
@@ -793,7 +793,7 @@ static func content_sig(view: Dictionary, world: Dictionary) -> int:
 	return int(world.__key)
 
 ## Roles whose report content can fail in a world (the rest only need a valid source).
-const CONTENT_ROLES = ["gainsayer", "surveyor", "diviner", "dowser", "rumormonger", "nightwatch", "wakeman", "warden", "medium", "gravedigger", "chronicler", "augur", "magistrate", "executor", "registrar", "monitor", "confessor"]
+const CONTENT_ROLES = ["gainsayer", "surveyor", "diviner", "dowser", "rumormonger", "nightwatch", "wakeman", "warden", "medium", "gravedigger", "chronicler", "augur", "magistrate", "coroner", "registrar", "monitor", "confessor"]
 
 static var _bits: Dictionary = {}
 
@@ -1232,7 +1232,7 @@ static func _testimony_content(view: Dictionary, world: Dictionary, card: Dictio
 		return demon or (pair & ~evil) != 0 if data.yes else not demon
 	if rdef != null and rdef.shape == "SECRET_PAIR":
 		return world.get("modifier", "marked") == data.secret and (int(world.get("holders", 1 << world.marked)) & pair) != 0
-	if card.role == "executor":
+	if card.role == "coroner":
 		var ex_ti_gd: int = person_index(view, str(data.get("target", "")))
 		if ex_ti_gd < 0:
 			return false
@@ -1731,7 +1731,7 @@ static func _report_content_impl(view: Dictionary, world: Dictionary, card: Dict
 				return false
 			return true
 		return false
-	if card.role == "executor":
+	if card.role == "coroner":
 		var ex_t_impl: int = person_index(view, str(card.data.get("target", "")))
 		var ex_s_impl: int = -1 if from_testimony else person_index(view, str(card.get("source", "")))
 		if ex_t_impl < 0 or (ex_s_impl >= 0 and ex_t_impl == ex_s_impl):
@@ -2119,7 +2119,7 @@ static func hanged_context(view: Dictionary, target: String, refuters: Array = [
 		"refuters": _refuter_indices(view, refuters) if scion else [], "view": view}
 
 ## The judged readings that name the hanged `target`'s role as something other than a Demon (a
-## Gravedigger's of the hanging, an Executor's of its target; Michael, Nov 19): [source id,
+## Gravedigger's of the hanging, a Coroner's of its target; Michael, Nov 19): [source id,
 ## relayer id or ""] each, sorted. In a world where its teller (and any relayer) is good,
 ## such a reading says the target wasn't the Demon, so "was the Demon when hanged" fails there
 ## (hanged_demon_in). Like every premise test, a good teller's reading is taken as healthy here:
@@ -2138,7 +2138,7 @@ static func hanged_refuters(view: Dictionary, cards: Array, target: String) -> A
 		var about: String = ""
 		if role == "gravedigger":
 			about = str(data.get("executed", ""))
-		elif role == "executor" and not bool(data.get("assigned", false)):
+		elif role == "coroner" and not bool(data.get("assigned", false)):
 			about = str(data.get("target", ""))
 		var named: String = str(data.get("role", ""))
 		if about != target or named == "" or named in demons or C.is_demon(named):
@@ -2190,7 +2190,7 @@ static func with_hanged_refuters(view: Dictionary, case_data: Dictionary, cards:
 		out.conclusion["refuters"] = refuters
 	return out
 
-## Whether any of the case's card ids is a Gravedigger or Executor reading about `target`: the
+## Whether any of the case's card ids is a Gravedigger or Coroner reading about `target`: the
 ## cheap check before compiling the case for its refuters.
 static func _may_refute(view: Dictionary, ids: Array, target: String) -> bool:
 	for id in ids:
@@ -2198,7 +2198,7 @@ static func _may_refute(view: Dictionary, ids: Array, target: String) -> bool:
 		var data: Dictionary = c.get("data", {}) if c.get("data") is Dictionary else {}
 		if str(c.get("role", "")) == "gravedigger" and str(data.get("executed", "")) == target:
 			return true
-		if str(c.get("role", "")) == "executor" and str(data.get("target", "")) == target:
+		if str(c.get("role", "")) == "coroner" and str(data.get("target", "")) == target:
 			return true
 	return false
 
@@ -2302,7 +2302,7 @@ static func reading_holds_table(view: Dictionary, report: Dictionary, at = null)
 		# The graded test weighs the reader's honesty separately (r), so the source's
 		# alignment, claimed role and relayer stay out of the mask (Codex, #142).
 		var rule: String = preload("res://workshop/reading_challenges.gd").graded_rule
-		if rule in ["roles", "roles_source"] and str(report.get("role", "")) in ["archivist", "clerk", "executor", "gravedigger", "registrar", "martyr", "nightwatch", "wakeman", "warden", "veteran", "seer"]:
+		if rule in ["roles", "roles_source"] and str(report.get("role", "")) in ["archivist", "clerk", "coroner", "gravedigger", "registrar", "martyr", "nightwatch", "wakeman", "warden", "veteran", "seer"]:
 			var content: Dictionary = report.duplicate(true)
 			if rule == "roles":
 				content["content_only"] = true

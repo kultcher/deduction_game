@@ -26,7 +26,7 @@ const SextonDef = preload("res://sim/roles/sexton.gd")
 const ChroniclerDef = preload("res://sim/roles/chronicler.gd")
 const AugurDef = preload("res://sim/roles/augur.gd")
 const MagistrateDef = preload("res://sim/roles/magistrate.gd")
-const ExecutorDef = preload("res://sim/roles/executor.gd")
+const CoronerDef = preload("res://sim/roles/coroner.gd")
 const RegistrarDef = preload("res://sim/roles/registrar.gd")
 const DemonDef = preload("res://sim/roles/demon.gd")
 const PoisonerDef = preload("res://sim/roles/poisoner.gd")
@@ -54,7 +54,7 @@ static func _ensure_init() -> void:
 		DowserDef, DivinerDef, HearthwitchDef, MediumDef,
 		SurveyorDef, LamplighterDef, NightWatchDef, WakemanDef,
 		RumormongerDef, GainsayerDef, PsychologistDef, VeteranDef, MartyrDef, SextonDef,
-		ChroniclerDef, AugurDef, MagistrateDef, ExecutorDef, RegistrarDef,
+		ChroniclerDef, AugurDef, MagistrateDef, CoronerDef, RegistrarDef,
 		MonitorDef, ConfessorDef,
 		DemonDef, PoisonerDef, BreathstealerDef, VindictusDef, RevenantDef, ScionDef, ManiacDef, ChangelingDef, DaykillerDef,
 	]:

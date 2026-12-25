@@ -18,7 +18,7 @@ const REPORT_FIELDS = {
 	"chronicler": ["trio"],
 	"augur": ["level", "phase", "loc"],
 	"magistrate": ["nominator", "nominee", "same"],
-	"executor": ["target", "assigned", "role"],
+	"coroner": ["target", "assigned", "role"],
 	"registrar": ["roles", "target", "yes"],
 	"monitor": ["block", "walked", "role"],
 	"confessor": ["target", "good", "forgot", "loc"],

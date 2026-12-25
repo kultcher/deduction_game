@@ -103,7 +103,7 @@ static func _evil_version(w, m, src, role: String, night: int) -> Dictionary:
 	var r: Dictionary = Evil._fake_dead_reading(w, m, src, role, s_read, night, true)
 	if r.is_empty() or (bool(r.get("frames", false)) and EvilFrames.all_braked(w, m.id)):
 		return {}
-	# Some factories pick their own date (the Executor's, by a death): only an answer about the
+	# Some factories pick their own date (the Coroner's, by a death): only an answer about the
 	# contested night (Codex on #1234, as Evil.dead_invention checks).
 	if int(r.get("entry", {}).get("day", -1)) != night:
 		return {}

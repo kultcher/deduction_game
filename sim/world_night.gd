@@ -1027,12 +1027,12 @@ func _medium_text(dead, it: Dictionary) -> String:
 
 ## Gifts that work in the daytime: the Dowser reads a crowd; the Breathstealer silences;
 ## the Revenant hides a totem.
-func _morning_executor_gifts() -> void:
-	var ex_def = C.role_def("executor")
+func _morning_coroner_gifts() -> void:
+	var ex_def = C.role_def("coroner")
 	if ex_def == null:
 		return
 	var fired = false
-	var holder = living_with_role("executor")
+	var holder = living_with_role("coroner")
 	if holder != null:
 		fired = ex_def.run_morning_gift(self, holder) or fired
 	for n in evil_team():

@@ -12,7 +12,7 @@
 ##   {trio}                    Chronicler: case-start townsfolk, secret-holder, and minion
 ##   {yes}                     Augur: daytime public-block Demon crossing
 ##   {nominator, nominee, same} Magistrate: first eligible nomination alignment parity
-##   {target, assigned|role}   Executor: case-start charge, or post-death role learned
+##   {target, assigned|role}   Coroner: case-start charge, or post-death role learned
 ##   {roles[, target, yes]}    Registrar: 3-role slate, or nightly check against slate
 ##   {dead, item}              Medium: something the dead knew (item: reading, sighting,
 ##                             suspicion, home)

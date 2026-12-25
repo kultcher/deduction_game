@@ -87,7 +87,7 @@ A declaration only changes how a sighting is weighed.
    NPC), reused, with no new constant.
 3. **Being shown wrong** (optional, a new rule):
    - **Signs that disprove "absent":**
-     - a Gravedigger or Executor reads a Changeling;
+     - a Gravedigger or Coroner reads a Changeling;
      - an Archivist names one;
      - someone is seen on two blocks at once;
      - a Lookout proves someone home on a night they were "seen".

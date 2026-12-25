@@ -401,7 +401,7 @@ const ROLES = {
 		"desc": "The first time each day the Diviner is out in public on a block with two or more others, learns whether at least one of them is a Minion."},
 	"dowser": {"name": "Dowser", "align": "good", "kind": "info", "day": true,
 		"desc": "The first time each day the Dowser is out in public on a block with two or more others, learns how many of them are evil."},
-	"executor": {"name": "Executor", "align": "good", "kind": "info",
+	"coroner": {"name": "Coroner", "align": "good", "kind": "info",
 		"desc": "At case start, learns one person. Should they die, learns their role the next morning."},
 	"gravedigger": {"name": "Gravedigger", "align": "good", "kind": "info",
 		"desc": "Each night after an execution, learns the true role of the executed."},
@@ -460,12 +460,12 @@ const ROLES = {
 }
 
 ## The script: what may be in play in a case. No duplicates.
-const GOOD_ROLES = ["archivist", "augur", "chronicler", "clerk", "confessor", "diviner", "dowser", "executor", "gainsayer", "gravedigger", "lamplighter",
+const GOOD_ROLES = ["archivist", "augur", "chronicler", "clerk", "confessor", "coroner", "diviner", "dowser", "gainsayer", "gravedigger", "lamplighter",
 	"magistrate", "martyr", "medium", "monitor", "nightwatch", "psychologist", "registrar", "rumormonger", "seer", "sexton", "surveyor", "veteran", "wakeman", "warden"]
 const MINION_ROLES = ["changeling", "maniac", "poisoner", "revenant", "scion"]
 const EVIL_ROLES = ["demon", "daykiller", "breathstealer", "vindictus", "changeling", "maniac", "poisoner", "revenant", "scion"]
 ## Gifts that produce readings to share.
-const INFO_ROLES = ["archivist", "augur", "chronicler", "clerk", "confessor", "diviner", "dowser", "executor", "gainsayer", "gravedigger", "hearthwitch",
+const INFO_ROLES = ["archivist", "augur", "chronicler", "clerk", "confessor", "coroner", "diviner", "dowser", "gainsayer", "gravedigger", "hearthwitch",
 	"lamplighter", "magistrate", "medium", "monitor", "nightwatch", "psychologist", "registrar", "rumormonger", "seer", "surveyor", "wakeman"]
 ## Setup protection: at least two start-knowledge gifts and one strong identifier.
 const START_ROLES = ["archivist", "clerk", "surveyor", "rumormonger", "gainsayer"]
@@ -538,7 +538,7 @@ const HINT_PACKAGES = {
 	"night_sight": {"roles": ["seer", "nightwatch", "wakeman", "lamplighter", "hearthwitch", "monitor", "medium"], "name": "a night-sight gift",
 		"card": "night sight",
 		"text": "My gift shows me things in the dark hours."},
-	"the_dead": {"roles": ["gravedigger", "medium", "executor", "martyr"], "name": "a gift of the dead",
+	"the_dead": {"roles": ["gravedigger", "medium", "coroner", "martyr"], "name": "a gift of the dead",
 		"card": "the dead",
 		"text": "My gift has to do with the dead, and with death."},
 	"shelter": {"roles": ["warden", "veteran", "sexton"], "name": "a sheltering gift",
@@ -547,10 +547,10 @@ const HINT_PACKAGES = {
 	"people": {"roles": ["diviner", "dowser", "psychologist", "confessor", "augur", "seer"], "name": "a gift for reading people",
 		"card": "reading people",
 		"text": "My gift lets me read people for what they truly are."},
-	"justice": {"roles": ["magistrate", "executor", "gravedigger", "martyr"], "name": "a gift of the gallows",
+	"justice": {"roles": ["magistrate", "coroner", "gravedigger", "martyr"], "name": "a gift of the gallows",
 		"card": "the gallows",
 		"text": "My gift turns on the gallows, and on who goes to it."},
-	"true_gifts": {"roles": ["gravedigger", "monitor", "executor", "registrar"], "name": "a gift of true callings",
+	"true_gifts": {"roles": ["gravedigger", "monitor", "coroner", "registrar"], "name": "a gift of true callings",
 		"card": "true callings",
 		"text": "My gift shows me a person's true calling, whatever they claim."},
 	"chosen": {"roles": ["registrar", "seer", "confessor"], "name": "a searching gift",

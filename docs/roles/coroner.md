@@ -15,7 +15,7 @@ The rules every role shares are in [general_rules.md](general_rules.md).
 | **Side and kind** | Good; information, once per game |
 | **In game** | "Once per case, before a meeting, secretly chooses someone. The morning after they die, learns their alignment, and every role whose ability chose them." |
 | **Walks at night** | No |
-| **Code** | `sim/roles/executor.gd` today |
+| **Code** | `sim/roles/coroner.gd`; still the Executor's gift until Beadle's part is in |
 | **On a script** | Not on the default one |
 
 ---
@@ -158,7 +158,7 @@ Gravedigger.
 
 # Part 2. How it works today
 
-This is the Executor (`sim/roles/executor.gd`).
+This is the Executor (`sim/roles/coroner.gd`; the name changed first, Dec 25).
 
 - **On the first night** it's given one random person, and knows who.
 - **The morning after they die,** however they die, it learns their role.
@@ -178,14 +178,14 @@ This is the Executor (`sim/roles/executor.gd`).
 
 | | Should | Does today | Who |
 |---|---|---|---|
-| 1 | Named the Coroner | The Executor. Old saves need to keep loading, as for the Maniac (#1440) | Quill |
+| 1 | Named the Coroner | **Built** (Dec 25). Old scripts, cases and logs load under the new name | Quill |
 | 2 | Chooses someone once, before a meeting | Given a random person on the first night | Beadle |
 | 3 | Learns every role that chose them, and their alignment | Learns their role | Beadle |
 | 4 | The game keeps a record of which working abilities chose whom | **Built** (Dec 25): `AbilityLog.roles_on` in `sim/ability_log.gd`. No role reads it yet | Quill |
 | 5 | A bluffer builds a list, and can say it chose whoever just died | Names a charge, then a role | Beadle |
 | 6 | The town weighs a list | Weighs a single role | Lantern |
 | 7 | Cards, voices, the role text and the manual | Written for the Executor | Herald |
-| 8 | Storyteller choices, in [storyteller.md](../design/storyteller.md) | Written for the Executor | Quill |
+| 8 | Storyteller choices, in [storyteller.md](../design/storyteller.md) | **Written** (Dec 25) | Quill |
 
 **Lantern on the judge** (from the design and the code; nothing run): a fair cost.
 - **Easy:** a role on the list being in play. The Registrar's three roles already work this way.

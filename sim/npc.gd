@@ -52,8 +52,8 @@ var gift_request = {}        # an agreed player request for tonight: {night, rol
 
 ## Gift state.
 var vet_used = false         # Veteran: survived their one attack
-var executor_target = ""     # Executor: person learned at case start
-var executor_resolved = false # Executor: whether post-death role reading has fired
+var coroner_target = ""     # Coroner: person learned at case start
+var coroner_resolved = false # Coroner: whether post-death role reading has fired
 var registrar_roles: Array = [] # Registrar: three-role slate learned at case start
 var gift_used = false        # one-shot gifts spent (Sexton's knell)
 var medium_visited: Array = []   # Medium: the dead whose homes they've visited

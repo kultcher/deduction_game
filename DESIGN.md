@@ -123,7 +123,7 @@ explainable in hindsight (pillars 2 and 3).
 - Night: evil acts, gifts fire, the player takes one night action.
 - **Day gifts** fire during the day: the Dowser on its first public block with company,
   the Augur that night, after the meeting (stamped as of that day's evening; that night's poison
-  breaks it; Michael, Dec 23), the Executor's reading in the
+  breaks it; Michael, Dec 23), the Coroner's reading in the
   morning after its charge dies.
 - **Night order** (Michael, Dec 24: the official list; `World.resolve_night`). It's a fixed order. A new role joins one of
   these steps, or gets its own.
@@ -386,7 +386,7 @@ As at a Clocktower table, a Storyteller shapes the case within the rules: it dea
     simply work. Leaning evil, they feed evil's world. Under neutral they are plausible about half
     the time and otherwise wrong but not wildly so. A broken yes-or-no is wrong three times in four.
   - **Batch 1 (Dec 6):** the Seer (Red Herring, Marked, a broken answer), the Gravedigger, the
-    Clerk and the Archivist, and the Executor's Marked check.
+    Clerk and the Archivist, and the Coroner's Marked check.
   - **Batch 2 (Dec 7):** the Augur mirrors the Seer. It now learns at the start of the night,
     after that night's lean is read, and a broken Augur is wrong three times in four
     (`AUGUR_BROKEN_WRONG`). Leaning evil, a level the Demon made reads Cold and a Marked soul's
@@ -432,7 +432,7 @@ As at a Clocktower table, a Storyteller shapes the case within the rules: it dea
       memory.
     - **Psychologist (broken):** two true statements, the weightiest: gift readings over
       sightings over alibis, and words that point at evil first.
-    - **Executor (broken):** as the Gravedigger, but one the Demon killed never reads as evil.
+    - **Coroner (broken):** as the Gravedigger, but one the Demon killed never reads as evil.
     - **Revenant's curse:** the yes-voter the Demon would most like gone (its hunting
       priorities), unless the town strongly distrusts them.
     - **Burdens, where dealt:** Unrequited on a crowded block, with an evil beloved;
@@ -471,7 +471,7 @@ As at a Clocktower table, a Storyteller shapes the case within the rules: it dea
 | Confessor | Each night from night 1, summons one living person to their workplace or one of their two haunts, and learns whether their spirit is good. The person summoned walks there in a trance and believes they stayed home. An evil soul, or a Marked one that registers, leaves no memory of who came, only of where. Is out at night. |
 | Diviner (experimental, placeholder name) | The Dowser rework (Michael, Dec 24): the first time each day they're out in public on a block with two or more others also in public, learns whether at least one of those is a Minion. The Demon doesn't count. Marked can register. |
 | Dowser | The first time each day they're out in public on a block with two or more others also in public, learns how many of those are evil. A day reading, shared with its time. |
-| Executor | Starts knowing one other person. If that person dies, learns their role the next morning (Marked reads as an evil role 30% of the time; poison or Delusional corrupts it). |
+| Coroner | Starts knowing one other person. If that person dies, learns their role the next morning (Marked reads as an evil role 30% of the time; poison or Delusional corrupts it). |
 | Gravedigger | Each night after an execution (a Martyr's hanging counts), learns the hanged person's true role. |
 | Lamplighter | Each night walks the lamp route through every block (so is out, and can be seen) and learns how many others were out. |
 | Magistrate | Each night from night 1, learns whether the first townsperson (other than the player or the Magistrate) to nominate that day shared an alignment with their nominee. No nomination, no reading. |
@@ -542,11 +542,11 @@ overlaps, so future roles have places to fit. A hint names a family, never the g
 1. Official business: Archivist, Clerk, Chronicler, Registrar.
 2. The town's affairs: Magistrate, Surveyor, Rumormonger.
 3. Night sight: Seer, Night Watch, Lamplighter, Monitor, Medium.
-4. The dead: Gravedigger, Medium, Executor, Martyr.
+4. The dead: Gravedigger, Medium, Coroner, Martyr.
 5. Shelter: Warden, Veteran, Sexton.
 6. Reading people: Dowser, Psychologist, Confessor, Augur, Seer.
-7. The gallows: Magistrate, Executor, Gravedigger, Martyr.
-8. True callings: Gravedigger, Monitor, Executor, Registrar.
+7. The gallows: Magistrate, Coroner, Gravedigger, Martyr.
+8. True callings: Gravedigger, Monitor, Coroner, Registrar.
 9. Searching: Registrar, Seer, Confessor.
 10. Light against the dark: Night Watch, Lamplighter, Psychologist, Sexton.
 11. Cheating death: Medium, Martyr, Warden.
@@ -2178,7 +2178,7 @@ lines); the C# solver kernel (slices C0–C3); `game.gd` split into four helpers
 golden capture in CI.
 
 **Nov 3–4:** the Tavern's evening gossip and the Town Hall; scripts, the script editor and
-the New Case screen; five new town gifts (Augur, Chronicler, Executor, Magistrate,
+the New Case screen; five new town gifts (Augur, Chronicler, Coroner, Magistrate,
 Registrar), the Surveyor rework and the public-only Dowser; meeting plan M1 (peer role
 gossip) and M2a (player nominations on a case, reactive testimony, crowd fading, block
 safety); Nov 4 playtest fixes (evil aware of your promises, Scion-aware cover).

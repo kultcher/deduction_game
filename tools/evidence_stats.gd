@@ -11,7 +11,7 @@
 ## - leans on a card's own teller are counted apart (n_self_pos / n_self_neg, Michael Dec 6) and
 ##   kept out of the tallies above, which then describe the people the evidence names: a plausible
 ##   reading clears its teller a little, whoever the teller is, so counting that as a clear made a
-##   gift naming nobody living (Executor, Psychologist) read as evil clearing a teammate.
+##   gift naming nobody living (Coroner, Psychologist) read as evil clearing a teammate.
 ## Two counts of the same buckets (Quill, Dec 4):
 ## - card-days (evidence_kinds, ...): every after-meeting sample, so a card held for five days
 ##   counts five times;
