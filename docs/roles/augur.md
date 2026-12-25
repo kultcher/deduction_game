@@ -129,8 +129,8 @@ What the Storyteller chooses, and why, is in [storyteller.md](../design/storytel
 
 ## Making the reading
 
-Each night from the first day on. With an Augur on the script, dealt or not, the Poisoner strikes first, then the Augur
-learns, then the Demon chooses its victim (`World.poison_comes_first`).
+Each night from the first day on. The Poisoner strikes first, then the Augur learns, then the Demon chooses its victim, as on
+every script (Michael, Dec 24; DESIGN.md, "Night order").
 
 1. It finds the first part of the day the Augur was off work and out in town: morning, afternoon or evening. A part spent at
    home is passed over.
@@ -205,8 +205,8 @@ private.
 **Poisoning it.** The same 4.0 applies, plus some luck. The poison spoils that night's reading.
 
 **What striking first costs evil.** The Poisoner can't know whom the Demon will kill, or that it means to fake a quiet night.
-- The Demon leans away from killing someone just poisoned (4 points less). *It will avoid them instead (Michael, Dec 24; not
-  built yet: [poisoner.md](poisoner.md), Part 3, row 6).*
+- The Demon passes over whoever was just poisoned, unless they're a suspected Veteran not yet attacked, the one person who could be the Augur
+  that read it Hot, or the only one left to kill (Michael, Dec 24; [poisoner.md](poisoner.md), Part 3, row 6).
 - The Poisoner weighs breaking a suspected Warden as for an ordinary victim, not a prominent one.
 - If a suspected Veteran would be the Demon's pick once their gift is broken, the Poisoner goes for them. Not for a Hexer, which
   doesn't choose whom it kills, unless a Maniac hunts in its place.
@@ -243,7 +243,6 @@ into the code, not in `tuning.gd`.
 | `Setup.MARKED_CHECK_CHANCE` | 0.65 | A Marked soul registering, for the judge and under a neutral lean |
 | `Storyteller.MARKED_CHECK_EVIL`, `MARKED_CHECK_GOOD` | 0.8, 0.5 | The same when the Storyteller leans |
 | `Evil.AUGUR_DEMON_CROWD` | 4 | How many others must be there before a bluffer lets a true Hot stand |
-| `Evil.KILL_JUST_POISONED` | -4.0 | How far the Demon leans away from someone just poisoned (started at -2; Michael, Dec 24) |
 | `Evil.KILL_INFO_CLAIM`, `KILL_IDENTIFIER_BONUS` | 3.0, 1.0 | What its claim is worth to the Demon and Poisoner |
 
 **Tests:** `test_augur_rework`, `test_augur_demon`, `test_augur_wording`, `test_augur_night_order`, `test_augur_judge`.
@@ -258,8 +257,8 @@ into the code, not in `tuning.gd`.
 | 4 | To check in play: is Hot still too strong? | I found no playtest with an Augur in it. | Michael |
 
 *Row 1, on the Augur evil can work out, is built (Dec 24, #1380). So are rows 3 and 5 to 7, on a Hot only, the
-night's order, evenings and a hanged Augur (Dec 24, #1404).* The Poisoner acting before the Demon is for every script (Michael,
-Dec 24); the rest is still to be built ([poisoner.md](poisoner.md), Part 3, row 6).
+night's order, evenings and a hanged Augur (Dec 24, #1404).* The Poisoner acting before the Demon is built for every
+script (Michael, Dec 24; [poisoner.md](poisoner.md), Part 3, row 6).
 
 **Also waiting, in the exploration backlog:** making the Augur "blind" to who else is on its block, retuning its bluff, and
 letting the people a reading touches speak up.
