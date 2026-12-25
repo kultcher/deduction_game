@@ -1,4 +1,4 @@
-## Evil roles: the Demon's targeting, Poisoner, Breathstealer, Revenant (totem and curse), Scion, Brute.
+## Evil roles: the Demon's targeting, Poisoner, Breathstealer, Revenant (totem and curse), Scion, Maniac.
 ## Merged from: test_chunk6a_sexton_brute, test_mechanics_curse, test_roster.
 extends SceneTree
 
@@ -17,7 +17,7 @@ const Bridge = preload("res://game/workshop_bridge.gd")
 const History = preload("res://workshop/live_history.gd")
 const Solver = preload("res://workshop/solver.gd")
 const ScriptBuilder = preload("res://sim/script_builder.gd")
-const BruteDef = preload("res://sim/roles/brute.gd")
+const ManiacDef = preload("res://sim/roles/maniac.gd")
 const Tuning = preload("res://sim/tuning.gd")
 const ScriptDef = preload("res://sim/script_def.gd")
 
@@ -35,7 +35,7 @@ func _init() -> void:
 func _main() -> void:
 	_run_roster()
 	_run_mechanics_curse()
-	_run_chunk6a_sexton_brute()
+	_run_chunk6a_sexton_maniac()
 	print("Roles: evil: %d checks, %d failures" % [checks, fails])
 	quit(1 if fails > 0 else 0)
 
@@ -135,13 +135,13 @@ func _run_mechanics_curse() -> void:
 
 # ---------------------------------------------------------------- from test_chunk6a_sexton_brute
 
-func _run_chunk6a_sexton_brute() -> void:
-	_test_brute_registration_and_attributes()
-	_test_brute_hunting_and_demon_idle()
-	_test_brute_drops_two_traces()
-	_test_brute_identifier_interactions()
-	_test_brute_death_demon_resumes_hunt()
-	_test_brute_experimental_on_scripts()
+func _run_chunk6a_sexton_maniac() -> void:
+	_test_maniac_registration_and_attributes()
+	_test_maniac_hunting_and_demon_idle()
+	_test_maniac_drops_two_traces()
+	_test_maniac_identifier_interactions()
+	_test_maniac_death_demon_resumes_hunt()
+	_test_maniac_experimental_on_scripts()
 	_test_evil_reads_the_bell()
 	_test_veteran_reads_the_hunter()
 
@@ -356,20 +356,20 @@ func _give_role(w, n, role_id: String) -> void:
 			w.minion_ids.append(n.id)
 
 
-func _test_brute_registration_and_attributes() -> void:
-	_check(C.has_role_def("brute"), "Brute registered in role registry")
-	var rdef = C.role_def("brute")
-	_check(rdef.id == "brute", "Brute id matches")
-	_check(rdef.align == "evil", "Brute align is evil")
-	_check(rdef.kind == "evil", "Brute kind is evil")
-	_check(rdef.minion, "Brute minion flag is true")
-	_check(rdef.night_walk, "Brute night_walk is true")
-	_check("brute" in C.MINION_ROLES, "Brute in C.MINION_ROLES")
-	_check("brute" in C.EVIL_ROLES, "Brute in C.EVIL_ROLES")
-	_check(not ("brute" in C.GOOD_ROLES), "Brute not in C.GOOD_ROLES")
+func _test_maniac_registration_and_attributes() -> void:
+	_check(C.has_role_def("maniac"), "Maniac registered in role registry")
+	var rdef = C.role_def("maniac")
+	_check(rdef.id == "maniac", "Maniac id matches")
+	_check(rdef.align == "evil", "Maniac align is evil")
+	_check(rdef.kind == "evil", "Maniac kind is evil")
+	_check(rdef.minion, "Maniac minion flag is true")
+	_check(rdef.night_walk, "Maniac night_walk is true")
+	_check("maniac" in C.MINION_ROLES, "Maniac in C.MINION_ROLES")
+	_check("maniac" in C.EVIL_ROLES, "Maniac in C.EVIL_ROLES")
+	_check(not ("maniac" in C.GOOD_ROLES), "Maniac not in C.GOOD_ROLES")
 
 
-func _test_brute_hunting_and_demon_idle() -> void:
+func _test_maniac_hunting_and_demon_idle() -> void:
 	var g = Game.new()
 	g.log_dir = "user://test_logs"
 	g.new_case(12345, 7)
@@ -377,24 +377,24 @@ func _test_brute_hunting_and_demon_idle() -> void:
 	var evils = w.living().filter(func(p): return p.is_evil())
 	var demon_npc = w.demon()
 	var minion_npc = evils.filter(func(p): return p != demon_npc)[0]
-	_give_role(w, minion_npc, "brute")
+	_give_role(w, minion_npc, "maniac")
 
 	w.day = 1
 	var victim = w.living_good()[0]
 	w.resolve_night()
 
-	# While Brute is alive and active: Brute hunted and Demon stayed home
-	_check(minion_npc.out_last_night, "Brute night-walked on the hunt")
-	# The demon's chosen target (not necessarily living_good()[0]): read the Brute's hunt walk.
-	var hunt: Array = w.night_walkers.filter(func(wk): return wk.id == minion_npc.id and "(as Brute)" in str(wk.why))
-	var hunted: Array = w.living().filter(func(p): return not hunt.is_empty() and ("hunting %s (as Brute)" % p.name) == str(hunt[0].why))
-	hunted.append_array(w.npcs.filter(func(p): return not p.alive and not hunt.is_empty() and ("hunting %s (as Brute)" % p.name) == str(hunt[0].why)))
-	_check(not hunted.is_empty() and minion_npc.night_block == hunted[0].home_block, "Brute arrived at the hunted victim's home block")
-	_check(not demon_npc.out_last_night, "Demon stayed home while Brute was hunting")
+	# While Maniac is alive and active: Maniac hunted and Demon stayed home
+	_check(minion_npc.out_last_night, "Maniac night-walked on the hunt")
+	# The demon's chosen target (not necessarily living_good()[0]): read the Maniac's hunt walk.
+	var hunt: Array = w.night_walkers.filter(func(wk): return wk.id == minion_npc.id and "(as Maniac)" in str(wk.why))
+	var hunted: Array = w.living().filter(func(p): return not hunt.is_empty() and ("hunting %s (as Maniac)" % p.name) == str(hunt[0].why))
+	hunted.append_array(w.npcs.filter(func(p): return not p.alive and not hunt.is_empty() and ("hunting %s (as Maniac)" % p.name) == str(hunt[0].why)))
+	_check(not hunted.is_empty() and minion_npc.night_block == hunted[0].home_block, "Maniac arrived at the hunted victim's home block")
+	_check(not demon_npc.out_last_night, "Demon stayed home while Maniac was hunting")
 	_check(demon_npc.night_block == demon_npc.home_block, "Demon remained on their home block")
 
 
-func _test_brute_drops_two_traces() -> void:
+func _test_maniac_drops_two_traces() -> void:
 	var g = Game.new()
 	g.log_dir = "user://test_logs"
 	g.new_case(23456, 7)
@@ -402,7 +402,7 @@ func _test_brute_drops_two_traces() -> void:
 	var evils = w.living().filter(func(p): return p.is_evil())
 	var demon_npc = w.demon()
 	var minion_npc = evils.filter(func(p): return p != demon_npc)[0]
-	_give_role(w, minion_npc, "brute")
+	_give_role(w, minion_npc, "maniac")
 
 	w.day = 1
 	w.resolve_night()
@@ -413,21 +413,21 @@ func _test_brute_drops_two_traces() -> void:
 	var sid = "scene_" + victim_id
 	_check(w.scenes.has(sid), "Murder scene recorded")
 	var sc = w.scenes[sid]
-	_check(sc.traces.size() == 2, "Brute murder scene leaves exactly two physical traces")
-	# Both traces point toward the Brute
+	_check(sc.traces.size() == 2, "Maniac murder scene leaves exactly two physical traces")
+	# Both traces point toward the Maniac
 	_check(sc.trace != null, "Primary trace exists")
 	_check(sc.traces[1] != null, "Second trace exists")
 
 
-func _test_brute_identifier_interactions() -> void:
+func _test_maniac_identifier_interactions() -> void:
 	var g = Game.new()
 	g.log_dir = "user://test_logs"
 	g.new_case(34567, 7)
 	var w = g.w
 	var evils = w.living().filter(func(p): return p.is_evil())
 	var demon_npc = w.demon()
-	var brute_npc = evils.filter(func(p): return p != demon_npc)[0]
-	_give_role(w, brute_npc, "brute")
+	var maniac_npc = evils.filter(func(p): return p != demon_npc)[0]
+	_give_role(w, maniac_npc, "maniac")
 
 	var seer_npc = w.living_good()[0]
 	_give_role(w, seer_npc, "seer")
@@ -436,52 +436,52 @@ func _test_brute_identifier_interactions() -> void:
 	var good_other = w.living_good()[1]
 	good_other.secret_mod = ""
 
-	# Seer reading on pair [brute, good_other] without demon or marked
+	# Seer reading on pair [maniac, good_other] without demon or marked
 	var rdef_seer = C.role_def("seer")
 	var r_seer = rdef_seer.generate_reading(w, seer_npc, {}, Mind)
-	# When checked against Brute: Brute does NOT register as demon
-	_check(not w.registers_demon(brute_npc), "Brute does not register as the demon to Seer")
+	# When checked against Maniac: Maniac does NOT register as demon
+	_check(not w.registers_demon(maniac_npc), "Maniac does not register as the demon to Seer")
 
-	# Archivist can target Brute as minion
-	_check(C.is_minion("brute"), "Brute registers as a minion")
+	# Archivist can target Maniac as minion
+	_check(C.is_minion("maniac"), "Maniac registers as a minion")
 
 
-func _test_brute_death_demon_resumes_hunt() -> void:
+func _test_maniac_death_demon_resumes_hunt() -> void:
 	var g = Game.new()
 	g.log_dir = "user://test_logs"
 	g.new_case(45678, 7)
 	var w = g.w
 	var evils = w.living().filter(func(p): return p.is_evil())
 	var demon_npc = w.demon()
-	var brute_npc = evils.filter(func(p): return p != demon_npc)[0]
-	_give_role(w, brute_npc, "brute")
+	var maniac_npc = evils.filter(func(p): return p != demon_npc)[0]
+	_give_role(w, maniac_npc, "maniac")
 
-	# Execute or kill Brute
-	brute_npc.alive = false
-	brute_npc.death_day = 1
-	brute_npc.death_cause = "executed"
+	# Execute or kill Maniac
+	maniac_npc.alive = false
+	maniac_npc.death_day = 1
+	maniac_npc.death_cause = "executed"
 
 	w.day = 1
 	w.resolve_night()
 
 	# Demon resumes hunting!
-	_check(demon_npc.out_last_night, "Demon resumes hunting when Brute is dead")
+	_check(demon_npc.out_last_night, "Demon resumes hunting when Maniac is dead")
 
 
 ## Maintenance 2026-11-05 A1: the bell stops the Breathstealer (choosing and the meeting).
-func _test_brute_experimental_on_scripts() -> void:
-	_check(BruteDef.new().status == "experimental", "Brute is marked experimental")
-	_check(not ("brute" in ScriptDef.default_script().minions) and ScriptDef.default_script().is_default(), "the Default script leaves the Brute off")
+func _test_maniac_experimental_on_scripts() -> void:
+	_check(ManiacDef.new().status == "experimental", "Maniac is marked experimental")
+	_check(not ("maniac" in ScriptDef.default_script().minions) and ScriptDef.default_script().is_default(), "the Default script leaves the Maniac off")
 	var drawn: bool = false
 	for sd in range(1, 61):
-		if "brute" in ScriptBuilder.dynamic({"seed": sd}).minions:
+		if "maniac" in ScriptBuilder.dynamic({"seed": sd}).minions:
 			drawn = true
-	_check(not drawn, "60 dynamic scripts never draw the Brute")
-	_check("brute" in ScriptBuilder.dynamic({"seed": 7, "include": ["brute"]}).minions, "a playtest 'include' mark still puts the Brute on")
-	_check("brute" in ScriptDef.roster().minions, "the script editor still offers the Brute")
+	_check(not drawn, "60 dynamic scripts never draw the Maniac")
+	_check("maniac" in ScriptBuilder.dynamic({"seed": 7, "include": ["maniac"]}).minions, "a playtest 'include' mark still puts the Maniac on")
+	_check("maniac" in ScriptDef.roster().minions, "the script editor still offers the Maniac")
 
 
-## Maintenance A12: the Veteran reads whoever hunted (the Brute, when it hunts).
+## Maintenance A12: the Veteran reads whoever hunted (the Maniac, when it hunts).
 func _test_evil_reads_the_bell() -> void:
 	var g = Game.new()
 	g.log_dir = "user://test_logs"
@@ -521,10 +521,10 @@ func _test_veteran_reads_the_hunter() -> void:
 	g.log_dir = "user://test_logs"
 	g.new_case(67890, 10)
 	var w = g.w
-	var brute = w.living().filter(func(p): return p.is_evil() and p != w.demon())[0]
-	_give_role(w, brute, "brute")
-	brute.poisoned = false
-	_check(w.night_killer() == brute, "an active Brute is tonight's killer")
+	var maniac = w.living().filter(func(p): return p.is_evil() and p != w.demon())[0]
+	_give_role(w, maniac, "maniac")
+	maniac.poisoned = false
+	_check(w.night_killer() == maniac, "an active Maniac is tonight's killer")
 	w.sexton_suppression_night = w.day
 	w.phase = C.NIGHT
 	_check(w.night_killer() == w.demon(), "under the bell the Demon hunts")

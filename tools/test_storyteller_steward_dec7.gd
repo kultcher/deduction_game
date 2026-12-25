@@ -48,7 +48,7 @@ func _init() -> void:
 	_check(not is_equal_approx(h_gap, d_gap), "a Hexer with a Scion has no night walker to cover (%+.2f)" % h_gap)
 
 	# ---- A20: the bell's Minions carry a tag, the Changeling's included, and nobody else's.
-	for m in ["poisoner", "scion", "revenant", "brute", "changeling"]:
+	for m in ["poisoner", "scion", "revenant", "maniac", "changeling"]:
 		_check("bell_stopped" in ScriptDef.tags_of(m), "the bell stops the %s (tagged)" % m)
 	for r in C.GOOD_ROLES + ["demon"]:
 		if "bell_stopped" in ScriptDef.tags_of(r):

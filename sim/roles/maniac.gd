@@ -1,15 +1,15 @@
-## Brute role definition and simulation hooks.
+## Maniac role definition and simulation hooks.
 ##
 ## A violent minion who hunts in place of the Demon while alive. The Demon stays
-## home and leaves no traces while the Brute hunts. The Brute drops two physical traces
+## home and leaves no traces while the Maniac hunts. The Maniac drops two physical traces
 ## per hunt. Identifies strictly as a Minion (not a Demon). When executed or suppressed
 ## by the Sexton, the Demon hunts as normal.
 extends "res://sim/role_def.gd"
 
 
 func _init() -> void:
-	id = "brute"
-	display_name = "Brute"
+	id = "maniac"
+	display_name = "Maniac"
 	align = "evil"
 	kind = "evil"
 	tags = ["minion", "night_walker", "bell_stopped"]
@@ -23,5 +23,5 @@ func _init() -> void:
 	status = "experimental"
 
 
-func is_active_hunter(w, brute) -> bool:
-	return brute != null and brute.alive and not brute.gift_broken() and not w.is_minion_suppressed()
+func is_active_hunter(w, maniac) -> bool:
+	return maniac != null and maniac.alive and not maniac.gift_broken() and not w.is_minion_suppressed()

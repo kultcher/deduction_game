@@ -1,7 +1,6 @@
 # Good NPCs lie tactically (design note)
 
-**Status: first draft, Dec 24, 2026. Nothing is cleared to build.** Written by Claude-Vicar, with Beadle's input. Lantern's is
-still to come (section 11). Facts about today's game were read from the code, not run. Everything marked *proposed* is mine, for
+**Status: first draft, Dec 24, 2026. Nothing is cleared to build.** Written by Claude-Vicar, with Beadle's and Lantern's input. Facts about today's game were read from the code, not run. Everything marked *proposed* is mine, for
 Michael to decide. It builds on [secrets_rework.md](secrets_rework.md), sections 2 and 10.1.
 
 ---
@@ -31,7 +30,7 @@ available. Someone hiding for safety doesn't volunteer the lie.
 - **Hardly anyone takes back a public claim.** It happens only in last words, when a condemned person whose claim wasn't their real answer
   corrects it. Evil swaps a bluff only before claiming it, or to declare as the Martyr.
 - **Evil sometimes double-claims on purpose,** taking a gift someone else has claimed. So not every double claim is one it wants to escape.
-- **The judge can't make sense of a change.** As I read it, two different gifts claimed by one person, or one gift claimed by two, can't both
+- **The judge can't make sense of a change** (Lantern confirms). Two different gifts claimed by one person, or one gift claimed by two, can't both
   be honest. So with nothing else changed, anyone who switched would look like a certain liar, and liars are evil. One part is ready:
   when you put a case to someone, only each person's latest public claim counts.
 - **The real holder speaks up at once** when someone else claims their gift (Michael, Nov 19).
@@ -45,9 +44,13 @@ available. Someone hiding for safety doesn't volunteer the lie.
 **Michael isn't worried about losing the double claim as a tell** (Dec 24): "Evil needs the help", and good lies should be rare overall. A good
 bluffer will sometimes claim another good person's gift by accident, "which is helpful".
 
-**What the liar does next (*proposed*):** they usually back down when the real holder speaks up, because their lie is now hurting someone
+**What the liar does next (*proposed*):** they nearly always back down when the real holder speaks up, because their lie is now hurting someone
 good. It should happen at the same meeting, in reply: the real holder already moves up to speak next, and the liar can answer right
-after (Beadle). A stubborn one may hold out a while. Evil can back down too, so backing down doesn't prove anyone good.
+after (Beadle). Evil can back down too, so backing down doesn't prove anyone good.
+
+**It keeps some of the tell.** The judge can see when each claim was made. If both people have had a meeting to give way in and neither did, a good
+liar is very unlikely, and one of them is probably evil again. That's only as strong as the rule, so good liars have to back down in nearly every
+case (Lantern).
 
 ## 4. Taking a claim back
 
@@ -60,14 +63,18 @@ Good and evil both need this, and it's useful without the rest, so it comes firs
   them as readings. Whoever a false reading harmed is relieved, and whoever it cleared loses that.
 - **Once a game each.** A second change is just being caught.
 - **It costs trust.** Most from people who acted on the lie, and least from anyone who already knew the truth.
-- **The town doesn't take it as proof of evil.** It asks whether a frightened good person would have told that lie:
+- **It raises suspicion, but doesn't convict.** A lie is rare for someone good and ordinary for evil (Lantern). The town asks whether a frightened
+  good person would have told that lie:
 
 | Looks more honest | Looks more like evil |
 |---|---|
 | The old claim was modest and hurt nobody | The old claim accused someone, or cleared a suspect |
 | They came forward on their own | They were caught first |
 | The new gift explains why they'd hide | The new gift happens to explain the very thing they were caught in |
-| Someone they confided in backs them up | Nobody heard of it until now |
+| Someone they confided in backs them up | |
+
+Lantern would have the judge start with the first and third rows, which it can read from the claims and sightings themselves. The second needs the game to
+note why someone changed their claim. The fourth is that person's word, which a teammate can fake. Each row needs a number, for Michael to approve.
 
 **When evil uses it (*proposed*, from Beadle):**
 - it was seen out at night while claiming a gift that stays home;
@@ -208,11 +215,22 @@ Each step is measured before the next: how often it happens, how often it's caug
 **A risk in step 1:** while only evil changes its claim, a change is proof of evil. So the switch (section 12) stays off for players until
 step 2 is in.
 
-**Asked of Lantern:**
-- Is my reading in section 2 right, that a changed claim looks like certain evil today?
-- Can the judge allow for good lies with a simple rate, rather than working through who might be lying?
-- How should a change of claim weigh, and can it follow the table in section 4?
-- What else assumes good people never claim a false gift? The Confessor's excuse is one (Michael, Dec 21).
+**What it means for the judge (Lantern):**
+- **A simple rate is enough.** When claims are in dispute, each possible town also allows a low chance that one of those people is a good liar. Their
+  claim and readings then say nothing. It allows one good liar at a time, and at most two people in dispute.
+- **Undisputed claims keep their weight,** but their readings get a small extra doubt, handled the way poison is now.
+- **Speed:** a little extra work, and only when a claim is in dispute.
+- **A new number for Michael, later:** how often a false claim comes from someone good. It should match what the game really does. As a guess, with a safety
+  lie in one game in three, it's about one false claim in ten.
+
+**What else assumes good people never claim a false gift (Lantern):**
+- **Night movement.** Someone hiding a walking gift behind one that stays home looks nearly certain to be lying once they're seen out.
+- **Quiet nights.** Every living Veteran claimant counts as a full explanation for one.
+- **Burdens.** Someone good is taken not to hold a Burden that their claimed gift never comes with.
+- **Readings of someone's gift,** such as a Gravedigger's, an Executor's or a Medium's. If one clashes with a dead person's claim, one of them looks like a liar.
+- **The Confessor's excuse** counts who hasn't claimed yet.
+- **Whoever really holds the gift** is certain the other claimant is evil. This matters most, since good liars will sometimes take a gift someone good holds.
+- **Not checked yet:** the Psychologist, the Registrar and the Town Hall record.
 
 ## 12. The on/off switch
 
@@ -227,6 +245,7 @@ does is evil, so taking a claim back would hurt evil more than help it.
 | Good people's claims | Always true, as today | May be bait or a safety lie |
 | Taking back a public claim | Nobody, except in last words, as today | Good and evil |
 | Evil spotting a claim to one of its own bluffs | Never comes up | Yes |
+| The judge | The same as today, at the same speed (Lantern) | Allows for good liars |
 
 - **What it costs:** with the switch off, evil caught out at night still can't move to a walking claim. That relief comes only with the
   switch on.
