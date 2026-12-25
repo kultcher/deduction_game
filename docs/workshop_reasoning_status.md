@@ -816,6 +816,10 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
 
 ## Change log
 
+- **2026-12-25 (a friend who knew; Michael's "Good townsfolk may lie" switch, Dec 24):** Told "I'm the Seer" in private, then hearing the same person claim the Martyr
+  before the town, a listener held two gifts from one person, which a case reads as a certain lie. → With the switch on they take the public claim for hiding, and the
+  private one stands. When it's later taken back for the gift they knew of, they think no worse of the teller. The Demonologist's own view is unchanged.
+  `test_confided_gift`.
 - **2026-12-25 (taking a claim back, the judge's half; Michael, Dec 24):** Someone who changed gifts could only be read as a certain liar. → For whoever
   heard them take the old claim back, that claim and every reading told under it stop asserting anything, and the person looks worse for having lied, not
   guilty. Nobody in the town can do it yet (Beadle's half, behind "Good townsfolk may lie"), so play is unchanged. `test_withdrawn_claims`.
