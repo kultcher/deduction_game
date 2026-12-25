@@ -7,15 +7,17 @@ reference. Sections 1 and 5 to 7 weren't chosen, and are kept for the record.
 ## The decision (Michael, Dec 24)
 
 The goal is to help evil, by not giving it bluffs that a good role in play easily counters.
-- **Every set has at least one role that walks at night, one with ongoing information and one with first-night information,** as
-  separate bluffs. Any other bluff in the set is a wildcard. So a set of three is one of each.
-- **Lean away from the Lamplighter when a Night Watch is in play:** about seven times less likely. Michael called it "honestly the
+- **Every set has at least one role that walks at night and one with ongoing information,** as separate bluffs.
+- **Lean towards a first-night information role as well,** but don't require one (+2.5 on today's scale, so about 2.7 times likelier).
+  Michael first required it. A 7-person town has only three bluffs, though, so evil there would never get the Martyr, Veteran,
+  Sexton, Gravedigger or Executor. The first four still get rarer there, which Michael accepts.
+- **Lean away from the Lamplighter when a Night Watch is in play:** about seven times less likely (-5). Michael called it "honestly the
   only super hard counter I can think of". The sweeps agree (Seneschal): it's the only pairing that clearly stands out, with
   82% hanged against 60%.
 - **The same on every Storyteller setting.** Friendly, Balanced and Spiteful no longer differ here.
 - **Dropped:** "always at least one that can be caught". Section 5 shows the deal often couldn't keep it.
 
-**Not covered by the decision** (assumed by Claude-Vicar; Seneschal to correct):
+**Not covered by the decision** (Claude-Vicar's assumptions, which Seneschal agrees with):
 - Forced bluffs in custom games, and evil choosing who takes which bluff, stay as they are.
 - When the good roles already hold every role of one kind on the script, the set goes without that kind.
 

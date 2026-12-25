@@ -127,6 +127,9 @@ jobs:
       - name: Verify full and PR suite selection
         if: matrix.shard == 1
         run: python3 tools/test_picker.py
+      - name: Check the sweep report's counter tables
+        if: matrix.shard == 1
+        run: python3 tools/test_sweep_report.py
       - name: Pick this shard's suites
         id: pick
         shell: bash

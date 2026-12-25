@@ -267,6 +267,7 @@ test_roles_people
 test_roles_registry
 test_roles_secrets
 test_roles_shelter
+test_score
 test_script_editor_bluffs
 test_scroll_cue
 test_second_hand_readings
