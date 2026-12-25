@@ -1387,9 +1387,9 @@ func _process(_delta: float) -> void:
 	if _cmd_busy:
 		_place_deliberating()
 		return
-	_place_day_panel()
 	_sync_travel_button()
 	_place_nav_crumbs()
+	_place_day_panel()   # after the breadcrumbs, which it keeps clear of
 	_place_deliberating()
 
 func _place_deliberating() -> void:
@@ -1502,10 +1502,25 @@ func _place_day_panel() -> void:
 	elif meeting_view != null and meeting_view.visible:
 		# The top seat of the circle holds the top centre: take the free top-left corner.
 		var mr: Rect2 = meeting_view.get_global_rect()
-		day_panel.global_position = mr.position + Vector2(12.0, 8.0)
+		day_panel.global_position = _clear_of_crumbs(mr.position + Vector2(12.0, 8.0), mr)
 	else:
 		var r: Rect2 = map_stage.get_global_rect()
-		day_panel.global_position = Vector2(round(r.position.x + (r.size.x - day_panel.size.x) / 2.0), r.position.y + 8.0)
+		day_panel.global_position = _clear_of_crumbs(Vector2(round(r.position.x + (r.size.x - day_panel.size.x) / 2.0), r.position.y + 8.0), r)
+
+## Where the day plaque goes when its usual place at `pos` in the stage `r` would touch the
+## breadcrumbs, as on a Steam Deck at 125% and 150%: further left on the same line, or below them
+## when the line has no room for both (Michael, Dec 24: both read in full).
+const CRUMBS_GAP = 8.0
+func _clear_of_crumbs(pos: Vector2, r: Rect2) -> Vector2:
+	if nav_crumbs == null or not nav_crumbs.visible:
+		return pos
+	var crumbs: Rect2 = nav_crumbs.get_global_rect()
+	if pos.x + day_panel.size.x + CRUMBS_GAP <= crumbs.position.x:
+		return pos
+	var left: float = floorf(crumbs.position.x - CRUMBS_GAP - day_panel.size.x)
+	if left >= r.position.x + 4.0:
+		return Vector2(left, pos.y)
+	return Vector2(pos.x, crumbs.end.y + CRUMBS_GAP)
 
 ## Hold the map's sunrise/sunset wave whenever a cutscene, meeting or non-approach
 ## conversation covers the map so the player sees the sweep when returning to town.
