@@ -1491,6 +1491,10 @@ class Evil:
 	## The Poisoner and the Demon together (Michael, Dec 24; EvilTeamwork). How often they make for the same place in the evening when
 	## they have something to plan (EvilTeamwork.needs).
 	const EVENING_MEETING_CHANCE = 0.5
+	## Agreeing whom to kill and whom to poison: what breaking a likely Warden adds when the one to die claims an information gift, and
+	## what a poison that would do nothing costs.
+	const TEAM_WARDEN_BROKEN = 1.3
+	const TEAM_WASTED_POISON = 10.0
 	## Poison rather than kill a strong ongoing gift (Michael, Dec 20; smarter evil 3.2;
 	## Evil.update_poison_keep). All four values approved by Michael (Dec 20-21; #1187):
 	## - POISON_KEEP_CHANCE: the once-per-claimant draw to commit, the first night a case holds. Half

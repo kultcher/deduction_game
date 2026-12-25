@@ -592,6 +592,11 @@ Benched: **Hearthwitch** (learns how many living lane-neighbours are evil; kept 
   they go to the same public place about half the time and talk. With a Hexer, that's any evening the Poisoner hasn't heard where today's hex
   was laid. With any other Demon, it's any evening someone good claims a gift worth acting on, even if both know of it already. It's an ordinary
   conversation, their one of the day, so the player or anyone else there can see it. A Hexer keeps to the place it chose.
+- **Choosing targets together** (Michael, Dec 24 and 25; `EvilTeamwork.agreed`): on a day the Demon and the Poisoner have talked, they agree one
+  person to kill and another to poison, by what each would want alone. Breaking a likely Warden counts for more when the one to die claims an
+  information gift, and a poison that would do nothing is ruled out. A known Veteran who hasn't been attacked comes first, poisoned and killed the same night, unless
+  they're the Demon's frame with more than four alive, or promised a ward. The Demon still weighs what the kill would prove, avoids anyone it expects to survive, and now and then
+  does something unpredictable. If the bell stops a poison the plan rested on, it chooses again. Without a talk each chooses alone. Not for a Hexer, whose victim is drawn.
 - **Breathstealer** (experimental delayed Demon, not a Minion): visits a victim at
   night, starting on night 0. A successful visit silences them the following day and
   kills them the following night. Protection is checked on the visit; the death's trace
