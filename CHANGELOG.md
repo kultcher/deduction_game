@@ -126,7 +126,8 @@ None of these is on a built-in script. The names are placeholders.
   decision. Beadle.
 - **The Maniac comes into play** (Michael). It kills in the Demon's place, so that it looks like the Demon early on. The plans for the judge and the
   trace solver are approved. Quill and Lantern.
-- **The Poisoner and Demon choose their targets together** once they've talked (Michael), and make a known Veteran a priority. Beadle.
+- **The Poisoner and Demon choose their targets together** once they've talked that day (Michael), and make a known Veteran a priority. They may meet
+  in the evening. A Hexer shares its plan for the next day, and keeps to it 7 times in 10. Beadle.
 - **Good people may lie tactically** (Michael): a Veteran baiting the Demon, or someone under pressure hiding a valuable gift. Good and
   evil can each take back a claim once a game, and that's built first. One switch covers it all, off by default. The design is in
   `docs/design/good_lies.md`. Beadle and Lantern.

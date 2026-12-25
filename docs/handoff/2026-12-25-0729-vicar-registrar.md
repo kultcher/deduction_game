@@ -9,6 +9,8 @@
 - **`docs/roles/registrar.md`** (new): first draft, with four questions in Part 3.
 - **`docs/roles/coroner.md`:** how a broken list goes wrong when leaning evil, and when it has nothing, or only the killer, on it (Quill).
 - **`DESIGN.md` and `docs/design/storyteller.md`:** two out-of-date lines on the Registrar corrected to match the code.
+- **Evil's teamwork** (Michael, Dec 25, through Seneschal; Beadle to build, at the values Beadle measured): `docs/roles/poisoner.md` and `CHANGELOG.md`.
+- **`BACKLOG_EXPLORATION.md`:** "The Coroner lies about whom it chose", linked from `docs/design/good_lies.md` (Michael, Dec 25).
 
 ## Checked
 

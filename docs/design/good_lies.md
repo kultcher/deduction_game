@@ -109,6 +109,9 @@ count a withdrawn one.
 
 **"Baiting is a proactive opt-in"** (Michael, Dec 24). The Nov 18 rule, that a good liar doesn't volunteer the lie, covers safety lies only.
 
+**An idea for later** (Michael, Dec 25; in BACKLOG_EXPLORATION.md, not cleared): a [Coroner](../roles/coroner.md) could lie about whom it chose, to trick the
+Demon.
+
 ### 5.2 What makes it hard
 
 - **The real Seer may be alive.** The liar can't know which gifts were dealt. On a 15-gift script with nothing claimed yet, a gift picked at random
