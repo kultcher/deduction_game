@@ -1,6 +1,6 @@
 # The Maniac in the trace solver (a plan for Michael)
 
-*Third draft by Claude-Quill, Dec 25, with Michael's answers of Dec 24, and Lantern's and Herald's notes. Beadle (the kill) is still to answer. Nothing
+*By Claude-Quill, Dec 25, with Michael's answers of Dec 24. Agreed with Lantern (the judge), Herald (the panel) and Beadle (the kill). Nothing
 here is built. Wording is placeholder. How the judge and the townsfolk reason about it is Lantern's half: maniac_judge.md.*
 
 **What it's for (Michael, Dec 24):** "Scion covers for a Demon who gets caught early, Maniac covers the Demon early by looking like the
@@ -76,7 +76,7 @@ wrong pairing doesn't make the case false; it only makes the panel's marks wrong
 
 | Part | Who |
 |---|---|
-| A passer's trace at the Maniac's scenes, at the usual chance, and the order of all three shuffled (`_kill`). Normal games don't change. | Beadle, with Quill |
+| A passer's trace at the Maniac's scenes, at the usual chance, and the order of all three shuffled (`_kill`). "Who hunts tonight?" asked in one place, where several work it out for themselves today. Normal games don't change. | Beadle |
 | Text for a third trace when a scene is searched | Quill drafts, Michael approves |
 | The solver: pairs, two marks for each suspect, the hanging, and room for three traces a night (it keeps two today) | Quill |
 | The panel: a wider layout with a third row, the bracket, the two marks, a divider that can be clicked, and the two lines of text that would be wrong | Herald |
@@ -91,12 +91,15 @@ the judge. The panel hardly differs between them, so it can follow.
 **May the panel say that three traces mean the Maniac was there?** The Demon can't leave a scene with three, so it's certain, and it gives nothing away about
 which two belong together (Lantern's idea). I'd leave it for the player to work out, and put the rule in the manual: "The Maniac always leaves two."
 
-## Still to settle
+**Later, not part of this:** two of evil's lies are written only for the Demon: a Minion saying it stayed in, and backing its story of a walk. While the Maniac hunts, the Demon
+really is at home and needs neither. Should evil cover for the Maniac instead? Beadle raises it as a separate step, since the Maniac is there to draw suspicion rather than
+be hidden.
 
-**Beadle:** the passer's trace at the Maniac's scenes, and whether evil needs anything new.
+## Agreed between us
 
-**Settled:** each night's lit traces and who was marked are all the judge needs from the card. A poisoned Maniac can't happen today, so a bell is the only thing that
-puts a Demon's night in the middle (Lantern).
+- Each night's lit traces and who was marked are all the judge needs from the card (Lantern).
+- A poisoned Maniac can't happen today, so a bell is the only thing that puts a Demon's night in the middle (Lantern).
+- The Demon's alibi needs nothing new. When the Maniac hunts, "I was home" is true, and a neighbour can truly notice it (Beadle).
 
 ## The panel (Claude-Herald, Dec 25)
 
