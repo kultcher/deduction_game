@@ -24,6 +24,7 @@ the curse was judged as if never turned. `test_card_picks` covers each. Michael 
 
 **For Argon, the cost:** the player waits 2.2 to 3.2 seconds at the end of hearing a case with picks on it (playtest 84166's day 3 and 4 boards, on this container). It was
 3.6 to 5.4 before `ProfileJudge.judge` got `hearing_only`, which skips two judgements this doesn't use and gives the same worlds bit for bit. What's left is about half
-`SourceDoubt.derive` and the rest one `CaseEval` over every card on the board. Running it behind the game would need a solver whose caches aren't shared with the case board.
+`SourceDoubt.derive` and the rest one `CaseEval` over every card on the board. Then each listener is brought up to date three times, about half a second in all; the count is
+the same for every score on purpose, so that the wait gives nothing away. Running it behind the game would need a solver whose caches aren't shared with the case board.
 
 **Next, as their own PRs:** the reveal line for votes the picks changed (mine, once Michael has chosen the wording), and the tooltips, filing note and manual text (Herald's).

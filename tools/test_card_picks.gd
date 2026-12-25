@@ -49,6 +49,7 @@ func _run() -> void:
 	check(is_equal_approx(Picks.push_for(0.5), 0.25) and is_equal_approx(Picks.push_for(1.0), 0.5) and is_equal_approx(Picks.push_for(2.5), 0.5), "the push grows evenly to its top")
 	_judged()
 	await _heard()
+	await _put_again()
 	print("\n%d checks, %d failed" % [checks, fails])
 	quit(1 if fails > 0 else 0)
 
@@ -173,7 +174,7 @@ func _heard() -> void:
 	var right: int = _file(g, "agnes", "evil", [surv, rumour], {}, {surv: {"mode": "lying"}}, again)
 	await GP.hear_town(g, living, g.board[right - 1], Tuning.Workshop.VENUE_MULTS.meeting, "meeting")
 	var push: float = Picks.push_for(float(g.pick_scores[right].score))
-	check(push > 0.2 and held.call().size() == other.size() and other.all(func(n): return is_equal_approx(float(n.case_merit.agnes.push), push)), "with new evidence it's scored afresh, and pushes every listener but Agnes alike (%.2f)" % push)
+	check(push > 0.2 and held.call().size() == other.size() and other.all(func(n): return is_equal_approx(float(n.case_merit.agnes[0].push), push)), "with new evidence it's scored afresh, and pushes every listener but Agnes alike (%.2f)" % push)
 	var with_push: Dictionary = {}
 	for n in other:
 		with_push[n.id] = Mind.susp(_mind(n), "agnes")
@@ -194,18 +195,62 @@ func _heard() -> void:
 	check(during.size() == living.size() and during.all(func(x): return x == other.size()), "a revision's replies don't show what the old version had earned")
 	check(held.call().is_empty() and float(g.pick_scores[turnabout].score) <= 0.0, "and picks that argued for the old claim earn the new one nothing")
 
+	# What a listener's settling takes shouldn't tell a good score from a poor one (review of #1477). Taken in turns, since the town
+	# has more to weigh each time. Machines vary, so only a wide gap fails.
+	var took: Dictionary = {}
+	for r in range(5):
+		for x in [["good", 0.8, 0.0], ["none", 0.0, 0.0], ["poor", -0.8, 2.0], ["poor, at the limit", -0.8, 0.0]]:
+			var num: int = _file(g, "agnes", "evil", [rumour], {})
+			g.pick_scores[num] = {"score": x[1], "picks": [{}]}
+			var gains: Dictionary = {}
+			for n in living:
+				gains[n.id] = [0.2, 0.2 + 0.2 * x[2]]
+			var t0: int = Time.get_ticks_usec()
+			Picks.heard(g, living, g.board[num - 1], gains)
+			took[x[0]] = took.get(x[0], []) + [(Time.get_ticks_usec() - t0) / 1000]
+			for n in living:
+				Picks.retract(n, num)
+				Mind.refresh_beliefs(w, _mind(n), "")
+	var middle: Array = took.values().map(func(ms): ms.sort(); return ms[2])
+	check(middle.max() < 1.5 * middle.min(), "good, none and poor take about as long to settle (%s ms)" % [middle])
+
 	var clears: int = _file(g, "agnes", "good", [rumour], {})
 	g.pick_scores[clears] = {"score": 1.0, "picks": []}  # injected: the top score, whatever this case would earn
 	var events: int = g.events.size()
 	Picks.heard(g, living, g.board[clears - 1])
-	check(other.all(func(n): return is_equal_approx(float(n.case_merit.agnes.push), -Tuning.CardPicks.PUSH)), "'X is good' pushes the other way, as far")
+	check(other.all(func(n): return is_equal_approx(float(n.case_merit.agnes[0].push), -Tuning.CardPicks.PUSH)), "'X is good' pushes the other way, as far")
 	check(g.events.size() == events, "and the player is told nothing")
 	GP.workshop_retract(g, clears, other[0].id)
 	check(not other[0].case_merit.has("agnes") and other[-1].case_merit.has("agnes"), "taking the case back takes the push back")
 
 	var n0 = living.filter(func(n): return not n.is_evil())[0]
-	n0.case_merit = {"x": {"push": 0.5, "day": 2, "case": 1}}
+	n0.case_merit = {"x": [{"push": 0.5, "day": 2, "case": 1, "cost": false}]}
 	var words: Dictionary = Picks.with_words(n0, {"x": {"push": -0.3, "day": 3}, "y": {"push": 0.1, "day": 3}}, 3)
 	check(is_equal_approx(words.x.push, 0.5 * Tuning.Workshop.CONNECTIONS_CASE_FADE - 0.3) and words.y == {"push": 0.1, "day": 3}, "it fades by the day, and adds to what the player has told them")
 	n0.case_merit = {}
 	check(Picks.with_words(n0, {"y": 1}, 3) == {"y": 1}, "with no score held, nothing changes")
+
+## A poor score, injected, on a case the town really hears: over an earlier good case's push, then put a second time.
+func _put_again() -> void:
+	var g = _town("day2")
+	var w = g.w
+	var view: Dictionary = Live.view(g)
+	var surv: String = _card(view, "agnes", "surveyor").id
+	var ears: Array = w.living_good()
+	for n in ears:
+		Mind.refresh_beliefs(w, n, "")
+	var first: int = _file(g, "agnes", "evil", [_card(view, "lian", "rumormonger").id], {})
+	for n in ears:
+		n.case_merit = {"agnes": [{"push": 0.2, "day": int(w.day), "case": first, "cost": false}]}
+		Mind.refresh_beliefs(w, n, "")
+	var poor: int = _file(g, "agnes", "evil", [surv], {}, {surv: {"mode": "lying"}})
+	g.pick_scores[poor] = {"score": -1.0, "picks": [{}]}
+	var costs := func() -> Array: return ears.map(func(n): return n.case_merit.agnes.filter(func(m): return m.cost).reduce(func(t, m): return t + float(m.push), 0.0))
+	var before: Array = ears.map(func(n): return Mind.susp(n, "agnes"))
+	await GP.hear_town(g, ears, g.board[poor - 1], Tuning.Workshop.VENUE_MULTS.meeting, "meeting")
+	var once: Array = costs.call()
+	check(once.min() < -0.02 and ears.all(func(n): return n.case_merit.agnes.any(func(m): return is_equal_approx(m.push, 0.2))), "a poor case costs what it did, and leaves what an earlier one earned (%s)" % [once.map(func(x): return snappedf(x, 0.01))])
+	check(range(ears.size()).all(func(i): return once[i] > -0.001 or Mind.susp(ears[i], "agnes") >= before[i] - 0.01), "nobody it cost ends up less sure than before they heard it")
+	await GP.hear_town(g, ears, g.board[poor - 1], Tuning.Workshop.VENUE_MULTS.meeting, "meeting")
+	var twice: Array = costs.call()
+	check(range(ears.size()).all(func(i): return absf(once[i] - twice[i]) < 0.03), "put again, it costs the same (%s)" % [twice.map(func(x): return snappedf(x, 0.01))])

@@ -18,7 +18,7 @@ option, and choosing to narrow things down is a risk for a reward (Michael, Dec 
 - **The push:** it grows evenly to its top at a score of 1.0, about three good picks (confirmed Dec 25). The top is 0.5 in log-odds, as much as telling an NPC your top
   suspect. It's the same size for "X is evil" and "X is good".
 - **A poor score** *(proposed)*: it pushes the other way by the same measure, but no further than the case itself moved each listener. So wrong picks can undo
-  a case and never turn anyone against it.
+  a case and never turn anyone against it. The cost stands if the case is put again, and leaves what an earlier case about them earned.
 - **One judgement counts once:** several Lying calls on one person (Michael, Dec 25), one gift called Delusional, one Burden's holder. It's right only if all of them are.
 - **No extra cost for waffling.**
 
@@ -102,8 +102,8 @@ the player spoke, against 16% with the limit. That also gives the truth away. De
 
 **Not measured:** a real player's picks. In seven of Michael's logged games, most cases had none, or one or two.
 
-**Cost:** 2.2 and 3.2 seconds on the day 3 and day 4 boards of playtest 84166 (142 and 169 cards), on the test container. Only a case with picks pays it. The player waits
-for it: it's the last step of the hearing, before the answers appear, and the hearing itself takes two or three seconds there.
+**Cost:** 2.2 and 3.2 seconds on the day 3 and day 4 boards of playtest 84166 (142 and 169 cards), on the test container. Only a case with picks pays it. Settling every
+listener afterwards adds about half a second, the same whatever the score. The player waits for it: it's the last step of the hearing, before the answers appear, and the hearing itself takes two or three seconds there.
 
 It can't safely run behind the game as things stand. The case board uses the same solver, whose caches are shared, so the two must not run at once (Michael, Dec 21). About half the time
 is working out what the average listener doubts (`SourceDoubt.derive`), and most of the rest is weighing the whole board once.

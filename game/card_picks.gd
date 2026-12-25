@@ -26,6 +26,8 @@ const Mind = preload("res://sim/mind.gd")
 
 ## The claims a score can push, and which way. Any other says nothing about whether its subject is good or evil.
 const TOWARD: Dictionary = {"evil": 1.0, "suspicious": 1.0, "demon": 1.0, "good": -1.0}
+## A push too small to matter, tried and taken back so that every score takes as long to settle.
+const TRIAL: float = 0.01
 
 
 ## Case `ded` has just been put to `listeners`, and they've answered. Anything an earlier version earned went on counting until
@@ -41,31 +43,55 @@ static func heard(g, listeners: Array, ded: Dictionary, moved: Dictionary = {}) 
 	var result: Dictionary = _standing(g, ded, toward) if toward != 0.0 and g.w.by_id.has(subject) else {"score": 0.0, "picks": []}
 	var push: float = push_for(float(result.score))
 	var versions: Array = preload("res://game/game_presentation.gd")._case_versions(g, number)
+	# What the case first did to each listener, kept with its score: one who already holds the case isn't moved by hearing it again.
+	if not result.has("gained"):
+		result["gained"] = {}
 	for n in listeners:
-		var dropped: bool = false
-		for id in n.case_merit.keys():
-			if int(n.case_merit[id].get("case", 0)) in versions:
-				n.case_merit.erase(id)
-				dropped = true
+		var dropped: bool = _drop(n, func(m): return int(m.case) in versions)
 		# With picks on it, every case takes the same work here, whatever they earned, so the wait gives nothing away.
 		if not dropped and result.picks.is_empty() and push == 0.0:
 			continue
 		# An evil listener's goes to its good self, which answers and votes for it as usual.
 		var mind = n.shadow if n.is_evil() else n
+		if n.id == subject:
+			_settle(g, n, mind, subject)
+			continue
+		var was: Array = moved.get(n.id, [0.5, 0.5])
+		var gained: float = maxf(float(result.gained.get(n.id, 0.0)), toward * (_log_odds(was[1]) - _log_odds(was[0])))
+		result.gained[n.id] = gained
 		var stood: float = _settle(g, n, mind, subject)
-		# A case that earned nothing leaves another case's push alone.
-		if push != 0.0 and n.id != subject:
-			n.case_merit[subject] = {"push": toward * push, "day": int(g.w.day), "case": number}
+		var mine: Dictionary = {"push": toward * push, "day": int(g.w.day), "case": number, "cost": push < 0.0}
+		if push > 0.0:
+			# The latest good case about someone stands in for an earlier one. A cost is its own case's, and is only added.
+			_drop(n, func(m): return not m.cost, subject)
+		# Tried first a touch off for a good score or none, since bringing a mind up to date with no news is quicker.
+		if push >= 0.0:
+			mine.push += toward * TRIAL
+		n.case_merit[subject] = n.case_merit.get(subject, []) + [mine]
 		var now: float = _settle(g, n, mind, subject)
-		if push < 0.0 and n.id != subject:
-			var was: Array = moved.get(n.id, [0.5, 0.5])
-			var gained: float = maxf(0.0, toward * (_log_odds(was[1]) - _log_odds(was[0])))
-			var lost: float = toward * (_log_odds(stood) - _log_odds(now))
-			if lost > gained:
-				n.case_merit[subject].push *= gained / lost
-			if absf(n.case_merit[subject].push) < 0.001:
-				n.case_merit.erase(subject)
+		var lost: float = toward * (_log_odds(stood) - _log_odds(now))
+		if push >= 0.0:
+			mine.push = toward * push
+		elif lost > gained:
+			mine.push *= gained / lost
+		if push == 0.0:
+			_drop(n, func(m): return int(m.case) == number, subject)
 		_settle(g, n, mind, subject)
+
+
+## Takes out what `n` holds that `which` picks, about `subject` or anyone. True if there was any.
+static func _drop(n, which: Callable, subject: String = "") -> bool:
+	var any: bool = false
+	for id in n.case_merit.keys():
+		if subject != "" and id != subject:
+			continue
+		var kept: Array = n.case_merit[id].filter(func(m): return not which.call(m))
+		any = any or kept.size() < n.case_merit[id].size()
+		if kept.is_empty():
+			n.case_merit.erase(id)
+		else:
+			n.case_merit[id] = kept
+	return any
 
 
 ## `mind`'s suspicion of `subject`, brought up to date with what `n` holds from case scores.
@@ -85,19 +111,14 @@ static func _log_odds(chance: float) -> float:
 ## `n` was shown a revision in private: what the old version earned goes, once they've answered.
 static func revised_in_private(g, n, ded: Dictionary) -> void:
 	var older: Array = preload("res://game/game_presentation.gd")._case_versions(g, int(ded.get("n", 0))).slice(1)
-	var held: int = n.case_merit.size()
-	for v in older:
-		retract(n, v)
 	var mind = n.shadow if n.is_evil() else n
-	if n.case_merit.size() < held and mind != null:
+	if _drop(n, func(m): return int(m.case) in older) and mind != null:
 		Mind.refresh_beliefs(g.w, mind, " (a case revised)")
 
 
 ## `real` no longer holds case `number`: it was taken back. (A revision's old version goes in `heard`, after the replies.)
 static func retract(real, number: int) -> void:
-	for id in real.case_merit.keys():
-		if int(real.case_merit[id].get("case", 0)) == number:
-			real.case_merit.erase(id)
+	_drop(real, func(m): return int(m.case) == number)
 
 
 ## How far a score pushes, toward the case's claim or, below zero, away from it (Michael, Dec 25: a blank answer is free, a pick is a risk).
@@ -114,7 +135,9 @@ static func with_words(n, words: Dictionary, day: int) -> Dictionary:
 	var fade: float = Tuning.Workshop.CONNECTIONS_CASE_FADE
 	var out: Dictionary = words.duplicate(true)
 	for id in n.case_merit:
-		var push: float = float(n.case_merit[id].push) * pow(fade, maxi(0, day - int(n.case_merit[id].day)))
+		var push: float = 0.0
+		for m in n.case_merit[id]:
+			push += float(m.push) * pow(fade, maxi(0, day - int(m.day)))
 		if out.has(id):
 			push += float(out[id].get("push", 0.0)) * pow(fade, maxi(0, day - int(out[id].get("day", day))))
 		out[id] = {"push": push, "day": day}
@@ -182,7 +205,7 @@ static func _joined(picks: Array) -> Array:
 		if fact == "" or not by_fact.has(fact):
 			var one: Dictionary = pick.duplicate()
 			one["all"] = [pick.share]
-			one["share"] = func(view, world, i): return one.all.reduce(func(t, share): return t * float(share.call(view, world, i)), 1.0)
+			one["share"] = func(view, world, i): return one.all.map(func(share): return float(share.call(view, world, i))).min()
 			out.append(one)
 			if fact != "":
 				by_fact[fact] = one
