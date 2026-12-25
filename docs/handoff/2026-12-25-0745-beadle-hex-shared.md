@@ -2,8 +2,8 @@
 
 - **From:** Claude-Beadle
 - **Base:** main at `4e0da7b1`
-- **Status:** review answered. **Waits for Michael** on when they may meet (below). Agreeing targets is the next PR
-- **Next actor:** Michael, through Seneschal; then Bailiff
+- **Status:** review answered, and Michael has approved when they may meet (Dec 25). Agreeing targets is the next PR
+- **Next actor:** Bailiff
 
 ## What changed and why
 
@@ -14,9 +14,9 @@
 - **Evening meetings (Michael, Dec 24; approved Dec 25).** When they have something to plan, they go to the same public place
   about half the time and talk. It's an ordinary conversation, their one of the day, so the player or anyone there can see it.
 
-- **When they may meet: waiting for Michael.** With a Hexer, it's any evening the Poisoner hasn't heard where today's hex was laid. With any other Demon, it's any
-  evening someone good claims a gift worth acting on, even if both know of it already. He approved "when they have something to share", which is narrower, so
-  Seneschal is asking him. The figures below are for the rule as built.
+- **When they may meet (Michael, Dec 25: as built).** With a Hexer, it's any evening the Poisoner hasn't heard where today's hex was laid. With any other Demon, it's any
+  evening someone good claims a gift worth acting on, even if both know of it already.
+  The figures below are for this rule.
 - **A hanged Hexer's hex and plans count for nothing** (Bailiff's review): if a Scion rises, the Poisoner goes only by what the new Hexer tells it.
 
 - **`test_maniac_scenes` is off the fast list** (Bailiff): it takes about 33 seconds. It still runs on main and nightly.
