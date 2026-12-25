@@ -430,6 +430,8 @@ const LINES = {
 	"rebut_seen_elsewhere_unsure": ["{liar} says {claim_block}. I'd swear I saw {subject} at {seen_block} that night."],
 	"rebut_seen_out": ["{liar} says {subject} stayed home on {night}. Didn't. I saw {subject} at {seen_block}."],   # Michael, Dec 12
 	"rebut_seen_out_unsure": ["Think I saw {subject} out at {seen_block} on {night}. Not home."],
+	"rebut_stayed_in": "{claimant}. Saw you go in on {night}. Never saw you come out.",   # Michael, Dec 24
+	"stayed_in_doubt": "{claimant} says out, on {night}. I saw them go in. Didn't see them leave.",   # Michael, Dec 24
 	"nominate_withheld_revenant": ["I'd name {want}. Could be the Revenant, though, and then the rope turns one of us."],   # Michael, Dec 15
 	"question_suspect": "You've watched this town. Who do you suspect?",   # NPC questions (Michael, Dec 17)
 	"question_sure_good": "Anyone you're sure of?",

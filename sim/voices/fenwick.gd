@@ -452,6 +452,8 @@ const LINES = {
 	"rebut_seen_elsewhere_unsure": ["{liar} says {claim_block}. I'd have sworn on my best hat I saw {subject} at {seen_block}."],
 	"rebut_seen_out": ["{liar} has {subject} snug at home on {night}. But I saw {subject} abroad at {seen_block}, my friends!"],   # Michael, Dec 12
 	"rebut_seen_out_unsure": ["Unless my eyes deceive me, and they rarely do, {subject} was out at {seen_block} on {night}."],
+	"rebut_stayed_in": "But {claimant}, I saw you go in at your own door on {night}! If there was a second entrance, I missed it.",   # Michael, Dec 24
+	"stayed_in_doubt": "Between us, my friend: {claimant} claims to have been abroad on {night}, yet I saw them go in, and never saw them come out.",   # Michael, Dec 24
 	"nominate_withheld_revenant": ["I'd cast {want} as our villain, but they could be the Revenant, and their hanging would turn one of us. A tragic finale I won't stage!"],   # Michael, Dec 15
 	"question_suspect": "Now then. You've been watching this town like a hawk. Surely you've a favourite villain by now. Who is it?",   # NPC questions (Michael, Dec 17)
 	"question_sure_good": "Tell me, is there anyone here you'd swear by? A fellow likes to know his friends before the tale turns dark.",

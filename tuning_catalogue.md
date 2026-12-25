@@ -62,7 +62,7 @@ reads through another tuning constant. An unindexed value is not necessarily unu
 | `TRACE_LOCATIONS_BASE_WEIGHT` | `3.5` |  | `sim/world_night.gd` |
 | `TRACE_CONNECTION_BASE_WEIGHT` | `0.0` |  | `sim/world_night.gd` |
 | `TRACE_FRESH_FAMILY_WEIGHT` | `1.25` |  | `sim/world_night.gd` |
-| `EXTRA_TRACE_CHANCE` | `0.45` |  | `sim/world_night.gd` |
+| `EXTRA_TRACE_CHANCE` | `0.45` |  | `sim/world_night.gd`, `workshop/cs/LiveActivity.cs`, `workshop/live_activity_factors.gd` |
 | `TRACE_MATCH_WEIGHT` | `3.0` |  | `workshop/live_activity_profiles.gd`, `workshop/trace_solver.gd` |
 | `TRACE_UNKNOWN_WEIGHT` | `1.6` |  | `workshop/live_activity_factors.gd`, `workshop/live_activity_profiles.gd`, `workshop/trace_solver.gd` |
 | `TRACE_CONTRADICT_WEIGHT` | `1.0` |  | `workshop/live_activity_profiles.gd`, `workshop/trace_solver.gd` |
