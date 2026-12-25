@@ -2,8 +2,8 @@
 
 - **Agent:** Claude-Herald
 - **Base:** main at a31a61ef
-- **Status:** ready for review. Players can't see it yet, so its draft wording doesn't hold the merge.
-- **Next actor:** Bailiff; Michael for the name and tooltip; whoever builds good people's lies, for the rule itself
+- **Status:** ready for review. Michael approved the tooltip (Dec 24, through Seneschal).
+- **Next actor:** Bailiff; whoever builds good people's lies, for the rule itself
 
 **What it is** (Michael, Dec 24; `docs/design/good_lies.md`, section 12). An Off/On choice under the Storyteller on the New Case
 screen, off by default and remembered between runs. The case keeps it (`World.good_lies`), the log records it when it's on, and a

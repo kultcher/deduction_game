@@ -65,12 +65,12 @@ static func build(m, embedded: bool) -> void:
 		ch.queue_free()
 	build_sheet(m.roles_box, m.g.w.case_script, m.g.w.n_npcs, m.g.w.minion_ids.size(), m.g.w, embedded, m.g.w.good_lies)
 
+## The "good people may lie" switch: its name (a draft) and what it means (Michael, Dec 24).
+const GOOD_LIES_NAME = "Good townsfolk may lie"
+const GOOD_LIES_TIP = "Good people may claim a gift they don't hold, to tempt the Demon or to stay safe, and take it back later. Evil can also fake this behavior, so it doesn't prove anyone's alignment."
+
 ## The script sheet for any script, in play or not (the New Case screen's Preview, Michael,
 ## Dec 7). `w` is the case in play, for who has claimed what; null before a case is dealt.
-## The "good people may lie" switch: its name and what it means. DRAFT wording, for Michael.
-const GOOD_LIES_NAME = "Good townsfolk may lie"
-const GOOD_LIES_TIP = "Good people may claim a gift they don't hold, to draw evil out or to stay safe, and take it back later. Evil can take a claim back too, so a changed story doesn't prove anyone guilty."
-
 static func build_sheet(box: Container, sc, n_npcs: int, minions: int, w, embedded: bool, good_lies: bool = false) -> void:
 	# Every script sheet opens with the script's name in the headline face (Michael, Dec 7).
 	var title = Label.new()
