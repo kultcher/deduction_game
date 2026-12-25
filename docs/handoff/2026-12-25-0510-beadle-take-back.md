@@ -37,9 +37,9 @@ use either set, or the bait line would prove someone good (Seneschal).
 **Measured:** `test_take_back` (20 checks, real deals). Golden is identical with the switch off, twice.
 
 **Counted with the switch on,** in 50 whole games with nobody playing the Demonologist (20 with ten people, 30 with seven):
-- Evil was caught out this way, every time by being seen out at night, in 19 games.
+- Evil was caught out this way, every time by being seen out at night, in 18 games.
 - **It took a claim back in only 2,** both in seven-person towns: a Dowser and a Medium became Wardens. Neither was hanged, and evil won both.
-- In the other 17 it had no spare gift that explained the night, so it stood firm. 10 of the 20 souls who did were hanged.
+- In 17 (one of those 2 among them) someone evil had no spare gift that explained the night, and stood firm. 10 of the 20 who did were hanged.
 
 So it's rare because evil's pool seldom has a walking gift to spare. The guaranteed bluff slots in the tailored bluffs, now being swept, may change that.
 
