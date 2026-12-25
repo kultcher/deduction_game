@@ -136,6 +136,15 @@ func _run() -> void:
 	check((n1 + n2 + n3).all(func(id): return id in compiled.cards) and ta.scenes[1].lit == [n2[1], n2[2]] and ta.scenes[1].third_trace_id == n2[2] and ta.scenes[1].w3.size() == view.people.size() and ta.marked_maniac == hanged.id, "the case cites every trace, and hands on what was lit, the third trace and the mark")
 	var seen := func(choice: Dictionary) -> Array: return TraceSolver.compile_assessment(view, choice).scenes.map(func(sc): return [sc.w1, sc.w2, sc.w3, sc.scene_trace_count])
 	check(seen.call({2: n2[0]}) == seen.call({2: [n2[1], n2[2]]}) and seen.call({1: n1[1]}) == seen.call({1: n1}), "whichever were lit, the judge is shown the same traces")
+	# The developer's trace check (Debug, Preview): at a scene of three, whoever killed there left two.
+	var three: Dictionary = compiled.duplicate(true)
+	three.erase("trace_assessments")
+	three.cards = n2 + model.nodes[tc].receipt_ids   # with everyone's haunts
+	var sums: Dictionary = WorkshopCanvas.trace_summary(g, three)
+	check(sums.has_traces and nobody.name in sums.contradicted and other.name in sums.compatible and "Three-trace scene (3 linked)" in sums.text, "one trace of three isn't enough to have killed there (%s)" % [sums.text])
+	three.cards.erase(n2[2])
+	sums = WorkshopCanvas.trace_summary(g, three)
+	check(sums.unresolved.any(func(t): return t.begins_with(nobody.name)), "and with one of the three not linked, it's left open")
 	check(Ghost.live(WorkshopCanvas.snapshot(g, compiled)).ready, "and can be weighed")
 	var again: Dictionary = CanvasTabs.rebuild(view, compiled)
 	var chains: Array = again.canvas.nodes.values().filter(func(n): return n.kind == "trace_chain")
