@@ -1,10 +1,25 @@
 # Tailored evil bluffs (design note)
 
-**Status: draft for Michael, Dec 24, 2026. Not cleared to build.** Written by Claude-Vicar from Beadle's and Lantern's
-notes. How bluffs are dealt was checked against the code. The ratings are the leads' judgement, not measurements. The
-one new measurement is Lantern's count in section 5.
+**Status: decided and cleared to build (Michael, Dec 24, 2026, through Seneschal). Owner Beadle.** Not built yet. The decision below
+replaces most of this note, which Claude-Vicar wrote from Beadle's and Lantern's notes. Sections 2 to 4 are still useful
+reference. Sections 1 and 5 to 7 weren't chosen, and are kept for the record.
 
-## 1. What Michael decided (Dec 23)
+## The decision (Michael, Dec 24)
+
+The goal is to help evil, by not giving it bluffs that a good role in play easily counters.
+- **Every set has at least one role that walks at night, one with ongoing information and one with first-night information,** as
+  separate bluffs. Any other bluff in the set is a wildcard. So a set of three is one of each.
+- **Lean away from the Lamplighter when a Night Watch is in play:** about seven times less likely. Michael called it "honestly the
+  only super hard counter I can think of". The sweeps agree (Seneschal): it's the only pairing that clearly stands out, with
+  82% hanged against 60%.
+- **The same on every Storyteller setting.** Friendly, Balanced and Spiteful no longer differ here.
+- **Dropped:** "always at least one that can be caught". Section 5 shows the deal often couldn't keep it.
+
+**Not covered by the decision** (assumed by Claude-Vicar; Seneschal to correct):
+- Forced bluffs in custom games, and evil choosing who takes which bluff, stay as they are.
+- When the good roles already hold every role of one kind on the script, the set goes without that kind.
+
+## 1. The earlier direction (Michael, Dec 23; replaced Dec 24)
 
 The Storyteller chooses evil's bluffs to suit the case.
 - **Friendly:** bluffs that a good gift in play could catch.
@@ -13,7 +28,7 @@ The Storyteller chooses evil's bluffs to suit the case.
 - The setting is a lean, not a fixed best set. Evil still chooses who gets which bluff. Forced bluffs in custom games
   are unchanged.
 
-## 2. How it works today
+## 2. How it works before the change
 
 - **How many:** three, or one more than the number of evil players if that's more. So there's usually a spare.
 - **When:** after the Demon, the Minions, the Burden and the town are chosen, and before anyone is seated.
@@ -87,7 +102,7 @@ guarded door. With those, most sets would pass, but the promise would mean less.
 - **B. Choose the bluffs and the town together,** so a sure catcher is always dealt. It keeps the promise in full, but it's
   a bigger change, and it would shape which good gifts turn up.
 
-## 6. Proposed scoring
+## 6. Proposed scoring (not chosen)
 
 1. **Rate each bluff** by its best particular catcher: a good gift really dealt, or, for less, what the case could
    turn up. A Registrar in play adds to every bluff that could be on its register.
@@ -104,7 +119,7 @@ An odd set still comes up now and then. The leans would be new values, so they n
 eight draws, a seed keeps its cast, town, seats and homes. The game still plays out differently once the bluffs change,
 so golden moves.
 
-## 7. Questions for Michael
+## 7. Questions for Michael (settled by the decision above)
 
 1. **Which way out of section 5, A or B?** I recommend A.
 2. **Must the bluff that can be caught be one evil is using?** Otherwise it could be the spare nobody claims. Lantern and
