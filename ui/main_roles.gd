@@ -63,11 +63,15 @@ static func build(m, embedded: bool) -> void:
 	for ch in m.roles_box.get_children():
 		m.roles_box.remove_child(ch)
 		ch.queue_free()
-	build_sheet(m.roles_box, m.g.w.case_script, m.g.w.n_npcs, m.g.w.minion_ids.size(), m.g.w, embedded)
+	build_sheet(m.roles_box, m.g.w.case_script, m.g.w.n_npcs, m.g.w.minion_ids.size(), m.g.w, embedded, m.g.w.good_lies)
 
 ## The script sheet for any script, in play or not (the New Case screen's Preview, Michael,
 ## Dec 7). `w` is the case in play, for who has claimed what; null before a case is dealt.
-static func build_sheet(box: Container, sc, n_npcs: int, minions: int, w, embedded: bool) -> void:
+## The "good people may lie" switch: its name and what it means. DRAFT wording, for Michael.
+const GOOD_LIES_NAME = "Good townsfolk may lie"
+const GOOD_LIES_TIP = "Good people may claim a gift they don't hold, to draw evil out or to stay safe, and take it back later. Evil can take a claim back too, so a changed story doesn't prove anyone guilty."
+
+static func build_sheet(box: Container, sc, n_npcs: int, minions: int, w, embedded: bool, good_lies: bool = false) -> void:
 	# Every script sheet opens with the script's name in the headline face (Michael, Dec 7).
 	var title = Label.new()
 	title.name = "ScriptName"
@@ -77,6 +81,17 @@ static func build_sheet(box: Container, sc, n_npcs: int, minions: int, w, embedd
 	UITheme.set_headline(title, 26)
 	title.add_theme_color_override("font_color", UITheme.color("red"))
 	box.add_child(title)
+	# The case's rule about good people lying, where the player can see it at any time: it changes what a claim is worth
+	# (docs/design/good_lies.md, section 12; Michael, Dec 24).
+	if good_lies:
+		var rule = Label.new()
+		rule.name = "GoodLiesRule"
+		rule.text = GOOD_LIES_NAME
+		rule.tooltip_text = GOOD_LIES_TIP
+		rule.mouse_filter = Control.MOUSE_FILTER_STOP
+		rule.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		rule.add_theme_color_override("font_color", UITheme.color("ink"))
+		box.add_child(rule)
 	# Four stacked sections, as on a Clocktower script sheet: gifts, secrets, minions, demons.
 	# Each lays its roles out in two columns in the window, one when pinned beside the profile.
 	var sections = VBoxContainer.new()
