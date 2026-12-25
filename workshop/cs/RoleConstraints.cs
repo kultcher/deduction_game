@@ -1142,6 +1142,7 @@ internal static class RoleConstraintsKernel
         bool martyrMarkedWeighed = false;
         int executorTargetToken = 0;
         bool hasRegistrar = false;
+        int regRisen = 0;   // the Demon, where it may be a Scion that rose since the register was read
         Span<int> regRoles = stackalloc int[3];
         int regMinionBits = 0;
         int regNoMask = 0;
@@ -1578,6 +1579,11 @@ internal static class RoleConstraintsKernel
                 int r0 = cardInts[off + 20];
                 int r1 = cardInts[off + 21];
                 int r2 = cardInts[off + 22];
+                // Someone evil hanged since may have been the Demon it wasn't told of, and today's Demon the Scion on its register.
+                if (demon >= 0 && (cardInts[off + 11] & evil & ~(1 << demon)) != 0)
+                {
+                    regRisen = 1 << demon;
+                }
                 if (!hasRegistrar)
                 {
                     hasRegistrar = true;
@@ -1886,7 +1892,7 @@ internal static class RoleConstraintsKernel
                     thR1Stack.Slice(0, thCount),
                     thPickStack.Slice(0, thCount),
                     regMarkedYesNights,
-                    nonCurseExecMask);
+                    nonCurseExecMask, risen: regRisen);
                 if (cleanOk >= 1.0)
                 {
                     return finalWeight;
@@ -1907,7 +1913,7 @@ internal static class RoleConstraintsKernel
                     thR1Stack.Slice(0, thCount),
                     thPickStack.Slice(0, thCount),
                     regMarkedYesNights,
-                    0);
+                    0, risen: regRisen);
                 return finalWeight * Math.Max(cleanOk, fallbackOk * nonCurseRevWeight);
             }
             double regOk = RegistrarWeight(
@@ -1926,7 +1932,7 @@ internal static class RoleConstraintsKernel
                 thR1Stack.Slice(0, thCount),
                 thPickStack.Slice(0, thCount),
                 regMarkedYesNights,
-                0);
+                0, risen: regRisen);
             return finalWeight * regOk;
         }
 
@@ -2027,7 +2033,7 @@ internal static class RoleConstraintsKernel
         ReadOnlySpan<int> thR1,
         ReadOnlySpan<int> thPick,
         long markedYesNights,
-        int revExcludeMask = 0)
+        int revExcludeMask = 0, int risen = 0)
     {
         int markedYes = 0;
         if (marked >= 0 && regMinionBits != 0 && (evil & (1 << marked)) == 0 && regYesTargets.IndexOf(marked) >= 0)
@@ -2037,15 +2043,15 @@ internal static class RoleConstraintsKernel
         if (markedYes == 0)
         {
             return RegistrarMatches(curRoles, curMasks, curCount, regRoles, regMinionBits, regNoMask, regYesTargets,
-                marked, evil, good, minions, thR0, thR1, thPick, revExcludeMask) ? 1.0 : 0.0;
+                marked, evil, good, minions, thR0, thR1, thPick, revExcludeMask, risen) ? 1.0 : 0.0;
         }
         if (RegistrarMatches(curRoles, curMasks, curCount, regRoles, regMinionBits, regNoMask, regYesTargets,
-            -1, evil, good, minions, thR0, thR1, thPick, revExcludeMask))
+            -1, evil, good, minions, thR0, thR1, thPick, revExcludeMask, risen))
         {
             return 1.0;
         }
         if (!RegistrarMatches(curRoles, curMasks, curCount, regRoles, regMinionBits, regNoMask, regYesTargets,
-            marked, evil, good, minions, thR0, thR1, thPick, revExcludeMask))
+            marked, evil, good, minions, thR0, thR1, thPick, revExcludeMask, risen))
         {
             return 0.0;
         }
@@ -2072,7 +2078,7 @@ internal static class RoleConstraintsKernel
         ReadOnlySpan<int> thR0,
         ReadOnlySpan<int> thR1,
         ReadOnlySpan<int> thPick,
-        int revExcludeMask = 0)
+        int revExcludeMask = 0, int risen = 0)
     {
         Span<int> baseRoles = stackalloc int[Math.Max(1, curCount)];
         Span<int> baseMasks = stackalloc int[Math.Max(1, curCount)];
@@ -2098,7 +2104,7 @@ internal static class RoleConstraintsKernel
         for (int k = 0; k < 3; k++)
         {
             int rk = regRoles[k];
-            basePools[k] = (((regMinionBits & (1 << k)) != 0) ? minions : good) & ~regNoMask;
+            basePools[k] = (((regMinionBits & (1 << k)) != 0) ? minions | (rk == RoleScion ? risen : 0) : good) & ~regNoMask;
             if (revExcludeMask != 0 && rk == RoleRevenant)
             {
                 basePools[k] &= ~revExcludeMask;
