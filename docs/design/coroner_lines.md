@@ -40,7 +40,7 @@ isn't here.
 - **c. The list, good.** "Edda was good. What was used on them: Seer, Warden, Poisoner."
 - **d. The list, evil.** "Edda was evil. What was used on them: Seer, Warden, Poisoner."
 - **e. Nothing on the list.** "Edda was good. Nothing was ever used on them."
-- **f. Not on the list.** "Hollis says they read Edda. No Seer ever did. Explain that."
+- **f. Not on the list.** "Hollis says they read Edda. There's no Seer on my list. Explain that."
 
 ## Nisha
 
