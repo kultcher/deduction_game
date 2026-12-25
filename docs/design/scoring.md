@@ -23,7 +23,7 @@ It expands the backlog's Priority item, "Scoring system", and folds in that item
 
 1. **Positive only.** Score what went right; never subtract. A bad game still ends with
    something earned. "Good Judgement" is a bonus, not a penalty for a wrong vote.
-2. **Stalling mustn't pay.** Each extra day should cost about what it could earn (section 4).
+2. **Stalling mustn't pay.** Each extra day should cost about what it could earn (section 4, to revisit).
 3. **Reward the player's own deduction over what the game handed them.** Information the game
    confirmed publicly is worth less (section 3.3).
 4. **Skill counts on a loss too.** Identification, catching lies and good cases score whether
@@ -35,7 +35,7 @@ It expands the backlog's Priority item, "Scoring system", and folds in that item
 ### 3.1 The outcome
 
 - **Hanging the Demon:** the main objective, a win.
-- **Each day left at the win:** the counterweight to stalling (section 4).
+- ~~**Each day left at the win** ("Days to spare")~~: dropped (Michael, Dec 24).
 - **Each good NPC alive at the end:** win only.
 - **Hanging a Minion:** on a win or a loss.
 
@@ -55,6 +55,7 @@ and how it scores; "verdict sheet" below means the locked guess.
 - **Partial credit,** from the backlog item:
   - naming a person as evil but with the wrong Minion type still scores, less than an exact
     match;
+  - naming the right Demon as the wrong kind also earns less than an exact match (Michael, Dec 24);
   - the 61251 example: Jory identified as evil but guessed as the Breathstealer.
 - **No confidence marks** (Michael, Nov 20). The backlog item's sure-or-unsure idea is
   dropped.
@@ -100,6 +101,9 @@ publicly".*
 
 ## 4. Stalling, worked through
 
+**To revisit when the numbers are set.** Michael dropped "Days to spare" (Dec 24), which was the main counterweight here. For now,
+a stalled day costs only the lost survivor. The working below is as it stood before.
+
 The risk: the player draws the game out to hang Minions before going after the Demon. The
 fix is to make an extra day cost about what a Minion is worth:
 - each day costs the early-win bonus for that day;
@@ -115,10 +119,10 @@ earned.
 | Objective | Points |
 |---|---|
 | Hang the Demon (a win) | 100 |
-| Each day left at the win | 15 |
+| ~~Each day left at the win~~ | dropped (Michael, Dec 24) |
 | Each good NPC alive (win only) | 5 |
 | Hang a Minion (win or loss) | 20 |
-| Verdict sheet: name the Demon | 30 |
+| Verdict sheet: name the Demon | 30 (less for the wrong kind of Demon) |
 | Verdict sheet: each Minion named | 15 (partial for evil with the wrong type) |
 | Verdict sheet: each evil type | 10 (half if publicly confirmed) |
 | Verdict sheet: burden holder and kind | 15 |
@@ -150,7 +154,6 @@ board" and "evidence reachable" are both missed, and "no evidence" is never avai
 | Objective | Where it is |
 |---|---|
 | Hang the Demon, a win | `won`, `ending` |
-| Days left at the win | `day`, against the limit (6 days for a town under ten, 8 from ten) |
 | Good people alive | `good_alive` |
 | Minions hanged | `people`: `role` and `death_cause` |
 | The Demon named | `people`: `guess_correct`, on the last guess locked in the daily window |
@@ -214,6 +217,10 @@ board" and "evidence reachable" are both missed, and "no evidence" is never avai
 - **A score screen** comes between the grim reveal and the final tabbed screen.
 - **Past Cases shows the score,** with no "possible score" for now.
 - **The numbers are placeholders for now.**
+- **The score screen and its wording are approved** (Herald, #1427).
+- **Missed bonuses aren't listed.** The screen shows only what was earned.
+- **"Days to spare" is dropped,** so nothing rewards an early win directly. Revisit stalling (section 4) when the numbers are set.
+- **The right Demon named as the wrong kind** earns less than an exact match.
 
 **Michael, Nov 20 and 21 (relayed by Seneschal):**
 

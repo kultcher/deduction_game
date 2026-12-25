@@ -10,11 +10,11 @@ and removed on Dec 20.
 **Hold on new backlog work (Michael, Dec 21):** no lead picks up a new backlog item until Michael
 lifts the hold. Work already assigned continues. **Lifted for the Priority section only** (Michael,
 Dec 23). Each priority item goes to Michael through Seneschal before it's built, since some still need
-design work. It stays for everything else, the held Brute included.
+design work. It stays for everything else.
 
 **Priority (Michael, Dec 23):** the items in the [Priority section](#priority-michael-dec-23)
-come first. Five items: three left from Dec 23, the scoring system (Michael
-started it, Dec 24), and the Brute (held).
+come first. Six items: three left from Dec 23, and three Michael added on Dec 24: the scoring
+system, the Maniac (was the Brute), and good NPCs lying tactically.
 
 **State of play (Nov 16):** the connections belief model is on in play, and since purge
 phase 3 (Nov 18) it's the only one (design and spec in [docs/belief_model.md](docs/belief_model.md)).
@@ -28,18 +28,18 @@ record is `docs/archive/playtest_triage_2026-11-13.md`.
 - [Priority (Michael, Dec 23)](#priority-michael-dec-23)
   1. Making more Workshop choices count (on hold)
   2. Count-aware voting, and the vote's presentation *
-  3. Storyteller: tailored evil bluff selection
+  3. Storyteller: tailored evil bluff selection *
   4. Scoring system *
-  5. The Brute, merged (held)
+  5. The Maniac (was the Brute) *
+  6. Good NPCs lie tactically *
 - [1. Bugs and quick fixes (hours, low risk)](#1-bugs-and-quick-fixes-hours-low-risk)
 - [2. Small features and tuning (a day or so each)](#2-small-features-and-tuning-a-day-or-so-each)
   - [NPC behaviour](#npc-behaviour)
     1. A gift-holder seeks protection before revealing
-    2. Good NPCs lie tactically
-    3. More NPC questions
-    4. What the player says at the meeting counts as their word
-    5. What someone freed from the Revenant's curse says when told they were turned
-    6. People say what they think about who holds the burden
+    2. More NPC questions
+    3. What the player says at the meeting counts as their word
+    4. What someone freed from the Revenant's curse says when told they were turned
+    5. People say what they think about who holds the burden
 - [3. Medium features (several days; touch a few systems)](#3-medium-features-several-days-touch-a-few-systems)
   - None open
 - [4. Major structural work (a week or more; design first)](#4-major-structural-work-a-week-or-more-design-first)
@@ -53,14 +53,15 @@ record is `docs/archive/playtest_triage_2026-11-13.md`.
   8. Storyteller/director and solvability check
 - [Release readiness](#release-readiness)
   1. Platforms and resolution
-  2. Conversation option buttons overflow at 1280×800
-  3. Music licences: check before release
-  4. Mid-case save and resume
-  5. Remaining sound effects
-  6. Character voice sounds
-  7. Shrinking the assets
-  8. Sharp UI plaques at 1440p and 4K
-  9. Architecture cleanup
+  2. Conversation option buttons overflow at 1280×800 *
+  3. Top bar and right-hand column run off the screen at 1280×800 and 150%
+  4. Music licences: check before release
+  5. Mid-case save and resume
+  6. Remaining sound effects
+  7. Character voice sounds
+  8. Shrinking the assets
+  9. Sharp UI plaques at 1440p and 4K
+  10. Architecture cleanup
 - [5. From the Nov 13 playtest triage (moved Nov 16)](#5-from-the-nov-13-playtest-triage-moved-nov-16)
   1. An NPC defender's challenge isn't stored as a case
 - [6. The connections model: open items](#6-the-connections-model-open-items)
@@ -88,7 +89,7 @@ step 4.
 
 Michael moved six items here on Dec 23, and the scoring system joined them on Dec 24. They aren't ranked. The podium answer, Workshop
 tabs, most of the Workshop cleanup, the case archive and gift doubt are built and closed, as is the Dec 11 slate (BACKLOG_COMPLETED.md).
-Each item goes to Michael through Seneschal before it's built, since some still need design work. The Brute stays here, held.
+Each item goes to Michael through Seneschal before it's built, since some still need design work.
 
 1. **Making more Workshop choices count** (what's left of "Workshop cleanup and refinement"; the rest is built and closed, Dec 24).
    - **When a choice will count** (Michael, Dec 24): a pick counts if its card is in the case and the player's answer makes
@@ -115,20 +116,21 @@ Each item goes to Michael through Seneschal before it's built, since some still 
 3. **Storyteller: tailored evil bluff selection** (Michael, Dec 21). The Storyteller chooses evil's
    bluffs to suit the case, instead of leaving them to the deal's draw.
 
-   **Decided (Michael, Dec 23):**
-   - **Friendly:** bluffs that a good gift in play could catch.
-   - **Balanced:** a mix, with at least one that can be caught and one that holds up well.
-   - **Spiteful:** the hardest to catch, with cover for evil's walks, but always at least one that can be caught.
-   - The setting is a lean, not a fixed best set. Evil still chooses who gets which bluff. Forced bluffs in custom games
-     are unchanged.
-   - **Building waits for a design note** with which gift catches which bluff and how sets are scored. Vicar writes it from
-     Beadle's and Lantern's notes.
+   **Decided and cleared to build (Michael, Dec 24).** It replaces the Dec 23 directions for Friendly, Balanced and Spiteful.
+   - **The goal** is to help evil, by not giving it bluffs that a good role in play easily counters.
+   - **Every set** has at least one night-walking role and one ongoing-information role, as separate bluffs.
+   - **Lean towards a first-night role too** (+2.5), without requiring it, so that a 7-person town's three bluffs can still
+     include the Martyr, Veteran, Sexton, Gravedigger or Executor.
+   - **Lean away from the Lamplighter bluff when a Night Watch is in play** (-5, about seven times less likely).
+   - **The same on every Storyteller setting,** with no promise that one can be caught.
+   - **Design note:** [docs/design/tailored_bluffs.md](docs/design/tailored_bluffs.md), with what catches each bluff.
 
-   Owner **Beadle** (evil's bluffs), with **Lantern** (the Storyteller's choices). `[decided: direction]`
+   Owner **Beadle**. In progress. `[decided]`
 
 4. **Scoring system** (moved here Dec 24): a score at the end of each case, and why the player lost. **Michael started it on Dec 24.** Herald
    is building the framework: a score screen between the grim reveal and the final tabbed screen, and the score in Past Cases.
    - **Only the actual score for now,** with no "possible score" (Michael, Dec 24). The numbers are placeholders.
+   - **The screen and its wording are approved** (Michael, Dec 24; #1427). Missed bonuses aren't listed, and "Days to spare" is dropped.
    - **What it scores:** identification credit (separating evil alignment, the exact Minion gift and a useful execution), the
      accuracy of guesses, and why the player lost (wrong read, missed, never available, failed to persuade). Confidence marks were
      dropped (Michael, Nov 20).
@@ -138,7 +140,15 @@ Each item goes to Michael through Seneschal before it's built, since some still 
 
    Owner **Herald**. In progress. `[decided: direction]`
 
-5. **The Brute, merged** (merged by Michael, Dec 11, from section 6 items 1 and 2 and section 2's Cases item 4). Brute kill scoring (hexes): **Lantern** (Michael, Dec 11), with the hunts. **Held, unchanged (Michael, Dec 15).**
+5. **The Maniac (was the Brute)** (merged by Michael, Dec 11). **No longer held (Michael, Dec 24).** The items below predate the rename.
+
+   **Decided (Michael, Dec 24):**
+   - **Renamed the Maniac.**
+   - **Never on a script with the Scion.**
+   - **It needs a mechanism like the Scion's handoff** in the trace solver and the judge.
+
+   Owners: **Quill** (the rename, the script rule and the trace solver) and **Lantern** (the judge, the hunts and kill scoring), both
+   planning. Seneschal is putting the remaining questions to Michael. `[decided: direction]`
 
    - **Brute kills scored as hexes on custom scripts.** **[later]**
 
@@ -160,6 +170,41 @@ Each item goes to Michael through Seneschal before it's built, since some still 
 
      [open]
 
+6. **Good NPCs lie tactically** (Michael moved it to Priority, Dec 24). **Nothing is cleared to build.** Claude-Vicar leads the design with
+   Beadle and Lantern: [docs/design/good_lies.md](docs/design/good_lies.md).
+
+   **Michael's plan (Dec 24):** two reasons, baiting and safety, gated by Confidence.
+   - **Baiting,** mostly the Veteran for now: claim a role the Demon most wants dead, to be attacked.
+   - **Safety:** under pressure, claim a lower-priority role instead of withholding, perhaps with a made-up reading, then claim the
+     true role later.
+   - **To work out:** taking a claim back, for good and evil; how the Demon tells truth, bait and hiding apart; sharing the true role
+     in private; what else this changes.
+
+   The earlier item, as it stood:
+
+   - **Good NPCs lie tactically.** (Nov 3 plan v8, zone 17; reframed Nov 18, Michael) Hiding a
+     walk (a hidden walking gift, or the Unrequited's visit) already exists (Beadle verified,
+     Nov 18; night secrets are abandoned, Michael, Dec 21). Two cases are open:
+     - **Shielding a friend:** not built. A good NPC bends the truth to cover someone it trusts.
+     - **Lying about one's role:** may a good NPC lie about their gift, for example a Veteran
+       falsely claiming another gift to draw the Demon's attack? Michael (Nov 18): yes, with a
+       reason (avoiding or drawing the Demon's attention), fairly uncommon, possibly tied to
+       Confidence. It doesn't volunteer the lie and picks the most harmless one available.
+       Part of the secrets rework (`docs/design/secrets_rework.md`, sections 2 and 10.1).
+     - **Retracting a public claim** to back into another gift, for good and evil, belongs here
+       (Michael, Nov 19; see "More rebuttals after a caught lie"). It would also let evil seen out
+       at night back into a walking claim, its only answer today besides stonewalling or the
+       Unrequited (Michael, Dec 21; `docs/design/nothing_explains_it.md` §4).
+     - **When this is built, revisit the judge's excuse pricing** (Michael, Dec 21): the Confessor
+       fix fades the summons excuse once no one can still be the Confessor. That assumes good souls
+       don't claim gifts they don't hold (`docs/design/nothing_explains_it.md`, option B).
+     - **Gift-hiding fear should follow the gift's value to the Demon** (Beadle's idea, folded
+       in Nov 20). How much a good NPC fears revealing its gift should follow the per-role
+       kill-score table, not be the same for every info gift.
+     A caught lie still implicates strongly, so both need care. The "holds their claimed
+     gift" premise was merged into "is good" (Michael, Nov 20); revisit if this is decided.
+     [open]
+
 ---
 
 ## 1. Bugs and quick fixes (hours, low risk)
@@ -175,29 +220,6 @@ Nothing open. The last item, Log hiding and unhiding a card, was built Dec 24 (H
 - **A gift-holder seeks protection before revealing** (Michael, Nov 21). A Seer planning to
   reveal looks for protection first, from the player or a known Warden. Same source; it may
   generalise. Owner Beadle. [decided: direction]
-
-- **Good NPCs lie tactically.** (Nov 3 plan v8, zone 17; reframed Nov 18, Michael) Hiding a
-  walk (a hidden walking gift, or the Unrequited's visit) already exists (Beadle verified,
-  Nov 18; night secrets are abandoned, Michael, Dec 21). Two cases are open:
-  - **Shielding a friend:** not built. A good NPC bends the truth to cover someone it trusts.
-  - **Lying about one's role:** may a good NPC lie about their gift, for example a Veteran
-    falsely claiming another gift to draw the Demon's attack? Michael (Nov 18): yes, with a
-    reason (avoiding or drawing the Demon's attention), fairly uncommon, possibly tied to
-    Confidence. It doesn't volunteer the lie and picks the most harmless one available.
-    Part of the secrets rework (`docs/design/secrets_rework.md`, sections 2 and 10.1).
-  - **Retracting a public claim** to back into another gift, for good and evil, belongs here
-    (Michael, Nov 19; see "More rebuttals after a caught lie"). It would also let evil seen out
-    at night back into a walking claim, its only answer today besides stonewalling or the
-    Unrequited (Michael, Dec 21; `docs/design/nothing_explains_it.md` §4).
-  - **When this is built, revisit the judge's excuse pricing** (Michael, Dec 21): the Confessor
-    fix fades the summons excuse once no one can still be the Confessor. That assumes good souls
-    don't claim gifts they don't hold (`docs/design/nothing_explains_it.md`, option B).
-  - **Gift-hiding fear should follow the gift's value to the Demon** (Beadle's idea, folded
-    in Nov 20). How much a good NPC fears revealing its gift should follow the per-role
-    kill-score table, not be the same for every info gift.
-  A caught lie still implicates strongly, so both need care. The "holds their claimed
-  gift" premise was merged into "is good" (Michael, Nov 20); revisit if this is decided.
-  [open]
 
 - **More NPC questions** (Michael, Dec 11 and Dec 18). The planned stages of "the town asks back"
   are built and closed (#1068, #1072, #1073, #1076, #1077, with the guards #1080 and #1085). The
@@ -395,8 +417,10 @@ aren't here. The UI ones are fixed (Herald, #579), and so is the Workshop cache 
   right edge of the panel. It's already like that on main; Limner spotted it while building #1126.
   **Rechecked Dec 24 (Herald):** it still happens, but only at 125% scale, the Deck's default. "Present a card…" is cut
   off, and the button beside "Ask about [someone]'s gift…" is almost hidden. At 100% everything fits.
-  **Held:** Michael is thinking of reworking the button formatting anyway, and wants to see whether
-  that changes it first. Related: "Platforms and resolution", above. Owner **Herald**. `[held]`
+  **Cleared to build (Michael, Dec 24).** In progress. Related: "Platforms and resolution", above. Owner **Herald**. `[decided]`
+- **Top bar and right-hand column run off the screen at 1280×800 and 150%** (Michael accepted, Dec 24, through Seneschal). The
+  "More" button and the profile's Confidence pickers are cut off at the right edge. At 125%, the default there, everything
+  fits. Low priority. Owner **Herald**. `[open]`
 - **Music licences: check before release** (left from "Credits, licences and a visible version",
   closed Dec 20). The credits are finished (#1149, #1152), but the music licences (Scott Buckley,
   Alexander Nakarada, and the Google Flow track) weren't checked: the artists' sites are blocked

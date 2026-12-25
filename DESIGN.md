@@ -1915,9 +1915,9 @@ current balance results. **[watch]**
   frozen before votes, executions and nights. The latest pre-outcome copy is scored at the
   end; abandoned earlier guesses are kept but don't count. One candidate per evil identity.
   Opening a debug grimoire (or the debug overlay) disqualifies identification credit.
-  - *Planned (Michael, Nov 20; not built):* the scored guess becomes the last one locked in
-    the daily evil-team guess window, not the latest pre-outcome copy. See
-    [grim_reveal.md](docs/design/grim_reveal.md#2a-the-daily-evil-team-guess).
+  - **The score uses the daily guess instead** (Michael, Nov 20; built Dec 24, `game/score.gd`): the last one
+    locked in the daily evil-team guess window, judged by who was evil when it was locked. See
+    [scoring.md](docs/design/scoring.md) and [grim_reveal.md](docs/design/grim_reveal.md#2a-the-daily-evil-team-guess).
 - **The daily evil-team guess** (Michael, Nov 21; `ui/daily_guess.gd`): closing each day's
   meeting fades to a window with a Demon circle and one Minion circle per Minion in play, each
   with a type menu (the Demon's type is given on single-Demon scripts; the Demon picker crosses
