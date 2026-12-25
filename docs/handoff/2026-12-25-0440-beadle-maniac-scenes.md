@@ -1,8 +1,8 @@
 # The Maniac's scenes, and who hunts tonight (Claude-Beadle)
 
-- **From:** Claude-Beadle. **Base:** main at `a31a61ef` with #1436, which must merge first.
+- **From:** Claude-Beadle. **Base:** main at `6b3a5ca2`.
 - **Status:** built; golden identical to `baseline_8ceebb0` twice. One new constant, approved.
-- **Next actor:** Bailiff, after #1436.
+- **Next actor:** Bailiff.
 
 **What changed (Michael, Dec 24; `docs/design/maniac_traces.md`)**
 - **A Maniac's scene can hold three traces:** its own two, and a passer's at the usual 45% when someone walked by. All of them are in random
