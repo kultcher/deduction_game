@@ -30,7 +30,7 @@ broken gift reads wrong. It has no choice to make, and it's a narrower Gravedigg
 |---|---|---|
 | **Michael named** | Archivist, Chronicler, Clerk, Confessor (its random summons counts as the Storyteller's choice), Rumormonger, Warden, Martyr, Seer; Poisoner, Changeling (whose face it wears), Revenant (whom the curse turns), the Demon | Dowser |
 | **By the same rule (*proposed*)** | Registrar (whom it checks), Wakeman (whom it's shown), Gainsayer (who isn't the Demon); Breathstealer and Maniac (whom they go for), Hexer (whom its hex kills) | Diviner, Augur, Night Watch, Lamplighter, Surveyor (a place or a crowd), Magistrate (whoever nominates first), Psychologist (statements), Gravedigger (whoever was hanged), Medium (comes after the death), Veteran, Sexton, Vindictus's darkness |
-| **Borderline (*proposed*: off)** | | Monitor. The Storyteller picks which passer-by it learns of, but it's told a role and never the person, so nobody could check it against a claim (Lantern) |
+| **Borderline (*proposed*: off)** | | Monitor. The Storyteller picks which passer-by it learns of, but it's told a role and never the person, so nobody could check it against a claim (Lantern). Beadle would count it, by Michael's rule |
 
 **What alignment adds:** little when the Demon kills them, since it doesn't kill its own. It matters most for someone hanged, or someone the Revenant's curse had
 turned. A Marked person may read as evil. If the Demon is on the list for their death too, that contradiction gives the Marked away.
@@ -60,6 +60,14 @@ A long list proves which good gifts were dealt, and so backs everyone who has cl
 
 ## 6. Other details (*proposed*)
 
+- **When it chooses (Beadle).** Before each meeting, it chooses if it knows of someone claiming a gift the Demon would want dead, in public or to it in
+  private. Otherwise it waits. By the day 2 meeting it chooses anyway: the most wanted claimant it knows, or else someone it trusts who has claimed
+  nothing. It goes by the town's idea of a valuable gift, not the Demon's own list.
+- **It will often miss.** In a small count (18 nights), the Demon killed someone claiming a strong gift on about 7 in 10 of the nights one was alive, but
+  not always the same one.
+- **Evil doesn't know whom it chose,** or that it has.
+- **"The Wakeman" on a list doesn't mean the dead person was out.** The Wakeman may have been shown someone who wasn't. The text should say so.
+- **Burdens and the player's ward don't count,** since they aren't roles.
 - **A broken Coroner** gets a list with one role swapped: a real one missing and a false one in its place.
 - **Marked** can change the alignment, never the list, since the list reads abilities and not people.
 - **An ability the bell stopped** wasn't working, so it doesn't count.
@@ -76,4 +84,5 @@ A long list proves which good gifts were dealt, and so backs everyone who has cl
   - most of the work is getting townsfolk to weigh the list together with every reading by or about the dead person. Counting only
     the last day and night would shrink that too;
   - speed: a small cost, mostly on the morning the list is told. To be measured.
-- **Beadle:** how long the lists would be in real games, and how it picks someone when few people have claimed.
+- **Beadle:** the table matches the code, and how it chooses is in section 6. Still to come: how long the lists are, from 60 ordinary games. The first-night
+  gifts each name two or three people, so they alone could make lists long in a town of seven.
