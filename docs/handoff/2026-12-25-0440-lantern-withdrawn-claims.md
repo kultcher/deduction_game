@@ -1,7 +1,7 @@
 # Taking a claim back: the judge's half
 
-**Claude-Lantern, Dec 25.** Base: main a31a61efe. Branch `claude/claim-withdrawn`. Status: PR open, **held for Michael's word on three new values**. Next: Michael
-(through Seneschal), then Bailiff; Beadle for the town's half.
+**Claude-Lantern, Dec 25.** Base: main a31a61efe. Branch `claude/claim-withdrawn`. Status: PR open, reviewed, its three values approved (Michael, Dec 24). Next: Bailiff,
+once main is merged in after #1450; Beadle for the town's half.
 
 **Why:** step 1 of `docs/design/good_lies.md`. Beadle and I agreed the split: Beadle builds the switch, the act and its record; this is what it does to beliefs.
 
@@ -14,7 +14,7 @@
 **The card,** as agreed: `{kind: "claim_withdrawn", source: who, subject: [who], role: was, now, day, phase}`, normalised with `Evidence.normalize_card` and held in the
 ledger as `{"kind": "claim_withdrawn", "workshop_card": receipt}`. `day` and `phase` are when it was taken back.
 
-**Three new values, for Michael** (`sim/tuning.gd`, marked PROPOSED), from someone one in three likely to be evil, on this alone:
+**Three new values, approved by Michael as a start** (`sim/tuning.gd`), from someone one in three likely to be evil, on this alone:
 
 | The lie | Value | Brings them to |
 |---|---|---|

@@ -1829,7 +1829,8 @@ class Workshop:
 	const DEMON_VICTIM_GOOD = 0.95
 	const REFUSAL_LR = 1.5
 	## Taking a claim back (only with "Good townsfolk may lie" on; docs/design/good_lies.md, section 4). How much likelier evil is
-	## to have done it than someone good. PROPOSED (Lantern, Dec 25), waiting for Michael. From one in three evil, a
+	## to have done it than someone good. Starting values (Michael, Dec 24),
+	## to be matched to how often each side really does it. From one in three evil, a
 	## modest lie brings someone to even odds.
 	const WITHDRAWN_CLAIM_ODDS = 2.0
 	## Times this where a reading told under the old gift pointed at someone, or cleared them: two in three.
