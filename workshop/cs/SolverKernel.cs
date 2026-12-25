@@ -52,7 +52,7 @@ internal static class SolverKernel
     public const int ContentConfessorForgot = 11;  // every chip: evil or Marked, never the source
     public const int ContentRoleInGroupGood = 12;  // pairOrGroupMask has at least one good soul (Clerk)
     public const int ContentRoleInGroupMinion = 13;// pairOrGroupMask has at least one non-Demon evil soul (Archivist)
-    public const int ContentRoleTarget = 14;       // targetOrSecret: bits0-4 targetIdx, bits5-6 align (0 good, 1 minion, 2 demon), bit7 markedRegisters; pairOrGroupMask = scion alive-demon mask (Coroner, Gravedigger)
+    public const int ContentRoleTarget = 14;       // targetOrSecret: bits0-4 targetIdx, bits5-6 align (0 good, 1 minion, 2 demon, 3 their side alone: evil, or good with bit8), bit7 markedRegisters; pairOrGroupMask = scion alive-demon mask (Coroner, Gravedigger)
     public const int ContentTargetNotDemon = 15;   // targetOrSecret is not the Demon (Registrar yes with minion in slate)
     public const int ContentGainsayer = 17;        // the Gainsayer (Michael, Dec 24): targetOrSecret bits0-4 the person who isn't the Demon (31: none), bits5-7 the burden not in play, as its code + 1 (0: none), bits8+ those hanged since whom a Scion may have followed as the Demon
     public const int ContentGroupMinion = 16;      // whether a crowd held a Minion (Diviner): pairOrGroupMask the crowd; targetOrSecret bit0 yes, bits1+ those hanged since whom a Scion may have followed as the Demon
@@ -749,6 +749,12 @@ internal static class SolverKernel
                 int demonIdx = w.DemonOrMinusOne;
                 bool isDemon = w.HasDemon ? demonIdx == tIdx : isEvil;
                 bool isMarked = markedReg && w.Marked == tIdx;
+                if (alignCls == 3)
+                {
+                    // A Coroner's word on their side (docs/roles/coroner.md; bit 8: good). Evil of either kind, or turned by the Revenant.
+                    bool side = EvilIndex(w, tIdx, convEvilAtObs);
+                    return (targetOrSecretCode & (1 << 8)) != 0 ? !side : side || isMarked;
+                }
                 if (alignCls == 0)
                     return !isEvil;
                 if (alignCls == 1)

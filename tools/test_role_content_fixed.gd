@@ -90,9 +90,9 @@ func _test_cs_vs_gd_parity() -> void:
 		["gd_min", {"id": "g2", "kind": "report", "source": m, "role": "gravedigger", "night": 1, "observed_at": {"day": 1, "phase": "night"}, "data": {"executed": v, "role": on_min}}, ex_ev, {v: 1}, {"1": [v]}],
 		["gd_dem", {"id": "g3", "kind": "report", "source": m, "role": "gravedigger", "night": 1, "observed_at": {"day": 1, "phase": "night"}, "data": {"executed": v, "role": "demon"}}, ex_ev, {v: 1}, {"1": [v]}],
 		["gd_off", {"id": "g4", "kind": "report", "source": m, "role": "gravedigger", "night": 1, "observed_at": {"day": 1, "phase": "night"}, "data": {"executed": v, "role": off_good}}, ex_ev, {v: 1}, {"1": [v]}],
-		["exec_good", {"id": "e1", "kind": "report", "source": m, "role": "coroner", "night": 2, "observed_at": {"day": 2, "phase": "morning"}, "data": {"target": v, "role": on_good}}, nv_ev, {v: 1}, {}],
-		["exec_dem", {"id": "e2", "kind": "report", "source": m, "role": "coroner", "night": 2, "observed_at": {"day": 2, "phase": "morning"}, "data": {"target": v, "role": "demon"}}, nv_ev, {v: 1}, {}],
-		["exec_off", {"id": "e3", "kind": "report", "source": m, "role": "coroner", "night": 2, "observed_at": {"day": 2, "phase": "morning"}, "data": {"target": v, "role": off_good}}, nv_ev, {v: 1}, {}],
+		["exec_good", {"id": "e1", "kind": "report", "source": m, "role": "coroner", "night": 2, "observed_at": {"day": 2, "phase": "morning"}, "data": {"target": v, "chosen": 1, "align": "good", "roles": [on_good]}}, nv_ev, {v: 1}, {}],
+		["exec_evil", {"id": "e2", "kind": "report", "source": m, "role": "coroner", "night": 2, "observed_at": {"day": 2, "phase": "morning"}, "data": {"target": v, "chosen": 1, "align": "evil", "roles": []}}, nv_ev, {v: 1}, {}],
+		["exec_off", {"id": "e3", "kind": "report", "source": m, "role": "coroner", "night": 2, "observed_at": {"day": 2, "phase": "morning"}, "data": {"target": v, "chosen": 1, "align": "good", "roles": [off_good]}}, nv_ev, {v: 1}, {}],
 		["reg_yes_min", {"id": "r1", "kind": "report", "source": m, "role": "registrar", "night": 1, "observed_at": {"day": 1, "phase": "night"}, "data": {"roles": [on_good, on_good2, on_min], "target": v, "yes": true}}, [], {}, {}],
 		["reg_yes_good", {"id": "r2", "kind": "report", "source": m, "role": "registrar", "night": 1, "observed_at": {"day": 1, "phase": "night"}, "data": {"roles": [on_good, on_good2, on_good3], "target": v, "yes": true}}, [], {}, {}],
 		["reg_off", {"id": "r3", "kind": "report", "source": m, "role": "registrar", "night": 1, "observed_at": {"day": 1, "phase": "night"}, "data": {"roles": [off_good, on_good2, on_min], "target": v, "yes": true}}, [], {}, {}],
@@ -148,7 +148,7 @@ func _test_quill_probe_invariants() -> void:
 	var ex_ev: Array = [{"kind": "execution", "by": "town", "subjects": [v], "at": {"day": 1, "phase": "evening"}}]
 
 	# Impossible readings must strongly incriminate teller (ratio > 5):
-	var ex_off: Dictionary = {"id": "ex_o", "fact_id": "ex_o", "kind": "report", "source": m, "role": "coroner", "night": 2, "observed_at": {"day": 2, "phase": "morning"}, "data": {"target": v, "role": off_good}}
+	var ex_off: Dictionary = {"id": "ex_o", "fact_id": "ex_o", "kind": "report", "source": m, "role": "coroner", "night": 2, "observed_at": {"day": 2, "phase": "morning"}, "data": {"target": v, "chosen": 1, "align": "good", "roles": [off_good]}}
 	var r_ex_off: float = _eval_ratio(_build_view(1, 10, [ex_off], nv_ev, {v: 1}), ["ex_o"], m)
 	_check(r_ex_off > 5.0, "Coroner naming off-script role strongly incriminates teller (x%.2f)" % r_ex_off)
 
@@ -202,8 +202,8 @@ func _test_listener_weighted_q_parity() -> void:
 	# incriminated less: x2.36 at 30%, x1.76 at the even chance (#783), x1.47 at 65%. The floor is
 	# 1.3 so the check still says "incriminates, moderately".
 	var probes: Array = [
-		["exec_good_nv", {"id": "eg", "fact_id": "eg", "kind": "report", "source": m, "role": "coroner", "night": 2, "observed_at": {"day": 2, "phase": "morning"}, "data": {"target": v, "role": on_good}}, nv_ev, {v: 1}, {}, 0.85, 1.15],
-		["exec_demon_nv", {"id": "ed", "fact_id": "ed", "kind": "report", "source": m, "role": "coroner", "night": 2, "observed_at": {"day": 2, "phase": "morning"}, "data": {"target": v, "role": "demon"}}, nv_ev, {v: 1}, {}, 1.3, 10.0],
+		["exec_good_nv", {"id": "eg", "fact_id": "eg", "kind": "report", "source": m, "role": "coroner", "night": 2, "observed_at": {"day": 2, "phase": "morning"}, "data": {"target": v, "chosen": 1, "align": "good", "roles": [on_good]}}, nv_ev, {v: 1}, {}, 0.85, 1.15],
+		["exec_evil_nv", {"id": "ed", "fact_id": "ed", "kind": "report", "source": m, "role": "coroner", "night": 2, "observed_at": {"day": 2, "phase": "morning"}, "data": {"target": v, "chosen": 1, "align": "evil", "roles": []}}, nv_ev, {v: 1}, {}, 1.3, 10.0],
 		["gd_good_onscript", {"id": "gg", "fact_id": "gg", "kind": "report", "source": m, "role": "gravedigger", "night": 1, "observed_at": {"day": 1, "phase": "night"}, "data": {"executed": v, "role": on_good}}, ex_ev, {v: 1}, {"1": [v]}, 0.80, 1.15],
 	]
 	var max_diff: float = 0.0
@@ -260,13 +260,14 @@ func _test_broken_readings_on_script() -> void:
 		target.death_cause = "demon"
 		reader.role = "coroner"
 		reader.coroner_target = target.id
+		reader.coroner_day = 1
 		reader.coroner_resolved = false
 		reader.info_log.clear()
 		C.role_def("coroner").run_morning_gift(w, reader)
 		for e in reader.info_log:
-			var ex_r: String = str(e.get("data", {}).get("role", ""))
-			if ex_r != "" and ex_r not in on_script:
-				off_hits.append("coroner sd=%d role=%s" % [sd, ex_r])
+			for ex_r in e.get("data", {}).get("roles", []):
+				if ex_r not in on_script:
+					off_hits.append("coroner sd=%d role=%s" % [sd, ex_r])
 
 		# 3. Clerk broken reading:
 		var cl_e: Dictionary = C.role_def("clerk").generate_reading(w, reader, {}, Mind)

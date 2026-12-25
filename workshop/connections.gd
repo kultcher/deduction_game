@@ -82,6 +82,7 @@
 ## game stores the memory in the NPC's workshop_state.connections; caching is a later step).
 extends RefCounted
 
+const CoronerList = preload("res://workshop/coroner_list.gd")
 const Maniac = preload("res://workshop/maniac.gd")
 const Recency = preload("res://sim/recency.gd")
 const Tuning = preload("res://sim/tuning.gd")
@@ -1047,6 +1048,25 @@ static func items(by_id: Dictionary, held: Array, people: Array, row_name: Strin
 				if names_memo[id].any(func(p): return claimants.has(p)):
 					ctx.append(id)
 			out.append({"key": "town_hall:" + str(grp.th[0]), "ids": ids, "ctx": ctx, "kind": "unit"})
+	# What a Coroner's list bears on (below): every other held card that its dead person, or a gift on it, is the subject of.
+	var coroner_ctx := func(ids: Array) -> Array:
+		var got: Array = []
+		var lists: Array = ids.filter(func(x): return CoronerList.told(by_id[x]))
+		if lists.is_empty():
+			return got
+		for x in held:
+			var o: Dictionary = by_id[x]
+			if x in ids or not o.kind in ["report", "claim", "secret_claim"] or o.get("quoted", false):
+				continue
+			for l in lists:
+				var d: Dictionary = by_id[l].data
+				var about: String = str(d.target)
+				if (o.kind == "report" and (about in CoronerList.named(o) or str(CoronerList.verdict(o).get("who", "")) == about)) \
+						or (o.kind == "claim" and str(o.get("role", "")) in d.get("roles", [])) \
+						or (o.kind == "secret_claim" and str(o.get("subject", "")) == about):
+					got.append(x)
+					break
+		return got
 	# Two or more people claiming one gift, read together (Michael, Nov 16): the judge knows
 	# how many can hold it, so the claims say together what neither says alone (at least one
 	# claimant lies). Every other held card naming a claimant is context, so what else is
@@ -1089,7 +1109,22 @@ static func items(by_id: Dictionary, held: Array, people: Array, row_name: Strin
 				names_memo[id] = _names(by_id, [id], people)
 			if names_memo[id].any(func(p): return claimants.has(p)):
 				ctx.append(id)
+		if r == "coroner":
+			for x in coroner_ctx.call(ids):   # two lists: each is read beside what it bears on
+				if not x in ctx:
+					ctx.append(x)
 		out.append({"key": "claims:" + r, "ids": ids, "ctx": ctx, "kind": "unit"})
+	# A Coroner's list (docs/roles/coroner.md; Michael, Dec 25) says little alone. Beside the readings that name the person it's about, a
+	# Gravedigger's of them, and the claims to the gifts on it, it bears each out or tells against it. Those count once, where they are,
+	# and the list reads them as context, so it adds only what it makes of them. Its Coroner's early word goes with it.
+	for id in held:
+		var c: Dictionary = by_id[id]
+		if placed.has(id) or c.get("quoted", false) or c.get("testimony_only", false) or not CoronerList.told(c):
+			continue
+		var ids: Array = held.filter(func(x): return x == id or (not placed.has(x) and by_id[x].kind == "report" and str(by_id[x].get("role", "")) == "coroner" and str(by_id[x].get("source", "")) == str(c.get("source", ""))))
+		for x in ids:
+			placed[x] = true
+		out.append({"key": "coroner:" + str(c.get("source", "")), "ids": ids, "ctx": holder_ctx.call(ids, coroner_ctx.call(ids)), "kind": "unit"})
 	# One teller's readings of one gift, read together (51795): each night's reading alone is
 	# weighed against the listener's dawn view of the teller, so three counts from a teller it
 	# has since come to suspect each clear their group in full, and the clearings add up to

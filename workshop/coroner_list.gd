@@ -1,0 +1,65 @@
+## How the judge reads a Coroner's list (docs/roles/coroner.md; Michael, Dec 25). It sees only what a Coroner told: never the game's own
+## record (sim/ability_log.gd).
+##
+## The reading, {"target", "chosen", "align", "roles"}, says two things. The dead person's side is weighed as a Gravedigger's is. The roles
+## say which working abilities chose them, so a role on it is in play, and one missing from it counts against anyone who says they read them:
+## they lied, or their gift was broken. "partial": true means some are held back, so a missing role proves nothing.
+## The early word, {"target", "chosen", "assigned": true}, says only whom the Coroner chose.
+extends RefCounted
+const C = preload("res://sim/content.gd")
+const History = preload("res://workshop/live_history.gd")
+
+## The gifts that choose people, and where each one's reading says whom: the rules' own list, which every player may know. A Confessor that
+## forgot names nobody.
+const NAMES: Dictionary = {
+	"seer": "pair", "archivist": "pair", "clerk": "pair", "rumormonger": "pair", "chronicler": "trio",
+	"registrar": "target", "gainsayer": "person", "warden": "target", "martyr": "target", "confessor": "target",
+}
+
+
+## A Coroner's reading of its dead person, not its early word.
+static func told(card: Dictionary) -> bool:
+	return str(card.get("kind", "")) == "report" and str(card.get("role", "")) == "coroner" and reads(card.get("data", {}))
+
+
+static func reads(data) -> bool:
+	return data is Dictionary and str(data.get("target", "")) != "" and not bool(data.get("assigned", false)) and (data.has("align") or data.has("roles"))
+
+
+## Every role that chose them: a missing one means something.
+static func whole(data: Dictionary) -> bool:
+	return data.get("roles") is Array and not bool(data.get("partial", false))
+
+
+## The side a reading gives a dead person, from a Gravedigger or a Coroner: {"who", "align", "role"}, "role" being "" from a Coroner. {} from
+## anything else.
+static func verdict(card: Dictionary) -> Dictionary:
+	var d = card.get("data", {})
+	if str(card.get("kind", "")) != "report" or not d is Dictionary:
+		return {}
+	if str(card.get("role", "")) == "gravedigger":
+		var r: String = str(d.get("role", ""))
+		return {"who": str(d.get("executed", "")), "align": str(C.ROLES[r].align), "role": r} if C.ROLES.has(r) else {}
+	if told(card) and d.has("align"):
+		return {"who": str(d.target), "align": str(d.align), "role": ""}
+	return {}
+
+
+## Whom this reading's gift chose; [] for a gift that chooses nobody.
+static func named(card: Dictionary) -> Array:
+	var d = card.get("data", {})
+	var key: String = str(NAMES.get(str(card.get("role", "")), ""))
+	if key == "" or not d is Dictionary or not d.has(key):
+		return []
+	return (d[key] if d[key] is Array else [d[key]]).map(func(p): return str(p)).filter(func(p): return p != "")
+
+
+## Those of them it chose while they lived.
+static func chose(view: Dictionary, card: Dictionary) -> Array:
+	if str(card.get("kind", "")) != "report":
+		return []
+	var at: Dictionary = card.get("observed_at", {})
+	var night: int = int(at.get("day", card.get("night", -1)))
+	if str(at.get("phase", "night")) != "night":
+		night -= 1   # by day, they were alive if they had lived through the night before
+	return named(card).filter(func(p): return History.alive_at_night(view, p, night))

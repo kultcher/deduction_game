@@ -335,7 +335,7 @@ static func mark_faces_end(view: Dictionary, me: String) -> void:
 		return
 	var sure: Array = face_innocents(view) + ([me] if me != "" else [])
 	for c in view.get("cards", []):
-		if str(c.get("kind", "")) != "report" or not str(c.get("role", "")) in ["gravedigger", "coroner"] or bool(c.get("quoted", false)) \
+		if str(c.get("kind", "")) != "report" or str(c.get("role", "")) != "gravedigger" or bool(c.get("quoted", false)) \
 				or c.has("relay_source") or bool(c.get("testimony_only", false)) or not str(c.get("source", "")) in sure:
 			continue
 		# Passed on by someone else, it's only as good as they are (as Confront.knows_changeling_dead has it).
@@ -345,7 +345,7 @@ static func mark_faces_end(view: Dictionary, me: String) -> void:
 		var data: Dictionary = c.get("data", {})
 		if str(data.get("role", "")) != "changeling":
 			continue
-		var died: int = int(view.get("timeline", {}).get("deaths", {}).get(str(data.get("executed", data.get("target", ""))), -1))
+		var died: int = int(view.get("timeline", {}).get("deaths", {}).get(str(data.get("executed", "")), -1))
 		if died < 0:
 			continue
 		var wrong: float = _face_reading_wrong(view, c, me)

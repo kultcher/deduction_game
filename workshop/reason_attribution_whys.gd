@@ -79,15 +79,15 @@ static func _report_why_pair(view: Dictionary, card: Dictionary, pid: String, se
 		# 73956, Coroner note 3: Hollis's line read as if Constance claimed to be the Seer).
 		var passed: bool = str(card.get("context_kind", "")) == "unattributed_report"
 		var verb: String = "passed on" if passed else "claimed"
-		if crole == "coroner" and data.has("role"):
+		if CoronerList.told(card):
 			var ex_tid: String = str(data.get("target", ""))
-			var ex_rid: String = str(data.get("role", ""))
 			var ex_day: int = int(card.get("observed_at", {}).get("day", -1))
 			if ex_tid != "" and view.has("timeline") and not preload("res://workshop/live_history.gd").died_before_morning(view, ex_tid, ex_day):
 				var no_dt_txt: String = "%s %s a post-death Coroner reading on %s without a matching death" % [Solver.person_name(view, pid), verb, Solver.person_name(view, ex_tid)]
 				return [no_dt_txt, no_dt_txt]
-			if ex_tid != "" and ex_rid != "":
-				var ex_txt: String = "%s %s that %s was the %s, which doesn't fit the facts as I know them" % [Solver.person_name(view, pid), verb, Solver.person_name(view, ex_tid), C.role_name(ex_rid)] if passed else "%s claimed %s was the %s, which doesn't fit the facts as I know them" % [Solver.person_name(view, pid), Solver.person_name(view, ex_tid), C.role_name(ex_rid)]
+			if ex_tid != "":
+				var ex_what: String = "was " + str(data.align) if data.has("align") else "was chosen by the gifts they listed"
+				var ex_txt: String = "%s %s that %s %s, which doesn't fit the facts as I know them" % [Solver.person_name(view, pid), verb, Solver.person_name(view, ex_tid), ex_what]
 				return [ex_txt, ex_txt]
 		if crole == "gravedigger":
 			var ex_id: String = str(data.get("executed", ""))
@@ -188,10 +188,10 @@ static func _report_why_pair(view: Dictionary, card: Dictionary, pid: String, se
 				"%s reading on that day's first nomination pointed at them" % third_poss,
 			]
 		"coroner":
-			var e_role: String = C.role_name(str(data.get("role", "")))
+			var e_what: String = "said they were " + str(data.align) if str(data.get("target", "")) == pid and data.has("align") else "bore on them"
 			return [
-				"%s Coroner reading named them the %s" % [own_poss, e_role],
-				"%s Coroner reading named them the %s" % [third_poss, e_role],
+				"%s Coroner reading %s" % [own_poss, e_what],
+				"%s Coroner reading %s" % [third_poss, e_what],
 			]
 		"registrar":
 			return [

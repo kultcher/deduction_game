@@ -1,0 +1,170 @@
+## The judge's half of the Coroner (docs/roles/coroner.md; Michael, Dec 25): what a list does to the towns a listener thinks possible.
+##   - the dead person's side is weighed as a Gravedigger's is, a Marked soul reading evil included;
+##   - a role on the list is in play, so somebody holds it;
+##   - a role missing from a whole list tells against whoever says they read that person: lying, or a broken gift. Not from a partial one;
+##   - it chooses once: a second person, or a second day, is a clash;
+##   - the Poisoner on the list raises the doubt on the dead person's own readings, and a whole list without it lowers it;
+##   - the search agrees with the judge's table, town by town.
+## The view is a real listener's at a real meeting, after a real death. The readings are set on top, from the real holders.
+##   godot --headless --path . --script res://tools/test_coroner_judge.gd
+extends SceneTree
+
+const Seeds = preload("res://tools/fixture_seeds.gd")
+const ScriptDef = preload("res://sim/script_def.gd")
+const Solver = preload("res://workshop/solver.gd")
+const Roles = preload("res://workshop/role_constraints.gd")
+const Caches = preload("res://workshop/caches.gd")
+const Connections = preload("res://workshop/connections.gd")
+const Challenges = preload("res://workshop/reading_challenges.gd")
+const CoronerList = preload("res://workshop/coroner_list.gd")
+
+var checks := 0
+var fails := 0
+
+
+func check(ok: bool, label: String) -> void:
+	checks += 1
+	if not ok:
+		fails += 1
+	print(("PASS: " if ok else "FAIL: ") + label)
+
+
+func _init() -> void:
+	_run()
+	print("Coroner, the judge's half: %d checks, %d failures" % [checks, fails])
+	quit(1 if fails > 0 else 0)
+
+
+static func dealt_from():
+	var sc = ScriptDef.default_script()
+	sc.town.erase("sexton")
+	sc.town.append("coroner")
+	sc.forced = ["coroner", "seer"]
+	return sc
+
+
+func _run() -> void:
+	# Setup only: a good Coroner and a good Seer alive at the second day's meeting, somebody dead since the first, and a good listener.
+	var f: Dictionary = Seeds.search(2, func(g):
+		var c = g.w.living_with_role("coroner")
+		var s = g.w.living_with_role("seer")
+		var dead: Array = g.w.npcs.filter(func(m): return not m.alive and int(m.death_day) == 1)
+		if c == null or s == null or c.is_evil() or s.is_evil() or dead.is_empty():
+			return {}
+		for l in g.w.living_good():
+			if l != c and l != s and g._workshop_plans.get(l.id + ":good", {}).has("prepared"):
+				return {"c": c.id, "s": s.id, "l": l.id, "t": dead[0].id}
+		return {}, 7, Seeds.SEEDS_FROM, 60, dealt_from)
+	check(not f.is_empty(), "a deal with a Coroner, a Seer, a listener and somebody dead")
+	if f.is_empty():
+		return
+	var plan: Dictionary = f.g._workshop_plans[f.l + ":good"]
+	var view: Dictionary = plan.prepared.view.duplicate(true)
+	view.cards = view.cards.filter(func(c): return not str(c.get("source", "")) in [f.c, f.s])
+	var towns: Array = Solver.universe(view)
+	var bit := func(p: String) -> int: return 1 << Solver.person_index(view, p)
+	var other: String = view.people.filter(func(p): return not p.id in [f.c, f.s, f.l, f.t])[0].id
+	var list := func(data: Dictionary, id: String = "list") -> Dictionary:
+		return {"id": id, "fact_id": id, "kind": "report", "source": f.c, "role": "coroner", "data": {"target": f.t, "chosen": 1}.merged(data, true), "night": -1,
+			"observed_at": {"day": 2, "phase": "morning"}, "reported_at": {"day": 2, "phase": "evening"}, "text": id}
+	var seer: Dictionary = {"id": "see", "fact_id": "see", "kind": "report", "source": f.s, "role": "seer", "data": {"pair": [f.t, other], "yes": false}, "night": 1,
+		"observed_at": {"day": 1, "phase": "night"}, "reported_at": {"day": 2, "phase": "evening"}, "text": "see"}
+	var fits := func(cards: Array) -> PackedFloat64Array:
+		Caches.clear_all()
+		return Roles.fits_weights(view, towns, cards, {}, {}, true)
+	var left := func(cards: Array, who: Callable) -> int:
+		var w: PackedFloat64Array = fits.call(cards)
+		return range(towns.size()).filter(func(i): return w[i] > 0.0 and who.call(towns[i])).size()
+	var ct: int = bit.call(f.c)
+	var st: int = bit.call(f.s)
+	var tt: int = bit.call(f.t)
+	var deluded := func(t, who: int) -> bool: return str(t.modifier) == "delusional" and int(t.holders) & who != 0
+	var sound := func(t) -> bool: return int(t.evil) & (ct | st) == 0 and not deluded.call(t, ct | st)
+	var marked := func(t) -> bool: return int(t.marked) >= 0 and (1 << int(t.marked)) == tt
+	# Their side.
+	check(left.call([list.call({"align": "good"})], func(t): return sound.call(t) and int(t.evil) & tt != 0) == 0, "\"good\" from a good, sound Coroner rules out every town where they were evil")
+	check(left.call([list.call({"align": "evil"})], func(t): return sound.call(t) and int(t.evil) & tt == 0 and not marked.call(t)) == 0, "\"evil\" rules out every town where they were good and not Marked")
+	check(left.call([list.call({"align": "evil"})], func(t): return sound.call(t) and marked.call(t) and int(t.evil) & tt == 0) > 0, "a Marked soul may have read evil")
+	check(left.call([list.call({"align": "good"})], func(t): return int(t.evil) & ct != 0 and int(t.evil) & tt != 0) > 0, "an evil Coroner may be lying")
+	check(left.call([list.call({"align": "good"})], func(t): return deluded.call(t, ct) and int(t.evil) & (ct | tt) == tt) > 0, "a Delusional one says nothing")
+	# Missing from the list.
+	var with_seer: Dictionary = list.call({"align": "good", "roles": ["demon", "seer"]})
+	var without: Dictionary = list.call({"align": "good", "roles": ["demon"]})
+	var empty: Dictionary = list.call({"align": "good", "roles": []})
+	check(left.call([with_seer, seer], sound) > 0, "a Seer on the list fits a good Seer who read them")
+	check(left.call([without, seer], sound) == 0 and left.call([empty, seer], sound) == 0, "a whole list without the Seer, an empty one too, doesn't fit a good, sound Seer who read them")
+	check(left.call([list.call({"align": "good", "roles": ["demon"], "partial": true}), seer], sound) > 0, "a partial list proves nothing by what's missing")
+	check(left.call([without, seer], func(t): return int(t.evil) & (ct | st) == st) > 0 and left.call([without, seer], func(t): return int(t.evil) & (ct | st) == ct) > 0, "either may be lying")
+	check(left.call([without, seer], func(t): return int(t.evil) & (ct | st) == 0 and deluded.call(t, st)) > 0, "or the Seer Delusional")
+	var elsewhere: Dictionary = seer.duplicate(true)
+	elsewhere.data = {"pair": [f.l, other], "yes": false}
+	check(left.call([without, elsewhere], sound) > 0, "a reading of somebody else isn't missing")
+	var after: Dictionary = seer.duplicate(true)
+	after.merge({"night": 2, "observed_at": {"day": 2, "phase": "night"}}, true)
+	check(CoronerList.chose(view, after) == [other], "nor is one from after they died")
+	# On the list: in play.
+	var town_of: Array = view.people.map(func(p): return str(p.id)).filter(func(p): return p != f.c and p != f.s)
+	var all_claim: Array = []
+	var gifts: Array = ["clerk", "archivist", "gravedigger", "chronicler", "registrar", "martyr"]
+	for i in range(town_of.size()):
+		all_claim.append({"id": "cl%d" % i, "fact_id": "cl%d" % i, "kind": "claim", "source": town_of[i], "subject": town_of[i], "role": gifts[i], "data": {}, "night": -1,
+			"observed_at": {"day": 1, "phase": "evening"}, "reported_at": {"day": 1, "phase": "evening"}, "text": ""})
+	check(gifts.size() >= town_of.size(), "a gift for each of the rest to claim")
+	var warden: Dictionary = list.call({"roles": ["warden"]})
+	var honest := func(t) -> bool: return sound.call(t) and int(t.evil) & (ct | st) == 0
+	var seer_claim: Dictionary = {"id": "sc", "fact_id": "sc", "kind": "claim", "source": f.s, "subject": f.s, "role": "seer", "data": {}, "night": -1, "observed_at": {"day": 1, "phase": "evening"}, "reported_at": {"day": 1, "phase": "evening"}, "text": ""}
+	check(left.call(all_claim + [seer_claim, warden], honest) == 0 and left.call(all_claim + [seer_claim], honest) > 0, "with every good soul claiming another gift, nobody is left to be the Warden on the list")
+	var two: int = left.call([list.call({"roles": ["poisoner", "changeling"]})], sound)
+	check((two > 0) == (int(view.evil_count) >= 3), "two Minions on it need two Minions in town (%d evil: %d towns)" % [int(view.evil_count), two])
+	# It chooses once.
+	var early := func(who: String, day: int) -> Dictionary:
+		var c: Dictionary = list.call({}, "early")
+		c.data = {"target": who, "chosen": day, "assigned": true}
+		c.observed_at = {"day": 1, "phase": "evening"}
+		return c
+	check(left.call([early.call(f.t, 1), with_seer], sound) > 0, "its early word fits its reading")
+	check(left.call([early.call(other, 1), with_seer], sound) == 0, "an early word about somebody else doesn't")
+	check(left.call([early.call(f.t, 2), with_seer], sound) == 0, "nor one with another day")
+	# The search agrees with the table.
+	for data in [{"align": "good"}, {"align": "evil", "roles": ["poisoner"]}, {"roles": []}]:
+		Caches.clear_all()
+		var c: Dictionary = list.call(data)
+		var table: PackedByteArray = Solver.report_table(view, c)
+		var apart: int = range(towns.size()).filter(func(i): return (table[i] == 1) != Solver._report_holds(view, towns[i], c, {})).size()
+		check(table.count(1) > 0 and apart == 0, "the search and the judge agree on %s (%d of %d towns fit, %d apart)" % [data, table.count(1), towns.size(), apart])
+	_poison(view, plan.prepared.listener, f, list)
+	_weighed(view, plan, f, list, seer, other)
+
+
+## How likely the dead person was poisoned on their last night, for a listener who trusts the Coroner, and one who doesn't.
+func _poison(view: Dictionary, listener: Dictionary, f: Dictionary, list: Callable) -> void:
+	var chance := func(card, trust: float) -> float:
+		var v: Dictionary = view.duplicate(true)
+		if card != null:
+			v.cards = v.cards + [card]
+		var l: Dictionary = listener.duplicate(true)
+		l["npc_trust"] = {f.c: trust}
+		return Challenges.poison_chance(v, l, 1, f.t)
+	var plain: float = chance.call(null, 0.9)
+	var on: float = chance.call(list.call({"roles": ["demon", "poisoner"]}), 0.9)
+	var off: float = chance.call(list.call({"roles": ["demon"]}), 0.9)
+	print("  poisoned on the first night of play: %.2f with no list, %.2f with the Poisoner on it, %.2f with it missing" % [plain, on, off])
+	check(plain > 0.0 and on > plain and off < plain, "the Poisoner on a list raises the doubt on the dead person's readings, and missing from it lowers it")
+	check(absf(chance.call(list.call({"roles": ["demon"]}), 0.0) - plain) < 1e-9, "not from a Coroner the listener doesn't trust")
+	check(absf(chance.call(list.call({"roles": ["demon"], "partial": true}), 0.9) - plain) < 1e-9, "nor from a partial list with no Poisoner on it")
+
+
+## The whole judgement a listener makes: the list is read beside the Seer's reading, and the Seer is suspected more where it's missing.
+func _weighed(view: Dictionary, plan: Dictionary, f: Dictionary, list: Callable, seer: Dictionary, _other: String) -> void:
+	var susp := func(cards: Array) -> Dictionary:
+		Caches.clear_all()
+		var v: Dictionary = view.duplicate(true)
+		v.cards = v.cards + cards
+		var held: Array = v.cards.filter(func(c): return not c.get("context_only", false)).map(func(c): return str(c.id))
+		return Connections.refresh(v, Solver.empty_case(), plan.prepared.listener, held)
+	var on: Dictionary = susp.call([seer, list.call({"align": "good", "roles": ["demon", "seer"]})])
+	var off: Dictionary = susp.call([seer, list.call({"align": "good", "roles": ["demon"]})])
+	var bare: Dictionary = susp.call([seer])
+	print("  the Seer evil: %s with no list, %s listed, %s missing; the Coroner: %s listed, %s missing" % [bare.posterior[f.s], on.posterior[f.s], off.posterior[f.s], on.posterior[f.c], off.posterior[f.c]])
+	check(float(off.posterior[f.s]) > float(on.posterior[f.s]), "a listener suspects a Seer more when the list leaves them out")
+	check(float(off.posterior[f.c]) > float(on.posterior[f.c]), "and the Coroner, whose word clashes with theirs")

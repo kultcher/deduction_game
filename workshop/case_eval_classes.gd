@@ -3,6 +3,7 @@
 ## `workshop/case_eval.gd`; part of CaseEval's inheritance chain).
 extends "res://workshop/case_eval_content.gd"
 
+const CoronerList = preload("res://workshop/coroner_list.gd")
 const ScriptDefRef = preload("res://sim/script_def.gd")
 
 static var _cc_handles: Dictionary = {}
@@ -1093,6 +1094,8 @@ static func _report_content_affects_fits(card: Dictionary, cards: Array) -> bool
 	var r: String = str(card.get("role", ""))
 	if r in ["gainsayer", "seer", "gravedigger", "coroner", "registrar", "martyr", "sexton", "veteran", "lamplighter", "magistrate"]:
 		return true
+	if r in CoronerList.NAMES and cards.any(func(c): return not c.get("quoted", false) and CoronerList.told(c) and CoronerList.whole(c.data)):
+		return true   # it may be missing from the list
 	if r == "nightwatch":
 		var nw_seen = card.get("data", {}).get("seen", []) if card.get("data") is Dictionary else []
 		if nw_seen is Array:

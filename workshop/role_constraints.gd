@@ -5,6 +5,7 @@ const C = preload("res://sim/content.gd")
 const Activity = preload("res://workshop/live_activity.gd")
 const History = preload("res://workshop/live_history.gd")
 const Maniac = preload("res://workshop/maniac.gd")
+const CoronerList = preload("res://workshop/coroner_list.gd")
 const Chronology = preload("res://workshop/chronology.gd")
 const Domain = preload("res://workshop/world_domain.gd")
 const ScriptDef = preload("res://sim/script_def.gd")
@@ -154,7 +155,7 @@ const _FIXED_ROLES = {
 	"coroner": 11,
 	"registrar": 12,
 }
-const _CARD_STRIDE = 25
+const _CARD_STRIDE = 26
 
 static func fits(view: Dictionary, world: Dictionary, cards: Array, knowledge: Dictionary, answers: Dictionary = {}) -> bool:
 	return fit_weight(view, world, cards, knowledge, answers) > 0.0
@@ -340,6 +341,8 @@ static func _pack_eval_inputs(view: Dictionary, ids: Array, cards: Array, knowle
 		int(round(Tuning.Setup.MARKED_CHECK_CHANCE * 1000.0)),
 		int(round(float(Tuning.Roles.ARCHIVIST.marked_real_role_chance) * 1000.0)),
 		Maniac.kinds(view),  # who else may have attacked a Veteran (0: no Maniac on the script)
+		# Whether a Coroner has told a whole list, which a reading may be missing from (slot 25).
+		1 if live_cards.any(func(c): return not c.get("quoted", false) and CoronerList.told(c) and CoronerList.whole(c.data)) else 0,
 	])
 
 	var events: Array = view.get("timeline", {}).get("events", [])
@@ -567,19 +570,31 @@ static func _pack_eval_inputs(view: Dictionary, ids: Array, cards: Array, knowle
 				var e_tgt: String = str(data.get("target", ""))
 				card_ints[off + 16] = int(id_idx.get(e_tgt, -1))
 				card_ints[off + 17] = _intern_token(coroner_tokens, e_tgt) if e_tgt != "" else 0
-				if data.has("role") and not bool(data.get("assigned", false)):
+				card_ints[off + 18] = int(data.get("chosen", 0))  # it chooses once: a second day is a clash
+				if CoronerList.reads(data):
 					flags |= (1 << 14)
-					flags |= (1 << 8)
-					var e_role: String = str(data.get("role", ""))
-					if C.ROLES.get(e_role, {}).get("align") == "evil":
-						flags |= (1 << 9)
-					card_ints[off + 18] = _intern_role(role_map, e_role)
-					if C.is_demon(e_role):
-						card_ints[off + 11] = _scion_exec_alive_demon_mask(view, ids, e_tgt)
+					if data.has("align"):
+						flags |= (1 << 8)
+						if str(data.align) == "evil":
+							flags |= (1 << 9)
+					if CoronerList.whole(data):
+						flags |= (1 << 21) # FlagCoronerWhole
 					var ex_obs_day: int = int(card.get("observed_at", {}).get("day", -1))
 					if not has_timeline or History.died_before_morning(view, e_tgt, ex_obs_day):
 						flags |= (1 << 13)
-				elif bool(data.get("assigned", false)) and not data.has("role"):
+					card_ints[off + 19] = int(view.get("timeline", {}).get("death_ticks", {}).get(e_tgt, -1))
+					# The roles on it, 30 to a slot: all in 20-21, the Minions' again in 22-23. A Demon is always in play,
+					# whoever holds it now, so it asks nothing of the town.
+					for lr in data.get("roles", []):
+						if C.is_demon(str(lr)):
+							continue
+						var lr_id: int = _intern_role(role_map, str(lr))
+						if lr_id >= 60:
+							continue
+						card_ints[off + 20 + lr_id / 30] |= 1 << (lr_id % 30)
+						if C.is_minion(str(lr)):
+							card_ints[off + 22 + lr_id / 30] |= 1 << (lr_id % 30)
+				elif bool(data.get("assigned", false)):
 					flags |= (1 << 15)
 			elif role_str == "registrar":
 				var reg_meta: int = _pack_registrar_card(data, ids, role_map, card_ints, off)
@@ -611,6 +626,15 @@ static func _pack_eval_inputs(view: Dictionary, ids: Array, cards: Array, knowle
 				for k in range(2):
 					card_ints[off + 20 + 2 * k] = int(later[k][0]) if k < later.size() else -1
 					card_ints[off + 21 + 2 * k] = int(later[k][1]) if k < later.size() else 0
+
+		# Whom its gift chose while they lived, for a Coroner's list to bear out (RoleConstraints.SlotChose).
+		if header[21] != 0 and kind_code == 1 and not quoted:
+			var chose_m: int = 0
+			for cp in CoronerList.chose(view, card):
+				var cp_i: int = int(id_idx.get(cp, -1))
+				if cp_i >= 0:
+					chose_m |= 1 << cp_i
+			card_ints[off + 25] = chose_m
 
 		card_ints[off + 1] = flags
 

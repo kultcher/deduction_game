@@ -28,7 +28,7 @@
 ## Role-naming good-info readings (`clerk`, `registrar` yes) only check coarse alignment in
 ## `reading_holds_table` (not specific good role identity). A Clerk's pair, so nearly always
 ## "holds", confirms only when the listener directly knows the named role holds (its own role in
-## the pair, or one of its own role-identifying readings such as Gravedigger/Coroner), or the
+## the pair, or one of its own role-identifying readings such as a Gravedigger's), or the
 ## whole town does (a Martyr's save: proved_in_public). A Registrar "yes" about the listener
 ## confirms only on its own role, and about a Martyr proven so on that; about anyone else it
 ## takes the usual one-person path.
@@ -220,8 +220,5 @@ static func _own_confirms_role_in(view: Dictionary, own: Array, targets: Array, 
 		var cd: Dictionary = c.get("data", {})
 		if cr == "gravedigger":
 			if str(cd.get("executed", "")) in targets and str(cd.get("role", "")) in roles:
-				return true
-		elif cr == "coroner" and cd.has("role") and not bool(cd.get("assigned", false)):
-			if str(cd.get("target", "")) in targets and str(cd.get("role", "")) in roles:
 				return true
 	return false

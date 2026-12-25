@@ -1,5 +1,6 @@
 ## Player-raised questions about a report. Never consult referee truth.
 extends RefCounted
+const CoronerList = preload("res://workshop/coroner_list.gd")
 const WatchReports = preload("res://workshop/watch_reports.gd")
 const Tuning = preload("res://sim/tuning.gd")
 const Solver = preload("res://workshop/solver.gd")
@@ -385,7 +386,7 @@ static func assess(view: Dictionary, value: Dictionary, listener: Dictionary, ca
 					accuracy_agreement = maxf(accuracy_agreement, 0.9 * hearing)
 					cause_agreement = accuracy_agreement
 					note = "No such public execution happened that night; impairment cannot explain that Gravedigger report."
-			if attribution != "transmission" and report.role == "coroner" and report.data.has("role") and view.has("timeline"):
+			if attribution != "transmission" and CoronerList.told(report) and view.has("timeline"):
 				var ex_obs_d: int = int(report.get("observed_at", {}).get("day", -1))
 				if not preload("res://workshop/live_history.gd").died_before_morning(view, str(report.data.get("target", "")), ex_obs_d):
 					accuracy_agreement = maxf(accuracy_agreement, 0.9 * hearing)
@@ -586,7 +587,34 @@ static func poison_chance(view: Dictionary, listener: Dictionary, night: int, re
 	var base: float = _base_poison_chance(view, listener, night)
 	if reader == "" or base <= 0.0:
 		return base
-	return _outing_poison_chance(view, listener, night, reader, base)
+	return _listed_poison_chance(view, listener, night, reader, _outing_poison_chance(view, listener, night, reader, base))
+
+## `p`, the chance `reader` was poisoned on `night`, after a Coroner's list of the abilities that worked on them (docs/roles/coroner.md;
+## Michael, Dec 25), as far as the listener trusts that Coroner. With the Poisoner on it they were poisoned at least once, no telling
+## when, so each night's chance is shared out over the nights they lived. A whole list without it says they never were.
+static func _listed_poison_chance(view: Dictionary, listener: Dictionary, night: int, reader: String, p: float) -> float:
+	var me: String = str(listener.get("id", listener.get("knowledge", {}).get("self", "")))
+	var best: Dictionary = {}
+	var trust: float = 0.0
+	for c in view.get("cards", []):
+		if c.get("quoted", false) or c.get("testimony_only", false) or not CoronerList.told(c) or str(c.data.target) != reader or not c.data.has("roles"):
+			continue
+		var src: String = str(c.get("source", ""))
+		var t: float = 1.0 if src == me and src != "" else clampf(float(listener.get("npc_trust", {}).get(src, 0.5)), 0.0, 1.0)
+		if t > trust:
+			trust = t
+			best = c.data
+	if best.is_empty() or not ("poisoner" in best.roles or CoronerList.whole(best)):
+		return p
+	if not "poisoner" in best.roles:
+		return p * (1.0 - trust)
+	var History = preload("res://workshop/live_history.gd")
+	var never: float = 1.0
+	var n: int = 0
+	while n <= int(view.get("day", 0)) and History.alive_at_night(view, reader, n):
+		never *= 1.0 - (p if n == night else _base_poison_chance(view, listener, n))
+		n += 1
+	return lerpf(p, clampf(p / maxf(1.0 - never, 0.000001), 0.0, 1.0), trust)
 
 static func _base_poison_chance(view: Dictionary, listener: Dictionary, night: int) -> float:
 	if night < 0 or not poisoner_possible(view):

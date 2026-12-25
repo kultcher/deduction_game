@@ -19,6 +19,7 @@ const Solver = preload("res://workshop/solver.gd")
 const PublicEvidence = preload("res://workshop/public_evidence.gd")
 const ReadingChallenges = preload("res://workshop/reading_challenges.gd")
 const TimeModel = preload("res://workshop/chronology.gd")
+const CoronerList = preload("res://workshop/coroner_list.gd")
 const History = preload("res://workshop/live_history.gd")
 const Gifts = preload("res://sim/gifts.gd")
 
@@ -154,13 +155,13 @@ static func derive(plan: Dictionary, ledger: Dictionary = {}, seed_doubt: Dictio
 		if csrc == "" or csrc in ["player", "evidence", "town"]:
 			continue
 		if csrc == self_id:
-			if ckind == "report" and crole in ["gravedigger", "coroner"] and card.get("data", {}).has("role"):
-				var ex_self: String = str(card.get("data", {}).get("executed" if crole == "gravedigger" else "target", ""))
-				var role_self: String = str(card.get("data", {}).get("role", ""))
+			var v_self: Dictionary = CoronerList.verdict(card)
+			if not v_self.is_empty():
+				var ex_self: String = v_self.who
 				var obs_day_self: int = int(card.get("observed_at", {}).get("day", cnight))
 				var self_missing_exec: bool = view.has("timeline") and (not History.executed(view, ex_self, cnight) if crole == "gravedigger" else not History.died_before_morning(view, ex_self, obs_day_self))
-				if not self_missing_exec and ex_self != "" and C.ROLES.has(role_self):
-					if C.ROLES[role_self]["align"] == "evil":
+				if not self_missing_exec and ex_self != "":
+					if v_self.align == "evil":
 						pre_eval[ex_self + ":*"] = 1.0
 						flag_dishonest.call(ex_self + ":*", 1.0)
 					elif not proven_revenants.has(ex_self):
@@ -187,12 +188,14 @@ static func derive(plan: Dictionary, ledger: Dictionary = {}, seed_doubt: Dictio
 				honest[nw_key] = maxf(float(honest.get(nw_key, 0.0)), nw_real)
 				pre_eval[csrc + ":*"] = maxf(float(pre_eval.get(csrc + ":*", 0.0)), Tuning.Workshop.DOUBT_FALSE_NW_GENERAL * nw_real)
 				flag_dishonest.call(csrc + ":*", Tuning.Workshop.DOUBT_FALSE_NW_GENERAL * nw_real)
-		if ckind == "report" and crole in ["gravedigger", "coroner"] and card.get("data", {}).has("role"):
-			var ex_id: String = str(card.get("data", {}).get("executed" if crole == "gravedigger" else "target", ""))
-			var ex_role: String = str(card.get("data", {}).get("role", ""))
+		var v_card: Dictionary = CoronerList.verdict(card)
+		if not v_card.is_empty():
+			var ex_id: String = v_card.who
+			# A proven Revenant: a Gravedigger names it, and a Coroner says evil.
+			var fits_revenant: bool = v_card.role == "revenant" if crole == "gravedigger" else v_card.align == "evil"
 			var obs_day_e: int = int(card.get("observed_at", {}).get("day", cnight))
 			var missing_exec: bool = view.has("timeline") and (not History.executed(view, ex_id, cnight) if crole == "gravedigger" else not History.died_before_morning(view, ex_id, obs_day_e))
-			if (missing_exec or (proven_revenants.has(ex_id) and ex_role != "revenant")) and not settled_sincere.has(csrc):
+			if (missing_exec or (proven_revenants.has(ex_id) and not fits_revenant)) and not settled_sincere.has(csrc):
 				pre_eval[csrc + ":*"] = 1.0
 				flag_dishonest.call(csrc + ":*", 1.0)
 		if ckind == "alibi" and cnight >= 0:
@@ -237,16 +240,16 @@ static func derive(plan: Dictionary, ledger: Dictionary = {}, seed_doubt: Dictio
 	var npc_trust: Dictionary = listener.get("npc_trust", {})
 	for card in cards:
 		var grole: String = str(card.get("role", ""))
-		if card.get("quoted", false) or str(card.get("kind", "")) != "report" or grole not in ["gravedigger", "coroner"] or not card.get("data", {}).has("role"):
+		var v2: Dictionary = CoronerList.verdict(card)
+		if card.get("quoted", false) or v2.is_empty():
 			continue
 		var gsrc: String = str(card.get("source", ""))
 		if gsrc in ["", self_id, "player", "evidence", "town"]:
 			continue
 		if float(pre_eval.get(gsrc + ":*", 0.0)) >= Tuning.Workshop.DOUBT_GD_MAX_SOURCE_DOUBT:
 			continue
-		var ex2: String = str(card.get("data", {}).get("executed" if grole == "gravedigger" else "target", ""))
-		var role2: String = str(card.get("data", {}).get("role", ""))
-		if ex2 == "" or not C.ROLES.has(role2) or proven_revenants.has(ex2):
+		var ex2: String = v2.who
+		if ex2 == "" or proven_revenants.has(ex2):
 			continue
 		# A reading the listener already doubts (misled that night, or the source in
 		# general) proves only as much as they still credit it.
@@ -254,10 +257,10 @@ static func derive(plan: Dictionary, ledger: Dictionary = {}, seed_doubt: Dictio
 		var g_doubt: float = maxf(float(pre_eval.get(gsrc + ":*", 0.0)), float(pre_eval.get("%s:%d" % [gsrc, g_night], 0.0)))
 		g_doubt = maxf(g_doubt, _arg_doubt(ledger, owned_map, gsrc, g_night))
 		var g_trust: float = clampf(float(npc_trust.get(gsrc, 0.5)), 0.0, 1.0) * (1.0 - clampf(g_doubt, 0.0, 1.0))
-		if C.ROLES[role2]["align"] == "evil" and g_trust >= Tuning.Workshop.DOUBT_GD_EVIL_TRUST_MIN:
+		if v2.align == "evil" and g_trust >= Tuning.Workshop.DOUBT_GD_EVIL_TRUST_MIN:
 			pre_eval[ex2 + ":*"] = maxf(float(pre_eval.get(ex2 + ":*", 0.0)), clampf(Tuning.Workshop.DOUBT_GD_EVIL_SCALE * g_trust, 0.0, 0.95))
 			flag_dishonest.call(ex2 + ":*", clampf(Tuning.Workshop.DOUBT_GD_EVIL_SCALE * g_trust, 0.0, 0.95))
-		elif C.ROLES[role2]["align"] == "good" and g_trust >= Tuning.Workshop.DOUBT_GD_GOOD_TRUST_MIN:
+		elif v2.align == "good" and g_trust >= Tuning.Workshop.DOUBT_GD_GOOD_TRUST_MIN:
 			settled_sincere[ex2] = true
 
 	# Pass 3: Unowned template deduction metadata (`meta.conclusion` + `weight`; never `effects`).

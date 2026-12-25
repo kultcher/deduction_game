@@ -697,18 +697,18 @@ func _test_coroner_workshop_and_parity() -> void:
 
 	var c_assign: Dictionary = {
 		"id": "ex_n0", "fact_id": "ex_n0", "kind": "report", "source": people[0].id,
-		"role": "coroner", "night": 0, "observed_at": {"day": 0, "phase": "night"},
-		"data": {"target": people[1].id, "assigned": true}, "text": "Charge is P1."
+		"role": "coroner", "night": -1, "observed_at": {"day": 1, "phase": "evening"},
+		"data": {"target": people[1].id, "chosen": 1, "assigned": true}, "text": "Chose P1."
 	}
 	var c_role_good: Dictionary = {
 		"id": "ex_m2", "fact_id": "ex_m2", "kind": "report", "source": people[0].id,
 		"role": "coroner", "night": -1, "observed_at": {"day": 2, "phase": "morning"},
-		"data": {"target": people[1].id, "role": "clerk"}, "text": "P1 was Clerk."
+		"data": {"target": people[1].id, "chosen": 1, "align": "good", "roles": ["demon"]}, "text": "P1 was good."
 	}
 	var c_mismatch: Dictionary = {
 		"id": "ex_bad_t", "fact_id": "ex_bad_t", "kind": "report", "source": people[0].id,
 		"role": "coroner", "night": -1, "observed_at": {"day": 2, "phase": "morning"},
-		"data": {"target": people[2].id, "role": "clerk"}, "text": "P2 was Clerk."
+		"data": {"target": people[2].id, "chosen": 1, "align": "good", "roles": ["demon"]}, "text": "P2 was good."
 	}
 	var view: Dictionary = {
 		"seed": 301, "day": 2, "people": people, "cards": [c_assign, c_role_good, c_mismatch],
@@ -719,13 +719,13 @@ func _test_coroner_workshop_and_parity() -> void:
 
 	var s_consistent: Dictionary = Solver.solve(view, [c_assign, c_role_good])
 	_check(not s_consistent.worlds.is_empty() and s_consistent.worlds.all(func(uw): return (int(uw.evil) & (1 << 1)) == 0),
-		"Consistent Night 0 + Morning 2 Coroner reading clears dead good target (%d worlds)" % s_consistent.worlds.size())
+		"Consistent early word + Morning 2 Coroner reading clears dead good target (%d worlds)" % s_consistent.worlds.size())
 
 	var s_mismatch: Dictionary = Solver.solve(view, [c_assign, c_mismatch])
 	_check(s_mismatch.worlds.is_empty(),
-		"Mismatched Coroner charge vs death target (or undead target) yields 0 worlds")
+		"Mismatched Coroner choice vs death target (or undead target) yields 0 worlds")
 
-	# Scion promotion: P1 executed Day 1 with 7 alive, Coroner learns 'demon' on Morning 2,
+	# Scion promotion: P1 executed Day 1 with 7 alive, Coroner learns they were evil on Morning 2,
 	# while P2 is the surviving promoted Scion Demon!
 	var events_sc: Array = [
 		{"kind": "execution", "subjects": [people[1].id], "by": "town", "at": {"day": 1, "phase": "evening"}},
@@ -735,13 +735,13 @@ func _test_coroner_workshop_and_parity() -> void:
 	var c_role_demon: Dictionary = {
 		"id": "ex_dem", "fact_id": "ex_dem", "kind": "report", "source": people[0].id,
 		"role": "coroner", "night": -1, "observed_at": {"day": 2, "phase": "morning"},
-		"data": {"target": people[1].id, "role": "demon"}, "text": "P1 was Demon."
+		"data": {"target": people[1].id, "chosen": 1, "align": "evil", "roles": []}, "text": "P1 was evil."
 	}
 	view_sc.cards = [c_assign, c_role_demon]
 	var s_scion: Dictionary = Solver.solve(view_sc, [c_assign, c_role_demon])
 	var has_promoted_world: bool = s_scion.worlds.any(func(uw): return int(uw.demon) != 1 and (int(uw.evil) & (1 << 1)) != 0 and int(uw.marked) != 1)
 	_check(has_promoted_world,
-		"Coroner reading 'demon' on hanged target with >=5 alive supports worlds where Scion promoted to active Demon")
+		"Coroner reading \"evil\" on hanged target with >=5 alive supports worlds where Scion promoted to active Demon")
 
 
 

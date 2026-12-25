@@ -109,9 +109,17 @@ static func reading_valid(receipt: Dictionary, ids: Array, modifiers: Array) -> 
 		"coroner":
 			if not (data.get("target") in ids and data.target != receipt.source):
 				return false
+			if not _count_valid(data.get("chosen"), receipt.observed_at.day) or data.chosen < 1:
+				return false
 			if data.get("assigned") == true:
-				return not data.has("role") and receipt.observed_at.day == 0 and receipt.observed_at.phase == "night"
-			return not data.get("assigned", false) and data.get("role") in C.ROLES and receipt.observed_at.day >= 1 and receipt.observed_at.phase == "morning"
+				return not data.has("align") and not data.has("roles")
+			if data.has("assigned") or receipt.observed_at.phase != "morning" or data.chosen >= receipt.observed_at.day or not (data.has("align") or data.has("roles")):
+				return false
+			if data.has("align") and not data.align in ["good", "evil"]:
+				return false
+			if data.has("partial") and data.partial != true:
+				return false
+			return not data.has("roles") or (data.roles is Array and data.roles.all(func(r): return r in C.ROLES and data.roles.count(r) == 1))
 		"monitor":
 			if not (data.get("block") in C.BLOCKS and data.get("walked") is bool and receipt.observed_at.day >= 1 and receipt.observed_at.phase == "night"):
 				return false
