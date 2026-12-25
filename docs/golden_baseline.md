@@ -68,7 +68,13 @@ harmless, and `Connections.cache_verify` is clean. It then re-baselines like any
 and its entry below says what moved. The full rule is in CLAUDE.md under "Performance belongs
 to Argon".
 
-### Current baseline (Dec 25, the Poisoner strikes before the Demon): `baseline_8ceebb0`
+### Current baseline (Dec 25, the Hexer shares its hex and evil meets in the evening): `baseline_5af1ca9`
+
+`tools/golden/baseline_5af1ca9/` is a local Linux capture of `claude/beadle-hex-shared` at `5af1ca97` (main at `5aad1da7` merged in), captured twice and identical. It is `baseline_8ceebb0` with the Demon and the Poisoner meeting on purpose some evenings, and a Hexer telling the Poisoner about its hex (Michael, Dec 24; approved Dec 25). None of the five seeds has a Hexer.
+- **42 (7 NPCs):** the same until the evening of day 2, when Merrin, the Demon, and Isolde, the Poisoner, make for the chapel to talk. The Poisoner then breaks Dorian on nights 2 and 3 instead of Nisha, and the Demon kills Nisha on night 2 instead of Dorian. It kills Agnes on night 3 in both. On day 2 Merrin also nominates Kiran. On day 3 the nominees are Merrin, Kiran and Isolde, instead of Agnes, Nisha and Fenwick. Nobody is hanged in either. Still running at day 4.
+- **54875, 692, 900 and 98933:** identical to `baseline_8ceebb0`.
+
+### Previous baseline (Dec 25, the Poisoner strikes before the Demon): `baseline_8ceebb0` (replaced Dec 25)
 
 `tools/golden/baseline_8ceebb0/` is a local Linux capture of `claude/beadle-poisoner-first` at `8ceebb03` (main at `8fbe55fd` merged in), captured twice and identical. It is `baseline_cae4b23` with the Poisoner striking before the Demon chooses on every script, and the Demon passing over whoever was just poisoned (Michael, Dec 24).
 - **42 (7 NPCs):** the first two poisonings are the same. The Demon kills Dorian on night 2 and Agnes on night 3, instead of Agnes and then Dorian. On day 3 the nominees are Agnes, Nisha and Fenwick, instead of Kiran, Nisha and Isolde. Nobody is hanged in either. Still running at day 4.

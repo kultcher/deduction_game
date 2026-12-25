@@ -967,6 +967,11 @@ reward living alone or the hungry mood's luck. It considers team intel and frame
 protection; with no worthwhile target it goes about its ordinary day. That night one
 good regular of the hexed place dies at random (#1393).
 
+When it talks with its own, the Hexer says where today's hex is and where tomorrow's should be. It then goes to the place it
+named most of the time (`plan_keep_chance`), and is likelier to hex there than elsewhere (`plan_lean`). A Poisoner who has
+heard avoids that place's people about as strongly as a strong claimed gift attracts it (`POISON_HEXED_PLACE`). The Demon and the
+Poisoner also meet on purpose some evenings (`EVENING_MEETING_CHANCE`): evil acts on more, and is seen together a little more.
+
 ---
 
 ## 12. Movement and physical evidence

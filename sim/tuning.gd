@@ -413,7 +413,10 @@ class Roles:
 		# Nov 10: in a free phase it may go where its preferred target is working; hexing with
 		# the Demonologist watching and fewer than three others there for cover is less likely
 		# (never in the evening of a day it hasn't hexed yet).
-		"seek_target_chance": 0.35, "watched_penalty": 0.3, "cover_needed": 3}
+		"seek_target_chance": 0.35, "watched_penalty": 0.3, "cover_needed": 3,
+		# The place it told its own it would hex (Michael, Dec 24): the chance it goes there in each free part of the day, and how
+		# much likelier it is to lay the hex there, or less likely elsewhere before the evening.
+		"plan_keep_chance": 0.7, "plan_lean": 0.25}
 
 	const REVENANT = {
 		"place_totem_probs": [0.45, 0.6, 1.0],
@@ -1482,6 +1485,12 @@ class Evil:
 	## Poisoner target scoring
 	const POISON_WARDEN_OTHER = 1.2
 	const POISON_NOISE = 1.5
+	## Someone the Poisoner thinks frequents the place it's been told the Hexer hexed today, who may die of it tonight (Michael,
+	## Dec 24: "prefer to avoid"). About a strong claimed gift's worth.
+	const POISON_HEXED_PLACE = -4.0
+	## The Poisoner and the Demon together (Michael, Dec 24; EvilTeamwork). How often they make for the same place in the evening when
+	## they have something to plan (EvilTeamwork.needs).
+	const EVENING_MEETING_CHANCE = 0.5
 	## Poison rather than kill a strong ongoing gift (Michael, Dec 20; smarter evil 3.2;
 	## Evil.update_poison_keep). All four values approved by Michael (Dec 20-21; #1187):
 	## - POISON_KEEP_CHANCE: the once-per-claimant draw to commit, the first night a case holds. Half
