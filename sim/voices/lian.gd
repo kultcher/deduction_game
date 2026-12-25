@@ -189,6 +189,9 @@ const LINES = {
 	"gainsayer_minion": "There's no {minion} here. Don't waste time looking for one.",
 	"gainsayer_burden": "No one here is {burden}. If anyone says they are, check it.",
 	"gainsayer_person": "{person} wasn't the Demon on the first night. That doesn't clear them of anything else.",
+	"gainsayer_callout": "{claimant} says they're {burden}. No one here is. Settle that first.",
+	"gainsayer_callout_objection": "I'm {burden}. So your reading is wrong. Find out why.",
+	"gainsayer_callout_answer": "Then one of us is wrong. Arguing won't settle which. Check us both.",
 	"day_only_here": "Nobody beyond who's already standing here.",
 	"day_you_were_there": "You were there. Ask me something you don't know.",   # Michael, Dec 22
 	"duty_warden": "Covering {target}'s door on Warden duty.",

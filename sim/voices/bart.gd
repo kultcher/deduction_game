@@ -188,6 +188,9 @@ const LINES = {
 	"gainsayer_minion": "No {minion} here. Learned it the first night.",
 	"gainsayer_burden": "No one here is {burden}.",
 	"gainsayer_person": "{person} wasn't the Demon, the first night. That's all I have on them.",
+	"gainsayer_callout": "{claimant} says they're {burden}. No one is.",
+	"gainsayer_callout_objection": "I'm {burden}. So you've got it wrong.",
+	"gainsayer_callout_answer": "I know what I learned. One of us is wrong.",
 	"day_only_here": "Nobody you can't see here yourself.",
 	"day_you_were_there": "You were there.",   # Michael, Dec 22
 	"duty_warden": "Standing guard at {target}'s door. My job.",

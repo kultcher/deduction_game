@@ -108,6 +108,7 @@ test_framed_defence
 test_framed_plea
 test_frameless_bluffs
 test_gainsayer
+test_gainsayer_callout
 test_gainsayer_judge
 test_gainsayer_town
 test_gainsayer_voiced

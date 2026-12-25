@@ -188,6 +188,9 @@ const LINES = {
 	"gainsayer_minion": "There's no {minion} here. Why, who told you there was?",
 	"gainsayer_burden": "No one here is {burden}. Did someone tell you they were?",
 	"gainsayer_person": "{person} wasn't the Demon on the first night. I didn't say I trust them.",
+	"gainsayer_callout": "{claimant} says they're {burden}. No one here is. So why would they say it?",
+	"gainsayer_callout_objection": "I'm {burden}. So what are you playing at, saying no one is?",
+	"gainsayer_callout_answer": "I know what I learned. What do you gain by saying you're {burden}?",
 	"day_only_here": "Nobody you can't see with your own two eyes right here.",
 	"day_you_were_there": "You were there. Are you testing me, or did you forget?",   # Michael, Dec 22
 	"duty_warden": "Posted at {target}'s door so the Demon couldn't get past me.",

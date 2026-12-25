@@ -188,6 +188,9 @@ const LINES = {
 	"gainsayer_minion": "There was no {minion} among us on the first night. Which minions there are is another question.",
 	"gainsayer_burden": "No one among us is {burden}. Of the other burdens, I can't speak.",
 	"gainsayer_person": "{person} was not the Demon on the first night. That is not to say {person} is innocent, which is a different matter.",
+	"gainsayer_callout": "{claimant} tells us they are {burden}. My reading is that no one is. Both cannot be true.",
+	"gainsayer_callout_objection": "I must object. You say no one is {burden}, and I am. Either your gift has misled you, or you are misleading us.",
+	"gainsayer_callout_answer": "Then we have a plain contradiction. Either my gift has failed me, or you aren't what you say you are.",
 	"day_only_here": "No one apart from those currently co-present.",
 	"day_you_were_there": "You were present yourself. I confess I don't see what the question is meant to establish.",   # Michael, Dec 22
 	"duty_warden": "Stationed at {target}'s threshold in fulfillment of my office.",

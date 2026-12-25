@@ -189,6 +189,9 @@ const LINES = {
 	"gainsayer_minion": "There's no {minion} among us. If someone tells you there is, one of us is wrong.",
 	"gainsayer_burden": "No one here is {burden}. If anyone claims to be, start with them.",
 	"gainsayer_person": "{person} wasn't the Demon on the first night. They may still be a minion; I can't rule that out.",
+	"gainsayer_callout": "{claimant} says they're {burden}. I learned that no one is. Either my gift is broken, or {claimant} isn't what they say.",
+	"gainsayer_callout_objection": "I am {burden}. So either your gift is broken, or you're lying. Which is it?",
+	"gainsayer_callout_answer": "Then there are two possibilities: my gift is broken, or you aren't {burden}. I know which I think likelier.",
 	"day_only_here": "No one outside the people visibly present here.",
 	"day_you_were_there": "You were there as well. Are you checking my account, or your own memory?",   # Michael, Dec 22
 	"duty_warden": "Assigned to {target}'s door on Warden coverage.",

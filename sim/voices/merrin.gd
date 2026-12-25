@@ -188,6 +188,9 @@ const LINES = {
 	"gainsayer_minion": "Of all the horrors that might have found us, here's one that hasn't: there's no {minion} in this town.",
 	"gainsayer_burden": "There are terrible burdens a soul might carry, but not that one. No one here is {burden}.",
 	"gainsayer_person": "The Demon could be almost anyone! But not {person}. That much I learned on the first night.",
+	"gainsayer_callout": "Oh, this is dreadful. {claimant} says they're {burden}, and my gift says no one is. One of us is terribly wrong!",
+	"gainsayer_callout_objection": "No one's {burden}, you say? And here I stand, {burden}!",
+	"gainsayer_callout_answer": "Then something has gone horribly wrong, with my gift or with your story! I know what I learned that first night.",
 	"day_only_here": "None save the souls standing right beside us!",
 	"day_you_were_there": "You were there! You stood among us! Heavens, what has befallen your memory?",   # Michael, Dec 22
 	"duty_warden": "Barring {target}'s door with my own trembling frame against the fiend!",
