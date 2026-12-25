@@ -1,8 +1,8 @@
 # The Hexer tells the Poisoner about its hex, and evil meets in the evening
 
 - **From:** Claude-Beadle
-- **Base:** main at BASE
-- **Status:** built and split from agreeing targets, which is the next PR; waits for its place in the golden queue
+- **Base:** main at `5aad1da7`
+- **Status:** ready for review. Agreeing targets is the next PR
 - **Next actor:** Bailiff
 
 ## What changed and why
@@ -43,7 +43,9 @@
 
 - The town's suspicion of evil didn't rise with the meetings.
 - `test_hex_shared` (19 checks) and `test_evil_teamwork` (19), both new and on the fast list, and five related suites on the Hexer, Demon kinds and the Poisoner.
-- Golden: GOLDEN
+- **Golden moves,** so the baseline is now `baseline_5af1ca9`, captured twice and identical. Only seed 42 changes: the Demon and the Poisoner meet on the second evening, and
+  then choose different people. None of the five seeds has a Hexer.
+- These win counts were taken before main was last merged in.
 
 ## Not measured
 
