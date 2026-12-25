@@ -47,6 +47,7 @@ func trigger_curse(w, rv, res: Dictionary, mind) -> void:
 		w.dlog.add("curse_fizzles", rv.id, "", {}, "No good soul voted to hang the Revenant: the curse finds nobody.")
 		return
 	var v = curse_target(w, rv, cands)
+	load("res://sim/ability_log.gd").note(w, rv, [v.id])
 	w.turn_evil(v, "the Revenant's curse")
 	w.curse = {"victim": v.id, "day": w.day, "totem": w.totem.duplicate()}
 	# Someone who voted to hang it has turned: each good yes-voter is a little suspect to the rest.
