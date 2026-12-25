@@ -19,6 +19,8 @@ const History = preload("res://workshop/live_history.gd")
 const Roles = preload("res://workshop/role_constraints.gd")
 const LiveActivity = preload("res://workshop/live_activity.gd")
 const Maniac = preload("res://workshop/maniac.gd")
+const Connections = preload("res://workshop/connections.gd")
+const Bridge = preload("res://game/workshop_bridge.gd")
 const Caches = preload("res://workshop/caches.gd")
 
 var checks := 0
@@ -31,6 +33,7 @@ var a: String   # lives apart from b and from the victim
 var b: String
 var victim: String
 var teller: String
+var town
 
 
 func check(ok: bool, label: String) -> void:
@@ -121,6 +124,7 @@ func _run() -> void:
 	view.erase("own_home")
 	check("maniac" in view.script_minions, "the listener knows the script")
 	me = f.l
+	town = f.g.w
 	a = f.a
 	b = f.b
 	victim = f.v
@@ -136,6 +140,7 @@ func _run() -> void:
 	_bell()
 	_veteran()
 	_gravedigger()
+	_spared()
 	_others()
 
 
@@ -146,6 +151,21 @@ func _movement() -> void:
 	var plain: PackedFloat64Array = _scores(_with([[victim, 1]], [], ["revenant"]), cards)
 	var got: float = sure[_town(b, a)] / plain[_town(a, b)]
 	check(absf(got - 1.0) < 0.05, "a Minion who is surely the Maniac is weighed as the Demon would be (%.3f of it)" % got)
+	# With words either may have made up of the other, and a Warden's guard on a quiet night, which the hunter may have met.
+	var told := func(id: String, night: int, by: String, who: String, block: String) -> Dictionary:
+		var c: Dictionary = _saw(id, night, who, block)
+		c.source = by
+		return c
+	var more: Array = cards.slice(0, 1) + [told.call("t1", 1, b, a, _home(victim)), told.call("t2", 1, a, b, _home(victim)), told.call("t3", 2, b, a, _home(teller)),
+		_card("w2", 2, {"kind": "report", "source": me, "role": "warden", "data": {"target": teller}})]
+	var f: Dictionary = LiveActivity.factors(_with([[victim, 1]], [], ["maniac"]), more, {})[0]
+	check(not f.contests.is_empty() and f.has("guards") and not f.maniac.variants.is_empty() and f.maniac.variants.all(func(v): return v.has("guards") and not v.contests.is_empty()), "the words and the guard are weighed for whoever kept home too")
+	# One Minion kind of two, so half of it is the town where a is the other and the Demon did it all. (Both of these
+	# scripts have another Minion keep home, so an invented word weighs the same on each.)
+	var half: PackedFloat64Array = _scores(_with([[victim, 1]], [], ["maniac", "revenant"]), more)
+	plain = _scores(_with([[victim, 1]], [], ["revenant"]), more)
+	got = (2.0 * half[_town(b, a)] - plain[_town(b, a)]) / plain[_town(a, b)]
+	check(absf(got - 1.0) < 0.05, "and so with words either could have made up, and a guard on a quiet night (%.3f of it)" % got)
 
 
 ## A Demon who was home on a killing night looks better, and isn't cleared.
@@ -227,6 +247,16 @@ func _gravedigger() -> void:
 	var read := func(role: String) -> float: return _scores(v, walked + [_card("gd", 2, {"kind": "report", "source": teller, "role": "gravedigger", "data": {"executed": a, "role": role}})])[_town(b, a)]
 	var none: float = _scores(v, walked)[_town(b, a)]
 	check(read.call("maniac") > 2.0 * none and read.call("poisoner") < none, "a Gravedigger who finds the Maniac says who did the killing, and one who finds the Poisoner says who didn't (%s, %s; %s with neither)" % [read.call("maniac"), read.call("poisoner"), none])
+
+
+## "The Demon spared them" counts as much as the Demon may have been the one choosing.
+func _spared() -> void:
+	var night := func(extra: Dictionary) -> Dictionary: return {"night": 1, "values": {"x": 4.0, "y": 0.0, "z": 0.0}}.merged(extra)
+	var all: float = Connections.spared({"id": "me", "spared": [night.call({})]}, ["x", "y", "z"]).lean.x
+	var part: float = Connections.spared({"id": "me", "spared": [night.call({"chose": 0.75})]}, ["x", "y", "z"]).lean.x
+	check(is_equal_approx(part, 0.75 * all), "someone the killer passed over is suspected less for it (%.3f, against %.3f)" % [part, all])
+	var nights: Array = Bridge.spared_nights(town)
+	check(not nights.is_empty() and nights.all(func(n): return is_equal_approx(float(n.get("chose", 1.0)), 0.75)), "in play too: one Minion dealt out of four kinds leaves three in four (%d killing nights)" % nights.size())
 
 
 func _others() -> void:

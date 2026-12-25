@@ -2289,6 +2289,7 @@ static func withheld(listener: Dictionary, day: int, others: Array) -> Dictionar
 ## good), and isn't counted twice. Another strong claimant alive shares the risk and shrinks it.
 ## The listener credits SPARED_CREDIT of the summed log-odds, at most SPARED_CAP. Who the town
 ## suspects or the Warden guards isn't read: the Demon's own list is (Warden: watch, Dec 13).
+## A night may carry "chose", the chance it was the Demon choosing and not a Maniac: the night counts that much.
 ## Returns {"lean": {id: log-odds}, "entries": [{on, nights, lean}]}.
 static func spared(listener: Dictionary, others: Array) -> Dictionary:
 	var lean: Dictionary = {}
@@ -2313,7 +2314,7 @@ static func spared(listener: Dictionary, others: Array) -> Dictionary:
 					rest += exp(SPARED_BETA * float(values[o]))
 			if rest <= 0.0:
 				continue
-			lift += log(1.0 + (exp(SPARED_BETA * vx) - 1.0) / rest)
+			lift += float(night.get("chose", 1.0)) * log(1.0 + (exp(SPARED_BETA * vx) - 1.0) / rest)
 			count += 1
 		if count == 0:
 			continue

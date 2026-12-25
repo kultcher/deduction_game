@@ -646,6 +646,16 @@ not NPC memory of the answer as a fact.
   Nobody is told of such a night. Counts, the Confessor's call, the Monitor's nights and traces are read as ever. A
   watch that saw nobody no longer clashes with a gift that took someone there on such a night, but still does with someone who
   says they saw a person there. With two Demons on the script, which it is counts as one fact for the whole game.
+- **With the Maniac on the script, a Minion may have done the killing** (experimental; Michael, Dec 24; `workshop/maniac.gd`,
+  `LiveActivityKernel.ManiacScore`, `docs/design/maniac_judge.md`). Each possible evil team is weighed as having no Maniac, or with each of its Minions
+  as the Maniac, each as likely as any Minion kind on the script. That Minion went out for every kill until they were hanged, and the Demon kept
+  home, except on a night a good Sexton rang the bell.
+  - One trace at a scene is never the Maniac's, two are likelier theirs than the Demon's, and three take a Maniac. People go by how many traces
+    they've been told of. The judge weighs every way of pairing them, whatever the player lit.
+  - A Veteran's attacker may have been a Minion who lives on that block.
+  - A Gravedigger or Monitor who names the Maniac, or another Minion, says who did the killing or who didn't.
+  - "The Demon spared them" counts as much as the Demon may have been the one choosing.
+  - It goes only with the ordinary Demon so far (`READY_DEMONS`): no script can pair it with another (`ScriptDef.JINXES`).
 - **A Wakeman's reading** (experimental; Michael, Dec 24; `workshop/watch_reports.gd`) is a Night Watch list about one person. "Was there"
   weighs on them as a list naming them, "wasn't" as one leaving them out, and neither says anything of others. "Wasn't there" is
   never told of a stolen face, so a Changeling doesn't soften it. An evil Wakeman's word is contested as any sighting is.
@@ -785,6 +795,9 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
 
 ## Change log
 
+- **2026-12-25 (the Maniac beside the ordinary Demon, experimental; Michael, Dec 24):** The judge took every kill for the Demon's, so with a Maniac in
+  play it cleared the Demon, who had stayed home, and called a Veteran attacked by the Maniac a liar. → A Minion may have done the killing until they
+  were hanged. Scripts without one are weighed as before. `test_maniac_judge`.
 - **2026-12-24 ("I never saw them come out", against a walker; Michael, Dec 24):** One neighbour's word against someone who had told of a
   walk that night all but convicted the walker, and made the neighbour look better, since the judge thought hardly anyone would make it
   up. → An evil witness may have picked the lie because it heard the claim, so the two share the suspicion. `test_never_left`,

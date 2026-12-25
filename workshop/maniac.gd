@@ -10,10 +10,12 @@ const READY_DEMONS = ["demon"]
 ## At most this many told tolls of the bell: an honest Sexton's, and a liar's.
 const BELLS_MAX = 2
 const NEVER = 2147483647
+## Diagnostics: turn it off to measure what it adds and costs (tools only; clear the caches with it).
+static var enabled: bool = true
 
 ## Whether a Maniac may be doing the killing: only on a script known to have one.
 static func possible(view: Dictionary) -> bool:
-	return "maniac" in view.get("script_minions", []) and view.get("script_demons", []).all(func(d): return str(d) in READY_DEMONS)
+	return enabled and "maniac" in view.get("script_minions", []) and view.get("script_demons", []).all(func(d): return str(d) in READY_DEMONS)
 
 ## How many Minion kinds the script has, each as likely as the next to have been dealt; 0 without a Maniac.
 static func kinds(view: Dictionary) -> int:

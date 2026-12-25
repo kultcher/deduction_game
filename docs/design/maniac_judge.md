@@ -1,6 +1,7 @@
 # The Maniac in the judge (a plan for Michael)
 
-*First draft by Claude-Lantern, Dec 25, 2026. Nothing here is built, and nothing has been measured. It sits beside Quill's plan for the trace solver
+*By Claude-Lantern, Dec 25, 2026. **Step 1, the ordinary Demon, is built** (`workshop/maniac.gd`, `LiveActivityKernel.ManiacScore`, `test_maniac_judge`);
+the other Demons are still a plan. It sits beside Quill's plan for the trace solver
 ([maniac_traces.md](maniac_traces.md)). The Maniac is today's Brute, renamed.*
 
 **What it's for (Michael, Dec 24):** it covers the Demon early by looking like the Demon. A Demon with honest alibis on kill nights is intended. The
@@ -100,7 +101,7 @@ confidence.
 3. **A poisoned Maniac can't happen today.** The Poisoner only picks good people, and an Ill-Omened hanging only breaks good gifts. So a bell is the only thing that puts a
    Demon's night in the middle.
 
-## Questions for Michael
+## Michael's answers (Dec 24): yes to all three
 
 1. **May the Maniac go only with the Demons the judge is ready for,** adding the others as they're built? I recommend yes.
 2. **How soon should the town catch on?** With the script's own odds, I'd expect people to start considering a Minion killer after two or three deaths that
