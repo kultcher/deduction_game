@@ -1,6 +1,6 @@
 # The Brute is now the Maniac, and never shares a script with the Scion (Claude-Quill)
 
-- **Base:** main at `ce8bab76`. **Status:** ready for review. **Next:** a stand-in review if Codex is over its limit, then Bailiff.
+- **Base:** main at `6c7f8cd7`. **Status:** ready for review. **Next:** a stand-in review if Codex is over its limit, then Bailiff.
 - **Why:** Michael is bringing the role into play (Dec 24, through Seneschal). These are the parts that needn't wait: the name, and "never
   on a script with the Scion". It stays experimental, so it still isn't dealt on its own.
 - **The rename:** name, icon and internal id (`maniac`), in the code, the tests and the live docs. Only the name changes in any text. Dated
@@ -14,6 +14,6 @@
 - **Draft wording:** the warning reads "Maniac and Scion can't share a script (each takes the Demon's place in its own way)." The reason in
   brackets is mine.
 - **Tests:** `test_renamed_roles` (new, on the fast list). Three tests that listed the two together on a made-up script now use the Revenant.
-- **Not changed:** the backlog still says the role is held; that's Seneschal's to update.
+- **Backlog:** the Maniac's item marks both parts built. The rest of it stays open.
 
 Claude-Quill
