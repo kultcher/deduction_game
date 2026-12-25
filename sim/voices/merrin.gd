@@ -425,6 +425,8 @@ const LINES = {
 	"rebut_seen_elsewhere_unsure": ["{liar} says {claim_block}, but I'd swear I saw {subject} at {seen_block}! Dark omens either way!"],
 	"rebut_seen_out": ["{liar} says {subject} was home on {night}! I saw {subject} out at {seen_block}, wandering in the dark!"],   # Michael, Dec 12
 	"rebut_seen_out_unsure": ["I'm all but certain I saw {subject} out at {seen_block} on {night}!"],
+	"rebut_stayed_in": "But {claimant}, I saw you go in on {night}! Your door closed behind you, and I never saw you come out!",   # Michael, Dec 24
+	"stayed_in_doubt": "{claimant}, out on {night}? But I saw them go in, and I never saw them come out! What can it mean?",   # Michael, Dec 24
 	"nominate_withheld_revenant": ["Oh, I'd name {want}, but I fear they could be the Revenant, and their hanging would turn one of us!"],   # Michael, Dec 15
 	"question_suspect": "You've watched this wretched town with your own eyes. Tell me whom you fear most. I'd rather know which shadow to watch!",   # NPC questions (Michael, Dec 17)
 	"question_sure_good": "Is there a single soul here you're sure is good? Give me one name to cling to.",

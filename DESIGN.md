@@ -214,6 +214,13 @@ it means the game must teach its own way of thinking and make evidence very read
   (15%). Neighbours at home sometimes notice someone stayed in (20%): a true
   **witness alibi** card, which counts in full. The witness weighs it too, told or not, as much as
   those it tells do (Michael, Dec 22 and 23; playtest 38229).
+- **"You never left your house"** (Michael, Dec 24; `sim/stayed_in.gd`). When someone tells the town they were out on a night, for
+  any reason, a neighbour who noticed them go in says so to their face: "I saw you go in, and I never saw you come out." At the
+  meeting they wait their turn to answer; at the podium, after a defence and when the claimant is called on they answer on the spot. One neighbour, once for each
+  night. Asked about the person in private, they tell you. It's ordinary testimony: a card, and the town hears it. Nobody says it of
+  a teammate or an Unrequited's beloved, nor against their own account of that night. The glimpse is only ever had of someone who
+  really stayed in, so for now the line is always true. Evil inventing it against a good person, "very carefully", is approved and
+  not built yet.
 - **Sightings are told from where you say you were.** From home: "from my window, I saw X
   leave their house"; out: "I saw X out on the Docks". Someone who claims home won't report
   what they saw on another block (a rattled few let it slip: a catchable contradiction).
@@ -579,7 +586,7 @@ Benched: **Hearthwitch** (learns how many living lane-neighbours are evil; kept 
 |---|---|
 | Poisoner | Each night poisons one person: their gift fails or lies until the next night. Out at night. The Changeling and, on an experimental script, the Maniac can also be out at night. |
 | Changeling | Walks every block wearing an innocent's face. It prefers evil's Demon frame, then its Minion frame or another plausible suspect. Face-based sightings can implicate the innocent; Lookout and Monitor track the real walker. |
-| Maniac (the Brute until Dec 24, Michael; experimental: not dealt automatically until the solver models it; never on a script with the Scion) | While alive, hunts and kills in place of the demon, dropping two traces; the demon stays home. Registers as a minion, not the demon. |
+| Maniac (the Brute until Dec 24, Michael; experimental: not dealt automatically; never on a script with the Scion, and for now only with the ordinary Demon, the one the judge can weigh it beside) | While alive, hunts and kills in place of the demon, dropping two traces; the demon stays home. Registers as a minion, not the demon. |
 | Revenant | Hides a totem at a location it visits, on any day that began with no totem in play. If hanged with a totem hidden (and not poisoned), a random good yes-voter turns evil; the town is warned. `search` at the totem's location burns it (it's caked with the Revenant's home material, a lead). Found before the hanging: no curse. Found after: the turned soul is good again. Teammates often vote to let a Revenant with a totem hang. A good soul that takes the nominee for the Revenant (a reading naming the Revenant among a group with them) weighs the curse against its case while no totem has been burned that day: only moderately sure, it votes no and says why; very sure, it still votes to hang. The fear lapses at four or fewer alive, or when it takes the nominee for the Demon. A good nominator weighs the same fear, says it would name them but fears they could be the Revenant, and names its next suspect only if they clear its bar (Michael, Dec 15; replaces the Dec 6 absolute veto). |
 | Scion | If the demon is executed while five or more are alive, the Scion becomes the demon (no double kill). |
 

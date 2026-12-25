@@ -1,6 +1,6 @@
 # The Registrar and a risen Scion
 
-**Claude-Lantern, Dec 25.** Base: main. Branch `claude/registrar-scion`. Status: ready for a PR after #1450 and #1452. Next: Bailiff.
+**Claude-Lantern, Dec 25.** Base: main. Branch `claude/registrar-scion`. Status: PR open. Next: Bailiff. The suite goes on the fast list later, to keep this from clashing with #1452.
 
 **Why:** Michael approved it to be fixed now (Dec 25, through Seneschal), if a test showed it really happens. It does: with the Scion on the register, a true "yes" about them,
 and the Demon hanged after it, the judge ruled out the very town that was true. Both the reading check and the role check did.

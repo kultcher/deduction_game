@@ -419,6 +419,8 @@ const LINES = {
 	"rebut_seen_elsewhere_unsure": ["{liar}'s account puts {subject} by {claim_block}. My recollection puts {subject} at {seen_block}."],
 	"rebut_seen_out": ["{liar} states that {subject} was at home on {night}. I saw {subject} abroad at {seen_block}."],   # Michael, Dec 12
 	"rebut_seen_out_unsure": ["I believe I saw {subject} at {seen_block} on {night}, contrary to {liar}'s account."],
+	"rebut_stayed_in": "{claimant}, I chanced to see you go in on {night}. I did not see you come out again.",   # Michael, Dec 24
+	"stayed_in_doubt": "{claimant} claims to have been out on {night}. I saw them go in, and did not see them come out again. I was not keeping watch, you understand.",   # Michael, Dec 24
 	"nominate_withheld_revenant": ["I would name {want}, but I fear they could be the Revenant, and their hanging would turn one of our own."],   # Michael, Dec 15
 	"question_suspect": "You have taken the measure of this town. It is only proper that you tell me whom you suspect most.",   # NPC questions (Michael, Dec 17)
 	"question_sure_good": "Whom here would you vouch for, in good conscience? I should like to know on whom I may rely.",
