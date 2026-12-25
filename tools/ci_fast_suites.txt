@@ -95,6 +95,7 @@ test_evidence_watch
 test_evil_frames
 test_evil_keeps_word
 test_evil_owned_lie
+test_evil_teamwork
 test_execution_aftermath
 test_experimental_role_cards
 test_face_switch_cache
@@ -116,6 +117,7 @@ test_gravedigger_lean
 test_group_defence
 test_haunt_learning
 test_headline_clouds
+test_hex_shared
 test_hint_caption
 test_hint_cards
 test_hint_families

@@ -40,7 +40,7 @@
 | Seven people | 40 | 13% to 31% | 30 to 31 |
 
 - The town's suspicion of evil didn't rise with the meetings.
-- `test_hex_shared` and `test_evil_teamwork` (19 checks).
+- `test_hex_shared` (19 checks) and `test_evil_teamwork` (19), both new and on the fast list, and five related suites on the Hexer, Demon kinds and the Poisoner.
 - Golden: GOLDEN
 
 ## Not measured
