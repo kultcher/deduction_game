@@ -815,6 +815,9 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
 - **2026-12-25 (the Maniac's traces, experimental; Michael, Dec 24):** A Trace Chain took one trace a night, as one killer's. → With the
   Maniac on the script it can take two, as the Maniac's, and mark a hanged person as having been the Maniac. The
   player's theory only: no listener weighs it. Other scripts are unchanged. `test_maniac_traces`. (#1448)
+- **2026-12-25 (the Registrar and a risen Scion; Michael, Dec 25):** A true "yes" about someone on the register read as false once they were the Demon, so an
+  honest Registrar who had found the Scion looked wrong after it rose. → With the Scion on the register, and someone evil hanged since the reading, today's
+  Demon may be the Scion it read. `test_registrar_scion`.
 - **2026-12-24 ("You never left your house"; Michael, Dec 24):** A neighbour who had noticed someone stay in never brought it up when
   that person claimed to have been out. → They say so, before the town or to the player in private, as ordinary testimony. How it's
   weighed is unchanged. `test_stayed_in`. (#1437)
