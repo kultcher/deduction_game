@@ -1,0 +1,277 @@
+# Good NPCs lie tactically (design note)
+
+**Status: approved to build (Michael, Dec 24, 2026), in the order of section 11, taking back a claim first. Nothing is built yet.** Section 13 lists
+what Michael decided. New numbers still go to Michael. Written by Claude-Vicar, with Beadle's and Lantern's input. Facts about today's game were read from the code, not run. What's marked *proposed* is the
+design's working detail, which the leads can adjust as they build. It builds on [secrets_rework.md](secrets_rework.md), sections 2 and 10.1.
+
+---
+
+## 1. What Michael wants (Dec 24)
+
+- **"Two main reasons: baiting and safety."**
+- **Confidence gates it:** "a Kiran is much more likely to bluff than an Isolde."
+- **Baiting:** "currently mostly just for Veteran, but other roles might use it later." They claim a role the Demon most wants dead,
+  so that it comes for them.
+- **Safety:** another way to answer pressure, besides withholding. They claim a role the Demon cares less about, perhaps with a
+  made-up reading, and claim their true role later.
+- **To work out:**
+  - what happens when someone makes up a role and a reading, then takes it back;
+  - how the Demon judges whether a claim is true, bait or hiding;
+  - a good bluffer sharing their true role in private, others keeping that secret, and evil reacting to it;
+  - a way for evil, too, to back out of readings or bluffs when cornered.
+
+**Already decided (Nov 18):** good lies are fairly uncommon, always have a logged reason, and pick the most harmless lie
+available. Someone hiding for safety doesn't volunteer the lie.
+
+**It can be switched off** (Dec 24): see section 12.
+
+## 2. How it works today
+
+- **A good person's claim is always true.** They can refuse, hint, or hide where they were, but never name a false gift.
+- **Hardly anyone takes back a public claim.** It happens only in last words, when a condemned person whose claim wasn't their real answer
+  corrects it. Evil swaps a bluff only before claiming it, or to declare as the Martyr.
+- **Evil sometimes double-claims on purpose,** taking a gift someone else has claimed. So not every double claim is one it wants to escape.
+- **The judge can't make sense of a change** (Lantern confirms). Two different gifts claimed by one person, or one gift claimed by two, can't both
+  be honest. So with nothing else changed, anyone who switched would look like a certain liar, and liars are evil. One part is ready:
+  when you put a case to someone, only each person's latest public claim counts.
+- **The real holder speaks up at once** when someone else claims their gift (Michael, Nov 19).
+- **The Demon takes public claims at face value.** It doesn't notice a good person claiming one of evil's own bluffs, though it
+  knows nobody good was dealt it (`docs/roles/general_rules.md`, already listed for Beadle).
+- **What draws the Demon** (54 games, Dec 13): it picked someone claiming the Seer, Dowser or Night Watch on 63% of the nights they were
+  alive, a spent first-night gift on 13%, and someone who had claimed nothing on 9%.
+
+## 3. When two people claim one gift
+
+**Michael isn't worried about losing the double claim as a tell** (Dec 24): "Evil needs the help", and good lies should be rare overall. A good
+bluffer will sometimes claim another good person's gift by accident, "which is helpful".
+
+**What the liar does next (*proposed*):** they nearly always back down when the real holder speaks up, because their lie is now hurting someone
+good. It should happen at the same meeting, in reply: the real holder already moves up to speak next, and the liar can answer right
+after (Beadle). Evil can back down too, so backing down doesn't prove anyone good.
+
+**It keeps some of the tell.** The judge can see when each claim was made. If both people have had a meeting to give way in and neither did, a good
+liar is very unlikely, and one of them is probably evil again. That's only as strong as the rule, so good liars have to back down in nearly every
+case (Lantern).
+
+## 4. Taking a claim back
+
+Good and evil both need this, and it's useful without the rest, so it comes first.
+
+**How it goes (*proposed*):**
+- **They say so before the town,** name their new gift and give a reason: "I said I was the Martyr. I was frightened. I'm the
+  Seer."
+- **Everything told under the old gift falls.** The player's cards for it stay, marked as taken back, and nobody goes on weighing
+  them as readings. Whoever a false reading harmed is relieved, and whoever it cleared loses that.
+- **Once a game each.** A second change is just being caught.
+- **It costs trust.** Most from people who acted on the lie, and least from anyone who already knew the truth.
+- **It raises suspicion, but doesn't convict.** A lie is rare for someone good and ordinary for evil (Lantern). The town asks whether a frightened
+  good person would have told that lie:
+
+| Looks more honest | Looks more like evil |
+|---|---|
+| The old claim was modest and hurt nobody | The old claim accused someone, or cleared a suspect |
+| They came forward on their own | They were caught first |
+| The new gift explains why they'd hide | The new gift happens to explain the very thing they were caught in |
+| Someone they confided in backs them up | |
+
+Lantern would have the judge start with the first and third rows, which it can read from the claims and sightings themselves. The second needs the game to
+note why someone changed their claim. The fourth is that person's word, which a teammate can fake. Each row needs a number, for Michael to approve.
+
+**When evil uses it (*proposed*, from Beadle):**
+- it was seen out at night while claiming a gift that stays home;
+- the real holder has claimed, and most of the town sides with them;
+- or one of its readings has been proven false.
+
+It changes only to a spare bluff that explains what it was caught in. Otherwise it stands firm, since a gift that doesn't explain it is
+just another lie. There's usually only one spare. A cunning evil does it early and a dull one late, but not just before a vote on them, when
+it looks like panic. It costs evil something real: it gives up its made-up readings, so whoever it framed with them is freed. It
+uses the same words as good, and gets the same one change a game, so neither gives it away.
+
+**The hardest part to build (Beadle, from the code):** nothing today takes a withdrawn reading back out of what people believe, or undoes
+the public accusation or clearing it made. About a dozen checks also ask whether anyone has ever claimed a gift, and would still
+count a withdrawn one.
+
+## 5. Baiting
+
+**Who:** a confident Veteran, for now. The first attack on them fails, so they want it to come.
+
+**How (*proposed*):**
+1. They claim an ongoing gift the Demon wants dead, such as the Seer or Dowser.
+2. If the Demon attacks, it fails, and they learn which block it came from. They then take the claim back and tell the town
+   everything.
+3. If it hasn't come after two nights with a kill, they take it back anyway.
+
+### 5.1 It's volunteered
+
+**"Baiting is a proactive opt-in"** (Michael, Dec 24). The Nov 18 rule, that a good liar doesn't volunteer the lie, covers safety lies only.
+
+### 5.2 What makes it hard
+
+- **The real Seer may be alive.** The liar can't know which gifts were dealt. On a 15-gift script with nothing claimed yet, a gift picked at random
+  comes out like this:
+
+  | | 7 people | 10 people |
+  |---|---|---|
+  | Someone good really holds it | 29% | 43% |
+  | It's one of evil's bluffs, so evil knows it's a lie | 21% | 29% |
+  | Neither | 50% | 29% |
+
+- **It can flush out the real holder.** They speak up at once, and now the Demon knows who the Seer is. That's the worst outcome for good. The
+  baiter can back down (section 3), but the harm is done.
+- **Surviving looks bad.** The town already grows suspicious of a claimed Seer whom the Demon keeps leaving alive. That's why the bait
+  should end after two kill nights.
+- **It needs readings.** A Seer with nothing to say is odd by day 2. See section 7.
+- **The Poisoner may get there first.** Under the new night order (#1436, not merged yet), the Demon passes over whoever was just
+  poisoned, unless its only other choice is someone it expects to survive. So with a Poisoner in play, a baiting Veteran who claims the Seer may be
+  poisoned and left alone. Next, a Poisoner and Demon who have talked will choose together (Michael, Dec 24). They may then
+  poison one target and kill another, so bait can still work.
+
+## 6. Safety
+
+**Who:** a confident good person with a valuable gift, under pressure or nominated, who would otherwise refuse to say. A less confident one
+withholds or gives in, as today.
+
+**What they claim (*proposed*):**
+- a gift the Demon has little reason to kill, with nothing to report. The Martyr is best, then the Sexton ("I haven't tolled it").
+  The Veteran also works, though the Demon may take an interest;
+- not usually a first-night gift. The Archivist, Clerk, Surveyor and Rumormonger all have something to tell on the first day, and
+  it's nearly always about someone (Beadle);
+- not one that anyone has claimed, as far as they know;
+- one that fits what people saw. Someone seen out at night can't claim a gift that stays home.
+
+**What it's for.** Saying nothing is already nearly as safe from the Demon as a modest claim (9% against 13% in section 2). So this
+lie's real use is with **the town**: it answers the pressure without naming a gift the Demon wants.
+
+**When they come clean (*proposed*):**
+- they have a reading that matters, or someone good is about to hang for want of it;
+- they're about to be hanged themselves;
+- the real holder speaks up;
+- four or fewer are left alive.
+
+**A claimed Martyr has a job.** When someone good is about to hang, the town may ask why the Martyr doesn't step in. That's a fair way for the
+player to catch the lie.
+
+**Danger:** if they die first, the town believes the lie. A Gravedigger, an Executor or a Medium could put that right, and so could
+whoever they confided in. That's a good job for the confidant.
+
+## 7. What a good liar may say about readings
+
+**Decided (Michael, Dec 24):** made-up readings "should skew away from incriminating info". Michael sees the likelier problem as a good bluffer
+clearing someone who is really evil.
+
+**The rest (*proposed*):**
+- **Clear only someone they already trust,** so a wrong clearing is an honest mistake about that person.
+- **Prefer a gift that needs no reading,** or one whose reading names nobody.
+- **Take it back** if someone good is about to hang because of it.
+
+## 8. How the Demon judges a claim
+
+**What evil knows for certain:** its own bluffs were never dealt to anyone good. A good person claiming one is lying, and evil knows it at once.
+
+**That's a feature** (Michael, Dec 24: "Yep, I like that"). It's evil's fair answer to good lies, and it gives evil a decision (*the rest is
+proposed*):
+- **A valuable claim it knows is false** is probably bait. Leave them alone, or send the Poisoner first, as it does for a Veteran now.
+- **A modest claim it knows is false** is probably hiding something. Move them up the list.
+- **Speaking up has a price.** Evil can't say how it knows. The teammate holding that bluff could claim it, and dare the liar to back down.
+
+Every Demon can do this, whatever its Insight, because it needs no judgement.
+
+**Otherwise it guesses.** It weighs how confident the person is, whether they volunteered it, whether they were under pressure, and whether a
+real holder stayed silent. It decides once for each claim, true, bait or hiding, and keeps to it, so the reveal can explain it (Beadle).
+Insight decides how often it's right, so a dull Demon still takes the bait.
+
+## 9. Telling someone the truth in private
+
+- **Whom (*proposed*):** one person they trust, or the player at high rapport. They already sometimes confide a gift on the first day.
+- **The secret is kept** by someone discreet who trusts them. A gossip may let it slip. The player's card is marked confidential, as
+  today, and breaking it costs rapport.
+- **It makes coming clean believable:** "They told me on the first day."
+- **Evil can be the one they tell.** That's the risk that makes whom you trust matter. But today the Demon goes by the public claim whenever
+  there is one, so it would hear "I'm really the Seer" and still act on "Martyr". **That changes** (Michael, Dec 24): where the two differ, evil
+  goes by the private one.
+- **Evil can fake it:** a teammate may back a changed claim with "they told me days ago". That's a lie like any other, and it can be caught.
+
+## 10. What it does to the player
+
+- **They lose certainty** that a good person's claim is true, and that a double claim means evil on the spot.
+- **They keep** a weaker version of the double claim: one that both people stand by still usually means one is evil (section 3).
+- **They gain** ways to work it out: who gives way when pressed, whether the lie hurt anyone, whether anyone was told, and what the Demon did about
+  the claim. At the end, the reveal shows each good lie and its reason, as it does for evil.
+- **It has to stay uncommon.** *Proposed* as a feel to aim for: a safety lie in about one game in three, and bait in about one in three of the games
+  with a confident Veteran. Good people seldom refuse outright, so the chance to lie may not come up that often. Beadle can count it.
+- **Words that need changing:** the tutorial, tooltips and counter-claim card, wherever they say or imply that two claims mean one is
+  evil. Michael approves the wording.
+
+## 11. Order of work
+
+Taking a claim back is first (Michael, Dec 24). The rest is *proposed*.
+
+1. **Taking a claim back,** for evil and good. Good would hardly use it yet, so it's mostly evil's until step 2.
+2. **Safety,** with confiding, and evil acting on what it's told in private. Without that, confiding has no risk.
+3. **The Demon weighs claims:** its own bluffs first, then the rest. It has to come before bait, or bait always works.
+4. **Bait.**
+
+Each step is measured before the next: how often it happens, how often it's caught, and what it does to double claims.
+
+**A risk in step 1:** while only evil changes its claim, a change is proof of evil. So the switch (section 12) stays off for players until
+step 2 is in.
+
+**What it means for the judge (Lantern):**
+- **A simple rate is enough.** When claims are in dispute, each possible town also allows a low chance that one of those people is a good liar. Their
+  claim and readings then say nothing. It allows one good liar at a time, and at most two people in dispute.
+- **Undisputed claims keep their weight,** but their readings get a small extra doubt, handled the way poison is now.
+- **Speed:** a little extra work, and only when a claim is in dispute.
+- **A new number for Michael, later:** how often a false claim comes from someone good. It should match what the game really does. As a guess, with a safety
+  lie in one game in three, it's about one false claim in ten.
+
+**What else assumes good people never claim a false gift (Lantern):**
+- **Night movement.** Someone hiding a walking gift behind one that stays home looks nearly certain to be lying once they're seen out.
+- **Quiet nights.** Every living Veteran claimant counts as a full explanation for one.
+- **Burdens.** Someone good is taken not to hold a Burden that their claimed gift never comes with.
+- **Readings of someone's gift,** such as a Gravedigger's, an Executor's or a Medium's. If one clashes with a dead person's claim, one of them looks like a liar.
+- **The Confessor's excuse** counts who hasn't claimed yet.
+- **Whoever really holds the gift** is certain the other claimant is evil. This matters most, since good liars will sometimes take a gift someone good holds.
+- **Not checked yet:** the Psychologist, the Registrar and the Town Hall record.
+
+## 12. The on/off switch
+
+**Decided (Michael, Dec 24):** good people lying is a feature that can be switched on and off, and it's left out at first, "until a new
+player is more comfortable with the base game flow".
+
+**One switch for all of it, on both sides, taking back a claim included** (Michael agreed, Dec 24). If good people never change their story, anyone who
+does is evil, so taking a claim back would hurt evil more than help it.
+
+| | Off | On |
+|---|---|---|
+| Good people's claims | Always true, as today | May be bait or a safety lie |
+| Taking back a public claim | Nobody, except in last words, as today | Good and evil |
+| Evil spotting a claim to one of its own bluffs | Never comes up | Yes |
+| The judge | The same as today, at the same speed (Lantern) | Allows for good liars |
+
+- **What it costs:** with the switch off, evil caught out at night still can't move to a walking claim. That relief comes only with the
+  switch on.
+- **What it saves:** with the switch off, the game should play exactly as it does now, so nothing needs rebalancing for new players.
+- **Everyone knows it's on.** The townsfolk weigh claims by it, and the player can see it during the case, because it changes what a claim is
+  worth.
+
+**The default: off,** and the game remembers your last choice, as it does for the Storyteller. The tutorial never uses it. After a few finished
+cases, the game could suggest turning it on. Later, it could be one of the unlocks in the progression design.
+
+**Where it lives: the New Case screen,** under the Storyteller's setting, chosen for each case and saved with it. It changes the rules of a
+case, so it doesn't belong in the general Settings. Past Cases would show it. It has a tooltip explaining what it means, which Herald is
+drafting. Draft name: **"Good townsfolk may lie"**, off or on.
+
+## 13. What Michael decided (Dec 24, through Seneschal)
+
+1. **One switch** for all of it, off by default, on the New Case screen, with a tooltip explaining what it means (Herald drafts it).
+2. **One change of claim a game each,** for good and evil alike.
+3. **Evil acts on what it's told in private.** Where a private claim and a public one differ, evil goes by the private one. This isn't an
+   exception to the Dec 23 rule, which "was only meant to be about kill priorities".
+4. **Shielding a friend** is left out for now.
+5. **Evil knows when its own bluffs are claimed** ("Yep, I like that").
+6. **A weaker double claim is fine.** "Evil needs the help", and good lies should be rare overall.
+7. **Made-up readings** skew away from incriminating anyone.
+8. **Bait is volunteered.** Safety lies aren't.
+9. **Approved to build in the order of section 11,** taking back a claim first. The switch stays hidden from players until safety lies are in.
+
+**Still to approve:** the new numbers. The main one is how often a false claim comes from someone good (section 11).

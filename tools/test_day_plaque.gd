@@ -23,6 +23,36 @@ func _frames(n: int = 3) -> void:
 	for i in range(n):
 		await process_frame
 
+## On a Steam Deck (1280×800) the plaque and the breadcrumbs both read in full at every UI scale,
+## with the longest block and name (Michael, Dec 24). The names are set by hand: only their width
+## matters here, and the block is the map's own close-up.
+func _deck_sizes(scene, g) -> void:
+	var old_size: Vector2i = root.size
+	var old_scale: float = root.content_scale_factor
+	var old_name: String = g.talk_with.name
+	var longest: String = ""
+	for t in C.CAST:
+		if str(t.name).length() > longest.length():
+			longest = t.name
+	g.talk_with.name = longest
+	scene.map.zoom_block = "hill"
+	root.size = Vector2i(1280, 800)
+	for s in [1.0, 1.25, 1.5]:
+		root.content_scale_factor = s
+		await _frames(8)
+		var day: Rect2 = scene.day_panel.get_global_rect()
+		var trail: Rect2 = scene.nav_crumbs.get_global_rect()
+		var stage: Rect2 = scene.map_stage.get_global_rect()
+		var words: Array = scene.nav_crumbs.get_children().filter(func(b): return b is Button).map(func(b): return b.text)
+		check(words == ["Town", "Chapel Hill", longest], "%d%%: the longest trail (%s)" % [int(s * 100), str(words)])
+		check(scene.nav_crumbs.visible and not day.intersects(trail), "%d%%: the plaque and the trail don't touch (%s, %s)" % [int(s * 100), day, trail])
+		check(stage.encloses(day) and stage.encloses(trail), "%d%%: and both are inside the stage (%s)" % [int(s * 100), stage])
+	g.talk_with.name = old_name
+	scene.map.zoom_block = ""
+	root.size = old_size
+	root.content_scale_factor = old_scale
+	await _frames(8)
+
 func _run() -> void:
 	var scene = load("res://ui/main.tscn").instantiate()
 	scene.show_script_at_start = false
@@ -49,6 +79,7 @@ func _run() -> void:
 	await _frames(30)
 	check(g.state == "talk" and scene.conversation_view.visible and p.visible, "in a conversation it still shows (state %s, view %s, plaque %s)" % [g.state, scene.conversation_view.visible, p.visible])
 	check(p.get_index() > scene.case_view.get_index(), "and it's drawn above the screens")
+	await _deck_sizes(scene, g)
 	scene._run("bye")
 	await _frames()
 	# The Case board.

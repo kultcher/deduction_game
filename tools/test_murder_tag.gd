@@ -121,7 +121,7 @@ func _run() -> void:
 	var medium: Dictionary = {"kind": "info", "role": "medium", "source": wit.id, "day": 1, "data": {"block": b}, "text": ""}
 	_check(not MurderTag.near_murder(w, medium), "a Medium's reading isn't tagged")
 
-	# Every death that night counts. Two murders in one night happen in play (a Brute's hunt
+	# Every death that night counts. Two murders in one night happen in play (a Maniac's hunt
 	# beside the Demon's kill); this adds a second murder block by hand rather than search for
 	# one, since only the scenes' blocks and nights are read.
 	var blocks: Dictionary = MurderTag.murder_blocks(w)

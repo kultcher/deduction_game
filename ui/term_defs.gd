@@ -14,7 +14,7 @@ const MECHANICS = [
 		{"text": "Vigil", "case_sensitive": true}, {"text": "vigil", "case_sensitive": true}],
 		"tooltip": "Lookout: you spend the night watching one block. You only see if its residents leave home. You do not see people arrive on this block from elsewhere."},
 	{"id": "ward", "label": "Ward", "aliases": [{"text": "Ward", "case_sensitive": true}],
-		"tooltip": "Ward: Once per case, you chalk a warding sigil at someone's door. If anyone tries to kill them that night, the kill fails and you learn that an attack came to that door."},   # Michael, Nov 29; "an attack", since a Hexer or a Brute can be stopped too (Dec 21)
+		"tooltip": "Ward: Once per case, you chalk a warding sigil at someone's door. If anyone tries to kill them that night, the kill fails and you learn that an attack came to that door."},   # Michael, Nov 29; "an attack", since a Hexer or a Maniac can be stopped too (Dec 21)
 	{"id": "call_on", "label": "Call on", "aliases": [{"text": "Call on", "case_sensitive": true}],
 		"tooltip": "Call on: ask one person at the meeting to share what they haven't said. They may still hold back, and a refusal is noted."},
 	{"id": "clemency", "label": "Clemency", "aliases": [{"text": "Clemency"}],
@@ -187,7 +187,7 @@ const TIPS = {
 	"circle_person": "Click to see their profile.",
 	"speech_next": "Click to go on.",
 	# The reveal and the cutscenes.
-	"reveal_skip": "Jump to the full grimoire.",
+	"reveal_skip": "Skip the rest of the reveal.",
 	"reveal_details": "The day-by-day record of whom each case and claim swayed.",
 	"cutscene_skip": "Skip the rest of this scene. (Esc does the same.)",
 	# Your suspicions, confirmations and settings.

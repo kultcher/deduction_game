@@ -154,7 +154,7 @@ take three quarters of it.
   seeded by the case seed, so a game is reproducible from its seed and size alone. Without
   `--dynamic` (a `"script": "default"` cell) it deals The Usual Sinners, and the record's mode
   ends `_sinners`.
-  Experimental roles (the Brute) aren't drawn. `--results-jsonl FILE` appends one record
+  Experimental roles (the Maniac) aren't drawn. `--results-jsonl FILE` appends one record
   per finished game and flushes after each; `--sha` tags them. The game prints
   `SWEEP_BEGIN n` / `SWEEP_END n` around each case.
 - `tools/sweep_record.gd` builds the record.
@@ -165,6 +165,29 @@ take three quarters of it.
   keeping only flagged games' (engine errors, stuck, or wall time over 5× the running
   median).
 - `tools/sweep_report.py` writes the report (standard library only).
+  `tools/test_sweep_report.py` checks its counter tables on made-up records.
+
+## Counters: evil's bluffs and Minions against the good roles dealt (Michael, Dec 24)
+
+The report's "Counters" section looks for a good role that catches out one particular bluff, or changes how one particular Minion
+does. It needs no field the records didn't already have.
+
+- **Bluff against a good role:** for each role evil claimed before the town, how often the bluffer was hanged, and how often good
+  won, with that good role in town and without it.
+- **Minion against a good role:** good's win rate with both dealt, against what each does apart: (role alone) + (Minion alone) −
+  (neither). A strong role or a weak Minion isn't a counter by itself.
+- **What's pooled:** each size and player, over every Storyteller setting and build. A forced demon type, The Usual Sinners and each
+  Insight stay apart. **A deal counts once** however many times it was played, as the average of its games; for a bluff, of
+  the games where that bluff was made.
+- **What's listed:** pairs with at least 30 deals on each side, and under a 1% chance of a gap this big if the pair did nothing. A
+  bluff must differ as clearly from what the same role does to evil's other bluffs. Each table says how many pairs were
+  compared and how many chance alone would list.
+- **\* marks what stands out:** it also holds up against the number of pairs compared (Benjamini-Hochberg at 10%, so about 1 marked
+  pair in 10 would be chance). Without the mark it's a lead to check. Every pair compared is in the summary JSON, under `counters`.
+- **One sweep is thin.** To pool several, `zcat` their `sweep_merged.jsonl.gz` files into one and run the report on it.
+  Read only the Counters section from that: the other sections keep one build's record per seed.
+- **Reference (Dec 25):** evil bluffing Lamplighter with a real Night Watch in town. With the bot at 10 NPCs the bluffer was hanged 84% of the
+  time against 59% without, over 994 deals from the nine sweeps of Dec 18 to 24.
 
 ## Record schema (`sweep_v1`)
 
