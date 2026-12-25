@@ -986,7 +986,12 @@ static func relay_body(body: String, reading_day: int, today: int) -> String:
 	return C.natural_nights(out)
 
 ## Construct the exact public-facing report before a presentation layer touches it.
-static func _info_intent(w, n, e: Dictionary) -> Dictionary:
+static func _info_intent(w, n, e: Dictionary, audience: String = "player") -> Dictionary:
+	if str(e.get("role", "")) == "gainsayer":
+		# Each voice says it its own way, whole (Michael, Dec 24 and 25; docs/design/gainsayer_lines.md). The card keeps the plain text.
+		var own: String = C.role_def("gainsayer").voiced_reading(w, n, e, audience)
+		if own != "":
+			return {"kind": "report", "statement": own, "event_id": info_eid(n.id, e), "own_line": true}
 	var spoken: String = C.spoken_when(e["day"], w.day)
 	var when = spoken[0].to_upper() + spoken.substr(1)
 	var body: String = reading_body(str(e["text"]))
@@ -1025,7 +1030,9 @@ static func reading_body(text: String) -> String:
 	return body
 
 static func info_line(w, n, e: Dictionary, audience: String = "player", speech_act: String = "answer") -> Dictionary:
-	var approved = _info_intent(w, n, e)
+	var approved = _info_intent(w, n, e, audience)
+	if approved.get("own_line", false):
+		return info_lines(w, n, [e], audience, false, speech_act)[0]
 	return voiced(n, "report", approved["statement"], approved["event_id"], {"audience": audience, "speech_act": speech_act})
 
 ## A batch of readings is one uninterrupted speech turn. Each report remains an
@@ -1033,7 +1040,7 @@ static func info_line(w, n, e: Dictionary, audience: String = "player", speech_a
 static func info_lines(w, n, entries: Array, audience: String = "player", preceded: bool = false, speech_act: String = "answer") -> Array:
 	var approved: Array = []
 	for e in entries:
-		approved.append(_info_intent(w, n, e))
+		approved.append(_info_intent(w, n, e, audience))
 	var rendered: Array = Dialogue.compose_turn(n.id, approved,
 		{"audience": audience, "speech_act": speech_act, "trust": n.trust, "pressure": n.pressure}, n.dialogue_memory, preceded)
 	var lines: Array = []

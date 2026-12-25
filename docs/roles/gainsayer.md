@@ -262,7 +262,7 @@ readings tell it from then on.
 | | Should | Does today | Who |
 |---|---|---|---|
 | 1 | Tells a kept fact when asked outright, or in its last words | Neither: no path lets a reading out there today (last words tell no readings) | Beadle |
-| 2 | Its own lines (Herald's drafts, four voices) | Plain draft wording; not wired (Michael, Dec 24: not yet) | Herald |
+| 2 | Its own lines, in all fifteen voices (approved, Dec 24) | Built for telling the reading, keeping one back, and each way the kept fact comes out (Michael, Dec 25). Not built: someone claiming the burden after it's been told, the claimant's objection and the Gainsayer's answer to it | Beadle, then Herald |
 | 3 | The Minion fact clashes with readings that name that Minion (Lantern) | Cuts nothing, and clashes with nothing | Lantern |
 | 4 | A late fact is part of the same reading | A second reading from the same night. Each is checked on its own, though the gift's soundness that night is shared | Lantern |
 | 5 | "The Scion isn't the Demon" stays true after it rises | The judge reads each town's Demon, so after a Scion rises it can read as false where the Scion rose (the Registrar's check has the same shape) | Lantern |

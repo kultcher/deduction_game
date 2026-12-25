@@ -138,7 +138,9 @@ static func normalize_card(card: Dictionary) -> Dictionary:
 			for person in content.data.get(field, []):
 				if person not in content.subjects:
 					content.subjects.append(person)
-		for field in ["executed", "subject", "trusts", "suspects", "target", "nominator", "nominee", "who"]:
+		for field in ["executed", "subject", "trusts", "suspects", "target", "nominator", "nominee", "who", "person"]:
+			if field == "person" and str(content.data.get(field, "")) == "":
+				continue   # a Gainsayer's kept burden, told later, names nobody
 			if content.data.has(field) and content.data[field] not in content.subjects:
 				content.subjects.append(content.data[field])
 		for st in content.data.get("statements", []):
