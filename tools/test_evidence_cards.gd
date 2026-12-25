@@ -167,7 +167,7 @@ func ward_evidence():
 	var sigils: Array = g.board.filter(func(c): return c.kind == "scorched_sigil")
 	check(spent.size() == 1 and spent[0].target == target.id and spent[0].loc == "home_" + target.id and spent[0].night == 1, "spending a ward records protectee, door and night")
 	check(g.w.ward_saves.any(func(save): return save.target == target.id and save.night == 1) and sigils.size() == 1, "an actual blocked attack leaves one scorched-sigil card next morning")
-	# "An attack", not "the Demon": a ward stops a Hexer or a Brute too (Michael, Dec 21).
+	# "An attack", not "the Demon": a ward stops a Hexer or a Maniac too (Michael, Dec 21).
 	check(sigils.size() == 1 and "an attack came to that door" in str(sigils[0].text) and not ("Demon" in str(sigils[0].text)), "the sigil card says an attack came, without saying whose")
 	if sigils.is_empty(): return
 	var sigil: Dictionary = sigils[0]

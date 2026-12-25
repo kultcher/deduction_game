@@ -183,7 +183,7 @@ add the Augur, Chronicler, Confessor, Executor, Magistrate, Monitor and Registra
 - **Revenant:** hides a totem somewhere. Hanged with a totem hidden, it turns a good
   yes-voter evil. `search` at the totem's location burns it.
 - **Scion:** becomes the demon if the demon is executed while five or more are alive.
-- **Brute** (experimental, not dealt automatically): hunts and kills in the demon's place
+- **Maniac** (experimental, not dealt automatically, never on a script with the Scion): hunts and kills in the demon's place
   while alive; the demon stays home.
 
 Two kinds of Demon: the **Demon** walks to its victim's home at night; the **Hexer**

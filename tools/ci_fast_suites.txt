@@ -251,6 +251,7 @@ test_relay_bluff
 test_relay_challenge_menu
 test_relay_lie_attribution
 test_relayed_alibi
+test_renamed_roles
 test_repeat_answers
 test_response_bundles
 test_reveal_card

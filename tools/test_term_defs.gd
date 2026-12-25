@@ -45,7 +45,7 @@ func _init() -> void:
 	Terms.set_honest_causes([])
 	check(terms.lookup(Terms.MISTAKEN_ID).tooltip == "Mistaken: a reading that was wrong but honestly told. Nothing in this town can fool a gift.", "with no cause in this town, it says nothing can fool a gift")
 	var RCh = preload("res://workshop/reading_challenges.gd")
-	check(RCh.script_honest_causes(["brute"], [], ["dowser"]) == [], "a script with no Poisoner, secrets or Seer allows no cause (a Brute, a Dowser)")
+	check(RCh.script_honest_causes(["maniac"], [], ["dowser"]) == [], "a script with no Poisoner, secrets or Seer allows no cause (a Maniac, a Dowser)")
 	Terms.set_honest_causes(null)
 	print("Term defs: %d checks, %d failures" % [checks, fails])
 	quit(1 if fails else 0)

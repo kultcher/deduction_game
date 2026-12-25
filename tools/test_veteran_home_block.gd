@@ -1,6 +1,6 @@
 ## The Veteran learns the block the attacker came from: its home (Michael, Dec 8), not the last
 ## block on its walk. A walk with a stop on the way (an errand before the hunt) still points home;
-## a Brute hunting in the Demon's place points at the Brute's home. The judge's approach check
+## a Maniac hunting in the Demon's place points at the Maniac's home. The judge's approach check
 ## (workshop/role_constraints.gd) asks the same: the Demon lives on the block heard.
 extends SceneTree
 
