@@ -43,7 +43,7 @@ func _view(cards: Array, extra: Dictionary = {}) -> Dictionary:
 	for id in homes:
 		people.append({"id": id, "name": id, "home": homes[id], "alive": true, "work": "smithy"})
 	var v: Dictionary = {"people": people, "cards": cards, "evil_count": 2, "day": 4, "alignment_epoch": "Original alignment", "live_activity": true,
-		"script_town": ["gravedigger", "warden", "sexton", "nightwatch", "monitor"], "script_minions": ["brute"], "script_demons": ["demon"],
+		"script_town": ["gravedigger", "warden", "sexton", "nightwatch", "monitor"], "script_minions": ["maniac"], "script_demons": ["demon"],
 		"world_options": {"roles": true, "identities": true, "modifiers": []}, "timeline": {"events": [], "deaths": {}, "death_ticks": {}, "executions": {}}}
 	v.merge(extra, true)
 	return v

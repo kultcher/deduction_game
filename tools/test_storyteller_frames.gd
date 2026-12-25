@@ -41,7 +41,7 @@ func _init() -> void:
 		var goods: Array = w.npcs.filter(func(m): return not m.is_evil())
 		var dm = w.by_id.get(w.demon_id, null)
 		return {"ok": true} if goods.size() >= 6 and w.evil_team().size() >= 2 and dm != null and dm.role == "demon" \
-			and w.living_with_role("brute") == null else {}, 10)
+			and w.living_with_role("maniac") == null else {}, 10)
 	_check(not found.is_empty(), "found a 10-NPC deal with an ordinary Demon, six good souls and two evil")
 	if found.is_empty():
 		printerr("test_storyteller_frames: no fixture deal found")

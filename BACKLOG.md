@@ -140,11 +140,11 @@ Each item goes to Michael through Seneschal before it's built, since some still 
 
    Owner **Herald**. In progress. `[decided: direction]`
 
-5. **The Maniac (was the Brute)** (merged by Michael, Dec 11). **No longer held (Michael, Dec 24).** The items below predate the rename.
+5. **The Maniac (was the Brute)** (merged by Michael, Dec 11). **No longer held (Michael, Dec 24).**
 
    **Decided (Michael, Dec 24):**
-   - **Renamed the Maniac.**
-   - **Never on a script with the Scion.**
+   - **Renamed the Maniac.** Built (#1440).
+   - **Never on a script with the Scion.** Built (#1440): dynamic scripts hold to it, and a custom script with both can't be used.
    - **It needs a mechanism like the Scion's handoff** in the trace solver and the judge.
    - **Its purpose:** "Scion covers for a Demon who gets caught early, Maniac covers the Demon early by looking like the Demon."
    - **Where:** dynamic and custom scripts for now, with any Demon.
@@ -165,21 +165,21 @@ Each item goes to Michael through Seneschal before it's built, since some still 
    Owners: **Quill** (the rename, the script rule and the trace solver) and **Lantern** (the judge, the hunts and kill scoring), both
    planning. `[decided: direction]`
 
-   - **Brute kills scored as hexes on custom scripts.** **[later]**
+   - **Maniac kills scored as hexes on custom scripts.** **[later]**
 
-   - **The Brute's hunts in the movement model** (Codex on #737; Lantern's proposal, Michael
-     made it open, Dec 4). The judge has no Brute handling: a Brute's kill is recorded as a
+   - **The Maniac's hunts in the movement model** (Codex on #737; Lantern's proposal, Michael
+     made it open, Dec 4). The judge has no Maniac handling: a Maniac's kill is recorded as a
      `demon_death`, and `LiveActivity.demon_visits` reads it as the Demon walking to the
-     victim, on every script. Sightings on the Brute's route then point at the Demon, though the
+     victim, on every script. Sightings on the Maniac's route then point at the Demon, though the
      Demon stayed home. With a Breathstealer on the script, the marked victim's delayed death is
-     skipped but the Brute's victim is still read as the Breathstealer's visit. No golden seed
-     deals a Brute. The fix: a Brute hunt night as a walk of its own, possible only for the
-     Brute's holder. Owner Lantern. **[open]**
+     skipped but the Maniac's victim is still read as the Breathstealer's visit. No golden seed
+     deals a Maniac. The fix: a Maniac hunt night as a walk of its own, possible only for the
+     Maniac's holder. Owner Lantern. **[open]**
 
-   - **Trace solver: let a scene hold two killer traces (Brute)** (Michael, Dec 6, via Seneschal).
-     Today the player can pick only one trace a night. A Brute kill that leaves two killer traces at
+   - **Trace solver: let a scene hold two killer traces (Maniac)** (Michael, Dec 6, via Seneschal).
+     Today the player can pick only one trace a night. A Maniac kill that leaves two killer traces at
      one scene can't be represented, and the tooltip calls the second trace a passer's. Low priority
-     while the Brute is experimental.
+     while the Maniac is experimental.
 
      Owners: **Quill** (evidence), with **Herald** (the Workshop panel).
 

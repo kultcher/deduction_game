@@ -448,7 +448,7 @@ const ROLES = {
 		"desc": "Kills one person each night (not the night before you arrived), walking to their block to do it. If a Minion was hanged that day, nobody can be seen out that night."},
 	"revenant": {"name": "Revenant", "align": "evil", "kind": "evil", "minion": true, "day": true,
 		"desc": "Hides a totem somewhere each day it has none in play. If hanged while a totem is hidden, a good soul who voted for it turns evil until the totem is found (not while the Sexton's bell suppresses minions)."},
-	"brute": {"name": "Brute", "align": "evil", "kind": "evil", "minion": true, "night_walk": true,
+	"maniac": {"name": "Maniac", "align": "evil", "kind": "evil", "minion": true, "night_walk": true,
 		"desc": "While you are alive, you hunt and kill in place of the Demon (dropping two traces); the Demon stays home. You register as a minion, not the Demon."},
 	"changeling": {"name": "Changeling", "align": "evil", "kind": "evil", "minion": true, "night_walk": true,
 		"desc": "Each night, walks every block wearing one person's face. Anyone who glimpses it sees that person."},
@@ -459,8 +459,8 @@ const ROLES = {
 ## The script: what may be in play in a case. No duplicates.
 const GOOD_ROLES = ["archivist", "augur", "chronicler", "clerk", "confessor", "diviner", "dowser", "executor", "gravedigger", "lamplighter",
 	"magistrate", "martyr", "medium", "monitor", "nightwatch", "psychologist", "registrar", "rumormonger", "seer", "sexton", "surveyor", "veteran", "wakeman", "warden"]
-const MINION_ROLES = ["brute", "changeling", "poisoner", "revenant", "scion"]
-const EVIL_ROLES = ["demon", "daykiller", "breathstealer", "vindictus", "brute", "changeling", "poisoner", "revenant", "scion"]
+const MINION_ROLES = ["changeling", "maniac", "poisoner", "revenant", "scion"]
+const EVIL_ROLES = ["demon", "daykiller", "breathstealer", "vindictus", "changeling", "maniac", "poisoner", "revenant", "scion"]
 ## Gifts that produce readings to share.
 const INFO_ROLES = ["archivist", "augur", "chronicler", "clerk", "confessor", "diviner", "dowser", "executor", "gravedigger", "hearthwitch",
 	"lamplighter", "magistrate", "medium", "monitor", "nightwatch", "psychologist", "registrar", "rumormonger", "seer", "surveyor", "wakeman"]
