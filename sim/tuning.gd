@@ -275,6 +275,18 @@ class Roles:
 	const CLERK = {
 	}
 
+	## The Gainsayer (docs/roles/gainsayer.md; Michael, Dec 24; experimental).
+	const GAINSAYER = {
+		# A Marked soul can be named as "not the Demon", but is weighted against, since the Mark
+		# "may register as the Demon" (Michael, Dec 24). Its weight against an ordinary soul's 1.0;
+		# the value is a starting point for tuning (proposed, awaiting Michael).
+		"marked_weight": 0.5,
+		# An evil bluffer's person fact: the Demon this share of the time (a bluffer who isn't the
+		# Demon), a fellow Minion the next share, and a good bystander the rest. Starting points,
+		# like the Surveyor's bluff odds (proposed, awaiting Michael).
+		"bluff_demon_share": 0.5,
+		"bluff_mate_share": 0.2,
+	}
 	const ARCHIVIST = {
 		# A healthy Archivist's pair can hold the Marked when it registers evil
 		# (Setup.MARKED_EVIL_CHANCE). Then it names a real in-play Minion's role this often, and

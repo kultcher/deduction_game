@@ -542,7 +542,17 @@ static func _report_table_cs(view: Dictionary, universe_key: String, u_worlds: A
 					target_or_secret = _secret_mod_code(str(data.get("secret", "")))
 					handled = true
 			if not handled:
-				if role_str == "rumormonger":
+				if role_str == "gainsayer":
+					# The person isn't the Demon and the world's burden isn't the one named (SolverKernel.ContentGainsayer).
+					content_mode = 17
+					var gs_p: int = person_index(view, str(data.get("person", ""))) if str(data.get("person", "")) != "" else 31
+					var gs_s: int = _secret_mod_code(str(data.get("secret", ""))) if str(data.get("secret", "")) != "" else -1
+					gs_s = maxi(gs_s, -1)  # an unknown burden names nothing the worlds hold
+					if gs_p < 0:
+						content_mode = 1
+					else:
+						target_or_secret = gs_p | ((gs_s + 1) << 5)
+				elif role_str == "rumormonger":
 					content_mode = 4
 					for pid in data.get("pair", []):
 						var p_i: int = person_index(view, str(pid))
@@ -783,7 +793,7 @@ static func content_sig(view: Dictionary, world: Dictionary) -> int:
 	return int(world.__key)
 
 ## Roles whose report content can fail in a world (the rest only need a valid source).
-const CONTENT_ROLES = ["surveyor", "diviner", "dowser", "rumormonger", "nightwatch", "wakeman", "warden", "medium", "gravedigger", "chronicler", "augur", "magistrate", "executor", "registrar", "monitor", "confessor"]
+const CONTENT_ROLES = ["gainsayer", "surveyor", "diviner", "dowser", "rumormonger", "nightwatch", "wakeman", "warden", "medium", "gravedigger", "chronicler", "augur", "magistrate", "executor", "registrar", "monitor", "confessor"]
 
 static var _bits: Dictionary = {}
 

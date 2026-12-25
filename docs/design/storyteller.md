@@ -268,6 +268,19 @@ Under the [Confessor rework](../archive/design/confessor_rework.md), the Confess
 
 **Batch 5 (decided Dec 7, built in #860), under the evil lean:** as the Gravedigger, but it never shows a Demon-killed person as evil.
 
+## Gainsayer
+
+*Experimental (Michael, Dec 24). The role is in [docs/roles/gainsayer.md](../roles/gainsayer.md). Drafted by Claude; Quill hasn't checked it.*
+
+- **What does the Storyteller choose?** Three facts: a Minion role on the script that wasn't dealt, a burden on the script that wasn't dealt, and a living person other than the Gainsayer who isn't the Demon. A Marked soul can be the person, but is weighted against (half an ordinary soul's chance, to start).
+- **When is it fixed?** At game start, with delivery on the first night.
+- **How can a true reading help good?** Each fact narrows the case: one fewer Minion role, one fewer burden, one fewer Demon candidate. The burden fact catches anyone who claims the excluded burden.
+- **How can a true reading favor evil?** Name a Minion as the person: true, and a trusted clearing for evil. Not built under the evil lean yet; a healthy reading is drawn evenly.
+- **How can a mistaken reading help evil?** Under a neutral or good lean, each fact is wrong three times in four, rolled separately (Michael, Dec 24): a dealt Minion, the burden in play, the Demon. A fact that comes out right never names evil's Demon frame.
+- **Additional considerations.** Worlds don't hold which Minion roles were dealt, so the judge can't use the Minion fact against worlds.
+
+**Dec 24 (Michael), under the evil lean, when broken:** two lies and a truth, or two truths and a lie. The burden is usually true, except when Delusional is the one in play, when it usually names Delusional. The Minion is usually false, naming a dealt Minion that's hard to confirm (the Poisoner and the Revenant first). The person is the Demon or a Minion, and settles the count.
+
 ## Gravedigger
 
 - **What does the Storyteller choose?** Whether a hanged Marked person registers as evil for this reading and, if so, which Demon or Minion role they register as.

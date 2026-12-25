@@ -17,7 +17,7 @@ The rules every role shares are in [general_rules.md](general_rules.md).
 | **Side and kind** | Good; information, first night only |
 | **In game** | "Starts knowing one Minion and one burden that aren't in play, and one person who isn't the Demon." (Michael, Dec 24; wording to approve) |
 | **Walks at night** | No |
-| **Code** | None yet. Would be `sim/roles/gainsayer.gd`, with `Storyteller.GAINSAYER_BROKEN_WRONG` in `sim/tuning.gd` |
+| **Code** | `sim/roles/gainsayer.gd` (being built); values in `Tuning.Roles.GAINSAYER`, and the broken rate shared with the other gifts in `Storyteller.SEER_BROKEN_WRONG` |
 | **On a script** | Not on the default one. Starts as an experimental role *(proposed)*. |
 
 ---
@@ -83,8 +83,8 @@ than expose the Gainsayer.
 **Anyone holding or claiming the excluded burden:** if the claim is real, the Gainsayer's burden fact is wrong, so
 they know it was broken. That makes them the person most likely to challenge the Gainsayer in public.
 
-**Evil, in general,** can check the Minion fact against what it knows, and also the burden fact if the
-Ill-Omened is in play (see "Evil's side"). So evil often knows whether an Gainsayer's reading was broken before
+**Evil, in general,** can check the Minion fact against what it knows, and also the burden fact whenever the
+Ill-Omened is on the script (see "Evil's side"). So evil often knows whether a Gainsayer's reading was broken before
 the town does.
 
 ## Choosing whom to read
@@ -156,12 +156,13 @@ knows decides how safe each fact is:
 
 - **The Minion fact is safe.** Evil knows which Minions are in play, so a bluffer can always name one that isn't,
   and be right.
-- **The burden fact is a guess, unless the Ill-Omened is in play.** Evil knows who the Ill-Omened is, so:
-  - if the Ill-Omened is in play, evil knows the burden and can name one that isn't;
-  - if not, evil knows it's one of the other three and names one of those. It's wrong one time in three, and a
-    real holder of that burden can then expose it.
-  - **Naming Delusional is the safest guess.** It's just as likely to be wrong, but its holder doesn't know they
-    carry it, so nobody can expose the lie until the reveal.
+- **The burden fact is safe whenever the Ill-Omened is on the script** (found building it, Dec 24). Evil knows
+  who the Ill-Omened is, so it always knows whether it's in play:
+  - if it is, evil knows the burden and names any other;
+  - if it isn't, evil names the Ill-Omened itself, and is right.
+- **On a script without the Ill-Omened, the burden is a guess.** It's wrong one time in three, and a real holder
+  of that burden can then expose it. **Naming Delusional is the safest guess:** it's just as likely to be wrong,
+  but its holder doesn't know they carry it, so nobody can expose the lie until the reveal.
 - **The person fact is the prize.** The bluffer can name the Demon as "not the Demon", which is strong cover. It
   can also name a teammate, or a trusted good soul to look honest. Evil's usual rule still holds: **no evil bluff
   clears the Demon frame.**
@@ -193,7 +194,7 @@ These answer the design questions in [new_role_checklist.md](../design/new_role_
 | **Burdens it can carry** | All four. Delusional makes every fact broken. Marked and the Unrequited change nothing about the reading. The Ill-Omened changes nothing either. |
 | **Sexton, Scion, Changeling** | The Sexton's bell doesn't matter (it's a first-night reading, and the bell comes later). The Scion is covered above. It doesn't deal in sightings, so the Changeling doesn't matter. |
 | **Strong against** | Burden bluffs, and scripts with few Minions. |
-| **Weak against** | The Poisoner (a broken fact is three-quarters likely to name the Demon as cleared), and scripts where the Ill-Omened is in play (evil's bluff is then safe). |
+| **Weak against** | The Poisoner (a broken fact is three-quarters likely to name the Demon as cleared), and scripts with the Ill-Omened (evil's burden bluff is then always true). |
 
 ---
 

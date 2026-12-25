@@ -54,6 +54,7 @@ internal static class SolverKernel
     public const int ContentRoleInGroupMinion = 13;// pairOrGroupMask has at least one non-Demon evil soul (Archivist)
     public const int ContentRoleTarget = 14;       // targetOrSecret: bits0-4 targetIdx, bits5-6 align (0 good, 1 minion, 2 demon), bit7 markedRegisters; pairOrGroupMask = scion alive-demon mask (Executor, Gravedigger)
     public const int ContentTargetNotDemon = 15;   // targetOrSecret is not the Demon (Registrar yes with minion in slate)
+    public const int ContentGainsayer = 17;        // the Gainsayer (Michael, Dec 24): targetOrSecret bits0-4 the person who isn't the Demon (31: none), bits5-7 the burden not in play, as its code + 1 (0: none)
     public const int ContentGroupMinion = 16;      // whether a crowd held a Minion (Diviner): pairOrGroupMask the crowd; targetOrSecret bit0 yes, bits1+ those hanged since whom a Scion may have followed as the Demon
 
     // Conclusion type codes (holds / _build_premise_mask):
@@ -758,6 +759,21 @@ internal static class SolverKernel
                 return isDemon || scionSucc || isMarked;
             }
 
+            case ContentGainsayer:
+            {
+                // A Minion role not in play cuts no world: worlds don't hold which Minions were dealt.
+                int person = targetOrSecretCode & 0x1F;
+                int secret = ((targetOrSecretCode >> 5) & 0x7) - 1;
+                if (person != 0x1F)
+                {
+                    if (person >= nPeople)
+                        return false;
+                    if (w.HasDemon && w.DemonOrMinusOne == person)
+                        return false;
+                }
+                return secret < 0 || w.EffectiveModifier != secret;
+            }
+
             case ContentTargetNotDemon:
             {
                 int tIdx = targetOrSecretCode;
@@ -985,7 +1001,7 @@ internal static class SolverKernel
 
         // Content modes that depend on world.Demon (which sig_groups collapses) evaluate per world.
         if (cardKindCode == CardKindReport && (contentMode == ContentChronicler || contentMode == ContentAugur || contentMode == ContentMonitor
-            || contentMode == ContentRoleInGroupMinion || contentMode == ContentRoleTarget || contentMode == ContentTargetNotDemon || contentMode == ContentGroupMinion))
+            || contentMode == ContentRoleInGroupMinion || contentMode == ContentRoleTarget || contentMode == ContentTargetNotDemon || contentMode == ContentGroupMinion || contentMode == ContentGainsayer))
         {
             byte[] valid = contentOnly ? AllOnes(n) : EvaluateValidTable(
                 universeHandle,

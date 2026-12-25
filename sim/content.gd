@@ -424,6 +424,9 @@ const ROLES = {
 		"desc": "Starts knowing three roles on the script (at most one minion, never the Demon), at least one of which is in play. Each night from night 1, checks one person and learns if they hold one of those roles."},
 	"rumormonger": {"name": "Rumormonger", "align": "good", "kind": "info", "first_night": true,
 		"desc": "Starts knowing that one of two people carries a particular burden."},
+	# Experimental (Michael, Dec 24; docs/roles/gainsayer.md). Wording awaits his approval.
+	"gainsayer": {"name": "Gainsayer", "align": "good", "kind": "info", "first_night": true,
+		"desc": "Starts knowing one Minion and one burden that aren't in play, and one person who isn't the Demon."},
 	"seer": {"name": "Seer", "align": "good", "kind": "info",
 		"desc": "Each night, picks two people and learns if either is the Demon. One good soul reads falsely as the Demon."},
 	"sexton": {"name": "Sexton", "align": "good", "kind": "protect",
@@ -457,15 +460,15 @@ const ROLES = {
 }
 
 ## The script: what may be in play in a case. No duplicates.
-const GOOD_ROLES = ["archivist", "augur", "chronicler", "clerk", "confessor", "diviner", "dowser", "executor", "gravedigger", "lamplighter",
+const GOOD_ROLES = ["archivist", "augur", "chronicler", "clerk", "confessor", "diviner", "dowser", "executor", "gainsayer", "gravedigger", "lamplighter",
 	"magistrate", "martyr", "medium", "monitor", "nightwatch", "psychologist", "registrar", "rumormonger", "seer", "sexton", "surveyor", "veteran", "wakeman", "warden"]
 const MINION_ROLES = ["changeling", "maniac", "poisoner", "revenant", "scion"]
 const EVIL_ROLES = ["demon", "daykiller", "breathstealer", "vindictus", "changeling", "maniac", "poisoner", "revenant", "scion"]
 ## Gifts that produce readings to share.
-const INFO_ROLES = ["archivist", "augur", "chronicler", "clerk", "confessor", "diviner", "dowser", "executor", "gravedigger", "hearthwitch",
+const INFO_ROLES = ["archivist", "augur", "chronicler", "clerk", "confessor", "diviner", "dowser", "executor", "gainsayer", "gravedigger", "hearthwitch",
 	"lamplighter", "magistrate", "medium", "monitor", "nightwatch", "psychologist", "registrar", "rumormonger", "seer", "surveyor", "wakeman"]
 ## Setup protection: at least two start-knowledge gifts and one strong identifier.
-const START_ROLES = ["archivist", "clerk", "surveyor", "rumormonger"]
+const START_ROLES = ["archivist", "clerk", "surveyor", "rumormonger", "gainsayer"]
 const IDENTIFIER_ROLES = ["seer", "diviner", "dowser", "gravedigger", "augur", "registrar"]
 ## Case sizes: townsfolk (one carries the secret), minions, demon.
 const SETUPS = Tuning.Setup.SETUPS
@@ -529,7 +532,7 @@ const HINT_PACKAGES = {
 	"official": {"roles": ["archivist", "clerk", "chronicler", "registrar"], "name": "a gift of official business",
 		"card": "official business",
 		"text": "My gift deals in records and reports, the town's official business."},
-	"affairs": {"roles": ["magistrate", "surveyor", "rumormonger"], "name": "a gift of the town's affairs",
+	"affairs": {"roles": ["magistrate", "surveyor", "rumormonger", "gainsayer"], "name": "a gift of the town's affairs",
 		"card": "the town's affairs",
 		"text": "My gift deals in the town's affairs: its streets, its quarrels and its whispers."},
 	"night_sight": {"roles": ["seer", "nightwatch", "wakeman", "lamplighter", "hearthwitch", "monitor", "medium"], "name": "a night-sight gift",

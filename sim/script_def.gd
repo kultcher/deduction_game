@@ -258,6 +258,16 @@ func check(count: int = 0) -> Dictionary:
 		var have: int = town.filter(func(r): return tag in tags_of(r)).size()
 		if have < SUGGESTED_TAGS[tag]:
 			warnings.append("Few %s roles: %d (suggested %d or more)." % [TAG_NAMES[tag], have, SUGGESTED_TAGS[tag]])
+	# The Gainsayer names a Minion and a burden that weren't dealt: a script that deals every one
+	# it lists leaves nothing to name (Michael, Dec 24; wording awaits his approval).
+	if "gainsayer" in town:
+		var full: bool = secrets.size() <= 1
+		for n in sizes:
+			var cfg3: Dictionary = C.SETUPS.get(n, {})
+			if not cfg3.is_empty() and minions.size() <= cfg3.minions:
+				full = true
+		if full:
+			warnings.append("The Gainsayer doesn't have any valid targets for one or more of its readings.")
 	errors.append_array(jinx_problems())
 	warnings.append_array(rule_problems())
 	for rule in DRAW_RULES:
