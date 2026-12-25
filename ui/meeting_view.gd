@@ -21,6 +21,7 @@ const CourtroomStage = preload("res://ui/courtroom_stage.gd")
 const BlockPanel = preload("res://ui/block_panel.gd")
 const VoteHands = preload("res://ui/vote_hands.gd")
 const GameSettings = preload("res://ui/game_settings.gd")
+const MeetingGreen = preload("res://ui/meeting_green.gd")
 const MindVote = preload("res://sim/mind_vote.gd")
 
 const STEP = 0.5          # seconds per seat as the hand goes round
@@ -57,6 +58,7 @@ var _callouts: Dictionary = {}     # id -> what they say as their vote is counte
 var _callout_on: Dictionary = {}   # id -> true once their vote has landed
 var _heads: Dictionary = {}        # id -> their standee's rect this frame
 var stage                    # the courtroom stage overlay
+var green                    # ui/meeting_green.gd: the hanging green behind the ring
 var block_panel              # ui/block_panel.gd: who's on the block
 var _deferred: Dictionary = {}   # a vote waiting for the speakers before it
 var _after_count: Array = []     # speech to show once the hand has gone round
@@ -66,6 +68,8 @@ func _init() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	clip_contents = true
 	_font = UITheme.serif()
+	green = MeetingGreen.new()
+	add_child(green)
 	stage = CourtroomStage.new()
 	add_child(stage)
 	stage.finished.connect(_on_stage_finished)
@@ -176,6 +180,8 @@ func presenting() -> bool:
 	return stage.busy() or animating() or not _after_count.is_empty()
 
 func _count_done() -> void:
+	if _res.get("outcome", "") == "on_block":
+		green.leap()   # the torches flare
 	if _after_count.is_empty():
 		_show_block()
 		if not stage.busy():
@@ -322,6 +328,7 @@ func finish() -> void:
 	queue_redraw()
 
 func _reset_steps() -> void:
+	green.set_dread(0.0)
 	_offset = {}
 	_target = {}
 	_counted = 0
@@ -348,6 +355,7 @@ func _count_next() -> void:
 	_counted += 1
 	var yes: bool = _votes_yes(id)
 	_target[id] = 1.0 if yes else -1.0
+	green.set_dread(float(_counted) / _res["order"].size())   # the dark closes in as votes land
 	if _callouts.has(id):
 		_callout_on[id] = true
 	if yes:
@@ -387,6 +395,12 @@ func _radii() -> Vector2:
 func _angle_of(i: int, n: int) -> float:
 	return PI / 2.0 + i * TAU / float(n)  # seat 0 (you) at the bottom; clockwise on screen
 
+func _standee_height() -> float:
+	return clampf(size.y * 0.22, 60.0, 150.0) * minf(1.0, 8.0 / float(_seats().size()))  # a bigger ring stands closer
+
+func _portrait_radius() -> float:
+	return clampf(size.y * 0.12, 36.0, 90.0)
+
 func _seat_pos(i: int, n: int, step: float) -> Vector2:
 	var a = _angle_of(i, n)
 	var k = 1.0 - IN * step if step > 0 else 1.0 - OUT * step
@@ -399,17 +413,10 @@ func _draw() -> void:
 	_heads = {}
 	if g == null:
 		return
-	var rect = Rect2(Vector2.ZERO, size)
-	draw_rect(rect, UITheme.color("bg"))
-	var bgt = UITheme.tex("art/blocks/square", 0.5)
-	if bgt != null:
-		var ts = Vector2(bgt.get_width(), bgt.get_height())
-		var k = maxf(size.x / ts.x, size.y / ts.y)
-		var src = size / k
-		draw_texture_rect_region(bgt, rect, Rect2((ts - src) / 2.0, src), Color(0.62, 0.55, 0.5))
-	draw_rect(rect, Color(0.35, 0.15, 0.05, 0.18))  # evening light
 	var c = _center()
 	var rad = _radii()
+	green.reduced_motion = GameSettings.reduced_motion()
+	green.place(c, rad, _portrait_radius(), c + Vector2(0, rad.y - _standee_height() * 0.45))
 	# The ring on the ground.
 	_ellipse(c, rad, Color(0.95, 0.85, 0.6, 0.35), 3.0)
 	_ellipse(c, rad * (1.0 - IN), Color(0.62, 0.2, 0.17, 0.25), 2.0)
@@ -429,7 +436,7 @@ func _draw() -> void:
 		var id: String = seats[i]
 		order.append({"i": i, "id": id, "pos": _seat_pos(i, n, _offset.get(id, 0.0) * (0.45 if id == "player" else 1.0))})
 	order.sort_custom(func(x, y): return x["pos"].y < y["pos"].y)
-	var h = clampf(size.y * 0.22, 60.0, 150.0) * minf(1.0, 8.0 / float(n))  # a bigger ring stands closer
+	var h: float = _standee_height()
 	for e in order:
 		_draw_person(e["id"], e["pos"], h, e["id"] == nominee, e["id"] == nominator)
 	# The nominee in the middle.
@@ -660,7 +667,7 @@ func _label(c: Vector2, text: String, fs: int, yes: bool, no: bool, col: Color =
 	draw_string(_font, Vector2(r.position.x, r.position.y + hgt * 0.7), text, HORIZONTAL_ALIGNMENT_CENTER, w, fs, ink)
 
 func _draw_center(c: Vector2, nominee: String, nominator: String) -> void:
-	var rad = clampf(size.y * 0.12, 36.0, 90.0)
+	var rad: float = _portrait_radius()
 	var fs = int(clampf(rad * 0.3, 14, 22))
 	if nominee == "":
 		var blk: String = g.w.meeting.get("block", "")
@@ -690,7 +697,10 @@ func _draw_center(c: Vector2, nominee: String, nominator: String) -> void:
 	_label(c + Vector2(0, rad + fs + 6), nn.name, fs, true, false)
 	var by = "you" if nominator == "player" else (g.w.by_id[nominator].name if g.w.by_id.has(nominator) else "")
 	if by != "":
-		_label(c - Vector2(0, rad + fs * 0.6), "nominated by " + by, int(fs * 0.8), false, false)
+		# Under the name, so the noose shows above the portrait (Michael, Dec 25), unless a small stage leaves no room.
+		var below: float = rad + fs * 2.2
+		var clear: bool = below + fs * 0.6 < _radii().y - _standee_height() * 0.55
+		_label(c + Vector2(0, below if clear else -(rad + fs * 0.6)), "nominated by " + by, int(fs * 0.8), false, false)
 
 const TALLY_FONT := 17
 
