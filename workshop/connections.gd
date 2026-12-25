@@ -82,6 +82,7 @@
 ## game stores the memory in the NPC's workshop_state.connections; caching is a later step).
 extends RefCounted
 
+const Maniac = preload("res://workshop/maniac.gd")
 const Recency = preload("res://sim/recency.gd")
 const Tuning = preload("res://sim/tuning.gd")
 const CaseEval = preload("res://workshop/case_eval.gd")
@@ -419,7 +420,7 @@ static func _prepare_key_ctx(view: Dictionary, bare: Dictionary, listener: Dicti
 		card_bcode[i] = bcode
 		if bcode > 0:
 			has_burden = true
-		var is_nl: bool = str(c.get("kind", "")) == "report" and str(c.get("role", "")) in ["nightwatch", "wakeman", "lamplighter", "monitor"]
+		var is_nl: bool = str(c.get("kind", "")) == "report" and str(c.get("role", "")) in ["nightwatch", "wakeman", "lamplighter", "monitor"] or Maniac.doubted(view, c)
 		card_is_nw_ll[i] = is_nl
 		if is_nl:
 			has_nw_ll = true
@@ -699,7 +700,7 @@ static func _mix_key_inner(view: Dictionary, listener: Dictionary, cards: Array)
 	var burden: int = 0
 	if cards.any(func(c): return Solver.Roles.burden_code(c) > 0):
 		burden = hash([Solver.Roles.burden_claim_factors(view, cards), Solver.Roles.missed_triggers(view, cards)])
-	if not cards.any(func(c): return str(c.get("kind", "")) == "report" and str(c.get("role", "")) in ["nightwatch", "wakeman", "lamplighter", "monitor"]):
+	if not cards.any(func(c): return str(c.get("kind", "")) == "report" and str(c.get("role", "")) in ["nightwatch", "wakeman", "lamplighter", "monitor"] or Maniac.doubted(view, c)):
 		return burden
 	var mixed: Array = []
 	for c in CaseEval._list_broken(view, cards, listener):

@@ -12,13 +12,22 @@ for staying home, and an honest Veteran the Maniac attacked looked like a liar.
 - One trace at a scene is never the Maniac's, two are likelier theirs, three take one. Every pairing is weighed.
 - A Veteran's attacker may have been a Minion from that block. A Gravedigger or Monitor who names a Minion's role says who was or wasn't the Maniac.
 - "The Demon spared them" counts as much as the Demon may have been the one choosing.
-- `ScriptDef.JINXES`: the Maniac can't share a script with the Breathstealer, the Vindictus or the Hexer until the judge can weigh them. **The message is a draft
-  for Michael:** "the townsfolk can't yet reason about the two together". The role is still experimental, so nothing deals it by itself.
+- `ScriptDef.JINXES`: the Maniac can't share a script with the Breathstealer, the Vindictus or the Hexer until the judge can weigh them. The message is Michael's
+  (Dec 24): "the townsfolk can't yet reason about the two together". The role is still experimental, so nothing deals it by itself.
 
 **Measured**
 - Golden identical on all five seeds: none has a Maniac.
 - Beliefs and speed on 14 towns with a Maniac dealt: in the design note.
 - Kept judgements against fresh ones in two Maniac games: about 5,300 reused, none wrong.
+
+**After the review (four findings, all real, all fixed)**
+- A toll, a Veteran's word or a Gravedigger's reading relayed by an evil Medium was taken as the dead soul's honest word. It now says nothing where whoever could have made
+  it up is evil, or the Medium is Delusional.
+- The outer cache now keys on who told and passed on those readings.
+- A listener's doubt that a gift was poisoned now reaches the Gravedigger's reading and the bell (`Maniac.doubted`, `SourceDoubt.unmixed_error`).
+- A bell that may have been poisoned is weighed both ways: it rang, and may have stopped nobody.
+
+**How many traces a listener knows of:** one trace card says "one of two traces at this scene" to the player, so telling it tells the count too. Intended.
 
 **For whoever comes next**
 - The town doesn't leave a passer's trace at the Maniac's scenes yet (Beadle), so the third-trace rule is tested on made cards only. A third trace

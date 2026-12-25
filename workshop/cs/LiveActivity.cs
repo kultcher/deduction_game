@@ -426,7 +426,17 @@ internal static class LiveActivityKernel
     /// <summary>A Sexton's toll, with who told it and who passed it on.</summary>
     internal struct ManiacBell
     {
-        public int Night, Source, Passers;
+        public int Night;
+        public ManiacTeller By;
+        /// <summary>The chance the gift was poisoned that night: it rang, and stopped nobody.</summary>
+        public double Broken;
+    }
+
+    /// <summary>Who told a reading, the Medium who relayed it from the dead (-1: nobody), who passed it on, and the hanged
+    /// Ill-Omened claimants whose window covers it.</summary>
+    internal struct ManiacTeller
+    {
+        public int Source, Relay, Passers, OmenMask;
         public bool ToldCursed;
     }
 
@@ -435,8 +445,9 @@ internal static class LiveActivityKernel
     internal struct ManiacReading
     {
         public bool IsRole;
-        public int Source, Passers, Night, Mask, CanHunt;
-        public bool ToldCursed, NamesManiac;
+        public ManiacTeller By;
+        public int Night, Mask, CanHunt;
+        public bool NamesManiac;
         public double Broken;
     }
 
@@ -2771,10 +2782,10 @@ internal static class LiveActivityKernel
         return (1.0 - p) * next + p * said * ScoreMixed(world, dark.Alt);
     }
 
-    /// <summary>ints: [kinds, barred, B, per bell (night, source, told cursed, passers), n ends, then per bell state (0 none,
+    /// <summary>ints: [kinds, barred, B, per bell (night, source, relay, told cursed, passers, omen claimants), n ends, then per bell state (0 none,
     /// then each bell): the hunter's factor handle or -1, then n Demon-home handles or -1; S, per scene (night, has a third
-    /// trace); R, per reading (is a role, source, passers, night, mask, can hunt, told cursed | names it * 2)].
-    /// doubles: [extra trace chance, n weights per third trace, then a broken chance per reading].</summary>
+    /// trace); R, per reading (is a role, source, relay, passers, omen claimants, night, mask, can hunt, told cursed | names it * 2)].
+    /// doubles: [extra trace chance, a broken chance per bell, n weights per third trace, then a broken chance per reading].</summary>
     public static void AttachManiac(int factorHandle, int[] ints, double[] doubles)
     {
         var factor = SolverContext.GetMovementFactor(factorHandle);
@@ -2784,7 +2795,12 @@ internal static class LiveActivityKernel
         var mz = new ManiacData { Kinds = ints[i++], Barred = ints[i++], ExtraTrace = doubles[d++] };
         mz.Bells = new ManiacBell[ints[i++]];
         for (int b = 0; b < mz.Bells.Length; b++)
-            mz.Bells[b] = new ManiacBell { Night = ints[i++], Source = ints[i++], ToldCursed = ints[i++] != 0, Passers = ints[i++] };
+            mz.Bells[b] = new ManiacBell
+            {
+                Night = ints[i++],
+                By = new ManiacTeller { Source = ints[i++], Relay = ints[i++], ToldCursed = ints[i++] != 0, Passers = ints[i++], OmenMask = ints[i++] },
+                Broken = doubles[d++],
+            };
         mz.Ends = ints.AsSpan(i, n).ToArray();
         i += n;
         mz.DemonHome = new CompiledMovementFactor[mz.Bells.Length + 1][];
@@ -2808,9 +2824,13 @@ internal static class LiveActivityKernel
         mz.Readings = new ManiacReading[ints[i++]];
         for (int r = 0; r < mz.Readings.Length; r++)
         {
-            var rd = new ManiacReading { IsRole = ints[i++] != 0, Source = ints[i++], Passers = ints[i++], Night = ints[i++], Mask = ints[i++], CanHunt = ints[i++] };
+            var rd = new ManiacReading { IsRole = ints[i++] != 0 };
+            rd.By = new ManiacTeller { Source = ints[i++], Relay = ints[i++], Passers = ints[i++], OmenMask = ints[i++] };
+            rd.Night = ints[i++];
+            rd.Mask = ints[i++];
+            rd.CanHunt = ints[i++];
             int flags = ints[i++];
-            rd.ToldCursed = (flags & 1) != 0;
+            rd.By.ToldCursed = (flags & 1) != 0;
             rd.NamesManiac = (flags & 2) != 0;
             rd.Broken = doubles[d++];
             mz.Readings[r] = rd;
@@ -2842,9 +2862,7 @@ internal static class LiveActivityKernel
         int bell = -1;
         for (int b = 0; b < mz.Bells.Length && bell < 0; b++)
         {
-            var it = mz.Bells[b];
-            if (!EvilTeller(world, it.Source, it.ToldCursed, it.Passers)
-                && !(world.EffectiveModifier == WorldEntry.ModDelusional && (world.Holders & (1 << it.Source)) != 0))
+            if (Sound(world, mz.Bells[b].By, false))
                 bell = b;
         }
         for (int left = minions; left != 0; left &= left - 1)
@@ -2852,16 +2870,33 @@ internal static class LiveActivityKernel
             int m = BitOperations.TrailingZeroCount((uint)left);
             if ((mz.Barred & (1 << m)) != 0)
                 continue;
-            double read = ManiacReadings(world, mz, m, bell);
-            if (read > 0.0)
-                total += each * read * HunterScore(world, factor, m, bell);
+            // A poisoned Sexton rang it and stopped nobody, and still tells of it: the Maniac hunted that night too.
+            double failed = bell >= 0 ? mz.Bells[bell].Broken : 1.0;
+            for (int k = 0; k < 2; k++)
+            {
+                double part = k == 0 ? 1.0 - failed : failed;
+                double read = part > 0.0 ? ManiacReadings(world, mz, m, k == 0 ? bell : -1) : 0.0;
+                if (read > 0.0)
+                    total += each * part * read * HunterScore(world, factor, m, k == 0 ? bell : -1);
+            }
         }
         return total;
     }
 
-    private static bool EvilTeller(WorldEntry world, int who, bool toldCursed, int passers) =>
-        (who >= 0 && ((world.Evil & (1 << who)) != 0 || (toldCursed && world.ConvertedOrMinusOne == who)))
-        || RoleConstraintsKernel.PassersEvil(passers, world.Evil, world.ConvertedOrMinusOne);
+    /// <summary>Whether a reading says anything in this world: nobody who could have made it up is evil (its reader, the Medium
+    /// who relayed it, or everyone who passed it on), nor was the gift broken for the whole case or by an omen.
+    /// `exempt`: a gift that doesn't break (a Veteran's).</summary>
+    private static bool Sound(WorldEntry world, in ManiacTeller by, bool exempt)
+    {
+        bool Bad(int who) => who >= 0 && (world.Evil & (1 << who)) != 0;
+        bool Deluded(int who) => who >= 0 && world.EffectiveModifier == WorldEntry.ModDelusional && (world.Holders & (1 << who)) != 0;
+        int teller = by.Relay >= 0 ? by.Relay : by.Source;
+        if (Bad(by.Source) || Bad(by.Relay) || (by.ToldCursed && teller >= 0 && world.ConvertedOrMinusOne == teller)
+            || RoleConstraintsKernel.PassersEvil(by.Passers, world.Evil, world.ConvertedOrMinusOne) || Deluded(by.Relay))
+            return false;
+        return exempt || !(Deluded(by.Source)
+            || (by.OmenMask != 0 && world.EffectiveModifier == WorldEntry.ModIllOmened && (world.Holders & by.OmenMask) != 0));
+    }
 
     private static bool Hunts(ManiacData mz, int m, int bell, int night) =>
         m >= 0 && night > 0 && night < mz.Ends[m] && !(bell >= 0 && mz.Bells[bell].Night == night);
@@ -2876,7 +2911,7 @@ internal static class LiveActivityKernel
         for (int r = 0; r < mz.Readings.Length; r++)
         {
             var it = mz.Readings[r];
-            if (EvilTeller(world, it.Source, it.ToldCursed, it.Passers))
+            if (!Sound(world, it.By, !it.IsRole))
                 continue;
             if (it.IsRole)
             {

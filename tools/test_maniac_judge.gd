@@ -21,6 +21,7 @@ const LiveActivity = preload("res://workshop/live_activity.gd")
 const Maniac = preload("res://workshop/maniac.gd")
 const Connections = preload("res://workshop/connections.gd")
 const Bridge = preload("res://game/workshop_bridge.gd")
+const SourceDoubt = preload("res://workshop/source_doubt.gd")
 const Caches = preload("res://workshop/caches.gd")
 
 var checks := 0
@@ -33,6 +34,7 @@ var a: String   # lives apart from b and from the victim
 var b: String
 var victim: String
 var teller: String
+var haunt: Dictionary
 var town
 
 
@@ -130,6 +132,9 @@ func _run() -> void:
 	victim = f.v
 	teller = f.t
 	view.people = view.people.map(func(p): return p.merged({"alive": true}, true))
+	# Where each is a regular, as a listener from there would know, so a trace can point at one of them.
+	haunt = {a: "chapel", b: "mill", teller: "tavern"}
+	view["regular_haunts"] = {a: [haunt[a]], b: [haunt[b]], teller: [haunt[teller]]}
 	towns = Solver.universe(view)
 	ids = view.people.map(func(p): return str(p.id))
 	check(_town(a, b) >= 0 and _town(b, a) >= 0, "both ways round are possible towns")
@@ -142,6 +147,7 @@ func _run() -> void:
 	_veteran()
 	_gravedigger()
 	_spared()
+	_words()
 	_others()
 
 
@@ -193,22 +199,24 @@ func _kept_home(night: int, who: String) -> Dictionary:
 	return _card("home%d" % night, night, {"kind": "alibi", "source": "player", "subject": who, "block": _home(who), "hearing_weight": 1.0, "vigil": true})
 
 
-func _trace(id: String, night: int, slot: int, count: int, block: String) -> Dictionary:
+func _trace(id: String, night: int, slot: int, count: int, whose: String) -> Dictionary:
 	return _card(id, night, {"kind": "trace", "source": "evidence", "subjects": [], "block": _home(victim),
-		"data": {"family": "locations", "scene": "scene_" + victim, "scene_block": _home(victim), "victim": victim, "slot": slot, "scene_trace_count": count, "locations": [block], "trace_block": block}})
+		"data": {"family": "locations", "scene": "scene_" + victim, "scene_block": _home(victim), "victim": victim, "slot": slot, "scene_trace_count": count, "locs": [haunt[whose]]}})
 
 
 func _traces() -> void:
 	var v: Dictionary = _with([[victim, 1]], [])
 	var walked: Dictionary = _saw("s1", 1, a, _home(victim))
-	var by_count: Array = [1, 2, 3].map(func(n): return _odds(v, [walked, _trace("t1", 1, 0, n, _home(a))], b, a))
+	var by_count: Array = [1, 2, 3].map(func(n): return _odds(v, [walked, _trace("t1", 1, 0, n, a)], b, a))
 	print("  a walked to the victim's; b the Demon and a the Minion, against the other way round, by traces: %s" % [by_count])
 	check(by_count[0] < by_count[1] and by_count[1] < by_count[2], "the more traces, the likelier the one who walked there was the Maniac")
-	var one: PackedFloat64Array = _scores(v, [walked, _kept_home(1, b), _trace("t1", 1, 0, 1, _home(a))])
-	var two: PackedFloat64Array = _scores(v, [walked, _kept_home(1, b), _trace("t1", 1, 0, 2, _home(a))])
-	var three: PackedFloat64Array = _scores(v, [_trace("t1", 1, 0, 3, _home(a)), _trace("t2", 1, 1, 3, _home(a)), _trace("t3", 1, 2, 3, _home(b))])
+	var one: PackedFloat64Array = _scores(v, [walked, _kept_home(1, b), _trace("t1", 1, 0, 1, a)])
+	var two: PackedFloat64Array = _scores(v, [walked, _kept_home(1, b), _trace("t1", 1, 0, 2, a)])
+	var three: PackedFloat64Array = _scores(v, [_trace("t1", 1, 0, 3, a), _trace("t2", 1, 1, 3, a), _trace("t3", 1, 2, 3, b)])
 	check(one[_town(b, a)] < 1e-6 and two[_town(b, a)] > 1.0, "one trace is never the Maniac's: with b at home, the Demon must be someone else; two are (%s, %s)" % [one[_town(b, a)], two[_town(b, a)]])
-	check(three[_town(b, a)] > 0.0, "three traces are the Maniac's two and a passer's")
+	check(three[_town(b, a)] / three[_town(b, teller)] > 1.5, "three traces are the Maniac's two and a passer's: the one two of them fit is the likelier Maniac (%.1f times)" % (three[_town(b, a)] / three[_town(b, teller)]))
+	var plain3: PackedFloat64Array = _scores(_with([[victim, 1]], [], ["poisoner", "revenant"]), [_kept_home(1, b), _trace("t1", 1, 0, 3, a), _trace("t2", 1, 1, 3, a), _trace("t3", 1, 2, 3, b)])
+	check(plain3[_town(b, a)] < 1e-6, "which a Demon who kept home could never have left")
 	# The same scene from the player's Trace Chain (TraceSolver's compiled scenes, which carry the third as w3; Quill, #1448).
 	var chain: Dictionary = v.duplicate(true)
 	var fits := func(who: String) -> Array: return ids.map(func(id): return 1.0 if id == who else 0.2)
@@ -235,6 +243,11 @@ func _hanging() -> void:
 	var plain: PackedFloat64Array = _scores(_with([[victim, 1], [second, 3]], [[a, 2]], ["poisoner", "revenant"]), cards)
 	check(s[_town(b, a)] > 1.0 and plain[_town(b, a)] < 1e-6, "the kills change hands at the hanging: a before it, b after (%s with a Maniac on the script, %s without)" % [s[_town(b, a)], plain[_town(b, a)]])
 	var stayed: PackedFloat64Array = _scores(_with([[victim, 1], [second, 3]], [[me, 2]]), cards)
+	# A hanging takes the Maniac off that same night: the kill hours later is the Demon's.
+	var same: Array = [_saw("s1", 1, a, _home(victim)), _kept_home(1, b), _saw("s2", 2, b, _home(second))]
+	var night_of: PackedFloat64Array = _scores(_with([[victim, 1], [second, 2]], [[a, 2]]), same)
+	var next_day: PackedFloat64Array = _scores(_with([[victim, 1], [second, 2]], [[a, 3]]), same)
+	check(night_of[_town(b, a)] > 1.0 and next_day[_town(b, a)] < 1e-6, "from the night of the hanging itself (%s; hanged a day later, %s)" % [night_of[_town(b, a)], next_day[_town(b, a)]])
 	check(stayed[_town(b, a)] < 1e-6, "someone else's hanging doesn't hand them over (%s)" % stayed[_town(b, a)])
 
 
@@ -247,6 +260,17 @@ func _bell() -> void:
 	check(rung > 10.0 * quiet, "a night the bell rang was the Demon's: b out at the victim's then fits (%s against %s)" % [rung, quiet])
 	var lie: float = _scores(v, cards + [toll])[_town(b, teller)]
 	var without: float = _scores(v, cards)[_town(b, teller)]
+	var poisoned: Dictionary = toll.duplicate(true)
+	poisoned["report_error"] = 0.4
+	var hunted: Array = [_saw("s1", 1, a, _home(victim)), _kept_home(1, b)]
+	var worked: float = _scores(v, hunted + [toll])[_town(b, a)]
+	var failed: float = _scores(v, hunted + [poisoned])[_town(b, a)]
+	var none: float = _scores(v, hunted)[_town(b, a)]
+	check(worked < 1e-6 and failed > 0.3 * none and failed < 0.5 * none, "a bell that may have been poisoned may have stopped nobody (%s, %s, %s with no toll)" % [worked, failed, none])
+	var relayed: Dictionary = toll.duplicate(true)
+	relayed.merge({"relay_source": b, "relay_observed_at": {"day": 2, "phase": "night"}}, true)
+	var from_evil: float = _scores(v, hunted + [relayed])[_town(b, a)]
+	check(from_evil > 0.2 * none, "one an evil Medium claims the dead told of doesn't keep the Maniac home (%s)" % from_evil)
 	check(lie < 10.0 * maxf(without, 1e-12), "a toll its own teller made up hands over nothing (%s against %s)" % [lie, without])
 
 
@@ -288,8 +312,41 @@ func _spared() -> void:
 	check(not nights.is_empty() and nights.all(func(n): return is_equal_approx(float(n.get("chose", 1.0)), 0.75)), "in play too: one Minion dealt out of four kinds leaves three in four (%d killing nights)" % nights.size())
 
 
+## The review of #1450: whose word a reading is, and how far it's believed, reach the Maniac's weighing.
+func _words() -> void:
+	var v: Dictionary = _with([[victim, 1]], [[a, 2]])
+	var walked: Array = [_saw("s1", 1, a, _home(victim))]
+	var gd := func(role: String, more: Dictionary = {}) -> Dictionary: return _card("gd", 2, {"kind": "report", "source": teller, "role": "gravedigger", "data": {"executed": a, "role": role}}.merged(more))
+	var at: int = _town(b, a)
+	var none: float = _scores(v, walked)[at]
+	for role in ["maniac", "poisoner"]:
+		var by_evil: float = _scores(v, walked + [gd.call(role, {"relay_source": b, "relay_observed_at": {"day": 3, "phase": "night"}})])[at]
+		check(is_equal_approx(by_evil, none), "the dead Gravedigger's %s, from an evil Medium, says nothing (%.3f, %.3f)" % [role, by_evil, none])
+		var honest: float = _scores(v, walked + [gd.call(role)])[at]
+		var doubted: float = _scores(v, walked + [gd.call(role, {"report_error": 0.9})])[at]
+		check(absf(doubted - none) < 0.15 * absf(honest - none), "doubted nine parts in ten, it says next to nothing (%.3f against %.3f and %.3f)" % [doubted, honest, none])
+	# The same card heard first-hand and then only through an evil soul, with nothing cleared between.
+	Caches.clear_all()
+	var at_first: float = LiveActivity.scores(towns, LiveActivity.factors(v, walked + [gd.call("poisoner")], {})[0])[at]
+	var second_hand: Array = walked + [gd.call("poisoner", {"passed_by": {b: {"day": 3, "phase": "evening"}}})]
+	var kept: float = LiveActivity.scores(towns, LiveActivity.factors(v, second_hand, {})[0])[at]
+	check(is_equal_approx(kept, _scores(v, second_hand)[at]) and not is_equal_approx(kept, at_first), "how it was heard isn't mixed up between judgements (%.3f, %.3f)" % [kept, at_first])
+	# A listener's own doubt, through the judge's.
+	var own := v.duplicate(true)
+	own["live_activity"] = true
+	var card: Dictionary = gd.call("maniac")
+	check(is_equal_approx(SourceDoubt.unmixed_error(own, {"id": me, "reading_doubt": {"gd": 0.9}}, card), 0.9) and Maniac.doubted(own, card) \
+		and not Maniac.doubted(_with([[victim, 1]], [[a, 2]], ["poisoner", "revenant"]), card), "a listener persuaded the gift was turned carries it there, on these scripts only")
+	# A Monitor who names the Maniac on the block they hunted on.
+	var mon := func(role: String) -> Dictionary: return _card("mon", 1, {"kind": "report", "source": teller, "role": "monitor", "data": {"block": _home(victim), "walked": true, "role": role}})
+	var w: Dictionary = _with([[victim, 1]], [])
+	var named: float = _odds(w, walked + [mon.call("maniac")], b, a)
+	var demon: float = _odds(w, walked + [mon.call("demon")], b, a)
+	check(named > demon, "a Monitor who felt the Maniac pass says it wasn't the Demon who walked there (%.3f, %.3f if it was the Demon)" % [named, demon])
+
+
 func _others() -> void:
-	var cards: Array = [_saw("s1", 1, a, _home(victim)), _trace("t1", 1, 0, 2, _home(a))]
+	var cards: Array = [_saw("s1", 1, a, _home(victim)), _trace("t1", 1, 0, 2, a)]
 	for demons in [["breathstealer"], ["vindictus"], ["daykiller"], ["demon", "vindictus"]]:
 		var v: Dictionary = _with([[victim, 1]], [], ["maniac", "poisoner"], demons)
 		check(not Maniac.possible(v) and not LiveActivity.factors(v, cards, {})[0].has("maniac"), "not weighed with %s: the judge isn't ready" % " and ".join(demons))

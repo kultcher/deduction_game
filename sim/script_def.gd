@@ -68,10 +68,10 @@ const DEAL_RULES = [
 ## above only warn (Michael, Dec 24: "they can never both appear on the same script").
 const NOT_YET = "the townsfolk can't yet reason about the two together"
 const JINXES = [
-	# Michael, Dec 24. The reason's wording is a draft.
+	# Michael, Dec 24, the wording too.
 	{"roles": ["maniac", "scion"], "why": "each takes the Demon's place in its own way"},
 	# Only beside Demons the townsfolk can reason about with a Maniac (Michael, Dec 24; workshop/maniac.gd, READY_DEMONS).
-	# Each comes off as the judge learns it. The wording is a draft.
+	# Each comes off as the judge learns it.
 	{"roles": ["maniac", "breathstealer"], "why": NOT_YET},
 	{"roles": ["maniac", "vindictus"], "why": NOT_YET},
 	{"roles": ["maniac", "daykiller"], "why": NOT_YET},

@@ -66,9 +66,14 @@ static func readings(cards: Array) -> Array:
 	return cards.filter(func(c): return str(c.get("kind", "")) == "report" and not c.get("quoted", false) and c.get("data") is Dictionary and \
 		(str(c.get("role", "")) == "veteran" or (str(c.get("role", "")) == "gravedigger" and bool(C.ROLES.get(str(c.data.get("role", "")), {}).get("minion", false)))))
 
+## Whether a listener's doubt of this reading reaches the Maniac's weighing (SourceDoubt.unmixed_error): a toll that may not
+## have worked, or a Gravedigger's reading that names a Minion.
+static func doubted(view: Dictionary, card: Dictionary) -> bool:
+	return str(card.get("role", "")) in ["sexton", "gravedigger"] and possible(view) and not (bells([card]) + readings([card])).is_empty()
+
 ## What of `cards` the movement factor's own cache can't see otherwise.
 static func signature(view: Dictionary, cards: Array) -> Array:
-	return (bells(cards) + readings(cards)).map(func(c): return [c.get("id", ""), c.get("source", ""), c.get("night", -1), c.get("data", {}), c.get("broken_chance", 0.0), c.get("report_error", 0.0), c.get("passed_by", []), c.get("told_at", {}), c.get("reported_at", {})]) if possible(view) else []
+	return (bells(cards) + readings(cards)).map(func(c): return [c.get("id", ""), c.get("source", ""), c.get("night", -1), c.get("data", {}), c.get("broken_chance", 0.0), c.get("report_error", 0.0), c.get("passed_by", []), c.get("reported_at", {}), c.get("relay_source", ""), c.get("relay_observed_at", {}), c.get("omen_claimants", [])]) if possible(view) else []
 
 ## The Demon events with the killer at home on some nights (bits), as LiveActivityKernel.BuildProfilePaths reads them.
 static func home_events(events: PackedInt32Array, nights: int) -> PackedInt32Array:

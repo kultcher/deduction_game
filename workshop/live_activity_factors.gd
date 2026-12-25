@@ -674,13 +674,18 @@ static func _maniac_factor(view: Dictionary, ids: Array, env: Dictionary, cards:
 			for i in range(n):
 				if str(view.people[i].get("home", "")) == str(c.data.get("block", "")):
 					mask |= 1 << i
-		reads.append({"is_role": is_role, "source": ids.find(str(c.get("source", ""))), "passers": packed_passers(view, c), "night": night, "mask": mask,
-			"can_hunt": Maniac.can_hunt(view, ids, night), "cursed": _told_cursed(curse, c), "names": is_role and str(c.data.get("role", "")) == "maniac",
-			"broken": clampf(maxf(float(c.get("broken_chance", 0.0)), float(c.get("report_error", Tuning.Workshop.NIGHTWATCH_REPORT_ERROR))), 0.0, 1.0)})
+		reads.append(_maniac_teller(view, ids, curse, c).merged({"is_role": is_role, "night": night, "mask": mask, "can_hunt": Maniac.can_hunt(view, ids, night), "names": is_role and str(c.data.get("role", "")) == "maniac",
+			"broken": clampf(maxf(float(c.get("broken_chance", 0.0)), float(c.get("report_error", Tuning.Workshop.NIGHTWATCH_REPORT_ERROR))), 0.0, 1.0)}))
 	return {"kinds": Maniac.kinds(view), "barred": Maniac.barred(view, ids), "ends": ends, "variants": variants, "hunter": hunter, "home": home,
-		"bells": bells.map(func(c): return {"night": int(c.data.get("night", c.get("night", -1))), "source": ids.find(str(c.source)), "cursed": _told_cursed(curse, c), "passers": packed_passers(view, c)}),
+		"bells": bells.map(func(c): return _maniac_teller(view, ids, curse, c).merged({"night": int(c.data.get("night", c.get("night", -1))), "broken": clampf(float(c.get("report_error", 0.0)), 0.0, 1.0)})),
 		"scenes": _collect_scene_specs(view, ids, checked).map(func(sp): return {"night": int(sp.night), "w3": sp.get("w3", [])}),
 		"readings": reads, "extra_trace": Tuning.Setup.EXTRA_TRACE_CHANCE}
+
+## Who told a reading: its reader, and the Medium who relayed it from the dead (-1: nobody), who may have made it up.
+static func _maniac_teller(view: Dictionary, ids: Array, curse: Dictionary, c: Dictionary) -> Dictionary:
+	var relayed: bool = c.has("relay_source")
+	return {"source": ids.find(str(c.get("source", ""))), "relay": ids.find(str(c.relay_source)) if relayed else -1, "cursed": _told_cursed(curse, c),
+		"passers": packed_passers(view, c), "omen": preload("res://workshop/role_constraints.gd").omen_mask(ids, c)}
 
 ## The movement evidence with whoever does the killing at home on `nights` (bits).
 static func _home_variant(view: Dictionary, ids: Array, env: Dictionary, cards: Array, checked: Array, packed: Dictionary, shared_fm: Dictionary,
@@ -1905,7 +1910,8 @@ static func _ensure_factor_handle(factor: Dictionary, norm: int = 0, depth: int 
 		var z_ints := PackedInt32Array([int(mz.kinds), int(mz.barred), mz.bells.size()])
 		var z_doubles := PackedFloat64Array([float(mz.extra_trace)])
 		for it in mz.bells:
-			z_ints.append_array(PackedInt32Array([int(it.night), int(it.source), 1 if it.cursed else 0, int(it.passers)]))
+			z_ints.append_array(PackedInt32Array([int(it.night), int(it.source), int(it.relay), 1 if it.cursed else 0, int(it.passers), int(it.omen)]))
+			z_doubles.append(float(it.broken))
 		z_ints.append_array(PackedInt32Array(mz.ends))
 		for b in range(mz.hunter.size()):
 			z_ints.append(v_h[mz.hunter[b]] if int(mz.hunter[b]) >= 0 else -1)
@@ -1918,7 +1924,7 @@ static func _ensure_factor_handle(factor: Dictionary, norm: int = 0, depth: int 
 			z_doubles.append_array(PackedFloat64Array(sc.w3))
 		z_ints.append(mz.readings.size())
 		for rd in mz.readings:
-			z_ints.append_array(PackedInt32Array([1 if rd.is_role else 0, int(rd.source), int(rd.passers), int(rd.night), int(rd.mask), int(rd.can_hunt),
+			z_ints.append_array(PackedInt32Array([1 if rd.is_role else 0, int(rd.source), int(rd.relay), int(rd.passers), int(rd.omen), int(rd.night), int(rd.mask), int(rd.can_hunt),
 				(1 if rd.cursed else 0) | (2 if rd.names else 0)]))
 			z_doubles.append(float(rd.broken))
 		bridge.LiveAttachManiac(h, z_ints, z_doubles)
