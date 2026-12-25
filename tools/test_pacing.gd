@@ -70,7 +70,7 @@ func _run() -> void:
 	var w2: Array = two.filter(func(x): return x.type == "wheel")
 	check(w2.size() == 2 and w2[1].people.size() == alive.size() - 1 and not w2[1].people.any(func(p): return p.id == a.id), "two kills: a second wheel without the first victim")
 	check(PacingPlans.AGAIN in _texts(two) and not "panel" in _types(two), "...and the fiend was not finished; no result panel when the night said nothing")
-	c.death_cause = "brute"
+	c.death_cause = "maniac"
 	w.deaths_last_night = [c.id]
 	var quiet: Array = PacingPlans.night(w, "", alive)
 	var qw: Array = quiet.filter(func(x): return x.type == "wheel")

@@ -47,7 +47,7 @@ func _deal(demon: String = "vindictus") -> Dictionary:
 			return {}
 		# The Minion to hang: not the Poisoner, whose walk is one to be seen, nor a Revenant or a Scion.
 		for m in mins:
-			if m.role in ["changeling", "brute"]:
+			if m.role in ["changeling", "maniac"]:
 				return {"nw": nw, "la": la, "minion": m}
 		return {}, 10, FixtureSeeds.SEEDS_FROM, 400, script)
 	if f.is_empty():

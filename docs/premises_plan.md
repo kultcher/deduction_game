@@ -126,7 +126,7 @@ A premise can matter only if the solver can check it against a world. A world re
 | R misled an honest Seer (red herring or Marked) | 2 | Seer red-herring averaging | Cheap | Works for Seer "yes" only |
 | X holds role R they haven't claimed ("the quiet one is our Seer") | 2 | The role table, asked per person instead of as one fit weight | Medium: the C# table returns only a weight today | Not offered |
 | X was out on night N / at block B | 3 | Route enumeration | Medium: per person and night | Not offered as a premise |
-| X was the night-N killer (Demon or Brute) | 3 | Killer's route to the victim | Medium | Not offered |
+| X was the night-N killer (Demon or Maniac) | 3 | Killer's route to the victim | Medium | Not offered |
 | X's home alibi is false | 3 | Alibi against routes | Medium | Only as a contradiction card |
 | The Poisoner targeted X | needs design | Poison target isn't a world fact; only gift health is | High | Not offered |
 | A generic innocent secret, motive or protection plan | needs design | No world fact | High | Not offered (Oct 25 decision) |
@@ -188,10 +188,10 @@ Worlds record the evil team and the Demon, but not which Minion each other evil 
 
 | Premise | Built on | Cost | Notes |
 | --- | --- | --- | --- |
-| "There is a Poisoner / Breathstealer / Brute / Revenant / Scion in play" | A new lineup variable: which Minions the script drew. With 5 Minions and 1 or 2 slots, that's at most 10 options. | Low to medium: small, and mostly independent of the worlds | Mostly settled by public events: a silencing proves a Breathstealer, a found totem a Revenant, two traces a Brute. Registrar readings narrow it. |
+| "There is a Poisoner / Breathstealer / Maniac / Revenant / Scion in play" | A new lineup variable: which Minions the script drew. With 5 Minions and 1 or 2 slots, that's at most 10 options. | Low to medium: small, and mostly independent of the worlds | Mostly settled by public events: a silencing proves a Breathstealer, a found totem a Revenant, two traces a Maniac. Registrar readings narrow it. |
 | "X is the Scion" / "X is the Revenant" | The role table's existing slots, plus Scion succession epochs | Medium: a per-person role-table query (the C# table returns only a fit weight today) | Unclaimed good-role premises were declined (Decisions), so nothing else builds this query: step 4 builds it for these two |
 | "X is the Breathstealer" (from day movement and victims) | Minion-role assignment, plus a likelihood for each silencing: the Breathstealer shared the victim's block that day | Medium to high: the assignment can be factored like gift health instead of multiplying worlds, but day positions must become solver evidence | Turns the circumstantial heuristic into real evidence |
-| "X is the Brute" | Assignment, plus a likelihood for two traces on nights the Demon stayed home | Medium to high | Reuses night routes |
+| "X is the Maniac" | Assignment, plus a likelihood for two traces on nights the Demon stayed home | Medium to high | Reuses night routes |
 | "X is the Poisoner" | Assignment, plus poison events tied to failed readings | High | Needs a poison target, which isn't modelled |
 
 A lineup premise is useful even when the town already knows who holds the role:
@@ -199,7 +199,7 @@ A lineup premise is useful even when the town already knows who holds the role:
 - "A Poisoner is in play" is what licenses the "gift failed" challenge cause, and only during the nights it covers.
 - "A Scion is in play" changes vote strategy: executing the Demon while five or more are alive just passes the role on. That's a voting consequence, not only a belief change.
 
-Suggested order: the lineup variable first (cheap, and it makes impairment challenges fair), then Scion and Revenant through the per-person role query. The Breathstealer and Brute stay circumstantial (Decisions).
+Suggested order: the lineup variable first (cheap, and it makes impairment challenges fair), then Scion and Revenant through the per-person role query. The Breathstealer and Maniac stay circumstantial (Decisions).
 
 ## Secret premises and same-source inconsistency
 
@@ -453,7 +453,7 @@ These answers replace the open questions. Where they differ from the proposed me
   1. **Core:** condition on the premise, target weighting with 40–80% spillover, the 0.02 trust cost, the rejected-case preference fix, reply text from the conditioned result, and the preview hint. Measure it with the bot A/B before going further.
   2. **Types and secrets:** merge the types, add the suspicious pressure play, add secrets as linkable premises, and remove the per-card "evil or Marked" pick (this removes existing UI, so it needs your sign-off). The contradiction-link and auto-included claim UX changes go here, since they touch the same canvas code.
   3. **Challenges:** graded leave-one-out scoring, same-source inconsistency, the causes and the Poisoner-candidate rule, and the Minion lineup variable that "they were poisoned" depends on.
-  4. **Later:** Scion and Revenant identity, then movement premises. Breathstealer and Brute stay circumstantial, as decided.
+  4. **Later:** Scion and Revenant identity, then movement premises. Breathstealer and Maniac stay circumstantial, as decided.
   - **Recency (after step 1, its own A/B):** the topic of the day, card age decay, and calling attention back. See the section below.
 
 ## Recency: the topic of the day (decided Nov 6, built after step 1)

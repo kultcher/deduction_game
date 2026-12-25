@@ -174,7 +174,7 @@ func _dark_line() -> void:
 		var f: Dictionary = Seeds.search_deal(func(g):
 			var w = g.w
 			var ones: Array = w.living_good().filter(func(m): return not m.role in ["martyr", "veteran"]) if marked \
-				else w.evil_team().filter(func(m): return m.id != w.demon_id and m.role in ["changeling", "brute"])
+				else w.evil_team().filter(func(m): return m.id != w.demon_id and m.role in ["changeling", "maniac"])
 			return {} if ones.is_empty() else {"hanged": ones[0]}, 10, Seeds.SEEDS_FROM, 60, script)
 		check(not f.is_empty(), "a town with the Vindictus and %s to hang" % ("a good soul" if marked else "a Minion"))
 		if f.is_empty():
