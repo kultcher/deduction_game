@@ -133,6 +133,7 @@ func _run() -> void:
 	towns = Solver.universe(view)
 	ids = view.people.map(func(p): return str(p.id))
 	check(_town(a, b) >= 0 and _town(b, a) >= 0, "both ways round are possible towns")
+	_nothing_said()
 	_movement()
 	_alibi()
 	_traces()
@@ -142,6 +143,18 @@ func _run() -> void:
 	_gravedigger()
 	_spared()
 	_others()
+
+
+## With nothing said of who went where, every town is as likely as it was: a Minion killed at night was some other kind, and
+## that isn't held against the town each time a card is read (town 730021: a Veteran's honest word counted against them).
+func _nothing_said() -> void:
+	var v: Dictionary = _with([[victim, 1], [teller, 2]], [[a, 2]], ["maniac", "poisoner", "revenant", "changeling"])
+	var s: PackedFloat64Array = _scores(v, [_card("vet", 3, {"kind": "report", "source": me, "role": "veteran", "data": {"attacked": 3, "block": _home(b)}})])
+	var here: Array = [_town(b, a), _town(b, teller), _town(b, victim)]
+	check(here.all(func(i): return absf(s[i] - 1.0) < 0.02), "a Veteran's word moves the town in the role check alone, whoever died (%s)" % [here.map(func(i): return s[i])])
+	var fits: PackedFloat64Array = _fits(v, [_card("vet", 3, {"kind": "report", "source": me, "role": "veteran", "data": {"attacked": 3, "block": _home(b)}})])
+	check(absf(s[_town(a, teller)] - 1.0) < 0.02, "and says nothing of a town where it can't be true: its gift was broken there, which the role check weighs (%.3f)" % s[_town(a, teller)])
+	check(is_equal_approx(fits[_town(b, a)], fits[_town(b, teller)]), "a dead Minion wasn't out that night, hanged or killed: the attacker was the Demon (%.3f, %.3f)" % [fits[_town(b, a)], fits[_town(b, teller)]])
 
 
 ## Where the only Minion kind is the Maniac, b with a as the Maniac moves as a town with a as the Demon does, b at home.

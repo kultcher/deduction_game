@@ -907,12 +907,18 @@ internal static class RoleConstraintsKernel
         return outBytes;
     }
 
+    /// <summary>The Minion kinds the Maniac may still be among: a Minion killed at night was some other kind. That is told by
+    /// the deaths alone, so it must not count against the town, or every card judged would count it again.</summary>
+    internal static double KindsLeft(int minions, int barred, int kinds) =>
+        Math.Max(kinds - System.Numerics.BitOperations.PopCount((uint)(minions & barred)), 1);
+
     /// <summary>The chance that whoever hunted that night lives where the attacker came from: the Demon, or one of these
-    /// Minions as the Maniac, each as likely as any Minion on the script (Michael, Dec 24). `canHunt`: who was still able to.</summary>
-    internal static double HunterFrom(int demon, int minions, int from, int canHunt, int kinds)
+    /// Minions as the Maniac, each as likely as any Minion on the script (Michael, Dec 24). `canHunt`: who was still able to.
+    /// `barred`: who can't be the Maniac (KindsLeft).</summary>
+    internal static double HunterFrom(int demon, int minions, int from, int canHunt, int barred, int kinds)
     {
         int able = System.Numerics.BitOperations.PopCount((uint)(minions & canHunt));
-        double each = 1.0 / Math.Max(kinds, 1);
+        double each = 1.0 / KindsLeft(minions, barred, kinds);
         double chance = (from & (1 << demon)) != 0 ? Math.Max(0.0, 1.0 - each * able) : 0.0;
         return chance + each * System.Numerics.BitOperations.PopCount((uint)(minions & canHunt & from));
     }
@@ -1093,7 +1099,7 @@ internal static class RoleConstraintsKernel
             int validDemonMask = cardInts[off + 11];
             if (maniacKinds > 0)
             {
-                approachWeight *= HunterFrom(demon, world.Evil & ~(1 << demon), validDemonMask, cardInts[off + 20], maniacKinds);
+                approachWeight *= HunterFrom(demon, world.Evil & ~(1 << demon), validDemonMask, cardInts[off + 20], cardInts[off + 21], maniacKinds);
                 if (approachWeight <= 0.0)
                 {
                     return 0.0;

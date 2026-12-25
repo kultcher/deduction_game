@@ -466,6 +466,7 @@ static func _pack_eval_inputs(view: Dictionary, ids: Array, cards: Array, knowle
 				card_ints[off + 11] = vet_mask
 				if Maniac.possible(view):
 					card_ints[off + 20] = Maniac.can_hunt(view, ids, c_night)
+					card_ints[off + 21] = Maniac.barred(view, ids)
 
 		if kind_code == 1 or kind_code == 2 or kind_code == 3:
 			card_ints[off + 12] = Chronology.tick(Chronology.statement_time(card))

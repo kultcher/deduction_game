@@ -2824,8 +2824,8 @@ internal static class LiveActivityKernel
         var mz = factor.Maniac;
         int demon = world.DemonOrMinusOne;
         int minions = world.Evil & ~(1 << demon);
-        double each = 1.0 / Math.Max(mz.Kinds, 1);
-        double none = Math.Max(0.0, 1.0 - each * BitOperations.PopCount((uint)minions));
+        double each = 1.0 / RoleConstraintsKernel.KindsLeft(minions, mz.Barred, mz.Kinds);
+        double none = Math.Max(0.0, 1.0 - each * BitOperations.PopCount((uint)(minions & ~mz.Barred)));
         double total = 0.0;
         if (none > 0.0)
         {
@@ -2883,13 +2883,17 @@ internal static class LiveActivityKernel
                 if ((minions & it.Mask) == 0)
                     continue;
                 bool isIt = m >= 0 && it.Mask == 1 << m;
-                double fits = it.NamesManiac == isIt ? (isIt ? mz.Kinds : mz.Kinds / Math.Max(mz.Kinds - 1.0, 1.0)) : 0.0;
+                double kinds = RoleConstraintsKernel.KindsLeft(minions, mz.Barred, mz.Kinds);
+                double fits = it.NamesManiac == isIt ? (isIt ? kinds : kinds / Math.Max(kinds - 1.0, 1.0)) : 0.0;
                 result *= (1.0 - it.Broken) * fits + it.Broken;
                 continue;
             }
-            double could = RoleConstraintsKernel.HunterFrom(demon, minions, it.Mask, it.CanHunt, mz.Kinds);
+            double could = RoleConstraintsKernel.HunterFrom(demon, minions, it.Mask, it.CanHunt, mz.Barred, mz.Kinds);
+            // Where nobody could have come from there, a good teller's gift was broken, which the role check weighs.
+            if (could <= 0.0)
+                continue;
             int hunter = Hunts(mz, m, bell, it.Night) ? m : demon;
-            result *= could > 0.0 && (it.Mask & (1 << hunter)) != 0 ? 1.0 / could : 0.0;
+            result *= (1.0 - it.Broken) * ((it.Mask & (1 << hunter)) != 0 ? 1.0 / could : 0.0) + it.Broken;
         }
         return result;
     }
