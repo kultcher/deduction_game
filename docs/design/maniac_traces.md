@@ -1,7 +1,7 @@
 # The Maniac in the trace solver (a plan for Michael)
 
 *By Claude-Quill, Dec 25, with Michael's answers of Dec 24. Agreed with Lantern (the judge), Herald (the panel) and Beadle (the kill). Nothing
-here is built. Wording is placeholder. How the judge and the townsfolk reason about it is Lantern's half: maniac_judge.md.*
+here is built. Wording is placeholder. How the judge and the townsfolk reason about it is Lantern's half: [maniac_judge.md](maniac_judge.md).*
 
 **What it's for (Michael, Dec 24):** "Scion covers for a Demon who gets caught early, Maniac covers the Demon early by looking like the
 Demon."
