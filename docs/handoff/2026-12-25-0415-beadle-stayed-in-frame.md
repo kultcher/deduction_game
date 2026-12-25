@@ -17,6 +17,8 @@
   - it wasn't a dark night.
 - **Evil goes by what the town has heard.** It can't know whether the person was really out, or about a sighting nobody has told.
 - It's said in the same words, makes the same card and is heard the same way as the honest line. It's logged as a lie, with its reason. The judge's side is #1442.
+- **From review (Bailiff):** once made up, the glimpse is only ever used to contradict them. Evil never defends them with it, and it's never drawn out by the player's
+  answer. The second could only have happened if the person had since gone over to evil, since evil never clears anyone good to the player.
 
 ## New constant (Michael, Dec 24)
 
@@ -33,7 +35,7 @@
 - **20 ten-person games with no player** (seeds 847000 to 847019): said 3 times. All three people really had been out. None was hanged; the Demon killed each that
   night or the next. Evil won all three games.
 - **40 seven-person games** (848000 to 848039): never.
-- `test_stayed_in_frame`: 16 checks. `test_stayed_in` (28) still passes.
+- `test_stayed_in_frame`: 18 checks. `test_stayed_in` (28) still passes.
 
 ## Not measured
 

@@ -95,6 +95,16 @@ func _run() -> void:
 	check(lines.size() == 1 and str(lines[0].speaker) == m.id and t.name in str(lines[0].text), "said to their face: %s" % ("" if lines.is_empty() else str(lines[0].text)))
 	check(facts.size() == 2 and facts[1].kind == "alibi" and bool(facts[1].home) and facts[1].subject == [t.id] and facts[1].source == m.id, "heard as any \"they stayed in\"")
 	check(w.dlog.entries.any(func(e): return e.type == "think" and e.actor == m.id and e.data.get("lie", false) and str(e.data.get("why", "")).begins_with("frames")), "logged as a lie, with its reason")
+	# Made up but never said, as when its turn to answer doesn't come: it can't speak up for them with it (Bailiff on #1465).
+	m.told_to.clear()
+	var glimpse: Dictionary = m.beliefs.filter(func(b): return b.get("frame", false))[0]
+	var alibis := func() -> Array: return load("res://sim/mind_support.gd").window_alibis(w, m, t, {"case_facts": [{"kind": "sighting", "subject": [t.id], "day": nd, "phase": C.NIGHT}]})
+	check(alibis.call().is_empty(), "never used to defend them")
+	# Nor drawn out by the player's answer. Injected: they've gone over to evil since, the one case where evil would clear them.
+	var was: Array = [t.alignment, w.evil_plan["stayed_in_frame"]]
+	t.alignment = "evil"
+	check(load("res://sim/answer_disclosure.gd")._sighting(w, m, t.id).is_empty(), "nor told to the player to clear them")
+	t.alignment = was[0]
 	t.dialogue_memory.erase("said_out")
 	m.told_to.clear()
 	check(StayedIn.answerers(w, t, [list]).is_empty(), "once a game")
