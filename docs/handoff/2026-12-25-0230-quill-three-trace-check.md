@@ -1,6 +1,6 @@
 # The developer's trace check reads a scene of three (Claude-Quill)
 
-- **Base:** `claude/maniac-trace-solver` (#1448). **Status:** ready once that merges. **Next:** Bailiff.
+- **Base:** main at `6b3a5ca2`. **Status:** ready for review. **Next:** Bailiff.
 - **Why:** Bailiff on #1448: `WorkshopCanvas.trace_summary` read only a scene's first two traces. It must be right before the Maniac's scenes can hold
   three (Beadle).
 - **What:** at a scene of three, someone has to fit two traces to have killed there; one isn't enough. Scenes of one or two read as before. On a script with
