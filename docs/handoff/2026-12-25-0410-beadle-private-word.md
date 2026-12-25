@@ -20,7 +20,8 @@ Lamplighter bluffer guesses at with no spare left.
 ## Measured
 
 - **How often evil invents such a reading at all:** it could 8 times and decided to twice, in 60 games with no player (40 of seven people, 20 of ten). So this will rarely matter.
-- `test_dead_invention`: 41 checks, 2 of them new. The new one fails without the change.
+- `test_dead_invention`: 41 checks, 2 of them new; one of those fails without the change. `test_relay_contest` and `test_second_hand_readings` pass.
+- Golden capture identical to `baseline_8ceebb0` (#1436's baseline).
 
 ## Not measured
 
