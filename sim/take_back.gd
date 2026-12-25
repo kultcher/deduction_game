@@ -106,7 +106,7 @@ static func take_back(w, n, now: String, why: String, lines: Array, facts: Array
 	_disown(w, n, was)
 	if n.is_evil():
 		_new_cover(w, n, was, now)
-	# PLACEHOLDER wording, for Michael: the claim line that follows names the new gift.
+	# A placeholder, approved (Michael, Dec 25): each voice needs its own before players are offered the switch. The claim line follows.
 	lines.append(_mind().say_voiced(n, "take_back_claim", "I told you I was the %s. That wasn't true. I was afraid." % C.role_name(was), {"role": C.role_name(was)}))
 	facts.append(card_of(w, rec))
 	for l in hearers:
@@ -117,7 +117,7 @@ static func take_back(w, n, now: String, why: String, lines: Array, facts: Array
 		hear(w, l, rec)
 		if knew or l.is_evil():
 			continue
-		# It costs trust: a flat loss, and as much again from someone who had acted on it. PROPOSED, for Michael.
+		# It costs trust: a flat loss, and as much again from someone who had acted on it (Michael, Dec 25).
 		var before: float = float(l.npc_trust.get(n.id, 0.5))
 		ValueTally.set_npc(l, n.id, clampf(before - Tuning.Social.TRUST_ACCUSED_ME * (2.0 if l.id in acted else 1.0), 0.0, 1.0), "took back a claim")
 		w.dlog.add("npc_trust", l.id, n.id, {"from": snappedf(before, 0.01), "to": snappedf(l.npc_trust[n.id], 0.01), "why": "claim_withdrawn", "acted": l.id in acted},

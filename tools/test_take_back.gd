@@ -24,17 +24,15 @@ func check(ok: bool, label: String) -> void:
 	if not ok:
 		fails += 1
 
-## A Minion whose planned bluff stays home and has readings, and a spare in evil's pool that walks.
-func _deal() -> Dictionary:
+## A Minion, and in evil's pool a gift that stays home and has readings, and one that walks. `at`: a seed already found.
+func _deal(at: int = -1) -> Dictionary:
 	var f: Dictionary = FixtureSeeds.search_deal(func(g):
 		var w = g.w
-		var used: Array = w.evil_plan.bluffs.values()
-		var spare: Array = w.bluffs.filter(func(r): return not r in used and r in ["nightwatch", "wakeman", "confessor"])
-		for m in w.evil_team():
-			var b: String = str(w.evil_plan.bluffs.get(m.id, ""))
-			if m.id != w.demon_id and b in ["seer", "dowser", "archivist", "clerk", "augur"] and not spare.is_empty():
-				return {"m": m, "was": b, "spare": spare[0]}
-		return {}, 10, FixtureSeeds.SEEDS_FROM, 300)
+		var stays: Array = w.bluffs.filter(func(r): return r in ["seer", "dowser", "archivist", "clerk", "augur", "surveyor", "magistrate"])
+		var walks: Array = w.bluffs.filter(func(r): return r in ["nightwatch", "wakeman", "confessor"])
+		var minions: Array = w.evil_team().filter(func(m): return m.id != w.demon_id)
+		return {} if minions.is_empty() or stays.is_empty() or walks.is_empty() else {"m": minions[0], "was": stays[0], "spare": walks[0]}
+		, 7, FixtureSeeds.SEEDS_FROM if at < 0 else at, 300 if at < 0 else 1)
 	if f.is_empty():
 		return f
 	var w = f.g.w
@@ -43,6 +41,10 @@ func _deal() -> Dictionary:
 	w.phase = C.EVENING
 	w.meeting = {"nominated": [], "block": "", "accusations": []}
 	w.decision_draw_override = func(_d, _p, _who, what, _a, _b, draw, _i): return 0.0 if what == "take_back_claim" else draw
+	# Injected: which gifts of its pool evil planned to claim, so the walking one is spare.
+	for id in w.evil_plan.bluffs:
+		w.evil_plan.bluffs[id] = "martyr"
+	w.evil_plan.bluffs[f.m.id] = f.was
 	# Injected: a made-up reading for the first night, if the deal's own gave none, then its claim, before the town as any is.
 	Evil.backfill_start_reading(w, f.m, f.was)
 	MindMeeting._go_public(w, f.m, [], [], true, true, true)
@@ -85,7 +87,8 @@ func _run() -> void:
 	w.bluffs = pool
 
 	# What the lie did: someone acted on a reading that spoke against another. Injected where the bluff's own named nobody.
-	var hearers: Array = w.living_good()
+	# Three its own reading didn't name, so what's undone here is only what's added here.
+	var hearers: Array = w.living_good().filter(func(n): return not w.public_log.any(func(e): return e.by == m.id and n.id in e.subjects))
 	var actor = hearers[0]
 	var target = hearers[1]
 	var calm = hearers[2]
@@ -117,10 +120,10 @@ func _run() -> void:
 	check(calm.ledger.has("withdrawn:" + m.id) and str(calm.ledger["withdrawn:" + m.id].meta.workshop_card.content.get("now", "")) == now, "and they hold the judge's card")
 	check(TakeBack.wants(w, m).is_empty() and TakeBack.take_back(w, m, f.was, "again", [], []).is_empty(), "never a second time")
 
-	_real_holder()
+	_real_holder(f.seed)
 
-func _real_holder() -> void:
-	var f: Dictionary = _deal()
+func _real_holder(seed_v: int) -> void:
+	var f: Dictionary = _deal(seed_v)
 	var w = f.g.w
 	var m = f.m
 	# Injected: someone good claims the same gift, and the town has turned on the Minion. Evil's bluffs are never dealt to anyone good, so
