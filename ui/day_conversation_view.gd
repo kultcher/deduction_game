@@ -223,6 +223,9 @@ void fragment() {
 	control_scroll.anchor_right = 0.98
 	control_scroll.anchor_bottom = 0.99
 	control_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	# The scrollbar's room is always kept: if it came and went, the options would wrap differently each time and need a
+	# different height, which could go round for ever and crash (Claude-Bailiff on #1434).
+	control_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_RESERVE
 	add_child(control_scroll)
 	var action_content = VBoxContainer.new()
 	action_content.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -253,6 +256,8 @@ func _fit_controls() -> void:
 	for b in controls.get_children():
 		if b is Button and not b.is_queued_for_deletion():
 			OptionFit.fit(b, room)
+	# A button wrapped in the middle of a layout can keep its old width, past the edge, until the row is laid out again.
+	controls.queue_sort.call_deferred()
 
 
 ## The options take the height they need, up to a limit, and the paper has the rest. Where they fit, nothing moves.
@@ -260,7 +265,8 @@ func _share_height() -> void:
 	if size.y <= 0.0:
 		return
 	var need: float = (options_scroll.get_child(0) as Control).get_combined_minimum_size().y
-	var share: float = clampf(ceilf(need) / size.y, OPTIONS_SHARE, OPTIONS_SHARE_MOST)
+	# A pixel to spare, so rounding never leaves the options a hair short and brings up the scrollbar.
+	var share: float = clampf((ceilf(need) + 1.0) / size.y, OPTIONS_SHARE, OPTIONS_SHARE_MOST)
 	options_scroll.anchor_top = 0.99 - share
 	paper.anchor_bottom = options_scroll.anchor_top - OPTIONS_GAP
 	card_tag.anchor_top = paper.anchor_bottom

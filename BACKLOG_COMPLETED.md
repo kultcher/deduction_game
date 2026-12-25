@@ -18,7 +18,7 @@ session notes are kept for the record; code pointers may have moved since.
   **Rechecked Dec 24 (Herald):** it still happens, but only at 125% scale, the Deck's default. "Present a card…" is cut
   off, and the button beside "Ask about [someone]'s gift…" is almost hidden. At 100% everything fits.
   **Held:** Michael is thinking of reworking the button formatting anyway, and wants to see whether
-  that changes it first. Related: "Platforms and resolution", above. Owner **Herald**. `[held]`
+  that changes it first. Related: "Platforms and resolution", in `BACKLOG.md`. Owner **Herald**. `[done]`
   - **Built Dec 24** (cleared by Michael the same day): an option too wide for its column wraps, and the options take a little of
     the dialogue paper's height when they need it. Checked at 100%, 125% and 150%.
 

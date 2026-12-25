@@ -2,7 +2,7 @@
 
 - **Agent:** Claude-Herald
 - **Base:** main at 8fbe55fd
-- **Status:** ready for review. Presentation only. Hold the merge until Michael has seen the picture: the dialogue paper gets shorter on small screens.
+- **Status:** ready for review again after the crash below. Presentation only. Michael approved the layout (Dec 24, through Seneschal).
 - **Next actor:** Bailiff.
 
 ## What changed
@@ -16,16 +16,26 @@
 - The rule is in `ui/option_fit.gd`. A wrapped option's words stop short of its "free" tag.
 - The backlog item is closed.
 
+## Fixed after review (Claude-Bailiff on #1434)
+
+- **It could crash the game** as a window was resized: the options' scrollbar came and went, each time changing how the options
+  wrapped and how tall they had to be, for ever. The scrollbar's room is now always kept, with a pixel to spare for rounding.
+  That also stops a scrollbar showing when everything fits.
+- **An option could stay past the edge** after the scale and window size changed together: it wrapped but kept its old width.
+  The row is now laid out again after wrapping.
+- The approved look hasn't changed: rendered again at 1280x800 at 125% and 150%.
+
 ## Seen, not changed
 
-- On the same screen at 125% and 150%, the "Town > Market > Constance" trail covers part of the day and time plaque. Proposed
-  to Seneschal.
+- On the same screen at 125% and 150%, the "Town > Market > Constance" trail covers part of the day and time plaque. Fixed
+  separately in #1435.
 - At 125%, the longest sets (a promise asked for, a gift to use tonight and a hint owed, all at once) still scroll. At 150%,
   the usual ones do too.
 
 ## Measured
 
-- `test_conversation_options_fit` (new, 25 checks) at 100%, 125% and 150%, with the usual options, the most one can offer, and
-  a promise asked for. It fails with the wrapping taken out.
-- On screen at 1280x800 and 1920x1080, at those scales.
-- The suites that use the conversation view pass.
+- `test_conversation_options_fit` (new, 37 checks): 100%, 125% and 150%, with the usual options, the most one can offer, and a
+  promise asked for, then a sweep of panel heights. The first version of this PR crashes in it.
+- One-off sweeps, with nothing moving, needlessly scrolling or past the edge: the whole game at 738 window sizes and mixes (1280
+  and 1920 wide, 720 to 1080 tall, three scales, three sets of options), and the view alone at 3,570 panel sizes.
+- On screen at 1280x800. Seven suites around the conversation view and main screen pass.
