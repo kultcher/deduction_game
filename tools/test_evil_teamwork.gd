@@ -1,8 +1,6 @@
 ## The Poisoner and the Demon working together (Michael, Dec 24; sim/evil_teamwork.gd):
 ##   - evening meetings: they go to the same public place on purpose, through the ordinary conversations, seen or reportable, and it's
-##     their one talk of the day; not every evening, and never past what would stop the Hexer's curse;
-##   - agreed targets, only on a day they've talked: one to kill and another to poison, the Warden broken so a kill can't be stopped;
-##     a known Veteran broken and killed first; otherwise each acts for itself.
+##     their one talk of the day; not every evening, and never past what would stop the Hexer's curse.
 ## Deals are found by cast alone. Claims, places and draws are set, with the reason beside each.
 ##   godot --headless --path . --script res://tools/test_evil_teamwork.gd
 extends SceneTree
@@ -25,7 +23,6 @@ func check(ok: bool, label: String) -> void:
 func _init() -> void:
 	_meeting("demon")
 	_meeting("daykiller")
-	_targets()
 	print("Evil teamwork: %d checks, %d failures" % [checks, fails])
 	quit(1 if fails else 0)
 
@@ -107,52 +104,3 @@ func _meeting(demon: String) -> void:
 	Teamwork.evening(w)
 	check(m.loc == "home", "%s: nor silenced" % demon)
 	w.decision_draw_override = Callable()
-
-func _targets() -> void:
-	var f: Dictionary = _deal("demon", ["seer", "warden", "veteran"])
-	if f.is_empty():
-		return
-	var w = f.w
-	var d = f.d
-	var m = f.m
-	var seer = w.living_with_role("seer")
-	var warden = w.living_with_role("warden")
-	var vet = w.living_with_role("veteran")
-	w.day = 2
-	w.phase = C.NIGHT
-	# Injected: a Seer and a Warden before the town, a clean slate of frames and grudges, and the talk.
-	FixtureSeeds.inject_claim(seer, "seer")
-	FixtureSeeds.inject_claim(warden, "warden")
-	for p in [seer, warden]:
-		w.public_claims.append({"day": 1, "who": p.id, "role": p.role})
-	for k in ["scapegoat", "demon_frame", "omen_holder"]:
-		w.evil_plan[k] = ""
-	w.evil_plan["spared"] = []
-	d.intel.clear()
-	m.intel.clear()
-	var fresh := func(talked: bool) -> Dictionary:
-		w.evil_plan.erase("agreed")
-		w.evil_plan["poisoned"] = {}
-		d.talked_with[m.id] = 2 if talked else 1
-		return Teamwork.agreed(w)
-	check(not fresh.call(false).has("kill"), "without a talk today, nothing is agreed")
-	var a: Dictionary = fresh.call(true)
-	check(a.kill == seer.id and a.poison == warden.id, "talked: kill the Seer and break the Warden, so nobody can stop it (%s)" % str(a.get("why", "")))
-	check(Evil.choose_poison_target(w) == warden.id, "the Poisoner keeps to it")
-	Evil.note_poisoned(w, warden.id)
-	check(Evil.choose_kill_target(w) == seer.id, "and so does the Demon")
-	# The Seer framed as the Demon, so worth keeping alive: the Warden is killed, and the Seer poisoned. Injected.
-	w.evil_plan["demon_frame"] = seer.id
-	a = fresh.call(true)
-	check(a.kill == warden.id and a.poison == seer.id, "or kill the Warden and poison the Seer")
-	check(a.kill != a.poison, "never both on one person")
-	w.evil_plan["demon_frame"] = ""
-	# A Veteran evil knows of.
-	FixtureSeeds.inject_claim(vet, "veteran")
-	a = fresh.call(true)
-	check(a.kill == vet.id and a.poison == vet.id, "a known Veteran is broken and killed before anyone")
-	check(Evil.choose_kill_target(w) != vet.id, "but not attacked if the poison never landed")
-	Evil.note_poisoned(w, vet.id)
-	check(Evil.choose_kill_target(w) == vet.id, "once it has, they are")
-	w.evil_plan["failed"].append(vet.id)
-	check(fresh.call(true).get("why", "") != "veteran", "one who has already survived an attack is like anyone else")

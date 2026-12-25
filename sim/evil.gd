@@ -10,7 +10,6 @@ const Gifts = preload("res://sim/gifts.gd")
 const FabricationCheck = preload("res://sim/fabrication_check.gd")
 const Burdens = preload("res://sim/burdens.gd")
 const EvilFrames = preload("res://sim/evil_frames.gd")
-const Teamwork = preload("res://sim/evil_teamwork.gd")
 const Dialogue = preload("res://sim/dialogue.gd")
 const Presentations = preload("res://sim/dialogue_presentations.gd")
 
@@ -1991,11 +1990,6 @@ static func choose_kill_target(w) -> String:
 	var others: Array = pool.filter(func(n): return not (n in spare))
 	if not spare.is_empty():
 		pool = spare if others.all(func(n): return _expects_to_survive(w, d, n)) else others
-	# What the two settled today comes first, unless the poison it rested on never landed, or the Augur is found out (Michael, Dec 24).
-	var agreed: Dictionary = Teamwork.agreed(w)
-	if augur == "" and agreed.has("kill") and w.by_id[agreed.kill].alive and w.by_id[agreed.kill].breath_doom_night < 0 \
-			and (agreed.why != "veteran" or poisoned_tonight(w, agreed.kill)):
-		pool = [w.by_id[agreed.kill]]
 	for n in pool:
 		var parts: Dictionary = kill_parts(w, d, n, warden_claimed)
 		var noise_draw = w.rng.randf()
@@ -2345,10 +2339,6 @@ static func choose_poison_target(w) -> String:
 		return ""
 	var plan: Dictionary = w.evil_plan
 	update_poison_keep(w)
-	var agreed: Dictionary = Teamwork.agreed(w)   # what it settled with the Demon today, if they talked (Michael, Dec 24)
-	if agreed.has("poison"):
-		w.dlog.think(m.id, "poison_choice", "Poisoner targets %s, as it agreed with the Demon today." % agreed.poison, {"agreed": agreed.why})
-		return str(agreed.poison)
 	var combo: String = _veteran_to_break(w)
 	if combo != "" and w.by_id[combo].alive and w.demon().alive:
 		w.dlog.think(m.id, "poison_choice", "Poisoner targets %s, as the Demon asked: the Veteran's gift must fail tonight." % combo, {"combo": true})

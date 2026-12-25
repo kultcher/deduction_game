@@ -760,17 +760,15 @@ reads through another tuning constant. An unindexed value is not necessarily unu
 | `KILL_CAUTION_DECAY` | `0.5` |  | `sim/evil.gd` |
 | `KILL_FAILED_CAUTION_GAIN` | `1.0` |  | `sim/evil.gd` |
 | `KILL_FAILED_CAUTION_CAP` | `1.5` |  | `sim/evil.gd` |
-| `KILL_NOISE` | `0.8` |  | `sim/evil.gd`, `sim/evil_teamwork.gd` |
+| `KILL_NOISE` | `0.8` |  | `sim/evil.gd` |
 | `KILL_UNPREDICTABLE_CHANCE` | `0.03` |  | `sim/evil.gd` |
 | `KILL_PROOF_MAX` | `3.0` | What a kill would prove (Michael, Dec 10; playtest 73881, note 8). A murder all but proves its victim good, so the town trusts that person's readings more. Of its likeliest targets (the top three, within reach of the first), the Demon marks down those whose death would leave its side looking guiltier. The most it can take off: enough to cancel a claimed info gift (KILL_INFO_CLAIM), not much more. | `sim/evil.gd` |
 | `KILL_PROOF_FULL` | `0.08` | How much likelier than under the kindest death the town must think the Demon is the Demon (its own neck only, Michael Dec 11; Minions count for nothing) to take the whole of KILL_PROOF_MAX off. 0.3 → 0.08 (Beadle, Dec 12): judged by the Demon alone the differences are a few points, and at 0.3 it changed the kill on 2 nights in 100; at 0.08, 9 in 119 (30 passive games, seeds 100000-100029), about Michael's 1 in 10. | `sim/evil.gd` |
 | `KILL_PROOF_HEEDLESS` | `0.5` | A cunning Demon weighs it in full; a vengeful or hungry one by this share. | `sim/evil.gd` |
 | `POISON_WARDEN_OTHER` | `1.2` | Poisoner target scoring | `sim/evil.gd` |
-| `POISON_NOISE` | `1.5` |  | `sim/evil.gd`, `sim/evil_teamwork.gd` |
+| `POISON_NOISE` | `1.5` |  | `sim/evil.gd` |
 | `POISON_HEXED_PLACE` | `-4.0` | Someone the Poisoner thinks frequents the place it's been told the Hexer hexed today, who may die of it tonight (Michael, Dec 24: "prefer to avoid"). About a strong claimed gift's worth. | `sim/evil.gd` |
 | `EVENING_MEETING_CHANCE` | `0.5` | The Poisoner and the Demon together (Michael, Dec 24; EvilTeamwork). How often they make for the same place in the evening when one has something the other needs that night. | `sim/evil_teamwork.gd` |
-| `TEAM_WARDEN_BROKEN` | `1.3` | Agreeing whom to kill and whom to poison: what breaking a likely Warden adds when the one to die claims an information gift, and what a poison that would do nothing costs. | `sim/evil_teamwork.gd` |
-| `TEAM_WASTED_POISON` | `10.0` |  | `sim/evil_teamwork.gd` |
 | `DEAD_INVENTION_CHANCE` | `0.5` | Poison rather than kill a strong ongoing gift (Michael, Dec 20; smarter evil 3.2; Evil.update_poison_keep). All four values approved by Michael (Dec 20-21; #1187): - POISON_KEEP_CHANCE: the once-per-claimant draw to commit, the first night a case holds. Half the time, so the town can't read evil's plan from it. - POISON_KEEP_MIN_CLEARS: shared readings, all true clears, before the "only cleared good souls" case holds; a couple of true "no"s, as Michael put it. - POISON_KEEP_BONUS: the Poisoner's lean toward a committed claimant. Enough to beat a suspected Warden (POISON_WARDEN_OTHER plus the Warden's own claim) on most nights, as the priority asks. - KILL_KEEP_POISONED (the Demon's side, in the kill table above): as strong as sparing a frame. A reading invented for the dead (Michael, Dec 20; smarter evil 3.3; Evil.dead_invention): when an evil soul could pass on a reading a dead soul never gave, the chance it does, drawn once per evil soul and dead soul. Michael set 0.5 (Dec 20) and will tune it from the sweep's count. | `sim/evil.gd`, `sim/relay_contest.gd` |
 | `DEAD_INVENTION_KNOWN_CHANCE` | `0.3` | The same in the dead's own gift, which they told evil of in private (Michael, Dec 23), and how many times likelier from a Minion who isn't the Scion. Michael set 30% and 60% (Dec 24), "since it happens rarely". | `sim/evil.gd` |
 | `DEAD_INVENTION_KNOWN_MINION` | `2.0` |  | `sim/evil.gd` |
