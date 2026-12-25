@@ -413,6 +413,8 @@ Recency is attention-only (`sim/recency.gd`):
   nights they've told the town they were out, and whether a neighbour has answered it. A neighbour with a real `stayed_in` belief
   for that night answers once, and the town hears it as a window alibi. The judge weighs it as it did before: only how often
   it's said has changed. The made-up alibi below is never used for it.
+  Evil can also make it up of someone good (`evil_plan.stayed_in_frame`, a `stayed_in` belief marked `fake` and `frame`; Michael, Dec 24),
+  once a game; listeners weigh it as any other.
 - **A made-up alibi for the Demon** (`Evil.alibi_lies`; Michael, Dec 12): a Minion home on its
   Demon's block, on a night the Demon went out, may hold a `stayed_in` belief about the Demon that
   never happened (`fake: true`, a window glimpse), on a roll of its Insight times the pressure on the
@@ -816,6 +818,8 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
 - **2026-12-25 (the Maniac's traces, experimental; Michael, Dec 24):** A Trace Chain took one trace a night, as one killer's. → With the
   Maniac on the script it can take two, as the Maniac's, and mark a hanged person as having been the Maniac. The
   player's theory only: no listener weighs it. Other scripts are unchanged. `test_maniac_traces`. (#1448)
+- **2026-12-25 (evil makes up "You never left your house"; Michael, Dec 24):** The line was always true, so it proved the claimant hadn't been
+  out. → From day 3, evil may say it falsely of someone good. How it's weighed is unchanged (see #1442). `test_stayed_in_frame`. (#1465)
 - **2026-12-25 (the Registrar and a risen Scion; Michael, Dec 25):** A true "yes" about someone on the register read as false once they were the Demon, so an
   honest Registrar who had found the Scion looked wrong after it rose. → With the Scion on the register, and someone evil hanged since the reading, today's
   Demon may be the Scion it read. `test_registrar_scion`.

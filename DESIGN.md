@@ -226,9 +226,13 @@ explainable in hindsight (pillars 2 and 3).
   any reason, a neighbour who noticed them go in says so to their face: "I saw you go in, and I never saw you come out." At the
   meeting they wait their turn to answer; at the podium, after a defence and when the claimant is called on they answer on the spot. One neighbour, once for each
   night. Asked about the person in private, they tell you. It's ordinary testimony: a card, and the town hears it. Nobody says it of
-  a teammate or an Unrequited's beloved, nor against their own account of that night. The glimpse is only ever had of someone who
-  really stayed in, so for now the line is always true. Evil inventing it against a good person, "very carefully", is approved and
-  not built yet.
+  a teammate or an Unrequited's beloved, nor against their own account of that night. An honest neighbour only ever
+  noticed someone who really stayed in.
+  - **Evil may make it up** (Michael, Dec 24: "very carefully"; `StayedIn.framer`), to frame someone good who has told the town they were out.
+    Only from day 3, only if nobody has told the town of seeing that person out on any night, only when no honest neighbour could say it, once
+    a game, and half the times it could. The evil neighbour lives on the same block, and nothing it has claimed or means to claim has it out
+    that night. Evil goes by what the town has heard: a sighting nobody has told is a risk it can't see. An evil witness shares the suspicion
+    with the walker (#1442).
 - **Sightings are told from where you say you were.** From home: "from my window, I saw X
   leave their house"; out: "I saw X out on the Docks". Someone who claims home won't report
   what they saw on another block (a rattled few let it slip: a catchable contradiction).
