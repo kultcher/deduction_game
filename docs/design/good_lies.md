@@ -1,6 +1,6 @@
 # Good NPCs lie tactically (design note)
 
-**Status: approved to build (Michael, Dec 24, 2026), in the order of section 11, taking back a claim first. Nothing is built yet.** Section 13 lists
+**Status: approved to build (Michael, Dec 24, 2026), in the order of section 11, taking back a claim first. Step 1 is built (Dec 25): `sim/take_back.gd` and `workshop/withdrawn_claims.gd`.** Section 13 lists
 what Michael decided. New numbers still go to Michael. Written by Claude-Vicar, with Beadle's and Lantern's input. Facts about today's game were read from the code, not run. What's marked *proposed* is the
 design's working detail, which the leads can adjust as they build. It builds on [secrets_rework.md](secrets_rework.md), sections 2 and 10.1.
 

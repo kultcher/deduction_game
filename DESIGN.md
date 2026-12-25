@@ -1676,6 +1676,12 @@ log, never in `w.npcs`. Plan and history: `docs/archive/shadow_self_plan.md`.
   - **Caught out at night:** pressed again about a night out, it may claim a walking gift that explains it, in
     private or at the podium. Only from its own spares; with none, it stays put.
   - **A deliberate double claim:** a Minion may take a gift it has heard someone claim, to cast doubt on them.
+  - **Taking a claim back** (Michael, Dec 24; `sim/take_back.gd`; only with "Good townsfolk may lie" on, which players can't yet switch on). Evil gives up its claim
+    before the town and claims a spare gift instead, once a game, when it's caught: seen out while claiming a gift that stays home; when the real holder
+    has claimed and the town believes them (not over a double claim it chose); or when a reading of its own spoke against someone since proven
+    good. The spare must explain every night it's known to have been out, or it stands firm. The sharper its Insight, the sooner it does it, and never while
+    nominated. The old readings fall, whoever they named is relieved, and everyone who heard trusts it less, most of all those who had acted
+    on the lie. Good people will use the same act once they can lie.
   - **The Martyr's declaration:** an evil soul that declares switches its bluff to Martyr.
   - **A Night Watch is in play** (Michael, Dec 22; `sim/lamp_bluff.gd`): before claiming, evil drops a planned
     Lamplighter once it learns of one. A claim, a rumour, or a reading naming two people is enough, but not one

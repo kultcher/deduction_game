@@ -715,7 +715,8 @@ Anchors: `face_used` in `workshop/live_activity_profiles.gd`, `workshop/public_e
 
 - **A claim someone took back asserts nothing to whoever heard them** (`workshop/withdrawn_claims.gd`; Michael, Dec 24). Its cards stay, quoted, readings
   passed on by a Medium included. The person looks worse for the lie: more so if a reading told under it pointed at or cleared someone, or if the new gift
-  explains a night they'd been seen out. The same gift claimed again later counts afresh. Nobody in the town can take a claim back yet.
+  explains a night they'd been seen out. The same gift claimed again later counts afresh. The town's half is
+  `sim/take_back.gd`: evil does it at a meeting when it's caught and has a spare gift that fits; only with "Good townsfolk may lie" on, off by default.
 
 ### Must be explicit
 
@@ -1156,3 +1157,6 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
   for any burden on the script, as strong as the case's new evidence plus a small push from the player's word, and
   counted against anyone else who claims a burden. The two old premises are off the menu and still evaluate.
   Verified with `test_holds_burden`.
+- 2026-12-25, taking a claim back, the town's half (#PRNUM; Michael, Dec 24): with "Good townsfolk may lie" on, someone caught in a claim can take it back at a
+  meeting and claim another, once a game. → Everyone there holds the "claim_withdrawn" card, trusts the teller less (more so if they'd acted on the lie),
+  and no longer counts the old gift as claimed. With the switch off, as it is for players, nothing changes. Verified with `test_take_back`.
