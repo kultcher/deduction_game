@@ -139,6 +139,9 @@ var log_dir = "user://logs"
 ## impartial, balanced, spiteful; older keys load through LEGACY_SETTINGS). Set before new_case;
 ## the case keeps it.
 var storyteller_setting: String = "balanced"
+## Good people may lie about their gift in the next case, and anyone may take a claim back (docs/design/good_lies.md, section 12;
+## Michael, Dec 24). Set before new_case; the case keeps it. Nothing acts on it yet.
+var good_lies: bool = false
 var log_paths: Array = []
 var debug = false
 var detailed_logging = false # opt-in in-memory trace for tests/tools; off in normal play
@@ -329,6 +332,7 @@ func new_case(seed_in: int, npc_count: int = 7, case_script = null, scripted: Di
 	w.case_script = case_script
 	w.scripted = scripted.duplicate(true)
 	w.storyteller_setting = storyteller_setting
+	w.good_lies = good_lies
 	w.setup(seed_in, npc_count, func(_world): _attach_workshop_world())
 	RoleDef.script_secrets = w.case_script.secrets.duplicate() if w.case_script != null else []
 	CardModel.homes = {}

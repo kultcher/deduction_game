@@ -994,7 +994,7 @@ func title(id: String) -> String:
 	if node.kind == "whereabouts":
 		return "Whereabouts · " + LocationSolver.label(view, node.get("question", {}))
 	if node.kind == "trace_chain":
-		var n_cnt: int = node.get("trace_ids", []).size()
+		var n_cnt: int = node.get("selected_by_night", {}).keys().filter(func(k): return str(k) != TraceSolver.MARK).size()
 		return "Trace Chain (%d night%s)" % [n_cnt, "" if n_cnt == 1 else "s"]
 	var card = Solver.card_by_id(view, node.card)
 	if card.has("relay_source"):
