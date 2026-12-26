@@ -167,7 +167,7 @@ func _heard() -> void:
 	# As far as each believes the player: someone who hardly does is hardly moved.
 	check(ears.size() >= 3 and range(ears.size()).all(func(i): return (fell[i] > 0.005 and fell[i] < 0.12) if i % 2 == 0 else absf(fell[i]) < 0.005) and fell.max() > 0.08, "wrong picks undo what the case did to each listener, and no more (%s)" % [fell.map(func(x): return snappedf(x, 0.01))])
 	for n in ears:
-		Picks.retract(g, n, poor)
+		GP.workshop_retract(g, poor, n.id)
 		Mind.refresh_beliefs(w, n, "")
 
 	# With new evidence, heard by the town as in play.
@@ -211,7 +211,7 @@ func _heard() -> void:
 				Picks.heard(g, living, g.board[num - 1], gains)
 				took[x[0]] = took.get(x[0], []) + [(Time.get_ticks_usec() - t0) / 1000]
 				for n in living:
-					Picks.retract(g, n, num)
+					GP.workshop_retract(g, num, n.id)
 					Mind.refresh_beliefs(w, _mind(n), "")
 		middle = took.values().map(func(ms): ms.sort(); return ms[1])
 		if middle.max() < 1.5 * middle.min():

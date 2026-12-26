@@ -499,7 +499,7 @@ Most on-card answers are the player's theory, not evidence:
 **Being right about them counts, since Dec 25** (Michael; `game/card_picks.gd`, [card_choices.md](design/card_choices.md)). When a case is put to the town,
 its picks are scored against the truth, and a good score pushes every listener's acting suspicion of its subject the way the case argues, by up to 0.5 in log-odds. A poor score takes back some of what the case did, and a blank answer does nothing.
 A pick taken out of the case takes what it earned or cost with it (Dec 26). Wrong picks undo only what the case still does to each listener: ground lost to a revision
-that argues the other way, to one shown in private, or by taking the case back no longer counts. Who was a Minion goes by the time the reading tells of, so a Scion counts until it rises. It lands after the replies, isn't evidence, and touches neither the judge nor the badge. Lying, Mistaken and Delusional calls are scored too. Why someone was out,
+that argues the other way, to one shown in private, or by taking the case back no longer counts. Ground won in private does, so showing someone a case there first doesn't spare it. Who was a Minion goes by the time the reading tells of, so a Scion counts until it rises. It lands after the replies, isn't evidence, and touches neither the judge nor the badge. Lying, Mistaken and Delusional calls are scored too. Why someone was out,
 a Lamplighter's walkers and a Psychologist's false statement aren't.
 
 Otherwise these affect `CaseEval._theory_fit`, validation, the case signature, and whether the
@@ -835,6 +835,8 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
 
 ## Change log
 
+- **2026-12-26 (a private showing doesn't spare a wrong card pick; the stand-in review of #1493):** Someone shown a case in private first wasn't moved again at the meeting, so its
+  wrong picks cost nothing with them. → What a case did to a listener counts wherever they heard it. `test_card_picks_kept`.
 - **2026-12-26 (what a wrong card pick can undo; #1493, the stand-in review of #1489):** A wrong pick could undo more than its case still did to a listener, after a revision
   that argued the other way or was shown in private, or once the case was taken back. → Each of those now counts, in one running total for each listener. `test_card_picks_kept`.
 - **2026-12-26 (a removed card pick loses its bonus; Astra's review of #1477):** A case revised with no new evidence kept its whole score, so a card taken out left its

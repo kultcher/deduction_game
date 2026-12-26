@@ -64,7 +64,8 @@ is to be evil.
 - A card heard again beside new evidence is judged again with it, and that later judgement is the one a revision keeps.
 - A case filed anew with any of an earlier one's picks takes the place of what that one earned or cost, as a revision would, with new evidence or without, so a pick is
   never felt twice.
-- A wrong pick undoes no more than the case has left: if a revision gives ground, there's less to undo.
+- A wrong pick undoes no more than the case has left: if a revision gives ground, there's less to undo. That counts all the case has done to a listener, in public or in
+  private, and what another case for the same claim did with any of the same cards. Otherwise showing it to someone in private first would take away the risk and leave the reward.
 
 ## What counts as wrong
 

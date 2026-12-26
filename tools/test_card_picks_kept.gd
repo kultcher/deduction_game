@@ -36,7 +36,8 @@ func _run() -> void:
 	_limit("evil")
 	_limit("good")
 	_limit("minion")
-	_taken_back()
+	await _taken_back()
+	await _private_first()
 	_renamed()
 	await _told_again()
 	_risen_truth()
@@ -212,18 +213,40 @@ func _taken_back() -> void:
 	var n = g.w.living_good().filter(func(x): return x.id != "agnes")[0]
 	var a: int = _file(g, "agnes", [id], {id: {"mode": "lying"}})
 	_strong(g, a, -0.9)
-	Picks.heard(g, [n], g.board[a - 1], {n.id: [0.2, 0.6]})
-	var had: float = g.pick_scores[a].gained[n.id]
-	GP.workshop_retract(g, a, n.id)
+	await GP.hear_town(g, [n], g.board[a - 1], Tuning.Workshop.VENUE_MULTS.meeting, "meeting")
+	g.case_moved[a][n.id][0] = 1.79  # injected: it had moved them a long way
 	var b: int = _file(g, "agnes", [id], {id: {"mode": "lying"}})
-	Picks.heard(g, [n], g.board[b - 1], {n.id: [0.2, 0.21]})
-	check(had > 1.7 and g.pick_scores[b].gained[n.id] < 0.07, "a case taken back leaves nothing for a later one to undo (%.2f, then %.2f)" % [had, g.pick_scores[b].gained[n.id]])
-	# Shown a weaker revision in private, they've lost that ground too.
-	Picks.heard(g, [n], g.board[a - 1], {n.id: [0.2, 0.6]})
-	var c: int = _file(g, "agnes", [id], {}, a)
-	Mind.refresh_beliefs(g.w, n, "")
-	Picks.revised_in_private(g, n, g.board[c - 1], 1.0 / (1.0 + exp(-1.0 - Picks._log_odds(Mind.susp(n, "agnes")))))
-	check(is_equal_approx(g.pick_scores[a].gained[n.id], had - 1.0), "and ground lost in private counts too")
+	check(is_equal_approx(Picks.moved_so_far(g, b, n.id), 1.79), "a second case on the same card goes on from what the first did")
+	await GP.hear_town(g, [n], g.board[b - 1], Tuning.Workshop.VENUE_MULTS.meeting, "meeting")
+	check(GP.workshop_withdraw_public(g, a) == "" and not g.case_moved[a].has(n.id), "the first is taken back in public, and no longer counts")
+	check(Picks.moved_so_far(g, b, n.id) <= 1.79, "nor does ground the second one lost with it")
+	check(GP.workshop_withdraw_public(g, b) == "" and Picks.moved_so_far(g, _file(g, "agnes", [id], {}), n.id) == 0.0, "with both taken back, nothing is left for a later one to undo")
+
+## Shown to someone in private first, a poor case costs them what it would have (stand-in review of #1493).
+func _private_first() -> void:
+	for how in ["shown first", "shown blank first, then filed anew", "shown blank first, then revised"]:
+		var got: Array = []
+		for private in [false, true]:
+			var g = _town("day2")
+			for x in g.w.living_good():
+				Mind.refresh_beliefs(g.w, x, "")
+			var id: String = _card(Live.view(g), "agnes", "surveyor")
+			var who: String = "jory"
+			var n = g.w.by_id.lian
+			var number: int = 0
+			if private:
+				number = _file(g, who, [id], {} if how != "shown first" else {id: {"mode": "lying"}})
+				g.state = "talk"
+				g.talk_with = n
+				g.questions_left = 3
+				g.command("convince %d" % number)
+				g.command("bye")
+			if number == 0 or how != "shown first":
+				number = _file(g, who, [id], {id: {"mode": "lying"}}, number if how.ends_with("revised") else 0)
+			_strong(g, number, -0.9)
+			await GP.hear_town(g, [n], g.board[number - 1], Tuning.Workshop.VENUE_MULTS.meeting, "meeting")
+			got.append(n.case_merit.get(who, []).reduce(func(t, m): return t + float(m.push), 0.0))
+		check(absf(got[0]) > 0.2 and absf(got[0] - got[1]) < 0.3 * absf(got[0]), "%s in private, a poor case costs what it would have (%.2f, against %.2f)" % [how, got[1], got[0]])
 
 ## A reading's id changes when its source comes out; the pick on it is still the same one (finding 7).
 func _renamed() -> void:

@@ -164,8 +164,7 @@ static func workshop_retract(g, number: int, listener_id: String) -> void:
 		# goes through the private helper; external withdrawal waits its turn.
 		return
 	if g.w.by_id.has(listener_id):
-		preload("res://game/card_picks.gd").retract(g, g.w.by_id[listener_id], number)
-	_workshop_retract(g, number, listener_id)
+		preload("res://game/card_picks.gd").taken_back(g, g.w.by_id[listener_id], [number], func(): _workshop_retract(g, number, listener_id))
 
 
 ## `clear_now`: the case was replaced by a revision backed by new evidence, so the claims it
@@ -405,13 +404,13 @@ static func workshop_withdraw_public(g, number: int) -> String:
 	var heard: Array = []
 	for real in g.w.npcs:
 		var mind = real.shadow if real.is_evil() and real.shadow != null else real
-		for ver in versions:
-			if _heard_version(real, mind, ver):
-				_keep_receipts(g, mind, ver)
-				preload("res://game/card_picks.gd").retract(g, real, ver)
-				_workshop_retract(g, ver, real.id, false)
-				if not (real.id in heard):
-					heard.append(real.id)
+		var holds: Array = versions.filter(func(ver): return _heard_version(real, mind, ver))
+		if not holds.is_empty():
+			heard.append(real.id)
+			preload("res://game/card_picks.gd").taken_back(g, real, holds, func():
+				for ver in holds:
+					_keep_receipts(g, mind, ver)
+					_workshop_retract(g, ver, real.id, false))
 		real.player_cases = real.player_cases.filter(func(c): return not (int(c.get("card", {}).get("n", 0)) in versions))
 	g.w.dlog.add("deduction_withdrawn", "player", str(card.get("conclusion", {}).get("a", "")), {"card": number, "heard": heard, "day": g.w.day},
 		"The Demonologist took back case #%d in public." % number)
