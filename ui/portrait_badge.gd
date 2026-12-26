@@ -5,6 +5,7 @@ extends Control
 const C = preload("res://sim/content.gd")
 const UITheme = preload("res://ui/theme.gd")
 ## Normalized face center (x, y), then square crop width in source-image widths.
+const StandIn = preload("res://ui/stand_in.gd")
 const FACE_FRAMES = {
 	"hollis": Vector3(0.46, 0.35, 1.12),
 	"odette": Vector3(0.52, 0.43, 1.15),
@@ -53,6 +54,11 @@ void fragment() {
 	add_child(ring)
 	resized.connect(_layout)
 
+## Where the face is in `id`'s portrait: [centre across, centre down, width], as shares of it.
+static func face_frame(id: String, art: Vector2) -> Vector3:
+	var usual := Vector3(0.5, art.x * 0.58 / art.y, 1.08)
+	return usual if StandIn.needed() else FACE_FRAMES.get(id, usual)
+
 func show_person(id: String, alive: bool) -> void:
 	if id == _id and alive == _alive:
 		return
@@ -61,7 +67,7 @@ func show_person(id: String, alive: bool) -> void:
 	photo.texture = UITheme.tex("art/portraits/" + id, 0.5)
 	if photo.texture != null:
 		var dimensions = photo.texture.get_size()
-		var frame: Vector3 = FACE_FRAMES.get(id, Vector3(0.5, dimensions.x * 0.58 / dimensions.y, 1.08))
+		var frame: Vector3 = face_frame(id, dimensions)
 		var span = Vector2(dimensions.x, dimensions.x) * frame.z / dimensions
 		var origin = Vector2(frame.x, frame.y) - span / 2
 		photo.material.set_shader_parameter("crop", Vector4(origin.x, origin.y, span.x, span.y))

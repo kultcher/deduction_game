@@ -34,6 +34,11 @@ static func tooltip(g, n) -> String:
 	return "\n".join(PackedStringArray(parts))
 
 
+## "Ba" for the bakery; "Ta" for the Drowned Lamb tavern and "We" for the town well.
+static func short_name(loc: String) -> String:
+	return C.loc_name(loc).get_slice(" ", C.loc_name(loc).get_slice_count(" ") - 1).left(2).capitalize()
+
+
 ## Draws the slots left to right from `origin`, each `side` square, onto `ci` (call from
 ## its _draw). Unknown slots are a faint ring with a "?".
 static func draw_slots(ci: CanvasItem, font: Font, origin: Vector2, side: float, gap: float, slot_list: Array, ink: Color, dim: bool = false) -> float:
@@ -50,6 +55,9 @@ static func draw_slots(ci: CanvasItem, font: Font, origin: Vector2, side: float,
 			var c: Vector2 = r.get_center()
 			var rad: float = side * 0.42
 			ci.draw_arc(c, rad, 0.0, TAU, 24, Color(ink, 0.45), maxf(1.0, side / 18.0))
-			ci.draw_string(font, Vector2(r.position.x, c.y + side * 0.2), "?", HORIZONTAL_ALIGNMENT_CENTER, side, int(side * 0.6), Color(ink, 0.6))
+			if s.known:   # a build without the art: the place's first two letters; its name is on the tooltip
+				ci.draw_string(font, Vector2(r.position.x, c.y + side * 0.2), short_name(s.loc), HORIZONTAL_ALIGNMENT_CENTER, side, int(side * 0.56), ink)
+			else:
+				ci.draw_string(font, Vector2(r.position.x, c.y + side * 0.2), "?", HORIZONTAL_ALIGNMENT_CENTER, side, int(side * 0.6), Color(ink, 0.6))
 		x += side + gap
 	return x - origin.x - gap
