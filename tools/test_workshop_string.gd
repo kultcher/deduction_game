@@ -1,0 +1,101 @@
+## The Workshop's links as string and tacks (Michael, Dec 26; ui/workshop_string.gd): a link made by hand lands with a
+## tack and settles, links that appear by themselves are simply there, and nothing runs while the board is at rest.
+extends SceneTree
+
+const Session = preload("res://workshop/session.gd")
+const Model = preload("res://workshop/canvas_model.gd")
+const CanvasView = preload("res://ui/workshop_canvas_view.gd")
+const WorkshopString = preload("res://ui/workshop_string.gd")
+const GameSettings = preload("res://ui/game_settings.gd")
+
+var _checks := 0
+var _fails := 0
+var _landed := 0
+
+func _check(cond: bool, msg: String) -> void:
+	_checks += 1
+	if not cond:
+		_fails += 1
+		print("FAIL: " + msg)
+
+func _init() -> void:
+	call_deferred("_run")
+
+func _run() -> void:
+	GameSettings._test_settings_path = "user://test_workshop_string.cfg"
+	GameSettings.set_reduced_motion(false)
+	var model = Model.new(Session.new(692).scenario.public_view)
+	model.mockup()   # the Workshop's own example case
+	var view = CanvasView.new()
+	view.size = Vector2(1400, 900)
+	view.model = model
+	root.add_child(view)
+	await process_frame
+	await process_frame
+	var strings = view.strings
+	_check(model.links.size() >= 6 and strings.labels.size() == model.links.size(), "every link has its string (%d)" % model.links.size())
+	_check(not strings.is_processing() and strings._landing.is_empty(), "a case that's opened is at rest: no tack lands by itself")
+
+	# Hangs between its tacks, below the straight line, and keeps clear of the card it leaves.
+	var e: Array = strings.ends(Rect2(0, 500, 300, 200), Rect2(600, 0, 300, 200))
+	var pts: PackedVector2Array = strings.hang(e[0], e[1], Vector2(0, strings.sag(e[0], e[1])))
+	_check(pts[0] == e[0] and pts[-1] == e[1], "the string runs from tack to tack")
+	_check(pts[pts.size() / 2].y > (e[0].y + e[1].y) / 2.0, "it sags")
+	_check(e[0].x > 150.0 and e[1].x < 750.0, "tacks slide toward the card they lead to")
+	var side: Array = strings.ends(Rect2(0, 0, 300, 200), Rect2(500, 40, 300, 200))
+	_check(side[0].y == side[1].y and side[0].x < side[1].x, "neighbours are strung side to side")
+
+	# A link made by hand, whichever way round it's stored.
+	var edge: Dictionary = model.links[0]
+	for pair in [[edge.from, edge.to, 1], [edge.to, edge.from, 0]]:
+		_landed = 0
+		strings.tack(pair[0], pair[1], func(): _landed += 1)
+		var key: String = edge.from + ">" + edge.to
+		_check(strings._landing.has(key) and strings._let_go_end(key) == pair[2], "the end let go of is the one that flies home")
+		_check(strings.is_processing() and _landed == 0, "the sound waits for the tack")
+		strings._process(WorkshopString.DROP + 0.01)
+		_check(_landed == 1, "and comes as it goes in")
+		strings._process(WorkshopString.SETTLE + 0.01)
+		_check(_landed == 1 and not strings.is_processing(), "once, and then the board is still")
+	# Two in quick succession each have their own.
+	_landed = 0
+	var second: Dictionary = model.links[1]
+	strings.tack(edge.from, edge.to, func(): _landed += 1)
+	strings._process(0.05)
+	strings.tack(second.from, second.to, func(): _landed += 1)
+	strings._process(WorkshopString.DROP)
+	strings._process(WorkshopString.DROP)
+	_check(_landed == 2, "two quick links make two sounds, not three (%d)" % _landed)
+	# Another tab's board starts at rest.
+	var other = Model.new(Session.new(692).scenario.public_view)
+	other.mockup()
+	view.model = other
+	view.queue_redraw()
+	await process_frame
+	await process_frame
+	_check(strings._landing.is_empty() and not strings.is_processing(), "switching boards stops the landing")
+
+	# The string in hand.
+	view.linking = other.links[0].from
+	view.queue_redraw()
+	await process_frame
+	await process_frame
+	_check(strings.is_processing(), "the string in hand swings")
+	view.linking = ""
+	view.queue_redraw()
+	await process_frame
+	await process_frame
+	_check(not strings.is_processing(), "and stops when it's let go")
+	GameSettings.set_reduced_motion(true)
+	_landed = 0
+	strings.tack(other.links[0].from, other.links[0].to, func(): _landed += 1)
+	view.linking = other.links[0].from
+	view.queue_redraw()
+	await process_frame
+	await process_frame
+	_check(_landed == 1 and strings._landing.is_empty() and not strings.is_processing(), "reduced motion: the link is simply there, with its sound, and nothing runs")
+	DirAccess.remove_absolute("user://test_workshop_string.cfg")
+	GameSettings._test_settings_path = ""
+	view.queue_free()
+	print("%d checks, %d failed" % [_checks, _fails])
+	quit(1 if _fails > 0 else 0)

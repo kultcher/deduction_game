@@ -39,7 +39,8 @@ var _landing := {}                # "from>to" -> seconds since the tack was let 
 var _from := {}                   # "from>to" -> where the cursor let go
 var _was_linking := ""
 var labels: Array = []            # where the canvas writes each link's words
-signal landed
+var _on_land := {}                # "from>to" -> what to do as its tack goes in (the sound)
+var _model                        # whose links are landing: another tab's board starts at rest
 
 func setup(canvas: Control) -> void:
 	view = canvas
@@ -63,8 +64,10 @@ func _notification(what: int) -> void:
 			if ci.is_valid():
 				RenderingServer.free_rid(ci)
 
-static func _still() -> bool:
-	return preload("res://ui/game_settings.gd").reduced_motion()
+## Reduced motion, read from the settings file once for each link, not on every movement of the mouse.
+var _still := false
+func _read_still() -> void:
+	_still = preload("res://ui/game_settings.gd").reduced_motion()
 
 static func dye(kind: String) -> Color:
 	return DYES.get(kind, DYES[""])
@@ -302,15 +305,20 @@ func _stamp(tex: Texture2D, at: Vector2, r: float, color: Color) -> void:
 
 ## The canvas says a link is being drawn, or has stopped being.
 func refresh() -> void:
+	if not _landing.is_empty() and _model != view.model:   # another tab, or an undo: its strings are at rest
+		_landing.clear()
+		_from.clear()
+		_on_land.clear()
 	if view.linking != _was_linking:
 		_was_linking = view.linking
+		_read_still()
 		if view.linking != "" and view.hit.has(view.linking):
 			_held_at = view.get_local_mouse_position()
 			_speed = Vector2.ZERO
 			_loose = _rest()
-	if view.linking != "" and _still():
+	if view.linking != "" and _still:
 		_loose = _rest()
-	set_process(not _landing.is_empty() or (view.linking != "" and not _still()))
+	set_process(not _landing.is_empty() or (view.linking != "" and not _still))
 
 ## The held string has some slack: it hangs lower the nearer the cursor is.
 func _rest() -> Vector2:
@@ -318,19 +326,23 @@ func _rest() -> Vector2:
 	return Vector2(0, (16.0 + 62.0 * exp(-gap / (300.0 * view.zoom))) * view.zoom + gap * 0.07)
 
 ## The link just made between two cards, let go at the cursor: its tack flies home and the string settles.
-func tack(first: String, second: String) -> void:
+## `on_land` is called as the tack goes in, or at once when there's nothing to wait for.
+func tack(first: String, second: String, on_land := Callable()) -> void:
+	_read_still()
 	for edge in view.model.links:
 		if [edge.from, edge.to] == [first, second] or [edge.from, edge.to] == [second, first]:
-			if _still():
-				landed.emit()
-				return
+			if _still:
+				break
 			var key: String = edge.from + ">" + edge.to
 			_landing[key] = 0.0
+			_on_land[key] = on_land
+			_model = view.model
 			_from[key] = view.get_local_mouse_position()
 			_from[key + "#end"] = 1 if edge.to == second else 0
 			set_process(true)
 			return
-	landed.emit()   # two cards merged into one: no string to pin
+	if on_land.is_valid():   # reduced motion, or two cards merged into one with no string to pin
+		on_land.call()
 
 func _process(delta: float) -> void:
 	if view.linking != "" and view.hit.has(view.linking):
@@ -347,7 +359,9 @@ func _process(delta: float) -> void:
 		var before: float = _landing[key]
 		_landing[key] = before + delta
 		if before < DROP and _landing[key] >= DROP:
-			landed.emit()
+			if _on_land.get(key, Callable()).is_valid():
+				_on_land[key].call()
+			_on_land.erase(key)
 		if _landing[key] > DROP + SETTLE:
 			_landing.erase(key)
 			_from.erase(key)
