@@ -28,7 +28,7 @@ Where the deal can't fill the kinds, the nearest set is dealt, and the log says 
 ## Small calls made on Michael's behalf
 
 - A set without its required kinds is drawn again, up to 200 times, from a random stream of its own, so the seating and the Burden stay as they'd have been.
-- The Sexton isn't a night walker, and the Coroner and Gravedigger aren't ongoing info, as they wait on a death or a hanging.
+- The Sexton isn't a night walker, and the Executor and Gravedigger aren't ongoing info, as they wait on a death or a hanging.
 
 ## Measured
 
