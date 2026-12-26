@@ -294,6 +294,9 @@ func _supports_index() -> void:
 	var ded_id: String = str(Live.Evidence.normalize_card(g.board[s_ded - 1]).id)
 	var s_first: int = GameBoard.add_card(g, {"kind": "claim", "source": goods[1].id, "subject": [goods[1].id], "role": "clerk", "day": 1, "phase": 1, "text": "First clerk claim"})
 	var first_id: String = str(Live.Evidence.normalize_card(g.board[s_first - 1]).id)
+	# Deliberately synthetic (real play and GameBoard.add_card cannot produce a duplicate receipt
+	# or assign another claim's canonical id as an alias): these are the only way to test which
+	# match wins first-match board-order precedence in WorkshopCanvas.supports().
 	var dup_card: Dictionary = g.board[s_first - 1].duplicate(true)
 	var s_dup: int = g.board.size() + 1
 	dup_card["n"] = s_dup
