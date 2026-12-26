@@ -349,6 +349,9 @@ rather than particular gifts. Every role and secret has an icon
   screen's dynamic mode, and every balance sweep) are built at random from the ready
   roster, seeded by the case seed. They deal one demon type; a script with several kinds has
   to be built in the editor.
+- **Lesser Evils** (`ScriptDef.starter_script`; Michael, Dec 26) is for a player's first cases after the tutorial, with seven people only: ten town roles
+  (Archivist, Clerk, Gravedigger, Lamplighter, Magistrate, Night Watch, Rumormonger, Seer, Surveyor, Warden), the Poisoner and Revenant, the Marked and Ill-Omened burdens, and the
+  ordinary Demon. A script can name the town sizes it's for (`town_sizes`), and it can't be dealt at another.
 - **Experimental roles** (Michael, Dec 26): the Confessor, Augur, Gainsayer, Wakeman and Diviner, and the Coroner once it replaces the Executor; the Maniac; the Breathstealer, Vindictus and Hexer. The
   Usual Sinners has none of them. A Dynamic script has them only where "Allow Experimental?" is ticked, for the Townsfolk, the Minions or the Demons
   (`ScriptBuilder.dynamic`'s `experimental`). A tick lets them be drawn at the same odds as anyone else; it doesn't promise one. With Demons ticked, the script lists one of the

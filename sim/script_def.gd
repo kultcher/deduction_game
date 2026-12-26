@@ -21,8 +21,8 @@ const DEFAULT_TOWN = ["archivist", "clerk", "dowser", "gravedigger", "lamplighte
 ## Burdens (Michael, Nov 20-22; docs/design/burdens.md): Delusional (hidden), Marked,
 ## Unrequited and Ill-Omened (known); the Lovers and Sleepwalker 1.0 are retired.
 const DEFAULT_SECRETS = ["delusional", "marked", "unrequited", "ill_omened"]
-## The script for a player's first cases after the tutorial, for seven people only (Michael, Dec 26). Its name is a placeholder until he picks one.
-const STARTER_NAME = "Starter script"
+## The script for a player's first cases after the tutorial, for seven people only (Michael, Dec 26; the name is his too).
+const STARTER_NAME = "Lesser Evils"
 const STARTER_TOWN = ["archivist", "clerk", "gravedigger", "lamplighter", "magistrate", "nightwatch", "rumormonger", "seer", "surveyor", "warden"]
 const STARTER_MINIONS = ["poisoner", "revenant"]
 const STARTER_SECRETS = ["marked", "ill_omened"]
