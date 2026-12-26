@@ -170,7 +170,8 @@ when someone else claims it, four or fewer are left, or they hold a reading the 
   a new reading or because four were left, and 6 were never taken back.
 - **The liars:** 7 were hanged, 10 were killed by the Demon and 2 survived. Played again with the switch off, the same 17 deals had the same winner every time, and 7 of the 19 were hanged.
 - **What a changed claim says:** good people changed theirs 13 times and evil 18.
-- **To watch:** whether the lie is too often the Martyr (15 of 19), and these rates again once evil's new bluff rules (#1486) are in.
+- **The gift is now drawn at random** from those that fit (Michael, Dec 26). In those games it was always the first that did, so nearly always the Martyr.
+- **To watch:** these rates again once evil's new bluff rules (#1486) are in.
 
 **A claimed Martyr has a job.** When someone good is about to hang, the town may ask why the Martyr doesn't step in. That's a fair way for the
 player to catch the lie.

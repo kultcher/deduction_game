@@ -78,7 +78,7 @@ func _town(on: bool) -> void:
 	Mind.hear_claim(w, f.friend, f.s.id, "seer", 0.6, "relayed")
 	w.phase = C.EVENING
 	# Placed: it won't name its gift, and dares to lie.
-	w.decision_draw_override = func(_d, _p, _who, topic, _t, _e, _draw, _n): return 0.0 if topic == "safety_lie" else 0.999
+	w.decision_draw_override = func(_d, _p, _who, topic, _t, _e, _draw, _n): return 0.0 if topic == "safety_lie" else (0 if topic == "safety_lie_as" else 0.999)
 	Podium.press_role(w, f.s, true)
 	w.decision_draw_override = Callable()
 	check(f.s.claim_public and f.s.claimed_role == "martyr", "it claims the Martyr before the town")

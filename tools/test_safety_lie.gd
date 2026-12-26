@@ -46,7 +46,7 @@ func _deal(on: bool = true, bold: bool = true) -> Dictionary:
 	w.phase = C.EVENING
 	w.meeting = {"nominated": [f.s.id], "accusations": [], "block": ""}
 	# Drawn: it won't name its gift or hint, and it does or doesn't dare to lie.
-	w.decision_draw_override = func(_d, _p, _who, topic, _t, _e, _draw, _n): return (0.0 if bold else 0.999) if topic == "safety_lie" else 0.999
+	w.decision_draw_override = func(_d, _p, _who, topic, _t, _e, _draw, _n): return (0.0 if bold else 0.999) if topic == "safety_lie" else (0 if topic == "safety_lie_as" else 0.999)
 	f["out"] = Podium.press_role(w, f.s, true)
 	return f
 
@@ -124,7 +124,7 @@ func _run() -> void:
 	# In its own defence, with nobody pressing it.
 	for on in [false, true]:
 		var o: Dictionary = _deal(on, false)
-		o.g.w.decision_draw_override = func(_d, _p, _who, topic, _t, _e, _draw, _n): return 0.0 if topic == "safety_lie" else 0.999
+		o.g.w.decision_draw_override = func(_d, _p, _who, topic, _t, _e, _draw, _n): return 0.0 if topic == "safety_lie" else (0 if topic == "safety_lie_as" else 0.999)
 		var said: Dictionary = Mind.defend_self(o.g.w, o.s, o.g.w.living().filter(func(n): return n != o.s)[0].id)
 		check(said.facts.any(func(x): return x.kind == "claim" and x.role == "martyr") == on, "defending itself with its gift kept back, it %s" % ("may lie too" if on else "never lies with the switch off"))
 	# Before the vote. Given: who has spoken, for and against.
@@ -148,15 +148,15 @@ func _run() -> void:
 	check(_wants(q) == "few_left", "or with four left alive")
 	_instead_of_its_gift()
 
-## About to name its gift at the podium: the draw to claim comes up, and so does the draw to lie. `change`: made here before it's pressed.
-func _naming(on: bool, change: Callable = Callable()) -> Dictionary:
+## About to name its gift at the podium: the draw to claim comes up, and so does the draw to lie. `change`: made here before it's pressed. `which`: of the gifts that fit, the one drawn.
+func _naming(on: bool, change: Callable = Callable(), which: int = 0) -> Dictionary:
 	var f: Dictionary = _deal(false)   # nothing said yet: with the switch off and every draw against it, it held back
 	var w = f.g.w
 	w.good_lies = on
 	f.s.info_log = f.s.info_log.filter(func(e): return e.get("shared", false))   # no reading the town would want: that comes first, below
 	if change.is_valid():
 		change.call(w, f.s)
-	w.decision_draw_override = func(_d, _p, _who, topic, _t, _e, draw, _n): return 0.0 if topic in ["podium_claim", "safety_lie"] else draw
+	w.decision_draw_override = func(_d, _p, _who, topic, _t, _e, draw, _n): return 0.0 if topic in ["podium_claim", "safety_lie"] else (which if topic == "safety_lie_as" else draw)
 	Podium.press_role(w, f.s, true)
 	return f
 
@@ -166,13 +166,15 @@ func _instead_of_its_gift() -> void:
 	var f: Dictionary = _naming(true)
 	check(f.s.claimed_role == "martyr" and Lie.standing(f.s) == "martyr", "with it on, it may name the Martyr instead")
 	check(f.g.w.dlog.entries.any(func(e): return e.type == "safety_lie" and e.actor == f.s.id and e.data.instead_of == "naming its gift"), "and the log says what it lied in place of")
+	var second: String = str(_naming(true, Callable(), 1).s.claimed_role)
+	check(second in Lie.MODEST and second != "martyr", "or another that fits, as it's drawn (the %s)" % C.role_name(second))
 	# Its confidence is the chance: one draw, and two people who differ only in that.
 	for bold in [0.8, 0.2]:
 		var again: Dictionary = _deal(false)
 		again.g.w.good_lies = true
 		again.s.info_log = []
 		again.s.traits["confidence"] = bold
-		again.g.w.decision_draw_override = func(_d, _p, _who, topic, _t, _e, _draw, _n): return 0.0 if topic == "podium_claim" else 0.5
+		again.g.w.decision_draw_override = func(_d, _p, _who, topic, _t, _e, _draw, _n): return 0.0 if topic == "podium_claim" else (0 if topic == "safety_lie_as" else 0.5)
 		Podium.press_role(again.g.w, again.s, true)
 		check((again.s.claimed_role == "martyr") == (bold > 0.5), "on the same draw, someone %s" % ("bold lies" if bold > 0.5 else "timid tells the truth"))
 	# When the truth is wanted now. Each reason is made here.

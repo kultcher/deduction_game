@@ -8,7 +8,7 @@ extends RefCounted
 const C = preload("res://sim/content.gd")
 const Gifts = preload("res://sim/gifts.gd")
 
-## Gifts the Demon has little reason to kill for, with nothing to report, the best first (good_lies.md, section 6).
+## Gifts the Demon has little reason to kill for, with nothing to report (good_lies.md, section 6).
 const MODEST: Array = ["martyr", "sexton", "veteran"]
 
 static func _back(): return load("res://sim/take_back.gd")
@@ -55,9 +55,9 @@ static func choose(w, d, share: float = 1.0, over: String = "holding back") -> S
 	var out: Array = _back().seen_out(w, d).keys()
 	var fits: Array = MODEST.filter(func(r): return r in w.case_script.town and _rivals(w, d, r).is_empty() \
 		and out.all(func(nd): return _back().would_cover(w, d, r, nd)))
-	if fits.is_empty() or not w.decision_roll(d, "safety_lie", clampf(float(d.traits.get("confidence", 0.5)) * share, 0.0, 1.0), {"as": fits[0], "instead_of": over}):
+	if fits.is_empty() or not w.decision_roll(d, "safety_lie", clampf(float(d.traits.get("confidence", 0.5)) * share, 0.0, 1.0), {"fits": fits, "instead_of": over}):
 		return ""
-	return str(fits[0])
+	return str(w.decision_pick(d, "safety_lie_as", fits))   # any that fits: always the first made it nearly always the Martyr (Michael, Dec 26)
 
 ## `d` claims `role` before the town, in place of holding back or of naming its gift (`over`).
 static func tell(w, d, role: String, lines: Array, facts: Array, over: String = "holding back") -> void:
