@@ -15,6 +15,7 @@ const ScriptDef = preload("res://sim/script_def.gd")
 const Solver = preload("res://workshop/solver.gd")
 const CaseEval = preload("res://workshop/case_eval.gd")
 const WorkshopCaches = preload("res://workshop/caches.gd")
+const Seeds = preload("res://tools/fixture_seeds.gd")
 
 var checks = 0
 var fails = 0
@@ -384,27 +385,59 @@ func _init() -> void:
 	#     LiveActivity.cache, while keeping distinct `broken` values, distinct C# factor handles,
 	#     distinct compiled cases (case_eval_classes.gd:78-79 / connections.gd:711-712 untouched),
 	#     and matching cold evaluations in both orders.
-	var rpt_script = ScriptDef.default_script()
-	rpt_script.minions = ["maniac", "poisoner", "revenant", "changeling"]
-	var gm = Game.new()
-	gm.detailed_logging = false
-	gm.log_dir = "user://test_logs"
-	gm.new_case(5, 7, rpt_script)
-	gm.w.day = 3
-	var m_good: Array = gm.w.living_good()
-	var lst_a: Dictionary = {"id": m_good[0].id, "knowledge": {"self": m_good[0].id, "good": [m_good[0].id]}}
-	var lst_b: Dictionary = {"id": m_good[1].id, "knowledge": {"self": m_good[1].id, "good": [m_good[1].id]}}
-	var m_teller = m_good[2]
-	var m_target = gm.w.npcs.filter(func(n): return n.id != m_good[0].id and n.id != m_good[1].id and n.id != m_teller.id)[0]
+	#     Setup-only fixture search deals a real Sexton and a real Gravedigger on a Maniac script.
+	#     The two `report_error` values (0.05 vs 0.40) and night-2 timeline/cards are pinned on those
+	#     real holders' reports solely to isolate walk-cache sharing vs per-listener doubt without
+	#     depending on SourceDoubt heuristics producing the exact same two error numbers.
+	var rpt_script_fn := func():
+		var s = ScriptDef.default_script()
+		s.minions = ["maniac", "poisoner", "revenant", "changeling"]
+		s.forced = ["sexton", "gravedigger"]
+		return s
+	var found_mz: Dictionary = Seeds.search(2, func(g):
+		var sxt = null
+		var gd = null
+		for n in g.w.npcs:
+			if str(n.role) == "sexton" and n.alignment == "good":
+				sxt = n
+			elif str(n.role) == "gravedigger" and n.alignment == "good":
+				gd = n
+		if sxt == null or gd == null:
+			return {}
+		var others: Array = g.w.living_good().filter(func(n): return n.id != sxt.id and n.id != gd.id)
+		var m_rest: Array = g.w.npcs.filter(func(n): return n.id != sxt.id and n.id != gd.id)
+		if others.size() < 2 or m_rest.size() < 4:
+			return {}
+		var la = others[0]
+		var lb = others[1]
+		var pick_pool: Array = m_rest.filter(func(n): return n.id != la.id and n.id != lb.id)
+		if pick_pool.size() < 2:
+			return {}
+		return {"sxt": sxt, "gd": gd, "la": la, "lb": lb, "vic": pick_pool[0], "target": pick_pool[1]}
+		, 7, Seeds.SEEDS_FROM, 30, rpt_script_fn)
+	check(not found_mz.is_empty(), "found a real Maniac deal with both a good Sexton and a good Gravedigger")
+	if found_mz.is_empty():
+		print("Movement cache order: %d checks, %d failures" % [checks, fails])
+		quit(1 if fails > 0 else 0)
+		return
+	var gm = found_mz.g
+	var m_sxt = found_mz.sxt
+	var m_gd = found_mz.gd
+	var m_la = found_mz.la
+	var m_lb = found_mz.lb
+	var m_vic = found_mz.vic
+	var m_target = found_mz.target
+	var lst_a: Dictionary = {"id": m_la.id, "knowledge": {"self": m_la.id, "good": [m_la.id]}}
+	var lst_b: Dictionary = {"id": m_lb.id, "knowledge": {"self": m_lb.id, "good": [m_lb.id]}}
 	var m_view: Dictionary = Live.view(gm).duplicate(true)
-	m_view["script_minions"] = rpt_script.minions
+	m_view["script_minions"] = ["maniac", "poisoner", "revenant", "changeling"]
 	m_view["script_demons"] = ["demon"]
 	m_view["declared_demon_type"] = "walker"
 	m_view["world_options"] = {"modifiers": ["delusional", "marked", "ill_omened", "unrequited"], "roles": true, "identities": true, "bluffs": true}
-	var m_other_block: String = m_good[2].home_block
-	m_view["timeline"] = {"deaths": {m_good[2].id: 2}, "executions": {}, "events": [{"kind": "demon_death", "subjects": [m_good[2].id], "at": {"day": 2, "phase": "night"}}]}
-	var m_seen: Dictionary = {"id": "ms1", "fact_id": "ms1", "kind": "sighting", "source": m_good[0].id, "subject": m_target.id, "subjects": [m_target.id], "block": m_other_block, "night": 2, "observed_at": {"day": 2, "phase": "night"}, "reported_at": {"day": 3, "phase": "morning"}, "text": "ms1"}
-	var m_bell_a: Dictionary = {"id": "mb1", "fact_id": "mb1", "kind": "report", "role": "sexton", "source": m_teller.id, "night": 2, "observed_at": {"day": 2, "phase": "night"}, "reported_at": {"day": 3, "phase": "morning"}, "data": {"night": 2}, "report_error": 0.05, "text": "bell"}
+	var m_other_block: String = m_vic.home_block
+	m_view["timeline"] = {"deaths": {m_vic.id: 2}, "executions": {}, "events": [{"kind": "demon_death", "subjects": [m_vic.id], "at": {"day": 2, "phase": "night"}}]}
+	var m_seen: Dictionary = {"id": "ms1", "fact_id": "ms1", "kind": "sighting", "source": m_la.id, "subject": m_target.id, "subjects": [m_target.id], "block": m_other_block, "night": 2, "observed_at": {"day": 2, "phase": "night"}, "reported_at": {"day": 3, "phase": "morning"}, "text": "ms1"}
+	var m_bell_a: Dictionary = {"id": "mb1", "fact_id": "mb1", "kind": "report", "role": "sexton", "source": m_sxt.id, "night": 2, "observed_at": {"day": 2, "phase": "night"}, "reported_at": {"day": 3, "phase": "morning"}, "data": {"night": 2}, "report_error": 0.05, "text": "bell"}
 	var m_bell_b: Dictionary = m_bell_a.duplicate(true)
 	m_bell_b["report_error"] = 0.40
 	var m_towns: Array = Solver.universe(m_view)
@@ -455,7 +488,7 @@ func _init() -> void:
 	var rev_ok: bool = sa_w2 == sa_cold and sb_w2 == sb_cold
 	check(rev_ok, "reversed warm order (B then A) matches cold bell-doubt scores exactly")
 	# Gravedigger reading naming a Minion with two different report_error values.
-	var m_gd_a: Dictionary = {"id": "mg1", "fact_id": "mg1", "kind": "report", "role": "gravedigger", "source": m_teller.id, "night": 2, "observed_at": {"day": 2, "phase": "night"}, "reported_at": {"day": 3, "phase": "morning"}, "data": {"executed": m_target.id, "role": "maniac"}, "report_error": 0.05, "text": "gd"}
+	var m_gd_a: Dictionary = {"id": "mg1", "fact_id": "mg1", "kind": "report", "role": "gravedigger", "source": m_gd.id, "night": 2, "observed_at": {"day": 2, "phase": "night"}, "reported_at": {"day": 3, "phase": "morning"}, "data": {"executed": m_target.id, "role": "maniac"}, "report_error": 0.05, "text": "gd"}
 	var m_gd_b: Dictionary = m_gd_a.duplicate(true)
 	m_gd_b["report_error"] = 0.40
 	WorkshopCaches.clear_all()
