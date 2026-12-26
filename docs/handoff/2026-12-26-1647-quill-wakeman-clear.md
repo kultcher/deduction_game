@@ -27,3 +27,5 @@ play, and the old one and the other floors were worked out on the same nights. A
   hardly suspects anyone.
 - **Michael's open question** (clear a framed person before showing an unclaimed good walker) came up on none of 76 nights with someone seen at either accuser floor, and on 2 with the top three.
 - Not measured: games with a player, who gets people accused more often.
+
+- **Checked:** `test_wakeman` (28 checks), `test_wakeman_bluff`, `test_wakeman_judge`. Golden is identical to `baseline_3c93fda`.
