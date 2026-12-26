@@ -106,6 +106,10 @@ static func press_role(w, d, grounds: bool) -> Dictionary:
 		parts["cost_gift_keeps_giving"] *= Tuning.Meeting.PODIUM_ONGOING_GIFT_SCALE
 	var why: String = ("Evil cover: pressed at the podium, claim bluff %s?" % role) if d.is_evil() else ("Pressed at the podium: claim %s before the town?" % role)
 	if _mind().decide(w, d, "podium_claim", parts, why):
+		var instead: String = load("res://sim/safety_lie.gd").instead(w, d)   # "Good townsfolk may lie" (Michael, Dec 26)
+		if instead != "":
+			load("res://sim/safety_lie.gd").tell(w, d, instead, lines, facts, "naming its gift")
+			return {"lines": lines, "facts": facts, "outcome": "claim"}
 		if d.is_evil():
 			w.dlog.think(d.id, "lie", "Pressed before the town, claimed to be the %s, as cover." % C.role_name(role), {"bluff": role, "true_role": d.role})
 		MindMeeting._public_disclosure(w, d, lines, facts, true, true, true)

@@ -70,7 +70,12 @@ static func testimony_step(w, st: Dictionary) -> Dictionary:
 		if not change.is_empty():
 			TakeBack.take_back(w, n, change.now, change.why, lines, facts, change.how, change.rival)
 		elif not n.claim_public and _public_claim_decision(w, n) != "":
-			_public_disclosure(w, n, lines, facts)
+			# Under pressure, someone good may name a modest gift in place of its own ("Good townsfolk may lie"; Michael, Dec 26).
+			var lie: String = load("res://sim/safety_lie.gd").instead(w, n)
+			if lie != "":
+				load("res://sim/safety_lie.gd").tell(w, n, lie, lines, facts, "naming its gift")
+			else:
+				_public_disclosure(w, n, lines, facts)
 		elif n.claim_public:
 			_public_disclosure(w, n, lines, facts)  # already out: share any new readings
 		# A known burden (burdens prototype): a counter-claim, a "public" holder's first-meeting

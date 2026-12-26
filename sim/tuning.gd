@@ -752,6 +752,9 @@ class Social:
 	const TRUST_VOTED_AGAINST = 0.1
 	const TRUST_VOTED_FOR = 0.03
 	const TRUST_ACCUSED_ME = 0.1
+	## "Good townsfolk may lie": how often someone confident, pressed by the town and about to name a gift the Demon wants, names a modest one instead (Michael, Dec 26:
+	## a safety lie in about 1 game in 5 or 6). Times their confidence. SafetyLie.instead.
+	const SAFETY_LIE_INSTEAD = 1.0
 	## Lied about to its face, an NPC loses this share of its trust in the liar, scaled by how sure
 	## it is that it wasn't an honest slip (sim/lie_guilt.gd; Michael, Nov 30). TRUST_ACCUSED_ME
 	## stays the floor, so a likely honest slip still costs that much.
