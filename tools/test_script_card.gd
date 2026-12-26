@@ -8,7 +8,6 @@ const GameSettings = preload("res://ui/game_settings.gd")
 
 var _checks := 0
 var _fails := 0
-var _chosen := 0
 
 func _check(cond: bool, msg: String) -> void:
 	_checks += 1
@@ -22,7 +21,8 @@ func _init() -> void:
 func _run() -> void:
 	GameSettings._test_settings_path = "user://test_script_card.cfg"
 	GameSettings.set_reduced_motion(false)
-	var card = ScriptCard.make("The Usual Sinners", "Two sentences about it. They wrap inside the card.", Color("2fb39c"))
+	var card = ScriptCard.new()
+	card.setup("The Usual Sinners", "The classic case. A fixed script of fifteen gifts, four minions and one Demon, and the best place to start.", Color("2fb39c"))
 	card.size = Vector2(170, 260)
 	root.add_child(card)
 	await process_frame
@@ -31,9 +31,9 @@ func _run() -> void:
 	_check(not lift.visible and not lift.is_processing() and card.offset_transform_scale == Vector2.ONE, "at rest it lies flat, unlit, with nothing running")
 	var fs: int = card._name.get_theme_font_size("font_size")
 	_check(card._name.get_theme_font("font").get_string_size(card.title, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x <= 170 * 0.84 + 1.0, "a long name is made to fit")
-	card.chosen.connect(func(): _chosen += 1)
-	card.pressed.emit()
-	_check(_chosen == 1, "choosing it says so")
+	var words: Label = card._words
+	await process_frame
+	_check(words.position.y + words.get_combined_minimum_size().y < card.size.y, "and so are the words under it")
 
 	for way in ["pointer", "keyboard"]:
 		if way == "pointer":

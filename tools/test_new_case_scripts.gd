@@ -43,6 +43,18 @@ func _run() -> void:
 	check(ncs.select.cards.usual.has_focus(), "the keyboard starts on the script played last")
 	check(ncs.select.back_btn.text == "Back" and ncs.select.back_btn.visible, "with a way back to the title")
 
+	# However narrow the window, all four cards are on it (Limner, Dec 26: 1280x800 at 150% ran off both sides).
+	for wide in [853.0, 1280.0, 1920.0]:
+		var narrow = preload("res://ui/script_select.gd").new()
+		var frame := Control.new()
+		root.add_child(frame)
+		frame.size = Vector2(wide, wide * 0.6)
+		frame.add_child(narrow)
+		await _frames()
+		var row: Array = narrow.find_children("Card_*", "Button", true, false).map(func(c): return c.get_global_rect())
+		check(row.size() == 4 and row[0].position.x >= 0.0 and row[3].end.x <= wide, "the four cards fit a space %d wide (%d to %d)" % [wide, row[0].position.x, row[3].end.x])
+		frame.queue_free()
+
 	# The Usual Sinners' page: the shared fields only.
 	ncs.select.cards.usual.pressed.emit()
 	await _frames()
