@@ -41,21 +41,26 @@ static func _augment_joint_leave_one_out(
 							continue
 						var without_obs: Array = attended.filter(func(x): return str(x.get("id", "")) != str(obs.get("id", "")))
 						if LiveActivity._likelihood(view, without_obs, t_person, "good") > 1e-9:
+							# Its weight is what its own card moved, as in part B, not the listener's whole case against them (Beadle, Dec 26; #1486).
+							var own_obs: bool = str(obs.get("source", "")) == self_id
+							var moved: Variant = _card_drop(loo_ctx, view, reps, obs if own_obs else dcard, pid, p_idx, pr0, full_shift)
+							if moved == null or float(moved) < 0.08 or 0.45 * float(moved) * belief_scale < MIN_ITEM_CONTRIB:
+								continue
 							var obs_id: String = str(obs.get("id", ""))
 							var d_id: String = str(dcard.get("id", ""))
 							var d_blk: String = str(dcard.get("data", {}).get("block", dcard.get("block", "")))
 							var txt: String = "their claimed %s duty on %s contradicts who was actually seen there" % [C.role_name(str(dcard.get("role", ""))), C.block_name(d_blk) if d_blk in C.BLOCKS else "that block"]
 							_put_item(items_by_id, {
-								"card_id": obs_id if str(obs.get("source", "")) == self_id else d_id,
-								"card_kind": str(obs.get("kind", "sighting")) if str(obs.get("source", "")) == self_id else "report",
+								"card_id": obs_id if own_obs else d_id,
+								"card_kind": str(obs.get("kind", "sighting")) if own_obs else "report",
 								"channel": "joint_contradiction",
 								"source": str(obs.get("source", "")),
 								"relay_source": "",
 								"role": str(dcard.get("role", "")),
 								"night": d_night,
 								"block": d_blk,
-								"contrib": maxf(0.45 * full_shift * belief_scale, 0.25),
-								"strength": clampf(0.55 + 0.40 * full_shift, 0.65, 0.96),
+								"contrib": 0.45 * float(moved) * belief_scale,
+								"strength": _strength_from_shift(float(moved), 1.0, own_obs),
 								"why_own": txt,
 								"why_public": txt,
 								"joint": true,
@@ -102,24 +107,10 @@ static func _augment_joint_leave_one_out(
 		if csrc != self_id and found_own_joint:
 			break
 		var crole: String = str(cand.get("role", ""))
-		var cx_drop: Variant = _connections_drop(loo_ctx, cid, pid, pr0)
-		var drop: float
-		if cx_drop != null:
-			drop = float(cx_drop)
-		else:
-			var post_wo: PackedFloat64Array = _loo_post(loo_ctx, cand)
-			var pr_wo: Dictionary = _person_probs(view, reps, post_wo, p_idx)
-			if pr_wo.total <= 1e-18:
-				continue
-			var shift_wo: float = CaseEval.shift(pr0.evil, pr_wo.evil)
-			var with_shift: float = full_shift
-			if same_model_loo:
-				var base_id: String = LOO_NONE if _needs_fits_recheck(loo_ctx, cand) else LOO_FULL
-				var pr_all: Dictionary = _person_probs(view, reps, _loo_post(loo_ctx, {"id": base_id}), p_idx)
-				if pr_all.total <= 1e-18:
-					continue
-				with_shift = CaseEval.shift(pr0.evil, pr_all.evil)
-			drop = with_shift - shift_wo
+		var measured: Variant = _card_drop(loo_ctx, view, reps, cand, pid, p_idx, pr0, full_shift)
+		if measured == null:
+			continue
+		var drop: float = measured
 		if drop < 0.08:
 			continue
 		var joint_contrib: float = 0.45 * drop * belief_scale
@@ -186,6 +177,26 @@ static func _augment_joint_leave_one_out(
 ## _augment_joint_leave_one_out). Off, it is measured against the belief's own shift, as
 ## before Nov 17, for showing what the fix changes on a replay.
 static var same_model_loo: bool = true
+
+## How far removing `cand` lowers the listener's shift against `pid`, for the weight of a "taken together" reason: by the belief model itself, else
+## by the attribution's own refit (playtest 89077, note 3). Null where nothing fits without it.
+static func _card_drop(loo_ctx: Dictionary, view: Dictionary, reps: Array, cand: Dictionary, pid: String, p_idx: int, pr0: Dictionary, full_shift: float) -> Variant:
+	var cx_drop: Variant = _connections_drop(loo_ctx, str(cand.get("id", "")), pid, pr0)
+	if cx_drop != null:
+		return float(cx_drop)
+	var post_wo: PackedFloat64Array = _loo_post(loo_ctx, cand)
+	var pr_wo: Dictionary = _person_probs(view, reps, post_wo, p_idx)
+	if pr_wo.total <= 1e-18:
+		return null
+	var with_shift: float = full_shift
+	if same_model_loo:
+		var base_id: String = LOO_NONE if _needs_fits_recheck(loo_ctx, cand) else LOO_FULL
+		var pr_all: Dictionary = _person_probs(view, reps, _loo_post(loo_ctx, {"id": base_id}), p_idx)
+		if pr_all.total <= 1e-18:
+			return null
+		with_shift = CaseEval.shift(pr0.evil, pr_all.evil)
+	return with_shift - CaseEval.shift(pr0.evil, pr_wo.evil)
+
 
 ## What leaving card `cid` out changes in the belief model itself (the connections refresh
 ## that formed this belief, Jury's inputs in ctx.cx): the shift in `pid`'s chance of being
