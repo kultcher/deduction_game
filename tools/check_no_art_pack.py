@@ -5,7 +5,7 @@
 
 It works from an allowed list, so new art can't slip in: every picture in the pack must be named in ALLOWED, wherever it's kept and whatever
 it's called. A picture is found by its name, by its contents (so a renamed one is still caught), or as a texture saved inside a scene or resource.
-Music is checked against the preset's own list: a generated track the preset leaves out mustn't be in the pack.
+The two generated music tracks mustn't be there either (Michael, Dec 26).
 """
 import re
 import struct
@@ -78,10 +78,7 @@ def main(argv):
 		sys.exit(__doc__)
 	files = read_pack(argv[1])
 	bad = bad_pictures(files)
-	with open("export_presets.cfg", encoding="utf-8") as f:
-		block = f.read().split('name="Windows (no art)"', 1)[1]
-	if "town_square_*" in re.search(r'exclude_filter="(.*?)"', block).group(1):
-		bad += [(n, "generated music the preset leaves out") for n, _s, _d in files if GENERATED_MUSIC.search(n)]
+	bad += [(name, "generated music") for name, _size, _data in files if GENERATED_MUSIC.search(name)]
 	kinds = {}
 	for name, size, _data in files:
 		ext = name.rsplit(".", 1)[-1]
@@ -92,7 +89,7 @@ def main(argv):
 		print("  %-12s %5d  %9.1f KB" % (ext, count, total / 1024))
 	for name, why in bad:
 		print("FAIL %s: %s" % (name, why))
-	print("FAIL: %d files shouldn't be here" % len(bad) if bad else "OK: no pictures in the pack")
+	print("FAIL: %d files shouldn't be here" % len(bad) if bad else "OK: no pictures or generated music in the pack")
 	return 1 if bad or len(files) < 100 else 0
 
 

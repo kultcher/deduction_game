@@ -103,7 +103,7 @@ func _init() -> void:
 	if load("res://ui/stand_in.gd").needed():
 		var about := Label.new()
 		about.name = "AboutThisVersion"
-		about.text = load("res://ui/credits_panel.gd").note()
+		about.text = load("res://ui/credits_panel.gd").NOTE
 		about.add_theme_color_override("font_color", UITheme.color("muted"))
 		about.add_theme_font_size_override("font_size", 16)
 		about.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)

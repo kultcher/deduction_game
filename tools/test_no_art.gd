@@ -82,6 +82,6 @@ func _presets() -> void:
 		left_out[cfg.get_value("preset.%d" % i, "name")] = str(cfg.get_value("preset.%d" % i, "exclude_filter"))
 	for pair in [["Windows Desktop", "Windows (no art)"], ["Linux (smoke test)", "Linux (no art, smoke test)"]]:
 		_check(left_out.has(pair[1]) and left_out[pair[1]].begins_with(left_out[pair[0]]), pair[1] + " leaves out all its normal preset does")
-		for what in ["assets/art/*", "assets/ui/*", "ui/puppets/*.tscn"]:
+		for what in ["assets/art/*", "assets/ui/*", "ui/puppets/*.tscn", "assets/audio/music/town_square_*"]:
 			_check(what in left_out[pair[1]] and not what in left_out[pair[0]], "%s leaves out %s, and the normal one doesn't" % [pair[1], what])
 	_check(left_out["Windows (no art)"] == left_out["Linux (no art, smoke test)"], "both no-art presets leave out the same things")

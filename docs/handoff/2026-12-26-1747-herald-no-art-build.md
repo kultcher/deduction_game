@@ -8,7 +8,8 @@ game and layout, pictures left out of the download, people shown as their initia
 
 **How it works**
 - Two export presets, "Windows (no art)" and "Linux (no art, smoke test)", leave out `assets/art`, `assets/ui`, the puppets' scenes and the two
-  generated music tracks. `tools/check_no_art_pack.py` lists the finished pack and fails on any picture not on its allowed list.
+  generated music tracks. `tools/check_no_art_pack.py` lists the finished pack and fails on any picture not on its allowed list,
+  or on the generated music (out by Michael's decision, Dec 26).
 - `ui/stand_in.gd` draws what replaces a missing picture: initials, words for map markers, flat plaques and checkboxes. `UITheme.tex` asks it only when
   a file isn't there, so the normal build never uses it.
 - The pitchfork's preload and the map scene's reference to the painted map are gone: either one stopped the game loading without the art. `test_no_art`
@@ -23,7 +24,6 @@ game and layout, pictures left out of the download, people shown as their initia
 - Title screen: the game's name in type.
 
 **Waiting for Michael**
-- The generated music: left out for now, one setting to put back.
 - Draft wording: the credits' Art line, the AI note (title screen and credits), and the marker words above.
 
 **Checked:** see the PR.

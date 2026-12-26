@@ -84,8 +84,8 @@ python3 tools/check_no_art_pack.py export/no_art_windows/NoSaintsAtSundown.pck
   the picture is kept, so new art can't slip in. "Linux (no art, smoke test)" is the same build for a cloud session.
 - **What's left out** is the end of both presets' `exclude_filter`: `assets/art`, `assets/ui`, the puppets' scenes and the two generated music
   tracks.
-- **The music switch:** `assets/audio/music/town_square_*` in that filter. Take it out of both no-art presets to put the two "Whispers in the Town
-  Square" tracks back. The playlist, the credits and the note on the title screen follow what's in the pack.
+- **The music:** both "Whispers in the Town Square" tracks were generated, so they're out (Michael, Dec 26). The playlist runs on the other five, and
+  the credits drop their line. No sound effect was generated (Michael, Dec 26). If generated voices are ever added, leave those out too.
 - **What stands in** is in `ui/stand_in.gd`, drawn from the game's own font: people are their initial in a circle, and the map's markers are words.
 - **Michael's map drawing** goes in `assets/plain/town_map.png` (1536 x 1024, the same layout as the painted map). The game uses it in this version
   only, in place of the flat shapes, and stops drawing its own building shapes over it. The cottages, people, names and markers still go on top.
