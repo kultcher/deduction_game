@@ -105,6 +105,8 @@ static func tex(rel: String, scale: float = 1.0, box: Vector2i = Vector2i.ZERO):
 				img = r.get_image()
 		if img == null and FileAccess.file_exists(path):
 			img = Image.load_from_file(ProjectSettings.globalize_path(path))
+		if img == null and not ResourceLoader.exists(path):
+			img = load("res://ui/stand_in.gd").image(rel)   # a build without the art
 		if img != null and not img.is_empty():
 			if img.is_compressed():
 				img.decompress()
@@ -150,7 +152,7 @@ static func nine(rel: String, height: float, margins: Array, content: Array = []
 static func _make_nine(rel: String, height: float, margins: Array, content: Array):
 	var full = tex(rel)
 	if full == null:
-		return null
+		return load("res://ui/stand_in.gd").plaque(rel, content if not content.is_empty() else margins)
 	var s = 1.0 if height <= 0 else height / float(full.get_height())
 	var t = tex(rel, s)
 	var sb = StyleBoxTexture.new()

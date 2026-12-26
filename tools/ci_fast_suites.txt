@@ -24,6 +24,7 @@ test_badge_text
 test_beliefs
 test_better_hanged_settled
 test_block_reading_subjects
+test_bluff_slots
 test_board
 test_bot_m4
 test_build_info
@@ -35,6 +36,7 @@ test_canvas_tabs
 test_card_filing
 test_card_font
 test_card_hiding_log
+test_card_risk_words
 test_card_wording_fixes
 test_carried_answers
 test_case_assumptions
@@ -169,6 +171,7 @@ test_maniac_traces
 test_map_air
 test_map_graveyard
 test_map_lighting
+test_map_mourning
 test_map_return
 test_map_scene_marks
 test_map_shortcuts
@@ -201,6 +204,7 @@ test_night0_fake_sightings
 test_night_order
 test_nightwatch_same_face
 test_nightwatch_whole_list
+test_no_art
 test_no_secret_worlds
 test_nomination_and_evil_tuning
 test_nomination_case

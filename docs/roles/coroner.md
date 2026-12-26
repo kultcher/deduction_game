@@ -3,8 +3,7 @@
 **Status:** designed with Michael, and **cleared to build** (Michael, Dec 25, 2026, through Seneschal). Not built yet. It replaces the Executor, which is what the
 game has today. Lantern has read the design for the judge's side, and Beadle for the rest. Written by Claude-Vicar.
 
-- **Part 1 is how it should work:** Michael's rulings. He has approved how it chooses, what goes on the list, what a broken gift does, its secrecy and
-  the role text. What's still marked *(proposed)* follows from those: how people read a list, and how evil uses one.
+- **Part 1 is how it should work:** Michael's rulings, all settled by Dec 26. What's still marked *(proposed)* is only how people read a list.
 - **Part 2 is how the Executor works today,** read from the code (Dec 25).
 - **Part 3 is what has to change.**
 
@@ -83,7 +82,7 @@ that goes by who was at a place doesn't count.
 - **By the day 2 meeting it chooses anyway:** the most tempting claimant it knows of, or else someone it trusts who has claimed
   nothing. Waiting longer risks dying first.
 - **It goes by the town's idea of a valuable gift,** not the Demon's own list.
-- **A hanging at the meeting straight after counts.** If its person is hanged that evening, it learns the next morning *(proposed, Beadle)*.
+- **A hanging at the meeting straight after counts.** If its person is hanged that evening, it learns the next morning (Beadle).
 - **It will often miss.** In a small count (18 nights), the Demon killed someone claiming a strong gift on about 7 in 10 of the nights one was alive, but not
   always the same one.
 
@@ -108,6 +107,8 @@ Or the Coroner is poisoned, Delusional, or an evil bluffer.
 
 - **Before its person dies, it keeps quiet about the choice,** so evil can't play around it.
 - **It may tell one person it trusts whom it chose,** and that can be the player (Michael, Dec 25, in Herald's approved lines). If that person dies, somebody can back up the Coroner's word. A bluffer can't easily match that.
+  - **The friend speaks up at the meeting** once the list is told (Michael, Dec 26): "They told me on the first day that they'd chosen Dorian." Herald drafts the line in all fifteen
+    voices, for Michael to approve.
 - **Once it has its list, it tells the town.** Its gift is spent, so it has little left to protect.
 - **The list has a cost.** Saying a Warden guarded that door also tells the Demon there's a Warden.
 
@@ -120,12 +121,12 @@ A gift that's poisoned or Delusional on the morning it reads goes wrong like thi
 - **Leaning evil:** it goes wrong the way an evil bluffer would lie, to implicate someone evil is framing or to support a bluff. For example, it leaves out a reader evil is
   framing, or adds the role a teammate claims. When there's such a lie to tell, it's always told. When there isn't, the list is wrong three times in four, as usual (Quill, following
   the Surveyor and Registrar).
-- **It has to stay believable, either way.** If the list has more than one role, at least one is correct. *(Proposed, from that rule, with Quill:)*
+- **It has to stay believable, either way.** If the list has more than one role, at least one is correct. From that rule, with Quill (Michael, Dec 26):
   - someone who died at night always has a killer on their list, since a list without one would be plainly wrong;
   - if the killer is the only role on it, a wrong list keeps them and adds a false role beside them;
   - if nothing is on it, a wrong list just adds a false role;
   - a second killer is never added, since that would suggest a Maniac who may not exist.
-- **The alignment** can be wrong too. *(How often is proposed, from Quill:)*
+- **The alignment** can be wrong too (Quill; Michael, Dec 26):
   - one roll covers the whole reading. Three times in four something is wrong: always the list, and about half of those times the alignment as well. Otherwise it's all true. With
     separate rolls, nearly every broken reading would be wrong somewhere, and people could turn it round;
   - it never says "evil" of someone the Demon killed or the town saw proven good (Michael's Dec 11 rule for the Gravedigger and Executor);
@@ -152,18 +153,19 @@ It doesn't overlap the Gravedigger much. That one learns the exact role of every
 **"Anything good can gain, evil can use to sow disruption."** Evil can also lie about whom it chose, "so it will 'fire' for them more often". A real Coroner often
 misses. A bluffer can always say it chose whoever just died.
 
-**What a bluffer can do with a list** *(proposed)*:
+**What a bluffer can do with a list** (Michael, Dec 26):
 - leave out an honest reader, who then looks like a liar;
 - add a teammate's bluff, which then looks real;
 - add the Poisoner, to throw doubt on what the dead person read, or leave it out, to back a reading evil knows was false;
 - call a good person who was hanged evil, so the town thinks it's ahead.
 
-**A bluffer keeps to a name it has given** *(proposed, Beadle)*. Once it has told someone whom it "chose", it can't switch to whoever just died.
+**A bluffer keeps to a name it has given** (Beadle). Once it has told someone whom it "chose", it can't switch to whoever just died.
 
-**How it's caught** *(proposed)*: each lie can clash with someone else's word. That may be the reader it left out, whoever really holds the gift it added, or a
+**How it's caught:** each lie can clash with someone else's word. That may be the reader it left out, whoever really holds the gift it added, or a
 Gravedigger.
 
-**Killing it** *(proposed)*. It's worth a kill to the Demon until its person has died, and nothing after. Evil doesn't know whom it chose.
+**Killing it** (Michael, Dec 26). It's a high priority for the Demon until it has shared its reading, and worth nothing after. If its person has died and it hasn't told its list yet, it stays high.
+Evil doesn't know whom it chose.
 
 ---
 

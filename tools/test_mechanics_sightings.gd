@@ -79,8 +79,9 @@ func _talk_sightings() -> void:
 	g.new_case(692, 10)
 	g.w.dlog.detailed = false
 	# Two people out at the same place (so neither already has a sighting elsewhere this
-	# phase; the fixture once moved one, which broke whenever play changed).
-	var out: Array = g.w.living().filter(func(n): return not n.at_home())
+	# phase; the fixture once moved one, which broke whenever play changed), and not already
+	# seen talking this morning, or the talk's card is on the board before the check starts.
+	var out: Array = g.w.living().filter(func(n): return not n.at_home() and not g.board.any(func(c): return c.kind == "conversation" and n.id in c.subject))
 	var pair: Array = []
 	for x in out:
 		for y in out:

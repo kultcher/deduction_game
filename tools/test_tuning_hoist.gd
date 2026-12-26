@@ -171,7 +171,10 @@ func _run_seed_signature(seed_val: int, npc_count: int) -> Dictionary:
 		doubt_by_npc[p.id] = p.workshop_state.get("source_doubt", {}).duplicate(true)
 		var top: Array = Mind.ranked_suspects(g.w, p)
 		if not top.is_empty():
-			reasons_by_npc[p.id] = Mind.reason_status(g.w, p, top[0].id)
+			var why: Dictionary = Mind.reason_status(g.w, p, top[0].id).duplicate()
+			if why.get("src") is Object:
+				why["src"] = why.src.id   # printed, a person is a memory address, which differs between runs
+			reasons_by_npc[p.id] = why
 	return {
 		"rng_state": g.w.rng.state,
 		"fallbacks": g.unprepared_refreshes.size(),

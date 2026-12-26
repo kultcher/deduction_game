@@ -44,8 +44,8 @@ func _account(role: String) -> Dictionary:
 		deal.new_case(seed_v, 7)
 		if not deal.w.living_good().any(func(n): return n.role == role):
 			continue
-		var g = FixtureSeeds.play_to_meeting(seed_v, 3 if role == "medium" else 2, 7)
-		var found: Dictionary = _told(g, role, [1, 2] if role == "medium" else [1]) if g != null else {}
+		var g = FixtureSeeds.play_to_meeting(seed_v, 3, 7)
+		var found: Dictionary = _told(g, role, [1, 2]) if g != null else {}
 		if not found.is_empty():
 			return found
 	return {}

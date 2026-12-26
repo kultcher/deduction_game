@@ -661,7 +661,8 @@ static func _maniac_factor(view: Dictionary, ids: Array, env: Dictionary, cards:
 	for b in range(bells.size() + 1):
 		var rung: int = 0 if b == 0 else spoken & (1 << mini(int(bells[b - 1].data.get("night", bells[b - 1].get("night", -1))), 31))
 		hunter.append(at_home.call(rung | (spoken & 1)))   # the Maniac keeps home on the first night
-		home.append(range(n).map(func(i): return at_home.call(spoken & ~rung & ((1 << mini(ends[i], 31)) - 1))))
+		# A Hexer never walks to a door, so there's no night to take from it.
+		home.append(range(n).map(func(i): return -1 if day_demon_share(view) >= 1.0 else at_home.call(spoken & ~rung & ((1 << mini(ends[i], 31)) - 1))))
 	var reads: Array = []
 	for c in Maniac.readings(cards):
 		var is_role: bool = str(c.role) == "gravedigger"

@@ -126,6 +126,10 @@ class Storyteller:
 	const BLUFF_WALKER_COVER = 2.5
 	const BLUFF_NO_WALKER_COVER = -2.5
 	const BLUFF_BRICKED_EXCESS = -2.5
+	## A set with a first-night role beside its walking and ongoing-info ones (Michael, Dec 24): liked about as much as walker cover.
+	const BLUFF_FIRST_NIGHT = 2.5
+	## The Lamplighter in a set when a good Night Watch was dealt, who'd contradict its counts (Michael, Dec 24): about 7 times less likely.
+	const BLUFF_LAMP_WATCHED = -5.0
 
 	# Stage 4: Map Seating & Unrequited Beloved
 	const EVIL_CLUSTER_10 = -4.0
@@ -165,6 +169,10 @@ class Storyteller:
 	## Leaning evil, a gift with an answer of its own gives that instead (the Surveyor's only for an
 	## all-good block; Michael, Dec 22).
 	const SEER_BROKEN_WRONG = 0.75
+	## A sound Wakeman speaks for someone evil is framing only once the frame works: the living good suspect them, on average, at
+	## least this many times as much as they do the living in general (Michael, Dec 26). Suspicion isn't a chance of being evil, so a
+	## fixed floor says little: everyone starts at 0.10, and even evil people average 0.13 when nobody plays.
+	const FRAME_WORKS_RATIO = 2.0
 	## A broken Gravedigger or Executor reading a Martyr who died in someone's place (proven before
 	## the town) still names the Martyr, but this often names a wrong, good role instead (Michael,
 	## Dec 11: "Poison/Delusion should keep a small chance to show something incorrect"). Never
@@ -1217,6 +1225,21 @@ class Questions:
 	## lifts its openness for telling it, by the "pressed again" bump (Michael, Dec 17;
 	## sim/answer_disclosure.gd).
 	const ANSWER_DISCLOSURE_OPENNESS = 0.15
+
+
+# ---------------------------------------------------------------- 7c. The player's card picks (game/card_picks.gd)
+class CardPicks:
+	## How a case is heard when the player's picks on its cards are right (game/card_picks.gd; docs/design/card_choices.md; Michael,
+	## Dec 24 and 25). The most the picks push each listener's acting suspicion of the case's subject, in log-odds at full credibility,
+	## the same for "X is evil" and "X is good". It fades as an answer to an NPC's question does.
+	const PUSH = 0.5
+	## The score that earns the full push: about three good picks. Below it the push grows evenly from nothing.
+	const FULL_SCORE = 1.0
+	## How much of that a case with wrong picks loses, against what right ones would gain it (Michael, Dec 25: as much, but only as far as
+	## undoing what the case did; a blank answer is free).
+	const MISS_SHARE = 1.0
+	## A pick counts only if it makes the case's claim at least this many times as likely.
+	const RELEVANT_ODDS = 1.5
 
 
 class TakingStock:

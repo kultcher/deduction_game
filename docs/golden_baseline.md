@@ -68,7 +68,16 @@ harmless, and `Connections.cache_verify` is clean. It then re-baselines like any
 and its entry below says what moved. The full rule is in CLAUDE.md under "Performance belongs
 to Argon".
 
-### Current baseline (Dec 25, evil chooses its targets together): `baseline_3c93fda`
+### Current baseline (Dec 26, evil's bluffs are chosen to suit the case): `baseline_c227cc2`
+
+`tools/golden/baseline_c227cc2/` is a local Linux capture of `claude/beadle-tailored-bluffs` at `c227cc2` (main at `e487dd41` merged in), captured twice and identical. It is `baseline_3c93fda` with every set of evil's bluffs having a role that walks at night and one with ongoing info, leaning towards a first-night role and away from a Lamplighter beside a real Night Watch (Michael, Dec 24 and 25; approved Dec 26). The towns, seats and evil's roles are the same.
+- **42 (7 NPCs):** evil's bluffs are the Archivist, Psychologist and Medium, instead of the Sexton, Medium and Seer. Fenwick is hanged on day 2, when before nobody was. The Demon kills Agnes, Nisha and Kiran, instead of Dorian and Agnes. Still running at day 4.
+- **54875 (10 NPCs):** the Clerk replaces the Veteran among evil's bluffs, and its two Minions' bluffs swap. Isolde is hanged on day 3 in both. The Demon kills Hollis, Lian and Greta, instead of Hollis, Greta and Dorian. Still running at day 4.
+- **692 (10 NPCs):** the Warden, Martyr, Dowser and Archivist, instead of the Lamplighter, Seer, Archivist and Warden: a good Night Watch was dealt. Hollis, the Demon, is hanged on day 3, when before nobody was. The Demon kills Greta and Nisha in both, and then Bart instead of Agnes. Still running at day 4.
+- **900 (7 NPCs):** the Warden, Rumormonger and Night Watch, instead of the Martyr, Seer and Lamplighter. Kiran, a Minion, is hanged on day 3 instead of Constance, the Demon, so good no longer wins that day. It's still running at day 4.
+- **98933 (10 NPCs):** identical to `baseline_3c93fda`, since evil's bluffs there already fitted the rules.
+
+### Previous baseline (Dec 25, evil chooses its targets together): `baseline_3c93fda` (replaced Dec 26)
 
 `tools/golden/baseline_3c93fda/` is a local Linux capture of `claude/beadle-evil-targets` at `3c93fda` (main at `0e1fa8e5` merged in), captured twice and identical. It is `baseline_5af1ca9` with the Demon and the Poisoner agreeing whom to kill and whom to poison on a day they've talked (Michael, Dec 24; approved Dec 25).
 - **42 (7 NPCs):** the same until the night of day 2, when Merrin, the Demon, and Isolde, the Poisoner, agree to kill Dorian and poison Nisha, and on day 3 to kill Agnes and poison Nisha again. Before, the Demon killed Nisha and then Agnes, and the Poisoner broke Dorian. On day 3 the nominees are Kiran, Fenwick and Nisha, instead of Merrin, Kiran and Isolde. Nobody is hanged in either. Still running at day 4.
@@ -76,7 +85,7 @@ to Argon".
 - **98933 (10 NPCs):** on day 2 Edda, the Demon, and Agnes, the Poisoner, agree to poison and kill Hollis, a Veteran they know of, who dies that night instead of Odette. On day 3 the town hangs Agnes instead of Isolde. The Demon kills Nisha on night 3 instead of Merrin. Still running at day 4.
 - **54875 and 900:** identical to `baseline_5af1ca9`.
 
-### Previous baseline (Dec 25, the Hexer shares its hex and evil meets in the evening): `baseline_5af1ca9` (replaced Dec 25)
+### Earlier baseline (Dec 25, the Hexer shares its hex and evil meets in the evening): `baseline_5af1ca9` (replaced Dec 25)
 
 `tools/golden/baseline_5af1ca9/` is a local Linux capture of `claude/beadle-hex-shared` at `5af1ca97` (main at `5aad1da7` merged in), captured twice and identical. It is `baseline_8ceebb0` with the Demon and the Poisoner meeting on purpose some evenings, and a Hexer telling the Poisoner about its hex (Michael, Dec 24; approved Dec 25). None of the five seeds has a Hexer.
 - **42 (7 NPCs):** the same until the evening of day 2, when Merrin, the Demon, and Isolde, the Poisoner, make for the chapel to talk. The Poisoner then breaks Dorian on nights 2 and 3 instead of Nisha, and the Demon kills Nisha on night 2 instead of Dorian. It kills Agnes on night 3 in both. On day 2 Merrin also nominates Kiran. On day 3 the nominees are Merrin, Kiran and Isolde, instead of Agnes, Nisha and Fenwick. Nobody is hanged in either. Still running at day 4.

@@ -116,19 +116,18 @@ Each item goes to Michael through Seneschal before it's built, since some still 
 3. **Storyteller: tailored evil bluff selection** (Michael, Dec 21). The Storyteller chooses evil's
    bluffs to suit the case, instead of leaving them to the deal's draw.
 
-   **Decided (Michael, Dec 24), but on hold while it's measured.** In seven-person towns with no player, the rules below didn't help evil: over 117
-   deals where the bluffs changed, evil people were hanged 42% of the time, up from 33%. The Lamplighter lean alone didn't help either (39 deals).
-   Michael approved ten-person sweeps with the bot before deciding, and today's bluffs stay until then. The rules replace the Dec 23
-   directions for Friendly, Balanced and Spiteful.
+   **Decided (Michael, Dec 24 and 25) and approved to go in (Dec 26).** Built; it closes when its PR merges. It makes no measurable difference to balance, in
+   500 ten-person bot deals or 437 seven-person deals (the design note has the figures). The rules replace the Dec 23 directions for Friendly, Balanced and Spiteful.
    - **The goal** is to help evil, by not giving it bluffs that a good role in play easily counters.
    - **Every set** has at least one night-walking role and one ongoing-information role, as separate bluffs.
    - **Lean towards a first-night role too** (+2.5), without requiring it, so that a 7-person town's three bluffs can still
      include the Martyr, Veteran, Sexton, Gravedigger or Executor.
-   - **Lean away from the Lamplighter bluff when a Night Watch is in play** (-5, about seven times less likely).
+   - **Lean away from the Lamplighter bluff when a Night Watch is in play** (-5, about seven times less likely). The lean wins over the
+     night-walking role: a Lamplighter doesn't count as the set's walker then, even if that leaves evil with no walking bluff (Dec 25).
    - **The same on every Storyteller setting,** with no promise that one can be caught.
    - **Design note:** [docs/design/tailored_bluffs.md](docs/design/tailored_bluffs.md), with what catches each bluff.
 
-   Owner **Beadle**. In progress. `[decided]`
+   Owner **Beadle**. `[decided]`
 
 4. **Scoring system** (moved here Dec 24): a score at the end of each case, and why the player lost. **Michael started it on Dec 24.** Herald
    is building the framework: a score screen between the grim reveal and the final tabbed screen, and the score in Past Cases.
@@ -166,22 +165,21 @@ Each item goes to Michael through Seneschal before it's built, since some still 
      - evil's cover lies are for the "true demon only". They never cover for the Maniac, and aren't told for the Demon on nights the Maniac hunts.
      - its choice of victim is much more random (Michael, Dec 25): about half the time it kills someone other than the Demon's first choice.
    - **Built so far:** its scenes and kills (#1459), the trace solver and its panel (#1448, #1458), and the judge beside the ordinary Demon (#1450)
-     the Breathstealer (Lantern, Dec 25) and the Vindictus (Dec 26). The Hexer comes next, then two Demons at once.
+     the Breathstealer (Lantern, Dec 25), the Vindictus, the Hexer and two Demons at once (Dec 26). That finishes Lantern's plan for the judge.
 
    Owners: **Quill** (the rename, the script rule and the trace solver) and **Lantern** (the judge, the hunts and kill scoring), with
    **Beadle** (the kill) and **Herald** (the panel). `[decided]`
 
-   - **Maniac kills scored as hexes on custom scripts.** **[later]**
+   - **Maniac kills scored as hexes on custom scripts.** **Built** (Lantern, Dec 26): the hex accounts only for the nights no Maniac hunted.
 
    - **The Maniac's hunts in the movement model** (Codex on #737; Lantern's proposal, Michael
-     made it open, Dec 4). **Built for the ordinary Demon (Lantern, Dec 25), the Breathstealer (Dec 25) and the Vindictus (Dec 26); the others follow in Lantern's order, and until then no script
-     can pair it with them.** What it was: the judge had no Maniac handling: a Maniac's kill is recorded as a
+     made it open, Dec 4). **Built for the ordinary Demon (Lantern, Dec 25), the Breathstealer (Dec 25), the Vindictus, the Hexer and two Demons at once (Dec 26).** What it was: the judge had no Maniac handling: a Maniac's kill is recorded as a
      `demon_death`, and `LiveActivity.demon_visits` reads it as the Demon walking to the
      victim, on every script. Sightings on the Maniac's route then point at the Demon, though the
      Demon stayed home. With a Breathstealer on the script, the marked victim's delayed death is
      skipped but the Maniac's victim is still read as the Breathstealer's visit. No golden seed
      deals a Maniac. The fix: a Maniac hunt night as a walk of its own, possible only for the
-     Maniac's holder. Owner Lantern. **[open]**
+     Maniac's holder. Owner Lantern. **[built]**
 
    - **Trace solver: let a scene hold two killer traces (Maniac)** (Michael, Dec 6, via Seneschal).
      Today the player can pick only one trace a night. A Maniac kill that leaves two killer traces at
@@ -529,11 +527,14 @@ From the belief-model doc's open items (`docs/belief_model.md`), as of Nov 16.
   `test_second_hand_readings` prints it as a known gap, and the role check is in `workshop/cs/RoleConstraints.cs`. Owner
   **Lantern**. `[open]`
 
-- **A false role counted twice** (Michael, Dec 24). Someone whose own gift is claimed by another person counts the claim, and each
-  reading given under it, as separate lies, when they're all one lie. Seen in one deal (seed 100106, day 4): Fenwick, the real
-  Surveyor, suspects Isolde, who claims the same gift, at 70%. Once a case against Isolde makes Fenwick think it through,
-  that falls to 48%. Measure how common it is first. Fixing it would make people less harsh on someone claiming their gift.
-  Owner **Lantern**. `[open]`
+- **A false role counted twice** (Michael, Dec 24; left as it is, Dec 26). Someone whose own gift is claimed by another person counts the claim, and the
+  readings given under it, as separate lies, when they're all one lie. Seen in seed 100106: Fenwick, the real Surveyor, on Isolde, who claims the same gift.
+  - **Rare (Lantern, Dec 26):** in 60 towns with no player acting (30 of seven people, 30 of ten; days 2 to 4), someone claimed a living listener's own gift in 3, and had given a
+    reading under it in 2. That's 4 of 611 listener-evenings, all of them evil claimants.
+  - **Counting it as one lie wouldn't reliably make people less harsh.** Over those two towns and seed 100106, it softened two evenings of five (99.99% to 94%, 100% to 99.6%), hardened
+    two (83% to 90%, 87% to 93%) and left one.
+  - **Measure it again once good people lie for safety** in about 1 game in 5 or 6: one of them may claim a gift somebody else really holds.
+  Owner **Lantern**. `[watch]`
 
 - **Are NPCs harder to fool than they should be?** (Michael accepted, Dec 24.) An investigation told as a story: follow how suspicion shifts over several
   days, especially of people at zero suspicion, and judge whether NPCs are still a bit harder to fool than they should be. Start

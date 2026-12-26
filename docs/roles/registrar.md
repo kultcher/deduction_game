@@ -1,11 +1,11 @@
 # Registrar
 
-**Status:** first draft, for Michael's comments (Dec 25, 2026). Not checked by the leads yet. Written by Claude-Vicar.
+**Status:** Michael's comments are in (Dec 26, 2026). Not checked by the leads yet. Written by Claude-Vicar.
 
 - **Part 1 is how it should work:** Michael's rulings, dated. How people should *read* it was never written up for the Registrar, so the
   sections marked *(proposed)* are mine, following the Seer and the Confessor.
 - **Part 2 is how it works today,** read from the code at `ea4a55f4` (Dec 25).
-- **Part 3 is where the two differ,** and what I'd ask Michael.
+- **Part 3 is where the two differ.**
 
 The rules every role shares are in [general_rules.md](general_rules.md).
 
@@ -65,12 +65,13 @@ A, good, knows their own role, so they can usually tell at once whether a check 
 
 The same goes for the register. Anyone holding a listed role knows that much of it is true.
 
-## Choosing whom to check *(proposed)*
+## Choosing whom to check
+
+*Michael, Dec 26: "It should actively check claims it's heard before checking random suspicions."*
 
 1. **Whoever the player asks for,** if it agrees.
-2. **Someone claiming a role on its register.** That's where a check says most, either way.
-3. **Its top suspect,** if a Minion is listed.
-4. **With no Minion listed,** someone it's unsure about, since a "yes" clears them outright.
+2. **Someone it has heard claim a role on its register,** before the town or in private. That's where a check says most, either way.
+3. **Then whoever it suspects.**
 
 ## Hiding and revealing *(proposed)*
 
@@ -97,6 +98,9 @@ What the Storyteller chooses, and why, is in [storyteller.md](../design/storytel
 
 ## Evil's side
 
+- **A bluffer's register is always made of roles on the script** (Dec 26).
+- **Asked to check evil's scapegoat,** it says "no" if they claim a role on its register (Dec 26).
+- **Evil doesn't bother keeping a Registrar poisoned** (Dec 26).
 - **A bluffer sometimes calls a good claimant a liar** instead of confirming them (Dec 7). It does so when they threaten evil and the town already doubts them, and never when
   another Registrar could check.
 - **No evil bluff clears the Demon frame** (Dec 12).
@@ -202,11 +206,13 @@ comes up when the player asks.*
 
 # Part 3. Where they differ
 
-Nothing Michael has ruled on differs from the code. These are gaps I found, with what I'd do.
+*Michael answered all four of the draft's questions on Dec 26.*
 
-| | Question | Today | I'd suggest |
+| | Should | Does today | Who |
 |---|---|---|---|
-| 1 | What should a bluffer say when **asked** to check the scapegoat, if they claim a listed role and a Minion is listed too? | "Yes", which backs their claim as much as it frames them. When it checks them unasked, it says "no". | "No" both times. |
-| 2 | May a bluffer's register be one that can't be true? | Yes. By my estimate, none of its three roles is in play about 2 times in 5 in a town of seven, and 1 in 5 in a town of ten. | Leave it. Evil can't know what good was dealt, and it's a fair way to be caught. |
-| 3 | Should evil keep a Registrar poisoned, as it can a Seer or a Confessor? | No. | Leave it. Evil can judge only some of its checks, and the Registrar is the weaker gift. |
-| 4 | With no Minion listed, whom should it check? | One of its top three suspects, at random. The Demon always reads "no", so checking strong suspects mostly says little. | Someone in the middle, where a "yes" would clear them. |
+| 1 | A bluffer asked to check the scapegoat says "no" if they claim a listed role, even with a Minion listed. | It says "yes", which backs their claim as much as it frames them. When it checks them unasked, it says "no". | Beadle |
+| 4 | It checks claims it has heard before it follows its own suspicions, whether they were made in public or told to it in private. | It checks only public claims first. | Beadle |
+
+*Row 2: a bluffer's register is always made of roles on the script. It already is.*
+
+*Row 3: evil doesn't keep a Registrar poisoned. Nothing changes.*

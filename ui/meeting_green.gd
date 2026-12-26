@@ -6,6 +6,7 @@
 ## Reduced motion holds the flames still and leaves out the flare.
 extends Control
 
+const StandIn = preload("res://ui/stand_in.gd")
 const ART := "res://assets/art/meeting/%s.png"
 ## On green.png (2400 x 1600): the ring's middle, and how far down the townsfolk's feet should be on its dirt.
 const RING_AT := Vector2(1200, 940)
@@ -77,9 +78,10 @@ void fragment() {
 	COLOR = c;
 }"""
 
-var _green: Texture2D = load(ART % "green")
-var _gallows: Texture2D = load(ART % "gallows")
-var _torch: Texture2D = load(ART % "torch")
+const PLAIN_GRASS := Color(0.36, 0.42, 0.27)
+var _green: Texture2D = StandIn.or_clear(ART % "green", Vector2i(2400, 1600))
+var _gallows: Texture2D = StandIn.or_clear(ART % "gallows", Vector2i(1240, 1120))
+var _torch: Texture2D = StandIn.or_clear(ART % "torch", Vector2i(180, 520))
 var _shade: GradientTexture2D      # a soft round shadow
 var _blank: GradientTexture2D
 var _flames: Control
@@ -208,6 +210,9 @@ func _draw() -> void:
 	var k: float = _ring.y / RING_FEET
 	for side in [_centre.x / RING_AT.x, (size.x - _centre.x) / (art.x - RING_AT.x), _centre.y / RING_AT.y, (size.y - _centre.y) / (art.y - RING_AT.y)]:
 		k = maxf(k, side)
+	if not ResourceLoader.exists(ART % "green"):   # a build without the art: plain grass
+		draw_rect(Rect2(Vector2.ZERO, size), PLAIN_GRASS)
+		return
 	draw_texture_rect(_green, Rect2(_centre - RING_AT * k, art * k), false)
 	for i in range(TORCHES.size()):
 		var t := _torch_rect(i)
@@ -221,6 +226,8 @@ func _shadow(at: Vector2, r: Vector2) -> void:
 	draw_texture_rect(_shade, Rect2(at - r, r * 2.0), false)
 
 func _draw_flames() -> void:
+	if not ResourceLoader.exists(ART % "torch"):
+		return
 	for i in range(TORCHES.size()):
 		var tall: float = _ring.y * TORCH_TALL * 0.36
 		var f := _flame_at(i)

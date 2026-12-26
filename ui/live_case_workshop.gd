@@ -824,12 +824,14 @@ func _file() -> int:
 		Sfx.cue(self, "refuse")
 	return number
 
-## The filing note for answers a case reuses from an earlier case (Michael's wording, Nov 18).
+## The filing note for answers a case reuses from an earlier case (Michael's wording, Nov 18 and Dec 25). It warns only where one of them can
+## be scored: a wrong one can then cost this case.
 func carried_note(carried: Array) -> String:
+	var one: bool = carried.size() == 1
 	var parts: Array = carried.map(func(c): return board.carried_answer_text(c))
-	return "This case keeps your earlier %s: %s. Clear %s on the card if this case shouldn't use %s." % [
-		"answer" if carried.size() == 1 else "answers", "; ".join(PackedStringArray(parts)),
-		"it" if carried.size() == 1 else "them", "it" if carried.size() == 1 else "them"]
+	var risk: bool = carried.any(func(c): return preload("res://ui/workshop_card_layout.gd").scores(WorkshopSolver.card_by_id(board.view, c.card), c.answer))
+	return "This case keeps your earlier %s: %s.%s Clear %s on the card to leave %s out." % ["answer" if one else "answers", "; ".join(PackedStringArray(parts)),
+		"" if not risk else " If it's wrong, it can weaken this case." if one else " If one is wrong, it can weaken this case.", "it" if one else "them", "it" if one else "them"]
 
 ## A filed case and every earlier revision of it (Live.file links them by "revises"):
 ## refiling the same case isn't carrying answers from another one.

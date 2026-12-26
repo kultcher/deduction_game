@@ -4,7 +4,9 @@ Most pieces of evidence can be added to the Case Workshop by double-clicking the
 
 Note: Cards from Tavern Gossip cannot be used in the Case Workshop.
 
-Some cards ask you a question, like which statement is false or which Role a Town Hall record means. Answer them. If you leave a question blank, the town will hear a case that doesn’t know what it’s arguing.
+Some cards ask you a question, like who a reading means or which Role a Town Hall record means. **Answering is a gamble.** Leave it blank, and nothing changes. A right answer makes your case land harder with everyone who hears it, and the less obvious it was, the more it helps. A wrong one can make it land softer. The same goes for calling a reading Lying or Mistaken. Nobody will tell you which answers were right before the game ends.
+
+(Saying why someone was out at night, whom a Lamplighter counted, or which of a Psychologist’s statements was false never carries this risk.)
 
 Once evidence is linked, the Premise card will display some information about how well your evidence supports the case. The strongest cases are made from clear contradictions and overlapping evidence.
 

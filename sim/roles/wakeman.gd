@@ -75,35 +75,60 @@ func _options(w, n, block: String, faces: Array, false_ones: bool) -> Array:
 	return out
 
 
-## How much a true reading helps good, best highest (Michael, Dec 24: it should generally help good, by catching an
-## evil out, or by bearing out someone evil has been framing; "was there" when it can).
-static func _help(w, o: Dictionary, at_kill: bool) -> int:
+## How much seeing someone out helps good, best highest (Michael, Dec 24: it should generally help good, by catching an evil out,
+## or by bearing out someone evil has been framing). At the murder a good soul seen there is told of last, since it hurts them.
+static func _sight(w, o: Dictionary, at_kill: bool) -> int:
 	var m = w.by_id[o.who]
-	var framed: bool = load("res://sim/evil_frames.gd").is_frame(w, m.id) or m.id == str(w.evil_plan.get("scapegoat", ""))
-	if o.out:
-		if m.is_evil():
-			return 7
-		if at_kill:
-			return 2   # a good soul seen by the murder: true, but it hurts them
-		return 6 if framed and m.claim_public and bool(content().ROLES.get(m.claimed_role, {}).get("night_walk", false)) else 5
 	if m.is_evil():
+		return 3
+	if at_kill:
 		return 0
-	return 4 if framed else 1 + int(at_kill) * 2
+	return 2 if framed(w, m.id) and m.claim_public and bool(content().ROLES.get(m.claimed_role, {}).get("night_walk", false)) else 1
 
 
-## The readings the Storyteller draws from. A sound gift gives the most helpful there is, or leaning evil any true
-## one, still a sighting when there is one.
+static func framed(w, id: String) -> bool:
+	return not w.by_id[id].is_evil() and (load("res://sim/evil_frames.gd").is_frame(w, id) or id == str(w.evil_plan.get("scapegoat", "")))
+
+
+## Whom it tells of not seeing, for a sound gift (Michael, Dec 26): someone good evil is framing, if the town has come to suspect
+## them and this would clear them; else anyone who lives there, whichever side they're on; else anyone. Not being seen speaks for
+## someone only on their own street, which they'd have had to leave, or where the murder was.
+static func _unseen(w, block: String, opts: Array, at_kill: bool) -> Array:
+	var gone: Array = opts.filter(func(o): return not o.out)
+	var home: Array = gone.filter(func(o): return w.by_id[o.who].home_block == block)
+	var frame_bites: Array = (gone if at_kill else home).filter(func(o): return framed(w, o.who) and suspected(w, o.who))
+	for pool in [frame_bites, home]:
+		if not pool.is_empty():
+			return pool
+	return gone
+
+
+## Whether evil's frame on someone is working: the living good suspect them well above the town's average (Michael, Dec 26).
+static func suspected(w, id: String) -> bool:
+	var town: Array = w.living().map(func(m): return doubt(w, m.id))
+	var average: float = town.reduce(func(t, x): return t + x, 0.0) / town.size()
+	return doubt(w, id) > 0.0 and doubt(w, id) >= Tuning.Storyteller.FRAME_WORKS_RATIO * average
+
+
+## How far the living good suspect `id`, on average, leaving out `id`.
+static func doubt(w, id: String) -> float:
+	var minds: Array = w.living_good().filter(func(m): return m.id != id)
+	return minds.reduce(func(t, m): return t + load("res://sim/mind.gd").susp(m, id), 0.0) / maxi(1, minds.size())
+
+
+## The readings the Storyteller draws from. A sound gift tells of someone out when it can, the most helpful to good. Leaning evil,
+## any true one, still a sighting when there is one.
 func _sound(w, block: String, opts: Array) -> Array:
 	var st = w.storyteller
+	var seen: Array = opts.filter(func(o): return o.out)
 	if st != null and st.is_active() and st.lean == st.EVIL:
-		var seen: Array = opts.filter(func(o): return o.out)
 		return seen if not seen.is_empty() else opts
 	var at_kill: bool = _kill_block(w) == block
-	var best: int = opts.map(func(o): return _help(w, o, at_kill)).max()
-	var pool: Array = opts.filter(func(o): return _help(w, o, at_kill) == best)
-	# Among equals, someone who lives there is the one worth hearing about (Michael, Dec 24).
-	var local: Array = pool.filter(func(o): return not o.out and w.by_id[o.who].home_block == block)
-	return local if not local.is_empty() else pool
+	var best: int = seen.map(func(o): return _sight(w, o, at_kill)).max() if not seen.is_empty() else 0
+	if best > 0:
+		return seen.filter(func(o): return _sight(w, o, at_kill) == best)
+	var unseen: Array = _unseen(w, block, opts, at_kill)
+	return unseen if not unseen.is_empty() else seen
 
 
 static func _kill_block(w) -> String:

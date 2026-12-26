@@ -222,7 +222,8 @@ func _not_repeated(seed_v: int) -> void:
 	var f: Dictionary = _deal(seed_v)
 	var w = f.g.w
 	var m = f.m
-	var goods: Array = w.living_good()
+	# Nobody evil frames: the story it makes up for its new gift may point at a frame, which isn't what this is about.
+	var goods: Array = w.living_good().filter(func(n): return not n.id in [str(w.evil_plan.scapegoat), str(w.evil_plan.demon_frame)])
 	var x = goods[0]
 	var friend = goods[1]
 	var other = goods[2]

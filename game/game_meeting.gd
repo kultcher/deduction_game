@@ -572,10 +572,14 @@ static func _nomination_command(g, verb: String, rest: String, progress: Callabl
 			_run_supporters(g)
 			GameScreens.capture_prediction(g, "before_vote", {"nominee": t.id, "player_yes": yes})
 			var comparisons := {}
+			var picks := {}
 			var observe := func(v, nominee, by, actual):
 				comparisons[v.id] = g.influence.compare(g, v, nominee, by, actual)
+				var effect: String = preload("res://game/influence_attribution.gd").picks_effect(g, v, nominee, by, actual)
+				if effect != "":
+					picks[v.id] = effect
 			var res: Dictionary = g.w.vote_pending(yes, observe)
-			g.influence.ballot(g.w, res, g.prediction_snapshots[-1].id, comparisons)
+			g.influence.ballot(g.w, res, g.prediction_snapshots[-1].id, comparisons, picks)
 			# A yes is a weak public claim that the nominee is evil, for the track record (Michael,
 			# Nov 19). A no claims nothing: it's the default. Your own nominee is already on record.
 			if res["player_yes"] and res["by"] != "player":

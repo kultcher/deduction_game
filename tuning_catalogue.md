@@ -98,6 +98,8 @@ reads through another tuning constant. An unindexed value is not necessarily unu
 | `BLUFF_WALKER_COVER` | `2.5` |  | `sim/storyteller_deal.gd` |
 | `BLUFF_NO_WALKER_COVER` | `-2.5` |  | `sim/storyteller_deal.gd` |
 | `BLUFF_BRICKED_EXCESS` | `-2.5` |  | `sim/storyteller_deal.gd` |
+| `BLUFF_FIRST_NIGHT` | `2.5` | A set with a first-night role beside its walking and ongoing-info ones (Michael, Dec 24): liked about as much as walker cover. | `sim/storyteller_deal.gd` |
+| `BLUFF_LAMP_WATCHED` | `-5.0` | The Lamplighter in a set when a good Night Watch was dealt, who'd contradict its counts (Michael, Dec 24): about 7 times less likely. | `sim/storyteller_deal.gd` |
 | `EVIL_CLUSTER_10` | `-4.0` |  | `sim/storyteller_deal.gd` |
 | `EVIL_CLUSTER_7` | `-2.5` |  | `sim/storyteller_deal.gd` |
 | `UNREQUITED_CROSS_BLOCK` | `2.5` |  | `sim/storyteller_deal.gd` |
@@ -110,6 +112,7 @@ reads through another tuning constant. An unindexed value is not necessarily unu
 | `MARKED_CHECK_GOOD` | `0.5` |  | `sim/storyteller.gd` |
 | `MISTAKEN_PLAUSIBLE_SHARE` | `0.5` | A mistaken reading under a neutral lean is plausible (a plausible Minion, a real evil's bluff) about this share of the time, and wrong but not wildly so the rest (Michael, Dec 6: "about half"; confirmed Dec 8). | `sim/storyteller.gd` |
 | `SEER_BROKEN_WRONG` | `0.75` | A broken Seer's yes-or-no comes out wrong this often under a neutral lean, so poison usually does something without making the answer simply invertible (Michael, Dec 6). Also every other broken yes-or-no gift: the Surveyor, Magistrate and Registrar (Michael, Dec 7). And the Wakeman (Michael, Dec 24). Leaning evil, a gift with an answer of its own gives that instead (the Surveyor's only for an all-good block; Michael, Dec 22). | `sim/roles/diviner.gd`, `sim/roles/gainsayer.gd`, `sim/roles/seer.gd`, `sim/roles/wakeman.gd`, `sim/storyteller.gd`, `workshop/source_doubt.gd` |
+| `FRAME_WORKS_RATIO` | `2.0` | A sound Wakeman speaks for someone evil is framing only once the frame works: the living good suspect them, on average, at least this many times as much as they do the living in general (Michael, Dec 26). Suspicion isn't a chance of being evil, so a fixed floor says little: everyone starts at 0.10, and even evil people average 0.13 when nobody plays. | `sim/roles/wakeman.gd` |
 | `MARTYR_BROKEN_WRONG` | `0.1` | A broken Gravedigger or Executor reading a Martyr who died in someone's place (proven before the town) still names the Martyr, but this often names a wrong, good role instead (Michael, Dec 11: "Poison/Delusion should keep a small chance to show something incorrect"). Never under an evil lean, when it always names the Martyr (Michael, Dec 11: "don't use this chance during an evil lean"). | `sim/roles/gravedigger.gd` |
 | `RED_HERRING_GOOD_WEIGHTS` | `{"soft": 1.0, "martyr": 0.5, "middle": 0.5, "strong": 0.15}` | Leaning good (the Friendly setting), how likely each kind of soul is to be the Seer's Red Herring, against the others (Michael, Dec 22: "weight heavily against the most powerful/high priority roles"; "fine if it goes on the Martyr sometimes, but other than that prefer first-night roles or 'soft' info roles like the Psychologist"). The kinds are read from what a claim of the role is worth to the Demon (Evil.public_claim_value; Seer.red_herring_good_weight): - soft: information worth less than an ordinary gift, on someone who doesn't walk at night; - martyr; middle: everyone else; - strong: worth an identifier's claim or more (Night Watch, Dowser, Confessor). | `sim/roles/seer.gd` |
 | `PHANTOM_CHANGELING_SHARE` | `0.35` | A phantom Changeling (C16; Michael, Dec 12): a broken Night Watch away from the kill block names one face twice, as if a Changeling wore it, when the script has a Changeling and none is alive. This often under an evil lean ("rare enough as it is"); never leaning good. | `sim/roles/nightwatch.gd` |
@@ -636,6 +639,15 @@ reads through another tuning constant. An unindexed value is not necessarily unu
 | `KILL_PLAYER_NAMED_GOOD` | `-1.5` | The Demon who asked "Anyone you're sure is good?" avoids killing the person named that night: a kill there would tell the player who asked (Michael, Dec 16). A kill-score part. | (no indexed use) |
 | `ANSWER_DISCLOSURE_OPENNESS` | `0.15` | An answer naming someone the asker holds something about (its reading, its sighting, hearsay) lifts its openness for telling it, by the "pressed again" bump (Michael, Dec 17; sim/answer_disclosure.gd). | `sim/answer_disclosure.gd` |
 
+## CardPicks
+
+| Constant | Value | Note | Used in |
+| --- | --- | --- | --- |
+| `PUSH` | `0.5` | How a case is heard when the player's picks on its cards are right (game/card_picks.gd; docs/design/card_choices.md; Michael, Dec 24 and 25). The most the picks push each listener's acting suspicion of the case's subject, in log-odds at full credibility, the same for "X is evil" and "X is good". It fades as an answer to an NPC's question does. | `game/card_picks.gd` |
+| `FULL_SCORE` | `1.0` | The score that earns the full push: about three good picks. Below it the push grows evenly from nothing. | `game/card_picks.gd` |
+| `MISS_SHARE` | `1.0` | How much of that a case with wrong picks loses, against what right ones would gain it (Michael, Dec 25: as much, but only as far as undoing what the case did; a blank answer is free). | `game/card_picks.gd` |
+| `RELEVANT_ODDS` | `1.5` | A pick counts only if it makes the case's claim at least this many times as likely. | `game/card_picks.gd` |
+
 ## TakingStock
 
 | Constant | Value | Note | Used in |
@@ -822,7 +834,7 @@ reads through another tuning constant. An unindexed value is not necessarily unu
 | `CONNECTIONS_FIXED` | `0.005` | A person the listener's standing view already puts this close to 0 or 1 is settled (the public record, the listener's own knowledge): cards don't move them. | `workshop/connections.gd` |
 | `CONNECTIONS_CORE_JOIN_DULL` | `0.8` | The core (an NPC's own readings and what it weighs together with them): a card or pairing joins when it is worth this much more, in log-odds for any one person, next to the NPC's own readings than apart from them. The bar follows Insight (Michael, Nov 17): the dullest NPC's at CORE_JOIN_DULL, the sharpest's at CORE_JOIN_SHARP, in a straight line between. A sharp NPC links more cards to what it knows firsthand; a dull one only the glaring ones. | `workshop/connections.gd` |
 | `CONNECTIONS_CORE_JOIN_SHARP` | `0.1` | The sharpest NPC's joining bar (see CONNECTIONS_CORE_JOIN_DULL). | `workshop/connections.gd` |
-| `CONNECTIONS_CASE_FADE` | `0.5` | Stored cases (the player's presentations, an NPC nominator's cited cards): a case keeps this share of its weight for each day since it was presented, and stops counting below the floor. Its weight starts at the listener's trust in the presenter. | `workshop/connections.gd` |
+| `CONNECTIONS_CASE_FADE` | `0.5` | Stored cases (the player's presentations, an NPC nominator's cited cards): a case keeps this share of its weight for each day since it was presented, and stops counting below the floor. Its weight starts at the listener's trust in the presenter. | `game/card_picks.gd`, `workshop/connections.gd` |
 | `CONNECTIONS_CASE_FLOOR` | `0.05` |  | `workshop/connections.gd` |
 | `CONNECTIONS_CASE_FADE_BOUGHT` | `0.9` | Buy-in (Michael, Nov 13): a case a listener bought fades slower. It keeps between CASE_FADE and CASE_FADE_BOUGHT of its weight a day, by how far it moves that listener: the largest move its cards make together on anyone, at the listener's trust in the presenter, against CASE_BUYIN_FULL log-odds (at or over it, the slowest fade). | `workshop/connections.gd` |
 | `CONNECTIONS_CASE_BUYIN_FULL` | `0.7` |  | `workshop/connections.gd` |

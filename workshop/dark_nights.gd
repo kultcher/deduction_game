@@ -18,7 +18,7 @@ static var enabled: bool = true
 ## The chance the Demon is one that brings such nights: its share of the script's, 0 off it or where the script isn't
 ## known. The town's word on the Demon's kind narrows it, as it does the Hexer's (LiveActivity.day_demon_share).
 static func share(view: Dictionary) -> float:
-	var demons: Array = view.get("script_demons", [])
+	var demons: Array = C.demons_left(view, false)
 	match str(view.get("declared_demon_type", "")):
 		"hexer":
 			return 0.0

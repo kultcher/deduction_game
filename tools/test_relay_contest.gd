@@ -81,7 +81,7 @@ func _find_invention() -> Dictionary:
 					continue
 				var night: int = int(rec["entry"].get("day", -1))
 				if dd.info_log.any(func(x): return x is Dictionary and str(x.get("role", "")) == str(dd.role) and int(x.get("day", -1)) == night and not RelayContest.same_data(x, rec["entry"])):
-					return {"ok": true, "evil": n.id, "dead": dd.id}
+					return {"ok": true, "evil": n.id, "dead": dd.id, "rec": rec}
 		return {}, 7, FixtureSeeds.SEEDS_FROM, 60)
 
 
@@ -98,8 +98,9 @@ func _good_contest() -> Dictionary:
 	# Injected: the two talked on the dead's last day. Play produces it (the Dec 21 cohort: 3 times in 20
 	# seven-soul games) but too rarely for a bounded search (test_dead_invention).
 	n.talked_with[dd.id] = int(dd.death_day)  # as the search found it
-	if w.evil_plan.has("dead_inventions"):
-		w.evil_plan["dead_inventions"].erase("%s:%s" % [n.id, dd.id])  # play may have drawn already; drawn afresh
+	# The very reading the search checked against the real one (drawn again, it may match it), with its draw coming up.
+	found["rec"]["on"] = true
+	w.evil_plan["dead_inventions"] = {"%s:%s" % [n.id, dd.id]: found["rec"]}
 	var rec: Dictionary = Evil.dead_invention(w, n)
 	if rec.is_empty() or str(rec.get("dead", "")) != dd.id:
 		check(false, "an invention for the dead to tell (none fit: %s)" % str(rec))
@@ -120,6 +121,7 @@ func _good_contest() -> Dictionary:
 	# The fresh listener trusts the teller more than the answer (set for the test: the siding rule).
 	fresh.npc_trust[n.id] = 0.9
 	fresh.npc_trust[knows.id] = 0.3
+	knows.npc_trust[n.id] = 0.5   # set for the test: in some deals it has none left to lose
 	var trust_before: float = float(knows.npc_trust.get(n.id, 0.5))
 	n.told_to.erase("town|late:%s:%d:%s" % [dd.id, night, str(e.get("role", ""))])
 	n.silenced = false
