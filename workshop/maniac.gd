@@ -6,7 +6,8 @@ const Tuning = preload("res://sim/tuning.gd")
 const C = preload("res://sim/content.gd")
 const History = preload("res://workshop/live_history.gd")
 ## The Demons the judge can weigh a Maniac beside. A script pairs it with no other (ScriptDef.JINXES): "Deal it only with
-## Demons the judge is ready for" (Michael, Dec 24), one to a script. Next: two at once.
+## Demons the judge is ready for" (Michael, Dec 24), however many a script has. With two kinds, which it is stays
+## one hidden fact, mixed as it is without a Maniac, until something settles it (a declaration, or someone waking silenced).
 ## The Vindictus needs nothing of its own here: whether a night was dark goes by whether the hanged soul was a Minion, whichever Minion hunted, so
 ## each reading of the night (LiveActivityFactors._dark_mix) weighs the Maniac by itself.
 ## Beside the Hexer, someone walks to the victim's door on the Maniac's nights, and the hex accounts only for the others (LiveActivityKernel.HexFactor).
@@ -23,13 +24,15 @@ static var enabled: bool = true
 ## Whether a Maniac may be doing the killing: only on a script known to have one.
 static func possible(view: Dictionary) -> bool:
 	var demons: Array = view.get("script_demons", [])
-	return enabled and "maniac" in view.get("script_minions", []) and demons.size() <= 1 and demons.all(func(d): return str(d) in READY_DEMONS)
+	return enabled and "maniac" in view.get("script_minions", []) and demons.all(func(d): return str(d) in READY_DEMONS)
 
 ## Beside a Breathstealer each killing shows whose it was. The Demon's victim wakes silenced the day after the visit and dies the night after;
-## the Maniac's dies at once, never silenced. {"maniac", "demon"}: the nights each is known to have hunted, as bits. Both 0 with another Demon.
+## the Maniac's dies at once, never silenced. {"maniac", "demon"}: the nights each is known to have hunted, as bits. Both 0 with another Demon. With
+## two kinds on the script, nothing shows until someone wakes silenced, and then every killing does, the earlier ones too.
 static func hunted(view: Dictionary) -> Dictionary:
 	var out: Dictionary = {"maniac": 0, "demon": 0}
-	if not possible(view) or not view.get("script_demons", []).any(func(d): return C.is_delayed_demon(str(d))):
+	var demons: Array = C.demons_left(view, false)
+	if not possible(view) or demons.is_empty() or not demons.all(func(d): return C.is_delayed_demon(str(d))):
 		return out
 	var events: Array = view.get("timeline", {}).get("events", [])
 	var silenced: Dictionary = {}

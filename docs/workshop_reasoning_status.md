@@ -680,7 +680,9 @@ not NPC memory of the answer as a fact.
   - Beside a Hexer nothing marks whose a killing was. On the Maniac's nights somebody walked to the door and the day says nothing. On the others nobody
     walked, and where people spent the day is what tells. Its nights are read together, as a walker's are, with the days counted once beside them.
     A guard explains a quiet night a little better than beside a lone Hexer, since a Maniac always comes (`Maniac.hunting_odds`).
-  - It goes with any one Demon (`READY_DEMONS`), and never two on a script (`ScriptDef.maniac_crowded`).
+  - It goes with any Demons (`READY_DEMONS`). With two kinds on the script, which it is stays one hidden fact, each weighed with its own Maniac.
+- **Someone waking silenced settles that the Demon is the Breathstealer,** with or without a Maniac (`Content.demons_left`). Beside a Maniac, the earlier killings with no
+  silence were then the Maniac's. Nobody works out that a Breathstealer who has silenced no one must have a Maniac hunting for it.
 - **A Wakeman's reading** (experimental; Michael, Dec 24; `workshop/watch_reports.gd`) is a Night Watch list about one person. "Was there"
   weighs on them as a list naming them, "wasn't" as one leaving them out, and neither says anything of others. "Wasn't there" is
   never told of a stolen face, so a Changeling doesn't soften it. An evil Wakeman's word is contested as any sighting is.
@@ -832,6 +834,8 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
 
 ## Change log
 
+- **2026-12-26 (the Maniac beside two Demons, experimental; Michael, Dec 24):** The judge weighed a Maniac beside one Demon only. → A script may have several, and each kind is weighed
+  with its own Maniac. On any script, someone waking silenced now settles that it's the Breathstealer. `test_maniac_judge`, `test_breathstealer_demon`.
 - **2026-12-26 (the Maniac beside the Hexer, experimental; Michael, Dec 24):** No script could pair them. → Each death may have been the Maniac's walk or the hex, and the
   day's evidence counts only for the nights no Maniac hunted. On every Maniac script, what people are told of who hunted is now read beside the walks. `test_maniac_judge`.
 - **2026-12-26 (the Maniac beside the Vindictus, experimental; Michael, Dec 24):** No script could pair them. → The two are weighed together: a night was dark if whoever hanged
