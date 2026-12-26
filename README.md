@@ -28,7 +28,7 @@ After pulling, build the C# solver once (`dotnet build Demonologist.csproj -c De
 run Godot with `--headless --path . --import` so new art is imported.
 
 **In the editor:** open the project and press Play. The **New Case** screen asks for a
-script (The Usual Sinners, Dynamic, or a custom one you make or load), then the case number,
+script (Lesser Evils, The Usual Sinners, Dynamic, or a custom one you make or load), then the case number,
 town population (7 or 10) and Storyteller, then Start. **More ▸ New case** brings it back. Everything can be done
 with the mouse; the typed prompt still works as a fallback.
 

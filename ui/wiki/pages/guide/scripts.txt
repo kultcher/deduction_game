@@ -2,7 +2,7 @@ Cases in No Saints at Sundown are heavily shaped by [Roles](guide:roles). These 
 
 There are three types of Scripts: Curated, Dynamic and Custom.
 
-**Curated: **A deliberately balanced Script that should deliver a fair game. Currently, the only Curated Script is **The Usual Sinners**.
+**Curated: **A deliberately balanced Script that should deliver a fair game. There are two: **Lesser Evils**, a simpler Script for a town of seven, and **The Usual Sinners**.
 
 **Dynamic: **A semi-randomly generated Script that pulls from all possible Roles, with some guards to prevent unbalanced scenarios. (Experimental Roles only appear if you allow them when you set up the case.)
 

@@ -93,7 +93,7 @@ func _fit() -> void:
 	_row.add_theme_constant_override("separation", int(gap))
 	var wide: float = clampf((size.x - sides - gap * (_row.get_child_count() - 1)) / _row.get_child_count(), 160.0, 330.0)
 	for card in _row.get_children():
-		card.custom_minimum_size = Vector2(wide, minf(wide * 1.5, size.y * 0.56))
+		card.custom_minimum_size = Vector2(wide, minf(wide * 1.8, size.y * 0.64))
 
 ## Shows the cards, with the keyboard on the script played last. `recommend`: the first script carries a "Recommended" tag, until the player has won
 ## a real case (Michael, Dec 26). `scripts`: each card's script, for its counts.

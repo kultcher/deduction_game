@@ -1890,7 +1890,10 @@ current balance results. **[watch]**
 
 - **New Case screen** (`ui/new_case_screen.gd`): opens on **Script Select**
   (`ui/script_select.gd`), each script a large card on a dark ground that lifts toward the
-  player with coloured light behind it. Picking one opens its setup page: case number, town
+  player with coloured light behind it. The first, **Lesser Evils**, is the
+  one to play after the tutorial: always seven townsfolk, and tagged "Recommended" until the
+  player has won a case. Each card gives its town sizes and role counts, read from the script.
+  Picking one opens its setup page: case number, town
   population, then the Friendly / Balanced / Spiteful Storyteller. Dynamic's page adds
   Reroll, which kinds of experimental role it may draw, and a Demon count (greyed out for
   now); Custom's adds the script editor and Load from File. "See the script" shows the
