@@ -10,6 +10,37 @@ session notes are kept for the record; code pointers may have moved since.
 
 
 
+## Closed, Dec 26, 2026 (Seneschal's tidy, which Michael left to its judgment; recorded by Claude-Vicar)
+
+- **Making more Workshop choices count** (what's left of "Workshop cleanup and refinement"; the rest is built and closed, Dec 24).
+  - **When a choice will count** (Michael, Dec 24): a pick counts if its card is in the case and the player's answer makes
+    the case's claim clearly more likely (half again, in odds). It's worth 0.5 at the top, for "X is evil" and "X is good"
+    alike.
+  - **On hold: not cleared to build.**
+
+  Owner **Quill**, with **Herald** (the UI). `[decided]`
+  - **Closed Dec 26:** built and merged (#1477, #1480, #1489, #1493, #1496), so "on hold" above is out of date. When a player's picks on a
+    case's cards are mostly right, the case lands harder, and when they're mostly wrong it loses some of what it did. The rules are in
+    [docs/design/card_choices.md](docs/design/card_choices.md). One adjustment is still with **Quill**: bonuses are capped before costs come off
+    (Michael, Dec 26). That file also records a known gap, a way to file wrong picks cheaply at the meeting, which is with Michael.
+
+- **Storyteller: tailored evil bluff selection** (Michael, Dec 21). The Storyteller chooses evil's
+  bluffs to suit the case, instead of leaving them to the deal's draw.
+
+  **Decided (Michael, Dec 24 and 25) and approved to go in (Dec 26).** Built; it closes when its PR merges. It makes no measurable difference to balance, in
+  500 ten-person bot deals or 437 seven-person deals (the design note has the figures). The rules replace the Dec 23 directions for Friendly, Balanced and Spiteful.
+  - **The goal** is to help evil, by not giving it bluffs that a good role in play easily counters.
+  - **Every set** has at least one night-walking role and one ongoing-information role, as separate bluffs.
+  - **Lean towards a first-night role too** (+2.5), without requiring it, so that a 7-person town's three bluffs can still
+    include the Martyr, Veteran, Sexton, Gravedigger or Executor.
+  - **Lean away from the Lamplighter bluff when a Night Watch is in play** (-5, about seven times less likely). The lean wins over the
+    night-walking role: a Lamplighter doesn't count as the set's walker then, even if that leaves evil with no walking bluff (Dec 25).
+  - **The same on every Storyteller setting,** with no promise that one can be caught.
+  - **Design note:** [docs/design/tailored_bluffs.md](docs/design/tailored_bluffs.md), with what catches each bluff.
+
+  Owner **Beadle**. `[decided]`
+  - **Closed Dec 26:** merged (#1486).
+
 ## Closed, Dec 24, 2026 (Seneschal's tidy, which Michael left to its judgment; recorded by Claude-Vicar)
 
 - **Conversation option buttons overflow at 1280×800** (Michael accepted, Dec 19). On the Steam
