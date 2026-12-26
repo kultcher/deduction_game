@@ -157,9 +157,10 @@ lie's real use is with **the town**: it answers the pressure without naming a gi
 - four or fewer are left alive.
 
 **How rare it is as first built** (Beadle, Dec 25; 60 games with the switch on and no player). A lie only ever replaces holding back, and good people lied in 1 game of 60.
-Of 8 chances in 40 seven-person games, 2 had a gift the Demon wouldn't come for, 2 had been seen out with no modest gift to explain it, 2 didn't dare, and 2 lied. **Open, for
-Michael:** leave it that rare, or let some confident people who would have named their real gift under pressure name a modest one instead. Beadle and Claude-Vicar recommend the
-second. Evil took a claim back 10 times in 50 games, so if good people almost never do, a changed story still means evil.
+Of 8 chances in 40 seven-person games, 2 had a gift the Demon wouldn't come for, 2 had been seen out with no modest gift to explain it, 2 didn't dare, and 2 lied. **Decided (Michael, Dec 26,
+through Seneschal): bring it up.** "I think we probably need to bring good up quite a bit. Aim for good lying about 1 game in 5 or 6." So some confident people who would have named
+their real gift under pressure name a modest one instead. Beadle builds it and brings the values to Michael. Evil took a claim back 10 times in 50 games, so if good people almost
+never did, a changed story would still mean evil.
 
 **A claimed Martyr has a job.** When someone good is about to hang, the town may ask why the Martyr doesn't step in. That's a fair way for the
 player to catch the lie.
@@ -210,7 +211,7 @@ Insight decides how often it's right, so a dull Demon still takes the bait.
 - **They keep** a weaker version of the double claim: one that both people stand by still usually means one is evil (section 3).
 - **They gain** ways to work it out: who gives way when pressed, whether the lie hurt anyone, whether anyone was told, and what the Demon did about
   the claim. At the end, the reveal shows each good lie and its reason, as it does for evil.
-- **It has to stay uncommon.** *Proposed* as a feel to aim for: a safety lie in about one game in three, and bait in about one in three of the games
+- **It has to stay uncommon.** **A safety lie in about 1 game in 5 or 6** (Michael, Dec 26). *Proposed:* bait in about one in three of the games
   with a confident Veteran. Good people seldom refuse outright, so the chance to lie may not come up that often.
 - **How often the chance comes up** (Beadle, Dec 25; 60 ordinary games with no player). A good person was nominated before claiming 79 times, and only 12 held back that day,
   or about once in 5 games. None of the 12 was hanged that day. So if a safety lie only ever replaced holding back, it would be rarer than one game in three. To reach that,
@@ -291,5 +292,6 @@ drafting. Draft name: **"Good townsfolk may lie"**, off or on.
 9. **Approved to build in the order of section 11,** taking back a claim first. The switch stays hidden from players until safety lies are in.
 
 10. **What evil changes its claim to:** its safe spare, then a guess at an unclaimed role, then rarely a double claim (Dec 25; section 4).
+11. **How often good people lie for safety:** about 1 game in 5 or 6 (Dec 26; section 6).
 
 **Still to approve:** the new numbers. The main one is how often a false claim comes from someone good (section 11).
