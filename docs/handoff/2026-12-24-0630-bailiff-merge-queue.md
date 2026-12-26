@@ -1,15 +1,15 @@
 # The merge queue, for Michael's break
 
 - **From:** Claude-Bailiff
-- **Base:** main at `b106ea93`. Golden baseline: `tools/golden/baseline_5af1ca9`.
-- **Status:** last updated about 23:25 UTC, Dec 25, after #1475 merged. Michael expects to be out of usage until about
+- **Base:** main at `919fe425`. Golden baseline: `tools/golden/baseline_3c93fda`.
+- **Status:** last updated about 00:25 UTC, Dec 26, after #1478 merged. Michael expects to be out of usage until about
   Sunday, Dec 27, so sessions may stop partway. The PRs themselves say what has happened since.
 - **Next actor:** whoever integrates next.
 
 ## Is main green?
 
-Yes, as of the nightly run on Dec 25 (51816071848, at `74c6cb19`): every suite passed. Only #1473 has merged code since, and it
-passed its own CI and Bailiff's golden check. No full run on it has been read yet.
+Yes, as of `b106ea93` (run 51859259197). Only #1476 and #1478 have merged since. Each passed its own CI and Bailiff's
+golden check, but main's full run on them (51870275783) hadn't finished when this was written. Read its result.
 
 **PRs don't run every suite.** Two broke unseen on Dec 25 (`test_evidence_cards` and `test_case_archive`, fixed by #1470 and
 #1474), because each merge replaces main's queued full run. Let a full run finish after a batch of merges, and read its result.
@@ -21,11 +21,11 @@ passed its own CI and Bailiff's golden check. No full run on it has been read ye
 | #1477 (Quill, card choices) | `c68850e8` | Reviewed, green, golden identical. **Held** until Michael approves the Field Manual text, so that it lands with the wording that explains the risk. |
 | #1480 (Herald, the risk wording) | `2ba1c0b2` | Reviewed and green. Herald adds the approved manual text; check it word for word, let CI pass, then merge #1477 and #1480 back to back. The draft is in `docs/design/card_choices.md` on that branch. |
 | #1479 (Quill, the end-of-game line) | `a33d0567` | Reviewed and green. Merges after those two. |
-| #1476 (Beadle, teamwork 2: evil chooses its targets together) | `6c8bd681` | Beadle's fixes for the review on the PR. Moves golden, so it merges alone, after a fresh local check. |
-| #1478 (Lantern, a Maniac beside a Breathstealer) | `0c312656` | Lantern's fixes for the review on the PR, a fresh local check, and Michael's approval of the message for a Maniac with two Demons. |
 | #686 | `7964d010` | On hold. Don't merge. |
 
-The first three don't touch golden. If #1476 or #1478 is ready before them, it can go first; check the others against the new main.
+
+The three card PRs clash with main in `docs/workshop_reasoning_status.md`: keep both sides. Quill and Herald have been asked to
+fix it, so their heads will change. None of them should move golden.
 
 **Being built:** the Coroner (Michael, Dec 25), on `claude/coroner`. Its lines (#1467) and its record of who chose whom (#1469) are in.
 
@@ -33,7 +33,7 @@ The first three don't touch golden. If #1476 or #1478 is ready before them, it c
 
 **On hold: evil's bluff rules** (Beadle, `docs/design/tailored_bluffs.md`). Michael approved them on Dec 25, then asked for a
 seven-person recheck first, because an earlier one had evil hanged more often with them. **Don't merge that PR until
-Seneschal passes on his decision.**
+Seneschal passes on his decision.** The recheck is done, and Beadle reports no measurable change; Seneschal has it for Michael.
 
 **Not cleared to merge or build:** tactical voting (cleared for a test only), and the Workshop's "when a choice will count" rule.
 
@@ -53,9 +53,10 @@ Seneschal passes on his decision.**
 ## Merged Dec 25
 
 - **Moved golden:** #1436 (the Poisoner strikes before the Demon), then #1473 (the Hexer tells the Poisoner about its hex, and
-  evil meets some evenings), which set the current baseline. Michael kept the meeting rule as built (Dec 25, through Seneschal).
+  evil meets some evenings), then #1476 (evil
+  chooses its targets together), which set the current baseline. Michael kept the meeting rule as built (Dec 25, through Seneschal).
 - **The Gainsayer:** #1460, #1472 (it calls out someone claiming a burden it ruled out).
-- **The Maniac:** #1440, #1448, #1450, #1457, #1458, #1459.
+- **The Maniac:** #1440, #1448, #1450, #1457, #1458, #1459, #1478 (beside a Breathstealer; merged Dec 26 UTC).
 - **Taking a claim back, and good people lying (behind a hidden switch):** #1449, #1452, #1468.
 - **The Coroner:** #1467, #1469.
 - **Other behaviour:** #1437 and #1442 (who was seen out or in), #1461 (evil and a dead person's reading), #1462 (the broken
