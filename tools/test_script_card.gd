@@ -66,6 +66,18 @@ func _run() -> void:
 	card.mouse_entered.emit()
 	_check(card.disabled and card.focus_mode == Control.FOCUS_NONE, "a script still to come can't be chosen or focused")
 	_check(not lift.visible and lift._want == 0.0, "and doesn't lift or light")
+	# The ribbon ("Recommended"): on and off at any time, on the card at its smallest, clear of the name.
+	card.enabled = true
+	card.size = Vector2(160, 240)
+	_check(not card._ribbon.visible and not card._ribbon_words.visible, "no ribbon until it's given one")
+	card.badge = "Recommended"
+	await process_frame
+	var tag := Rect2(card._ribbon.position, card._ribbon.size)
+	_check(card._ribbon.visible and card._ribbon_words.text == "Recommended", "a ribbon when it is")
+	_check(tag.position.x > 0.0 and tag.end.x < 160.0 and card._ribbon_words.get_combined_minimum_size().x <= tag.size.x, "it fits the smallest card (%s)" % tag)
+	_check(tag.end.y < card._name.position.y and -tag.position.y < ScriptCard.ROOM.y, "clear of the name, and within the card's room above")
+	card.badge = ""
+	_check(not card._ribbon.visible and not card._ribbon_words.visible, "and it comes off again")
 	card.queue_free()
 	DirAccess.remove_absolute("user://test_script_card.cfg")
 	GameSettings._test_settings_path = ""
