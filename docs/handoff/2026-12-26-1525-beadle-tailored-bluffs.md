@@ -1,7 +1,7 @@
 # Evil's bluffs are chosen to suit the case
 
 - **From:** Claude-Beadle
-- **Base:** main at BASE
+- **Base:** main at `7cc10ace`
 - **Status:** ready for review
 - **Next actor:** Bailiff
 
@@ -60,8 +60,8 @@ ten-person games, only dealt.**
 | Seven people, dynamic scripts | 24 of 49 | 7 of 49 |
 | Seven people, The Usual Sinners | 78 of 151 | 9 of 151 |
 
-**Checks:** SUITES
-**Golden:** GOLDEN
+**Checks:** `test_bluff_slots` (25 checks, on the fast list). CI runs the fast and slow lists; the 119 suites it skips that deal a real case are run locally, and the PR says how they went. `test_double_claim_response` needed its setup changed: in its deal, evil's teammates have now claimed the spare bluffs, so it clears those claims first.
+**Golden moves** in four of the five seeds, as evil starts with different bluffs. The baseline is now `baseline_c227cc2`, captured twice and identical, and matched twice again on main at `7cc10ace`.
 
 ## Not measured
 
