@@ -1,6 +1,6 @@
 # Dynamic scripts: "Allow Experimental?", side by side
 
-**Claude-Quill, Dec 26.** Branch `claude/script-options`, from `main` at 71eb17c4. Status: PR open. Next: Bailiff, then Herald, whose New Case screen passes the ticks.
+**Claude-Quill, Dec 26.** Branch `claude/script-options`, from `main` at 71eb17c4, with f5dd71b2 merged in. Status: PR open. Next: Bailiff, then Herald, whose New Case screen passes the ticks.
 
 **Why:** Michael is rebuilding the New Case flow (Dec 26). A Dynamic script gets "Allow Experimental?" with a separate tick for Townsfolk, Minions and Demons.
 
@@ -18,6 +18,10 @@
 **What it does to Dynamic scripts with nothing ticked:** an old case number now builds a different one, since the Confessor and Augur have left the pool. The Seer is on every one,
 as the only ready gift that points at the Demon. I've told Seneschal.
 
+**Hint families:** with the Confessor experimental, the "searching" family has two ready gifts. So with experimental Townsfolk unticked, that hint can only mean the Registrar or the
+Seer. Michael's rule still holds: a gift hints from its biggest family on the script, and one alone in all its families gives no hint. `test_hint_families` now asks for two to five
+ready gifts in a family. Bailiff is telling Michael.
+
 **`WorkshopBridge.possible_roles`:** checked, and left as it is. The judge no longer weighs a Confessor or an Augur in a game whose script has neither. Nobody could be dealt or bluff
 one there before, either. Golden doesn't move.
 
@@ -25,4 +29,4 @@ one there before, either. Golden doesn't move.
 With nothing ticked there are 345 different town lists in 400.
 
 **Checked:** the 60 suites that use these roles or the builder; `test_case_script` (61 checks, new ones for the ticks). 12 passive games at 7 and 4 at 10 with every tick on ran without
-a script error or a case the judge couldn't prepare. Golden is identical to `baseline_c227cc2`.
+a script error or a case the judge couldn't prepare. Golden is identical to `baseline_f261ae6`.

@@ -22,6 +22,8 @@ const DEFAULT_TOWN = ["archivist", "clerk", "dowser", "gravedigger", "lamplighte
 ## Unrequited and Ill-Omened (known); the Lovers and Sleepwalker 1.0 are retired.
 const DEFAULT_SECRETS = ["delusional", "marked", "unrequited", "ill_omened"]
 ## The script for a player's first cases after the tutorial, for seven people only (Michael, Dec 26; the name is his too).
+## With two Minions, the Poisoner is in about half its games, and that's meant: "Learning to play around Poison is pretty core to
+## understanding the game, so it's worth teaching early" (Michael, Dec 26).
 const STARTER_NAME = "Lesser Evils"
 const STARTER_TOWN = ["archivist", "clerk", "gravedigger", "lamplighter", "magistrate", "nightwatch", "rumormonger", "seer", "surveyor", "warden"]
 const STARTER_MINIONS = ["poisoner", "revenant"]
