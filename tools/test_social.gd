@@ -141,6 +141,8 @@ func _test_veteran_combo() -> void:
 		w.public_claims.append({"day": 1, "who": vet.id, "role": "veteran"})
 		# Make them the obvious target.
 		Evil.add_intel(w, w.demon(), "threat", vet.id, 6.0, "test")
+		# Drawn: not the rare night it kills someone nobody would predict (3 in 100).
+		w.decision_draw_override = func(_d, _p, _who, topic, _t, _e, draw, _n): return 0.999 if topic == "unpredictable_kill" else draw
 		# The Poisoner strikes first (Michael, Dec 24), so the two settle it beforehand.
 		if Evil._veteran_to_break(w) != vet.id:
 			continue
