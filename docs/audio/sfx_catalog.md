@@ -137,6 +137,7 @@ This is where the player spends the most time, so it gets the most care, and the
 | Drop a card | 571576 card deal, played softer (Michael: "a bit too strong") | The drag ending, unless the card went into the Workshop |
 | Card into the Workshop | A paper slide Michael cut from Old_book.ogg | `workshop_drawer.gd` `add_card` and a multi-card drop |
 | Link two cards | The board's tack, as for new evidence (Michael, Dec 26; it replaces 288932 knot-tieing) | `case_workshop_canvas.gd`, when a link is made by hand, timed to the tack going in; a refused link plays Refuse |
+| Cut a string | 755155 scissor sound (8bid, CC0; found by Michael, Dec 26), one closing snap | `live_case_workshop.gd` `cut_string()`, as the string is cut |
 | File a case | 759526 wax seal, the press only | `live_case_workshop.gd` `_file()`; a refused filing plays Refuse |
 
 Licences: all CC0 or public domain (Old_book.ogg, per Michael, Dec 19) except the tack, which is

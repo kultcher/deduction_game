@@ -15,6 +15,7 @@
 ##   pickup / drop  a card dragged off the board, and let go (unless it went into the Workshop)
 ##   workshop  a card put into the Workshop (a paper slide Michael cut from Old_book)
 ##   link      two Workshop cards linked: the board's tack, in place of a knot tied (Michael, Dec 26)
+##   cut       a string cut on the board: one snap of a pair of scissors (Michael, Dec 26)
 ##   file      a case filed (the wax seal pressed)
 ## And the phase bells (catalog §5; Michael, Dec 19), played as their headline appears:
 ##   dawn      "Day N Dawns": a distant rooster, a pause, then one stroke of the church bell
@@ -70,6 +71,7 @@ const STREAMS := {
 	"drop": "res://assets/audio/sfx/board_drop.wav",
 	"workshop": "res://assets/audio/sfx/board_workshop.wav",
 	"link": "res://assets/audio/sfx/board_pin.wav",
+	"cut": "res://assets/audio/sfx/board_cut.wav",
 	"file": "res://assets/audio/sfx/board_file.wav",
 	"dawn": "res://assets/audio/sfx/phase_dawn.ogg",
 	"meeting": "res://assets/audio/sfx/phase_meeting.ogg",
@@ -123,7 +125,7 @@ const BELLS := ["dawn", "meeting", "nightfall", "afternoon", "evening", "toll", 
 const GAIN_DB := {"tap": -6.0, "choose": -4.0, "commit": -2.0, "refuse": -5.0, "open": -6.0, "close": -11.0,
 	# The drop is softer than the pin (catalog §3), and Michael found the card deal "a bit too
 	# strong" for it (Dec 19). The filed case's seal is the most satisfying commit.
-	"pin": -4.0, "pickup": -6.0, "drop": -10.0, "workshop": -5.0, "link": -4.0, "file": -1.0,
+	"pin": -4.0, "pickup": -6.0, "drop": -10.0, "workshop": -5.0, "link": -4.0, "cut": -7.0, "file": -1.0,
 	"dawn": -4.0, "meeting": -4.0, "nightfall": -3.0, "ward": -5.0,
 	# The birdsong is dense, so it sits well under the bells (Michael, Dec 19: "a lot louder
 	# than some of the other sounds"): about as loud as the nightfall bell.
