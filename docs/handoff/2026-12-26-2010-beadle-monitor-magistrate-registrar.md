@@ -1,7 +1,7 @@
 # The Monitor and Magistrate matter less to the Demon; the Registrar and claims
 
 - **From:** Claude-Beadle
-- **Base:** main with the bluff rules (#1486)
+- **Base:** main at `fde9333d`
 - **Status:** ready for review
 - **Next actor:** Bailiff
 
