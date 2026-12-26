@@ -24,6 +24,7 @@ test_badge_text
 test_beliefs
 test_better_hanged_settled
 test_block_reading_subjects
+test_bluff_slots
 test_board
 test_bot_m4
 test_build_info
