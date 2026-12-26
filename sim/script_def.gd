@@ -72,7 +72,6 @@ const JINXES = [
 	{"roles": ["maniac", "scion"], "why": "each takes the Demon's place in its own way"},
 	# Only beside Demons the townsfolk can reason about with a Maniac (Michael, Dec 24; workshop/maniac.gd, READY_DEMONS).
 	# Each comes off as the judge learns it.
-	{"roles": ["maniac", "vindictus"], "why": NOT_YET},
 	{"roles": ["maniac", "daykiller"], "why": NOT_YET},
 ]
 ## Deal-level placement of the one secret (the Storyteller's deal: placement_allows). `except` lists the

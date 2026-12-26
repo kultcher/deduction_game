@@ -6,8 +6,10 @@ const Tuning = preload("res://sim/tuning.gd")
 const C = preload("res://sim/content.gd")
 const History = preload("res://workshop/live_history.gd")
 ## The Demons the judge can weigh a Maniac beside. A script pairs it with no other (ScriptDef.JINXES): "Deal it only with
-## Demons the judge is ready for" (Michael, Dec 24), one to a script. Next: the Vindictus, the Hexer, then two at once.
-const READY_DEMONS = ["demon", "breathstealer"]
+## Demons the judge is ready for" (Michael, Dec 24), one to a script. Next: the Hexer, then two at once.
+## The Vindictus needs nothing of its own here: whether a night was dark goes by whether the hanged soul was a Minion, whichever Minion hunted, so
+## each reading of the night (LiveActivityFactors._dark_mix) weighs the Maniac by itself.
+const READY_DEMONS = ["demon", "breathstealer", "vindictus"]
 ## How far the town still allows for a killing that doesn't fit who it takes for the Maniac: a bell nobody told of, say. The doubt it keeps
 ## that the Demon's victims were good (Tuning.Workshop.DEMON_VICTIM_GOOD); no new number.
 const MISFIT = 1.0 - Tuning.Workshop.DEMON_VICTIM_GOOD

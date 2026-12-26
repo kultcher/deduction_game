@@ -1,6 +1,6 @@
 # The Maniac in the judge (a plan for Michael)
 
-*By Claude-Lantern, Dec 25, 2026. **Steps 1 and 2, the ordinary Demon and the Breathstealer, are built** (`workshop/maniac.gd`, `LiveActivityKernel.ManiacScore`,
+*By Claude-Lantern, Dec 25, 2026. **Steps 1 to 3, the ordinary Demon, the Breathstealer and the Vindictus, are built** (`workshop/maniac.gd`, `LiveActivityKernel.ManiacScore`,
 `test_maniac_judge`); the other Demons are still a plan. It sits beside Quill's plan for the trace solver
 ([maniac_traces.md](maniac_traces.md)). The Maniac is today's Brute, renamed.*
 
@@ -142,6 +142,18 @@ This is public, so it counts once for each person, like a Demon's victim being g
   77 in one of ten; four towns, one hanging each). It's built again for each different set of nights somebody kept home, three of them after one hanging
   (`LiveActivityFactors._home_variant`). Scoring the towns takes 15 to 70% longer.
 - **Not measured:** how whole games end.
+
+## Step 3, the Vindictus (Dec 26)
+
+**It needed no new reasoning.** Hanging the Maniac brings a night when nobody can be seen, and gives the killing to the Demon that same night. Whether a night was dark goes by whether
+the hanged person was a Minion, whichever Minion had been hunting. So each way of reading the night weighs the Maniac by itself, and the two don't get in each other's way.
+- **"Nobody was seen"** at the new victim's door, the night the Maniac hangs, now fits. Beside an ordinary Demon it hardly does.
+- **Somebody seen that night** says it wasn't dark, so the person hanged wasn't a Minion.
+
+**What it does to beliefs:** on average, next to nothing. Over 41 evenings in 22 towns (28 in towns of seven, 13 in towns of ten; days 3 and 4), no group moved by more than a point. The dark night
+already points at the hanged person as a Minion, and the killings don't show whose they were, as the Breathstealer's do.
+
+**Speed:** judging takes about 30 to 50% longer on these scripts, and at worst about twice as long. **Not measured:** how whole games end.
 
 ## Answers to Quill
 
