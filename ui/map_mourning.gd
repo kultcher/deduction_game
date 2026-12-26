@@ -6,6 +6,7 @@
 ## gallows, under the time-of-day grade. Reduced motion: the change is made at once, and the crows keep still.
 extends Control
 
+const StandIn = preload("res://ui/stand_in.gd")
 const BARE := "res://assets/art/map/bare/town_bare_%s"
 const MOURNING := "res://assets/art/mourning/%s.png"
 const FADE_SECONDS := 5.0
@@ -92,16 +93,17 @@ func _init() -> void:
 	_aim.resize(256)
 	_lookup = Image.create(256, 1, false, Image.FORMAT_R8)
 	_lookup_tex = ImageTexture.create_from_image(_lookup)
-	var m := ShaderMaterial.new()
-	m.shader = Shader.new()
-	m.shader.code = SHADER
-	m.set_shader_parameter("bare", load(BARE % "green.png"))
-	m.set_shader_parameter("plants", load(BARE % "mask.png"))
-	m.set_shader_parameter("grass", load(BARE % "grass.png"))
-	m.set_shader_parameter("turned", _lookup_tex)
-	_picture.material = m
+	if ResourceLoader.exists(BARE % "green.png"):   # without the art, the map doesn't change with the deaths
+		var m := ShaderMaterial.new()
+		m.shader = Shader.new()
+		m.shader.code = SHADER
+		m.set_shader_parameter("bare", load(BARE % "green.png"))
+		m.set_shader_parameter("plants", load(BARE % "mask.png"))
+		m.set_shader_parameter("grass", load(BARE % "grass.png"))
+		m.set_shader_parameter("turned", _lookup_tex)
+		_picture.material = m
 	for p in ["perched", "pecking", "wings"]:
-		_crow_art[p] = load(MOURNING % ("crow_" + p))
+		_crow_art[p] = StandIn.or_clear(MOURNING % ("crow_" + p), Vector2i(64, 64))
 	crows = Control.new()
 	crows.name = "MapCrows"
 	crows.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -179,7 +181,8 @@ func _apply() -> void:
 	for i in range(256):
 		_lookup.set_pixel(i, 0, Color(_levels[i], 0, 0))
 	_lookup_tex.update(_lookup)
-	_picture.material.set_shader_parameter("dull", dull)
+	if _picture.material != null:
+		_picture.material.set_shader_parameter("dull", dull)
 
 ## One crow for each of the dead, up to as many as there are places: what each is doing at time `t`.
 func crow_poses(t: float) -> Array:

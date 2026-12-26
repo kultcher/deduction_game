@@ -30,7 +30,7 @@ extends Control
 
 const PortraitFx = preload("res://ui/portrait_fx.gd")
 const PaperTear = preload("res://ui/fx/paper_tear.gd")
-const PITCHFORK = preload("res://assets/art/decor/pitchfork.png")
+const PITCHFORK = "res://assets/art/decor/pitchfork.png"
 const UITheme = preload("res://ui/theme.gd")
 
 ## The wheel has stopped on its slice.
@@ -660,8 +660,16 @@ class Pitchfork extends Control:
 		mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 	func _draw() -> void:
-		var tex: Texture2D = PITCHFORK
+		var tex: Texture2D = load(PITCHFORK) if ResourceLoader.exists(PITCHFORK) else null
 		var L: float = length
+		if tex == null:   # a build without the art: a plain fork, its middle tip at the origin
+			var wood := Color(0.45, 0.31, 0.17)
+			var iron := Color(0.62, 0.62, 0.66)
+			draw_line(Vector2(L * 0.3, 0.0), Vector2(L, 0.0), wood, L * 0.04, true)
+			draw_line(Vector2(L * 0.28, -L * 0.1), Vector2(L * 0.28, L * 0.1), iron, L * 0.035, true)
+			for y in [-0.1, 0.0, 0.1]:
+				draw_line(Vector2(L * (0.0 if y == 0.0 else 0.03), L * y), Vector2(L * 0.29, L * y), iron, L * 0.03, true)
+			return
 		var h: float = L * tex.get_height() / tex.get_width()
 		var r := Rect2(Vector2(0.0, -h * TIP_Y), Vector2(L, h))
 		draw_texture_rect(tex, Rect2(r.position + Vector2(L * 0.02, L * 0.035), r.size), false, Color(0, 0, 0, 0.3))
