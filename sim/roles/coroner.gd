@@ -10,6 +10,7 @@
 extends "res://sim/role_def.gd"
 
 const AbilityLog = preload("res://sim/ability_log.gd")
+const Gifts = preload("res://sim/gifts.gd")
 ## By this day's meeting it chooses whether or not anyone tempting has come forward: waiting longer risks dying first.
 const LAST_DAY = 2
 
@@ -30,18 +31,18 @@ func is_valid_gift_time(observed_at: Dictionary) -> bool:
 	return int(observed_at.get("day", -1)) >= 1
 
 
-## Its person has died, or the reading is in (Michael, Nov 20: spent one-shots
-## score nothing).
-func kill_claim_spent(w, n) -> bool:
-	return n.coroner_resolved or (n.coroner_target != "" and not (w.by_id.has(n.coroner_target) and w.by_id[n.coroner_target].alive))
+## Spent only once the town has heard its list: "if for some reason it hasn't shared its reading yet, it should stay high priority" (Michael,
+## Dec 26). Evil doesn't know whom it chose, so their death tells it nothing.
+func kill_claim_spent(_w, n) -> bool:
+	return _list_told(n)
 
 
-func gift_live_tonight(w, n) -> bool:
-	if n.coroner_resolved:
-		return false
-	if n.coroner_target == "":
-		return true
-	return w.by_id.has(n.coroner_target) and w.by_id[n.coroner_target].alive
+func gift_live_tonight(_w, n) -> bool:
+	return not _list_told(n)
+
+
+static func _list_told(n) -> bool:
+	return n.info_log.any(func(e): return str(e.get("role", "")) == "coroner" and e.get("shared", false) and not e.get("data", {}).get("assigned", false))
 
 
 ## Until its list is in, it hides as a gift still to come does. With the list, the gift is spent, so it tells the town.
@@ -112,8 +113,7 @@ func _reading_text(tgt_name: String, d: Dictionary) -> String:
 	return "I learned that " + ", and that ".join(PackedStringArray(parts))
 
 
-## As its teller says it (Michael, Dec 25; docs/design/coroner_lines.md), or "" for the plain words: a reading without a side, or in the
-## Executor's shape, which evil's bluff still has.
+## As its teller says it (Michael, Dec 25; docs/design/coroner_lines.md), or "" for the plain words: a reading without a side.
 func voiced_reading(w, n, e: Dictionary, _audience: String) -> String:
 	var d: Dictionary = e.get("data", {})
 	if not w.by_id.has(str(d.get("target", ""))):
@@ -219,10 +219,13 @@ func _confide_to(w, n, to: String) -> Dictionary:
 ## Asked by the Demonologist about its gift while its person lives (docs/design/coroner_lines.md, a and b; Michael, Dec 25). They can be the one
 ## it tells, trusted as much as a friend would have to be. Otherwise it says it has chosen, and why it won't say whom.
 func answer_gift_custom(w, n, _first_time: bool, tier: int, lines: Array, facts: Array, mind, _night_name: Callable, _block_name: Callable) -> Dictionary:
-	if n.is_evil() or n.coroner_target == "" or n.coroner_resolved or not w.by_id[n.coroner_target].alive:
+	if n.is_evil():
+		if not _bluffer_chose(w) or bool(w.evil_plan.get("coroner_bluff_resolved_" + n.id, false)):
+			return {}
+	elif n.coroner_target == "" or n.coroner_resolved or not w.by_id[n.coroner_target].alive:
 		return {}
 	var told: Dictionary = n.dialogue_memory.get("coroner_confided", {})
-	if told.is_empty() and tier >= 4 and n.trust >= Tuning.Social.SEED_TRUST_MIN:
+	if not n.is_evil() and told.is_empty() and tier >= 4 and n.trust >= Tuning.Social.SEED_TRUST_MIN:
 		told = {"to": "player", "entry": _confide_to(w, n, "player")}
 		w.dlog.think(n.id, "coroner_confide", "Tells the Demonologist, whom it trusts, that it chose %s." % w.by_id[n.coroner_target].name, {"to": "player"})
 	if str(told.get("to", "")) == "player":
@@ -236,25 +239,66 @@ func answer_gift_custom(w, n, _first_time: bool, tier: int, lines: Array, facts:
 
 ## Telling the town its list, it remarks on whoever has told the town a reading of the dead person in a gift that isn't on it, the first
 ## of them (coroner_lines.md, f). It never says they lied: either gift may have been broken. Nothing is weighed here; that's the judge's.
-func after_public_reading(w, n, e: Dictionary, lines: Array, mind) -> void:
+## Then the friend it told whom it chose backs it up.
+func after_public_reading(w, n, e: Dictionary, lines: Array, facts: Array, mind) -> void:
 	var d: Dictionary = e.get("data", {})
-	if not d.has("roles") or d.get("partial", false):
+	if not d.has("roles"):
 		return
+	if not d.get("partial", false):
+		for r in readers_of(w, str(d.target)):
+			if r.who == n.id or r.role in d.roles:
+				continue
+			var m = w.by_id[r.who]
+			var rn: String = content().role_name(r.role)
+			var a_role: String = ("an " if rn.left(1) in ["A", "E", "I", "O", "U"] else "a ") + rn
+			lines.append(mind.say_voiced(n, "coroner_off_list", "%s says they read %s, but no working %s ever chose them." % [m.name, w.by_id[str(d.target)].name, rn],
+				{"claimant": m.name, "target": w.by_id[str(d.target)].name, "role": rn, "a_role": a_role}))
+			w.dlog.think(n.id, "coroner_off_list", "%s's %s reading of %s isn't on the list." % [m.name, rn, w.by_id[str(d.target)].name], {"claimant": m.id, "role": r.role})
+			break
+	_friend_speaks(w, n, d, lines, facts, mind)
+
+
+## "They told me on the first day that they'd chosen Dorian" (Michael, Dec 26). Only a good friend: evil has no wish to back a real Coroner up.
+## The words are a draft, for Herald's voices and Michael's approval.
+func _friend_speaks(w, n, d: Dictionary, lines: Array, facts: Array, mind) -> void:
+	var told: Dictionary = n.dialogue_memory.get("coroner_confided", {})
+	if not w.by_id.has(str(told.get("to", ""))) or str(told.entry.data.target) != str(d.target):
+		return
+	var l = w.by_id[str(told.to)]
+	if not l.alive or l.silenced:
+		return
+	if l.is_evil():
+		w.dlog.think(l.id, "coroner_friend", "Keeps quiet that %s told it whom they chose, which would back them up." % n.name, {"coroner": n.id})
+		return
+	var who: String = w.by_id[str(d.target)].name
+	var day: String = content().spoken_day(int(told.day))
+	lines.append(mind.say_voiced(l, "coroner_friend", "That's so. %s told me on %s that they'd chosen %s." % [n.name, day, who], {"coroner": n.name, "day": day, "target": who}))
+	var f: Dictionary = mind.info_fact(w, n, told.entry)
+	f["via"] = l.id
+	f["public"] = true
+	f["text"] = "%s says %s told them on %s that they had chosen %s." % [l.name, n.name, day, who]
+	facts.append(f)
+	told.entry["shared"] = true
+	var Meeting = load("res://sim/mind_meeting.gd")
+	for x in w.living():
+		if x != l and x != n:
+			Meeting.apply_info(w, x, n, told.entry, content().RELAY_WEIGHT * Meeting.heard_weight(x, l), l.id, false, true)
+	w.dlog.think(l.id, "coroner_friend", "Backs up %s, who had told it of choosing %s." % [n.name, who], {"coroner": n.id, "target": str(d.target)})
+
+
+## Everyone who has told the town a reading that names `id`, in a gift that chooses people: [{"who", "role"}], each once.
+static func readers_of(w, id: String) -> Array:
+	var out: Array = []
 	for m in w.npcs:
-		if m == n or not m.claim_public:
-			continue
 		var role: String = str(m.claimed_role)
-		if role in d.roles or not (AbilityLog.READS.has(role) or role == "confessor"):
+		if not m.claim_public or not (AbilityLog.READS.has(role) or role == "confessor"):
 			continue
 		for o in m.info_log:
 			var named = o.get("data", {}).get(AbilityLog.READS.get(role, "target"), [])
-			if str(o.get("role", "")) == role and o.get("shared", false) and not o.get("disowned", false) and str(d.target) in (named if named is Array else [str(named)]):
-				var rn: String = content().role_name(role)
-				var a_role: String = ("an " if rn.left(1) in ["A", "E", "I", "O", "U"] else "a ") + rn
-				lines.append(mind.say_voiced(n, "coroner_off_list", "%s says they read %s, but no working %s ever chose them." % [m.name, w.by_id[str(d.target)].name, rn],
-					{"claimant": m.name, "target": w.by_id[str(d.target)].name, "role": rn, "a_role": a_role}))
-				w.dlog.think(n.id, "coroner_off_list", "%s's %s reading of %s isn't on the list." % [m.name, rn, w.by_id[str(d.target)].name], {"claimant": m.id, "role": role})
-				return
+			if str(o.get("role", "")) == role and o.get("shared", false) and not o.get("disowned", false) and id in (named if named is Array else [str(named)]):
+				out.append({"who": m.id, "role": role})
+				break
+	return out
 
 
 ## Whoever it told keeps it to themselves while the person lives, so evil can't play around the choice.
@@ -278,168 +322,203 @@ func run_morning_gift(w, n) -> bool:
 	var align_true: String = "evil" if ex.is_evil() else "good"
 	var d: Dictionary = {"target": ex.id, "chosen": n.coroner_day, "align": align_true, "roles": AbilityLog.roles_on(w, ex.id)}
 	var entry: Dictionary = {}
+	var marked: bool = false
 	# Whether a Marked soul reads as evil is the Storyteller's call, at the judge's rate under a neutral lean, as for the Gravedigger. The
 	# list reads abilities, not people, so the Mark never touches it.
 	if ex.secret_mod == "marked" and (st.marked_check(w, n, ex, "evil", Tuning.Roles.GRAVEDIGGER.marked_evil_chance) if st != null else w.chance(Tuning.Roles.GRAVEDIGGER.marked_evil_chance)):
 		d.align = "evil"
 		entry["why"] = "a Marked soul reads as evil"
-		if st != null:
-			st.note_reading(w, "marked", n, [ex.id], "evil", align_true)
+		marked = true
+	var broken: String = _go_wrong(w, n, ex, d, align_true) if n.gift_broken() else ""
+	if broken != "":
+		entry["why"] = broken
+	if marked and d.align == "evil" and broken == "" and st != null:
+		st.note_reading(w, "marked", n, [ex.id], "evil", align_true)   # only a reading heard as the Mark's (Codex on #799)
 	entry["data"] = d
-	entry["true"] = d.align == align_true
+	entry["true"] = d.align == align_true and d.roles == AbilityLog.roles_on(w, ex.id)
 	entry["text"] = _reading_text(ex.name, d)
 	w._add_info(n, entry)
 	return true
 
 
+## A broken gift's reading, changed in `d` (docs/design/storyteller.md, "Coroner"; Michael, Dec 25 and 26). One roll covers it all: three times in
+## four the list is wrong, and about half of those times their side as well. Leaning evil, with a lie to tell that helps evil, it always tells it.
+## Returns why, or "" when it came out true.
+func _go_wrong(w, n, ex, d: Dictionary, align_true: String) -> String:
+	var st = w.storyteller
+	var on: bool = st != null and st.is_active()
+	var truth: Dictionary = {"align": align_true, "roles": d.roles.duplicate()}
+	var ctx: Dictionary = {"for": n.id, "subject": ex.id}
+	var draw := func() -> float: return st.rng.randf() if on else w.rng.randf()
+	var helps: Array = _helpful_lies(w, ex, d.roles)
+	var why: String = ""
+	if not helps.is_empty() and on and st.leans_evil(w, "coroner_broken", ctx):
+		d.roles = helps[0].roles
+		why = helps[0].why
+	elif draw.call() < Tuning.Storyteller.CORONER_BROKEN_WRONG:
+		var lists: Array = _mistaken_lists(w, ex, d.roles)
+		if lists.is_empty():
+			return ""
+		d.roles = lists[mini(int(draw.call() * lists.size()), lists.size() - 1)]
+		why = "a broken gift: a false list"
+	if why == "":
+		return ""
+	# Wrong about their side too: never "evil" of someone the Demon killed or the town saw proven good (Michael, Dec 11).
+	if draw.call() < Tuning.Storyteller.CORONER_BROKEN_SIDE and (align_true == "evil" or not C_GD().never_reads_evil(w, ex)):
+		d.align = "good" if align_true == "evil" else "evil"
+	if on:
+		st.note_reading(w, st.broken_cause(n), n, [ex.id], {"align": d.align, "roles": d.roles}, truth)
+	return why
+
+
+## What evil would have a broken list say, the best first: leave out the gift of an honest reader it's framing, then add one a teammate says it
+## read them with. Each still leaves something true on a list of several.
+func _helpful_lies(w, ex, roles: Array) -> Array:
+	var frames: Array = [str(w.evil_plan.get("scapegoat", "")), str(w.evil_plan.get("demon_frame", ""))]
+	var out: Array = []
+	for r in readers_of(w, ex.id):
+		if not w.by_id[r.who].is_evil() and r.who in frames and r.role in roles:
+			out.append({"roles": roles.filter(func(q): return q != r.role), "why": "a broken gift: leaves out the %s of %s, whom evil is framing" % [content().role_name(r.role), r.who]})
+	for r in readers_of(w, ex.id):
+		if w.by_id[r.who].is_evil() and not r.role in roles:
+			out.append({"roles": _with(roles, r.role), "why": "a broken gift: adds the %s that %s claims" % [content().role_name(r.role), r.who]})
+	return out
+
+
+## The wrong lists someone could believe: one real role swapped for a false one. The killer of someone who died at night stays, with a false one
+## added when there's no other to swap, as to an empty list.
+func _mistaken_lists(w, ex, roles: Array) -> Array:
+	var fixed: Array = roles.filter(_kills) if str(ex.death_cause) == "demon" else []
+	var loose: Array = roles.filter(func(r): return not r in fixed)
+	var out: Array = []
+	for f in false_roles(w).filter(func(r): return not r in roles):
+		if loose.is_empty():
+			out.append(_with(roles, f))
+		for r in loose:
+			out.append(_with(roles.filter(func(q): return q != r), f))
+	return out
+
+
+## Roles a false list can add: on the script, able to choose someone, and nothing the town would know was false. Never a killer, as a second would
+## point to a Maniac; nor a Martyr, who offers in public; nor a Revenant, whose curse the town is warned of; nor another Coroner.
+static func false_roles(w) -> Array:
+	return (w.case_script.town + w.case_script.minions).filter(func(r): return AbilityLog.READS.has(r) or r in ["warden", "confessor", "poisoner", "changeling"])
+
+
+static func _kills(role) -> bool:
+	return str(role) == "maniac" or load("res://sim/content.gd").is_demon(str(role))
+
+
+static func _with(roles: Array, role: String) -> Array:
+	var out: Array = roles.duplicate()
+	if not role in out:
+		out.append(role)
+	out.sort()
+	return out
+
+
 # ---------------------------------------------------------------- evil's bluff
-# STILL THE EXECUTOR'S (one person named on the first night, then their role): how a bluffer uses a list waits for Michael (Vicar, Dec 25). So
-# does a broken gift's reading, which is true for now.
-
-func _assigned_text(tgt_name: String) -> String:
-	return "I was named Coroner for %s; if they die, I will learn what they were" % tgt_name
-
-
-func _role_text(tgt_name: String, role_id: String) -> String:
-	return "As Coroner for %s, I learned upon their death that they were the %s" % [tgt_name, content().role_name(role_id)]
-
 
 static func C_GD():
 	return load("res://sim/content.gd").role_def("gravedigger")
 
 
-## The script's evil roles: its Demons and Minions.
-static func evil_roles_of(w) -> Array:
-	return w.case_script.demons + w.case_script.minions
+## Whom it chose is a secret, so there's nothing to make up until somebody dies. A bluffer gives nobody a name: it can say it chose whoever
+## just died (Michael, Dec 25).
+func generate_bluff_reading(_w, _n, _plan: Dictionary, _s: String, _mate, _asked: Array) -> Dictionary:
+	return {}
 
 
-func generate_bluff_reading(w, n, plan: Dictionary, s: String, mate, _asked: Array) -> Dictionary:
-	if w.day != 0:
-		return {}
-	var others: Array = w.npcs.filter(func(m): return m != n)
-	if others.is_empty():
-		return {}
-	var goods: Array = others.filter(func(m): return not m.is_evil() and m.id != s)
-	var tgt = mate if (mate != null and mate != n and w.chance(0.35)) else w.pick(goods if not goods.is_empty() else others)
-	plan["coroner_bluff_target_" + n.id] = tgt.id
-	plan["coroner_bluff_resolved_" + n.id] = false
-	var entry: Dictionary = {
-		"data": {"target": tgt.id, "assigned": true},
-		"text": _assigned_text(tgt.name),
-	}
-	return {"entry": entry, "why": "named %s as their charge" % tgt.id}
+## Pressed about its gift with no list to tell, it says what an honest Coroner who doesn't trust you would.
+func _bluffer_chose(w) -> bool:
+	return w.day > LAST_DAY or (w.day == LAST_DAY and w.phase == content().NIGHT)
 
 
+## The morning after a death, it may say the dead were whom it chose: always when the list has a use to evil, else about two times in three.
 func run_morning_bluff(w, n) -> bool:
-	if w.day < 1 or w.phase != content().MORNING or n == null or not n.alive or not n.is_evil():
+	if w.day < 2 or w.phase != content().MORNING or n == null or not n.alive or not n.is_evil():
 		return false
 	var plan: Dictionary = w.evil_plan
-	if str(plan.get("bluffs", {}).get(n.id, "")) != "coroner":
+	if str(plan.get("bluffs", {}).get(n.id, "")) != "coroner" or bool(plan.get("coroner_bluff_resolved_" + n.id, false)):
 		return false
-	if bool(plan.get("coroner_bluff_resolved_" + n.id, false)):
+	var dead: Array = w.npcs.filter(func(m): return m != n and not m.alive and int(m.death_day) == w.day - 1)
+	# A name it has given somebody it keeps to (Beadle; docs/roles/coroner.md).
+	var named: Array = n.info_log.filter(func(e): return str(e.get("role", "")) == "coroner" and e.get("data", {}).get("assigned", false) and e.get("shared", false))
+	if not named.is_empty():
+		dead = dead.filter(func(m): return m.id == str(named[0].data.target))
+	if dead.is_empty():
 		return false
-	var shared_assign: bool = n.info_log.any(
-		func(e): return e.get("role", "") == "coroner" and bool(e.get("data", {}).get("assigned", false)) and bool(e.get("shared", false))
-	)
-	var cur_t: String = str(plan.get("coroner_bluff_target_" + n.id, ""))
-	var fresh_dead: Array = w.npcs.filter(func(m): return m != n and not m.alive and int(m.death_day) == w.day - 1)
-	if fresh_dead.is_empty():
+	var lists: Array = dead.map(func(m): return made_up_list(w, n, m))
+	var useful: Array = lists.filter(func(l): return l.useful)
+	if useful.is_empty() and not w.chance(0.65):
 		return false
-	var ex = null
-	if cur_t != "" and w.by_id.has(cur_t) and w.by_id[cur_t] in fresh_dead:
-		ex = w.by_id[cur_t]
-	elif not shared_assign and w.chance(0.65):
-		ex = w.pick(fresh_dead)
-		# Keep any unshared Night 0 bluff charge consistent with the corpse they now claim.
-		for prev in n.info_log:
-			if prev.get("fake", false) and prev.get("role", "") == "coroner" and bool(prev.get("data", {}).get("assigned", false)) and not bool(prev.get("shared", false)):
-				prev["data"]["target"] = ex.id
-				prev["text"] = _assigned_text(ex.name)
-	if ex == null:
-		return false
-	plan["coroner_bluff_target_" + n.id] = ex.id
+	var l: Dictionary = useful[0] if not useful.is_empty() else w.pick(lists)
 	plan["coroner_bluff_resolved_" + n.id] = true
-	var role: String = ""
-	var why: String = ""
-	# A dead teammate: blending in or disruption (Michael, Nov 18; Evil.blend_chance), as the
-	# Gravedigger; its one result is always its first. Blending names the teammate's true
-	# role; disruption covers its false claim. A dead good soul is read as before.
-	if ex.is_evil() and w.chance(load("res://sim/evil.gd").blend_chance(w, n, true)):
-		role = ex.role
-		why = "named %s, a dead fellow evil, as the %s, to pass as an honest Coroner" % [ex.id, content().role_name(role)]
-	elif ex.is_evil():
-		role = str(plan.get("bluffs", {}).get(ex.id, ""))
-		if role == "":
-			role = w.pick(w.case_script.town.filter(func(r): return r != "coroner"))
-		why = "covered for %s, a dead fellow evil, as the %s they had claimed" % [ex.id, content().role_name(role)]
-	elif C_GD().proven_martyr(ex):
-		# A Martyr who died in someone's place: every evil reader names it truly (Michael, Dec 11).
-		role = str(ex.role)
-		why = "named the late %s the Martyr, as the whole town saw" % ex.id
-	elif ex.death_cause == "executed" and not C_GD().never_reads_evil(w, ex) and w.chance(0.5):
-		var mpool: Array = w.case_script.minions.filter(func(m): return m != "breathstealer" or w.living_with_role("breathstealer") != null)
-		role = w.pick(mpool) if not mpool.is_empty() else w.pick(w.case_script.town)
-		why = "named %s, hanged and good, as the %s" % [ex.id, content().role_name(role)]
-	elif ex.claimed_role != "" and ex.claimed_role != "none" and ex.claimed_role != "coroner":
-		role = ex.claimed_role
-		why = "confirmed the late %s's own claim to be the %s" % [ex.id, content().role_name(role)]
-	else:
-		var tpool: Array = w.case_script.town.filter(func(r): return r != "coroner")
-		role = w.pick(tpool) if not tpool.is_empty() else "clerk"
-		why = "guessed that the late %s was the %s" % [ex.id, content().role_name(role)]
-	var entry: Dictionary = {
-		"day": w.day,
-		"phase": content().MORNING,
-		"role": "coroner",
-		"shared": false,
-		"true": false,
-		"fake": true,
-		"why": "evil fabrication: " + load("res://sim/evil.gd").named(w, why),
-		"data": {"target": ex.id, "role": role},
-		"text": _role_text(ex.name, role),
-	}
+	var entry: Dictionary = {"day": w.day, "phase": content().MORNING, "role": "coroner", "shared": false, "true": false, "fake": true,
+		"why": "evil fabrication: " + load("res://sim/evil.gd").named(w, l.why), "data": l.data, "text": _reading_text(w.by_id[l.data.target].name, l.data)}
 	n.info_log.append(entry)
-	w.dlog.add("fake_info", n.id, "", entry, "%s (evil, bluffing coroner) prepares: %s [%s]" % [n.name, entry["text"], why])
+	w.dlog.add("fake_info", n.id, "", entry, "%s (evil, bluffing coroner) prepares: %s [%s]" % [n.name, entry["text"], l.why])
 	return true
 
 
-func fake_medium_reading(w, _n, dd, s: String, _sg, _d, _goods: Array, _other: Callable, e: Dictionary, _demon_implicated: bool) -> Dictionary:
-	var C = content()
-	var prior_dead: Array = w.npcs.filter(func(x): return x != dd and not x.alive and int(x.death_day) >= 0 and int(x.death_day) < int(dd.death_day))
-	if not prior_dead.is_empty():
-		var ex = prior_dead[0]
-		var rl: String = ""
-		if ex.is_evil():
-			rl = str(w.evil_plan.get("bluffs", {}).get(ex.id, ""))
-			if rl == "":
-				return {}
-		else:
-			var pool: Array = w.case_script.minions.filter(func(m): return m != "breathstealer" or w.living_with_role("breathstealer") != null)
-			if pool.is_empty():
-				return {}
-			rl = w.pick(pool)
-		e["day"] = int(ex.death_day) + 1
-		e["phase"] = C.MORNING
-		e["data"] = {"target": ex.id, "role": rl}
-		e["text"] = _role_text(ex.name, rl)
-		return {"entry": e, "why": "made up a reading from the late Coroner %s that %s was the %s" % [dd.id, ex.id, content().role_name(rl)], "frames": not ex.is_evil()}
-	var cands: Array = w.npcs.filter(func(x): return x != dd)
-	if cands.is_empty():
-		return {}
-	var pick_t = w.by_id[s] if (s != "" and s != dd.id and w.by_id.has(s)) else w.pick(cands)
-	e["day"] = 0
-	e.erase("phase")
-	e["data"] = {"target": pick_t.id, "assigned": true}
-	e["text"] = _assigned_text(pick_t.name)
-	return {"entry": e, "why": "made up a reading from the late Coroner %s naming %s as their charge" % [dd.id, pick_t.id], "frames": false}
-
-
-## Named Coroner for a bystander instead (FabricationCheck: a better lie).
-func bluff_alternatives(w, n, _plan: Dictionary, _s: String, _mate, entry: Dictionary) -> Array:
-	var cur: String = str(entry.get("data", {}).get("target", ""))
-	var out: Array = []
-	for b in bluff_bystanders(w, n):
-		if b == cur:
+## The list `n` would make up for the dead `ex`: {"data", "why", "useful"}. It starts from what an honest one would show as far as evil can tell
+## (its own killer, and every gift someone says they read them with), then (Michael, Dec 26):
+##   - leaves out an honest reader, who then looks like a liar: one evil is framing, or, unless it means to blend in, another;
+##   - keeps a teammate's claimed gift on it, which then looks real;
+##   - adds the Poisoner, when what the dead person read hurts evil; leaves out a real one, when what they read was false and helps;
+##   - calls a good person who was hanged evil, half the time, so the town thinks it's ahead.
+func made_up_list(w, n, ex) -> Dictionary:
+	var Evil = load("res://sim/evil.gd")
+	var frames: Array = [str(w.evil_plan.get("scapegoat", "")), str(w.evil_plan.get("demon_frame", ""))]
+	var ours: Array = AbilityLog.by_evil(w, ex.id)
+	var whys: Array = []
+	var roles: Array = ours.filter(_kills) if str(ex.death_cause) == "demon" else []
+	var readers: Array = readers_of(w, ex.id).filter(func(r): return r.who != n.id)
+	var honest: Array = readers.filter(func(r): return not w.by_id[r.who].is_evil() and not w.proven_good(r.who))
+	var out: Array = honest.filter(func(r): return r.who in frames)
+	if out.is_empty() and not honest.is_empty() and not w.chance(Evil.blend_chance(w, n, true)):
+		out = honest
+	var gone: Dictionary = out[0] if not out.is_empty() else {}
+	if not gone.is_empty():
+		whys.append("left out the %s of %s, who had read them" % [content().role_name(gone.role), gone.who])
+	for r in readers:
+		if not gone.is_empty() and r.role == gone.role:
 			continue
-		out.append({"entry": {"data": {"target": b, "assigned": true}, "text": _assigned_text(w.by_id[b].name)}, "why": "says it was named Coroner for %s instead" % b})
-	return cap_alternatives(w, out)
+		roles = _with(roles, r.role)
+		if w.by_id[r.who].is_evil():
+			whys.append("put the %s that %s claims on the list" % [content().role_name(r.role), r.who])
+	# What the dead person told the town, against evil's own knowledge of who is who.
+	var told: Array = ex.info_log.filter(func(e): return e.get("shared", false) and not e.get("disowned", false)) if not ex.is_evil() else []
+	var hurts: bool = told.any(func(e): return Gifts.implicated(e).any(func(x): return w.by_id.has(x) and w.by_id[x].is_evil()) or Gifts.clears(e).any(func(x): return x in frames))
+	var serves: bool = told.any(func(e): return Gifts.implicated(e).any(func(x): return w.by_id.has(x) and not w.by_id[x].is_evil()))
+	if hurts and "poisoner" in w.case_script.minions:
+		roles = _with(roles, "poisoner")
+		whys.append("put the Poisoner on the list, against what they had read")
+	elif serves and "poisoner" in ours:
+		whys.append("left out the Poisoner, whose poison made them read falsely")
+	var align: String = "good"
+	if ex.is_evil():
+		# A dead teammate: blend in, or cover for them (Michael, Nov 18; Evil.blend_chance).
+		align = "evil" if w.chance(Evil.blend_chance(w, n, true)) else "good"
+		whys.append("called the late %s, a teammate, %s" % [ex.id, "evil, to pass as honest" if align == "evil" else "good, to cover for them"])
+	elif str(ex.death_cause) == "executed" and not C_GD().never_reads_evil(w, ex) and w.chance(0.5):
+		align = "evil"
+		whys.append("called %s, hanged and good, evil" % ex.id)
+	var useful: bool = not whys.is_empty()
+	return {"data": {"target": ex.id, "chosen": mini(int(ex.death_day), LAST_DAY), "align": align, "roles": roles}, "useful": useful,
+		"why": ", and ".join(PackedStringArray(whys)) if useful else "told what an honest Coroner would of the late %s" % ex.id}
+
+
+## A late Coroner's list that evil says it was told: of the last to die while the Coroner still lived to learn of it.
+func fake_medium_reading(w, n, dd, _s: String, _sg, _d, _goods: Array, _other: Callable, e: Dictionary, _demon_implicated: bool) -> Dictionary:
+	var before: Array = w.npcs.filter(func(x): return x != dd and not x.alive and int(x.death_day) >= 1 and int(x.death_day) < int(dd.death_day))
+	if before.is_empty():
+		return {}
+	before.sort_custom(func(a, b): return int(a.death_day) > int(b.death_day) if a.death_day != b.death_day else a.id < b.id)
+	var ex = before[0]
+	var l: Dictionary = made_up_list(w, n, ex)
+	e["day"] = int(ex.death_day) + 1
+	e["phase"] = content().MORNING
+	e["data"] = l.data
+	e["text"] = _reading_text(ex.name, l.data)
+	return {"entry": e, "why": "made up a list from the late Coroner %s: %s" % [dd.id, l.why], "frames": not ex.is_evil() and l.data.align == "evil"}

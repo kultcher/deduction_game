@@ -1365,7 +1365,7 @@ static func _go_public(w, n, lines: Array, facts: Array, share_readings: bool = 
 		lines.append_array(info_lines(w, n, shared_this_turn, "town", not lines.is_empty(), "volunteer"))
 		for e in shared_this_turn:
 			if C.has_role_def(str(e.get("role", ""))):
-				C.role_def(str(e.role)).after_public_reading(w, n, e, lines, _mind())
+				C.role_def(str(e.role)).after_public_reading(w, n, e, lines, facts, _mind())
 		_seer_yes_aside(w, n, shared_this_turn, lines, facts)
 		# Also check previously shared "yes" readings on ordinary testimony turns (Codex on #899).
 		_seer_late_doubt(w, n, lines, shared_this_turn)

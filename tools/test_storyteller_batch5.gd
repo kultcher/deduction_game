@@ -215,34 +215,19 @@ func _init() -> void:
 	exe.poisoned = true
 	dead.alive = false
 	dead.death_cause = "demon"
-	var evil_roles: Array = w.case_script.demons + w.case_script.minions
 	w.phase = C.MORNING
-	var bad: int = 0
-	var shown_good: int = 0
-	for mode in ["evil", "neutral"]:
-		_lean(w, mode)
-		for i in 300:
-			exe.coroner_target = dead.id
-			exe.coroner_resolved = false
-			EX.run_morning_gift(w, exe)
-			var e: Dictionary = exe.info_log[-1]
-			var r: String = str(e.data.get("role", ""))
-			if r in evil_roles or r == str(dead.role):
-				bad += 1
-			else:
-				shown_good += 1
-			exe.info_log.pop_back()
-	_check(bad == 0 and shown_good == 600, "a broken Coroner never shows the Demon's victim as evil, nor as its true role (%d bad)" % bad)
-	# Hanged instead, leaning evil: the Gravedigger's plausible Minion most of the time.
-	dead.death_cause = "executed"
-	_lean(w, "evil")
-	var minion_r: float = _rate(300, func():
+	var read_evil := func() -> bool:
 		exe.coroner_target = dead.id
 		exe.coroner_resolved = false
 		EX.run_morning_gift(w, exe)
-		var r: String = str(exe.info_log.pop_back().data.get("role", ""))
-		return r in w.case_script.minions)
-	_check(minion_r > Tuning.Storyteller.LEAN_SHARE - 0.08, "a hanged good soul reads as a Minion leaning evil, as the Gravedigger (%.3f)" % minion_r)
+		return str(exe.info_log.pop_back().data.align) == "evil"
+	for mode in ["evil", "neutral"]:
+		_lean(w, mode)
+		_check(_rate(300, read_evil) == 0.0, "%s: a broken Coroner never reads the Demon's victim as evil" % mode)
+	# Hanged instead: evil about half the times the list is wrong (Michael, Dec 26). More in test_coroner_lists.
+	dead.death_cause = "executed"
+	var side: float = _rate(600, read_evil)
+	_check(absf(side - Tuning.Storyteller.CORONER_BROKEN_WRONG * Tuning.Storyteller.CORONER_BROKEN_SIDE) < 0.08, "a hanged good soul reads evil about half the times the list is wrong (%.3f)" % side)
 	dead.alive = true
 	dead.death_cause = ""
 	exe.poisoned = false

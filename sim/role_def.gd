@@ -567,7 +567,7 @@ func may_pass_on(_w, _entry: Dictionary) -> bool:
 
 
 ## Lines added once `n` has told the town this reading (Coroner: a reader who isn't on its list).
-func after_public_reading(_w, _n, _entry: Dictionary, _lines: Array, _mind) -> void:
+func after_public_reading(_w, _n, _entry: Dictionary, _lines: Array, _facts: Array, _mind) -> void:
 	pass
 
 
