@@ -159,13 +159,27 @@ static func card_is(c: Dictionary, id: String) -> bool:
 static func supports(g, value: Dictionary) -> Dictionary:
 	var numbers: Array = []
 	var missing: Array = []
-	var pool: Array = GameBoard.all_receipts(g)
-	for id in value.cards:
-		var matches: Array = pool.filter(func(c): return c.kind != "deduction" and not c.get("deleted", false) and card_is(c, id))
-		if matches.is_empty():
-			missing.append("Missing or changed original evidence: " + id)
+	var cards: Array = value.get("cards", [])
+	if cards.is_empty():
+		return {"numbers": numbers, "issues": missing}
+	# Index receipts once in board order (Argon: avoids O(cards * pool) normalize_card calls).
+	var by_id: Dictionary = {}
+	for c in GameBoard.all_receipts(g):
+		if c.kind == "deduction" or c.get("deleted", false):
+			continue
+		var cid: String = str(Evidence.normalize_card(c).id)
+		if not by_id.has(cid):
+			by_id[cid] = c.n
+		for alias in c.get("alias_ids", []):
+			var aid: String = str(alias)
+			if not by_id.has(aid):
+				by_id[aid] = c.n
+	for id in cards:
+		var key: String = str(id)
+		if by_id.has(key):
+			numbers.append(by_id[key])
 		else:
-			numbers.append(matches[0].n)
+			missing.append("Missing or changed original evidence: " + key)
 	return {"numbers": numbers, "issues": missing}
 
 static func snapshot(g, value: Dictionary, listener: String = "", venue: String = "private", extra_numbers: Array = []) -> Dictionary:
