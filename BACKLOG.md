@@ -120,9 +120,10 @@ Each item goes to Michael through Seneschal before it's built, since some still 
    note's order, taking back a claim first: [docs/design/good_lies.md](docs/design/good_lies.md). Owners **Beadle** and **Lantern**, with **Herald** (the switch and
    wording). `[decided]`
 
-   **The order now (Michael, Dec 26, through Seneschal):**
+   **The order now** (Seneschal's sequencing, on Lantern's advice, Dec 26; Michael wants all six hiding roles and has been told the order):
    1. The safety lies being built now.
    2. More roles to hide behind: the Clerk, Rumormonger and Surveyor first, then the Magistrate, then the Psychologist and Monitor.
+      A made-up Psychologist or Monitor reading is hard to keep harmless, so Beadle proposes one for each before building them.
    3. Baiting.
 
    **Michael's plan (Dec 24):** two reasons, baiting and safety, gated by Confidence.
