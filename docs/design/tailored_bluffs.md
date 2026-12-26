@@ -1,14 +1,17 @@
 # Tailored evil bluffs (design note)
 
-**Status: decided, but on hold while it's measured (Michael, Dec 24, 2026, through Seneschal). Owner Beadle.** Today's bluffs stay until then. The
-decision below replaces most of this note, which Claude-Vicar wrote from Beadle's and Lantern's notes. Sections 2 to 4 are still
-useful reference. Sections 1 and 5 to 7 weren't chosen, and are kept for the record.
+**Status: built, and approved to go in (Michael, Dec 26, 2026, through Seneschal). Owner Beadle.** Michael's decision (Dec 24) below, with his change of Dec 25,
+replaces most of this note, which Claude-Vicar wrote from Beadle's and Lantern's notes. Sections 2 to 4 are still useful reference. Sections 1 and 5 to 7 weren't
+chosen, and are kept for the record.
 
-**The first measurement (Beadle), in seven-person towns with no player:**
-- With the full rules, evil people were hanged 42% of the time, up from 33%, over the 117 deals where the bluffs changed. So it's no gain for evil, and
-  possibly worse.
-- The Lamplighter lean alone didn't help either (39 deals).
-- **Next:** ten-person sweeps with the bot, then Michael decides.
+**What it does to balance: nothing we can measure.**
+- **Ten people** (500 bot deals each on dynamic scripts, Seneschal's sweeps, before the Dec 25 change): good won 65.2% before, 65.5% with the Lamplighter lean alone and 65.6% with all
+  the rules. Evil hanged after 65%, 65% and 64% of its public claims.
+- **Seven people** (437 deals of The Usual Sinners with nobody playing, each played both ways, with the Dec 25 change; Beadle): in the 348 deals where evil's bluffs changed, 32.5% of evil people hanged before
+  and 32.8% after, and good won 100 games before and 98 after. The real change in hangings is very likely between 4 points fewer and 5 more. An earlier count of 117 deals (33% to
+  42%) was mostly chance.
+- **The Lamplighter beside a real Night Watch,** in those seven-person deals: claimed 24 times before, 5 after.
+- Not played: whole ten-person games with the Dec 25 change.
 
 ## The decision (Michael, Dec 24)
 
@@ -20,12 +23,18 @@ The goal is to help evil, by not giving it bluffs that a good role in play easil
 - **Lean away from the Lamplighter when a Night Watch is in play:** about seven times less likely (-5). Michael called it "honestly the
   only super hard counter I can think of". The sweeps agree (Seneschal): it's the only pairing that clearly stands out, with
   82% hanged against 60%.
+  **The lean wins over the walking role** (Michael, Dec 25): with a real Night Watch dealt, a Lamplighter doesn't count as the set's night walker,
+  even when that leaves evil with no walking bluff. It can still be the one with ongoing information.
 - **The same on every Storyteller setting.** Friendly, Balanced and Spiteful no longer differ here.
 - **Dropped:** "always at least one that can be caught". Section 5 shows the deal often couldn't keep it.
 
-**Not covered by the decision** (Claude-Vicar's assumptions, which Seneschal agrees with):
-- Forced bluffs in custom games, and evil choosing who takes which bluff, stay as they are.
-- When the good roles already hold every role of one kind on the script, the set goes without that kind.
+**How it's built**
+- **Walking:** Night Watch, Lamplighter, Medium, Warden, Confessor and Wakeman. Not the Sexton, who walks once.
+- **Ongoing information:** every gift that keeps learning. Not the Executor or Gravedigger, which wait on a death or a hanging.
+- **First night:** Archivist, Clerk, Surveyor, Rumormonger and Registrar.
+- A role that fits two, like the Lamplighter or Registrar, fills only one.
+- Forced bluffs in custom games stay as they are and count towards the kinds. Evil still chooses who takes which bluff.
+- When the good roles already hold every role of one kind on the script, the nearest set is dealt, and the log says so.
 
 ## 1. The earlier direction (Michael, Dec 23; replaced Dec 24)
 

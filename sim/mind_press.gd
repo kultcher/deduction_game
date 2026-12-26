@@ -200,7 +200,8 @@ static func press(w, n, card: Dictionary, known_haunts: Dictionary = {}) -> Dict
 		var witness_lying: Dictionary = _witness_lying(w, n, card, night, r)
 		if not witness_lying.is_empty():
 			# Or, where the script allows, a Changeling or Confessor guess (D20, sim/confront.gd).
-			var guess: Dictionary = Confront.sighting(w, n, int(night), str(card.get("block", "")), w.by_id[_sighting_witness(card)].name)
+			var seen_by: String = _sighting_witness(card)
+			var guess: Dictionary = Confront.sighting(w, n, int(night), str(card.get("block", "")), w.by_id[seen_by].name, seen_by)
 			lines.append(witness_lying if guess.is_empty() else guess)
 		lines.append_array(reb_after.call())
 		var pressed: Dictionary = _challenged(n, {"lines": lines, "facts": facts}, card)

@@ -286,7 +286,7 @@ ledger or turn off the underlying evidence.
 
 In the earlier model (removed in purge phase 3, Nov 18) the budget also limited belief: cards outside it
 didn't count for that NPC, and duller NPCs took strong readings at their word ("one of
-Kiran or Fenwick is the Demon", when the full model would add "or the red herring, or a
+Kiran or Finnegan is the Demon", when the full model would add "or the red herring, or a
 poisoned Seer"). That's why a fake Seer "yes" used to hit a gullible town hard.
 
 ### Confidence: defending a hunch
@@ -429,10 +429,10 @@ What matters for play:
   case card or pair that accounts for most of the movement, or gives no particular reason;
   movement evidence is mentioned only if it really drove the reply. Evil uses its cover's
   stored reason weights, not its team's secret knowledge (#1400).
-- **The premise doesn't steer the belief.** If your case says "Isolde is evil" but the
-  cards point at Dorian, Dorian rises, because it reads the evidence, not your framing.
+- **The premise doesn't steer the belief.** If your case says "Isobel is evil" but the
+  cards point at Desmond, Desmond rises, because it reads the evidence, not your framing.
   People the case doesn't touch don't move at all. The preview's collateral warning ("this
-  mostly raises suspicion of Dorian") is there for this.
+  mostly raises suspicion of Desmond") is there for this.
 - **"Suspicious" presses.** A "suspicious" case counts at half weight, but it puts
   pressure on its subject by how far its cards lift them for the average listener: about
   0.3 at a meeting for one basic incriminating reading, up to 0.5 (half that in private),
@@ -945,7 +945,7 @@ Demon's caution about what a death would prove still apply. Poisoning a likely W
 while killing an information claimant earns extra weight, and wasted poison is heavily
 penalized (`TEAM_WARDEN_BROKEN`, `TEAM_WASTED_POISON`). The pair normally picks two
 people, but an eligible known unspent Veteran takes priority for both poison and kill;
-not if promised a ward or the Demon frame with more than four alive. If the Sexton's
+not if evil knows they've been promised a ward, or they're the Demon frame with more than four alive. If the Sexton's
 bell stops poison the plan depends on, the Demon chooses again. They act separately
 without a conversation, with fewer than two eligible good targets, when the Demon is
 the Hexer, when the Maniac hunts, or when an identified Augur takes priority.

@@ -126,6 +126,10 @@ class Storyteller:
 	const BLUFF_WALKER_COVER = 2.5
 	const BLUFF_NO_WALKER_COVER = -2.5
 	const BLUFF_BRICKED_EXCESS = -2.5
+	## A set with a first-night role beside its walking and ongoing-info ones (Michael, Dec 24): liked about as much as walker cover.
+	const BLUFF_FIRST_NIGHT = 2.5
+	## The Lamplighter in a set when a good Night Watch was dealt, who'd contradict its counts (Michael, Dec 24): about 7 times less likely.
+	const BLUFF_LAMP_WATCHED = -5.0
 
 	# Stage 4: Map Seating & Unrequited Beloved
 	const EVIL_CLUSTER_10 = -4.0
@@ -1404,8 +1408,9 @@ class Evil:
 	## What a publicly claimed gift is worth to the Demon, where it isn't KILL_INFO_CLAIM
 	## (Michael, Nov 20). A claimed info gift scores KILL_INFO_CLAIM unless listed; a gift
 	## that isn't info scores only if listed. The Sexton's counts while its bell is unrung
-	## (it can stop a Scion rising).
-	const KILL_CLAIM_BY_ROLE = {"lamplighter": 2.0, "psychologist": 2.0, "warden": 3.0, "sexton": 2.0, "nightwatch": 3.5}
+	## (it can stop a Scion rising). The Monitor and the Magistrate came down from 3.0 (Michael, Dec 26: the Monitor
+	## "doesn't name people", so "it's not quite as dangerous to evil", and the Magistrate to "a similar priority level").
+	const KILL_CLAIM_BY_ROLE = {"lamplighter": 2.0, "psychologist": 2.0, "monitor": 2.0, "magistrate": 2.0, "warden": 3.0, "sexton": 2.0, "nightwatch": 3.5}
 	## Gifts that can point at the Demon or clear people get one shared bonus on top
 	## (Michael, Nov 20; Night Watch added Nov 29 at 3.5 + 1.0 = 4.5).
 	const KILL_IDENTIFIER_ROLES = ["seer", "augur", "dowser", "diviner", "confessor", "nightwatch", "wakeman"]

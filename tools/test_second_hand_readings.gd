@@ -370,9 +370,9 @@ func _seed_3003() -> void:
 	var after: Dictionary = _judge(a)
 	told[0]["passed_by"] = {"lian": {"day": 3, "phase": "evening"}, "dorian": {"day": 3, "phase": "evening"}}
 	var both: Dictionary = _judge(a)
-	print("  Nisha %.2f -> %.2f, Lian %.2f -> %.2f; also passed on by Dorian: Nisha %.2f, Lian %.2f, Dorian %.2f" % [before.nisha, after.nisha, before.lian, after.lian, both.nisha, both.lian, both.dorian])
-	check(before.nisha > 0.7, "taken as Nisha's own words, Isolde blames Nisha")
-	check(after.nisha < 0.2, "heard only from Lian, Isolde no longer does")
+	print("  Nisha %.2f -> %.2f, Lian %.2f -> %.2f; also passed on by Desmond: Nisha %.2f, Lian %.2f, Desmond %.2f" % [before.nisha, after.nisha, before.lian, after.lian, both.nisha, both.lian, both.dorian])
+	check(before.nisha > 0.7, "taken as Nisha's own words, Isobel blames Nisha")
+	check(after.nisha < 0.2, "heard only from Lian, Isobel no longer does")
 	check(after.lian > before.lian, "and suspects Lian more")
 	check(both.nisha > after.nisha, "with an unlikely liar passing it on as well, Nisha is suspected more than with Lian alone")
 

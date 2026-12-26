@@ -60,15 +60,15 @@ sound, and the joined fragments are marked "No sound" in the appendix.
 2. **Otherwise the line's key decides**, by the table in the appendix.
 3. **Soft or strong:**
    - **Strong** when the line's expression strength is 2.
-   - **Soft** when the character's composure is high (0.7 or more: Bartholomew, Edda, Hollis,
+   - **Soft** when the character's composure is high (0.7 or more: Bartholomew, Edda, Howell,
      Kiran, Lian, Nisha), unless it's a strong expression.
-   - **Strong** when composure is low (0.3 or less: Agnes, Dorian, Isolde, Merrin) and the sound
+   - **Strong** when composure is low (0.3 or less: Agnes, Desmond, Isobel, Merritt) and the sound
      is Indignant, Fear, Sorrow or the gasp.
    - **Soft** otherwise.
 4. **Composure also mutes some Acknowledges.** The game already rolls composure to decide
    whether a mood shows on the face at a greeting (`greeting_cue`). Acknowledge follows the same
    result: when the face stays neutral and composed, so does the voice. This keeps
-   Bartholomew mostly silent and Merrin always audible.
+   Bartholomew mostly silent and Merritt always audible.
 
 None of this reads anything hidden. A lying NPC gets the sound its line and face already show,
 and an evil NPC answers as its good self, with that self's sounds.
@@ -96,16 +96,16 @@ art guide and the voice files:
 | Agnes | 0.30 | Older woman, warm and maternal; clucks, "oh"s, "dear" in the breath | Sorrow, Warm |
 | Bartholomew | 0.70 | Deep, terse man; grunts and "hm"s, almost no voice | Indignant (a low growl) |
 | Constance | 0.50 | Older woman, crisp and dignified; cool "hm", restrained sighs | Indignant (an offended "Well!") |
-| Dorian | 0.15 | Twitchy young man; quick breaths, nervous swallowing | Fear |
+| Desmond | 0.15 | Twitchy young man; quick breaths, nervous swallowing | Fear |
 | Edda | 0.85 | Cheerful, practical woman; bright "ah!", rarely rattled | Warm, Agree |
-| Fenwick | 0.40 | Jovial older storyteller; chuckles, theatrical sighs | Warm (a laugh), Sorrow |
+| Finnegan | 0.40 | Jovial older storyteller; chuckles, theatrical sighs | Warm (a laugh), Sorrow |
 | Greta | 0.60 | Sharp-eyed woman; clipped "hmph", tuts | Doubt, Indignant |
-| Hollis | 0.80 | Old scholar; long, thoughtful "hmm", rarely more | Doubt |
-| Isolde | 0.25 | Soft-spoken, easily frightened woman; small gasps, quiet | Fear, Sorrow |
+| Howell | 0.80 | Old scholar; long, thoughtful "hmm", rarely more | Doubt |
+| Isobel | 0.25 | Soft-spoken, easily frightened woman; small gasps, quiet | Fear, Sorrow |
 | Jory | 0.45 | Cheerful lad, breathless and quick; a quick laugh | Warm, Fear |
 | Kiran | 0.70 | Affable wit; a dry chuckle for nearly everything, even Doubt | Warm |
 | Lian | 0.70 | Blunt, practical woman; short exhales, no fuss | Refuse, Indignant |
-| Merrin | 0.15 | Comic catastrophist; big gasps, dramatic wails and sighs | Fear, Sorrow, Gasp |
+| Merritt | 0.15 | Comic catastrophist; big gasps, dramatic wails and sighs | Fear, Sorrow, Gasp |
 | Nisha | 0.75 | Patient, observant woman; measured "mm" | Doubt |
 | Odette | 0.60 | Quiet, dry woman; a sparse, low "huh" | Refuse |
 

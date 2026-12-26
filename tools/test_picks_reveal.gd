@@ -23,6 +23,11 @@ func _score(w, v, nominee: String) -> Dictionary:
 	var s: Dictionary = Vote.threshold_score(w, v, nominee, "player", false)
 	return {"yes": s.total - s.need >= 0.0, "margin": s.total - s.need, "parts": s.parts}
 
+## One case's picks, holding `push` in all: right ones, or wrong ones that `cost`. What's past the most they can do is put on top.
+func _held(who: String, push: float, cost: bool, day: int) -> Dictionary:
+	var top: float = clampf(push, -0.5, 0.5)
+	return {who: {"told": {"x": {1: -1.0 if cost else 1.0}}, "cases": {1: {"toward": signf(push) * (-1.0 if cost else 1.0), "day": day, "at": 1, "most": 9.0}}, "trial": push - top}}
+
 func _run() -> void:
 	var names := {"agnes": "Agnes", "lian": "Lian", "edda": "Edda", "odette": "Odette"}
 	var line := func(picks: Dictionary, yes: Array) -> Array:
@@ -55,7 +60,7 @@ func _run() -> void:
 			var without: bool = _score(w, v, nominee).yes
 			for push in [0.5, -0.5, 1.5, -1.5]:
 				for cost in [false, true]:
-					v.case_merit = {nominee: [{"push": push, "day": int(w.day), "case": 1, "cost": cost}]}
+					v.case_merit = _held(nominee, push, cost, int(w.day))
 					Mind.refresh_beliefs(w, v, "")
 					var actual: Dictionary = _score(w, v, nominee)
 					var want: String = "" if actual.yes == without else ("lost" if cost else "won")

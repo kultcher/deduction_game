@@ -19,7 +19,7 @@ The rules every role shares are in [general_rules.md](general_rules.md).
 | **In game** | "Starts knowing one minion and one burden that aren't in play, and one person who isn't the Demon." (Herald's wording, approved by Michael, Dec 24) |
 | **Walks at night** | No |
 | **Code** | `sim/roles/gainsayer.gd`; the judge's side in `SolverKernel.ContentGainsayer`; values in `Tuning.Roles.GAINSAYER` and `Evil.KILL_GAINSAYER_HELD_SHARE`, the broken rate in `Storyteller.SEER_BROKEN_WRONG` |
-| **On a script** | Experimental, not on the default script, so it only turns up on other scripts. |
+| **On a script** | Experimental (confirmed by Michael, Dec 26), not on the default script, so today it only turns up on custom ones. Dynamic scripts will include it if the player allows experimental Townsfolk ([new_case_flow.md](../design/new_case_flow.md); not built yet). |
 
 ---
 

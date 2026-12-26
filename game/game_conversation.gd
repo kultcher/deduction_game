@@ -521,7 +521,7 @@ static func _talk_command(g, verb: String, rest: String, free: bool = false) -> 
 			GamePresentation._secrets_used(g, g.board[num0 - 1])
 			var doubted: float = Mind.susp(n.shadow if n.is_evil() and n.shadow != null else n, str(g.board[num0 - 1].get("conclusion", {}).get("a", "")))
 			r = GamePresentation._evaluate_deduction(g, n, g.board[num0 - 1], 1.0)
-			preload("res://game/card_picks.gd").revised_in_private(g, n, g.board[num0 - 1], doubted)
+			preload("res://game/card_picks.gd").told_in_private(g, n, g.board[num0 - 1], doubted)
 			r["facts"] = []
 			if not r.get("repeated", false) or g.free_repeats >= 1:
 				Mind.on_question(g.w, n)

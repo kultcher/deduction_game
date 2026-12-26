@@ -118,7 +118,7 @@ listed, one of the good roles is drawn from those that are. The remaining places
 
 **Whom,** in this order:
 1. Whoever the player asked for, if it agreed.
-2. The most suspected person it hasn't checked who publicly claims a listed role.
+2. The most suspected person it hasn't checked who claims a listed role, in public or to it in private.
 3. With a Minion listed and Insight of 0.45 or more, its top suspect it hasn't checked.
 4. Otherwise, one of its top three it hasn't checked, at random.
 
@@ -175,7 +175,7 @@ up with good roles at random. Each night it takes the first of these that fits, 
 | Someone at random | "Yes" if they're good and claim a listed role, otherwise "no" |
 
 **When asked to check someone,** it goes along with it:
-- the scapegoat reads "yes" if a Minion is listed;
+- the scapegoat reads "no" if they publicly claim a listed role, otherwise "yes" if a Minion is listed;
 - a teammate reads "yes" if their bluff is listed;
 - a good claimant of a listed role is confirmed or called a liar, as below;
 - anyone else reads "no".
@@ -208,10 +208,7 @@ comes up when the player asks.*
 
 *Michael answered all four of the draft's questions on Dec 26.*
 
-| | Should | Does today | Who |
-|---|---|---|---|
-| 1 | A bluffer asked to check the scapegoat says "no" if they claim a listed role, even with a Minion listed. | It says "yes", which backs their claim as much as it frames them. When it checks them unasked, it says "no". | Beadle |
-| 4 | It checks claims it has heard before it follows its own suspicions, whether they were made in public or told to it in private. | It checks only public claims first. | Beadle |
+Nothing is listed at present. *Rows 1 and 4, a bluffer's "no" about the scapegoat and checking heard claims first, are built (Dec 26, `test_registrar_claims`).*
 
 *Row 2: a bluffer's register is always made of roles on the script. It already is.*
 

@@ -149,8 +149,11 @@ func _town(f: Dictionary, changeling: bool) -> void:
 		([w0, w1, w2].map(func(w): return chance.call(w, honest, xb)) + [w0, w1, w2].map(func(w): return chance.call(w, lying, xb))))
 	check(chance.call(w1, honest, xb) > chance.call(w0, honest, xb) and chance.call(w2, honest, xb) < chance.call(w0, honest, xb), "from a good teller, seen there raises suspicion and not seen there lowers it")
 	# (An evil teller is allowed to tell the truth now and then, so its word isn't quite empty.)
-	var moved := func(w: PackedFloat64Array, given: Callable) -> float: return absf(chance.call(w, given, xb) - chance.call(w0, given, xb))
-	check(moved.call(w1, lying) < moved.call(w1, honest) * 0.25 and moved.call(w2, lying) <= maxf(moved.call(w2, honest) * 0.25, 0.002), "from an evil teller, neither says much of them")
+	# Compared as odds: a step in chance shrinks as the honest side nears certainty, which made
+	# the comparison turn on how suspected the one named already was in the deal.
+	var odds := func(p: float) -> float: return log(p / (1.0 - p))
+	var moved := func(w: PackedFloat64Array, given: Callable) -> float: return absf(odds.call(chance.call(w, given, xb)) - odds.call(chance.call(w0, given, xb)))
+	check(moved.call(w1, lying) < moved.call(w1, honest) * 0.25 and moved.call(w2, lying) < moved.call(w2, honest) * 0.25, "from an evil teller, neither says much of them")
 
 	# The listener was home that night, and is told they were out there.
 	var me: Dictionary = was.duplicate(true)

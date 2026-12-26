@@ -77,6 +77,8 @@ func _switch() -> void:
 	# Its own bluff, from the list, and the rest of the list free.
 	for id in w.evil_plan.bluffs:
 		w.evil_plan.bluffs[id] = "clerk"
+		w.by_id[id].claim_public = false   # nor has a teammate claimed one of them yet
+		w.by_id[id].claimed_role = ""
 	w.evil_plan.bluffs[e.id] = str(w.bluffs[0])
 	var bluff: String = str(w.evil_plan.bluffs[e.id])
 	var rival = w.living_good()[0]
@@ -213,6 +215,8 @@ func _bluff_change_clean() -> void:
 	var old: String = str(w.bluffs[0])
 	for id in w.evil_plan.bluffs:
 		w.evil_plan.bluffs[id] = "clerk"
+		w.by_id[id].claim_public = false   # nor has a teammate claimed one of them yet
+		w.by_id[id].claimed_role = ""
 	w.evil_plan.bluffs[m.id] = old
 	m.info_log = m.info_log.filter(func(x): return not x.get("fake", false))
 	m.info_log.append({"role": old, "day": 0, "fake": true, "shared": false, "data": {}, "text": "old, seen by the shadow"})

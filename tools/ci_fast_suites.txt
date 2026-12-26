@@ -24,6 +24,7 @@ test_badge_text
 test_beliefs
 test_better_hanged_settled
 test_block_reading_subjects
+test_bluff_slots
 test_board
 test_bot_m4
 test_build_info
@@ -211,6 +212,7 @@ test_nomination_case
 test_npc_chatter
 test_npc_fixes_shifts_dead_haunt
 test_npc_openness
+test_old_names
 test_outcomes
 test_own_alibi_lies
 test_own_burden_knowledge
@@ -265,6 +267,7 @@ test_reading_lie
 test_readings_agree
 test_refusal_answer
 test_refusal_juror
+test_registrar_claims
 test_registrar_incriminate
 test_registrar_scion
 test_regular_clues
