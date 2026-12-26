@@ -6,6 +6,7 @@
 ##   - a hanging hands the kills back to the Demon, and a bell the good Sexton rang gives it that night;
 ##   - an honest Veteran attacked by the Maniac isn't a liar, but may be mistaken for one who saw the Demon;
 ##   - a Gravedigger who names the hanged Minion's part settles who it was;
+##   - beside a Breathstealer, silences show whose each killing was, once for the whole town;
 ##   - scripts without one, or with a Demon the judge isn't ready for, are weighed as before.
 ## The view is a real listener's in a real town with the Maniac on its script. Deaths, hangings and what's said of those nights
 ## are set on top, so each is there alone. The third trace is Michael's rule for its scenes, which the town doesn't leave yet.
@@ -14,6 +15,9 @@ extends SceneTree
 
 const Seeds = preload("res://tools/fixture_seeds.gd")
 const ScriptDef = preload("res://sim/script_def.gd")
+const ScriptBuilder = preload("res://sim/script_builder.gd")
+const CaseEval = preload("res://workshop/case_eval.gd")
+const Protection = preload("res://workshop/live_protection.gd")
 const Solver = preload("res://workshop/solver.gd")
 const History = preload("res://workshop/live_history.gd")
 const Roles = preload("res://workshop/role_constraints.gd")
@@ -55,13 +59,15 @@ func _home(id: String) -> String:
 	return str(view.people.filter(func(p): return p.id == id)[0].home)
 
 
-func _with(deaths: Array, hangings: Array, minions: Array = ["maniac", "poisoner", "revenant"], demons: Array = ["demon"]) -> Dictionary:
+func _with(deaths: Array, hangings: Array, minions: Array = ["maniac", "poisoner", "revenant"], demons: Array = ["demon"], silenced: Array = []) -> Dictionary:
 	var v: Dictionary = view.duplicate(true)
 	v["script_minions"] = minions
 	v["script_demons"] = demons
 	var events: Array = []
 	for d in deaths:
 		events.append({"kind": "demon_death", "subjects": [d[0]], "at": {"day": d[1], "phase": "night"}, "by": ""})
+	for m in silenced:
+		events.append({"kind": "silenced", "subjects": [m[0]], "at": {"day": m[1], "phase": "evening"}, "by": ""})
 	for h in hangings:
 		events.append({"kind": "execution", "subjects": [h[0]], "at": {"day": h[1], "phase": "evening"}, "by": ""})
 	v.timeline = History.from_events(events)
@@ -148,6 +154,7 @@ func _run() -> void:
 	_gravedigger()
 	_spared()
 	_words()
+	_breathstealer()
 	_others()
 
 
@@ -345,12 +352,120 @@ func _words() -> void:
 	check(named > demon, "a Monitor who felt the Maniac pass says it wasn't the Demon who walked there (%.3f, %.3f if it was the Demon)" % [named, demon])
 
 
+## Beside a Breathstealer, whose victim wakes silenced the day after its visit and dies the night after that. The Maniac's victims die at
+## once, so every killing shows whose it was.
+func _breathstealer() -> void:
+	var bs := func(deaths: Array, hangings: Array, silenced: Array) -> Dictionary: return _with(deaths, hangings, ["maniac", "poisoner", "revenant"], ["breathstealer"], silenced)
+	var handed: Dictionary = bs.call([[victim, 1]], [[a, 2]], [[teller, 3]])
+	check(Maniac.possible(handed) and Maniac.hunted(handed) == {"maniac": 1 << 1, "demon": 1 << 2}, "a death with no silence is the Maniac's night, and a silence is the Demon's the night before")
+	check(Maniac.hunted(bs.call([[victim, 1], [teller, 3]], [[a, 2]], [[teller, 3]])) == {"maniac": 1 << 1, "demon": 1 << 2}, "and the silenced one's death a night later isn't another visit")
+	check(Maniac.hunted(_with([[victim, 1]], [[a, 2]])) == {"maniac": 0, "demon": 0}, "an ordinary Demon's killings show nothing")
+	var odds: Dictionary = Maniac.hanged_odds(handed)
+	var early: Dictionary = Maniac.hanged_odds(bs.call([[victim, 3]], [[a, 2]], []))
+	print("  odds the one hanged was a Minion: x%.2f where the killings changed hands after it, x%.2f where the Maniac killed again" % [odds[a], early[a]])
+	check(odds[a] > 3.0 and early[a] < 0.5, "killings that change when someone hangs point at them, and another of the Maniac's clears them of it")
+	# As a listener judges it, with no card at all: a public fact.
+	var blank := func(v: Dictionary) -> float:
+		v.cards = []
+		var q: Dictionary = Solver.empty_case()
+		q.conclusion = {"type": "evil", "target": a, "at": v.get("alignment_epoch", "")}
+		Caches.clear_all()
+		return float(CaseEval.evaluate(v, q).people[a].posterior)
+	check(blank.call(handed) > blank.call(_with([[victim, 1]], [[a, 2]])) and blank.call(handed) < 0.99, "before any card, they look worse than the same hanging beside an ordinary Demon, not proven")
+	# It isn't counted again by the walks of a night: a sighting of somebody else entirely leaves the hanged soul's towns as they were.
+	var lean := func(v: Dictionary) -> float:
+		var w: PackedFloat64Array = _scores(v, [_saw("s", 1, me, _home(me))])
+		return w[_town(b, a)] / w[_town(b, teller)]
+	check(absf(lean.call(handed) - 1.0) < 0.05, "nor is it counted again with every night's walks (x%.3f)" % lean.call(handed))
+	# Who walked. Seen at the victim's door on the Maniac's night, then hanged: the Maniac, not the Demon.
+	var seen: Array = [_saw("s", 1, a, _home(victim))]
+	check(_odds(bs.call([[victim, 1]], [], []), seen, b, a) > 3.0, "someone at the door of a victim who was never silenced is the Maniac, not the Demon")
+	var visit: Dictionary = bs.call([], [], [[victim, 2]])
+	check(_odds(visit, seen, b, a) < 0.5, "at the door of one who woke silenced, they're likelier the Demon")
+	# On the first night the Demon visits only if there's no Maniac to do it.
+	var first: Array = [_saw("s0", 0, a, _home(victim))]
+	var plain: float = _odds(bs.call([[victim, 1]], [], []), first, a, b)
+	var marked: float = _odds(bs.call([], [], [[victim, 1]]), first, a, b)
+	print("  seen at a door on the first night, the Demon rather than the Minion: x%.2f where the Maniac killed next, x%.2f where the victim woke silenced" % [plain, marked])
+	check(marked > 2.0 * plain, "being out on the first night says less of the Demon where a Maniac was to hunt")
+	# A bell gives its night to the Demon.
+	var tolled: Dictionary = bs.call([[victim, 1], [me, 3]], [], [[teller, 3]])
+	var walks: Array = [_saw("s1", 1, a, _home(victim)), _saw("s3", 3, a, _home(me))]
+	var bell: Dictionary = _card("bell", 2, {"kind": "report", "source": victim, "role": "sexton", "data": {"night": 2}})
+	var no_bell: float = _odds(tolled, walks, b, a)
+	var with_bell: float = _odds(tolled, walks + [bell], b, a)
+	print("  the one at both doors the Maniac: x%.2f, x%.2f with a bell told of on the night between" % [no_bell, with_bell])
+	check(with_bell > no_bell, "a bell explains the Demon's visit between the Maniac's killings")
+	# A believed bell changes what the killings say of whoever hanged (review of #1478): each town's own weight, not one soul against another.
+	# A town where the teller is good and sound believes it.
+	var hanged_evil := func(v: Dictionary, cards: Array, who: String) -> float:
+		v.cards = cards
+		v["live_activity"] = true
+		v.world_options["roles"] = true
+		# Whoever hanged is dead, so no longer the Demon: the game would be over.
+		v.people = v.people.map(func(p): return p.merged({"alive": p.id != who}, true))
+		var q: Dictionary = Solver.empty_case()
+		q.cards = cards.map(func(c): return c.id)
+		q.conclusion = {"type": "evil", "target": who, "at": v.get("alignment_epoch", "")}
+		Caches.clear_all()
+		CaseEval.capture_worlds = true
+		CaseEval.captured = []
+		CaseEval.evaluate(v, q)
+		CaseEval.capture_worlds = false
+		var w: PackedFloat64Array = CaseEval.captured[-1].worlds
+		CaseEval.captured = []
+		var tb: int = 1 << ids.find(teller)
+		var now: Array = Solver.universe(v)
+		var all: float = 0.0
+		var hit: float = 0.0
+		for i in range(now.size()):
+			if int(now[i].evil) & tb != 0 or (str(now[i].modifier) == "delusional" and int(now[i].holders) & tb != 0) or int(now[i].demon) == ids.find(who):
+				continue
+			all += w[i]
+			hit += w[i] if int(now[i].evil) & (1 << ids.find(who)) != 0 else 0.0
+		return hit / all
+	var toll: Dictionary = _card("toll", 2, {"kind": "report", "source": teller, "role": "sexton", "data": {"night": 2}})
+	var hanged_before: Dictionary = bs.call([[victim, 1]], [[a, 2]], [[b, 3]])
+	var blamed: float = hanged_evil.call(hanged_before.duplicate(true), [], a)
+	var excused: float = hanged_evil.call(hanged_before.duplicate(true), [toll], a)
+	var hanged_after: Dictionary = bs.call([[victim, 1], [me, 3], [b, 3]], [[a, 4]], [[b, 3], [teller, 5]])
+	var muddled: float = hanged_evil.call(hanged_after.duplicate(true), [], a)
+	var restored: float = hanged_evil.call(hanged_after.duplicate(true), [toll], a)
+	var even: float = hanged_evil.call(bs.call([[victim, 1]], [[a, 2]], []), [], a)
+	print("  the one hanged evil, their teller believed: %.3f then %.3f with a bell that night; hanged after a bell, %.3f then %.3f; %.3f with nothing after" % [blamed, excused, muddled, restored, even])
+	check(blamed > even + 0.1 and absf(excused - even) < 0.05, "a believed bell on the night they hanged takes back the blame, with no other card")
+	check(restored > muddled + 0.1, "and one between the Maniac's killings restores the case against a Maniac hanged later")
+	# Nothing kept from one judgement to the next.
+	Caches.clear_all()
+	var twice := func(v: Dictionary, cards: Array) -> float:
+		v.cards = cards
+		var q: Dictionary = Solver.empty_case()
+		q.cards = cards.map(func(c): return c.id)
+		q.conclusion = {"type": "evil", "target": a, "at": v.get("alignment_epoch", "")}
+		return float(CaseEval.evaluate(v, q).people[a].posterior)
+	var warm: Array = [hanged_before, hanged_after, _with([[victim, 1]], [[a, 2]]), hanged_before].map(func(v): return twice.call(v.duplicate(true), [toll]))
+	var fresh: Array = [hanged_before, hanged_after, _with([[victim, 1]], [[a, 2]]), hanged_before].map(func(v):
+		Caches.clear_all()
+		return twice.call(v.duplicate(true), [toll]))
+	check(range(4).all(func(i): return is_equal_approx(warm[i], fresh[i])), "judged one after another, each comes out as it does afresh")
+	# A quiet night after the Maniac's killing has no guard of the night before to thank.
+	var quiet: Dictionary = bs.call([[victim, 1]], [[a, 2]], [[b, 3]])
+	check(Protection.cause_nights(quiet, 2) == [2] and Protection.cause_nights(quiet, 4) == [3, 4], "a quiet night when the killing changes hands credits nobody for the night before")
+	# One Demon to a script.
+	var s = ScriptDef.default_script()
+	s.minions = ["maniac", "poisoner", "revenant", "changeling"]
+	s.demons = ["breathstealer"]
+	check(s.check(7).errors.is_empty(), "a script may pair the two now")
+	s.demons = ["demon", "breathstealer"]
+	check(s.check(7).errors == ["The Maniac can't share a script with more than one Demon (the townsfolk can't yet reason about them together)."] and ScriptBuilder.jinxed("maniac", ["demon", "breathstealer"]) and ScriptBuilder.jinxed("breathstealer", ["maniac", "demon"]) and not ScriptBuilder.jinxed("breathstealer", ["maniac"]), "but not with a second Demon (%s)" % [s.check(7).errors])
+
+
 func _others() -> void:
 	var cards: Array = [_saw("s1", 1, a, _home(victim)), _trace("t1", 1, 0, 2, a)]
-	for demons in [["breathstealer"], ["vindictus"], ["daykiller"], ["demon", "vindictus"]]:
+	for demons in [["vindictus"], ["daykiller"], ["demon", "vindictus"], ["demon", "breathstealer"]]:
 		var v: Dictionary = _with([[victim, 1]], [], ["maniac", "poisoner"], demons)
 		check(not Maniac.possible(v) and not LiveActivity.factors(v, cards, {})[0].has("maniac"), "not weighed with %s: the judge isn't ready" % " and ".join(demons))
 	check(not LiveActivity.factors(_with([[victim, 1]], [], ["poisoner", "scion"]), cards, {})[0].has("maniac"), "nor on a script without one")
 	check(not LiveActivity.factors(_with([[victim, 1]], [], []), cards, {})[0].has("maniac"), "nor where the script isn't known")
-	for d in ["breathstealer", "vindictus", "daykiller"]:
+	for d in ["vindictus", "daykiller"]:
 		check(ScriptDef.JINXES.any(func(j): return j.roles == ["maniac", d]), "and no script can pair it with the %s" % d)

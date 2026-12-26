@@ -1,5 +1,6 @@
 ## Public observations and witnessed facts. No referee state is read.
 extends RefCounted
+const Maniac = preload("res://workshop/maniac.gd")
 const Tuning = preload("res://sim/tuning.gd")
 const Evidence = preload("res://workshop/live_evidence.gd")
 const C = preload("res://sim/content.gd")
@@ -166,6 +167,14 @@ static func factors(view: Dictionary) -> Array:
 			"epoch": stamp, "origin": "public_evidence",
 			"key": ("demon_death:" if killed else "ward:") + person,
 			"label": ("Killed by the Demon: " if killed else "Warded against the Demon: ") + person, "cards": []})
+	# Whose killings they were, beside a Breathstealer and a Maniac (workshop/maniac.gd).
+	var handed: Dictionary = Maniac.hanged_odds(view)
+	# The Maniac was dealt evil: someone the Revenant had turned by the time they hanged never was it.
+	var dealt = {"day": 0, "phase": "night"} if view.get("chronology", {}).has("curse") else view.get("alignment_epoch", "")
+	for person in handed:
+		if not is_equal_approx(float(handed[person]), 1.0):
+			result.append({"target": person, "log2_ratio": log(float(handed[person])) / log(2.0), "epoch": dealt,
+				"origin": "public_evidence", "key": "hanged_killings:" + person, "label": "The killings before and after they were hanged: " + person, "cards": []})
 	# Convert the existing -.12 alignment contribution at the native .3 reference
 	# prior to a finite likelihood ratio. Rehearing an event is not a new silence.
 	var prior = 0.3
