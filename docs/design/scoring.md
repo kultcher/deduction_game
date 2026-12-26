@@ -1,7 +1,8 @@
 # Scoring (design note)
 
-**Status (Dec 24, 2026): started.** Michael has begun the scoring system, and Herald is building the framework (section 9). The
-numbers in section 5 are placeholders: starting points to argue with. Written by Claude-Vicar from a talk with Michael on
+**Status (Dec 26, 2026):** the first version is built (Herald, #1427): a score screen, and the score in Past Cases. **The numbers are placeholders until
+progression** (Michael, Dec 26: "for now just make up the numbers, we'll rework them once we actually get into progression"). That covers section 5 and
+every number still open in section 8. Written by Claude-Vicar from a talk with Michael on
 Nov 21, and checked against the game on Dec 24.
 
 It expands the backlog's Priority item, "Scoring system", and folds in that item's notes.
@@ -211,6 +212,8 @@ board" and "evidence reachable" are both missed, and "no evidence" is never avai
    Nov 21).
 
 ## 9. Decided
+
+**Michael, Dec 26 (relayed by Seneschal):** "for now just make up the numbers, we'll rework them once we actually get into progression."
 
 **Michael, Dec 24 (relayed by Seneschal):**
 - **The scoring system starts now,** with Herald building the framework.
