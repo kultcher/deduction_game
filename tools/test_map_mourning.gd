@@ -25,15 +25,16 @@ func _run() -> void:
 	# The turning order: every plant once, none before another it stands in front of, fixed by the case.
 	var plants: Array = JSON.parse_string(FileAccess.get_file_as_string(MapMourning.BARE % "order.json"))
 	_check(plants.size() > 50, "the order file has the town's plants (%d)" % plants.size())
+	_check(plants.size() == MapMourning.PLANTS.size() and plants.all(func(p): return MapMourning.PLANTS.get(int(p["value"]), [-1]) == p["after"].map(func(v): return int(v))), "the script's list is the art's order file")
 	for s in [1, 42, 73881]:
-		var order: Array = MapMourning.turning_order(plants, s)
+		var order: Array = MapMourning.turning_order(s)
 		var once := {}
 		for v in order:
 			once[v] = true
 		_check(order.size() == plants.size() and once.size() == plants.size(), "every plant turns once (case %d)" % s)
 		_check(plants.all(func(p): return p["after"].all(func(v): return order.find(int(v)) < order.find(int(p["value"])))), "none before one it stands in front of (case %d)" % s)
-	_check(MapMourning.turning_order(plants, 42) == MapMourning.turning_order(plants, 42), "the same case turns the same way")
-	_check(MapMourning.turning_order(plants, 42) != MapMourning.turning_order(plants, 43), "another case turns another way")
+	_check(MapMourning.turning_order(42) == MapMourning.turning_order(42), "the same case turns the same way")
+	_check(MapMourning.turning_order(42) != MapMourning.turning_order(43), "another case turns another way")
 	# The mask holds exactly the values the order file names, unblended.
 	var mask: Image = load(MapMourning.BARE % "mask.png").get_image()
 	var seen := {}

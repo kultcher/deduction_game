@@ -28,6 +28,20 @@ const CROWS = [[Vector2(33, -115.5), false, false], [Vector2(-66, 4), true, true
 const CROW_SCALE := 0.066         # of the crows' 480 x 400 pictures
 const CROW_FEET := Vector2(250, 384)
 
+## Each tree and bush by its value in town_bare_mask.png, and the values that turn before it: those it stands in front
+## of. Copied from Artisan's town_bare_order.json (tools/test_map_mourning.gd checks they agree), because an exported
+## game may leave .json files out.
+const PLANTS = {
+	3: [], 6: [3], 9: [3], 12: [9], 15: [3, 6], 18: [6, 15], 21: [18], 24: [21], 27: [24], 30: [27], 33: [], 36: [],
+	39: [], 42: [39], 45: [], 48: [30, 33], 51: [33, 36, 48], 54: [45, 51], 57: [], 60: [], 63: [60], 66: [], 69:
+	[], 72: [], 75: [], 78: [], 81: [], 84: [81], 87: [84], 90: [87], 93: [], 96: [90, 93], 99: [93], 102: [99],
+	105: [102], 108: [], 111: [108], 114: [108, 111], 117: [], 120: [117], 123: [120], 126: [123], 129: [126], 132:
+	[126, 129], 135: [], 138: [], 141: [138], 144: [129, 141], 147: [129, 132, 144], 150: [], 153: [12, 150], 156:
+	[], 159: [], 162: [], 165: [153, 162], 168: [], 171: [], 174: [], 177: [], 180: [174, 177], 183: [], 186: [183],
+	189: [], 192: [189], 195: [], 198: [], 201: [], 204: [], 207: [204], 210: [], 213: [], 216: [213], 219: [], 222:
+	[138],
+}
+
 const SHADER = """shader_type canvas_item;
 uniform sampler2D bare : filter_linear;
 uniform sampler2D plants : filter_nearest;   // each tree's or bush's own grey value
@@ -49,7 +63,6 @@ var crows: Control
 var _picture: Control             # the map itself, with the shader
 var _map: Texture2D
 var _map_rect := Rect2()
-var _plants: Array = []           # town_bare_order.json: value, and which values turn before it
 var _order: Array = []            # this case's order of turning
 var _case := 0
 var _levels := PackedFloat32Array()
@@ -77,7 +90,6 @@ func _init() -> void:
 	add_child(_picture)
 	_levels.resize(256)
 	_aim.resize(256)
-	_plants = JSON.parse_string(FileAccess.get_file_as_string(BARE % "order.json"))
 	_lookup = Image.create(256, 1, false, Image.FORMAT_R8)
 	_lookup_tex = ImageTexture.create_from_image(_lookup)
 	var m := ShaderMaterial.new()
@@ -96,18 +108,18 @@ func _init() -> void:
 	crows.draw.connect(_draw_crows)
 
 ## The order this case's trees and bushes turn in: scattered over the town, but never one before another it stands
-## in front of (Artisan's order file), and fixed by the case's seed.
-static func turning_order(plants: Array, case_seed: int) -> Array:
+## in front of, and fixed by the case's seed.
+static func turning_order(case_seed: int) -> Array:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash([case_seed, "mourning"])
-	var left: Array = plants.duplicate()
+	var left: Array = PLANTS.keys()
 	var out: Array = []
 	while not left.is_empty():
-		var ready: Array = left.filter(func(p): return p["after"].all(func(v): return int(v) in out))
+		var ready: Array = left.filter(func(p): return PLANTS[p].all(func(v): return v in out))
 		if ready.is_empty():
-			ready = left   # a loop in the file: turn them anyway
-		var pick: Dictionary = ready[rng.randi_range(0, ready.size() - 1)]
-		out.append(int(pick["value"]))
+			ready = left   # a loop in the list: turn them anyway
+		var pick: int = ready[rng.randi_range(0, ready.size() - 1)]
+		out.append(pick)
 		left.erase(pick)
 	return out
 
@@ -122,7 +134,7 @@ func set_dead(case_seed: int, dead: int, all: int) -> void:
 		return
 	if fresh:
 		_case = case_seed
-		_order = turning_order(_plants, case_seed)
+		_order = turning_order(case_seed)
 	_dead = dead
 	bleak = bleakness(dead, all)
 	_aim.fill(0.0)
