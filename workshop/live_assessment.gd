@@ -146,6 +146,8 @@ static func prepare(snapshot: Dictionary) -> Dictionary:
 		# What a good listener knows of its own burden (WorkshopBridge.own_burden): its worlds
 		# drop the burdens it knows it doesn't hold (CaseEval._own_burden_dead).
 		"own_burden": snapshot.get("own_burden", {}).duplicate(true)}
+	if snapshot.rules.get("good_lies", false):
+		view["good_lies"] = true  # everyone knows it (workshop/good_liars.gd)
 	if not history.value.is_empty():
 		view["chronology"] = history.value
 	# Ill-Omened (burdens prototype): a claimed Ill-Omened hanged after restating it at the

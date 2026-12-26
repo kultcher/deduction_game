@@ -250,6 +250,22 @@ step 2 is in.
 - **A new number for Michael, later:** how often a false claim comes from someone good. It should match what the game really does. As a guess, with a safety
   lie in one game in three, it's about one false claim in ten.
 
+**As built (Lantern, Dec 26; `workshop/good_liars.gd`), only with the switch on:**
+- **Where a claimed Martyr, Sexton or Veteran can't be true,** a town where they're good isn't ruled out: they lied. One liar at a time. Nothing changes where the claim can be true.
+- **Someone who stands by it** a day after another claimed the same gift gets no such allowance.
+- **A modest claim no longer says they stay home at night.**
+- **The new number** is how much likelier evil is than someone good to have told the lie. In play it's about 2.5 times, for each person (100 games: 19 lies by good people and 20
+  by evil, before #1486). The guess above, one false claim in ten, was far off: it's about half, because evil seldom claims these gifts. What the real Martyr makes of someone
+  else claiming the Martyr, from 44% beforehand:
+
+  | Evil is likelier by | Switch off | 10 times | 4 times | 2.5 times | 1.5 times |
+  |---|---|---|---|---|---|
+  | Suspicion | over 99% | 88% | 75% | 66% | 54% |
+
+  Lantern recommends 4, **for Michael to approve**: a contradicted claim should still hurt, and people wouldn't know how rarely evil claims these gifts.
+- **In play** (53 games with such a claim, no player; 60 of seven people and most of 40 of ten), it almost only matters to good liars. Where it changed anything, suspicion of them fell from 67% to about 27%
+  (10 views). Evil gains about 6 points, and only from the night rule, since its modest claims are rarely contradicted.
+
 **What else assumes good people never claim a false gift (Lantern):**
 - **Night movement.** Someone hiding a walking gift behind one that stays home looks nearly certain to be lying once they're seen out.
 - **Quiet nights.** Every living Veteran claimant counts as a full explanation for one.

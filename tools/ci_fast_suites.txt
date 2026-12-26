@@ -116,6 +116,7 @@ test_gainsayer_town
 test_gainsayer_voiced
 test_gift_doubt
 test_gift_doubt_good
+test_good_liars
 test_good_lies_switch
 test_gossip_offer
 test_gossip_tiers

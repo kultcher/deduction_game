@@ -267,7 +267,7 @@ static func judge_key(view: Dictionary, template_case: Dictionary, listener: Dic
 	var cards: Array = []
 	var names: Array = []
 	var soft: bool = false
-	var needs_day: bool = _public_sexton(view) or view.has("confessor_open") or LiveActivity.day_demon_share(view) > 0.0 or not template_case.get("citations", {}).is_empty()
+	var needs_day: bool = _public_sexton(view) or view.has("confessor_open") or LiveActivity.day_demon_share(view) > 0.0 or view.get("good_lies", false) or not template_case.get("citations", {}).is_empty()
 	for c in view.get("cards", []):
 		var judged: bool = c.id in ids or c.id in own
 		if judged:
@@ -364,7 +364,7 @@ static func _prepare_key_ctx(view: Dictionary, bare: Dictionary, listener: Dicti
 		card_names[i] = cnames
 		if own_set.has(cid):
 			own_indices.append(i)
-	var view_needs_day: bool = _public_sexton(view) or view.has("confessor_open") or LiveActivity.day_demon_share(view) > 0.0 or not bare.get("citations", {}).is_empty()
+	var view_needs_day: bool = _public_sexton(view) or view.has("confessor_open") or LiveActivity.day_demon_share(view) > 0.0 or view.get("good_lies", false) or not bare.get("citations", {}).is_empty()
 	var around_soft: Dictionary = view.duplicate(false)
 	around_soft.erase("cards")
 	around_soft.erase("phase")

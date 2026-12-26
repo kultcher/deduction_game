@@ -2,6 +2,7 @@
 ## weighs alike, and each listener's per-class likelihoods and fits (split from
 ## `workshop/case_eval.gd`; part of CaseEval's inheritance chain).
 extends "res://workshop/case_eval_content.gd"
+const GoodLiars = preload("res://workshop/good_liars.gd")
 
 const Maniac = preload("res://workshop/maniac.gd")
 const ScriptDefRef = preload("res://sim/script_def.gd")
@@ -124,6 +125,8 @@ static func _compile_impl(view: Dictionary, cards: Array, case_data: Dictionary,
 		key_input.append("own_forgot_place")  # an own forgotten reading splits classes by Marked holder
 	if "changeling" in view.get("script_minions", []):
 		key_input.append(["changeling", view.script_minions, view.get("evil_count", 2), bool(view.get("face_off", false)), view.get("faces_end"), view.get("faces_after")])  # stolen faces in the movement model
+	if GoodLiars.on(view):
+		key_input.append("good_lies")  # a modest claim says nothing of where they spend their nights (GoodLiars.for_walks)
 	var hunts: Dictionary = Maniac.hunted(view)
 	if int(hunts.maniac) | int(hunts.demon) != 0:
 		key_input.append(["hunted", hunts, Maniac.kinds(view), view.get("evil_count", 2)])  # PublicEvidence.factors, with no card about a night too
@@ -1594,6 +1597,22 @@ static func _slice_by_rep(u_arr: PackedFloat64Array, rep: PackedInt32Array) -> P
 ## Role assignment per class (live views): one check per class representative, since
 ## a class shares everything the role check reads. A listener's own role and outings only
 ## add constraints, so only the classes the knowledge-free check allows are re-checked.
+## `fits`, allowing in each town for one good person having told a safety lie (workshop/good_liars.gd).
+static func _good_liar_fits(view: Dictionary, cc: Dictionary, cards: Array, knowledge: Dictionary, fits: PackedFloat64Array) -> PackedFloat64Array:
+	if not GoodLiars.on(view) or not view.get("world_options", {}).get("roles", false):
+		return fits
+	var out: PackedFloat64Array = fits
+	for pair in GoodLiars.suspects(view, cards, str(knowledge.get("self", ""))):
+		var bit: int = 1 << Solver.person_ids(view).find(pair[0])
+		var lied: PackedFloat64Array = _class_fits(view, cc, GoodLiars.without(cards, pair), knowledge)
+		var worlds: Array = Solver.universe(view)
+		if out == fits:
+			out = fits.duplicate()  # never modify a cached table
+		for c in range(out.size()):
+			if int(worlds[cc.rep[c]].evil) & bit == 0:
+				out[c] = maxf(out[c], lied[c] * Tuning.Workshop.BLUFF_WEIGHT / GoodLiars.odds)
+	return out
+
 static func _class_fits(view: Dictionary, cc: Dictionary, cards: Array, knowledge: Dictionary) -> PackedFloat64Array:
 	var fits: PackedFloat64Array = _class_fits_base(view, cc, cards, knowledge)
 	# The listener's own forgotten Confessor readings weigh their place on both sides of a

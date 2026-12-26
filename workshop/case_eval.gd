@@ -151,6 +151,8 @@ static func _evaluate_impl(view: Dictionary, case_data: Dictionary, listener: Di
 	var fits = fits_before if (cache_enabled and Domain.live(view) and not _has_role_card(cards)) else _class_fits(view, cc, cards + public_claims, knowledge)
 	var broken_parts: Array = []
 	fits = _doubted_role_fits(view, cc, cards + public_claims, knowledge, fits, listener, broken_parts)
+	fits_before = _good_liar_fits(view, cc, public_all, knowledge, fits_before)
+	fits = _good_liar_fits(view, cc, cards + public_claims, knowledge, fits)
 	_ensure_cc_epoch()
 	var cc_h: int = _handle_for(cc)
 	var has_delusion_odds: bool = not case_data.get("delusion_odds", {}).is_empty() and Domain.live(view)

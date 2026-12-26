@@ -1,0 +1,117 @@
+## "Good townsfolk may lie", in the judge (workshop/good_liars.gd; docs/design/good_lies.md, section 11):
+##   - someone whose modest claim can't be true may still be good, only evil does it more often (Tuning.Workshop.GOOD_LIAR_ODDS);
+##   - someone who stands by it a day after another claimed the same gift isn't given that;
+##   - a claim nothing contradicts, and a claim of any other gift, are weighed as ever; and so is everything with the switch off;
+##   - a modest claim is no word on where its claimant spends their nights.
+## A real holder of the Martyr, and another good soul who claims it, as a safety lie would (sim/safety_lie.gd).
+##   godot --headless --path . --script res://tools/test_good_liars.gd
+extends SceneTree
+
+const Seeds = preload("res://tools/fixture_seeds.gd")
+const GoodLiars = preload("res://workshop/good_liars.gd")
+const Solver = preload("res://workshop/solver.gd")
+const Connections = preload("res://workshop/connections.gd")
+const Caches = preload("res://workshop/caches.gd")
+const ScriptDef = preload("res://sim/script_def.gd")
+
+var checks := 0
+var fails := 0
+var view: Dictionary
+var listener: Dictionary
+
+
+func check(ok: bool, label: String) -> void:
+	checks += 1
+	if not ok:
+		fails += 1
+	print(("PASS: " if ok else "FAIL: ") + label)
+
+
+func _init() -> void:
+	_run()
+	print("Good liars in the judge: %d checks, %d failures" % [checks, fails])
+	quit(1 if fails > 0 else 0)
+
+
+func _event(kind: String, who: String, day: int, role: String) -> Dictionary:
+	return {"kind": kind, "by": who, "subjects": [who], "at": {"day": day, "phase": "evening"}, "data": {"role": role}}
+
+
+## What the listener makes of everyone, with these public claims and cards besides what they held.
+func _judge(on: bool, claims: Array, cards: Array = [], day: int = 2) -> Dictionary:
+	var v: Dictionary = view.duplicate(true)
+	v.day = day
+	v.erase("good_lies")
+	if on:
+		v["good_lies"] = true
+	v.timeline.events = v.timeline.events.filter(func(e): return str(e.kind) != "public_claim") + claims
+	v.cards = v.cards.filter(func(c): return not str(c.kind) in ["claim", "report", "sighting", "alibi"]) + cards
+	Caches.clear_all()
+	var held: Array = v.cards.filter(func(c): return not c.get("context_only", false)).map(func(c): return str(c.id))
+	return Connections.refresh(v, Solver.empty_case(), listener, held).posterior
+
+
+func _claim(who: String, role: String, day: int = 2) -> Dictionary:
+	return {"id": "said:%s:%s" % [who, role], "fact_id": "said:%s:%s" % [who, role], "kind": "claim", "source": who, "subject": who, "subjects": [who], "role": role, "data": {}, "night": -1,
+		"observed_at": {"day": day, "phase": "evening"}, "text": "claims"}
+
+
+func _run() -> void:
+	var script := func():
+		var s = ScriptDef.default_script()
+		s.forced = ["martyr"]
+		return s
+	# Setup only: a good Martyr with a judged view, and two others living.
+	var f: Dictionary = Seeds.search(2, func(g):
+		var m = g.w.living_with_role("martyr")
+		if m == null or m.is_evil() or not g._workshop_plans.get(m.id + ":good", {}).has("prepared"):
+			return {}
+		var others: Array = g.w.living_good().filter(func(n): return n != m)
+		return {"m": m, "x": others[0], "y": others[1]} if others.size() >= 2 else {}, 7, Seeds.SEEDS_FROM, 40, script)
+	check(not f.is_empty(), "a good Martyr and two others")
+	if f.is_empty():
+		return
+	view = f.g._workshop_plans[f.m.id + ":good"].prepared.view
+	listener = f.g._workshop_plans[f.m.id + ":good"].prepared.listener
+	var me: String = f.m.id
+	var x: String = f.x.id
+	var y: String = f.y.id
+	var said: Array = [_event("public_claim", x, 2, "martyr")]
+	var bare: float = _judge(true, [])[x]
+	var off: float = _judge(false, said)[x]
+	var by := {}
+	for odds in [10.0, 4.0, 2.5, 1.5]:
+		GoodLiars.odds = odds
+		by[odds] = _judge(true, said)[x]
+	GoodLiars.odds = GoodLiars.Tuning.Workshop.GOOD_LIAR_ODDS
+	print("  the real Martyr on someone else who claims it: %.3f before, %.3f with the switch off; on, evil likelier by 10, 4, 2.5 and 1.5: %s" % [bare, off, by.values().map(func(p): return snappedf(p, 0.001))])
+	check(off > 0.9, "with the switch off, a rival for their own gift is all but certainly evil")
+	check(by[10.0] < off and by[4.0] < by[10.0] and by[2.5] < by[4.0] and by[1.5] < by[2.5] and by[1.5] > bare, "with it on they may be good and lying, the likelier the less evil does it, but look worse for it")
+	# Standing by it.
+	var both: Array = [_event("public_claim", x, 2, "martyr"), _event("public_claim", me, 2, "martyr")]
+	var same_day: float = _judge(true, both)[x]
+	var stood: float = _judge(true, both, [], 3)[x]
+	check(same_day < 0.9 and stood > 0.9, "but not once they've stood by it past the day the real one spoke up (%.3f, then %.3f)" % [same_day, stood])
+	# Another gift, or nothing against it.
+	var seer: Array = [_event("public_claim", x, 2, "seer")]
+	check(is_equal_approx(_judge(true, seer)[x], _judge(false, seer)[x]), "a claim of the Seer is weighed as ever")
+	var sexton: Array = [_event("public_claim", x, 2, "sexton")]
+	check(is_equal_approx(_judge(true, sexton)[x], _judge(false, sexton)[x]), "and so is a modest claim nothing contradicts")
+	# Two others claiming it, to someone who holds neither: at most one lies.
+	var theirs: String = str(listener.knowledge.own_role)
+	listener = listener.duplicate(true)
+	listener.knowledge["own_role"] = ""
+	var pair: Array = [_event("public_claim", x, 2, "sexton"), _event("public_claim", y, 2, "sexton")]
+	var on_pair: Dictionary = _judge(true, pair)
+	var off_pair: Dictionary = _judge(false, pair)
+	print("  two others claiming the Sexton: %.3f and %.3f with the switch off, %.3f and %.3f on" % [off_pair[x], off_pair[y], on_pair[x], on_pair[y]])
+	check(on_pair[x] < off_pair[x] and on_pair[y] < off_pair[y], "two rival claims say less against either")
+	listener.knowledge["own_role"] = theirs
+	# Out at night.
+	var home: String = str(view.people.filter(func(p): return p.id == y)[0].home)
+	var seen: Dictionary = {"id": "saw", "fact_id": "saw", "kind": "sighting", "source": "player", "subject": x, "subjects": [x], "block": home, "night": 1, "observed_at": {"day": 1, "phase": "night"}, "text": "saw"}
+	var out: Array = [_claim(x, "sexton"), seen]
+	var out_on: float = _judge(true, sexton, out)[x]
+	var out_off: float = _judge(false, sexton, out)[x]
+	print("  a claimed Sexton seen out: %.3f with the switch off, %.3f on" % [out_off, out_on])
+	check(out_on < out_off, "seen out, a modest claimant may be hiding a gift that walks")

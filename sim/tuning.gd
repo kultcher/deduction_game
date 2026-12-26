@@ -1885,6 +1885,9 @@ class Workshop:
 	const WITHDRAWN_HARM_ODDS = 2.0
 	## Times this where the new gift explains a night they'd been seen out and the old one didn't: three in four with both.
 	const WITHDRAWN_EXCUSE_ODDS = 1.5
+	## Only with "Good townsfolk may lie" on: how much likelier evil is than someone good to have claimed a modest gift (the Martyr, Sexton
+	## or Veteran) that wasn't theirs. Recommended, and waits for Michael: in play it's about 2.5 (Beadle's 100 games, Dec 26).
+	const GOOD_LIAR_ODDS = 4.0
 
 	## Consequence & Jury conclusion weights and stance thresholds
 	const CONCLUSION_COEFFS = {
