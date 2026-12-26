@@ -41,7 +41,9 @@ static func heard(g, listeners: Array, ded: Dictionary, moved: Dictionary = {}) 
 	var number: int = int(ded.get("n", 0))
 	var subject: String = str(ded.get("conclusion", {}).get("a", ""))
 	var toward: float = float(TOWARD.get(str(ded.get("conclusion", {}).get("type", "")), 0.0))
-	var result: Dictionary = _standing(g, ded, toward) if toward != 0.0 and g.w.by_id.has(subject) else {"score": 0.0, "picks": []}
+	if not g.pick_scores.has(number) and (toward == 0.0 or not g.w.by_id.has(subject)):
+		g.pick_scores[number] = _sum([])
+	var result: Dictionary = _standing(g, ded, toward)
 	var push: float = push_for(float(result.score))
 	# A pick is felt once, whichever case it's told by: a case that tells any an earlier one did takes the place of its push, as a
 	# revision does.
@@ -49,17 +51,17 @@ static func heard(g, listeners: Array, ded: Dictionary, moved: Dictionary = {}) 
 	for v in _told_before(g, number, result):
 		if not v in older:
 			older.append(v)
-	var last: Array = _last_told(g, number, older, subject, toward)
+	var last: Array = _last_told(g, number, older, subject)
 	result["heard"] = 1 + g.pick_scores.values().reduce(func(t, r): return maxi(t, int(r.get("heard", 0))), 0)
-	# What the case has done to each listener, kept with its score: one who already holds the case isn't moved by hearing it again.
+	# How far the case has moved each listener, toward evil or, below zero, good, kept with its score: one who already holds the case isn't moved by hearing it again.
 	if not result.has("gained"):
 		result["gained"] = {}
 	var answered: bool = result.get("answered", false) or older.any(func(v): return g.pick_scores.get(v, {}).get("answered", false))
 	for n in listeners:
 		_drop(n, func(m): return int(m.case) == number or int(m.case) in older)
 		var was: Array = moved.get(n.id, [0.5, 0.5])
-		var gained: float = _gained(last, n.id, toward * (_log_odds(was[1]) - _log_odds(was[0])))
-		result.gained[n.id] = gained
+		result.gained[n.id] = _gained(last, n.id, _log_odds(was[1]) - _log_odds(was[0]))
+		var gained: float = maxf(0.0, toward * result.gained[n.id])
 		# With an answer on it, or on a version before it, every case takes the same work here, whether or not it could be judged and
 		# whatever it earned, so the wait gives nothing away.
 		if not answered and push == 0.0:
@@ -105,23 +107,31 @@ static func _told_before(g, number: int, result: Dictionary) -> Array:
 		and g.pick_scores[v].get("keys", []).any(func(k): return k in keys))
 
 
-## What each of case `number`, its `older` versions and those it stands in for had done to its listeners, the latest heard first.
-## Only for the same claim: ground won for another isn't won for this one.
-static func _last_told(g, number: int, older: Array, subject: String, toward: float) -> Array:
-	var told: Array = ([number] + older).filter(func(v): return g.pick_scores.get(v, {}).has("gained") and _claims_of(g, v) == [subject, toward])
+## What each of case `number`, its `older` versions and those it stands in for had done to its listeners, the latest heard first. One
+## that argued the other way counts, since that's ground lost (stand-in review of #1489). Nothing does from before the case was about
+## someone else: that took back all it had said of `subject`.
+static func _last_told(g, number: int, older: Array, subject: String) -> Array:
+	var told: Array = ([number] + older).filter(func(v): return g.pick_scores.get(v, {}).has("gained"))
 	told.sort_custom(func(a, b): return int(g.pick_scores[a].heard) > int(g.pick_scores[b].heard))
-	return told.map(func(v): return g.pick_scores[v].gained)
+	var out: Array = []
+	for v in told:
+		if _claims_of(g, v)[0] != subject:
+			break
+		out.append(g.pick_scores[v].gained)
+	return out
 
 
-## How far a case's evidence has moved `id` toward its claim, with `change` from this hearing: on from where it stood when `last` told
-## them, so a wrong pick can undo that and evidence since taken back out doesn't count (stand-in review of #1489, findings 2 and 3).
+## How far a case's evidence has moved `id` with this hearing's `change`: on from where it stood when `last` told them, so a wrong pick
+## can undo that and evidence since taken back out doesn't count (stand-in review of #1489, findings 2 and 3).
 static func _gained(last: Array, id: String, change: float) -> float:
 	var before: float = 0.0
 	for gained in last:
 		if gained.has(id):
 			before = float(gained[id])
 			break
-	return maxf(0.0, before + change) if change < 0.0 else maxf(before, change)
+	if before * change <= 0.0:
+		return before + change
+	return before if absf(before) > absf(change) else change
 
 
 ## Takes out what `n` holds that `which` picks, about `subject` or anyone. True if there was any.
@@ -153,17 +163,24 @@ static func _log_odds(chance: float) -> float:
 	return log(p / (1.0 - p))
 
 
-## `n` was shown a revision in private: what the old version earned goes, once they've answered.
-static func revised_in_private(g, n, ded: Dictionary) -> void:
-	var older: Array = _case_versions(g, int(ded.get("n", 0))).slice(1)
+## `n` was shown a revision in private: what the old version earned goes, once they've answered. `before`: their suspicion of its
+## subject before that. A private case isn't scored, but the ground it lost or won counts when this one is put to the town.
+static func revised_in_private(g, n, ded: Dictionary, before: float) -> void:
+	var number: int = int(ded.get("n", 0))
+	var older: Array = _case_versions(g, number).slice(1)
 	var mind = n.shadow if n.is_evil() else n
+	var last: Array = _last_told(g, number, older, str(ded.get("conclusion", {}).get("a", "")))
+	if mind != null and not last.is_empty():
+		last[0][n.id] = _gained(last, n.id, _log_odds(Mind.susp(mind, str(ded.conclusion.a))) - _log_odds(before))
 	if _drop(n, func(m): return int(m.case) in older) and mind != null:
 		Mind.refresh_beliefs(g.w, mind, " (a case revised)")
 
 
 ## `real` no longer holds case `number`: it was taken back. (A revision's old version goes in `heard`, after the replies.)
-static func retract(real, number: int) -> void:
+## Nor has it moved them any more.
+static func retract(g, real, number: int) -> void:
 	_drop(real, func(m): return int(m.case) == number)
+	g.pick_scores.get(number, {}).get("gained", {}).erase(real.id)
 
 
 ## How far a score pushes, toward the case's claim or, below zero, away from it (Michael, Dec 25: a blank answer is free, a pick is a risk).
@@ -406,7 +423,7 @@ static func picks_of(g, view: Dictionary, value: Dictionary) -> Array:
 		var numbers: Array = preload("res://game/workshop_canvas.gd").supports(g, {"cards": [id]}).numbers
 		var card: Dictionary = Solver.card_by_id(view, id)
 		if card.is_empty() and not numbers.is_empty():
-			card = Solver.card_by_id(view, str(Evidence.normalize_card(g.board[numbers[0] - 1]).id))  # known by an older id
+			card = Solver.card_by_id(view, str(Evidence.normalize_card(preload("res://game/game_board.gd").receipt_by_number(g, numbers[0])).id))  # known by an older id
 		if card.is_empty():
 			continue
 		var call: Dictionary = value.get("reading_challenges", {}).get(id, {})
