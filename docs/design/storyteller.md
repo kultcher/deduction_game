@@ -244,19 +244,21 @@ Under the [Confessor rework](../archive/design/confessor_rework.md), the Confess
 
 **A sound gift's list is always true.** The Storyteller never changes it, and a Marked person's list isn't affected, since it reads abilities and not people. They read as evil at the usual rates: 65%, or 80% and 50% by lean.
 
-**Broken, no evil lean (Michael, Dec 25):** the list is wrong three times in four, with one real role swapped for a false one. Otherwise it's true.
+**Broken, no evil lean (Michael, Dec 25 and 26):** one roll for the whole reading, wrong three times in four. The list is then wrong, with one real role swapped for a false one,
+and in about half of those the alignment is wrong too. Otherwise all of it is true.
 
 **Broken, leaning evil (Michael, Dec 25):** "skew closer to how evil would bluff it, using it specifically to implicate a frame or support a bluff".
 - With such a lie to tell, the list always tells it. With none, it's wrong three times in four. This follows the Surveyor and Registrar (Quill).
-- Best first *(proposed)*: leave out a role that someone evil is framing claims to hold and to have used on the dead person; then add a role an evil teammate claims to have used on them.
+- Best first: leave out a role that someone evil is framing claims to hold and to have used on the dead person; then add a role an evil teammate claims to have used on them.
 
-**Whichever way it leans, it has to be believable (Michael, Dec 25):** if there are several roles on the list, at least one is right. From that *(proposed)*:
+**Whichever way it leans, it has to be believable (Michael, Dec 25):** if there are several roles on the list, at least one is right. From that (Michael, Dec 26):
 - Someone the Demon killed always has their killer on the list. If that's the only role, a wrong list adds a false one beside it.
 - If nothing is on the list, a wrong one just adds a false role. In ordinary games about a third of the Demon's victims have only their killer on it, and about a third of the hanged have nothing (Beadle, 60 games), so both are common.
 - A second killer is never added, since that would suggest a Maniac who may not exist.
 - A false role is always one on the script, and never the Coroner.
 
-**The alignment** can be wrong too (Michael, Dec 25). It's never "evil" for someone the Demon killed, or someone the town saw proven good, as for the Gravedigger (Michael, Dec 11). How often it goes wrong for anyone else isn't settled.
+**The alignment** goes wrong only along with the list, about half the time it does (Michael, Dec 26). Leaning evil, it says whichever helps evil's lie. It's never "evil" for
+someone the Demon killed, or someone the town saw proven good, as for the Gravedigger (Michael, Dec 11).
 
 ## Diviner
 
