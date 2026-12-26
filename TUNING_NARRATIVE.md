@@ -945,7 +945,7 @@ Demon's caution about what a death would prove still apply. Poisoning a likely W
 while killing an information claimant earns extra weight, and wasted poison is heavily
 penalized (`TEAM_WARDEN_BROKEN`, `TEAM_WASTED_POISON`). The pair normally picks two
 people, but an eligible known unspent Veteran takes priority for both poison and kill;
-not if promised a ward or the Demon frame with more than four alive. If the Sexton's
+not if evil knows they've been promised a ward, or they're the Demon frame with more than four alive. If the Sexton's
 bell stops poison the plan depends on, the Demon chooses again. They act separately
 without a conversation, with fewer than two eligible good targets, when the Demon is
 the Hexer, when the Maniac hunts, or when an identified Augur takes priority.

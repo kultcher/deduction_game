@@ -595,7 +595,7 @@ Benched: **Hearthwitch** (learns how many living lane-neighbours are evil; kept 
 - **Choosing targets together** (Michael, Dec 24 and 25; `EvilTeamwork.agreed`): on a day the Demon and the Poisoner have talked, they agree one
   person to kill and another to poison, by what each would want alone. Breaking a likely Warden counts for more when the one to die claims an
   information gift, and a poison that would do nothing is ruled out. A known Veteran who hasn't been attacked comes first, poisoned and killed the same night, unless
-  they're the Demon's frame with more than four alive, or promised a ward. The Demon still weighs what the kill would prove, avoids anyone it expects to survive, and now and then
+  they're the Demon's frame with more than four alive, or evil knows they've been promised a ward. The Demon still weighs what the kill would prove, avoids anyone it expects to survive, and now and then
   does something unpredictable. If the bell stops a poison the plan rested on, it chooses again. Without a talk each chooses alone.
   There is no agreed plan for a Hexer (its victim is drawn), a night the Maniac hunts, a uniquely identified threatening Augur,
   or fewer than two available good targets (#1476).
