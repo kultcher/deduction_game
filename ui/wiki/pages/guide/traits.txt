@@ -8,6 +8,6 @@ Each person has five Traits that affect how they behave and think about the case
 
 Traits work the same regardless of alignment. A nervous, open gossip can be Good or Evil, and so can a calm, sharp mind.
 
-A character’s Traits stay roughly the same from case to case. Fenwick will always have relatively low Discretion and Isolde relatively low Composure, but the exact levels shift each time.
+A character’s Traits stay roughly the same from case to case. Finnegan will always have relatively low Discretion and Isobel relatively low Composure, but the exact levels shift each time.
 
 Each time you talk to a character, you get to know them better and learn the exact value of one of their Traits. This can also happen when you observe them at a meeting.

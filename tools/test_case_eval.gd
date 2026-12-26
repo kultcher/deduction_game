@@ -32,7 +32,7 @@ func _init() -> void:
 	var target: String = core.case.conclusion.target
 	var rc = CaseEval.evaluate(core.view, core.case, core.listener)
 	# Collateral: the readings raise Hollis even when the headline isn't settled (v5 too).
-	_check(rc.people.hollis.posterior > rc.people.hollis.prior, "core: Hollis rises as a consequence of the readings (%.2f -> %.2f)" % [rc.people.hollis.prior, rc.people.hollis.posterior])
+	_check(rc.people.hollis.posterior > rc.people.hollis.prior, "core: Howell rises as a consequence of the readings (%.2f -> %.2f)" % [rc.people.hollis.prior, rc.people.hollis.posterior])
 	# The Constance/Nisha alternative stays open: Nisha is a live rival, and the case isn't strong.
 	_check(rc.rivals.any(func(x): return x.id == "nisha") or rc.people.nisha.posterior > 0.2, "core: Nisha remains a live alternative (%.2f)" % rc.people.nisha.posterior)
 	_check(CaseEval.evaluate(core.view, core.case).category != "strong", "core: the three readings alone don't strongly settle %s" % target)
@@ -60,7 +60,7 @@ func _init() -> void:
 	doubt["reading_reliability"] = {"report:bart:survey": 0.5, "report:merrin:rumor": 0.5, "report:fenwick:dowse": 0.5}
 	var rd = CaseEval.evaluate(core.view, core.case, doubt)
 	_check(absf(rd.people.hollis.posterior - rd.people.hollis.prior) < absf(rc.people.hollis.posterior - rc.people.hollis.prior),
-		"doubting the readings weakens their consequences (Hollis shift %.2f vs %.2f)" % [rd.people.hollis.posterior - rd.people.hollis.prior, rc.people.hollis.posterior - rc.people.hollis.prior])
+		"doubting the readings weakens their consequences (Howell shift %.2f vs %.2f)" % [rd.people.hollis.posterior - rd.people.hollis.prior, rc.people.hollis.posterior - rc.people.hollis.prior])
 	# Strength labels exist for the board.
 	var st = CaseEval.strength(core.view, core.case)
 	_check(st.text != "", "strength label: %s %s" % [st.text, st.reason])

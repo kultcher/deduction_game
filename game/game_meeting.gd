@@ -907,7 +907,7 @@ static func _close_meeting(g) -> void:
 		# How many were alive at the hanging: with five or more, a Scion could have taken over.
 		GameBoard._facts(g, [exec_card])
 		if g.w.meeting.get("curse", false):
-			g._narr("As %s swings, a cold wind moans through Hollowmere. A Revenant's curse has taken one of those who voted to hang them: someone among you has turned." % n.name)
+			g._narr("As %s swings, a cold wind moans through Vesper's Cross. A Revenant's curse has taken one of those who voted to hang them: someone among you has turned." % n.name)
 			g._headline("curse", "A Revenant's curse takes hold", "One of the voters has turned.")
 			GameBoard._facts(g, [{"kind": "curse", "subject": [ex], "source": "player", "day": g.w.day, "phase": C.EVENING,
 				"text": "Day %d: as %s was hanged, a Revenant's curse turned one of those who voted for it. Find its totem to break the curse." % [g.w.day, n.name]}])
