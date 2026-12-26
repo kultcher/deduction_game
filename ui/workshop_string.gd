@@ -9,17 +9,15 @@
 ## Reduced motion: strings hang still, and a tack is simply there.
 extends Node
 
-## How the kinds of link are told apart: "dyed" colours the string itself; "red" keeps every string red and colours
-## its tacks, its arrow and its label.
-static var style := "dyed"
+## Dyed string on a cork board (Michael, Dec 26): gold supports, red contradicts, teal for the rest, as the links have
+## always been coloured.
 const DYES = {"supports": Color("d9a94a"), "contradicts": Color("c8392f"), "": Color("5fa9a8")}
-const RED = Color("b3261e")
 
 const UNDYED = Color("d8c49a")   # the loose string in hand, before it's known what kind of link it makes
 
 const THICK := 5.0                # the string's width on a board at full size
 const PIN := 9.0                  # a tack's radius
-const INSET := 4.0                # how far inside the card's edge a tack sits: on the edge, clear of the words
+const SLIDE := 0.30                # how far along the card's edge a tack may go: clear of its face and its day tag
 const STEP := 26.0                # screen px of string to one stamp of the twine picture
 const SETTLE := 0.75              # seconds from the tack landing until the string is still
 const DROP := 0.13                # seconds for the tack to be pressed in
@@ -38,6 +36,10 @@ var _held_at := Vector2.ZERO
 var _landing := {}                # "from>to" -> seconds since the tack was let go
 var _from := {}                   # "from>to" -> where the cursor let go
 var _was_linking := ""
+var _last := [Vector2.ZERO, Vector2.ZERO]   # the string in hand, from its tack to the cursor
+var _made := false                # it was tacked down, rather than let go
+var _falling := -1.0              # seconds since it was let go, or -1
+const FALL := 0.45
 var labels: Array = []            # where the canvas writes each link's words
 var _on_land := {}                # "from>to" -> what to do as its tack goes in (the sound)
 var _model                        # whose links are landing: another tab's board starts at rest
@@ -72,28 +74,28 @@ func _read_still() -> void:
 static func dye(kind: String) -> Color:
 	return DYES.get(kind, DYES[""])
 
-static func string_color(kind: String) -> Color:
-	return RED if style == "red" else dye(kind)
-
 # ---------------------------------------------------------------- where a string hangs
 
 ## A link's two tacks: top to bottom between cards one above the other, side to side between neighbours.
 func ends(a: Rect2, b: Rect2) -> Array:
 	var z: float = view.zoom
-	var inset: float = INSET * z
 	if a.end.y <= b.position.y or b.end.y <= a.position.y:
 		var up: bool = a.get_center().y > b.get_center().y
-		return [Vector2(_toward(a, b), a.position.y + inset if up else a.end.y - inset),
-			Vector2(_toward(b, a), b.end.y - inset if up else b.position.y + inset)]
+		return [Vector2(_toward(a, b), a.position.y if up else a.end.y),
+			Vector2(_toward(b, a), b.end.y if up else b.position.y)]
 	var right: bool = a.get_center().x < b.get_center().x
-	var y: float = maxf(a.position.y, b.position.y) + 58.0 * z   # level, clear of the cards' headers
-	return [Vector2(a.end.x - inset if right else a.position.x + inset, y), Vector2(b.position.x + inset if right else b.end.x - inset, y)]
+	var y: float = maxf(minf(a.end.y, b.end.y) - 28.0 * z, maxf(a.position.y, b.position.y) + 12.0 * z)   # level, low on both: clear of the words and of any assumption tabs
+	return [Vector2(a.end.x if right else a.position.x, y), Vector2(b.position.x if right else b.end.x, y)]
 
-## Where along its top or bottom edge a card's tack goes: toward the other card, so a long flat string leaves by the
-## near corner rather than across the title, and strings meeting at one card spread out.
+## Where along its top or bottom edge a card's tack goes: toward the other card, so strings meeting at one card spread
+## out.
 func _toward(card: Rect2, other: Rect2) -> float:
 	var mid: float = card.get_center().x
-	return mid + clampf((other.get_center().x - mid) * 0.3, -card.size.x * 0.4, card.size.x * 0.4)
+	var aside: float = maxf(other.position.x - card.end.x, card.position.x - other.end.x)
+	var apart: float = maxf(other.position.y - card.end.y, card.position.y - other.end.y)
+	if aside > maxf(apart, 0.0) * 1.5:   # far off to one side: from the very corner, so it never crosses the header
+		return card.end.x if other.position.x > mid else card.position.x
+	return mid + clampf((other.get_center().x - mid) * 0.3, -card.size.x * SLIDE, card.size.x * SLIDE)
 
 ## How far a resting string's middle hangs below the straight line: more over a wider gap, but never so much that it
 ## dives behind the card it leaves.
@@ -123,22 +125,17 @@ func hang(from: Vector2, to: Vector2, belly: Vector2) -> PackedVector2Array:
 
 # ---------------------------------------------------------------- drawing
 
-## The board behind everything: the plain slate it has always been, or a dark cork (a mock-up for Michael).
-static var backing := "slate"
+## The cork board behind everything.
 func board() -> void:
 	RenderingServer.canvas_item_clear(back)
-	var all := Rect2(Vector2.ZERO, view.size)
-	if backing == "cork":
-		_make()
-		var tile: float = 512.0 * maxf(view.zoom, 0.7)
-		var at := Vector2(fposmod(view.pan.x, tile) - tile, fposmod(view.pan.y, tile) - tile)
-		RenderingServer.canvas_item_add_texture_rect(back, Rect2(at, (view.size / tile).ceil() * tile + Vector2(tile, tile)), _cork_picture().get_rid(), true, Color.WHITE)
-		return
-	RenderingServer.canvas_item_add_rect(back, all, Color("171f29"))
-	var spacing: float = 40.0 * view.zoom
-	for x in range(int(fposmod(view.pan.x, spacing)), int(view.size.x), maxi(1, int(spacing))):
-		for y in range(int(fposmod(view.pan.y, spacing)), int(view.size.y), maxi(1, int(spacing))):
-			RenderingServer.canvas_item_add_circle(back, Vector2(x, y), 1.0, Color("2b3540"))
+	RenderingServer.canvas_item_add_rect(back, Rect2(Vector2.ZERO, view.size), CORK_BASE)
+	if _cork == null:
+		_cork = _cork_picture()
+	if not _cork.changed.is_connected(view.queue_redraw):   # it's made off the main thread the first time
+		_cork.changed.connect(view.queue_redraw)
+	var tile: float = CORK_TILE * maxf(view.zoom, 0.7)
+	var at := Vector2(fposmod(view.pan.x, tile) - tile, fposmod(view.pan.y, tile) - tile)
+	RenderingServer.canvas_item_add_texture_rect(back, Rect2(at, (view.size / tile).ceil() * tile + Vector2(tile, tile)), _cork.get_rid(), true, Color.WHITE)
 
 ## Draws every link. The canvas calls this from its own draw, once it knows where the cards are.
 func render() -> void:
@@ -174,24 +171,29 @@ func render() -> void:
 		pins.append([e[0], edge.kind, press if _let_go_end(key) == 0 else 1.0, key])
 		pins.append([e[1], edge.kind, press if _let_go_end(key) == 1 else 1.0, key])
 	for h in hung:
-		_string(under, h[3], string_color(h[0].kind))
+		_string(under, h[3], dye(h[0].kind))
 	for h in hung:
 		var pts: PackedVector2Array = h[3]
 		# Each end lies over its own card, up to the tack.
-		_string(over, _within(pts, h[1]), string_color(h[0].kind))
+		_string(over, _within(pts, h[1]), dye(h[0].kind))
 		var back := pts.duplicate()
 		back.reverse()
-		_string(over, _within(back, h[2]), string_color(h[0].kind))
+		_string(over, _within(back, h[2]), dye(h[0].kind))
 		_arrow(pts, h[2], dye(h[0].kind))
-		labels.append({"edge": h[0], "at": pts[int(pts.size() * 0.44)], "color": dye(h[0].kind).lightened(0.15)})
+		labels.append({"edge": h[0], "at": pts[int(pts.size() * (0.44 if view.zoom > 0.6 else 0.32))], "color": dye(h[0].kind).lightened(0.15)})
 	if view.linking != "" and view.hit.has(view.linking):
 		var from: Vector2 = _hold_from()
 		var to: Vector2 = view.get_local_mouse_position() + Vector2(0, -2)
+		_last = [from, to]
 		var pts := hang(from, to, _loose)
 		_shadow(pts, over, 1.6)
-		_string(over, pts, RED if style == "red" else UNDYED)
+		_string(over, pts, UNDYED)
 		pins.append([from, "held", 1.0, ""])
 		pins.append([to, "held", 0.0, ""])
+	elif _falling >= 0.0:
+		var t: float = _falling / FALL
+		var end: Vector2 = Vector2(_last[1]).lerp(_last[0] + Vector2(0, _last[0].distance_to(_last[1])), t * t)
+		_string(over, hang(_last[0], end, Vector2(0, 30.0 * view.zoom)), Color(UNDYED, 1.0 - t * t))
 	for p in pins:
 		_tack(p[0], UNDYED if p[1] == "held" else dye(p[1]), p[2], _landing.get(p[3], 9.0) - DROP if p[2] >= 1.0 else -1.0)
 
@@ -202,12 +204,11 @@ func _let_go_end(key: String) -> int:
 func _hold_from() -> Vector2:
 	var r: Rect2 = view.hit[view.linking]
 	var to: Vector2 = view.get_local_mouse_position()
-	var inset: float = INSET * view.zoom
 	if to.y < r.position.y:
-		return Vector2(_toward(r, Rect2(to, Vector2.ZERO)), r.position.y + inset)
+		return Vector2(_toward(r, Rect2(to, Vector2.ZERO)), r.position.y)
 	if to.y > r.end.y:
-		return Vector2(_toward(r, Rect2(to, Vector2.ZERO)), r.end.y - inset)
-	return Vector2(r.end.x - inset if to.x > r.get_center().x else r.position.x + inset, clampf(to.y, r.position.y + inset, r.end.y - inset))
+		return Vector2(_toward(r, Rect2(to, Vector2.ZERO)), r.end.y)
+	return Vector2(r.end.x if to.x > r.get_center().x else r.position.x, clampf(to.y, r.position.y, r.end.y))
 
 func _within(pts: PackedVector2Array, card: Rect2) -> PackedVector2Array:
 	var out := PackedVector2Array()
@@ -251,7 +252,8 @@ func _strip(ci: RID, pts: PackedVector2Array, half: float, color: Color, tex: RI
 
 func _string(ci: RID, pts: PackedVector2Array, color: Color) -> void:
 	_make()
-	# The picture has a clear margin for stray fibres, so it's drawn wider than the string.
+	# A thin dark edge, so gold reads on cork; then the string. Its picture has a clear margin for stray fibres.
+	_strip(ci, pts, _width() * 1.08, Color(0.06, 0.04, 0.03, 0.8 * color.a), _fine.get_rid())
 	_strip(ci, pts, _width() * 0.8, color, (_twine if view.zoom > 0.55 else _fine).get_rid())
 
 func _shadow(pts: PackedVector2Array, ci: RID = under, lift := 1.0) -> void:
@@ -310,6 +312,9 @@ func refresh() -> void:
 		_from.clear()
 		_on_land.clear()
 	if view.linking != _was_linking:
+		if _was_linking != "" and view.linking == "" and not _made and not _still:
+			_falling = 0.0   # refused, or cancelled: the loose end drops
+		_made = false
 		_was_linking = view.linking
 		_read_still()
 		if view.linking != "" and view.hit.has(view.linking):
@@ -318,7 +323,7 @@ func refresh() -> void:
 			_loose = _rest()
 	if view.linking != "" and _still:
 		_loose = _rest()
-	set_process(not _landing.is_empty() or (view.linking != "" and not _still))
+	set_process(not _landing.is_empty() or _falling >= 0.0 or (view.linking != "" and not _still))
 
 ## The held string has some slack: it hangs lower the nearer the cursor is.
 func _rest() -> Vector2:
@@ -329,6 +334,7 @@ func _rest() -> Vector2:
 ## `on_land` is called as the tack goes in, or at once when there's nothing to wait for.
 func tack(first: String, second: String, on_land := Callable()) -> void:
 	_read_still()
+	_made = true
 	for edge in view.model.links:
 		if [edge.from, edge.to] == [first, second] or [edge.from, edge.to] == [second, first]:
 			if _still:
@@ -366,40 +372,36 @@ func _process(delta: float) -> void:
 			_landing.erase(key)
 			_from.erase(key)
 			_from.erase(key + "#end")
+	if _falling >= 0.0:
+		_falling = _falling + delta if _falling + delta < FALL else -1.0
 	render()
-	if _landing.is_empty() and view.linking == "":
+	if _landing.is_empty() and _falling < 0.0 and view.linking == "":
 		set_process(false)
 		view.queue_redraw()   # the words sit back on their strings
 
 # ---------------------------------------------------------------- the pictures, made once
 
-static var _cork: ImageTexture
-static func _cork_picture() -> ImageTexture:
-	if _cork == null:
-		var grain := FastNoiseLite.new()
-		grain.noise_type = FastNoiseLite.TYPE_CELLULAR
-		grain.cellular_return_type = FastNoiseLite.RETURN_CELL_VALUE
-		grain.frequency = 0.17
-		grain.domain_warp_enabled = true
-		grain.domain_warp_amplitude = 5.0
-		var cells: Image = grain.get_seamless_image(512, 512)
-		grain.noise_type = FastNoiseLite.TYPE_SIMPLEX
-		grain.frequency = 0.012
-		var cloud: Image = grain.get_seamless_image(512, 512)
-		var img := Image.create(512, 512, false, Image.FORMAT_RGB8)
-		for y in range(512):
-			for x in range(512):
-				var c: float = cells.get_pixel(x, y).r
-				var k: float = 0.80 + 0.36 * c + 0.12 * (cloud.get_pixel(x, y).r - 0.5)
-				var col := Color(0.30, 0.205, 0.13) * k
-				if c < 0.045:
-					col = col.darkened(0.30)      # the dark flecks
-				elif c > 0.93:
-					col = col.lightened(0.10)
-				img.set_pixel(x, y, col)
-		img.generate_mipmaps()
-		_cork = ImageTexture.create_from_image(img)
-	return _cork
+const CORK_BASE := Color("45311f")
+const CORK_TILE := 512.0
+static var _cork: NoiseTexture2D
+static func _cork_picture() -> NoiseTexture2D:
+	var grain := FastNoiseLite.new()
+	grain.noise_type = FastNoiseLite.TYPE_CELLULAR
+	grain.cellular_return_type = FastNoiseLite.RETURN_CELL_VALUE
+	grain.frequency = 0.17
+	grain.domain_warp_enabled = true
+	grain.domain_warp_amplitude = 5.0
+	var ramp := Gradient.new()   # a few dark flecks, then muted browns: dark enough for gold string to stand out
+	ramp.offsets = PackedFloat32Array([0.0, 0.05, 0.10, 0.55, 1.0])
+	ramp.colors = PackedColorArray([Color("23170f"), Color("2d1e14"), Color("3e2b1e"), Color("483323"), Color("573e2b")])
+	var t := NoiseTexture2D.new()
+	t.width = int(CORK_TILE)
+	t.height = int(CORK_TILE)
+	t.seamless = true
+	t.generate_mipmaps = true
+	t.color_ramp = ramp
+	t.noise = grain
+	return t
 
 static func _make() -> void:
 	if _twine != null:

@@ -42,6 +42,8 @@ func _run() -> void:
 	_check(pts[0] == e[0] and pts[-1] == e[1], "the string runs from tack to tack")
 	_check(pts[pts.size() / 2].y > (e[0].y + e[1].y) / 2.0, "it sags")
 	_check(e[0].x > 150.0 and e[1].x < 750.0, "tacks slide toward the card they lead to")
+	var flat: Array = strings.ends(Rect2(0, 250, 300, 200), Rect2(800, 0, 300, 200))
+	_check(flat[0].x == 300.0 and flat[1].x == 800.0, "a long flat string goes corner to corner, clear of the headers")
 	var side: Array = strings.ends(Rect2(0, 0, 300, 200), Rect2(500, 40, 300, 200))
 	_check(side[0].y == side[1].y and side[0].x < side[1].x, "neighbours are strung side to side")
 
@@ -81,11 +83,13 @@ func _run() -> void:
 	await process_frame
 	await process_frame
 	_check(strings.is_processing(), "the string in hand swings")
-	view.linking = ""
+	view.linking = ""   # cancelled or refused: no tack
 	view.queue_redraw()
 	await process_frame
-	await process_frame
-	_check(not strings.is_processing(), "and stops when it's let go")
+	strings.refresh()
+	_check(strings._falling >= 0.0 and strings.is_processing(), "let go, it falls away")
+	strings._process(WorkshopString.FALL + 0.01)
+	_check(strings._falling < 0.0 and not strings.is_processing(), "and then the board is still")
 	GameSettings.set_reduced_motion(true)
 	_landed = 0
 	strings.tack(other.links[0].from, other.links[0].to, func(): _landed += 1)
