@@ -122,7 +122,10 @@ is working out what the average listener doubts (`SourceDoubt.derive`), and most
 
 ## The reveal line (wording approved by Michael, Dec 25)
 
-One line in the end-of-game reveal for each vote the picks changed, in its own PR (#1479):
+Where the picks changed how good townsfolk voted on the person the case was about, the end-of-game reveal says so, one line for each vote and each way:
 - "Day 3   You read the cards right, and it won you Lian's vote to hang Agnes."
 - "Day 3   You read the cards right, and it won you two votes to spare Jory."
 - "Day 4   You read the cards wrong, and it lost you Edda's vote to hang Dorian."
+
+All of them are in the details, and the latest is among the short stories. It's worked out at the ballot (`Attribution.picks_effect`): the same vote, with everything
+else the player did still in place.
