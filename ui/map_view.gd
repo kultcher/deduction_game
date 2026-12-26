@@ -18,6 +18,7 @@ const Tuning = preload("res://sim/tuning.gd")
 const UITheme = preload("res://ui/theme.gd")
 const MapLighting = preload("res://ui/map_lighting.gd")
 const MapAir = preload("res://ui/map_air.gd")
+const MapMourning = preload("res://ui/map_mourning.gd")
 
 # Layout in a virtual 1000 x 700 space. The Square sits in the middle, joined to the
 # others; the Market and Chapel Hill are also joined across the top.
@@ -159,6 +160,7 @@ var reduced_motion: bool = false:
 	set(v):
 		reduced_motion = v
 		_air.reduced_motion = v
+		_mourning.reduced_motion = v
 		if reduced_motion:
 			_snap_zoom()
 			if _lighting.current_phase >= 0 and _lighting.progress < 1.0:
@@ -166,6 +168,7 @@ var reduced_motion: bool = false:
 			queue_redraw()
 var _lighting: MapLighting = MapLighting.new()
 var _air: MapAir = MapAir.new()   # smoke, mist, cloud shadows and rain (Michael, Dec 25)
+var _mourning: MapMourning = MapMourning.new()   # the map picture, darkening with each death (Michael, Dec 25)
 var _smoking: Array = []          # what has smoke this draw: [art, box, seed]
 var _ui_overlay: Control
 var _ui_commands: Array = []
@@ -176,6 +179,7 @@ var _lit_windows: Array = []   # each building's glowing panes, drawn over the n
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	clip_contents = true
+	add_child(_mourning.crows)
 	add_child(_air)
 	_lighting.attach(self)
 	if BESPOKE:
@@ -191,6 +195,7 @@ func _ready() -> void:
 	_ui_overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_ui_overlay.draw.connect(_draw_ui_overlay)
 	add_child(_ui_overlay)
+	add_child(_mourning)   # drawn behind all of this, so its place here is only for order
 
 func set_game(game) -> void:
 	g = game
@@ -217,6 +222,7 @@ func set_phase_lighting(phase: int, animate: bool = true) -> void:
 	_lighting.set_phase(phase, animate and not reduced_motion)
 
 func set_lighting_deferred(hold: bool) -> void:
+	_mourning.held = hold
 	_lighting.set_hold(hold, not reduced_motion)
 
 ## How a crowd of `count` at a spot `spot_w` map units wide fits at map scale `scale`: how many
@@ -389,6 +395,15 @@ func _light_windows(rel: String, r: Rect2) -> void:
 	if ResourceLoader.exists("res://assets/art/window_glow/%s.png" % rel):
 		_lit_windows.append([_art("window_glow/" + rel, 1.0), r])
 
+## Wilting window boxes as the town darkens, and black ribbon on the doors of the dead (Michael, Dec 25).
+func _draw_mourning(n, box: Rect2) -> void:
+	var flowers := cottage_art(n).replace("cottages_poc/", "mourning/wilted/")
+	if _mourning.bleak > 0.0 and ResourceLoader.exists("res://assets/art/%s.png" % flowers):
+		draw_texture_rect(_art(flowers, 0.5), box, false, Color(1, 1, 1, _mourning.bleak))
+	if not n.alive and MapMourning.DOORS.has(String(n.name).to_lower()):
+		var ribbon = _art("mourning/mourning_ribbon", 0.5)
+		draw_texture_rect(ribbon, MapMourning.ribbon_rect(n.name, box, ribbon), false)
+
 func _art(rel: String, scale: float = 0.5):
 	return UITheme.tex("art/" + rel, scale)
 
@@ -515,20 +530,22 @@ func _draw() -> void:
 	var w = g.w
 	var night = g.state == "night"
 	var tint = Color.WHITE
-	draw_rect(Rect2(Vector2.ZERO, size), Color(0.12, 0.16, 0.18))
+	if not BESPOKE:
+		draw_rect(Rect2(Vector2.ZERO, size), Color(0.12, 0.16, 0.18))
 	var map_screen_rect: Rect2 = _r(_px_rect(Rect2(Vector2.ZERO, MAP_PX))) if BESPOKE else _r(OVERVIEW)
 	_lighting.update_bounds(size, map_screen_rect)
 	if BESPOKE:
 		var base_map = _art(MAP_IMAGE, 1.0)
 		if base_map != null:
-			draw_texture_rect(base_map, map_screen_rect, false, tint)
+			_mourning.set_dead(int(w.seed_value), w.npcs.filter(func(n): return not n.alive).size(), w.npcs.size())
+			_mourning.place(base_map, map_screen_rect, _p(_px(GALLOWS_AT)))
 		# Lots: dirt under the buildings and the cottages.
 		for l in MAP_PADS:
 			var pad: Array = MAP_PADS[l]
 			if pad[4] != "":
 				var lt = _art(pad[4], 0.5)
 				if lt != null:
-					draw_texture_rect(lt, _r(_px_rect(Rect2(pad[0] - pad[2] / 2.0, pad[1] - pad[3] / 2.0, pad[2], pad[3]))), false, tint)
+					draw_texture_rect(lt, _r(_px_rect(Rect2(pad[0] - pad[2] / 2.0, pad[1] - pad[3] / 2.0, pad[2], pad[3]))), false, _mourning.grass_tint() if "grass" in pad[4] else tint)
 		# The gallows on the central green.
 		var gallows = _art("decor/gallows", 0.5)
 		if gallows != null:
@@ -631,6 +648,8 @@ func _draw() -> void:
 			var hd = _draw_art(cot, HR.grow(HR.size.x * (0.22 if own != null else 0.15)), "contain", tint) if cot != null else HR
 			if cot == null:
 				draw_rect(HR, Color(0.22, 0.2, 0.18))
+			if own != null:
+				_draw_mourning(n, hd)
 			if own != null and n.alive:   # a dead person's cottage stays dark, and its chimney cold (Michael, Dec 25)
 				_light_windows(cottage_art(n), hd)
 				_smoking.append([cottage_art(n), hd, n.id])
