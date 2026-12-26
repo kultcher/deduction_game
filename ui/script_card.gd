@@ -4,6 +4,9 @@
 ##   card.pressed.connect(…)     # a click, Enter or Space
 ##   card.enabled = false        # (setup's last argument) a script still to come: a dashed outline, no lift, no light, and it can't be picked
 ##   card.badge = "Recommended"  # a small ribbon over the top edge; "" for none (Michael, Dec 26)
+##   card.foot = {"sizes": "Townsfolk: 7 or 10", "roles": [["15 gifts", "good"], ["4 burdens", "secret"], ["1 demon", "evil"]]}
+##                               # town sizes and role counts along the bottom (Michael, Dec 26), each count in its side's colour as in
+##                               # the roles list (ui/main_roles.gd); {"sizes": …, "note": "…"} for a line of words in place of the counts; {} for none
 ##   card.art = texture          # optional; without it the card draws its own ornament, so no picture is needed
 ## Leave ROOM clear round each card for the lift; the light fades out past that, over whatever is there.
 extends Button
@@ -13,6 +16,9 @@ const LiftCard = preload("res://ui/fx/lift_card.gd")
 const ROOM := Vector2(28, 40)      # px each side, and above, that a lifted card may cover
 const FACE := Color(0.105, 0.125, 0.185)
 const CORNER := 14
+const ROLES_HEAD := "Possible roles:"
+const FULL_COUNTS := [["15 gifts", "good"], ["4 burdens", "secret"], ["4 minions", "evil"], ["1 demon", "evil"]]   # a full set, to keep room for
+const SIDE_COLOR := {"good": "role_good", "secret": "role_secret", "evil": "role_evil"}   # the roles list's colours, as they are on navy
 
 var title := "":
 	set(v):
@@ -36,6 +42,10 @@ var badge := "":
 	set(v):
 		badge = v
 		_lay_out()
+var foot := {}:
+	set(v):
+		foot = v
+		_lay_out()
 var enabled := true:
 	set(v):
 		enabled = v
@@ -50,6 +60,8 @@ var _name: Label
 var _words: Label
 var _ribbon: Control
 var _ribbon_words: Label
+var _foot_rows: Array = []        # what's drawn along the bottom: {"y": baseline, "size": px, "parts": [[words, colour, x], …], "marks": [x, …]}
+var _foot_top := 0.0
 
 func setup(card_title: String, card_description: String, light: Color, ready_to_play: bool = true) -> void:
 	name = "Card_" + card_title.replace(" ", "")
@@ -106,14 +118,15 @@ func _lay_out() -> void:
 	_name.text = title
 	_name.add_theme_font_size_override("font_size", fs)
 	_name.add_theme_color_override("font_color", UITheme.color("accent") if enabled else UITheme.color("muted").darkened(0.15))
-	var top: float = size.y * (0.47 if size.y > 330.0 else 0.43)   # a small card gives its words more room
+	var top: float = _name_top()
+	var floor_y: float = _lay_out_foot(pad)
 	_name.position = Vector2(pad, top)
 	_name.size = Vector2(w - pad * 2.0, fs * 1.4)
 	_words.text = description
 	_words.add_theme_color_override("font_color", UITheme.color("text").darkened(0.08) if enabled else UITheme.color("muted").darkened(0.3))
-	_words.position = Vector2(pad, top + fs * 1.4 + size.y * 0.055)
+	_words.position = Vector2(pad, top + fs * 1.4 + size.y * (0.055 if foot.is_empty() else (0.045 if size.y > 330.0 else 0.035)))
 	# The words as large as fit under the name. The size is set last: a label won't be made smaller than its text.
-	var room := Vector2(w - pad * 2.0, size.y - _words.position.y - pad)
+	var room := Vector2(w - pad * 2.0, floor_y - _words.position.y)
 	var face: Font = _words.get_theme_font("font")
 	var ws: int = clampi(roundi(w * 0.058), 13, 21)
 	while ws > 9 and _tall(face, ws, room.x) > room.y:
@@ -122,6 +135,73 @@ func _lay_out() -> void:
 	_words.size = room
 	_lay_out_ribbon()
 	queue_redraw()
+
+## Where the name goes: higher on a small card, and on one with a foot, to leave the words more room.
+func _name_top() -> float:
+	if foot.is_empty():
+		return size.y * (0.47 if size.y > 330.0 else 0.43)
+	return size.y * (0.40 if size.y > 330.0 else 0.30)
+
+## The town sizes, then the counts, on as few lines as they fit. It starts at the same height on every card of a size, whatever it
+## says, so the row of cards lines up. Returns where the description has to stop.
+func _lay_out_foot(pad: float) -> float:
+	_foot_rows = []
+	if foot.is_empty():
+		return size.y - pad
+	var font: Font = _words.get_theme_font("font")
+	var wide: float = size.x - pad * 2.0
+	var fs: int = clampi(roundi(size.x * 0.048), 11, 17)
+	var line: float = fs * 1.4
+	var counts: Array = foot.get("roles", [])
+	var cs: int = fs
+	while cs > maxi(10, fs - 2) and _count_lines(font, FULL_COUNTS, cs, wide).size() > 1:
+		cs -= 1
+	if _count_lines(font, FULL_COUNTS, cs, wide).size() > 1:
+		cs = fs   # it wraps all the same, so there's no call to be small
+	var lines: Array = _count_lines(font, FULL_COUNTS if counts.is_empty() else counts, cs, wide)
+	_foot_top = size.y - pad * 0.9 - line * (2 + maxi(lines.size(), _count_lines(font, FULL_COUNTS, cs, wide).size()))
+	var plain: Color = UITheme.color("text").darkened(0.08) if enabled else UITheme.color("muted").darkened(0.3)
+	var y: float = _foot_top + line * 0.95
+	for words in [foot.get("sizes", ""), ROLES_HEAD if not counts.is_empty() else foot.get("note", "")]:
+		if words != "":
+			var s: int = fs
+			while s > 8 and _wide(font, words, s) > wide:
+				s -= 1
+			_foot_rows.append({"y": y, "size": s, "parts": [[words, plain, (size.x - _wide(font, words, s)) / 2.0]], "marks": []})
+		y += line
+	if not counts.is_empty():
+		for l in lines:
+			var row := {"y": y, "size": cs, "parts": [], "marks": []}
+			var x: float = (size.x - _line_wide(font, l, cs)) / 2.0
+			for i in range(l.size()):
+				if i > 0:
+					row.marks.append(x + cs * 0.75)
+					x += cs * 1.5
+				row.parts.append([l[i][0], UITheme.color(SIDE_COLOR[l[i][1]]) if enabled else plain, x])
+				x += _wide(font, l[i][0], cs)
+			_foot_rows.append(row)
+			y += line
+	return _foot_top - line * 0.8
+
+## The counts split over the fewest lines that fit, as evenly as they go; a count is never broken.
+func _count_lines(font: Font, counts: Array, fs: int, wide: float) -> Array:
+	for n in range(1, counts.size()):
+		var each: int = ceili(counts.size() / float(n))
+		var lines: Array = []
+		for i in range(0, counts.size(), each):
+			lines.append(counts.slice(i, i + each))
+		if lines.all(func(l): return _line_wide(font, l, fs) <= wide):
+			return lines
+	return counts.map(func(c): return [c])
+
+func _line_wide(font: Font, counts: Array, fs: int) -> float:
+	var sum: float = (counts.size() - 1) * fs * 1.5
+	for c in counts:
+		sum += _wide(font, c[0], fs)
+	return sum
+
+static func _wide(font: Font, words: String, fs: int) -> float:
+	return font.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
 
 ## The ribbon sits across the middle of the top edge, half on the card, so it's clear of the name and the ornament.
 func _lay_out_ribbon() -> void:
@@ -169,11 +249,12 @@ func _draw() -> void:
 		draw_style_box(UITheme.flat(Color(FACE.darkened(0.35), 0.65), Color.TRANSPARENT, 0, CORNER, 0), r)
 		_dashes(r.grow(-1.0), Color(UITheme.color("muted"), 0.45))
 		_ornament(Color(UITheme.color("muted"), 0.35), false)
+		_draw_foot(Color(UITheme.color("muted"), 0.35))
 		return
 	draw_style_box(UITheme.flat(FACE, gold.darkened(0.1), 2, CORNER, 0), r)
 	draw_style_box(UITheme.flat(Color.TRANSPARENT, Color(gold, 0.28), 1, CORNER - 6, 0), r.grow(-8.0))
 	if art != null:
-		var room := Rect2(size.x * 0.1, size.y * 0.06, size.x * 0.8, size.y * 0.38)
+		var room := Rect2(size.x * 0.1, size.y * 0.06, size.x * 0.8, _name_top() - size.y * 0.08)
 		var k: float = minf(room.size.x / art.get_width(), room.size.y / art.get_height())
 		var sz := Vector2(art.get_size()) * k
 		draw_texture_rect(art, Rect2(room.get_center() - sz / 2.0, sz), false)
@@ -185,11 +266,26 @@ func _draw() -> void:
 	for s in [-1.0, 1.0]:
 		draw_line(Vector2(mid + s * 9.0, y), Vector2(mid + s * size.x * 0.32, y), Color(gold, 0.55), 1.0, true)
 	_diamond(Vector2(mid, y), 4.0, Color(gold, 0.8))
+	_draw_foot(gold)
+
+func _draw_foot(mark: Color) -> void:
+	if _foot_rows.is_empty():
+		return
+	draw_line(Vector2(size.x * 0.12, _foot_top - 3.0), Vector2(size.x * 0.88, _foot_top - 3.0), Color(mark, mark.a * 0.35), 1.0, true)
+	var font: Font = _words.get_theme_font("font")
+	for row in _foot_rows:
+		for p in row.parts:
+			draw_string(font, Vector2(p[2], row.y), p[0], HORIZONTAL_ALIGNMENT_LEFT, -1, row.size, p[1])
+		for x in row.marks:
+			_diamond(Vector2(x, row.y - row.size * 0.3), row.size * 0.2, Color(mark, mark.a * 0.8))
 
 ## A lamp of the card's own colour: a diamond in a ring, with short rays.
 func _ornament(color: Color, lit: bool) -> void:
 	var at := Vector2(size.x / 2.0, size.y * (0.25 if size.y > 330.0 else 0.225))
 	var r: float = minf(size.x, size.y * 0.7) * 0.15
+	if not foot.is_empty():   # the name sits higher
+		at.y = _name_top() * 0.53
+		r = minf(r, _name_top() * 0.265)
 	if lit:
 		for i in range(6):
 			draw_circle(at, r * (2.0 - i * 0.2), Color(color, 0.028))
