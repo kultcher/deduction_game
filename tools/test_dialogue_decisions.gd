@@ -37,7 +37,7 @@ func _continuity() -> void:
 	_check(Dialogue.decision("agnes", d, "player", memory)["cue"] == "new_evidence", "new evidence for the same conclusion is not dismissed as repetition")
 	d["facts"] = ["reading:1"]
 	_check(Dialogue.decision("agnes", d, "player", memory)["cue"] == "reframed", "removing a support is not called new evidence")
-	var known = {"kind": "argument", "key": "lied:isolde", "facts": ["x"], "stance": "accept", "already": true, "claim": "Isolde lied"}
+	var known = {"kind": "argument", "key": "lied:isolde", "facts": ["x"], "stance": "accept", "already": true, "claim": "Isobel lied"}
 	_check("already" in Dialogue.decision("unwritten_character", known, "player", {})["text"], "an accepted argument that moved nothing says they'd come to it already")
 	known["already"] = false
 	_check(not "already" in Dialogue.decision("unwritten_character", known, "player", {})["text"], "a persuasive accepted argument doesn't")

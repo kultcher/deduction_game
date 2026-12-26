@@ -153,7 +153,7 @@ func _answer() -> void:
 	n.dialogue_memory["face_blamed"] = {"1": false}  # even having answered otherwise before
 	var blk: String = C.BLOCKS.keys().filter(func(b): return b != n.home_block)[0]
 	for public in [true, false]:
-		var a: Dictionary = Confront.town_blames_face(w, n, 1, blk, "x") if public else Confront.sighting(w, n, 1, blk, "x")
+		var a: Dictionary = Confront.town_blames_face(w, n, 1, blk, "x") if public else Confront.sighting(w, n, 1, blk, "x", "x")
 		check("I saw it wearing my face" in str(a.get("statement", a.get("text", ""))), "seen out that night, it says it saw the Changeling (%s)" % ("before the town" if public else "in private"))
 	var lines: Array = []
 	var facts: Array = []

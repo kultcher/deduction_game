@@ -15,7 +15,7 @@ The rules every role shares are in [general_rules.md](general_rules.md).
 | **In game** | "Once per case, before a meeting, secretly chooses someone. The morning after they die, learns their alignment, and every role whose ability chose them." |
 | **Walks at night** | No |
 | **Code** | `sim/roles/executor.gd` today |
-| **On a script** | Not on the default one |
+| **On a script** | **Experimental** (Michael, Dec 26). Not on the default script. Dynamic scripts will include it only if the player allows experimental Townsfolk ([new_case_flow.md](../design/new_case_flow.md); not built yet) |
 
 ---
 
@@ -107,7 +107,7 @@ Or the Coroner is poisoned, Delusional, or an evil bluffer.
 
 - **Before its person dies, it keeps quiet about the choice,** so evil can't play around it.
 - **It may tell one person it trusts whom it chose,** and that can be the player (Michael, Dec 25, in Herald's approved lines). If that person dies, somebody can back up the Coroner's word. A bluffer can't easily match that.
-  - **The friend speaks up at the meeting** once the list is told (Michael, Dec 26): "They told me on the first day that they'd chosen Dorian." Herald drafts the line in all fifteen
+  - **The friend speaks up at the meeting** once the list is told (Michael, Dec 26): "They told me on the first day that they'd chosen Desmond." Herald drafts the line in all fifteen
     voices, for Michael to approve.
 - **Once it has its list, it tells the town.** Its gift is spent, so it has little left to protect.
 - **The list has a cost.** Saying a Warden guarded that door also tells the Demon there's a Warden.

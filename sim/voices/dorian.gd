@@ -1,4 +1,4 @@
-## Dorian's voice lines. Authored presentation only: no roles, secrets, alignment or decision rules.
+## Desmond's voice lines. Authored presentation only: no roles, secrets, alignment or decision rules.
 ## Assembled into DialogueVoices.VOICES (sim/dialogue_voices.gd).
 extends RefCounted
 
