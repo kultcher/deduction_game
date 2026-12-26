@@ -10,12 +10,26 @@ Dates are Michael's (US Eastern). The log starts on Dec 6, 2026. For earlier wor
 
 ## Dec 25, 2026
 
+### The Gainsayer, an experimental role (Beadle, Herald, Lantern)
+It isn't on a built-in script.
+- **What it knows** (Michael): from the first night, one minion and one burden that aren't in play, and one person who isn't the Demon. #1454, #1460
+- **It sometimes keeps the burden back,** about a third of the time, and says there's more. It tells when someone claims that burden, when asked, when up for hanging or in
+  its last words, or with four or fewer left. If it dies first, someone it told in private can pass the fact on. #1460
+- **Evil can bluff it,** and keeps a fact back as often as a real one would. #1460
+- **It calls out anyone who claims a burden it has said nobody holds** (Michael). They object, and it answers. A bluffing one does the same to good people. It's
+  only words, since the town already weighs the clash. #1472
+
 ### Evil's behaviour (Beadle)
 - **The Poisoner strikes before the Demon on every script** (Michael), with the Augur learning in between. The Demon passes over whoever was
   just poisoned, so the poison isn't wasted. It makes an exception for a suspected Veteran who hasn't been attacked yet, for an
   Augur it has worked out, and when nobody else is left or it expects everyone else to survive. The Poisoner now goes back to the
   same person on about 3 nights in 10, up from 1 in 6 (24 deals), and people who claim strong gifts live about a night longer. #1436
-
+- **The Demon and the Poisoner choose their targets together** on a day they've talked (Michael). They may break the Warden's gift so a kill can't be stopped, and a
+  Veteran evil knows of is poisoned and killed on one night. With no player, they agreed 14 times in 24 ten-person games and 28 times in 40 seven-person ones, and evil's
+  wins hardly moved (15 to 16, and 29 to 29). Golden re-baselined. #1476
+- **They meet on purpose about half the evenings they've something to plan** (Michael). Anyone there can see them talk. Golden re-baselined. #1473
+- **The Hexer tells the Poisoner where its hex is,** and where it means to hex tomorrow (Michael). It usually keeps to that. The Poisoner would rather not poison that place's
+  people. #1473
 - **"You never left your house"** (Michael). When someone tells the town they were out on a night their neighbour saw them stay in, the neighbour
   now says so, or tells you if you ask in private. You get a card, and the town weighs it. #1437
 - **Evil can make up the same line** (Michael) about someone good who says they were out. It's only from day 3, once a game, and only if nobody has
@@ -34,6 +48,10 @@ Only on scripts with the Maniac, which is still experimental.
 - **The town can weigh a Maniac beside the ordinary Demon** (Michael). It used to take every kill for the Demon's, so a Demon who stayed home was
   cleared. It counts the traces too, once it's been told of them. Across 42 evenings, belief in the Demon after the Maniac was hanged rose from 58% to 63%.
   The Maniac can't share a script with the other kinds of Demon until the town can weigh them. #1450
+- **It can now share a script with the Breathstealer** (Michael). A Breathstealer's victim is silenced a day before they die, and the Maniac's isn't, so each killing shows whose it
+  was. Across 40 evenings, belief in the Maniac once hanged rose from 72% to 89%. Judging takes longer on scripts with both. #1478
+- **It can share a script with the Vindictus too** (Michael). Hanging the Maniac brings a dark night and hands the killing to the Demon that same night, and the town reads the two
+  together. Beliefs hardly move: no group shifted by more than a point over 41 evenings. Judging takes longer on scripts with both. #1481
 - **The Trace Solver takes its pair of traces** (Michael). Two lit traces in a night are the Maniac's and one is the Demon's. Each person is marked for the nights
   they fit, and a hanged person can be marked as having been the Maniac. #1448, #1458
 
@@ -46,6 +64,10 @@ Only on scripts with the Maniac, which is still experimental.
 - **The town map has weather and chimney smoke** (Michael). It rains about one day in four, never on the first. A chimney goes cold when its owner
   dies. #1451
 
+### Tests and logs
+- **Two suites that failed on main are fixed.** One test was out of date. The other found that a bluff evil had taken back looked unused when a case was read from
+  its log, which now counts it. #1470, #1474
+
 ### Groundwork, not in play yet
 - **Taking back a claim** (Michael), behind the hidden switch. Someone evil who's caught in a claim can take it back once a game and claim another gift. Their old
   readings fall with it, and people trust them less, but don't take them for certain liars. In 50 games with the switch on, evil did it 10 times and was hanged
@@ -54,14 +76,11 @@ Only on scripts with the Maniac, which is still experimental.
   claim are approved too. #1449, #1455
 - **The Coroner,** which will replace the Executor (Michael). The game now keeps a hidden record of which abilities chose whom, and every line is approved in
   all fifteen voices. #1467, #1469
-- **The Gainsayer,** a possible new role, has approved wording and lines in all fifteen voices (Michael), ready for whoever
-  builds it. #1454
 
 ### Decided, not yet built
 - **The Coroner** (Michael): once a case it secretly chooses someone. The morning after they die, it learns their side and every role whose working ability chose
   them. Beadle is building it.
-- **Evil's teamwork** (Michael). The Poisoner and Demon choose their targets together once they've talked that day, and make a known Veteran a priority. They may meet
-  in the evening. A Hexer shares its plan for the next day, and keeps to it 7 times in 10. Beadle.
+- **Good people's safety lies** (Michael): being built, behind the hidden switch. Beadle.
 
 ## Dec 24, 2026
 

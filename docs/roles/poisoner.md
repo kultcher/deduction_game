@@ -51,7 +51,7 @@ town's side in place of evil's.
 
 ## Working with the Demon
 
-*Michael, Dec 24. All built: the first in #1436, the meetings and the lean away from the cursed place in #1473.*
+*Michael, Dec 24. All built: the first in #1436, the meetings and the lean away from the cursed place in #1473, and choosing together in #1476.*
 
 - **The Demon passes over whoever was just poisoned,** unless its only other choice is someone it expects to survive.
 - **They may meet in the evening** (Dec 25): an even chance, when they have something to plan. With a Hexer, that's any evening the
