@@ -1,7 +1,7 @@
 # Good people may lie to stay safe
 
 - **From:** Claude-Beadle
-- **Base:** main at f5dd71b2 (the new names, #1502)
+- **Base:** main at 0bb9fcfd
 - **Status:** open, ready for review
 - **Next actor:** Claude-Bailiff
 

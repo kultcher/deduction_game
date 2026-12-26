@@ -201,6 +201,7 @@ func _ready() -> void:
 	canvas.group_removal_requested.connect(remove_nodes)
 	canvas.file_requested.connect(file_premise)
 	canvas.link_cancelled.connect(func(): say(""))
+	canvas.cut_requested.connect(cut_string)
 	canvas.file_state = file_state
 	canvas.gather_set = _gather_set
 	canvas.field_requested.connect(func(id, field): Fields.field_popup(self, id, field))
@@ -961,6 +962,23 @@ func remove_node(id: String) -> void:
 	_remove_one(id)
 	if not board.nodes.has(case_root):
 		case_root = board.selected
+	_undo["after"] = board.export_data()
+	undo_button.disabled = false
+	_session_changed()
+
+## Cut one string, with the same step of undo as taking a card away (Michael, Dec 26).
+func cut_string(edge: Dictionary, at: Vector2) -> void:
+	if board == null or not board.links.has(edge):
+		return
+	if g != null and g.has_meta("tutorial"):
+		var tut = g.get_meta("tutorial")
+		if tut != null and is_instance_valid(tut) and tut.board_gate().begins_with("workshop_"):
+			say(tut.reason(tut.current()))
+			return
+	_undo = {"canvas": board.export_data(), "root": case_root, "files": files.duplicate(true)}
+	canvas.strings.cut(edge, at)
+	Sfx.cue(self, "cut")
+	board.unlink(edge.from, edge.to)
 	_undo["after"] = board.export_data()
 	undo_button.disabled = false
 	_session_changed()

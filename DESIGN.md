@@ -352,7 +352,12 @@ rather than particular gifts. Every role and secret has an icon
   screen's dynamic mode, and every balance sweep) are built at random from the ready
   roster, seeded by the case seed. They deal one demon type; a script with several kinds has
   to be built in the editor.
-- **Experimental roles** are opt-in through custom scripts; Diviner and Wakeman may share a script, with the original Dowser and Night Watch still available. Vindictus and Gainsayer likewise are not on built-in scripts (Dec 24–25).
+- **Experimental roles** (Michael, Dec 26): the Confessor, Augur, Gainsayer, Wakeman and Diviner, and the Coroner once it replaces the Executor; the Maniac; the Breathstealer, Vindictus and Hexer. The
+  Usual Sinners has none of them. A Dynamic script has them only where "Allow Experimental?" is ticked, for the Townsfolk, the Minions or the Demons
+  (`ScriptBuilder.dynamic`'s `experimental`). A tick lets them be drawn at the same odds as anyone else; it doesn't promise one. With Demons ticked, the script lists one of the
+  four kinds, drawn evenly. The script keeps its ticks, because a case number builds the same script only with the same ones.
+  - A Dynamic script never lists a gift beside its rework: the Night Watch with the Wakeman, or the Dowser with the Diviner (`ScriptBuilder.REWORKS`). A custom one may.
+  - With no ticks, the Seer is on every Dynamic script. It's the one ready gift that points at the Demon, and every script gets one.
 - **Constraints are generally soft:** the editor and New Case screen warn when a script doesn't cover
   the suggested tags (first-night info, ongoing info, evil ID, demon ID, role ID,
   protection, night walkers). An undealable script is blocked, as are explicitly incompatible experimental combinations: the Maniac cannot share a script with the Scion. It can share a script with any of the four Demon types, including scripts with several of them (#1483, #1492); only one Demon is dealt.
@@ -949,7 +954,10 @@ and Nov 3 (`docs/archive/legacy_retirement_plan.md`): there are no link template
 
 ### Building a case: the Case Workshop
 
-The red-string Workshop opens from the **Case Board** (`ui/live_case_workshop.gd`):
+The red-string Workshop opens from the **Case Board** (`ui/live_case_workshop.gd`). Links are dyed string tacked to
+the cards on a cork board (Michael, Dec 26; `ui/workshop_string.gd`): gold supports, red contradicts, teal for the
+rest, with an arrow for the direction. The string in hand follows the cursor, and a finished link is tacked down.
+Right-clicking a string cuts it, and Undo ties it again (Michael, Dec 26).
 - **Premise:** a conclusion about a person or a piece of evidence. Supported types
   (`LiveAssessment.CONCLUSIONS`): evil, good, the Demon, not the Demon,
   suspicious, holds a Burden (any burden on the script; it replaced "is Marked" and "carries a hidden

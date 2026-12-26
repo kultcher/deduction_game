@@ -19,6 +19,7 @@ func _init() -> void:
 	display_name = "Augur"
 	align = "good"
 	kind = "info"
+	status = "experimental"   # Michael, Dec 26
 	tags = ["ongoing_info", "demon_id"]
 	day = true
 	# Its reading is of the day, learned at the start of that night (Michael, Dec 7).

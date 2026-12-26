@@ -119,6 +119,9 @@ var forced: Array = []
 ## Herald), so one bluff can be tested. They're kept out of the town's draw; the Demon bluffs
 ## the first. Each must be a town role on the script and not also forced into play.
 var forced_bluffs: Array = []
+## Dynamic scripts: which sides experimental roles were allowed on ("town", "minions", "demons"; Michael, Dec 26). Kept because the case
+## number alone no longer says which script it builds. It changes nothing about how the script is dealt.
+var experimental: Array = []
 
 
 ## Today's script: the whole ready roster, in the order the deal has always used.
@@ -165,6 +168,14 @@ static func default_minions() -> Array:
 static func status_of(id: String) -> String:
 	var d = Registry.get_def(id)
 	return d.status if d != null else "ready"
+
+
+## The roles "Allow Experimental?" lets into a Dynamic script, by side (Michael, Dec 26).
+static func experimental_roles() -> Dictionary:
+	var out: Dictionary = roster()
+	for side in out:
+		out[side] = out[side].filter(func(id): return status_of(id) == "experimental")
+	return out
 
 
 ## Every role that could go on a script, by side: {town, minions, demons, secrets}.
@@ -366,6 +377,8 @@ func to_dict() -> Dictionary:
 	# Only when set, so every script without one keeps its saved form and id.
 	if not forced_bluffs.is_empty():
 		d["forced_bluffs"] = forced_bluffs.duplicate()
+	if not experimental.is_empty():
+		d["experimental"] = experimental.duplicate()
 	return d
 
 
@@ -418,6 +431,7 @@ static func from_dict(d: Dictionary):
 				continue
 			arr.append(current_id(str(x)))
 		s.set(key, arr)
+	s.experimental = d.get("experimental", []).map(func(x): return str(x))
 	return s
 
 
