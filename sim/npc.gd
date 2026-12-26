@@ -140,7 +140,8 @@ var player_cases: Array = [] # cards the player used to make a case to them
 ## {person id: {"push": signed log-odds at full credibility, "day": int}} (the latest per person).
 var player_answers: Array = []
 var player_words: Dictionary = {}
-## What the player's cases earned by reading their cards right (game/card_picks.gd): person -> [{push, day, case, cost}].
+## What the player's cases earned by reading their cards right (game/card_picks.gd): person ->
+## {"told": {pick: {case that told it: its worth}}, "cases": {case: {toward, day, at, most}}}.
 ## Nobody knows of it, so it is never cited.
 var case_merit: Dictionary = {}
 var lied_nights: Array = []  # nights they said they were home when they weren't (good NPCs hiding a gift or secret; evil hiding its work)

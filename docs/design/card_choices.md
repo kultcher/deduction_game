@@ -18,9 +18,15 @@ option, and choosing to narrow things down is a risk for a reward (Michael, Dec 
 - **The push:** it grows evenly to its top at a score of 1.0, about three good picks (confirmed Dec 25). The top is 0.5 in log-odds, as much as telling an NPC your top
   suspect. It's the same size for "X is evil" and "X is good".
 - **A poor score** (Michael, Dec 25): it pushes the other way by the same measure, but no further than the case itself moved each listener. So wrong picks can undo
-  a case and never turn anyone against it. The cost stands if the case is put again, and leaves what an earlier case about them earned.
+  a case and never turn anyone against it. The cost stands if the case is put again.
 - **One judgement counts once:** several Lying calls on one person (Michael, Dec 25), one gift called Delusional, one Burden's holder. It's right only if all of them are.
 - **No extra cost for waffling.**
+- **Several cases about one person** (Michael, Dec 26: "Keep the rest"). A new case takes over only the picks it repeats: each pick counts once, however many cases tell it.
+  The earlier case keeps what its other picks earned or cost, fading as usual. So does one that shares no picks with it. Together they never push past the top. A revision still
+  replaces its old version completely.
+- **No ground is undone twice.** Each case's cost is limited to the ground that case won with that listener. A repeated pick stays with the first case that told it, and if that
+  one is taken back, what's left of its ground goes with its wrong picks to the cases that still tell them.
+- **One thing said on different cards by two cases** is still one judgement, as within a case: wrong if either is wrong.
 
 **How it lands**
 - On the case's subject only, for a claim that someone is evil, suspicious, the Demon or good. Other claims get nothing.
@@ -47,6 +53,16 @@ None of it says why they moved, and people change their minds for other reasons 
 A patient player can test one pick: take it out of the case, put it back with no new evidence, and compare how people act each time. That follows from the rule
 that a cleared answer takes its worth with it. It costs a hearing each time, and shows only as the push does above.
 
+## A known gap
+
+A wrong pick undoes only what its own case did, so the player can win the ground with a blank case first and then file a separate one with the picks. The wrong ones then cost
+only as much as the second case moved people by itself, while the right ones pay in full.
+- **At the meeting,** the second case needs a card that's new to the claim, or its picks are worth nothing. This spares everyone who heard the first.
+- **In private,** it needs no new card, and spares the one listener who was shown the blank case.
+
+It takes deliberate effort, so it's left alone for now. Seneschal agreed to that for the private kind (Dec 26). The meeting kind came up later and is with Michael. Showing people the
+case itself first, or revising the blank one, spares nothing.
+
 ## Picks it can't judge
 
 They count for nothing, either way: why someone was out, whom a Lamplighter counted, which of a Psychologist's statements was false, and an honest mistake by a
@@ -57,14 +73,11 @@ is to be evil.
 
 - A Seer pick with no reason chosen ("Any") is taken as "this one is the Demon".
 - A pick naming several people is right only if all of them are.
-- Where two cases about the same person both earned a push, the later one replaces the earlier. They don't add up. A later case that earned nothing leaves
-  the earlier push in place.
 - After a Scion has risen, picks about who the Demon was that night don't count.
 - Whom a reading calls a Minion or the Demon goes by the time it tells of, as the gifts do. A Scion was a Minion until it rose, and isn't one after (Astra's review, Dec 26).
 - A card heard again beside new evidence is judged again with it, and that later judgement is the one a revision keeps.
-- A case filed anew with any of an earlier one's picks takes the place of what that one earned or cost, as a revision would, with new evidence or without, so a pick is
-  never felt twice.
-- A wrong pick undoes no more than the case has left: if a revision gives ground, there's less to undo.
+- A repeated pick is worth what it was judged at the last time it was told, and fades from then.
+- A wrong pick undoes only what its own case has done to a listener, in public or in private, and less if a revision has given ground.
 
 ## What counts as wrong
 
@@ -113,7 +126,7 @@ the player spoke, against 16% with the limit. That also gives the truth away. De
 **Not measured:** a real player's picks. In seven of Michael's logged games, most cases had none, or one or two.
 
 **Cost:** 2.2 and 3.2 seconds on the day 3 and day 4 boards of playtest 84166 (142 and 169 cards), on the test container. Only a case with picks pays it. Settling every
-listener afterwards adds about half a second, the same whatever the score. The player waits for it: it's the last step of the hearing, before the answers appear, and the hearing itself takes two or three seconds there.
+listener afterwards adds about three quarters of a second, the same whatever the score and however the case is told. The player waits for it: it's the last step of the hearing, before the answers appear, and the hearing itself takes two or three seconds there.
 
 It can't safely run behind the game as things stand. The case board uses the same solver, whose caches are shared, so the two must not run at once (Michael, Dec 21). About half the time
 is working out what the average listener doubts (`SourceDoubt.derive`), and most of the rest is weighing the whole board once.

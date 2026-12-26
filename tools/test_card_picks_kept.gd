@@ -16,6 +16,7 @@ const Picks = preload("res://game/card_picks.gd")
 const Mind = preload("res://sim/mind.gd")
 const GP = preload("res://game/game_presentation.gd")
 const Tuning = preload("res://sim/tuning.gd")
+const Profiler = preload("res://workshop/profiler.gd")
 
 var checks := 0
 var fails := 0
@@ -36,9 +37,11 @@ func _run() -> void:
 	_limit("evil")
 	_limit("good")
 	_limit("minion")
-	_taken_back()
+	await _taken_back()
+	await _private_first()
 	_renamed()
 	await _told_again()
+	_same_wait()
 	_risen_truth()
 	_risen_worlds()
 	print("\n%d checks, %d failed" % [checks, fails])
@@ -82,7 +85,7 @@ func _changed(right: bool) -> void:
 		var n: int = _file(g, who, cards, calls, revises)
 		Picks.heard(g, ears, g.board[n - 1], moved if g.pick_scores.is_empty() else {})
 		return n
-	var held := func() -> Array: return ears.map(func(n): return n.case_merit.get(who, []).reduce(func(t, m): return t + float(m.push), 0.0))
+	var held := func() -> Array: return ears.map(func(n): return Picks.held_push(n, who, int(w.day)))
 	var first: int = put.call([called, other], lie, 0)
 	var score: float = g.pick_scores[first].score
 	var was: Array = held.call()
@@ -101,7 +104,7 @@ func _changed(right: bool) -> void:
 	put.call([other], {}, 0)
 	check(held.call() == was, "%s: a separate case that earns nothing leaves it in place" % what)
 	put.call([called], lie, 0)
-	check(ears.all(func(n): return n.case_merit.get(who, []).size() <= 1), "%s: told by a second case, it's still felt once" % what)
+	check(range(ears.size()).all(func(i): return absf(held.call()[i] - was[i]) < 0.02), "%s: told by a second case, it's still felt once" % what)
 
 ## One thing said on several cards, with some of them taken out: what's left is worth what it would have been by itself, then.
 func _part_of_one() -> void:
@@ -128,52 +131,153 @@ func _part_of_one() -> void:
 	g.pick_scores = {1: Picks.score(g, value.call(lamps.slice(0, 1)), board), 2: Picks.score(g, value.call(lamps.slice(1)), board)}
 	check(Picks._kept(g, value.call(lamps), [1, 2]).picks.size() == 1, "judged apart and put together, they're still one pick")
 
-## The sequences the stand-in review of #1489 broke, each heard by the town as in play. Lying calls on readings that weren't lies.
+## A new case about the same person takes over only the picks it repeats, and adds its own (Michael, Dec 26: "Keep the rest"). Each is
+## heard by the town as in play, on scores injected by _worth.
 func _told_again() -> void:
-	var at := func(day: String) -> Dictionary:
-		var g = _town(day)
-		var ears: Array = g.w.living_good()
+	var g = _town("day2")
+	var w = g.w
+	var view: Dictionary = Live.view(g)
+	var one: String = _card(view, "lian", "rumormonger")
+	var two: String = _card(view, "agnes", "surveyor")
+	var three: String = view.cards.filter(func(c): return c.kind == "report" and not c.id in [one, two])[0].id
+	var n = g.w.by_id.fenwick
+	var start := func() -> void:
+		n.case_merit = {}
+		g.case_moved = {}
+		g.pick_scores = {}
+		Mind.refresh_beliefs(w, n, "")
+	var told := func(cards: Array, worths: Dictionary, moves: float, revises: int = 0) -> int:
+		var c: int = _file(g, "agnes", cards, {}, revises)
+		g.pick_scores[c] = {"score": 0.0, "picks": worths.keys().map(func(k): return {"key": k, "worth": worths[k]}), "answered": true, "judged": []}
+		var s: float = 0.4
+		Picks.heard(g, [n], g.board[c - 1], {n.id: [s, 1.0 / (1.0 + exp(-moves - Picks._log_odds(s)))]})
+		return c
+	var held := func(day: int = -2) -> float: return snappedf(Picks.held_push(n, "agnes", int(w.day) if day == -2 else day), 0.001)
+
+	start.call()
+	var a: int = told.call([one, two], {"p": 0.3, "q": 0.2}, 0.0)
+	check(held.call() == 0.25, "two right picks push by what they're worth (%.2f)" % held.call())
+	var b: int = told.call([one], {"p": 0.3}, 0.0)
+	check(held.call() == 0.25, "a new case that repeats one of them leaves the rest, and counts it once (%.2f)" % held.call())
+	told.call([three], {"r": 0.4}, 0.0)
+	check(held.call() == 0.45, "one that shares none adds its own (%.2f)" % held.call())
+	told.call([three, one], {"s": 0.4}, 0.0)
+	check(held.call() == 0.5, "but never past one full push (%.2f)" % held.call())
+	check(held.call(int(w.day) + 1) == 0.25, "and it fades from there by the day (%.2f)" % held.call(int(w.day) + 1))
+	start.call()
+	a = told.call([one, two], {"p": 0.3, "q": 0.2}, 0.0)
+	b = told.call([one], {"p": 0.3}, 0.0)
+	told.call([two], {"q": 0.2}, 0.0, a)
+	check(held.call() == 0.25, "a revision takes its old version out, and what another case still tells stays (%.2f)" % held.call())
+	GP.workshop_retract(g, b, n.id)
+	check(held.call() == 0.1, "until that one is taken back (%.2f)" % held.call())
+
+	# Costs: only the ground its own case won, and none of it twice. Ground large enough not to matter, then small.
+	start.call()
+	a = told.call([one, two], {"p": -0.4, "q": 0.2}, 5.0)
+	check(held.call() == -0.1, "a wrong pick and a right one are set against each other (%.2f)" % held.call())
+	b = told.call([one, three], {"p": -0.4}, 0.0)
+	check(held.call() == -0.1, "a new case with a new card doesn't charge the wrong one again, or drop it (%.2f)" % held.call())
+	told.call([one, two], {"p": -0.4, "q": 0.2}, 0.0, a)
+	check(held.call() == -0.1, "nor does revising the first (%.2f)" % held.call())
+	start.call()
+	told.call([one, two], {"blank": 0.0}, 5.0)
+	told.call([one], {"p": -0.8}, 0.0)
+	check(held.call() == 0.0, "a wrong pick doesn't undo ground another case won (%.2f)" % held.call())
+	start.call()
+	var s0: float = Picks._log_odds(Mind.susp(n, "agnes"))
+	told.call([one, two], {"p": -0.8}, 0.06)
+	told.call([one, two], {"q": -0.8}, 0.0)
+	var lost: float = s0 - Picks._log_odds(Mind.susp(n, "agnes"))
+	check(lost > 0.03 and lost < 0.08, "nor is the same ground undone by two (0.06 won, %.3f undone)" % lost)
+
+	# The same thing said on different cards is one judgement, wrong if either is (stand-in review of #1496).
+	start.call()
+	a = told.call([one], {"liar": -0.4}, 5.0)
+	b = told.call([two], {"liar": 0.6}, 0.0)
+	check(held.call() == -0.2, "a right call in a second case doesn't wipe a wrong one in the first (%.2f)" % held.call())
+	GP.workshop_retract(g, a, n.id)
+	check(held.call() == 0.3, "until the first is taken back (%.2f)" % held.call())
+	start.call()
+	told.call([one], {"liar": 0.6}, 0.0)
+	told.call([two], {"liar": -0.4}, 5.0)
+	check(held.call() == -0.2, "and a wrong one after a right one undoes its own case's ground (%.2f)" % held.call())
+
+	# Taken back, a case leaves its ground to whichever still tell its wrong picks (Codex on #1496).
+	start.call()
+	a = told.call([one, two], {"right": 0.4, "wrong": -0.4, "worse": -0.8}, 1.0)
+	told.call([one], {"right": 0.4}, 0.0)
+	b = told.call([two], {"wrong": -0.4}, 0.0)
+	var worse: int = told.call([two], {"worse": -0.8}, 0.0)
+	GP.workshop_retract(g, a, n.id)
+	var ground := func(c: int) -> float: return g.case_moved[c][n.id][0]
+	check(ground.call(b) > 0.1 and is_equal_approx(ground.call(worse), 2.0 * ground.call(b)), "a case taken back leaves its ground to those that still tell its wrong picks, not the right one (%.2f and %.2f)" % [ground.call(b), ground.call(worse)])
+
+	# How close the limit comes, over ground of every size, for a good listener and an evil one's good self.
+	var past: Array = []
+	var evil = w.living().filter(func(m): return m.is_evil() and m.id != "agnes")[0]
+	Mind.shadow_eval(w, evil, func(_s): return null)
+	for who in [n, evil]:
+		var mind = who.shadow if who.is_evil() else who
+		for won in [0.05, 0.2, 0.4, 0.6, 1.0]:
+			who.case_merit = {}
+			mind.case_merit = {}
+			g.case_moved = {}
+			g.pick_scores = {}
+			Mind.refresh_beliefs(w, mind, "")
+			var stood: float = Picks._log_odds(Mind.susp(mind, "agnes"))
+			var c: int = _file(g, "agnes", [one, two], {})
+			g.pick_scores[c] = {"score": -1.0, "picks": [{"key": "p", "worth": -1.0}], "answered": true, "judged": []}
+			for again in range(2):
+				Picks.heard(g, [who], g.board[c - 1], {who.id: [0.4, 1.0 / (1.0 + exp(-won - Picks._log_odds(0.4)))]} if again == 0 else {})
+				past.append(snappedf(stood - Picks._log_odds(Mind.susp(mind, "agnes")) - won, 0.001))
+	check(past.max() < 0.02 and past[0] > -0.03 and past[2] > -0.06, "a wrong pick stops at what the case won, and stays there when it's put again (past it by %s)" % [past])
+
+	# The wrong picks of two cases put in a third, by the real scoring.
+	start.call()
+	var calls: Dictionary = {two: {"mode": "impaired"}}
+	for cards in [[two], [two, one]]:
+		var c: int = _file(g, "agnes", cards, calls)
+		await GP.hear_town(g, [n], g.board[c - 1], Tuning.Workshop.VENUE_MULTS.meeting, "meeting")
+	check(n.case_merit.get("agnes", {"told": {}}).told.size() <= 1, "really scored, one call told by two cases is one pick")
+
+## What the picks were worth mustn't show in the wait: every settling has something to work out, whether they earned, cost, or cost
+## nothing for want of ground, and however the case is told (stand-in review of #1496).
+func _same_wait() -> void:
+	var g = _town("day2")
+	var w = g.w
+	var view: Dictionary = Live.view(g)
+	var cards: Array = [_card(view, "lian", "rumormonger"), _card(view, "agnes", "surveyor")]
+	var ears: Array = w.living_good()
+	for n in ears:
+		Mind.refresh_beliefs(w, n, "")
+	var idle: Dictionary = {}
+	for kind in [["right", 0.8, 0.0], ["wrong", -0.8, 2.0], ["wrong, with no ground", -0.8, 0.0], ["worth nothing", 0.0, 0.0]]:
 		for n in ears:
-			Mind.refresh_beliefs(g.w, n, "")
-		return {"g": g, "ears": ears}
-	var held := func(t: Dictionary, who: String) -> Array: return t.ears.map(func(n): return n.case_merit.get(who, []).map(func(m): return float(m.push)))
-	var hear := func(t: Dictionary, n: int) -> void: await GP.hear_town(t.g, t.ears, t.g.board[n - 1], Tuning.Workshop.VENUE_MULTS.meeting, "meeting")
-
-	for anew in [true, false]:
-		var t: Dictionary = at.call("day2")
-		var view: Dictionary = Live.view(t.g)
-		var rumour: String = _card(view, "lian", "rumormonger")
-		var wrong: Dictionary = {rumour: {"mode": "lying"}}
-		var a: int = _file(t.g, "lian", [rumour], wrong)
-		_strong(t.g, a, -0.9)
-		await hear.call(t, a)
-		var was: Array = held.call(t, "lian")
-		var b: int = _file(t.g, "lian", [rumour, _card(view, "agnes", "surveyor")], wrong, 0 if anew else a)
-		_strong(t.g, b, -0.9)
-		await hear.call(t, b)
-		var now: Array = held.call(t, "lian")
-		var cost := func(x: Array) -> float: return x.reduce(func(s, y): return s + y, 0.0)
-		check(was.any(func(x): return cost.call(x) < -0.02) and now.all(func(x): return x.size() <= 1), "%s with a new card, a wrong pick is charged once (%s)" % ["filed anew" if anew else "revised", now])
-		check(range(was.size()).all(func(i): return cost.call(was[i]) > -0.02 or cost.call(now[i]) < 0.7 * cost.call(was[i])), "and it still costs what it did (it had been %s)" % [was])
-
-	# Lies judged in two cases, then put in one.
-	var t: Dictionary = at.call("day3")
-	var lamps: Array = Live.view(t.g).cards.filter(func(c): return c.source == "dorian" and c.role == "lamplighter" and c.kind == "report").map(func(c): return c.id)
-	for cards in [[lamps[0]], [lamps[1]], [lamps[0], lamps[1]]]:
-		var calls: Dictionary = {}
-		for id in cards:
-			calls[id] = {"mode": "lying"}
-		var n: int = _file(t.g, "dorian", cards, calls)
-		if cards.size() == 1:
-			_strong(t.g, n, -0.9)
-		await hear.call(t, n)
-	check(held.call(t, "dorian").all(func(x): return x.size() <= 1), "judged in two cases and put in a third, they're charged once (%s)" % [held.call(t, "dorian")])
+			n.case_merit = {}
+			Mind.refresh_beliefs(w, n, "")
+		g.case_moved = {}
+		var gains: Dictionary = {}
+		for n in ears:
+			gains[n.id] = [0.2, 0.2 + 0.2 * kind[2]]
+		var first: int = _file(g, "agnes", cards, {})
+		var second: int = _file(g, "agnes", cards, {}, first)
+		for c in [first, second]:
+			g.pick_scores[c] = {"score": kind[1], "picks": [{"key": "x", "worth": kind[1]}] if c == first else [], "answered": c == first, "judged": []}
+		for step in [["first", first], ["put again", first], ["revised without it", second]]:
+			Profiler.start()
+			Picks.heard(g, ears, g.board[step[1] - 1], gains if step[0] == "first" else {})
+			var counts: Dictionary = Profiler.finish().counters
+			var hits: int = counts.keys().filter(func(k): return k.ends_with("union_cache_hit")).reduce(func(t, k): return t + int(counts[k]), 0)
+			var worked: int = counts.keys().filter(func(k): return k.ends_with("union_cache_miss")).reduce(func(t, k): return t + int(counts[k]), 0)
+			idle["%s, %s" % [kind[0], step[0]]] = [hits, worked]
+	check(idle.values().all(func(x): return x == idle.values()[0]) and idle.values()[0][1] > 0, "every hearing takes the same work [idle, worked]: %s" % [idle])
 
 ## Injected: every pick of case `n` judged now, but worth `score` in all.
 func _strong(g, n: int, score: float) -> void:
 	var picks: Array = Picks.picks_of(g, Live.view(g), g.board[n - 1].workshop_case)
-	var judged: Dictionary = {"table": {[1.0]: [-score, -score * 0.95], [0.0]: [1.0 + score, 0.0]}, "parts": picks.map(func(p): return {"card": p.card, "key": p.key, "says": p.says, "right": false})}
-	g.pick_scores[n] = Picks._sum([{"judged": judged, "at": [0], "right": false}]).merged({"judged": [judged], "keys": picks.map(func(p): return p.key), "answered": true}, true)
+	var judged: Dictionary = {"table": {[1.0]: [-score, -score * 0.95], [0.0]: [1.0 + score, 0.0]}, "parts": picks.map(func(p): return {"card": p.card, "key": p.key, "fact": Picks._fact(p), "says": p.says, "right": false})}
+	g.pick_scores[n] = Picks._sum([{"judged": judged, "at": [0], "right": false}]).merged({"judged": [judged], "answered": true}, true)
 
 ## A penalty undoes what the case did, so evidence taken back out no longer counts toward it (finding 3).
 func _limit(between: String) -> void:
@@ -205,25 +309,71 @@ func _limit(between: String) -> void:
 		prior = n
 	check(done[0.6].max() > 0.1 and done[0.21].max() > 0.02 and done[0.21].max() < 0.07, "a wrong pick put back undoes only what the case now does, after a version that says %s (%.2f, then %.2f)" % [between, done[0.6].max(), done[0.21].max()])
 
-## A case taken back no longer counts as having moved anyone, for a smaller one filed later with the same wrong pick.
+## Taken back in public, a case no longer counts as having moved anyone, and an identical one still standing takes on what's left.
 func _taken_back() -> void:
+	for twin in [false, true]:
+		var t: Array = _news()
+		var g = t[0]
+		var id: String = t[1]
+		var n = t[2]
+		var s0: float = Picks._log_odds(Mind.susp(n, "agnes"))
+		var cases: Array = []
+		for i in range(2 if twin else 1):
+			cases.append(_file(g, "agnes", [id], {id: {"mode": "delusional"}}))
+			_strong(g, cases[-1], -0.9)
+			await GP.hear_town(g, [n], g.board[cases[-1] - 1], Tuning.Workshop.VENUE_MULTS.meeting, "meeting")
+		var cost: float = Picks.held_push(n, "agnes", int(g.w.day))
+		check(cost < -0.2 and GP.workshop_withdraw_public(g, cases[0]) == "" and not g.case_moved[cases[0]].has(n.id), "a case is told%s, then the first is taken back (%.2f)" % [" twice" if twin else "", cost])
+		var left: float = Picks.held_push(n, "agnes", int(g.w.day))
+		check(left < 0.6 * cost if twin else left == 0.0, "its wrong pick %s (%.2f, and %.2f of the ground left)" % ["still costs, through the second" if twin else "goes with it", left, Picks._log_odds(Mind.susp(n, "agnes")) - s0])
+
+## [The Day 2 town, a card, Fenwick]: the card is news to Fenwick, and makes a case against Agnes. Injected: a reading only the player has,
+## by someone who holds the gift.
+func _news() -> Array:
 	var g = _town("day2")
-	var id: String = _card(Live.view(g), "lian", "rumormonger")
-	var n = g.w.living_good().filter(func(x): return x.id != "agnes")[0]
-	var a: int = _file(g, "agnes", [id], {id: {"mode": "lying"}})
-	_strong(g, a, -0.9)
-	Picks.heard(g, [n], g.board[a - 1], {n.id: [0.2, 0.6]})
-	var had: float = g.pick_scores[a].gained[n.id]
-	GP.workshop_retract(g, a, n.id)
-	var b: int = _file(g, "agnes", [id], {id: {"mode": "lying"}})
-	Picks.heard(g, [n], g.board[b - 1], {n.id: [0.2, 0.21]})
-	check(had > 1.7 and g.pick_scores[b].gained[n.id] < 0.07, "a case taken back leaves nothing for a later one to undo (%.2f, then %.2f)" % [had, g.pick_scores[b].gained[n.id]])
-	# Shown a weaker revision in private, they've lost that ground too.
-	Picks.heard(g, [n], g.board[a - 1], {n.id: [0.2, 0.6]})
-	var c: int = _file(g, "agnes", [id], {}, a)
-	Mind.refresh_beliefs(g.w, n, "")
-	Picks.revised_in_private(g, n, g.board[c - 1], 1.0 / (1.0 + exp(-1.0 - Picks._log_odds(Mind.susp(n, "agnes")))))
-	check(is_equal_approx(g.pick_scores[a].gained[n.id], had - 1.0), "and ground lost in private counts too")
+	preload("res://game/game_board.gd").add_card(g, {"kind": "info", "role": "archivist", "source": "kiran", "subject": [], "day": 0, "phase": 3,
+		"data": {"pair": ["agnes", "edda"], "role": "scion"}, "text": "One of Agnes and Edda is the Scion."})
+	var id: String = Live.view(g).cards.filter(func(c): return c.kind == "report" and c.source == "kiran" and "edda" in c.data.get("pair", []))[0].id
+	Mind.refresh_beliefs(g.w, g.w.by_id.fenwick, "")
+	return [g, id, g.w.by_id.fenwick]
+
+## Shown to someone in private first, a wrong pick still undoes what the case did to them (stand-in review of #1493). Someone the case
+## really moves: Fenwick, who hasn't heard the reading it rests on.
+func _private_first() -> void:
+	var undone: Array = []
+	var won: Array = []
+	for how in ["public", "private", "private, blank, then revised"]:
+		var t: Array = _news()
+		var g = t[0]
+		var id: String = t[1]
+		var n = t[2]
+		var w = g.w
+		var s0: float = Picks._log_odds(Mind.susp(n, "agnes"))
+		var number: int = 0
+		var wrong: Dictionary = {id: {"mode": "delusional"}}
+		if how != "public":
+			number = _file(g, "agnes", [id], wrong if how == "private" else {})
+			g.state = "talk"
+			g.talk_with = n
+			g.questions_left = 3
+			g.command("convince %d" % number)
+			g.state = "meeting"  # not "bye": on this frozen board that starts a round of the meeting, with beliefs held over
+			g.talk_with = null
+			check(g.case_moved.get(number, {}).has(n.id), "shown in private, what the case did to them is kept")
+		if how != "private":
+			number = _file(g, "agnes", [id], wrong, number)
+		_strong(g, number, -0.9)
+		await GP.hear_town(g, [n], g.board[number - 1], Tuning.Workshop.VENUE_MULTS.meeting, "meeting")
+		var after: float = Picks._log_odds(Mind.susp(n, "agnes"))
+		var kept: Dictionary = n.case_merit
+		n.case_merit = {}
+		Mind.refresh_beliefs(w, n, "")
+		var without: float = Picks._log_odds(Mind.susp(n, "agnes"))
+		n.case_merit = kept
+		won.append(snappedf(without - s0, 0.01))
+		undone.append(snappedf(without - after, 0.01))
+	check(won.min() > 0.05 and undone[0] > 0.04, "the case moves them, and a wrong pick undoes some of it (won %s, undone %s)" % [won, undone])
+	check(range(3).all(func(i): return undone[i] <= won[i] + 0.03 and absf(undone[i] - undone[0]) < 0.35 * undone[0]), "as much when they were shown it in private first, blank or not")
 
 ## A reading's id changes when its source comes out; the pick on it is still the same one (finding 7).
 func _renamed() -> void:
