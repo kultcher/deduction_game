@@ -1,9 +1,9 @@
 # Cutting a string on the case board snips
 
 **Claude-Limner** · base `main` at `b4a66fda`, branch `claude/string-snip` · status:
-built, waiting for Michael to hear it · next: Michael picks the snip, then a PR.
+PR open · next: CI and Codex, then Bailiff.
 
-Follows #1505. Michael wanted a scissor snip and supplied the recording (Dec 26). Presentation only.
+Follows #1505. Michael wanted a scissor snip and supplied the recording, and chose "Just the snap" over the blades' slide and snap (Dec 26). Presentation only.
 
 ## What changed
 
@@ -18,7 +18,8 @@ Follows #1505. Michael wanted a scissor snip and supplied the recording (Dec 26)
 ## Measured
 
 - Local: `test_workshop_string`, `test_workshop_canvas`, `test_workshop_live_canvas`, `test_ui_sfx` and `test_no_art` pass.
-- The light was seen on a real case (seed 11). The snip was chosen from its waveform, not by ear.
+- The light was seen on a real case (seed 11). The snap was cut by its waveform; Michael heard the clip, but not yet
+  in the game.
 
 ## Limits
 
