@@ -7,7 +7,7 @@ Follows #1505. Michael wanted a scissor snip and supplied the recording (Dec 26)
 
 ## What changed
 
-- **Sound:** `assets/audio/sfx/board_cut.wav` is one closing snap from freesound 755155 (8bid, CC0), 0.17 s, a little quieter
+- **Sound:** `assets/audio/sfx/board_cut.wav` is one closing snap from freesound 755155 (8bid9537, CC0), 0.17 s, a little quieter
   than the tack. It plays as the string is cut (`cut_string` in `ui/live_case_workshop.gd`), not when the tutorial refuses
   the cut.
 - **A string in hand is let go first:** right-clicking another string while drawing one cancels the one in hand, as Esc does,
