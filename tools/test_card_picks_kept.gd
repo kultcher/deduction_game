@@ -33,7 +33,10 @@ func _run() -> void:
 	_changed(true)
 	_changed(false)
 	_part_of_one()
-	_limit()
+	_limit("evil")
+	_limit("good")
+	_limit("minion")
+	_taken_back()
 	_renamed()
 	await _told_again()
 	_risen_truth()
@@ -47,10 +50,10 @@ func _town(day: String):
 func _card(view: Dictionary, source: String, role: String) -> String:
 	return view.cards.filter(func(c): return c.source == source and c.role == role and c.kind == "report")[0].id
 
-func _file(g, target: String, cards: Array, calls: Dictionary, revises: int = 0) -> int:
+func _file(g, target: String, cards: Array, calls: Dictionary, revises: int = 0, type: String = "evil") -> int:
 	var m = Canvas.new(Live.view(g))
 	m.contradiction_links = true
-	var root: String = m.add_premise(target, "evil", Vector2.ZERO)
+	var root: String = m.add_premise(target, type, Vector2.ZERO)
 	for id in cards:
 		m.connect_cards("e:" + id, root)
 	var value: Dictionary = m.compile(root)
@@ -173,7 +176,7 @@ func _strong(g, n: int, score: float) -> void:
 	g.pick_scores[n] = Picks._sum([{"judged": judged, "at": [0], "right": false}]).merged({"judged": [judged], "keys": picks.map(func(p): return p.key), "answered": true}, true)
 
 ## A penalty undoes what the case did, so evidence taken back out no longer counts toward it (finding 3).
-func _limit() -> void:
+func _limit(between: String) -> void:
 	var g = _town("day2")
 	var view: Dictionary = Live.view(g)
 	var rumour: String = _card(view, "lian", "rumormonger")
@@ -189,18 +192,38 @@ func _limit() -> void:
 	var prior: int = 0
 	var done: Dictionary = {}
 	# Injected: what each version did to them, by the review's own numbers.
-	for step in [[[rumour, surv], true, [0.2, 0.6]], [[surv], false, [0.6, 0.2]], [[rumour], true, [0.2, 0.21]]]:
-		var n: int = _file(g, who, step[0], {rumour: {"mode": "lying"}} if step[1] else {}, prior)
+	for step in [["evil", [rumour, surv], true, [0.2, 0.6]], [between, [surv], false, [0.6, 0.2]], ["evil", [rumour], true, [0.2, 0.21]]]:
+		var n: int = _file(g, who, step[1], {rumour: {"mode": "lying"}} if step[2] else {}, prior, step[0])
 		if prior == 0:
 			_strong(g, n, -0.9)
 		var moved: Dictionary = {}
 		for l in ears:
-			moved[l.id] = step[2]
+			moved[l.id] = step[3]
 		var before: Array = ears.map(func(l): return Picks._log_odds(Mind.susp(l, who)))
 		Picks.heard(g, ears, g.board[n - 1], moved)
-		done[step[2][1]] = range(ears.size()).map(func(i): return before[i] - Picks._log_odds(Mind.susp(ears[i], who)))
+		done[step[3][1]] = range(ears.size()).map(func(i): return before[i] - Picks._log_odds(Mind.susp(ears[i], who)))
 		prior = n
-	check(done[0.6].max() > 0.1 and done[0.21].max() > 0.02 and done[0.21].max() < 0.07, "a wrong pick put back undoes only what the case now does (%.2f, then %.2f)" % [done[0.6].max(), done[0.21].max()])
+	check(done[0.6].max() > 0.1 and done[0.21].max() > 0.02 and done[0.21].max() < 0.07, "a wrong pick put back undoes only what the case now does, after a version that says %s (%.2f, then %.2f)" % [between, done[0.6].max(), done[0.21].max()])
+
+## A case taken back no longer counts as having moved anyone, for a smaller one filed later with the same wrong pick.
+func _taken_back() -> void:
+	var g = _town("day2")
+	var id: String = _card(Live.view(g), "lian", "rumormonger")
+	var n = g.w.living_good().filter(func(x): return x.id != "agnes")[0]
+	var a: int = _file(g, "agnes", [id], {id: {"mode": "lying"}})
+	_strong(g, a, -0.9)
+	Picks.heard(g, [n], g.board[a - 1], {n.id: [0.2, 0.6]})
+	var had: float = g.pick_scores[a].gained[n.id]
+	GP.workshop_retract(g, a, n.id)
+	var b: int = _file(g, "agnes", [id], {id: {"mode": "lying"}})
+	Picks.heard(g, [n], g.board[b - 1], {n.id: [0.2, 0.21]})
+	check(had > 1.7 and g.pick_scores[b].gained[n.id] < 0.07, "a case taken back leaves nothing for a later one to undo (%.2f, then %.2f)" % [had, g.pick_scores[b].gained[n.id]])
+	# Shown a weaker revision in private, they've lost that ground too.
+	Picks.heard(g, [n], g.board[a - 1], {n.id: [0.2, 0.6]})
+	var c: int = _file(g, "agnes", [id], {}, a)
+	Mind.refresh_beliefs(g.w, n, "")
+	Picks.revised_in_private(g, n, g.board[c - 1], 1.0 / (1.0 + exp(-1.0 - Picks._log_odds(Mind.susp(n, "agnes")))))
+	check(is_equal_approx(g.pick_scores[a].gained[n.id], had - 1.0), "and ground lost in private counts too")
 
 ## A reading's id changes when its source comes out; the pick on it is still the same one (finding 7).
 func _renamed() -> void:
