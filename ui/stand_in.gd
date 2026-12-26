@@ -9,7 +9,7 @@ const FONT := "res://fonts/berenika/Berenika-Book.ttf"
 ## The size of the picture each one stands in for, so every screen frames it as it would the art.
 const PEOPLE := {"art/portraits/": Vector2i(372, 440), "art/standees/": Vector2i(416, 520)}
 const LARGE := Vector2i(778, 921)
-## A marker's word (draft wording, for Michael), and the size of the picture it stands in for.
+## A marker's word (approved by Michael, Dec 26), and the size of the picture it stands in for.
 const WORDS := {"ui/map_markers/speech_free": ["Free", Vector2i(415, 320)], "ui/map_markers/speech_busy": ["Busy", Vector2i(401, 320)],
 	"ui/map_markers/tavern_gossip": ["Gossip", Vector2i(480, 320)], "ui/map_markers/town_hall_records": ["Records", Vector2i(520, 320)],
 	"ui/map_markers/scene_unsearched": ["?", Vector2i(320, 320)], "ui/map_markers/scene_searched": ["Done", Vector2i(320, 320)]}

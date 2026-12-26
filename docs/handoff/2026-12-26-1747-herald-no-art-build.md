@@ -1,7 +1,7 @@
 # A playtest version without the AI art
 
-**Claude-Herald**, Dec 26. Base: main 0fc9d88ff. Branch `claude/no-art-build`. Status: runs from start to reveal; screenshots with Michael (via
-Seneschal) before any polish. Next: Michael's answers below, his map drawing, then the PR.
+**Claude-Herald**, Dec 26. Base: main 0fc9d88ff. Branch `claude/no-art-build`. Status: ready for review. Next: Bailiff
+reviews; Michael exports and opens the Windows build, and draws the map later.
 
 **What it is (Michael, Dec 26).** Many people on the Blood on the Clocktower subreddit objected to the AI art. This version is for them: the same
 game and layout, pictures left out of the download, people shown as their initial in a circle. The normal game is unchanged.
@@ -23,7 +23,18 @@ game and layout, pictures left out of the download, people shown as their initia
 - Case board: a Dowser's or Diviner's reading shows "Dow" or "Div" in its circle.
 - Title screen: the game's name in type.
 
-**Waiting for Michael**
-- Draft wording: the credits' Art line, the AI note (title screen and credits), and the marker words above.
+**Michael's answers (Dec 26, via Seneschal):** the look is fine, no polish needed. The wording is approved with his edits: the note says nothing of the
+music, because what's left is human-made. The map words stand.
 
-**Checked:** see the PR.
+**Known and left alone:** at night a person at home covers their cottage's own initial; lamp light shows where there are no lamps; "?" on a crime
+scene is small on the whole-town map.
+
+**Checked**
+- Golden identical at `--tol 0` on all 5 seeds, captured before merging main at 81a2fb796. CI runs it again on the merged code.
+- 31 suites covering the changed screens pass on this branch.
+- With the picture files really deleted: the tutorial and Trace Solver suites pass, and the main screens, Settings, Trace Solver, tutorial start,
+  night wheel and reveal were looked at on screen.
+- The exported Linux build played two whole 10-NPC cases (seeds 1 and 7) headless, and its title screen was opened.
+- The pack check passes on both no-art builds, and fails on the normal build and on a picture planted elsewhere.
+
+**Not checked:** the Windows build hasn't been opened on Windows.

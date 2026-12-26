@@ -38,10 +38,11 @@ const LICENCES = [
 	["Pirata One (SIL Open Font License 1.1)", "res://fonts/pirata_one/OFL.txt"],
 ]
 
-## DRAFTS for Michael (Dec 26), shown only by the build without the AI art, where the usual Art line isn't true. Its Music credit drops the generated
+## Wording approved by Michael (Dec 26), shown only by the build without the AI art, where the usual Art line isn't true. Its Music credit drops the generated
 ## tracks, which that build leaves out too (Michael, Dec 26). Never "AI-free": the code was written with AI help.
-const NO_ART_LINE := "This version has none of the game's art. People are shown by their initials."
-const NOTE := "This version leaves out the game's AI-generated art and music. Its code and some of its text were written with AI assistance."
+const NO_ART_LINE := "This version has none of the game's art."
+## Says nothing of the music, so as not to confuse anyone: what this build still plays is human-made (Michael, Dec 26).
+const NOTE := "This version leaves out the game's AI-generated art. Its code and some of its text were written with AI assistance."
 
 ## The credits as this build should show them.
 static func lines() -> Array:
