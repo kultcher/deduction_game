@@ -54,13 +54,12 @@ func _init() -> void:
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	v.add_child(row)
 	for s in SCRIPTS:
-		var card: Button = ScriptCard.make(s.title, s.words, s.glow)
-		card.name = "Card_" + str(s.title).replace(" ", "")
-		card.enabled = s.id != ""
+		var card := ScriptCard.new()
+		card.setup(s.title, s.words, s.glow, s.id != "")
 		if s.id != "":
 			var id: String = s.id
 			cards[id] = card
-			card.chosen.connect(func(): picked.emit(id))
+			card.pressed.connect(func(): picked.emit(id))
 		row.add_child(card)
 	var foot := CenterContainer.new()
 	foot.z_index = 2
@@ -74,9 +73,10 @@ func _init() -> void:
 
 ## Large, whatever the window: up to 330 wide, with room round the lifted one.
 func _fit() -> void:
-	var gap: float = 60.0   # room for the lifted card's light (Limner)
+	var gap: float = clampf(size.x * 0.035, 28.0, 60.0)   # room for the lifted card's light (Limner)
+	var sides: float = 140.0 if size.x > 1100.0 else 56.0
 	_row.add_theme_constant_override("separation", int(gap))
-	var wide: float = clampf((size.x - 140.0 - gap * (_row.get_child_count() - 1)) / _row.get_child_count(), 180.0, 330.0)
+	var wide: float = clampf((size.x - sides - gap * (_row.get_child_count() - 1)) / _row.get_child_count(), 160.0, 330.0)
 	for card in _row.get_children():
 		card.custom_minimum_size = Vector2(wide, minf(wide * 1.5, size.y * 0.56))
 

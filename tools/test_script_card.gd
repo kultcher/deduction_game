@@ -21,7 +21,8 @@ func _init() -> void:
 func _run() -> void:
 	GameSettings._test_settings_path = "user://test_script_card.cfg"
 	GameSettings.set_reduced_motion(false)
-	var card = ScriptCard.make("The Usual Sinners", "The classic case. A fixed script of fifteen gifts, four minions and one Demon, and the best place to start.", Color("2fb39c"))
+	var card = ScriptCard.new()
+	card.setup("The Usual Sinners", "The classic case. A fixed script of fifteen gifts, four minions and one Demon, and the best place to start.", Color("2fb39c"))
 	card.size = Vector2(170, 260)
 	root.add_child(card)
 	await process_frame
@@ -33,11 +34,6 @@ func _run() -> void:
 	var words: Label = card._words
 	await process_frame
 	_check(words.position.y + words.get_combined_minimum_size().y < card.size.y, "and so are the words under it")
-
-	var chosen := [0]
-	card.chosen.connect(func(): chosen[0] += 1)
-	card.pressed.emit()
-	_check(chosen[0] == 1, "choosing it says so")
 
 	for way in ["pointer", "keyboard"]:
 		if way == "pointer":
