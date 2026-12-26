@@ -68,7 +68,15 @@ harmless, and `Connections.cache_verify` is clean. It then re-baselines like any
 and its entry below says what moved. The full rule is in CLAUDE.md under "Performance belongs
 to Argon".
 
-### Current baseline (Dec 26, evil's bluffs are chosen to suit the case): `baseline_c227cc2`
+### Current baseline (Dec 26, new names for five townsfolk): `baseline_f261ae6`
+
+`tools/golden/baseline_f261ae6/` is a local Linux capture of `claude/new-names` at `f261ae6` (main at `4fe402a2` merged in), captured twice and identical. It is `baseline_c227cc2` with five people's shown names changed (Michael, Dec 26). Every seed plays out the same: nothing said, done, voted or decided differs but the names.
+- **The names:** Isobel (was Isolde), Desmond (Dorian), Merritt (Merrin), Finnegan (Fenwick) and Howell (Hollis). The town is Vesper's Cross (was Hollowmere). Entries below use the old names.
+- **Checked with** `tools/golden_text_diff.py`, which swaps the names in the old capture and sorts what's left.
+- **What else moved:** five card ids and each card's fingerprint, which are hashes of the card's text.
+- **42 (7 NPCs):** three of those ids sort differently, so the same cards are added up in another order, and private beliefs differ by up to 3.3e-16.
+
+### Previous baseline (Dec 26, evil's bluffs are chosen to suit the case): `baseline_c227cc2` (replaced Dec 26)
 
 `tools/golden/baseline_c227cc2/` is a local Linux capture of `claude/beadle-tailored-bluffs` at `c227cc2` (main at `e487dd41` merged in), captured twice and identical. It is `baseline_3c93fda` with every set of evil's bluffs having a role that walks at night and one with ongoing info, leaning towards a first-night role and away from a Lamplighter beside a real Night Watch (Michael, Dec 24 and 25; approved Dec 26). The towns, seats and evil's roles are the same.
 - **42 (7 NPCs):** evil's bluffs are the Archivist, Psychologist and Medium, instead of the Sexton, Medium and Seer. Fenwick is hanged on day 2, when before nobody was. The Demon kills Agnes, Nisha and Kiran, instead of Dorian and Agnes. Still running at day 4.
@@ -77,7 +85,7 @@ to Argon".
 - **900 (7 NPCs):** the Warden, Rumormonger and Night Watch, instead of the Martyr, Seer and Lamplighter. Kiran, a Minion, is hanged on day 3 instead of Constance, the Demon, so good no longer wins that day. It's still running at day 4.
 - **98933 (10 NPCs):** identical to `baseline_3c93fda`, since evil's bluffs there already fitted the rules.
 
-### Previous baseline (Dec 25, evil chooses its targets together): `baseline_3c93fda` (replaced Dec 26)
+### Earlier baseline (Dec 25, evil chooses its targets together): `baseline_3c93fda` (replaced Dec 26)
 
 `tools/golden/baseline_3c93fda/` is a local Linux capture of `claude/beadle-evil-targets` at `3c93fda` (main at `0e1fa8e5` merged in), captured twice and identical. It is `baseline_5af1ca9` with the Demon and the Poisoner agreeing whom to kill and whom to poison on a day they've talked (Michael, Dec 24; approved Dec 25).
 - **42 (7 NPCs):** the same until the night of day 2, when Merrin, the Demon, and Isolde, the Poisoner, agree to kill Dorian and poison Nisha, and on day 3 to kill Agnes and poison Nisha again. Before, the Demon killed Nisha and then Agnes, and the Poisoner broke Dorian. On day 3 the nominees are Kiran, Fenwick and Nisha, instead of Merrin, Kiran and Isolde. Nobody is hanged in either. Still running at day 4.
