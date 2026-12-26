@@ -528,11 +528,14 @@ From the belief-model doc's open items (`docs/belief_model.md`), as of Nov 16.
   `test_second_hand_readings` prints it as a known gap, and the role check is in `workshop/cs/RoleConstraints.cs`. Owner
   **Lantern**. `[open]`
 
-- **A false role counted twice** (Michael, Dec 24). Someone whose own gift is claimed by another person counts the claim, and each
-  reading given under it, as separate lies, when they're all one lie. Seen in one deal (seed 100106, day 4): Fenwick, the real
-  Surveyor, suspects Isolde, who claims the same gift, at 70%. Once a case against Isolde makes Fenwick think it through,
-  that falls to 48%. Measure how common it is first. Fixing it would make people less harsh on someone claiming their gift.
-  Owner **Lantern**. `[open]`
+- **A false role counted twice** (Michael, Dec 24; left as it is, Dec 26). Someone whose own gift is claimed by another person counts the claim, and the
+  readings given under it, as separate lies, when they're all one lie. Seen in seed 100106: Fenwick, the real Surveyor, on Isolde, who claims the same gift.
+  - **Rare (Lantern, Dec 26):** in 60 towns with no player acting (30 of seven people, 30 of ten; days 2 to 4), someone claimed a living listener's own gift in 3, and had given a
+    reading under it in 2. That's 4 of 611 listener-evenings, all of them evil claimants.
+  - **Counting it as one lie wouldn't reliably make people less harsh.** Over those two towns and seed 100106, it softened two evenings of five (99.99% to 94%, 100% to 99.6%), hardened
+    two (83% to 90%, 87% to 93%) and left one.
+  - **Measure it again once good people lie for safety** in about 1 game in 5 or 6: one of them may claim a gift somebody else really holds.
+  Owner **Lantern**. `[watch]`
 
 - **Are NPCs harder to fool than they should be?** (Michael accepted, Dec 24.) An investigation told as a story: follow how suspicion shifts over several
   days, especially of people at zero suspicion, and judge whether NPCs are still a bit harder to fool than they should be. Start

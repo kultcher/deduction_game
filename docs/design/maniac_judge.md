@@ -96,6 +96,17 @@ confidence.
 **Measured at step 1 (the ordinary Demon):** judging takes about a third longer in a town of seven and half as long again in a town of ten, and at worst
 about twice as long, with nothing remembered between judgements. Other scripts: nothing.
 
+**Against the Scion (Dec 26; Michael asked).** Each listener's evening judged with the role on the script, then with it taken off. The role was in play, beside the ordinary Demon, on
+days 3 and 4, with no player acting:
+
+| | Towns of seven | Towns of ten | Worst single judgement | Before a hanging | After one |
+|---|---|---|---|---|---|
+| The Scion | 1% longer | 3% longer | 19% longer | no longer | 2 to 4% longer |
+| The Maniac | 35% longer | 61% longer | about 2.3 times as long | 21 to 43% longer | 51 to 66% longer |
+
+The Scion only adds a before and after to each hanging. The Maniac needs the walks weighed again for each different set of nights somebody kept home
+(`LiveActivityFactors._home_variant`). Sample: 14 towns of seven and 7 of ten for the Maniac, 13 and 8 for the Scion. Making it faster is Argon's.
+
 ## What step 1 does to beliefs
 
 The same 42 evenings in 14 towns with a Maniac in play, judged both ways (802 views):
