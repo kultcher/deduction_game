@@ -569,6 +569,10 @@ func _gui_input(event: InputEvent) -> void:
 				var string: Dictionary = strings.string_at(event.position)
 				if string.is_empty():
 					background_context_requested.emit(event.position)
+				elif linking != "":   # with a string in hand, that one is let go first, as Esc does (Herald on #1505)
+					link_cancelled.emit()
+					linking = ""
+					queue_redraw()
 				else:
 					cut_requested.emit(string, event.position)
 				accept_event()

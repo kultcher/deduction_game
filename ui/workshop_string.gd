@@ -179,7 +179,7 @@ func render() -> void:
 		pins.append([e[1], edge.kind, press if _let_go_end(key) == 1 else 1.0, key])
 	for h in hung:
 		if h[0].from + ">" + h[0].to == _over:   # pointed at: a soft light along it
-			_strip(under, h[3], _width() * 2.2, Color(1.0, 0.93, 0.75, 0.5), _tacks["soft"].get_rid())
+			_strip(under, h[3], _width() * 3.4, Color(1.0, 0.93, 0.75, 0.75), _tacks["soft"].get_rid())   # wide enough to show on a short one (Herald on #1505)
 		_string(under, h[3], dye(h[0].kind))
 	for h in hung:
 		var pts: PackedVector2Array = h[3]
