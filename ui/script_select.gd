@@ -9,11 +9,11 @@ const UITheme = preload("res://ui/theme.gd")
 const ScriptCard = preload("res://ui/script_card.gd")
 const ScriptDef = preload("res://sim/script_def.gd")
 
-## In Michael's order. The names and their words are DRAFTS for him (Dec 26), the unfinished script's most of all: he hasn't named it. A script that
-## isn't ready shows greyed and can't be picked.
+## In Michael's order. The words are DRAFTS for him (Dec 26), and the first script's name is a placeholder until he picks one. The first is the one
+## to play after the tutorial: "try your hand at a real game without being thrown into the deep end".
 const SCRIPTS = [
-	{"id": "", "title": "Coming Soon", "words": "Another script is being written.", "glow": Color("e0a83a")},
-	{"id": "usual", "title": ScriptDef.DEFAULT_NAME, "words": "The classic case. A fixed script of fifteen gifts, four minions and one Demon, and the best place to start.", "glow": Color("e0452f")},
+	{"id": "starter", "title": ScriptDef.STARTER_NAME, "words": "A real case in a small town of seven, with fewer roles to keep track of. The place to go after the tutorial.", "glow": Color("e0a83a")},
+	{"id": "usual", "title": ScriptDef.DEFAULT_NAME, "words": "The classic case: a fixed script of fifteen gifts, four minions and one Demon.", "glow": Color("e0452f")},
 	{"id": "dynamic", "title": "Dynamic", "words": "A new script for every case, drawn from all the roles. You'll never know quite what to expect.", "glow": Color("2fb39c")},
 	{"id": "custom", "title": "Custom", "words": "Choose every role yourself, or load a script you've saved.", "glow": Color("8a63e0")},
 ]
@@ -55,11 +55,10 @@ func _init() -> void:
 	v.add_child(row)
 	for s in SCRIPTS:
 		var card := ScriptCard.new()
-		card.setup(s.title, s.words, s.glow, s.id != "")
-		if s.id != "":
-			var id: String = s.id
-			cards[id] = card
-			card.pressed.connect(func(): picked.emit(id))
+		card.setup(s.title, s.words, s.glow)
+		var id: String = s.id
+		cards[id] = card
+		card.pressed.connect(func(): picked.emit(id))
 		row.add_child(card)
 	var foot := CenterContainer.new()
 	foot.z_index = 2
@@ -80,8 +79,10 @@ func _fit() -> void:
 	for card in _row.get_children():
 		card.custom_minimum_size = Vector2(wide, minf(wide * 1.5, size.y * 0.56))
 
-## Shows the cards, with the keyboard on the script played last.
-func open(last: String, can_go_back: bool, back_text: String) -> void:
+## Shows the cards, with the keyboard on the script played last. `recommend`: the first script carries a "Recommended" tag, until the player has won
+## a real case (Michael, Dec 26).
+func open(last: String, can_go_back: bool, back_text: String, recommend: bool = false) -> void:
+	cards.starter.badge = "Recommended" if recommend else ""
 	back_btn.visible = can_go_back
 	back_btn.text = back_text
 	show()

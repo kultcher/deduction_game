@@ -17,13 +17,15 @@ const PlaytestMarks = preload("res://ui/playtest_marks.gd")
 const CaseScriptEditor = preload("res://ui/script_editor.gd")
 const Roles = preload("res://ui/main_roles.gd")
 const Storyteller = preload("res://sim/storyteller.gd")
+const PlayerProfile = preload("res://ui/player_profile.gd")
+const CaseArchive = preload("res://ui/archive/case_archive.gd")
 const ScriptSelect = preload("res://ui/script_select.gd")
 
 var count: int = 7
 var chosen = ScriptDef.default_script()
 ## Dynamic is a mode, not a fixed script: each time the screen opens it deals a fresh one.
 var dynamic_mode: bool = false
-## Custom's page is up, or was when the last case started: "usual", "dynamic" or "custom" (`page`).
+## Custom's page is up, or was when the last case started (`page`).
 var custom_mode: bool = false
 ## The last script made or loaded for Custom, kept while others are played.
 var custom_script = null
@@ -49,6 +51,7 @@ var marks_btn: Button
 var marks_label: Label
 var sheet: PanelContainer
 var size_opt: OptionButton
+var size_fixed: Label      # in its place when the script has one town size
 var select: ScriptSelect
 var title_label: Label
 var dynamic_box: VBoxContainer
@@ -133,13 +136,15 @@ func _init() -> void:
 	size_opt = OptionButton.new()
 	size_opt.tooltip_text = preload("res://ui/term_defs.gd").TIPS.town_size
 	for n in [7, 10]:
-		var cfg: Dictionary = C.SETUPS[n]
-		size_opt.add_item("%d townsfolk  (%d gifts · %d minion%s · 1 demon)" % [n, cfg.town, cfg.minions, "" if cfg.minions == 1 else "s"])
+		size_opt.add_item(size_text(n))
 		size_opt.set_item_metadata(size_opt.item_count - 1, n)
 	size_opt.item_selected.connect(func(i):
 		count = int(size_opt.get_item_metadata(i))
 		_refresh())
 	v.add_child(size_opt)
+	size_fixed = _label("", 18, UITheme.color("ink"))
+	size_fixed.name = "FixedSize"
+	v.add_child(size_fixed)
 
 	# The Storyteller (Michael, Dec 7): a row under the script, Balanced pressed by default.
 	v.add_child(_label("The Storyteller", 18, UITheme.color("ink")))
@@ -222,7 +227,7 @@ func _init() -> void:
 	start_btn.pressed.connect(func():
 		hide()
 		save_last()
-		start_requested.emit(count, chosen.duplicate_script(), case_seed))
+		start_requested.emit(town(), chosen.duplicate_script(), case_seed))
 	foot.add_child(start_btn)
 
 	editor = CaseScriptEditor.new()
@@ -300,6 +305,8 @@ func load_last() -> void:
 		"custom":
 			if custom_script != null:
 				_use_custom(custom_script)
+		"starter":
+			chosen = ScriptDef.starter_script()
 
 
 ## Keep this choice for the next run (other sections of the settings file are left alone).
@@ -312,7 +319,7 @@ func save_last() -> void:
 	cfg.set_value("new_case", "storyteller", storyteller)
 	if good_lies_offered:
 		cfg.set_value("new_case", "good_lies", good_lies)
-	var kind: String = "dynamic" if dynamic_mode else ("default" if chosen.is_default() else "custom")
+	var kind: String = {"dynamic": "dynamic", "usual": "default", "starter": "starter"}.get(page(), "custom")
 	cfg.set_value("new_case", "script", kind)
 	cfg.set_value("new_case", "experimental", experimental)
 	if kind == "custom":
@@ -345,14 +352,61 @@ var can_leave: bool = false
 
 ## Which script's page is up, or was last: its card's id.
 func page() -> String:
-	return "dynamic" if dynamic_mode else ("custom" if custom_mode or not chosen.is_default() else "usual")
+	if dynamic_mode:
+		return "dynamic"
+	if custom_mode:
+		return "custom"
+	return "usual" if chosen.is_default() else ("starter" if chosen.is_starter() else "custom")
+
+
+## The town this case will have: the player's choice, unless the script is made for one size only (Michael, Dec 26: the first script is always seven).
+## Their choice is kept for the other scripts.
+func town() -> int:
+	return count if chosen.town_sizes.is_empty() or count in chosen.town_sizes else int(chosen.town_sizes[0])
+
+
+static func size_text(n: int) -> String:
+	var cfg: Dictionary = C.SETUPS[n]
+	return "%d townsfolk  (%d gifts · %d minion%s · 1 demon)" % [n, cfg.town, cfg.minions, "" if cfg.minions == 1 else "s"]
+
+
+## Whether this player has ever won a case, the tutorial's aside: the first script is recommended until then (Michael, Dec 26). It has a file of its
+## own in the profile, so clearing Past Cases doesn't bring the tag back; a win from before that file counts through Past Cases.
+var progress_path: String = PlayerProfile.folder("progress.cfg")
+var archive_dir: String = CaseArchive.default_dir()
+
+func has_won() -> bool:
+	if not remember:
+		return false
+	var cfg := ConfigFile.new()
+	cfg.load(progress_path)
+	if not cfg.has_section_key("cases", "won"):
+		cfg.set_value("cases", "won", CaseArchive.list(archive_dir).cases.any(func(c): return c.won))
+		_save_progress(cfg)
+	return bool(cfg.get_value("cases", "won"))
+
+
+## The main screen calls this when a case that isn't the tutorial's is won.
+func note_win() -> void:
+	if not remember:
+		return
+	var cfg := ConfigFile.new()
+	cfg.load(progress_path)
+	if not bool(cfg.get_value("cases", "won", false)):
+		cfg.set_value("cases", "won", true)
+		_save_progress(cfg)
+
+
+func _save_progress(cfg: ConfigFile) -> void:
+	DirAccess.make_dir_recursive_absolute(progress_path.get_base_dir())
+	cfg.save(progress_path)
 
 
 ## Page one: the scripts as cards.
 func open_select() -> void:
 	for c in [editor, marks_panel, preview, sheet]:
 		c.hide()
-	select.open(page(), can_leave, "Back" if opened_from_title else "Back to the case")
+	select.open(page(), can_leave, "Back" if opened_from_title else "Back to the case", not has_won())
 
 
 ## Page two: one script's setup.
@@ -364,6 +418,8 @@ func open_page(id: String) -> void:
 			_roll_dynamic()
 		"custom":
 			chosen = custom_script if custom_script != null else ScriptDef.default_script()
+		"starter":
+			chosen = ScriptDef.starter_script()
 		_:
 			chosen = ScriptDef.default_script()
 	select.hide()
@@ -498,7 +554,10 @@ func _refresh() -> void:
 		if int(size_opt.get_item_metadata(i)) == count:
 			size_opt.select(i)
 	var on_page: String = page()
-	title_label.text = {"dynamic": "Dynamic", "custom": "Custom"}.get(on_page, ScriptDef.DEFAULT_NAME)
+	title_label.text = {"dynamic": "Dynamic", "custom": "Custom", "starter": ScriptDef.STARTER_NAME}.get(on_page, ScriptDef.DEFAULT_NAME)
+	size_opt.visible = chosen.town_sizes.size() != 1
+	size_fixed.visible = not size_opt.visible
+	size_fixed.text = size_text(town())
 	dynamic_box.visible = on_page == "dynamic"
 	page_reroll.visible = on_page == "dynamic"
 	custom_box.visible = on_page == "custom"
@@ -517,11 +576,11 @@ func _refresh() -> void:
 	script_label.text = "%s — %s" % [chosen.name, chosen.summary()]
 	if not chosen.is_default():
 		script_label.text += "\nTown: " + ", ".join(PackedStringArray(chosen.town.map(func(r): return ScriptDef.display(r))))
-	var res: Dictionary = chosen.check(count)
+	var res: Dictionary = chosen.check(town())
 	var lines: Array = []
 	for e in res.errors:
 		lines.append("✕ " + e)
-	for w in res.warnings:
+	for w in res.warnings if on_page in ["dynamic", "custom"] else []:   # advice for building a script, not for playing a set one
 		lines.append("! " + w)
 	notes.text = "\n".join(PackedStringArray(lines))
 	notes.add_theme_color_override("font_color", UITheme.color("red") if not res.errors.is_empty() else UITheme.color("ink"))
@@ -643,11 +702,11 @@ func _fill_preview() -> void:
 	for ch in preview_box.get_children():
 		preview_box.remove_child(ch)
 		ch.queue_free()
-	var minions: int = int(C.SETUPS.get(count, {"minions": 1}).minions)
-	Roles.build_sheet(preview_box, chosen, count, minions, null, false, chosen_good_lies())
+	var minions: int = int(C.SETUPS.get(town(), {"minions": 1}).minions)
+	Roles.build_sheet(preview_box, chosen, town(), minions, null, false, chosen_good_lies())
 	var title = preview_box.find_child("ScriptName", true, false)
 	if title != null:
-		title.text = preview_title(str(chosen.name), case_seed, count)
+		title.text = preview_title(str(chosen.name), case_seed, town())
 		# Which experimental roles were allowed: with the case number, what it takes to deal this script again (Quill, Dec 26).
 		var allowed: Array = EXPERIMENTAL_KINDS.filter(func(k): return experimental[k[0]]).map(func(k): return k[1])
 		if dynamic_mode and not allowed.is_empty():

@@ -66,6 +66,13 @@ func _init() -> void:
 	var cfg = ConfigFile.new()
 	cfg.load(PATH)
 
+	d.open_page("starter")
+	d.save_last()
+	var f = _screen()
+	check(f.page() == "starter" and f.count == 10, "the first script is remembered as itself, with the player's own town size kept for the others")
+	f.free()
+	cfg.load(PATH)
+
 	# A saved script that no longer reads falls back to Default.
 	cfg.set_value("new_case", "script", "custom")
 	cfg.set_value("new_case", "custom", {"name": "Stale", "town": ["no_such_role"], "minions": [], "demons": [], "secrets": [], "forced": []})

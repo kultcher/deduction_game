@@ -16,6 +16,8 @@ const SECRET_SIZE = 4
 const MAX_DEMONS = 4
 ## The default script's name (Michael, Dec 7: was "Default").
 const DEFAULT_NAME = "The Usual Sinners"
+## STAND-IN until Quill's version: the script to play after the tutorial (Michael, Dec 26). The name is a placeholder.
+const STARTER_NAME = "First Case"
 const DEFAULT_TOWN = ["archivist", "clerk", "dowser", "gravedigger", "lamplighter", "martyr", "medium", "nightwatch",
 	"psychologist", "rumormonger", "seer", "sexton", "surveyor", "veteran", "warden"]
 ## Burdens (Michael, Nov 20-22; docs/design/burdens.md): Delusional (hidden), Marked,
@@ -111,6 +113,8 @@ var hidden_secret: String:
 			if k in HIDDEN_SECRETS:
 				return k
 		return ""
+## The town sizes it can be played at; empty for any (STAND-IN, as above).
+var town_sizes: Array = []
 ## How many burdens are in play (burdens.md: one per script at both town sizes, for now).
 var secrets_in_play: int = 1
 ## Custom games / debug: roles and secrets that must be dealt (they must be on the script).
@@ -130,6 +134,25 @@ static func default_script():
 	s.demons = ["demon"]
 	s.secrets = DEFAULT_SECRETS.duplicate()
 	return s
+
+
+static func starter_script():
+	var s = new()
+	s.name = STARTER_NAME
+	s.town = ["archivist", "magistrate", "gravedigger", "warden", "seer", "nightwatch", "clerk", "lamplighter", "rumormonger", "surveyor"]
+	s.minions = ["poisoner", "revenant"]
+	s.demons = ["demon"]
+	s.secrets = ["marked", "ill_omened"]
+	s.town_sizes = [7]
+	return s
+
+
+func is_starter() -> bool:
+	var a: Dictionary = to_dict()
+	var b: Dictionary = starter_script().to_dict()
+	a.erase("name")
+	b.erase("name")
+	return a == b
 
 
 func duplicate_script():
@@ -207,6 +230,8 @@ static func display(id: String) -> String:
 func check(count: int = 0) -> Dictionary:
 	var errors: Array = []
 	var warnings: Array = []
+	if count > 0 and not town_sizes.is_empty() and not count in town_sizes:
+		errors.append("This script is for a town of %s." % " or ".join(PackedStringArray(town_sizes.map(func(n): return str(n)))))
 	var known: Dictionary = roster()
 	for pair in [[town, "town"], [minions, "minions"], [demons, "demons"], [secrets, "secrets"]]:
 		for id in pair[0]:
@@ -366,6 +391,8 @@ func to_dict() -> Dictionary:
 	# Only when set, so every script without one keeps its saved form and id.
 	if not forced_bluffs.is_empty():
 		d["forced_bluffs"] = forced_bluffs.duplicate()
+	if not town_sizes.is_empty():
+		d["town_sizes"] = town_sizes.duplicate()
 	return d
 
 
@@ -418,6 +445,7 @@ static func from_dict(d: Dictionary):
 				continue
 			arr.append(current_id(str(x)))
 		s.set(key, arr)
+	s.town_sizes = Array(d.get("town_sizes", [])).map(func(n): return int(n))   # JSON reads every number as a float
 	return s
 
 

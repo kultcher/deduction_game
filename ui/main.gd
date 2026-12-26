@@ -297,7 +297,8 @@ func _on_side_activated(num) -> void:
 func _open_new_case_screen() -> void:
 	if _cmd_busy or (g != null and (g.workshop_presenting or g.meeting_streaming())):
 		return
-	new_case_screen.count = int(size_opt.get_item_metadata(size_opt.selected))
+	if current_script == null or current_script.town_sizes.is_empty():   # a script with one town size leaves the player's own choice alone
+		new_case_screen.count = int(size_opt.get_item_metadata(size_opt.selected))
 	new_case_screen.case_seed = _next_case_seed()
 	new_case_screen.open(g != null and not g.w.game_over, debug_check.button_pressed)
 ## The seed the next case starts with: the one typed in, or a fresh one if the box still
@@ -606,12 +607,18 @@ func open_reveal() -> void:
 func _archive_case(again: bool = false) -> void:
 	if g == null or g.state != "over" or _notes_key == "" or (_archived.get("g") == g and not again):
 		return
+	if g.w.winner == "good" and new_case_screen != null:
+		new_case_screen.note_win()
 	if archive_dir == CaseArchive.default_dir() and DisplayServer.get_name() == "headless":
 		return
 	if _archived.get("g") != g:
 		var when: int = int(Time.get_unix_time_from_system())
 		_archived = {"g": g, "when": when, "id": CaseArchive.new_id(_notes_key, when)}
-	var kind: String = "default" if g.w.case_script == null or g.w.case_script.is_default() else ("dynamic" if script_is_dynamic else "custom")
+	var kind: String = "dynamic" if script_is_dynamic else "custom"
+	if g.w.case_script == null or g.w.case_script.is_default():
+		kind = "default"
+	elif g.w.case_script.is_starter():
+		kind = "starter"
 	_archived["case"] = CaseSnapshot.build(g, DailyGuess.verdict(g), kind)
 	CaseArchive.save(_archived.id, _archived.when, _archived.case, archive_dir)
 

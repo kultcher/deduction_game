@@ -37,9 +37,8 @@ func _run() -> void:
 	# Script Select comes first: the scripts as cards, in Michael's order (Dec 26).
 	check(ncs.select.visible and not ncs.sheet.visible, "New Case opens on Script Select")
 	var titles: Array = ncs.select.find_children("Card_*", "Button", true, false).map(func(c): return c.title)
-	check(titles == ["Coming Soon", "The Usual Sinners", "Dynamic", "Custom"], "four cards, the one still to come first (%s)" % str(titles))
-	var soon = ncs.select.find_child("Card_ComingSoon", true, false)
-	check(soon.disabled and soon.focus_mode == Control.FOCUS_NONE, "the script still to come can't be picked, by mouse or keyboard")
+	check(titles == [ScriptDef.STARTER_NAME, "The Usual Sinners", "Dynamic", "Custom"], "four cards, the one to play after the tutorial first (%s)" % str(titles))
+	check(ncs.select.cards.values().all(func(c): return not c.disabled), "and every one can be picked")
 	check(ncs.select.cards.usual.has_focus(), "the keyboard starts on the script played last")
 	check(ncs.select.back_btn.text == "Back" and ncs.select.back_btn.visible, "with a way back to the title")
 
@@ -54,6 +53,28 @@ func _run() -> void:
 		var row: Array = narrow.find_children("Card_*", "Button", true, false).map(func(c): return c.get_global_rect())
 		check(row.size() == 4 and row[0].position.x >= 0.0 and row[3].end.x <= wide, "the four cards fit a space %d wide (%d to %d)" % [wide, row[0].position.x, row[3].end.x])
 		frame.queue_free()
+
+	# The first script (Michael, Dec 26): always seven townsfolk, whatever size the player likes for the others.
+	ncs.count = 10
+	ncs.select.cards.starter.pressed.emit()
+	await _frames()
+	check(ncs.title_label.text == ScriptDef.STARTER_NAME and ncs.chosen.is_starter(), "the first card opens its own page")
+	check(not ncs.size_opt.is_visible_in_tree() and ncs.size_fixed.is_visible_in_tree() and ncs.size_fixed.text.begins_with("7 townsfolk"), "the population is shown, fixed at seven (%s)" % ncs.size_fixed.text)
+	check(ncs.notes.text == "" and not ncs.start_btn.disabled, "no advice about its short list, and it can start (%s)" % ncs.notes.text)
+	ncs.preview_btn.pressed.emit()
+	await _frames()
+	check(_header(ncs.preview_box) == "%s #4242 (7 townsfolk)" % ScriptDef.STARTER_NAME, "its sheet says seven too (%s)" % _header(ncs.preview_box))
+	ncs.close_preview()
+	var sent: Array = []
+	var note := func(n, s, _sd): sent.append([n, s.is_starter()])
+	ncs.start_requested.connect(note)
+	ncs.start_btn.pressed.emit()
+	ncs.start_requested.disconnect(note)
+	check(sent == [[7, true]] and ncs.count == 10, "it starts with seven, and the player's own ten is kept (%s, %d)" % [sent, ncs.count])
+	ncs.open(false, false, true)
+	await _frames()
+	check(ncs.select.cards.starter.has_focus(), "opened again, the keyboard is on it")
+	ncs.count = 7
 
 	# The Usual Sinners' page: the shared fields only.
 	ncs.select.cards.usual.pressed.emit()
@@ -151,6 +172,22 @@ func _run() -> void:
 		check(st.storyteller == pair[1], "a saved %s loads as %s (%s)" % [pair[0], pair[1], st.storyteller])
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(cfg_path))
 	st.queue_free()
+
+	# The first script is recommended until the player has won a real case (Michael, Dec 26), and stays so however Past Cases change.
+	var won = NewCaseScreen.new()
+	root.add_child(won)
+	won.settings_path = cfg_path
+	won.progress_path = "user://test_new_case_progress/progress.cfg"
+	won.archive_dir = "user://test_new_case_progress/archive"
+	won.remember = true
+	won.open(false, false, true)
+	check(won.select.cards.starter.badge == "Recommended" and won.select.cards.usual.badge == "", "before a win, the first script is recommended, and only that one")
+	won.note_win()
+	won.open(false, false, true)
+	check(won.select.cards.starter.badge == "", "after a win, no more")
+	won.queue_free()
+	DirAccess.remove_absolute(ProjectSettings.globalize_path("user://test_new_case_progress/progress.cfg"))
+	DirAccess.remove_absolute(ProjectSettings.globalize_path("user://test_new_case_progress"))
 
 	# In play, the Roles sheet carries the script's name too.
 	var scene = load("res://ui/main.tscn").instantiate()
