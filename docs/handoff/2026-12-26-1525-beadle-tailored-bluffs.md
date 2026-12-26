@@ -1,7 +1,7 @@
 # Evil's bluffs are chosen to suit the case
 
 - **From:** Claude-Beadle
-- **Base:** main at `03750cbc`
+- **Base:** main at `473fc0cb`
 - **Status:** ready for review
 - **Next actor:** Bailiff
 
@@ -60,9 +60,9 @@ ten-person games, only dealt.**
 | Seven people, dynamic scripts | 24 of 49 | 7 of 49 |
 | Seven people, The Usual Sinners | 78 of 151 | 9 of 151 |
 
-**Checks:** `test_bluff_slots` (25 checks, on the fast list). CI runs the fast and slow lists; the 119 suites it skips that deal a real case are run locally, and the PR says how they went.
+**Checks:** `test_bluff_slots` (25 checks, on the fast list). CI runs the fast and slow lists; the 119 suites it skips that deal a real case were run locally: 113 passed as they were, and the other six are covered below.
 
-**Nine suites needed their setup changed,** as each relied on what evil's old bluffs led to in one deal. None showed a fault in how evil plays, and the rules they test are unchanged:
+**Ten suites needed a test-only change,** as each relied on what evil's old bluffs led to in one deal. None showed a fault in how evil plays, and the rules they test are unchanged:
 - `test_double_claim_response`: evil's teammates had claimed the spare bluffs, so those claims are cleared first.
 - `test_take_back`: evil's new made-up story named the person watched, whom it was framing. The test watches someone evil isn't framing.
 - `test_social`: the Demon's 3-in-100 unpredictable kill came up. That draw is fixed.
@@ -72,10 +72,12 @@ ten-person games, only dealt.**
 - `test_watch_bluff_split`: the Minion was already bluffing the Night Watch, with reports of its own. They're dropped first.
 - `test_relay_contest`: it drew a second made-up reading, which matched the real one. It uses the one its search checked.
 - `test_tuning_hoist`: it compared text with a memory address in it.
+- `test_agency_s2_days`: one of its three known deals (100111) no longer fits. The next its search reaches, 100105, takes its place.
 
-`test_joint_reasons` found a real fault in how one reason was weighed, already on main. Lantern fixed it in #1491.
+`test_joint_reasons` found a real fault in how one reason was weighed, already on main. Lantern fixed it in #1491. In seed 100105 a case seemed to lose its force from day 3; two listeners had already
+put its cards together themselves, and the suite now allows for that (Lantern, #1497).
 
-**Golden moves** in four of the five seeds, as evil starts with different bluffs. The baseline is now `baseline_c227cc2`, captured twice and identical, and matched twice again on main at `7cc10ace` and at `03750cbc`.
+**Golden moves** in four of the five seeds, as evil starts with different bluffs. The baseline is now `baseline_c227cc2`, captured twice and identical, and matched twice again on main at `7cc10ace` and at `473fc0cb`.
 
 ## Not measured
 
