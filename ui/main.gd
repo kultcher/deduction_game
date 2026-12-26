@@ -587,6 +587,8 @@ func open_reveal() -> void:
 	reveal_seen_for = g
 	var reveal := RevealOverlay.open(self, g, DailyGuess.verdict(g), Callable(), reduced_motion)
 	reveal.weighed.connect(_archive_case.bind(true))
+	if tutorial != null:
+		tutorial.sync_visibility()   # its last note waits until the reveal is closed
 	# The reveal compares votes on another thread, with the solver the case board uses too. Behind
 	# it, the board's timers pause (the Workshop re-judges a case 0.45 s after a refresh) and the
 	# screen's refreshes wait (Bailiff on #1240, Dec 22).
@@ -597,6 +599,8 @@ func open_reveal() -> void:
 		if _archived.get("g") == g and _archived.case.facts.influence.unfinished:
 			_archive_case(true)
 		case_view.process_mode = Node.PROCESS_MODE_INHERIT
+		if tutorial != null:
+			tutorial.sync_visibility.call_deferred()
 		if _refresh_after_reveal:
 			_refresh_after_reveal = false
 			_refresh_all.call_deferred(), CONNECT_ONE_SHOT)

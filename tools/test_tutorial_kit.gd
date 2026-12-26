@@ -36,6 +36,10 @@ func _run() -> void:
 	await process_frame
 	var t = scene.tutorial
 	check(scene.g.w.npcs.size() == 7 and scene.g.w.by_id.has("dorian") and scene.g.w.by_id["dorian"].role == "demon", "start_tutorial deals Beadle's case")
+	await process_frame
+	var at: Rect2 = t.panel.get_global_rect()
+	var town_map: Rect2 = scene.map_stage.get_global_rect()
+	check(absf(at.end.x - scene.profile.get_global_rect().position.x) < 10.0 and absf(at.end.y - town_map.end.y) < 10.0, "the window starts at the bottom right of the map, beside the profile (Michael, Dec 26) (%s; map %s)" % [at, town_map])
 	check(t.current().get("id", "") == "welcome" and t.panel.visible and t.panel_skip == scene.tutorial_skip_button and t.panel_skip.visible and not t.panel.is_ancestor_of(t.panel_skip), "it opens on the welcome text, with Skip in the top bar")
 	# Scrollable history & movable narrator panel.
 	var welcome_text: String = t.panel_text.text
@@ -54,7 +58,7 @@ func _run() -> void:
 	release.global_position = motion.global_position
 	t._on_panel_gui_input(release)
 	var dragged_pos: Vector2 = t.panel.position
-	check(t.panel.size.y < 400.0 and is_equal_approx(start_pos.y, t.PANEL_TOP_Y) and dragged_pos.is_equal_approx(start_pos + Vector2(80, 50)), "dragging moves the tutorial panel (%s -> %s)" % [str(start_pos), str(dragged_pos)])
+	check(t.panel.size.y < 400.0 and dragged_pos.is_equal_approx(start_pos + Vector2(80, 50)), "dragging moves the tutorial panel (%s -> %s)" % [str(start_pos), str(dragged_pos)])
 	t.move_panel(Vector2(-500, -500))
 	check(t.panel.position.x >= t.PANEL_MARGIN - 0.1 and t.panel.position.y >= t.PANEL_MARGIN - 0.1, "clamping keeps the moved panel inside the viewport")
 	t.move_panel(dragged_pos)
