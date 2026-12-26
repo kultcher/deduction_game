@@ -50,6 +50,8 @@ Only on scripts with the Maniac, which is still experimental.
   The Maniac can't share a script with the other kinds of Demon until the town can weigh them. #1450
 - **It can now share a script with the Breathstealer** (Michael). A Breathstealer's victim is silenced a day before they die, and the Maniac's isn't, so each killing shows whose it
   was. Across 40 evenings, belief in the Maniac once hanged rose from 72% to 89%. Judging takes longer on scripts with both. #1478
+- **It can share a script with the Vindictus too** (Michael). Hanging the Maniac brings a dark night and hands the killing to the Demon that same night, and the town reads the two
+  together. Beliefs hardly move: no group shifted by more than a point over 41 evenings. Judging takes longer on scripts with both. #1481
 - **The Trace Solver takes its pair of traces** (Michael). Two lit traces in a night are the Maniac's and one is the Demon's. Each person is marked for the nights
   they fit, and a hanged person can be marked as having been the Maniac. #1448, #1458
 

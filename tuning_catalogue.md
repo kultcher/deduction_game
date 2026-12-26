@@ -635,6 +635,15 @@ reads through another tuning constant. An unindexed value is not necessarily unu
 | `KILL_PLAYER_NAMED_GOOD` | `-1.5` | The Demon who asked "Anyone you're sure is good?" avoids killing the person named that night: a kill there would tell the player who asked (Michael, Dec 16). A kill-score part. | (no indexed use) |
 | `ANSWER_DISCLOSURE_OPENNESS` | `0.15` | An answer naming someone the asker holds something about (its reading, its sighting, hearsay) lifts its openness for telling it, by the "pressed again" bump (Michael, Dec 17; sim/answer_disclosure.gd). | `sim/answer_disclosure.gd` |
 
+## CardPicks
+
+| Constant | Value | Note | Used in |
+| --- | --- | --- | --- |
+| `PUSH` | `0.5` | How a case is heard when the player's picks on its cards are right (game/card_picks.gd; docs/design/card_choices.md; Michael, Dec 24 and 25). The most the picks push each listener's acting suspicion of the case's subject, in log-odds at full credibility, the same for "X is evil" and "X is good". It fades as an answer to an NPC's question does. | `game/card_picks.gd` |
+| `FULL_SCORE` | `1.0` | The score that earns the full push: about three good picks. Below it the push grows evenly from nothing. | `game/card_picks.gd` |
+| `MISS_SHARE` | `1.0` | How much of that a case with wrong picks loses, against what right ones would gain it (Michael, Dec 25: as much, but only as far as undoing what the case did; a blank answer is free). | `game/card_picks.gd` |
+| `RELEVANT_ODDS` | `1.5` | A pick counts only if it makes the case's claim at least this many times as likely. | `game/card_picks.gd` |
+
 ## TakingStock
 
 | Constant | Value | Note | Used in |
@@ -821,7 +830,7 @@ reads through another tuning constant. An unindexed value is not necessarily unu
 | `CONNECTIONS_FIXED` | `0.005` | A person the listener's standing view already puts this close to 0 or 1 is settled (the public record, the listener's own knowledge): cards don't move them. | `workshop/connections.gd` |
 | `CONNECTIONS_CORE_JOIN_DULL` | `0.8` | The core (an NPC's own readings and what it weighs together with them): a card or pairing joins when it is worth this much more, in log-odds for any one person, next to the NPC's own readings than apart from them. The bar follows Insight (Michael, Nov 17): the dullest NPC's at CORE_JOIN_DULL, the sharpest's at CORE_JOIN_SHARP, in a straight line between. A sharp NPC links more cards to what it knows firsthand; a dull one only the glaring ones. | `workshop/connections.gd` |
 | `CONNECTIONS_CORE_JOIN_SHARP` | `0.1` | The sharpest NPC's joining bar (see CONNECTIONS_CORE_JOIN_DULL). | `workshop/connections.gd` |
-| `CONNECTIONS_CASE_FADE` | `0.5` | Stored cases (the player's presentations, an NPC nominator's cited cards): a case keeps this share of its weight for each day since it was presented, and stops counting below the floor. Its weight starts at the listener's trust in the presenter. | `workshop/connections.gd` |
+| `CONNECTIONS_CASE_FADE` | `0.5` | Stored cases (the player's presentations, an NPC nominator's cited cards): a case keeps this share of its weight for each day since it was presented, and stops counting below the floor. Its weight starts at the listener's trust in the presenter. | `game/card_picks.gd`, `workshop/connections.gd` |
 | `CONNECTIONS_CASE_FLOOR` | `0.05` |  | `workshop/connections.gd` |
 | `CONNECTIONS_CASE_FADE_BOUGHT` | `0.9` | Buy-in (Michael, Nov 13): a case a listener bought fades slower. It keeps between CASE_FADE and CASE_FADE_BOUGHT of its weight a day, by how far it moves that listener: the largest move its cards make together on anyone, at the listener's trust in the presenter, against CASE_BUYIN_FULL log-odds (at or over it, the slowest fade). | `workshop/connections.gd` |
 | `CONNECTIONS_CASE_BUYIN_FULL` | `0.7` |  | `workshop/connections.gd` |
