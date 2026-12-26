@@ -38,7 +38,7 @@ func _run() -> void:
 	var kill: Dictionary = _one(found, "demon_kill", "jory")
 	check(not kill.is_empty() and kill.node == "e:" + scion[0].id and kill.via == "named" and kill.day == 2 and kill.card_kind == "report",
 		"a reading that names Jory brings in the Demon's killing of Jory on the second night (%s)" % kill)
-	check(_one(found, "demon_kill", "agnes").is_empty() and _one(found, "demon_kill", "isolde").is_empty(), "nobody else's: Agnes lives, and Isolde isn't in the case")
+	check(_one(found, "demon_kill", "agnes").is_empty() and _one(found, "demon_kill", "isolde").is_empty(), "nobody else's: Agnes lives, and Isobel isn't in the case")
 	check(_one(found, "public_claim", "kiran").get("role", "") == "archivist", "and the gift Kiran claimed before the town, which the reading leans on")
 	for c in lists:
 		_link(model, c.id, root)
@@ -68,7 +68,7 @@ func _run() -> void:
 func _kinds_of_card(view: Dictionary) -> void:
 	var trace: Array = view.cards.filter(func(c): return c.kind == "trace" and c.data.victim == "isolde")
 	var hit: Dictionary = _one(_only(view, trace, "kiran"), "demon_kill", "isolde")
-	check(hit.get("via", "") == "named" and hit.get("day", -1) == 1, "a trace at Isolde's brings in the killing it was left by (%s)" % hit)
+	check(hit.get("via", "") == "named" and hit.get("day", -1) == 1, "a trace at Isobel's brings in the killing it was left by (%s)" % hit)
 	# A killing's Whereabouts: none of its records need name the victim.
 	var model = Canvas.new(view)
 	var root: String = model.add_premise("agnes", "evil", Vector2.ZERO)

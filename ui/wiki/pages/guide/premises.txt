@@ -1,4 +1,4 @@
-**Premises** are the core of your argument — what you’re trying to prove to the town. For each Premise, you select the character you’re proving something about and what you’re attempting to prove, such as “Hollis is Evil” or “Isolde is Good.”
+**Premises** are the core of your argument — what you’re trying to prove to the town. For each Premise, you select the character you’re proving something about and what you’re attempting to prove, such as “Howell is Evil” or “Isobel is Good.”
 
 Here’s what each Premise suggests:
 **is Evil**: Attempts to prove that the character is Evil: either a Demon or a Minion.

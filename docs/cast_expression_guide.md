@@ -7,26 +7,26 @@ Art and pose direction for the 5-expression Visual Novel portrait set (`neutral`
 1. **Silhouette & Canvas Anchor Consistency:** Keep torso placement, shoulder height, and head scale within a tight 3–5% envelope across all five poses so expression swaps read as live conversational shifts rather than jump cuts. Watch top-of-frame clearance on tall hairstyles (**Constance's** high bun and **Odette's** high curly puff).
 2. **Keep Hands Tucked / Below Frame:** All 15 existing portraits keep hands in coat pockets, behind backs, or beneath shawls. Preserving hands-below-frame across the 4 variant poses matches the Constance set, avoids hand-generation artifacts, and prevents jarring silhouette pops.
 3. **Use Eye Contact as a Dramatic Lever:** Almost all existing `neutral` portraits angle the character's gaze slightly off-camera (left or right). Locking their **pupils directly onto the viewer** for `harsh` (delivering an accusation or standing firm) and `warm` (genuine gratitude or confidence) creates immediate intimacy or pressure without needing huge torso movement.
-4. **Expressive Amplitude Follows Composure:** Scale head tilts and shoulder shifts to each character's personality and `composure` trait—from **Bartholomew, Hollis, Nisha, and Lian's** grounded restraint up to **Merrin, Jory, Fenwick, and Dorian's** theatrical or high-strung movement.
+4. **Expressive Amplitude Follows Composure:** Scale head tilts and shoulder shifts to each character's personality and `composure` trait—from **Bartholomew, Howell, Nisha, and Lian's** grounded restraint up to **Merritt, Jory, Finnegan, and Desmond's** theatrical or high-strung movement.
 
 ## 2. Baseline Audit: Portraits That Read Strongly Out of `neutral`
 
 If you want to avoid throwing away any existing art, three portraits are prime candidates to **promote into a non-neutral slot** while generating a slightly calmer `neutral` from them (plus four borderline cases worth noting):
 
 ### Strong Candidates to Re-Slot (Zero Wasted Art)
-* **Merrin (Rust coat, waistcoat & cream cravat) — Currently reads `warm` / mid-laugh:**
+* **Merritt (Rust coat, waistcoat & cream cravat) — Currently reads `warm` / mid-laugh:**
   * *Issue:* With head tilted back and mouth open in a carefree laugh, delivering a post-murder report or catastrophic warning will create heavy tonal whiplash, and leaves little room for `warm` to feel distinct.
   * *Recommendation:* **Move existing sprite to `warm`**, and generate a new `neutral` with lips closed (or lightly parted in restless, alert theatrical poise) and one brow perked inquisitively. *(Directions below cover both options.)*
 * **Greta (Wild grey-streaked curls, red leaf-hooded robe) — Currently reads `concerned` / frightened:**
-  * *Issue:* Her inner brows are pitched sharply upward with deep forehead creases and wide, anxious eyes. She reads more frightened than Isolde, which undercuts her gruff, suspicious gatekeeper voice (`composure: 0.60`, `confidence: 0.70`).
+  * *Issue:* Her inner brows are pitched sharply upward with deep forehead creases and wide, anxious eyes. She reads more frightened than Isobel, which undercuts her gruff, suspicious gatekeeper voice (`composure: 0.60`, `confidence: 0.70`).
   * *Recommendation:* **Move existing sprite directly to `concerned`**, and generate a new `neutral` with lowered, sharp-eyed appraising brows, a level chin, and a firmer, skeptical mouth.
 * **Jory (Curly dark hair, green laced vest) — Currently reads `warm`:**
   * *Issue:* A full ear-to-ear toothy grin reads great for greetings, but feels overly celebratory during grim town meetings or neutral alibis, and caps how much brighter `warm` can go.
   * *Recommendation:* **Move existing sprite to `warm`**, and generate a new `neutral` with an alert, closed-mouth upbeat half-smile and bright curious eyes.
 
 ### Borderline Baselines (Workable as `neutral` with Care)
-* **Edda (Yellow coat & overalls), Fenwick (White beard, teal vest), and Agnes (Terracotta shawl):** All three have clear closed-mouth smiles in `neutral`. They still work as warm-natured baselines *if* their dedicated `warm` poses turn their gaze directly onto the viewer, crinkle their eyes deeper, and open/broaden the smile.
-* **Dorian (Gaunt sloucher, olive coat) and Isolde (Brown braid, orange shawl):** Both already have upturned worried brows in `neutral`. That fits their skittish `composure` (`0.15` and `0.25`), provided `concerned` pushes noticeably further (hiked shoulders, wider darting eyes, tighter mouth) so `neutral` and `concerned` don't blur together at game size.
+* **Edda (Yellow coat & overalls), Finnegan (White beard, teal vest), and Agnes (Terracotta shawl):** All three have clear closed-mouth smiles in `neutral`. They still work as warm-natured baselines *if* their dedicated `warm` poses turn their gaze directly onto the viewer, crinkle their eyes deeper, and open/broaden the smile.
+* **Desmond (Gaunt sloucher, olive coat) and Isobel (Brown braid, orange shawl):** Both already have upturned worried brows in `neutral`. That fits their skittish `composure` (`0.15` and `0.25`), provided `concerned` pushes noticeably further (hiked shoulders, wider darting eyes, tighter mouth) so `neutral` and `concerned` don't blur together at game size.
 
 ## 3. Reference Benchmark: Constance (`composure: 0.50`)
 
@@ -56,7 +56,7 @@ If you want to avoid throwing away any existing art, three portraits are prime c
 * **`concerned`:** Subtle tension on a stoic man: head pulls back a fraction, inner brows pinch together creating a vertical crease, eyes narrow warily toward the viewer.
 * **`sorrowful`:** Heavy, dignified bow of the head, broad navy coat shoulders slumping slightly downward, eyes shadowed and cast toward the ground.
 
-### Dorian (`composure: 0.15` | Twitchy young man who sleeps badly)
+### Desmond (`composure: 0.15` | Twitchy young man who sleeps badly)
 * **Visual Anchor:** Gaunt, long-necked young man with messy brown curls, heavy dark circles under his eyes, prominent nose, olive-green coat over brown waistcoat; slouching 3/4 right, looking sideways/down.
 * **`neutral` (Existing):** Habitual tired slouch, long neck angled forward, upturned worried brows, hesitant sideways gaze, small flat mouth.
 * **`warm`:** **Visible exhale of relief:** Shoulders drop looser rather than hunched, head lifts slightly toward the viewer, knotted brows smooth out, and a shy, grateful closed-mouth smile softens his tired face.
@@ -72,7 +72,7 @@ If you want to avoid throwing away any existing art, three portraits are prime c
 * **`concerned`:** Smile flattens into a tight line, one brow arches while the other furrows in practical trouble, head tilts slightly as if sizing up a storm coming in off the water.
 * **`sorrowful`:** Brightness drains from her posture: shoulders soften downward in the yellow jacket, chin dips, brows lift gently at the inner corners over quiet, sympathetic downcast eyes.
 
-### Fenwick (`composure: 0.40` | Jovial storyteller / tavern raconteur)
+### Finnegan (`composure: 0.40` | Jovial storyteller / tavern raconteur)
 * **Visual Anchor:** Rotund, rosy-cheeked older man, bald crown with fluffy white side-hair, thick white beard and upturned handlebar mustache, teal waistcoat and knotted kerchief over rolled cream sleeves; 3/4 right, beaming upward.
 * **`neutral` (Existing):** Chest puffed slightly with hands behind back, rosy nose, twinkling upward-right gaze, cheerful smile lifting the tips of his white mustache.
 * **`warm`:** Leans conspiratorially forward and turns his twinkling eyes straight at the viewer; broad, booming grin under the mustache, brows raised high in delight.
@@ -90,7 +90,7 @@ If you want to avoid throwing away any existing art, three portraits are prime c
 * **`concerned`:** *(Existing sprite fits right here, or push slightly inward):* Shoulders hunched tight inside the red cloak, inner brows pitched sharply upward with forehead creases, wide wary eyes, tense downturned mouth.
 * **`sorrowful`:** Head bows so wild grey curls frame her face, shoulders rounded inward, fierce eyes suddenly sunken, damp, and turned down away from the viewer.
 
-### Hollis (`composure: 0.80` | Old scholar who weighs every word)
+### Howell (`composure: 0.80` | Old scholar who weighs every word)
 * **Visual Anchor:** Elderly thin man with swept-back silver hair, prominent aquiline nose, round wire spectacles, grey mustache and pointed goatee, lavender/purple cravat, dark coat and brown vest with gold watch chain; 3/4 left profile.
 * **`neutral` (Existing):** Upright scholarly 3/4 left profile, calm eyes behind round spectacles, relaxed brow, neutral mouth under his grey mustache.
 * **`warm`:** Turns his head a touch closer to the viewer with a gentle nod-like tilt; brows relax upward, eyes crinkle warmly behind the spectacles, and his mustache lifts in a mild, pleased smile.
@@ -98,7 +98,7 @@ If you want to avoid throwing away any existing art, three portraits are prime c
 * **`concerned`:** Pulls his head back a fraction, deep vertical furrow between his silver brows, eyes narrowed intently behind the lenses as an inconsistency troubles him.
 * **`sorrowful`:** Noticeable weight in his narrow shoulders, head bowed downward, eyes lowered beneath heavy lids behind his glasses, mouth grave and weary.
 
-### Isolde (`composure: 0.25` | Soft-spoken peacemaker, easily frightened)
+### Isobel (`composure: 0.25` | Soft-spoken peacemaker, easily frightened)
 * **Visual Anchor:** Young woman with straight brown bangs and a thick side-braid over her left shoulder, ruffled cream collar under an apricot-orange leaf-patterned shawl; 3/4 left turn, shy downcast gaze.
 * **`neutral` (Existing):** Modest, gentle stance wrapped in her orange shawl, head dipped slightly left, soft upturned brows, wide earnest eyes looking shyly aside.
 * **`warm`:** Lifts her chin and turns her big dark eyes directly toward the viewer; brow tension melts away, shoulders relax, and a soft, radiant, relieved smile warms her face.
@@ -132,7 +132,7 @@ If you want to avoid throwing away any existing art, three portraits are prime c
 * **`concerned`:** Mouth presses thin and flat, brows pinch sharply at the bridge of her nose, slight tense shift in her shoulders as she weighs a bad development on the board.
 * **`sorrowful`:** Stoic, heavy responsibility: chin lowers slightly, gaze drops away from the viewer, face quiet and weathered with tired, unshowy gravity.
 
-### Merrin (`composure: 0.15` | Comedic-theatrical catastrophist)
+### Merritt (`composure: 0.15` | Comedic-theatrical catastrophist)
 * **Visual Anchor:** Slender, expressive young dandy with tousled chin-length dark hair, rust-red coat, brown waistcoat, loose cream cravat, hands in pockets; front-facing torso with a jaunty head tilt.
 * **`neutral`:**
   * *If re-slotting existing art to `warm` (Recommended):* Keep the jaunty dandy posture and loose cravat, close the mouth into an alert, slightly dramatic expression with expressive brows—poised to gasp or gossip at a moment's notice.

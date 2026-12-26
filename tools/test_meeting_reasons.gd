@@ -109,10 +109,10 @@ func _test_hollis_gravedigger_vs_odette_archivist() -> void:
 
 	w.workshop_reasons.call(hollis) # attribution is deferred until a reason is first needed
 	var raw_reasons: Array = hollis.workshop_state.get("reasons", {}).get(odette.id, [])
-	_check(not raw_reasons.is_empty(), "Hollis's refresh populates workshop_state.reasons for Odette")
+	_check(not raw_reasons.is_empty(), "Howell's refresh populates workshop_state.reasons for Odette")
 	var items: Array = MindNomination.case_against(w, hollis, odette.id)
 	_check(not items.is_empty() and items[0]["kind"] == "private" and items[0]["entry"] == gd_entry,
-		"case_against surfaces Hollis's private Gravedigger reading against Odette via leave-one-out (%s)" % str(items))
+		"case_against surfaces Howell's private Gravedigger reading against Odette via leave-one-out (%s)" % str(items))
 	var rs: Dictionary = Mind.reason_status(w, hollis, odette.id)
 	_check(Mind.citable_reason(w, hollis, odette.id, "town") == "" and rs["strength"] >= 0.5,
 		"unshared Gravedigger contradiction stays private with reveal-worthy strength")
@@ -122,7 +122,7 @@ func _test_hollis_gravedigger_vs_odette_archivist() -> void:
 	hollis.claimed_role = "gravedigger"
 	gd_entry["shared"] = true
 	_check(Mind.reason_status(w, hollis, odette.id)["kind"] == "public" and Mind.citable_reason(w, hollis, odette.id, "town") != "",
-		"sharing Hollis's reading upgrades the contradiction reason to public")
+		"sharing Howell's reading upgrades the contradiction reason to public")
 
 
 ## The Default script without the Changeling. Since #804 the Changeling is dealt in normal games,
@@ -247,9 +247,9 @@ func _test_vigil_vs_nightwatch_joint_contradiction() -> void:
 	# A vigil sees residents leaving the block (Nov 17): a vigil on Isolde's own block saw only
 	# Agnes (a neighbour) leave, yet Isolde says she walked out to watch the Market.
 	agnes.home_block = isolde.home_block
-	var c_vig: int = GameBoard.add_card(g, {"kind": "sighting", "source": "player", "subject": [agnes.id], "vigil": true, "day": 2, "phase": C.NIGHT, "block": isolde.home_block, "text": "Night 2 vigil on Isolde's block: saw only Agnes."})
+	var c_vig: int = GameBoard.add_card(g, {"kind": "sighting", "source": "player", "subject": [agnes.id], "vigil": true, "day": 2, "phase": C.NIGHT, "block": isolde.home_block, "text": "Night 2 vigil on Isobel's block: saw only Agnes."})
 	var c_clm: int = GameBoard.add_card(g, {"kind": "claim", "source": agnes.id, "subject": [agnes.id], "role": "medium", "day": 2, "phase": C.EVENING, "text": "Agnes claims Medium."})
-	var c_nw: int = GameBoard.add_card(g, {"kind": "info", "source": isolde.id, "subject": [hollis.id], "role": "nightwatch", "day": 2, "phase": C.NIGHT, "data": {"block": "market", "seen": [hollis.id]}, "text": "Isolde (Night Watch): watched Market, saw Hollis."})
+	var c_nw: int = GameBoard.add_card(g, {"kind": "info", "source": isolde.id, "subject": [hollis.id], "role": "nightwatch", "day": 2, "phase": C.NIGHT, "data": {"block": "market", "seen": [hollis.id]}, "text": "Isobel (Night Watch): watched Market, saw Howell."})
 	var id_vig: String = Live.Evidence.normalize_card(g.board[c_vig - 1]).id
 	var id_clm: String = Live.Evidence.normalize_card(g.board[c_clm - 1]).id
 	var id_nw: String = Live.Evidence.normalize_card(g.board[c_nw - 1]).id
@@ -260,7 +260,7 @@ func _test_vigil_vs_nightwatch_joint_contradiction() -> void:
 		"conclusion": {"type": "evil", "target": isolde.id, "at": "Original alignment"},
 		"reasons": {agnes.id + ":2": "gift"}, "citations": {agnes.id + ":2": id_clm},
 		"answers": {}, "positions": {}, "disputes": [], "reading_challenges": {}, "faults": {}, "derived": [], "conflict_scope": [], "temporal_positions": [],
-		"argument_root": "p:1", "arguments": [{"id": "p:1", "label": "Isolde is evil", "parents": [], "without": {}, "case": {
+		"argument_root": "p:1", "arguments": [{"id": "p:1", "label": "Isobel is evil", "parents": [], "without": {}, "case": {
 			"id": "case-vigil-nw", "version": 1, "cards": cards,
 			"lines": [{"id": "direct", "label": "Direct", "relation": "supports", "cards": cards, "answers": {}, "positions": {}}],
 			"conclusion": {"type": "evil", "target": isolde.id, "at": "Original alignment"},

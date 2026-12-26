@@ -60,7 +60,7 @@ func _tics() -> void:
 	Dialogue.begin_scope(dorian)
 	var lines = ["Sorry, I can't say.", "I'd rather not, sorry.", "Um, sorry, that's not for me to say."]
 	var out = lines.map(func(l): return Dialogue.apply_tics("dorian", l, dorian))
-	check(out == lines, "Dorian's 'sorry' is his tic and is never capped")
+	check(out == lines, "Desmond's 'sorry' is his tic and is never capped")
 	check(Dialogue.apply_tics("unvoiced", "truly truly truly", {}) == "truly truly truly", "unvoiced speakers are untouched")
 
 func _decision_cues() -> void:

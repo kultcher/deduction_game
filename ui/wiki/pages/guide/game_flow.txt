@@ -2,7 +2,7 @@ A case unfolds over the course of multiple days and nights. As the Demonologist,
 
 # Night 0
 
-However, there is a special setup phase that happens on the night before the Demonologist arrives in Hollowmere. Characters in the game refer to this as “The night before you/The Demonologist arrived,” but it is also referred to as Night 0 as shorthand.
+However, there is a special setup phase that happens on the night before the Demonologist arrives in Vesper’s Cross. Characters in the game refer to this as “The night before you/The Demonologist arrived,” but it is also referred to as Night 0 as shorthand.
 
 Some Roles’ abilities begin working on Night 0, including all of the characters who have an ability that says “starts knowing.” Importantly, if the **[Poisoner](role:poisoner)** Minion is in play, it acts on Night 0, meaning it can [Poison](guide:poisoned) even one-time-only “starts knowing” Roles. The Demon doesn’t kill on Night 0. The exception is the [Breathstealer](role:breathstealer), whose first victim is marked on Night 0, loses their voice on Day 1, and dies on Night 1.
 

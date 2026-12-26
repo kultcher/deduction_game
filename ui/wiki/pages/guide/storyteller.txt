@@ -1,13 +1,13 @@
 For many abilities that generate semi-random information, what is generated can have a big impact on how the game plays out. The Storyteller is a silent adjudicator who determines what happens in these situations.
 
-**Example: **The [Marked](secret:marked) Burden causes a Good character to sometimes read as Evil, or as a specific Minion or Demon. At the start of the game, the [Archivist](role:archivist) learns that one of two characters is a specific Minion. Imagine a game where Agnes is the real Archivist, Bartholomew is a Good character who is Marked, Constance is the Evil Poisoner, and Dorian is another normal Good character.
+**Example: **The [Marked](secret:marked) Burden causes a Good character to sometimes read as Evil, or as a specific Minion or Demon. At the start of the game, the [Archivist](role:archivist) learns that one of two characters is a specific Minion. Imagine a game where Agnes is the real Archivist, Bartholomew is a Good character who is Marked, Constance is the Evil Poisoner, and Desmond is another normal Good character.
 
 The Storyteller may choose any of the following to reveal to Agnes the Archivist:
-- One of Constance and Dorian is the Poisoner (real Minion and Good character)
+- One of Constance and Desmond is the Poisoner (real Minion and Good character)
 - One of Constance and Bartholomew is the Poisoner (real Minion and Marked Good character)
 - One of Constance and Bartholomew is the [Scion](role:scion) (real Minion and Marked Good character registering as a not-in-play Minion)
-- One of Bartholomew and Dorian is the Poisoner (Good character and Marked Good character registering as an in-play Minion)
-- One of Bartholomew and Dorian is the [Revenant](role:revenant) (Good character and Marked Good character registering as a not-in-play Minion)
+- One of Bartholomew and Desmond is the Poisoner (Good character and Marked Good character registering as an in-play Minion)
+- One of Bartholomew and Desmond is the [Revenant](role:revenant) (Good character and Marked Good character registering as a not-in-play Minion)
 
 (In theory, the Storyteller could show two real Minions or a real Minion and the Demon, but those are extremely unlikely.)
 

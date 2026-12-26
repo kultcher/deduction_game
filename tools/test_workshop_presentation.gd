@@ -239,7 +239,7 @@ func _intermediate() -> void:
 		# Partial is the honest ceiling here (Oct 30): the count says three of the four are
 		# evil and one is the Marked, and Hollis is the Marked unless Merrin's rumour holds.
 		check(not accepted.is_empty() and accepted[0].stance in ["accept", "partial"] and n.workshop_state.get("requested", {}).get("hollis", 0.0) >= 0.3, "the listener can take up an intermediate alignment claim")
-		check("Hollis" in result.dialogue.special and (result.dialogue.stance != "accept" or "does not by itself settle Constance" in result.dialogue.special), "the reply acknowledges Hollis while retaining uncertainty about Constance")
+		check("Howell" in result.dialogue.special and (result.dialogue.stance != "accept" or "does not by itself settle Constance" in result.dialogue.special), "the reply acknowledges Howell while retaining uncertainty about Constance")
 		check(n.workshop_state.requested.get("hollis", 0.0) > 0, "the acknowledged collateral claim has an actual shared belief effect")
 		check(Mind.citable_reason(g.w, n, "hollis", "player") != "" and Mind.citable_reason(g.w, n, "hollis", "town") == "", "joint reasons from a private presentation are citable to that audience only")
 		started = Time.get_ticks_msec()

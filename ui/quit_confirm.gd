@@ -9,7 +9,7 @@ static func message(in_case: bool, kind: String = "quit") -> String:
 		return "Return to the main menu? This case isn't saved."   # DRAFT (Michael, Dec 6)
 	if kind == "tutorial":
 		return "Start the tutorial? This case isn't saved."   # Michael, Dec 21
-	return "Leave Hollowmere? This case isn't saved." if in_case else "Quit No Saints at Sundown?"
+	return "Leave Vesper's Cross? This case isn't saved." if in_case else "Quit No Saints at Sundown?"
 
 ## Opens the question over `host`. Asking again while it's open does nothing. `kind` is "quit"
 ## (the game closes); with "main_menu" (back to the title screen) or "tutorial" (it starts

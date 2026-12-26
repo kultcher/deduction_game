@@ -51,7 +51,7 @@ func _run() -> void:
 	g.detailed_logging = false
 	g.new_case(42, 10)
 	for n in g.w.npcs:
-		_check(MapMourning.DOORS.has(String(n.name).to_lower()), "%s's door is placed" % n.name)
+		_check(MapMourning.DOORS.has(n.id), "%s's door is placed" % n.name)
 	var mv := MapView.new()
 	mv.size = Vector2(1000, 700)
 	root.add_child(mv)

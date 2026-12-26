@@ -261,7 +261,7 @@ static func card_size(serif_size: float) -> int:
 ## The headline face's size for a serif size: a line runs about as wide as the serif's would,
 ## so a title keeps its place in the layout.
 static func headline_size(serif_size: float) -> int:
-	var sample: String = "Case Board Hollowmere"
+	var sample: String = "Case Board Vesper's Cross"
 	var got: float = headline_font().get_string_size(sample, HORIZONTAL_ALIGNMENT_LEFT, -1, 100).x
 	var want: float = serif().get_string_size(sample, HORIZONTAL_ALIGNMENT_LEFT, -1, 100).x
 	return int(round(serif_size * want / got)) if got > 0.0 else int(serif_size)

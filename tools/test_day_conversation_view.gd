@@ -180,11 +180,11 @@ func _run() -> void:
 	_check(GameScript.render(g.events.slice(mark_from)) == "%s: \"My love for them is Unrequited.\"" % n.name, "and the log adds no tag beside it")
 	view.begin(n.id, n.name)
 	# Curated cues follow spoken delivery, including through the real event boundary.
-	var speaker_data = {"id": "isolde", "name": "Isolde"}
+	var speaker_data = {"id": "isolde", "name": "Isobel"}
 	var fearful: Dictionary = Mind.say_voiced(speaker_data, "fear_gift_refusal", "fallback")
-	var practical: Dictionary = Mind.say_voiced({"id": "hollis", "name": "Hollis"}, "fear_gift_refusal", "fallback")
+	var practical: Dictionary = Mind.say_voiced({"id": "hollis", "name": "Howell"}, "fear_gift_refusal", "fallback")
 	_check(fearful.get("expression") == "concerned", "line 90")
-	var same_words_other_alignment: Dictionary = Mind.say_voiced({"id": "isolde", "name": "Isolde", "alignment": "evil"}, "fear_gift_refusal", "fallback")
+	var same_words_other_alignment: Dictionary = Mind.say_voiced({"id": "isolde", "name": "Isobel", "alignment": "evil"}, "fear_gift_refusal", "fallback")
 	_check(same_words_other_alignment.text == fearful.text and same_words_other_alignment.expression == fearful.expression, "line 92")
 	_check(not practical.has("expression"), "line 93")
 	_check(not Mind.say_voiced(speaker_data, "request_confidence", "fallback").has("expression"), "line 94")
@@ -192,7 +192,7 @@ func _run() -> void:
 	g.events.clear()
 	g._line(fearful)
 	_check(g.events.size() == 1 and g.events[0].get("expression") == "concerned", "line 98")
-	view.begin("isolde", "Isolde")
+	view.begin("isolde", "Isobel")
 	view.consume(g.events)
 	# Her puppet, or her neutral portrait without one; expression cues leave either alone.
 	var isolde: Texture2D = view.portrait.texture

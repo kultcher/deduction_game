@@ -28,13 +28,13 @@ func _run() -> void:
 	var heard_by = listener.duplicate(true)
 	var first = Jury.evaluate(view, c, heard_by)
 	print("Reading effects: " + str(_effects(first)))
-	check(first.effects.hollis.applied > 0 and first.effects.lian.applied > 0, "Hollis and unclaimed Lian become more suspicious under a Constance headline")
-	check(first.effects.hollis.applied > first.effects.constance.applied and Solver.analyze(view, Solver.Graph.compile_case(view, c), {}, false).compatible == 2, "established Hollis implication is stronger than the unresolved Constance accusation")
+	check(first.effects.hollis.applied > 0 and first.effects.lian.applied > 0, "Howell and unclaimed Lian become more suspicious under a Constance headline")
+	check(first.effects.hollis.applied > first.effects.constance.applied and Solver.analyze(view, Solver.Graph.compile_case(view, c), {}, false).compatible == 2, "established Howell implication is stronger than the unresolved Constance accusation")
 	var h = _claim(first, hollis)
 	var main = _claim(first, root)
-	check(h.status == "entailed_in_attention" and main.status == "rival_found", "intermediate Hollis implication and unresolved parent are assessed separately")
-	check(first.response.contains("Hollis") and first.response.contains("does not by itself settle"), "spoken response distinguishes Hollis's implication from Constance's uncertainty")
-	check(h.links.size() == 1 and h.links[0].alternative_remains, "Hollis-to-Constance connection exposes the surviving alternative")
+	check(h.status == "entailed_in_attention" and main.status == "rival_found", "intermediate Howell implication and unresolved parent are assessed separately")
+	check(first.response.contains("Howell") and first.response.contains("does not by itself settle"), "spoken response distinguishes Howell's implication from Constance's uncertainty")
+	check(h.links.size() == 1 and h.links[0].alternative_remains, "Howell-to-Constance connection exposes the surviving alternative")
 	check(first.effects[listener.id].applied == 0, "collateral effects cannot override private good alignment")
 	check(first.effects.bart.requested < 0, "credible readings can also exonerate their source")
 	var already_known = Solver.empty_case()
@@ -54,7 +54,7 @@ func _run() -> void:
 	check(_effects(first) == _effects(direct), "an intermediate wrapper changes explanations, not the effect of identical original evidence")
 	board.connect_cards("e:rumor", root)
 	var shared = Jury.evaluate(view, board.compile(root), listener.duplicate(true))
-	check(_effects(shared) == _effects(first), "Merrin cited directly and through Hollis still contributes once")
+	check(_effects(shared) == _effects(first), "Merritt cited directly and through Howell still contributes once")
 	var duplicate = board.add_premise("hollis", "evil", Vector2.ZERO)
 	for id in ["survey", "rumor", "dowse"]:
 		board.connect_cards("e:" + id, duplicate)
@@ -96,7 +96,7 @@ func _run() -> void:
 	var complete = Jury.evaluate(view, combined.compile(combined.selected), listener.duplicate(true))
 	var suspicious: String = combined.nodes.keys().filter(func(id): return combined.nodes[id].kind == "premise" and combined.nodes[id].conclusion.get("type") == "suspicious")[0]
 	check(_claim(complete, suspicious).note.contains("circumstantial") and complete.effects.constance.applied > first.effects.constance.applied, "contradiction through a suspiciousness claim strengthens Constance's case")
-	check(complete.effects.hollis.applied > 0 and Solver.analyze(view, Solver.Graph.compile_case(view, combined.compile(combined.selected)), {}, false).compatible == 2, "converging alibi branch preserves Hollis's effect and both Constance/Nisha worlds")
+	check(complete.effects.hollis.applied > 0 and Solver.analyze(view, Solver.Graph.compile_case(view, combined.compile(combined.selected)), {}, false).compatible == 2, "converging alibi branch preserves Howell's effect and both Constance/Nisha worlds")
 	var ce: Dictionary = complete.effects.constance
 	# Since Oct 30 the step scales by trust in the sources, and Confidence only resists moves
 	# against a standing hunch (this fixture listener has none, so it doesn't apply).
@@ -110,7 +110,7 @@ func _run() -> void:
 	bare_h.erase("arguments")
 	bare_h.erase("argument_root")
 	bare_h.conclusion.target = "hollis"
-	check(_effects(Jury.evaluate(view, bare_h, listener.duplicate(true))) == _effects(first), "changing the headline does not create a second award for already implicated Hollis")
+	check(_effects(Jury.evaluate(view, bare_h, listener.duplicate(true))) == _effects(first), "changing the headline does not create a second award for already implicated Howell")
 	var removed = Solver.empty_case()
 	var withdrawn = Jury.evaluate(view, removed, heard_by)
 	check(heard_by.suspicion == listener.suspicion and withdrawn.effects.hollis.delta < 0, "removing the case retracts the ENTIRE vector, including untargeted characters")

@@ -26,11 +26,11 @@ func _initialize() -> void:
 
 
 func _run() -> void:
-	var view: Dictionary = {"people": [{"id": "hollis", "name": "Hollis"}, {"id": "fenwick", "name": "Fenwick"}, {"id": "nisha", "name": "Nisha"}]}
+	var view: Dictionary = {"people": [{"id": "hollis", "name": "Howell"}, {"id": "fenwick", "name": "Finnegan"}, {"id": "nisha", "name": "Nisha"}]}
 	var reading: Dictionary = {"id": "r1", "kind": "report", "source": "hollis", "role": "confessor", "data": {"good": true, "target": "fenwick"}}
-	_check(RA._reading_gist(view, reading, "nisha", "hollis") == "cleared Fenwick", "a Confessor reading that cleared someone else says so")
+	_check(RA._reading_gist(view, reading, "nisha", "hollis") == "cleared Finnegan", "a Confessor reading that cleared someone else says so")
 	reading.data.good = false
-	_check(RA._reading_gist(view, reading, "nisha", "hollis") == "named Fenwick as evil", "and one that condemned them")
+	_check(RA._reading_gist(view, reading, "nisha", "hollis") == "named Finnegan as evil", "and one that condemned them")
 	reading.data.target = "nisha"
 	_check(RA._reading_gist(view, reading, "nisha", "hollis") == "", "a reading about the accused keeps the plain wording")
 	print("%d checks, %d failed" % [_checks, _fails])

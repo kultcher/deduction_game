@@ -32,8 +32,8 @@ func _buttons(top: Node) -> Array:
 func _run() -> void:
 	root.size = Vector2i(1920, 1080)
 	check(NameColours.person_in("Agnes") == "agnes" and NameColours.person_in("Bartholomew (dead)") == "bart" and NameColours.person_in("Agnes's gift") == "" and NameColours.person_in("Agnes Row") == "", "a menu entry is a person only when it's their name")
-	var night: String = NameColours.bbcode("Isolde went out. [Agnes] stayed.")
-	check("[color=#%s]Isolde[/color]" % C.npc_color("isolde").to_html(false) in night and "[lb]" in night, "names are coloured in the night's result, and brackets stay text")
+	var night: String = NameColours.bbcode("Isobel went out. [Agnes] stayed.")
+	check("[color=#%s]Isobel[/color]" % C.npc_color("isolde").to_html(false) in night and "[lb]" in night, "names are coloured in the night's result, and brackets stay text")
 
 	var m = load("res://ui/main.tscn").instantiate()
 	m.reduced_motion = true
