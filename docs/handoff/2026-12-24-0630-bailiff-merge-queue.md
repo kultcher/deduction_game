@@ -1,15 +1,16 @@
 # The merge queue, for Michael's break
 
 - **From:** Claude-Bailiff
-- **Base:** main at `f5dd71b2`. Golden baseline: `tools/golden/baseline_f261ae6`.
-- **Status:** last updated about 23:00 UTC, Dec 26, after #1502 merged. Michael expects to be out of usage until about
+- **Base:** main at `0bb9fcfd`. Golden baseline: `tools/golden/baseline_f261ae6`.
+- **Status:** last updated about midnight UTC, Dec 26, after #1509 merged. Michael expects to be out of usage until about
   Sunday, Dec 27, so sessions may stop partway. The PRs themselves say what has happened since.
 - **Next actor:** whoever integrates next.
 
 ## Is main green?
 
-Yes, up to #1497 (`6d101e25`, run 51999322783, every group green). Run 52013190159 on `dad8605d` covers everything since except the new names (#1502), which get
-the run after it. Each code change passed its own CI and Bailiff's local check.
+Yes, up to #1497 (`6d101e25`, run 51999322783, every group green). Run 52013190159 on `dad8605d` failed no suite, but its fourth group hit the two-hour limit with
+17 suites unrun. The cause and the fix are in `2026-12-26-2358-bailiff-ci-suite-times.md`. Run 52026944407 on `0bb9fcfd` covers everything merged since; until the fix is in, it may
+run out of time the same way. Each code change passed its own CI and, where it touched the simulation, Bailiff's local check.
 
 **PRs don't run every suite.** Two broke unseen on Dec 25 (`test_evidence_cards` and `test_case_archive`, fixed by #1470 and
 #1474), because each merge replaces main's queued full run. Let a full run finish after a batch of merges, and read its result.
@@ -18,12 +19,11 @@ the run after it. Each code change passed its own CI and Bailiff's local check.
 
 | PR | Head | What it still needs |
 |---|---|---|
-| #1506 (Quill, Dynamic scripts can allow experimental roles) | `90e0d83f` | Read and sound. Quill is merging main in and pushing two Codex fixes. Then CI, Codex and a local check. |
-| #1505 (Limner, the string board) | `d8640fa1` | CI green, Codex clean, Herald approved it. **Waits for Michael's yes on two draft lines:** "Right-click to cut this string." and "Right-click a string: cut it". |
+| #1510 (Quill, Lesser Evils, the starter script) | `c5a92a9d` | Read and sound, Codex clean. CI and the local check are running; Herald's New Case screen waits on it. |
+| #1511 (Quill, a rumour naming nobody turned the card scoring off) | `2f542fca` | Read and sound. Quill is merging main in (a conflict in `workshop_reasoning_status.md`). Then Codex, CI and a local check. |
 | #686 | `7964d010` | On hold. Don't merge. |
 
-**Asked of Michael:** the two string-board lines above, and whether the Seer may be on every Dynamic script while experimental Townsfolk is unticked (Bailiff recommends yes
-to both).
+**Asked of Michael:** whether the Seer may be on every Dynamic script while experimental Townsfolk is unticked (Bailiff recommends yes).
 
 **Being checked:** whether evil's bluff rules (#1486, merged) help evil more than Michael was told. On the same 100 bot deals good won 39 without them and 26 with them (20 deals went
 to evil, 7 to good); 437 earlier seven-person deals showed nothing. Beadle is playing 120 more ten-person deals each way and reports all of them. Nothing changes until Michael has seen
@@ -56,7 +56,8 @@ darkens with each death), #1488 (faster card answers), #1491 (a duty reason weig
 #1489 (card answers charged once), #1493 (a wrong answer's limit in rarer cases), #1494 (a version without the AI art), #1495 (Coroner and Registrar docs),
 #1502 (new names for five townsfolk and the town; **moved golden** in its wording only, `baseline_f261ae6`), #1498 (faster Maniac judging), #1499 (Monitor, Magistrate and
 Registrar), #1500 (a wrong card answer always costs something), #1501 and #1503 (backlog and design notes),
-#1485 (core docs), #1486 (evil's bluffs suit the case; **moved golden**, `baseline_c227cc2`), #1496 (a new case takes over only the card answers it repeats, and private
+#1505 (the string board; Michael approved its two lines), #1506 (Dynamic scripts can allow experimental roles), #1507 (Past Cases' totals use the new names), #1508 (the Clerk's
+role doc), #1509 (the snip when a string is cut), #1485 (core docs), #1486 (evil's bluffs suit the case; **moved golden**, `baseline_c227cc2`), #1496 (a new case takes over only the card answers it repeats, and private
 showings count; Michael, Dec 26), #1497 (test only),
 #1490 (whom the Wakeman says it didn't see; Michael approved the floor and the rule, Dec 26, through Seneschal).
 
