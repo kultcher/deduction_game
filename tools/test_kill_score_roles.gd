@@ -2,7 +2,7 @@
 ## info gifts 3.0, the Lamplighter and Psychologist 2.0, a claimed Warden 3.0, a Sexton
 ## 2.0 while its bell is unrung; one shared +1.0 for the identifiers (Seer, Augur, Dowser,
 ## Confessor); the Registrar's own +0.75; spent one-shots (the Chronicler after night 3,
-## the Coroner once its person is dead) and first-night gifts after the first night score 0.
+## the Coroner once the town has heard its list) and first-night gifts after the first night score 0.
 extends SceneTree
 const Game = preload("res://game/game.gd")
 const Evil = preload("res://sim/evil.gd")
@@ -83,7 +83,9 @@ func _coroner_spent() -> void:
 	n.coroner_resolved = false
 	_check(is_equal_approx(_claim_score(g.w, n), 3.0), "the Coroner scores 3.0 while its person lives")
 	t.alive = false
-	_check(is_zero_approx(_claim_score(g.w, n)), "the Coroner scores nothing once its person is dead")
+	_check(is_equal_approx(_claim_score(g.w, n), 3.0), "and still once they're dead, until it shares its list (Michael, Dec 26)")
+	n.info_log = [{"role": "coroner", "day": 1, "phase": 0, "data": {"target": t.id, "chosen": 1, "align": "good", "roles": []}, "text": "test", "shared": true, "true": true}]
+	_check(is_zero_approx(_claim_score(g.w, n)), "the Coroner scores nothing once the town has heard its list")
 
 func _unclaimed() -> void:
 	var g = _game()
