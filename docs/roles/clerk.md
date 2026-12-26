@@ -1,11 +1,11 @@
 # Clerk
 
-**Status:** draft for Michael (Dec 26, 2026). Not checked by the leads yet. Written by Claude-Vicar.
+**Status:** Michael's comments are in (Dec 26, 2026). Not checked by the leads yet. Written by Claude-Vicar.
 
 - **Part 1 is how it should work:** Michael's rulings, dated. How people should *read* a Clerk was never written up, so the sections marked
   *(proposed)* are mine, following the Seer, the Surveyor and the Registrar.
 - **Part 2 is how it works today,** read from the code at `fde9333d` (Dec 26). I read the code; I didn't run any games.
-- **Part 3 is where the two differ,** with my questions.
+- **Part 3 is where the two differ.**
 
 The rules every role shares are in [general_rules.md](general_rules.md).
 
@@ -58,11 +58,12 @@ A is well placed to ask B about it quietly.
 
 It doesn't, and the player can't ask it to.
 
-## Hiding and revealing *(proposed)*
+## Hiding and revealing
 
-- **It has little to lose.** Once its reading is out, the Demon has no reason to come for it. So it's likely to reveal on day 1.
-- **The pair has something to lose.** Telling the town gives the Demon two leads on a role it may want dead. The Clerk can use the reading
-  privately instead, and that matters most when the role is one that hides. See question 2.
+- **It has little to lose.** Once its reading is out, the Demon has no reason to come for it. So it's likely to reveal on day 1 *(proposed)*.
+- **The pair has something to lose.** Telling the town gives the Demon two leads on a role it may want dead.
+- **So a cautious or sharp Clerk holds back in public when the role named is one that hides,** such as the Warden, and speaks to the pair first. A careless one
+  blurts it out, which is a fair way for the Demon to gain (Dec 26).
 
 ## With other readings *(proposed)*
 
@@ -82,7 +83,7 @@ It doesn't, and the player can't ask it to.
 
 ## When it's poisoned or Delusional
 
-- **Neither person holds the role named.**
+- **Neither person holds the role named.** A broken Clerk is always wrong (Dec 26), unlike the yes-or-no gifts, which are wrong three times in four.
 - **Leaning evil, it backs a bluff:** it names an evil person with the role they're planning to claim, beside someone who doesn't hold it.
 - **It never clears evil's Demon frame** (Dec 12), unless nobody else is left to name.
 
@@ -92,6 +93,8 @@ What the Storyteller chooses, and why, is in [storyteller.md](../design/storytel
 
 - **A bluffer usually covers for a teammate,** naming them with their bluff.
 - **A Scion or Demon sometimes blends in instead,** by confirming a good person who claimed early (Nov 18; kept Dec 18).
+- **The Demon uses a Clerk's pair as a lead** (Dec 26). Once it has heard the reading, each of the two who could be a gift it wants dead is worth a bit more to
+  it.
 - **No evil bluff clears the Demon frame** (Dec 12).
 
 ## Good people claiming it falsely
@@ -171,13 +174,14 @@ already out.
 
 # Part 3. Where they differ
 
-**Questions for Michael:**
+*Michael answered all three of the draft's questions on Dec 26.*
 
-| | Question | Today | I'd suggest |
+| | Should | Does today | Who |
 |---|---|---|---|
-| 1 | Should the Demon use a Clerk's pair as a lead? The Storyteller's evil lean counts on it: naming a role the Demon wants dead "gives the Demon two leads". | It doesn't seem to. The lean still slows the pair down, but naming them puts neither in more danger. | Yes. If the Demon has heard the reading, each person who could be a gift it wants dead is worth a bit more to it. |
-| 2 | Should a Clerk hold back in public when the role it names is one that hides, such as the Warden, and speak to the pair first? | No. It claims as readily whatever role it names. | Yes, for a cautious or sharp Clerk. A careless one blurts it out, which is a fair way for the Demon to gain. |
-| 3 | A broken Clerk is always wrong, but a broken Seer, Surveyor or Registrar is wrong three times in four, so that nobody can turn it round. Should the Clerk match? | Always wrong. | Leave it. "Neither of them is the Warden" is far less useful than a "no" turned into a "yes", so there's little to gain by turning it round. |
+| 1 | Once the Demon has heard a Clerk's pair, each of the two who could be a gift it wants dead is worth a bit more to it. | Nothing I found in how it picks a target uses the pair. | Beadle |
+| 2 | A cautious or sharp Clerk holds back in public when the role named is one that hides, and speaks to the pair first. A careless one tells the town. | It claims as readily whatever role it names. | Beadle |
 
-**A small mismatch, no decision needed:** one list in the dialogue code (`MARKED_PING_ROLES`, in `sim/dialogue_presentations.gd`) counts the Clerk among the readings a Marked person can
+*Row 3: a broken Clerk is always wrong. It already is, so nothing changes.*
+
+**One more thing to check, with no decision needed:** one list in the dialogue code (`MARKED_PING_ROLES`, in `sim/dialogue_presentations.gd`) counts the Clerk among the readings a Marked person can
 upset. A Clerk only ever names good roles, so being Marked can't affect it. Herald can confirm whether it ever shows.
