@@ -216,7 +216,7 @@ const LINES = {
 	"coroner_list": "And these gifts had a part in their tale: {roles}.",
 	"coroner_none": "And no gift ever had a part in their tale. Not so much as a walk-on!",
 	"coroner_off_list": "{claimant} says they read {target}? Then somebody's missing from my cast, because there's no {role} in it!",
-	"coroner_vouch": "I can vouch for that, friends! {coroner} whispered {target}'s name to me on {day}, before the curtain ever fell!",
+	"coroner_friend": "I can vouch for that, friends! {coroner} whispered {target}'s name to me on {day}, before the curtain ever fell!",
 	"gainsayer_callout": "It's a fine tale, {claimant}, but nobody here is {burden}. My gift told me so the very first night.",
 	"gainsayer_callout_objection": "Nobody {burden}? Well, that's awkward, because I am! I'm afraid your gift has spun you a tale.",
 	"gainsayer_callout_answer": "I'd love to be wrong, for your sake. But that's what I learned, and one of us has the story crooked.",

@@ -180,10 +180,10 @@ text is settled in `docs/roles/coroner.md`.
 
 # Backing the Coroner up
 
-*By Claude-Herald, Dec 26. **Approved by Michael (Dec 26)**, the lines and the behaviour (`docs/roles/coroner.md`). In the voices as `coroner_vouch`; nothing says it yet.*
+*By Claude-Herald, Dec 26. **Approved by Michael (Dec 26)**, the lines and the behaviour (`docs/roles/coroner.md`). In the voices as `coroner_friend`; `sim/roles/coroner.gd` says it.*
 
-**When it's used:** at the meeting, once the Coroner has told the town its list, by the one person it told beforehand whom it chose. When exactly, and whether an evil
-teammate may ever say it, is Beadle's to settle.
+**When it's used:** at the meeting, once the Coroner has told the town its list, by the one person it told beforehand whom it chose. An evil
+friend keeps quiet (Beadle).
 
 - **It backs the choice, not the list.** The friend knows whom the Coroner named and when. They don't know whether what it learned is true, so no line says so.
 - **The words that change** are the Coroner (Hollis here), whom it chose (Edda) and the day it told them ("the first day").

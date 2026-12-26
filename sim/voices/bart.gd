@@ -197,7 +197,7 @@ const LINES = {
 	"coroner_list": "What was used on them: {roles}.",
 	"coroner_none": "Nothing was ever used on them.",
 	"coroner_off_list": "{claimant} says they read {target}. There's no {role} on my list. Explain that.",
-	"coroner_vouch": "{coroner} told me on {day}. They'd chosen {target}. That's the truth.",
+	"coroner_friend": "{coroner} told me on {day}. They'd chosen {target}. That's the truth.",
 	"gainsayer_callout": "{claimant} says they're {burden}. No one is.",
 	"gainsayer_callout_objection": "I'm {burden}. So you've got it wrong.",
 	"gainsayer_callout_answer": "I know what I learned. One of us is wrong.",

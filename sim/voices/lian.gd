@@ -198,7 +198,7 @@ const LINES = {
 	"coroner_list": "Roles that chose them: {roles}. Check those against the claims.",
 	"coroner_none": "No role ever chose them. Anyone who says they read them has some explaining to do.",
 	"coroner_off_list": "{claimant} claims to have read {target}. There's no {role} on my list. Look into it.",
-	"coroner_vouch": "Confirmed. {coroner} told me on {day} they'd chosen {target}. I'm their witness.",
+	"coroner_friend": "Confirmed. {coroner} told me on {day} they'd chosen {target}. I'm their witness.",
 	"gainsayer_callout": "{claimant} says they're {burden}. No one here is. Settle that first.",
 	"gainsayer_callout_objection": "I'm {burden}. So your reading is wrong. Find out why.",
 	"gainsayer_callout_answer": "Then one of us is wrong. Arguing won't settle which. Check us both.",

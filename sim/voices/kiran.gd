@@ -197,7 +197,7 @@ const LINES = {
 	"coroner_list": "And these are the gifts that were played on them: {roles}.",
 	"coroner_none": "And nobody ever played a gift on them. I found that interesting.",
 	"coroner_off_list": "{claimant} says they read {target}. Curious. I've seen what was played on them, and there was no {role} in it.",
-	"coroner_vouch": "I've seen that card before. {coroner} showed it to me on {day}: they'd chosen {target}.",
+	"coroner_friend": "I've seen that card before. {coroner} showed it to me on {day}: they'd chosen {target}.",
 	"gainsayer_callout": "{claimant} tells us they're {burden}. It's a charming story, but no one here is.",
 	"gainsayer_callout_objection": "No one's {burden}? I'm hurt. I am, you see, and I'd have thought I would know.",
 	"gainsayer_callout_answer": "One of us is mistaken, then. I'd ask you to consider that it might not be me.",

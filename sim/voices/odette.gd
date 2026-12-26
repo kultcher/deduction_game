@@ -197,7 +197,7 @@ const LINES = {
 	"coroner_list": "These are the gifts that were spent on them: {roles}.",
 	"coroner_none": "And nobody ever spent a gift on them. One tries not to take it as a comment.",
 	"coroner_off_list": "{claimant} says they read {target}. My list has no {role} on it. I'm sure there's a perfectly dull explanation.",
-	"coroner_vouch": "{coroner} did choose {target}. They told me on {day}. I do hate to be useful, but there it is.",
+	"coroner_friend": "{coroner} did choose {target}. They told me on {day}. I do hate to be useful, but there it is.",
 	"gainsayer_callout": "{claimant} says they're {burden}. No one here is. I expect they have a story.",
 	"gainsayer_callout_objection": "No one is {burden}, you say. I am, as it happens. I'd have preferred your version.",
 	"gainsayer_callout_answer": "I can only tell you what I learned. One of us is wrong, and saying so louder won't help either of us.",

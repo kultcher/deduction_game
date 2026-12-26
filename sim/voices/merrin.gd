@@ -197,7 +197,7 @@ const LINES = {
 	"coroner_list": "And I saw every gift that fell upon them: {roles}!",
 	"coroner_none": "And no gift ever fell upon them, not a single one!",
 	"coroner_off_list": "{claimant} swears they read {target}, but I saw no {role}'s gift upon them! Something's not right, I tell you!",
-	"coroner_vouch": "I'll swear to it! {coroner} told me on {day} that they'd chosen {target}, as heaven is my witness!",
+	"coroner_friend": "I'll swear to it! {coroner} told me on {day} that they'd chosen {target}, as heaven is my witness!",
 	"gainsayer_callout": "Oh, this is dreadful. {claimant} says they're {burden}, and my gift says no one is. One of us is terribly wrong!",
 	"gainsayer_callout_objection": "No one's {burden}, you say? And here I stand, {burden}!",
 	"gainsayer_callout_answer": "Then something has gone horribly wrong, with my gift or with your story! I know what I learned that first night.",

@@ -197,7 +197,7 @@ const LINES = {
 	"coroner_list": "And I know what was used on them, all of it: {roles}!",
 	"coroner_none": "And nobody ever used a gift on them. Not once!",
 	"coroner_off_list": "{claimant} says they read {target}? Then where's the {role}? There wasn't one on my list!",
-	"coroner_vouch": "It's true! {coroner} told me on {day} that they'd chosen {target}! I've been bursting to say so!",
+	"coroner_friend": "It's true! {coroner} told me on {day} that they'd chosen {target}! I've been bursting to say so!",
 	"gainsayer_callout": "{claimant} says they're {burden}? Can't be. No one is. Learned it the first night.",
 	"gainsayer_callout_objection": "Hang on, I'm {burden}! So that's wrong. Your gift's wrong.",
 	"gainsayer_callout_answer": "Know what I learned. No one's {burden}. So one of us is wrong. Which?",

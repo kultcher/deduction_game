@@ -198,7 +198,7 @@ const LINES = {
 	"coroner_list": "The roles that chose them were these: {roles}.",
 	"coroner_none": "No role ever chose them. That tells us something too.",
 	"coroner_off_list": "{claimant} claims {a_role}'s reading of {target}. No working {role} ever chose {target}. Either the gift was broken, or the claim is.",
-	"coroner_vouch": "I can vouch for part of this. {coroner} told me on {day} that they'd chosen {target}. The name hasn't changed.",
+	"coroner_friend": "I can vouch for part of this. {coroner} told me on {day} that they'd chosen {target}. The name hasn't changed.",
 	"gainsayer_callout": "{claimant} says they're {burden}. I learned that no one is. Either my gift is broken, or {claimant} isn't what they say.",
 	"gainsayer_callout_objection": "I am {burden}. So either your gift is broken, or you're lying. Which is it?",
 	"gainsayer_callout_answer": "Then there are two possibilities: my gift is broken, or you aren't {burden}. I know which I think likelier.",
