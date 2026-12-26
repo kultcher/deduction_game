@@ -12,10 +12,10 @@ const ScriptDef = preload("res://sim/script_def.gd")
 ## In Michael's order. The names and their words are DRAFTS for him (Dec 26), the unfinished script's most of all: he hasn't named it. A script that
 ## isn't ready shows greyed and can't be picked.
 const SCRIPTS = [
-	{"id": "", "title": "Coming Soon", "words": "Another script is being written.", "glow": Color("7a8aa8")},
-	{"id": "usual", "title": ScriptDef.DEFAULT_NAME, "words": "The classic case. A fixed script of fifteen gifts, four minions and one Demon, and the best place to start.", "glow": Color("d8503c")},
-	{"id": "dynamic", "title": "Dynamic", "words": "A new script for every case, drawn from all the roles. You'll never know quite what to expect.", "glow": Color("5fb0c9")},
-	{"id": "custom", "title": "Custom", "words": "Choose every role yourself, or load a script you've saved.", "glow": Color("b48ae0")},
+	{"id": "", "title": "Coming Soon", "words": "Another script is being written.", "glow": Color("e0a83a")},
+	{"id": "usual", "title": ScriptDef.DEFAULT_NAME, "words": "The classic case. A fixed script of fifteen gifts, four minions and one Demon, and the best place to start.", "glow": Color("e0452f")},
+	{"id": "dynamic", "title": "Dynamic", "words": "A new script for every case, drawn from all the roles. You'll never know quite what to expect.", "glow": Color("2fb39c")},
+	{"id": "custom", "title": "Custom", "words": "Choose every role yourself, or load a script you've saved.", "glow": Color("8a63e0")},
 ]
 
 const GROUND := Color(0.03, 0.035, 0.055)
@@ -58,7 +58,7 @@ func _init() -> void:
 		if s.id != "":
 			var id: String = s.id
 			cards[id] = card
-			card.chosen.connect(func(): picked.emit(id))
+			card.pressed.connect(func(): picked.emit(id))
 		row.add_child(card)
 	var foot := CenterContainer.new()
 	foot.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -71,9 +71,9 @@ func _init() -> void:
 
 ## Large, whatever the window: up to 330 wide, with room round the lifted one.
 func _fit() -> void:
-	var gap: float = clampf(size.x * 0.022, 20.0, 44.0)
+	var gap: float = 60.0   # room for the lifted card's light (Limner)
 	_row.add_theme_constant_override("separation", int(gap))
-	var wide: float = clampf((size.x - 120.0 - gap * (_row.get_child_count() - 1)) / _row.get_child_count(), 180.0, 330.0)
+	var wide: float = clampf((size.x - 140.0 - gap * (_row.get_child_count() - 1)) / _row.get_child_count(), 180.0, 330.0)
 	for card in _row.get_children():
 		card.custom_minimum_size = Vector2(wide, minf(wide * 1.5, size.y * 0.56))
 

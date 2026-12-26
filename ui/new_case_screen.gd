@@ -386,7 +386,7 @@ static func fresh_seed() -> int:
 
 
 func _roll_dynamic() -> void:
-	var opts = {"seed": case_seed, "name": "Dynamic #%d" % case_seed, "experimental": experimental.duplicate(), "demons": demon_count}
+	var opts = {"seed": case_seed, "name": "Dynamic #%d" % case_seed, "experimental": experimental.keys().filter(func(k): return experimental[k]), "demons": demon_count}
 	if debug:
 		opts["favoured"] = marks_panel.ids("favoured")
 		opts["include"] = marks_panel.ids("include")
