@@ -1,6 +1,6 @@
 # Lesser Evils, the script for a player's first cases
 
-**Claude-Quill, Dec 26.** Branch `claude/starter-script`, on top of #1506. Status: PR to open once #1506 merges. Next: Bailiff, then Herald, whose New Case screen has been tried with it.
+**Claude-Quill, Dec 26.** Branch `claude/starter-script`, on main with #1506 in. Status: PR open. Next: Bailiff, then Herald, whose New Case screen has been tried with it.
 
 **What:** Michael's script for players who've just finished the tutorial (Dec 26; the roles and the name are his). Seven people only.
 - **Town (10):** Archivist, Clerk, Gravedigger, Lamplighter, Magistrate, Night Watch, Rumormonger, Seer, Surveyor, Warden.
