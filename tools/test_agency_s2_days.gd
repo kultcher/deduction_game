@@ -61,8 +61,8 @@ const Caches = preload("res://workshop/caches.gd")
 
 const NPCS = 10
 const DEALS = 3
-## Deals that fitted, found once with the search below (Dec 24), which takes most of an hour to get this far. Tried first; where play has since changed one, or they no longer cover every day, the search goes on from the start.
-const FOUND = [100014, 100106, 100111]
+## Deals that fitted, found once with the search below (Dec 24; 100105 is the next it reaches since evil's bluffs changed, #1486), which takes most of an hour to get this far. Tried first; where play has since changed one, or they no longer cover every day, the search goes on from the start.
+const FOUND = [100014, 100106, 100105]
 const SEARCH = 120
 const LAST_DAY = 5
 const BADGES = ["strong", "moderate"]
