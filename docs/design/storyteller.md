@@ -256,7 +256,7 @@ Under the [Confessor rework](../archive/design/confessor_rework.md), the Confess
 - A second killer is never added, since that would suggest a Maniac who may not exist.
 - A false role is always one on the script, and never the Coroner.
 
-**The alignment** can be wrong too (Michael, Dec 25). It's never "evil" for someone the Demon killed, or someone the town saw proven good, as for the Gravedigger (Michael, Dec 11). How often it goes wrong for anyone else isn't settled.
+**The alignment** can be wrong too (Michael, Dec 25). It's never "evil" for someone the Demon killed, or someone the town saw proven good, as for the Gravedigger (Michael, Dec 11). One roll covers the whole reading (Michael, Dec 26): three times in four the list is wrong, and about half of those times the alignment as well. Otherwise it's all true. Built in `sim/roles/coroner.gd` (`_go_wrong`), with `test_coroner_lists`.
 
 ## Diviner
 

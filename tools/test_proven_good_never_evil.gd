@@ -1,8 +1,8 @@
 ## One the town saw proven good never reads as evil (Michael, Dec 11; playtest 73881 review of
 ## #896): a hanged Martyr, or a soul a Martyr's save proved good, to a broken Gravedigger, an evil
-## soul bluffing the Gravedigger, or a broken Coroner, under every Storyteller setting. A Martyr
-## who died in someone's place reads as the Martyr: always to an evil bluffer, and to a broken
-## reader all but MARTYR_BROKEN_WRONG of the time. The Demon's victims already never read as evil
+## soul bluffing the Gravedigger, or a broken Coroner (who reads a side, not a role), under every Storyteller setting. A Martyr
+## who died in someone's place reads as the Martyr: always to an evil Gravedigger, and to a broken
+## one all but MARTYR_BROKEN_WRONG of the time. The Demon's victims already never read as evil
 ## to the Coroner (batch 5).
 extends SceneTree
 
@@ -94,22 +94,13 @@ func _init() -> void:
 		for mode in ["off", "neutral", "evil"]:
 			_lean(w, mode)
 			var bad_ex: int = 0
-			var ex_martyr: int = 0
 			for i in DRAWS:
 				reader.coroner_target = hanged.id
 				reader.coroner_resolved = false
 				EX.run_morning_gift(w, reader)
-				var r: String = str(reader.info_log.pop_back().data.get("role", ""))
-				if r in evil_roles:
+				if str(reader.info_log.pop_back().data.align) != "good":
 					bad_ex += 1
-				if r == "martyr":
-					ex_martyr += 1
-			_check(bad_ex == 0, "%s, %s: a broken Coroner never names an evil role (%d of %d)" % [c[0], mode, bad_ex, DRAWS])
-			if c[1] == "martyr":
-				if mode == "evil":
-					_check(ex_martyr == DRAWS, "%s, leaning evil: a broken Coroner always names the Martyr (%d of %d)" % [c[0], ex_martyr, DRAWS])
-				else:
-					_check(ex_martyr > DRAWS * 0.8 and ex_martyr < DRAWS, "%s, %s: a broken Coroner names the Martyr most of the time, not always (%d of %d)" % [c[0], mode, ex_martyr, DRAWS])
+			_check(bad_ex == 0, "%s, %s: a broken Coroner never reads them as evil (%d of %d)" % [c[0], mode, bad_ex, DRAWS])
 		reader.poisoned = false
 		reader.role = saved_role
 

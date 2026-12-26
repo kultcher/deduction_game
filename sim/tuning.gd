@@ -188,6 +188,10 @@ class Storyteller:
 	const PHANTOM_CHANGELING_NEUTRAL_SHARE = 0.1
 	## The same for a broken Augur's level (Michael, Dec 6: it mirrors the Seer).
 	const AUGUR_BROKEN_WRONG = 0.75
+	## A broken Coroner's reading (Michael, Dec 26): how often its list is wrong, and how often a wrong list has their side wrong as well ("about
+	## half"). One roll for both, so one time in four it's all true.
+	const CORONER_BROKEN_WRONG = 0.75
+	const CORONER_BROKEN_SIDE = 0.5
 	## The Storyteller names the Revenant as an Archivist's Minion this much as often as any other
 	## Minion, whatever the lean: named, it's rarely voted on and its curse never fires (Michael,
 	## Dec 7).
