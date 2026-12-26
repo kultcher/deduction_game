@@ -197,6 +197,7 @@ const LINES = {
 	"coroner_list": "Here's what had a hand on them: {roles}.",
 	"coroner_none": "And no gift ever had a hand on them.",
 	"coroner_off_list": "{claimant} says they read {target}, but there was no {role}'s hand on them that I could find. Somebody had better sort that out.",
+	"coroner_vouch": "{coroner} told me on {day} that they'd chosen {target}. I'd have kept it under my hat, but you ought to know.",
 	"gainsayer_callout": "{claimant} says they're {burden}. My gift says no one is. Somebody's got it muddled.",
 	"gainsayer_callout_objection": "I'm {burden}, and I ought to know. Your gift's got hold of the wrong end of the stick.",
 	"gainsayer_callout_answer": "It's what I learned, and fretting won't change it. One of us is wrong.",

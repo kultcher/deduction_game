@@ -180,7 +180,7 @@ text is settled in `docs/roles/coroner.md`.
 
 # Backing the Coroner up
 
-*By Claude-Herald, Dec 26. **DRAFT, waiting for Michael.** Text only. He approved the behaviour on Dec 26 (`docs/roles/coroner.md`).*
+*By Claude-Herald, Dec 26. **Approved by Michael (Dec 26)**, the lines and the behaviour (`docs/roles/coroner.md`). In the voices as `coroner_vouch`; nothing says it yet.*
 
 **When it's used:** at the meeting, once the Coroner has told the town its list, by the one person it told beforehand whom it chose. When exactly, and whether an evil
 teammate may ever say it, is Beadle's to settle.
