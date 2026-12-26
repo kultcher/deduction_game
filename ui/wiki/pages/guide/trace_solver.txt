@@ -3,3 +3,9 @@ To help you with the cross-referencing, you can use the Trace Solver by clicking
 # Traces and the Scion
 
 There are some special cases that change how you might interpret the Trace Solver’s result. The [Scion](role:scion) is a Minion type that may be “promoted” to become a new Demon if the original Demon is hanged. In that case, Traces left before and after the original Demon was hanged may point to different people. The Trace Solver includes a visual aid for a possible Scion promotion, but it only represents the possibility that it happened, not a guarantee.
+
+# Traces and the Maniac
+
+When the [Maniac](role:maniac) is on the script, you can click two Traces for the same night. Choose two if you think the Maniac left both of them, or one if you think it was the Demon that night. Each character then has two marks: M for the nights you’ve given to the Maniac, and D for the nights you’ve given to the Demon.
+
+If you think the Maniac has been hanged, click that hanging between the nights. Every killing after it counts as the Demon’s. The Solver won’t tell you which Traces belong together.

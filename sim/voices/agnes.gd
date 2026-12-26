@@ -93,6 +93,7 @@ const LINES = {
 	"defence_true_sighting": "{source} saw true, love: I was out that night. Let me tell you why.",
 	"defence_desperation": "I don't know what's brought suspicion to my door, neighbors, but you know me—I'm not evil.",
 	"defence_framed": "Somebody wicked wants me blamed, neighbors. Don't let them make you do their work.",   # Michael, Dec 22
+	"take_back_claim": "I told you all I was the {role}, and it wasn't true. I was frightened, and I'm sorry for it.",   # a lie told to stay safe (Michael, Dec 25)
 	"offer_thanks": "Bless you for that, love. I'll sleep a little easier tonight.",
 	"distrust_action": "It's hard to trust you after what happened. {action}",
 	"distrust_outsider": "You're an outsider to us, and I'm not sure I can trust you yet.",
@@ -178,6 +179,20 @@ const LINES = {
 	"augur_reading_hot": "Hot, dear. In the {phase} of {day}, at {building}, the Demon was right there beside me.",
 	"augur_reading_warm": "Warm, I'm afraid. In the {phase} of {day}, at {building}, evil wasn't far off.",
 	"augur_reading_cold": "Cold, bless us. In the {phase} of {day}, at {building}, no evil came near me.",
+	# The Gainsayer (Michael, Dec 24; docs/design/gainsayer_lines.md).
+	"gainsayer_all": "My gift told me three things that first night, love, and all of them are things that aren't so. There's no {minion} among us, no one here is {burden}, and {person} isn't the Demon.",
+	"gainsayer_hold": "There's no {minion} among us, and {person} isn't the Demon. There's something else, too, but I'm keeping it to myself a little longer. Be patient with me.",
+	"gainsayer_asked": "You're right to ask, and I'm sorry I kept it from you. No one here is {burden}. I wanted to see who might say otherwise.",
+	"gainsayer_claimed": "Oh, {claimant}. I kept one thing back, hoping I'd never need it. No one here is {burden}.",
+	"gainsayer_rumour": "{teller} heard that one of two people is {burden}. I kept this back, but I'd better say it now: no one here is.",
+	"gainsayer_few": "There was one more thing I learned, love: no one here is {burden}. I wanted to be sure of my company before I said it.",
+	"gainsayer_last": "I won't leave this unsaid. I kept one thing back: no one here is {burden}.",
+	"gainsayer_minion": "There's no {minion} among us, love. That's one worry we can all put down.",
+	"gainsayer_burden": "No one here is {burden}, love. That's what I learned the first night.",
+	"gainsayer_person": "{person} wasn't the Demon on the first night. I can't promise you more about them than that.",
+	"gainsayer_callout": "{claimant} says they're {burden}, but no one here is. I don't say it to be unkind; it's what I learned.",
+	"gainsayer_callout_objection": "But I am {burden}, love. If you say no one is, your gift has led you wrong.",
+	"gainsayer_callout_answer": "I'm only telling you what I learned. One of us has it wrong, and I don't think it's me.",
 	"day_only_here": "Only the folks standing right here with us.",
 	"day_you_were_there": "But you were there with me, dear! Has it slipped your mind?",   # Michael, Dec 22
 	"duty_warden": "Standing watch outside {target}'s door so they could sleep safe.",
@@ -422,6 +437,8 @@ const LINES = {
 	"rebut_seen_elsewhere_unsure": ["I may be wrong, but I'm sure I saw {subject} at {seen_block} on {night}, not by {claim_block}."],
 	"rebut_seen_out": ["{liar} says {subject} was home on {night}. I'm sorry, but I saw {subject} out at {seen_block}."],   # Michael, Dec 12
 	"rebut_seen_out_unsure": ["I thought I saw {subject} out at {seen_block} on {night}, whatever {liar} says."],
+	"rebut_stayed_in": "{claimant}, I saw you go in on {night}, and I never saw you come out again. I only happened to be at my window.",   # Michael, Dec 24
+	"stayed_in_doubt": "{claimant} says they were out on {night}? I saw them go in, and I never saw them come out. I wasn't watching for it, mind.",   # Michael, Dec 24
 	"nominate_withheld_revenant": ["I'd name {want}, truly I would, but I fear they could be the Revenant, and hanging them would turn one of us."],   # Michael, Dec 15
 	"question_suspect": "You've been watching all of us closely, love. So tell me: who worries you most?",   # NPC questions (Michael, Dec 17)
 	"question_sure_good": "Is there anyone you'd vouch for, dear? I'd sleep easier knowing whom I can count on.",

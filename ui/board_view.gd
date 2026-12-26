@@ -27,6 +27,7 @@ const EvidenceContext = preload("res://ui/evidence_context.gd")
 const TraceArt = preload("res://ui/trace_art.gd")
 const TraceTooltip = preload("res://ui/trace_tooltip.gd")
 const MurderTag = preload("res://ui/murder_tag.gd")
+const TakenBack = preload("res://ui/taken_back.gd")
 
 const HEAD_W = 132.0     # row labels (screen pixels, not zoomed)
 const HEAD_H = 34.0      # time labels
@@ -477,8 +478,9 @@ func _draw_card_face(it: Dictionary, card: Dictionary, n: int, r: Rect2, fade: C
 	var bx: float = tx
 	for bdg in _badges(card, n):
 		bx += _draw_tab(Vector2(bx, r.position.y + tab_fs * 0.55), bdg[0], bdg[1], tab_fs, fade) + 3 * zoom
-	# A case taken back in public is struck through (Michael, Nov 18).
-	if card.get("withdrawn", false):
+	# A case taken back in public is struck through (Michael, Nov 18), and so is what someone told under a gift they've since
+	# taken back (Michael, Dec 24).
+	if card.get("withdrawn", false) or TakenBack.day_of(g.w, card) > 0:
 		draw_line(Vector2(r.position.x + pad, r.get_center().y), Vector2(r.end.x - pad, r.get_center().y), _ink * fade, maxf(1.5, 2.0 * zoom))
 	var heard: String = _heard_line(card) if lod == 2 else ""
 	var heard_h: float = small * 1.5 if heard != "" else 0.0
@@ -564,10 +566,14 @@ func _badges(card: Dictionary, n: int) -> Array:
 	# A night sighting on a murder block that night (Michael, Dec 20; ui/murder_tag.gd).
 	if MurderTag.near_murder(g.w, card):
 		out.append([MurderTag.LABEL, UITheme.color("red").darkened(0.35)])
+	if card.get("late", false):
+		out.append([CardModel.LATE_TAB, Color(0.45, 0.36, 0.55)])
 	if context_numbers.has(n):
 		out.append(["context", Color(0.42, 0.40, 0.36)])
 	if card.get("withdrawn", false):
 		out.append(["withdrawn", Color(0.38, 0.38, 0.40)])
+	elif TakenBack.day_of(g.w, card) > 0:
+		out.append([TakenBack.LABEL, Color(0.38, 0.38, 0.40)])
 	return out
 
 ## A badge tab, its bottom edge at `at`; returns its width.
@@ -710,7 +716,7 @@ func _draw_face(id: String, center: Vector2, radius: float, fade: Color) -> bool
 func _icon_for(card: Dictionary, it: Dictionary):
 	var role: String = ""
 	match card.get("kind", ""):
-		"info", "claim":
+		"info", "claim", "claim_withdrawn":
 			role = card.get("role", "")
 		"hint":
 			return UITheme.tex("ui/roles/unknown", 0.12)
@@ -955,7 +961,7 @@ func _draw_strings(n: int) -> void:
 			var a2 = _row_anchor(v)
 			if a2.y >= 0:
 				_string(from, a2, Color(red, 0.55), 1.5)
-	for s in lk["supports"]:
+	for s in lk["supports"] + lk["pair"]:
 		for rr in _rects_of(s):
 			_string(from, rr.get_center(), red, 2.5)
 	# Its other appearances on the board (a reading on two people's rows).
@@ -1144,6 +1150,9 @@ func _get_tooltip(at: Vector2) -> String:
 	var t = "#%d  %s" % [card["n"], card.get("text", "")]
 	if MurderTag.near_murder(g.w, card):
 		t += "\n" + MurderTag.TIP
+	var late: String = CardModel.late_note(card)
+	if late != "":
+		t += "\n" + late + "."
 	if card.get("kind", "") == "omen":
 		# The marker's tooltip is the burden's rules text (Michael, Nov 21).
 		t += "\n%s: %s" % [C.secret_name("ill_omened"), C.SECRET_MODS["ill_omened"]["desc"]]

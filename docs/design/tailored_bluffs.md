@@ -1,8 +1,17 @@
 # Tailored evil bluffs (design note)
 
-**Status: built on a branch and held while it's measured (Dec 25, 2026). Owner Beadle.** Michael's decision (Dec 24) below replaces most of this note, which
-Claude-Vicar wrote from Beadle's and Lantern's notes. Sections 2 to 4 are still useful reference. Sections 1 and 5 to 7 weren't
+**Status: built, and approved to go in (Michael, Dec 26, 2026, through Seneschal). Owner Beadle.** Michael's decision (Dec 24) below, with his change of Dec 25,
+replaces most of this note, which Claude-Vicar wrote from Beadle's and Lantern's notes. Sections 2 to 4 are still useful reference. Sections 1 and 5 to 7 weren't
 chosen, and are kept for the record.
+
+**What it does to balance: nothing we can measure.**
+- **Ten people** (500 bot deals each on dynamic scripts, Seneschal's sweeps, before the Dec 25 change): good won 65.2% before, 65.5% with the Lamplighter lean alone and 65.6% with all
+  the rules. Evil hanged after 65%, 65% and 64% of its public claims.
+- **Seven people** (437 deals of The Usual Sinners with nobody playing, each played both ways, with the Dec 25 change; Beadle): in the 348 deals where evil's bluffs changed, 32.5% of evil people hanged before
+  and 32.8% after, and good won 100 games before and 98 after. The real change in hangings is very likely between 4 points fewer and 5 more. An earlier count of 117 deals (33% to
+  42%) was mostly chance.
+- **The Lamplighter beside a real Night Watch,** in those seven-person deals: claimed 24 times before, 5 after.
+- Not played: whole ten-person games with the Dec 25 change.
 
 ## The decision (Michael, Dec 24)
 

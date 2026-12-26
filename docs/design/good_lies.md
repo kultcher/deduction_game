@@ -1,6 +1,7 @@
 # Good NPCs lie tactically (design note)
 
-**Status: approved to build (Michael, Dec 24, 2026), in the order of section 11, taking back a claim first. Nothing is built yet.** Section 13 lists
+**Status: approved to build (Michael, Dec 24, 2026), in the order of section 11, taking back a claim first. The town's half of step 1, taking a
+claim back, is built (#1468), behind the switch.** Section 13 lists
 what Michael decided. New numbers still go to Michael. Written by Claude-Vicar, with Beadle's and Lantern's input. Facts about today's game were read from the code, not run. What's marked *proposed* is the
 design's working detail, which the leads can adjust as they build. It builds on [secrets_rework.md](secrets_rework.md), sections 2 and 10.1.
 
@@ -82,8 +83,12 @@ note why someone changed their claim. The fourth is that person's word, which a 
 - the real holder has claimed, and most of the town sides with them;
 - or one of its readings has been proven false.
 
-It changes only to a spare bluff that explains what it was caught in. Otherwise it stands firm, since a gift that doesn't explain it is
-just another lie. There's usually only one spare. A cunning evil does it early and a dull one late, but not just before a vote on them, when
+**What it changes to, in this order** (Michael, Dec 25, through Seneschal):
+1. its safe spare bluff. There's usually only one;
+2. once most of the town has claimed, a guess at a role nobody it knows of has claimed;
+3. if it's out of other options, a deliberate double claim, at the same small chance it has elsewhere (5% per Minion per game).
+
+A cunning evil does it early and a dull one late, but not just before a vote on them, when
 it looks like panic. It costs evil something real: it gives up its made-up readings, so whoever it framed with them is freed. It
 uses the same words as good, and gets the same one change a game, so neither gives it away.
 
@@ -104,6 +109,9 @@ count a withdrawn one.
 ### 5.1 It's volunteered
 
 **"Baiting is a proactive opt-in"** (Michael, Dec 24). The Nov 18 rule, that a good liar doesn't volunteer the lie, covers safety lies only.
+
+**An idea for later** (Michael, Dec 25; in BACKLOG_EXPLORATION.md, not cleared): a [Coroner](../roles/coroner.md) could lie about whom it chose, to trick the
+Demon.
 
 ### 5.2 What makes it hard
 
@@ -147,6 +155,11 @@ lie's real use is with **the town**: it answers the pressure without naming a gi
 - they're about to be hanged themselves;
 - the real holder speaks up;
 - four or fewer are left alive.
+
+**How rare it is as first built** (Beadle, Dec 25; 60 games with the switch on and no player). A lie only ever replaces holding back, and good people lied in 1 game of 60.
+Of 8 chances in 40 seven-person games, 2 had a gift the Demon wouldn't come for, 2 had been seen out with no modest gift to explain it, 2 didn't dare, and 2 lied. **Open, for
+Michael:** leave it that rare, or let some confident people who would have named their real gift under pressure name a modest one instead. Beadle and Claude-Vicar recommend the
+second. Evil took a claim back 10 times in 50 games, so if good people almost never do, a changed story still means evil.
 
 **A claimed Martyr has a job.** When someone good is about to hang, the town may ask why the Martyr doesn't step in. That's a fair way for the
 player to catch the lie.
@@ -198,7 +211,10 @@ Insight decides how often it's right, so a dull Demon still takes the bait.
 - **They gain** ways to work it out: who gives way when pressed, whether the lie hurt anyone, whether anyone was told, and what the Demon did about
   the claim. At the end, the reveal shows each good lie and its reason, as it does for evil.
 - **It has to stay uncommon.** *Proposed* as a feel to aim for: a safety lie in about one game in three, and bait in about one in three of the games
-  with a confident Veteran. Good people seldom refuse outright, so the chance to lie may not come up that often. Beadle can count it.
+  with a confident Veteran. Good people seldom refuse outright, so the chance to lie may not come up that often.
+- **How often the chance comes up** (Beadle, Dec 25; 60 ordinary games with no player). A good person was nominated before claiming 79 times, and only 12 held back that day,
+  or about once in 5 games. None of the 12 was hanged that day. So if a safety lie only ever replaced holding back, it would be rarer than one game in three. To reach that,
+  some of the 67 who claimed would have to lie instead. This counts every gift, and doesn't cover being pressed without a nomination.
 - **Words that need changing:** the tutorial, tooltips and counter-claim card, wherever they say or imply that two claims mean one is
   evil. Michael approves the wording.
 
@@ -261,7 +277,7 @@ cases, the game could suggest turning it on. Later, it could be one of the unloc
 case, so it doesn't belong in the general Settings. Past Cases would show it. It has a tooltip explaining what it means, which Herald is
 drafting. Draft name: **"Good townsfolk may lie"**, off or on.
 
-## 13. What Michael decided (Dec 24, through Seneschal)
+## 13. What Michael decided (Dec 24, except where dated, through Seneschal)
 
 1. **One switch** for all of it, off by default, on the New Case screen, with a tooltip explaining what it means (Herald drafts it).
 2. **One change of claim a game each,** for good and evil alike.
@@ -273,5 +289,7 @@ drafting. Draft name: **"Good townsfolk may lie"**, off or on.
 7. **Made-up readings** skew away from incriminating anyone.
 8. **Bait is volunteered.** Safety lies aren't.
 9. **Approved to build in the order of section 11,** taking back a claim first. The switch stays hidden from players until safety lies are in.
+
+10. **What evil changes its claim to:** its safe spare, then a guess at an unclaimed role, then rarely a double claim (Dec 25; section 4).
 
 **Still to approve:** the new numbers. The main one is how often a false claim comes from someone good (section 11).

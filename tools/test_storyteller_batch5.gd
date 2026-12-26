@@ -147,7 +147,7 @@ func _init() -> void:
 	w.burden_claims = saved_claims
 
 	# ---- 4. Confessor, broken: leaning evil, an evil soul is remembered as good; a good one always
-	# forgotten. Neutral: an evil soul with a claim remembered at 0.6.
+	# forgotten. Otherwise an evil soul is remembered at 0.6, claimed or not (Michael, Dec 25).
 	var CF = C.role_def("confessor")
 	var conf = goods[1]
 	conf.poisoned = true
@@ -166,6 +166,18 @@ func _init() -> void:
 	_lean(w, "good")
 	var r_g: float = _rate(2000, func(): return remembered.call(ev))
 	_check(absf(r_g - 0.6) < 0.04, "leaning good: as neutral (%.3f)" % r_g)
+	# Someone evil who hasn't claimed: the same (Michael, Dec 25; it used to forget them always, which was the truth).
+	ev.claimed_role = ""
+	for how in ["neutral", "good", "off"]:
+		if how == "off":
+			st.mode = "off"
+		else:
+			_lean(w, how)
+		var r_u: float = _rate(2000, func(): return remembered.call(ev))
+		_check(absf(r_u - 0.6) < 0.04, "%s: an evil soul with no claim remembered as good at 0.6 (%.3f)" % [how, r_u])
+		_check(_rate(300, func(): return remembered.call(goods[2])) == 0.0, "%s: a good soul is still forgotten" % how)
+	_lean(w, "evil")
+	_check(_rate(300, func(): return remembered.call(ev)) == 1.0, "leaning evil: an evil soul with no claim is remembered too")
 	ev.claimed_role = saved_claim
 	conf.poisoned = false
 	# A healthy Confessor's Marked soul: the per-lean rate.

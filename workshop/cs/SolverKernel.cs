@@ -53,7 +53,8 @@ internal static class SolverKernel
     public const int ContentRoleInGroupGood = 12;  // pairOrGroupMask has at least one good soul (Clerk)
     public const int ContentRoleInGroupMinion = 13;// pairOrGroupMask has at least one non-Demon evil soul (Archivist)
     public const int ContentRoleTarget = 14;       // targetOrSecret: bits0-4 targetIdx, bits5-6 align (0 good, 1 minion, 2 demon), bit7 markedRegisters; pairOrGroupMask = scion alive-demon mask (Executor, Gravedigger)
-    public const int ContentTargetNotDemon = 15;   // targetOrSecret is not the Demon (Registrar yes with minion in slate)
+    public const int ContentTargetNotDemon = 15;   // targetOrSecret is not the Demon (Registrar yes with minion in slate), unless they were a Scion who has risen since: pairOrGroupMask those hanged since
+    public const int ContentGainsayer = 17;        // the Gainsayer (Michael, Dec 24): targetOrSecret bits0-4 the person who isn't the Demon (31: none), bits5-7 the burden not in play, as its code + 1 (0: none), bits8+ those hanged since whom a Scion may have followed as the Demon
     public const int ContentGroupMinion = 16;      // whether a crowd held a Minion (Diviner): pairOrGroupMask the crowd; targetOrSecret bit0 yes, bits1+ those hanged since whom a Scion may have followed as the Demon
 
     // Conclusion type codes (holds / _build_premise_mask):
@@ -758,12 +759,33 @@ internal static class SolverKernel
                 return isDemon || scionSucc || isMarked;
             }
 
+            case ContentGainsayer:
+            {
+                // A Minion role not in play cuts no world: worlds don't hold which Minions were dealt. A reading that finds
+                // that Minion clashes with it in the role check (RoleConstraints.FlagExcludesRole).
+                int person = targetOrSecretCode & 0x1F;
+                int secret = ((targetOrSecretCode >> 5) & 0x7) - 1;
+                int hangedSince = targetOrSecretCode >> 8;
+                if (person != 0x1F)
+                {
+                    if (person >= nPeople)
+                        return false;
+                    // The fact is about the start of the case: a Scion counts until it rises, so where someone evil has been
+                    // hanged since, today's Demon may have been a Minion then.
+                    if (w.HasDemon && w.DemonOrMinusOne == person && (hangedSince & w.Evil & ~(1 << person)) == 0)
+                        return false;
+                }
+                return secret < 0 || w.EffectiveModifier != secret;
+            }
+
             case ContentTargetNotDemon:
             {
                 int tIdx = targetOrSecretCode;
                 if (tIdx < 0 || tIdx >= nPeople)
                     return false;
-                return !w.HasDemon || w.DemonOrMinusOne != tIdx;
+                // With the Scion on the register, someone evil hanged since (pairOrGroupMask) may have been the Demon then, and
+                // today's Demon the Scion it read (Michael, Dec 25).
+                return !w.HasDemon || w.DemonOrMinusOne != tIdx || (pairOrGroupMask & w.Evil & ~(1 << tIdx)) != 0;
             }
 
             default:
@@ -985,7 +1007,7 @@ internal static class SolverKernel
 
         // Content modes that depend on world.Demon (which sig_groups collapses) evaluate per world.
         if (cardKindCode == CardKindReport && (contentMode == ContentChronicler || contentMode == ContentAugur || contentMode == ContentMonitor
-            || contentMode == ContentRoleInGroupMinion || contentMode == ContentRoleTarget || contentMode == ContentTargetNotDemon || contentMode == ContentGroupMinion))
+            || contentMode == ContentRoleInGroupMinion || contentMode == ContentRoleTarget || contentMode == ContentTargetNotDemon || contentMode == ContentGroupMinion || contentMode == ContentGainsayer))
         {
             byte[] valid = contentOnly ? AllOnes(n) : EvaluateValidTable(
                 universeHandle,

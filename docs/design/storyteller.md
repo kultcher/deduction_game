@@ -268,6 +268,20 @@ Under the [Confessor rework](../archive/design/confessor_rework.md), the Confess
 
 **Batch 5 (decided Dec 7, built in #860), under the evil lean:** as the Gravedigger, but it never shows a Demon-killed person as evil.
 
+## Gainsayer
+
+*Experimental (Michael, Dec 24). The role is in [docs/roles/gainsayer.md](../roles/gainsayer.md). Quill's draft, with Michael's Dec 24 rulings and the suggestions he adopted.*
+
+- **What does the Storyteller choose?** Which absent Minion, which absent burden, and which person who isn't the Demon. Fixed at game start. A Marked soul can be the person only when the Mark doesn't register as the Demon, at the Mark's own rates.
+- **How can a true reading help good?** It rules out a Minion and a burden, so a claim or reading that names either is a lie or a mistake, and takes one person off the list of possible Demons.
+- **How can a true reading favor evil?** When the person is a Minion, who gets true cover.
+- **How can a mistaken reading help evil?** By clearing the Demon, hiding the Poisoner or the Revenant, or telling a Delusional holder that nobody is Delusional.
+- **Healthy, Balanced and Spiteful:** drawn evenly, whatever the lean. If the lean picked Minions, about 7 in 10 people it cleared would be Minions, and players would learn to suspect whoever it names. Drawn evenly, it's 1 in 4 in a town of ten and 1 in 5 in a town of seven.
+- **Healthy, Friendly:** a weighted draw, never a certainty. It favours ruling out the Poisoner and Delusional, and clearing a good soul over a Minion.
+- **Broken, Balanced and Spiteful:** two lies and a truth, or two truths and a lie. Each fact goes the lean's way 65% of the time, on Spiteful too. The burden is usually true, unless Delusional is the one in play, when it usually names Delusional. The Minion is usually false, naming a dealt Minion that's hard to confirm (the Poisoner and the Revenant first). The person is the Demon or a Minion, but about one time in four a good soul (Michael, Dec 24), and settles the count.
+- **Broken, Friendly:** no lean. Each fact is wrong three times in four on its own. When it falsely rules out a Minion, it prefers one likely to show itself, the Changeling or the Scion.
+- **Always:** a broken reading never clears the good soul evil is framing as the Demon.
+
 ## Gravedigger
 
 - **What does the Storyteller choose?** Whether a hanged Marked person registers as evil for this reading and, if so, which Demon or Minion role they register as.
@@ -375,7 +389,7 @@ The reworked Martyr can publicly declare once per case when the meeting settles 
 - **How can a true reading help good?** A Yes corroborates a listed good role claim and clears the target as good if all three roles are good. If the town can rule out the listed good roles for the target, a Yes points toward the listed Minion or a Marked registration.
 - **How can a true reading favor evil?** Include a Minion's actual role and their planned good bluff on the same list. When the Registrar checks them, a genuine Yes can appear to corroborate the bluff.
 - **How can a mistaken reading help evil?** Give a false Yes for someone whose actual role is outside the list. If the list includes a Minion and the target has no credible claim to a listed good role, the town may suspect them of being that Minion. A false No can undermine a genuine claim to a listed role.
-- **Additional considerations.** Poison and Delusion affect only the nightly check. The initial list always satisfies the setup rules. The current game can give a Delusional Registrar an entirely out-of-play list. This design removes that exception. A Marked target can still register as a listed Minion on a nightly check. Storyteller control over that registration is open.
+- **Additional considerations.** Poison and Delusion affect only the nightly check. The initial list always satisfies the setup rules, for a Delusional Registrar too (#729). A Marked target can still register as a listed Minion on a nightly check, at the Storyteller's rate (batch 3, below).
 
 **Batch 3 (built, #849; Michael, Dec 6–7):** a Marked soul reads as evil at the lean's Marked rate (65% neutral, 80% evil, 50% good; the old rate with the Storyteller off). Broken readings never lean good.
 - **The three-role list doesn't lean** (Michael).

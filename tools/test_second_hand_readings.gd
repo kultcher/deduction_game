@@ -449,6 +449,7 @@ func _says_nothing(a: Array) -> void:
 		"surveyor": [{"block": "square", "same": true}, night], "dowser": [{"group": [x, y], "count": 1, "block": "square"}, {"day": 2, "phase": "afternoon"}],
 		"diviner": [{"group": [x, y], "yes": true, "block": "square"}, {"day": 2, "phase": "afternoon"}],
 		"rumormonger": [{"pair": [x, y], "secret": str(view.world_options.modifiers[0])}, {"day": 0, "phase": "night"}],
+		"gainsayer": [{"minion": str(view.script_minions[0]), "secret": str(view.world_options.modifiers[0]), "person": x}, {"day": 0, "phase": "night"}],
 		"seer": [{"pair": [x, y], "yes": true}, night], "archivist": [{"pair": [x, y], "role": str(view.script_minions[0])}, {"day": 0, "phase": "night"}],
 		"clerk": [{"pair": [x, y], "role": "seer"}, {"day": 0, "phase": "night"}], "gravedigger": [{"executed": hanged, "role": "clerk"}, night],
 		"veteran": [{"attacked": quiet, "block": "square"}, {"day": quiet, "phase": "night"}], "martyr": [{"target": x, "evil": true}, {"day": 2, "phase": "evening"}],

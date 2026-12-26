@@ -23,15 +23,16 @@ const VIEW_NAMES = {"places": "Places & sightings", "statements": "Statements", 
 ## Kinds the filter menus offer in each view.
 const VIEW_KINDS = {
 	"places": ["sighting", "conversation", "vigil", "alibi", "trace", "totem", "ward", "scorched_sigil"],
-	"statements": ["home", "haunt", "info", "claim", "town_hall", "hint", "refusal", "opinion", "accusation", "secret", "case"],
+	"statements": ["home", "haunt", "info", "claim", "claim_withdrawn", "town_hall", "hint", "refusal", "opinion", "accusation", "secret", "case"],
 	"process": ["nomination", "execution", "death", "quiet", "martyr", "curse", "curse_lifted", "omen", "silenced", "knell"],
-	"all": ["home", "haunt", "sighting", "conversation", "vigil", "alibi", "trace", "totem", "ward", "scorched_sigil", "info", "claim", "town_hall", "hint", "refusal",
+	"all": ["home", "haunt", "sighting", "conversation", "vigil", "alibi", "trace", "totem", "ward", "scorched_sigil", "info", "claim", "claim_withdrawn", "town_hall", "hint", "refusal",
 		"opinion", "accusation", "secret", "nomination", "execution", "death", "quiet", "martyr", "curse", "curse_lifted", "omen", "silenced", "knell", "deduction"],
 }
 
 ## Kinds with no filter of their own: they show under another's. A scorched sigil is what a ward
 ## leaves when someone is attacked, so "ward" shows both (Michael, Dec 22).
-const FILED_UNDER = {"scorched_sigil": "ward"}
+## A claim taken back shows with the claims (sim/take_back.gd).
+const FILED_UNDER = {"scorched_sigil": "ward", "claim_withdrawn": "claim"}
 
 ## Facts that can reach you more than once (told privately, then publicly; relayed by
 ## someone else): repeats add a disclosure to the existing card instead of a new card.
@@ -118,7 +119,7 @@ static func about(card: Dictionary) -> Array:
 				out.append(x)
 	if str(card.get("role", "")) == "wakeman" and str(d.get("who", "")) != "" and not (d["who"] in out):
 		out.append(d["who"])   # seen out or not, it's about them
-	for key2 in ["executed", "nominator", "nominee"]:
+	for key2 in ["executed", "nominator", "nominee", "person"]:
 		if d.has(key2) and str(d[key2]) != "" and not (d[key2] in out):
 			out.append(d[key2])
 	if card.has("nominee") and not (card["nominee"] in out):
@@ -182,6 +183,8 @@ static func rows_for(card: Dictionary, view: String, rows_by: String = "place") 
 			return out
 		"statements":
 			var ab: Array = about(card)
+			if ab.is_empty():
+				ab = card.get("beside", [])   # a fact told late sits with the first of that reading
 			return ab if not ab.is_empty() else ["town"]
 		"process":
 			# A nomination card sits on the nominee's row, the nominator's, and every voter's,
@@ -195,6 +198,34 @@ static func rows_for(card: Dictionary, view: String, rows_by: String = "place") 
 					out2.append(x)
 			return out2 if not out2.is_empty() else ["town"]
 	return []
+
+## Cards with each fact told late moved to just after the first card from its reading (Michael, Dec 25).
+static func with_late_beside(cards: Array) -> Array:
+	if not cards.any(func(c): return c.has("late_of")):
+		return cards
+	var late: Dictionary = {}
+	var here: Array = cards.map(func(c): return c.get("n", 0))
+	for c in cards:
+		if c.has("late_of") and c["late_of"] in here:
+			late[c["late_of"]] = c
+	var out: Array = []
+	for c in cards:
+		if c.has("late_of") and c["late_of"] in here:
+			continue
+		out.append(c)
+		if late.has(c.get("n", 0)):
+			out.append(late[c["n"]])
+	return out
+
+## What ties the two cards of one reading together, for tooltips, lists and the profile; "" for any other card.
+## Wording approved by Michael, Dec 25.
+const LATE_TAB = "kept back"
+static func late_note(card: Dictionary) -> String:
+	if card.get("late", false):
+		return "Kept back from the first night" + ("; goes with #%d" % card["late_of"] if card.has("late_of") else "")
+	if card.has("late_card"):
+		return "They kept something back: see #%d" % card["late_card"]
+	return ""
 
 ## A one-line summary for the board's day-level zoom.
 static func short_text(card: Dictionary, names: Dictionary) -> String:

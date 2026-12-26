@@ -1,6 +1,7 @@
 # The Maniac in the judge (a plan for Michael)
 
-*First draft by Claude-Lantern, Dec 25, 2026. Nothing here is built, and nothing has been measured. It sits beside Quill's plan for the trace solver
+*By Claude-Lantern, Dec 25, 2026. **Steps 1 to 3, the ordinary Demon, the Breathstealer and the Vindictus, are built** (`workshop/maniac.gd`, `LiveActivityKernel.ManiacScore`,
+`test_maniac_judge`); the other Demons are still a plan. It sits beside Quill's plan for the trace solver
 ([maniac_traces.md](maniac_traces.md)). The Maniac is today's Brute, renamed.*
 
 **What it's for (Michael, Dec 24):** it covers the Demon early by looking like the Demon. A Demon with honest alibis on kill nights is intended. The
@@ -89,8 +90,70 @@ confidence.
 
 - **Scripts without the Maniac:** nothing. The check is whether the script has one.
 - **Maniac scripts:** the movement part of a judgement is weighed once more for each Minion, so about twice the work for that part in a town of seven and three
-  times in a town of ten. Each hanging adds some more. This is a guess from how the Scion works. I'd measure it at step 1, and Argon could look at it then.
+  times in a town of ten. Each hanging adds some more. This was a guess from how the Scion works; the measured cost is below.
 - **The Hexer and two-Demon scripts** multiply that again, which is the other reason they come last.
+
+**Measured at step 1 (the ordinary Demon):** judging takes about a third longer in a town of seven and half as long again in a town of ten, and at worst
+about twice as long, with nothing remembered between judgements. Other scripts: nothing.
+
+## What step 1 does to beliefs
+
+The same 42 evenings in 14 towns with a Maniac in play, judged both ways (802 views):
+
+| Who | Believed evil before | With the Maniac weighed |
+|---|---|---|
+| The Demon, the Maniac alive | 46% | 47% |
+| The Demon, the Maniac hanged | 58% | 63% |
+| The Maniac | 53% | 53% |
+| Good people, the Maniac alive | 34% | 34% |
+| Good people, the Maniac hanged | 26% | 23% |
+
+- **On average it's a small change,** and mostly after the Maniac is hanged. It matters most to a Demon with a good alibi: in one town a listener who
+  had all but cleared the Demon (3%) now suspects them (42%), and trusts the good soul they'd blamed instead.
+- **The town still suspects the Maniac first,** which is the point of the role.
+- **Not measured:** how whole games end. The towns were played with no player acting.
+
+## Step 2, the Breathstealer (Dec 25)
+
+**Every killing shows whose it was.** The Breathstealer's victim wakes silenced the day after its visit, and dies that night. The Maniac's dies at once. So people know which
+nights were whose, and what matters is when the killings changed hands:
+- **They change when someone hangs:** that person was probably the Maniac.
+- **The Maniac kills again after a hanging:** the one hanged wasn't it.
+- **Someone wakes silenced on the first morning:** there probably isn't a Maniac, since the Demon keeps home on the first night if there is one.
+- **A bell explains** a visit from the Demon in between, once a Sexton tells of it. If they're believed, it clears someone hanged that evening, or restores the case against a
+  Maniac hanged later.
+
+This is public, so it counts once for each person, like a Demon's victim being good. The town keeps one part in twenty of doubt, as it does there. No new value.
+
+**What it does to beliefs.** 40 evenings in 23 towns (seven and ten people, days 3 and 4), judged with the Maniac weighed and without:
+
+| Who | Believed evil before | With the Maniac weighed |
+|---|---|---|
+| The Demon, the Maniac alive | 47% | 51% |
+| The Maniac, alive | 61% | 61% |
+| Good people, the Maniac alive | 32% | 32% |
+| The Demon, the Maniac hanged | 56% | 56% |
+| The Maniac, hanged | 72% | 89% |
+| Good people, the Maniac hanged | 23% | 18% |
+
+- In all 40, the nights people take for the Demon's were its real visits. Nobody hanged was wrongly pointed at by the killings.
+- **Speed:** judging takes about 60 to 75% longer on these scripts, and at worst about twice as long, with nothing remembered between judgements. Other scripts: nothing.
+- **Where the time goes:** nearly all of it is building the movement evidence, which takes about three times as long (13 to 41 thousandths of a second in a town of seven, 24 to
+  77 in one of ten; four towns, one hanging each). It's built again for each different set of nights somebody kept home, three of them after one hanging
+  (`LiveActivityFactors._home_variant`). Scoring the towns takes 15 to 70% longer.
+- **Not measured:** how whole games end.
+
+## Step 3, the Vindictus (Dec 26)
+
+**It needed no new reasoning.** Hanging the Maniac brings a night when nobody can be seen, and gives the killing to the Demon that same night. Whether a night was dark goes by whether
+the hanged person was a Minion, whichever Minion had been hunting. So each way of reading the night weighs the Maniac by itself, and the two don't get in each other's way.
+- **"Nobody was seen"** at the new victim's door, the night the Maniac hangs, now fits. Beside an ordinary Demon it hardly does.
+- **Somebody seen that night** says it wasn't dark, so the person hanged wasn't a Minion.
+
+**What it does to beliefs:** on average, next to nothing. Over 41 evenings in 22 towns (28 in towns of seven, 13 in towns of ten; days 3 and 4), no group moved by more than a point. The dark night
+already points at the hanged person as a Minion, and the killings don't show whose they were, as the Breathstealer's do.
+
+**Speed:** judging takes about 30 to 50% longer on these scripts, and at worst about twice as long. **Not measured:** how whole games end.
 
 ## Answers to Quill
 
@@ -100,7 +163,7 @@ confidence.
 3. **A poisoned Maniac can't happen today.** The Poisoner only picks good people, and an Ill-Omened hanging only breaks good gifts. So a bell is the only thing that puts a
    Demon's night in the middle.
 
-## Questions for Michael
+## Michael's answers (Dec 24): yes to all three
 
 1. **May the Maniac go only with the Demons the judge is ready for,** adding the others as they're built? I recommend yes.
 2. **How soon should the town catch on?** With the script's own odds, I'd expect people to start considering a Minion killer after two or three deaths that

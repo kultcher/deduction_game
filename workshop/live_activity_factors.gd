@@ -171,7 +171,7 @@ static func _build_mix_ctx(view: Dictionary, cards: Array) -> Dictionary:
 		deals_unrequited(view), view.get("world_options", {}),
 		[view.get("script_town", []), str(view.get("declared_demon_type", "")), declared_demon_type] if has_mon else [],
 		core_tn_keys,
-	])
+	] + ([Maniac.signature(view, cards)] if Maniac.possible(view) else []))
 	return {
 		"lg_env_key": lg_env_key,
 		"core_env_key": core_env_key,
@@ -621,12 +621,94 @@ static func _factors_core(view: Dictionary, cards: Array, observations: Array, c
 		result[0]["hex_kills"] = hex_kills(view, cards, ids) if hex_factor_enabled else []
 		result[0]["hex_floor"] = Tuning.Workshop.HEX_UNKNOWN_FLOOR
 		result[0]["hex_successions"] = hex_successions(view, ids, result[0]["hex_kills"])
+	if Maniac.possible(view):
+		result[0]["maniac"] = _maniac_factor(view, ids, env, cards, checked, packed_checked, shared_fm, guards.get("items", []), profiles, contests, stride)
 	if core_key != "":
 		if _core_cache.size() >= 2048:
 			SolverBackend.evict_half(_core_cache)
 		_core_cache[core_key] = result[0].duplicate(false)
 	return result
 
+
+const Maniac = preload("res://workshop/maniac.gd")
+
+## The same evidence with a Minion doing the killing in the Demon's place (docs/design/maniac_judge.md; Michael, Dec 24):
+## for each Minion it could be, the Demon home until their hanging, and hunting after. Each set of nights at home is a
+## factor of its own, whose "demon" column the kernel reads for whoever kept home then (LiveActivityKernel.HunterScore).
+static func _maniac_factor(view: Dictionary, ids: Array, env: Dictionary, cards: Array, checked: Array, packed: Dictionary, shared_fm: Dictionary,
+		guard_items: Array, profiles: Array, contests: Array, stride: int) -> Dictionary:
+	var n: int = ids.size()
+	var curse: Dictionary = view.get("chronology", {}).get("curse", {})
+	var hanged: Dictionary = Maniac.hangings(view)
+	var spoken: int = 0   # nights any card is about: only on those does it matter who kept home
+	for c in checked:
+		var ng: int = int(c.get("night", -1))
+		if ng > 0 and ng < 31 or (ng == 0 and is_delayed_demon(view)):   # a Breathstealer hunts from the first night, unless a Maniac will
+			spoken |= 1 << ng
+	var bells: Array = Maniac.bells(cards)
+	var ends: Array = ids.map(func(id): return int(hanged.get(str(id), Maniac.NEVER)))
+	var variants: Array = []
+	var by_nights: Dictionary = {}
+	var at_home := func(nights: int) -> int:
+		if nights == 0:
+			return -1
+		if not by_nights.has(nights):
+			by_nights[nights] = variants.size()
+			variants.append(_home_variant(view, ids, env, cards, checked, packed, shared_fm, guard_items, profiles, contests, stride, nights))
+		return int(by_nights[nights])
+	var hunter: Array = []
+	var home: Array = []
+	for b in range(bells.size() + 1):
+		var rung: int = 0 if b == 0 else spoken & (1 << mini(int(bells[b - 1].data.get("night", bells[b - 1].get("night", -1))), 31))
+		hunter.append(at_home.call(rung | (spoken & 1)))   # the Maniac keeps home on the first night
+		home.append(range(n).map(func(i): return at_home.call(spoken & ~rung & ((1 << mini(ends[i], 31)) - 1))))
+	var reads: Array = []
+	for c in Maniac.readings(cards):
+		var is_role: bool = str(c.role) == "gravedigger"
+		var night: int = int(c.get("night", -1))
+		var mask: int = 0
+		if is_role:
+			var who: int = ids.find(str(c.data.get("executed", "")))
+			mask = 1 << who if who >= 0 else 0
+		else:
+			for i in range(n):
+				if str(view.people[i].get("home", "")) == str(c.data.get("block", "")):
+					mask |= 1 << i
+		reads.append(_maniac_teller(view, ids, curse, c).merged({"is_role": is_role, "night": night, "mask": mask, "can_hunt": Maniac.can_hunt(view, ids, night), "names": is_role and str(c.data.get("role", "")) == "maniac",
+			"broken": clampf(maxf(float(c.get("broken_chance", 0.0)), float(c.get("report_error", Tuning.Workshop.NIGHTWATCH_REPORT_ERROR))), 0.0, 1.0)}))
+	var by: Dictionary = Maniac.hunted(view)
+	return {"hunted": [int(by.maniac), int(by.demon)], "misfit": Maniac.MISFIT, "kinds": Maniac.kinds(view), "barred": Maniac.barred(view, ids), "ends": ends, "variants": variants, "hunter": hunter, "home": home,
+		"bells": bells.map(func(c): return _maniac_teller(view, ids, curse, c).merged({"night": int(c.data.get("night", c.get("night", -1))), "broken": clampf(float(c.get("report_error", 0.0)), 0.0, 1.0)})),
+		"scenes": _collect_scene_specs(view, ids, checked).map(func(sp): return {"night": int(sp.night), "w3": sp.get("w3", [])}),
+		"readings": reads, "extra_trace": Tuning.Setup.EXTRA_TRACE_CHANCE}
+
+## Who told a reading: its reader, and the Medium who relayed it from the dead (-1: nobody), who may have made it up.
+static func _maniac_teller(view: Dictionary, ids: Array, curse: Dictionary, c: Dictionary) -> Dictionary:
+	var relayed: bool = c.has("relay_source")
+	return {"source": ids.find(str(c.get("source", ""))), "relay": ids.find(str(c.relay_source)) if relayed else -1, "cursed": _told_cursed(curse, c),
+		"passers": packed_passers(view, c), "omen": preload("res://workshop/role_constraints.gd").omen_mask(ids, c)}
+
+## The movement evidence with whoever does the killing at home on `nights` (bits).
+static func _home_variant(view: Dictionary, ids: Array, env: Dictionary, cards: Array, checked: Array, packed: Dictionary, shared_fm: Dictionary,
+		guard_items: Array, profiles: Array, contests: Array, stride: int, nights: int) -> Dictionary:
+	var out_env: Dictionary = env.duplicate(false)
+	out_env["demon_events"] = Maniac.home_events(env.demon_events, nights)
+	var raw: PackedFloat64Array = SolverBackend._bridge().LiveAllProfiles(env.has_curse, env.homes, env.deaths, out_env.demon_events, env.has_curse, env.curse_from, env.curse_until,
+		packed.ints, packed.doubles)
+	var profs: Array = []
+	for i in range(ids.size()):
+		var p: Dictionary = profiles[i].duplicate(false)
+		p["demon"] = raw[i * stride + 2]
+		profs.append(p)
+	# A guard on a door only tells of whoever went out that night.
+	var out: Dictionary = {"origin": "movement_model", "profiles": profs}
+	if not contests.is_empty():
+		out["contests"] = _sighting_contests(view, ids, out_env, cards, checked, profs, guard_items, packed, shared_fm)
+		out["contest_truth"] = Tuning.Workshop.EVIL_SIGHTER_TRUTH
+	if not guard_items.is_empty():
+		out["guards"] = {"items": guard_items, "alt": _guard_alt(guard_items, out_env, packed, env.has_curse, stride),
+			"curse": {"on": env.has_curse, "from": env.curse_from, "until": env.curse_until}}
+	return out
 
 ## Diagnostics: turn the quiet-night Warden guards off (_quiet_guards; tests and tools only).
 static var quiet_guards_enabled: bool = true
@@ -1804,7 +1886,7 @@ static func _ensure_factor_handle(factor: Dictionary, norm: int = 0, depth: int 
 			m_ints.append(int(mt.demon_count))
 			m_ints.append(int(mt.get("declared_demon_count", mt.demon_count)))
 			m_ints.append(int(mt.omen_mask))
-			m_ints.append((1 if bool(mt.told_cursed) else 0) | (2 if bool(mt.night_cursed) else 0) | (4 if has_mc else 0) | (8 if bool(mt.get("demon_role_matches_actual", true)) else 0) | (16 if bool(mt.get("nobody", false)) else 0))
+			m_ints.append((32 if bool(mt.get("names_maniac", false)) else 0) | (1 if bool(mt.told_cursed) else 0) | (2 if bool(mt.night_cursed) else 0) | (4 if has_mc else 0) | (8 if bool(mt.get("demon_role_matches_actual", true)) else 0) | (16 if bool(mt.get("nobody", false)) else 0))
 			m_ints.append(int(mt.get("passers", 0)))
 			for cg in mt.claimed_good_idx:
 				m_ints.append(int(cg))
@@ -1823,6 +1905,32 @@ static func _ensure_factor_handle(factor: Dictionary, norm: int = 0, depth: int 
 		for sp in factor.get("scion_splits", []):
 			m_ints.append(int(sp.get("exec_day", 2147483647)))
 		bridge.LiveAttachMonitorTables(h, m_ints, m_doubles)
+	var mz: Dictionary = factor.get("maniac", {})
+	if not mz.is_empty():
+		var v_h: Array = mz.variants.map(func(v): return _ensure_factor_handle(v, 0, depth + 1))
+		var z_ints := PackedInt32Array([int(mz.kinds), int(mz.barred), mz.bells.size()])
+		var z_doubles := PackedFloat64Array([float(mz.extra_trace)])
+		for it in mz.bells:
+			z_ints.append_array(PackedInt32Array([int(it.night), int(it.source), int(it.relay), 1 if it.cursed else 0, int(it.passers), int(it.omen)]))
+			z_doubles.append(float(it.broken))
+		z_ints.append_array(PackedInt32Array(mz.ends))
+		for b in range(mz.hunter.size()):
+			z_ints.append(v_h[mz.hunter[b]] if int(mz.hunter[b]) >= 0 else -1)
+			for vi in mz.home[b]:
+				z_ints.append(v_h[vi] if int(vi) >= 0 else -1)
+		z_ints.append(mz.scenes.size())
+		for sc in mz.scenes:
+			z_ints.append(int(sc.night))
+			z_ints.append(0 if sc.w3.is_empty() else 1)
+			z_doubles.append_array(PackedFloat64Array(sc.w3))
+		z_ints.append(mz.readings.size())
+		for rd in mz.readings:
+			z_ints.append_array(PackedInt32Array([1 if rd.is_role else 0, int(rd.source), int(rd.relay), int(rd.passers), int(rd.omen), int(rd.night), int(rd.mask), int(rd.can_hunt),
+				(1 if rd.cursed else 0) | (2 if rd.names else 0)]))
+			z_doubles.append(float(rd.broken))
+		z_ints.append_array(PackedInt32Array(mz.hunted))
+		z_doubles.append(float(mz.misfit))
+		bridge.LiveAttachManiac(h, z_ints, z_doubles)
 	var mix: Dictionary = factor.get("list_mix", {})
 	if not mix.is_empty():
 		# The sound branch keeps this factor's scale; the broken branch takes the sound
@@ -2271,6 +2379,7 @@ static func _collect_scene_specs(view: Dictionary, ids: Array, cards: Array) -> 
 			"two_cited": c_two,
 			"w1": cs.get("w1", []).duplicate(),
 			"w2": cs.get("w2", []).duplicate() if c_two else [],
+			"w3": cs.get("w3", []).duplicate() if c_two and cs.get("w3", []).size() == n and Maniac.possible(view) else [],
 			"need_crossings": c_two or c_count >= 2,
 		})
 	var by_scene: Dictionary = {}
@@ -2304,7 +2413,12 @@ static func _collect_scene_specs(view: Dictionary, ids: Array, cards: Array) -> 
 			w1.append(evaluate_trace_for_person(view, cards, t1, p.id).weight)
 			if two_cited:
 				w2.append(evaluate_trace_for_person(view, cards, t2, p.id).weight)
+		var w3: Array = []
+		if slots.size() >= 3 and Maniac.possible(view):   # a passer's beside the Maniac's two (Michael, Dec 24)
+			for p in view.people:
+				w3.append(evaluate_trace_for_person(view, cards, slot_map[slots[2]], p.id).weight)
 		out.append({
+			"w3": w3,
 			"scene": sc_id,
 			"night": night,
 			"scene_block": scene_block,
@@ -2481,6 +2595,7 @@ static func _build_monitor_tables_cs(view: Dictionary, ids: Array, env: Dictiona
 			"source_idx": src_idx,
 			"night": night,
 			"role_kind": role_kind,
+			"names_maniac": named_role == "maniac",
 			"target_good_idx": target_good_idx,
 			"monitor_good_idx": mon_good_idx,
 			"town_count": town_roles.size(),

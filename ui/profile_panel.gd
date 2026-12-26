@@ -25,6 +25,7 @@ const TABS = ["About", "Their claims", "About them"]
 const EMPTY_PROMPT = "Choose someone"   # the name list, before anyone is chosen
 const TraitBars = preload("res://ui/trait_bars.gd")
 const PlaceStrip = preload("res://ui/place_strip.gd")
+const TakenBack = preload("res://ui/taken_back.gd")
 
 var g
 var state
@@ -493,7 +494,7 @@ func _render_page(id: String, p: Dictionary) -> void:
 func _render_entries(cards: Array, id: String) -> void:
 	var sorted = cards.duplicate()
 	sorted.sort_custom(func(a, b): return CardModel.time_order(a.get("when", {"day": a.get("day", 0), "phase": 0})) < CardModel.time_order(b.get("when", {"day": b.get("day", 0), "phase": 0})))
-	for c in sorted:
+	for c in CardModel.with_late_beside(sorted):
 		var t: Dictionary = c.get("when", {"day": c.get("day", 0), "phase": 0})
 		var heard: Array = []
 		for d in c.get("learned", []):
@@ -507,11 +508,14 @@ func _render_entries(cards: Array, id: String) -> void:
 		var cb: Array = c.get("corroborated_by", [])
 		if not cb.is_empty():
 			heard.append("also seen by " + ", ".join(PackedStringArray(cb.map(func(x): return "you" if x == "player" else (g.w.by_id[x].name if g.w.by_id.has(x) else x)))))
+		var late: String = CardModel.late_note(c)
+		if late != "":
+			heard.append(late[0].to_lower() + late.substr(1))
 		var opacity = UITheme.HIDDEN_CARD_ALPHA if c.get("hidden", false) else 1.0
 		# One bullet per entry, so each card reads as its own item (playtest 73956; Michael, Dec 21).
 		_append_profile("\n• %s " % CardModel.time_label(t), {"base_color": Color("8a7a5a"), "opacity": opacity})
 		body.push_meta("card:%d" % c["n"])
-		_append_profile("#%d %s" % [c["n"], c.get("text", "")], {"base_color": Color("7a1f1a") if c.get("kind", "") == "deduction" else UITheme.color("ink"),
-			"opacity": opacity, "role_context": c.get("kind", "") == "claim"}, c["n"])
+		_append_profile("#%d %s%s" % [c["n"], c.get("text", ""), TakenBack.note(g.w, c)], {"base_color": Color("7a1f1a") if c.get("kind", "") == "deduction" else UITheme.color("ink"),
+			"opacity": opacity, "role_context": c.get("kind", "") in ["claim", "claim_withdrawn"]}, c["n"])
 		body.pop()
 		_append_profile(" (%s)" % ", ".join(PackedStringArray(heard)), {"base_color": Color("8a7a5a"), "font_size": 14, "opacity": opacity})

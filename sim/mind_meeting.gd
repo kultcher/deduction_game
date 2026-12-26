@@ -7,6 +7,7 @@
 ## `sim/mind_meeting_base.gd`. `Mind` keeps forwarding wrappers for the main entry points.
 extends "res://sim/mind_meeting_base.gd"
 
+const TakeBack = preload("res://sim/take_back.gd")
 const LampBluff = preload("res://sim/lamp_bluff.gd")
 const PlayerWords = preload("res://sim/player_words.gd")
 const ValueTally = preload("res://sim/value_tally.gd")  # the sweep's source tracker (log-only)
@@ -64,7 +65,11 @@ static func testimony_step(w, st: Dictionary) -> Dictionary:
 		Evil.recheck_lies(w, n)  # and a liar looks again at what it meant to say
 		var reacting: bool = st["reactive"].has(n.id)
 		_rebut_lies(w, st, n, lines, facts)  # a lie about it just told: answered first
-		if not n.claim_public and _public_claim_decision(w, n) != "":
+		# With "Good townsfolk may lie" on, a claim can be taken back for another, once a game (Michael, Dec 24; sim/take_back.gd).
+		var change: Dictionary = TakeBack.wants(w, n) if w.good_lies else {}
+		if not change.is_empty():
+			TakeBack.take_back(w, n, change.now, change.why, lines, facts, change.how, change.rival)
+		elif not n.claim_public and _public_claim_decision(w, n) != "":
 			_public_disclosure(w, n, lines, facts)
 		elif n.claim_public:
 			_public_disclosure(w, n, lines, facts)  # already out: share any new readings
@@ -98,6 +103,7 @@ static func testimony_step(w, st: Dictionary) -> Dictionary:
 		_late_relay(w, n, lines, facts)
 		_volunteer_night_sightings(w, n, lines, facts)
 		load("res://sim/own_face.gd").tell_town(w, n, lines, facts)
+		load("res://sim/gainsayer_callout.gd").after(w, lines, facts)
 		st["reactive"].erase(n.id)
 		st["spoke_ids"][n.id] = true
 		# What the town learned (the silence check): gift claims, shared readings (a reading
@@ -202,7 +208,7 @@ static func _queue_reactions(w, st: Dictionary, s, facts: Array) -> void:
 			for x in accused:
 				if x == l.id or not w.by_id.has(x):
 					continue
-				var clears_x: bool = l.info_log.any(func(e): return not e.get("shared", false) and x in Gifts.clears(e))
+				var clears_x: bool = l.info_log.any(func(e): return not e.get("shared", false) and x in Gifts.clears(e) and not Gifts.withdrawn(e))
 				if clears_x:
 					trigger = 3
 					subject = x
@@ -212,7 +218,7 @@ static func _queue_reactions(w, st: Dictionary, s, facts: Array) -> void:
 		# (a rival claim to its gift outranks being named; Codex on #763). A lie about someone it saw
 		# elsewhere is a trigger in itself, as being named is (Codex on #981).
 		var owed: bool = not st.get("rebut", {}).get(l.id, []).is_empty()
-		if trigger == 0 and st.get("rebut", {}).get(l.id, []).any(func(r): return str(r.get("liar", "")) == s.id and (r.has("other") or r.has("pair"))):
+		if trigger == 0 and st.get("rebut", {}).get(l.id, []).any(func(r): return str(r.get("liar", "")) == s.id and (r.has("other") or r.has("pair") or r.has("stayed_in"))):
 			trigger = 2
 		if trigger == 0:
 			continue
@@ -239,6 +245,11 @@ static func _queue_reactions(w, st: Dictionary, s, facts: Array) -> void:
 ## Evil answers only where its own account says home, as its good self would (3c).
 static func _queue_rebuttals(w, st: Dictionary, s, facts: Array) -> void:
 	_queue_pair_rebuttals(w, st)
+	# It says it was out on a night a neighbour noticed it go in and stay in (Michael, Dec 24).
+	for stayed in load("res://sim/stayed_in.gd").answerers(w, s, facts):
+		if not st.has("rebut"):
+			st["rebut"] = {}
+		st["rebut"][stayed.by.id] = st["rebut"].get(stayed.by.id, []) + [{"liar": s.id, "night": int(stayed.night), "stayed_in": true}]
 	for f in facts:
 		if str(f.get("source", "")) != s.id:
 			continue
@@ -331,6 +342,9 @@ static func _rebut_lies(w, st: Dictionary, n, lines: Array, facts: Array) -> voi
 		if r.has("other"):
 			_rebut_lie_about_other(w, n, r, lines, facts)
 			continue
+		if r.has("stayed_in"):
+			load("res://sim/stayed_in.gd").say_to_town(w, n, w.by_id[str(r.liar)], int(r.night), lines, facts)
+			continue
 		var key: String = "rebutted:%s:%d" % [str(r.liar), int(r.night)]
 		if n.dialogue_memory.get(key, false) or not w.by_id.has(str(r.liar)):
 			continue
@@ -391,7 +405,7 @@ static func _rebut_lies(w, st: Dictionary, n, lines: Array, facts: Array) -> voi
 ## reading. Nothing is added to the case board: the answer is bookkeeping (Michael, Dec 12).
 static func _queue_pair_rebuttals(w, st: Dictionary) -> void:
 	for pe in w.public_log:
-		if str(pe.get("kind", "")) != "reading" or not (pe.get("subjects", []) is Array) or pe.subjects.size() != 2:
+		if str(pe.get("kind", "")) != "reading" or pe.get("withdrawn", false) or not (pe.get("subjects", []) is Array) or pe.subjects.size() != 2:
 			continue
 		var ident = pe.get("data", {}).get("reading", null)
 		# Only a reading that points toward evil at both of the pair ("one of them reads as the
@@ -581,7 +595,7 @@ static func _late_relay(w, n, lines: Array, facts: Array) -> void:
 	if n.silenced:
 		return
 	if n.is_evil():
-		var rec: Dictionary = Evil.dead_invention(w, n, func(r): return n.told_to.has("town|late:%s:%d:%s" % [str(r["dead"]), int(r["entry"].get("day", -1)), str(r["entry"].get("role", ""))]))
+		var rec: Dictionary = Evil.dead_invention(w, n, func(r): return n.told_to.has("town|late:%s:%s" % [str(r["dead"]), Gifts.night_key(r["entry"])]))
 		if rec.is_empty() or not w.by_id.has(str(rec["dead"])):
 			return
 		_offer_late(w, n, w.by_id[str(rec["dead"])], rec["entry"], lines, facts, str(rec.get("why", "")))
@@ -600,7 +614,7 @@ static func _late_relay(w, n, lines: Array, facts: Array) -> void:
 ## the dead never gave.
 static func _offer_late(w, n, src, e: Dictionary, lines: Array, facts: Array, lie_why: String = "") -> bool:
 	var src_id: String = src.id
-	var key: String = "town|late:%s:%d:%s" % [src_id, int(e.get("day", -1)), str(e.get("role", ""))]
+	var key: String = "town|late:%s:%s" % [src_id, Gifts.night_key(e)]
 	if n.told_to.has(key):
 		return false
 	var parts = {"base": Tuning.Meeting.LATE_RELAY_BASE,
@@ -652,7 +666,7 @@ static func _offer_late(w, n, src, e: Dictionary, lines: Array, facts: Array, li
 	if lie_why == "":
 		apply_info(w, n, src, e, Tuning.Meeting.LATE_RELAY_TELLER_MARK, "", false, true)  # evil knows its invention false
 	Evil.note_told_town(w, src_id, e)  # the town has now heard that night's reading, true or not
-	w.public_event("reading", Gifts.implicated(e), n.id, {"reading": Gifts.identity(src_id, e)})
+	w.public_event("reading", Gifts.implicated(e), n.id, {"reading": Gifts.identity(src_id, e), "relayed": true})  # the dead's, not its own (TakeBack._own_reading)
 	if lie_why != "":
 		w.dlog.think(n.id, "lie", "Told the town the late %s's %s reading, which they never gave: %s." % [src.name, rn, lie_why], {"lie": true, "use": "dead_invention", "route": "meeting", "dead": src_id})
 	else:
@@ -664,14 +678,14 @@ static func _offer_late(w, n, src, e: Dictionary, lines: Array, facts: Array, li
 ## again: "They told me the same thing" would answer whoever spoke last (Michael, Dec 22; playtest 32927:
 ## Hollis said it a day after Agnes, straight after answering Isolde).
 static func _late_relay_told_by(w, n, src, e: Dictionary) -> String:
-	var key: String = "town|late:%s:%d:%s" % [src.id, int(e.get("day", -1)), str(e.get("role", ""))]
+	var key: String = "town|late:%s:%s" % [src.id, Gifts.night_key(e)]
 	var mine: String = JSON.stringify(e.get("data", {}), "", true)
 	for id in w.meeting.get("late_told", {}).get(key, []):
 		var m = w.by_id[id]
 		if m == n:
 			continue
 		for o in m.known_claims.get(src.id, {}).get("readings", []):
-			if o is Dictionary and int(o.get("day", -2)) == int(e.get("day", -1)) and str(o.get("role", "")) == str(e.get("role", "")) and JSON.stringify(o.get("data", {}), "", true) == mine:
+			if o is Dictionary and Gifts.night_key(o) == Gifts.night_key(e) and JSON.stringify(o.get("data", {}), "", true) == mine:
 				return m.id
 	return ""
 
@@ -695,7 +709,7 @@ static func _answer_relay(w, n, src, e: Dictionary, contest: Dictionary, lines: 
 	f["contests"] = n.id
 	f["text"] = "%s says the late %s (as %s, night %d) told them otherwise: %s." % [c.name, src.name, rn, rday, said]
 	facts.append(f)
-	c.told_to["town|late:%s:%d:%s" % [src.id, rday, str(alt.get("role", ""))]] = true
+	c.told_to["town|late:%s:%s" % [src.id, Gifts.night_key(alt)]] = true
 	var RelayContest = load("res://sim/relay_contest.gd")
 	var Social = load("res://sim/social.gd")
 	var tally := {"teller": 0, "contester": 0, "neither": 0}
@@ -707,7 +721,7 @@ static func _answer_relay(w, n, src, e: Dictionary, contest: Dictionary, lines: 
 		Social.dead_reading_swap(w, c, n.id, src, e)  # it keeps its own and doubts the teller
 	if not n.is_evil():
 		Social.dead_reading_swap(w, n, c.id, src, alt)  # the teller, told otherwise, doubts the answer
-	w.public_event("reading", Gifts.implicated(alt), c.id, {"reading": Gifts.identity(src.id, alt)})
+	w.public_event("reading", Gifts.implicated(alt), c.id, {"reading": Gifts.identity(src.id, alt), "relayed": true})
 	if bool(contest.get("evil", false)):
 		w.dlog.think(c.id, "lie", "Answered %s before the town with a reading the late %s never gave: %s." % [n.name, src.name, str(contest.get("why", ""))],
 			{"lie": true, "use": "relay_contest", "dead": src.id, "teller": n.id})
@@ -720,7 +734,7 @@ static func _answer_relay(w, n, src, e: Dictionary, contest: Dictionary, lines: 
 ## Has this reading of src already been told to the whole town?
 static func _reading_public(w, src, e: Dictionary) -> bool:
 	for own in src.info_log:
-		if int(own.get("day", -1)) == int(e.get("day", -2)) and str(own.get("role", "")) == str(e.get("role", "")):
+		if Gifts.night_key(own) == Gifts.night_key(e):
 			return src.claim_public and bool(own.get("shared", false))
 	return false
 
@@ -811,6 +825,8 @@ static func switch_taken_bluff(w, n) -> bool:
 ## keep_told: readings of the old cover it has already told stay (in its log and its shadow's);
 ## only the untold ones go (the Martyr's declaration, Codex on #641).
 static func _change_bluff(w, n, old: String, new: String, keep_told: bool = false) -> void:
+	if C.has_role_def(old):
+		C.role_def(old).drop_kept(n)
 	var cursor: int = int(n.shadow_seen.get("fake", 0)) if n.shadow_seen is Dictionary else 0
 	var keep: Array = []
 	var removed_before: int = 0
@@ -852,6 +868,12 @@ static func _change_bluff(w, n, old: String, new: String, keep_told: bool = fals
 		s.role = new if C.ROLES.has(new) and C.ROLES[new]["align"] == "good" else ""
 	Evil.backfill_start_reading(w, n, new)
 
+## A Minion's one roll per game on whether it's looking to double-claim at all (Michael, Nov 20).
+static func double_claim_draw(w, l) -> float:
+	var intent := RandomNumberGenerator.new()
+	intent.seed = hash([w.seed_value, l.id, "minion_double_claim_intent"])
+	return intent.randf()
+
 ## A Minion that hears a claim may take that gift as its own bluff: a deliberate double
 ## claim (Michael, Nov 19). Never the Demon or a Scion, never once it has claimed, nor if a
 ## told fake reading commits it to its bluff. Heat (being already implicated, Evil.exposure's
@@ -878,9 +900,7 @@ static func choose_double_claim(w, l, rival, role: String) -> bool:
 	# at all? Then at each claim it hears, heat decides whether it acts: already implicated
 	# (Evil.exposure's public talk), it lets the chance pass. Both draws are its own, seeded
 	# from the case, so the world's stream moves only when a double claim is made.
-	var intent := RandomNumberGenerator.new()
-	intent.seed = hash([w.seed_value, l.id, "minion_double_claim_intent"])
-	var intent_draw: float = intent.randf()
+	var intent_draw: float = double_claim_draw(w, l)
 	if intent_draw >= Tuning.Evil.MINION_DOUBLE_CLAIM_CHANCE:
 		return false
 	var heat: float = float(Evil.exposure(w, l).get("public_talk", 0.0))
@@ -986,7 +1006,12 @@ static func relay_body(body: String, reading_day: int, today: int) -> String:
 	return C.natural_nights(out)
 
 ## Construct the exact public-facing report before a presentation layer touches it.
-static func _info_intent(w, n, e: Dictionary) -> Dictionary:
+static func _info_intent(w, n, e: Dictionary, audience: String = "player") -> Dictionary:
+	if str(e.get("role", "")) == "gainsayer":
+		# Each voice says it its own way, whole (Michael, Dec 24 and 25; docs/design/gainsayer_lines.md). The card keeps the plain text.
+		var own: String = C.role_def("gainsayer").voiced_reading(w, n, e, audience)
+		if own != "":
+			return {"kind": "report", "statement": own, "event_id": info_eid(n.id, e), "own_line": true}
 	var spoken: String = C.spoken_when(e["day"], w.day)
 	var when = spoken[0].to_upper() + spoken.substr(1)
 	var body: String = reading_body(str(e["text"]))
@@ -1025,7 +1050,9 @@ static func reading_body(text: String) -> String:
 	return body
 
 static func info_line(w, n, e: Dictionary, audience: String = "player", speech_act: String = "answer") -> Dictionary:
-	var approved = _info_intent(w, n, e)
+	var approved = _info_intent(w, n, e, audience)
+	if approved.get("own_line", false):
+		return info_lines(w, n, [e], audience, false, speech_act)[0]
 	return voiced(n, "report", approved["statement"], approved["event_id"], {"audience": audience, "speech_act": speech_act})
 
 ## A batch of readings is one uninterrupted speech turn. Each report remains an
@@ -1033,7 +1060,7 @@ static func info_line(w, n, e: Dictionary, audience: String = "player", speech_a
 static func info_lines(w, n, entries: Array, audience: String = "player", preceded: bool = false, speech_act: String = "answer") -> Array:
 	var approved: Array = []
 	for e in entries:
-		approved.append(_info_intent(w, n, e))
+		approved.append(_info_intent(w, n, e, audience))
 	var rendered: Array = Dialogue.compose_turn(n.id, approved,
 		{"audience": audience, "speech_act": speech_act, "trust": n.trust, "pressure": n.pressure}, n.dialogue_memory, preceded)
 	var lines: Array = []
@@ -1048,6 +1075,8 @@ static func info_fact(w, n, e: Dictionary) -> Dictionary:
 		"text": "%s (as %s, %s %d): %s." % [n.name, C.role_name(e["role"]), "day" if e.has("phase") else "night", e["day"], reading_body(str(e["text"]))]}
 	if e.has("phase"):
 		f["phase"] = e["phase"]
+	if e.get("late", false):
+		f["late"] = true   # kept back when the rest was told: the board shows the two together
 	return f
 
 # ---------------------------------------------------------------- citing reasons
@@ -1112,7 +1141,7 @@ static func _bare_for_evil(w, n, t) -> bool:
 ## Evil: an unshared fake reading of theirs that points at t, or {}.
 static func _unshared_fake_on(n, t_id: String) -> Dictionary:
 	for e in n.info_log:
-		if e.get("fake", false) and not e.get("shared", false) and not e.get("quiet", false) and t_id in Gifts.implicated(e):
+		if e.get("fake", false) and not e.get("shared", false) and not e.get("quiet", false) and t_id in Gifts.implicated(e) and not Gifts.withdrawn(e):
 			return e
 	return {}
 
@@ -1127,7 +1156,7 @@ static func _heard_reading(w, n, eid: String) -> Dictionary:
 	var src = w.by_id[parts[1]]
 	for e in src.info_log:
 		if info_eid(src.id, e) == eid:
-			return {} if e.get("shared", false) else {"src": src, "entry": e}
+			return {} if e.get("shared", false) or Gifts.withdrawn(e) else {"src": src, "entry": e}
 	var kc_readings: Array = n.known_claims.get(src.id, {}).get("readings", [])
 	for re in kc_readings:
 		if info_eid(src.id, re) == eid:
@@ -1280,6 +1309,8 @@ static func _go_public(w, n, lines: Array, facts: Array, share_readings: bool = 
 	if n.is_evil() and C.has_role_def(n.claimed_role):
 		# What a real holder would tell of besides readings, on its timing (Codex on #741).
 		C.role_def(n.claimed_role).on_bluff_public(w, n, lines, facts, _mind())
+	if asked and share_readings and C.has_role_def(n.claimed_role):
+		C.role_def(n.claimed_role).tell_kept(w, n, "it was asked outright")  # a Gainsayer's third fact (Michael, Dec 24)
 	if share_readings and C.has_readings(n.claimed_role):
 		Evil.recheck_lies(w, n)
 		var PsychRole = preload("res://sim/roles/psychologist.gd")
@@ -1305,7 +1336,7 @@ static func _go_public(w, n, lines: Array, facts: Array, share_readings: bool = 
 			for x in implicated(e):
 				weights[x] = ReasonAttribution.score_reading_entry_in_world(w, n.id, e, x)["strength"]
 			w.public_event("reading", implicated(e), n.id, {"weights": weights, "reading": Gifts.identity(n.id, e)})
-			w.public_event("clear", Gifts.clears(e), n.id)
+			w.public_event("clear", Gifts.clears(e), n.id, {"demon_only": true} if str(e.get("role", "")) == "gainsayer" else {})
 			if str(e.get("role", n.claimed_role)) in ["nightwatch", "wakeman"]:
 				var nw_day: int = int(e.get("day", -1))
 				var nw_blk: String = str(e.get("data", {}).get("block", ""))
@@ -1521,7 +1552,13 @@ static func last_words(w, n) -> Dictionary:
 	var already_claimed: bool = n.claim_public and n.claimed_role == claim
 	if n.claim_public and n.claimed_role != claim:
 		n.claim_public = false # With nothing to hide, correct their earlier claim.
+	# Asked first: coming out can itself bring the kept fact out, without telling it (Bailiff on #1460).
+	var kept: bool = C.has_role_def(n.claimed_role) and C.role_def(n.claimed_role).keeps_back(n)
 	_public_disclosure(w, n, lines, facts, false, false)   # last words: nothing left to keep back
+	# The one thing it told the town it was keeping comes out now, or never (the Gainsayer; Michael, Dec 24).
+	if kept:
+		C.role_def(n.claimed_role).tell_kept(w, n, "these are its last words", "last")
+		_go_public(w, n, lines, facts, true, false)
 	# A Martyr who just declared has said what it is (Michael's review of playtest 73881).
 	var just_declared: bool = str(w.meeting.get("martyr_declared", {}).get("by", "")) == n.id
 	if lines.is_empty() and not just_declared:

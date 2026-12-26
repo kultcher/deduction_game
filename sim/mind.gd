@@ -36,6 +36,7 @@ static func say_voiced(n, key: String, fallback: String, slots: Dictionary = {})
 		"withhold_readings_fear_all": {"dorian": "concerned", "isolde": "concerned", "jory": "concerned", "merrin": "concerned"},
 		"withhold_readings_fear_rest": {"dorian": "concerned", "isolde": "concerned", "jory": "concerned", "merrin": "concerned"},
 		"defence_fear_plea": {"dorian": "concerned", "isolde": "concerned", "jory": "concerned", "merrin": "concerned"},
+		"take_back_claim": {"agnes": "concerned", "dorian": "concerned", "isolde": "concerned", "jory": "concerned", "merrin": "concerned"},
 		"protect_trust_now": {"agnes": "warm", "dorian": "warm", "edda": "warm", "fenwick": "warm", "isolde": "warm", "jory": "warm", "merrin": "warm"},
 		"request_ward": {"dorian": "concerned", "isolde": "concerned"},
 		"request_vigil": {"isolde": "concerned"},
@@ -723,8 +724,8 @@ static func _public_claim_decision(w, n) -> String:
 static func _claim_line(n, role: String) -> Dictionary:
 	return MindMeeting._claim_line(n, role)
 
-static func _info_intent(w, n, e: Dictionary) -> Dictionary:
-	return MindMeeting._info_intent(w, n, e)
+static func _info_intent(w, n, e: Dictionary, audience: String = "player") -> Dictionary:
+	return MindMeeting._info_intent(w, n, e, audience)
 
 static func info_line(w, n, e: Dictionary, audience: String = "player", speech_act: String = "answer") -> Dictionary:
 	return MindMeeting.info_line(w, n, e, audience, speech_act)
