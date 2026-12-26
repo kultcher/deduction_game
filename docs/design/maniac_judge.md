@@ -1,7 +1,7 @@
 # The Maniac in the judge (a plan for Michael)
 
-*By Claude-Lantern, Dec 25, 2026. **Steps 1 to 3, the ordinary Demon, the Breathstealer and the Vindictus, are built** (`workshop/maniac.gd`, `LiveActivityKernel.ManiacScore`,
-`test_maniac_judge`); the other Demons are still a plan. It sits beside Quill's plan for the trace solver
+*By Claude-Lantern, Dec 25, 2026. **All five steps, each Demon and then two at once, are built** (`workshop/maniac.gd`, `LiveActivityKernel.ManiacScore`,
+`test_maniac_judge`). It sits beside Quill's plan for the trace solver
 ([maniac_traces.md](maniac_traces.md)). The Maniac is today's Brute, renamed.*
 
 **What it's for (Michael, Dec 24):** it covers the Demon early by looking like the Demon. A Demon with honest alibis on kill nights is intended. The
@@ -96,6 +96,17 @@ confidence.
 **Measured at step 1 (the ordinary Demon):** judging takes about a third longer in a town of seven and half as long again in a town of ten, and at worst
 about twice as long, with nothing remembered between judgements. Other scripts: nothing.
 
+**Against the Scion (Dec 26; Michael asked).** Each listener's evening judged with the role on the script, then with it taken off. The role was in play, beside the ordinary Demon, on
+days 3 and 4, with no player acting:
+
+| | Towns of seven | Towns of ten | Worst single judgement | Before a hanging | After one |
+|---|---|---|---|---|---|
+| The Scion | 1% longer | 3% longer | 19% longer | no longer | 2 to 4% longer |
+| The Maniac | 35% longer | 61% longer | about 2.3 times as long | 21 to 43% longer | 51 to 66% longer |
+
+The Scion only adds a before and after to each hanging. The Maniac needs the walks weighed again for each different set of nights somebody kept home
+(`LiveActivityFactors._home_variant`). Sample: 14 towns of seven and 7 of ten for the Maniac, 13 and 8 for the Scion. Making it faster is Argon's.
+
 ## What step 1 does to beliefs
 
 The same 42 evenings in 14 towns with a Maniac in play, judged both ways (802 views):
@@ -154,6 +165,65 @@ the hanged person was a Minion, whichever Minion had been hunting. So each way o
 already points at the hanged person as a Minion, and the killings don't show whose they were, as the Breathstealer's do.
 
 **Speed:** judging takes about 30 to 50% longer on these scripts, and at worst about twice as long. **Not measured:** how whole games end.
+
+## Step 4, the Hexer (Dec 26)
+
+**Nothing says which kind of killing a death was,** so each is weighed both ways. In a town where a Minion was the Maniac:
+- **On the nights it hunted,** somebody walked to the victim's door. Being seen there tells against them as it would against a walking Demon. Where people spent the day says
+  nothing, since no hex did it.
+- **On the others** (after it hangs, or a night the bell rang) it's an ordinary Hexer's killing. Nobody walked, and whoever spent the day where the victim works or idles is suspected.
+- **The Hexer itself** is out at night no more and no less than any Minion, whoever is hunting.
+
+**The nights are read together.** On a plain Hexer script a listener weighs each night alone, because no one walks to a killing. A Maniac does, and it's the same person every night, so
+being near two killings counts for more than being near one. The days are still counted once, beside them.
+
+**A guard on a quiet night** is worth a little more here than beside a lone Hexer. A hex can find nobody, but a Maniac always comes. It's worth less again once somebody has hanged.
+
+**What it does to beliefs:** little on average. 33 evenings in 18 towns (20 in towns of seven, 13 in towns of ten; days 3 and 4), judged with the Maniac weighed and without:
+
+| Who | Believed evil before | With the Maniac weighed |
+|---|---|---|
+| The Demon, the Maniac alive | 56% | 57% |
+| The Maniac, alive | 64% | 66% |
+| Good people, the Maniac alive | 28% | 27% |
+| The Demon, the Maniac dead | 59% | 60% |
+| The Maniac, dead | 83% | 83% |
+| Good people, the Maniac dead | 22% | 22% |
+
+**Speed:** judging takes about 10% longer on these scripts, and at worst about three quarters longer. It's the cheapest of the four, since a Hexer has no walks to take away.
+**Not measured:** how whole games end.
+
+## What people are told of who hunted (Dec 26)
+
+A told bell, a Veteran's attacker and a Minion a Gravedigger found used to be weighed on their own, never beside anyone's walks, on every Maniac script. So a listener who believed
+the bell still held that night's walks against a Maniac. Now they're read beside the walks and beside the Hexer's days, and still count once themselves (Codex on #1483).
+- Two people, one at the door of each killing, and the first of them home for the second: without a bell the first looks nearly cleared. With one told of, both look like the killers.
+- In 46 evenings in towns of seven (26 beside an ordinary Demon, 20 beside a Hexer), it changed 6: nearly all where the Maniac had hanged, by up to 17 points for one person. The averages above hold.
+  No bell rang in those towns, so bells are covered by the test only.
+
+## Step 5, two Demons on the script (Dec 26)
+
+**Which Demon it is stays one hidden fact,** as on any script with two, and each kind is weighed with its own Maniac. So a town is judged halfway between the two. Once the town
+declares a Hexer, it's judged as beside a Hexer alone.
+
+**Someone waking silenced settles it:** the Demon is the Breathstealer, and was all along. Every earlier killing with no silence was then the Maniac's, and if someone hanged in between,
+that points at them. Until then no killing shows whose it was. This holds on scripts without a Maniac too: people used to go on half expecting a Hexer after somebody woke silenced.
+
+**What people don't work out:** that a Breathstealer who has never silenced anyone must have a Maniac hunting for it. It would make a Maniac a little likelier on those scripts. I left
+it out as sharper than most people would manage.
+
+**What it does to beliefs.** 54 evenings in 28 towns of seven (days 3 and 4), judged with the Maniac weighed and without:
+
+| Script | Evenings | The Demon | The Maniac | Good people |
+|---|---|---|---|---|
+| Ordinary Demon and Hexer, the Maniac alive | 14 | 52% to 51% | 69% to 69% | 26% to 26% |
+| Ordinary Demon and Breathstealer, the Maniac alive | 17 | 61% to 59% | 69% to 68% | 30% to 31% |
+| Hexer and Vindictus, the Maniac alive | 11 | 58% to 56% | 63% to 64% | 32% to 33% |
+
+- **After the Maniac hangs** there were only 12 evenings, too few to read much into. Beside a Breathstealer the hanged Maniac went from 81% to 93% (3 evenings).
+- **One listener was led well astray** (seed 7, day 4). The killings went from several traces to one after an innocent was hanged. The real reason was a bell nobody had told of, but they
+  wondered whether they'd hanged the Maniac, and suspected the real killers about 30 points less. That's a fair mistake to make.
+- **Speed:** judging takes about 30 to 50% longer on these scripts, and at worst about twice as long. **Not measured:** how whole games end, and towns of ten.
 
 ## Answers to Quill
 

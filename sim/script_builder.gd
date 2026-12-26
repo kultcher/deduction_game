@@ -69,11 +69,7 @@ static func dynamic(opts: Dictionary = {}):
 	s.name = str(opts.get("name", "Dynamic"))
 	s.demons = ["demon"] if "demon" in pool.demons and not "demon" in excluded else []
 	var forced: Array = opts.get("forced", [])
-	# A Maniac goes with one Demon. Marked beside another, it takes that one: the ordinary Demon, which nobody marked, gives way.
 	var marks: Array = opts.get("include", []) + forced
-	var marked_demons: Array = marks.filter(func(r): return ScriptDef.C.is_demon(str(r)) and not r in excluded)
-	if "maniac" in marks and not "maniac" in excluded and not marked_demons.is_empty() and not "demon" in marked_demons and not jinxed("maniac", marked_demons):
-		s.demons = []
 	for id in marks:
 		if jinxed(id, s.minions + s.town + s.demons + s.secrets) or (not id in forced and jinxed(id, forced + s.demons)):
 			continue
@@ -124,8 +120,7 @@ static func _drawable(pool: Dictionary, favoured: Array) -> Dictionary:
 
 ## Whether `id` can never share a script with one of `roles` (ScriptDef.JINXES).
 static func jinxed(id: String, roles: Array) -> bool:
-	return ScriptDef.JINXES.any(func(j): return id in j.roles and j.roles.any(func(r): return r != id and r in roles)) \
-		or (not id in roles and (id == "maniac" or ScriptDef.C.is_demon(id)) and ScriptDef.maniac_crowded(roles + [id]))
+	return ScriptDef.JINXES.any(func(j): return id in j.roles and j.roles.any(func(r): return r != id and r in roles))
 
 
 ## Whether adding `id` keeps the script within every cap and jinx.

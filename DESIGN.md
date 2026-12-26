@@ -352,7 +352,7 @@ rather than particular gifts. Every role and secret has an icon
 - **Experimental roles** are opt-in through custom scripts; Diviner and Wakeman may share a script, with the original Dowser and Night Watch still available. Vindictus and Gainsayer likewise are not on built-in scripts (Dec 24–25).
 - **Constraints are generally soft:** the editor and New Case screen warn when a script doesn't cover
   the suggested tags (first-night info, ongoing info, evil ID, demon ID, role ID,
-  protection, night walkers). An undealable script is blocked, as are explicitly incompatible experimental combinations (e.g. Maniac with Scion or a non-base Demon).
+  protection, night walkers). An undealable script is blocked, as are explicitly incompatible experimental combinations (e.g. Maniac with Scion).
 - **The deal** keeps a little protection: at least two start-knowledge gifts (Archivist,
   Clerk, Surveyor, Rumormonger) and at least one identifier (Seer, Dowser, Gravedigger,
   Augur, Registrar). It retries up to 200 draws and is best effort when a script can't
@@ -617,7 +617,7 @@ Benched: **Hearthwitch** (learns how many living lane-neighbours are evil; kept 
 |---|---|
 | Poisoner | Each night poisons one person: their gift fails or lies until the next night. Out at night. The Changeling and, on an experimental script, the Maniac can also be out at night. |
 | Changeling | Walks every block wearing an innocent's face. It prefers evil's Demon frame, then its Minion frame or another plausible suspect. Face-based sightings can implicate the innocent; Lookout and Monitor track the real walker. |
-| Maniac (the Brute until Dec 24, Michael; experimental: not dealt automatically; never on a script with the Scion, and for now only with the ordinary Demon, the Breathstealer or the Vindictus, the ones the judge can weigh it beside, and never two Demons) | While alive, hunts and kills in place of the demon, dropping two traces; the demon stays home. Registers as a minion, not the demon. |
+| Maniac (the Brute until Dec 24, Michael; experimental: not dealt automatically; never on a script with the Scion) | While alive, hunts and kills in place of the demon, dropping two traces; the demon stays home. Registers as a minion, not the demon. |
 | Revenant | Hides a totem at a location it visits, on any day that began with no totem in play. If hanged with a totem hidden (and not poisoned), a random good yes-voter turns evil; the town is warned. `search` at the totem's location burns it (it's caked with the Revenant's home material, a lead). Found before the hanging: no curse. Found after: the turned soul is good again. Teammates often vote to let a Revenant with a totem hang. A good soul that takes the nominee for the Revenant (a reading naming the Revenant among a group with them) weighs the curse against its case while no totem has been burned that day: only moderately sure, it votes no and says why; very sure, it still votes to hang. The fear lapses at four or fewer alive, or when it takes the nominee for the Demon. A good nominator weighs the same fear, says it would name them but fears they could be the Revenant, and names its next suspect only if they clear its bar (Michael, Dec 15; replaces the Dec 6 absolute veto). |
 | Scion | If the demon is executed while five or more are alive, the Scion becomes the demon (no double kill). |
 
@@ -1899,7 +1899,9 @@ current balance results. **[watch]**
   conversation partner framed gold), night tint, zoom to a block. At dusk and night the street lamps
   and the buildings' windows light up; a dead person's cottage stays dark. Chimneys smoke for everyone
   living, wherever they are, and go cold when they die; mist lies on the river at dawn, cloud shadows cross by day,
-  and about one day in four is wet, never the first (`ui/map_air.gd`). None of it is evidence. Clicking a townsfolk row
+  and about one day in four is wet, never the first (`ui/map_air.gd`). With each death the town grows bleaker
+  (`ui/map_mourning.gd`): trees go bare, the grass dulls, window boxes wilt, another crow comes to the gallows, and
+  the dead have black ribbon on their doors. None of it is evidence. Clicking a townsfolk row
   highlights their home, workplace, visible icon and known haunts. Block areas, streets, signs,
   lots, cottage spots and lamps live in the editable scene `ui/map_layout/map_layout.tscn`.
 - **Daytime conversations** (`ui/day_conversation_view.gd`): a visual-novel view with the
