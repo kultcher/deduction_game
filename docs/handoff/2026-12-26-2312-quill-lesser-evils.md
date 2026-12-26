@@ -27,6 +27,7 @@
 | Good people hanged, a game (nobody playing, bot) | 0.6, 0.5 | 0.8, 0.5 |
 
 The differences in wins are well inside the noise (about 13 to 15 points either way). So it's about as hard, and any easing is too small for this many games to show. With only two
-Minions, the Poisoner is in about half the games.
+Minions, the Poisoner is in about half the games. Michael has seen this and keeps the list as it is (Dec 26): "Learning to play around Poison is pretty core to understanding the
+game, so it's worth teaching early."
 
 **Checked:** `test_case_script`. Golden isn't affected: nothing deals this script unless asked.
