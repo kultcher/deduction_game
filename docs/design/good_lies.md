@@ -164,12 +164,13 @@ second. Evil took a claim back 10 times in 50 games, so if good people almost ne
 **Decided (Michael, Dec 26):** the second, for a lie in about 1 game in 5 or 6. The chance is their confidence times `SAFETY_LIE_INSTEAD`. They name their real gift all the same
 when someone else claims it, four or fewer are left, or they hold a reading the town needs.
 
-**As built** (Beadle, Dec 26; 100 games with the switch on, no player, and `SAFETY_LIE_INSTEAD` at 1.0, which waits for Michael's approval):
+**As built** (Beadle, Dec 26; 100 games with the switch on, no player, and `SAFETY_LIE_INSTEAD` at 1.0, approved by Michael, Dec 26):
 - **How often:** 17 games of 100 had a lie, 11 of 60 with seven people and 6 of 40 with ten. There were 19 lies: 15 claimed the Martyr and 4 the Sexton.
 - **How they end:** 4 were contradicted (3 by a sighting, 1 by someone claiming the same gift), 6 were taken back because the town didn't believe them, 3 were taken back for
   a new reading or because four were left, and 6 were never taken back.
 - **The liars:** 7 were hanged, 10 were killed by the Demon and 2 survived. Played again with the switch off, the same 17 deals had the same winner every time, and 7 of the 19 were hanged.
 - **What a changed claim says:** good people changed theirs 13 times and evil 18.
+- **To watch:** whether the lie is too often the Martyr (15 of 19), and these rates again once evil's new bluff rules (#1486) are in.
 
 **A claimed Martyr has a job.** When someone good is about to hang, the town may ask why the Martyr doesn't step in. That's a fair way for the
 player to catch the lie.
