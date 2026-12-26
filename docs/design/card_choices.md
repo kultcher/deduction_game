@@ -117,14 +117,8 @@ is working out what the average listener doubts (`SourceDoubt.derive`), and most
 - **On filing a case that keeps an earlier answer:** "This case keeps your earlier answer: Dorian's Dowser reading (Edda). If it's wrong, it can weaken this case. Clear it on the
   card to leave it out." With several, "If one is wrong, it can weaken this case. Clear them on the card to leave them out."
 
-**In the Field Manual (draft, for Michael).** Two passages there say the opposite today, telling the player to answer every question.
-
-- *Case Workshop,* in place of "Some cards ask you a question…": "Some cards ask you a question, like who a reading means or which Role a Town Hall record means. **Answering is a
-  gamble.** Leave it blank, and nothing changes. A right answer makes your case land harder with everyone who hears it, and the less obvious it was, the more it helps. A wrong one can make
-  it land softer. The same goes for calling a reading Lying or Mistaken. Nobody will tell you which answers were right while the case is open.
-  (Saying why someone was out at night, whom a Lamplighter counted, or which of a Psychologist's statements was false never carries this risk.)"
-- *What makes a good case,* in place of "Answered questions": "**Answers you believe in.** Answer a card's question when you have a reason to. A right answer strengthens your case, a wrong
-  one can weaken it, and a blank costs nothing."
+- **In the Field Manual** (approved Dec 26), where two passages told the player to answer every question: "Case Workshop" explains the gamble, which answers carry no risk, and that
+  nobody will tell you which were right before the game ends. "What makes a good case" says to answer when you have a reason to.
 
 ## The reveal line (wording approved by Michael, Dec 25)
 
