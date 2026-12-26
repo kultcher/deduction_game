@@ -78,9 +78,9 @@ func _delivery_boundary() -> void:
 func _challenged_metadata() -> void:
 	var n = preload("res://sim/npc.gd").new()
 	n.id = "merrin"
-	n.name = "Merrin"
+	n.name = "Merritt"
 	var statement = "That sighting doesn't give you the right to demand my whereabouts."
-	var response = {"lines": ["Merrin looks away.", {
+	var response = {"lines": ["Merritt looks away.", {
 		"speaker": n.id, "name": n.name, "text": "Hound me if you must; my private steps remain my own.",
 		"statement": statement, "event_id": "refusal:1", "audience": "player", "speech_act": "answer", "relation": "independent",
 		"canonical": {"kind": "conceal", "statement": statement, "event_id": "refusal:1"}},
@@ -165,21 +165,21 @@ func _flow() -> void:
 
 func _presence() -> void:
 	var expected = {
-		"agnes": "Oh, yes. I did see Jory at the tavern yesterday evening. Fenwick was there too.",
-		"bart": "Right. Saw Jory at the tavern yesterday evening. Fenwick too.",
-		"constance": "As I recall, Jory was at the tavern yesterday evening. Fenwick was there as well.",
-		"dorian": "Um, yes— I saw Jory at the tavern yesterday evening—I mean, I happened to be there, not that I was keeping tabs on anyone. And Fenwick was there too, if that matters.",
-		"edda": "Let's see now. I saw Jory at the tavern yesterday evening, plain as day. Fenwick was right there too.",
-		"fenwick": "Picture the scene: Who should grace my line of sight but Jory at the tavern yesterday evening—halfway to tomorrow before today's even finished! And Fenwick was there to complete the picture.",
-		"greta": "If you're keeping a tally: I saw Jory at the tavern yesterday evening. Make of it what you want. Saw Fenwick there too.",
-		"hollis": "To be precise: I observed Jory at the tavern yesterday evening—'observed' in the strict visual sense, you understand. I likewise noted Fenwick there.",
-		"isolde": "If it helps, I did see Jory at the tavern yesterday evening, though I'd hate for a simple sighting to bring them any trouble. Fenwick was there as well, harmlessly enough.",
-		"jory": "Easy! Jory—at the tavern yesterday evening. Saw them myself. Fenwick too, same place.",
-		"kiran": "Now there's a question I can oblige you on: Jory was at the tavern yesterday evening—I saw them myself. And Fenwick was gracing the place as well.",
-		"lian": "Short version: Jory was at the tavern yesterday evening. Saw them myself. Fenwick was there too.",
-		"merrin": "Oh, I dread what grim conclusion you'll draw from this, truly I do— I saw Jory at the tavern yesterday evening. And Fenwick was there in the gathering gloom as well!",
-		"nisha": "One verified observation: I saw Jory at the tavern yesterday evening. Keep the sighting separate from what it implies. Fenwick was also present.",
-		"odette": "Brace yourself: Jory was at the tavern yesterday evening. I saw them myself—utterly scandalous, I'm sure. Fenwick was there as well.",
+		"agnes": "Oh, yes. I did see Jory at the tavern yesterday evening. Finnegan was there too.",
+		"bart": "Right. Saw Jory at the tavern yesterday evening. Finnegan too.",
+		"constance": "As I recall, Jory was at the tavern yesterday evening. Finnegan was there as well.",
+		"dorian": "Um, yes— I saw Jory at the tavern yesterday evening—I mean, I happened to be there, not that I was keeping tabs on anyone. And Finnegan was there too, if that matters.",
+		"edda": "Let's see now. I saw Jory at the tavern yesterday evening, plain as day. Finnegan was right there too.",
+		"fenwick": "Picture the scene: Who should grace my line of sight but Jory at the tavern yesterday evening—halfway to tomorrow before today's even finished! And Finnegan was there to complete the picture.",
+		"greta": "If you're keeping a tally: I saw Jory at the tavern yesterday evening. Make of it what you want. Saw Finnegan there too.",
+		"hollis": "To be precise: I observed Jory at the tavern yesterday evening—'observed' in the strict visual sense, you understand. I likewise noted Finnegan there.",
+		"isolde": "If it helps, I did see Jory at the tavern yesterday evening, though I'd hate for a simple sighting to bring them any trouble. Finnegan was there as well, harmlessly enough.",
+		"jory": "Easy! Jory—at the tavern yesterday evening. Saw them myself. Finnegan too, same place.",
+		"kiran": "Now there's a question I can oblige you on: Jory was at the tavern yesterday evening—I saw them myself. And Finnegan was gracing the place as well.",
+		"lian": "Short version: Jory was at the tavern yesterday evening. Saw them myself. Finnegan was there too.",
+		"merrin": "Oh, I dread what grim conclusion you'll draw from this, truly I do— I saw Jory at the tavern yesterday evening. And Finnegan was there in the gathering gloom as well!",
+		"nisha": "One verified observation: I saw Jory at the tavern yesterday evening. Keep the sighting separate from what it implies. Finnegan was also present.",
+		"odette": "Brace yourself: Jory was at the tavern yesterday evening. I saw them myself—utterly scandalous, I'm sure. Finnegan was there as well.",
 	}
 	for id in Fixtures.IDS:
 		var approved = Fixtures.flow_parts(id, Fixtures.FLOW_SCENARIOS[1])
@@ -221,7 +221,7 @@ func _presence() -> void:
 	unstructured[1].erase("form")
 	_check(unstructured[1].statement in Dialogue.compose_turn("agnes", unstructured, {}, {})[1].text, "similar prose without an approved form is never parsed")
 	var qualified = base.duplicate(true)
-	qualified[1].statement = "Greta said she might have seen Fenwick at the tavern yesterday evening."
+	qualified[1].statement = "Greta said she might have seen Finnegan at the tavern yesterday evening."
 	_check(qualified[1].statement in Dialogue.compose_turn("agnes", qualified, {}, {})[1].text, "changed attribution or uncertainty fails closed to the complete canonical sentence")
 	for malformed in [null, "not a descriptor", {"scene": "not a scene"}]:
 		var broken = base.duplicate(true)
@@ -267,7 +267,7 @@ func _live_presence() -> void:
 	var rng = w.rng.state
 	var suspicion = n.suspicion.duplicate(true)
 	var reply = Mind.answer_today(w, n, "yesterday evening")
-	_check(reply.lines.size() == 1 and "Oh, yes. I did see Jory at" in reply.lines[0].text and reply.lines[0].text.ends_with("Fenwick was there too."), "real daytime answer uses semantic grouping and question delivery")
+	_check(reply.lines.size() == 1 and "Oh, yes. I did see Jory at" in reply.lines[0].text and reply.lines[0].text.ends_with("Finnegan was there too."), "real daytime answer uses semantic grouping and question delivery")
 	var expected: Array = []
 	for who in ["jory", "fenwick"]:
 		expected.append({"kind": "sighting", "subject": [who], "block": "square", "day": 2, "phase": C.EVENING, "source": n.id,
@@ -290,7 +290,7 @@ func _live_presence() -> void:
 			"Jory", "I saw ", " at the tavern yesterday evening.")
 	_check(groups.size() == 2, "legacy observation packing uses explicit scene identity even when prose matches")
 	var incomplete: Array = []
-	for subject in ["Jory", "Fenwick"]:
+	for subject in ["Jory", "Finnegan"]:
 		Dialogue.Observations.add(incomplete, "sighting", {"source": n.id, "place_id": "loc:tavern"}, subject, "I saw ", " at the tavern.")
 	_check(incomplete.size() == 2, "missing observation time never authorizes slot grouping")
 	# The subject's name may occur in the authored location/time too.
@@ -351,11 +351,11 @@ func _batch2_voices() -> void:
 		"opinion_accuse": {"subject": "Edda"},
 		"defence_line": {},
 		"defence_reveal": {"role": "Lamplighter"},
-		"defence_lying": {"source": "Hollis"},
-		"defence_misled": {"source": "Hollis"},
+		"defence_lying": {"source": "Howell"},
+		"defence_misled": {"source": "Howell"},
 		"defence_desperation": {},
 		"defence_framed": {},
-		"defence_lying_night": {"source": "Hollis", "when": "the second night"},
+		"defence_lying_night": {"source": "Howell", "when": "the second night"},
 		"offer_thanks": {},
 		"distrust_action": {"action": "You broke your promise to me."},
 		"distrust_outsider": {},
@@ -385,7 +385,7 @@ func _batch3_voices() -> void:
 	var slot_specs = {
 		"fear_gift_refusal": {},
 		"request_ward": {},
-		"request_vigil": {"block": "the Square", "name": "Hollis"},
+		"request_vigil": {"block": "the Square", "name": "Howell"},
 		"request_confidence": {},
 		"request_declined": {},
 		"protect_wait_tomorrow": {},
@@ -406,7 +406,7 @@ func _batch3_voices() -> void:
 		"role_query_refuse": {},
 		"gift_req_counter": {"counter": "I'd sooner look at Edda."},
 		"gift_req_refuse": {},
-		"meeting_agree_accuse": {"accuser": "Hollis", "target": "Edda"},
+		"meeting_agree_accuse": {"accuser": "Howell", "target": "Edda"},
 		"meeting_accuse_hint": {"target": "Edda"},
 		"relay_claim_authorship": {},
 		"release_confidence_public": {},
@@ -433,12 +433,12 @@ func _batch4_voices() -> void:
 		"tell_trait_rival": {"subject": "Edda", "words": "pigheaded"},
 		"tell_trait_self": {"words": "fairly level-headed"},
 		"tell_bond_third_close": {"a": "Edda", "b": "Jory"},
-		"tell_bond_third_rival": {"a": "Odette", "b": "Isolde"},
+		"tell_bond_third_rival": {"a": "Odette", "b": "Isobel"},
 		"tell_bond_self_close": {"other": "Edda"},
-		"tell_bond_self_rival": {"other": "Isolde"},
-		"meeting_accuse_vibes": {"target": "Dorian"},
-		"meeting_accuse_reason": {"target": "Dorian", "reason": "My own sight named them"},
-		"nomination_no_reasons": {"target": "Dorian"},
+		"tell_bond_self_rival": {"other": "Isobel"},
+		"meeting_accuse_vibes": {"target": "Desmond"},
+		"meeting_accuse_reason": {"target": "Desmond", "reason": "My own sight named them"},
+		"nomination_no_reasons": {"target": "Desmond"},
 		"nomination_recap": {"recap": "a public account"},
 		"nomination_held_reason": {},
 		"night_saw_nobody": {},
@@ -459,9 +459,9 @@ func _batch4_voices() -> void:
 		"approach_open_gift": {},
 		"approach_open_gossip": {},
 		"approach_frame_warn": {"subject": "Edda", "reason": "Something's off about them."},
-		"gossip_secret": {"subject": "Dorian", "secret": "goes gambling"},
+		"gossip_secret": {"subject": "Desmond", "secret": "goes gambling"},
 		"gossip_empty": {},
-		"gossip_reading": {"source": "Hollis", "role": "Seer", "report": "neither was the demon"},
+		"gossip_reading": {"source": "Howell", "role": "Seer", "report": "neither was the demon"},
 		"gossip_sighting": {"source": "Jory", "subject": "Odette", "block": "Market Row", "night": "on night 1"},
 		"gift_req_agree_seer": {"target": "Edda"},
 		"gift_req_agree_warden": {"target": "Jory"},

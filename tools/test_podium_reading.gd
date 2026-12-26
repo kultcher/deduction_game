@@ -114,9 +114,18 @@ func _run() -> void:
 	# Evil: the same answers, each a logged lie.
 	var ev = w.by_id[found.evil]
 	w.case_script.secrets = []  # no burden to bluff
-	var lies: int = w.dlog.entries.filter(func(e): return e.type == "think" and e.actor == ev.id and e.data.get("lie", false)).size()
-	var er: Dictionary = Confront.town_reading(w, ev, _card(seer, ev, other), seer.id)
-	check(not er.done and w.dlog.entries.filter(func(e): return e.type == "think" and e.actor == ev.id and e.data.get("lie", false)).size() == lies + 1, "evil's answer is a logged lie: %s" % er.line.text)
+	# Over the same days' draws, so every answer is checked. Pointing elsewhere logs a second line, saying whom it turned the reading onto.
+	var lied: Dictionary = {}
+	for d in range(day, day + 20):
+		w.day = d
+		var lies: int = w.dlog.entries.filter(func(e): return e.type == "think" and e.actor == ev.id and e.data.get("lie", false)).size()
+		var er: Dictionary = Confront.town_reading(w, ev, _card(seer, ev, other), seer.id)
+		var logged: int = w.dlog.entries.filter(func(e): return e.type == "think" and e.actor == ev.id and e.data.get("lie", false)).size() - lies
+		if er.done or logged != (2 if er.pick == "look_elsewhere" else 1):
+			check(false, "day %d, evil's '%s' is a logged lie (%d logged): %s" % [d, er.pick, logged, er.line.text])
+		lied[er.pick] = er.line.text
+	w.day = day
+	check(lied.size() == 4, "evil gives all four answers, each a logged lie: %s" % str(lied))
 	# A dead reader.
 	seer.alive = false
 	var dead_ok := true

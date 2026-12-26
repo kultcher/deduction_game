@@ -47,7 +47,7 @@ func _test_stage_button() -> void:
 	var stage = CourtroomStage.new()
 	holder.add_child(stage)
 	await process_frame
-	stage.push([_speech("isolde", "Isolde", "I have something to say.")])
+	stage.push([_speech("isolde", "Isobel", "I have something to say.")])
 	_check(stage.continue_button.text == "Done", "the only speaker so far: Done")
 	stage.push([_speech("kiran", "Kiran", "And I.")])
 	_check(stage.continue_button.text == "Continue", "once the next speaker is queued, the button says Continue")
