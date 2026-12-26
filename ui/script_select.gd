@@ -10,10 +10,10 @@ const ScriptCard = preload("res://ui/script_card.gd")
 const C = preload("res://sim/content.gd")
 const ScriptDef = preload("res://sim/script_def.gd")
 
-## In Michael's order. The descriptions went to him on Dec 26; the first script's is still a DRAFT, since he's writing his own. It's the one
+## In Michael's order, with his words or ones he has seen (Dec 26). The first is the one
 ## to play after the tutorial: "try your hand at a real game without being thrown into the deep end".
 const SCRIPTS = [
-	{"id": "starter", "title": ScriptDef.STARTER_NAME, "words": "A real case in a small town of seven, with fewer roles to keep track of. The place to go after the tutorial.", "glow": Color("e0a83a")},
+	{"id": "starter", "title": ScriptDef.STARTER_NAME, "words": "A simpler case for novice Demonologists. It expands on the tutorial's script, so most of the roles should be familiar, but with enough uncertainty to keep you guessing.", "glow": Color("e0a83a")},
 	{"id": "usual", "title": ScriptDef.DEFAULT_NAME, "words": "The classic case: a fixed script of fifteen gifts, four minions and one Demon.", "glow": Color("e0452f")},
 	{"id": "dynamic", "title": "Dynamic", "words": "A new script for every case, drawn from nearly all the roles. You'll never know quite what to expect.", "glow": Color("2fb39c")},
 	{"id": "custom", "title": "Custom", "words": "Choose every role yourself, or load a script you've saved.", "glow": Color("8a63e0")},
