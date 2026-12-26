@@ -477,9 +477,19 @@ The reworked Martyr can publicly declare once per case when the meeting settles 
 
 - **What does the Storyteller choose?** Which kind of answer, and whom it names. It prefers "was there" when it can.
 - **When is it fixed?** No standing choice. It is resolved for the block walked to that night.
-- **A sound gift generally helps good,** best first: an evil soul seen out; a good walker evil has been framing, seen where their gift takes them; anyone else seen out; someone framed, not seen; any other good soul, not seen. An evil soul is named as "not seen" only when there is nobody else. Leaning evil it is still true, but any true answer will do.
-- **At the murder** a good soul who really walked there is named late, since being seen there hurts them. It clears someone instead.
-- **"Wasn't there"** prefers someone who lives on that block. A sound gift never says it of someone who walked there behind a stolen face.
+- **A sound gift generally helps good.** It tells of someone out when it can: an evil soul first, then a good walker evil has been framing, seen where their gift takes them,
+  then anyone else.
+- **With nobody to tell of, "wasn't there"** goes by where people live (Michael, Dec 26). Not seeing someone away from their own street says little, but on it, it says they
+  never left home to kill. So:
+  1. someone good evil is framing, whom the town has come to suspect, if they live on that block or the murder was there;
+  2. otherwise anyone who lives there, evil included, at random;
+  3. if nobody else lives there, anyone who wasn't there, at random.
+
+  Someone is always being framed, so a frame counts only once it's working. For now that means three people have accused them since yesterday, evil's own sign that a
+  frame is stacked high enough (**the floor is awaiting Michael's approval**).
+- **Leaning evil** it's still true, but any true answer will do, "was there" when it can.
+- **At the murder,** if only good souls walked there, it tells of someone who didn't instead, chosen the same way, since being seen there would hurt them.
+- **It never says** "wasn't there" of someone who walked there behind a stolen face.
 - **A night nobody can be seen** (Vindictus) reads like any quiet one: always "wasn't".
 - **Broken: wrong three times in four,** whichever way the Storyteller leans, so nobody can simply turn it round (Michael, Dec 24). The rest of
   the time it gives an ordinary true answer, "was there" when it can, without the lean towards helping good.

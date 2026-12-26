@@ -115,9 +115,45 @@ func _run() -> void:
 	w.dark_nights.erase(w.day)
 	st.lean = "neutral"
 	var frame: String = frames.frame(w, "demon")
-	if frame != "" and frame != wm.id:
-		_night(w, [])
-		check(_reads(w, wm, w.by_id[frame].home_block, 20).all(func(e): return e.data.who == frame or frames.is_frame(w, e.data.who) or e.data.who == str(w.evil_plan.get("scapegoat", ""))), "with nobody out, it speaks for someone evil has been framing")
+	# Whom it didn't see, with nobody out (Michael, Dec 26). Injected: evil's scapegoat, the accusers, and the murder's block.
+	var log_was: Array = w.public_log.duplicate()
+	var plan_was: Dictionary = w.evil_plan.duplicate()
+	w.evil_plan["demon_frame"] = ""
+	var street := func(k: String) -> Array: return w.living().filter(func(m): return m != wm and m.home_block == k)
+	var victim = good.filter(func(m): return street.call(m.home_block).size() >= 2)[0]
+	var there: String = victim.home_block
+	var far: String = C.BLOCKS.keys().filter(func(k): return k != there and not street.call(k).is_empty())[0]
+	w.evil_plan["scapegoat"] = victim.id
+	_night(w, [])
+	var names := func(block: String) -> Array:
+		var out: Array = []
+		for e in _reads(w, wm, block, 200):
+			if not e.data.who in out:
+				out.append(e.data.who)
+		out.sort()
+		return out
+	var ids_of := func(ms: Array) -> Array:
+		var out: Array = ms.map(func(m): return m.id)
+		out.sort()
+		return out
+	check(names.call(there) == ids_of.call(street.call(there)), "a frame nobody has taken up counts for nothing: it's anyone who lives there")
+	for by in others.filter(func(m): return m != victim).slice(0, Tuning.Evil.FRAME_ACCUSERS):
+		w.public_log.append({"day": w.day, "kind": "accusation", "subjects": [victim.id], "by": by.id})
+	check(names.call(there) == [victim.id], "once the town suspects them, it speaks for them on their own street")
+	check(names.call(far) == ids_of.call(street.call(far)), "but not on another, where it would clear them of nothing")
+	var kin: Array = street.call(demon.home_block)
+	check(demon in kin and demon.id in names.call(demon.home_block) if demon.home_block != there else true, "and it may speak for someone evil who lives there")
+	var walker = good.filter(func(m): return m != victim)[0]
+	_night(w, [[demon, far], [walker, far]])
+	check(_reads(w, wm, far, 20).all(func(e): return e.data.who == demon.id and e.data.out), "seeing someone still comes first")
+	_night(w, [[demon, far]])
+	w.changeling_id = demon.id   # injected: the Demon passes unseen, in the Wakeman's own face
+	w.changeling_face = wm.id
+	check(names.call(far) == [victim.id], "at the murder it speaks for them wherever they live")
+	w.changeling_id = ""
+	w.changeling_face = ""
+	w.public_log = log_was
+	w.evil_plan = plan_was
 	# Injected: the poison is set by hand, to test the broken reading alone.
 	wm.poisoned = true
 	st.lean = "evil"
