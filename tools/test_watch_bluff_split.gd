@@ -93,7 +93,8 @@ func _run() -> void:
 	# The planter. Only this Minion could plant: the rest of its team is taken as silenced.
 	for x in w.evil_team():
 		x.silenced = x != m
-	var was_log: Array = m.info_log.duplicate()
+	# Without any Night Watch report of its own: the deal may already have it bluffing one.
+	var was_log: Array = m.info_log.filter(func(x): return x.role != "nightwatch")
 	# Each report, then the next morning's plan. Injected: the denial is cleared before it, so only the stored
 	# night stops the planter.
 	var late: int = nd + 1 - Tuning.Evil.PLANT_DENIAL_COOLDOWN_DAYS
