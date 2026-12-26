@@ -72,6 +72,8 @@
 ##             always-on movement connection. (CaseEval's usual reading.)
 ##   "hexer"   declared, or a Hexer-only script: each night by itself (the Demon doesn't
 ##             walk), and the Hexer's day evidence as one always-on day connection.
+##   "hunted"  a Hexer-only script with a Maniac: whoever hunts in the Hexer's place does walk, the same person every
+##             night until they hang, so every night and trace together as for a walker, and the day connection too.
 ## The Hexer's day evidence (the Hexer factor: kills against day logs, daytime sightings and
 ## haunts) is read in that one place only. Every other judgement runs with the factor off;
 ## the day connection's value is what the factor adds on the day cards (on minus off).
@@ -91,7 +93,7 @@ const LiveActivity = preload("res://workshop/live_activity.gd")
 const DayPresence = preload("res://workshop/day_presence.gd")
 const Profiler = preload("res://workshop/profiler.gd")
 
-## Tests and tools only: read movement as this row ("none", "walker" or "hexer") whatever
+## Tests and tools only: read movement as this row ("none", "walker", "hexer" or "hunted") whatever
 ## the town's demon mix is. It changes the grouping, not the mix the judge uses. Empty in play.
 static var force_row: String = ""
 
@@ -812,7 +814,7 @@ static func common_shift(scores: Array, target: float) -> float:
 	return (lo + hi) / 2.0
 
 
-## How movement is read: "walker", "hexer" or "none" (see the header). It follows the town's
+## How movement is read: "walker", "hexer", "hunted" or "none" (see the header). It follows the town's
 ## demon mix, which the declaration sets and a one-kind script fixes from the start.
 static func row(view: Dictionary) -> String:
 	if force_row != "":
@@ -821,7 +823,7 @@ static func row(view: Dictionary) -> String:
 	if share <= 0.0:
 		return "walker"
 	if share >= 1.0:
-		return "hexer"
+		return "hunted" if Maniac.possible(view) else "hexer"
 	return "none"
 
 
@@ -892,7 +894,7 @@ static func items(by_id: Dictionary, held: Array, people: Array, row_name: Strin
 		return got
 	var is_night := func(c: Dictionary) -> bool:
 		return (c.kind in NIGHT_KINDS or (c.kind == "report" and str(c.get("role", "")) in NIGHT_ROLES)) and int(c.get("night", -1)) >= 0
-	if row_name == "walker":
+	if row_name in ["walker", "hunted"]:
 		# The full movement model: one always-on connection that never merges.
 		var mv: Array = held.filter(func(id): return is_night.call(by_id[id]) or by_id[id].kind in TRACE_KINDS)
 		if not mv.is_empty():
@@ -1147,7 +1149,7 @@ static func items(by_id: Dictionary, held: Array, people: Array, row_name: Strin
 			if c.kind == "secret_claim":
 				lone_ctx = holder_ctx.call([id], [])   # a rival's claim, or X's own
 			out.append({"key": id, "ids": [id], "ctx": lone_ctx, "kind": "card"})
-	if row_name == "hexer":
+	if row_name in ["hexer", "hunted"]:
 		# The Hexer's day evidence, in one always-on connection (see the header).
 		var day_cards: Array = held.filter(func(id): return by_id[id].kind in DAY_KINDS)
 		if not day_cards.is_empty():
