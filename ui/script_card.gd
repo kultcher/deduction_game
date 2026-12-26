@@ -90,7 +90,7 @@ func _lay_out() -> void:
 	# The name on one line, as large as fits.
 	var font: Font = _name.get_theme_font("font")
 	var fs: int = clampi(roundi(w * 0.115), 16, 40)
-	while fs > 14 and font.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > w - pad * 2.0:
+	while fs > 11 and font.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > w - pad * 2.0:
 		fs -= 1
 	_name.text = title
 	_name.add_theme_font_size_override("font_size", fs)
