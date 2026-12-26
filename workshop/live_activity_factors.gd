@@ -3,9 +3,11 @@
 ## handles (split from `workshop/live_activity.gd`; part of LiveActivity's inheritance chain).
 extends "res://workshop/live_activity_pack.gd"
 static var _factor_handles: Dictionary = {}
-static var _factor_handle_cap: int = 2048
+static var _factor_handle_cap: int = 8192
 static var _factor_clear_pending: bool = false
 static var _contests_result_cache: Dictionary = {}
+static var _home_variant_cache: Dictionary = {}
+const HOME_VARIANT_CACHE_CAP: int = 2048
 static var _log_good_cache: Dictionary = {}
 static var _core_cache: Dictionary = {}
 static var _mru_factor = null
@@ -694,6 +696,26 @@ static func _home_variant(view: Dictionary, ids: Array, env: Dictionary, cards: 
 		guard_items: Array, profiles: Array, contests: Array, stride: int, nights: int) -> Dictionary:
 	var out_env: Dictionary = env.duplicate(false)
 	out_env["demon_events"] = Maniac.home_events(env.demon_events, nights)
+	var has_contests: bool = not contests.is_empty()
+	var has_guards: bool = not guard_items.is_empty()
+	var hv_key: String = ""
+	if has_contests:
+		var curse: Dictionary = view.get("chronology", {}).get("curse", {})
+		var forced_out_ids: Array = checked.slice(cards.size()).map(func(x): return str(x.get("id", "")))
+		hv_key = SolverBackend.cache_key([
+			out_env, packed.ints, packed.doubles, stride, ids, profiles, true, has_guards, guard_items,
+			curse, int(view.get("evil_count", 1)), view.get("own_home", {}),
+			changeling_share(view) > 0.0, summon_reach(view), forced_out_ids,
+			_contest_cards_sig(cards), true
+		])
+	else:
+		hv_key = SolverBackend.cache_key([
+			out_env, packed.ints, packed.doubles, stride, ids, profiles, false, has_guards, guard_items
+		])
+	if _home_variant_cache.has(hv_key):
+		var hv_hit: Dictionary = _home_variant_cache[hv_key]
+		SolverBackend.lru_touch(_home_variant_cache, hv_key, hv_hit)
+		return hv_hit
 	var raw: PackedFloat64Array = SolverBackend._bridge().LiveAllProfiles(env.has_curse, env.homes, env.deaths, out_env.demon_events, env.has_curse, env.curse_from, env.curse_until,
 		packed.ints, packed.doubles)
 	var profs: Array = []
@@ -702,13 +724,24 @@ static func _home_variant(view: Dictionary, ids: Array, env: Dictionary, cards: 
 		p["demon"] = raw[i * stride + 2]
 		profs.append(p)
 	# A guard on a door only tells of whoever went out that night.
-	var out: Dictionary = {"origin": "movement_model", "profiles": profs}
-	if not contests.is_empty():
-		out["contests"] = _sighting_contests(view, ids, out_env, cards, checked, profs, guard_items, packed, shared_fm)
+	# HunterScore passes the base factor's contests as balance (C/ConvC), so a variant's own
+	# balance is never read; skip_balance avoids building outsider queries while keeping
+	# every contest's sighters list, order, and C/ConvC array lengths identical (Lantern).
+	var out: Dictionary = {"origin": "movement_model", "profiles": profs, "_handle_key": hv_key}
+	if has_contests:
+		var v_contests: Array = _sighting_contests(view, ids, out_env, cards, checked, profs, guard_items, packed, shared_fm, true)
+		assert(v_contests.size() == contests.size())
+		for ci in range(contests.size()):
+			assert(int(v_contests[ci].person) == int(contests[ci].person) and v_contests[ci].sighters == contests[ci].sighters)
+		out["contests"] = v_contests
 		out["contest_truth"] = Tuning.Workshop.EVIL_SIGHTER_TRUTH
-	if not guard_items.is_empty():
+	if has_guards:
 		out["guards"] = {"items": guard_items, "alt": _guard_alt(guard_items, out_env, packed, env.has_curse, stride),
 			"curse": {"on": env.has_curse, "from": env.curse_from, "until": env.curse_until}}
+	assert(out.profiles.size() == ids.size())
+	if _home_variant_cache.size() >= HOME_VARIANT_CACHE_CAP:
+		SolverBackend.evict_half(_home_variant_cache)
+	_home_variant_cache[hv_key] = out
 	return out
 
 ## Diagnostics: turn the quiet-night Warden guards off (_quiet_guards; tests and tools only).
@@ -807,40 +840,45 @@ static func _guard_alt(items: Array, env: Dictionary, packed: Dictionary, includ
 ## honest sightings' prior-weighted mean likelihood ratio, so an invented sighting is as
 ## likely as an honest one on average and the priors decide. Without this, a sighting
 ## against a person's own home alibi convicted the alibi-giver alone (Tally, Nov 11: evil's
+static func _contest_cards_sig(cards: Array) -> Array:
+	var contest_cards: Array = []
+	var seen_meta: Dictionary = {}
+	for c in cards:
+		var ck: String = str(c.get("kind", ""))
+		if ck in ["sighting", "alibi", "coverage", "secret_claim", "trace", "own_face"] or is_night_refusal(c) or c.has("relay_source") or bool(c.get("known_self", false)) \
+				or (ck in ["report", "claim"] and _move_role_code(str(c.get("role", ""))) != 6):
+			contest_cards.append(c)
+		elif ck in ["report", "claim"]:
+			# Non-movement role claims can be compacted out of packed_checked behind an earlier
+			# relayed report, then re-exposed when alt_of strips that relayer's report (Codex on #1287).
+			var tok: Array = ["r", str(c.get("source", "")), str(c.get("role", "")), bool(c.get("quoted", false)), bool(c.get("testimony_only", false)), c.has("hearing_weight"), float(c.get("hearing_weight", 1.0))]
+			var tk: String = SolverBackend.cache_key(tok)
+			if not seen_meta.has(tk):
+				seen_meta[tk] = true
+				contest_cards.append(tok)
+		elif c.has("hearing_weight"):
+			var hw_tok: Array = ["hw", str(c.get("source", ""))]
+			var hwk: String = SolverBackend.cache_key(hw_tok)
+			if not seen_meta.has(hwk):
+				seen_meta[hwk] = true
+				contest_cards.append(hw_tok)
+	return contest_cards
+
+
 ## fake sightings of good stay-at-homes). At most SIGHTER_CONTEST_MAX sighters a person,
 ## the most-cited first, and one watcher whose list leaves the person out. The Scion's split branches keep their usual profiles.
-static func _sighting_contests(view: Dictionary, ids: Array, env: Dictionary, cards: Array, checked: Array, profiles: Array, guard_items: Array = [], packed_checked: Dictionary = {}, shared_fm: Dictionary = {}) -> Array:
+static func _sighting_contests(view: Dictionary, ids: Array, env: Dictionary, cards: Array, checked: Array, profiles: Array, guard_items: Array = [], packed_checked: Dictionary = {}, shared_fm: Dictionary = {}, skip_balance: bool = false) -> Array:
 	var n: int = ids.size()
 	var curse: Dictionary = view.get("chronology", {}).get("curse", {})
 	var cr_key: String = ""
 	if not packed_checked.is_empty():
-		var contest_cards: Array = []
-		var seen_meta: Dictionary = {}
-		for c in cards:
-			var ck: String = str(c.get("kind", ""))
-			if ck in ["sighting", "alibi", "coverage", "secret_claim", "trace", "own_face"] or is_night_refusal(c) or c.has("relay_source") or bool(c.get("known_self", false)) \
-					or (ck in ["report", "claim"] and _move_role_code(str(c.get("role", ""))) != 6):
-				contest_cards.append(c)
-			elif ck in ["report", "claim"]:
-				# Non-movement role claims can be compacted out of packed_checked behind an earlier
-				# relayed report, then re-exposed when alt_of strips that relayer's report (Codex on #1287).
-				var tok: Array = ["r", str(c.get("source", "")), str(c.get("role", "")), bool(c.get("quoted", false)), bool(c.get("testimony_only", false)), c.has("hearing_weight"), float(c.get("hearing_weight", 1.0))]
-				var tk: String = SolverBackend.cache_key(tok)
-				if not seen_meta.has(tk):
-					seen_meta[tk] = true
-					contest_cards.append(tok)
-			elif c.has("hearing_weight"):
-				var hw_tok: Array = ["hw", str(c.get("source", ""))]
-				var hwk: String = SolverBackend.cache_key(hw_tok)
-				if not seen_meta.has(hwk):
-					seen_meta[hwk] = true
-					contest_cards.append(hw_tok)
+		var contest_cards: Array = _contest_cards_sig(cards)
 		var forced_out_ids: Array = checked.slice(cards.size()).map(func(x): return str(x.get("id", "")))
 		cr_key = SolverBackend.cache_key([
 			ids, env, curse, int(view.get("evil_count", 1)), view.get("own_home", {}),
 			changeling_share(view) > 0.0, summon_reach(view),
 			forced_out_ids,
-			profiles, guard_items, contest_cards
+			profiles, guard_items, contest_cards, skip_balance
 		])
 		if _contests_result_cache.has(cr_key):
 			var cr_hit: Array = _contests_result_cache[cr_key]
@@ -948,21 +986,24 @@ static func _sighting_contests(view: Dictionary, ids: Array, env: Dictionary, ca
 	# out of it; otherwise knowing a sighting of itself is false would make an honest one
 	# impossible, and the invented one with it (Beadle, Nov 17: an evil Medium's
 	# invented relay of a home-staying listener counted almost nothing against them).
-	var private_ids: Array = cards.filter(func(x): return x.get("known_self", false)).map(func(x): return str(x.get("id", "")))
-	# So does what the listener saw for itself, where it disproves a teller's vouch: the liar didn't
-	# know they'd been watched. Counted in, it made the invented vouch as unlikely as an honest one,
-	# and 5 of 17 disproved vouches made their liar look more honest (Michael, Dec 22: fix it).
-	var disproved: Dictionary = _disproved_vouches(view, checked)
-	# And what the person had said of their own night, where a teller then says they never left home: an evil one
-	# has heard the walk claimed, and picks this lie because of it. Counted in, the claim made the invented word as
-	# unlikely as an honest one, so one liar convicted a true walker and looked better for it (Michael, Dec 24:
-	# "Suspecting both seems ideal").
-	_answered_walks(checked, disproved)
+	var private_ids: Array = []
+	var disproved: Dictionary = {}
+	if not skip_balance:
+		private_ids = cards.filter(func(x): return x.get("known_self", false)).map(func(x): return str(x.get("id", "")))
+		# So does what the listener saw for itself, where it disproves a teller's vouch: the liar didn't
+		# know they'd been watched. Counted in, it made the invented vouch as unlikely as an honest one,
+		# and 5 of 17 disproved vouches made their liar look more honest (Michael, Dec 22: fix it).
+		disproved = _disproved_vouches(view, checked)
+		# And what the person had said of their own night, where a teller then says they never left home: an evil one
+		# has heard the walk claimed, and picks this lie because of it. Counted in, the claim made the invented word as
+		# unlikely as an honest one, so one liar convicted a true walker and looked better for it (Michael, Dec 24:
+		# "Suspecting both seems ideal").
+		_answered_walks(checked, disproved)
 	# Own-face rules read own_faces/share_told/face_told/says_there (PR #1340); keep one copy
 	# of those rules in GDScript (Lantern on #1338).
 	var has_own_face: bool = float(env.get("face", {}).get("share", 0.0)) > 0.0 and cards.any(func(c): return str(c.get("kind", "")) == "own_face" and not bool(c.get("quoted", false)))
-	var batch_out: Array = _sighting_contests_slow(view, ids, env, cards, checked, curse, profiles, guard_items, by_person, silent, passed_on, cursed_by, private_ids, disproved, has_curse, stride, bridge) if has_own_face \
-		else _sighting_contests_cs_batch(view, ids, env, cards, checked, curse, profiles, guard_items, by_person, silent, passed_on, cursed_by, private_ids, disproved, has_curse, stride, bridge, packed_checked, shared_fm)
+	var batch_out: Array = _sighting_contests_slow(view, ids, env, cards, checked, curse, profiles, guard_items, by_person, silent, passed_on, cursed_by, private_ids, disproved, has_curse, stride, bridge, skip_balance) if has_own_face \
+		else _sighting_contests_cs_batch(view, ids, env, cards, checked, curse, profiles, guard_items, by_person, silent, passed_on, cursed_by, private_ids, disproved, has_curse, stride, bridge, packed_checked, shared_fm, skip_balance)
 	if cr_key != "":
 		if _contests_result_cache.size() >= 2048:
 			SolverBackend.evict_half(_contests_result_cache)
@@ -1026,7 +1067,8 @@ static func _sighting_contests_slow(
 	disproved: Dictionary,
 	has_curse: bool,
 	stride: int,
-	bridge
+	bridge,
+	skip_balance: bool = false
 ) -> Array:
 	var n: int = ids.size()
 	var alt_cache: Dictionary = {}   # [full sighters, cursed-only sighter] -> raw profiles
@@ -1048,12 +1090,14 @@ static func _sighting_contests_slow(
 	var weights: Array = [maxf(0.0, 1.0 - evil_n / float(n)), maxf(0.0, evil_n - 1.0) / float(n), 1.0 / float(n)]
 	# The profile without `full`'s sightings and the ones `cursed` told while converted.
 	var alt_of: Callable = func(pi: int, full: Array, cursed: int) -> Dictionary:
-		var private: Array = private_ids.duplicate()
-		for t in full + ([cursed] if cursed >= 0 else []):
-			for id in disproved.get("%s:%s" % [ids[pi], ids[t]], []):
-				if not id in private:
-					private.append(id)
-		private.sort()
+		var private: Array = []
+		if not skip_balance:
+			private = private_ids.duplicate()
+			for t in full + ([cursed] if cursed >= 0 else []):
+				for id in disproved.get("%s:%s" % [ids[pi], ids[t]], []):
+					if not id in private:
+						private.append(id)
+			private.sort()
 		var key: String = str([full, cursed])
 		if not alt_cache.has(key):
 			var full_ids: Array = full.map(func(x): return ids[x])
@@ -1081,7 +1125,7 @@ static func _sighting_contests_slow(
 				guard_cache[key] = _guard_alt(guard_items, env, packed_minus, has_curse, stride)
 			minus_cache[key] = minus
 		var out_key: String = key + str(private)
-		if not private.is_empty() and not outsider_cache.has(out_key):
+		if not skip_balance and not private.is_empty() and not outsider_cache.has(out_key):
 			# Without what the listener saw, an outing only it forced goes too (review of #1252): left
 			# in, where no stolen face was possible, the glimpse came back as "someone was out".
 			var minus_out: Array = minus_cache[key].filter(func(x): return str(x.get("id", "")) not in private) if private.size() == private_ids.size() \
@@ -1093,16 +1137,18 @@ static func _sighting_contests_slow(
 		var raw: PackedFloat64Array = alt_cache[key]
 		var b: int = pi * stride
 		var alt: Array = [raw[b], raw[b + 1], raw[b + 2], raw[b + 3] if has_curse else 0.0]
-		var with_c: Array = [float(profiles[pi].good), float(profiles[pi].minion), float(profiles[pi].demon)]
-		var alt_c: Array = alt
-		if not private.is_empty():
-			var raw_o: PackedFloat64Array = outsider_cache[out_key]
-			var out_w: PackedFloat64Array = outsider_profiles.call(private)
-			with_c = [out_w[b], out_w[b + 1], out_w[b + 2]]
-			alt_c = [raw_o[b], raw_o[b + 1], raw_o[b + 2]]
-		var c: float = 0.0
-		for a in range(3):
-			c += weights[a] * (with_c[a] / alt_c[a] if alt_c[a] > 1e-30 else 1.0)
+		var c: float = 1.0
+		if not skip_balance:
+			var with_c: Array = [float(profiles[pi].good), float(profiles[pi].minion), float(profiles[pi].demon)]
+			var alt_c: Array = alt
+			if not private.is_empty():
+				var raw_o: PackedFloat64Array = outsider_cache[out_key]
+				var out_w: PackedFloat64Array = outsider_profiles.call(private)
+				with_c = [out_w[b], out_w[b + 1], out_w[b + 2]]
+				alt_c = [raw_o[b], raw_o[b + 1], raw_o[b + 2]]
+			c = 0.0
+			for a in range(3):
+				c += weights[a] * (with_c[a] / alt_c[a] if alt_c[a] > 1e-30 else 1.0)
 		var out_sub: Dictionary = {"alt": alt, "c": c}
 		if guard_cache.has(key):
 			out_sub["guard_alt"] = guard_cache[key].map(func(col): return col[pi])
@@ -1167,7 +1213,8 @@ static func _sighting_contests_cs_batch(
 	stride: int,
 	bridge,
 	packed_checked: Dictionary = {},
-	shared_fm: Dictionary = {}
+	shared_fm: Dictionary = {},
+	skip_balance: bool = false
 ) -> Array:
 	var n: int = ids.size()
 	assert(n <= 30)
@@ -1283,6 +1330,8 @@ static func _sighting_contests_cs_batch(
 		for t in full:
 			full_mask |= 1 << int(t)
 		var a_idx: int = get_alt_idx.call(full_mask, cursed)
+		if skip_balance:
+			return [a_idx, -1, -1]
 		var p_set: Dictionary = base_priv_set.duplicate()
 		var p_id_s: String = str(ids[pi])
 		for t in full + ([cursed] if cursed >= 0 else []):
@@ -1367,16 +1416,18 @@ static func _sighting_contests_cs_batch(
 		var o_with_idx: int = int(r[2])
 		var ab: int = (a_idx * n + pi) * stride
 		var alt: Array = [flat[ab], flat[ab + 1], flat[ab + 2], flat[ab + 3] if has_curse else 0.0]
-		var with_c: Array = [float(profiles[pi].good), float(profiles[pi].minion), float(profiles[pi].demon)]
-		var alt_c: Array = alt
-		if o_alt_idx >= 0:
-			var ob_a: int = out_base + (o_alt_idx * n + pi) * stride
-			var ob_w: int = out_base + (o_with_idx * n + pi) * stride
-			with_c = [flat[ob_w], flat[ob_w + 1], flat[ob_w + 2]]
-			alt_c = [flat[ob_a], flat[ob_a + 1], flat[ob_a + 2]]
-		var c: float = 0.0
-		for ai in range(3):
-			c += weights[ai] * (with_c[ai] / alt_c[ai] if alt_c[ai] > 1e-30 else 1.0)
+		var c: float = 1.0
+		if not skip_balance:
+			var with_c: Array = [float(profiles[pi].good), float(profiles[pi].minion), float(profiles[pi].demon)]
+			var alt_c: Array = alt
+			if o_alt_idx >= 0:
+				var ob_a: int = out_base + (o_alt_idx * n + pi) * stride
+				var ob_w: int = out_base + (o_with_idx * n + pi) * stride
+				with_c = [flat[ob_w], flat[ob_w + 1], flat[ob_w + 2]]
+				alt_c = [flat[ob_a], flat[ob_a + 1], flat[ob_a + 2]]
+			c = 0.0
+			for ai in range(3):
+				c += weights[ai] * (with_c[ai] / alt_c[ai] if alt_c[ai] > 1e-30 else 1.0)
 		var out_sub: Dictionary = {"alt": alt, "c": c}
 		if g_subs > 0:
 			var ga: Array = []
@@ -1698,6 +1749,38 @@ static func flush_pending_factor_clear() -> bool:
 	return true
 
 
+## Lightweight view of a factor for `_ensure_factor_handle`'s key: replaces nested
+## `_home_variant` contents with their precomputed `_handle_key` (Lantern) so the parent
+## Maniac handle key stays small while still covering every bell, reading, `broken` value,
+## end, barred, kind, hunted, misfit, scene, hunter, home, extra_trace, and non-maniac field.
+static func _factor_hkey_view(factor: Dictionary):
+	if factor.has("_handle_key"):
+		return factor._handle_key
+	if not factor.has("maniac") and not factor.has("list_mix") and not factor.has("dark_mix"):
+		return factor
+	var d: Dictionary = factor.duplicate(false)
+	if d.has("maniac"):
+		var mz: Dictionary = d.maniac.duplicate(false)
+		var vkeys: Array = []
+		vkeys.resize(mz.variants.size())
+		for vi in range(mz.variants.size()):
+			var v: Dictionary = mz.variants[vi]
+			vkeys[vi] = v._handle_key if v.has("_handle_key") else _factor_hkey_view(v)
+		mz["variants"] = vkeys
+		d["maniac"] = mz
+	if d.has("list_mix"):
+		var lm: Dictionary = d.list_mix.duplicate(false)
+		lm["next"] = _factor_hkey_view(lm.next)
+		lm["alt"] = _factor_hkey_view(lm.alt)
+		d["list_mix"] = lm
+	if d.has("dark_mix"):
+		var dm: Dictionary = d.dark_mix.duplicate(false)
+		dm["next"] = _factor_hkey_view(dm.next)
+		dm["alt"] = _factor_hkey_view(dm.alt)
+		d["dark_mix"] = dm
+	return d
+
+
 ## `norm`: the scale the kernel scores this factor on, when it is the broken branch of a
 ## mixed list or count, or sits under one (0: its own). AttachListMix's SetListNorm writes the
 ## sound branch's scale into the broken branch's compiled factor and everything under it, so
@@ -1719,6 +1802,12 @@ static func _ensure_factor_handle(factor: Dictionary, norm: int = 0, depth: int 
 		_mru_norm = 0
 		_factor_clear_pending = false
 		_mru_epoch = epoch
+	var hkey: String = SolverBackend.cache_key([_factor_hkey_view(factor), norm])
+	if _factor_handles.has(hkey):
+		_mru_factor = factor
+		_mru_handle = int(_factor_handles[hkey])
+		_mru_norm = norm
+		return _mru_handle
 	var day_share: float = float(factor.get("day_demon_share", 0.0))
 	var mix_key: String = _mix_key(factor)
 	var fkey: int = hash([factor.get("profiles", []), factor.get("scene_tables", []), factor.get("monitor_tables", []), factor.get("scion_splits", []), factor.get("contests", []), factor.get("guards", {}), mix_key]) if day_share <= 0.0 \
@@ -1726,12 +1815,6 @@ static func _ensure_factor_handle(factor: Dictionary, norm: int = 0, depth: int 
 	# Its own scale: what a broken branch under it is normed to (unless an outer mix norms
 	# this one, whose scale then reaches everything under it: SetListNorm runs outermost last).
 	var own_scale: int = fkey
-	var hkey: String = SolverBackend.cache_key([factor, norm])
-	if _factor_handles.has(hkey):
-		_mru_factor = factor
-		_mru_handle = int(_factor_handles[hkey])
-		_mru_norm = norm
-		return _mru_handle
 
 	var t0: int = Time.get_ticks_usec() if SolverBackend.profiling_enabled else 0
 	var profs: Array = factor.get("profiles", [])

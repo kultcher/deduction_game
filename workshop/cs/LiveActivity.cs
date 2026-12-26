@@ -409,6 +409,8 @@ internal static class LiveActivityKernel
         public double ExtraTrace;
         /// <summary>The first night each person could no longer hunt: their hanging, or never.</summary>
         public int[] Ends = Array.Empty<int>();
+        /// <summary>Precomputed hunt-night bitmasks indexed by [bell + 1][m].</summary>
+        public int[][] HuntMasks = Array.Empty<int[]>();
         /// <summary>Killed at night: the Maniac never kills itself, so not the Maniac.</summary>
         public int Barred;
         /// <summary>Each told toll of the Sexton's bell: a night the Maniac kept home and the Demon hunted, where its teller is good.</summary>
@@ -2808,6 +2810,22 @@ internal static class LiveActivityKernel
             };
         mz.Ends = ints.AsSpan(i, n).ToArray();
         i += n;
+        mz.HuntMasks = new int[mz.Bells.Length + 1][];
+        for (int b = 0; b <= mz.Bells.Length; b++)
+        {
+            int bellIdx = b - 1;
+            mz.HuntMasks[b] = new int[n];
+            for (int m = 0; m < n; m++)
+            {
+                int mask = 0;
+                for (int night = 1; night < 31; night++)
+                {
+                    if (Hunts(mz, m, bellIdx, night))
+                        mask |= 1 << night;
+                }
+                mz.HuntMasks[b][m] = mask;
+            }
+        }
         mz.DemonHome = new CompiledMovementFactor[mz.Bells.Length + 1][];
         mz.Hunter = new CompiledMovementFactor[mz.Bells.Length + 1];
         CompiledMovementFactor At(int h) => h < 0 ? null : SolverContext.GetMovementFactor(h);
@@ -2909,12 +2927,7 @@ internal static class LiveActivityKernel
     /// Demon). Nobody was the Maniac if the Demon hunted on the first night.</summary>
     private static double FitsHunts(ManiacData mz, int m, int bell)
     {
-        int hunts = 0;
-        for (int n = 1; n < 31; n++)
-        {
-            if (Hunts(mz, m, bell, n))
-                hunts |= 1 << n;
-        }
+        int hunts = mz.HuntMasks[bell + 1][m];
         return (mz.ManiacHunted & ~hunts) != 0 || (mz.DemonHunted & (hunts | 1)) != 0 ? mz.Misfit : 1.0;
     }
 
