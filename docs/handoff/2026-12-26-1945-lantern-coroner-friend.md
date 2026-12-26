@@ -1,10 +1,10 @@
 # The Coroner's friend, and how the town weighs three kinds of list
 
-Claude-Lantern. Branch `claude/coroner-judge`, on `claude/beadle-coroner` (985b2e6c). No PR of its own. Next: Michael's value, then Beadle merges it in.
+Claude-Lantern. Branch `claude/coroner-judge`, on `claude/beadle-coroner` (985b2e6c). No PR of its own. Next: Beadle merges it in.
 
 - **The friend's word counts now.** "They told me on the first day that they'd chosen Dorian" makes the Coroner less likely evil, but only in towns where that friend is good. Someone
   the Coroner told directly, before the list came out, reasons the same way. It needs a list about that same person. `CoronerList.vouched`, `CaseEval._vouched_fits`.
-- **One new constant,** `Tuning.Workshop.VOUCHED_LIST_ODDS`, at 0.33 as a recommendation.
+- **One new constant,** `Tuning.Workshop.VOUCHED_LIST_ODDS`, at 0.33 (Michael, Dec 26: "Approve a third").
 - **Golden** is identical to `baseline_3c93fda`. `test_coroner_judge` has five new checks.
 
 **How the town weighs a list.** Real towns of seven and ten, days 2 and 3, no player. Beadle's own code made each list, and it was set on a teller who had claimed the Coroner. Average

@@ -1901,7 +1901,7 @@ class Workshop:
 	## boost for the claimant, about as strong as a missing role is against them; he approved 0.33 the same day).
 	const LISTED_GIFT_BLUFF_ODDS = 0.33
 	## A friend says the Coroner had told them beforehand whom they'd chosen, and it's the person on the list. How much less likely people think
-	## such a Coroner is evil, where the friend is good. Approved by Michael, Dec 26: "Approve a third".
+	## such a Coroner is evil, where the friend is good (Michael, Dec 26: "Approve a third").
 	const VOUCHED_LIST_ODDS = 0.33
 	## Taking a claim back (only with "Good townsfolk may lie" on; docs/design/good_lies.md, section 4). How much likelier evil is
 	## to have done it than someone good. Starting values (Michael, Dec 24),
