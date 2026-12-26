@@ -248,7 +248,7 @@ func _test_phase1_5_revenant_curse_order_and_role_invalidation() -> void:
 	Mind.flush_beliefs(g.w)
 	# Fake Gravedigger claiming proven Revenant held a Good role backfires onto the Gravedigger.
 	var fake_gd = g.w.by_id[g.w.demon_id]
-	var fake_entry = {"day": 3, "role": "gravedigger", "data": {"executed": rev.id, "role": "medium"}, "fake": true, "shared": true, "text": "Isolde was Medium"}
+	var fake_entry = {"day": 3, "role": "gravedigger", "data": {"executed": rev.id, "role": "medium"}, "fake": true, "shared": true, "text": "Isobel was Medium"}
 	Mind.apply_info(g.w, friend, fake_gd, fake_entry, 1.0)
 	_check(float(friend.workshop_state.get("source_doubt", {}).get(fake_gd.id + ":*", 0.0)) >= 0.99 and Mind.susp(friend, fake_gd.id) > 0.35, "Gravedigger claiming a proven Revenant held a Good role triggers shared source_doubt and suspicion")
 

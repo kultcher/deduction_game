@@ -183,7 +183,7 @@ func _init() -> void:
 		else:
 			gt.command("wait")
 	var agnes = gt.w.by_id["agnes"]
-	check(not agnes.workshop_state.get("confirmed_readings", {}).has("hollis"), "tutorial day 1: Agnes does not confirm Hollis's bluffed Clerk reading (%s)" % str(agnes.workshop_state.get("confirmed_readings", {})))
+	check(not agnes.workshop_state.get("confirmed_readings", {}).has("hollis"), "tutorial day 1: Agnes does not confirm Howell's bluffed Clerk reading (%s)" % str(agnes.workshop_state.get("confirmed_readings", {})))
 	print("Reading confirm: %d checks, %d failures" % [checks, fails])
 	quit(1 if fails else 0)
 

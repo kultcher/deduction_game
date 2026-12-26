@@ -34,19 +34,19 @@ This is the **creative and behavioral specification** for dialogue. It does not 
 6. **Personality is not numerical ability.** The fixed voice describes habits of communication. Rolled privacy, confidence, insight, composure, and gossip affect decisions and circumstances through existing systems; they must not make a voice automatically accurate, dishonest, persuasive, or incompetent.
 7. **Continuity needs an authorized cause.** Repetition, an immediately preceding accusation, a previously established friendship, or an already revised belief can shape delivery only when the caller supplies that context. The renderer does not invent memory from prose.
 8. **Readable in a log.** The game presents large amounts of testimony. Distinctiveness must coexist with scanability; embellishment must not bury who, where, when, source, and certainty.
-9. **Learned is fine; modern isn't (Michael, Nov 17; corrected Nov 18).** A scholarly or analytical register is welcome: Hollis and Nisha can sound learned, and words like "eliminating", "implicated" or "testimony" belong in their mouths. What to avoid is language that sounds modern: data, variable, model, constraint and the like. In any new line, swap such words for what someone of the period would say. Nights are spoken as ordinals ("the second night"); cards and the board keep numbered nights ("Night 2"). Existing lines aren't being reworded for this now; it applies to new dialogue.
+9. **Learned is fine; modern isn't (Michael, Nov 17; corrected Nov 18).** A scholarly or analytical register is welcome: Howell and Nisha can sound learned, and words like "eliminating", "implicated" or "testimony" belong in their mouths. What to avoid is language that sounds modern: data, variable, model, constraint and the like. In any new line, swap such words for what someone of the period would say. Nights are spoken as ordinals ("the second night"); cards and the board keep numbered nights ("Night 2"). Existing lines aren't being reworded for this now; it applies to new dialogue.
 
 ### Three content layers
 
 | Layer | Example | Permitted source / treatment |
 | --- | --- | --- |
-| **Fact / assertion** | “I saw Fenwick at the Square yesterday evening.” | Must come from an approved simulation statement (which can itself be a lie). Preserve its subject, place, time, provenance, and epistemic status. |
+| **Fact / assertion** | “I saw Finnegan at the Square yesterday evening.” | Must come from an approved simulation statement (which can itself be a lie). Preserve its subject, place, time, provenance, and epistemic status. |
 | **Character interpretation** | “I hope that doesn't put him in danger.” | May express an attitude, concern, or clearly marked speculation; must not turn into a new verified claim, clue, or NPC belief without simulation authorization. |
 | **Atmosphere** | “Well, there's a cheerful thought.” | Can add flavor if it carries no new investigatively relevant event or world detail. |
 
-*Anti-example:* Do not freely render “I saw Fenwick **stroll past the fountain on his way home**” from a fact that only supports a sighting on the Square. The walking action, fountain, and destination are extra information. Likewise, “surely she was on an honest errand” must remain unmistakably *Isolde's hope*, not an alibi.
+*Anti-example:* Do not freely render “I saw Finnegan **stroll past the fountain on his way home**” from a fact that only supports a sighting on the Square. The walking action, fountain, and destination are extra information. Likewise, “surely she was on an honest errand” must remain unmistakably *Isobel's hope*, not an alibi.
 
-**Permitted color vs. forbidden facts**: Idiomatic expressions of an already-approved state (saying “in my own bed” or “asleep like a stone” when the approved payload is a routine home alibi) and timeless character epithets (Fenwick noting Constance's stiff posture or Agnes's warm smile) are legal Atmosphere, provided they are bound to the speaker's voice or target's static identity and cannot be mistaken for a tracked night action, route, or witness corroboration.
+**Permitted color vs. forbidden facts**: Idiomatic expressions of an already-approved state (saying “in my own bed” or “asleep like a stone” when the approved payload is a routine home alibi) and timeless character epithets (Finnegan noting Constance's stiff posture or Agnes's warm smile) are legal Atmosphere, provided they are bound to the speaker's voice or target's static identity and cannot be mistaken for a tracked night action, route, or witness corroboration.
 
 ## 3. Dialogue pipeline and data boundary
 
@@ -86,7 +86,7 @@ For authoring purposes, each character has these axes:
 - **Serious mode:** which habitual flourish drops away or changes when a *supported* emotionally consequential event occurs.
 - **Restraint:** what would turn the character into a gimmick or introduce unauthorized meaning.
 
-**Baseline principle**: Because the shared text renderer highlights names, places, and roles with color, bolding, and inline icons, voices do not need to be compressed to the length of a generic fallback line to remain scanable. While terse characters (Bartholomew, Jory, Lian) compress, expansive characters (Fenwick, Hollis, Constance, Dorian, Merrin, Kiran, Nisha) should be allowed the clause length required to express their cognitive structure—provided the extra words are syntactic architecture rather than repetitive prefix filler.
+**Baseline principle**: Because the shared text renderer highlights names, places, and roles with color, bolding, and inline icons, voices do not need to be compressed to the length of a generic fallback line to remain scanable. While terse characters (Bartholomew, Jory, Lian) compress, expansive characters (Finnegan, Howell, Constance, Desmond, Merritt, Kiran, Nisha) should be allowed the clause length required to express their cognitive structure—provided the extra words are syntactic architecture rather than repetitive prefix filler.
 
 ## 5. Fifteen-character voice bible
 
@@ -119,7 +119,7 @@ These are **authoring directions**, not fixed semantic behavior or mechanical tr
 - **Restraint:** do not convert a neutral sighting into proof that someone had no legitimate reason to be there.
 - **Illustrative refusal:** “I shall not disclose my gift merely because you ask.”
 
-### Dorian — The Apologetic Overthinker
+### Desmond — The Apologetic Overthinker
 
 - **Lens:** how his words might be misunderstood, or how an innocent action could appear suspicious.
 - **Architecture:** recursive self-audit: statement → perceived problem → qualification, false starts, corrections. Some reports should remain simple.
@@ -137,7 +137,7 @@ These are **authoring directions**, not fixed semantic behavior or mechanical tr
 - **Restraint:** avoid decorative folk sayings in every line or inventing kettles, weather, tools, or actions as case facts.
 - **Illustrative challenge:** “Well, I know what I saw. Worrying at it won't change it.”
 
-### Fenwick — The Incorrigible Raconteur
+### Finnegan — The Incorrigible Raconteur
 
 - **Lens:** the story and its audience. A jovial storyteller who delights in delivering news.
 - **Architecture:** scene-setting, delayed reveal, rhetorical question, well-timed aside; balances flourish with quick everyday reports.
@@ -155,17 +155,17 @@ These are **authoring directions**, not fixed semantic behavior or mechanical tr
 - **Restraint:** unlike Bart, she's actively testing the questioner; unlike Lian, her concern is trust rather than efficient action. Do not make every refusal an accusation of evil.
 - **Illustrative refusal:** “And why do you need to know my gift?”
 
-### Hollis — The Exacting Scholar
+### Howell — The Exacting Scholar
 
 - **Lens:** definitions, scope, and the distinction between observation and inference. An old scholar who weighs words.
 - **Architecture:** qualification, parentheses, precise self-correction; occasionally loses the conversational thread to a useful distinction.
 - **Social maneuver / defense:** intellectually examines the objection; can unintentionally amuse through pedantry.
-- **Serious mode:** the tangents vanish; an economical conclusion from Hollis should feel decisive.
+- **Serious mode:** the tangents vanish; an economical conclusion from Howell should feel decisive.
 - **Register:** analytical without being modern or academic; see principle 9.
 - **Restraint:** pedantry may clarify *known* time/place granularity, but cannot invent a finer position (“near the well”) or a different observation.
 - **Illustrative challenge:** “An interesting objection. I don't see that it displaces my observation.”
 
-### Isolde — The Frightened Peacemaker
+### Isobel — The Frightened Peacemaker
 
 - **Lens:** what the truth may do to people; fear of causing harm or inviting retaliation.
 - **Architecture:** gently cushioned reports, soft requests, delicate transitions; often addresses the human consequence before or after the fact.
@@ -201,7 +201,7 @@ These are **authoring directions**, not fixed semantic behavior or mechanical tr
 - **Restraint:** unlike Bart, brevity is triage; unlike Greta, questions demand utility, not personal submission. Never imply a witness statement automatically clears or condemns someone.
 - **Illustrative refusal:** “Not sharing my gift yet. Ask what I can verify.”
 
-### Merrin (`they/them`) — The Melodramatic Catastrophist
+### Merritt (`they/them`) — The Melodramatic Catastrophist
 
 - **Lens:** dangers, omens, and the most emotionally spectacular interpretation of events; theatrical but fundamentally kind.
 - **Architecture:** emotional crescendo, hyperbole, and a sudden pivot back to unexpectedly concrete detail.
@@ -233,10 +233,10 @@ These are **authoring directions**, not fixed semantic behavior or mechanical tr
 
 | Collision group | Distinguishing response to the same material |
 | --- | --- |
-| **Constance / Hollis / Nisha / Lian** | **Constance:** whether conduct and reasoning are proper. **Hollis:** exactly what is and is not known. **Nisha:** which premise would test the hypothesis. **Lian:** what can usefully be checked or done. |
+| **Constance / Howell / Nisha / Lian** | **Constance:** whether conduct and reasoning are proper. **Howell:** exactly what is and is not known. **Nisha:** which premise would test the hypothesis. **Lian:** what can usefully be checked or done. |
 | **Bartholomew / Greta / Odette / Lian** | **Bart:** says least and stops. **Greta:** probes the questioner's motives. **Odette:** answers with dry, literal distance. **Lian:** redirects toward productive information. |
-| **Dorian / Isolde / Merrin / Jory** | **Dorian:** worries about how *he sounds*. **Isolde:** worries about whom *the information harms*. **Merrin:** dramatizes *what could happen*. **Jory:** barrels toward *the next thing*. |
-| **Agnes / Edda / Fenwick / Kiran** | **Agnes:** maintains social bonds. **Edda:** offers practical reassurance. **Fenwick:** enjoys telling the story. **Kiran:** uses conversation to protect and position himself. |
+| **Desmond / Isobel / Merritt / Jory** | **Desmond:** worries about how *he sounds*. **Isobel:** worries about whom *the information harms*. **Merritt:** dramatizes *what could happen*. **Jory:** barrels toward *the next thing*. |
+| **Agnes / Edda / Finnegan / Kiran** | **Agnes:** maintains social bonds. **Edda:** offers practical reassurance. **Finnegan:** enjoys telling the story. **Kiran:** uses conversation to protect and position himself. |
 
 A blindfold test should identify a speaker by *what their sentence is trying to do*, not a repeated word.
 
@@ -280,9 +280,9 @@ For example, if the simulation has *two separate approved firsthand sightings* w
 
 ```text
 Fact A: I saw Jory near the Square yesterday evening.
-Fact B: I saw Fenwick near the Square yesterday evening.
+Fact B: I saw Finnegan near the Square yesterday evening.
 
-Better spoken presentation: I saw Jory and Fenwick near the Square yesterday evening.
+Better spoken presentation: I saw Jory and Finnegan near the Square yesterday evening.
 ```
 
 The two original facts/cards remain distinct. **Do not** infer they arrived together, traveled together, were conspiring, or were seen at precisely the same instant. A merge may be performed only if the approved semantic fields and provenance actually support the shared construction. If the needed structure is unavailable, prefer two plain statements over a guessed merge.
@@ -305,7 +305,7 @@ If a refusal or reaction contains a mechanical explanation (e.g., “Revealing m
 
 ### 7.5 Argument replies, nominations, and public speech
 
-The NPC's existing evaluator selects agreement/partial/rejection, cited support, reservations, and permitted alternatives. The voice renderer shapes their wording **without enhancing their logic**. Nisha can isolate an approved weak premise; Hollis can distinguish an approved inference from a report; Constance can express the responsibility of making an accusation. But none may invent a counterexample or new suspicion.
+The NPC's existing evaluator selects agreement/partial/rejection, cited support, reservations, and permitted alternatives. The voice renderer shapes their wording **without enhancing their logic**. Nisha can isolate an approved weak premise; Howell can distinguish an approved inference from a report; Constance can express the responsibility of making an accusation. But none may invent a counterexample or new suspicion.
 
 For nominations, the decision is already made. Voice can affect ceremony and force (“I put forward X” vs “Put X to a vote”), not who is nominated or why. Silence and lack of speech must remain meaningful: do not create dialogue for a silenced NPC or fabricate speech from silent evaluation. The current prototype leaves voting silent pending separate meeting-flow work; do not present new vote dialogue as already integrated.
 
@@ -314,7 +314,7 @@ For nominations, the decision is already made. Voice can affect ceremony and for
 Card and board text uses the fewest words that carry the fact. Keep trimming as cards are touched.
 
 - **Drop what the board already shows.** The column gives the time; the row gives who it's about; tabs show "private", "in confidence" and "context"; the gutter icons show the kind and the gift. So the normal-zoom card reads "Kiran accused Greta", not "Kiran publicly accused Greta on the second day".
-- **Name, verb, object.** "Merrin: home, the Market"; "Edda killed, the Market"; "Isolde vouches for Merrin". There's no "says that" or "I learned that" on a card face.
+- **Name, verb, object.** "Merritt: home, the Market"; "Edda killed, the Market"; "Isobel vouches for Merritt". There's no "says that" or "I learned that" on a card face.
 - **Full text at the detail zoom.** The card's full sentence shows only when the player zooms in to read, and in the hover tooltip, so nothing is lost.
 - **Cut text ends in "…"** rather than being clipped mid-word.
 
@@ -329,16 +329,16 @@ A defense mechanism is a habitual *style of handling discomfort*, not a guilt si
 | Agnes | Tries to talk it through | Warmth narrows into directness |
 | Bartholomew | Closes conversation | Speaks more openly, without flourish |
 | Constance | Appeals to standards | Moral urgency overtakes ceremony |
-| Dorian | Self-audits and qualifies | Brief exhausted honesty or accelerated explanation |
+| Desmond | Self-audits and qualifies | Brief exhausted honesty or accelerated explanation |
 | Edda | Makes it practical | No jokes; purposeful care |
-| Fenwick | Makes it a story | Loses the story altogether |
+| Finnegan | Makes it a story | Loses the story altogether |
 | Greta | Pushes back on motives | Protects plainly, perhaps grudgingly |
-| Hollis | Investigates definitions | Stops digressing |
-| Isolde | Cushions potential harm | Speaks forcefully to prevent harm |
+| Howell | Investigates definitions | Stops digressing |
+| Isobel | Cushions potential harm | Speaks forcefully to prevent harm |
 | Jory | Races ahead | Becomes sharply focused |
 | Kiran | Deflects with a smile | Drops humor entirely |
 | Lian | Demands productive action | Doubles down on clear priorities |
-| Merrin | Announces catastrophe | Becomes unexpectedly precise and helpful |
+| Merritt | Announces catastrophe | Becomes unexpectedly precise and helpful |
 | Nisha | Dissects assumptions | Gives a concise imperative or conclusion |
 | Odette | Retreats into dry wit | Offers sincere, unguarded words |
 
@@ -357,7 +357,7 @@ voice lines are in `sim/voices/<character>.gd`. The generic fallbacks, passed by
 | `defence_day_alone` | "I was at {place} {when}. Being seen in the open is no crime." |
 | `defence_day_others_pointed` | "I was at {place} {when}. So was {suspect}, if it's company you're weighing." |
 
-- **Slots:** `{place}` a public place; `{when}` "this morning", "yesterday afternoon" or "the first evening"; `{others}` a joined list of two or three names ("Agnes and Hollis"); `{suspect}` someone who was also there and is also under suspicion.
+- **Slots:** `{place}` a public place; `{when}` "this morning", "yesterday afternoon" or "the first evening"; `{others}` a joined list of two or three names ("Agnes and Howell"); `{suspect}` someone who was also there and is also under suspicion.
 - **The caller also passes `{Place}` and `{When}`, capitalised.** Bartholomew and Jory start a sentence with one of them.
 - **Stand-only lines:** Greta's and Odette's pointed lines assume a single nominee on the stand. Every voice has both `defence_day_others_pointed` (anywhere) and `defence_day_others_pointed_stand` (at a nomination). For 13 voices the two are the same line. For Greta and Odette the stand line is their meeting-only one and the plain key holds the generic line. At a nomination use `_stand`; in private use the plain key.
 - **Every line keeps its facts** (the place, the time, who was there, who is pointed at). None adds a reason for being there or says what anyone did. Evil uses the same lines, so the choice of line is never a tell. Naming someone who wasn't there is a lie and is logged with its reason.
@@ -390,16 +390,16 @@ These are **style sketches** for a voice-comparison lab, not assertions about an
 | Agnes | “I was at home last night, dear. That's the whole of it.” |
 | Bartholomew | “Home. All night.” |
 | Constance | “I remained at home throughout the night.” |
-| Dorian | “Home, all night. I know I can't prove that just by saying it, but I was.” |
+| Desmond | “Home, all night. I know I can't prove that just by saying it, but I was.” |
 | Edda | “Home all night. Nothing complicated about it.” |
-| Fenwick | “My grand adventure last night? Staying at home, I'm afraid.” |
+| Finnegan | “My grand adventure last night? Staying at home, I'm afraid.” |
 | Greta | “I was home all night. Why? Who says otherwise?” |
-| Hollis | “I remained at home last night. I can be quite definite on that point.” |
-| Isolde | “I stayed home all night. Please believe me.” |
+| Howell | “I remained at home last night. I can be quite definite on that point.” |
+| Isobel | “I stayed home all night. Please believe me.” |
 | Jory | “Home. All night. Next question?” |
 | Kiran | “I stayed home all night. Disappointing story, isn't it?” |
 | Lian | “Home all night. What else needs checking?” |
-| Merrin | “I stayed home last night. A sensible choice, with all that's happening!” |
+| Merritt | “I stayed home last night. A sensible choice, with all that's happening!” |
 | Nisha | “I stayed home last night. That is my account.” |
 | Odette | “At home all night. Dreadfully unexciting, I know.” |
 
@@ -456,7 +456,7 @@ its **Voice calibration** section.
 3. **Improve sentence-level variation.** Use multiple *meaning-equivalent* short realizations of approved forms; favor syntax over prefix inflation. Only add bounded semantic slots when the existing raw sentence prevents safe rewriting.
 4. **Add explicit discourse-aware joins.** First support high-confidence safe merges (identical observer/source and time/place for parallel sightings). Preserve original fact IDs and disable merging on ambiguous cases.
 5. **Add serious-mode cues carefully.** Hook to explicit, authorized simulation events; add bespoke reactions for especially consequential scenes rather than trying to derive bereavement, betrayal, or grief from generic pressure.
-6. **Eventually layer relationships.** Context-sensitive interplay (e.g., Greta addressing Fenwick differently from Nisha) is promising, but secondary to robust individual voices; it must use known, case-specific bonds and not fixed assumptions.
+6. **Eventually layer relationships.** Context-sensitive interplay (e.g., Greta addressing Finnegan differently from Nisha) is promising, but secondary to robust individual voices; it must use known, case-specific bonds and not fixed assumptions.
 
 Avoid a second independent dialogue pipeline. Expand `sim/dialogue.gd`, voice data, and decision rendering incrementally where their separation from simulation remains intact. Keep this file as the intended behavior; the archived prototype document is the record of how the composer was first built.
 
@@ -502,7 +502,7 @@ Add regression and editorial checks for the new behaviors:
 - **Accidental clue creation:** a dramatic embellishment inserts a new location, action, timeline, alibi, or belief.
 - **Accidental lie detector:** nervousness, coldness, precision, or serious-mode transitions correlate with hidden alignment or the truth of the claim.
 - **Unjustified discourse:** a connective implies contradiction, shared arrival, cause, or relationship that the approved statements do not establish.
-- **Character-as-stat:** Nisha always reasons correctly, Dorian always reasons poorly, Merrin never notices details, or Isolde is never certain.
+- **Character-as-stat:** Nisha always reasons correctly, Desmond always reasons poorly, Merritt never notices details, or Isobel is never certain.
 - **Uniform stress response:** everyone just becomes louder, more emotional, or more sarcastic with high pressure.
 - **Gameplay by prose:** downstream systems inspect dialogue strings to decide fact content, repetition, persuasion, or player question costs.
 

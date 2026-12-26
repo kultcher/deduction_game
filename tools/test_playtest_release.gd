@@ -281,7 +281,7 @@ func _run() -> void:
 	scene.notes_dir = NotesStore.NOTES_DIR
 
 	# Quit asks first.
-	check(QuitConfirm.message(true) == "Leave Hollowmere? This case isn't saved." and QuitConfirm.message(false) == "Quit No Saints at Sundown?", "the quit question, mid-case and from the title")
+	check(QuitConfirm.message(true) == "Leave Vesper's Cross? This case isn't saved." and QuitConfirm.message(false) == "Quit No Saints at Sundown?", "the quit question, mid-case and from the title")
 	scene._request_quit()
 	await _frames()
 	var q = scene.get_node_or_null("QuitConfirm")

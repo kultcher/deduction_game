@@ -20,13 +20,13 @@ func _init() -> void:
 	var two = Jury.evaluate(view, c, listener.duplicate(true))
 	c.cards.append("dowse")
 	var three = Jury.evaluate(view, c, listener.duplicate(true))
-	print("Hollis: two reports %.3f -> %.3f, three reports %.3f -> %.3f; suspicion change %.6f -> %.6f" % [two.case_eval.prior, two.case_eval.posterior, three.case_eval.prior, three.case_eval.posterior, two.suspicion_delta, three.suspicion_delta])
+	print("Howell: two reports %.3f -> %.3f, three reports %.3f -> %.3f; suspicion change %.6f -> %.6f" % [two.case_eval.prior, two.case_eval.posterior, three.case_eval.prior, three.case_eval.posterior, two.suspicion_delta, three.suspicion_delta])
 	# CaseEval weighs one world model, so Merrin's shared reading is one factor however
 	# many routes use it: repeating it adds nothing.
 	var repeated_rumor = c.duplicate(true)
 	repeated_rumor.cards.append("rumor")
-	check(is_equal_approx(Jury.evaluate(view, repeated_rumor, listener.duplicate(true)).case_eval.posterior, three.case_eval.posterior), "shared Merrin assumption is counted once across Surveyor/Rumormonger and Rumormonger/Dowser")
-	check(three.strength > two.strength, "the extra Dowser route genuinely strengthens Hollis's case")
+	check(is_equal_approx(Jury.evaluate(view, repeated_rumor, listener.duplicate(true)).case_eval.posterior, three.case_eval.posterior), "shared Merritt assumption is counted once across Surveyor/Rumormonger and Rumormonger/Dowser")
+	check(three.strength > two.strength, "the extra Dowser route genuinely strengthens Howell's case")
 	listener.reading_reliability[Solver.semantic_key(Solver.card_by_id(view, "survey"))] = 0.0
 	var no_survey = Jury.evaluate(view, c, listener.duplicate(true))
 	print("no survey: %.3f -> %.3f strength %.4f vs %.4f" % [no_survey.case_eval.prior, no_survey.case_eval.posterior, no_survey.strength, three.strength])

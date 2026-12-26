@@ -187,7 +187,7 @@ static func picks_effect(g, v, nominee: String, by: String, actual: Dictionary) 
 	var score := Vote.threshold_score(g.w, v, nominee, by, by_hand, alt)
 	if (score.total - score.need >= 0.0) == actual.yes:
 		return ""
-	var pushed: Array = v.case_merit[nominee].filter(func(m): return (float(m.push) > 0.0) == bool(actual.yes) and float(m.push) != 0.0)
+	var pushed: Array = preload("res://game/card_picks.gd").by_case(v, nominee, int(g.w.day)).filter(func(m): return (float(m.push) > 0.0) == bool(actual.yes) and float(m.push) != 0.0)
 	if pushed.is_empty():
 		return ""
 	return "won" if pushed.any(func(m): return not m.cost) else "lost"
