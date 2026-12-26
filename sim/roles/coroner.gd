@@ -259,7 +259,7 @@ func after_public_reading(w, n, e: Dictionary, lines: Array, facts: Array, mind)
 
 
 ## "They told me on the first day that they'd chosen Dorian" (Michael, Dec 26). Only a good friend: evil has no wish to back a real Coroner up.
-## The words are a draft, for Herald's voices and Michael's approval.
+## The voices are approved (Michael, Dec 26). Said only right after the list, and only of the person they were told of.
 func _friend_speaks(w, n, d: Dictionary, lines: Array, facts: Array, mind) -> void:
 	var told: Dictionary = n.dialogue_memory.get("coroner_confided", {})
 	if not w.by_id.has(str(told.get("to", ""))) or str(told.entry.data.target) != str(d.target):
@@ -272,7 +272,7 @@ func _friend_speaks(w, n, d: Dictionary, lines: Array, facts: Array, mind) -> vo
 		return
 	var who: String = w.by_id[str(d.target)].name
 	var day: String = content().spoken_day(int(told.day))
-	lines.append(mind.say_voiced(l, "coroner_friend", "That's so. %s told me on %s that they'd chosen %s." % [n.name, day, who], {"coroner": n.name, "day": day, "target": who}))
+	lines.append(mind.say_voiced(l, "coroner_vouch", "%s told me on %s that they'd chosen %s." % [n.name, day, who], {"coroner": n.name, "day": day, "target": who}))
 	var f: Dictionary = mind.info_fact(w, n, told.entry)
 	f["via"] = l.id
 	f["public"] = true

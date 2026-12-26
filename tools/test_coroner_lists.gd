@@ -17,10 +17,12 @@ const Evil = preload("res://sim/evil.gd")
 const Tuning = preload("res://sim/tuning.gd")
 const ScriptDef = preload("res://sim/script_def.gd")
 const AbilityLog = preload("res://sim/ability_log.gd")
+const Dialogue = preload("res://sim/dialogue.gd")
 const MindMeeting = preload("res://sim/mind_meeting.gd")
 const FixtureSeeds = preload("res://tools/fixture_seeds.gd")
 const DRAWS = 400
 
+var _found: Dictionary = {}   # where each deal was found, so it's searched for once
 var checks := 0
 var fails := 0
 
@@ -54,9 +56,10 @@ func _deal(coroner_dealt: bool = true) -> Dictionary:
 		if s == null or p == null or (n != null) != coroner_dealt:
 			return {}
 		var rest: Array = g.w.living_good().filter(func(m): return not m in [n, s] and m.secret_mod == "" and m.role != "martyr")
-		return {} if rest.size() < 3 or s.secret_mod != "" or (n != null and n.secret_mod != "") else {"n": n, "s": s, "p": p, "x": rest[0], "y": rest[1], "z": rest[2]}, 10, FixtureSeeds.SEEDS_FROM, 200, script)
+		return {} if rest.size() < 3 or s.secret_mod != "" or (n != null and n.secret_mod != "") else {"n": n, "s": s, "p": p, "x": rest[0], "y": rest[1], "z": rest[2]}, 10, int(_found.get(coroner_dealt, FixtureSeeds.SEEDS_FROM)), 200, script)
 	if f.is_empty():
 		return f
+	_found[coroner_dealt] = int(f.seed)
 	f["w"] = f.g.w
 	f.w.day = 2
 	f.w.phase = C.MORNING
@@ -259,6 +262,8 @@ func _friend() -> void:
 		var card: Array = facts.filter(func(q): return str(q.get("via", "")) == l.id and q.get("data", {}).get("assigned", false))
 		var spoke: bool = lines.any(func(q): return str(q.get("speaker", "")) == l.id)
 		if side == "good":
+			var said: String = Dialogue.voice_line(l.id, "coroner_vouch", "", {"coroner": n.name, "target": f.x.name, "day": "the first day"})
+			check(said != "" and lines.any(func(q): return said in str(q.get("text", ""))), "in their own words: \"%s\"" % said)
 			check(spoke and card.size() == 1 and card[0].public and f.x.id in card[0].subject, "the friend it told speaks up, with a card of its own")
 		else:
 			check(not spoke and card.is_empty() and w.dlog.entries.any(func(q): return q.type == "think" and q.actor == l.id and str(q.data.get("topic", "")) == "coroner_friend"), "an evil one keeps quiet, for a logged reason")
