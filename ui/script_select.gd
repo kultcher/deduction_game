@@ -54,13 +54,12 @@ func _init() -> void:
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	v.add_child(row)
 	for s in SCRIPTS:
-		var card: Button = ScriptCard.make(s.title, s.words, s.glow)
-		card.name = "Card_" + str(s.title).replace(" ", "")
-		card.enabled = s.id != ""
+		var card := ScriptCard.new()
+		card.setup(s.title, s.words, s.glow, s.id != "")
 		if s.id != "":
 			var id: String = s.id
 			cards[id] = card
-			card.chosen.connect(func(): picked.emit(id))
+			card.pressed.connect(func(): picked.emit(id))
 		row.add_child(card)
 	var foot := CenterContainer.new()
 	foot.z_index = 2
