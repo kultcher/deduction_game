@@ -821,7 +821,7 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
 ## Change log
 
 - **2026-12-26 (a friend backs up a Coroner, experimental; Michael, Dec 26):** A friend's word that the Coroner had told them whom they'd chosen only had to fit the list. → It
-  makes the Coroner less likely evil, in towns where the friend is good (`VOUCHED_LIST_ODDS`, waits for Michael). Having heard it from the Coroner beforehand counts the same.
+  makes the Coroner less likely evil, in towns where the friend is good (`VOUCHED_LIST_ODDS`, a third; Michael, Dec 26). Having heard it from the Coroner beforehand counts the same.
   `test_coroner_judge`.
 - **2026-12-25 (a listed gift backs its claimant, experimental; Michael, Dec 25):** A gift on a Coroner's list barely helped whoever claimed it. → People take evil to
   be a third as likely to claim a gift that's really in play, so a sound list speaks for a lone claimant. Where two claim it, it doesn't say which. `test_coroner_judge`.
