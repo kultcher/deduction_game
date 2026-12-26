@@ -9,7 +9,7 @@ var checks = 0
 var fails = 0
 
 const SLOTS = {"place": "the mill", "Place": "The mill", "when": "this morning", "When": "This morning",
-	"others": "Agnes and Hollis", "suspect": "Kiran"}
+	"others": "Agnes and Howell", "suspect": "Kiran"}
 const FALLBACK = {
 	"defence_day_others": "I was at {place} {when}, and so were {others}. Ask any of them what they saw.",
 	"defence_day_alone": "I was at {place} {when}. Being seen in the open is no crime.",

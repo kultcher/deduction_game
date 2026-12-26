@@ -366,7 +366,7 @@ directly.
 | 2 | **Surprised** | A counter-claim, a case that catches them out | A short sharp gasp; can share Concerned's at first |
 | 2 | **Thinking** | Before answering a question about someone | "Hmm…", drawn out |
 | 2 | **Agree** | The meeting chime-ins | "Mm-hm.", "Aye." |
-| 3 | **Laugh** | A joke (Kiran, Fenwick and Jory will want this most) | One short laugh |
+| 3 | **Laugh** | A joke (Kiran, Finnegan and Jory will want this most) | One short laugh |
 | 3 | **Nervous** | Lying (only where their expression already shows it) | A throat cleared, a swallow |
 
 So: **5 core sounds × 2 variants × 15 characters = 150 short clips** for priority 1. Priority 2
@@ -382,21 +382,21 @@ from the start. The shared-type shortcut isn't needed.
 | Agnes | Warm village widow, knows everyone's business | Older woman, warm, lots of "oh"s and clucks |
 | Bartholomew | Broad-shouldered, few words | Deep man; mostly "hm"s, very few sounds |
 | Constance | Composed and appraising, offended dignity | Older woman, crisp; a cool "hm", a restrained sigh |
-| Dorian | Twitchy young man, sleeps badly | Young man, quick breaths, nervous |
+| Desmond | Twitchy young man, sleeps badly | Young man, quick breaths, nervous |
 | Edda | Cheerful, practical, hard to rattle | Woman, bright "ah!", rarely gasps |
-| Fenwick | Jovial storyteller | Older man, chuckles, theatrical sighs |
+| Finnegan | Jovial storyteller | Older man, chuckles, theatrical sighs |
 | Greta | Sharp-eyed, suspicious of outsiders | Woman, clipped "hmph", tuts |
-| Hollis | Old scholar who weighs every word | Old man, long thoughtful "hmm" |
-| Isolde | Soft-spoken peacemaker, easily frightened | Soft woman, small gasps, quiet |
+| Howell | Old scholar who weighs every word | Old man, long thoughtful "hmm" |
+| Isobel | Soft-spoken peacemaker, easily frightened | Soft woman, small gasps, quiet |
 | Jory | Cheerful lad, never stops moving | Young, quick laugh, breathless |
 | Kiran | Affable wit | Man, a dry chuckle for nearly everything |
 | Lian | Blunt, practical | Woman, short exhales, no fuss |
-| Merrin | Comic catastrophist | Big gasps, dramatic sighs |
+| Merritt | Comic catastrophist | Big gasps, dramatic sighs |
 | Nisha | Patient, observant | Woman, measured "mm" |
 | Odette | Quiet, dry, her own woman | Low, sparse; a dry "huh" |
 
-**Composure matters.** A character with high composure (Edda, Hollis, Nisha) makes fewer and
-quieter sounds. A low-composure character (Dorian, Merrin, Isolde) makes more of them. The game
+**Composure matters.** A character with high composure (Edda, Howell, Nisha) makes fewer and
+quieter sounds. A low-composure character (Desmond, Merritt, Isobel) makes more of them. The game
 already uses composure to decide whether a mood shows on the face, and the voice could follow the
 same rule: when the face hides it, so does the voice.
 

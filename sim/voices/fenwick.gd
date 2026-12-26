@@ -1,4 +1,4 @@
-## Fenwick's voice lines. Authored presentation only: no roles, secrets, alignment or decision rules.
+## Finnegan's voice lines. Authored presentation only: no roles, secrets, alignment or decision rules.
 ## Assembled into DialogueVoices.VOICES (sim/dialogue_voices.gd).
 extends RefCounted
 

@@ -55,21 +55,21 @@ func _deal_and_night_0() -> void:
 	_check(ids == sc["cast"], "the town is the tutorial's seven")
 	var roles_ok: bool = w.npcs.all(func(n): return n.role == sc["roles"][n.id] and n.home_block == sc["homes"][n.id])
 	_check(roles_ok, "each holds its role and lives where the case says")
-	_check(w.demon_id == "dorian" and w.minion_ids == ["hollis"], "Dorian is the Demon, Hollis the Poisoner")
-	_check(w.evil_plan["bluffs"]["hollis"] == "clerk" and w.evil_plan["bluffs"]["dorian"] == "magistrate", "Hollis bluffs Clerk, Dorian Magistrate")
+	_check(w.demon_id == "dorian" and w.minion_ids == ["hollis"], "Desmond is the Demon, Howell the Poisoner")
+	_check(w.evil_plan["bluffs"]["hollis"] == "clerk" and w.evil_plan["bluffs"]["dorian"] == "magistrate", "Howell bluffs Clerk, Desmond Magistrate")
 	_check(w.npcs.all(func(n): return str(n.secret_mod) == ""), "no burden is dealt")
 	_check(w.by_id["constance"].red_herring == "bart", "Bartholomew is the Seer's Red Herring")
 	var ag: Dictionary = _reading(w.by_id["agnes"], 0)
-	_check(ag.get("data", {}).get("pair", []) == ["hollis", "nisha"] and ag.get("data", {}).get("role", "") == "poisoner", "night 0: Agnes learns Hollis or Nisha is the Poisoner")
-	_check(str(ag.get("text", "")).contains("Hollis") and str(ag.get("text", "")).contains("Poisoner"), "in the Archivist's own words")
+	_check(ag.get("data", {}).get("pair", []) == ["hollis", "nisha"] and ag.get("data", {}).get("role", "") == "poisoner", "night 0: Agnes learns Howell or Nisha is the Poisoner")
+	_check(str(ag.get("text", "")).contains("Howell") and str(ag.get("text", "")).contains("Poisoner"), "in the Archivist's own words")
 	var co: Dictionary = _reading(w.by_id["constance"], 0)
-	_check(co.get("data", {}).get("pair", []) == ["dorian", "agnes"] and not bool(co.get("data", {}).get("yes", true)) and not bool(co.get("true", true)), "night 0: Constance, poisoned, gets a false No on Dorian and Agnes")
-	_check(w.dlog.entries.any(func(e): return e["type"] == "poison" and e["actor"] == "hollis" and e["target"] == "constance" and int(e["day"]) == 0), "Hollis poisons Constance on night 0")
+	_check(co.get("data", {}).get("pair", []) == ["dorian", "agnes"] and not bool(co.get("data", {}).get("yes", true)) and not bool(co.get("true", true)), "night 0: Constance, poisoned, gets a false No on Desmond and Agnes")
+	_check(w.dlog.entries.any(func(e): return e["type"] == "poison" and e["actor"] == "hollis" and e["target"] == "constance" and int(e["day"]) == 0), "Howell poisons Constance on night 0")
 	var ho: Dictionary = {}
 	for e in w.by_id["hollis"].info_log:
 		if e.get("fake", false):
 			ho = e
-	_check(ho.get("data", {}).get("pair", []) == ["dorian", "greta"] and ho.get("data", {}).get("role", "") == "magistrate", "Hollis's Clerk lie: Dorian or Greta is the Magistrate")
+	_check(ho.get("data", {}).get("pair", []) == ["dorian", "greta"] and ho.get("data", {}).get("role", "") == "magistrate", "Howell's Clerk lie: Desmond or Greta is the Magistrate")
 	_check(str(ho.get("why", "")).begins_with("evil fabrication:"), "with its logged reason")
 	var ni: Dictionary = _reading(w.by_id["nisha"], 0)
 	_check(str(ni.get("data", {}).get("block", "")) == "docks" and ni.get("data", {}).get("seen", ["x"]).is_empty(), "Nisha watches the Docks, where nobody stirs (%s)" % str(ni.get("data", {})))
@@ -79,11 +79,11 @@ func _night_1() -> void:
 	var w = g.w
 	w.player_vigil = "market"
 	w.resolve_night()
-	_check(not w.by_id["bart"].alive, "night 1: Dorian kills Bartholomew")
-	_check(w.by_id["greta"].poisoned, "Hollis poisons Greta")
-	_check("hollis" in w.player_vigil_seen and w.player_vigil_seen.size() == 1, "the Vigil on the Market sees only Hollis leave (%s)" % str(w.player_vigil_seen))
+	_check(not w.by_id["bart"].alive, "night 1: Desmond kills Bartholomew")
+	_check(w.by_id["greta"].poisoned, "Howell poisons Greta")
+	_check("hollis" in w.player_vigil_seen and w.player_vigil_seen.size() == 1, "the Vigil on the Market sees only Howell leave (%s)" % str(w.player_vigil_seen))
 	var ni: Dictionary = _reading(w.by_id["nisha"], 1)
-	_check(str(ni.get("data", {}).get("block", "")) == "hill" and "hollis" in ni.get("data", {}).get("seen", []), "Nisha watches Chapel Hill and sees Hollis (%s)" % str(ni.get("data", {})))
+	_check(str(ni.get("data", {}).get("block", "")) == "hill" and "hollis" in ni.get("data", {}).get("seen", []), "Nisha watches Chapel Hill and sees Howell (%s)" % str(ni.get("data", {})))
 	var co: Dictionary = _reading(w.by_id["constance"], 1)
 	_check(co.get("data", {}).get("pair", []) == ["greta", "nisha"] and not bool(co.get("data", {}).get("yes", true)) and bool(co.get("true", false)), "Constance gets a true No on Greta and Nisha")
 	_check(not w.dlog.entries.any(func(e): return e["type"] == "protect" and e["actor"] == "bart" and int(e["day"]) == 1), "Bartholomew guards no one, and stays home")
@@ -94,7 +94,7 @@ func _night_1() -> void:
 		if e.get("fake", false) and int(e.get("day", -1)) == 1:
 			dl = e
 	_check(dl.get("data", {}).get("nominator", "") == "agnes" and dl.get("data", {}).get("nominee", "") == "nisha" and not bool(dl.get("data", {}).get("same", true)),
-		"night 1: Dorian makes up that Agnes and Nisha are on different sides (%s)" % str(dl.get("data", {})))
+		"night 1: Desmond makes up that Agnes and Nisha are on different sides (%s)" % str(dl.get("data", {})))
 
 func _ordinary_untouched() -> void:
 	var g = Game.new()
@@ -117,13 +117,13 @@ func _npc_nominates(w, player_yes: bool) -> Dictionary:
 func _day_1_meeting(yes_nisha: bool, yes_hollis: bool) -> void:
 	var w = _game().w
 	w.begin_meeting()
-	var label: String = "player votes %s on Nisha, %s on Hollis" % ["yes" if yes_nisha else "no", "yes" if yes_hollis else "no"]
+	var label: String = "player votes %s on Nisha, %s on Howell" % ["yes" if yes_nisha else "no", "yes" if yes_hollis else "no"]
 	_check(w.by_id["agnes"].claim_public and w.by_id["hollis"].claim_public and not w.by_id["constance"].claim_public and not w.by_id["greta"].claim_public,
-		"day 1: Agnes and Hollis claim; Constance and Greta stay quiet (%s)" % label)
+		"day 1: Agnes and Howell claim; Constance and Greta stay quiet (%s)" % label)
 	var a: Dictionary = _npc_nominates(w, yes_nisha)
 	var b: Dictionary = _npc_nominates(w, yes_hollis)
 	_check(a.get("by", "") == "agnes" and a.get("nominee", "") == "nisha" and b.get("by", "") == "nisha" and b.get("nominee", "") == "hollis",
-		"day 1: Agnes nominates Nisha, then Nisha nominates Hollis (%s)" % label)
+		"day 1: Agnes nominates Nisha, then Nisha nominates Howell (%s)" % label)
 	_check(Mind.next_nomination(w) == null, "and nobody else nominates")
 	var hanged: String = w.end_meeting()
 	_check(hanged == "" and b.get("outcome", "") == "tie", "day 1 ends in a tie, nobody hanged (%s)" % label)
@@ -138,10 +138,10 @@ func _day_2(player_yes: bool) -> void:
 	w.day = 2
 	w.phase = C.MORNING
 	w.start_phase()
-	_check(w.by_id["hollis"].busy_with == "greta", "day 2 morning: Hollis is busy talking with Greta")
+	_check(w.by_id["hollis"].busy_with == "greta", "day 2 morning: Howell is busy talking with Greta")
 	w.phase = C.EVENING
 	w.begin_meeting()
-	_check(Mind.next_nomination(w) == null, "day 2: Hollis waits for the player's nomination")
+	_check(Mind.next_nomination(w) == null, "day 2: Howell waits for the player's nomination")
 	w.open_nomination("player", "hollis")
 	var res: Dictionary = w.vote_pending(player_yes)
 	var pan_nm = Mind.next_nomination(w)
@@ -151,13 +151,13 @@ func _day_2(player_yes: bool) -> void:
 		load("res://sim/mind_support.gd").run(w, pan_nm["nominee"], pan_nm["by"])
 		pan = w.vote_pending(false)
 		pan["by"] = pan_nm["by"]
-	_check(pan.get("by", "") == "hollis" and pan.get("nominee", "") == "nisha" and pan.get("outcome", "") == "fails", "Hollis panics and nominates Nisha; it fails")
+	_check(pan.get("by", "") == "hollis" and pan.get("nominee", "") == "nisha" and pan.get("outcome", "") == "fails", "Howell panics and nominates Nisha; it fails")
 	_check(not w.by_id["constance"].claim_public and w.by_id["constance"].info_log.all(func(e): return not e.get("shared", false)), "day 2: Constance keeps her Seer claim and readings held even during Nisha's nomination (%s)" % ("player yes" if player_yes else "player no"))
 	var hanged: String = w.end_meeting()
-	_check(hanged == "hollis", "Hollis hangs, the player voting %s" % ("yes" if player_yes else "no"))
+	_check(hanged == "hollis", "Howell hangs, the player voting %s" % ("yes" if player_yes else "no"))
 	_check(w.by_id["dorian"].claim_public and w.by_id["dorian"].info_log.any(func(e): return e.get("fake", false) and int(e.get("day", -1)) == 1 and e.get("shared", false)),
-		"day 2: Dorian claims Magistrate and tells his lie about Agnes and Nisha")
-	_check("dorian" in res.get("yes", []), "Dorian votes to hang his teammate")
+		"day 2: Desmond claims Magistrate and tells his lie about Agnes and Nisha")
+	_check("dorian" in res.get("yes", []), "Desmond votes to hang his teammate")
 
 func _day_3_morning() -> void:
 	var w = _game().w
@@ -212,7 +212,7 @@ func _walkthrough_fixes() -> void:
 	var ans: Dictionary = Mind.answer_night(w, hol, 1)
 	var home: bool = ans.get("facts", []).any(func(f): return str(f.get("kind", "")) == "alibi")
 	var refused: bool = ans.get("facts", []).any(func(f): return str(f.get("kind", "")) == "refusal")
-	_check(home and not refused, "asked about night 1, Hollis says he was home, never refuses (%s)" % " ".join(PackedStringArray(ans.get("lines", []))))
+	_check(home and not refused, "asked about night 1, Howell says he was home, never refuses (%s)" % " ".join(PackedStringArray(ans.get("lines", []))))
 	# No seeding of a held reading: Constance, trusting everyone, seeds nothing before day 3.
 	w = _game().w
 	var con = w.by_id["constance"]
@@ -237,7 +237,7 @@ func _walkthrough_fixes() -> void:
 	w.day = 2
 	w.phase = C.AFTERNOON
 	w.start_phase()
-	_check(w.by_id["hollis"].loc == "tavern" and not w.by_id["hollis"].working, "day 2 afternoon: Hollis is at the tavern (%s)" % w.by_id["hollis"].loc)
+	_check(w.by_id["hollis"].loc == "tavern" and not w.by_id["hollis"].working, "day 2 afternoon: Howell is at the tavern (%s)" % w.by_id["hollis"].loc)
 
 
 ## Codex on #670: a replay of the log deals the case that was played.
@@ -261,7 +261,7 @@ func _tavern_and_day_3_meeting() -> void:
 	var tav: Dictionary = load("res://sim/social_tavern.gd").tavern_evening_gossip(g)
 	var tav_text: String = " ".join(PackedStringArray(tav["lines"]))
 	_check(tav_text.contains("Bartholomew claims to be the Warden"), "day 1 evening: the tavern talk says Bartholomew claims Warden")
-	_check("tavern" in w.by_id["hollis"].haunts and tav_text.contains("Hollis likes to hang out at the Drowned Lamb") and tav.get("haunts", []).any(func(h): return h.get("id", "") == "hollis" and h.get("loc", "") == "tavern"), "day 1 evening: tavern gossip names Hollis's tavern haunt")
+	_check("tavern" in w.by_id["hollis"].haunts and tav_text.contains("Howell likes to hang out at the Drowned Lamb") and tav.get("haunts", []).any(func(h): return h.get("id", "") == "hollis" and h.get("loc", "") == "tavern"), "day 1 evening: tavern gossip names Howell's tavern haunt")
 	# Play on to day 3: day 1's tie, night 1, day 2's hanging, night 2.
 	w.begin_meeting()
 	_npc_nominates(w, false)
@@ -281,10 +281,10 @@ func _tavern_and_day_3_meeting() -> void:
 	w.begin_meeting()
 	var told: bool = w.evil_plan["fake_sightings"].has("dorian:2") and str(w.evil_plan["fake_sightings"]["dorian:2"].get("who", "")) == "constance"
 	_check(told and w.dlog.entries.any(func(e): return e["type"] == "think" and e["actor"] == "dorian" and str(e.get("reason", "")).contains("made-up sighting of Constance")),
-		"day 3 meeting: Dorian tells the town he saw Constance out")
+		"day 3 meeting: Desmond tells the town he saw Constance out")
 	_check(w.by_id["constance"].claim_public, "and Constance claims the Seer")
 	_check(w.by_id["dorian"].info_log.any(func(e): return e.get("fake", false) and int(e.get("day", -1)) == 2 and e.get("shared", false)),
-		"and Dorian, a public Magistrate since day 2, tells his night 2 lie")
+		"and Desmond, a public Magistrate since day 2, tells his night 2 lie")
 
 
 ## The tutorial's two Lookout asks (sim/vigil_suspect.gd, #662): Agnes about Hollis on day 1, and
@@ -296,4 +296,4 @@ func _lookout_asks() -> void:
 	var a1: Dictionary = VS.ask(w, w.by_id["agnes"], "end")
 	w.day = 2
 	var a2: Dictionary = VS.ask(w, w.by_id["agnes"])
-	_check(a1_start.is_empty() and a1.get("suspect", "") == "hollis" and a2.get("suspect", "") != "constance", "Agnes asks for a Lookout on Hollis at the end of her day 1 talk; night 2's on Constance is the narrator's (Michael, Dec 4)")
+	_check(a1_start.is_empty() and a1.get("suspect", "") == "hollis" and a2.get("suspect", "") != "constance", "Agnes asks for a Lookout on Howell at the end of her day 1 talk; night 2's on Constance is the narrator's (Michael, Dec 4)")
