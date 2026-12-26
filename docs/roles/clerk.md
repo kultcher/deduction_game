@@ -1,0 +1,183 @@
+# Clerk
+
+**Status:** draft for Michael (Dec 26, 2026). Not checked by the leads yet. Written by Claude-Vicar.
+
+- **Part 1 is how it should work:** Michael's rulings, dated. How people should *read* a Clerk was never written up, so the sections marked
+  *(proposed)* are mine, following the Seer, the Surveyor and the Registrar.
+- **Part 2 is how it works today,** read from the code at `fde9333d` (Dec 26). I read the code; I didn't run any games.
+- **Part 3 is where the two differ,** with my questions.
+
+The rules every role shares are in [general_rules.md](general_rules.md).
+
+| | |
+|---|---|
+| **Side and kind** | Good; information, on the first night only |
+| **In game** | "Starts knowing that one of two people holds a particular gift." |
+| **Walks at night** | No |
+| **Code** | `sim/roles/clerk.gd` (the gift and evil's bluff), `Evil.blend_clerk_readings` (`sim/evil.gd`) |
+| **On a script** | On the default one |
+
+---
+
+# Part 1. How it should work
+
+## The reading
+
+On the first night it learns one good role and two people: "One of Agnes and Bart is the Warden." One of them really is. The Clerk doesn't learn which.
+
+- **The role is always good,** always on the script and never the Clerk's own.
+- **The other person can be anyone,** evil included.
+- **The Storyteller chooses** whose role is named and who stands beside them. Leaning evil, it names a role that's slow to claim early, beside
+  someone with their own reason to hide, so the pair can't quickly confirm itself (Dec 6).
+- **The Martyr is rare** in either seat and as the role named, about a tenth as likely as anyone else. That holds for broken readings too (Dec 10).
+
+## Reading "one of A and B is the Warden" *(proposed)*
+
+- One of them is the Warden, and so is good. **Nothing is said about the other.** They could be the Demon.
+- The Warden is in play, so anyone outside the pair who claims it is lying, or the Clerk is wrong.
+- Or the Clerk was poisoned on the first night, or is Delusional. Then neither of them is the Warden.
+- Or the Clerk is an evil bluffer, usually backing a teammate's claim.
+
+It's a reading about roles, so it can't point at evil by itself. It only does so once a claim clashes with it.
+
+## How a person named reads it *(proposed)*
+
+A, good, knows their own role, so they learn more than the Clerk did.
+
+**A is the Warden:** the reading is true. A should trust the Clerk more, though an evil Clerk can blend in by confirming a claim already made. A still
+knows nothing new about B.
+
+**A isn't the Warden:**
+1. B is the Warden, and good.
+2. The Clerk was poisoned or is Delusional, and B isn't the Warden.
+3. The Clerk is an evil bluffer, and B may be the teammate it's covering for.
+
+A is well placed to ask B about it quietly.
+
+## Choosing whom to read
+
+It doesn't, and the player can't ask it to.
+
+## Hiding and revealing *(proposed)*
+
+- **It has little to lose.** Once its reading is out, the Demon has no reason to come for it. So it's likely to reveal on day 1.
+- **The pair has something to lose.** Telling the town gives the Demon two leads on a role it may want dead. The Clerk can use the reading
+  privately instead, and that matters most when the role is one that hides. See question 2.
+
+## With other readings *(proposed)*
+
+*The strengths are my guesses, to be checked against the real odds.*
+
+| Together | Suggests |
+|---|---|
+| A claims the named role **before** hearing the reading | **Moderately:** A is telling the truth. B could still be the real one. |
+| A claims it only **after** hearing the reading | **Mildly:** anyone in the pair could say that. |
+| B claims a different role, and is believed | **Moderately:** A holds the named role, whether or not A has said so. |
+| A and B both claim the named role | **Strongly:** one of them is lying. |
+| Someone outside the pair claims the named role | **Strongly:** they're lying, or the Clerk is wrong or lying. |
+| Neither claims it, and both claim something else | **Strongly:** one of the two is lying, or the Clerk is wrong or lying. |
+| A Gravedigger finds that A held the named role | **Strongly:** the Clerk was right, and B is unproven. |
+| A Martyr's save, when the pair names the Martyr with them in it | **Proven:** the Clerk was right (Dec 10). |
+| The Clerk on a [Coroner's](coroner.md) list | The Clerk is real, its gift worked, and the dead person was one of its pair. |
+
+## When it's poisoned or Delusional
+
+- **Neither person holds the role named.**
+- **Leaning evil, it backs a bluff:** it names an evil person with the role they're planning to claim, beside someone who doesn't hold it.
+- **It never clears evil's Demon frame** (Dec 12), unless nobody else is left to name.
+
+What the Storyteller chooses, and why, is in [storyteller.md](../design/storyteller.md#clerk).
+
+## Evil's side
+
+- **A bluffer usually covers for a teammate,** naming them with their bluff.
+- **A Scion or Demon sometimes blends in instead,** by confirming a good person who claimed early (Nov 18; kept Dec 18).
+- **No evil bluff clears the Demon frame** (Dec 12).
+
+## Good people claiming it falsely
+
+The Clerk is one of the first gifts a good person should hide behind for safety. They should prefer to avoid giving a reading, but make one up under
+pressure (Dec 26). This isn't built yet. It belongs to [good_lies.md](../design/good_lies.md).
+
+---
+
+# Part 2. How it works today
+
+## Making the reading
+
+**Working gift.** The Storyteller picks the person whose role is named from the good people other than the Clerk, then the other person from everyone left.
+
+| Lean | The role named | The other person |
+|---|---|---|
+| Evil | The one slowest to claim on day 1: a gift that hides from the Demon, or one that reads every night | A good person who's just as slow |
+| Good | One quick to claim | Someone evil, or quick to claim |
+| Neutral | Any | Anyone |
+
+With the Storyteller on its usual setting, a lean decides about two choices in three. The rest are drawn evenly. The order of the pair is shuffled, so it
+gives nothing away.
+
+**Broken gift.** It's always wrong. Leaning evil, it backs an evil person's planned bluff if there's one it can name. Otherwise it does that about half the time, and the rest of
+the time it names two people at random and a good role from the script that neither holds.
+
+## Claiming the gift
+
+The same timing as the [Surveyor](surveyor.md#claiming-the-gift): with middling traits and no pressure, about 45% at the day 1 meeting, 89% by day 2 and 99% by day 3.
+
+The hint it can give is "a gift of official business", shared with the Archivist, Chronicler and Registrar.
+
+## How others take it
+
+- **The judge asks whether the roles could be dealt that way:** one of the pair must hold the named role. It reads claims alongside it. If Jory claims Surveyor, "Greta or
+  Jory is the Psychologist" in effect names Greta.
+- **It wins trust only from someone who knows it's true** (#877, #880). That means they hold the named role and are in the pair, or their own reading, such as a Gravedigger's,
+  shows it, or the whole town has seen it proven. Before that, almost any pair seemed to "hold", because someone in it was good, so a bluffing Clerk gained trust for nothing.
+- **It's a known lie to someone whose own readings disprove it** (Dec 8).
+- **Shown to one of the pair, it presses them gently.** It costs none of their trust in the player, and they think again about revealing. If the named role is
+  theirs, they open up one step further. A bluffer does the same if it names their bluff.
+
+## Evil and the Clerk
+
+**Killing and poisoning it.** Before its reading could have come out, a claim is worth 3.0, like most information gifts. From day 1 it's worth nothing extra, because its knowledge is
+already out.
+
+**Using its reading.** I found nothing in how the Demon picks a target that uses a Clerk's pair.
+
+**Choosing around it.** Evil drops a Lamplighter bluff if a Clerk's pair puts a Night Watch in play.
+
+**Bluffing it.** The reading is made up on the first night:
+- **Usually** it names a teammate with their bluff, beside a good person picked at random.
+- **A Demon or Scion** plans to blend in 35% of the time. It prepares the usual lie, then changes it the first morning a good person has a public claim standing, so that it confirms
+  that claim instead. It can't if it has already told anyone.
+- **If the lie looks weak,** it can swap either person for a bystander.
+
+**Faking a dead Clerk.** An evil Medium can invent a late Clerk's reading that backs a teammate's public claim.
+
+## The values
+
+`sim/tuning.gd` is the source of truth.
+
+| Constant | Value | What it does |
+|---|---|---|
+| `Storyteller.SETUP_LEAN_SHARE` | 0.65 | How often a lean decides a choice made at setup |
+| `Storyteller.MISTAKEN_PLAUSIBLE_SHARE` | 0.5 | How often a broken reading backs a bluff when the lean doesn't decide |
+| `Storyteller.PROVES_ITSELF_WEIGHT` | 0.1 | How often the Martyr is left in as a choice |
+| `Roles.ONE_SHOT_GIFT_CLAIM` | 0.3 | How much readier a first-night gift is to claim |
+| `Evil.BLUFF_BLEND_PROB` | 0.35 | How often a Demon or Scion's Clerk blends in |
+| `Evil.KILL_SPENT_INFO_CLAIM` | 0.0 | What its claim is worth to the Demon once its reading is out |
+
+**Tests:** `test_storyteller_batch1` (the readings under each lean), `test_storyteller_self_proving` (the Martyr), `test_bluff_blend` (evil's Clerk).
+
+---
+
+# Part 3. Where they differ
+
+**Questions for Michael:**
+
+| | Question | Today | I'd suggest |
+|---|---|---|---|
+| 1 | Should the Demon use a Clerk's pair as a lead? The Storyteller's evil lean counts on it: naming a role the Demon wants dead "gives the Demon two leads". | It doesn't seem to. The lean still slows the pair down, but naming them puts neither in more danger. | Yes. If the Demon has heard the reading, each person who could be a gift it wants dead is worth a bit more to it. |
+| 2 | Should a Clerk hold back in public when the role it names is one that hides, such as the Warden, and speak to the pair first? | No. It claims as readily whatever role it names. | Yes, for a cautious or sharp Clerk. A careless one blurts it out, which is a fair way for the Demon to gain. |
+| 3 | A broken Clerk is always wrong, but a broken Seer, Surveyor or Registrar is wrong three times in four, so that nobody can turn it round. Should the Clerk match? | Always wrong. | Leave it. "Neither of them is the Warden" is far less useful than a "no" turned into a "yes", so there's little to gain by turning it round. |
+
+**A small mismatch, no decision needed:** one list in the dialogue code (`MARKED_PING_ROLES`, in `sim/dialogue_presentations.gd`) counts the Clerk among the readings a Marked person can
+upset. A Clerk only ever names good roles, so being Marked can't affect it. Herald can confirm whether it ever shows.
