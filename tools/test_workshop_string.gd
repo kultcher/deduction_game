@@ -29,7 +29,9 @@ func _run() -> void:
 	var view = CanvasView.new()
 	view.size = Vector2(1400, 900)
 	view.model = model
-	root.add_child(view)
+	var drawer := Control.new()
+	root.add_child(drawer)
+	drawer.add_child(view)
 	await process_frame
 	await process_frame
 	var strings = view.strings
@@ -83,6 +85,13 @@ func _run() -> void:
 	await process_frame
 	await process_frame
 	_check(strings.is_processing(), "the string in hand swings")
+	drawer.hide()   # the Workshop is folded away with it still in hand (Codex on #1505)
+	strings._process(0.02)
+	_check(not strings.is_processing(), "it stops while the Workshop is hidden")
+	drawer.show()
+	await process_frame
+	await process_frame
+	_check(strings.is_processing(), "and swings again when it's back")
 	view.linking = ""   # cancelled or refused: no tack
 	view.queue_redraw()
 	await process_frame
@@ -131,6 +140,6 @@ func _run() -> void:
 	_check(view.linking == "" and dropped[0] == 1 and not strings.is_processing(), "removing its card lets go of the string in hand")
 	DirAccess.remove_absolute("user://test_workshop_string.cfg")
 	GameSettings._test_settings_path = ""
-	view.queue_free()
+	drawer.queue_free()
 	print("%d checks, %d failed" % [_checks, _fails])
 	quit(1 if _fails > 0 else 0)

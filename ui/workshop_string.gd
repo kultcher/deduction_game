@@ -407,6 +407,9 @@ func tack(first: String, second: String, on_land := Callable()) -> void:
 		on_land.call()
 
 func _process(delta: float) -> void:
+	if not view.is_visible_in_tree():   # the Workshop is folded away: the canvas draws again when it's back, and refresh() goes on from here
+		set_process(false)         # (Codex on #1505)
+		return
 	if view.linking != "" and view.hit.has(view.linking):
 		var now: Vector2 = view.get_local_mouse_position()
 		# A spring: the belly lags behind the cursor and swings to rest.
