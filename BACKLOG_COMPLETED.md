@@ -12,6 +12,58 @@ session notes are kept for the record; code pointers may have moved since.
 
 ## Closed, Dec 26, 2026 (Seneschal's tidy, which Michael left to its judgment; recorded by Claude-Vicar)
 
+- **The Maniac (was the Brute)** (merged by Michael, Dec 11). **No longer held (Michael, Dec 24).**
+
+  **Decided (Michael, Dec 24):**
+  - **Renamed the Maniac.** Built (#1440).
+  - **Never on a script with the Scion.** Built (#1440): dynamic scripts hold to it, and a custom script with both can't be used.
+  - **Its purpose:** "Scion covers for a Demon who gets caught early, Maniac covers the Demon early by looking like the Demon."
+  - **Where:** dynamic and custom scripts for now, in the end with any Demon.
+  - **Killing:** it always kills like the ordinary Demon, with a much more random choice of victim. The real Demon's own rules start the night the
+    Maniac is executed. On a night the bell tolls, the Demon hunts instead.
+  - **Bluffs:** the Demon keeps the walking bluff if it walks; a Hexer prefers bluffs that don't.
+  - **No faked quiet nights.** Passers can leave a third trace.
+  - **Approved to build:** Lantern's plan for the judge ([maniac_judge.md](docs/design/maniac_judge.md)) and Quill's for the trace solver
+    ([maniac_traces.md](docs/design/maniac_traces.md)). Michael's answers to them:
+    - it goes only with the Demons the judge is ready for, in Lantern's order;
+    - the solver doesn't say that three traces mean the Maniac. The manual says "The Maniac always leaves two Traces that point toward it. Someone
+      passing by may also leave one there." The rest of the wording is approved too;
+    - townsfolk use the number of traces once they've been told it;
+    - start with the script's own odds;
+    - it may kill someone just poisoned;
+    - the message shown when a script has both the Maniac and the Scion is approved as written.
+    - evil's cover lies are for the "true demon only". They never cover for the Maniac, and aren't told for the Demon on nights the Maniac hunts.
+    - its choice of victim is much more random (Michael, Dec 25): about half the time it kills someone other than the Demon's first choice.
+  - **Built so far:** its scenes and kills (#1459), the trace solver and its panel (#1448, #1458), and the judge beside the ordinary Demon (#1450)
+    the Breathstealer (Lantern, Dec 25), the Vindictus, the Hexer and two Demons at once (Dec 26). That finishes Lantern's plan for the judge.
+
+  **What's left:** only the judge's speed (Argon, #1498). The item closes when that merges.
+
+  Owners: **Quill** (the rename, the script rule and the trace solver) and **Lantern** (the judge, the hunts and kill scoring), with
+  **Beadle** (the kill) and **Herald** (the panel). `[decided]`
+
+  - **Maniac kills scored as hexes on custom scripts.** **Built** (Lantern, Dec 26): the hex accounts only for the nights no Maniac hunted.
+
+  - **The Maniac's hunts in the movement model** (Codex on #737; Lantern's proposal, Michael
+    made it open, Dec 4). **Built for the ordinary Demon (Lantern, Dec 25), the Breathstealer (Dec 25), the Vindictus, the Hexer and two Demons at once (Dec 26).** What it was: the judge had no Maniac handling: a Maniac's kill is recorded as a
+    `demon_death`, and `LiveActivity.demon_visits` reads it as the Demon walking to the
+    victim, on every script. Sightings on the Maniac's route then point at the Demon, though the
+    Demon stayed home. With a Breathstealer on the script, the marked victim's delayed death is
+    skipped but the Maniac's victim is still read as the Breathstealer's visit. No golden seed
+    deals a Maniac. The fix: a Maniac hunt night as a walk of its own, possible only for the
+    Maniac's holder. Owner Lantern. **[built]**
+
+  - **Trace solver: let a scene hold two killer traces (Maniac)** (Michael, Dec 6, via Seneschal).
+    **Built (Dec 25; #1448, #1458):** on a script with the Maniac, two traces can be lit for a night, and a scene can hold three. As it stood:
+    Today the player can pick only one trace a night. A Maniac kill that leaves two killer traces at
+    one scene can't be represented, and the tooltip calls the second trace a passer's. Low priority
+    while the Maniac is experimental.
+
+    Owners: **Quill** (evidence), with **Herald** (the Workshop panel).
+
+    **[built]**
+  - **Closed Dec 26:** all built. The last piece, the judge's speed, merged in #1498 (Argon). The Maniac stays experimental.
+
 - **Making more Workshop choices count** (what's left of "Workshop cleanup and refinement"; the rest is built and closed, Dec 24).
   - **When a choice will count** (Michael, Dec 24): a pick counts if its card is in the case and the player's answer makes
     the case's claim clearly more likely (half again, in odds). It's worth 0.5 at the top, for "X is evil" and "X is good"
@@ -21,8 +73,8 @@ session notes are kept for the record; code pointers may have moved since.
   Owner **Quill**, with **Herald** (the UI). `[decided]`
   - **Closed Dec 26:** built and merged (#1477, #1480, #1489, #1493, #1496), so "on hold" above is out of date. When a player's picks on a
     case's cards are mostly right, the case lands harder, and when they're mostly wrong it loses some of what it did. The rules are in
-    [docs/design/card_choices.md](docs/design/card_choices.md). One adjustment is still with **Quill**: bonuses are capped before costs come off
-    (Michael, Dec 26). That file also records a known gap, a way to file wrong picks cheaply at the meeting, which is with Michael.
+    [docs/design/card_choices.md](docs/design/card_choices.md). The last adjustment is built too (#1500): a wrong pick
+    always costs something, because bonuses are capped before costs come off (Michael, Dec 26). That file also records two known gaps, left as they are.
 
 - **Storyteller: tailored evil bluff selection** (Michael, Dec 21). The Storyteller chooses evil's
   bluffs to suit the case, instead of leaving them to the deal's draw.
