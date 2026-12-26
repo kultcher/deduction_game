@@ -116,19 +116,18 @@ Each item goes to Michael through Seneschal before it's built, since some still 
 3. **Storyteller: tailored evil bluff selection** (Michael, Dec 21). The Storyteller chooses evil's
    bluffs to suit the case, instead of leaving them to the deal's draw.
 
-   **Decided (Michael, Dec 24), but on hold while it's measured.** In seven-person towns with no player, the rules below didn't help evil: over 117
-   deals where the bluffs changed, evil people were hanged 42% of the time, up from 33%. The Lamplighter lean alone didn't help either (39 deals).
-   Michael approved ten-person sweeps with the bot before deciding, and today's bluffs stay until then. The rules replace the Dec 23
-   directions for Friendly, Balanced and Spiteful.
+   **Decided (Michael, Dec 24 and 25) and approved to go in (Dec 26).** Built; it closes when its PR merges. It makes no measurable difference to balance, in
+   500 ten-person bot deals or 437 seven-person deals (the design note has the figures). The rules replace the Dec 23 directions for Friendly, Balanced and Spiteful.
    - **The goal** is to help evil, by not giving it bluffs that a good role in play easily counters.
    - **Every set** has at least one night-walking role and one ongoing-information role, as separate bluffs.
    - **Lean towards a first-night role too** (+2.5), without requiring it, so that a 7-person town's three bluffs can still
      include the Martyr, Veteran, Sexton, Gravedigger or Executor.
-   - **Lean away from the Lamplighter bluff when a Night Watch is in play** (-5, about seven times less likely).
+   - **Lean away from the Lamplighter bluff when a Night Watch is in play** (-5, about seven times less likely). The lean wins over the
+     night-walking role: a Lamplighter doesn't count as the set's walker then, even if that leaves evil with no walking bluff (Dec 25).
    - **The same on every Storyteller setting,** with no promise that one can be caught.
    - **Design note:** [docs/design/tailored_bluffs.md](docs/design/tailored_bluffs.md), with what catches each bluff.
 
-   Owner **Beadle**. In progress. `[decided]`
+   Owner **Beadle**. `[decided]`
 
 4. **Scoring system** (moved here Dec 24): a score at the end of each case, and why the player lost. **Michael started it on Dec 24.** Herald
    is building the framework: a score screen between the grim reveal and the final tabbed screen, and the score in Past Cases.

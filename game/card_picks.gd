@@ -8,7 +8,9 @@
 ##   an obvious pick earns next to nothing, and a blank costs nothing.
 ## - What a pick was worth when its card was first heard is what it stays worth, for as long as it's in the case.
 ## - The score pushes each listener's acting suspicion of the case's subject, toward evil or good as the case argues, by at most
-##   PUSH. Below zero it pushes the other way, but no further than the case itself moved them. With nothing picked, nothing happens.
+##   PUSH in all. Below zero it pushes the other way, but no further than the case itself moved them. With nothing picked, nothing happens.
+## - A pick counts once, however many cases tell it. A new case adds its own picks to an earlier one's, and a revision replaces its old
+##   version (Michael, Dec 26).
 ##
 ## It's the truth, so the player must not learn it in play: the push lands after the town has answered, and no badge, preview or
 ## reply mentions it. Only the dev log does.
@@ -27,8 +29,8 @@ const Mind = preload("res://sim/mind.gd")
 
 ## The claims a score can push, and which way. Any other says nothing about whether its subject is good or evil.
 const TOWARD: Dictionary = {"evil": 1.0, "suspicious": 1.0, "demon": 1.0, "good": -1.0}
-## A push too small to matter, tried and taken back so that every score takes as long to settle.
-const TRIAL: float = 0.01
+## A push past the most picks can do, tried and taken back to see how far one moves a listener.
+const FAR: float = 0.53
 
 
 ## Case `ded` has just been put to `listeners`, and they've answered. Anything an earlier version earned went on counting until
@@ -41,53 +43,80 @@ static func heard(g, listeners: Array, ded: Dictionary, moved: Dictionary = {}) 
 	var number: int = int(ded.get("n", 0))
 	var subject: String = str(ded.get("conclusion", {}).get("a", ""))
 	var toward: float = float(TOWARD.get(str(ded.get("conclusion", {}).get("type", "")), 0.0))
-	if not g.pick_scores.has(number) and (toward == 0.0 or not g.w.by_id.has(subject)):
-		g.pick_scores[number] = _sum([])
-	var result: Dictionary = _standing(g, ded, toward)
-	var push: float = push_for(float(result.score))
-	# A pick is felt once, whichever case it's told by: a case that tells any an earlier one did takes the place of its push, as a
-	# revision does.
+	var result: Dictionary = _standing(g, ded, toward) if toward != 0.0 and g.w.by_id.has(subject) else _sum([])
 	var older: Array = _case_versions(g, number).slice(1)
-	for v in _told_before(g, number, result):
-		if not v in older:
-			older.append(v)
-	var last: Array = _last_told(g, number, older, subject)
-	result["heard"] = 1 + g.pick_scores.values().reduce(func(t, r): return maxi(t, int(r.get("heard", 0))), 0)
-	# How far the case has moved each listener, toward evil or, below zero, good, kept with its score: one who already holds the case isn't moved by hearing it again.
-	if not result.has("gained"):
-		result["gained"] = {}
 	var answered: bool = result.get("answered", false) or older.any(func(v): return g.pick_scores.get(v, {}).get("answered", false))
+	# The same answer in a case that argues the other way is another pick.
+	var picks: Dictionary = {}
+	for pick in result.picks:
+		picks["%+d %s" % [int(toward), pick.key]] = pick.worth
+	g.case_moved_at += 1
 	for n in listeners:
-		_drop(n, func(m): return int(m.case) == number or int(m.case) in older)
+		_drop(n, older, number, subject, picks)
 		var was: Array = moved.get(n.id, [0.5, 0.5])
-		result.gained[n.id] = _gained(last, n.id, _log_odds(was[1]) - _log_odds(was[0]))
-		var gained: float = maxf(0.0, toward * result.gained[n.id])
+		_moved_by(g, number, n.id, _log_odds(was[1]) - _log_odds(was[0]))
 		# With an answer on it, or on a version before it, every case takes the same work here, whether or not it could be judged and
 		# whatever it earned, so the wait gives nothing away.
-		if not answered and push == 0.0:
+		if not answered:
 			continue
 		# An evil listener's goes to its good self, which answers and votes for it as usual.
 		var mind = n.shadow if n.is_evil() else n
 		if n.id == subject:
 			_settle(g, n, mind, subject)
 			continue
-		var stood: float = _settle(g, n, mind, subject)
-		var mine: Dictionary = {"push": toward * push, "day": int(g.w.day), "case": number, "cost": push < 0.0}
-		if push > 0.0:
-			# The latest good case about someone stands in for an earlier one. A cost is its own case's, and is only added.
-			_drop(n, func(m): return not m.cost, subject)
-		# Tried first a touch too strong, whatever the score, since bringing a mind up to date with no news is quicker.
-		mine.push += toward * (TRIAL if push >= 0.0 else -TRIAL)
-		n.case_merit[subject] = n.case_merit.get(subject, []) + [mine]
-		var now: float = _settle(g, n, mind, subject)
-		var lost: float = toward * (_log_odds(stood) - _log_odds(now))
-		if push >= 0.0 or lost <= gained:
-			mine.push = toward * push
-		else:
-			mine.push = toward * maxf(push, toward * mine.push * gained / lost)
-		if push == 0.0:
-			_drop(n, func(m): return int(m.case) == number, subject)
+		if not n.case_merit.has(subject):
+			n.case_merit[subject] = {"told": {}, "cases": {}}
+		var merit: Dictionary = n.case_merit[subject]
+		# How pushes away from the claim move them, tried on what they'd think without this case's own picks: [push, suspicion, chance
+		# of evil] each time, the third near the limit itself. Every settling has news, whatever the picks were worth, since one with none
+		# is quicker and would show in the wait (stand-in review of #1496).
+		merit["without"] = number
+		var won: float = maxf(0.0, toward * moved_so_far(g, number, n.id))
+		var far: Array = _try(g, n, mind, subject, toward, FAR)
+		var stood: Array = _try(g, n, mind, subject, toward, 0.0)
+		var tries: Array = [stood, _try(g, n, mind, subject, toward, clampf(1.1 * _undoing(n, toward, [stood, far], won), 0.1, 0.47)), far]
+		merit.erase("trial")
+		merit.erase("without")
+		for key in picks:
+			var tellers: Dictionary = merit.told.get(key, {})
+			tellers[number] = picks[key]
+			merit.told[key] = tellers
+		merit.cases[number] = {"toward": toward, "day": int(g.w.day), "at": g.case_moved_at, "tries": tries, "most": _undoing(n, toward, tries, won)}
+		_tidy(n, subject)
 		_settle(g, n, mind, subject)
+
+
+## `n`'s suspicion and chance of `subject` being evil with a push of `push` away from the claim.
+static func _try(g, n, mind, subject: String, toward: float, push: float) -> Array:
+	n.case_merit[subject]["trial"] = -toward * push
+	return [push, _settle(g, n, mind, subject), _chance(g, mind, subject)]
+
+
+## The push that would undo `won` with `n`, going by `tries`, smallest push first. A push moves the chance's log-odds evenly, and between
+## two tries suspicion follows the chance evenly. Someone settled doesn't move at all, and goes by their trust in the player instead.
+static func _undoing(n, toward: float, tries: Array, won: float) -> float:
+	var first: Array = tries[0]
+	var last: Array = tries[-1]
+	var rate: float = absf(_log_odds(first[2]) - _log_odds(last[2])) / last[0]
+	if rate < 0.02 or absf(first[1] - last[1]) < 0.0001:
+		return won / maxf(0.1, n.credibility)
+	var back: float = 1.0 / (1.0 + exp(toward * won - _log_odds(first[1])))
+	for i in range(1, tries.size()):
+		var a: Array = tries[i - 1]
+		var b: Array = tries[i]
+		if toward * (b[1] - back) > 0.0:
+			continue  # not far enough yet
+		var chance: float = lerpf(a[2], b[2], inverse_lerp(a[1], b[1], back)) if absf(a[1] - b[1]) > 0.0001 else a[2]
+		return absf(_log_odds(first[2]) - _log_odds(chance)) / rate
+	return 1.0  # more than any picks can undo
+
+
+## `mind`'s chance that `subject` is evil, as its last refresh had it.
+static func _chance(g, mind, subject: String) -> float:
+	if mind == null:
+		return 0.5
+	var last: Dictionary = g._workshop_evaluations.get(mind.id + (":cover" if mind.is_shadow else ":good"), {}).get("proposal", {})
+	return float(last.get("connections", {}).get("posterior", {}).get(subject, 0.5))
 
 
 static func _case_versions(g, number: int) -> Array:
@@ -100,53 +129,101 @@ static func _claims_of(g, v: int) -> Array:
 	return [str(c.get("a", "")), float(TOWARD.get(str(c.get("type", "")), 0.0))]
 
 
-## The other cases for the same claim that have told any pick `result` does.
-static func _told_before(g, number: int, result: Dictionary) -> Array:
-	var keys: Array = result.get("keys", [])
-	return g.pick_scores.keys().filter(func(v): return v != number and _claims_of(g, v) == _claims_of(g, number) \
-		and g.pick_scores[v].get("keys", []).any(func(k): return k in keys))
+## How far case `number` has moved `id`, toward evil or, below zero, good: where they stood when they were last told it or an earlier
+## version, in public or in private. A version that argued the other way counts, since that's ground lost. None of it does once a
+## version has been about someone else, which took back all it had said of this one's subject (stand-in reviews of #1489 and #1493).
+static func moved_so_far(g, number: int, id: String) -> float:
+	var at: int = -1
+	var total: float = 0.0
+	for v in _case_versions(g, number):
+		var told: Array = g.case_moved.get(v, {}).get(id, [])
+		if not told.is_empty() and int(told[1]) > at:
+			at = int(told[1])
+			total = float(told[0]) if _claims_of(g, v)[0] == _claims_of(g, number)[0] else 0.0
+	return total
 
 
-## What each of case `number`, its `older` versions and those it stands in for had done to its listeners, the latest heard first. One
-## that argued the other way counts, since that's ground lost (stand-in review of #1489). Nothing does from before the case was about
-## someone else: that took back all it had said of `subject`.
-static func _last_told(g, number: int, older: Array, subject: String) -> Array:
-	var told: Array = ([number] + older).filter(func(v): return g.pick_scores.get(v, {}).has("gained"))
-	told.sort_custom(func(a, b): return int(g.pick_scores[a].heard) > int(g.pick_scores[b].heard))
-	var out: Array = []
-	for v in told:
-		if _claims_of(g, v)[0] != subject:
+## Adds a hearing's `change` to that. One who already holds the case isn't moved by hearing it again, or only by what had faded.
+static func _moved_by(g, number: int, id: String, change: float) -> void:
+	var before: float = moved_so_far(g, number, id)
+	var total: float = before + change if before * change <= 0.0 else (before if absf(before) > absf(change) else change)
+	if not g.case_moved.has(number):
+		g.case_moved[number] = {}
+	g.case_moved[number][id] = [total, g.case_moved_at]
+
+
+## Takes `cases` out of what `n` holds. Case `by`, when it replaces them, takes their place among the tellers of any of its `picks`.
+## True if there was any.
+static func _drop(n, cases: Array, by: int = 0, about: String = "", picks: Dictionary = {}) -> bool:
+	var any: bool = false
+	for subject in n.case_merit.keys():
+		var told: Dictionary = n.case_merit[subject].told
+		for key in told.keys():
+			var tellers: Dictionary = {}
+			for v in told[key]:
+				if not v in cases:
+					tellers[v] = told[key][v]
+					continue
+				any = true
+				if by > 0 and subject == about and picks.has(key):
+					tellers[by] = told[key][v]
+					n.case_merit[subject].cases[by] = n.case_merit[subject].cases[v]  # until `heard` puts its own there
+			told[key] = tellers
+		_tidy(n, subject)
+	return any
+
+
+static func _tidy(n, subject: String) -> void:
+	var merit: Dictionary = n.case_merit[subject]
+	for key in merit.told.keys():
+		if merit.told[key].is_empty():
+			merit.told.erase(key)
+	for v in merit.cases.keys():
+		if not merit.told.values().any(func(tellers): return tellers.has(v)):
+			merit.cases.erase(v)
+	if merit.told.is_empty():
+		n.case_merit.erase(subject)
+
+
+## What each case `n` holds about `subject` pushes, toward evil or, below zero, good, faded to `day` (-1: not faded): [{"case", "push",
+## "cost"}]. The same thing said by several cases counts once. It's right only if none of them is wrong about it, and worth what it was
+## when last told so, fading from then. It belongs to the first case still standing that told it so, whose ground a wrong one undoes, so
+## no ground is undone twice.
+static func by_case(n, subject: String, day: int = -1) -> Array:
+	var merit: Dictionary = n.case_merit.get(subject, {})
+	var sums: Dictionary = {}
+	for all in merit.get("told", {}).values():
+		var tellers: Array = all.keys().filter(func(v): return v != merit.get("without", 0) and merit.cases.has(v))
+		for which in [func(v): return float(all[v]) < 0.0, func(v): return float(all[v]) > 0.0]:
+			var agree: Array = tellers.filter(which)
+			if agree.is_empty():
+				continue
+			var last: int = agree.reduce(func(a, b): return b if int(merit.cases[b].at) > int(merit.cases[a].at) else a)
+			var sum: Array = sums.get(agree[0], [0.0, 0.0])
+			sum[0] += float(all[last])
+			sum[1] += float(all[last]) * _fade(merit.cases[last], day)
+			sums[agree[0]] = sum
 			break
-		out.append(g.pick_scores[v].gained)
+	var out: Array = []
+	for v in sums:
+		var held: Dictionary = merit.cases[v]
+		var full: float = Tuning.CardPicks.FULL_SCORE
+		var push: float = push_for(sums[v][1] * minf(1.0, full / maxf(full, absf(sums[v][0]))))
+		if push < 0.0:
+			push = maxf(push, -float(held.most) * _fade(held, day))
+		out.append({"case": v, "push": float(held.toward) * push, "cost": push < 0.0})
 	return out
 
 
-## How far a case's evidence has moved `id` with this hearing's `change`: on from where it stood when `last` told them, so a wrong pick
-## can undo that and evidence since taken back out doesn't count (stand-in review of #1489, findings 2 and 3).
-static func _gained(last: Array, id: String, change: float) -> float:
-	var before: float = 0.0
-	for gained in last:
-		if gained.has(id):
-			before = float(gained[id])
-			break
-	if before * change <= 0.0:
-		return before + change
-	return before if absf(before) > absf(change) else change
+static func _fade(held: Dictionary, day: int) -> float:
+	return 1.0 if day < 0 else pow(Tuning.Workshop.CONNECTIONS_CASE_FADE, maxi(0, day - int(held.day)))
 
 
-## Takes out what `n` holds that `which` picks, about `subject` or anyone. True if there was any.
-static func _drop(n, which: Callable, subject: String = "") -> bool:
-	var any: bool = false
-	for id in n.case_merit.keys():
-		if subject != "" and id != subject:
-			continue
-		var kept: Array = n.case_merit[id].filter(func(m): return not which.call(m))
-		any = any or kept.size() < n.case_merit[id].size()
-		if kept.is_empty():
-			n.case_merit.erase(id)
-		else:
-			n.case_merit[id] = kept
-	return any
+## All of it together, at most one full push either way (Michael, Dec 26).
+static func held_push(n, subject: String, day: int) -> float:
+	var total := func(at: int) -> float: return by_case(n, subject, at).reduce(func(t, c): return t + c.push, 0.0)
+	var top: float = Tuning.CardPicks.PUSH
+	return clampf(total.call(day) * minf(1.0, top / maxf(top, absf(total.call(-1)))), -top, top) + float(n.case_merit.get(subject, {}).get("trial", 0.0))
 
 
 ## `mind`'s suspicion of `subject`, brought up to date with what `n` holds from case scores.
@@ -163,24 +240,59 @@ static func _log_odds(chance: float) -> float:
 	return log(p / (1.0 - p))
 
 
-## `n` was shown a revision in private: what the old version earned goes, once they've answered. `before`: their suspicion of its
-## subject before that. A private case isn't scored, but the ground it lost or won counts when this one is put to the town.
-static func revised_in_private(g, n, ded: Dictionary, before: float) -> void:
+## `n` was shown a case in private: what an older version earned goes, once they've answered. `before`: their suspicion of its
+## subject before that. A private case isn't scored, but what it did to them counts when it's put to the town, or showing it in
+## private first would take away a wrong pick's risk and leave the reward (stand-in review of #1493).
+static func told_in_private(g, n, ded: Dictionary, before: float) -> void:
 	var number: int = int(ded.get("n", 0))
-	var older: Array = _case_versions(g, number).slice(1)
+	var subject: String = str(ded.get("conclusion", {}).get("a", ""))
 	var mind = n.shadow if n.is_evil() else n
-	var last: Array = _last_told(g, number, older, str(ded.get("conclusion", {}).get("a", "")))
-	if mind != null and not last.is_empty():
-		last[0][n.id] = _gained(last, n.id, _log_odds(Mind.susp(mind, str(ded.conclusion.a))) - _log_odds(before))
-	if _drop(n, func(m): return int(m.case) in older) and mind != null:
+	if mind == null:
+		return
+	if ded.has("workshop_case") and g.w.by_id.has(subject) and subject != n.id:
+		g.case_moved_at += 1
+		_moved_by(g, number, n.id, _log_odds(Mind.susp(mind, subject)) - _log_odds(before))
+	var older: Array = _case_versions(g, number).slice(1)
+	if _drop(n, older):
 		Mind.refresh_beliefs(g.w, mind, " (a case revised)")
 
 
-## `real` no longer holds case `number`: it was taken back. (A revision's old version goes in `heard`, after the replies.)
-## Nor has it moved them any more.
-static func retract(g, real, number: int) -> void:
-	_drop(real, func(m): return int(m.case) == number)
-	g.pick_scores.get(number, {}).get("gained", {}).erase(real.id)
+## `real` hears that `cases`, versions of one, are taken back: `take` does it. Their picks go. Whatever ground is left goes to the cases
+## that still tell their wrong ones, by how wrong each is, or a wrong pick told twice would be free once the first was taken back
+## (stand-in review of #1496, and Codex on it).
+static func taken_back(g, real, cases: Array, take: Callable) -> void:
+	var mind = real.shadow if real.is_evil() else real
+	var claim: Array = _claims_of(g, cases[0])
+	var subject: String = claim[0]
+	var heirs: Dictionary = {}  # case -> how wrong it is on the picks it shares with them
+	for tellers in _tellers(real, subject):
+		if tellers.keys().any(func(v): return v in cases):
+			var wrong: Array = tellers.keys().filter(func(v): return not v in cases and float(tellers[v]) < 0.0 and _claims_of(g, v) == claim)
+			if not wrong.is_empty():
+				heirs[wrong[0]] = heirs.get(wrong[0], 0.0) - float(tellers[wrong[0]])
+	var ground: float = moved_so_far(g, cases[0], real.id)
+	if _drop(real, cases) and mind != null:
+		Mind.refresh_beliefs(g.w, mind, " (a case taken back)")
+	var before: float = Mind.susp(mind, subject) if mind != null else 0.5
+	take.call()
+	for v in cases:
+		g.case_moved.get(v, {}).erase(real.id)
+	if heirs.is_empty() or mind == null:
+		return
+	var change: float = _log_odds(Mind.susp(mind, subject)) - _log_odds(before)
+	var left: float = maxf(0.0, claim[1] * (ground + (change if ground * change < 0.0 else 0.0)))
+	var all: float = heirs.values().reduce(func(t, x): return t + x, 0.0)
+	for v in heirs:
+		if g.case_moved.get(v, {}).has(real.id):
+			g.case_moved[v][real.id][0] += claim[1] * left * heirs[v] / all
+			var held: Dictionary = real.case_merit[subject].cases[v]
+			held["most"] = _undoing(real, claim[1], held.tries, maxf(0.0, claim[1] * float(g.case_moved[v][real.id][0])))
+	Mind.refresh_beliefs(g.w, mind, " (a case taken back)")
+
+
+## Which cases have told `n` each thing about `subject`, and what it was worth from each.
+static func _tellers(n, subject: String) -> Array:
+	return n.case_merit.get(subject, {}).get("told", {}).values()
 
 
 ## How far a score pushes, toward the case's claim or, below zero, away from it (Michael, Dec 25: a blank answer is free, a pick is a risk).
@@ -197,9 +309,7 @@ static func with_words(n, words: Dictionary, day: int) -> Dictionary:
 	var fade: float = Tuning.Workshop.CONNECTIONS_CASE_FADE
 	var out: Dictionary = words.duplicate(true)
 	for id in n.case_merit:
-		var push: float = 0.0
-		for m in n.case_merit[id]:
-			push += float(m.push) * pow(fade, maxi(0, day - int(m.day)))
+		var push: float = held_push(n, id, day)
 		if out.has(id):
 			push += float(out[id].get("push", 0.0)) * pow(fade, maxi(0, day - int(out[id].get("day", day))))
 		out[id] = {"push": push, "day": day}
@@ -254,20 +364,18 @@ static func _kept(g, value: Dictionary, earlier: Array) -> Dictionary:
 				same[0].at.append_array(hit.at)
 			break
 	var kept: Array = []
-	var keys: Array = []
 	for fact in by_fact:
 		# One thing said on cards first judged apart is still one judgement: the one with the most of them, right only if they all are.
 		var most: Dictionary = by_fact[fact][0]
 		for k in by_fact[fact]:
 			if k.at.size() > most.at.size():
 				most = k
-			keys.append_array(k.at.map(func(i): return k.judged.parts[i].key))
 		most["right"] = by_fact[fact].all(func(k): return k.at.all(func(i): return k.judged.parts[i].right))
 		kept.append(most)
-	return _sum(kept).merged({"keys": keys, "answered": answered(view, value)}, true)
+	return _sum(kept).merged({"answered": answered(view, value)}, true)
 
 
-## {"score", "picks": [{"card", "pick", "right", "p", "odds", "counts"}], "judged", "keys": every pick told, "answered"} for a compiled Workshop case, judged now.
+## {"score", "picks": [{"card", "pick", "right", "p", "odds", "counts"}], "judged", "answered"} for a compiled Workshop case, judged now.
 ## `board`: the worlds, when the caller has them already (board_odds, the slow part: 2 to 3 seconds late in a case).
 static func score(g, value: Dictionary, board: Dictionary = {}) -> Dictionary:
 	var view: Dictionary = preload("res://game/workshop_canvas.gd").view(g)
@@ -282,10 +390,9 @@ static func score(g, value: Dictionary, board: Dictionary = {}) -> Dictionary:
 		return _sum([]).merged({"answered": true}, true)
 	var claim: Callable = _claim(board.view, value.conclusion)
 	var judged: Array = _joined(picks).map(func(same): return {"table": _tally(board, same, claim),
-		"parts": same.map(func(pick): return {"card": pick.card, "key": pick.key, "says": pick.says, "right": pick.right})})
+		"parts": same.map(func(pick): return {"card": pick.card, "key": pick.key, "fact": _fact(pick), "says": pick.says, "right": pick.right})})
 	var out: Dictionary = _sum(judged.map(func(j): return {"judged": j, "at": range(j.parts.size()), "right": j.parts.all(func(part): return part.right)}))
 	out.judged = judged
-	out.keys = picks.map(func(pick): return pick.key)
 	out.answered = true
 	return out
 
@@ -302,14 +409,14 @@ static func answered(view: Dictionary, value: Dictionary) -> bool:
 
 ## The score of what's `kept`: [{"judged", "at": which of its cards are in the case, "right"}].
 static func _sum(kept: Array) -> Dictionary:
-	var out: Dictionary = {"score": 0.0, "picks": [], "judged": [], "keys": [], "answered": false}
+	var out: Dictionary = {"score": 0.0, "picks": [], "judged": [], "answered": false}
 	for k in kept:
 		var odds: Dictionary = weigh(k.judged.table, k.at)
 		var counts: bool = float(odds.odds) >= Tuning.CardPicks.RELEVANT_ODDS
 		var first: Dictionary = k.judged.parts[k.at[0]]
-		out.picks.append({"card": first.card, "pick": first.says, "right": k.right, "p": odds.p, "odds": odds.odds, "counts": counts})
-		if counts:
-			out.score += (1.0 - odds.p) if k.right else -odds.p
+		out.picks.append({"card": first.card, "pick": first.says, "right": k.right, "p": odds.p, "odds": odds.odds, "counts": counts,
+			"key": first.key if first.fact.begins_with("only ") else first.fact, "worth": 0.0 if not counts else ((1.0 - odds.p) if k.right else -odds.p)})
+		out.score += out.picks[-1].worth
 	return out
 
 

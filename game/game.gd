@@ -68,6 +68,8 @@ var statement_used = false # the player has put their one case on the pending no
 var answered_reading = "" # the reading the nominee's defence just answered: not to be pressed again (Michael, Dec 23)
 var presented_today = false # player has had the meeting floor today
 var public_presentations = {} # card number -> the day you last put that case to the town (floor, nomination, statement)
+var case_moved: Dictionary = {}  # card number -> {listener: [how far that case has moved them, when]} (game/card_picks.gd moved_so_far)
+var case_moved_at: int = 0
 var pick_scores: Dictionary = {}  # card number -> how that case's card picks scored when first put to the town (game/card_picks.gd)
 var public_citations = {}     # card numbers of plain cards you've cited at a meeting
 var town_vibe_heard = {}      # the town's opinion of you when you last heard it at the tavern
@@ -271,6 +273,8 @@ func new_case(seed_in: int, npc_count: int = 7, case_script = null, scripted: Di
 	workshop_draft = {}
 	public_presentations = {}
 	pick_scores = {}
+	case_moved = {}
+	case_moved_at = 0
 	public_citations = {}
 	town_vibe_heard = {}
 	# The town asks back (game/game_questions.gd): nothing carries over from the last case (Codex on #1068).
