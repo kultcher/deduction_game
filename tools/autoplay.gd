@@ -23,6 +23,7 @@
 ## (Nov 29) plus the neutral arm. A mode other than auto is part of the sweep cell's name.
 ## Balance sweep (docs/balance_sweep.md): --dynamic deals each case from
 ## ScriptBuilder.dynamic seeded by the case seed, so a game is reproducible from its seed.
+## --experimental town,minions,demons lets those sides draw experimental roles, as the New Case screen's "Allow Experimental?" does.
 ## --results-jsonl appends one flat `sweep_v1` record per finished game (tools/sweep_record.gd)
 ## and flushes after each, so a killed run keeps what it finished. --sha tags the records.
 ## Both read finished state only: no world RNG draws, no decisions changed.
@@ -136,6 +137,7 @@ var analyst = {}
 var _belief_key = ""
 var _belief_cache = {}
 var dynamic_scripts = false
+var experimental: Array = []   # --experimental SIDE[,SIDE]: with --dynamic, sides that may draw experimental roles
 var force_town: Array = []     # --force-town ID[,ID]: deal these town gifts, adding them to the script
 var force_minion = ""         # --force-minion ID: deal this minion, adding it to the script
 var storyteller_mode = ""     # --storyteller MODE (sim/storyteller.gd); "" = play's default
@@ -167,6 +169,11 @@ func _init() -> void:
 	passive = args.has("passive")
 	trace_enabled = args.has("trace") and not args.has("no-trace")
 	dynamic_scripts = args.has("dynamic")
+	experimental = Array(str(args.get("experimental", "")).split(",", false))
+	if not experimental.is_empty() and (not dynamic_scripts or not experimental.all(func(side): return side in ["town", "minions", "demons"])):
+		push_error("--experimental needs --dynamic, and sides from town, minions and demons (got %s)" % args.get("experimental", ""))
+		quit(2)
+		return
 	force_demon = str(args.get("force-demon", ""))
 	force_minion = str(args.get("force-minion", ""))
 	force_town = Array(str(args.get("force-town", "")).split(",", false))
@@ -303,7 +310,7 @@ func _play(seed_v: int, npc_count: int, log_dir: String, echo: bool) -> Dictiona
 	talk_policy_used = {}
 	new_talk_counts = {}
 	for key in NEW_ACTIONS: new_talk_counts[key] = 0
-	var case_script = ScriptBuilder.dynamic({"seed": seed_v, "name": "Sweep #%d" % seed_v}) if dynamic_scripts else null
+	var case_script = ScriptBuilder.dynamic({"seed": seed_v, "name": "Sweep #%d" % seed_v, "experimental": experimental}) if dynamic_scripts else null
 	if force_demon != "":
 		if case_script == null:
 			case_script = ScriptDef.default_script()
@@ -795,6 +802,8 @@ func _mode_name() -> String:
 	# dynamic-script cells (Michael, Dec 11: sweeps alternate the two).
 	if not dynamic_scripts:
 		forced += "_sinners"
+	elif not experimental.is_empty():
+		forced += "_exp_" + "_".join(PackedStringArray(["town", "minions", "demons"].filter(func(side): return side in experimental)))
 	if passive: return "passive" + forced
 	var base: String = "bot" if m4 else "bot_pre_m4"
 	if no_present: base = "no_present"
