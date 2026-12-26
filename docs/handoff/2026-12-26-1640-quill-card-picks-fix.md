@@ -19,8 +19,16 @@
   that drops its picks: every listener goes through the same steps whatever the old version earned.
 - **The limit on a wrong pick** went by the most the case had ever moved someone. If a revision gives ground, it now goes by what's left.
 
+**After the stand-in review,** which found four sequences that still went wrong, and four points to check. All eight were real or worth closing:
+- a pick was charged twice when its case was filed anew with a new card, or when two cases' picks were put in a third. A case now stands in for every earlier one for the
+  same claim that told any of its picks;
+- revising with any new card dodged a penalty, and a wrong pick could undo more than the case had left. The limit now goes on from what the last version heard had done;
+- after a Scion rose, a pick that couldn't be judged ended the hearing 2 to 3 seconds sooner. The work now depends on what the player answered, not on what can be judged;
+- "latest" goes by the order heard, not the case number. A pick is known by its card's number on the board, so a source coming out doesn't lose it. Nothing relies on
+  two cases sharing an object any more.
+
 **Checked**
-- `test_card_picks_kept` (new, 35 checks): a bonus and a penalty through removing the card, putting it back, clearing the answer, changing it and restoring it; part of a joined
+- `test_card_picks_kept` (new, 42 checks): a bonus and a penalty through removing the card, putting it back, clearing the answer, changing it and restoring it; part of a joined
   pick; a Diviner, Chronicler, Archivist, Augur and Seer around a Scion's rise, by a real hanging. It takes about a minute, so it's on neither CI list.
 - `test_card_picks`, `test_picks_reveal`.
 - Golden is identical to `baseline_3c93fda` (nobody picks anything in those games).

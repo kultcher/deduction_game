@@ -44,6 +44,9 @@ option, and choosing to narrow things down is a risk for a reward (Michael, Dec 
 
 None of it says why they moved, and people change their minds for other reasons too.
 
+A patient player can test one pick: take it out of the case, put it back with no new evidence, and compare how people act each time. That follows from the rule
+that a cleared answer takes its worth with it. It costs a hearing each time, and shows only as the push does above.
+
 ## Picks it can't judge
 
 They count for nothing, either way: why someone was out, whom a Lamplighter counted, which of a Psychologist's statements was false, and an honest mistake by a
@@ -59,7 +62,8 @@ is to be evil.
 - After a Scion has risen, picks about who the Demon was that night don't count.
 - Whom a reading calls a Minion or the Demon goes by the time it tells of, as the gifts do. A Scion was a Minion until it rose, and isn't one after (Astra's review, Dec 26).
 - A card heard again beside new evidence is judged again with it, and that later judgement is the one a revision keeps.
-- A case filed anew with some of an earlier one's picks takes the place of what that one earned or cost, as a revision would, so a pick is never felt twice.
+- A case filed anew with any of an earlier one's picks takes the place of what that one earned or cost, as a revision would, with new evidence or without, so a pick is
+  never felt twice.
 - A wrong pick undoes no more than the case has left: if a revision gives ground, there's less to undo.
 
 ## What counts as wrong
