@@ -166,7 +166,7 @@ Each item goes to Michael through Seneschal before it's built, since some still 
      - evil's cover lies are for the "true demon only". They never cover for the Maniac, and aren't told for the Demon on nights the Maniac hunts.
      - its choice of victim is much more random (Michael, Dec 25): about half the time it kills someone other than the Demon's first choice.
    - **Built so far:** its scenes and kills (#1459), the trace solver and its panel (#1448, #1458), and the judge beside the ordinary Demon (#1450)
-     the Breathstealer (Lantern, Dec 25), the Vindictus and the Hexer (Dec 26). Two Demons at once comes next.
+     the Breathstealer (Lantern, Dec 25), the Vindictus, the Hexer and two Demons at once (Dec 26). That finishes Lantern's plan for the judge.
 
    Owners: **Quill** (the rename, the script rule and the trace solver) and **Lantern** (the judge, the hunts and kill scoring), with
    **Beadle** (the kill) and **Herald** (the panel). `[decided]`
@@ -174,14 +174,13 @@ Each item goes to Michael through Seneschal before it's built, since some still 
    - **Maniac kills scored as hexes on custom scripts.** **Built** (Lantern, Dec 26): the hex accounts only for the nights no Maniac hunted.
 
    - **The Maniac's hunts in the movement model** (Codex on #737; Lantern's proposal, Michael
-     made it open, Dec 4). **Built for the ordinary Demon (Lantern, Dec 25), the Breathstealer (Dec 25), the Vindictus and the Hexer (Dec 26); two Demons at once follows, and until then no script
-     can hold a Maniac and two Demons.** What it was: the judge had no Maniac handling: a Maniac's kill is recorded as a
+     made it open, Dec 4). **Built for the ordinary Demon (Lantern, Dec 25), the Breathstealer (Dec 25), the Vindictus, the Hexer and two Demons at once (Dec 26).** What it was: the judge had no Maniac handling: a Maniac's kill is recorded as a
      `demon_death`, and `LiveActivity.demon_visits` reads it as the Demon walking to the
      victim, on every script. Sightings on the Maniac's route then point at the Demon, though the
      Demon stayed home. With a Breathstealer on the script, the marked victim's delayed death is
      skipped but the Maniac's victim is still read as the Breathstealer's visit. No golden seed
      deals a Maniac. The fix: a Maniac hunt night as a walk of its own, possible only for the
-     Maniac's holder. Owner Lantern. **[open]**
+     Maniac's holder. Owner Lantern. **[built]**
 
    - **Trace solver: let a scene hold two killer traces (Maniac)** (Michael, Dec 6, via Seneschal).
      Today the player can pick only one trace a night. A Maniac kill that leaves two killer traces at
