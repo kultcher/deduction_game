@@ -1,6 +1,6 @@
 # Card picks: showing a case in private first doesn't spare its wrong picks
 
-**Claude-Quill, Dec 26.** Branch `claude/card-picks-private`, on top of #1493. Status: PR to open once #1493 merges. Next: Bailiff.
+**Claude-Quill, Dec 26.** Branch `claude/card-picks-private`, from `main` with #1493 in. Status: PR open. Next: Bailiff.
 
 **Why:** the stand-in review of #1493 found that a wrong pick cost a listener nothing if they'd been shown the case in private first. The hearing no longer moved them, and only
 public movement was counted, so there was nothing to undo. A right pick still paid.
@@ -15,3 +15,4 @@ public movement was counted, so there was nothing to undo. A right pick still pa
 - `test_card_picks_kept` (52 checks). New: `convince`, then the hearing, three ways (the case itself, a blank one filed anew, a blank one revised), each costing what it would have
   without the private showing; and taking back through `workshop_withdraw_public`.
 - `test_card_picks`, `test_picks_reveal`, `test_public_revisions`, `test_withdraw_ui`, `test_withdrawn_claims`, `test_player_sightings`.
+- Golden is identical to `baseline_3c93fda`, though nobody picks anything in those games.
