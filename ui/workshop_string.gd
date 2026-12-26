@@ -364,6 +364,9 @@ func refresh() -> void:
 		_landing.clear()
 		_from.clear()
 		_on_land.clear()
+	if view.linking != "" and view.model != null and not view.model.nodes.has(view.linking):
+		view.linking = ""   # its card was removed with the string still in hand: let go of it (Codex on #1505)
+		view.link_cancelled.emit.call_deferred()
 	if view.linking != _was_linking:
 		if _was_linking != "" and view.linking == "" and not _made and not _still:
 			_falling = 0.0   # refused, or cancelled: the loose end drops
@@ -374,7 +377,7 @@ func refresh() -> void:
 			_held_at = view.get_local_mouse_position()
 			_speed = Vector2.ZERO
 			_loose = _rest()
-	if view.linking != "" and _still:
+	if view.linking != "" and _still and view.hit.has(view.linking):
 		_loose = _rest()
 	set_process(not _landing.is_empty() or _falling >= 0.0 or not _cut.is_empty() or (view.linking != "" and not _still))
 

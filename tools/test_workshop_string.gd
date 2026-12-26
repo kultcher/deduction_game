@@ -120,6 +120,15 @@ func _run() -> void:
 	await process_frame
 	await process_frame
 	_check(_landed == 1 and strings._landing.is_empty() and not strings.is_processing(), "reduced motion: the link is simply there, with its sound, and nothing runs")
+	# The card it was drawn from is removed with the string still in hand (Codex on #1505).
+	var dropped := [0]
+	view.link_cancelled.connect(func(): dropped[0] += 1)
+	other.nodes.erase(view.linking)
+	other.links = other.links.filter(func(e): return e.from != view.linking and e.to != view.linking)
+	view.queue_redraw()
+	await process_frame
+	await process_frame
+	_check(view.linking == "" and dropped[0] == 1 and not strings.is_processing(), "removing its card lets go of the string in hand")
 	DirAccess.remove_absolute("user://test_workshop_string.cfg")
 	GameSettings._test_settings_path = ""
 	view.queue_free()
