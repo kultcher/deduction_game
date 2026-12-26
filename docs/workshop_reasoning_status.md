@@ -835,8 +835,9 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
 
 ## Change log
 
-- **2026-12-26 (a private showing doesn't spare a wrong card pick; the stand-in review of #1493):** Someone shown a case in private first wasn't moved again at the meeting, so its
-  wrong picks cost nothing with them. → What a case did to a listener counts wherever they heard it. `test_card_picks_kept`.
+- **2026-12-26 (several cases about one person, and private showings; Michael, Dec 26, and the stand-in review of #1493):** A new case that repeated one pick took over all an
+  earlier case had earned or cost, and a good one that shared none replaced its bonus. → It takes over only the picks it repeats, and adds its own, up to one full push in all.
+  A wrong pick undoes what its own case did to a listener, now in private too, so showing someone a case first doesn't spare it. `test_card_picks_kept`.
 - **2026-12-26 (what a wrong card pick can undo; #1493, the stand-in review of #1489):** A wrong pick could undo more than its case still did to a listener, after a revision
   that argued the other way or was shown in private, or once the case was taken back. → Each of those now counts, in one running total for each listener. `test_card_picks_kept`.
 - **2026-12-26 (a removed card pick loses its bonus; Astra's review of #1477):** A case revised with no new evidence kept its whole score, so a card taken out left its
