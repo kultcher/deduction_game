@@ -16,8 +16,9 @@
   tells one, it takes on what's left of the ground too.
 - Nothing is recorded as a cost any more for someone the case never moved. Before, a listener who couldn't be moved kept a full cost on record, which could have told later.
 
-- The limit on a wrong pick is worked out from how suspicion follows the chance of evil, on what the listener would think without the case's own picks. A pushed-to-the-limit case
-  stops 0.01 to 0.03 short of the ground it won, and stays there when it's put again.
+- The limit on a wrong pick is worked out from three pushes tried on what the listener would think without the case's own picks. Over ground of 0.05 to 1.0, for a good listener
+  and an evil one's good self, it never runs past what the case won, and stops at most 0.08 short.
+- Each listener is settled four times, up from three, so that every one has something to work out. With three, a wrong pick that moved nobody was quicker when a case was put again.
 
 **Left alone:** a blank case first, then a separate one with the picks. `card_choices.md` has it as a known gap, wider than first thought: at the meeting it works on everyone, if
 the second case has one new card. That part is with Michael, and so is whether the cap of one push should apply to the bonuses before the costs are taken off.
@@ -25,7 +26,8 @@ the second case has one new card. That part is with Michael, and so is whether t
 **Measured**
 - With a reading that's news to the listener, the case moved Fenwick 0.54 in log-odds, and an injected poor score undid 0.46 of it, the same whether they were shown it in private first
   or not. On cards the town already knows, a case moves nobody and a wrong pick costs nothing.
-- Settling takes the same time for good, blank and poor scores: 533 to 542 ms.
+- Settling seven listeners takes 742 to 767 ms (middle of 12), whether the picks were right, wrong or wrong with nothing to undo, on a first hearing, put again, or revised without
+  the pick. It was about 0.2 s less with three settlings.
 
-**Checked:** `test_card_picks_kept` (64 checks; a few minutes, so on neither CI list), `test_card_picks`, `test_picks_reveal`, `test_public_revisions`, `test_withdraw_ui`,
+**Checked:** `test_card_picks_kept` (66 checks; a few minutes, so on neither CI list), `test_card_picks`, `test_picks_reveal`, `test_public_revisions`, `test_withdraw_ui`,
 `test_withdrawn_claims`, `test_player_sightings`, `test_presentation_contracts`. Golden is identical to `baseline_3c93fda`, though nobody picks anything in those games.

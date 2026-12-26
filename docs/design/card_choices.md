@@ -25,7 +25,7 @@ option, and choosing to narrow things down is a risk for a reward (Michael, Dec 
   The earlier case keeps what its other picks earned or cost, fading as usual. So does one that shares no picks with it. Together they never push past the top. A revision still
   replaces its old version completely.
 - **No ground is undone twice.** Each case's cost is limited to the ground that case won with that listener. A repeated pick stays with the first case that told it, and if that
-  one is taken back, what's left of its ground goes with the pick to the next.
+  one is taken back, what's left of its ground goes with its wrong picks to the cases that still tell them.
 - **One thing said on different cards by two cases** is still one judgement, as within a case: wrong if either is wrong.
 
 **How it lands**
@@ -126,7 +126,7 @@ the player spoke, against 16% with the limit. That also gives the truth away. De
 **Not measured:** a real player's picks. In seven of Michael's logged games, most cases had none, or one or two.
 
 **Cost:** 2.2 and 3.2 seconds on the day 3 and day 4 boards of playtest 84166 (142 and 169 cards), on the test container. Only a case with picks pays it. Settling every
-listener afterwards adds about half a second, the same whatever the score. The player waits for it: it's the last step of the hearing, before the answers appear, and the hearing itself takes two or three seconds there.
+listener afterwards adds about three quarters of a second, the same whatever the score and however the case is told. The player waits for it: it's the last step of the hearing, before the answers appear, and the hearing itself takes two or three seconds there.
 
 It can't safely run behind the game as things stand. The case board uses the same solver, whose caches are shared, so the two must not run at once (Michael, Dec 21). About half the time
 is working out what the average listener doubts (`SourceDoubt.derive`), and most of the rest is weighing the whole board once.

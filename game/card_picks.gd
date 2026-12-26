@@ -29,8 +29,8 @@ const Mind = preload("res://sim/mind.gd")
 
 ## The claims a score can push, and which way. Any other says nothing about whether its subject is good or evil.
 const TOWARD: Dictionary = {"evil": 1.0, "suspicious": 1.0, "demon": 1.0, "good": -1.0}
-## A push tried and taken back, to see how far one moves a listener.
-const TRIAL: float = 0.25
+## A push past the most picks can do, tried and taken back to see how far one moves a listener.
+const FAR: float = 0.53
 
 
 ## Case `ded` has just been put to `listeners`, and they've answered. Anything an earlier version earned went on counting until
@@ -67,39 +67,48 @@ static func heard(g, listeners: Array, ded: Dictionary, moved: Dictionary = {}) 
 		if not n.case_merit.has(subject):
 			n.case_merit[subject] = {"told": {}, "cases": {}}
 		var merit: Dictionary = n.case_merit[subject]
-		# How a push moves them, tried on what they'd think without this case's own picks: [suspicion, chance of evil] each time.
+		# How pushes away from the claim move them, tried on what they'd think without this case's own picks: [push, suspicion, chance
+		# of evil] each time, the third near the limit itself. Every settling has news, whatever the picks were worth, since one with none
+		# is quicker and would show in the wait (stand-in review of #1496).
 		merit["without"] = number
-		var stood: Array = [_settle(g, n, mind, subject), _chance(g, mind, subject)]
-		merit["trial"] = -toward * TRIAL
-		var tried: Array = [_settle(g, n, mind, subject), _chance(g, mind, subject)]
+		var won: float = maxf(0.0, toward * moved_so_far(g, number, n.id))
+		var far: Array = _try(g, n, mind, subject, toward, FAR)
+		var stood: Array = _try(g, n, mind, subject, toward, 0.0)
+		var tries: Array = [stood, _try(g, n, mind, subject, toward, clampf(1.1 * _undoing(n, toward, [stood, far], won), 0.1, 0.47)), far]
 		merit.erase("trial")
 		merit.erase("without")
 		for key in picks:
 			var tellers: Dictionary = merit.told.get(key, {})
 			tellers[number] = picks[key]
 			merit.told[key] = tellers
-		merit.cases[number] = {"toward": toward, "day": int(g.w.day), "at": g.case_moved_at, "scale": [stood, tried]}
-		_limit(g, n, subject, number)
+		merit.cases[number] = {"toward": toward, "day": int(g.w.day), "at": g.case_moved_at, "tries": tries, "most": _undoing(n, toward, tries, won)}
 		_tidy(n, subject)
 		_settle(g, n, mind, subject)
 
 
-## Sets `most` for case `number`: the push that would undo all it has won with `n`. Suspicion follows the chance of evil evenly, and a
-## push moves the chance's log-odds, so the trial gives both rates. Someone settled doesn't move at all, and goes by their trust in
-## the player instead.
-static func _limit(g, n, subject: String, number: int) -> void:
-	var held: Dictionary = n.case_merit[subject].cases[number]
-	var won: float = maxf(0.0, held.toward * moved_so_far(g, number, n.id))
-	var stood: Array = held.scale[0]
-	var tried: Array = held.scale[1]
-	var by_push: float = absf(_log_odds(stood[1]) - _log_odds(tried[1])) / TRIAL
-	var by_chance: float = (stood[0] - tried[0]) / (stood[1] - tried[1]) if absf(stood[1] - tried[1]) > 0.0001 else 0.0
-	if by_push < 0.02 or by_chance < 0.02:
-		held["most"] = won / maxf(0.1, n.credibility)
-		return
-	var back: float = _log_odds(stood[0]) - held.toward * won
-	var target: float = stood[1] + (1.0 / (1.0 + exp(-back)) - stood[0]) / by_chance
-	held["most"] = absf(_log_odds(stood[1]) - _log_odds(target)) / by_push
+## `n`'s suspicion and chance of `subject` being evil with a push of `push` away from the claim.
+static func _try(g, n, mind, subject: String, toward: float, push: float) -> Array:
+	n.case_merit[subject]["trial"] = -toward * push
+	return [push, _settle(g, n, mind, subject), _chance(g, mind, subject)]
+
+
+## The push that would undo `won` with `n`, going by `tries`, smallest push first. A push moves the chance's log-odds evenly, and between
+## two tries suspicion follows the chance evenly. Someone settled doesn't move at all, and goes by their trust in the player instead.
+static func _undoing(n, toward: float, tries: Array, won: float) -> float:
+	var first: Array = tries[0]
+	var last: Array = tries[-1]
+	var rate: float = absf(_log_odds(first[2]) - _log_odds(last[2])) / last[0]
+	if rate < 0.02 or absf(first[1] - last[1]) < 0.0001:
+		return won / maxf(0.1, n.credibility)
+	var back: float = 1.0 / (1.0 + exp(toward * won - _log_odds(first[1])))
+	for i in range(1, tries.size()):
+		var a: Array = tries[i - 1]
+		var b: Array = tries[i]
+		if toward * (b[1] - back) > 0.0:
+			continue  # not far enough yet
+		var chance: float = lerpf(a[2], b[2], inverse_lerp(a[1], b[1], back)) if absf(a[1] - b[1]) > 0.0001 else a[2]
+		return absf(_log_odds(first[2]) - _log_odds(chance)) / rate
+	return 1.0  # more than any picks can undo
 
 
 ## `mind`'s chance that `subject` is evil, as its last refresh had it.
@@ -248,19 +257,19 @@ static func told_in_private(g, n, ded: Dictionary, before: float) -> void:
 		Mind.refresh_beliefs(g.w, mind, " (a case revised)")
 
 
-## `real` hears that `cases`, versions of one, are taken back: `take` does it. Their picks go. Where another case still tells one of
-## them, whatever ground is left goes to it, or a wrong pick told twice would be free once the first was taken back (stand-in review
-## of #1496).
+## `real` hears that `cases`, versions of one, are taken back: `take` does it. Their picks go. Whatever ground is left goes to the cases
+## that still tell their wrong ones, by how wrong each is, or a wrong pick told twice would be free once the first was taken back
+## (stand-in review of #1496, and Codex on it).
 static func taken_back(g, real, cases: Array, take: Callable) -> void:
 	var mind = real.shadow if real.is_evil() else real
 	var claim: Array = _claims_of(g, cases[0])
 	var subject: String = claim[0]
-	var heir: int = 0
+	var heirs: Dictionary = {}  # case -> how wrong it is on the picks it shares with them
 	for tellers in _tellers(real, subject):
 		if tellers.keys().any(func(v): return v in cases):
-			for v in tellers:
-				if heir == 0 and not v in cases and _claims_of(g, v) == claim:
-					heir = v
+			var wrong: Array = tellers.keys().filter(func(v): return not v in cases and float(tellers[v]) < 0.0 and _claims_of(g, v) == claim)
+			if not wrong.is_empty():
+				heirs[wrong[0]] = heirs.get(wrong[0], 0.0) - float(tellers[wrong[0]])
 	var ground: float = moved_so_far(g, cases[0], real.id)
 	if _drop(real, cases) and mind != null:
 		Mind.refresh_beliefs(g.w, mind, " (a case taken back)")
@@ -268,14 +277,17 @@ static func taken_back(g, real, cases: Array, take: Callable) -> void:
 	take.call()
 	for v in cases:
 		g.case_moved.get(v, {}).erase(real.id)
-	if heir == 0 or mind == null:
+	if heirs.is_empty() or mind == null:
 		return
 	var change: float = _log_odds(Mind.susp(mind, subject)) - _log_odds(before)
-	var left: float = claim[1] * (ground + (change if ground * change < 0.0 else 0.0))
-	if left > 0.0 and g.case_moved.get(heir, {}).has(real.id):
-		g.case_moved[heir][real.id][0] += claim[1] * left
-		_limit(g, real, subject, heir)
-		Mind.refresh_beliefs(g.w, mind, " (a case taken back)")
+	var left: float = maxf(0.0, claim[1] * (ground + (change if ground * change < 0.0 else 0.0)))
+	var all: float = heirs.values().reduce(func(t, x): return t + x, 0.0)
+	for v in heirs:
+		if g.case_moved.get(v, {}).has(real.id):
+			g.case_moved[v][real.id][0] += claim[1] * left * heirs[v] / all
+			var held: Dictionary = real.case_merit[subject].cases[v]
+			held["most"] = _undoing(real, claim[1], held.tries, maxf(0.0, claim[1] * float(g.case_moved[v][real.id][0])))
+	Mind.refresh_beliefs(g.w, mind, " (a case taken back)")
 
 
 ## Which cases have told `n` each thing about `subject`, and what it was worth from each.
