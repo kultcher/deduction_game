@@ -29,7 +29,7 @@ static func _factors_dispatch(view: Dictionary, cards: Array, value: Dictionary)
 	var known: Array = own_home_cards(view)
 	if not known.is_empty() and not relevant(cards).is_empty():
 		cards = cards + known  # never a movement factor from the listener's own nights alone
-	var observations = relevant(cards).filter(func(c): return not c.get("quoted", false) or c.kind == "alibi")
+	var observations = observed(view, cards).filter(func(c): return not c.get("quoted", false) or c.kind == "alibi")
 	# With a Hexer possible, daytime evidence alone (a Whereabouts day log, morning and
 	# afternoon reports) still bears on who hexed whom, so it doesn't need a night card.
 	if observations.is_empty() and not (day_demon_share(view) > 0.0 and hex_factor_enabled and has_day_evidence(cards)):

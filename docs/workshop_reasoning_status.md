@@ -664,7 +664,11 @@ not NPC memory of the answer as a fact.
   - A Veteran's attacker may have been a Minion who lives on that block.
   - A Gravedigger or Monitor who names the Maniac, or another Minion, says who did the killing or who didn't.
   - "The Demon spared them" counts as much as the Demon may have been the one choosing.
-  - It goes only with the ordinary Demon so far (`READY_DEMONS`): no script can pair it with another (`ScriptDef.JINXES`).
+  - Beside a Breathstealer each killing shows whose it was: a victim who woke silenced was the Demon's, and one who didn't was the Maniac's. Killings
+    that change hands when someone hangs point at them, and another of the Maniac's clears them of it. That's public, so it counts once
+    (`Maniac.hanged_odds`). A believed bell gives its night back to the Demon, which can clear them or restore the case. Nobody is credited with a quiet
+    night that only the change of hands made.
+  - It goes only with the ordinary Demon or the Breathstealer so far (`READY_DEMONS`), one to a script (`ScriptDef.JINXES`, `maniac_crowded`).
 - **A Wakeman's reading** (experimental; Michael, Dec 24; `workshop/watch_reports.gd`) is a Night Watch list about one person. "Was there"
   weighs on them as a list naming them, "wasn't" as one leaving them out, and neither says anything of others. "Wasn't there" is
   never told of a stolen face, so a Changeling doesn't soften it. An evil Wakeman's word is contested as any sighting is.
@@ -816,6 +820,9 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
 
 ## Change log
 
+- **2026-12-25 (the Maniac beside the Breathstealer, experimental; Michael, Dec 24):** The judge couldn't weigh the two together, so no script could hold both. → A
+  victim who woke silenced was the Demon's and one who didn't was the Maniac's, so killings that change hands when someone hangs point at them. That's a public fact,
+  counted once. Still one Demon to a script. `test_maniac_judge`.
 - **2026-12-25 (taking a claim back, the judge's half; Michael, Dec 24):** Someone who changed gifts could only be read as a certain liar. → For whoever
   heard them take the old claim back, that claim and every reading told under it stop asserting anything, and the person looks worse for having lied, not
   guilty. Nobody in the town can do it yet (Beadle's half, behind "Good townsfolk may lie"), so play is unchanged. `test_withdrawn_claims`.
