@@ -544,6 +544,32 @@ func _hexer() -> void:
 		by_id[c.id] = c
 	var kinds: Array = Connections.items(by_id, by_id.keys(), ids, "hunted").map(func(it): return it.kind)
 	check(kinds.count("movement") == 1 and kinds.count("day") == 1 and not "unit" in kinds, "with the days counted once beside them (%s)" % [kinds])
+	# As a listener weighs it, connection by connection: a told bell reaches the walks and the days (Codex on #1483).
+	var gained := func(v: Dictionary, cards: Array, key: String) -> Dictionary:
+		v = v.duplicate(true)
+		v.cards = cards
+		v["live_activity"] = true
+		v.world_options["roles"] = true
+		Caches.clear_all()
+		var run: Dictionary = Connections.begin(v, Solver.empty_case(), CaseEval.neutral_listener(v))
+		var by: Dictionary = {}
+		for c in cards:
+			by[c.id] = c
+		var it: Array = Connections.items(by, by.keys(), run.people, run.row, Maniac.possible(v)).filter(func(x): return x.key == key)
+		return Connections.value(run, it[0]).lean
+	var quiet_day: Dictionary = gained.call(on.call([[victim, 2]], []), day.call(2, b, work), "day")
+	var bell_day: Dictionary = gained.call(on.call([[victim, 2]], []), day.call(2, b, work) + [bell], "day")
+	print("  a day by the victim's workplace, as a listener weighs it: %+.2f on b, %+.2f with a bell told of that night" % [quiet_day.get(b, 0.0), bell_day.get(b, 0.0)])
+	check(bell_day.get(b, 0.0) > quiet_day.get(b, 0.0) + 0.3, "a listener told of the bell counts that day against a Hexer")
+	# One at the door of each killing, and the first of them home for the second: only a bell lets them be the Maniac and the Demon.
+	var steps: Array = [_saw("s1", 1, a, _home(teller)), _kept_home(2, a), _saw("s2", 2, b, _home(victim))]
+	var two: Dictionary = _with([[teller, 1], [victim, 2]], [], ["maniac"])
+	bell["source"] = me
+	var walk_alone: Dictionary = gained.call(two, steps, "movement")
+	var walk_bell: Dictionary = gained.call(two, steps + [bell], "movement")
+	print("  one at each door, beside an ordinary Demon, as a listener weighs it: %+.2f and %+.2f, or %+.2f and %+.2f with the bell" % [walk_alone.get(a, 0.0), walk_alone.get(b, 0.0), walk_bell.get(a, 0.0), walk_bell.get(b, 0.0)])
+	check(walk_bell.get(a, 0.0) + walk_bell.get(b, 0.0) > walk_alone.get(a, 0.0) + walk_alone.get(b, 0.0) + 0.3, "and can take both walkers for the killers, one on each night")
+	check(Connections.items(by_id.merged({"bell": bell}), by_id.keys() + ["bell"], ids, "hunted", true).filter(func(it): return "bell" in it.ids).size() == 1, "the bell itself still counts once")
 	# A quiet night: a Hexer's hex may find nobody, but a Maniac always comes.
 	var rivals := func(v: Dictionary, night: int) -> float: return LiveActivity.quiet_rivals(v, {}, teller, night)
 	var hung: Dictionary = on.call([], [[a, 1]], ["maniac", "poisoner"])

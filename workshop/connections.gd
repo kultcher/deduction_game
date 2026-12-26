@@ -852,7 +852,12 @@ static func _names(by_id: Dictionary, ids: Array, people: Array) -> Array:
 ## that the day connection reads cards which also sit in a night or an Augur day: it only
 ## ever adds what the Hexer factor makes of them.
 ## by_id: the view's cards by id. held: the listener's held card ids. people: everyone's id.
-static func items(by_id: Dictionary, held: Array, people: Array, row_name: String) -> Array:
+## `maniac`: whether a Maniac may be doing the killing (Maniac.possible). What people have been told of who hunted (a bell, a Veteran's attacker,
+## a Minion a Gravedigger found) is then context for the walks and for the Hexer's days, which mean one thing on the Maniac's nights and another
+## on the Demon's (Codex on #1483). Each still counts once, as its own item.
+static func items(by_id: Dictionary, held: Array, people: Array, row_name: String, maniac: bool = false) -> Array:
+	var held_cards: Array = held.map(func(id): return by_id[id]) if maniac else []
+	var hunt_ctx: Array = (Maniac.bells(held_cards) + Maniac.readings(held_cards)).map(func(c): return c.id)
 	var placed: Dictionary = {}
 	var out: Array = []
 	var context: Array = held.filter(func(id): return by_id[id].kind in CONTEXT_KINDS)
@@ -900,7 +905,7 @@ static func items(by_id: Dictionary, held: Array, people: Array, row_name: Strin
 		if not mv.is_empty():
 			for id in mv:
 				placed[id] = true
-			out.append({"key": "movement", "ids": mv, "ctx": holder_ctx.call(mv, explain.call(mv, CONTEXT_KINDS)), "kind": "movement"})
+			out.append({"key": "movement", "ids": mv, "ctx": holder_ctx.call(mv, _union(explain.call(mv + hunt_ctx, CONTEXT_KINDS), hunt_ctx.filter(func(x): return x not in mv))), "kind": "movement"})
 	else:
 		var nights: Dictionary = {}
 		for id in held:
@@ -1153,7 +1158,7 @@ static func items(by_id: Dictionary, held: Array, people: Array, row_name: Strin
 		# The Hexer's day evidence, in one always-on connection (see the header).
 		var day_cards: Array = held.filter(func(id): return by_id[id].kind in DAY_KINDS)
 		if not day_cards.is_empty():
-			out.append({"key": "day", "ids": day_cards, "ctx": context.filter(func(c): return by_id[c].kind == "context"), "kind": "day"})
+			out.append({"key": "day", "ids": day_cards, "ctx": context.filter(func(c): return by_id[c].kind == "context") + hunt_ctx, "kind": "day"})
 	return out
 
 
@@ -1869,7 +1874,7 @@ static func refresh(view: Dictionary, case_data: Dictionary, listener: Dictionar
 	for p in others:
 		total[p] = 0.0
 	var entries: Array = []
-	var item_list: Array = items(by_id, ids, run.people, run.row)
+	var item_list: Array = items(by_id, ids, run.people, run.row, Maniac.possible(run.view))
 	var values: Dictionary = {}
 	part = Profiler.open("items")
 	run["section"] = "items"
@@ -2037,7 +2042,7 @@ static func _drop_card_fixed_core(view: Dictionary, case_data: Dictionary, liste
 	var ids_wo: Array = held.filter(func(id): return id != cid and by_id.has(id))
 	run["by_id"] = by_id
 	ids_wo.sort()
-	var item_list_wo: Array = items(by_id, ids_wo, people, run.row)
+	var item_list_wo: Array = items(by_id, ids_wo, people, run.row, Maniac.possible(run.view))
 	var old_items: Array = full_result.get("items", [])
 	var old_by_key: Dictionary = {}
 	for it in old_items:

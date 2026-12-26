@@ -9,6 +9,8 @@ Claude-Lantern. Branch `claude/maniac-hexer`, on main at d1998f86. Step 4 of `do
 - **Nights are read together** on these scripts (`Connections.row` "hunted"), since the Maniac is one person walking every night. A plain Hexer script is unchanged.
 - **A guard on a quiet night** counts a little more than beside a lone Hexer, as a Maniac always comes (`Maniac.hunting_odds`). It's a rough figure from the script and the number
   hanged, not from anyone's evidence.
+- **Codex found a gap, and it was wider than this pairing.** On every Maniac script a told bell, a Veteran's attacker and a Gravedigger's Minion were weighed alone, so they never
+  reached the walks. They're context for the walks and the Hexer's days now (`Connections.items`). My tests had handed the judge every card at once, which hid it.
 - **No new constants.** Golden is identical to `baseline_3c93fda`: no golden seed deals a Maniac.
 - **Measured** on 33 evenings in 18 towns (seven and ten people): nobody's group average moved by more than about two points. Judging takes about 10% longer, at worst about
   three quarters. No whole games were played.

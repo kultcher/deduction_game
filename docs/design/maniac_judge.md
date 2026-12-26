@@ -182,6 +182,14 @@ being near two killings counts for more than being near one. The days are still 
 **Speed:** judging takes about 10% longer on these scripts, and at worst about three quarters longer. It's the cheapest of the four, since a Hexer has no walks to take away.
 **Not measured:** how whole games end.
 
+## What people are told of who hunted (Dec 26)
+
+A told bell, a Veteran's attacker and a Minion a Gravedigger found used to be weighed on their own, never beside anyone's walks, on every Maniac script. So a listener who believed
+the bell still held that night's walks against a Maniac. Now they're read beside the walks and beside the Hexer's days, and still count once themselves (Codex on #1483).
+- Two people, one at the door of each killing, and the first of them home for the second: without a bell the first looks nearly cleared. With one told of, both look like the killers.
+- In 46 evenings in towns of seven (26 beside an ordinary Demon, 20 beside a Hexer), it changed 6: nearly all where the Maniac had hanged, by up to 17 points for one person. The averages above hold.
+  No bell rang in those towns, so bells are covered by the test only.
+
 ## Answers to Quill
 
 1. **Lit traces and who was marked are enough.** The judge doesn't need to be told who hunted. It works that out for itself, and treats the player's choices as

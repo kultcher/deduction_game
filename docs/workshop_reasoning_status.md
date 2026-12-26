@@ -663,6 +663,7 @@ not NPC memory of the answer as a fact.
     they've been told of. The judge weighs every way of pairing them, whatever the player lit.
   - A Veteran's attacker may have been a Minion who lives on that block.
   - A Gravedigger or Monitor who names the Maniac, or another Minion, says who did the killing or who didn't.
+  - A told bell, a Veteran's attacker and a Minion a Gravedigger found are read beside the walks and the Hexer's days, and count once themselves.
   - "The Demon spared them" counts as much as the Demon may have been the one choosing.
   - Beside a Breathstealer each killing shows whose it was: a victim who woke silenced was the Demon's, and one who didn't was the Maniac's. Killings
     that change hands when someone hangs point at them, and another of the Maniac's clears them of it. That's public, so it counts once
@@ -825,7 +826,7 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
 ## Change log
 
 - **2026-12-26 (the Maniac beside the Hexer, experimental; Michael, Dec 24):** No script could pair them. → Each death may have been the Maniac's walk or the hex, and the
-  day's evidence counts only for the nights no Maniac hunted. `test_maniac_judge`.
+  day's evidence counts only for the nights no Maniac hunted. On every Maniac script, what people are told of who hunted is now read beside the walks. `test_maniac_judge`.
 - **2026-12-26 (the Maniac beside the Vindictus, experimental; Michael, Dec 24):** No script could pair them. → The two are weighed together: a night was dark if whoever hanged
   that day was a Minion, whichever Minion had been hunting. No new reasoning was needed. `test_maniac_judge`.
 - **2026-12-25 (the Maniac beside the Breathstealer, experimental; Michael, Dec 24):** The judge couldn't weigh the two together, so no script could hold both. → A
