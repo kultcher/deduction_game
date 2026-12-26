@@ -138,7 +138,7 @@ func _home_alibi_ordinal() -> void:
 ## "the Lamplighter's count...". A reading that names someone still points at them.
 func _count_line_constructed() -> void:
 	var RA = preload("res://workshop/reason_attribution.gd")
-	var view: Dictionary = {"people": [{"id": "agnes", "name": "Agnes"}, {"id": "bart", "name": "Bart"}, {"id": "hollis", "name": "Hollis"}]}
+	var view: Dictionary = {"people": [{"id": "agnes", "name": "Agnes"}, {"id": "bart", "name": "Bart"}, {"id": "hollis", "name": "Howell"}]}
 	var count: Dictionary = {"id": "c1", "kind": "report", "role": "lamplighter", "source": "agnes", "data": {"count": 2}}
 	var own: Dictionary = RA.joint_whys(view, count, "bart", "agnes", "agnes", "lamplighter", [count])
 	check(own.own == "my " + COUNT_LINE, "a Lamplighter's own count, as its holder says it: " + str(own.own))

@@ -56,21 +56,21 @@ const SCENARIOS = [
 		"title": "A competing explanation",
 		"kind": "argument",
 		"key": "demon:isolde",
-		"claim": "Isolde is the demon",
+		"claim": "Isobel is the demon",
 		"stance": "partial",
 		"facts": [
 			"reading:2"
 		],
 		"target_id": "isolde",
 		"accusing": true,
-		"statement": "Isolde is the demon",
+		"statement": "Isobel is the demon",
 		"context": {
 			"decided": true
 		},
 		"note": "Synthetic resolved decision: controls change audience, not the underlying evidence assessment.",
 		"reason": "alternative",
 		"alternative": "another visitor left the trace",
-		"preferred": "Hollis"
+		"preferred": "Howell"
 	},
 	{
 		"title": "Weak support",
@@ -108,7 +108,7 @@ const SCENARIOS = [
 		},
 		"note": "Synthetic resolved decision: controls change audience, not the underlying evidence assessment.",
 		"reason": "source",
-		"source": "Hollis"
+		"source": "Howell"
 	},
 	{
 		"title": "Same evidence, changed assessment",
@@ -229,8 +229,8 @@ const FLOW_SCENARIOS = [
 		"preceded": true,
 		"parts": [
 			{"kind": "report", "event_id": "flow:seer:0", "statement": "On night 0, Edda or Jory read as the demon."},
-			{"kind": "report", "event_id": "flow:seer:1", "statement": "On night 1, neither Greta nor Fenwick read as the demon."},
-			{"kind": "report", "event_id": "flow:seer:2", "statement": "On night 2, Hollis or Isolde read as the demon."},
+			{"kind": "report", "event_id": "flow:seer:1", "statement": "On night 1, neither Greta nor Finnegan read as the demon."},
+			{"kind": "report", "event_id": "flow:seer:2", "statement": "On night 2, Howell or Isobel read as the demon."},
 		],
 	},
 	{
@@ -241,8 +241,8 @@ const FLOW_SCENARIOS = [
 			{"kind": "report", "form": "presence", "event_id": "flow:account:0", "statement": "I saw Jory at the tavern yesterday evening.",
 				"observation": {"subject_id": "jory", "subject": "Jory", "place": "the tavern", "time": "yesterday evening",
 					"scene": {"source": "agnes", "place_id": "loc:tavern", "day": 2, "phase": 2, "how": "direct", "predicate": "presence"}}},
-			{"kind": "report", "form": "presence", "event_id": "flow:account:1", "relation": "development", "statement": "I saw Fenwick at the tavern yesterday evening.",
-				"observation": {"subject_id": "fenwick", "subject": "Fenwick", "place": "the tavern", "time": "yesterday evening",
+			{"kind": "report", "form": "presence", "event_id": "flow:account:1", "relation": "development", "statement": "I saw Finnegan at the tavern yesterday evening.",
+				"observation": {"subject_id": "fenwick", "subject": "Finnegan", "place": "the tavern", "time": "yesterday evening",
 					"scene": {"source": "agnes", "place_id": "loc:tavern", "day": 2, "phase": 2, "how": "direct", "predicate": "presence"}}},
 		],
 	},

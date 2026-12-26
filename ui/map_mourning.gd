@@ -13,9 +13,9 @@ const FADE_SECONDS := 5.0
 ## The town is as bleak as it gets once this share of the townsfolk are dead: 4 of 7, or 6 of 10.
 const BLEAKEST := 0.55
 
-## Where each cottage's door is, on its art.
+## Where each cottage's door is, on its art, by its owner's id.
 const DOORS = {
-	"agnes": Vector2(0.707, 0.77), "bartholomew": Vector2(0.717, 0.76), "constance": Vector2(0.700, 0.74), "dorian": Vector2(0.693, 0.74),
+	"agnes": Vector2(0.707, 0.77), "bart": Vector2(0.717, 0.76), "constance": Vector2(0.700, 0.74), "dorian": Vector2(0.693, 0.74),
 	"edda": Vector2(0.703, 0.76), "fenwick": Vector2(0.770, 0.72), "greta": Vector2(0.670, 0.76), "hollis": Vector2(0.673, 0.753),
 	"isolde": Vector2(0.680, 0.74), "jory": Vector2(0.700, 0.71), "kiran": Vector2(0.687, 0.76), "lian": Vector2(0.713, 0.75),
 	"merrin": Vector2(0.687, 0.773), "nisha": Vector2(0.733, 0.733), "odette": Vector2(0.710, 0.70),
@@ -216,8 +216,8 @@ func _draw_crows() -> void:
 	crows.draw_set_transform(Vector2.ZERO)
 
 ## The ribbon on a dead person's door: its box, for their cottage drawn in `box`.
-static func ribbon_rect(npc_name: String, box: Rect2, ribbon: Texture2D) -> Rect2:
-	var at: Vector2 = box.position + DOORS[npc_name.to_lower()] * box.size
+static func ribbon_rect(id: String, box: Rect2, ribbon: Texture2D) -> Rect2:
+	var at: Vector2 = box.position + DOORS[id] * box.size
 	var tall: float = RIBBON * box.size.y
 	var wide: float = tall * ribbon.get_width() / ribbon.get_height()
 	return Rect2(at - Vector2(wide, tall) / 2.0, Vector2(wide, tall))

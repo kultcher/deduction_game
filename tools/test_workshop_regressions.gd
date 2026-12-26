@@ -539,12 +539,12 @@ func _test_vigil_vs_nightwatch_self_walk_and_challenge() -> void:
 	# (Agnes a neighbour), so a Night Watch who walked out to the Market should have been seen.
 	agnes.home_block = isolde.home_block
 	var c_vigil: int = GameBoard.add_card(g, {"kind": "sighting", "source": "player", "subject": [agnes.id], "vigil": true,
-		"day": 2, "phase": C.NIGHT, "block": isolde.home_block, "text": "Night 2 vigil on Isolde's block: saw Agnes."})
+		"day": 2, "phase": C.NIGHT, "block": isolde.home_block, "text": "Night 2 vigil on Isobel's block: saw Agnes."})
 	var c_agnes_claim: int = GameBoard.add_card(g, {"kind": "claim", "source": agnes.id, "subject": [agnes.id], "role": "medium",
 		"day": 2, "phase": C.EVENING, "text": "Agnes publicly claims to be the Medium."})
 	var c_isolde_nw: int = GameBoard.add_card(g, {"kind": "info", "source": isolde.id, "role": "nightwatch", "subject": [hollis.id],
 		"day": 2, "phase": C.NIGHT, "data": {"block": "market", "seen": [hollis.id]},
-		"text": "Isolde (Night Watch): Last night I watched the Market: I saw Hollis out."})
+		"text": "Isobel (Night Watch): Last night I watched the Market: I saw Howell out."})
 
 	var board = Canvas.new(Live.view(g))
 	var root: String = board.selected
@@ -561,7 +561,7 @@ func _test_vigil_vs_nightwatch_self_walk_and_challenge() -> void:
 	var filed_num: int = Live.file(g, compiled_case)
 	var snap: Dictionary = GamePresentation.workshop_snapshot(g, [filed_num], hollis.id, "meeting")
 	var prep: Dictionary = Assess.prepare(snap)
-	_check(prep.ready, "Vigil + Medium claim + Isolde Night Watch report prepares cleanly (%s)" % str(prep.issues))
+	_check(prep.ready, "Vigil + Medium claim + Isobel Night Watch report prepares cleanly (%s)" % str(prep.issues))
 	var ev: Dictionary = Eval.evaluate(prep.view, prep.case, prep.listener)
 	_check(not ev.impossible and ev.lr >= Tuning.Workshop.LR_STRONG and ev.posterior > 0.85,
 		"Complete Vigil on her own block missing the Night Watch strongly supports Evil (LR=%.2f, post=%.3f)" % [ev.lr, ev.posterior])

@@ -63,7 +63,7 @@ func _test_portraits(scene) -> void:
 ## Who's on the block, set before the section joins the tree (a new meeting): the portrait still shows.
 func _test_block_panel() -> void:
 	var panel = preload("res://ui/block_panel.gd").new()
-	panel.show_block("isolde", "Isolde", 3)
+	panel.show_block("isolde", "Isobel", 3)
 	root.add_child(panel)
 	await process_frame
 	_check(panel.face.photo.size.x > 30.0 and panel.face.photo.texture != null, "the portrait is laid out at once (%s)" % panel.face.photo.size)
@@ -79,12 +79,12 @@ func _test_stage() -> void:
 	var done: Array = [0]
 	stage.finished.connect(func(): done[0] += 1)
 	var n: int = stage.push([{"k": "narration", "text": "The town gathers."}, _speech("player", "You", "I have a case."),
-		_speech("isolde", "Isolde", "I was at the chapel all night.", "concerned"), _speech("bart", "Bart", "Hm.")])
+		_speech("isolde", "Isobel", "I was at the chapel all night.", "concerned"), _speech("bart", "Bart", "Hm.")])
 	_check(n == 2 and stage.busy() and stage.visible, "townsfolk speech comes forward; narration and your own lines stay in the log")
-	_check(stage.speaker_label.text == "Isolde" and stage.portrait.texture == VNPortraits.texture("isolde", "neutral"), "the speaker comes forward neutral while expression switching is disconnected")
+	_check(stage.speaker_label.text == "Isobel" and stage.portrait.texture == VNPortraits.texture("isolde", "neutral"), "the speaker comes forward neutral while expression switching is disconnected")
 	_check(stage.speech.visible_characters == 0, "the line starts unrevealed")
 	stage.advance()
-	_check(stage.speech.visible_characters == -1 and stage.speaker_label.text == "Isolde", "a click finishes the line")
+	_check(stage.speech.visible_characters == -1 and stage.speaker_label.text == "Isobel", "a click finishes the line")
 	stage.advance()
 	_check(stage.speaker_label.text == "Bart" and stage.continue_button.text == "Done", "a second click brings on the next speaker")
 	# Left alone, the line reveals and waits for Continue (Nov 7).
@@ -110,9 +110,9 @@ func _test_stage() -> void:
 	# One speaker's consecutive lines share a window; the log follows the stage.
 	var logged: Array = []
 	stage.logged.connect(func(evs): logged.append(evs.map(func(e): return str(e.get("text", "")))))
-	stage.push([{"k": "narration", "text": "The town gathers."}, _speech("isolde", "Isolde", "I was at the chapel."),
-		_speech("isolde", "Isolde", "All night."), {"k": "card", "n": 3}, {"k": "narration", "text": "Bart stands."}, _speech("bart", "Bart", "Hm.")])
-	_check(stage.speaker_label.text == "Isolde" and "I was at the chapel." in stage.current.text and "All night." in stage.current.text and stage.waiting() == 1,
+	stage.push([{"k": "narration", "text": "The town gathers."}, _speech("isolde", "Isobel", "I was at the chapel."),
+		_speech("isolde", "Isobel", "All night."), {"k": "card", "n": 3}, {"k": "narration", "text": "Bart stands."}, _speech("bart", "Bart", "Hm.")])
+	_check(stage.speaker_label.text == "Isobel" and "I was at the chapel." in stage.current.text and "All night." in stage.current.text and stage.waiting() == 1,
 		"one speaker's consecutive lines share a window (%d waiting)" % stage.waiting())
 	_check(logged.size() == 1 and logged[0] == ["The town gathers.", "I was at the chapel.", "All night.", ""],
 		"the log gets what's on stage, and what led up to it, as it comes forward (%s)" % str(logged))
@@ -123,7 +123,7 @@ func _test_stage() -> void:
 	stage.clear()
 	_check(logged.size() == 5 and logged[3] == ["Two."] and logged[4] == ["The end."], "skipping to the circle logs the rest at once, in order (%s)" % str(logged))
 	var long_a: String = "x".repeat(300)
-	stage.push([_speech("isolde", "Isolde", long_a), _speech("isolde", "Isolde", long_a)])
+	stage.push([_speech("isolde", "Isobel", long_a), _speech("isolde", "Isobel", long_a)])
 	_check(stage.waiting() == 1, "lines too long to share a window get their own")
 	stage.clear()
 	holder.queue_free()

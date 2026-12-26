@@ -211,6 +211,7 @@ test_nomination_case
 test_npc_chatter
 test_npc_fixes_shifts_dead_haunt
 test_npc_openness
+test_old_names
 test_outcomes
 test_own_alibi_lies
 test_own_burden_knowledge

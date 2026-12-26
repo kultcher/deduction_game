@@ -1171,7 +1171,7 @@ func decorate_case_board() -> void:
 		ed.file_lock = tip if gate != "" and gate != "workshop_file" else ""
 		ed.canvas.queue_redraw()
 
-## Board numbers for the player's Night 1 Market lookout on Hollis and Hollis's Night 1 alibi.
+## Board numbers for the player's Night 1 Market lookout on Howell and Howell's Night 1 alibi.
 func hollis_n1_cards(g) -> Array[int]:
 	var out: Array[int] = []
 	if g == null:

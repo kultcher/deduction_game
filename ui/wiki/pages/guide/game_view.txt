@@ -8,7 +8,7 @@
 - Text Log
 - Evidence List
 
-The town screen is built around the map. Hollowmere's four blocks, its buildings, and the people currently visible in town occupy the center of the screen. Selecting a block or building shows the actions available there beneath the map. At night, the map shows every living character at home. That’s your planning view, not what really happened. Who actually went out is something you have to discover.
+The town screen is built around the map. The four blocks of Vesper’s Cross, its buildings, and the people currently visible in town occupy the center of the screen. Selecting a block or building shows the actions available there beneath the map. At night, the map shows every living character at home. That’s your planning view, not what really happened. Who actually went out is something you have to discover.
 
 The Character list runs beside the map. It shows who is alive, where each person is known to be, whether they are working or busy talking, and whether they are free to approach. Selecting a person opens their profile: their home, workplace, known Haunts, claims, readings, relationships, and your notes about them.
 

@@ -4,4 +4,4 @@ If the nominee receives **votes equal to at least half the total participants** 
 
 If the later nominee gets more votes, they are put on the block instead. If there’s a tie, then neither person is on the block and no one is slated to be hanged. Further nominations need to exceed the highest vote total to put someone on the block.
 
-Example: Constance is nominated and gets 4 votes out of 7 participants. She is now on the block. Later, Dorian is nominated. He also gets 4 votes. Since there was a tie, both Constance and Dorian are safe from execution today, and any further nominations need at least 5 votes to put someone on the block.
+Example: Constance is nominated and gets 4 votes out of 7 participants. She is now on the block. Later, Desmond is nominated. He also gets 4 votes. Since there was a tie, both Constance and Desmond are safe from execution today, and any further nominations need at least 5 votes to put someone on the block.

@@ -81,14 +81,14 @@ func file_case(target: String, pick: Callable) -> int:
 
 ## Hollis is evil: the night 1 lookout saw him go out, and he wouldn't say where he was.
 func file_case_on_hollis() -> int:
-	return file_case("hollis", func(c): return ("lookout" in str(c.get("text", "")) and "Hollis go out" in str(c.get("text", ""))) or (c.get("kind", "") == "alibi" and "hollis" in Array(c.get("subject", []))))
+	return file_case("hollis", func(c): return ("lookout" in str(c.get("text", "")) and "Howell go out" in str(c.get("text", ""))) or (c.get("kind", "") == "alibi" and "hollis" in Array(c.get("subject", []))))
 
 ## Dorian is evil: he says he saw Constance out on night 2, and the lookout saw no one leave
 ## Chapel Hill; Constance's reading names him or Agnes.
 func file_case_on_dorian() -> int:
 	return file_case("dorian", func(c):
 		var txt: String = str(c.get("text", ""))
-		return txt.begins_with("Night 2 lookout") or (txt.begins_with("Dorian says they saw Constance")) or (txt.begins_with("Constance (as Seer, night 2)")))
+		return txt.begins_with("Night 2 lookout") or (txt.begins_with("Desmond says they saw Constance")) or (txt.begins_with("Constance (as Seer, night 2)")))
 
 ## Waits out the day (waving off any approach or leaving a talk) until the meeting opens.
 func to_meeting() -> void:
@@ -118,7 +118,7 @@ func _run() -> void:
 
 	# ---- Day 1 ----
 	check(id() == "d1_morning", "day 1 morning is next")
-	check(act("go docks").begins_with("REFUSED") and act("go hollis").begins_with("REFUSED"), "the first morning refuses other trips, Hollis's too")
+	check(act("go docks").begins_with("REFUSED") and act("go hollis").begins_with("REFUSED"), "the first morning refuses other trips, Howell's too")
 	act("go agnes")
 	var agnes_open: String = act("talk agnes")
 	check(not agnes_open.contains("watch the Market") and scene.g.pending_request.is_empty(), "Agnes doesn't ask for a lookout as the talk opens")
@@ -142,10 +142,10 @@ func _run() -> void:
 	check(act("bye").begins_with("REFUSED") and act("offer lookout").begins_with("REFUSED"), "cannot leave Agnes or offer a lookout early")
 	act("ask about hollis")
 	act("ask night")
-	check(id() == "d1_promise" and scene.g.state == "talk" and scene.g.pending_request.get("kind", "") == "lookout", "after question 3 Agnes asks to watch Hollis and d1_promise takes over")
+	check(id() == "d1_promise" and scene.g.state == "talk" and scene.g.pending_request.get("kind", "") == "lookout", "after question 3 Agnes asks to watch Howell and d1_promise takes over")
 	scene.refresh_actions()
 	var talk_btns: Array = scene.conversation_view.controls.get_children().filter(func(c): return c is Button and not c.is_queued_for_deletion())
-	var agree_btn = talk_btns.filter(func(b): return b.text.begins_with("Watch Hollis"))
+	var agree_btn = talk_btns.filter(func(b): return b.text.begins_with("Watch Howell"))
 	var decl_btn = talk_btns.filter(func(b): return b.text.begins_with("Not tonight"))
 	check(talk_btns.size() == 2 and agree_btn.size() == 1 and not agree_btn[0].disabled and decl_btn.size() == 1 and decl_btn[0].disabled, "only the forced lookout agreement stays enabled at the end of the talk")
 	check(act("no").begins_with("REFUSED") and act("bye").begins_with("REFUSED"), "cannot decline Agnes's lookout request or leave without agreeing")
@@ -168,7 +168,7 @@ func _run() -> void:
 	check(not t.spotlight_rects().is_empty(), "and ringed")
 	act("go tavern")
 	act("gossip")
-	check("tavern" in scene.g.known_haunts.get("hollis", []), "day 1 evening gossip notes Hollis's tavern haunt")
+	check("tavern" in scene.g.known_haunts.get("hollis", []), "day 1 evening gossip notes Howell's tavern haunt")
 	check(id() == "d1_meeting" and scene.g.state == "meeting", "the gossip leads into the meeting")
 	check(not t.spotlight_rect().has_area() and not t.panel_button.visible, "day 1 meeting has no spotlight and no Continue gating")
 	check(act("nominate hollis").begins_with("REFUSED"), "the player can't nominate on day 1")
@@ -200,7 +200,7 @@ func _run() -> void:
 	t.sync_visibility()
 	check(t.panel.visible, "tutorial narrator returns when the cutscene finishes")
 	ack()
-	check(id() == "d2_morning" and not t.spotlight_rect().has_area() and act("go hollis").begins_with("REFUSED"), "day 2 morning has no highlight and sends the player to the Town Hall, not Hollis")
+	check(id() == "d2_morning" and not t.spotlight_rect().has_area() and act("go hollis").begins_with("REFUSED"), "day 2 morning has no highlight and sends the player to the Town Hall, not Howell")
 	act("go town hall")
 	var th_out: String = act("records")
 	check("Warden" in th_out and "Lamplighter" in th_out, "day 2 Town Hall narrows Warden vs Lamplighter (%s)" % th_out)
@@ -210,7 +210,7 @@ func _run() -> void:
 	check(id() == "d2_afternoon" and act("go market").begins_with("REFUSED"), "closing the Town Hall reading auto-advances to d2_afternoon")
 	act("go tavern")
 	act("talk hollis")
-	check(id() == "d2_talk" and not t.spotlight_rect().has_area() and act("ask gift").begins_with("REFUSED") and act("ask seen today").begins_with("REFUSED") and act("bye").begins_with("REFUSED"), "Hollis talk has no highlight and forces asking last night first")
+	check(id() == "d2_talk" and not t.spotlight_rect().has_area() and act("ask gift").begins_with("REFUSED") and act("ask seen today").begins_with("REFUSED") and act("bye").begins_with("REFUSED"), "Howell talk has no highlight and forces asking last night first")
 	act("ask night")
 	check(id() == "d2_talk_rest" and t.panel.visible and t.panel_text.text == Text.COACH["d2_talk_rest"], "after asking his alibi, the narrator prompts using remaining questions and leaving")
 	act("bye")
@@ -223,7 +223,7 @@ func _run() -> void:
 	ack()
 	await process_frame
 	_note_step()
-	check(id() == "d2_board_add" and t.spotlight_rect().has_area(), "d2_board_add highlights Hollis's Night 1 area on Places & sightings")
+	check(id() == "d2_board_add" and t.spotlight_rect().has_area(), "d2_board_add highlights Howell's Night 1 area on Places & sightings")
 	var hollis_pair: Array[int] = t.hollis_n1_cards(scene.g)
 	var other_card: int = 1
 	for c in scene.g.board:
@@ -235,7 +235,7 @@ func _run() -> void:
 	for hn in hollis_pair:
 		cv.add_to_workshop(hn)
 	_note_step()
-	check(id() == "d2_board_drawer" and t.spotlight_rect().has_area(), "staging both Hollis Night 1 cards moves to d2_board_drawer and highlights the Workshop pullout")
+	check(id() == "d2_board_drawer" and t.spotlight_rect().has_area(), "staging both Howell Night 1 cards moves to d2_board_drawer and highlights the Workshop pullout")
 	cv.workshop.set_fraction(0.25)
 	check(id() == "d2_board_drawer", "dragging drawer less than halfway does not advance")
 	cv.workshop.set_fraction(0.5)
@@ -259,7 +259,7 @@ func _run() -> void:
 	if not unlinked.is_empty():
 		ed.board.nodes[unlinked[0]].at = [ed.board.nodes[unlinked[0]].at[0] + 60.0, ed.board.nodes[unlinked[0]].at[1] + 30.0]
 	var ev_rects_after: Array[Rect2] = t.spotlight_rects()
-	check(id() == "d2_workshop_link" and ev_rects_before.size() == 2 and ev_rects_after.size() == 2 and ev_rects_after[0] != ev_rects_before[0], "d2_workshop_link dynamically highlights both unlinked Hollis evidence cards")
+	check(id() == "d2_workshop_link" and ev_rects_before.size() == 2 and ev_rects_after.size() == 2 and ev_rects_after[0] != ev_rects_before[0], "d2_workshop_link dynamically highlights both unlinked Howell evidence cards")
 	ed.board.connect_cards(unlinked[0], sel_p)
 	ed._edit()
 	_note_step()
@@ -285,7 +285,7 @@ func _run() -> void:
 	cv.visible = false
 	act("wait")
 	check(id() == "d2_meeting" and not t.spotlight_rect().has_area() and act("wait").begins_with("REFUSED"), "the day 2 meeting has no highlight and waits for the player's nomination")
-	check(act("nominate hollis raw").begins_with("REFUSED"), "day 2 meeting refuses nominating Hollis without a case")
+	check(act("nominate hollis raw").begins_with("REFUSED"), "day 2 meeting refuses nominating Howell without a case")
 	Pickers.nomination_menu(scene, null, "hollis")
 	var nom_btns: Array = scene.popup.find_children("*", "Button", true, false).filter(func(b): return b is Button)
 	var nom_case_ok: bool = nom_btns.any(func(b): return b.text.begins_with("Nominate on case") and not b.disabled)
@@ -293,14 +293,14 @@ func _run() -> void:
 	scene.popup.hide()
 	check(nom_case_ok and nom_raw_off, "nomination picker allows nominating on case and greys out 'Nominate without a case'")
 	act("nominate hollis")
-	check(id() == "d2_vote", "nominating Hollis moves to the vote")
+	check(id() == "d2_vote", "nominating Howell moves to the vote")
 	act("hear")
 	act("vote no")
 	act("wait")
-	check(id() == "d2_counter_nom" and t.panel.visible and t.panel_text.text == Text.COACH["d2_counter_nom"], "Hollis counter-nominating Nisha triggers the explanation beat")
+	check(id() == "d2_counter_nom" and t.panel.visible and t.panel_text.text == Text.COACH["d2_counter_nom"], "Howell counter-nominating Nisha triggers the explanation beat")
 	for c in ["hear", "vote no", "wait", "done"]:
 		act(c)
-	check(not scene.g.w.by_id["hollis"].alive and scene.g.w.by_id["hollis"].death_cause == "executed", "Hollis hangs even though the player voted no")
+	check(not scene.g.w.by_id["hollis"].alive and scene.g.w.by_id["hollis"].death_cause == "executed", "Howell hangs even though the player voted no")
 	check(not scene.g.w.by_id["constance"].claim_public and scene.g.w.by_id["constance"].info_log.all(func(e): return not e.get("shared", false)), "Constance kept her Seer claim and readings private through day 2 meeting")
 	check(id() == "d2_night" and not t.spotlight_rect().has_area() and act("lookout market").begins_with("REFUSED"), "night 2 has no highlight and allows only Chapel Hill's lookout")
 	act("lookout hill")
@@ -348,7 +348,7 @@ func _run() -> void:
 	act("nominate dorian")
 	act("hear")
 	var dv_out: String = act("vote yes")
-	check(dv_out.contains("Constance, Greta, you"), "the town backs the case on Dorian (Lantern's #749, Beadle's #748): %s" % dv_out)
+	check(dv_out.contains("Constance, Greta, you"), "the town backs the case on Desmond (Lantern's #749, Beadle's #748): %s" % dv_out)
 	# Dorian may answer with a nomination of his own; the town lets it fail.
 	for _i in range(12):
 		if scene.g.state in ["night", "over"] or scene.g.w.game_over:
@@ -358,7 +358,7 @@ func _run() -> void:
 			act("vote no")
 		elif "No one else rises" in act("wait") or scene.g.state == "meeting":
 			act("done")
-	check(scene.g.w.game_over and str(scene.g.w.winner) == "good" and id() == "end", "hanging Dorian wins, and the narrator closes the case")
+	check(scene.g.w.game_over and str(scene.g.w.winner) == "good" and id() == "end", "hanging Desmond wins, and the narrator closes the case")
 	ack()
 	check(not t.active(), "Continue ends the tutorial")
 

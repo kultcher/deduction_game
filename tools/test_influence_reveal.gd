@@ -61,7 +61,7 @@ func _check_waiting(report: Dictionary) -> void:
 
 
 func _init() -> void:
-	var names := {"d": "Dorian", "m": "Merrin", "a": "Agnes", "b": "Bart"}
+	var names := {"d": "Desmond", "m": "Merritt", "a": "Agnes", "b": "Bart"}
 	var dawn := {"cast": {"d": {"role": "demon", "evil": true}, "m": {"role": "scion", "evil": true},
 		"a": {"role": "seer", "evil": false}, "b": {"role": "warden", "evil": false}},
 		"listeners": {

@@ -177,15 +177,15 @@ func _run() -> void:
 	var stage = Stage.new()
 	root.add_child(stage)
 	var people: Array = [{"speaker": "bart", "name": "Bart", "text": "Aye.", "own": "Aye."}]
-	stage.push([{"k": "speech", "speaker": "agnes", "name": "Agnes", "text": "I believe it.", "room": {"heading": "On the claim about Hollis:", "people": people}},
+	stage.push([{"k": "speech", "speaker": "agnes", "name": "Agnes", "text": "I believe it.", "room": {"heading": "On the claim about Howell:", "people": people}},
 		{"k": "speech", "speaker": "bart", "name": "Bart", "text": "Aye.", "bundled": true},
-		{"k": "speech", "speaker": "hollis", "name": "Hollis", "text": "Lies.", "room_hold": true},
-		{"k": "speech", "speaker": "dorian", "name": "Dorian", "text": "On to other things."}])
+		{"k": "speech", "speaker": "hollis", "name": "Howell", "text": "Lies.", "room_hold": true},
+		{"k": "speech", "speaker": "dorian", "name": "Desmond", "text": "On to other things."}])
 	check(stage.current.get("speaker", "") == "agnes" and stage.waiting() == 2, "the stage brings forward the full answers only")
-	check(stage.room_panel.visible and stage.room_row.get_child_count() == 1 and stage.room_row.get_child(0).tooltip_text == "Bart: Aye." and stage.room_heading.text == "On the claim about Hollis:", "and draws the room, with what each said on hover")
+	check(stage.room_panel.visible and stage.room_row.get_child_count() == 1 and stage.room_row.get_child(0).tooltip_text == "Bart: Aye." and stage.room_heading.text == "On the claim about Howell:", "and draws the room, with what each said on hover")
 	check(not stage.bubble.is_ancestor_of(stage.room_panel), "the strip isn't in the speaker's window")
 	check(is_equal_approx(stage.room_panel.anchor_left, 0.5) and is_equal_approx(stage.room_panel.anchor_right, 0.5) and stage.room_panel.grow_horizontal == Control.GROW_DIRECTION_BOTH, "the strip is centred and grows both ways")
-	stage.room = {"heading": "x", "people": [{"speaker": "bart", "name": "Bart", "text": "Aye."}, {"speaker": "edda", "name": "Edda", "text": "I'm not convinced. I think it's Merrin, as I have said."}]}
+	stage.room = {"heading": "x", "people": [{"speaker": "bart", "name": "Bart", "text": "Aye."}, {"speaker": "edda", "name": "Edda", "text": "I'm not convinced. I think it's Merritt, as I have said."}]}
 	stage._fill_room()
 	var widths: Array = stage.room_row.get_children().filter(func(b): return not b.is_queued_for_deletion()).map(func(b): return b.get_child(1).custom_minimum_size.x)
 	check(widths.size() == 2 and is_equal_approx(widths[0], widths[1]) and widths[0] >= stage.ROOM_TEXT_FLOOR, "every column in the strip is one width, so the portraits are evenly spaced (%s)" % str(widths))

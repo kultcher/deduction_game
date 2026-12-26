@@ -66,14 +66,14 @@ func _run() -> void:
 	_roundtrip(poison, "poison")
 	var revenant = Session.new(692, "revenant")
 	view = revenant.scenario.public_view
-	check(revenant.scenario.timeline[-2].curse_victim == "merrin" and revenant.scenario.timeline[-1].freed == "merrin", "real Revenant eligibility and totem destruction paths convert and restore Merrin")
+	check(revenant.scenario.timeline[-2].curse_victim == "merrin" and revenant.scenario.timeline[-1].freed == "merrin", "real Revenant eligibility and totem destruction paths convert and restore Merritt")
 	check(revenant.scenario.timeline[-2].evil_intel_count > 0 and revenant.scenario.timeline[-1].intel_after == {}, "native restoration removes actual evil-only intelligence learned while converted")
 	check(revenant.scenario.timeline[-1].fake_disowned, "native restoration disowns the actual fake report recorded while converted")
 	c = revenant.case_data.duplicate(true)
 	c.cards = ["survey", "rumor", "dowse", "curse_warning"]
 	c.conclusion = {"type": "evil", "target": "merrin", "at": "during curse"}
 	var worlds: Array = Solver.solve(view, Solver.selected(view, c)).worlds
-	check(worlds.any(func(w): return view.people[w.converted].id == "merrin"), "a later converted Merrin remains compatible with his earlier good healthy reading")
+	check(worlds.any(func(w): return view.people[w.converted].id == "merrin"), "a later converted Merritt remains compatible with his earlier good healthy reading")
 	check(worlds.all(func(w): return view.people[w.converted].id in ["merrin", "nisha", "odette"] and not (w.evil & (1 << w.converted))), "converted candidates are surviving originally-good yes-voters, not the hanged Revenant")
 	var candidate: Dictionary = worlds.filter(func(w): return view.people[w.converted].id == "merrin")[0]
 	check(not TimeModel.evil_at(view, candidate, "merrin", "before curse") and TimeModel.evil_at(view, candidate, "merrin", "during curse") and not TimeModel.evil_at(view, candidate, "merrin", "after restoration"), "alignment is evaluated at the requested epoch with an exclusive restoration boundary")
@@ -86,7 +86,7 @@ func _run() -> void:
 	check(Solver.analyze(view, c).proposed < Solver.analyze(view, c).compatible, "answering who converted is a proposed world, not new evidence identifying them")
 	var before_case = c.duplicate(true)
 	before_case.conclusion.at = "before curse"
-	check(Solver.analyze(view, before_case).entailment == "unsupported", "accepting Merrin's early good report excludes his original evil alignment")
+	check(Solver.analyze(view, before_case).entailment == "unsupported", "accepting Merritt's early good report excludes his original evil alignment")
 	var cover: Dictionary = revenant.baseline[1].duplicate(true)
 	cover["intel"] = {"demon": "constance"}
 	cover["evil_only"] = true

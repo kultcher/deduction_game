@@ -27,7 +27,7 @@ func _run() -> void:
 	var analysis = Solver.analyze(board.view, accusation)
 	check(analysis.compatible == 2 and analysis.movement_ok and analysis.errors.is_empty(), "quoting a challenged alibi no longer asserts home and out together")
 	var roots = board.compile(hollis)
-	check(roots.cards == ["dowse", "rumor", "survey"], "Merrin's shared links contribute one original report")
+	check(roots.cards == ["dowse", "rumor", "survey"], "Merritt's shared links contribute one original report")
 	var flat = Model.new(board.view)
 	var flat_root = flat.add_premise("hollis", "evil", Vector2.ZERO)
 	for id in ["survey", "rumor", "dowse"]:
@@ -38,7 +38,7 @@ func _run() -> void:
 		neutral.suspicion[id] = 0.1
 	var linked = Jury.evaluate(board.view, roots, neutral.duplicate(true))
 	var directly = Jury.evaluate(board.view, flat.compile(flat_root), neutral.duplicate(true))
-	check(linked.agreement == directly.agreement and linked.suspicion_delta == directly.suspicion_delta, "Merrin through Bart/Fenwick and three direct links have identical evidential value")
+	check(linked.agreement == directly.agreement and linked.suspicion_delta == directly.suspicion_delta, "Merritt through Bart/Finnegan and three direct links have identical evidential value")
 	for insight in [0.1, 0.5, 0.9]:
 		var bounded = neutral.duplicate(true)
 		bounded.reasoning_mode = "bounded"

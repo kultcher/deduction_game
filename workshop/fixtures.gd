@@ -69,7 +69,7 @@ static func configure(base: Dictionary, kind: String, native) -> Dictionary:
 		recovered.reported_at = {"day": 3, "phase": "evening"}
 		recovered.learned_at = recovered.reported_at.duplicate(true)
 		view.cards.append(recovered)
-		_add(view, {"id": "vial1", "kind": "fault_evidence", "subject": dowser.id, "night": 1, "window": "night1", "text": "A witness saw a vial left at Fenwick's door on night 1. This supports possible poisoning, not certainty."})
+		_add(view, {"id": "vial1", "kind": "fault_evidence", "subject": dowser.id, "night": 1, "window": "night1", "text": "A witness saw a vial left at Finnegan's door on night 1. This supports possible poisoning, not certainty."})
 		for juror in base.jury:
 			for card in [relay, recovered]:
 				juror.reading_reliability[card.fact_id] = 1.0
@@ -107,7 +107,7 @@ static func configure(base: Dictionary, kind: String, native) -> Dictionary:
 		view["chronology"] = {"epochs": {"before curse": 13, "during curse": 17, "after restoration": 21},
 			"curse": {"from": 14, "until": 20, "executed": rv.id, "yes_voters": voters, "alive": view.people.filter(func(p): return p.alive).map(func(p): return p.id)},
 			"withdrawals": [{"card": "totem_found", "reports": ["rumor_retold"]}], "reserved_events": ["scion_succession"]}
-		_add(view, {"id": "curse_warning", "kind": "event", "event": "curse", "subject": rv.id, "night": 3, "observed_at": {"day": 3, "phase": "evening"}, "data": {"count": 1, "eligible": voters}, "text": "Day 3: the hanged Revenant's curse activated. One surviving good yes-voter became evil: Merrin, Nisha or Odette."})
+		_add(view, {"id": "curse_warning", "kind": "event", "event": "curse", "subject": rv.id, "night": 3, "observed_at": {"day": 3, "phase": "evening"}, "data": {"count": 1, "eligible": voters}, "text": "Day 3: the hanged Revenant's curse activated. One surviving good yes-voter became evil: Merritt, Nisha or Odette."})
 		_add(view, {"id": "totem_found", "kind": "event", "event": "restoration", "subject": rv.id, "night": 5, "observed_at": {"day": 5, "phase": "morning"}, "text": "Day 5: the totem was found and destroyed. The curse ended. Statements withdrawn by the restored speaker must be considered separately from earlier readings."})
 		var retold: Dictionary = view.cards.filter(func(c): return c.id == "rumor")[0].duplicate(true)
 		retold.id = "rumor_retold"
@@ -119,13 +119,13 @@ static func configure(base: Dictionary, kind: String, native) -> Dictionary:
 		retold.data.pair = [base.slots.nightwatch, base.slots.veteran]
 		retold.reported_at = {"day": 4, "phase": "day"}
 		retold.learned_at = retold.reported_at.duplicate(true)
-		retold.text = "Day 4: Merrin retells his old Rumormonger result while the curse is active. After restoration he withdraws this retelling; the earlier report remains."
+		retold.text = "Day 4: Merritt retells his old Rumormonger result while the curse is active. After restoration he withdraws this retelling; the earlier report remains."
 		view.cards.append(retold)
 		for juror in base.jury:
 			juror.knowledge["known_events"] = ["curse_warning", "totem_found"]
 			juror.knowledge["good_epoch"] = "before curse"
 			juror.reading_reliability[retold.fact_id] = 1.0
-	var actors = {"Constance": "demon", "Nisha": "warden", "Merrin": "rumormonger", "Odette": "nightwatch", "Fenwick": "dowser"}
+	var actors = {"Constance": "demon", "Nisha": "warden", "Merritt": "rumormonger", "Odette": "nightwatch", "Finnegan": "dowser"}
 	for card in view.cards:
 		if not card.get("fact_id", "").begins_with("fixture:") and card.id != "rumor_retold":
 			continue

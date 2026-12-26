@@ -64,7 +64,7 @@ func _run() -> void:
 	var logged_votes: Array = (logged + queued_log).filter(func(e): return e.get("vote_line", false))
 	_check(logged_votes.size() == 5, "every vote line goes to the log, in order (%d of 5)" % logged_votes.size())
 	_check(logged.filter(func(e): return e.get("vote_line", false)).size() == 3 and queued_log.any(func(e): return e.get("speaker", "") == "jory"),
-		"the line said after Hollis's waits behind it")
+		"the line said after Howell's waits behind it")
 	_check(mv.stage.queue.any(func(q): return str(q.get("speaker", "")) == "hollis") or str(mv.stage.current.get("speaker", "")) == "hollis",
 		"a line that isn't a vote line still comes to the stage")
 	_check(not mv.stage.queue.any(func(q): return str(q.get("speaker", "")) in ["agnes", "bart", "greta", "jory"]) and not str(mv.stage.current.get("speaker", "")) in ["agnes", "bart", "greta", "jory"],
