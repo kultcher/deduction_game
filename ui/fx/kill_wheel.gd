@@ -654,13 +654,15 @@ class WheelFrame extends Control:
 ## left (into the wheel), with a soft shadow. `length` is tip to butt.
 class Pitchfork extends Control:
 	var length: float = 60.0
+	## Held here: a texture only _draw knows of is freed before the frame shows, and draws as a white box (Bailiff on #1494).
+	var art: Texture2D = load(PITCHFORK) if ResourceLoader.exists(PITCHFORK) else null
 	const TIP_Y = 0.513   # the middle prong's tip, as a share of the art's height from the top
 
 	func _init() -> void:
 		mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 	func _draw() -> void:
-		var tex: Texture2D = load(PITCHFORK) if ResourceLoader.exists(PITCHFORK) else null
+		var tex: Texture2D = art
 		var L: float = length
 		if tex == null:   # a build without the art: a plain fork, its middle tip at the origin
 			var wood := Color(0.45, 0.31, 0.17)

@@ -18,12 +18,27 @@ func _check(ok: bool, what: String) -> void:
 func _init() -> void:
 	_stand_ins()
 	_no_direct_references()
+	_pictures_are_held()
 	_presets()
 	_check(not StandIn.needed(), "this checkout has its art")
 	_check(Credits.lines() == Credits.LINES, "the normal build's credits are untouched")
 	_check(not "AI-free" in Credits.NOTE and not "AI-free" in Credits.NO_ART_LINE, "never called AI-free")
 	print("NO ART: %s" % ("all passed" if failures == 0 else "%d FAILED" % failures))
 	quit(1 if failures else 0)
+
+## A texture loaded inside _draw is freed before the frame shows, and draws as a white box: the wheel's pitchfork did (Bailiff on #1494).
+func _pictures_are_held() -> void:
+	var fork = load("res://ui/fx/kill_wheel.gd").Pitchfork.new()
+	_check(fork.art != null, "the pitchfork holds its picture")
+	fork.free()
+	for path in _files("res://ui/"):
+		var in_draw := false
+		if not path.ends_with(".gd"):
+			continue
+		for line in FileAccess.get_file_as_string(path).split("\n"):
+			if line.strip_edges().begins_with("func ") or line.strip_edges().begins_with("static func "):
+				in_draw = "func _draw" in line
+			_check(not (in_draw and "draw_texture" in line and "load(" in line), "%s draws a picture nothing holds: %s" % [path, line.strip_edges()])
 
 func _stand_ins() -> void:
 	var initials := {}
