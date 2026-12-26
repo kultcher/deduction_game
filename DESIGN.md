@@ -1714,7 +1714,7 @@ log, never in `w.npcs`. Plan and history: `docs/archive/shadow_self_plan.md`.
 **Only with "Good townsfolk may lie" on, which players can't yet switch on** (Michael, Dec 24 and 26; `sim/safety_lie.gd`; `docs/design/good_lies.md`, section 6).
 - **Who:** someone good, pressed before the town, with a gift the Demon would want. They either would have held it back, or were about to name it. The more confident
   they are, the likelier they lie. They never volunteer it.
-- **What:** the first of the Martyr, the Sexton and the Veteran that is on the script, that nobody they know of claims, and that explains any night the town knows they were out.
+- **What:** the first of the Martyr, the Sexton and the Veteran that is on the script, that nobody they know of claims or claimed before dying, and that explains any night the town knows they were out.
   They tell no reading with it.
 - **When they'd name the gift anyway:** someone else claims it, four or fewer are left, or they hold a reading that points at someone or speaks for someone accused.
 - **In private,** they repeat the lie to a Demonologist they don't trust, and tell the truth to one they do. A friend they told before keeps the secret while they live.

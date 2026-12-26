@@ -187,3 +187,16 @@ func _instead_of_its_gift() -> void:
 	}
 	for why in reasons:
 		check(_naming(true, reasons[why]).s.claimed_role == "seer", "but it names its real gift when %s" % why)
+	_dead_claimants()
+
+## A gift someone now dead claimed before the town. Injected: the claim and the death.
+func _dead_claimants() -> void:
+	var claimed := func(w, s) -> void:
+		var o = w.living_good().filter(func(n): return n != s)[0]
+		w.public_claims.append({"day": 1, "who": o.id, "role": "martyr"})
+		o.alive = false
+	check(_naming(true, claimed).s.claimed_role != "martyr", "it doesn't take a gift that someone now dead had claimed")
+	var f: Dictionary = _deal()
+	check(_wants(f) == "", "(standing by the Martyr)")
+	claimed.call(f.g.w, f.s)
+	check(_wants(f) == "real_holder", "and comes clean if whoever else claimed it has died since")

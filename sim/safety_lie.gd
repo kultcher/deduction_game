@@ -53,7 +53,7 @@ static func choose(w, d, share: float = 1.0, over: String = "holding back") -> S
 		return ""
 	# One nobody it knows of claims, and that explains any night the town has heard it was out.
 	var out: Array = _back().seen_out(w, d).keys()
-	var fits: Array = MODEST.filter(func(r): return r in w.case_script.town and _meeting().rival_claimants(w, d, r).is_empty() \
+	var fits: Array = MODEST.filter(func(r): return r in w.case_script.town and _rivals(w, d, r).is_empty() \
 		and out.all(func(nd): return _back().would_cover(w, d, r, nd)))
 	if fits.is_empty() or not w.decision_roll(d, "safety_lie", clampf(float(d.traits.get("confidence", 0.5)) * share, 0.0, 1.0), {"as": fits[0], "instead_of": over}):
 		return ""
@@ -67,12 +67,21 @@ static func tell(w, d, role: String, lines: Array, facts: Array, over: String = 
 	w.dlog.add("safety_lie", d.id, "", {"as": role, "true_role": d.role, "instead_of": over}, "%s claims to be the %s, to keep it from the Demon that they're the %s." % [d.name, C.role_name(role), C.role_name(d.role)])
 	w.dlog.think(d.id, "lie", "Pressed before the town, claimed to be the %s: naming the %s would bring the Demon." % [C.role_name(role), C.role_name(d.role)], {"lie": true, "good": true, "as": role, "true_role": d.role, "why": "to stay safe from the Demon"})
 
+## Whoever `n` knows of that claims `role`: the living, and the dead who claimed it before the town. The judge counts both (Lantern, Dec 26), so a lie kept
+## up against a dead person's claim would convict its teller.
+static func _rivals(w, n, role: String) -> Array:
+	var out: Array = _meeting().rival_claimants(w, n, role)
+	for pc in w.standing_claims():
+		if str(pc.role) == role and str(pc.who) != n.id and not str(pc.who) in out:
+			out.append(str(pc.who))
+	return out
+
 ## Why `n` would come clean at its turn in a meeting: {cause, why}, or {}.
 static func comes_clean(w, n) -> Dictionary:
 	var role: String = standing(n)
 	if role == "" or n.silenced or _back().done(w, n.id):
 		return {}
-	var rivals: Array = _meeting().rival_claimants(w, n, role)
+	var rivals: Array = _rivals(w, n, role)
 	if not rivals.is_empty():  # its lie is hurting someone who may be honest (section 3: nearly always)
 		return {"cause": "real_holder", "why": "%s claims the %s too" % [w._names(rivals), C.role_name(role)]}
 	for nd in _back().seen_out(w, n):
