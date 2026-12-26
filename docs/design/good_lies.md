@@ -171,7 +171,13 @@ when someone else claims it, four or fewer are left, or they hold a reading the 
 - **The liars:** 7 were hanged, 10 were killed by the Demon and 2 survived. Played again with the switch off, the same 17 deals had the same winner every time, and 7 of the 19 were hanged.
 - **What a changed claim says:** good people changed theirs 13 times and evil 18.
 - **The gift is now drawn at random** from those that fit (Michael, Dec 26). In those games it was always the first that did, so nearly always the Martyr.
-- **To watch:** these rates again once evil's new bluff rules (#1486) are in.
+
+**Counted again** (Beadle, Dec 26) on the same 100 deals, with evil's new bluff rules (#1486), the random gift, and a dead person's claim counted as a rival's:
+- **How often:** 21 games of 100 had a lie, 8 of 60 with seven people and 13 of 40 with ten. There were 21 lies: 9 claimed the Martyr, 8 the Veteran and 4 the Sexton.
+- **How they end:** 5 were contradicted (4 by a sighting, 1 by someone claiming the same gift), 7 were taken back because the town didn't believe them, 4 were taken back to
+  share a reading, and 5 were never taken back.
+- **The liars:** 10 were hanged, 9 were killed by the Demon and 2 survived.
+- **What a changed claim says:** good people changed theirs 16 times and evil 20. Of 28 false claims of these three gifts, 21 came from good people.
 
 **A claimed Martyr has a job.** When someone good is about to hang, the town may ask why the Martyr doesn't step in. That's a fair way for the
 player to catch the lie.

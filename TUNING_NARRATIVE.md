@@ -917,9 +917,9 @@ liar is not automatically certain evil. Good tactical lying is not yet in player
 **Safety lies** (same switch). Pressed before the town, someone good whose gift the Demon wants may
 claim the Martyr, Sexton or Veteran instead. If they'd have held back, their confidence is the
 chance. If they were about to name the gift, it's their confidence times `SAFETY_LIE_INSTEAD`,
-which sets how common the lie is: at 1.0, a lie in about 1 game in 6. Raising it makes a modest
-claim, and a changed one, say less about evil. In 100 games 15 of 21 false Martyr claims came from
-good people, and 13 of 31 changed claims.
+which sets how common the lie is: at 1.0, a lie in about 1 game in 5. Raising it makes a modest
+claim, and a changed one, say less about evil. In 100 games 21 of 28 false claims of
+the three gifts came from good people, and 16 of 36 changed claims.
 
 ### The night
 

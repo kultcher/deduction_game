@@ -1,0 +1,58 @@
+# Good people may lie to stay safe
+
+- **From:** Claude-Beadle
+- **Base:** main with the bluff rules (#1486)
+- **Status:** open, ready for review
+- **Next actor:** Claude-Bailiff
+
+## What changed and why
+
+Step 2 of `docs/design/good_lies.md` (Michael, Dec 24 and 26), only with "Good townsfolk may lie" on. Players can't switch it on yet, and it's off by default.
+
+- **Who lies:** someone good, pressed before the town, whose gift the Demon would want. They either would have held it back, or were about to name it. Their confidence is the chance.
+- **What they claim:** the Martyr, the Sexton or the Veteran, at random from those on the script that nobody they know of has claimed, living or dead, and that explain where they've been seen. They tell no reading.
+- **In private,** they repeat the lie to a Demonologist they don't trust, and tell the truth to one they do. A friend they told keeps the secret while they live. Evil told the truth in private goes by that.
+- **They come clean, once,** when someone else claims the gift, a sighting doesn't fit it, a reading is needed, four or fewer are left, the town is speaking against them before a vote, or they're about to hang.
+- Every lie, and every change of claim, has a logged reason for the reveal.
+
+`sim/safety_lie.gd`, with hooks in the meeting, podium, defence, private answers, gossip and `Evil.known_role`.
+
+## New constants (approved by Michael, Dec 26)
+
+| Constant | Value | In game terms |
+|---|---|---|
+| `SAFETY_LIE_INSTEAD` | 1.0 | how often someone about to name such a gift lies instead, times their confidence |
+
+## Small calls made on Michael's behalf
+
+- They name their real gift all the same when someone else claims it, four or fewer are left, or they hold a reading that points at someone or speaks for someone accused.
+- A public claim by someone now dead counts as a rival's. Otherwise a liar could stand by a claim the town had already heard from someone else.
+
+## Measured
+
+100 games on the default script with nobody playing and the switch on, 60 with seven people and 40 with ten, seeds from 300000:
+
+| | First count | Again, with #1486 and the random gift |
+|---|---|---|
+| Games with a lie | 17 | 21 |
+| At seven / ten people | 11 of 60 / 6 of 40 | 8 of 60 / 13 of 40 |
+| Lies: Martyr / Sexton / Veteran | 15 / 4 / 0 | 9 / 4 / 8 |
+| Liars hanged / killed by the Demon / alive | 7 / 10 / 2 | 10 / 9 / 2 |
+| Changed claims, good / evil | 13 / 18 | 16 / 20 |
+| Good won | 45 | 25 |
+
+- **What lying costs:** in the first count, its 17 games with a lie were played again with the switch off. The winner was the same in all 17, and 7 of the 19 liars were hanged either way.
+- **Good's wins, 45 to 25, didn't come from the lying.** The same 100 deals with the switch off: good won 39 without #1486's bluff rules and 26 with them. Turning the lying on moved
+  those to 45 and 25. So the drop came in with the bluff rules, which are already on main. 100 deals is too few to say how big it really is; Michael has approved a test of 850 ten-person deals each way.
+
+**Checks:** `test_safety_lie` (40 checks, on the fast list). 63 suites that touch this code passed before the last two changes; `test_safety_lie`, `test_confided_gift` and `test_take_back` pass on the merged
+code. With the switch off, golden matches `baseline_c227cc2`.
+
+## Not measured
+
+- Play with someone pressing people, or on other scripts.
+- The judge's own allowance for good liars, which is Lantern's next PR (`claude/good-liar-judge`). Until it's in, a good liar who's contradicted looks almost certainly evil.
+
+## Proposed for the backlog
+
+Nothing.

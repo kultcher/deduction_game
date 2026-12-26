@@ -1734,7 +1734,7 @@ log, never in `w.npcs`. Plan and history: `docs/archive/shadow_self_plan.md`.
   Evil that was told the truth goes by that, and otherwise believes the lie.
 - **Coming clean,** once, before the town: someone else claims the gift, they're seen out at night in a way it doesn't explain, a new reading points at someone or an old one
   speaks for someone accused, four or fewer are left, more voices are against them than for them before a vote, or they're about to hang.
-- **How often:** in 17 of 100 games with nobody playing (11 of 60 with seven people, 6 of 40 with ten).
+- **How often:** in 21 of 100 games with nobody playing (8 of 60 with seven people, 13 of 40 with ten).
 
 ### Decided and open directions (evil)
 
