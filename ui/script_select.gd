@@ -45,6 +45,7 @@ func _init() -> void:
 	head.add_theme_font_override("font", UITheme.headline_font())
 	head.add_theme_font_size_override("font_size", 52)
 	head.add_theme_color_override("font_color", UITheme.color("accent"))
+	head.z_index = 2   # clear of a lifted card's light, as is Back
 	v.add_child(head)
 	var row := HBoxContainer.new()
 	_row = row
@@ -62,6 +63,7 @@ func _init() -> void:
 			card.chosen.connect(func(): picked.emit(id))
 		row.add_child(card)
 	var foot := CenterContainer.new()
+	foot.z_index = 2
 	foot.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	v.add_child(foot)
 	back_btn = Button.new()

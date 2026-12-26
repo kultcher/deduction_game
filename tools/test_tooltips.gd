@@ -4,6 +4,7 @@
 ## case board and the Workshop, and fails on a button with no tooltip that isn't in BARE.
 ##   godot --headless --path . --script res://tools/test_tooltips.gd
 extends SceneTree
+const ScriptCard = preload("res://ui/script_card.gd")
 const C = preload("res://sim/content.gd")
 const TermDefs = preload("res://ui/term_defs.gd")
 const FreeTag = preload("res://ui/free_tag.gd")
@@ -49,6 +50,8 @@ func scan(where: String, top: Node, extra: Array = []) -> int:
 	for b in top.find_children("*", "BaseButton", true, false):
 		if not b.is_visible_in_tree() or b.is_queued_for_deletion():
 			continue
+		if b.get_script() == ScriptCard and b.description != "":
+			continue   # a script's card says what it is on its face
 		var text: String = str(b.get("text")) if b.get("text") != null else ""
 		read += 1
 		check(b.tooltip_text.strip_edges() != "" or _bare(text, extra), "%s: \"%s\" (%s) has no tooltip" % [where, text, b.name])
@@ -106,6 +109,10 @@ func _run() -> void:
 	m.new_case_screen.open(true)
 	await _frames(3)
 	scan("new case", m.new_case_screen)
+	for page in ["usual", "dynamic", "custom"]:
+		m.new_case_screen.open_page(page)
+		await _frames(3)
+		scan("new case, " + page, m.new_case_screen)
 	m.new_case_screen.hide()
 
 	check(scan("the town", m, names) >= 12, "the town's buttons were read")

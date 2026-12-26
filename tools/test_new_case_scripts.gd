@@ -1,6 +1,6 @@
-## The New Case screen's script choice as buttons (Michael, Dec 7): The Usual Sinners and Dynamic
-## open their preview, the script sheet with its name on top, whose Play starts the case (Back,
-## and Reroll for Dynamic); Custom and Load from File... as before.
+## The New Case flow (Michael, Dec 26): Script Select's cards, then the picked script's setup page, with Dynamic's experimental roles and Demon
+## count and Custom's editor and Load from File. "See the script" opens the sheet with its name on top, whose Play starts the case (Back, and
+## Reroll for Dynamic).
 ##   godot --headless --path . --script res://tools/test_new_case_scripts.gd
 extends SceneTree
 
@@ -34,17 +34,26 @@ func _run() -> void:
 	ncs.case_seed = 4242
 	ncs.open(false, false, true)
 	await _frames()
-	check(ncs.usual_btn.text == "The Usual Sinners" and ncs.dynamic_btn.text == "Dynamic" and ncs.custom_btn.text == "Custom" and ncs.load_btn.text == "Load from File...",
-		"four script buttons, named as Michael set them")
-	check(ncs.find_children("*", "Button", true, false).all(func(b): return b.text != "Preview") and ncs.custom_btn.get_parent() == ncs.load_btn.get_parent(),
-		"no separate Preview buttons; Custom and Load share the third row")
-	check(ncs.find_children("*", "Button", true, false).all(func(b): return b.text != "Edit…"), "no Edit button on the screen")
-	check(ncs.usual_btn.button_pressed and not ncs.dynamic_btn.button_pressed, "The Usual Sinners is chosen at first")
+	# Script Select comes first: the scripts as cards, in Michael's order (Dec 26).
+	check(ncs.select.visible and not ncs.sheet.visible, "New Case opens on Script Select")
+	var titles: Array = ncs.select.find_children("Card_*", "Button", true, false).map(func(c): return c.title)
+	check(titles == ["Coming Soon", "The Usual Sinners", "Dynamic", "Custom"], "four cards, the one still to come first (%s)" % str(titles))
+	var soon = ncs.select.find_child("Card_ComingSoon", true, false)
+	check(soon.disabled and soon.focus_mode == Control.FOCUS_NONE, "the script still to come can't be picked, by mouse or keyboard")
+	check(ncs.select.cards.usual.has_focus(), "the keyboard starts on the script played last")
+	check(ncs.select.back_btn.text == "Back" and ncs.select.back_btn.visible, "with a way back to the title")
 
-	# Clicking The Usual Sinners opens its preview: the sheet with its name on top, Back and Play.
-	ncs.usual_btn.pressed.emit()
+	# The Usual Sinners' page: the shared fields only.
+	ncs.select.cards.usual.pressed.emit()
 	await _frames()
-	check(ncs.preview.visible and _header(ncs.preview_box) == "The Usual Sinners #4242 (%d townsfolk)" % ncs.count, "Preview shows the sheet under the script's name, number and town size (Michael, Dec 19) (%s)" % _header(ncs.preview_box))
+	check(ncs.sheet.visible and not ncs.select.visible and ncs.title_label.text == "The Usual Sinners", "picking a card opens its setup page")
+	check(ncs.seed_spin.is_visible_in_tree() and ncs.size_opt.is_visible_in_tree() and ncs.storyteller_btns["balanced"].is_visible_in_tree()
+		and ncs.seed_spin.global_position.y < ncs.size_opt.global_position.y and ncs.size_opt.global_position.y < ncs.storyteller_btns["balanced"].global_position.y,
+		"case number, town population, the Storyteller, in that order")
+	check(not ncs.dynamic_box.is_visible_in_tree() and not ncs.custom_box.is_visible_in_tree() and not ncs.page_reroll.is_visible_in_tree(), "and nothing of Dynamic's or Custom's")
+	ncs.preview_btn.pressed.emit()
+	await _frames()
+	check(ncs.preview.visible and _header(ncs.preview_box) == "The Usual Sinners #4242 (%d townsfolk)" % ncs.count, "See the script shows the sheet under the script's name, number and town size (Michael, Dec 19) (%s)" % _header(ncs.preview_box))
 	check(ncs.preview_box.find_child("ScriptSections", true, false) != null and not ncs.reroll_btn.visible, "the sheet's sections, and no Reroll for a fixed script")
 	check(not ncs.sheet.visible, "the setup behind hides while the preview is up, so nothing behind it can be reached (Codex on #815)")
 	var back: Button = null
@@ -53,12 +62,42 @@ func _run() -> void:
 			back = b
 	back.pressed.emit()
 	check(not ncs.preview.visible and ncs.visible and ncs.sheet.visible, "Back closes the preview and shows the setup again")
+	ncs.cancel_btn.pressed.emit()
+	await _frames()
+	check(ncs.select.visible and not ncs.sheet.visible and ncs.visible, "Back on the setup page returns to the cards")
 
-	# Clicking Dynamic: its draw for the case number, and Reroll deals another.
-	ncs.dynamic_btn.pressed.emit()
+	# Custom's page: its editor and Load from File.
+	ncs.select.cards.custom.pressed.emit()
+	await _frames()
+	check(ncs.title_label.text == "Custom" and ncs.edit_btn.is_visible_in_tree() and ncs.load_btn.is_visible_in_tree() and not ncs.dynamic_box.is_visible_in_tree(), "Custom's page holds the editor and Load from File")
+	ncs.edit_btn.pressed.emit()
+	await _frames()
+	check(ncs.editor.visible and not ncs.sheet.visible, "Edit script opens the editor")
+	ncs.editor.finished.emit(null)
+	check(ncs.sheet.visible and not ncs.editor.visible, "and leaving it comes back to the page")
+	ncs.cancel_btn.pressed.emit()
+
+	# Dynamic's page: Reroll, the experimental roles and the Demon count.
+	ncs.select.cards.dynamic.pressed.emit()
+	await _frames()
+	check(ncs.dynamic_box.is_visible_in_tree() and ncs.page_reroll.is_visible_in_tree() and not ncs.custom_box.is_visible_in_tree(), "Dynamic's page has its own choices, and Reroll by the case number")
+	var boxes: Dictionary = ncs.experimental_boxes
+	check(boxes.values().map(func(b): return b.text) == ["Townsfolk", "Burdens", "Minions", "Demons"] and boxes.values().all(func(b): return not b.button_pressed), "four kinds of experimental role, none allowed at first")
+	check(boxes.secrets.disabled and not boxes.town.disabled and not boxes.minions.disabled and not boxes.demons.disabled, "Burdens greyed out for now")
+	check(ncs.demon_opt.disabled and ncs.demon_opt.item_count == 3 and ncs.demon_opt.selected == 0, "the Demon count is 1, up to 3, greyed out for now")
+	check(ncs.dynamic_box.find_child("ExperimentalHelp", true, false).tooltip_text == ncs.EXPERIMENTAL_TIP, "the ? says what experimental means")
+	ncs.preview_btn.pressed.emit()
 	await _frames()
 	var first: String = _header(ncs.preview_box)
-	check(first == "Dynamic #4242 (%d townsfolk)" % ncs.count and ncs.reroll_btn.visible and ncs.dynamic_btn.button_pressed, "Dynamic's preview shows this number's draw, with Reroll (%s)" % first)
+	check(first == "Dynamic #4242 (%d townsfolk)" % ncs.count and ncs.reroll_btn.visible, "Dynamic's sheet shows this number's draw, with Reroll (%s)" % first)
+	check(ncs.preview_box.find_child("ExperimentalAllowed", true, false) == null, "and nothing about experimental roles when none are allowed")
+	ncs.close_preview()
+	boxes.minions.button_pressed = true
+	check(ncs.experimental.minions and not ncs.experimental.town, "ticking Minions allows them alone")
+	ncs.preview_btn.pressed.emit()
+	await _frames()
+	var allowed = ncs.preview_box.find_child("ExperimentalAllowed", true, false)
+	check(allowed != null and allowed.text == "Experimental allowed: Minions", "the sheet then says so beside the case number, since both are needed to deal the script again")
 	ncs.reroll_btn.pressed.emit()
 	await _frames()
 	check(_header(ncs.preview_box) == "Dynamic #%d (%d townsfolk)" % [ncs.case_seed, ncs.count] and ncs.case_seed != 4242, "Reroll redraws and the sheet follows (%s)" % _header(ncs.preview_box))

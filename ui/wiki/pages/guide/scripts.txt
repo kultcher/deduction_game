@@ -4,6 +4,6 @@ There are three types of Scripts: Curated, Dynamic and Custom.
 
 **Curated: **A deliberately balanced Script that should deliver a fair game. Currently, the only Curated Script is **The Usual Sinners**.
 
-**Dynamic: **A semi-randomly generated Script that pulls from all possible Roles, with some guards to prevent unbalanced scenarios. (It does not include experimental Roles.)
+**Dynamic: **A semi-randomly generated Script that pulls from all possible Roles, with some guards to prevent unbalanced scenarios. (Experimental Roles only appear if you allow them when you set up the case.)
 
 **Custom: **A Script that you can customize from the existing Roles and Burdens, as well as forcing particular Roles to be in play.

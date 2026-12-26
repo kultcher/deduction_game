@@ -117,7 +117,7 @@ func _init() -> void:
 	seed_spin = SpinBox.new()
 	seed_spin.min_value = 1
 	seed_spin.max_value = 999999
-	seed_spin.tooltip_text = "The same number, town size and script choice deal the same case."
+	seed_spin.tooltip_text = "The same number, town size and script choices deal the same case."
 	seed_spin.value_changed.connect(func(val):
 		case_seed = int(val)
 		if dynamic_mode:
@@ -648,6 +648,13 @@ func _fill_preview() -> void:
 	var title = preview_box.find_child("ScriptName", true, false)
 	if title != null:
 		title.text = preview_title(str(chosen.name), case_seed, count)
+		# Which experimental roles were allowed: with the case number, what it takes to deal this script again (Quill, Dec 26).
+		var allowed: Array = EXPERIMENTAL_KINDS.filter(func(k): return experimental[k[0]]).map(func(k): return k[1])
+		if dynamic_mode and not allowed.is_empty():
+			var line: Label = _label("Experimental allowed: " + ", ".join(PackedStringArray(allowed)), 15, UITheme.color("ink"))
+			line.name = "ExperimentalAllowed"
+			line.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			title.add_sibling(line)
 	reroll_btn.visible = dynamic_mode
 	preview_play.disabled = start_btn.disabled
 
