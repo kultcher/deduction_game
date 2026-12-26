@@ -119,7 +119,7 @@ static var declared_demon_type: String = ""
 ## Breathstealer): the chance the Demon walked on night 0, and the Warden guarded then. 0 with
 ## none on the script or an unknown script.
 static func delayed_demon_share(view: Dictionary) -> float:
-	var demons: Array = view.get("demon_pool", view.get("script_demons", []))   # the Demons one branch allows (_factors_cs)
+	var demons: Array = C.demons_left(view)
 	if demons.is_empty():
 		return 0.0
 	# In thousandths, as the C# kernel receives it, so both models read the same rate.
@@ -204,7 +204,7 @@ static func day_demon_share(view: Dictionary) -> float:
 		return 0.0
 	if declared == "hexer":
 		return 1.0
-	var demons: Array = view.get("demon_pool", view.get("script_demons", []))   # the Demons one branch allows (_factors_cs)
+	var demons: Array = C.demons_left(view)
 	if demons.is_empty():
 		return 0.0
 	var day: int = 0

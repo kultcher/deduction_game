@@ -28,7 +28,7 @@ the vouch (section 2): 12 December 2026, against `17bfb47` with #993 at `d90e3e2
 The Psychologist pair (section 3): 12 December 2026, against `c3da8175`. The Changeling's walk rate
 (section 4): 12 December 2026, against `4ad12dba`. A witness's vouch contested (section 4): 12 December
 2026, against `d7bb53f`. A made-up alibi for the Demon (section 2): 13 December 2026, against `main` after #992. Spared suspicion (section 2): 13 December 2026, against `1d3e1a3c`. Common-knowledge homes and work (section 2): 16 December 2026, against `fb20b592`. The acting layer (section 2, attention, the squash and the lift): 16 December 2026, against `505ddbb8` with `claude/agency-acting-layer` at `e12cf0a`. The player's answers to NPC questions (section 2, memory): 16 December 2026, against `29b4c628`. A reading drawn out by an answer, told out of order (section 2, memory): 18 December 2026, against `main` at `a11110ad` with #1077 at `fc81f72`. Night answers already given and pair-reading rebuttals (section 2, memory): 20 December 2026, against `main` at `d5e73c3` with #1168. Evil's memory of its own Poisoner and its team (section 2): 20 December 2026, against `main` at `d509d7e` with #1180. Evil's plan to keep a strong gift poisoned (section 2): 20 December 2026, against `main` at `32ae343` with #1187. A count against its teller's own sighting (section 4): 21 December 2026, against `main` at `1e4d2ee1`. Evil's memory of a failed kill (section 2): 21 December 2026, against `main` after #1191 with #1199. Evil reading an unclaimed walker (section 2): 21 December 2026, against `main` at `787543d5` with 3.5. The incremental daily core (section 2, the core): 21 December 2026, against `main` at `065873ac` with #1186. A dead soul's reading, swapped (section 2, memory): 21 December 2026, against `main` at `787543d5` with 3.3. No night secret in the movement model (section 4): 21 December 2026, against `main` at `edcca191` with `claude/lantern-night-secret-purge`. A relayed dead reading, contested (section 2, memory): 21 December 2026, against `main` at `9e3a865f` after #1209. Reading confirmations, an echo of the hanging and the smaller trust (section 2, memory): 21 December 2026, against `main` after #1229 with `claude/lantern-echo-trust`. Doubt allowances: the watch reports, "I was home" and the summons (section 4): 22 December 2026, against `main` at `6d1a2f22`. What evil has said at this meeting (section 2): 22 December 2026, against `main` after #1262. A “suspicious” case about the listener (section 1): 23 December 2026, against `main` at `59d402bb` with #1296. Evil's inference over an Archivist (section 2): 23 December 2026, against `main` after #1291. Evil's memory of a hinted family (section 2): 23 December 2026, against `main` after #1300. A Warden's saves told to the town (section 2): 23 December 2026, against `main` at `e007299e`. Blaming a stolen face (section 4): 23 December 2026, against `main` at `72715095` with #1316. A Confessor's reading read with its night (section 2): 23 December 2026, against `main` at `40f6acb9`. A Confessor's own summons (section 4): 23 December 2026, against `main` at `14df25fc`. One's own stolen face, and a known dead Changeling (section 4): 23 December 2026, against `main` at `14df25fc`. A witness's own window alibi (section 4): 23 December 2026, against `main` at `97d666b7`. A reading pressed on a nominee
-at the podium (card answers): 24 December 2026, against `c4da6c94`. Card picks scored against the truth (section 3; section 2, memory): 25 December 2026, against `main` at `74c6cb19`. What evil has been told in private, and who it takes for
+at the podium (card answers): 24 December 2026, against `c4da6c94`. Card picks scored against the truth (section 3; section 2, memory): 26 December 2026, against `main` at `5ac12429`. What evil has been told in private, and who it takes for
 the Augur (section 2): 24 December 2026, against `936b23b7`. The Diviner (sections 3 and 4): 24 December 2026, against
 `92f47a5a` with #1401. Knowing the Changeling was dead (section 4): 24 December
 2026, against `1a3bdd82` with #1413. The Maniac's traces (section 3): 25 December 2026, against `a31a61ef`. A neighbour who noticed
@@ -498,7 +498,8 @@ Most on-card answers are the player's theory, not evidence:
 
 **Being right about them counts, since Dec 25** (Michael; `game/card_picks.gd`, [card_choices.md](design/card_choices.md)). When a case is put to the town,
 its picks are scored against the truth, and a good score pushes every listener's acting suspicion of its subject the way the case argues, by up to 0.5 in log-odds. A poor score takes back some of what the case did, and a blank answer does nothing.
-It lands after the replies, isn't evidence, and touches neither the judge nor the badge. Lying, Mistaken and Delusional calls are scored too. Why someone was out,
+A pick taken out of the case takes what it earned or cost with it (Dec 26). Wrong picks undo only what the case still does to each listener: ground lost to a revision
+that argues the other way, to one shown in private, or by taking the case back no longer counts. Who was a Minion goes by the time the reading tells of, so a Scion counts until it rises. It lands after the replies, isn't evidence, and touches neither the judge nor the badge. Lying, Mistaken and Delusional calls are scored too. Why someone was out,
 a Lamplighter's walkers and a Psychologist's false statement aren't.
 
 Otherwise these affect `CaseEval._theory_fit`, validation, the case signature, and whether the
@@ -680,7 +681,9 @@ not NPC memory of the answer as a fact.
   - Beside a Hexer nothing marks whose a killing was. On the Maniac's nights somebody walked to the door and the day says nothing. On the others nobody
     walked, and where people spent the day is what tells. Its nights are read together, as a walker's are, with the days counted once beside them.
     A guard explains a quiet night a little better than beside a lone Hexer, since a Maniac always comes (`Maniac.hunting_odds`).
-  - It goes with any one Demon (`READY_DEMONS`), and never two on a script (`ScriptDef.maniac_crowded`).
+  - It goes with any Demons (`READY_DEMONS`). With two kinds on the script, which it is stays one hidden fact, each weighed with its own Maniac.
+- **Someone waking silenced settles that the Demon is the Breathstealer,** with or without a Maniac (`Content.demons_left`). Beside a Maniac, the earlier killings with no
+  silence were then the Maniac's. Nobody works out that a Breathstealer who has silenced no one must have a Maniac hunting for it.
 - **A Wakeman's reading** (experimental; Michael, Dec 24; `workshop/watch_reports.gd`) is a Night Watch list about one person. "Was there"
   weighs on them as a list naming them, "wasn't" as one leaving them out, and neither says anything of others. "Wasn't there" is
   never told of a stolen face, so a Changeling doesn't soften it. An evil Wakeman's word is contested as any sighting is.
@@ -832,6 +835,13 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
 
 ## Change log
 
+- **2026-12-26 (what a wrong card pick can undo; #1493, the stand-in review of #1489):** A wrong pick could undo more than its case still did to a listener, after a revision
+  that argued the other way or was shown in private, or once the case was taken back. → Each of those now counts, in one running total for each listener. `test_card_picks_kept`.
+- **2026-12-26 (a removed card pick loses its bonus; Astra's review of #1477):** A case revised with no new evidence kept its whole score, so a card taken out left its
+  bonus or its penalty behind. → Each pick stays worth what it was when first judged, for as long as it's in the case with that answer. A Diviner's Minion is one as the gift
+  means it, so a risen Scion no longer counts, and a Marked answer is judged as Marked. `test_card_picks_kept`.
+- **2026-12-26 (the Maniac beside two Demons, experimental; Michael, Dec 24):** The judge weighed a Maniac beside one Demon only. → A script may have several, and each kind is weighed
+  with its own Maniac. On any script, someone waking silenced now settles that it's the Breathstealer. `test_maniac_judge`, `test_breathstealer_demon`.
 - **2026-12-26 (the Maniac beside the Hexer, experimental; Michael, Dec 24):** No script could pair them. → Each death may have been the Maniac's walk or the hex, and the
   day's evidence counts only for the nights no Maniac hunted. On every Maniac script, what people are told of who hunted is now read beside the walks. `test_maniac_judge`.
 - **2026-12-26 (the Maniac beside the Vindictus, experimental; Michael, Dec 24):** No script could pair them. → The two are weighed together: a night was dark if whoever hanged

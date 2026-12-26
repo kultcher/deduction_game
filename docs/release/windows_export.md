@@ -71,6 +71,26 @@ Each release:
    replaced Dumbledor on Dec 19, Michael: Dumbledor's GemFonts terms barred use in a product;
    Pirata One replaced Elementary Gothic Bookhand for headlines the same day.)
 
+## The version without the AI art (Michael, Dec 26)
+
+For players who object to the AI art. Same game and layout, with the pictures left out of the download altogether.
+
+```bash
+godot --headless --path . --export-release "Windows (no art)" export/no_art_windows/NoSaintsAtSundown.exe
+python3 tools/check_no_art_pack.py export/no_art_windows/NoSaintsAtSundown.pck
+```
+
+- **Never send a build the check hasn't passed.** It lists the finished pack and fails on any picture that isn't in its `ALLOWED` list, wherever
+  the picture is kept, so new art can't slip in. "Linux (no art, smoke test)" is the same build for a cloud session.
+- **What's left out** is the end of both presets' `exclude_filter`: `assets/art`, `assets/ui`, the puppets' scenes and the two generated music
+  tracks.
+- **The music:** both "Whispers in the Town Square" tracks were generated, so they're out (Michael, Dec 26). The playlist runs on the other five, and
+  the credits drop their line. No sound effect was generated (Michael, Dec 26). If generated voices are ever added, leave those out too.
+- **What stands in** is in `ui/stand_in.gd`, drawn from the game's own font: people are their initial in a circle, and the map's markers are words.
+- **Michael's map drawing** goes in `assets/plain/town_map.png` (1536 x 1024, the same layout as the painted map). The game uses it in this version
+  only, in place of the flat shapes, and stops drawing its own building shapes over it. The cottages, people, names and markers still go on top.
+- **Never call it "AI-free":** the code was written with AI help.
+
 ## What was checked here (Linux cloud session, Nov 29, main 2fe584c4 plus this PR)
 
 | Check | Result |

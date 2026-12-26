@@ -171,8 +171,10 @@ func _fade(i: int) -> Tween:
 
 
 func _start_playlist(fade: float) -> void:
+	if _order.is_empty():   # the no-art build leaves out the two generated tracks (export_presets.cfg)
+		_order = shuffled(TRACKS.size(), track, _rng).filter(func(t): return ResourceLoader.exists(TRACKS[t]))
 	if _order.is_empty():
-		_order = shuffled(TRACKS.size(), track, _rng)
+		return
 	var i: int = _order.pop_front()
 	_start(TRACKS[i], i, fade)
 

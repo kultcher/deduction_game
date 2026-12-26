@@ -204,6 +204,7 @@ test_night0_fake_sightings
 test_night_order
 test_nightwatch_same_face
 test_nightwatch_whole_list
+test_no_art
 test_no_secret_worlds
 test_nomination_and_evil_tuning
 test_nomination_case

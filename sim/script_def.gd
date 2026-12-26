@@ -311,16 +311,7 @@ func rule_problems() -> Array:
 
 ## The jinxed pairs on this script, as sentences.
 func jinx_problems() -> Array:
-	var out: Array = JINXES.filter(func(j): return j.roles.all(has)).map(func(j): return "%s and %s can't share a script (%s)." % [display(j.roles[0]), display(j.roles[1]), j.why])
-	if maniac_crowded(town + minions + demons):
-		# Wording: Michael, Dec 25.
-		out.append("The %s can't share a script with more than one Demon (the townsfolk can't yet reason about them together)." % display("maniac"))
-	return out
-
-
-## A Maniac beside more than one Demon: the judge weighs it beside one (workshop/maniac.gd).
-static func maniac_crowded(roles: Array) -> bool:
-	return "maniac" in roles and roles.filter(func(r): return C.is_demon(str(r))).size() > 1
+	return JINXES.filter(func(j): return j.roles.all(has)).map(func(j): return "%s and %s can't share a script (%s)." % [display(j.roles[0]), display(j.roles[1]), j.why])
 
 
 ## Whether a dealt set of roles (town + minions + the demon) and optional burden keeps to DEAL_RULES at this size.
