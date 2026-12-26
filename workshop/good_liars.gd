@@ -15,7 +15,7 @@ static func modest(card: Dictionary) -> bool:
 	return str(card.get("kind", "")) == "claim" and str(card.get("role", "")) in SafetyLie.MODEST and not card.get("quoted", false)
 
 ## Who may have told one, as [[person, gift], ...]: whoever's claim of a modest gift `cards` hold, but for `me`. Not someone who has stood by it
-## since another claimed the same gift before the town on an earlier day: a good liar backs down at once (good_lies.md, section 3).
+## since another claimed the same gift before the town: a good liar backs down as soon as they can (good_lies.md, section 3; _stood_by).
 static func suspects(view: Dictionary, cards: Array, me: String) -> Array:
 	var out: Array = []
 	if not on(view):
@@ -27,10 +27,20 @@ static func suspects(view: Dictionary, cards: Array, me: String) -> Array:
 	out.sort()
 	return out.slice(0, MOST)
 
+## They've let a whole meeting go by since both claims were made, one they could speak at. A rival may claim after they've had their say, or on an
+## evening they're silenced, and then they can only answer at the next (Beadle, Dec 26).
 static func _stood_by(view: Dictionary, who: String, role: String) -> bool:
-	var claims: Array = view.get("timeline", {}).get("events", []).filter(func(e): return str(e.get("kind", "")) == "public_claim" \
-		and str(e.get("data", {}).get("role", "")) == role and int(e.get("at", {}).get("day", -1)) < int(view.get("day", 0)))
-	return claims.any(func(e): return who in e.get("subjects", [])) and claims.any(func(e): return not who in e.get("subjects", []))
+	var events: Array = view.get("timeline", {}).get("events", [])
+	var first := func(theirs: bool) -> int:
+		var days: Array = events.filter(func(e): return str(e.get("kind", "")) == "public_claim" and str(e.get("data", {}).get("role", "")) == role \
+			and (who in e.get("subjects", [])) == theirs).map(func(e): return int(e.get("at", {}).get("day", -1)))
+		return days.min() if not days.is_empty() else -1
+	var said: int = first.call(true)
+	var rival: int = first.call(false)
+	if said < 0 or rival < 0:
+		return false
+	return range(maxi(said, rival) + 1, int(view.get("day", 0))).any(func(d): return not events.any(func(e): return str(e.get("kind", "")) == "silenced" \
+		and who in e.get("subjects", []) and int(e.get("at", {}).get("day", -1)) == d))
 
 ## `cards` without what this person said as the holder of this gift.
 static func without(cards: Array, pair: Array) -> Array:

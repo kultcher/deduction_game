@@ -1,6 +1,6 @@
 ## "Good townsfolk may lie", in the judge (workshop/good_liars.gd; docs/design/good_lies.md, section 11):
 ##   - someone whose modest claim can't be true may still be good, only evil does it more often (Tuning.Workshop.GOOD_LIAR_ODDS);
-##   - someone who stands by it a day after another claimed the same gift isn't given that;
+##   - someone who has stood by it through a whole meeting they could speak at, since another claimed the same gift, isn't given that;
 ##   - a claim nothing contradicts, and a claim of any other gift, are weighed as ever; and so is everything with the switch off;
 ##   - a modest claim is no word on where its claimant spends their nights.
 ## A real holder of the Martyr, and another good soul who claims it, as a safety lie would (sim/safety_lie.gd).
@@ -90,8 +90,11 @@ func _run() -> void:
 	# Standing by it.
 	var both: Array = [_event("public_claim", x, 2, "martyr"), _event("public_claim", me, 2, "martyr")]
 	var same_day: float = _judge(true, both)[x]
-	var stood: float = _judge(true, both, [], 3)[x]
-	check(same_day < 0.9 and stood > 0.9, "but not once they've stood by it past the day the real one spoke up (%.3f, then %.3f)" % [same_day, stood])
+	var next_day: float = _judge(true, both, [], 3)[x]
+	var stood: float = _judge(true, both, [], 4)[x]
+	check(same_day < 0.9 and next_day < 0.9 and stood > 0.9, "but not once they've stood by it through the next meeting (%.3f, %.3f, then %.3f)" % [same_day, next_day, stood])
+	var mute: Array = both + [_event("silenced", x, 3, "")]
+	check(_judge(true, mute, [], 4)[x] < 0.9 and _judge(true, mute, [], 5)[x] > 0.9, "one at which they were silenced doesn't count")
 	# Another gift, or nothing against it.
 	var seer: Array = [_event("public_claim", x, 2, "seer")]
 	check(is_equal_approx(_judge(true, seer)[x], _judge(false, seer)[x]), "a claim of the Seer is weighed as ever")

@@ -252,7 +252,7 @@ step 2 is in.
 
 **As built (Lantern, Dec 26; `workshop/good_liars.gd`), only with the switch on:**
 - **Where a claimed Martyr, Sexton or Veteran can't be true,** a town where they're good isn't ruled out: they lied. One liar at a time. Nothing changes where the claim can be true.
-- **Someone who stands by it** a day after another claimed the same gift gets no such allowance.
+- **Someone who stands by it** through a whole later meeting, after another claimed the same gift, gets no such allowance. A meeting they were silenced at doesn't count (Beadle).
 - **A modest claim no longer says they stay home at night.**
 - **The new number** is how much likelier evil is than someone good to have told the lie. In play it's about 2.5 times, for each person (100 games: 19 lies by good people and 20
   by evil, before #1486). The guess above, one false claim in ten, was far off: it's about half, because evil seldom claims these gifts. What the real Martyr makes of someone

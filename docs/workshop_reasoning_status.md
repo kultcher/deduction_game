@@ -822,8 +822,8 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
 ## Change log
 
 - **2026-12-26 (good liars, in the judge; "Good townsfolk may lie", off by default; Michael, Dec 24):** A modest claim that couldn't be true made its claimant all but certainly
-  evil. → They may be good and lying, which people think evil does more often (`GOOD_LIAR_ODDS`, waits for Michael). Not once they've stood by it a day after someone else
-  claimed the same gift. A claimed Martyr, Sexton or Veteran is no longer taken to stay home at night. `workshop/good_liars.gd`, `test_good_liars`.
+  evil. → They may be good and lying, which people think evil does more often (`GOOD_LIAR_ODDS`, waits for Michael). Not once they've stood by it through a later
+  meeting after someone else claimed the same gift. A claimed Martyr, Sexton or Veteran is no longer taken to stay home at night. `workshop/good_liars.gd`, `test_good_liars`.
 - **2026-12-26 (good people's safety lies; "Good townsfolk may lie", off by default; Michael, Dec 24 and 26):** A good person's claim was always true. → With the switch on,
   someone good may claim a modest gift under pressure, and take it back for the truth later. Asked in private, they repeat the lie to a Demonologist they don't trust and tell
   the truth to one they do. A friend they told keeps the secret while they live. What a listener makes of the claim is unchanged from the entry on a friend who knew.
