@@ -219,7 +219,9 @@ chances in pieces (`workshop/connections.gd`; the full design is `docs/belief_mo
   at 70% in a town with two evil.
 - **The declaration** (section 8) changes how movement is read: with none, each night
   alone; "walker", all nights as one story; "Hexer", each night alone plus the Hexer's day
-  evidence.
+  evidence. A known Hexer script with a possible Maniac reads the nights together
+  as well; undeclared scripts mixing walking and day-killing Demons still weigh each night separately. Public
+  silence identifies the Breathstealer (#1483, #1492).
 
 So a town connects little by itself: most of what the player adds is putting cards
 together for them. NPCs still read every card, and their own readings still bite.
@@ -936,6 +938,18 @@ unless it is the agreed suspected unspent Veteran, an inferred Augur, or nobody 
 can be killed (no other viable target as far as evil knows). A merely possible Warden
 save does not qualify. The Hexer's place-based random victim and the Maniac's choice
 are exempt from this pass-over (#1436, #1459).
+
+**Coordinated targets** (#1476). When the Demon and Poisoner have talked that day,
+they can choose a pair of targets before poison lands. Their ordinary scores and the
+Demon's caution about what a death would prove still apply. Poisoning a likely Warden
+while killing an information claimant earns extra weight, and wasted poison is heavily
+penalized (`TEAM_WARDEN_BROKEN`, `TEAM_WASTED_POISON`). The pair normally picks two
+people, but an eligible known unspent Veteran takes priority for both poison and kill;
+not if promised a ward or the Demon frame with more than four alive. If the Sexton's
+bell stops poison the plan depends on, the Demon chooses again. They act separately
+without a conversation, with fewer than two eligible good targets, when the Demon is
+the Hexer, when the Maniac hunts, or when an identified Augur takes priority.
+
 The failed-kill penalty can lift once there is no living suspect at the door, no
 living Warden claimant, and no room for an unclaimed Warden. The Veteran's own
 spent escape doesn't keep the penalty in place (#1199).
@@ -1018,8 +1032,8 @@ When it talks with its own, the Hexer says where today's hex is and where tomorr
 named most of the time (`plan_keep_chance`), and is likelier to hex there than elsewhere (`plan_lean`). A Poisoner who has
 heard avoids that place's people about as strongly as a strong claimed gift attracts it (`POISON_HEXED_PLACE`). The Demon and the
 Poisoner also meet on purpose some evenings (`EVENING_MEETING_CHANCE`): evil acts on more, and is seen together a little more.
-On a day they've talked, they agree targets. `TEAM_WARDEN_BROKEN` is how much more a pair is worth when the poison stops a Warden
-saving an information gift, and `TEAM_WASTED_POISON` rules out a poison that would do nothing. So poison and kill rarely fall on the same person.
+Sharing hex plans is distinct from choosing an individual kill together: the Hexer's victim is
+still drawn from its hexed place, so it does not use the coordinated target plan above (#1473, #1476).
 
 **Experimental Vindictus** kills like the ordinary Demon but hides sightings after a
 Minion hangs (a Marked hanging can also trigger it). Nothing announces a dark night;
@@ -1031,13 +1045,43 @@ alibis, whereas an honest sighting argues against a dark-night world. The reveal
 out which nights were hidden (#1409, #1411, #1417).
 
 **Experimental Maniac** (formerly the Brute) is a Minion who hunts instead of the
-ordinary Demon until killed or stopped by the Sexton's bell. The Demon stays home while
+Demon from night 1 until killed or stopped by the Sexton's bell. The Demon stays home while
 it hunts. It uses a much more random kill score and ignores the Demon/Poisoner pass-over;
 evil does not back a Demon's walking story for a Maniac night. Worlds split on whether and
 which Minion was dealt as the Maniac, using role evidence, hanging history, tolls and
 known scene traces to decide who hunted. A Veteran's attack may have come from a Minion's
-block; survival of a claimant counts less toward guilt. It cannot share a script with
-Scion or a non-base Demon (#1440, #1450, #1459).
+block; survival of a claimant counts less toward guilt. It can share a script with any
+Demon type or mixture of Demon types, but never the Scion (#1440, #1450, #1459, #1492).
+
+- **Breathstealer:** when this is the known Demon type, a silenced victim reveals a
+  Breathstealer visit on the previous night; immediate deaths without that silence
+  point to a Maniac kill. A change in killing style after a hanging supports the
+  hanged soul being the Maniac; another Maniac kill argues against it. Silence on
+  the first morning weighs against a Maniac being in play, since if one was dealt
+  both hunters otherwise stayed home on night 0. A believed Sexton toll can explain
+  a Demon visit while the Maniac lived. This public evidence counts once, allowing
+  a small chance of a misleading apparent history (#1478).
+- **Vindictus:** hanging the Maniac both transfers the hunt to the Demon and hides
+  sightings that night. The movement model weighs each possible hunter with the
+  dark-night allowance according to the possible alignment/role of the hanged soul.
+  Empty streets can fit that handover, and a genuine sighting argues against the dark
+  night; neither gives the player an automatic identification (#1481).
+- **Hexer:** a death is not announced as a walking kill or a hex. On possible
+  Maniac nights, door sightings matter and the day's presence does not explain the
+  death; otherwise the Hexer's day presence matters and there is no killing walk.
+  On a known Hexer script the judge reads Maniac walks together across nights, while
+  the day evidence counts once. A guard on a quiet night carries a little more
+  weight than on a plain Hexer script, because a Maniac attempts a kill even when
+  a hex might find nobody (#1483).
+- **Several Demon types:** one type is in play, not several at once. The judge
+  weighs each still-possible type with its own Maniac possibilities; a declaration
+  narrows the model, and a public silencing identifies the Breathstealer even
+  without a Maniac on the script. Earlier immediate deaths can then be understood
+  as Maniac kills; the model deliberately does not infer a Maniac merely because
+  nobody has yet woken silenced. Undeclared scripts mixing walking and day-killing Demons still weigh nights
+  separately. On all Maniac scripts, believed bells, Veteran attack reports and
+  Gravedigger Minion readings provide context for walks, traces and Hexer day
+  evidence without counting the readings twice (#1483, #1492).
 
 ---
 

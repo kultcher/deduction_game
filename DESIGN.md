@@ -347,12 +347,12 @@ rather than particular gifts. Every role and secret has an icon
   (for debugging and custom games), filters by tag, fills to size and saves to
   `user://scripts/*.json`. **Dynamic scripts** (`ScriptBuilder.dynamic`, the New Case
   screen's dynamic mode, and every balance sweep) are built at random from the ready
-  roster, seeded by the case seed. They deal one demon type; a script with both kinds has
+  roster, seeded by the case seed. They deal one demon type; a script with several kinds has
   to be built in the editor.
 - **Experimental roles** are opt-in through custom scripts; Diviner and Wakeman may share a script, with the original Dowser and Night Watch still available. Vindictus and Gainsayer likewise are not on built-in scripts (Dec 24–25).
 - **Constraints are generally soft:** the editor and New Case screen warn when a script doesn't cover
   the suggested tags (first-night info, ongoing info, evil ID, demon ID, role ID,
-  protection, night walkers). An undealable script is blocked, as are explicitly incompatible experimental combinations (e.g. Maniac with Scion).
+  protection, night walkers). An undealable script is blocked, as are explicitly incompatible experimental combinations: the Maniac cannot share a script with the Scion. It can share a script with any of the four Demon types, including scripts with several of them (#1483, #1492); only one Demon is dealt.
 - **The deal** keeps a little protection: at least two start-knowledge gifts (Archivist,
   Clerk, Surveyor, Rumormonger) and at least one identifier (Seer, Dowser, Gravedigger,
   Augur, Registrar). It retries up to 200 draws and is best effort when a script can't
@@ -596,7 +596,9 @@ Benched: **Hearthwitch** (learns how many living lane-neighbours are evil; kept 
   person to kill and another to poison, by what each would want alone. Breaking a likely Warden counts for more when the one to die claims an
   information gift, and a poison that would do nothing is ruled out. A known Veteran who hasn't been attacked comes first, poisoned and killed the same night, unless
   they're the Demon's frame with more than four alive, or promised a ward. The Demon still weighs what the kill would prove, avoids anyone it expects to survive, and now and then
-  does something unpredictable. If the bell stops a poison the plan rested on, it chooses again. Without a talk each chooses alone. Not for a Hexer, whose victim is drawn.
+  does something unpredictable. If the bell stops a poison the plan rested on, it chooses again. Without a talk each chooses alone.
+  There is no agreed plan for a Hexer (its victim is drawn), a night the Maniac hunts, a uniquely identified threatening Augur,
+  or fewer than two available good targets (#1476).
 - **Breathstealer** (experimental delayed Demon, not a Minion): visits a victim at
   night, starting on night 0. A successful visit silences them the following day and
   kills them the following night. Protection is checked on the visit; the death's trace
@@ -617,7 +619,7 @@ Benched: **Hearthwitch** (learns how many living lane-neighbours are evil; kept 
 |---|---|
 | Poisoner | Each night poisons one person: their gift fails or lies until the next night. Out at night. The Changeling and, on an experimental script, the Maniac can also be out at night. |
 | Changeling | Walks every block wearing an innocent's face. It prefers evil's Demon frame, then its Minion frame or another plausible suspect. Face-based sightings can implicate the innocent; Lookout and Monitor track the real walker. |
-| Maniac (the Brute until Dec 24, Michael; experimental: not dealt automatically; never on a script with the Scion) | While alive, hunts and kills in place of the demon, dropping two traces; the demon stays home. Registers as a minion, not the demon. |
+| Maniac (the Brute until Dec 24, Michael; experimental: not dealt automatically; never on a script with the Scion) | From night 1, while alive and not stopped by the Sexton's bell, hunts and kills in place of the Demon, dropping two traces; the Demon stays home. Registers as a Minion, not the Demon. With the Breathstealer, immediate deaths and deaths after a day of silence distinguish the hunters once the Demon type is known; with the Vindictus, hanging the Maniac hands the hunt to the Demon on the very night sightings are hidden. With the Hexer, the Maniac walks to the victim's door rather than killing by hex; the Hexer resumes its place-based kills when the Maniac hangs or the bell stops it. Townsfolk weigh the possible hunters and Demon types without knowing which is in play (#1478, #1481, #1483, #1492). |
 | Revenant | Hides a totem at a location it visits, on any day that began with no totem in play. If hanged with a totem hidden (and not poisoned), a random good yes-voter turns evil; the town is warned. `search` at the totem's location burns it (it's caked with the Revenant's home material, a lead). Found before the hanging: no curse. Found after: the turned soul is good again. Teammates often vote to let a Revenant with a totem hang. A good soul that takes the nominee for the Revenant (a reading naming the Revenant among a group with them) weighs the curse against its case while no totem has been burned that day: only moderately sure, it votes no and says why; very sure, it still votes to hang. The fear lapses at four or fewer alive, or when it takes the nominee for the Demon. A good nominator weighs the same fear, says it would name them but fears they could be the Revenant, and names its next suspect only if they clear its bar (Michael, Dec 15; replaces the Dec 6 absolute veto). |
 | Scion | If the demon is executed while five or more are alive, the Scion becomes the demon (no double kill). |
 
@@ -1123,7 +1125,10 @@ player's case; it doesn't search for theories.**
     attention. The lift halves each day as the case fades.
   - **The declaration** decides how movement is read: before one, each night alone;
     Walker, all nights as one movement connection; Hexer, each night alone plus the
-    Hexer's day connection.
+    Hexer's day connection. On a known Hexer script with a possible Maniac, the nights
+    are read together too, since the Maniac walks to its victims; on an undeclared script mixing walking and day-killing Demons,
+    each night is still weighed separately. A public silencing identifies the
+    Breathstealer, including on scripts without the Maniac (#1483, #1492).
   - **Combining:** each card once, each connection only its interaction, then one common
     shift so P(evil) sums to the evil count.
   - **Attention** (Michael, Dec 15: "loosen the perfect solver math"; #1059): a deduction

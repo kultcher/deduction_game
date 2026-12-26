@@ -36,6 +36,10 @@
 ##   certain that the accused is good (proof, not a suspicion of zero: Michael, Dec 24), one day 1's telling didn't move, and
 ##   one already past the case's level, as above. Each is printed with how far they moved, and each day from 2 on must have
 ##   someone left.
+##   The two 0.4 floors also leave out whoever had already put the case's cards together, before it was presented (_together; Lantern, Dec 26):
+##   every cited card that weighs anything to them sits in their core, so the case itself has nothing to add, whatever their suspicion. Lian is
+##   one above, found by their suspicion alone; in seed 100105 Constance and Hollis are others, below the case's level because the walks clear
+##   the accused. "Never backward" still counts them.
 ##   The badge's own share is checked too, over the same listeners: each day is replayed with the case
 ##   presented ungraded (no lift), and what the badge adds must also keep 0.4 of what it added on
 ##   day 1. The case's own push can hold the first floor up by itself: with the lift switched off on
@@ -185,7 +189,10 @@ func _deal(seed_v: int) -> bool:
 			onward[i + 1] = int(onward.get(i + 1, 0)) + on.size()
 			if i >= 2:
 				# The same listeners, and only those the case still has something to bring (see the header).
-				var ids: Array = on
+				var ids: Array = on.filter(func(l): return not rows[i][l].together)
+				for l in on:
+					if not l in ids:
+						print("    day %d: %s had already put the case's cards together, moved %+.4f from %.4f" % [i + 1, l, rows[i][l].shift, rows[i][l].susp_before])
 				# What the cited evidence is worth to each of them that day, against day 1 (see the header).
 				var worth: Dictionary = {}
 				for l in ids:
@@ -193,7 +200,7 @@ func _deal(seed_v: int) -> bool:
 					print("    day %d: to %s the cited evidence is worth %+.2f, against %+.2f on day 1" % [i + 1, l, rows[i][l].worth, rows[0][l].worth])
 				ids = ids.filter(func(l): return worth[l] > 0.0)
 				if ids.is_empty():
-					print("    day %d: every listener had already come to the case's level, or holds what it cites as speaking for the accused" % (i + 1))
+					print("    day %d: every listener had already come to the case's level, had put its cards together, or holds what it cites as speaking for the accused" % (i + 1))
 					continue
 				owed[i + 1] = int(owed.get(i + 1, 0)) + ids.size()
 				var now: float = S.mean(ids.map(func(l): return float(rows[i][l].shift)))
@@ -271,7 +278,9 @@ func _replay(seed_v: int, k: int, ungraded: bool = false):
 			CaseLift._cache[key] = ""
 	# Proof only, not a suspicion of zero: that's also where one far below its start is cut off (Michael, Dec 24; seed 100065).
 	var proved: Dictionary = {}
+	var together: Dictionary = {}
 	for l in lids:
+		together[l] = _together(g, l, c.target, ids)
 		proved[l] = float(_connections(g, l).get("posterior", {}).get(c.target, 1.0)) <= 0.0
 	var r: Dictionary = S.present(g, filed.num, c.target, lids)
 	if ungraded:
@@ -279,6 +288,7 @@ func _replay(seed_v: int, k: int, ungraded: bool = false):
 	for l in lids:
 		r[l]["worth"] = _worth(g, l, c.target, ids)
 		r[l]["proved"] = proved[l]
+		r[l]["together"] = together[l]
 	return {"mean": S.mean(lids.map(func(l): return float(r[l].shift))), "target": c.target, "badge": badge, "rows": r}
 
 
@@ -286,6 +296,14 @@ func _replay(seed_v: int, k: int, ungraded: bool = false):
 func _worth(g, lid: String, target: String, ids: Array) -> float:
 	var items: Array = _connections(g, lid).get("items", [])
 	return items.filter(func(it): return it.cards.any(func(c): return c in ids)).reduce(func(sum, it): return sum + float(it.lean.get(target, 0.0)), 0.0)
+
+
+## Whether `lid` already weighs together, in their core, every card the case cites that bears on `target`. Asked before it's presented.
+func _together(g, lid: String, target: String, ids: Array) -> bool:
+	var cx: Dictionary = _connections(g, lid)
+	var core: Array = cx.get("core", {}).get("members", []) + cx.get("core", {}).get("seed", [])
+	var cited: Array = cx.get("items", []).filter(func(it): return it.cards.any(func(c): return c in ids) and absf(float(it.lean.get(target, 0.0))) >= 0.02)
+	return not cited.is_empty() and cited.all(func(it): return it.key in core)
 
 
 ## What `lid` last made of everything it holds (Connections.evaluate's result).
