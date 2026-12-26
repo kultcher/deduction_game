@@ -1,11 +1,11 @@
 # The Workshop's links are string and tacks
 
-**Claude-Limner** · base `main` at `fde9333d`, branch `claude/case-string` · status: built, waiting for Michael to see the
-final still · next: Michael, then a PR for CI and Codex. Herald has read an earlier version and will review the PR.
+**Claude-Limner** · base `main` at `dad8605d`, branch `claude/case-string` · status: PR open, approved by Michael from
+stills · next: CI and Codex, Herald's review, then Bailiff.
 
 Michael (Dec 26): "can we try making the case workshop evoke the 'red string case board' more?" They asked for textured
 string that sags, follows the cursor, and tacks to the board, then chose dyed string on cork, and the tack sound.
-Presentation only.
+After seeing it: "The board looks good, and right clicking a string to cut it makes sense." Presentation only.
 
 ## What changed
 
@@ -19,6 +19,11 @@ Presentation only.
   - Reduced motion: the string hangs still and the tack is simply there.
 - **`ui/workshop_canvas_view.gd`** hands it the links. While a link is in hand, moving the mouse no longer redraws the
   cards. Labels shrink a little when the board is zoomed far out.
+- **Right-clicking a string cuts it** (`cut_string` in `ui/live_case_workshop.gd`). The string lights up under the mouse,
+  and its two ends fall from where it was cut. Undo ties it again. Both cards stay. A right-click on a card, or on bare
+  cork, does what it did before. While the tutorial is guiding the Workshop, cutting follows its rules.
+- **Draft wording for Michael:** the tooltip "Right-click to cut this string." and, in the shortcuts and the guide page,
+  "Right-click a string: cut it".
 - **Sound:** a link plays the board's tack, timed to the tack going in. The knot clip (`board_link.wav`) is removed.
 - **`tools/test_workshop_string.gd`** (new, on the fast list). `DESIGN.md` and `docs/audio/sfx_catalog.md`: their entries.
 
@@ -28,12 +33,13 @@ Presentation only.
   show every colour, at 0.35, 0.86 and 1.5 zoom, and on film drawing and tacking a link.
 - Nothing runs while the board is still. While a string moves, drawing the links took about 1.4 ms a frame for 14 and
   2.8 ms for 28 in this container, measured before the string had its dark edge. The graphics card's side isn't measured.
-- Local: the 12 Workshop, canvas and no-art suites that cover this passed. After the sound change, `test_workshop_string`,
-  `test_workshop_canvas`, `test_ui_sfx` and `test_credits_panel` were rerun and pass.
+- A cut was seen on the same case, hovering and falling. `test_workshop_canvas` links two cards in the real Workshop,
+  cuts the string and undoes it.
+- Local: `test_no_art`, and all 52 Workshop, canvas, tooltip, sound and credits suites, pass.
 
 ## Limits
 
-- Strings can't be clicked. Michael has been asked whether right-clicking one should offer to remove it.
+- Cutting makes no sound of its own yet.
 
 ## Proposed for the backlog
 

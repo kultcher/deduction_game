@@ -949,6 +949,7 @@ and Nov 3 (`docs/archive/legacy_retirement_plan.md`): there are no link template
 The red-string Workshop opens from the **Case Board** (`ui/live_case_workshop.gd`). Links are dyed string tacked to
 the cards on a cork board (Michael, Dec 26; `ui/workshop_string.gd`): gold supports, red contradicts, teal for the
 rest, with an arrow for the direction. The string in hand follows the cursor, and a finished link is tacked down.
+Right-clicking a string cuts it, and Undo ties it again (Michael, Dec 26).
 - **Premise:** a conclusion about a person or a piece of evidence. Supported types
   (`LiveAssessment.CONCLUSIONS`): evil, good, the Demon, not the Demon,
   suspicious, holds a Burden (any burden on the script; it replaced "is Marked" and "carries a hidden

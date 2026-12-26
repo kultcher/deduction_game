@@ -41,8 +41,12 @@ var _last := [Vector2.ZERO, Vector2.ZERO]   # the string in hand, from its tack 
 var _made := false                # it was tacked down, rather than let go
 var _falling := -1.0              # seconds since it was let go, or -1
 const FALL := 0.45
+var _strung: Array = []           # [link, its points] as last drawn, to find the one under the cursor
+var _over := ""                   # "from>to" of the string pointed at
+var _cut: Array = []              # a cut string's two ends as they fall: [tack, loose end, colour, seconds]
 var labels: Array = []            # where the canvas writes each link's words
 var _on_land := {}                # "from>to" -> what to do as its tack goes in (the sound)
+var _board                        # the board last drawn
 var _model                        # whose links are landing: another tab's board starts at rest
 
 func setup(canvas: Control) -> void:
@@ -144,6 +148,7 @@ func render() -> void:
 	RenderingServer.canvas_item_clear(over)
 	RenderingServer.canvas_item_set_draw_index(over, 100)
 	labels = []
+	_strung = []
 	if view.model == null:
 		return
 	var pins: Array = []
@@ -168,10 +173,13 @@ func render() -> void:
 				belly *= 1.0 - 0.5 * press
 		var pts := hang(e[0], e[1], belly)
 		hung.append([edge, a, b, pts])
+		_strung.append([edge, pts])
 		_shadow(pts)
 		pins.append([e[0], edge.kind, press if _let_go_end(key) == 0 else 1.0, key])
 		pins.append([e[1], edge.kind, press if _let_go_end(key) == 1 else 1.0, key])
 	for h in hung:
+		if h[0].from + ">" + h[0].to == _over:   # pointed at: a soft light along it
+			_strip(under, h[3], _width() * 2.2, Color(1.0, 0.93, 0.75, 0.5), _tacks["soft"].get_rid())
 		_string(under, h[3], dye(h[0].kind))
 	for h in hung:
 		var pts: PackedVector2Array = h[3]
@@ -191,7 +199,13 @@ func render() -> void:
 		_string(over, pts, UNDYED)
 		pins.append([from, "held", 1.0, ""])
 		pins.append([to, "held", 0.0, ""])
-	elif _falling >= 0.0:
+	for c in _cut:
+		var t: float = c[3] / FALL
+		var end: Vector2 = Vector2(c[1]).lerp(c[0] + Vector2(0, c[0].distance_to(c[1])), t * t)
+		var fade: float = 1.0 - t * t
+		_string(over, hang(c[0], end, Vector2(0, 14.0 * view.zoom)), Color(c[2], fade))
+		_tack(c[0] + Vector2(0, 26.0 * view.zoom * t * t), Color(c[2], fade), 1.0, -1.0)
+	if view.linking == "" and _falling >= 0.0:
 		var t: float = _falling / FALL
 		var end: Vector2 = Vector2(_last[1]).lerp(_last[0] + Vector2(0, _last[0].distance_to(_last[1])), t * t)
 		_string(over, hang(_last[0], end, Vector2(0, 30.0 * view.zoom)), Color(UNDYED, 1.0 - t * t))
@@ -304,10 +318,48 @@ func _ring(at: Vector2, r: float) -> PackedVector2Array:
 func _stamp(tex: Texture2D, at: Vector2, r: float, color: Color) -> void:
 	RenderingServer.canvas_item_add_texture_rect(over, Rect2(at - Vector2(r, r), Vector2(r, r) * 2.0), tex.get_rid(), false, color)
 
+# ---------------------------------------------------------------- cutting (Michael, Dec 26: "right clicking a string to cut it")
+
+## The link whose string passes under `at`, or {}. The one drawn last is on top.
+func string_at(at: Vector2) -> Dictionary:
+	var near: float = maxf(8.0, _width() * 1.6)
+	for i in range(_strung.size() - 1, -1, -1):
+		var pts: PackedVector2Array = _strung[i][1]
+		for k in range(1, pts.size()):
+			if Geometry2D.get_closest_point_to_segment(at, pts[k - 1], pts[k]).distance_to(at) <= near:
+				return _strung[i][0]
+	return {}
+
+## The string under the cursor brightens, to say it can be cut. True if that changed.
+func point_at(at) -> bool:
+	var edge: Dictionary = string_at(at) if at != null else {}
+	var key: String = "" if edge.is_empty() else edge.from + ">" + edge.to
+	if key == _over:
+		return false
+	_over = key
+	return true
+
+## The two ends of a string that's about to go drop from their tacks, from where it was cut.
+func cut(edge: Dictionary, at: Vector2) -> void:
+	_read_still()
+	_over = ""
+	if _still:
+		return
+	for s in _strung:
+		if s[0] == edge:
+			for tack_at in [s[1][0], s[1][-1]]:
+				_cut.append([tack_at, at, dye(edge.kind), 0.0])
+			set_process(true)
+			return
+
 # ---------------------------------------------------------------- motion
 
 ## The canvas says a link is being drawn, or has stopped being.
 func refresh() -> void:
+	if view.model != _board:
+		_board = view.model
+		_cut.clear()
+		_over = ""
 	if not _landing.is_empty() and _model != view.model:   # another tab, or an undo: its strings are at rest
 		_landing.clear()
 		_from.clear()
@@ -324,7 +376,7 @@ func refresh() -> void:
 			_loose = _rest()
 	if view.linking != "" and _still:
 		_loose = _rest()
-	set_process(not _landing.is_empty() or _falling >= 0.0 or (view.linking != "" and not _still))
+	set_process(not _landing.is_empty() or _falling >= 0.0 or not _cut.is_empty() or (view.linking != "" and not _still))
 
 ## The held string has some slack: it hangs lower the nearer the cursor is.
 func _rest() -> Vector2:
@@ -373,10 +425,13 @@ func _process(delta: float) -> void:
 			_landing.erase(key)
 			_from.erase(key)
 			_from.erase(key + "#end")
+	for c in _cut:
+		c[3] += delta
+	_cut = _cut.filter(func(c): return c[3] < FALL)
 	if _falling >= 0.0:
 		_falling = _falling + delta if _falling + delta < FALL else -1.0
 	render()
-	if _landing.is_empty() and _falling < 0.0 and view.linking == "":
+	if _landing.is_empty() and _cut.is_empty() and _falling < 0.0 and view.linking == "":
 		set_process(false)
 		view.queue_redraw()   # the words sit back on their strings
 

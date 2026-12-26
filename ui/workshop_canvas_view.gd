@@ -9,6 +9,7 @@ signal cards_dropped(numbers: Array)     # board cards dragged onto the Workshop
 signal removal_requested(id: String)     # a card dragged out past the left edge
 signal file_requested(id: String)        # a premise's own File button
 signal link_cancelled
+signal cut_requested(edge: Dictionary, at: Vector2)   # a string right-clicked (Michael, Dec 26)
 signal field_requested(id: String, field: String)  # a field on a card was clicked
 signal group_removal_requested(ids: Array)   # Delete with a box selection (Nov 10)
 signal background_context_requested(at: Vector2)   # a right-click (not a drag) on empty canvas
@@ -85,6 +86,9 @@ const WIDTH = 300.0
 func _init() -> void:
 	strings.setup(self)
 	add_child(strings)
+	mouse_exited.connect(func():
+		if strings.point_at(null):
+			strings.render())
 
 func _ready() -> void:
 	clip_contents = true
@@ -562,7 +566,11 @@ func _gui_input(event: InputEvent) -> void:
 			_right_from = null
 			if still:
 				panning = false
-				background_context_requested.emit(event.position)
+				var string: Dictionary = strings.string_at(event.position)
+				if string.is_empty():
+					background_context_requested.emit(event.position)
+				else:
+					cut_requested.emit(string, event.position)
 				accept_event()
 				return
 		if not event.pressed:
@@ -656,6 +664,7 @@ func _gui_input(event: InputEvent) -> void:
 			strings.refresh()
 			strings.render()   # only the string in hand moves: leave the cards as they are
 		else:
+			strings.point_at(null if panning or drag != "" or box_from != null or _card_at(event.position) != "" else event.position)
 			queue_redraw()
 	elif event is InputEventKey and event.pressed and event.keycode == KEY_ESCAPE and (linking != "" or not group.is_empty() or box_from != null):
 		# Something to cancel: cancel it and keep the key. With nothing to cancel, Esc goes on
@@ -673,6 +682,13 @@ func _gui_input(event: InputEvent) -> void:
 		group_removal_requested.emit(ids_g)
 		accept_event()
 		queue_redraw()
+
+func _card_at(at: Vector2) -> String:
+	var top: String = ""
+	for id in hit:
+		if hit[id].has_point(at):
+			top = id
+	return top
 
 ## The middle of the canvas, where fits and centring aim.
 func view_centre() -> Vector2:
@@ -743,6 +759,8 @@ func _get_tooltip(at: Vector2) -> String:
 			if not traces.is_empty():
 				_tip_chain = id
 				return "\n".join(PackedStringArray(traces.map(func(tr): return CardLayout.chain_trace_text(self, tr))))
+	if top == "" and not strings.string_at(at).is_empty():
+		return TermDefs.TIPS.cut_string
 	return EvidenceContext.EXPLANATION if context else ""
 
 ## A Trace Chain's tooltip lists every trace it bundles, each with its artwork.

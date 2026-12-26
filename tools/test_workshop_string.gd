@@ -90,6 +90,28 @@ func _run() -> void:
 	_check(strings._falling >= 0.0 and strings.is_processing(), "let go, it falls away")
 	strings._process(WorkshopString.FALL + 0.01)
 	_check(strings._falling < 0.0 and not strings.is_processing(), "and then the board is still")
+	# Cutting: the string under the cursor is found, brightens, and falls in two.
+	var cutting: Dictionary = other.links[0]
+	var line: PackedVector2Array = strings._strung.filter(func(s): return s[0] == cutting)[0][1]
+	var spot: Vector2 = line[line.size() / 2]
+	_check(strings.string_at(spot + Vector2(3, 0)) == cutting and strings.string_at(Vector2(-400, -400)).is_empty(), "the string under the cursor, and none away from them")
+	_check(strings.point_at(spot) and not strings.point_at(spot) and strings._over != "", "it brightens when it's pointed at")
+	var asked := []
+	view.cut_requested.connect(func(e, _at): asked.append(e))
+	view.background_context_requested.connect(func(_at): asked.append("menu"))
+	for at in [spot, Vector2(3, 3)]:
+		view._card_at(at)
+		for down in [true, false]:
+			var press := InputEventMouseButton.new()
+			press.button_index = MOUSE_BUTTON_RIGHT
+			press.pressed = down
+			press.position = at
+			view._gui_input(press)
+	_check(asked == [cutting, "menu"], "a right-click on a string asks to cut it; on bare cork it's still the menu (%s)" % str(asked.size()))
+	strings.cut(cutting, spot)
+	_check(strings._cut.size() == 2 and strings.is_processing(), "its two ends fall")
+	strings._process(WorkshopString.FALL + 0.01)
+	_check(strings._cut.is_empty() and not strings.is_processing(), "and then the board is still")
 	GameSettings.set_reduced_motion(true)
 	_landed = 0
 	strings.tack(other.links[0].from, other.links[0].to, func(): _landed += 1)
