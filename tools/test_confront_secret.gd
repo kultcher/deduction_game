@@ -120,7 +120,7 @@ func _init() -> void:
 	var none_ok := true
 	for d in range(2, 8):
 		w.day = d
-		none_ok = none_ok and Confront.sighting(w, plain, 1, plain.home_block, reader.name).is_empty()
+		none_ok = none_ok and Confront.sighting(w, plain, 1, plain.home_block, reader.name, reader.id).is_empty()
 	check(none_ok, "no Changeling or Confessor on the script: keeps \"the witness is lying\"")
 	w.case_script.minions = mins + (["changeling"] if not ("changeling" in mins) else [])
 	var guesses := 0
@@ -128,7 +128,7 @@ func _init() -> void:
 	for d in range(2, 22):
 		w.day = d
 		plain.dialogue_memory.erase("face_blamed")  # a fresh soul each time: once given, an answer stands (Michael, Dec 22)
-		var g: Dictionary = Confront.sighting(w, plain, 1, plain.home_block, reader.name)
+		var g: Dictionary = Confront.sighting(w, plain, 1, plain.home_block, reader.name, reader.id)
 		if not g.is_empty():
 			guesses += 1
 			all_face = all_face and (_say(g).contains("face") or _say(g).contains("likeness"))   # Constance says "likeness"

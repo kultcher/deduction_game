@@ -22,7 +22,8 @@ option, and choosing to narrow things down is a risk for a reward (Michael, Dec 
 - **One judgement counts once:** several Lying calls on one person (Michael, Dec 25), one gift called Delusional, one Burden's holder. It's right only if all of them are.
 - **No extra cost for waffling.**
 - **Several cases about one person** (Michael, Dec 26: "Keep the rest"). A new case takes over only the picks it repeats: each pick counts once, however many cases tell it.
-  The earlier case keeps what its other picks earned or cost, fading as usual. So does one that shares no picks with it. Together they never push past the top. A revision still
+  The earlier case keeps what its other picks earned or cost, fading as usual. So does one that shares no picks with it. Their bonuses together never push past the top, and the costs come off after that, by one full push at most. So a wrong pick
+  always costs something, however much other cases have earned (Michael, Dec 26). A revision still
   replaces its old version completely.
 - **No ground is undone twice.** Each case's cost is limited to the ground that case won with that listener. A repeated pick stays with the first case that told it, and if that
   one is taken back, what's left of its ground goes with its wrong picks to the cases that still tell them.
@@ -60,8 +61,11 @@ only as much as the second case moved people by itself, while the right ones pay
 - **At the meeting,** the second case needs a card that's new to the claim, or its picks are worth nothing. This spares everyone who heard the first.
 - **In private,** it needs no new card, and spares the one listener who was shown the blank case.
 
-It takes deliberate effort, so it's left alone for now. Seneschal agreed to that for the private kind (Dec 26). The meeting kind came up later and is with Michael. Showing people the
-case itself first, or revising the blank one, spares nothing.
+It takes deliberate effort, so it's left alone (Seneschal's call, Dec 26; Michael has been told and hasn't ruled on it). Showing people the case itself first, or revising the blank one,
+spares nothing.
+
+A second, smaller one: two cases tell the same wrong pick, only the first won any ground, and the first is revised to drop the pick. The second then costs nothing for it. That
+follows from the rules: the ground still belongs to the revision, and a wrong pick undoes only what its own case won.
 
 ## Picks it can't judge
 

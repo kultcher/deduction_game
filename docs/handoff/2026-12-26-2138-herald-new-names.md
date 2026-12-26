@@ -24,3 +24,16 @@ and `workshop/` a player could see. On Dec 26, `claude/beadle-coroner` and `clau
 
 **Checked:** all 74 suites that name a renamed person or cover the changed screens, on fde9333db. After merging main: `test_old_names`, `test_dialogue_voices` and
 `test_registrar_claims`. The map, block view, profile, meeting and case board were looked at on screen. The night and hanging screens weren't.
+
+## One thing that isn't wording (Bailiff, from CI on b25c0454)
+
+Three draws in `sim/confront.gd` were seeded with the reader's or witness's shown name, so renaming someone could change which answer a person
+gave: call the reader a liar, blame a stolen face, or how they own the Mark. They're seeded by id now.
+- The odds are the same, but a given case may draw a different answer from before, once. Any later renaming changes none of them.
+- `Confront.sighting` takes the witness's id as well as their name.
+- `test_caught_lying` settles the listener's answer for the night first, so it tests the rebuttal whichever excuse is drawn. `test_podium_reading`
+  checks all four of evil's answers over 20 days, where it used to check whichever one came up.
+- Which of several wordings of the same line someone uses still depends on the names in it (`Dialogue`), so that can change too.
+
+**Checked, with main dad8605d merged:** golden is identical to `baseline_f261ae6` on all five seeds. The 22 suites that mention `confront.gd` or
+`mind_press.gd` pass, most of them run just before that merge.
