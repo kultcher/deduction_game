@@ -668,7 +668,8 @@ not NPC memory of the answer as a fact.
     that change hands when someone hangs point at them, and another of the Maniac's clears them of it. That's public, so it counts once
     (`Maniac.hanged_odds`). A believed bell gives its night back to the Demon, which can clear them or restore the case. Nobody is credited with a quiet
     night that only the change of hands made.
-  - It goes only with the ordinary Demon or the Breathstealer so far (`READY_DEMONS`), one to a script (`ScriptDef.JINXES`, `maniac_crowded`).
+  - Beside a Vindictus, the night the Maniac hangs is dark and the killing changes hands on it, so "nobody was seen" fits.
+  - It goes only with the ordinary Demon, the Breathstealer or the Vindictus so far (`READY_DEMONS`), one to a script (`ScriptDef.JINXES`, `maniac_crowded`).
 - **A Wakeman's reading** (experimental; Michael, Dec 24; `workshop/watch_reports.gd`) is a Night Watch list about one person. "Was there"
   weighs on them as a list naming them, "wasn't" as one leaving them out, and neither says anything of others. "Wasn't there" is
   never told of a stolen face, so a Changeling doesn't soften it. An evil Wakeman's word is contested as any sighting is.
@@ -820,6 +821,8 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
 
 ## Change log
 
+- **2026-12-26 (the Maniac beside the Vindictus, experimental; Michael, Dec 24):** No script could pair them. → The two are weighed together: a night was dark if whoever hanged
+  that day was a Minion, whichever Minion had been hunting. No new reasoning was needed. `test_maniac_judge`.
 - **2026-12-25 (the Maniac beside the Breathstealer, experimental; Michael, Dec 24):** The judge couldn't weigh the two together, so no script could hold both. → A
   victim who woke silenced was the Demon's and one who didn't was the Maniac's, so killings that change hands when someone hangs point at them. That's a public fact,
   counted once. Still one Demon to a script. `test_maniac_judge`.

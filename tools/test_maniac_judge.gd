@@ -7,6 +7,7 @@
 ##   - an honest Veteran attacked by the Maniac isn't a liar, but may be mistaken for one who saw the Demon;
 ##   - a Gravedigger who names the hanged Minion's part settles who it was;
 ##   - beside a Breathstealer, silences show whose each killing was, once for the whole town;
+##   - beside a Vindictus, the night the Maniac hangs is dark and the killing changes hands on it;
 ##   - scripts without one, or with a Demon the judge isn't ready for, are weighed as before.
 ## The view is a real listener's in a real town with the Maniac on its script. Deaths, hangings and what's said of those nights
 ## are set on top, so each is there alone. The third trace is Michael's rule for its scenes, which the town doesn't leave yet.
@@ -155,6 +156,7 @@ func _run() -> void:
 	_spared()
 	_words()
 	_breathstealer()
+	_vindictus()
 	_others()
 
 
@@ -460,12 +462,43 @@ func _breathstealer() -> void:
 	check(s.check(7).errors == ["The Maniac can't share a script with more than one Demon (the townsfolk can't yet reason about them together)."] and ScriptBuilder.jinxed("maniac", ["demon", "breathstealer"]) and ScriptBuilder.jinxed("breathstealer", ["maniac", "demon"]) and not ScriptBuilder.jinxed("breathstealer", ["maniac"]), "but not with a second Demon (%s)" % [s.check(7).errors])
 
 
+## Beside a Vindictus, hanging the Maniac does two things that night: the killing changes hands, and nobody can be seen. Whether it was dark goes by
+## whether the hanged soul was a Minion, whichever Minion hunted, so the two are weighed together without getting in each other's way.
+func _vindictus() -> void:
+	var on := func(demons: Array) -> Dictionary: return _with([[victim, 1], [teller, 2]], [[a, 2]], ["maniac", "poisoner", "revenant"], demons)
+	var dark: Dictionary = on.call(["vindictus"])
+	var plain: Dictionary = on.call(["demon"])
+	check(Maniac.possible(dark) and LiveActivity.factors(dark, [_saw("s1", 1, a, _home(victim))], {})[0].has("maniac"), "a Maniac is weighed beside a Vindictus")
+	var before: Array = [_saw("s1", 1, a, _home(victim)), _kept_home(1, b)]
+	# The player watched the second victim's block the night a hanged, and saw nobody.
+	var nobody: Dictionary = _card("watch", 2, {"kind": "coverage", "source": "player", "block": _home(teller), "excluded": []})
+	var at: int = _town(b, a)
+	var unseen_dark: float = _scores(dark, before + [nobody])[at]
+	var unseen_plain: float = _scores(plain, before + [nobody])[at]
+	print("  a the Maniac and b the Demon, nobody seen at the new victim's the night a hanged: %.3f beside a Vindictus, %.3f beside an ordinary Demon" % [unseen_dark, unseen_plain])
+	check(unseen_dark > 2.0 * unseen_plain, "nobody seen on the night the killing changes hands fits a hanged Maniac beside a Vindictus")
+	# Seen there after all, by the player's own eyes: it wasn't dark, so a was no Minion, let alone the Maniac.
+	var walked: Dictionary = _saw("s2", 2, b, _home(teller))
+	check(_scores(dark, before + [walked])[at] < 0.05 * _scores(plain, before + [walked])[at], "and somebody seen that night doesn't")
+	# The nights after are ordinary ones, with the Demon hunting.
+	var later := func(demons: Array) -> Dictionary: return _with([[victim, 1], [me, 3]], [[a, 2]], ["maniac", "poisoner", "revenant"], demons)
+	var cards: Array = before + [_saw("s3", 3, b, _home(me))]
+	check(is_equal_approx(_scores(later.call(["vindictus"]), cards)[at], _scores(later.call(["demon"]), cards)[at]), "the nights before and after are read as beside an ordinary Demon")
+	# Someone good hanged, not Marked: no dark, and the Maniac hunts on.
+	var good: int = _town(b, me)
+	check(is_equal_approx(_scores(dark, before + [walked])[good], _scores(plain, before + [walked])[good]), "nor does it change a town where the one hanged was good")
+	var s = ScriptDef.default_script()
+	s.minions = ["maniac", "poisoner", "revenant", "changeling"]
+	s.demons = ["vindictus"]
+	check(s.check(7).errors.is_empty(), "a script may pair the two now")
+
+
 func _others() -> void:
 	var cards: Array = [_saw("s1", 1, a, _home(victim)), _trace("t1", 1, 0, 2, a)]
-	for demons in [["vindictus"], ["daykiller"], ["demon", "vindictus"], ["demon", "breathstealer"]]:
+	for demons in [["daykiller"], ["demon", "vindictus"], ["demon", "breathstealer"]]:
 		var v: Dictionary = _with([[victim, 1]], [], ["maniac", "poisoner"], demons)
 		check(not Maniac.possible(v) and not LiveActivity.factors(v, cards, {})[0].has("maniac"), "not weighed with %s: the judge isn't ready" % " and ".join(demons))
 	check(not LiveActivity.factors(_with([[victim, 1]], [], ["poisoner", "scion"]), cards, {})[0].has("maniac"), "nor on a script without one")
 	check(not LiveActivity.factors(_with([[victim, 1]], [], []), cards, {})[0].has("maniac"), "nor where the script isn't known")
-	for d in ["vindictus", "daykiller"]:
+	for d in ["daykiller"]:
 		check(ScriptDef.JINXES.any(func(j): return j.roles == ["maniac", d]), "and no script can pair it with the %s" % d)
