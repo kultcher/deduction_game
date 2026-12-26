@@ -1220,6 +1220,21 @@ class Questions:
 	const ANSWER_DISCLOSURE_OPENNESS = 0.15
 
 
+# ---------------------------------------------------------------- 7c. The player's card picks (game/card_picks.gd)
+class CardPicks:
+	## How a case is heard when the player's picks on its cards are right (game/card_picks.gd; docs/design/card_choices.md; Michael,
+	## Dec 24 and 25). The most the picks push each listener's acting suspicion of the case's subject, in log-odds at full credibility,
+	## the same for "X is evil" and "X is good". It fades as an answer to an NPC's question does.
+	const PUSH = 0.5
+	## The score that earns the full push: about three good picks. Below it the push grows evenly from nothing.
+	const FULL_SCORE = 1.0
+	## How much of that a case with wrong picks loses, against what right ones would gain it (Michael, Dec 25: as much, but only as far as
+	## undoing what the case did; a blank answer is free).
+	const MISS_SHARE = 1.0
+	## A pick counts only if it makes the case's claim at least this many times as likely.
+	const RELEVANT_ODDS = 1.5
+
+
 class TakingStock:
 	## How an NPC reads someone the town hanged, from its acting suspicion of them (sim/taking_stock.gd;
 	## Michael, Dec 17): at SURE_EVIL or more "one of them, I'm near certain"; at EVIL "I think one of

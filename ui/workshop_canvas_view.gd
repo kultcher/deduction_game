@@ -964,7 +964,7 @@ func _draw_evidence(id: String, rect: Rect2) -> void:
 		draw_string(font, chip.position + Vector2(7, 15) * zoom, time_text, HORIZONTAL_ALIGNMENT_LEFT, -1, _fs(12), ink)
 	var note: String = str(card.get("support_note", ""))
 	var gift: String = CardLayout.gift_note(card)
-	var said: String = card.get("text", "") + ("\n" + gift if gift != "" else "")
+	var said: String = card.get("text", "") + ("\n" + gift if gift != "" else "") + ("\n" + lay.risk if lay.risk != "" else "")
 	tips.append({"rect": head, "text": said + ("\n" + note if note != "" else "")})
 	if CardLayout.unsupported(self, card):
 		var bad = Rect2(rect.position + Vector2(0, 40) * zoom, Vector2(rect.size.x, 4) * zoom)

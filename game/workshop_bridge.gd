@@ -212,6 +212,8 @@ static func _listener(input: Dictionary, n, now: Dictionary, w = null) -> void:
 	# docs/design/npc_questions.md). Absent when the player has said nothing to it.
 	if not n.player_words.is_empty():
 		input.listener.connections["words"] = n.player_words.duplicate(true)
+	if not n.case_merit.is_empty():
+		input.listener.connections["words"] = preload("res://game/card_picks.gd").with_words(n, n.player_words, int(now.get("day", -1)))
 	input.listener["disowned_reports"] = []
 	for key in n.history:
 		if str(key).ends_with(":3"):
