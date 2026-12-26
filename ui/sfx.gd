@@ -14,7 +14,7 @@
 ##   pin       new evidence lands on the board (a card set down, then a tack)
 ##   pickup / drop  a card dragged off the board, and let go (unless it went into the Workshop)
 ##   workshop  a card put into the Workshop (a paper slide Michael cut from Old_book)
-##   link      two Workshop cards linked (a knot tied, boosted: Michael, "very quiet")
+##   link      two Workshop cards linked: the board's tack, in place of a knot tied (Michael, Dec 26)
 ##   file      a case filed (the wax seal pressed)
 ## And the phase bells (catalog §5; Michael, Dec 19), played as their headline appears:
 ##   dawn      "Day N Dawns": a distant rooster, a pause, then one stroke of the church bell
@@ -69,7 +69,7 @@ const STREAMS := {
 	"pickup": "res://assets/audio/sfx/board_pickup.wav",
 	"drop": "res://assets/audio/sfx/board_drop.wav",
 	"workshop": "res://assets/audio/sfx/board_workshop.wav",
-	"link": "res://assets/audio/sfx/board_link.wav",
+	"link": "res://assets/audio/sfx/board_pin.wav",
 	"file": "res://assets/audio/sfx/board_file.wav",
 	"dawn": "res://assets/audio/sfx/phase_dawn.ogg",
 	"meeting": "res://assets/audio/sfx/phase_meeting.ogg",

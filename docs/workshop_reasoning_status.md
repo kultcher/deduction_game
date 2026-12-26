@@ -31,7 +31,7 @@ The Psychologist pair (section 3): 12 December 2026, against `c3da8175`. The Cha
 at the podium (card answers): 24 December 2026, against `c4da6c94`. Card picks scored against the truth (section 3; section 2, memory): 26 December 2026, against `main` at `202333c9`. What evil has been told in private, and who it takes for
 the Augur (section 2): 24 December 2026, against `936b23b7`. The Diviner (sections 3 and 4): 24 December 2026, against
 `92f47a5a` with #1401. Knowing the Changeling was dead (section 4): 24 December
-2026, against `1a3bdd82` with #1413. The Maniac's traces (section 3): 25 December 2026, against `a31a61ef`. A neighbour who noticed
+2026, against `1a3bdd82` with #1413. Which roles are possible (section 4): 26 December 2026, against `71eb17c4`. The Maniac's traces (section 3): 25 December 2026, against `a31a61ef`. A neighbour who noticed
 you stay in (section 2): 25 December 2026, against `6b3a5ca2`.
 
 ## Keeping this current
@@ -560,7 +560,8 @@ not NPC memory of the answer as a fact.
 ### Assumed or background
 
 - The script and setup: town size, evil count, possible gifts and burdens, alignment
-  epochs, and whether role or identity worlds are needed for the judgement.
+  epochs, and whether role or identity worlds are needed for the judgement. A ready role counts as possible on any script, and an experimental one only where the script lists it
+  (`WorkshopBridge.possible_roles`). Since Dec 26 that takes in the Confessor and the Augur, so neither is weighed on The Usual Sinners.
 - The public record: deaths, executions, silencings, Martyr substitutions, Demon victims,
   announced ward attacks, and other public events in the timeline.
 - The listener's own alignment, gift, readings, outings, and proven knowledge. A Martyr
@@ -836,6 +837,8 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
 
 ## Change log
 
+- **2026-12-26 (the Confessor and Augur are experimental; Michael, Dec 26; #1506):** The judge kept both possible in every game. → Only where the script lists them, as for any
+  experimental role. Neither could be dealt or bluffed off the script before, so golden doesn't move.
 - **2026-12-26 (a wrong card pick always costs something; Michael, Dec 26):** Cases about one person were added up and then capped, so two that had earned the full bonus hid a third's
   wrong pick. → The bonuses are capped first and the costs come off after. `test_card_picks_kept`.
 - **2026-12-26 (several cases about one person, and private showings; Michael, Dec 26, and the stand-in review of #1493):** A new case that repeated one pick took over all an

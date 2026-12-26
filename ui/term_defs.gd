@@ -135,6 +135,7 @@ const CONTROLS = [
 const WORKSHOP_SHORTCUTS = [
 	["Double-click a card in your case", "open the tool it came from, or start a link"],
 	["Right-click a card", "see everything you can do with it"],
+	["Right-click a string", "cut it"],   # DRAFT for Michael, who asked for it (Dec 26)
 	["Drag a card out to the left", "take it out of the Workshop"],
 	["Shift + drag", "select several cards; drag one to move them all"],
 	["Delete", "take out the cards you’ve selected"],
@@ -247,6 +248,7 @@ const TIPS = {
 	"workshop_shortcuts": "Mouse and key shortcuts for the Workshop.",   # approved by Michael, Dec 23
 	"assumed_away": "Put this away. Its tab opens it again.",   # approved by Michael, Dec 23
 	"card_link": "Link this card to another: click here, then on the card it bears on.",
+	"cut_string": "Right-click to cut this string.",   # DRAFT for Michael (Dec 26)
 	"unmerge": "Split this back into its two cards.",
 	"doubt_report": "Doubt the report, rather than the reading it contradicts.",
 	"why_not_mistaken": "Nothing in this script could have fooled this reading.",
