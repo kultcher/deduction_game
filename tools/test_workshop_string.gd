@@ -56,7 +56,7 @@ func _run() -> void:
 		_check(strings._landing.has(key) and strings._let_go_end(key) == pair[2], "the end let go of is the one that flies home")
 		_check(strings.is_processing() and _landed == 0, "the sound waits for the tack")
 		strings._process(WorkshopString.DROP + 0.01)
-		_check(_landed == 1, "and comes as it goes in")
+		_check(_landed == 1, "and has started by the time it's in")
 		strings._process(WorkshopString.SETTLE + 0.01)
 		_check(_landed == 1 and not strings.is_processing(), "once, and then the board is still")
 	# Two in quick succession each have their own.

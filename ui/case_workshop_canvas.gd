@@ -55,7 +55,7 @@ func _select_card(id: String) -> void:
 		canvas.linking = ""
 		var error: String = board.connect_cards(from, id)
 		if error == "":
-			canvas.strings.tack(from, id, func(): Sfx.cue(self, "link"))   # the string tied, as its tack goes in (sfx catalog §3; Michael, Dec 19)
+			canvas.strings.tack(from, id, func(): Sfx.cue(self, "link"))   # the tack going in (sfx catalog §3; Michael, Dec 26)
 		else:
 			Sfx.cue(self, "refuse")
 		_session_changed()

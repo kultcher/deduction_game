@@ -21,6 +21,7 @@ const SLIDE := 0.30                # how far along the card's edge a tack may go
 const STEP := 26.0                # screen px of string to one stamp of the twine picture
 const SETTLE := 0.75              # seconds from the tack landing until the string is still
 const DROP := 0.13                # seconds for the tack to be pressed in
+const LEAD := 0.10                # the tack's sound strikes this long after it starts, so it starts early
 
 static var _twine: ImageTexture
 static var _fine: ImageTexture    # the same, plainer, for a board that's zoomed out
@@ -331,7 +332,7 @@ func _rest() -> Vector2:
 	return Vector2(0, (16.0 + 62.0 * exp(-gap / (300.0 * view.zoom))) * view.zoom + gap * 0.07)
 
 ## The link just made between two cards, let go at the cursor: its tack flies home and the string settles.
-## `on_land` is called as the tack goes in, or at once when there's nothing to wait for.
+## `on_land` starts the sound, so that it strikes as the tack goes in; it's called at once when there's nothing to wait for.
 func tack(first: String, second: String, on_land := Callable()) -> void:
 	_read_still()
 	_made = true
@@ -364,7 +365,7 @@ func _process(delta: float) -> void:
 	for key in _landing.keys():
 		var before: float = _landing[key]
 		_landing[key] = before + delta
-		if before < DROP and _landing[key] >= DROP:
+		if before < DROP - LEAD and _landing[key] >= DROP - LEAD:
 			if _on_land.get(key, Callable()).is_valid():
 				_on_land[key].call()
 			_on_land.erase(key)
