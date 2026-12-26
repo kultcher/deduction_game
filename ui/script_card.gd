@@ -3,6 +3,7 @@
 ##   card.setup("Dynamic", "…", Color("2fb39c"), true)
 ##   card.pressed.connect(…)     # a click, Enter or Space
 ##   card.enabled = false        # (setup's last argument) a script still to come: a dashed outline, no lift, no light, and it can't be picked
+##   card.badge = "Recommended"  # a small ribbon over the top edge; "" for none (Michael, Dec 26)
 ##   card.art = texture          # optional; without it the card draws its own ornament, so no picture is needed
 ## Leave ROOM clear round each card for the lift; the light fades out past that, over whatever is there.
 extends Button
@@ -31,6 +32,10 @@ var art: Texture2D:
 	set(v):
 		art = v
 		queue_redraw()
+var badge := "":
+	set(v):
+		badge = v
+		_lay_out()
 var enabled := true:
 	set(v):
 		enabled = v
@@ -43,6 +48,8 @@ var enabled := true:
 var _lift
 var _name: Label
 var _words: Label
+var _ribbon: Control
+var _ribbon_words: Label
 
 func setup(card_title: String, card_description: String, light: Color, ready_to_play: bool = true) -> void:
 	name = "Card_" + card_title.replace(" ", "")
@@ -58,6 +65,12 @@ func _init() -> void:
 	_name = _label(UITheme.headline_font())
 	_words = _label(UITheme.serif())
 	_words.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_ribbon = Control.new()
+	_ribbon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_ribbon.draw.connect(_draw_ribbon)
+	add_child(_ribbon)
+	_ribbon_words = _label(UITheme.plaque_font())   # after it, so the words lie on the ribbon
+	_ribbon_words.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_lift = LiftCard.attach(self, glow)
 	resized.connect(_lay_out)
 	ready.connect(_lay_out)   # a size given before it joins the tree sends no "resized"
@@ -107,7 +120,42 @@ func _lay_out() -> void:
 		ws -= 1
 	_words.add_theme_font_size_override("font_size", ws)
 	_words.size = room
+	_lay_out_ribbon()
 	queue_redraw()
+
+## The ribbon sits across the middle of the top edge, half on the card, so it's clear of the name and the ornament.
+func _lay_out_ribbon() -> void:
+	_ribbon.visible = badge != ""
+	_ribbon_words.visible = badge != ""
+	_ribbon_words.text = badge
+	var fs: int = clampi(roundi(size.x * 0.056), 12, 18)
+	_ribbon_words.add_theme_font_size_override("font_size", fs)
+	_ribbon_words.add_theme_color_override("font_color", UITheme.color("ink"))
+	var wide: float = _ribbon_words.get_theme_font("font").get_string_size(badge, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x + fs * 2.6
+	var tall: float = fs * 1.75
+	_ribbon.position = Vector2((size.x - wide) / 2.0, -tall * 0.52)
+	_ribbon.size = Vector2(wide, tall)
+	_ribbon_words.position = _ribbon.position
+	_ribbon_words.size = _ribbon.size
+	_ribbon.queue_redraw()
+
+## A paper ribbon with folded, notched ends.
+func _draw_ribbon() -> void:
+	var z: Vector2 = _ribbon.size
+	var paper: Color = UITheme.color("accent")
+	var tail: float = z.y * 0.62
+	var drop: float = z.y * 0.20
+	for s in [-1.0, 1.0]:
+		var edge: float = 0.0 if s < 0.0 else z.x
+		var inner: float = edge - s * tail * 0.35
+		var outer: float = edge + s * tail
+		# The end, a step lower and darker, then the fold it turns behind.
+		_ribbon.draw_colored_polygon(PackedVector2Array([Vector2(inner, drop), Vector2(outer, drop), Vector2(outer - s * tail * 0.45, drop + z.y / 2.0),
+			Vector2(outer, drop + z.y), Vector2(inner, drop + z.y)]), paper.darkened(0.34))
+		_ribbon.draw_colored_polygon(PackedVector2Array([Vector2(inner, z.y), Vector2(edge, z.y), Vector2(inner, z.y + drop)]), paper.darkened(0.62))
+	_ribbon.draw_rect(Rect2(Vector2.ZERO, z), paper)
+	_ribbon.draw_rect(Rect2(Vector2(0, 1.5), Vector2(z.x, 1.0)), Color(1, 1, 1, 0.35))
+	_ribbon.draw_rect(Rect2(Vector2(0, z.y - 2.5), Vector2(z.x, 1.0)), Color(0.3, 0.18, 0.05, 0.35))
 
 ## How tall the words stand at a size, with the gaps between their lines.
 func _tall(face: Font, ws: int, wide: float) -> float:
