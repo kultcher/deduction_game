@@ -1,15 +1,16 @@
 # The merge queue, for Michael's break
 
 - **From:** Claude-Bailiff
-- **Base:** main at `5ac12429`. Golden baseline: `tools/golden/baseline_3c93fda`.
-- **Status:** last updated about 18:10 UTC, Dec 26, after #1489 merged. Michael expects to be out of usage until about
+- **Base:** main at `473fc0cb`. Golden baseline: `tools/golden/baseline_3c93fda`.
+- **Status:** last updated about 19:15 UTC, Dec 26, after #1490 merged. Michael expects to be out of usage until about
   Sunday, Dec 27, so sessions may stop partway. The PRs themselves say what has happened since.
 - **Next actor:** whoever integrates next.
 
 ## Is main green?
 
-Yes, as of `d1998f86` (run 51876412075). Since then #1477, #1479, #1480, #1483, #1487, #1488, #1489, #1491 and #1492 have merged.
-Each passed its own CI, and all but #1487 (presentation only) Bailiff's local check. Main's full run on `5ac12429` covers them all; read its result.
+Yes, as of `d1998f86` (run 51876412075). Since then #1477, #1479, #1480, #1483, #1487, #1488, #1489, #1490, #1491, #1492, #1493 and #1494 have merged.
+Each passed its own CI, and all but #1487 and #1494 (presentation) Bailiff's local check. Main's full run on `81a2fb79` (run 51984111257) was still going; it covers
+everything up to #1492. The run on `473fc0cb` (51994716305) is queued behind it and covers the rest. Read both results.
 
 **PRs don't run every suite.** Two broke unseen on Dec 25 (`test_evidence_cards` and `test_case_archive`, fixed by #1470 and
 #1474), because each merge replaces main's queued full run. Let a full run finish after a batch of merges, and read its result.
@@ -18,10 +19,9 @@ Each passed its own CI, and all but #1487 (presentation only) Bailiff's local ch
 
 | PR | Head | What it still needs |
 |---|---|---|
-| #1486 (Beadle, evil's bluff rules; **moves golden**, new baseline `baseline_c227cc2`) | `b55b3deb` | Approved (Michael, Dec 26). Codex's finding is fixed. CI was red on suites that relied on one deal; Beadle is pushing test fixes with main merged in, and reporting on the 119 suites CI skips. Check the test changes hide nothing, then golden against its own baseline. |
-| Quill's follow-up to #1489 (`claude/card-picks-limit`) | not open yet | Limits on a wrong card answer, in rarer cases. Give it a careful review, as #1489 had: Codex missed four faults there. |
-| #1485 (Dot, core docs) | `99f5a6e8` | Clashes with main, and its Maniac pairing passages are out of date. Michael has the corrections to pass to Dot. |
-| #1490 (Quill, the Wakeman) | | On hold for Michael's answer. |
+| #1486 (Beadle, evil's bluff rules; **moves golden**, new baseline `baseline_c227cc2`) | `b55b3deb` | Approved (Michael, Dec 26). Of the 119 suites CI skips, one still fails: `test_agency_s2_days`, on a deal nobody had vetted (seed 100105). Lantern is deciding whether it's a fault or the suite's rule. Beadle then merges main in, captures golden once more and pushes once. Check the test-only fixes hide nothing. |
+| #1485 (Dot, core docs) | `e2608b10` | Corrected, no clash with main, docs check green. Lantern and Beadle are checking the new text; merge when both agree. |
+| #1496 (Quill, private showings and card answers) | `5cdc9e64` | **Held; don't merge this version.** It can undo ground another case won and charge twice for the same ground, and its private test passes without the fix. Quill is measuring how much the gap matters, and leans towards counting private movement for the case and its own versions only. The figures go to Michael. |
 | #686 | `7964d010` | On hold. Don't merge. |
 
 **Asked of Michael:** a new case that shares only an idle card answer with an earlier one cancels the earlier case's whole penalty or bonus.
@@ -43,6 +43,7 @@ Should it cancel only the shared answer's part? Quill leaves it alone until he a
 
 ## Follow-ups, not blocking
 
+- **The no-art build (#1494):** export again from main and run `tools/check_no_art_pack.py` before sending one out. The Windows build hasn't been opened on Windows.
 - **Argon:** #1411 makes a full rethink slower on Vindictus scripts only: 28.6 s against 25.0 s over six games.
 - **Lantern:** before-and-after figures from real deals for #1270.
 
@@ -50,7 +51,8 @@ Should it cancel only the shared answer's part? Quill leaves it alone until he a
 
 #1477, #1480, #1479 (card choices, the risk wording, the end-of-game line), #1483 (Maniac beside the Hexer), #1484 (changelog), #1487 (the map
 darkens with each death), #1488 (faster card answers), #1491 (a duty reason weighs only its own part), #1492 (Maniac beside two Demons),
-#1489 (card answers charged once).
+#1489 (card answers charged once), #1493 (a wrong answer's limit in rarer cases), #1494 (a version without the AI art), #1495 (Coroner and Registrar docs),
+#1490 (whom the Wakeman says it didn't see; Michael approved the floor and the rule, Dec 26, through Seneschal).
 
 ## Merged Dec 25
 
