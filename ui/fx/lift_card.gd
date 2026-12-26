@@ -47,6 +47,11 @@ var level := 0.0                  # 0 on the table, 1 fully up
 var _want := 0.0
 var _lean := 0.0
 var _hovered := false
+var allowed := true:               # off: it stays down, unlit
+	set(v):
+		allowed = v
+		if not v:
+			drop()
 var _still := false
 
 static func attach(to: Control, light: Color) -> Control:
@@ -78,6 +83,8 @@ func is_up() -> bool:
 
 ## Straight back to the table, as when its screen closes.
 func drop() -> void:
+	if card == null:
+		return
 	_hovered = false
 	_want = 0.0
 	level = 0.0
@@ -86,7 +93,7 @@ func drop() -> void:
 
 func _update() -> void:
 	_still = preload("res://ui/game_settings.gd").reduced_motion()
-	_want = 1.0 if _hovered or card.has_focus() else 0.0
+	_want = 1.0 if allowed and (_hovered or card.has_focus()) else 0.0
 	if _still:
 		level = _want
 		_pose()

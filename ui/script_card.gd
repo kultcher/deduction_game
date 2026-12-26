@@ -1,36 +1,157 @@
-## One script on Script Select, as a large card (Michael, Dec 26): its name and a line or two about it. A Button, so the mouse and the keyboard both
-## work; ui/fx/lift_card.gd (Limner) brings it up toward the screen with coloured light behind it. A script that isn't ready is greyed, stays down
-## and can't be picked.
+## One card on the Script Select screen (Limner; Michael, Dec 26): a script's name and description on a dark card that
+## comes up toward the player with coloured light behind it (ui/fx/lift_card.gd). ui/script_select.gd lays them out.
+##   var card = ScriptCard.make("Dynamic", "…", Color("2fb39c"))
+##   card.chosen.connect(…)      # a click, Enter or Space
+##   card.enabled = false        # a script still to come: a dashed outline, no lift, no light, and it can't be chosen
+##   card.art = texture          # optional; without it the card draws its own ornament, so no picture is needed
+## Leave ROOM clear round each card for the lift; the light fades out past that, over whatever is there.
 extends Button
+
+signal chosen
 
 const UITheme = preload("res://ui/theme.gd")
 const LiftCard = preload("res://ui/fx/lift_card.gd")
+const ROOM := Vector2(28, 40)      # px each side, and above, that a lifted card may cover
+const FACE := Color(0.105, 0.125, 0.185)
+const CORNER := 14
 
-func setup(title: String, words: String, light: Color, ready: bool = true) -> void:
-	name = "Card_" + title.replace(" ", "")
-	disabled = not ready
-	focus_mode = Control.FOCUS_ALL if ready else Control.FOCUS_NONE
-	mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND if ready else Control.CURSOR_ARROW
-	var paper: StyleBoxFlat = UITheme.flat(UITheme.color("paper"), UITheme.color("border"), 2, 12, 24)
-	var unready: StyleBoxFlat = UITheme.flat(Color("25262e"), Color("474a57"), 2, 12, 24)
-	for state in ["normal", "hover", "pressed", "hover_pressed", "focus"]:
-		add_theme_stylebox_override(state, paper if state != "focus" else StyleBoxEmpty.new())
-	add_theme_stylebox_override("disabled", unready)
-	var v := VBoxContainer.new()
-	v.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 24)
-	v.alignment = BoxContainer.ALIGNMENT_CENTER
-	v.add_theme_constant_override("separation", 20)
-	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(v)
-	for part in [[title, UITheme.headline_font(), 42, "red"], [words, UITheme.serif(), 19, "ink"]]:
-		var l := Label.new()
-		l.text = part[0]
-		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		l.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		l.add_theme_font_override("font", part[1])
-		l.add_theme_font_size_override("font_size", part[2])
-		l.add_theme_color_override("font_color", UITheme.color(part[3]) if ready else Color("8b8f9e"))
-		v.add_child(l)
-	if ready:
-		LiftCard.attach(self, light)
+var title := "":
+	set(v):
+		title = v
+		_lay_out()
+var description := "":
+	set(v):
+		description = v
+		_lay_out()
+var glow := Color("e0a83a"):
+	set(v):
+		glow = v
+		if _lift != null:
+			_lift.material.set_shader_parameter("tint", v)
+		queue_redraw()
+var art: Texture2D:
+	set(v):
+		art = v
+		queue_redraw()
+var enabled := true:
+	set(v):
+		enabled = v
+		disabled = not v
+		focus_mode = Control.FOCUS_ALL if v else Control.FOCUS_NONE
+		mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND if v else Control.CURSOR_ARROW
+		_lift.allowed = v
+		_lay_out()
+
+var _lift
+var _name: Label
+var _words: Label
+
+static func make(card_title: String, card_description: String, light: Color) -> Button:
+	var c = load("res://ui/script_card.gd").new()
+	c.title = card_title
+	c.description = card_description
+	c.glow = light
+	return c
+
+func _init() -> void:
+	custom_minimum_size = Vector2(160, 240)
+	for state in ["normal", "hover", "pressed", "hover_pressed", "focus", "disabled"]:
+		add_theme_stylebox_override(state, StyleBoxEmpty.new())
+	_name = _label(UITheme.plaque_font())
+	_words = _label(UITheme.serif())
+	_words.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_lift = LiftCard.attach(self, glow)
+	pressed.connect(func(): chosen.emit())
+	resized.connect(_lay_out)
+	ready.connect(_lay_out)   # a size given before it joins the tree sends no "resized"
+
+func _label(font: Font) -> Label:
+	var l := Label.new()
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	l.add_theme_font_override("font", _sharp(font))
+	add_child(l)
+	return l
+
+## A copy of the font drawn from outlines rather than pixels, so the words stay sharp while the card is lifted.
+static var _sharp_fonts := {}
+static func _sharp(font: Font) -> Font:
+	if not _sharp_fonts.has(font):
+		var f: Font = font.duplicate()
+		if "multichannel_signed_distance_field" in f:
+			f.multichannel_signed_distance_field = true
+		_sharp_fonts[font] = f
+	return _sharp_fonts[font]
+
+func _lay_out() -> void:
+	if _words == null or size.x <= 0.0:
+		return
+	var w: float = size.x
+	var pad: float = w * 0.08
+	# The name on one line, as large as fits.
+	var font: Font = _name.get_theme_font("font")
+	var fs: int = clampi(roundi(w * 0.115), 16, 40)
+	while fs > 11 and font.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > w - pad * 2.0:
+		fs -= 1
+	_name.text = title
+	_name.add_theme_font_size_override("font_size", fs)
+	_name.add_theme_color_override("font_color", UITheme.color("accent") if enabled else UITheme.color("muted").darkened(0.15))
+	_name.position = Vector2(pad, size.y * 0.47)
+	_name.size = Vector2(w - pad * 2.0, fs * 1.4)
+	_words.text = description
+	_words.add_theme_font_size_override("font_size", clampi(roundi(w * 0.058), 13, 21))
+	_words.add_theme_color_override("font_color", UITheme.color("text").darkened(0.08) if enabled else UITheme.color("muted").darkened(0.3))
+	_words.position = Vector2(pad, size.y * 0.47 + fs * 1.4 + size.y * 0.055)
+	_words.size = Vector2(w - pad * 2.0, size.y - _words.position.y - pad)
+	queue_redraw()
+
+func _draw() -> void:
+	var r := Rect2(Vector2.ZERO, size)
+	var gold: Color = UITheme.color("border")
+	if not enabled:
+		draw_style_box(UITheme.flat(Color(FACE.darkened(0.35), 0.65), Color.TRANSPARENT, 0, CORNER, 0), r)
+		_dashes(r.grow(-1.0), Color(UITheme.color("muted"), 0.45))
+		_ornament(Color(UITheme.color("muted"), 0.35), false)
+		return
+	draw_style_box(UITheme.flat(FACE, gold.darkened(0.1), 2, CORNER, 0), r)
+	draw_style_box(UITheme.flat(Color.TRANSPARENT, Color(gold, 0.28), 1, CORNER - 6, 0), r.grow(-8.0))
+	if art != null:
+		var room := Rect2(size.x * 0.1, size.y * 0.06, size.x * 0.8, size.y * 0.38)
+		var k: float = minf(room.size.x / art.get_width(), room.size.y / art.get_height())
+		var sz := Vector2(art.get_size()) * k
+		draw_texture_rect(art, Rect2(room.get_center() - sz / 2.0, sz), false)
+	else:
+		_ornament(glow, true)
+	# A rule between the name and the words.
+	var y: float = _words.position.y - size.y * 0.028
+	var mid: float = size.x / 2.0
+	for s in [-1.0, 1.0]:
+		draw_line(Vector2(mid + s * 9.0, y), Vector2(mid + s * size.x * 0.32, y), Color(gold, 0.55), 1.0, true)
+	_diamond(Vector2(mid, y), 4.0, Color(gold, 0.8))
+
+## A lamp of the card's own colour: a diamond in a ring, with short rays.
+func _ornament(color: Color, lit: bool) -> void:
+	var at := Vector2(size.x / 2.0, size.y * 0.25)
+	var r: float = minf(size.x, size.y * 0.7) * 0.15
+	if lit:
+		for i in range(6):
+			draw_circle(at, r * (2.0 - i * 0.2), Color(color, 0.028))
+	for i in range(16):
+		var d := Vector2.from_angle(i * TAU / 16.0)
+		draw_line(at + d * r * 1.22, at + d * r * (1.62 if i % 2 == 0 else 1.4), Color(color, color.a * 0.7), 1.5, true)
+	draw_arc(at, r, 0.0, TAU, 64, color, 2.0, true)
+	draw_arc(at, r * 0.86, 0.0, TAU, 64, Color(color, color.a * 0.45), 1.0, true)
+	_diamond(at, r * 0.5, color)
+	if lit:
+		_diamond(at, r * 0.26, color.lightened(0.55))
+
+func _diamond(at: Vector2, r: float, color: Color) -> void:
+	draw_colored_polygon(PackedVector2Array([at + Vector2(0, -r * 1.25), at + Vector2(r, 0), at + Vector2(0, r * 1.25), at + Vector2(-r, 0)]), color)
+
+func _dashes(r: Rect2, color: Color) -> void:
+	var c := float(CORNER)
+	for side in [[Vector2(c, 0), Vector2(r.size.x - c, 0)], [Vector2(r.size.x, c), Vector2(r.size.x, r.size.y - c)],
+			[Vector2(r.size.x - c, r.size.y), Vector2(c, r.size.y)], [Vector2(0, r.size.y - c), Vector2(0, c)]]:
+		draw_dashed_line(r.position + side[0], r.position + side[1], color, 1.5, 9.0, true, true)
+	for k in [[Vector2(c, c), PI], [Vector2(r.size.x - c, c), PI * 1.5], [r.size - Vector2(c, c), 0.0], [Vector2(c, r.size.y - c), PI * 0.5]]:
+		draw_arc(r.position + k[0], c, k[1] + 0.2, k[1] + PI / 2.0 - 0.2, 8, color, 1.5, true)
