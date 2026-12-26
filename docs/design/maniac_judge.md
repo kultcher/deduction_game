@@ -1,7 +1,7 @@
 # The Maniac in the judge (a plan for Michael)
 
-*By Claude-Lantern, Dec 25, 2026. **Steps 1 to 3, the ordinary Demon, the Breathstealer and the Vindictus, are built** (`workshop/maniac.gd`, `LiveActivityKernel.ManiacScore`,
-`test_maniac_judge`); the other Demons are still a plan. It sits beside Quill's plan for the trace solver
+*By Claude-Lantern, Dec 25, 2026. **Steps 1 to 4, the ordinary Demon, the Breathstealer, the Vindictus and the Hexer, are built** (`workshop/maniac.gd`, `LiveActivityKernel.ManiacScore`,
+`test_maniac_judge`); two Demons at once is still a plan. It sits beside Quill's plan for the trace solver
 ([maniac_traces.md](maniac_traces.md)). The Maniac is today's Brute, renamed.*
 
 **What it's for (Michael, Dec 24):** it covers the Demon early by looking like the Demon. A Demon with honest alibis on kill nights is intended. The
@@ -154,6 +154,33 @@ the hanged person was a Minion, whichever Minion had been hunting. So each way o
 already points at the hanged person as a Minion, and the killings don't show whose they were, as the Breathstealer's do.
 
 **Speed:** judging takes about 30 to 50% longer on these scripts, and at worst about twice as long. **Not measured:** how whole games end.
+
+## Step 4, the Hexer (Dec 26)
+
+**Nothing says which kind of killing a death was,** so each is weighed both ways. In a town where a Minion was the Maniac:
+- **On the nights it hunted,** somebody walked to the victim's door. Being seen there tells against them as it would against a walking Demon. Where people spent the day says
+  nothing, since no hex did it.
+- **On the others** (after it hangs, or a night the bell rang) it's an ordinary Hexer's killing. Nobody walked, and whoever spent the day where the victim works or idles is suspected.
+- **The Hexer itself** is out at night no more and no less than any Minion, whoever is hunting.
+
+**The nights are read together.** On a plain Hexer script a listener weighs each night alone, because no one walks to a killing. A Maniac does, and it's the same person every night, so
+being near two killings counts for more than being near one. The days are still counted once, beside them.
+
+**A guard on a quiet night** is worth a little more here than beside a lone Hexer. A hex can find nobody, but a Maniac always comes. It's worth less again once somebody has hanged.
+
+**What it does to beliefs:** little on average. 33 evenings in 18 towns (20 in towns of seven, 13 in towns of ten; days 3 and 4), judged with the Maniac weighed and without:
+
+| Who | Believed evil before | With the Maniac weighed |
+|---|---|---|
+| The Demon, the Maniac alive | 56% | 57% |
+| The Maniac, alive | 64% | 66% |
+| Good people, the Maniac alive | 28% | 27% |
+| The Demon, the Maniac dead | 59% | 60% |
+| The Maniac, dead | 83% | 83% |
+| Good people, the Maniac dead | 22% | 22% |
+
+**Speed:** judging takes about 10% longer on these scripts, and at worst about three quarters longer. It's the cheapest of the four, since a Hexer has no walks to take away.
+**Not measured:** how whole games end.
 
 ## Answers to Quill
 

@@ -669,7 +669,10 @@ not NPC memory of the answer as a fact.
     (`Maniac.hanged_odds`). A believed bell gives its night back to the Demon, which can clear them or restore the case. Nobody is credited with a quiet
     night that only the change of hands made.
   - Beside a Vindictus, the night the Maniac hangs is dark and the killing changes hands on it, so "nobody was seen" fits.
-  - It goes only with the ordinary Demon, the Breathstealer or the Vindictus so far (`READY_DEMONS`), one to a script (`ScriptDef.JINXES`, `maniac_crowded`).
+  - Beside a Hexer nothing marks whose a killing was. On the Maniac's nights somebody walked to the door and the day says nothing. On the others nobody
+    walked, and where people spent the day is what tells. Its nights are read together, as a walker's are, with the days counted once beside them.
+    A guard explains a quiet night a little better than beside a lone Hexer, since a Maniac always comes (`Maniac.hunting_odds`).
+  - It goes with any one Demon (`READY_DEMONS`), and never two on a script (`ScriptDef.maniac_crowded`).
 - **A Wakeman's reading** (experimental; Michael, Dec 24; `workshop/watch_reports.gd`) is a Night Watch list about one person. "Was there"
   weighs on them as a list naming them, "wasn't" as one leaving them out, and neither says anything of others. "Wasn't there" is
   never told of a stolen face, so a Changeling doesn't soften it. An evil Wakeman's word is contested as any sighting is.
@@ -821,6 +824,8 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
 
 ## Change log
 
+- **2026-12-26 (the Maniac beside the Hexer, experimental; Michael, Dec 24):** No script could pair them. → Each death may have been the Maniac's walk or the hex, and the
+  day's evidence counts only for the nights no Maniac hunted. `test_maniac_judge`.
 - **2026-12-26 (the Maniac beside the Vindictus, experimental; Michael, Dec 24):** No script could pair them. → The two are weighed together: a night was dark if whoever hanged
   that day was a Minion, whichever Minion had been hunting. No new reasoning was needed. `test_maniac_judge`.
 - **2026-12-25 (the Maniac beside the Breathstealer, experimental; Michael, Dec 24):** The judge couldn't weigh the two together, so no script could hold both. → A
