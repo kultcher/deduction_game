@@ -44,7 +44,7 @@ town's side in place of evil's.
 - **What it hears in private counts just as it would in public,** no more and no less (Dec 23). Told a gift in private, it
   weighs that gift as if it had been claimed before the town. Told a suspicion, a sighting or a reading in private, it
   ignores it, as it does in public. The same goes for the Demon's kill, by the Demon's own list. The rule is only about whom to
-  target. **Where someone's private claim and public claim differ, evil goes by the private one** (Dec 24; not built).
+  target. **Where someone's private claim and public claim differ, evil goes by the private one** (Dec 24; built, Dec 26).
 - **It can keep a strong gift poisoned instead of having it killed** (Dec 20). A living Seer who misleads is worth
   more to evil than a dead one.
   This covers a Night Watch and a Confessor too (Dec 23), as well as a Seer, Dowser or Magistrate.
@@ -231,11 +231,9 @@ kill.
 
 # Part 3. Where they differ
 
-| | Should | Does today | Who |
-|---|---|---|---|
-| 10 | Where someone's private and public claims differ, evil goes by the private one (Dec 24). | The public claim wins. | Beadle |
+Nothing is listed at present.
 
-*Row 9, on leaning away from people tied to the Hexer's cursed place, is built (#1473). So are rows 7 and 8, on choosing targets together and putting a known
+*Row 10, on going by a private claim where it differs from the public one, is built with good people's safety lies, the only case where the two differ. Row 9, on leaning away from people tied to the Hexer's cursed place, is built (#1473). So are rows 7 and 8, on choosing targets together and putting a known
 Veteran first (Dec 24 and 25).*
 
 *Rows 1 and 2, on town-wide sightings and sparing someone kept poisoned, are built (#1300). So is row 3, on what evil hears in

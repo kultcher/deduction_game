@@ -1,5 +1,5 @@
 ## Good people lying to stay safe (sim/safety_lie.gd; docs/design/good_lies.md, sections 6 and 9; Michael, Dec 24):
-##   - with "Good townsfolk may lie" off nobody does; with it on, only someone who would have held back, by their confidence;
+##   - with "Good townsfolk may lie" off nobody does; with it on, someone who would have held back, or was about to name a gift the Demon wants, by their confidence;
 ##   - they claim a modest gift nobody else claims, that explains where they've been seen, and tell no reading;
 ##   - in private they repeat it, or tell a Demonologist they trust the truth; evil told the truth goes by that;
 ##   - they come clean, once, when the town speaks against them before a vote, the real holder speaks up, a new reading points at someone, they're seen out, few are left, or they hang.
@@ -17,6 +17,7 @@ const Mind = preload("res://sim/mind.gd")
 const Social = preload("res://sim/social.gd")
 const FixtureSeeds = preload("res://tools/fixture_seeds.gd")
 
+var _seed := FixtureSeeds.SEEDS_FROM   # where the deal was found, so later calls don't search again
 var checks := 0
 var fails := 0
 
@@ -35,10 +36,11 @@ func _init() -> void:
 func _deal(on: bool = true, bold: bool = true) -> Dictionary:
 	var f: Dictionary = FixtureSeeds.search_deal(func(g):
 		var s = g.w.living_with_role("seer")
-		return {"s": s} if s != null and not s.is_evil() and "martyr" in g.w.case_script.town and g.w.living_with_role("martyr") == null else {}, 7)
+		return {"s": s} if s != null and not s.is_evil() and "martyr" in g.w.case_script.town and g.w.living_with_role("martyr") == null else {}, 7, _seed)
 	if f.is_empty():
 		return f
 	var w = f.g.w
+	_seed = int(f.seed)
 	w.good_lies = on
 	w.day = 2
 	w.phase = C.EVENING
@@ -144,3 +146,44 @@ func _run() -> void:
 		if q.g.w.living().size() > 4:
 			n.alive = false
 	check(_wants(q) == "few_left", "or with four left alive")
+	_instead_of_its_gift()
+
+## About to name its gift at the podium: the draw to claim comes up, and so does the draw to lie. `change`: made here before it's pressed.
+func _naming(on: bool, change: Callable = Callable()) -> Dictionary:
+	var f: Dictionary = _deal(false)   # nothing said yet: with the switch off and every draw against it, it held back
+	var w = f.g.w
+	w.good_lies = on
+	f.s.info_log = f.s.info_log.filter(func(e): return e.get("shared", false))   # no reading the town would want: that comes first, below
+	if change.is_valid():
+		change.call(w, f.s)
+	w.decision_draw_override = func(_d, _p, _who, topic, _t, _e, draw, _n): return 0.0 if topic in ["podium_claim", "safety_lie"] else draw
+	Podium.press_role(w, f.s, true)
+	return f
+
+func _instead_of_its_gift() -> void:
+	var off: Dictionary = _naming(false)
+	check(off.s.claimed_role == "seer" and off.s.claim_public, "about to name its gift, with the switch off it names it")
+	var f: Dictionary = _naming(true)
+	check(f.s.claimed_role == "martyr" and Lie.standing(f.s) == "martyr", "with it on, it may name the Martyr instead")
+	check(f.g.w.dlog.entries.any(func(e): return e.type == "safety_lie" and e.actor == f.s.id and e.data.instead_of == "naming its gift"), "and the log says what it lied in place of")
+	# Its confidence is the chance: one draw, and two people who differ only in that.
+	for bold in [0.8, 0.2]:
+		var again: Dictionary = _deal(false)
+		again.g.w.good_lies = true
+		again.s.info_log = []
+		again.s.traits["confidence"] = bold
+		again.g.w.decision_draw_override = func(_d, _p, _who, topic, _t, _e, _draw, _n): return 0.0 if topic == "podium_claim" else 0.5
+		Podium.press_role(again.g.w, again.s, true)
+		check((again.s.claimed_role == "martyr") == (bold > 0.5), "on the same draw, someone %s" % ("bold lies" if bold > 0.5 else "timid tells the truth"))
+	# When the truth is wanted now. Each reason is made here.
+	var reasons: Dictionary = {
+		"nobody is pressing it": func(w, _s): w.meeting = {"nominated": [], "accusations": [], "block": ""},
+		"someone else claims its gift": func(w, s): s.known_claims[w.living_good().filter(func(n): return n != s)[0].id] = {"role": "seer"},
+		"it holds a reading that points at someone": func(w, s): s.info_log.append({"day": 1, "role": "seer", "shared": false, "text": "test", "data": {"picks": [w.demon_id], "target": w.demon_id, "pair": [w.demon_id, w.living_good().filter(func(n): return n != s)[0].id], "yes": true}, "true": true, "subjects": [w.demon_id]}),
+		"four are left": func(w, s):
+			for n in w.living_good().filter(func(n): return n != s):
+				if w.living().size() > 4:
+					n.alive = false,
+	}
+	for why in reasons:
+		check(_naming(true, reasons[why]).s.claimed_role == "seer", "but it names its real gift when %s" % why)

@@ -1709,6 +1709,20 @@ log, never in `w.npcs`. Plan and history: `docs/archive/shadow_self_plan.md`.
 - **On the block**, with no Scion fallback, the Demon backs any live counter-nomination
   (survival overrides cover) and may cast the vote that ties and clears its minion.
 
+### Good people's safety lies
+
+**Only with "Good townsfolk may lie" on, which players can't yet switch on** (Michael, Dec 24 and 26; `sim/safety_lie.gd`; `docs/design/good_lies.md`, section 6).
+- **Who:** someone good, pressed before the town, with a gift the Demon would want. They either would have held it back, or were about to name it. The more confident
+  they are, the likelier they lie. They never volunteer it.
+- **What:** the first of the Martyr, the Sexton and the Veteran that is on the script, that nobody they know of claims, and that explains any night the town knows they were out.
+  They tell no reading with it.
+- **When they'd name the gift anyway:** someone else claims it, four or fewer are left, or they hold a reading that points at someone or speaks for someone accused.
+- **In private,** they repeat the lie to a Demonologist they don't trust, and tell the truth to one they do. A friend they told before keeps the secret while they live.
+  Evil that was told the truth goes by that, and otherwise believes the lie.
+- **Coming clean,** once, before the town: someone else claims the gift, they're seen out at night in a way it doesn't explain, a new reading points at someone or an old one
+  speaks for someone accused, four or fewer are left, more voices are against them than for them before a vote, or they're about to hang.
+- **How often:** in 17 of 100 games with nobody playing (11 of 60 with seven people, 6 of 40 with ten).
+
 ### Decided and open directions (evil)
 
 - **Evil backs into a bluff** in five cases:
@@ -1724,7 +1738,7 @@ log, never in `w.npcs`. Plan and history: `docs/archive/shadow_self_plan.md`.
     than haven't, though the real holder may then speak up; and, for a Minion, a gift someone good has claimed, on the same small chance as any other
     double claim. The new gift must explain every night it's known to have been out, or it stands firm. The sharper its Insight, the sooner it does it, and never while
     nominated. The old readings fall, whoever they named is relieved, and everyone who heard trusts it less, most of all those who had acted
-    on the lie. Good people will use the same act once they can lie.
+    on the lie. Good people use the same act to take back a safety lie (below).
   - **The Martyr's declaration:** an evil soul that declares switches its bluff to Martyr.
   - **A Night Watch is in play** (Michael, Dec 22; `sim/lamp_bluff.gd`): before claiming, evil drops a planned
     Lamplighter once it learns of one. A claim, a rumour, or a reading naming two people is enough, but not one

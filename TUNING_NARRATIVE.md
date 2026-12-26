@@ -901,9 +901,9 @@ trusts the teller less (#1209).
 Evil's public estimate of the town recognizes a fired Revenant curse as proof of the
 executed soul's evil alignment, just as good villagers do (#1261).
 
-**Taking a claim back** is implemented for evil only behind the hidden, off-by-default
-Good townsfolk may lie switch. Each NPC can withdraw once per case, never while
-nominated or on the block. On hearing a withdrawal the listener stops using the
+**Taking a claim back** works for evil and good, only behind the hidden, off-by-default
+Good townsfolk may lie switch. Each NPC can withdraw once per case. Evil never does it while
+nominated or on the block; someone good may, to tell the truth before a vote or a hanging. On hearing a withdrawal the listener stops using the
 original gift claim and every reading told under it, including relayed readings. The
 cards remain visible; the new claim counts afresh, and a listener who has not heard the
 withdrawal keeps the old account. The liar loses trust from good listeners who heard
@@ -911,6 +911,13 @@ it, twice as much from those who acted on the lie. Separately, suspicion rises m
 an old reading pointed at or cleared someone or the new gift explains an outing; the
 liar is not automatically certain evil. Good tactical lying is not yet in player-facing games
 (#1449, #1452, #1468).
+
+**Safety lies** (same switch). Pressed before the town, someone good whose gift the Demon wants may
+claim the Martyr, Sexton or Veteran instead. If they'd have held back, their confidence is the
+chance. If they were about to name the gift, it's their confidence times `SAFETY_LIE_INSTEAD`,
+which sets how common the lie is: at 1.0, a lie in about 1 game in 6. Raising it makes a modest
+claim, and a changed one, say less about evil. In 100 games 15 of 21 false Martyr claims came from
+good people, and 13 of 31 changed claims.
 
 ### The night
 

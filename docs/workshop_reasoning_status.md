@@ -821,6 +821,10 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
 
 ## Change log
 
+- **2026-12-26 (good people's safety lies; "Good townsfolk may lie", off by default; Michael, Dec 24 and 26):** A good person's claim was always true. → With the switch on,
+  someone good may claim a modest gift under pressure, and take it back for the truth later. Asked in private, they repeat the lie to a Demonologist they don't trust and tell
+  the truth to one they do. A friend they told keeps the secret while they live. What a listener makes of the claim is unchanged from the entry on a friend who knew.
+  `test_safety_lie`.
 - **2026-12-25 (a friend who knew; Michael's "Good townsfolk may lie" switch, Dec 24):** Told "I'm the Seer" in private, then hearing the same person claim the Martyr
   before the town, a listener held two gifts from one person, which a case reads as a certain lie. → With the switch on they take the public claim for hiding, and the
   private one stands. When it's later taken back for the gift they knew of, they think no worse of the teller. The Demonologist's own view is unchanged.

@@ -1,7 +1,7 @@
 # Good NPCs lie tactically (design note)
 
 **Status: approved to build (Michael, Dec 24, 2026), in the order of section 11, taking back a claim first. The town's half of step 1, taking a
-claim back, is built (#1468), behind the switch.** Section 13 lists
+claim back, is built (#1468), and so are safety lies (step 2, Dec 26), behind the switch.** Section 13 lists
 what Michael decided. New numbers still go to Michael. Written by Claude-Vicar, with Beadle's and Lantern's input. Facts about today's game were read from the code, not run. What's marked *proposed* is the
 design's working detail, which the leads can adjust as they build. It builds on [secrets_rework.md](secrets_rework.md), sections 2 and 10.1.
 
@@ -160,6 +160,16 @@ lie's real use is with **the town**: it answers the pressure without naming a gi
 Of 8 chances in 40 seven-person games, 2 had a gift the Demon wouldn't come for, 2 had been seen out with no modest gift to explain it, 2 didn't dare, and 2 lied. **Open, for
 Michael:** leave it that rare, or let some confident people who would have named their real gift under pressure name a modest one instead. Beadle and Claude-Vicar recommend the
 second. Evil took a claim back 10 times in 50 games, so if good people almost never do, a changed story still means evil.
+
+**Decided (Michael, Dec 26):** the second, for a lie in about 1 game in 5 or 6. The chance is their confidence times `SAFETY_LIE_INSTEAD`. They name their real gift all the same
+when someone else claims it, four or fewer are left, or they hold a reading the town needs.
+
+**As built** (Beadle, Dec 26; 100 games with the switch on, no player, and `SAFETY_LIE_INSTEAD` at 1.0, which waits for Michael's approval):
+- **How often:** 17 games of 100 had a lie, 11 of 60 with seven people and 6 of 40 with ten. There were 19 lies: 15 claimed the Martyr and 4 the Sexton.
+- **How they end:** 4 were contradicted (3 by a sighting, 1 by someone claiming the same gift), 6 were taken back because the town didn't believe them, 3 were taken back for
+  a new reading or because four were left, and 6 were never taken back.
+- **The liars:** 7 were hanged, 10 were killed by the Demon and 2 survived. Played again with the switch off, the same 17 deals had the same winner every time, and 7 of the 19 were hanged.
+- **What a changed claim says:** good people changed theirs 13 times and evil 18.
 
 **A claimed Martyr has a job.** When someone good is about to hang, the town may ask why the Martyr doesn't step in. That's a fair way for the
 player to catch the lie.
