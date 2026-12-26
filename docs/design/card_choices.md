@@ -32,8 +32,10 @@ option, and choosing to narrow things down is a risk for a reward (Michael, Dec 
 **Keeping the truth hidden**
 - The push lands after the town has answered. When a case is revised, what the old version earned stays until then too. So no reply, room strip or change of
   mind during the hearing gives it away. The badge and preview never show it, and the wait is the same for good picks as for poor ones. Only the dev log records it.
-- With no new evidence, a case for the same claim about the same person earns no more than those cards already have, whether it's revised or filed anew. So nobody can
-  try other picks on the same cards. A case that now makes a different claim is scored for that claim.
+- With no new evidence, a case for the same claim about the same person is worth only the picks still in it with the answers they had, each as it was first judged,
+  whether it's revised or filed anew. Taking a card out, or clearing its answer, takes what it earned or cost with it, and putting it back brings that back. An answer added
+  or changed on cards already heard is worth nothing, so nobody can try other picks on them. (Until Dec 26 such a case took the earlier one's whole score, so a removed card
+  kept its bonus or its penalty: Astra's review.) A case that now makes a different claim is scored for that claim.
 
 **Where the push can still show** (Michael accepts it, Dec 25). It moves what people believe, so it moves what they do next, halving each day:
 - **On a nomination,** someone may say they won't vote to hang, and then do it, or the reverse. This is the clearest sign.
@@ -55,6 +57,10 @@ is to be evil.
 - Where two cases about the same person both earned a push, the later one replaces the earlier. They don't add up. A later case that earned nothing leaves
   the earlier push in place.
 - After a Scion has risen, picks about who the Demon was that night don't count.
+- Whom a reading calls a Minion or the Demon goes by the time it tells of, as the gifts do. A Scion was a Minion until it rose, and isn't one after (Astra's review, Dec 26).
+- A card heard again beside new evidence is judged again with it, and that later judgement is the one a revision keeps.
+- A case filed anew with some of an earlier one's picks takes the place of what that one earned or cost, as a revision would, so a pick is never felt twice.
+- A wrong pick undoes no more than the case has left: if a revision gives ground, there's less to undo.
 
 ## What counts as wrong
 

@@ -248,7 +248,11 @@ func _put_again() -> void:
 		n.case_merit = {"agnes": [{"push": 0.2, "day": int(w.day), "case": first, "cost": false}]}
 		Mind.refresh_beliefs(w, n, "")
 	var poor: int = _file(g, "agnes", "evil", [surv], {}, {surv: {"mode": "lying"}})
-	g.pick_scores[poor] = {"score": -1.0, "picks": [{}]}
+	# Injected: judged wrong, at a chance of 0.9 that made the claim twice as likely.
+	var call: Dictionary = Picks.picks_of(g, view, g.board[poor - 1].workshop_case)[0]
+	g.pick_scores[poor] = Picks._sum([{"judged": {"told_by": [], "table": {[1.0]: [0.9, 0.8], [0.0]: [0.1, 0.0]},
+		"parts": [{"card": call.card, "answer": call.answer, "says": call.says, "right": false}]}, "at": [0], "right": false}])
+	g.pick_scores[poor].judged = [g.pick_scores[poor].kept[0].judged]
 	var costs := func() -> Array: return ears.map(func(n): return n.case_merit.agnes.filter(func(m): return m.cost).reduce(func(t, m): return t + float(m.push), 0.0))
 	var before: Array = ears.map(func(n): return Mind.susp(n, "agnes"))
 	await GP.hear_town(g, ears, g.board[poor - 1], Tuning.Workshop.VENUE_MULTS.meeting, "meeting")
@@ -261,4 +265,4 @@ func _put_again() -> void:
 	var anew: int = _file(g, "agnes", "evil", [surv], {}, {surv: {"mode": "lying"}})
 	await GP.hear_town(g, ears, g.board[anew - 1], Tuning.Workshop.VENUE_MULTS.meeting, "meeting")
 	var third: Array = costs.call()
-	check(g.pick_scores[anew].score == -1.0 and range(ears.size()).all(func(i): return absf(once[i] - third[i]) < 0.03), "nor does filing the same cards as a new case charge them twice (%s)" % [third.map(func(x): return snappedf(x, 0.01))])
+	check(is_equal_approx(g.pick_scores[anew].score, -0.9) and range(ears.size()).all(func(i): return absf(once[i] - third[i]) < 0.03), "nor does filing the same cards as a new case charge them twice (%s)" % [third.map(func(x): return snappedf(x, 0.01))])

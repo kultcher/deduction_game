@@ -5,7 +5,8 @@
 ##   Hall role is in play, or a Lying, Mistaken or Delusional call.
 ## - It counts only if its card is in the case and the answer makes the case's claim at least RELEVANT_ODDS times as likely.
 ## - A right one earns 1 - p and a wrong one loses p, where p is its chance from everything on the player's own board. So
-##   an obvious pick earns next to nothing, and guessing doesn't pay.
+##   an obvious pick earns next to nothing, and a blank costs nothing.
+## - What a pick was worth when its card was first heard is what it stays worth, for as long as it's in the case.
 ## - The score pushes each listener's acting suspicion of the case's subject, toward evil or good as the case argues, by at most
 ##   PUSH. Below zero it pushes the other way, but no further than the case itself moved them. With nothing picked, nothing happens.
 ##
@@ -43,18 +44,18 @@ static func heard(g, listeners: Array, ded: Dictionary, moved: Dictionary = {}) 
 	var result: Dictionary = _standing(g, ded, toward) if toward != 0.0 and g.w.by_id.has(subject) else {"score": 0.0, "picks": []}
 	var push: float = push_for(float(result.score))
 	var versions: Array = preload("res://game/game_presentation.gd")._case_versions(g, number)
-	# What the case first did to each listener, kept with its score: one who already holds the case isn't moved by hearing it again.
+	# What the case did to each listener, kept with its score: one who already holds the case isn't moved by hearing it again.
 	if not result.has("gained"):
 		result["gained"] = {}
-	# One score is felt once, whichever case it's told by: the same cards filed anew take the first case's push with its score.
-	if not result.has("told_by"):
-		result["told_by"] = []
-	result.told_by.append(number)
-	versions = versions + result.told_by
+	# A pick is felt once, whichever case it's told by: a case filed anew with an earlier one's picks takes the place of its push.
+	var carriers: Array = _carriers(result, number)
+	versions = versions + carriers
+	var picked: bool = not result.picks.is_empty() or versions.any(func(v): return not g.pick_scores.get(v, {}).get("picks", []).is_empty())
 	for n in listeners:
-		var dropped: bool = _drop(n, func(m): return int(m.case) in versions)
-		# With picks on it, every case takes the same work here, whatever they earned, so the wait gives nothing away.
-		if not dropped and result.picks.is_empty() and push == 0.0:
+		_drop(n, func(m): return int(m.case) in versions)
+		# With picks on it, or on a version before it, every case takes the same work here, whatever they earned, so the wait gives
+		# nothing away.
+		if not picked and push == 0.0:
 			continue
 		# An evil listener's goes to its good self, which answers and votes for it as usual.
 		var mind = n.shadow if n.is_evil() else n
@@ -62,26 +63,48 @@ static func heard(g, listeners: Array, ded: Dictionary, moved: Dictionary = {}) 
 			_settle(g, n, mind, subject)
 			continue
 		var was: Array = moved.get(n.id, [0.5, 0.5])
-		var gained: float = maxf(float(result.gained.get(n.id, 0.0)), toward * (_log_odds(was[1]) - _log_odds(was[0])))
+		var gained: float = _gained(g, result, carriers, n.id, toward * (_log_odds(was[1]) - _log_odds(was[0])))
 		result.gained[n.id] = gained
 		var stood: float = _settle(g, n, mind, subject)
 		var mine: Dictionary = {"push": toward * push, "day": int(g.w.day), "case": number, "cost": push < 0.0}
 		if push > 0.0:
 			# The latest good case about someone stands in for an earlier one. A cost is its own case's, and is only added.
 			_drop(n, func(m): return not m.cost, subject)
-		# Tried first a touch off for a good score or none, since bringing a mind up to date with no news is quicker.
-		if push >= 0.0:
-			mine.push += toward * TRIAL
+		# Tried first a touch too strong, whatever the score, since bringing a mind up to date with no news is quicker.
+		mine.push += toward * (TRIAL if push >= 0.0 else -TRIAL)
 		n.case_merit[subject] = n.case_merit.get(subject, []) + [mine]
 		var now: float = _settle(g, n, mind, subject)
 		var lost: float = toward * (_log_odds(stood) - _log_odds(now))
-		if push >= 0.0:
+		if push >= 0.0 or lost <= gained:
 			mine.push = toward * push
-		elif lost > gained:
-			mine.push *= gained / lost
+		else:
+			mine.push = toward * maxf(push, toward * mine.push * gained / lost)
 		if push == 0.0:
 			_drop(n, func(m): return int(m.case) == number, subject)
 		_settle(g, n, mind, subject)
+
+
+## The cases that have told any of the picks `result` scores, with `number` now among them.
+static func _carriers(result: Dictionary, number: int) -> Array:
+	var out: Array = [number]
+	for k in result.get("kept", []):
+		if not number in k.judged.told_by:
+			k.judged.told_by.append(number)
+		out.append_array(k.judged.told_by.filter(func(v): return not v in out))
+	return out
+
+
+## How far this case's evidence has moved `id` toward its claim, with `change` from this hearing. Picks heard before go on from what
+## they had done when last told, so evidence taken back out since then doesn't count.
+static func _gained(g, result: Dictionary, carriers: Array, id: String, change: float) -> float:
+	var before: float = 0.0
+	if result.gained.has(id):
+		before = float(result.gained[id])
+	else:
+		var told: Array = carriers.filter(func(v): return g.pick_scores.get(v, {}).get("gained", {}).has(id))
+		if not told.is_empty():
+			before = float(g.pick_scores[told.max()].gained[id])
+	return maxf(0.0, before + change) if change < 0.0 else maxf(before, change)
 
 
 ## Takes out what `n` holds that `which` picks, about `subject` or anyone. True if there was any.
@@ -149,75 +172,110 @@ static func with_words(n, words: Dictionary, day: int) -> Dictionary:
 	return out
 
 
-## The case's score. New evidence is scored afresh (Michael, Dec 24). With none, a case for the same claim about the same person
-## earns no more than those cards already have, revised or filed anew, so trying other picks on them gains nothing.
+## The case's score. New evidence is scored afresh (Michael, Dec 24). With none, each pick still in the case with the answer it had
+## keeps what it was worth when it was first judged, so taking a card or an answer out takes what it earned or cost with it (Michael's
+## "Clear it on the card to leave it out", Dec 25; Astra's review of #1477), and an answer added or changed on cards already heard for
+## this claim is worth nothing, so nobody can try other picks on them.
 static func _standing(g, ded: Dictionary, toward: float) -> Dictionary:
 	var number: int = int(ded.get("n", 0))
 	if g.pick_scores.has(number):
 		return g.pick_scores[number]
 	var subject: String = str(ded.conclusion.a)
-	var best: Dictionary = {}
+	var earlier: Array = g.pick_scores.keys().filter(func(v):
+		var c: Dictionary = g.board[v - 1].conclusion
+		return str(c.get("a", "")) == subject and float(TOWARD.get(str(c.get("type", "")), 0.0)) == toward)
 	var seen: Dictionary = {}
-	for v in g.pick_scores:
-		var earlier: Dictionary = g.board[v - 1]
-		if str(earlier.conclusion.get("a", "")) != subject or float(TOWARD.get(str(earlier.conclusion.get("type", "")), 0.0)) != toward:
-			continue
-		for x in earlier.get("supports", []):
+	for v in earlier:
+		for x in g.board[v - 1].get("supports", []):
 			seen[int(x)] = true
-		if not earlier.get("supports", []).any(func(x): return x in ded.get("supports", [])):
-			continue  # it shares no card with this one, so its score isn't these cards'
-		if best.is_empty() or float(g.pick_scores[v].score) > float(best.score):
-			best = g.pick_scores[v]
-	var fresh: bool = best.is_empty() or preload("res://game/game_presentation.gd").new_evidence({"supports": seen.keys()}, ded)
-	var result: Dictionary = score(g, ded.workshop_case) if fresh else best
+	var shares: bool = ded.get("supports", []).any(func(x): return seen.has(int(x)))
+	var fresh: bool = not shares or preload("res://game/game_presentation.gd").new_evidence({"supports": seen.keys()}, ded)
+	var result: Dictionary = score(g, ded.workshop_case) if fresh else _kept(g, ded.workshop_case, earlier)
 	# A case with no picks is remembered too, or its picks could be added once the town had answered it.
 	g.pick_scores[number] = result
-	if fresh and not result.picks.is_empty():
+	if not result.picks.is_empty():
 		g.w.dlog.add("card_picks", "player", subject, {"card": number, "score": result.score, "picks": result.picks},
-			"Case #%d's picks score %.2f." % [number, result.score])
+			"Case #%d's picks score %.2f%s." % [number, result.score, "" if fresh else ", as first judged"])
 	return result
 
 
-## {"score", "picks": [{"card", "pick", "right", "p", "odds", "counts"}]} for a compiled Workshop case. `board`: the worlds, when the
-## caller has them already (board_odds, the slow part: 2 to 3 seconds late in a case).
+## The picks of `value` that the cases in `earlier` were judged on, as they were judged then, the latest time if there were several.
+static func _kept(g, value: Dictionary, earlier: Array) -> Dictionary:
+	earlier = earlier.duplicate()
+	earlier.sort()
+	earlier.reverse()
+	var by_fact: Dictionary = {}  # what's said -> [{"judged", "at": which of its cards}]
+	for pick in picks_of(g, preload("res://game/workshop_canvas.gd").view(g), value):
+		for v in earlier:
+			var hit: Dictionary = {}
+			for judged in g.pick_scores[v].get("judged", []):
+				for i in range(judged.parts.size()):
+					if judged.parts[i].card == pick.card and judged.parts[i].answer == pick.answer:
+						hit = {"judged": judged, "at": [i]}
+			if hit.is_empty():
+				continue
+			var fact: String = _fact(pick)
+			var same: Array = by_fact.get(fact, []).filter(func(k): return is_same(k.judged, hit.judged))
+			if same.is_empty():
+				by_fact[fact] = by_fact.get(fact, []) + [hit]
+			else:
+				same[0].at.append_array(hit.at)
+			break
+	var kept: Array = []
+	for fact in by_fact:
+		# One thing said on cards first judged apart is still one judgement: the one with the most of them, right only if they all are.
+		var most: Dictionary = by_fact[fact][0]
+		for k in by_fact[fact]:
+			if k.at.size() > most.at.size():
+				most = k
+		most["right"] = by_fact[fact].all(func(k): return k.at.all(func(i): return k.judged.parts[i].right))
+		kept.append(most)
+	return _sum(kept)
+
+
+## {"score", "picks": [{"card", "pick", "right", "p", "odds", "counts"}], "judged", "kept"} for a compiled Workshop case, judged now.
+## `board`: the worlds, when the caller has them already (board_odds, the slow part: 2 to 3 seconds late in a case).
 static func score(g, value: Dictionary, board: Dictionary = {}) -> Dictionary:
-	var out: Dictionary = {"score": 0.0, "picks": []}
 	var view: Dictionary = preload("res://game/workshop_canvas.gd").view(g)
 	var picks: Array = picks_of(g, view, value)
 	if picks.is_empty():
-		return out
+		return _sum([])
 	if board.is_empty():
 		board = board_odds(g, view, str(value.conclusion.target))
 	if board.is_empty():
-		return out
+		return _sum([])
 	var claim: Callable = _claim(board.view, value.conclusion)
-	for pick in _joined(picks):
-		var odds: Dictionary = weigh(board, pick, claim)
-		var counts: bool = float(odds.odds) >= Tuning.CardPicks.RELEVANT_ODDS
-		out.picks.append({"card": pick.card, "pick": pick.says, "right": pick.right, "p": odds.p, "odds": odds.odds, "counts": counts})
-		if counts:
-			out.score += (1.0 - odds.p) if pick.right else -odds.p
+	var judged: Array = _joined(picks).map(func(same): return {"told_by": [], "table": _tally(board, same, claim),
+		"parts": same.map(func(pick): return {"card": pick.card, "answer": pick.answer, "says": pick.says, "right": pick.right})})
+	var out: Dictionary = _sum(judged.map(func(j): return {"judged": j, "at": range(j.parts.size()), "right": j.parts.all(func(part): return part.right)}))
+	out.judged = judged
 	return out
 
 
-## The same thing said on several cards is one judgement: one gift Delusional, one Burden's holder, one person's lies (Michael, Dec 25).
-## It's right only if every one of them is, and as likely as all of them together.
+## The score of what's `kept`: [{"judged", "at": which of its cards are in the case, "right"}].
+static func _sum(kept: Array) -> Dictionary:
+	var out: Dictionary = {"score": 0.0, "picks": [], "judged": [], "kept": kept}
+	for k in kept:
+		var odds: Dictionary = weigh(k.judged.table, k.at)
+		var counts: bool = float(odds.odds) >= Tuning.CardPicks.RELEVANT_ODDS
+		var first: Dictionary = k.judged.parts[k.at[0]]
+		out.picks.append({"card": first.card, "pick": first.says, "right": k.right, "p": odds.p, "odds": odds.odds, "counts": counts})
+		if counts:
+			out.score += (1.0 - odds.p) if k.right else -odds.p
+	return out
+
+
+## `picks` in lists of those that say the same thing on several cards, each one judgement: one gift Delusional, one Burden's holder,
+## one person's lies (Michael, Dec 25). It's right only if every one of them is, and as likely as all of them together.
 static func _joined(picks: Array) -> Array:
-	var out: Array = []
 	var by_fact: Dictionary = {}
 	for pick in picks:
-		var fact: String = str(pick.get("fact", ""))
-		if fact == "" or not by_fact.has(fact):
-			var one: Dictionary = pick.duplicate()
-			one["all"] = [pick.share]
-			one["share"] = func(view, world, i): return one.all.map(func(share): return float(share.call(view, world, i))).min()
-			out.append(one)
-			if fact != "":
-				by_fact[fact] = one
-			continue
-		by_fact[fact].all.append(pick.share)
-		by_fact[fact].right = by_fact[fact].right and pick.right
-	return out
+		by_fact[_fact(pick)] = by_fact.get(_fact(pick), []) + [pick]
+	return by_fact.values()
+
+
+static func _fact(pick: Dictionary) -> String:
+	return str(pick.fact) if str(pick.get("fact", "")) != "" else "only %s" % pick.card
 
 
 ## Every possible world and its weight, from everything on the player's own board, heard by the average listener: {"view", "worlds",
@@ -261,24 +319,37 @@ static func _whole_board(view: Dictionary, target: String, cards: Array) -> Dict
 	return m.compile(premise)
 
 
-## A pick's chance, and how many times likelier it makes the claim (its odds with the pick over its odds without knowing).
-static func weigh(board: Dictionary, pick: Dictionary, claim: Callable) -> Dictionary:
-	var total: float = 0.0
-	var claimed: float = 0.0
-	var picked: float = 0.0
-	var both: float = 0.0
+## How much of the worlds' weight goes with each way `picks` could fit a world, [its share for each] -> [all of it, the part where the
+## claim holds]. Any of them can be weighed from it later, as they stood when they were first judged.
+static func _tally(board: Dictionary, picks: Array, claim: Callable) -> Dictionary:
+	var table: Dictionary = {}
 	for i in range(mini(board.weights.size(), board.worlds.size())):
 		var weight: float = board.weights[i]
 		if weight <= 0.0:
 			continue
 		var world: Dictionary = board.worlds[i]
-		var share: float = weight * float(pick.share.call(board.view, world, i))
-		var holds: bool = claim.call(world)
-		total += weight
-		picked += share
-		if holds:
-			claimed += weight
-			both += share
+		var key: Array = picks.map(func(pick): return float(pick.share.call(board.view, world, i)))
+		if not table.has(key):
+			table[key] = [0.0, 0.0]
+		table[key][0] += weight
+		if claim.call(world):
+			table[key][1] += weight
+	return table
+
+
+## The chance of the picks `at` those places in `table`, taken together, and how many times likelier they make the claim (its odds
+## with them over its odds without knowing).
+static func weigh(table: Dictionary, at: Array) -> Dictionary:
+	var total: float = 0.0
+	var claimed: float = 0.0
+	var picked: float = 0.0
+	var both: float = 0.0
+	for key in table:
+		var share: float = at.map(func(i): return key[i]).min()
+		total += table[key][0]
+		claimed += table[key][1]
+		picked += share * table[key][0]
+		both += share * table[key][1]
 	if picked <= 0.0 or claimed <= 0.0 or claimed >= total:
 		return {"p": picked / total if total > 0.0 else 0.0, "odds": 0.0}  # it can't move the claim, or be judged
 	var before: float = claimed / (total - claimed)
@@ -293,8 +364,9 @@ static func _claim(view: Dictionary, conclusion: Dictionary) -> Callable:
 	return func(world): return Solver.position_holds(view, world, target, position, at)
 
 
-## The case's picks this can judge: [{"card", "says", "right", "share": Callable(view, world, index) -> 0..1}]. `share` is how much of
-## a world agrees with the pick: 1, 0, or a part where several people could equally be the one the reading means.
+## The case's picks this can judge: [{"card", "answer", "says", "right", "share": Callable(view, world, index) -> 0..1}]. `share` is how much of
+## a world agrees with the pick: 1, 0, or a part where several people could equally be the one the reading means. `answer`: what the
+## player chose, to know it again.
 ## Not judged: why someone was out, whom a Lamplighter counted, which of a Psychologist's statements was false, and a call on a
 ## Medium's honest mistake in passing a reading on. The worlds hold none of those.
 static func picks_of(g, view: Dictionary, value: Dictionary) -> Array:
@@ -307,8 +379,20 @@ static func picks_of(g, view: Dictionary, value: Dictionary) -> Array:
 		var pick: Dictionary = _call(g.w, card, call) if not call.is_empty() else _answer(g.w, card, value.get("answers", {}).get(id, {}))
 		if not pick.is_empty():
 			pick["card"] = id
+			pick["answer"] = _chosen(call, value.get("answers", {}).get(id, {}))
 			out.append(pick)
 	return out
+
+
+## The part of a call or an answer that a pick is made of, in one form however it was reached.
+static func _chosen(call: Dictionary, answer: Dictionary) -> String:
+	if not call.is_empty():
+		return "%s %s" % [Challenges.canonical(call.get("mode", "")), "passed on" if str(call.get("attribution", "")) == "transmission" else "told"]
+	var said: Array = ["positive", "marked", "blocks"].map(func(k):
+		var ids: Array = answer.get(k, []).duplicate()
+		ids.sort()
+		return ids)
+	return JSON.stringify(said + [str(answer.get("registration", "")), str(answer.get("in_play_role", ""))])
 
 
 static func _answer(w, card: Dictionary, answer: Dictionary) -> Dictionary:
@@ -326,12 +410,17 @@ static func _answer(w, card: Dictionary, answer: Dictionary) -> Dictionary:
 		"seer":
 			return _seer(w, card, named[0], str(answer.get("registration", "")))
 		"augur":
-			return _each(w, named, "demon", when)
+			return _demon(w, named[0], _asks_from(card))
 		"archivist":
-			return _one_of(data.get("pair", []), named[0], func(view, world, p): return Solver.position_holds(view, world, p, "minion"),
-				_dealt_role(w, w.by_id[named[0]]) == str(data.get("role", "")))
+			var pair: Array = data.get("pair", [])
+			var minion: Callable = _over_demons(_asks_from(card), func(view, world, minions, _then):
+				if not _held_minion(view, world, minions, pair):
+					return -1.0
+				var able: Array = pair.filter(func(p): return _in(view, minions, p))
+				return 1.0 / able.size() if named[0] in able else 0.0)
+			return {"says": named[0], "right": _dealt_role(w, w.by_id[named[0]]) == str(data.get("role", "")), "share": minion}
 		"chronicler":
-			return _each(w, named, "minion", when)
+			return _minions(w, card, named)
 		"clerk":
 			var role: String = str(data.get("role", ""))
 			return _one_of(data.get("pair", []), named[0], func(view, world, p):
@@ -343,7 +432,7 @@ static func _answer(w, card: Dictionary, answer: Dictionary) -> Dictionary:
 		"dowser", "magistrate", "surveyor":
 			return _registers(w, view_people(w), named, answer.get("marked", []), answer.get("blocks", []), when)
 		"diviner":
-			return _each(w, named, "minion", when)
+			return _minions(w, card, named, answer.get("marked", []))
 	return {}
 
 
@@ -354,14 +443,74 @@ static func view_people(w) -> Dictionary:
 	return homes
 
 
-## Everyone named is a Minion, or the Demon.
-static func _each(w, named: Array, what: String, when: Dictionary) -> Dictionary:
-	if what == "demon" and _scion_risen(w, when):
+## The first day whose hanging came after what a reading tells of: a Scion that rose at that hanging was still a Minion then, and the one
+## hanged the Demon. An Archivist's and a Chronicler's tell of the case's start, an Augur's and a Diviner's of a day before its meeting,
+## and a Seer's of a night after it.
+static func _asks_from(card: Dictionary) -> int:
+	if card.role in ["archivist", "chronicler"]:
+		return 1
+	return maxi(1, int(card.get("observed_at", {}).get("day", 0)) + (0 if card.role in ["augur", "diviner"] else 1))
+
+
+## A pick's share: `fits` ((view, world, who the Minions were, who the Demon was) -> 0..1, or -1 where the reading itself can't stand)
+## averaged over who the Demon may have been then. A world says who it is today, and that may be a Scion which has followed someone evil
+## hanged since (as the judge reads the gifts themselves: Solver._crowd_minion_holds).
+static func _over_demons(from: int, fits: Callable) -> Callable:
+	var memo: Dictionary = {}  # who has been hanged since: asked once a judgement
+	return func(view, world, _i):
+		if not memo.has("hanged"):
+			memo["hanged"] = Solver.augur_later_hanged_mask(view, from)
+		var evil: int = int(world.evil)
+		var now: int = 1 << int(world.demon) if int(world.get("demon", -1)) >= 0 else 0
+		var sum: float = 0.0
+		var ways: int = 0
+		var left: int = now | (memo.hanged & evil if now != 0 else 0)
+		while true:
+			var then: int = left & -left
+			var fit: float = float(fits.call(view, world, evil & ~then, then))
+			if fit >= 0.0:
+				sum += fit
+				ways += 1
+			left &= ~then
+			if left == 0:
+				break
+		return sum / ways if ways > 0 else 0.0
+
+
+static func _in(view: Dictionary, mask: int, id: String) -> bool:
+	var i: int = Solver.person_index(view, id)
+	return i >= 0 and (mask & (1 << i)) != 0
+
+
+## Whether a reading of a Minion among `people` can stand: one of the `minions`, or a Marked soul read as one.
+static func _held_minion(view: Dictionary, world: Dictionary, minions: int, people: Array) -> bool:
+	return people.any(func(p): return _in(view, minions, p) or _holds(view, world, p, "marked"))
+
+
+## `who` was the Demon.
+static func _demon(w, who: String, from: int) -> Dictionary:
+	if _scion_risen(w, from):
 		return {}
-	var said: String = "%s: %s" % [", ".join(PackedStringArray(named)), what]
+	var said: String = "%s: demon" % who
+	return {"says": said, "fact": said, "right": who == _first_demon(w),
+		"share": _over_demons(from, func(view, _world, _minions, then): return 1.0 if _in(view, then, who) else 0.0)}
+
+
+## Everyone named was a Minion when the reading was made, as the gifts have it: not a Scion that had risen, nor a good soul the curse
+## turned (Astra's review of #1477). A Diviner's may be marked as registering because they're Marked instead.
+static func _minions(w, card: Dictionary, named: Array, marked: Array = []) -> Dictionary:
+	var from: int = _asks_from(card)
+	var plain: Array = named.filter(func(p): return not p in marked)
+	var crowd: Array = card.data.get("group", card.data.get("trio", []))
+	var fits: Callable = _over_demons(from, func(view, world, minions, _then):
+		if not _held_minion(view, world, minions, crowd):
+			return -1.0
+		return 1.0 if plain.all(func(p): return _in(view, minions, p)) else 0.0)
+	var said: String = ", ".join(PackedStringArray(named)) + (": minion" if marked.is_empty() else ": minion, %s Marked" % ", ".join(PackedStringArray(marked)))
 	return {"says": said, "fact": said,
-		"right": named.all(func(p): return p in w.initial_minion_ids if what == "minion" else p == _first_demon(w)),
-		"share": func(view, world, _i): return 1.0 if named.all(func(p): return Solver.position_holds(view, world, p, what)) else 0.0}
+		"right": plain.all(func(p): return p in w.initial_minion_ids and not (p == w.scion_rose and _scion_risen(w, from)))
+			and marked.all(func(p): return w.by_id[p].secret_mod == "marked"),
+		"share": func(view, world, i): return float(fits.call(view, world, i)) if marked.all(func(p): return _holds(view, world, p, "marked")) else 0.0}
 
 
 ## Exactly one of `pair` is who the reading means: `who`. `could` says whether someone could be.
@@ -386,7 +535,8 @@ static func _registers(w, homes: Dictionary, named: Array, marked: Array, blocks
 
 ## Why a Seer's "yes" named `who`. Said without a reason it's taken as the Demon, which is what the reading says.
 static func _seer(w, card: Dictionary, who: String, why: String) -> Dictionary:
-	if _scion_risen(w, card.get("observed_at", {})):
+	var from: int = _asks_from(card)
+	if _scion_risen(w, from):
 		return {}
 	var source = w.by_id.get(str(card.get("source", "")))
 	match why:
@@ -396,10 +546,12 @@ static func _seer(w, card: Dictionary, who: String, why: String) -> Dictionary:
 		"red_herring":
 			# The worlds hold no Red Herring: it's one of the good in the pair, where a good Seer's yes found no Demon.
 			var honest: bool = source != null and not _evil_then(w, source.id, card.observed_at) and source.role == "seer"
-			return _one_of(card.data.pair, who, func(view, world, p): return not TimeModel.evil_at(view, world, p, card.observed_at) \
-				and not TimeModel.evil_at(view, world, str(card.source), card.observed_at) and not card.data.pair.any(func(x): return Solver.position_holds(view, world, x, "demon")),
-				honest and str(source.red_herring) == who and not _first_demon(w) in card.data.pair).merged({"says": "%s: Red Herring" % who}, true)
-	return _each(w, [who], "demon", card.get("observed_at", {}))
+			var no_demon: Callable = _over_demons(from, func(view, _world, _minions, then): return 0.0 if card.data.pair.any(func(p): return _in(view, then, p)) else 1.0)
+			var one: Dictionary = _one_of(card.data.pair, who, func(view, world, p): return not TimeModel.evil_at(view, world, p, card.observed_at) \
+				and not TimeModel.evil_at(view, world, str(card.source), card.observed_at), honest and str(source.red_herring) == who and not _first_demon(w) in card.data.pair)
+			return {"says": "%s: Red Herring" % who, "right": one.right,
+				"share": func(view, world, i): return float(one.share.call(view, world, i)) * float(no_demon.call(view, world, i))}
+	return _demon(w, who, from)
 
 
 ## Which of two gifts is in play: the one a good soul claims, in worlds where one does, and either in the rest.
@@ -440,7 +592,7 @@ static func _call(w, card: Dictionary, call: Dictionary) -> Dictionary:
 		return {}
 	var lying: bool = mode == "lying"
 	var wrong: bool = not bool(told.get("true", true))
-	if card.role == "seer" and bool(card.data.get("yes", false)) and not _scion_risen(w, when):
+	if card.role == "seer" and bool(card.data.get("yes", false)) and not _scion_risen(w, _asks_from(card)):
 		wrong = not _first_demon(w) in card.data.pair  # a Red Herring or a Marked soul makes it wrong too
 	var memo: Dictionary = {}  # what the reading says, world by world: asked once a judgement
 	return {"says": "%s %s" % [teller, "lied" if lying else "was mistaken"], "fact": "%s lied" % teller if lying else "",
@@ -486,9 +638,9 @@ static func _first_demon(w) -> String:
 	return str(w.scion_rose_from) if w.scion_rose != "" else str(w.demon_id)
 
 
-## Whether a Scion had taken over when the reading was made: the worlds don't follow who the Demon is after that.
-static func _scion_risen(w, when: Dictionary) -> bool:
-	return w.scion_rose != "" and int(when.get("day", 0)) >= int(w.scion_rose_day)
+## Whether a Scion had taken over at a hanging before day `from`'s (_asks_from): the worlds don't follow who the Demon is after that.
+static func _scion_risen(w, from: int) -> bool:
+	return w.scion_rose != "" and int(w.scion_rose_day) < from
 
 
 ## Evil when a reading was made. Whoever the curse turned (at a hanging, so from that night) was until the totem burned (by day).
