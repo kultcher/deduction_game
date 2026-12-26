@@ -6,6 +6,7 @@
 ## and falling rain (a rainy day is still grey).
 extends Control
 
+const StandIn = preload("res://ui/stand_in.gd")
 const C = preload("res://sim/content.gd")
 
 ## Where each building's chimneys are on its art: the middle of the top, and the width (shares of the art's box).
@@ -178,7 +179,7 @@ func _init() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	clip_contents = true   # smoke stops at the map's edge
 	for m in MIST:
-		_clouds[m[2]] = load("res://assets/art/decor/clouds/%s.png" % m[2])
+		_clouds[m[2]] = StandIn.or_clear("res://assets/art/decor/clouds/%s.png" % m[2], Vector2i(64, 32))
 	var img := Image.create(1, 1, false, Image.FORMAT_RGBA8)
 	img.fill(Color.WHITE)
 	_white = ImageTexture.create_from_image(img)

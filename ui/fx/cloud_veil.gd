@@ -14,6 +14,7 @@ extends Control
 ##  the way it parts, depth (0 back, 1 front)]
 ## Packed close and overlapping so they read as one mass, not separate clouds (Michael,
 ## Dec 20: "more like one mass rather than 4 distinct pieces").
+const StandIn = preload("res://ui/stand_in.gd")
 const LAYERS = [
 	["wisp", Vector2(-0.02, -0.15), 0.62, Vector2(-1.0, -0.25), 0.0],
 	["layered", Vector2(0.11, -0.06), 0.42, Vector2(1.0, -0.15), 0.25],
@@ -36,7 +37,7 @@ func _init() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	for l in LAYERS:
 		var r := TextureRect.new()
-		r.texture = load("res://assets/art/decor/clouds/%s.png" % l[0])
+		r.texture = StandIn.or_clear("res://assets/art/decor/clouds/%s.png" % l[0], Vector2i(64, 32))
 		r.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		r.stretch_mode = TextureRect.STRETCH_SCALE
 		r.mouse_filter = Control.MOUSE_FILTER_IGNORE

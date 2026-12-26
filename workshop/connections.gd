@@ -921,11 +921,11 @@ static func items(by_id: Dictionary, held: Array, people: Array, row_name: Strin
 				placed[id] = true
 			# "I saw my own face" on another night still says a Changeling is about (Michael, Dec 22).
 			var faces: Array = held.filter(func(id): return by_id[id].kind == "own_face" and id not in nights[k])
-			out.append({"key": "night:%d" % k, "ids": nights[k], "ctx": holder_ctx.call(nights[k], explain.call(nights[k], ["claim", "secret_claim"]) + faces), "kind": "unit"})
+			out.append({"key": "night:%d" % k, "ids": nights[k], "ctx": holder_ctx.call(nights[k], explain.call(nights[k], ["claim", "secret_claim"]) + faces + hunt_ctx.filter(func(x): return x not in nights[k])), "kind": "unit"})
 		for id in held:
 			if by_id[id].kind in TRACE_KINDS and not placed.has(id):
 				placed[id] = true
-				out.append({"key": "trace:" + id, "ids": [id], "ctx": context.filter(func(c): return by_id[c].kind == "context"), "kind": "unit"})
+				out.append({"key": "trace:" + id, "ids": [id], "ctx": context.filter(func(c): return by_id[c].kind == "context") + hunt_ctx, "kind": "unit"})
 	# A day's Augur readings with that day's sightings, as one item: every reading of the day
 	# (an honest one and an evil bluff, say) is read against the same day evidence, so no
 	# reading loses it to card order (Codex, #144). Known work schedules are day evidence too
