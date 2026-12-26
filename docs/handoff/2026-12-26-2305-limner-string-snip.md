@@ -13,6 +13,7 @@ Follows #1505. Michael wanted a scissor snip and supplied the recording (Dec 26)
 - **A string in hand is let go first:** right-clicking another string while drawing one cancels the one in hand, as Esc does,
   and cuts nothing (Herald's suggestion on #1505).
 - **The light on a string under the mouse is wider and brighter,** so it shows on a short one (Herald's suggestion on #1505).
+- The two lines about cutting (`ui/term_defs.gd`) are marked approved by Michael (Dec 26). Their words are unchanged.
 
 ## Measured
 
