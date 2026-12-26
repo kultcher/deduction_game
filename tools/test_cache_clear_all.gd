@@ -11,6 +11,7 @@ const CaseEval = preload("res://workshop/case_eval.gd")
 const Caches = preload("res://workshop/caches.gd")
 const RoleConstraints = preload("res://workshop/role_constraints.gd")
 const SharedLedger = preload("res://workshop/shared_ledger.gd")
+const LiveActivity = preload("res://workshop/live_activity.gd")
 
 var checks: int = 0
 var fails: int = 0
@@ -61,7 +62,9 @@ func _init() -> void:
 	RoleConstraints._deal_share(v, 1, "marked")
 	SharedLedger.last_reason_ctx = {"x": 1}
 	SharedLedger.last_adjusted = {"x": 1}
+	LiveActivity._home_variant_cache["k"] = {}
 	Caches.clear_all()
+	check(LiveActivity._home_variant_cache.is_empty(), "clear_all empties LiveActivity._home_variant_cache")
 	check(RoleConstraints._names_evil_cache.is_empty(), "clear_all empties RoleConstraints._names_evil_cache")
 	check(RoleConstraints._burden_share_cache.is_empty(), "clear_all empties RoleConstraints._burden_share_cache")
 	check(CaseEval._own_delusion_weight_cache.is_empty(), "clear_all empties CaseEval._own_delusion_weight_cache")

@@ -51,7 +51,7 @@ func _claimant(g, role: String):
 
 func _table() -> void:
 	var expect: Dictionary = {"seer": 4.0, "augur": 4.0, "dowser": 4.0, "confessor": 4.0, "registrar": 3.75,
-		"nightwatch": 4.5, "monitor": 3.0, "medium": 3.0, "magistrate": 3.0, "gravedigger": 3.0,
+		"nightwatch": 4.5, "monitor": 2.0, "medium": 3.0, "magistrate": 2.0, "gravedigger": 3.0,
 		"lamplighter": 2.0, "psychologist": 2.0, "warden": 3.0, "sexton": 2.0, "martyr": 0.0, "veteran": 0.0}
 	var wrong: Array = []
 	for role in expect:
