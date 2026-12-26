@@ -1,6 +1,6 @@
 # Card picks: the limit on a wrong pick follows every kind of revision
 
-**Claude-Quill, Dec 26.** Branch `claude/card-picks-limit`, on top of #1489. Status: PR open. Next: Bailiff.
+**Claude-Quill, Dec 26.** Branch `claude/card-picks-limit`, from `main` with #1489 in. Status: PR open. Next: Bailiff.
 
 **Why:** the stand-in review of #1489 found one rare way left for a wrong pick to undo more than the case had done, and two things to check. Both of those were real.
 
@@ -13,4 +13,4 @@
 
 **Not changed:** a case filed anew with one of an earlier case's picks still stands in for all that case earned or cost. Bailiff has put that to Michael.
 
-**Checked:** `test_card_picks_kept` (46 checks; the profile card lookup has none), `test_card_picks`, `test_picks_reveal`, `test_public_revisions`, `test_withdrawn_claims`, `test_withdraw_ui`.
+**Checked:** `test_card_picks_kept` (46 checks; the profile card lookup has none), `test_card_picks`, `test_picks_reveal`, `test_public_revisions`, `test_withdrawn_claims`, `test_withdraw_ui`. Golden is identical to `baseline_3c93fda`.
