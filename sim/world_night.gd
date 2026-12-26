@@ -174,8 +174,13 @@ func resolve_night() -> void:
 		# Which guard the quiet night speaks to: last night's under the delayed Demon, tonight's
 		# otherwise (a Maniac hunting in its place included). Recorded per night, so testimony and
 		# evil's made-up saves follow each night's own timing (Codex on #874).
-		_quiet_night(day - 1 if delayed_demon else day)
-		if delayed_demon:
+		# The Maniac killed last night and the Demon hunts tonight: its first victim is only marked, so nobody was due to
+		# die, and no guard is to thank (review of #1478).
+		var handed_over: bool = delayed_demon and not maniac_scene(day - 1).is_empty()
+		_quiet_night(day - 1 if delayed_demon else day, not handed_over)
+		if handed_over:
+			pass
+		elif delayed_demon:
 			credit_last_night_guard(warden)
 		elif warden_t != "" and demon() != null and demon().alive:
 			_warden_credit(warden, warden_t)
@@ -326,8 +331,10 @@ func _warden_credit(warden, target: String, night: int = -1) -> void:
 	if warden.npc_trust.get(target, 0.5) >= Tuning.Roles.WARDEN_TELL_TRUST:
 		Mind.tell_save(self, warden, protectee, night, belief)
 
-func _quiet_night(credits_night: int = -1) -> void:
+func _quiet_night(credits_night: int = -1, guarded: bool = true) -> void:
 	dlog.add("quiet_night", "world", "", {"night": day, "credits": credits_night if credits_night >= 0 else day}, "Nobody died on night %d." % day)
+	if not guarded:
+		return
 	for pc in standing_claims():
 		var qdef = C.role_def(pc["role"])
 		if qdef == null or not qdef.can_cause_quiet_night or not by_id[pc["who"]].alive:
@@ -752,6 +759,17 @@ func build_actor_trace(actor, v, slot: int = 0) -> Dictionary:
 			return _build_connection_trace(actor, v, slot)
 		_:
 			return _build_locations_trace(actor, v, slot, used_keys, prev_loc_sets)
+
+## The scene of a killing on night `nd` that came at once, beside a Demon whose victims die a night after its visit: the Maniac's, as
+## anyone can tell, since that victim never woke silenced. {} when there was none.
+func maniac_scene(nd: int) -> Dictionary:
+	if demon() == null or not C.is_delayed_demon(demon().role):
+		return {}
+	for sid in scenes:
+		if int(scenes[sid].get("day", -2)) == nd and int(scenes[sid].get("trace_day", nd)) == nd:
+			return scenes[sid]
+	return {}
+
 
 ## Who hunts tonight, asked here and nowhere else: an active Maniac (alive, unbroken, not under the Sexton's bell)
 ## hunts in the Demon's place; otherwise the Demon.
