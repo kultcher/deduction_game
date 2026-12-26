@@ -92,6 +92,7 @@ const LINES = {
 	"defence_true_sighting": "{source}'s got that right, I was out that night. Here's how it was.",
 	"defence_desperation": "I don't know what's got everyone looking my way tonight, dear, but I know my own soul: I'm not evil.",
 	"defence_framed": "This is evil's cooking, and I'm what's been put in the pot. Don't swallow it.",   # Michael, Dec 22
+	"take_back_claim": "I said I was the {role}, and I'm not. I got scared and said something foolish. Better you hear it from me.",   # a lie told to stay safe (Michael, Dec 25)
 	"offer_thanks": "Well, aren't you a comfort, dear. I'll sleep a little easier tonight.",
 	"distrust_action": "A burned hand remembers the kettle, dear—I don't trust you. {action}",
 	"distrust_outsider": "You're an outsider to us, dear, and I'm not sure I can trust you yet.",
@@ -177,6 +178,20 @@ const LINES = {
 	"augur_reading_hot": "It ran Hot. In the {phase} of {day}, at {building}, the Demon was under the same roof as me.",
 	"augur_reading_warm": "It ran Warm. In the {phase} of {day}, at {building}, evil was about, near enough.",
 	"augur_reading_cold": "It ran Cold. In the {phase} of {day}, at {building}, no evil came near me.",
+	# The Gainsayer (Michael, Dec 24; docs/design/gainsayer_lines.md).
+	"gainsayer_all": "Well, my gift's good for ruling things out. There's no {minion} here, no one is {burden}, and {person} isn't the Demon.",
+	"gainsayer_hold": "There's no {minion} here, and {person} isn't the Demon. I know one thing more, and I'm holding on to it for now.",
+	"gainsayer_asked": "Fair question, so here it is: no one here is {burden}. I kept it back in case someone said they were.",
+	"gainsayer_claimed": "I was saving this, {claimant}, and it seems you've found the day for it. No one here is {burden}.",
+	"gainsayer_rumour": "{teller} heard that one of two people is {burden}. That can't be right. I kept this back, but no one here is.",
+	"gainsayer_few": "Time I turned out my apron. There was a third thing: no one here is {burden}. I wanted to see who could be trusted with it.",
+	"gainsayer_last": "No use keeping this any longer. No one here is {burden}. That's what I was holding back.",
+	"gainsayer_minion": "There's no {minion} here. One less thing to lose sleep over.",
+	"gainsayer_burden": "No one here is {burden}, and that's that.",
+	"gainsayer_person": "{person} wasn't the Demon on the first night. That's all it tells you, but it's something.",
+	"gainsayer_callout": "{claimant} says they're {burden}. My gift says no one is. Somebody's got it muddled.",
+	"gainsayer_callout_objection": "I'm {burden}, and I ought to know. Your gift's got hold of the wrong end of the stick.",
+	"gainsayer_callout_answer": "It's what I learned, and fretting won't change it. One of us is wrong.",
 	"day_only_here": "Nobody you aren't looking at right now.",
 	"day_you_were_there": "You were right there yourself, you goose. Are you getting enough sleep?",   # Michael, Dec 22
 	"duty_warden": "Planted right outside {target}'s door to keep trouble out.",
@@ -422,6 +437,8 @@ const LINES = {
 	"rebut_seen_elsewhere_unsure": ["I'd have said {subject} was at {seen_block} on {night}, not by {claim_block}."],
 	"rebut_seen_out": ["{liar} says {subject} kept home on {night}. Not so. I saw {subject} out at {seen_block}."],   # Michael, Dec 12
 	"rebut_seen_out_unsure": ["I'm fairly sure that was {subject} out at {seen_block} on {night}."],
+	"rebut_stayed_in": "Out, were you, {claimant}? I saw you go in on {night}, as I was drawing the curtains, and never saw you come out.",   # Michael, Dec 24
+	"stayed_in_doubt": "{claimant}, out on {night}? I saw them go in as I was shutting up for the night, and never saw them come out.",   # Michael, Dec 24
 	"nominate_withheld_revenant": ["I'd put {want} forward, but they could be the Revenant, and hanging them would turn one of us. That's a batch I'll not spoil."],   # Michael, Dec 15
 	"question_suspect": "You've had a good look at us all by now. Who's worrying you most? No sense both of us guessing.",   # NPC questions (Michael, Dec 17)
 	"question_sure_good": "Who here would you put your trust in? Good to know whose shoulder's sound.",

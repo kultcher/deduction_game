@@ -237,6 +237,7 @@ static func call_on(g, rest: String) -> void:
 	g.w.meeting["called_on"] = n.id
 	g._narr("You call on %s to share anything they haven't yet told the town." % n.name)
 	var res: Dictionary = MindCallOn.respond(g.w, n)
+	load("res://sim/stayed_in.gd").answer_now(g.w, n, res.get("lines", []), res.get("facts", []))
 	g._lines(res.get("lines", []))
 	GameBoard._facts(g, res.get("facts", []))
 
@@ -412,6 +413,7 @@ static func _defend_pending(g) -> void:
 	# What the defence answers: the case's new cards, plus a sighting the nominator spoke
 	# again that the town already had (not a new card, still the accusation; 89077).
 	var df = Mind.defend_self(g.w, g.w.by_id[nm["nominee"]], nm["by"], nm.get("case_facts", []) + nm.get("spoken_facts", []))
+	load("res://sim/stayed_in.gd").answer_now(g.w, g.w.by_id[nm["nominee"]], df["lines"], df["facts"])
 	for l in df["lines"]:
 		g._line(l)
 	GameBoard._facts(g, df["facts"])
@@ -570,10 +572,14 @@ static func _nomination_command(g, verb: String, rest: String, progress: Callabl
 			_run_supporters(g)
 			GameScreens.capture_prediction(g, "before_vote", {"nominee": t.id, "player_yes": yes})
 			var comparisons := {}
+			var picks := {}
 			var observe := func(v, nominee, by, actual):
 				comparisons[v.id] = g.influence.compare(g, v, nominee, by, actual)
+				var effect: String = preload("res://game/influence_attribution.gd").picks_effect(g, v, nominee, by, actual)
+				if effect != "":
+					picks[v.id] = effect
 			var res: Dictionary = g.w.vote_pending(yes, observe)
-			g.influence.ballot(g.w, res, g.prediction_snapshots[-1].id, comparisons)
+			g.influence.ballot(g.w, res, g.prediction_snapshots[-1].id, comparisons, picks)
 			# A yes is a weak public claim that the nominee is evil, for the track record (Michael,
 			# Nov 19). A no claims nothing: it's the default. Your own nominee is already on record.
 			if res["player_yes"] and res["by"] != "player":
@@ -697,6 +703,9 @@ static func _press(g, t, r: String) -> void:
 			return
 	# It may have just owned the walk, or told its watch's list, that lets it tell of meeting its own face (Codex on #1340).
 	load("res://sim/own_face.gd").tell_now(g.w, t, res.get("lines", []), res.get("facts", []))
+	load("res://sim/gainsayer_callout.gd").after(g.w, res.get("lines", []), res.get("facts", []))
+	# And a neighbour who noticed them stay in may answer an account of having been out (Michael, Dec 24).
+	load("res://sim/stayed_in.gd").answer_now(g.w, t, res.get("lines", []), res.get("facts", []))
 	# The podium call can replace the pending dict (a dry vote snapshots
 	# w.meeting and restores it): rebind before writing, or the press is lost.
 	nm = g.w.meeting["pending"]

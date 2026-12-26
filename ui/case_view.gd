@@ -26,6 +26,8 @@ const ProfilePanel = preload("res://ui/profile_panel.gd")
 const BoardPanel = preload("res://ui/board_panel.gd")
 const WorkshopDrawer = preload("res://ui/workshop_drawer.gd")
 const TraceSolverPanel = preload("res://ui/trace_solver_panel.gd")
+const TraceManiac = preload("res://ui/trace_solver_maniac.gd")
+const TRACES_SIZE = Vector2(680, 520)
 const LocationSolverPanel = preload("res://ui/location_solver_panel.gd")
 
 var g
@@ -304,7 +306,7 @@ func build(font: Font) -> void:
 		board.fit_selection())
 	profile_panel.content.add_child(profile)
 
-	var traces_panel = _make_panel("traces", "Trace Solver", Vector2(680, 520))
+	var traces_panel = _make_panel("traces", "Trace Solver", TRACES_SIZE)
 	trace_solver = TraceSolverPanel.new()
 	trace_solver.person_clicked.connect(func(pid: String):
 		state.select_person(pid)
@@ -425,7 +427,7 @@ func _add_card_manual_actions(card: Dictionary) -> void:
 	_manual_actions.clear()
 	var shown: Dictionary = {}
 	var text: String = card.get("text", "")
-	for hit in _card_terms.find_matches(text, {"role_context": card.get("kind", "") == "claim"}):
+	for hit in _card_terms.find_matches(text, {"role_context": card.get("kind", "") in ["claim", "claim_withdrawn"]}):
 		var id: String = hit.id
 		if not WikiPages.has_term_page(id) or shown.has(id):
 			continue
@@ -481,6 +483,20 @@ func _layout_panels() -> void:
 			panels["traces"].move_to(Vector2(maxf(16.0, (canvas.size.x - panels["traces"].size.x) * 0.5), 24.0))
 		if panels.has("whereabouts"):
 			panels["whereabouts"].move_to(Vector2(maxf(16.0, (canvas.size.x - panels["whereabouts"].size.x) * 0.5), 40.0))
+
+## The Trace Solver is wider on a script with the Maniac, where a night can have three traces and a row's height is what's
+## short (Michael, Dec 24; docs/design/maniac_traces.md). One the player has resized keeps their size.
+func _size_traces_panel() -> void:
+	var panel = panels["traces"]
+	var wanted := Vector2(TraceManiac.PANEL_W if trace_solver.maniac else TRACES_SIZE.x, TRACES_SIZE.y)
+	if panel.get_meta("initial_size") == wanted:
+		return
+	panel.set_meta("initial_size", wanted)
+	if panel._sized_by_player or not _panels_placed:
+		return
+	panel.size = wanted
+	panel.fit_inside()
+	panel.move_to(Vector2(maxf(16.0, (canvas.size.x - panel.size.x) * 0.5), panel.position.y))
 
 func _heading(t: String) -> Label:
 	var l = Label.new()
@@ -542,6 +558,7 @@ func set_game(game) -> void:
 		lp.set_item_metadata(lp.item_count - 1, l)
 	profile.setup(g, state)
 	trace_solver.set_game(g)
+	_size_traces_panel()
 	location_solver.set_game(g)
 	circumstantial.set_game(g)
 	workshop.collapse()

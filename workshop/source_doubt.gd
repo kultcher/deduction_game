@@ -9,6 +9,7 @@
 ##   3. Public proofs (Revenant curse, trusted/own Gravedigger execution readings, Martyr/Demon-victim sincerity),
 ##   4. Unowned template deduction metadata (`meta.conclusion` + `weight`, never `effects`) until Phase 4.
 extends RefCounted
+const Maniac = preload("res://workshop/maniac.gd")
 const WatchReports = preload("res://workshop/watch_reports.gd")
 
 const Tuning = preload("res://sim/tuning.gd")
@@ -572,6 +573,11 @@ static func unmixed_error(view: Dictionary, listener: Dictionary, card: Dictiona
 		return 0.0
 	var role: String = str(card.get("role", ""))
 	var src: String = str(card.get("source", ""))
+	# On a script with a Maniac, whether a Sexton's bell worked and a Gravedigger read true bear on who did the killing
+	# (Maniac.doubted; review of #1450). A Delusional one is weighed town by town there.
+	if Maniac.doubted(view, card):
+		var on: int = int(card.get("data", {}).get("night", card.get("night", -1))) if role == "sexton" else int(card.get("night", card.get("observed_at", {}).get("day", -1)))
+		return maxf(ReadingChallenges.poison_chance(view, listener, on, "" if src == str(listener.get("id", "")) else src), _argued_doubt(listener, card))
 	if not role in ["nightwatch", "wakeman", "monitor"] or src in ["", "player", "evidence", "town"] or list_broken_chance(view, listener, card) > 0.0:
 		return 0.0
 	var me: String = str(listener.get("id", listener.get("knowledge", {}).get("self", "")))

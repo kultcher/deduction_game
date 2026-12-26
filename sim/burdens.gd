@@ -279,7 +279,7 @@ static func evil_marked_bluff(w, n, why: String) -> bool:
 ## The same draw for any known burden evil might bluff (Ill-Omened at a nomination too).
 ## Unrequited may still be bluffed even when already claimed, damped by BLUFF_UNREQUITED_CONTESTED_DAMP.
 static func evil_burden_bluff(w, n, kind: String, why: String) -> bool:
-	if not n.is_evil() or not on_script(w, kind):
+	if not n.is_evil() or not on_script(w, kind) or load("res://sim/gainsayer_callout.gd").ruled_out_by_team(w, n, kind):
 		return false
 	var contested: bool = not known_claimants(w, n, kind).is_empty()
 	if contested and kind != "unrequited":
@@ -293,7 +293,7 @@ static func evil_burden_bluff(w, n, kind: String, why: String) -> bool:
 	var p: float = Tuning.Burden.BLUFF_REACTIVE + Tuning.Burden.BLUFF_SILENCE_PER_DAY * silent_days(w)
 	if contested:
 		p *= Tuning.Burden.BLUFF_UNREQUITED_CONTESTED_DAMP
-	if w.public_claims.any(func(pc): return str(pc.get("role", "")) == "rumormonger"):
+	if w.standing_claims().any(func(pc): return str(pc.get("role", "")) == "rumormonger"):
 		p *= Tuning.Burden.BLUFF_RUMORMONGER_DAMP
 	p *= 1.0 - _evil().caution(w, n)
 	var r := RandomNumberGenerator.new()
@@ -311,7 +311,7 @@ static func evil_burden_bluff(w, n, kind: String, why: String) -> bool:
 ## same public tier a real holder would, damped by its caution ("bolder with silence follows
 ## the same rules as good", Michael Q16). Very rare on day 1.
 static func evil_silence_claim(w, n) -> Dictionary:
-	if n.silenced or not n.is_evil() or not on_script(w, "marked") or not known_claimants(w, n, "marked").is_empty():
+	if n.silenced or not n.is_evil() or not on_script(w, "marked") or not known_claimants(w, n, "marked").is_empty() or load("res://sim/gainsayer_callout.gd").ruled_out_by_team(w, n, "marked"):
 		return {}
 	if str(w.evil_plan.get("bluffs", {}).get(n.id, "")) == "":
 		return {}
@@ -418,7 +418,7 @@ static func rumor_showed_omen(w) -> bool:
 		if str(e.get("kind", "")) != "reading" or not w.by_id.has(e["by"]):
 			continue
 		for ie in w.by_id[e["by"]].info_log:
-			if ie.get("role", "") == "rumormonger" and ie.get("shared", false) and str(ie.get("data", {}).get("secret", "")) == "ill_omened":
+			if ie.get("role", "") == "rumormonger" and ie.get("shared", false) and not Gifts.withdrawn(ie) and str(ie.get("data", {}).get("secret", "")) == "ill_omened":
 				return true
 	return false
 

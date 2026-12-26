@@ -92,6 +92,7 @@ const LINES = {
 	"defence_true_sighting": "Yep, {source} saw right, I was out! Here's the thing, though.",
 	"defence_desperation": "Look, I don't know why everyone's looking at me, but I know I'm not evil!",
 	"defence_framed": "It's a frame-up! Evil wants me gone, so don't help it!",   # Michael, Dec 22
+	"take_back_claim": "Got to say this. I'm not the {role}. Never was. Got scared and said it. Sorry!",   # a lie told to stay safe (Michael, Dec 25)
 	"offer_thanks": "Wait, seriously? Awesome! I'll sleep way easier tonight, thanks!",
 	"distrust_action": "Hold on, I don't trust you after that! {action}",
 	"distrust_outsider": "Look, you're an outsider, I'm not sure I can trust you yet.",
@@ -177,6 +178,20 @@ const LINES = {
 	"augur_reading_hot": "Hot! In the {phase} of {day}, at {building}, the Demon was right there with me!",
 	"augur_reading_warm": "Warm! In the {phase} of {day}, at {building}, evil was close!",
 	"augur_reading_cold": "Cold! In the {phase} of {day}, at {building}, nothing evil anywhere near me!",
+	# The Gainsayer (Michael, Dec 24; docs/design/gainsayer_lines.md).
+	"gainsayer_all": "Three things! No {minion} here. No one's {burden}. {person} isn't the Demon. Got all that?",
+	"gainsayer_hold": "No {minion} here. {person} isn't the Demon. There's a third thing, but I'm keeping it. Hard, that! Ask me later.",
+	"gainsayer_asked": "All right, all right! No one's {burden}. Kept it back in case somebody said they were.",
+	"gainsayer_claimed": "Knew it'd come in handy! Kept one thing back: no one here is {burden}. So you can't be, {claimant}!",
+	"gainsayer_rumour": "Wait, {teller} heard someone's {burden}? Can't be. Kept this back, but no one is!",
+	"gainsayer_few": "Right, the third thing! No one here is {burden}. Wanted to know who to trust first. Can't wait any longer.",
+	"gainsayer_last": "Quick, before it's too late! Kept one thing back. No one here is {burden}.",
+	"gainsayer_minion": "No {minion} here. Cross it off!",
+	"gainsayer_burden": "No one's {burden}. Learned it the first night.",
+	"gainsayer_person": "{person}? Not the Demon. Not on the first night, anyway. Don't know more than that.",
+	"gainsayer_callout": "{claimant} says they're {burden}? Can't be. No one is. Learned it the first night.",
+	"gainsayer_callout_objection": "Hang on, I'm {burden}! So that's wrong. Your gift's wrong.",
+	"gainsayer_callout_answer": "Know what I learned. No one's {burden}. So one of us is wrong. Which?",
 	"day_only_here": "Nobody except who's literally right here!",
 	"day_you_were_there": "You were there! You saw me! Is this a trick question?",   # Michael, Dec 22
 	"duty_warden": "Posted right outside {target}'s door on guard duty!",
@@ -420,6 +435,8 @@ const LINES = {
 	"rebut_seen_elsewhere_unsure": ["{claim_block}? Pretty sure I saw {subject} at {seen_block}!"],
 	"rebut_seen_out": ["Home? No! Saw {subject} out at {seen_block} on {night}!"],   # Michael, Dec 12
 	"rebut_seen_out_unsure": ["Think {subject} was out at {seen_block} on {night}. Not home!"],
+	"rebut_stayed_in": "Out? I saw you go in on {night}, {claimant}! Never saw you come out!",   # Michael, Dec 24
+	"stayed_in_doubt": "{claimant} says they were out on {night}? I saw them go in! Didn't see them come out!",   # Michael, Dec 24
 	"nominate_withheld_revenant": ["I'd name {want}! Except they could be the Revenant, and then hanging them turns one of us. No thanks!"],   # Michael, Dec 15
 	"question_suspect": "Right, you've been watching. Who's top of your list?",   # NPC questions (Michael, Dec 17)
 	"question_sure_good": "Anyone you're sure about? Good, I mean. Need someone to back.",

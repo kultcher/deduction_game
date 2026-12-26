@@ -212,6 +212,8 @@ static func _listener(input: Dictionary, n, now: Dictionary, w = null) -> void:
 	# docs/design/npc_questions.md). Absent when the player has said nothing to it.
 	if not n.player_words.is_empty():
 		input.listener.connections["words"] = n.player_words.duplicate(true)
+	if not n.case_merit.is_empty():
+		input.listener.connections["words"] = preload("res://game/card_picks.gd").with_words(n, n.player_words, int(now.get("day", -1)))
 	input.listener["disowned_reports"] = []
 	for key in n.history:
 		if str(key).ends_with(":3"):
@@ -307,6 +309,10 @@ static func withheld_seen(w, n) -> Array:
 static func spared_nights(w) -> Array:
 	var Evil = load("res://sim/evil.gd")
 	var out: Array = []
+	# A Maniac may have been choosing instead (Michael, Dec 24: it picks more at random), so whom the Demon spared says
+	# only as much as the Demon may have been: the chance that none of the Minions dealt is one.
+	var minions: Array = w.case_script.minions if w.case_script != null else []
+	var chose: float = maxf(0.0, 1.0 - float(w.initial_evil_ids.size() - 1) / float(minions.size())) if "maniac" in minions else 1.0
 	for night in range(0, w.day + 1):
 		var victims: Array = w.npcs.filter(func(n): return not n.alive and str(n.death_cause) == "demon" and int(n.death_day) == night)
 		if victims.is_empty():
@@ -322,6 +328,8 @@ static func spared_nights(w) -> Array:
 				continue
 			values[n.id] = float(Evil.public_claim_value(claimed[n.id], night)) if claimed.has(n.id) else 0.0
 		out.append({"night": night, "values": values})
+		if chose < 1.0:
+			out[-1]["chose"] = chose
 	return out
 
 static func _reading(source: String, e: Dictionary) -> Dictionary:

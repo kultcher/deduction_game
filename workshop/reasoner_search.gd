@@ -354,6 +354,11 @@ static func _ordered_live_candidates(view: Dictionary, cards: Array, value: Dict
 						var pidx: int = Solver.person_index(view, pid)
 						if pidx >= 0:
 							neg_demon_mask |= (1 << pidx)
+				elif role == "gainsayer" and str(d.get("person", "")) != "":
+					# The person it names isn't the Demon (they may still be a Minion).
+					var gpidx: int = Solver.person_index(view, str(d.person))
+					if gpidx >= 0:
+						neg_demon_mask |= (1 << gpidx)
 				elif role in WatchReports.ROLES:
 					for pid in WatchReports.seen_in(role, d):
 						var pidx: int = Solver.person_index(view, pid)
@@ -392,12 +397,17 @@ static func _ordered_live_candidates(view: Dictionary, cards: Array, value: Dict
 	var needs_holders: bool = type == "secret_mod" or (req_modifier != "" and req_modifier != "marked")
 	for card in cards:
 		var role: String = card.get("role", "")
-		if role in ["seer", "archivist", "gravedigger", "chronicler", "augur", "executor", "registrar", "diviner"] or card.get("kind", "") == "totem" or card.get("testimony_only", false):
+		if role in ["seer", "archivist", "gainsayer", "gravedigger", "chronicler", "augur", "executor", "registrar", "diviner"] or card.get("kind", "") == "totem" or card.get("testimony_only", false):
 			needs_demon = true
 		if role in ["seer", "diviner", "dowser", "surveyor", "rumormonger", "martyr", "gravedigger", "chronicler", "augur", "magistrate", "executor", "registrar"] or card.get("testimony_only", false):
 			needs_marked = true
 		if role == "chronicler" or (role == "rumormonger" and card.get("data", {}).get("secret", "marked") != "marked"):
 			needs_holders = true
+		# The Gainsayer's burden not in play: worlds must say which burden they hold.
+		if role == "gainsayer" and str(card.get("data", {}).get("secret", "")) != "":
+			needs_holders = true
+			if str(card.data.secret) == "marked":
+				needs_marked = true
 		var fb: int = Solver.Roles.forbidden_burdens(card)
 		if fb != 0:
 			needs_holders = true

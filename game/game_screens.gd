@@ -631,6 +631,10 @@ static func named_in(g, id: String) -> Array:
 				else:
 					out.append("named as Executor charge (#%d: %s's Executor reading, night 0)" % [c["n"], src])
 			continue
+		if role_id == "gainsayer":
+			if str(d.get("person", "")) == id:
+				out.append("not the Demon (#%d: %s's Gainsayer reading, night 0)" % [c["n"], src])
+			continue
 		if role_id == "registrar":
 			if str(d.get("target", "")) == id:
 				var rnames: String = ", ".join(PackedStringArray(d.get("roles", []).map(func(r): return C.role_name(str(r)))))

@@ -40,7 +40,7 @@ Agents run in separate sessions and do not share memory. **Handoff entries in
 | **Artisan** (art assets, under Limner) | Puppet layers cut from portraits, Blender paper models and renders, and their tools (`tools/art/papercraft/`). Takes work from Limner or Michael. Presentation only; doesn't edit `ui/`. Limner reviews its PRs before Bailiff. |
 | **Vicar** (design) | Design discussion, `DESIGN.md`, and `docs/design/` proposals. Writes no game code. |
 | **Dot** (docs upkeep) | Keeps `DESIGN.md` and `TUNING_NARRATIVE.md` true to the code after each batch of merges. Markdown only; never records open work as finished; keeps Michael's dated decisions. Branches: `dot/<topic>`. Vicar still owns `DESIGN.md`'s shape and design reasoning. |
-| **Coroner** (per playtest) | Playtest review (`docs/playtests/<seed>.md`). Routes findings to owning leads; changes no game code. |
+| **Assessor** (per playtest; "Coroner" until Dec 25, 2026) | Playtest review (`docs/playtests/<seed>.md`). Routes findings to owning leads; changes no game code. |
 | **Tally** (on request) | Balance sweeps and analysis. |
 | **Steward** (scheduled) | Maintenance sweeps on Monday mornings (`docs/maintenance/<date>.md`) and doc-only fixes (Michael, Dec 16: the Thursday run is off). |
 

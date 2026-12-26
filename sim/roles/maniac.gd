@@ -17,9 +17,8 @@ func _init() -> void:
 	night_walk = true
 	desc = "While you are alive, you hunt and kill in place of the Demon (dropping two traces); the Demon stays home. You register as a minion, not the Demon."
 	shape = "NONE"
-	# Experimental until the solver models a killer other than the Demon (night movement and
-	# traces assume the Demon walks to the victim): offered in the script editor and by playtest
-	# marks, never drawn on the Default or a dynamic script.
+	# Experimental: offered in the script editor and by playtest marks, never drawn on the Default or a
+	# dynamic script. The judge models it beside the ordinary Demon, the Breathstealer or the Vindictus, one to a script (workshop/maniac.gd).
 	status = "experimental"
 
 

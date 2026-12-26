@@ -68,7 +68,7 @@ static func _shadow_sync(w, n, s) -> void:
 			"pressure", "claimed_role", "claim_public", "max_tier", "told_readings", "night_block", "out_last_night",
 			# The player's answers to this NPC's questions: its good self heard them too
 			# (docs/design/npc_questions.md). Shared, not copied: only the real NPC writes them.
-			"player_answers", "player_words"]:
+			"player_answers", "player_words", "case_merit"]:
 		s.set(f, n.get(f))
 	for k in n.npc_trust:
 		s.npc_trust[k] = n.npc_trust[k]
@@ -292,7 +292,12 @@ static func restore_pre_turn_snapshot(w, n) -> void:
 				n.claimed_role = role_id
 				n.claim_public = true
 		elif who_id != "":
-			_mind().hear_claim(w, n, who_id, role_id, Tuning.Mind.PUBLIC_CLAIM_HEARING_WEIGHT, "public")
+			if pc in w.standing_claims():  # one taken back since isn't heard afresh (Lantern on #1452)
+				_mind().hear_claim(w, n, who_id, role_id, Tuning.Mind.PUBLIC_CLAIM_HEARING_WEIGHT, "public")
+	for rec in w.claims_withdrawn:  # and what was taken back before them while they were turned
+		if n.id in rec.hearers:
+			load("res://sim/take_back.gd").forget(w, n, rec)  # its own copies, from before (Bailiff on #1468)
+			load("res://sim/take_back.gd").hear(w, n, rec)
 	var prev_shared: Dictionary = snap.get("shared_readings", {})
 	for p in w.npcs:
 		if p == n:

@@ -68,7 +68,7 @@ static func _committed(w, n) -> bool:
 
 ## How n knows gift `role` is in play, in words for the log, or "" if it doesn't.
 static func learned_of(w, n, role: String) -> String:
-	for pc in w.public_claims:
+	for pc in w.standing_claims():
 		if str(pc.get("role", "")) == role and _good(w, str(pc.get("who", ""))):
 			return "%s claimed it" % w.by_id[pc["who"]].name
 	for id in n.known_claims:

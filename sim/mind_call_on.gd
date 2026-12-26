@@ -67,7 +67,7 @@ static func _untold_late(w, n) -> Array:
 			# back is a refusal, not "nothing" (Codex on #654). `_late_relay` still won't tell it.
 			if not e is Dictionary or M._reading_public(w, w.by_id[src_id], e):
 				continue
-			if n.told_to.has("town|late:%s:%d:%s" % [src_id, int(e.get("day", -1)), str(e.get("role", ""))]):
+			if n.told_to.has("town|late:%s:%s" % [src_id, load("res://sim/gifts.gd").night_key(e)]):
 				continue
 			out.append(e)
 	return out
@@ -80,6 +80,9 @@ static func respond(w, n, asker_id: String = "player") -> Dictionary:
 	var by: String = "the Demonologist" if asker_id == "player" else (w.by_id[asker_id].name if w.by_id.has(asker_id) else asker_id)
 	var asker_name: String = "Demonologist" if asker_id == "player" else by
 	var bump: float = Tuning.Meeting.CALL_ON_PRESSURE_BUMP
+	var CD = load("res://sim/content.gd")
+	if n.claim_public and CD.has_role_def(n.claimed_role):
+		CD.role_def(n.claimed_role).tell_kept(w, n, "it was called on")  # a Gainsayer's third fact (Michael, Dec 24)
 	var held: Array = _unshared_readings(w, n)
 	var lines: Array = []
 	var facts: Array = []

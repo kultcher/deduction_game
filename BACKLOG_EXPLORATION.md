@@ -37,6 +37,7 @@ needed; **[deferred]** = held for bigger design work.
   12. NPCs search for totems
   13. Should a bus earn evil trust?
   14. Evil clears a good soul to gain credibility
+  15. The Coroner lies about whom it chose
 - [Numbers](#numbers)
   1. Storyteller control over trace types
   2. Window sightings rise as the town grows watchful
@@ -256,6 +257,10 @@ needed; **[deferred]** = held for bigger design work.
   clearing Fenwick, though Odette really was the Confessor. Evil may already do some of this by accident when it
   makes up readings; nobody has checked. Owner **Beadle**, with **Lantern** on how a listener should weigh being
   cleared by someone. [tentative]
+
+- **The Coroner lies about whom it chose** (Michael, Dec 25): "Coroner can lie about who it chose to trick the Demon." It's a
+  kind of bait, so it goes with good people lying ([docs/design/good_lies.md](docs/design/good_lies.md), section 5) and its switch. The
+  role is in [docs/roles/coroner.md](docs/roles/coroner.md). `[open]`
 
 ## Numbers
 

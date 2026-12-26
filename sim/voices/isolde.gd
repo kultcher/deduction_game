@@ -92,6 +92,7 @@ const LINES = {
 	"defence_true_sighting": "{source} isn't wrong, I was out that night. Please, let me explain.",
 	"defence_desperation": "Please, I don't know why suspicion has fallen on me, and I'm terrified, but I know I'm not evil!",
 	"defence_framed": "Please, someone evil wants me blamed for this. Don't let them use you to hang me.",   # Michael, Dec 22
+	"take_back_claim": "Please don't be angry. I'm not the {role}. I was so frightened, and I said what I thought would keep me safe.",   # a lie told to stay safe (Michael, Dec 25)
 	"offer_thanks": "Oh, thank you, truly! Just knowing you're watching over me helps me breathe a little easier.",
 	"distrust_action": "Please understand why I'm frightened to trust you—{action}",
 	"distrust_outsider": "You're an outsider, forgive me, and I'm not sure I can trust you yet.",
@@ -178,6 +179,20 @@ const LINES = {
 	"augur_reading_hot": "It was Hot. In the {phase} of {day}, at {building}, the Demon was there with me. Forgive me, I'm still shaking.",
 	"augur_reading_warm": "It was Warm. In the {phase} of {day}, at {building}, evil was near. I felt it.",
 	"augur_reading_cold": "It was Cold. In the {phase} of {day}, at {building}, no evil came near me, I'm sure of it.",
+	# The Gainsayer (Michael, Dec 24; docs/design/gainsayer_lines.md).
+	"gainsayer_all": "I learned three things the first night, and I hope they spare someone. There's no {minion} among us, no one here is {burden}, and {person} isn't the Demon.",
+	"gainsayer_hold": "There's no {minion} among us, and {person} isn't the Demon. I know one more thing, but I'm afraid of what it might do. Please let me keep it a little longer.",
+	"gainsayer_asked": "I'm sorry. No one here is {burden}. I kept it back because I was afraid of who might be hurt by it.",
+	"gainsayer_claimed": "I'd hoped I wouldn't have to say this. I kept something back. No one here is {burden}, {claimant}. Please, tell us the truth.",
+	"gainsayer_rumour": "{teller} heard that one of two people is {burden}. Please don't hold it against either of them. I kept this back, but no one here is.",
+	"gainsayer_few": "I can't keep this from you any longer. No one here is {burden}. I was frightened of who might hear it.",
+	"gainsayer_last": "Please, let me say this while I can. I kept one thing back: no one here is {burden}.",
+	"gainsayer_minion": "There's no {minion} among us. Please, don't let anyone be hanged for being one.",
+	"gainsayer_burden": "No one here is {burden}. I'm glad that's one sorrow we don't have.",
+	"gainsayer_person": "{person} wasn't the Demon on the first night. I can't promise you they're harmless, but please remember that much.",
+	"gainsayer_callout": "I don't want to bring trouble on {claimant}, but they say they're {burden}, and no one here is.",
+	"gainsayer_callout_objection": "But I am {burden}. Please, I wouldn't lie about such a thing. Your gift must be wrong.",
+	"gainsayer_callout_answer": "I don't want to quarrel with you. But I can't unsay it: I learned that no one is.",
 	"day_only_here": "Only the neighbors who are right here with us now.",
 	"day_you_were_there": "You were there too. Is something wrong? You're not feeling ill, are you?",   # Michael, Dec 22
 	"duty_warden": "Keeping guard outside {target}'s door, praying no harm came near them.",
@@ -421,6 +436,8 @@ const LINES = {
 	"rebut_seen_elsewhere_unsure": ["I think I saw {subject} at {seen_block} on {night}. Maybe it was dark, but I think so."],
 	"rebut_seen_out": ["{liar} says {subject} was home on {night}, but I saw {subject} out at {seen_block}."],   # Michael, Dec 12
 	"rebut_seen_out_unsure": ["I'm almost sure I saw {subject} out at {seen_block} on {night}. I don't want to cause trouble."],
+	"rebut_stayed_in": "{claimant}, I don't want to quarrel, but I saw you go in on {night}. I never saw you come out.",   # Michael, Dec 24
+	"stayed_in_doubt": "I don't like to say it, but {claimant} says they were out on {night}. I saw them go in, and I didn't see them come out.",   # Michael, Dec 24
 	"nominate_withheld_revenant": ["Forgive me, I would name {want}, but I fear they could be the Revenant, and their hanging would turn one of us."],   # Michael, Dec 15
 	"question_suspect": "I hate to ask it… but who do you suspect most? I'd rather hear it from you than from a nomination.",   # NPC questions (Michael, Dec 17)
 	"question_sure_good": "Is there anyone you're sure is good? I'd feel so much safer knowing whom I can lean on.",

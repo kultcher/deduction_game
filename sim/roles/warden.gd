@@ -152,7 +152,7 @@ func told_saves(w, n) -> Dictionary:
 			continue
 		if _ward_rules_out(w, n, door, nd):
 			continue
-		var alternatives: int = w.public_claims.filter(func(pc): return pc["role"] == "veteran" and pc["who"] != n.id and w.by_id[pc["who"]].alive).size()
+		var alternatives: int = w.standing_claims().filter(func(pc): return pc["role"] == "veteran" and pc["who"] != n.id and w.by_id[pc["who"]].alive).size()
 		var belief: float = 1.0 / float(1 + alternatives)
 		if belief < Tuning.Roles.WARDEN_SAVE_BELIEF_MIN:
 			continue

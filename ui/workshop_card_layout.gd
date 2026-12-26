@@ -32,8 +32,40 @@ static func time_text(m, card: Dictionary) -> String:
 static func people_home(m, block: String) -> Array:
 	return m.model.view.people.filter(func(p): return p.get("home", "") == block).map(func(p): return p.id)
 
+## Picking answers is a risk for a reward, and a blank is free (Michael, Dec 25; docs/design/card_choices.md). His wording.
+const LEAVE_BLANK = "You can leave this blank, and nothing changes. A right answer makes your case land harder; a wrong one can make it land softer."
+const CLICK_CLEARS = "Click again to clear it."
+const REMOVE_CALL = "To leave it out, remove this card."
+
+## Whether an answer on `card` can be scored (CardPicks.picks_of): never whom a Lamplighter counted, why someone was out, or which of a
+## Psychologist's statements was false.
+static func scores(card: Dictionary, answer: Dictionary) -> bool:
+	return card.get("role", "") != "lamplighter" and (not answer.get("positive", []).is_empty() or not answer.get("blocks", []).is_empty() or str(answer.get("in_play_role", "")) != "")
+
+## The rule a card with something to answer carries in its hover text, or "". `els`: what's drawn on it.
+static func risk_note(card: Dictionary, els: Array) -> String:
+	if card.get("role", "") == "lamplighter" or card.get("duty_only", false):
+		return ""
+	# An Augur's Hot reading asks who was there from its right-click menu (LiveWorkshopFields.asks_who_was_there).
+	var asks: bool = els.any(func(el): return str(el.get("field", "")).get_slice(":", 0) in ["pick", "block", "resident", "th_role"]) \
+		or (card.get("kind", "") == "report" and card.get("role", "") == "augur" and str(card.get("data", {}).get("level", "")) == "hot")
+	return LEAVE_BLANK if asks else ""
+
+## `els` with the way back to blank on every answer the next click would clear. Where someone may be Marked, the second click says that
+## instead, so theirs waits for it.
+static func with_way_back(m, card: Dictionary, answer: Dictionary, els: Array) -> Array:
+	for el in els:
+		var kind: String = str(el.get("field", "")).get_slice(":", 0)
+		if not kind in ["pick", "block", "resident", "th_role"] or not (el.get("on", false) is bool and el.get("on", false) or str(el.get("state", "")) in ["on", "marked"]):
+			continue
+		var value: String = str(el.field).substr(kind.length() + 1)
+		var after: Dictionary = m.model.apply_answer(card, answer.duplicate(true), kind, value)
+		if not (value in after.get("positive", []) or value in after.get("blocks", []) or str(after.get("in_play_role", "")) == value):
+			el["tip"] = "%s. %s" % [str(el.tip).get_slice(": click", 0), CLICK_CLEARS]
+	return els
+
 ## What the card asks and how its answer is drawn, in card-local world units:
-## {h, els: [{t: face|tile|chip|label, ...}], text}. Shared by sizing and drawing.
+## {h, els: [{t: face|tile|chip|label, ...}], text, risk}. Shared by sizing and drawing.
 static func evidence_layout(m, id: String) -> Dictionary:
 	var node: Dictionary = m.model.nodes[id]
 	var card: Dictionary = m._evidence_card(id)
@@ -70,7 +102,7 @@ static func evidence_layout(m, id: String) -> Dictionary:
 			var refused: String = challenge_refusals(m.model.view, card, side)[0] if mode == RCh.HONEST and disabled else ""
 			var is_on: bool = RCh.canonical(node.mode) == mode or (mode == RCh.HONEST and node.mode == "delusional")
 			els.append({"t": "chip", "rect": Rect2(x, y, w, 26), "text": label, "on": is_on, "disabled": disabled, "field": "mode:" + mode,
-				"tip": refused if refused != "" else {"lying": "The reader is lying about this result.", RCh.HONEST: RCh.HONEST_TIP}[mode]})
+				"tip": refused if refused != "" else {"lying": "The reader is lying about this result.", RCh.HONEST: RCh.HONEST_TIP}[mode] + ("\n" + REMOVE_CALL if is_on else "")})
 			x += w + 8.0
 		y += 36.0
 		# Mistaken's cause (Michael, Nov 22): that night only, or Delusional all along, where
@@ -82,7 +114,7 @@ static func evidence_layout(m, id: String) -> Dictionary:
 				els.append({"t": "chip", "rect": Rect2(16.0, y, m.WIDTH - 32.0, 26), "text": cause[1], "on": cause_on, "disabled": false, "field": "mode:" + cause[0], "tip": cause[2]})
 				y += 32.0
 			y += 4.0
-		return {"h": y + 44.0, "els": els, "text": text_lines}
+		return {"h": y + 44.0, "els": els, "text": text_lines, "risk": REMOVE_CALL}
 	var answer: Dictionary = node.answers.get(card.get("id", ""), {})
 	var positive: Array = answer.get("positive", [])
 	var marked: Array = answer.get("marked", [])
@@ -319,7 +351,7 @@ static func evidence_layout(m, id: String) -> Dictionary:
 						"tip": "Direct night sightings cannot be misled." if dis_w else ("Why the statement was wrong: " + wopt[1])})
 					wx += ww + 5.0
 				y += 31.0
-	return {"h": y + 44.0, "els": els, "text": text_lines}
+	return {"h": y + 44.0, "els": with_way_back(m, card, answer, els), "text": text_lines, "risk": "" if unsupported(m, card) else risk_note(card, els)}
 
 ## Why each way of challenging this reading is greyed, or "" where it's open, in this
 ## order: mistaken, a lie, delusional all along (wording Michael, Dec 22). `side`: which
@@ -436,7 +468,7 @@ static func circumstantial_layout(m, id: String) -> Dictionary:
 	return {"h": h, "lines": wrapped, "incoming_count": incoming.size() + held.size()}
 
 ## A Trace Chain's lines on a Maniac script: whose each night is, the hanging the player marked, and who fits which (Michael, Dec 24).
-## The wording is a draft.
+## The wording is approved (Michael, Dec 24).
 static func _maniac_lines(m, ev: Dictionary) -> Array:
 	var lines: Array = []
 	var mark: Dictionary = {}

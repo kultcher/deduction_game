@@ -41,7 +41,7 @@ record is `docs/archive/playtest_triage_2026-11-13.md`.
     4. What someone freed from the Revenant's curse says when told they were turned
     5. People say what they think about who holds the burden
 - [3. Medium features (several days; touch a few systems)](#3-medium-features-several-days-touch-a-few-systems)
-  - None open
+  1. The Coroner, replacing the Executor *
 - [4. Major structural work (a week or more; design first)](#4-major-structural-work-a-week-or-more-design-first)
   1. Breathstealer integration and support
   2. Multi-demon script buildout
@@ -164,7 +164,9 @@ Each item goes to Michael through Seneschal before it's built, since some still 
      - it may kill someone just poisoned;
      - the message shown when a script has both the Maniac and the Scion is approved as written.
      - evil's cover lies are for the "true demon only". They never cover for the Maniac, and aren't told for the Demon on nights the Maniac hunts.
-   - **Still open:** a value for how random its choice of victim is.
+     - its choice of victim is much more random (Michael, Dec 25): about half the time it kills someone other than the Demon's first choice.
+   - **Built so far:** its scenes and kills (#1459), the trace solver and its panel (#1448, #1458), and the judge beside the ordinary Demon (#1450)
+     the Breathstealer (Lantern, Dec 25) and the Vindictus (Dec 26). The Hexer comes next, then two Demons at once.
 
    Owners: **Quill** (the rename, the script rule and the trace solver) and **Lantern** (the judge, the hunts and kill scoring), with
    **Beadle** (the kill) and **Herald** (the panel). `[decided]`
@@ -172,7 +174,8 @@ Each item goes to Michael through Seneschal before it's built, since some still 
    - **Maniac kills scored as hexes on custom scripts.** **[later]**
 
    - **The Maniac's hunts in the movement model** (Codex on #737; Lantern's proposal, Michael
-     made it open, Dec 4). The judge has no Maniac handling: a Maniac's kill is recorded as a
+     made it open, Dec 4). **Built for the ordinary Demon (Lantern, Dec 25), the Breathstealer (Dec 25) and the Vindictus (Dec 26); the others follow in Lantern's order, and until then no script
+     can pair it with them.** What it was: the judge had no Maniac handling: a Maniac's kill is recorded as a
      `demon_death`, and `LiveActivity.demon_visits` reads it as the Demon walking to the
      victim, on every script. Sightings on the Maniac's route then point at the Demon, though the
      Demon stayed home. With a Breathstealer on the script, the marked victim's delayed death is
@@ -282,7 +285,11 @@ Nothing open. The last item, Log hiding and unhiding a card, was built Dec 24 (H
 
 ## 3. Medium features (several days; touch a few systems)
 
-None open. The last one, declaring the Changeling, is on hold in BACKLOG_EXPLORATION.md (Dec 24).
+- **The Coroner, replacing the Executor** (Michael, Dec 25). Once per case, before a meeting, it secretly chooses someone. The morning after they
+  die, it learns their alignment and every role whose working ability chose them. **Cleared to build (Michael, Dec 25),** as an exception to the
+  hold. The role doc is [docs/roles/coroner.md](docs/roles/coroner.md). Owners: **Beadle**
+  (choosing, the readings and evil's bluff), **Quill** (the rename, the record of who chose whom, the Storyteller's choices), **Lantern** (the judge) and **Herald**
+  (cards, voices and wording). `[decided]`
 
 ## 4. Major structural work (a week or more; design first)
 
