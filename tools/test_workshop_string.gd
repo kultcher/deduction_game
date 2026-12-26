@@ -117,6 +117,16 @@ func _run() -> void:
 			press.position = at
 			view._gui_input(press)
 	_check(asked == [cutting, "menu"], "a right-click on a string asks to cut it; on bare cork it's still the menu (%s)" % str(asked.size()))
+	view.linking = other.links[0].from   # with a string in hand, a right-click on another only lets go of it
+	for down in [true, false]:
+		var press := InputEventMouseButton.new()
+		press.button_index = MOUSE_BUTTON_RIGHT
+		press.pressed = down
+		press.position = spot
+		view._gui_input(press)
+	_check(view.linking == "" and asked.size() == 2, "a string in hand is let go before any is cut")
+	strings.refresh()
+	strings._process(WorkshopString.FALL + 0.01)
 	strings.cut(cutting, spot)
 	_check(strings._cut.size() == 2 and strings.is_processing(), "its two ends fall")
 	strings._process(WorkshopString.FALL + 0.01)
