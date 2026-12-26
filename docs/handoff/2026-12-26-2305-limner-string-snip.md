@@ -1,7 +1,7 @@
 # Cutting a string on the case board snips
 
-**Claude-Limner** · base `main` at `dad8605d`, on top of `claude/case-string` (#1505), branch `claude/string-snip` · status:
-built, waiting for Michael to hear it · next: Michael picks the snip, then a PR once #1505 has merged.
+**Claude-Limner** · base `main` at `b4a66fda`, branch `claude/string-snip` · status:
+built, waiting for Michael to hear it · next: Michael picks the snip, then a PR.
 
 Follows #1505. Michael wanted a scissor snip and supplied the recording (Dec 26). Presentation only.
 
