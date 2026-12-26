@@ -165,6 +165,10 @@ class Storyteller:
 	## Leaning evil, a gift with an answer of its own gives that instead (the Surveyor's only for an
 	## all-good block; Michael, Dec 22).
 	const SEER_BROKEN_WRONG = 0.75
+	## A sound Wakeman speaks for someone evil is framing only once the frame works: the living good suspect them, on average, at
+	## least this many times as much as they do the living in general (Michael, Dec 26). Suspicion isn't a chance of being evil, so a
+	## fixed floor says little: everyone starts at 0.10, and even evil people average 0.13 when nobody plays.
+	const FRAME_WORKS_RATIO = 2.0
 	## A broken Gravedigger or Executor reading a Martyr who died in someone's place (proven before
 	## the town) still names the Martyr, but this often names a wrong, good role instead (Michael,
 	## Dec 11: "Poison/Delusion should keep a small chance to show something incorrect"). Never

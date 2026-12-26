@@ -13,6 +13,7 @@ signal clicked(kind, id)
 
 ## The Town Hall refusal (Michael, Dec 6; approved Dec 7), on the greyed marker.
 const TOWN_HALL_READ_TODAY = "You have already been through the Town Hall's records today. Come back tomorrow."
+const StandIn = preload("res://ui/stand_in.gd")
 const C = preload("res://sim/content.gd")
 const Tuning = preload("res://sim/tuning.gd")
 const UITheme = preload("res://ui/theme.gd")
@@ -59,6 +60,11 @@ const MAP_TOP = 16.6          # the image spans the full 1000 wide, centred vert
 const Layout = preload("res://ui/map_layout/map_layout.gd")
 const Geo = preload("res://ui/map_layout/map_geometry.gd")
 static var LAYOUT: Dictionary = Layout.load_data()
+## The build without the art (Michael, Dec 26) shows this in the painted map's place, drawn to the same 1536 x 1024 layout with its buildings on it.
+## Until then, the flat shapes in PLAIN.
+const PLAIN := {"ground": Color(0.38, 0.42, 0.33), "block": Color(0.47, 0.50, 0.39), "building": Color(0.60, 0.53, 0.42),
+	"cottage": Color(0.68, 0.60, 0.47), "line": Color(0.20, 0.17, 0.12)}
+const PLAIN_MAP := "res://assets/plain/town_map.png"
 static var MAP_IMAGE: String = LAYOUT.image                 # the lot-less map: lots are drawn from assets/art/terrain
 static var MAP_BLOCKS: Dictionary = LAYOUT.blocks           # each block's area on the image (for zoom, hits and highlights)
 static var MAP_PADS: Dictionary = LAYOUT.pads               # building lots: centre x, centre y, width, height, lot art ("" = none)
@@ -167,6 +173,7 @@ var reduced_motion: bool = false:
 				_lighting.set_phase(_lighting.current_phase, false)
 			queue_redraw()
 var _lighting: MapLighting = MapLighting.new()
+var _plain_map: Texture2D = load(PLAIN_MAP) if ResourceLoader.exists(PLAIN_MAP) else null   # held, or it's freed before the frame shows
 var _air: MapAir = MapAir.new()   # smoke, mist, cloud shadows and rain (Michael, Dec 25)
 var _mourning: MapMourning = MapMourning.new()   # the map picture, darkening with each death (Michael, Dec 25)
 var _smoking: Array = []          # what has smoke this draw: [art, box, seed]
@@ -505,7 +512,9 @@ func _draw_sign_on(canvas: Control, font, r: Rect2, text: String, fs: int, activ
 	var h: float = r.size.y
 	var plaque = UITheme.nine("ui/plaque_red" if active else "ui/plaque_cream", h, [h * 0.3, h * 0.25, h * 0.3, h * 0.25])
 	if plaque != null:
-		canvas.draw_style_box(_gold_plaque(plaque) if block and not active else plaque, r)
+		if block and not active:
+			plaque = _gold_plaque(plaque) if plaque is StyleBoxTexture else StandIn.plaque("ui/plaque_gold", [0, 0, 0, 0])
+		canvas.draw_style_box(plaque, r)
 	else:
 		canvas.draw_rect(r, UITheme.color("paper"))
 	canvas.draw_string(font, Vector2(r.position.x, r.position.y + h * 0.68), text, HORIZONTAL_ALIGNMENT_CENTER, r.size.x, fs,
@@ -539,6 +548,13 @@ func _draw() -> void:
 		if base_map != null:
 			_mourning.set_dead(int(w.seed_value), w.npcs.filter(func(n): return not n.alive).size(), w.npcs.size())
 			_mourning.place(base_map, map_screen_rect, _p(_px(GALLOWS_AT)))
+		elif _plain_map != null:   # a build without the art: Michael's own drawing, once he's made it
+			draw_texture_rect(_plain_map, map_screen_rect, false)
+		else:
+			draw_rect(map_screen_rect, PLAIN.ground)
+			for b in BLOCK_RECTS:
+				draw_rect(_r(_block_rect(b)), PLAIN.block)
+				draw_rect(_r(_block_rect(b)), PLAIN.line, false, 1.5)
 		# Lots: dirt under the buildings and the cottages.
 		for l in MAP_PADS:
 			var pad: Array = MAP_PADS[l]
@@ -605,11 +621,13 @@ func _draw() -> void:
 			var art = _art(PAPER_ART[l], 0.5) if BESPOKE and PAPER_ART.has(l) else _art("buildings/" + BUILDING_ART.get(l, "cottage_red"), 0.5)
 			var graves: bool = BESPOKE and l == "graveyard"   # the graveyard is drawn from its parts
 			var drawn = _draw_graveyard(w, tint) if graves else (_draw_art(art, LR.grow_individual(0, LR.size.y * 0.1, 0, 0), "contain", tint) if art != null else LR)
-			if BESPOKE and PAPER_ART.has(l) and not graves:
+			if BESPOKE and PAPER_ART.has(l) and not graves and art != null:
 				_light_windows(PAPER_ART[l], drawn)
 				_smoking.append([PAPER_ART[l], drawn, l])
-			if art == null and not graves:
-				draw_rect(LR, Color(0.3, 0.26, 0.22) * tint)
+			if graves and drawn.size == Vector2.ZERO:
+				drawn = LR
+			if art == null and _plain_map == null:   # his drawing has the buildings on it
+				draw_rect(LR, PLAIN.building * tint)
 				draw_rect(LR, UITheme.color("border"), false, 1.5)
 			var here_l = g.moved and g.loc == l and not night
 			var sign_r = drawn
@@ -647,7 +665,8 @@ func _draw() -> void:
 			var cot = own if own != null else _art("buildings/" + ("cottage_red" if n.id.hash() % 2 == 0 else "cottage_blue"), 0.25)
 			var hd = _draw_art(cot, HR.grow(HR.size.x * (0.22 if own != null else 0.15)), "contain", tint) if cot != null else HR
 			if cot == null:
-				draw_rect(HR, Color(0.22, 0.2, 0.18))
+				draw_rect(HR, PLAIN.cottage)
+				draw_rect(HR, PLAIN.line, false, 1.5)
 			if own != null:
 				_draw_mourning(n, hd)
 			if own != null and n.alive:   # a dead person's cottage stays dark, and its chimney cold (Michael, Dec 25)
@@ -984,7 +1003,8 @@ func _draw_people(font) -> void:
 			var foot = Vector2(x0 + placements[i].col * step, base_y - row * hh * 0.55)
 			var t = _art("standees/" + n.id, 0.3)
 			var rr = Rect2(foot - Vector2(hh * 0.4, hh), Vector2(hh * 0.8, hh))
-			draw_circle(foot + Vector2(0, -2), hh * 0.3, Color(0, 0, 0, 0.35))
+			if not StandIn.needed():
+				draw_circle(foot + Vector2(0, -2), hh * 0.3, Color(0, 0, 0, 0.35))
 			if t != null:
 				rr = _contain_rect(t, rr)
 				_ui_standees.append({"tex": t, "rect": rr})   # above the grade, with a milder tint
