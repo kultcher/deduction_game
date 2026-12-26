@@ -1400,8 +1400,9 @@ class Evil:
 	## What a publicly claimed gift is worth to the Demon, where it isn't KILL_INFO_CLAIM
 	## (Michael, Nov 20). A claimed info gift scores KILL_INFO_CLAIM unless listed; a gift
 	## that isn't info scores only if listed. The Sexton's counts while its bell is unrung
-	## (it can stop a Scion rising).
-	const KILL_CLAIM_BY_ROLE = {"lamplighter": 2.0, "psychologist": 2.0, "warden": 3.0, "sexton": 2.0, "nightwatch": 3.5}
+	## (it can stop a Scion rising). The Monitor and the Magistrate came down from 3.0 (Michael, Dec 26: the Monitor
+	## "doesn't name people", so "it's not quite as dangerous to evil", and the Magistrate to "a similar priority level").
+	const KILL_CLAIM_BY_ROLE = {"lamplighter": 2.0, "psychologist": 2.0, "monitor": 2.0, "magistrate": 2.0, "warden": 3.0, "sexton": 2.0, "nightwatch": 3.5}
 	## Gifts that can point at the Demon or clear people get one shared bonus on top
 	## (Michael, Nov 20; Night Watch added Nov 29 at 3.5 + 1.0 = 4.5).
 	const KILL_IDENTIFIER_ROLES = ["seer", "augur", "dowser", "diviner", "confessor", "nightwatch", "wakeman"]
