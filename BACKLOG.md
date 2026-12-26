@@ -13,8 +13,8 @@ Dec 23). Each priority item goes to Michael through Seneschal before it's built,
 design work. It stays for everything else.
 
 **Priority (Michael, Dec 23):** the items in the [Priority section](#priority-michael-dec-23)
-come first. Four are left: voting from Dec 23, and three Michael added on Dec 24: the scoring
-system, good NPCs lying tactically, and the Maniac (was the Brute).
+come first. Three are left: voting from Dec 23, and two Michael added on Dec 24: the scoring
+system, and good NPCs lying tactically.
 
 **State of play (Nov 16):** the connections belief model is on in play, and since purge
 phase 3 (Nov 18) it's the only one (design and spec in [docs/belief_model.md](docs/belief_model.md)).
@@ -29,7 +29,6 @@ record is `docs/archive/playtest_triage_2026-11-13.md`.
   1. Count-aware voting, and the vote's presentation *
   2. Scoring system *
   3. Good NPCs lie tactically *
-  4. The Maniac (was the Brute) *
 - [1. Bugs and quick fixes (hours, low risk)](#1-bugs-and-quick-fixes-hours-low-risk)
 - [2. Small features and tuning (a day or so each)](#2-small-features-and-tuning-a-day-or-so-each)
   - [NPC behaviour](#npc-behaviour)
@@ -85,8 +84,8 @@ step 4.
 
 ## Priority (Michael, Dec 23)
 
-Michael moved six items here on Dec 23, and the scoring system joined them on Dec 24. They aren't ranked. Four are left. The podium answer, Workshop
-tabs, most of the Workshop cleanup, the case archive, gift doubt, the card picks that count (Dec 26) and evil's tailored bluffs (Dec 26) are built and closed, as is the Dec 11 slate (BACKLOG_COMPLETED.md).
+Michael moved six items here on Dec 23, and the scoring system joined them on Dec 24. They aren't ranked. Three are left. The podium answer, Workshop
+tabs, most of the Workshop cleanup, the case archive, gift doubt, the card picks that count (Dec 26), evil's tailored bluffs (Dec 26) and the Maniac (Dec 26) are built and closed, as is the Dec 11 slate (BACKLOG_COMPLETED.md).
 Each item goes to Michael through Seneschal before it's built, since some still need design work.
 
 1. **Count-aware voting, and the vote's presentation** (Michael, Dec 20).
@@ -103,9 +102,13 @@ Each item goes to Michael through Seneschal before it's built, since some still 
 
    Owners **Beadle** (votes), with **Herald** (the tally's presentation). `[decided: direction]`
 
-2. **Scoring system** (moved here Dec 24): a score at the end of each case, and why the player lost. **Michael started it on Dec 24.** Herald
-   is building the framework: a score screen between the grim reveal and the final tabbed screen, and the score in Past Cases.
-   - **Only the actual score for now,** with no "possible score" (Michael, Dec 24). The numbers are placeholders.
+2. **Scoring system** (moved here Dec 24): a score at the end of each case, and why the player lost. **The first version is built**
+   (Herald, #1427): a score screen between the grim reveal and the final tabbed screen, and the score in Past Cases.
+   - **Only the actual score for now,** with no "possible score" (Michael, Dec 24).
+   - **The numbers are placeholders until progression** (Michael, Dec 26): "for now just make up the numbers, we'll rework them once we actually get
+     into progression."
+   - **Not built yet:** "why you lost", a guess at the Burden, credit for a good case, clemency, catching a lie, reading the poison, exposing a bluff,
+     turning the town, and naming the kinds of evil in play. The difficulty multiplier is a number, so it waits for progression.
    - **The screen and its wording are approved** (Michael, Dec 24; #1427). Missed bonuses aren't listed, and "Days to spare" is dropped.
    - **What it scores:** identification credit (separating evil alignment, the exact Minion gift and a useful execution), the
      accuracy of guesses, and why the player lost (wrong read, missed, never available, failed to persuade). Confidence marks were
@@ -114,7 +117,7 @@ Each item goes to Michael through Seneschal before it's built, since some still 
      executing the Revenant turned the last good NPC.)
    - **Design note:** [docs/design/scoring.md](docs/design/scoring.md).
 
-   Owner **Herald**. In progress. `[decided: direction]`
+   Owner **Herald**. `[decided: direction]`
 
 3. **Good NPCs lie tactically** (Michael moved it to Priority, Dec 24). **Approved to build (Michael, Dec 24)** in the design
    note's order, taking back a claim first: [docs/design/good_lies.md](docs/design/good_lies.md). Owners **Beadle** and **Lantern**, with **Herald** (the switch and
@@ -159,57 +162,6 @@ Each item goes to Michael through Seneschal before it's built, since some still 
      A caught lie still implicates strongly, so both need care. The "holds their claimed
      gift" premise was merged into "is good" (Michael, Nov 20); revisit if this is decided.
      [open]
-
-4. **The Maniac (was the Brute)** (merged by Michael, Dec 11). **No longer held (Michael, Dec 24).**
-
-   **Decided (Michael, Dec 24):**
-   - **Renamed the Maniac.** Built (#1440).
-   - **Never on a script with the Scion.** Built (#1440): dynamic scripts hold to it, and a custom script with both can't be used.
-   - **Its purpose:** "Scion covers for a Demon who gets caught early, Maniac covers the Demon early by looking like the Demon."
-   - **Where:** dynamic and custom scripts for now, in the end with any Demon.
-   - **Killing:** it always kills like the ordinary Demon, with a much more random choice of victim. The real Demon's own rules start the night the
-     Maniac is executed. On a night the bell tolls, the Demon hunts instead.
-   - **Bluffs:** the Demon keeps the walking bluff if it walks; a Hexer prefers bluffs that don't.
-   - **No faked quiet nights.** Passers can leave a third trace.
-   - **Approved to build:** Lantern's plan for the judge ([maniac_judge.md](docs/design/maniac_judge.md)) and Quill's for the trace solver
-     ([maniac_traces.md](docs/design/maniac_traces.md)). Michael's answers to them:
-     - it goes only with the Demons the judge is ready for, in Lantern's order;
-     - the solver doesn't say that three traces mean the Maniac. The manual says "The Maniac always leaves two Traces that point toward it. Someone
-       passing by may also leave one there." The rest of the wording is approved too;
-     - townsfolk use the number of traces once they've been told it;
-     - start with the script's own odds;
-     - it may kill someone just poisoned;
-     - the message shown when a script has both the Maniac and the Scion is approved as written.
-     - evil's cover lies are for the "true demon only". They never cover for the Maniac, and aren't told for the Demon on nights the Maniac hunts.
-     - its choice of victim is much more random (Michael, Dec 25): about half the time it kills someone other than the Demon's first choice.
-   - **Built so far:** its scenes and kills (#1459), the trace solver and its panel (#1448, #1458), and the judge beside the ordinary Demon (#1450)
-     the Breathstealer (Lantern, Dec 25), the Vindictus, the Hexer and two Demons at once (Dec 26). That finishes Lantern's plan for the judge.
-
-   **What's left:** only the judge's speed (Argon, #1498). The item closes when that merges.
-
-   Owners: **Quill** (the rename, the script rule and the trace solver) and **Lantern** (the judge, the hunts and kill scoring), with
-   **Beadle** (the kill) and **Herald** (the panel). `[decided]`
-
-   - **Maniac kills scored as hexes on custom scripts.** **Built** (Lantern, Dec 26): the hex accounts only for the nights no Maniac hunted.
-
-   - **The Maniac's hunts in the movement model** (Codex on #737; Lantern's proposal, Michael
-     made it open, Dec 4). **Built for the ordinary Demon (Lantern, Dec 25), the Breathstealer (Dec 25), the Vindictus, the Hexer and two Demons at once (Dec 26).** What it was: the judge had no Maniac handling: a Maniac's kill is recorded as a
-     `demon_death`, and `LiveActivity.demon_visits` reads it as the Demon walking to the
-     victim, on every script. Sightings on the Maniac's route then point at the Demon, though the
-     Demon stayed home. With a Breathstealer on the script, the marked victim's delayed death is
-     skipped but the Maniac's victim is still read as the Breathstealer's visit. No golden seed
-     deals a Maniac. The fix: a Maniac hunt night as a walk of its own, possible only for the
-     Maniac's holder. Owner Lantern. **[built]**
-
-   - **Trace solver: let a scene hold two killer traces (Maniac)** (Michael, Dec 6, via Seneschal).
-     **Built (Dec 25; #1448, #1458):** on a script with the Maniac, two traces can be lit for a night, and a scene can hold three. As it stood:
-     Today the player can pick only one trace a night. A Maniac kill that leaves two killer traces at
-     one scene can't be represented, and the tooltip calls the second trace a passer's. Low priority
-     while the Maniac is experimental.
-
-     Owners: **Quill** (evidence), with **Herald** (the Workshop panel).
-
-     **[built]**
 
 ---
 

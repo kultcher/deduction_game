@@ -28,10 +28,15 @@ void fragment() {
 	vec2 p = (UV - 0.5) * (box + 2.0 * spread);
 	float d = card(p, box * 0.5, 14.0);
 	float t = TIME * (1.0 - still);
-	// Soft beams, wandering slowly round the card and never quite repeating.
-	float a = atan(p.y, p.x);
-	float beams = 0.5 + 0.5 * sin(a * 7.0 + t * 0.55 + 1.7 * sin(a * 3.0 - t * 0.31));
-	beams = mix(beams, 0.5 + 0.5 * sin(a * 13.0 - t * 0.8 + 2.0 * sin(a * 2.0 + t * 0.2)), 0.4);
+	// Soft beams, wandering slowly round the card. Placed by how far round the edge they are, not by angle, so a tall
+	// card is lit as evenly down its sides as at its corners.
+	vec2 e = clamp(p, -box * 0.5, box * 0.5);
+	float round_it = box.x + box.y;
+	float along = abs(p.x) * box.y > abs(p.y) * box.x ? (p.x > 0.0 ? box.x + (e.y + box.y * 0.5) : box.x * 2.0 + box.y + (box.y * 0.5 - e.y))
+		: (p.y < 0.0 ? e.x + box.x * 0.5 : box.x + box.y + (box.x * 0.5 - e.x));
+	float a = along / round_it * 3.14159265;
+	float beams = 0.5 + 0.5 * sin(a * 9.0 + t * 0.55 + 1.3 * sin(a * 4.0 - t * 0.31));
+	beams = mix(0.62, mix(beams, 0.5 + 0.5 * sin(a * 16.0 - t * 0.8 + 1.5 * sin(a * 3.0 + t * 0.2)), 0.4), 0.6);
 	float far = clamp(1.0 - max(d, 0.0) / spread, 0.0, 1.0);
 	float glow = pow(far, 2.6) * 0.42 + pow(far, 1.5) * 0.40 * beams;
 	float rim = exp(-max(d, 0.0) / 7.0) * 0.42;      // brightest right at the edge, as if the lamp were just behind

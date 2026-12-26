@@ -1,11 +1,13 @@
 ## One card on the Script Select screen (Limner; Michael, Dec 26): a script's name and description on a dark card that
 ## comes up toward the player with coloured light behind it (ui/fx/lift_card.gd). ui/script_select.gd lays them out.
-##   card.setup("Dynamic", "…", Color("2fb39c"), true)
-##   card.pressed.connect(…)     # a click, Enter or Space
-##   card.enabled = false        # (setup's last argument) a script still to come: a dashed outline, no lift, no light, and it can't be picked
+##   var card = ScriptCard.make("Dynamic", "…", Color("2fb39c"))
+##   card.chosen.connect(…)      # a click, Enter or Space
+##   card.enabled = false        # a script still to come: a dashed outline, no lift, no light, and it can't be picked
 ##   card.art = texture          # optional; without it the card draws its own ornament, so no picture is needed
 ## Leave ROOM clear round each card for the lift; the light fades out past that, over whatever is there.
 extends Button
+
+signal chosen
 
 const UITheme = preload("res://ui/theme.gd")
 const LiftCard = preload("res://ui/fx/lift_card.gd")
@@ -44,12 +46,12 @@ var _lift
 var _name: Label
 var _words: Label
 
-func setup(card_title: String, card_description: String, light: Color, ready_to_play: bool = true) -> void:
-	name = "Card_" + card_title.replace(" ", "")
-	title = card_title
-	description = card_description
-	glow = light
-	enabled = ready_to_play
+static func make(card_title: String, card_description: String, light: Color) -> Button:
+	var c = load("res://ui/script_card.gd").new()
+	c.title = card_title
+	c.description = card_description
+	c.glow = light
+	return c
 
 func _init() -> void:
 	custom_minimum_size = Vector2(160, 240)
@@ -59,6 +61,7 @@ func _init() -> void:
 	_words = _label(UITheme.serif())
 	_words.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_lift = LiftCard.attach(self, glow)
+	pressed.connect(func(): chosen.emit())
 	resized.connect(_lay_out)
 	ready.connect(_lay_out)   # a size given before it joins the tree sends no "resized"
 
