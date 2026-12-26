@@ -24,6 +24,8 @@ const LocationSolver = preload("res://workshop/location_solver.gd")
 const TraceTooltip = preload("res://ui/trace_tooltip.gd")
 const TermDefs = preload("res://ui/term_defs.gd")
 const AssumptionCards = preload("res://ui/workshop_assumptions.gd")
+const WorkshopString = preload("res://ui/workshop_string.gd")
+var strings: WorkshopString = WorkshopString.new()   # the links, as string and tacks (Michael, Dec 26)
 var model
 var zoom = 0.85
 var pan = Vector2(50, 10)
@@ -79,6 +81,10 @@ const STAND_OFF = "Stand-off"
 const STAND_OFF_TIP = "One word against another. Most will wait for more, but a few may take your side."
 var font: Font = CanvasSkin.serif()
 const WIDTH = 300.0
+
+func _init() -> void:
+	strings.setup(self)
+	add_child(strings)
 
 func _ready() -> void:
 	clip_contents = true
@@ -189,12 +195,9 @@ func _screen(rect: Rect2) -> Rect2:
 	return Rect2(rect.position * zoom + pan, rect.size * zoom)
 
 func _draw() -> void:
-	draw_rect(Rect2(Vector2.ZERO, size), Color("171f29"))
-	var spacing = 40.0 * zoom
-	for x in range(int(fposmod(pan.x, spacing)), int(size.x), maxi(1, int(spacing))):
-		for y in range(int(fposmod(pan.y, spacing)), int(size.y), maxi(1, int(spacing))):
-			draw_circle(Vector2(x, y), 1.0, Color("2b3540"))
+	strings.board()
 	if model == null:
+		strings.render()
 		return
 	hit.clear()
 	fields.clear()
@@ -204,31 +207,14 @@ func _draw() -> void:
 	for id in model.nodes:
 		if not model.nodes[id].has("merged"):
 			hit[id] = _screen(world_rect(id))
+	strings.refresh()
+	strings.render()
 	var link_labels: Array = []
-	for edge in model.links:
-		if not hit.has(edge.from) or not hit.has(edge.to):
-			continue
-		var a: Rect2 = hit[edge.from]
-		var b: Rect2 = hit[edge.to]
-		var up = a.get_center().y > b.get_center().y
-		var start = Vector2(a.get_center().x, a.position.y if up else a.end.y)
-		var end = Vector2(b.get_center().x, b.end.y if up else b.position.y)
-		var color = Color("c5a869") if edge.kind == "supports" else (Color("c0392b") if edge.kind == "contradicts" else Color("6aabb1"))
-		var points = PackedVector2Array()
-		for i in range(25):
-			var t = float(i) / 24.0
-			points.append(start.bezier_interpolate(start + Vector2(0, -65 if up else 65), end + Vector2(0, 65 if up else -65), end, t))
-		draw_polyline(points, color, 2.0, true)
-		var direction = (end - points[23]).normalized()
-		draw_colored_polygon(PackedVector2Array([end, end - direction * 10 + direction.orthogonal() * 5, end - direction * 10 - direction.orthogonal() * 5]), color)
-		if edge.kind == "explains_outing":
-			link_labels.append({"at": points[12], "text": "could explain outing", "fs": 14, "color": color})
-		elif edge.kind == "read_together":
-			link_labels.append({"at": points[12], "text": "read together", "fs": 13, "color": color})
-		elif edge.kind == "contradicts":
-			link_labels.append({"at": points[12], "text": "contradicts", "fs": 13, "color": color})
-		elif edge.kind == "given":
-			link_labels.append({"at": points[12], "text": "given " + model.title(edge.from), "fs": 13, "color": color})
+	for l in strings.labels:
+		var words: Array = {"explains_outing": ["could explain outing", 14], "read_together": ["read together", 13],
+			"contradicts": ["contradicts", 13], "given": ["given " + model.title(l.edge.from), 13]}.get(l.edge.kind, [])
+		if not words.is_empty():
+			link_labels.append({"at": l.at, "text": words[0], "fs": roundi(words[1] * clampf(zoom * 1.25, 0.75, 1.0)), "color": l.color})
 	for id in hit:
 		_draw_card(id, hit[id])
 		for ring in needed_rings(id):
@@ -241,8 +227,6 @@ func _draw() -> void:
 		var lrect = Rect2(lbl["at"] - Vector2(lw / 2.0, lh / 2.0), Vector2(lw, lh))
 		draw_style_box(CanvasSkin.flat(Color(0.09, 0.12, 0.16, 0.9), lbl["color"].darkened(0.35), 1, 6, 0), lrect)
 		draw_string(font, Vector2(lrect.position.x + 6.0, lrect.position.y + lfs + 1.0), lbl["text"], HORIZONTAL_ALIGNMENT_LEFT, -1, lfs, lbl["color"])
-	if linking != "" and hit.has(linking):
-		draw_line(hit[linking].get_center(), get_local_mouse_position(), Color("f3d484"), 2, true)
 	for gid in group:
 		if hit.has(gid):
 			draw_rect(hit[gid].grow(5.0), Color("7fc4ff"), false, 2.0)
@@ -668,7 +652,11 @@ func _gui_input(event: InputEvent) -> void:
 				node.at = [next.x, next.y]
 			drag_out = event.position.x < 0.0 and movers.size() == 1
 		last_mouse = event.position
-		queue_redraw()
+		if linking != "" and box_from == null and not panning and drag == "":
+			strings.refresh()
+			strings.render()   # only the string in hand moves: leave the cards as they are
+		else:
+			queue_redraw()
 	elif event is InputEventKey and event.pressed and event.keycode == KEY_ESCAPE and (linking != "" or not group.is_empty() or box_from != null):
 		# Something to cancel: cancel it and keep the key. With nothing to cancel, Esc goes on
 		# to the Case board (it closes, or leaves fullscreen).
