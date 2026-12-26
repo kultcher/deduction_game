@@ -156,6 +156,11 @@ lie's real use is with **the town**: it answers the pressure without naming a gi
 - the real holder speaks up;
 - four or fewer are left alive.
 
+**How rare it is as first built** (Beadle, Dec 25; 60 games with the switch on and no player). A lie only ever replaces holding back, and good people lied in 1 game of 60.
+Of 8 chances in 40 seven-person games, 2 had a gift the Demon wouldn't come for, 2 had been seen out with no modest gift to explain it, 2 didn't dare, and 2 lied. **Open, for
+Michael:** leave it that rare, or let some confident people who would have named their real gift under pressure name a modest one instead. Beadle and Claude-Vicar recommend the
+second. Evil took a claim back 10 times in 50 games, so if good people almost never do, a changed story still means evil.
+
 **A claimed Martyr has a job.** When someone good is about to hang, the town may ask why the Martyr doesn't step in. That's a fair way for the
 player to catch the lie.
 
