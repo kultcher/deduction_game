@@ -141,6 +141,9 @@ func _init() -> void:
 	var relayed_card: Dictionary = {"kind": "sighting", "subject": [me.id], "source": rel.id, "relay_source": wit.id, "phase": C.NIGHT, "day": 1, "block": "market", "text": "x"}
 	var before_rel: float = me.npc_trust[rel.id]
 	me.traits["confidence"] = 0.2
+	# Its answer for that night is settled as "not a stolen face", so this is the plain rebuttal: which excuse someone draws where a Changeling
+	# is on the script is tools/test_confront_secret.gd's.
+	me.dialogue_memory["face_blamed"] = {"1": false}
 	var r: Dictionary = Press.press(w, me, relayed_card)
 	# At least the flat loss: with several glimpses of it that night on record, a stolen face
 	# (the Changeling on the script) may explain most of them, so the floor can be all it costs.

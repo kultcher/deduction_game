@@ -111,9 +111,12 @@ explainable in hindsight (pillars 2 and 3).
   day ends.
 - **Cast pool (15):** persistent characters with fixed personalities (trait baselines in
   `sim/content.gd`) who are dealt different occupations and roles each case, or sit it
-  out. Personality must never predict alignment. Agnes, Bartholomew, Constance, Dorian,
-  Edda, Fenwick, Greta, Hollis, Isolde, Jory, Kiran, Lian, Merrin, Nisha, Odette; each has
+  out. Personality must never predict alignment. Agnes, Bartholomew, Constance, Desmond,
+  Edda, Finnegan, Greta, Howell, Isobel, Jory, Kiran, Lian, Merritt, Nisha, Odette; each has
   a portrait (with five expressions), a standee, an ink colour and a voice.
+  Michael renamed five of them on Dec 26, and the town, now Vesper's Cross (was Hollowmere): Desmond (was Dorian),
+  Finnegan (Fenwick), Howell (Hollis), Isobel (Isolde) and Merritt (Merrin). Ids and file names keep the old names, and so do
+  older records.
 
 ## Time
 
@@ -464,7 +467,7 @@ As at a Clocktower table, a Storyteller shapes the case within the rules: it dea
     sweeps; the player doesn't see it. Settings saved before the rename still load
     (`Storyteller.LEGACY_SETTINGS`), and an old "neutral" loads as Balanced.
 - **Open:** a solvability check, using the same world enumeration, and Medium visits the
-  Storyteller directs ("I was called to Hollis's home") (BACKLOG, "Storyteller/director and
+  Storyteller directs ("I was called to Howell's home") (BACKLOG, "Storyteller/director and
   solvability check"). **[open]** The Storyteller today
   doesn't guarantee a unique or solvable case.
 
@@ -693,7 +696,7 @@ the dead's **publicly claimed** gift for their last night (weight 3; e.g. a dead
 "yes" on the scapegoat or carried on from an earlier yes, or clearing a publicly named
 demon); a sighting of the scapegoat near the death (1.5); "nothing new" (0.8); the dead's
 public stance (0.8); "home" (0.4). After the first frame, framing paths are offered only
-about half the time. Both name the hearth ("Communing with the dead at Dorian's hearth").
+about half the time. Both name the hearth ("Communing with the dead at Desmond's hearth").
 
 ### Roster directions
 
@@ -741,7 +744,7 @@ a busybody's gossip, or a fearful NPC asking for your protection in exchange for
 gift). Accepting costs the phase; declining is free. The approach waits for your answer:
 no other action is taken until you accept or decline. It plays in the conversation view
 (#162): first a passage with no portrait covers the phase change ("You part ways with
-Edda as the afternoon sun reaches its zenith. As you cross past the mill, Dorian waves you
+Edda as the afternoon sun reaches its zenith. As you cross past the mill, Desmond waves you
 down."; in the morning only the second sentence), held on Continue; then the approacher
 speaks, with your choices under them. Someone you just talked with doesn't approach you in
 the next phase. Someone who came to tell you news,
@@ -867,7 +870,7 @@ obvious is heard a little more strongly (Michael, Dec 25; [card choices](docs/de
   **when you learned it** (every disclosure: who told you, public or private).
 - **One fact, one card:** the same fact reaching you again (privately, relayed, at a
   meeting) is another disclosure on the same card. The same fact from two witnesses is two
-  cards that know about each other (`corroborated_by`, "(also seen by Dorian)").
+  cards that know about each other (`corroborated_by`, "(also seen by Desmond)").
 - **Withholding** is a card too ("X claims the Archivist but won't share what it has shown
   them"), weak speech.
 - Hidden cards fade (42% opacity) when shown; only filed cases can be deleted.
@@ -2065,7 +2068,7 @@ state changes (its viewer was retired Nov 19). Entry types and filters: README "
 - **Guided tutorial:** a bespoke 7-person deal, with scripted behavior and coach marks
   through the opening days (`sim/tutorial_case.gd`, `ui/tutorial_steps.gd`).
   It teaches Lookout, asking about a night, the board, Workshop filing and nominations:
-  catching Hollis's false alibi is grounds to act, not proof he killed anyone. The
+  catching Howell's false alibi is grounds to act, not proof he killed anyone. The
   tutorial can be skipped; after play has started, skipping removes the guide rather than
   replacing the case. See `docs/tutorial_steps.md` for the step format. Its beats are set;
   it needs polish, and a recheck that it still plays out correctly after recent changes

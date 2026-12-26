@@ -123,7 +123,8 @@ static func grave_count(w) -> int:
 
 ## A townsperson's own cottage art (named after them in full: Bartholomew, not bart).
 static func cottage_art(n) -> String:
-	return "cottages_poc/%s-cottage-papercraft-v1" % String(n.name).to_lower()
+	# By id, not the shown name, which can change (Michael, Dec 26). The files say "bartholomew" for "bart".
+	return "cottages_poc/%s-cottage-papercraft-v1" % ("bartholomew" if n.id == "bart" else str(n.id))
 
 static func _px(v: Vector2) -> Vector2:
 	return Vector2(v.x * 1000.0 / MAP_PX.x, MAP_TOP + v.y * 1000.0 / MAP_PX.x)
@@ -407,9 +408,9 @@ func _draw_mourning(n, box: Rect2) -> void:
 	var flowers := cottage_art(n).replace("cottages_poc/", "mourning/wilted/")
 	if _mourning.bleak > 0.0 and ResourceLoader.exists("res://assets/art/%s.png" % flowers):
 		draw_texture_rect(_art(flowers, 0.5), box, false, Color(1, 1, 1, _mourning.bleak))
-	if not n.alive and MapMourning.DOORS.has(String(n.name).to_lower()):
+	if not n.alive and MapMourning.DOORS.has(n.id):
 		var ribbon = _art("mourning/mourning_ribbon", 0.5)
-		draw_texture_rect(ribbon, MapMourning.ribbon_rect(n.name, box, ribbon), false)
+		draw_texture_rect(ribbon, MapMourning.ribbon_rect(n.id, box, ribbon), false)
 
 func _art(rel: String, scale: float = 0.5):
 	return UITheme.tex("art/" + rel, scale)

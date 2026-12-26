@@ -22,7 +22,7 @@ const STEPS = [
 	# ---- Day 1 ----------------------------------------------------------------------------
 	# Morning, forced: talk to Agnes (Michael, Dec 4). Ask about her gift first, spend the rest
 	# of the 3 questions without leaving or offering early, then agree to her end-of-talk lookout
-	# ask on Hollis.
+	# ask on Howell.
 	{"id": "d1_morning", "spotlight": "map",
 		"allow": ["go agnes", "go hill", "go chapel", "talk agnes"],
 		"buttons": ["Find Agnes", "Talk to Agnes"], "until": {"talk_with": "agnes"}},   # find, then talk (Michael, Dec 20)
@@ -38,10 +38,10 @@ const STEPS = [
 	{"id": "d1_promise",
 		"allow": ["yes", "y", "accept", "promise", "agree"],
 		"forbid": ["no", "n", "refuse", "decline", "bye", "leave", "done"],
-		"buttons": ["Watch Hollis tonight"],
+		"buttons": ["Watch Howell tonight"],
 		"until": {"phase": C.AFTERNOON}},
 	{"id": "d1_traits", "allow": [], "buttons": [], "until": {"ack": true}},
-	# Afternoon, free (Hollis can be talked to now), but the Town Hall waits for day 2.
+	# Afternoon, free (Howell can be talked to now), but the Town Hall waits for day 2.
 	{"id": "d1_afternoon", "forbid": ["records"], "grey": ["Check the Town Hall"], "until": {"phase": C.EVENING}},
 	# Evening, forced: the tavern's gossip. The tavern is on the Square: only that trip.
 	# Every button on the way is live and ringed (playtest 58715).
@@ -61,13 +61,13 @@ const STEPS = [
 
 	# ---- Day 2 ----------------------------------------------------------------------------
 	{"id": "d2_dawn", "allow": [], "buttons": [], "until": {"ack": true}},
-	# Morning, forced: Hollis is busy, so the Town Hall instead.
+	# Morning, forced: Howell is busy, so the Town Hall instead.
 	{"id": "d2_morning", "allow": ["go town hall", "go town_hall", "go square", "records"],
 		"buttons": ["Check the Town Hall"], "until": {"cmd": "records"}},
 	{"id": "d2_records", "allow": [], "buttons": [], "until": {"ack": true, "reading_closed": true}},
-	# Afternoon, forced: find Hollis at the tavern, and ask about last night first.
+	# Afternoon, forced: find Howell at the tavern, and ask about last night first.
 	{"id": "d2_afternoon", "allow": ["go tavern", "go square", "talk hollis"],
-		"buttons": ["Find Hollis", "Talk to Hollis"], "until": {"talk_with": "hollis"}},   # find, then talk (Michael, Dec 20)
+		"buttons": ["Find Howell", "Talk to Howell"], "until": {"talk_with": "hollis"}},   # find, then talk (Michael, Dec 20)
 	{"id": "d2_talk",
 		"allow": ["ask night"], "forbid": ["bye", "leave", "done"],
 		"buttons": ["Ask where they were"],
@@ -103,12 +103,12 @@ const STEPS = [
 		"on_start": "collapse_workshop_for_statements", "until": {"case_board_view": "statements"}},
 	# Evening, free (after viewing Statements, player returns to town map and finishes evening).
 	{"id": "d2_evening", "until": {"state": "meeting"}},
-	# The meeting, forced: nominate Hollis with the case. He panics and nominates Nisha; he hangs.
+	# The meeting, forced: nominate Howell with the case. He panics and nominates Nisha; he hangs.
 	{"id": "d2_meeting", "allow": ["nominate hollis", "guess"],
 		"forbid": ["nominate hollis raw"],
 		"require_case": "hollis",
 		"buttons": ["Nominate"],
-		"popup_buttons": ["Hollis", "Nominate on case", "Update case", "Nominate on another case", "File a case", "Use this card", "Cancel"],
+		"popup_buttons": ["Howell", "Nominate on case", "Update case", "Nominate on another case", "File a case", "Use this card", "Cancel"],
 		"until": {"state": "nomination"}},
 	{"id": "d2_vote", "allow": ["wait", "hear", "vote", "press", "guess"],
 		"buttons": ["Let the town speak", "Proceed", "Vote to", "Press them", "Close the meeting"], "until": {"state": "nomination", "nominee": "nisha"}},
