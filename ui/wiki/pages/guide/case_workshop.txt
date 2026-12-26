@@ -17,6 +17,7 @@ Once evidence is linked, the Premise card will display some information about ho
 # Shortcuts
 - **Double-click a card in your case**: open the tool it came from, or start a link
 - **Right-click a card**: see everything you can do with it
+- **Right-click a string**: cut it
 - **Drag a card out to the left**: take it out of the Workshop
 - **Shift + drag**: select several cards; drag one to move them all
 - **Delete**: take out the cards you’ve selected
