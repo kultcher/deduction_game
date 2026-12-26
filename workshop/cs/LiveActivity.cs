@@ -2846,8 +2846,9 @@ internal static class LiveActivityKernel
         factor.Maniac = mz;
     }
 
-    /// <summary>The world weighed over who did the killing: the Demon, or each Minion in turn as the Maniac.</summary>
-    private static double ManiacScore(WorldEntry world, CompiledMovementFactor factor)
+    /// <summary>The world weighed over who did the killing: the Demon, or each Minion in turn as the Maniac. `dayType`: the Demon is a
+    /// Hexer, whose hex kills only on the nights no Maniac hunts.</summary>
+    private static double ManiacScore(WorldEntry world, CompiledMovementFactor factor, bool dayType = false)
     {
         var mz = factor.Maniac;
         int demon = world.DemonOrMinusOne;
@@ -2873,7 +2874,7 @@ internal static class LiveActivityKernel
                     direct = 0.0;
             }
             if (direct > 0.0)
-                total = none * direct * DirectScore(world, factor, false, -1);
+                total = none * direct * DirectScore(world, factor, dayType, -1) * (dayType ? HexFactor(world, factor) : 1.0);
         }
         int bell = -1;
         for (int b = 0; b < mz.Bells.Length && bell < 0; b++)
@@ -2898,7 +2899,7 @@ internal static class LiveActivityKernel
                     fits = FitsHunts(mz, m, k == 0 ? bell : -1);
                 double read = part > 0.0 ? ManiacReadings(world, mz, m, k == 0 ? bell : -1) : 0.0;
                 if (read > 0.0)
-                    total += each * part * fits * read * HunterScore(world, factor, m, k == 0 ? bell : -1);
+                    total += each * part * fits * read * HunterScore(world, factor, m, k == 0 ? bell : -1, dayType);
             }
         }
         return known && fitted > 0.0 ? total / fitted : total;
@@ -2968,8 +2969,9 @@ internal static class LiveActivityKernel
     }
 
     /// <summary>The evidence with this Minion as the Maniac: they walk to each victim's door until they're hanged, and
-    /// the Demon keeps home until then.</summary>
-    private static double HunterScore(WorldEntry world, CompiledMovementFactor factor, int m, int bell)
+    /// the Demon keeps home until then. A Hexer never walks to a door: it's out as any Minion might be, and its hex kills on
+    /// the nights the Maniac doesn't.</summary>
+    private static double HunterScore(WorldEntry world, CompiledMovementFactor factor, int m, int bell, bool dayType)
     {
         var mz = factor.Maniac;
         int demon = world.DemonOrMinusOne;
@@ -2977,12 +2979,12 @@ internal static class LiveActivityKernel
         var asDemon = mz.DemonHome[bell + 1][m] ?? factor;
         var asHunter = mz.Hunter[bell + 1] ?? factor;
         double[] divisor = factor.NormGood ?? factor.ProfGood;
-        double result = 1.0;
+        double result = dayType ? HexFactor(world, factor, -1, 0, m, bell) : 1.0;
         for (int i = 0; i < factor.PeopleCount; i++)
         {
-            var from = i == demon ? asDemon : (i == m ? asHunter : factor);
+            var from = i == m ? asHunter : (i == demon && !dayType ? asDemon : factor);
             // The Maniac moves as the Demon does; i == m reads the hunter's column.
-            double pVal = PersonValue(i, world.Evil, world.ConvertedOrMinusOne, demon, i == demon || i == m, factor.HasConvertedProfiles,
+            double pVal = PersonValue(i, world.Evil, world.ConvertedOrMinusOne, demon, i == m || (i == demon && !dayType), factor.HasConvertedProfiles,
                 from.ProfGood, from.ProfMinion, from.ProfDemon, from.ProfConverted, from.Contests, factor.Contests, factor.ContestTruth, false,
                 from.Guards, unreq, factor.ProfUnrequited);
             result *= Math.Max(pVal, GdFloor1e30) / Math.Max(divisor[i], GdFloor1e30);
@@ -2991,18 +2993,18 @@ internal static class LiveActivityKernel
         {
             var st = factor.SceneTables[s];
             result *= Hunts(mz, m, bell, mz.SceneNights[s])
-                ? ManiacScene(world, factor, st, mz.W3[s], m)
+                ? ManiacScene(world, factor, st, mz.W3[s], m, dayType ? -1 : demon)
                 : (st.SceneTraceCount > 2 ? 0.0 : SceneOne(world.Evil, world.ConvertedOrMinusOne, demon, st, factor.TracePasserEps, factor.TraceUnknownWeight));
             if (result <= 0.0)
                 return 0.0;
         }
-        return result * MonitorScoreWorld(world, factor.MonitorTables, false, -1, 0, m, bell, mz);
+        return result * MonitorScoreWorld(world, factor.MonitorTables, dayType, -1, 0, m, bell, mz);
     }
 
     /// <summary>A scene where the Maniac left two traces: one alone was never theirs, and a third is a passer's. Every way
     /// of telling theirs apart is as likely. How many there are counts too, against how often the Demon's own scene
-    /// shows as many (its second is always a passer's).</summary>
-    private static double ManiacScene(WorldEntry world, CompiledMovementFactor factor, SceneTableData st, double[] w3, int m)
+    /// shows as many (its second is always a passer's). `home`: the Demon, who kept in, or -1 for a Hexer, who may have passed by.</summary>
+    private static double ManiacScene(WorldEntry world, CompiledMovementFactor factor, SceneTableData st, double[] w3, int m, int home)
     {
         if (st.SceneTraceCount < 2)
             return 0.0;
@@ -3015,17 +3017,17 @@ internal static class LiveActivityKernel
         {
             double own = st.TwoCited ? w1 * st.W2[m] : w1;
             double demonShows = factor.Maniac.ExtraTrace * PasserChance(evil, conv, demon, -1, st, eps);
-            double alone = 1.0 - factor.Maniac.ExtraTrace * PasserChance(evil, conv, m, demon, st, eps);
+            double alone = 1.0 - factor.Maniac.ExtraTrace * PasserChance(evil, conv, m, home, st, eps);
             return own * alone / Math.Max(demonShows, 1e-12);
         }
-        double p1 = PasserExpectedWeight(evil, conv, m, st, st.W1, eps, factor.TraceUnknownWeight, demon);
+        double p1 = PasserExpectedWeight(evil, conv, m, st, st.W1, eps, factor.TraceUnknownWeight, home);
         if (!st.TwoCited)
             return (2.0 * w1 + p1) / 3.0;
         double w2 = st.W2[m];
-        double p2 = PasserExpectedWeight(evil, conv, m, st, st.W2, eps, factor.TraceUnknownWeight, demon);
+        double p2 = PasserExpectedWeight(evil, conv, m, st, st.W2, eps, factor.TraceUnknownWeight, home);
         if (w3.Length == 0)
             return (w1 * w2 + w1 * p2 + p1 * w2) / 3.0;
-        double p3 = PasserExpectedWeight(evil, conv, m, st, w3, eps, factor.TraceUnknownWeight, demon);
+        double p3 = PasserExpectedWeight(evil, conv, m, st, w3, eps, factor.TraceUnknownWeight, home);
         return (w1 * w2 * p3 + w1 * p2 * w3[m] + p1 * w2 * w3[m]) / 3.0;
     }
 
@@ -3161,7 +3163,7 @@ internal static class LiveActivityKernel
             if (p == conv && mt.CrossConverted.Length > p)
                 c[p] = mt.CrossConverted[p];
             else if (p == demon)
-                c[p] = maniacHunts ? 0.0 : (dayType ? mt.CrossMinion[p] : mt.CrossDemon[p]);
+                c[p] = dayType ? mt.CrossMinion[p] : (maniacHunts ? 0.0 : mt.CrossDemon[p]);
             else if (maniacHunts && p == maniac)
                 c[p] = mt.CrossDemon[p];
             else if ((evil & (1 << p)) != 0)
@@ -3638,6 +3640,8 @@ internal static class LiveActivityKernel
         // The demon's type is one hidden fact for the whole case: score the world as a walking
         // demon and as a Hexer (out at night like a minion, times the chance its hexes drew
         // these victims), then mix: (1-s)*walk + s*day*hex.
+        if (share >= 1.0)
+            return ScoreDayType(world, factor);
         double walk = ScoreTyped(world, factor, false);
         return (1.0 - share) * walk + share * ScoreDayType(world, factor);
     }
@@ -3653,6 +3657,8 @@ internal static class LiveActivityKernel
     {
         int dIdx = world.DemonOrMinusOne;
         int evil = world.Evil;
+        if (factor.Maniac != null && dIdx >= 0)
+            return ManiacScore(world, factor, true);
         double direct = DirectScore(world, factor, true);
         double hexDirect = HexFactor(world, factor, -1, 0);
         double moveSplit = direct;
@@ -3705,8 +3711,8 @@ internal static class LiveActivityKernel
         HexFactor(world, factor, -1, 0);
 
     /// <summary>With priorIdx &gt;= 0, kills on nights before priorUntil are scored as priorIdx's
-    /// hexes (a Scion succession: the executed demon struck those).</summary>
-    internal static double HexFactor(WorldEntry world, CompiledMovementFactor factor, int priorIdx, int priorUntil)
+    /// hexes (a Scion succession: the executed demon struck those). With maniac &gt;= 0, the nights that Minion hunted are none of the hex's.</summary>
+    internal static double HexFactor(WorldEntry world, CompiledMovementFactor factor, int priorIdx, int priorUntil, int maniac = -1, int bell = -1)
     {
         int curIdx = world.DemonOrMinusOne;
         if (curIdx < 0 || factor.HexKills.Length == 0)
@@ -3715,6 +3721,8 @@ internal static class LiveActivityKernel
         double m = 1.0;
         foreach (var hk in factor.HexKills)
         {
+            if (maniac >= 0 && Hunts(factor.Maniac, maniac, bell, hk.Night))
+                continue;
             int dIdx = priorIdx >= 0 && hk.Night < priorUntil ? priorIdx : curIdx;
             int goodAlive = System.Numerics.BitOperations.PopCount((uint)(hk.AliveMask & ~evil));
             double s = 0.0;

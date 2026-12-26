@@ -230,7 +230,8 @@ static func quiet_rivals(view: Dictionary, claimed: Dictionary, warden: String, 
 		var share: float = clampf(float(view.get("veteran_share", 0.0)), 0.0, 1.0)
 		var fit: float = share * float(living.filter(func(id): return claimed.get(id, []).is_empty()).size()) / float(living.size())
 		out = fit / (fit + 1.0 - share) if fit > 0.0 else 0.0
-	return out + day_demon_share(view)
+	# A Maniac hunting in its place always comes.
+	return out + day_demon_share(view) * (1.0 - preload("res://workshop/maniac.gd").hunting_odds(view, night))
 
 ## Stamps each Warden report in `cards` with what its guard is worth on that night:
 ## - "guard_share": the chance the guard is what kept the night quiet, where the Warden and the

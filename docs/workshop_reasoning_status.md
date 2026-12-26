@@ -670,13 +670,17 @@ not NPC memory of the answer as a fact.
     they've been told of. The judge weighs every way of pairing them, whatever the player lit.
   - A Veteran's attacker may have been a Minion who lives on that block.
   - A Gravedigger or Monitor who names the Maniac, or another Minion, says who did the killing or who didn't.
+  - A told bell, a Veteran's attacker and a Minion a Gravedigger found are read beside the walks and the Hexer's days, and count once themselves.
   - "The Demon spared them" counts as much as the Demon may have been the one choosing.
   - Beside a Breathstealer each killing shows whose it was: a victim who woke silenced was the Demon's, and one who didn't was the Maniac's. Killings
     that change hands when someone hangs point at them, and another of the Maniac's clears them of it. That's public, so it counts once
     (`Maniac.hanged_odds`). A believed bell gives its night back to the Demon, which can clear them or restore the case. Nobody is credited with a quiet
     night that only the change of hands made.
   - Beside a Vindictus, the night the Maniac hangs is dark and the killing changes hands on it, so "nobody was seen" fits.
-  - It goes only with the ordinary Demon, the Breathstealer or the Vindictus so far (`READY_DEMONS`), one to a script (`ScriptDef.JINXES`, `maniac_crowded`).
+  - Beside a Hexer nothing marks whose a killing was. On the Maniac's nights somebody walked to the door and the day says nothing. On the others nobody
+    walked, and where people spent the day is what tells. Its nights are read together, as a walker's are, with the days counted once beside them.
+    A guard explains a quiet night a little better than beside a lone Hexer, since a Maniac always comes (`Maniac.hunting_odds`).
+  - It goes with any one Demon (`READY_DEMONS`), and never two on a script (`ScriptDef.maniac_crowded`).
 - **A Wakeman's reading** (experimental; Michael, Dec 24; `workshop/watch_reports.gd`) is a Night Watch list about one person. "Was there"
   weighs on them as a list naming them, "wasn't" as one leaving them out, and neither says anything of others. "Wasn't there" is
   never told of a stolen face, so a Changeling doesn't soften it. An evil Wakeman's word is contested as any sighting is.
@@ -828,6 +832,8 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
 
 ## Change log
 
+- **2026-12-26 (the Maniac beside the Hexer, experimental; Michael, Dec 24):** No script could pair them. → Each death may have been the Maniac's walk or the hex, and the
+  day's evidence counts only for the nights no Maniac hunted. On every Maniac script, what people are told of who hunted is now read beside the walks. `test_maniac_judge`.
 - **2026-12-26 (the Maniac beside the Vindictus, experimental; Michael, Dec 24):** No script could pair them. → The two are weighed together: a night was dark if whoever hanged
   that day was a Minion, whichever Minion had been hunting. No new reasoning was needed. `test_maniac_judge`.
 - **2026-12-25 (card picks count when they're right; Michael, Dec 23 to 25):** What the player picked on a card changed nothing anyone believed. → When a
