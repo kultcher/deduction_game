@@ -161,6 +161,7 @@ func _run() -> void:
 	_breathstealer()
 	_vindictus()
 	_hexer()
+	_two_demons()
 	_others()
 
 
@@ -457,13 +458,10 @@ func _breathstealer() -> void:
 	# A quiet night after the Maniac's killing has no guard of the night before to thank.
 	var quiet: Dictionary = bs.call([[victim, 1]], [[a, 2]], [[b, 3]])
 	check(Protection.cause_nights(quiet, 2) == [2] and Protection.cause_nights(quiet, 4) == [3, 4], "a quiet night when the killing changes hands credits nobody for the night before")
-	# One Demon to a script.
 	var s = ScriptDef.default_script()
 	s.minions = ["maniac", "poisoner", "revenant", "changeling"]
 	s.demons = ["breathstealer"]
 	check(s.check(7).errors.is_empty(), "a script may pair the two now")
-	s.demons = ["demon", "breathstealer"]
-	check(s.check(7).errors == ["The Maniac can't share a script with more than one Demon (the townsfolk can't yet reason about them together)."] and ScriptBuilder.jinxed("maniac", ["demon", "breathstealer"]) and ScriptBuilder.jinxed("breathstealer", ["maniac", "demon"]) and not ScriptBuilder.jinxed("breathstealer", ["maniac"]), "but not with a second Demon (%s)" % [s.check(7).errors])
 
 
 ## Beside a Vindictus, hanging the Maniac does two things that night: the killing changes hands, and nobody can be seen. Whether it was dark goes by
@@ -581,10 +579,44 @@ func _hexer() -> void:
 	check(s.check(7).errors.is_empty() and not ScriptBuilder.jinxed("maniac", ["daykiller"]), "a script may pair the two now")
 
 
+## Two kinds of Demon on the script: which it is stays one hidden fact for the whole game, and each is weighed with its own Maniac.
+func _two_demons() -> void:
+	var minions: Array = ["maniac", "poisoner", "revenant"]
+	var on := func(demons: Array, deaths: Array, hangings: Array, silenced: Array = []) -> Dictionary: return _with(deaths, hangings, minions, demons, silenced)
+	var cards: Array = [_saw("s1", 1, a, _home(victim)), _trace("t1", 1, 0, 2, a), _saw("s2", 2, b, _home(teller))]
+	var near := func(x: PackedFloat64Array, y: PackedFloat64Array) -> bool: return x.size() == y.size() and range(x.size()).all(func(i): return absf(x[i] - y[i]) <= 1e-6 * maxf(1.0, absf(y[i])))
+	for other in ["vindictus", "daykiller"]:
+		var one: PackedFloat64Array = _scores(on.call(["demon"], [[victim, 1], [teller, 2]], [[a, 2]]), cards)
+		var two: PackedFloat64Array = _scores(on.call([other], [[victim, 1], [teller, 2]], [[a, 2]]), cards)
+		var both: PackedFloat64Array = _scores(on.call(["demon", other], [[victim, 1], [teller, 2]], [[a, 2]]), cards)
+		check(Maniac.possible(on.call(["demon", other], [], [])) and near.call(both, PackedFloat64Array(range(one.size()).map(func(i): return 0.5 * (one[i] + two[i])))), "beside an ordinary Demon or a %s, a town is weighed halfway between the two" % other)
+	var said: Dictionary = on.call(["demon", "daykiller"], [[victim, 1], [teller, 2]], [[a, 2]])
+	said["declared_demon_type"] = "hexer"
+	check(near.call(_scores(said, cards), _scores(on.call(["daykiller"], [[victim, 1], [teller, 2]], [[a, 2]]), cards)) and Connections.row(said) == "hunted", "and once the town declares a Hexer, as beside a Hexer alone")
+	# A Breathstealer beside another. Nothing says whose a killing was until someone wakes silenced; then it's the Breathstealer, and was all along.
+	for other in ["demon", "vindictus", "daykiller"]:
+		var pair: Array = [other, "breathstealer"]
+		check(Maniac.hunted(on.call(pair, [[victim, 1]], [[a, 2]])) == {"maniac": 0, "demon": 0}, "beside a %s or a Breathstealer, a killing shows nothing by itself" % other)
+		var told: Dictionary = on.call(pair, [[victim, 1]], [[a, 2]], [[b, 3]])
+		var alone: Dictionary = on.call(["breathstealer"], [[victim, 1]], [[a, 2]], [[b, 3]])
+		check(Maniac.hunted(told) == Maniac.hunted(alone) and Maniac.hanged_odds(told) == Maniac.hanged_odds(alone) and near.call(_scores(told, cards), _scores(alone, cards)), "until someone wakes silenced: then the first killing was the Maniac's, and the one hanged is blamed as beside a Breathstealer alone")
+	# So it is on a script with no Maniac.
+	var quiet: Array = ["poisoner", "revenant"]
+	check(near.call(_scores(_with([[victim, 2]], [], quiet, ["daykiller", "breathstealer"], [[victim, 2]]), cards), _scores(_with([[victim, 2]], [], quiet, ["breathstealer"], [[victim, 2]]), cards)), "with no Maniac either, someone silenced means it's no Hexer")
+	# Undeclared, a listener reads each night by itself, with what it's been told of who hunted beside it.
+	var bell: Dictionary = _card("bell", 2, {"kind": "report", "source": teller, "role": "sexton", "data": {"night": 2}})
+	var by_id: Dictionary = {}
+	for c in cards + [bell]:
+		by_id[c.id] = c
+	var nights: Array = Connections.items(by_id, by_id.keys(), ids, Connections.row(on.call(["demon", "daykiller"], [], [])), true).filter(func(it): return str(it.key).begins_with("night:") or str(it.key).begins_with("trace:"))
+	check(nights.size() == 3 and nights.all(func(it): return "bell" in it.ctx), "undeclared, a told bell is read beside every night and trace")
+	var s = ScriptDef.default_script()
+	s.minions = ["maniac", "poisoner", "revenant", "changeling"]
+	s.demons = ["demon", "daykiller", "breathstealer", "vindictus"]
+	check(s.jinx_problems().is_empty() and not ScriptBuilder.jinxed("maniac", s.demons), "a script may hold a Maniac with any Demons")
+
+
 func _others() -> void:
 	var cards: Array = [_saw("s1", 1, a, _home(victim)), _trace("t1", 1, 0, 2, a)]
-	for demons in [["demon", "daykiller"], ["demon", "vindictus"], ["demon", "breathstealer"]]:
-		var v: Dictionary = _with([[victim, 1]], [], ["maniac", "poisoner"], demons)
-		check(not Maniac.possible(v) and not LiveActivity.factors(v, cards, {})[0].has("maniac"), "not weighed with %s: the judge isn't ready" % " and ".join(demons))
 	check(not LiveActivity.factors(_with([[victim, 1]], [], ["poisoner", "scion"]), cards, {})[0].has("maniac"), "nor on a script without one")
 	check(not LiveActivity.factors(_with([[victim, 1]], [], []), cards, {})[0].has("maniac"), "nor where the script isn't known")
