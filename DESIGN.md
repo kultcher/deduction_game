@@ -297,7 +297,7 @@ explainable in hindsight (pillars 2 and 3).
   how much it explains that night's sightings; it does not itself earn trust. Reliable
   firsthand knowledge of the Changeling's death reduces later-night disguise likelihood
   by the reading's reliability, rather than ruling it out despite possible poison or Delusion.
-  This requires the listener's own Gravedigger/Executor result or one heard directly from a
+  This requires the listener's own Gravedigger/Coroner result or one heard directly from a
   publicly proven-good reader, not a relayed result (#1413).
 
 ### Physical evidence
@@ -443,7 +443,8 @@ As at a Clocktower table, a Storyteller shapes the case within the rules: it dea
       memory.
     - **Psychologist (broken):** two true statements, the weightiest: gift readings over
       sightings over alibis, and words that point at evil first.
-    - **Coroner (broken):** as the Gravedigger, but one the Demon killed never reads as evil.
+    - **Coroner (broken):** three times in four its list has a real role swapped for a false one, and about half of those times the
+      side is wrong too. Leaning evil, it tells a lie that helps evil whenever there is one. One the Demon killed never reads as evil.
     - **Revenant's curse:** the yes-voter the Demon would most like gone (its hunting
       priorities), unless the town strongly distrusts them.
     - **Burdens, where dealt:** Unrequited on a crowded block, with an evil beloved;
@@ -482,7 +483,7 @@ As at a Clocktower table, a Storyteller shapes the case within the rules: it dea
 | Confessor | Each night from night 1, summons one living person to their workplace or one of their two haunts, and learns whether their spirit is good. The person summoned walks there in a trance and believes they stayed home. An evil soul, or a Marked one that registers, leaves no memory of who came, only of where. Is out at night. |
 | Diviner (experimental, placeholder name) | The Dowser rework (Michael, Dec 24): the first time each day they're out in public on a block with two or more others also in public, learns whether at least one of those is a Minion. The Demon doesn't count. Marked can register. |
 | Dowser | The first time each day they're out in public on a block with two or more others also in public, learns how many of those are evil. A day reading, shared with its time. |
-| Coroner | Starts knowing one other person. If that person dies, learns their role the next morning (Marked reads as an evil role 30% of the time; poison or Delusional corrupts it). |
+| Coroner (experimental) | Once a game, just before a meeting, secretly chooses someone. The morning after they die, learns their alignment and every role whose working ability chose them (Marked reads as evil 30% of the time; poison or Delusional corrupts it). Evil may bluff it. See [the role](docs/roles/coroner.md). |
 | Gainsayer (experimental) | Starts knowing one Minion and one Burden that were not dealt, and one other person who was not the Demon at case start (they may still be a Minion). Sometimes announces that it is withholding the Burden fact, then reveals it later; it challenges a public claim of an excluded Burden unless silenced or doubting its gift. The ensuing exchange is speech, not another piece of evidence. Evil may bluff it. See [the role](docs/roles/gainsayer.md) (#1460, #1472). |
 | Gravedigger | Each night after an execution (a Martyr's hanging counts), learns the hanged person's true role. |
 | Lamplighter | Each night walks the lamp route through every block (so is out, and can be seen) and learns how many others were out. |

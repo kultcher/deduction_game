@@ -171,19 +171,19 @@ Evil doesn't know whom it chose.
 
 # Part 2. How it works today
 
-This is the Executor (`sim/roles/coroner.gd`; the name changed first, Dec 25).
+Built as Part 1 says (`sim/roles/coroner.gd`; Beadle, Dec 26). What Part 1 leaves open:
 
-- **On the first night** it's given one random person, and knows who.
-- **The morning after they die,** however they die, it learns their role.
-- **A Marked person** can register as evil, at the Storyteller's rate, as for the Gravedigger. The role shown is then a Demon or a Minion.
-- **If its gift is broken,** it gets a wrong role. It's never an evil one for someone the Demon killed or the town saw proven good. A Martyr who died in someone's
-  place reads true 9 times in 10.
-- **What it's worth to the Demon:** an information gift, until its person has died.
-- **Bluffing it:** evil names someone as its charge on the first night. It gives a reading when that person dies, or, if it hasn't told anyone the name yet, 65% of the time it
-  switches to whoever just did.
-- **The hints it can give:** "a gift of the dead", "a gift of the gallows" and "a gift of true callings".
+- **When it chooses:** before the first meeting at which it knows of someone claiming a gift worth taking from the town, told in public or to it in private. By the second day's meeting it
+  chooses anyway: someone it trusts who has claimed nothing, or failing that whoever it trusts most.
+- **The friend it tells** is someone it trusts, in a private talk, as it would trust them to pass on a reading. They keep it to themselves while the person lives.
+- **When it tells its list,** it remarks on anyone who has told the town a reading of the dead person in a gift that isn't on it. It never says they lied.
+- **A Marked person** can register as evil, at the Storyteller's rate, as for the Gravedigger.
+- **What it's worth to the Demon:** an information gift until the town has heard its list, then nothing.
+- **Bluffing it:** evil gives nobody a name beforehand. The morning after a death it may say the dead were whom it chose: always when the list helps evil, otherwise about two times
+  in three. The list starts from what an honest one would show, as far as evil can tell, then changes as Part 1 says.
+- **An old save** made with the Executor loads under the new name, and its readings still show.
 
-**Tests:** `test_roles_dead`, `test_roles_official`, `test_proven_good_never_evil`.
+**Tests:** `test_coroner`, `test_coroner_lists`, `test_coroner_judge`, `test_coroner_voiced`, `test_roles_dead`, `test_proven_good_never_evil`.
 
 ---
 
@@ -192,12 +192,12 @@ This is the Executor (`sim/roles/coroner.gd`; the name changed first, Dec 25).
 | | Should | Does today | Who |
 |---|---|---|---|
 | 1 | Named the Coroner | **Built** (Dec 25). Old scripts, cases and logs load under the new name | Quill |
-| 2 | Chooses someone once, before a meeting | Given a random person on the first night | Beadle |
-| 3 | Learns every role that chose them, and their alignment | Learns their role | Beadle |
-| 4 | The game keeps a record of which working abilities chose whom | **Built** (Dec 25): `AbilityLog.roles_on` in `sim/ability_log.gd`. No role reads it yet | Quill |
-| 5 | A bluffer builds a list, and can say it chose whoever just died | Names a charge, then a role | Beadle |
+| 2 | Chooses someone once, before a meeting | **Built** (Dec 26) | Beadle |
+| 3 | Learns every role that chose them, and their alignment | **Built** (Dec 26) | Beadle |
+| 4 | The game keeps a record of which working abilities chose whom | **Built** (Dec 25): `AbilityLog.roles_on` in `sim/ability_log.gd` | Quill |
+| 5 | A bluffer builds a list, and can say it chose whoever just died | **Built** (Dec 26) | Beadle |
 | 6 | The town weighs a list | **Built** (Dec 25), but for the Changeling on it (below) | Lantern |
-| 7 | Cards, voices, the role text and the manual | Written for the Executor | Herald |
+| 7 | Cards, voices, the role text and the manual | **Built** (Dec 25 and 26) | Herald |
 | 8 | Storyteller choices, in [storyteller.md](../design/storyteller.md) | **Written** (Dec 25) | Quill |
 
 **Lantern on the judge** (from the design and the code; nothing run): a fair cost.

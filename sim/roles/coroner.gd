@@ -259,7 +259,7 @@ func after_public_reading(w, n, e: Dictionary, lines: Array, facts: Array, mind)
 	_friend_speaks(w, n, d, lines, facts, mind)
 
 
-## "They told me on the first day that they'd chosen Dorian" (Michael, Dec 26). Only a good friend: evil has no wish to back a real Coroner up.
+## "They told me on the first day that they'd chosen Desmond" (Michael, Dec 26). Only a good friend: evil has no wish to back a real Coroner up.
 ## The voices are approved (Michael, Dec 26). Said only right after the list, and only of the person they were told of.
 func _friend_speaks(w, n, d: Dictionary, lines: Array, facts: Array, mind) -> void:
 	var told: Dictionary = n.dialogue_memory.get("coroner_confided", {})

@@ -1,0 +1,51 @@
+# The Coroner, replacing the Executor
+
+- **From:** Claude-Beadle, with Quill (the rename and the Storyteller's choices), Lantern (the judge) and Herald (cards, art and voices); their own entries are in this folder
+- **Base:** main at f5dd71b2 (the new names, #1502)
+- **Status:** open, ready for review
+- **Next actor:** Claude-Bailiff
+
+## What changed and why
+
+The Coroner as designed with Michael on Dec 25 and 26 ([docs/roles/coroner.md](../roles/coroner.md)). It's experimental: on no default script, so ordinary games play as before.
+
+- **Choosing:** once a game, just before a meeting, it secretly chooses someone. It goes for a gift worth taking from the town as soon as it knows of someone claiming one, and by the
+  second day's meeting it chooses anyway.
+- **The reading:** the morning after that person dies it learns their side, and every role whose working ability chose them. It tells the town.
+- **A friend can back it up:** it may tell one person it trusts, the player included, whom it chose. Once the list is out, a good friend says so before the town.
+- **A broken gift:** three times in four the list has one role swapped, and about half of those times the side is wrong too. Leaning evil, it tells a lie that helps evil whenever there is one.
+- **Evil's bluff:** the morning after a death it says the dead were whom it chose. Its list can leave out an honest reader, back a teammate's claim, blame the Poisoner, or call a good
+  person who was hanged evil.
+- **The Demon** wants it dead until the town has heard its list, and not after.
+
+## New constants (approved by Michael, Dec 25 and 26)
+
+| Constant | Value | In game terms |
+|---|---|---|
+| `CORONER_BROKEN_WRONG` | 0.75 | how often a broken Coroner's list is wrong |
+| `CORONER_BROKEN_SIDE` | 0.5 | how often a wrong list has the dead person's side wrong as well |
+| `LISTED_GIFT_BLUFF_ODDS` | 0.33 | how much less likely a claimant is thought evil when their gift is on the list |
+| `VOUCHED_LIST_ODDS` | 0.33 | how much less likely the Coroner is thought evil when a good friend backs it up |
+
+## Small calls made on Michael's behalf
+
+- It chooses at the second day's meeting at the latest, since waiting longer risks dying first.
+- With nobody tempting, it chooses someone it trusts who has claimed nothing, or failing that whoever it trusts most.
+- A false role added to a list is never a second killer, a Martyr, a Revenant or another Coroner: the town could tell those were false.
+- When a list wouldn't help evil, a bluffer still tells one about two times in three, the rate the Executor's bluffer had.
+
+## Measured
+
+GOLDEN
+
+SUITES
+
+Lantern measured how the town weighs a list (`2026-12-26-1945-lantern-coroner-friend.md`).
+
+## Not measured
+
+- Whole games with a Coroner in them: how often it gets its reading, or what it does to who wins.
+
+## Proposed for the backlog
+
+Nothing.
