@@ -63,6 +63,7 @@ func _init() -> void:
 	_lift = LiftCard.attach(self, glow)
 	pressed.connect(func(): chosen.emit())
 	resized.connect(_lay_out)
+	ready.connect(_lay_out)   # a size given before it joins the tree sends no "resized"
 
 func _label(font: Font) -> Label:
 	var l := Label.new()
