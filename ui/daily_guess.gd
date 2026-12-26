@@ -79,6 +79,12 @@ static func locked(g) -> Array:
 	return out
 
 
+## The day the last guess was locked, or -1.
+static func locked_day(g) -> int:
+	var history: Array = g.get_meta(META_LOCKED, {}).get("history", []) if g.has_meta(META_LOCKED) else []
+	return int(history[-1].day) if not history.is_empty() else -1
+
+
 ## The circles as the window opens: the locked guesses, then empty circles prefilled from the
 ## profile's Demon and Minion picks, marked "from_profile" (greyed) until the player confirms.
 static func prefill(g) -> Array:

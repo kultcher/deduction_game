@@ -14,6 +14,7 @@
 ## build_case) and declares the demon type on two-kind scripts (_declaration_command).
 ## --no-crosscheck and --no-declare give the earlier bot, for paired sweep cells.
 ##
+## --force-town ID[,ID] deals those town gifts, adding them to the script (an experimental one: --force-town diviner).
 ## --force-demon ID deals that demon type (the Demon stays on the script too, so the
 ## solver weighs both): e.g. --force-demon daykiller for the Hexer.
 ## --storyteller MODE sets the Storyteller's hand during play (sim/storyteller.gd): auto (play's
@@ -22,6 +23,7 @@
 ## (Nov 29) plus the neutral arm. A mode other than auto is part of the sweep cell's name.
 ## Balance sweep (docs/balance_sweep.md): --dynamic deals each case from
 ## ScriptBuilder.dynamic seeded by the case seed, so a game is reproducible from its seed.
+## --experimental town,minions,demons lets those sides draw experimental roles, as the New Case screen's "Allow Experimental?" does.
 ## --results-jsonl appends one flat `sweep_v1` record per finished game (tools/sweep_record.gd)
 ## and flushes after each, so a killed run keeps what it finished. --sha tags the records.
 ## Both read finished state only: no world RNG draws, no decisions changed.
@@ -135,6 +137,8 @@ var analyst = {}
 var _belief_key = ""
 var _belief_cache = {}
 var dynamic_scripts = false
+var experimental: Array = []   # --experimental SIDE[,SIDE]: with --dynamic, sides that may draw experimental roles
+var force_town: Array = []     # --force-town ID[,ID]: deal these town gifts, adding them to the script
 var force_minion = ""         # --force-minion ID: deal this minion, adding it to the script
 var storyteller_mode = ""     # --storyteller MODE (sim/storyteller.gd); "" = play's default
 var force_demon = ""          # --force-demon ID: deal this demon type, with the Demon also on the script (demon types step 3)
@@ -165,8 +169,14 @@ func _init() -> void:
 	passive = args.has("passive")
 	trace_enabled = args.has("trace") and not args.has("no-trace")
 	dynamic_scripts = args.has("dynamic")
+	experimental = Array(str(args.get("experimental", "")).split(",", false))
+	if not experimental.is_empty() and (not dynamic_scripts or not experimental.all(func(side): return side in ["town", "minions", "demons"])):
+		push_error("--experimental needs --dynamic, and sides from town, minions and demons (got %s)" % args.get("experimental", ""))
+		quit(2)
+		return
 	force_demon = str(args.get("force-demon", ""))
 	force_minion = str(args.get("force-minion", ""))
+	force_town = Array(str(args.get("force-town", "")).split(",", false))
 	storyteller_mode = str(args.get("storyteller", ""))
 	if storyteller_mode != "" and not storyteller_mode in Storyteller.MODES:
 		push_error("--storyteller must be one of %s (got %s)" % [str(Storyteller.MODES), storyteller_mode])
@@ -300,7 +310,7 @@ func _play(seed_v: int, npc_count: int, log_dir: String, echo: bool) -> Dictiona
 	talk_policy_used = {}
 	new_talk_counts = {}
 	for key in NEW_ACTIONS: new_talk_counts[key] = 0
-	var case_script = ScriptBuilder.dynamic({"seed": seed_v, "name": "Sweep #%d" % seed_v}) if dynamic_scripts else null
+	var case_script = ScriptBuilder.dynamic({"seed": seed_v, "name": "Sweep #%d" % seed_v, "experimental": experimental}) if dynamic_scripts else null
 	if force_demon != "":
 		if case_script == null:
 			case_script = ScriptDef.default_script()
@@ -313,6 +323,12 @@ func _play(seed_v: int, npc_count: int, log_dir: String, echo: bool) -> Dictiona
 		if not force_minion in case_script.minions:
 			case_script.minions.append(force_minion)
 		case_script.forced = case_script.forced + [force_minion]
+	for gift in force_town:
+		if case_script == null:
+			case_script = ScriptDef.default_script()
+		if not gift in case_script.town:
+			case_script.town.append(gift)
+		case_script.forced = case_script.forced + [gift]
 	_out(g.new_case(seed_v, npc_count, case_script))
 	if sweep_taps:
 		SweepTaps.attach(g)
@@ -786,6 +802,8 @@ func _mode_name() -> String:
 	# dynamic-script cells (Michael, Dec 11: sweeps alternate the two).
 	if not dynamic_scripts:
 		forced += "_sinners"
+	elif not experimental.is_empty():
+		forced += "_exp_" + "_".join(PackedStringArray(["town", "minions", "demons"].filter(func(side): return side in experimental)))
 	if passive: return "passive" + forced
 	var base: String = "bot" if m4 else "bot_pre_m4"
 	if no_present: base = "no_present"

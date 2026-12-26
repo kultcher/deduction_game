@@ -97,6 +97,6 @@ func _run() -> void:
 		MindMeeting._go_public(w, p, lines, facts, false)
 		check(not _texts(lines).any(func(t): return heldp in t), "a gift with no readings doesn't claim to be keeping any")
 	# Two voices speak to the town in their own form (Michael, Nov 28).
-	check(Dialogue.voice_line("fenwick", "withhold_readings_public", "") == "What my gift has revealed must wait for the proper scene, friends." and Dialogue.voice_line("edda", "withhold_readings_public", "").ends_with("if it's all the same to you."), "Fenwick and Edda have their town forms")
+	check(Dialogue.voice_line("fenwick", "withhold_readings_public", "") == "What my gift has revealed must wait for the proper scene, friends." and Dialogue.voice_line("edda", "withhold_readings_public", "").ends_with("if it's all the same to you."), "Finnegan and Edda have their town forms")
 	print("Claim-only reveal: %d checks, %d failures" % [checks, fails])
 	quit(1 if fails else 0)

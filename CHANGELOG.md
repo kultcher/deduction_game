@@ -8,6 +8,181 @@ decisions that haven't reached main.
 Dates are Michael's (US Eastern). The log starts on Dec 6, 2026. For earlier work, see
 `BACKLOG_COMPLETED.md` and `docs/handoff/`.
 
+## Dec 25, 2026
+
+### The Gainsayer, an experimental role (Beadle, Herald, Lantern)
+It isn't on a built-in script.
+- **What it knows** (Michael): from the first night, one minion and one burden that aren't in play, and one person who isn't the Demon. #1454, #1460
+- **It sometimes keeps the burden back,** about a third of the time, and says there's more. It tells when someone claims that burden, when asked, when up for hanging or in
+  its last words, or with four or fewer left. If it dies first, someone it told in private can pass the fact on. #1460
+- **Evil can bluff it,** and keeps a fact back as often as a real one would. #1460
+- **It calls out anyone who claims a burden it has said nobody holds** (Michael). They object, and it answers. A bluffing one does the same to good people. It's
+  only words, since the town already weighs the clash. #1472
+
+### Evil's behaviour (Beadle)
+- **The Poisoner strikes before the Demon on every script** (Michael), with the Augur learning in between. The Demon passes over whoever was
+  just poisoned, so the poison isn't wasted. It makes an exception for a suspected Veteran who hasn't been attacked yet, for an
+  Augur it has worked out, and when nobody else is left or it expects everyone else to survive. The Poisoner now goes back to the
+  same person on about 3 nights in 10, up from 1 in 6 (24 deals), and people who claim strong gifts live about a night longer. #1436
+- **The Demon and the Poisoner choose their targets together** on a day they've talked (Michael). They may break the Warden's gift so a kill can't be stopped, and a
+  Veteran evil knows of is poisoned and killed on one night. With no player, they agreed 14 times in 24 ten-person games and 28 times in 40 seven-person ones, and evil's
+  wins hardly moved (15 to 16, and 29 to 29). Golden re-baselined. #1476
+- **They meet on purpose about half the evenings they've something to plan** (Michael). Anyone there can see them talk. Golden re-baselined. #1473
+- **The Hexer tells the Poisoner where its hex is,** and where it means to hex tomorrow (Michael). It usually keeps to that. The Poisoner would rather not poison that place's
+  people. #1473
+- **"You never left your house"** (Michael). When someone tells the town they were out on a night their neighbour saw them stay in, the neighbour
+  now says so, or tells you if you ask in private. You get a card, and the town weighs it. #1437
+- **Evil can make up the same line** (Michael) about someone good who says they were out. It's only from day 3, once a game, and only if nobody has
+  told the town of seeing that person out. It came up 3 times in 20 ten-person games, and never in 40 seven-person ones. The words
+  are the same, so nothing gives it away. #1465
+- **A broken Confessor remembers someone evil as good 60% of the time,** whether or not they've claimed a gift (Michael). It used to "forget" those who
+  hadn't, which made its reading right. #1462
+- **When evil makes up a dead person's reading, it avoids a gift someone living has privately told it they hold,** since they could expose the
+  lie. It's rare: evil made up such a reading twice in 60 games. #1461
+
+### The Maniac (Beadle, Quill, Lantern, Herald)
+Only on scripts with the Maniac, which is still experimental.
+- **It's much less predictable** (Michael). It kills the Demon's own first choice about half the time (47%), down from 93%, over 47 nights with ten
+  people. It may kill someone just poisoned, and evil never covers for it. #1459
+- **Its scenes can hold a third trace,** left by someone passing by. #1459, #1457
+- **The town can weigh a Maniac beside the ordinary Demon** (Michael). It used to take every kill for the Demon's, so a Demon who stayed home was
+  cleared. It counts the traces too, once it's been told of them. Across 42 evenings, belief in the Demon after the Maniac was hanged rose from 58% to 63%.
+  The Maniac can't share a script with the other kinds of Demon until the town can weigh them. #1450
+- **It can now share a script with the Breathstealer** (Michael). A Breathstealer's victim is silenced a day before they die, and the Maniac's isn't, so each killing shows whose it
+  was. Across 40 evenings, belief in the Maniac once hanged rose from 72% to 89%. Judging takes longer on scripts with both. #1478
+- **It can share a script with the Vindictus too** (Michael). Hanging the Maniac brings a dark night and hands the killing to the Demon that same night, and the town reads the two
+  together. Beliefs hardly move: no group shifted by more than a point over 41 evenings. Judging takes longer on scripts with both. #1481
+- **The Trace Solver takes its pair of traces** (Michael). Two lit traces in a night are the Maniac's and one is the Demon's. Each person is marked for the nights
+  they fit, and a hanged person can be marked as having been the Maniac. #1448, #1458
+
+### Belief (Lantern)
+- **A Registrar's "yes" about the Scion stays true after it rises** (Michael). The honest Registrar used to look wrong once the Scion became the Demon. #1463
+
+### What the player sees (Limner, Artisan)
+- **The town meets on the hanging green** (Michael), with a gallows in the middle of the ring. The nominee stands on it, leaving their place empty. Torches
+  light the green, and the dark closes in as each vote is counted. #1453
+- **The town map has weather and chimney smoke** (Michael). It rains about one day in four, never on the first. A chimney goes cold when its owner
+  dies. #1451
+
+### Tests and logs
+- **Two suites that failed on main are fixed.** One test was out of date. The other found that a bluff evil had taken back looked unused when a case was read from
+  its log, which now counts it. #1470, #1474
+
+### Groundwork, not in play yet
+- **Taking back a claim** (Michael), behind the hidden switch. Someone evil who's caught in a claim can take it back once a game and claim another gift. Their old
+  readings fall with it, and people trust them less, but don't take them for certain liars. In 50 games with the switch on, evil did it 10 times and was hanged
+  after 7 of them. #1452, #1468
+- **The "Good townsfolk may lie" switch** (Michael) is built but hidden from players until good people can lie for safety. The lines for taking back a baiting
+  claim are approved too. #1449, #1455
+- **The Coroner,** which will replace the Executor (Michael). The game now keeps a hidden record of which abilities chose whom, and every line is approved in
+  all fifteen voices. #1467, #1469
+
+### Decided, not yet built
+- **The Coroner** (Michael): once a case it secretly chooses someone. The morning after they die, it learns their side and every role whose working ability chose
+  them. Beadle is building it.
+- **Good people's safety lies** (Michael): being built, behind the hidden switch. Beadle.
+
+## Dec 24, 2026
+
+### Experimental roles (Beadle, Quill, Lantern, Herald)
+None of these is on a built-in script. The names are placeholders.
+- **The Vindictus** (Michael), a Demon. If a Minion was hanged that day, nobody can be seen out that night, and nobody is told. It hides
+  sightings and nothing else. An empty street now makes people suspect the hanged person was a Minion. In ten games with
+  no player it won 5, with six dark nights. #1409, #1411
+- **The Diviner** (Michael), after the Dowser: it learns only whether a Minion is in the crowd. #1401
+- **The Wakeman** (Michael), after the Night Watch: it learns one person who was out on a block, or one who wasn't. #1408
+- **With no player,** good won 13 of 21 games with the Dowser and Night Watch, 13 with only the Diviner swapped in, 12 with only the
+  Wakeman, and 8 with both. #1401, #1408
+- **A broken Wakeman is wrong three times in four** (Michael), like the Seer and the Diviner, so nobody can simply turn its answer
+  round. #1421
+- **All three have cards, voices, icons and approved wording** (Michael). The end of the game now names the nights the Vindictus hid
+  the town. In ordinary games, only two spoken lines change: Fenwick and Merrin now say they saw nobody, not that nobody was
+  out. #1417
+
+### Evil's behaviour (Beadle)
+- **The Brute is now the Maniac** (Michael), and never shares a script with the Scion. A custom script with both can't be used, and says why.
+  It's still experimental, so normal games don't change. Old saves still load. #1440
+- **The Hexer weighs its victims as every Demon does** (Michael). It counts what evil hears in private and who has turned on
+  evil, and spares people evil is framing, keeping poisoned or taking for Delusional. In 24 games each way, the places it
+  hexed had someone evil was framing among their regulars 73% of the time, down from 83%. With nobody worth going for, it
+  keeps to its ordinary day. #1393
+- **A Minion bluffing the Confessor blends in** about one time in three (Michael), vouching for a good person the town trusts.
+  Its first reading always used to clear its Demon, which gave the Demon away. #1394
+- **A bluffing Confessor no longer contradicts itself** when someone says "perhaps the Confessor called me". It won't back a
+  teammate against its own reading, or deny that someone came to the very place it named. #1389
+- **Evil can keep a Night Watch or a Confessor poisoned** instead of having them killed (Michael), as it can a Seer, Dowser or
+  Magistrate. With a Night Watch and a Poisoner in play, it did so in 5 of 24 games. The town heard 17 wrong lists, up from
+  13, and wins didn't change. With a Confessor, the choice came up once in 9 games and
+  evil passed it up. #1403
+- **The Augur's gift works at night** (Michael; Beadle, Lantern). On scripts with an Augur, the Poisoner strikes first, then the Augur
+  learns, then the Demon chooses, so poison that lands that night breaks the reading. The Augur reads the first free part of the
+  day it spent out in town, even an evening, and one hanged that evening learns nothing. Only a Hot makes a nominee point at the
+  others who were there. In 24 games each way with an Augur and a Poisoner, false readings rose from 9 of 47 to 23 of 62, and
+  good's wins went from 11 to 7, which could be chance. #1404
+- **Evil can invent a reading for a dead good person who told it their gift in private** (Michael), if they never claimed it before the
+  town. The chance is 30%, or 60% from most Minions. Anyone the dead person told the truth can catch it. It came up once in
+  20 games with no player. #1425
+- **Evil stands by its answer when you put the same case to it again.** It used to half-agree the second time, even against its own
+  Demon. In 19 repeated tellings where it had turned the case down, it softened 11 times before and never now. #1410
+
+### Belief (Lantern)
+- **A reading people only hear second-hand** may be the invention of whoever passed it on (Michael). In one game the Demon
+  made up a dead person's reading, and the real Augur blamed the dead person: that suspicion falls from 87% to 1%.
+  It's rare, and doesn't shift games. #1376
+- **A dead Changeling leaves a little doubt** about later nights (Michael: "Make it softer"). The chance of a stolen face used
+  to drop to nothing once one reading said it was dead, even if that gift could have been poisoned. #1405
+- **A list or count heard second-hand** can be its passer's invention too (Michael), like any other reading. That covers Night Watch
+  lists, Lamplighter counts, Monitor reports and a Confessor's summons. #1406
+- **A lying Veteran no longer points at the Demon** (Michael). Someone sure the Veteran was lying still took the lie as strong word of
+  where the Demon lives. Two Sextons' readings had the same fault. Golden re-baselined: one game changes from night 2. #1407
+- **"I never saw them come out" now casts doubt on both people** (Michael). When someone has told of a walk and a neighbour contradicts it, a
+  lying neighbour is suspected too. For an honest walker framed this way, the share of good people ready to hang them falls from 66% to
+  48%, and for the liar it rises from 29% to 44%. A real bluffer caught this way is still in deep trouble, at 85%. #1442
+- **Only the reader's own word shows the Changeling is dead.** A Gravedigger's or Executor's reading passed on by someone else no
+  longer counts. #1413
+- **A Lamplighter doubts its own count when it can't be true** (Michael), such as counting nobody out on a night it saw someone out
+  itself. It tells the town its gift may have been turned. In 36 games it caught 4 of 25 false counts and doubted no true
+  one. #1426
+
+### What the player sees (Herald, Quill)
+- **A score at the end of each case** (Michael), on its own screen after the grim reveal, and kept in Past Cases. It counts the
+  Demon and Minions hanged, good people alive, your last locked guess, and a few deeds and extras. It shows only what you earned.
+  The points are placeholders. #1427
+- **Raised hands at a vote** (Michael). People who are sure raise a hand before you vote, the rest as the count nears them, and
+  about one person a vote wavers. The screen shows hands up beside votes counted. No vote changes. In 87 test votes there were
+  about 1.6 early hands each, and none ended in a no. #1390, #1396
+- **"X holds a Burden"** (Michael) is one Workshop premise for any burden on the script. The case's own evidence carries it, and
+  backing one claimant tells against anyone else claiming a burden. It replaces "is Marked" and "carries a hidden burden". #1382
+- **Replies name what in your case moved them,** or give no reason (Michael). They used to fall back on who was where, even when
+  that was a small part of the case. On the same 119 replies, that line drops from 87 to 12. #1400
+- **The lookout and the Night Watch say only what was seen** (Michael). The lookout lists who you saw leave home, then everyone
+  on the block you didn't. An empty watch says "I saw nobody", not "nobody stirred". #1399
+- **The day plaque stays clear of the trail** at the top of the screen on a Steam Deck (Michael). In a conversation, the trail used
+  to cover it. #1435
+- **Conversation options stay inside the panel on a Steam Deck** (Michael). Long ones wrap, and the dialogue paper gets shorter
+  when they need the room. #1434
+- **Traces you haven't lit in the Trace Solver can be read.** Their words were dark on near-black. #1445
+
+### Tests and logs
+- **Four suites that failed on main are fixed.** The game was right in each. #1395, #1397, #1402
+- **A fifth, on how a case holds up on later days, now follows Michael's decision** to leave the case badge as it is. Only the test
+  changed. #1430
+- **The play log records each card you hide or bring back,** so a playtest review can tell when a case was put away. #1423
+- **The sweep report shows which good roles counter which bluffs and Minions** (Michael). Its first find: with the bot playing in towns of
+  ten, a Lamplighter bluffer was hanged in 84% of deals with a real Night Watch, and 59% without. #1433
+
+### Speed (Argon)
+- **Weighing who was out at night reuses more of its work.** Two of three test games ran 3% and 6% faster, and the third was
+  unchanged. Nothing NPCs do changes. #1388
+
+### Decided, not yet built
+- **Choosing evil's bluffs to help evil** (Michael) is on hold. In seven-person towns the new rules didn't help evil, so ten-person sweeps come before a
+  decision. Beadle.
+- **Good people may lie tactically** (Michael): a Veteran baiting the Demon, or someone under pressure hiding a valuable gift. Good and
+  evil can each take back a claim once a game, and that's built first. One switch covers it all, off by default. The design is in
+  `docs/design/good_lies.md`. Beadle and Lantern.
+- **More Workshop choices will count** (Michael). The rule is in BACKLOG, and isn't cleared to build.
+
 ## Dec 23, 2026
 
 ### Evil's behaviour (Beadle)
@@ -155,17 +330,8 @@ Dates are Michael's (US Eastern). The log starts on Dec 6, 2026. For earlier wor
 - **The judge no longer mixes up two answers about a stolen face,** a rare fault Argon found. No golden change. #1384
 
 ### Decided, not yet built
-- **Every Demon uses roughly the same priorities** for whom it wants dead, unless its own mechanics call for something
-  else (Michael). The Hexer has a shorter list of its own today. Beadle.
-- **Evil can keep a Night Watch or a Confessor poisoned** instead of killing them (Michael), as it can a Seer, Dowser or
-  Magistrate today. Beadle.
-- **"X holds a Burden"** as one Workshop premise that names the burden (Michael), in place of two vaguer ones. Quill.
-- **Raised hands at a vote** (Michael): people who are sure raise a hand before you vote, others waver, and the screen shows
-  hands up beside votes counted. No votes change. Herald, with Beadle.
 - **Tactical voting** (Michael): someone may drop their vote once there are enough, if a far better suspect can still be
   nominated. To be tested first. Beadle.
-- **The Augur's gift works at night** (Michael): poison that lands that night breaks its reading, it reads the first free part of
-  the day it spends out in town, and one hanged that evening learns nothing. Beadle, with Lantern.
 
 ## Dec 22, 2026
 

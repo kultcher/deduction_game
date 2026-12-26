@@ -203,9 +203,12 @@ func _gates() -> void:
 	check(Confront.changeling_fits(w, far, 2, s.blk), "but not for someone who never heard it")
 	Mind.apply_info(w, far, gd, e, 1.0, d.id)
 	check(Confront.changeling_fits(w, far, 2, s.blk), "nor on someone else's word that it said so")
+	# Even said before the town: the ledger marks it heard in public, but still only as passed on (#1376).
+	Mind.apply_info(w, far, gd, e, 1.0, d.id, false, true)
+	check(Confront.changeling_fits(w, far, 2, s.blk), "even when it's passed on before the town")
 	Mind.apply_info(w, far, gd, e, 1.0)
 	check(not Confront.changeling_fits(w, far, 2, s.blk), "until they hear it from the reader")
-	check(Confront.sighting(w, d, 2, s.blk, s.wit.name).is_empty(), "nor is it said in private then")
+	check(Confront.sighting(w, d, 2, s.blk, s.wit.name, s.wit.id).is_empty(), "nor is it said in private then")
 	w.public_log = w.public_log.filter(func(e): return e["kind"] != "martyr_declared")
 	check(Confront.changeling_fits(w, d, 2, s.blk), "without that proof, it fits again")
 	w.public_event("demon_death", [gd.id], "town")
@@ -213,4 +216,4 @@ func _gates() -> void:
 	# Private and public keep to one story.
 	var p: Dictionary = _scene(false)
 	_settle(p, true)
-	check(PLAIN in _text([Confront.sighting(p.w, p.d, 1, p.blk, p.wit.name)]), "having blamed it before the town, it says the same in private")
+	check(PLAIN in _text([Confront.sighting(p.w, p.d, 1, p.blk, p.wit.name, p.wit.id)]), "having blamed it before the town, it says the same in private")

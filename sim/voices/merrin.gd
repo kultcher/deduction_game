@@ -1,4 +1,4 @@
-## Merrin's voice lines. Authored presentation only: no roles, secrets, alignment or decision rules.
+## Merritt's voice lines. Authored presentation only: no roles, secrets, alignment or decision rules.
 ## Assembled into DialogueVoices.VOICES (sim/dialogue_voices.gd).
 extends RefCounted
 
@@ -92,6 +92,7 @@ const LINES = {
 	"defence_true_sighting": "{source} beheld me truly, I was abroad that night! Hear the reason, I beg you.",
 	"defence_desperation": "Heaven witness my tears, I don't know what madness has seized this hall, but I know I'm not evil!",
 	"defence_framed": "Evil's own hand is in this! It has painted me a villain, and I beg you, do not believe it!",   # Michael, Dec 22
+	"take_back_claim": "I can't bear it any longer! I'm not the {role}. I was terrified, and I lied to you all.",   # a lie told to stay safe (Michael, Dec 25)
 	"offer_thanks": "Oh, bless your soul! A shield against the prowling dark—I might actually close my eyes tonight!",
 	"distrust_action": "How dare I trust you after such a blow?! {action}",
 	"distrust_outsider": "You are an outsider cloaked in mystery, and I'm not sure I can trust you!",
@@ -161,7 +162,7 @@ const LINES = {
 	"nomination_no_reasons": "I have only the dread in my bones to offer tonight, yet I do not trust {target}!",
 	"nomination_recap": "Have we forgotten the warnings already spoken?! {recap}.",
 	"nomination_held_reason": "And one darker reason more I daren't breathe before the fiend!",
-	"night_saw_nobody": "Not a living soul stirred in the gloom!",
+	"night_saw_nobody": "I saw not a living soul in the gloom!",
 	"night_sightings_refuse": "Heaven help me, I'm not ready to name who I glimpsed in the dark!",
 	"day_sightings_refuse": "Must I spy upon my neighbors in broad daylight too?!",
 	"day_saw_nobody": "saw not a soul along the way.",
@@ -177,11 +178,27 @@ const LINES = {
 	"augur_reading_hot": "Hot! Hot! In the {phase} of {day}, at {building}, the Demon was there with me! Heaven help us!",
 	"augur_reading_warm": "Warm! In the {phase} of {day}, at {building}, evil was close by! I knew it!",
 	"augur_reading_cold": "Cold, thank heaven. In the {phase} of {day}, at {building}, no evil came near me.",
+	# The Gainsayer (Michael, Dec 24; docs/design/gainsayer_lines.md).
+	"gainsayer_all": "A dreadful first night, and yet it brought good news! There's no {minion} among us, no one is {burden}, and {person} isn't the Demon.",
+	"gainsayer_hold": "There's no {minion}, and {person} isn't the Demon! There's a third thing, too, but I daren't say it yet. Please don't ask me to!",
+	"gainsayer_asked": "All right, all right! No one here is {burden}. I kept it back in case the wrong person made use of it.",
+	"gainsayer_claimed": "I'd hoped I'd never need to say this. I kept one thing back: no one here is {burden}. So how can you be, {claimant}?",
+	"gainsayer_rumour": "{teller} heard that one of two people is {burden}? Then something's terribly amiss, because I kept this back: no one here is!",
+	"gainsayer_few": "I can't keep it in any longer! There was a third thing: no one here is {burden}. I was afraid of whose ears it would reach.",
+	"gainsayer_last": "If this is the end, I won't take it with me! I kept one thing back: no one here is {burden}.",
+	"gainsayer_minion": "Of all the horrors that might have found us, here's one that hasn't: there's no {minion} in this town.",
+	"gainsayer_burden": "There are terrible burdens a soul might carry, but not that one. No one here is {burden}.",
+	"gainsayer_person": "The Demon could be almost anyone! But not {person}. That much I learned on the first night.",
+	"gainsayer_callout": "Oh, this is dreadful. {claimant} says they're {burden}, and my gift says no one is. One of us is terribly wrong!",
+	"gainsayer_callout_objection": "No one's {burden}, you say? And here I stand, {burden}!",
+	"gainsayer_callout_answer": "Then something has gone horribly wrong, with my gift or with your story! I know what I learned that first night.",
 	"day_only_here": "None save the souls standing right beside us!",
 	"day_you_were_there": "You were there! You stood among us! Heavens, what has befallen your memory?",   # Michael, Dec 22
 	"duty_warden": "Barring {target}'s door with my own trembling frame against the fiend!",
 	"duty_nightwatch": "Keeping perilous watch over {block} in the dead of night!",
 	"nightwatch_withhold": "Ask not whom I glimpsed there yet—naming my post is peril enough!",
+	"duty_wakeman": "Keeping the wake over {block}, alone with the dreadful dark!",
+	"wakeman_withhold": "I have told you where, and that is peril enough! The name must stay with me.",
 	"duty_lamplighter": "Bearing flame along the lamp route while shadows pressed close!",
 	"duty_medium_hearth": "Communing in dread silence beside {target}'s cold hearth!",
 	"duty_medium_plain": "Communing in dread silence with the departed!",
@@ -238,6 +255,16 @@ const LINES = {
 	"present_self_unsure": "Is that in me? I can't feel it, and that frightens me more!",
 	"present_circumstantial_only": "Caught creeping abroad after swearing they were abed! A dark sign indeed, though mortal folly can mimic the fiend!",
 	"present_move_trace_lean": "The shadowy paths tip the scales toward your telling, though dread suspicion is not final proof!",
+	# What moved them, after their answer to a case: approved by Michael, Dec 23.
+	"reason_cards": "It was {cause} that struck me, right to the heart!",
+	"reason_two": "It was {cause}, and then {second}! One alone I might have doubted, but the two together!",
+	"reason_beside_own": "I knew something already, and when you spoke, oh, the two rang out together!",
+	"reason_together": "No single word of it, but all at once, like every bell in town!",
+	"reason_cards_against": "Oh, but {cause} drags my thoughts the other way!",
+	"reason_two_against": "Oh, but {cause} and {second}, together, drag my thoughts the other way!",
+	"reason_beside_own_against": "Oh, I knew something already, and beside it your case drags my thoughts the other way!",
+	"reason_together_against": "Oh, but hear it all together, and it drags my thoughts the other way!",
+	"reason_movement_against": "Oh, think who went where! It drags my thoughts the other way.",
 	"present_move_trace_lean_clear": "The shadowy paths tip the scales toward your telling, though they are not final proof!",
 	"present_seen_elsewhere": "Yet {subject} being glimpsed elsewhere {when} argues fiercely against their hand in that murder!",
 	"present_role_fit": "{subject}'s nocturnal wanderings fit the {role}'s calling, though appearances can deceive!",
@@ -413,6 +440,8 @@ const LINES = {
 	"rebut_seen_elsewhere_unsure": ["{liar} says {claim_block}, but I'd swear I saw {subject} at {seen_block}! Dark omens either way!"],
 	"rebut_seen_out": ["{liar} says {subject} was home on {night}! I saw {subject} out at {seen_block}, wandering in the dark!"],   # Michael, Dec 12
 	"rebut_seen_out_unsure": ["I'm all but certain I saw {subject} out at {seen_block} on {night}!"],
+	"rebut_stayed_in": "But {claimant}, I saw you go in on {night}! Your door closed behind you, and I never saw you come out!",   # Michael, Dec 24
+	"stayed_in_doubt": "{claimant}, out on {night}? But I saw them go in, and I never saw them come out! What can it mean?",   # Michael, Dec 24
 	"nominate_withheld_revenant": ["Oh, I'd name {want}, but I fear they could be the Revenant, and their hanging would turn one of us!"],   # Michael, Dec 15
 	"question_suspect": "You've watched this wretched town with your own eyes. Tell me whom you fear most. I'd rather know which shadow to watch!",   # NPC questions (Michael, Dec 17)
 	"question_sure_good": "Is there a single soul here you're sure is good? Give me one name to cling to.",

@@ -113,7 +113,7 @@ func _run() -> void:
 	check(is_equal_approx(float(kp.get("kept_poisoned", 0.0)), Tuning.Evil.KILL_KEEP_POISONED), "the Demon spares them: %s" % str(kp))
 	var pp: Dictionary = _parts(w, "poison_choice", n.id)
 	check(is_equal_approx(float(pp.get("keep_poisoned", 0.0)), Tuning.Evil.POISON_KEEP_BONUS), "the Poisoner leans to them: %s" % str(pp))
-	check(Tuning.Evil.POISON_KEEP_BONUS > Tuning.Evil.POISON_WARDEN_INFO, "the lean outweighs breaking a Warden's guard on an info claimant")
+	check(Tuning.Evil.POISON_KEEP_BONUS > Tuning.Evil.POISON_WARDEN_OTHER, "the lean outweighs breaking a Warden's guard")
 
 	# Broken off: poisoned tonight, and the reading still named the Demon truly.
 	Evil.note_poisoned(w, n.id)

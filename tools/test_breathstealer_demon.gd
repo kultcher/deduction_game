@@ -234,7 +234,9 @@ func _check_visits_from_events() -> void:
 	]}}
 	var visits: Array = LiveActivity.demon_visits(view)
 	check(visits == [[0, "a"], [1, "b"], [3, "c"]], "visits from events on a mixed script (%s)" % str(visits))
-	check(is_equal_approx(LiveActivity.delayed_demon_share(view), 0.5), "night 0's Demon walk is the delayed share of the script's Demons")
+	var unmarked: Dictionary = {"script_demons": view.script_demons, "timeline": {"events": [ev.call("demon_death", 3, "c")]}}
+	check(is_equal_approx(LiveActivity.delayed_demon_share(unmarked), 0.5), "night 0's Demon walk is the delayed share of the script's Demons")
+	check(is_equal_approx(LiveActivity.delayed_demon_share(view), 1.0), "and certain once someone has woken silenced (Content.demons_left; the Maniac beside two Demons)")
 	check(LiveActivity.delayed_demon_share({"script_demons": ["demon"]}) == 0.0 and LiveActivity.delayed_demon_share({}) == 0.0, "no delayed Demon on the script (or an unknown one): no night-0 walk")
 	# The judge's gift time follows the script (Beadle's gap on the landing branch): a Warden guards
 	# from night 0 against a delayed Demon, so its night-0 report is a gift, not an impossible claim.
@@ -300,11 +302,11 @@ func _check_visits_from_events() -> void:
 		return res.has("a") and 2 in res.a.nights
 	check(guard_at.call(1, ["breathstealer"]) and not guard_at.call(2, ["breathstealer"]) and guard_at.call(2, ["demon"]) and not guard_at.call(1, ["demon"]),
 		"a quiet night supports the guard of the night that could have caused it: the night before with the Breathstealer, that night otherwise")
-	# A Brute hunting in the Breathstealer's place kills that night, so that night's guard counts too (Codex on #875).
-	var brute_view: Dictionary = {"people": q_people, "live_activity": true, "script_demons": ["breathstealer"], "script_minions": ["brute", "poisoner"], "timeline": {"events": []}}
+	# A Maniac hunting in the Breathstealer's place kills that night, so that night's guard counts too (Codex on #875).
+	var maniac_view: Dictionary = {"people": q_people, "live_activity": true, "script_demons": ["breathstealer"], "script_minions": ["maniac", "poisoner"], "timeline": {"events": []}}
 	var b_rep: Dictionary = {"id": "w2", "kind": "report", "role": "warden", "source": "a", "night": 2, "data": {"target": "b"}}
-	var b_res: Dictionary = Protection.assess(brute_view, [quiet, b_rep], {"id": "c", "npc_trust": {}, "suspicion": {}})
-	check(b_res.has("a") and 2 in b_res.a.nights, "with a Brute on the script, the quiet night's own guard still counts (it may have turned the Brute)")
+	var b_res: Dictionary = Protection.assess(maniac_view, [quiet, b_rep], {"id": "c", "npc_trust": {}, "suspicion": {}})
+	check(b_res.has("a") and 2 in b_res.a.nights, "with a Maniac on the script, the quiet night's own guard still counts (it may have turned the Maniac)")
 	# Through the real receipt path (Codex on #804): a Warden's own word of its night-0 guard
 	# (Warden.guard_fact) becomes a guard report the judge holds, opened by the script.
 	var g_ward = Game.new()

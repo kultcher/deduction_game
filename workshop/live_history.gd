@@ -1,5 +1,6 @@
 ## Public event-time bookkeeping only. Never inspect referee roles or death causes.
 extends RefCounted
+const C = preload("res://sim/content.gd")
 
 static func from_events(events: Array) -> Dictionary:
 	var result = {"executions": {}, "deaths": {}, "death_ticks": {}, "events": events.duplicate(true)}
@@ -44,6 +45,21 @@ static func died_before_morning(view: Dictionary, person: String, morning_day: i
 static func observer_alive(view: Dictionary, person: String, stamp: Dictionary) -> bool:
 	var tick: int = int(stamp.get("day", -1)) * 4 + {"morning": 0, "afternoon": 1, "evening": 2, "night": 3}.get(stamp.get("phase"), 3)
 	return tick <= view.get("timeline", {}).get("death_ticks", {}).get(person, 2147483647)
+
+## When a reading was learned: its own time, or for a day gift learned at night (the Augur; role_def.gd
+## learns_at_night) that night. So one hanged or turned that evening never learned it, and that night's
+## poison or an omen from that evening's hanging breaks it (Michael, Dec 23).
+static func learned_at(card: Dictionary) -> Dictionary:
+	var at = card.get("observed_at", {})
+	var rdef = C.role_def(str(card.get("role", ""))) if str(card.get("kind", "report")) == "report" else null
+	if rdef != null and rdef.learns_at_night and at is Dictionary:
+		return {"day": int(at.get("day", -1)), "phase": "night"}
+	return at if at is Dictionary else {}
+
+## The night whose poison breaks a reading of `day`: that night for one learned at night, or the night
+## before, whose poison still holds by day.
+static func poison_night(card: Dictionary, day: int) -> int:
+	return day if str(learned_at(card).get("phase", "")) == "night" else day - 1
 
 ## One publicly activated Revenant curse. Eligibility is public voting/alive history,
 ## never the referee's chosen victim or the current (possibly later) alive roster.

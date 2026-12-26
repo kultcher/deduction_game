@@ -154,7 +154,7 @@ func _ask_night_nightwatch(size: int) -> void:
 		if open:
 			_open(d)
 			d.max_tier = 4
-		d.info_log = [{"role": "nightwatch", "day": 1, "data": {"block": d.home_block, "seen": []}, "true": true, "shared": false, "text": "I watched the Docks: nobody stirred"}]
+		d.info_log = [{"role": "nightwatch", "day": 1, "data": {"block": d.home_block, "seen": []}, "true": true, "shared": false, "text": "I watched the Docks: I saw nobody"}]
 		var r: Dictionary = Mind.answer_night(g.w, d)
 		var t: String = _text(r)
 		var label: String = "%d NPCs, Night Watch, gate %s:" % [size, "open" if open else "closed"]

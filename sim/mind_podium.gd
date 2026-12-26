@@ -15,6 +15,7 @@
 ## private dialogue keeps every decision and RNG draw it had.
 extends RefCounted
 
+const Gifts = preload("res://sim/gifts.gd")
 const Tuning = preload("res://sim/tuning.gd")
 const C = preload("res://sim/content.gd")
 const Evil = preload("res://sim/evil.gd")
@@ -55,7 +56,7 @@ static func options(w, d) -> Dictionary:
 		return {"silenced": true, "gift": "", "nights": []}
 	var gift: String = "role"
 	if d.claim_public:
-		gift = "readings" if (_unshared_readings(d) > 0 or _ongoing_info(d.claimed_role) or _never_read(d)) else ""
+		gift = "readings" if (_unshared_readings(d) > 0 or _ongoing_info(d.claimed_role) or _never_read(d) or (C.has_role_def(d.claimed_role) and C.role_def(d.claimed_role).keeps_back(d))) else ""
 	return {"silenced": false, "gift": gift, "nights": range(0, w.day)}
 
 
@@ -409,10 +410,9 @@ static func _alibi_home(d, nd: int) -> Dictionary:
 
 # ---------------------------------------------------------------- press card
 
-## A Night Watch reading naming `d` as seen out (a night sighting stored as `info`).
+## A Night Watch (or Wakeman) reading naming `d` as seen out (a night sighting stored as `info`).
 static func _is_nightwatch_sighting(d, card: Dictionary) -> bool:
-	return str(card.get("kind", "")) == "info" and str(card.get("role", "")) == "nightwatch" \
-		and str(card.get("source", "")) != d.id and d.id in Array(card.get("data", {}).get("seen", []))
+	return str(card.get("kind", "")) == "info" and str(card.get("source", "")) != d.id and d.id in Gifts.seen_out(card)
 
 
 ## Which podium response category `card` triggers for `d`: "claim" (counter-claim),

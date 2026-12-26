@@ -92,6 +92,7 @@ const LINES = {
 	"defence_true_sighting": "{source} called it straight: I was out that night. Here's the hand I was playing.",
 	"defence_desperation": "I'm out of clever answers, friends: I don't know what's going on, but I know I'm not evil.",
 	"defence_framed": "This hand's been stacked, friends, and evil dealt it. Don't play it for them.",   # Michael, Dec 22
+	"take_back_claim": "I've not been straight with you. I'm not the {role}. I'd make a joke of it, but the truth is that I was afraid.",   # a lie told to stay safe (Michael, Dec 25)
 	"offer_thanks": "Playing my bodyguard tonight, Demonologist? Chivalry isn't dead after all—I'll sleep easier.",
 	"distrust_action": "You've made trusting you a rather poor bet, my friend. {action}",
 	"distrust_outsider": "You're an outsider holding the rope, so I'm not sure I can trust you.",
@@ -177,11 +178,27 @@ const LINES = {
 	"augur_reading_hot": "Hot. In the {phase} of {day}, at {building}, the Demon sat at my very table.",
 	"augur_reading_warm": "Warm. In the {phase} of {day}, at {building}, evil was in the game, near enough.",
 	"augur_reading_cold": "Cold. In the {phase} of {day}, at {building}, no evil came near my hand.",
+	# The Gainsayer (Michael, Dec 24; docs/design/gainsayer_lines.md).
+	"gainsayer_all": "My gift is a contrary thing: it only tells me what isn't so. There's no {minion} among us, no one here is {burden}, and {person} isn't the Demon.",
+	"gainsayer_hold": "There's no {minion} among us, and {person} isn't the Demon. There's a third thing as well, but you can't expect me to spend it all at once.",
+	"gainsayer_asked": "You do notice things, don't you? No one here is {burden}. I was curious to see who might claim to be.",
+	"gainsayer_claimed": "How good of you to bring it up, {claimant}. I've been keeping something back: no one here is {burden}.",
+	"gainsayer_rumour": "{teller} has heard that one of two people is {burden}. How interesting, when I've been keeping back that no one is.",
+	"gainsayer_few": "I've been coy long enough. No one here is {burden}. I do like to know my company before I turn out my pockets.",
+	"gainsayer_last": "No more games. I kept one thing back. No one here is {burden}.",
+	"gainsayer_minion": "If it's the {minion} you're after, I'll save you the trouble: there isn't one here.",
+	"gainsayer_burden": "Is anyone here {burden}? No. And there aren't many questions I'll answer so quickly.",
+	"gainsayer_person": "{person} wasn't the Demon on the first night. I'd not read any more into it than that, tempting as it is.",
+	"gainsayer_callout": "{claimant} tells us they're {burden}. It's a charming story, but no one here is.",
+	"gainsayer_callout_objection": "No one's {burden}? I'm hurt. I am, you see, and I'd have thought I would know.",
+	"gainsayer_callout_answer": "One of us is mistaken, then. I'd ask you to consider that it might not be me.",
 	"day_only_here": "Only the charming crowd standing right here.",
 	"day_you_were_there": "And so were you. Here I thought I'd made an impression.",   # Michael, Dec 22
 	"duty_warden": "Playing doorkeeper at {target}'s threshold, as a good Warden should.",
 	"duty_nightwatch": "Keeping watch over {block} from the shadows.",
 	"nightwatch_withhold": "I'll give you my vantage point; the guest list stays up my sleeve for now.",
+	"duty_wakeman": "Keeping {block} company while it slept.",
+	"wakeman_withhold": "The place is yours for the asking. The name, I'm holding on to.",
 	"duty_lamplighter": "Strolling the lamp route—someone has to keep this town atmospheric.",
 	"duty_medium_hearth": "Paying a midnight call at {target}'s hearth to hear from the departed.",
 	"duty_medium_plain": "Paying a midnight call to hear from the departed.",
@@ -234,6 +251,16 @@ const LINES = {
 	"present_self_unsure": "News to me, and I'm usually the first to hear about myself.",
 	"present_circumstantial_only": "A busted alibi is a nasty tell, I'll grant you, though folks bluff for plenty of reasons short of being evil.",
 	"present_move_trace_lean": "The street coverage leans the odds your way: strong persuasion, not a cold lock.",
+	# What moved them, after their answer to a case: approved by Michael, Dec 23.
+	"reason_cards": "The card that counted was {cause}, if you're wondering.",
+	"reason_two": "The cards that counted were {cause} and {second}. A fair pair.",
+	"reason_beside_own": "I already knew something, as it happens, and your case plays nicely beside it.",
+	"reason_together": "No one card took it. It was the whole hand.",
+	"reason_cards_against": "Careful with {cause}. It's nudging me the other way.",
+	"reason_two_against": "Careful with {cause} and {second}. Side by side, they nudge me the other way.",
+	"reason_beside_own_against": "I already knew something, as it happens, and beside it your case nudges me the other way.",
+	"reason_together_against": "Lovely hand. Shame that, played all at once, it nudges me the other way.",
+	"reason_movement_against": "Have a look at who went where. It nudges me the other way.",
 	"present_seen_elsewhere": "Worth noting {subject} was clocked elsewhere {when}, which cuts against them making that hit.",
 	"present_role_fit": "{subject}'s footwork matches a {role}'s rounds neatly enough, though it's corroboration, not proof.",
 	"present_repeat_meeting": "I caught the speech at the meeting; my line hasn't moved.",
@@ -407,6 +434,8 @@ const LINES = {
 	"rebut_seen_elsewhere_unsure": ["{liar} says {claim_block}. I'd have bet on {seen_block}, myself."],
 	"rebut_seen_out": ["{liar} says {subject} was tucked up at home on {night}. I saw {subject} out at {seen_block}."],   # Michael, Dec 12
 	"rebut_seen_out_unsure": ["Unless I dreamt it, {subject} was out at {seen_block} on {night}."],
+	"rebut_stayed_in": "Odd, {claimant}. I caught you going in on {night}. I seem to have missed you coming out again.",   # Michael, Dec 24
+	"stayed_in_doubt": "{claimant} tells a fine story about being out on {night}. I saw them go in, and I never saw them leave. Make of that what you like.",   # Michael, Dec 24
 	"nominate_withheld_revenant": ["I'd put my chips on {want}, but they could be the Revenant, and hanging them would turn one of us. Bad odds."],   # Michael, Dec 15
 	"question_suspect": "You've been studying us all with such interest. Turnabout seems only fair: who do you suspect most?",   # NPC questions (Michael, Dec 17)
 	"question_sure_good": "Is there anyone you're sure is good? I ask on a friend's behalf. Well. On my own.",   # Michael, Dec 17: period form of "asking for a friend"

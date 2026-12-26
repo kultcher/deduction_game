@@ -50,8 +50,8 @@ func _init() -> void:
 	# Seen with no block named, or on their own block: no word on whose door.
 	check(is_equal_approx(RC.poison_chance(_view([_seen("c", "")]), _listener(), 1, "a"), base), "seen out with no block named: unchanged when a Poisoner is certainly in play")
 	check(is_equal_approx(RC.poison_chance(_view([_seen("c", "market")]), _listener(), 1, "a"), base), "seen on their own block: unchanged")
-	var unsure: float = RC.poison_chance(_view([_seen("c", "")], ["poisoner", "brute"]), _listener(), 1, "a")
-	var unsure_base: float = RC.poison_chance(_view([], ["poisoner", "brute"]), _listener(), 1, "a")
+	var unsure: float = RC.poison_chance(_view([_seen("c", "")], ["poisoner", "maniac"]), _listener(), 1, "a")
+	var unsure_base: float = RC.poison_chance(_view([], ["poisoner", "maniac"]), _listener(), 1, "a")
 	check(unsure > unsure_base, "but when a Poisoner may not be in play, any unexplained outing makes one likelier (%.3f from %.3f)" % [unsure, unsure_base])
 	# Explained outings, and people the listener knows are good.
 	var warden: Dictionary = {"id": "cl", "kind": "claim", "source": "c", "subject": "c", "role": "warden", "night": -1}

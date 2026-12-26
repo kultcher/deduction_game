@@ -72,6 +72,8 @@
 ##             always-on movement connection. (CaseEval's usual reading.)
 ##   "hexer"   declared, or a Hexer-only script: each night by itself (the Demon doesn't
 ##             walk), and the Hexer's day evidence as one always-on day connection.
+##   "hunted"  a Hexer-only script with a Maniac: whoever hunts in the Hexer's place does walk, the same person every
+##             night until they hang, so every night and trace together as for a walker, and the day connection too.
 ## The Hexer's day evidence (the Hexer factor: kills against day logs, daytime sightings and
 ## haunts) is read in that one place only. Every other judgement runs with the factor off;
 ## the day connection's value is what the factor adds on the day cards (on minus off).
@@ -82,6 +84,7 @@
 ## game stores the memory in the NPC's workshop_state.connections; caching is a later step).
 extends RefCounted
 
+const Maniac = preload("res://workshop/maniac.gd")
 const Recency = preload("res://sim/recency.gd")
 const Tuning = preload("res://sim/tuning.gd")
 const CaseEval = preload("res://workshop/case_eval.gd")
@@ -90,7 +93,7 @@ const LiveActivity = preload("res://workshop/live_activity.gd")
 const DayPresence = preload("res://workshop/day_presence.gd")
 const Profiler = preload("res://workshop/profiler.gd")
 
-## Tests and tools only: read movement as this row ("none", "walker" or "hexer") whatever
+## Tests and tools only: read movement as this row ("none", "walker", "hexer" or "hunted") whatever
 ## the town's demon mix is. It changes the grouping, not the mix the judge uses. Empty in play.
 static var force_row: String = ""
 
@@ -183,7 +186,7 @@ const NIGHT_KINDS: Array = ["sighting", "alibi", "coverage", "refusal", "own_fac
 ## says where the soul it called was that night. Read apart, "I was home" counted against the
 ## Confessor once for the reading and again for any sighting it explains, and a lookout showing the
 ## soul going out never vouched for it (playtest 84166, Fenwick on Odette; Michael, Dec 22).
-const NIGHT_ROLES: Array = ["lamplighter", "nightwatch", "warden", "confessor"]
+const NIGHT_ROLES: Array = ["lamplighter", "nightwatch", "wakeman", "warden", "confessor"]
 const TRACE_KINDS: Array = ["trace"]
 ## What the Hexer factor reads besides the profile cards (LiveActivity: presence_cards).
 const DAY_KINDS: Array = ["location", "watch_log", "evening"]
@@ -419,7 +422,7 @@ static func _prepare_key_ctx(view: Dictionary, bare: Dictionary, listener: Dicti
 		card_bcode[i] = bcode
 		if bcode > 0:
 			has_burden = true
-		var is_nl: bool = str(c.get("kind", "")) == "report" and str(c.get("role", "")) in ["nightwatch", "lamplighter", "monitor"]
+		var is_nl: bool = str(c.get("kind", "")) == "report" and str(c.get("role", "")) in ["nightwatch", "wakeman", "lamplighter", "monitor"] or Maniac.doubted(view, c)
 		card_is_nw_ll[i] = is_nl
 		if is_nl:
 			has_nw_ll = true
@@ -699,7 +702,7 @@ static func _mix_key_inner(view: Dictionary, listener: Dictionary, cards: Array)
 	var burden: int = 0
 	if cards.any(func(c): return Solver.Roles.burden_code(c) > 0):
 		burden = hash([Solver.Roles.burden_claim_factors(view, cards), Solver.Roles.missed_triggers(view, cards)])
-	if not cards.any(func(c): return str(c.get("kind", "")) == "report" and str(c.get("role", "")) in ["nightwatch", "lamplighter", "monitor"]):
+	if not cards.any(func(c): return str(c.get("kind", "")) == "report" and str(c.get("role", "")) in ["nightwatch", "wakeman", "lamplighter", "monitor"] or Maniac.doubted(view, c)):
 		return burden
 	var mixed: Array = []
 	for c in CaseEval._list_broken(view, cards, listener):
@@ -811,7 +814,7 @@ static func common_shift(scores: Array, target: float) -> float:
 	return (lo + hi) / 2.0
 
 
-## How movement is read: "walker", "hexer" or "none" (see the header). It follows the town's
+## How movement is read: "walker", "hexer", "hunted" or "none" (see the header). It follows the town's
 ## demon mix, which the declaration sets and a one-kind script fixes from the start.
 static func row(view: Dictionary) -> String:
 	if force_row != "":
@@ -820,7 +823,7 @@ static func row(view: Dictionary) -> String:
 	if share <= 0.0:
 		return "walker"
 	if share >= 1.0:
-		return "hexer"
+		return "hunted" if Maniac.possible(view) else "hexer"
 	return "none"
 
 
@@ -849,7 +852,12 @@ static func _names(by_id: Dictionary, ids: Array, people: Array) -> Array:
 ## that the day connection reads cards which also sit in a night or an Augur day: it only
 ## ever adds what the Hexer factor makes of them.
 ## by_id: the view's cards by id. held: the listener's held card ids. people: everyone's id.
-static func items(by_id: Dictionary, held: Array, people: Array, row_name: String) -> Array:
+## `maniac`: whether a Maniac may be doing the killing (Maniac.possible). What people have been told of who hunted (a bell, a Veteran's attacker,
+## a Minion a Gravedigger found) is then context for the walks and for the Hexer's days, which mean one thing on the Maniac's nights and another
+## on the Demon's (Codex on #1483). Each still counts once, as its own item.
+static func items(by_id: Dictionary, held: Array, people: Array, row_name: String, maniac: bool = false) -> Array:
+	var held_cards: Array = held.map(func(id): return by_id[id]) if maniac else []
+	var hunt_ctx: Array = (Maniac.bells(held_cards) + Maniac.readings(held_cards)).map(func(c): return c.id)
 	var placed: Dictionary = {}
 	var out: Array = []
 	var context: Array = held.filter(func(id): return by_id[id].kind in CONTEXT_KINDS)
@@ -891,13 +899,13 @@ static func items(by_id: Dictionary, held: Array, people: Array, row_name: Strin
 		return got
 	var is_night := func(c: Dictionary) -> bool:
 		return (c.kind in NIGHT_KINDS or (c.kind == "report" and str(c.get("role", "")) in NIGHT_ROLES)) and int(c.get("night", -1)) >= 0
-	if row_name == "walker":
+	if row_name in ["walker", "hunted"]:
 		# The full movement model: one always-on connection that never merges.
 		var mv: Array = held.filter(func(id): return is_night.call(by_id[id]) or by_id[id].kind in TRACE_KINDS)
 		if not mv.is_empty():
 			for id in mv:
 				placed[id] = true
-			out.append({"key": "movement", "ids": mv, "ctx": holder_ctx.call(mv, explain.call(mv, CONTEXT_KINDS)), "kind": "movement"})
+			out.append({"key": "movement", "ids": mv, "ctx": holder_ctx.call(mv, _union(explain.call(mv + hunt_ctx, CONTEXT_KINDS), hunt_ctx.filter(func(x): return x not in mv))), "kind": "movement"})
 	else:
 		var nights: Dictionary = {}
 		for id in held:
@@ -913,11 +921,11 @@ static func items(by_id: Dictionary, held: Array, people: Array, row_name: Strin
 				placed[id] = true
 			# "I saw my own face" on another night still says a Changeling is about (Michael, Dec 22).
 			var faces: Array = held.filter(func(id): return by_id[id].kind == "own_face" and id not in nights[k])
-			out.append({"key": "night:%d" % k, "ids": nights[k], "ctx": holder_ctx.call(nights[k], explain.call(nights[k], ["claim", "secret_claim"]) + faces), "kind": "unit"})
+			out.append({"key": "night:%d" % k, "ids": nights[k], "ctx": holder_ctx.call(nights[k], explain.call(nights[k], ["claim", "secret_claim"]) + faces + hunt_ctx.filter(func(x): return x not in nights[k])), "kind": "unit"})
 		for id in held:
 			if by_id[id].kind in TRACE_KINDS and not placed.has(id):
 				placed[id] = true
-				out.append({"key": "trace:" + id, "ids": [id], "ctx": context.filter(func(c): return by_id[c].kind == "context"), "kind": "unit"})
+				out.append({"key": "trace:" + id, "ids": [id], "ctx": context.filter(func(c): return by_id[c].kind == "context") + hunt_ctx, "kind": "unit"})
 	# A day's Augur readings with that day's sightings, as one item: every reading of the day
 	# (an honest one and an evil bluff, say) is read against the same day evidence, so no
 	# reading loses it to card order (Codex, #144). Known work schedules are day evidence too
@@ -936,12 +944,20 @@ static func items(by_id: Dictionary, held: Array, people: Array, row_name: Strin
 	augur_keys.sort()
 	for day in augur_keys:
 		var same: Array = held.filter(func(x): return by_id[x].kind == "location" and int(by_id[x].get("day", -1)) == day and not placed.has(x))
-		if same.is_empty() and work_ctx.is_empty():
+		# A reading of the evening is read against that evening's sightings (Michael, Dec 23: it can read one).
+		var eve: Array = []
+		if augur_days[day].any(func(x): return by_id[x].get("data") is Dictionary and int(by_id[x].data.get("phase", -1)) == 2):
+			eve = held.filter(func(x): return by_id[x].kind == "evening" and int(by_id[x].get("day", by_id[x].get("observed_at", {}).get("day", -1))) == day)
+			same.append_array(eve.filter(func(x): return not placed.has(x)))
+		if same.is_empty() and eve.is_empty() and work_ctx.is_empty():
 			continue
 		var ids: Array = augur_days[day] + same
 		for x in ids:
 			placed[x] = true
 		var ctx: Array = explain.call(ids, ["claim"])
+		for x in eve:
+			if not x in ids and not x in ctx:
+				ctx.append(x)
 		for x in work_ctx:
 			if not x in ctx:
 				ctx.append(x)
@@ -1138,11 +1154,11 @@ static func items(by_id: Dictionary, held: Array, people: Array, row_name: Strin
 			if c.kind == "secret_claim":
 				lone_ctx = holder_ctx.call([id], [])   # a rival's claim, or X's own
 			out.append({"key": id, "ids": [id], "ctx": lone_ctx, "kind": "card"})
-	if row_name == "hexer":
+	if row_name in ["hexer", "hunted"]:
 		# The Hexer's day evidence, in one always-on connection (see the header).
 		var day_cards: Array = held.filter(func(id): return by_id[id].kind in DAY_KINDS)
 		if not day_cards.is_empty():
-			out.append({"key": "day", "ids": day_cards, "ctx": context.filter(func(c): return by_id[c].kind == "context"), "kind": "day"})
+			out.append({"key": "day", "ids": day_cards, "ctx": context.filter(func(c): return by_id[c].kind == "context") + hunt_ctx, "kind": "day"})
 	return out
 
 
@@ -1858,7 +1874,7 @@ static func refresh(view: Dictionary, case_data: Dictionary, listener: Dictionar
 	for p in others:
 		total[p] = 0.0
 	var entries: Array = []
-	var item_list: Array = items(by_id, ids, run.people, run.row)
+	var item_list: Array = items(by_id, ids, run.people, run.row, Maniac.possible(run.view))
 	var values: Dictionary = {}
 	part = Profiler.open("items")
 	run["section"] = "items"
@@ -2026,7 +2042,7 @@ static func _drop_card_fixed_core(view: Dictionary, case_data: Dictionary, liste
 	var ids_wo: Array = held.filter(func(id): return id != cid and by_id.has(id))
 	run["by_id"] = by_id
 	ids_wo.sort()
-	var item_list_wo: Array = items(by_id, ids_wo, people, run.row)
+	var item_list_wo: Array = items(by_id, ids_wo, people, run.row, Maniac.possible(run.view))
 	var old_items: Array = full_result.get("items", [])
 	var old_by_key: Dictionary = {}
 	for it in old_items:
@@ -2281,6 +2297,7 @@ static func withheld(listener: Dictionary, day: int, others: Array) -> Dictionar
 ## good), and isn't counted twice. Another strong claimant alive shares the risk and shrinks it.
 ## The listener credits SPARED_CREDIT of the summed log-odds, at most SPARED_CAP. Who the town
 ## suspects or the Warden guards isn't read: the Demon's own list is (Warden: watch, Dec 13).
+## A night may carry "chose", the chance it was the Demon choosing and not a Maniac: the night counts that much.
 ## Returns {"lean": {id: log-odds}, "entries": [{on, nights, lean}]}.
 static func spared(listener: Dictionary, others: Array) -> Dictionary:
 	var lean: Dictionary = {}
@@ -2305,7 +2322,7 @@ static func spared(listener: Dictionary, others: Array) -> Dictionary:
 					rest += exp(SPARED_BETA * float(values[o]))
 			if rest <= 0.0:
 				continue
-			lift += log(1.0 + (exp(SPARED_BETA * vx) - 1.0) / rest)
+			lift += float(night.get("chose", 1.0)) * log(1.0 + (exp(SPARED_BETA * vx) - 1.0) / rest)
 			count += 1
 		if count == 0:
 			continue

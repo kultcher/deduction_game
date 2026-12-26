@@ -1,6 +1,5 @@
-## The lookout's result names the watched block's residents nobody saw go out (game/game_day_night.gd;
-## Michael, Dec 21; playtest 73956): "No one stirred." or who went out, then "A, B and C did not
-## leave their homes."
+## The lookout's result, on every script (game/game_day_night.gd; Michael, Dec 24; playtest 73956): who the player saw
+## leave their home, or "You saw nobody go out.", then "You didn't see A, B and C leave their homes."
 ##   godot --headless --path . --script res://tools/test_lookout_stayed_home.gd
 extends SceneTree
 
@@ -33,15 +32,16 @@ func _initialize() -> void:
 	g0.new_case(3, 7)
 	var ids: Array = g0.w.npcs.map(func(n): return n.id)
 	var nm = func(i): return g0.w.by_id[ids[i]].name
-	_check(DayNight.stayed_home_line(g0.w, []) == "", "nobody to name: no line")
+	_check(DayNight.lookout_line(g0.w, [], true) == "" and DayNight.lookout_line(g0.w, [], false) == "", "nobody to name: no line")
 	var poss = func(i): return {"she": "her", "he": "his"}.get(str(g0.w.by_id[ids[i]].pron), "their")
-	_check(DayNight.stayed_home_line(g0.w, [ids[0]]) == "%s did not leave %s home." % [nm.call(0), poss.call(0)], "one: by their own pronoun (%s)" % DayNight.stayed_home_line(g0.w, [ids[0]]))
+	_check(DayNight.lookout_line(g0.w, [ids[0]], false) == "You didn't see %s leave %s home." % [nm.call(0), poss.call(0)], "one unseen: by their own pronoun")
+	_check(DayNight.lookout_line(g0.w, [ids[0]], true) == "You saw %s leave %s home." % [nm.call(0), poss.call(0)], "one seen, the same")
 	var she: Array = ids.filter(func(i): return g0.w.by_id[i].pron == "she")
 	var he: Array = ids.filter(func(i): return g0.w.by_id[i].pron == "he")
-	_check(she.is_empty() or DayNight.stayed_home_line(g0.w, [she[0]]).ends_with("did not leave her home."), "she: 'her home'")
-	_check(he.is_empty() or DayNight.stayed_home_line(g0.w, [he[0]]).ends_with("did not leave his home."), "he: 'his home'")
-	_check(DayNight.stayed_home_line(g0.w, [ids[0], ids[1]]) == "%s and %s did not leave their homes." % [nm.call(0), nm.call(1)], "two: 'A and B'")
-	_check(DayNight.stayed_home_line(g0.w, [ids[0], ids[1], ids[2]]) == "%s, %s and %s did not leave their homes." % [nm.call(0), nm.call(1), nm.call(2)], "three: 'A, B and C'")
+	_check(she.is_empty() or DayNight.lookout_line(g0.w, [she[0]], false).ends_with("leave her home."), "she: 'her home'")
+	_check(he.is_empty() or DayNight.lookout_line(g0.w, [he[0]], false).ends_with("leave his home."), "he: 'his home'")
+	_check(DayNight.lookout_line(g0.w, [ids[0], ids[1]], true) == "You saw %s and %s leave their homes." % [nm.call(0), nm.call(1)], "two: 'A and B'")
+	_check(DayNight.lookout_line(g0.w, [ids[0], ids[1], ids[2]], false) == "You didn't see %s, %s and %s leave their homes." % [nm.call(0), nm.call(1), nm.call(2)], "three: 'A, B and C'")
 
 	# A real night: a bounded, setup-only search for a deal whose first night falls on a block
 	# with residents; the lookout is the player's own choice, and the walks are the night's own.
@@ -60,18 +60,20 @@ func _initialize() -> void:
 	var residents: Array = g.w.living().filter(func(n): return n.home_block == "square").map(func(n): return n.id)
 	var reply: String = g.command("lookout square")
 	var seen: Array = g.w.player_vigil_seen.duplicate()
-	var stayed: Array = residents.filter(func(i): return not i in seen and not g.w.by_id[i].out_last_night)
-	# Nobody who went out that night is named as staying in, seen or not (a walker killed out
-	# there is missing from the sightings: Codex on #1201).
-	var walked: Array = residents.filter(func(i): return g.w.by_id[i].out_last_night)
-	_check(walked.all(func(i): return not (g.w.by_id[i].name + " did not") in reply and not (g.w.by_id[i].name + ",") in DayNight.stayed_home_line(g.w, stayed) and not (g.w.by_id[i].name + " and") in DayNight.stayed_home_line(g.w, stayed)),
-		"no resident who walked that night is named as staying in")
-	var line: String = DayNight.stayed_home_line(g.w, stayed)
-	_check(stayed.is_empty() or line in reply, "the result names who stayed in (%s)" % line)
-	_check(seen.all(func(i): return not g.w.by_id[i].name + " did not" in reply and not (", " + g.w.by_id[i].name) in line),
-		"no one seen going out is named as staying in")
-	var card: Dictionary = g.board.filter(func(c): return c.get("source", "") == "player" and int(c.get("day", -1)) == g.w.day - 1 and c.get("block", "") == "square" and c.get("kind", "") in ["vigil", "sighting"]).back() if not g.board.is_empty() else {}
-	_check(stayed.is_empty() or line in str(card.get("text", "")), "the card says it too (%s)" % str(card.get("text", "")))
+	# Each resident is in exactly one of the two lists, out unseen or not: a gap would give the outing away (Michael, Dec 24).
+	var unseen: Array = residents.filter(func(i): return not i in seen)
+	_check(seen.all(func(i): return i in residents), "a lookout sees only the watched block's own residents leave")
+	var saw: String = DayNight.lookout_line(g.w, seen, true) if not seen.is_empty() else "You saw nobody go out."
+	var line: String = DayNight.lookout_line(g.w, unseen, false)
+	_check(saw in reply, "the result says who was seen leaving (%s)" % saw)
+	_check(unseen.is_empty() or line in reply, "and everyone who wasn't (%s)" % line)
+	_check(not "did not leave" in reply and not "obody stirred" in reply, "and nothing claims anyone stayed in")
+	var cards: Array = g.board.filter(func(c): return c.get("source", "") == "player" and int(c.get("day", -1)) == g.w.day - 1 and c.get("block", "") == "square" and c.get("kind", "") in ["vigil", "sighting"])
+	_check(not cards.is_empty(), "the lookout makes a card")
+	if not cards.is_empty():
+		var text: String = str(cards.back().get("text", ""))
+		_check(saw.substr(1) in text and (unseen.is_empty() or line in text), "which says both (%s)" % text)
+		_check(cards.back().get("subject", []) == seen and cards.back().kind == ("vigil" if seen.is_empty() else "sighting"), "and is evidence only of who was seen")
 	_finish()
 
 func _finish() -> void:

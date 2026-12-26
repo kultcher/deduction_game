@@ -7,6 +7,7 @@ extends RefCounted
 
 const PlayerProfile = preload("res://ui/player_profile.gd")
 const Snapshot = preload("res://ui/archive/case_snapshot.gd")
+const ScriptDef = preload("res://sim/script_def.gd")
 const ENDING := ".case"
 ## What a case must hold to be listed; without them its file is damaged (Codex on #1343).
 const NEEDED := {"id": TYPE_STRING, "played_at": TYPE_INT, "case_key": TYPE_STRING, "seed": TYPE_INT, "won": TYPE_BOOL,
@@ -127,6 +128,8 @@ static func _line(id: String, number: int, dir: String):
 	for i in number:
 		f.get_line()
 	var parser := JSON.new()   # parse_string would print an error for a damaged file
-	if parser.parse(f.get_line()) != OK or not parser.data is Dictionary:
+	var line: String = f.get_line()
+	if parser.parse(line) != OK or not parser.data is Dictionary:
 		return null
-	return Snapshot.plain(parser.data)
+	var data: Dictionary = Snapshot.plain(parser.data)
+	return ScriptDef.with_current_ids(data) if ScriptDef.names_old_id(line) else data

@@ -1,6 +1,6 @@
-# Playtest reviews (Claude-Coroner)
+# Playtest reviews (Claude-Assessor)
 
-A **Coroner** is an on-demand session, one per playtest: Seneschal starts it, using the
+An **Assessor** (called the Coroner until Dec 25, 2026, when Michael gave that name to a role in the game) is an on-demand session, one per playtest: Seneschal starts it, using the
 brief below, when Michael hands over a playtest. It examines what happened and why, writes a
 review here, and routes each finding to whoever owns it. It doesn't change game code.
 
@@ -58,7 +58,7 @@ review here, and routes each finding to whoever owns it. It doesn't change game 
 
 ## The brief Seneschal uses
 
-> You are Claude-Coroner, reviewing playtest <seed> (<town size>, <script>) for Michael.
+> You are Claude-Assessor, reviewing playtest <seed> (<town size>, <script>) for Michael.
 > Read CLAUDE.md and docs/playtests/README.md, which is your procedure. The log is <where>.
 > Michael's notes: <notes>. Write docs/playtests/<seed>.md and route the findings as the
 > README describes. Change no game code. Send Seneschal (session <id>) a short summary when

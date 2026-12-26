@@ -6,6 +6,7 @@ extends Control
 
 signal person_clicked(id)
 
+const StandIn = preload("res://ui/stand_in.gd")
 const C = preload("res://sim/content.gd")
 const UITheme = preload("res://ui/theme.gd")
 const PortraitBadge = preload("res://ui/portrait_badge.gd")
@@ -82,6 +83,11 @@ func _draw() -> void:
 		if gs == "good":
 			gs = "?"   # a plain "good" guess shows as the tint alone, with no stamp
 		var slot_count = int(claim != "") + int(gs != "?")
+		var in_words: String = ""   # no role icons in this build: their names, at the end of the status line
+		if StandIn.needed():
+			in_words = " · ".join(PackedStringArray([_role_words(claim, "~" if not relayed.is_empty() else ""), _role_words(gs, "?")].filter(func(t): return t != "")))
+			slot_count = 0
+		var words_w: float = _font.get_string_size(in_words, HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x if in_words != "" else 0.0
 		var slots_x = pr.end.x - 20 - slot_count * (slot + 4)
 		var text_w = maxf(0, slots_x - tx - (8 if slot_count > 0 else 0))
 		draw_circle(Vector2(tx + 4, pr.position.y + 21), 4, C.npc_color(n.id))
@@ -93,8 +99,11 @@ func _draw() -> void:
 		var name_w = maxf(0, text_w - 14 - places_w - 6)
 		draw_string(_font, Vector2(tx + 14, pr.position.y + 26), _fit_text(n.name + ("" if n.alive else "  +"), name_w, 17), HORIZONTAL_ALIGNMENT_LEFT, name_w, 17, ink if (n.alive or sel) else UITheme.color("ink_soft"))
 		# The status line 2 px higher, off the plaque's bottom edge (Michael, Dec 19).
-		draw_string(_font, Vector2(tx, pr.end.y - 14), _fit_text(_sub_line(n), text_w, 13), HORIZONTAL_ALIGNMENT_LEFT, text_w, 13, UITheme.color("paper_dim") if sel else UITheme.color("ink_soft"))
+		draw_string(_font, Vector2(tx, pr.end.y - 14), _fit_text(_sub_line(n), text_w - (words_w + 8 if words_w > 0.0 else 0.0), 13), HORIZONTAL_ALIGNMENT_LEFT, text_w, 13, UITheme.color("paper_dim") if sel else UITheme.color("ink_soft"))
 		var cy = pr.position.y + (pr.size.y - slot) / 2.0
+		if in_words != "":
+			draw_string(_font, Vector2(tx + text_w - words_w, pr.end.y - 14), in_words, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, UITheme.color("paper") if sel else UITheme.color("ink"))
+			continue
 		if claim != "":
 			_role_mark(claim, Rect2(slots_x, cy, slot, slot), Color(1, 1, 1, 0.65) if not relayed.is_empty() else Color.WHITE, sel)
 			if not relayed.is_empty():
@@ -143,6 +152,12 @@ func _role_mark(role: String, rect: Rect2, tint: Color, sel: bool) -> void:
 	var col = UITheme.color("red") if role in ["evil", "demon"] or C.is_minion(role) else UITheme.color("ink_soft")
 	draw_style_box(UITheme.flat(Color(1, 1, 1, 0.0), col, 1, 3, 1), rect.grow(-3))
 	draw_string(_font, Vector2(rect.position.x, rect.get_center().y + 4), label, HORIZONTAL_ALIGNMENT_CENTER, rect.size.x, 11, UITheme.color("paper") if sel else col)
+
+## A claim or a guess in words, with the "~" or "?" its icon would have beside it.
+func _role_words(role: String, after: String) -> String:
+	if role in ["", "?"]:
+		return ""
+	return (C.role_name(role) if C.ROLES.has(role) else role.capitalize()) + after
 
 func _claimed(n) -> String:
 	if n.claim_public or n.max_tier >= 3:

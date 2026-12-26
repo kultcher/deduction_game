@@ -143,7 +143,13 @@ func _poisoner() -> void:
 	w.decision_draw_override = func(_day, _phase, _who, topic, _target, _event, draw, _size):
 		return roll if topic == "fake_quiet" else draw
 	var victim: String = w.living_good()[0].id
-	var first: String = Evil.fake_quiet_target(w, victim)
+	# Where the Demon goes, the Poisoner being out at that target's block; the plan is put back as it was.
+	var goes := func(target: String) -> String:
+		plan.erase("fake_quiet")
+		var home: String = Evil.fake_quiet_target(w, victim, target)
+		plan.erase("fake_quiet")
+		return home
+	var first: String = goes.call("")
 	check(first != "", "Poisoner: the Demon means to fake a night for it")
 	if first == "":
 		return
@@ -152,14 +158,13 @@ func _poisoner() -> void:
 	var target: String = w.living_good()[1].id
 	w.by_id[target].home_block = block
 	var elsewhere: Array = w.living_good().filter(func(l): return not l.home_block in [block, m.home_block])
-	check(not elsewhere.is_empty() and Evil.settle_fake_quiet(w, elsewhere[0].id) == first, "Poisoner: out on another block, nothing changes")
+	check(not elsewhere.is_empty() and goes.call(elsewhere[0].id) != "", "Poisoner: out on another block, it still can")
 	# Injected: a dead soul on another block, so the Demon has somewhere else to go. It may be dead already.
 	var other = elsewhere[0]
 	other.alive = false
-	var moved: String = Evil.settle_fake_quiet(w, target)
-	check(moved != "" and w.by_id[moved].home_block != block and str(plan["fake_quiet"].dead) == moved, "Poisoner: out on the Demon's block, the Demon goes to another")
+	var moved: String = goes.call(target)
+	check(moved != "" and w.by_id[moved].home_block != block, "Poisoner: out on the Demon's block, the Demon goes to another")
 	other.alive = true
-	plan.erase("fake_quiet")
 	# No other dead soul's home to go to, played through the game: the Poisoner's target is the script's.
 	# Injected: the dead on other blocks are taken to have lived on this one.
 	for x in w.npcs:
@@ -169,8 +174,7 @@ func _poisoner() -> void:
 	var night: int = w.day
 	var log_was: int = w.dlog.entries.size()
 	g.command("sleep")
-	check(not plan.has("fake_quiet") and not w.dlog.entries.slice(log_was).any(func(e): return e["type"] == "fake_quiet"), "Poisoner: with nowhere else to go, the Demon gives the fake up")
-	check(w.dlog.entries.slice(log_was).any(func(e): return e["type"] == "think" and str(e["data"].get("poison", "")) == target), "Poisoner: with its reason logged")
+	check(not plan.has("fake_quiet") and not w.dlog.entries.slice(log_was).any(func(e): return e["type"] == "fake_quiet"), "Poisoner: with nowhere else to go, the Demon doesn't fake a night")
 	check(str(m.history.get(w.time_key(night, C.NIGHT), "")) == "night:" + block, "Poisoner: (setup) it was out on that block")
 	check(w.dlog.entries.slice(log_was).any(func(e): return e["type"] in ["kill", "kill_failed"]), "Poisoner: and goes for its kill as usual")
 

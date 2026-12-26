@@ -14,7 +14,7 @@ const MECHANICS = [
 		{"text": "Vigil", "case_sensitive": true}, {"text": "vigil", "case_sensitive": true}],
 		"tooltip": "Lookout: you spend the night watching one block. You only see if its residents leave home. You do not see people arrive on this block from elsewhere."},
 	{"id": "ward", "label": "Ward", "aliases": [{"text": "Ward", "case_sensitive": true}],
-		"tooltip": "Ward: Once per case, you chalk a warding sigil at someone's door. If anyone tries to kill them that night, the kill fails and you learn that an attack came to that door."},   # Michael, Nov 29; "an attack", since a Hexer or a Brute can be stopped too (Dec 21)
+		"tooltip": "Ward: Once per case, you chalk a warding sigil at someone's door. If anyone tries to kill them that night, the kill fails and you learn that an attack came to that door."},   # Michael, Nov 29; "an attack", since a Hexer or a Maniac can be stopped too (Dec 21)
 	{"id": "call_on", "label": "Call on", "aliases": [{"text": "Call on", "case_sensitive": true}],
 		"tooltip": "Call on: ask one person at the meeting to share what they haven't said. They may still hold back, and a refusal is noted."},
 	{"id": "clemency", "label": "Clemency", "aliases": [{"text": "Clemency"}],
@@ -135,6 +135,7 @@ const CONTROLS = [
 const WORKSHOP_SHORTCUTS = [
 	["Double-click a card in your case", "open the tool it came from, or start a link"],
 	["Right-click a card", "see everything you can do with it"],
+	["Right-click a string", "cut it"],   # asked for and approved by Michael, Dec 26
 	["Drag a card out to the left", "take it out of the Workshop"],
 	["Shift + drag", "select several cards; drag one to move them all"],
 	["Delete", "take out the cards you’ve selected"],
@@ -187,7 +188,7 @@ const TIPS = {
 	"circle_person": "Click to see their profile.",
 	"speech_next": "Click to go on.",
 	# The reveal and the cutscenes.
-	"reveal_skip": "Jump to the full grimoire.",
+	"reveal_skip": "Skip the rest of the reveal.",
 	"reveal_details": "The day-by-day record of whom each case and claim swayed.",
 	"cutscene_skip": "Skip the rest of this scene. (Esc does the same.)",
 	# Your suspicions, confirmations and settings.
@@ -247,6 +248,7 @@ const TIPS = {
 	"workshop_shortcuts": "Mouse and key shortcuts for the Workshop.",   # approved by Michael, Dec 23
 	"assumed_away": "Put this away. Its tab opens it again.",   # approved by Michael, Dec 23
 	"card_link": "Link this card to another: click here, then on the card it bears on.",
+	"cut_string": "Right-click to cut this string.",   # approved by Michael, Dec 26
 	"unmerge": "Split this back into its two cards.",
 	"doubt_report": "Doubt the report, rather than the reading it contradicts.",
 	"why_not_mistaken": "Nothing in this script could have fooled this reading.",

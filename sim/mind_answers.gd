@@ -478,7 +478,7 @@ static func answer_night(w, n, night: int = -1) -> Dictionary:
 	if C.has_role_def(n.claimed_role):
 		var withhold_msg: String = C.role_def(n.claimed_role).withholds_night_sightings(n, nd, _mind())
 		if withhold_msg != "":
-			lines.append(say_voiced(n, "nightwatch_withhold", withhold_msg))
+			lines.append(say_voiced(n, str(n.claimed_role) + "_withhold", withhold_msg))
 			return {"lines": lines, "facts": facts}
 	# Its own stolen face, met that night, comes before who else it saw (Michael, Dec 22).
 	var own_face: bool = load("res://sim/own_face.gd").answer(w, n, nd, vantage, refused_whereabouts, lines, facts)
@@ -533,7 +533,8 @@ static func answer_night(w, n, night: int = -1) -> Dictionary:
 			Evil.note_told_sighting(w, n, told_fake)
 	# Some alibi wordings already say they saw nobody ("didn't see a soul"): don't repeat it.
 	var said_nobody: bool = lines.any(func(l): return l is Dictionary and SAW_NOBODY_MARKERS.any(func(m): return m in str(l.get("text", "")).to_lower()))
-	if reported.is_empty() and not own_face and not (was_out and not n.is_evil()) and not said_nobody:
+	# Nor an evil soul bluffing the Wakeman: a real one, out on its round, never says so here (Dec 24).
+	if reported.is_empty() and not own_face and not (was_out and not n.is_evil()) and not said_nobody and duty_role != "wakeman":
 		lines.append(say_voiced(n, "night_saw_nobody", "I saw nobody."))
 	var groups: Array = []
 	for b in reported:

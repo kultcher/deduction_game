@@ -25,8 +25,8 @@ func _check(cond: bool, msg: String) -> void:
 
 
 func _init() -> void:
-	_check(CaseEval.ROLE_CONTENT_FIXED == ["nightwatch", "warden", "veteran", "seer", "martyr"],
-		"ROLE_CONTENT_FIXED keeps only nightwatch, warden, veteran, seer, martyr")
+	_check(CaseEval.ROLE_CONTENT_FIXED == ["nightwatch", "wakeman", "warden", "veteran", "seer", "martyr"],
+		"ROLE_CONTENT_FIXED keeps only nightwatch, wakeman, warden, veteran, seer, martyr")
 	_check(is_equal_approx(CaseEval._chance_content_fixed({}, {"role": "martyr", "data": {"target": "a", "evil": true}}), 1.0),
 		"Martyr fixed chance_content is 1.0 (no free honesty credit)")
 	_test_cs_vs_gd_parity()

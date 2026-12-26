@@ -341,10 +341,10 @@ internal static class CaseEvalKernel
         // Augment markedMask and compute unrequitedMask from movement factors so CoarseMask
         // and the Unrequited split only distinguish people the movement model actually reads.
         int unrequitedMask = 0;
-        int mfCount = moveFactorSpecs.Length / 4;
+        int mfCount = moveFactorSpecs.Length / 5;
         for (int f = 0; f < mfCount; f++)
         {
-            int off = f * 4;
+            int off = f * 5;
             int fKind = moveFactorSpecs[off];
             if (fKind == 0 && isLive)
             {
@@ -387,19 +387,19 @@ internal static class CaseEvalKernel
                 }
             }
         }
-        // A leading marker quad [-2, -2, k, 0] says the next k quads are the background's own
+        // A leading marker quad [-2, -2, k, 0] says the next k specs (ForbiddenStride each) are the background's own
         // (a presented case's public claims, read by the baseline fit) and the rest the case's
         // (its cited cards plus the background). Classes then split on each, so worlds the two
         // fits read differently never share a representative (Codex on #814). Its fourth slot
-        // says how many quads after those are the case's readings taken as bare claims (the
+        // says how many specs after those are the case's readings taken as bare claims (the
         // declaration-only check, CaseEval._fits_over), split on by a bit of their own (#1245).
         // Without the marker the array is the case's alone, as before.
         int[] bgSpecs = null;
         int[] toldSpecs = null;
         if (forbiddenSpecs.Length >= 4 && forbiddenSpecs[0] == -2 && forbiddenSpecs[1] == -2)
         {
-            int bgLen = forbiddenSpecs[2] * 4;
-            int toldLen = forbiddenSpecs[3] * 4;
+            int bgLen = forbiddenSpecs[2] * RoleConstraintsKernel.ForbiddenStride;
+            int toldLen = forbiddenSpecs[3] * RoleConstraintsKernel.ForbiddenStride;
             if (bgLen > 0)
                 bgSpecs = forbiddenSpecs[4..(4 + bgLen)];
             if (toldLen > 0)
@@ -822,7 +822,7 @@ internal static class CaseEvalKernel
         int nc = rep.Length;
         double[] outBuf = new double[nc];
         Array.Fill(outBuf, 1.0);
-        int nFactors = moveFactorSpecs.Length / 4;
+        int nFactors = moveFactorSpecs.Length / 5;
         if (nc == 0 || nFactors == 0)
         {
             return outBuf;
@@ -830,8 +830,11 @@ internal static class CaseEvalKernel
 
         for (int f = 0; f < nFactors; f++)
         {
-            int off = f * 4;
+            int off = f * 5;
             int kind = moveFactorSpecs[off];
+            // Who passed this reading on, if it was only ever heard second-hand: where they're all evil it was
+            // made up and says nothing (Michael, Dec 23; Codex on #1376).
+            int passedOn = moveFactorSpecs[off + 4];
             if (kind == 0)
             {
                 int handle = moveFactorSpecs[off + 1];
@@ -858,6 +861,10 @@ internal static class CaseEvalKernel
                 {
                     long wRaw = worlds[rep[c]];
                     var w = new WorldEntry(wRaw);
+                    if (RoleConstraintsKernel.PassersEvil(passedOn, w.Evil, w.HasConverted ? w.ConvertedRaw : -1))
+                    {
+                        continue;
+                    }
                     if (SolverKernel.EvilIndex(w, srcIdx, augConvEvil) || (augIsLive && !WorldDomainKernel.Healthy(wRaw, srcIdx)))
                     {
                         continue;
@@ -896,6 +903,10 @@ internal static class CaseEvalKernel
                 {
                     long wRaw = worlds[rep[c]];
                     var w = new WorldEntry(wRaw);
+                    if (RoleConstraintsKernel.PassersEvil(passedOn, w.Evil, w.HasConverted ? w.ConvertedRaw : -1))
+                    {
+                        continue;
+                    }
                     if (SolverKernel.EvilIndex(w, pSrc, pConvEvil) || (pIsLive && !WorldDomainKernel.Healthy(wRaw, pSrc)))
                     {
                         continue;

@@ -85,7 +85,7 @@ func _run() -> void:
 	# The Demon claims the Night Watch and shares its report of last night, on the Minion's block.
 	Seeds.inject_claim(d, "nightwatch")
 	plan["fake_watch"][str(nd)] = m.home_block
-	var e := {"day": nd, "role": "nightwatch", "data": {"block": m.home_block, "seen": []}, "text": "I watched %s: nobody stirred" % C.block_name(m.home_block),
+	var e := {"day": nd, "role": "nightwatch", "data": {"block": m.home_block, "seen": []}, "text": "I watched %s: I saw nobody" % C.block_name(m.home_block),
 		"fake": true, "true": false, "shared": true}
 	d.info_log.append(e)
 	for l in w.living():

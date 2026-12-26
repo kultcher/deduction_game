@@ -45,6 +45,8 @@ const AVERAGE = {"credibility": 0.5, "npc_trust": 0.5, "confidence": 0.5, "insig
 ##     as well as the case), keeping the public claims about the people it names; how strong
 ##     the case is to a listener who hears its cards as it would (the Test juror's badge;
 ##     Quill, Nov 19). `after` is the same either way.
+## `profile.hearing_only`: just what the listener would hold with the case, not what they'd conclude: {"ready", "issues",
+## "plan_after", "doubt_after"}, the same as in the full answer, for a caller that asks its own question of them (card_picks.gd).
 static func judge(g, value: Dictionary, profile: Dictionary = {}) -> Dictionary:
 	var Canvas = preload("res://game/workshop_canvas.gd")
 	var p: Dictionary = AVERAGE.duplicate()
@@ -137,6 +139,8 @@ static func judge(g, value: Dictionary, profile: Dictionary = {}) -> Dictionary:
 	# "X holds a Burden": each stored case's strength for this listener, as a real one keeps it, in the order heard.
 	_weigh_burdens(current, before_cases, before_ledger)
 	_weigh_burdens(current, with_case, ledger)
+	if p.get("hearing_only", false):
+		return _hearing(current, with_case, ledger, draft.selected)
 	var before: Dictionary = _evaluate(current, before_cases, before_ledger, [])
 	var after: Dictionary = _evaluate(current, with_case, ledger, draft.selected)
 	if not after.ready:
@@ -267,6 +271,13 @@ static func _weigh_burdens(current: Dictionary, presentations: Dictionary, ledge
 		presentations[key].erase("burden_strength")
 		heard[key] = presentations[key]
 		presentations[key]["burden_strength"] = Shared.BurdenCase.strength(Shared.prepare(current, heard, ledger, {}, []), str(key), claims, ledger, Shared.holder_word_id)
+
+
+static func _hearing(current: Dictionary, presentations: Dictionary, ledger: Dictionary, focus: Array) -> Dictionary:
+	var plan: Dictionary = Shared.prepare(current, presentations, ledger, {}, focus)
+	if not plan.get("ready", false):
+		return {"ready": false, "issues": plan.get("issues", []).duplicate()}
+	return {"ready": true, "issues": [], "plan_after": plan, "doubt_after": SourceDoubt.derive(plan, ledger) if derived_doubt else {}}
 
 
 static func _evaluate(current: Dictionary, presentations: Dictionary, ledger: Dictionary, focus: Array) -> Dictionary:

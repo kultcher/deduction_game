@@ -677,9 +677,9 @@ func _derive_face(plan: Dictionary, listener, teller) -> void:
 	var watch: Dictionary = {"id": "their-watch", "fact_id": "their-watch", "kind": "report", "role": "nightwatch", "source": teller.id, "subject": "", "subjects": [listener.id],
 		"night": 0, "block": "square", "data": {"block": "square", "seen": [listener.id]}, "observed_at": {"day": 0, "phase": "night"}}
 	var sd_on: Dictionary = _derive_with(plan, [sighting, alibi], ["changeling", "scion"])
-	var sd_off: Dictionary = _derive_with(plan, [sighting, alibi], ["scion", "brute"])
+	var sd_off: Dictionary = _derive_with(plan, [sighting, alibi], ["scion", "revenant"])
 	var nw_on: Dictionary = _derive_with(plan, [watch], ["changeling", "scion"])
-	var nw_off: Dictionary = _derive_with(plan, [watch], ["scion", "brute"])
+	var nw_off: Dictionary = _derive_with(plan, [watch], ["scion", "revenant"])
 	var nk: String = "%s:0" % teller.id
 	var fc: float = Activity.view_face_chance(_view_with(plan, [], ["changeling", "scion"]), 0)
 	check(fc > 0.0, "a face chance on the first night (%.3f)" % fc)

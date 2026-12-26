@@ -10,7 +10,7 @@ const RevealCard = preload("res://ui/reveal/reveal_card.gd")
 const VNPortraits = preload("res://ui/vn_portraits.gd")
 const SIZE = Vector2i(1920, 1080)
 const FPS = 30.0
-const SCRIPT = ["seer", "dowser", "clerk", "gravedigger", "medium", "nightwatch", "magistrate", "lamplighter", "poisoner", "brute", "demon"]
+const SCRIPT = ["seer", "dowser", "clerk", "gravedigger", "medium", "nightwatch", "magistrate", "lamplighter", "poisoner", "maniac", "demon"]
 const STEPS = [
 	{"id": "odette", "name": "Odette", "role": "poisoner", "evil": true, "fakeout_role": "seer", "guess": "You guessed: Minion", "guess_correct": true},
 	{"id": "edda", "name": "Edda", "role": "gravedigger", "evil": false, "burden": "…and Delusional", "guess": "You guessed: Gravedigger", "guess_correct": true, "dead": true},

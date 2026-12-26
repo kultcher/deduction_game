@@ -16,7 +16,7 @@ const LOGS_DIR := "user://logs"
 ## Which logs have been looked at, by file name and time, so each is read once.
 const SEEN := "old_logs.json"
 ## The events an entry needs. A log runs to megabytes, most of it thinking, so only these are parsed.
-const NEEDED := ["case_start", "case_script", "scripted_case", "storyteller_setting", "grimoire", "kill", "execution", "martyr",
+const NEEDED := ["claim_withdrawn", "case_start", "case_script", "scripted_case", "storyteller_setting", "good_lies", "grimoire", "kill", "execution", "martyr",
 	"scion", "turned", "freed", "snapshot", "nomination", "vote_tally", "player_vigil", "case_summary", "game_over"]
 
 
@@ -117,6 +117,8 @@ static func scan(path: String) -> Dictionary:
 		if parser.parse(line) != OK or not parser.data is Dictionary:
 			continue
 		var e: Dictionary = Snapshot.plain(parser.data)
+		if ScriptDef.names_old_id(line):
+			e = ScriptDef.with_current_ids(e)
 		if lie and e.get("type") == "think":
 			lies[e.actor] = int(lies.get(e.actor, 0)) + 1
 			if e.data.has("true_role") and e.data.has("bluff"):
@@ -181,15 +183,18 @@ static func _facts(found: Dictionary, notes_dir: String) -> Dictionary:
 	var living: Array = people.filter(func(p): return p.alive)
 	var script: Dictionary = by.case_script[0].data.get("script", {}) if not by.case_script.is_empty() else ScriptDef.default_script().to_dict()
 	var start: Dictionary = by.case_start[0].data
+	# A claim taken back was still made: whoever gave up a bluff had used it, as the saved entry counts every public claim (Bailiff, Dec 25).
+	var taken_back: Array = by.claim_withdrawn.map(func(e): return [e.actor, str(e.data.get("was", ""))])
 	var out := {"schema": Snapshot.SCHEMA, "source": "log", "build": {"version": str(start.get("version", "")), "commit": str(start.get("build", ""))},
 		"case_key": CaseNotesStore.key_of(int(start.seed), people.size(), script), "seed": int(start.seed), "population": people.size(),
 		"storyteller": Storyteller.setting_key(str(by.storyteller_setting[-1].data.get("setting", "")) if not by.storyteller_setting.is_empty() else Storyteller.DEFAULT_SETTING),
+		"good_lies": not by.good_lies.is_empty(),
 		"script_kind": "default" if by.case_script.is_empty() else ("dynamic" if str(script.get("name", "")).begins_with("Dynamic") else "custom"), "script": script,
 		"won": over.data.get("winner", "") == "good", "day": int(over.day), "ending": str(over.reason),
 		"good_alive": living.size() - living.filter(func(p): return p.evil).size(), "good_total": people.size() - evil.size(),
 		"evil_alive": living.filter(func(p): return p.evil).size(), "evil_total": evil.size(), "people": people,
 		"demon": demon, "first_demon": first, "minions": people.filter(func(p): return C.is_minion(p.role)).map(func(p): return p.id),
-		"bluffs": grim.get("bluffs", []).map(func(r): return {"role": r, "used_by": evil.filter(func(p): return p.claimed == r).map(func(p): return p.id)}),
+		"bluffs": grim.get("bluffs", []).map(func(r): return {"role": r, "used_by": evil.filter(func(p): return p.claimed == r or [p.id, r] in taken_back).map(func(p): return p.id)}),
 		"nominations": {"good": 0, "evil": 0}, "votes": {"hang_good": 0, "hang_evil": 0, "spare_good": 0, "spare_evil": 0}, "demon_lookouts": 0,
 		"spoiled": bool(summary.get("prediction_spoiled", false)),
 		"identified": {"demon": bool(summary.get("demon_identified", false)), "minions": bool(summary.get("minion_identified", false)), "counted": bool(summary.get("prediction_eligible", false))},

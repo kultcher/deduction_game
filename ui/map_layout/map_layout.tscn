@@ -1,7 +1,6 @@
 [gd_scene format=3 uid="uid://bsa1rsag5j6l3"]
 
 [ext_resource type="Script" uid="uid://c3fxnykqp0w5k" path="res://ui/map_layout/map_layout.gd" id="1_o4j3t"]
-[ext_resource type="Texture2D" uid="uid://bn5v461o6pq8i" path="res://assets/art/map/town_open.png" id="2_edfpy"]
 [ext_resource type="Script" uid="uid://bcc5tkm1q440t" path="res://ui/map_layout/map_area.gd" id="3_tyx0l"]
 [ext_resource type="Script" uid="uid://jy62160tjv6v" path="res://ui/map_layout/map_sign.gd" id="4_7gxkj"]
 [ext_resource type="Script" uid="uid://biadmkg0q74x0" path="res://ui/map_layout/map_pad.gd" id="5_1ck3t"]
@@ -12,7 +11,6 @@
 script = ExtResource("1_o4j3t")
 
 [node name="BaseMap" type="Sprite2D" parent="." unique_id=1619682234]
-texture = ExtResource("2_edfpy")
 centered = false
 metadata/_edit_lock_ = true
 

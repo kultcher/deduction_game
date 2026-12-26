@@ -429,7 +429,7 @@ came out of the talk.
   flavour, and potentially an upside if it kills a minion. If that's too harmful to evil,
   the limit could be "any evil", though that feels forced.
 - **Notes from the talk:** three structural problems:
-  1. **A second killer.** The judge assumes the Demon makes every kill (the Brute stays
+  1. **A second killer.** The judge assumes the Demon makes every kill (the Maniac stays
      experimental for this reason). The Vigilante's traces would need a second killer
      modelled. The main blocker.
   2. **Good would have to lie** to hide a murder, which the model doesn't handle.
@@ -500,7 +500,7 @@ came out of the talk.
   - Detaining a suspected Hexer means nobody dies that night: a fair test of one Demon.
   - **Holding overnight instead:** a guaranteed alibi; to avoid solving the case, a living
     minion makes the kill in the Demon's place. Costly: the solver would need a minion
-    killer, as with the Brute.
+    killer, as with the Maniac.
   - **A minion version runs into the Breathstealer's problem:** an effect evil can only aim
     at good proves its target good. It would need to be able to detain a teammate, or a good
     Constable on the same script, or detention that looks like the town's own law.

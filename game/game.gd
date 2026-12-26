@@ -68,6 +68,9 @@ var statement_used = false # the player has put their one case on the pending no
 var answered_reading = "" # the reading the nominee's defence just answered: not to be pressed again (Michael, Dec 23)
 var presented_today = false # player has had the meeting floor today
 var public_presentations = {} # card number -> the day you last put that case to the town (floor, nomination, statement)
+var case_moved: Dictionary = {}  # card number -> {listener: [how far that case has moved them, when]} (game/card_picks.gd moved_so_far)
+var case_moved_at: int = 0
+var pick_scores: Dictionary = {}  # card number -> how that case's card picks scored when first put to the town (game/card_picks.gd)
 var public_citations = {}     # card numbers of plain cards you've cited at a meeting
 var town_vibe_heard = {}      # the town's opinion of you when you last heard it at the tavern
 var notes = {}              # npc id -> player's note
@@ -139,6 +142,9 @@ var log_dir = "user://logs"
 ## impartial, balanced, spiteful; older keys load through LEGACY_SETTINGS). Set before new_case;
 ## the case keeps it.
 var storyteller_setting: String = "balanced"
+## Good people may lie about their gift in the next case, and anyone may take a claim back (docs/design/good_lies.md, section 12;
+## Michael, Dec 24). Set before new_case; the case keeps it. Nothing acts on it yet.
+var good_lies: bool = false
 var log_paths: Array = []
 var debug = false
 var detailed_logging = false # opt-in in-memory trace for tests/tools; off in normal play
@@ -266,6 +272,9 @@ func new_case(seed_in: int, npc_count: int = 7, case_script = null, scripted: Di
 	preload("res://game/case_lift.gd").clear_cache()  # a case's lift badges (Michael, Dec 16)
 	workshop_draft = {}
 	public_presentations = {}
+	pick_scores = {}
+	case_moved = {}
+	case_moved_at = 0
 	public_citations = {}
 	town_vibe_heard = {}
 	# The town asks back (game/game_questions.gd): nothing carries over from the last case (Codex on #1068).
@@ -329,6 +338,7 @@ func new_case(seed_in: int, npc_count: int = 7, case_script = null, scripted: Di
 	w.case_script = case_script
 	w.scripted = scripted.duplicate(true)
 	w.storyteller_setting = storyteller_setting
+	w.good_lies = good_lies
 	w.setup(seed_in, npc_count, func(_world): _attach_workshop_world())
 	RoleDef.script_secrets = w.case_script.secrets.duplicate() if w.case_script != null else []
 	CardModel.homes = {}

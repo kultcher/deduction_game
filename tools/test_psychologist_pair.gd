@@ -84,7 +84,7 @@ func _init() -> void:
 	var br: float = CEC0._psych_statement_broken(v_b, reading_st)
 	check(br > 0.0 and CEC0._psych_statement_broken(v_b, sighting_st) == 0.0, "a Seer reading can be broken (%.3f); a sighting can't" % br)
 	var v_none: Dictionary = _view([pair])
-	v_none["script_minions"] = ["brute"]
+	v_none["script_minions"] = ["maniac"]
 	check(CEC0._psych_statement_broken(v_none, reading_st) == 0.0, "with no Poisoner or Delusion on the script, a reading can't be either")
 	# A broken reading can explain the pair without a lie, so a pair of two readings points at
 	# its speakers less than a pair of two sightings does, there.
@@ -106,7 +106,7 @@ func _init() -> void:
 	var vp: Dictionary = vr.duplicate(true)
 	vp.world_options.modifiers = []
 	var vq: Dictionary = vp.duplicate(true)
-	vq["script_minions"] = ["brute"]
+	vq["script_minions"] = ["maniac"]
 	var with_poison: Dictionary = CaseEval.evaluate(vp, cd_b)
 	var after: Dictionary = CaseEval.evaluate(vq, cd_b)
 	preload("res://workshop/caches.gd").clear_all()

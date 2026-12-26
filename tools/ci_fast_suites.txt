@@ -8,6 +8,7 @@
 # suite goes on tools/ci_slow_suites.txt if it guards what NPCs believe or do and has caught
 # PR breaks; otherwise it runs on main and the nightly run only (Michael, Dec 1). CI balances
 # the shards by recorded time (tools/ci_pick_suites.py).
+test_ability_log
 test_agreement_trust
 test_alibi_lie
 test_anger_reasons
@@ -23,6 +24,7 @@ test_badge_text
 test_beliefs
 test_better_hanged_settled
 test_block_reading_subjects
+test_bluff_slots
 test_board
 test_bot_m4
 test_build_info
@@ -33,6 +35,8 @@ test_canvas_card_text
 test_canvas_tabs
 test_card_filing
 test_card_font
+test_card_hiding_log
+test_card_risk_words
 test_card_wording_fixes
 test_carried_answers
 test_case_assumptions
@@ -57,6 +61,7 @@ test_contest_batch_parity
 test_contextual_option_badge
 test_control_flow
 test_conversation_nights
+test_conversation_options_fit
 test_credibility_disagreement
 test_credits_panel
 test_cs_tuning_parity
@@ -80,6 +85,9 @@ test_dialogue_fixes_accusations_votes
 test_dialogue_fixes_gossip_reasons
 test_dialogue_fixes_testimony
 test_dialogue_opinion_pass
+test_diviner
+test_diviner_bluff
+test_diviner_judge
 test_double_claim
 test_doubt_allowances
 test_doubted_batch_parity
@@ -90,7 +98,9 @@ test_evidence_watch
 test_evil_frames
 test_evil_keeps_word
 test_evil_owned_lie
+test_evil_teamwork
 test_execution_aftermath
+test_experimental_role_cards
 test_face_switch_cache
 test_factor_norm_handles
 test_failed_kill_memory
@@ -101,8 +111,14 @@ test_forced_bluffs
 test_framed_defence
 test_framed_plea
 test_frameless_bluffs
+test_gainsayer
+test_gainsayer_callout
+test_gainsayer_judge
+test_gainsayer_town
+test_gainsayer_voiced
 test_gift_doubt
 test_gift_doubt_good
+test_good_lies_switch
 test_gossip_offer
 test_gossip_tiers
 test_gravedigger_bluff
@@ -110,6 +126,7 @@ test_gravedigger_lean
 test_group_defence
 test_haunt_learning
 test_headline_clouds
+test_hex_shared
 test_hint_caption
 test_hint_cards
 test_hint_families
@@ -127,6 +144,7 @@ test_judgement_boost
 test_juror_claims
 test_juror_listener
 test_juror_own_reading
+test_keep_watch_confessor
 test_kill_score_roles
 test_kill_wheel
 test_lamplighter_bluff
@@ -146,8 +164,14 @@ test_log_jump_headlines
 test_lookout_stayed_home
 test_lost_thread
 test_main_view_ui
+test_maniac_handover
+test_maniac_judge
+test_maniac_trace_panel
+test_maniac_traces
+test_map_air
 test_map_graveyard
 test_map_lighting
+test_map_mourning
 test_map_return
 test_map_scene_marks
 test_map_shortcuts
@@ -161,6 +185,7 @@ test_mechanics_sharing
 test_mechanics_sightings
 test_medium_relay_challenge
 test_meeting_gossip
+test_meeting_green
 test_meeting_m2a
 test_meeting_m2d
 test_meeting_pickers_35941
@@ -176,14 +201,17 @@ test_needed_outline
 test_new_case_memory
 test_new_case_scripts
 test_night0_fake_sightings
+test_night_order
 test_nightwatch_same_face
 test_nightwatch_whole_list
+test_no_art
 test_no_secret_worlds
 test_nomination_and_evil_tuning
 test_nomination_case
 test_npc_chatter
 test_npc_fixes_shifts_dead_haunt
 test_npc_openness
+test_old_names
 test_outcomes
 test_own_alibi_lies
 test_own_burden_knowledge
@@ -238,12 +266,14 @@ test_reading_lie
 test_readings_agree
 test_refusal_answer
 test_refusal_juror
+test_registrar_claims
 test_registrar_incriminate
 test_regular_clues
 test_relay_bluff
 test_relay_challenge_menu
 test_relay_lie_attribution
 test_relayed_alibi
+test_renamed_roles
 test_repeat_answers
 test_response_bundles
 test_reveal_card
@@ -260,8 +290,10 @@ test_roles_people
 test_roles_registry
 test_roles_secrets
 test_roles_shelter
+test_score
 test_script_editor_bluffs
 test_scroll_cue
+test_second_hand_readings
 test_selection_highlights
 test_self_clash_challenge
 test_self_doubt_poisoner
@@ -293,6 +325,8 @@ test_storyteller_self_proving
 test_storyteller_steward_dec7
 test_street_sighting_claimed
 test_symmetric_vote
+test_take_back
+test_taken_back_cards
 test_term_defs
 test_text_formatter
 test_text_terms
@@ -318,7 +352,10 @@ test_uncertain_yes
 test_unrequited_counterclaim
 test_veteran_home_block
 test_vote_callouts
+test_vote_hands
 test_vote_shape
+test_wakeman
+test_wakeman_judge
 test_walker_read
 test_walker_self_conviction
 test_ward_thanks
@@ -328,6 +365,7 @@ test_warden_save_worth
 test_warden_saves
 test_wave_once
 test_withdraw_ui
+test_withdrawn_claims
 test_withheld_cost
 test_witness_window_alibi
 test_wording_23973
@@ -366,6 +404,7 @@ test_workshop_refusals
 test_workshop_regressions
 test_workshop_remaining
 test_workshop_secrets
+test_workshop_string
 test_workshop_tabs
 test_workshop_tuning_probe
 test_workshop_ui_selection

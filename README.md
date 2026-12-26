@@ -183,7 +183,7 @@ add the Augur, Chronicler, Confessor, Executor, Magistrate, Monitor and Registra
 - **Revenant:** hides a totem somewhere. Hanged with a totem hidden, it turns a good
   yes-voter evil. `search` at the totem's location burns it.
 - **Scion:** becomes the demon if the demon is executed while five or more are alive.
-- **Brute** (experimental, not dealt automatically): hunts and kills in the demon's place
+- **Maniac** (experimental, not dealt automatically, never on a script with the Scion): hunts and kills in the demon's place
   while alive; the demon stays home.
 
 Two kinds of Demon: the **Demon** walks to its victim's home at night; the **Hexer**
@@ -300,6 +300,8 @@ sim/gifts.gd      what each reading says in general terms (who it points at, cle
 sim/deduction.gd  the conclusion vocabulary, assertions and filing checks for cases
 sim/npc.gd        one NPC's state (receipts, suspicion, rapport, credibility, claims)
 sim/storyteller_deal.gd  the deal: every case is dealt here (soft-scored legal deals)
+game/card_picks.gd  the player's picks on a case's cards, scored against the truth
+sim/ability_log.gd  the hidden record of which abilities chose whom, for the Coroner
 sim/storyteller.gd  the Storyteller's nightly lean, which role code asks when it has a choice
 sim/world.gd      case setup, schedules and the day phases; World's state and
                   helpers are in world_base.gd, the meeting, votes and executions in
@@ -381,6 +383,7 @@ game/workshop_*.gd, credibility.gd
 game/card_model.gd     card times, views, rows and markers
 game/board_model.gd    case board layout as data
 game/case_metrics.gd   post-case outcome and identification analysis
+game/score.gd          the score at the end of a case: every objective and its points, in one table
 game/reveal_frames.gd  what the end-of-game reveal says about evil's frames and the Changeling's faces
 game/game_questions.gd  puts the town's questions to the player and records the answers
 game/case_lift.gd      the badge behind a stored case's lift (the Test juror's grade)
@@ -480,6 +483,7 @@ Main entry types:
 | `player_command` | each command the player typed and the full text they saw |
 | `state_digest` | after each command and Workshop filing: a full-precision hash of every mind's suspicion, trust, credibility, NPC trust and Workshop state (real and shadow), and the world's random-stream state. `tools/replay_log.gd` compares them and prints the first command where the replay's state differs, and whose. |
 | `tavern_evening_gossip`, `town_hall` | what the tavern let you overhear; a Town Hall consultation |
+| `card_hidden`, `card_unhidden` | the player hid a board card, or showed it again: its number, kind and text |
 | `player_guess`, `prediction_snapshot`, `prediction_spoiled` | private theory revisions; frozen copies before votes, executions and nights; debug-reveal exclusion |
 | `player_execution_context`, `case_summary` | known card IDs and theory before execution; final identity credit, survival, wrongful-execution fraction and player stance |
 

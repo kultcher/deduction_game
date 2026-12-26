@@ -247,7 +247,7 @@ whether anyone crossed it, but not who, or which way."
 - **How evil uses it:** cheap frames and alibis, both catchable by a sighting that disagrees. A true
   broken line can be answered "then someone visited me".
 - **Risk:** an unbroken line on a kill night nearly clears someone of being the Demon, unless the
-  Demon stays home (Hexer, or a Brute in play).
+  Demon stays home (Hexer, or a Maniac in play).
 - **Open:** is having to have spoken that day enough of a limit, or add "never the same door
   twice"?
 

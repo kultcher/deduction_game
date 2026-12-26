@@ -1,8 +1,8 @@
 ## The grim reveal overlay and the final screen (stage 1; docs/design/grim_reveal.md).
 ## A full-screen sheet over the town: a lead line, Limner's RevealCard for one person at a
 ## time (about 90% x 74% of the screen), their key moments beneath, a row of the town's
-## portraits, and Next / Skip. After the last person, or on Skip, the final screen: every
-## truth at once, the player's locked guesses against it (right or wrong only; scoring comes later),
+## portraits, and Next / Skip. After the last person, or on Skip, the score (Michael, Dec 24), then the final screen: every
+## truth at once, the player's locked guesses against it (right or wrong only),
 ## the detail views as tabs, and Watch again. Presentation only.
 extends Control
 
@@ -11,6 +11,7 @@ const Soundtrack = preload("res://ui/soundtrack.gd")
 const InfluencePanel = preload("res://ui/reveal/influence_panel.gd")
 const RevealPlan = preload("res://ui/reveal/reveal_plan.gd")
 const RevealCard = preload("res://ui/reveal/reveal_card.gd")
+const ScoreView = preload("res://ui/reveal/score_view.gd")
 const Snapshot = preload("res://ui/archive/case_snapshot.gd")
 const UITheme = preload("res://ui/theme.gd")
 const VNPortraits = preload("res://ui/vn_portraits.gd")
@@ -18,7 +19,10 @@ const C = preload("res://sim/content.gd")
 
 ## Wording (Michael, Nov 21: approved).
 const NEXT = "Next"
-const SKIP = "Skip to the end"
+const SKIP = "Skip to the score"
+const SKIP_NO_SCORE = "Skip to the end"  # a saved case from before scoring
+const TO_GRIMOIRE = "Open the grimoire"
+const TO_SCORE = "Back to the score"
 const FINAL_TITLE = "The grimoire"
 const WATCH_AGAIN = "Watch again"
 const CLOSE = "Close"
@@ -56,6 +60,8 @@ var _next: Button
 var _skip: Button
 var _stage: Control
 var _final: Control
+var _score: Dictionary = {}   # the score sheet, {} for a saved case from before scoring
+var _score_page: Control
 var _tiles: Dictionary = {}
 var _on_close: Callable
 var _comparison: Thread
@@ -71,6 +77,7 @@ static func open(parent: Control, game, verdict: Dictionary, on_close: Callable 
 	v.reduced_motion = reduced
 	v._on_close = on_close
 	v.plan = RevealPlan.build(game, verdict)
+	v._score = Snapshot.score_of(game)
 	v.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	parent.add_child(v)
 	v._build()
@@ -87,6 +94,7 @@ static func open_saved(parent: Control, saved: Dictionary, on_close: Callable = 
 	v.reduced_motion = reduced
 	v._on_close = on_close
 	v.plan = saved.plan
+	v._score = saved.get("score", {})
 	v.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	parent.add_child(v)
 	v._build()
@@ -178,7 +186,7 @@ func _has_focus() -> bool:
 func _take_focus() -> void:
 	if _closing or not is_inside_tree() or _has_focus():
 		return
-	var to: Button = _final.find_child("Close", true, false) if _final != null else _next
+	var to: Button = _final.find_child("Close", true, false) if _final != null else (_score_page.find_child("OpenGrimoire", true, false) if _score_page != null else _next)
 	if to != null and to.is_visible_in_tree():
 		to.grab_focus(true)
 
@@ -280,7 +288,7 @@ func _build() -> void:
 		_tiles[s.npc] = t
 	_skip = Button.new()
 	_skip.name = "Skip"
-	_skip.text = SKIP
+	_skip.text = SKIP_NO_SCORE if _score.is_empty() else SKIP
 	_skip.tooltip_text = preload("res://ui/term_defs.gd").TIPS.reveal_skip
 	_skip.flat = true
 	# A flat button takes the plaque's ink colour, which all but vanished on the dark shade; it's
@@ -290,7 +298,7 @@ func _build() -> void:
 	_skip.add_theme_color_override("font_pressed_color", UITheme.color("accent"))
 	_skip.add_theme_color_override("font_focus_color", UITheme.color("accent"))
 	_skip.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	_skip.pressed.connect(show_final)
+	_skip.pressed.connect(show_score)
 	bar.add_child(_skip)
 	_next = Button.new()
 	_next.name = "Next"
@@ -305,9 +313,7 @@ func _build() -> void:
 func start() -> void:
 	_influence = null
 	index = -1
-	if _final != null:
-		_final.queue_free()
-		_final = null
+	_put_away()
 	_stage.visible = true
 	_lead.text = plan.lead.text
 	Sfx.cue(self, "grim_open")   # the grimoire thumped open
@@ -321,7 +327,7 @@ func next() -> void:
 		return
 	index += 1
 	if index >= plan.steps.size():
-		show_final()
+		show_score()
 		return
 	var s: Dictionary = plan.steps[index].duplicate()
 	Sfx.cue(self, "grim_page")   # a page for each person
@@ -338,13 +344,59 @@ func next() -> void:
 func _on_card_finished() -> void:
 	_moments.modulate.a = 1.0
 
+func _put_away() -> void:
+	for page in [_final, _score_page]:
+		if page != null:
+			page.hide()   # lets go of the keyboard now, so _take_focus can hand it on (Bailiff's review of #1427)
+			page.queue_free()
+	_final = null
+	_score_page = null
+
+
+## The score, between the last person and the final screen (Michael, Dec 24). A saved case from before scoring has none,
+## and goes straight on.
+func show_score() -> void:
+	if _score.is_empty():
+		show_final()
+		return
+	if card.playing:
+		card.skip_to_end()
+	_stage.visible = false
+	_put_away()
+	Sfx.cue(self, "grim_page")
+	_score_page = VBoxContainer.new()
+	_score_page.name = "ScorePage"
+	_score_page.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 24)
+	_score_page.add_theme_constant_override("separation", 12)
+	add_child(_score_page)
+	var scroll := ScrollContainer.new()
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_score_page.add_child(scroll)
+	var middle := CenterContainer.new()
+	middle.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	middle.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.add_child(middle)
+	var sheet = ScoreView.new()
+	sheet.build(_score, reduced_motion, size.x - 80.0 if size.x > 0.0 else ScoreView.WIDE)
+	middle.add_child(sheet)
+	var buttons := HBoxContainer.new()
+	buttons.alignment = BoxContainer.ALIGNMENT_END
+	_score_page.add_child(buttons)
+	for b in [["WatchAgain", WATCH_AGAIN, start], ["OpenGrimoire", TO_GRIMOIRE, show_final]]:
+		var button := Button.new()
+		button.name = b[0]
+		button.text = b[1]
+		button.pressed.connect(b[2])
+		buttons.add_child(button)
+	_take_focus()
+
 ## The final screen: every truth at once, the verdict against it, the detail views.
 func show_final() -> void:
 	if card.playing:
 		card.skip_to_end()
 	_stage.visible = false
-	if _final != null:
-		_final.queue_free()
+	_put_away()
 	_final = _final_screen()
 	add_child(_final)
 	_take_focus()
@@ -437,6 +489,12 @@ func _final_screen() -> Control:
 	var buttons = HBoxContainer.new()
 	buttons.alignment = BoxContainer.ALIGNMENT_END
 	box.add_child(buttons)
+	if not _score.is_empty():
+		var back = Button.new()
+		back.name = "BackToScore"
+		back.text = TO_SCORE
+		back.pressed.connect(show_score)
+		buttons.add_child(back)
 	var again = Button.new()
 	again.name = "WatchAgain"
 	again.text = WATCH_AGAIN

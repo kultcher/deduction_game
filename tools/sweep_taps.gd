@@ -92,7 +92,7 @@ static func killer_traces(g) -> Dictionary:
 		if victim == null or str(victim.death_cause) != "demon":
 			continue
 		# Only the killer's traces (Codex on #1147): a passing night-walker can leave one too; a
-		# Brute can leave two of its own.
+		# Maniac can leave two of its own.
 		var killer_id: String = str(sc.get("trace", {}).get("actor", ""))
 		for tr in sc.get("traces", []):
 			if str(tr.get("trace_family", "")) != "locations" or str(tr.get("actor", "")) != killer_id:

@@ -148,7 +148,17 @@ secret) and asks, for each world, how well everything the NPC holds fits:
   poison or Delusional state, with a tiny error guard (#1238). A broken or lying
   list does not clear people omitted from it. Lamplighter counts beyond the judge's
   joint true-or-broken mixing limit are also discarded in worlds where their teller
-  was evil; they still count in full where the teller was good (#1255).
+  was evil; they still count in full where the teller was good (#1255). A reading known only
+  through relays can also be the invention of its passers: in worlds where every passer is evil,
+  the role/reading model does not attribute it to the supposed reader. Hearing it from that reader
+  binds it to them again. The movement model does the same: a relayed Watch list, Confessor's
+  summons or Monitor's quiet night is contested between the reader and whoever passed it on, and a
+  relayed count or a Monitor's "someone walked by" says nothing where everyone who passed it on is
+  evil (#1376, #1406). In the role check a lying Veteran's block or a lying Sexton's
+  bell night cannot constrain the world just because the reported content would fit (#1407).
+  A Registrar's old yes about the Scion still counts if the Scion later rises: where the
+  register includes Scion and an evil hanging followed the reading, today's Demon may be
+  the one it read (#1463).
 - **A role claim** fits a world if the claimant really holds that gift there, or is evil
   there and could be bluffing it. A bluff is weighted at 0.92 of a true claim, so a bare
   claim is weak evidence. The deal's hard restrictions still apply even when an
@@ -181,9 +191,15 @@ chances in pieces (`workshop/connections.gd`; the full design is `docs/belief_mo
   out of view. Claims, confessed secrets and profile cards are context: they explain other
   cards without tying them together.
 - **Some cards are always read with a partner,** because that's how they're read: a
-  night's sightings, alibis, Night Watch reports and Lamplighter counts together; an Augur
+  night's sightings, alibis, Night Watch reports, Lamplighter counts and Confessor readings together; an Augur
   reading with that day's sightings; a Psychologist reading with its two statements; a
-  trace with the profile cards.
+  trace with the profile cards. A Diviner is weighed against its crowd's Minion status at
+  the time it read, rather than the total evil count; a Wakeman joins its night's movement
+  evidence as a watch naming just one person. The experimental Gainsayer's first-night
+  exclusion of a Minion and a Burden constrains possible deals, and its person fact speaks
+  only against being the starting Demon, not against being a Minion. A withheld Burden fact
+  adds no constraint to other listeners until told; a later public call-out of its competing
+  claimant is speech, as the judge already weighs the clash (#1401, #1408, #1460, #1472).
 - **Its own knowledge is the core.** Its own readings (and the night holding its own watch
   or lamp round, or a night someone wrongly claimed to see it out) are weighed together
   with any card that is worth enough more next to them than apart. How much is enough
@@ -203,7 +219,9 @@ chances in pieces (`workshop/connections.gd`; the full design is `docs/belief_mo
   at 70% in a town with two evil.
 - **The declaration** (section 8) changes how movement is read: with none, each night
   alone; "walker", all nights as one story; "Hexer", each night alone plus the Hexer's day
-  evidence.
+  evidence. A known Hexer script with a possible Maniac reads the nights together
+  as well; undeclared scripts mixing walking and day-killing Demons still weigh each night separately. Public
+  silence identifies the Breathstealer (#1483, #1492).
 
 So a town connects little by itself: most of what the player adds is putting cards
 together for them. NPCs still read every card, and their own readings still bite.
@@ -268,7 +286,7 @@ ledger or turn off the underlying evidence.
 
 In the earlier model (removed in purge phase 3, Nov 18) the budget also limited belief: cards outside it
 didn't count for that NPC, and duller NPCs took strong readings at their word ("one of
-Kiran or Fenwick is the Demon", when the full model would add "or the red herring, or a
+Kiran or Finnegan is the Demon", when the full model would add "or the red herring, or a
 poisoned Seer"). That's why a fake Seer "yes" used to hit a gullible town hard.
 
 ### Confidence: defending a hunch
@@ -296,7 +314,10 @@ Some things make an NPC distrust a source's readings, separately from liking the
 Poison belongs to the night, not the person, so "misled on night 2" doesn't taint night 3.
 A good NPC never doubts their own honesty but can accept that their own reading was
 poisoned. A Medium's relayed reading is doubted if *either* the Medium or the dead source
-is doubted.
+is doubted. A Lamplighter who catches an impossible own count from firsthand sightings or
+physical traces realizes its gift was broken that night and tells the town it may have
+been turned. Other people's words alone do not trigger this; with a Changeling possible the
+self-check requires a zero count contradicted by a sighting (#1426).
 
 A new reading can earn its teller trust by confirming what a listener already knows or
 believes. But naming as evil somebody already hanged, or whom that listener voted to
@@ -337,18 +358,25 @@ player with high rapport and low credibility is liked and ignored.
 
 ### Building it
 
-In the Case Workshop you pick a **premise** (someone is evil, the Demon, a minion, lied,
-was misled, and so on), add **cards**, click their **answers** (which of the Seer pair,
-which blocks), and add **challenges** (Mistaken, Lying, Delusional all along).
+In the Case Workshop you pick one **premise** per tab (someone is evil, good, the Demon,
+holds a Burden, lied, was misled, and so on), add **cards**, click their **answers** (which
+of the Seer pair, which blocks), and add **challenges** (Mistaken, Lying, Delusional all along).
+Old filed cases with removed premises remain evaluable. The Burden premise uses the new
+evidence's movement in the chance that the person holds that Burden, plus a small push from
+your word at your credibility. With only one Burden in play, backing one holder also tells
+against the other claims and the explanations those burdens would give (#1382).
 Unlikely was removed because no live reading needs the old Surveyor-count challenge.
 Switching a challenge from the dead reader to the Medium keeps a compatible choice or
 leaves it unset; an unset challenge prevents filing (#1256, #1267).
-A neutral **test juror**
+A neutral listener preview
 (public facts, default trust) labels how hard the case lands on a neutral **acting** listener while you build. It isn't
 an omniscient correctness rating, a guarantee for a specific villager, or a forecast of
 how many votes you'll move. It also tells you when a card clashes, which card weakened
 the case and who it brought in, what the case mostly raises suspicion of, and when an
-assumption isn't doing any work.
+assumption isn't doing any work. Gray-blue Assumed cards make context already used by the
+judge visible (kills, ward saves, proven good and public gift claims); they don't add evidence.
+Gold outlines flag unmade choices that can matter. Tabs let you keep several cases separate,
+duplicate or reopen filed cases, and undo within the current tab (#1364, #1374, #1383).
 
 Two extra nodes:
 - **Profile Info** puts a person's known haunts, workplace, home, traits and bonds into the
@@ -394,11 +422,17 @@ What matters for play:
   partly convinced does not say they couldn't follow merely because explanation search
   ran out; that line is for an unmoved listener whose case exceeds their report capacity
   (#1313). A case about the listener uses the same self-defence reply family for both
-  alignments, and repeated cases are recognized by both (#1284, #1296).
-- **The premise doesn't steer the belief.** If your case says "Isolde is evil" but the
-  cards point at Dorian, Dorian rises, because it reads the evidence, not your framing.
+  alignments, and repeated cases are recognized by both (#1284, #1296). Evil remembers
+  its own answer to a repeated case until its good self changes, then chooses anew. If it
+  has spoken the other way in the current meeting, it respects that stance; a forced
+  half-agreement does not carry over to the next day (#1410). A reply names the
+  case card or pair that accounts for most of the movement, or gives no particular reason;
+  movement evidence is mentioned only if it really drove the reply. Evil uses its cover's
+  stored reason weights, not its team's secret knowledge (#1400).
+- **The premise doesn't steer the belief.** If your case says "Isobel is evil" but the
+  cards point at Desmond, Desmond rises, because it reads the evidence, not your framing.
   People the case doesn't touch don't move at all. The preview's collateral warning ("this
-  mostly raises suspicion of Dorian") is there for this.
+  mostly raises suspicion of Desmond") is there for this.
 - **"Suspicious" presses.** A "suspicious" case counts at half weight, but it puts
   pressure on its subject by how far its cards lift them for the average listener: about
   0.3 at a meeting for one basic incriminating reading, up to 0.5 (half that in private),
@@ -515,12 +549,23 @@ Asked where they were at night:
   Composure and high pressure): a catchable contradiction.
 - Direct questions about who they saw at night get an answer 95% of the time.
 - Caught out by a sighting, a good walker owns the earlier "home" story ("So yes: I was
-  out…"). Evil can bluff an Unrequited visit. The old Sleepwalker excuse is retired.
+  out…"). Evil can bluff an Unrequited visit. An admitted outing cannot later be called a
+  false sighting; a disclosed routine walking gift or Unrequited visit covers all its
+  applicable nights, but a one-time walk covers only the applicable night. Denials name
+  the night. The old Sleepwalker excuse is retired (#1307).
 - An empty Lookout can challenge a stated walking-gift outing on the person's home
   block for that night. It opens a press; it doesn't prove the speaker stayed home.
   A challenged home account is acknowledged or stood by instead
   of recited as new, and a confession about the same secret on another night
   keeps its own date.
+- A neighbour who noticed someone stay in can answer their claimed walk publicly or when
+  asked about them in private. This is ordinary testimony with a card, not a speech-only
+  defence. The same line can be invented by evil from day 3, at most once per game, only
+  from a plausible same-block witness with no public sighting of the target out, no real
+  witness available and no known dark night. The judge allows that the neighbour selected
+  this lie because of the claimed outing; suspicion is shared rather than automatically
+  convicting the walker or clearing the witness. This applies when the outing was actually
+  told before or at that meeting, not to a bare claim of a walking gift (#1437, #1442, #1465).
 
 ### Opinions and gossip about others
 
@@ -594,7 +639,13 @@ framed, without naming a suspect, if they suspect the nominator is evil or have 
 the main evidence as a lie. Good and evil cover use the same rule; not against a player
 nomination (#1316). A villager denying a townsperson's sighting may blame a Changeling
 in public, unless they know it was already dead; the excuse never rebuts the player's
-Lookout and does not create a new piece of evidence (#1322).
+Lookout and does not create a new piece of evidence (#1322). A separate claim of seeing
+one's own face is weighed as evidence (section 12). A reading naming the nominee as evil
+can always be pressed at the podium, even when nothing remains to disclose. A confessed
+Mark counts; other denials, mistaken-gift explanations and pointing to someone else in the
+pair/group are speech only, though accusing the reader of lying costs their trust (#1362).
+Bystanders can endorse a reason another person already told the town if they believe it;
+this is another voice applying pressure, not a duplicate receipt (#1372).
 
 ---
 
@@ -658,7 +709,11 @@ They vote yes if the total reaches their **need**:
 A nominator always backs their own nomination (unless they'd rather keep someone else on
 the block). The nominee needs half the voters, rounded up, you included. A close yes
 can be voiced with a hedge; that is an uncertain yes, not an abstention or a
-different threshold.
+different threshold. Before the player votes, sure yes voters may raise their hands early;
+evil can do so only when its cover and its real vote are both sure yes regardless of the
+player's vote. Near-threshold voters can visibly waver during the clockwise count; a hand
+may come down if the actual vote is no. This is presentation of vote intention, not a new
+vote or an alteration to the thresholds (#1390, #1396).
 
 **Revenant fear is a cost, not a veto.** A good mind that takes someone for a
 Revenant subtracts 0.30 when weighing the nomination or vote while the curse is feared.
@@ -761,7 +816,10 @@ public Warden or Veteran claimants) and re-picks each morning from Day 2 on mome
 naming them), dead ends (public clears) and a cost for switching. Evil distinguishes the
 Minion scapegoat from the Demon frame when choosing whom to keep alive; a surviving strong
 claimant may be especially useful as the Demon frame. Evil rides the town's own mistakes,
-so misdirecting the town can matter.
+so misdirecting the town can matter. Evil may let up once enough distinct townsfolk have
+accused a frame in public since yesterday, counting its own teammates too. The Demon
+must notice; evil then favours its other frame or spares both, but can still vote to hang
+those it has framed (#1359). This brake does not apply to its curse-ready Revenant.
 
 While its Revenant's hidden totem is ready to curse, evil can substitute that
 teammate for the Minion frame, press the case without the normal frame brakes and
@@ -785,7 +843,8 @@ with no kill rules nowhere out. A story already made up stands.
 
 A Minion at home may invent a window sighting backing the Demon's public walking
 story on that block, unless the block is where the kill happened or the Minion's
-own story makes the sighting implausible. It uses its one sighting for the night;
+own story makes the sighting implausible, and never backs a walk the Demon has denied
+(#1353). It uses its one sighting for the night;
 a firsthand witness can contradict it (#1246). Evil's Night Watch bluffs split
 between the frame's home and the kill block, with exceptions for a player-requested
 watch, a quiet night, scripted cases, cleared frames and the denial cooldown (#1254).
@@ -795,7 +854,9 @@ watch, a quiet night, scripted cases, cleared frames and the denial cooldown (#1
 Every information gift has its own bluff rule built around the scapegoat and the team. A
 fake Seer never clears the scapegoat and frames every night once five or fewer remain; a
 lone evil Seer never puts itself in its own pair. A fake Medium relays something useful to
-evil about half the time after its first frame.
+evil about half the time after its first frame. A Minion's Confessor bluff sometimes vouches
+for trusted good instead of its Demon or a teammate; it keeps to its own made-up summon
+when answering someone else's excuse (#1389, #1394).
 
 A made-up reading is judged against what's public twice: when it's made, and again just before
 it's first told if a death, a hanging or another reading has come out since. A liar notices a
@@ -827,18 +888,38 @@ while the reason for it holds. Without an evil count to borrow, the Storyteller 
 uses that baseline to pick a plausible wrong count for a broken Lamplighter (#1198).
 Before committing to the bluff, evil drops a planned Lamplighter if it learns that a
 real Night Watch is in play, preferring a spare stay-at-home gift. It won't abandon a
-claim already told to someone or a deliberate double claim (#1308).
+claim already told to someone or a deliberate double claim (#1308). Untold readings from
+a dropped bluff leave the reveal's lie list but remain separately logged; readings someone
+could have heard stay on the list (#1326).
 
 Evil can relay an invented reading from an unclaimed dead good soul it really spoke
-with. The invented gift can't be publicly claimed or an evil bluff, and the reading
-must have been available by the last talk. A listener who got a conflicting reading
+with. If it knew their private gift claim, it can invent a reading in that same gift for
+a night evil hasn't heard of. Otherwise it chooses a plausible unclaimed gift, avoiding other gifts
+known to be held by living good (including private claims) as well as public claims and
+evil bluffs. The ordinary invention must have been available by the last talk (#1425, #1461). A listener who got a conflicting reading
 for the same gift and night straight from the deceased keeps their own version and
 trusts the teller less (#1209).
 
 Evil's public estimate of the town recognizes a fired Revenant curse as proof of the
 executed soul's evil alignment, just as good villagers do (#1261).
 
+**Taking a claim back** is implemented for evil only behind the hidden, off-by-default
+Good townsfolk may lie switch. Each NPC can withdraw once per case, never while
+nominated or on the block. On hearing a withdrawal the listener stops using the
+original gift claim and every reading told under it, including relayed readings. The
+cards remain visible; the new claim counts afresh, and a listener who has not heard the
+withdrawal keeps the old account. The liar loses trust from good listeners who heard
+it, twice as much from those who acted on the lie. Separately, suspicion rises more if
+an old reading pointed at or cleared someone or the new gift explains an outing; the
+liar is not automatically certain evil. Good tactical lying is not yet in player-facing games
+(#1449, #1452, #1468).
+
 ### The night
+
+Poison now lands before the Augur's reading and the Demon's choice on every script.
+The Augur reads the first free part of that day spent out in town, including evening;
+a hanged or newly turned Augur learns nothing. Poison landing that night can break the
+reading, and only a Hot prompts the group defence (#1404, #1436).
 
 **The kill** scores each candidate: +3 for a public info claim (0 once a first-night gift is spent),
 public hostility, sightings of evil, +0.7 for living alone, +1.5 from temperament
@@ -848,9 +929,27 @@ Minion scapegoat), −1.5 for someone spared by Clemency, −10 after a failed a
 Lookout does not deter the Demon. Random noise only
 matters between close candidates, and 3% of nights the Demon skips its top three.
 A gift permanently spent makes its holder a less attractive target, except a Veteran
-or Sexton, which have their own rules. Readings already shared with the town and pointing
-at evil no longer add kill priority; a reading told privately to evil by an unclaimed
-reader can still count (#1300).
+or Sexton, which have their own rules. Readings shared with evil that point at evil no longer add kill priority separately from
+the gift claim. Evil weighs definite claims and other intel told to its team in private
+as it would public information; a vague hint doesn't count. A Hot Augur reading that
+leaves only one possible Augur makes them the first target, unless another reason to
+spare them wins out (#1300, #1380). The Demon passes over that night's poison target
+unless it is the agreed suspected unspent Veteran, an inferred Augur, or nobody else
+can be killed (no other viable target as far as evil knows). A merely possible Warden
+save does not qualify. The Hexer's place-based random victim and the Maniac's choice
+are exempt from this pass-over (#1436, #1459).
+
+**Coordinated targets** (#1476). When the Demon and Poisoner have talked that day,
+they can choose a pair of targets before poison lands. Their ordinary scores and the
+Demon's caution about what a death would prove still apply. Poisoning a likely Warden
+while killing an information claimant earns extra weight, and wasted poison is heavily
+penalized (`TEAM_WARDEN_BROKEN`, `TEAM_WASTED_POISON`). The pair normally picks two
+people, but an eligible known unspent Veteran takes priority for both poison and kill;
+not if evil knows they've been promised a ward, or they're the Demon frame with more than four alive. If the Sexton's
+bell stops poison the plan depends on, the Demon chooses again. They act separately
+without a conversation, with fewer than two eligible good targets, when the Demon is
+the Hexer, when the Maniac hunts, or when an identified Augur takes priority.
+
 The failed-kill penalty can lift once there is no living suspect at the door, no
 living Warden claimant, and no room for an unclaimed Warden. The Veteran's own
 spent escape doesn't keep the penalty in place (#1199).
@@ -862,7 +961,10 @@ when it was taken, and considers alternatives such as its own poison. While a Po
 lives, it may instead commit to keeping an ongoing reader poisoned if their earlier
 poisoned information misled, or their shared readings have only cleared good people.
 The Demon then nearly always spares them (8 points off). A poisoned reading that still correctly exposes
-evil, or a gift that has run out, can end the plan (#1180, #1187).
+evil, or a gift that has run out, can end the plan (#1180, #1187). It can keep an ongoing
+Seer, Dowser, Magistrate, Night Watch or Confessor poisoned. For the two walking gifts,
+evil checks the parts of their reports it can know from its own team's movements; it
+cannot judge every good name and does not infer Delusion from this test (#1403).
 
 Seeing an unclaimed good villager walking firsthand can make the Demon take them for
 a threatening walking gift. It weighs the plausible unclaimed walking gifts rather
@@ -904,11 +1006,13 @@ The route inference uses the same alternatives. A broken or lying Warden's repor
 is handled by the usual doubt. No extra credit just for the first quiet night (#1270).
 
 **The Poisoner** goes to someone its poison can't hurt tonight (a spent gift, or someone
-evil takes to be Delusional) only when nobody else is left. It always walks unless the
-Demon is taking the last good soul. It favors gifts it can actually impair and private
-intel, not a villager's accusations, votes, shared readings or public sightings against
-evil. It favors a suspected Warden when the Demon goes for someone prominent, and can
-disable a known Veteran (#1288, #1300).
+evil takes to be Delusional) only when nobody else is left. It picks a target before the Demon chooses, even on the night the Demon will take the
+last good soul; it walks to that target even if the bell suppresses the poison. It favors
+gifts it can actually impair, based on
+known gift claims, not a villager's accusations, votes, shared readings or sightings
+against evil, whether public or told to evil in private (#1380). It favors a suspected Warden from the second night onward, but it no longer reads the
+Demon's chosen victim; the Demon chooses afterwards. An agreed attack on an unspent
+suspected Veteran can break the gift first (#1288, #1436).
 
 **The Breathstealer** is an experimental delayed Demon, not the old daytime Minion.
 Its successful night visit silences the victim the next day and kills them the following
@@ -918,7 +1022,66 @@ scene is dated to that earlier visit. A quiet night can credit the previous nigh
 **The Hexer** (an experimental Demon) never walks at night. It hexes a public place it's
 standing in once a day, likelier as the day goes on, at busy places with threats, less at
 its own workplace or when you're watching with fewer than three others about, and very
-likely by the evening. That night one good regular of the place dies.
+likely by the evening. It uses the same general victim priorities as the night-killing
+Demons to decide whom to approach and where to hex, except that its own mechanics don't
+reward living alone or the hungry mood's luck. It considers team intel and frame/poison
+protection; with no worthwhile target it goes about its ordinary day. That night one
+good regular of the hexed place dies at random (#1393).
+
+When it talks with its own, the Hexer says where today's hex is and where tomorrow's should be. It then goes to the place it
+named most of the time (`plan_keep_chance`), and is likelier to hex there than elsewhere (`plan_lean`). A Poisoner who has
+heard avoids that place's people about as strongly as a strong claimed gift attracts it (`POISON_HEXED_PLACE`). The Demon and the
+Poisoner also meet on purpose some evenings (`EVENING_MEETING_CHANCE`): evil acts on more, and is seen together a little more.
+Sharing hex plans is distinct from choosing an individual kill together: the Hexer's victim is
+still drawn from its hexed place, so it does not use the coordinated target plan above (#1473, #1476).
+
+**Experimental Vindictus** kills like the ordinary Demon but hides sightings after a
+Minion hangs (a Marked hanging can also trigger it). Nothing announces a dark night;
+Lookout, street/window glimpses and Night Watch are empty, a Wakeman sees nobody, but
+actual movement, traces, guards, Lamplighter counts, Confessor and Monitor readings
+still occur. The judge weighs normal versus dark nights by the hanging's possible
+role and applicable Marked registration. Empty observations on a dark night are not
+alibis, whereas an honest sighting argues against a dark-night world. The reveal spells
+out which nights were hidden (#1409, #1411, #1417).
+
+**Experimental Maniac** (formerly the Brute) is a Minion who hunts instead of the
+Demon from night 1 until killed or stopped by the Sexton's bell. The Demon stays home while
+it hunts. It uses a much more random kill score and ignores the Demon/Poisoner pass-over;
+evil does not back a Demon's walking story for a Maniac night. Worlds split on whether and
+which Minion was dealt as the Maniac, using role evidence, hanging history, tolls and
+known scene traces to decide who hunted. A Veteran's attack may have come from a Minion's
+block; survival of a claimant counts less toward guilt. It can share a script with any
+Demon type or mixture of Demon types, but never the Scion (#1440, #1450, #1459, #1492).
+
+- **Breathstealer:** when this is the known Demon type, a silenced victim reveals a
+  Breathstealer visit on the previous night; immediate deaths without that silence
+  point to a Maniac kill. A change in killing style after a hanging supports the
+  hanged soul being the Maniac; another Maniac kill argues against it. Silence on
+  the first morning weighs against a Maniac being in play, since if one was dealt
+  both hunters otherwise stayed home on night 0. A believed Sexton toll can explain
+  a Demon visit while the Maniac lived. This public evidence counts once, allowing
+  a small chance of a misleading apparent history (#1478).
+- **Vindictus:** hanging the Maniac both transfers the hunt to the Demon and hides
+  sightings that night. The movement model weighs each possible hunter with the
+  dark-night allowance according to the possible alignment/role of the hanged soul.
+  Empty streets can fit that handover, and a genuine sighting argues against the dark
+  night; neither gives the player an automatic identification (#1481).
+- **Hexer:** a death is not announced as a walking kill or a hex. On possible
+  Maniac nights, door sightings matter and the day's presence does not explain the
+  death; otherwise the Hexer's day presence matters and there is no killing walk.
+  On a known Hexer script the judge reads Maniac walks together across nights, while
+  the day evidence counts once. A guard on a quiet night carries a little more
+  weight than on a plain Hexer script, because a Maniac attempts a kill even when
+  a hex might find nobody (#1483).
+- **Several Demon types:** one type is in play, not several at once. The judge
+  weighs each still-possible type with its own Maniac possibilities; a declaration
+  narrows the model, and a public silencing identifies the Breathstealer even
+  without a Maniac on the script. Earlier immediate deaths can then be understood
+  as Maniac kills; the model deliberately does not infer a Maniac merely because
+  nobody has yet woken silenced. Undeclared scripts mixing walking and day-killing Demons still weigh nights
+  separately. On all Maniac scripts, believed bells, Veteran attack reports and
+  Gravedigger Minion readings provide context for walks, traces and Hexer day
+  evidence without counting the readings twice (#1483, #1492).
 
 ---
 
@@ -935,7 +1098,8 @@ real walker for Lookout or the Monitor.
 
 In the live sim, a walker on the street is seen by someone else out on their route 50% of
 the time, from a home window 15%, and a neighbour notices someone stayed in 20% of the
-time (a weak, true alibi).
+time (a true window alibi). It counts for the watcher themselves at full strength even
+before they pass it on, and sharing it does not give them a second receipt (#1337).
 
 On a script that can deal a Confessor, anyone may also be called out by its summons, the
 Demon and its Minions included (Dec 10). Whoever is called goes to their workplace or a haunt
@@ -943,7 +1107,11 @@ first, then on to whatever they were doing, so a killer can be seen on a third b
 The judge's allowance for a Confessor shrinks night by night as people who were
 alive that night claim other gifts, and vanishes if none could still have held it.
 A known Confessor for that night keeps the allowance. A Confessor's broken gift can
-misread someone's alignment but not whom it met or where (#1238, #1249).
+misread someone's alignment but not whom it met or where (#1238, #1249). Its reading and
+that night's movement are weighed together, so a home alibi does not count twice against
+the Confessor and a Lookout can corroborate its summons (#1320). It does not collect a
+separate sighting of the person it called, nor is the named person meant to call such a
+sighting a lie once their summons is known (#1307).
 
 ### Why one sighting is so loud
 
@@ -957,20 +1125,37 @@ workplace or a haunt, if that night's living villagers still leave a Confessor p
 A false home alibi is especially unlikely from a good claimant of a stay-at-home gift
 compared with a claimed walker or an unclaimed villager (#1238).
 
+**Stolen faces.** A villager who genuinely sees their own face on the street, from home,
+or in a working Night Watch knows they saw the Changeling, not themselves. They can tell
+once doing so is consistent with their night account or shared watch; the watch excludes
+the stolen self from its list. Evil can fabricate the same claim on an unexplained walk,
+once per team per case, but not with its Changeling alive or on a night it was alive, or
+when they know it was hanged. The judge weights the report by trust; it can only increase
+the chance of the speaker's face being worn by a bounded amount on that night, without
+an automatic trust gain. A reliable reading of the Changeling's death limits subsequent
+nights' disguise allowance according to its credibility: an own or proven good reading
+can still be poisoned or Delusional, and a Demon victim has the usual small chance of
+being evil. Only the listener's own Gravedigger/Executor result or one heard directly
+from a publicly proven-good reader can establish that allowance; a second-hand relay or
+ordinary unconfirmed Gravedigger's claim is not enough (#1340, #1405, #1413). This differs from the generic public excuse, which is speech alone.
+
 ### Lookout
 
 Your Lookout sees **residents leaving home** on the chosen block, not people arriving
 or passing through. The Lamplighter and Sexton only count at their own homes; the
 Changeling is logged as the actual walker, not as the disguise a witness might see.
 It has no use cap but spends the night's action. The result and card explicitly name
-which residents stayed home, even if a named resident was killed there overnight.
-They don't say who visited the block. The named list is a clearer result, not a new
-type of evidence card (#1201). NPCs give firsthand player sightings and empty watches
+which residents were seen leaving and which were not seen leaving. Those not seen can
+include residents who walked unseen; the list doesn't prove nobody moved or identify
+visitors. These are existing evidence cards, not new evidence types (#1201, #1399). NPCs give firsthand player sightings and empty watches
 a common credibility-scaled hearing weight (0.80 + 0.20 × credibility), and a relayed
 player sighting cannot count for more. This strengthens positive sightings while an
 empty watch at ordinary credibility can still leave some doubt that a walker was
 missed. The underlying miss allowance, chance a claimed walker stayed home, and
-unexplained walk chance are each about 1% (#1249).
+unexplained walk chance are each about 1% (#1249). On a Vindictus script the judge also
+allows a hidden night following a hanging, as above. A Wakeman's single negative does
+not establish the person stayed home or clear everyone else. Its broken reading is
+usually wrong but can give an ordinary true answer, so inverting it is unsafe (#1421).
 
 ### Traces and drops
 
@@ -979,6 +1164,12 @@ locations or a scent naming three, chosen so a match fits roughly 60–85% of th
 trace that matches someone's known haunts or workplace is 3:1 evidence; one that
 contradicts them argues against. When another walker passed the cottage, 45% of scenes
 carry a second trace from the passer, and the model scores both assignments together.
+A Maniac leaves two traces of its own and can have a third from a passer, all unordered.
+The trace solver lets the player light one as the Demon's or two as the Maniac's, and
+mark a hanging as the Maniac's; the marks and per-night matches are the player's theory,
+not an automatic identification. The town uses the trace count only when told of it:
+one cannot be the Maniac's, two may be, and three require the Maniac on those worlds
+(#1448, #1450, #1458, #1459).
 
 Personal and material drops are retired. Searching still finds scene traces, Revenant
 totems and a place's regulars.

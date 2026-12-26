@@ -22,7 +22,7 @@ const RevealFrames = preload("res://game/reveal_frames.gd")
 
 static func _intro(g) -> void:
 	g._narr("NO SAINTS AT SUNDOWN  (case #%d)" % g.w.seed_value)
-	g._narr("You arrive in the village of Hollowmere at dawn. A Demon wears the skin of one of its people,")
+	g._narr("You arrive in the village of Vesper's Cross at dawn. A Demon wears the skin of one of its people,")
 	g._narr("and %s serve%s it. Find the host and see them hanged before the town falls." % ["a minion" if g.w.minion_ids.size() == 1 else "%d minions" % g.w.minion_ids.size(), "s" if g.w.minion_ids.size() == 1 else ""])
 	g._narr("")
 	g._narr("Type 'roles' for the gifts that may be in play, 'help' for commands.")
@@ -315,8 +315,20 @@ static func _grimoire(g) -> String:
 		out.append("  %-12s %-11s %-5s %s" % [n.name, role_label, n.alignment.to_upper(), "; ".join(extra)])
 		out.append("  %-12s traits: %s; rapport %.2f, credibility %.2f" % ["", ", ".join(traits), n.trust, n.credibility])
 	out.append("Demon temperament: %s." % g.w.evil_plan["mood"])
+	out.append_array(_dark_nights(g.w))
 	out.append("Type 'grimoire lies' to see every lie and false reading with its reason, or 'grimoire talk' for who told whom what.")
 	return "\n".join(out)
+
+
+## The nights the Vindictus hid everyone, and why. Told only once the case is over: nothing in play may hint at one
+## (Michael, Dec 24).
+static func _dark_nights(w) -> PackedStringArray:
+	var out = PackedStringArray()
+	for night in w.dark_nights:
+		var dark: Dictionary = w.dark_nights[night]
+		var why: String = "%s, who was Marked, had been hanged that day and seemed a Minion" if dark.marked else "%s, a Minion, had been hanged that day"
+		out.append("Night %d: %s, so the Vindictus hid the whole town. Nobody could be seen out." % [int(night), why % w.by_id[dark.hanged].name])
+	return out
 
 
 ## Hindsight: every piece of information NPCs passed to each other, and the evil team's
@@ -618,6 +630,10 @@ static func named_in(g, id: String) -> Array:
 					out.append("learned upon death to be the %s (#%d: %s's Executor reading, day %d)" % [C.role_name(str(d.get("role", ""))), c["n"], src, c.get("day", 1)])
 				else:
 					out.append("named as Executor charge (#%d: %s's Executor reading, night 0)" % [c["n"], src])
+			continue
+		if role_id == "gainsayer":
+			if str(d.get("person", "")) == id:
+				out.append("not the Demon (#%d: %s's Gainsayer reading, night 0)" % [c["n"], src])
 			continue
 		if role_id == "registrar":
 			if str(d.get("target", "")) == id:

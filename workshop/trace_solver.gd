@@ -9,6 +9,51 @@ const Solver = preload("res://workshop/solver.gd")
 
 static var _compiled_cache: Dictionary = {}
 
+## What the player has lit: {night: trace id}, one killer's trace a night. With the Maniac on the script (docs/design/maniac_traces.md;
+## Michael, Dec 24) a night may hold two, {night: [id, id]}: both one killer's, so the Maniac's, where one lit trace is the Demon's.
+## MARK: the hanged person the player says was the Maniac. It travels with the choice, so a card, a filed case and the panel all keep it.
+const MARK := "maniac"
+## The most traces a scene can hold, the Maniac's pair and a passer's.
+const MAX_ROWS := 3
+
+
+## Whether the Maniac could be hunting here: only then can a night have two lit traces.
+static func maniac_on(view: Dictionary) -> bool:
+	return "maniac" in view.get("script_minions", [])
+
+
+## The traces lit for `night`, in the order they were lit.
+static func lit(selection: Dictionary, night: int) -> Array:
+	var v = selection.get(night, selection.get(str(night), ""))
+	return v.map(func(x): return str(x)) if v is Array else ([str(v)] if str(v) != "" else [])
+
+
+## `selection` after a click on trace `id` of `night`. A lit trace goes out. Otherwise it lights, in place of the one lit there,
+## or on a Maniac script beside it: a third puts out the first.
+static func toggled(selection: Dictionary, night: int, id: String, maniac: bool) -> Dictionary:
+	var out: Dictionary = selection.duplicate(true)
+	var on: Array = lit(selection, night)
+	if id in on:
+		on.erase(id)
+	else:
+		on = (on + [id]).slice(-2) if maniac else [id]
+	out.erase(str(night))
+	if on.is_empty():
+		out.erase(night)
+	else:
+		out[night] = on[0] if on.size() == 1 else on
+	return out
+
+
+## `selection` with `person` marked as having been the Maniac, or no longer if they were. Only one can be.
+static func marked(selection: Dictionary, person: String) -> Dictionary:
+	var out: Dictionary = selection.duplicate(true)
+	if str(selection.get(MARK, "")) == person:
+		out.erase(MARK)
+	else:
+		out[MARK] = person
+	return out
+
 
 ## Build the N-column by (1 or 2)-row murder-night trace matrix and Scion execution dividers.
 static func build_matrix(view: Dictionary) -> Dictionary:
@@ -52,8 +97,7 @@ static func build_matrix(view: Dictionary) -> Dictionary:
 	for night in nights:
 		var rows: Array = by_night[night]
 		rows.sort_custom(func(a, b): return int(a.slot) < int(b.slot) if int(a.slot) != int(b.slot) else str(a.id) < str(b.id))
-		if rows.size() > 1:
-			max_rows = 2
+		max_rows = maxi(max_rows, mini(rows.size(), MAX_ROWS))
 		var first: Dictionary = rows[0]
 		columns.append({
 			"night": int(night),
@@ -61,10 +105,20 @@ static func build_matrix(view: Dictionary) -> Dictionary:
 			"scene_block": first.scene_block,
 			"victim_id": first.victim_id,
 			"victim_name": first.victim_name,
-			"rows": rows.slice(0, 2),
+			"rows": rows.slice(0, MAX_ROWS),
 		})
-	var scion_dividers: Array = _compute_scion_dividers(view, nights)
+	var maniac: bool = maniac_on(view)
+	if maniac:
+		# On a night the bell held, the Demon hunted: the night's heading says a toll was claimed for it.
+		var tolled: Array = view.get("cards", []).filter(func(c): return str(c.get("kind", "")) == "report" and str(c.get("role", "")) == "sexton" and not c.get("quoted", false)) \
+			.map(func(c): return int(c.get("data", {}).get("night", -1)))
+		for col in columns:
+			col["bell_claimed"] = int(col.night) in tolled
+	# The two never share a script (ScriptDef.JINXES), so a hanging is one kind of handover or the other.
+	var scion_dividers: Array = [] if maniac else _compute_scion_dividers(view, nights)
 	return {
+		"maniac_script": maniac,
+		"hanging_dividers": _hanging_dividers(view, nights) if maniac else [],
 		"columns": columns,
 		"nights": nights,
 		"max_rows": max_rows,
@@ -136,6 +190,24 @@ static func _compute_scion_dividers(view: Dictionary, nights: Array) -> Array:
 					"executed_name": h.executed_name,
 				})
 	return dividers
+
+
+## Every hanging, for a Maniac script's dividers: after it the Demon hunts, however many are left alive, if that was the Maniac. One is
+## there before any later scene is found. `after_night`: the last scene before it, 0 for none.
+static func _hanging_dividers(view: Dictionary, nights: Array) -> Array:
+	var out: Array = []
+	for ev in view.get("timeline", {}).get("events", []):
+		var day: int = int(ev.get("at", {}).get("day", -1))
+		if str(ev.get("kind", "")) != "execution" or day < 1:
+			continue
+		for who in ev.get("subjects", []):
+			if out.any(func(h): return h.executed_id == str(who)):
+				continue
+			var before: Array = nights.filter(func(n): return int(n) < day)
+			out.append({"exec_day": day, "executed_id": str(who), "executed_name": Solver.person_name(view, str(who)),
+				"after_night": int(before.max()) if not before.is_empty() else 0})
+	out.sort_custom(func(a, b): return a.exec_day < b.exec_day)
+	return out
 
 
 ## Extract discovered work + haunt locations for every townsperson strictly from `view.cards`.
@@ -249,19 +321,32 @@ static func _hitting_set_check(known_locs: Array, unknown_slots: int, unmet_trac
 	return {"possible": not bridges.is_empty(), "bridge_locs": bridges}
 
 
-## Normalize `selected_by_night` ({night_or_str: card_id}) against `matrix` so stale/missing IDs drop out.
+## Normalize `selected_by_night` (see MARK) against `matrix` so stale/missing IDs drop out.
 static func normalize_selection(matrix: Dictionary, selected_by_night: Dictionary) -> Dictionary:
 	var clean: Dictionary = {}
 	for col in matrix.get("columns", []):
-		var n_int: int = int(col.night)
-		var picked: String = ""
-		if selected_by_night.has(n_int):
-			picked = str(selected_by_night[n_int])
-		elif selected_by_night.has(str(n_int)):
-			picked = str(selected_by_night[str(n_int)])
-		if picked != "" and col.rows.any(func(r): return str(r.id) == picked):
-			clean[n_int] = picked
+		var on: Array = lit(selected_by_night, int(col.night)).filter(func(id): return col.rows.any(func(r): return str(r.id) == id))
+		on = on.slice(0, 2 if matrix.get("maniac_script", false) else 1)
+		if not on.is_empty():
+			clean[int(col.night)] = on[0] if on.size() == 1 else on
+	var who: String = str(selected_by_night.get(MARK, ""))
+	if matrix.get("hanging_dividers", []).any(func(h): return h.executed_id == who):
+		clean[MARK] = who
 	return clean
+
+
+## `clean` as a card keeps it: nights as text, a pair in the scene's own order, so the same choice is always the same card.
+static func _serialized(matrix: Dictionary, clean: Dictionary) -> Dictionary:
+	var out: Dictionary = {}
+	for col in matrix.columns:
+		var on: Array = lit(clean, int(col.night))
+		if on.size() == 1:
+			out[str(int(col.night))] = on[0]
+		elif not on.is_empty():
+			out[str(int(col.night))] = col.rows.map(func(r): return str(r.id)).filter(func(id): return id in on)
+	if clean.has(MARK):
+		out[MARK] = clean[MARK]
+	return out
 
 
 ## Evaluate all townsfolk against `selected_by_night`, returning structured portrait states & counts.
@@ -271,11 +356,19 @@ static func evaluate_selection(view: Dictionary, selected_by_night: Dictionary) 
 	var selected_traces: Array = []
 	for col in matrix.columns:
 		var n_int: int = int(col.night)
-		if clean_sel.has(n_int):
-			for r in col.rows:
-				if str(r.id) == clean_sel[n_int]:
-					selected_traces.append(r)
-					break
+		var on: Array = lit(clean_sel, n_int)
+		selected_traces.append_array(col.rows.filter(func(r): return str(r.id) in on))
+	# With the Maniac on the script, two lit traces are a night of its own and one is the Demon's (Michael, Dec 24).
+	var maniac: bool = matrix.maniac_script
+	var pair_nights: Array = matrix.columns.map(func(c): return int(c.night)).filter(func(n): return lit(clean_sel, n).size() == 2)
+	var mark: Dictionary = {}
+	for h in matrix.hanging_dividers:
+		if h.executed_id == str(clean_sel.get(MARK, "")):
+			mark = h
+	var conflicts: Array = pair_nights.filter(func(n): return not mark.is_empty() and n >= int(mark.exec_day))
+	var maniac_traces: Array = selected_traces.filter(func(tr): return int(tr.night) in pair_nights)
+	var demon_traces: Array = selected_traces.filter(func(tr): return not int(tr.night) in pair_nights)
+	var scion: bool = "scion" in view.get("script_minions", [])
 
 	var profiles: Dictionary = discovered_profiles(view)
 	var deaths: Dictionary = _death_records(view)
@@ -306,39 +399,38 @@ static func evaluate_selection(view: Dictionary, selected_by_night: Dictionary) 
 		var reason: String = ""
 		var per_night: Array = []
 		var bridge_locs: Array = []
+		var as_maniac: Dictionary = {"fit": "idle", "reason": ""}
+		var as_demon: Dictionary = {"fit": "idle", "reason": ""}
 
 		if not selected_traces.is_empty():
-			# An executed person was dead on `night >= exec_day`, so they cannot be the single killer of post-hanging nights.
-			var post_exec_selected: bool = is_executed and selected_traces.any(func(tr): return int(tr.night) >= exec_day)
-			if post_exec_selected:
-				fit = "contradicts"
-				reason = "Cannot fit all selected nights as one killer: executed on Day %d before a selected later murder night." % exec_day
+			if not maniac:
+				var res: Dictionary = _fit(prof, selected_traces, exec_day)
+				fit = res.fit
+				reason = res.reason
+				per_night = res.per_night
+				bridge_locs = res.bridge_locs
 			else:
-				var unmet: Array = []
-				for tr in selected_traces:
-					var hit_locs: Array = prof.known_locs.filter(func(l): return l in tr.locs)
-					if not hit_locs.is_empty():
-						var hit_names: Array = hit_locs.map(func(l): return _short_loc_name(str(l)))
-						per_night.append("N%d: fits (%s)" % [int(tr.night), ", ".join(PackedStringArray(hit_names))])
+				if not maniac_traces.is_empty():
+					if not mark.is_empty() and pid != mark.executed_id:
+						as_maniac = {"fit": "contradicts", "reason": "You've marked %s as the Maniac." % mark.executed_name}
 					else:
-						unmet.append(tr)
-						per_night.append("N%d: no known match yet (%s)" % [int(tr.night), ", ".join(PackedStringArray(tr.short_locs))])
-				if unmet.is_empty():
-					fit = "matches"
-					reason = "Known locations fit all %d selected night(s)." % selected_traces.size()
-				else:
-					var hs: Dictionary = _hitting_set_check(prof.known_locs, int(prof.unknown_slots), unmet)
-					if hs.possible:
-						fit = "unknown"
-						bridge_locs = hs.bridge_locs
-						var bnames: Array = bridge_locs.map(func(l): return _short_loc_name(str(l)))
-						reason = "Could fit if an unknown haunt is %s." % "/".join(PackedStringArray(bnames.slice(0, 4)))
-					else:
-						fit = "contradicts"
-						if prof.full_profile:
-							reason = "Does not fit the selection: workplace and both haunts miss at least one selected trace."
-						else:
-							reason = "Does not fit the selection: %d remaining unknown haunt slot(s) cannot cover all missed traces at once." % int(prof.unknown_slots)
+						# The marked soul answers for the nights they lived; the rest are conflicts of their own.
+						var own: Array = maniac_traces.filter(func(tr): return not int(tr.night) in conflicts)
+						as_maniac = _fit(prof, own, exec_day) if not own.is_empty() else {"fit": "idle", "reason": ""}
+				if not demon_traces.is_empty():
+					as_demon = _fit(prof, demon_traces, exec_day)
+					if is_executed and not scion:
+						as_demon = {"fit": "contradicts", "reason": "Not the Demon: hanged on Day %d, and the case went on." % exec_day}
+				for res2 in [as_maniac, as_demon]:
+					per_night.append_array(res2.get("per_night", []))
+					bridge_locs.append_array(res2.get("bridge_locs", []).filter(func(l): return not l in bridge_locs))
+				# Fits, as one killer or the other.
+				for want in ["matches", "unknown", "contradicts"]:
+					var held: Array = [as_maniac, as_demon].filter(func(x): return x.fit == want)
+					if not held.is_empty():
+						fit = want
+						reason = held[0].reason
+						break
 
 			if fit == "matches":
 				matches_ids.append(pid)
@@ -365,6 +457,8 @@ static func evaluate_selection(view: Dictionary, selected_by_night: Dictionary) 
 			"per_night": per_night,
 			"bridge_locs": bridge_locs,
 		}
+		if maniac:
+			entry.merge({"maniac_fit": as_maniac.fit, "maniac_reason": as_maniac.reason, "demon_fit": as_demon.fit, "demon_reason": as_demon.reason})
 		if is_executed:
 			executed_entries.append(entry)
 		else:
@@ -381,7 +475,47 @@ static func evaluate_selection(view: Dictionary, selected_by_night: Dictionary) 
 		"matches_ids": matches_ids,
 		"unknown_ids": unknown_ids,
 		"contradicts_ids": contradicts_ids,
+		"maniac_nights": pair_nights,
+		"demon_nights": matrix.columns.map(func(c): return int(c.night)).filter(func(n): return lit(clean_sel, n).size() == 1) if maniac else [],
+		"marked_maniac": str(mark.get("executed_id", "")),
+		"broken_nights": conflicts,
 	}
+
+
+## Whether one person could have left every one of `traces`: {"fit": matches|unknown|contradicts, "reason", "per_night", "bridge_locs"}.
+static func _fit(prof: Dictionary, traces: Array, exec_day: int) -> Dictionary:
+	var out := {"fit": "contradicts", "reason": "", "per_night": [], "bridge_locs": []}
+	# An executed person was dead on `night >= exec_day`, so they cannot be the single killer of post-hanging nights.
+	if exec_day >= 0 and traces.any(func(tr): return int(tr.night) >= exec_day):
+		out.reason = "Cannot fit all selected nights as one killer: executed on Day %d before a selected later murder night." % exec_day
+		return out
+	var unmet: Array = []
+	for tr in traces:
+		var hit_locs: Array = prof.known_locs.filter(func(l): return l in tr.locs)
+		if not hit_locs.is_empty():
+			var hit_names: Array = hit_locs.map(func(l): return _short_loc_name(str(l)))
+			out.per_night.append("N%d: fits (%s)" % [int(tr.night), ", ".join(PackedStringArray(hit_names))])
+		else:
+			unmet.append(tr)
+			out.per_night.append("N%d: no known match yet (%s)" % [int(tr.night), ", ".join(PackedStringArray(tr.short_locs))])
+	if unmet.is_empty():
+		out.fit = "matches"
+		var nights: Dictionary = {}
+		for tr in traces:
+			nights[int(tr.night)] = true
+		out.reason = "Known locations fit all %d selected night(s)." % nights.size()
+		return out
+	var hs: Dictionary = _hitting_set_check(prof.known_locs, int(prof.unknown_slots), unmet)
+	if hs.possible:
+		out.fit = "unknown"
+		out.bridge_locs = hs.bridge_locs
+		var bnames: Array = hs.bridge_locs.map(func(l): return _short_loc_name(str(l)))
+		out.reason = "Could fit if an unknown haunt is %s." % "/".join(PackedStringArray(bnames.slice(0, 4)))
+	elif prof.full_profile:
+		out.reason = "Does not fit the selection: workplace and both haunts miss at least one selected trace."
+	else:
+		out.reason = "Does not fit the selection: %d remaining unknown haunt slot(s) cannot cover all missed traces at once." % int(prof.unknown_slots)
+	return out
 
 
 ## Resolve all Workshop receipt IDs bundled by a committed `trace_chain` node:
@@ -400,12 +534,12 @@ static func bundle_for_workshop(view: Dictionary, selected_by_night: Dictionary)
 		if not clean_sel.has(n_int):
 			continue
 		nights.append(n_int)
-		var picked_id: String = str(clean_sel[n_int])
-		if picked_id not in trace_ids:
-			trace_ids.append(picked_id)
+		var on: Array = lit(clean_sel, n_int)
 		for r in col.rows:
 			var rid: String = str(r.id)
-			if rid != picked_id and rid not in sibling_ids:
+			if rid in on and rid not in trace_ids:
+				trace_ids.append(rid)
+			elif rid not in on and rid not in sibling_ids:
 				sibling_ids.append(rid)
 
 	var death_ids: Array = []
@@ -430,9 +564,7 @@ static func bundle_for_workshop(view: Dictionary, selected_by_night: Dictionary)
 				if str(c.id) not in profile_receipt_ids:
 					profile_receipt_ids.append(str(c.id))
 
-	var serialized_map: Dictionary = {}
-	for n_int in nights:
-		serialized_map[str(n_int)] = clean_sel[n_int]
+	var serialized_map: Dictionary = _serialized(matrix, clean_sel)
 
 	var assessment: Dictionary = compile_assessment(view, clean_sel)
 	return {
@@ -466,7 +598,8 @@ static func _person_trace_weight(prof: Dictionary, locs: Array) -> float:
 static func compile_assessment(view: Dictionary, selected_by_night: Dictionary) -> Dictionary:
 	var matrix: Dictionary = build_matrix(view)
 	var clean_sel: Dictionary = normalize_selection(matrix, selected_by_night)
-	if clean_sel.is_empty():
+	var sel_nights: Array = clean_sel.keys().filter(func(k): return k is int)
+	if sel_nights.is_empty():
 		return {}
 	var profiles: Dictionary = discovered_profiles(view)
 	var deaths: Dictionary = _death_records(view)
@@ -477,11 +610,13 @@ static func compile_assessment(view: Dictionary, selected_by_night: Dictionary) 
 		var sorted_h: Array = pf.known_haunts.duplicate()
 		sorted_h.sort()
 		prof_sig.append([pid, pf.work_loc, sorted_h])
-	var sel_nights: Array = clean_sel.keys()
 	sel_nights.sort()
+	var kept_sel: Dictionary = _serialized(matrix, clean_sel)
 	var sel_sig: Array = []
 	for n_int in sel_nights:
-		sel_sig.append([int(n_int), str(clean_sel[n_int])])
+		sel_sig.append([int(n_int), kept_sel[str(n_int)]])
+	if matrix.maniac_script:
+		sel_sig.append([MARK, str(clean_sel.get(MARK, "")), matrix.hanging_dividers])
 	var trace_sig: Array = []
 	for col in matrix.columns:
 		if clean_sel.has(int(col.night)):
@@ -503,27 +638,29 @@ static func compile_assessment(view: Dictionary, selected_by_night: Dictionary) 
 
 	var scenes: Array = []
 	var covered_trace_ids: Array = []
-	var serialized_sel: Dictionary = {}
 	for col in matrix.columns:
 		var n_int: int = int(col.night)
 		if not clean_sel.has(n_int):
 			continue
-		var picked_id: String = str(clean_sel[n_int])
-		serialized_sel[str(n_int)] = picked_id
+		var on: Array = lit(kept_sel, n_int)
 		var primary: Dictionary = {}
-		var sibling: Dictionary = {}
+		var others: Array = []
 		for r in col.rows:
-			if str(r.id) == picked_id:
+			# On a Maniac script, in the scene's own order: which are one killer's is the player's theory, handed on as `lit`,
+			# and it mustn't choose what the judge sees.
+			if primary.is_empty() and (matrix.maniac_script or str(r.id) == on[0]):
 				primary = r
-			elif sibling.is_empty():
-				sibling = r
+			else:
+				others.append(r)
 		if primary.is_empty():
 			continue
+		var sibling: Dictionary = others[0] if not others.is_empty() else {}
 		if primary.id not in covered_trace_ids:
 			covered_trace_ids.append(primary.id)
 		var two_cited: bool = not sibling.is_empty()
-		if two_cited and sibling.id not in covered_trace_ids:
-			covered_trace_ids.append(sibling.id)
+		for r in others:
+			if r.id not in covered_trace_ids:
+				covered_trace_ids.append(r.id)
 		var w1: Array = []
 		var w2: Array = []
 		for pid in people_order:
@@ -543,15 +680,22 @@ static func compile_assessment(view: Dictionary, selected_by_night: Dictionary) 
 			"w1": w1,
 			"w2": w2,
 		})
+		if matrix.maniac_script:
+			# The player's own reading of the night, a theory the judge may weigh or not, and a third trace where there is one.
+			scenes[-1]["lit"] = on
+			scenes[-1]["third_trace_id"] = str(others[1].id) if others.size() >= 2 else ""
+			scenes[-1]["w3"] = people_order.map(func(pid): return _person_trace_weight(profiles[pid], others[1].locs)) if others.size() >= 2 else []
 
 	var compiled = {
 		"digest": digest,
-		"selected_by_night": serialized_sel,
+		"selected_by_night": kept_sel,
 		"covered_trace_ids": covered_trace_ids,
 		"scion_dividers": matrix.scion_dividers.duplicate(true),
 		"scenes": scenes,
 		"people": people_summary,
 	}
+	if matrix.maniac_script:
+		compiled["marked_maniac"] = str(clean_sel.get(MARK, ""))
 	if _compiled_cache.size() >= 128:
 		_compiled_cache.clear()
 	_compiled_cache[digest] = compiled.duplicate(true)

@@ -68,14 +68,64 @@ harmless, and `Connections.cache_verify` is clean. It then re-baselines like any
 and its entry below says what moved. The full rule is in CLAUDE.md under "Performance belongs
 to Argon".
 
-### Current baseline (Dec 24, what evil hears in private counts as in public): `baseline_e9eb905`
+### Current baseline (Dec 26, new names for five townsfolk): `baseline_f261ae6`
+
+`tools/golden/baseline_f261ae6/` is a local Linux capture of `claude/new-names` at `f261ae6` (main at `4fe402a2` merged in), captured twice and identical. It is `baseline_c227cc2` with five people's shown names changed (Michael, Dec 26). Every seed plays out the same: nothing said, done, voted or decided differs but the names.
+- **The names:** Isobel (was Isolde), Desmond (Dorian), Merritt (Merrin), Finnegan (Fenwick) and Howell (Hollis). The town is Vesper's Cross (was Hollowmere). Entries below use the old names.
+- **Checked with** `tools/golden_text_diff.py`, which swaps the names in the old capture and sorts what's left.
+- **What else moved:** five card ids and each card's fingerprint, which are hashes of the card's text.
+- **42 (7 NPCs):** three of those ids sort differently, so the same cards are added up in another order, and private beliefs differ by up to 3.3e-16.
+
+### Previous baseline (Dec 26, evil's bluffs are chosen to suit the case): `baseline_c227cc2` (replaced Dec 26)
+
+`tools/golden/baseline_c227cc2/` is a local Linux capture of `claude/beadle-tailored-bluffs` at `c227cc2` (main at `e487dd41` merged in), captured twice and identical. It is `baseline_3c93fda` with every set of evil's bluffs having a role that walks at night and one with ongoing info, leaning towards a first-night role and away from a Lamplighter beside a real Night Watch (Michael, Dec 24 and 25; approved Dec 26). The towns, seats and evil's roles are the same.
+- **42 (7 NPCs):** evil's bluffs are the Archivist, Psychologist and Medium, instead of the Sexton, Medium and Seer. Fenwick is hanged on day 2, when before nobody was. The Demon kills Agnes, Nisha and Kiran, instead of Dorian and Agnes. Still running at day 4.
+- **54875 (10 NPCs):** the Clerk replaces the Veteran among evil's bluffs, and its two Minions' bluffs swap. Isolde is hanged on day 3 in both. The Demon kills Hollis, Lian and Greta, instead of Hollis, Greta and Dorian. Still running at day 4.
+- **692 (10 NPCs):** the Warden, Martyr, Dowser and Archivist, instead of the Lamplighter, Seer, Archivist and Warden: a good Night Watch was dealt. Hollis, the Demon, is hanged on day 3, when before nobody was. The Demon kills Greta and Nisha in both, and then Bart instead of Agnes. Still running at day 4.
+- **900 (7 NPCs):** the Warden, Rumormonger and Night Watch, instead of the Martyr, Seer and Lamplighter. Kiran, a Minion, is hanged on day 3 instead of Constance, the Demon, so good no longer wins that day. It's still running at day 4.
+- **98933 (10 NPCs):** identical to `baseline_3c93fda`, since evil's bluffs there already fitted the rules.
+
+### Earlier baseline (Dec 25, evil chooses its targets together): `baseline_3c93fda` (replaced Dec 26)
+
+`tools/golden/baseline_3c93fda/` is a local Linux capture of `claude/beadle-evil-targets` at `3c93fda` (main at `0e1fa8e5` merged in), captured twice and identical. It is `baseline_5af1ca9` with the Demon and the Poisoner agreeing whom to kill and whom to poison on a day they've talked (Michael, Dec 24; approved Dec 25).
+- **42 (7 NPCs):** the same until the night of day 2, when Merrin, the Demon, and Isolde, the Poisoner, agree to kill Dorian and poison Nisha, and on day 3 to kill Agnes and poison Nisha again. Before, the Demon killed Nisha and then Agnes, and the Poisoner broke Dorian. On day 3 the nominees are Kiran, Fenwick and Nisha, instead of Merrin, Kiran and Isolde. Nobody is hanged in either. Still running at day 4.
+- **692 (10 NPCs):** on day 1 Hollis, the Demon, and Constance, the Poisoner, agree to kill Greta and poison Odette, but the bell stops the poison. The same two die on nights 1 and 2, Greta and Nisha, but the town votes differently: Merrin and Hollis, hanged on days 2 and 3 before, aren't now, and nobody is. The Demon kills Agnes on night 3 instead of Lian. Still running at day 4.
+- **98933 (10 NPCs):** on day 2 Edda, the Demon, and Agnes, the Poisoner, agree to poison and kill Hollis, a Veteran they know of, who dies that night instead of Odette. On day 3 the town hangs Agnes instead of Isolde. The Demon kills Nisha on night 3 instead of Merrin. Still running at day 4.
+- **54875 and 900:** identical to `baseline_5af1ca9`.
+
+### Earlier baseline (Dec 25, the Hexer shares its hex and evil meets in the evening): `baseline_5af1ca9` (replaced Dec 25)
+
+`tools/golden/baseline_5af1ca9/` is a local Linux capture of `claude/beadle-hex-shared` at `5af1ca97` (main at `5aad1da7` merged in), captured twice and identical. It is `baseline_8ceebb0` with the Demon and the Poisoner meeting on purpose some evenings, and a Hexer telling the Poisoner about its hex (Michael, Dec 24; approved Dec 25). None of the five seeds has a Hexer.
+- **42 (7 NPCs):** the same until the evening of day 2, when Merrin, the Demon, and Isolde, the Poisoner, make for the chapel to talk. The Poisoner then breaks Dorian on nights 2 and 3 instead of Nisha, and the Demon kills Nisha on night 2 instead of Dorian. It kills Agnes on night 3 in both. On day 2 Merrin also nominates Kiran. On day 3 the nominees are Merrin, Kiran and Isolde, instead of Agnes, Nisha and Fenwick. Nobody is hanged in either. Still running at day 4.
+- **54875, 692, 900 and 98933:** identical to `baseline_8ceebb0`.
+
+### Earlier baseline (Dec 25, the Poisoner strikes before the Demon): `baseline_8ceebb0` (replaced Dec 25)
+
+`tools/golden/baseline_8ceebb0/` is a local Linux capture of `claude/beadle-poisoner-first` at `8ceebb03` (main at `8fbe55fd` merged in), captured twice and identical. It is `baseline_cae4b23` with the Poisoner striking before the Demon chooses on every script, and the Demon passing over whoever was just poisoned (Michael, Dec 24).
+- **42 (7 NPCs):** the first two poisonings are the same. The Demon kills Dorian on night 2 and Agnes on night 3, instead of Agnes and then Dorian. On day 3 the nominees are Agnes, Nisha and Fenwick, instead of Kiran, Nisha and Isolde. Nobody is hanged in either. Still running at day 4.
+- **692 (10 NPCs):** beliefs differ from the first night after a meeting. The town hangs Merrin, the Veteran and Ill-Omened, on day 2, when before nobody was hanged. The Demon then kills Nisha on night 2 and Lian on night 3, instead of Bart and then Nisha. Hollis, the Demon, is hanged on day 3 in both, and Fenwick the Scion plays on. Still running at day 4.
+- **98933 (10 NPCs):** the Poisoner breaks Hollis on night 1 instead of Bart. The same votes, and Isolde is hanged on day 3 in both. The Demon kills Merrin on night 3 instead of Nisha. Still running at day 4.
+- **54875 and 900:** identical to `baseline_cae4b23`.
+
+### Earlier baseline (Dec 24, a lying Veteran says nothing): `baseline_cae4b23` (replaced Dec 25)
+
+`tools/golden/baseline_cae4b23/` is a local Linux capture of `claude/liars-veteran` at `cae4b23` (main at `473f5d8e` merged in), captured twice and identical. It is `baseline_484689b` with a lying Veteran's block, and two lying Sextons' nights, saying nothing in towns where their teller is evil (Michael, Dec 24).
+- **42 (7 NPCs):** beliefs differ from day 2. Nisha accuses Fenwick instead of Kiran, and Kiran is no longer nominated that day. The Demon kills Agnes on night 2 instead of Nisha. On day 3 the nominees are Kiran, Nisha and Isolde, instead of Isolde, Fenwick and Kiran. Nobody is hanged in either, and Dorian dies on night 3 in both. Still running at day 4.
+- **54875, 692, 900 and 98933:** identical to `baseline_484689b`.
+
+### Earlier baseline (Dec 24, unnamed tellers keep their own times): `baseline_484689b` (replaced Dec 24)
+
+`tools/golden/baseline_484689b/` is a local Linux capture of `claude/invented-night-watch` at `484689b` (main after #1376, #1399 and #1400 merged in), captured twice and identical. It is `baseline_e9eb905` with one new record: when each person first and last told an unnamed reading (`unnamed_by`, on its entry in the listener's ledger; Codex on #1376).
+- **All five seeds:** nothing else differs, with that field left out. Every belief, line, vote, hanging and death is the same.
+
+### Earlier baseline (Dec 24, what evil hears in private counts as in public): `baseline_e9eb905` (replaced Dec 24)
 
 `tools/golden/baseline_e9eb905/` is a local Linux capture of `claude/beadle-private-as-public` at `e9eb905` (with #1377 merged in), captured twice and identical. It is `baseline_06eeaf7` with the Demon's kill and the Poisoner's choice weighing what evil hears in private just as they would in public (Michael, Dec 23).
 - **900 (7 NPCs):** play differs from night 1. The Demon kills Greta on night 1 instead of Lian, and Odette on night 2 instead of Greta. Constance is hanged on day 3 by 3 votes, and good wins; before, nobody was hanged and it was still running at day 4.
 - **692 (10 NPCs):** differs only from the night of day 3. The same votes, hangings and deaths. Still running at day 4.
 - **42, 54875 and 98933:** identical to `baseline_06eeaf7`.
 
-### Previous baseline (Dec 24, nobody home all day): `baseline_06eeaf7` (replaced Dec 24)
+### Earlier baseline (Dec 24, nobody home all day): `baseline_06eeaf7` (replaced Dec 24)
 
 `tools/golden/baseline_06eeaf7/` is a local Linux capture of `claude/beadle-home-all-day` at `06eeaf7` (with #1372 merged in), captured twice and identical. It is `baseline_7ab3967` with someone off work who stayed home in the morning going out in the evening (Michael, Dec 23).
 - **692 (10 NPCs):** from the evening of day 3, someone who had stayed in goes out, so people pair up and talk differently before the meeting. The same votes on Merrin, Hollis and Odette, and the same hanging and deaths. Still running at day 4.

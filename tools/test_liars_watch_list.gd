@@ -73,7 +73,7 @@ func _init() -> void:
 		FixtureSeeds.inject_claim(liar, "nightwatch")
 		Mind.hear_claim(w, hears, lamp.id, "lamplighter", 1.0, "told")
 		var entry: Dictionary = {"day": 1, "phase": 3, "role": "nightwatch", "shared": true, "fake": true, "data": {"block": lamp.home_block, "seen": []},
-			"text": "I watched %s: nobody stirred" % C.block_name(lamp.home_block)}
+			"text": "I watched %s: I saw nobody" % C.block_name(lamp.home_block)}
 		liar.info_log.append(entry)
 		Mind.apply_info(w, hears, liar, entry, 1.0)
 		g._workshop_evaluations.erase(hears.id + ":good")

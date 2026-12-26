@@ -240,14 +240,14 @@ func _run() -> void:
 			check(not ("0.0" in b.tooltip_text) and not ("Stage 2" in b.tooltip_text), "\"%s\" is explained in game terms" % b.text)
 	# "Challenge: how": each greyed choice has its reason, from the script and the reading alone.
 	var Workshop = preload("res://ui/workshop_card_layout.gd")
-	var bare_view := {"world_options": {"modifiers": []}, "script_minions": ["brute"]}
-	var full_view := {"world_options": {"modifiers": ["delusional"]}, "script_minions": ["brute"]}
+	var bare_view := {"world_options": {"modifiers": []}, "script_minions": ["maniac"]}
+	var full_view := {"world_options": {"modifiers": ["delusional"]}, "script_minions": ["maniac"]}
 	var count := {"kind": "report", "role": "surveyor", "data": {"count": 1}}
 	var relayed: Dictionary = count.merged({"relay_source": "medium"})
 	check(Workshop.challenge_refusals(bare_view, count, "")[2] == TermDefs.TIPS.why_not_delusional, "no Delusional burden on the script")
 	check(Workshop.challenge_refusals(full_view, count, "") == ["", "", ""], "a Surveyor's count with Delusional about: every choice is open")
 	check(Workshop.challenge_refusals(full_view, relayed, "transmission")[2] == TermDefs.TIPS.why_not_relayed, "the passing-on isn't the reading")
-	var marked_view := {"world_options": {"modifiers": ["marked"]}, "script_minions": ["brute"]}
+	var marked_view := {"world_options": {"modifiers": ["marked"]}, "script_minions": ["maniac"]}
 	var seen: Dictionary = {"kind": "report", "role": "seer", "data": {"pair": ["agnes", "greta"], "yes": true}, "relay_source": "medium"}
 	check(Workshop.challenge_refusals(marked_view, seen, "original")[0] == "" and Workshop.challenge_refusals(marked_view, seen, "transmission")[0] == TermDefs.TIPS.why_not_relayed, "a Marked soul could fool the reading, not its passing-on")
 	check(Workshop.challenge_refusals(bare_view, {"kind": "report", "role": "clerk", "data": {}, "relay_source": "medium"}, "transmission")[0] == TermDefs.TIPS.why_not_mistaken, "nothing could fool either side")

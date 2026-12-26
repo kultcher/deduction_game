@@ -163,7 +163,8 @@ static func workshop_retract(g, number: int, listener_id: String) -> void:
 		# Internal revision retirement is part of the same presentation, so it
 		# goes through the private helper; external withdrawal waits its turn.
 		return
-	_workshop_retract(g, number, listener_id)
+	if g.w.by_id.has(listener_id):
+		preload("res://game/card_picks.gd").taken_back(g, g.w.by_id[listener_id], [number], func(): _workshop_retract(g, number, listener_id))
 
 
 ## `clear_now`: the case was replaced by a revision backed by new evidence, so the claims it
@@ -403,12 +404,13 @@ static func workshop_withdraw_public(g, number: int) -> String:
 	var heard: Array = []
 	for real in g.w.npcs:
 		var mind = real.shadow if real.is_evil() and real.shadow != null else real
-		for ver in versions:
-			if _heard_version(real, mind, ver):
-				_keep_receipts(g, mind, ver)
-				_workshop_retract(g, ver, real.id, false)
-				if not (real.id in heard):
-					heard.append(real.id)
+		var holds: Array = versions.filter(func(ver): return _heard_version(real, mind, ver))
+		if not holds.is_empty():
+			heard.append(real.id)
+			preload("res://game/card_picks.gd").taken_back(g, real, holds, func():
+				for ver in holds:
+					_keep_receipts(g, mind, ver)
+					_workshop_retract(g, ver, real.id, false))
 		real.player_cases = real.player_cases.filter(func(c): return not (int(c.get("card", {}).get("n", 0)) in versions))
 	g.w.dlog.add("deduction_withdrawn", "player", str(card.get("conclusion", {}).get("a", "")), {"card": number, "heard": heard, "day": g.w.day},
 		"The Demonologist took back case #%d in public." % number)
@@ -629,6 +631,7 @@ static func hear_town(g, listeners: Array, ded: Dictionary, scale: float, venue:
 	var kind: String = str(ded.get("conclusion", {}).get("type", "evil"))
 	var WP = preload("res://game/workshop_presentation.gd")
 	var answers: Array = []
+	var moved: Dictionary = {}
 	var seat: int = 0
 	for n in listeners:
 		if progress.is_valid():
@@ -640,6 +643,7 @@ static func hear_town(g, listeners: Array, ded: Dictionary, scale: float, venue:
 		var r: Dictionary = _evaluate_deduction(g, n, ded, scale, true, venue)
 		var after: float = WP.bounded_suspicion(mind, target, 0.0)
 		var vote_after = _vote_on(g, n, target)
+		moved[n.id] = [before, after]
 		var standing: Dictionary = WP.room_standing(kind, before, after, bool(r.get("masked", false)))
 		# Whether its answer says how it would vote (Presentations.render_workshop_reply): in the strip too.
 		var said_vote: String = ""
@@ -662,3 +666,5 @@ static func hear_town(g, listeners: Array, ded: Dictionary, scale: float, venue:
 			GameBoard._facts(g, said.facts)
 		else:
 			g._line(said)
+	# Last, so that no answer gives away whether the player's picks were right (Michael, Dec 24).
+	preload("res://game/card_picks.gd").heard(g, listeners, ded, moved)

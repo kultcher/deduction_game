@@ -36,6 +36,7 @@ func _init() -> void:
 		_seer(true, true)
 		_seer(true, false)
 		_veteran()
+		_lamplighter()
 	print("Own gift doubt: %d checks, %d failures" % [checks, fails])
 	quit(1 if fails else 0)
 
@@ -124,6 +125,77 @@ func _veteran() -> void:
 	Mind.refresh_beliefs(g.w, n, "veteran fixture")
 	var judged: Dictionary = SourceDoubt.self_doubt(n)
 	check(judged.is_empty() and SourceDoubt.doubts_own_gift(n).is_empty(), "a Veteran that survived the attack doesn't doubt its own gift (%s)" % str(judged))
+
+
+# A Lamplighter whose own count can't be true, given what it saw itself that night, knows its gift was turned
+# and says so (Michael, Dec 24). A healthy count never raises it. The deal is found by setup alone.
+func _lamplighter() -> void:
+	var sc = ScriptDef.default_script()
+	sc.forced = ["lamplighter", "poisoner"]
+	sc.minions.erase("changeling")  # a glimpse could be a stolen face, so only a count of nobody could be ruled out by one
+	sc.town.erase("sexton")  # no bell suppressing the poison
+	sc.secrets = ["unrequited"]
+	sc.forced_bluffs = ["seer", "archivist"]  # neither walks, so evil has no count of its own to give (Lamplighter.evil_count)
+	for poisoned in [true, false]:
+		Caches.clear_all()
+		var pick := func(g):
+			var n = g.w.living_with_role("lamplighter")
+			return {} if n == null or n.is_evil() or n.gift_broken() else {"reader": n}
+		var found := Seeds.search_deal(pick, 10, Seeds.SEEDS_FROM, 16, sc)
+		if found.is_empty():
+			check(false, "no sober good Lamplighter in 16 deals")
+			return
+		var w = found.g.w
+		var n = found.reader
+		var others: Array = w.living_good().filter(func(p): return p != n)
+		w.scripted = {"poison": {1: n.id if poisoned else others[0].id}, "kills": {1: others[1].id}}
+		w.player_ward = others[1].id  # the attack fails: a death would itself put its killer out that night
+		w.storyteller.mode = "evil"
+		# A broken count keeps an offset from evil's baseline (Lamplighter._broken_count): one that makes it nobody.
+		w.day = 1
+		w.storyteller.lamp_offsets[n.id] = -C.role_def("lamplighter").claim_baseline(w, n, w.evil_plan)
+		w.resolve_night()
+		var reads: Array = n.info_log.filter(func(e): return str(e.role) == "lamplighter" and int(e.day) == 1)
+		check(reads.size() == 1 and n.poisoned == poisoned and (int(reads[0].data.count) == 0) == poisoned and bool(reads[0].get("true", false)) != poisoned,
+			"(seed %d) %s Lamplighter counted %s" % [int(found.seed), "a poisoned" if poisoned else "a healthy", str(reads.map(func(e): return e.data.count))])
+		if reads.size() != 1:
+			return
+		# Whom it glimpsed on its round is the night's own chance; one it could have had is given here: the
+		# Demon, out for the kill, on the block of the one it attacked.
+		n.beliefs.append({"kind": "saw", "who": w.demon_id, "loc": "", "block": others[1].home_block, "day": 1, "phase": C.NIGHT, "how": "street", "detail": "street"})
+		w.start_new_day()
+		w.defer_beliefs = false
+		found.g._workshop_evaluations.erase(n.id + ":good")
+		Mind.refresh_beliefs(w, n, "lamplighter fixture")
+		var judged: Dictionary = SourceDoubt.self_doubt(n)
+		var nights: Array = SourceDoubt.doubts_own_gift(n)
+		check(nights == ([1] if poisoned else []), "%s: doubts %s (%s)" % ["counted nobody but saw someone out" if poisoned else "a count that fits what it saw", str(nights), str(judged)])
+		if not poisoned:
+			continue
+		# Said aloud with the line every gift already has.
+		n.claim_public = true
+		n.claimed_role = "lamplighter"
+		var staged: Dictionary = n.get_meta(OwnGiftDoubt.META)
+		var count: Dictionary = staged.view.cards.filter(func(c): return str(c.id) in staged.held and str(c.get("role", "")) == "lamplighter" and str(c.kind) == "report" and int(c.night) == 1)[0]
+		var lines: Array = []
+		load("res://sim/mind_meeting.gd")._say_gift_doubt(w, n, lines, [])
+		check(lines.size() == 1 and w.public_log.any(func(e): return str(e.kind) == "self_doubt" and str(e.by) == n.id), "it tells the town its gift may have been turned (%s)" % str(lines))
+		# Nobody else's word can do it, nor a script where nothing turns a gift.
+		var sights: Array = staged.view.cards.filter(func(c): return str(c.kind) == "sighting" and str(c.source) == n.id and int(c.get("night", -1)) == 1)
+		check(not sights.is_empty(), "the judge holds its own sighting")
+		var hearsay: Dictionary = staged.view.duplicate(false)
+		hearsay["cards"] = staged.view.cards.map(func(c):
+			if not c in sights:
+				return c
+			var other: Dictionary = c.duplicate(true)
+			other["source"] = others[0].id
+			return other)
+		check(OwnGiftDoubt.own_count_impossible(staged.view, count, staged.held, n.id) and not OwnGiftDoubt.own_count_impossible(hearsay, count, staged.held, n.id),
+			"its own sighting rules the count out; the same from someone else, who could be lying, doesn't")
+		var sound: Dictionary = staged.view.duplicate(false)
+		sound["script_minions"] = ["scion"]
+		sound["world_options"] = {"modifiers": []}
+		check(not OwnGiftDoubt.own_count_impossible(sound, count, staged.held, n.id), "where nothing on the script turns a gift, no doubt")
 
 
 # Use the world's scripted choices for places and targets only. Both nights

@@ -130,7 +130,7 @@ person when they would have had the reading.
   The gift fits: good, with readings, on the script, not claimed by anyone, not evil's bluff
   (`Evil.fitting_dead_gifts`). The reading is one the dead could have told at their last talk
   (`Evil.invention_night`: a day's talk comes before that night's reading; Codex). Not for a dead soul
-  that told this evil soul of its gift itself. Evil draws once per evil soul and dead soul
+  that told this evil soul of its gift itself, except as below. Evil draws once per evil soul and dead soul
   (`DEAD_INVENTION_CHANCE`, which Michael set at 0.5) and remembers the result.
   - **Why this scope:** claimants tell the town every reading at the next meeting, so a claimed soul's
     readings left nothing to invent (0 of 52 dead claimants in 28 games; Dec 21).
@@ -138,6 +138,12 @@ person when they would have had the reading.
     (`via`) and weighting are good's own, so only the dev log's lie and its reason set it apart.
   - **Catching it:** a listener the dead told a different reading for that night in that gift notices
     the swap (`Social.dead_reading_swap`). The contest (a living soul answering the relay) follows.
+  - **In a gift evil was told of (Michael, Dec 23):** when the dead good soul had told evil its gift in private, to this evil
+    soul or to a teammate who has passed it on, evil may invent a reading in that very gift, for a night it hasn't
+    heard of. The chance is 30%, or 60% from a Minion who isn't the Scion (Michael, Dec 24; `DEAD_INVENTION_KNOWN_CHANCE`,
+    `DEAD_INVENTION_KNOWN_MINION`). Someone else may have been told the truth, and can catch it.
+  - **Dropped (Michael, Dec 24):** the same for a teammate the town hanged. It never came up in 20 games: most had a reading against
+    them by then, a gift with no reading to invent, or had told theirs.
   - Sweep counter: `watch.dead_invention` (opportunities, fabrications, tellings by route, catches).
 
 ### 3.4 A faked quiet night, behind a Warden or Veteran bluff
@@ -185,7 +191,7 @@ block, but "kills" someone already dead.
   - **Chance:** 2 in 5 on each night it could (`FAKE_QUIET_CHANCE`; raised from 1 in 5, Michael, Dec 21), at most once a game.
   - **When:** night 2 or later with a dead soul to "attack"; five or more alive; the bluffer alive and
     its gift claimed by no good soul; and nobody evil badly needs dead.
-  - **Who:** the ordinary Demon only. A Hexer never walks, a hunting Brute leaves the Demon at home,
+  - **Who:** the ordinary Demon only. A Hexer never walks, a hunting Maniac leaves the Demon at home,
     and the Breathstealer waits for its own backlog item.
   - **Warden bluffer:** claims the night as its save, as it does any quiet night. When the bluff is a
     Minion's, the door isn't on the block the Demon walked to; when it's the Demon's own, it is. It
@@ -272,6 +278,14 @@ the Square says "yes, I saw them on the Square".
   5 points to a report that already adds 20, and one neighbour's alibi undoes it. 3.6 stays as built, though it
   hardly ever comes up: no Minion had a night it could back in any of these games, since backing never puts the
   Demon at the murder.
+
+### 3.8 "You never left your house" (Michael, Dec 24)
+
+- **Decided:** it's testimony. The player gets a card for it, and the town hears it and weighs it.
+- **Evil may use it to frame a true night walker,** "very carefully": only on day 3 or later, and only if no other sighting of
+  that person is in public testimony. It should be very rare.
+- **Listeners suspect the witness as well as the accused** (Michael: "Suspecting both seems ideal").
+- **Status:** built: how listeners weigh it (#1442), the honest line (#1437) and evil's version (#1465).
 
 ## 3a. Rulings from playtest 35941 (Michael, Dec 21)
 

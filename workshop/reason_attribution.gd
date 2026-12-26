@@ -140,8 +140,8 @@ static func _attribute_refresh_impl(
 
 			if ckind == "report":
 				var crole: String = str(card.get("role", ""))
-				if crole == "nightwatch":
-					var seen_list: Array = card.get("data", {}).get("seen", [])
+				if crole in WatchReports.ROLES:
+					var seen_list: Array = WatchReports.seen(card)
 					if csrc == pid and self_id != "" and self_id in seen_list:
 						var own_outings: Dictionary = knowledge.get("own_outings", {})
 						var nd_str: String = str(int(card.get("night", card.get("observed_at", {}).get("day", -1))))

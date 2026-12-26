@@ -126,6 +126,10 @@ class Storyteller:
 	const BLUFF_WALKER_COVER = 2.5
 	const BLUFF_NO_WALKER_COVER = -2.5
 	const BLUFF_BRICKED_EXCESS = -2.5
+	## A set with a first-night role beside its walking and ongoing-info ones (Michael, Dec 24): liked about as much as walker cover.
+	const BLUFF_FIRST_NIGHT = 2.5
+	## The Lamplighter in a set when a good Night Watch was dealt, who'd contradict its counts (Michael, Dec 24): about 7 times less likely.
+	const BLUFF_LAMP_WATCHED = -5.0
 
 	# Stage 4: Map Seating & Unrequited Beloved
 	const EVIL_CLUSTER_10 = -4.0
@@ -161,9 +165,14 @@ class Storyteller:
 	## A broken Seer's yes-or-no comes out wrong this often under a neutral lean, so poison
 	## usually does something without making the answer simply invertible (Michael, Dec 6).
 	## Also every other broken yes-or-no gift: the Surveyor, Magistrate and Registrar (Michael, Dec 7).
+	## And the Wakeman (Michael, Dec 24).
 	## Leaning evil, a gift with an answer of its own gives that instead (the Surveyor's only for an
 	## all-good block; Michael, Dec 22).
 	const SEER_BROKEN_WRONG = 0.75
+	## A sound Wakeman speaks for someone evil is framing only once the frame works: the living good suspect them, on average, at
+	## least this many times as much as they do the living in general (Michael, Dec 26). Suspicion isn't a chance of being evil, so a
+	## fixed floor says little: everyone starts at 0.10, and even evil people average 0.13 when nobody plays.
+	const FRAME_WORKS_RATIO = 2.0
 	## A broken Gravedigger or Executor reading a Martyr who died in someone's place (proven before
 	## the town) still names the Martyr, but this often names a wrong, good role instead (Michael,
 	## Dec 11: "Poison/Delusion should keep a small chance to show something incorrect"). Never
@@ -274,6 +283,35 @@ class Roles:
 	const CLERK = {
 	}
 
+	## The Gainsayer (docs/roles/gainsayer.md; Michael, Dec 24; experimental).
+	const GAINSAYER = {
+		# A Marked soul is named only when the Mark doesn't register as the Demon, at the Mark's own rates
+		# (Quill, Dec 24; adopted by Michael): no number of its own.
+		# Friendly's weighted draws (Quill, Dec 24; adopted by Michael): ruling out the Poisoner or
+		# Delusional, and clearing a good soul over a Minion, this many times as likely as the rest; and a
+		# broken Friendly reading falsely rules out the Changeling or the Scion this many times as likely.
+		# A starting point (accepted by Michael, Dec 25).
+		"friendly_weight": 2.0,
+		# How often it keeps the burden fact back at first (Michael, Dec 24: "sometimes"). A bluffer keeps
+		# it back as often, or holding back would prove someone good (Beadle). A starting point (accepted by Michael, Dec 25).
+		"hold_back_chance": 0.35,
+		# An evil bluffer's person fact: the Demon this share of the time (a bluffer who isn't the Demon),
+		# a fellow Minion the next share, and otherwise a good soul (Beadle, adopted by Michael, Dec 24): when it
+		# comes out, one worth little to the Demon where it can (Michael, Dec 24).
+		# Starting points (accepted by Michael, Dec 25).
+		"bluff_demon_share": 0.2,
+		"bluff_mate_share": 0.1,
+		# A bluffer guessing the burden (no Ill-Omened on the script) names Delusional about half the time
+		# (Beadle, adopted by Michael, Dec 24): always would give bluffers away.
+		"bluff_delusional_share": 0.5,
+		# With the Ill-Omened on the script but not in play, a bluffer says "nobody is Ill-Omened" about this often, and
+		# otherwise guesses another burden (Michael, Dec 25: always was a tell).
+		"bluff_omen_share": 0.5,
+		# A broken reading under the evil lean names a good soul as the person about this often (never
+		# evil's Demon frame), so proving the gift broken doesn't prove the cleared person evil (Michael,
+		# Dec 24). Only where the reading's other facts leave room for a truth.
+		"broken_person_good_share": 0.25,
+	}
 	const ARCHIVIST = {
 		# A healthy Archivist's pair can hold the Marked when it registers evil
 		# (Setup.MARKED_EVIL_CHANCE). Then it names a real in-play Minion's role this often, and
@@ -383,7 +421,10 @@ class Roles:
 		# Nov 10: in a free phase it may go where its preferred target is working; hexing with
 		# the Demonologist watching and fewer than three others there for cover is less likely
 		# (never in the evening of a day it hasn't hexed yet).
-		"seek_target_chance": 0.35, "watched_penalty": 0.3, "cover_needed": 3}
+		"seek_target_chance": 0.35, "watched_penalty": 0.3, "cover_needed": 3,
+		# The place it told its own it would hex (Michael, Dec 24): the chance it goes there in each free part of the day, and how
+		# much likelier it is to lay the hex there, or less likely elsewhere before the evening.
+		"plan_keep_chance": 0.7, "plan_lean": 0.25}
 
 	const REVENANT = {
 		"place_totem_probs": [0.45, 0.6, 1.0],
@@ -1183,6 +1224,21 @@ class Questions:
 	const ANSWER_DISCLOSURE_OPENNESS = 0.15
 
 
+# ---------------------------------------------------------------- 7c. The player's card picks (game/card_picks.gd)
+class CardPicks:
+	## How a case is heard when the player's picks on its cards are right (game/card_picks.gd; docs/design/card_choices.md; Michael,
+	## Dec 24 and 25). The most the picks push each listener's acting suspicion of the case's subject, in log-odds at full credibility,
+	## the same for "X is evil" and "X is good". It fades as an answer to an NPC's question does.
+	const PUSH = 0.5
+	## The score that earns the full push: about three good picks. Below it the push grows evenly from nothing.
+	const FULL_SCORE = 1.0
+	## How much of that a case with wrong picks loses, against what right ones would gain it (Michael, Dec 25: as much, but only as far as
+	## undoing what the case did; a blank answer is free).
+	const MISS_SHARE = 1.0
+	## A pick counts only if it makes the case's claim at least this many times as likely.
+	const RELEVANT_ODDS = 1.5
+
+
 class TakingStock:
 	## How an NPC reads someone the town hanged, from its acting suspicion of them (sim/taking_stock.gd;
 	## Michael, Dec 17): at SURE_EVIL or more "one of them, I'm near certain"; at EVIL "I think one of
@@ -1348,16 +1404,20 @@ class Evil:
 	## What a publicly claimed gift is worth to the Demon, where it isn't KILL_INFO_CLAIM
 	## (Michael, Nov 20). A claimed info gift scores KILL_INFO_CLAIM unless listed; a gift
 	## that isn't info scores only if listed. The Sexton's counts while its bell is unrung
-	## (it can stop a Scion rising).
-	const KILL_CLAIM_BY_ROLE = {"lamplighter": 2.0, "psychologist": 2.0, "warden": 3.0, "sexton": 2.0, "nightwatch": 3.5}
+	## (it can stop a Scion rising). The Monitor and the Magistrate came down from 3.0 (Michael, Dec 26: the Monitor
+	## "doesn't name people", so "it's not quite as dangerous to evil", and the Magistrate to "a similar priority level").
+	const KILL_CLAIM_BY_ROLE = {"lamplighter": 2.0, "psychologist": 2.0, "monitor": 2.0, "magistrate": 2.0, "warden": 3.0, "sexton": 2.0, "nightwatch": 3.5}
 	## Gifts that can point at the Demon or clear people get one shared bonus on top
 	## (Michael, Nov 20; Night Watch added Nov 29 at 3.5 + 1.0 = 4.5).
-	const KILL_IDENTIFIER_ROLES = ["seer", "augur", "dowser", "confessor", "nightwatch"]
+	const KILL_IDENTIFIER_ROLES = ["seer", "augur", "dowser", "diviner", "confessor", "nightwatch", "wakeman"]
 	const KILL_IDENTIFIER_BONUS = 1.0
 	# A first-night gift already public, its knowledge already out: no more worth killing than
 	# anyone else (triage 3.4, Michael: prefer a random target). Was 1.0 (and its shared
 	# readings still scored implicates_us).
 	const KILL_SPENT_INFO_CLAIM = 0.0
+	## A claimed Gainsayer still keeping a fact back, once the town has heard there's more, is worth this share
+	## of a claimed Seer to the Demon (Beadle, adopted by Michael, Dec 24; the share accepted by him as a starting point, Dec 25).
+	const KILL_GAINSAYER_HELD_SHARE = 0.5
 	## Off for someone whose claimed gift is used up for good (Michael, Dec 22): a cost, not a last resort, since
 	## a kill still takes away a voice and a vote. Not the Veteran or the Sexton, whose own rules say when
 	## they're worth killing (Evil.gift_used_up).
@@ -1428,6 +1488,9 @@ class Evil:
 	const KILL_FAILED_CAUTION_GAIN = 1.0
 	const KILL_FAILED_CAUTION_CAP = 1.5
 	const KILL_NOISE = 0.8
+	## The same for the Maniac, whose choice is much more random (Michael, Dec 25): it kills the Demon's own first choice on about
+	## half its nights, where the Demon does on nine in ten. The Demon keeps KILL_NOISE, also on nights it hunts itself.
+	const KILL_NOISE_MANIAC = 12.0
 	const KILL_UNPREDICTABLE_CHANCE = 0.03
 	## What a kill would prove (Michael, Dec 10; playtest 73881, note 8). A murder all but proves
 	## its victim good, so the town trusts that person's readings more. Of its likeliest targets (the top three, within reach of the first),
@@ -1444,9 +1507,18 @@ class Evil:
 	const KILL_PROOF_HEEDLESS = 0.5
 
 	## Poisoner target scoring
-	const POISON_WARDEN_INFO = 2.5
 	const POISON_WARDEN_OTHER = 1.2
 	const POISON_NOISE = 1.5
+	## Someone the Poisoner thinks frequents the place it's been told the Hexer hexed today, who may die of it tonight (Michael,
+	## Dec 24: "prefer to avoid"). About a strong claimed gift's worth.
+	const POISON_HEXED_PLACE = -4.0
+	## The Poisoner and the Demon together (Michael, Dec 24; EvilTeamwork). How often they make for the same place in the evening when
+	## they have something to plan (EvilTeamwork.needs).
+	const EVENING_MEETING_CHANCE = 0.5
+	## Agreeing whom to kill and whom to poison: what breaking a likely Warden adds when the one to die claims an information gift, and
+	## what a poison that would do nothing costs.
+	const TEAM_WARDEN_BROKEN = 1.3
+	const TEAM_WASTED_POISON = 10.0
 	## Poison rather than kill a strong ongoing gift (Michael, Dec 20; smarter evil 3.2;
 	## Evil.update_poison_keep). All four values approved by Michael (Dec 20-21; #1187):
 	## - POISON_KEEP_CHANCE: the once-per-claimant draw to commit, the first night a case holds. Half
@@ -1454,13 +1526,20 @@ class Evil:
 	## - POISON_KEEP_MIN_CLEARS: shared readings, all true clears, before the "only cleared good
 	##   souls" case holds; a couple of true "no"s, as Michael put it.
 	## - POISON_KEEP_BONUS: the Poisoner's lean toward a committed claimant. Enough to beat a
-	##   suspected Warden (POISON_WARDEN_INFO plus the Warden's own claim) on most nights, as the
+	##   suspected Warden (POISON_WARDEN_OTHER plus the Warden's own claim) on most nights, as the
 	##   priority asks.
 	## - KILL_KEEP_POISONED (the Demon's side, in the kill table above): as strong as sparing a frame.
+	## "You never left your house", made up by an evil neighbour of someone good who told the town they were out (Michael, Dec 24;
+	## StayedIn.framer): the chance each time it could, once a game (confirmed by Michael, Dec 24: said in 3 of 20 ten-person games).
+	const STAYED_IN_FRAME_CHANCE = 0.5
 	## A reading invented for the dead (Michael, Dec 20; smarter evil 3.3; Evil.dead_invention): when an
 	## evil soul could pass on a reading a dead soul never gave, the chance it does, drawn once per evil
 	## soul and dead soul. Michael set 0.5 (Dec 20) and will tune it from the sweep's count.
 	const DEAD_INVENTION_CHANCE = 0.5
+	## The same in the dead's own gift, which they told evil of in private (Michael, Dec 23), and how many times likelier
+	## from a Minion who isn't the Scion. Michael set 30% and 60% (Dec 24), "since it happens rarely".
+	const DEAD_INVENTION_KNOWN_CHANCE = 0.3
+	const DEAD_INVENTION_KNOWN_MINION = 2.0
 	## Where an evil soul bluffing the Night Watch says it watched, on a night with a kill (Michael, Dec 22;
 	## Evil.watches_the_kill): the chance it's the murder block, with the Demon frame seen there, rather than
 	## the frame's home block. "More or less alternate": the murder is the stronger lie, but too obvious
@@ -1818,6 +1897,15 @@ class Workshop:
 	## doubt so the dead aren't proven good and their readings near-certain (Michael, Dec 21: leave it).
 	const DEMON_VICTIM_GOOD = 0.95
 	const REFUSAL_LR = 1.5
+	## Taking a claim back (only with "Good townsfolk may lie" on; docs/design/good_lies.md, section 4). How much likelier evil is
+	## to have done it than someone good. Starting values (Michael, Dec 24),
+	## to be matched to how often each side really does it. From one in three evil, a
+	## modest lie brings someone to even odds.
+	const WITHDRAWN_CLAIM_ODDS = 2.0
+	## Times this where a reading told under the old gift pointed at someone, or cleared them: two in three.
+	const WITHDRAWN_HARM_ODDS = 2.0
+	## Times this where the new gift explains a night they'd been seen out and the old one didn't: three in four with both.
+	const WITHDRAWN_EXCUSE_ODDS = 1.5
 
 	## Consequence & Jury conclusion weights and stance thresholds
 	const CONCLUSION_COEFFS = {
@@ -1890,6 +1978,9 @@ class Workshop:
 		"meeting": 0.6,
 		"nomination": 0.5,
 	}
+	## How much of what moved a listener one cause must have done to be named as the reason in its reply; failing
+	## that, the biggest two between them (workshop/reply_reason.gd). A half, approved by Michael, Dec 23.
+	const REPLY_MAIN_CAUSE = 0.5
 	const STANCE_MOVE = {
 		"accept": 0.06,
 		"partial": 0.02,

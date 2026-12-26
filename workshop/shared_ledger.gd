@@ -107,7 +107,7 @@ static func _prepare_impl(current: Dictionary, presentations: Dictionary, ledger
 					_add(facts, owners, receipt, "share:" + eid)
 		if entry.get("meta", {}).get("kind") == "defence" and entry.meta.has("workshop_card") and supported(entry.meta.workshop_card):
 			_add(facts, owners, entry.meta.workshop_card, "defence:" + eid)
-		if entry.get("meta", {}).get("kind") in ["role_claim", "role_counter"] and entry.meta.get("how") != "own" and entry.meta.has("workshop_card") and supported(entry.meta.workshop_card):
+		if entry.get("meta", {}).get("kind") in ["role_claim", "role_counter", "claim_withdrawn"] and entry.meta.get("how") != "own" and entry.meta.has("workshop_card") and supported(entry.meta.workshop_card):
 			_add(facts, owners, entry.meta.workshop_card, "claim:" + eid)
 	# The connections model (workshop/connections.gd): each presentation is a
 	# stored case, with its own cards, premise, challenges and the day it was presented.
@@ -341,6 +341,10 @@ static func _prepare_impl(current: Dictionary, presentations: Dictionary, ledger
 		var rumours: Dictionary = {}
 		for id in facts:
 			var card_ref: Dictionary = adapted.get(id, {})
+			if str(card_ref.get("kind", "")) == "report" and not card_ref.get("testimony_only", false):
+				var passed_by: Dictionary = passers(facts[id], owners[id], ledger, presentations, str(input.listener.id))
+				if not passed_by.is_empty():
+					card_ref["passed_by"] = passed_by
 			var route_info: Dictionary = _card_route_trust(facts[id], card_ref, owners[id], ledger, input.listener.id, prepared.listener.npc_trust, player_cred)
 			var best_trust: float = float(route_info.trust)
 			# A Rumormonger reading moves the listener's Sleepwalker doubt as far as its route
@@ -425,6 +429,13 @@ static func _prepare_impl(current: Dictionary, presentations: Dictionary, ledger
 					adapted[id]["hearing_weight"] = trusted * kept
 				else:
 					adapted[id]["hearing_weight"] = clampf(best_trust, 0.0, TOLD_NEVER_CERTAIN)
+			if facts[id].kind == "own_face" and adapted.has(id) and adapted[id].has("face_left"):
+				# After the Changeling's death, only as far as that death may be wrong (LiveActivity.mark_unworn_faces).
+				# The witness's own is certain but for that.
+				var own_seen: bool = "learned" in owners[id] and facts[id].source == input.listener.id
+				for hw_key in ["hearing_weight", "base_hearing_weight"]:
+					if own_seen or adapted[id].has(hw_key):
+						adapted[id][hw_key] = (1.0 if own_seen else float(adapted[id][hw_key])) * float(adapted[id].face_left)
 			if facts[id].kind not in ["info", "claim"]:
 				continue
 			var testimony: bool = adapted.get(id, {}).get("testimony_only", false)
@@ -501,7 +512,7 @@ static func supported(receipt: Dictionary) -> bool:
 	if receipt.get("kind") == "info" and receipt.get("content", {}).get("role") == "medium":
 		var item: Dictionary = receipt.content.get("data", {}).get("item", {})
 		return item.get("type") in ["reading", "sighting", "home", "guard"]
-	return (receipt.get("kind") == "info" and receipt.get("content", {}).get("role") in Assess.ROLES) or (receipt.get("kind") == "claim" and receipt.content.get("role") in Assess.C.GOOD_ROLES) or (receipt.get("kind") == "sighting" and receipt.observed_at.phase in ["morning", "afternoon", "evening", "night"]) or (receipt.get("kind") in ["alibi", "own_face"] and receipt.observed_at.phase == "night") or receipt.kind in ["conversation", "home", "work", "haunt", "trait", "bond", "totem", "trace", "vigil", "quiet", "death", "execution", "martyr", "knell", "secret", "silenced", "refusal", "hint", "nomination", "ward", "scorched_sigil", "watch_log"]
+	return (receipt.get("kind") == "info" and receipt.get("content", {}).get("role") in Assess.ROLES) or (receipt.get("kind") == "claim" and receipt.content.get("role") in Assess.C.GOOD_ROLES) or (receipt.get("kind") == "sighting" and receipt.observed_at.phase in ["morning", "afternoon", "evening", "night"]) or (receipt.get("kind") in ["alibi", "own_face"] and receipt.observed_at.phase == "night") or receipt.kind in ["conversation", "home", "work", "haunt", "trait", "bond", "totem", "trace", "vigil", "quiet", "death", "execution", "martyr", "knell", "secret", "silenced", "refusal", "hint", "nomination", "ward", "scorched_sigil", "watch_log", "claim_withdrawn"]
 
 static func endorsed_facts(snapshot: Dictionary, number: int, path: Array = []) -> Array:
 	if number in path or path.size() >= 64:

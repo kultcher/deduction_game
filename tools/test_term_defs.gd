@@ -18,7 +18,7 @@ func _init() -> void:
 	var terms = Terms.new()
 	for t in TermDefs.MECHANICS:
 		check(str(t.tooltip).begins_with(t.label + ":"), "%s's tooltip names it first" % t.id)
-	var found: Array = terms.find_matches("Fenwick is on the block. Keep a vigil, or use your Ward; Clemency is once per case.")
+	var found: Array = terms.find_matches("Finnegan is on the block. Keep a vigil, or use your Ward; Clemency is once per case.")
 	var ids: Array = found.map(func(r): return r.get("id", ""))
 	for want in ["mechanic:on_the_block", "mechanic:vigil", "mechanic:ward", "mechanic:clemency"]:
 		check(want in ids, "%s is marked in prose (got %s)" % [want, str(ids)])
@@ -45,7 +45,7 @@ func _init() -> void:
 	Terms.set_honest_causes([])
 	check(terms.lookup(Terms.MISTAKEN_ID).tooltip == "Mistaken: a reading that was wrong but honestly told. Nothing in this town can fool a gift.", "with no cause in this town, it says nothing can fool a gift")
 	var RCh = preload("res://workshop/reading_challenges.gd")
-	check(RCh.script_honest_causes(["brute"], [], ["dowser"]) == [], "a script with no Poisoner, secrets or Seer allows no cause (a Brute, a Dowser)")
+	check(RCh.script_honest_causes(["maniac"], [], ["dowser"]) == [], "a script with no Poisoner, secrets or Seer allows no cause (a Maniac, a Dowser)")
 	Terms.set_honest_causes(null)
 	print("Term defs: %d checks, %d failures" % [checks, fails])
 	quit(1 if fails else 0)

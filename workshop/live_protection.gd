@@ -1,6 +1,7 @@
 ## Circumstantial quiet-night support, not an inferred attack or a role proof.
 extends RefCounted
 const Challenges = preload("res://workshop/reading_challenges.gd")
+const Maniac = preload("res://workshop/maniac.gd")
 const C = preload("res://sim/content.gd")
 
 static func _causes_quiet(role: String) -> bool:
@@ -10,13 +11,15 @@ static func _causes_quiet(role: String) -> bool:
 ## The nights a protective report could have caused quiet night q: that night with an ordinary
 ## Demon; with a delayed Demon (the Breathstealer) the night before, since a quiet night means
 ## the visit the night before was turned away (Beadle, #874; A2). Both on a mixed script, or where
-## a Brute may hunt in the Demon's place: it kills that night (World.resolve_night; Codex on #875).
+## a Maniac may hunt in the Demon's place: it kills that night (World.resolve_night; Codex on #875).
 static func cause_nights(view: Dictionary, q: int) -> Array:
 	var demons: Array = view.get("script_demons", [])
 	var delayed: int = demons.filter(func(d): return C.is_delayed_demon(str(d))).size()
 	if delayed == 0:
 		return [q]
-	if delayed == demons.size() and not ("brute" in view.get("script_minions", [])):
+	if int(Maniac.hunted(view).maniac) & (1 << clampi(q - 1, 0, 31)) != 0:
+		return [q]   # someone died that night, of the Maniac: no visit was turned away
+	if delayed == demons.size() and not ("maniac" in view.get("script_minions", [])):
 		return [q - 1]
 	return [q - 1, q]
 

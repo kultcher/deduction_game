@@ -1,5 +1,6 @@
 ## Case organization and provenance. Compilation never promotes a conclusion to evidence.
 extends RefCounted
+const WatchReports = preload("res://workshop/watch_reports.gd")
 const C = preload("res://sim/content.gd")
 
 static func compile_case(view: Dictionary, value: Dictionary) -> Dictionary:
@@ -67,7 +68,7 @@ static func compile_case(view: Dictionary, value: Dictionary) -> Dictionary:
 			var claim = find_card(view, result.citations[key])
 			if claim.is_empty():
 				continue
-			var outings: Array = result.cards.map(func(id): return find_card(view, id)).filter(func(c): return "%s:%d" % [claim.get("subject", ""), c.get("night", -1)] == key and ((c.kind == "sighting" and claim.subject in c.get("subjects", [c.subject])) or (c.get("role") == "nightwatch" and claim.subject in c.data.seen)))
+			var outings: Array = result.cards.map(func(id): return find_card(view, id)).filter(func(c): return "%s:%d" % [claim.get("subject", ""), c.get("night", -1)] == key and ((c.kind == "sighting" and claim.subject in c.get("subjects", [c.subject])) or claim.subject in WatchReports.seen(c)))
 			if outings.is_empty():
 				continue
 			var night: int = outings[0].night
@@ -156,7 +157,7 @@ static func compile_case(view: Dictionary, value: Dictionary) -> Dictionary:
 				var key = card.get("fact_id", id)
 				if card.kind in ["sighting", "alibi"]:
 					key = "outing:%s:%s" % [factor.target if factor.target in card.get("subjects", [card.subject]) else card.subject, card.night]
-				elif card.get("role", "") == "nightwatch" and card.kind == "report" and factor.target in card.data.seen:
+				elif WatchReports.is_watch(card) and factor.target in WatchReports.seen(card):
 					key = "outing:%s:%s" % [factor.target, card.night]
 				if key not in facts:
 					facts.append(key)
@@ -220,7 +221,7 @@ static func valid_dispute(view: Dictionary, dispute) -> bool:
 		return false
 	if out.kind == "sighting" and home.subject in out.get("subjects", [out.subject]):
 		return true
-	if out.kind == "report" and out.get("role", "") == "nightwatch" and home.subject in out.data.seen:
+	if WatchReports.is_watch(out) and home.subject in WatchReports.seen(out):
 		return true
 	# One person's two accounts of one night (54875): "I was home" and their own report of
 	# a gift that took them out that night can't both be true.

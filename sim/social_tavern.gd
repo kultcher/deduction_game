@@ -47,7 +47,7 @@ static func _player_heard_gossip_key(g, gkey: String) -> bool:
 			var owner: String = str(c.get("owner", c.get("subject", [""])[0] if not c.get("subject", []).is_empty() else ""))
 			if gkey == "secret:" + owner:
 				return true
-	for c in w.public_claims:
+	for c in w.standing_claims():
 		if gkey == "claim:" + str(c.get("role", "")):
 			return true
 	return false

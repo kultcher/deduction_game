@@ -119,12 +119,12 @@ static func _day_when(w, sd: int, sp: int) -> String:
 		return "yesterday " + ph
 	return "the %s %s" % [C.ORDINALS[clampi(sd - 1, 0, C.ORDINALS.size() - 1)], ph]
 
-## The Night Watch list inside rd that shows d out ({} if none): rd itself, or the one a Medium relays.
+## The Night Watch list, or Wakeman's word, inside rd that shows d out ({} if none): rd itself, or the one a Medium relays.
 static func _list_showing(d, rd: Dictionary) -> Dictionary:
 	if str(rd.get("role", "")) == "medium":
 		var item: Dictionary = rd.get("data", {}).get("item", {})
 		return _list_showing(d, item.get("entry", {})) if str(item.get("type", "")) == "reading" else {}
-	return rd if d.id in rd.get("data", {}).get("seen", []) else {}
+	return rd if d.id in Gifts.seen_out(rd) else {}
 
 static func _account_of(d, night: int) -> Dictionary:
 	return d.dialogue_memory.get("night_accounts", {}).get(str(night), {})
@@ -157,10 +157,11 @@ static func _reading_group(w, rd: Dictionary, src_id: String = "") -> Array:
 		return []
 	var dd: Dictionary = rd.get("data", {})
 	if str(rd.get("role", "")) == "augur":
-		# A Hot or Warm reading at a place: whoever was there that part of the day, by the town's
+		# A Hot reading at a place (not a Warm, whose Demon may have been elsewhere on the block; Michael,
+		# Dec 23): whoever was there that part of the day, by the town's
 		# daytime whereabouts, the reader aside (Michael, Nov 29: "check the other person who
 		# fits" before "they're lying").
-		if not (str(dd.get("level", "")) in ["hot", "warm"]):
+		if str(dd.get("level", "")) != "hot":
 			return []
 		var loc: String = str(dd.get("loc", ""))
 		var tk: String = w.time_key(int(rd.get("day", -1)), int(dd.get("phase", 0)))
@@ -419,7 +420,7 @@ static func night_route_rebuttal(w, d, nd: int, block: String) -> Dictionary:
 ## Whether the defender could know of something that turned the Demon away on night nd: only
 ## public or held signals, never why the night was really quiet.
 static func knows_of_thwart(w, d, nd: int) -> bool:
-	for pc in w.public_claims:
+	for pc in w.standing_claims():
 		var qdef = C.role_def(str(pc.get("role", ""))) if C.has_role_def(str(pc.get("role", ""))) else null
 		if qdef != null and qdef.can_cause_quiet_night:
 			return true
@@ -521,6 +522,10 @@ static func defend_self(w, d, nominator_id: String, disclosed_facts: Array = [])
 		facts.append(omen["fact"])
 		# Recorded after the defence is built (below): the omen is said first but doesn't take
 		# the place of the defence itself (every "moves.is_empty()" step still runs).
+	# Up for hanging, someone who told the town they're keeping something says it now (the Gainsayer's third fact; Michael, Dec 24).
+	if d.claim_public and C.has_role_def(d.claimed_role) and C.role_def(d.claimed_role).keeps_back(d):
+		C.role_def(d.claimed_role).tell_kept(w, d, "it's up for hanging", "last")
+		_meeting()._go_public(w, d, lines, facts, true, false)
 	var accuser = w.by_id.get(nominator_id) if nominator_id != "player" else null
 	if accuser == null:
 		var best = 0.0
@@ -798,7 +803,7 @@ static func defend_self(w, d, nominator_id: String, disclosed_facts: Array = [])
 			# (One whose routine explains the night, and who was out, gets here only with nothing else said.)
 			var owned: bool = outing_explained(w, d, rd)
 			var saw_me_true: bool = false
-			if owned or (not d.is_evil() and bool(rd.get("true", false)) and d.id in dd.get("seen", [])):
+			if owned or (not d.is_evil() and bool(rd.get("true", false)) and d.id in Gifts.seen_out(rd)):
 				var nd_s: int = int(rd.get("day", -1))
 				if str(rd.get("role", "")) == "medium":
 					nd_s = int(dd.get("item", {}).get("entry", {}).get("day", nd_s))
@@ -816,7 +821,7 @@ static func defend_self(w, d, nominator_id: String, disclosed_facts: Array = [])
 					defence_scopes["dispute_night"] = {"type": "plea"}
 			# Named by a Night Watch as out on a night it says it was home: a stolen face, perhaps, in place
 			# of "they're lying" (Michael, Dec 22). Having blamed one already, it leaves the watcher be.
-			if not saw_me_true and str(rd.get("role", "")) == "nightwatch" and d.id in dd.get("seen", []):
+			if not saw_me_true and d.id in Gifts.seen_out(rd):
 				var wnd: int = int(rd.get("day", -1))
 				var said: bool = Confront.blamed_face(d, wnd) and "dispute_night" in moves
 				if not said and moves.size() < 2 and not ("dispute_night" in moves) and _would_say_home(w, d, wnd) \
@@ -925,6 +930,7 @@ static func defend_self(w, d, nominator_id: String, disclosed_facts: Array = [])
 	if not omen.is_empty():
 		moves.push_front("ill_omened")
 	load("res://sim/own_face.gd").tell_now(w, d, lines, facts)  # anything it told above may have freed it to
+	load("res://sim/gainsayer_callout.gd").after(w, lines, facts)  # a burden claimed that a Gainsayer said nobody holds (Michael, Dec 25)
 	return {"lines": lines, "facts": facts, "moves": moves, "answered": answered}
 
 ## With nothing to show, whether d says it's being framed rather than that it doesn't know what's going on
@@ -985,10 +991,10 @@ static func _good_self_catches_lie(w, d, ep: PackedStringArray) -> bool:
 	for e in w.by_id[ep[1]].info_log:
 		if info_eid(ep[1], e) != ":".join(ep):
 			continue
-		if str(e.get("role", "")) == "nightwatch":
-			var seen: Array = e.get("data", {}).get("seen", [])
+		if str(e.get("role", "")) in ["nightwatch", "wakeman"]:
+			var seen: Array = Gifts.seen_out(e)
 			var nw: int = int(e.get("day", -1))
-			return d.id in seen and _meeting().says_home(w, d, nw) and LieGuilt.guilt(w, d, ep[1], {"kind": "nightwatch", "night": nw, "block": str(e.data.get("block", "")), "seen": seen}) > 0.0
+			return d.id in seen and _meeting().says_home(w, d, nw) and LieGuilt.guilt(w, d, ep[1], {"kind": "nightwatch", "role": str(e.role), "night": nw, "block": str(e.data.get("block", "")), "seen": seen}) > 0.0
 		if not (d.id in Gifts.subjects(e)):
 			return false
 		var rf: Dictionary = LieGuilt.reading_false(w, d.shadow, ep[1], e)

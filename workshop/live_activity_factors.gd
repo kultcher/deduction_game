@@ -3,9 +3,13 @@
 ## handles (split from `workshop/live_activity.gd`; part of LiveActivity's inheritance chain).
 extends "res://workshop/live_activity_pack.gd"
 static var _factor_handles: Dictionary = {}
-static var _factor_handle_cap: int = 2048
+static var _factor_handle_cap: int = 8192
 static var _factor_clear_pending: bool = false
 static var _contests_result_cache: Dictionary = {}
+static var _home_variant_cache: Dictionary = {}
+const HOME_VARIANT_CACHE_CAP: int = 2048
+static var _log_good_cache: Dictionary = {}
+static var _core_cache: Dictionary = {}
 static var _mru_factor = null
 static var _mru_handle: int = -1
 static var _mru_epoch: int = -1
@@ -37,9 +41,249 @@ static func _mixed_lists(view: Dictionary, cards: Array) -> Array:
 ## Delusional priors; a broken list clears nobody. In a world where the watcher is evil the
 ## sighting contest already lets it say anything. The kernel weighs the two by fit
 ## (LiveActivityKernel.ScoreMixed).
+static func _join_nonempty(sigs: PackedStringArray) -> String:
+	var out := PackedStringArray()
+	for s in sigs:
+		if s != "":
+			out.append(s)
+	return "|".join(out)
+
+static func _build_mix_ctx(view: Dictionary, cards: Array) -> Dictionary:
+	var ids: Array = view.people.map(func(p): return p.id)
+	var env: Dictionary = _pack_view_env(view, ids)
+	var curse: Dictionary = view.get("chronology", {}).get("curse", {})
+	var ch_share: bool = changeling_share(view) > 0.0
+	var s_reach = summon_reach(view)
+	var has_mon: bool = cards.any(func(c): return str(c.get("kind", "")) == "report" and str(c.get("role", "")) == "monitor")
+	var has_struct_trace: bool = cards.any(func(x): return str(x.get("kind", "")) == "trace" and x.get("data", {}) is Dictionary and x.get("data", {}).has("family"))
+	var d_share: float = day_demon_share(view)
+	var need_presence: bool = d_share > 0.0 and hex_factor_enabled
+	# _scion_succession_splits_cs splits cards by night around executions (Lantern on #1388).
+	var need_split_night: bool = not view.get("timeline", {}).get("executions", {}).is_empty() and (view.get("script_minions", []).is_empty() or "scion" in view.get("script_minions", []))
+	var face_ends: int = int(env.get("face", {}).get("ends", 2147483647)) if float(env.get("face", {}).get("share", 0.0)) > 0.0 else 2147483647
+	var own: Dictionary = view.get("own_home", {})
+	var me_id: String = str(own.get("self", ""))
+	var home_nights: Dictionary = own.get("nights", {})
+	var out_nights: Dictionary = own.get("out_nights", {})
+	var n: int = cards.size()
+	var core_sigs := PackedStringArray()
+	core_sigs.resize(n)
+	var lg_sigs := PackedStringArray()
+	lg_sigs.resize(n)
+	var priv_mask := PackedByteArray()
+	priv_mask.resize(n)
+	var seen_core_meta: Dictionary = {}
+	var seen_lg_meta: Dictionary = {}
+	var core_tn: Dictionary = {}
+	var lg_tn: Dictionary = {}
+	for i in range(n):
+		var c: Dictionary = cards[i]
+		var ck: String = str(c.get("kind", ""))
+		var role: String = str(c.get("role", ""))
+		var is_priv: bool = bool(c.get("known_self", false))
+		if not is_priv and me_id != "" and ck == "sighting" and not bool(c.get("quoted", false)) and me_id in c.get("subjects", [c.get("subject", "")]):
+			var nk: String = str(int(c.get("night", -1)))
+			is_priv = home_nights.has(nk) or (out_nights.has(nk) and str(c.get("block", "")) not in out_nights[nk])
+		priv_mask[i] = 1 if is_priv else 0
+		var has_relay: bool = c.has("relay_source")
+		var is_move: bool = ck in ["sighting", "alibi", "coverage", "secret_claim", "trace", "own_face"] or is_night_refusal(c) or has_relay or bool(c.get("known_self", false)) \
+			or (ck in ["report", "claim"] and (_move_role_code(role) != 6 or bool(C.ROLES.get(role, {}).get("night_walk", false))))
+		var is_trace_ctx: bool = has_struct_trace and (ck in ["location", "evening"] or (ck == "context" and str(c.get("context_kind", "")) in ["home", "work", "haunt", "bond"]))
+		var is_hex_pres: bool = need_presence and ck in ["context", "location", "evening", "watch_log"]
+		var tok_key: String = ""
+		var core_tok_key: String = ""
+		var stripped_lg: Dictionary = {}
+		var lg_computed: bool = false
+		if is_move or is_trace_ctx:
+			if not is_priv:
+				stripped_lg = _strip_mix_card(c, false)
+				lg_computed = true
+				lg_sigs[i] = SolverBackend.cache_key(stripped_lg)
+			else:
+				lg_sigs[i] = ""
+		elif ck in ["report", "claim"]:
+			# Non-movement role claims can be compacted out of packed_checked behind an earlier
+			# relayed report, then re-exposed when alt_of strips that relayer's report (Codex on #1287).
+			tok_key = SolverBackend.cache_key(["r", str(c.get("source", "")), role, bool(c.get("quoted", false)), bool(c.get("testimony_only", false)), c.has("hearing_weight"), float(c.get("hearing_weight", 1.0))])
+			core_tok_key = SolverBackend.cache_key(["r", str(c.get("source", "")), role, bool(c.get("quoted", false)), bool(c.get("testimony_only", false)), c.has("hearing_weight"), float(c.get("hearing_weight", 1.0)), int(c.get("night", -1))]) if need_split_night else tok_key
+			if not is_priv and not seen_lg_meta.has(tok_key):
+				seen_lg_meta[tok_key] = true
+				lg_sigs[i] = tok_key
+			else:
+				lg_sigs[i] = ""
+		elif c.has("hearing_weight"):
+			tok_key = SolverBackend.cache_key(["hw", str(c.get("source", ""))])
+			core_tok_key = SolverBackend.cache_key(["hw", str(c.get("source", "")), int(c.get("night", -1))]) if need_split_night else tok_key
+			if not is_priv and not seen_lg_meta.has(tok_key):
+				seen_lg_meta[tok_key] = true
+				lg_sigs[i] = tok_key
+			else:
+				lg_sigs[i] = ""
+		else:
+			lg_sigs[i] = ""
+		if not is_priv and lg_sigs[i] == "" and face_ends < 2147483647 and int(c.get("night", -1)) >= face_ends:
+			lg_tn[int(c.get("night", -1))] = true
+		if is_move or is_trace_ctx or is_hex_pres:
+			if is_move and role == "monitor":
+				if not lg_computed:
+					stripped_lg = _strip_mix_card(c, false)
+					lg_computed = true
+				if stripped_lg.size() != c.size():
+					core_sigs[i] = SolverBackend.cache_key(c)
+				elif lg_sigs[i] != "":
+					core_sigs[i] = lg_sigs[i]
+				else:
+					core_sigs[i] = SolverBackend.cache_key(stripped_lg)
+			elif (is_move or is_trace_ctx) and lg_sigs[i] != "":
+				core_sigs[i] = lg_sigs[i]
+			else:
+				core_sigs[i] = SolverBackend.cache_key(_strip_mix_card(c, true))
+		elif ck in ["report", "claim"]:
+			if not seen_core_meta.has(core_tok_key):
+				seen_core_meta[core_tok_key] = true
+				core_sigs[i] = core_tok_key
+			else:
+				core_sigs[i] = ""
+		elif c.has("hearing_weight"):
+			if not seen_core_meta.has(core_tok_key):
+				seen_core_meta[core_tok_key] = true
+				core_sigs[i] = core_tok_key
+			else:
+				core_sigs[i] = ""
+		else:
+			core_sigs[i] = ""
+		if core_sigs[i] == "" and face_ends < 2147483647 and int(c.get("night", -1)) >= face_ends:
+			core_tn[int(c.get("night", -1))] = true
+	var lg_tn_keys: Array = lg_tn.keys()
+	lg_tn_keys.sort()
+	var core_tn_keys: Array = core_tn.keys()
+	core_tn_keys.sort()
+	var lg_env_key: String = SolverBackend.cache_key([ids, env, curse, ch_share, s_reach, lg_tn_keys])
+	var ta_key: Array = view.get("trace_assessments", []).map(func(ta): return str(ta.get("digest", "")) if ta is Dictionary and str(ta.get("digest", "")) != "" else ta)
+	var core_env_key: String = SolverBackend.cache_key([
+		view.people, view.get("timeline", {}), ta_key, view.get("regular_haunts", {}),
+		sighter_contests_enabled, quiet_guards_enabled, quiet_guards_skip,
+		view.get("script_minions", []), view.get("evil_count", 2),
+		bool(view.get("face_off", false)), view.has("faces_end"), view.get("faces_end"), float(view.get("faces_after", 0.0)),
+		str(view.get("own_home", {}).get("self", "")),
+		curse, ch_share, s_reach,
+		is_delayed_demon(view), view.get("script_demons", []), view.get("demon_pool", []),
+		d_share, view.get("watched", []) if d_share > 0.0 else [], hex_factor_enabled,
+		float(view.get("confessor_share", 0.0)), view.get("confessor_open"), view.get("confessor_told"),
+		deals_unrequited(view), view.get("world_options", {}),
+		[view.get("script_town", []), str(view.get("declared_demon_type", "")), declared_demon_type] if has_mon else [],
+		core_tn_keys,
+	] + ([Maniac.signature(view, cards)] if Maniac.possible(view) else []))
+	return {
+		"lg_env_key": lg_env_key,
+		"core_env_key": core_env_key,
+		"core_sigs": core_sigs,
+		"lg_sigs": lg_sigs,
+		"priv_mask": priv_mask,
+		"duty_sigs": {},
+	}
+
 static func _factors_cs(view: Dictionary, cards: Array, observations: Array) -> Array:
-	var mixed: Array = _mixed_lists(view, cards)
-	return [_list_mix(view, cards, observations, _spare_counts(view, cards, mixed) + mixed, {})]
+	var nights: Array = DarkNights.to_weigh(view, cards)
+	var share: float = DarkNights.share(view)
+	if nights.is_empty() or share >= 1.0:
+		return [_dark_mix(view, cards, observations, nights, DarkNights.most(view), not nights.is_empty())]
+	# Which Demon it is, is one hidden fact for the whole game, as with the Hexer (LiveActivityKernel.ScoreWorldCore): the
+	# town as it is with another Demon, and with this one, mixed once (review of #1411).
+	var other: Dictionary = view.duplicate(false)
+	other["demon_pool"] = view.script_demons.filter(func(d): return str(d) != "vindictus")
+	var this: Dictionary = view.duplicate(false)
+	this["demon_pool"] = ["vindictus"]
+	var next: Dictionary = _dark_mix(other, cards, observations, [], 0, true)
+	var alt: Dictionary = _dark_mix(this, cards, observations, nights, DarkNights.most(view), true)
+	var top: Dictionary = next.duplicate(false)
+	top.erase("list_mix")
+	top["dark_mix"] = {"night": -1, "hanged": [], "heirs": 0, "share": share, "tellers": [], "next": next, "alt": alt,
+		"key": SolverBackend.cache_key(["type", share, _mix_key(next), _mix_key(alt), alt.get("profiles", []), alt.get("contests", [])])}
+	return [top]
+
+const DarkNights = preload("res://workshop/dark_nights.gd")
+
+## The movement factor, weighed over each night after a hanging being an ordinary one or one nobody could be seen on
+## (the Vindictus; Michael, Dec 24: DarkNights). Which it was turns on the world: the kernel (LiveActivityKernel.ScoreDark)
+## reads "next" where the hanged soul was no Minion and "alt" where they were. `left`: how many more nights can have been
+## dark in one world, so the branches stop there.
+static func _dark_mix(view: Dictionary, cards: Array, observations: Array, nights: Array, left: int, use_core_cache: bool = false) -> Dictionary:
+	if nights.is_empty() or left <= 0:
+		var mixed: Array = _mixed_lists(view, cards)
+		var all_lists: Array = _spare_counts(view, cards, mixed) + mixed
+		if all_lists.is_empty() and not use_core_cache:
+			return _factors_core(view, cards, observations)[0]
+		var mix_ctx: Dictionary = _build_mix_ctx(view, cards)
+		return _list_mix(view, cards, observations, all_lists, {}, mix_ctx, mix_ctx.core_sigs, mix_ctx.lg_sigs)
+	var it: Dictionary = nights[0]
+	var next: Dictionary = _dark_mix(view, cards, observations, nights.slice(1), left, true)
+	var in_dark: Array = DarkNights.dark(cards, int(it.night))
+	var alt: Dictionary = _dark_mix(view, in_dark, observations, nights.slice(1), left - 1, true)
+	var ids: Array = view.people.map(func(p): return p.id)
+	var curse: Dictionary = view.get("chronology", {}).get("curse", {})
+	# Who told of seeing someone, and how often they'd say so on a dark night: a good teller only by mistake
+	# (DarkNights.wrong), an evil one as often as on any night.
+	var tellers: Array = _dark_tellers(view, DarkNights.unseen(cards, int(it.night)), it, ids, curse)
+	# A hanged soul who was the Demon, a Scion rising after them, brings no dark: as likely as not where the script
+	# has a Scion and enough were alive, as the succession splits have it (ScoreTyped).
+	var minions: Array = view.get("script_minions", [])
+	var day: int = int(it.night)
+	var ticks: Dictionary = view.get("timeline", {}).get("death_ticks", {})
+	var before: int = view.people.filter(func(p): return int(ticks.get(p.id, 2147483647)) >= day * 4 + 2).size()
+	var heirs: int = 0
+	if (minions.is_empty() or "scion" in minions) and before >= 5:
+		for i in range(ids.size()):
+			if int(ticks.get(ids[i], 2147483647)) > day * 4 + 2:
+				heirs |= 1 << i
+	var top: Dictionary = next.duplicate(false)
+	top.erase("list_mix")
+	top["dark_mix"] = {"night": day, "hanged": it.hanged.map(func(h): return ids.find(str(h))).filter(func(i): return i >= 0), "heirs": heirs,
+		"share": 0.0, "tellers": tellers, "next": next, "alt": alt}
+	top.dark_mix["key"] = SolverBackend.cache_key([day, top.dark_mix.hanged, heirs, tellers, _mix_key(next), _mix_key(alt), alt.get("profiles", []), alt.get("contests", [])])
+	return top
+
+## Each teller of someone seen that night, as [person or -1, how often a good one says it in the dark, whether told under the
+## curse, how often an evil one does, who passed it on (packed_passers; 0 where it was heard from them)], against the night with their words left out. From what an outsider could know, as
+## the contests' balance is:
+##   - good: their gift broken or the word not quite theirs (DarkNights.wrong), and then as often as an honest teller would
+##     say it, their own being out included;
+##   - evil: as on an ordinary night, over each person it speaks of and any side they might be on, whoever was really out
+##     (review of #1411: priced as an honest teller's, a lie cleared the hanged soul nearly as well as the truth). So is one
+##     heard only second-hand where everyone who passed it on is evil, whoever its reader is: it's theirs (#1406).
+## Words are taken away one teller at a time, so that together they are said as often as all of them would be.
+static func _dark_tellers(view: Dictionary, cards: Array, it: Dictionary, ids: Array, curse: Dictionary) -> Array:
+	var by: Dictionary = {}
+	for c in it.seen:
+		var key: Array = [ids.find(str(c.get("relay_source", c.get("source", "")))), _told_cursed(curse, c), packed_passers(view, c)]
+		if not by.has(key):
+			by[key] = {"cards": [], "wrong": 1.0}
+		by[key].cards.append(str(c.get("id", "")))
+		by[key].wrong *= DarkNights.wrong(c)
+	var keys: Array = by.keys()
+	keys.sort()
+	var evil_n: float = float(view.get("evil_count", 1))
+	var n: int = ids.size()
+	var sides: Array = [maxf(0.0, 1.0 - evil_n / float(n)), maxf(0.0, evil_n - 1.0) / float(n), 1.0 / float(n)]
+	var out: Array = []
+	var gone: Array = []
+	var had: Array = _plain_profiles(view, _private_free(view, cards)) if not keys.is_empty() else []
+	for key in keys:
+		gone.append_array(by[key].cards)
+		var left: Array = _plain_profiles(view, _private_free(view, DarkNights.dark(cards, int(it.night), gone)))
+		var honest: float = 0.0
+		var made_up: float = 1.0
+		for i in range(n):
+			honest += log(maxf(had[i][0], 1e-30)) - log(maxf(left[i][0], 1e-30))
+			if i != int(key[0]):
+				made_up *= range(3).reduce(func(sum, a): return sum + sides[a] * (had[i][a] / left[i][a] if left[i][a] > 1e-30 else 1.0), 0.0)
+		out.append([key[0], by[key].wrong * exp(honest), key[1], made_up, key[2]])
+		had = left
+	return out
+
+## What the branches under a factor turn on, for its key: "" with none.
+static func _mix_key(factor: Dictionary) -> String:
+	return str(factor.get("list_mix", {}).get("key", "")) + str(factor.get("dark_mix", {}).get("key", ""))
 
 ## The Lamplighter counts past the mixing cap ("count_rest", CaseEval._list_broken, and any count
 ## meant for the mix that a list under a fallen omen pushed out of `mixed`: review of #1255), one entry
@@ -54,7 +298,8 @@ static func _spare_counts(view: Dictionary, cards: Array, mixed: Array) -> Array
 	for c in cards:
 		if not (c.get("count_rest", false) or (c.get("count_mix", false) and not str(c.get("id", "")) in kept)) or not ids.has(str(c.get("source", ""))):
 			continue
-		var k: String = "%s:%s" % [c.source, _told_cursed(curse, c)]   # a converted soul is evil only from then on
+		# A converted soul is evil only from then on; and one heard only from someone else may be theirs.
+		var k: String = "%s:%s:%s" % [c.source, _told_cursed(curse, c), packed_passers(view, c)]
 		if not by.has(k):
 			by[k] = c.duplicate()
 			by[k]["together"] = []
@@ -64,12 +309,12 @@ static func _spare_counts(view: Dictionary, cards: Array, mixed: Array) -> Array
 	keys.sort()
 	return keys.map(func(k): return by[k])
 
-static func _list_mix(view: Dictionary, cards: Array, observations: Array, lists: Array, log_memo: Dictionary = {}) -> Dictionary:
+static func _list_mix(view: Dictionary, cards: Array, observations: Array, lists: Array, log_memo: Dictionary = {}, mix_ctx: Dictionary = {}, core_sigs: PackedStringArray = PackedStringArray(), lg_sigs: PackedStringArray = PackedStringArray()) -> Dictionary:
 	if lists.is_empty():
-		return _factors_core(view, cards, observations)[0]
+		return _factors_core(view, cards, observations, str(mix_ctx.get("core_env_key", "")), core_sigs)[0]
 	var list: Dictionary = lists[0]
 	var rest: Array = lists.slice(1)
-	var sound: Dictionary = _list_mix(view, cards, observations, rest, log_memo)
+	var sound: Dictionary = _list_mix(view, cards, observations, rest, log_memo, mix_ctx, core_sigs, lg_sigs)
 	# Broken, the list says nothing about who walked, but the watcher still went out to
 	# watch that block (sim/world.gd walks it there whatever its gift): a duty-only copy
 	# keeps that (Codex on #273).
@@ -77,7 +322,8 @@ static func _list_mix(view: Dictionary, cards: Array, observations: Array, lists
 	var spare: bool = list.has("together")
 	var said: Array = list.get("together", [str(list.id)])
 	var rest_broken: Array = rest
-	if spare:
+	var passers: int = packed_passers(view, list)
+	if spare and passers == 0:
 		# This branch is only read where the teller is evil, and there its mixed counts say nothing
 		# either: drop them here too, rather than build tables for each. The scales multiply out the same.
 		var curse: Dictionary = view.get("chronology", {}).get("curse", {})
@@ -85,18 +331,36 @@ static func _list_mix(view: Dictionary, cards: Array, observations: Array, lists
 			return str(c.get("role", "")) == "lamplighter" and str(c.source) == str(list.source) and _told_cursed(curse, c) == _told_cursed(curse, list)
 		said = said + rest.filter(theirs).map(func(c): return str(c.id))
 		rest_broken = rest.filter(func(c): return not theirs.call(c))
-	var on_duty := func(c: Dictionary) -> Dictionary:
-		if not str(c.get("id", "")) in said:
-			return c
+	var said_set: Dictionary = {}
+	for sid in said:
+		said_set[str(sid)] = true
+	var use_ctx: bool = not mix_ctx.is_empty()
+	var broken_cards: Array = cards.duplicate()
+	var broken_core_sigs := PackedStringArray(core_sigs)
+	var broken_lg_sigs := PackedStringArray(lg_sigs)
+	var duty_sigs: Dictionary = mix_ctx.duty_sigs if use_ctx else {}
+	for i in range(cards.size()):
+		var c: Dictionary = cards[i]
+		if not said_set.has(str(c.get("id", ""))):
+			continue
 		var duty: Dictionary = c.duplicate(true)
 		duty["duty_only"] = true
-		for k in ["broken_chance", "count_mix", "count_rest"]:
-			duty.erase(k)
+		for dk in ["broken_chance", "count_mix", "count_rest"]:
+			duty.erase(dk)
 		# A broken count says nothing about who was out; the Lamplighter still walked its round.
 		duty["data"] = {} if is_count else {"block": c.get("data", {}).get("block", ""), "seen": []}
-		return duty
-	var broken_cards: Array = cards.map(on_duty)
-	var broken: Dictionary = _list_mix(view, broken_cards, observations, rest_broken, log_memo)
+		broken_cards[i] = duty
+		if use_ctx:
+			var dkey: String = "%d:%s" % [i, "c" if is_count else "l"]
+			var dsig: String
+			if duty_sigs.has(dkey):
+				dsig = str(duty_sigs[dkey])
+			else:
+				dsig = SolverBackend.cache_key(_strip_mix_card(duty, false))
+				duty_sigs[dkey] = dsig
+			broken_core_sigs[i] = dsig
+			broken_lg_sigs[i] = dsig
+	var broken: Dictionary = _list_mix(view, broken_cards, observations, rest_broken, log_memo, mix_ctx, broken_core_sigs, broken_lg_sigs)
 	var b: float = clampf(float(list.get("broken_chance", 0.0)), 0.0, 1.0)
 	# The kernel scores the broken branch on the sound branch's scale (it divides by the sound
 	# branch's good profiles in every component; LiveActivityKernel.SetListNorm, Codex on #273).
@@ -106,18 +370,26 @@ static func _list_mix(view: Dictionary, cards: Array, observations: Array, lists
 	# Nor a card the listener's own knowledge proves false: a sighting of the listener out on a
 	# night it knows it spent at home can't make a count look honest (#506, seed 100100: Lian's
 	# false sighting of Constance supplied one of his count's "others", so his lie spoke for him).
-	var own: Dictionary = view.get("own_home", {})
-	var me_id: String = str(own.get("self", ""))
-	var home_nights: Dictionary = own.get("nights", {})
-	var out_nights: Dictionary = own.get("out_nights", {})
-	var known_false := func(x: Dictionary) -> bool:
-		if me_id == "" or str(x.get("kind", "")) != "sighting" or x.get("quoted", false) or not me_id in x.get("subjects", [x.get("subject", "")]):
-			return false
-		var nk: String = str(int(x.get("night", -1)))
-		# Home that night, or out on other blocks than the one it puts me on (gap 2).
-		return home_nights.has(nk) or (out_nights.has(nk) and str(x.get("block", "")) not in out_nights[nk])
-	var private_free: Callable = func(cs: Array) -> Array: return cs.filter(func(x): return not x.get("known_self", false) and not known_false.call(x))
-	var log_scale: float = _log_good_of_memo(view, private_free.call(cards), log_memo) - _log_good_of_memo(view, private_free.call(broken_cards), log_memo)
+	var log_scale: float
+	if use_ctx:
+		var priv_mask: PackedByteArray = mix_ctx.priv_mask
+		var lg_env_key: String = str(mix_ctx.lg_env_key)
+		var priv_sound: Array = []
+		var priv_sound_sigs := PackedStringArray()
+		var priv_broken: Array = []
+		var priv_broken_sigs := PackedStringArray()
+		for i in range(cards.size()):
+			if priv_mask[i] != 0:
+				continue
+			priv_sound.append(cards[i])
+			if lg_sigs[i] != "":
+				priv_sound_sigs.append(lg_sigs[i])
+			priv_broken.append(broken_cards[i])
+			if broken_lg_sigs[i] != "":
+				priv_broken_sigs.append(broken_lg_sigs[i])
+		log_scale = _log_good_of_memo(view, priv_sound, log_memo, lg_env_key, priv_sound_sigs) - _log_good_of_memo(view, priv_broken, log_memo, lg_env_key, priv_broken_sigs)
+	else:
+		log_scale = _log_good_of_memo(view, _private_free(view, cards), log_memo) - _log_good_of_memo(view, _private_free(view, broken_cards), log_memo)
 	# A count that no route mask of the other movement evidence fits makes the sound branch
 	# impossible (Lantern, Nov 19): it scores 0, so the count tells against its teller by fit.
 	# Only evidence that can't be a lie decides it (Lantern on #346): the count itself, the
@@ -131,9 +403,23 @@ static func _list_mix(view: Dictionary, cards: Array, observations: Array, lists
 	# spare counts: they're several nights' at once, and a good teller's stand in full.
 	var omen: int = 0 if spare else preload("res://workshop/role_constraints.gd").omen_mask(view.people.map(func(p): return p.id), list)
 	top["list_mix"] = {"watcher": view.people.map(func(p): return p.id).find(str(list.source)), "broken": b, "scale": exp(log_scale), "cursed": _told_cursed(view.get("chronology", {}).get("curse", {}), list), "next": sound, "alt": broken,
-		"count": is_count, "sound_zero": sound_zero, "omen": omen,
-		"key": "%s:%s:%s:%s:%s:%s:%s|%s|%s" % [",".join(PackedStringArray(said)), b, log_scale, _told_cursed(view.get("chronology", {}).get("curse", {}), list), is_count, sound_zero, omen, sound.get("list_mix", {}).get("key", ""), broken.get("list_mix", {}).get("key", "")]}
+		"count": is_count, "sound_zero": sound_zero, "omen": omen, "passers": passers,
+		"key": ("" if passers == 0 else "by%d:" % passers) + "%s:%s:%s:%s:%s:%s:%s|%s|%s" % [",".join(PackedStringArray(said)), b, log_scale, _told_cursed(view.get("chronology", {}).get("curse", {}), list), is_count, sound_zero, omen, sound.get("list_mix", {}).get("key", ""), broken.get("list_mix", {}).get("key", "")]}
 	return top
+
+## `cards` as an outsider could know them: without the listener's own nights, nor a sighting it knows is false of itself.
+static func _private_free(view: Dictionary, cards: Array) -> Array:
+	var own: Dictionary = view.get("own_home", {})
+	var me_id: String = str(own.get("self", ""))
+	var home_nights: Dictionary = own.get("nights", {})
+	var out_nights: Dictionary = own.get("out_nights", {})
+	var known_false := func(x: Dictionary) -> bool:
+		if me_id == "" or str(x.get("kind", "")) != "sighting" or x.get("quoted", false) or not me_id in x.get("subjects", [x.get("subject", "")]):
+			return false
+		var nk: String = str(int(x.get("night", -1)))
+		# Home that night, or out on other blocks than the one it puts me on (gap 2).
+		return home_nights.has(nk) or (out_nights.has(nk) and str(x.get("block", "")) not in out_nights[nk])
+	return cards.filter(func(x): return not x.get("known_self", false) and not known_false.call(x))
 
 ## Whether `cards` (holding the count itself) rule out a Lamplighter count's sound branch for the
 ## listener `me`: no route of the evidence that can't be a lie fits it (certain_for_count), or a
@@ -195,17 +481,55 @@ static func own_glimpse_of_other(c: Dictionary, night_key: String, me: String, t
 		return false
 	return c.get("subjects", [c.get("subject", "")]).any(func(p): return str(p) != "" and str(p) != src and str(p) != teller)
 
-static func _log_good_of_memo(view: Dictionary, cards: Array, memo: Dictionary) -> float:
+static func _log_good_of_memo(view: Dictionary, cards: Array, memo: Dictionary, lg_env_key: String = "", lg_sigs: PackedStringArray = PackedStringArray()) -> float:
 	var key: String = "|".join(PackedStringArray(cards.map(func(c): return str(c.get("id", "")) + (":d" if bool(c.get("duty_only", false)) else ""))))
 	if memo.has(key):
 		return float(memo[key])
-	var v: float = _log_good_of(view, cards)
+	var v: float = _log_good_of(view, cards, lg_env_key, lg_sigs)
 	memo[key] = v
 	return v
 
+## Copy of `c` without `_list_mix`-only keys (keeping Monitor mix fields when requested),
+## so sibling branches and calls whose Night Watch/Lamplighter `broken_chance` changed share
+## `_log_good_cache` and `_core_cache` entries while keeping every card in exact order (#1175).
+static func _strip_mix_card(c: Dictionary, keep_monitor_mix: bool) -> Dictionary:
+	if keep_monitor_mix and str(c.get("role", "")) == "monitor":
+		return c
+	if not (c.has("broken_chance") or c.has("count_mix") or c.has("count_rest") or c.has("omen_claimants")):
+		return c
+	var d: Dictionary = c.duplicate(false)
+	d.erase("broken_chance")
+	d.erase("count_mix")
+	d.erase("count_rest")
+	d.erase("omen_claimants")
+	return d
+
 ## Sum of log good profiles of a card list's plain profiles (no contests or guards: they don't
 ## touch the good column), with the outings it forces.
-static func _log_good_of(view: Dictionary, cards: Array) -> float:
+static func _log_good_of(view: Dictionary, cards: Array, lg_env_key: String = "", lg_sigs: PackedStringArray = PackedStringArray()) -> float:
+	var lg_key: String
+	if lg_env_key != "":
+		lg_key = lg_env_key + "|" + _join_nonempty(lg_sigs)
+	else:
+		var ids: Array = view.people.map(func(p): return p.id)
+		var env: Dictionary = _pack_view_env(view, ids)
+		var curse: Dictionary = view.get("chronology", {}).get("curse", {})
+		lg_key = SolverBackend.cache_key([
+			ids, env, curse, changeling_share(view) > 0.0, summon_reach(view),
+			cards.map(func(c): return _strip_mix_card(c, false)),
+		])
+	if _log_good_cache.has(lg_key):
+		var lg_hit: float = float(_log_good_cache[lg_key])
+		SolverBackend.lru_touch(_log_good_cache, lg_key, lg_hit)
+		return lg_hit
+	var out: float = _plain_profiles(view, cards).reduce(func(sum, p): return sum + log(maxf(p[0], 1e-30)), 0.0)
+	if _log_good_cache.size() >= 4096:
+		SolverBackend.evict_half(_log_good_cache)
+	_log_good_cache[lg_key] = out
+	return out
+
+## Each person's plain profiles from a card list, [good, minion, demon], with the outings it forces.
+static func _plain_profiles(view: Dictionary, cards: Array) -> Array:
 	var checked: Array = cards.duplicate()
 	var movement: Dictionary = _routes_dispatch(view, cards, {}, {}, false)
 	for night in movement.nights:
@@ -213,16 +537,23 @@ static func _log_good_of(view: Dictionary, cards: Array) -> float:
 			checked.append({"id": "inferred-out:%s:%s" % [person, night], "kind": "sighting", "source": "evidence", "subject": person, "subjects": [person], "block": "", "night": int(night)})
 	var ids: Array = view.people.map(func(p): return p.id)
 	var env: Dictionary = _pack_view_env(view, ids)
-	var packed: Dictionary = _pack_activity_cards(ids, env.homes, checked, {}, {}, view.get("chronology", {}).get("curse", {}), env.get("summon", []), env.get("face", {}))
+	var curse: Dictionary = view.get("chronology", {}).get("curse", {})
+	var packed: Dictionary = _pack_activity_cards(ids, env.homes, checked, {}, {}, curse, env.get("summon", []), env.get("face", {}))
 	var raw: PackedFloat64Array = SolverBackend._bridge().LiveAllProfiles(env.has_curse, env.homes, env.deaths, env.demon_events, env.has_curse, env.curse_from, env.curse_until,
 		packed.ints, packed.doubles)
 	var stride: int = 4 if env.has_curse else 3
-	var out: float = 0.0
-	for i in range(ids.size()):
-		out += log(maxf(raw[i * stride], 1e-30))
-	return out
+	return range(ids.size()).map(func(i): return [raw[i * stride], raw[i * stride + 1], raw[i * stride + 2]])
 
-static func _factors_core(view: Dictionary, cards: Array, observations: Array) -> Array:
+static func _factors_core(view: Dictionary, cards: Array, observations: Array, core_env_key: String = "", core_sigs: PackedStringArray = PackedStringArray()) -> Array:
+	var core_key: String = ""
+	if core_env_key != "":
+		core_key = core_env_key + "|" + _join_nonempty(core_sigs)
+		if _core_cache.has(core_key):
+			var c_hit: Dictionary = _core_cache[core_key]
+			SolverBackend.lru_touch(_core_cache, core_key, c_hit)
+			var out_hit: Dictionary = c_hit.duplicate(false)
+			out_hit["cards"] = observations.map(func(c): return c.id)
+			return [out_hit]
 	var checked: Array = cards.duplicate()
 	var movement: Dictionary = _routes_dispatch(view, cards, {}, {}, false)
 	for night in movement.nights:
@@ -292,8 +623,126 @@ static func _factors_core(view: Dictionary, cards: Array, observations: Array) -
 		result[0]["hex_kills"] = hex_kills(view, cards, ids) if hex_factor_enabled else []
 		result[0]["hex_floor"] = Tuning.Workshop.HEX_UNKNOWN_FLOOR
 		result[0]["hex_successions"] = hex_successions(view, ids, result[0]["hex_kills"])
+	if Maniac.possible(view):
+		result[0]["maniac"] = _maniac_factor(view, ids, env, cards, checked, packed_checked, shared_fm, guards.get("items", []), profiles, contests, stride)
+	if core_key != "":
+		if _core_cache.size() >= 2048:
+			SolverBackend.evict_half(_core_cache)
+		_core_cache[core_key] = result[0].duplicate(false)
 	return result
 
+
+const Maniac = preload("res://workshop/maniac.gd")
+
+## The same evidence with a Minion doing the killing in the Demon's place (docs/design/maniac_judge.md; Michael, Dec 24):
+## for each Minion it could be, the Demon home until their hanging, and hunting after. Each set of nights at home is a
+## factor of its own, whose "demon" column the kernel reads for whoever kept home then (LiveActivityKernel.HunterScore).
+static func _maniac_factor(view: Dictionary, ids: Array, env: Dictionary, cards: Array, checked: Array, packed: Dictionary, shared_fm: Dictionary,
+		guard_items: Array, profiles: Array, contests: Array, stride: int) -> Dictionary:
+	var n: int = ids.size()
+	var curse: Dictionary = view.get("chronology", {}).get("curse", {})
+	var hanged: Dictionary = Maniac.hangings(view)
+	var spoken: int = 0   # nights any card is about: only on those does it matter who kept home
+	for c in checked:
+		var ng: int = int(c.get("night", -1))
+		if ng > 0 and ng < 31 or (ng == 0 and is_delayed_demon(view)):   # a Breathstealer hunts from the first night, unless a Maniac will
+			spoken |= 1 << ng
+	var bells: Array = Maniac.bells(cards)
+	var ends: Array = ids.map(func(id): return int(hanged.get(str(id), Maniac.NEVER)))
+	var variants: Array = []
+	var by_nights: Dictionary = {}
+	var at_home := func(nights: int) -> int:
+		if nights == 0:
+			return -1
+		if not by_nights.has(nights):
+			by_nights[nights] = variants.size()
+			variants.append(_home_variant(view, ids, env, cards, checked, packed, shared_fm, guard_items, profiles, contests, stride, nights))
+		return int(by_nights[nights])
+	var hunter: Array = []
+	var home: Array = []
+	for b in range(bells.size() + 1):
+		var rung: int = 0 if b == 0 else spoken & (1 << mini(int(bells[b - 1].data.get("night", bells[b - 1].get("night", -1))), 31))
+		hunter.append(at_home.call(rung | (spoken & 1)))   # the Maniac keeps home on the first night
+		# A Hexer never walks to a door, so there's no night to take from it.
+		home.append(range(n).map(func(i): return -1 if day_demon_share(view) >= 1.0 else at_home.call(spoken & ~rung & ((1 << mini(ends[i], 31)) - 1))))
+	var reads: Array = []
+	for c in Maniac.readings(cards):
+		var is_role: bool = str(c.role) == "gravedigger"
+		var night: int = int(c.get("night", -1))
+		var mask: int = 0
+		if is_role:
+			var who: int = ids.find(str(c.data.get("executed", "")))
+			mask = 1 << who if who >= 0 else 0
+		else:
+			for i in range(n):
+				if str(view.people[i].get("home", "")) == str(c.data.get("block", "")):
+					mask |= 1 << i
+		reads.append(_maniac_teller(view, ids, curse, c).merged({"is_role": is_role, "night": night, "mask": mask, "can_hunt": Maniac.can_hunt(view, ids, night), "names": is_role and str(c.data.get("role", "")) == "maniac",
+			"broken": clampf(maxf(float(c.get("broken_chance", 0.0)), float(c.get("report_error", Tuning.Workshop.NIGHTWATCH_REPORT_ERROR))), 0.0, 1.0)}))
+	var by: Dictionary = Maniac.hunted(view)
+	return {"hunted": [int(by.maniac), int(by.demon)], "misfit": Maniac.MISFIT, "kinds": Maniac.kinds(view), "barred": Maniac.barred(view, ids), "ends": ends, "variants": variants, "hunter": hunter, "home": home,
+		"bells": bells.map(func(c): return _maniac_teller(view, ids, curse, c).merged({"night": int(c.data.get("night", c.get("night", -1))), "broken": clampf(float(c.get("report_error", 0.0)), 0.0, 1.0)})),
+		"scenes": _collect_scene_specs(view, ids, checked).map(func(sp): return {"night": int(sp.night), "w3": sp.get("w3", [])}),
+		"readings": reads, "extra_trace": Tuning.Setup.EXTRA_TRACE_CHANCE}
+
+## Who told a reading: its reader, and the Medium who relayed it from the dead (-1: nobody), who may have made it up.
+static func _maniac_teller(view: Dictionary, ids: Array, curse: Dictionary, c: Dictionary) -> Dictionary:
+	var relayed: bool = c.has("relay_source")
+	return {"source": ids.find(str(c.get("source", ""))), "relay": ids.find(str(c.relay_source)) if relayed else -1, "cursed": _told_cursed(curse, c),
+		"passers": packed_passers(view, c), "omen": preload("res://workshop/role_constraints.gd").omen_mask(ids, c)}
+
+## The movement evidence with whoever does the killing at home on `nights` (bits).
+static func _home_variant(view: Dictionary, ids: Array, env: Dictionary, cards: Array, checked: Array, packed: Dictionary, shared_fm: Dictionary,
+		guard_items: Array, profiles: Array, contests: Array, stride: int, nights: int) -> Dictionary:
+	var out_env: Dictionary = env.duplicate(false)
+	out_env["demon_events"] = Maniac.home_events(env.demon_events, nights)
+	var has_contests: bool = not contests.is_empty()
+	var has_guards: bool = not guard_items.is_empty()
+	var hv_key: String = ""
+	if has_contests:
+		var curse: Dictionary = view.get("chronology", {}).get("curse", {})
+		var forced_out_ids: Array = checked.slice(cards.size()).map(func(x): return str(x.get("id", "")))
+		hv_key = SolverBackend.cache_key([
+			out_env, packed.ints, packed.doubles, stride, ids, profiles, true, has_guards, guard_items,
+			curse, int(view.get("evil_count", 1)), view.get("own_home", {}),
+			changeling_share(view) > 0.0, summon_reach(view), forced_out_ids,
+			_contest_cards_sig(cards), true
+		])
+	else:
+		hv_key = SolverBackend.cache_key([
+			out_env, packed.ints, packed.doubles, stride, ids, profiles, false, has_guards, guard_items
+		])
+	if _home_variant_cache.has(hv_key):
+		var hv_hit: Dictionary = _home_variant_cache[hv_key]
+		SolverBackend.lru_touch(_home_variant_cache, hv_key, hv_hit)
+		return hv_hit
+	var raw: PackedFloat64Array = SolverBackend._bridge().LiveAllProfiles(env.has_curse, env.homes, env.deaths, out_env.demon_events, env.has_curse, env.curse_from, env.curse_until,
+		packed.ints, packed.doubles)
+	var profs: Array = []
+	for i in range(ids.size()):
+		var p: Dictionary = profiles[i].duplicate(false)
+		p["demon"] = raw[i * stride + 2]
+		profs.append(p)
+	# A guard on a door only tells of whoever went out that night.
+	# HunterScore passes the base factor's contests as balance (C/ConvC), so a variant's own
+	# balance is never read; skip_balance avoids building outsider queries while keeping
+	# every contest's sighters list, order, and C/ConvC array lengths identical (Lantern).
+	var out: Dictionary = {"origin": "movement_model", "profiles": profs, "_handle_key": hv_key}
+	if has_contests:
+		var v_contests: Array = _sighting_contests(view, ids, out_env, cards, checked, profs, guard_items, packed, shared_fm, true)
+		assert(v_contests.size() == contests.size())
+		for ci in range(contests.size()):
+			assert(int(v_contests[ci].person) == int(contests[ci].person) and v_contests[ci].sighters == contests[ci].sighters)
+		out["contests"] = v_contests
+		out["contest_truth"] = Tuning.Workshop.EVIL_SIGHTER_TRUTH
+	if has_guards:
+		out["guards"] = {"items": guard_items, "alt": _guard_alt(guard_items, out_env, packed, env.has_curse, stride),
+			"curse": {"on": env.has_curse, "from": env.curse_from, "until": env.curse_until}}
+	assert(out.profiles.size() == ids.size())
+	if _home_variant_cache.size() >= HOME_VARIANT_CACHE_CAP:
+		SolverBackend.evict_half(_home_variant_cache)
+	_home_variant_cache[hv_key] = out
+	return out
 
 ## Diagnostics: turn the quiet-night Warden guards off (_quiet_guards; tests and tools only).
 static var quiet_guards_enabled: bool = true
@@ -391,40 +840,45 @@ static func _guard_alt(items: Array, env: Dictionary, packed: Dictionary, includ
 ## honest sightings' prior-weighted mean likelihood ratio, so an invented sighting is as
 ## likely as an honest one on average and the priors decide. Without this, a sighting
 ## against a person's own home alibi convicted the alibi-giver alone (Tally, Nov 11: evil's
+static func _contest_cards_sig(cards: Array) -> Array:
+	var contest_cards: Array = []
+	var seen_meta: Dictionary = {}
+	for c in cards:
+		var ck: String = str(c.get("kind", ""))
+		if ck in ["sighting", "alibi", "coverage", "secret_claim", "trace", "own_face"] or is_night_refusal(c) or c.has("relay_source") or bool(c.get("known_self", false)) \
+				or (ck in ["report", "claim"] and _move_role_code(str(c.get("role", ""))) != 6):
+			contest_cards.append(c)
+		elif ck in ["report", "claim"]:
+			# Non-movement role claims can be compacted out of packed_checked behind an earlier
+			# relayed report, then re-exposed when alt_of strips that relayer's report (Codex on #1287).
+			var tok: Array = ["r", str(c.get("source", "")), str(c.get("role", "")), bool(c.get("quoted", false)), bool(c.get("testimony_only", false)), c.has("hearing_weight"), float(c.get("hearing_weight", 1.0))]
+			var tk: String = SolverBackend.cache_key(tok)
+			if not seen_meta.has(tk):
+				seen_meta[tk] = true
+				contest_cards.append(tok)
+		elif c.has("hearing_weight"):
+			var hw_tok: Array = ["hw", str(c.get("source", ""))]
+			var hwk: String = SolverBackend.cache_key(hw_tok)
+			if not seen_meta.has(hwk):
+				seen_meta[hwk] = true
+				contest_cards.append(hw_tok)
+	return contest_cards
+
+
 ## fake sightings of good stay-at-homes). At most SIGHTER_CONTEST_MAX sighters a person,
 ## the most-cited first, and one watcher whose list leaves the person out. The Scion's split branches keep their usual profiles.
-static func _sighting_contests(view: Dictionary, ids: Array, env: Dictionary, cards: Array, checked: Array, profiles: Array, guard_items: Array = [], packed_checked: Dictionary = {}, shared_fm: Dictionary = {}) -> Array:
+static func _sighting_contests(view: Dictionary, ids: Array, env: Dictionary, cards: Array, checked: Array, profiles: Array, guard_items: Array = [], packed_checked: Dictionary = {}, shared_fm: Dictionary = {}, skip_balance: bool = false) -> Array:
 	var n: int = ids.size()
 	var curse: Dictionary = view.get("chronology", {}).get("curse", {})
 	var cr_key: String = ""
 	if not packed_checked.is_empty():
-		var contest_cards: Array = []
-		var seen_meta: Dictionary = {}
-		for c in cards:
-			var ck: String = str(c.get("kind", ""))
-			if ck in ["sighting", "alibi", "coverage", "secret_claim", "trace", "own_face"] or is_night_refusal(c) or c.has("relay_source") or bool(c.get("known_self", false)) \
-					or (ck in ["report", "claim"] and _move_role_code(str(c.get("role", ""))) != 6):
-				contest_cards.append(c)
-			elif ck in ["report", "claim"]:
-				# Non-movement role claims can be compacted out of packed_checked behind an earlier
-				# relayed report, then re-exposed when alt_of strips that relayer's report (Codex on #1287).
-				var tok: Array = ["r", str(c.get("source", "")), str(c.get("role", "")), bool(c.get("quoted", false)), bool(c.get("testimony_only", false)), c.has("hearing_weight"), float(c.get("hearing_weight", 1.0))]
-				var tk: String = SolverBackend.cache_key(tok)
-				if not seen_meta.has(tk):
-					seen_meta[tk] = true
-					contest_cards.append(tok)
-			elif c.has("hearing_weight"):
-				var hw_tok: Array = ["hw", str(c.get("source", ""))]
-				var hwk: String = SolverBackend.cache_key(hw_tok)
-				if not seen_meta.has(hwk):
-					seen_meta[hwk] = true
-					contest_cards.append(hw_tok)
+		var contest_cards: Array = _contest_cards_sig(cards)
 		var forced_out_ids: Array = checked.slice(cards.size()).map(func(x): return str(x.get("id", "")))
 		cr_key = SolverBackend.cache_key([
 			ids, env, curse, int(view.get("evil_count", 1)), view.get("own_home", {}),
 			changeling_share(view) > 0.0, summon_reach(view),
 			forced_out_ids,
-			profiles, guard_items, contest_cards
+			profiles, guard_items, contest_cards, skip_balance
 		])
 		if _contests_result_cache.has(cr_key):
 			var cr_hit: Array = _contests_result_cache[cr_key]
@@ -433,6 +887,7 @@ static func _sighting_contests(view: Dictionary, ids: Array, env: Dictionary, ca
 	var by_person: Dictionary = {}   # person idx -> {sighter idx: count}
 	var silent: Dictionary = {}   # person idx -> {watcher idx: count}, whose lists leave them out
 	var cursed_by: Dictionary = {}   # "person:sighter" -> they told some of these while converted
+	var passed_on: Dictionary = {}   # person idx -> {who passed on something said of them, as a mask: count}
 	for c in checked:
 		if c.get("quoted", false):
 			continue
@@ -451,6 +906,10 @@ static func _sighting_contests(view: Dictionary, ids: Array, env: Dictionary, ca
 			tellers.append(si)
 		if tellers.is_empty():
 			continue
+		# A list or summons heard only second-hand may be the invention of whoever passed it on, so they're
+		# contested for it beside its reader (Michael, Dec 23; SharedLedger.passers), over what it says of
+		# themselves too: unlike a watcher's own list, theirs can clear them.
+		var passed: PackedInt32Array = passers_of(view, c)
 		var named: Array = []
 		if c.kind == "sighting":
 			named = c.get("subjects", [c.get("subject", "")])
@@ -482,6 +941,10 @@ static func _sighting_contests(view: Dictionary, ids: Array, env: Dictionary, ca
 						silent[x][ti] = int(silent[x].get(ti, 0)) + 1
 						if _told_cursed(curse, c):
 							cursed_by["%d:%d" % [x, ti]] = true
+					note_passers(passed_on, cursed_by, x, passed)
+		elif WatchReports.only_about(c) != "" and not c.get("duty_only", false):
+			# A Wakeman speaks of one person, seen there or not: an evil one can say either of anyone.
+			named = [WatchReports.only_about(c)]
 		elif c.kind == "report" and str(c.get("role", "")) == "confessor" and c.get("data") is Dictionary \
 				and bool(c.data.get("good", false)) and C.LOCATIONS.has(str(c.data.get("loc", ""))):
 			# A Confessor's word places the soul it names at the meeting block (the summons):
@@ -504,7 +967,9 @@ static func _sighting_contests(view: Dictionary, ids: Array, env: Dictionary, ca
 				by_person[pi][ti] = int(by_person[pi].get(ti, 0)) + 1
 				if _told_cursed(curse, c):
 					cursed_by["%d:%d" % [pi, ti]] = true
-	for x in silent:
+			if not pi in tellers:
+				note_passers(passed_on, cursed_by, pi, passed)
+	for x in silent.keys() + passed_on.keys():
 		if not by_person.has(x):
 			by_person[x] = {}
 	if by_person.is_empty():
@@ -521,21 +986,66 @@ static func _sighting_contests(view: Dictionary, ids: Array, env: Dictionary, ca
 	# out of it; otherwise knowing a sighting of itself is false would make an honest one
 	# impossible, and the invented one with it (Beadle, Nov 17: an evil Medium's
 	# invented relay of a home-staying listener counted almost nothing against them).
-	var private_ids: Array = cards.filter(func(x): return x.get("known_self", false)).map(func(x): return str(x.get("id", "")))
-	# So does what the listener saw for itself, where it disproves a teller's vouch: the liar didn't
-	# know they'd been watched. Counted in, it made the invented vouch as unlikely as an honest one,
-	# and 5 of 17 disproved vouches made their liar look more honest (Michael, Dec 22: fix it).
-	var disproved: Dictionary = _disproved_vouches(view, checked)
+	var private_ids: Array = []
+	var disproved: Dictionary = {}
+	if not skip_balance:
+		private_ids = cards.filter(func(x): return x.get("known_self", false)).map(func(x): return str(x.get("id", "")))
+		# So does what the listener saw for itself, where it disproves a teller's vouch: the liar didn't
+		# know they'd been watched. Counted in, it made the invented vouch as unlikely as an honest one,
+		# and 5 of 17 disproved vouches made their liar look more honest (Michael, Dec 22: fix it).
+		disproved = _disproved_vouches(view, checked)
+		# And what the person had said of their own night, where a teller then says they never left home: an evil one
+		# has heard the walk claimed, and picks this lie because of it. Counted in, the claim made the invented word as
+		# unlikely as an honest one, so one liar convicted a true walker and looked better for it (Michael, Dec 24:
+		# "Suspecting both seems ideal").
+		_answered_walks(checked, disproved)
 	# Own-face rules read own_faces/share_told/face_told/says_there (PR #1340); keep one copy
 	# of those rules in GDScript (Lantern on #1338).
 	var has_own_face: bool = float(env.get("face", {}).get("share", 0.0)) > 0.0 and cards.any(func(c): return str(c.get("kind", "")) == "own_face" and not bool(c.get("quoted", false)))
-	var batch_out: Array = _sighting_contests_slow(view, ids, env, cards, checked, curse, profiles, guard_items, by_person, silent, cursed_by, private_ids, disproved, has_curse, stride, bridge) if has_own_face \
-		else _sighting_contests_cs_batch(view, ids, env, cards, checked, curse, profiles, guard_items, by_person, silent, cursed_by, private_ids, disproved, has_curse, stride, bridge, packed_checked, shared_fm)
+	var batch_out: Array = _sighting_contests_slow(view, ids, env, cards, checked, curse, profiles, guard_items, by_person, silent, passed_on, cursed_by, private_ids, disproved, has_curse, stride, bridge, skip_balance) if has_own_face \
+		else _sighting_contests_cs_batch(view, ids, env, cards, checked, curse, profiles, guard_items, by_person, silent, passed_on, cursed_by, private_ids, disproved, has_curse, stride, bridge, packed_checked, shared_fm, skip_balance)
 	if cr_key != "":
 		if _contests_result_cache.size() >= 2048:
 			SolverBackend.evict_half(_contests_result_cache)
 		_contests_result_cache[cr_key] = batch_out
 	return batch_out
+
+
+## Who one person's evening is contested between: those who told most of them, a watcher whose list leaves them out, and
+## whoever passed such a word on. `counts` and `quiet` are {teller: how many}, `passed` {everyone who passed one on, as a
+## mask: how many}.
+static func contested_tellers(counts: Dictionary, quiet: Dictionary, passed: Dictionary) -> Array:
+	var sighters: Array = counts.keys()
+	sighters.sort_custom(func(a, b): return counts[a] > counts[b] or (counts[a] == counts[b] and a < b))
+	sighters = sighters.slice(0, Tuning.Workshop.SIGHTER_CONTEST_MAX)
+	# A watcher whose list leaves this person out gets a place of its own, so it never pushes out
+	# someone who told something of them: that liar's word would then stand (#1238).
+	var watchers: Array = quiet.keys().filter(func(t): return not t in sighters)
+	watchers.sort_custom(func(a, b): return quiet[a] > quiet[b] or (quiet[a] == quiet[b] and a < b))
+	sighters += watchers.slice(0, 1)
+	# Whoever passed a word on is beside its reader, never in their place: with the reader pushed out, a world where the
+	# reader was the liar took the word in full (Codex on #1406). A word is made up only where all its passers are evil, so
+	# they come in whole or not at all.
+	var sets: Array = passed.keys()
+	sets.sort_custom(func(a, b): return passed[a] > passed[b] or (passed[a] == passed[b] and a < b))
+	var room: int = Tuning.Workshop.SIGHTER_CONTEST_MAX
+	for who in sets:
+		var extra: Array = range(30).filter(func(t): return int(who) & (1 << t) and not t in sighters)
+		if extra.size() <= room:
+			sighters += extra
+			room -= extra.size()
+	return sighters
+
+## Notes that a word about person `x` was passed on by `passed` (passers_of), and which of them said it only under the curse.
+static func note_passers(into: Dictionary, cursed_by: Dictionary, x: int, passed: PackedInt32Array) -> void:
+	if passed[0] == 0:
+		return
+	if not into.has(x):
+		into[x] = {}
+	into[x][passed[0]] = int(into[x].get(passed[0], 0)) + 1
+	for t in range(30):
+		if passed[1] & (1 << t):
+			cursed_by["%d:%d" % [x, t]] = true
 
 
 ## GDScript fallback for sighting contests when an unquoted own_face claim is in play
@@ -551,12 +1061,14 @@ static func _sighting_contests_slow(
 	guard_items: Array,
 	by_person: Dictionary,
 	silent: Dictionary,
+	passed_on: Dictionary,
 	cursed_by: Dictionary,
 	private_ids: Array,
 	disproved: Dictionary,
 	has_curse: bool,
 	stride: int,
-	bridge
+	bridge,
+	skip_balance: bool = false
 ) -> Array:
 	var n: int = ids.size()
 	var alt_cache: Dictionary = {}   # [full sighters, cursed-only sighter] -> raw profiles
@@ -578,12 +1090,14 @@ static func _sighting_contests_slow(
 	var weights: Array = [maxf(0.0, 1.0 - evil_n / float(n)), maxf(0.0, evil_n - 1.0) / float(n), 1.0 / float(n)]
 	# The profile without `full`'s sightings and the ones `cursed` told while converted.
 	var alt_of: Callable = func(pi: int, full: Array, cursed: int) -> Dictionary:
-		var private: Array = private_ids.duplicate()
-		for t in full + ([cursed] if cursed >= 0 else []):
-			for id in disproved.get("%s:%s" % [ids[pi], ids[t]], []):
-				if not id in private:
-					private.append(id)
-		private.sort()
+		var private: Array = []
+		if not skip_balance:
+			private = private_ids.duplicate()
+			for t in full + ([cursed] if cursed >= 0 else []):
+				for id in disproved.get("%s:%s" % [ids[pi], ids[t]], []):
+					if not id in private:
+						private.append(id)
+			private.sort()
 		var key: String = str([full, cursed])
 		if not alt_cache.has(key):
 			var full_ids: Array = full.map(func(x): return ids[x])
@@ -591,7 +1105,9 @@ static func _sighting_contests_slow(
 			var minus: Array = cards.filter(func(c):
 				var src: String = str(c.get("source", ""))
 				var rel: String = str(c.get("relay_source", "~"))
-				var movement: bool = c.kind == "sighting" or (c.kind == "report" and str(c.get("role", "")) in ["nightwatch", "confessor"]) or _monitor_nobody(c)
+				var movement: bool = c.kind == "sighting" or (c.kind == "report" and str(c.get("role", "")) in ["nightwatch", "wakeman", "confessor"]) or _monitor_nobody(c)
+				if made_up_by(passers_of(view, c), full, cursed):
+					return false
 				if c.kind == "alibi" and c.has("relay_source") and not c.get("quoted", false):
 					return not (rel in full_ids or (rel == cursed_id and _told_cursed(curse, c)))
 				if c.kind == "alibi" and not c.get("quoted", false) and str(c.get("subject", "")) != src:
@@ -609,7 +1125,7 @@ static func _sighting_contests_slow(
 				guard_cache[key] = _guard_alt(guard_items, env, packed_minus, has_curse, stride)
 			minus_cache[key] = minus
 		var out_key: String = key + str(private)
-		if not private.is_empty() and not outsider_cache.has(out_key):
+		if not skip_balance and not private.is_empty() and not outsider_cache.has(out_key):
 			# Without what the listener saw, an outing only it forced goes too (review of #1252): left
 			# in, where no stolen face was possible, the glimpse came back as "someone was out".
 			var minus_out: Array = minus_cache[key].filter(func(x): return str(x.get("id", "")) not in private) if private.size() == private_ids.size() \
@@ -621,16 +1137,18 @@ static func _sighting_contests_slow(
 		var raw: PackedFloat64Array = alt_cache[key]
 		var b: int = pi * stride
 		var alt: Array = [raw[b], raw[b + 1], raw[b + 2], raw[b + 3] if has_curse else 0.0]
-		var with_c: Array = [float(profiles[pi].good), float(profiles[pi].minion), float(profiles[pi].demon)]
-		var alt_c: Array = alt
-		if not private.is_empty():
-			var raw_o: PackedFloat64Array = outsider_cache[out_key]
-			var out_w: PackedFloat64Array = outsider_profiles.call(private)
-			with_c = [out_w[b], out_w[b + 1], out_w[b + 2]]
-			alt_c = [raw_o[b], raw_o[b + 1], raw_o[b + 2]]
-		var c: float = 0.0
-		for a in range(3):
-			c += weights[a] * (with_c[a] / alt_c[a] if alt_c[a] > 1e-30 else 1.0)
+		var c: float = 1.0
+		if not skip_balance:
+			var with_c: Array = [float(profiles[pi].good), float(profiles[pi].minion), float(profiles[pi].demon)]
+			var alt_c: Array = alt
+			if not private.is_empty():
+				var raw_o: PackedFloat64Array = outsider_cache[out_key]
+				var out_w: PackedFloat64Array = outsider_profiles.call(private)
+				with_c = [out_w[b], out_w[b + 1], out_w[b + 2]]
+				alt_c = [raw_o[b], raw_o[b + 1], raw_o[b + 2]]
+			c = 0.0
+			for a in range(3):
+				c += weights[a] * (with_c[a] / alt_c[a] if alt_c[a] > 1e-30 else 1.0)
 		var out_sub: Dictionary = {"alt": alt, "c": c}
 		if guard_cache.has(key):
 			out_sub["guard_alt"] = guard_cache[key].map(func(col): return col[pi])
@@ -639,16 +1157,7 @@ static func _sighting_contests_slow(
 	var persons: Array = by_person.keys()
 	persons.sort()
 	for pi in persons:
-		var counts: Dictionary = by_person[pi]
-		var sighters: Array = counts.keys()
-		sighters.sort_custom(func(a, b): return counts[a] > counts[b] or (counts[a] == counts[b] and a < b))
-		sighters = sighters.slice(0, Tuning.Workshop.SIGHTER_CONTEST_MAX)
-		# A watcher whose list leaves this person out gets a place of its own, so it never pushes out
-		# someone who told something of them: that liar's word would then stand (#1238).
-		var quiet: Dictionary = silent.get(pi, {})
-		var watchers: Array = quiet.keys().filter(func(t): return not t in sighters)
-		watchers.sort_custom(func(a, b): return quiet[a] > quiet[b] or (quiet[a] == quiet[b] and a < b))
-		sighters += watchers.slice(0, 1)
+		var sighters: Array = contested_tellers(by_person[pi], silent.get(pi, {}), passed_on.get(pi, {}))
 		var k: int = sighters.size()
 		var subsets: Array = []
 		for m in range(1, 1 << k):
@@ -696,6 +1205,7 @@ static func _sighting_contests_cs_batch(
 	guard_items: Array,
 	by_person: Dictionary,
 	silent: Dictionary,
+	passed_on: Dictionary,
 	cursed_by: Dictionary,
 	private_ids: Array,
 	disproved: Dictionary,
@@ -703,7 +1213,8 @@ static func _sighting_contests_cs_batch(
 	stride: int,
 	bridge,
 	packed_checked: Dictionary = {},
-	shared_fm: Dictionary = {}
+	shared_fm: Dictionary = {},
+	skip_balance: bool = false
 ) -> Array:
 	var n: int = ids.size()
 	assert(n <= 30)
@@ -724,6 +1235,8 @@ static func _sighting_contests_cs_batch(
 	var card_cur_mask := PackedInt32Array()
 	card_rem_mask.resize(c_count)
 	card_cur_mask.resize(c_count)
+	var card_passers := PackedInt32Array()   # who passed it on, packed as RoleConstraints' card slot is
+	card_passers.resize(c_count)
 	var card_indices_by_id: Dictionary = {}
 	for ci in range(c_count):
 		var c: Dictionary = cards[ci]
@@ -750,7 +1263,7 @@ static func _sighting_contests_cs_batch(
 				if is_cursed:
 					cm |= 1 << si
 		else:
-			var movement: bool = ck == "sighting" or (ck == "report" and str(c.get("role", "")) in ["nightwatch", "confessor"]) or _monitor_nobody(c)
+			var movement: bool = ck == "sighting" or (ck == "report" and str(c.get("role", "")) in ["nightwatch", "wakeman", "confessor"]) or _monitor_nobody(c)
 			if movement:
 				if si >= 0:
 					rm |= 1 << si
@@ -762,6 +1275,8 @@ static func _sighting_contests_cs_batch(
 						cm |= 1 << ri
 		card_rem_mask[ci] = rm
 		card_cur_mask[ci] = cm
+		var passed: PackedInt32Array = passers_of(view, c)
+		card_passers[ci] = passed[0] | (passed[1] << 16)
 
 	var packed_base: Dictionary = packed_checked
 	if packed_base.is_empty():
@@ -815,6 +1330,8 @@ static func _sighting_contests_cs_batch(
 		for t in full:
 			full_mask |= 1 << int(t)
 		var a_idx: int = get_alt_idx.call(full_mask, cursed)
+		if skip_balance:
+			return [a_idx, -1, -1]
 		var p_set: Dictionary = base_priv_set.duplicate()
 		var p_id_s: String = str(ids[pi])
 		for t in full + ([cursed] if cursed >= 0 else []):
@@ -837,16 +1354,7 @@ static func _sighting_contests_cs_batch(
 		return [a_idx, o_alt_idx, o_with_idx]
 
 	for pi in persons:
-		var counts: Dictionary = by_person[pi]
-		var sighters: Array = counts.keys()
-		sighters.sort_custom(func(a, b): return counts[a] > counts[b] or (counts[a] == counts[b] and a < b))
-		sighters = sighters.slice(0, Tuning.Workshop.SIGHTER_CONTEST_MAX)
-		# A watcher whose list leaves this person out gets a place of its own, so it never pushes out
-		# someone who told something of them: that liar's word would then stand (#1238).
-		var quiet: Dictionary = silent.get(pi, {})
-		var watchers: Array = quiet.keys().filter(func(t): return not t in sighters)
-		watchers.sort_custom(func(a, b): return quiet[a] > quiet[b] or (quiet[a] == quiet[b] and a < b))
-		sighters += watchers.slice(0, 1)
+		var sighters: Array = contested_tellers(by_person[pi], silent.get(pi, {}), passed_on.get(pi, {}))
 		var k: int = sighters.size()
 		var sub_reqs: Array = []
 		for m in range(1, 1 << k):
@@ -890,7 +1398,7 @@ static func _sighting_contests_cs_batch(
 		face_share, face_ends, face_after_end, innocents_mask, face_idle, card_raw_err, card_meta,
 		c_count, summon_offset, int(packed_base.summon_count), int(packed_base.next_inc_tok),
 		packed_base.ints, packed_base.doubles,
-		card_rem_mask, card_cur_mask,
+		card_rem_mask, card_cur_mask, card_passers,
 		bool(g_pack.delayed_demon), g_pack.nights, g_pack.targets,
 		alt_queries, out_queries, out_priv_cards
 	)
@@ -908,16 +1416,18 @@ static func _sighting_contests_cs_batch(
 		var o_with_idx: int = int(r[2])
 		var ab: int = (a_idx * n + pi) * stride
 		var alt: Array = [flat[ab], flat[ab + 1], flat[ab + 2], flat[ab + 3] if has_curse else 0.0]
-		var with_c: Array = [float(profiles[pi].good), float(profiles[pi].minion), float(profiles[pi].demon)]
-		var alt_c: Array = alt
-		if o_alt_idx >= 0:
-			var ob_a: int = out_base + (o_alt_idx * n + pi) * stride
-			var ob_w: int = out_base + (o_with_idx * n + pi) * stride
-			with_c = [flat[ob_w], flat[ob_w + 1], flat[ob_w + 2]]
-			alt_c = [flat[ob_a], flat[ob_a + 1], flat[ob_a + 2]]
-		var c: float = 0.0
-		for ai in range(3):
-			c += weights[ai] * (with_c[ai] / alt_c[ai] if alt_c[ai] > 1e-30 else 1.0)
+		var c: float = 1.0
+		if not skip_balance:
+			var with_c: Array = [float(profiles[pi].good), float(profiles[pi].minion), float(profiles[pi].demon)]
+			var alt_c: Array = alt
+			if o_alt_idx >= 0:
+				var ob_a: int = out_base + (o_alt_idx * n + pi) * stride
+				var ob_w: int = out_base + (o_with_idx * n + pi) * stride
+				with_c = [flat[ob_w], flat[ob_w + 1], flat[ob_w + 2]]
+				alt_c = [flat[ob_a], flat[ob_a + 1], flat[ob_a + 2]]
+			c = 0.0
+			for ai in range(3):
+				c += weights[ai] * (with_c[ai] / alt_c[ai] if alt_c[ai] > 1e-30 else 1.0)
 		var out_sub: Dictionary = {"alt": alt, "c": c}
 		if g_subs > 0:
 			var ga: Array = []
@@ -948,6 +1458,31 @@ static func _sighting_contests_cs_batch(
 
 
 ## `cards` with the outings they force ("inferred-out" cards), in a new list.
+## Who passed on a Night Watch list, a Wakeman's reading, a Confessor's summons or a Monitor's quiet night heard only second-hand
+## (RoleConstraints.passed_masks), or [0, 0]: the readings a contest can take away.
+static func passers_of(view: Dictionary, c: Dictionary) -> PackedInt32Array:
+	if c.has("passed_by") and str(c.get("kind", "")) == "report" and (str(c.get("role", "")) in ["nightwatch", "wakeman", "confessor"] or _monitor_nobody(c)):
+		return preload("res://workshop/role_constraints.gd").passed_masks(view, c)
+	return PackedInt32Array([0, 0])
+
+## Everyone who passed `c` on, whatever it says, as the kernel takes them (RoleConstraintsKernel.PassersEvil); 0 where it was
+## heard from its reader. A list or count mixed whole, and a Monitor's table, say nothing where they're all evil.
+static func packed_passers(view: Dictionary, c: Dictionary) -> int:
+	if not c.has("passed_by"):
+		return 0
+	var by: PackedInt32Array = preload("res://workshop/role_constraints.gd").passed_masks(view, c)
+	return by[0] | (by[1] << 16)
+
+## Whether everyone who passed a reading on is among `full` (evil throughout) or is `cursed` and said it while
+## turned: then it's their invention, whoever its reader is.
+static func made_up_by(passed: PackedInt32Array, full: Array, cursed: int) -> bool:
+	if passed[0] == 0:
+		return false
+	var evil: int = 0
+	for t in full:
+		evil |= 1 << int(t)
+	return preload("res://workshop/role_constraints.gd").passers_evil({"evil": evil, "converted": cursed}, passed)
+
 static func _with_forced(view: Dictionary, cards: Array) -> Array:
 	var out: Array = cards.duplicate()
 	var mv: Dictionary = _routes_dispatch(view, cards, {}, {}, false)
@@ -983,13 +1518,58 @@ static func _disproved_vouches(view: Dictionary, cards: Array) -> Dictionary:
 			if str(c.get("kind", "")) == "sighting":
 				saw = c.get("subjects", [c.get("subject", "")])
 				where = str(c.get("block", ""))
-			elif str(c.get("kind", "")) == "report" and str(c.get("role", "")) == "nightwatch" and c.get("data") is Dictionary:
-				saw = c.data.get("seen", [])
+			elif WatchReports.is_watch(c):
+				saw = WatchReports.seen(c)
 				where = str(c.data.get("block", ""))
 			if who in saw and where != "" and where != str(home.get(who, "")):
 				var k: String = "%s:%s" % [who, teller]
 				out[k] = out.get(k, []) + [str(c.get("id", ""))]
 	return out
+
+
+## Whether `c` is one person's own word that another stayed in at night, which _answered_walks may take for an answer.
+static func _stayed_in(c: Dictionary) -> bool:
+	return str(c.get("kind", "")) == "alibi" and not c.get("quoted", false) and not c.get("known_self", false) and not c.has("relay_source") \
+		and str(c.get("subject", "")) not in ["", str(c.get("source", ""))]
+
+
+## When each card was told, for a cache key: [] unless someone says another stayed in, as only then does who spoke first
+## count (_answered_walks; review of #1442).
+static func told_when(cards: Array) -> Array:
+	return cards.map(func(c): return c.get("reported_at")) if cards.any(_stayed_in) else []
+
+
+## Adds to `into`, {"subject:teller": [card ids]}, what a person had said that puts them out at night, for each teller who
+## then says they stayed in on a night the person had told of a walk. Once that night's own account is told, everything they
+## had said of walking goes: that account, the claim of a gift that walks, and its other nights' accounts, which claim the same
+## gift. Said before the teller's word, or at the same meeting. Not a word a Medium passes on from the dead.
+static func _answered_walks(cards: Array, into: Dictionary) -> void:
+	for v in cards:
+		if not _stayed_in(v):
+			continue
+		var who: String = str(v.get("subject", ""))
+		var teller: String = str(v.get("source", ""))
+		var said: int = Chronology.tick(Chronology.statement_time(v))
+		var own: Array = cards.filter(func(c): return str(c.get("source", "")) == who and not c.get("quoted", false) and not c.has("relay_source") \
+			and Chronology.tick(Chronology.statement_time(c)) <= said and _own_walk(c, who))
+		if not own.any(func(c): return str(c.get("kind", "")) != "claim" and int(c.get("night", -1)) == int(v.get("night", -2))):
+			continue
+		var k: String = "%s:%s" % [who, teller]
+		for c in own:
+			var id: String = str(c.get("id", ""))
+			if not id in into.get(k, []):
+				into[k] = into.get(k, []) + [id]
+
+
+## Whether `c`, `who`'s own word, puts them out at night: a gift that walks, claimed or its night's account, or an outing they owned to.
+static func _own_walk(c: Dictionary, who: String) -> bool:
+	match str(c.get("kind", "")):
+		"claim", "report":
+			var role: String = str(c.get("role", ""))
+			return _move_role_code(role) != 6 and bool(C.ROLES.get(role, {}).get("night_walk", false))
+		"sighting":
+			return who in c.get("subjects", [c.get("subject", "")])
+	return false
 
 
 ## A Monitor's "no one walked by my house", which the movement model scores for everyone but
@@ -1169,6 +1749,38 @@ static func flush_pending_factor_clear() -> bool:
 	return true
 
 
+## Lightweight view of a factor for `_ensure_factor_handle`'s key: replaces nested
+## `_home_variant` contents with their precomputed `_handle_key` (Lantern) so the parent
+## Maniac handle key stays small while still covering every bell, reading, `broken` value,
+## end, barred, kind, hunted, misfit, scene, hunter, home, extra_trace, and non-maniac field.
+static func _factor_hkey_view(factor: Dictionary):
+	if factor.has("_handle_key"):
+		return factor._handle_key
+	if not factor.has("maniac") and not factor.has("list_mix") and not factor.has("dark_mix"):
+		return factor
+	var d: Dictionary = factor.duplicate(false)
+	if d.has("maniac"):
+		var mz: Dictionary = d.maniac.duplicate(false)
+		var vkeys: Array = []
+		vkeys.resize(mz.variants.size())
+		for vi in range(mz.variants.size()):
+			var v: Dictionary = mz.variants[vi]
+			vkeys[vi] = v._handle_key if v.has("_handle_key") else _factor_hkey_view(v)
+		mz["variants"] = vkeys
+		d["maniac"] = mz
+	if d.has("list_mix"):
+		var lm: Dictionary = d.list_mix.duplicate(false)
+		lm["next"] = _factor_hkey_view(lm.next)
+		lm["alt"] = _factor_hkey_view(lm.alt)
+		d["list_mix"] = lm
+	if d.has("dark_mix"):
+		var dm: Dictionary = d.dark_mix.duplicate(false)
+		dm["next"] = _factor_hkey_view(dm.next)
+		dm["alt"] = _factor_hkey_view(dm.alt)
+		d["dark_mix"] = dm
+	return d
+
+
 ## `norm`: the scale the kernel scores this factor on, when it is the broken branch of a
 ## mixed list or count, or sits under one (0: its own). AttachListMix's SetListNorm writes the
 ## sound branch's scale into the broken branch's compiled factor and everything under it, so
@@ -1190,19 +1802,19 @@ static func _ensure_factor_handle(factor: Dictionary, norm: int = 0, depth: int 
 		_mru_norm = 0
 		_factor_clear_pending = false
 		_mru_epoch = epoch
-	var day_share: float = float(factor.get("day_demon_share", 0.0))
-	var mix_key: String = str(factor.get("list_mix", {}).get("key", ""))
-	var fkey: int = hash([factor.get("profiles", []), factor.get("scene_tables", []), factor.get("monitor_tables", []), factor.get("scion_splits", []), factor.get("contests", []), factor.get("guards", {}), mix_key]) if day_share <= 0.0 \
-		else hash([factor.get("profiles", []), factor.get("scene_tables", []), factor.get("monitor_tables", []), factor.get("scion_splits", []), day_share, factor.get("hex_kills", []), factor.get("hex_successions", []), factor.get("contests", []), factor.get("guards", {}), mix_key])
-	# Its own scale: what a broken branch under it is normed to (unless an outer mix norms
-	# this one, whose scale then reaches everything under it: SetListNorm runs outermost last).
-	var own_scale: int = fkey
-	var hkey: String = SolverBackend.cache_key([factor, norm])
+	var hkey: String = SolverBackend.cache_key([_factor_hkey_view(factor), norm])
 	if _factor_handles.has(hkey):
 		_mru_factor = factor
 		_mru_handle = int(_factor_handles[hkey])
 		_mru_norm = norm
 		return _mru_handle
+	var day_share: float = float(factor.get("day_demon_share", 0.0))
+	var mix_key: String = _mix_key(factor)
+	var fkey: int = hash([factor.get("profiles", []), factor.get("scene_tables", []), factor.get("monitor_tables", []), factor.get("scion_splits", []), factor.get("contests", []), factor.get("guards", {}), mix_key]) if day_share <= 0.0 \
+		else hash([factor.get("profiles", []), factor.get("scene_tables", []), factor.get("monitor_tables", []), factor.get("scion_splits", []), day_share, factor.get("hex_kills", []), factor.get("hex_successions", []), factor.get("contests", []), factor.get("guards", {}), mix_key])
+	# Its own scale: what a broken branch under it is normed to (unless an outer mix norms
+	# this one, whose scale then reaches everything under it: SetListNorm runs outermost last).
+	var own_scale: int = fkey
 
 	var t0: int = Time.get_ticks_usec() if SolverBackend.profiling_enabled else 0
 	var profs: Array = factor.get("profiles", [])
@@ -1358,7 +1970,8 @@ static func _ensure_factor_handle(factor: Dictionary, norm: int = 0, depth: int 
 			m_ints.append(int(mt.demon_count))
 			m_ints.append(int(mt.get("declared_demon_count", mt.demon_count)))
 			m_ints.append(int(mt.omen_mask))
-			m_ints.append((1 if bool(mt.told_cursed) else 0) | (2 if bool(mt.night_cursed) else 0) | (4 if has_mc else 0) | (8 if bool(mt.get("demon_role_matches_actual", true)) else 0) | (16 if bool(mt.get("nobody", false)) else 0))
+			m_ints.append((32 if bool(mt.get("names_maniac", false)) else 0) | (1 if bool(mt.told_cursed) else 0) | (2 if bool(mt.night_cursed) else 0) | (4 if has_mc else 0) | (8 if bool(mt.get("demon_role_matches_actual", true)) else 0) | (16 if bool(mt.get("nobody", false)) else 0))
+			m_ints.append(int(mt.get("passers", 0)))
 			for cg in mt.claimed_good_idx:
 				m_ints.append(int(cg))
 			m_doubles.append(float(mt.broken_chance))
@@ -1376,6 +1989,32 @@ static func _ensure_factor_handle(factor: Dictionary, norm: int = 0, depth: int 
 		for sp in factor.get("scion_splits", []):
 			m_ints.append(int(sp.get("exec_day", 2147483647)))
 		bridge.LiveAttachMonitorTables(h, m_ints, m_doubles)
+	var mz: Dictionary = factor.get("maniac", {})
+	if not mz.is_empty():
+		var v_h: Array = mz.variants.map(func(v): return _ensure_factor_handle(v, 0, depth + 1))
+		var z_ints := PackedInt32Array([int(mz.kinds), int(mz.barred), mz.bells.size()])
+		var z_doubles := PackedFloat64Array([float(mz.extra_trace)])
+		for it in mz.bells:
+			z_ints.append_array(PackedInt32Array([int(it.night), int(it.source), int(it.relay), 1 if it.cursed else 0, int(it.passers), int(it.omen)]))
+			z_doubles.append(float(it.broken))
+		z_ints.append_array(PackedInt32Array(mz.ends))
+		for b in range(mz.hunter.size()):
+			z_ints.append(v_h[mz.hunter[b]] if int(mz.hunter[b]) >= 0 else -1)
+			for vi in mz.home[b]:
+				z_ints.append(v_h[vi] if int(vi) >= 0 else -1)
+		z_ints.append(mz.scenes.size())
+		for sc in mz.scenes:
+			z_ints.append(int(sc.night))
+			z_ints.append(0 if sc.w3.is_empty() else 1)
+			z_doubles.append_array(PackedFloat64Array(sc.w3))
+		z_ints.append(mz.readings.size())
+		for rd in mz.readings:
+			z_ints.append_array(PackedInt32Array([1 if rd.is_role else 0, int(rd.source), int(rd.relay), int(rd.passers), int(rd.omen), int(rd.night), int(rd.mask), int(rd.can_hunt),
+				(1 if rd.cursed else 0) | (2 if rd.names else 0)]))
+			z_doubles.append(float(rd.broken))
+		z_ints.append_array(PackedInt32Array(mz.hunted))
+		z_doubles.append(float(mz.misfit))
+		bridge.LiveAttachManiac(h, z_ints, z_doubles)
 	var mix: Dictionary = factor.get("list_mix", {})
 	if not mix.is_empty():
 		# The sound branch keeps this factor's scale; the broken branch takes the sound
@@ -1383,9 +2022,25 @@ static func _ensure_factor_handle(factor: Dictionary, norm: int = 0, depth: int 
 		var next_h: int = _ensure_factor_handle(mix.next, norm, depth + 1)
 		var alt_h: int = _ensure_factor_handle(mix.alt, norm if norm != 0 else own_scale, depth + 1)
 		if mix.get("count", false):
-			bridge.LiveAttachCountMix(h, int(mix.watcher), float(mix.broken), float(mix.get("scale", 1.0)), bool(mix.get("cursed", false)), next_h, alt_h, bool(mix.get("sound_zero", false)), int(mix.get("omen", 0)))
+			bridge.LiveAttachCountMix(h, int(mix.watcher), float(mix.broken), float(mix.get("scale", 1.0)), bool(mix.get("cursed", false)), next_h, alt_h, bool(mix.get("sound_zero", false)), int(mix.get("omen", 0)), int(mix.get("passers", 0)))
 		else:
-			bridge.LiveAttachListMix(h, int(mix.watcher), float(mix.broken), float(mix.get("scale", 1.0)), bool(mix.get("cursed", false)), next_h, alt_h, int(mix.get("omen", 0)))
+			bridge.LiveAttachListMix(h, int(mix.watcher), float(mix.broken), float(mix.get("scale", 1.0)), bool(mix.get("cursed", false)), next_h, alt_h, int(mix.get("omen", 0)), int(mix.get("passers", 0)))
+	var dark: Dictionary = factor.get("dark_mix", {})
+	if not dark.is_empty():
+		# Both branches on the ordinary night's scale, so an empty watch counts for the dark by as much as an
+		# ordinary night would have shown someone.
+		var d_next: int = _ensure_factor_handle(dark.next, norm, depth + 1)
+		var d_alt: int = _ensure_factor_handle(dark.alt, norm if norm != 0 else own_scale, depth + 1)
+		var d_ints := PackedInt32Array([int(dark.heirs), dark.hanged.size()])
+		d_ints.append_array(PackedInt32Array(dark.hanged))
+		var d_doubles := PackedFloat64Array([float(dark.share), Tuning.Setup.MARKED_CHECK_CHANCE])
+		for t in dark.tellers:
+			d_ints.append(int(t[0]))
+			d_ints.append(int(t[2]))
+			d_ints.append(int(t[4]))
+			d_doubles.append(float(t[1]))
+			d_doubles.append(float(t[3]))
+		bridge.LiveAttachDarkMix(h, d_next, d_alt, d_ints, d_doubles)
 	_factor_handles[hkey] = h
 	# Never clear C#'s movement/case arenas mid-compile: earlier factors or presence weights
 	# in the same compile loop would become stale (Bailiff on #1047). Defer to compile entry.
@@ -1808,6 +2463,7 @@ static func _collect_scene_specs(view: Dictionary, ids: Array, cards: Array) -> 
 			"two_cited": c_two,
 			"w1": cs.get("w1", []).duplicate(),
 			"w2": cs.get("w2", []).duplicate() if c_two else [],
+			"w3": cs.get("w3", []).duplicate() if c_two and cs.get("w3", []).size() == n and Maniac.possible(view) else [],
 			"need_crossings": c_two or c_count >= 2,
 		})
 	var by_scene: Dictionary = {}
@@ -1841,7 +2497,12 @@ static func _collect_scene_specs(view: Dictionary, ids: Array, cards: Array) -> 
 			w1.append(evaluate_trace_for_person(view, cards, t1, p.id).weight)
 			if two_cited:
 				w2.append(evaluate_trace_for_person(view, cards, t2, p.id).weight)
+		var w3: Array = []
+		if slots.size() >= 3 and Maniac.possible(view):   # a passer's beside the Maniac's two (Michael, Dec 24)
+			for p in view.people:
+				w3.append(evaluate_trace_for_person(view, cards, slot_map[slots[2]], p.id).weight)
 		out.append({
+			"w3": w3,
 			"scene": sc_id,
 			"night": night,
 			"scene_block": scene_block,
@@ -1944,6 +2605,9 @@ static func _build_monitor_tables_cs(view: Dictionary, ids: Array, env: Dictiona
 		var matched_d: Array = demon_roles.filter(func(d): return ("hexer" if C.is_day_demon(str(d)) else "walker") == declared_demon)
 		if not matched_d.is_empty():
 			actual_demon_roles = matched_d
+	if view.has("demon_pool"):
+		# One branch's Demon (_factors_cs): what a sound Monitor can have met. A broken one still names anyone on the script.
+		actual_demon_roles = actual_demon_roles.filter(func(d): return d in view.demon_pool)
 	var mon_good_idx: int = town_roles.find("monitor")
 
 	var claimed_good: Array = []
@@ -2015,6 +2679,7 @@ static func _build_monitor_tables_cs(view: Dictionary, ids: Array, env: Dictiona
 			"source_idx": src_idx,
 			"night": night,
 			"role_kind": role_kind,
+			"names_maniac": named_role == "maniac",
 			"target_good_idx": target_good_idx,
 			"monitor_good_idx": mon_good_idx,
 			"town_count": town_roles.size(),
@@ -2024,6 +2689,7 @@ static func _build_monitor_tables_cs(view: Dictionary, ids: Array, env: Dictiona
 			"demon_role_matches_actual": role_kind == 2 and (named_role in actual_demon_roles),
 			"omen_mask": rc_script.omen_mask(ids, c),
 			"told_cursed": _told_cursed(curse, c),
+			"passers": packed_passers(view, c),
 			"night_cursed": night_cursed,
 			"nobody": not bool(data.get("walked", false)),
 			"broken_chance": b_chance,

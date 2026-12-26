@@ -4,6 +4,7 @@
 ## to matter asks little of the player). A choice no case's strength reads (who a reading means, which role is in
 ## play, which of the Psychologist's statements was false) isn't here: add it to `open_fields` when it comes to count.
 extends RefCounted
+const WatchReports = preload("res://workshop/watch_reports.gd")
 const Needs = preload("res://workshop/case_assumptions.gd")
 const Graph = preload("res://workshop/case_graph.gd")
 const Solver = preload("res://workshop/solver.gd")
@@ -31,8 +32,8 @@ static func open_fields(model, node_id: String) -> Array:
 	var seen: Array = []
 	if card.get("kind", "") == "sighting" and night >= 0:
 		seen = card.get("subjects", [card.get("subject", "")])
-	elif card.get("kind", "") == "report" and card.get("role", "") == "nightwatch" and not card.get("duty_only", false):
-		seen = card.get("data", {}).get("seen", [])
+	elif WatchReports.is_watch(card) and not card.get("duty_only", false):
+		seen = WatchReports.seen(card)
 	for person in seen:
 		if str(node.get("reasons", {}).get("%s:%d" % [person, night], "unexplained")) == "unexplained" and not outing_claims(model.view, str(person), night).is_empty():
 			out.append("why:" + str(person))

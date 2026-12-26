@@ -12,6 +12,7 @@ const GameBoard = preload("res://game/game_board.gd")
 const C = preload("res://sim/content.gd")
 const Tuning = preload("res://sim/tuning.gd")
 const Mind = preload("res://sim/mind.gd")
+const Gifts = preload("res://sim/gifts.gd")
 const Social = preload("res://sim/social.gd")
 const Dialogue = preload("res://sim/dialogue.gd")
 const RecentSightings = preload("res://game/recent_sightings.gd")
@@ -36,7 +37,7 @@ static func press_contradiction(g, n, pc: Dictionary) -> Dictionary:
 		if x.get("kind", "") == "sighting" and int(x.get("phase", -1)) == C.NIGHT and n.id in x.get("subject", []) and x.get("source", "") != n.id:
 			nd = int(x.get("day", -1))
 			blk = str(x.get("block", ""))
-		elif x.get("kind", "") == "info" and x.get("role", "") == "nightwatch" and n.id in x.get("data", {}).get("seen", []) and x.get("source", "") != n.id:
+		elif x.get("kind", "") == "info" and n.id in Gifts.seen_out(x) and x.get("source", "") != n.id:
 			nd = int(x.get("day", -1))
 			blk = str(x.get("data", {}).get("block", ""))
 		if nd < 0:
@@ -518,7 +519,9 @@ static func _talk_command(g, verb: String, rest: String, free: bool = false) -> 
 			if not GamePresentation._presentation_gate(g, g.board[num0 - 1], [n], [], "deduction", "private"):
 				return
 			GamePresentation._secrets_used(g, g.board[num0 - 1])
+			var doubted: float = Mind.susp(n.shadow if n.is_evil() and n.shadow != null else n, str(g.board[num0 - 1].get("conclusion", {}).get("a", "")))
 			r = GamePresentation._evaluate_deduction(g, n, g.board[num0 - 1], 1.0)
+			preload("res://game/card_picks.gd").told_in_private(g, n, g.board[num0 - 1], doubted)
 			r["facts"] = []
 			if not r.get("repeated", false) or g.free_repeats >= 1:
 				Mind.on_question(g.w, n)

@@ -2,6 +2,7 @@
 ## `live_activity_factors` <- `live_activity`): the preloads and the movement constants.
 ## Split from `workshop/live_activity.gd`.
 extends RefCounted
+const WatchReports = preload("res://workshop/watch_reports.gd")
 const Tuning = preload("res://sim/tuning.gd")
 const C = preload("res://sim/content.gd")
 const History = preload("res://workshop/live_history.gd")
@@ -86,7 +87,7 @@ static func says_there(cards: Array, person: String, night: int, block: String, 
 		match str(c.get("role", "")):
 			"lamplighter", "sexton":
 				return true  # they walk every block
-			"nightwatch", "medium":
+			"nightwatch", "wakeman", "medium":
 				if str(c.data.get("block", c.get("block", ""))) == block:
 					return true
 			"warden":

@@ -154,18 +154,25 @@ func ward_evidence():
 	for n in g.w.living_good():
 		n.role = "clerk"
 		n.secret_mod = ""
-		if n != target:
-			for i in range(20): g.w.evil_plan.failed.append(n.id)
+	# The one claimed Seer among spent Clerks: whom the Demon wants most tonight. It used to be picked because evil had
+	# been out near them, which counts for nothing since #1380.
+	target.role = "seer"
+	FixtureSeeds.inject_claim(target, "seer", true)
 	# The burdens are gone, so evil's knowledge of who was dealt the Ill-Omened goes too: left in,
 	# the Demon spares the target as better hanged than killed, and nothing attacks the ward.
 	g.w.evil_plan["omen_holder"] = ""
+	# Nor a Poisoner, for the same reason: it strikes first and goes for the Seer too, and the Demon passes over someone just
+	# poisoned (Michael, Dec 24; #1436). A Scion does nothing at night.
+	var poisoner = g.w.living_with_role("poisoner")
+	if poisoner != null:
+		poisoner.role = "scion"
 	g.state = "night"
 	g.command("ward " + target.id)
 	var spent: Array = g.board.filter(func(c): return c.kind == "ward")
 	var sigils: Array = g.board.filter(func(c): return c.kind == "scorched_sigil")
 	check(spent.size() == 1 and spent[0].target == target.id and spent[0].loc == "home_" + target.id and spent[0].night == 1, "spending a ward records protectee, door and night")
 	check(g.w.ward_saves.any(func(save): return save.target == target.id and save.night == 1) and sigils.size() == 1, "an actual blocked attack leaves one scorched-sigil card next morning")
-	# "An attack", not "the Demon": a ward stops a Hexer or a Brute too (Michael, Dec 21).
+	# "An attack", not "the Demon": a ward stops a Hexer or a Maniac too (Michael, Dec 21).
 	check(sigils.size() == 1 and "an attack came to that door" in str(sigils[0].text) and not ("Demon" in str(sigils[0].text)), "the sigil card says an attack came, without saying whose")
 	if sigils.is_empty(): return
 	var sigil: Dictionary = sigils[0]

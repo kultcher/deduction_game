@@ -1,5 +1,5 @@
 ## The town meeting, shown in place of the map while the town meets. The living townsfolk
-## stand in a ring (you at the bottom), the nominee's portrait is in the middle, and when
+## stand in a ring (you at the bottom), the nominee stands on the gallows in the middle, and when
 ## a vote is taken a hand sweeps clockwise from the seat after the nominee (BotC order; the
 ## nominee votes last), counting each vote as it passes. Those voting to execute step in;
 ## those against pull back. Click anywhere to finish the count at once; click a person to
@@ -19,6 +19,10 @@ const C = preload("res://sim/content.gd")
 const UITheme = preload("res://ui/theme.gd")
 const CourtroomStage = preload("res://ui/courtroom_stage.gd")
 const BlockPanel = preload("res://ui/block_panel.gd")
+const VoteHands = preload("res://ui/vote_hands.gd")
+const GameSettings = preload("res://ui/game_settings.gd")
+const MeetingGreen = preload("res://ui/meeting_green.gd")
+const MindVote = preload("res://sim/mind_vote.gd")
 
 const STEP = 0.5          # seconds per seat as the hand goes round
 const IN = 0.24           # how far a yes voter steps in (fraction of the ring radius)
@@ -29,6 +33,8 @@ const OUT = 0.1           # how far a no voter pulls back
 ## screen draws as before, and an ultrawide one draws the 1080p ring in the middle of its wider
 ## stage (Herald, Dec 19: release readiness, the ultrawide centre stage).
 const RING_WIDEST = 1.75
+const SCAFFOLD_STANDEE = 0.38   # the nominee on the gallows, as a part of its height
+const HAND = 0.34         # a raised hand's icon, as a part of the voter's height
 const DUSK_ARRIVAL = 1.2  # seconds the town gathers in the ring before the first speaker
 const VOTE_MARK = "Votes to execute "   # the tally's narration: what's said after it waits for the count
 const MEETING_HEADER = "the town meeting"   # GameMeeting._start_meeting's header ("Day N: the town meeting")
@@ -40,6 +46,7 @@ var _pending_key = ""
 var _vote_hint = ""   # captured before the count: never infer it from the final result
 var _t = -1.0                # hand position in seats along the order; -1 = idle
 var _counted = 0             # how many seats along the order have been counted
+var hands = VoteHands.new()  # who has a hand up (docs/design/voting.md, step 1; Michael, Dec 23)
 var _offset = {}             # id -> current step (-1 back .. +1 in)
 var _target = {}
 var _hits: Array = []        # {rect, id}
@@ -52,6 +59,7 @@ var _callouts: Dictionary = {}     # id -> what they say as their vote is counte
 var _callout_on: Dictionary = {}   # id -> true once their vote has landed
 var _heads: Dictionary = {}        # id -> their standee's rect this frame
 var stage                    # the courtroom stage overlay
+var green                    # ui/meeting_green.gd: the hanging green behind the ring
 var block_panel              # ui/block_panel.gd: who's on the block
 var _deferred: Dictionary = {}   # a vote waiting for the speakers before it
 var _after_count: Array = []     # speech to show once the hand has gone round
@@ -61,6 +69,8 @@ func _init() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	clip_contents = true
 	_font = UITheme.serif()
+	green = MeetingGreen.new()
+	add_child(green)
 	stage = CourtroomStage.new()
 	add_child(stage)
 	stage.finished.connect(_on_stage_finished)
@@ -86,6 +96,7 @@ func set_game(game) -> void:
 	_callouts = {}
 	_callout_on = {}
 	_explaining = false
+	hands.clear()
 	stage.reset()
 	set_process(false)
 	queue_redraw()
@@ -160,6 +171,7 @@ func _on_stage_finished() -> void:
 		var res: Dictionary = _deferred
 		_deferred = {}
 		_start(res)
+	_open_hands()
 	queue_redraw()
 	if not animating() and not stage.busy():
 		settled.emit()
@@ -169,6 +181,8 @@ func presenting() -> bool:
 	return stage.busy() or animating() or not _after_count.is_empty()
 
 func _count_done() -> void:
+	if _res.get("outcome", "") == "on_block":
+		green.leap()   # the torches flare
 	if _after_count.is_empty():
 		_show_block()
 		if not stage.busy():
@@ -263,14 +277,18 @@ func refresh() -> void:
 	if results.size() < _seen_results:
 		_seen_results = 0  # a new meeting
 		_res = {}
+		hands.clear()
 		_reset_steps()
 	var pend: Dictionary = m.get("pending", {})
 	var pk = "" if pend.is_empty() else "%s>%s" % [pend.get("by", ""), pend.get("nominee", "")]
 	if pk != "" and pk != _pending_key:
 		_vote_hint = g.vote_requirement_text()
 		_res = {}
+		hands.clear()
 		_reset_steps()
 		_t = -1.0
+	if pk == "" and _pending_key != "" and results.size() <= _seen_results:
+		hands.clear()   # called off with no vote, by Clemency (Codex on #1396)
 	_pending_key = pk
 	if results.size() > _seen_results:
 		_seen_results = results.size()
@@ -278,8 +296,19 @@ func refresh() -> void:
 			_deferred = results.back()   # count once the speakers before it are done
 		else:
 			_start(results.back())
+	_open_hands()
 	_show_block()
 	queue_redraw()
+
+## Once the vote is the player's to cast and nobody's speaking, those who are sure raise their hands. The player can
+## watch, or vote at once.
+func _open_hands() -> void:
+	var pend: Dictionary = g.w.meeting.get("pending", {}) if g != null else {}
+	if g == null or g.state != "nomination" or not pend.get("proceeded", false) or stage.busy() or counting() or hands.is_open():
+		return
+	hands.still = GameSettings.reduced_motion()
+	hands.open(MindVote.early_hands(g.w))
+	set_process(true)
 
 func finish() -> void:
 	if not _deferred.is_empty():
@@ -294,11 +323,13 @@ func finish() -> void:
 	for id in _target:
 		_offset[id] = _target[id]
 	_t = -1.0
+	hands.finish(_voted_yes())
 	set_process(false)
 	_count_done()
 	queue_redraw()
 
 func _reset_steps() -> void:
+	green.set_dread(0.0)
 	_offset = {}
 	_target = {}
 	_counted = 0
@@ -310,19 +341,29 @@ func _start(res: Dictionary) -> void:
 		_count_done()   # nothing to count: what was said after the tally comes forward now
 		return
 	_t = 0.0
+	hands.still = GameSettings.reduced_motion()
+	hands.count(res["order"], _voted_yes(), MindVote.wafflers(g.w, res), STEP)
 	set_process(true)
+
+func _voted_yes() -> Array:
+	return _res["order"].filter(_votes_yes)
+
+func _votes_yes(id: String) -> bool:
+	return _res["player_yes"] if id == "player" else id in _res["yes"]
 
 func _count_next() -> void:
 	var id: String = _res["order"][_counted]
 	_counted += 1
-	var yes = _res["player_yes"] if id == "player" else id in _res["yes"]
+	var yes: bool = _votes_yes(id)
 	_target[id] = 1.0 if yes else -1.0
+	green.set_dread(float(_counted) / _res["order"].size())   # the dark closes in as votes land
 	if _callouts.has(id):
 		_callout_on[id] = true
 	if yes:
 		Sfx.cue(self, "vote")   # a token into the pot, so the count is heard (Michael, Dec 7; coin, Dec 20)
 
 func _process(delta: float) -> void:
+	hands.advance(delta)
 	if _t >= 0.0:
 		_t += delta / STEP
 		while _counted < _res["order"].size() and _t >= _counted:
@@ -336,7 +377,7 @@ func _process(delta: float) -> void:
 		var nxt = move_toward(cur, _target[id], delta * 4.0)
 		_offset[id] = nxt
 		moving = moving or not is_equal_approx(nxt, _target[id])
-	if _t < 0.0 and not moving:
+	if _t < 0.0 and not moving and not hands.moving():
 		set_process(false)
 	queue_redraw()
 
@@ -355,6 +396,9 @@ func _radii() -> Vector2:
 func _angle_of(i: int, n: int) -> float:
 	return PI / 2.0 + i * TAU / float(n)  # seat 0 (you) at the bottom; clockwise on screen
 
+func _standee_height() -> float:
+	return clampf(size.y * 0.22, 60.0, 150.0) * minf(1.0, 8.0 / float(_seats().size()))  # a bigger ring stands closer
+
 func _seat_pos(i: int, n: int, step: float) -> Vector2:
 	var a = _angle_of(i, n)
 	var k = 1.0 - IN * step if step > 0 else 1.0 - OUT * step
@@ -367,17 +411,10 @@ func _draw() -> void:
 	_heads = {}
 	if g == null:
 		return
-	var rect = Rect2(Vector2.ZERO, size)
-	draw_rect(rect, UITheme.color("bg"))
-	var bgt = UITheme.tex("art/blocks/square", 0.5)
-	if bgt != null:
-		var ts = Vector2(bgt.get_width(), bgt.get_height())
-		var k = maxf(size.x / ts.x, size.y / ts.y)
-		var src = size / k
-		draw_texture_rect_region(bgt, rect, Rect2((ts - src) / 2.0, src), Color(0.62, 0.55, 0.5))
-	draw_rect(rect, Color(0.35, 0.15, 0.05, 0.18))  # evening light
 	var c = _center()
 	var rad = _radii()
+	green.reduced_motion = GameSettings.reduced_motion()
+	green.place(c, rad, c + Vector2(0, rad.y - _standee_height() * 0.45))
 	# The ring on the ground.
 	_ellipse(c, rad, Color(0.95, 0.85, 0.6, 0.35), 3.0)
 	_ellipse(c, rad * (1.0 - IN), Color(0.62, 0.2, 0.17, 0.25), 2.0)
@@ -397,11 +434,14 @@ func _draw() -> void:
 		var id: String = seats[i]
 		order.append({"i": i, "id": id, "pos": _seat_pos(i, n, _offset.get(id, 0.0) * (0.45 if id == "player" else 1.0))})
 	order.sort_custom(func(x, y): return x["pos"].y < y["pos"].y)
-	var h = clampf(size.y * 0.22, 60.0, 150.0) * minf(1.0, 8.0 / float(n))  # a bigger ring stands closer
+	var h: float = _standee_height()
 	for e in order:
-		_draw_person(e["id"], e["pos"], h, e["id"] == nominee, e["id"] == nominator)
+		if e["id"] == nominee:
+			_draw_empty_place(e["pos"], h)
+		else:
+			_draw_person(e["id"], e["pos"], h, false, e["id"] == nominator)
 	# The nominee in the middle.
-	_draw_center(c, nominee, nominator)
+	_draw_center(nominee, nominator)
 	_draw_tally()
 	# Bubbles last, clear of the other standees and of each other.
 	var placed: Array = []
@@ -445,13 +485,14 @@ func _draw_person(id: String, foot: Vector2, h: float, is_nominee: bool, is_nomi
 		_label(foot + Vector2(0, fs + 4), "You", fs, yes and counted, counted and not yes)
 		if yes:
 			_token(foot + Vector2(h * 0.38, -h * 0.25), _yes_number(id), fs)  # beside the candle, clear of the nominee
+		VoteHands.draw_hand(self, foot + Vector2(-h * 0.36, -h * 0.28), h * HAND, hands.size_of(id))
 		_hits.append({"rect": cr, "id": ""})
 		return
 	var n = g.w.by_id[id]
 	var t = UITheme.tex("art/standees/" + id, 0.3)
 	var rr = Rect2(foot - Vector2(h * 0.4, h), Vector2(h * 0.8, h))
 	draw_circle(foot + Vector2(0, -2), h * 0.26, Color(0, 0, 0, 0.35))
-	var tint = Color.WHITE if (not counted or yes) else Color(0.8, 0.78, 0.78)
+	var tint = Color.WHITE if (not counted or yes or is_nominee) else Color(0.8, 0.78, 0.78)
 	if t != null:
 		var ts = Vector2(t.get_width(), t.get_height())
 		var k = minf(rr.size.x / ts.x, rr.size.y / ts.y)
@@ -460,13 +501,12 @@ func _draw_person(id: String, foot: Vector2, h: float, is_nominee: bool, is_nomi
 		draw_texture_rect(t, rr, false, tint)
 	else:
 		draw_circle(rr.get_center(), h * 0.3, C.npc_color(id))
-	if is_nominee:
-		draw_rect(rr.grow(4), UITheme.color("red"), false, 3.0)
-	elif is_nominator:
+	if is_nominator:
 		draw_rect(rr.grow(3), UITheme.color("accent"), false, 2.0)
 	_label(foot + Vector2(0, fs + 4), n.name, fs, yes, counted and not yes, C.npc_color(id))
 	if yes:
 		_token(rr.position + Vector2(rr.size.x / 2.0, -fs * 0.6), _yes_number(id), fs)
+	VoteHands.draw_hand(self, rr.position + Vector2(rr.size.x * 0.5 + h * 0.36, h * 0.1), h * HAND, hands.size_of(id))
 	# A bubble keeps clear of the standee and its name plaque below it.
 	var plaque_w: float = _font.get_string_size(n.name, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x + fs * 1.2
 	_heads[id] = rr.merge(Rect2(foot.x - plaque_w / 2.0, foot.y, plaque_w, fs * 1.9))
@@ -625,38 +665,27 @@ func _label(c: Vector2, text: String, fs: int, yes: bool, no: bool, col: Color =
 	var ink = UITheme.color("paper") if yes else (UITheme.color("ink_soft") if no else UITheme.ink_of(col))
 	draw_string(_font, Vector2(r.position.x, r.position.y + hgt * 0.7), text, HORIZONTAL_ALIGNMENT_CENTER, w, fs, ink)
 
-func _draw_center(c: Vector2, nominee: String, nominator: String) -> void:
-	var rad = clampf(size.y * 0.12, 36.0, 90.0)
-	var fs = int(clampf(rad * 0.3, 14, 22))
+## Where the nominee stood, before they were called up.
+func _draw_empty_place(foot: Vector2, h: float) -> void:
+	draw_set_transform(foot, 0.0, Vector2(1.0, 0.45))
+	draw_circle(Vector2.ZERO, h * 0.26, Color(0, 0, 0, 0.35))
+	draw_set_transform(Vector2.ZERO)
+
+## The nominee's standee on the gallows, under the noose, called up out of the ring (Michael, Dec 25; it replaces their
+## portrait in a gold frame). They stay in colour when they vote for themselves. With no nominee, who's on the block.
+func _draw_center(nominee: String, nominator: String) -> void:
+	var tall: float = green.gallows_rect().size.y * SCAFFOLD_STANDEE
+	var fs := int(clampf(tall * 0.18, 14, 22))
 	if nominee == "":
 		var blk: String = g.w.meeting.get("block", "")
 		var msg = "The town meets" if blk == "" else "%s is on the block" % g.w.by_id[blk].name
-		_label(c, msg, fs + 2, blk != "", false)
+		_label(green.noose() + Vector2(0, tall * 0.7), msg, fs + 2, blk != "", false)
 		return
-	var nn = g.w.by_id[nominee]
-	draw_circle(c, rad + 6, Color(0, 0, 0, 0.35))
-	draw_circle(c, rad, C.npc_color(nominee).darkened(0.35))
-	var tex = UITheme.tex("art/portraits/" + nominee, 0.3)
-	if tex != null:
-		# Clip the portrait to a circle. A square crop pokes through the ring's corners.
-		var portrait_radius = rad - 4.0
-		var src_h = minf(tex.get_height(), tex.get_width())
-		var points = PackedVector2Array()
-		var uvs = PackedVector2Array()
-		for i in range(64):
-			var direction = Vector2.from_angle(i * TAU / 64.0)
-			points.append(c + direction * portrait_radius)
-			uvs.append(Vector2((direction.x + 1.0) * 0.5, (direction.y + 1.0) * 0.5 * src_h / tex.get_height()))
-		draw_polygon(points, PackedColorArray([Color.WHITE]), uvs, tex)
-	var ring = UITheme.tex("ui/ring_gold", 0.4)
-	if ring != null:
-		draw_texture_rect(ring, Rect2(c - Vector2(rad, rad) * 1.08, Vector2(rad, rad) * 2.16), false)
-	else:
-		draw_arc(c, rad, 0, TAU, 48, UITheme.color("border"), 3.0)
-	_label(c + Vector2(0, rad + fs + 6), nn.name, fs, true, false)
+	var foot: Vector2 = green.trapdoor() + Vector2(0, tall * 0.03)
+	_draw_person(nominee, foot, tall, true, false)
 	var by = "you" if nominator == "player" else (g.w.by_id[nominator].name if g.w.by_id.has(nominator) else "")
 	if by != "":
-		_label(c - Vector2(0, rad + fs * 0.6), "nominated by " + by, int(fs * 0.8), false, false)
+		_label(foot + Vector2(0, tall * 0.42), "nominated by " + by, int(fs * 0.8), false, false)
 
 const TALLY_FONT := 17
 
@@ -672,7 +701,11 @@ func _tally_text() -> String:
 			var o: String = _res["order"][j]
 			if (o == "player" and _res["player_yes"]) or o in _res["yes"]:
 				count += 1
-		lines.append("Votes to execute: %d" % count)
+		if animating():
+			# A hand leaves the first number for the second as it's counted (Michael, Dec 23).
+			lines.append("Hands up: %d        Votes counted: %d" % [hands.up_among(_res["order"].slice(_counted)), count])
+		else:
+			lines.append("Votes to execute: %d" % count)
 		lines.append(_vote_hint if _vote_hint != "" else "Minimum votes: %d" % _res["threshold"])
 		if not animating():
 			lines.append({"on_block": "%s goes on the block." % g.w.by_id[_res["nominee"]].name,
@@ -682,6 +715,8 @@ func _tally_text() -> String:
 		else:
 			lines.append("Counting... (click to finish)")
 	else:
+		if hands.is_open():
+			lines.append("Hands up: %d" % hands.up_among(_seats()))
 		lines.append(g.vote_requirement_text())
 	return "\n".join(PackedStringArray(lines.filter(func(x): return x != "")))
 

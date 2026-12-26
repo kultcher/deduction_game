@@ -76,6 +76,10 @@ static func assertions(card: Dictionary) -> Array:
 			if role2 == "nightwatch":
 				out.append({"t": "watch", "who": src, "block": d["block"], "night": day, "seen": d["seen"], "src": src, "card": n})
 				out.append({"t": "out", "who": src, "block": d["block"], "night": day, "src": src, "card": n, "dest": true})
+			if role2 == "wakeman":
+				out.append({"t": "out", "who": src, "block": d["block"], "night": day, "src": src, "card": n, "dest": true})
+				if d["out"]:
+					out.append({"t": "out", "who": d["who"], "block": d["block"], "night": day, "src": src, "card": n})
 			if role2 == "gravedigger":
 				out.append({"t": "was_role", "who": d["executed"], "role": d["role"], "src": src, "night": day, "card": n})
 				if C.ROLES.get(d["role"], {}).get("align", "") == "evil":

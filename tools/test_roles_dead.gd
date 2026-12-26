@@ -32,7 +32,7 @@ func _main() -> void:
 	_run_roster()
 	_run_workshop_medium()
 	_run_workshop_martyr_sexton()
-	_run_chunk6a_sexton_brute()
+	_run_chunk6a_sexton_maniac()
 	_run_chunk3_executor_registra()
 	print("Roles: the dead: %d checks, %d failures" % [checks, fails])
 	quit(1 if fails > 0 else 0)
@@ -81,7 +81,7 @@ func _run_workshop_martyr_sexton() -> void:
 
 # ---------------------------------------------------------------- from test_chunk6a_sexton_brute
 
-func _run_chunk6a_sexton_brute() -> void:
+func _run_chunk6a_sexton_maniac() -> void:
 	_test_sexton_registration_and_attributes()
 	_test_sexton_lamplighter_walk_on_toll()
 	_test_sexton_minion_suppression()
@@ -529,7 +529,7 @@ func _test_sexton_townsfolk_gifts_unaffected() -> void:
 	_check(has_seer_reading, "Townsfolk gift (Seer) continues working under Sexton bell")
 
 
-## The Brute is experimental until the solver models a non-Demon killer: never drawn on the
+## The Maniac is experimental until the solver models a non-Demon killer: never drawn on the
 ## Default or a dynamic script, but a playtest mark (or the editor) can still put it on.
 func _test_sexton_once_per_case() -> void:
 	var g = Game.new()

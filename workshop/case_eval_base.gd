@@ -10,6 +10,7 @@ const TimeModel = preload("res://workshop/chronology.gd")
 const Movement = preload("res://workshop/movement_model.gd")
 const PublicEvidence = preload("res://workshop/public_evidence.gd")
 const SpeechEvidence = preload("res://workshop/speech_evidence.gd")
+const Withdrawn = preload("res://workshop/withdrawn_claims.gd")
 const DayPresence = preload("res://workshop/day_presence.gd")
 
 ## Chance a healthy reading from a good source is wrong anyway (unmodelled impairment).

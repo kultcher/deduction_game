@@ -15,6 +15,7 @@ signal view_changed                # pan/zoom or the initial fit changed
 signal person_context_requested(id) # right-click a person's row label
 signal card_context_requested(num, at)
 
+const StandIn = preload("res://ui/stand_in.gd")
 const GameBoard = preload("res://game/game_board.gd")
 const C = preload("res://sim/content.gd")
 const CardModel = preload("res://game/card_model.gd")
@@ -27,6 +28,7 @@ const EvidenceContext = preload("res://ui/evidence_context.gd")
 const TraceArt = preload("res://ui/trace_art.gd")
 const TraceTooltip = preload("res://ui/trace_tooltip.gd")
 const MurderTag = preload("res://ui/murder_tag.gd")
+const TakenBack = preload("res://ui/taken_back.gd")
 
 const HEAD_W = 132.0     # row labels (screen pixels, not zoomed)
 const HEAD_H = 34.0      # time labels
@@ -477,8 +479,9 @@ func _draw_card_face(it: Dictionary, card: Dictionary, n: int, r: Rect2, fade: C
 	var bx: float = tx
 	for bdg in _badges(card, n):
 		bx += _draw_tab(Vector2(bx, r.position.y + tab_fs * 0.55), bdg[0], bdg[1], tab_fs, fade) + 3 * zoom
-	# A case taken back in public is struck through (Michael, Nov 18).
-	if card.get("withdrawn", false):
+	# A case taken back in public is struck through (Michael, Nov 18), and so is what someone told under a gift they've since
+	# taken back (Michael, Dec 24).
+	if card.get("withdrawn", false) or TakenBack.day_of(g.w, card) > 0:
 		draw_line(Vector2(r.position.x + pad, r.get_center().y), Vector2(r.end.x - pad, r.get_center().y), _ink * fade, maxf(1.5, 2.0 * zoom))
 	var heard: String = _heard_line(card) if lod == 2 else ""
 	var heard_h: float = small * 1.5 if heard != "" else 0.0
@@ -564,10 +567,14 @@ func _badges(card: Dictionary, n: int) -> Array:
 	# A night sighting on a murder block that night (Michael, Dec 20; ui/murder_tag.gd).
 	if MurderTag.near_murder(g.w, card):
 		out.append([MurderTag.LABEL, UITheme.color("red").darkened(0.35)])
+	if card.get("late", false):
+		out.append([CardModel.LATE_TAB, Color(0.45, 0.36, 0.55)])
 	if context_numbers.has(n):
 		out.append(["context", Color(0.42, 0.40, 0.36)])
 	if card.get("withdrawn", false):
 		out.append(["withdrawn", Color(0.38, 0.38, 0.40)])
+	elif TakenBack.day_of(g.w, card) > 0:
+		out.append([TakenBack.LABEL, Color(0.38, 0.38, 0.40)])
 	return out
 
 ## A badge tab, its bottom edge at `at`; returns its width.
@@ -693,7 +700,7 @@ func _draw_face(id: String, center: Vector2, radius: float, fade: Color) -> bool
 	if tex == null:
 		return false
 	var dims: Vector2 = tex.get_size()
-	var frame: Vector3 = PortraitBadge.FACE_FRAMES.get(id, Vector3(0.5, dims.x * 0.58 / dims.y, 1.08))
+	var frame: Vector3 = PortraitBadge.face_frame(id, dims)
 	var span: Vector2 = Vector2(dims.x, dims.x) * frame.z / dims
 	var origin: Vector2 = Vector2(frame.x, frame.y) - span / 2
 	var pts := PackedVector2Array()
@@ -710,7 +717,7 @@ func _draw_face(id: String, center: Vector2, radius: float, fade: Color) -> bool
 func _icon_for(card: Dictionary, it: Dictionary):
 	var role: String = ""
 	match card.get("kind", ""):
-		"info", "claim":
+		"info", "claim", "claim_withdrawn":
 			role = card.get("role", "")
 		"hint":
 			return UITheme.tex("ui/roles/unknown", 0.12)
@@ -852,13 +859,15 @@ func _draw_dot(it: Dictionary, row: String, col: String, k: int) -> void:
 			draw_rect(sq, UITheme.color("bg") * fade)
 			draw_rect(sq, col_c, false, maxf(2.0, 3.5 * zoom))
 		"dowser":
-			# A Dowser reading: the Dowser's colour ring, their gift's icon, and evil / scanned.
+			# A Dowser's or Diviner's reading: its holder's colour ring, their gift's icon, and evil / scanned (or yes / no).
 			draw_circle(c, rad, UITheme.color("paper") * fade)
 			draw_arc(c, rad - 2 * zoom, 0, TAU, 28, col_c, maxf(2.0, 4.0 * zoom))
-			var dt = UITheme.tex("ui/roles/dowser", 0.12)
+			var dt = UITheme.tex("ui/roles/" + str(g.board[n - 1].get("role", "dowser")), 0.12)
 			if dt != null:
 				var isz: float = rad * 1.35
 				draw_texture_rect(dt, Rect2(c - Vector2(isz, isz) / 2.0, Vector2(isz, isz)), false, Color(1, 1, 1, 1) * fade)
+			else:   # a build without the art: the gift's name, cut short
+				draw_string(_font, c + Vector2(-rad, -rad * 0.05), C.role_name(str(g.board[n - 1].get("role", "dowser"))).left(3), HORIZONTAL_ALIGNMENT_CENTER, rad * 2, int(rad * 0.8), UITheme.color("ink") * fade)
 		"ability":
 			draw_circle(c, rad, col_c.darkened(0.15))
 			draw_arc(c, rad + 2 * zoom, 0, TAU, 28, UITheme.color("border") * fade, maxf(1.5, 2.5 * zoom))
@@ -871,7 +880,7 @@ func _draw_dot(it: Dictionary, row: String, col: String, k: int) -> void:
 	if mark == "dowser":
 		var dcard: Dictionary = g.board[n - 1]
 		var dd: Dictionary = dcard.get("data", {})
-		var frac: String = "%d/%d" % [int(dd.get("count", 0)), dd.get("group", []).size()]
+		var frac: String = ("yes" if dd.get("yes", false) else "no") if dd.has("yes") else "%d/%d" % [int(dd.get("count", 0)), dd.get("group", []).size()]
 		var ffs = int(clampf(13 * zoom, 8, 26))
 		var fw: float = _font.get_string_size(frac, HORIZONTAL_ALIGNMENT_LEFT, -1, ffs).x + 8.0 * zoom
 		var pill := Rect2(c + Vector2(rad * 0.25, rad * 0.35), Vector2(fw, ffs + 4.0 * zoom))
@@ -955,7 +964,7 @@ func _draw_strings(n: int) -> void:
 			var a2 = _row_anchor(v)
 			if a2.y >= 0:
 				_string(from, a2, Color(red, 0.55), 1.5)
-	for s in lk["supports"]:
+	for s in lk["supports"] + lk["pair"]:
 		for rr in _rects_of(s):
 			_string(from, rr.get_center(), red, 2.5)
 	# Its other appearances on the board (a reading on two people's rows).
@@ -1144,6 +1153,9 @@ func _get_tooltip(at: Vector2) -> String:
 	var t = "#%d  %s" % [card["n"], card.get("text", "")]
 	if MurderTag.near_murder(g.w, card):
 		t += "\n" + MurderTag.TIP
+	var late: String = CardModel.late_note(card)
+	if late != "":
+		t += "\n" + late + "."
 	if card.get("kind", "") == "omen":
 		# The marker's tooltip is the burden's rules text (Michael, Nov 21).
 		t += "\n%s: %s" % [C.secret_name("ill_omened"), C.SECRET_MODS["ill_omened"]["desc"]]

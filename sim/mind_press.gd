@@ -36,7 +36,7 @@ static func answer_hint(w, n) -> Dictionary:
 		# A public claimant may restate a reason it has already given; with nothing on the target
 		# at all, it declines like anyone else, rather than answering with an unrelated reading
 		# (playtest 94541, Merrin on Lian).
-		has_reason = n.info_log.any(func(e): return target in Gifts.implicated(e)) if n.is_evil() else reason_status(w, n, target)["kind"] != "none"
+		has_reason = n.info_log.any(func(e): return target in Gifts.implicated(e) and not Gifts.withdrawn(e)) if n.is_evil() else reason_status(w, n, target)["kind"] != "none"
 	if not has_reason:
 		w.dlog.decision(n.id, "hint_followup", "gate", false,
 			{"gate": "no_revealable_reason"}, target)
@@ -200,7 +200,8 @@ static func press(w, n, card: Dictionary, known_haunts: Dictionary = {}) -> Dict
 		var witness_lying: Dictionary = _witness_lying(w, n, card, night, r)
 		if not witness_lying.is_empty():
 			# Or, where the script allows, a Changeling or Confessor guess (D20, sim/confront.gd).
-			var guess: Dictionary = Confront.sighting(w, n, int(night), str(card.get("block", "")), w.by_id[_sighting_witness(card)].name)
+			var seen_by: String = _sighting_witness(card)
+			var guess: Dictionary = Confront.sighting(w, n, int(night), str(card.get("block", "")), w.by_id[seen_by].name, seen_by)
 			lines.append(witness_lying if guess.is_empty() else guess)
 		lines.append_array(reb_after.call())
 		var pressed: Dictionary = _challenged(n, {"lines": lines, "facts": facts}, card)
@@ -660,12 +661,13 @@ static func _answer_pressed_night(w, n, night: int, seen: bool = false) -> Dicti
 			text = Dialogue.apply_tics(n.id, Dialogue.voice_line(n.id, "pressed_refusal_stand_alt" if alternate else "pressed_refusal_stand", statement), n.dialogue_memory)
 			refused = true
 			break
-		var f_role: String = fact.get("role", "") if fact.get("kind", "") == "info" else ("nightwatch" if fact.get("watch_claim", false) else (fact.get("duty", "") if fact.get("duty_claim", false) else ""))
+		var f_role: String = fact.get("role", "") if fact.get("kind", "") == "info" else (str(fact.get("duty", "nightwatch")) if fact.get("watch_claim", false) else (fact.get("duty", "") if fact.get("duty_claim", false) else ""))
 		if f_role != "" and C.has_role_def(f_role):
 			var rdef_press = C.role_def(f_role)
 			statement = rdef_press.pressed_night_line(w, n, fact, night, when, alternate, C.block_name)
 			if statement != "":
-				var role_key: String = "pressed_%s_night%s" % [f_role, "_alt" if alternate else ""]
+				# A Wakeman answers in the Night Watch's words, "my watch took me through …": they fit it as they are.
+				var role_key: String = "pressed_%s_night%s" % ["nightwatch" if f_role == "wakeman" else f_role, "_alt" if alternate else ""]
 				var role_slots: Dictionary = rdef_press.pressed_night_slots(w, n, fact, night, when, C.block_name)
 				text = Dialogue.apply_tics(n.id, Dialogue.voice_line(n.id, role_key, statement, role_slots), n.dialogue_memory)
 				break

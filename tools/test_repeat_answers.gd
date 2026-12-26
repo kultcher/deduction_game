@@ -87,7 +87,7 @@ func _init() -> void:
 		# Injected: the made-up Night Watch reading for night 2 it told the town, as its bluff would.
 		ev.info_log.append({"role": "nightwatch", "day": 2, "shared": true, "fake": true, "data": {"block": ev.home_block, "seen": []}, "text": "kept watch over my block"})
 		var empty_look: Dictionary = {"kind": "vigil", "subject": [], "block": ev.home_block, "source": "player", "day": 2, "phase": C.NIGHT,
-			"text": "Night 2 lookout on %s: nobody stirred." % C.block_name(ev.home_block)}
+			"text": "Night 2 lookout on %s: you saw nobody go out." % C.block_name(ev.home_block)}
 		_check(MindPodium.card_category(w, ev, empty_look) == "night", "an empty lookout on their block presses a night-walking claimant")
 		var other_block: Dictionary = empty_look.duplicate(true)
 		other_block["block"] = "nowhere"

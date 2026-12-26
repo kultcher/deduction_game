@@ -242,10 +242,12 @@ func _check_overlay(g: Game, verdict: Dictionary) -> void:
 	check(v.index == was + 1, "a click on the reveal moves on to the next person")
 	check(v._stage.mouse_filter == Control.MOUSE_FILTER_PASS and v.card.mouse_filter != Control.MOUSE_FILTER_STOP, "the stage and the card pass clicks up to the overlay")
 	var guard := 0
-	while v._final == null and guard < 100:
+	while v._score_page == null and guard < 100:
 		guard += 1
 		v.next()
-	check(v._final != null and not v._stage.visible, "Next through everyone reaches the final screen")
+	check(v._score_page != null and not v._stage.visible, "Next through everyone reaches the score")
+	(v._score_page.find_child("OpenGrimoire", true, false) as Button).pressed.emit()
+	check(v._final != null and not v._stage.visible, "and the score leads to the final screen")
 	var grid = v._final.find_child("TruthGrid", true, false)
 	check(grid != null and grid.get_child_count() == 5 * (g.w.npcs.size() + 1), "the final screen lists every person's truth")
 	var influence = v._final.find_child("YourInfluence", true, false)
@@ -264,7 +266,7 @@ func _check_overlay(g: Game, verdict: Dictionary) -> void:
 	(v._final.find_child("WatchAgain", true, false) as Button).pressed.emit()
 	check(v._stage.visible and v.index == 0, "Watch again starts the reveal over")
 	(v.find_child("Skip", true, false) as Button).pressed.emit()
-	check(v._final != null and not v._stage.visible, "Skip goes straight to the final screen")
+	check(v._score_page != null and v._final == null and not v._stage.visible, "Skip goes straight to the score")
 	var reduced = RevealOverlay.open(host, g, verdict, Callable(), true)
 	check(reduced.card.reduced_motion, "the reduced-motion setting reaches the card")
 

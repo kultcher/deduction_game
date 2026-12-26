@@ -65,6 +65,10 @@ func setup(seed_in: int, npc_count: int = 7, on_cast_ready: Callable = Callable(
 	# default (balanced), so other cases stay trace-identical.
 	if storyteller_setting != "balanced":
 		dlog.add("storyteller_setting", "world", "", {"setting": storyteller_setting, "mode": storyteller.mode})
+	# The "Good townsfolk may lie" switch (Michael, Dec 24), so a replay plays by the same rule. Only when it's on, so every
+	# other case stays trace-identical.
+	if good_lies:
+		dlog.add("good_lies", "world", "", {"on": true})
 	# A script that deals one kind of Demon starts declared (game/demon_declaration.gd).
 	var kinds: Dictionary = {}
 	for d in (case_script.demons if not case_script.demons.is_empty() else ["demon"]):
@@ -239,6 +243,8 @@ func start_phase() -> void:
 			n.loc = _choose_idle_location(n)
 			if n.is_evil() and C.is_day_demon(n.role):
 				n.loc = C.role_def(n.role).free_location(self, n, n.loc, Evil)
+	if phase == C.EVENING:
+		Teamwork.evening(self)
 	_pre_pair()
 	ScriptedCase.apply_busy(self)
 	ScriptedCase.apply_places(self)
@@ -308,9 +314,16 @@ func _idle_pairable() -> Array:
 func _pre_pair() -> void:
 	var max_pairs = 1 if n_npcs < 10 else n_npcs / 5
 	var made = 0
+	# The Demon and the Poisoner, met on purpose: before the player's choice, where it can be seen, or after it (Michael, Dec 24).
+	var meeting: Array = Teamwork.waiting(self)
+	if not meeting.is_empty() and player_options().size() - 2 >= 3 and decision_roll(null, "pre_phase_conversation", Tuning.Setup.PRE_PHASE_CHAT_CHANCE):
+		_make_pair(meeting[0], meeting[1], "pre")
+		meeting = []
+		made += 1
+		max_pairs -= 1
 	# Each pair slot rolls on its own (Nov 8): one failed roll no longer silences the phase.
 	for slot in range(max_pairs):
-		var cands = _idle_pairable()
+		var cands = _idle_pairable().filter(func(n): return not n in meeting)
 		if cands.size() < 2 or player_options().size() - 2 < 3:
 			break
 		if not decision_roll(null, "pre_phase_conversation", Tuning.Setup.PRE_PHASE_CHAT_CHANCE):
@@ -389,6 +402,9 @@ func _witness_meeting(a, b) -> void:
 
 ## After the player's action: remaining idlers on the same location may pair off.
 func _post_pair(talked_id: String) -> void:
+	var meeting: Array = Teamwork.waiting(self)
+	if not meeting.is_empty() and not meeting.any(func(n): return n.id == talked_id):
+		_make_pair(meeting[0], meeting[1], "post")
 	var cands = _idle_pairable().filter(func(n): return n.id != talked_id)
 	var by_loc = {}
 	for n in cands:

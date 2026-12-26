@@ -33,13 +33,14 @@ var night_walk: bool = false
 ## another; a gift that walks every night it can explains them all (BorrowedFace.routine_covers; Michael, Dec 22).
 var walks_some_nights: bool = false
 var day: bool = false
-## A day gift learned at the start of the night (the Augur; Michael, Dec 7): its reading and
+## A day gift learned at night (the Augur; Michael, Dec 7 and 23): its reading and
 ## evil's made-up one come with the night, not the evening.
 var learns_at_night: bool = false
 var minion: bool = false
 
 # Reading shape & solver metadata
-# Shapes: "GROUP_COUNT", "ROLE_AT_SITE", "PING", "ROLE_IN_GROUP", "SECRET_PAIR", "SOCIAL_PAIR", "NIGHT_ROUTE", "NIGHT_EVENT", "NONE"
+# Shapes: "GROUP_COUNT", "ROLE_AT_SITE", "PING", "ROLE_IN_GROUP", "SECRET_PAIR", "SOCIAL_PAIR", "NIGHT_ROUTE",
+# "NIGHT_SPOT" (Wakeman: one person seen out on a block, or not: data["block"], ["who"], ["out"]), "NIGHT_EVENT", "NONE"
 var shape: String = "NONE"
 var produces_readings: bool = false
 var marked_registers: bool = false
@@ -70,6 +71,7 @@ var role_target_pool: String = "good"
 
 # ROLE_AT_SITE shape parameters:
 # - site_mode: "group_count" (Dowser: crowd on a block; Hearthwitch: living lane neighbours)
+#              or "group_minion" (Diviner: whether any of a crowd is a Minion, data["yes"])
 #              or "hearth_relay" (Medium: visits a dead victim's hearth and relays one item)
 # - site_group_key: "group" (Dowser) or "nbrs" (Hearthwitch)
 var site_mode: String = "group_count"
@@ -168,6 +170,8 @@ func implicated(d: Dictionary) -> Array:
 		"ROLE_AT_SITE":
 			if site_mode == "group_count":
 				return group_of(d) if d.get("count", 0) > 0 else []
+			if site_mode == "group_minion":
+				return group_of(d) if d.get("yes", false) else []
 		"ROLE_IN_GROUP":
 			if role_target_pool in ["minion", "demon"]:
 				return _role_group_list(d)
@@ -193,6 +197,9 @@ func clears(d: Dictionary) -> Array:
 		"ROLE_AT_SITE":
 			if site_mode == "group_count":
 				return group_of(d) if d.get("count", 0) == 0 else []
+			# Of being a Minion only: any of them may still be the Demon (Michael, Dec 24).
+			if site_mode == "group_minion":
+				return [] if d.get("yes", false) else group_of(d)
 		"ROLE_IN_GROUP":
 			if role_target_pool == "good":
 				return _role_group_list(d)
@@ -501,6 +508,27 @@ func uses_night_duty_alibi(_w, _n, _nd: int, _was_out: bool) -> bool:
 ## can still be "home" (the Warden before its first night) narrow it.
 func duty_explains_outing(w, n, nd: int) -> bool:
 	return uses_night_duty_alibi(w, n, nd, true)
+
+
+## Whether `n`, claiming this gift, has told the town something and is keeping more back that it could be asked for.
+func keeps_back(_n) -> bool:
+	return false
+
+
+## `n` lets out what it keeps back: a reading to share by the usual ways. `_key`: "asked", or "last" (up for hanging, or its last words).
+func tell_kept(_w, _n, _why: String, _key: String = "asked") -> void:
+	pass
+
+
+## A bluffer leaves this gift for another: nothing it kept back under it may still come out.
+func drop_kept(_n) -> void:
+	pass
+
+
+## A made-up reading for a night evil was seen out on `block`, for a claim changed to this gift: one that has it there
+## (Evil.backfill_reading). {} where the gift's ordinary made-up reading says nothing of where it was.
+func bluff_reading_at(_w, _n, _block: String) -> Dictionary:
+	return {}
 
 
 ## Night-whereabouts alibi for a claimant of this role on night `nd`.

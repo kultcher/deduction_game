@@ -188,7 +188,7 @@ The [Augur rework](../archive/design/augur_rework.md) uses the Augur's first fre
 
 **Dec 7 (Michael):** poison from the previous night breaks the Augur's reading (option a). The Augur's Field Manual entry says so. Quill builds it in batch 2.
 
-**Dec 23 (Michael), replacing Dec 7:** the learning is the ability, so poison that lands that same night breaks the reading. Not built yet ([augur.md](../roles/augur.md), Part 3, #5).
+**Dec 23 (Michael), replacing Dec 7:** the learning is the ability, so poison that lands that same night breaks the reading. Built Dec 24 ([augur.md](../roles/augur.md)).
 
 ## Chronicler
 
@@ -231,6 +231,17 @@ Under the [Confessor rework](../archive/design/confessor_rework.md), the Confess
 
 **Dec 8 (Michael):** every Marked check follows the Storyteller's per-lean rates (65% neutral, 80% leaning evil, 50% leaning good), for consistency. Here that's the chance Marked triggers forgetting, which replaces the rework's flat 50%. Built in #860.
 
+## Diviner
+
+*Experimental (Michael, Dec 24); the name is a placeholder.* The Dowser rework: learns only whether at least one of the crowd is a Minion.
+
+- **What does the Storyteller choose?** Whether each Marked person in the group registers as a Minion, at the lean's usual Marked rate.
+- **When is it fixed?** No standing choice. It is resolved when the Diviner reads that day's crowd.
+- **Who counts?** A Scion does until it becomes the Demon. The Demon doesn't, nor does someone the Revenant turned.
+- **How can a true reading help good?** A "no" clears the whole group of being Minions, though any of them could still be the Demon. A "yes" about a small group is a lead.
+- **How can a true reading favor evil?** A "yes" about a big crowd says little, and casts doubt on everyone in it. A "no" can be mistaken for clearing the Demon.
+- **Broken:** wrong three times in four, whichever way the Storyteller leans.
+
 ## Dowser
 
 - **What does the Storyteller choose?** Whether each Marked person in the group registers as evil. The group comes from the Dowser's first qualifying daytime crowd on their block.
@@ -256,6 +267,20 @@ Under the [Confessor rework](../archive/design/confessor_rework.md), the Confess
 **Dec 6 (Michael):** the judge reads a Marked registration at 65%, replacing the Dec 5 even odds. The Storyteller uses 65%, 80% or 50% by lean.
 
 **Batch 5 (decided Dec 7, built in #860), under the evil lean:** as the Gravedigger, but it never shows a Demon-killed person as evil.
+
+## Gainsayer
+
+*Experimental (Michael, Dec 24). The role is in [docs/roles/gainsayer.md](../roles/gainsayer.md). Quill's draft, with Michael's Dec 24 rulings and the suggestions he adopted.*
+
+- **What does the Storyteller choose?** Which absent Minion, which absent burden, and which person who isn't the Demon. Fixed at game start. A Marked soul can be the person only when the Mark doesn't register as the Demon, at the Mark's own rates.
+- **How can a true reading help good?** It rules out a Minion and a burden, so a claim or reading that names either is a lie or a mistake, and takes one person off the list of possible Demons.
+- **How can a true reading favor evil?** When the person is a Minion, who gets true cover.
+- **How can a mistaken reading help evil?** By clearing the Demon, hiding the Poisoner or the Revenant, or telling a Delusional holder that nobody is Delusional.
+- **Healthy, Balanced and Spiteful:** drawn evenly, whatever the lean. If the lean picked Minions, about 7 in 10 people it cleared would be Minions, and players would learn to suspect whoever it names. Drawn evenly, it's 1 in 4 in a town of ten and 1 in 5 in a town of seven.
+- **Healthy, Friendly:** a weighted draw, never a certainty. It favours ruling out the Poisoner and Delusional, and clearing a good soul over a Minion.
+- **Broken, Balanced and Spiteful:** two lies and a truth, or two truths and a lie. Each fact goes the lean's way 65% of the time, on Spiteful too. The burden is usually true, unless Delusional is the one in play, when it usually names Delusional. The Minion is usually false, naming a dealt Minion that's hard to confirm (the Poisoner and the Revenant first). The person is the Demon or a Minion, but about one time in four a good soul (Michael, Dec 24), and settles the count.
+- **Broken, Friendly:** no lean. Each fact is wrong three times in four on its own. When it falsely rules out a Minion, it prefers one likely to show itself, the Changeling or the Scion.
+- **Always:** a broken reading never clears the good soul evil is framing as the Demon.
 
 ## Gravedigger
 
@@ -364,7 +389,7 @@ The reworked Martyr can publicly declare once per case when the meeting settles 
 - **How can a true reading help good?** A Yes corroborates a listed good role claim and clears the target as good if all three roles are good. If the town can rule out the listed good roles for the target, a Yes points toward the listed Minion or a Marked registration.
 - **How can a true reading favor evil?** Include a Minion's actual role and their planned good bluff on the same list. When the Registrar checks them, a genuine Yes can appear to corroborate the bluff.
 - **How can a mistaken reading help evil?** Give a false Yes for someone whose actual role is outside the list. If the list includes a Minion and the target has no credible claim to a listed good role, the town may suspect them of being that Minion. A false No can undermine a genuine claim to a listed role.
-- **Additional considerations.** Poison and Delusion affect only the nightly check. The initial list always satisfies the setup rules. The current game can give a Delusional Registrar an entirely out-of-play list. This design removes that exception. A Marked target can still register as a listed Minion on a nightly check. Storyteller control over that registration is open.
+- **Additional considerations.** Poison and Delusion affect only the nightly check. The initial list always satisfies the setup rules, for a Delusional Registrar too (#729). A Marked target can still register as a listed Minion on a nightly check, at the Storyteller's rate (batch 3, below).
 
 **Batch 3 (built, #849; Michael, Dec 6–7):** a Marked soul reads as evil at the lean's Marked rate (65% neutral, 80% evil, 50% good; the old rate with the Storyteller off). Broken readings never lean good.
 - **The three-role list doesn't lean** (Michael).
@@ -446,6 +471,30 @@ The reworked Martyr can publicly declare once per case when the meeting settles 
 
 **Dec 8 (Michael), the information changes:** a surviving Veteran learns the attacker's **home block**, where it came from, not the last block on its route. That matches the new description, "they learn which block the attacker came from". Built in #864 (Quill).
 
+## Wakeman
+
+*Experimental (Michael, Dec 24); the name is a placeholder.* The Night Watch rework: walks to a block each night and learns of one person who was out there, or one who wasn't. People at home don't count as there. With nobody out it is always "wasn't", and it is never told that the block was empty.
+
+- **What does the Storyteller choose?** Which kind of answer, and whom it names. It prefers "was there" when it can.
+- **When is it fixed?** No standing choice. It is resolved for the block walked to that night.
+- **A sound gift generally helps good.** It tells of someone out when it can: an evil soul first, then a good walker evil has been framing, seen where their gift takes them,
+  then anyone else.
+- **With nobody to tell of, "wasn't there"** goes by where people live (Michael, Dec 26). Not seeing someone away from their own street says little, but on it, it says they
+  never left home to kill. So:
+  1. someone good evil is framing, whom the town has come to suspect, if they live on that block or the murder was there;
+  2. otherwise anyone who lives there, evil included, at random;
+  3. if nobody else lives there, anyone who wasn't there, at random.
+
+  Someone is always being framed, so a frame counts only once it's working: the living good suspect them, on average, at least twice as much as they do the living in general
+  (`FRAME_WORKS_RATIO`; Michael, Dec 26). Suspicion isn't a chance of being evil, so a fixed floor such as 40% would almost never apply.
+- **Leaning evil** it's still true, but any true answer will do, "was there" when it can.
+- **At the murder,** if only good souls walked there, it tells of someone who didn't instead, chosen the same way, since being seen there would hurt them.
+- **It never says** "wasn't there" of someone who walked there behind a stolen face.
+- **A night nobody can be seen** (Vindictus) reads like any quiet one: always "wasn't".
+- **Broken: wrong three times in four,** whichever way the Storyteller leans, so nobody can simply turn it round (Michael, Dec 24). The rest of
+  the time it gives an ordinary true answer, "was there" when it can, without the lean towards helping good.
+- **When it's wrong,** it never clears evil's Demon frame, and nor does it when it's right. Its harmful answers clear the Demon or show the Demon frame at a murder; elsewhere they show the Demon while it hunted another block, or else evil's Minion frame out walking. Leaning evil it gives those; otherwise about half the time, and another false one the rest.
+
 ## Warden
 
 - **What does the Storyteller choose?** Nothing. The Warden chooses whose door to guard.
@@ -516,7 +565,7 @@ Most Storyteller choices for Burdens happen at setup. Apply the case script's pl
 
 The Revenant's possession target is a Storyteller choice. The role entries above cover how Poisoner-induced mistakes can affect each gift.
 
-The Poisoner, Brute and Scion have no Storyteller choice: whom they target is the evil NPC's own decision (Beadle's). They have no entries and no Phase 2 batch (Michael, Dec 6). The same goes for the Breathstealer, which becomes an experimental Demon (Michael, Dec 6). The Changeling, now a Default Minion, has no entry yet.
+The Poisoner, Maniac and Scion have no Storyteller choice: whom they target is the evil NPC's own decision (Beadle's). They have no entries and no Phase 2 batch (Michael, Dec 6). The same goes for the Breathstealer, which becomes an experimental Demon (Michael, Dec 6). The Changeling, now a Default Minion, has no entry yet.
 
 ### Revenant
 

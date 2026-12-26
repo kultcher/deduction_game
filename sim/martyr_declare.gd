@@ -151,6 +151,8 @@ static func decide(w, condemned, res: Dictionary) -> Dictionary:
 	var st = w.storyteller
 	var saved: bool = (not bluff) and not condemned.is_evil() \
 		and not (st.registers_evil(w, by, condemned) if st != null else w.registers_evil(condemned)) and not by.gift_broken()
+	if not bluff:
+		load("res://sim/ability_log.gd").note(w, by, [condemned.id])  # its offer, whatever comes of it
 	by.gift_used = true
 	var M = _mind()
 	var MM = load("res://sim/mind_meeting.gd")

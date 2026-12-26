@@ -201,6 +201,7 @@ func _ready() -> void:
 	canvas.group_removal_requested.connect(remove_nodes)
 	canvas.file_requested.connect(file_premise)
 	canvas.link_cancelled.connect(func(): say(""))
+	canvas.cut_requested.connect(cut_string)
 	canvas.file_state = file_state
 	canvas.gather_set = _gather_set
 	canvas.field_requested.connect(func(id, field): Fields.field_popup(self, id, field))
@@ -824,12 +825,14 @@ func _file() -> int:
 		Sfx.cue(self, "refuse")
 	return number
 
-## The filing note for answers a case reuses from an earlier case (Michael's wording, Nov 18).
+## The filing note for answers a case reuses from an earlier case (Michael's wording, Nov 18 and Dec 25). It warns only where one of them can
+## be scored: a wrong one can then cost this case.
 func carried_note(carried: Array) -> String:
+	var one: bool = carried.size() == 1
 	var parts: Array = carried.map(func(c): return board.carried_answer_text(c))
-	return "This case keeps your earlier %s: %s. Clear %s on the card if this case shouldn't use %s." % [
-		"answer" if carried.size() == 1 else "answers", "; ".join(PackedStringArray(parts)),
-		"it" if carried.size() == 1 else "them", "it" if carried.size() == 1 else "them"]
+	var risk: bool = carried.any(func(c): return preload("res://ui/workshop_card_layout.gd").scores(WorkshopSolver.card_by_id(board.view, c.card), c.answer))
+	return "This case keeps your earlier %s: %s.%s Clear %s on the card to leave %s out." % ["answer" if one else "answers", "; ".join(PackedStringArray(parts)),
+		"" if not risk else " If it's wrong, it can weaken this case." if one else " If one is wrong, it can weaken this case.", "it" if one else "them", "it" if one else "them"]
 
 ## A filed case and every earlier revision of it (Live.file links them by "revises"):
 ## refiling the same case isn't carrying answers from another one.
@@ -959,6 +962,23 @@ func remove_node(id: String) -> void:
 	_remove_one(id)
 	if not board.nodes.has(case_root):
 		case_root = board.selected
+	_undo["after"] = board.export_data()
+	undo_button.disabled = false
+	_session_changed()
+
+## Cut one string, with the same step of undo as taking a card away (Michael, Dec 26).
+func cut_string(edge: Dictionary, at: Vector2) -> void:
+	if board == null or not board.links.has(edge):
+		return
+	if g != null and g.has_meta("tutorial"):
+		var tut = g.get_meta("tutorial")
+		if tut != null and is_instance_valid(tut) and tut.board_gate().begins_with("workshop_"):
+			say(tut.reason(tut.current()))
+			return
+	_undo = {"canvas": board.export_data(), "root": case_root, "files": files.duplicate(true)}
+	canvas.strings.cut(edge, at)
+	Sfx.cue(self, "cut")
+	board.unlink(edge.from, edge.to)
 	_undo["after"] = board.export_data()
 	undo_button.disabled = false
 	_session_changed()

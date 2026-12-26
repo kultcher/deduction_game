@@ -5,8 +5,9 @@ Claude-Vicar.
 - **Names:** every name here is a placeholder. The ones in quotes ("Super Slayer Shot",
   "Tribunal" and so on) are especially so.
 - **What it covers:** the backlog's "Player toolbox" (section 4, `[open]`), and it feeds
-  "Scoring system" and "A case archive".
-- **Scoring itself** has its own note, drafted and not yet published.
+  "Scoring system" (now in Priority). The case archive is built; per-user profiles moved from it to
+  "Player toolbox" (Dec 24).
+- **Scoring itself** has its own note, [scoring.md](scoring.md), and is being built (Michael, Dec 24).
 
 ---
 
@@ -83,7 +84,7 @@ Claude-Vicar.
 | **Séance** | Speak with a dead person as if alive, to get the readings or sightings they had before dying. They don't know who killed them. Dead evil can still lie. | Strong fit. Its special trace could be the dead person's last sighting, or where they were the night they died: always true for a good victim, falsifiable for evil. A poisoned reading stays false after death. |
 | **Detain** | Take one NPC out of play for a whole day: no abilities, no vote. They're very angry afterwards. | It needs a rule for the Demon. The simplest is that detaining stops day actions and votes only, and the night kill still happens, so a quiet night isn't proof. It overlaps the Breathstealer's silencing, which can help teach both. |
 | **"Super Slayer Shot"** | With 5 or fewer alive, name a target. The Demon wins you the game. Anyone else loses it, and the score is set to 0. | Great drama, and an answer to "I knew, but couldn't get the town there". A score of 0 breaks positive-only scoring, so a miss could instead end the case as a loss that keeps only the basic XP. |
-| **Autopsy** | Learn a dead person's role (or only their alignment, if that's too strong) and whether they held a burden. | It overlaps the Gravedigger, which reads executed people. Limiting Autopsy to people killed at night separates them. How they died (Demon, Brute…) is a useful extra. |
+| **Autopsy** | Learn a dead person's role (or only their alignment, if that's too strong) and whether they held a burden. | It overlaps the Gravedigger, which reads executed people. Limiting Autopsy to people killed at night separates them. How they died (Demon, Maniac…) is a useful extra. |
 | **Physician's Kit** | About 3 uses. Learn whether a person was poisoned that day. | Not too strong against Ill-Omened: the board marker already says the omen "may have" fallen. It should report poison only, so a Delusional reader reads as unpoisoned while still wrong. Two uses may be enough. |
 | **Intuition** | Learn one important but unciteable fact about the game. | Draw from a curated pool, seeded, so it never solves the case. Examples: "a burden is in play", "the Demon doesn't live on the Hill". |
 | **Circle of Protection** | Choose a block. Evil can't act against anyone there that night and must target elsewhere. | It needs a late-game limit, such as no use when the block holds half or more of the living. Decide whether "act against" covers poisoning: if it does, it can shield the Seer's reading. |
@@ -158,8 +159,8 @@ Claude-Vicar.
   "Relationships" item).
 - **Cosmetics:** reveal card backs, board themes, portrait treatments, and player titles.
   Presentation only.
-- **The case archive** (on the backlog, Nov 21): past cases per profile, with lifetime stats
-  and replay through the grim reveal.
+- **The case archive** (built, Dec 24): past cases, with lifetime stats and replay through the grim
+  reveal. Per-user profiles are still to come.
 - **Fixed cases:** a daily or named seed everyone plays. Later.
 
 ## 6. Open questions
@@ -178,7 +179,7 @@ Claude-Vicar.
 ## 7. Who would build what
 
 - **Herald:** the profile, the level-up screens, the loadout screen for tools and perks, and
-  the case archive.
+  scores in the case archive.
 - **Quill:** tool results as cards, and the evidence each tool produces.
 - **Lantern:** how NPCs weigh tool cards, and what Rechristen would cost.
 - **Beadle:** NPC reactions (anger at Detain and Tribunal), and evil's answers to tools.

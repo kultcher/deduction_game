@@ -302,7 +302,8 @@ static func window_alibis(w, s, d, ctx: Dictionary) -> Array:
 			nights[int(c.get("day", -1))] = true
 	var out: Array = []
 	for b in s.beliefs:
-		if b.get("kind", "") == "stayed_in" and b.get("who", "") == d.id and nights.has(int(b.get("day", -2))):
+		# Never one made up to frame them, which evil may not have got to say (Bailiff on #1465).
+		if b.get("kind", "") == "stayed_in" and not b.get("frame", false) and b.get("who", "") == d.id and nights.has(int(b.get("day", -2))):
 			if not s.told_to.has("town|alibi:%s:%d" % [d.id, int(b.day)]):
 				out.append(b)
 	return out
@@ -335,7 +336,7 @@ static func _backed_against(w, s, d, x: Dictionary) -> Dictionary:
 		return {}
 	if p[0] == "info":
 		var e: Dictionary = x.get("entry", {})
-		if str(e.get("role", "")) == "nightwatch" and d.id in e.get("data", {}).get("seen", []):
+		if d.id in Gifts.seen_out(e):
 			return {"key": "back_sighting_against", "kind": "sighting", "id": eid, "src": p[1], "night": int(e.get("day", -1))}
 		if d.id in Gifts.implicated(e):
 			return {"key": "back_reading_against", "kind": "reading", "id": eid, "src": p[1], "night": -1}

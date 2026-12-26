@@ -21,7 +21,7 @@ const BATCH7_SLOTS = {
 	"private_reveal_early": {"role": "Surveyor"},
 	"hint_why_empty_1": {},
 	"hint_why_empty_2": {},
-	"hint_why_lead": {"target": "Fenwick"},
+	"hint_why_lead": {"target": "Finnegan"},
 	"hint_why_confidential": {},
 	"press_not_about_me": {},
 	"press_counter_claim": {"role": "Seer", "rival": "Odette"},
@@ -32,6 +32,10 @@ const BATCH7_SLOTS = {
 	"pressed_warden_night_alt": {"target": "Agnes", "when": "last night"},
 	"pressed_nightwatch_night": {"block": "the Docks", "when": "last night"},
 	"pressed_nightwatch_night_alt": {"block": "the Docks", "when": "last night"},
+	"rebut_stayed_in": {"claimant": "Agnes", "night": "the second night"},
+	"stayed_in_doubt": {"claimant": "Agnes", "night": "the second night"},
+	"duty_wakeman": {"block": "the Docks"},
+	"wakeman_withhold": {},
 	"pressed_lamplighter_night": {"when": "last night"},
 	"pressed_lamplighter_night_alt": {"when": "last night"},
 	"pressed_medium_night": {"hearth": "Rowan's hearth", "when": "last night"},
@@ -53,17 +57,17 @@ const BATCH7_SLOTS = {
 	"repeat_fear_2": {},
 	"repeat_gift_1": {},
 	"repeat_gift_2": {},
-	"role_query_public": {"names": "Agnes and Hollis", "role": "Seer"},
-	"role_query_private_direct": {"who": "Isolde", "role": "Warden"},
-	"role_query_private_via": {"who": "Isolde", "via": "Edda", "role": "Warden"},
+	"role_query_public": {"names": "Agnes and Howell", "role": "Seer"},
+	"role_query_private_direct": {"who": "Isobel", "role": "Warden"},
+	"role_query_private_via": {"who": "Isobel", "via": "Edda", "role": "Warden"},
 	"role_query_reading": {"reading": "neither Agnes nor Jory read as the Demon"},
 	"role_already_claimed": {"role": "Archivist"},
 	"role_already_claimed_none": {},
-	"defence_red_herring": {"source": "Hollis"},
+	"defence_red_herring": {"source": "Howell"},
 	"warden_doors_report": {"doors": "the first night at Agnes's door"},
 	"warden_saves_claim": {"saves": "Agnes on night 1"},
-	"meeting_relay_reading": {"role": "Seer", "reading": "one of Fenwick and Kiran read as the Demon"},
-	"defence_pair_other": {"source": "Hollis", "other": "Fenwick"},
+	"meeting_relay_reading": {"role": "Seer", "reading": "one of Finnegan and Kiran read as the Demon"},
+	"defence_pair_other": {"source": "Howell", "other": "Finnegan"},
 	"defence_fear_plea": {},
 }
 const BATCH5_SLOTS = {
@@ -77,17 +81,17 @@ const BATCH5_SLOTS = {
 	"present_reject_would_hang": {"target": "Edda"},
 	"present_unmoved": {"target": "Edda"},
 	"present_already": {"target": "Edda"},
-	"present_alt_accept": {"demon": "Fenwick", "accomplice": "Odette", "target": "Edda"},
-	"present_alt_partial": {"demon": "Fenwick", "accomplice": "Odette", "target": "Edda"},
-	"present_alt_reject": {"demon": "Fenwick", "accomplice": "Odette"},
-	"present_alt_accept_solo": {"demon": "Fenwick", "target": "Edda"},
-	"present_alt_partial_solo": {"demon": "Fenwick", "target": "Edda"},
-	"present_alt_reject_solo": {"demon": "Fenwick"},
-	"present_alt_marked": {"marked": "Isolde"},
+	"present_alt_accept": {"demon": "Finnegan", "accomplice": "Odette", "target": "Edda"},
+	"present_alt_partial": {"demon": "Finnegan", "accomplice": "Odette", "target": "Edda"},
+	"present_alt_reject": {"demon": "Finnegan", "accomplice": "Odette"},
+	"present_alt_accept_solo": {"demon": "Finnegan", "target": "Edda"},
+	"present_alt_partial_solo": {"demon": "Finnegan", "target": "Edda"},
+	"present_alt_reject_solo": {"demon": "Finnegan"},
+	"present_alt_marked": {"marked": "Isobel"},
 	"present_defend_partial": {"target": "Edda"},
 	"present_defend_reject": {"target": "Edda"},
 	"present_defend_open": {"target": "Edda"},
-	"present_points_elsewhere": {"target": "Edda", "rival": "Fenwick"},
+	"present_points_elsewhere": {"target": "Edda", "rival": "Finnegan"},
 	"present_weighs_against": {"target": "Edda"},
 	"present_conflict_weighing": {},
 	"present_conditional": {},
@@ -362,7 +366,7 @@ func _dated_sighting_wording() -> void:
 
 ## An evil Medium bluff's night story names the hearth of its fake reading, not where it was.
 func _wording() -> void:
-	_check(C.natural_nights("Fenwick says they were home on night 0.") == "Fenwick says they were home on the night before you arrived.", "night 0 reads as the night before you arrived")
+	_check(C.natural_nights("Finnegan says they were home on night 0.") == "Finnegan says they were home on the night before you arrived.", "night 0 reads as the night before you arrived")
 	_check(C.natural_nights("night 10 and night 1") == "night 10 and night 1", "other nights are untouched")
 	_check(C.third_person("I looked at Greta and Jory: one of them reads as the demon") == "they looked at Greta and Jory: one of them reads as the demon", "relayed readings are retold in the third person")
 	var g = _game(7102)
@@ -495,7 +499,7 @@ func _test_rebut_lied_about_me() -> void:
 	var a: String = Dialogue.voice_line("bart", "rebut_lied_about_me", "fallback", slots)
 	_check(a == Dialogue.voice_line("bart", "rebut_lied_about_me", "fallback", slots) and "Lian" in a and "the second night" in a and not ("{" in a), "a rebuttal fills its slots and picks the same variant every time (%s)" % a)
 	var seen := {}
-	for liar in ["Lian", "Greta", "Jory", "Odette", "Kiran", "Edda", "Merrin", "Nisha"]:
+	for liar in ["Lian", "Greta", "Jory", "Odette", "Kiran", "Edda", "Merritt", "Nisha"]:
 		seen[Dialogue.voice_line("bart", "rebut_lied_about_me", "fallback", {"liar": liar, "night": "the second night", "claim": "I was out"}).replace(liar, "X")] = true
 	_check(seen.size() == 2, "both variants come up across different liars (%d)" % seen.size())
 
@@ -504,7 +508,7 @@ func _test_rebut_lied_about_me() -> void:
 func _test_support_lines() -> void:
 	for id in CAST_IDS:
 		var seen: Dictionary = {}
-		for target in ["Lian", "Greta", "Jory", "Odette", "Kiran", "Edda", "Merrin", "Nisha", "Agnes", "Hollis", "Isolde", "Fenwick"]:
+		for target in ["Lian", "Greta", "Jory", "Odette", "Kiran", "Edda", "Merritt", "Nisha", "Agnes", "Howell", "Isobel", "Finnegan"]:
 			var line: String = Dialogue.voice_line(id, "support_vibes_for", "FALLBACK", {"target": target})
 			_check(line != "FALLBACK" and target in line and not ("{" in line), "%s speaks up for %s in their own voice" % [id, target])
 			seen[line.replace(target, "X")] = true
@@ -518,7 +522,7 @@ func _test_voice_pack_completeness_and_symmetry() -> void:
 	# other ("_to_town", "_private"; Michael, Dec 23). They aren't part of the shared set.
 	var ref_keys: Array = Voices.VOICES["agnes"].keys().filter(func(k): return not str(k).ends_with("_to_town"))
 	ref_keys.sort()
-	_check(ref_keys.size() == 432, "Agnes voice pack contains all 432 keys (got %d; +5 back_* (Michael, Dec 23), +1 suggest_changeling_public_again (Michael, Dec 23), +3 own_face_watch, own_face_seen and own_face_answer (Michael, Dec 22), +1 suggest_changeling_public (Michael, Dec 22), +1 defence_lying_night (Michael, Dec 22), +2 chime_no_hang and chime_would_hang (Michael, Dec 22), +2 day_you_were_there and defence_framed (Michael, Dec 22), +2 present_accept_no_hang and present_reject_would_hang (Michael, Dec 22), +1 present_self_unsure (Michael, Dec 22), +1 meeting_relay_contest (Michael, Dec 21), +3 present_defend_partial/reject/open (Michael, Dec 21; playtest 35941, B1), +2 vote_yes_swing_close and vote_yes_close (Michael, Dec 18), +9 meeting beat, citations and answer disclosures (Michael, Dec 17), +17 taking stock (Michael, Dec 17), +15 NPC questions (Michael, Dec 17), +1 nominate_withheld_revenant (Michael, Dec 15), +3 present_partial_short/near/far (Michael, Dec 15), -1 role_query_not_me_leadin (unread since #990), +7 confront, +2 rebut_seen_out, +4 rebut_reading, +2 rebut_seen_elsewhere, +1 anger_broke_lookout, +1 sighting_borrowed_face, -2 quarter trace keys, +4 rebut_lied_about_me, +4 chime, +3 seer_yes, +9 support)" % ref_keys.size())
+	_check(ref_keys.size() == 459, "Agnes voice pack contains all 459 keys (got %d; +3 gainsayer_callout* (Michael, Dec 25), +10 gainsayer_* (Michael, Dec 25), +1 take_back_claim (Michael, Dec 25), +2 rebut_stayed_in and stayed_in_doubt (Michael, Dec 24), +2 duty_wakeman and wakeman_withhold (Michael, Dec 24), +9 reason_* (Michael, Dec 23), +5 back_* (Michael, Dec 23), +1 suggest_changeling_public_again (Michael, Dec 23), +3 own_face_watch, own_face_seen and own_face_answer (Michael, Dec 22), +1 suggest_changeling_public (Michael, Dec 22), +1 defence_lying_night (Michael, Dec 22), +2 chime_no_hang and chime_would_hang (Michael, Dec 22), +2 day_you_were_there and defence_framed (Michael, Dec 22), +2 present_accept_no_hang and present_reject_would_hang (Michael, Dec 22), +1 present_self_unsure (Michael, Dec 22), +1 meeting_relay_contest (Michael, Dec 21), +3 present_defend_partial/reject/open (Michael, Dec 21; playtest 35941, B1), +2 vote_yes_swing_close and vote_yes_close (Michael, Dec 18), +9 meeting beat, citations and answer disclosures (Michael, Dec 17), +17 taking stock (Michael, Dec 17), +15 NPC questions (Michael, Dec 17), +1 nominate_withheld_revenant (Michael, Dec 15), +3 present_partial_short/near/far (Michael, Dec 15), -1 role_query_not_me_leadin (unread since #990), +7 confront, +2 rebut_seen_out, +4 rebut_reading, +2 rebut_seen_elsewhere, +1 anger_broke_lookout, +1 sighting_borrowed_face, -2 quarter trace keys, +4 rebut_lied_about_me, +4 chime, +3 seer_yes, +9 support)" % ref_keys.size())
 	for id in CAST_IDS:
 		# A voice may have a second line for a case that clears someone ("_clear") or for a night it
 		# refused to speak of ("_refused"), where its own ordinary line sounds wrong (playtest 32927).
@@ -541,11 +545,11 @@ func _test_voice_pack_completeness_and_symmetry() -> void:
 	# {Place}/{When} are the capitalised forms some voices start a sentence with; the same
 	# value here, so the line keeps it whichever form the voice uses.
 	var day_slots: Dictionary = {"place": "Gallows Hill", "Place": "Gallows Hill", "when": "at noon", "When": "at noon"}
-	all_string_keys["defence_day_others"] = day_slots.merged({"others": "Agnes and Hollis"})
+	all_string_keys["defence_day_others"] = day_slots.merged({"others": "Agnes and Howell"})
 	all_string_keys["defence_day_alone"] = day_slots.duplicate()
 	all_string_keys["defence_day_others_pointed_stand"] = day_slots.merged({"suspect": "Kiran"})
 	# Playtest 23973 (Michael, Nov 17).
-	all_string_keys["present_clashes_moved"] = {"target": "Merrin"}
+	all_string_keys["present_clashes_moved"] = {"target": "Merritt"}
 	all_string_keys["defence_lying_alone"] = {"source": "Kiran"}
 	all_string_keys["defence_lied"] = {"source": "Kiran"}
 	# Doubting one's own gift (Michael, Nov 17): good and evil say the same line.
@@ -558,11 +562,11 @@ func _test_voice_pack_completeness_and_symmetry() -> void:
 	all_string_keys["suggest_changeling_public"] = {"block": "Mill Lane", "night": "the second night"}
 	all_string_keys["suggest_changeling_public_again"] = {"block": "Mill Lane", "night": "the second night"}   # said once already at this meeting (Michael, Dec 23)
 	# Backing a reason the town has already heard (Michael, Dec 23): good and evil alike.
-	all_string_keys["back_reading_against"] = {"target": "Merrin", "reader": "Edda"}
-	all_string_keys["back_sighting_against"] = {"target": "Merrin", "witness": "Hollis", "night": "the second night"}
-	all_string_keys["back_contradiction_against"] = {"target": "Merrin"}
-	all_string_keys["back_reading_for"] = {"target": "Merrin", "reader": "Edda"}
-	all_string_keys["back_home_for"] = {"target": "Merrin", "witness": "Hollis", "night": "the second night"}
+	all_string_keys["back_reading_against"] = {"target": "Merritt", "reader": "Edda"}
+	all_string_keys["back_sighting_against"] = {"target": "Merritt", "witness": "Howell", "night": "the second night"}
+	all_string_keys["back_contradiction_against"] = {"target": "Merritt"}
+	all_string_keys["back_reading_for"] = {"target": "Merritt", "reader": "Edda"}
+	all_string_keys["back_home_for"] = {"target": "Merritt", "witness": "Howell", "night": "the second night"}
 	# Filling a quiet meeting (Michael, Nov 20): any speaker, evil included, so no slots.
 	all_string_keys["silence_breaker"] = {}
 	# Night-sighting rebuttals (Michael, Nov 20): block terms, said by good and evil alike.
@@ -571,14 +575,14 @@ func _test_voice_pack_completeness_and_symmetry() -> void:
 	for nk in ["defence_night_no_death", "private_night_no_death"]:
 		all_string_keys[nk] = {"when": "on the second night"}
 	# "It's another of us" (89077, Michael, Nov 18): a defence against a reading over a group.
-	all_string_keys["defence_group_named"] = {"source": "Kiran", "others": "Dorian and Bartholomew"}
+	all_string_keys["defence_group_named"] = {"source": "Kiran", "others": "Desmond and Bartholomew"}
 	all_string_keys["defence_group_others"] = {"source": "Kiran"}
 	# Supporters at a nomination (Michael, Dec 10). support_vibes_for has variants: see _test_support_lines.
 	for sk in ["support_vibes_against", "support_vouch", "support_hint", "support_exonerate", "support_counter_claim"]:
 		all_string_keys[sk] = {"target": "Edda"}
 	all_string_keys["support_vouch_named"] = {"target": "Edda", "role": "Warden"}
 	all_string_keys["support_window_alibi"] = {"target": "Edda", "when": "on the second night"}
-	all_string_keys["support_exonerate_recall"] = {"reading": "one of Fenwick and Kiran read as the Demon"}
+	all_string_keys["support_exonerate_recall"] = {"reading": "one of Finnegan and Kiran read as the Demon"}
 	for key in all_string_keys:
 		var slots: Dictionary = all_string_keys[key]
 		var seen: Dictionary = {}
@@ -775,7 +779,7 @@ func _test_batch7_conversations_press_roles_and_meetings() -> void:
 	# 1. doubted_visual resolves with cue == "doubted_visual" across all 15 characters.
 	for id in CAST_IDS:
 		var mem: Dictionary = {}
-		var res: Dictionary = Dialogue.compose(id, {"kind": "doubted", "statement": "I saw Fenwick on the Market last night."}, {"challenged": true, "visual": true}, mem)
+		var res: Dictionary = Dialogue.compose(id, {"kind": "doubted", "statement": "I saw Finnegan on the Market last night."}, {"challenged": true, "visual": true}, mem)
 		_check(res.get("cue", "") == "doubted_visual" and not ("[PH]" in res.get("text", "")), "%s resolves doubted_visual cue cleanly" % id)
 
 	# 2. Day 1 unpressed private_reveal_early works for non-Constance cast members too.
@@ -975,7 +979,9 @@ func _test_all_15_voices_slice5_keys() -> void:
 	var agnes_table: Dictionary = Voices.VOICES["agnes"]
 	var total_str: int = 0
 	var dear_str: int = 0
-	var endearment := RegEx.create_from_string("\\b(dear|love)\\b")   # whole words: {beloved} is a name slot
+	# Whole words ({beloved} is a name slot), and only as something she calls you: "My love for {beloved}", "the
+	# Unrequited love" and "dear to me" aren't.
+	var endearment := RegEx.create_from_string("(?<!my )(?<!unrequited )\\blove\\b|\\bdear\\b(?! to me)")
 	for k in agnes_table:
 		if agnes_table[k] is String:
 			total_str += 1

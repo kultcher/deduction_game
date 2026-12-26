@@ -67,13 +67,13 @@ static func reading(w, n, rd: Dictionary, reader: String, reader_id: String = ""
 		if owns:
 			var ba: Dictionary = B.answer_evil_reading(w, n, rd, false, "player", reader)
 			if not ba.is_empty():
-				return _owned(w, n, ba, reader)
+				return _owned(w, n, ba, reader, reader_id)
 		w.dlog.think(n.id, "confront", "Confronted with %s's reading that names me evil: I keep the mark to myself and deny it." % (reader if reader != "" else "a"))
 		return {"line": _line(n, "deny", slots), "fact": {}, "done": false}
 	if n.is_evil():
 		var bluff: Dictionary = B.answer_evil_reading(w, n, rd, false, "player", reader)
 		if not bluff.is_empty():
-			return _owned(w, n, bluff, reader)
+			return _owned(w, n, bluff, reader, reader_id)
 	return _denied(w, n, rd, reader, reader_id, slots, "Confronted")
 
 ## The answer of someone who doesn't own the Mark: "the reader is lying", "their gift is turned", a plain
@@ -89,7 +89,8 @@ static func _denied(w, n, rd: Dictionary, reader: String, reader_id: String, slo
 	var away: Dictionary = D.look_elsewhere(w, n, rd, reader_id) if opts.size() > 1 and w.by_id.has(reader_id) and w.by_id[reader_id].alive else {}
 	if not away.is_empty():
 		opts.append("look_elsewhere")
-	var pick: String = _pick(w, n, opts, ["reading", reader, int(rd.get("day", -1))])
+	# Drawn by who they are, never by their shown name: renaming someone mustn't change an answer (Michael's new names, Dec 26).
+	var pick: String = _pick(w, n, opts, ["reading", reader_id, int(rd.get("day", -1))])
 	var who: String = reader if reader != "" else "a"
 	if n.is_evil():
 		w.dlog.think(n.id, "lie", "%s with %s's reading that names it evil: answers '%s'." % [how, who, pick], {"lie": true, "why": "denying a reading that names it evil", "answer": pick})
@@ -132,8 +133,8 @@ static func town_reading(w, n, rd: Dictionary, reader_id: String) -> Dictionary:
 
 ## An admission, real or bluffed, in one of two sets of words drawn the same way for both, so the
 ## words never tell a bluff from the truth.
-static func _owned(w, n, ba: Dictionary, reader: String) -> Dictionary:
-	if reader != "" and _pick(w, n, [true, false], ["marked_words", reader]):
+static func _owned(w, n, ba: Dictionary, reader: String, reader_id: String) -> Dictionary:
+	if reader != "" and _pick(w, n, [true, false], ["marked_words", reader_id]):   # by id, as in _denied
 		ba["line"] = _mind().say_voiced(n, "confront_bluff_marked", "Yes, %s's reading is true. I carry the Mark. I'm good, but your gifts see me as evil." % reader, {"reader": reader})
 	ba["done"] = true
 	return ba
@@ -163,6 +164,10 @@ static func knows_changeling_dead(w, n, nd: int) -> bool:
 			if not (str(e.get("role", "")) in ["gravedigger", "executor"]):
 				continue
 			for r in ledger.get(_mind().info_eid(src.id, e), {}).get("meta", {}).get("workshop_receipts", {}).values():
+				# Heard only from others so far: it may be the passer's invention, even said before the town (Michael,
+				# Dec 23; the ledger's `passed_on`, #1376).
+				if r.has("passed_on"):
+					continue
 				var paths: Array = r.get("provenance_paths", [])
 				if paths.is_empty() or bool(r.get("heard_in_public", false)) or paths.any(func(p): return str(p.get("via", "")) == src.id):
 					known.append(e)
@@ -242,9 +247,9 @@ static func town_blames_face(w, n, nd: int, block: String, witness: String) -> D
 	return _blame(w, n, nd, {"night": C.public_nights(C.ordinal_night(nd)), "block": C.block_name(block), "reader": witness}, true)
 
 ## Pressed with a sighting of them out on `block` on night `nd`, which they've answered with "I
-## was home", told by `witness` (a name): a Changeling or Confessor guess in place of "the witness
+## was home", told by `witness` (a name; `witness_id` seeds the draw): a Changeling or Confessor guess in place of "the witness
 ## is lying", where the script allows one and the draw picks it. {} to keep "the witness is lying".
-static func sighting(w, n, nd: int, block: String, witness: String) -> Dictionary:
+static func sighting(w, n, nd: int, block: String, witness: String, witness_id: String) -> Dictionary:
 	var sure: Dictionary = _own_face(w, n, nd, block, false)
 	if not sure.is_empty():
 		return sure
@@ -257,7 +262,7 @@ static func sighting(w, n, nd: int, block: String, witness: String) -> Dictionar
 	if opts.size() == 1:
 		_settle(n, nd, false)
 		return {}
-	var pick: String = _pick(w, n, opts, ["sighting", witness, nd, block])
+	var pick: String = _pick(w, n, opts, ["sighting", witness_id, nd, block])   # by id, as in _denied
 	if "changeling" in opts and blamed_face(n, nd):
 		pick = "changeling"  # its story so far
 	if pick != "changeling":

@@ -27,7 +27,7 @@ func _init() -> void:
 	check(is_equal_approx(itself, roundf(1000.0 * (0.5 + 0.5 * ordinary)) / 1000.0), "but only the Poisoner's half walks in its own face (%.3f)" % itself)
 	var v_cs: Dictionary = {"script_minions": ["changeling", "scion"]}
 	check(is_equal_approx(Profiles.minion_walk_rate_as_itself(v_cs), ordinary), "Changeling and Scion: out in its own face no more than anyone (%.3f)" % Profiles.minion_walk_rate_as_itself(v_cs))
-	var v_bp: Dictionary = {"script_minions": ["brute", "poisoner"]}
+	var v_bp: Dictionary = {"script_minions": ["maniac", "poisoner"]}
 	check(is_equal_approx(Profiles.minion_walk_rate_as_itself(v_bp), Profiles.minion_walk_rate(v_bp)), "no Changeling: the two rates agree")
 	check(Base.changeling_share({"script_minions": ["changeling", "scion"], "evil_count": 2}) > 0.0, "and the Changeling still counts in the stolen-face explanation")
 	print("Changeling walk rate: %d checks, %d failures" % [checks, fails])

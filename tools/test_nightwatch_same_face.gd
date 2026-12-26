@@ -54,7 +54,7 @@ func _init() -> void:
 	var once: Array = [_watch(["b"])]
 	var twice: Array = [_watch(["b", "b"])]
 	var with_cl: Array = ["changeling", "poisoner"]
-	var without: Array = ["poisoner", "brute"]
+	var without: Array = ["poisoner", "maniac"]
 	check(_good_fits(once, without) > 0 and _good_fits(once, with_cl) > 0, "(fixture) a list naming b once holds from a good watcher on either script")
 	check(_good_fits(twice, without) == 0, "b named twice, with no Changeling on the script: a good, sound watcher can't have seen it (%d worlds)" % _good_fits(twice, without))
 	check(_good_fits(twice, with_cl) > 0, "with one on the script it can (%d worlds)" % _good_fits(twice, with_cl))

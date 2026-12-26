@@ -66,9 +66,13 @@ func _test_prior_matches_sim() -> void:
 	var worst: float = 0.0
 	var draws: int = 20000
 	for p in range(3):
-		g.w.phase = p
 		var counts: Dictionary = {}
 		for i in range(draws):
+			if p == C.EVENING:
+				# The evening depends on that morning: whoever stayed in goes out (Michael, Dec 23).
+				g.w.phase = C.MORNING
+				n.history[g.w.time_key(g.w.day, C.MORNING)] = g.w._choose_idle_location(n)
+			g.w.phase = p
 			var l: String = g.w._choose_idle_location(n)
 			counts[l] = counts.get(l, 0) + 1
 		for l in DayPresence.PLACES + ["home"]:
@@ -112,6 +116,15 @@ func _test_evidence() -> void:
 	_check(DayPresence.at(th, "b", 2, 0, "home") == 1.0 and DayPresence.on_block(th, "b", 2, 0, "hill") == 0.0, "the player seeing someone at home puts them home, not out on their block")
 	var told_home: Array = cards + [{"id": "t4", "kind": "location", "source": "c", "subjects": ["b"], "day": 2, "block": "hill", "at_home": true, "observed_at": {"day": 2, "phase": "morning"}}]
 	_check(DayPresence.at(DayPresence.build(_view(ids, 2), told_home), "b", 2, 0, "home") > DayPresence.at(t, "b", 2, 0, "home"), "an NPC's word that they were home raises the home chance")
+	# Someone known to have stayed in that morning goes out in the evening (Michael, Dec 23), to its usual places in
+	# their usual shares; someone at work that morning may still stay in.
+	_check(DayPresence.at(th, "b", 2, 2, "home") == 0.0 and absf(DayPresence.at(th, "b", 2, 2, "tavern") / DayPresence.at(th, "b", 2, 2, "chapel") - DayPresence.at(t, "b", 2, 2, "tavern") / DayPresence.at(t, "b", 2, 2, "chapel")) < 1e-9,
+		"home all morning: out in the evening, at its usual places")
+	var eve_sum: float = 0.0
+	for l in DayPresence.PLACES + ["home"]:
+		eve_sum += DayPresence.at(t, "b", 2, 2, l)
+	_check(absf(DayPresence.at(t, "a", 1, 2, "home") - 0.25) < 1e-9 and absf(DayPresence.at(t, "b", 2, 2, "home") - 0.25 * 0.85) < 1e-9 and absf(eve_sum - 1.0) < 1e-9,
+		"at work that morning: home as often as ever; not known: a little less often")
 	# Who a watch ruled off the block.
 	var ex: Dictionary = DayPresence.exclusions(_view(ids, 2, [], watched), cards)
 	_check(ex.has("a:1:1:market") and ex.has("b:1:1:market") and not ex.has("c:1:1:market"), "exclusions: everyone not listed on the watched block")

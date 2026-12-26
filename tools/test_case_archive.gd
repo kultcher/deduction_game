@@ -101,6 +101,7 @@ func _run() -> void:
 	var g = Game.new()
 	g.log_dir = LOGS
 	g.detailed_logging = false
+	g.good_lies = true   # so the entry and the log have the "Good townsfolk may lie" switch to keep. Evil may take a claim back
 	g.new_case(3, 7)
 	_play(g)
 	check(g.state == "over", "the case played to its end")
@@ -133,6 +134,7 @@ func _run() -> void:
 func _check_facts(g, f: Dictionary) -> void:
 	var w = g.w
 	check(typeof(f.seed) == TYPE_INT and f.seed == 3 and f.population == 7 and f.storyteller == w.storyteller_setting, "seed, population and Storyteller setting")
+	check(f.good_lies == true, "whether good people could lie")
 	check(f.won == (w.winner == "good") and f.day == w.day and f.ending == w.end_reason, "won or lost, how and on which day")
 	check(f.good_alive == w.living_good().size() and f.good_alive + f.evil_alive == w.living().size(), "how many of each side were left")
 	check(f.people.size() == 7 and f.people.all(func(p): return p.role == w.by_id[p.id].role and p.evil == w.by_id[p.id].is_evil() and p.alive == w.by_id[p.id].alive), "everyone's true role")
@@ -155,12 +157,22 @@ func _check_log(g, own: Dictionary) -> void:
 	check(not read.is_empty() and read.source == "log", "a finished case's log is read")
 	if read.is_empty():
 		return
-	for key in ["case_key", "seed", "population", "storyteller", "script_kind", "script", "won", "day", "ending", "good_alive", "good_total", "evil_alive", "evil_total",
+	for key in ["case_key", "seed", "population", "storyteller", "good_lies", "script_kind", "script", "won", "day", "ending", "good_alive", "good_total", "evil_alive", "evil_total",
 			"demon", "first_demon", "nominations", "votes", "demon_lookouts", "identified", "spoiled"]:
 		check(Snapshot.plain(read[key]) == own[key], "from its log: %s (%s, saved as %s)" % [key, str(read[key]).left(60), str(own[key]).left(60)])
 	for key in ["name", "role", "role_text", "evil", "alive", "burden", "death_cause", "death_day", "lies"]:
 		check(read.people.map(func(p): return p[key]) == own.people.map(func(p): return p[key]), "from its log: everyone's %s" % key)
 	check(read.bluffs == own.bluffs, "from its log: the Demon's bluffs, and who used them (%s, saved as %s)" % [str(read.bluffs), str(own.bluffs)])
+	# Injected: a line saying one of evil had given up a bluff nobody used, so the check doesn't hang on what this case happens to hold.
+	var unused: Array = own.bluffs.filter(func(b): return b.used_by.is_empty())
+	var liar: String = own.people.filter(func(p): return p.evil)[0].id
+	check(not unused.is_empty(), "a bluff nobody used (setup only)")
+	if not unused.is_empty():
+		var gave_up := FileAccess.open(LOGS + "/gave_up.jsonl", FileAccess.WRITE)
+		gave_up.store_string(FileAccess.get_file_as_string(LOGS + "/" + file).strip_edges() + "\n" + JSON.stringify({"actor": liar, "data": {"was": unused[0].role}, "day": 1, "phase": 1, "target": "", "type": "claim_withdrawn"}) + "\n")
+		gave_up.close()
+		check(LogImport.read(LOGS + "/gave_up.jsonl").get("bluffs", []).any(func(b): return b.role == unused[0].role and b.used_by == [liar]), "a bluff its teller took back still counts as used")
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(LOGS + "/gave_up.jsonl"))
 	var elsewhere: String = DIR + "_import"
 	check(LogImport.unread(elsewhere, LOGS).has(file) and not LogImport.take(file, [own], elsewhere, LOGS), "a case the archive kept itself isn't taken again from its log")
 	# A later attempt at the same case, kept by the archive, is no reason to skip an earlier one's log.
@@ -203,6 +215,8 @@ func _check_reveal(g, verdict: Dictionary, id: String) -> void:
 		check(v.index == i and v._moments.text == "\n".join(PackedStringArray(steps[i].moments)), "%s's card plays" % steps[i].name)
 		v.card.skip_to_end()
 		v.next()
+	check(v._score_page != null, "then the score it was saved with")
+	v._score_page.find_child("OpenGrimoire", true, false).pressed.emit()
 	check(v._final != null and _words(v) == words, "its final screen says every word the first one did")
 	check(v.verdict_score() == score, "and scores the guesses the same")
 	v._final.find_child("WatchAgain", true, false).pressed.emit()

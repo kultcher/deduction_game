@@ -13,7 +13,7 @@ Measured on PR `#1287` (`a7efc9ad`, based on `3abfb84d`), **10 NPCs**, passive m
 
 ## 1. Role-Ablation Sweep (3 seeds: `101`, `102`, `103`, summed)
 
-`control` uses `brute` + `changeling`, 1 burden (`DEFAULT_SECRETS`), `demon`, and 12 light town roles (`nightwatch`, `warden`, `lamplighter`, `confessor`, `monitor`, `magistrate` removed). Minion cells replace `changeling` so every minion pairs with `brute`.
+`control` uses `maniac` + `changeling`, 1 burden (`DEFAULT_SECRETS`), `demon`, and 12 light town roles (`nightwatch`, `warden`, `lamplighter`, `confessor`, `monitor`, `magistrate` removed). Minion cells replace `changeling` so every minion pairs with `maniac`.
 
 | Cell | Wall (ms) | Refr | `ms/Refr` | vs `control` | `Live` (ms) | `CSP` (ms) | `Domain` (ms) | `Compile` (ms) | `Pack` (ms) | Days | Notes |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|

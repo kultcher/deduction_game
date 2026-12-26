@@ -179,7 +179,7 @@ func _impaired() -> void:
 	if possible:
 		check(ir.get("candidates", {}).has(p[1].id), "someone seen out that night with no reason is a Poisoner candidate")
 		check(not ir.get("candidates", {}).has(p[3].id), "nobody without such a sighting is")
-	check(not Challenges.poisoner_possible({"script_minions": ["scion", "brute"]}), "with no Poisoner in the script, the cause can't hold")
+	check(not Challenges.poisoner_possible({"script_minions": ["scion", "revenant"]}), "with no Poisoner in the script, the cause can't hold")
 	check(Challenges.poisoner_possible({"script_minions": ["poisoner", "scion"]}), "with one, it can")
 
 func _inconsistent() -> void:

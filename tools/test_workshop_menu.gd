@@ -154,7 +154,7 @@ func _greyed(ed) -> void:
 	var kept: Dictionary = ed.board.view
 	ed.board.view = kept.duplicate()
 	ed.board.view["world_options"] = {"modifiers": []}
-	ed.board.view["script_minions"] = ["brute"]
+	ed.board.view["script_minions"] = ["maniac"]
 	var chips: Array = CardLayout.evidence_layout(ed.canvas, lie).els.filter(func(e): return e.get("disabled", false))
 	ed.board.view = kept
 	check(chips.size() == 1 and chips[0].tip == TermDefs.TIPS.why_not_mistaken, "a greyed Mistaken says why on the card: %s" % [chips.map(func(c): return c.tip)])

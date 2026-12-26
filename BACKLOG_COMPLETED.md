@@ -10,6 +10,211 @@ session notes are kept for the record; code pointers may have moved since.
 
 
 
+## Closed, Dec 26, 2026 (Seneschal's tidy, which Michael left to its judgment; recorded by Claude-Vicar)
+
+- **The Maniac (was the Brute)** (merged by Michael, Dec 11). **No longer held (Michael, Dec 24).**
+
+  **Decided (Michael, Dec 24):**
+  - **Renamed the Maniac.** Built (#1440).
+  - **Never on a script with the Scion.** Built (#1440): dynamic scripts hold to it, and a custom script with both can't be used.
+  - **Its purpose:** "Scion covers for a Demon who gets caught early, Maniac covers the Demon early by looking like the Demon."
+  - **Where:** dynamic and custom scripts for now, in the end with any Demon.
+  - **Killing:** it always kills like the ordinary Demon, with a much more random choice of victim. The real Demon's own rules start the night the
+    Maniac is executed. On a night the bell tolls, the Demon hunts instead.
+  - **Bluffs:** the Demon keeps the walking bluff if it walks; a Hexer prefers bluffs that don't.
+  - **No faked quiet nights.** Passers can leave a third trace.
+  - **Approved to build:** Lantern's plan for the judge ([maniac_judge.md](docs/design/maniac_judge.md)) and Quill's for the trace solver
+    ([maniac_traces.md](docs/design/maniac_traces.md)). Michael's answers to them:
+    - it goes only with the Demons the judge is ready for, in Lantern's order;
+    - the solver doesn't say that three traces mean the Maniac. The manual says "The Maniac always leaves two Traces that point toward it. Someone
+      passing by may also leave one there." The rest of the wording is approved too;
+    - townsfolk use the number of traces once they've been told it;
+    - start with the script's own odds;
+    - it may kill someone just poisoned;
+    - the message shown when a script has both the Maniac and the Scion is approved as written.
+    - evil's cover lies are for the "true demon only". They never cover for the Maniac, and aren't told for the Demon on nights the Maniac hunts.
+    - its choice of victim is much more random (Michael, Dec 25): about half the time it kills someone other than the Demon's first choice.
+  - **Built so far:** its scenes and kills (#1459), the trace solver and its panel (#1448, #1458), and the judge beside the ordinary Demon (#1450)
+    the Breathstealer (Lantern, Dec 25), the Vindictus, the Hexer and two Demons at once (Dec 26). That finishes Lantern's plan for the judge.
+
+  **What's left:** only the judge's speed (Argon, #1498). The item closes when that merges.
+
+  Owners: **Quill** (the rename, the script rule and the trace solver) and **Lantern** (the judge, the hunts and kill scoring), with
+  **Beadle** (the kill) and **Herald** (the panel). `[decided]`
+
+  - **Maniac kills scored as hexes on custom scripts.** **Built** (Lantern, Dec 26): the hex accounts only for the nights no Maniac hunted.
+
+  - **The Maniac's hunts in the movement model** (Codex on #737; Lantern's proposal, Michael
+    made it open, Dec 4). **Built for the ordinary Demon (Lantern, Dec 25), the Breathstealer (Dec 25), the Vindictus, the Hexer and two Demons at once (Dec 26).** What it was: the judge had no Maniac handling: a Maniac's kill is recorded as a
+    `demon_death`, and `LiveActivity.demon_visits` reads it as the Demon walking to the
+    victim, on every script. Sightings on the Maniac's route then point at the Demon, though the
+    Demon stayed home. With a Breathstealer on the script, the marked victim's delayed death is
+    skipped but the Maniac's victim is still read as the Breathstealer's visit. No golden seed
+    deals a Maniac. The fix: a Maniac hunt night as a walk of its own, possible only for the
+    Maniac's holder. Owner Lantern. **[built]**
+
+  - **Trace solver: let a scene hold two killer traces (Maniac)** (Michael, Dec 6, via Seneschal).
+    **Built (Dec 25; #1448, #1458):** on a script with the Maniac, two traces can be lit for a night, and a scene can hold three. As it stood:
+    Today the player can pick only one trace a night. A Maniac kill that leaves two killer traces at
+    one scene can't be represented, and the tooltip calls the second trace a passer's. Low priority
+    while the Maniac is experimental.
+
+    Owners: **Quill** (evidence), with **Herald** (the Workshop panel).
+
+    **[built]**
+  - **Closed Dec 26:** all built. The last piece, the judge's speed, merged in #1498 (Argon). The Maniac stays experimental.
+
+- **Making more Workshop choices count** (what's left of "Workshop cleanup and refinement"; the rest is built and closed, Dec 24).
+  - **When a choice will count** (Michael, Dec 24): a pick counts if its card is in the case and the player's answer makes
+    the case's claim clearly more likely (half again, in odds). It's worth 0.5 at the top, for "X is evil" and "X is good"
+    alike.
+  - **On hold: not cleared to build.**
+
+  Owner **Quill**, with **Herald** (the UI). `[decided]`
+  - **Closed Dec 26:** built and merged (#1477, #1480, #1489, #1493, #1496), so "on hold" above is out of date. When a player's picks on a
+    case's cards are mostly right, the case lands harder, and when they're mostly wrong it loses some of what it did. The rules are in
+    [docs/design/card_choices.md](docs/design/card_choices.md). The last adjustment is built too (#1500): a wrong pick
+    always costs something, because bonuses are capped before costs come off (Michael, Dec 26). That file also records two known gaps, left as they are.
+
+- **Storyteller: tailored evil bluff selection** (Michael, Dec 21). The Storyteller chooses evil's
+  bluffs to suit the case, instead of leaving them to the deal's draw.
+
+  **Decided (Michael, Dec 24 and 25) and approved to go in (Dec 26).** Built; it closes when its PR merges. It makes no measurable difference to balance, in
+  500 ten-person bot deals or 437 seven-person deals (the design note has the figures). The rules replace the Dec 23 directions for Friendly, Balanced and Spiteful.
+  - **The goal** is to help evil, by not giving it bluffs that a good role in play easily counters.
+  - **Every set** has at least one night-walking role and one ongoing-information role, as separate bluffs.
+  - **Lean towards a first-night role too** (+2.5), without requiring it, so that a 7-person town's three bluffs can still
+    include the Martyr, Veteran, Sexton, Gravedigger or Executor.
+  - **Lean away from the Lamplighter bluff when a Night Watch is in play** (-5, about seven times less likely). The lean wins over the
+    night-walking role: a Lamplighter doesn't count as the set's walker then, even if that leaves evil with no walking bluff (Dec 25).
+  - **The same on every Storyteller setting,** with no promise that one can be caught.
+  - **Design note:** [docs/design/tailored_bluffs.md](docs/design/tailored_bluffs.md), with what catches each bluff.
+
+  Owner **Beadle**. `[decided]`
+  - **Closed Dec 26:** merged (#1486).
+
+## Closed, Dec 24, 2026 (Seneschal's tidy, which Michael left to its judgment; recorded by Claude-Vicar)
+
+- **Conversation option buttons overflow at 1280×800** (Michael accepted, Dec 19). On the Steam
+  Deck's resolution, the conversation's option buttons ("Offer…", "Present a card…") run past the
+  right edge of the panel. It's already like that on main; Limner spotted it while building #1126.
+  **Rechecked Dec 24 (Herald):** it still happens, but only at 125% scale, the Deck's default. "Present a card…" is cut
+  off, and the button beside "Ask about [someone]'s gift…" is almost hidden. At 100% everything fits.
+  **Held:** Michael is thinking of reworking the button formatting anyway, and wants to see whether
+  that changes it first. Related: "Platforms and resolution", in `BACKLOG.md`. Owner **Herald**. `[done]`
+  - **Built Dec 24** (cleared by Michael the same day): an option too wide for its column wraps, and the options take a little of
+    the dialogue paper's height when they need it. Checked at 100%, 125% and 150%.
+
+- **Gift doubt for readings the judge doesn't check** (Lantern's proposal; Michael accepted,
+  Nov 19). `OwnGiftDoubt` asks whether a reading's content holds, so it never fires for
+  readings that hold in every world: a Warden's quiet night, a Lamplighter's count, a Night
+  Watch list, a Psychologist's or Sexton's reading, or a Medium's relayed transmission. That
+  was about 40% of own readings in the Nov 19 measurement. Their clash is weighed through
+  movement, or not at all. Extending the doubt there would use the movement factor's own
+  "this list or guard was broken" posterior. Owner Lantern. Kept in BACKLOG (Michael, Dec 20):
+  minor, but a gap worth closing. Checked Dec 20: not built. **Lantern's Lamplighter PR (Dec 24) covers part of it;** once it
+  merges, Lantern closes this or says what's left. **[open]**
+  - **Closed Dec 24:** only one case of it was built (Michael, Dec 24; Lantern, #1426): a Lamplighter whose own count can't
+    be true, given what it saw itself, is sure its gift was turned and says so. The wider version, for every gift the
+    judge doesn't check, isn't going ahead.
+
+- **Log hiding and unhiding a card** (Michael, Dec 21, from playtest 35941), so a playtest review can
+  tell when a case was hidden. Owner **Herald**. `[open]`
+  - **Built Dec 24** (cleared by Michael the same day): the play log records each hide and unhide, with the card, day and phase.
+
+- **Workshop cleanup and refinement** (Michael, Dec 20).
+  - Remove or merge some of the more niche premises.
+  - Communicate the Workshop's shortcuts to the player. Built, Dec 24: a "?" list, the Diabologue, and beside
+    the right-click entries.
+  - Make clear when, and whether, selecting things on cards matters.
+  - Include built-in assumptions as cards automatically. For example, when a case cites evidence
+    from someone the Demon killed, add their death card, to show it's being weighed.
+  - Remove "Test juror" and other systems-level wording from what the player reads (Michael,
+    Dec 21). Built, Dec 24.
+  - Remove the answer/inspect option on cards, with its plumbing (Michael, Dec 21). Built, Dec 24.
+
+  **Decided (Michael, Dec 23):**
+  - **Two premises removed:** "is not the Demon" and "has readings that don't fit together" (this
+    reverses Nov 20 for the second). Built in #1348.
+  - **"X holds a Burden"** replaces "carries a hidden burden" and "is Marked", and names the specific
+    burden. Its strength comes from the evidence, and backing one holder counts against anyone else
+    holding that burden. Built in #1382.
+  - **Card choices that don't change strength** stay as they are. A gold outline shows whenever an
+    unmade choice would count. The longer aim is to make more choices count.
+  - **Built-in assumptions show as cards:** Demon kills, Demon attacks a ward stopped, people proven
+    innocent, and public role claims. They look distinct and say why they're there. They can be
+    minimised to a tab on the card, but not removed.
+  - **Double-click** opens a card's matching tool, or starts a link on standard cards.
+
+  Owners **Quill** (the Workshop and the Test juror), with **Herald** (the UI). `[decided]`
+  - **Closed Dec 24:** all built. The two premises (#1348); "X holds a Burden" (#1382); the answer window removed, double-click and
+    the shortcuts list (#1355); assumed cards (#1352, #1364); plain words (#1369); the gold outline (#1357, #1368, #1374). The rule for when a
+    choice will count stays open, as its own Priority item.
+
+- **The case archive** (Michael, Nov 21; spec Dec 23): past cases are kept, with lifetime figures, and each
+  can be replayed through the grim reveal. It no longer waits for the progression design note.
+  - **Profiles:** per-user profiles are coming, and cases will belong to one. Files already go in a
+    profile's folder, with one default profile for now.
+  - **Summary:** total cases, wins and losses, win percentage; "Best Ally" (the town role the player
+    most often wins with) and "Worst Enemy" (the evil role tied to the most losses). Perhaps also
+    nominations and votes against good and evil, times a lookout caught the Demon, and end-of-game
+    figures such as minds changed.
+  - **Each case:** seed, script name, population and Storyteller setting; won or lost, how and on which
+    day, and on a good win how many of each side were left alive; a button to see a Dynamic script; a
+    button to replay the grim reveal; and a "Details" dropdown with everyone's true role and icon, the
+    Demon's bluffs, and which ones evil used.
+  - **Left out:** the tutorial, headless and test games.
+  - **Status:** built: saving each finished case, its reveal, the Past Cases screen and
+    importing old logs. Per-user profiles are still to come.
+  - **Rules (Michael, Dec 23):** every attempt at a case is kept, but only the first counts toward the
+    figures (the same seed, town size and script). Unfinished cases aren't kept. Old logs are
+    imported, marked as such, without the reveal button.
+  - **Also on each case:** date played, "Play this case again", the player's notes, a favourite star,
+    and final guesses beside the truth. The list filters by script, result and Storyteller.
+  - **Also in the summary:** Fastest Catch (the earliest day the Demon was hanged), The One That Got
+    Away (losses where the player had named the Demon), Unluckiest Soul (who dies most), Best Liar
+    (the most lies by one person in a case), win streaks, and the record for each script. Best Ally and
+    Worst Enemy go by win or loss rate, with at least three games together, for people as well as
+    roles. Left out: Closest Call and Most Fooled By.
+
+  Owner **Herald**. Storage (#1343), the Past Cases screen (#1350) and importing old logs (#1360) are built. [decided: direction]
+  - **Closed Dec 24:** checked against main (`ui/archive/`). Everything in the spec is built except per-user profiles, which moved to
+    "Player toolbox" in BACKLOG.md.
+
+- **The case history** (Michael's idea, Nov 27): a post-game breakdown, possibly built on the
+  logging. The player's influence in it is designed in
+  [docs/design/player_influence.md](docs/design/player_influence.md) (#1069), and its first
+  screen, "Your hand in it" on the reveal, is built (#1081, #1083, #1086, #1109).
+  The archive it was merged with (Michael, Dec 20) is built and closed (Dec 24).
+
+  Owner **Herald**. [decided: direction]
+  - **Closed Dec 24:** both halves are built, and Herald has nothing left on it.
+
+- **The belief-model purge and Argon's bloat audit** (from section 6). As it stood:
+
+  **The purge resumes (Michael, Nov 19).** Owner Lantern.
+  - Phase 7: **done** (#382).
+  - Phase 8: **done** (#386).
+  - Phase 6b: **done** (built Nov 17, 8fecdad). Re-measured on Nov 20: across 1,182 refreshes,
+  reading attended cards against held cards changed no one's chance.
+  - Phase 6a waits for the reprioritization.
+
+  **Argon's bloat and
+  obsolescence audit** (`docs/maintenance/bloat_and_obsolescence_audit_2026-11-19.md`) is to
+  be done "relatively soon, before we build any more larger features". Michael approved its
+  four groups on Nov 19; "Argon's audit: cleanup" closed on Dec 12 (BACKLOG_COMPLETED.md), except the
+  Tier 3 file splits, which closed on Dec 13 when #995 merged (BACKLOG_COMPLETED.md).
+  - **Closed Dec 24:** phase 6a is done too (Lantern): nobody can cite a reading they weren't attending to any more.
+    Nothing is left to do.
+
+- **The Nov 20 priorities,** replaced by the Priority section of Dec 23. As they stood:
+
+  **Priorities (Michael, Nov 20 reprioritization):** clear section 2 (small features and
+  tuning) as far as possible, plus "Graded gossip". The rest of sections 3 and 4 waits.
+  (Nov 20, later: "Insight helps an NPC notice…" moved into the deferred "What does Insight do
+  now?".) Each lead has
+  its owners and order from Seneschal.
+
 ## Closed, Dec 23, 2026 (Michael; recorded by Claude-Vicar)
 
 - **Answering an accusing reading at the podium** (Michael accepted, Dec 11; from the review of

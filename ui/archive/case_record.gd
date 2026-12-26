@@ -27,6 +27,14 @@ static func _oldest_first(cases: Array) -> Array:
 	return out
 
 
+## The name someone goes by today, for the totals over many cases. A case keeps the names it was played with, and five people were renamed on Dec 26,
+## so the totals would otherwise show whichever name their oldest case had (Bailiff on #1502).
+static func name_now(p: Dictionary) -> String:
+	for c in C.CAST:
+		if c.id == p.id:
+			return c.name
+	return str(p.name)
+
 ## The script's name as the record groups it: every Dynamic script has its own roles, so they share a line.
 static func script_label(c: Dictionary) -> String:
 	match str(c.get("script_kind", "")):
@@ -97,7 +105,7 @@ static func best(counted: Array, evil: bool, roles: bool) -> Dictionary:
 		var here := {}
 		for p in c.people:
 			if bool(p.evil) == evil and (not roles or (p.role in C.MINION_ROLES or C.is_demon(p.role)) == evil):
-				here[p.role if roles else p.id] = C.role_name(p.role) if roles else p.name
+				here[p.role if roles else p.id] = C.role_name(p.role) if roles else name_now(p)
 		for k in here:
 			if not by.has(k):
 				by[k] = {"id": k, "name": here[k], "hits": 0, "games": 0}
@@ -129,7 +137,7 @@ static func _unluckiest(counted: Array) -> Dictionary:
 	for c in counted:
 		for p in c.people:
 			if not by.has(p.id):
-				by[p.id] = {"id": p.id, "name": p.name, "deaths": 0, "games": 0}
+				by[p.id] = {"id": p.id, "name": name_now(p), "deaths": 0, "games": 0}
 			by[p.id].games += 1
 			by[p.id].deaths += int(not p.alive)
 	var fit: Array = by.values().filter(func(x): return x.deaths > 0)
@@ -142,5 +150,5 @@ static func _liar(counted: Array) -> Dictionary:
 	for c in counted:
 		for p in c.people:
 			if int(p.get("lies", 0)) > int(out.get("lies", 0)):
-				out = {"id": p.id, "name": p.name, "lies": int(p.lies), "case": c}
+				out = {"id": p.id, "name": name_now(p), "lies": int(p.lies), "case": c}
 	return out

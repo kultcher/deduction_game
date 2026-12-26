@@ -120,7 +120,7 @@ static func answer_private(w, n, asker, claim: Dictionary) -> Dictionary:
 		_evil().backfill_start_reading(w, n, role)
 		_evil().recheck_lies(w, n)
 	var held: Array = n.info_log.filter(func(e): return not e.get("shared", false) and not e.get("disowned", false) and str(e.get("role", "")) == role \
-		and not Social._told(n, asker, "reading:%d:%s" % [int(e.get("day", -1)), str(e.get("role", ""))]))
+		and not Social._told(n, asker, load("res://sim/gifts.gd").telling_key(e)))
 	if held.is_empty():
 		var why_none: String = "has no such reading to give" if not n.is_evil() else "has no reading ready for its %s bluff" % C.role_name(role)
 		w.dlog.think(n.id, "lie" if n.is_evil() else "withheld_answer", "Asked by %s for the %s's reading: says there's nothing more to tell (%s)." % [asker.name, C.role_name(role), why_none],
@@ -156,7 +156,7 @@ static func answer_private(w, n, asker, claim: Dictionary) -> Dictionary:
 		w.dlog.think(n.id, "withheld_answer", "Asked by %s for the %s's reading: tells them." % [asker.name, C.role_name(role)], {"outcome": "shared", "asker": asker.id})
 	for e in share:
 		_evil().tell_quiet(w, n, e)
-		var key: String = "reading:%d:%s" % [int(e.get("day", -1)), str(e.get("role", ""))]
+		var key: String = load("res://sim/gifts.gd").telling_key(e)
 		Social._deliver(w, n, asker, {"kind": "reading", "entry": e, "about": "", "from": n.id, "key": key, "lie": e.get("fake", false)})
 	return {"outcome": "shared", "reason": ""}
 
@@ -202,6 +202,7 @@ static func meeting_press(w, n, lines: Array, facts: Array) -> bool:
 	# testimony turn delivers its facts as the presser's, which a sighting's source rules out.
 	for f in res.get("facts", []):
 		_social().deliver_public_sighting(w, best, f)
+	load("res://sim/stayed_in.gd").answer_now(w, best, lines, facts)  # a watch it has just told of, when a neighbour noticed it stay in
 	return true
 
 ## One refusal on the record (see the header). `claim` is {day, role}.

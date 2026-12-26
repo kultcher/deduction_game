@@ -1,4 +1,4 @@
-## Hollis's voice lines. Authored presentation only: no roles, secrets, alignment or decision rules.
+## Howell's voice lines. Authored presentation only: no roles, secrets, alignment or decision rules.
 ## Assembled into DialogueVoices.VOICES (sim/dialogue_voices.gd).
 extends RefCounted
 
@@ -92,6 +92,7 @@ const LINES = {
 	"defence_true_sighting": "{source}'s observation is accurate: I was out that night. Permit me to account for it.",
 	"defence_desperation": "I cannot account for the suspicion directed at me, but one fact is certain: I am not evil.",
 	"defence_framed": "The case against me is evil's contrivance. To hang me would be to finish its work.",   # Michael, Dec 22
+	"take_back_claim": "I must correct something I said. I am not the {role}. I knew it was false when I said it; I was afraid.",   # a lie told to stay safe (Michael, Dec 25)
 	"offer_thanks": "A most welcome precaution, Demonologist. I shall rest considerably easier.",
 	"distrust_action": "My confidence in your good faith is regrettably low. {action}",
 	"distrust_outsider": "As you are an outsider to the town, I am not yet sure I can trust you.",
@@ -177,11 +178,27 @@ const LINES = {
 	"augur_reading_hot": "My reading was Hot: in the {phase} of {day}, at {building}, the Demon was present on the premises with me.",
 	"augur_reading_warm": "My reading was Warm: in the {phase} of {day}, at {building}, evil was in close proximity.",
 	"augur_reading_cold": "My reading was Cold: in the {phase} of {day}, at {building}, no evil approached me.",
+	# The Gainsayer (Michael, Dec 24; docs/design/gainsayer_lines.md).
+	"gainsayer_all": "I learned three things on the first night, each of them an absence. There was no {minion} among us, no one was {burden}, and {person} was not the Demon. I claim nothing beyond that.",
+	"gainsayer_hold": "There was no {minion} among us on the first night, and {person} was not the Demon. I learned a third thing as well. I'd rather not say what it is yet, but I won't pretend there's nothing more.",
+	"gainsayer_asked": "You're right to press me; my account was incomplete. No one here is {burden}. I held it back in case someone claimed otherwise.",
+	"gainsayer_claimed": "I kept one part of my reading to myself, and now it matters. {claimant} says they are {burden}. No one here is.",
+	"gainsayer_rumour": "{teller} reports that one of two people is {burden}. I withheld something that bears on it: no one here is.",
+	"gainsayer_few": "I must complete my account. I learned a third thing: no one here is {burden}. I withheld it until I was surer of who would hear it.",
+	"gainsayer_last": "I would not leave my account incomplete. I withheld one thing: no one here is {burden}.",
+	"gainsayer_minion": "There was no {minion} among us on the first night. Which minions there are is another question.",
+	"gainsayer_burden": "No one among us is {burden}. Of the other burdens, I can't speak.",
+	"gainsayer_person": "{person} was not the Demon on the first night. That is not to say {person} is innocent, which is a different matter.",
+	"gainsayer_callout": "{claimant} tells us they are {burden}. My reading is that no one is. Both cannot be true.",
+	"gainsayer_callout_objection": "I must object. You say no one is {burden}, and I am. Either your gift has misled you, or you are misleading us.",
+	"gainsayer_callout_answer": "Then we have a plain contradiction. Either my gift has failed me, or you aren't what you say you are.",
 	"day_only_here": "No one apart from those currently co-present.",
 	"day_you_were_there": "You were present yourself. I confess I don't see what the question is meant to establish.",   # Michael, Dec 22
 	"duty_warden": "Stationed at {target}'s threshold in fulfillment of my office.",
 	"duty_nightwatch": "Maintaining nocturnal surveillance over {block}.",
 	"nightwatch_withhold": "Disclosing my station does not oblige me to disclose its observations prematurely.",
+	"duty_wakeman": "Keeping the wake over {block}, to use the proper term.",
+	"wakeman_withhold": "My station, yes. The name I learned there is a separate matter, and I reserve it.",
 	"duty_lamplighter": "Executing the nightly circuit of the town's streetlamps.",
 	"duty_medium_hearth": "Attending {target}'s hearth to consult what testimony remained.",
 	"duty_medium_plain": "Attending a cold hearth to consult what testimony remained.",
@@ -234,6 +251,16 @@ const LINES = {
 	"present_self_unsure": "I find no such thing in myself, though I concede I may be a poor judge of it.",
 	"present_circumstantial_only": "Those observations establish circumstantial grounds for suspicion, including an impeached alibi, without demonstrating evil.",
 	"present_move_trace_lean": "The movements, weighed together, tip the balance your way, though it remains circumstantial.",
+	# What moved them, after their answer to a case: approved by Michael, Dec 23.
+	"reason_cards": "What tells, for me, is {cause}.",
+	"reason_two": "Both {cause} and {second} tell with me, the more so together.",
+	"reason_beside_own": "I already knew something, and your case bears upon it. That is what tells.",
+	"reason_together": "No single account tells. It is all of them, read together.",
+	"reason_cards_against": "If anything (and I have weighed it), {cause} inclines me to the contrary.",
+	"reason_two_against": "If anything, {cause} and {second}, read together, incline me to the contrary.",
+	"reason_beside_own_against": "I already knew something, and set beside it, your case inclines me to the contrary.",
+	"reason_together_against": "Read together, and not one at a time, your accounts incline me to the contrary.",
+	"reason_movement_against": "The question of who went where inclines me to the contrary.",
 	"present_seen_elsewhere": "Notably, {subject}'s sighting elsewhere {when} weighs heavily against culpability for that attack.",
 	"present_role_fit": "{subject}'s observed movements corroborate a {role} claim, short of conclusive proof.",
 	"present_repeat_meeting": "I attended to that argument at the meeting; my evaluation remains unchanged.",
@@ -407,6 +434,8 @@ const LINES = {
 	"rebut_seen_elsewhere_unsure": ["{liar} says {claim_block}. My own observation, which I hold firmly, puts {subject} at {seen_block}."],
 	"rebut_seen_out": ["{liar} asserts {subject} remained at home on {night}. I observed {subject} at {seen_block}."],   # Michael, Dec 12
 	"rebut_seen_out_unsure": ["I believe, with fair confidence, that I saw {subject} at {seen_block} on {night}."],
+	"rebut_stayed_in": "I happened to observe you going indoors on {night}, {claimant}. I did not observe you leaving again.",   # Michael, Dec 24
+	"stayed_in_doubt": "{claimant}'s account of {night} troubles me. I saw them go indoors, and did not see them emerge, though I can't say I was looking.",   # Michael, Dec 24
 	"nominate_withheld_revenant": ["I would name {want}; however, they could be the Revenant, in which case their hanging would turn one of us."],   # Michael, Dec 15
 	"question_suspect": "You have had some time to observe the folk of this town. I am curious, strictly as a matter of method, whom you suspect most.",   # NPC questions (Michael, Dec 17)
 	"question_sure_good": "Is there anyone you are sure is good? Sure, mind, not merely inclined to think so. I should like to know on whom I can rely.",

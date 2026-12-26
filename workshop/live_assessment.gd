@@ -5,6 +5,8 @@
 ## and the listener; every function, const and static var still resolves through this file.
 extends "res://workshop/live_assessment_cards.gd"
 
+const Withdrawn = preload("res://workshop/withdrawn_claims.gd")
+
 static func prepare(snapshot: Dictionary) -> Dictionary:
 	var result = {"ready": false, "issues": [], "view": {}, "case": {}, "listener": {},
 		"scope": "Conditional report comparison with legal original alignment/modifier worlds and public event timing. Accepting a report assumes a good, correctly claimed, healthy source. Live movement and traces use experimental activity priors; quiet nights supply bounded circumstantial support. Medium relays retain separate original and transmission credibility. Alignment-transition histories remain unsupported. Venue is recorded; proposed effects use the unscaled Workshop response."}
@@ -44,6 +46,9 @@ static func prepare(snapshot: Dictionary) -> Dictionary:
 		if e.kind == "claim" and e.content.get("role") in C.GOOD_ROLES and e.source in snapshot.people.map(func(p): return p.id) and e.subjects == [e.source]:
 			cards.append({"id": e.id, "fact_id": e.fact_id, "kind": "claim", "source": e.source,
 				"subject": e.source, "role": e.content.role, "data": {}, "observed_at": e.observed_at, "text": e.text})
+			continue
+		if e.kind == Withdrawn.KIND and not Withdrawn.card(e, snapshot.people.map(func(p): return p.id)).is_empty():
+			cards.append(Withdrawn.card(e, snapshot.people.map(func(p): return p.id)))
 			continue
 		if e.id not in snapshot.selected and e.kind == "sighting":
 			continue # Own sightings enter only through a separately learned owner.
@@ -107,6 +112,7 @@ static func prepare(snapshot: Dictionary) -> Dictionary:
 			card["logical_origin"] = card.id
 			card["accuracy_origin"] = "health:" + card.id
 			card["route_origin"] = card.id
+	Withdrawn.apply(cards, snapshot.public_events)  # before anything reads the claims
 	_mark_excuses(cards, int(snapshot.now.day))
 	if not cards.any(func(c): return c.id in snapshot.selected):
 		result.issues.append("No supported reading is presented.")
@@ -150,7 +156,7 @@ static func prepare(snapshot: Dictionary) -> Dictionary:
 		for card in cards:
 			if card.kind != "report" or card.get("quoted", false):
 				continue
-			var t: int = Chronology.tick(card.observed_at)
+			var t: int = Chronology.tick(History.learned_at(card))
 			var under: Array = view.omen_windows.filter(func(o): return t >= o.from and t < o.until).map(func(o): return o.claimant)
 			if not under.is_empty():
 				card["omen_claimants"] = under
@@ -162,7 +168,7 @@ static func prepare(snapshot: Dictionary) -> Dictionary:
 	view.timeline.events.append_array(preload("res://workshop/public_evidence.gd").ward_attacks(snapshot.public_events))
 	# Public role claims (Michael, Dec 7): carried beside the timeline, and read into it only for
 	# a case put to a juror (a presented snapshot here, or Jury.evaluate's PublicEvidence.presented).
-	view["public_claim_events"] = snapshot.get("public_claim_events", []).duplicate(true)
+	view["public_claim_events"] = Withdrawn.public_events(snapshot.get("public_claim_events", []).duplicate(true), cards)
 	# Who could still be the Confessor, for its summons (Michael, Dec 21). The listener knows its own gift.
 	var gifts: Dictionary = LiveActivity.claimed_gifts(view)
 	var own_gift: String = str(snapshot.get("listener", {}).get("own_gift", ""))
@@ -175,16 +181,16 @@ static func prepare(snapshot: Dictionary) -> Dictionary:
 	if bool(snapshot.get("presented", false)) and not view.public_claim_events.is_empty():
 		view.timeline.events.append_array(view.public_claim_events)
 		view.world_options["roles"] = true  # the claims are role evidence, cited or not (Codex on #814)
-	if cards.any(func(c): return c.has("relay_source") or c.kind in ["sighting", "alibi", "own_face", "coverage", "evening", "trace", "quiet", "event", "secret_claim", "attack"] or c.get("role") in ["nightwatch", "warden", "veteran", "lamplighter", "medium", "sexton", "martyr"]) \
+	if cards.any(func(c): return c.has("relay_source") or c.kind in ["sighting", "alibi", "own_face", "coverage", "evening", "trace", "quiet", "event", "secret_claim", "attack"] or c.get("role") in ["nightwatch", "wakeman", "warden", "veteran", "lamplighter", "medium", "sexton", "martyr"]) \
 			or (LiveActivity.day_demon_share(view) > 0.0 and LiveActivity.has_day_evidence(cards)):
 		view["live_activity"] = true
 		view.world_options["roles"] = true
 		view.world_options["identities"] = true
-	if cards.any(func(c): return c.has("relay_source") or c.kind in ["claim", "totem", "town_hall"] or c.get("role", "") in ["clerk", "archivist", "seer", "gravedigger", "nightwatch", "chronicler", "augur", "magistrate", "surveyor", "executor", "registrar", "psychologist"]):
+	if cards.any(func(c): return c.has("relay_source") or c.kind in ["claim", "totem", "town_hall"] or c.get("role", "") in ["gainsayer", "clerk", "archivist", "seer", "gravedigger", "nightwatch", "wakeman", "chronicler", "augur", "magistrate", "surveyor", "executor", "registrar", "psychologist"]):
 		view.world_options["roles"] = true
 	if snapshot.arguments.any(func(a): return a.conclusion.get("type") in ["notrole", "misled", "unreliable"]):
 		view.world_options["roles"] = true
-	if cards.any(func(c): return c.kind == "totem" or c.get("role", "") in ["archivist", "seer", "gravedigger", "chronicler", "augur", "executor", "registrar"]) or snapshot.arguments.any(func(a): return a.conclusion.get("type") in ["demon", "notdemon"] or a.get("workshop_case", {}).get("arguments", []).any(func(q): return q.case.conclusion.type in ["demon", "notdemon"])):
+	if cards.any(func(c): return c.kind == "totem" or c.get("role", "") in IDENTITY_GIFTS) or snapshot.arguments.any(func(a): return a.conclusion.get("type") in ["demon", "notdemon"] or a.get("workshop_case", {}).get("arguments", []).any(func(q): return q.case.conclusion.type in ["demon", "notdemon"])):
 		view.world_options["identities"] = true
 		view.world_options["roles"] = true
 	var root: Dictionary = snapshot.arguments.filter(func(a): return a.board_number == snapshot.root)[0] if snapshot.arguments.any(func(a): return a.board_number == snapshot.root) else {}

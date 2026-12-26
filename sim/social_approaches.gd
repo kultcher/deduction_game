@@ -31,7 +31,7 @@ static func approach_candidate(w, skip_id: String = ""):
 			var fresh = 0
 			Evil.recheck_lies(w, n)
 			for i in range(n.told_readings, Mind.volunteer_until(n)):
-				if not n.info_log[i]["shared"] and not n.told_to.has("player|approached:%d" % i) and not n.dialogue_memory.get("told_player_readings", {}).has(str(i)):
+				if not n.info_log[i]["shared"] and not Gifts.withdrawn(n.info_log[i]) and not n.told_to.has("player|approached:%d" % i) and not n.dialogue_memory.get("told_player_readings", {}).has(str(i)):
 					fresh += 1
 			if fresh > 0 and n.trust >= Tuning.Social.APPROACH_NEWS_MIN_TRUST and sg != "" and w.by_id[sg].alive:
 				s = (1.0 - trait_of(n, "privacy")) + n.trust - Tuning.Social.APPROACH_NEWS_OFFSET
@@ -40,7 +40,7 @@ static func approach_candidate(w, skip_id: String = ""):
 			var unshared = n.info_log.size() - n.told_readings
 			var hidden_new = 0
 			for i in range(n.told_readings, n.info_log.size()):
-				if not n.info_log[i]["shared"] and not n.told_to.has("player|approached:%d" % i) and not n.dialogue_memory.get("told_player_readings", {}).has(str(i)):
+				if not n.info_log[i]["shared"] and not Gifts.withdrawn(n.info_log[i]) and not n.told_to.has("player|approached:%d" % i) and not n.dialogue_memory.get("told_player_readings", {}).has(str(i)):
 					hidden_new += 1
 			if hidden_new > 0 and n.trust >= Tuning.Social.APPROACH_NEWS_MIN_TRUST and unshared > 0:
 				s = (1.0 - trait_of(n, "privacy")) + n.trust - Tuning.Social.APPROACH_NEWS_OFFSET
@@ -135,7 +135,7 @@ static func _gossip_items(w, n) -> Array:
 			out.append(["secret", owner])
 	for i in range(n.hearsay.size() - 1, -1, -1):
 		var h: Dictionary = n.hearsay[i]
-		if n.told_to.has("player|hs:%d" % i) or h.get("public", false) or h.get("about", "") == n.id:
+		if n.told_to.has("player|hs:%d" % i) or h.get("public", false) or Gifts.withdrawn(h.get("entry", {})) or h.get("about", "") == n.id:
 			continue
 		# Under the spell, nothing against the beloved, to the Demonologist either (Codex on #654).
 		if n.secret_mod == "unrequited" and h["kind"] in ["reading", "sighting"]:
@@ -300,7 +300,7 @@ static func answer_about_role(w, n, role: String) -> Dictionary:
 		if out:
 			n.pressed_today -= 1  # answer_gift counts the question again
 			return Mind.answer_gift(w, n, maxi(2, Mind._target_tier(w, n)))
-	var public: Array = w.public_claims.filter(func(c): return c["role"] == role and w.by_id[c["who"]].alive).map(func(c): return w.by_id[c["who"]].name)
+	var public: Array = w.standing_claims().filter(func(c): return c["role"] == role and w.by_id[c["who"]].alive).map(func(c): return w.by_id[c["who"]].name)
 	var text = ""
 	var voiced_chunks: Array = []
 	if not public.is_empty():
@@ -429,7 +429,7 @@ static func heard_about_role(w, n, role: String) -> Dictionary:
 			elif str(it.get("kind", "")) == "heard_claim":
 				evil_claims.append([str(it["about"]), str(it.get("role", ""))])
 	for h in heard_list:
-		if str(h.get("kind", "")) != "reading" or not (h.get("entry") is Dictionary) or h.get("public", false):
+		if str(h.get("kind", "")) != "reading" or not (h.get("entry") is Dictionary) or h.get("public", false) or Gifts.withdrawn(h["entry"]):
 			continue
 		var e: Dictionary = h["entry"]
 		var src = w.by_id.get(str(h.get("from", "")))

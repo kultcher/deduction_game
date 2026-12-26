@@ -66,9 +66,9 @@ static func _night_candidates(w, speaker, target, board: Array) -> Array:
 	var result: Array = []
 	# The window can cross at most one night. Do not invent new bluff material here.
 	var nd: int = w.day - 1
-	if speaker.claimed_role == "nightwatch":
+	if speaker.claimed_role in ["nightwatch", "wakeman"]:
 		for e in speaker.info_log:
-			if e.get("role", "") == "nightwatch" and e.get("day", -1) == nd and not Mind.reading_disclosed(speaker, e):
+			if e.get("role", "") == speaker.claimed_role and e.get("day", -1) == nd and not Mind.reading_disclosed(speaker, e):
 				return []
 	if speaker.is_evil():
 		if speaker.claimed_role == "nightwatch":
@@ -88,6 +88,9 @@ static func _night_candidates(w, speaker, target, board: Array) -> Array:
 			var where: String = speaker.history.get(w.time_key(nd, C.NIGHT), "home:" + speaker.home_block)
 			# Do not expose secret walks or a Sleepwalker's unconscious observations.
 			if speaker.secret_mod == "sleepwalker" or (b.get("how", "street") != "window" and not where.begins_with("night:")):
+				continue
+			# Never against its own "I didn't see them" (stand-in review of #1408).
+			if speaker.role == "wakeman" and not C.role_def("wakeman").may_tell_sighting(speaker, b, Mind):
 				continue
 			result.append(b)
 	return result.filter(func(b): return _fits_account(speaker, b, board))

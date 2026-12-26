@@ -21,6 +21,12 @@ static func judge(w, role: String, d: Dictionary, actor: String, night: int) -> 
 				return {}
 			var evil: int = grp.filter(func(id): return w.by_id.has(id) and w.by_id[id].is_evil()).size()
 			return {"truth": int(d.get("count", -1)) == evil, "chance": 1.0 / float(grp.size() + 1)}
+		"diviner":
+			var crowd: Array = d.get("group", [])
+			if crowd.is_empty():
+				return {}
+			var minion: bool = crowd.any(func(id): return w.by_id.has(id) and C.role_def("diviner").is_minion_now(w, w.by_id[id]))
+			return {"truth": bool(d.get("yes", false)) == minion, "chance": 0.5}
 		"seer":
 			var pair: Array = d.get("pair", [])
 			if pair.is_empty():
@@ -49,6 +55,12 @@ static func judge(w, role: String, d: Dictionary, actor: String, night: int) -> 
 				return {}
 			var c: int = w.night_walkers.filter(func(wk): return wk["id"] != actor).size()
 			return {"truth": int(d.get("count", -1)) == c, "chance": 1.0 / float(maxi(3, w.living().size() - 1) + 1)}
+		"wakeman":
+			if night != _latest_night(w):
+				return {}
+			# Asked by day too, when World.visible_walkers would speak of the night to come.
+			var there: bool = not w.is_dark(night) and str(d.get("who", "")) in C.role_def("wakeman").faces_out(w, actor, str(d.get("block", "")))
+			return {"truth": bool(d.get("out", false)) == there, "chance": 0.5}
 		"nightwatch":
 			if night != _latest_night(w):
 				return {}
@@ -57,7 +69,7 @@ static func judge(w, role: String, d: Dictionary, actor: String, night: int) -> 
 			# the Changeling's stolen face (its own at home), the watcher's own face left out (told apart from
 			# the list; Michael, Dec 22), and a name at most twice (Codex on #1148).
 			var real: Array = []
-			for wk in w.night_walkers:
+			for wk in (w.night_walkers if not w.is_dark(night) else []):
 				if blk in wk.get("path", [wk["block"]]) and wk["id"] != actor:
 					var shown: String = w.night_face_of(wk["id"], blk)
 					if shown == actor:

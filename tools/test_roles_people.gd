@@ -245,9 +245,9 @@ func _test_augur_sim_and_workshop() -> void:
 		m.history[w.time_key(1, C.MORNING)] = "home:" + m.home_block
 		m.history[w.time_key(1, C.AFTERNOON)] = "home:" + m.home_block
 		m.history[w.time_key(1, C.EVENING)] = "tavern"
-	# Case A: the first free part spent at home: no reading (the evening doesn't count).
-	var r_no: Dictionary = C.role_def("augur").generate_reading(w, aug, {"night_start": true}, Mind)
-	_check(r_no.is_empty(), "Augur gives no reading when its first free part of the day is spent at home")
+	# Case A: the first free part spent at home: it reads the next, here the evening (Michael, Dec 23).
+	var r_ev: Dictionary = C.role_def("augur").generate_reading(w, aug, {"night_start": true}, Mind)
+	_check(int(r_ev.get("data", {}).get("phase", -1)) == C.EVENING and "evening" in str(r_ev.get("text", "")), "Augur reads the evening when its earlier free part was spent at home (%s)" % str(r_ev.get("text", "")))
 
 	# Case B: the Augur at the tavern, the Demon at the well on the same block: Warm.
 	aug.history[w.time_key(1, C.AFTERNOON)] = "tavern"

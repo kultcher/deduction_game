@@ -6,6 +6,7 @@
 extends RefCounted
 const CanvasModel = preload("res://workshop/canvas_model.gd")
 const Solver = preload("res://workshop/solver.gd")
+const TraceSolver = preload("res://workshop/trace_solver.gd")
 
 const ACCUSING = ["evil", "demon", "suspicious"]   # what a circumstantial card can argue (LiveAssessment.canvas_issues)
 
@@ -105,7 +106,9 @@ static func rebuild(view: Dictionary, value: Dictionary) -> Dictionary:
 	for chain in value.get("trace_assessments", []):
 		var picked: Dictionary = {}
 		for scene in chain.get("scenes", []):
-			picked[str(int(scene.get("night", -1)))] = str(scene.get("selected_trace_id", ""))
+			picked[str(int(scene.get("night", -1)))] = scene.get("lit", str(scene.get("selected_trace_id", "")))   # `lit`: both, where the player gave the Maniac a pair
+		if str(chain.get("marked_maniac", "")) != "":
+			picked[TraceSolver.MARK] = str(chain.marked_maniac)
 		var id: String = model.add_trace_chain(picked, Vector2(120, 60 + 220 * chained.size()))
 		if id != "":
 			model.connect_cards(id, root)
@@ -179,7 +182,7 @@ static func _saw(card: Dictionary, key: String) -> bool:
 		return false
 	if card.get("kind", "") == "sighting":
 		return parts[0] in card.get("subjects", [card.get("subject", "")])
-	return parts[0] in card.get("data", {}).get("seen", [])
+	return parts[0] in preload("res://workshop/watch_reports.gd").seen(card)
 
 
 ## A live canvas (its cards only by transfer, contradicting cards linked) holding `canvas`, or empty.

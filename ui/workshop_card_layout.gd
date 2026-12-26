@@ -14,7 +14,7 @@ static func chain_traces(m, id: String) -> Array:
 	return TraceSolver.evaluate_selection(m.model.view, m.model.nodes[id].get("selected_by_night", {})).get("selected_traces", [])
 
 static func chain_trace_text(m, tr: Dictionary) -> String:
-	var shared: String = " (one of two traces at this scene)" if int(tr.get("scene_trace_count", 1)) >= 2 else ""
+	var shared: String = {1: "", 2: " (one of two traces at this scene)"}.get(int(tr.get("scene_trace_count", 1)), " (one of three traces at this scene)")
 	return "Night %d%s: %s" % [int(tr.get("night", 0)), shared, str(tr.get("text", ""))]
 
 static func unsupported(m, card: Dictionary) -> bool:
@@ -32,8 +32,40 @@ static func time_text(m, card: Dictionary) -> String:
 static func people_home(m, block: String) -> Array:
 	return m.model.view.people.filter(func(p): return p.get("home", "") == block).map(func(p): return p.id)
 
+## Picking answers is a risk for a reward, and a blank is free (Michael, Dec 25; docs/design/card_choices.md). His wording.
+const LEAVE_BLANK = "You can leave this blank, and nothing changes. A right answer makes your case land harder; a wrong one can make it land softer."
+const CLICK_CLEARS = "Click again to clear it."
+const REMOVE_CALL = "To leave it out, remove this card."
+
+## Whether an answer on `card` can be scored (CardPicks.picks_of): never whom a Lamplighter counted, why someone was out, or which of a
+## Psychologist's statements was false.
+static func scores(card: Dictionary, answer: Dictionary) -> bool:
+	return card.get("role", "") != "lamplighter" and (not answer.get("positive", []).is_empty() or not answer.get("blocks", []).is_empty() or str(answer.get("in_play_role", "")) != "")
+
+## The rule a card with something to answer carries in its hover text, or "". `els`: what's drawn on it.
+static func risk_note(card: Dictionary, els: Array) -> String:
+	if card.get("role", "") == "lamplighter" or card.get("duty_only", false):
+		return ""
+	# An Augur's Hot reading asks who was there from its right-click menu (LiveWorkshopFields.asks_who_was_there).
+	var asks: bool = els.any(func(el): return str(el.get("field", "")).get_slice(":", 0) in ["pick", "block", "resident", "th_role"]) \
+		or (card.get("kind", "") == "report" and card.get("role", "") == "augur" and str(card.get("data", {}).get("level", "")) == "hot")
+	return LEAVE_BLANK if asks else ""
+
+## `els` with the way back to blank on every answer the next click would clear. Where someone may be Marked, the second click says that
+## instead, so theirs waits for it.
+static func with_way_back(m, card: Dictionary, answer: Dictionary, els: Array) -> Array:
+	for el in els:
+		var kind: String = str(el.get("field", "")).get_slice(":", 0)
+		if not kind in ["pick", "block", "resident", "th_role"] or not (el.get("on", false) is bool and el.get("on", false) or str(el.get("state", "")) in ["on", "marked"]):
+			continue
+		var value: String = str(el.field).substr(kind.length() + 1)
+		var after: Dictionary = m.model.apply_answer(card, answer.duplicate(true), kind, value)
+		if not (value in after.get("positive", []) or value in after.get("blocks", []) or str(after.get("in_play_role", "")) == value):
+			el["tip"] = "%s. %s" % [str(el.tip).get_slice(": click", 0), CLICK_CLEARS]
+	return els
+
 ## What the card asks and how its answer is drawn, in card-local world units:
-## {h, els: [{t: face|tile|chip|label, ...}], text}. Shared by sizing and drawing.
+## {h, els: [{t: face|tile|chip|label, ...}], text, risk}. Shared by sizing and drawing.
 static func evidence_layout(m, id: String) -> Dictionary:
 	var node: Dictionary = m.model.nodes[id]
 	var card: Dictionary = m._evidence_card(id)
@@ -70,7 +102,7 @@ static func evidence_layout(m, id: String) -> Dictionary:
 			var refused: String = challenge_refusals(m.model.view, card, side)[0] if mode == RCh.HONEST and disabled else ""
 			var is_on: bool = RCh.canonical(node.mode) == mode or (mode == RCh.HONEST and node.mode == "delusional")
 			els.append({"t": "chip", "rect": Rect2(x, y, w, 26), "text": label, "on": is_on, "disabled": disabled, "field": "mode:" + mode,
-				"tip": refused if refused != "" else {"lying": "The reader is lying about this result.", RCh.HONEST: RCh.HONEST_TIP}[mode]})
+				"tip": refused if refused != "" else {"lying": "The reader is lying about this result.", RCh.HONEST: RCh.HONEST_TIP}[mode] + ("\n" + REMOVE_CALL if is_on else "")})
 			x += w + 8.0
 		y += 36.0
 		# Mistaken's cause (Michael, Nov 22): that night only, or Delusional all along, where
@@ -82,7 +114,7 @@ static func evidence_layout(m, id: String) -> Dictionary:
 				els.append({"t": "chip", "rect": Rect2(16.0, y, m.WIDTH - 32.0, 26), "text": cause[1], "on": cause_on, "disabled": false, "field": "mode:" + cause[0], "tip": cause[2]})
 				y += 32.0
 			y += 4.0
-		return {"h": y + 44.0, "els": els, "text": text_lines}
+		return {"h": y + 44.0, "els": els, "text": text_lines, "risk": REMOVE_CALL}
 	var answer: Dictionary = node.answers.get(card.get("id", ""), {})
 	var positive: Array = answer.get("positive", [])
 	var marked: Array = answer.get("marked", [])
@@ -134,6 +166,24 @@ static func evidence_layout(m, id: String) -> Dictionary:
 			els.append({"t": "face", "p": p, "at": Vector2(36 + (i % per_row) * m.FACE_STEP, y + m.FACE_R + 2 + (i / per_row) * (m.FACE_R * 2 + 16)), "r": m.FACE_R, "state": state,
 				"field": "pick:" + p, "tip": Solver.person_name(m.model.view, p) + (": click to mark as registering evil" + again_clause(m) if role == "dowser" else ": click to say they were out")})
 		y += ceili(group.size() / float(per_row)) * (m.FACE_R * 2 + 16) + 8.0
+	elif card.kind == "report" and role == "diviner":
+		# A yes asks who the Minion was, as a Dowser's count does; a no asks nothing (Quill, Dec 24). Wording: Michael, Dec 24.
+		var crowd: Array = card.data.get("group", [])
+		var sensed: bool = card.data.get("yes", false)
+		els.append({"t": "label", "at": Vector2(16, y + 14), "text": "A Minion among them" if sensed else "No Minion among them"})
+		y += 26.0
+		for i in range(crowd.size()):
+			var q: String = crowd[i]
+			els.append({"t": "face", "p": q, "at": Vector2(36 + (i % 5) * m.FACE_STEP, y + m.FACE_R + 2 + (i / 5) * (m.FACE_R * 2 + 16)), "r": m.FACE_R,
+				"state": ("marked" if q in marked else "on") if sensed and q in positive else "", "field": "pick:" + q if sensed else "",
+				"tip": Solver.person_name(m.model.view, q) + (": click to mark as registering as a Minion" + again_clause(m) if sensed else "")})
+		y += ceili(crowd.size() / 5.0) * (m.FACE_R * 2 + 16) + 8.0
+	elif card.kind == "report" and role == "wakeman" and not card.data.get("out", false):
+		els.append({"t": "label", "at": Vector2(16, y + 14), "text": "Not seen out that night"})
+		y += 26.0
+		els.append({"t": "face", "p": str(card.data.get("who", "")), "at": Vector2(36, y + m.FACE_R + 2), "r": m.FACE_R, "state": "",
+			"field": "", "tip": Solver.person_name(m.model.view, str(card.data.get("who", "")))})
+		y += m.FACE_R * 2 + 16.0
 	elif card.kind == "report" and role == "surveyor" and card.get("data", {}).has("block"):
 		var s_blk: String = str(card.data.get("block", ""))
 		var s_same: bool = bool(card.data.get("same", false))
@@ -204,8 +254,8 @@ static func evidence_layout(m, id: String) -> Dictionary:
 		if a_seen != "":
 			els.append({"t": "label", "at": Vector2(16, y + 12), "text": "(" + a_seen + ")", "fs": 13, "tip": a_seen + "\nFrom your own sightings on the Augur's block in that part of the day."})
 			y += 22.0
-	elif (card.kind == "report" and role == "nightwatch") or (card.kind == "sighting" and card.get("night", -1) >= 0):
-		var seen: Array = card.data.get("seen", []) if role == "nightwatch" else card.get("subjects", [card.get("subject", "")])
+	elif (card.kind == "report" and role in ["nightwatch", "wakeman"]) or (card.kind == "sighting" and card.get("night", -1) >= 0):
+		var seen: Array = card.data.get("seen", []) if role == "nightwatch" else [card.data.get("who", "")] if role == "wakeman" else card.get("subjects", [card.get("subject", "")])
 		els.append({"t": "label", "at": Vector2(16, y + 14), "text": "Why were they out?" if not seen.is_empty() else "Nobody seen"})
 		y += 26.0
 		for i in range(seen.size()):
@@ -301,7 +351,7 @@ static func evidence_layout(m, id: String) -> Dictionary:
 						"tip": "Direct night sightings cannot be misled." if dis_w else ("Why the statement was wrong: " + wopt[1])})
 					wx += ww + 5.0
 				y += 31.0
-	return {"h": y + 44.0, "els": els, "text": text_lines}
+	return {"h": y + 44.0, "els": with_way_back(m, card, answer, els), "text": text_lines, "risk": "" if unsupported(m, card) else risk_note(card, els)}
 
 ## Why each way of challenging this reading is greyed, or "" where it's open, in this
 ## order: mistaken, a lie, delusional all along (wording Michael, Dec 22). `side`: which
@@ -417,6 +467,38 @@ static func circumstantial_layout(m, id: String) -> Dictionary:
 	var h: float = 54.0 + wrapped.size() * 17.0 + 48.0
 	return {"h": h, "lines": wrapped, "incoming_count": incoming.size() + held.size()}
 
+## A Trace Chain's lines on a Maniac script: whose each night is, the hanging the player marked, and who fits which (Michael, Dec 24).
+## The wording is approved (Michael, Dec 24).
+static func _maniac_lines(m, ev: Dictionary) -> Array:
+	var lines: Array = []
+	var mark: Dictionary = {}
+	for h in ev.matrix.hanging_dividers:
+		if h.executed_id == ev.marked_maniac:
+			mark = h
+	var marked_day: int = int(mark.get("exec_day", -1))
+	for col in ev.matrix.columns:
+		var night: int = int(col.night)
+		var on: Array = ev.selected_traces.filter(func(tr): return int(tr.night) == night)
+		if on.is_empty():
+			continue
+		if marked_day >= 0 and night >= marked_day:
+			lines.append("  [Day %d hanging: %s, the Maniac]" % [marked_day, mark.executed_name])
+			marked_day = -1
+		var places: String = "  +  ".join(PackedStringArray(on.map(func(tr): return " · ".join(PackedStringArray(tr.short_locs)))))
+		lines.append("N%d, %s: %s" % [night, "the Maniac" if on.size() == 2 else "the Demon", places])
+		if night in ev.broken_nights:
+			lines.append("  Can't be: the Maniac was already hanged.")
+	if marked_day >= 0:
+		lines.append("  [Day %d hanging: %s, the Maniac]" % [marked_day, mark.executed_name])
+	for side in [["maniac_fit", "maniac_nights", "Maniac's"], ["demon_fit", "demon_nights", "Demon's"]]:
+		if ev[side[1]].is_empty():
+			continue
+		var fits: Array = ev.all_entries.filter(func(e): return e[side[0]] == "matches").map(func(e): return e.name)
+		var maybe: int = ev.all_entries.filter(func(e): return e[side[0]] == "unknown").size()
+		lines.append("Fits the %s: %s%s" % [side[2], ", ".join(PackedStringArray(fits.slice(0, 4))) if not fits.is_empty() else "none confirmed", " · %d ?" % maybe if maybe > 0 else ""])
+	return lines
+
+
 static func trace_chain_layout(m, id: String) -> Dictionary:
 	var node: Dictionary = m.model.nodes[id]
 	var sel_map: Dictionary = node.get("selected_by_night", {})
@@ -426,6 +508,9 @@ static func trace_chain_layout(m, id: String) -> Dictionary:
 	for d in ev.matrix.get("scion_dividers", []):
 		div_nights[int(d.after_night)] = d
 	var sel_traces: Array = ev.get("selected_traces", [])
+	if ev.matrix.maniac_script:
+		lines = _maniac_lines(m, ev)
+		sel_traces = []
 	for i in range(sel_traces.size()):
 		var tr: Dictionary = sel_traces[i]
 		var two_tag: String = " [1/2]" if int(tr.scene_trace_count) >= 2 else ""
@@ -437,7 +522,8 @@ static func trace_chain_layout(m, id: String) -> Dictionary:
 	for pid in ev.get("matches_ids", []).slice(0, 4):
 		fit_names.append(Solver.person_name(m.model.view, pid))
 	var unk_count: int = ev.get("unknown_ids", []).size()
-	lines.append("Fits: " + (", ".join(PackedStringArray(fit_names)) if not fit_names.is_empty() else "none confirmed") + (" · %d ?" % unk_count if unk_count > 0 else ""))
+	if not ev.matrix.maniac_script:
+		lines.append("Fits: " + (", ".join(PackedStringArray(fit_names)) if not fit_names.is_empty() else "none confirmed") + (" · %d ?" % unk_count if unk_count > 0 else ""))
 	var wrapped: Array = []
 	for row in lines:
 		for ln in m._lines(row, m.WIDTH - 32, 13).slice(0, 2):

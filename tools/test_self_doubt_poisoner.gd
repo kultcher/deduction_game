@@ -66,7 +66,7 @@ func _init() -> void:
 	var qf: Array = RC.self_doubt_floors(_view(with_q, doubt), {}, _listener(), with_q)
 	check(not qf.is_empty() and not qf[0].candidates.has("d"), "a quoted sighting is no ground: d, quoted on the docks, isn't a candidate")
 	var v_none: Dictionary = _view(cards, doubt)
-	v_none.script_minions = ["scion", "brute"]
+	v_none.script_minions = ["scion", "revenant"]
 	check(RC.self_doubt_floors(v_none, {}, _listener(), cards).is_empty(), "no Poisoner on the script: no one is pointed at, as for the Mistaken call")
 	var Jury = load("res://workshop/jury.gd")
 	check(is_equal_approx(Jury.poisoner_floor(0.0, 0.1), 0.1) and is_equal_approx(Jury.poisoner_floor(0.02, 0.1), 0.1), "someone not cleared reaches the floor, as before")

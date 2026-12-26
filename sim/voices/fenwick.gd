@@ -1,4 +1,4 @@
-## Fenwick's voice lines. Authored presentation only: no roles, secrets, alignment or decision rules.
+## Finnegan's voice lines. Authored presentation only: no roles, secrets, alignment or decision rules.
 ## Assembled into DialogueVoices.VOICES (sim/dialogue_voices.gd).
 extends RefCounted
 
@@ -111,6 +111,7 @@ const LINES = {
 	"defence_true_sighting": "{source} tells it true: I did tread the boards that night! Hear my side of the scene.",
 	"defence_desperation": "I have no grand speech left in me, neighbors: I don't know what's going on, but I know I'm not evil.",
 	"defence_framed": "This is evil's plot, friends, and I'm its chosen villain. Don't play the part it's written for you!",   # Michael, Dec 22
+	"take_back_claim": "I've told you all a great many tales, but this one I have to take back. I'm not the {role}. I was afraid.",   # a lie told to stay safe (Michael, Dec 25)
 	"offer_thanks": "A guardian at the gate! Most generous, my friend—I shall sleep like a king.",
 	"distrust_action": "Forgive the chill in the air, my friend, but I don't trust you. {action}",
 	"distrust_outsider": "You're an outsider with a mysterious past, and I'm not sure I can trust you yet.",
@@ -180,7 +181,7 @@ const LINES = {
 	"nomination_no_reasons": "Call it a storyteller's hunch if you must, neighbors, yet I do not trust {target}!",
 	"nomination_recap": "Recall the clues already on our stage: {recap}.",
 	"nomination_held_reason": "And I hold one twist more that isn't ripe for the telling yet!",
-	"night_saw_nobody": "Nary a soul stirred upon that stage!",
+	"night_saw_nobody": "Nary a soul did I spy upon that stage!",
 	"night_sightings_refuse": "Who else graced the dark must stay unsaid for now!",
 	"day_sightings_refuse": "A gentleman doesn't play town crier on his neighbors' strolls!",
 	"day_saw_nobody": "crossed paths with nobody of note.",
@@ -196,11 +197,27 @@ const LINES = {
 	"augur_reading_hot": "Hot, friends! In the {phase} of {day}, at {building}, the Demon shared the very stage with me!",
 	"augur_reading_warm": "Warm! In the {phase} of {day}, at {building}, evil lurked just off stage.",
 	"augur_reading_cold": "Cold. In the {phase} of {day}, at {building}, no villain set foot in my scene.",
+	# The Gainsayer (Michael, Dec 24; docs/design/gainsayer_lines.md).
+	"gainsayer_all": "Most gifts tell you what's there. Mine told me what isn't! No {minion} among us, nobody {burden}, and {person} isn't the Demon.",
+	"gainsayer_hold": "No {minion} among us, and {person} isn't the Demon! There's a third part to this tale, but I'm saving it for now.",
+	"gainsayer_asked": "Ah, you've caught me with a page up my sleeve! Nobody here is {burden}. I held it back to see who'd come claiming otherwise.",
+	"gainsayer_claimed": "I've been saving the last part of my tale, and {claimant} has just given me my cue. Nobody here is {burden}!",
+	"gainsayer_rumour": "{teller} has told you half a story, with somebody {burden} in it! I've been keeping the other half: nobody here is.",
+	"gainsayer_few": "I owe you the end of a story. There was a third thing: nobody here is {burden}. I wanted to know my audience before I gave it away.",
+	"gainsayer_last": "I can't leave a tale unfinished! I kept one thing back: nobody here is {burden}.",
+	"gainsayer_minion": "You can strike one name off the list of horrors: there's no {minion} in this town!",
+	"gainsayer_burden": "Here's a curious bit of news: nobody here is {burden}. Not one of us!",
+	"gainsayer_person": "Would you like to know who isn't the Demon? {person}! What else they may be, I couldn't tell you.",
+	"gainsayer_callout": "It's a fine tale, {claimant}, but nobody here is {burden}. My gift told me so the very first night.",
+	"gainsayer_callout_objection": "Nobody {burden}? Well, that's awkward, because I am! I'm afraid your gift has spun you a tale.",
+	"gainsayer_callout_answer": "I'd love to be wrong, for your sake. But that's what I learned, and one of us has the story crooked.",
 	"day_only_here": "Only the good company you see right before you!",
 	"day_you_were_there": "And who should be there beside me but you! Was my company so dull?",   # Michael, Dec 22
 	"duty_warden": "Standing sentinel at {target}'s door beneath the stars!",
 	"duty_nightwatch": "Keeping faithful watch over {block}!",
 	"nightwatch_withhold": "You have the stage I watched; the players I saw upon it must wait!",
+	"duty_wakeman": "Keeping the wake upon {block}, a lone figure in the dark!",
+	"wakeman_withhold": "The stage I'll grant you! The name I carried off it must wait for a later act.",
 	"duty_lamplighter": "Tending the lamps from lane to lane to hold back the dark!",
 	"duty_medium_hearth": "Keeping solemn company at {target}'s cold hearth, communing with the departed.",
 	"duty_medium_plain": "Keeping solemn company with the departed, as my gift asks.",
@@ -254,6 +271,16 @@ const LINES = {
 	"present_self_unsure": "A curious part to cast me in. I don't know the role, but I can't swear I'm not playing it.",
 	"present_circumstantial_only": "Oh, a broken alibi raises an eyebrow alright, though skulking in the wings isn't proof of a dark pact by itself!",
 	"present_move_trace_lean": "The footfalls tilt the story neatly toward your telling, persuasive if not final proof!",
+	# What moved them, after their answer to a case: approved by Michael, Dec 23.
+	"reason_cards": "The turn in the tale, for me, is {cause}.",
+	"reason_two": "The turn in the tale is {cause}, with {second} hard on its heels.",
+	"reason_beside_own": "You see, I came to your tale already knowing something, and the two belong together.",
+	"reason_together": "No single scene does it, my friend. It's the whole tale, told at once.",
+	"reason_cards_against": "Ah, but {cause} turns the tale the other way for me.",
+	"reason_two_against": "Ah, but {cause} and {second}, side by side, turn the tale the other way for me.",
+	"reason_beside_own_against": "You see, I came to your tale already knowing something, and beside that it turns the other way.",
+	"reason_together_against": "Ah, but tell it all in one breath and your tale turns the other way!",
+	"reason_movement_against": "Consider who went where, my friend. It turns the tale the other way.",
 	"present_seen_elsewhere": "Mind you, {subject}'s cameo elsewhere {when} argues strongly against them striking the blow!",
 	"present_role_fit": "{subject}'s wanderings suit a {role}'s part nicely, though costume alone isn't proof!",
 	"present_repeat_meeting": "I caught that monologue at the meeting! My review stands unchanged.",
@@ -429,6 +456,8 @@ const LINES = {
 	"rebut_seen_elsewhere_unsure": ["{liar} says {claim_block}. I'd have sworn on my best hat I saw {subject} at {seen_block}."],
 	"rebut_seen_out": ["{liar} has {subject} snug at home on {night}. But I saw {subject} abroad at {seen_block}, my friends!"],   # Michael, Dec 12
 	"rebut_seen_out_unsure": ["Unless my eyes deceive me, and they rarely do, {subject} was out at {seen_block} on {night}."],
+	"rebut_stayed_in": "But {claimant}, I saw you go in at your own door on {night}! If there was a second entrance, I missed it.",   # Michael, Dec 24
+	"stayed_in_doubt": "Between us, my friend: {claimant} claims to have been abroad on {night}, yet I saw them go in, and never saw them come out.",   # Michael, Dec 24
 	"nominate_withheld_revenant": ["I'd cast {want} as our villain, but they could be the Revenant, and their hanging would turn one of us. A tragic finale I won't stage!"],   # Michael, Dec 15
 	"question_suspect": "Now then. You've been watching this town like a hawk. Surely you've a favourite villain by now. Who is it?",   # NPC questions (Michael, Dec 17)
 	"question_sure_good": "Tell me, is there anyone here you'd swear by? A fellow likes to know his friends before the tale turns dark.",
