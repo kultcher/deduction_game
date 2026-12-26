@@ -7,18 +7,34 @@ signal back_pressed
 
 const UITheme = preload("res://ui/theme.gd")
 const ScriptCard = preload("res://ui/script_card.gd")
+const C = preload("res://sim/content.gd")
 const ScriptDef = preload("res://sim/script_def.gd")
 
-## In Michael's order. The words are DRAFTS for him (Dec 26), and the first script's name is a placeholder until he picks one. The first is the one
+## In Michael's order. The descriptions went to him on Dec 26; the first script's is still a DRAFT, since he's writing his own. It's the one
 ## to play after the tutorial: "try your hand at a real game without being thrown into the deep end".
 const SCRIPTS = [
 	{"id": "starter", "title": ScriptDef.STARTER_NAME, "words": "A real case in a small town of seven, with fewer roles to keep track of. The place to go after the tutorial.", "glow": Color("e0a83a")},
 	{"id": "usual", "title": ScriptDef.DEFAULT_NAME, "words": "The classic case: a fixed script of fifteen gifts, four minions and one Demon.", "glow": Color("e0452f")},
-	{"id": "dynamic", "title": "Dynamic", "words": "A new script for every case, drawn from all the roles. You'll never know quite what to expect.", "glow": Color("2fb39c")},
+	{"id": "dynamic", "title": "Dynamic", "words": "A new script for every case, drawn from nearly all the roles. You'll never know quite what to expect.", "glow": Color("2fb39c")},
 	{"id": "custom", "title": "Custom", "words": "Choose every role yourself, or load a script you've saved.", "glow": Color("8a63e0")},
 ]
 
 const GROUND := Color(0.03, 0.035, 0.055)
+
+## What a card says under its description (Michael, Dec 26): the towns it can be played in, and how many roles of each kind its script lists.
+## Counted from the script itself. `s` is null for Custom before one has been made.
+static func foot(s) -> Dictionary:
+	var sizes: Array = C.SETUPS.keys() if s == null or s.town_sizes.is_empty() else s.town_sizes
+	var out := {"sizes": "Townsfolk: " + " or ".join(PackedStringArray(sizes.map(func(n): return str(n))))}
+	if s == null:
+		out["note"] = "Possible roles: up to you"
+		return out
+	out["roles"] = []
+	for kind in [[s.town, "gift", "good"], [s.secrets, "burden", "secret"], [s.minions, "minion", "evil"], [s.demons, "demon", "evil"]]:
+		var n: int = kind[0].size()
+		out.roles.append(["%d %s%s" % [n, kind[1], "" if n == 1 else "s"], kind[2]])
+	return out
+
 
 var cards := {}
 var _row: HBoxContainer
@@ -80,8 +96,10 @@ func _fit() -> void:
 		card.custom_minimum_size = Vector2(wide, minf(wide * 1.5, size.y * 0.56))
 
 ## Shows the cards, with the keyboard on the script played last. `recommend`: the first script carries a "Recommended" tag, until the player has won
-## a real case (Michael, Dec 26).
-func open(last: String, can_go_back: bool, back_text: String, recommend: bool = false) -> void:
+## a real case (Michael, Dec 26). `scripts`: each card's script, for its counts.
+func open(last: String, can_go_back: bool, back_text: String, scripts: Dictionary, recommend: bool = false) -> void:
+	for id in cards:
+		cards[id].foot = foot(scripts.get(id))
 	cards.starter.badge = "Recommended" if recommend else ""
 	back_btn.visible = can_go_back
 	back_btn.text = back_text

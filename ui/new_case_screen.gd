@@ -406,7 +406,8 @@ func _save_progress(cfg: ConfigFile) -> void:
 func open_select() -> void:
 	for c in [editor, marks_panel, preview, sheet]:
 		c.hide()
-	select.open(page(), can_leave, "Back" if opened_from_title else "Back to the case", not has_won())
+	select.open(page(), can_leave, "Back" if opened_from_title else "Back to the case",
+		{"starter": ScriptDef.starter_script(), "usual": ScriptDef.default_script(), "dynamic": _dynamic_script(), "custom": custom_script}, not has_won())
 
 
 ## Page two: one script's setup.
@@ -442,12 +443,16 @@ static func fresh_seed() -> int:
 
 
 func _roll_dynamic() -> void:
+	chosen = _dynamic_script()
+
+
+func _dynamic_script():
 	var opts = {"seed": case_seed, "name": "Dynamic #%d" % case_seed, "experimental": experimental.keys().filter(func(k): return experimental[k]), "demons": demon_count}
 	if debug:
 		opts["favoured"] = marks_panel.ids("favoured")
 		opts["include"] = marks_panel.ids("include")
 		opts["forced"] = marks_panel.ids("forced")
-	chosen = ScriptBuilder.dynamic(opts)
+	return ScriptBuilder.dynamic(opts)
 
 
 func _reroll_button() -> Button:

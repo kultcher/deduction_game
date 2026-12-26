@@ -16,8 +16,8 @@ const SECRET_SIZE = 4
 const MAX_DEMONS = 4
 ## The default script's name (Michael, Dec 7: was "Default").
 const DEFAULT_NAME = "The Usual Sinners"
-## STAND-IN until Quill's version: the script to play after the tutorial (Michael, Dec 26). The name is a placeholder.
-const STARTER_NAME = "First Case"
+## STAND-IN until Quill's version: the script to play after the tutorial (Michael, Dec 26). Named by him the same day.
+const STARTER_NAME = "Lesser Evils"
 const DEFAULT_TOWN = ["archivist", "clerk", "dowser", "gravedigger", "lamplighter", "martyr", "medium", "nightwatch",
 	"psychologist", "rumormonger", "seer", "sexton", "surveyor", "veteran", "warden"]
 ## Burdens (Michael, Nov 20-22; docs/design/burdens.md): Delusional (hidden), Marked,

@@ -54,6 +54,20 @@ func _run() -> void:
 		check(row.size() == 4 and row[0].position.x >= 0.0 and row[3].end.x <= wide, "the four cards fit a space %d wide (%d to %d)" % [wide, row[0].position.x, row[3].end.x])
 		frame.queue_free()
 
+	# Each card's town sizes and role counts (Michael, Dec 26), counted from the scripts.
+	var said := func(id: String) -> String:
+		var f: Dictionary = ncs.select.cards[id].foot
+		return f.sizes + " | " + (f.note if f.has("note") else " ".join(PackedStringArray(f.roles.map(func(r): return r[0]))))
+	check(said.call("usual") == "Townsfolk: 7 or 10 | 15 gifts 4 burdens 4 minions 1 demon", "The Usual Sinners' card (%s)" % said.call("usual"))
+	check(said.call("starter") == "Townsfolk: 7 | 10 gifts 2 burdens 2 minions 1 demon", "the first script's (%s)" % said.call("starter"))
+	check(said.call("dynamic") == said.call("usual"), "Dynamic's (%s)" % said.call("dynamic"))
+	check(said.call("custom") == "Townsfolk: 7 or 10 | Possible roles: up to you", "Custom's, with no script made yet (%s)" % said.call("custom"))
+	ncs.custom_script = ScriptDef.starter_script()
+	ncs.custom_script.town_sizes = []
+	ncs.open_select()
+	check(said.call("custom") == "Townsfolk: 7 or 10 | 10 gifts 2 burdens 2 minions 1 demon", "and with one, that script's (%s)" % said.call("custom"))
+	ncs.custom_script = null
+
 	# The first script (Michael, Dec 26): always seven townsfolk, whatever size the player likes for the others.
 	ncs.count = 10
 	ncs.select.cards.starter.pressed.emit()
