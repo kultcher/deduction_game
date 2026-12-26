@@ -64,6 +64,7 @@ func _deal() -> Dictionary:
 func _choosing() -> void:
 	var f: Dictionary = _deal()
 	check(not f.is_empty(), "a sound Coroner and a Seer (setup only)")
+	check(ScriptDef.status_of("coroner") == "experimental" and not ("coroner" in ScriptDef.default_script().town), "experimental, and not on the default script")
 	if f.is_empty():
 		return
 	var w = f.w
