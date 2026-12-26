@@ -103,9 +103,17 @@ static func _unseen(w, block: String, opts: Array, at_kill: bool) -> Array:
 	return gone
 
 
-## Whether evil's frame on someone is working.
+## Whether evil's frame on someone is working: the living good suspect them well above the town's average (Michael, Dec 26).
 static func suspected(w, id: String) -> bool:
-	return load("res://sim/evil_frames.gd").recent_accusers(w, id) >= Tuning.Evil.FRAME_ACCUSERS
+	var town: Array = w.living().map(func(m): return doubt(w, m.id))
+	var average: float = town.reduce(func(t, x): return t + x, 0.0) / town.size()
+	return doubt(w, id) > 0.0 and doubt(w, id) >= Tuning.Storyteller.FRAME_WORKS_RATIO * average
+
+
+## How far the living good suspect `id`, on average, leaving out `id`.
+static func doubt(w, id: String) -> float:
+	var minds: Array = w.living_good().filter(func(m): return m.id != id)
+	return minds.reduce(func(t, m): return t + load("res://sim/mind.gd").susp(m, id), 0.0) / maxi(1, minds.size())
 
 
 ## The readings the Storyteller draws from. A sound gift tells of someone out when it can, the most helpful to good. Leaning evil,

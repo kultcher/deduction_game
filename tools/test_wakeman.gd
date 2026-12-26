@@ -115,8 +115,10 @@ func _run() -> void:
 	w.dark_nights.erase(w.day)
 	st.lean = "neutral"
 	var frame: String = frames.frame(w, "demon")
-	# Whom it didn't see, with nobody out (Michael, Dec 26). Injected: evil's scapegoat, the accusers, and the murder's block.
-	var log_was: Array = w.public_log.duplicate()
+	# Whom it didn't see, with nobody out (Michael, Dec 26). Injected: evil's scapegoat, what the town thinks of them, and the murder's block.
+	var minds_were: Dictionary = {}
+	for m in w.npcs:
+		minds_were[m.id] = m.suspicion.duplicate()
 	var plan_was: Dictionary = w.evil_plan.duplicate()
 	w.evil_plan["demon_frame"] = ""
 	var street := func(k: String) -> Array: return w.living().filter(func(m): return m != wm and m.home_block == k)
@@ -137,8 +139,15 @@ func _run() -> void:
 		out.sort()
 		return out
 	check(names.call(there) == ids_of.call(street.call(there)), "a frame nobody has taken up counts for nothing: it's anyone who lives there")
-	for by in others.filter(func(m): return m != victim).slice(0, Tuning.Evil.FRAME_ACCUSERS):
-		w.public_log.append({"day": w.day, "kind": "accusation", "subjects": [victim.id], "by": by.id})
+	var believe := func(x: float) -> void:
+		for m in w.living_good():
+			for id in m.suspicion:
+				m.suspicion[id] = x if id == victim.id else 0.1
+	var count: int = w.living().size()
+	var twice: float = 0.2 * (count - 1) / (count - 2)  # twice the town's average, their own share of it included
+	believe.call(twice - 0.005)
+	check(names.call(there) == ids_of.call(street.call(there)), "nor does one the town only half believes")
+	believe.call(twice + 0.005)
 	check(names.call(there) == [victim.id], "once the town suspects them, it speaks for them on their own street")
 	check(names.call(far) == ids_of.call(street.call(far)), "but not on another, where it would clear them of nothing")
 	var kin: Array = street.call(demon.home_block)
@@ -152,7 +161,8 @@ func _run() -> void:
 	check(names.call(far) == [victim.id], "at the murder it speaks for them wherever they live")
 	w.changeling_id = ""
 	w.changeling_face = ""
-	w.public_log = log_was
+	for m in w.npcs:
+		m.suspicion = minds_were[m.id]
 	w.evil_plan = plan_was
 	# Injected: the poison is set by hand, to test the broken reading alone.
 	wm.poisoned = true

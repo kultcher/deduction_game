@@ -485,8 +485,8 @@ The reworked Martyr can publicly declare once per case when the meeting settles 
   2. otherwise anyone who lives there, evil included, at random;
   3. if nobody else lives there, anyone who wasn't there, at random.
 
-  Someone is always being framed, so a frame counts only once it's working. For now that means three people have accused them since yesterday, evil's own sign that a
-  frame is stacked high enough (**the floor is awaiting Michael's approval**).
+  Someone is always being framed, so a frame counts only once it's working: the living good suspect them, on average, at least twice as much as they do the living in general
+  (`FRAME_WORKS_RATIO`; Michael, Dec 26). Suspicion isn't a chance of being evil, so a fixed floor such as 40% would almost never apply.
 - **Leaning evil** it's still true, but any true answer will do, "was there" when it can.
 - **At the murder,** if only good souls walked there, it tells of someone who didn't instead, chosen the same way, since being seen there would hurt them.
 - **It never says** "wasn't there" of someone who walked there behind a stolen face.
