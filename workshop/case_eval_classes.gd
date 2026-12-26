@@ -1597,6 +1597,35 @@ static func _slice_by_rep(u_arr: PackedFloat64Array, rep: PackedInt32Array) -> P
 ## Role assignment per class (live views): one check per class representative, since
 ## a class shares everything the role check reads. A listener's own role and outings only
 ## add constraints, so only the classes the knowledge-free check allows are re-checked.
+## `fits`, and each doubted reading's share of them, where a friend backs up a Coroner's list (CoronerList.vouched): the Coroner is less likely
+## evil in a town where any such friend is good. An evil friend's word is worth nothing.
+static func _vouched_fits(view: Dictionary, cc: Dictionary, cards: Array, knowledge: Dictionary, fits: PackedFloat64Array, parts: Array) -> PackedFloat64Array:
+	if not view.get("world_options", {}).get("roles", false):
+		return fits
+	for v in CoronerList.vouched(cards, str(knowledge.get("self", ""))):
+		var ids: Array = Solver.person_ids(view)
+		var teller: int = ids.find(v[0])
+		var friends: int = 0
+		for f in v[1]:
+			if ids.find(f) >= 0:
+				friends |= 1 << ids.find(f)
+		if teller < 0 or friends == 0:
+			continue
+		var worlds: Array = Solver.universe(view)
+		fits = fits.duplicate()  # never modify a cached table
+		for p in range(parts.size()):
+			parts[p] = [parts[p][0], parts[p][1].duplicate()]
+		for c in range(fits.size()):
+			var evil: int = int(worlds[cc.rep[c]].evil)
+			if evil & (1 << teller) != 0 and friends & ~evil != 0:
+				fits[c] *= vouched_odds
+				for pt in parts:
+					pt[1][c] *= vouched_odds
+	return fits
+
+## Tests and tools only: another value to try.
+static var vouched_odds: float = Tuning.Workshop.VOUCHED_LIST_ODDS
+
 static func _class_fits(view: Dictionary, cc: Dictionary, cards: Array, knowledge: Dictionary) -> PackedFloat64Array:
 	var fits: PackedFloat64Array = _class_fits_base(view, cc, cards, knowledge)
 	# The listener's own forgotten Confessor readings weigh their place on both sides of a

@@ -8,6 +8,7 @@
 extends RefCounted
 const C = preload("res://sim/content.gd")
 const History = preload("res://workshop/live_history.gd")
+const Chronology = preload("res://workshop/chronology.gd")
 
 ## The gifts that choose people, and where each one's reading says whom: the rules' own list, which every player may know. A Confessor that
 ## forgot names nobody.
@@ -52,6 +53,29 @@ static func named(card: Dictionary) -> Array:
 	if key == "" or not d is Dictionary or not d.has(key):
 		return []
 	return (d[key] if d[key] is Array else [d[key]]).map(func(p): return str(p)).filter(func(p): return p != "")
+
+
+## Whom each Coroner had told that they'd chosen the person their list is about, as [[Coroner, [friend, ...]], ...]: whoever passed the early
+## word on, or `me`, who heard it from the Coroner. Told beforehand, it could hardly have been made up to fit whoever died (Beadle, Dec 26).
+static func vouched(cards: Array, me: String) -> Array:
+	var out: Array = []
+	for list in cards:
+		if list.get("quoted", false) or list.get("testimony_only", false) or not told(list):
+			continue
+		var friends: Array = []
+		for c in cards:
+			if str(c.get("source", "")) != str(list.source) or str(c.get("kind", "")) != "report" or str(c.get("role", "")) != "coroner" or c.get("quoted", false) \
+					or not c.get("data") is Dictionary or not c.data.get("assigned", false) or str(c.data.get("target", "")) != str(list.data.target):
+				continue
+			# Heard from the Coroner, it counts only if it came before the list did.
+			if not c.has("passed_by") and Chronology.tick(Chronology.statement_time(c)) >= Chronology.tick(Chronology.statement_time(list)):
+				continue
+			for f in (c.passed_by.keys() if c.has("passed_by") else [me]):
+				if str(f) != "" and str(f) != str(list.source) and not str(f) in friends:
+					friends.append(str(f))
+		if not friends.is_empty() and not out.any(func(v): return v[0] == str(list.source)):
+			out.append([str(list.source), friends])
+	return out
 
 
 ## Whether `who` says they read the person this whole list is about, by a gift that isn't on it.

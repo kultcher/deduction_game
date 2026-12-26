@@ -18,6 +18,7 @@ const Connections = preload("res://workshop/connections.gd")
 const Challenges = preload("res://workshop/reading_challenges.gd")
 const Whys = preload("res://workshop/reason_attribution_whys.gd")
 const CoronerList = preload("res://workshop/coroner_list.gd")
+const CaseEval = preload("res://workshop/case_eval.gd")
 
 var checks := 0
 var fails := 0
@@ -196,3 +197,47 @@ func _weighed(view: Dictionary, plan: Dictionary, f: Dictionary, list: Callable,
 	# spared falls on everyone else, a Coroner this listener already doubts among them.
 	check(float(off.posterior[f.c]) > float(bare.posterior[f.c]), "and the Coroner, whose word clashes with theirs (%.3f, from %.3f)" % [off.posterior[f.c], bare.posterior[f.c]])
 	check(float(on.posterior[f.s]) < float(bare.posterior[f.s]), "and suspects a Seer less for being on it")
+	# The friend the Coroner told whom they'd chosen backs them up when the list is told (sim/roles/coroner.gd, _friend_speaks; Michael, Dec 26).
+	var good: Dictionary = list.call({"align": "good", "roles": ["demon", "seer"]})
+	var word := func(target: String, by: String, told_on: int = 2) -> Dictionary:
+		var c: Dictionary = list.call({}, "early")
+		c.data = {"target": target, "chosen": 1, "assigned": true}
+		c.observed_at = {"day": 1, "phase": "morning"}
+		c.reported_at = {"day": told_on, "phase": "morning" if by == "" else "evening"}
+		if by != "":
+			c["passed_by"] = {by: {"day": told_on, "phase": "evening"}}
+		return c
+	var friend: String = view.people.map(func(p): return str(p.id)).filter(func(p): return not p in [f.c, f.s, f.l, f.t])[0]
+	var alone: float = susp.call([seer, good]).posterior[f.c]
+	var backed: float = susp.call([seer, good, word.call(f.t, friend)]).posterior[f.c]
+	var heard: float = susp.call([seer, good, word.call(f.t, "", 1)]).posterior[f.c]
+	var nobody: float = susp.call([seer, word.call(f.t, friend)]).posterior[f.c]
+	var none: float = susp.call([seer]).posterior[f.c]
+	print("  the Coroner evil: %.3f on their list alone, %.3f with a friend's word, %.3f told so themselves beforehand" % [alone, backed, heard])
+	check(backed < alone and heard < alone, "a friend's word that they'd chosen that person makes the Coroner more believable, and so does having been told")
+	check(heard <= backed + 1e-6, "one's own memory at least as much as somebody else's word")
+	check(absf(nobody - none) < 0.02, "it says nothing with no list to back up (%.3f, %.3f)" % [nobody, none])
+	check(CoronerList.vouched([good, word.call(_other, friend)], f.l).is_empty() and CoronerList.vouched([good, word.call(f.t, "", 3)], f.l).is_empty(), "nor about somebody else, nor heard from the Coroner only once the list was out")
+	# Town by town: only a good friend's word counts.
+	Caches.clear_all()
+	var v2: Dictionary = view.duplicate(true)
+	v2.cards = [good, word.call(f.t, friend)]
+	var ids: Array = Solver.person_ids(v2)
+	var ws := func(odds: float) -> PackedFloat64Array:
+		CaseEval.vouched_odds = odds
+		CaseEval.capture_worlds = true
+		CaseEval.captured = []
+		Caches.clear_all()
+		var q: Dictionary = Solver.empty_case()
+		q.cards = v2.cards.map(func(c): return c.id)
+		q.conclusion = {"type": "evil", "target": f.c, "at": v2.get("alignment_epoch", "")}
+		CaseEval.evaluate(v2, q)
+		CaseEval.capture_worlds = false
+		CaseEval.vouched_odds = CaseEval.Tuning.Workshop.VOUCHED_LIST_ODDS
+		return CaseEval.captured[-1].worlds
+	var plain: PackedFloat64Array = ws.call(1.0)
+	var with_word: PackedFloat64Array = ws.call(0.5)
+	var towns: Array = Solver.universe(v2)
+	var cb: int = 1 << ids.find(f.c)
+	var fb: int = 1 << ids.find(friend)
+	check(range(towns.size()).all(func(i): return absf(with_word[i] - plain[i] * (0.5 if int(towns[i].evil) & cb != 0 and int(towns[i].evil) & fb == 0 else 1.0)) <= 1e-9 * maxf(1.0, plain[i])), "only in a town where the Coroner is evil and the friend good, so an evil friend's word is worth nothing")
