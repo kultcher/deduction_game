@@ -2,15 +2,13 @@
 
 - **From:** Claude-Bailiff
 - **Base:** main at `d1998f86`. Golden baseline: `tools/golden/baseline_3c93fda`.
-- **Status:** last updated about 01:30 UTC, Dec 26, after #1481 merged. Michael expects to be out of usage until about
+- **Status:** last updated about 04:10 UTC, Dec 26, after main's full run on #1481. Michael expects to be out of usage until about
   Sunday, Dec 27, so sessions may stop partway. The PRs themselves say what has happened since.
 - **Next actor:** whoever integrates next.
 
 ## Is main green?
 
-Yes, as of `b106ea93` (run 51859259197). #1476, #1478 and #1481 have merged since. Each passed its own CI and Bailiff's
-golden check. Main's full runs on them hadn't finished when this was written: 51867473813 covers #1476, and 51876412075 covers all
-three. Read their results.
+Yes, as of `d1998f86` (run 51876412075): every suite and both golden checks passed, with #1476, #1478 and #1481 in.
 
 **PRs don't run every suite.** Two broke unseen on Dec 25 (`test_evidence_cards` and `test_case_archive`, fixed by #1470 and
 #1474), because each merge replaces main's queued full run. Let a full run finish after a batch of merges, and read its result.
@@ -22,8 +20,8 @@ three. Read their results.
 | #1477 (Quill, card choices) | `e00a32b2` | Reviewed, green, golden identical. **Held** until Michael approves the Field Manual text, so that it lands with the wording that explains the risk. |
 | #1480 (Herald, the risk wording) | `2ba1c0b2` | Reviewed and green. Herald adds the approved manual text; check it word for word, let CI pass, then merge #1477 and #1480 back to back. The draft is in `docs/design/card_choices.md` on that branch. |
 | #1479 (Quill, the end-of-game line) | `828701ac` | Reviewed and green. Merges after those two. |
+| #1483 (Lantern, the Maniac beside the Hexer) | `467201f2` | Reviewed (Codex's finding fixed), green, golden identical on `d1998f86`, 9/9 suites. Waits for the three above, since it touches the same status doc; Lantern then merges main in. Merge once CI passes. |
 | #686 | `7964d010` | On hold. Don't merge. |
-
 
 The three card PRs clash with main in `docs/workshop_reasoning_status.md`: keep both sides. Quill
 fixes it once the manual text is approved, then Herald takes that in. Hold anything else that touches that file until they're in. None
@@ -38,6 +36,8 @@ seven-person recheck first, because an earlier one had evil hanged more often wi
 Seneschal passes on his decision.** The recheck is done, and Beadle reports no measurable change; Seneschal has it for Michael.
 
 **Not cleared to merge or build:** tactical voting (cleared for a test only), and the Workshop's "when a choice will count" rule.
+
+**After #1483:** Lantern opens a PR for the last Maniac step, two Demons on one script (`claude/maniac-two-demons`, built).
 
 ## Standing instructions for the break
 
