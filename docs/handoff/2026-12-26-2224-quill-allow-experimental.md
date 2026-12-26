@@ -29,4 +29,4 @@ one there before, either. Golden doesn't move.
 With nothing ticked there are 345 different town lists in 400.
 
 **Checked:** the 60 suites that use these roles or the builder; `test_case_script` (61 checks, new ones for the ticks). 12 passive games at 7 and 4 at 10 with every tick on ran without
-a script error or a case the judge couldn't prepare. Golden is identical to GOLD.
+a script error or a case the judge couldn't prepare. Golden is identical to `baseline_f261ae6`.
