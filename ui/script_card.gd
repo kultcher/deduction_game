@@ -1,13 +1,11 @@
 ## One card on the Script Select screen (Limner; Michael, Dec 26): a script's name and description on a dark card that
 ## comes up toward the player with coloured light behind it (ui/fx/lift_card.gd). ui/script_select.gd lays them out.
-##   var card = ScriptCard.make("Dynamic", "…", Color("2fb39c"))
-##   card.chosen.connect(…)      # a click, Enter or Space
-##   card.enabled = false        # a script still to come: a dashed outline, no lift, no light, and it can't be chosen
+##   card.setup("Dynamic", "…", Color("2fb39c"), true)
+##   card.pressed.connect(…)     # a click, Enter or Space
+##   card.enabled = false        # (setup's last argument) a script still to come: a dashed outline, no lift, no light, and it can't be picked
 ##   card.art = texture          # optional; without it the card draws its own ornament, so no picture is needed
 ## Leave ROOM clear round each card for the lift; the light fades out past that, over whatever is there.
 extends Button
-
-signal chosen
 
 const UITheme = preload("res://ui/theme.gd")
 const LiftCard = preload("res://ui/fx/lift_card.gd")
@@ -46,22 +44,21 @@ var _lift
 var _name: Label
 var _words: Label
 
-static func make(card_title: String, card_description: String, light: Color) -> Button:
-	var c = load("res://ui/script_card.gd").new()
-	c.title = card_title
-	c.description = card_description
-	c.glow = light
-	return c
+func setup(card_title: String, card_description: String, light: Color, ready_to_play: bool = true) -> void:
+	name = "Card_" + card_title.replace(" ", "")
+	title = card_title
+	description = card_description
+	glow = light
+	enabled = ready_to_play
 
 func _init() -> void:
 	custom_minimum_size = Vector2(160, 240)
 	for state in ["normal", "hover", "pressed", "hover_pressed", "focus", "disabled"]:
 		add_theme_stylebox_override(state, StyleBoxEmpty.new())
-	_name = _label(UITheme.plaque_font())
+	_name = _label(UITheme.headline_font())
 	_words = _label(UITheme.serif())
 	_words.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_lift = LiftCard.attach(self, glow)
-	pressed.connect(func(): chosen.emit())
 	resized.connect(_lay_out)
 	ready.connect(_lay_out)   # a size given before it joins the tree sends no "resized"
 
@@ -90,20 +87,32 @@ func _lay_out() -> void:
 	var pad: float = w * 0.08
 	# The name on one line, as large as fits.
 	var font: Font = _name.get_theme_font("font")
-	var fs: int = clampi(roundi(w * 0.115), 16, 40)
+	var fs: int = clampi(roundi(w * 0.14), 16, 48)
 	while fs > 11 and font.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > w - pad * 2.0:
 		fs -= 1
 	_name.text = title
 	_name.add_theme_font_size_override("font_size", fs)
 	_name.add_theme_color_override("font_color", UITheme.color("accent") if enabled else UITheme.color("muted").darkened(0.15))
-	_name.position = Vector2(pad, size.y * 0.47)
+	var top: float = size.y * (0.47 if size.y > 330.0 else 0.43)   # a small card gives its words more room
+	_name.position = Vector2(pad, top)
 	_name.size = Vector2(w - pad * 2.0, fs * 1.4)
 	_words.text = description
-	_words.add_theme_font_size_override("font_size", clampi(roundi(w * 0.058), 13, 21))
 	_words.add_theme_color_override("font_color", UITheme.color("text").darkened(0.08) if enabled else UITheme.color("muted").darkened(0.3))
-	_words.position = Vector2(pad, size.y * 0.47 + fs * 1.4 + size.y * 0.055)
-	_words.size = Vector2(w - pad * 2.0, size.y - _words.position.y - pad)
+	_words.position = Vector2(pad, top + fs * 1.4 + size.y * 0.055)
+	# The words as large as fit under the name. The size is set last: a label won't be made smaller than its text.
+	var room := Vector2(w - pad * 2.0, size.y - _words.position.y - pad)
+	var face: Font = _words.get_theme_font("font")
+	var ws: int = clampi(roundi(w * 0.058), 13, 21)
+	while ws > 9 and _tall(face, ws, room.x) > room.y:
+		ws -= 1
+	_words.add_theme_font_size_override("font_size", ws)
+	_words.size = room
 	queue_redraw()
+
+## How tall the words stand at a size, with the gaps between their lines.
+func _tall(face: Font, ws: int, wide: float) -> float:
+	var tall: float = face.get_multiline_string_size(description, HORIZONTAL_ALIGNMENT_CENTER, wide, ws).y
+	return tall + tall / maxf(face.get_height(ws), 1.0) * _words.get_theme_constant("line_spacing")
 
 func _draw() -> void:
 	var r := Rect2(Vector2.ZERO, size)
@@ -131,7 +140,7 @@ func _draw() -> void:
 
 ## A lamp of the card's own colour: a diamond in a ring, with short rays.
 func _ornament(color: Color, lit: bool) -> void:
-	var at := Vector2(size.x / 2.0, size.y * 0.25)
+	var at := Vector2(size.x / 2.0, size.y * (0.25 if size.y > 330.0 else 0.225))
 	var r: float = minf(size.x, size.y * 0.7) * 0.15
 	if lit:
 		for i in range(6):
