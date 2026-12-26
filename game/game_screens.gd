@@ -22,7 +22,7 @@ const RevealFrames = preload("res://game/reveal_frames.gd")
 
 static func _intro(g) -> void:
 	g._narr("NO SAINTS AT SUNDOWN  (case #%d)" % g.w.seed_value)
-	g._narr("You arrive in the village of Hollowmere at dawn. A Demon wears the skin of one of its people,")
+	g._narr("You arrive in the village of Vesper's Cross at dawn. A Demon wears the skin of one of its people,")
 	g._narr("and %s serve%s it. Find the host and see them hanged before the town falls." % ["a minion" if g.w.minion_ids.size() == 1 else "%d minions" % g.w.minion_ids.size(), "s" if g.w.minion_ids.size() == 1 else ""])
 	g._narr("")
 	g._narr("Type 'roles' for the gifts that may be in play, 'help' for commands.")

@@ -56,7 +56,7 @@ func _run() -> void:
 	var log_text = LogText.new()
 	var label := RichTextLabel.new()
 	root.add_child(label)
-	var curse: String = "As %s swings, a cold wind moans through Hollowmere. A Revenant's curse has taken one of those who voted to hang them: someone among you has turned.  [case board: #123]" % L[2].name
+	var curse: String = "As %s swings, a cold wind moans through Vesper's Cross. A Revenant's curse has taken one of those who voted to hang them: someone among you has turned.  [case board: #123]" % L[2].name
 	log_text.append_to(label, "The meeting closes. %s is hanged at dusk.\n%s\nYou get the measure of %s." % [L[2].name, curse, L[3].name])
 	var said: PackedStringArray = label.get_parsed_text().split("\n")
 	var at: int = -1

@@ -107,8 +107,8 @@ func _init() -> void:
 	SourceDoubt.poison_self_doubt = false
 	var off: Dictionary = _run(_game(OWN, [CLASH]))
 	SourceDoubt.poison_self_doubt = true
-	print("trusted teller: Hollis %.3f -> %.3f, Nisha %.3f -> %.3f" % [off[2].post.hollis, on[2].post.hollis, off[2].post.nisha, on[2].post.nisha])
-	check(on[2].post.hollis > off[2].post.hollis and on[2].post.nisha < off[2].post.nisha, "a clash with a trusted teller's card: the own reading clears Hollis less and blames the teller less")
+	print("trusted teller: Howell %.3f -> %.3f, Nisha %.3f -> %.3f" % [off[2].post.hollis, on[2].post.hollis, off[2].post.nisha, on[2].post.nisha])
+	check(on[2].post.hollis > off[2].post.hollis and on[2].post.nisha < off[2].post.nisha, "a clash with a trusted teller's card: the own reading clears Howell less and blames the teller less")
 	var rise_trusted: float = on[2].post.hollis - off[2].post.hollis
 	# 3. The same clash from a teller the listener already suspects: the teller explains it,
 	#    so the reading gives way less.
@@ -117,7 +117,7 @@ func _init() -> void:
 	SourceDoubt.poison_self_doubt = true
 	var sus: Dictionary = _run(_game(OWN, [CLASH, AGAINST_NISHA]))
 	var rise_sus: float = sus[2].post.hollis - sus_off[2].post.hollis
-	print("suspected teller: Hollis rises %.4f (trusted: %.4f); Nisha %.3f" % [rise_sus, rise_trusted, sus[2].post.nisha])
+	print("suspected teller: Howell rises %.4f (trusted: %.4f); Nisha %.3f" % [rise_sus, rise_trusted, sus[2].post.nisha])
 	check(rise_sus < rise_trusted, "a teller already suspected explains the clash better, so the reading gives way less (%.4f vs %.4f)" % [rise_sus, rise_trusted])
 	# 4. A teller who agrees: the reading fits, so the doubt barely shows.
 	var agree: Array = [["nisha", "seer", 1, 3, {"pair": ["hollis", "merrin"], "yes": false}]]
@@ -126,8 +126,8 @@ func _init() -> void:
 	SourceDoubt.poison_self_doubt = true
 	var calm: Dictionary = _run(_game(OWN, agree))
 	var calm_move: float = absf(calm[2].post.hollis - calm_off[2].post.hollis)
-	print("agreeing teller: Hollis moves %.4f" % calm_move)
-	check(calm_move < rise_trusted, "a reading that fits shrugs the doubt off: it moves Hollis less than the clash does (%.4f vs %.4f)" % [calm_move, rise_trusted])
+	print("agreeing teller: Howell moves %.4f" % calm_move)
+	check(calm_move < rise_trusted, "a reading that fits shrugs the doubt off: it moves Howell less than the clash does (%.4f vs %.4f)" % [calm_move, rise_trusted])
 	# 5. No Poisoner on the script: no such doubt.
 	var none: Dictionary = _run(_game(OWN, [CLASH], false))
 	check(none[2].doubt.is_empty(), "with no Poisoner on the script there's no poison self-doubt (%s)" % str(none[2].doubt))

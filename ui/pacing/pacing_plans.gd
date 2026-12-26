@@ -17,15 +17,15 @@ const C = preload("res://sim/content.gd")
 
 ## Wording (Michael, Nov 22: approved as written).
 const EXEC_ABOVE = "%s was condemned and hanged at dusk..."
-const EXEC_BELOW = "... but evil still lurks in Hollowmere."
+const EXEC_BELOW = "... but evil still lurks in Vesper's Cross."
 ## When the hanging wins the case: "evil still lurks" is false there, just before Victory says the
 ## town is saved (playtest 58715; Michael, Dec 20: approved as written).
-const EXEC_WON_BELOW = "... and with them died the Demon. Hollowmere is saved."
+const EXEC_WON_BELOW = "... and with them died the Demon. Vesper's Cross is saved."
 const MARTYR_ABOVE = "%s died at the gallows in %s's place..."
 ## A Martyr declared and the condemned hanged anyway (Michael, Dec 7: approved as written).
 ## The same whether it was a bluff, a failed gift, or the condemned was evil.
 const MARTYR_FAILED_ABOVE = "%s offered to die in %s's place, but %s was hanged all the same..."
-const NIGHT_HEAD = "A Demon stalks Hollowmere in the night..."
+const NIGHT_HEAD = "A Demon stalks Vesper's Cross in the night..."
 const KILL_BELOW = "... and %s met a grim end at the hand of the fiend."
 const QUIET_BELOW = "... but by mettle or miracle, no one died at the hand of the fiend."
 ## The player's own ward stopped the kill (Michael, Nov 29: approved as written). The

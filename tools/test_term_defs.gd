@@ -18,7 +18,7 @@ func _init() -> void:
 	var terms = Terms.new()
 	for t in TermDefs.MECHANICS:
 		check(str(t.tooltip).begins_with(t.label + ":"), "%s's tooltip names it first" % t.id)
-	var found: Array = terms.find_matches("Fenwick is on the block. Keep a vigil, or use your Ward; Clemency is once per case.")
+	var found: Array = terms.find_matches("Finnegan is on the block. Keep a vigil, or use your Ward; Clemency is once per case.")
 	var ids: Array = found.map(func(r): return r.get("id", ""))
 	for want in ["mechanic:on_the_block", "mechanic:vigil", "mechanic:ward", "mechanic:clemency"]:
 		check(want in ids, "%s is marked in prose (got %s)" % [want, str(ids)])
