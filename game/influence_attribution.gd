@@ -78,7 +78,8 @@ static func request(id: String, effect: Dictionary, post: float, ctx: Dictionary
 
 ## Rebuild the full calculation as a control. Skip an unsupported route instead
 ## of attributing a discrepancy in the reconstruction to the player.
-static func projection(g, cache: Dictionary, v, plan: Dictionary, frozen_nominations = null) -> Dictionary:
+## `words`, when given, keeps everything the player did and says only what their word would have weighed (without_picks).
+static func projection(g, cache: Dictionary, v, plan: Dictionary, frozen_nominations = null, words = null) -> Dictionary:
 	var proposal: Dictionary = cache.get("proposal", {})
 	var cx: Dictionary = proposal.get("connections", {})
 	var inputs: Array = cache.get("reason_ctx", {}).get("inputs", [])
@@ -89,10 +90,14 @@ static func projection(g, cache: Dictionary, v, plan: Dictionary, frozen_nominat
 		return {}
 	var listener: Dictionary = inputs[5]
 	var full := posterior(cx, ctx.state, ctx.weigher, false)
-	var removed := Evidence.exclusive(v.workshop_state.get("owners", {}))
+	var removed := Evidence.exclusive(v.workshop_state.get("owners", {})) if words == null else []
 	var reassessed := {}
 	var alt := {}
-	if removed.is_empty():
+	if words != null:
+		var said: Dictionary = ctx.state.duplicate()
+		said["words"] = words
+		alt = posterior(cx, said, ctx.weigher, false)
+	elif removed.is_empty():
 		alt = posterior(cx, ctx.state, ctx.weigher, true)
 	else:
 		if frozen_nominations == null and not Evidence.matches_control(Evidence.reassess(g, plan, v, []), proposal):
@@ -102,7 +107,7 @@ static func projection(g, cache: Dictionary, v, plan: Dictionary, frozen_nominat
 			return {}
 	var player_keys := {}
 	for entry in cx.cases.entries:
-		if entry.presenter == "player":
+		if entry.presenter == "player" and words == null:
 			player_keys[entry.key] = true
 	var floors: Array = cx.cases.floors.filter(func(ch): return not player_keys.has(ch.case))
 	var raw: Dictionary = v.suspicion.duplicate()
@@ -164,6 +169,28 @@ static func compare(g, v, nominee: String, by: String, actual: Dictionary) -> Di
 	var neutral := Vote.threshold_score(g.w, v, nominee, by, false, {"neutral": true})
 	var score := Vote.threshold_score(g.w, v, nominee, by, false, alt)
 	return _comparison(actual, alt, neutral, score)
+
+
+## Whether the player's card picks (game/card_picks.gd) changed this vote on the one their case was about: "won" when reading the
+## cards right brought it, "lost" when reading them wrong cost it, or "" (Michael, Dec 25: the reveal says so).
+static func picks_effect(g, v, nominee: String, by: String, actual: Dictionary) -> String:
+	if v.is_evil() or v.is_shadow or v.id == nominee or (v.role == "martyr" and not v.gift_used) or not v.case_merit.has(nominee):
+		return ""
+	var key: String = v.id + ":good"
+	var alt := projection(g, g._workshop_evaluations.get(key, {}), v, g._workshop_plans.get(key, {}), null, v.player_words.duplicate(true))
+	if not alt.get("action", {}).has(nominee):
+		return ""
+	var by_hand: bool = actual.parts.has("player_votes_yes")
+	var control := Vote.threshold_score(g.w, v, nominee, by, by_hand)
+	if absf(control.total - control.need - actual.margin) > 0.000001:
+		return ""
+	var score := Vote.threshold_score(g.w, v, nominee, by, by_hand, alt)
+	if (score.total - score.need >= 0.0) == actual.yes:
+		return ""
+	var pushed: Array = v.case_merit[nominee].filter(func(m): return (float(m.push) > 0.0) == bool(actual.yes) and float(m.push) != 0.0)
+	if pushed.is_empty():
+		return ""
+	return "won" if pushed.any(func(m): return not m.cost) else "lost"
 
 
 ## Keep the live board out of the worker. Only trimming a nomination can require

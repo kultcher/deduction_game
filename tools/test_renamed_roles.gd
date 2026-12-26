@@ -89,12 +89,12 @@ func _jinx() -> void:
 	for pair in [["maniac", "scion"], ["scion", "maniac"]]:
 		var s = ScriptBuilder.dynamic({"seed": 5, "include": [pair[0]], "forced": [pair[1]]})
 		check(s.has(pair[1]) and not s.has(pair[0]), "of the two, the one marked In play stays (%s)" % pair[1])
-	# A Maniac goes with one Demon (review of #1478).
+	# A Maniac goes with any Demons: a marked one joins the ordinary Demon, as it does without a Maniac.
 	for marks in [{"include": ["breathstealer"], "forced": ["maniac"]}, {"include": ["maniac"], "forced": ["breathstealer"]}, {"forced": ["maniac", "breathstealer"]}]:
 		var s = ScriptBuilder.dynamic(marks.merged({"seed": 5}))
-		check(s.has("maniac") and s.demons == ["breathstealer"] and s.check().errors.is_empty(), "marked beside a Breathstealer, the Maniac takes it for its Demon (%s: %s)" % [marks, s.demons])
+		check(s.has("maniac") and s.demons == ["demon", "breathstealer"] and s.check().errors.is_empty(), "marked beside a Breathstealer, the Maniac shares the script with both Demons (%s: %s)" % [marks, s.demons])
 	var three = ScriptBuilder.dynamic({"seed": 5, "include": ["demon", "breathstealer"], "forced": ["maniac"]})
-	check(three.has("maniac") and three.demons.size() == 1 and three.check().errors.is_empty(), "with two Demons marked, the Maniac marked In play stays and one of them goes (%s)" % [three.demons])
+	check(three.has("maniac") and three.demons == ["demon", "breathstealer"] and three.check().errors.is_empty(), "with two Demons marked, both stay beside a Maniac marked In play (%s)" % [three.demons])
 	var alone = ScriptBuilder.dynamic({"seed": 5, "include": ["maniac"], "excluded": []})
 	check(alone.has("maniac") and ScriptBuilder.fill(alone).check().errors.is_empty(), "on its own the Maniac breaks no rule")
 	# Made by hand or saved by a build before the rule: it loads, says why, and can't be used until one of them is off.

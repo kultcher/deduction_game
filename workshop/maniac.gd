@@ -7,8 +7,12 @@ const C = preload("res://sim/content.gd")
 const CoronerList = preload("res://workshop/coroner_list.gd")
 const History = preload("res://workshop/live_history.gd")
 ## The Demons the judge can weigh a Maniac beside. A script pairs it with no other (ScriptDef.JINXES): "Deal it only with
-## Demons the judge is ready for" (Michael, Dec 24), one to a script. Next: the Vindictus, the Hexer, then two at once.
-const READY_DEMONS = ["demon", "breathstealer"]
+## Demons the judge is ready for" (Michael, Dec 24), however many a script has. With two kinds, which it is stays
+## one hidden fact, mixed as it is without a Maniac, until something settles it (a declaration, or someone waking silenced).
+## The Vindictus needs nothing of its own here: whether a night was dark goes by whether the hanged soul was a Minion, whichever Minion hunted, so
+## each reading of the night (LiveActivityFactors._dark_mix) weighs the Maniac by itself.
+## Beside the Hexer, someone walks to the victim's door on the Maniac's nights, and the hex accounts only for the others (LiveActivityKernel.HexFactor).
+const READY_DEMONS = ["demon", "breathstealer", "vindictus", "daykiller"]
 ## How far the town still allows for a killing that doesn't fit who it takes for the Maniac: a bell nobody told of, say. The doubt it keeps
 ## that the Demon's victims were good (Tuning.Workshop.DEMON_VICTIM_GOOD); no new number.
 const MISFIT = 1.0 - Tuning.Workshop.DEMON_VICTIM_GOOD
@@ -21,13 +25,15 @@ static var enabled: bool = true
 ## Whether a Maniac may be doing the killing: only on a script known to have one.
 static func possible(view: Dictionary) -> bool:
 	var demons: Array = view.get("script_demons", [])
-	return enabled and "maniac" in view.get("script_minions", []) and demons.size() <= 1 and demons.all(func(d): return str(d) in READY_DEMONS)
+	return enabled and "maniac" in view.get("script_minions", []) and demons.all(func(d): return str(d) in READY_DEMONS)
 
 ## Beside a Breathstealer each killing shows whose it was. The Demon's victim wakes silenced the day after the visit and dies the night after;
-## the Maniac's dies at once, never silenced. {"maniac", "demon"}: the nights each is known to have hunted, as bits. Both 0 with another Demon.
+## the Maniac's dies at once, never silenced. {"maniac", "demon"}: the nights each is known to have hunted, as bits. Both 0 with another Demon. With
+## two kinds on the script, nothing shows until someone wakes silenced, and then every killing does, the earlier ones too.
 static func hunted(view: Dictionary) -> Dictionary:
 	var out: Dictionary = {"maniac": 0, "demon": 0}
-	if not possible(view) or not view.get("script_demons", []).any(func(d): return C.is_delayed_demon(str(d))):
+	var demons: Array = C.demons_left(view, false)
+	if not possible(view) or demons.is_empty() or not demons.all(func(d): return C.is_delayed_demon(str(d))):
 		return out
 	var events: Array = view.get("timeline", {}).get("events", [])
 	var silenced: Dictionary = {}
@@ -92,6 +98,16 @@ static func kinds_left(view: Dictionary, minions: float) -> float:
 ## How many Minion kinds the script has, each as likely as the next to have been dealt; 0 without a Maniac.
 static func kinds(view: Dictionary) -> int:
 	return view.script_minions.size() if possible(view) else 0
+
+## Roughly how likely a Maniac was to be hunting on a night, before any card: that one was dealt, and isn't among those hanged by then, each no
+## likelier than anyone else to have been it.
+static func hunting_odds(view: Dictionary, night: int) -> float:
+	var minions: float = float(int(view.get("evil_count", 2)) - 1)
+	if not possible(view) or night < 1 or minions < 1.0:
+		return 0.0
+	var hung: Dictionary = hangings(view)
+	var gone: float = float(hung.values().filter(func(d): return int(d) <= night).size()) / float(maxi(view.get("people", []).size() - 1, 1))
+	return minions / kinds_left(view, minions) * maxf(0.0, 1.0 - gone)
 
 ## Everyone hanged, as {id: the day}.
 static func hangings(view: Dictionary) -> Dictionary:

@@ -66,14 +66,9 @@ const DEAL_RULES = [
 ## Pairs that never share a script: {"roles": [a, b], "why": String}.
 ## Dynamic scripts keep to them, playtest marks included, and a script with both can't be used: an error, where the limits
 ## above only warn (Michael, Dec 24: "they can never both appear on the same script").
-const NOT_YET = "the townsfolk can't yet reason about the two together"
 const JINXES = [
 	# Michael, Dec 24 (the reason's wording is his too).
 	{"roles": ["maniac", "scion"], "why": "each takes the Demon's place in its own way"},
-	# Only beside Demons the townsfolk can reason about with a Maniac (Michael, Dec 24; workshop/maniac.gd, READY_DEMONS).
-	# Each comes off as the judge learns it.
-	{"roles": ["maniac", "vindictus"], "why": NOT_YET},
-	{"roles": ["maniac", "daykiller"], "why": NOT_YET},
 ]
 ## Deal-level placement of the one secret (the Storyteller's deal: placement_allows). `except` lists the
 ## secrets the rule skips; `not_on_flag` names a RoleDef flag the holder's role must not have.
@@ -316,16 +311,7 @@ func rule_problems() -> Array:
 
 ## The jinxed pairs on this script, as sentences.
 func jinx_problems() -> Array:
-	var out: Array = JINXES.filter(func(j): return j.roles.all(has)).map(func(j): return "%s and %s can't share a script (%s)." % [display(j.roles[0]), display(j.roles[1]), j.why])
-	if maniac_crowded(town + minions + demons):
-		# Wording: Michael, Dec 25.
-		out.append("The %s can't share a script with more than one Demon (the townsfolk can't yet reason about them together)." % display("maniac"))
-	return out
-
-
-## A Maniac beside more than one Demon: the judge weighs it beside one (workshop/maniac.gd).
-static func maniac_crowded(roles: Array) -> bool:
-	return "maniac" in roles and roles.filter(func(r): return C.is_demon(str(r))).size() > 1
+	return JINXES.filter(func(j): return j.roles.all(has)).map(func(j): return "%s and %s can't share a script (%s)." % [display(j.roles[0]), display(j.roles[1]), j.why])
 
 
 ## Whether a dealt set of roles (town + minions + the demon) and optional burden keeps to DEAL_RULES at this size.

@@ -492,6 +492,15 @@ const DELAYED_DEMONS = ["breathstealer"]
 static func is_demon(r: String) -> bool:
 	return r in DEMON_ROLES or r in DAY_DEMONS or r in DELAYED_DEMONS
 
+## The kinds of Demon it could still be, from a view: those one branch allows (`pool`; LiveActivityFactors._factors_cs) or the script's. Once
+## someone wakes silenced it's one that silences.
+static func demons_left(view: Dictionary, pool: bool = true) -> Array:
+	var demons: Array = view.get("demon_pool", view.get("script_demons", [])) if pool else view.get("script_demons", [])
+	if demons.size() < 2 or not view.get("timeline", {}).get("events", []).any(func(e): return str(e.get("kind", "")) == "silenced"):
+		return demons
+	var silences: Array = demons.filter(func(d): return is_delayed_demon(str(d)))
+	return demons if silences.is_empty() else silences
+
 ## A demon type that never walks at night to kill.
 static func is_day_demon(r: String) -> bool:
 	return r in DAY_DEMONS

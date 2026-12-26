@@ -113,7 +113,7 @@ func _reading_text(tgt_name: String, d: Dictionary) -> String:
 	return "I learned that " + ", and that ".join(PackedStringArray(parts))
 
 
-## As its teller says it (Michael, Dec 25; docs/design/coroner_lines.md), or "" for the plain words: a reading without a side.
+## As its teller says it (Michael, Dec 25; docs/design/coroner_lines.md), or "" for the plain words: a reading without a side (an Executor's, from an old save).
 func voiced_reading(w, n, e: Dictionary, _audience: String) -> String:
 	var d: Dictionary = e.get("data", {})
 	if not w.by_id.has(str(d.get("target", ""))):

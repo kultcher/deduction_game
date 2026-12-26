@@ -86,7 +86,7 @@ func _run() -> void:
 	check(heard.size() == Voices.VOICES.size() * 4, "no two lines alike (%d)" % heard.size())
 	n.dialogue_memory.erase("seen")
 	check(MindMeeting.info_line(w, n, e).text == Mind._info_intent(w, n, e).statement, "said whole, with nothing put in front")
-	# Evil's bluff still has the Executor's shape, and so the plain words.
+	# An Executor's reading, from an old save, keeps the plain words.
 	var old: Dictionary = {"role": "coroner", "day": 2, "text": "plain", "data": {"target": x.id, "role": "seer"}}
 	check(C.role_def("coroner").voiced_reading(w, n, old, "town") == "", "a reading of one role keeps the plain words")
 

@@ -89,12 +89,12 @@ func _run() -> void:
 	var chain_game = {"board": [{"n": 1}, {"n": 2, "revises": 1}, {"n": 3}, {"n": 4, "revises": 2}]}
 	check(Editor_s.revisions(chain_game, 4) == [4, 2, 1] and Editor_s.revisions(chain_game, 3) == [3], "a case's revisions follow 'revises' back")
 
-	# The filing note (Michael's wording, Nov 18) names the card and the person picked.
+	# The filing note (Michael's wording, Nov 18 and Dec 25) names the card and the person picked.
 	var editor = Editor.new()
 	editor.board = board
 	var note: String = editor.carried_note(carried)
-	check(note == "This case keeps your earlier answer: %s's Dowser reading (%s). Clear it on the card if this case shouldn't use it." % [source.name, b.name], "the filing note names the carried answer (got %s)" % note)
-	check(editor.carried_note([carried[0], carried[0]]).begins_with("This case keeps your earlier answers: ") and editor.carried_note([carried[0], carried[0]]).ends_with("Clear them on the card if this case shouldn't use them."), "two carried answers read in the plural")
+	check(note == "This case keeps your earlier answer: %s's Dowser reading (%s). If it's wrong, it can weaken this case. Clear it on the card to leave it out." % [source.name, b.name], "the filing note names the carried answer (got %s)" % note)
+	check(editor.carried_note([carried[0], carried[0]]).begins_with("This case keeps your earlier answers: ") and editor.carried_note([carried[0], carried[0]]).ends_with("Clear them on the card to leave them out."), "two carried answers read in the plural")
 	editor.free()
 
 	print("Carried answers: %d checks, %d failures" % [checks, fails])

@@ -15,6 +15,7 @@ signal view_changed                # pan/zoom or the initial fit changed
 signal person_context_requested(id) # right-click a person's row label
 signal card_context_requested(num, at)
 
+const StandIn = preload("res://ui/stand_in.gd")
 const GameBoard = preload("res://game/game_board.gd")
 const C = preload("res://sim/content.gd")
 const CardModel = preload("res://game/card_model.gd")
@@ -702,7 +703,7 @@ func _draw_face(id: String, center: Vector2, radius: float, fade: Color) -> bool
 	if tex == null:
 		return false
 	var dims: Vector2 = tex.get_size()
-	var frame: Vector3 = PortraitBadge.FACE_FRAMES.get(id, Vector3(0.5, dims.x * 0.58 / dims.y, 1.08))
+	var frame: Vector3 = PortraitBadge.face_frame(id, dims)
 	var span: Vector2 = Vector2(dims.x, dims.x) * frame.z / dims
 	var origin: Vector2 = Vector2(frame.x, frame.y) - span / 2
 	var pts := PackedVector2Array()
@@ -868,6 +869,8 @@ func _draw_dot(it: Dictionary, row: String, col: String, k: int) -> void:
 			if dt != null:
 				var isz: float = rad * 1.35
 				draw_texture_rect(dt, Rect2(c - Vector2(isz, isz) / 2.0, Vector2(isz, isz)), false, Color(1, 1, 1, 1) * fade)
+			else:   # a build without the art: the gift's name, cut short
+				draw_string(_font, c + Vector2(-rad, -rad * 0.05), C.role_name(str(g.board[n - 1].get("role", "dowser"))).left(3), HORIZONTAL_ALIGNMENT_CENTER, rad * 2, int(rad * 0.8), UITheme.color("ink") * fade)
 		"ability":
 			draw_circle(c, rad, col_c.darkened(0.15))
 			draw_arc(c, rad + 2 * zoom, 0, TAU, 28, UITheme.color("border") * fade, maxf(1.5, 2.5 * zoom))

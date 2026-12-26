@@ -165,6 +165,10 @@ class Storyteller:
 	## Leaning evil, a gift with an answer of its own gives that instead (the Surveyor's only for an
 	## all-good block; Michael, Dec 22).
 	const SEER_BROKEN_WRONG = 0.75
+	## A sound Wakeman speaks for someone evil is framing only once the frame works: the living good suspect them, on average, at
+	## least this many times as much as they do the living in general (Michael, Dec 26). Suspicion isn't a chance of being evil, so a
+	## fixed floor says little: everyone starts at 0.10, and even evil people average 0.13 when nobody plays.
+	const FRAME_WORKS_RATIO = 2.0
 	## A broken Gravedigger or Coroner reading a Martyr who died in someone's place (proven before
 	## the town) still names the Martyr, but this often names a wrong, good role instead (Michael,
 	## Dec 11: "Poison/Delusion should keep a small chance to show something incorrect"). Never
@@ -1220,6 +1224,21 @@ class Questions:
 	const ANSWER_DISCLOSURE_OPENNESS = 0.15
 
 
+# ---------------------------------------------------------------- 7c. The player's card picks (game/card_picks.gd)
+class CardPicks:
+	## How a case is heard when the player's picks on its cards are right (game/card_picks.gd; docs/design/card_choices.md; Michael,
+	## Dec 24 and 25). The most the picks push each listener's acting suspicion of the case's subject, in log-odds at full credibility,
+	## the same for "X is evil" and "X is good". It fades as an answer to an NPC's question does.
+	const PUSH = 0.5
+	## The score that earns the full push: about three good picks. Below it the push grows evenly from nothing.
+	const FULL_SCORE = 1.0
+	## How much of that a case with wrong picks loses, against what right ones would gain it (Michael, Dec 25: as much, but only as far as
+	## undoing what the case did; a blank answer is free).
+	const MISS_SHARE = 1.0
+	## A pick counts only if it makes the case's claim at least this many times as likely.
+	const RELEVANT_ODDS = 1.5
+
+
 class TakingStock:
 	## How an NPC reads someone the town hanged, from its acting suspicion of them (sim/taking_stock.gd;
 	## Michael, Dec 17): at SURE_EVIL or more "one of them, I'm near certain"; at EVIL "I think one of
@@ -1882,7 +1901,7 @@ class Workshop:
 	## boost for the claimant, about as strong as a missing role is against them; he approved 0.33 the same day).
 	const LISTED_GIFT_BLUFF_ODDS = 0.33
 	## A friend says the Coroner had told them beforehand whom they'd chosen, and it's the person on the list. How much less likely people think
-	## such a Coroner is evil, where the friend is good. Recommended, and waits for Michael (Lantern, Dec 26).
+	## such a Coroner is evil, where the friend is good. Approved by Michael, Dec 26: "Approve a third".
 	const VOUCHED_LIST_ODDS = 0.33
 	## Taking a claim back (only with "Good townsfolk may lie" on; docs/design/good_lies.md, section 4). How much likelier evil is
 	## to have done it than someone good. Starting values (Michael, Dec 24),

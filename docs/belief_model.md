@@ -99,6 +99,7 @@ Was `Tuning.Workshop.CONNECTIONS`, on since Nov 16 (#160), and removed with the 
 | None (a script with both kinds) | Each night by itself; the Demon's movement is the 50/50 mix | With profiles | Off until "Hexer" is declared |
 | Walker (declared, or walker-only script) | All nights and traces as one always-on movement connection (today's reading) | In the movement connection | Off |
 | Hexer (declared, or Hexer-only script) | Each night by itself; sightings count little against the Demon | With profiles | On, as one always-on day connection |
+| Hexer-only script with a Maniac (experimental) | All nights and traces as one, as for a Walker: the Maniac walks, the same person every night until they hang | In the movement connection | On, as one always-on day connection |
 
 - The always-on connections never merge with the core or a case.
 - **#135's sighter contest and #139's self-sightings apply inside a night.** A sighter reporting on several nights is doubted night by night (one fact across nights again under Walker). The 10% "am I the Sleepwalker?" doubt applies per night; being wrongly sighted on two nights is rare (1 in 410 listener-dawns).
@@ -956,6 +957,8 @@ How the acting value differs (constants in `sim/tuning.gd`):
    the player (`presenter_trust`), faded by `CASE_FADE` a day. It is added after the squash and never
    enters the judge, so a word is never a witness and nothing proves it. Proved and settled people
    keep their value. The latest word about a person replaces an earlier one.
+   What a case earned because the player read its cards right goes the same way (`NPC.case_merit`,
+   `game/card_picks.gd`; Michael, Dec 25): kept apart, added at the push, up to 0.5.
 
 The vote side moved with it, since acting suspicion sits nearer the prior: `VOTE_BASE_NEED`
 0.52 → 0.45, `NOMINATION_BASE` 0.65 → 0.57, `NOMINATION_FLOOR` 0.40 → 0.32 (Beadle). Naming a

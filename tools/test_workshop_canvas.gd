@@ -128,6 +128,7 @@ func _run() -> void:
 	check(Model.new(board.view).restore(JSON.parse_string(JSON.stringify(deleted.export_data())), s) == "", "removing a premise also cleans merged originals' retained link references")
 	_merged_gift_links(s)
 	_given_link(board.view, s)
+	_supports_index()
 	await _ui()
 	print("Workshop canvas: %d checks, %d failures" % [checks, fails])
 	quit(1 if fails else 0)
@@ -278,3 +279,36 @@ func _given_link(view: Dictionary, session) -> void:
 	check(direct_lines.size() == 1 and not direct_lines[0].has("assumption_sets"), "a given premise's assumptions no longer ride the line it runs through (%s)" % str(direct_lines))
 	var reopened = Model.new(view)
 	check(reopened.restore(JSON.parse_string(JSON.stringify(m.export_data())), session) == "" and reopened.links.any(func(e): return e.kind == "given"), "a saved canvas with a given link reopens with it (Codex on #159)")
+
+## WorkshopCanvas.supports() indexes receipts once while preserving first-match board order,
+## alias_ids precedence, skipping of deleted/deduction cards, and missing-id reporting.
+func _supports_index() -> void:
+	var g = Game.new()
+	g.log_dir = "user://test_logs"
+	g.new_case(5, 7)
+	var goods: Array = g.w.living_good()
+	var s_del: int = GameBoard.add_card(g, {"kind": "claim", "source": goods[0].id, "subject": [goods[0].id], "role": "seer", "day": 1, "phase": 1, "text": "Deleted claim"})
+	g.board[s_del - 1]["deleted"] = true
+	var del_id: String = str(Live.Evidence.normalize_card(g.board[s_del - 1]).id)
+	var s_ded: int = GameBoard.add_card(g, {"kind": "deduction", "source": "player", "day": 1, "phase": 1, "text": "Filed deduction"})
+	var ded_id: String = str(Live.Evidence.normalize_card(g.board[s_ded - 1]).id)
+	var s_first: int = GameBoard.add_card(g, {"kind": "claim", "source": goods[1].id, "subject": [goods[1].id], "role": "clerk", "day": 1, "phase": 1, "text": "First clerk claim"})
+	var first_id: String = str(Live.Evidence.normalize_card(g.board[s_first - 1]).id)
+	# Deliberately synthetic (real play and GameBoard.add_card cannot produce a duplicate receipt
+	# or assign another claim's canonical id as an alias): these are the only way to test which
+	# match wins first-match board-order precedence in WorkshopCanvas.supports().
+	var dup_card: Dictionary = g.board[s_first - 1].duplicate(true)
+	var s_dup: int = g.board.size() + 1
+	dup_card["n"] = s_dup
+	g.board.append(dup_card)
+	var s_later: int = GameBoard.add_card(g, {"kind": "claim", "source": goods[2].id, "subject": [goods[2].id], "role": "dowser", "day": 1, "phase": 1, "text": "Later dowser claim"})
+	var later_id: String = str(Live.Evidence.normalize_card(g.board[s_later - 1]).id)
+	g.board[s_first - 1]["alias_ids"] = [later_id, "legacy:alias"]
+	var res: Dictionary = Live.supports(g, {"cards": [first_id, later_id, "legacy:alias", del_id, ded_id, "missing:id"]})
+	check(s_dup != s_first and res.numbers == [s_first, s_first, s_first],
+		"supports() keeps first-match board order and earlier alias_ids precedence (%s)" % str(res.numbers))
+	check(res.issues.size() == 3 and "missing:id" in res.issues[2] and del_id in res.issues[0] and ded_id in res.issues[1],
+		"supports() skips deleted and deduction cards and reports missing ids (%s)" % str(res.issues))
+	var empty_res: Dictionary = Live.supports(g, {"cards": []})
+	check(empty_res.numbers.is_empty() and empty_res.issues.is_empty(),
+		"supports() returns empty numbers and issues for empty cards")
