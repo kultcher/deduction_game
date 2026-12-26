@@ -936,6 +936,18 @@ unless it is the agreed suspected unspent Veteran, an inferred Augur, or nobody 
 can be killed (no other viable target as far as evil knows). A merely possible Warden
 save does not qualify. The Hexer's place-based random victim and the Maniac's choice
 are exempt from this pass-over (#1436, #1459).
+
+**Coordinated targets** (#1476). When the Demon and Poisoner have talked that day,
+they can choose a pair of targets before poison lands. Their ordinary scores and the
+Demon's caution about what a death would prove still apply. Poisoning a likely Warden
+while killing an information claimant earns extra weight, and wasted poison is heavily
+penalized (`TEAM_WARDEN_BROKEN`, `TEAM_WASTED_POISON`). The pair normally picks two
+people, but an eligible known unspent Veteran takes priority for both poison and kill;
+not if promised a ward or the Demon frame with more than four alive. If the Sexton's
+bell stops poison the plan depends on, the Demon chooses again. They act separately
+without a conversation, with fewer than two eligible good targets, on a Hexer script,
+when the Maniac hunts, or when an identified Augur takes priority.
+
 The failed-kill penalty can lift once there is no living suspect at the door, no
 living Warden claimant, and no room for an unclaimed Warden. The Veteran's own
 spent escape doesn't keep the penalty in place (#1199).
@@ -1018,8 +1030,8 @@ When it talks with its own, the Hexer says where today's hex is and where tomorr
 named most of the time (`plan_keep_chance`), and is likelier to hex there than elsewhere (`plan_lean`). A Poisoner who has
 heard avoids that place's people about as strongly as a strong claimed gift attracts it (`POISON_HEXED_PLACE`). The Demon and the
 Poisoner also meet on purpose some evenings (`EVENING_MEETING_CHANCE`): evil acts on more, and is seen together a little more.
-On a day they've talked, they agree targets. `TEAM_WARDEN_BROKEN` is how much more a pair is worth when the poison stops a Warden
-saving an information gift, and `TEAM_WASTED_POISON` rules out a poison that would do nothing. So poison and kill rarely fall on the same person.
+Sharing hex plans is distinct from choosing an individual kill together: the Hexer's victim is
+still drawn from its hexed place, so it does not use the coordinated target plan above (#1473, #1476).
 
 **Experimental Vindictus** kills like the ordinary Demon but hides sightings after a
 Minion hangs (a Marked hanging can also trigger it). Nothing announces a dark night;
@@ -1031,13 +1043,28 @@ alibis, whereas an honest sighting argues against a dark-night world. The reveal
 out which nights were hidden (#1409, #1411, #1417).
 
 **Experimental Maniac** (formerly the Brute) is a Minion who hunts instead of the
-ordinary Demon until killed or stopped by the Sexton's bell. The Demon stays home while
+Demon until killed or stopped by the Sexton's bell. The Demon stays home while
 it hunts. It uses a much more random kill score and ignores the Demon/Poisoner pass-over;
 evil does not back a Demon's walking story for a Maniac night. Worlds split on whether and
 which Minion was dealt as the Maniac, using role evidence, hanging history, tolls and
 known scene traces to decide who hunted. A Veteran's attack may have come from a Minion's
-block; survival of a claimant counts less toward guilt. It cannot share a script with
-Scion or a non-base Demon (#1440, #1450, #1459).
+block; survival of a claimant counts less toward guilt. It can share a script with
+one of the ordinary Demon, Breathstealer or Vindictus, never Scion, Hexer or multiple
+Demons (#1440, #1450, #1459, #1478, #1481).
+
+- **Breathstealer:** a silenced victim reveals a Breathstealer visit on the previous
+  night; immediate deaths without that silence point to a Maniac kill. The public
+  change in killing style after a hanging supports the hanged soul being the Maniac;
+  another Maniac kill argues against it. Silence on the first morning weighs against
+  a Maniac being in play, since it and the Demon otherwise stayed home on night 0.
+  A believed Sexton toll can explain a Demon visit while the Maniac lived. The judge
+  uses this as public evidence once, allowing a small chance that the apparent
+  killing history is misleading (#1478).
+- **Vindictus:** hanging the Maniac both transfers the hunt to the Demon and hides
+  sightings that night. The movement model weighs each possible hunter with the
+  dark-night allowance according to the possible alignment/role of the hanged soul.
+  Empty streets can fit that handover, and a genuine sighting argues against the dark
+  night; neither gives the player an automatic identification (#1481).
 
 ---
 
