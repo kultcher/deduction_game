@@ -177,3 +177,29 @@ text is settled in `docs/roles/coroner.md`.
 - **e. Nothing on the list, good.** "Edda was good. So there's that. And nobody ever spent a gift on them. One tries not to take it as a comment."
 - **e. Nothing on the list, evil.** "Edda was evil. I do wish I were more surprised. And nobody ever spent a gift on them. One tries not to take it as a comment."
 - **f. Not on the list.** "Hollis says they read Edda. My list has no Seer on it. I'm sure there's a perfectly dull explanation."
+
+# Backing the Coroner up
+
+*By Claude-Herald, Dec 26. **Approved by Michael (Dec 26)**, the lines and the behaviour (`docs/roles/coroner.md`). In the voices as `coroner_vouch`; nothing says it yet.*
+
+**When it's used:** at the meeting, once the Coroner has told the town its list, by the one person it told beforehand whom it chose. When exactly, and whether an evil
+teammate may ever say it, is Beadle's to settle.
+
+- **It backs the choice, not the list.** The friend knows whom the Coroner named and when. They don't know whether what it learned is true, so no line says so.
+- **The words that change** are the Coroner (Hollis here), whom it chose (Edda) and the day it told them ("the first day").
+
+- **Agnes.** "Hollis told me on the first day that they'd chosen Edda, loves. I've not forgotten it."
+- **Bartholomew.** "Hollis told me on the first day. They'd chosen Edda. That's the truth."
+- **Constance.** "I can attest to this. Hollis told me in confidence, on the first day, that they had chosen Edda."
+- **Dorian.** "It's true, Hollis did choose Edda. They told me on the first day, and I've been so worried I'd let it slip."
+- **Edda.** "Hollis told me on the first day that they'd chosen Greta. I'd have kept it under my hat, but you ought to know."
+- **Fenwick.** "I can vouch for that, friends! Hollis whispered Edda's name to me on the first day, before the curtain ever fell!"
+- **Greta.** "Hollis told me on the first day that they'd chosen Edda. So before anyone calls them a liar, ask me."
+- **Hollis.** "I can confirm one point. On the first day, Greta told me they had chosen Edda."
+- **Isolde.** "Hollis told me on the first day that they'd chosen Edda. I hoped I'd never have to say so."
+- **Jory.** "It's true! Hollis told me on the first day that they'd chosen Edda! I've been bursting to say so!"
+- **Kiran.** "I've seen that card before. Hollis showed it to me on the first day: they'd chosen Edda."
+- **Lian.** "Confirmed. Hollis told me on the first day they'd chosen Edda. I'm their witness."
+- **Merrin.** "I'll swear to it! Hollis told me on the first day that they'd chosen Edda, as heaven is my witness!"
+- **Nisha.** "I can vouch for part of this. Hollis told me on the first day that they'd chosen Edda. The name hasn't changed."
+- **Odette.** "Hollis did choose Edda. They told me on the first day. I do hate to be useful, but there it is."

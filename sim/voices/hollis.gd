@@ -197,6 +197,7 @@ const LINES = {
 	"coroner_list": "The roles that had chosen them were: {roles}. I can't say who holds them.",
 	"coroner_none": "No role had ever chosen them.",
 	"coroner_off_list": "{claimant} claims to have read {target}, yet no {role} appears in my findings. Either their gift failed them, or mine did, or that account is untrue.",
+	"coroner_vouch": "I can confirm one point. On {day}, {coroner} told me they had chosen {target}.",
 	"gainsayer_callout": "{claimant} tells us they are {burden}. My reading is that no one is. Both cannot be true.",
 	"gainsayer_callout_objection": "I must object. You say no one is {burden}, and I am. Either your gift has misled you, or you are misleading us.",
 	"gainsayer_callout_answer": "Then we have a plain contradiction. Either my gift has failed me, or you aren't what you say you are.",
