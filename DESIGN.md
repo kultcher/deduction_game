@@ -349,7 +349,15 @@ rather than particular gifts. Every role and secret has an icon
   screen's dynamic mode, and every balance sweep) are built at random from the ready
   roster, seeded by the case seed. They deal one demon type; a script with several kinds has
   to be built in the editor.
-- **Experimental roles** are opt-in through custom scripts; Diviner and Wakeman may share a script, with the original Dowser and Night Watch still available. Vindictus and Gainsayer likewise are not on built-in scripts (Dec 24–25).
+- **Lesser Evils** (`ScriptDef.starter_script`; Michael, Dec 26) is for a player's first cases after the tutorial, with seven people only: ten town roles
+  (Archivist, Clerk, Gravedigger, Lamplighter, Magistrate, Night Watch, Rumormonger, Seer, Surveyor, Warden), the Poisoner and Revenant, the Marked and Ill-Omened burdens, and the
+  ordinary Demon. A script can name the town sizes it's for (`town_sizes`), and it can't be dealt at another.
+- **Experimental roles** (Michael, Dec 26): the Confessor, Augur, Gainsayer, Wakeman and Diviner, and the Coroner once it replaces the Executor; the Maniac; the Breathstealer, Vindictus and Hexer. The
+  Usual Sinners has none of them. A Dynamic script has them only where "Allow Experimental?" is ticked, for the Townsfolk, the Minions or the Demons
+  (`ScriptBuilder.dynamic`'s `experimental`). A tick lets them be drawn at the same odds as anyone else; it doesn't promise one. With Demons ticked, the script lists one of the
+  four kinds, drawn evenly. The script keeps its ticks, because a case number builds the same script only with the same ones.
+  - A Dynamic script never lists a gift beside its rework: the Night Watch with the Wakeman, or the Dowser with the Diviner (`ScriptBuilder.REWORKS`). A custom one may.
+  - With no ticks, the Seer is on every Dynamic script. It's the one ready gift that points at the Demon, and every script gets one.
 - **Constraints are generally soft:** the editor and New Case screen warn when a script doesn't cover
   the suggested tags (first-night info, ongoing info, evil ID, demon ID, role ID,
   protection, night walkers). An undealable script is blocked, as are explicitly incompatible experimental combinations: the Maniac cannot share a script with the Scion. It can share a script with any of the four Demon types, including scripts with several of them (#1483, #1492); only one Demon is dealt.
