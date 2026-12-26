@@ -8,7 +8,7 @@
 ##   an obvious pick earns next to nothing, and a blank costs nothing.
 ## - What a pick was worth when its card was first heard is what it stays worth, for as long as it's in the case.
 ## - The score pushes each listener's acting suspicion of the case's subject, toward evil or good as the case argues, by at most
-##   PUSH in all. Below zero it pushes the other way, but no further than the case itself moved them. With nothing picked, nothing happens.
+##   PUSH in all, and costs come off after that. Below zero it pushes the other way, but no further than the case itself moved them. With nothing picked, nothing happens.
 ## - A pick counts once, however many cases tell it. A new case adds its own picks to an earlier one's, and a revision replaces its old
 ##   version (Michael, Dec 26).
 ##
@@ -219,11 +219,15 @@ static func _fade(held: Dictionary, day: int) -> float:
 	return 1.0 if day < 0 else pow(Tuning.Workshop.CONNECTIONS_CASE_FADE, maxi(0, day - int(held.day)))
 
 
-## All of it together, at most one full push either way (Michael, Dec 26).
+## All of it together: the bonuses, at most one full push, and then the costs off them, at most another. So a wrong pick always costs
+## something, however much other cases have earned (Michael, Dec 26).
 static func held_push(n, subject: String, day: int) -> float:
-	var total := func(at: int) -> float: return by_case(n, subject, at).reduce(func(t, c): return t + c.push, 0.0)
 	var top: float = Tuning.CardPicks.PUSH
-	return clampf(total.call(day) * minf(1.0, top / maxf(top, absf(total.call(-1)))), -top, top) + float(n.case_merit.get(subject, {}).get("trial", 0.0))
+	var total: float = float(n.case_merit.get(subject, {}).get("trial", 0.0))
+	for cost in [false, true]:
+		var sum := func(at: int) -> float: return by_case(n, subject, at).reduce(func(t, c): return t + (c.push if c.cost == cost else 0.0), 0.0)
+		total += clampf(sum.call(day) * minf(1.0, top / maxf(top, absf(sum.call(-1)))), -top, top)
+	return total
 
 
 ## `mind`'s suspicion of `subject`, brought up to date with what `n` holds from case scores.

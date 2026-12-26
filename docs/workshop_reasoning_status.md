@@ -835,6 +835,8 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
 
 ## Change log
 
+- **2026-12-26 (a wrong card pick always costs something; Michael, Dec 26):** Cases about one person were added up and then capped, so two that had earned the full bonus hid a third's
+  wrong pick. → The bonuses are capped first and the costs come off after. `test_card_picks_kept`.
 - **2026-12-26 (several cases about one person, and private showings; Michael, Dec 26, and the stand-in review of #1493):** A new case that repeated one pick took over all an
   earlier case had earned or cost, and a good one that shared none replaced its bonus. → It takes over only the picks it repeats, and adds its own, up to one full push in all.
   A wrong pick undoes what its own case did to a listener, now in private too, so showing someone a case first doesn't spare it. `test_card_picks_kept`.
