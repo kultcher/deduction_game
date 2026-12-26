@@ -1,6 +1,7 @@
 # Good NPCs lie tactically (design note)
 
-**Status: approved to build (Michael, Dec 24, 2026), in the order of section 11, taking back a claim first. Nothing is built yet.** Section 13 lists
+**Status: approved to build (Michael, Dec 24, 2026), in the order of section 11, taking back a claim first. The town's half of step 1, taking a
+claim back, is built (#1468), behind the switch.** Section 13 lists
 what Michael decided. New numbers still go to Michael. Written by Claude-Vicar, with Beadle's and Lantern's input. Facts about today's game were read from the code, not run. What's marked *proposed* is the
 design's working detail, which the leads can adjust as they build. It builds on [secrets_rework.md](secrets_rework.md), sections 2 and 10.1.
 
@@ -109,6 +110,9 @@ count a withdrawn one.
 
 **"Baiting is a proactive opt-in"** (Michael, Dec 24). The Nov 18 rule, that a good liar doesn't volunteer the lie, covers safety lies only.
 
+**An idea for later** (Michael, Dec 25; in BACKLOG_EXPLORATION.md, not cleared): a [Coroner](../roles/coroner.md) could lie about whom it chose, to trick the
+Demon.
+
 ### 5.2 What makes it hard
 
 - **The real Seer may be alive.** The liar can't know which gifts were dealt. On a 15-gift script with nothing claimed yet, a gift picked at random
@@ -202,7 +206,10 @@ Insight decides how often it's right, so a dull Demon still takes the bait.
 - **They gain** ways to work it out: who gives way when pressed, whether the lie hurt anyone, whether anyone was told, and what the Demon did about
   the claim. At the end, the reveal shows each good lie and its reason, as it does for evil.
 - **It has to stay uncommon.** *Proposed* as a feel to aim for: a safety lie in about one game in three, and bait in about one in three of the games
-  with a confident Veteran. Good people seldom refuse outright, so the chance to lie may not come up that often. Beadle can count it.
+  with a confident Veteran. Good people seldom refuse outright, so the chance to lie may not come up that often.
+- **How often the chance comes up** (Beadle, Dec 25; 60 ordinary games with no player). A good person was nominated before claiming 79 times, and only 12 held back that day,
+  or about once in 5 games. None of the 12 was hanged that day. So if a safety lie only ever replaced holding back, it would be rarer than one game in three. To reach that,
+  some of the 67 who claimed would have to lie instead. This counts every gift, and doesn't cover being pressed without a nomination.
 - **Words that need changing:** the tutorial, tooltips and counter-claim card, wherever they say or imply that two claims mean one is
   evil. Michael approves the wording.
 

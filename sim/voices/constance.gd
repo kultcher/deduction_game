@@ -197,6 +197,9 @@ const LINES = {
 	"coroner_list": "These gifts were turned upon them in life: {roles}.",
 	"coroner_none": "No gift was ever turned upon them in life.",
 	"coroner_off_list": "{claimant} has said that they read {target}. I found no {role} among the gifts turned upon them. I should like to hear an explanation.",
+	"gainsayer_callout": "{claimant} claims to be {burden}. No one here is. One of us owes this town an explanation.",
+	"gainsayer_callout_objection": "I am {burden}, and I will not be told otherwise. Your gift is mistaken, or you are being dishonest.",
+	"gainsayer_callout_answer": "I have reported faithfully what I learned. If it is wrong, the fault is in my gift, and not in my word.",
 	"day_only_here": "No one beyond those presently before your eyes.",
 	"day_you_were_there": "As you ought to recall, for you were there yourself.",   # Michael, Dec 22
 	"duty_warden": "Standing guard before {target}'s threshold, as my office requires.",

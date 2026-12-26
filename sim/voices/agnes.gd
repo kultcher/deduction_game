@@ -198,6 +198,9 @@ const LINES = {
 	"coroner_list": "And these are the gifts that touched them while they lived: {roles}.",
 	"coroner_none": "And no gift ever touched them, kind or cruel. Not one.",
 	"coroner_off_list": "{claimant} says they read {target}, but I found no {role}'s touch on them. I'd like to know why that is.",
+	"gainsayer_callout": "{claimant} says they're {burden}, but no one here is. I don't say it to be unkind; it's what I learned.",
+	"gainsayer_callout_objection": "But I am {burden}, love. If you say no one is, your gift has led you wrong.",
+	"gainsayer_callout_answer": "I'm only telling you what I learned. One of us has it wrong, and I don't think it's me.",
 	"day_only_here": "Only the folks standing right here with us.",
 	"day_you_were_there": "But you were there with me, dear! Has it slipped your mind?",   # Michael, Dec 22
 	"duty_warden": "Standing watch outside {target}'s door so they could sleep safe.",

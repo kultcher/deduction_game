@@ -3,11 +3,22 @@
 ## and the GDScript single-person likelihood, crossing and trace readings (split from
 ## `workshop/live_activity.gd`; part of LiveActivity's inheritance chain).
 extends "res://workshop/live_activity_base.gd"
+const MANIAC = preload("res://workshop/maniac.gd")
 const PublicEvidence = preload("res://workshop/public_evidence.gd")
 static var demon_route_cache = {}
 
 static func relevant(cards: Array) -> Array:
 	return cards.filter(func(c): return c.kind in ["sighting", "trace", "coverage", "alibi"] or is_night_refusal(c) or (c.kind == "report" and c.role in ["nightwatch", "wakeman", "warden", "lamplighter", "veteran", "medium", "monitor", "confessor"]))
+
+## The same, and a Sexton's toll where the killings show whose each was (Maniac.hunted): a bell on one of those nights says whose it
+## should have been, with no other card about it (review of #1478).
+static func observed(view: Dictionary, cards: Array) -> Array:
+	var out: Array = relevant(cards)
+	if cards.any(func(c): return str(c.get("role", "")) == "sexton"):
+		var by: Dictionary = MANIAC.hunted(view)
+		if int(by.maniac) | int(by.demon) != 0:
+			out.append_array(MANIAC.bells(cards))
+	return out
 
 ## A person's own "home" counts only on a contested night (Michael, Nov 30, the game-knowledge
 ## rates' 1b): with nothing else that night that could place anyone out (an unquoted sighting,

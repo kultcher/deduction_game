@@ -197,6 +197,9 @@ const LINES = {
 	"coroner_list": "And here's what was used on them: {roles}. Now, who's going to own up to it?",
 	"coroner_none": "And nobody ever used a gift on them. If anyone says they did, ask them how.",
 	"coroner_off_list": "{claimant} says they read {target}. Funny, there's no {role} on my list. What do you say to that, {claimant}?",
+	"gainsayer_callout": "{claimant} says they're {burden}. No one here is. So why would they say it?",
+	"gainsayer_callout_objection": "I'm {burden}. So what are you playing at, saying no one is?",
+	"gainsayer_callout_answer": "I know what I learned. What do you gain by saying you're {burden}?",
 	"day_only_here": "Nobody you can't see with your own two eyes right here.",
 	"day_you_were_there": "You were there. Are you testing me, or did you forget?",   # Michael, Dec 22
 	"duty_warden": "Posted at {target}'s door so the Demon couldn't get past me.",

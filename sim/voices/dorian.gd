@@ -198,6 +198,9 @@ const LINES = {
 	"coroner_list": "And these are the gifts that were used on them: {roles}. I don't know what it all means yet.",
 	"coroner_none": "And no gift was ever used on them. I did look, I promise.",
 	"coroner_off_list": "{claimant} says they read {target}. I'm not calling anyone a liar, but there's no {role} on my list, and I can't stop thinking about it.",
+	"gainsayer_callout": "{claimant} says they're {burden}, but I learned that no one is. I'm not calling anyone a liar. Well, perhaps I am.",
+	"gainsayer_callout_objection": "But I'm {burden}. I'm not making it up! If your gift says no one is, then it's wrong. Sorry, but it is.",
+	"gainsayer_callout_answer": "I know, I'd doubt me too. But it's what I learned. One of us has to be wrong.",
 	"day_only_here": "Nobody except the people already right here!",
 	"day_you_were_there": "You were there too. Weren't you? No, you were. Was I that forgettable?",   # Michael, Dec 22
 	"duty_warden": "Standing guard outside {target}'s door all night—trying not to jump at every shadow!",

@@ -242,12 +242,12 @@ Medium's 60% are written into the code, not in `tuning.gd`.
 
 # Part 3. Where they differ
 
-| | Should | Does today | Who |
-|---|---|---|---|
-| 3 | A broken Confessor remembers someone evil as good 60% of the time, whether or not they've claimed a role (Michael, Dec 25). | When the Storyteller isn't leaning evil, a broken Confessor always "forgets" an evil person who hasn't claimed a role, so its reading is right. | Beadle |
+Nothing is open.
 
 *Rows 1, 2, 5 and 6 are built (Dec 24): evil can keep a Confessor poisoned; a Minion bluffer blends in (#1394), and a bluffer keeps to its own reading when it answers
 (#1389).*
+
+*Row 3 is built (#1462): a broken Confessor remembers someone evil as good 60% of the time, whether or not they've claimed a role (Michael, Dec 25).*
 
 *Row 4, on whom it summons: it stays random (Michael, Dec 25). A summons isn't really the Confessor's choice, and it keeps a strong gift in
 check.*

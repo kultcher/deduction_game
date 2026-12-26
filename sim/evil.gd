@@ -10,6 +10,7 @@ const Gifts = preload("res://sim/gifts.gd")
 const FabricationCheck = preload("res://sim/fabrication_check.gd")
 const Burdens = preload("res://sim/burdens.gd")
 const EvilFrames = preload("res://sim/evil_frames.gd")
+const Teamwork = preload("res://sim/evil_teamwork.gd")
 const Dialogue = preload("res://sim/dialogue.gd")
 const Presentations = preload("res://sim/dialogue_presentations.gd")
 
@@ -469,11 +470,14 @@ static func first_walk_night(w) -> int:
 
 ## The block where the Demon's walk on night nd ended, as evil knows it: the scene of that
 ## night's death (the first, or with `last` the last, when there were two), or for a delayed
-## Demon its mark's home. "" when it struck no one.
+## Demon its mark's home, and on a night the Maniac hunted in its place, the Maniac's scene (review of #1478).
+## "" when nobody was struck.
 static func strike_block(w, nd: int, last: bool = false) -> String:
 	if _delayed_demon(w):
 		var mark: String = str(w.breath_marks.get(str(nd), ""))
-		return w.by_id[mark].home_block if w.by_id.has(mark) else ""
+		if w.by_id.has(mark):
+			return w.by_id[mark].home_block
+		return str(w.maniac_scene(nd).get("block", ""))
 	var out: String = ""
 	for sid in w.scenes:
 		if int(w.scenes[sid].get("day", -2)) == nd:
@@ -1080,9 +1084,11 @@ static func ensure_scapegoat(w) -> void:
 
 # ---------------------------------------------------------------- what evil knows
 
-## Record something an evil member knows. kind: threat | walker | player_suspects
+## Record something an evil member knows. kind: threat | walker | player_suspects | hex, hex_plan (about nobody: the place is `loc`)
 static func add_intel(w, m, kind: String, about: String, score: float, why: String, extra: Dictionary = {}) -> void:
 	var key = "%s:%s:%s" % [kind, about, why]
+	if kind in ["hex", "hex_plan"]:
+		key += ":" + m.id   # a risen Scion's hex on the same place isn't the dead Hexer's (Bailiff on #1473)
 	if m.intel.has(key) and (kind != "threat" or score <= float(m.intel[key]["score"])):
 		return
 	var it = {"kind": kind, "about": about, "score": score, "why": why, "day": w.day, "from": m.id}
@@ -1101,6 +1107,9 @@ static func _stronger_threat(incoming: Dictionary, existing: Dictionary) -> bool
 
 ## Two evil members pool what they know (a meeting, a whisper, or the first night).
 static func share_intel(w, a, b, how: String) -> void:
+	for x in [a, b]:
+		if C.is_day_demon(str(x.role)):
+			C.role_def(str(x.role)).name_plan(w, x, load("res://sim/evil.gd"))   # it says where tomorrow's hex will be
 	var gave_a = 0
 	var gave_b = 0
 	for k in a.intel:
@@ -1999,6 +2008,11 @@ static func choose_kill_target(w) -> String:
 	var others: Array = pool.filter(func(n): return not (n in spare))
 	if not spare.is_empty():
 		pool = spare if others.all(func(n): return _expects_to_survive(w, d, n)) else others
+	# What the two settled today comes first, unless the poison it rested on never landed, or the Augur is found out (Michael, Dec 24).
+	# The bell can stop it (Bailiff on #1476).
+	var agreed: Dictionary = Teamwork.agreed(w)
+	var settled: String = str(agreed.kill) if augur == "" and agreed.has("kill") and w.by_id[agreed.kill] in pool \
+		and (not Teamwork.rests_on_poison(agreed) or poisoned_tonight(w, str(agreed.poison))) else ""
 	for n in pool:
 		var parts: Dictionary = kill_parts(w, d, n, warden_claimed)
 		var noise_draw = w.rng.randf()
@@ -2021,6 +2035,9 @@ static func choose_kill_target(w) -> String:
 		best_s = scores[augur]["total"]
 	else:
 		augur = ""
+		if settled != "":
+			best = settled
+			best_s = scores[settled]["total"]
 	w.observe_ranked(d, "kill_ranking", observed, best, luck)
 	# Now and then the demon does something nobody would predict: it passes over its top
 	# three and takes someone else.
@@ -2280,6 +2297,58 @@ static func _veteran_to_break(w) -> String:
 			best = n.id
 	return best if best != "" and believed_veteran(w, w.by_id[best]) and not (best in w.evil_plan["failed"]) else ""
 
+## Where the Poisoner `m` has been told the Hexer laid today's hex, or else where it said it would, or "" (Michael, Dec 24). Nothing while a Maniac hunts in
+## the Hexer's place, as the hex kills nobody then.
+static func told_of_hex(w, m) -> String:
+	if C.role_def("maniac").is_active_hunter(w, w.living_with_role("maniac")):
+		return ""
+	var laid: String = laid_and_told(w, m)
+	return laid if laid != "" else C.role_def("daykiller").plan_for(w, m, w.day)   # or, unless it's heard better, where it was to be
+
+## Where the Poisoner `m` has heard today's hex really was laid, or "". Only the living Hexer's: one hanged that evening leaves a hex that kills
+## nobody, even if a Scion rises in its place (Bailiff on #1473).
+static func laid_and_told(w, m) -> String:
+	for k in m.intel:
+		var it: Dictionary = m.intel[k]
+		if str(it.get("kind", "")) == "hex" and int(it.get("day", -1)) == w.day and str(it.get("from", "")) == w.demon_id:
+			return str(it.get("loc", ""))
+	return ""
+
+## Whether `m` would expect good soul `n` among a place's people, by what it knows itself (Michael, Dec 24): n works there, m
+## knows it for n's haunt, or m has seen n there. Never n's true haunts.
+static func thinks_regular(m, n, loc: String) -> bool:
+	return n.work == loc or loc in load("res://sim/mind_base.gd").known_haunts_of(m, n) \
+		or m.beliefs.any(func(b): return str(b.get("kind", "")) == "saw" and str(b.get("who", "")) == n.id and str(b.get("loc", "")) == loc and int(b.get("phase", C.NIGHT)) != C.NIGHT)
+
+## Good souls the Poisoner takes for the Warden: a Warden at the door would spoil tonight's kill.
+static func likely_wardens(w, m) -> Array:
+	var wardens: Array = []
+	for pc in w.standing_claims():
+		if pc["role"] == "warden" and w.by_id[pc["who"]].alive and not w.by_id[pc["who"]].is_evil():
+			wardens.append(pc["who"])
+	for id in known_claimants(w, m, "warden"):
+		if w.by_id[id].alive and not (id in wardens):
+			wardens.append(id)
+	for id in w.evil_plan.get("warden_suspects", []):
+		if w.by_id[id].alive and not (id in wardens):
+			wardens.append(id)
+	return wardens
+
+## What makes n worth poisoning tonight, luck aside. `hexed`: where the Poisoner takes tonight's hex to be, or "".
+static func poison_parts(w, m, n, wardens: Array, hexed: String) -> Dictionary:
+	var parts = _public_threat(w, n, m)
+	if hexed != "" and thinks_regular(m, n, hexed):
+		# The hex may kill them tonight, and the poison would be wasted. A preference: a strong target still wins.
+		parts["hexed_place"] = Tuning.Evil.POISON_HEXED_PLACE
+	parts.erase("implicates_us")  # the Demon's reason, not the Poisoner's (Michael, Dec 22)
+	if kept_poisoned(w, n.id) and gift_live_tonight(w, n, m):
+		# After the Veteran combo, before a Warden (Michael, Dec 20; smarter evil 3.2).
+		# Not on a night the gift is idle (a Magistrate with no nomination): the plan stands for the next.
+		parts["keep_poisoned"] = Tuning.Evil.POISON_KEEP_BONUS
+	if n.id in wardens and w.day > 0:
+		parts["disable_warden"] = Tuning.Evil.POISON_WARDEN_OTHER
+	return parts
+
 ## Whom the Poisoner visits tonight. It weighs the gift someone claims, before the town or to evil in private alike
 ## (known_role; Michael, Dec 23: nothing else told in private counts), a claimant evil is keeping poisoned, a Warden who could be in the way of tonight's kill, and chance. It
 ## strikes before the Demon chooses, so it doesn't know whom that will be (Michael, Dec 24).
@@ -2294,36 +2363,24 @@ static func choose_poison_target(w) -> String:
 		return ""
 	var plan: Dictionary = w.evil_plan
 	update_poison_keep(w)
+	var agreed: Dictionary = Teamwork.agreed(w)   # what it settled with the Demon today, if they talked (Michael, Dec 24)
+	if agreed.has("poison"):
+		w.dlog.think(m.id, "poison_choice", "Poisoner targets %s, as it agreed with the Demon today." % agreed.poison, {"agreed": agreed.why})
+		return str(agreed.poison)
 	var combo: String = _veteran_to_break(w)
 	if combo != "" and w.by_id[combo].alive and w.demon().alive:
 		w.dlog.think(m.id, "poison_choice", "Poisoner targets %s, as the Demon asked: the Veteran's gift must fail tonight." % combo, {"combo": true})
 		return combo
-	# A Warden at the door would spoil tonight's kill: break the Warden instead.
-	var wardens: Array = []
-	for pc in w.standing_claims():
-		if pc["role"] == "warden" and w.by_id[pc["who"]].alive and not w.by_id[pc["who"]].is_evil():
-			wardens.append(pc["who"])
-	for id in known_claimants(w, m, "warden"):
-		if w.by_id[id].alive and not (id in wardens):
-			wardens.append(id)
-	for id in plan.get("warden_suspects", []):
-		if w.by_id[id].alive and not (id in wardens):
-			wardens.append(id)
+	var wardens: Array = likely_wardens(w, m)
+	var hexed: String = told_of_hex(w, m)
 	var scores = {}
 	var observed = {}
 	var best = ""
 	var best_s = -99.0
 	var best_wasted: bool = true
 	for n in w.living_good():
-		var parts = _public_threat(w, n, m)
-		parts.erase("implicates_us")  # the Demon's reason, not the Poisoner's (Michael, Dec 22)
+		var parts: Dictionary = poison_parts(w, m, n, wardens, hexed)
 		var wasted: String = poison_wasted_on(w, n, m)
-		if kept_poisoned(w, n.id) and gift_live_tonight(w, n, m):
-			# After the Veteran combo (returned above), before a Warden (Michael, Dec 20; smarter evil 3.2).
-			# Not on a night the gift is idle (a Magistrate with no nomination): the plan stands for the next.
-			parts["keep_poisoned"] = Tuning.Evil.POISON_KEEP_BONUS
-		if n.id in wardens and w.day > 0:
-			parts["disable_warden"] = Tuning.Evil.POISON_WARDEN_OTHER
 		var noise_draw = w.rng.randf()
 		parts["noise"] = snappedf(noise_draw * Tuning.Evil.POISON_NOISE, 0.01)
 		var total = 0.0
@@ -2344,7 +2401,7 @@ static func choose_poison_target(w) -> String:
 			observed.erase(id)  # never in the running tonight
 	w.observe_ranked(m, "poison_ranking", observed, best, Tuning.Evil.POISON_NOISE)
 	w.dlog.think(m.id, "poison_choice", "Poisoner targets %s (score %.2f)%s." % [best, best_s,
-		" (blind guess on the first night)" if w.day == 0 else ""], {"scores": scores})
+		" (blind guess on the first night)" if w.day == 0 else ""], {"scores": scores, "hexed": hexed})
 	return best
 
 static func note_kill_result(w, target: String, outcome: String) -> void:

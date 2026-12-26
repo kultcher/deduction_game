@@ -643,7 +643,7 @@ static func _maniac_factor(view: Dictionary, ids: Array, env: Dictionary, cards:
 	var spoken: int = 0   # nights any card is about: only on those does it matter who kept home
 	for c in checked:
 		var ng: int = int(c.get("night", -1))
-		if ng > 0 and ng < 31:
+		if ng > 0 and ng < 31 or (ng == 0 and is_delayed_demon(view)):   # a Breathstealer hunts from the first night, unless a Maniac will
 			spoken |= 1 << ng
 	var bells: Array = Maniac.bells(cards)
 	var ends: Array = ids.map(func(id): return int(hanged.get(str(id), Maniac.NEVER)))
@@ -660,7 +660,7 @@ static func _maniac_factor(view: Dictionary, ids: Array, env: Dictionary, cards:
 	var home: Array = []
 	for b in range(bells.size() + 1):
 		var rung: int = 0 if b == 0 else spoken & (1 << mini(int(bells[b - 1].data.get("night", bells[b - 1].get("night", -1))), 31))
-		hunter.append(at_home.call(rung))
+		hunter.append(at_home.call(rung | (spoken & 1)))   # the Maniac keeps home on the first night
 		home.append(range(n).map(func(i): return at_home.call(spoken & ~rung & ((1 << mini(ends[i], 31)) - 1))))
 	var reads: Array = []
 	for c in Maniac.readings(cards):
@@ -672,7 +672,7 @@ static func _maniac_factor(view: Dictionary, ids: Array, env: Dictionary, cards:
 			var victim: String = str(c.data.target)
 			if hanged.has(victim):
 				continue
-			night = int(view.get("timeline", {}).get("deaths", {}).get(victim, -1))
+			night = Maniac.came_on(view, victim)
 		var mask: int = 0
 		if is_role:
 			var who: int = ids.find(str(c.data.get("executed", "")))
@@ -683,7 +683,8 @@ static func _maniac_factor(view: Dictionary, ids: Array, env: Dictionary, cards:
 					mask |= 1 << i
 		reads.append(_maniac_teller(view, ids, curse, c).merged({"is_role": is_role, "night": night, "mask": mask, "can_hunt": Maniac.can_hunt(view, ids, night), "names": by == "maniac" or (is_role and str(c.data.get("role", "")) == "maniac"), "killer": by != "",
 			"broken": clampf(maxf(float(c.get("broken_chance", 0.0)), float(c.get("report_error", Tuning.Workshop.NIGHTWATCH_REPORT_ERROR))), 0.0, 1.0)}))
-	return {"kinds": Maniac.kinds(view), "barred": Maniac.barred(view, ids), "ends": ends, "variants": variants, "hunter": hunter, "home": home,
+	var by: Dictionary = Maniac.hunted(view)
+	return {"hunted": [int(by.maniac), int(by.demon)], "misfit": Maniac.MISFIT, "kinds": Maniac.kinds(view), "barred": Maniac.barred(view, ids), "ends": ends, "variants": variants, "hunter": hunter, "home": home,
 		"bells": bells.map(func(c): return _maniac_teller(view, ids, curse, c).merged({"night": int(c.data.get("night", c.get("night", -1))), "broken": clampf(float(c.get("report_error", 0.0)), 0.0, 1.0)})),
 		"scenes": _collect_scene_specs(view, ids, checked).map(func(sp): return {"night": int(sp.night), "w3": sp.get("w3", [])}),
 		"readings": reads, "extra_trace": Tuning.Setup.EXTRA_TRACE_CHANCE}
@@ -1934,6 +1935,8 @@ static func _ensure_factor_handle(factor: Dictionary, norm: int = 0, depth: int 
 			z_ints.append_array(PackedInt32Array([1 if rd.is_role else 0, int(rd.source), int(rd.relay), int(rd.passers), int(rd.omen), int(rd.night), int(rd.mask), int(rd.can_hunt),
 				(1 if rd.cursed else 0) | (2 if rd.names else 0) | (4 if rd.killer else 0)]))
 			z_doubles.append(float(rd.broken))
+		z_ints.append_array(PackedInt32Array(mz.hunted))
+		z_doubles.append(float(mz.misfit))
 		bridge.LiveAttachManiac(h, z_ints, z_doubles)
 	var mix: Dictionary = factor.get("list_mix", {})
 	if not mix.is_empty():

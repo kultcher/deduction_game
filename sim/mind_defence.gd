@@ -930,6 +930,7 @@ static func defend_self(w, d, nominator_id: String, disclosed_facts: Array = [])
 	if not omen.is_empty():
 		moves.push_front("ill_omened")
 	load("res://sim/own_face.gd").tell_now(w, d, lines, facts)  # anything it told above may have freed it to
+	load("res://sim/gainsayer_callout.gd").after(w, lines, facts)  # a burden claimed that a Gainsayer said nobody holds (Michael, Dec 25)
 	return {"lines": lines, "facts": facts, "moves": moves, "answered": answered}
 
 ## With nothing to show, whether d says it's being framed rather than that it doesn't know what's going on

@@ -197,6 +197,9 @@ const LINES = {
 	"coroner_list": "What was used on them: {roles}.",
 	"coroner_none": "Nothing was ever used on them.",
 	"coroner_off_list": "{claimant} says they read {target}. There's no {role} on my list. Explain that.",
+	"gainsayer_callout": "{claimant} says they're {burden}. No one is.",
+	"gainsayer_callout_objection": "I'm {burden}. So you've got it wrong.",
+	"gainsayer_callout_answer": "I know what I learned. One of us is wrong.",
 	"day_only_here": "Nobody you can't see here yourself.",
 	"day_you_were_there": "You were there.",   # Michael, Dec 22
 	"duty_warden": "Standing guard at {target}'s door. My job.",

@@ -221,6 +221,15 @@ soul named 24%; Friendly, a good soul cleared 84% of the time against an even 71
   be told in private to someone who heard the first two (`Gifts.telling_key`).
 - **A bluffer who takes another gift** drops it (`drop_kept`).
 
+## Against someone who claims that burden
+
+**It calls them out, they object, and it answers** (Michael, Dec 25; `sim/gainsayer_callout.gd`), in each voice's own lines.
+- **Always, on the spot, once a claimant:** in the same turn at the meeting, or after a defence and before the vote.
+- **If the claim came first,** telling the reading has already contradicted it, so the claimant just objects and is answered.
+- **It lets it pass** only when it's silenced, or already takes its own gift for turned.
+- **A bluffer does the same** to someone good. Evil never claims a burden its own bluffer has said, or means to say, nobody holds.
+- **It's speech only.** The judge already sees that the reading and the claim can't both be true.
+
 ## How others take it
 
 - **The judge** (`SolverKernel.ContentGainsayer`) keeps a town only if the person named isn't its Demon and its burden
@@ -273,7 +282,6 @@ soul named 24%; Friendly, a good soul cleared 84% of the time against an even 71
 
 | | Should | Does today | Who |
 |---|---|---|---|
-| 2 | Its own lines, in all fifteen voices (approved, Dec 24) | Built for telling the reading, keeping one back, and each way the kept fact comes out (Michael, Dec 25). Not built: someone claiming the burden after it's been told, the claimant's objection and the Gainsayer's answer to it | Beadle, then Herald |
 | 3 | A broken reading, per fact, is wrong three times in four | No allowance of its own: a reading thought broken says nothing | Lantern |
 
 ---

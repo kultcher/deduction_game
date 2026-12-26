@@ -1,6 +1,7 @@
 ## Circumstantial quiet-night support, not an inferred attack or a role proof.
 extends RefCounted
 const Challenges = preload("res://workshop/reading_challenges.gd")
+const Maniac = preload("res://workshop/maniac.gd")
 const C = preload("res://sim/content.gd")
 
 static func _causes_quiet(role: String) -> bool:
@@ -16,6 +17,8 @@ static func cause_nights(view: Dictionary, q: int) -> Array:
 	var delayed: int = demons.filter(func(d): return C.is_delayed_demon(str(d))).size()
 	if delayed == 0:
 		return [q]
+	if int(Maniac.hunted(view).maniac) & (1 << clampi(q - 1, 0, 31)) != 0:
+		return [q]   # someone died that night, of the Maniac: no visit was turned away
 	if delayed == demons.size() and not ("maniac" in view.get("script_minions", [])):
 		return [q - 1]
 	return [q - 1, q]

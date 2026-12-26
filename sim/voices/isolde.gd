@@ -198,6 +198,9 @@ const LINES = {
 	"coroner_list": "These are the gifts that reached them: {roles}.",
 	"coroner_none": "And no gift ever reached them, not even to help.",
 	"coroner_off_list": "{claimant} says they read {target}, but no {role}'s gift ever showed itself to me. I hope there's a kind reason for it.",
+	"gainsayer_callout": "I don't want to bring trouble on {claimant}, but they say they're {burden}, and no one here is.",
+	"gainsayer_callout_objection": "But I am {burden}. Please, I wouldn't lie about such a thing. Your gift must be wrong.",
+	"gainsayer_callout_answer": "I don't want to quarrel with you. But I can't unsay it: I learned that no one is.",
 	"day_only_here": "Only the neighbors who are right here with us now.",
 	"day_you_were_there": "You were there too. Is something wrong? You're not feeling ill, are you?",   # Michael, Dec 22
 	"duty_warden": "Keeping guard outside {target}'s door, praying no harm came near them.",

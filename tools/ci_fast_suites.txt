@@ -97,6 +97,7 @@ test_evidence_watch
 test_evil_frames
 test_evil_keeps_word
 test_evil_owned_lie
+test_evil_teamwork
 test_execution_aftermath
 test_experimental_role_cards
 test_face_switch_cache
@@ -110,6 +111,7 @@ test_framed_defence
 test_framed_plea
 test_frameless_bluffs
 test_gainsayer
+test_gainsayer_callout
 test_gainsayer_judge
 test_gainsayer_town
 test_gainsayer_voiced
@@ -123,6 +125,7 @@ test_gravedigger_lean
 test_group_defence
 test_haunt_learning
 test_headline_clouds
+test_hex_shared
 test_hint_caption
 test_hint_cards
 test_hint_families
@@ -160,8 +163,8 @@ test_log_jump_headlines
 test_lookout_stayed_home
 test_lost_thread
 test_main_view_ui
+test_maniac_handover
 test_maniac_judge
-test_maniac_scenes
 test_maniac_trace_panel
 test_maniac_traces
 test_map_air
