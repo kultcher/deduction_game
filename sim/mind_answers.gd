@@ -534,7 +534,9 @@ static func answer_night(w, n, night: int = -1) -> Dictionary:
 	# Some alibi wordings already say they saw nobody ("didn't see a soul"): don't repeat it.
 	var said_nobody: bool = lines.any(func(l): return l is Dictionary and SAW_NOBODY_MARKERS.any(func(m): return m in str(l.get("text", "")).to_lower()))
 	# Nor an evil soul bluffing the Wakeman: a real one, out on its round, never says so here (Dec 24).
-	if reported.is_empty() and not own_face and not (was_out and not n.is_evil()) and not said_nobody and duty_role != "wakeman":
+	# Nor anyone who has just refused to say where they were: it sounds as if they'd been out, and only a good person who had been left it out
+	# (playtest 70821: Kiran, the Demon).
+	if reported.is_empty() and not refused_whereabouts and not own_face and not (was_out and not n.is_evil()) and not said_nobody and duty_role != "wakeman":
 		lines.append(say_voiced(n, "night_saw_nobody", "I saw nobody."))
 	var groups: Array = []
 	for b in reported:

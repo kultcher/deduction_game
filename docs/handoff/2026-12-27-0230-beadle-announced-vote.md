@@ -21,6 +21,9 @@ Michael's rule that evil votes the way it spoke (Dec 22), and it decided the vot
 
 `Evil.said_yes`, `PresentationReply._spoken_side`. No new constants.
 
+**"Empty streets, didn't see a soul", straight after refusing to say where they were** (the same playtest, Kiran): nobody now adds that they saw no one after a refusal. It sounded as if they'd been out, and
+only a good person who had been left it out, so it was a small tell. No line is new.
+
 ## Measured
 
 MEASURED
