@@ -105,6 +105,7 @@ test_face_switch_cache
 test_factor_norm_handles
 test_failed_kill_memory
 test_field_manual
+test_first_case
 test_fixes_crowd_augur_lovers_pan
 test_fixture_claims
 test_forced_bluffs

@@ -534,6 +534,9 @@ static func build(m) -> void:
 	m.headlines.reduced_motion = m.reduced_motion
 	m.new_case_screen = NewCaseScreen.new()
 	m.new_case_screen.hide()
+	m.first_case = preload("res://ui/first_case.gd").new(m)
+	m.add_child(m.first_case)
+	m.new_case_screen.before_start = m.first_case.offer_tutorial
 	m.new_case_screen.start_requested.connect(m._on_new_case_start)
 	m.add_child(m.new_case_screen)
 	m.new_case_screen.cancelled.connect(func():

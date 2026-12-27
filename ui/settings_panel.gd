@@ -175,6 +175,20 @@ static func open(host: Control, on_motion: Callable = Callable()) -> PopupPanel:
 		tick.add_theme_font_size_override("font_size", 18)
 		box.add_child(tick)
 
+	# The notes a new player gets once (ui/first_case.gd). DRAFT wording for Michael, Dec 26.
+	var first = host.get("first_case")
+	if first != null:
+		var again := Button.new()
+		again.name = "NotesAgain"
+		again.text = "Show first-case notes again"
+		again.tooltip_text = preload("res://ui/term_defs.gd").TIPS.notes_again
+		again.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+		again.add_theme_font_size_override("font_size", 18)
+		again.pressed.connect(func():
+			first.show_again()
+			again.disabled = true)
+		box.add_child(again)
+
 	var row := HBoxContainer.new()
 	row.alignment = BoxContainer.ALIGNMENT_END
 	box.add_child(row)
