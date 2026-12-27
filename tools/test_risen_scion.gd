@@ -63,6 +63,8 @@ func _run() -> void:
 		v.timeline = History.from_events(([{"kind": "demon_death", "subjects": [x], "at": {"day": 1, "phase": "night"}, "by": ""}] if x_first else []) + [{"kind": "execution", "subjects": [y], "at": {"day": 2, "phase": "evening"}, "by": ""}])
 		var c: Dictionary = {"id": "r", "fact_id": "r", "kind": "report", "source": f.ar, "role": role, "data": data, "night": night,
 			"observed_at": {"day": night, "phase": "night"}, "reported_at": {"day": 2, "phase": "evening"}, "text": "r"}
+		if x_first:
+			v.world_options.erase("demon_lives")  # a live case has no town with a dead Demon to ask this of
 		Caches.clear_all()
 		var towns: Array = Solver.universe(v)
 		var table: PackedByteArray = Solver.report_table(v, c)
