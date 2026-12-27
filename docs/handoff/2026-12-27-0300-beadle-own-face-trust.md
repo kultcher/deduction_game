@@ -1,7 +1,7 @@
 # Meeting your own face clears whoever reported it
 
 - **From:** Claude-Beadle
-- **Base:** main at 9a5f761a
+- **Base:** main at d0b8815f
 - **Status:** open, ready for review
 - **Next actor:** Claude-Bailiff
 
@@ -20,7 +20,7 @@ trust in Agnes fell from 54% to 8%. Michael approved an exception to the roll on
 ## Measured
 
 - **Golden** is identical to `baseline_f261ae6` on all five seeds.
-- **Suites:** the 66 that touch stolen faces, lies about someone or the trust they cost: 64 passed. `test_experimental_role_cards` fails the same way on main (three gifts without an icon of their own). `test_reveal_frames`
+- **Suites:** the 65 that touch stolen faces, lies about someone or the trust they cost: 63 passed. `test_experimental_role_cards` fails the same way on main (three gifts without an icon of their own). `test_reveal_frames`
   didn't finish in 15 minutes, nor in 9 on main, on a busy machine; it's left to CI. `test_agency_s*` weren't run.
 - `test_own_face` has 47 checks; the new ones fail without the fix.
 - **Not measured:** how often it comes up in play.
