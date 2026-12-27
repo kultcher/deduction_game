@@ -14,8 +14,8 @@ const Live = preload("res://game/workshop_canvas.gd")
 const CaseEval = preload("res://workshop/case_eval.gd")
 const TraceSolver = preload("res://workshop/trace_solver.gd")
 
-## Proposed, for Michael to settle: two cards need each other when each pulls about as hard as the other, and taking out both costs no more than taking out one: "about",
-## and "no more", to within this many times.
+## Two cards need each other when each pulls about as hard as the other, and taking out both costs no more than taking out one: "about",
+## and "no more", to within this many times. A quarter (Michael, Dec 27).
 const SHARED := 1.25
 
 

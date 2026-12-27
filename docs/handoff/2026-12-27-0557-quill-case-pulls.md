@@ -14,7 +14,7 @@ the strongest against it.
 - **The card is taken out of everything the player has told that listener,** earlier cases and earlier versions of this one included, so a case being edited, revised or already heard is judged the same way. The reviewer on #1547 found the first version left it in the town's memory, and my first fix covered only an unchanged filed case.
 - **Two cards that cover for each other** are only looked for when no card counts alone.
 
-**For Michael, a new number:** `SHARED`, 1.25. Two cards are named together when they pull about as hard as each other (within a quarter), and losing both costs no more than losing one (also within a quarter). I recommend keeping it: larger names more pairs, smaller mostly names one card.
+**A new number, approved by Michael (Dec 27: "Quarter sounds good"):** `SHARED`, 1.25. Two cards are named together when they pull about as hard as each other (within a quarter), and losing both costs no more than losing one (also within a quarter). Larger would name more pairs, smaller mostly one card.
 
 **For Herald:** the job reads the live game. Drop it and start again when the case, the board, the day or what's been put to the town changes. Where the cards can't all be true together, the grade keeps the judge's own figure, so there the pulls and the grade needn't match.
 
