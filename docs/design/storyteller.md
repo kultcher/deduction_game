@@ -422,6 +422,12 @@ The reworked Martyr can publicly declare once per case when the meeting settles 
 - **How can a mistaken reading help evil?** Name two unburdened people to keep the real holder hidden, especially if they are Delusional. Naming two evil NPCs can also give them cover and make a later claim from the real holder look suspicious. Naming two unburdened townsfolk as possible Delusional holders casts doubt on their gifts.
 - **Additional considerations.** When Delusional is in play, watch for false reassurance. A rumor that places Delusional elsewhere can lead the town to trust the actual holder's mistaken readings and build further deductions on them.
 
+**The other name in a true rumour (Michael, Dec 26):** the Storyteller chooses who, not how often it's someone evil. That stays what an even draw gives, about a third to two fifths of these pairs, or a rumour would say too much about both.
+- **Leaning evil, someone evil:** whoever could best use a claim of that Burden. For Unrequited, one who walks at night with no walking gift to explain it. For Marked, the Demon. For Delusional, one bluffing a gift that gives readings. For Ill-Omened, any of them.
+- **Leaning evil, someone good:** not whoever evil is framing, since the rumour speaks for them both.
+- **Leaning good:** the other way round.
+- **Evil named by a rumour the town has heard** is no longer put off claiming that Burden by there being a Rumormonger.
+
 ## Seer
 
 - **What does the Storyteller choose?** The Seer's Red Herring, whether a Marked target registers as the Demon on a particular check, and the answer a poisoned or delusional Seer receives. The Seer chooses whom to check.
