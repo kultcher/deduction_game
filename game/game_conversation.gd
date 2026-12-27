@@ -711,7 +711,7 @@ static func _answer_request_now(g, n, rq: Dictionary, verb: String, rest: String
 			g._narr("You promise to keep it between you for now.")
 			var r: Dictionary = Mind.keep_request(g.w, n, rq["tier"])
 			for f in r["facts"]:
-				if not f.get("silent", false) and not n.claim_public:
+				if not f.get("silent", false) and load("res://sim/safety_lie.gd").hidden(n):
 					f["confidential"] = n.id
 			g._lines(r["lines"])
 			GameBoard._facts(g, r["facts"])

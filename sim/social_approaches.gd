@@ -288,7 +288,8 @@ static func answer_about_role(w, n, role: String) -> Dictionary:
 	var facts: Array = []
 	var rn = C.role_name(role)
 	var mine: String = w.evil_plan["bluffs"][n.id] if n.is_evil() else n.role
-	if mine == role and (n.claim_public or n.max_tier >= 3):
+	var lie: String = load("res://sim/safety_lie.gd").standing(n)
+	if mine == role and load("res://sim/safety_lie.gd").player_knows(n):
 		lines.append(Mind.say_voiced(n, "role_query_self", "That would be me."))
 		return {"lines": lines, "facts": facts}
 	# A general question about the town, but it touches their own gift: a small chance they
@@ -297,7 +298,7 @@ static func answer_about_role(w, n, role: String) -> Dictionary:
 		var p = Tuning.Social.ROLE_OWN_UP_BASE + Tuning.Social.ROLE_OWN_UP_TRUST_SCALE * n.trust
 		var out = w.decision_roll(n, "own_up_to_gift", p, {"trust": n.trust})
 		w.dlog.think(n.id, "about_role", "Asked who holds their own gift (%s): owns up? -> %s (p=%.2f)." % [role, "yes" if out else "no", p])
-		if out:
+		if out and (lie == "" or Mind._target_tier(w, n) >= 3):   # lying to the town, it owns up only to someone it would trust with the truth
 			n.pressed_today -= 1  # answer_gift counts the question again
 			return Mind.answer_gift(w, n, maxi(2, Mind._target_tier(w, n)))
 	var public: Array = w.standing_claims().filter(func(c): return c["role"] == role and w.by_id[c["who"]].alive).map(func(c): return w.by_id[c["who"]].name)
@@ -332,7 +333,7 @@ static func answer_about_role(w, n, role: String) -> Dictionary:
 ## a guess never eliminates anyone, and each wrong guess costs a little more trust.
 static func answer_is_role(w, n, role: String) -> Dictionary:
 	# Route before on_question: gift answers own both fatigue and disclosure.
-	if (n.claim_public or n.max_tier >= 3) and n.claimed_role == role:
+	if (n.claim_public or n.max_tier >= 3) and (n.claimed_role == role or (load("res://sim/safety_lie.gd").standing(n) != "" and n.role == role and load("res://sim/safety_lie.gd").player_knows(n))):
 		return Mind.answer_gift(w, n)
 	Mind.on_question(w, n)
 	var mine: String = w.evil_plan["bluffs"][n.id] if n.is_evil() else n.role
