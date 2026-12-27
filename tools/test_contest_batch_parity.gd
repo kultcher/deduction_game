@@ -209,8 +209,10 @@ func _check_contest_dispatch(label: String, view: Dictionary, cards: Array) -> v
 
 
 func _init() -> void:
-	# 1a. own_face claim without a proven innocent (uses slow path via _sighting_contests).
-	_check_contest_dispatch(
+	# Synthetic fixtures below isolate low-level _sighting_contests_cs_batch vs _slow parity
+	# across specific card combinations (the game cannot produce arbitrary isolated subsets).
+	# 1a. own_face claim without a proven innocent (directly tests cs_batch vs slow).
+	_check_contest_parity(
 		"own_face without innocent",
 		_view(),
 		[
@@ -225,7 +227,7 @@ func _init() -> void:
 	# 1b. own_face claim WITH a proven innocent.
 	var v_1b: Dictionary = _view_innocent_a()
 	check(Activity.face_innocents(v_1b).has("a"), "own_face with innocent: a is face_innocent")
-	_check_contest_dispatch(
+	_check_contest_parity(
 		"own_face with innocent",
 		v_1b,
 		[
@@ -244,11 +246,11 @@ func _init() -> void:
 		_card("vw", "alibi", "c", "a", 1, "hill"),
 		_card("hb", "alibi", "b", "b", 1, "docks"),
 	]
-	_check_contest_dispatch("never left, told of a walker", _view(), walked)
-	_check_contest_dispatch("never left, beside an own face", _view(), walked + [_card("of", "own_face", "b", "b", 1, "docks", {"hearing_weight": 0.7})])
+	_check_contest_parity("never left, told of a walker", _view(), walked)
+	_check_contest_parity("never left, beside an own face", _view(), walked + [_card("of", "own_face", "b", "b", 1, "docks", {"hearing_weight": 0.7})])
 
 	# 2. Night Watch who tells of their own face and is one of the contested tellers.
-	_check_contest_dispatch(
+	_check_contest_parity(
 		"nightwatch own_face contested teller",
 		_view_innocent_a(),
 		[
@@ -259,6 +261,155 @@ func _init() -> void:
 			_card("of", "own_face", "d", "d", 1, "docks", {"hearing_weight": 0.6}),
 		]
 	)
+
+	# 2b. own_face with known_self=true and self_doubt=0.25 (removed by private exclusion):
+	# verifies C# reads hearing_weight (1.0), never 1 - self_doubt (0.75).
+	_check_contest_parity(
+		"own_face known_self uses hearing_weight",
+		_view(),
+		[
+			_card("sd", "sighting", "g", "d", 1, "docks"),
+			_card("hd", "alibi", "d", "d", 1, "square"),
+			_card("sc", "sighting", "b", "c", 1, "docks"),
+			_card("hc", "alibi", "c", "c", 1, "market"),
+			_card("of_self", "own_face", "d", "d", 1, "docks", {"known_self": true, "self_doubt": 0.25, "hearing_weight": 1.0}),
+		]
+	)
+
+	# 2c. own_face passed on (passed_by) by a contested teller (removed via PassersEvil).
+	_check_contest_parity(
+		"own_face passed_by contested teller",
+		_view(),
+		[
+			_card("of_p", "own_face", "e", "e", 1, "docks", {"hearing_weight": 0.8, "passed_by": {"b": {"day": 2, "phase": "evening"}}}),
+			_card("se", "sighting", "g", "e", 1, "docks"),
+			_card("he", "alibi", "e", "e", 1, "market"),
+			_card("sd", "sighting", "b", "d", 1, "docks"),
+			_card("sc", "sighting", "f", "c", 1, "hill"),
+		]
+	)
+
+	# 2d. says_there across Warden, Medium, Confessor, Lamplighter, and admitted sighting (kept and removed).
+	_check_contest_parity(
+		"own_face says_there warden",
+		_view(),
+		[
+			_card("of_d", "own_face", "d", "d", 1, "docks", {"hearing_weight": 0.6}),
+			_card("wd_d", "report", "d", "d", 1, "", {"role": "warden", "data": {"target": "b"}}),  # b lives on docks
+			_card("sd", "sighting", "g", "d", 1, "docks"),
+			_card("hd", "alibi", "d", "d", 1, "square"),
+			_card("sc", "sighting", "b", "c", 1, "market"),
+		]
+	)
+	_check_contest_parity(
+		"own_face says_there medium",
+		_view(),
+		[
+			_card("of_d", "own_face", "d", "d", 1, "docks", {"hearing_weight": 0.6}),
+			_card("md_d", "report", "d", "d", 1, "docks", {"role": "medium", "data": {"block": "docks"}}),
+			_card("sd", "sighting", "g", "d", 1, "docks"),
+			_card("hd", "alibi", "d", "d", 1, "square"),
+			_card("sc", "sighting", "b", "c", 1, "market"),
+		]
+	)
+	_check_contest_parity(
+		"own_face says_there confessor",
+		_view(),
+		[
+			_card("of_d", "own_face", "d", "d", 1, "docks", {"hearing_weight": 0.6}),
+			_card("cf_d", "report", "d", "d", 1, "", {"role": "confessor", "data": {"loc": "wharf", "target": "c", "good": true}}),
+			_card("sd", "sighting", "g", "d", 1, "docks"),
+			_card("hd", "alibi", "d", "d", 1, "square"),
+			_card("sc", "sighting", "b", "c", 1, "market"),
+		]
+	)
+	_check_contest_parity(
+		"own_face says_there lamplighter",
+		_view(),
+		[
+			_card("of_d", "own_face", "d", "d", 1, "docks", {"hearing_weight": 0.6}),
+			_card("ll_d", "report", "d", "d", 1, "", {"role": "lamplighter", "data": {"count": 2}}),
+			_card("sd", "sighting", "g", "d", 1, "docks"),
+			_card("hd", "alibi", "d", "d", 1, "square"),
+			_card("sc", "sighting", "b", "c", 1, "market"),
+		]
+	)
+	_check_contest_parity(
+		"own_face says_there admitted sighting",
+		_view(),
+		[
+			_card("of_d", "own_face", "d", "d", 1, "docks", {"hearing_weight": 0.6}),
+			_card("ad_d", "sighting", "d", "d", 1, "docks", {"admitted": true}),
+			_card("sd", "sighting", "g", "d", 1, "docks"),
+			_card("hd", "alibi", "d", "d", 1, "square"),
+			_card("sc", "sighting", "b", "c", 1, "market"),
+		]
+	)
+
+	# 2e. own_face on a Sexton-tolled night (kept vs removed via private exclusion).
+	_check_contest_parity(
+		"own_face on sexton tolled night",
+		_view_innocent_a(),
+		[
+			_card("sx", "report", "e", "e", 1, "market", {"role": "sexton", "data": {"night": 1}, "known_self": true}),
+			_card("of_d", "own_face", "d", "d", 1, "docks", {"hearing_weight": 0.8}),
+			_card("sa", "sighting", "g", "a", 1, "docks"),
+			_card("sd", "sighting", "b", "d", 1, "docks"),
+			_card("hc", "alibi", "c", "c", 1, "market"),
+			_card("sc", "sighting", "f", "c", 1, "docks"),
+		]
+	)
+
+	# 2f. Two own_face claims on the same night (verifies rest product and kept mask).
+	_check_contest_parity(
+		"two own_face claims same night",
+		_view_innocent_a(),
+		[
+			_card("of_d", "own_face", "d", "d", 1, "docks", {"hearing_weight": 0.6}),
+			_card("of_c", "own_face", "c", "c", 1, "docks", {"hearing_weight": 0.5}),
+			_card("sa", "sighting", "g", "a", 1, "docks"),
+			_card("sd", "sighting", "g", "d", 1, "docks"),
+			_card("sc", "sighting", "b", "c", 1, "docks"),
+			_card("scd", "sighting", "b", "d", 1, "docks", {"subjects": ["c", "d"]}),
+			_card("nw", "report", "f", "f", 1, "docks", {"role": "nightwatch", "data": {"block": "docks", "seen": ["c", "d"]}}),
+		]
+	)
+
+	# 2g. own_face with faces_end: after_end=0.0 (own_face on night>=ends ignored) and soft after_end=0.4.
+	_check_contest_parity(
+		"own_face faces_end after_end=0.0",
+		_view_innocent_a({"faces_end": 2}),
+		[
+			_card("of2", "own_face", "d", "d", 2, "docks", {"hearing_weight": 0.9}),
+			_card("sd2", "sighting", "g", "d", 2, "docks"),
+			_card("sc2", "sighting", "b", "c", 2, "docks"),
+			_card("hc2", "alibi", "c", "c", 2, "market"),
+			_card("sd1", "sighting", "f", "d", 1, "docks"),
+		]
+	)
+	var soft_of_cards: Array = [
+		_card("of1", "own_face", "d", "d", 1, "docks", {"hearing_weight": 0.7}),
+		_card("sd2", "sighting", "g", "d", 2, "docks"),
+		_card("sc2", "sighting", "b", "c", 2, "docks"),
+		_card("hc2", "alibi", "c", "c", 2, "market"),
+		_card("sf2", "sighting", "g", "f", 2, "docks"),
+		_card("sa1", "sighting", "f", "a", 1, "square"),
+	]
+	Caches.clear_all()
+	var s_of_soft: Dictionary = _setup_contest(_view_innocent_a({"faces_end": 2}), soft_of_cards)
+	var of_soft_env: Dictionary = s_of_soft.env.duplicate(true)
+	of_soft_env.face["ends"] = 2
+	of_soft_env.face["after_end"] = 0.4
+	var batch_of_soft: Array = Activity._sighting_contests_cs_batch(
+		s_of_soft.view, s_of_soft.ids, of_soft_env, s_of_soft.cards, s_of_soft.checked, s_of_soft.curse, s_of_soft.profiles, s_of_soft.guard_items,
+		s_of_soft.by_person, s_of_soft.silent, s_of_soft.passed_on, s_of_soft.cursed_by, s_of_soft.private_ids, s_of_soft.disproved, s_of_soft.has_curse, s_of_soft.stride, s_of_soft.bridge
+	)
+	var slow_of_soft: Array = Activity._sighting_contests_slow(
+		s_of_soft.view, s_of_soft.ids, of_soft_env, s_of_soft.cards, s_of_soft.checked, s_of_soft.curse, s_of_soft.profiles, s_of_soft.guard_items,
+		s_of_soft.by_person, s_of_soft.silent, s_of_soft.passed_on, s_of_soft.cursed_by, s_of_soft.private_ids, s_of_soft.disproved, s_of_soft.has_curse, s_of_soft.stride, s_of_soft.bridge
+	)
+	var d_of_soft: float = _max_diff(batch_of_soft, slow_of_soft)
+	check(d_of_soft <= TOL, "own_face before ends with after_end=0.4 matches slow (max diff %.12f)" % d_of_soft)
 
 	# 3a. Known-dead Changeling (faces_end = 2) with a proven innocent glimpsed (after_end = 0.0).
 	var v_3a: Dictionary = _view_innocent_a({"faces_end": 2})
@@ -427,6 +578,20 @@ func _init() -> void:
 			_card("sd1", "sighting", "g", "d", 1, "docks"),
 			_card("sd2", "sighting", "g", "d", 2, "docks"),
 			_card("sc2", "sighting", "b", "c", 2, "docks"),
+		]
+	)
+
+	_check_scion_split_parity(
+		"scion own_face with says_there warden and sexton toll across split",
+		_view_scion({"faces_end": 3}),
+		[
+			_card("of1", "own_face", "d", "d", 1, "docks", {"hearing_weight": 0.7}),
+			_card("wd1", "report", "d", "d", 1, "", {"role": "warden", "data": {"target": "b"}}),
+			_card("sd1", "sighting", "g", "d", 1, "docks"),
+			_card("sx2", "report", "e", "e", 2, "market", {"role": "sexton", "data": {"night": 2}}),
+			_card("of2", "own_face", "d", "d", 2, "docks", {"hearing_weight": 0.8}),
+			_card("sd2", "sighting", "g", "d", 2, "docks"),
+			_card("sd3", "sighting", "g", "d", 3, "docks"),
 		]
 	)
 
