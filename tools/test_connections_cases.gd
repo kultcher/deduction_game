@@ -24,6 +24,7 @@ const Live = preload("res://game/workshop_canvas.gd")
 const CanvasModel = preload("res://workshop/canvas_model.gd")
 const Solver = preload("res://workshop/solver.gd")
 const Caches = preload("res://workshop/caches.gd")
+const SharedFacts = preload("res://workshop/shared_ledger_facts.gd")
 const LiveActivity = preload("res://workshop/live_activity.gd")
 const WorkshopPresentation = preload("res://game/workshop_presentation.gd")
 
@@ -613,7 +614,15 @@ func _challenges() -> void:
 	for id in c1:
 		if absf(float(c1[id]) - float(c2.get(id, 0.0))) > 1e-9:
 			unchanged = false
-	check(unchanged, "and leaves the reading's own value alone")
+	# What does change it is the player's word that it's a lie, which the reading is read beside (Michael, Dec 27).
+	check(not unchanged and lying.c.items.any(func(it): return lying.seer in it.cards and it.ctx.any(func(id): return str(id).begins_with("word:lie:"))),
+		"the reading is read beside the player's word that it's a lie")
+	SharedFacts.lie_words = false
+	var wordless: Dictionary = _challenge_case("lying", "seer")
+	SharedFacts.lie_words = true
+	var c3: Dictionary = value_of.call(wordless)
+	check(not c3.has("missing") and c1.size() == c3.size() and c1.keys().all(func(id): return absf(float(c1[id]) - float(c3.get(id, 0.0))) <= 1e-9),
+		"and nothing else about the call changes the reading's own value")
 	if lr.size() == 1 and float(lr[0].agreement) >= Tuning.Workshop.JURY_CHALLENGE_LYING_MIN_AGR:
 		var effect: Dictionary = _proposal(lying.g, lying.n).effects.get(lying.p[2].id, {})
 		var floor_value: float = Tuning.Workshop.JURY_CHALLENGE_LYING_SCALE * float(lr[0].agreement) * float(lr[0].weight)

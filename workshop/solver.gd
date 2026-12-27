@@ -357,11 +357,51 @@ static func _pack_role_target_code(t_idx: int, role: String, marked_reg: bool, s
 
 
 static func report_table(view: Dictionary, card: Dictionary, positive: Array = [], positive_blocks: Array = [], marked: Array = [], content_only: bool = false) -> PackedByteArray:
+	if card.has("lies"):
+		return lie_table(view, card)
 	if not SolverBackend.profiling_enabled:
 		return _report_table_dispatch(view, card, positive, positive_blocks, marked, content_only)
 	var st: int = SolverBackend.begin_stage("world_domain")
 	var out: PackedByteArray = _report_table_dispatch(view, card, positive, positive_blocks, marked, content_only)
 	SolverBackend.end_stage(st)
+	return out
+
+## The gifts whose content is settled by who's evil, who's the Demon and the town's burden, so a world shows it false
+## as surely as true. The rest only ever COULD hold ("one of them is the Clerk" fits any world where either is good):
+## where they don't fit, they're false, but where they fit they may be false too, and taking a lie there to mean
+## "it doesn't fit" would make both of the Clerk's people evil.
+const LIE_SHOWS = ["surveyor", "dowser", "diviner", "seer", "rumormonger", "magistrate", "chronicler", "martyr", "gainsayer"]
+static func lie_shows(reading: Dictionary) -> bool:
+	var role: String = str(reading.get("role", ""))
+	return role in LIE_SHOWS or is_minion_group(role) or (role == "confessor" and bool(reading.get("data", {}).get("good", false)))
+
+## The player's word that a teller lied (`lies`: the readings called lies; `liar`: who told them): holds where the
+## teller was evil when they told them AND none of them is so (Michael, Dec 27: a lie call means both). Readings that
+## can't all be false leave only the first half.
+static func lie_table(view: Dictionary, card: Dictionary) -> PackedByteArray:
+	var liar: String = str(card.get("liar", ""))
+	var input = [_universe_key(view), view.people, view.get("timeline", {}), view.get("live_activity", false), "lie", card.lies, liar]
+	var key = hash(input)
+	if question_cache.has(key) and question_cache[key].input == input:
+		return question_cache[key].table
+	var worlds: Array = universe(view)
+	var evil := PackedByteArray()
+	evil.resize(worlds.size())
+	evil.fill(1)
+	var out: PackedByteArray = evil.duplicate()
+	for reading in card.lies:
+		var at = TimeModel.statement_time(reading) if reading.has("relay_source") else reading.get("observed_at", {})
+		var holds: PackedByteArray = reading_holds_table(view, reading) if lie_shows(reading) else PackedByteArray()
+		for i in range(worlds.size()):
+			if evil[i] != 0 and not TimeModel.evil_at(view, worlds[i], liar, at):
+				evil[i] = 0
+			if evil[i] == 0 or (not holds.is_empty() and holds[i] != 0):
+				out[i] = 0
+	if out.count(1) == 0:
+		out = evil
+	if question_cache.size() >= 128:
+		question_cache.clear()
+	question_cache[key] = {"input": input.duplicate(true), "table": out}
 	return out
 
 static func _report_table_dispatch(view: Dictionary, card: Dictionary, positive: Array, positive_blocks: Array, marked: Array, content_only: bool = false) -> PackedByteArray:

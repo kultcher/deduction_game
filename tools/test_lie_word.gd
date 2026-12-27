@@ -1,0 +1,93 @@
+## Calling a reading a lie means the teller is evil and what they said isn't so, on the player's word (Michael, Dec 27; playtest 54667,
+## case #174, where calling Isobel's reading a lie changed nothing). SharedLedger._add_lie_word, Solver.lie_table.
+##   godot --headless --path . --script res://tools/test_lie_word.gd
+## On cases Michael filed in playtests 54667 and 84166, with a lie call added.
+extends SceneTree
+const Frozen = preload("res://tools/fixtures/frozen_town.gd")
+const Live = preload("res://game/workshop_canvas.gd")
+const Conn = preload("res://workshop/connections.gd")
+const Facts = preload("res://workshop/shared_ledger_facts.gd")
+const Solver = preload("res://workshop/solver.gd")
+const TimeModel = preload("res://workshop/chronology.gd")
+const Evidence = preload("res://workshop/live_evidence.gd")
+
+var checks := 0
+var fails := 0
+
+func check(ok: bool, label: String) -> void:
+	checks += 1
+	print(("PASS " if ok else "FAIL ") + label)
+	if not ok:
+		fails += 1
+
+func _init() -> void:
+	_run.call_deferred()
+
+func _id(g, n: int) -> String:
+	return str(Evidence.normalize_card(g.board[n - 1]).id)
+
+## Filed case `n`, with these cards' readings called lies.
+func _calling(g, n: int, readings: Array) -> Dictionary:
+	var v: Dictionary = g.board[n - 1].workshop_case.duplicate(true)
+	for r in readings:
+		v.reading_challenges[_id(g, r)] = {"mode": "lying", "supports": []}
+	return v
+
+func _plan(g, value: Dictionary, profile: Dictionary = {}) -> Dictionary:
+	return Conn.judge_for_profile(g, value, profile).plan_after.prepared
+
+func _words(prepared: Dictionary) -> Array:
+	return prepared.view.cards.filter(func(c): return c.has("lies"))
+
+func _run() -> void:
+	# 54667 #174, "Bartholomew is the Demon": Isobel's Surveyor reading (#75) says everyone on the Market shares an alignment.
+	var g = Frozen.thaw(Frozen.load_file("res://tests/fixtures/playtest_54667_day5.town")).g
+	var plain: Dictionary = Live.test_juror(g, g.board[173].workshop_case)
+	var value: Dictionary = _calling(g, 174, [75])
+	var called: Dictionary = Live.test_juror(g, value)
+	check(float(plain.lr) < 0.8 and float(called.lr) > float(plain.lr) * 1.1, "calling Isobel's reading a lie helps the case it stood against (x%.2f to x%.2f)" % [plain.lr, called.lr])
+	check(not plain.has("if_believed"), "a case that calls nothing a lie has no second grade")
+	var believed: Dictionary = called.get("if_believed", {})
+	check(believed.get("tellers", []) == ["isolde"] and str(believed.get("category", "")) == "strong", "if the town believed Isobel lied, it would be strong (%s)" % str(believed.get("category", "")))
+	check(called.listener.challenges.map(func(c): return c.kind) == ["bare"] and called.listener.presses.is_empty(), "the call isn't its own proof: nothing in the case backs it, and the town doesn't press her for it")
+
+	# What the word says, world by world.
+	var prepared: Dictionary = _plan(g, value)
+	var word: Dictionary = _words(prepared)[0]
+	var view: Dictionary = prepared.view
+	var reading: Dictionary = Solver.card_by_id(view, _id(g, 75))
+	var worlds: Array = Solver.universe(view)
+	var table: PackedByteArray = Solver.report_table(view, word)
+	var holds: PackedByteArray = Solver.reading_holds_table(view, reading)
+	var right := true
+	for i in range(worlds.size()):
+		var lied: bool = holds[i] == 0 and TimeModel.evil_at(view, worlds[i], "isolde", reading.observed_at)
+		right = right and (table[i] == 1) == lied
+	check(right and table.count(1) > 0 and table.count(1) < table.size(), "it holds just where she's evil and the reading isn't so")
+
+	# How much it counts for.
+	var none: Dictionary = _plan(g, value, {"credibility": 0.0})
+	check(float(none.listener.reading_reliability[word.id]) == 0.0, "someone with no faith in the player gives it nothing")
+	check(float(prepared.listener.reading_reliability[word.id]) < float(_plan(g, value, {"credibility": 1.0}).listener.reading_reliability[word.id]), "and more faith gives it more")
+	var self_plan: Dictionary = {"view": {"people": view.people, "cards": view.cards.filter(func(c): return not c.has("lies"))}, "listener": {"id": "isolde", "reading_reliability": {}}, "case": {"cards": []}}
+	Facts._add_lie_word(self_plan, {"liar": "isolde", "card": reading}, "174", {}, [], {"day": 5, "phase": "morning"})
+	check(_words(self_plan).is_empty(), "the one called a liar isn't told: they know whether they lied")
+
+	# A gift whose reading could be false in any world says only that its teller is evil: Finnegan the Clerk (#32), on #79.
+	var clerk_view: Dictionary = _plan(g, _calling(g, 79, [32])).view
+	var clerk: Dictionary = clerk_view.cards.filter(func(c): return c.has("lies"))[0]
+	var clerk_table: PackedByteArray = Solver.report_table(clerk_view, clerk)
+	var just_evil := true
+	for i in range(worlds.size()):
+		just_evil = just_evil and (clerk_table[i] == 1) == TimeModel.evil_at(clerk_view, worlds[i], "fenwick", clerk.lies[0].observed_at)
+	check(just_evil, "a Clerk's lie doesn't make the two they named evil")
+
+	# 84166 #118, "Edda is good": two of Odette's Confessor readings (#67, #108).
+	var h = Frozen.thaw(Frozen.load_file("res://tests/fixtures/playtest_84166_day4.town")).g
+	var two: Array = _words(_plan(h, _calling(h, 118, [67, 108])))
+	check(two.size() == 1 and two[0].lies.size() == 2, "two of one person's readings called lies are one word against them, not two")
+	var one: Dictionary = _words(_plan(h, _calling(h, 118, [67])))[0]
+	check(one.id == two[0].id, "the same word as for one")
+	check(Live.test_juror(h, _calling(h, 118, [106])).get("if_believed", {}).is_empty(), "a case about the person it calls a liar has no second grade: that would only repeat the question")
+	print("%d checks, %d failed" % [checks, fails])
+	quit(1 if fails > 0 else 0)

@@ -191,6 +191,9 @@ static func _add_player_words(prepared: Dictionary, presentations: Dictionary, w
 	for key in presentations:
 		if withdrawn.has(key) or withdrawn.has(str(key)):
 			continue
+		if lie_words:
+			for claim in lie_claims(view, presentations[key]):
+				_add_lie_word(prepared, claim, str(key), owners, added, now)
 		for claim in secret_claims(presentations[key]):
 			if claim.target not in people or claim.mod not in allowed:
 				continue  # a secret this case can't have says nothing about its worlds
@@ -220,6 +223,59 @@ static func _add_player_words(prepared: Dictionary, presentations: Dictionary, w
 			view.cards = view.cards + [card]
 			if id not in prepared.case.cards:
 				prepared.case.cards = prepared.case.cards + [id]
+
+static func lie_word_id(liar: String) -> String:
+	return "word:lie:%s" % liar
+
+## The readings a presentation calls lies, as [{liar, card}]. On a Medium's relay the liar is whoever the call names:
+## the Medium (the passing-on) or the dead teller. An NPC's defence isn't here: it's no word of the player's.
+static func lie_claims(view: Dictionary, presented: Dictionary) -> Array:
+	var out: Array = []
+	for argument in presented.get("arguments", []):
+		var calls: Dictionary = argument.get("workshop_case", {}).get("reading_challenges", {})
+		for id in calls:
+			if str(calls[id].get("mode", "")) != "lying" or out.any(func(o): return str(o.card.id) == str(id)):
+				continue
+			var card: Dictionary = preload("res://workshop/solver.gd").card_by_id(view, str(id))
+			if card.get("kind", "") != "report" or card.get("testimony_only", false):
+				continue
+			var passing: bool = card.has("relay_source") and str(calls[id].get("attribution", "")) == "transmission"
+			out.append({"liar": str(card.relay_source if passing else card.get("source", "")), "card": card})
+	return out
+
+## Tests and tools: the lie calls with and without the player's word.
+static var lie_words: bool = true
+
+## "X lied" as the player's word: X is evil and what the reading says isn't so (Michael, Dec 27), worth the same small
+## push as "X holds burden B" (_add_holder_word). One word per teller, whatever number of their readings are called
+## lies: each says again that they're evil, so a word for each would count that over and over.
+static func _add_lie_word(prepared: Dictionary, claim: Dictionary, key: String, owners: Dictionary, added: Array, now: Dictionary) -> void:
+	var view: Dictionary = prepared.view
+	if claim.liar == str(prepared.listener.get("id", "")) or not view.people.any(func(p): return p.id == claim.liar):
+		return   # a listener knows whether it lied
+	var id: String = lie_word_id(claim.liar)
+	if not owners.has(id):
+		owners[id] = []
+	if ("case:" + key) not in owners[id]:
+		owners[id].append("case:" + key)
+	if id in added:
+		for c in view.cards:
+			if c.id == id and not c.lies.any(func(r): return r.id == claim.card.id):
+				c.lies.append(claim.card.duplicate(true))
+				c.lies.sort_custom(func(a, b): return str(a.id) < str(b.id))
+				c.data.lies = c.lies.map(func(r): return r.id)
+		return
+	added.append(id)
+	var at: Dictionary = now if not now.is_empty() else {"day": int(view.get("day", 0)), "phase": "morning"}
+	view.cards = view.cards + [{"id": id, "fact_id": id, "kind": "report", "role": "rumormonger", "source": "player",
+		"testimony_only": true, "player_word": true, "night": -1, "observed_at": at.duplicate(true), "reported_at": at.duplicate(true),
+		"data": {"pair": [claim.liar], "lies": [claim.card.id]}, "lies": [claim.card.duplicate(true)], "liar": claim.liar,
+		"text": "The Demonologist says %s lied." % _name(view, claim.liar)}]
+	# `believes_lies`: the grade's "if the town believes X lied" (WorkshopCanvas.if_believed), the word as good as proof.
+	var believed: bool = bool(prepared.listener.get("believes_lies", false))
+	prepared.listener.reading_reliability[id] = 1.0 if believed else BurdenCase.reliability_for(BurdenCase.push_odds(float(prepared.listener.get("player_credibility", 0.5))))
+	if id not in prepared.case.cards:
+		prepared.case.cards = prepared.case.cards + [id]
 
 static func holder_word_id(target: String, mod: String) -> String:
 	return "word:holds:%s:%s" % [target, mod]

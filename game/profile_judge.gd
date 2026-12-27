@@ -45,6 +45,7 @@ const AVERAGE = {"credibility": 0.5, "npc_trust": 0.5, "confidence": 0.5, "insig
 ##     as well as the case), keeping the public claims about the people it names; how strong
 ##     the case is to a listener who hears its cards as it would (the Test juror's badge;
 ##     Quill, Nov 19). `after` is the same either way.
+## `profile.believes_lies`: a listener who takes the player's lie calls as settled (WorkshopCanvas.if_believed).
 ## `profile.hearing_only`: just what the listener would hold with the case, not what they'd conclude: {"ready", "issues",
 ## "plan_after", "doubt_after"}, the same as in the full answer, for a caller that asks its own question of them (card_picks.gd).
 static func judge(g, value: Dictionary, profile: Dictionary = {}) -> Dictionary:
@@ -236,7 +237,7 @@ static func _listener(g, p: Dictionary, day: int) -> Dictionary:
 		"confidence": float(p.confidence), "insight": float(p.insight), "reasoning_mode": "full",
 		"confidence_mode": "scale", "theories": {}, "source_doubt": {}, "known_claims": {},
 		"own_outings": {}, "role_beliefs": {}, "disowned_reports": [],
-		"connections": {"day": day, "core": {}, "nominations": []}}
+		"connections": {"day": day, "core": {}, "nominations": []}}.merged({"believes_lies": true} if p.get("believes_lies", false) else {})
 
 
 ## What everyone heard in public, from its teller: each card the case cites that is already

@@ -336,6 +336,8 @@ static func _prepare_impl(current: Dictionary, presentations: Dictionary, ledger
 		var player_weight: float = clampf(rel_base + rel_slope * player_cred, rel_base, 1.0)
 		prepared.listener.trust = 0.5
 		prepared.listener["player_credibility"] = player_cred
+		if input.listener.get("believes_lies", false):
+			prepared.listener["believes_lies"] = true   # the grade's "if the town believes X lied"
 		prepared.listener["per_card_source_trust"] = true
 		var adapted = {}
 		for card in prepared.view.cards:

@@ -1132,6 +1132,11 @@ static func items(by_id: Dictionary, held: Array, people: Array, row_name: Strin
 		for x in burden_ctx:
 			if x in ids:
 				continue
+			if by_id[x].has("lies"):
+				# "X lied" is about the readings it names: only what's weighed with one of them reads it.
+				if by_id[x].lies.any(func(c): return str(c.id) in ids):
+					got.append(x)
+				continue
 			if not names_memo.has(x):
 				names_memo[x] = _names(by_id, [x], people)
 			var about: Array = [str(by_id[x].get("subject", ""))] if by_id[x].kind == "secret_claim" else names_memo[x]

@@ -1041,7 +1041,8 @@ Right-clicking a string cuts it, and Undo ties it again (Michael, Dec 26).
   clearing premise down. No full-weight figure is kept anywhere. Feedback names a clashing
   card, the card that weakened the case and who it brings in, collateral ("this mostly
   raises suspicion of X"), idle assumptions and where each assumption came from. A challenge
-  is weighed as the listener weighs it, not assumed to hold. An accepted lie call shows as
+  is weighed as the listener weighs it, not assumed to hold. A lie call says the teller is evil and the reading false, on the player's word, for a small push
+  (Michael, Dec 27); beside the grade stands the one the case would have if the town believed it. An accepted lie call shows as
   the town pressing the teller as the liar, not as a change in the subject's odds. The juror
   weighs the public claims of everyone the case names (#159). The cut points are being re-set
   from the case slate (docs/case_slate/).

@@ -215,6 +215,9 @@ static func assess(view: Dictionary, value: Dictionary, listener: Dictionary, ca
 	var selected: Dictionary = value.get("reading_challenges", {})
 	if selected.is_empty():
 		return {"reports": {}, "sources": {}, "results": []}
+	# The player's word that a reading is a lie (SharedLedger._add_lie_word) counts by itself. It's no ground for the
+	# call it repeats: read here, a call with nothing behind it would prove itself.
+	cards = cards.filter(func(c): return not c.has("lies"))
 	var input = [view.people, view.get("timeline", {}), view.get("live_activity", false), view.get("world_options", {}), view.evil_count, selected, cards, listener.knowledge, listener.suspicion, listener.npc_trust, listener.trust,
 		listener.get("reading_reliability", {}), view.get("script_minions", []), value.get("reasons", {}), listener.get("player_credibility", -1.0), player_judgement, preload("res://workshop/live_activity.gd").summon_reach(view), value.get("cards", [])]
 	var key = hash(input)
