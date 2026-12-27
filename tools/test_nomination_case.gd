@@ -9,6 +9,7 @@ extends SceneTree
 const C = preload("res://sim/content.gd")
 const Game = preload("res://game/game.gd")
 const GameMeeting = preload("res://game/game_meeting.gd")
+const FixtureSeeds = preload("res://tools/fixture_seeds.gd")
 const MainActions = preload("res://ui/main_actions.gd")
 const WorkshopCanvas = preload("res://game/workshop_canvas.gd")
 const CanvasModel = preload("res://workshop/canvas_model.gd")
@@ -164,16 +165,26 @@ func _test_case_after_proceed() -> void:
 	var scene = load("res://ui/main.tscn").instantiate()
 	scene.show_script_at_start = false
 	root.add_child(scene)
-	scene.seed_box.value = 692
 	scene._new_case()
 	scene.roles_win.hide()
 	await process_frame
-	var g = scene.g
-	g.stream_meeting = false
-	g.w.day = 2
-	g.w.phase = C.EVENING
-	GameMeeting._start_meeting(g)
-	var t = _pressable(g)[0]
+	# Setup only: a day 2 meeting with someone who can be pressed, and two cards for a case.
+	var found: Dictionary = FixtureSeeds.search_deal(func(d):
+		if d.state == "approach":
+			d.command("decline")
+		d.w.day = 2
+		d.w.phase = C.EVENING
+		d.stream_meeting = false
+		GameMeeting._start_meeting(d)
+		return {"on": _pressable(d)[0]} if d.state == "meeting" and not _pressable(d).is_empty() and _evidence_cards(d, 2).size() == 2 else {}, 7, 1, 40)
+	_check(not found.is_empty(), "(fixture) a meeting with someone to press and cards for a case")
+	if found.is_empty():
+		scene.queue_free()
+		return
+	var g = found.g
+	var t = found.on
+	scene.g = g
+	scene.meeting_view.set_game(g)
 	g.command("nominate %s raw" % t.name.to_lower())
 	g.command("press night 0")
 	_check(g.state == "nomination" and not g.w.meeting.pending.get("proceeded", false), "a press doesn't proceed by itself")
