@@ -74,7 +74,35 @@ static func demon_evidence(w, board: Array) -> Dictionary:
 					on_board.append(c["n"])
 			elif c.get("block", "") == w.loc_block(dn.history.get(w.time_key(c.get("day", -1), 2), "home:" + dn.home_block)):
 				on_board.append(c["n"])
-	var reachable: Array = []
+	return {"on_board": on_board, "reachable": _held(w).map(func(x): return x.line)}
+
+
+## Of the true evidence against the Demon, what no card the player ever had says, by any route: `reachable` above lists what the town
+## held whether or not they'd told it (Codex on #1533).
+static func demon_evidence_unheard(w, board: Array) -> Array:
+	return _held(w).filter(func(x): return not board.any(func(c): return _says(c, x))).map(func(x): return x.line)
+
+
+## Whether board card `c` gives the evidence `x` (_held): the same reading, or the Demon seen in the same place on the same night. A
+## Medium's message gives what it passes on.
+static func _says(c: Dictionary, x: Dictionary) -> bool:
+	var item: Dictionary = c.get("data", {}).get("item", {}) if c.get("role", "") == "medium" else {}
+	if x.has("entry"):
+		var told: Dictionary = item.get("entry", {}) if not item.is_empty() else c
+		return c.get("kind", "") == "info" and told.get("role", "") == x.entry.get("role", "") and int(told.get("day", -9)) == int(x.entry.get("day", -1)) and told.get("data", {}) == x.entry.get("data", {})
+	if x.has("saw"):
+		var at: Array = [int(x.saw.get("day", -1)), str(x.saw.get("block", ""))]
+		if item.get("type", "") == "sighting":
+			return str(item.get("who", "")) == str(x.saw.get("who", "")) and [int(item.get("night", -9)), str(item.get("block", ""))] == at
+		return c.get("kind", "") in ["sighting", "vigil"] and int(c.get("phase", -1)) == 3 and str(x.saw.get("who", "")) in c.get("subject", []) and [int(c.get("day", -9)), str(c.get("block", ""))] == at
+	return false
+
+
+## The true evidence against the Demon that the town still held, or lay unsearched: [{"line", "entry" (a reading) or "saw" (a sighting)}].
+static func _held(w) -> Array:
+	var d: String = w.demon_id
+	var dn = w.by_id[d]
+	var out: Array = []
 	# Whole for the rest of the case: a Delusional Medium never reads true, but poison lasts a night,
 	# and the Medium visits the hearths again once it wears off (Seneschal's review of #897).
 	var medium_whole: bool = w.npcs.any(func(m): return m.alive and m.role == "medium" and not m.is_evil() and m.secret_mod != "delusional")
@@ -89,17 +117,17 @@ static func demon_evidence(w, board: Array) -> Dictionary:
 			if gone and not _passed_on(w, n.id, func(h): return h.get("kind", "") == "reading" and h.get("entry", {}) == e):
 				continue
 			if _points_at(w, "info", e.get("role", ""), e.get("data", {}), [], -1, d):
-				reachable.append("%s's %s reading (night %d)" % [n.name, e.get("role", ""), e.get("day", -1)])
+				out.append({"line": "%s's %s reading (night %d)" % [n.name, e.get("role", ""), e.get("day", -1)], "entry": e})
 		for b in n.beliefs:
 			if b.get("kind", "") == "saw" and b.get("who", "") == d and b.get("phase", -1) == 3:
 				if gone and not _passed_on(w, n.id, func(h): return h.get("kind", "") == "sighting" and h.get("about", "") == d and int(h.get("day", -1)) == int(b.get("day", -1))):
 					continue
-				reachable.append("%s saw %s out on night %d" % [n.name, dn.name, b.get("day", -1)])
+				out.append({"line": "%s saw %s out on night %d" % [n.name, dn.name, b.get("day", -1)], "saw": b})
 	for sid in w.scenes:
 		var sc: Dictionary = w.scenes[sid]
 		if not sc["searched"] and sc["trace_true"]:
-			reachable.append("the unsearched trace at %s" % sc["name"])
-	return {"on_board": on_board, "reachable": reachable}
+			out.append({"line": "the unsearched trace at %s" % sc["name"]})
+	return out
 
 ## Does a living good townsperson hold, as hearsay, something `source` told them (pred)?
 static func _passed_on(w, source: String, pred: Callable) -> bool:

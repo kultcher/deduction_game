@@ -5,6 +5,7 @@
 extends SceneTree
 const Frozen = preload("res://tools/fixtures/frozen_town.gd")
 const WhyLost = preload("res://game/why_lost.gd")
+const CaseMetrics = preload("res://game/case_metrics.gd")
 const DailyGuess = preload("res://ui/daily_guess.gd")
 const Live = preload("res://game/workshop_canvas.gd")
 const Bridge = preload("res://game/workshop_bridge.gd")
@@ -40,6 +41,7 @@ func _run() -> void:
 	_knew()
 	_false_cards()
 	_misled()
+	_never_heard()
 	print("%d checks, %d failed" % [checks, fails])
 	quit(1 if fails > 0 else 0)
 
@@ -124,6 +126,25 @@ func _false_cards() -> void:
 	said.data.item.lie = false
 	relay.id = Evidence.normalize_card(Bridge._reading("agnes", said)).id
 	check(WhyLost.falsehood(w, relay) == "", "and a true one from a lying Medium isn't")
+
+## "Nothing singled anyone out" lists what the player never had, not what they did (Codex on #1533). As if Agnes and Jory had been the Demon.
+func _never_heard() -> void:
+	var early = _town("day2")
+	early.w.demon_id = "agnes"
+	var kirans := "%s's archivist reading (night 0)" % early.w.by_id.kiran.name
+	check(CaseMetrics.demon_evidence_unheard(early.w, early.board) == [kirans] and _result(early).missing == [kirans], "a reading Kiran hadn't told by Day 2 is listed")
+	var late = _town("day3")
+	late.w.demon_id = "agnes"
+	check(kirans in CaseMetrics.demon_evidence(late.w, late.board).reachable and CaseMetrics.demon_evidence_unheard(late.w, late.board).is_empty(), "told on Day 3, it isn't")
+	late.w.demon_id = "jory"
+	var eddas := "%s saw %s out on night 2" % [late.w.by_id.edda.name, late.w.by_id.jory.name]
+	check(CaseMetrics.demon_evidence_unheard(late.w, late.board) == [eddas], "of three sightings of Jory, only the one never told is")
+	# Injected: the same two, passed on by a Medium, since this town had none.
+	early.board.append({"n": early.board.size() + 1, "kind": "info", "role": "medium", "source": "lian", "data": {"item": {"type": "reading", "entry": early.w.by_id.kiran.info_log[0]}}})
+	check(CaseMetrics.demon_evidence_unheard(early.w, early.board).is_empty(), "a reading a Medium passed on counts as heard")
+	late.board.append({"n": late.board.size() + 1, "kind": "info", "role": "medium", "source": "lian", "data": {"item": {"type": "sighting", "who": "jory", "block": "docks", "night": 2}}})
+	check(CaseMetrics.demon_evidence_unheard(late.w, late.board).is_empty(), "and so does a sighting")
+
 
 ## The end of the working, from injected weights: which card is blamed, and when none is.
 func _misled() -> void:

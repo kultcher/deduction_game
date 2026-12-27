@@ -16,6 +16,7 @@
 extends RefCounted
 const Tuning = preload("res://sim/tuning.gd")
 const C = preload("res://sim/content.gd")
+const CaseMetrics = preload("res://game/case_metrics.gd")
 const Picks = preload("res://game/card_picks.gd")
 const Live = preload("res://game/workshop_canvas.gd")
 const Evidence = preload("res://workshop/live_evidence.gd")
@@ -38,8 +39,8 @@ const CAVEAT := "This is only an estimate. Showing the town these cards might no
 
 
 ## A job to step. Its `result` is {} for a win, or when the board can't be judged; otherwise plain data, safe to save:
-## {"reason", "who" (an id, "" for knew and unclear), "chance", "line", "cards": [{"id", "text"}], "missing" (for unclear: evidence against
-## the Demon that never reached the board, as the case summary lists it), "caveat"}.
+## {"reason", "who" (an id, "" for knew and unclear), "chance", "line", "cards": [{"id", "text"}], "missing" (for unclear: true evidence
+## against the Demon that no card of theirs says, in the case summary's words), "caveat"}.
 static func start(g) -> Dictionary:
 	var job := {"g": g, "done": false, "result": {}, "todo": []}
 	if not g.w.game_over or g.w.winner == "good":
@@ -129,7 +130,7 @@ static func _finish(job: Dictionary, reason: String, cards: Array = []) -> void:
 		line += MISSED_CARDS
 	job.result = {"reason": reason, "who": who, "chance": snappedf(job.odds[who], 0.01) if who != "" else 0.0, "line": line,
 		"cards": cards.map(func(c): return {"id": str(c.id), "text": str(c.text)}),
-		"missing": job.g.case_summary.get("demon_evidence_reachable", []).slice(0, Tuning.WhyLost.CARDS_SHOWN) if reason == "unclear" else [], "caveat": CAVEAT}
+		"missing": CaseMetrics.demon_evidence_unheard(w, job.g.board).slice(0, Tuning.WhyLost.CARDS_SHOWN) if reason == "unclear" else [], "caveat": CAVEAT}
 	job.done = true
 
 

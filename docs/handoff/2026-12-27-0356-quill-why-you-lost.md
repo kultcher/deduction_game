@@ -43,6 +43,8 @@ answer is the same.
 - Time in this container, with other games running: with seven people typically 1.4 s, at most 17 s; with ten typically 10 s, at most 47 s. No step took more than about 2 s.
 - The games were played before main's safety lies (#1512) merged, which are off by default. The ten where an innocent stood out were played again on the final code, with the same answers.
 
-**Checked:** `test_why_lost` (30 checks; about 30 s, so it's not on the fast list). Card-pick, score and tuning suites pass. Golden is identical to `baseline_f261ae6`.
+**From review (Codex):** when nobody stood out, the list of what was never found is now only what no card of the player's says. The case summary's own list, which it used, also holds what they'd already been told.
+
+**Checked:** `test_why_lost` (35 checks; about 30 s, so it's not on the fast list). Card-pick, score and tuning suites pass. Golden is identical to `baseline_f261ae6`.
 
 **Not checked:** a real lost playtest. The logs of 38229, 58715 and 73956 aren't in the repo, and their builds are older than this judge. The first few real losses should be read against what it says.
