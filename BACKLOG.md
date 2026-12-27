@@ -65,6 +65,7 @@ record is `docs/archive/playtest_triage_2026-11-13.md`.
   2. A lying Medium's account still counts as evidence
   3. A false role counted twice
   4. Are NPCs harder to fool than they should be?
+  5. What tells the town so much by the second evening? *
 
 Tags: **[decided]** = direction agreed, ready to build; **[open]** = path not chosen yet;
 **[watch]** = no change, keep an eye on it; **[tentative]** = proposal for later design or
@@ -475,6 +476,11 @@ From the belief-model doc's open items (`docs/belief_model.md`), as of Nov 16.
   days, especially of people at zero suspicion, and judge whether NPCs are still a bit harder to fool than they should be. Start
   from Lantern's Dec 24 measurement of the zero floor (about 100 ten-person games), including the few replies that agree when
   nothing moved. Not a priority. Owner **Lantern**. `[open]`
+
+- **What tells the town so much by the second evening?** (Michael accepted, Dec 26.) A measurement only, from Lantern's study of the item above
+  (`docs/design/fooling_study.md`). From the second evening, with nobody leading the town, its most suspected person is evil about four times in five. Trace which
+  evidence does it: walks, readings, clashing claims or votes. If one source does most of the work, that's the place for evil to fool people
+  longer. Owner **Lantern**. In progress. `[decided]`
 
 ## Closed
 
