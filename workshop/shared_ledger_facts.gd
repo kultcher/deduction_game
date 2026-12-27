@@ -228,7 +228,8 @@ static func lie_word_id(liar: String) -> String:
 	return "word:lie:%s" % liar
 
 ## The readings a presentation calls lies, as [{liar, card}]. On a Medium's relay the liar is whoever the call names:
-## the Medium (the passing-on) or the dead teller. An NPC's defence isn't here: it's no word of the player's.
+## the Medium (the passing-on) or the dead teller. The card carries when they told it, as `lied_at`: a Medium's lie is
+## told the night of the relay, not of the reading (Codex on #1551). An NPC's defence isn't here: it's no word of the player's.
 static func lie_claims(view: Dictionary, presented: Dictionary) -> Array:
 	var out: Array = []
 	for argument in presented.get("arguments", []):
@@ -240,6 +241,8 @@ static func lie_claims(view: Dictionary, presented: Dictionary) -> Array:
 			if card.get("kind", "") != "report" or card.get("testimony_only", false):
 				continue
 			var passing: bool = card.has("relay_source") and str(calls[id].get("attribution", "")) == "transmission"
+			card = card.duplicate(true)
+			card["lied_at"] = card.get("relay_observed_at", {}) if passing else card.get("observed_at", {})
 			out.append({"liar": str(card.relay_source if passing else card.get("source", "")), "card": card})
 	return out
 
@@ -271,8 +274,8 @@ static func _add_lie_word(prepared: Dictionary, claim: Dictionary, key: String, 
 		"testimony_only": true, "player_word": true, "night": -1, "observed_at": at.duplicate(true), "reported_at": at.duplicate(true),
 		"data": {"pair": [claim.liar], "lies": [claim.card.id]}, "lies": [claim.card.duplicate(true)], "liar": claim.liar,
 		"text": "The Demonologist says %s lied." % _name(view, claim.liar)}]
-	# `believes_lies`: the grade's "if the town believes X lied" (WorkshopCanvas.if_believed), the word as good as proof.
-	var believed: bool = bool(prepared.listener.get("believes_lies", false))
+	# `believes_lies`: whom the listener takes for liars already (WorkshopCanvas.if_believed), the word as good as proof.
+	var believed: bool = claim.liar in prepared.listener.get("believes_lies", [])
 	prepared.listener.reading_reliability[id] = 1.0 if believed else BurdenCase.reliability_for(BurdenCase.push_odds(float(prepared.listener.get("player_credibility", 0.5))))
 	if id not in prepared.case.cards:
 		prepared.case.cards = prepared.case.cards + [id]

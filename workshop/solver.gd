@@ -390,10 +390,9 @@ static func lie_table(view: Dictionary, card: Dictionary) -> PackedByteArray:
 	evil.fill(1)
 	var out: PackedByteArray = evil.duplicate()
 	for reading in card.lies:
-		var at = TimeModel.statement_time(reading) if reading.has("relay_source") else reading.get("observed_at", {})
 		var holds: PackedByteArray = reading_holds_table(view, reading) if lie_shows(reading) else PackedByteArray()
 		for i in range(worlds.size()):
-			if evil[i] != 0 and not TimeModel.evil_at(view, worlds[i], liar, at):
+			if evil[i] != 0 and not TimeModel.evil_at(view, worlds[i], liar, reading.lied_at):
 				evil[i] = 0
 			if evil[i] == 0 or (not holds.is_empty() and holds[i] != 0):
 				out[i] = 0

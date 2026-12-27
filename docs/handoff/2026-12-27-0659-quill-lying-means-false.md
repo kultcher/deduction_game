@@ -9,7 +9,7 @@
 - **One word per teller,** however many of their readings are called lies, and whichever cases say so. The teller isn't told it.
 - **Some gifts' readings could be false in any world** (a Clerk's "one of them is the Medium", a count of walkers, a sighting). There the word says only that the teller is evil. Otherwise calling a Clerk a liar would make both people they named evil.
 - **It's never grounds for its own call.** `ReadingChallenges.assess` leaves it out, as Lantern asked.
-- **The second grade:** `WorkshopCanvas.if_believed`, in `test_juror`'s result. There's none when the case is about the person it calls a liar.
+- **The second grade:** `WorkshopCanvas.if_believed`, in `test_juror`'s result. There's none when the case is about the person it calls a liar. Only this case's calls are believed, not an earlier one's.
 - **The reading still counts in full,** as Michael's Dec 21 rule says. The word is added to it.
 
 **Checks that changed because the rule did:** `test_juror_listener` (two) and `test_connections_cases` (one) said a lie call moves nothing by itself. Each now says what it does, and cites Michael.
@@ -18,4 +18,4 @@
 
 **Found on the way:** while the player edits a case the town has already heard, the grade also counts the version they heard. It's an older fault, and #1547's `stands_for` could fix it. It's mine to do next.
 
-**Checked:** `test_lie_word` (12 checks, new, about 14 s, so on neither CI list) and 24 related suites. Golden is identical to `baseline_f261ae6`.
+**Checked:** `test_lie_word` (15 checks, new, on the fast list) and 24 related suites. Golden is identical to `baseline_f261ae6`.

@@ -325,7 +325,7 @@ static func test_juror(g, value: Dictionary, hear_claims: bool = true) -> Dictio
 	result["ready"] = true
 	result["issues"] = []
 	result["listener"] = {"before": heard.before, "after": heard.after, "chance_before": heard.chance_before, "chance": heard.chance, "presses": heard.presses, "challenges": heard.challenges}
-	var believed: Dictionary = if_believed(g, value)
+	var believed: Dictionary = if_believed(g, value, heard.liars)
 	if not believed.is_empty():
 		result["if_believed"] = believed
 	feedback(prepared.view, judged, ev, result)
@@ -349,15 +349,16 @@ static func test_juror(g, value: Dictionary, hear_claims: bool = true) -> Dictio
 ## (the town as it is, moved a little by the player's word): {"category", "lr", "chance", "tellers": [ids]}, or {} with no
 ## lie call (Michael, Dec 27: "Weak. If the town believes Isobel lied: Strong."). All the calls are believed together. {} too
 ## when the case is about someone it calls a liar: believing that they lied is believing they're evil.
-static func if_believed(g, value: Dictionary) -> Dictionary:
-	if not value.get("reading_challenges", {}).values().any(func(c): return str(c.get("mode", "")) == "lying"):
+## `liars`: whom this case calls one (listener_reading). An earlier case's calls stay as the town takes them.
+static func if_believed(g, value: Dictionary, liars: Array) -> Dictionary:
+	if liars.is_empty() or str(value.get("conclusion", {}).get("target", "")) in liars:
 		return {}
-	var heard: Dictionary = listener_reading(g, value, "without_cards", true)
-	if not heard.ready or heard.liars.is_empty() or str(value.get("conclusion", {}).get("target", "")) in heard.liars:
+	var heard: Dictionary = listener_reading(g, value, "without_cards", {"believes_lies": liars})
+	if not heard.ready:
 		return {}
 	var type: String = str(value.get("conclusion", {}).get("type", ""))
 	return {"category": preload("res://workshop/case_eval.gd").category(heard.lr, top_tier_chance(type, float(heard.chance))),
-		"lr": heard.lr, "chance": heard.chance, "tellers": heard.liars}
+		"lr": heard.lr, "chance": heard.chance, "tellers": liars}
 
 ## The judge's own reading of how the case's cards fit together (CaseEval over the juror's
 ## case, every card at full weight): {ready, issues, lr, category}. Never shown to the player
@@ -488,13 +489,14 @@ static func _counted_plan(plan: Dictionary, counted: Array) -> Dictionary:
 ## How an average listener takes `value`: {ready, issues, before, after (the subject's
 ## chance of being evil), chance_before, chance (the premise's chance, its side of that),
 ## lr (the odds ratio of chance over chance_before)}.
+## `more`: more of ProfileJudge's profile. `liars`: whom the case calls one.
 ## `baseline`: "without_cards", the badge's; or "marginal", from what the town has heard already
 ## (partly_known_note).
-static func listener_reading(g, value: Dictionary, baseline: String = "without_cards", believes_lies: bool = false) -> Dictionary:
+static func listener_reading(g, value: Dictionary, baseline: String = "without_cards", more: Dictionary = {}) -> Dictionary:
 	var Connections = preload("res://workshop/connections.gd")
 	# The case against a town that hasn't heard its cards (Lantern's "without_cards"): how strong
 	# the case is as heard, not what presenting it adds (that's the town note's question).
-	var pj: Dictionary = Connections.judge_for_profile(g, value, {"baseline": baseline, "believes_lies": believes_lies})
+	var pj: Dictionary = Connections.judge_for_profile(g, value, {"baseline": baseline}.merged(more))
 	if not pj.get("ready", false):
 		return {"ready": false, "issues": pj.get("issues", ["This case can't be weighed as the town would hear it."])}
 	var conclusion: Dictionary = value.get("conclusion", {})
@@ -580,8 +582,11 @@ static func listener_reading(g, value: Dictionary, baseline: String = "without_c
 			var clash: bool = float(f.get("accuracy_agreement", 0.0)) > 0.0 or str(f.get("note", "")).begins_with("The report conflicts")
 			kind = "draw" if clash else "unestablished"
 		outcomes.append({"reading": str(rid), "teller": teller, "kind": kind, "witnesses": witnesses})
-	# Whom this listener heard called a liar: the player's word on each (SharedLedger._add_lie_word).
-	var liars: Array = pj.plan_after.prepared.view.cards.filter(func(c): return c.has("lies")).map(func(c): return str(c.liar))
+	# Whom this case calls a liar, not those an earlier one did (Codex on #1551).
+	var liars: Array = []
+	for claim in preload("res://workshop/shared_ledger_facts.gd").lie_claims(pj.plan_after.prepared.view, {"arguments": [{"workshop_case": value}]}):
+		if claim.liar not in liars:
+			liars.append(claim.liar)
 	return {"ready": true, "issues": [], "target": target, "before": before, "after": after,
 		"chance_before": chance_before, "chance": chance, "lr": lr, "presses": presses, "challenges": outcomes, "liars": liars,
 		"posterior_before": pj.get("posterior_before", {}), "posterior_after": pj.get("posterior_after", {}), "prior": pj.get("prior", {})}

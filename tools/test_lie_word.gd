@@ -34,7 +34,7 @@ func _calling(g, n: int, readings: Array) -> Dictionary:
 	return v
 
 func _plan(g, value: Dictionary, profile: Dictionary = {}) -> Dictionary:
-	return Conn.judge_for_profile(g, value, profile).plan_after.prepared
+	return Conn.judge_for_profile(g, value, profile.merged({"hearing_only": true})).plan_after.prepared
 
 func _words(prepared: Dictionary) -> Array:
 	return prepared.view.cards.filter(func(c): return c.has("lies"))
@@ -81,6 +81,20 @@ func _run() -> void:
 	for i in range(worlds.size()):
 		just_evil = just_evil and (clerk_table[i] == 1) == TimeModel.evil_at(clerk_view, worlds[i], "fenwick", clerk.lies[0].observed_at)
 	check(just_evil, "a Clerk's lie doesn't make the two they named evil")
+
+	# An earlier case the town has heard (#79) calls Isobel a liar too: a new case has only its own calls believed.
+	g.board[78].workshop_case = _calling(g, 79, [75])
+	for argument in g.board[78].workshop_case.get("arguments", []):
+		argument.case.reading_challenges[_id(g, 75)] = {"mode": "lying", "supports": []}
+	var heard: Dictionary = Live.listener_reading(g, _calling(g, 174, [115]))
+	check(heard.liars == ["odette"], "whom an earlier case called a liar isn't among this one's (%s)" % str(heard.liars))
+
+	# A Medium's lie is told the night of the relay, not of the reading. The relay is made here: this town had no Medium.
+	var passed: Dictionary = reading.duplicate(true).merged({"id": "relayed", "relay_source": "nisha", "relay_observed_at": {"day": 3, "phase": "night"}}, true)
+	var said := func(side: String) -> Dictionary:
+		return Facts.lie_claims({"cards": [passed]}, {"arguments": [{"workshop_case": {"reading_challenges": {"relayed": {"mode": "lying", "attribution": side}}}}]})[0]
+	check(said.call("transmission").liar == "nisha" and said.call("transmission").card.lied_at.day == 3, "a lie in the passing-on is the Medium's, that night")
+	check(said.call("original").liar == "isolde" and said.call("original").card.lied_at == reading.observed_at, "a lie in the reading is its teller's, when they had it")
 
 	# 84166 #118, "Edda is good": two of Odette's Confessor readings (#67, #108).
 	var h = Frozen.thaw(Frozen.load_file("res://tests/fixtures/playtest_84166_day4.town")).g
