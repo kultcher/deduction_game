@@ -423,6 +423,7 @@ const LINES = {
 	"back_sighting_against": "{witness} had {target} out on {night}. I believe it, dull as it is to agree.",
 	"back_contradiction_against": "{target}'s story doesn't add up. It's been explained already, so I shan't bother.",
 	"back_reading_for": "I believe {reader}'s reading. It's rather in {target}'s favor, if anyone was listening.",
+	"back_pair_for": "I believe {reader}'s reading. It may be rather in {target}'s favor, if anyone was listening.",
 	"back_home_for": "{witness} had {target} at home on {night}. I believe it. Staying in is hardly a crime.",
 	"confront_deny": ["No. Whatever {reader} says about {night}, it simply isn't so."],
 	"confront_deny_plain": ["That reading is wrong. I'm not evil, however disappointing that may be."],   # Michael, Dec 12

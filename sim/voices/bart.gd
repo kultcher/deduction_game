@@ -423,6 +423,7 @@ const LINES = {
 	"back_sighting_against": "{witness} saw {target} out on {night}. I believe it.",
 	"back_contradiction_against": "{target}'s story doesn't add up. We all heard.",
 	"back_reading_for": "I believe {reader}'s reading. Good for {target}.",
+	"back_pair_for": "I believe {reader}'s reading. Might be good for {target}.",
 	"back_home_for": "{witness} saw {target} stay in on {night}. I believe it.",
 	"confront_deny": ["No. Not so."],
 	"confront_deny_plain": ["Wrong. I'm not evil."],   # Michael, Dec 12

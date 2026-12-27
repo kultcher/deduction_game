@@ -425,6 +425,7 @@ const LINES = {
 	"back_sighting_against": "I believe {witness}. {target} was out on {night}, and it worries me.",
 	"back_contradiction_against": "I'm sorry, {target}. What you've told us doesn't fit, and we've all heard why.",
 	"back_reading_for": "Please, remember {reader}'s reading. I believe it, and it speaks for {target}.",
+	"back_pair_for": "Please, remember {reader}'s reading. I believe it, and it may speak for {target}.",
 	"back_home_for": "I believe {witness}. {target} was safe at home on {night}. Please don't forget that.",
 	"confront_deny": ["No. Please. Whatever {reader} says about {night}, it isn't true."],
 	"confront_deny_plain": ["That reading isn't right. I'm not evil, I promise."],   # Michael, Dec 12

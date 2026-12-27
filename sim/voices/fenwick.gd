@@ -444,6 +444,7 @@ const LINES = {
 	"back_sighting_against": "{witness} told us {target} was abroad on {night}, friends, and I believe the tale!",
 	"back_contradiction_against": "There's a hole in the plot of {target}'s tale, friends, and it's already been pointed out!",
 	"back_reading_for": "Remember {reader}'s reading, friends! I believe it, and it flatters {target}.",
+	"back_pair_for": "Remember {reader}'s reading, friends! I believe it, and it may well flatter {target}.",
 	"back_home_for": "By {witness}'s account, {target} never made an entrance on {night}! I believe it, friends.",
 	"confront_deny": ["No, my friend. Whatever {reader} says about {night}, it never happened."],
 	"confront_deny_to_town": ["No, my friends. Whatever {reader} says about {night}, there's no truth in it."],   # Michael, Dec 23

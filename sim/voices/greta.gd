@@ -427,6 +427,7 @@ const LINES = {
 	"back_sighting_against": "{witness} told you {target} was out on {night}. I believe it. Were none of you listening?",
 	"back_contradiction_against": "{target}'s story falls apart. You've all been told why, so stop pretending it doesn't.",
 	"back_reading_for": "Have you all forgotten {reader}'s reading? I haven't. It's in {target}'s favor.",
+	"back_pair_for": "Have you all forgotten {reader}'s reading? I haven't. It may be in {target}'s favor.",
 	"back_home_for": "{witness} already told you {target} stayed in on {night}. I believe it. You might try it.",
 	"confront_deny": ["No. And I'd ask why {reader} says so."],
 	"confront_deny_plain": ["That reading's wrong. I'm not evil. Ask who'd want you to think so."],   # Michael, Dec 12
