@@ -557,6 +557,9 @@ Exceptions, because they compile into another mechanism:
   grounds takes the teller's other statements in the case as its grounds (Michael, Dec 21). A
   Lamplighter count clashes with them when they rule out its honest branch (the movement model's
   own test).
+  On the canvas, a reading and its challenge go into a case together: a reading strung to its challenge is
+  filed challenged whichever of the two is linked on, and a challenge brings the reading printed on it. A
+  challenge with no strings at all isn't in the case (playtest 54667).
 
 Answers are carried across case revisions for the player's convenience. That carry-over is
 not NPC memory of the answer as a fact.
@@ -843,6 +846,10 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
 
 ## Change log
 
+- **2026-12-27 (a challenge left out of its case; playtest 54667):** With a challenge's string to the
+  premise cut and the reading linked there instead, the board still showed the reading strung to its
+  challenge, and the case filed it as plain support. → The two go into a case together (section 3). How a
+  challenge is weighed is unchanged. Verified with `test_challenge_strings`. Golden doesn't move.
 - **2026-12-27 (evil keeps the vote it announces; Michael, Dec 27; #1536):** An evil listener who turned a case down remembered it as speaking up for the accused, even when it had said "I'd hang them anyway", which was
   its good self's vote and not its own. It then voted no. → It says how it will vote only where it means to, remembers a yes it announced, and casts it. `test_evil_keeps_word`.
 - **2026-12-27 (a Medium who learned nothing new):** Once someone had been told "I learned nothing they hadn't already told us", a case that also cited that card was refused whole, and so was the
