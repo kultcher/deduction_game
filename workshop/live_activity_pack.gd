@@ -490,7 +490,11 @@ static func _pack_activity_cards(ids: Array, homes: PackedInt32Array, cards: Arr
 			# The rate a holder of the Unrequited keeps, in billionths (LiveActivityKernel.UnrequitedLikelihood).
 			card_ints[off + 19] = roundi(float(card.get("out_rate", GOOD_OWN_ALIBI_OUT)) * 1e9)
 		else:
-			card_doubles[out_i * 2 + 1] = clampf(float(card.get("report_error", nw_err)), nw_err, 0.45)
+			# The kernel never reads report_error for Sexton or Gravedigger (it reads it for Night Watch,
+			# Wakeman, Monitor); keeping nw_err here lets listeners who doubt a bell or Gravedigger reading
+			# differently share cached walks (Lantern).
+			var is_maniac_err_role: bool = str(card.get("kind", "")) == "report" and str(card.get("role", "")) in ["sexton", "gravedigger"]
+			card_doubles[out_i * 2 + 1] = nw_err if is_maniac_err_role else clampf(float(card.get("report_error", nw_err)), nw_err, 0.45)
 		# A Changeling on the script (FlagMayBeFace): this glimpse may be its stolen face, and a
 		# Night Watch list may name a face. Off the script, nothing here changes.
 		var named: Array = []

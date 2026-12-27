@@ -1,7 +1,7 @@
 # Choosing a case: the Script Select screen (design note)
 
-**Status:** decided and cleared to build (Michael, Dec 26, 2026, through Seneschal). It comes before the new map. Not built yet. Herald leads, with Limner (the
-cards) and Quill (building scripts). Written by Claude-Vicar.
+**Status:** decided by Michael and built (both Dec 26, 2026): the script building (#1506), the new script (#1510) and the screen (#1513). Two choices are
+greyed out for now: experimental Burdens and the Demon count. By Herald, with Limner (the cards) and Quill (building scripts). Written by Claude-Vicar.
 
 ## What was decided
 
@@ -9,7 +9,7 @@ cards) and Quill (building scripts). Written by Claude-Vicar.
 
 | Card | What it is |
 |---|---|
-| A new script | Marked as coming "shortly". It has no name yet. |
+| Lesser Evils | Michael's smaller script for a player's first cases, for seven people only (#1510). It had no name when the screen was decided. |
 | The Usual Sinners | The default script |
 | Dynamic | A script built at random for the case |
 | Custom | The player's own scripts. "Load from File" moves in here. |
@@ -24,18 +24,20 @@ cards) and Quill (building scripts). Written by Claude-Vicar.
 
 | Kind | Roles |
 |---|---|
-| Townsfolk | [Confessor](../roles/confessor.md), [Augur](../roles/augur.md), [Gainsayer](../roles/gainsayer.md), [Coroner](../roles/coroner.md) (not built yet) |
+| Townsfolk | [Confessor](../roles/confessor.md), [Augur](../roles/augur.md), [Gainsayer](../roles/gainsayer.md), Wakeman, Diviner, [Coroner](../roles/coroner.md) (not built yet) |
 | Minions | Maniac |
 | Demons | Breathstealer, Vindictus, Hexer |
 
-## What that changes from today
+## What that changed
 
-*Read from the code on Dec 26.*
-- **The Confessor and the Augur count as ready today,** so an ordinary Dynamic script can include them. Once this is built, they only turn up there if the player allows
-  experimental Townsfolk.
-- **The Gainsayer, Maniac, Breathstealer, Vindictus and Hexer are already experimental.** Today they only reach a game through a custom script. The new boxes let Dynamic use
-  them too.
+*Built in #1506 and #1513 (Dec 26).*
+- **The Confessor and the Augur are experimental now.** An ordinary Dynamic script no longer has them, only one that allows experimental Townsfolk.
+- **The other experimental roles** used to reach a game only through a custom script. The new boxes let Dynamic use them too.
+- **A tick lets a role be drawn, at the same odds as any other.** It doesn't promise one. With Demons ticked, the script has one of the four kinds, drawn evenly.
+- **A gift never shares a Dynamic script with its rework:** the Night Watch with the Wakeman, or the Dowser with the Diviner (Seneschal, Dec 26). Custom scripts can have both.
+- **With Townsfolk unticked, the Seer is on every Dynamic script,** as the only ready gift that points at the Demon. That's with Michael.
 
-## To settle
+## Settled
 
-**The Diviner and the Wakeman** are marked experimental in the code, but aren't in the list above. Do they join it, or stay out of Dynamic? Seneschal has the question.
+**The Diviner and the Wakeman** join the list (Michael, Dec 26): "Plan is to test Wakeman and Diviner before release, so we can finalize a decision there. We can mark them
+experimental for now just in case."

@@ -126,6 +126,15 @@ func _check_record() -> void:
 	check(r.enemy.id == "edda" and r.enemy.games == 5, "Worst Enemy, a person, over at least three games (%s)" % str(r.enemy))
 	check(Record.best(cases.slice(0, 2), false, false).is_empty(), "nobody qualifies on fewer than three games")
 	check(r.scripts.map(func(s): return [s.name, s.won, s.lost]) == [[ScriptDef.DEFAULT_NAME, 3, 1], ["Dynamic", 0, 1]], "a line for each script, Dynamic ones together")
+	# Cases from before Dec 26 keep the names they were played with; the totals say today's (Bailiff on #1502).
+	var older: Array = [0, 1, 2].map(func(i): return facts(700 + i, false, 3, [["isolde", "seer", "k2", 1], ["dorian", "demon", "", 8]]).merged({"id": "old-%d" % i, "played_at": i}))
+	for c in older:
+		c.people[0].name = "Isolde"
+		c.people[1].name = "Dorian"
+	var sums: Dictionary = Record.build(older)
+	check(sums.unluckiest.name == "Isobel" and sums.liar.name == "Desmond", "the totals use today's names (%s, %s)" % [sums.unluckiest.name, sums.liar.name])
+	check(Record.best(older, true, false).get("name", "") == "Desmond", "and so does the Worst Enemy")
+	check(older[0].people[0].name == "Isolde", "while the case itself keeps its own")
 	var none: Dictionary = Record.build([])
 	check(none.cases == 0 and none.rate == 0 and none.ally.is_empty() and none.fastest.is_empty(), "an empty archive has an empty record")
 	check(Screen.date_of(START, START) == Screen.date_of(START, START + DAY) and Screen.date_of(START, START + 400 * DAY).contains(", 20"), "the year shows once it isn't this one")

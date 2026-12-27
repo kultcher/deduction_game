@@ -1150,9 +1150,12 @@ static func intel_threat(m, id: String) -> float:
 ## (Michael, Dec 23: "any of the info known in the public section should apply the same whether heard privately or
 ## publicly, but anything told privately shouldn't have any special treatment"). `m` null: the public claim alone.
 static func known_role(m, n) -> String:
-	if n.claim_public:
+	# Where someone has told evil one gift in private and claims another before the town, it goes by the private one (Michael, Dec 24): only a
+	# good person's lie to stay safe can differ.
+	var lying: bool = load("res://sim/safety_lie.gd").standing(n) != ""
+	if n.claim_public and not lying:
 		return str(n.claimed_role)
-	var role: String = ""
+	var role: String = str(n.claimed_role) if lying else ""
 	var day: int = -2
 	if m != null:
 		for k in m.intel:
@@ -1459,7 +1462,8 @@ static func public_hostility(w, n) -> float:
 static func said_side(w, n, target: String) -> String:
 	return str(w.meeting.get("evil_side", {}).get(n.id, {}).get(target, "")) if n.is_evil() else ""
 
-static func note_said(w, n, target: String, side: String) -> void:
+## `vote`: "yes" when it said aloud that it would vote to hang them, kept until it says anything else of them.
+static func note_said(w, n, target: String, side: String, vote: String = "") -> void:
 	if not n.is_evil() or side == "" or target in ["", n.id] or not w.meeting.has("nominated"):
 		return
 	if not w.meeting.has("evil_side"):
@@ -1467,6 +1471,14 @@ static func note_said(w, n, target: String, side: String) -> void:
 	if not w.meeting["evil_side"].has(n.id):
 		w.meeting["evil_side"][n.id] = {}
 	w.meeting["evil_side"][n.id][target] = side
+	if vote == "yes":
+		w.meeting.get_or_add("evil_vote", {})[n.id + "|" + target] = vote
+	elif w.meeting.has("evil_vote"):
+		w.meeting["evil_vote"].erase(n.id + "|" + target)
+
+## Whether the last thing evil soul `n` said of `target` at this meeting was that it would vote to hang them.
+static func said_yes(w, n, target: String) -> bool:
+	return n.is_evil() and str(w.meeting.get("evil_vote", {}).get(n.id + "|" + target, "")) == "yes"
 
 ## Its Demon is on the block, and no Scion would take its place: saving it outranks what was said.
 static func demon_needs_rescue(w) -> bool:

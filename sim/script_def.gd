@@ -21,6 +21,14 @@ const DEFAULT_TOWN = ["archivist", "clerk", "dowser", "gravedigger", "lamplighte
 ## Burdens (Michael, Nov 20-22; docs/design/burdens.md): Delusional (hidden), Marked,
 ## Unrequited and Ill-Omened (known); the Lovers and Sleepwalker 1.0 are retired.
 const DEFAULT_SECRETS = ["delusional", "marked", "unrequited", "ill_omened"]
+## The script for a player's first cases after the tutorial, for seven people only (Michael, Dec 26; the name is his too).
+## With two Minions, the Poisoner is in about half its games, and that's meant: "Learning to play around Poison is pretty core to
+## understanding the game, so it's worth teaching early" (Michael, Dec 26).
+const STARTER_NAME = "Lesser Evils"
+const STARTER_TOWN = ["archivist", "clerk", "gravedigger", "lamplighter", "magistrate", "nightwatch", "rumormonger", "seer", "surveyor", "warden"]
+const STARTER_MINIONS = ["poisoner", "revenant"]
+const STARTER_SECRETS = ["marked", "ill_omened"]
+const STARTER_SIZES = [7]
 ## Burdens whose holder doesn't know they carry it. At most one per script.
 const HIDDEN_SECRETS = ["delusional"]
 const USER_DIR = "user://scripts"
@@ -119,6 +127,11 @@ var forced: Array = []
 ## Herald), so one bluff can be tested. They're kept out of the town's draw; the Demon bluffs
 ## the first. Each must be a town role on the script and not also forced into play.
 var forced_bluffs: Array = []
+## Dynamic scripts: which sides experimental roles were allowed on ("town", "minions", "demons"; Michael, Dec 26). Kept because the case
+## number alone no longer says which script it builds. It changes nothing about how the script is dealt.
+var experimental: Array = []
+## The town sizes the script is for, or [] for any.
+var town_sizes: Array = []
 
 
 ## Today's script: the whole ready roster, in the order the deal has always used.
@@ -132,6 +145,17 @@ static func default_script():
 	return s
 
 
+static func starter_script():
+	var s = new()
+	s.name = STARTER_NAME
+	s.town = STARTER_TOWN.duplicate()
+	s.minions = STARTER_MINIONS.duplicate()
+	s.demons = ["demon"]
+	s.secrets = STARTER_SECRETS.duplicate()
+	s.town_sizes = STARTER_SIZES.duplicate()
+	return s
+
+
 func duplicate_script():
 	return from_dict(to_dict())
 
@@ -139,6 +163,11 @@ func duplicate_script():
 func is_default() -> bool:
 	return forced.is_empty() and forced_bluffs.is_empty() and town == DEFAULT_TOWN and minions == default_minions() \
 		and demons == ["demon"] and secrets == DEFAULT_SECRETS
+
+
+func is_starter() -> bool:
+	return forced.is_empty() and forced_bluffs.is_empty() and town == STARTER_TOWN and minions == STARTER_MINIONS and demons == ["demon"] \
+		and secrets == STARTER_SECRETS and town_sizes == STARTER_SIZES
 
 
 func has(id: String) -> bool:
@@ -165,6 +194,14 @@ static func default_minions() -> Array:
 static func status_of(id: String) -> String:
 	var d = Registry.get_def(id)
 	return d.status if d != null else "ready"
+
+
+## The roles "Allow Experimental?" lets into a Dynamic script, by side (Michael, Dec 26).
+static func experimental_roles() -> Dictionary:
+	var out: Dictionary = roster()
+	for side in out:
+		out[side] = out[side].filter(func(id): return status_of(id) == "experimental")
+	return out
 
 
 ## Every role that could go on a script, by side: {town, minions, demons, secrets}.
@@ -212,7 +249,9 @@ func check(count: int = 0) -> Dictionary:
 		for id in pair[0]:
 			if not id in known[pair[1]]:
 				errors.append("%s isn't a known %s." % [id, {"town": "town role", "minions": "minion", "demons": "demon", "secrets": "secret"}[pair[1]]])
-	var sizes: Array = [count] if count > 0 else C.SETUPS.keys()
+	var sizes: Array = [count] if count > 0 else (C.SETUPS.keys() if town_sizes.is_empty() else town_sizes)
+	if count > 0 and not town_sizes.is_empty() and not count in town_sizes:
+		errors.append("This script is for %s people." % " or ".join(PackedStringArray(town_sizes.map(func(n): return str(n)))))
 	for n in sizes:
 		var cfg: Dictionary = C.SETUPS.get(n, {})
 		if cfg.is_empty():
@@ -248,11 +287,13 @@ func check(count: int = 0) -> Dictionary:
 			errors.append("With %d forced as evil bluffs, a %d-person town has too few town roles left to deal %d." % [forced_bluffs.size(), n, cfg2.town])
 	if demons.size() > MAX_DEMONS:
 		errors.append("At most %d demons can be on a script." % MAX_DEMONS)
-	if town.size() != TOWN_SIZE:
+	# The usual sizes are advice for a script being made, not one of ours.
+	var ours: bool = is_starter()
+	if town.size() != TOWN_SIZE and not ours:
 		warnings.append("Scripts usually list %d town roles (this one has %d)." % [TOWN_SIZE, town.size()])
-	if minions.size() != MINION_SIZE:
+	if minions.size() != MINION_SIZE and not ours:
 		warnings.append("Scripts usually list %d minions (this one has %d)." % [MINION_SIZE, minions.size()])
-	if secrets.size() != SECRET_SIZE:
+	if secrets.size() != SECRET_SIZE and not ours:
 		warnings.append("Scripts usually list %d burdens (this one has %d)." % [SECRET_SIZE, secrets.size()])
 	for tag in SUGGESTED_TAGS:
 		var have: int = town.filter(func(r): return tag in tags_of(r)).size()
@@ -366,6 +407,10 @@ func to_dict() -> Dictionary:
 	# Only when set, so every script without one keeps its saved form and id.
 	if not forced_bluffs.is_empty():
 		d["forced_bluffs"] = forced_bluffs.duplicate()
+	if not experimental.is_empty():
+		d["experimental"] = experimental.duplicate()
+	if not town_sizes.is_empty():
+		d["town_sizes"] = town_sizes.duplicate()
 	return d
 
 
@@ -418,6 +463,8 @@ static func from_dict(d: Dictionary):
 				continue
 			arr.append(current_id(str(x)))
 		s.set(key, arr)
+	s.experimental = d.get("experimental", []).map(func(x): return str(x))
+	s.town_sizes = d.get("town_sizes", []).map(func(x): return int(x))
 	return s
 
 

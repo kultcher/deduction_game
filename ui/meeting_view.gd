@@ -63,6 +63,7 @@ var green                    # ui/meeting_green.gd: the hanging green behind the
 var block_panel              # ui/block_panel.gd: who's on the block
 var _deferred: Dictionary = {}   # a vote waiting for the speakers before it
 var _after_count: Array = []     # speech to show once the hand has gone round
+var _hands_after_case: bool = false  # the raised hands already take the player's case into account
 var _explaining: bool = false    # the stage is showing what was said after the count
 
 func _init() -> void:
@@ -258,9 +259,19 @@ func _show_block() -> void:
 	block_panel.show_block(blk, g.w.by_id[blk].name if g.w.by_id.has(blk) else "", int(m.get("block_count", 0)))
 	_place_block()
 
+## The town is still giving its opening testimony: nobody can be on the block yet, so that section and the
+## votes needed stay away until it's over (Michael, Dec 26; playtest 70821).
+func opening_testimony() -> bool:
+	if g == null or g.state not in ["meeting", "nomination"]:
+		return false
+	var m: Dictionary = g.w.meeting
+	return g.meeting_streaming() or (stage.visible and m.get("pending", {}).is_empty() and m.get("results", []).is_empty() and m.get("nominators", []).is_empty())
+
 ## Over the speech, or in the bar under the circle, which places it as it's drawn (its height follows
 ## its text).
 func _place_block() -> void:
+	block_panel.visible = not opening_testimony()
+	stage.set_block_shown(block_panel.visible)
 	if not stage.visible:
 		queue_redraw()
 		return
@@ -296,6 +307,8 @@ func refresh() -> void:
 			_deferred = results.back()   # count once the speakers before it are done
 		else:
 			_start(results.back())
+	if hands.is_open() and pk != "" and g.statement_used and not _hands_after_case:
+		hands.clear()   # a case put after Proceed may change who's sure: they raise again once the town has answered it
 	_open_hands()
 	_show_block()
 	queue_redraw()
@@ -307,6 +320,7 @@ func _open_hands() -> void:
 	if g == null or g.state != "nomination" or not pend.get("proceeded", false) or stage.busy() or counting() or hands.is_open():
 		return
 	hands.still = GameSettings.reduced_motion()
+	_hands_after_case = g.statement_used
 	hands.open(MindVote.early_hands(g.w))
 	set_process(true)
 
@@ -736,6 +750,8 @@ func _tally_rect(text_height: float) -> Rect2:
 	return Rect2(14, size.y - tall - 6.0, size.x - 28.0, tall)
 
 func _draw_tally() -> void:
+	if opening_testimony():
+		return
 	var height: float = _tally_height()
 	var r: Rect2 = _tally_rect(height)
 	draw_rect(r, Color(0.07, 0.09, 0.14, 0.85))

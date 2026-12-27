@@ -37,6 +37,8 @@ record is `docs/archive/playtest_triage_2026-11-13.md`.
     3. What the player says at the meeting counts as their word
     4. What someone freed from the Revenant's curse says when told they were turned
     5. People say what they think about who holds the burden
+  - [What the player sees](#what-the-player-sees)
+    1. A challenge lying loose says so
 - [3. Medium features (several days; touch a few systems)](#3-medium-features-several-days-touch-a-few-systems)
   1. The Coroner, replacing the Executor *
 - [4. Major structural work (a week or more; design first)](#4-major-structural-work-a-week-or-more-design-first)
@@ -64,7 +66,7 @@ record is `docs/archive/playtest_triage_2026-11-13.md`.
   1. Evil's invented content that echoes a public claim shouldn't count as a lucky hit
   2. A lying Medium's account still counts as evidence
   3. A false role counted twice
-  4. Are NPCs harder to fool than they should be?
+  4. What tells the town so much by the second evening? *
 
 Tags: **[decided]** = direction agreed, ready to build; **[open]** = path not chosen yet;
 **[watch]** = no change, keep an eye on it; **[tentative]** = proposal for later design or
@@ -215,6 +217,12 @@ Nothing open. The last item, Log hiding and unhiding a card, was built Dec 24 (H
   Burden" (built, #1382), since that settles how easily a listener's view of the holder
   can be read. **No longer blocked** (Dec 24), but the hold on new work still applies. Owners:
   **Beadle** (when they say it), with **Herald** (wording). `[decided: direction]`
+
+### What the player sees
+
+- **A challenge lying loose says so** (Michael accepted, Dec 27; from playtest 54667, #1538). A Challenge card in the
+  Workshop with no strings does nothing, which is easy to miss. The card would carry a small note saying so. The wording is Michael's:
+  Herald offers a draft. Owner **Herald**. `[open]`
 
 ## 3. Medium features (several days; touch a few systems)
 
@@ -471,10 +479,11 @@ From the belief-model doc's open items (`docs/belief_model.md`), as of Nov 16.
   - **Measure it again once good people lie for safety** in about 1 game in 5 or 6: one of them may claim a gift somebody else really holds.
   Owner **Lantern**. `[watch]`
 
-- **Are NPCs harder to fool than they should be?** (Michael accepted, Dec 24.) An investigation told as a story: follow how suspicion shifts over several
-  days, especially of people at zero suspicion, and judge whether NPCs are still a bit harder to fool than they should be. Start
-  from Lantern's Dec 24 measurement of the zero floor (about 100 ten-person games), including the few replies that agree when
-  nothing moved. Not a priority. Owner **Lantern**. `[open]`
+- **What tells the town so much by the second evening?** (Michael accepted, Dec 26.) A measurement only, from Lantern's study of whether NPCs are too hard to fool
+  ([fooling_study.md](docs/design/fooling_study.md)). From the second evening, with nobody leading the town, its most suspected person is evil about four times in five. Trace which
+  evidence does it: walks, readings, clashing claims or votes. If one source does most of the work, that's the place for evil to fool people
+  longer. Owner **Lantern**. Measured, Dec 27 ([second_evening_sources.md](docs/design/second_evening_sources.md)): good people's readings do about
+  three quarters of it, and evil's false readings barely help evil. Its options wait for Michael. `[decided]`
 
 ## Closed
 

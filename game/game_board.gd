@@ -21,7 +21,7 @@ static func _break_confidences(g, nums: Array) -> void:
 			continue
 		var n = g.w.by_id[g.confidences[num]]
 		g.confidences.erase(num)
-		if not n.alive or n.claim_public:
+		if not n.alive or not load("res://sim/safety_lie.gd").hidden(n):
 			continue
 		# 0.05 for the open, 0.15 typical, 0.25 for the very private.
 		var loss: float = Tuning.Trust.CONFIDENCE_BROKEN_BASE + Tuning.Trust.CONFIDENCE_BROKEN_PRIVACY * n.traits.get("privacy", 0.5)

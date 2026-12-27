@@ -53,15 +53,41 @@ func _init() -> void:
 	var c = _screen()
 	check(not c.dynamic_mode and c.chosen.name == "Herald test" and c.chosen.to_dict() == custom.to_dict(), "a custom script is remembered whole")
 
-	# Back to Default clears the kept custom script.
-	c.chosen = ScriptDef.default_script()
+	# Playing The Usual Sinners next keeps the custom script for Custom's own card (Michael, Dec 26: each script has its page).
+	c.open_page("usual")
+	c.experimental["minions"] = true
 	c.save_last()
 	c.free()
 	var d = _screen()
 	check(d.chosen.is_default() and not d.dynamic_mode, "Default remembered")
+	check(d.experimental == {"town": false, "secrets": false, "minions": true, "demons": false}, "the experimental boxes are remembered (%s)" % d.experimental)
+	d.open_page("custom")
+	check(d.chosen.to_dict() == custom.to_dict(), "...and Custom still opens on the last custom script")
 	var cfg = ConfigFile.new()
 	cfg.load(PATH)
-	check(not cfg.has_section_key("new_case", "custom"), "...and the old custom script dropped")
+
+	d.open_page("starter")
+	d.save_last()
+	var f = _screen()
+	check(f.page() == "starter" and f.count == 10, "the first script is remembered as itself, with the player's own town size kept for the others")
+	f.free()
+	cfg.load(PATH)
+
+	# A custom script made for seven comes back for a player who likes ten (Codex on #1513).
+	var small = ScriptDef.from_dict(custom.to_dict())
+	small.town_sizes = [7]
+	d._use_custom(small)
+	d.save_last()
+	var s7 = _screen()
+	check(s7.count == 10 and s7.page() == "custom" and s7.chosen.to_dict() == small.to_dict(), "a script for one town size is remembered beside another liked size")
+	s7.free()
+	# One asking for a town the game has none of, as a file edited by hand could, is refused with a reason (Codex on #1513).
+	var odd = ScriptDef.from_dict(custom.to_dict())
+	odd.town_sizes = [8]
+	d._use_custom(odd)
+	d._refresh()
+	check(d.town() == d.count and d.start_btn.disabled and "8 people" in d.notes.text, "a script for eight can't start, and says why (%s)" % d.notes.text)
+	cfg.load(PATH)
 
 	# A saved script that no longer reads falls back to Default.
 	cfg.set_value("new_case", "script", "custom")

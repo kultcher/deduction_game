@@ -19,6 +19,9 @@ const DEAL_IN_PLAY_TIP = "Custom game: always deal this one."
 const DEAL_BLUFF = "Evil bluff"
 const DEAL_BLUFF_TIP = "Custom game: never dealt to the town. Evil will claim it; the Demon first."
 
+## Approved by Michael, Dec 26.
+const EXPERIMENTAL_NOTE = "* Experimental: it works, but hasn't been thoroughly tested. The town may take longer to think."
+
 const SIDES = [["town", "Town gifts", ScriptDef.TOWN_SIZE], ["minions", "Minions", ScriptDef.MINION_SIZE],
 	["demons", "Demons", ScriptDef.MAX_DEMONS], ["secrets", "Burdens", ScriptDef.SECRET_SIZE]]
 
@@ -71,6 +74,9 @@ func _init() -> void:
 	on_box = _column(cols, "On the script")
 	off_box = _column(cols, "Available to add")
 
+	var star = _label(EXPERIMENTAL_NOTE, 14, UITheme.color("ink_soft"))
+	star.name = "ExperimentalNote"
+	root.add_child(star)
 	notes = _label("", 14, UITheme.color("ink"))
 	notes.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	root.add_child(notes)
@@ -168,7 +174,7 @@ func _role_row(box: VBoxContainer, key: String, id: String, on: bool) -> void:
 	ic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	ic.custom_minimum_size = Vector2(28, 28)
 	row.add_child(ic)
-	var text = ScriptDef.display(id)
+	var text = ScriptDef.display(id) + ("*" if ScriptDef.status_of(id) == "experimental" else "")   # the footnote says what it means (Michael, Dec 26)
 	var tags: Array = ScriptDef.tags_of(id).map(func(t): return ScriptDef.TAG_NAMES.get(t, t))
 	var nm = _label(text + ("   · " + ", ".join(PackedStringArray(tags)) if not tags.is_empty() else ""), 15, UITheme.color("ink"))
 	nm.size_flags_horizontal = Control.SIZE_EXPAND_FILL

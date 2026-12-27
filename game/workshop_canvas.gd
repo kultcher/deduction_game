@@ -34,7 +34,8 @@ static func view(g) -> Dictionary:
 		# Workshop can weigh the card is the `unweighable` flag, not the note's wording.
 		var note = "The Workshop can't weigh this card yet."
 		var unweighable: bool = true
-		if (receipt.kind == "claim" and content.get("role") in Assess.C.GOOD_ROLES) or (receipt.kind in ["sighting", "alibi"] and receipt.observed_at.phase == "night"):
+		# A rumour that someone, unnamed, holds a gift is about nobody: a case citing it would be refused whole.
+		if (receipt.kind == "claim" and content.get("role") in Assess.C.GOOD_ROLES and not receipt.subjects.is_empty()) or (receipt.kind in ["sighting", "alibi"] and receipt.observed_at.phase == "night"):
 			note = "Testimony and circumstance: not proof of evil."
 			unweighable = false
 		var activity = Assess.activity_card(receipt, snapshot)

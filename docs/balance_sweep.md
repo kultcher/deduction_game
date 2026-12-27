@@ -154,7 +154,8 @@ take three quarters of it.
   seeded by the case seed, so a game is reproducible from its seed and size alone. Without
   `--dynamic` (a `"script": "default"` cell) it deals The Usual Sinners, and the record's mode
   ends `_sinners`.
-  Experimental roles (the Maniac) aren't drawn. `--results-jsonl FILE` appends one record
+  Experimental roles aren't drawn, unless `--experimental town,minions,demons` names their side; the record's mode then ends
+  `_exp_` and those sides. `--results-jsonl FILE` appends one record
   per finished game and flushes after each; `--sha` tags them. The game prints
   `SWEEP_BEGIN n` / `SWEEP_END n` around each case.
 - `tools/sweep_record.gd` builds the record.

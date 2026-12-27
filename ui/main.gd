@@ -54,6 +54,7 @@ var seed_box: SpinBox
 var tutorial_skip_button: Button
 var size_opt: OptionButton       # hidden: the New Case screen sets it (tests still drive it)
 var new_case_screen
+var first_case               # what a new player is told once (ui/first_case.gd)
 ## The script for the next case (sim/script_def.gd); null deals the Default script.
 var current_script = null
 var side: VBoxContainer
@@ -297,7 +298,8 @@ func _on_side_activated(num) -> void:
 func _open_new_case_screen() -> void:
 	if _cmd_busy or (g != null and (g.workshop_presenting or g.meeting_streaming())):
 		return
-	new_case_screen.count = int(size_opt.get_item_metadata(size_opt.selected))
+	if current_script == null or current_script.town_sizes.is_empty():   # a script with one town size leaves the player's own choice alone
+		new_case_screen.count = int(size_opt.get_item_metadata(size_opt.selected))
 	new_case_screen.case_seed = _next_case_seed()
 	new_case_screen.open(g != null and not g.w.game_over, debug_check.button_pressed)
 ## The seed the next case starts with: the one typed in, or a fresh one if the box still
@@ -347,6 +349,8 @@ func _new_case() -> void:
 	_side_after_count = false   # a sidebar refresh waiting on the last case's count doesn't carry over
 	daily_guess_open = false
 	daily_guess_off_for = null
+	if first_case != null:
+		first_case.clear()
 	reveal_seen_for = null
 	_est_deliberation_sec = {}
 	_deferred_meeting_events = []
@@ -568,10 +572,12 @@ func open_daily_guess(then: Callable) -> void:
 	input.release_focus()
 	DailyGuess.open(self, func(confirmed):
 		daily_guess_open = false
+		first_case.guess_closed()
 		_refresh_all()
 		if then.is_valid():
 			then.call(confirmed),
 		func(): daily_guess_off_for = g)
+	first_case.guess_opened()
 
 ## The grim reveal, once the case is over. Its verdict is the last guesses the player locked in
 ## a daily window (Michael, Nov 21): there's no end-of-game seal, which would give away the
@@ -586,6 +592,8 @@ func open_reveal() -> void:
 	reveal_seen_for = g
 	var reveal := RevealOverlay.open(self, g, DailyGuess.verdict(g), Callable(), reduced_motion)
 	reveal.weighed.connect(_archive_case.bind(true))
+	if tutorial != null:
+		tutorial.sync_visibility()   # its last note waits until the reveal is closed
 	# The reveal compares votes on another thread, with the solver the case board uses too. Behind
 	# it, the board's timers pause (the Workshop re-judges a case 0.45 s after a refresh) and the
 	# screen's refreshes wait (Bailiff on #1240, Dec 22).
@@ -596,6 +604,8 @@ func open_reveal() -> void:
 		if _archived.get("g") == g and _archived.case.facts.influence.unfinished:
 			_archive_case(true)
 		case_view.process_mode = Node.PROCESS_MODE_INHERIT
+		if tutorial != null:
+			tutorial.sync_visibility.call_deferred()
 		if _refresh_after_reveal:
 			_refresh_after_reveal = false
 			_refresh_all.call_deferred(), CONNECT_ONE_SHOT)
@@ -606,12 +616,18 @@ func open_reveal() -> void:
 func _archive_case(again: bool = false) -> void:
 	if g == null or g.state != "over" or _notes_key == "" or (_archived.get("g") == g and not again):
 		return
+	if g.w.winner == "good" and new_case_screen != null:
+		new_case_screen.note_win()
 	if archive_dir == CaseArchive.default_dir() and DisplayServer.get_name() == "headless":
 		return
 	if _archived.get("g") != g:
 		var when: int = int(Time.get_unix_time_from_system())
 		_archived = {"g": g, "when": when, "id": CaseArchive.new_id(_notes_key, when)}
-	var kind: String = "default" if g.w.case_script == null or g.w.case_script.is_default() else ("dynamic" if script_is_dynamic else "custom")
+	var kind: String = "dynamic" if script_is_dynamic else "custom"
+	if g.w.case_script == null or g.w.case_script.is_default():
+		kind = "default"
+	elif g.w.case_script.is_starter():
+		kind = "starter"
 	_archived["case"] = CaseSnapshot.build(g, DailyGuess.verdict(g), kind)
 	CaseArchive.save(_archived.id, _archived.when, _archived.case, archive_dir)
 
@@ -724,6 +740,9 @@ func start_tutorial(steps: Array = []) -> void:
 		_case_override = {}
 		GameSettings.set_tutorial_seen(true))
 	tutorial.skipped.connect(_on_tutorial_skipped)
+	tutorial.step_started.connect(func(step):
+		if str(step.get("id", "")) == "d3":
+			first_case.met_poisoner())
 	add_child(tutorial)
 	tutorial.start(self)
 	refresh_actions()
@@ -1256,6 +1275,8 @@ var _loc_pick: String = ""   # a building picked on the zoomed block before comm
 
 func _refresh_all() -> void:
 	_archive_case()
+	if first_case != null:
+		first_case.check.call_deferred()   # once the screen has settled
 	if _held_for_reveal():
 		return
 	if conversation_finished or _phase_held:

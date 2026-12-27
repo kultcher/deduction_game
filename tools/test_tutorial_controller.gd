@@ -85,7 +85,7 @@ func _run() -> void:
 	scene._run("wait")
 	await process_frame
 	check(g.w.day == day0 and g.w.phase == C.AFTERNOON, "Wait ran")
-	check(t.current().get("id", "") == "free" and not t.panel.visible, "the step ended in the afternoon; a step with no text hides the panel")
+	check(t.current().get("id", "") == "free" and t.panel.visible and t.panel_text.text == "Fixture: let the morning pass.", "the step ended in the afternoon; a step with no text keeps the last note up (Michael, Dec 26)")
 	check(_buttons(scene).any(func(b): return not b.text.begins_with("Wait") and not b.disabled), "a step with no allow-list greys nothing out")
 
 	# A checkpoint: the step that sets it, then more play, then a reset back to it.
@@ -189,9 +189,9 @@ func _run() -> void:
 	scene.actions.add_child(b_ward)
 	t4.decorate(scene)
 	check(not b_search.disabled and b_ward.disabled, "unlock_buttons re-enables matching off_buttons while others stay off")
-	check(t4.panel.visible and t4.panel_button.visible and t4.panel_button.text == preload("res://ui/tutorial_text.gd").END_TUTORIAL_LABEL, "dismiss step shows End tutorial button")
+	check(t4.panel.visible and t4.panel_button.visible and t4.panel_button.text == preload("res://ui/tutorial_text.gd").END_TUTORIAL_LABEL, "dismiss step shows Hide note")
 	t4._acknowledge()
-	check(not t4.panel.visible and t4.active() and t4.current().get("id", "") == "open_search", "End tutorial dismisses the window without finishing the tutorial")
+	check(t4.panel.visible and not t4.panel_body.visible and t4.active() and t4.current().get("id", "") == "open_search", "Hide note leaves only the title bar, without finishing the tutorial")
 	t4.skip()
 	t4.queue_free()
 	print("Tutorial controller: %d checks, %d failures" % [checks, fails])

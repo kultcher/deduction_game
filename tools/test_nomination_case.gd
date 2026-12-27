@@ -9,6 +9,8 @@ extends SceneTree
 const C = preload("res://sim/content.gd")
 const Game = preload("res://game/game.gd")
 const GameMeeting = preload("res://game/game_meeting.gd")
+const FixtureSeeds = preload("res://tools/fixture_seeds.gd")
+const MainActions = preload("res://ui/main_actions.gd")
 const WorkshopCanvas = preload("res://game/workshop_canvas.gd")
 const CanvasModel = preload("res://workshop/canvas_model.gd")
 
@@ -84,6 +86,7 @@ func _init() -> void:
 	var logged2: Array = g2.w.dlog.entries.filter(func(e): return e.get("type", "") == "player_statement")
 	_check(g2.statement_used and logged2.size() == 1 and logged2[0].data.statement == "defend", "and is logged as a defence")
 	_test_vote_waits_for_proceed()
+	await _test_case_after_proceed()
 	print("Nomination case: %d checks, %d failures" % [checks, fails])
 	quit(1 if fails else 0)
 
@@ -154,3 +157,66 @@ func _evidence_cards(g, n: int) -> Array:
 		if out.size() >= n:
 			break
 	return out
+
+
+## Playtest 70821 (Michael, Dec 26): press, Proceed, file a case, and it can still be put before the vote.
+func _test_case_after_proceed() -> void:
+	await process_frame   # the tree has to be running before the screen is built
+	var scene = load("res://ui/main.tscn").instantiate()
+	scene.show_script_at_start = false
+	root.add_child(scene)
+	scene._new_case()
+	scene.roles_win.hide()
+	await process_frame
+	# Setup only: a day 2 meeting with someone who can be pressed, and two cards for a case.
+	var found: Dictionary = FixtureSeeds.search_deal(func(d):
+		if d.state == "approach":
+			d.command("decline")
+		d.w.day = 2
+		d.w.phase = C.EVENING
+		d.stream_meeting = false
+		GameMeeting._start_meeting(d)
+		return {"on": _pressable(d)[0]} if d.state == "meeting" and not _pressable(d).is_empty() and _evidence_cards(d, 2).size() == 2 else {}, 7, 1, 40)
+	_check(not found.is_empty(), "(fixture) a meeting with someone to press and cards for a case")
+	if found.is_empty():
+		scene.queue_free()
+		return
+	var g = found.g
+	var t = found.on
+	scene.g = g
+	scene.meeting_view.set_game(g)
+	g.command("nominate %s raw" % t.name.to_lower())
+	g.command("press night 0")
+	_check(g.state == "nomination" and not g.w.meeting.pending.get("proceeded", false), "a press doesn't proceed by itself")
+	MainActions.refresh(scene)
+	# A click queued from the press menu lands on the new row: Proceed ignores it.
+	_button(scene, "Proceed").pressed.emit()
+	_check(not g.w.meeting.pending.get("proceeded", false), "a second click right after the press doesn't Proceed")
+	scene._vote_row_built_ms = Time.get_ticks_msec() - MainActions.VOTE_SETTLE_MS - 1
+	_button(scene, "Proceed").pressed.emit()
+	_check(g.w.meeting.pending.get("proceeded", false), "a deliberate one does")
+	var spoke: Array = g.w.meeting.pending.get("supporters", []).duplicate()
+	MainActions.refresh(scene)
+	var put = _button(scene, "Present a case about them…")
+	_check(put != null and not put.disabled and _button(scene, "Vote to spare") != null, "Present stays beside the votes after Proceed")
+	var n: int = _file_case(g, t.id, "evil", _evidence_cards(g, 2))
+	_check("case <case#>" in g.command("look"), "with a case filed since, the prompt offers it")
+	g.command("case %d" % n)
+	_check(g.statement_used and g.public_presentations.has(n), "the case filed after Proceed is put to the town")
+	var said: Array = g.last_events.filter(func(e): return e.get("k", "") == "speech").map(func(e): return str(e.speaker))
+	var hearers: Array = g.w.living().filter(func(v): return v != t and not v.silenced).map(func(v): return v.id)
+	_check(hearers.all(func(id): return said.count(id) == 1), "each listener answers it once, and the supporters don't speak again")
+	_check(g.w.meeting.pending.get("supporters", []) == spoke, "the town's speeches for and against aren't run twice")
+	MainActions.refresh(scene)
+	_check(_button(scene, "Present a case about them…") == null and _button(scene, "Vote to execute") != null, "with a case on the nomination, only the vote is left")
+	_check("already put a case" in g.command("case %d" % n), "and no second case")
+	g.command("vote yes")
+	_check(g.state == "meeting", "then the vote")
+	scene.queue_free()
+	await process_frame
+
+func _button(scene, label: String):
+	for b in scene.actions.get_children():
+		if b is Button and b.text == label and not b.is_queued_for_deletion():
+			return b
+	return null

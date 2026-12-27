@@ -581,9 +581,10 @@ static func defend_self(w, d, nominator_id: String, disclosed_facts: Array = [])
 			parts["block_safety"] = -safety * Tuning.Meeting.BLOCK_SAFETY_DEFENCE_RELIEF
 		for k in _meeting().reveal_cost(w, d):
 			parts["cost_" + k] = -_meeting().reveal_cost(w, d)[k]
-		if d.claim_public or decide(w, d, "defence_reveal", parts, "Explain being out with my gift (%s)?" % role):
-			if not d.claim_public:
-				_meeting()._public_disclosure(w, d, lines, facts)
+		var hidden: bool = load("res://sim/safety_lie.gd").hidden(d)
+		if not hidden or decide(w, d, "defence_reveal", parts, "Explain being out with my gift (%s)?" % role):
+			if hidden:
+				_meeting()._come_forward(w, d, "only its real gift explains being out", lines, facts)
 			lines.append(say_voiced(d, "defence_reveal", "I was out because I'm the %s. That's what you saw." % C.role_name(role), {"role": C.role_name(role)}))
 			_reveal_where(w, d, out_items, lines, facts)
 			moves.append("reveal")
@@ -929,6 +930,10 @@ static func defend_self(w, d, nominator_id: String, disclosed_facts: Array = [])
 	w.dlog.think(d.id, "defence", "Defends against %s: %s." % [nominator_id, ", ".join(PackedStringArray(moves))], {"moves": moves, "evil": d.is_evil()})
 	if not omen.is_empty():
 		moves.push_front("ill_omened")
+	# Up for hanging with its gift still kept back: a confident good person may name a modest one instead ("Good townsfolk may lie"; Michael, Dec 24).
+	var lie: String = load("res://sim/safety_lie.gd").choose(w, d)
+	if lie != "":
+		load("res://sim/safety_lie.gd").tell(w, d, lie, lines, facts)
 	load("res://sim/own_face.gd").tell_now(w, d, lines, facts)  # anything it told above may have freed it to
 	load("res://sim/gainsayer_callout.gd").after(w, lines, facts)  # a burden claimed that a Gainsayer said nobody holds (Michael, Dec 25)
 	return {"lines": lines, "facts": facts, "moves": moves, "answered": answered}

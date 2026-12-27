@@ -156,7 +156,8 @@ static func _answerer(w, d, nd: int, block: String) -> Dictionary:
 			kind = "confirm"
 		else:
 			kind = "deny_other"
-		if not c.claim_public:
+		var hidden: bool = load("res://sim/safety_lie.gd").hidden(c)
+		if hidden:
 			# Hidden, it comes forward only to vouch for the one it called, if it chooses to.
 			if kind != "confirm":
 				continue
@@ -177,7 +178,7 @@ static func _answerer(w, d, nd: int, block: String) -> Dictionary:
 				parts["cost_early_vouch"] = -0.5 * early
 			if not M.decide(w, c, "confessor_answer", parts, "Come forward to say I called %s that night?" % d.name):
 				continue
-		return {"by": c, "kind": kind, "other": str(data.get("target", "")), "loc": loc, "reveal": not c.claim_public, "lie": false}
+		return {"by": c, "kind": kind, "other": str(data.get("target", "")), "loc": loc, "reveal": hidden, "lie": false}
 	return {}
 
 ## The early-day weight against a hidden Confessor coming forward: a protector's claim term.
@@ -199,7 +200,7 @@ static func answer(w, d, nd: int, block: String) -> Dictionary:
 	var lines: Array = []
 	var facts: Array = []
 	if a["reveal"]:
-		_meeting()._public_disclosure(w, c, lines, facts)
+		_meeting()._come_forward(w, c, "it can vouch for %s" % d.name, lines, facts)
 	elif not bool(_reading_of(c, nd).get("shared", true)):
 		# Already public but that night's reading untold: it tells it now, by the usual claim path,
 		# since the answer itself carries no weight (Codex on #643).

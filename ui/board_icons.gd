@@ -3,6 +3,7 @@
 extends RefCounted
 
 const C = preload("res://sim/content.gd")
+const CardModel = preload("res://game/card_model.gd")
 const PATHS = {
 	"statement": '<path d="M5 4h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-5 4v-4H3a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z"/><path d="M6 9h10M6 13h7"/>',
 	"reading": '<path d="M1 12Q12-1 23 12Q12 25 1 12Z"/><circle cx="12" cy="12" r="3.5"/>',
@@ -41,4 +42,6 @@ static func phase_shade(phase: int) -> Color:
 			return Color(0.85, 0.9, 1.0, 0.025)
 		C.EVENING:
 			return Color(0.65, 0.61, 0.8, 0.065)
+		CardModel.MEETING:
+			return Color(0.9, 0.5, 0.35, 0.075)
 	return Color(0, 0, 0, 0.3)

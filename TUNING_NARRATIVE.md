@@ -410,8 +410,9 @@ What matters for play:
   in the direction argued; the scoped read supplies reasons. For eligible single-target
   partial replies where the vote is still short, a dry vote can distinguish being close
   from needing much more. It does not cast a ballot or advance the random stream. An
-  evil listener speaking through cover can say the same things, from its good self's vote;
-  the line is not an alignment tell or a promise about evil's real ballot. When a
+  evil listener speaking through cover can say the same things, from its good self's vote,
+  so the line is not an alignment tell. It says so only where it means to vote the same way
+  itself, and at a meeting it then votes as it said (Michael, Dec 27). When a
   public response group includes someone whose dry vote changed, the summary
   prefers one of those listeners as its full speaker. Evil is read through cover
   here as well; this changes whose reaction you hear, not the vote. For eligible
@@ -903,9 +904,9 @@ trusts the teller less (#1209).
 Evil's public estimate of the town recognizes a fired Revenant curse as proof of the
 executed soul's evil alignment, just as good villagers do (#1261).
 
-**Taking a claim back** is implemented for evil only behind the hidden, off-by-default
-Good townsfolk may lie switch. Each NPC can withdraw once per case, never while
-nominated or on the block. On hearing a withdrawal the listener stops using the
+**Taking a claim back** works for evil and good, only behind the hidden, off-by-default
+Good townsfolk may lie switch. Each NPC can withdraw once per case. Evil never does it while
+nominated or on the block; someone good may, to tell the truth before a vote or a hanging. On hearing a withdrawal the listener stops using the
 original gift claim and every reading told under it, including relayed readings. The
 cards remain visible; the new claim counts afresh, and a listener who has not heard the
 withdrawal keeps the old account. The liar loses trust from good listeners who heard
@@ -913,6 +914,13 @@ it, twice as much from those who acted on the lie. Separately, suspicion rises m
 an old reading pointed at or cleared someone or the new gift explains an outing; the
 liar is not automatically certain evil. Good tactical lying is not yet in player-facing games
 (#1449, #1452, #1468).
+
+**Safety lies** (same switch). Pressed before the town, someone good whose gift the Demon wants may
+claim the Martyr, Sexton or Veteran instead. If they'd have held back, their confidence is the
+chance. If they were about to name the gift, it's their confidence times `SAFETY_LIE_INSTEAD`,
+which sets how common the lie is: at 1.0, a lie in about 1 game in 5. Raising it makes a modest
+claim, and a changed one, say less about evil. In 100 games 21 of 28 false claims of
+the three gifts came from good people, and 16 of 36 changed claims.
 
 ### The night
 

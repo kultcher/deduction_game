@@ -135,6 +135,7 @@ const CONTROLS = [
 const WORKSHOP_SHORTCUTS = [
 	["Double-click a card in your case", "open the tool it came from, or start a link"],
 	["Right-click a card", "see everything you can do with it"],
+	["Right-click a string", "cut it"],   # asked for and approved by Michael, Dec 26
 	["Drag a card out to the left", "take it out of the Workshop"],
 	["Shift + drag", "select several cards; drag one to move them all"],
 	["Delete", "take out the cards you’ve selected"],
@@ -201,8 +202,8 @@ const TIPS = {
 	"reduced_motion": "Reduce animations on the map, scene changes and character portraits.",
 	# The case board.
 	"view_places": "Who was seen where, laid out by place and day.",
-	"view_statements": "What people have said: claims, readings, opinions and accusations.",
-	"view_process": "What the town has done: nominations, hangings, deaths and curses.",
+	"view_statements": "What people have said and what the town has done: claims, readings, accusations, nominations, hangings and deaths.",   # approved (Michael, Dec 26)
+	"nominations_open": "Show or hide everything said and done during each nomination.",   # approved (Michael, Dec 26)
 	"filter_kinds": "Show only the kinds of card you tick.",
 	"filter_people": "Show only cards about the people you tick.",
 	"filter_places": "Show only cards about the places you tick.",
@@ -247,6 +248,7 @@ const TIPS = {
 	"workshop_shortcuts": "Mouse and key shortcuts for the Workshop.",   # approved by Michael, Dec 23
 	"assumed_away": "Put this away. Its tab opens it again.",   # approved by Michael, Dec 23
 	"card_link": "Link this card to another: click here, then on the card it bears on.",
+	"cut_string": "Right-click to cut this string.",   # approved by Michael, Dec 26
 	"unmerge": "Split this back into its two cards.",
 	"doubt_report": "Doubt the report, rather than the reading it contradicts.",
 	"why_not_mistaken": "Nothing in this script could have fooled this reading.",
@@ -254,6 +256,7 @@ const TIPS = {
 	"why_not_relayed": "Only for the reading itself, not how it was passed on.",
 	# The Diabologue and the tutorial.
 	"replay_tutorial": "Close the Diabologue and play the guided first case again.",
+	"notes_again": "The short notes on minions, traces, burdens and guesses will each come up once more.",   # approved by Michael, Dec 26
 	"note_drag": "Drag to move this note.",
 }
 

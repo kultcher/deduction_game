@@ -77,6 +77,13 @@ func _run() -> void:
 	view.reveal_all()
 	var said: String = view.speech.get_parsed_text()
 	_check(_plain(cap) in _plain(said) and _plain(said).find(_plain(cap)) > _plain(said).find(_plain(C.HINT_PACKAGES[pk]["text"].left(10))), "the conversation shows it under the line")
+	# Something else said after the hint: the caption stays with the hint (Michael, Dec 26; playtest 70821).
+	view.consume([{"k": "speech", "speaker": holder.id, "text": C.HINT_PACKAGES[pk]["text"]}, {"k": "card", "n": 999},
+		{"k": "narration", "text": "(1 question left)"}, {"k": "speech", "speaker": holder.id, "text": "Whom do you trust here?"}])
+	view.reveal_all()
+	said = _plain(view.speech.get_parsed_text())
+	_check(said.count(_plain(cap)) == 1 and said.find(_plain(C.HINT_PACKAGES[pk]["text"].left(10))) < said.find(_plain(cap)) and said.find(_plain(cap)) < said.find(_plain("Whom do you trust here?")),
+		"a question after the hint comes after the caption")
 	view.consume([{"k": "speech", "speaker": holder.id, "text": "Nothing more."}])
 	view.reveal_all()
 	_check(not (HintCaption.LEAD in view.speech.get_parsed_text()), "a line without a hint has no caption")

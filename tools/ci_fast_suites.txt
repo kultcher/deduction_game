@@ -26,6 +26,7 @@ test_better_hanged_settled
 test_block_reading_subjects
 test_bluff_slots
 test_board
+test_board_nominations
 test_bot_m4
 test_build_info
 test_burden_unrequited_walk
@@ -105,6 +106,7 @@ test_face_switch_cache
 test_factor_norm_handles
 test_failed_kill_memory
 test_field_manual
+test_first_case
 test_fixes_crowd_augur_lovers_pan
 test_fixture_claims
 test_forced_bluffs
@@ -291,6 +293,7 @@ test_roles_registry
 test_roles_secrets
 test_roles_shelter
 test_score
+test_script_card
 test_script_editor_bluffs
 test_scroll_cue
 test_second_hand_readings
@@ -404,6 +407,7 @@ test_workshop_refusals
 test_workshop_regressions
 test_workshop_remaining
 test_workshop_secrets
+test_workshop_string
 test_workshop_tabs
 test_workshop_tuning_probe
 test_workshop_ui_selection

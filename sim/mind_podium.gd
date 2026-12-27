@@ -61,6 +61,8 @@ static func options(w, d) -> Dictionary:
 
 
 static func _unshared_readings(d) -> int:
+	if load("res://sim/safety_lie.gd").standing(d) != "":
+		return 0   # the menu mustn't show that it holds any (Codex on #1512)
 	return d.info_log.filter(func(e): return not e.get("shared", false) and not e.get("disowned", false)).size()
 
 
@@ -106,9 +108,18 @@ static func press_role(w, d, grounds: bool) -> Dictionary:
 		parts["cost_gift_keeps_giving"] *= Tuning.Meeting.PODIUM_ONGOING_GIFT_SCALE
 	var why: String = ("Evil cover: pressed at the podium, claim bluff %s?" % role) if d.is_evil() else ("Pressed at the podium: claim %s before the town?" % role)
 	if _mind().decide(w, d, "podium_claim", parts, why):
+		var instead: String = load("res://sim/safety_lie.gd").instead(w, d)   # "Good townsfolk may lie" (Michael, Dec 26)
+		if instead != "":
+			load("res://sim/safety_lie.gd").tell(w, d, instead, lines, facts, "naming its gift")
+			return {"lines": lines, "facts": facts, "outcome": "claim"}
 		if d.is_evil():
 			w.dlog.think(d.id, "lie", "Pressed before the town, claimed to be the %s, as cover." % C.role_name(role), {"bluff": role, "true_role": d.role})
 		MindMeeting._public_disclosure(w, d, lines, facts, true, true, true)
+		return {"lines": lines, "facts": facts, "outcome": "claim"}
+	# It would hold back: a confident good person may name a modest gift instead ("Good townsfolk may lie"; Michael, Dec 24).
+	var lie: String = load("res://sim/safety_lie.gd").choose(w, d)
+	if lie != "":
+		load("res://sim/safety_lie.gd").tell(w, d, lie, lines, facts)
 		return {"lines": lines, "facts": facts, "outcome": "claim"}
 	var pk: String = C.hint_package(w, role)
 	if pk != "":
@@ -240,7 +251,7 @@ static func press_night(w, d, nd: int, grounds: bool, admitted: bool = false, pr
 			# A good gift that took them out (the Sexton's toll): come out with it before the town.
 			# The account below tells of the toll, so the claim doesn't announce it again.
 			d.dialogue_memory["toll_told_public"] = true
-			MindMeeting._public_disclosure(w, d, lines, facts, false)
+			MindMeeting._come_forward(w, d, "only its real gift explains being out", lines, facts, false)
 			var duty_out: Dictionary = C.role_def(d.role).night_duty_alibi(w, d, nd, was_out, block, _mind(), C.block_name)
 			lines.append(duty_out["line"])
 			facts.append(duty_out["fact"])
@@ -252,7 +263,7 @@ static func press_night(w, d, nd: int, grounds: bool, admitted: bool = false, pr
 			outcome = "admitted"
 		elif outing == "withhold" and (admitted or admitted_before(d, nd)):
 			# Pressed again, it gives the gift that took it out (Michael, Nov 20).
-			MindMeeting._public_disclosure(w, d, lines, facts, false)
+			MindMeeting._come_forward(w, d, "only its real gift explains being out", lines, facts, false)
 			lines.append(_say(d, "podium_gift_outing", "So yes, I was out %s, on %s. That was my gift's work." % [C.spoken_when(nd, w.day), C.block_name(block)],
 				{"when": C.spoken_when(nd, w.day), "block": C.block_name(block)}))
 			facts.append({"kind": "alibi", "subject": [d.id], "home": false, "day": nd, "phase": C.NIGHT, "source": d.id, "block": block,
@@ -270,8 +281,8 @@ static func press_night(w, d, nd: int, grounds: bool, admitted: bool = false, pr
 			outcome = "refusal"
 		elif walking_gift:
 			_add_outing_stakes(w, d, parts)
-			if d.claim_public or _mind().decide(w, d, "podium_gift_outing", parts, "Pressed on night %d: admit I was out with my gift (%s)?" % [nd, d.role]):
-				MindMeeting._public_disclosure(w, d, lines, facts, false)
+			if not load("res://sim/safety_lie.gd").hidden(d) or _mind().decide(w, d, "podium_gift_outing", parts, "Pressed on night %d: admit I was out with my gift (%s)?" % [nd, d.role]):
+				MindMeeting._come_forward(w, d, "only its real gift explains being out", lines, facts, false)
 				lines.append(_say(d, "podium_gift_outing", "So yes, I was out %s, on %s. That was my gift's work." % [C.spoken_when(nd, w.day), C.block_name(block)],
 					{"when": C.spoken_when(nd, w.day), "block": C.block_name(block)}))
 				facts.append({"kind": "alibi", "subject": [d.id], "home": false, "day": nd, "phase": C.NIGHT, "source": d.id, "block": block,
