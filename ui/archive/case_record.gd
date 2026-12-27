@@ -40,6 +40,7 @@ static func script_label(c: Dictionary) -> String:
 	match str(c.get("script_kind", "")):
 		"dynamic": return "Dynamic"
 		"default": return ScriptDef.DEFAULT_NAME
+		"starter": return ScriptDef.STARTER_NAME
 	return str(c.script.get("name", ScriptDef.DEFAULT_NAME))
 
 
