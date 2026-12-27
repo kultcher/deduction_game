@@ -47,6 +47,8 @@ const AVERAGE = {"credibility": 0.5, "npc_trust": 0.5, "confidence": 0.5, "insig
 ##     Quill, Nov 19). `after` is the same either way.
 ## `profile.stands_for`: board numbers of the filed case `value` is a changed copy of (case_pulls.gd takes a card out): it's
 ## judged in that case's place, as if that case had been put this way.
+## `profile.without`: cards this listener has never heard of, in any case of the player's, before or after (case_pulls.gd: what a
+## case would be without a card, not what it would be to a town that remembers it from the last version; Bailiff's reviewer on #1547).
 ## `profile.hearing_only`: just what the listener would hold with the case, not what they'd conclude: {"ready", "issues",
 ## "plan_after", "doubt_after"}, the same as in the full answer, for a caller that asks its own question of them (card_picks.gd).
 static func judge(g, value: Dictionary, profile: Dictionary = {}) -> Dictionary:
@@ -122,6 +124,13 @@ static func judge(g, value: Dictionary, profile: Dictionary = {}) -> Dictionary:
 	current["watched"] = []  # the player's own watch record: never heard by the town (Codex on #326)
 	var ledger: Dictionary = _public_hearing(g, value)
 	ledger.merge(kept)
+	var gone: Array = p.get("without", [])
+	if not gone.is_empty():
+		for eid in ledger.keys():
+			if str(ledger[eid].get("meta", {}).get("workshop_card", {}).get("id", "")) in gone:
+				ledger.erase(eid)
+		for snap in earlier.values():
+			snap.selected = snap.selected.filter(func(id): return not str(id) in gone)
 	var before_ledger: Dictionary = ledger
 	var before_cases: Dictionary = earlier
 	if str(p.get("baseline", "marginal")) == "without_cards":

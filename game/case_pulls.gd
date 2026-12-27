@@ -85,7 +85,7 @@ static func _strength(job: Dictionary, drop: Array) -> Variant:
 	var left: Dictionary = _without(job.value, drop)
 	if left.cards.is_empty():
 		return 0.0
-	var heard: Dictionary = Live.listener_reading(job.g, left, "without_cards", job.get("filed", []))
+	var heard: Dictionary = Live.listener_reading(job.g, left, "without_cards", {"stands_for": job.get("filed", []), "without": drop})
 	return log(maxf(float(heard.lr), 0.000001)) if heard.get("ready", false) else null
 
 

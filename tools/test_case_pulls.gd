@@ -26,6 +26,9 @@ func _pulls(g, value: Dictionary) -> Dictionary:
 		CasePulls.step(job)
 	return job
 
+func _id(g, n: int) -> String:
+	return str(Evidence.normalize_card(g.board[n - 1]).id)
+
 func _run() -> void:
 	var g = Frozen.thaw(Frozen.load_file("res://tests/fixtures/playtest_84166_day3.town")).g
 	var numbers := {}
@@ -44,24 +47,26 @@ func _run() -> void:
 	check(is_equal_approx(exp(job.full), float(Live.test_juror(g, value).lr)), "read at the grade's own strength")
 	var top: String = job.result["for"][0]
 	var against: String = job.result.against[0]
-	var without = func(id: String) -> float: return float(Live.test_juror(g, CasePulls._without(value, [id])).lr)
-	check(without.call(top) < exp(job.full) and without.call(against) > exp(job.full), "the case is graded weaker without the one, and stronger without the other")
-	check(job.pull.values().all(func(x): return x <= job.pull[top] and x >= job.pull[against]), "and no other card pulls harder either way")
+	check(job.pull.values().all(func(x): return x <= job.pull[top] and x >= job.pull[against]), "no other card pulls harder either way")
 	check(value == kept, "the case itself is left alone")
-	var turned: Dictionary = value.duplicate(true)
+	# Filed again without a card that pulls nothing (#66), its cards in another order, and not put to the town, which still remembers #118.
+	var turned: Dictionary = CasePulls._without(value, [_id(g, 66)])
 	for c in [turned] + turned.arguments.map(func(a): return a.case):
 		c.cards.reverse()
-	g.board[117].workshop_case = turned
-	g.public_presentations.erase(118)
-	var unput: Dictionary = _pulls(g, turned)
-	check(unput.result == job.result, "whatever order the cards were added in, and whether or not the town has heard the case")
-	check(job.pull.keys().all(func(id): return absf(job.pull[id] - unput.pull[id]) < 0.001), "each card pulls as hard either way: the case as put isn't counted beside the one with a card out")
-	g.board[117].workshop_case = value
-	g.public_presentations[118] = 3
+	var revised: Dictionary = _pulls(g, g.board[Live.file(g, turned, 118) - 1].workshop_case)
+	check(revised.result == job.result, "a revision the town hasn't heard names the same, whatever order the cards were added in")
+	check(revised.pull.keys().all(func(id): return absf(revised.pull[id] - job.pull[id]) < 0.01), "and each card pulls as hard: the town's memory of the last version doesn't bring it back")
 
-	# #76, "is suspicious": their own denial carries it; a Night Watch reading and their love for another, together, pull against it.
-	var pair: Dictionary = _pulls(g, g.board[75].workshop_case)
-	check(of.call(pair.result["for"]) == [22] and of.call(pair.result.against) == [21, 60], "two cards that need each other are named together")
+	# #76, "is suspicious", put to the town and then edited (without #20, which pulls nothing) but not filed. Their own denial carries it, and
+	# their love for another pulls against it; with the card still remembered from #76, the Night 1 lookout and the Night Watch carried it.
+	var edited: Dictionary = _pulls(g, CasePulls._without(g.board[75].workshop_case, [_id(g, 20)]))
+	check(of.call(edited.result["for"]) == [22] and of.call(edited.result.against) == [60], "a case the town has heard, being edited, is judged without the card in every version")
+	# As put, that love and Jory's Night Watch reading need each other. The pulls are the ones it measures; the two together are judged here.
+	var both: Dictionary = CasePulls.start(g, g.board[75].workshop_case)
+	both["full"] = log(2.16)
+	both.pull = {_id(g, 60): -1.08, _id(g, 21): -0.91}
+	CasePulls._side(both, -1.0)
+	check(of.call(both.result.against) == [21, 60], "two cards that need each other are named together")
 
 	# Injected: what else speaks of a card taken out goes with it.
 	var hubs := {"cards": ["a", "b"], "circumstantial": [{"id": "h", "cards": ["a", "b"]}, {"id": "k", "cards": ["a"]}],

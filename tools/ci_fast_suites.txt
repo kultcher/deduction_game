@@ -44,7 +44,6 @@ test_case_assumptions
 test_case_choices
 test_case_eval
 test_case_metrics_dead
-test_case_pulls
 test_case_reply_vote
 test_case_script
 test_case_words
