@@ -892,6 +892,9 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
   with its own Maniac. On any script, someone waking silenced now settles that it's the Breathstealer. `test_maniac_judge`, `test_breathstealer_demon`.
 - **2026-12-26 (the Maniac beside the Hexer, experimental; Michael, Dec 24):** No script could pair them. → Each death may have been the Maniac's walk or the hex, and the
   day's evidence counts only for the nights no Maniac hunted. On every Maniac script, what people are told of who hunted is now read beside the walks. `test_maniac_judge`.
+- **2026-12-27 (what a Gainsayer or a Registrar rules out):** The same gap, between readings. A Gainsayer's "no Poisoner" and someone's reading that finds the
+  Poisoner were never weighed together in people's own minds, nor "nobody is Ill-Omened" and a Rumormonger who places it, nor a Registrar's answer on someone
+  and the gift that person claims. → They are, so one of the two looks likelier to be lying, and a Registrar who bears a claim out helps it. `test_gainsayer_judge`.
 - **2026-12-27 (a Gainsayer against an excuse; Michael, Dec 27; playtest 76676):** "There's no Changeling" and someone's "that was a Changeling in my face" were
   never weighed together, nor "nobody is Ill-Omened" and a claim to be. → Each tells against the other: one of the two is lying, or the Gainsayer's gift was
   broken. How far depends on whom the listener trusts. `test_gainsayer_judge`.

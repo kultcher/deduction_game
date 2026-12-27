@@ -212,9 +212,21 @@ func _excuses(view: Dictionary, listener: Dictionary, f: Dictionary, x: String, 
 		v["live_activity"] = true
 		v["script_minions"] = ["poisoner", "changeling"]
 		return Connections.refresh(v, Solver.empty_case(), listener, v.cards.filter(func(c): return not c.get("context_only", false)).map(func(c): return str(c.id))).posterior
-	for pair in [[face, no_face, report.call("ot", "", "", "poisoner"), "a Changeling in their face"], [omen, report.call("nb", "", "ill_omened", ""), report.call("om", "", "delusional", ""), "being Ill-Omened"]]:
+	# Other readings: an Archivist who finds the Poisoner, a Rumormonger who places a burden, and a Registrar's answer on what x claims.
+	var ids: Array = view.people.map(func(p): return str(p.id))
+	var rest: Array = ids.filter(func(p): return not p in [x, f.gs, listener.id])
+	var reads := func(id: String, who: String, role: String, data: Dictionary) -> Dictionary:
+		return {"id": id, "fact_id": id, "kind": "report", "source": who, "role": role, "data": data, "night": 0,
+			"observed_at": {"day": 0, "phase": "night"}, "reported_at": {"day": 1, "phase": "evening"}, "text": id}
+	var found: Dictionary = reads.call("ar", x, "archivist", {"pair": [rest[0], rest[1]], "role": "poisoner"})
+	var placed: Dictionary = reads.call("ru", x, "rumormonger", {"pair": [rest[0], rest[1]], "secret": "ill_omened"})
+	var claims: Dictionary = {"id": "cl", "fact_id": "cl", "kind": "claim", "source": x, "subject": x, "subjects": [x], "role": "warden", "data": {}, "observed_at": {"day": 1, "phase": "evening"}, "text": "cl"}
+	var register := func(id: String, roles: Array) -> Dictionary: return reads.call(id, f.gs, "registrar", {"roles": roles, "target": x, "yes": false})
+	for pair in [[found, report.call("np", "", "", "poisoner"), no_face, "finding the Poisoner"], [placed, report.call("nb", "", "ill_omened", ""), report.call("om", "", "delusional", ""), "placing the Ill-Omened"],
+			[claims, register.call("rw", ["warden", "clerk", "seer"]), register.call("rv", ["veteran", "clerk", "seer"]), "claiming the Warden, which the register denies them"],
+			[face, no_face, report.call("ot", "", "", "poisoner"), "a Changeling in their face"], [omen, report.call("nb", "", "ill_omened", ""), report.call("om", "", "delusional", ""), "being Ill-Omened"]]:
 		var clash: Dictionary = believed.call([pair[0], pair[1]])
 		var calm: Dictionary = believed.call([pair[0], pair[2]])
-		print("  %s: the one who says it %.3f ruled out, %.3f not; the Gainsayer %.3f, %.3f" % [pair[3], clash[x], calm[x], clash[f.gs], calm[f.gs]])
-		check(clash[x] > calm[x] + 0.02, "%s, ruled out by a Gainsayer, tells against whoever says it" % pair[3])
-		check(clash[f.gs] > calm[f.gs], "and a little against the Gainsayer, who may be the liar")
+		print("  %s: the one who says it %.3f ruled out, %.3f not; the one who ruled it out %.3f, %.3f" % [pair[3], clash[x], calm[x], clash[f.gs], calm[f.gs]])
+		check(clash[x] > calm[x] + 0.02, "%s, once ruled out, tells against whoever says it" % pair[3])
+		check(clash[f.gs] > calm[f.gs], "and a little against whoever ruled it out, who may be the liar")
