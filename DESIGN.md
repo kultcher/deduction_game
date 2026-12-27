@@ -1006,7 +1006,8 @@ Right-clicking a string cuts it, and Undo ties it again (Michael, Dec 26).
   it was toward and by kind, and adds it as one card that weighs what linking the same
   cards by hand would. Accusations are listed there for reference only.
 - **Links** between evidence and the premise; contradicting statements merge into a
-  contradiction card that offers the challenges.
+  contradiction card that offers the challenges. A sighting contradicts a home alibi, and a Gainsayer's
+  reading contradicts what it rules out: a Changeling excuse, or a claim to that burden (Michael, Dec 27).
 - **Challenges** on a card: Mistaken or Lying. A
   gift reading against an alibi offers both explanations ("the alibi is false" / "the report
   is false"). The reading labels (Michael, Nov 18): **Mistaken**, an honest mistake (the old
@@ -1774,6 +1775,10 @@ log, never in `w.npcs`. Plan and history: `docs/archive/shadow_self_plan.md`.
     spare from evil's bluff list (`switch_taken_bluff`, #390).
   - **Caught out at night:** pressed again about a night out, it may claim a walking gift that explains it, in
     private or at the podium. Only from its own spares; with none, it stays put.
+    So it may, too, when asked about its gift in private after being caught with a gift that
+    stays home for its bluff; if it doesn't, it refuses rather than hint at that one. About to
+    claim before the town, its Insight decides, and a dull one still claims the gift that
+    doesn't fit (`sim/caught_out.gd`; Michael, Dec 27).
   - **A deliberate double claim:** a Minion may take a gift it has heard someone claim, to cast doubt on them.
   - **Taking a claim back** (Michael, Dec 24; `sim/take_back.gd`; only with "Good townsfolk may lie" on, which players can't yet switch on). Evil gives up its claim
     before the town and claims another instead, once a game, when it's caught: seen out while claiming a gift that stays home; when the real holder

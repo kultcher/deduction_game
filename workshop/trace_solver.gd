@@ -700,3 +700,18 @@ static func compile_assessment(view: Dictionary, selected_by_night: Dictionary) 
 		_compiled_cache.clear()
 	_compiled_cache[digest] = compiled.duplicate(true)
 	return compiled
+
+
+## Takes the searches worked out with any of `ids` (traces) out of `claim`, a compiled case: the judge reads those scenes' other traces for
+## themselves. For asking what a case is worth without a card (game/case_pulls.gd).
+static func drop_traces(claim: Dictionary, ids: Array) -> void:
+	if not claim.has("trace_assessments"):
+		return
+	for ta in claim.trace_assessments:
+		var kept: Array = ta.scenes.filter(func(sc): return not ["selected_trace_id", "sibling_trace_id", "third_trace_id"].any(func(k): return str(sc.get(k, "")) in ids))
+		if kept.size() < ta.scenes.size():
+			ta.scenes = kept
+			ta.digest = "%s without %s" % [ta.digest, ",".join(PackedStringArray(ids))]
+	claim.trace_assessments = claim.trace_assessments.filter(func(ta): return not ta.scenes.is_empty())
+	if claim.trace_assessments.is_empty():
+		claim.erase("trace_assessments")

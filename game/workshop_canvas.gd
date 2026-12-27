@@ -252,14 +252,19 @@ static func status(g, value: Dictionary) -> Dictionary:
 		issues = [UNCHOSEN_CHALLENGE] + issues.filter(func(i): return i != Assess.INVALID_CHALLENGE)
 	return {"ready": prepared.ready and not blocked, "audience_ready": audience_ready, "blocked": blocked, "issues": issues}
 
-static func file(g, value: Dictionary, previous: int = 0) -> int:
-	if g.workshop_presenting:
-		g.last_error = "Wait for the current presentation to finish before changing a filed case."
-		return -1
+## The case filing an edit of `previous` would replace: its latest version, or 0 if it was deleted.
+static func _replaces(g, previous: int) -> int:
 	if previous > 0 and previous <= g.board.size() and g.board[previous - 1].get("deleted", false):
 		previous = 0
 	while previous > 0 and previous <= g.board.size() and g.board[previous - 1].get("superseded_by", 0) > 0:
 		previous = g.board[previous - 1].superseded_by
+	return previous
+
+static func file(g, value: Dictionary, previous: int = 0) -> int:
+	if g.workshop_presenting:
+		g.last_error = "Wait for the current presentation to finish before changing a filed case."
+		return -1
+	previous = _replaces(g, previous)
 	var check = status(g, value)
 	if check.blocked:
 		g.last_error = "\n".join(PackedStringArray(preload("res://game/case_words.gd").plain(g, player_issues(g, value, check.issues, previous))))
@@ -298,6 +303,14 @@ static func file(g, value: Dictionary, previous: int = 0) -> int:
 	if g.state_digests:
 		g.w.dlog.add("state_digest", "", "", g.w.state_digest())
 	return number
+
+## `value` as an edit of filed case `previous` (0 for a new one), for grading before it's filed. Unsaid, a case the town has heard is graded
+## with that version still standing beside it, and comes out wrong (Quill, Dec 27: 11 of 16 one-card edits of two of Michael's cases).
+static func revising(g, value: Dictionary, previous: int) -> Dictionary:
+	previous = _replaces(g, previous)
+	if previous < 1 or previous > g.board.size() or g.board[previous - 1].get("workshop_case", {}) == value:
+		return value
+	return value.merged({"revises": previous}, true)
 
 ## The test juror: how an average listener would take the case, put to the town today
 ## (Michael, Nov 19, juror fix (a), option (i)): the full listener path
@@ -478,11 +491,12 @@ static func _counted_plan(plan: Dictionary, counted: Array) -> Dictionary:
 ## lr (the odds ratio of chance over chance_before)}.
 ## `baseline`: "without_cards", the badge's; or "marginal", from what the town has heard already
 ## (partly_known_note).
-static func listener_reading(g, value: Dictionary, baseline: String = "without_cards") -> Dictionary:
+## `changed`: what `value` is a changed copy of and the cards taken out of it (ProfileJudge: `stands_for`, `without`).
+static func listener_reading(g, value: Dictionary, baseline: String = "without_cards", changed: Dictionary = {}) -> Dictionary:
 	var Connections = preload("res://workshop/connections.gd")
 	# The case against a town that hasn't heard its cards (Lantern's "without_cards"): how strong
 	# the case is as heard, not what presenting it adds (that's the town note's question).
-	var pj: Dictionary = Connections.judge_for_profile(g, value, {"baseline": baseline})
+	var pj: Dictionary = Connections.judge_for_profile(g, value, {"baseline": baseline}.merged(changed))
 	if not pj.get("ready", false):
 		return {"ready": false, "issues": pj.get("issues", ["This case can't be weighed as the town would hear it."])}
 	var conclusion: Dictionary = value.get("conclusion", {})
@@ -737,7 +751,7 @@ static func revision_weakens(g, value: Dictionary, previous: int, listener_id: S
 	if JSON.stringify(oc) != JSON.stringify(nc):
 		return {}
 	var before: float = _premise_chance(g, old, listener_id)
-	var after: float = _premise_chance(g, value, listener_id)
+	var after: float = _premise_chance(g, revising(g, value, previous), listener_id)
 	if before < 0.0 or after < 0.0 or after >= before - 1e-9:
 		return {}
 	return {"text": REVISION_WEAKENS_TEXT, "before": before, "after": after}
