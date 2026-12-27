@@ -1,7 +1,7 @@
 # Seconds per suite on GitHub's Linux runners. tools/ci_pick_suites.py balances all shards with
 # these; a missing suite counts as 15 s.
 # Refreshed Dec 26, after main's fourth shard ran past its two-hour limit: 155 suites had no time
-# here (the longest takes 11 minutes), and the rest took about twice their Dec 14 times. Each is
+# here (the longest takes 13 minutes), and the rest took about twice their Dec 14 times. Each is
 # the suite's median over five successful full runs: 51999322783, 51984111257, 51970165734
 # (nightly), 51876412075 and 51867473813. Main push runs are used this time, as only one of the newest was a nightly.
 # Refresh again the same way after a big conversion or when shards drift past 25% of the mean.
