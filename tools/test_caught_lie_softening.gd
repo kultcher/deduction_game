@@ -35,6 +35,7 @@ func check(ok: bool, label: String) -> void:
 func _init() -> void:
 	_views()
 	_softer()
+	_owned_unasked()
 	_contradicted_doubt()
 	_admitted_place()
 	_shared_admission()
@@ -101,6 +102,41 @@ func _softer() -> void:
 	var excused: Dictionary = Live.shape_reading(g, _case(g, x.id, ["HOMEX", "SEENX", "ADMITX"]))
 	check(plain.get("ready", false) and excused.get("ready", false) and float(excused.lr) < float(plain.lr),
 		"with \"Fine, I was out\" standing, the caught lie weighs less against them (x%.3f against x%.3f)" % [float(excused.get("lr", 0.0)), float(plain.get("lr", 0.0))])
+
+
+## Owning up unasked (Michael, Dec 26; playtest 70821): "I was home", then a walking gift claimed with a report for that
+## very night, softens the lie as an excuse given when confronted does. The claims are made by hand, as `case`, so the
+## rule is tested whatever a deal's people would say; it reads only the cards, so whose they are can't matter.
+func _owned_unasked() -> void:
+	var soft: float = Tuning.Workshop.EXCUSED_OWN_ALIBI_OUT
+	var rate := func(evil: bool, told_day: int, report: Dictionary, more: Array = [], home_night: int = 1) -> float:
+		var f: Dictionary = _game()
+		var g = f.g
+		var x = g.w.npcs.filter(func(n): return n.is_evil())[0] if evil else f.x
+		# Each is told on its own day: the board stamps a card with the day it's added.
+		var tell := func(day: int, card: Dictionary):
+			g.w.day = day
+			GameBoard.add_card(g, {"source": x.id, "phase": C.NIGHT}.merged(card))
+		var home: Dictionary = {"kind": "alibi", "subject": [x.id], "day": home_night, "home": true, "block": x.home_block, "text": "HOME"}
+		if not report.is_empty() and told_day < 3:
+			tell.call(told_day, {"kind": "info", "day": 1, "text": "REPORT"}.merged(report))
+		tell.call(3, home)
+		if not report.is_empty() and told_day >= 3:
+			tell.call(told_day, {"kind": "info", "day": 1, "text": "REPORT"}.merged(report))
+		g.w.day = 4
+		for m in more:
+			tell.call(4, {"kind": "alibi", "subject": [x.id], "day": 1, "home": false, "block": "", "text": "ADMIT"}.merged(m))
+		return float(_card(Live.view(g), "HOME").get("out_rate", -1.0))
+	var someone: String = str(_game().g.w.living_good()[1].id)
+	var watch: Dictionary = {"role": "nightwatch", "data": {"block": "market", "seen": [someone]}}
+	check(rate.call(false, 3, {}) < 0.0, "\"I was home\" alone keeps the ordinary rate")
+	check(is_equal_approx(rate.call(false, 3, watch), soft), "a walking gift told of the same day, with a report for that night, softens it")
+	check(is_equal_approx(rate.call(false, 4, watch), soft), "so does one told the next day")
+	check(is_equal_approx(rate.call(true, 3, watch), soft), "evil's bluff gets the same")
+	check(rate.call(false, 2, watch) < 0.0, "a report told before the \"home\" isn't owning up to it")
+	check(rate.call(false, 3, {"role": "surveyor", "data": {"block": "hill", "same": false}}) < 0.0, "a gift that stays home explains nothing")
+	check(rate.call(false, 3, watch, [], 2) < 0.0, "a report for another night explains nothing")
+	check(is_equal_approx(rate.call(false, 3, watch, [{"excuse": "admit", "excuses_night": 1}]), soft), "owning up both ways softens it once")
 
 
 func _case(g, target: String, texts: Array) -> Dictionary:
