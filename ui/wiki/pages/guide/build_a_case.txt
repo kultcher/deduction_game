@@ -73,7 +73,7 @@ The next day, in the same town.
 - Nisha, shown the Lookout: “I went to Finnegan’s door. I hold an Unrequited love for them.”
 - Lian, the [Rumormonger](role:rumormonger): one of Isobel and Finnegan is Delusional.
 
-**The argument:** Nisha lied about staying home, then gave an innocent reason once caught. But only one [Burden](guide:burdens) is in play. If it’s Delusional, nobody is Unrequited, and the reason is a lie as well. Finnegan’s reading backs up Jory, the other witness.
+**The argument:** Nisha lied about staying home, then gave an innocent reason once caught. But only one [Burden](guide:burdens) is in play. If it’s Delusional, nobody is Unrequited, and the reason is a lie as well. Finnegan’s reading backs up Jory, the other witness. If Finnegan is the Delusional one, that reading is worth less, but your own Lookout still stands.
 
 **What happened:** Nisha was hanged, with 8 votes of 10.
 
