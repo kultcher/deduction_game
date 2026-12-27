@@ -1,0 +1,69 @@
+## The tooltip on a case's grade in the Workshop (Michael, Dec 27; playtest 54667): the grade in words, the cards that pull
+## it hardest each way (game/case_pulls.gd, a moment after the grade), then what else there is to know about it. One
+## plain text, so it reads the same wherever it's shown; `build` colours it for the screen.
+extends RefCounted
+const Live = preload("res://game/workshop_canvas.gd")
+const UITheme = preload("res://ui/theme.gd")
+
+const FOR := "▲ Pulls hardest for it"
+const AGAINST := "▼ Pulls hardest against it"
+const TOGETHER := "These two only count together."
+const CLASH := " The clashing cards are outlined in red."
+const WIDTH := 430.0
+const TINTS := {FOR: "4f8a3f", AGAINST: "b0402f"}
+const NUMBER := "8a5a1c"
+
+
+## Its lines, "" for a gap. `says` is the grade in words; `name_of` turns an id into a name; `elsewhere` is the line for a
+## case that points more at someone else, or "".
+static func lines(badge: Dictionary, says: String, name_of: Callable, elsewhere: String) -> Array:
+	var out: Array = []
+	if badge.get("headline", "") != "":
+		out.append(badge.headline + CLASH)
+	out.append(says)
+	if badge.get("category", "") == "empty":
+		out.append(badge.get("reason", ""))
+	for c in badge.get("listener", {}).get("challenges", []):
+		out.append(Live.lie_call_line(c, name_of))
+	var pulls: Dictionary = badge.get("pulls", {})
+	for side in [[FOR, pulls.get("for", [])], [AGAINST, pulls.get("against", [])]]:
+		if side[1].is_empty():
+			continue
+		out.append_array(["", side[0]])
+		for c in side[1]:
+			out.append(("#%d  " % c.n if int(c.n) > 0 else "") + c.text)
+		if side[1].size() > 1:
+			out.append(TOGETHER)
+	var also: Array = [elsewhere, badge.get("town_note", ""), badge.get("raises_text", "") if badge.has("against") else ""].filter(func(t): return t != "")
+	if not also.is_empty():
+		out.append_array([""] + also)
+	return out
+
+
+static func plain(said: Array) -> String:
+	return "\n".join(PackedStringArray(said))
+
+
+static func build(text: String) -> Control:
+	var l := RichTextLabel.new()
+	l.bbcode_enabled = true
+	l.fit_content = true
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l.custom_minimum_size.x = WIDTH
+	l.add_theme_color_override("default_color", UITheme.color("ink"))
+	l.add_theme_font_size_override("normal_font_size", 15)
+	say(l, text)
+	return l
+
+
+static func say(l: RichTextLabel, text: String) -> void:
+	var number := RegEx.create_from_string("^#\\d+(?=  )")
+	var said: Array = []
+	for line in text.split("\n"):
+		var safe: String = line.replace("[", "[lb]")
+		if TINTS.has(line):
+			safe = "[color=#%s]%s[/color]" % [TINTS[line], line]
+		else:
+			safe = number.sub(safe, "[color=#%s]$0[/color]" % NUMBER)
+		said.append(safe)
+	l.text = "\n".join(PackedStringArray(said))
