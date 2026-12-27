@@ -58,10 +58,14 @@ func _run() -> void:
 	var reading: Dictionary = Solver.card_by_id(view, _id(g, 75))
 	var worlds: Array = Solver.universe(view)
 	var table: PackedByteArray = Solver.report_table(view, word)
-	var holds: PackedByteArray = Solver.reading_holds_table(view, reading)
+	var market: int = 0
+	for p in view.people:
+		if p.home == str(reading.data.block):
+			market |= 1 << Solver.person_index(view, p.id)
 	var right := true
 	for i in range(worlds.size()):
-		var lied: bool = holds[i] == 0 and TimeModel.evil_at(view, worlds[i], "isolde", reading.observed_at)
+		var alike: bool = worlds[i].evil & market in [0, market]
+		var lied: bool = not alike and TimeModel.evil_at(view, worlds[i], "isolde", reading.observed_at)
 		right = right and (table[i] == 1) == lied
 	check(right and table.count(1) > 0 and table.count(1) < table.size(), "it holds just where she's evil and the reading isn't so")
 
@@ -81,6 +85,22 @@ func _run() -> void:
 	for i in range(worlds.size()):
 		just_evil = just_evil and (clerk_table[i] == 1) == TimeModel.evil_at(clerk_view, worlds[i], "fenwick", clerk.lies[0].observed_at)
 	check(just_evil, "a Clerk's lie doesn't make the two they named evil")
+
+	# A Dowser's count, made here for Isobel: two evil among three. A Marked soul can stand in for one of them on an honest gift, but it's
+	# still not two.
+	var count: Dictionary = reading.duplicate(true).merged({"id": "count", "role": "dowser", "data": {"group": ["greta", "agnes", "odette"], "count": 2}}, true)
+	count["lied_at"] = reading.observed_at
+	var counted: PackedByteArray = Solver.lie_table(view, {"lies": [count], "liar": "isolde"})
+	var bits: Array = count.data.group.map(func(p): return 1 << Solver.person_index(view, p))
+	var fact := true
+	var fooled := 0
+	var fits: PackedByteArray = Solver.reading_holds_table(view, count)
+	for i in range(worlds.size()):
+		var isnt: bool = bits.filter(func(b): return worlds[i].evil & b).size() != 2
+		var evil_teller: bool = TimeModel.evil_at(view, worlds[i], "isolde", reading.observed_at)
+		fact = fact and (counted[i] == 1) == (isnt and evil_teller)
+		fooled += 1 if isnt and evil_teller and fits[i] == 1 else 0
+	check(fact and fooled > 0, "a count is false wherever it's the wrong number, a Marked soul in it or not (%d worlds)" % fooled)
 
 	# An earlier case the town has heard (#79) calls Isobel a liar too: a new case has only its own calls believed.
 	g.board[78].workshop_case = _calling(g, 79, [75])

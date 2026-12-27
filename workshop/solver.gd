@@ -375,6 +375,39 @@ static func lie_shows(reading: Dictionary) -> bool:
 	var role: String = str(reading.get("role", ""))
 	return role in LIE_SHOWS or is_minion_group(role) or (role == "confessor" and bool(reading.get("data", {}).get("good", false)))
 
+## Where a reading is so as a matter of fact. reading_holds_table asks whether an honest gift could have read it, and a gift may
+## take a Marked soul for evil: "two evil among them" fits one evil and one Marked, and is false all the same (Codex on #1551).
+## So a world with a Marked soul in the reading takes the answer of the same world with the mark elsewhere. Readings about the
+## burden itself keep theirs.
+static func _truly_holds(view: Dictionary, reading: Dictionary) -> PackedByteArray:
+	var holds: PackedByteArray = reading_holds_table(view, reading)
+	if str(reading.get("role", "")) in ["seer", "rumormonger", "gainsayer", "chronicler"]:
+		return holds
+	var data: Dictionary = reading.get("data", {})
+	var named: int = int(_cached_block_masks.get(str(data.get("block", "")), 0)) if not data.has("group") else 0
+	var text: String = JSON.stringify(data)
+	for p in view.people:
+		if text.contains("\"%s\"" % p.id):
+			named |= 1 << person_index(view, p.id)
+	var worlds: Array = universe(view)
+	var key := func(w: Dictionary) -> Dictionary:
+		var k: Dictionary = w.duplicate()
+		for field in ["marked", "modifier", "holders", "__key", "__i"]:
+			k.erase(field)
+		return k
+	var plain: Dictionary = {}
+	var fooled: Array = []
+	for i in range(worlds.size()):
+		var m: int = int(worlds[i].get("marked", -1))
+		if m >= 0 and named & (1 << m):
+			fooled.append(i)
+		else:
+			plain[key.call(worlds[i])] = holds[i]
+	var out: PackedByteArray = holds.duplicate()
+	for i in fooled:
+		out[i] = plain.get(key.call(worlds[i]), holds[i])
+	return out
+
 ## The player's word that a teller lied (`lies`: the readings called lies; `liar`: who told them): holds where the
 ## teller was evil when they told them AND none of them is so (Michael, Dec 27: a lie call means both). Readings that
 ## can't all be false leave only the first half.
@@ -390,7 +423,7 @@ static func lie_table(view: Dictionary, card: Dictionary) -> PackedByteArray:
 	evil.fill(1)
 	var out: PackedByteArray = evil.duplicate()
 	for reading in card.lies:
-		var holds: PackedByteArray = reading_holds_table(view, reading) if lie_shows(reading) else PackedByteArray()
+		var holds: PackedByteArray = _truly_holds(view, reading) if lie_shows(reading) else PackedByteArray()
 		for i in range(worlds.size()):
 			if evil[i] != 0 and not TimeModel.evil_at(view, worlds[i], liar, reading.lied_at):
 				evil[i] = 0
