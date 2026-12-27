@@ -95,6 +95,22 @@ func _judged() -> void:
 	var bad: Dictionary = Picks.score(g, value.call("jory", "jory", "evil"), board)
 	check(bad.picks[0].counts and is_equal_approx(bad.score, -float(bad.picks[0].p)), "a wrong one that the case leans on costs its chance (%.2f)" % bad.score)
 
+	# A card nobody can weigh is left out, and the rest still judged. The rumour is worded and built as sim/social_approaches.gd does for
+	# someone who won't say who told them; it's injected because this town had none.
+	var odd = _town()
+	preload("res://game/game_board.gd").add_card(odd, {"kind": "claim", "role": "medium", "subject": [], "source": "rumour", "anonymous": true, "via": "kiran",
+		"text": "Via Kiran: someone privately claims to be the Medium."})
+	var odd_view: Dictionary = Live.view(odd)
+	var alone: Array = odd_view.cards.filter(func(c): return c.source == "rumour" and c.kind == "claim").map(func(c): return c.id)
+	check(alone.size() == 1 and not PJ.can_hear(odd, Picks._whole_board(odd_view, "agnes", alone)) and PJ.can_hear(odd, Picks._whole_board(odd_view, "agnes", [arch.id])),
+		"a rumour that someone, unnamed, is the Medium can't be weighed, and a reading can")
+	check(odd_view.cards.filter(func(c): return c.id in alone)[0].unweighable, "and the Workshop says so on its card")
+	for c in odd_view.cards:
+		c.unweighable = c.unweighable and c.id not in alone  # as if the Workshop had let it through
+	var rest: Dictionary = Picks.board_odds(odd, odd_view, "agnes")
+	check(not rest.is_empty() and rest.weights.size() == board.weights.size() and range(board.weights.size()).all(func(i): return is_equal_approx(rest.weights[i], board.weights[i])),
+		"with that rumour on the board, the rest is judged just as before")
+
 	# Several Lying calls on one person are one judgement, right only if they all are (Michael, Dec 25).
 	var lies: Dictionary = {}
 	for x in view.cards.filter(func(c): return c.source == "dorian" and c.role == "lamplighter" and c.kind == "report"):

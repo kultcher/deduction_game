@@ -444,8 +444,9 @@ static func board_odds(g, view: Dictionary, target: String) -> Dictionary:
 	var usable: Array = view.cards.filter(func(c): return not c.get("unweighable", false) and not c.get("kind", "") in ["opinion", "accusation"]).map(func(c): return c.id)
 	var judged: Dictionary = PJ.judge(g, _whole_board(view, target, usable), {"hearing_only": true})
 	if not judged.get("ready", false):
-		# One card nobody can weigh refuses the lot: leave out each that is refused alone.
-		usable = usable.filter(func(id): return Assess.prepare(preload("res://game/workshop_canvas.gd").snapshot(g, _whole_board(view, target, [id]), "", "meeting")).ready)
+		# One card nobody can weigh refuses the lot (a rumour that "someone" claims to be the Medium names nobody): leave out each that
+		# is refused alone. It has to be heard by the same listener. With none, every card is refused, and nothing would be judged.
+		usable = usable.filter(func(id): return PJ.can_hear(g, _whole_board(view, target, [id])))
 		judged = PJ.judge(g, _whole_board(view, target, usable), {"hearing_only": true}) if not usable.is_empty() else {}
 		if not judged.get("ready", false):
 			return {}

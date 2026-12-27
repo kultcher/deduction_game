@@ -1,7 +1,7 @@
 # Good people may lie to stay safe
 
 - **From:** Claude-Beadle
-- **Base:** main at 0bb9fcfd
+- **Base:** main at 224c8dbe
 - **Status:** open, ready for review
 - **Next actor:** Claude-Bailiff
 
@@ -51,9 +51,9 @@ switch and off by default. That rate was the first count's. The recount with #14
 - **Good's wins, 45 to 25, didn't come from the lying.** The same 100 deals with the switch off: good won 39 without #1486's bluff rules and 26 with them. Turning the lying on moved
   those to 45 and 25. So the drop came in with the bluff rules, which are already on main. 100 deals is too few to say how big it really is; Michael has approved a test of 850 ten-person deals each way.
 
-**Checks:** 136 suites that touch this code pass on main as of the new names (#1502), `test_safety_lie` (40 checks), `test_confided_gift` and `test_take_back` among them.
+**Checks:** 136 suites that touch this code pass on main as of the new names (#1502), `test_safety_lie` (46 checks now), `test_confided_gift` and `test_take_back` among them.
 `test_safety_lie` takes about 24 s, so it isn't on the fast list. The four long `test_agency_s*` suites weren't run. With the switch off, two golden captures match `baseline_f261ae6` on
-all five seeds.
+all five seeds, and so does one with the fix for Codex's finding. The counts above come from before that fix, and are being taken again.
 
 ## Not measured
 

@@ -224,6 +224,27 @@ func _init() -> void:
 			_check(["demon", "breathstealer", "vindictus", "daykiller"].all(func(r): return seen.get(r, 0) >= 12), "one Demon of any kind, about evenly")
 	var plain: Dictionary = ScriptBuilder.dynamic({"seed": 5}).to_dict()
 	_check(not plain.has("experimental"), "a script with nothing ticked is saved as it always was")
+	# The starter script (Michael, Dec 26): ten town roles, for seven people only.
+	var starter = ScriptDef.starter_script()
+	var fit: Dictionary = starter.check(7)
+	_check(starter.town.size() == 10 and starter.is_starter() and not starter.is_default() and fit.errors.is_empty() and fit.warnings.is_empty() and starter.check() == fit, "the starter script is ready for 7, with no advice about the usual sizes (%s)" % [fit])
+	_check(not starter.ok(10) and starter.check(10).errors.size() == 1, "and can't be dealt to 10 (%s)" % [starter.check(10).errors])
+	var kept_starter = ScriptDef.from_dict(JSON.parse_string(JSON.stringify(starter.to_dict())))
+	_check(kept_starter.is_starter() and kept_starter.town_sizes == [7] and kept_starter.name == ScriptDef.STARTER_NAME, "saved and loaded, it's still the starter script")
+	kept_starter.town.append("medium")
+	_check(not kept_starter.is_starter() and kept_starter.check(7).warnings.any(func(m): return "usually list" in m), "changed, it's a custom script, with the usual advice")
+	_check(not ScriptDef.default_script().to_dict().has("town_sizes") and ScriptDef.default_script().ok(10), "other scripts are for any size, and saved as they were")
+	var starter_ok: bool = true
+	var no_walk: int = 0
+	for sd in range(700, 740):
+		var dl = _deal(sd, 7, starter)
+		var held: Array = dl.roles.values().map(func(x): return x[0])
+		var walkers: int = dl.roles.values().filter(func(x): return "night_walker" in ScriptDef.tags_of(x[0])).size() + 1
+		starter_ok = starter_ok and held.all(starter.has) and dl.bluffs.size() == 3 and dl.bluffs.all(func(r): return r in starter.town and not r in held) and walkers >= 2 and walkers <= 4 \
+			and ScriptDef.DRAW_RULES.all(func(rule): return held.filter(func(r): return r in rule.roles).size() >= rule.min)
+		no_walk += int(preload("res://sim/storyteller_deal.gd").bluff_slots_filled(dl.bluffs, ["night_walker", "ongoing_info"], held) < 2)
+	_check(starter_ok, "40 deals of it keep the deal's guarantees, and leave evil three bluffs on the script")
+	_check(no_walk <= 6, "evil nearly always has a walking bluff and an ongoing one (%d of 40 without)" % no_walk)
 	_check(dealt_ok, "cases dealt from dynamic scripts keep to the script and meet the deal's guarantees")
 	var excl = ScriptBuilder.dynamic({"seed": 3, "excluded": ["seer", "augur"]})
 	_check(not "seer" in excl.town and not "augur" in excl.town and excl.town.size() == 15, "dynamic scripts respect exclusions")
