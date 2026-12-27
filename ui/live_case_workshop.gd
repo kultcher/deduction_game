@@ -1315,7 +1315,7 @@ func _start_pulls() -> void:
 	for id in canvas.badges:
 		var badge: Dictionary = canvas.badges[id]
 		if badge.get("ready", false) and badge.get("category", "empty") != "empty" and not badge.has("pulls") and board.nodes.has(id):
-			_pulls[id] = CasePulls.start(g, board.compile(id))
+			_pulls[id] = CasePulls.start(g, Live.revising(g, board.compile(id), files.get(id, 0)))   # as the grade is (Quill, #1560)
 	set_process(not _pulls.is_empty())
 
 func _process(_delta: float) -> void:

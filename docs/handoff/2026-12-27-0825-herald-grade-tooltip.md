@@ -32,3 +32,7 @@ Workshop editor or the test juror. Golden is identical.
 (`busy`, set by main), since the Workshop can be on screen then and both use the solver. Checked in
 `test_grade_tooltip` (a pending job stays untouched) and `test_deliberating_overlay` (main's flag reaches the Workshop).
 Not touched: the grading timer (`juror_timer`) has the same gap, for Argon's thread fix.
+
+**After #1560:** main is merged in, and while a case the town has heard is being edited, the cards are worked out from the
+same case as its grade (`Live.revising`). `test_grade_tooltip` now has 21 checks; on 84166's case #76 without card #22, the
+two disagreed before (x1.75 against x0.72). Golden is identical to `baseline_733288e`.

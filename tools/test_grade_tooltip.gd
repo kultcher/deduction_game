@@ -23,6 +23,7 @@ func _init() -> void:
 func _run() -> void:
 	_words()
 	await _editor()
+	await _revising()
 	print("Grade tooltip: %d checks, %d failures" % [checks, fails])
 	quit(1 if fails else 0)
 
@@ -105,6 +106,32 @@ func _editor() -> void:
 	ed.board.version += 1
 	await process_frame
 	check(ed._pulls.is_empty(), "the case changed: the old work is dropped")
+	ed.queue_free()
+	await process_frame
+
+## An edit of a case the town has heard: the cards are worked out from the same case as the grade (Quill, #1560). Case #76 of
+## playtest 84166, without its card #22.
+func _revising() -> void:
+	var g = Frozen.thaw(Frozen.load_file("res://tests/fixtures/playtest_84166_day3.town")).g
+	ed = Editor.new()
+	ed.g = g
+	root.add_child(ed)
+	for i in 3:
+		await process_frame
+	ed.juror_timer.wait_time = 1000.0
+	ed._last_touch = Time.get_ticks_msec() + 100000
+	ed.tabs.open_filed(76)
+	var out: Array = ed.board.nodes.keys().filter(func(id): return id.begins_with("e:") and Live.card_is(g.board[21], id.trim_prefix("e:")))
+	check(out.size() == 1, "the heard case is open, with the card in it")
+	ed.remove_node(out[0])
+	ed._run_test_juror()
+	var id: String = ed._pulls.keys()[0] if not ed._pulls.is_empty() else ""
+	check(id != "", "the edited case has a grade, and its cards are to be worked out")
+	if id != "":
+		ed.step_pulls()
+		var grade: float = ed.canvas.badges[id].lr
+		var from: float = exp(ed._pulls[id].full)
+		check(absf(from - grade) < 0.001, "from the same case as the grade (x%.2f, x%.2f)" % [from, grade])
 	ed.queue_free()
 	await process_frame
 
