@@ -8,6 +8,71 @@ decisions that haven't reached main.
 Dates are Michael's (US Eastern). The log starts on Dec 6, 2026. For earlier work, see
 `BACKLOG_COMPLETED.md` and `docs/handoff/`.
 
+## Dec 26, 2026
+
+### Starting a case (Herald, Limner, Quill)
+- **New Case opens on Script Select** (Michael), with four cards: Lesser Evils, The Usual Sinners, Dynamic and Custom. Picking one opens a setup page with only what that script
+  needs. "Load from File" is inside Custom now. #1513
+- **Lesser Evils is new** (Michael): a smaller script for someone who has just finished the tutorial, for seven people only. It has ten town roles, the Poisoner and Revenant,
+  the Marked and Ill-Omened, and the ordinary Demon. The Poisoner is in about half its games on purpose. It's about as hard as The Usual Sinners: good won 37%
+  against 34% with nobody playing (100 games each), and 68% against 63% with the test bot (80 each). #1510
+- **Dynamic can allow experimental roles** (Michael), with a box each for Townsfolk, Minions and Demons. A tick lets them be drawn, but doesn't promise one. #1506, #1513
+- **The Confessor and the Augur now count as experimental** (Michael). Without the Townsfolk box, the Seer is on every Dynamic script, as the only gift left that points at the
+  Demon. An old case number can build a different Dynamic script. #1506
+
+### New names (Michael; Herald)
+- **Five townsfolk and the town are renamed:** Isolde is Isobel, Dorian is Desmond, Merrin is Merritt, Fenwick is Finnegan, Hollis is Howell, and Hollowmere is Vesper's Cross. The
+  aim is to get away from names AI writing tends to reach for. Golden re-baselined, with only the names changed. #1502
+- **Past Cases' totals use the new names.** Each saved case keeps the names it was saved with. #1507
+
+### Your answers on a case's cards now count (Quill, Herald, Argon)
+- **A right answer makes the case land harder, and a wrong one softer** (Michael). That covers who a reading means, who holds the gift it names, and calling it Lying or Mistaken.
+  Leaving it blank changes nothing. At most, it moves a listener as much as telling them your top suspect. #1477
+- **On a true claim,** answering everything right helped 95% of the time. The likeliest answers helped 78% and hurt 20% (199 cases in 21 towns). #1477
+- **A wrong answer costs something even when other cases have earned the full bonus** (Michael), but never more than its own case had won with that listener. A pick counts once, however many cases tell it, and
+  showing a case in private first doesn't dodge the cost. #1489, #1493, #1496, #1500
+- **Nothing tells you in play whether you were right.** The cards and the manual say it's a gamble, and the reveal says when it won or lost you a vote (Michael). #1480, #1479
+- **It still works when a rumour names nobody.** One such card on the board used to switch the scoring off. #1511
+- **It's quicker to work out,** about seven times faster on the two boards measured. #1488
+
+### Evil's behaviour (Beadle)
+- **Evil's bluffs are chosen to suit the case** (Michael). Whenever the deal allows, there's one role that walks at night and another that learns something every night. It leans towards
+  a first-night role too, and away from the Lamplighter when a real Night Watch could contradict it. In 437 seven-person deals with nobody playing, evil was hanged as
+  often as before (33%), and Lamplighter claims beside a real Night Watch fell from 24 to 5. #1486
+- **The Demon is less keen to kill a claimed Monitor or Magistrate** (Michael), about as keen as for a Lamplighter or a Psychologist. On Friendly, either is twice as likely to be
+  the Seer's Red Herring. #1499
+- **A bluffing Registrar asked to check the person evil is framing says "no"** if they publicly claim a role on its register (Michael). A "yes" backed their claim. #1499
+
+### Good people's gifts
+- **An honest Registrar checks a claim it has heard before anyone it merely suspects,** if the role is on its register (Michael). Claims told in private count. Beadle. #1499
+- **The Wakeman (experimental) no longer clears whoever evil is framing** every time it saw nobody (Michael). It speaks for them only if the town really suspects them and they live
+  there, or the murder was there. Otherwise it names someone who lives there, evil included. It had cleared a framed innocent on 19 such nights of 19, and now does on
+  3. Quill. #1490
+
+### Belief (Lantern, Argon)
+- **The Maniac (experimental) can now share a script with any Demon** (Michael), the Hexer and two Demons at once included. Beliefs hardly move: no group shifted by more than about
+  two points. #1483, #1492
+- **On a script with two Demons, someone waking silenced settles that it's the Breathstealer.** People used to go on half expecting the other. #1492
+- **Judging a town with a Maniac is faster,** by 5% to 11% in the three towns measured. #1498
+- **"Their claimed duty doesn't fit who was seen there"** is now given only the weight it really had. It changes the reasons people give, not what they believe, and it's
+  rare. #1491
+
+### What the player sees (Limner, Artisan, Herald)
+- **The town darkens with each death** (Michael). Trees go bare, the grass dulls, flowers wilt, crows gather at the gallows, and the dead have black ribbon on their doors. #1487
+- **The case board is cork and dyed string** (Michael). String sags between tacks and swings behind the cursor. Right-click a string to cut it, with a snip. #1505, #1509
+- **The title screen has Michael's new round logo.** #1514
+- **There's a playtest version without the AI art or generated music** (Michael), for players who object to it. The normal game is unchanged. It hasn't been opened on
+  Windows yet. #1494
+
+### Tests
+- **The test that a case still lands on later days** no longer expects it to move someone who had already put the same cards together. #1497
+
+### Decided, not yet built
+- **The Demon uses a Clerk's pair as a lead,** and a cautious or sharp Clerk speaks to the pair before the town when the role named is one that hides (Michael). Beadle.
+- **More roles for good people to hide behind** (Michael): the Clerk, Rumormonger and Surveyor first, then the Magistrate, then the Psychologist and Monitor. Beadle, after the
+  safety lies.
+- **The score's numbers stay as placeholders until progression** (Michael).
+
 ## Dec 25, 2026
 
 ### The Gainsayer, an experimental role (Beadle, Herald, Lantern)
@@ -177,11 +242,11 @@ None of these is on a built-in script. The names are placeholders.
 
 ### Decided, not yet built
 - **Choosing evil's bluffs to help evil** (Michael) is on hold. In seven-person towns the new rules didn't help evil, so ten-person sweeps come before a
-  decision. Beadle.
+  decision. Beadle. *(Built Dec 26, #1486.)*
 - **Good people may lie tactically** (Michael): a Veteran baiting the Demon, or someone under pressure hiding a valuable gift. Good and
   evil can each take back a claim once a game, and that's built first. One switch covers it all, off by default. The design is in
   `docs/design/good_lies.md`. Beadle and Lantern.
-- **More Workshop choices will count** (Michael). The rule is in BACKLOG, and isn't cleared to build.
+- **More Workshop choices will count** (Michael). The rule is in BACKLOG, and isn't cleared to build. *(Built Dec 26, #1477.)*
 
 ## Dec 23, 2026
 
