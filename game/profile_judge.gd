@@ -164,6 +164,12 @@ static func judge(g, value: Dictionary, profile: Dictionary = {}) -> Dictionary:
 		"counted_before": before.cases.get("entries", []), "counted_after": after.cases.get("entries", [])}
 
 
+## Whether the average listener could weigh `value` at all. Quick: it checks the cards and judges nothing.
+static func can_hear(g, value: Dictionary) -> bool:
+	return not value.get("cards", []).is_empty() \
+		and Assess.prepare(_as_heard(preload("res://game/workshop_canvas.gd").snapshot(g, value, "", "meeting"), _listener(g, AVERAGE, int(g.w.day)))).ready
+
+
 ## A presentation snapshot as this listener hears it: nothing private of its own.
 static func _as_heard(snap: Dictionary, listener: Dictionary) -> Dictionary:
 	snap.private_evidence = []
