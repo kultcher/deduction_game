@@ -903,6 +903,8 @@ static func caught_lying(w, target, teller_id: String, kind: String, data: Dicti
 		var nd: int = int(data.get("day", -1))
 		if nd < 0 or not str(target.history.get(w.time_key(nd, C.NIGHT), "")).begins_with("home:"):
 			return false
+		if load("res://sim/lie_guilt.gd").met_own_face(target, nd):
+			return false   # it met that face itself: the teller saw the Changeling
 		key = "caught:%s:sighting:%d" % [teller_id, nd]
 		what = "said I was out on night %d, and I was home" % nd
 	elif kind == "reading":

@@ -456,7 +456,7 @@ static func _witness_lying(w, n, card: Dictionary, night: int, reply: Dictionary
 	# the night, {night} the spoken ordinal. The unsure line when it can't tell a lie from a
 	# slip (an honest mistake at least as likely as a lie, LieGuilt) or isn't a confident soul.
 	var guilt: float = load("res://sim/lie_guilt.gd").guilt(w, n, src, {"kind": "sighting", "night": night})
-	var sure: bool = trait_of(n, "confidence") > 0.6 and (guilt >= 0.5 or n.is_evil())
+	var sure: bool = trait_of(n, "confidence") > 0.6 and (guilt >= 0.5 or n.is_evil()) and not load("res://sim/lie_guilt.gd").met_own_face(n, night)
 	var blk: String = str(card.get("block", ""))
 	var slots: Dictionary = {"liar": witness.name, "night": C.ordinal_night(night),
 		"claim": ("I was out on %s" % C.block_name(blk)) if blk != "" else "I was out"}
