@@ -88,7 +88,7 @@ For Michael to decide. None of these is built or tried.
    people look like liars, and it's felt by the player too.
 3. **Let readings come out more slowly.** If people held back more in the first two days, the town would know less by the second
    evening. That suits "information arrives over time", but gives the player less to work with early on.
-4. **Leave it.** The town still loses more than half its games alone, mostly by not hanging whom it suspects.
+4. **Leave it.** The town still loses more than half its games alone, and it often fails to hang the evil person it suspects.
 
 I wouldn't turn down how far people believe readings in general. That would weaken the player's cases as well.
 
