@@ -38,10 +38,10 @@ static func _answer_gift_impl(w, n, force_tier: int, trace_id: int, count_questi
 	var target: int = gate["target"]
 	var tier: int = gate["tier"]
 	var withholding: bool = gate["withholding"]
-	# A gift it lied about before the town: the truth in private to a Demonologist it would have trusted with it anyway, else the same lie again
+	# A gift it lied about before the town: the truth in private to a Demonologist it has told already or would trust with it anyway, else the same lie again
 	# (good_lies.md, section 9). Its public claim stays as it was either way.
 	var lie: String = load("res://sim/safety_lie.gd").standing(n)
-	if lie != "" and int(gate.get("trusted", 0)) < 3:
+	if lie != "" and int(gate.get("trusted", 0)) < 3 and not load("res://sim/safety_lie.gd").player_knows(n):
 		lines.append(say_voiced(n, "repeat_gift_confirm", "As you know, I'm the %s." % C.role_name(lie), {"role": C.role_name(lie)}))
 		facts.append({"kind": "claim", "subject": [n.id], "role": lie, "source": n.id, "private": false, "text": "%s claims to be the %s." % [n.name, C.role_name(lie)]})
 		return {"lines": lines, "facts": facts}

@@ -192,6 +192,31 @@ func _instead_of_its_gift() -> void:
 		check(_naming(true, reasons[why]).s.claimed_role == "seer", "but it names its real gift when %s" % why)
 	_dead_claimants()
 	_readings_kept()
+	_private_word()
+
+## In private the town's claim opens nothing of the real gift: it says as much as it would have unclaimed (Codex and Bailiff on #1512).
+func _private_word() -> void:
+	var f: Dictionary = _deal()
+	var w = f.g.w
+	var s = f.s
+	var Gate = load("res://sim/mind_dialogue.gd")
+	w.decision_draw_override = func(_d, _p, _who, _topic, _t, _e, _draw, _n): return 0.999
+	s.trust = 0.5
+	check(int(Gate.disclosure_gate(w, s).tier) < 4 and int(w.dlog.entries.back().get("data", {}).get("public_floor", 0)) == 0, "claiming the Martyr doesn't open its Seer's readings to the Demonologist")
+	var clears: String = str(load("res://sim/gifts.gd").clears(s.info_log[0])[0]) if not load("res://sim/gifts.gd").clears(s.info_log[0]).is_empty() else str(load("res://sim/gifts.gd").implicated(s.info_log[0])[0])
+	check(load("res://sim/answer_disclosure.gd")._reading(w, s, clears).is_empty(), "nor lets one slip while it answers about someone")
+	var who: Dictionary = load("res://sim/social_approaches.gd").answer_about_role(w, s, "seer")
+	check(not who.lines.any(func(l): return str(l.get("statement", l.get("text", ""))) == "That would be me.") and not who.facts.any(func(x): return x.kind == "claim" and x.role == "seer" and x.source == s.id), "nor does it own to being the Seer when asked who is")
+	var gift: Dictionary = Mind.answer_gift(w, s, 3)
+	check(gift.facts.any(func(x): return x.kind == "claim" and x.role == "seer") and not gift.facts.any(func(x): return x.kind == "info"), "trusting enough to name its gift, it names it and keeps its readings")
+	s.trust = 0.0
+	check(Mind.answer_gift(w, s).facts.any(func(x): return x.kind == "claim" and x.role == "seer"), "having told the truth, it doesn't go back to the lie in private")
+	# Told in private first, then the lie to the town. Injected: that it had been told.
+	var g: Dictionary = _deal(false)
+	g.g.w.good_lies = true
+	g.s.max_tier = 3
+	Lie.tell(g.g.w, g.s, "martyr", [], [])
+	check(Lie.standing(g.s) == "martyr" and Lie.player_knows(g.s) and not Lie.player_knows(_deal().s), "someone told before the lie still knows, and nobody else does")
 
 ## Its real readings stay out of the town's hearing while the lie stands, whatever brings it to speak; for a reason of its own it takes the lie back first (Codex on #1512).
 func _readings_kept() -> void:

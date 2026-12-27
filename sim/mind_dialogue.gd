@@ -204,8 +204,8 @@ static func _target_tier(w, n, trace_id: int = 0, pressed_again: float = 0.0) ->
 static func disclosure_gate(w, n, force_tier: int = 0, trace_id: int = 0) -> Dictionary:
 	var target = maxi(_target_tier(w, n, trace_id), force_tier)
 	var trusted: int = target   # before a public claim opens it to anyone
-	# Public with their gift already: their readings too, unless they badly distrust you.
-	var public_floor: int = (4 if n.trust >= Tuning.Dialogue.PUBLIC_READINGS_MIN_TRUST else 3) if n.claim_public else 0
+	# Public with their gift already: their readings too, unless they badly distrust you. A lie told to the town opens nothing of the real one (Codex on #1512).
+	var public_floor: int = (4 if n.trust >= Tuning.Dialogue.PUBLIC_READINGS_MIN_TRUST else 3) if not load("res://sim/safety_lie.gd").hidden(n) else 0
 	target = maxi(target, public_floor)
 	var tier = maxi(target, n.max_tier)
 	var withholding = target < n.max_tier

@@ -16,6 +16,9 @@ Step 2 of `docs/design/good_lies.md` (Michael, Dec 24 and 26), only with "Good t
 - **Until they come clean, their real readings stay out of the town's hearing** (Codex on #1512). Before that fix, a liar's next turn at a meeting could tell them all. Choosing to accuse,
   nominate or clear someone with a reading, or to explain a night out, now means taking the lie back first. In their last words they own up but tell no
   reading, as nobody does.
+- **Nor does the lie open their real gift in private** (Codex and Bailiff on #1512). Code that took "has claimed before the town" to mean "the town knows their gift" now asks
+  `SafetyLie.hidden`, and what the Demonologist has been told is `SafetyLie.player_knows`. Every read of `claim_public` in `sim/`, `game/` and `workshop/` was checked. The rest go by the claimed gift, or
+  only say less than they could.
 - Every lie, and every change of claim, has a logged reason for the reveal.
 
 `sim/safety_lie.gd`, with hooks in the meeting, podium, defence, private answers, gossip and `Evil.known_role`.
@@ -52,12 +55,13 @@ switch and off by default. That rate was the first count's. The recount with #14
 - **Good's wins, 45 to 25, didn't come from the lying.** The same 100 deals with the switch off: good won 39 without #1486's bluff rules and 26 with them. Turning the lying on moved
   those to 45 and 25. So the drop came in with the bluff rules, which are already on main. 100 deals is too few to say how big it really is; Michael has approved a test of 850 ten-person deals each way.
 
-**Checks:** 136 suites that touch this code pass on main as of the new names (#1502), `test_safety_lie` (47 checks now), `test_confided_gift` and `test_take_back` among them.
+**Checks:** 136 suites that touch this code pass on main as of the new names (#1502), `test_safety_lie` (53 checks now), `test_confided_gift` and `test_take_back` among them.
 `test_safety_lie` takes about 24 s, so it isn't on the fast list. The four long `test_agency_s*` suites weren't run. With the switch off, two golden captures match `baseline_f261ae6` on
 all five seeds, and so does one with the fix for Codex's finding. The counts above come from before that fix, and are being taken again.
 
 ## Not measured
 
+- **A small gap:** someone who told you their real gift in private while claiming another can't be asked to use it tonight ("ask check", "ask guard"); the menu goes by the claimed one.
 - Play with someone pressing people, or on other scripts.
 - The judge's own allowance for good liars, which is Lantern's next PR (`claude/good-liar-judge`). Until it's in, a good liar who's contradicted looks almost certainly evil.
 

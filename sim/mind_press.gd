@@ -55,7 +55,7 @@ static func answer_hint(w, n) -> Dictionary:
 	lines.append(say_voiced(n, "hint_why_lead", "All right. You asked, so here's why I suspect %s." % t.name, {"target": t.name}))
 	lines.append_array(r["lines"])
 	var facts: Array = r["facts"]
-	if not n.claim_public:
+	if load("res://sim/safety_lie.gd").hidden(n):
 		n.dialogue_memory["confidence_requested"] = true
 		lines.append(say_voiced(n, "hint_why_confidential", "But keep this between us. Don't bring it up at the meeting; not yet."))
 		for f in facts:

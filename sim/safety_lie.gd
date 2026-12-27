@@ -23,6 +23,10 @@ static func standing(n) -> String:
 static func hidden(n) -> bool:
 	return not n.claim_public or standing(n) != ""
 
+## Whether `n` has told the Demonologist its real gift. Lying to the town, only if it did so in private, before the lie or since.
+static func player_knows(n) -> bool:
+	return bool(n.dialogue_memory.safety_lie.get("told_player", false)) if standing(n) != "" else n.claim_public or n.max_tier >= 3
+
 ## About to bring out before the town what only its real gift explains, `n` takes its lie back first. Whether it did.
 static func come_out(w, n, why: String, lines: Array, facts: Array, share: bool = true) -> bool:
 	return standing(n) != "" and not _back().take_back(w, n, n.role, why, lines, facts, "truth", "", share).is_empty()
@@ -69,7 +73,7 @@ static func choose(w, d, share: float = 1.0, over: String = "holding back") -> S
 
 ## `d` claims `role` before the town, in place of holding back or of naming its gift (`over`).
 static func tell(w, d, role: String, lines: Array, facts: Array, over: String = "holding back") -> void:
-	d.dialogue_memory["safety_lie"] = {"role": role, "day": w.day, "telling": true}
+	d.dialogue_memory["safety_lie"] = {"role": role, "day": w.day, "telling": true, "told_player": d.max_tier >= 3}
 	_meeting()._go_public(w, d, lines, facts, false, false)
 	d.dialogue_memory["safety_lie"].erase("telling")
 	w.dlog.add("safety_lie", d.id, "", {"as": role, "true_role": d.role, "instead_of": over}, "%s claims to be the %s, to keep it from the Demon that they're the %s." % [d.name, C.role_name(role), C.role_name(d.role)])
