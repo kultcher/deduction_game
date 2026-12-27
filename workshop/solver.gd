@@ -379,9 +379,13 @@ static func report_table(view: Dictionary, card: Dictionary, positive: Array = [
 ## as surely as true. The rest only ever COULD hold ("one of them is the Clerk" fits any world where either is good):
 ## where they don't fit, they're false, but where they fit they may be false too, and taking a lie there to mean
 ## "it doesn't fit" would make both of the Clerk's people evil.
-const LIE_SHOWS = ["surveyor", "dowser", "diviner", "seer", "rumormonger", "magistrate", "chronicler", "martyr", "gainsayer"]
+const LIE_SHOWS = ["surveyor", "dowser", "diviner", "seer", "rumormonger", "magistrate", "chronicler", "martyr"]
 static func lie_shows(reading: Dictionary) -> bool:
 	var role: String = str(reading.get("role", ""))
+	# A Gainsayer who named a Minion may have lied only of that, and no world says which Minions were dealt: put on its other facts, the
+	# lie would make the person it cleared the Demon (Lantern on #1551).
+	if role == "gainsayer":
+		return str(reading.get("data", {}).get("minion", "")) == ""
 	return role in LIE_SHOWS or is_minion_group(role) or (role == "confessor" and bool(reading.get("data", {}).get("good", false)))
 
 ## Where a reading is so as a matter of fact. reading_holds_table asks whether an honest gift could have read it, and a gift may

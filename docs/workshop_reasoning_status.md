@@ -562,7 +562,8 @@ Exceptions, because they compile into another mechanism:
   credibility, the same as "holds a Burden" (`SharedLedger._add_lie_word`, `Solver.lie_table`). There's one word
   per teller, however many of their readings are called lies. Some gifts' readings could be false in any world
   (a Clerk's "one of them is the Medium", a count of walkers, a sighting), and there the word says only that the
-  teller is evil. The reading itself still counts in full. The word is never grounds for its own call, and the
+  teller is evil. The reading itself still counts in full. Only a reading weighed by its teller is read beside the word; one weighed with
+  its night (a Night Watch, Wakeman or Lamplighter) isn't, so there it works through the case alone. The word is never grounds for its own call, and the
   teller isn't told it. Beside the grade, `WorkshopCanvas.if_believed` gives the grade the case would have if the
   town took its lie calls as settled, except in a case about the person it calls a liar.
   On the canvas, a reading and its challenge go into a case together: a reading strung to its challenge is

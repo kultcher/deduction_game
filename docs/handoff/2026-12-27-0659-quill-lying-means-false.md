@@ -15,8 +15,8 @@
 
 **Checks that changed because the rule did:** `test_juror_listener` (two) and `test_connections_cases` (one) said a lie call moves nothing by itself. Each now says what it does, and cites Michael.
 
-**Not done:** Lantern's rule that a push stops when the listener's own evidence makes it less likely; the new wording for two lie-call lines (drafts are with Michael and Herald); and the tooltip, which is Herald's.
+**Not done:** the new wording for two lie-call lines (drafts are with Michael and Herald); and the tooltip, which is Herald's.
 
 **Found on the way:** while the player edits a case the town has already heard, the grade also counts the version they heard. It's an older fault, and #1547's `stands_for` could fix it. It's mine to do next.
 
-**Checked:** `test_lie_word` (16 checks, new, on the fast list) and 24 related suites. Golden is identical to `baseline_f261ae6`.
+**Checked:** `test_lie_word` (17 checks, new, on the fast list) and 24 related suites. Golden is identical to `baseline_f261ae6`.

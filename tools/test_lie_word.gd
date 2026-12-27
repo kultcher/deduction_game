@@ -102,6 +102,17 @@ func _run() -> void:
 		fooled += 1 if isnt and evil_teller and fits[i] == 1 else 0
 	check(fact and fooled > 0, "a count is false wherever it's the wrong number, a Marked soul in it or not (%d worlds)" % fooled)
 
+	# A Gainsayer's three facts, made here for Isobel.
+	var denies: Dictionary = reading.duplicate(true).merged({"id": "denies", "role": "gainsayer", "data": {"minion": "changeling", "secret": "ill_omened", "person": "odette"}}, true)
+	denies["lied_at"] = reading.observed_at
+	var only_evil := true
+	var said_all: PackedByteArray = Solver.lie_table(view, {"lies": [denies], "liar": "isolde"})
+	for i in range(worlds.size()):
+		only_evil = only_evil and (said_all[i] == 1) == TimeModel.evil_at(view, worlds[i], "isolde", reading.observed_at)
+	denies.data.minion = ""
+	var said_two: PackedByteArray = Solver.lie_table(view, {"lies": [denies], "liar": "isolde"})
+	check(only_evil and said_two.count(1) > 0 and said_two.count(1) < said_all.count(1), "a Gainsayer who named a Minion may have lied of that alone, so the one they cleared isn't suspected for it")
+
 	# An earlier case the town has heard (#79) calls Isobel a liar too: a new case has only its own calls believed.
 	g.board[78].workshop_case = _calling(g, 79, [75])
 	for argument in g.board[78].workshop_case.get("arguments", []):
