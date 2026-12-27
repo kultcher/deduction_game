@@ -247,14 +247,19 @@ static func status(g, value: Dictionary) -> Dictionary:
 		issues = [UNCHOSEN_CHALLENGE] + issues.filter(func(i): return i != Assess.INVALID_CHALLENGE)
 	return {"ready": prepared.ready and not blocked, "audience_ready": audience_ready, "blocked": blocked, "issues": issues}
 
-static func file(g, value: Dictionary, previous: int = 0) -> int:
-	if g.workshop_presenting:
-		g.last_error = "Wait for the current presentation to finish before changing a filed case."
-		return -1
+## The case filing an edit of `previous` would replace: its latest version, or 0 if it was deleted.
+static func _replaces(g, previous: int) -> int:
 	if previous > 0 and previous <= g.board.size() and g.board[previous - 1].get("deleted", false):
 		previous = 0
 	while previous > 0 and previous <= g.board.size() and g.board[previous - 1].get("superseded_by", 0) > 0:
 		previous = g.board[previous - 1].superseded_by
+	return previous
+
+static func file(g, value: Dictionary, previous: int = 0) -> int:
+	if g.workshop_presenting:
+		g.last_error = "Wait for the current presentation to finish before changing a filed case."
+		return -1
+	previous = _replaces(g, previous)
 	var check = status(g, value)
 	if check.blocked:
 		g.last_error = "\n".join(PackedStringArray(preload("res://game/case_words.gd").plain(g, player_issues(g, value, check.issues, previous))))
@@ -297,6 +302,7 @@ static func file(g, value: Dictionary, previous: int = 0) -> int:
 ## `value` as an edit of filed case `previous` (0 for a new one), for grading before it's filed. Unsaid, a case the town has heard is graded
 ## with that version still standing beside it, and comes out wrong (Quill, Dec 27: 11 of 16 one-card edits of two of Michael's cases).
 static func revising(g, value: Dictionary, previous: int) -> Dictionary:
+	previous = _replaces(g, previous)
 	if previous < 1 or previous > g.board.size() or g.board[previous - 1].get("workshop_case", {}) == value:
 		return value
 	return value.merged({"revises": previous}, true)

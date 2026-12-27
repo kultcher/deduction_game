@@ -41,5 +41,10 @@ func _run() -> void:
 	var same: Dictionary = g.board[75].workshop_case
 	check(Live.revising(g, same, 76) == same and Live.revising(g, same, 0) == same, "a case not edited, or not filed, is left as it is")
 	check(not Live.revising(g, CasePulls._without(same, [same.cards[0]]), 76) == same and not same.has("revises"), "and marking an edit leaves the filed case alone")
+	var fewer: Dictionary = CasePulls._without(same, [same.cards[0]])
+	var later: int = Live.file(g, fewer, 76)
+	check(Live.revising(g, CasePulls._without(same, [same.cards[1]]), 76).get("revises", 0) == later, "an edit of an old version replaces the latest one, as filing it does")
+	g.board[later - 1]["deleted"] = true
+	check(Live.revising(g, same, later) == same, "and an edit of a deleted case is a new case, as filing it makes it (Codex on #1560)")
 	print("%d checks, %d failed" % [checks, fails])
 	quit(1 if fails > 0 else 0)

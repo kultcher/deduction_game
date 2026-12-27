@@ -14,4 +14,4 @@
 
 **In play:** a case's grade also decides how much it lifts its cards with listeners, so a revised case the player puts to the town now lifts them by its true grade.
 
-**Checked:** `test_grade_revising` (10 checks, new, about 17 s, so on neither CI list). 48 related suites pass, and golden is identical to `baseline_f261ae6`.
+**Checked:** `test_grade_revising` (12 checks, new, about 19 s, so on neither CI list). 48 related suites pass, and golden is identical to `baseline_f261ae6`.
