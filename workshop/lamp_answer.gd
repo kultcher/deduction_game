@@ -20,9 +20,11 @@ static func asks(card: Dictionary) -> bool:
 ## had no work that night, or someone already dead.
 static func choices(view: Dictionary, card: Dictionary) -> Array:
 	var night: int = int(card.get("night", -1))
-	var out: Array = [_choice("evil", "demon")]
+	# Nobody hunts on the first night, unless the script's Demon could strike then; a Maniac never does (Codex on #1554).
+	var hunted: bool = night >= int(view.get("first_guard_night", 1))
+	var out: Array = [_choice("evil", "demon")] if hunted and view.get("demon_walks", true) else []
 	for role in view.get("script_minions", []):
-		if walks(role):
+		if walks(role) and (night >= 1 or role != "maniac"):
 			out.append(_choice("evil", role))
 	# Someone who has given up their love before the town doesn't go to the door from that night on (Codex on #1554).
 	var over_it: Array = view.get("cards", []).filter(func(c): return bool(c.get("data", {}).get("spell_broken", false)) and night >= int(c.get("observed_at", {}).get("day", 0))).map(func(c): return str(c.get("subject", "")))

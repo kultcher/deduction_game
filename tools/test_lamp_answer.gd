@@ -31,6 +31,10 @@ func _run() -> void:
 	check(keys.call(view, first) == ["demon", "changeling", "poisoner", "maniac", "warden:bart", "wakeman", "unrequited"],
 		"the Demon, the Minions and gifts on the script that walk, and an Unrequited, each with whoever has claimed it (%s)" % str(keys.call(view, first)))
 	check("warden:bart" not in keys.call(view, _count(view, 0)) and "warden" not in keys.call(view, _count(view, 0)), "not a gift with no work that night: a Warden has none on the first")
+	check(["demon", "maniac"].all(func(k): return k not in keys.call(view, _count(view, 0))) and "poisoner" in keys.call(view, _count(view, 0)), "nobody hunts on the first night, though a Poisoner is out")
+	var hexed: Dictionary = view.duplicate(true)   # by hand: a script whose only Demon kills by day
+	hexed.demon_walks = false
+	check("demon" not in keys.call(hexed, first), "nor does a Demon that never walks")
 	var same := true
 	for role in view.script_walkers:
 		for night in range(5):
@@ -49,7 +53,7 @@ func _run() -> void:
 	var tolled: Dictionary = view.duplicate(true)
 	tolled.script_walkers.append("sexton")
 	tolled.first_guard_night = 0
-	check("warden:bart" in keys.call(tolled, _count(view, 0)), "a Warden guards the first night too where the script's Demon could strike then")
+	check("warden:bart" in keys.call(tolled, _count(view, 0)) and "demon" in keys.call(tolled, _count(view, 0)), "the Demon is out and a Warden guards the first night too where the script's Demon could strike then")
 	check(LampAnswer.walks("sexton") and "sexton" in keys.call(tolled, first), "a Sexton is offered too, though they only walk the night they toll")
 	tolled.cards.append({"id": "c", "kind": "claim", "role": "sexton", "subject": "odette", "source": "odette"})
 	var toll: Dictionary = {"id": "t", "kind": "report", "role": "sexton", "source": "odette", "data": {"night": 1}}
