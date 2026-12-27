@@ -977,6 +977,7 @@ func cut_string(edge: Dictionary, at: Vector2) -> void:
 			return
 	_undo = {"canvas": board.export_data(), "root": case_root, "files": files.duplicate(true)}
 	canvas.strings.cut(edge, at)
+	Sfx.cue(self, "cut")
 	board.unlink(edge.from, edge.to)
 	_undo["after"] = board.export_data()
 	undo_button.disabled = false
