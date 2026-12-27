@@ -93,6 +93,15 @@ func _broken(w, dd, targets: Array) -> void:
 						bad = "a true count"
 				if bad != "":
 					bad_broken.append("%s, %s: %s" % [how, bad, it])
+	# One who could have seen nobody and distrusted everyone living (injected): no distrust to make up, so nothing is named.
+	var susp: Dictionary = dd.suspicion
+	dd.suspicion = {}
+	for m in w.living():
+		dd.suspicion[m.id] = 0.6
+	var none: Dictionary = MD.medium_item(w, med, dd, true, load("res://sim/mind.gd"))
+	if none.type != "nothing":
+		bad_broken.append("distrusting everyone: %s" % str(none))
+	dd.suspicion = susp
 	dd.role = was[0]
 	w.dark_nights = was[1]
 	dd.claimed_role = was[2]

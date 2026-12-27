@@ -103,7 +103,9 @@ func medium_item(w, m, dead, broken: bool, mind) -> Dictionary:
 		# They could have seen nobody: a distrust they never had.
 		var trusted: Array = others.duplicate()
 		trusted.sort_custom(func(a, b): return mind.susp(dead, a.id) < mind.susp(dead, b.id) if mind.susp(dead, a.id) != mind.susp(dead, b.id) else a.id < b.id)
-		return {"type": "suspicion", "about": trusted[0].id, "lie": true}
+		if mind.susp(dead, trusted[0].id) <= Tuning.Roles.MEDIUM.dead_suspicion_min:
+			return {"type": "suspicion", "about": trusted[0].id, "lie": true}
+		return {"type": "nothing", "lie": false}   # they distrusted everyone living, so any name would be true (Codex on #1550)
 	for e in dead.info_log:
 		if not e.get("shared", false) and not e.get("disowned", false) and C.ROLES.get(e.get("role", ""), {}).get("kind", "") == "info":
 			e["shared"] = true
