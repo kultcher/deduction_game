@@ -293,7 +293,7 @@ static func evil_burden_bluff(w, n, kind: String, why: String) -> bool:
 	var p: float = Tuning.Burden.BLUFF_REACTIVE + Tuning.Burden.BLUFF_SILENCE_PER_DAY * silent_days(w)
 	if contested:
 		p *= Tuning.Burden.BLUFF_UNREQUITED_CONTESTED_DAMP
-	if w.standing_claims().any(func(pc): return str(pc.get("role", "")) == "rumormonger"):
+	if w.standing_claims().any(func(pc): return str(pc.get("role", "")) == "rumormonger") and not rumoured(w, n.id, kind):
 		p *= Tuning.Burden.BLUFF_RUMORMONGER_DAMP
 	p *= 1.0 - _evil().caution(w, n)
 	var r := RandomNumberGenerator.new()
@@ -306,6 +306,12 @@ static func evil_burden_bluff(w, n, kind: String, why: String) -> bool:
 		w.evil_plan["burden_bluffs"] = {}
 	w.evil_plan["burden_bluffs"][n.id] = kind
 	return true
+
+## Whether a rumour told the town names `id` as one of two who may hold `kind`: a claim of it then has the rumour behind it, so there's no
+## Rumormonger to fear (Michael, Dec 26: "If they do, the rumor backs their bluff", docs/design/storyteller.md).
+static func rumoured(w, id: String, kind: String) -> bool:
+	return w.npcs.any(func(m): return m.id != id and m.info_log.any(func(e): return str(e.get("role", "")) == "rumormonger" and e.get("shared", false) and not Gifts.withdrawn(e) \
+		and str(e.get("data", {}).get("secret", "")) == kind and id in e.get("data", {}).get("pair", [])))
 
 ## Proactive, at the meeting: evil claims Marked unprompted only after days of silence, at the
 ## same public tier a real holder would, damped by its caution ("bolder with silence follows
