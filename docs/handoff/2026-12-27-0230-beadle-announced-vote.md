@@ -7,7 +7,7 @@
 
 ## What changed and why
 
-In playtest 70821, with case #91 against Nisha put on Day 2, Lian (evil) answered **"Not convinced. Voting to hang anyway."**, then voted no (Claude-Assessor, `docs/playtests/70821-case91.md`). That broke
+In playtest 70821, with case #91 against Nisha put on Day 2, Lian (evil) answered **"Not convinced. Voting to hang anyway."**, then voted no (Claude-Assessor, `docs/playtests/70821.md`). That broke
 Michael's rule that evil votes the way it spoke (Dec 22), and it decided the vote.
 
 **The cause:** turning a case down was always recorded as speaking up for the accused, whatever vote the same answer announced. So the rule itself made Lian vote no.
