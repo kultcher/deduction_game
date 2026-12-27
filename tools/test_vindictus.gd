@@ -113,12 +113,19 @@ func _dark() -> void:
 			m.death_day = 2
 			m.death_cause = "executed"
 	var frame: String = load("res://sim/evil_frames.gd").plant_target(w, true)
-	var late := func() -> Dictionary: return Evil._fake_dead_reading(w, teller, f.minion, "nightwatch", frame, 2, true)
+	# A Night Watch the Demon took on the dark night itself, so they'd have stood that watch (injected: someone good, as if killed then).
+	var gone = w.living_good().filter(func(m): return m.id != frame)[0]
+	var gone_was: Array = [gone.death_day, gone.death_cause]
+	gone.death_day = 2
+	gone.death_cause = "demon"
+	var late := func() -> Dictionary: return Evil._fake_dead_reading(w, teller, gone, "nightwatch", frame, 2, true)
 	check(Evil.fake_gossip(w, teller) == null and not OwnFace.fake_pays(w, teller, 2) and late.call().is_empty(), "nor by a tavern rumour, its own face met, or a dead Night Watch's word")
 	var dark: Dictionary = w.dark_nights
 	w.dark_nights = {}
 	check(Evil.fake_gossip(w, teller) != null and OwnFace.fake_pays(w, teller, 2) and not late.call().is_empty(), "all three of which it could on another night")
 	w.dark_nights = dark
+	gone.death_day = gone_was[0]
+	gone.death_cause = gone_was[1]
 	w.decision_draw_override = Callable()
 	teller.claimed_role = was_role
 	w.day = 2

@@ -707,6 +707,14 @@ demon); a sighting of the scapegoat near the death (1.5); "nothing new" (0.8); t
 public stance (0.8); "home" (0.4). After the first frame, framing paths are offered only
 about half the time. Both name the hearth ("Communing with the dead at Desmond's hearth").
 
+**A made-up message is one the dead could have learned while they lived** (Michael, Dec 27; playtest 54667), from an
+evil Medium, a broken one, or evil inventing a reading for the dead. The gift works at that time, the dead lived to
+read it, and any hanging or death it names had happened by then (`Evil.could_have_learned`). A gift that reads a place
+or a crowd (Dowser, Diviner, Augur) uses where everyone saw the dead that day, and frames someone only if they were
+there. A Coroner keeps to the one they said they chose. A made-up sighting is on the street the dead were on that night:
+where they really were for a broken Medium, where the town knows they were for evil. A broken Medium's message is always
+false. When no false reading is possible, the Medium gives one of its other messages.
+
 ### Roster directions
 
 - **Roster expansion** **[open]**: On Deck gifts (Tracker, Clairvoyant, Beckon,
@@ -1006,7 +1014,8 @@ Right-clicking a string cuts it, and Undo ties it again (Michael, Dec 26).
   it was toward and by kind, and adds it as one card that weighs what linking the same
   cards by hand would. Accusations are listed there for reference only.
 - **Links** between evidence and the premise; contradicting statements merge into a
-  contradiction card that offers the challenges.
+  contradiction card that offers the challenges. A sighting contradicts a home alibi, and a Gainsayer's
+  reading contradicts what it rules out: a Changeling excuse, or a claim to that burden (Michael, Dec 27).
 - **Challenges** on a card: Mistaken or Lying. A
   gift reading against an alibi offers both explanations ("the alibi is false" / "the report
   is false"). The reading labels (Michael, Nov 18): **Mistaken**, an honest mistake (the old

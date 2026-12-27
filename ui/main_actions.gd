@@ -162,7 +162,11 @@ static func _build(m) -> void:
 				# other options wait (playtest 35941, U7; as an NPC's private question, #1196).
 				m._button(m.actions, "Let the town speak (wait)", func(): m._run("wait"))
 				return
-			m._button(m.actions, "Let the town speak (wait)", func(): m._run("wait"))
+			# Nobody rises twice over the same meeting: greyed until something new is said (Michael, Dec 27; playtest 69657).
+			var speak = m._button(m.actions, "Let the town speak (wait)", func(): m._run("wait"))
+			speak.disabled = m.g.town_quiet and m.g.nothing_since_quiet
+			if speak.disabled:
+				speak.tooltip_text = "No one else will rise unless something new is said."
 			if not m.g.presented_today:
 				m._button(m.actions, "Present a case…", func(): Pickers.card(m, "Present a case…",
 					func(c): return c["kind"] == "deduction", func(num, _x): m._run("present %d" % num), false,

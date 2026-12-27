@@ -434,6 +434,7 @@ const LINES = {
 	"back_sighting_against": "I believe {witness}, I think. No, I do. {target} was out on {night}.",
 	"back_contradiction_against": "I wanted {target}'s story to add up. It just doesn't, does it? We all heard why.",
 	"back_reading_for": "I believe {reader}'s reading. It's on {target}'s side, isn't it? It sounded that way to me.",
+	"back_pair_for": "I believe {reader}'s reading. It could be on {target}'s side, couldn't it? It sounded that way to me.",
 	"back_home_for": "{witness} said {target} stayed in on {night}. I believe that. Shouldn't it count for something?",
 	"confront_deny": ["No. Sorry. Whatever {reader} says about {night}, it's wrong."],
 	"confront_deny_plain": ["That's, sorry, that's wrong. I'm not evil. Honestly."],   # Michael, Dec 12

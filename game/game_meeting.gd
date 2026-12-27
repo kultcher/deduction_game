@@ -28,6 +28,7 @@ const PlayerWords = preload("res://sim/player_words.gd")
 static func _start_meeting(g) -> void:
 	g.state = "meeting"
 	g.town_quiet = false
+	g.nothing_since_quiet = false
 	g.presented_today = false
 	g._hdr("Day %d: the town meeting" % g.w.day)
 	g.w.open_meeting()
@@ -192,9 +193,12 @@ static func _meeting_command(g, verb: String, rest: String) -> void:
 			var err: String = Declaration.declare(g, rest)
 			if err != "":
 				g._err(err)
+			else:
+				g.nothing_since_quiet = false
 		"wait":
 			if not _next_npc_nomination(g):
 				g.town_quiet = true
+				g.nothing_since_quiet = true
 				g._narr("No one else rises to nominate.")
 				var pres = "" if g.presented_today else "'present <deduction#>', "
 				if "player" in g.w.meeting["nominators"]:
@@ -235,6 +239,7 @@ static func call_on(g, rest: String) -> void:
 		g._err(why)
 		return
 	g.w.meeting["called_on"] = n.id
+	g.nothing_since_quiet = false
 	g._narr("You call on %s to share anything they haven't yet told the town." % n.name)
 	var res: Dictionary = MindCallOn.respond(g.w, n)
 	load("res://sim/stayed_in.gd").answer_now(g.w, n, res.get("lines", []), res.get("facts", []))

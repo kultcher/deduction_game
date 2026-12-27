@@ -342,6 +342,7 @@ static func _rebut_lies(w, st: Dictionary, n, lines: Array, facts: Array) -> voi
 		return
 	st["rebut"].erase(n.id)
 	var LieGuilt = load("res://sim/lie_guilt.gd")
+	var faces: Dictionary = {}   # the nights it has blamed on a stolen face this turn
 	for r in pending:
 		if r.has("pair"):
 			_rebut_pair_reading(w, n, r, lines)
@@ -369,9 +370,13 @@ static func _rebut_lies(w, st: Dictionary, n, lines: Array, facts: Array) -> voi
 			if not w.evil_plan.has("plant_denied"):
 				w.evil_plan["plant_denied"] = {}
 			w.evil_plan["plant_denied"][n.id] = w.day
+		# "That was a Changeling" answers everyone who saw it that night, so it's said once (Michael, Dec 27; playtest 76676).
+		if faces.has(nd):
+			continue
 		# On a script with a Changeling it may blame a stolen face instead of the witness (Michael, Dec 22).
 		var face: Dictionary = load("res://sim/confront.gd").town_blames_face(w, n, nd, blk, liar.name)
 		if not face.is_empty():
+			faces[nd] = true
 			lines.append(face)
 		elif sure:
 			lines.append(say_voiced(n, "rebut_lied_about_me", "%s says I was out %s. I was home, and %s knows it." % [liar.name, when, liar.name], slots))

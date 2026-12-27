@@ -63,6 +63,7 @@ var _profile_card_keys = {}
 var _profile_fact_keys = {}
 var case_notes = ""       # the player's free-form notes on the case
 var town_quiet = false     # the town has had its say since the last nomination (allows 'done')
+var nothing_since_quiet = false   # and nothing new has been said since, so no one else will rise (Michael, Dec 27)
 var talk_approached = false  # this conversation began with them approaching you (it costs the phase)
 var statement_used = false # the player has put their one case on the pending nomination
 var answered_reading = "" # the reading the nominee's defence just answered: not to be pressed again (Michael, Dec 23)
