@@ -155,10 +155,12 @@ func _test_meeting_column() -> void:
 	g.state = "day"
 	w.day = 2
 	w.phase = C.MORNING
+	var woke: int = GameBoard.add_card(g, {"kind": "silenced", "subject": [ids[3]], "source": "player", "day": 2, "phase": C.MORNING, "text": "silenced on waking"})
 	var lay: Dictionary = BoardModel.layout(g.board, "statements", _ctx(g))
 	var col := func(n): return lay["items"].filter(func(it): return it["card"] == n).map(func(it): return [it["row"], it["col"]])
 	_check(col.call(said) == [[ids[1], "1:4"]] and col.call(hanged) == [[ids[2], "1:4"]], "what was said and done at the meeting is in its column")
 	_check(col.call(quiet) == [[ids[0], "1:2"]], "what someone told you in private first stays in the evening")
+	_check(col.call(woke) == [[ids[3], "2:0"]], "someone found silenced on waking is in the morning, before any meeting (Codex on #1530)")
 	_check(col.call(omen) == [["town", "1:3"]] and lay["rows"][0]["id"] == "town", "the omen is on the town's row, the first, in the night it affects")
 	_check(not BoardModel.layout(g.board, "places", _ctx(g))["cols"].any(func(c): return c["phase"] == CardModel.MEETING), "Places has no Meeting column")
 	_check(g.filter_cards("d1").any(func(c): return c["n"] == said) and not g.board.any(func(c): return int(c.get("when", {}).get("phase", 0)) == CardModel.MEETING), "searching by day still finds them, and no card stores the column")
@@ -204,6 +206,13 @@ func _test_folded_nominations() -> void:
 	lay = BoardModel.layout(state.apply(g), "statements", ctx)
 	var found: Array = lay["items"].filter(func(it): return about_other == it["card"] or about_other in it.get("cards", []))
 	_check(not found.is_empty(), "a filter on the other person finds it")
+	# Only the other person's row, with the nomination matching because they voted (Codex on #1530).
+	var lone: Dictionary = ctx.duplicate()
+	lone["selected_people"] = [other.id]
+	lone["hide_unselected"] = true
+	lay = BoardModel.layout(state.apply(g), "statements", lone)
+	_check(lay["rows"].size() == 1 and lay["items"].any(func(it): return it["card"] == about_other and it["row"] == other.id and it["mark"] == "statement") and not lay["items"].any(func(it): return it["mark"] == "slip"),
+		"with the nominee's row hidden, their card shows on its own row, not as a slip that leads nowhere")
 	state.people.clear()
 	state.text = "about the nominee"
 	lay = BoardModel.layout(state.apply(g), "statements", ctx)

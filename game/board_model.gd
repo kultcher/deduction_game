@@ -89,7 +89,8 @@ static func layout(cards: Array, view: String, ctx: Dictionary) -> Dictionary:
 	var folded: Dictionary = {}      # card -> its nomination
 	if view == "statements":
 		for nom in ctx.get("nominations", {}):
-			if not here.has(int(nom)):
+			# With the nominee's row hidden there's no card to fold into, so what was filed shows on its own (Codex on #1530).
+			if not here.has(int(nom)) or not row_ids.has(str(here[int(nom)].get("nominee", ""))):
 				continue
 			for k in ctx["nominations"][nom]:
 				if here.has(int(k)) and int(CardModel.board_time(here[int(k)], here[int(k)].get("when", CardModel.when(here[int(k)], 1, 0)))["phase"]) == CardModel.MEETING \

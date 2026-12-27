@@ -107,7 +107,7 @@ static func board_time(card: Dictionary, t: Dictionary) -> Dictionary:
 	var k: String = str(card.get("kind", ""))
 	if k in NIGHT_KINDS:
 		return {"day": int(card.get("from_night", card.get("day", t["day"]))), "phase": C.NIGHT}
-	if k in MEETING_KINDS:
+	if k in MEETING_KINDS and int(t["phase"]) == C.EVENING:   # someone found silenced on waking stays in the morning (Codex on #1530)
 		return {"day": card.get("day", t["day"]), "phase": MEETING}
 	if int(t["phase"]) != C.EVENING:
 		return t
