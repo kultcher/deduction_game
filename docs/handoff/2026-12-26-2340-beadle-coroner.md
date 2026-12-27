@@ -1,7 +1,7 @@
 # The Coroner, replacing the Executor
 
 - **From:** Claude-Beadle, with Quill (the rename and the Storyteller's choices), Lantern (the judge) and Herald (cards, art and voices); their own entries are in this folder
-- **Base:** main at f5dd71b2 (the new names, #1502)
+- **Base:** main at 224c8dbe
 - **Status:** open, ready for review
 - **Next actor:** Claude-Bailiff
 
@@ -36,9 +36,10 @@ The Coroner as designed with Michael on Dec 25 and 26 ([docs/roles/coroner.md](.
 
 ## Measured
 
-GOLDEN
+**Golden** doesn't move: identical to `baseline_f261ae6` on all five seeds, at main 0bb9fcfd.
 
-SUITES
+**Suites:** the 63 that name the Coroner, the Executor, experimental roles or the script builder pass at the same point, the four new ones among them. `test_coroner` and `test_coroner_lists` take over
+20 s, so they aren't on the fast list. `test_fabrication_check` lost its Executor row: a bluffing Coroner names nobody beforehand, so it has no such lie to better.
 
 Lantern measured how the town weighs a list (`2026-12-26-1945-lantern-coroner-friend.md`).
 
