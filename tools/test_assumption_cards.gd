@@ -41,6 +41,7 @@ func _run() -> void:
 	check(said.says == "Kiran told the town they're the Archivist. It may be a lie, but the town weighs this case with that claim in mind." and said.why == "Added because this case uses Kiran's reading.", "a public claim likewise: %s %s" % [said.says, said.why])
 	check(before.cards.is_empty() and ed.board.compile(ed.case_root).cards.size() == 1 and ed.board.nodes.size() == 2, "they add nothing to the case or its cards")
 	_reasons(ed)
+	_fit()
 	await _places(ed, scion, kill)
 	# Kept with the canvas, so reopening the Workshop finds them as they were left.
 	ed.canvas.put_away = {kill.id: true}
@@ -60,6 +61,26 @@ func _run() -> void:
 	await process_frame
 	print("Assumption cards: %d checks, %d failures" % [checks, fails])
 	quit(1 if fails else 0)
+
+## However many tabs a card has, they stay beside it, apart and big enough to click (playtest 76676).
+func _fit() -> void:
+	var wrong: Array = []
+	for tall in [90.0, 150.0, 220.0, 400.0]:
+		for n in range(1, 13):
+			var card := Rect2(100, 50, 300, tall)
+			var tabs: Array = range(n).map(func(_i): return {"rect": Rect2()})
+			Cards._seat_tabs(tabs, card)
+			for i in n:
+				var r: Rect2 = tabs[i].rect
+				if r.end.y > card.end.y or r.position.y < card.position.y + Cards.TAB_TOP or r.size.y < Cards.TAB_LEAST or r.size.y > Cards.TAB.y:
+					wrong.append([tall, n, i, r])
+				for j in i:
+					if r.intersects(tabs[j].rect):
+						wrong.append([tall, n, i, "over", j])
+	check(wrong.is_empty(), "up to 12 tabs fit beside a card, short or tall, none over another (%s)" % [wrong.slice(0, 2)])
+	var two: Array = [{"rect": Rect2()}, {"rect": Rect2()}]
+	Cards._seat_tabs(two, Rect2(0, 0, 300, 400))
+	check(two[1].rect.size == Cards.TAB, "with room to spare they're full size")
 
 func _editor(g):
 	var ed = Editor.new()

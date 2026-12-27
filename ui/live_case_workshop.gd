@@ -916,7 +916,7 @@ func _why_test_juror() -> void:
 	result_output.text = "Working out why…"
 	preview_window.popup_centered_clamped()
 	await get_tree().process_frame
-	var why: Dictionary = preload("res://game/workshop_why.gd").test_juror(g, board.compile(board.selected))
+	var why: Dictionary = preload("res://game/workshop_why.gd").test_juror(g, Live.revising(g, board.compile(board.selected), files.get(board.selected, 0)))
 	result_output.text = str(why.get("text", ""))
 
 func _why_recorded() -> void:
@@ -1236,7 +1236,7 @@ func _run_test_juror() -> void:
 		var node: Dictionary = board.nodes[id]
 		if node.kind != "premise" or node.get("draft", false) or node.conclusion.is_empty():
 			continue
-		var value: Dictionary = board.compile(id)
+		var value: Dictionary = Live.revising(g, board.compile(id), files.get(id, 0))
 		if value.cards.is_empty():
 			badges[id] = {"ready": true, "category": "empty", "text": "No evidence is linked to this premise yet.", "reason": "Link cards to it to build the case."}
 			continue
@@ -1272,7 +1272,7 @@ func _show_connections(premise: String, box: VBoxContainer) -> void:
 	_clear(box)
 	_label(box, "Looking through the board…", 15)
 	await get_tree().process_frame
-	var found: Array = Live.connections(g, board.compile(premise))
+	var found: Array = Live.connections(g, Live.revising(g, board.compile(premise), files.get(premise, 0)))
 	_clear(box)
 	if found.is_empty():
 		_label(box, "No other card on the board moves this premise.", 15)

@@ -432,6 +432,7 @@ const LINES = {
 	"back_sighting_against": "I see no cause to doubt {witness}: {target} was out on {night}.",
 	"back_contradiction_against": "{target}'s account is inconsistent, for the reasons already given.",
 	"back_reading_for": "I find {reader}'s reading credible. It supports {target}.",
+	"back_pair_for": "I find {reader}'s reading credible. It may support {target}.",
 	"back_home_for": "I see no reason to dispute {witness}: {target} remained at home on {night}.",
 	"confront_deny": ["That is not so, whatever {reader} says of {night}."],
 	"confront_deny_plain": ["The reading is in error. I am not evil."],   # Michael, Dec 12

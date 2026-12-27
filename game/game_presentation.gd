@@ -414,6 +414,7 @@ static func workshop_withdraw_public(g, number: int) -> String:
 		real.player_cases = real.player_cases.filter(func(c): return not (int(c.get("card", {}).get("n", 0)) in versions))
 	g.w.dlog.add("deduction_withdrawn", "player", str(card.get("conclusion", {}).get("a", "")), {"card": number, "heard": heard, "day": g.w.day},
 		"The Demonologist took back case #%d in public." % number)
+	g.nothing_since_quiet = false
 	return ""
 
 
@@ -584,6 +585,7 @@ static func _present_deduction(g, rest: String, progress: Callable = Callable())
 	if not _presentation_gate(g, ded, g.w.living(), [], "deduction", "meeting"):
 		return
 	g.presented_today = true
+	g.nothing_since_quiet = false
 	var revised: String = _revision_narration(g, ded)
 	if revised != "":
 		g._narr(revised)
@@ -633,6 +635,11 @@ static func hear_town(g, listeners: Array, ded: Dictionary, scale: float, venue:
 	var answers: Array = []
 	var moved: Dictionary = {}
 	var seat: int = 0
+	# Evil whose own night out is on one of the case's cards knows now that it has been caught (Bailiff on #1540).
+	for num in [int(ded.get("n", 0))] + Array(ded.get("supports", [])):
+		if int(num) >= 1 and int(num) <= g.board.size():
+			for n in g.w.living():
+				load("res://sim/caught_out.gd").note_shown(g.w, n, g.board[int(num) - 1])
 	for n in listeners:
 		if progress.is_valid():
 			await progress.call(n.name)

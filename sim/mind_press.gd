@@ -3,6 +3,7 @@
 extends "res://sim/mind_dialogue_base.gd"
 
 const Confront = preload("res://sim/confront.gd")
+const CaughtOut = preload("res://sim/caught_out.gd")
 
 
 ## The player follows up on a hint ("what's your reason?"). They may still keep it back;
@@ -102,6 +103,7 @@ static func press(w, n, card: Dictionary, known_haunts: Dictionary = {}) -> Dict
 		_dialogue().on_question(w, n)
 		lines.append(say_voiced(n, "press_not_about_me", "What has that to do with me?"))
 		return {"lines": lines, "facts": facts}
+	CaughtOut.note_shown(w, n, card)
 	var kind: String = card.get("kind", "")
 	var d: Dictionary = card.get("data", {})
 	# What is the card pushing on: their night, or their gift?
@@ -524,47 +526,34 @@ static func _backup_walking_gift(w, n, night: int) -> Dictionary:
 ## The choice behind the backup, shared with the podium (MindPodium.press_night): the guards,
 ## the roll and the bluff switch, logged as a lie. Returns the gift it backs into, or "".
 static func back_into_walking_gift(w, n, night: int) -> String:
-	# Never once it has named a gift to anyone, publicly or in private; nor a Revenant-turned
-	# townsperson, whose real gift is its cover (Codex on #560, as the bluff switch and the
-	# double claim exclude it).
-	if n.turned or n.claim_public or n.max_tier >= 3 or n.claimed_role != "":
-		return ""
-	# Named to another NPC, or a made-up reading of it told: the listener holds the claim, not
-	# the speaker (Codex on #560), as choose_double_claim checks.
-	if w.npcs.any(func(o): return o != n and str(o.known_claims.get(n.id, {}).get("role", "")) != ""):
-		return ""
-	if n.info_log.any(func(e): return e.get("fake", false) and e.get("shared", false)):
+	if CaughtOut.committed(w, n):
 		return ""
 	var spare: Array = spare_walking_gifts(w, n, night)
 	if spare.is_empty():
 		w.dlog.think(n.id, "pressed_again", "Pressed again about night %d: no unclaimed walking gift fits; stays with \"being out isn't wicked\"." % night, {"spare": 0})
 		return ""
-	var careful: bool = n.id == w.demon_id or n.role == "scion" or C.is_demon(n.role)
-	var p: float = Tuning.Dialogue.PRESSED_AGAIN_BACKUP_CAREFUL if careful else Tuning.Dialogue.PRESSED_AGAIN_BACKUP_MINION
-	if not w.decision_roll(n, "pressed_again_backup", p, {"careful": careful, "spare": spare.size()}):
+	if not w.decision_roll(n, "pressed_again_backup", CaughtOut.chance(w, n), {"careful": CaughtOut.careful(w, n), "spare": spare.size()}):
 		return ""
-	var old: String = str(w.evil_plan.get("bluffs", {}).get(n.id, ""))
-	var pick: String = spare[0]
-	load("res://sim/mind_meeting.gd")._change_bluff(w, n, old, pick)
-	w.dlog.think(n.id, "lie", "Pressed again about night %d: backs into the %s, a walking gift no one has claimed (was bluffing %s)." % [night, C.role_name(pick), C.role_name(old) if old != "" else "nothing"],
-		{"lie": true, "why": "explain a night out it was caught in", "from": old, "to": pick})
-	if night not in n.lied_nights:
-		n.lied_nights.append(night)
-	var soft: Dictionary = n.dialogue_memory.get("caught_soft", {})
-	soft[str(night)] = w.day
-	n.dialogue_memory["caught_soft"] = soft
-	return pick
+	CaughtOut.take(w, n, spare[0], [night], "Pressed again")
+	return spare[0]
 
 ## Spare walking gifts for n (evil's bluff pool, as the bluff switch uses it): none a teammate
 ## bluffs, none anyone n knows of has claimed, and only those whose night work would explain
 ## night `night`; in the pool's order.
 static func spare_walking_gifts(w, n, night: int) -> Array:
 	var M = load("res://sim/mind_meeting.gd")
+	# As for a claim taken back (TakeBack._fits; Bailiff on #1540): none for someone who has told of seeing from their own window,
+	# and not the Lamplighter once it knows of a Night Watch, or it would take back the bluff it had just dropped (LampBluff.drop).
+	if load("res://sim/evil.gd").has_shared_window_sighting(w, n):
+		return []
+	var Lamp = load("res://sim/lamp_bluff.gd")
 	var used: Array = w.evil_plan.get("bluffs", {}).values()
 	var out: Array = []
 	for r in w.bluffs:
 		var role: String = str(r)
 		if role in used or not C.ROLES.get(role, {}).get("night_walk", false):
+			continue
+		if role == Lamp.OLD and Lamp.learned_of(w, n, Lamp.RIVAL) != "":
 			continue
 		if not M.rival_claimants(w, n, role).is_empty():
 			continue

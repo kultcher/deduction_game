@@ -161,6 +161,16 @@ static func _known_walker(w, n, target) -> bool:
 	return false
 
 
+## The gifts `n` knows someone living to claim whose round passes every house, so its own: today the Lamplighter's. Not when the claimant
+## is one evil frames, whom "nobody walked" would catch out, nor a gift it mustn't name (`forbid`: a teammate's bluff).
+static func _rounds_past(w, n, s: String, forbid: Dictionary) -> Array:
+	var Frames = load("res://sim/evil_frames.gd")
+	for m in w.living():
+		if m != n and _known_role_of(w, n, m) == "lamplighter" and not forbid.has("lamplighter"):
+			return [] if m.id == s or Frames.is_frame(w, m.id) else ["lamplighter"]
+	return []
+
+
 static func _seen_on_block_tonight(w, n, blk: String) -> Array:
 	var out: Array = []
 	if n == null or blk == "":
@@ -285,6 +295,12 @@ func generate_bluff_reading(w, n, plan: Dictionary, s: String, mate, _asked: Arr
 			else:
 				role = str(w.pick(valid_roles))
 			why = "claimed a %s was abroad on %s, to point at %s, evil's scapegoat" % [C.role_name(role), C.block_name(blk), s]
+	elif not _rounds_past(w, n, s, forbid).is_empty():
+		# Its cover: someone it knows as the Lamplighter passes every house, so a real Monitor would have learned of one (Michael,
+		# Dec 27; playtest 76676). This is instead of "nobody", whichever way it came to that.
+		walked = true
+		role = _rounds_past(w, n, s, forbid)[0]
+		why = "claimed a %s was abroad on %s, as one is known to walk past every house" % [C.role_name(role), C.block_name(blk)]
 	elif mate != null and mate != n and mate.alive and w.chance(0.4):
 		walked = false
 		why = "claimed nobody walked on %s, to cover %s, a fellow evil" % [C.block_name(blk), mate.id]

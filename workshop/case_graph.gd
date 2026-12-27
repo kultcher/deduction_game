@@ -89,7 +89,7 @@ static func compile_case(view: Dictionary, value: Dictionary) -> Dictionary:
 		var alibi = find_card(view, dispute.challenged)
 		if alibi.id not in result.quoted_cards:
 			result.quoted_cards.append(alibi.id)
-		if view.get("live_activity", false):
+		if view.get("live_activity", false) or alibi.kind != "alibi":
 			continue # Outings already enter one shared likelihood; no extra 2x award.
 		factor_lines.append({"relation": "supports", "cards": dispute.reports, "label": "Challenged home alibi: " + alibi.subject,
 			"test_factor": {"target": alibi.subject, "log2_ratio": 1.0, "origin": "false_alibi"}})
@@ -217,6 +217,12 @@ static func valid_dispute(view: Dictionary, dispute) -> bool:
 		return false
 	var home = find_card(view, dispute.challenged)
 	var out = find_card(view, dispute.preferred)
+	# A Gainsayer's "there's no Changeling" against "that was a Changeling in my face", and "nobody is Ill-Omened" (or any burden)
+	# against someone claiming it (Michael, Dec 27; playtest 76676).
+	if not home.is_empty() and out.get("kind", "") == "report" and out.get("role", "") == "gainsayer":
+		var told: Dictionary = out.get("data", {})
+		return (home.kind == "own_face" and str(told.get("minion", "")) == "changeling") \
+			or (home.kind == "secret_claim" and str(told.get("secret", "")) != "" and str(home.get("data", {}).get("secret_kind", "")) == str(told.secret))
 	if home.is_empty() or out.is_empty() or home.kind != "alibi" or home.get("night", -1) < 0 or home.get("night", -1) != out.get("night", -2):
 		return false
 	if out.kind == "sighting" and home.subject in out.get("subjects", [out.subject]):
