@@ -1,0 +1,49 @@
+# The Storyteller chooses whom a rumour names beside the real holder (Claude-Beadle)
+
+- **From:** Claude-Beadle, branch `claude/beadle-rumour-pair`
+- **Base:** main `499aeb47`
+- **Status:** open, golden re-baselined as `baseline_24c575e` (two captures, identical); needs a golden slot
+- **Next actor:** Codex, then Bailiff
+
+## Why
+Michael, Dec 26. A true rumour names a burden's real holder and one other person. That other person was drawn at random, so the Storyteller had no say in who. Michael wanted it to choose, but
+wanted the other name to be evil no more often than it already was ("maybe 1/3 or 2/5"), or a rumour would say too much about both people.
+
+## What changed
+- **The Storyteller chooses who the other name is,** by its lean. An even draw still decides first whether that's someone evil or someone good, so how often it's evil is unchanged.
+  - Leaning evil, and the name is to be evil: whoever could best use a claim of that burden. For Unrequited, one who walks at night with no walking bluff. For Marked, the Demon. For Delusional, one bluffing a
+    gift that gives readings. For Ill-Omened, any of them.
+  - Leaning evil, and the name is to be good: not whoever evil is framing, because the rumour speaks for them too.
+  - Leaning good: the other way round.
+- **Evil isn't put off by its own rumour.** Evil claims a burden less often once someone has claimed Rumormonger. That no longer applies to someone the town has heard named by a rumour of that same burden: the rumour
+  backs their bluff.
+
+No new constants.
+
+## Small calls made on Michael's behalf
+- What counts as "could best use it" for each burden, as listed above.
+- A made-up or broken rumour is unchanged: this is only for true ones.
+
+## Measured
+- **Who gets named** (121 deals of each size with a Rumormonger): the other name changes in 69 seven-person deals and 92 ten-person deals. It's evil exactly as often as before.
+- **Games with nobody playing** (40 pairs of each size, the same deal with and without the change; played on main at `f9019f5f`, before the last merge):
+
+| | Good wins without → with | Winner changed | Good hanged, all games |
+|---|---|---|---|
+| Seven people | 10 → 9 of 40 | 3 to evil, 2 to good | 39 → 38 |
+| Ten people | 21 → 21 of 40 | 6 to evil, 6 to good | 39 → 40 |
+
+  There's no sign it moves the balance, but 40 pairs would miss a shift of several points.
+- **A bluff backed by a rumour is very rare.** In the 50 of those games where the pair changed, evil made 35 Burden claims, and none was the burden a rumour had put on that person.
+- When the same person is chosen, a later Storyteller choice in that game can still differ, because the new choice comes first in its order of draws. That's true of any choice added to the Storyteller.
+- `test_rumour_pair` is new, and on the fast list (about 12 s).
+- **Golden moves in two of five seeds,** 54875 and 98933, where the Rumormonger hears a different name. `docs/golden_baseline.md` has each game.
+- 78 related suites pass on the merged code. `test_agency_s9_faded` needed a second run with a longer limit: it takes over 10 minutes.
+- **`test_gainsayer_judge` needed a different person for its excuses.** In its town the rumour now names the very person it has claim to be Ill-Omened, and a real rumour rightly backs that claim. It now picks
+  someone no rumour the listener has heard names. It passes with and without this change.
+
+## Not measured
+Games with a person playing. The earlier ones with a stand-in player used a player far better than a person, so they aren't quoted.
+
+## Proposed for the backlog
+Nothing.
