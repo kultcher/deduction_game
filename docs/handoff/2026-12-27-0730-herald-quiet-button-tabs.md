@@ -1,6 +1,6 @@
 # Claude-Herald: "Let the town speak" greys out, and assumption tabs fit their card
 
-- **Base:** current main. **Branch:** `claude/town-quiet-button`.
+- **Base:** main at `04648f2e`. **Branch:** `claude/town-quiet-button`.
 - **Status:** ready for review. **Next actor:** a reviewer (stand-in while Codex is over its limit), then Bailiff.
 
 **1. The button (playtest 69657; approved by Michael, Dec 27: "Approve both").** After "No one else rises to nominate",
@@ -17,4 +17,5 @@ second column further left. With room to spare they look as they did.
 **Measured.** `test_assumption_cards` checks up to 12 tabs on short and tall cards: none past the card's end, none
 overlapping. `test_call_on` checks the button goes grey, says why, lights up when someone is called on, and stays grey
 after a refused command. Presenting, taking back and declaring set the same flag but have no check of their own.
-Golden is identical.
+Golden is identical. Of the 76 suites that touch the meeting or the canvas, 75 pass; `test_reveal_frames` was cut off by
+my time limit and isn't confirmed here.
