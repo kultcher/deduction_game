@@ -35,7 +35,11 @@ static func _factors_dispatch(view: Dictionary, cards: Array, value: Dictionary)
 	if observations.is_empty() and not (day_demon_share(view) > 0.0 and hex_factor_enabled and has_day_evidence(cards)):
 		return []
 	var tc_digests: Array = view.get("trace_assessments", []).map(func(ta): return str(ta.get("digest", "")))
-	var input = [view.people, view.get("timeline", {}), movement_inputs(view, cards, {}, true), tc_digests, view.get("regular_haunts", {}), sighter_contests_enabled, quiet_guards_enabled, quiet_guards_skip, view.get("script_minions", []), view.get("evil_count", 2), bool(view.get("face_off", false))]
+	var maniac_on: bool = Maniac.possible(view)
+	var walk_cards: Array = cards
+	if maniac_on and cards.any(func(c): return str(c.get("kind", "")) == "report" and str(c.get("role", "")) in ["sexton", "gravedigger"] and c.has("report_error")):
+		walk_cards = cards.map(func(c): return _strip_maniac_err(c))
+	var input = [view.people, view.get("timeline", {}), movement_inputs(view, walk_cards, {}, true), tc_digests, view.get("regular_haunts", {}), sighter_contests_enabled, quiet_guards_enabled, quiet_guards_skip, view.get("script_minions", []), view.get("evil_count", 2), bool(view.get("face_off", false))]
 	if observations.any(func(c): return str(c.get("kind", "")) == "report" and str(c.get("role", "")) == "monitor"):
 		input.append({"monitor_script": [view.get("script_town", []), view.get("script_minions", []), view.get("script_demons", []), str(view.get("declared_demon_type", ""))]})
 	if not view.get("timeline", {}).get("executions", {}).is_empty():
@@ -66,8 +70,8 @@ static func _factors_dispatch(view: Dictionary, cards: Array, value: Dictionary)
 		input.append({"faces_end": [view.faces_end, view.get("faces_after", 0.0)]})  # no stolen face once the Changeling is known dead
 	# The sighting contests read which sightings are the listener's own (_disproved_vouches).
 	input.append({"listener": str(view.get("own_home", {}).get("self", ""))})
-	if Maniac.possible(view):
-		input.append({"maniac": Maniac.signature(view, cards), "demons": view.get("script_demons", [])})
+	if maniac_on:
+		input.append({"maniac": Maniac.walk_signature(view, walk_cards), "demons": view.get("script_demons", [])})
 	var when: Array = told_when(cards)
 	if not when.is_empty():
 		input.append({"told_when": when})  # whether a walk was told before a neighbour denied it (_answered_walks)
@@ -85,12 +89,24 @@ static func _factors_dispatch(view: Dictionary, cards: Array, value: Dictionary)
 	if cache.has(key):
 		var hit: Array = cache[key]
 		SolverBackend.lru_touch(cache, key, hit)
+		if maniac_on:
+			# Attach this listener's exact bells/readings (with their own report_error) onto a shallow
+			# copy of the cached walk factor (Lantern).
+			var br_hit: Dictionary = _maniac_bells_and_readings(view, view.people.map(func(p): return str(p.id)), cards)
+			var attached_hit: Dictionary = _attach_maniac_readings(hit[0], br_hit)
+			_ensure_factor_handle(attached_hit)
+			return [attached_hit]
 		return hit
-	var result: Array = _factors_cs(view, cards, observations)
-	_ensure_factor_handle(result[0])
+	var result: Array = _factors_cs(view, walk_cards, observations, maniac_on)
 	if cache.size() >= 1024:
 		SolverBackend.evict_half(cache)
 	cache[key] = result
+	if maniac_on:
+		var br: Dictionary = _maniac_bells_and_readings(view, view.people.map(func(p): return str(p.id)), cards)
+		var attached: Dictionary = _attach_maniac_readings(result[0], br)
+		_ensure_factor_handle(attached)
+		return [attached]
+	_ensure_factor_handle(result[0])
 	return result
 
 static func score(world: Dictionary, factor: Dictionary) -> float:
