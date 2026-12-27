@@ -5,6 +5,7 @@ const Solver = preload("res://workshop/solver.gd")
 const BurdenCase = preload("res://workshop/burden_case.gd")
 const Graph = preload("res://workshop/case_graph.gd")
 const C = preload("res://sim/content.gd")
+const LampAnswer = preload("res://workshop/lamp_answer.gd")
 const TraceSolver = preload("res://workshop/trace_solver.gd")
 const LocationSolver = preload("res://workshop/location_solver.gd")
 const PROFILE_FACETS = ["home_work", "haunts", "personality", "bonds"]
@@ -1211,6 +1212,8 @@ func apply_answer(card: Dictionary, previous: Dictionary, kind: String, value: S
 		elif role == "augur":
 			count = 1 if str(cdata.get("level", "")) == "hot" else 0
 	match kind:
+		"out":   # whom a Lamplighter counted, by role (LampAnswer)
+			return LampAnswer.toggled(view, card, previous, value) if LampAnswer.asks(card) else answer
 		"psych_pick":
 			if card.kind == "report" and role == "psychologist" and str(cdata.get("mode", "")) == "pair":
 				var cur_ps: String = str(answer.get("false_slot", ""))
@@ -1349,6 +1352,8 @@ func carried_answers(answers: Dictionary, filed: Dictionary, same_case: Array) -
 ## answer chooses nothing (a cleared selection keeps empty lists).
 func answer_parts(answer: Dictionary) -> Array:
 	var parts: Array = []
+	if not answer.get("out", []).is_empty():
+		return [", ".join(PackedStringArray(answer.out.map(func(key): return LampAnswer.text(view, key))))]
 	var people: Array = answer.get("positive", []).filter(func(p): return str(p) != "")
 	if not people.is_empty():
 		parts.append(", ".join(PackedStringArray(people.map(func(p): return Solver.person_name(view, str(p)) + (" (Marked)" if p in answer.get("marked", []) else "")))))
