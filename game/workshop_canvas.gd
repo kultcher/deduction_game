@@ -98,6 +98,8 @@ static func view(g) -> Dictionary:
 		# The script's minions, as a listener's view carries them, so the canvas knows when a
 		# Mistaken call has a Poisoner to blame (ReadingChallenges.honest_allowed; Nov 18).
 		"script_minions": snapshot.rules.get("minions", []).duplicate(),
+		# And its gifts that walk at night, for a Lamplighter's answer (LampAnswer).
+		"script_walkers": snapshot.rules.get("town", []).filter(func(r): return bool(Assess.C.ROLES.get(r, {}).get("night_walk", false))),
 		# The player's Workshop reads the town's public claims (Michael, Dec 7).
 		"timeline": Assess.History.from_events(snapshot.public_events + snapshot.get("public_claim_events", []))}
 	if not history.value.is_empty():

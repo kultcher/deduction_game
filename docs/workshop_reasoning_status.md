@@ -846,6 +846,9 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
 
 ## Change log
 
+- **2026-12-27 (whom a Lamplighter counted, by role; Michael, Dec 27; playtest 54667):** The answer asked for faces, though a player explains a count by roles. → The model
+  can take roles instead (`workshop/lamp_answer.gd`): the Demon, the script's walking Minions and gifts, and an Unrequited, each named by whoever has claimed it. Choosing more
+  than were counted is allowed. The Workshop still shows faces until Herald's picker is approved. It's still a theory, scored for nothing and moving no beliefs. `test_lamp_answer`.
 - **2026-12-27 (a challenge left out of its case; playtest 54667):** With a challenge's string to the
   premise cut and the reading linked there instead, the board still showed the reading strung to its
   challenge, and the case filed it as plain support. → The two go into a case together (section 3). How a

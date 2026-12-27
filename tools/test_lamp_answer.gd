@@ -1,0 +1,64 @@
+## Whom a Lamplighter counted, answered by role (workshop/lamp_answer.gd; Michael, Dec 27; playtest 54667).
+##   godot --headless --path . --script res://tools/test_lamp_answer.gd
+## On Michael's own boards: Greta's counts in 54667 (Day 5) and Dorian's in 84166 (Day 4).
+extends SceneTree
+const Frozen = preload("res://tools/fixtures/frozen_town.gd")
+const Live = preload("res://game/workshop_canvas.gd")
+const LampAnswer = preload("res://workshop/lamp_answer.gd")
+const CanvasModel = preload("res://workshop/canvas_model.gd")
+
+var checks := 0
+var fails := 0
+
+func check(ok: bool, label: String) -> void:
+	checks += 1
+	print(("PASS " if ok else "FAIL ") + label)
+	if not ok:
+		fails += 1
+
+func _init() -> void:
+	_run.call_deferred()
+
+func _count(view: Dictionary, night: int) -> Dictionary:
+	return view.cards.filter(func(c): return LampAnswer.asks(c) and int(c.night) == night)[0]
+
+func _run() -> void:
+	var g = Frozen.thaw(Frozen.load_file("res://tests/fixtures/playtest_54667_day5.town")).g
+	var view: Dictionary = Live.view(g)
+	var first: Dictionary = _count(view, 1)
+	var keys := func(v: Dictionary, card: Dictionary) -> Array: return LampAnswer.choices(v, card).map(func(c): return c.key)
+	check(keys.call(view, first) == ["demon", "changeling", "poisoner", "maniac", "medium:agnes", "warden:bart", "wakeman", "unrequited"],
+		"the Demon, the Minions and gifts on the script that walk, and an Unrequited, each with whoever has claimed it (%s)" % str(keys.call(view, first)))
+	check("warden:bart" not in keys.call(view, _count(view, 0)) and "warden" not in keys.call(view, _count(view, 0)), "not a gift with no work that night: a Warden has none on the first")
+
+	var other = Frozen.thaw(Frozen.load_file("res://tests/fixtures/playtest_84166_day4.town")).g
+	var later: Dictionary = Live.view(other)
+	check("unrequited:nisha" in keys.call(later, _count(later, 1)) and "unrequited" in keys.call(later, _count(later, 2)), "a claimant who had died by then isn't named: it could be someone else")
+
+	var model = CanvasModel.new(view)
+	var answer := {}
+	for key in ["warden:bart"]:
+		answer = model.apply_answer(first, answer, "out", key)
+	check(answer.positive == ["bart"] and LampAnswer.check(first, answer) == {"count": 1, "picked": 1, "unplaced": 0, "over": false}, "a claimed role names its claimant in the answer, as picking their face did")
+	check(model.apply_answer(first, answer, "out", "warden:bart").out.is_empty(), "and comes out on a second click")
+	var evil := {}
+	for key in ["demon", "poisoner", "changeling"]:
+		evil = model.apply_answer(first, evil, "out", key)
+	check(evil.positive.is_empty() and LampAnswer.check(first, evil) == {"count": 1, "picked": 3, "unplaced": 0, "over": true}, "three roles against a count of one can be chosen, and that's what it shows")
+	check(LampAnswer.check(first, {}).unplaced == 1, "nobody chosen leaves one the player can't place")
+	var crowd: Dictionary = model.apply_answer(first, answer, "out", "medium:agnes")
+	check(crowd.out.size() == 2 and crowd.positive.is_empty(), "more people named than were counted aren't passed on as the answer")
+	check(model.apply_answer(first, answer, "out", "nightwatch:bart") == answer, "a role that isn't offered changes nothing")
+	check(model.answer_parts(evil) == ["the Demon, the Poisoner, the Changeling"], "the answer reads back in the order it was given")
+
+	# In a case: it files, it's judged, and it keeps its answer.
+	var p: String = model.add_premise("bart", "evil", Vector2.ZERO)
+	var node: String = model.nodes.keys().filter(func(id): return model.nodes[id].kind == "evidence" and model.nodes[id].card == first.id)[0]
+	model.connect_cards(node, p)
+	for held in [evil, answer]:
+		model.nodes[node].answers = {first.id: held}
+		var value: Dictionary = model.compile(p)
+		var judged: Dictionary = Live.test_juror(g, value)
+		check(value.answers.get(first.id, {}).get("out", []) == held.out and judged.get("ready", false), "a case with it can be judged (%s)" % str(judged.get("issues", judged.get("category", ""))))
+	print("%d checks, %d failed" % [checks, fails])
+	quit(1 if fails > 0 else 0)
