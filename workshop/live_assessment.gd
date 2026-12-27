@@ -148,6 +148,10 @@ static func prepare(snapshot: Dictionary) -> Dictionary:
 		"own_burden": snapshot.get("own_burden", {}).duplicate(true)}
 	if not history.value.is_empty():
 		view["chronology"] = history.value
+	if snapshot.rules.get("demon_lives", false):
+		view.world_options["demon_lives"] = true
+		if not view.timeline.death_ticks.is_empty():
+			view.world_options["identities"] = true  # the towns must say who the Demon is
 	# Ill-Omened (burdens prototype): a claimed Ill-Omened hanged after restating it at the
 	# nomination may have poisoned every good person from that night until the next night
 	# starts. Each reading observed inside such a window carries the claimants whose hanging it
