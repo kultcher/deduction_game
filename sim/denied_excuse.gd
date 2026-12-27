@@ -42,7 +42,8 @@ static func denials(w, n, kind: String, nd: int = -1) -> Array:
 		if src == n:
 			continue
 		for e in src.info_log:
-			if e.get("disowned", false) or Gifts.withdrawn(e) or not _evil().told_town(w, src.id, int(e.get("day", -1)), str(e.get("role", ""))):
+			# A Gainsayer's kept fact is a telling of its own: the first two having been told says nothing of it (Bailiff on #1564).
+			if e.get("disowned", false) or Gifts.withdrawn(e) or not _evil().told_town(w, src.id, int(e.get("day", -1)), str(e.get("role", "")), bool(e.get("late", false))):
 				continue
 			var d: Dictionary = e.get("data", {})
 			if str(e.get("role", "")) == "gainsayer" and ((kind == "changeling" and str(d.get("minion", "")) == "changeling") or (kind != "changeling" and str(d.get("secret", "")) == kind)):

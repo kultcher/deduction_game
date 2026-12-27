@@ -11,6 +11,9 @@ const OwnFace = preload("res://sim/own_face.gd")
 const Burdens = preload("res://sim/burdens.gd")
 const Excuse = preload("res://sim/confessor_excuse.gd")
 const Evil = preload("res://sim/evil.gd")
+const Gainsayer = preload("res://sim/roles/gainsayer.gd")
+const MindMeeting = preload("res://sim/mind_meeting.gd")
+const ScriptDef = preload("res://sim/script_def.gd")
 const FixtureSeeds = preload("res://tools/fixture_seeds.gd")
 
 var checks: int = 0
@@ -72,6 +75,7 @@ func _initialize() -> void:
 	_check(not found.is_empty(), "a deal with no Changeling and no Ill-Omened")
 	if not found.is_empty():
 		_run(int(found.seed))
+	_kept_fact()
 	print("test_denied_excuse: %d checks, %d failures" % [checks, fails])
 	quit(1 if fails > 0 else 0)
 
@@ -135,3 +139,42 @@ func _run(sd: int) -> void:
 	FixtureSeeds.inject_claim(x.by, "veteran", true, "only the claim matters here")
 	x.w.public_claims.append({"who": x.by.id, "role": "veteran", "day": 1})
 	_check(had == "tavern" and alone == "tavern" and Excuse.excuse_place(x.w, x.n, 1, tb) == "", "shown a record with the Confessor or the Veteran, once someone claims the Veteran it doesn't blame a Confessor (%s, %s)" % [had, alone])
+
+
+static func _with_gainsayer():
+	var s = ScriptDef.default_script()
+	s.name = "Denied excuse test"
+	s.town = s.town.map(func(r): return "gainsayer" if r == "surveyor" else r)
+	s.forced = ["gainsayer"]
+	return s
+
+
+## A real Gainsayer who kept the burden back, told the town the first two facts, and only later tells the third (Bailiff and Codex on #1564).
+func _kept_fact() -> void:
+	var found: Dictionary = FixtureSeeds.search(1, func(g):
+		var gs = g.w.living_with_role("gainsayer")
+		return {"gs": gs} if gs != null and gs.secret_mod == "" and not gs.gift_broken() and gs.info_log.size() == 1 \
+			and g.w.evil_team().any(func(m): return m.id != g.w.demon_id) else {}, 10, FixtureSeeds.SEEDS_FROM, 40, _with_gainsayer)
+	_check(not found.is_empty(), "a real ten-person deal with a sound Gainsayer")
+	if found.is_empty():
+		return
+	var w = found.g.w
+	var gs = found.gs
+	var n = w.evil_team().filter(func(m): return m.id != w.demon_id)[0]
+	n.traits["insight"] = 0.8
+	# Its first night's reading, given again with the keeping-back draw set by hand: the gift reads only on the first night.
+	w.decision_draw_override = func(_d, _p, _w, topic, _t, _e, draw, _n): return 0.0 if topic in ["gainsayer_hold_back", "denied_excuse"] else draw
+	var day: int = w.day
+	w.day = 0
+	gs.info_log[0] = C.role_def("gainsayer").generate_reading(w, gs, {}, load("res://sim/mind.gd"))
+	w.day = day
+	gs.info_log[0].merge({"day": 0, "role": "gainsayer", "shared": false}, true)
+	var kept: String = str(gs.dialogue_memory.get(Gainsayer.HELD, {}).get("secret", ""))
+	FixtureSeeds.inject_claim(gs, "gainsayer")
+	MindMeeting._public_disclosure(w, gs, [], [])
+	_check(kept != "" and gs.info_log[0].get("shared", false) and Evil.told_town(w, gs.id, 0, "gainsayer") and Gainsayer.holding(gs), "it tells the town two facts and keeps the burden back (%s)" % kept)
+	Gainsayer.release_held(w, gs, "it told the player")
+	var late: Dictionary = gs.info_log[-1]
+	_check(late.get("late", false) and str(late.data.secret) == kept and not Denied.avoids(w, n, kept), "the third fact, not yet told to the town, denies nothing")
+	MindMeeting._public_disclosure(w, gs, [], [])
+	_check(late.get("shared", false) and Denied.avoids(w, n, kept), "told to the town, it does")
