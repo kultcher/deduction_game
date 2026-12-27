@@ -125,7 +125,9 @@ The hint it can give is "a gift of the town's affairs", shared with the Gainsaye
 ## How others take it
 
 - **The judge asks whether the Burden could be dealt that way:** one of the pair carries it, and nobody else carries any.
-- **It speaks for both people named,** since a holder is good. How much it's worth goes by how easily such a pair would come up by chance.
+- **It speaks for both people named,** since a holder is good, but not strongly. In a ten-person town the judge ends up thinking each is about 20% likely to be evil, down from about 29% in
+  the one game traced (Lantern, playtest 70821; [second_evening_sources.md](../design/second_evening_sources.md)). That's right while the other person could be anyone. It needs
+  another look if the Storyteller changes how often they're evil.
 - **Nobody answers it with "it isn't me, look at the other",** since it accuses no one (Dec 21).
 
 ## Evil and the Rumormonger
