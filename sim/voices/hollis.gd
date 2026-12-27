@@ -227,8 +227,8 @@ const LINES = {
 	"present_reject_would_hang": "Your case contributes little. My intention to see {target} hang rests on other grounds.",   # Michael, Dec 22
 	"present_unmoved": "The supplied accounts do not materially alter my assessment of {target}.",
 	"present_already": "I had already incorporated those considerations into my view of {target}.",
-	"present_nothing_new": "I find no fault in it, and nothing in it that I had not already considered.",   # DRAFT for Michael
-	"present_nothing_new_no_hang": "I find no fault in it, but I had considered it already, and I still would not hang {target} for it.",   # DRAFT for Michael
+	"present_nothing_new": "I find no fault in it, and nothing in it that I had not already considered.",   # Michael, Dec 27
+	"present_nothing_new_no_hang": "I find no fault in it, but I had considered it already, and I still would not hang {target} for it.",   # Michael, Dec 27
 	"present_alt_accept": "One may still posit {demon} as the Demon with {accomplice} also evil; nevertheless, the balance of evidence shifts my view of {target}.",
 	"present_alt_partial": "This tempers my view of {target} slightly, though I remain more inclined to judge {demon} the Demon and {accomplice} evil as well.",
 	"present_alt_reject": "Those accounts still permit {demon} as the Demon, with {accomplice} likely evil as well; I remain unpersuaded.",

@@ -227,8 +227,8 @@ const LINES = {
 	"present_reject_would_hang": "That added very little. Fortunately for you, I already mean to see {target} hang.",   # Michael, Dec 22
 	"present_unmoved": "A spirited presentation, yet it leaves my view of {target} quite unchanged.",
 	"present_already": "Spare yourself the victory lap; I'd already reached that view of {target}.",
-	"present_nothing_new": "Perfectly sound, and not a word of it new to me.",   # DRAFT for Michael
-	"present_nothing_new_no_hang": "Perfectly sound, and nothing new to me. I still wouldn't hang {target}.",   # DRAFT for Michael
+	"present_nothing_new": "Perfectly sound, and not a word of it new to me.",   # Michael, Dec 27
+	"present_nothing_new_no_hang": "Perfectly sound, and nothing new to me. I still wouldn't hang {target}.",   # Michael, Dec 27
 	"present_alt_accept": "One can still make a perfectly good case that {demon} is the Demon and {accomplice} is rotten too; still, I'll admit this alters my view of {target}.",
 	"present_alt_partial": "Color me mildly moved on {target}, though I remain far more suspicious that {demon} is the Demon and {accomplice} is evil too.",
 	"present_alt_reject": "Hardly settled: I'm still most suspicious that {demon} is the Demon, and {accomplice} is very likely evil too.",

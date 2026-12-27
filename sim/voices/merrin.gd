@@ -229,8 +229,8 @@ const LINES = {
 	"present_reject_would_hang": "I wonder at that, truly, but it hardly matters! I already mean to see {target} hang!",   # Michael, Dec 22
 	"present_unmoved": "Even with all those whispers laid out, my sense of {target} remains unmoved!",
 	"present_already": "My poor nerves had already reached that very conclusion about {target}!",
-	"present_nothing_new": "It rings true, alas, but those same signs had already weighed on me!",   # DRAFT for Michael
-	"present_nothing_new_no_hang": "It rings true, alas, but I'd weighed it already, and to hang {target}? I still can't!",   # DRAFT for Michael
+	"present_nothing_new": "It rings true, alas, but those same signs had already weighed on me!",   # Michael, Dec 27
+	"present_nothing_new_no_hang": "It rings true, alas, but I'd weighed it already, and to hang {target}? I still can't!",   # Michael, Dec 27
 	"present_alt_accept": "True, {demon} may yet be the fiend with {accomplice} in league beside them, yet even so, my view of {target} has darkened!",
 	"present_alt_accept_clear": "True, {demon} may yet be the fiend with {accomplice} in league beside them, yet even so, {target} stands in a kinder light to me now!",
 	"present_alt_partial": "That shifts my dread a fraction toward {target}, though I still fear most that {demon} is the Demon and {accomplice} is wicked too!",

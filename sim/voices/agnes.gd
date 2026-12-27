@@ -228,8 +228,8 @@ const LINES = {
 	"present_reject_would_hang": "You haven't told me much I didn't know, love. But I already mean to see {target} hang.",   # Michael, Dec 22
 	"present_unmoved": "I hear what you're piecing together, yet it doesn't change my mind about {target}.",
 	"present_already": "You don't need to sell me on {target}; I'd already come to that view myself.",
-	"present_nothing_new": "I can't fault it, dear, but I'd weighed all of that already.",   # DRAFT for Michael
-	"present_nothing_new_no_hang": "I can't fault it, dear, but I'd weighed it already, and I still couldn't send {target} to the gallows on it.",   # DRAFT for Michael
+	"present_nothing_new": "I can't fault it, dear, but I'd weighed all of that already.",   # Michael, Dec 27
+	"present_nothing_new_no_hang": "I can't fault it, dear, but I'd weighed it already, and I still couldn't send {target} to the gallows on it.",   # Michael, Dec 27
 	"present_alt_accept": "I still can't shake the worry that {demon} is the Demon with {accomplice} evil beside them; even so, what you've shown does change how I look at {target}.",
 	"present_alt_partial": "You've moved me a little on {target}, though I'm still more worried that {demon} is the Demon and {accomplice} is evil too.",
 	"present_alt_reject": "I'm still most worried that {demon} is the Demon, and {accomplice} is likely evil too, so this doesn't settle it for me.",

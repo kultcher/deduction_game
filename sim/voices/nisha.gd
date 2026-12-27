@@ -228,8 +228,8 @@ const LINES = {
 	"present_reject_would_hang": "This case adds little. I have my own reasons, and I already mean to vote for hanging {target}.",   # Michael, Dec 22
 	"present_unmoved": "Those reports don't shift my read on {target}.",
 	"present_already": "That's already baked into my current read on {target}.",
-	"present_nothing_new": "The argument is valid. I'd already included every premise in it.",   # DRAFT for Michael
-	"present_nothing_new_no_hang": "The argument is valid. I'd already included it, and I still wouldn't hang {target} on it.",   # DRAFT for Michael
+	"present_nothing_new": "The argument is valid. I'd already included every premise in it.",   # Michael, Dec 27
+	"present_nothing_new_no_hang": "The argument is valid. I'd already included it, and I still wouldn't hang {target} on it.",   # Michael, Dec 27
 	"present_alt_accept": "The possibility of {demon} as the Demon and {accomplice} evil too still stands, though the weight of it shifts my read on {target}.",
 	"present_alt_partial": "It nudges {target} slightly on my board, though the stronger read still has {demon} as the Demon and {accomplice} likely evil too.",
 	"present_alt_reject": "I'm still weighting {demon} highest as the Demon, with {accomplice} likely evil too, so this doesn't flip my board.",

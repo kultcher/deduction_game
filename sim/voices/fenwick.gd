@@ -246,8 +246,8 @@ const LINES = {
 	"present_reject_would_hang": "I've heard better tales, friend. No matter: I already mean to see {target} hang!",   # Michael, Dec 22
 	"present_unmoved": "A neat bit of staging, yet those accounts don't shift my view of {target}.",
 	"present_already": "You're preaching to the converted on {target}; I'd already written them into that very part!",
-	"present_nothing_new": "Well told, my friend! But I'd already heard every verse of it.",   # DRAFT for Michael
-	"present_nothing_new_no_hang": "Well told, my friend! But I knew every verse of it already, and I'd still not hang {target}.",   # DRAFT for Michael
+	"present_nothing_new": "Well told, my friend! But I'd already heard every verse of it.",   # Michael, Dec 27
+	"present_nothing_new_no_hang": "Well told, my friend! But I knew every verse of it already, and I'd still not hang {target}.",   # Michael, Dec 27
 	"present_alt_accept": "Mind you, {demon} could still be our Demon with {accomplice} playing accomplice, yet your case rings true enough to change how I see {target}!",
 	"present_alt_partial": "You've moved me a touch on {target}, though I still cast {demon} as the likelier Demon, with {accomplice} in the dark plot too.",
 	"present_alt_reject": "For my coin, I still suspect {demon} is the Demon of this piece, and {accomplice} is likely evil too!",

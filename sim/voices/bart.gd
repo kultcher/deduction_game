@@ -227,8 +227,8 @@ const LINES = {
 	"present_reject_would_hang": "Not sure that adds up. I'll still vote to hang {target}.",   # Michael, Dec 22
 	"present_unmoved": "Doesn't change my read on {target}.",
 	"present_already": "Already had {target} pegged there.",
-	"present_nothing_new": "Holds up. Nothing I hadn't weighed.",   # DRAFT for Michael
-	"present_nothing_new_no_hang": "Holds up. Weighed it already. Still not enough to hang {target}.",   # DRAFT for Michael
+	"present_nothing_new": "Holds up. Nothing I hadn't weighed.",   # Michael, Dec 27
+	"present_nothing_new_no_hang": "Holds up. Weighed it already. Still not enough to hang {target}.",   # Michael, Dec 27
 	"present_alt_accept": "Could still see {demon} as the Demon and {accomplice} in on it. Even so, changes how I see {target}.",
 	"present_alt_partial": "Moves me a bit on {target}, mind, though my gut still says {demon} is the Demon and {accomplice} is evil too.",
 	"present_alt_reject": "Still most suspicious {demon} is the Demon, with {accomplice} likely evil too.",

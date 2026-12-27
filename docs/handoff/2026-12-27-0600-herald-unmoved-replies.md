@@ -1,8 +1,8 @@
 # Claude-Herald: someone a case doesn't move no longer says it moved them (playtest 54667)
 
 - **Base:** main at `1b4fab1a3`, with main merged since. **Branch:** `claude/unmoved-replies`.
-- **Status:** the stand-in review's findings are fixed. **Held for Michael's word on 30 draft lines.**
-  **Next actor:** the reviewer, then Michael.
+- **Status:** the stand-in review's findings are fixed, and Michael approved the thirty new lines (Dec 27:
+  "Approve both"). **Next actor:** the reviewer, then Bailiff.
 
 **What was wrong.** Case #157 was put to the town at the meeting and again when Isobel was nominated. Nothing in it was
 new the second time and Nisha's view didn't change, but Nisha said it "shifts my read on Isobel". When a case has
@@ -13,8 +13,8 @@ nothing new, the game keeps the listener's agreement, which is right, but it sai
 | They | They say (Nisha) | Wording |
 |---|---|---|
 | already held the claim | "That's already baked into my current read on Isobel." | already approved |
-| hadn't settled on it | "The argument is valid. I'd already included every premise in it." | **draft** |
-| wouldn't hang them for it | "The argument is valid. I'd already included it, and I still wouldn't hang Isobel on it." | **draft** |
+| hadn't settled on it | "The argument is valid. I'd already included every premise in it." | new (Michael, Dec 27) |
+| wouldn't hang them for it | "The argument is valid. I'd already included it, and I still wouldn't hang Isobel on it." | new (Michael, Dec 27) |
 
 After "that doesn't square with what I know" they add nothing. After "those accounts clash" they add only "I'd already
 come to that", and only if they had. An evil listener who agrees with a case it agreed with before says there's nothing

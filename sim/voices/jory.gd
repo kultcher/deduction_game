@@ -227,8 +227,8 @@ const LINES = {
 	"present_reject_would_hang": "Eh, I'm not sold on that one. I'm already voting to hang {target}, though!",   # Michael, Dec 22
 	"present_unmoved": "Eh, I see where you're going, it just doesn't really change my mind on {target}.",
 	"present_already": "Oh, I was already right there with you on {target}!",
-	"present_nothing_new": "Yeah, that adds up! I'd already counted all of it, though.",   # DRAFT for Michael
-	"present_nothing_new_no_hang": "Yeah, that adds up! I'd already counted it, though, and I'm still not voting to hang {target}.",   # DRAFT for Michael
+	"present_nothing_new": "Yeah, that adds up! I'd already counted all of it, though.",   # Michael, Dec 27
+	"present_nothing_new_no_hang": "Yeah, that adds up! I'd already counted it, though, and I'm still not voting to hang {target}.",   # Michael, Dec 27
 	"present_alt_accept": "Okay, {demon} could still totally be the Demon with {accomplice} evil too, right? Still, looking at all this, it really changes how I see {target}!",
 	"present_alt_partial": "That moves me a little bit on {target}, though honestly I'm still leaning toward {demon} as the Demon and {accomplice} being evil too!",
 	"present_alt_reject": "Hold up: I'm still way more suspicious that {demon} is the Demon, and {accomplice} is probably evil too!",
