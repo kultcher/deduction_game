@@ -26,6 +26,7 @@ test_better_hanged_settled
 test_block_reading_subjects
 test_bluff_slots
 test_board
+test_board_nominations
 test_bot_m4
 test_build_info
 test_burden_unrequited_walk

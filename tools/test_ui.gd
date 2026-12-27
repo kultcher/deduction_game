@@ -555,8 +555,8 @@ func _init() -> void:
 	await process_frame
 	_check(scene.case_view.visible and scene.case_state.selected_card == 1, "a card number in the log opens it on the case board")
 	# ...even when the board is on another view: it switches to the card's view.
-	var expected_view: String = CardModel.view_of(scene.g.board[0])
-	scene.case_state.set_view("process" if expected_view != "process" else "statements")
+	var expected_view: String = CardModel.shown_in(scene.g.board[0])
+	scene.case_state.set_view("places" if expected_view != "places" else "statements")
 	scene.case_view.visible = false
 	scene.out.meta_clicked.emit("card:1")
 	await process_frame

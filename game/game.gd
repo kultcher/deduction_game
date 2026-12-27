@@ -67,6 +67,8 @@ var talk_approached = false  # this conversation began with them approaching you
 var statement_used = false # the player has put their one case on the pending nomination
 var answered_reading = "" # the reading the nominee's defence just answered: not to be pressed again (Michael, Dec 23)
 var presented_today = false # player has had the meeting floor today
+var nomination_cards = {} # nomination card -> the cards filed while it was before the town (the board folds them in; display only)
+var _nom_from: int = 0    # the first card number the nomination before the town could file
 var public_presentations = {} # card number -> the day you last put that case to the town (floor, nomination, statement)
 var case_moved: Dictionary = {}  # card number -> {listener: [how far that case has moved them, when]} (game/card_picks.gd moved_so_far)
 var case_moved_at: int = 0
@@ -272,6 +274,8 @@ func new_case(seed_in: int, npc_count: int = 7, case_script = null, scripted: Di
 	preload("res://game/case_lift.gd").clear_cache()  # a case's lift badges (Michael, Dec 16)
 	workshop_draft = {}
 	public_presentations = {}
+	nomination_cards = {}
+	_nom_from = 0
 	pick_scores = {}
 	case_moved = {}
 	case_moved_at = 0
