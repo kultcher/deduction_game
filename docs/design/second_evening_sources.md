@@ -134,7 +134,7 @@ On the first night, before anyone had talked:
 - **The Rumormonger's is about right.** If exactly one of two people is surely good and the other could be anyone, each is evil about 19% of the
   time in a ten-person town. The judge says 20%.
 - **The Clerk's is weaker than it should be:** 27%, as if it only said "at least one of them is good". Putting that right would clear people more, so it stays
-  (Michael, through Seneschal, Dec 26: no change to how pair readings are believed).
+  (my advice, which Seneschal took, Dec 26).
 - **This will need another look when the Rumormonger's pair becomes a Storyteller choice** (approved Dec 26). The 19% rests on the
   other person being anyone. If the other is evil every time, each of the two is evil *half* the time, and being named should raise suspicion.
   If it's two times in three, each is about 33%, and being named should say nothing. The judge would still say 20%.
