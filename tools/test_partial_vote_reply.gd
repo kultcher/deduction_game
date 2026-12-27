@@ -87,7 +87,8 @@ func _init() -> void:
 
 ## An evil listener speaking through its cover (its shadow, its good self) uses the same lines,
 ## from its good self's vote, so cover stays seamless (Michael, Dec 16: evil speaking through
-## cover uses the same partial-move replies). A real deal with a voiced evil NPC (setup-only search).
+## cover uses the same partial-move replies). Where evil means to vote to hang them itself, it doesn't say how far it is
+## from that: it gives the plain partial reply (Michael, Dec 27). A real deal with a voiced evil NPC (setup-only search).
 func _cover_check() -> void:
 	var found: Dictionary = FixtureSeeds.search_deal(func(g):
 		for n in g.w.living():
@@ -101,6 +102,7 @@ func _cover_check() -> void:
 	var w = g.w
 	var ev = found.evil
 	var gaps: Array = []
+	var hangs: Array = [0]
 	var bare_none: bool = true
 	for t in w.living():
 		if t.id == ev.id:
@@ -112,10 +114,13 @@ func _cover_check() -> void:
 			var susp_before: Dictionary = sh.suspicion.duplicate(true)
 			var gap = WP._partial_vote_gap(g, sh, conc, [t.id], "partial")
 			var dv: Dictionary = MindVote.dry_vote(w, sh, t.id)
-			var want = null if (dv.is_empty() or bool(dv.get("yes", false)) or dv.get("margin") == null) else float(dv.margin)
+			var means: bool = MindVote.evil_means_to_hang(w, ev, t.id, false)
+			hangs[0] += 1 if means else 0
+			var want = null if (dv.is_empty() or bool(dv.get("yes", false)) or dv.get("margin") == null or means) else float(dv.margin)
 			gaps.append({"t": t.id, "gap": gap, "want": want, "still": w.rng.state == rng_before and sh.suspicion == susp_before}))
 	check(bare_none, "the bare evil mind (not speaking through cover) reads no gap")
-	check(not gaps.is_empty() and gaps.all(func(x): return x.gap == x.want), "through cover, the gap is the good self's dry-vote margin, as for a good listener: %s" % str(gaps))
+	check(not gaps.is_empty() and gaps.all(func(x): return x.gap == x.want), "through cover, the gap is the good self's dry-vote margin, as for a good listener, or none where evil means to hang them: %s" % str(gaps))
+	check(hangs[0] > 0 and hangs[0] < gaps.size(), "it means to hang some of them (%d) and not others" % hangs[0])
 	check(gaps.any(func(x): return x.gap != null), "at least one subject the good self wouldn't vote to hang, so a cover line can be chosen")
 	check(gaps.all(func(x): return x.still), "reading the gap through cover leaves the random stream and the good self's suspicions unchanged")
 	# The line the cover speaks is the same one a good listener with that gap would speak.
