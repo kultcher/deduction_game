@@ -73,6 +73,16 @@ func _init() -> void:
 	f.free()
 	cfg.load(PATH)
 
+	# A custom script made for seven comes back for a player who likes ten (Codex on #1513).
+	var small = ScriptDef.from_dict(custom.to_dict())
+	small.town_sizes = [7]
+	d._use_custom(small)
+	d.save_last()
+	var s7 = _screen()
+	check(s7.count == 10 and s7.page() == "custom" and s7.chosen.to_dict() == small.to_dict(), "a script for one town size is remembered beside another liked size")
+	s7.free()
+	cfg.load(PATH)
+
 	# A saved script that no longer reads falls back to Default.
 	cfg.set_value("new_case", "script", "custom")
 	cfg.set_value("new_case", "custom", {"name": "Stale", "town": ["no_such_role"], "minions": [], "demons": [], "secrets": [], "forced": []})
