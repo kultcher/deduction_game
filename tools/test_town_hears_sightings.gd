@@ -3,7 +3,7 @@ extends SceneTree
 ## reason to nominate, in a defence, or for or against a nominee (Michael, Dec 27; playtest 54667: Bartholomew's sighting of Odette, given
 ## as his reason to nominate, was on the player's board and in nobody's memory).
 ## A fixed cohort of 7-person games (SEEDS), played to their fourth day with the draws to accuse, nominate and bring out a reason set to yes, and with someone
-## called on at each meeting who still has a sighting to tell. Every sighting card a meeting puts on the board is looked for in the memory
+## called on at each meeting who still has a sighting to tell. One nomination on a sighting is staged by itself. Every sighting card a meeting puts on the board is looked for in the memory
 ## of everyone good who was there. Injected: the town is made discreet (traits), so that sightings aren't all volunteered in testimony.
 
 const C = preload("res://sim/content.gd")
@@ -89,12 +89,14 @@ func _initialize() -> void:
 				break
 			_command(g, cmd)
 	print("  sightings told, by listener: ", told)
-	for route in ["testimony", "called on", "nominating or defending"]:
+	# Nominating is staged below: how often it comes up here moves with anything that changes what people believe (Lantern, Dec 27).
+	for route in ["testimony", "called on"]:
 		_check(int(told.get(route, 0)) > 0, "some sightings came out: %s (%d hearings)" % [route, int(told.get(route, 0))])
 	for route in told:
 		var m: Array = missed.get(route, [])
 		_check(m.is_empty(), "all of them remembered: %s%s" % [route, "" if m.is_empty() else " (%d weren't: %s)" % [m.size(), m[0]]])
 	_check(twice.is_empty(), "none is held twice%s" % ("" if twice.is_empty() else ": " + str(twice[0])))
+	_nominated_on_a_sighting()
 	# The same telling delivered twice in a meeting is heard once; another day's is heard again.
 	var g2 = FixtureSeeds.play_to_meeting(FixtureSeeds.SEEDS_FROM, 2)
 	var w2 = g2.w
@@ -110,3 +112,45 @@ func _initialize() -> void:
 	_check(sizes[1] == sizes[0] + 1 and sizes[2] == sizes[1] and sizes[3] == sizes[2] + 1, "told twice in one meeting, it's heard once, and heard again if it's told another day (%s)" % str(sizes))
 	print("test_town_hears_sightings: %d/%d passed" % [checks - fails, checks])
 	quit(1 if fails > 0 else 0)
+
+
+static func _no_changeling():
+	var s = load("res://sim/script_def.gd").default_script()
+	s.name = "Sighting test"
+	s.minions.erase("changeling")
+	return s
+
+
+## Someone good nominates on what they saw from their window the night of a killing (playtest 54667, Bartholomew's nomination of Odette).
+## The deal is real: a Demon's victim, a good neighbour on that street, and no Changeling on the script, which would make the sighting too
+## weak to cite. Injected: the sighting itself, that it's still untold, and whose turn it is to nominate (w.scripted, as the tutorial does).
+func _nominated_on_a_sighting() -> void:
+	var found: Dictionary = FixtureSeeds.search(2, func(g):
+		for v in g.w.npcs:
+			if v.alive or v.death_cause != "demon" or not g.w.scenes.values().any(func(sc): return sc.get("victim", "") == v.id):
+				continue
+			var blk: String = v.home_block
+			var near: Array = g.w.living_good().filter(func(m): return m.home_block == blk and not m.silenced and str(m.history.get(g.w.time_key(1, C.NIGHT), "")).begins_with("home"))
+			var off: Array = g.w.living().filter(func(m): return m.home_block != blk and not m.silenced)
+			if not near.is_empty() and not off.is_empty():
+				return {"by": near[0], "of": off[0], "block": blk}
+		return {}, 7, FixtureSeeds.SEEDS_FROM, 30, _no_changeling)
+	_check(not found.is_empty(), "a real deal with a killing, and someone good at home on that street")
+	if found.is_empty():
+		return
+	var w = found.g.w
+	var by = found.by
+	by.beliefs = by.beliefs.filter(func(b): return b.get("kind", "") != "saw")
+	by.beliefs.append({"kind": "saw", "who": found.of.id, "loc": "", "block": found.block, "day": 1, "phase": C.NIGHT, "how": "window", "detail": "street"})
+	load("res://sim/mind.gd").refresh_beliefs(w, by, " (injected sighting)")
+	w.meeting["nominators"] = []
+	w.meeting["nominated"] = []
+	w.scripted = {"nominations": {str(w.day): [{"by": by.id, "nominee": found.of.id}]}}
+	var from: int = found.g.board.size()
+	var there: Array = w.living_good().filter(func(m): return m != by)
+	load("res://game/game_meeting.gd")._next_npc_nomination(found.g)
+	w.scripted = {}
+	var cards: Array = found.g.board.slice(from).filter(func(f): return str(f.get("kind", "")) == "sighting" and str(f.get("source", "")) == by.id and f.get("subject", []) == [found.of.id])
+	_check(cards.size() == 1, "%s nominates %s on what they saw, and it's on the player's board" % [by.name, found.of.name])
+	if cards.size() == 1:
+		_check(there.all(func(l): return _holds(l, cards[0]) == 1), "and everyone good there remembers it, once (%s)" % str(there.map(func(l): return _holds(l, cards[0]))))
