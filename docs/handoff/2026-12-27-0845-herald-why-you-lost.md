@@ -20,6 +20,6 @@ After a loss, the score sheet now has a "Why you lost" box under the total: the 
 2. With no cards shown, the approved note still says "Showing the town these cards might not have changed the ending."
    I'd shorten it there to "This is only an estimate." Not changed.
 
-**Measured.** `test_why_lost_box` (new, 13 checks) covers the box arriving late, coming back to it, Past Cases, an older
+**Measured.** `test_why_lost_box` (new, 14 checks) covers the box arriving late, coming back to it, Past Cases, an older
 saved case, closing early, a win, and the no-cards shapes. The score, reveal, solver-hold and archive suites pass.
 Golden is identical. `test_reveal_solver_hold` now marks the reason as already worked out, since it times the comparisons alone.

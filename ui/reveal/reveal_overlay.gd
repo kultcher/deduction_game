@@ -169,7 +169,7 @@ func _keep_why() -> void:
 		return
 	g.why_lost = _why_job.result
 	_why_job = {}
-	if _score_page != null:
+	if _score_page != null and _score_page.is_inside_tree():   # not while the reveal is leaving (Bailiff on #1557)
 		(_score_page.find_child("Score", true, false) as ScoreView).show_why(g.why_lost, not reduced_motion)
 
 

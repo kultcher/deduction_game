@@ -39,6 +39,7 @@ func _run() -> void:
 	root.add_child(host)
 	await _lost()
 	await _closed_early()
+	await _taken_away()
 	_won()
 	_each()
 	print("Why you lost, on screen: %d checks, %d failures" % [checks, fails])
@@ -96,6 +97,17 @@ func _closed_early() -> void:
 			break
 		await process_frame
 	check(not is_instance_valid(v) and g.why_lost == null, "closed before it's done, it's dropped, to start again next time")
+
+## Taken off the screen with its last step still running and the score up, as when the game is quit.
+func _taken_away() -> void:
+	var g = _town("evil")
+	var v = RevealOverlay.open(host, g, DailyGuess.verdict(g), Callable(), false)
+	v.show_score()
+	while not v._why_job.is_empty() and not (v._why_job.has("moved") and v._why_job.todo.is_empty()):
+		await process_frame
+	host.remove_child(v)
+	check(v._comparison == null, "taken away mid-step, it stops cleanly (%s)" % ("kept" if g.why_lost != null else "dropped"))
+	v.free()
 
 func _won() -> void:
 	var g = _town("good")
