@@ -1006,7 +1006,8 @@ Right-clicking a string cuts it, and Undo ties it again (Michael, Dec 26).
   it was toward and by kind, and adds it as one card that weighs what linking the same
   cards by hand would. Accusations are listed there for reference only.
 - **Links** between evidence and the premise; contradicting statements merge into a
-  contradiction card that offers the challenges.
+  contradiction card that offers the challenges. A sighting contradicts a home alibi, and a Gainsayer's
+  reading contradicts what it rules out: a Changeling excuse, or a claim to that burden (Michael, Dec 27).
 - **Challenges** on a card: Mistaken or Lying. A
   gift reading against an alibi offers both explanations ("the alibi is false" / "the report
   is false"). The reading labels (Michael, Nov 18): **Mistaken**, an honest mistake (the old
