@@ -39,6 +39,12 @@ func _run() -> void:
 	var tolled: Dictionary = view.duplicate(true)
 	tolled.script_walkers.append("sexton")
 	check(LampAnswer.walks("sexton") and "sexton" in keys.call(tolled, first), "a Sexton is offered too, though they only walk the night they toll")
+	tolled.cards.append({"id": "c", "kind": "claim", "role": "sexton", "subject": "odette", "source": "odette"})
+	var toll: Dictionary = {"id": "t", "kind": "report", "role": "sexton", "source": "odette", "data": {"night": 1}}
+	tolled.cards.append(toll)
+	check("sexton:odette" in keys.call(tolled, first), "on the night they say they tolled")
+	toll.data.night = 2
+	check("sexton:odette" not in keys.call(tolled, first), "and not on another")
 	check(LampAnswer.check(first, {"out": ["warden:bart", "unrequited:bart"]}) == {"count": 1, "picked": 1, "unplaced": 0, "over": false}, "one person chosen for their gift and their Burden is one person out")
 
 	var model = CanvasModel.new(view)

@@ -36,6 +36,10 @@ static func choices(view: Dictionary, card: Dictionary) -> Array:
 	for role in view.get("script_walkers", []):
 		if C.role_def(role).is_valid_gift_time({"day": night, "phase": "night"}):
 			for who in claims.get(role, [] if role == "lamplighter" else [""]):   # the reader is the Lamplighter, unless someone else says they are
+				# A Sexton who has told which night they tolled was home on the others.
+				var tolls: Array = view.cards.filter(func(c): return role == "sexton" and c.get("kind", "") == "report" and c.get("role", "") == role and str(c.get("source", "")) == who and c.get("data", {}).has("night"))
+				if not tolls.is_empty() and not tolls.any(func(c): return int(c.data.night) == night):
+					continue
 				out.append(_choice("gift", role, who))
 	if "unrequited" in view.get("world_options", {}).get("modifiers", []):
 		for who in claims.get("unrequited", [""]):
