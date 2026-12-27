@@ -702,7 +702,8 @@ not NPC memory of the answer as a fact.
 - **A Gainsayer's reading** (experimental; Michael, Dec 24; `SolverKernel.ContentGainsayer`) holds in a town only if the person
   it names isn't that town's Demon and the town's burden isn't the one it names. The person may still be a Minion. The Minion
   fact cuts no town, since towns don't hold which Minion roles were dealt, but no reading that finds that Minion can be true beside it
-  (`RoleConstraints.FlagExcludesRole`). It's about the start of the case: where someone evil has been hanged since, today's Demon may be a
+  (`RoleConstraints.FlagExcludesRole`), nor can a good soul have met the Changeling in their own face (`KindOwnFace`). Its reading is weighed beside
+  any such word, and beside a claim to the burden it says nobody holds (`denied`, `Connections.items`), so each tells against the other. It's about the start of the case: where someone evil has been hanged since, today's Demon may be a
   Scion that rose. A reading thought broken says nothing, as a whole;
   there's no per-fact "wrong three times in four" allowance yet. A burden fact it kept back and told later is a second reading
   from the same night, checked on its own.
@@ -895,6 +896,9 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
   with its own Maniac. On any script, someone waking silenced now settles that it's the Breathstealer. `test_maniac_judge`, `test_breathstealer_demon`.
 - **2026-12-26 (the Maniac beside the Hexer, experimental; Michael, Dec 24):** No script could pair them. → Each death may have been the Maniac's walk or the hex, and the
   day's evidence counts only for the nights no Maniac hunted. On every Maniac script, what people are told of who hunted is now read beside the walks. `test_maniac_judge`.
+- **2026-12-27 (a Gainsayer against an excuse; Michael, Dec 27; playtest 76676):** "There's no Changeling" and someone's "that was a Changeling in my face" were
+  never weighed together, nor "nobody is Ill-Omened" and a claim to be. → Each tells against the other: one of the two is lying, or the Gainsayer's gift was
+  broken. How far depends on whom the listener trusts. `test_gainsayer_judge`.
 - **2026-12-26 (the Maniac beside the Vindictus, experimental; Michael, Dec 24):** No script could pair them. → The two are weighed together: a night was dark if whoever hanged
   that day was a Minion, whichever Minion had been hunting. No new reasoning was needed. `test_maniac_judge`.
 - **2026-12-25 (card picks count when they're right; Michael, Dec 23 to 25):** What the player picked on a card changed nothing anyone believed. → When a
