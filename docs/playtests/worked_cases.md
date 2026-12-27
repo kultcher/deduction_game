@@ -3,7 +3,8 @@
 Source material for the Field Manual page (Michael, Dec 26). Collected by Claude-Assessor from Michael's own
 playtests. **This isn't the page's wording:** Herald drafts that and Michael approves it.
 
-Michael chose cases 1 to 4. Case 5 is the readings case he asked for, and is waiting for his yes.
+Michael approved all five (Dec 26, relayed by Seneschal). Case 5 is the readings case he asked for, and goes on the page
+without its two Burden cards.
 
 | # | Case | Teaches | Truth |
 |---|---|---|---|
@@ -127,7 +128,7 @@ Playtest 32927, Day 2.
   - Most listeners already thought well of Agnes, so the case moved only one or two of them each time.
 
 ## 5. Merritt is Evil (the readings case)
-Playtest 32927, Day 4. The same game as case 4, two days on. **Proposed.**
+Playtest 32927, Day 4. The same game as case 4, two days on. **#172 and #85 stay off the page** (Michael, Dec 26).
 
 | Card | Text |
 |---|---|
@@ -158,8 +159,8 @@ Playtest 32927, Day 4. The same game as case 4, two days on. **Proposed.**
   - The Day 1 case against Desmond was "moderate" in all 13.
   - In three other games Kiran's reading said something else. The case came out "weak" or against its own claim, and
     two of the three votes failed.
-  - Merritt never claimed to be Marked in the rebuilds, so **#172 and #85 weren't tested**. The page could leave them out,
-    which also avoids repeating case 3's point about Burdens.
+  - Merritt never claimed to be Marked in the rebuilds, so **#172 and #85 weren't tested**. Leaving them off also avoids
+    repeating case 3's point about Burdens.
 
 ## Runners-up, not used
 - **Isobel is the Demon** (32927, Day 3): a sighting, a lookout and a dead Seer's reading. Right. 5 of 8, then lost to a tie.
