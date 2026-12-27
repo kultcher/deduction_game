@@ -26,7 +26,8 @@ The rules every role shares are in [general_rules.md](general_rules.md). The Bur
 On the first night it learns one Burden and two people: "One of Agnes and Bart is Marked." One of them really carries it. It doesn't learn which.
 
 - **It names two people, not one,** because whoever carries a Burden is good. One name would clear them.
-- **The other person can be anyone,** evil included.
+- **The other person can be anyone,** evil included. In a true reading they should be evil between a third and two fifths of the time (Dec 27).
+- **The Storyteller chooses who that is,** but not how often they're evil (Dec 27).
 - **It never carries a Burden itself,** so it's never Delusional. Only poison can break its gift.
 - **The Martyr isn't rare here,** as it is for the Clerk and the Archivist, since a Martyr can carry a Burden (Dec 10).
 
@@ -107,7 +108,8 @@ pressure (Dec 26). This isn't built yet. It belongs to [good_lies.md](../design/
 
 ## Making the reading
 
-**Everything is drawn at random. The Storyteller chooses nothing,** whatever its lean.
+**Everything is drawn at random. The Storyteller chooses nothing,** whatever its lean. Beadle is changing that for the other person in a true reading (Dec 27). The random
+draw makes them evil 34% to 42% of the time (Beadle).
 - **Working gift:** it names whoever carries the Burden, beside anyone else.
 - **Poisoned:** it names two people who carry no Burden, passing over evil's Demon frame, and any Burden from the script. That can be the one really in play, but it's
   never true of either person.
@@ -162,10 +164,13 @@ Evil always knows from the start who is Ill-Omened, or that nobody is. The bluff
 
 # Part 3. Where they differ
 
+**Decided and being built** (Michael, Dec 27; Beadle): in a true reading, the Storyteller chooses who stands beside the burdened person. They're evil between a third and two fifths of
+the time, about what the random draw gives today.
+
 **Questions for Michael:**
 
 | | Question | Today | I'd suggest |
 |---|---|---|---|
-| 1 | Should the Storyteller choose a Rumormonger's reading, as it does the Clerk's and Archivist's? The [design note](../design/storyteller.md#rumormonger) says how it could lean, but that was never built. | Everything is random, whatever the lean. | Yes. Leaning evil: a true reading puts the holder beside someone evil who could claim the Burden too. A poisoned one hides a Delusional holder, or casts doubt on two good people's gifts. |
+| 1 | Should the Storyteller choose a **poisoned** Rumormonger's reading too? The [design note](../design/storyteller.md#rumormonger) says how it could lean, but that was never built. | Two people without a Burden, and any Burden from the script, all at random. | Yes. Leaning evil, it hides a Delusional holder by naming two others, or says two good people may be Delusional, to cast doubt on their gifts. |
 | 2 | Evil knows from the start who is Ill-Omened. Should its bluffing Rumormonger use that? Only one Burden is in play, so if it's the Ill-Omened, any other story falls apart when the real holder speaks up. | It picks any Burden at random. | Yes. If the Ill-Omened is in play, say so, and name the real holder beside a teammate. The reading is true, so nothing can catch it, and it makes the town wary of hanging the teammate. |
 | 3 | When a bluffing Rumormonger gives a teammate an excuse, should the teammate use it? | No. The teammate is even half as likely to claim that Burden, because someone has claimed Rumormonger. | Yes. A teammate named as Marked should be ready to claim the Mark when a reading points at them, and be likelier to, not less. |
