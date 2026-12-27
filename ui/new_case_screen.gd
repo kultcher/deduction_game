@@ -296,7 +296,7 @@ func load_last() -> void:
 		experimental[k] = exp is Dictionary and bool(exp.get(k, false)) and not k in EXPERIMENTAL_NOT_YET
 	var d = cfg.get_value("new_case", "custom", {})
 	var s = ScriptDef.from_dict(d) if d is Dictionary and d.has("town") else null
-	if s != null and s.check(count).errors.is_empty():
+	if s != null and s.check(town_for(s)).errors.is_empty():
 		custom_script = s
 	match str(cfg.get_value("new_case", "script", "default")):
 		"dynamic":
@@ -370,7 +370,10 @@ func page() -> String:
 ## The town this case will have: the player's choice, unless the script is made for one size only (Michael, Dec 26: the first script is always seven).
 ## Their choice is kept for the other scripts.
 func town() -> int:
-	return count if chosen.town_sizes.is_empty() or count in chosen.town_sizes else int(chosen.town_sizes[0])
+	return town_for(chosen)
+
+func town_for(s) -> int:
+	return count if s.town_sizes.is_empty() or count in s.town_sizes else int(s.town_sizes[0])
 
 
 static func size_text(n: int) -> String:
