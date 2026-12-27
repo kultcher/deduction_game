@@ -1219,8 +1219,9 @@ internal static class RoleConstraintsKernel
             AssignRole(assignRoles, assignMasks, ref assignCount, ownRoleId, 1 << ownPersonIdx);
         }
 
-        // The hanged Demon holds the Scion's place where today's Demon took over, as in the readings below.
-        if (rose && !AssignRole(assignRoles, assignMasks, ref assignCount, RoleScion, roseAfter & ~notFirst))
+        // Where today's Demon took over, they hold the Scion's place, dealt it, and whoever they followed the Demon's: here, and in the
+        // Archivist's and the Gravedigger's readings below, as a Registrar's register has it (Codex on #1571).
+        if (rose && !TookOver(assignRoles, assignMasks, ref assignCount, demon, roseAfter & ~notFirst))
         {
             return 0.0;
         }
@@ -1576,17 +1577,27 @@ internal static class RoleConstraintsKernel
                         break;
                 }
 
-                // Where a Chronicler's three need today's Demon to have been the Scion, no other Minion was it.
-                int among = rose && readRoleId == RoleScion && groupMode == 0 ? 0 : groupMask & poolMask;
+                int among = groupMask & poolMask;
                 if (readRoleId == RoleScion && groupMode == 0 && demon >= 0 && (groupMask & (1 << demon)) != 0
                     && (cardInts[off + 11] & (1 << (15 + demon))) != 0)
                 {
                     // The Scion of this pair may be the Demon now, where someone evil has been hanged since, while it lived (slot 11,
-                    // RoleConstraints.risen_since): an honest
-                    // Archivist who found it isn't wrong for its having risen (playtest 84166's Kiran). The one hanged was the Demon
-                    // it took over from, and holds the Scion's place here, as in a Gravedigger's reading of them below. Not someone a sound
-                    // Chronicler needs to have been a Minion: both readings are of one past (84166's Edda; Bailiff, Dec 27).
-                    among |= cardInts[off + 11] & 0x7FFF & minions & ~notFirst;
+                    // RoleConstraints.risen_since): an honest Archivist who found it isn't wrong for its having risen (playtest 84166's
+                    // Kiran). The one hanged was the Demon it took over from, so not someone a sound Chronicler needs to have been a
+                    // Minion: both readings are of one past (84166's Edda; Bailiff, Dec 27).
+                    int followed = cardInts[off + 11] & 0x7FFF & minions & ~notFirst;
+                    if (followed != 0)
+                    {
+                        if (among == 0)
+                        {
+                            rose = true;
+                            if (!TookOver(assignRoles, assignMasks, ref assignCount, demon, followed))
+                            {
+                                return 0.0;
+                            }
+                        }
+                        among |= 1 << demon;
+                    }
                 }
 
                 if (readRoleId == RoleDemon && groupMode != 0)
@@ -1604,7 +1615,8 @@ internal static class RoleConstraintsKernel
                         int scionAliveMask = cardInts[off + 11];
                         if (scionAliveMask != 0 && demon >= 0 && (scionAliveMask & (1 << demon)) != 0 && (minions & ~notFirst & (1 << gdTarget)) != 0)
                         {
-                            if (!AssignRole(assignRoles, assignMasks, ref assignCount, RoleScion, 1 << gdTarget))
+                            rose = true;
+                            if (!TookOver(assignRoles, assignMasks, ref assignCount, demon, 1 << gdTarget))
                             {
                                 return 0.0;
                             }
@@ -1988,7 +2000,7 @@ internal static class RoleConstraintsKernel
             int rhPool = good & ~(1 << seerSourceIdx);
             // A: every reading read the Demon now (a hanged evil soul was a Minion).
             seerWeight = SeerRhWeight(rhPool, demon, world.Marked, readingsSpan, ReadOnlySpan<int>.Empty);
-            bool bPossible = seerDemonShifted
+            bool bPossible = seerDemonShifted && (seerShiftedTo & notFirst) == 0
                 && !RoleHeldByOther(assignRoles.Slice(0, assignCount), assignMasks.Slice(0, assignCount), RoleScion, demon);
             for (int hb = seerShiftedTo; bPossible && hb != 0; hb &= hb - 1)
             {
@@ -2005,7 +2017,12 @@ internal static class RoleConstraintsKernel
                 int minionRoles = scriptMinionCount > 0 ? scriptMinionCount : Math.Max(1, System.Numerics.BitOperations.PopCount((uint)evil) - 1);
                 double r = 1.0 / minionRoles;
                 double wB = SeerRhWeight(rhPool, demon, world.Marked, readingsSpan, demonsSpan);
-                seerWeight = (seerWeight + r * wB) / (1.0 + r);
+                // Where the other readings settle that today's Demon took over, only B is left.
+                seerWeight = rose ? wB : (seerWeight + r * wB) / (1.0 + r);
+            }
+            else if (rose && seerDemonShifted)
+            {
+                return 0.0;
             }
             if (seerWeight <= 0.0)
             {
@@ -2592,6 +2609,10 @@ internal static class RoleConstraintsKernel
         double realPicked = (1.0 - p) / k + picked;
         return picked * roleShare / realPicked;
     }
+
+    /// Today's Demon was dealt the Scion, and one of `followed`, hanged since, was the Demon before them.
+    private static bool TookOver(Span<int> roles, Span<int> masks, ref int count, int demon, int followed) =>
+        AssignRole(roles, masks, ref count, RoleScion, 1 << demon) && AssignRole(roles, masks, ref count, RoleDemon, followed);
 
     private static bool AssignRole(Span<int> roles, Span<int> masks, ref int count, int roleId, int candidates)
     {
