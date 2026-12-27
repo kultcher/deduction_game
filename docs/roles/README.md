@@ -23,6 +23,7 @@ Start with [general_rules.md](general_rules.md), which every role builds on.
 | [Registrar](registrar.md) | Michael's comments are in (Dec 26); unchecked by the leads |
 | [Clerk](clerk.md) | Michael's comments are in (Dec 26); unchecked by the leads |
 | [Archivist](archivist.md) | Michael's comments are in (Dec 27); unchecked by the leads |
+| [Rumormonger](rumormonger.md) | Draft, waiting for Michael's comments (Dec 27); unchecked by the leads |
 | [Coroner](coroner.md) | Designed with Michael (Dec 25), replacing the Executor. Cleared to build, not built yet |
 
 The rest follow one at a time, each after Michael has commented on the last. The Storyteller's

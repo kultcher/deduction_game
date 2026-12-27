@@ -1,0 +1,171 @@
+# Rumormonger
+
+**Status:** draft for Michael (Dec 27, 2026). Not checked by the leads yet. Written by Claude-Vicar.
+
+- **Part 1 is how it should work:** Michael's rulings, dated. How people should *read* a Rumormonger was never written up, so the sections marked
+  *(proposed)* are mine, following the Clerk and the Archivist.
+- **Part 2 is how it works today,** read from the code at `c77c6ac1` (Dec 27). I read the code; I didn't run any games.
+- **Part 3 is where the two differ,** with my questions.
+
+The rules every role shares are in [general_rules.md](general_rules.md). The Burdens themselves are in [burdens.md](../design/burdens.md).
+
+| | |
+|---|---|
+| **Side and kind** | Good; information, on the first night only |
+| **In game** | "Starts knowing that one of two people carries a particular burden." |
+| **Walks at night** | No |
+| **Code** | `sim/roles/rumormonger.gd` (the gift and evil's bluff), `sim/burdens.gd` (evil claiming a Burden); the judge's side in `Domain.rumor` |
+| **On a script** | On the default one, and on Lesser Evils |
+
+---
+
+# Part 1. How it should work
+
+## The reading
+
+On the first night it learns one Burden and two people: "One of Agnes and Bart is Marked." One of them really carries it. It doesn't learn which.
+
+- **It names two people, not one,** because whoever carries a Burden is good. One name would clear them.
+- **The other person can be anyone,** evil included.
+- **It never carries a Burden itself,** so it's never Delusional. Only poison can break its gift.
+- **The Martyr isn't rare here,** as it is for the Clerk and the Archivist, since a Martyr can carry a Burden (Dec 10).
+
+## Reading "one of A and B is Marked" *(proposed)*
+
+- One of them carries it, and so is good. **Nothing is said about the other.** They could be the Demon.
+- **The Burden is in play,** and there's only one in a case. So nobody else carries any Burden, and nobody carries a different one. Someone else who claims one is lying, or the
+  Rumormonger is wrong.
+- Or the Rumormonger was poisoned on the first night. Then neither carries it.
+- Or it's an evil bluffer, usually giving a teammate an excuse.
+
+**Each Burden tells the town something different:**
+
+| Burden | What the town learns |
+|---|---|
+| **Marked** | An evil reading of A or B may be the Mark. An evil reading of anyone else is worth more, since it can't be. |
+| **Ill-Omened** | Hanging A or B may cost the town. Whoever has it says so when they're nominated. |
+| **Unrequited** | A or B may be out at night for love. |
+| **Delusional** | A's or B's gift may be a fancy, and they don't know it. Everyone else's gift is sound, unless it was poisoned. |
+
+## How a person named reads it *(proposed)*
+
+**A Burden its holder knows (Marked, Ill-Omened or Unrequited):**
+- **A carries it:** the reading is true. A should trust the Rumormonger more, and still knows nothing new about B.
+- **A doesn't:** B carries it and is good, or the Rumormonger was poisoned, or it's an evil bluffer covering for B.
+
+**Delusional:** A can't tell. It could be them or B, so A should doubt their own gift about as much as B's.
+
+## Choosing whom to read
+
+It doesn't, and the player can't ask it to.
+
+## Hiding and revealing *(proposed)*
+
+- **It has little to lose.** Once its reading is out, the Demon has no reason to come for it. So it's likely to reveal on day 1.
+- **The secret isn't its own.** It may tell the two people before it tells the town.
+- **"Delusional" is worth telling early,** before the town builds on a gift that may be a fancy.
+
+## With other readings *(proposed)*
+
+*The strengths are my guesses, to be checked against the real odds.*
+
+| Together | Suggests |
+|---|---|
+| A claims the Burden **before** hearing the reading | **Moderately:** A is telling the truth, and is good. |
+| A claims it only **after** hearing the reading | **Mildly:** anyone in the pair could say that. |
+| Someone outside the pair claims any Burden | **Strongly:** they're lying, or the Rumormonger is wrong or lying. |
+| "Marked", and a Seer's "yes" that includes A | **Moderately:** the "yes" may be A's Mark. |
+| "Delusional", and a reading of A's is proven wrong | **Strongly:** A is the Delusional one, and good. |
+| "Ill-Omened", and A is nominated without claiming it | **Strongly:** it's B, or the Rumormonger is wrong or lying. |
+| A [Gainsayer](gainsayer.md) says that Burden isn't in play | **Strongly:** one of the two is wrong or lying. |
+| The Rumormonger on a [Coroner's](coroner.md) list | The Rumormonger is real, its gift worked, and the dead person was one of its pair. |
+
+## When it's poisoned
+
+- **Neither person carries the Burden named.**
+- **It never clears evil's Demon frame** (Dec 12).
+- **Leaning evil,** the Storyteller should name two people without a Burden to keep the real holder hidden, above all a Delusional one. Naming two evil people, or two good ones as
+  possibly Delusional, helps evil too.
+
+What the Storyteller should choose, and why, is in [storyteller.md](../design/storyteller.md#rumormonger).
+
+## Evil's side
+
+- **A bluffer usually gives a teammate an excuse:** a Mark to explain an evil reading, an omen to keep them off the rope, or a reason to be out at night.
+- **Now and then it says two good people may be Delusional** instead, to cast doubt on their gifts (Nov 18).
+- **No evil bluff clears the Demon frame** (Dec 12).
+- **Evil goes for someone it names a little less at night,** if the town already suspects them, since a hanging may do the job (Dec 6).
+
+## Good people claiming it falsely
+
+The Rumormonger is one of the first gifts a good person should hide behind for safety. They should prefer to avoid giving a reading, but make one up under
+pressure (Dec 26). This isn't built yet. It belongs to [good_lies.md](../design/good_lies.md).
+
+---
+
+# Part 2. How it works today
+
+## Making the reading
+
+**Everything is drawn at random. The Storyteller chooses nothing,** whatever its lean.
+- **Working gift:** it names whoever carries the Burden, beside anyone else.
+- **Poisoned:** it names two people who carry no Burden, passing over evil's Demon frame, and any Burden from the script. That can be the one really in play, but it's
+  never true of either person.
+
+## Claiming the gift
+
+The same timing as the [Surveyor](surveyor.md#claiming-the-gift): with middling traits and no pressure, about 45% at the day 1 meeting, 89% by day 2 and 99% by day 3.
+
+The hint it can give is "a gift of the town's affairs", shared with the Gainsayer, Magistrate and Surveyor.
+
+**Asked before the town why it's holding its reading back,** it says it carries a burden that isn't its alone.
+
+## How others take it
+
+- **The judge asks whether the Burden could be dealt that way:** one of the pair carries it, and nobody else carries any.
+- **It speaks for both people named,** since a holder is good. How much it's worth goes by how easily such a pair would come up by chance.
+- **Nobody answers it with "it isn't me, look at the other",** since it accuses no one (Dec 21).
+
+## Evil and the Rumormonger
+
+**Killing and poisoning it.** Before its reading could have come out, a claim is worth 3.0, like most information gifts. From day 1 it's worth nothing extra, because its knowledge is
+already out.
+
+**Whom it names.** Once it has told the town, each of the two is worth less to the Demon, the more the town suspects them. Nothing changes for someone the town trusts.
+
+**Claiming a Burden.** Evil is half as likely to claim one it hasn't got once anyone claims to be the Rumormonger, because a real one could name the holder. That
+applies even when the Rumormonger is evil's own bluffer. If a Rumormonger has told the town the Ill-Omened is in play and the holder dies without claiming it, evil claims it
+only 15% of the time.
+
+**Bluffing it.** The reading is made up on the first night:
+- **35% of the time,** if Delusional is on the script, it says one of two good people is Delusional.
+- **Otherwise** it names a teammate beside a good person, with any Burden from the script, picked at random.
+- **If the lie looks weak,** it can swap either person for a bystander.
+
+Evil always knows from the start who is Ill-Omened, or that nobody is. The bluffer doesn't use that when it picks a Burden.
+
+## The values
+
+`sim/tuning.gd` is the source of truth.
+
+| Constant | Value | What it does |
+|---|---|---|
+| `Evil.BLUFF_BLEND_PROB` | 0.35 | How often a bluffer says two good people may be Delusional |
+| `Burden.BLUFF_RUMORMONGER_DAMP` | 0.5 | How likely evil is to claim a false Burden once someone claims Rumormonger, against its usual chance |
+| `Evil.OMEN_DEAD_BLUFF_RUMOR_CHANCE` | 0.15 | How often evil claims a dead person's Ill-Omened once a Rumormonger has shown it in play |
+| `Evil.KILL_BETTER_HANGED` | -3.0 | How much less someone named is worth to the Demon, times how much the town suspects them |
+| `Evil.KILL_SPENT_INFO_CLAIM` | 0.0 | What its claim is worth to the Demon once its reading is out |
+
+**Tests:** `test_bluff_blend` (evil's Rumormonger), `test_storyteller_demon_frame`, `test_roles_secrets`.
+
+---
+
+# Part 3. Where they differ
+
+**Questions for Michael:**
+
+| | Question | Today | I'd suggest |
+|---|---|---|---|
+| 1 | Should the Storyteller choose a Rumormonger's reading, as it does the Clerk's and Archivist's? The [design note](../design/storyteller.md#rumormonger) says how it could lean, but that was never built. | Everything is random, whatever the lean. | Yes. Leaning evil: a true reading puts the holder beside someone evil who could claim the Burden too. A poisoned one hides a Delusional holder, or casts doubt on two good people's gifts. |
+| 2 | Evil knows from the start who is Ill-Omened. Should its bluffing Rumormonger use that? Only one Burden is in play, so if it's the Ill-Omened, any other story falls apart when the real holder speaks up. | It picks any Burden at random. | Yes. If the Ill-Omened is in play, say so, and name the real holder beside a teammate. The reading is true, so nothing can catch it, and it makes the town wary of hanging the teammate. |
+| 3 | When a bluffing Rumormonger gives a teammate an excuse, should the teammate use it? | No. The teammate is even half as likely to claim that Burden, because someone has claimed Rumormonger. | Yes. A teammate named as Marked should be ready to claim the Mark when a reading points at them, and be likelier to, not less. |
