@@ -443,6 +443,12 @@ static func _curate_seating_and_place_burden(w, r: RandomNumberGenerator, good: 
 	holder.burden_self_known = burden_kind not in ScriptDef.HIDDEN_SECRETS
 	if burden_kind == "unrequited":
 		var others: Array = w.npcs.filter(func(n): return n != holder)
+		# An Archivist's first reading never names their beloved (Burdens.spared_first_reading), so they never love the town's only
+		# Minion, whom it would have to name. That clears nobody the reading doesn't already.
+		if holder.role == "archivist":
+			var minions: Array = others.filter(func(m): return C.is_minion(str(m.role)))
+			if minions.size() == 1:
+				others.erase(minions[0])
 		var b_scores: Array = []
 		for m in others:
 			var bs: float = float(Tuning.Storyteller.BASE_SCORE)

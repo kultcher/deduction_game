@@ -983,19 +983,21 @@ static func note_told_town(w, holder_id: String, e: Dictionary) -> void:
 		return
 	if not w.evil_plan.has("told_town"):
 		w.evil_plan["told_town"] = {}
-	w.evil_plan["told_town"]["%s:%d:%s" % [holder_id, int(e.get("day", -1)), str(e.get("role", ""))]] = true
+	# A Gainsayer's kept third fact has the night and gift of the two it told first, so it's marked apart (Bailiff on #1564).
+	w.evil_plan["told_town"]["%s:%d:%s%s" % [holder_id, int(e.get("day", -1)), str(e.get("role", "")), ":late" if e.get("late", false) else ""]] = true
 
 ## Evil soul n has told the town a made-up reading of its own that points at `target`.
 static func told_town_against(w, n, target: String) -> bool:
 	if not n.is_evil() or not n.claim_public:
 		return false
 	for e in n.info_log:
-		if e.get("fake", false) and target in Gifts.implicated(e) and not Gifts.withdrawn(e) and told_town(w, n.id, int(e.get("day", -1)), str(e.get("role", ""))):
+		if e.get("fake", false) and target in Gifts.implicated(e) and not Gifts.withdrawn(e) and told_town(w, n.id, int(e.get("day", -1)), str(e.get("role", "")), bool(e.get("late", false))):
 			return true
 	return false
 
-static func told_town(w, holder_id: String, night: int, role: String) -> bool:
-	return w.evil_plan.get("told_town", {}).has("%s:%d:%s" % [holder_id, night, role])
+## `late`: a Gainsayer's kept third fact, rather than the two it told first.
+static func told_town(w, holder_id: String, night: int, role: String, late: bool = false) -> bool:
+	return w.evil_plan.get("told_town", {}).has("%s:%d:%s%s" % [holder_id, night, role, ":late" if late else ""])
 
 ## Whether the demon has been named by any public reading (so clearing it is worth a lie).
 static func _demon_implicated(w) -> bool:

@@ -1787,6 +1787,9 @@ log, never in `w.npcs`. Plan and history: `docs/archive/shadow_self_plan.md`.
     stays home for its bluff; if it doesn't, it refuses rather than hint at that one. About to
     claim before the town, its Insight decides, and a dull one still claims the gift that
     doesn't fit (`sim/caught_out.gd`; Michael, Dec 27).
+  - **An excuse the town has been told can't be true** (a Changeling, the Confessor's summons, a Burden): it thinks better of it on
+    its Insight, less the more the town suspects whoever said so, and a dull liar still blunders into it (`sim/denied_excuse.gd`;
+    Michael, Dec 27).
   - **A deliberate double claim:** a Minion may take a gift it has heard someone claim, to cast doubt on them.
   - **Taking a claim back** (Michael, Dec 24; `sim/take_back.gd`; only with "Good townsfolk may lie" on, which players can't yet switch on). Evil gives up its claim
     before the town and claims another instead, once a game, when it's caught: seen out while claiming a gift that stays home; when the real holder
