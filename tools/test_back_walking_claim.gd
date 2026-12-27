@@ -54,7 +54,8 @@ func _pick(g) -> Dictionary:
 			continue
 		if Evil.bluff_forbids_window(str(m.claimed_role), nd) or m.beliefs.any(func(b): return str(b.get("who", "")) == d.id and int(b.get("day", -1)) == nd and int(b.get("phase", -1)) == C.NIGHT):
 			continue
-		var near: Array = w.living_good().filter(func(x): return x.home_block == m.home_block)
+		# Nor has the neighbour said where it was: one that has told people it was home can't say what it saw out (the test has it out).
+		var near: Array = w.living_good().filter(func(x): return x.home_block == m.home_block and x.dialogue_memory.get("night_accounts", {}).is_empty())
 		if not near.is_empty():
 			return {"m": m.id, "near": near[0].id, "kill": kill}
 	return {}
@@ -108,6 +109,8 @@ func _run() -> void:
 	near.secret_known = true
 	near.dialogue_memory["face_aside_other:%s:%s:%d" % [m.id, d.id, nd]] = true
 	near.beliefs.append({"kind": "saw", "who": d.id, "loc": "", "block": found.kill, "day": nd, "phase": C.NIGHT, "how": "street", "detail": "street"})
+	# On even terms with the Minion till now: one it already disbelieves has no trust left to lose, and no wish to answer it.
+	near.npc_trust[m.id] = 0.5
 	var before := _mean(w, d)
 	var near_before: float = float(near.npc_trust.get(m.id, 0.5))
 	# Told as any sighting is: the meeting's own route, its bar lowered as a Call on lowers it.
