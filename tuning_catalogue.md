@@ -650,6 +650,14 @@ reads through another tuning constant. An unindexed value is not necessarily unu
 | `MISS_SHARE` | `1.0` | How much of that a case with wrong picks loses, against what right ones would gain it (Michael, Dec 25: as much, but only as far as undoing what the case did; a blank answer is free). | `game/card_picks.gd` |
 | `RELEVANT_ODDS` | `1.5` | A pick counts only if it makes the case's claim at least this many times as likely. | `game/card_picks.gd` |
 
+## WhyLost
+
+| Constant | Value | Note | Used in |
+| --- | --- | --- | --- |
+| `STOOD_OUT` | `0.6` | "Why you lost", on the reveal (game/why_lost.gd; Michael, Dec 26). Someone stood out if the player's board gave them at least this chance of being the Demon, among those alive at the last meeting. | `game/why_lost.gd` |
+| `CARD_MIN` | `0.05` | A card is shown only if it moved that chance by at least this much. | `game/why_lost.gd` |
+| `CARDS_SHOWN` | `3` | The most cards shown. | `game/why_lost.gd` |
+
 ## TakingStock
 
 | Constant | Value | Note | Used in |

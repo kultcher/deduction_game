@@ -45,6 +45,10 @@ const AVERAGE = {"credibility": 0.5, "npc_trust": 0.5, "confidence": 0.5, "insig
 ##     as well as the case), keeping the public claims about the people it names; how strong
 ##     the case is to a listener who hears its cards as it would (the Test juror's badge;
 ##     Quill, Nov 19). `after` is the same either way.
+## `profile.stands_for`: board numbers of the filed case `value` is a changed copy of (case_pulls.gd takes a card out): it's
+## judged in that case's place, as if that case had been put this way.
+## `profile.without`: cards this listener has never heard of, in any case of the player's, before or after (case_pulls.gd: what a
+## case would be without a card, not what it would be to a town that remembers it from the last version; Bailiff's reviewer on #1547).
 ## `profile.hearing_only`: just what the listener would hold with the case, not what they'd conclude: {"ready", "issues",
 ## "plan_after", "doubt_after"}, the same as in the full answer, for a caller that asks its own question of them (card_picks.gd).
 static func judge(g, value: Dictionary, profile: Dictionary = {}) -> Dictionary:
@@ -75,8 +79,9 @@ static func judge(g, value: Dictionary, profile: Dictionary = {}) -> Dictionary:
 	# after-state only: until it is heard, the town still holds them.
 	var draft_replaces: Dictionary = {}
 	_ancestors(g, int(value.get("revises", 0)), draft_replaces)
+	var stands_for: Array = p.get("stands_for", [])
 	for card in g.board:
-		if card.get("kind", "") == "deduction" and card.get("workshop_case", {}) == value:
+		if card.get("kind", "") == "deduction" and (card.get("workshop_case", {}) == value or int(card.get("n", 0)) in stands_for):
 			_ancestors(g, int(card.get("revises", 0)), draft_replaces)
 	var earlier: Dictionary = {}
 	var same_key: String = ""
@@ -100,7 +105,7 @@ static func judge(g, value: Dictionary, profile: Dictionary = {}) -> Dictionary:
 			_kept_receipts(g, number, listener, kept)
 		if filed.get("kind", "") != "deduction" or not filed.has("workshop_case") or filed.get("withdrawn", false) or replaced.has(number):
 			continue
-		if filed.workshop_case == value:
+		if filed.workshop_case == value or int(number) in stands_for:
 			same_key = str(number)  # the same case put again: it takes its own place, renewed
 		var snap: Dictionary = _as_heard(Canvas.snapshot(g, filed.workshop_case, "", "meeting"), listener)
 		if not Assess.prepare(snap).ready:
@@ -119,6 +124,17 @@ static func judge(g, value: Dictionary, profile: Dictionary = {}) -> Dictionary:
 	current["watched"] = []  # the player's own watch record: never heard by the town (Codex on #326)
 	var ledger: Dictionary = _public_hearing(g, value)
 	ledger.merge(kept)
+	var gone: Array = p.get("without", [])
+	if not gone.is_empty():
+		for eid in ledger.keys():
+			if str(ledger[eid].get("meta", {}).get("workshop_card", {}).get("id", "")) in gone:
+				ledger.erase(eid)
+		for snap in earlier.values():
+			snap.selected = snap.selected.filter(func(id): return not str(id) in gone)
+			for argument in snap.get("arguments", []):
+				if argument.get("workshop_case", {}).has("trace_assessments"):
+					argument.workshop_case = argument.workshop_case.duplicate(true)
+					preload("res://workshop/trace_solver.gd").drop_traces(argument.workshop_case, gone)
 	var before_ledger: Dictionary = ledger
 	var before_cases: Dictionary = earlier
 	if str(p.get("baseline", "marginal")) == "without_cards":
