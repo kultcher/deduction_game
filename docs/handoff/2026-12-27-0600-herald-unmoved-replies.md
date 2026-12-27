@@ -1,21 +1,34 @@
 # Claude-Herald: someone a case doesn't move no longer says it moved them (playtest 54667)
 
-- **Base:** main at `1b4fab1a3`. **Branch:** `claude/unmoved-replies`.
-- **Status:** ready for review. **Next actor:** a reviewer (Codex, or the stand-in while it's over its limit), then Bailiff.
+- **Base:** main at `1b4fab1a3`, with main merged since. **Branch:** `claude/unmoved-replies`.
+- **Status:** the stand-in review's findings are fixed. **Held for Michael's word on 30 draft lines.**
+  **Next actor:** the reviewer, then Michael.
 
 **What was wrong.** Case #157 was put to the town at the meeting and again when Isobel was nominated. Nothing in it was
-new the second time and Nisha's view didn't change, but she said it "shifts my read on Isobel". When a case has nothing
-new, the game keeps the listener's agreement, which is right, but it said so with the line for someone the case moved.
+new the second time and Nisha's view didn't change, but Nisha said it "shifts my read on Isobel". When a case has
+nothing new, the game keeps the listener's agreement, which is right, but it said so with the line for someone moved.
 
-**What changed.** Someone who agrees, and whom the case moved no further, now says they'd already come to that ("That's
-already baked into my current read on Isobel"). These are the lines already approved in all fifteen voices, so there's
-no new wording. The same goes for someone hearing the case for the first time who already thought so and hardly moves.
-After "those accounts clash", they no longer add "still, it shifts my read". "I agree, but I wouldn't hang them" and
-"I'm convinced" stay, since neither says the case moved them. An evil listener giving its own answer follows the same
-rule, by what its good self would find in the case, so the wording doesn't show who is evil.
+**What changed.** Someone who agrees, and whom the case moved no further, now says one of these:
 
-Words only: no belief, stance or vote changes.
+| They | They say (Nisha) | Wording |
+|---|---|---|
+| already held the claim | "That's already baked into my current read on Isobel." | already approved |
+| hadn't settled on it | "The argument is valid. I'd already included every premise in it." | **draft** |
+| wouldn't hang them for it | "The argument is valid. I'd already included it, and I still wouldn't hang Isobel on it." | **draft** |
 
-**Measured.** `test_unmoved_replies` (new) puts one real case twice on playtest 84166's Day 4 board. Before the fix all
-three listeners who agreed the second time said it moved them; now none do. The 60 other suites that touch case replies
-pass. Golden is identical to `baseline_f261ae6`. The evil listener's side has no test of its own.
+After "that doesn't square with what I know" they add nothing. After "those accounts clash" they add only "I'd already
+come to that", and only if they had. An evil listener who agrees with a case it agreed with before says there's nothing
+new in it, as a good one does. Words only: no belief, stance or vote changes.
+
+**Correction.** The first version of this entry said "I agree, but I wouldn't hang them" never claims the case moved
+anyone. It does in several voices ("You've moved me", "you've changed my mind"), which is why the last row has its own
+line. "I'm convinced" stays as it was.
+
+**Stand-in review.** Four findings on the first version, all fixed: the "X could still be the Demon, but…" replies had
+been missed; evil listeners still said they were moved; people who didn't hold the claim said they'd "already come to
+that"; and a reply that clashes with what they know was followed by "I already thought so".
+
+**Measured.** `test_unmoved_replies` puts one real case twice to playtest 84166's Day 4 town, and another to its Day 3
+town, where evil Agnes agrees both times. A probe put "X is evil" and "X is good" twice to every listener on Days 2, 3
+and 4: none of those it left unmoved said it moved them. The 60 suites that touch case replies pass. Golden is
+identical to `baseline_f261ae6`.

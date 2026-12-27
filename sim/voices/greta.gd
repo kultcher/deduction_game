@@ -227,6 +227,8 @@ const LINES = {
 	"present_reject_would_hang": "I don't quite see it. You needn't have bothered, though: I'm already voting to hang {target}.",   # Michael, Dec 22
 	"present_unmoved": "That pile of talk doesn't change my mind about {target} one bit.",
 	"present_already": "I already had {target} marked down for that before you walked over.",
+	"present_nothing_new": "Fair enough. Nothing in it I hadn't already chewed over.",   # DRAFT for Michael
+	"present_nothing_new_no_hang": "Fair enough. I'd already chewed it over, and I'm still not hanging {target}.",   # DRAFT for Michael
 	"present_already_clear": "I'd already worked that out about {target} before you walked over.",
 	"present_alt_accept": "Look, {demon} could still be the Demon with {accomplice} dirty too, yet I won't lie: this does change how I look at {target}.",
 	"present_alt_partial": "You've moved me an inch on {target}, though right now I still think {demon} is the Demon and {accomplice} is likely evil too.",

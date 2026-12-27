@@ -227,6 +227,8 @@ const LINES = {
 	"present_reject_would_hang": "Your case adds little. My vote to hang {target} was decided on other grounds.",   # Michael, Dec 22
 	"present_unmoved": "Those reports do not suffice to alter my judgment of {target}.",
 	"present_already": "I had already arrived at that assessment of {target} on my own.",
+	"present_nothing_new": "Your reasoning is sound, but I had already taken each of those points into account.",   # DRAFT for Michael
+	"present_nothing_new_no_hang": "Your reasoning is sound, but I had weighed it already, and I still cannot in good conscience hang {target} upon it.",   # DRAFT for Michael
 	"present_alt_accept": "It remains plausible that {demon} is the Demon and {accomplice} evil as well; nonetheless, on balance, your case alters my view of {target}.",
 	"present_alt_partial": "You shift my view of {target} slightly, though my stronger suspicion remains that {demon} is the Demon and {accomplice} is likewise evil.",
 	"present_alt_reject": "My chief suspicion remains that {demon} is the Demon, with {accomplice} likely evil as well; your case does not displace that.",

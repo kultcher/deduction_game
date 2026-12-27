@@ -473,8 +473,6 @@ static func _present(g, n, card: Dictionary, targets: Array, direction: String, 
 		"voiced_reason": bool(spoken_line.get("gave_reason", false))}
 	if repeated_same_audience:
 		descriptor["same_again"] = true
-	if unmoved:
-		descriptor["unmoved"] = true
 	var lines: Array = [spoken_line] if speak and not n.silenced else []
 	var trapped_facts: Array = []
 	if trapped_out and speak and not n.silenced:

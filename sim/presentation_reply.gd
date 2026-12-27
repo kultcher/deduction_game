@@ -61,6 +61,7 @@ static func _evil(w, n, ded: Dictionary, board: Array, scale: float, c: Dictiona
 	# new case. So its good self is asked first (the stand-in reviews of #1410).
 	var sr = ask.call() if times > 0 and C.SHADOW_SELF else null
 	var before: Dictionary = n.dialogue_memory.get("case_answers", {}).get(key, {}) if times > 0 else {}
+	var accepted_before: bool = str(before.get("stance", "")) == "accept"
 	if not before.is_empty() and not (str(sr.dialogue.get("stance", "")) if target != n and sr != null and sr.has("dialogue") else "") in [str(before.mine), str(before.stance)]:
 		before = {}
 	var mask = _evil_mask(w, n, c, _agreed_before(n, c), before)
@@ -157,10 +158,8 @@ static func _evil(w, n, ded: Dictionary, board: Array, scale: float, c: Dictiona
 			else:
 				# "Same as before" only when its good self would say so: a good listener answers a later day's
 				# repeat on its merits (Michael, Nov 20; Beadle, Dec 24).
-				# A case that would move its good self no further is agreed with as a good soul agrees with one.
-				var nothing_in_it: bool = str(approved.get("stance", "")) == "accept" and bool(mine_answer.get("unmoved", false))
 				var canon_ev: String = Mind.Dialogue.decision(n.id, approved, audience, delivery_memory.duplicate(true))["text"]
-				lines.append(Presentations.render_evil_override(w, n, Presentations.with_cause(c, ded.get("workshop_case", {})), str(approved.get("stance", "partial")), bool(approved.get("already", false)) or nothing_in_it, forced == "" and bool(mine_answer.get("same_again", false)), audience, canon_ev, delivery_memory, causes))
+				lines.append(Presentations.render_evil_override(w, n, Presentations.with_cause(c, ded.get("workshop_case", {})), str(approved.get("stance", "partial")), bool(approved.get("already", false)), forced == "" and bool(mine_answer.get("same_again", false)), audience, canon_ev, delivery_memory, causes, accepted_before))
 		else:
 			lines.append(line(n, approved, audience, delivery_memory))
 	# What it stands by is the answer it chose, kept while it repeats it. A half-agreement it was only left with by what it

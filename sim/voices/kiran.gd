@@ -227,6 +227,8 @@ const LINES = {
 	"present_reject_would_hang": "That hand's no good to me, but you needn't win this one. I already mean to see {target} hang.",   # Michael, Dec 22
 	"present_unmoved": "Neat pitch, only those cards don't move my line on {target}.",
 	"present_already": "I already had my money down on that read of {target}.",
+	"present_nothing_new": "It's a fair hand, but I'd already counted every card in it.",   # DRAFT for Michael
+	"present_nothing_new_no_hang": "It's a fair hand, but I'd already counted it, and I still wouldn't hang {target} on it.",   # DRAFT for Michael
 	"present_alt_accept": "There's still a live read where {demon} is the Demon and {accomplice} is dirty too; even so, the smart money shifts my view on {target}.",
 	"present_alt_partial": "You've shaded my odds a little on {target}, though my main bet still has {demon} as the Demon and {accomplice} likely evil too.",
 	"present_alt_reject": "I'm keeping my stake where it is: {demon} still looks likeliest for the Demon, with {accomplice} likely evil too.",
