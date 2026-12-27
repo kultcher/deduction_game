@@ -899,6 +899,9 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
 - **2026-12-27 (the Archivist, the Chronicler and a risen Scion):** An Archivist who had truly found the Scion looked like a liar once the Scion was the Demon, as an
   honest Registrar did until Dec 25, and so did a Chronicler whose three had held it. → Where someone evil has been hanged since, today's Demon may be the Scion
   they read. An Archivist's reading passed on without its source is still read by today's Demon. `test_risen_scion`.
+- **2026-12-27 (what a Gainsayer or a Registrar rules out):** The same gap, between readings. A Gainsayer's "no Poisoner" and someone's reading that finds the
+  Poisoner were never weighed together in people's own minds, nor "nobody is Ill-Omened" and a Rumormonger who places it, nor a Registrar's answer on someone
+  and the gift that person claims. → They are, so one of the two looks likelier to be lying, and a Registrar who bears a claim out helps it. `test_gainsayer_judge`.
 - **2026-12-27 (a Gainsayer against an excuse; Michael, Dec 27; playtest 76676):** "There's no Changeling" and someone's "that was a Changeling in my face" were
   never weighed together, nor "nobody is Ill-Omened" and a claim to be. → Each tells against the other: one of the two is lying, or the Gainsayer's gift was
   broken. How far depends on whom the listener trusts. `test_gainsayer_judge`.
