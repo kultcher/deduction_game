@@ -11,6 +11,10 @@ extends "res://workshop/live_assessment_validity.gd"
 ## "admit" and "not_wicked" name nothing checkable, so they always stand. A "duty" excuse
 ## (a claimed walking gift's account) is contradicted once the night is past and the view
 ## holds no report of that gift from its owner for that night, only the claimed duty.
+## Owning up unasked counts the same (Michael, Dec 26; playtest 70821, finding 2: Agnes said "I was home", then claimed
+## the Wakeman with a report for that night, and was hanged for the lie): a report of a gift that walks, told no
+## earlier than the "home" it corrects. A bare claim says nothing of that night. It goes by the cards, so evil's
+## bluff gets it too, and the rate is set once a person and night, however often or whichever way they owned up.
 static func _mark_excuses(cards: Array, today: int) -> void:
 	var standing: Dictionary = {}
 	for c in cards:
@@ -28,19 +32,37 @@ static func _mark_excuses(cards: Array, today: int) -> void:
 				and str(r.get("role", "")) == role and int(r.get("night", -1)) == nd and not r.get("duty_only", false))
 			holds = reported or today <= nd
 		standing[key] = bool(standing.get(key, false)) or holds
-	if standing.is_empty():
+	var owned: Dictionary = {}   # when they last told of walking that night (or, passed on by someone else, when that was heard)
+	for c in cards:
+		var nd: int = _walked_night(c)
+		if nd >= 0:
+			var key: String = "%s:%d" % [str(c.source), nd]
+			owned[key] = maxi(int(owned.get(key, 0)), Chronology.tick(c.learned_at if not c.get("reported_at") is Dictionary and c.get("learned_at") is Dictionary else Chronology.statement_time(c)))
+	if standing.is_empty() and owned.is_empty():
 		return
 	for c in cards:
 		if str(c.get("kind", "")) != "alibi" or c.get("quoted", false) or c.has("excuse"):
 			continue
 		var who: String = str(c.get("source", ""))
 		var key: String = "%s:%d" % [who, int(c.get("night", -1))]
-		if who == "" or who not in c.get("subjects", [c.get("subject", "")]) or not standing.has(key):
+		if who == "" or who not in c.get("subjects", [c.get("subject", "")]):
 			continue
-		if standing[key]:
+		var unasked: bool = owned.has(key) and int(owned[key]) >= Chronology.tick(Chronology.statement_time(c))
+		if standing.get(key, false) or unasked:
 			c["out_rate"] = Tuning.Workshop.EXCUSED_OWN_ALIBI_OUT
-		else:
+		elif standing.has(key):
 			c["excuse_contradicted"] = true
+
+## The night a card has its own teller out walking for their gift: a report of a gift that walks (a Sexton's, the night it
+## tolled), at first hand. -1 for any other card.
+static func _walked_night(c: Dictionary) -> int:
+	if str(c.get("kind", "")) != "report" or c.get("quoted", false) or c.get("duty_only", false) or c.get("testimony_only", false) or c.has("relay_source") \
+			or str(c.get("source", "")) == "":
+		return -1
+	var role: String = str(c.get("role", ""))
+	if role == "sexton":
+		return int(c.data.get("night", c.get("night", -1))) if c.get("data") is Dictionary else -1
+	return int(c.get("night", -1)) if bool(C.ROLES.get(role, {}).get("night_walk", false)) else -1
 
 ## Live activity receipts keep their exact original identity. Old trace cards without
 ## a structured scene cannot be reconstructed from prose or hidden scene records.

@@ -650,6 +650,9 @@ not NPC memory of the answer as a fact.
   rates stay for the Unrequited, claimed or in the worlds where they hold it; for a lie they've
   since excused; and for a Sexton on the night they tolled (`_own_home_out_rate` in
   `workshop/live_activity_pack.gd`).
+  An excused lie is softer still, about 1 in 3. It's excused by an answer given when confronted, or, unasked, by claiming a
+  gift that walks with a report for that very night, told no earlier than the "home" (Michael, Dec 26; playtest 70821). Both
+  count once between them, and evil's bluff counts the same (`LiveAssessment._mark_excuses`).
 - **What a fallen curse proves, to evil's estimate of the town too.** A Revenant's curse, beside the vote
   and the hanging it fell on, proves the hanged soul was evil and that someone who voted for it has
   turned. Townsfolk's own views read that from the public record, and so does the view evil uses to guess
