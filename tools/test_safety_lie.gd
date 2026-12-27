@@ -140,6 +140,7 @@ func _run() -> void:
 	var h: Dictionary = _deal()
 	var last: Dictionary = Meeting.last_words(h.g.w, h.s)
 	check(h.s.claimed_role == "seer" and h.g.w.claims_withdrawn.size() == 1 and last.facts.any(func(x): return x.kind == TakeBack.KIND), "about to hang, it tells the truth with its last words")
+	check(not h.s.info_log.is_empty() and not h.s.info_log.any(func(e): return e.get("shared", false)) and not last.facts.any(func(x): return x.kind == "info"), "and tells no reading with them, as nobody does in their last words")
 	# Few left. Injected: deaths, down to four.
 	var q: Dictionary = _deal()
 	for n in q.g.w.living_good().filter(func(n): return n != q.s):

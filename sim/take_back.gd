@@ -146,8 +146,9 @@ static func would_cover(w, n, role: String, nd: int) -> bool:
 		return nd >= C.role_def(role).min_gift_day
 	return load("res://sim/mind_press.gd").bluff_duty_covers(w, n, role, nd)
 
-## `n` takes its public claim back before the town and claims `now` instead. Adds the lines and cards.
-static func take_back(w, n, now: String, why: String, lines: Array, facts: Array, how: String = "", rival: String = "") -> Dictionary:
+## `n` takes its public claim back before the town and claims `now` instead. Adds the lines and cards. `share`: it tells its readings with the new claim;
+## `say_held`: keeping them, it says so.
+static func take_back(w, n, now: String, why: String, lines: Array, facts: Array, how: String = "", rival: String = "", share: bool = true, say_held: bool = true) -> Dictionary:
 	if not w.good_lies or not n.claim_public or done(w, n.id) or now == n.claimed_role or C.ROLES.get(now, {}).get("align", "") != "good" \
 			or (not n.is_evil() and now != n.role):  # someone good comes back to the truth
 		return {}
@@ -183,7 +184,7 @@ static func take_back(w, n, now: String, why: String, lines: Array, facts: Array
 		w.dlog.think(n.id, "lie", "Gives up the %s and claims the %s instead%s: %s." % [C.role_name(was), C.role_name(now), {"guess": ", guessing that nobody living holds it", "double": ", though %s has claimed it" % (w.by_id[rival].name if rival != "" else "someone")}.get(how, ""), why], {"lie": true, "why": why, "from": was, "to": now})
 	n.claim_public = false
 	n.claimed_role = ""
-	_meeting()._go_public(w, n, lines, facts, true, true, true)
+	_meeting()._go_public(w, n, lines, facts, share, say_held, share)
 	return rec
 
 ## The card a take-back leaves, stamped with when it was said, whenever it's heard.

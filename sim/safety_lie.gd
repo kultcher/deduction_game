@@ -24,8 +24,8 @@ static func hidden(n) -> bool:
 	return not n.claim_public or standing(n) != ""
 
 ## About to bring out before the town what only its real gift explains, `n` takes its lie back first. Whether it did.
-static func come_out(w, n, why: String, lines: Array, facts: Array) -> bool:
-	return standing(n) != "" and not _back().take_back(w, n, n.role, why, lines, facts, "truth").is_empty()
+static func come_out(w, n, why: String, lines: Array, facts: Array, share: bool = true) -> bool:
+	return standing(n) != "" and not _back().take_back(w, n, n.role, why, lines, facts, "truth", "", share).is_empty()
 
 ## Whether `l` was told `n`'s real gift in private while `n` claims another before the town: a secret for `l` to keep.
 static func keeps_secret(n, l) -> bool:

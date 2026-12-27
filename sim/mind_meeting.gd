@@ -1290,7 +1290,7 @@ static func _public_disclosure(w, n, lines: Array, facts: Array, share_readings:
 ## Brings out what its gift showed it, for a reason of its own (`why`): to accuse someone, clear them, or explain itself. Someone standing by a
 ## safety lie takes it back first (Codex on #1512).
 static func _come_forward(w, n, why: String, lines: Array, facts: Array, share_readings: bool = true) -> void:
-	if not load("res://sim/safety_lie.gd").come_out(w, n, why, lines, facts):
+	if not load("res://sim/safety_lie.gd").come_out(w, n, why, lines, facts, share_readings):
 		_public_disclosure(w, n, lines, facts, share_readings)
 
 ## Come out with their gift at the meeting (if not already) and share their unshared
@@ -1565,7 +1565,8 @@ static func last_words(w, n) -> Dictionary:
 	var lines: Array = []
 	var facts: Array = []
 	if load("res://sim/safety_lie.gd").standing(n) != "":
-		TakeBack.take_back(w, n, n.role, "it's about to hang", lines, facts)  # for the town's sake, and the record (good_lies.md, section 6)
+		# For the town's sake, and the record (good_lies.md, section 6). Its readings stay untold, as anyone's do in their last words (Codex on #1512).
+		TakeBack.take_back(w, n, n.role, "it's about to hang", lines, facts, "", "", false, false)
 	var claim: String = w.evil_plan["bluffs"][n.id] if n.is_evil() else n.role
 	var already_claimed: bool = n.claim_public and n.claimed_role == claim
 	if n.claim_public and n.claimed_role != claim:
