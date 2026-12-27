@@ -1775,6 +1775,10 @@ log, never in `w.npcs`. Plan and history: `docs/archive/shadow_self_plan.md`.
     spare from evil's bluff list (`switch_taken_bluff`, #390).
   - **Caught out at night:** pressed again about a night out, it may claim a walking gift that explains it, in
     private or at the podium. Only from its own spares; with none, it stays put.
+    So it may, too, when asked about its gift in private after being caught with a gift that
+    stays home for its bluff; if it doesn't, it refuses rather than hint at that one. About to
+    claim before the town, its Insight decides, and a dull one still claims the gift that
+    doesn't fit (`sim/caught_out.gd`; Michael, Dec 27).
   - **An excuse the town has been told can't be true** (a Changeling, the Confessor's summons, a Burden): it thinks better of it on
     its Insight, less the more the town suspects whoever said so, and a dull liar still blunders into it (`sim/denied_excuse.gd`;
     Michael, Dec 27).
