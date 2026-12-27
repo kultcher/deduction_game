@@ -307,7 +307,7 @@ static func canvas_issues(value: Dictionary, snapshot: Dictionary) -> Array:
 	var claims: Array = [value] + value.get("arguments", []).map(func(a): return a.case)
 	if claims.size() > 7:
 		issues.append("Canvas exceeds the initial six-claim budget.")
-	var fields: Array = Solver.empty_case().keys() + ["arguments", "argument_root", "circumstantial", "trace_assessments"]
+	var fields: Array = Solver.empty_case().keys() + ["arguments", "argument_root", "circumstantial", "trace_assessments", "revises"]
 	for claim in claims:
 		for field in claim:
 			if field not in fields:
