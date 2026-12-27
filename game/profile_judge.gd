@@ -76,7 +76,7 @@ static func judge(g, value: Dictionary, profile: Dictionary = {}) -> Dictionary:
 		_ancestors(g, int(g.board[number - 1].get("revises", 0)), replaced)
 	# What this case would replace if it were put now: the versions it revises. Its `revises`
 	# lives on its filed board card, not in the Workshop value (Codex on #326). Left out of the
-	# after-state only: until it is heard, the town still holds them.
+	# after-state only: until it is heard, the town still holds them. (For the grade, out of both: below.)
 	var draft_replaces: Dictionary = {}
 	_ancestors(g, int(value.get("revises", 0)), draft_replaces)
 	var stands_for: Array = p.get("stands_for", [])
@@ -147,7 +147,8 @@ static func judge(g, value: Dictionary, profile: Dictionary = {}) -> Dictionary:
 				before_ledger[eid] = ledger[eid]
 		before_cases = {}
 		for key in earlier:
-			if key == same_key:
+			# Nor through a version it replaces: putting this one takes that back, so it's no part of how strong this one is.
+			if key == same_key or draft_replaces.has(int(key)):
 				continue
 			var snap: Dictionary = earlier[key].duplicate(true)
 			snap.selected = snap.selected.filter(func(id): return not (str(id) in own))

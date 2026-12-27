@@ -294,6 +294,13 @@ static func file(g, value: Dictionary, previous: int = 0) -> int:
 		g.w.dlog.add("state_digest", "", "", g.w.state_digest())
 	return number
 
+## `value` as an edit of filed case `previous` (0 for a new one), for grading before it's filed. Unsaid, a case the town has heard is graded
+## with that version still standing beside it, and comes out wrong (Quill, Dec 27: 11 of 16 one-card edits of two of Michael's cases).
+static func revising(g, value: Dictionary, previous: int) -> Dictionary:
+	if previous < 1 or previous > g.board.size() or g.board[previous - 1].get("workshop_case", {}) == value:
+		return value
+	return value.merged({"revises": previous}, true)
+
 ## The test juror: how an average listener would take the case, put to the town today
 ## (Michael, Nov 19, juror fix (a), option (i)): the full listener path
 ## (Connections.judge_for_profile: credibility 0.5, trust 0.5, nothing first-hand, each card
@@ -733,7 +740,7 @@ static func revision_weakens(g, value: Dictionary, previous: int, listener_id: S
 	if JSON.stringify(oc) != JSON.stringify(nc):
 		return {}
 	var before: float = _premise_chance(g, old, listener_id)
-	var after: float = _premise_chance(g, value, listener_id)
+	var after: float = _premise_chance(g, revising(g, value, previous), listener_id)
 	if before < 0.0 or after < 0.0 or after >= before - 1e-9:
 		return {}
 	return {"text": REVISION_WEAKENS_TEXT, "before": before, "after": after}
