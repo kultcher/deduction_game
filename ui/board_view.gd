@@ -135,14 +135,16 @@ func _measure() -> void:
 	var y = 0.0
 	for r in lay["rows"]:
 		var most = 0
+		var tall: float = 0.0
 		for c in lay["cols"]:
 			var ck: String = "%s|%s" % [r["id"], c["key"]]
+			tall = maxf(tall, _stack_h(ck, lay["cells"].get(ck, []).size()))
 			most = maxi(most, lay["cells"].get(ck, []).size() + (1 if lay.get("extras", {}).has(ck) else 0))
 		var h = maxf(MIN_ROW, MIN_ROW_SCREEN / zoom)
 		if lay["view"] == "places":
 			h = maxf(h, ceil(float(most) / per_line) * (DOT + 18.0) + ROW_PAD)
 		else:
-			h = maxf(h, most * (CARD_H + GAP) + ROW_PAD)
+			h = maxf(h, tall + ROW_PAD)
 		row_y[r["id"]] = y
 		row_h[r["id"]] = h
 		y += h
@@ -369,8 +371,23 @@ func _draw() -> void:
 		draw_multiline_string(_font, cr.position + Vector2(20, 40), msg, HORIZONTAL_ALIGNMENT_LEFT, cr.size.x - 40, 15, -1, UITheme.color("accent"))
 
 func _item_rect(row: String, col: String, k: int) -> Rect2:
-	var p = Vector2(col_x[col] + (COL_W - CARD_W) / 2.0, row_y[row] + ROW_PAD / 2.0 + k * (CARD_H + GAP))
-	return Rect2(to_screen(p), Vector2(CARD_W, CARD_H) * zoom)
+	var ck: String = "%s|%s" % [row, col]
+	var p = Vector2(col_x[col] + (COL_W - CARD_W) / 2.0, row_y[row] + ROW_PAD / 2.0 + _stack_h(ck, k))
+	return Rect2(to_screen(p), Vector2(CARD_W, _card_h(lay["items"][lay["cells"][ck][k]])) * zoom)
+
+## A nomination's card is taller, for the votes for and against.
+const NOMINATION_H = 158.0
+
+func _card_h(it: Dictionary) -> float:
+	return NOMINATION_H if it["mark"] == "nominated" else CARD_H
+
+## The height of a cell's first `k` cards, with the gaps after them.
+func _stack_h(ck: String, k: int) -> float:
+	var h: float = 0.0
+	var idxs: Array = lay["cells"].get(ck, [])
+	for i in mini(k, idxs.size()):
+		h += _card_h(lay["items"][idxs[i]]) + GAP
+	return h
 
 func _card_tex(n: int):
 	return _cards_tex[(n * 7) % _cards_tex.size()] if not _cards_tex.is_empty() else null
@@ -401,10 +418,6 @@ func _draw_card_item(it: Dictionary, row: String, col: String, k: int) -> void:
 		match it["mark"]:
 			"nominated":
 				chip = UITheme.color("red")
-			"voted_yes", "nominator":
-				chip = UITheme.color("paper_dim")
-			"voted_no":
-				chip = UITheme.color("paper").darkened(0.15)
 		if card.get("kind", "") in ["death", "execution"]:
 			chip = Color(0.25, 0.22, 0.24)
 		draw_rect(r, chip * fade)
@@ -438,14 +451,8 @@ func _draw_card_face(it: Dictionary, card: Dictionary, n: int, r: Rect2, fade: C
 	var residents: String = residents_line(card, g.w)
 	if residents != "" and not text.contains("\n"):
 		text += "\n" + residents
-	# A voter's or nominator's own copy of a nomination card (wording approved, Michael, Dec 7).
-	match it["mark"]:
-		"voted_yes":
-			text = "Voted to hang %s" % names.get(card.get("nominee", ""), "?")
-		"voted_no":
-			text = "Voted against hanging %s" % names.get(card.get("nominee", ""), "?")
-		"nominator":
-			text = "Nominated %s" % names.get(card.get("nominee", ""), "?")
+	if it["mark"] == "nominated":   # the votes are listed below, so the count goes
+		text = CardModel.nomination_head(card, func(id): return names.get(id, id))
 	# The card text, 2px up from 13.5 once the card face was in (Michael, Nov 29).
 	# Almendra since Dec 19 (Michael), in place of Dumbledor.
 	var fs = UITheme.card_size(clampf(15.5 * zoom, 14, 30))
@@ -483,11 +490,12 @@ func _draw_card_face(it: Dictionary, card: Dictionary, n: int, r: Rect2, fade: C
 	# taken back (Michael, Dec 24).
 	if card.get("withdrawn", false) or TakenBack.day_of(g.w, card) > 0:
 		draw_line(Vector2(r.position.x + pad, r.get_center().y), Vector2(r.end.x - pad, r.get_center().y), _ink * fade, maxf(1.5, 2.0 * zoom))
-	var heard: String = _heard_line(card) if lod == 2 else ""
+	var heard: String = _heard_line(card) if lod == 2 and it["mark"] != "nominated" else ""
 	var heard_h: float = small * 1.5 if heard != "" else 0.0
 	var width: float = r.size.x - 20 * zoom - gutter
 	var top: float = r.position.y + pad + bar_h
-	var max_lines: int = maxi(1, int(floor((r.end.y - pad - heard_h - top) / _card_font.get_height(fs))))
+	var votes_h: float = _draw_votes(card, r, fade) if it["mark"] == "nominated" else 0.0
+	var max_lines: int = maxi(1, int(floor((r.end.y - pad - heard_h - votes_h - top) / _card_font.get_height(fs))))
 	# A second line after "\n" is a reminder (the Seer's "(Marked or Red Herring?)"), in the
 	# small type below the main text, so it fits beside the gutter (Michael, Nov 19).
 	var note: String = ""
@@ -510,11 +518,6 @@ func _draw_card_face(it: Dictionary, card: Dictionary, n: int, r: Rect2, fade: C
 		_draw_fitted(note, Vector2(tx, note_top), width, small, note_lines, UITheme.color("ink_soft") * fade)
 	if heard != "":
 		_draw_fitted(heard, Vector2(tx, r.end.y - pad - _card_font.get_height(small)), width, small, 1, UITheme.color("ink_soft") * fade)
-	if it["mark"] == "nominated":
-		var seal = UITheme.tex("ui/wax_seal", 0.25)
-		if seal != null:
-			var ss = 18.0 * zoom
-			draw_texture_rect(seal, Rect2(r.end - Vector2(ss + 4 * zoom, ss + 4 * zoom), Vector2(ss, ss)), false, fade)
 
 ## Badges a card carries (names approved by Michael, Nov 18): "private" (told to you
 ## privately), "in confidence" (you promised to keep it quiet), "context" (background that
@@ -554,8 +557,68 @@ static func residents_line(card: Dictionary, w) -> String:
 
 const RESIDENTS_PREFIX = "Residents: "   # Approved by Michael (Nov 30)
 
+## MOCK-UP: how the voters are shown: "names" or "dots".
+var votes_as: String = "names"
+
+## Who voted for and against, along the bottom of a nomination's card; returns the height it took.
+func _draw_votes(card: Dictionary, r: Rect2, fade: Color) -> float:
+	if str(card.get("vote_outcome", "")) == "struck":
+		return 0.0
+	var h: float = 88.0 * zoom
+	var y: float = r.end.y - h
+	var x: float = r.position.x + 10 * zoom
+	var w: float = r.size.x - 20 * zoom
+	var fs: int = UITheme.card_size(clampf(10.5 * zoom, 8, 21))
+	var pv: String = str(card.get("player_vote", ""))
+	for side in ["yes", "no"]:
+		var ids: Array = card.get(side, []) + (["player"] if pv == side else [])
+		var head: String = "For" if side == "yes" else "Against"
+		draw_line(Vector2(x, y), Vector2(x + w, y), Color(_ink, 0.25) * fade, 1.0)
+		var tint: Color = Color(0.2, 0.42, 0.22) if side == "yes" else UITheme.color("red").darkened(0.1)
+		if votes_as == "names":
+			var who: Array = ids.map(func(id): return "you" if id == "player" else g.w.by_id[id].name)
+			_draw_fitted("%s (%d): %s" % [head, ids.size(), ", ".join(PackedStringArray(who)) if not who.is_empty() else "nobody"],
+				Vector2(x, y + 2 * zoom), w, fs, 3, tint * fade)
+		else:
+			_draw_fitted("%s (%d)" % [head, ids.size()], Vector2(x, y + 2 * zoom), w, fs, 1, tint * fade)
+			var d: float = minf(15.0, 138.0 / maxf(1.0, ids.size()) - 1.0)
+			for i in ids.size():
+				var c := Vector2(x + (d * 0.5 + i * (d + 1.0)) * zoom, y + 23.0 * zoom)
+				var you: bool = ids[i] == "player"
+				draw_circle(c, d * 0.5 * zoom, (UITheme.color("ink") if you else C.npc_color(ids[i])) * fade)
+				var ifs: int = int(maxf(6.0, d * 0.62 * zoom))
+				draw_string(_font, c + Vector2(-d * zoom, ifs * 0.36), "You" if you else g.w.by_id[ids[i]].name.left(1), HORIZONTAL_ALIGNMENT_CENTER, d * 2.0 * zoom, ifs if not you else int(ifs * 0.7), (UITheme.color("paper") if you else _ink) * fade)
+		y += h * 0.5
+	return h
+
+## The nights an omen may have fallen: the night after a claimed Ill-Omened was hanged, and the day that follows it.
+func _omens() -> Dictionary:
+	var out: Dictionary = {}
+	for c in g.board:
+		if c.get("kind", "") == "omen" and not c.get("deleted", false):
+			out[int(c.get("from_night", c.get("day", 0)))] = c
+	return out
+
+## A gift's reading from a night (or the day after it) when the omen may have been poisoning gifts.
+func _under_omen(card: Dictionary) -> bool:
+	if str(card.get("kind", "")) != "info":
+		return false
+	var t: Dictionary = card.get("when", {})
+	var d: int = int(t.get("day", -1))
+	return _omens().has(d if int(t.get("phase", -1)) == C.NIGHT else d - 1)
+
+const OMEN_TAB = "may be poisoned"   # DRAFT (wording is Michael's)
+
 func _badges(card: Dictionary, n: int) -> Array:
 	var out: Array = []
+	if _under_omen(card):
+		out.append([OMEN_TAB, Color(0.36, 0.2, 0.42)])
+	var sel: String = str(state.selected_person)
+	if str(card.get("kind", "")) == "nomination" and sel != "":
+		if sel in card.get("yes", []):
+			out.append(["voted for", Color(0.2, 0.42, 0.22)])
+		elif sel in card.get("no", []):
+			out.append(["voted against", UITheme.color("red").darkened(0.15)])
 	for b in CardModel.badges(card, g.confidences):
 		match b:
 			"tavern_gossip":
@@ -993,10 +1056,10 @@ func _draw_headers() -> void:
 			continue
 		var lab: String = c["label"]
 		if zoom >= 0.7:
-			lab = ("Night %d" % c["day"]) if c["phase"] == C.NIGHT else "Day %d · %s" % [c["day"], C.PHASES[c["phase"]]]
+			lab = ("Night %d" % c["day"]) if c["phase"] == C.NIGHT else "Day %d · %s" % [c["day"], "Meeting" if c["phase"] == CardModel.MEETING else C.PHASES[c["phase"]]]
 		var night = c["phase"] == C.NIGHT
 		draw_rect(Rect2(x0, 0, w, HEAD_H), Icons.phase_shade(c["phase"]))
-		var icon = Icons.texture("sunrise" if c["phase"] == C.MORNING else "sunset") if c["phase"] in [C.MORNING, C.EVENING] else UITheme.tex("ui/moon" if night else "ui/sun", 0.09)
+		var icon = Icons.texture("sunrise" if c["phase"] == C.MORNING else "sunset") if c["phase"] in [C.MORNING, C.EVENING] else UITheme.tex("art/decor/gallows", 0.2) if c["phase"] == CardModel.MEETING else UITheme.tex("ui/moon" if night else "ui/sun", 0.09)
 		var tx = x0 + 8
 		if icon != null and zoom >= 0.45:
 			var tint = Color.WHITE
@@ -1008,6 +1071,10 @@ func _draw_headers() -> void:
 			tx += 24
 		draw_string(_font, Vector2(tx, HEAD_H - 11), lab, HORIZONTAL_ALIGNMENT_LEFT, maxf(10.0, w - (tx - x0) - 4), 13,
 			UITheme.color("accent") if not night else text)
+		# The omen may have fallen this night: said at the top too, since the town's row can be off the bottom (playtest 70821).
+		if night and _omens().has(c["day"]) and zoom >= 0.45:
+			var ow: float = _font.get_string_size("omen?", HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x + 12.0
+			_draw_tab(Vector2(x0 + w - ow - 4.0, HEAD_H - 8.0), "omen?", Color(0.36, 0.2, 0.42), 12, Color.WHITE)
 	draw_line(Vector2(0, HEAD_H), Vector2(size.x, HEAD_H), UITheme.color("border"), 1.5)
 	# Row labels.
 	draw_rect(Rect2(0, HEAD_H, HEAD_W, size.y - HEAD_H), UITheme.color("panel"))
@@ -1039,7 +1106,7 @@ func _draw_headers() -> void:
 		_row_hits.append({"rect": box, "row": r})
 	draw_line(Vector2(HEAD_W, HEAD_H), Vector2(HEAD_W, size.y), UITheme.color("border"), 1.5)
 	draw_rect(Rect2(0, 0, HEAD_W, HEAD_H), UITheme.color("panel"))
-	var corner = {"places": "Places" if state.rows_by == "place" else "People", "statements": "About", "process": "People"}
+	var corner = {"places": "Places" if state.rows_by == "place" else "People", "statements": "About"}
 	draw_string(_font, Vector2(10, HEAD_H - 11), corner.get(lay["view"], ""), HORIZONTAL_ALIGNMENT_LEFT, HEAD_W - 14, 14, UITheme.color("muted"))
 
 func _staged(which: String = "staged") -> Array:

@@ -25,7 +25,7 @@ extends RefCounted
 const C = preload("res://sim/content.gd")
 const CardModel = preload("res://game/card_model.gd")
 
-static func columns(day: int, phase: int) -> Array:
+static func columns(day: int, phase: int, meetings: Dictionary = {}) -> Array:
 	var cols: Array = [{"key": "0:%d" % C.NIGHT, "day": 0, "phase": C.NIGHT, "label": "N0"}]
 	for d in range(1, day + 1):
 		for p in [C.MORNING, C.AFTERNOON, C.EVENING, C.NIGHT]:
@@ -33,13 +33,27 @@ static func columns(day: int, phase: int) -> Array:
 				break
 			var t = {"day": d, "phase": p}
 			cols.append({"key": CardModel.time_key(t), "day": d, "phase": p, "label": CardModel.time_label(t)})
+			if p == C.EVENING and meetings.has(d):
+				var mt = {"day": d, "phase": CardModel.MEETING}
+				cols.append({"key": CardModel.time_key(mt), "day": d, "phase": CardModel.MEETING, "label": CardModel.time_label(mt)})
 	return cols
 
 static func layout(cards: Array, view: String, ctx: Dictionary) -> Dictionary:
 	var rows_by: String = ctx.get("rows_by", "place")
 	if view != "places":
 		rows_by = "person"
-	var cols: Array = columns(ctx.get("day", 1), ctx.get("phase", C.MORNING))
+	# Statements has a Meeting column for each day whose meeting has begun (Michael, Dec 26).
+	var meetings: Dictionary = {}
+	if view == "statements":
+		for d in range(1, int(ctx.get("day", 1))):
+			meetings[d] = true
+		if int(ctx.get("phase", C.MORNING)) == C.NIGHT:
+			meetings[int(ctx.get("day", 1))] = true
+		for card in cards:
+			var mt: Dictionary = CardModel.board_time(card, card.get("when", CardModel.when(card, ctx.get("day", 1), ctx.get("phase", C.MORNING))))
+			if int(mt["phase"]) == CardModel.MEETING:
+				meetings[int(mt["day"])] = true
+	var cols: Array = columns(ctx.get("day", 1), ctx.get("phase", C.MORNING), meetings)
 	var col_keys = {}
 	for c in cols:
 		col_keys[c["key"]] = true
@@ -104,10 +118,8 @@ static func layout(cards: Array, view: String, ctx: Dictionary) -> Dictionary:
 		if cv != view:
 			continue
 		for r2 in CardModel.rows_for(card, view, rows_by):
-			var mark = "process" if view == "process" else "statement"
-			if view == "process" and card.get("kind", "") == "nomination":
-				mark = nomination_mark(card, r2)
-			_add(items, cells, card["n"], r2, CardModel.time_key(t), mark, r2)
+			var mark = "nominated" if card.get("kind", "") == "nomination" else "statement"
+			_add(items, cells, card["n"], r2, CardModel.time_key(CardModel.board_time(card, t)), mark, r2)
 			need_town = need_town or r2 == "town"
 	if need_town and not hide_rows and not row_ids.has("town"):
 		rows.append({"id": "town", "label": "Town", "kind": "town"})
@@ -169,16 +181,3 @@ static func shown_cards(lay: Dictionary) -> Array:
 		if not (it["card"] in out):
 			out.append(it["card"])
 	return out
-
-
-
-## A nomination card's mark on a person's row: the nominee, the one who nominated, or how
-## they voted (Michael, Dec 7: the no votes shown).
-static func nomination_mark(card: Dictionary, who: String) -> String:
-	if who == card.get("nominee", ""):
-		return "nominated"
-	if who == str(card.get("nominator", "")):
-		return "nominator"
-	if who in card.get("no", []):
-		return "voted_no"
-	return "voted_yes"

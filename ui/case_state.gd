@@ -10,7 +10,7 @@ signal selection_changed  # selected card or person changed
 const C = preload("res://sim/content.gd")
 const CardModel = preload("res://game/card_model.gd")
 
-var view = "places"       # "places" | "statements" | "process" | "all" (the list only)
+var view = "places"       # "places" | "statements" | "all" (the list only)
 var hide_unselected = false # Row visibility only; never edits card/link membership.
 var rows_by = "place"     # Places view rows: "place" | "person"
 var text = ""
@@ -93,8 +93,6 @@ func _involves(g, card: Dictionary, id: String) -> bool:
 	match view:
 		"statements":
 			return id in CardModel.about(card) or card.get("source", "") == id or card.get("via", "") == id
-		"process":
-			return id in CardModel.about(card) or id in card.get("yes", [])
 		"places":
 			for m in CardModel.place_markers(card):
 				if m["who"] == id:
@@ -149,7 +147,7 @@ func chips(g) -> Array:
 		out.append({"label": "Kind: %s" % k, "kind": "kinds", "key": k})
 	for id in people:
 		var nm: String = g.w.by_id[id].name if g.w.by_id.has(id) else id
-		out.append({"label": ("By or about: %s" if view == "statements" else "About: %s" if view == "process" else "Person: %s") % nm, "kind": "people", "key": id})
+		out.append({"label": ("By or about: %s" if view == "statements" else "Person: %s") % nm, "kind": "people", "key": id})
 	for p in places:
 		out.append({"label": "Place: %s" % (C.block_name(p) if C.BLOCKS.has(p) else C.loc_name(p)), "kind": "places", "key": p})
 	if not cell.is_empty():
