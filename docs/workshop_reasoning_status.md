@@ -393,10 +393,10 @@ Recency is attention-only (`sim/recency.gd`):
   meeting; its Demon is the exception. It settles its own vote before it answers, and leaves out how it will vote
   where its good self would vote the other way (`MindVote.evil_means_to_hang`; Michael, Dec 27; playtest 70821).
 - **The nights evil knows it was caught out** (`CaughtOut.nights`; Michael, Dec 27; playtest 70821): it remembers being shown
-  that it was out (a sighting, a watch's report or a case), besides nights it has owned and sightings the town has been told of.
+  that it was out (a sighting, a watch's report or a case, one put to the town included), besides nights it has owned and sightings the town has been told of.
   Only nights it really was out. If it has claimed nothing and bluffs a gift that stays home, it weighs a spare walking gift
   when asked about its gift in private, and before it claims to the town. Evil's choices only: no belief changes. "I was home",
-  said to the town, stays on its record as public when repeated in private.
+  said to the town, stays on its record when repeated in private, or when it owns the night there.
 - **A relayed dead reading, contested** (`RelayContest`; Michael, Dec 21): when a living soul answers
   a late relay with a different version of the dead's reading, each listener keeps only one version,
   never both (two from the same dead soul, night and gift would read as the dead contradicting

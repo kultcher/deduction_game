@@ -24,6 +24,16 @@ such night. One that has already explained itself with an Unrequited's love isn'
 
 `sim/caught_out.gd`. No new constants: `PRESSED_AGAIN_BACKUP_CAREFUL` and `_MINION` are unchanged. The bluffs evil is dealt are unchanged. No new lines.
 
+## After the stand-in review (Bailiff, Dec 27)
+
+- **It never takes the Lamplighter once it knows of a Night Watch,** which it could have dropped a moment before (Michael, Dec 22), nor any walking gift after telling a sighting from its own window. The older switch, pressed
+  twice, follows the same two rules now.
+- **Guessing its gift right no longer gives it away.** "Are you the Archivist?" used to get a refusal and a card when right, and a plain brush-off when wrong. Now both get the brush-off, whether or not it takes another gift.
+  Asked who holds that gift, it doesn't own up either.
+- **"I was home", said to the town, still binds it** after it owns the night in private.
+- **A case put to the town counts as being shown its cards,** by the player's nomination too, for anyone evil a card has out at night.
+- **A Minion that chose a double claim keeps it** when asked in private too.
+
 ## Small calls made on Michael's behalf
 
 - **A hint now also rules out the older switch** (pressed twice about the same night). A hint used not to count there.
@@ -38,8 +48,8 @@ such night. One that has already explained itself with an Unrequited's love isn'
   two in three chance to claim the Lamplighter; otherwise it claims the Magistrate as it did.
 - **How often:** in 40 seven-person games with the bot player it came up once: someone about to claim before the town kept to their Dowser bluff. Every game ended as it does on main. The bot seldom shows someone a sighting and then asks about their gift. So this is for a player who posts
   lookouts, and how often it comes up there isn't known.
-- **Golden** is identical to `baseline_f261ae6` on all five seeds.
-- **Suites:** the 54 that touch pressing, the podium, gift answers, claims or bluffs pass, `test_caught_out_bluff` (15 checks, new) among them. `test_relay_contest`, `test_unrequited_withhold` and `test_agency_s*` weren't run. The new suite takes over a minute here, so it isn't on
+- **Golden** is identical to `baseline_f261ae6` on all five seeds, before the review's fixes and after them. The bot games and the 70821 replay weren't run again after them.
+- **Suites:** the 54 that touch pressing, the podium, gift answers, claims or bluffs pass, `test_caught_out_bluff` (15 checks then, 24 now, new) among them. `test_relay_contest`, `test_unrequited_withhold` and `test_agency_s*` weren't run. The new suite takes over a minute here, so it isn't on
   CI's fast list.
 
 **Something Seneschal's brief asked for that needed nothing:** if it has said it "didn't see a soul", its made-up reports for that night should agree. The switch makes up no report for a night already past, so there's nothing to clash.

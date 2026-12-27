@@ -11,6 +11,8 @@ const C = preload("res://sim/content.gd")
 const CaughtOut = preload("res://sim/caught_out.gd")
 const Press = preload("res://sim/mind_press.gd")
 const Podium = preload("res://sim/mind_podium.gd")
+const Approaches = preload("res://sim/social_approaches.gd")
+const GamePresentation = preload("res://game/game_presentation.gd")
 const MindMeeting = preload("res://sim/mind_meeting.gd")
 const Mind = preload("res://sim/mind.gd")
 const FixtureSeeds = preload("res://tools/fixture_seeds.gd")
@@ -114,7 +116,7 @@ func _run(sd: int) -> void:
 	var binds := {
 		"hinted at a gift": func(_w, n): n.max_tier = 2,
 		"named it to a neighbour": func(ww, n): ww.living_good()[0].known_claims[n.id] = {"role": ww.evil_plan["bluffs"][n.id]},
-		"told the town it was home": func(_w, n): n.dialogue_memory["night_accounts"] = {"1": Podium._alibi_home(n, 1)},
+		"told the town it was home": func(ww, n): Podium._town_hears(ww, n, [Podium._alibi_home(n, 1)]),
 	}
 	for what in binds:
 		x = _fresh(sd)
@@ -130,6 +132,67 @@ func _run(sd: int) -> void:
 	m.dialogue_memory["night_accounts"] = {"1": Mind._alibi_home(m, 1)}
 	CaughtOut.note_shown(w, m, _lookout(m))
 	_check(str(CaughtOut.asked_gift(w, m).get("to", "")) != "", "\"I was home\", said to one person, doesn't stop it")
+
+	# Said to the town, it binds even once it has owned the night in private (Bailiff on #1540).
+	x = _fresh(sd)
+	w = x[0]; m = x[1]
+	m.traits["insight"] = 1.0
+	draws = {"claim": 0.0, "caught_out_claim": 0.0, "caught_out_gift": 0.0}
+	CaughtOut.note_shown(w, m, _lookout(m))
+	Podium._town_hears(w, m, [Podium._alibi_home(m, 1)])
+	Press._own_night_account(w, m, 1, m.home_block)
+	_check(CaughtOut.before_claim(w, m) == "" and str(CaughtOut.asked_gift(w, m).get("to", "")) == "", "having told the town it was home, then owned the night in private, it can't switch")
+
+	# A Minion that chose a double claim keeps it, asked in private or before the town (Bailiff on #1540).
+	x = _fresh(sd)
+	w = x[0]; m = x[1]
+	m.traits["insight"] = 1.0
+	draws = {"caught_out_claim": 0.0, "caught_out_gift": 0.0}
+	CaughtOut.note_shown(w, m, _lookout(m))
+	m.dialogue_memory["double_claim"] = {"day": w.day, "rival": w.living_good()[0].id, "role": x[2]}
+	_check(CaughtOut.before_claim(w, m) == "" and CaughtOut.asked_gift(w, m).is_empty(), "a double claim it chose isn't dropped")
+
+	# The spare it takes: not the Lamplighter once it knows of a Night Watch, and none if it has told of seeing from its window.
+	x = _fresh(sd)
+	w = x[0]; m = x[1]
+	w.bluffs = ["lamplighter"]   # injected: the only spare
+	for id in w.evil_plan["bluffs"]:
+		if str(w.evil_plan["bluffs"][id]) == "lamplighter":
+			w.evil_plan["bluffs"][id] = "clerk"
+	var had: Array = Press.spare_walking_gifts(w, m, 1)
+	var watcher = w.living_good()[0]
+	var claims: Array = w.public_claims.duplicate()
+	w.public_claims.append({"who": watcher.id, "role": "nightwatch", "day": w.day})   # injected: only the claim matters here
+	_check(had == ["lamplighter"] and Press.spare_walking_gifts(w, m, 1).is_empty(), "knowing of a Night Watch, it doesn't take the Lamplighter (%s before)" % str(had))
+	w.public_claims = claims
+	m.beliefs.append({"kind": "saw", "who": watcher.id, "loc": "", "block": m.home_block, "day": 1, "phase": C.NIGHT, "how": "window", "detail": "street"})
+	m.told_to["player|saw:%s:1" % watcher.id] = true   # injected: it told the player of seeing this from its window
+	_check(Press.spare_walking_gifts(w, m, 1).is_empty(), "having told of seeing from its window, it takes no walking gift")
+
+	# Guessed right, caught out: the answer a wrong guess gets, whichever way its own draw goes, so neither shows the guess was right.
+	for p in [0.0, 0.99]:
+		x = _fresh(sd)
+		w = x[0]; m = x[1]
+		m.trust = 1.0
+		draws = {"caught_out_gift": p, "unrequited": 1.0, "evil_burden_bluff": 1.0}
+		CaughtOut.note_shown(w, m, _lookout(m))
+		var right: Dictionary = Approaches.answer_is_role(w, m, x[2])
+		var weighed: bool = "caught_out_gift" in asked
+		_check(weighed and right.facts.is_empty() and m.claimed_role == "" and m.max_tier < 2, "asked \"are you the %s?\", rightly, it deflects with no card" % x[2])
+		x = _fresh(sd)
+		w = x[0]; m = x[1]
+		m.trust = 1.0
+		draws = {"own_up_to_gift": 0.0, "caught_out_gift": p, "unrequited": 1.0, "evil_burden_bluff": 1.0}
+		CaughtOut.note_shown(w, m, _lookout(m))
+		var who: Dictionary = Approaches.answer_about_role(w, m, x[2])
+		_check("caught_out_gift" in asked and m.claimed_role == "" and not who.facts.any(func(f): return str(f.get("source", "")) == m.id and str(f.get("kind", "")) in ["refusal", "claim", "hint"]), "asked who the %s is, it doesn't own up or refuse" % x[2])
+
+	# A case put to the town with the sighting on it counts as being shown it (Bailiff on #1540).
+	var g = FixtureSeeds.play_to_meeting(sd, 2)
+	m = _walker(g.w)
+	g.board.append(_lookout(m))
+	GamePresentation.hear_town(g, [], {"n": 0, "supports": [g.board.size()], "conclusion": {"a": m.id, "type": "evil"}}, 1.0, "meeting")
+	_check(CaughtOut.nights(g.w, m) == [1], "a case before the town with that sighting on it: it knows it was caught")
 
 	# Someone good is never touched by it, nor evil shown a sighting for a night it was home.
 	x = _fresh(sd)

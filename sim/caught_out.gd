@@ -18,7 +18,8 @@ static func _press(): return load("res://sim/mind_press.gd")
 static func _really_out(w, n, night: int) -> bool:
 	return str(n.history.get(w.time_key(night, C.NIGHT), "")).begins_with("night:")
 
-## `n` is shown a card that has it out on a night: a sighting, a Night Watch or Wakeman's report, or a case built on one.
+## `n` is shown a card that has it out on a night: a sighting, a Night Watch or Wakeman's report, or a case built on one. Pressed with it,
+## or hearing it put to the town as part of a case (Bailiff on #1540).
 static func note_shown(w, n, card: Dictionary) -> void:
 	if not n.is_evil():
 		return
@@ -52,15 +53,22 @@ static func committed(w, n) -> bool:
 		or w.npcs.any(func(o): return o != n and str(o.known_claims.get(n.id, {}).get("role", "")) != "") \
 		or n.info_log.any(func(e): return e.get("fake", false) and e.get("shared", false))
 
+## `n` tells the town it was home on `night`. Kept apart from its account of the night, which owning up in private replaces: the
+## town still heard it (Bailiff on #1540).
+static func note_home_told(n, night: int) -> void:
+	if n.is_evil():
+		n.dialogue_memory.get_or_add("home_told_town", {})[str(night)] = true
+
 static func _home_told_town(n, night: int) -> bool:
-	var acct: Dictionary = n.dialogue_memory.get("night_accounts", {}).get(str(night), {})
-	return str(acct.get("kind", "")) == "alibi" and bool(acct.get("home", false)) and bool(acct.get("public", false))
+	return n.dialogue_memory.get("home_told_town", {}).has(str(night))
 
 ## The nights a caught liar's stay-home bluff leaves unexplained, or []. None once it has claimed a beloved to explain them.
 static func unexplained(w, n) -> Array:
 	if not n.is_evil() or n.turned or n.claim_public or w.evil_plan.get("unrequited_beloved", {}).has(n.id):
 		return []
 	var bluff: String = str(w.evil_plan.get("bluffs", {}).get(n.id, ""))
+	if str(n.dialogue_memory.get("double_claim", {}).get("role", "")) == bluff and bluff != "":
+		return []   # a double claim it chose: the rival is the point, in private too (Bailiff on #1540)
 	return nights(w, n) if C.ROLES.has(bluff) and not C.ROLES[bluff].get("night_walk", false) else []
 
 ## Spare walking gifts that would explain every one of `caught`.
@@ -90,8 +98,8 @@ static func asked_gift(w, n) -> Dictionary:
 ## About to claim before the town: the gift it takes instead, or "".
 static func before_claim(w, n) -> String:
 	var caught: Array = unexplained(w, n)
-	if caught.is_empty() or str(n.dialogue_memory.get("double_claim", {}).get("role", "")) == str(w.evil_plan["bluffs"][n.id]):
-		return ""   # a double claim it chose: the rival is the point
+	if caught.is_empty():
+		return ""
 	return _weigh(w, n, caught, "caught_out_claim", clampf(float(n.traits.get("insight", 0.5)), 0.0, 1.0), "About to claim before the town, having been caught out")
 
 static func _weigh(w, n, caught: Array, topic: String, p: float, when: String) -> String:
