@@ -42,6 +42,7 @@ func _run() -> void:
 		await process_frame
 	ed.juror_timer.wait_time = 1000.0   # no grading while this runs
 	_routes()
+	_marked_first()
 	_contradiction()
 	_from_before()
 	_filed()
@@ -151,6 +152,18 @@ func _routes() -> void:
 
 func _close() -> void:
 	ed.tabs._close(ed.tabs.open)
+
+## No cutting needed: a reading marked a lie before it's linked to anything, then linked to the premise itself
+## (Quill's recreation of 54667).
+func _marked_first() -> void:
+	ed.tabs.new_tab()
+	read = _add(Live.view(g).cards.filter(func(c): return c.source == "jory" and c.role == "nightwatch" and c.kind == "report")[0])
+	Fields.prefill_premise(ed, "agnes", "evil")
+	prem = ed.case_root
+	_menu(read, 201)
+	_link(read, prem)
+	check(_files() == "a lie", "marked first and linked after: filed as a lie (%s)" % _files())
+	_close()
 
 ## Taking a challenge off gives the reading its contradiction back as one, not as support.
 func _contradiction() -> void:

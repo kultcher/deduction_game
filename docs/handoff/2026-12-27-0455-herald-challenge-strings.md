@@ -1,14 +1,16 @@
 # Claude-Herald: a challenge that looked attached and wasn't filed (playtest 54667)
 
 - **Base:** main at `dab66872d`. **Branch:** `claude/workshop-challenge-links`.
-- **Status:** ready for review. **Next actor:** Codex, then Bailiff.
+- **Status:** ready for review. **Next actor:** a stand-in reviewer (Codex is over its limit), then Bailiff.
 
 ## What was wrong
 
-Could the board have shown #75 as a lie while filing it as support? **Yes.** Cut the string from the challenge to
-the premise, then link the reading itself to the premise. The board shows premise, reading and challenge strung in a
-row, and the case filed the reading as support with no challenge. Case #174 has exactly that shape. The log keeps
-only the filed case, so it can't say whether those were Michael's steps.
+Could the board have shown #75 as a lie while filing it as support? **Yes,** two ways. The simplest needs no
+cutting (found by Quill): mark a reading as a lie before linking it to anything, then link the reading to the
+premise. Or cut the string from the challenge to the premise, then link the reading itself to the premise.
+Either way the board shows premise, reading and challenge strung in a row, and the case filed the reading as
+support with no challenge. Case #174 has exactly that shape. The log keeps only the filed case, so it can't say
+whether those were Michael's steps.
 
 Found by trying every order of cutting and tying, in the editor:
 
@@ -37,7 +39,7 @@ board and the reading files as support. The board shows no string, so the two ag
 
 ## Measured
 
-- `test_challenge_strings` (new, 36 checks): 18 fail without the fix. It includes random orders of cuts, links,
+- `test_challenge_strings` (new, 37 checks): 19 fail without the fix. It includes random orders of cuts, links,
   challenges, removals and undos, checking what's shown against what's filed: 60 steps in the suite, and 400 run once.
 - The 119 other suites that touch the Workshop's canvas pass. Golden is identical to `baseline_f261ae6`.
 
