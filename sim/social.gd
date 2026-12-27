@@ -429,6 +429,12 @@ static func deliver_public_sighting(w, speaker, fact: Dictionary) -> void:
 		return
 	var who: String = fact.subject[0]
 	if who == speaker.id or not w.by_id.has(who): return
+	# Once a meeting: some of what's said there is delivered where it's said, and again with the rest of that turn's cards.
+	var heard: Dictionary = w.meeting.get_or_add("sightings_heard", {})
+	var h_key: String = "%s:%s:%s:%d" % [speaker.id, who, str(fact.get("block", "")), int(fact.get("day", -1))]
+	if heard.has(h_key):
+		return
+	heard[h_key] = true
 	# An evil speaker's sighting it never saw is a planted one: a lie, logged as such on each
 	# hearing as a private telling is (playtest 94541: Hollis's window sighting of Lian was
 	# logged as true to every listener, and read as true by a Psychologist).

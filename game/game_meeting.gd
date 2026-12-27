@@ -95,6 +95,17 @@ static func testimony_step(g) -> String:
 	return g._finish_command("testimony", "testimony")
 
 
+## Everyone living hears the night sightings just told before the town, whichever way they came to be said: in testimony, called on,
+## as a reason to nominate, in a defence, for or against a nominee, or as last words. Only testimony and the podium's press used to be
+## heard, so the rest was on the player's board and in nobody's memory (Michael, Dec 27; playtest 54667). Claims, readings and accounts
+## of a night reach the town where they're said. `speaker`: only what they saw themselves; otherwise each card's own witness.
+static func _town_told(g, facts: Array, speaker = null) -> void:
+	for fact in facts:
+		var who = speaker if speaker != null else g.w.by_id.get(str(fact.get("source", "")))
+		if who != null and (speaker != null or not fact.has("via")):
+			Social.deliver_public_sighting(g.w, who, fact)
+
+
 static func _testimony_turn(g) -> void:
 	var t: Dictionary = Mind.testimony_step(g.w, g._testimony)
 	if not t.get("lines", []).is_empty():
@@ -102,8 +113,7 @@ static func _testimony_turn(g) -> void:
 		# Board cards are player knowledge. Give listeners the spoken report before
 		# the next speaker reacts; both streamed and immediate meetings use this turn.
 		var speaker = g.w.by_id[t.who]
-		for fact in t.get("facts", []):
-			Social.deliver_public_sighting(g.w, speaker, fact)
+		_town_told(g, t.get("facts", []), speaker)
 		g._lines(t["lines"])
 		GameBoard._facts(g, t["facts"])
 	if not g._testimony["done"]:
@@ -239,6 +249,7 @@ static func call_on(g, rest: String) -> void:
 	var res: Dictionary = MindCallOn.respond(g.w, n)
 	load("res://sim/stayed_in.gd").answer_now(g.w, n, res.get("lines", []), res.get("facts", []))
 	g._lines(res.get("lines", []))
+	_town_told(g, res.get("facts", []))
 	GameBoard._facts(g, res.get("facts", []))
 
 ## The player's nomination (meeting plan M2a). 'nominate <name>' rests on the on-deck case
@@ -397,6 +408,7 @@ static func _next_npc_nomination(g) -> bool:
 	g._line(nm["speech"])
 	for l in nm.get("case_lines", []):
 		g._line(l)
+	_town_told(g, nm.get("case_facts", []))
 	GameBoard._facts(g, nm.get("case_facts", []))
 	_defend_pending(g)
 	_show_nomination(g)
@@ -418,6 +430,7 @@ static func _defend_pending(g) -> void:
 	load("res://sim/stayed_in.gd").answer_now(g.w, g.w.by_id[nm["nominee"]], df["lines"], df["facts"])
 	for l in df["lines"]:
 		g._line(l)
+	_town_told(g, df["facts"])
 	GameBoard._facts(g, df["facts"])
 	g.answered_reading = str(df.get("answered", ""))
 
@@ -781,6 +794,7 @@ static func _run_supporters(g) -> void:
 		g._narr("No one rises to speak for or against %s." % g.w.by_id[nm["nominee"]].name)
 		return
 	g._lines(res.lines)
+	_town_told(g, res.get("facts", []))
 	GameBoard._facts(g, res.get("facts", []))
 
 
@@ -862,6 +876,7 @@ static func _after_vote(g) -> void:
 static func _last_words(g, n) -> void:
 	var response = Mind.last_words(g.w, n)
 	g._lines(response.lines)
+	_town_told(g, response.facts)
 	GameBoard._facts(g, response.facts)
 
 
@@ -889,6 +904,7 @@ static func _show_martyr_declaration(g) -> void:
 		return
 	decl["shown"] = true
 	g._lines(decl.get("lines", []))
+	_town_told(g, decl.get("facts", []))
 	GameBoard._facts(g, decl.get("facts", []))
 
 
