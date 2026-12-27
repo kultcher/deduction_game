@@ -369,7 +369,7 @@ static func _reply_line(id: String, ctype: String, key: String, fallback: String
 static func _clash_follow(listener, key: String, ctype: String, target_label: String) -> String:
 	const NEUTRAL: String = "Still, it changes how I see %s."
 	if key != "present_clashes_moved":
-		return Dialogue.voice_line(listener.id, key, "", {"target": target_label})
+		return _reply_line(listener.id, ctype, key, "", {"target": target_label})
 	if not (ctype in ACCUSING_TYPES):
 		return NEUTRAL % target_label
 	return Dialogue.voice_line(listener.id, key, NEUTRAL % target_label, {"target": target_label})
@@ -384,7 +384,8 @@ static func _clash_follow(listener, key: String, ctype: String, target_label: St
 ## already, else "" (WorkshopPresentation._vote_beside_answer).
 ## `reason`: what moved the listener (ReplyReason.of), or {}: said after its answer, and the notes on movements
 ## only when movements were it (Michael, Dec 23: a minor piece of the case read as what swayed them).
-static func render_workshop_reply(w, listener, root_conclusion: Dictionary, targets: Array, assessment: Dictionary, view: Dictionary, snapshot: Dictionary, believed_stance: String, already_aligned: bool, nothing_new: bool, canonical: String, tic_memory: Dictionary, vote_gap = null, vote: String = "", reason: Dictionary = {}) -> Dictionary:
+## `unmoved`: it agrees, but the case moved it no further (WorkshopPresentation keeps the agreement).
+static func render_workshop_reply(w, listener, root_conclusion: Dictionary, targets: Array, assessment: Dictionary, view: Dictionary, snapshot: Dictionary, believed_stance: String, already_aligned: bool, nothing_new: bool, canonical: String, tic_memory: Dictionary, vote_gap = null, vote: String = "", reason: Dictionary = {}, unmoved: bool = false) -> Dictionary:
 	if not Dialogue.has_voice(listener.id):
 		return {"speaker": listener.id, "name": listener.name, "text": canonical, "statement": canonical}
 	var ctype: String = str(root_conclusion.get("type", ""))
@@ -407,6 +408,10 @@ static func render_workshop_reply(w, listener, root_conclusion: Dictionary, targ
 	var agreement: float = float(assessment.get("agreement", 0.0))
 	var bounded: bool = str(view.get("listener", {}).get("reasoning_mode", listener.workshop_state.get("reasoning_mode", "bounded"))) == "bounded"
 
+	# Agreeing with a case that changed nothing for them, they'd "already come to that", not "it shifts my read"
+	# (playtest 54667, case #157 put twice).
+	var accept_key: String = "present_already" if unmoved else "present_accept_open"
+	var clash_key: String = "present_already" if unmoved else "present_clashes_moved"
 	var parts: Array = []
 	var primary_key: String = ""
 	# Whom the reply names as evil besides the target: answers alike in words but naming
@@ -432,7 +437,7 @@ static func render_workshop_reply(w, listener, root_conclusion: Dictionary, targ
 		used_circumstantial = true
 		allow_lean = false
 		if ctype in ["evil", "demon", "good", "marked"] and believed_stance in ["accept", "partial"]:
-			var follow_k: String = _accept_key("present_accept_open", vote) if believed_stance == "accept" else _partial_key(ctype, targets, vote_gap)
+			var follow_k: String = _accept_key(accept_key, vote) if believed_stance == "accept" else _partial_key(ctype, targets, vote_gap)
 			parts.append(_reply_line(listener.id, ctype, follow_k, canonical, {"target": target_label}))
 	elif path_kind == "conditional" and believed_stance == "reject":
 		# "Your extra guesses" only when the case didn't move them: a listener it moved says
@@ -450,7 +455,7 @@ static func render_workshop_reply(w, listener, root_conclusion: Dictionary, targ
 		allow_lean = false
 		if believed_stance in ["accept", "partial"]:
 			# After a clash, "Fits what I know" contradicts it: "still, it moves me" (playtest 23973).
-			var inc_follow: String = "present_clashes_moved" if believed_stance == "accept" else _partial_key(ctype, targets, vote_gap)
+			var inc_follow: String = clash_key if believed_stance == "accept" else _partial_key(ctype, targets, vote_gap)
 			parts.append(_clash_follow(listener, inc_follow, ctype, target_label))
 	elif status == "rival_found" and reasoning.get("rival") is Dictionary and not reasoning.rival.is_empty():
 		var epoch: String = str(root_conclusion.get("at", "now"))
@@ -470,7 +475,7 @@ static func render_workshop_reply(w, listener, root_conclusion: Dictionary, targ
 			parts.append(_reply_line(listener.id, ctype, primary_key, DEFEND_LINES[primary_key].format({"target": target_label}), {"target": target_label}))
 		elif demon_id == "":
 			# Nobody stands out: the rival only shows the case isn't decisive.
-			primary_key = _accept_key("present_accept_open", vote) if believed_stance == "accept" else (_partial_key(ctype, targets, vote_gap) if believed_stance == "partial" else _reject_key("present_alt_open", vote))
+			primary_key = _accept_key(accept_key, vote) if believed_stance == "accept" else (_partial_key(ctype, targets, vote_gap) if believed_stance == "partial" else _reject_key("present_alt_open", vote))
 			parts.append(_reply_line(listener.id, ctype, primary_key, "Other explanations fit as well as yours; it doesn't settle it for me." if primary_key == "present_alt_open" else canonical, {"target": target_label}))
 		elif demon_id != "" and w.by_id.has(demon_id):
 			var d_name: String = w.by_id[demon_id].name
@@ -506,7 +511,7 @@ static func render_workshop_reply(w, listener, root_conclusion: Dictionary, targ
 				named.append(marked_id)
 				parts.append(_reply_line(listener.id, ctype, "present_alt_marked", "", {"marked": w.by_id[marked_id].name}))
 		else:
-			primary_key = _accept_key("present_accept_open", vote) if believed_stance == "accept" else (_partial_key(ctype, targets, vote_gap) if believed_stance == "partial" else _reject_key("present_unmoved", vote))
+			primary_key = _accept_key(accept_key, vote) if believed_stance == "accept" else (_partial_key(ctype, targets, vote_gap) if believed_stance == "partial" else _reject_key("present_unmoved", vote))
 			parts.append(_reply_line(listener.id, ctype, primary_key, canonical, {"target": target_label}))
 	elif bounded and status not in ["provisional", "entailed_in_attention", "rival_found", "inconsistent", "counterexample_found", ""]:
 		# No version of events fits the case and what they already hold (support search
@@ -519,7 +524,7 @@ static func render_workshop_reply(w, listener, root_conclusion: Dictionary, targ
 			if believed_stance in ["accept", "partial"]:
 				# The case still moved them: after "it clashes with what I know", not "Fits what I
 				# know" (playtest 23973: Bart).
-				var b_key: String = "present_clashes_moved" if believed_stance == "accept" else _partial_key(ctype, targets, vote_gap)
+				var b_key: String = clash_key if believed_stance == "accept" else _partial_key(ctype, targets, vote_gap)
 				parts.append(_clash_follow(listener, b_key, ctype, target_label))
 		else:
 			# They ran out of tries at fitting everything they hold together, usually two dozen cards or
@@ -530,7 +535,7 @@ static func render_workshop_reply(w, listener, root_conclusion: Dictionary, targ
 			ran_out = true
 			var too_big: bool = snapshot.get("selected", []).size() > int(reasoning.get("limits", {}).get("cards", 1 << 30))
 			if believed_stance == "accept":
-				primary_key = _accept_key("present_accept_open", vote)
+				primary_key = _accept_key(accept_key, vote)
 			elif believed_stance == "partial":
 				primary_key = _partial_key(ctype, targets, vote_gap)
 			elif too_big:
@@ -548,7 +553,7 @@ static func render_workshop_reply(w, listener, root_conclusion: Dictionary, targ
 			suspects.append(rival_id)
 			parts.append(_reply_line(listener.id, ctype, primary_key, canonical, {"target": target_label, "rival": w.by_id[rival_id].name}))
 		elif believed_stance == "accept":
-			primary_key = _accept_key("present_accept_open", vote)
+			primary_key = _accept_key(accept_key, vote)
 			parts.append(_reply_line(listener.id, ctype, primary_key, canonical, {"target": target_label}))
 		elif believed_stance == "partial":
 			primary_key = _partial_key(ctype, targets, vote_gap)
@@ -564,7 +569,7 @@ static func render_workshop_reply(w, listener, root_conclusion: Dictionary, targ
 					primary_key = _accept_key("present_accept_solid", vote)
 					parts.append(_reply_line(listener.id, ctype, primary_key, canonical, {"target": target_label}))
 				else:
-					primary_key = _accept_key("present_accept_open", vote)
+					primary_key = _accept_key(accept_key, vote)
 					parts.append(_reply_line(listener.id, ctype, primary_key, canonical, {"target": target_label}))
 			"partial":
 				primary_key = _partial_key(ctype, targets, vote_gap)
