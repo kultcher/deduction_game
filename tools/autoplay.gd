@@ -329,6 +329,11 @@ func _play(seed_v: int, npc_count: int, log_dir: String, echo: bool) -> Dictiona
 			case_script = ScriptDef.default_script()
 		if not force_minion in case_script.minions:
 			case_script.minions.append(force_minion)
+		# Whoever can't share a script with it goes: the Scion, for the Maniac (ScriptDef.JINXES; 16 of 60 forced deals had both, Dec 27).
+		for j in ScriptDef.JINXES:
+			if force_minion in j.roles:
+				case_script.minions = case_script.minions.filter(func(r): return r == force_minion or not r in j.roles)
+				case_script.forced = case_script.forced.filter(func(r): return r == force_minion or not r in j.roles)
 		case_script.forced = case_script.forced + [force_minion]
 	for gift in force_town:
 		if case_script == null:
@@ -802,6 +807,9 @@ func _mode_name() -> String:
 	# A forced demon type is part of the cell too, so sweep records of a forced cell never
 	# merge with the same mode and seed dealt normally (Codex, #138).
 	var forced: String = "_force_" + force_demon if force_demon != "" else ""
+	# And a forced Minion (Seneschal, Dec 27: the Maniac's cell beside the ordinary one).
+	if force_minion != "":
+		forced += "_minion_" + force_minion
 	# So is a Storyteller mode other than play's (auto), for the three-way test.
 	if storyteller_mode != "" and storyteller_mode != "auto":
 		forced += "_st_" + storyteller_mode

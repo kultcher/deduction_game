@@ -12,7 +12,7 @@ on:
         description: "Games per cell"
         default: "2000"
       cells:
-        description: 'JSON list of cells: {"npcs": 7|10, "mode": "passive"|"bot"|"bot_pre_m4"|"no_present"|"present_vote" (bot modes may end _nocross / _nodeclare), "insight": 1.0, "force_demon": "daykiller" (optional), "storyteller": "off"|"neutral"|"evil"|"good" (optional; play is auto), "script": "default" (optional: The Usual Sinners instead of dynamic scripts), "procs": autoplay processes per shard (default 2 for 10 NPCs, 4 for 7), "games_per_proc": restart autoplay after this many games (default 2 for 10 NPCs, 0 = never for 7), "probe": comma-separated read-only probes (optional, e.g. "res://tools/probes/agency_reply.gd")}'
+        description: 'JSON list of cells: {"npcs": 7|10, "mode": "passive"|"bot"|"bot_pre_m4"|"no_present"|"present_vote" (bot modes may end _nocross / _nodeclare), "insight": 1.0, "force_demon": "daykiller" (optional), "force_minion": "maniac" (optional), "storyteller": "off"|"neutral"|"evil"|"good" (optional; play is auto), "script": "default" (optional: The Usual Sinners instead of dynamic scripts), "procs": autoplay processes per shard (default 2 for 10 NPCs, 4 for 7), "games_per_proc": restart autoplay after this many games (default 2 for 10 NPCs, 0 = never for 7), "probe": comma-separated read-only probes (optional, e.g. "res://tools/probes/agency_reply.gd")}'
         default: '[{"npcs":7,"mode":"passive"},{"npcs":10,"mode":"passive"},{"npcs":7,"mode":"bot","insight":1.0},{"npcs":10,"mode":"bot","insight":1.0}]'
       costs:
         description: 'Seconds per game per core on a runner, by "<npcs>_<mode>" (sizes the shards)'
@@ -73,6 +73,7 @@ jobs:
               if base not in ("passive", "bot", "bot_pre_m4", "no_present", "present_vote") or npcs not in (7, 10):
                   raise SystemExit("bad cell %r: mode must be passive, bot, bot_pre_m4, no_present or present_vote (bot modes may end _nocross / _nodeclare; the _connections and _legacy suffixes went with the belief-model switch, purge phase 3), npcs 7 or 10" % (c,))
               force = str(c.get("force_demon", ""))
+              minion = str(c.get("force_minion", ""))
               probe = str(c.get("probe", ""))
               st = str(c.get("storyteller", ""))
               if st not in ("", "auto", "off", "neutral", "evil", "good"):
@@ -89,8 +90,8 @@ jobs:
               for i in range(k):
                   a = seed0 + i * size; b = min(seed0 + games, a + size)
                   if a < b:
-                      name = "%d_%s_%s%s%s%s%s_%d" % (npcs, mode, ("%g" % ins), ("_" + force if force else ""), ("_st_" + st if st else ""), ("_sinners" if script == "default" else ""), ("_probe" if probe else ""), a)
-                      shards.append({"name": name, "npcs": npcs, "mode": mode, "insight": ins, "force_demon": force, "storyteller": st, "script": script, "first": a, "last": b, "procs": procs, "games_per_proc": gpp, "probe": probe})
+                      name = "%d_%s_%s%s%s%s%s%s_%d" % (npcs, mode, ("%g" % ins), ("_" + force if force else ""), ("_minion_" + minion if minion else ""), ("_st_" + st if st else ""), ("_sinners" if script == "default" else ""), ("_probe" if probe else ""), a)
+                      shards.append({"name": name, "npcs": npcs, "mode": mode, "insight": ins, "force_demon": force, "force_minion": minion, "storyteller": st, "script": script, "first": a, "last": b, "procs": procs, "games_per_proc": gpp, "probe": probe})
           if len(shards) > int(os.environ["MAX_SHARDS"]):
               raise SystemExit("%d shards exceed max_shards; raise target_hours or lower games" % len(shards))
           print("%d shards" % len(shards))
@@ -131,6 +132,7 @@ jobs:
           FIRST: ${{ matrix.first }}
           LAST: ${{ matrix.last }}
           FORCE_DEMON: ${{ matrix.force_demon }}
+          FORCE_MINION: ${{ matrix.force_minion }}
           STORYTELLER: ${{ matrix.storyteller }}
           SCRIPT: ${{ matrix.script }}
           PROCS: ${{ matrix.procs }}
@@ -140,6 +142,15 @@ jobs:
           # Only pass --force-demon when a cell asks for it, so refs from before the flag still run.
           FORCE_ARGS=()
           if [ -n "$FORCE_DEMON" ]; then FORCE_ARGS=(--force-demon "$FORCE_DEMON"); fi
+          # And --force-minion. A ref whose sweep_shard.py lacks it would deal any Minion and label the games as an ordinary cell, so
+          # that shard fails instead.
+          if [ -n "$FORCE_MINION" ]; then
+            if python3 tools/sweep_shard.py --help 2>/dev/null | grep -q -- "--force-minion"; then
+              FORCE_ARGS+=(--force-minion "$FORCE_MINION")
+            else
+              echo "::error::this ref's sweep_shard.py has no --force-minion; it can't force a Minion"; exit 1
+            fi
+          fi
           # The same for --storyteller (Phase 2): only when a cell asks for it.
           if [ -n "$STORYTELLER" ]; then FORCE_ARGS+=(--storyteller "$STORYTELLER"); fi
           # And --script, only for a cell on The Usual Sinners. A ref whose sweep_shard.py lacks it

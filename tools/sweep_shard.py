@@ -32,8 +32,14 @@ def record_mode(a):
     """The mode a sweep record carries: autoplay's _mode_name, forced demon type included,
     so runner-written failure records fall in the same cell as the games (Codex, #138)."""
     st = getattr(a, "storyteller", "")
-    return a.mode + ("_force_" + a.force_demon if getattr(a, "force_demon", "") else "") + \
+    return a.mode + force_suffix(a) + \
         ("_st_" + st if st and st != "auto" else "") + script_suffix(a)
+
+
+def force_suffix(a):
+    """A forced demon type and a forced Minion, as autoplay's _mode_name names them."""
+    return ("_force_" + a.force_demon if getattr(a, "force_demon", "") else "") + \
+        ("_minion_" + a.force_minion if getattr(a, "force_minion", "") else "")
 
 
 def script_suffix(a):
@@ -43,8 +49,8 @@ def script_suffix(a):
 
 
 def cell_name(a):
-    # The forced demon type is in the name, so a local run never reuses another setting's records.
-    force = ("_force_" + a.force_demon) if getattr(a, "force_demon", "") else ""
+    # The forced demon type and Minion are in the name, so a local run never reuses another setting's records.
+    force = force_suffix(a)
     st = getattr(a, "storyteller", "")
     if st and st != "auto":
         force += "_st_" + st
@@ -150,6 +156,8 @@ class Worker:
                 cmd.append("--no-declare")  # Phase 5: never declares the demon type
             if self.a.force_demon:
                 cmd += ["--force-demon", self.a.force_demon]
+            if self.a.force_minion:
+                cmd += ["--force-minion", self.a.force_minion]
             if getattr(self.a, "storyteller", ""):
                 cmd += ["--storyteller", self.a.storyteller]
             if getattr(self.a, "probe", ""):
@@ -262,6 +270,7 @@ def main():
     ap.add_argument("--mode", required=True, help="passive, bot, bot_pre_m4, no_present or present_vote, "
                     "optionally with _nocross / _nodeclare (Phase 5)")
     ap.add_argument("--force-demon", default="", help="deal this demon type (autoplay --force-demon), e.g. daykiller")
+    ap.add_argument("--force-minion", default="", help="deal this Minion (autoplay --force-minion), e.g. maniac")
     ap.add_argument("--storyteller", default="", choices=["", "auto", "off", "neutral", "evil", "good"],
                     help="the Storyteller's mode during play (autoplay --storyteller), for the three-way test")
     ap.add_argument("--script", default="dynamic", choices=["dynamic", "default"],
