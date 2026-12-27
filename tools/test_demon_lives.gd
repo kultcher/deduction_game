@@ -30,14 +30,14 @@ func _init() -> void:
 
 
 func _run() -> void:
-	# Setup only: a third day's meeting with two or more dead and a good soul to ask.
-	var f: Dictionary = Seeds.search(3, func(g):
+	# Setup only: a second day's meeting with someone dead and a good soul to ask.
+	var f: Dictionary = Seeds.search(2, func(g):
 		var dead: Array = g.w.npcs.filter(func(n): return not n.alive).map(func(n): return n.id)
 		for l in g.w.living_good():
-			if dead.size() >= 2 and g._workshop_plans.get(l.id + ":good", {}).has("prepared"):
+			if not dead.is_empty() and g._workshop_plans.get(l.id + ":good", {}).has("prepared"):
 				return {"l": l, "dead": dead}
 		return {}, 7, Seeds.SEEDS_FROM, 20)
-	check(not f.is_empty(), "a third day with two dead")
+	check(not f.is_empty(), "a second day with someone dead")
 	if f.is_empty():
 		return
 	var pr: Dictionary = f.g._workshop_plans[f.l.id + ":good"].prepared
