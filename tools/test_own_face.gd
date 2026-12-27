@@ -25,6 +25,7 @@ func _init() -> void:
 	_answer()
 	_on_trial()
 	_fake()
+	_not_a_liar()
 	print("Own face: %d checks, %d failures" % [checks, fails])
 	quit(1 if fails else 0)
 
@@ -245,3 +246,37 @@ func _fake() -> void:
 	var again: Array = []
 	OwnFace.tell_town(w, d, again, [])
 	check(again.is_empty(), "once a game")
+
+## Someone who met their own face doesn't take a report of it for a lie (Michael, Dec 26; playtest 70821: Edda and Agnes). Placed: the meeting of it, that
+## they were home, and a teller at whom they'd surely set a stolen face aside (as sure of themselves and as little trusting as can be).
+func _not_a_liar() -> void:
+	const LieGuilt = preload("res://sim/lie_guilt.gd")
+	const Social = preload("res://sim/social.gd")
+	var f: Dictionary = _deal(true)
+	if f.is_empty():
+		return
+	var w = f.w
+	var n = f.n
+	var teller = w.living_good().filter(func(m): return m != n)[0]
+	w.day = 3
+	for nd in [1, 2]:
+		n.history[w.time_key(nd, C.NIGHT)] = "home:" + n.home_block
+	n.traits["confidence"] = 1.0
+	n.npc_trust[teller.id] = 0.3
+	n.beliefs = [_belief(n, 1, "window", n.home_block)]
+	var other: String = C.BLOCKS.keys().filter(func(b): return b != n.home_block)[0]
+	check(not Social.caught_lying(w, n, teller.id, "sighting", {"day": 1, "block": other}) and is_equal_approx(n.npc_trust[teller.id], 0.3), "having met its own face, it thinks no worse of someone who saw it out that night, on whatever block")
+	check(not Social.caught_lying(w, n, teller.id, "sighting", {"day": 1, "block": other, "nightwatch_seen": [n.id]}) and LieGuilt.guilt(w, n, teller.id, {"kind": "nightwatch", "night": 1, "block": other, "seen": [n.id]}) < 0.0, "nor of a watch's report of it")
+	check(Social.caught_lying(w, n, teller.id, "sighting", {"day": 2, "block": other}) and n.npc_trust[teller.id] < 0.3, "another night it's a lie as before")
+	# Someone who never met it still goes by the roll (Michael, Dec 6 and 7).
+	n.beliefs = []
+	n.npc_trust[teller.id] = 0.3
+	check(Social.caught_lying(w, n, teller.id, "sighting", {"day": 1, "block": other}) and n.npc_trust[teller.id] < 0.3, "and so it is to someone who never met it")
+	# Evil's made-up meeting: once the town has been told of it.
+	var e = w.evil_team().filter(func(m): return m.role != "changeling")[0]
+	var b: Dictionary = _belief(e, 1, "window", e.home_block)
+	b["fake"] = true
+	e.beliefs = [b]
+	check(not LieGuilt.met_own_face(e, 1), "evil's made-up meeting counts for nothing while it's untold")
+	e.told_to["town|own_face:1"] = true
+	check(LieGuilt.met_own_face(e, 1) and LieGuilt.guilt(w, e, teller.id, {"kind": "sighting", "night": 1, "block": other}) < 0.0, "told to the town, it calls nobody who saw it that night a liar")

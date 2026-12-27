@@ -104,6 +104,41 @@ func _scores(v: Dictionary, cards: Array) -> PackedFloat64Array:
 	return LiveActivity.scores(towns, f[0])
 
 
+## A Coroner's list names whoever came for the dead (docs/roles/coroner.md): someone seen at the victim's door that night is then the
+## Maniac, or the Demon. Someone hanged says nothing of who was hunting.
+func _listed() -> void:
+	var v: Dictionary = _with([[victim, 1]], [])
+	var seen: Dictionary = _saw("s", 1, a, _home(victim))
+	var list := func(roles: Array) -> Dictionary:
+		return _card("list", -1, {"kind": "report", "source": teller, "role": "coroner", "data": {"target": victim, "chosen": 1, "align": "good", "roles": roles}, "observed_at": {"day": 2, "phase": "morning"}, "reported_at": {"day": 2, "phase": "evening"}})
+	var none: float = _odds(v, [seen], b, a)
+	var by_maniac: float = _odds(v, [seen, list.call(["maniac"])], b, a)
+	var by_demon: float = _odds(v, [seen, list.call(["demon"])], b, a)
+	print("  the one seen at the door the Minion rather than the Demon: x%.2f with no list, x%.2f with the Maniac on it, x%.2f with the Demon" % [none, by_maniac, by_demon])
+	check(by_maniac > none and by_demon < none, "a Coroner's list says whether the one at the door was the Maniac or the Demon")
+	check(is_equal_approx(_odds(v, [seen, list.call(["demon", "maniac"])], b, a), none), "with both on it, it doesn't")
+	# Hanged the day after the killing, they were still hunting the night of it.
+	var late: Dictionary = _with([[victim, 1]], [[a, 2]])
+	var after: float = _odds(late, [seen, list.call(["maniac"])], b, a)
+	print("  the same one hanged the next day: x%.2f with no list, x%.2f with the Maniac on it" % [_odds(late, [seen], b, a), after])
+	check(after > 3.0 * _odds(late, [seen], b, a), "nor does it matter that they hanged the day after")
+	# A Breathstealer's victim dies the night after it came for them. A bell told of on the night it came agrees with the list.
+	var bs: Dictionary = _with([[victim, 2], [me, 3]], [], ["maniac", "poisoner", "revenant"], ["breathstealer"], [[victim, 2]])
+	check(Maniac.came_on(bs, victim) == 1 and Maniac.came_on(bs, me) == 3 and Maniac.came_on(v, victim) == 1 and Maniac.came_on(bs, a) == -1, "the Demon came for a silenced victim the night before they died, and the Maniac the night they did")
+	var rung: Array = [_saw("s3", 3, a, _home(me)), _card("bell", 1, {"kind": "report", "source": victim, "role": "sexton", "data": {"night": 1}})]
+	var untold: float = _odds(bs, rung, b, a)
+	var told: float = _odds(bs, rung + [list.call(["breathstealer"])], b, a)
+	print("  the one at the door of the Maniac's victim the Maniac, with a bell the night the Demon came for another: x%.2f, x%.2f with the Demon on that one's list" % [untold, told])
+	check(told > 0.95 * untold, "so a list naming the Demon doesn't tell against a Maniac hunting by the night of the death")
+	var h: Dictionary = _with([], [[victim, 1]])
+	check(is_equal_approx(_odds(h, [seen, list.call(["demon"])], b, a), _odds(h, [seen], b, a)), "nor does the list of someone hanged")
+	# A Martyr who died in someone's place, having been attacked on an earlier night: the event is the game's own (Martyr.on_substitute_execution).
+	var m: Dictionary = _with([], [])
+	m.timeline = load("res://workshop/live_history.gd").from_events([{"kind": "martyr", "subjects": [victim, b], "by": victim, "at": {"day": 2, "phase": "evening"}}])
+	check(not Maniac.killed_at_night(m, victim) and Maniac.killed_at_night(v, victim), "a Martyr who died in someone's place wasn't killed at night")
+	check(is_equal_approx(_odds(m, [seen, list.call(["demon"])], b, a), _odds(m, [seen], b, a)) and is_equal_approx(_odds(m, [seen, list.call(["maniac"])], b, a), _odds(m, [seen], b, a)), "so their list doesn't say who was hunting the night before (Codex on #1517)")
+
+
 ## How much likelier the town with this Demon and Minion is than the one with them the other way round.
 func _odds(v: Dictionary, cards: Array, demon: String, minion: String) -> float:
 	var s: PackedFloat64Array = _scores(v, cards)
@@ -148,6 +183,7 @@ func _run() -> void:
 	towns = Solver.universe(view)
 	ids = view.people.map(func(p): return str(p.id))
 	check(_town(a, b) >= 0 and _town(b, a) >= 0, "both ways round are possible towns")
+	_listed()
 	_nothing_said()
 	_movement()
 	_alibi()

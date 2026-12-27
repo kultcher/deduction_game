@@ -38,6 +38,7 @@ needed; **[deferred]** = held for bigger design work.
   13. Should a bus earn evil trust?
   14. Evil clears a good soul to gain credibility
   15. The Coroner lies about whom it chose
+  16. A bluffing Archivist calls a teammate the Revenant
 - [Numbers](#numbers)
   1. Storyteller control over trace types
   2. Window sightings rise as the town grows watchful
@@ -261,6 +262,10 @@ needed; **[deferred]** = held for bigger design work.
 - **The Coroner lies about whom it chose** (Michael, Dec 25): "Coroner can lie about who it chose to trick the Demon." It's a
   kind of bait, so it goes with good people lying ([docs/design/good_lies.md](docs/design/good_lies.md), section 5) and its switch. The
   role is in [docs/roles/coroner.md](docs/roles/coroner.md). `[open]`
+
+- **A bluffing Archivist calls a teammate the Revenant** (Michael, Dec 27). It names the Demon, or a Minion who isn't the Revenant, as the Revenant, "to make
+  town afraid to execute them". People already hold back from hanging anyone a reading names as the Revenant. That fear gives way at four or fewer alive, when a totem
+  has been burned that day, or when they take the person for the Demon. The role is in [docs/roles/archivist.md](docs/roles/archivist.md). `[open]`
 
 ## Numbers
 

@@ -80,5 +80,16 @@ func _init() -> void:
 		else:
 			e_duty += 1
 	check(absf(float(e_ref) / 600.0 - want) < 0.05 and e_duty > 0, "an evil Confessor bluffer at home refuses at the same rate, else tells its duty (%d of 600 refused)" % e_ref)
+	# After refusing, nobody adds that they saw no one, at home or out, good or evil (playtest 70821: "Empty streets, didn't see a soul" from the Demon).
+	# Placed: that they refused about that night before, that evil was out, and that nobody saw anyone.
+	for n in [good, evil]:
+		n.beliefs = []
+		n.claimed_role = ""
+		n.dialogue_memory["night_accounts"] = {str(nd): {"kind": "refusal"}}
+		if n.is_evil():
+			n.history[w.time_key(nd, C.NIGHT)] = "night:" + n.home_block
+		var said: Dictionary = Answers.answer_night(w, n, nd)
+		var nobody: String = load("res://sim/dialogue.gd").voice_line(n.id, "night_saw_nobody", "I saw nobody.")
+		check(said.facts.any(func(f): return f.get("kind", "") == "refusal") and not said.lines.any(func(l): return nobody in str(l.get("text", ""))), "%s refuses, and doesn't add that it saw nobody" % ("evil" if n.is_evil() else "a good person at home"))
 	print("Home refusals: %d checks, %d failures" % [checks, fails])
 	quit(1 if fails else 0)

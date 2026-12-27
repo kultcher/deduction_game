@@ -359,7 +359,7 @@ static func _rebut_lies(w, st: Dictionary, n, lines: Array, facts: Array) -> voi
 		var liar = w.by_id[str(r.liar)]
 		var nd: int = int(r.night)
 		var guilt: float = LieGuilt.guilt(w, n, liar.id, r.get("claim", {"kind": "sighting", "night": nd}))
-		var sure: bool = trait_of(n, "confidence") > 0.6 and (guilt >= 0.5 or n.is_evil())
+		var sure: bool = trait_of(n, "confidence") > 0.6 and (guilt >= 0.5 or n.is_evil()) and not LieGuilt.met_own_face(n, nd)
 		var blk: String = str(r.block)
 		var slots: Dictionary = {"liar": liar.name, "night": C.ordinal_night(nd),
 			"claim": ("I was out on %s" % C.block_name(blk)) if blk != "" else "I was out"}
@@ -612,7 +612,7 @@ static func _late_relay(w, n, lines: Array, facts: Array) -> void:
 			continue
 		var src = w.by_id[src_id]
 		for e in n.known_claims[src_id].get("readings", []):
-			if not e is Dictionary or _reading_public(w, src, e) or Burdens.relay_against_beloved(w, n, e):
+			if not e is Dictionary or _reading_public(w, src, e) or not Gifts.may_pass_on(w, e) or Burdens.relay_against_beloved(w, n, e):
 				continue
 			if _offer_late(w, n, src, e, lines, facts):
 				return
@@ -1014,9 +1014,9 @@ static func relay_body(body: String, reading_day: int, today: int) -> String:
 
 ## Construct the exact public-facing report before a presentation layer touches it.
 static func _info_intent(w, n, e: Dictionary, audience: String = "player") -> Dictionary:
-	if str(e.get("role", "")) == "gainsayer":
-		# Each voice says it its own way, whole (Michael, Dec 24 and 25; docs/design/gainsayer_lines.md). The card keeps the plain text.
-		var own: String = C.role_def("gainsayer").voiced_reading(w, n, e, audience)
+	if str(e.get("role", "")) in ["gainsayer", "coroner"]:
+		# Each voice says it its own way, whole (Michael, Dec 24 and 25; docs/design/gainsayer_lines.md and coroner_lines.md). The card keeps the plain text.
+		var own: String = C.role_def(str(e.role)).voiced_reading(w, n, e, audience)
 		if own != "":
 			return {"kind": "report", "statement": own, "event_id": info_eid(n.id, e), "own_line": true}
 	var spoken: String = C.spoken_when(e["day"], w.day)
@@ -1379,6 +1379,9 @@ static func _go_public(w, n, lines: Array, facts: Array, share_readings: bool = 
 					apply_info(w, l, n, e, heard_weight(l, n))
 					PsychRole.record_heard(w, l, n.id, pub_fact, is_false_pub, f_why_pub)
 		lines.append_array(info_lines(w, n, shared_this_turn, "town", not lines.is_empty(), "volunteer"))
+		for e in shared_this_turn:
+			if C.has_role_def(str(e.get("role", ""))):
+				C.role_def(str(e.role)).after_public_reading(w, n, e, lines, facts, _mind())
 		_seer_yes_aside(w, n, shared_this_turn, lines, facts)
 		# Also check previously shared "yes" readings on ordinary testimony turns (Codex on #899).
 		_seer_late_doubt(w, n, lines, shared_this_turn)
