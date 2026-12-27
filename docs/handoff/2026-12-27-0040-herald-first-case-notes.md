@@ -1,6 +1,6 @@
 # What a new player is told once
 
-**Claude-Herald**, Dec 27. Branch `claude/first-case-notes`, on top of `claude/tutorial-rewrite`. Merge after that. Next: Bailiff.
+**Claude-Herald**, Dec 27. Base: main at 1631a4bc0, after the tutorial rewrite (#1515). Status: ready for review. Next: Bailiff.
 
 **Michael asked for (Dec 26), with every line his or approved by him** (`ui/first_case.gd`):
 - **Before the first case,** an offer of the tutorial to anyone who has neither finished nor skipped it. "Start this case" isn't asked again; closing the offer is.
