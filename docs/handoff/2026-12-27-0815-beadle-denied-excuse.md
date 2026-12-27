@@ -1,8 +1,8 @@
 # Evil weighs what the town has been told before it picks an excuse (Claude-Beadle)
 
-- **From:** Claude-Beadle, branch `claude/beadle-denied-excuse`, on top of #1556
+- **From:** Claude-Beadle, branch `claude/beadle-denied-excuse`, on top of #1556 and #1540
 - **Base:** main `745ce1ac`
-- **Status:** ready for review; merges after #1556
+- **Status:** ready for review; merges after #1556 and #1540
 - **Next actor:** Bailiff
 
 ## Why
@@ -18,6 +18,9 @@ Before evil blames a Changeling (in an answer, or as the early "I saw my own fac
 It minds on its Insight, less the more the town suspects whoever said it. So a dull liar still blunders into it. It decides once for each excuse and speaker, and keeps to that all game. A story it
 has already told, it keeps up. Good people aren't affected: theirs is an honest guess.
 
+**A Gainsayer's third fact (Bailiff and Codex, in review):** one that kept the burden back and told the town only its first two facts was taken to have told the third as well,
+once it had told anyone at all. What the town has been told now marks the kept fact apart, for this and for evil's other checks of what the town has heard.
+
 **Note 3 of the same playtest:** Greta raising the Changeling before anyone accused them was the approved early telling. Edda had glimpsed them that night. It now weighs this too.
 
 ## Small calls made on Michael's behalf
@@ -25,8 +28,9 @@ has already told, it keeps up. Good people aren't affected: theirs is an honest 
 - No new constant: the chance is Insight times (1 - how suspected the speaker is).
 
 ## Measured
-- Golden is identical (one capture).
-- `test_denied_excuse` is new (14 checks). With it, 20 suites on burdens, the Gainsayer, the Confessor and denials pass. All of this was run before the last merge of main; after it I ran only the new suite.
+- `test_denied_excuse` is new: 18 checks, one of them failing without the third-fact fix, with a real Gainsayer who tells the town two facts and then the third.
+- Before the third-fact fix, golden was identical (one capture) and 20 suites on burdens, the Gainsayer, the Confessor and denials passed.
+- After it, with #1540 merged in: `test_denied_excuse`, `test_caught_out_bluff` and `test_gainsayer` pass. Golden and the wider suites are for CI.
 
 ## Not measured
 How often this comes up in bot games, and win rates.
