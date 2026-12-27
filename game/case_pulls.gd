@@ -1,17 +1,19 @@
 ## The cards in a case that pull its grade hardest each way: one for it, one against (Michael, Dec 27; playtest 54667, case #174, where
-## Isobel's reading sank a case and nothing said so). Read the way the grade is, by the same average listener, so the two can't disagree:
-## a card's pull is how much worse the case would be without it.
+## Isobel's reading sank a case and nothing said so). Read the way the grade is, by the same average listener: a card's pull is how much
+## worse the case would be without it. (Where the cards can't all be true together the grade keeps the judge's own figure, so there the
+## two needn't match.)
 ##
 ## Two cards that only count together are named together. Either both are needed (a lookout and the Night Watch reading it backs), or
-## each covers for the other, so that taking out one alone changes nothing.
+## each covers for the other, so that taking out one alone changes nothing. The second kind is only looked for when no card counts alone.
 ##
 ## It judges the case once a card, so it comes in steps, for the Workshop to run a frame at a time after the grade shows:
 ##   var job = CasePulls.start(g, value); while not job.done: CasePulls.step(job); then job.result
+## The job reads the live game: drop it, and start again, when the case, the board, the day or what's been put to the town changes.
 extends RefCounted
 const Live = preload("res://game/workshop_canvas.gd")
 const CaseEval = preload("res://workshop/case_eval.gd")
 
-## Two cards need each other when each pulls about as hard as the other, and taking out both costs no more than taking out one: "about",
+## Proposed, for Michael to settle: two cards need each other when each pulls about as hard as the other, and taking out both costs no more than taking out one: "about",
 ## and "no more", to within this many times.
 const SHARED := 1.25
 
@@ -19,7 +21,10 @@ const SHARED := 1.25
 ## A job to step. Its `result` is {"for": [card ids], "against": [card ids]}: none, one, or two that count together. A pull too small to
 ## move a grade that says nothing (CaseEval.LR_WEAK) isn't named.
 static func start(g, value: Dictionary) -> Dictionary:
-	var job := {"g": g, "value": value, "done": false, "result": {"for": [], "against": []}, "todo": value.get("cards", []).duplicate(), "pull": {}, "alone": {}}
+	# The filed case this is, if any: with a card out it's still that case, in its place among those the town has heard, not a new one
+	# beside it (Bailiff's reviewer on #1547: the case as put was counted as well, with the card still in it).
+	var filed: Array = g.board.filter(func(c): return c.get("kind", "") == "deduction" and c.get("workshop_case", {}) == value).map(func(c): return int(c.n))
+	var job := {"g": g, "filed": filed, "value": value, "done": false, "result": {"for": [], "against": []}, "todo": value.get("cards", []).duplicate(), "pull": {}, "alone": {}}
 	job.done = job.todo.size() < 2   # one card is the whole case: nothing to compare it with
 	return job
 
@@ -80,7 +85,7 @@ static func _strength(job: Dictionary, drop: Array) -> Variant:
 	var left: Dictionary = _without(job.value, drop)
 	if left.cards.is_empty():
 		return 0.0
-	var heard: Dictionary = Live.listener_reading(job.g, left)
+	var heard: Dictionary = Live.listener_reading(job.g, left, "without_cards", job.get("filed", []))
 	return log(maxf(float(heard.lr), 0.000001)) if heard.get("ready", false) else null
 
 
@@ -102,5 +107,21 @@ static func _without(value: Dictionary, drop: Array) -> Dictionary:
 			if c.citations[key] in drop:
 				c.citations.erase(key)
 				c.get("reasons", {}).erase(key)
+		if c.has("circumstantial"):
+			for hub in c.circumstantial:
+				hub.cards = hub.cards.filter(func(id): return not id in drop)
+			c.circumstantial = c.circumstantial.filter(func(hub): return not hub.cards.is_empty())
+			if c.circumstantial.is_empty():
+				c.erase("circumstantial")
+		if c.has("trace_assessments"):
+			# A search worked out with a trace that's gone is left out; the judge reads that scene's other traces for themselves.
+			for ta in c.trace_assessments:
+				var kept: Array = ta.scenes.filter(func(sc): return not ["selected_trace_id", "sibling_trace_id", "third_trace_id"].any(func(k): return str(sc.get(k, "")) in drop))
+				if kept.size() < ta.scenes.size():
+					ta.scenes = kept
+					ta.digest = "%s without %s" % [ta.digest, ",".join(PackedStringArray(drop))]
+			c.trace_assessments = c.trace_assessments.filter(func(ta): return not ta.scenes.is_empty())
+			if c.trace_assessments.is_empty():
+				c.erase("trace_assessments")
 		c["disputes"] = c.get("disputes", []).filter(func(d): return not d.get("reports", []).any(func(id): return id in drop))
 	return out
