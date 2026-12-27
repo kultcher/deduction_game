@@ -1,8 +1,8 @@
 # The Demon bluffing the Lamplighter counts the killer (Claude-Beadle)
 
 - **From:** Claude-Beadle, branch `claude/beadle-lamplighter-count`
-- **Base:** main `04648f2e`
-- **Status:** open for review; golden is still to be recaptured on main, in its slot after #1537 and #1558
+- **Base:** main `7b99214b`
+- **Status:** reviewed; golden re-baselined as `baseline_e5ccf8d` (two captures, identical), ready to merge
 - **Next actor:** Bailiff
 
 ## Why
@@ -21,8 +21,8 @@ so a count of nobody told the town that no Demon had walked. The same bluff from
 None.
 
 ## Measured
-- **Golden moves in one of five seeds:** 54875 (ten people), where Jory is the Demon and bluffs the Lamplighter. A count of 1 becomes 2. The same person is hanged by the same votes, and the game reaches the same point.
-- Five related suites pass. `test_lamplighter_bluff` checks an ordinary Demon, a Breathstealer and a Hexer (17 checks).
+- **Golden moves in one of five seeds:** 54875 (ten people), where Jory is the Demon and bluffs the Lamplighter. It tells the town 2 others were out, twice, instead of 1. Every nomination, vote, hanging and kill is the same.
+- Five related suites pass. `test_lamplighter_bluff` checks an ordinary Demon, a Breathstealer and a Hexer (17 checks). They ran before main was merged in; after it I ran that suite again, and golden.
 
 ## Not measured
 Win rates.
