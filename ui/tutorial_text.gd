@@ -11,12 +11,12 @@ const SKIP_OK_LABEL := "Ok"
 const SKIP_CANCEL_LABEL := "Cancel"
 const CONTINUE_LABEL := "Continue"
 const END_TUTORIAL_LABEL := "Hide note"   # hides the note; the tutorial carries on (Michael, Dec 11)
-const DEFAULT_REASON := "Not yet: the tutorial will come to it."
+const DEFAULT_REASON := "Not yet: the tutorial will come to it."   # approved by Michael, Dec 26
 ## On buttons and commands turned off for the whole tutorial: the ward, Clemency, searching a
 ## place and the daily guess (tutorial_beats.md §1).
 const OFF_REASON := "Not in this first case. You'll meet it later."   # DRAFT prefix dropped (Michael, Dec 20)
 
-const SHOW_LABEL := "Show note"     # DRAFT: brings a hidden window back
+const SHOW_LABEL := "Show note"     # brings a hidden window back (Michael, Dec 26)
 const BACK_LABEL := "Back"          # from a hint to the list of them
 
 ## Optional hints: once a step's note has been read, the window offers these, each on a button (Michael, Dec 26, who approved the words). They ask
