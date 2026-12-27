@@ -10,6 +10,15 @@ session notes are kept for the record; code pointers may have moved since.
 
 
 
+## Closed, Dec 27, 2026 (recorded by Claude-Vicar)
+
+- **The Coroner, replacing the Executor** (Michael, Dec 25). Once per case, before a meeting, it secretly chooses someone. The morning after they
+  die, it learns their alignment and every role whose working ability chose them. **Cleared to build (Michael, Dec 25),** as an exception to the
+  hold. The role doc is [docs/roles/coroner.md](docs/roles/coroner.md). Owners: **Beadle**
+  (choosing, the readings and evil's bluff), **Quill** (the rename, the record of who chose whom, the Storyteller's choices), **Lantern** (the judge) and **Herald**
+  (cards, voices and wording). `[decided]`
+  - **Closed Dec 27:** built and merged (#1467, #1469, #1517). It's experimental, so it's on no default script.
+
 ## Closed, Dec 26, 2026 (Seneschal's tidy, which Michael left to its judgment; recorded by Claude-Vicar)
 
 - **Are NPCs harder to fool than they should be?** (Michael accepted, Dec 24.) An investigation told as a story: follow how suspicion shifts over several
