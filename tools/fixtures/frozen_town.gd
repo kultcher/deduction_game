@@ -14,8 +14,6 @@ const ScriptDef = preload("res://sim/script_def.gd")
 const SKIP_GAME: Array = ["_workshop_repeats", "_workshop_plans", "_workshop_evaluations", "_workshop_reason_ctx", "_workshop_responses"]
 ## (What the last refresh applied to a mind's suspicion stays: the next one takes it back first.)
 const SKIP_STATE: Array = ["reasoning", "discussion", "delivered"]
-## Fields renamed since a town was frozen (the Executor became the Coroner; Michael, Dec 25).
-const RENAMED: Dictionary = {"executor_target": "coroner_target", "executor_resolved": "coroner_resolved"}
 
 
 static func _fields(o) -> Array:
@@ -75,8 +73,8 @@ static func thaw(d: Dictionary) -> Dictionary:
 static func _fill(o, from: Dictionary, what: String, lost: Array) -> void:
 	var has: Array = _fields(o)
 	for f in from:
-		if str(RENAMED.get(f, f)) in has:
-			o.set(str(RENAMED.get(f, f)), from[f])
+		if f in has:
+			o.set(f, from[f])
 		elif not ("%s.%s" % [what, f]) in lost:
 			lost.append("%s.%s" % [what, f])
 
@@ -95,4 +93,32 @@ static func load_file(path: String) -> Dictionary:
 	if f == null:
 		return {}
 	var size: int = f.get_64()
-	return str_to_var(f.get_buffer(f.get_length() - 8).decompress(size, FileAccess.COMPRESSION_ZSTD).get_string_from_utf8())
+	var text: String = f.get_buffer(f.get_length() - 8).decompress(size, FileAccess.COMPRESSION_ZSTD).get_string_from_utf8()
+	# A role renamed since the town was frozen: everywhere it stands, in ids, card keys and field names. The Executor was given its person on night 0, and
+	# the Coroner that replaced it chooses on day 1 at the earliest (Michael, Dec 25), so its early word is dated then.
+	text = text.replace(":0:executor", ":1:executor")
+	for old in ScriptDef.RENAMED_IDS:
+		text = text.replace(old, ScriptDef.RENAMED_IDS[old]).replace(old.capitalize(), ScriptDef.display(ScriptDef.RENAMED_IDS[old]))
+	var d: Dictionary = str_to_var(text)
+	_date_coroner(d)
+	return d
+
+
+static func _date_coroner(v) -> void:
+	if v is Dictionary and v.get("role") is String and v.role == "coroner" and v.get("data") is Dictionary and v.data.get("assigned", false) and not v.data.has("chosen"):
+		v.data["chosen"] = 1
+		v["day"] = 1
+		# The first evening, when it was told.
+		if v.has("phase"):
+			v["phase"] = 2
+		if v.get("when") is Dictionary:
+			v["when"] = {"day": 1, "phase": 2}
+		if v.get("observed_at") is Dictionary:
+			v["observed_at"] = {"day": 1, "phase": "evening"}
+	# The receipt around the card has the date again.
+	elif v is Dictionary and v.get("observed_at") is Dictionary and v.get("content") is Dictionary and str(v.content.get("role", "")) == "coroner" \
+			and v.content.get("data") is Dictionary and v.content.data.get("assigned", false) and int(v.observed_at.get("day", 1)) == 0:
+		v["observed_at"] = {"day": 1, "phase": "evening"}
+	for x in v.values() if v is Dictionary else (v if v is Array else []):
+		if x is Dictionary or x is Array:
+			_date_coroner(x)
