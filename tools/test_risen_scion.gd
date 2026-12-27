@@ -57,10 +57,10 @@ func _run() -> void:
 	var x: String = f.o[0]
 	var y: String = f.o[1]
 	# [the table's say, the role check's] in towns where x is the Demon now, y was evil or not, and everyone else named is good and sound.
-	var judge := func(role: String, data: Dictionary, y_evil: bool, night: int) -> Array:
+	var judge := func(role: String, data: Dictionary, y_evil: bool, night: int, x_first: bool = false) -> Array:
 		var v: Dictionary = view.duplicate(true)
 		v.day = 3
-		v.timeline = History.from_events([{"kind": "execution", "subjects": [y], "at": {"day": 2, "phase": "evening"}, "by": ""}])
+		v.timeline = History.from_events(([{"kind": "demon_death", "subjects": [x], "at": {"day": 1, "phase": "night"}, "by": ""}] if x_first else []) + [{"kind": "execution", "subjects": [y], "at": {"day": 2, "phase": "evening"}, "by": ""}])
 		var c: Dictionary = {"id": "r", "fact_id": "r", "kind": "report", "source": f.ar, "role": role, "data": data, "night": night,
 			"observed_at": {"day": night, "phase": "night"}, "reported_at": {"day": 2, "phase": "evening"}, "text": "r"}
 		Caches.clear_all()
@@ -84,3 +84,5 @@ func _run() -> void:
 	var trio: Array = [x, f.o[2], f.o[3]]
 	check(judge.call("chronicler", {"trio": trio}, true, 2)[0], "a Chronicler whose three held the Scion is still right once it has risen")
 	check(not judge.call("chronicler", {"trio": trio}, false, 2)[0], "not where the soul hanged was good")
+	check(judge.call("archivist", {"pair": pair, "role": "scion"}, true, 0, true) == [false, false], "nor where the one now called the Demon was dead before that hanging (Codex on #1558)")
+	check(not judge.call("chronicler", {"trio": trio}, true, 2, true)[0], "and so for the Chronicler")

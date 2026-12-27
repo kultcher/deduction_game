@@ -563,7 +563,7 @@ internal static class SolverKernel
                 int folkMask = allMask & ~w.Evil & ~secretMask;
                 // The Minion among them, and only Minions picked. It's about the start of the case, so a Scion that has risen since was
                 // one (targetOrSecret: those hanged since whom it may have followed as the Demon; Michael, Dec 27).
-                if (!CrowdHeldMinion(w, pairOrGroupMask, targetOrSecretCode, true, false, hasAnsPos ? ansPosMask : 0)
+                if (!CrowdHeldMinion(w, pairOrGroupMask, HangedBefore(w, targetOrSecretCode), true, false, hasAnsPos ? ansPosMask : 0)
                     || (pairOrGroupMask & secretMask) == 0
                     || (pairOrGroupMask & folkMask) == 0)
                 {
@@ -706,7 +706,7 @@ internal static class SolverKernel
             case ContentRoleInGroupMinion:
             {
                 // targetOrSecret: where it found the Scion, those hanged since whom that Scion may have followed (Michael, Dec 27).
-                return CrowdHeldMinion(w, pairOrGroupMask, targetOrSecretCode, true, !contentOnly && w.Marked != sourceIdx);
+                return CrowdHeldMinion(w, pairOrGroupMask, HangedBefore(w, targetOrSecretCode), true, !contentOnly && w.Marked != sourceIdx);
             }
 
             case ContentGroupMinion:
@@ -795,6 +795,11 @@ internal static class SolverKernel
                 return true;
         }
     }
+
+    /// Whom this world's Demon may have taken over from as a Scion (RoleConstraints.risen_since: those hanged in bits 0 to 14, and
+    /// who could have risen in bits 15 up), or 0 where they were dead by then.
+    private static int HangedBefore(WorldEntry w, int risenSince)
+        => w.HasDemon && w.DemonOrMinusOne >= 0 && (risenSince & (1 << (15 + w.DemonOrMinusOne))) != 0 ? risenSince & 0x7FFF : 0;
 
     /// Whether a Diviner's answer fits this world, with the Marked soul registering as a Minion or not (Michael, Dec 24).
     /// The Demon never counts, so a "no" leaves everyone there possibly the Demon; nor does someone the curse turned.
