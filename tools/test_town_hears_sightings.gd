@@ -95,5 +95,18 @@ func _initialize() -> void:
 		var m: Array = missed.get(route, [])
 		_check(m.is_empty(), "all of them remembered: %s%s" % [route, "" if m.is_empty() else " (%d weren't: %s)" % [m.size(), m[0]]])
 	_check(twice.is_empty(), "none is held twice%s" % ("" if twice.is_empty() else ": " + str(twice[0])))
+	# The same telling delivered twice in a meeting is heard once; another day's is heard again.
+	var g2 = FixtureSeeds.play_to_meeting(FixtureSeeds.SEEDS_FROM, 2)
+	var w2 = g2.w
+	var goods: Array = w2.living_good()
+	var said: Dictionary = {"kind": "sighting", "subject": [goods[1].id], "block": "docks", "day": 1, "phase": C.NIGHT, "source": goods[0].id, "how": "street", "text": "x"}   # injected
+	var Social = load("res://sim/social.gd")
+	var sizes: Array = [goods[2].hearsay.size()]
+	for again in [false, false, true]:
+		if again:
+			w2.day += 1
+		Social.deliver_public_sighting(w2, goods[0], said)
+		sizes.append(goods[2].hearsay.size())
+	_check(sizes[1] == sizes[0] + 1 and sizes[2] == sizes[1] and sizes[3] == sizes[2] + 1, "told twice in one meeting, it's heard once, and heard again if it's told another day (%s)" % str(sizes))
 	print("test_town_hears_sightings: %d/%d passed" % [checks - fails, checks])
 	quit(1 if fails > 0 else 0)

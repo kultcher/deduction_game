@@ -429,12 +429,7 @@ static func deliver_public_sighting(w, speaker, fact: Dictionary) -> void:
 		return
 	var who: String = fact.subject[0]
 	if who == speaker.id or not w.by_id.has(who): return
-	# Once a meeting: some of what's said there is delivered where it's said, and again with the rest of that turn's cards.
-	var heard: Dictionary = w.meeting.get_or_add("sightings_heard", {})
-	var h_key: String = "%s:%s:%s:%d" % [speaker.id, who, str(fact.get("block", "")), int(fact.get("day", -1))]
-	if heard.has(h_key):
-		return
-	heard[h_key] = true
+	if _heard_today(w, speaker, fact): return
 	# An evil speaker's sighting it never saw is a planted one: a lie, logged as such on each
 	# hearing as a private telling is (playtest 94541: Hollis's window sighting of Lian was
 	# logged as true to every listener, and read as true by a Psychologist).
@@ -451,6 +446,19 @@ static func deliver_public_sighting(w, speaker, fact: Dictionary) -> void:
 		# public evidence too, through the same receipt path and its own ledger.
 		if listener.is_evil():
 			Mind.shadow_run(w, listener, func(sh): _deliver(w, speaker, sh, item, true, fact))
+
+## Whether everyone here already heard this same telling before the town today: some of what's said at a meeting is delivered where it's
+## said, and comes round again with the rest of that turn's cards (Beadle, Dec 27).
+static func _heard_today(w, speaker, fact: Dictionary) -> bool:
+	var eid: String = "heard:" + Mind.WorkshopLedger.Evidence.normalize_card(fact).id
+	var any: bool = false
+	for l in w.living():
+		if l == speaker: continue
+		var meta: Dictionary = (l.shadow if l.is_evil() and l.shadow != null else l).ledger.get(eid, {}).get("meta", {})
+		if not meta.get("workshop_public", false) or int(meta.get("workshop_card", {}).get("learned_at", {}).get("day", -1)) != int(w.day):
+			return false
+		any = true
+	return any
 
 static func _record_direct_statement_for_listener(w, s, l, item: Dictionary, original: Dictionary = {}) -> void:
 	if l == null or l.is_shadow or item.get("relay", false) or str(item.get("from", s.id)) != s.id:
