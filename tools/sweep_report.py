@@ -57,10 +57,10 @@ def cell_key(r):
 
 
 def cell_suffix(mode):
-    """A cell's setting suffix: a forced demon type ("_force_daykiller"), a Storyteller mode
+    """A cell's setting suffix: a forced demon type ("_force_daykiller"), a forced Minion ("_minion_maniac"), a Storyteller mode
     ("_st_evil", the three-way test) and/or The Usual Sinners ("_sinners"), from the first one
     on; "" for a plain cell."""
-    cuts = [i for i in (mode.find("_force_"), mode.find("_st_"), mode.find("_sinners")) if i >= 0]
+    cuts = [i for i in (mode.find("_force_"), mode.find("_minion_"), mode.find("_st_"), mode.find("_sinners")) if i >= 0]
     return mode[min(cuts):] if cuts else ""
 
 
@@ -77,8 +77,13 @@ def cell_label(k):
     if mode.endswith("_connections"):
         mode = mode[: -len("_connections")]
         forced = ", connections (pre-Nov 18 record)"
+    if "_minion_" in mode:
+        mode, d = mode.split("_minion_", 1)
+        forced = ", %s forced%s" % (d, forced)
     if "_force_" in mode:
         mode, d = mode.split("_force_", 1)
+        if d.endswith("_only"):
+            d = d[: -len("_only")] + " alone on the script,"
         forced = ", %s forced%s" % (d, forced)
     names = {"bot_pre_m4": "bot (pre-M4)", "no_present": "bot, no presenting", "present_vote": "bot, present and vote",
              "bot_nocross": "bot, no cross-checks", "bot_nodeclare": "bot, no declaring"}
