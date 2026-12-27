@@ -733,12 +733,14 @@ func doubt_report(id: String) -> String:
 		# alibi was linked to the premise). Give the report the alibi's links before the
 		# challenge takes them over, so compiling the premise still brings the report and
 		# its suspected lie (Codex review of PR #93).
-		var report_in_case: bool = links.any(func(edge): return edge.kind != "contradicts" and edge.from == report_node)
+		# The string between the report and its own challenge leads nowhere (stand-in review of #1538).
+		var both: Array = nodes.keys().filter(func(k): return nodes[k].get("card", "") == nodes[report_node].card and nodes[k].kind in ["evidence", "modifier"])
+		var report_in_case: bool = links.any(func(edge): return edge.kind != "contradicts" and edge.from in both and edge.to not in both)
 		var alibi_out: Array = links.filter(func(edge): return edge.kind != "contradicts" and edge.from == id).duplicate(true)
 		remove_contradiction(id)
 		if not report_in_case:
 			for edge in alibi_out:
-				if edge.to != report_node and not links.any(func(e): return e.from == report_node and e.to == edge.to):
+				if edge.to not in both and not links.any(func(e): return e.from == report_node and e.to == edge.to):
 					links.append({"from": report_node, "to": edge.to, "kind": edge.kind})
 		if nodes[report_node].kind == "modifier":   # already challenged: the contradiction hangs off the challenge
 			report_node = "e:" + nodes[report_node].card
@@ -816,33 +818,15 @@ func compile(root: String, include_arguments: bool = true) -> Dictionary:
 	for id in all:
 		var node: Dictionary = nodes[id]
 		if node.kind == "evidence":
-			# An answer picked and cleared again keeps empty lists; it's no answer, so the case is the same as
-			# if the card were never touched. Counted as one, a listener could grant "your extra choices", and
-			# the juror blame "your chosen explanation" (playtest 32927, case #92; Herald, Dec 23).
-			for card_id in node.answers:
-				if not answer_parts(node.answers[card_id]).is_empty():
-					result.answers[card_id] = node.answers[card_id].duplicate(true)
-			if not node.has("merged"):
-				result.reasons.merge(node.reasons.duplicate(true), true)
-				result.citations.merge(node.citations.duplicate(true), true)
-			else:
-				for key in node.reasons:
-					var reason: String = node.reasons[key]
-					var cited: String = node.citations.get(key, "")
-					if reason == "evil" or (reason in ["gift", "secret"] and cited in result.cards):
-						result.reasons[key] = reason
-						if cited != "":
-							result.citations[key] = cited
-			result.faults = Graph.combine_faults(result.faults, node.get("faults", {}))
+			_add_choices(result, node)
 		elif node.kind == "contradiction":
 			result.disputes.append(node.dispute.duplicate(true))  # drafts from before step 2
 		elif node.kind == "modifier":  # mode "" (nothing chosen) is kept: it blocks filing (WorkshopCanvas.status)
 			result.reading_challenges[node.card] = {"mode": node.mode, "supports": _evidence(ancestors(id)).filter(func(card): return card != node.card)}
 			if node.has("attribution"):
 				result.reading_challenges[node.card]["attribution"] = node.attribution
-			var reading: Dictionary = nodes.get("e:" + node.card, {})
-			if "e:" + node.card not in all and not answer_parts(reading.get("answers", {}).get(node.card, {})).is_empty():
-				result.answers[node.card] = reading.answers[node.card].duplicate(true)
+			if "e:" + node.card not in all and nodes.has("e:" + node.card):
+				_add_choices(result, nodes["e:" + node.card])   # its string is cut, but the challenge brings the reading
 	for edge in links:
 		if edge.kind == "contradicts" and edge.from in all and edge.to in all and not result.disputes.has(edge.dispute):
 			result.disputes.append(edge.dispute.duplicate(true))
@@ -916,6 +900,27 @@ func _argument_parents(id: String, included: Array, seen: Array = []) -> Array:
 				if parent not in result:
 					result.append(parent)
 	return result
+
+## What the player chose on evidence card `node`, into case `result`.
+func _add_choices(result: Dictionary, node: Dictionary) -> void:
+	# An answer picked and cleared again keeps empty lists; it's no answer, so the case is the same as
+	# if the card were never touched. Counted as one, a listener could grant "your extra choices", and
+	# the juror blame "your chosen explanation" (playtest 32927, case #92; Herald, Dec 23).
+	for card_id in node.answers:
+		if not answer_parts(node.answers[card_id]).is_empty():
+			result.answers[card_id] = node.answers[card_id].duplicate(true)
+	if not node.has("merged"):
+		result.reasons.merge(node.reasons.duplicate(true), true)
+		result.citations.merge(node.citations.duplicate(true), true)
+	else:
+		for key in node.reasons:
+			var reason: String = node.reasons[key]
+			var cited: String = node.citations.get(key, "")
+			if reason == "evil" or (reason in ["gift", "secret"] and cited in result.cards):
+				result.reasons[key] = reason
+				if cited != "":
+					result.citations[key] = cited
+	result.faults = Graph.combine_faults(result.faults, node.get("faults", {}))
 
 ## The strings out of `id`, with a reading's challenge leading back to it as well (see `ancestors`).
 func _outward(id: String) -> Array:

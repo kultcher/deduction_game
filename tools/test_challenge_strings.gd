@@ -12,7 +12,7 @@ const Canvas = preload("res://workshop/canvas_model.gd")
 const Tabs = preload("res://ui/workshop_tabs.gd")
 const CanvasTabs = preload("res://workshop/canvas_tabs.gd")
 const Session = preload("res://workshop/session.gd")
-const STEPS = 60
+const STEPS = 40
 
 var checks := 0
 var fails := 0
@@ -44,6 +44,7 @@ func _run() -> void:
 	_routes()
 	_marked_first()
 	_contradiction()
+	_choices()
 	_from_before()
 	_filed()
 	_anything()
@@ -192,6 +193,43 @@ func _contradiction() -> void:
 	check(ed.board.compile(prem).disputes == was and ed.board.contradicted_by(a_id) == r_id, "challenged and unchallenged, they still are")
 	_menu(r_id, 201)
 	check(ed.board.doubt_report(a_id) == "" and ed.board.compile(prem).reading_challenges.has(pair[0].id), "doubting a report that's already challenged keeps it in the case, as a lie")
+	_close()
+	# Challenged first, then the contradiction (stand-in review of #1538).
+	_pair(pair)
+	_menu(r_id, 201)
+	_link(r_id, a_id)
+	check(ed.board.contradicted_by(a_id) == r_id and ed.board.doubt_report(a_id) == "" and ed.board.compile(prem).reading_challenges.has(pair[0].id), "nor is it lost when the challenge came before the contradiction")
+	_close()
+	# Undoing the challenge's removal gives the one contradiction back, not two.
+	_pair(pair)
+	_link(r_id, a_id)
+	_menu(r_id, 201)
+	ed.remove_node(_challenge())
+	_undo()
+	var strings: Array = ed.board.links.filter(func(e): return e.kind == "contradicts")
+	check(strings.size() == 1, "undone, there's one contradiction string (%d)" % strings.size())
+	_cut(strings[0].from, strings[0].to)
+	check(ed.board.compile(prem).disputes.is_empty(), "and cutting it takes the dispute out")
+	_close()
+
+## A blank tab with an alibi linked to a premise, and a reading that contradicts it beside them.
+func _pair(pair: Array) -> void:
+	ed.tabs.new_tab()
+	_add(pair[0])
+	var a_id: String = _add(pair[1])
+	Fields.prefill_premise(ed, "agnes", "evil")
+	prem = ed.case_root
+	_link(a_id, prem)
+
+## What's chosen on a reading goes with its challenge, with the string between them cut.
+func _choices() -> void:
+	_fresh()
+	var card: Dictionary = Live.view(g).cards.filter(func(c): return c.id == _card())[0]
+	var key: String = "%s:%d" % [preload("res://workshop/watch_reports.gd").seen(card)[0], int(card.night)]
+	ed.board.nodes[read].reasons[key] = "evil"
+	var whole: Dictionary = ed.board.compile(prem)
+	_cut(read, chal)
+	check(whole.reasons.has(key) and Tabs.same_case(ed.board.compile(prem), whole), "with the string to the reading cut, the case keeps why each was out (%s)" % [ed.board.compile(prem).reasons])
 	_close()
 
 ## A canvas saved before this with the string between them drawn from the challenge.

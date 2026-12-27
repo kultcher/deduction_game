@@ -32,6 +32,14 @@ Moving a card never touches its strings.
 challenge always brings the reading printed on it. How a challenge is weighed is unchanged. A filed case isn't
 altered; one filed the wrong way reads as changed when opened, and updating it files the challenge.
 
+## The stand-in review (Codex over its limit)
+
+It ran 10,000 random edits and never found a strung reading filed unchallenged. Its three findings are fixed, each
+with a check that failed first:
+- Doubting a report challenged before it was linked to the alibi dropped the report, the lie and the contradiction.
+- Undoing a challenge's removal left two contradiction strings, so cutting one kept the dispute.
+- With the string to its reading cut, a challenge brought the reading's answers but not why each person was out.
+
 ## Left as it is
 
 With **both** of a challenge's strings cut and the reading linked to the premise, the challenge lies loose on the
@@ -39,8 +47,8 @@ board and the reading files as support. The board shows no string, so the two ag
 
 ## Measured
 
-- `test_challenge_strings` (new, 37 checks): 19 fail without the fix. It includes random orders of cuts, links,
-  challenges, removals and undos, checking what's shown against what's filed: 60 steps in the suite, and 400 run once.
+- `test_challenge_strings` (new, 41 checks): 23 fail without the fixes, counting the four added for the review. It includes random orders of cuts, links,
+  challenges, removals and undos, checking what's shown against what's filed: 40 steps in the suite, and 400 run once.
 - The 119 other suites that touch the Workshop's canvas pass. Golden is identical to `baseline_f261ae6`.
 
 ## Proposed for the backlog
