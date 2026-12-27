@@ -109,7 +109,9 @@ Each item goes to Michael through Seneschal before it's built, since some still 
    - **Only the actual score for now,** with no "possible score" (Michael, Dec 24).
    - **The numbers are placeholders until progression** (Michael, Dec 26): "for now just make up the numbers, we'll rework them once we actually get
      into progression."
-   - **Not built yet:** "why you lost", a guess at the Burden, credit for a good case, clemency, catching a lie, reading the poison, exposing a bluff,
+   - **"Why you lost"** (Michael approved the plan, values and wording, Dec 26): the reasoning is built (Quill, `game/why_lost.gd`). Showing it on the score
+     sheet and keeping it in Past Cases is Herald's, next.
+   - **Not built yet:** a guess at the Burden, credit for a good case, clemency, catching a lie, reading the poison, exposing a bluff,
      turning the town, and naming the kinds of evil in play. The difficulty multiplier is a number, so it waits for progression.
    - **The screen and its wording are approved** (Michael, Dec 24; #1427). Missed bonuses aren't listed, and "Days to spare" is dropped.
    - **What it scores:** identification credit (separating evil alignment, the exact Minion gift and a useful execution), the
