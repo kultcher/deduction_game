@@ -462,7 +462,7 @@ static func _show_nomination(g) -> void:
 		blk = " %s is on the block with %d votes." % [g.w.by_id[g.w.meeting["block"]].name, g.w.meeting["block_count"]]
 	var opts: String = ""
 	if nm.get("proceeded", false):
-		opts = "'vote yes' / 'vote no'"
+		opts = "%s'vote yes' / 'vote no'" % ("'case <case#>', " if _case_waits(g, nm) else "")
 	else:
 		var bits: Array = []
 		if not g.statement_used and int(nm.get("case_card", 0)) == 0:
@@ -730,20 +730,27 @@ static func _auto_proceed(g) -> void:
 		g.w.meeting["pending"]["proceeded"] = true
 
 
+## Whether the player has a filed case about the nominee and hasn't put one on this nomination.
+static func _case_waits(g, nm: Dictionary) -> bool:
+	return not g.statement_used and not nomination_cases(g, nm["nominee"]).is_empty()
+
 ## Step 5, the player's turn: once the town has spoken, a filed case about the nominee
 ## (once), Clemency, or the vote.
 static func _player_turn_prompt(g) -> void:
 	var nm: Dictionary = g.w.meeting["pending"]
 	var opts: Array = []
 	if nm.get("proceeded", false):
-		# After Proceed (or auto-Proceed): the vote, and Clemency.
+		# After Proceed (or auto-Proceed): a case, if one can still be put (Michael, Dec 26; playtest 70821), the
+		# vote, and Clemency.
+		if _case_waits(g, nm):
+			opts.append("'case <case#>' (put a filed case about them to the town; once)")
 		if g.w.tools["clemency"] > 0 and nm["by"] != "player":
 			opts.append("'clemency'")
 		opts.append("'vote yes' or 'vote no'")
 	else:
 		# After a press that hasn't proceeded: a case, Clemency, or Proceed.
 		# The vote itself isn't offered until Proceed.
-		if not g.statement_used and not nomination_cases(g, nm["nominee"]).is_empty():
+		if _case_waits(g, nm):
 			opts.append("'case <case#>' (put a filed case about them to the town; once)")
 		if g.w.tools["clemency"] > 0 and nm["by"] != "player":
 			opts.append("'clemency'")
