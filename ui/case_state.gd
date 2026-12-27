@@ -22,6 +22,7 @@ var cell = {}             # a timeline cell: {key, label, cards: [n]}; empty = o
 # Hidden cards: g.show_hidden is the one switch (the main screen's board uses it too).
 
 var selected_card = 0
+var open_nominations = {} # nominations the player has unfolded on the board (Michael, Dec 26: closed to begin with)
 var selected_person = ""
 
 func is_filtered() -> bool:
@@ -102,6 +103,10 @@ func _involves(g, card: Dictionary, id: String) -> bool:
 				return true
 			return false
 	return id in CardModel.about(card) or card.get("source", "") == id or card.get("via", "") == id or id in card.get("yes", [])
+
+## Whether a nomination shows the cards filed during it: the player opened it, or a search or filter found one of them.
+func nomination_open(n: int, inside: Array) -> bool:
+	return open_nominations.has(n) or (is_filtered() and not inside.is_empty())
 
 ## The cards the list (and board) should show, in board order.
 func apply(g) -> Array:

@@ -273,6 +273,7 @@ static func _player_nomination(g, rest: String, progress: Callable = Callable())
 			return
 	if not card.is_empty() and not GamePresentation._presentation_gate(g, card, g.w.living().filter(func(v): return v != n), [n.id], "deduction", "nomination"):
 		return
+	g._nom_from = g.board.size() + 1
 	g.w.open_nomination("player", n.id)
 	g.influence.nomination(g.w, "player", n.id, [], [], int(card.get("n", 0)))
 	Credibility.record_public(g, "evil", n.id, Tuning.Trust.CRED_WEIGHT_FORMAL if not card.is_empty() else Tuning.Trust.CRED_WEIGHT_BARE_NOMINATION, "nomination" if not card.is_empty() else "bare nomination")
@@ -386,6 +387,7 @@ static func _next_npc_nomination(g) -> bool:
 	var cursed_by: Dictionary = Mind.curse_remark(g.w, str(nm["by"]))
 	if not cursed_by.is_empty():
 		g._line(cursed_by)
+	g._nom_from = g.board.size() + 1
 	g.w.open_nomination(nm["by"], nm["nominee"], nm["reason"])
 	g.influence.nomination(g.w, nm.by, nm.nominee, nm.get("case_facts", []), nm.get("spoken_facts", []))
 	g.w.meeting["pending"]["case_facts"] = nm.get("case_facts", []).duplicate(true)
@@ -829,7 +831,22 @@ static func _settle_nominations(g, hanged: String, saved: String) -> void:
 		c["outcome"] = "hanged" if who == hanged and hanged != "" else ("spared" if who == saved and saved != "" else "failed")
 
 
+## What was filed from card `from` on belongs to a nomination: the day's last one, or the last on `who`. Kept beside the
+## cards, never on them, so it's no part of the evidence (Michael, Dec 26).
+static func _file_under_nomination(g, from: int, who: String = "") -> void:
+	var noms: Array = g.board.filter(func(c): return str(c.get("kind", "")) == "nomination" and int(c.get("day", -1)) == g.w.day and (who == "" or str(c.get("nominee", "")) == who))
+	if noms.is_empty() or from < 1:
+		return
+	var n: int = int(noms.back()["n"])
+	var inside: Array = g.nomination_cards.get(n, [])
+	for k in range(from, g.board.size() + 1):
+		if k != n and str(g.board[k - 1].get("kind", "")) != "nomination":
+			inside.append(k)
+	g.nomination_cards[n] = inside
+
 static func _after_vote(g) -> void:
+	_file_under_nomination(g, g._nom_from)
+	g._nom_from = 0
 	g.state = "meeting"
 	var pres = "" if g.presented_today else "'present <deduction#>', "
 	g._prompt("%s%s'wait' for the town." % [pres, "" if "player" in g.w.meeting["nominators"] else "'nominate <name>', or "])
@@ -876,6 +893,7 @@ static func _close_meeting(g) -> void:
 		g.w.dlog.add("player_execution_context", "player", g.w.meeting["block"], {"prediction_id": frozen["id"],
 			"known_cards": g.board.filter(func(c): return not c.get("deleted", false)).map(func(c): return c["n"])},
 			"Evidence and private theory available before execution; no automatic judgement of whether a mistake was reasonable.")
+	var closing_from: int = g.board.size() + 1
 	var ex = g.w.end_meeting(func(n): _show_martyr_declaration(g); _last_words(g, n))
 	g.influence.resolution(g.w, ex, g.w.meeting.get("martyr", {}))
 	_show_martyr_declaration(g)
@@ -888,6 +906,7 @@ static func _close_meeting(g) -> void:
 		g._headline("martyr", "%s dies in %s's place" % [mt.name, sv.name])
 		GameBoard._facts(g, [{"kind": "martyr", "subject": [mt.id, sv.id], "martyr": mt.id, "saved": sv.id, "source": "player", "day": g.w.day, "phase": C.EVENING,
 			"text": "Day %d: %s died in %s's place at the gallows. Both are proven good." % [g.w.day, mt.name, sv.name]}])
+		_file_under_nomination(g, closing_from, sv.id)
 	elif ex != "":
 		var n = g.w.by_id[ex]
 		# A Martyr declared for them and nothing came of it (Michael, Dec 7): said the same
@@ -911,6 +930,7 @@ static func _close_meeting(g) -> void:
 			g._headline("curse", "A Revenant's curse takes hold", "One of the voters has turned.")
 			GameBoard._facts(g, [{"kind": "curse", "subject": [ex], "source": "player", "day": g.w.day, "phase": C.EVENING,
 				"text": "Day %d: as %s was hanged, a Revenant's curse turned one of those who voted for it. Find its totem to break the curse." % [g.w.day, n.name]}])
+		_file_under_nomination(g, closing_from, str(ex))
 		_omen_marker(g, n)
 	else:
 		g._narr("The meeting closes with nobody on the block. Nobody is executed.")

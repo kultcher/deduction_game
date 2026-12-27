@@ -80,6 +80,23 @@ static func layout(cards: Array, view: String, ctx: Dictionary) -> Dictionary:
 	var cells = {}
 	var pinned: Array = []
 	var need_town = false
+	# What was filed during a nomination folds into its card (Michael, Dec 26): `nominations` is Game.nomination_cards, and
+	# `nomination_open` says which are open. A nomination that isn't among the cards folds nothing.
+	var here: Dictionary = {}
+	for card0 in cards:
+		here[int(card0["n"])] = card0
+	var inside: Dictionary = {}      # nomination -> [cards folded into it]
+	var folded: Dictionary = {}      # card -> its nomination
+	if view == "statements":
+		for nom in ctx.get("nominations", {}):
+			if not here.has(int(nom)):
+				continue
+			for k in ctx["nominations"][nom]:
+				if here.has(int(k)) and int(CardModel.board_time(here[int(k)], here[int(k)].get("when", CardModel.when(here[int(k)], 1, 0)))["phase"]) == CardModel.MEETING \
+						and str(here[int(k)].get("view", CardModel.view_of(here[int(k)]))) == "statements":
+					inside[int(nom)] = inside.get(int(nom), []) + [int(k)]
+					folded[int(k)] = int(nom)
+	var is_open: Callable = ctx.get("nomination_open", func(_n, _inside): return false)
 	var crowds: Dictionary = {}   # "block|col" -> {loc: {unseen, seen: {who: true}}}: the most any sighting there noted
 	var firsthand: Dictionary = {}   # "block|col" -> {loc: {who: true}}: whom you placed there yourself
 	for card in CardModel.with_late_beside(cards):
@@ -117,12 +134,32 @@ static func layout(cards: Array, view: String, ctx: Dictionary) -> Dictionary:
 			continue
 		if cv != view:
 			continue
+		if folded.has(int(card["n"])):
+			# It's shown under its nomination. Anyone else it's about gets a slip on their own row that leads there.
+			var nomc: Dictionary = here[folded[int(card["n"])]]
+			var col0: String = CardModel.time_key(CardModel.board_time(card, t))
+			for r3 in CardModel.rows_for(card, view, rows_by):
+				if r3 == nomc["nominee"] or r3 == "town":
+					continue
+				var known = items.filter(func(it): return it["mark"] == "slip" and it["row"] == r3 and it["nomination"] == nomc["n"])
+				if known.is_empty():
+					items.append({"card": card["n"], "row": r3, "col": col0, "mark": "slip", "who": r3, "nomination": nomc["n"], "cards": [card["n"]]})
+				else:
+					known[0]["cards"].append(card["n"])
+			continue
 		for r2 in CardModel.rows_for(card, view, rows_by):
 			var mark = "nominated" if card.get("kind", "") == "nomination" else "statement"
 			_add(items, cells, card["n"], r2, CardModel.time_key(CardModel.board_time(card, t)), mark, r2)
 			need_town = need_town or r2 == "town"
+			if inside.has(int(card["n"])):
+				var opened: bool = is_open.call(int(card["n"]), inside[int(card["n"])])
+				items.back()["inside"] = inside[int(card["n"])]
+				items.back()["open"] = opened
+				if opened:
+					for k2 in inside[int(card["n"])]:
+						items.append({"card": k2, "row": r2, "col": items.back()["col"], "mark": "statement", "who": r2, "nomination": int(card["n"])})
 	if need_town and not hide_rows and not row_ids.has("town"):
-		rows.append({"id": "town", "label": "Town", "kind": "town"})
+		rows.insert(0, {"id": "town", "label": "Town", "kind": "town"})   # first, so an omen or a quiet night is seen (Michael, Dec 26)
 	# Drop items whose row or column isn't on the board (a dead block id, a future slot).
 	var kept: Array = []
 	var cells2 = {}
@@ -178,6 +215,7 @@ static func links(card: Dictionary) -> Dictionary:
 static func shown_cards(lay: Dictionary) -> Array:
 	var out: Array = []
 	for it in lay["items"]:
-		if not (it["card"] in out):
-			out.append(it["card"])
+		for n in [it["card"]] + it.get("inside", []) + it.get("cards", []):
+			if not (n in out):
+				out.append(n)
 	return out

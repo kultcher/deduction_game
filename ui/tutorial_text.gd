@@ -57,7 +57,7 @@ const COACH := {
 	"d2_talk": "Ask Howell where he was last night. Your Lookout ability saw him leave home.",
 	"d2_talk_rest": "Howell says he stayed home, though your Lookout saw him leave. Use your remaining questions if you'd like, then leave the conversation.",
 	"d2_board": "Everything you've learned is on the Case Board. There's something suspicious going on with Howell, so it's time to build a case against him.",
-	"d2_board_sections": "The Case Board is divided into 3 sections: Places & Sightings for where everyone was, Statements for claims and readings, and Process for nominations, votes, and deaths.",
+	"d2_board_sections": "The Case Board is divided into 2 sections: Places & Sightings for where everyone was, and Statements for claims, readings, nominations, votes, and deaths.",
 	"d2_board_add": "Here on the Market on the first night are your lookout reading on Howell and his claim that he stayed home. Double-click or right-click each one to add this evidence to the Case Workshop.",
 	"d2_board_drawer": "Click and drag the Case Workshop pullout on the right to open the Case Workshop at least half way.",
 	"d2_workshop_premise": "This is a Premise — the claim your case argues. Click its fields to select Howell and 'is evil'.",
