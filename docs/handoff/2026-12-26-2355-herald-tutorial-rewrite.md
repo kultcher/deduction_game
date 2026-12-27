@@ -22,5 +22,8 @@
 **The hints' facts** hold in the case, and `test_tutorial_walkthrough` checks those the player learns by day 3. Constance may refuse to share her readings in private on
 day 3, but all three always come out at that day's meeting.
 
+**From #1513:** Michael approved the last of the New Case wording after that PR was up (Dec 26), so the DRAFT comments in `ui/new_case_screen.gd` and
+`ui/script_editor.gd` become dated approvals here.
+
 **Checked:** every suite that touches the tutorial, New Case or conversations. Every step was looked at on screen at 1920x1080, and most at 1280x800 and at 150% scale. At
 1280x800 and 150% the window covers a good part of the map; it can be dragged.

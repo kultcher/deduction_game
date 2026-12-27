@@ -20,7 +20,7 @@ Next: Bailiff. The tutorial rewrite (`claude/tutorial-rewrite`) and the first-ca
 - Past Cases has a new `script_kind`, "starter".
 - A Dynamic case number needs the same boxes ticked to deal the same script, so its sheet lists them ("Experimental allowed: Minions").
 
-**Wording:** all approved by Michael (Dec 26).
+**Wording Michael hasn't answered on:** Custom's "Possible roles: up to you": Seneschal is treating it as fine. "Experimental allowed: …" on the sheet is a draft too.
 
 **Checked:** the 15 suites that cover these screens, the scripts, Past Cases, the tutorial and the version without pictures. Seen on screen at 1920x1080,
 1280x800 (also at 150% scale) and 853x533. A Lesser Evils case started from its card deals seven people.
