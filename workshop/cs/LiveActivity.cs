@@ -46,6 +46,7 @@ internal static class LiveActivityKernel
     private static double _walkerClaimHome = double.NaN;
     private static double _stayHomeWalk = double.NaN;
     private static double _monitorBrokenWalkedChance = double.NaN;
+    private static double _ownFaceExcuseMax = double.NaN;
 
     private static double RequireTuning(double value, string name)
     {
@@ -60,13 +61,14 @@ internal static class LiveActivityKernel
     public static double WalkerClaimHome => RequireTuning(_walkerClaimHome, nameof(WalkerClaimHome));
     public static double StayHomeWalk => RequireTuning(_stayHomeWalk, nameof(StayHomeWalk));
     public static double MonitorBrokenWalkedChance => RequireTuning(_monitorBrokenWalkedChance, nameof(MonitorBrokenWalkedChance));
+    public static double OwnFaceExcuseMax => RequireTuning(_ownFaceExcuseMax, nameof(OwnFaceExcuseMax));
 
     public static bool IsTuningConfigured =>
         !double.IsNaN(_vigilMiss) && !double.IsNaN(_walkerClaimGift)
         && !double.IsNaN(_walkerClaimHome) && !double.IsNaN(_stayHomeWalk)
-        && !double.IsNaN(_monitorBrokenWalkedChance);
+        && !double.IsNaN(_monitorBrokenWalkedChance) && !double.IsNaN(_ownFaceExcuseMax);
 
-    public static void ConfigureTuning(double vigilMiss, double walkerClaimGift, double walkerClaimHome, double stayHomeWalk, double monitorBrokenWalkedChance)
+    public static void ConfigureTuning(double vigilMiss, double walkerClaimGift, double walkerClaimHome, double stayHomeWalk, double monitorBrokenWalkedChance, double ownFaceExcuseMax)
     {
         if (double.IsNaN(vigilMiss) || double.IsInfinity(vigilMiss))
             throw new ArgumentOutOfRangeException(nameof(vigilMiss), "VigilMiss must be finite.");
@@ -78,11 +80,14 @@ internal static class LiveActivityKernel
             throw new ArgumentOutOfRangeException(nameof(stayHomeWalk), "StayHomeWalk must be finite.");
         if (double.IsNaN(monitorBrokenWalkedChance) || double.IsInfinity(monitorBrokenWalkedChance))
             throw new ArgumentOutOfRangeException(nameof(monitorBrokenWalkedChance), "MonitorBrokenWalkedChance must be finite.");
+        if (double.IsNaN(ownFaceExcuseMax) || double.IsInfinity(ownFaceExcuseMax))
+            throw new ArgumentOutOfRangeException(nameof(ownFaceExcuseMax), "OwnFaceExcuseMax must be finite.");
         _vigilMiss = vigilMiss;
         _walkerClaimGift = walkerClaimGift;
         _walkerClaimHome = walkerClaimHome;
         _stayHomeWalk = stayHomeWalk;
         _monitorBrokenWalkedChance = monitorBrokenWalkedChance;
+        _ownFaceExcuseMax = ownFaceExcuseMax;
     }
 
     internal static void ClearTuningForTest()
@@ -92,6 +97,7 @@ internal static class LiveActivityKernel
         _walkerClaimHome = double.NaN;
         _stayHomeWalk = double.NaN;
         _monitorBrokenWalkedChance = double.NaN;
+        _ownFaceExcuseMax = double.NaN;
     }
     public const int KindAlibi = 5;
     // 6 was KindDropped (drops removed, Nov 19).
@@ -106,6 +112,10 @@ internal static class LiveActivityKernel
     /// [3] the refuser; doubles: the answer weight (the power on its likelihood), the good
     /// out-rate. At home it shows nothing; out, it reads like the refuser's own "home".</summary>
     public const int KindRefusal = 11;
+    /// <summary>An unquoted/quoted "I saw my own face" claim, packed when compact == false for
+    /// RecomputeFaceFields (own_faces/share_told/face_told/says_there; Michael, Dec 27).
+    /// doubles[c*2] always holds hearing_weight (never 1 - self_doubt).</summary>
+    public const int KindOwnFace = 12;
 
     // Card flag bits (slot 1):
     public const int FlagQuoted = 1 << 0;
@@ -4188,6 +4198,84 @@ internal static class LiveActivityKernel
 
     private static double Clamp01(double v) => v < 0.0 ? 0.0 : (v > 1.0 ? 1.0 : v);
 
+    private static double FaceTold(double fc, List<(int Who, double Weight)>? toldList, int personIdx)
+    {
+        if (toldList == null)
+        {
+            return fc;
+        }
+        double rest = 1.0;
+        double mine = 0.0;
+        for (int i = 0; i < toldList.Count; i++)
+        {
+            var entry = toldList[i];
+            if (personIdx < 0 || entry.Who != personIdx)
+            {
+                rest *= 1.0 - entry.Weight;
+            }
+            else
+            {
+                mine = entry.Weight;
+            }
+        }
+        double worn = mine + (1.0 - mine) * fc;
+        if (mine < 1.0)
+        {
+            worn = Math.Min(worn, OwnFaceExcuseMax * fc);
+        }
+        return rest * worn;
+    }
+
+    /// <summary>1:1 port of LiveActivityBase.says_there: whether cards have personIdx saying they
+    /// were out on targetBlock on night themselves.</summary>
+    private static bool SaysThere(int[] ints, int cardCount, int personIdx, int night, int targetBlock)
+    {
+        for (int c = 0; c < cardCount; c++)
+        {
+            int off = c * CardStride;
+            int flags = ints[off + 1];
+            if (ints[off + 2] != personIdx || (flags & (FlagQuoted | FlagHasRelaySource)) != 0 || ints[off + 9] != night)
+            {
+                continue;
+            }
+            int kind = ints[off];
+            if (kind == KindSighting && (flags & FlagAdmitted) != 0 && ints[off + 10] == targetBlock)
+            {
+                return true;
+            }
+            if (kind != KindReport)
+            {
+                continue;
+            }
+            switch (ints[off + 7])
+            {
+                case MoveRoleLamplighter:
+                case MoveRoleSexton:
+                    return true;
+                case MoveRoleNightwatch:
+                    if ((ints[off + 11] >= 0 ? ints[off + 11] : ints[off + 10]) == targetBlock)
+                    {
+                        return true;
+                    }
+                    break;
+                case MoveRoleMedium:
+                    if (ints[off + 11] == targetBlock)
+                    {
+                        return true;
+                    }
+                    break;
+                case MoveRoleWarden:
+                case MoveRoleConfessor:
+                    if (ints[off + 11] >= 0 && ints[off + 11] == targetBlock)
+                    {
+                        return true;
+                    }
+                    break;
+            }
+        }
+        return false;
+    }
+
     private static void RecomputeFaceFields(
         PackedCardsBuf buf,
         int[] personDeaths,
@@ -4218,6 +4306,62 @@ internal static class LiveActivityKernel
             {
                 int tn = ints[off + 9] >= 0 ? ints[off + 9] : ints[off + 17];
                 tolledNights.Add(tn);
+            }
+        }
+
+        // Gather unquoted own_face claims (1:1 port of LiveActivityBase.own_faces; Michael, Dec 27).
+        double ownAny = 0.0;
+        int ownAnyTellersMask = 0;
+        Dictionary<int, List<(int Who, double Weight)>>? ownByNight = null;
+        for (int c = 0; c < cardCount; c++)
+        {
+            int off = c * CardStride;
+            if (ints[off] != KindOwnFace || (ints[off + 1] & FlagQuoted) != 0)
+            {
+                continue;
+            }
+            int ng = ints[off + 9];
+            // Matches live_activity_pack.gd: nights >= face.ends are in tolled_nights when after_end <= 0.
+            if (ng < 0 || tolledNights.Contains(ng) || (faceAfterEnd <= 0.0 && ng >= faceEnds))
+            {
+                continue;
+            }
+            double told = Clamp01(doubles[c * 2]);
+            if (told <= 0.0)
+            {
+                continue;
+            }
+            int who = ints[off + 2];
+            if (told > ownAny)
+            {
+                ownAny = told;
+            }
+            if (who >= 0)
+            {
+                ownAnyTellersMask |= 1 << who;
+            }
+            ownByNight ??= new Dictionary<int, List<(int Who, double Weight)>>();
+            if (!ownByNight.TryGetValue(ng, out var list))
+            {
+                list = new List<(int Who, double Weight)>(2);
+                ownByNight[ng] = list;
+            }
+            bool found = false;
+            for (int i = 0; i < list.Count; i++)
+            {
+                if (list[i].Who == who)
+                {
+                    if (told > list[i].Weight)
+                    {
+                        list[i] = (who, told);
+                    }
+                    found = true;
+                    break;
+                }
+            }
+            if (!found)
+            {
+                list.Add((who, told));
             }
         }
 
@@ -4382,7 +4526,11 @@ internal static class LiveActivityKernel
                 {
                     continue;
                 }
-                double effShare = cNight >= faceEnds ? faceShare * faceAfterEnd : faceShare;
+                int namedMask = ints[off + 4];
+                double baseShare = (ownByNight != null && (namedMask & ownAnyTellersMask) == 0)
+                    ? (faceShare + (1.0 - faceShare) * ownAny)
+                    : faceShare;
+                double effShare = cNight >= faceEnds ? baseShare * faceAfterEnd : baseShare;
                 if (tolledNights.Contains(cNight) || effShare <= 0.0)
                 {
                     ints[off + 1] = flags & ~FlagMayBeFace;
@@ -4402,11 +4550,33 @@ internal static class LiveActivityKernel
                 double fc = Clamp01(effShare / Math.Max(1, living - 1));
                 double used = usedByNight.TryGetValue(cNight, out double uv) ? uv : 0.0;
                 double fcRest = fc / (1.0 + fc * used);
+                int kept = glimpsedMaskByNight.TryGetValue(cNight, out int gm) ? gm : 0;
+                if (ownByNight != null && ownByNight.TryGetValue(cNight, out var toldList))
+                {
+                    double before = fc;
+                    fcRest = FaceTold(fcRest, toldList, -1);
+                    fc = FaceTold(before, toldList, -1);
+                    int there = ints[off + 10];
+                    for (int ti = 0; ti < toldList.Count; ti++)
+                    {
+                        int who = toldList[ti].Who;
+                        if (who >= 0 && (namedMask & (1 << who)) != 0)
+                        {
+                            // Matches live_activity_pack.gd:519 exactly for --tol 0 parity.
+                            kept = 1 << who;
+                            double whoFc = SaysThere(ints, cardCount, who, cNight, there) ? before : FaceTold(before, toldList, who);
+                            if (whoFc > fc)
+                            {
+                                fc = whoFc;
+                            }
+                        }
+                    }
+                }
                 ints[off + 1] = flags | FlagMayBeFace;
                 doubles[c * 2 + 1] = fcRest;
                 if (fcRest < fc)
                 {
-                    ints[off + 18] = glimpsedMaskByNight.TryGetValue(cNight, out int gm) ? gm : 0;
+                    ints[off + 18] = kept;
                     ints[off + 19] = FaceChanceBits(fc);
                 }
                 else
@@ -4417,7 +4587,11 @@ internal static class LiveActivityKernel
             }
             else if (kind == KindReport && ints[off + 7] == MoveRoleNightwatch)
             {
-                double effShare = cNight >= faceEnds ? faceShare * faceAfterEnd : faceShare;
+                int namedMask = ints[off + 6];
+                double baseShare = (ownByNight != null && (namedMask & ownAnyTellersMask) == 0)
+                    ? (faceShare + (1.0 - faceShare) * ownAny)
+                    : faceShare;
+                double effShare = cNight >= faceEnds ? baseShare * faceAfterEnd : baseShare;
                 if (tolledNights.Contains(cNight) || effShare <= 0.0
                     // A Wakeman's "wasn't there" is never told of a stolen face, so it takes no error from one.
                     || (ints[off + 16] != 0 && ints[off + 6] == 0))
@@ -4438,11 +4612,32 @@ internal static class LiveActivityKernel
                 double fc = Clamp01(effShare / Math.Max(1, living - 1));
                 double used = usedByNight.TryGetValue(cNight, out double uv) ? uv : 0.0;
                 double fcRest = fc / (1.0 + fc * used);
+                int kept = glimpsedMaskByNight.TryGetValue(cNight, out int gm) ? gm : 0;
+                if (ownByNight != null && ownByNight.TryGetValue(cNight, out var toldList))
+                {
+                    double before = fc;
+                    fcRest = FaceTold(fcRest, toldList, -1);
+                    fc = FaceTold(before, toldList, -1);
+                    int there = ints[off + 11];
+                    for (int ti = 0; ti < toldList.Count; ti++)
+                    {
+                        int who = toldList[ti].Who;
+                        if (who >= 0 && (namedMask & (1 << who)) != 0)
+                        {
+                            kept |= 1 << who;
+                            double whoFc = SaysThere(ints, cardCount, who, cNight, there) ? before : FaceTold(before, toldList, who);
+                            if (whoFc > fc)
+                            {
+                                fc = whoFc;
+                            }
+                        }
+                    }
+                }
                 double clampedRest = Math.Clamp(Math.Max(rawErr, fcRest), nwErr, 0.45);
                 doubles[c * 2 + 1] = clampedRest;
                 if (fcRest < fc)
                 {
-                    ints[off + 18] = glimpsedMaskByNight.TryGetValue(cNight, out int gm) ? gm : 0;
+                    ints[off + 18] = kept;
                     ints[off + 19] = FaceChanceBits(Math.Clamp(Math.Max(rawErr, fc), nwErr, 0.45));
                 }
                 else

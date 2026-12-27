@@ -246,6 +246,8 @@ static func _pack_activity_cards(ids: Array, homes: PackedInt32Array, cards: Arr
 				kind_code = 5
 			"refusal":
 				kind_code = 11 if is_night_refusal(card) else 0  # KindRefusal (REFUSAL_ANSWER_WEIGHT)
+			"own_face":
+				kind_code = 12 if not compact else 0  # KindOwnFace (RecomputeFaceFields only)
 			"report":
 				kind_code = 7
 			"claim":
@@ -434,6 +436,9 @@ static func _pack_activity_cards(ids: Array, homes: PackedInt32Array, cards: Arr
 		elif kind_code == 7 and move_rc == 7: # monitor: home block; walked flag in [17]
 			card_ints[off + 11] = _block_code(str(data.get("block", "")))
 			card_ints[off + 17] = 1 if bool(data.get("walked", false)) else 0
+		elif kind_code == 7 and move_rc == 2: # warden: guarded target's home block in [11] for says_there
+			var w_tgt: int = int(id_idx.get(str(data.get("target", "")), -1))
+			card_ints[off + 11] = homes[w_tgt] if w_tgt >= 0 else -1
 		elif kind_code == 7 and move_rc == 5: # medium
 			card_ints[off + 11] = _block_code(str(data.get("block", card.get("block", ""))))
 		elif kind_code == 7 and move_rc == 3: # lamplighter
@@ -483,7 +488,8 @@ static func _pack_activity_cards(ids: Array, homes: PackedInt32Array, cards: Arr
 			# The night an announced spell break stops the visits (the meeting's day), or -1.
 			card_ints[off + 17] = int(card.get("observed_at", {}).get("day", -1)) if bool(data.get("spell_broken", false)) else -1
 
-		card_doubles[out_i * 2] = (1.0 - float(card.get("self_doubt", 0.0))) if card.get("known_self", false) else (float(card.answer_weight) if kind_code == 11 else float(card.get("hearing_weight", 1.0)))
+		# own_faces() always reads hearing_weight (never 1 - self_doubt), even when known_self is true.
+		card_doubles[out_i * 2] = float(card.get("hearing_weight", 1.0)) if kind_code == 12 else ((1.0 - float(card.get("self_doubt", 0.0))) if card.get("known_self", false) else (float(card.answer_weight) if kind_code == 11 else float(card.get("hearing_weight", 1.0))))
 		# The second slot: a report's error, or an alibi's or refusal's good out-rate (out_rate, an excused lie).
 		if kind_code == 5 or kind_code == 11:
 			card_doubles[out_i * 2 + 1] = _own_home_out_rate(card, cards)
