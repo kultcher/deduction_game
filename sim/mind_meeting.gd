@@ -352,7 +352,7 @@ static func _rebut_lies(w, st: Dictionary, n, lines: Array, facts: Array) -> voi
 		var liar = w.by_id[str(r.liar)]
 		var nd: int = int(r.night)
 		var guilt: float = LieGuilt.guilt(w, n, liar.id, r.get("claim", {"kind": "sighting", "night": nd}))
-		var sure: bool = trait_of(n, "confidence") > 0.6 and (guilt >= 0.5 or n.is_evil())
+		var sure: bool = trait_of(n, "confidence") > 0.6 and (guilt >= 0.5 or n.is_evil()) and not LieGuilt.met_own_face(n, nd)
 		var blk: String = str(r.block)
 		var slots: Dictionary = {"liar": liar.name, "night": C.ordinal_night(nd),
 			"claim": ("I was out on %s" % C.block_name(blk)) if blk != "" else "I was out"}
