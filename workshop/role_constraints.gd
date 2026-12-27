@@ -372,6 +372,8 @@ static func _pack_eval_inputs(view: Dictionary, ids: Array, cards: Array, knowle
 			kind_code = 5
 		elif k_str == "town_hall":
 			kind_code = 6
+		elif k_str == "own_face":
+			kind_code = 7
 		card_ints[off] = kind_code
 
 		var quoted: bool = bool(card.get("quoted", false))
@@ -408,6 +410,8 @@ static func _pack_eval_inputs(view: Dictionary, ids: Array, cards: Array, knowle
 		card_ints[off + 4] = int(id_idx.get(subj_val, -1)) if subj_val is String else -1
 
 		var role_str: String = str(card.get("role", ""))
+		if kind_code == 7:
+			role_str = "changeling"  # what it says is in play (RoleConstraints.KindOwnFace)
 		var role_id: int = _intern_role(role_map, role_str) if role_str != "" else -1
 		card_ints[off + 5] = role_id
 
