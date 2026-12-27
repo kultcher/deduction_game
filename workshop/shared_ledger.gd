@@ -291,6 +291,10 @@ static func _prepare_impl(current: Dictionary, presentations: Dictionary, ledger
 		elif kind == "tell" and _overlaps(entry, input.evidence):
 			if meta.has("workshop_card") and supported(meta.workshop_card) and facts.has(meta.workshop_card.id):
 				owned[eid] = true
+			elif meta.has("workshop_card") and entry.get("effects", []).is_empty():
+				# The same card, told as well as cited, but it weighs nothing (a Medium who "learned nothing they hadn't already told us"):
+				# context only. Refusing it used to refuse everything else the listener held (Dec 27, found planning "why you lost").
+				owned[eid] = true
 			else:
 				issues.append("Overlapping card testimony lacks an exact original receipt: " + eid)
 	# Unsupported effects can coexist only when their reading source is separate.

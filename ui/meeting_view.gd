@@ -63,6 +63,7 @@ var green                    # ui/meeting_green.gd: the hanging green behind the
 var block_panel              # ui/block_panel.gd: who's on the block
 var _deferred: Dictionary = {}   # a vote waiting for the speakers before it
 var _after_count: Array = []     # speech to show once the hand has gone round
+var _hands_after_case: bool = false  # the raised hands already take the player's case into account
 var _explaining: bool = false    # the stage is showing what was said after the count
 
 func _init() -> void:
@@ -306,6 +307,8 @@ func refresh() -> void:
 			_deferred = results.back()   # count once the speakers before it are done
 		else:
 			_start(results.back())
+	if hands.is_open() and pk != "" and g.statement_used and not _hands_after_case:
+		hands.clear()   # a case put after Proceed may change who's sure: they raise again once the town has answered it
 	_open_hands()
 	_show_block()
 	queue_redraw()
@@ -317,6 +320,7 @@ func _open_hands() -> void:
 	if g == null or g.state != "nomination" or not pend.get("proceeded", false) or stage.busy() or counting() or hands.is_open():
 		return
 	hands.still = GameSettings.reduced_motion()
+	_hands_after_case = g.statement_used
 	hands.open(MindVote.early_hands(g.w))
 	set_process(true)
 

@@ -474,7 +474,8 @@ From the belief-model doc's open items (`docs/belief_model.md`), as of Nov 16.
 - **What tells the town so much by the second evening?** (Michael accepted, Dec 26.) A measurement only, from Lantern's study of whether NPCs are too hard to fool
   ([fooling_study.md](docs/design/fooling_study.md)). From the second evening, with nobody leading the town, its most suspected person is evil about four times in five. Trace which
   evidence does it: walks, readings, clashing claims or votes. If one source does most of the work, that's the place for evil to fool people
-  longer. Owner **Lantern**. In progress. `[decided]`
+  longer. Owner **Lantern**. Measured, Dec 27 ([second_evening_sources.md](docs/design/second_evening_sources.md)): good people's readings do about
+  three quarters of it, and evil's false readings barely help evil. Its options wait for Michael. `[decided]`
 
 ## Closed
 
