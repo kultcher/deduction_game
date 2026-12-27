@@ -37,6 +37,8 @@ record is `docs/archive/playtest_triage_2026-11-13.md`.
     3. What the player says at the meeting counts as their word
     4. What someone freed from the Revenant's curse says when told they were turned
     5. People say what they think about who holds the burden
+  - [What the player sees](#what-the-player-sees)
+    1. A challenge lying loose says so
 - [3. Medium features (several days; touch a few systems)](#3-medium-features-several-days-touch-a-few-systems)
   1. The Coroner, replacing the Executor *
 - [4. Major structural work (a week or more; design first)](#4-major-structural-work-a-week-or-more-design-first)
@@ -215,6 +217,12 @@ Nothing open. The last item, Log hiding and unhiding a card, was built Dec 24 (H
   Burden" (built, #1382), since that settles how easily a listener's view of the holder
   can be read. **No longer blocked** (Dec 24), but the hold on new work still applies. Owners:
   **Beadle** (when they say it), with **Herald** (wording). `[decided: direction]`
+
+### What the player sees
+
+- **A challenge lying loose says so** (Michael accepted, Dec 27, as an exception to the hold; from playtest 54667, #1538). A Challenge card in the
+  Workshop with no strings does nothing, which is easy to miss. The card would carry a small note saying so. The wording is Michael's:
+  Herald offers a draft. Owner **Herald**. `[open]`
 
 ## 3. Medium features (several days; touch a few systems)
 
