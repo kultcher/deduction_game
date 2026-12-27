@@ -1171,7 +1171,7 @@ func _take_back_lie_item(id: String) -> void:
 ## The case the town has heard that this lie call belongs to (through its premise), or 0.
 func _heard_case_with(id: String) -> int:
 	for premise in files:
-		if board.nodes.has(premise) and board._reaches(id, premise):
+		if board.nodes.has(premise) and id in board.ancestors(premise):
 			var n: int = int(files[premise])
 			while n > 0 and n <= g.board.size() and int(g.board[n - 1].get("superseded_by", 0)) > 0:
 				n = int(g.board[n - 1].superseded_by)
