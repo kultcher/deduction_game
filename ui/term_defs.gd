@@ -202,8 +202,8 @@ const TIPS = {
 	"reduced_motion": "Reduce animations on the map, scene changes and character portraits.",
 	# The case board.
 	"view_places": "Who was seen where, laid out by place and day.",
-	"view_statements": "What people have said: claims, readings, opinions and accusations.",
-	"view_process": "What the town has done: nominations, hangings, deaths and curses.",
+	"view_statements": "What people have said and what the town has done: claims, readings, accusations, nominations, hangings and deaths.",   # approved (Michael, Dec 26)
+	"nominations_open": "Show or hide everything said and done during each nomination.",   # approved (Michael, Dec 26)
 	"filter_kinds": "Show only the kinds of card you tick.",
 	"filter_people": "Show only cards about the people you tick.",
 	"filter_places": "Show only cards about the places you tick.",

@@ -81,6 +81,14 @@ static func told_summons(w, n, teller_id: String, night: int) -> bool:
 	return t.claim_public and str(t.claimed_role) == "confessor" and t.info_log.any(func(e): return str(e.get("role", "")) == "confessor" \
 		and bool(e.get("shared", false)) and int(e.get("day", -1)) == night and str(e.get("data", {}).get("target", "")) == n.id)
 
+## Whether `n` met the Changeling in its own face on night `night`: then anyone who says they saw `n` out that night saw that face, and isn't lying to
+## it. An exception to the roll on its Confidence (sets_face_aside; Michael, Dec 6 and 7), from before anyone could meet their own face; approved by
+## Michael, Dec 26 (playtest 70821: Edda, who had met it, took Agnes for a liar). An evil one's made-up meeting counts once it has told the town of it.
+static func met_own_face(n, night: int) -> bool:
+	var OwnFace = load("res://sim/own_face.gd")
+	var b: Dictionary = OwnFace.of_night(n, night)
+	return not b.is_empty() and (not b.get("fake", false) or OwnFace.told_town(n, night))
+
 ## How sure `n` is that `teller_id`'s claim about it was a lie: 1 - the honest-mistake share,
 ## or -1 when the claim isn't provably false to it. `claim`: {"kind": "sighting", "night"} (a
 ## sighting of it out) or {"kind": "nightwatch", "night", "seen"} (a Night Watch list;
@@ -91,6 +99,8 @@ static func guilt(w, n, teller_id: String, claim: Dictionary) -> float:
 	var nightwatch: bool = str(claim.get("kind", "")) == "nightwatch"
 	# The judge's helper has the same rule, from the cards it holds (SourceDoubt._told_of_summons, Lantern).
 	if not nightwatch and told_summons(w, n, teller_id, night):
+		return -1.0
+	if (not nightwatch or n.id in claim.get("seen", [])) and met_own_face(n, night):
 		return -1.0
 	if nightwatch:
 		var role: String = str(claim.get("role", "nightwatch"))

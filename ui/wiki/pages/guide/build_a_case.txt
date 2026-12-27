@@ -21,6 +21,8 @@ The five cases below were all put to a real town. Not all of them were right.
 - A [Town Hall](guide:town_hall) record: either the Psychologist or the Augur is in play, not both. **Answered: Psychologist.**
 - Jory, in private: “Edda’s the Augur!”
 
+{{image:res://assets/ui/wiki/edda_case.png}}
+
 **The argument:** The Demon had killed Merritt the night before, which made Merritt’s claim easier to believe. If Merritt was the Psychologist, nobody is the Augur, and Edda is lying.
 
 **What happened:** All four Good listeners accepted it, and Edda was hanged.
