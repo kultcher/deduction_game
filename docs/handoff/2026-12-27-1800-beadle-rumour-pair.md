@@ -41,6 +41,9 @@ No new constants.
 - 78 related suites pass on the merged code. `test_agency_s9_faded` needed a second run with a longer limit: it takes over 10 minutes.
 - **`test_gainsayer_judge` needed a different person for its excuses.** In its town the rumour now names the very person it has claim to be Ill-Omened, and a real rumour rightly backs that claim. It now picks
   someone no rumour the listener has heard names. It passes with and without this change.
+- **Two more suites needed their setup or check changed (CI on `ac60fb69`).** Both find a town by search, and that town now plays differently. Both pass with and without this change.
+  - `test_evil_keeps_word`: the Minion it tests was under heavy suspicion there, so it rightly plays safe. The town's suspicion of it is now cleared first, as another part of the suite already did.
+  - `test_sighting_false_share`: the listener already distrusted the liar (5%), so trust couldn't fall by the 5 points asked. It now has to fall by at least a tenth of what there was.
 
 ## Not measured
 Games with a person playing. The earlier ones with a stand-in player used a player far better than a person, so they aren't quoted.
