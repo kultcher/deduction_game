@@ -493,6 +493,12 @@ static func setup_unrequited(w) -> void:
 		n.npc_trust[b.id] = 1.0 - Tuning.Setup.INITIAL_TRUST_JITTER
 		n.suspicion[b.id] = minf(float(n.suspicion.get(b.id, Tuning.Setup.INITIAL_SUSPICION_BASE)), Tuning.Setup.INITIAL_SUSPICION_BASE + Tuning.Setup.INITIAL_SUSPICION_FRIEND)
 
+## Whom `n`'s first-night reading leaves out: an Unrequited's beloved, or "". A reading that marked them evil before the game had begun
+## would settle what the love is meant to make hard (Michael, Dec 27; playtest 76676: Howell's Archivist reading named Greta). Left out
+## whatever the reading would have said, so that a pair without them tells nobody anything.
+static func spared_first_reading(w, n) -> String:
+	return str(n.beloved) if int(w.day) == 0 and n.secret_mod == "unrequited" and not n.is_evil() else ""
+
 ## Tonight's visit, or "": the beloved's block (including a same-block visit, which still counts
 ## as being out), or Chapel Hill once they're dead (their grave), on UNREQUITED_VISIT_CHANCE
 ## (1.0, every night; Michael, Nov 28). Not on a night it's already out on other business.

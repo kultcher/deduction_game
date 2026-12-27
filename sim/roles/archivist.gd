@@ -25,6 +25,7 @@ func short_text(d: Dictionary, _src: String, nm: Callable) -> String:
 
 func generate_reading(w, n, _ctx: Dictionary, _mind) -> Dictionary:
 	var broken: bool = n.gift_broken()
+	var spared: String = load("res://sim/burdens.gd").spared_first_reading(w, n)
 	var C = content()
 	var st = w.storyteller
 	if st != null and st.is_active():
@@ -37,7 +38,7 @@ func generate_reading(w, n, _ctx: Dictionary, _mind) -> Dictionary:
 	var why: String = ""
 
 	if broken:
-		var goods: Array = w.npcs.filter(func(m): return m != n and not m.is_evil())
+		var goods: Array = w.npcs.filter(func(m): return m != n and m.id != spared and not m.is_evil())
 		pair = w.shuffled(goods).slice(0, 2).map(func(m): return m.id)
 		mrole = w.pick(w.case_script.minions)
 		ok = false
@@ -47,11 +48,11 @@ func generate_reading(w, n, _ctx: Dictionary, _mind) -> Dictionary:
 			if m != n and not m.is_evil() and m.secret_mod == "marked":
 				marked_npc = m
 				break
-		var pool: Array = w.minion_ids.duplicate()
+		var pool: Array = w.minion_ids.filter(func(id): return id != spared)
 		if marked_npc != null and w.registers_evil(marked_npc):
 			pool.append(marked_npc.id)
 		mid = w.pick(pool) if not pool.is_empty() else ""
-		other = w.pick(w.npcs.filter(func(m): return m != n and m.id != mid))
+		other = w.pick(w.npcs.filter(func(m): return m != n and m.id != mid and m.id != spared))
 		pair = w.shuffled([mid, other.id])
 		if marked_npc != null and mid == marked_npc.id:
 			if not w.minion_ids.is_empty() and w.chance(Tuning.Roles.ARCHIVIST.marked_real_role_chance):
@@ -161,7 +162,8 @@ func _storyteller_reading(w, n, broken: bool, st) -> Dictionary:
 	var mrole: String = ""
 	var ok: bool = true
 	var why: String = ""
-	var goods: Array = w.npcs.filter(func(m): return m != n and not m.is_evil())
+	var spared: String = load("res://sim/burdens.gd").spared_first_reading(w, n)
+	var goods: Array = w.npcs.filter(func(m): return m != n and m.id != spared and not m.is_evil())
 	var rare := func(m): return st.soul_proves_itself(m)
 	var in_play: Array = w.npcs.filter(func(m): return m.id in w.initial_minion_ids).map(func(m): return str(m.role))
 	if broken:
@@ -185,7 +187,7 @@ func _storyteller_reading(w, n, broken: bool, st) -> Dictionary:
 			if m != n and not m.is_evil() and m.secret_mod == "marked":
 				marked_npc = m
 				break
-		var pool: Array = w.minion_ids.map(func(id): return w.by_id[id])
+		var pool: Array = w.minion_ids.filter(func(id): return id != spared).map(func(id): return w.by_id[id])
 		# Every reader's Marked check is the judge's rate under a neutral lean (Michael, Dec 6).
 		if marked_npc != null and st.marked_check(w, n, marked_npc, "a Minion", Tuning.Setup.MARKED_EVIL_CHANCE):
 			pool.append(marked_npc)
@@ -193,7 +195,7 @@ func _storyteller_reading(w, n, broken: bool, st) -> Dictionary:
 			return {}
 		var mid = st.choose(w, "archivist_named", st.hold_back(pool, rare), func(m): return 1.0 if m == marked_npc else 0.0, {"for": n.id}, true, false,
 			func(m): return 1.0 if m == marked_npc else role_weight(m.role))
-		var others: Array = w.npcs.filter(func(m): return m != n and m != mid)
+		var others: Array = w.npcs.filter(func(m): return m != n and m != mid and m.id != spared)
 		var other = st.choose(w, "archivist_partner", st.hold_back(others, rare), func(m): return decoy_value(w, m), {"for": n.id}, true)
 		pair = [mid.id, other.id]
 		if mid == marked_npc:
