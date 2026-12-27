@@ -1239,6 +1239,16 @@ class CardPicks:
 	const RELEVANT_ODDS = 1.5
 
 
+class WhyLost:
+	## "Why you lost", on the reveal (game/why_lost.gd; Michael, Dec 26). Someone stood out if the player's board gave them at least this
+	## chance of being the Demon, among those alive at the last meeting.
+	const STOOD_OUT = 0.6
+	## A card is shown only if it moved that chance by at least this much.
+	const CARD_MIN = 0.05
+	## The most cards shown.
+	const CARDS_SHOWN = 3
+
+
 class TakingStock:
 	## How an NPC reads someone the town hanged, from its acting suspicion of them (sim/taking_stock.gd;
 	## Michael, Dec 17): at SURE_EVIL or more "one of them, I'm near certain"; at EVIL "I think one of

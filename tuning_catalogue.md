@@ -14,7 +14,7 @@ reads through another tuning constant. An unindexed value is not necessarily unu
 
 | Constant | Value | Note | Used in |
 | --- | --- | --- | --- |
-| `SETUPS` | `{ 7: {"town": 5, "minions": 1, "secrets": 1}, 10: {"town": 7, "minions": 2, "...` | Case sizes: townsfolk (one carries the secret), minions, demon. | `game/workshop_bridge.gd`, `sim/content.gd`, `sim/lie_guilt.gd`, `sim/script_def.gd`, `sim/storyteller_deal.gd`, `sim/taking_stock.gd`, `tools/autoplay.gd`, `ui/main_roles.gd`, `ui/new_case_screen.gd`, `workshop/reason_attribution_scoring.gd` |
+| `SETUPS` | `{ 7: {"town": 5, "minions": 1, "secrets": 1}, 10: {"town": 7, "minions": 2, "...` | Case sizes: townsfolk (one carries the secret), minions, demon. | `game/workshop_bridge.gd`, `sim/content.gd`, `sim/lie_guilt.gd`, `sim/script_def.gd`, `sim/storyteller_deal.gd`, `sim/taking_stock.gd`, `tools/autoplay.gd`, `ui/main_roles.gd`, `ui/new_case_screen.gd`, `ui/script_select.gd`, `workshop/reason_attribution_scoring.gd` |
 | `SHADOW_SELF` | `true` | Rule & mechanic toggles | `sim/content.gd`, `sim/mind_cases.gd`, `sim/mind_dialogue.gd`, `sim/mind_meeting.gd`, `sim/mind_shadow.gd`, `sim/mind_vote.gd`, `sim/presentation_reply.gd`, `sim/world.gd` |
 | `INFO_BEFORE_KILL` | `true` |  | `sim/content.gd`, `sim/evil.gd`, `sim/world_night.gd` |
 | `DEFENCE_MOVES` | `true` |  | `game/game_meeting.gd`, `sim/content.gd` |
@@ -646,6 +646,14 @@ reads through another tuning constant. An unindexed value is not necessarily unu
 | `FULL_SCORE` | `1.0` | The score that earns the full push: about three good picks. Below it the push grows evenly from nothing. | `game/card_picks.gd` |
 | `MISS_SHARE` | `1.0` | How much of that a case with wrong picks loses, against what right ones would gain it (Michael, Dec 25: as much, but only as far as undoing what the case did; a blank answer is free). | `game/card_picks.gd` |
 | `RELEVANT_ODDS` | `1.5` | A pick counts only if it makes the case's claim at least this many times as likely. | `game/card_picks.gd` |
+
+## WhyLost
+
+| Constant | Value | Note | Used in |
+| --- | --- | --- | --- |
+| `STOOD_OUT` | `0.6` | "Why you lost", on the reveal (game/why_lost.gd; Michael, Dec 26). Someone stood out if the player's board gave them at least this chance of being the Demon, among those alive at the last meeting. | `game/why_lost.gd` |
+| `CARD_MIN` | `0.05` | A card is shown only if it moved that chance by at least this much. | `game/why_lost.gd` |
+| `CARDS_SHOWN` | `3` | The most cards shown. | `game/why_lost.gd` |
 
 ## TakingStock
 
