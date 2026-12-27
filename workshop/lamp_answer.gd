@@ -63,11 +63,7 @@ static func _out_on(view: Dictionary, role: String, night: int) -> bool:
 		"warden":
 			return night >= int(view.get("first_guard_night", 1))
 		"medium":
-			var timeline: Dictionary = view.get("timeline", {})
-			var hanged: Array = []
-			for day in timeline.get("executions", {}):
-				hanged.append_array(timeline.executions[day])
-			return timeline.get("deaths", {}).keys().any(func(p): return int(timeline.deaths[p]) <= night and p not in hanged)
+			return view.get("demon_kill_days", []).any(func(day): return int(day) < night)
 	return C.role_def(role).is_valid_gift_time({"day": night, "phase": "night"})
 
 

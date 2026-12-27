@@ -12,4 +12,4 @@
 
 **For Lantern:** the claimant link needs nothing from the judge, since the answer moves nobody.
 
-**Checked:** `test_lamp_answer` (21 checks, new, on the fast list), on Greta's and Dorian's real counts, and three suites on answers, tabs and layout. For golden, see the PR.
+**Checked:** `test_lamp_answer` (22 checks, new, on the fast list), on Greta's and Dorian's real counts, and three suites on answers, tabs and layout. For golden, see the PR.

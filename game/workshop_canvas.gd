@@ -100,6 +100,7 @@ static func view(g) -> Dictionary:
 		"script_minions": snapshot.rules.get("minions", []).duplicate(),
 		# And its gifts that walk at night, for a Lamplighter's answer (LampAnswer).
 		"script_walkers": snapshot.rules.get("town", []).filter(preload("res://workshop/lamp_answer.gd").walks),
+		"demon_kill_days": snapshot.public_events.filter(func(e): return str(e.kind) == "demon_death").map(func(e): return int(e.get("at", {}).get("day", -1))),
 		"first_guard_night": 0 if Assess.warden_guards_night0(snapshot) else 1,
 		# The player's Workshop reads the town's public claims (Michael, Dec 7).
 		"timeline": Assess.History.from_events(snapshot.public_events + snapshot.get("public_claim_events", []))}

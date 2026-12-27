@@ -41,6 +41,10 @@ func _run() -> void:
 	var later: Dictionary = Live.view(other)
 	check("unrequited:nisha" in keys.call(later, _count(later, 1)) and "unrequited" in keys.call(later, _count(later, 2)), "a claimant who had died by then isn't named: it could be someone else")
 
+	var martyred: Dictionary = view.duplicate(true)   # by hand: a Martyr's death, before the Demon has killed
+	martyred.demon_kill_days = []
+	check(not LampAnswer._out_on(martyred, "medium", 4), "someone else's death doesn't send a Medium out")
+
 	# The view below is changed by hand: a Sexton on the script, a Demon that strikes early, and one person claiming a gift and a Burden.
 	var tolled: Dictionary = view.duplicate(true)
 	tolled.script_walkers.append("sexton")
