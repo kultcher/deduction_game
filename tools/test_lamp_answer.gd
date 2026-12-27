@@ -35,6 +35,12 @@ func _run() -> void:
 	var later: Dictionary = Live.view(other)
 	check("unrequited:nisha" in keys.call(later, _count(later, 1)) and "unrequited" in keys.call(later, _count(later, 2)), "a claimant who had died by then isn't named: it could be someone else")
 
+	# The two views below are changed by hand: a Sexton on the script, and one person claiming a gift and a Burden.
+	var tolled: Dictionary = view.duplicate(true)
+	tolled.script_walkers.append("sexton")
+	check(LampAnswer.walks("sexton") and "sexton" in keys.call(tolled, first), "a Sexton is offered too, though they only walk the night they toll")
+	check(LampAnswer.check(first, {"out": ["warden:bart", "unrequited:bart"]}) == {"count": 1, "picked": 1, "unplaced": 0, "over": false}, "one person chosen for their gift and their Burden is one person out")
+
 	var model = CanvasModel.new(view)
 	var answer := {}
 	for key in ["warden:bart"]:

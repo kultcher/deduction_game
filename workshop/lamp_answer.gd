@@ -21,7 +21,7 @@ static func choices(view: Dictionary, card: Dictionary) -> Array:
 	var night: int = int(card.get("night", -1))
 	var out: Array = [_choice("evil", "demon")]
 	for role in view.get("script_minions", []):
-		if _walks(role):
+		if walks(role):
 			out.append(_choice("evil", role))
 	var claims: Dictionary = {}
 	for c in view.get("cards", []):
@@ -43,8 +43,10 @@ static func choices(view: Dictionary, card: Dictionary) -> Array:
 	return out
 
 
-static func _walks(role: String) -> bool:
-	return bool(C.ROLES.get(role, {}).get("night_walk", false))
+## A role that goes out at night: every night, or some (a Sexton walks the night it tolls; Codex on #1554).
+static func walks(role: String) -> bool:
+	var def = C.role_def(role)
+	return def != null and (def.night_walk or def.walks_some_nights)
 
 
 static func _choice(group: String, role: String, who: String = "") -> Dictionary:
@@ -63,7 +65,11 @@ static func text(view: Dictionary, key: String) -> String:
 ## many is allowed: it's how a player finds that the count is wrong.
 static func check(card: Dictionary, answer: Dictionary) -> Dictionary:
 	var count: int = int(card.get("data", {}).get("count", 0))
-	var picked: int = answer.get("out", []).size()
+	# Someone chosen twice (their gift, and their Burden) is one person out (Codex on #1554).
+	var people: Dictionary = {}
+	for key in answer.get("out", []):
+		people[key.get_slice(":", 1) if ":" in key else "role:" + key] = true
+	var picked: int = people.size()
 	return {"count": count, "picked": picked, "unplaced": maxi(0, count - picked), "over": picked > count}
 
 
@@ -77,8 +83,7 @@ static func toggled(view: Dictionary, card: Dictionary, answer: Dictionary, key:
 	if offered.has(key) and key not in answer.get("out", []):
 		out.append(key)
 	next["out"] = out
-	# Someone named twice (two gifts claimed, or a gift and a Burden) is one person out. More of them than were counted can't all have
-	# been, so then none are passed on: the clash is the player's to act on.
+	# More of them than were counted can't all have been out, so then none are passed on: the clash is the player's to act on.
 	var named: Array = []
 	for k in out:
 		if offered[k].who != "" and offered[k].who not in named:
