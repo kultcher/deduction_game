@@ -146,7 +146,7 @@ first reason that fits:
 
 | | Reason | When it fits |
 |---|---|---|
-| 1 | **You had the Demon** | The last locked guess, or a case put to the town, named the Demon. A case that was only filed doesn't count. |
+| 1 | **You had the Demon** | The last locked guess, or a case put to the town, named the Demon. A case that was only filed doesn't count. If a case was revised or taken back, only what still stands counts. |
 | 2 | **Nobody stood out** | Nobody had a 60% chance of being the Demon. |
 | 3 | **You missed it** | The Demon stood out. It shows up to three cards that pointed there. |
 | 4 | **The wrong evil** | Someone evil stood out, but not the Demon. |
@@ -157,12 +157,13 @@ first reason that fits:
 - **A card is shown only if it moved the chance by at least 5 points.**
 - **A win shows nothing.**
 
-**Over 44 lost bot games,** setting aside whether the player already knew, the board pointed to the Demon in 21, an innocent in 10, someone else evil in 6, and nobody in
-7. Real players will see a different split.
+**Over 50 lost bot games,** setting aside whether the player already knew, the board pointed to the Demon in 24, an innocent in 12, someone else evil in 7, and nobody in
+7. Something false explained 10 of the 12 innocents. Real players will see a different split.
 
 **Small calls** made on Michael's behalf are listed in #1533. The main ones:
 - a case saying "X is evil", put to the town, counts as having the Demon, unless the last locked guess was someone else;
-- lies count in readings, a Medium's messages and night sightings, but not a false alibi or a false claim to a gift;
+- any statement the game knows was false can be blamed: a reading, a sighting, "I was home", a claim to a gift or Burden, or a reading evil invents for the dead. A good
+  person's safety lie counts too. Opinions, hints and refusals don't;
 - a lie that happened to point at the Demon isn't shown as something the player missed;
 - a true reading of someone who registers wrong counts as bad luck.
 
