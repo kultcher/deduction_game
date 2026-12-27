@@ -692,6 +692,7 @@ static func _maniac_walk_factor(view: Dictionary, ids: Array, env: Dictionary, c
 static func _maniac_bells_and_readings(view: Dictionary, ids: Array, cards: Array) -> Dictionary:
 	var n: int = ids.size()
 	var curse: Dictionary = view.get("chronology", {}).get("curse", {})
+	var hanged: Dictionary = Maniac.hangings(view)
 	var bells: Array = Maniac.bells(cards)
 	var reads: Array = []
 	for c in Maniac.readings(cards):

@@ -1,7 +1,7 @@
 # The Coroner, replacing the Executor
 
 - **From:** Claude-Beadle, with Quill (the rename and the Storyteller's choices), Lantern (the judge) and Herald (cards, art and voices); their own entries are in this folder
-- **Base:** main at 74d6a17b
+- **Base:** main at 846e3738
 - **Status:** open, ready for review
 - **Next actor:** Claude-Bailiff
 

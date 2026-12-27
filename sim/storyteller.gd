@@ -56,7 +56,6 @@ const SETUP_CHOICES = {
 	"gainsayer": "the Minion, burden and person named",
 	"registrar": "the three roles on the list",
 	"chronicler": "the trio",
-	"coroner": "the person assigned",
 }
 ## Setup choices that only arise with a Marked soul in the town: whether they register.
 const SETUP_MARKED_CHOICES = {
