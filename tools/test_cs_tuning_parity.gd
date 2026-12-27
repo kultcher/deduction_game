@@ -34,6 +34,7 @@ func _init() -> void:
 		"walker_claim_home": float(Tuning.Workshop.WALKER_CLAIM_HOME),
 		"stay_home_walk": float(Tuning.Workshop.STAY_HOME_WALK),
 		"monitor_broken_walked_chance": float(Tuning.Roles.MONITOR_BROKEN_WALKED_CHANCE),
+		"own_face_excuse_max": float(Tuning.Workshop.OWN_FACE_EXCUSE_MAX),
 	}
 	_check(cs_tuning.size() == expected.size(),
 		"GetConfiguredTuning exposes all %d expected tuning keys (got %d)" % [expected.size(), cs_tuning.size()])

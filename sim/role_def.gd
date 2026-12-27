@@ -344,14 +344,14 @@ func run_day_gift(_w, _holder, _mind, _evil) -> void:
 
 ## Whether a claimant's one-shot gift has done all it will, so the Demon no longer values
 ## killing them for it (`Evil._public_threat`; Michael, Nov 20). First-night gifts are
-## handled there; the Chronicler and Executor override this.
+## handled there; the Chronicler and Coroner override this.
 func kill_claim_spent(_w, _n) -> bool:
 	return false
 
 
 ## The same, as the town can tell it from the public record alone on night `night`: only rules
 ## anyone knows, never the holder's private state (Codex on #1012). The judge's spared-suspicion
-## reading uses it (Evil.public_claim_value). The Chronicler overrides it; the Executor's spend
+## reading uses it (Evil.public_claim_value). The Chronicler overrides it; the Coroner's spend
 ## turns on its private assignment, so the town can't tell, and it stays false.
 func public_claim_spent(_night: int) -> bool:
 	return false
@@ -559,6 +559,16 @@ func honest_outing(_w, _n, _nd: int, _mind, _public: bool) -> String:
 ## Sexton: not the toll while the bell holds (DESIGN: they keep it to themself).
 func may_share_reading(_w, _n, _entry: Dictionary) -> bool:
 	return true
+
+
+## Whether someone who was told this reading of theirs in private may pass it on yet (Coroner: not whom it chose, while they live).
+func may_pass_on(_w, _entry: Dictionary) -> bool:
+	return true
+
+
+## Lines added once `n` has told the town this reading (Coroner: a reader who isn't on its list).
+func after_public_reading(_w, _n, _entry: Dictionary, _lines: Array, _facts: Array, _mind) -> void:
+	pass
 
 
 ## Lines and cards added when `n` comes out with this role before the town (Sexton: the toll).

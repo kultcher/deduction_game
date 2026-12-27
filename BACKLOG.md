@@ -37,6 +37,8 @@ record is `docs/archive/playtest_triage_2026-11-13.md`.
     3. What the player says at the meeting counts as their word
     4. What someone freed from the Revenant's curse says when told they were turned
     5. People say what they think about who holds the burden
+  - [What the player sees](#what-the-player-sees)
+    1. A challenge lying loose says so
 - [3. Medium features (several days; touch a few systems)](#3-medium-features-several-days-touch-a-few-systems)
   1. The Coroner, replacing the Executor *
 - [4. Major structural work (a week or more; design first)](#4-major-structural-work-a-week-or-more-design-first)
@@ -107,7 +109,9 @@ Each item goes to Michael through Seneschal before it's built, since some still 
    - **Only the actual score for now,** with no "possible score" (Michael, Dec 24).
    - **The numbers are placeholders until progression** (Michael, Dec 26): "for now just make up the numbers, we'll rework them once we actually get
      into progression."
-   - **Not built yet:** "why you lost", a guess at the Burden, credit for a good case, clemency, catching a lie, reading the poison, exposing a bluff,
+   - **"Why you lost"** (Michael approved the plan, values and wording, Dec 26): the reasoning is built (Quill, `game/why_lost.gd`). Showing it on the score
+     sheet and keeping it in Past Cases is Herald's, next.
+   - **Not built yet:** a guess at the Burden, credit for a good case, clemency, catching a lie, reading the poison, exposing a bluff,
      turning the town, and naming the kinds of evil in play. The difficulty multiplier is a number, so it waits for progression.
    - **The screen and its wording are approved** (Michael, Dec 24; #1427). Missed bonuses aren't listed, and "Days to spare" is dropped.
    - **What it scores:** identification credit (separating evil alignment, the exact Minion gift and a useful execution), the
@@ -215,6 +219,12 @@ Nothing open. The last item, Log hiding and unhiding a card, was built Dec 24 (H
   Burden" (built, #1382), since that settles how easily a listener's view of the holder
   can be read. **No longer blocked** (Dec 24), but the hold on new work still applies. Owners:
   **Beadle** (when they say it), with **Herald** (wording). `[decided: direction]`
+
+### What the player sees
+
+- **A challenge lying loose says so** (Michael accepted, Dec 27; from playtest 54667, #1538). A Challenge card in the
+  Workshop with no strings does nothing, which is easy to miss. The card would carry a small note saying so. The wording is Michael's:
+  Herald offers a draft. Owner **Herald**. `[open]`
 
 ## 3. Medium features (several days; touch a few systems)
 

@@ -849,7 +849,7 @@ static func dead_invention(w, n, told: Callable = Callable()) -> Dictionary:
 			night = invention_night(dd, talked, role)
 			if known != "":
 				# Never one it knows was told: the latest night before that it hasn't heard of.
-				if not C.has_readings(role) or role in ["gravedigger", "executor"] or w.standing_claims().any(func(pc): return str(pc.get("role", "")) == role):
+				if not C.has_readings(role) or role in ["gravedigger", "coroner"] or w.standing_claims().any(func(pc): return str(pc.get("role", "")) == role):
 					continue
 				# Nor in a gift one of its own claims or means to, which the dead's word would give the lie to (Bailiff on #1425).
 				if w.npcs.any(func(x): return x.is_evil() and role in [str(x.claimed_role), str(plan.get("bluffs", {}).get(x.id, ""))]):
@@ -918,9 +918,9 @@ static func fitting_dead_gifts(w, n) -> Array:
 		# Nor one someone good has told evil in private that they hold, as far as the team has passed it on (Michael, Dec 24).
 		if not known_claimants(w, n, r).is_empty():
 			continue
-		# A reading about a hanging or a death (the Gravedigger's, the Executor's) is made from the
+		# A reading about a hanging or a death (the Gravedigger's, the Coroner's) is made from the
 		# deaths known now, which may postdate the talk with the dead: left out (Codex on #1209).
-		if r in ["gravedigger", "executor"]:
+		if r in ["gravedigger", "coroner"]:
 			continue
 		out.append(r)
 	return out
@@ -1462,7 +1462,8 @@ static func public_hostility(w, n) -> float:
 static func said_side(w, n, target: String) -> String:
 	return str(w.meeting.get("evil_side", {}).get(n.id, {}).get(target, "")) if n.is_evil() else ""
 
-static func note_said(w, n, target: String, side: String) -> void:
+## `vote`: "yes" when it said aloud that it would vote to hang them, kept until it says anything else of them.
+static func note_said(w, n, target: String, side: String, vote: String = "") -> void:
 	if not n.is_evil() or side == "" or target in ["", n.id] or not w.meeting.has("nominated"):
 		return
 	if not w.meeting.has("evil_side"):
@@ -1470,6 +1471,14 @@ static func note_said(w, n, target: String, side: String) -> void:
 	if not w.meeting["evil_side"].has(n.id):
 		w.meeting["evil_side"][n.id] = {}
 	w.meeting["evil_side"][n.id][target] = side
+	if vote == "yes":
+		w.meeting.get_or_add("evil_vote", {})[n.id + "|" + target] = vote
+	elif w.meeting.has("evil_vote"):
+		w.meeting["evil_vote"].erase(n.id + "|" + target)
+
+## Whether the last thing evil soul `n` said of `target` at this meeting was that it would vote to hang them.
+static func said_yes(w, n, target: String) -> bool:
+	return n.is_evil() and str(w.meeting.get("evil_vote", {}).get(n.id + "|" + target, "")) == "yes"
 
 ## Its Demon is on the block, and no Scion would take its place: saving it outranks what was said.
 static func demon_needs_rescue(w) -> bool:
@@ -1833,7 +1842,7 @@ static func kill_claim_value(w, n) -> float:
 ## What a public claim of `role` is worth to the Demon's kill on night `night`, as the town can
 ## tell from the public record alone, for the judge's spared-suspicion reading (Connections.spared;
 ## Michael, Dec 13). The same list as kill_claim_value, but never the holder's private state (an
-## Executor's assignment) or evil's own beliefs (the Sexton's bell): two equal public accounts get
+## Coroner's assignment) or evil's own beliefs (the Sexton's bell): two equal public accounts get
 ## equal worth (Codex on #1012). A function of the role and the night only, so a past night's worth
 ## never changes later (Codex on #1012).
 static func public_claim_value(role: String, night: int) -> float:

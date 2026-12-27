@@ -555,7 +555,18 @@ static func _partial_vote_gap(g, n, conclusion: Dictionary, targets: Array, voic
 	var dv: Dictionary = _hang_vote(g, n, conclusion, targets)
 	if dv.is_empty() or bool(dv.get("yes", false)) or dv.get("margin") == null:
 		return null
+	if _evil_means_otherwise(g, n, conclusion, targets, false):
+		return null
 	return float(dv.margin)
+
+## Whether evil, speaking through its good self `n`, means to vote other than that good self would (`good_yes`) on the
+## case's subject. It then doesn't say how it will vote: it gives the plain answer (Michael, Dec 27; playtest 70821).
+static func _evil_means_otherwise(g, n, conclusion: Dictionary, targets: Array, good_yes: bool) -> bool:
+	var host = g.w.by_id.get(n.id) if n.is_shadow else null
+	if host == null or not host.is_evil():
+		return false
+	var subject: String = str(targets[0]) if targets.size() == 1 else str(conclusion.get("a", conclusion.get("target", "")))
+	return preload("res://sim/mind_vote.gd").evil_means_to_hang(g.w, host, subject, good_yes) != good_yes
 
 ## The listener's vote to hang the one person a case accuses, as a dry run (MindVote.dry_vote), or {}
 ## when the case isn't an accusation of one living person other than them.
@@ -592,13 +603,13 @@ static func _vote_beside_answer(g, n, conclusion: Dictionary, targets: Array, vo
 		return ""
 	var yes: bool = bool(dv.get("yes", false))
 	if voiced_stance == "reject":
-		return "would_hang" if hang_before and yes else ""
+		return "would_hang" if hang_before and yes and not _evil_means_otherwise(g, n, conclusion, targets, true) else ""
 	if yes or dv.get("margin") == null:
 		return ""
 	var margin: float = float(dv.margin)
 	for k in VOTE_COSTS_NOT_EVIDENCE:
 		margin -= float(dv.get("parts", {}).get(k, 0.0))
-	return "no_hang" if margin < 0.0 else ""
+	return "no_hang" if margin < 0.0 and not _evil_means_otherwise(g, n, conclusion, targets, false) else ""
 
 ## The cards a listener weighed and believed: what they attended to, less the reports their
 ## own knowledge rejected (as the jury drops them; Codex P2 on #215).

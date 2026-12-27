@@ -21,8 +21,9 @@ Start with [general_rules.md](general_rules.md), which every role builds on.
 | [Augur](augur.md) | Michael's comments are in (Dec 23); the judge checked by Lantern, evil's side unchecked |
 | [Confessor](confessor.md) | Read by Michael, both open questions settled (Dec 25); checked by Lantern and Beadle |
 | [Registrar](registrar.md) | Michael's comments are in (Dec 26); unchecked by the leads |
+| [Coroner](coroner.md) | Built (Dec 26), replacing the Executor. Experimental, and on no default script |
 | [Clerk](clerk.md) | Michael's comments are in (Dec 26); unchecked by the leads |
-| [Coroner](coroner.md) | Designed with Michael (Dec 25), replacing the Executor. Cleared to build, not built yet |
+| [Archivist](archivist.md) | Michael's comments are in (Dec 27); unchecked by the leads |
 
 The rest follow one at a time, each after Michael has commented on the last. The Storyteller's
 choices for every role are in [storyteller.md](../design/storyteller.md).

@@ -42,6 +42,9 @@ static func restore(board, before: Dictionary, after: Dictionary) -> void:
 				tied.from = stands.get(link.from, link.from)
 				_tie(board, tied)
 	for link in bridges:
+		# A contradiction's stand-in goes once the original is back: one dispute, one string (stand-in review of #1538).
+		if link.kind == "contradicts" and board.links.any(func(e): return e.kind == "contradicts" and e.dispute == link.dispute):
+			continue
 		if board.nodes.has(link.from) and not board._reaches(link.from, link.to):
 			_tie(board, link.duplicate(true))   # what it stood in for couldn't come back
 	_mend(board, back, before)

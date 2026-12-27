@@ -1,5 +1,5 @@
 ## Gifts of official business (hint package 'official'): Surveyor, Clerk, Archivist, Chronicler, Magistrate, Registrar; plus the Seer's pair reading, which the Clerk/Archivist suite shares.
-## Merged from: test_chunk2_world_mask_roles, test_chunk3_executor_registrar, test_workshop_clerk_archivist_seer, test_workshop_surveyor_answers.
+## Merged from: test_chunk2_world_mask_roles, test_chunk3_coroner_registrar, test_workshop_clerk_archivist_seer, test_workshop_surveyor_answers.
 extends SceneTree
 const LiveWorkshopFields = preload("res://ui/live_workshop_fields.gd")
 
@@ -36,7 +36,7 @@ func _init() -> void:
 func _main() -> void:
 	_run_chunk2_world_mask_roles()
 	_run_workshop_surveyor_answer()
-	_run_chunk3_executor_registra()
+	_run_chunk3_coroner_registra()
 	await _run_workshop_clerk_archivist()
 	print("Roles: official business: %d checks, %d failures" % [checks, fails])
 	quit(1 if fails > 0 else 0)
@@ -110,9 +110,9 @@ func _run_workshop_surveyor_answer() -> void:
 	check(not Graph.compile_case(view, value).graph_errors.is_empty(), "supporting lines cannot silently overwrite different block answers")
 
 
-# ---------------------------------------------------------------- from test_chunk3_executor_registrar
+# ---------------------------------------------------------------- from test_chunk3_coroner_registrar
 
-func _run_chunk3_executor_registra() -> void:
+func _run_chunk3_coroner_registra() -> void:
 	_test_registrar_sim()
 	_test_registrar_workshop_and_parity()
 
@@ -433,7 +433,7 @@ func _test_magistrate_sim_and_workshop() -> void:
 		"Magistrate same=false + Demon kill on nominator gives strong evil support on nominee (LR=%.2f, post=%.3f)" % [ev_m.lr, ev_m.posterior])
 
 
-# ---- test_chunk3_executor_registrar
+# ---- test_chunk3_coroner_registrar
 
 
 func _test_registrar_sim() -> void:
