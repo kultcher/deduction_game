@@ -21,6 +21,7 @@ const Picks = preload("res://game/card_picks.gd")
 const ProfileJudge = preload("res://game/profile_judge.gd")
 const Live = preload("res://game/workshop_canvas.gd")
 const Evidence = preload("res://workshop/live_evidence.gd")
+const Social = preload("res://sim/social.gd")
 const Solver = preload("res://workshop/solver.gd")
 
 ## Where people live and work, and who was where by day: never enough to single anyone out, and there are dozens.
@@ -82,9 +83,10 @@ static func _weigh(job: Dictionary) -> void:
 		return
 	job["who"] = _leader(job.odds)
 	job["untrue"] = {}
-	for c in job.view.cards:
-		if c.id in job.board.cards and falsehood(g.w, c) != "":
-			job.untrue[c.id] = falsehood(g.w, c)
+	for c in g.board + g.profile_receipts:
+		var id: String = Evidence.normalize_card(c).id
+		if id in job.board.cards and falsehood(g.w, c) != "":
+			job.untrue[id] = falsehood(g.w, c)
 	if job.odds[job.who] < Tuning.WhyLost.STOOD_OUT:
 		_finish(job, "unclear")
 	elif job.who == str(g.w.demon_id):
@@ -189,33 +191,64 @@ static func knew(g) -> bool:
 		return str(claim.get("type", "")) in ["evil", "demon"] and str(claim.get("a", "")) == demon)
 
 
-## "lie", "broken" or "": whether what this card says was made up, or came from a gift that wasn't working. Readings, a Medium's
-## included, and night sightings. A true reading of someone who registers wrong is neither.
+## "lie", "broken" or "": whether what a board card says was made up, came from a gift that wasn't working, or neither. Checked against what the
+## game holds as true, for every kind of statement that can be false (Codex and Bailiff on #1533):
+##   readings      the reader's own record. One they never had is a lie, whoever put it in their mouth: evil's inventions for the dead, at
+##                 the meeting or in talk, and its answers to someone else's (Evil.dead_invention, RelayContest). Taking a claim back
+##                 changes nothing: the reading was true or it wasn't.
+##   messages      a Medium's own record, and what the message passes on. A lying Medium can still pass on something true.
+##   sightings     at night, by whom they say they saw; a stolen face they really saw isn't a lie
+##   homes         "I was home" and "I was out", by where they were; "they stayed in", by whether they watched
+##   own faces     by whether they saw it
+##   gifts         a claim to one they don't hold, a good soul's safety lie included
+##   Burdens       a claim to one they don't hold
+## Not counted: opinions, hints and refusals, which state nothing; where people were by day; and a true reading of someone who registers wrong.
 static func falsehood(w, card: Dictionary) -> String:
-	if card.has("relay_source"):
-		var medium = w.by_id.get(str(card.relay_source))
-		var told: Dictionary = _entry(medium, "medium", card.id) if medium != null else {}
-		var item: Dictionary = told.get("data", {}).get("item", {})
-		var original: Dictionary = item.get("entry", {})
-		if (told.get("fake", false) and item.get("lie", true)) or original.get("fake", false):
-			return "lie"   # a lying Medium can still pass on something true
-		return "" if told.get("fake", false) or (told.get("true", true) and original.get("true", true)) else "broken"
-	if card.kind == "report":
-		var teller = w.by_id.get(str(card.source))
-		var e: Dictionary = _entry(teller, str(card.get("role", "")), card.id) if teller != null else {}
-		return "lie" if e.get("fake", false) else "" if e.get("true", true) else "broken"
-	var n = w.by_id.get(str(card.source))
-	# Owning to an outing ("I was out on Chapel Hill") is on a sighting's card too, but it isn't one.
-	if card.kind != "sighting" or n == null or str(card.subject) == str(card.source) or str(card.get("role", "")) != "" or card.get("testimony_only", false) or str(card.get("observed_at", {}).get("phase", "")) != "night":
-		return ""
-	var saw: bool = n.beliefs.any(func(b): return str(b.get("kind", "")) == "saw" and not b.get("fake", false) and int(b.get("phase", -1)) == C.NIGHT \
-		and int(b.get("day", -1)) == int(card.observed_at.day) and str(b.get("who", "")) == str(card.subject) and str(b.get("block", "")) == str(card.block))
-	return "" if saw else "lie"
+	var n = w.by_id.get(str(card.get("source", "")))
+	var night: int = int(card.get("day", -1)) if int(card.get("phase", -1)) == C.NIGHT else -1
+	var who: Array = card.get("subject", []) if card.get("subject", []) is Array else [card.subject]
+	match str(card.get("kind", "")):
+		"info":
+			return _reading(w, n, card)
+		"sighting":
+			if night < 0 or who.is_empty() or str(card.get("source", "")) == "player" or (n != null and who[0] == n.id):
+				return ""
+			# Passed on unnamed: by whether anyone saw it.
+			return "" if ([n] if n != null else w.npcs).any(func(x): return _holds(x, "saw", night, str(who[0]), str(card.get("block", "")))) else "lie"
+		"alibi":
+			if n == null or night < 0 or who.is_empty():
+				return ""
+			if card.get("witness", false):
+				return "" if _holds(n, "stayed_in", night, str(who[0])) else "lie"
+			var was: String = str(n.history.get(w.time_key(night, C.NIGHT), ""))
+			return "lie" if who[0] == n.id and was != "" and was.begins_with("home:") != bool(card.get("home", false)) else ""
+		"own_face":
+			return "" if n == null or night < 0 or _holds(n, "own_face", night, n.id) else "lie"
+		"claim":
+			return "lie" if n != null and who == [n.id] and str(card.get("role", "")) not in [str(n.role), Picks._dealt_role(w, n)] else ""
+		"secret":
+			var owner = w.by_id.get(str(card.get("owner", "")))
+			return "lie" if owner != null and card.get("burden", false) and str(card.get("mod", card.get("secret_kind", ""))) != str(owner.secret_mod) else ""
+	return ""
 
 
-static func _entry(n, role: String, id: String) -> Dictionary:
-	var Bridge = preload("res://game/workshop_bridge.gd")
-	for e in n.info_log:
-		if str(e.get("role", "")) == role and Evidence.normalize_card(Bridge._reading(n.id, e)).id == id:
-			return e
-	return {}
+static func _holds(n, kind: String, night: int, who: String, block: String = "") -> bool:
+	return n.beliefs.any(func(b): return str(b.get("kind", "")) == kind and not b.get("fake", false) and int(b.get("day", -1)) == night and str(b.get("who", "")) == who \
+		and (kind != "saw" or (int(b.get("phase", -1)) == C.NIGHT and str(b.get("block", "")) == block)))
+
+
+static func _reading(w, n, card: Dictionary) -> String:
+	var same := func(e: Dictionary) -> bool:
+		return str(e.get("role", "")) == str(card.get("role", "")) and int(e.get("day", -1)) == int(card.get("day", -1)) and Social.reading_data_key(e.get("data", {})) == Social.reading_data_key(card.get("data", {}))
+	# Passed on unnamed: whoever's it was.
+	var found: Array = []
+	for x in ([n] if n != null else w.npcs):
+		found.append_array(x.info_log.filter(same))
+	if found.is_empty():
+		return "lie"
+	var e: Dictionary = found[0]
+	var item: Dictionary = e.get("data", {}).get("item", {})
+	var original: Dictionary = item.get("entry", {})
+	if (e.get("fake", false) and item.get("lie", true)) or original.get("fake", false):
+		return "lie"
+	return "" if e.get("fake", false) or (e.get("true", true) and original.get("true", true)) else "broken"

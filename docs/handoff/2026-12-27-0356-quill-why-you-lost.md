@@ -23,29 +23,29 @@ answer is the same.
 - "X is evil", put to the town, counts as having the Demon, unless the last locked guess was someone else. "X is suspicious" doesn't, nor a case shown only in private or taken back.
 - Only the version of a case that still stands counts: a revision put to the town replaces it, and taking it back takes back every version (Codex).
 - A guess naming only a Demon the town hanged before a Scion rose doesn't count.
-- Lies count in readings, a Medium's messages and night sightings. A false alibi or a false claim to a gift isn't blamed.
+- Anything stated counts as false if the game knows it was: readings (one the reader never had is a lie, whoever put it in their mouth), a Medium's messages, night sightings, "I was home" and "they stayed in", seeing one's own face, and claims to a gift or a Burden. A good soul's lie counts too. Opinions, hints and refusals state nothing, and where people were by day isn't checked.
 - A lie that happened to point at the Demon isn't shown as something they missed.
 - A true reading of someone who registers wrong isn't a lie or a broken gift, so it counts as luck.
 - When the Demon stood out but no one card moved it by 5 points, the line stops at "Your board pointed to Merritt, the Demon."
 
-**Measured:** 44 lost bot games (36 with seven people, seeds 2001 to 2100; 8 with ten, a small sample). Every one got an answer.
+**Measured:** 50 lost bot games (36 with seven people, seeds 2001 to 2100; 14 with ten, from 1001 to 1017 and 3001 to 3024). Every one got an answer.
 
 | What the board pointed to, setting aside whether the player already knew | 7 people | 10 people |
 |---|---|---|
-| The Demon | 17 | 4 |
-| An innocent, because of a lie | 5 | 1 |
-| An innocent, because of a broken gift | 2 | 0 |
-| An innocent, by bad luck | 2 | 0 |
-| Someone evil, but not the Demon | 4 | 2 |
+| The Demon | 17 | 7 |
+| An innocent, because of a lie | 6 | 1 |
+| An innocent, because of a broken gift | 2 | 1 |
+| An innocent, by bad luck | 1 | 1 |
+| Someone evil, but not the Demon | 4 | 3 |
 | Nobody | 6 | 1 |
 
-- The bot's final guess named the Demon in 28 of the 44, more often than a person might, so this isn't the split players will see.
-- **This corrects the plan.** It said lies explained only about half the games where the board pointed the wrong way. Weighed properly, and with made-up sightings counted, a false card explains 8 of the 10 where an innocent stood out.
+- The bot's final guess named the Demon in 33 of the 50, more often than a person might, so this isn't the split players will see.
+- **This corrects the plan.** It said lies explained only about half the games where the board pointed the wrong way. Weighed properly, and with made-up sightings counted, a false card explains 10 of the 12 where an innocent stood out.
 - Time in this container, with other games running: with seven people typically 1.4 s, at most 17 s; with ten typically 10 s, at most 47 s. No step took more than about 2 s.
-- The games were played before main's safety lies (#1512) merged, which are off by default. The ten where an innocent stood out were played again on the final code, with the same answers.
+- The games were played before main's safety lies (#1512) merged, which are off by default. The twelve where an innocent stood out were played again on the final code. One changed: 2042 had said luck, and it was a reading evil invented for the dead (Codex's finding).
 
-**From review (Codex):** when nobody stood out, the list of what was never found is now only what no card of the player's says. The case summary's own list, which it used, also holds what they'd already been told.
+**From review (Codex, Bailiff):** a reading its reader never had used to pass as true; every kind of card was then checked against what the game holds as true. Over 33 more bot games (28 of seven people, 5 of ten), no honest reading was called false, and the only lies found among good people's cards were five "I was home" claims, each by someone whose role or Burden takes them out at night. When nobody stood out, the list of what was never found is now only what no card of the player's says. The case summary's own list, which it used, also holds what they'd already been told.
 
-**Checked:** `test_why_lost` (39 checks; about 30 s, so it's not on the fast list). Card-pick, score and tuning suites pass. Golden is identical to `baseline_f261ae6`.
+**Checked:** `test_why_lost` (50 checks; about 30 s, so it's not on the fast list). Card-pick, score and tuning suites pass. Golden is identical to `baseline_f261ae6`.
 
 **Not checked:** a real lost playtest. The logs of 38229, 58715 and 73956 aren't in the repo, and their builds are older than this judge. The first few real losses should be read against what it says.

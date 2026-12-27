@@ -8,8 +8,8 @@ const WhyLost = preload("res://game/why_lost.gd")
 const CaseMetrics = preload("res://game/case_metrics.gd")
 const DailyGuess = preload("res://ui/daily_guess.gd")
 const Live = preload("res://game/workshop_canvas.gd")
-const Bridge = preload("res://game/workshop_bridge.gd")
 const Evidence = preload("res://workshop/live_evidence.gd")
+const Bridge = preload("res://game/workshop_bridge.gd")
 const Tuning = preload("res://sim/tuning.gd")
 
 var checks := 0
@@ -58,7 +58,7 @@ func _reasons() -> void:
 	check(late.reason == "missed" and late.who == "dorian" and late.chance >= Tuning.WhyLost.STOOD_OUT, "by Day 3 the board pointed to the Demon (%.2f)" % late.chance)
 	check(late.line == "Your board pointed to %s, the Demon. These cards told the most:" % g.w.by_id.dorian.name and late.caveat != "", "and says so, as an estimate")
 	var shown: Array = Live.view(g).cards.filter(func(c): return late.cards.any(func(x): return x.id == c.id))
-	check(late.cards.size() >= 1 and late.cards.size() <= Tuning.WhyLost.CARDS_SHOWN and shown.size() == late.cards.size() and shown.all(func(c): return WhyLost.falsehood(g.w, c) == ""),
+	check(late.cards.size() >= 1 and late.cards.size() <= Tuning.WhyLost.CARDS_SHOWN and shown.size() == late.cards.size() and g.board.all(func(b): return WhyLost.falsehood(g.w, b) == "" or not late.cards.any(func(x): return x.id == Evidence.normalize_card(b).id)),
 		"with up to three cards from the board, none of them a lie")
 	check(JSON.parse_string(JSON.stringify(late)).line == late.line, "the answer can be saved with the case")
 	check(str(g.w.state_digest()) == before and g.w.dlog.entries.size() == events, "working it out changes nothing in the town")
@@ -112,31 +112,58 @@ func _knew() -> void:
 	g.w.demon_id = "agnes"
 	check(not WhyLost.knew(g), "not for the Demon a Scion replaced")
 
+## Every kind of statement that can be false, against what the game holds as true (Codex and Bailiff on #1533).
 func _false_cards() -> void:
 	var g = _town("day3")
 	var w = g.w
-	var cards: Array = Live.view(g).cards
-	var lies: Array = cards.filter(func(c): return WhyLost.falsehood(w, c) != "")
-	check(lies.size() >= 3 and lies.all(func(c): return w.by_id[c.source].is_evil() and WhyLost.falsehood(w, c) == "lie"), "evil's made-up readings are lies, and nobody good's are (%d)" % lies.size())
-	var seen: Array = cards.filter(func(c): return c.kind == "sighting" and w.by_id.has(str(c.source)))
+	var told: Array = g.board.filter(func(c): return w.by_id.has(str(c.get("source", ""))))
+	var by := func(kind: String, who: String) -> Dictionary: return told.filter(func(c): return c.kind == kind and c.source == who)[0].duplicate(true)
+	var readings: Array = told.filter(func(c): return c.kind == "info")
+	check(readings.filter(func(c): return w.by_id[c.source].is_evil()).size() >= 3 and readings.all(func(c): return (WhyLost.falsehood(w, c) == "lie") == w.by_id[c.source].is_evil()), "evil's made-up readings are lies, and nobody good's are")
+	var seen: Array = told.filter(func(c): return c.kind == "sighting" and int(c.get("phase", -1)) == 3)
 	check(seen.size() >= 4 and seen.all(func(c): return WhyLost.falsehood(w, c) == ""), "true sightings aren't, a stolen face included: Odette really saw Jory's (%d)" % seen.size())
-	var arch: Dictionary = cards.filter(func(c): return c.kind == "report" and c.source == "kiran")[0]
 	w.by_id.kiran.info_log[0]["true"] = false   # injected: as poison leaves it
-	check(WhyLost.falsehood(w, arch) == "broken", "an honest soul's false reading is a broken gift, not a lie")
-	var made_up: Dictionary = seen.filter(func(c): return c.source == "nisha")[0].duplicate(true)
-	made_up.block = "hill"   # injected: a sighting she never had
-	check(WhyLost.falsehood(w, made_up) == "lie", "a made-up sighting is a lie")
-	var own: Dictionary = seen.filter(func(c): return c.source == "odette")[0].duplicate(true)
-	own.subject = "odette"   # injected: a Confessor owning to her own walk, which is on the same kind of card
-	check(WhyLost.falsehood(w, own) == "", "someone owning to an outing isn't making up a sighting")
-	# Injected: a Medium's message, since this town had no Medium. The card is reduced to what's read of it.
+	check(WhyLost.falsehood(w, by.call("info", "kiran")) == "broken", "an honest soul's false reading is a broken gift, not a lie")
+
+	# What follows is injected: a real card of this town's, changed to one the game could have made.
+	var late: Dictionary = by.call("info", "lian")
+	late.source = "jory"
+	late.via = "agnes"
+	check(WhyLost.falsehood(w, late) == "lie", "a reading the dead never had is a lie, as evil invents them (Evil.dead_invention)")
+	late.merge({"source": "rumour", "anonymous": true}, true)
+	check(WhyLost.falsehood(w, late) == "", "passed on unnamed, a reading someone did have is as true as theirs")
+	late.data = {"pair": ["edda", "kiran"], "secret": "marked"}
+	check(WhyLost.falsehood(w, late) == "lie", "and one nobody had is a lie")
+	var spied: Dictionary = seen.filter(func(c): return c.source == "nisha")[0].duplicate(true)
+	spied.block = "hill"
+	check(WhyLost.falsehood(w, spied) == "lie", "a made-up sighting is a lie")
+	var own: Dictionary = spied.duplicate(true)
+	own.subject = ["nisha"]
+	check(WhyLost.falsehood(w, own) == "", "owning to an outing isn't a sighting")
+
+	var home := {"kind": "alibi", "source": "odette", "subject": ["odette"], "home": true, "day": 1, "phase": 3, "block": w.by_id.odette.home_block}
+	check(WhyLost.falsehood(w, home) == "lie", "'I was home', from a Confessor who walked that night, is a lie")
+	home.home = false
+	check(WhyLost.falsehood(w, home) == "", "'I was out' isn't")
+	var vouch := {"kind": "alibi", "source": "lian", "subject": ["dorian"], "home": true, "witness": true, "day": 1, "phase": 3, "block": "market"}
+	check(WhyLost.falsehood(w, vouch) == "lie", "'they stayed in', from someone who never watched them, is a lie")
+	w.by_id.lian.beliefs.append({"kind": "stayed_in", "who": "dorian", "block": "market", "day": 1, "phase": 3, "how": "window"})
+	check(WhyLost.falsehood(w, vouch) == "", "and from someone who did, isn't")
+	var face := {"kind": "own_face", "source": "kiran", "subject": ["kiran"], "day": 1, "phase": 3, "block": "square"}
+	check(WhyLost.falsehood(w, face) == "lie", "nor did Kiran meet their own face")
+	check(WhyLost.falsehood(w, by.call("claim", "dorian")) == "lie" and WhyLost.falsehood(w, by.call("claim", "kiran")) == "", "a claim to a gift they don't hold is a lie")
+	var burden := {"kind": "secret", "source": "kiran", "owner": "kiran", "subject": ["kiran"], "burden": true, "mod": "marked"}
+	check(WhyLost.falsehood(w, burden) == "lie", "and to a Burden they don't hold")
+	burden.merge({"owner": "isolde", "source": "isolde", "mod": "delusional"}, true)
+	check(WhyLost.falsehood(w, burden) == "", "not to one they do")
+
+	# A Medium's message, since this town had no Medium.
 	var said := {"role": "medium", "day": 2, "phase": 3, "data": {"item": {"type": "sighting", "who": "lian", "block": "hill", "night": 1, "lie": true}}, "fake": true, "text": "a message"}
 	w.by_id.agnes.info_log.append(said)
-	var relay := {"id": Evidence.normalize_card(Bridge._reading("agnes", said)).id, "kind": "sighting", "source": "isolde", "relay_source": "agnes"}
-	check(WhyLost.falsehood(w, relay) == "lie", "a false message is its Medium's lie")
+	check(WhyLost.falsehood(w, Bridge._reading("agnes", said)) == "lie", "a false message is its Medium's lie")
 	said.data.item.lie = false
-	relay.id = Evidence.normalize_card(Bridge._reading("agnes", said)).id
-	check(WhyLost.falsehood(w, relay) == "", "and a true one from a lying Medium isn't")
+	check(WhyLost.falsehood(w, Bridge._reading("agnes", said)) == "", "and a true one from a lying Medium isn't")
+
 
 ## "Nothing singled anyone out" lists what the player never had, not what they did (Codex on #1533). As if Agnes and Jory had been the Demon.
 func _never_heard() -> void:
