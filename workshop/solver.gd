@@ -300,7 +300,26 @@ static func universe(view: Dictionary) -> Array:
 	return universes[_universe_key(view)] if universes.has(_universe_key(view)) else _build_universe(view)
 
 static func _universe_key(view: Dictionary) -> String:
-	return str([person_ids(view), view.evil_count, view.get("chronology", {}), view.get("world_options", {})])
+	return str([person_ids(view), view.evil_count, view.get("chronology", {}), view.get("world_options", {}), not_demon(view)])
+
+## Who can't be the Demon, because they're dead and the case goes on (Michael, Dec 27: "teach the town that the demon must be
+## alive"; docs/roles/general_rules.md; playtest 54667). A town's Demon is whoever holds it now, so this is true with a Scion on the
+## script too: whoever took over is alive, and the one hanged may still have been it then. Only a live case's views carry
+## "demon_lives", and not once good has won.
+static func not_demon(view: Dictionary) -> Array:
+	if not view.get("world_options", {}).get("demon_lives", false):
+		return []
+	var died: Dictionary = view.get("timeline", {}).get("death_ticks", {})
+	return person_ids(view).filter(func(p): return died.has(p))
+
+## `view` as it was dealt: anyone may be the Demon, dead or not (Connections.begin's starting chances).
+static func as_dealt(view: Dictionary) -> Dictionary:
+	if not_demon(view).is_empty():
+		return view
+	var out: Dictionary = view.duplicate(false)
+	out["world_options"] = view.world_options.duplicate()
+	out.world_options.erase("demon_lives")
+	return out
 
 static func _build_universe(view: Dictionary) -> Array:
 	var ids: Array = person_ids(view)
@@ -323,6 +342,16 @@ static func _build_universe(view: Dictionary) -> Array:
 				for marked in range(ids.size()):
 					if not evil & (1 << marked):
 						all_worlds.append_array(TimeModel.expand(view, {"evil": evil, "marked": marked}))
+	var dead: Array = not_demon(view).map(func(p): return ids.find(p))
+	if not dead.is_empty() and not all_worlds.is_empty() and all_worlds[0].has("demon"):
+		var left: Array = []
+		for world in all_worlds:
+			if int(world.demon) in dead:
+				continue
+			var kept: Dictionary = world.duplicate()  # Domain's own towns are cached, and numbered by their place
+			kept["__i"] = left.size()
+			left.append(kept)
+		all_worlds = left
 	universes[key] = all_worlds
 	return all_worlds
 
