@@ -24,8 +24,8 @@ The Coroner as designed with Michael on Dec 25 and 26 ([docs/roles/coroner.md](.
 |---|---|---|
 | `CORONER_BROKEN_WRONG` | 0.75 | how often a broken Coroner's list is wrong |
 | `CORONER_BROKEN_SIDE` | 0.5 | how often a wrong list has the dead person's side wrong as well |
-| `LISTED_GIFT_BLUFF_ODDS` | 0.33 | how much less likely a claimant is thought evil when their gift is on the list |
-| `VOUCHED_LIST_ODDS` | 0.33 | how much less likely the Coroner is thought evil when a good friend backs it up |
+| `LISTED_GIFT_BLUFF_ODDS` | 0.33 | evil is thought a third as likely to claim a gift that's on the list |
+| `VOUCHED_LIST_ODDS` | 0.33 | the Coroner is thought a third as likely to be evil (in the odds) when a good friend backs it up |
 
 ## Small calls made on Michael's behalf
 
