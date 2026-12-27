@@ -220,7 +220,7 @@ Nothing open. The last item, Log hiding and unhiding a card, was built Dec 24 (H
 
 ### What the player sees
 
-- **A challenge lying loose says so** (Michael accepted, Dec 27, as an exception to the hold; from playtest 54667, #1538). A Challenge card in the
+- **A challenge lying loose says so** (Michael accepted, Dec 27; from playtest 54667, #1538). A Challenge card in the
   Workshop with no strings does nothing, which is easy to miss. The card would carry a small note saying so. The wording is Michael's:
   Herald offers a draft. Owner **Herald**. `[open]`
 
