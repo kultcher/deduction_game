@@ -12,6 +12,7 @@
 extends SceneTree
 
 const C = preload("res://sim/content.gd")
+const Tuning = preload("res://sim/tuning.gd")
 const ScriptDef = preload("res://sim/script_def.gd")
 const AbilityLog = preload("res://sim/ability_log.gd")
 const Social = preload("res://sim/social.gd")
@@ -36,6 +37,7 @@ func _init() -> void:
 	_confiding()
 	_player()
 	_off_list()
+	_proven_right()
 	print("Coroner: %d checks, %d failures" % [checks, fails])
 	quit(1 if fails else 0)
 
@@ -174,14 +176,15 @@ func _confiding() -> void:
 	n.npc_trust[third.id] = 0.95
 	n.npc_trust[f.s.id] = 0.95
 	check(not def.maybe_confide(w, n, f.s), "nor to the one it chose")
-	var told := false
-	for day in range(1, 40):   # its own draw, seeded by the day: found by trying the days
-		w.day = day
-		n.dialogue_memory.erase("coroner_weighed")
-		if def.maybe_confide(w, n, friend):
-			told = true
-			break
-	check(told, "a friend it trusts, sometimes")
+	# Its draw, set just over and just under the chance.
+	var at := {"draw": Tuning.Social.SEED_CHANCE}
+	w.decision_draw_override = func(_d, _p, _who, topic, _t, _e, draw, _n): return at.draw if topic == "coroner_confide" else draw
+	check(not def.maybe_confide(w, n, friend) and not n.dialogue_memory.has("coroner_confided"), "a friend it trusts, only sometimes: its draw says no")
+	at.draw = Tuning.Social.SEED_CHANCE - 0.001
+	check(not def.maybe_confide(w, n, friend), "and it weighs each friend once")
+	n.dialogue_memory.erase("coroner_weighed")
+	check(def.maybe_confide(w, n, friend), "its draw says yes, and it tells them")
+	w.decision_draw_override = Callable()
 	var h: Array = friend.hearsay.filter(func(q): return q.kind == "reading" and q.from == n.id)
 	check(h.size() == 1 and h[0].entry.data == {"target": f.s.id, "chosen": 1, "assigned": true} and int(h[0].entry.day) == w.day, "a card of its own, dated when it's told")
 	check(n.info_log.is_empty() and not def.maybe_confide(w, n, third), "only one, and nothing it would tell the town")
@@ -190,6 +193,31 @@ func _confiding() -> void:
 	f.s.death_day = w.day
 	f.s.death_cause = "demon"
 	check(_passes(w, friend, third), "and may speak of it once they're dead")
+
+## Someone who trusts the Coroner, hearing its list on someone the Demonologist helped hang, trusts the Demonologist more if they were evil and less if they
+## were an innocent friend, as from a Gravedigger (Codex on #1517). Placed: the hanging, and what the listener believes.
+func _proven_right() -> void:
+	for align in ["evil", "good"]:
+		var f: Dictionary = _deal()
+		var w = f.w
+		var n = f.n
+		var ex = w.demon() if align == "evil" else f.s
+		var l = w.living_good().filter(func(m): return m != n and m != ex)[0]
+		ex.alive = false
+		ex.death_day = 1
+		ex.death_cause = "executed"
+		w.executions.append({"day": 1, "id": ex.id, "nominator": "player", "yes": [], "no": [], "player_yes": true, "player_nominated": true})
+		w.day = 2
+		l.friends = [ex.id]
+		l.npc_trust[n.id] = 0.9
+		l.suspicion[n.id] = 0.05
+		l.suspicion[ex.id] = 0.95 if align == "evil" else 0.05
+		var before: float = l.trust
+		var e: Dictionary = {"role": "coroner", "day": 2, "phase": C.MORNING, "shared": true, "data": {"target": ex.id, "chosen": 1, "align": align, "roles": []}}
+		w.on_execution_reading_heard(l, n, {"role": "coroner", "day": 1, "data": {"target": ex.id, "chosen": 1, "assigned": true}}, 1.0)
+		check(is_equal_approx(l.trust, before), "hearing only whom it chose settles nothing (%s)" % align)
+		w.on_execution_reading_heard(l, n, e, 1.0)
+		check(l.trust > before if align == "evil" else l.trust < before, "its list says the one the Demonologist hanged was %s: %s" % [align, "trusted more" if align == "evil" else "trusted less, by a friend of theirs"])
 
 func _passes(w, s, l) -> bool:
 	for i in range(300):

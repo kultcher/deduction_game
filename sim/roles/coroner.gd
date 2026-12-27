@@ -200,6 +200,8 @@ func maybe_confide(w, n, l) -> bool:
 	weighed[l.id] = w.day   # once each, as a seed is
 	n.dialogue_memory["coroner_weighed"] = weighed
 	var draw: float = load("res://sim/social_seed.gd")._roll(w, [w.day, n.id, l.id, "coroner_confide"])
+	if w.decision_draw_override.is_valid():
+		draw = w.decision_draw_override.call(w.day, w.phase, n.id, "coroner_confide", l.id, "", draw, 0)   # a test sets it
 	w.dlog.decision(n.id, "coroner_confide", "tell", draw < Tuning.Social.SEED_CHANCE, {"p": Tuning.Social.SEED_CHANCE, "draw": draw, "to": l.id})
 	if draw >= Tuning.Social.SEED_CHANCE:
 		return false

@@ -16,6 +16,7 @@ The Coroner as designed with Michael on Dec 25 and 26 ([docs/roles/coroner.md](.
 - **A broken gift:** three times in four the list has one role swapped, and about half of those times the side is wrong too. Leaning evil, it tells a lie that helps evil whenever there is one.
 - **Evil's bluff:** the morning after a death it says the dead were whom it chose. Its list can leave out an honest reader, back a teammate's claim, blame the Poisoner, or call a good
   person who was hanged evil.
+- **Whoever trusts it** thinks better of the Demonologist when its list says someone they helped hang was evil, and worse when an innocent friend was hanged, as from a Gravedigger.
 - **The Demon** wants it dead until the town has heard its list, and not after.
 
 ## New constants (approved by Michael, Dec 25 and 26)

@@ -338,21 +338,23 @@ func on_execution_reading_heard(listener, source, entry: Dictionary, weight: flo
 		var item: Dictionary = entry.get("data", {}).get("item", {})
 		if str(item.get("type", "")) == "reading" and str(item.get("role", "")) in ["gravedigger", "coroner"]:
 			d = item.get("data", {})
-	if d.is_empty() or not d.has("role"):
+	# A Gravedigger gives the role, a Coroner's list the side (Codex on #1517).
+	var side: String = str(d.get("align", ""))
+	if side == "" and not d.has("role"):
 		return
 	var ex_id: String = str(d.get("executed", d.get("target", "")))
 	if ex_id == "" or not by_id.has(ex_id) or by_id[ex_id].death_cause != "executed":
 		return
 	var ex_role: String = str(d.get("role", ""))
-	if ex_id == "" or not by_id.has(ex_id) or not C.ROLES.has(ex_role) or listener.settled_execution_rapport.has(ex_id):
+	if ex_id == "" or not by_id.has(ex_id) or (side == "" and not C.ROLES.has(ex_role)) or listener.settled_execution_rapport.has(ex_id):
 		return
-	if public_log.any(func(ev): return ev.get("kind", "") == "curse" and ex_id in ev.get("subjects", [])) and ex_role != "revenant":
+	if side == "" and public_log.any(func(ev): return ev.get("kind", "") == "curse" and ex_id in ev.get("subjects", [])) and ex_role != "revenant":
 		return
 	var rel_gd: float = Mind.reliability(listener, source.id, r_day, "reading")
 	var trusts_gd: bool = Mind.susp(listener, source.id) < Tuning.Trust.EXEC_READING_MAX_SOURCE_SUSP and rel_gd >= Tuning.Trust.EXEC_READING_MIN_SOURCE_REL and listener.npc_trust.get(source.id, 0.5) >= Tuning.Trust.EXEC_READING_MIN_SOURCE_TRUST
 	if not trusts_gd:
 		return
-	var ex_good: bool = C.ROLES[ex_role]["align"] == "good"
+	var ex_good: bool = (side if side != "" else str(C.ROLES[ex_role]["align"])) == "good"
 	var believes_outcome: bool = (Mind.susp(listener, ex_id) < Tuning.Trust.GRIEF_BELIEVED_EVIL) if ex_good else (Mind.susp(listener, ex_id) >= Tuning.Trust.EXEC_READING_MIN_EVIL_SUSP)
 	if not believes_outcome:
 		return
