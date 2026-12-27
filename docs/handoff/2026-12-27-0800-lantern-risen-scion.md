@@ -9,8 +9,9 @@
   could call the hanged Dorian the living Demon instead.
 - **Now** today's Demon may be the Scion they read, where someone evil has been hanged since. Michael approved the same for the
   Registrar on Dec 25, so I built this as the same bug and not a new decision.
-- **Checked:** `test_risen_scion` (new, 16 checks, about 8 s), `test_registrar_scion`, `test_playtest_84166`, `test_demon_types`,
+- **Checked:** `test_risen_scion` (new, 22 checks, about 8 s), `test_registrar_scion`, `test_playtest_84166`, `test_demon_types`,
   `test_beliefs`, `test_connections_core`, `test_gainsayer_judge`.
 - **Golden moves:** private suspicions only, on seed 692, by at most 0.04. No word, vote or hanging changes on any seed.
+- **Codex found one real gap,** fixed: someone dead before that later hanging can't have risen after it.
 - **Not covered:** an Archivist's reading passed on without its source is still read by who the Demon is today.
 - **After this:** "the Demon must be alive" (`claude/living-demon`) stacks on it, and waits for Beadle's two fixes.

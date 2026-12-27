@@ -1173,6 +1173,24 @@ static func items(by_id: Dictionary, held: Array, people: Array, row_name: Strin
 			if about.any(func(p): return p in who):
 				got.append(x)
 		return got
+	# A Gainsayer's "there's no Changeling" and "nobody is Ill-Omened" are read beside whatever says there is: someone's
+	# word that they met their own face, or a claim to that burden. Read apart, neither ever told against the other, so
+	# blaming a Changeling cost its teller nothing (Michael, Dec 27; playtest 76676). The clash counts once, here.
+	var denied := func(ids: Array) -> Array:
+		var got: Array = []
+		for id in ids:
+			var g: Dictionary = by_id[id]
+			if str(g.get("role", "")) != "gainsayer" or g.get("quoted", false):
+				continue
+			var d: Dictionary = g.get("data", {})
+			for x in held:
+				var o: Dictionary = by_id[x]
+				if o.get("quoted", false) or x in got:
+					continue
+				if (o.kind == "own_face" and str(d.get("minion", "")) == "changeling") \
+						or (o.kind == "secret_claim" and str(d.get("secret", "")) != "" and str(o.get("data", {}).get("secret_kind", "")) == str(d.secret)):
+					got.append(x)
+		return got
 	var teller_keys: Array = tellings.keys()
 	teller_keys.sort()
 	for tk in teller_keys:
@@ -1181,11 +1199,11 @@ static func items(by_id: Dictionary, held: Array, people: Array, row_name: Strin
 			continue
 		for id in ids:
 			placed[id] = true
-		out.append({"key": "teller:" + tk, "ids": ids, "ctx": holder_ctx.call(ids, burden_about.call(ids)), "kind": "unit"})
+		out.append({"key": "teller:" + tk, "ids": ids, "ctx": holder_ctx.call(ids, _union(burden_about.call(ids), denied.call(ids))), "kind": "unit"})
 	for id in held:
 		if not placed.has(id):
 			var c: Dictionary = by_id[id]
-			var lone_ctx: Array = holder_ctx.call([id], burden_about.call([id])) if c.kind == "report" and not c.get("player_word", false) else []
+			var lone_ctx: Array = holder_ctx.call([id], _union(burden_about.call([id]), denied.call([id]))) if c.kind == "report" and not c.get("player_word", false) else []
 			if c.kind == "secret_claim":
 				lone_ctx = holder_ctx.call([id], [])   # a rival's claim, or X's own
 			out.append({"key": id, "ids": [id], "ctx": lone_ctx, "kind": "card"})

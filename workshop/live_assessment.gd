@@ -212,7 +212,7 @@ static func prepare(snapshot: Dictionary) -> Dictionary:
 			result.issues.append_array(canvas_issues(argument.workshop_case, scope))
 			for dispute in argument.workshop_case.get("disputes", []):
 				if not Solver.Graph.valid_dispute(view, dispute):
-					result.issues.append("Invalid or unsupported disputes: cite a home alibi and a sighting of that person on the same night.")
+					result.issues.append("Invalid or unsupported disputes: cite a home alibi and a sighting of that person on the same night, or a Gainsayer's reading and what it rules out.")
 			for id in argument.workshop_case.get("reading_challenges", {}):
 				var challenge = argument.workshop_case.reading_challenges[id]
 				if not preload("res://workshop/reading_challenges.gd").valid(view, id, challenge) or id not in argument.workshop_case.cards or not challenge.get("supports", []).all(func(s): return s in argument.workshop_case.cards):
