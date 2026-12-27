@@ -1,6 +1,6 @@
 ## Which abilities chose whom, for the whole game: the hidden truth the Coroner's gift reads
 ## (docs/roles/coroner.md; Michael, Dec 25). No NPC's beliefs and no part of the judge may read it: only
-## the gift itself, and the reveal at the end.
+## the gift itself, and the reveal at the end. Evil may read what its own did (by_evil).
 ##
 ## Each row of `World.ability_log` is one choice, written down as the ability acts:
 ##   {"role", "by": who used it, "who": [everyone it chose], "day", "phase", "works": bool, "why"}
@@ -52,6 +52,16 @@ static func roles_on(w, id: String) -> Array:
 	var out: Array = []
 	for row in w.ability_log:
 		if row.works and id in row.who and not row.role in out and not _after_death(w.by_id[id], row):
+			out.append(row.role)
+	out.sort()
+	return out
+
+
+## The roles of evil's own that chose `id` while they worked: what evil knows without being told, for a list it makes up.
+static func by_evil(w, id: String) -> Array:
+	var out: Array = []
+	for row in w.ability_log:
+		if row.works and id in row.who and w.by_id[row.by].is_evil() and not row.role in out and not _after_death(w.by_id[id], row):
 			out.append(row.role)
 	out.sort()
 	return out

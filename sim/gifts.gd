@@ -12,7 +12,7 @@
 ##   {trio}                    Chronicler: case-start townsfolk, secret-holder, and minion
 ##   {yes}                     Augur: daytime public-block Demon crossing
 ##   {nominator, nominee, same} Magistrate: first eligible nomination alignment parity
-##   {target, assigned|role}   Executor: case-start charge, or post-death role learned
+##   {target, assigned|role}   Coroner: case-start charge, or post-death role learned
 ##   {roles[, target, yes]}    Registrar: 3-role slate, or nightly check against slate
 ##   {dead, item}              Medium: something the dead knew (item: reading, sighting,
 ##                             suspicion, home)
@@ -60,6 +60,10 @@ static func follows_on(s, l, e: Dictionary) -> bool:
 		return true
 	return s.info_log.any(func(o): return not o.get("late", false) and str(o.get("role", "")) == str(e.get("role", "")) and int(o.get("day", -1)) == int(e.get("day", -1)) \
 		and (o.get("shared", false) or load("res://sim/social.gd")._told(s, l, telling_key(o))))
+
+## Whether whoever heard this in private may pass it on yet (RoleDef.may_pass_on).
+static func may_pass_on(w, entry) -> bool:
+	return not (entry is Dictionary) or not C.has_role_def(str(entry.get("role", ""))) or C.role_def(str(entry.get("role", ""))).may_pass_on(w, entry)
 
 ## Whether its teller has taken this one back with the claim it was told under (sim/take_back.gd). Nobody cites it, passes it on or
 ## answers for it again (Bailiff on #1468). Apart from "disowned", which also marks what someone said while turned.

@@ -161,7 +161,7 @@ func _greyed(ed) -> void:
 
 ## What a gift's reading does and doesn't prove is on its card's tooltip (Michael, Dec 23).
 func _gift_notes() -> void:
-	for role in ["warden", "gravedigger", "veteran", "martyr", "sexton", "executor", "registrar", "monitor", "confessor"]:
+	for role in ["warden", "gravedigger", "veteran", "martyr", "sexton", "coroner", "registrar", "monitor", "confessor"]:
 		check(CardLayout.gift_note({"kind": "report", "role": role, "data": {}}) != "", "the %s's reading is explained" % role)
 	check(CardLayout.gift_note({"kind": "report", "role": "registrar", "data": {"target": "agnes"}}) != CardLayout.gift_note({"kind": "report", "role": "registrar", "data": {}}), "a Registrar's slate and check are told apart")
 	check(CardLayout.gift_note({"kind": "report", "role": "warden", "duty_only": true}) == "" and CardLayout.gift_note({"kind": "claim", "role": "warden"}) == "", "a night's account, or a claim, has no reading to explain")

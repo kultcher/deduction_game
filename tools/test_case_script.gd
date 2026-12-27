@@ -114,7 +114,7 @@ func _init() -> void:
 	# Tags.
 	_check("first_night_info" in ScriptDef.tags_of("clerk") and "role_id" in ScriptDef.tags_of("medium") and not "ongoing_info" in ScriptDef.tags_of("nightwatch"), "role tags")
 	_check(not "hearthwitch" in ScriptDef.roster().town, "benched roles stay off the roster")
-	_check("augur" in ScriptDef.roster().town and "executor" in ScriptDef.roster().town and "registrar" in ScriptDef.roster().town, "expanded town roles appear on the buildable roster")
+	_check("augur" in ScriptDef.roster().town and "coroner" in ScriptDef.roster().town and "registrar" in ScriptDef.roster().town, "expanded town roles appear on the buildable roster")
 
 	# Dynamic scripts: complete, valid, varied, and the deal's guarantees always have spares.
 	var roster: Dictionary = ScriptDef.roster()

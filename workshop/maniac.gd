@@ -4,6 +4,7 @@
 extends RefCounted
 const Tuning = preload("res://sim/tuning.gd")
 const C = preload("res://sim/content.gd")
+const CoronerList = preload("res://workshop/coroner_list.gd")
 const History = preload("res://workshop/live_history.gd")
 ## The Demons the judge can weigh a Maniac beside. A script pairs it with no other (ScriptDef.JINXES): "Deal it only with
 ## Demons the judge is ready for" (Michael, Dec 24), however many a script has. With two kinds, which it is stays
@@ -47,6 +48,14 @@ static func hunted(view: Dictionary) -> Dictionary:
 		if str(e.get("kind", "")) == "demon_death" and d >= 1 and d < 31 and e.get("subjects", []).any(func(v): return not silenced.has("%d:%s" % [d, str(v)])):
 			out.maniac |= 1 << d
 	return out
+
+## The night someone came for a person killed at night (-1: nobody did): the night they died (the timeline's "deaths" holds the first
+## night they weren't alive) or, for a Breathstealer's victim, who wakes silenced and dies the night after, the night before that.
+static func came_on(view: Dictionary, victim: String) -> int:
+	var night: int = int(view.get("timeline", {}).get("deaths", {}).get(victim, 0)) - 1
+	var visited: bool = night > 0 and view.get("script_demons", []).any(func(d): return C.is_delayed_demon(str(d))) and \
+		view.get("timeline", {}).get("events", []).any(func(e): return str(e.get("kind", "")) == "silenced" and int(e.get("at", {}).get("day", -1)) == night and victim in e.get("subjects", []))
+	return night - 1 if visited else night
 
 ## How well someone's having been the Maniac until night `end` (NEVER: still) fits whose killings those were: 1, or MISFIT. The Maniac
 ## hunts every night but the first, when it and the Demon both keep home.
@@ -109,6 +118,10 @@ static func hangings(view: Dictionary) -> Dictionary:
 			out[str(id)] = int(day)
 	return out
 
+## Whether `id` was killed at night. Not everyone who wasn't hanged: a Martyr may have died in somebody's place (Codex on #1517).
+static func killed_at_night(view: Dictionary, id: String) -> bool:
+	return view.get("timeline", {}).get("events", []).any(func(e): return str(e.get("kind", "")) == "demon_death" and id in e.get("subjects", []))
+
 ## Who was killed at night, as a mask: the Maniac never kills its own side, itself least of all.
 static func barred(view: Dictionary, ids: Array) -> int:
 	var hanged: Dictionary = hangings(view)
@@ -140,15 +153,23 @@ static func bells(cards: Array) -> Array:
 	return out.slice(0, BELLS_MAX)
 
 ## The readings that bear on who the Maniac is, beyond how anyone moved: where a Veteran's attacker came from, and which
-## Minion a Gravedigger found the hanged soul to be.
+## Minion a Gravedigger found the hanged soul to be, and which of the two a Coroner's list has for someone killed at night.
 static func readings(cards: Array) -> Array:
 	return cards.filter(func(c): return str(c.get("kind", "")) == "report" and not c.get("quoted", false) and c.get("data") is Dictionary and \
-		(str(c.get("role", "")) == "veteran" or (str(c.get("role", "")) == "gravedigger" and bool(C.ROLES.get(str(c.data.get("role", "")), {}).get("minion", false)))))
+		(killer(c) != "" or str(c.get("role", "")) == "veteran" or (str(c.get("role", "")) == "gravedigger" and bool(C.ROLES.get(str(c.data.get("role", "")), {}).get("minion", false)))))
+
+## Who came for the dead person, from a Coroner's list (docs/roles/coroner.md): "maniac" or "demon". "" where it names both, or neither.
+static func killer(card: Dictionary) -> String:
+	if not CoronerList.told(card):
+		return ""
+	var roles: Array = card.data.get("roles", [])
+	var by_demon: bool = roles.any(func(r): return C.is_demon(str(r)))
+	return "" if by_demon == ("maniac" in roles) or bool(card.data.get("partial", false)) else ("demon" if by_demon else "maniac")
 
 ## Whether a listener's doubt of this reading reaches the Maniac's weighing (SourceDoubt.unmixed_error): a toll that may not
-## have worked, or a Gravedigger's reading that names a Minion.
+## have worked, a Gravedigger's reading that names a Minion, or a Coroner's list of who came for someone.
 static func doubted(view: Dictionary, card: Dictionary) -> bool:
-	return str(card.get("role", "")) in ["sexton", "gravedigger"] and possible(view) and not (bells([card]) + readings([card])).is_empty()
+	return str(card.get("role", "")) in ["sexton", "gravedigger", "coroner"] and possible(view) and not (bells([card]) + readings([card])).is_empty()
 
 ## What of `cards` the movement factor's own cache can't see otherwise.
 static func signature(view: Dictionary, cards: Array) -> Array:
