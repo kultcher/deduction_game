@@ -26,7 +26,7 @@ const CLEARING_TYPES = ["good", "notdemon", "marked", "truthful", "misled"]
 ## Premises the "seen elsewhere / the traces" movement notes can speak to: whether someone is
 ## on the killer's side. Role, secret, Marked and misled premises don't.
 const MOVEMENT_NOTE_TYPES = ["evil", "demon", "suspicious", "good", "notdemon"]
-const MARKED_PING_ROLES = ["seer", "diviner", "dowser", "clerk", "gravedigger", "hearthwitch", "surveyor", "augur", "magistrate", "executor", "registrar"]
+const MARKED_PING_ROLES = ["seer", "diviner", "dowser", "clerk", "gravedigger", "hearthwitch", "surveyor", "augur", "magistrate", "coroner", "registrar"]
 
 const FALSE_SELF_EXPRESSIONS = {
 	"bart": "harsh", "constance": "harsh", "dorian": "concerned", "edda": "harsh",

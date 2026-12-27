@@ -191,6 +191,15 @@ const LINES = {
 	"gainsayer_minion": "There's no {minion} among us. If someone tells you there is, one of us is wrong.",
 	"gainsayer_burden": "No one here is {burden}. If anyone claims to be, start with them.",
 	"gainsayer_person": "{person} wasn't the Demon on the first night. They may still be a minion; I can't rule that out.",
+	# The Coroner (Michael, Dec 25; docs/design/coroner_lines.md).
+	"coroner_chose": "For your ears only: I chose {target}. If they die, I learn their side, and every role that chose them. Now you can vouch for me.",
+	"coroner_wont_say": "I've made my choice. If I name them now, the Demon knows whom to leave alone, and I learn nothing.",
+	"coroner_good": "I examined {target}. They were good.",
+	"coroner_evil": "I examined {target}. They were evil.",
+	"coroner_list": "The roles that chose them were these: {roles}.",
+	"coroner_none": "No role ever chose them. That tells us something too.",
+	"coroner_off_list": "{claimant} claims {a_role}'s reading of {target}. No working {role} ever chose {target}. Either the gift was broken, or the claim is.",
+	"coroner_vouch": "I can vouch for part of this. {coroner} told me on {day} that they'd chosen {target}. The name hasn't changed.",
 	"gainsayer_callout": "{claimant} says they're {burden}. I learned that no one is. Either my gift is broken, or {claimant} isn't what they say.",
 	"gainsayer_callout_objection": "I am {burden}. So either your gift is broken, or you're lying. Which is it?",
 	"gainsayer_callout_answer": "Then there are two possibilities: my gift is broken, or you aren't {burden}. I know which I think likelier.",
@@ -425,6 +434,7 @@ const LINES = {
 	"back_sighting_against": "I keep returning to what {witness} told us: {target} was out on {night}. I believe it.",
 	"back_contradiction_against": "We've heard where {target}'s account doesn't fit. I'm still not satisfied.",
 	"back_reading_for": "Weigh {reader}'s reading before you vote. I believe it, and it favors {target}.",
+	"back_pair_for": "Weigh {reader}'s reading before you vote. I believe it, and it may favor {target}.",
 	"back_home_for": "Don't overlook what {witness} told us: {target} stayed in on {night}. I believe it.",
 	"confront_deny": ["No. Whatever {reader} says about {night}, it isn't so."],
 	"confront_deny_plain": ["That reading is wrong. I'm not evil."],   # Michael, Dec 12

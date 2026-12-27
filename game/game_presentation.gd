@@ -414,6 +414,7 @@ static func workshop_withdraw_public(g, number: int) -> String:
 		real.player_cases = real.player_cases.filter(func(c): return not (int(c.get("card", {}).get("n", 0)) in versions))
 	g.w.dlog.add("deduction_withdrawn", "player", str(card.get("conclusion", {}).get("a", "")), {"card": number, "heard": heard, "day": g.w.day},
 		"The Demonologist took back case #%d in public." % number)
+	g.nothing_since_quiet = false
 	return ""
 
 
@@ -584,6 +585,7 @@ static func _present_deduction(g, rest: String, progress: Callable = Callable())
 	if not _presentation_gate(g, ded, g.w.living(), [], "deduction", "meeting"):
 		return
 	g.presented_today = true
+	g.nothing_since_quiet = false
 	var revised: String = _revision_narration(g, ded)
 	if revised != "":
 		g._narr(revised)

@@ -191,6 +191,15 @@ const LINES = {
 	"gainsayer_minion": "There's no {minion} among us. Please, don't let anyone be hanged for being one.",
 	"gainsayer_burden": "No one here is {burden}. I'm glad that's one sorrow we don't have.",
 	"gainsayer_person": "{person} wasn't the Demon on the first night. I can't promise you they're harmless, but please remember that much.",
+	# The Coroner (Michael, Dec 25; docs/design/coroner_lines.md).
+	"coroner_chose": "I chose {target}. I pray I never learn a thing from it. But if they die, I'll know which gifts reached them. Please, don't tell them.",
+	"coroner_wont_say": "Please don't ask me who. If the Demon knew, it would only turn to somebody else, and I'd have learned nothing that could help anyone.",
+	"coroner_good": "{target} was good. They didn't deserve this.",
+	"coroner_evil": "{target} was evil. I wish it weren't so.",
+	"coroner_list": "These are the gifts that reached them: {roles}.",
+	"coroner_none": "And no gift ever reached them, not even to help.",
+	"coroner_off_list": "{claimant} says they read {target}, but no {role}'s gift ever showed itself to me. I hope there's a kind reason for it.",
+	"coroner_vouch": "{coroner} told me on {day} that they'd chosen {target}. I hoped I'd never have to say so.",
 	"gainsayer_callout": "I don't want to bring trouble on {claimant}, but they say they're {burden}, and no one here is.",
 	"gainsayer_callout_objection": "But I am {burden}. Please, I wouldn't lie about such a thing. Your gift must be wrong.",
 	"gainsayer_callout_answer": "I don't want to quarrel with you. But I can't unsay it: I learned that no one is.",
@@ -426,6 +435,7 @@ const LINES = {
 	"back_sighting_against": "I believe {witness}. {target} was out on {night}, and it worries me.",
 	"back_contradiction_against": "I'm sorry, {target}. What you've told us doesn't fit, and we've all heard why.",
 	"back_reading_for": "Please, remember {reader}'s reading. I believe it, and it speaks for {target}.",
+	"back_pair_for": "Please, remember {reader}'s reading. I believe it, and it may speak for {target}.",
 	"back_home_for": "I believe {witness}. {target} was safe at home on {night}. Please don't forget that.",
 	"confront_deny": ["No. Please. Whatever {reader} says about {night}, it isn't true."],
 	"confront_deny_plain": ["That reading isn't right. I'm not evil, I promise."],   # Michael, Dec 12

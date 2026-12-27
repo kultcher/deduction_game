@@ -190,6 +190,15 @@ const LINES = {
 	"gainsayer_minion": "There's no {minion} here. One less thing to lose sleep over.",
 	"gainsayer_burden": "No one here is {burden}, and that's that.",
 	"gainsayer_person": "{person} wasn't the Demon on the first night. That's all it tells you, but it's something.",
+	# The Coroner (Michael, Dec 25; docs/design/coroner_lines.md).
+	"coroner_chose": "Keep this under your hat, dear: I chose {target}. If they die, I'll find out which gifts had a hand on them.",
+	"coroner_wont_say": "I've chosen, dear, and that's all you'll get. Tell the fox which hen you're watching, and it'll only go for another.",
+	"coroner_good": "{target} was good, plain as day.",
+	"coroner_evil": "{target} was evil, and there's no use wishing otherwise.",
+	"coroner_list": "Here's what had a hand on them: {roles}.",
+	"coroner_none": "And no gift ever had a hand on them.",
+	"coroner_off_list": "{claimant} says they read {target}, but there was no {role}'s hand on them that I could find. Somebody had better sort that out.",
+	"coroner_vouch": "{coroner} told me on {day} that they'd chosen {target}. I'd have kept it under my hat, but you ought to know.",
 	"gainsayer_callout": "{claimant} says they're {burden}. My gift says no one is. Somebody's got it muddled.",
 	"gainsayer_callout_objection": "I'm {burden}, and I ought to know. Your gift's got hold of the wrong end of the stick.",
 	"gainsayer_callout_answer": "It's what I learned, and fretting won't change it. One of us is wrong.",
@@ -425,6 +434,7 @@ const LINES = {
 	"back_sighting_against": "If {witness} said {target} was out on {night}, that's good enough for me.",
 	"back_contradiction_against": "{target}'s story has a hole in it, and we've all been shown where.",
 	"back_reading_for": "{reader}'s reading is good enough for me, and it's kind to {target}.",
+	"back_pair_for": "{reader}'s reading is good enough for me, and it may be kind to {target}.",
 	"back_home_for": "{witness} told us {target} was tucked up at home on {night}, and I believe it.",
 	"confront_deny": ["No, dear. Whatever {reader} says about {night}, it isn't so."],
 	"confront_deny_to_town": ["It isn't so, whatever {reader} says about {night}. Hear me, all of you."],   # Michael, Dec 23

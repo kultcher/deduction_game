@@ -209,6 +209,15 @@ const LINES = {
 	"gainsayer_minion": "You can strike one name off the list of horrors: there's no {minion} in this town!",
 	"gainsayer_burden": "Here's a curious bit of news: nobody here is {burden}. Not one of us!",
 	"gainsayer_person": "Would you like to know who isn't the Demon? {person}! What else they may be, I couldn't tell you.",
+	# The Coroner (Michael, Dec 25; docs/design/coroner_lines.md).
+	"coroner_chose": "A secret, my friend: I've chosen {target}! If their tale ends too soon, I'll learn every gift that had a part in it.",
+	"coroner_wont_say": "I've chosen, but the name stays in the wings! If the Demon learns whose ending I'm waiting for, it'll write a different one, and I'll have no tale to tell.",
+	"coroner_good": "{target} was good, a true heart to the last!",
+	"coroner_evil": "{target} was evil, for all the fine show they gave us!",
+	"coroner_list": "And these gifts had a part in their tale: {roles}.",
+	"coroner_none": "And no gift ever had a part in their tale. Not so much as a walk-on!",
+	"coroner_off_list": "{claimant} says they read {target}? Then somebody's missing from my cast, because there's no {role} in it!",
+	"coroner_vouch": "I can vouch for that, friends! {coroner} whispered {target}'s name to me on {day}, before the curtain ever fell!",
 	"gainsayer_callout": "It's a fine tale, {claimant}, but nobody here is {burden}. My gift told me so the very first night.",
 	"gainsayer_callout_objection": "Nobody {burden}? Well, that's awkward, because I am! I'm afraid your gift has spun you a tale.",
 	"gainsayer_callout_answer": "I'd love to be wrong, for your sake. But that's what I learned, and one of us has the story crooked.",
@@ -445,6 +454,7 @@ const LINES = {
 	"back_sighting_against": "{witness} told us {target} was abroad on {night}, friends, and I believe the tale!",
 	"back_contradiction_against": "There's a hole in the plot of {target}'s tale, friends, and it's already been pointed out!",
 	"back_reading_for": "Remember {reader}'s reading, friends! I believe it, and it flatters {target}.",
+	"back_pair_for": "Remember {reader}'s reading, friends! I believe it, and it may well flatter {target}.",
 	"back_home_for": "By {witness}'s account, {target} never made an entrance on {night}! I believe it, friends.",
 	"confront_deny": ["No, my friend. Whatever {reader} says about {night}, it never happened."],
 	"confront_deny_to_town": ["No, my friends. Whatever {reader} says about {night}, there's no truth in it."],   # Michael, Dec 23

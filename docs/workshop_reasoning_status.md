@@ -557,6 +557,9 @@ Exceptions, because they compile into another mechanism:
   grounds takes the teller's other statements in the case as its grounds (Michael, Dec 21). A
   Lamplighter count clashes with them when they rule out its honest branch (the movement model's
   own test).
+  On the canvas, a reading and its challenge go into a case together: a reading strung to its challenge is
+  filed challenged whichever of the two is linked on, and a challenge brings the reading printed on it. A
+  challenge with no strings at all isn't in the case (playtest 54667).
 
 Answers are carried across case revisions for the player's convenience. That carry-over is
 not NPC memory of the answer as a fact.
@@ -699,7 +702,8 @@ not NPC memory of the answer as a fact.
 - **A Gainsayer's reading** (experimental; Michael, Dec 24; `SolverKernel.ContentGainsayer`) holds in a town only if the person
   it names isn't that town's Demon and the town's burden isn't the one it names. The person may still be a Minion. The Minion
   fact cuts no town, since towns don't hold which Minion roles were dealt, but no reading that finds that Minion can be true beside it
-  (`RoleConstraints.FlagExcludesRole`). It's about the start of the case: where someone evil has been hanged since, today's Demon may be a
+  (`RoleConstraints.FlagExcludesRole`), nor can a good soul have met the Changeling in their own face (`KindOwnFace`). Its reading is weighed beside
+  any such word, and beside a claim to the burden it says nobody holds (`denied`, `Connections.items`), so each tells against the other. It's about the start of the case: where someone evil has been hanged since, today's Demon may be a
   Scion that rose. A reading thought broken says nothing, as a whole;
   there's no per-fact "wrong three times in four" allowance yet. A burden fact it kept back and told later is a second reading
   from the same night, checked on its own.
@@ -843,10 +847,29 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
 
 ## Change log
 
+- **2026-12-27 (what a Gainsayer rules out; Michael, Dec 27; playtest 76676):** The Workshop let only a sighting (or a person's own night-walking gift) contradict a card,
+  and only a home alibi. Desmond's "there's no Changeling" couldn't be set against Greta's "that was a Changeling". → A Gainsayer's reading also contradicts a
+  Changeling excuse, and a claim to the burden it rules out; either side can be the one doubted. What the judge makes of the pair is unchanged here.
+  `test_gainsayer_contradicts`.
+- **2026-12-27 (a challenge left out of its case; playtest 54667):** With a challenge's string to the
+  premise cut and the reading linked there instead, the board still showed the reading strung to its
+  challenge, and the case filed it as plain support. → The two go into a case together (section 3). How a
+  challenge is weighed is unchanged. Verified with `test_challenge_strings`. Golden doesn't move.
 - **2026-12-27 (evil keeps the vote it announces; Michael, Dec 27; #1536):** An evil listener who turned a case down remembered it as speaking up for the accused, even when it had said "I'd hang them anyway", which was
   its good self's vote and not its own. It then voted no. → It says how it will vote only where it means to, remembers a yes it announced, and casts it. `test_evil_keeps_word`.
 - **2026-12-27 (a Medium who learned nothing new):** Once someone had been told "I learned nothing they hadn't already told us", a case that also cited that card was refused whole, and so was the
   player's whole board when card picks were scored. → The card stays context, worth nothing, and the rest is weighed as it is without it. `test_card_picks`.
+- **2026-12-26 (a friend backs up a Coroner, experimental; Michael, Dec 26):** A friend's word that the Coroner had told them whom they'd chosen only had to fit the list. → It
+  makes the Coroner less likely evil, in towns where the friend is good (`VOUCHED_LIST_ODDS`, a third; Michael, Dec 26). Having heard it from the Coroner beforehand counts the same.
+  `test_coroner_judge`.
+- **2026-12-25 (a listed gift backs its claimant, experimental; Michael, Dec 25):** A gift on a Coroner's list barely helped whoever claimed it. → People take evil to
+  be a third as likely to claim a gift that's really in play, so a sound list speaks for a lone claimant. Where two claim it, it doesn't say which. `test_coroner_judge`.
+- **2026-12-25 (a Coroner's list, experimental; Michael, Dec 25):** The Executor's one role for its dead charge is gone. → The Coroner's reading gives the
+  dead person's side, weighed as a Gravedigger's is, and the roles whose working abilities chose them. A role on it is in play. One missing from a whole
+  list tells against whoever says they read that person, and against the Coroner: one is lying, or a gift was broken. The Poisoner on it raises the doubt
+  on the dead person's own readings, and missing from it lowers that, as far as the listener trusts the Coroner and whoever passed the list on. On a Maniac script it says who came for
+  someone killed at night (not someone hanged, nor a Martyr who died in another's place). Townsfolk read
+  the list beside those readings and claims. `test_coroner_judge`, `test_maniac_judge`.
 - **2026-12-26 (good people's safety lies; "Good townsfolk may lie", off by default; Michael, Dec 24 and 26):** A good person's claim was always true. → With the switch on,
   someone good may claim a modest gift under pressure, and take it back for the truth later. Asked in private, they repeat the lie to a Demonologist they don't trust and tell
   the truth to one they do. A friend they told keeps the secret while they live. What a listener makes of the claim is unchanged from the entry on a friend who knew.
@@ -873,6 +896,9 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
   with its own Maniac. On any script, someone waking silenced now settles that it's the Breathstealer. `test_maniac_judge`, `test_breathstealer_demon`.
 - **2026-12-26 (the Maniac beside the Hexer, experimental; Michael, Dec 24):** No script could pair them. → Each death may have been the Maniac's walk or the hex, and the
   day's evidence counts only for the nights no Maniac hunted. On every Maniac script, what people are told of who hunted is now read beside the walks. `test_maniac_judge`.
+- **2026-12-27 (a Gainsayer against an excuse; Michael, Dec 27; playtest 76676):** "There's no Changeling" and someone's "that was a Changeling in my face" were
+  never weighed together, nor "nobody is Ill-Omened" and a claim to be. → Each tells against the other: one of the two is lying, or the Gainsayer's gift was
+  broken. How far depends on whom the listener trusts. `test_gainsayer_judge`.
 - **2026-12-26 (the Maniac beside the Vindictus, experimental; Michael, Dec 24):** No script could pair them. → The two are weighed together: a night was dark if whoever hanged
   that day was a Minion, whichever Minion had been hunting. No new reasoning was needed. `test_maniac_judge`.
 - **2026-12-25 (card picks count when they're right; Michael, Dec 23 to 25):** What the player picked on a card changed nothing anyone believed. → When a

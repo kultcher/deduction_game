@@ -127,5 +127,20 @@ func _init() -> void:
 	MM._rebut_lies(w, st9, ev, l9, f9)
 	check(l9.size() == 1 and 1 in ev.lied_nights, "decided for, it rebuts and counts the night as one it lied about")
 	check(str(ev.dialogue_memory.get("night_accounts", {}).get("1", {}).get("kind", "")) == "alibi", "and its home alibi becomes its account of that night")
+	# Two people saw it on the same night: "that was a Changeling" answers both, once (Michael, Dec 27; playtest 76676). Its story of having
+	# met its own face is injected, as OwnFace makes it.
+	ev.dialogue_memory.erase("night_accounts")
+	ev.dialogue_memory["fresh_cover:1"] = true
+	for k in ev.dialogue_memory.keys().filter(func(x): return str(x).begins_with("rebutted:")):
+		ev.dialogue_memory.erase(k)
+	ev.beliefs.append({"kind": "own_face", "who": ev.id, "loc": "", "block": ev.home_block, "day": 1, "phase": C.NIGHT, "how": "window", "fake": true})
+	var st10: Dictionary = {"i": 0, "speakers": w.living(), "reactive": {}, "interjected": {}, "spoke_ids": {}, "substantive_turns": 0}
+	for seer in [goods[3], goods[4]]:
+		MM._queue_reactions(w, st10, seer, [_sighting(seer, ev, 1)])
+	check(st10["rebut"][ev.id].size() == 2, "two people saw it that night")
+	var l10: Array = []
+	var f10: Array = []
+	MM._rebut_lies(w, st10, ev, l10, f10)
+	check(l10.size() == 1 and f10.size() == 1 and "Changeling" in _text(l10), "it blames the Changeling once for both (%d lines): %s" % [l10.size(), _text(l10)])
 	print("Lie rebuttal (public): %d checks, %d failures" % [checks, fails])
 	quit(1 if fails else 0)

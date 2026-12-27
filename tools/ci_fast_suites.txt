@@ -51,6 +51,7 @@ test_case_words
 test_caught_lie_softening
 test_caught_lying
 test_caught_out_ladder
+test_challenge_strings
 test_changeling
 test_changeling_walk_rate
 test_codex_fixes
@@ -64,6 +65,7 @@ test_contextual_option_badge
 test_control_flow
 test_conversation_nights
 test_conversation_options_fit
+test_coroner_voiced
 test_credibility_disagreement
 test_credits_panel
 test_cs_tuning_parity
@@ -116,6 +118,7 @@ test_framed_plea
 test_frameless_bluffs
 test_gainsayer
 test_gainsayer_callout
+test_gainsayer_contradicts
 test_gainsayer_judge
 test_gainsayer_town
 test_gainsayer_voiced
@@ -271,6 +274,7 @@ test_refusal_answer
 test_refusal_juror
 test_registrar_claims
 test_registrar_incriminate
+test_registrar_scion
 test_regular_clues
 test_relay_bluff
 test_relay_challenge_menu

@@ -190,6 +190,15 @@ const LINES = {
 	"gainsayer_minion": "No {minion} here. Cross it off!",
 	"gainsayer_burden": "No one's {burden}. Learned it the first night.",
 	"gainsayer_person": "{person}? Not the Demon. Not on the first night, anyway. Don't know more than that.",
+	# The Coroner (Michael, Dec 25; docs/design/coroner_lines.md).
+	"coroner_chose": "Don't tell a soul! I chose {target}. If they die, I find out every gift that was ever used on them!",
+	"coroner_wont_say": "I've picked someone! I can't say who, though. If the Demon hears, it's all for nothing!",
+	"coroner_good": "{target} was good!",
+	"coroner_evil": "{target} was evil!",
+	"coroner_list": "And I know what was used on them, all of it: {roles}!",
+	"coroner_none": "And nobody ever used a gift on them. Not once!",
+	"coroner_off_list": "{claimant} says they read {target}? Then where's the {role}? There wasn't one on my list!",
+	"coroner_vouch": "It's true! {coroner} told me on {day} that they'd chosen {target}! I've been bursting to say so!",
 	"gainsayer_callout": "{claimant} says they're {burden}? Can't be. No one is. Learned it the first night.",
 	"gainsayer_callout_objection": "Hang on, I'm {burden}! So that's wrong. Your gift's wrong.",
 	"gainsayer_callout_answer": "Know what I learned. No one's {burden}. So one of us is wrong. Which?",
@@ -425,6 +434,7 @@ const LINES = {
 	"back_sighting_against": "I'm with {witness}! {target} was out on {night}!",
 	"back_contradiction_against": "{target}'s story doesn't add up! Everyone's heard why!",
 	"back_reading_for": "I believe {reader}'s reading! That's good for {target}!",
+	"back_pair_for": "I believe {reader}'s reading! That could be good for {target}!",
 	"back_home_for": "I'm with {witness}! {target} stayed in on {night}!",
 	"confront_deny": ["No! Not true!"],
 	"confront_deny_plain": ["Wrong reading! Not evil!"],   # Michael, Dec 12

@@ -190,6 +190,15 @@ const LINES = {
 	"gainsayer_minion": "There's no {minion} here. Why, who told you there was?",
 	"gainsayer_burden": "No one here is {burden}. Did someone tell you they were?",
 	"gainsayer_person": "{person} wasn't the Demon on the first night. I didn't say I trust them.",
+	# The Coroner (Michael, Dec 25; docs/design/coroner_lines.md).
+	"coroner_chose": "I chose {target}. If they die, I'll know which gifts were used on them. If this gets around, I'll know it was you.",
+	"coroner_wont_say": "I've chosen, and I'm not saying who. You'd let it slip, the Demon would steer clear of them, and I'd have wasted my gift.",
+	"coroner_good": "{target} was good.",
+	"coroner_evil": "{target} was evil.",
+	"coroner_list": "And here's what was used on them: {roles}. Now, who's going to own up to it?",
+	"coroner_none": "And nobody ever used a gift on them. If anyone says they did, ask them how.",
+	"coroner_off_list": "{claimant} says they read {target}. Funny, there's no {role} on my list. What do you say to that, {claimant}?",
+	"coroner_vouch": "{coroner} told me on {day} that they'd chosen {target}. So before anyone calls them a liar, ask me.",
 	"gainsayer_callout": "{claimant} says they're {burden}. No one here is. So why would they say it?",
 	"gainsayer_callout_objection": "I'm {burden}. So what are you playing at, saying no one is?",
 	"gainsayer_callout_answer": "I know what I learned. What do you gain by saying you're {burden}?",
@@ -428,6 +437,7 @@ const LINES = {
 	"back_sighting_against": "{witness} told you {target} was out on {night}. I believe it. Were none of you listening?",
 	"back_contradiction_against": "{target}'s story falls apart. You've all been told why, so stop pretending it doesn't.",
 	"back_reading_for": "Have you all forgotten {reader}'s reading? I haven't. It's in {target}'s favor.",
+	"back_pair_for": "Have you all forgotten {reader}'s reading? I haven't. It may be in {target}'s favor.",
 	"back_home_for": "{witness} already told you {target} stayed in on {night}. I believe it. You might try it.",
 	"confront_deny": ["No. And I'd ask why {reader} says so."],
 	"confront_deny_plain": ["That reading's wrong. I'm not evil. Ask who'd want you to think so."],   # Michael, Dec 12

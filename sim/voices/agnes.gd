@@ -191,6 +191,15 @@ const LINES = {
 	"gainsayer_minion": "There's no {minion} among us, love. That's one worry we can all put down.",
 	"gainsayer_burden": "No one here is {burden}, love. That's what I learned the first night.",
 	"gainsayer_person": "{person} wasn't the Demon on the first night. I can't promise you more about them than that.",
+	# The Coroner (Michael, Dec 25; docs/design/coroner_lines.md).
+	"coroner_chose": "I've chosen {target}, love. If the worst should happen, I'll learn who had an eye on them. Remember I told you, won't you?",
+	"coroner_wont_say": "I've made my choice, dear, but I'd best not say whose name it is. If word reached the Demon, it would pass them by. A mercy for them, but then I'd have nothing to tell you.",
+	"coroner_good": "{target} was good, bless them.",
+	"coroner_evil": "I'm sorry to say it, but {target} was evil.",
+	"coroner_list": "And these are the gifts that touched them while they lived: {roles}.",
+	"coroner_none": "And no gift ever touched them, kind or cruel. Not one.",
+	"coroner_off_list": "{claimant} says they read {target}, but I found no {role}'s touch on them. I'd like to know why that is.",
+	"coroner_vouch": "{coroner} told me on {day} that they'd chosen {target}, loves. I've not forgotten it.",
 	"gainsayer_callout": "{claimant} says they're {burden}, but no one here is. I don't say it to be unkind; it's what I learned.",
 	"gainsayer_callout_objection": "But I am {burden}, love. If you say no one is, your gift has led you wrong.",
 	"gainsayer_callout_answer": "I'm only telling you what I learned. One of us has it wrong, and I don't think it's me.",
@@ -425,6 +434,7 @@ const LINES = {
 	"back_sighting_against": "I believe {witness} about {night}, neighbors. {target} was out, and that troubles me.",
 	"back_contradiction_against": "{target}'s story doesn't sit right, neighbors. We've all heard why.",
 	"back_reading_for": "I believe {reader}'s reading, neighbors. It speaks well of {target}.",
+	"back_pair_for": "I believe {reader}'s reading, neighbors. It may speak well of {target}.",
 	"back_home_for": "I believe {witness}, neighbors. {target} stayed in on {night}.",
 	"confront_deny": ["No, dear. Whatever {reader} says about {night}, it isn't so."],
 	"confront_deny_to_town": ["No. Whatever {reader} says about {night}, it isn't so, and I'd tell every one of you the same."],   # Michael, Dec 23

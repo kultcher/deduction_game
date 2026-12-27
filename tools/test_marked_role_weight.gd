@@ -1,6 +1,6 @@
 ## A gift that checks a Marked soul by name (Michael, Dec 6): the judge allows the good-but-Marked
 ## explanation at Tuning.Setup.MARKED_CHECK_CHANCE, "more often than not, but by no means a
-## guarantee". The Gravedigger and Executor naming the soul's role as evil (not the sim's own 30%
+## guarantee". The Gravedigger and Coroner naming the soul's role as evil (not the sim's own 30%
 ## for these gifts), and the Seer's "Demon". Exact weights from the role check, on a small
 ## hand-built town.
 extends SceneTree
@@ -29,8 +29,8 @@ func _init() -> void:
 		"world_options": {"roles": true, "identities": true, "modifiers": ["marked"]}}
 	var universe: Array = Solver.universe(view)
 	var even: float = float(Tuning.Setup.MARKED_CHECK_CHANCE)
-	for role in ["gravedigger", "executor"]:
-		var data: Dictionary = {"executed": "b", "role": "poisoner"} if role == "gravedigger" else {"target": "b", "role": "poisoner"}
+	for role in ["gravedigger", "coroner"]:
+		var data: Dictionary = {"executed": "b", "role": "poisoner"} if role == "gravedigger" else {"target": "b", "chosen": 1, "align": "evil", "roles": []}
 		var at: Dictionary = {"day": 1, "phase": "night"} if role == "gravedigger" else {"day": 2, "phase": "morning"}
 		var card: Dictionary = {"id": "r", "fact_id": "r", "kind": "report", "source": "a", "role": role, "night": 1, "data": data, "subject": "", "subjects": ["b"], "observed_at": at}
 		var w: PackedFloat64Array = Roles.fits_weights(view, universe, [card], {}, {}, false)
@@ -45,8 +45,8 @@ func _init() -> void:
 			if not a_evil and b_evil and is_equal_approx(w[i], 1.0):
 				evil_fit = true
 		check(not marked_good.is_empty() and marked_good.all(func(x): return is_equal_approx(x, even)),
-			"%s naming a good Marked soul as the Poisoner: weighed at the judge's Marked check chance (%s; %.2f)" % [role, marked_good, even])
-		check(evil_fit, "%s naming the real Poisoner: fits in full" % role)
+			"%s reading a good Marked soul as evil: weighed at the judge's Marked check chance (%s; %.2f)" % [role, marked_good, even])
+		check(evil_fit, "%s reading someone evil as evil: fits in full" % role)
 	# The Seer (Michael, Dec 6): a Marked soul checked by the Seer registers as the Demon at the
 	# same chance (test_augur_rework checks the Augur's). Demon 0, Marked 1, the one Red Herring candidate 3; the pair is 1 and 2.
 	var seer_p: float = float(Tuning.Setup.MARKED_CHECK_CHANCE)

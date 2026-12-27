@@ -191,6 +191,15 @@ const LINES = {
 	"gainsayer_minion": "There's no {minion} among us. That's what I learned, and I'm not trying to steer you away from anyone, I promise.",
 	"gainsayer_burden": "No one here is {burden}. I know that's a strange thing to be sure of.",
 	"gainsayer_person": "{person} wasn't the Demon on the first night. I'm not saying they're good! Only that they weren't the Demon.",
+	# The Coroner (Michael, Dec 25; docs/design/coroner_lines.md).
+	"coroner_chose": "I chose {target}. That's what a Coroner does, we choose someone, and then we only learn anything if they die. I hate it. Please don't tell anyone.",
+	"coroner_wont_say": "I can't say who I chose. If the Demon finds out, it'll leave them alone, which would be good! For them. But then I'm no use to anyone.",
+	"coroner_good": "{target} was good.",
+	"coroner_evil": "{target} was evil. I keep going over it, as if that would change anything.",
+	"coroner_list": "And these are the gifts that were used on them: {roles}. I don't know what it all means yet.",
+	"coroner_none": "And no gift was ever used on them. I did look, I promise.",
+	"coroner_off_list": "{claimant} says they read {target}. I'm not calling anyone a liar, but there's no {role} on my list, and I can't stop thinking about it.",
+	"coroner_vouch": "It's true, {coroner} did choose {target}. They told me on {day}, and I've been so worried I'd let it slip.",
 	"gainsayer_callout": "{claimant} says they're {burden}, but I learned that no one is. I'm not calling anyone a liar. Well, perhaps I am.",
 	"gainsayer_callout_objection": "But I'm {burden}. I'm not making it up! If your gift says no one is, then it's wrong. Sorry, but it is.",
 	"gainsayer_callout_answer": "I know, I'd doubt me too. But it's what I learned. One of us has to be wrong.",
@@ -426,6 +435,7 @@ const LINES = {
 	"back_sighting_against": "I believe {witness}, I think. No, I do. {target} was out on {night}.",
 	"back_contradiction_against": "I wanted {target}'s story to add up. It just doesn't, does it? We all heard why.",
 	"back_reading_for": "I believe {reader}'s reading. It's on {target}'s side, isn't it? It sounded that way to me.",
+	"back_pair_for": "I believe {reader}'s reading. It could be on {target}'s side, couldn't it? It sounded that way to me.",
 	"back_home_for": "{witness} said {target} stayed in on {night}. I believe that. Shouldn't it count for something?",
 	"confront_deny": ["No. Sorry. Whatever {reader} says about {night}, it's wrong."],
 	"confront_deny_plain": ["That's, sorry, that's wrong. I'm not evil. Honestly."],   # Michael, Dec 12

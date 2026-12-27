@@ -624,12 +624,15 @@ static func named_in(g, id: String) -> Array:
 				var rel_txt: String = "same alignment as %s" % partner_nm if d.get("same", false) else "different alignment from %s" % partner_nm
 				out.append("%s (#%d: %s's Magistrate reading, night %d)" % [rel_txt, c["n"], src, c.get("day", 1)])
 			continue
-		if role_id == "executor":
+		if role_id == "coroner":
 			if str(d.get("target", "")) == id:
-				if d.has("role"):
-					out.append("learned upon death to be the %s (#%d: %s's Executor reading, day %d)" % [C.role_name(str(d.get("role", ""))), c["n"], src, c.get("day", 1)])
+				if d.has("align"):
+					var chosen_by: String = C.role_def("coroner").listed(d.get("roles", []))
+					out.append("%s, and %s (#%d: %s's Coroner reading, day %d)" % [str(d.align), "chosen by " + chosen_by if chosen_by != "" else "chosen by nothing", c["n"], src, c.get("day", 1)])
+				elif d.has("role"):
+					out.append("learned upon death to be the %s (#%d: %s's Coroner reading, day %d)" % [C.role_name(str(d.get("role", ""))), c["n"], src, c.get("day", 1)])
 				else:
-					out.append("named as Executor charge (#%d: %s's Executor reading, night 0)" % [c["n"], src])
+					out.append("the one the Coroner chose (#%d: told by %s)" % [c["n"], src])
 			continue
 		if role_id == "gainsayer":
 			if str(d.get("person", "")) == id:

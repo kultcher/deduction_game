@@ -190,6 +190,15 @@ const LINES = {
 	"gainsayer_minion": "There was no {minion} among us on the first night. Which minions there are is another question.",
 	"gainsayer_burden": "No one among us is {burden}. Of the other burdens, I can't speak.",
 	"gainsayer_person": "{person} was not the Demon on the first night. That is not to say {person} is innocent, which is a different matter.",
+	# The Coroner (Michael, Dec 25; docs/design/coroner_lines.md).
+	"coroner_chose": "In strict confidence: I have chosen {target}. Should they die, I shall learn their side, and which roles had chosen them. I'd ask you to remember that I said so beforehand.",
+	"coroner_wont_say": "I have made my choice, but I won't name them. If the Demon came to hear of it, it need only spare them, and I would have no evidence to offer.",
+	"coroner_good": "My findings on {target} are these. They were good.",
+	"coroner_evil": "My findings on {target} are these. They were evil.",
+	"coroner_list": "The roles that had chosen them were: {roles}. I can't say who holds them.",
+	"coroner_none": "No role had ever chosen them.",
+	"coroner_off_list": "{claimant} claims to have read {target}, yet no {role} appears in my findings. Either their gift failed them, or mine did, or that account is untrue.",
+	"coroner_vouch": "I can confirm one point. On {day}, {coroner} told me they had chosen {target}.",
 	"gainsayer_callout": "{claimant} tells us they are {burden}. My reading is that no one is. Both cannot be true.",
 	"gainsayer_callout_objection": "I must object. You say no one is {burden}, and I am. Either your gift has misled you, or you are misleading us.",
 	"gainsayer_callout_answer": "Then we have a plain contradiction. Either my gift has failed me, or you aren't what you say you are.",
@@ -424,6 +433,7 @@ const LINES = {
 	"back_sighting_against": "I see no cause to doubt {witness}: {target} was out on {night}.",
 	"back_contradiction_against": "{target}'s account is inconsistent, for the reasons already given.",
 	"back_reading_for": "I find {reader}'s reading credible. It supports {target}.",
+	"back_pair_for": "I find {reader}'s reading credible. It may support {target}.",
 	"back_home_for": "I see no reason to dispute {witness}: {target} remained at home on {night}.",
 	"confront_deny": ["That is not so, whatever {reader} says of {night}."],
 	"confront_deny_plain": ["The reading is in error. I am not evil."],   # Michael, Dec 12

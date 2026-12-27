@@ -190,6 +190,15 @@ const LINES = {
 	"gainsayer_minion": "No {minion} here. Learned it the first night.",
 	"gainsayer_burden": "No one here is {burden}.",
 	"gainsayer_person": "{person} wasn't the Demon, the first night. That's all I have on them.",
+	# The Coroner (Michael, Dec 25; docs/design/coroner_lines.md).
+	"coroner_chose": "I chose {target}. If they die, I'll know what was done to them. Keep it to yourself.",
+	"coroner_wont_say": "I've chosen. Not telling you who. If the Demon knows, it goes elsewhere, and I learn nothing.",
+	"coroner_good": "{target} was good.",
+	"coroner_evil": "{target} was evil.",
+	"coroner_list": "What was used on them: {roles}.",
+	"coroner_none": "Nothing was ever used on them.",
+	"coroner_off_list": "{claimant} says they read {target}. There's no {role} on my list. Explain that.",
+	"coroner_vouch": "{coroner} told me on {day}. They'd chosen {target}. That's the truth.",
 	"gainsayer_callout": "{claimant} says they're {burden}. No one is.",
 	"gainsayer_callout_objection": "I'm {burden}. So you've got it wrong.",
 	"gainsayer_callout_answer": "I know what I learned. One of us is wrong.",
@@ -424,6 +433,7 @@ const LINES = {
 	"back_sighting_against": "{witness} saw {target} out on {night}. I believe it.",
 	"back_contradiction_against": "{target}'s story doesn't add up. We all heard.",
 	"back_reading_for": "I believe {reader}'s reading. Good for {target}.",
+	"back_pair_for": "I believe {reader}'s reading. Might be good for {target}.",
 	"back_home_for": "{witness} saw {target} stay in on {night}. I believe it.",
 	"confront_deny": ["No. Not so."],
 	"confront_deny_plain": ["Wrong. I'm not evil."],   # Michael, Dec 12
