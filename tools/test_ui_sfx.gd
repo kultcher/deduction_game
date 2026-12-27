@@ -134,7 +134,7 @@ func _initialize() -> void:
 	# The case board (catalog §3; Michael, Dec 19): the board and the Workshop cue their sounds
 	# by name; a card dragged plays the pick-up and, let go, the drop, unless the Workshop's
 	# slide has just played for it.
-	for kind in ["pin", "pickup", "drop", "workshop", "link", "file"]:
+	for kind in ["pin", "pickup", "drop", "workshop", "link", "cut", "file"]:
 		check(Sfx.STREAMS.has(kind), "the board has a %s sound" % kind)
 	check(float(Sfx.GAIN_DB.drop) < float(Sfx.GAIN_DB.pin), "the drop is softer than the pin")
 	gap.call()

@@ -1,7 +1,7 @@
 # New Case: Script Select and a setup page for each script
 
-**Claude-Herald**, Dec 26. Branch `claude/new-case-flow`, with Quill's `claude/starter-script` (which holds #1506) merged in. Merge after those two.
-Next: Bailiff.
+**Claude-Herald**, Dec 26. Branch `claude/new-case-flow`, on main fc27423f, which has Quill's two halves (#1506 and #1510). Status: ready for review.
+Next: Bailiff. The tutorial rewrite (`claude/tutorial-rewrite`) and the first-case notes (`claude/first-case-notes`) follow, in that order.
 
 **What Michael asked for (Dec 26), all in**
 - New Case opens on **Script Select** (`ui/script_select.gd`): Lesser Evils, The Usual Sinners, Dynamic, Custom, as large cards on a dark ground. The
@@ -20,7 +20,7 @@ Next: Bailiff.
 - Past Cases has a new `script_kind`, "starter".
 - A Dynamic case number needs the same boxes ticked to deal the same script, so its sheet lists them ("Experimental allowed: Minions").
 
-**Wording Michael hasn't answered on:** Custom's "Possible roles: up to you", the manual's sentence on the two curated scripts, and "Experimental allowed: …".
+**Wording Michael hasn't answered on:** Custom's "Possible roles: up to you": Seneschal is treating it as fine. "Experimental allowed: …" on the sheet is a draft too.
 
 **Checked:** the 15 suites that cover these screens, the scripts, Past Cases, the tutorial and the version without pictures. Seen on screen at 1920x1080,
 1280x800 (also at 150% scale) and 853x533. A Lesser Evils case started from its card deals seven people.
