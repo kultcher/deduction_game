@@ -281,11 +281,13 @@ func _friend_speaks(w, n, d: Dictionary, lines: Array, facts: Array, mind) -> vo
 	f["public"] = true
 	f["text"] = "%s says %s told them on %s that they had chosen %s." % [l.name, n.name, day, who]
 	facts.append(f)
-	told.entry["shared"] = true
 	var Meeting = load("res://sim/mind_meeting.gd")
 	for x in w.living():
 		if x != l and x != n:
 			Meeting.apply_info(w, x, n, told.entry, content().RELAY_WEIGHT * Meeting.heard_weight(x, l), l.id, false, true)
+	# Only now: whoever hears a reading already told the town takes it as heard from its reader, and this is the friend's word, worth nothing
+	# where the friend is evil and made it up (MindLedger's `passed_on`, CoronerList.vouched; Codex on #1517).
+	told.entry["shared"] = true
 	w.dlog.think(l.id, "coroner_friend", "Backs up %s, who had told it of choosing %s." % [n.name, who], {"coroner": n.id, "target": str(d.target)})
 
 

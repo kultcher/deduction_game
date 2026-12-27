@@ -202,33 +202,26 @@ static func _build(m) -> void:
 			m.action_title.text = "Vote on %s" % w.by_id[nm["nominee"]].name
 			m._vote_row_built_ms = Time.get_ticks_msec()
 			if nm.get("proceeded", false):
-				# After Proceed (or Present, or auto-Proceed): the vote, and Clemency.
+				# After Proceed (or Present, or auto-Proceed): the vote, a case if none is on it yet, and Clemency.
 				# A vote, like Clemency below, is spent at once: the weightier commit sound (sfx catalog §2).
 				Sfx.mark(m._button(m.actions, "Vote to execute", settled(m, func(): m._run("vote yes"))), "commit")
 				Sfx.mark(m._button(m.actions, "Vote to spare", settled(m, func(): m._run("vote no"))), "commit")
+				# A case can still be put right up to the vote, one filed since Proceed included, unless one is already on
+				# this nomination (Michael, Dec 26; playtest 70821).
+				if not m.g.statement_used:
+					_present_on_nominee(m, nm["nominee"])
 			else:
 				# Phase 1 (Dec 1 rework): Present, Press and Proceed from the start; the
 				# vote buttons wait until Proceed. Present is always shown but disabled
 				# once a case is on this nomination (statement_used); a case presented
 				# from the floor today does not disable it (separate budget).
-				var nominee: String = nm["nominee"]
-				var cases: Array = GameMeeting.nomination_cases(m.g, nominee)
-				# Always the picker, live even with no case filed (Michael, Dec 9, replacing the
-				# Workshop shortcut of Nov 22: nothing could be presented from there; playtest 73881, note 1).
-				var put = m._button(m.actions, "Present a case about them…", func():
-					Pickers.card(m, "Present a case about %s" % w.by_id[nominee].name,
-						func(c): return GameMeeting.nomination_case_rejection(m.g, c, nominee) == "", func(num, _x): m._run("case %d" % num), false,
-						false, NO_CASE_NOTE % w.by_id[nominee].name if cases.is_empty() else "", true))
-				if m.g.statement_used:
-					put.disabled = true
-					put.tooltip_text = "You've already put a case on this nomination."
-				else:
-					put.tooltip_text = "Put one filed case about them to the town before the vote. It doesn't use your Present." if not cases.is_empty() else NO_CASE_NOTE % w.by_id[nominee].name
+				_present_on_nominee(m, nm["nominee"])
 				if nm.get("press", "") == "open":
 					var pr = m._button(m.actions, "Press them before the town…", func(): pass)
 					pr.tooltip_text = "One public question before the town weighs in."
 					pr.pressed.connect(func(): Pickers.press_menu(m, pr, nm["nominee"]))
-				var proceed = m._button(m.actions, "Proceed", func(): m._run("hear"))
+				# Settled like the votes: a second click meant for the press can't land on it (Michael, Dec 26; playtest 70821).
+				var proceed = m._button(m.actions, "Proceed", settled(m, func(): m._run("hear")))
 				proceed.tooltip_text = "The town has spoken; move on to the vote." if nm.get("supporters_done", false) else "Let bystanders speak for or against them; then vote."
 			# From the start of the nomination, as the prompt says (Michael, Nov 27); it waited for
 			# Proceed (playtest, Nov 30).
@@ -513,8 +506,23 @@ static func hint(m, t: String) -> void:
 	m.actions.add_child(l)
 
 
+## Present on a nomination: always the picker, live even with no case filed (Michael, Dec 9, replacing the Workshop
+## shortcut of Nov 22: nothing could be presented from there; playtest 73881, note 1).
+static func _present_on_nominee(m, nominee: String) -> void:
+	var nm_name: String = m.g.w.by_id[nominee].name
+	var none: bool = GameMeeting.nomination_cases(m.g, nominee).is_empty()
+	var put = m._button(m.actions, "Present a case about them…", settled(m, func():
+		Pickers.card(m, "Present a case about %s" % nm_name,
+			func(c): return GameMeeting.nomination_case_rejection(m.g, c, nominee) == "", func(num, _x): m._run("case %d" % num), false,
+			false, NO_CASE_NOTE % nm_name if GameMeeting.nomination_cases(m.g, nominee).is_empty() else "", true)))
+	if m.g.statement_used:
+		put.disabled = true
+		put.tooltip_text = "You've already put a case on this nomination."
+	else:
+		put.tooltip_text = "Put one filed case about them to the town before the vote. It doesn't use your Present." if not none else NO_CASE_NOTE % nm_name
+
 ## `cb`, unless the vote row was built under VOTE_SETTLE_MS ago: a click queued before the row was
-## rebuilt can't land on a vote or on Clemency (playtest 58715).
+## rebuilt can't land on a vote, on Clemency (playtest 58715) or on Proceed (playtest 70821).
 static func settled(m, cb: Callable) -> Callable:
 	return func():
 		if Time.get_ticks_msec() - int(m._vote_row_built_ms) < VOTE_SETTLE_MS:

@@ -33,8 +33,40 @@ func check(ok: bool, label: String) -> void:
 
 func _init() -> void:
 	_run()
+	_friend_heard()
 	print("Coroner, the judge's half: %d checks, %d failures" % [checks, fails])
 	quit(1 if fails > 0 else 0)
+
+
+## The friend's word by the way it really travels: they speak after the list, a listener who had heard nothing of the choice remembers it as
+## the friend's word, and only the friend is counted as having known (Codex on #1517). Placed: the choice, whom it was told to, and the list.
+func _friend_heard() -> void:
+	var f: Dictionary = Seeds.search(2, func(g):
+		var c = g.w.living_with_role("coroner")
+		var dead: Array = g.w.npcs.filter(func(m): return not m.alive and int(m.death_day) == 1)
+		if c == null or c.is_evil() or c.claim_public or c.silenced or dead.is_empty():
+			return {}
+		var good: Array = g.w.living_good().filter(func(m): return m != c and not m.silenced)
+		return {"c": c, "t": dead[0], "friend": good[0], "l": good[1]} if good.size() >= 2 else {}, 7, Seeds.SEEDS_FROM, 60, dealt_from)
+	check(not f.is_empty(), "a deal with a Coroner who hasn't claimed, two good people and somebody dead")
+	if f.is_empty():
+		return
+	var w = f.g.w
+	var c = f.c
+	c.coroner_target = f.t.id
+	c.coroner_day = 1
+	c.coroner_resolved = true
+	var chose: Dictionary = {"role": "coroner", "day": 1, "phase": 2, "shared": false, "true": true, "data": {"target": f.t.id, "chosen": 1, "assigned": true}, "text": "test choice"}
+	c.dialogue_memory["coroner_confided"] = {"to": f.friend.id, "day": 1, "entry": chose}
+	c.info_log = [{"role": "coroner", "day": 2, "phase": 0, "data": {"target": f.t.id, "chosen": 1, "align": "evil" if f.t.is_evil() else "good", "roles": ["demon"]}, "text": "test list", "shared": false, "true": true}]
+	var lines: Array = []
+	load("res://sim/mind_meeting.gd")._go_public(w, c, lines, [], true)
+	check(lines.any(func(x): return str(x.get("speaker", "") if x is Dictionary else "") == f.friend.id) and chose.shared, "the friend backs them up, and the town has heard it")
+	load("res://sim/mind.gd").refresh_beliefs(w, f.l, " (test)")
+	var cards: Array = f.g._workshop_plans[f.l.id + ":good"].prepared.view.cards
+	var word: Array = cards.filter(func(x): return str(x.get("role", "")) == "coroner" and x.get("data") is Dictionary and x.data.get("assigned", false))
+	check(word.size() == 1 and word[0].get("passed_by", {}).keys() == [f.friend.id], "a listener holds it as the friend's word: %s" % str(word.map(func(x): return x.get("passed_by", {}))))
+	check(CoronerList.vouched(cards, f.l.id) == [[c.id, [f.friend.id]]], "and only the friend knew beforehand, not the listener: %s" % str(CoronerList.vouched(cards, f.l.id)))
 
 
 static func dealt_from():

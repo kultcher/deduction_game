@@ -111,6 +111,22 @@ func _judged() -> void:
 	check(not rest.is_empty() and rest.weights.size() == board.weights.size() and range(board.weights.size()).all(func(i): return is_equal_approx(rest.weights[i], board.weights[i])),
 		"with that rumour on the board, the rest is judged just as before")
 
+	# Nor does a Medium's account that says nothing spoil the rest, told to the town and cited as well (the reveal's "why you lost" probe, Dec 27).
+	# Built as the Medium's own reading of that kind is; it's injected, from Kiran, because this town had no Medium.
+	var mute = _town()
+	var item := {"type": "nothing", "lie": false}
+	var told: Dictionary = preload("res://game/workshop_bridge.gd")._reading("kiran", {"role": "medium", "day": 2, "phase": 3, "data": {"dead": "isolde", "item": item},
+		"text": "communing: " + preload("res://sim/roles/medium.gd").new().medium_text(mute.w, mute.w.by_id.isolde, item)})
+	told["learned"] = [{"via": "kiran", "public": true, "day": 3}]
+	preload("res://game/game_board.gd").add_card(mute, told)
+	var mute_view: Dictionary = Live.view(mute)
+	var nothing: Array = mute_view.cards.filter(func(c): return "nothing they hadn't already told us" in str(c.text))
+	check(nothing.size() == 1 and nothing[0].kind == "context" and not nothing[0].unweighable and preload("res://game/game_meeting.gd").already_public(mute, mute.board[-1]),
+		"a Medium who learned nothing new is a card the player can cite, and the town has heard it")
+	var heard: Dictionary = Picks.board_odds(mute, mute_view, "agnes")
+	check(not heard.is_empty() and heard.weights.size() == board.weights.size() and range(board.weights.size()).all(func(i): return absf(heard.weights[i] - board.weights[i]) < 0.0001),
+		"with it on the board, the rest is judged just as before")
+
 	# Several Lying calls on one person are one judgement, right only if they all are (Michael, Dec 25).
 	var lies: Dictionary = {}
 	for x in view.cards.filter(func(c): return c.source == "dorian" and c.role == "lamplighter" and c.kind == "report"):
