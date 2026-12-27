@@ -130,6 +130,14 @@ func _test_stage() -> void:
 	await process_frame
 
 
+## Nothing about the block or the votes while the town gives its opening testimony (Michael, Dec 26; playtest 70821).
+func _test_opening(scene) -> void:
+	var mv = scene.meeting_view
+	_check(scene.g.meeting_streaming(), "the meeting opens on the town's testimony")
+	mv.stage._process(10.0)   # past the dusk arrival, if it's still held
+	mv.refresh()
+	_check(mv.opening_testimony() and not mv.block_panel.visible, "who's on the block stays away during it")
+
 func _test_meeting(scene) -> void:
 	var g = scene.g
 	var mv = scene.meeting_view
@@ -144,6 +152,8 @@ func _test_meeting(scene) -> void:
 				scene._run("bye")
 			_:
 				scene._run("wait")
+		if g.state == "meeting":
+			_test_opening(scene)
 		scene.finish_streaming()
 		if scene.conversation_finished:
 			scene._leave_finished_conversation()
@@ -152,6 +162,8 @@ func _test_meeting(scene) -> void:
 	if g.state != "meeting":
 		return
 	mv.stage.clear()
+	mv.refresh()
+	_check(not mv.opening_testimony() and mv.block_panel.visible, "and it's there once the testimony is over")
 	# The command that opens the meeting can carry the day's last conversation line (the
 	# evening's last question): that stays in the conversation view, not on the stage.
 	var other = g.w.living()[0]

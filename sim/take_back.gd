@@ -7,7 +7,7 @@
 ##   - the new gift is then claimed as any gift is, with its readings.
 ## Evil does it when it has been caught (cornered), and only for a gift that explains every night it's known to have been out.
 ## It tries, in order (Michael, Dec 25): its safe spare; a guess at a gift nobody has claimed, once most of the town has; and, as
-## rarely as any double claim, a gift someone good has claimed. Otherwise it stands firm. Good people have nothing to take back until they can lie (step 2); the act is the same for them.
+## rarely as any double claim, a gift someone good has claimed. Otherwise it stands firm. Good people take back only a lie told to stay safe (sim/safety_lie.gd), and only for the truth.
 extends RefCounted
 
 const C = preload("res://sim/content.gd")
@@ -26,6 +26,9 @@ static func done(w, id: String) -> bool:
 
 ## The gift `n` would change to at its turn, with why, or {}: {now, why, cause}.
 static func wants(w, n) -> Dictionary:
+	if w.good_lies and not n.is_evil():
+		var clean: Dictionary = load("res://sim/safety_lie.gd").comes_clean(w, n)
+		return {} if clean.is_empty() else {"now": str(n.role), "why": clean.why, "cause": clean.cause, "how": "truth", "rival": ""}
 	if not w.good_lies or not n.is_evil() or n.turned or n.silenced or not n.claim_public or done(w, n.id):
 		return {}  # a turned soul keeps its own gift as its cover, and it's true
 	if n.id in w.meeting.get("nominated", []) or str(w.meeting.get("block", "")) == n.id:
@@ -143,8 +146,9 @@ static func would_cover(w, n, role: String, nd: int) -> bool:
 		return nd >= C.role_def(role).min_gift_day
 	return load("res://sim/mind_press.gd").bluff_duty_covers(w, n, role, nd)
 
-## `n` takes its public claim back before the town and claims `now` instead. Adds the lines and cards.
-static func take_back(w, n, now: String, why: String, lines: Array, facts: Array, how: String = "", rival: String = "") -> Dictionary:
+## `n` takes its public claim back before the town and claims `now` instead. Adds the lines and cards. `share`: it tells its readings with the new claim;
+## `say_held`: keeping them, it says so.
+static func take_back(w, n, now: String, why: String, lines: Array, facts: Array, how: String = "", rival: String = "", share: bool = true, say_held: bool = true) -> Dictionary:
 	if not w.good_lies or not n.claim_public or done(w, n.id) or now == n.claimed_role or C.ROLES.get(now, {}).get("align", "") != "good" \
 			or (not n.is_evil() and now != n.role):  # someone good comes back to the truth
 		return {}
@@ -180,7 +184,7 @@ static func take_back(w, n, now: String, why: String, lines: Array, facts: Array
 		w.dlog.think(n.id, "lie", "Gives up the %s and claims the %s instead%s: %s." % [C.role_name(was), C.role_name(now), {"guess": ", guessing that nobody living holds it", "double": ", though %s has claimed it" % (w.by_id[rival].name if rival != "" else "someone")}.get(how, ""), why], {"lie": true, "why": why, "from": was, "to": now})
 	n.claim_public = false
 	n.claimed_role = ""
-	_meeting()._go_public(w, n, lines, facts, true, true, true)
+	_meeting()._go_public(w, n, lines, facts, share, say_held, share)
 	return rec
 
 ## The card a take-back leaves, stamped with when it was said, whenever it's heard.
