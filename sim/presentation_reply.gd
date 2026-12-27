@@ -116,7 +116,7 @@ static func _evil(w, n, ded: Dictionary, board: Array, scale: float, c: Dictiona
 				approved[field] = prior[field]
 	var forced: String = ""   # the answer what it has said aloud leaves it: "own", or "half" when none of its own fits
 	var said: String = Evil.said_side(w, n, c.get("a", "")) if audience == "town" else ""
-	if said != "" and _side_of(c, str(approved["stance"])) not in ["", said]:
+	if said != "" and _spoken_side(c, approved) not in ["", said]:
 		# It has taken the other side aloud at this meeting: whichever of its two answers agrees with that
 		# is the one it gives. When neither does, the case has changed its mind, and the answer says so
 		# (Michael, Dec 22; playtest 32927). Checked after a repeated case takes up its earlier answer, which
@@ -138,7 +138,7 @@ static func _evil(w, n, ded: Dictionary, board: Array, scale: float, c: Dictiona
 			w.dlog.think(n.id, "argument", "Evil: has already spoken %s %s at this meeting, and answers to match." % [said, c.get("a", "")],
 				{"use": "said_" + said, "target": c.get("a", "")})
 	if audience == "town" and speak and not n.silenced:
-		Evil.note_said(w, n, c.get("a", ""), _side_of(c, str(approved["stance"])))
+		Evil.note_said(w, n, c.get("a", ""), _spoken_side(c, approved), {"would_hang": "yes", "no_hang": "no"}.get(_spoken_vote(approved), ""))
 	if speak and not n.silenced and str(c.get("a", "")) == n.id and Deduction.spoken_type(c) in ["turned", "secret_mod", "inconsistent"]:
 		# It says of itself what a good soul in its place would (Presentations.about_self_key).
 		w.dlog.think(n.id, "lie", ("Denies having turned, though the curse turned it." if n.turned and c["type"] == "turned"
@@ -188,6 +188,16 @@ static func _side_of(c: Dictionary, stance: String) -> String:
 		return ""
 	return points if stance == "accept" else ("for" if points == "against" else "against")
 
+## How an answer says its giver would vote: "would_hang", "no_hang", or "" when it doesn't say.
+static func _spoken_vote(answer: Dictionary) -> String:
+	return str(answer.get("voiced_vote", "")) if answer.has("voiced_text") else ""
+
+## The side an answer takes aloud, by the vote it announces where it announces one: "Not convinced. Voting to hang anyway" is against them, and
+## "I agree, but I wouldn't hang them" is for them (Michael, Dec 22; playtest 70821, case #91: Lian said the first, then voted no as if having spoken up).
+static func _spoken_side(c: Dictionary, answer: Dictionary) -> String:
+	var vote: String = _spoken_vote(answer)
+	return {"would_hang": "against", "no_hang": "for"}[vote] if vote in ["would_hang", "no_hang"] else _side_of(c, str(answer["stance"]))
+
 ## Whether evil drops its good self's "something I already knew" from an answer about `subject`. About a teammate, what
 ## the good self knew can be a sighting of them that evil keeps back when asked (MindAnswers), so the hint would lead
 ## to nothing (Beadle, Dec 24). The good self doesn't know its team, so it's settled here, where evil takes its answer.
@@ -197,7 +207,7 @@ static func hides_what_it_knew(w, n, subject: String, causes: Dictionary) -> boo
 ## The first of these answers that doesn't speak against the side already taken aloud, or {}.
 static func _answer_that_fits(c: Dictionary, said: String, answers: Array) -> Dictionary:
 	for a in answers:
-		if not a.is_empty() and _side_of(c, str(a["stance"])) in ["", said]:
+		if not a.is_empty() and _spoken_side(c, a) in ["", said]:
 			return a
 	return {}
 

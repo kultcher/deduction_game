@@ -105,6 +105,20 @@ func _run(g) -> void:
 	var no := {"stance": "reject"}
 	_check(Reply._answer_that_fits(evil_case, "for", [yes, no]) == no, "of two answers, the one that fits its word")
 	_check(Reply._answer_that_fits(evil_case, "for", [yes, yes]).is_empty(), "neither fits: the case has changed its mind")
+	# The vote it announces is what counts, both ways round (playtest 70821, case #91).
+	var anyway := {"stance": "reject", "voiced_text": "Not convinced. Voting to hang anyway.", "voiced_vote": "would_hang"}
+	var but_no := {"stance": "accept", "voiced_text": "Convinced, but I won't vote to hang.", "voiced_vote": "no_hang"}
+	_check(Reply._spoken_side(evil_case, anyway) == "against" and Reply._spoken_side(evil_case, but_no) == "for" and Reply._spoken_side(evil_case, no) == "for", "\"voting to hang anyway\" is against them, and \"but I won't vote to hang\" for them")
+	_check(Reply._answer_that_fits(evil_case, "against", [anyway]) == anyway, "so it fits having spoken against them")
+	w.meeting["block"] = ""
+	w.meeting["evil_side"] = {}
+	Evil.note_said(w, m, t.id, "against", "yes")
+	m.shadow.suspicion[t.id] = 0.02   # its good self would vote no
+	_check(MindVote.vote(w, m, t.id, "player", true, "", 1) and _logged(w, m.id, "said_yes") == 1, "having said it would vote to hang them, it does, though its good self wouldn't")
+	Evil.note_said(w, m, t.id, "for")
+	_check(not MindVote.vote(w, m, t.id, "player", true, "", 1), "until it says otherwise")
+	Evil.note_said(w, m, w.demon_id, "against", "yes")
+	_check(not MindVote.vote(w, m, w.demon_id, "player", true, "", 1), "never the Demon, with no Scion to take its place")
 	# A real case before the town, on a card for the test. Whatever it answers is what it now stands by.
 	var card: int = GameBoard.add_card(g, {"kind": "sighting", "source": good.id, "subject": [t.id], "block": t.home_block, "day": 1, "phase": C.NIGHT, "text": "Seen out."})
 	var ded: int = GameBoard.file_deduction(g, {"type": "suspicious", "a": t.id}, [card])

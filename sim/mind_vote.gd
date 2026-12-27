@@ -66,6 +66,9 @@ static func _vote_impl(w, v, nominee: String, nominator: String, player_yes: boo
 		if Evil.said_side(w, v, nominee) == "for" and not (evil_yes and Evil.demon_needs_rescue(w)):
 			w.dlog.think(v.id, "vote", "no on %s. Evil: spoke up for them at this meeting, and votes as it spoke." % nominee, {"evil": true, "use": "said_for"})
 			return false
+		if Evil.said_yes(w, v, nominee):
+			w.dlog.think(v.id, "vote", "YES on %s. Evil: said at this meeting that it would vote to hang them, and does." % nominee, {"evil": true, "use": "said_yes"})
+			return true
 		# Shadow self (step 2): vote as their good self would, unless breaking cover is worth it.
 		# A dry run (refresh false) doesn't wake the shadow, whose sync and creation would stay behind.
 		var sh_yes = shadow_eval(w, v, func(sh): return vote(w, sh, nominee, nominator, player_yes, statement, yes_so_far)) if refresh else null
@@ -521,6 +524,8 @@ static func _evil_surely_yes(w, v, nominee: String, by: String) -> bool:
 		return false
 	if Evil.said_side(w, v, nominee) == "for":
 		return false
+	if Evil.said_yes(w, v, nominee):
+		return true
 	var mate: bool = Evil.is_teammate(w, v, nominee)
 	if v.id == by and not mate:
 		return true

@@ -1459,7 +1459,8 @@ static func public_hostility(w, n) -> float:
 static func said_side(w, n, target: String) -> String:
 	return str(w.meeting.get("evil_side", {}).get(n.id, {}).get(target, "")) if n.is_evil() else ""
 
-static func note_said(w, n, target: String, side: String) -> void:
+## `vote`: how it said aloud it would vote on them, "yes" or "no", or "" when it didn't say.
+static func note_said(w, n, target: String, side: String, vote: String = "") -> void:
 	if not n.is_evil() or side == "" or target in ["", n.id] or not w.meeting.has("nominated"):
 		return
 	if not w.meeting.has("evil_side"):
@@ -1467,6 +1468,11 @@ static func note_said(w, n, target: String, side: String) -> void:
 	if not w.meeting["evil_side"].has(n.id):
 		w.meeting["evil_side"][n.id] = {}
 	w.meeting["evil_side"][n.id][target] = side
+	w.meeting.get_or_add("evil_vote", {})[n.id + "|" + target] = vote
+
+## Whether the last thing evil soul `n` said of `target` at this meeting was that it would vote to hang them.
+static func said_yes(w, n, target: String) -> bool:
+	return n.is_evil() and str(w.meeting.get("evil_vote", {}).get(n.id + "|" + target, "")) == "yes"
 
 ## Its Demon is on the block, and no Scion would take its place: saving it outranks what was said.
 static func demon_needs_rescue(w) -> bool:
