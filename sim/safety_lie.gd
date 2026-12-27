@@ -19,6 +19,14 @@ static func standing(n) -> String:
 	var role: String = str(n.dialogue_memory.get("safety_lie", {}).get("role", ""))
 	return role if role != "" and not n.is_evil() and n.claim_public and str(n.claimed_role) == role else ""
 
+## Whether the town doesn't know `n`'s real gift: it hasn't claimed, or it stands by a lie. Bringing out what the gift showed it costs it that (Codex on #1512).
+static func hidden(n) -> bool:
+	return not n.claim_public or standing(n) != ""
+
+## About to bring out before the town what only its real gift explains, `n` takes its lie back first. Whether it did.
+static func come_out(w, n, why: String, lines: Array, facts: Array) -> bool:
+	return standing(n) != "" and not _back().take_back(w, n, n.role, why, lines, facts, "truth").is_empty()
+
 ## Whether `l` was told `n`'s real gift in private while `n` claims another before the town: a secret for `l` to keep.
 static func keeps_secret(n, l) -> bool:
 	return standing(n) != "" and str(l.known_claims.get(n.id, {}).get("role", "")) == str(n.role)

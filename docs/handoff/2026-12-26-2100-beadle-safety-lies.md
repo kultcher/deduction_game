@@ -13,6 +13,8 @@ Step 2 of `docs/design/good_lies.md` (Michael, Dec 24 and 26), only with "Good t
 - **What they claim:** the Martyr, the Sexton or the Veteran, at random from those on the script that nobody they know of has claimed, living or dead, and that explain where they've been seen. They tell no reading.
 - **In private,** they repeat the lie to a Demonologist they don't trust, and tell the truth to one they do. A friend they told keeps the secret while they live. Evil told the truth in private goes by that.
 - **They come clean, once,** when someone else claims the gift, a sighting doesn't fit it, a reading is needed, four or fewer are left, the town is speaking against them before a vote, or they're about to hang.
+- **Until they come clean, their real readings stay out of the town's hearing** (Codex on #1512). Before that fix, a liar's next turn at a meeting could tell them all. Choosing to accuse,
+  nominate or clear someone with a reading, or to explain a night out, now means taking the lie back first.
 - Every lie, and every change of claim, has a logged reason for the reveal.
 
 `sim/safety_lie.gd`, with hooks in the meeting, podium, defence, private answers, gossip and `Evil.known_role`.
@@ -29,6 +31,7 @@ switch and off by default. That rate was the first count's. The recount with #14
 ## Small calls made on Michael's behalf
 
 - They name their real gift all the same when someone else claims it, four or fewer are left, or they hold a reading that points at someone or speaks for someone accused.
+- Someone who chooses to use a reading before the town, or to explain a night out by their gift, takes the lie back to do it. The choice is weighed as it is for someone who hasn't claimed.
 - A public claim by someone now dead counts as a rival's. Otherwise a liar could stand by a claim the town had already heard from someone else.
 
 ## Measured

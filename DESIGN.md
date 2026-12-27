@@ -1745,6 +1745,8 @@ log, never in `w.npcs`. Plan and history: `docs/archive/shadow_self_plan.md`.
   Evil that was told the truth goes by that, and otherwise believes the lie.
 - **Coming clean,** once, before the town: someone else claims the gift, they're seen out at night in a way it doesn't explain, a new reading points at someone or an old one
   speaks for someone accused, four or fewer are left, more voices are against them than for them before a vote, or they're about to hang.
+  They also do when they choose to bring out what only their real gift explains: to accuse, nominate or clear someone with a reading, or to say why they were out at night.
+  Until then they keep their real readings from the town, asked for or not, and each such choice costs them what it costs someone who hasn't claimed (Codex on #1512).
 - **How often:** in 21 of 100 games with nobody playing (8 of 60 with seven people, 13 of 40 with ten).
 
 ### Decided and open directions (evil)

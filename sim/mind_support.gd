@@ -423,7 +423,7 @@ static func _speak(w, s, d, choice: Dictionary, ctx: Dictionary, out: Dictionary
 			match choice.get("how", ""):
 				"reveal":
 					var before: int = lines.size()
-					MindMeeting._public_disclosure(w, s, lines, facts)
+					MindMeeting._come_forward(w, s, "its gift clears %s" % d.name, lines, facts)
 					if lines.size() == before:
 						# Nothing new to disclose (already public): say again what clears them, so
 						# the closing line has its reason in the same breath.

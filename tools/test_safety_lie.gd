@@ -190,6 +190,35 @@ func _instead_of_its_gift() -> void:
 	for why in reasons:
 		check(_naming(true, reasons[why]).s.claimed_role == "seer", "but it names its real gift when %s" % why)
 	_dead_claimants()
+	_readings_kept()
+
+## Its real readings stay out of the town's hearing while the lie stands, whatever brings it to speak; for a reason of its own it takes the lie back first (Codex on #1512).
+func _readings_kept() -> void:
+	var f: Dictionary = _deal()
+	var w = f.g.w
+	var s = f.s
+	var lines: Array = []
+	var facts: Array = []
+	var untold := func(n) -> bool: return not n.info_log.is_empty() and not n.info_log.any(func(e): return e.get("shared", false))
+	var plain := func(fs: Array) -> bool: return not fs.any(func(x): return x.kind == "info")
+	s.claimed_role = "sexton"   # Set by hand: a gift with no readings at all, whose menu would show it held some.
+	s.dialogue_memory.safety_lie.role = "sexton"
+	check(Lie.standing(s) == "sexton" and Podium.options(w, s).gift == "", "claiming the Sexton, the podium's menu doesn't show that it holds readings")
+	s.claimed_role = "martyr"
+	s.dialogue_memory.safety_lie.role = "martyr"
+	Meeting._public_disclosure(w, s, lines, facts)
+	check(untold.call(s) and plain.call(facts), "at its next turn it keeps its readings back")
+	check(Podium.press_readings(w, s).outcome == "nothing_new" and untold.call(s), "and at the podium, asked for them")
+	w.decision_draw_override = func(_d, _p, _who, _topic, _t, _e, _draw, _n): return 0.999
+	var called: Dictionary = load("res://sim/mind_call_on.gd").respond(w, s)
+	check(called.outcome != "deferred" and called.outcome != "deflected" and untold.call(s) and plain.call(called.facts), "and called on, says nothing of holding any (%s)" % called.outcome)
+	check(not Meeting.reveal_cost(w, s).is_empty(), "bringing out its gift costs it what it costs anyone still hiding")
+	# To clear someone. Given: that it chose to.
+	w.meeting["pending"] = {}
+	var d = w.living_good().filter(func(n): return n != s)[0]
+	var out: Dictionary = {"lines": [], "facts": [], "speakers": [], "for_ids": [], "against_ids": []}
+	load("res://sim/mind_support.gd")._speak(w, s, d, {"move": "exonerate", "side": "for", "how": "reveal", "entries": s.info_log.duplicate()}, {"for_ids": [], "spoken": [], "case_facts": []}, out)
+	check(s.claimed_role == "seer" and w.claims_withdrawn.size() == 1 and out.facts.any(func(x): return x.kind == TakeBack.KIND) and s.info_log.all(func(e): return e.get("shared", false)), "to clear someone with a reading, it takes the lie back and tells them")
 
 ## A gift someone now dead claimed before the town. Injected: the claim and the death.
 func _dead_claimants() -> void:

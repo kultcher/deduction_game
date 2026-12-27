@@ -61,6 +61,8 @@ static func options(w, d) -> Dictionary:
 
 
 static func _unshared_readings(d) -> int:
+	if load("res://sim/safety_lie.gd").standing(d) != "":
+		return 0   # the menu mustn't show that it holds any (Codex on #1512)
 	return d.info_log.filter(func(e): return not e.get("shared", false) and not e.get("disowned", false)).size()
 
 
@@ -249,7 +251,7 @@ static func press_night(w, d, nd: int, grounds: bool, admitted: bool = false, pr
 			# A good gift that took them out (the Sexton's toll): come out with it before the town.
 			# The account below tells of the toll, so the claim doesn't announce it again.
 			d.dialogue_memory["toll_told_public"] = true
-			MindMeeting._public_disclosure(w, d, lines, facts, false)
+			MindMeeting._come_forward(w, d, "only its real gift explains being out", lines, facts, false)
 			var duty_out: Dictionary = C.role_def(d.role).night_duty_alibi(w, d, nd, was_out, block, _mind(), C.block_name)
 			lines.append(duty_out["line"])
 			facts.append(duty_out["fact"])
@@ -261,7 +263,7 @@ static func press_night(w, d, nd: int, grounds: bool, admitted: bool = false, pr
 			outcome = "admitted"
 		elif outing == "withhold" and (admitted or admitted_before(d, nd)):
 			# Pressed again, it gives the gift that took it out (Michael, Nov 20).
-			MindMeeting._public_disclosure(w, d, lines, facts, false)
+			MindMeeting._come_forward(w, d, "only its real gift explains being out", lines, facts, false)
 			lines.append(_say(d, "podium_gift_outing", "So yes, I was out %s, on %s. That was my gift's work." % [C.spoken_when(nd, w.day), C.block_name(block)],
 				{"when": C.spoken_when(nd, w.day), "block": C.block_name(block)}))
 			facts.append({"kind": "alibi", "subject": [d.id], "home": false, "day": nd, "phase": C.NIGHT, "source": d.id, "block": block,
@@ -279,8 +281,8 @@ static func press_night(w, d, nd: int, grounds: bool, admitted: bool = false, pr
 			outcome = "refusal"
 		elif walking_gift:
 			_add_outing_stakes(w, d, parts)
-			if d.claim_public or _mind().decide(w, d, "podium_gift_outing", parts, "Pressed on night %d: admit I was out with my gift (%s)?" % [nd, d.role]):
-				MindMeeting._public_disclosure(w, d, lines, facts, false)
+			if not load("res://sim/safety_lie.gd").hidden(d) or _mind().decide(w, d, "podium_gift_outing", parts, "Pressed on night %d: admit I was out with my gift (%s)?" % [nd, d.role]):
+				MindMeeting._come_forward(w, d, "only its real gift explains being out", lines, facts, false)
 				lines.append(_say(d, "podium_gift_outing", "So yes, I was out %s, on %s. That was my gift's work." % [C.spoken_when(nd, w.day), C.block_name(block)],
 					{"when": C.spoken_when(nd, w.day), "block": C.block_name(block)}))
 				facts.append({"kind": "alibi", "subject": [d.id], "home": false, "day": nd, "phase": C.NIGHT, "source": d.id, "block": block,

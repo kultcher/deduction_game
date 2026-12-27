@@ -1232,7 +1232,7 @@ static func acknowledge_reading(w, listener, source, entry: Dictionary, teller: 
 ## gifts that hide from the demon or keep paying off, fear, privacy; less as the game
 ## wears on or the town thins out. 0 if they've already claimed it.
 static func reveal_cost(w, n) -> Dictionary:
-	if n.claim_public:
+	if not load("res://sim/safety_lie.gd").hidden(n):
 		return {}
 	var role: String = w.evil_plan["bluffs"][n.id] if n.is_evil() else n.role
 	var parts = {"privacy": (trait_of(n, "privacy") - 0.5) * Tuning.Meeting.REVEAL_COST_PRIVACY_SLOPE, "base": Tuning.Meeting.REVEAL_COST_BASE}
@@ -1287,6 +1287,12 @@ static func _public_disclosure(w, n, lines: Array, facts: Array, share_readings:
 		n.dialogue_memory.erase("confidence_requested")
 	_go_public(w, n, lines, facts, share_readings, say_held, asked)
 
+## Brings out what its gift showed it, for a reason of its own (`why`): to accuse someone, clear them, or explain itself. Someone standing by a
+## safety lie takes it back first (Codex on #1512).
+static func _come_forward(w, n, why: String, lines: Array, facts: Array, share_readings: bool = true) -> void:
+	if not load("res://sim/safety_lie.gd").come_out(w, n, why, lines, facts):
+		_public_disclosure(w, n, lines, facts, share_readings)
+
 ## Come out with their gift at the meeting (if not already) and share their unshared
 ## readings with the town. Adds the lines and cards; shared by the claim step and the
 ## reveal tier of an accusation.
@@ -1295,6 +1301,9 @@ static func _go_public(w, n, lines: Array, facts: Array, share_readings: bool = 
 	# A scripted case's hold (the tutorial's Seer) covers every public path: testimony, an
 	# accusation's reveal, the podium (Codex on #673).
 	if share_readings and load("res://sim/scripted_case.gd").holds_readings(w, n):
+		share_readings = false
+	# Standing by a safety lie, its real readings would give it away: it keeps them until it takes the lie back (Codex on #1512).
+	if load("res://sim/safety_lie.gd").standing(n) != "":
 		share_readings = false
 	var newly_claimed: bool = not n.claim_public
 	if not n.claim_public:
@@ -1707,7 +1716,7 @@ static func _accusation_body(w, n, t, s2: float, why: String, lines: Array, fact
 		if tier["tier"] == "reveal":
 			# This is already their accusation: the reading it brings out doesn't name a second.
 			_accusing_now = true
-			_public_disclosure(w, n, lines, facts)
+			_come_forward(w, n, "its gift points at %s" % t.name, lines, facts)
 			_accusing_now = false
 		elif tier["tier"] == "relay":
 			relay_reading(w, n, tier["src"], tier["entry"], lines, facts)
