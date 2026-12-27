@@ -19,7 +19,7 @@ const DEAL_IN_PLAY_TIP = "Custom game: always deal this one."
 const DEAL_BLUFF = "Evil bluff"
 const DEAL_BLUFF_TIP = "Custom game: never dealt to the town. Evil will claim it; the Demon first."
 
-## DRAFT for Michael (Dec 26).
+## Approved by Michael, Dec 26.
 const EXPERIMENTAL_NOTE = "* Experimental: it works, but hasn't been thoroughly tested. The town may take longer to think."
 
 const SIDES = [["town", "Town gifts", ScriptDef.TOWN_SIZE], ["minions", "Minions", ScriptDef.MINION_SIZE],
