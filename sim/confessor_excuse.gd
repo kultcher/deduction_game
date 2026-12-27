@@ -41,7 +41,7 @@ static func excuse_place(w, d, nd: int, block: String) -> String:
 		return ""
 	if nd < C.role_def("confessor").min_gift_day or nd >= w.day or block == "":
 		return ""
-	if confessor_gone_by(w, nd):
+	if confessor_gone_by(w, nd) or load("res://sim/denied_excuse.gd").avoids(w, d, "confessor"):
 		return ""
 	var places: Array = []
 	if C.LOCATIONS.has(str(d.work)):
