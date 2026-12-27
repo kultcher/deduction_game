@@ -6,7 +6,7 @@
 
 ## What it says
 
-`docs/design/fooling_study.md`. In short: evil fools the town a little less than it might, because the town's most suspected person is evil about four times
+`docs/design/fooling_study.md`. In short: evil fools the town a bit less than it should, because the town's most suspected person is evil about four times
 in five from the second evening. The player's wrong cases land as well as right ones of the same strength. Clearing someone almost
 never works. The town suspects better than it hangs.
 
