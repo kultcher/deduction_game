@@ -121,7 +121,7 @@ func generate_bluff_reading(w, n, plan: Dictionary, _s: String, _mate, _asked: A
 	var base: int = claim_baseline(w, n, plan)
 	var off: Dictionary = bluff_offset(w, n, plan)
 	var cnt: int = clampi(base + int(off["offset"]), 0, maxi(0, w.living().size() - 1))
-	var why: String = "counted the walkers evil can vouch for (%d)%s" % [base, ("" if int(off["offset"]) == 0 else ", %+d to %s" % [int(off["offset"]), str(off["why"])])]
+	var why: String = "counted the walkers evil can vouch for (%d%s)%s" % [base, ", with the killer it would have met" if n == w.demon() and _killer_walked(w) else "", ("" if int(off["offset"]) == 0 else ", %+d to %s" % [int(off["offset"]), str(off["why"])])]
 	var entry: Dictionary = {
 		"data": {"count": cnt},
 		"text": "walking the lamps, I counted %d other%s out" % [cnt, "" if cnt == 1 else "s"],
@@ -186,7 +186,7 @@ func bluff_alternatives(w, _n, _plan: Dictionary, _s: String, _mate, entry: Dict
 ## both read it (Quill, Dec 21: one helper for both): living
 ## good souls with a claimed walking gift or a claimed Unrequited, the Demon if it walked to kill
 ## (not a day-killing Demon, nor before the first kill night), and teammates whose bluff walks.
-## The reader itself never counts.
+## The reader itself never counts, but the town's Demon does when the reader is that Demon.
 func claim_baseline(w, n, plan: Dictionary) -> int:
 	var C = content()
 	var Burdens = load("res://sim/burdens.gd")
@@ -206,13 +206,17 @@ func claim_baseline(w, n, plan: Dictionary) -> int:
 			bluff = str(e.claimed_role)
 		if _walks(bluff):
 			c += 1
-	if d != null and d.alive and d != n:
-		var d_bluff: String = str(plan.get("bluffs", {}).get(d.id, ""))
+	if d != null and d.alive:
 		# From the Demon's first walking night: night 0 for a delayed Demon (the Breathstealer picks
 		# its victim then), else night 1; never a day-killing Demon (Codex on #1198).
-		if (w.day >= load("res://sim/evil.gd").first_walk_night(w) and not C.is_day_demon(str(d.role))) or _walks(d_bluff):
+		# The Demon bluffing the Lamplighter counts one too: an honest one would have met whoever killed, and leaving itself
+		# out told the town nobody had (Michael, Dec 27; playtest 69657).
+		if _killer_walked(w) or (d != n and _walks(str(plan.get("bluffs", {}).get(d.id, "")))):
 			c += 1
 	return c
+
+func _killer_walked(w) -> bool:
+	return w.day >= load("res://sim/evil.gd").first_walk_night(w) and w.demon() != null and not content().is_day_demon(str(w.demon().role))
 
 ## The offset's direction, chosen once per bluffer and kept while its reason holds (Michael, Dec 21;
 ## small calls Beadle's, listed in the PR):
