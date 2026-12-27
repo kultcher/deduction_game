@@ -219,7 +219,7 @@ func start_phase() -> void:
 		for n in npcs:
 			n.talked_today = []
 		if day >= 1:
-			_morning_executor_gifts()
+			_morning_coroner_gifts()
 			for n in living():
 				if n.silenced and n.silence_day == day and not public_log.any(func(e): return e["kind"] == "silenced" and e["day"] == day and n.id in e["subjects"]):
 					public_event("silenced", [n.id], "")

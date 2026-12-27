@@ -62,7 +62,7 @@ func _kill_values() -> void:
 ## holder's private state, and a past night's worth never changes.
 func _public_values() -> void:
 	var cases: Array = [["seer", 1, 4.0], ["seer", 5, 4.0], ["nightwatch", 2, 4.5], ["sexton", 2, 2.0],
-		["archivist", 1, 0.0], ["martyr", 2, 0.0], ["", 2, 0.0], ["chronicler", 2, 3.0], ["chronicler", 3, 0.0], ["executor", 4, 3.0]]
+		["archivist", 1, 0.0], ["martyr", 2, 0.0], ["", 2, 0.0], ["chronicler", 2, 3.0], ["chronicler", 3, 0.0], ["coroner", 4, 3.0]]
 	var ok: bool = true
 	var got: Array = []
 	for c in cases:

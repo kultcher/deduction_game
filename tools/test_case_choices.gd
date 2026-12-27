@@ -53,7 +53,7 @@ func _outings() -> void:
 	check(found == {"e:" + nisha[0].id: ["why:nisha"]}, "why Nisha was out can matter: Nisha's love could explain it (%s)" % [found])
 	check(JSON.stringify(made[0].export_data()) == before, "asking leaves the canvas as it was")
 	var love: Array = Choices.outing_claims(view, "nisha", 1)
-	check(not love.is_empty() and love.all(func(c): return c.kind == "secret_claim"), "Nisha's Executor claim isn't offered: that gift never walks (%s)" % [love.map(func(c): return c.kind)])
+	check(not love.is_empty() and love.all(func(c): return c.kind == "secret_claim"), "Nisha's Coroner claim isn't offered: that gift never walks (%s)" % [love.map(func(c): return c.kind)])
 	made[0].nodes["e:" + nisha[0].id].reasons["nisha:1"] = "evil"
 	check(Choices.that_count(made[0], made[1]).is_empty(), "once it's answered, nothing is left to choose")
 	# Jory claimed the Night Watch before the town, so citing it changes nothing; it's outlined all the same (Michael, Dec 23).

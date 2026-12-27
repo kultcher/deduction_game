@@ -168,7 +168,7 @@ level of what has to exist, not how to build it.
 3. **Retiring and migrating.**
    - Section 3.
    - The gifts that read secrets stay as they are (section 1): the Rumormonger, the
-     Chronicler's trio, and the role checks (`sim/roles/*.gd`: Augur, Confessor, Executor,
+     Chronicler's trio, and the role checks (`sim/roles/*.gd`: Augur, Confessor, Coroner,
      Gravedigger, Magistrate, Martyr, Monitor, Registrar). Check that each one still reads
      the real burden, and never takes a bluff for one.
    - Also: the Mistaken call's honest causes (`HONEST_CAUSES` lists "marked"), Medium

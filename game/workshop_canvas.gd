@@ -489,7 +489,8 @@ static func _counted_plan(plan: Dictionary, counted: Array) -> Dictionary:
 ## How an average listener takes `value`: {ready, issues, before, after (the subject's
 ## chance of being evil), chance_before, chance (the premise's chance, its side of that),
 ## lr (the odds ratio of chance over chance_before)}.
-## `more`: more of ProfileJudge's profile. `liars`: whom the case calls one.
+## `more`: more of ProfileJudge's profile, such as what `value` is a changed copy of and the cards taken out of it (`stands_for`,
+## `without`). `liars`: whom the case calls one.
 ## `baseline`: "without_cards", the badge's; or "marginal", from what the town has heard already
 ## (partly_known_note).
 static func listener_reading(g, value: Dictionary, baseline: String = "without_cards", more: Dictionary = {}) -> Dictionary:
