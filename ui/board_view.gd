@@ -266,23 +266,35 @@ func fit_selection() -> void:
 	if _to_view:   # its row's place depends on every day until the view is there
 		_to_view = false
 		_measure()
-	var n: int = state.selected_card
-	var pts: Array = []
-	for it in lay.get("items", []):
-		if it["card"] == n:
-			pts.append(Vector2(col_x.get(it["col"], 0.0), row_y.get(it["row"], 0.0)))
-	if pts.is_empty():
+	var r: Rect2 = _selection_bounds()
+	if r.size == Vector2.ZERO:
 		return
-	var r = Rect2(pts[0], Vector2.ZERO)
-	for p in pts:
-		r = r.expand(p)
-	r = r.grow(COL_W * 0.6)
 	var cr = _visible_rect()
 	zoom = clampf(minf(cr.size.x / r.size.x, cr.size.y / maxf(r.size.y, 1.0)), ZOOM_MIN, 1.6)
-	_measure()
-	pan = r.position
+	_measure()   # rows have a least height on screen, so a new zoom can move them
+	pan = _selection_bounds().position
 	queue_redraw()
 	view_changed.emit()
+
+## Where the selected card is on the board, with a margin: each place it's drawn, down its stack, and not the slips that
+## only lead to it (Codex on #1530).
+func _selection_bounds() -> Rect2:
+	var out := Rect2()
+	for ck in lay.get("cells", {}):
+		var row: String = ck.get_slice("|", 0)
+		var col: String = ck.get_slice("|", 1)
+		if not row_y.has(row) or not col_x.has(col):
+			continue
+		var idxs: Array = lay["cells"][ck]
+		for k in idxs.size():
+			var it: Dictionary = lay["items"][idxs[k]]
+			if it["card"] != state.selected_card or it["mark"] == "slip":
+				continue
+			var at := Rect2(col_x[col], row_y[row], COL_W, MIN_ROW)
+			if lay["view"] != "places":
+				at = Rect2(col_x[col], row_y[row] + ROW_PAD / 2.0 + _stack_h(ck, k), COL_W, _card_h(it))
+			out = at if out.size == Vector2.ZERO else out.merge(at)
+	return out.grow(COL_W * 0.3) if out.size != Vector2.ZERO else out
 
 ## The day whose columns are mostly in view.
 func day_in_view() -> int:

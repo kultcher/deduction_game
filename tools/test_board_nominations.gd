@@ -71,6 +71,10 @@ func _run() -> void:
 	# Hand-made cards, so the check doesn't rest on what this deal's town happens to say: one on the nominee, one on someone else.
 	var on_t: int = GameBoard.add_card(g, {"kind": "opinion", "subject": [t.id], "source": other.id, "stance": "against", "text": "Said of the nominee."})
 	var on_other: int = GameBoard.add_card(g, {"kind": "accusation", "subject": [other.id], "source": t.id, "text": "Said of someone else."})
+	# A long stack, with the card about someone else at the foot of it.
+	for i in 12:
+		GameBoard.add_card(g, {"kind": "opinion", "subject": [t.id], "source": other.id, "stance": "against", "text": "Said of the nominee, again (%d)." % i})
+	var low: int = GameBoard.add_card(g, {"kind": "accusation", "subject": [other.id], "source": t.id, "text": "Said of someone else, last."})
 	g.command("hear")
 	g.command("vote no")
 	var nom: int = int(g.board.filter(func(c): return c.kind == "nomination").back()["n"])
@@ -108,7 +112,13 @@ func _run() -> void:
 	check(slip.size() == 1 and "Said of someone else." in bv._get_tooltip(slip[0]["rect"].get_center()), "the other person's row has a slip that says what it holds")
 	if slip.size() == 1:
 		await _click(bv, slip[0]["rect"].get_center())
-	check(_shown(bv, on_other) and cv.state.selected_card == on_other, "a click on it opens the nomination at that card")
+	check(_shown(bv, on_other) and cv.state.selected_card == on_other and bv._items.any(func(x): return x["n"] == on_other and bv._visible_rect().encloses(x["rect"])), "a click on it opens the nomination with that card in view")
+
+	cv.state.select_card(low)
+	bv.fit_selection()
+	await _frames()
+	var seen: Array = bv._items.filter(func(x): return x["n"] == low)
+	check(seen.size() == 1 and bv._visible_rect().encloses(seen[0]["rect"]), "a card at the foot of a long stack is brought into view (Codex on #1530)")
 
 	# Picked from a list, a profile or the log.
 	cv.state.open_nominations.clear()
