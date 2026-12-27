@@ -1774,6 +1774,9 @@ log, never in `w.npcs`. Plan and history: `docs/archive/shadow_self_plan.md`.
     spare from evil's bluff list (`switch_taken_bluff`, #390).
   - **Caught out at night:** pressed again about a night out, it may claim a walking gift that explains it, in
     private or at the podium. Only from its own spares; with none, it stays put.
+  - **An excuse the town has been told can't be true** (a Changeling, the Confessor's summons, a Burden): it thinks better of it on
+    its Insight, less the more the town suspects whoever said so, and a dull liar still blunders into it (`sim/denied_excuse.gd`;
+    Michael, Dec 27).
   - **A deliberate double claim:** a Minion may take a gift it has heard someone claim, to cast doubt on them.
   - **Taking a claim back** (Michael, Dec 24; `sim/take_back.gd`; only with "Good townsfolk may lie" on, which players can't yet switch on). Evil gives up its claim
     before the town and claims another instead, once a game, when it's caught: seen out while claiming a gift that stays home; when the real holder
