@@ -440,6 +440,12 @@ static func _fact(pick: Dictionary) -> String:
 ## Every possible world and its weight, from everything on the player's own board, heard by the average listener: {"view", "worlds",
 ## "weights"}, or {} when nothing fits.
 static func board_odds(g, view: Dictionary, target: String) -> Dictionary:
+	var heard_board: Dictionary = board_heard(g, view, target)
+	return {} if heard_board.is_empty() else board_weighed(heard_board, heard_board.cards)
+
+
+## The player's whole board as the average listener holds it, before it's weighed: {"view", "listener", "target", "cards"}, or {}.
+static func board_heard(g, view: Dictionary, target: String) -> Dictionary:
 	var PJ = preload("res://game/profile_judge.gd")
 	var usable: Array = view.cards.filter(func(c): return not c.get("unweighable", false) and not c.get("kind", "") in ["opinion", "accusation"]).map(func(c): return c.id)
 	var judged: Dictionary = PJ.judge(g, _whole_board(view, target, usable), {"hearing_only": true})
@@ -453,19 +459,24 @@ static func board_odds(g, view: Dictionary, target: String) -> Dictionary:
 	var plan: Dictionary = judged.plan_after
 	var doubt: Dictionary = judged.doubt_after
 	var adj: Dictionary = Shared._doubt_adjusted(plan, {}, doubt.get("pre_eval", {}), doubt.get("full", {}), doubt.get("honest", {}), doubt.get("dishonest", null))
+	return {"view": adj.view, "listener": adj.listener, "target": target, "cards": plan.prepared.case.cards.duplicate()}
+
+
+## `heard_board` (board_heard) weighed on `cards` of it alone, as board_odds gives it.
+static func board_weighed(heard_board: Dictionary, cards: Array) -> Dictionary:
 	var q: Dictionary = Solver.empty_case()
-	q.cards = plan.prepared.case.cards.duplicate()
-	q.conclusion = {"type": "evil", "target": target, "at": adj.view.alignment_epoch}
+	q.cards = cards.duplicate()
+	q.conclusion = {"type": "evil", "target": heard_board.target, "at": heard_board.view.alignment_epoch}
 	var was: Array = [CaseEval.capture_worlds, CaseEval.captured]
 	CaseEval.capture_worlds = true
 	CaseEval.captured = []
-	var ev: Dictionary = CaseEval.evaluate(adj.view, q, adj.listener)
+	var ev: Dictionary = CaseEval.evaluate(heard_board.view, q, heard_board.listener)
 	var got: Array = CaseEval.captured
 	CaseEval.capture_worlds = was[0]
 	CaseEval.captured = was[1]
 	if ev.get("impossible", false) or got.is_empty():
 		return {}
-	return {"view": adj.view, "worlds": Solver.universe(adj.view), "weights": got[-1].worlds}
+	return {"view": heard_board.view, "worlds": Solver.universe(heard_board.view), "weights": got[-1].worlds}
 
 
 ## A case against `target` citing `cards`.

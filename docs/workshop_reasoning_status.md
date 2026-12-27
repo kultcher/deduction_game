@@ -847,6 +847,10 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
 
 ## Change log
 
+- **2026-12-27 (what a Gainsayer rules out; Michael, Dec 27; playtest 76676):** The Workshop let only a sighting (or a person's own night-walking gift) contradict a card,
+  and only a home alibi. Desmond's "there's no Changeling" couldn't be set against Greta's "that was a Changeling". → A Gainsayer's reading also contradicts a
+  Changeling excuse, and a claim to the burden it rules out; either side can be the one doubted. What the judge makes of the pair is unchanged here.
+  `test_gainsayer_contradicts`.
 - **2026-12-27 (a challenge left out of its case; playtest 54667):** With a challenge's string to the
   premise cut and the reading linked there instead, the board still showed the reading strung to its
   challenge, and the case filed it as plain support. → The two go into a case together (section 3). How a
