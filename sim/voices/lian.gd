@@ -238,6 +238,8 @@ const LINES = {
 	"present_reject_would_hang": "I'm not convinced by that. I'm voting to hang {target} regardless.",   # Michael, Dec 22
 	"present_unmoved": "Those reports don't change my assessment of {target}.",
 	"present_already": "Already factored that in on {target}.",
+	"present_nothing_new": "Sound. Already accounted for.",   # Michael, Dec 27
+	"present_nothing_new_no_hang": "Sound. Already accounted for. Still not enough to hang {target}.",   # Michael, Dec 27
 	"present_alt_accept": "{demon} as the Demon with {accomplice} evil too still fits the order of events, though on weight of evidence this shifts my read on {target}.",
 	"present_alt_partial": "Moves {target} up slightly, though my top read still puts {demon} as the Demon and {accomplice} likely evil alongside them.",
 	"present_alt_reject": "Doesn't clear my primary read: I'm still most suspicious {demon} is the Demon, with {accomplice} likely evil too.",
