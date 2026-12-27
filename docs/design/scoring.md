@@ -138,15 +138,33 @@ should feed it faster, and it gives a reason to choose the bigger towns once the
 
 ## 6. Why the player lost
 
-From the backlog item. On a loss, the reveal names the main reason, which also shapes what
-the score sheet highlights:
-- **a wrong read:** the player believed something false;
-- **missed:** the information was there and went unused;
-- **never available:** the information wasn't there, so nothing could have found it;
-- **failed to persuade:** the player was right but the town didn't follow.
+**Approved by Michael** (Dec 26: the plan, the values and the wording), and **the reasoning is built** (Quill, #1533; `game/why_lost.gd`). Nothing shows on
+screen yet: Herald puts it on the score sheet and in Past Cases next. It replaces the four reasons this note first listed.
 
-**What exists (Dec 24):** `loss_hint` already tells three of these apart. "Identified, not persuaded" is failed to persuade, "evidence on the
-board" and "evidence reachable" are both missed, and "no evidence" is never available. Nothing yet spots a wrong read.
+**On a loss,** the game weighs everything on the player's own board and works out each person's chance of being the Demon, among those alive at the last meeting. It gives the
+first reason that fits:
+
+| | Reason | When it fits |
+|---|---|---|
+| 1 | **You had the Demon** | The last locked guess, or a case put to the town, named the Demon. A case that was only filed doesn't count. |
+| 2 | **Nobody stood out** | Nobody had a 60% chance of being the Demon. |
+| 3 | **You missed it** | The Demon stood out. It shows up to three cards that pointed there. |
+| 4 | **The wrong evil** | Someone evil stood out, but not the Demon. |
+| 5 | **You were misled** | An innocent stood out, and wouldn't have without something false. It shows the lie or the broken gift that told the most. |
+| 6 | **Bad luck** | An innocent stood out, and no one false card was to blame. |
+
+- **It always says it's only an estimate.**
+- **A card is shown only if it moved the chance by at least 5 points.**
+- **A win shows nothing.**
+
+**Over 44 lost bot games,** setting aside whether the player already knew, the board pointed to the Demon in 21, an innocent in 10, someone else evil in 6, and nobody in
+7. Real players will see a different split.
+
+**Small calls** made on Michael's behalf are listed in #1533. The main ones:
+- a case saying "X is evil", put to the town, counts as having the Demon, unless the last locked guess was someone else;
+- lies count in readings, a Medium's messages and night sightings, but not a false alibi or a false claim to a gift;
+- a lie that happened to point at the Demon isn't shown as something the player missed;
+- a true reading of someone who registers wrong counts as bad luck.
 
 ## 7. What the game records today (checked Dec 24)
 
@@ -175,7 +193,7 @@ board" and "evidence reachable" are both missed, and "no evidence" is never avai
 | Man About Town | `talked_day` on each person |
 | Lay of the Land | `known_haunts`, against each person's real haunts |
 | Well-liked | each person's rapport, in the influence record's last snapshot |
-| Why you lost | `case_summary.loss_hint` (section 6) |
+| Why you lost | Worked out from the board by `game/why_lost.gd` (section 6) |
 
 **Needs new tracking or a new check:**
 
@@ -206,12 +224,14 @@ board" and "evidence reachable" are both missed, and "no evidence" is never avai
 5. **The difficulty multiplier:** what goes into it (town size, Minion count, script
    features)?
 6. **Good case:** measure on the whole town, or only on the voters who acted next?
-7. ~~**"Why you lost"**~~: in the first version (section 9).
+7. ~~**"Why you lost"**~~: decided (section 6).
 8. ~~**Shown how**~~: a total with a breakdown (section 9).
 9. ~~**The change cost against "positive only"**~~: a bonus for each unused change (Michael,
    Nov 21).
 
 ## 9. Decided
+
+**Michael, Dec 26:** "Why you lost" works as section 6 describes. The plan, values and wording are approved.
 
 **Michael, Dec 26 (relayed by Seneschal):** "for now just make up the numbers, we'll rework them once we actually get into progression."
 
