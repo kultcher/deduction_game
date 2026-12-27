@@ -36,9 +36,9 @@ The Coroner as designed with Michael on Dec 25 and 26 ([docs/roles/coroner.md](.
 
 ## Measured
 
-**Golden** doesn't move: identical to `baseline_f261ae6` on all five seeds, at main 0bb9fcfd.
+**Golden** doesn't move: identical to `baseline_f261ae6` on all five seeds, on the merged code.
 
-**Suites:** the 63 that name the Coroner, the Executor, experimental roles or the script builder pass at the same point, the four new ones among them. `test_coroner` and `test_coroner_lists` take over
+**Suites:** the 63 that name the Coroner, the Executor, experimental roles or the script builder pass at main 0bb9fcfd, the four new ones among them. `test_coroner` and `test_coroner_lists` take over
 20 s, so they aren't on the fast list. `test_fabrication_check` lost its Executor row: a bluffing Coroner names nobody beforehand, so it has no such lie to better.
 
 **Frozen towns** (`tools/fixtures/frozen_town.gd`): the saved town from playtest 84166 has a bluffing Executor. A renamed role is now renamed throughout such a town, and the Executor's early word,
