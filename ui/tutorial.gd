@@ -1,7 +1,8 @@
 ## The tutorial controller (docs/design/tutorial_beats.md §4): a list of steps in data, worked
 ## through in order. Each step may
 ##   coach      narrator text, shown in a panel when the step begins ("" for none); absent =
-##              the step id's line in ui/tutorial_text.gd (COACH), where Michael edits them
+##              the step id's line in ui/tutorial_text.gd (COACH), where Michael edits them. A step with neither
+##              keeps the last note up, so the window never goes away on its own (Michael, Dec 26)
 ##   highlight  label prefixes of buttons to outline
 ##   allow      command prefixes the player may run ("talk agnes", "wait"); absent = any
 ##   buttons    label prefixes of buttons left enabled; absent = follow `allow` only for
@@ -14,9 +15,12 @@
 ##   board_gate Case Board / Workshop gate during this step: "read", "add_hollis_n1",
 ##              "open_drawer", "workshop_premise", "workshop_link", "workshop_badge",
 ##              "workshop_file", or "tab_statements"
-##   panel_pos  "bottom" to place the un-dragged narrator panel at the bottom edge
+##   panel_pos  "bottom" to place the un-dragged narrator panel at the bottom edge of the Case Board. In town it always sits at the
+##              bottom right of the map, beside the profile (Michael, Dec 26), and moves only to clear a spotlight or the buttons
+##              A step with HINTS in ui/tutorial_text.gd offers them on buttons once its note is read (day 3)
+##   after_speech  true: the note waits until whoever is talking has finished, so it never gives away what they're about to say
 ##   dismiss    true: show a button ("End tutorial", or `dismiss_label`) that closes the panel
-##              without ending the tutorial or clearing its checkpoint
+##              without ending the tutorial or clearing its checkpoint. Its title bar stays, with a button to bring it back
 ##   reason     the one-line tooltip on a greyed-out button, and the refusal for a command;
 ##              absent = the step id's line in ui/tutorial_text.gd (REASON)
 ##   grey       label prefixes of buttons greyed out (with `reason`), the rest left alone
@@ -51,6 +55,7 @@ signal finished
 signal skipped
 
 const Text = preload("res://ui/tutorial_text.gd")
+const NoteFrame = preload("res://ui/note_frame.gd")
 
 const UITheme = preload("res://ui/theme.gd")
 
@@ -81,7 +86,18 @@ var off_commands: Array = []
 var off_buttons: Array = []
 var panel: PanelContainer
 var panel_text: RichTextLabel
+var panel_body: MarginContainer       # everything under the title bar
+var panel_show: Button                # on the title bar while the window is hidden
+var hint_box: VBoxContainer
+var _drag_hint: Label
+var _speech_frames: int = 0   # after_speech: the step begins before their words reach the screen, so the first frames count as speaking (Codex on #1515)
+var _waiting: bool = false     # the last note is still up while someone finishes speaking (after_speech)
+## What the window shows of a step with hints: -1 its note, -2 the list of hints, or the one open.
+var hint_view: int = -1
+var _frame: StyleBoxFlat
+var _glow: Tween               # the frame lights up as a new note arrives
 var panel_button: Button
+var panel_back: Button                # from a hint to the list
 var panel_skip: Button
 var panel_prev: Button
 var panel_next: Button
@@ -108,9 +124,9 @@ var hooks = preload("res://ui/tutorial_steps.gd").new()
 const SPOTLIGHT_COLOR := Color(1.0, 0.68, 0.16, 1.0)
 const SPOTLIGHT_GLOW := Color(1.0, 0.56, 0.08, 1.0)
 const SPOTLIGHT_PULSE_HZ := 0.65
-const PANEL_WIDTH := 560.0
+const PANEL_WIDTH := NoteFrame.WIDTH
 const PANEL_TOP_Y := 64.0
-const PANEL_MARGIN := 8.0
+const PANEL_MARGIN := NoteFrame.MARGIN
 
 func _init(steps_in: Array = []) -> void:
 	name = "Tutorial"
@@ -317,6 +333,7 @@ func skip() -> void:
 ## calls this after it builds the buttons.
 func decorate(main) -> void:
 	decorate_case_board()
+	_reposition_panel.call_deferred()   # the buttons have changed, and they're laid out by then
 	var step: Dictionary = current()
 	if step.is_empty():
 		return
@@ -472,6 +489,8 @@ func _go_to(i: int, coach_override: String = "") -> void:
 	index = i
 	last_cmd = ""
 	_panel_dismissed = false
+	hint_view = -1
+	_speech_frames = 3 if active() and bool(current().get("after_speech", false)) else 0
 	if not active():
 		_dragging = false
 		_current_has_coach = false
@@ -484,12 +503,14 @@ func _go_to(i: int, coach_override: String = "") -> void:
 	if step.get("checkpoint", false) and m != null and m.g != null:
 		checkpoint = {"commands": history.size(), "step": index, "day": int(m.g.w.day)}
 	var coach: String = coach_override if coach_override != "" else coach_text(step)
-	_current_has_coach = coach != ""
-	if _current_has_coach:
+	_current_has_coach = coach != "" or not coach_log.is_empty()
+	if coach != "":
 		if coach_log.is_empty() or int(coach_log[-1]["step"]) != index or str(coach_log[-1]["text"]) != coach:
 			coach_log.append({"step": index, "id": str(step.get("id", "")), "text": coach})
-		view_index = coach_log.size() - 1
+	view_index = coach_log.size() - 1
 	_refresh_panel()
+	if coach != "" and not _waiting:
+		_light_up()
 	decorate_case_board()
 	_enter(step)
 	step_started.emit(step)
@@ -502,9 +523,24 @@ func _acknowledge() -> void:
 		check()
 		if m != null:
 			m.refresh_actions()
+	elif not hints().is_empty() and hint_view == -1:
+		show_hint(-2)
 	elif bool(current().get("dismiss", false)):
 		_panel_dismissed = true
 		_refresh_panel()
+
+## This step's hints ({"ask", "say"}), or none.
+func hints() -> Array:
+	return Text.HINTS.get(str(current().get("id", "")), []) if active() else []
+
+## Opens hint `i`; -2 lists them, -1 goes back to the note.
+func show_hint(i: int) -> void:
+	hint_view = i
+	_refresh_panel()
+
+func show_panel() -> void:
+	_panel_dismissed = false
+	_refresh_panel()
 
 func after_reading_closed() -> void:
 	if not active():
@@ -524,6 +560,9 @@ func at_latest() -> bool:
 	return coach_log.is_empty() or view_index >= coach_log.size() - 1
 
 func nav_prev() -> void:
+	if at_latest() and hint_view != -1:
+		show_hint(-1)   # from the hints back to the note they came from
+		return
 	if view_index > 0:
 		view_index -= 1
 		_refresh_panel()
@@ -541,29 +580,59 @@ func nav_latest() -> void:
 func _refresh_panel() -> void:
 	if panel == null:
 		return
-	if not active() or not _current_has_coach or _panel_dismissed or coach_log.is_empty() or (m != null and bool(m.get("pacing_open"))):
+	if not active() or not _current_has_coach or coach_log.is_empty() or (m != null and (bool(m.get("pacing_open")) or m.has_node("GrimReveal"))):   # never over a cutscene or the reveal
 		_dragging = false
 		panel.hide()
 		return
 	view_index = clampi(view_index, 0, coach_log.size() - 1)
 	var is_latest: bool = at_latest()
 	panel.visible = true
-	panel_text.text = str(coach_log[view_index]["text"])
+	panel_body.visible = not _panel_dismissed
+	panel_show.visible = _panel_dismissed
+	_drag_hint.visible = not _panel_dismissed
+	var listing: bool = is_latest and hint_view == -2
+	var one: bool = is_latest and hint_view >= 0 and hint_view < hints().size()
+	panel_text.visible = not listing
+	_waiting = is_latest and view_index > 0 and bool(current().get("after_speech", false)) and (_speech_frames > 0 or _speaking())
+	panel_text.text = str(hints()[hint_view].say) if one else str(coach_log[view_index - (1 if _waiting else 0)]["text"])
+	hint_box.visible = listing
+	for ch in hint_box.get_children():
+		hint_box.remove_child(ch)
+		ch.queue_free()
+	if listing:
+		for i in hints().size():
+			var b := Button.new()
+			b.text = hints()[i].ask
+			b.pressed.connect(show_hint.bind(i))
+			hint_box.add_child(b)
+	for c in [panel_counter, panel_next, panel_latest]:
+		c.visible = not listing and not one
+	panel_prev.visible = not one
 	if panel_counter != null:
 		panel_counter.text = "%d / %d" % [view_index + 1, coach_log.size()]
 	if panel_prev != null:
-		panel_prev.disabled = view_index <= 0
+		panel_prev.disabled = view_index <= 0 and not listing
 	if panel_next != null:
 		panel_next.disabled = is_latest
 	if panel_latest != null:
 		panel_latest.disabled = is_latest
 	var can_ack: bool = current().get("until", {}).get("ack", false)
 	var can_dismiss: bool = bool(current().get("dismiss", false))
-	panel_button.visible = is_latest and (can_ack or can_dismiss)
-	panel_button.text = str(current().get("dismiss_label", Text.END_TUTORIAL_LABEL)) if (can_dismiss and not can_ack) else Text.CONTINUE_LABEL
+	var to_hints: bool = hint_view == -1 and not hints().is_empty()   # the note first, then what it leads to
+	panel_button.visible = is_latest and not one and not _waiting and (can_ack or can_dismiss or to_hints)
+	panel_button.text = str(current().get("dismiss_label", Text.END_TUTORIAL_LABEL)) if (can_dismiss and not can_ack and not to_hints) else Text.CONTINUE_LABEL
+	panel_back.visible = one
 	panel.reset_size()
 	_reposition_panel()
 	call_deferred("_reposition_panel")
+
+## A new note: the frame glows for a moment, so the eye goes to it.
+func _light_up() -> void:
+	if _frame == null or panel == null or not panel.is_inside_tree():
+		return
+	if _glow != null:
+		_glow.kill()
+	_glow = NoteFrame.light_up(panel, _frame, m != null and bool(m.get("reduced_motion")))
 
 func _highlight_style() -> StyleBox:
 	return UITheme.flat(UITheme.color("paper"), UITheme.color("border"), 3, 4, 8)
@@ -582,7 +651,9 @@ func _build_panel() -> void:
 	panel.name = "TutorialPanel"
 	if m.theme != null:
 		panel.theme = m.theme
-	panel.add_theme_stylebox_override("panel", UITheme.panel("popup"))
+	# A gold frame and a gold title bar, so it stands out from everything round it (Michael, Dec 26: "a bit more punch").
+	_frame = NoteFrame.frame()
+	panel.add_theme_stylebox_override("panel", _frame)
 	panel.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
 	panel.custom_minimum_size = Vector2(PANEL_WIDTH, 0)
 	panel.grow_vertical = Control.GROW_DIRECTION_END
@@ -592,20 +663,13 @@ func _build_panel() -> void:
 	panel.tooltip_text = preload("res://ui/term_defs.gd").TIPS.note_drag
 	layer.add_child(panel)
 	_build_extras(layer)
-	var col := VBoxContainer.new()
-	col.add_theme_constant_override("separation", 8)
-	panel.add_child(col)
-	var bar := HBoxContainer.new()
+	var parts: Dictionary = NoteFrame.fill(panel, "Tutorial")
+	var bar: HBoxContainer = parts.bar
 	bar.name = "TutorialDragBar"
-	bar.mouse_filter = Control.MOUSE_FILTER_PASS
-	bar.mouse_default_cursor_shape = Control.CURSOR_MOVE
-	col.add_child(bar)
-	var tag := Label.new()
-	tag.text = "Tutorial"
-	tag.add_theme_font_size_override("font_size", 13)
-	tag.add_theme_color_override("font_color", UITheme.color("muted"))
-	tag.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	bar.add_child(tag)
+	for c in [bar, parts.band]:
+		c.mouse_default_cursor_shape = Control.CURSOR_MOVE
+	panel_body = parts.body
+	var col: VBoxContainer = parts.col
 	var bar_spacer := Control.new()
 	bar_spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	bar_spacer.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -613,21 +677,27 @@ func _build_panel() -> void:
 	var hint := Label.new()
 	hint.text = "Drag to move"
 	hint.add_theme_font_size_override("font_size", 12)
-	hint.add_theme_color_override("font_color", Color(UITheme.color("muted"), 0.75))
+	hint.add_theme_color_override("font_color", UITheme.color("ink_soft"))
+	hint.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	bar.add_child(hint)
-	panel_text = RichTextLabel.new()
+	_drag_hint = hint
+	panel_show = Button.new()
+	panel_show.name = "TutorialShow"
+	panel_show.text = Text.SHOW_LABEL
+	panel_show.pressed.connect(show_panel)
+	bar.add_child(panel_show)
+	panel_text = NoteFrame.note_text()
 	panel_text.name = "TutorialText"
 	panel_text.bbcode_enabled = false
-	panel_text.fit_content = true
-	panel_text.scroll_active = false
-	panel_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	panel_text.custom_minimum_size.x = PANEL_WIDTH - 24.0
-	panel_text.add_theme_font_override("normal_font", UITheme.serif())
-	panel_text.add_theme_font_size_override("normal_font_size", 18)
 	panel_text.mouse_filter = Control.MOUSE_FILTER_PASS
 	panel_text.mouse_default_cursor_shape = Control.CURSOR_MOVE
 	col.add_child(panel_text)
+	hint_box = VBoxContainer.new()
+	hint_box.name = "TutorialHints"
+	hint_box.add_theme_constant_override("separation", 6)
+	hint_box.mouse_filter = Control.MOUSE_FILTER_PASS
+	col.add_child(hint_box)
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 8)
 	col.add_child(row)
@@ -664,6 +734,11 @@ func _build_panel() -> void:
 	panel_button.size_flags_horizontal = Control.SIZE_SHRINK_END
 	panel_button.pressed.connect(_acknowledge)
 	row.add_child(panel_button)
+	panel_back = Button.new()
+	panel_back.name = "TutorialBack"
+	panel_back.text = Text.BACK_LABEL
+	panel_back.pressed.connect(show_hint.bind(-2))
+	row.add_child(panel_back)
 	_reposition_panel()
 	panel.hide()
 
@@ -705,17 +780,25 @@ func _reposition_panel() -> void:
 		panel.position = _clamped_panel_pos(panel.position)
 		return
 	var vp: Vector2 = panel.get_viewport_rect().size
-	var w: float = maxf(panel.size.x, PANEL_WIDTH)
-	var h: float = maxf(panel.size.y, 40.0)
-	var pos := Vector2((vp.x - w) * 0.5, PANEL_TOP_Y)
-	var want_bottom: bool = str(current().get("panel_pos", "")) == "bottom"
-	if not want_bottom and vp.y > 0.0:
-		var sp_r: Rect2 = spotlight_rect()
-		if sp_r.has_area() and Rect2(pos, Vector2(w, h)).intersects(sp_r.grow(16.0)):
-			want_bottom = true
-	if want_bottom and vp.y > 0.0:
-		pos = Vector2((vp.x - w) * 0.5, vp.y - h - 72.0)
-	panel.position = _clamped_panel_pos(pos)
+	if vp.y <= 0.0:
+		return
+	var sz := Vector2(maxf(panel.size.x, PANEL_WIDTH), maxf(panel.size.y, 40.0))
+	var home: Vector2 = NoteFrame.town_corner(m, sz)
+	if home == Vector2.INF:
+		panel.position = _clamped_panel_pos(_board_place(sz, vp))
+		return
+	# In its corner; clear of what this step points at and of the buttons, by sliding down over the log, or up. The whole map lit up isn't
+	# something to clear: he placed it over the map's corner.
+	var taken: Array = spotlight_rects().filter(func(r): return r.has_area() and r.size.y < vp.y * 0.5).map(func(r): return r.grow(-6.0)) + NoteFrame.live_buttons(m)
+	panel.position = _clamped_panel_pos(NoteFrame.clear_of(home, sz, taken, vp))
+
+## The Case Board: near the top, or at the bottom when the step asks or what it points at is up there.
+func _board_place(sz: Vector2, vp: Vector2) -> Vector2:
+	var top := Vector2((vp.x - sz.x) * 0.5, PANEL_TOP_Y)
+	var sp: Rect2 = spotlight_rect()
+	if str(current().get("panel_pos", "")) == "bottom" or (sp.has_area() and Rect2(top, sz).intersects(sp.grow(16.0))):
+		return Vector2(top.x, vp.y - sz.y - 72.0)
+	return top
 
 func _on_viewport_resized() -> void:
 	_reposition_panel()
@@ -982,7 +1065,14 @@ func _hook(fn) -> void:
 	else:
 		push_warning("Tutorial: no function '%s' in ui/tutorial_steps.gd" % name)
 
+func _speaking() -> bool:
+	return NoteFrame.speaking(m)
+
 func _process(delta: float) -> void:
+	_speech_frames = maxi(0, _speech_frames - 1)
+	if _waiting and _speech_frames == 0 and not _speaking():
+		_refresh_panel()
+		_light_up()
 	if overlay != null and active() and current().has("spotlight"):
 		var reduced: bool = m != null and bool(m.get("reduced_motion"))
 		if not reduced:
@@ -1118,6 +1208,7 @@ func _on_board_signal() -> void:
 	if index != before and m != null:
 		m.refresh_actions()
 		_refresh_panel()
+	_reposition_panel.call_deferred()   # onto the board, or back to its corner in town
 	if overlay != null and is_instance_valid(overlay):
 		overlay.queue_redraw()
 

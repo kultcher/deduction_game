@@ -1,0 +1,101 @@
+You bring the town a [Premise](guide:premises) and the evidence for it, and you hope they see what you see. This page is about choosing what to argue. For the tools themselves, see [The Case Workshop](guide:case_workshop).
+
+# Four steps
+
+**1. Start from a contradiction.** Look for two things that can’t both be true: a claim and a record, an alibi and a sighting, two people with the same Role. The town has seen most of your cards already. What they need from you is the connection they haven’t made.
+
+**2. Claim only what your cards prove.** Being caught in a lie suggests someone is Evil. It doesn’t show they’re the Demon. Argue one thing, and leave out any card that cuts against it.
+
+**3. Answer the cards you’re sure of.** Some cards ask you a question, such as which Role a record means. A right answer strengthens your case, a wrong one can weaken it, and a blank costs nothing.
+
+**4. Think of the excuse.** Before you present, ask what the accused will say. If you have a card that rules it out, put it in.
+
+And remember: someone can agree with your case and still vote their own way. (See [Words and ballots](guide:good_evil_behaviors).)
+
+The five cases below were all put to a real town. Not all of them were right.
+
+# Example 1: Edda is Evil
+
+**The cards**
+- On the first day, Merritt claimed to be the Psychologist.
+- A [Town Hall](guide:town_hall) record: either the Psychologist or the Augur is in play, not both. **Answered: Psychologist.**
+- Jory, in private: “Edda’s the Augur!”
+
+{{image:res://assets/ui/wiki/edda_case.png}}
+
+**The argument:** The Demon had killed Merritt the night before, which made Merritt’s claim easier to believe. If Merritt was the Psychologist, nobody is the Augur, and Edda is lying.
+
+**What happened:** All four Good listeners accepted it, and Edda was hanged.
+
+**The truth:** Edda was the [Scion](role:scion).
+
+**The lesson:** A record names nobody. Set it beside two people’s claims, and say which one you believe.
+
+# Example 2: Agnes is the Demon
+
+The next day, in the same town.
+
+**The cards**
+- Your [Lookout](mechanic:vigil) on the Docks saw Agnes go out on the second night, and again on the third.
+- Agnes, about the third night: “I was home all last night, dear.”
+- Three [Traces](guide:traces), one from each murder. The bakery was the one place that fit all three, and Agnes was often there.
+
+**The argument:** Agnes was out on two nights when someone died, lied about one of them, and fit every Trace.
+
+**What happened:** Everyone but Agnes voted to hang Agnes.
+
+**The truth:** Agnes was the [Poisoner](role:poisoner). The Demon was Desmond, who was often at the bakery too, and who had voted for the hanging. Desmond was hanged the next day, and Good won.
+
+**The lesson:** Going out and lying about it points to Evil, not to the Demon. A Trace fits everyone who goes there, so check who else does before you say “Demon”.
+
+# Example 3: Merritt is Evil
+
+**The cards**
+- Lian, the [Archivist](role:archivist): one of Desmond and Merritt is the Scion. **Answered: Merritt.**
+- Kiran, the [Dowser](role:dowser): 2 Evil among Agnes, Desmond and Merritt.
+- A reading from Merritt, claiming to be the [Psychologist](role:psychologist), that cast doubt on Constance. **Called: Lying.**
+
+**The first try:** On the first day, the first two cards were used to argue that Desmond was Evil. They fit Merritt just as well, and three people answered that they suspected Merritt more. Desmond was hanged anyway, and was Good.
+
+**The second try:** By the fourth day, the Demon had killed Agnes. If Agnes was Good, Kiran’s two had to be Desmond and Merritt. And Merritt was still handing out readings that turned people against each other.
+
+**What happened:** Lian, Howell and Constance all grew much surer that Merritt was Evil, and Merritt was hanged.
+
+**The truth:** Merritt was the Scion. But Kiran had been [Poisoned](guide:poisoned), and only one of those three was Evil.
+
+**The lesson:** Two readings can narrow the town to the names they share. They can’t choose between those names, so find something that does before you accuse anyone. And not every card has to be true for the case to be right.
+
+# Example 4: Nisha is Suspicious
+
+**The cards**
+- Your Lookout on the Docks saw Nisha and Edda go out on the first night.
+- Nisha: “I stayed home all last night.”
+- Jory, the [Night Watch](role:nightwatch), saw the same two people out.
+- Finnegan, the [Clerk](role:clerk): one of Odette and Jory is the Night Watch. **Answered: Jory.**
+- Nisha, shown the Lookout: “I went to Finnegan’s door. I hold an Unrequited love for them.”
+- Lian, the [Rumormonger](role:rumormonger): one of Isobel and Finnegan is Delusional.
+
+**The argument:** Nisha lied about staying home, then gave an innocent reason once caught. But only one [Burden](guide:burdens) is in play. If it’s Delusional, nobody is Unrequited, and the reason is a lie as well. Finnegan’s reading backs up Jory, the other witness. If Finnegan is the Delusional one, that reading is worth less, but your own Lookout still stands.
+
+**What happened:** Nisha was hanged, with 8 votes of 10.
+
+**The truth:** Nisha was the [Changeling](role:changeling), and the love story was a lie. Edda, out on the same night, was Good: a [Confessor](role:confessor) had called them out.
+
+**The lesson:** Expect the excuse, and bring the card that rules it out. Back up your witness too.
+
+# Example 5: Agnes is Good
+
+You can also build a case to save someone.
+
+**The cards**
+- Kiran, of Chapel Hill, saw Agnes out the night before you arrived.
+- Merritt, of the Square, saw Agnes out that same night.
+- Agnes: “Out walking the lamp route, keeping the lanes lit.”
+
+**The argument:** Agnes claimed to be the [Lamplighter](role:lamplighter), who walks every block, every night. Two people on different blocks saw Agnes on the same night, which is just what a lamp route looks like.
+
+**What happened:** Agnes had been nominated. After the case, only one person voted to hang.
+
+**The truth:** Agnes was the Lamplighter.
+
+**The lesson:** Don’t just vouch for someone. Take what looks bad for them, and show that it fits their story. You’ll need a card from someone else: a case for someone’s innocence can’t rest only on what they say about themselves.

@@ -92,7 +92,7 @@ explainable in hindsight (pillars 2 and 3).
 
 - **Run:** a sequence of cases (roguelike). Meta-progression adds variety (new roles,
   demons, modifiers, player tools) and knowledge (bestiary), never raw certainty. **[open]**
-- **Case:** one town, chosen on the **New Case screen** (town population, then a script).
+- **Case:** one town, chosen in the **New Case** flow: a script's card, then its setup page (case number, town population, Storyteller).
   Two sizes. The 7-NPC town is the starting size and the introductory experience: the
   guided tutorial and early cases. The 10-NPC town is the core experience, where most games
   are played (Michael, Dec 16; refines Nov 16). New Case starts at 7 when no size is saved,
@@ -352,6 +352,9 @@ rather than particular gifts. Every role and secret has an icon
   screen's dynamic mode, and every balance sweep) are built at random from the ready
   roster, seeded by the case seed. They deal one demon type; a script with several kinds has
   to be built in the editor.
+- **Lesser Evils** (`ScriptDef.starter_script`; Michael, Dec 26) is for a player's first cases after the tutorial, with seven people only: ten town roles
+  (Archivist, Clerk, Gravedigger, Lamplighter, Magistrate, Night Watch, Rumormonger, Seer, Surveyor, Warden), the Poisoner and Revenant, the Marked and Ill-Omened burdens, and the
+  ordinary Demon. A script can name the town sizes it's for (`town_sizes`), and it can't be dealt at another.
 - **Experimental roles** (Michael, Dec 26): the Confessor, Augur, Gainsayer, Wakeman and Diviner, and the Coroner once it replaces the Executor; the Maniac; the Breathstealer, Vindictus and Hexer. The
   Usual Sinners has none of them. A Dynamic script has them only where "Allow Experimental?" is ticked, for the Townsfolk, the Minions or the Demons
   (`ScriptBuilder.dynamic`'s `experimental`). A tick lets them be drawn at the same odds as anyone else; it doesn't promise one. With Demons ticked, the script lists one of the
@@ -883,11 +886,21 @@ obvious is heard a little more strongly (Michael, Dec 25; [card choices](docs/de
 ### The case board
 
 - **Views** (exclusive, each with its own filters): **Places & sightings** (rows by place
-  or person), **Statements** (rows by the person a card is about; claims, readings,
-  opinions, accusations, Town Hall records), **Process** (nominations, votes, executions,
-  deaths, quiet nights, curses, silences). A card may show in two views (a
-  Night Watch report is a statement and a set of "ability" markers); it counts once in a
-  case.
+  or person) and **Statements** (rows by the person a card is about; claims, readings,
+  opinions, accusations, Town Hall records, nominations, votes, executions, deaths, quiet
+  nights, curses, silences). Process was its own view until Michael merged it into Statements
+  (Dec 26). A card may show in two views (a Night Watch report is a statement and a set of
+  "ability" markers); it counts once in a case.
+- **The Meeting column** (Michael, Dec 26) sits between Evening and Night in Statements and
+  holds what was said and done before the town. It's a place on the board only: the day has
+  no such phase. Night deaths, quiet nights and a possible omen are in the Night column. The
+  town's row comes first, and a night an omen may have spoiled is marked on its heading and on
+  its readings ("may be poisoned").
+- **A nomination folds up** (Michael, Dec 26). Its card, on the nominee's row alone, holds what
+  was filed while it was before the town, the last words and the hanging included. It's closed
+  to begin with, and opens by hand, for a search or filter that finds something in it, or when
+  a card inside is picked elsewhere. A card inside that's also about someone else leaves a slip
+  on their row.
 - **One card per nomination** (Michael, Dec 7). It gives who nominated whom, those for and
   those against by name, and the player's own vote. It's about the nominee, the nominator
   and every voter, so a filter by person finds a no vote too. It says how the vote went, and,
@@ -897,7 +910,8 @@ obvious is heard a little more strongly (Michael, Dec 25; [card choices](docs/de
 - Drawn board with pan, zoom, three levels of detail, paper cards with role icons and the
   speaker's colour; solid/hollow/dotted/ability-ring dots in Places; red strings on hover
   or selection (to speakers, relayers, other appearances, a case's supports); day
-  navigation (a day includes the night before); Fit day / Fit selection / Whole case.
+  navigation (a day includes the night before); Fit day (rows sized to the days in view) / Fit
+  selection / Whole case.
 - **Filters** are removable chips with Clear all and a status line ("Showing 4 of 31 ·
   Statements · Filters: About: Agnes"); text filters combine with `+` and exclude with
   `-`. Shared between the grid and the Card List.
@@ -1555,6 +1569,9 @@ log, never in `w.npcs`. Plan and history: `docs/archive/shadow_self_plan.md`.
     the Scion 1.45 above a replaceable Demon 1.1) × their danger or how pivotal the vote
     is, or the worth of pushing a good nominee (more for the scapegoat). In a landslide
     against a teammate, non-pivotal "no" votes carry little stake, so evil keeps cover.
+    Answering a case, it settles its own vote first, as if that vote were the deciding
+    one, and says nothing of how it will vote where its good self would vote the other way
+    (Michael, Dec 27).
   - **Exposure:** public talk about them, known player suspicion, pressure, being on the
     block.
   - **Caution:** the demon 0.8 falling 0.03 a day (floor 0.45); minions 0.7 falling 0.08 a
@@ -1733,6 +1750,22 @@ log, never in `w.npcs`. Plan and history: `docs/archive/shadow_self_plan.md`.
 - **On the block**, with no Scion fallback, the Demon backs any live counter-nomination
   (survival overrides cover) and may cast the vote that ties and clears its minion.
 
+### Good people's safety lies
+
+**Only with "Good townsfolk may lie" on, which players can't yet switch on** (Michael, Dec 24 and 26; `sim/safety_lie.gd`; `docs/design/good_lies.md`, section 6).
+- **Who:** someone good, pressed before the town, with a gift the Demon would want. They either would have held it back, or were about to name it. The more confident
+  they are, the likelier they lie. They never volunteer it.
+- **What:** one of the Martyr, the Sexton and the Veteran, at random (Michael, Dec 26), that is on the script, that nobody they know of claims or claimed before dying, and that explains any night the town knows they were out.
+  They tell no reading with it.
+- **When they'd name the gift anyway:** someone else claims it, four or fewer are left, or they hold a reading that points at someone or speaks for someone accused.
+- **In private,** they repeat the lie to a Demonologist they don't trust, and tell the truth to one they do. A friend they told before keeps the secret while they live.
+  Evil that was told the truth goes by that, and otherwise believes the lie.
+- **Coming clean,** once, before the town: someone else claims the gift, they're seen out at night in a way it doesn't explain, a new reading points at someone or an old one
+  speaks for someone accused, four or fewer are left, more voices are against them than for them before a vote, or they're about to hang.
+  They also do when they choose to bring out what only their real gift explains: to accuse, nominate or clear someone with a reading, or to say why they were out at night.
+  Until then they keep their real readings from the town, asked for or not, and each such choice costs them what it costs someone who hasn't claimed (Codex on #1512).
+- **How often:** in 21 of 100 games with nobody playing (8 of 60 with seven people, 13 of 40 with ten).
+
 ### Decided and open directions (evil)
 
 - **Evil backs into a bluff** in five cases:
@@ -1748,7 +1781,7 @@ log, never in `w.npcs`. Plan and history: `docs/archive/shadow_self_plan.md`.
     than haven't, though the real holder may then speak up; and, for a Minion, a gift someone good has claimed, on the same small chance as any other
     double claim. The new gift must explain every night it's known to have been out, or it stands firm. The sharper its Insight, the sooner it does it, and never while
     nominated. The old readings fall, whoever they named is relieved, and everyone who heard trusts it less, most of all those who had acted
-    on the lie. Good people will use the same act once they can lie.
+    on the lie. Good people use the same act to take back a safety lie (below).
   - **The Martyr's declaration:** an evil soul that declares switches its bluff to Martyr.
   - **A Night Watch is in play** (Michael, Dec 22; `sim/lamp_bluff.gd`): before claiming, evil drops a planned
     Lamplighter once it learns of one. A claim, a rumour, or a reading naming two people is enough, but not one
@@ -1888,7 +1921,7 @@ final-day **Séance** vote. **[watch]**
 The decided trial structure (`docs/archive/meeting_flow_plan.md`, M2–M4) is in play:
 the nominator's case, defence, optional podium press, supporters, the player's case or
 Clemency, and the vote, with last words if the nominee hangs. The nomination and its
-outcome go on one Process card.
+outcome go on one card in Statements.
 
 **Watch:** late urgency should make the town willing to act without producing random
 lynchings. Good NPCs creating a final-day tie is left as is, as social dynamics working as
@@ -1899,10 +1932,22 @@ current balance results. **[watch]**
 
 ## The town screen and presentation
 
-- **New Case screen** (`ui/new_case_screen.gd`): choose town size, The Usual Sinners /
-  Dynamic / Custom / Load, and Friendly / Balanced / Spiteful Storyteller. The preset
-  preview offers Play; Dynamic also offers Reroll. New Case remembers the size, script
-  selection and Storyteller setting.
+- **New Case screen** (`ui/new_case_screen.gd`): opens on **Script Select**
+  (`ui/script_select.gd`), each script a large card on a dark ground that lifts toward the
+  player with coloured light behind it. The first, **Lesser Evils**, is the
+  one to play after the tutorial: always seven townsfolk, and tagged "Recommended" until the
+  player has won a case. Each card gives its town sizes and role counts, read from the script.
+  Picking one opens its setup page: case number, town
+  population, then the Friendly / Balanced / Spiteful Storyteller. Dynamic's page adds
+  Reroll, which kinds of experimental role it may draw, and a Demon count (greyed out for
+  now); Custom's adds the script editor and Load from File. "See the script" shows the
+  sheet, with Play. New Case remembers the size, script, Storyteller, experimental choices
+  and last custom script. (Michael, Dec 26)
+- **First-case notes** (`ui/first_case.gd`; Michael, Dec 26): a player who has neither finished
+  nor skipped the tutorial is offered it before their first case. In their first real cases,
+  four notes each come up once: Minions (at the start), Traces (the first morning after a
+  murder), Burdens (the first claim they hear) and the daily guess (the first one). Players
+  with Past Cases don't get them. Settings can bring them back.
 - **Diabologue** (`ui/wiki/field_manual.gd`): searchable in-game reference with sections,
   breadcrumbs and linked entries for the loop, evidence, gifts, Burdens and evil. Keep the
   relevant page aligned when a player-facing rule changes.

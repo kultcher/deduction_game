@@ -32,6 +32,7 @@ func _screen(offered: bool) -> Control:
 	root.add_child(s)
 	s.load_last()
 	s.open(false)
+	s.open_page("usual")
 	return s
 
 func _rule(sheet: Node) -> Node:
@@ -59,7 +60,7 @@ func _run() -> void:
 	s.good_lies_btns[true].pressed.emit()
 	check(s.chosen_good_lies() and s.good_lies_btns[true].button_pressed and not s.good_lies_btns[false].button_pressed, "a click turns it on")
 	check(s.good_lies_btns[true].tooltip_text == Roles.GOOD_LIES_TIP, "with a tooltip saying what it means")
-	s.open_preview(false)
+	s.open_preview()
 	check(_rule(s.preview_box) != null, "the script's preview shows it")
 	s.close_preview()
 	s.save_last()
