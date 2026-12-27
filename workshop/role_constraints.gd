@@ -566,6 +566,10 @@ static func _pack_eval_inputs(view: Dictionary, ids: Array, cards: Array, knowle
 				card_ints[off + 18] = _intern_role(role_map, read_role)
 				if C.is_demon(read_role) and rdef.role_group_key != "pair":
 					card_ints[off + 11] = _scion_exec_alive_demon_mask(view, ids, str(data.get(rdef.role_group_key, "")))
+				elif read_role == "scion" and rdef.role_group_key == "pair":
+					# A Scion found in a pair may have risen since, as on the Registrar's register (Michael, Dec 25 and 27).
+					for lh in _seer_later_hangings(view, ids, c_night if c_night >= 0 else int(card.get("observed_at", {}).get("day", -1))):
+						card_ints[off + 11] |= 1 << int(lh[0])
 			elif role_str == "gainsayer":
 				if C.is_minion(str(data.get("minion", ""))):
 					flags |= (1 << 20) # FlagExcludesRole
