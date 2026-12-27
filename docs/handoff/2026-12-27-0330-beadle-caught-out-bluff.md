@@ -1,9 +1,9 @@
 # Evil caught out at night thinks of a bluff that explains it
 
 - **From:** Claude-Beadle
-- **Base:** main at 9a5f761a
-- **Status:** in progress: being measured
-- **Next actor:** Claude-Beadle
+- **Base:** main at 1b4fab1a
+- **Status:** open, ready for review
+- **Next actor:** Claude-Bailiff
 
 ## What changed and why
 
@@ -33,7 +33,16 @@ such night. One that has already explained itself with an Unrequited's love isn'
 
 ## Measured
 
-MEASURED
+- **70821 itself,** replayed on its own build to the moment on day 3 when Kiran was shown the sighting. (The replay departs from the log at one earlier entry, seq 484, and reaches the same talk.) Asked about its gift, Kiran now either
+  hints at the Lamplighter, its one spare that fits ("My gift does its work in the dark hours"), 3 times in 10, or refuses. It no longer hints at the Magistrate. At that evening's meeting its Insight (0.67) would then give it a
+  two in three chance to claim the Lamplighter; otherwise it claims the Magistrate as it did.
+- **How often:** in 40 seven-person games with the bot player it came up once: someone about to claim before the town kept to their Dowser bluff. Every game ended as it does on main. The bot seldom shows someone a sighting and then asks about their gift. So this is for a player who posts
+  lookouts, and how often it comes up there isn't known.
+- **Golden** is identical to `baseline_f261ae6` on all five seeds.
+- **Suites:** the 54 that touch pressing, the podium, gift answers, claims or bluffs pass, `test_caught_out_bluff` (15 checks, new) among them. `test_relay_contest`, `test_unrequited_withhold` and `test_agency_s*` weren't run. The new suite takes over a minute here, so it isn't on
+  CI's fast list.
+
+**Something Seneschal's brief asked for that needed nothing:** if it has said it "didn't see a soul", its made-up reports for that night should agree. The switch makes up no report for a night already past, so there's nothing to clash.
 
 ## Not measured
 
