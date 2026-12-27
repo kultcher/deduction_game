@@ -72,6 +72,26 @@ func _initialize() -> void:
 	with_revenant.day = day
 	_check(str(made.entry.data.role) in other and target.id in made.entry.data.pair and C.role_name(made.entry.data.role) in made.entry.text and C.role_name(made.entry.data.role) in made.why, "and its reading, words and reason all name the same one: %s" % made.entry.text)
 
+	# A Gainsayer tells the town that Minion isn't here, and the reading is still untold (injected: the Gainsayer's claim and word).
+	var Evil = load("res://sim/evil.gd")
+	var FabricationCheck = load("res://sim/fabrication_check.gd")
+	var rd = C.role_def("archivist")
+	var absent_role: String = with_revenant.case_script.minions.filter(func(x): return x != "revenant" and x != "breathstealer" and not (x in _roles(with_revenant)))[0]
+	var goods: Array = with_revenant.living_good()
+	var lie: Dictionary = {"role": "archivist", "day": 0, "fake": true, "shared": false, "data": {"pair": [goods[0].id, goods[1].id], "role": absent_role}, "text": "x"}
+	_check(rd.bluff_alternatives(with_revenant, n, {}, "", null, lie).all(func(a): return str(a.entry.data.role) == absent_role), "with nothing said against it, its other readings keep the %s" % C.role_name(absent_role))
+	var gs = goods[2]
+	FixtureSeeds.inject_claim(gs, "gainsayer", true, "only the word it gives the town matters here")
+	var word: Dictionary = {"role": "gainsayer", "day": 0, "data": {"minion": absent_role, "secret": "", "person": ""}, "shared": true, "true": true, "text": "x"}
+	gs.info_log.append(word)
+	_check(rd.bluff_alternatives(with_revenant, n, {}, "", null, lie).all(func(a): return str(a.entry.data.role) == absent_role), "nor does a Gainsayer's word the town hasn't heard change that")
+	Evil.note_told_town(with_revenant, gs.id, word)
+	var alts: Array = rd.bluff_alternatives(with_revenant, n, {}, "", null, lie)
+	_check(not alts.is_empty() and alts.all(func(a): return not str(a.entry.data.role) in [absent_role, "revenant"] and a.entry.data.pair == lie.data.pair), "ruled out before the town, it can name the same two with another Minion (%s)" % str(alts.map(func(a): return a.entry.data.role)))
+	with_revenant.decision_draw_override = func(_d, _p, _w, topic, _t, _e, draw, _n): return 0.0 if topic == "notice_self_incrimination" else draw
+	var vetted: Dictionary = FabricationCheck.vet(with_revenant, n, lie.duplicate(true), func(): return alts.map(func(a): return {"entry": a.entry.merged({"role": "archivist", "day": 0}), "why": a.why}), "", true)
+	_check(vetted.outcome == "reworked" and str(vetted.entry.data.role) != absent_role, "and a liar who notices tells that one instead (%s, lift %s)" % [vetted.outcome, str(vetted.entry.get("vet", {}).get("lift"))])
+
 	var m = only_revenant.evil_team()[0]
 	only_revenant.decision_draw_override = func(_d, _p, _w, topic, _t, _e, draw, _n): return 0.99 if topic == "archivist_bluff_minion" else draw
 	_check(Archivist.bluff_minion(only_revenant, m.id, "revenant") == "revenant", "the only Minion in play, the Revenant can be named")

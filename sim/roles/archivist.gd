@@ -4,6 +4,8 @@
 ## particular minion. Marked may register as a minion for this reading.
 extends "res://sim/role_def.gd"
 
+const Gifts = preload("res://sim/gifts.gd")
+
 
 func _init() -> void:
 	id = "archivist"
@@ -122,12 +124,34 @@ func fake_medium_reading(w, _n, dd, s: String, _sg, _d, _goods: Array, other: Ca
 	return {"entry": e, "why": "made up a reading from the late Archivist %s naming %s, evil's scapegoat, as a Minion" % [dd.id, s], "frames": true}
 
 
-## The same role on a pair with a bystander in one place (FabricationCheck: a better lie).
+## Minions a Gainsayer has told the town aren't here, so a made-up reading naming one can be caught (Lantern, Dec 27). `n` is the liar: its own word doesn't count.
+static func ruled_out(w, n) -> Array:
+	var Evil = load("res://sim/evil.gd")
+	var out: Array = []
+	for src in w.npcs:
+		if src == n:
+			continue
+		for e in src.info_log:
+			var said: String = str(e.get("data", {}).get("minion", ""))
+			if str(e.get("role", "")) == "gainsayer" and said != "" and not e.get("disowned", false) and not Gifts.withdrawn(e) \
+					and Evil.told_town(w, src.id, int(e.get("day", -1)), "gainsayer", bool(e.get("late", false))):
+				out.append(said)
+	return out
+
+
+## The same role on a pair with a bystander in one place (FabricationCheck: a better lie). If a Gainsayer has ruled that Minion out before the town,
+## the same two people with another Minion instead.
 func bluff_alternatives(w, n, _plan: Dictionary, _s: String, _mate, entry: Dictionary) -> Array:
 	var d: Dictionary = entry.get("data", {})
 	var pair: Array = d.get("pair", [])
 	var role: String = str(d.get("role", ""))
 	var out: Array = []
+	var gone: Array = ruled_out(w, n)
+	if role in gone:
+		for r in w.case_script.minions:
+			if r != role and r != "revenant" and r != "breathstealer" and not (r in gone):
+				out.append({"entry": {"data": {"pair": pair.duplicate(), "role": r}, "text": "I learned that one of %s is the %s" % [w._names(pair), content().role_name(r)]}, "why": "a Gainsayer had ruled out the %s" % content().role_name(role)})
+		return cap_alternatives(w, out)
 	for i in range(pair.size()):
 		for b in bluff_bystanders(w, n):
 			if b in pair:

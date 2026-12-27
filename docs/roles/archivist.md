@@ -149,7 +149,8 @@ already out.
 
 **Bluffing it.** The reading is made up on the first night. It names evil's Minion frame beside a good person picked at random, as a Minion on the script that isn't in play about
 two times in three, and otherwise one that is. It's never the Revenant, unless that's the only Minion in play (Michael, Dec 27; `bluff_minion`). If the lie looks weak, it can swap
-either person for a bystander, still naming the same Minion.
+either person for a bystander, still naming the same Minion. If a Gainsayer has since told the town that Minion isn't here, and the lie is still untold, it can name the same two people with another
+Minion instead (`ruled_out`); its Insight decides whether it notices.
 
 **Reading it.** Evil knows its own team, so it knows at once whether an Archivist's reading is true. A true one makes the innocent in the pair a better Minion frame.
 
