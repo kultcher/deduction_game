@@ -18,7 +18,7 @@ A note that hasn't come due in the first case waits for a later one.
 - `GameSettings.tutorial_seen()` can be tested headless once a test sets a settings path.
 - What's been seen is in the profile's `progress.cfg`, beside the first script's "Recommended".
 
-**DRAFT wording for Michael:** the Settings button "Show first-case notes again" and its tooltip, and a sentence in the manual's page on guessing: "Good guesses do add to
+**Also approved by him:** the Settings button "Show first-case notes again" and its tooltip, and a sentence in the manual's page on guessing: "Good guesses do add to
 your score, even if you lose."
 
 **Checked:** `test_first_case` (new, fast list), and the suites for the tutorial, New Case, settings, tooltips, the manual and the daily guess. Every note and the offer

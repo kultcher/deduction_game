@@ -175,7 +175,7 @@ static func open(host: Control, on_motion: Callable = Callable()) -> PopupPanel:
 		tick.add_theme_font_size_override("font_size", 18)
 		box.add_child(tick)
 
-	# The notes a new player gets once (ui/first_case.gd). DRAFT wording for Michael, Dec 26.
+	# The notes a new player gets once (ui/first_case.gd). Wording approved by Michael, Dec 26.
 	var first = host.get("first_case")
 	if first != null:
 		var again := Button.new()
