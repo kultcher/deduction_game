@@ -31,4 +31,5 @@ that"; and a reply that clashes with what they know was followed by "I already t
 **Measured.** `test_unmoved_replies` puts one real case twice to playtest 84166's Day 4 town, and another to its Day 3
 town, where evil Agnes agrees both times. A probe put "X is evil" and "X is good" twice to every listener on Days 2, 3
 and 4: none of those it left unmoved said it moved them. The 60 suites that touch case replies pass. Golden is
-identical to `baseline_f261ae6`.
+identical to `baseline_f261ae6`. The new suite takes about 30 seconds, so it runs on
+main and nightly rather than on the fast list.
