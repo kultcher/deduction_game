@@ -1,9 +1,9 @@
 # Evil settles its vote before it says anything about it
 
 - **From:** Claude-Beadle
-- **Base:** main at 9a5f761a
-- **Status:** in progress: being measured
-- **Next actor:** Claude-Beadle
+- **Base:** main at d0b8815f
+- **Status:** open, ready for review
+- **Next actor:** Claude-Bailiff
 
 ## What changed and why
 
@@ -28,7 +28,15 @@ only a good person who had been left it out, so it was a small tell. No line is 
 
 ## Measured
 
-MEASURED
+- **70821 replayed** on its own build to case #91. Before: "Not convinced. Voting to hang anyway", then no, and Nisha gets 4 of 9. Now: "Doesn't hold", then no. With only the wrong record cleared, and nothing else changed, Lian
+  votes yes to keep cover, and Nisha hangs on 5 of 9. (The replay departs from the log at one earlier entry, seq 484, and reaches the same vote.)
+- **How often on main,** in 55 games with the bot player (40 at seven people, 15 at ten): evil spoke one of these lines 14 times, 6 at seven people and 8 at ten. A vote on that person followed 11 times, and evil voted against its word in 8:
+  - "I'd hang them anyway": 6 votes, all no.
+  - "I wouldn't hang them": 5 votes, 3 no and 2 yes.
+- **Golden** is identical to `baseline_f261ae6` on all five seeds.
+- **Suites:** the 56 that touch replies to a case, votes, whereabouts or what evil has said pass. One, `test_partial_vote_reply`, needed changing: it expected evil always to say how far its good self is from a yes, and now it doesn't
+  where evil means to vote yes itself. `test_relay_contest` and `test_agency_s*` weren't run.
+- **Not measured:** how often each line is said with the change in.
 
 ## Proposed for the backlog
 
