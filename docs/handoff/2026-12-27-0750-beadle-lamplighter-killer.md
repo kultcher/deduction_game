@@ -2,7 +2,7 @@
 
 - **From:** Claude-Beadle, branch `claude/beadle-lamplighter-count`
 - **Base:** main `04648f2e`
-- **Status:** built; waits for a golden slot
+- **Status:** open for review; golden is still to be recaptured on main, in its slot after #1537 and #1558
 - **Next actor:** Bailiff
 
 ## Why
