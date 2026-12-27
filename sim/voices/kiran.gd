@@ -57,6 +57,7 @@ const LINES = {
 	"vote_yes_close": "Aye, though it was a close call for me.",   # Michael, Dec 18
 	"call_on_share": "Since you ask so nicely, there's a little something I've kept back:",
 	"call_on_nothing": "Alas, that's all of me you're getting today.",
+	"call_on_nothing_unclaimed": "Alas, that's a hand I'm not showing.",
 	"withheld_defer_friend": "There's more, but it touches a dear friend, and I'd hate to be careless with it. Give me time.",
 	"withheld_defer_burden": "It isn't mine alone to tell, I'm afraid. How tantalising for you.",
 	"withheld_defer_distrust": "I'll share it when it suits me, {asker}, not when it suits you.",
@@ -434,6 +435,7 @@ const LINES = {
 	"back_sighting_against": "{witness} said {target} was out on {night}. I'd bet that's true.",
 	"back_contradiction_against": "{target}'s story doesn't add up, and that's no secret by now.",
 	"back_reading_for": "My money's on {reader}'s reading, and it favors {target}.",
+	"back_pair_for": "My money's on {reader}'s reading, and it may favor {target}.",
 	"back_home_for": "{witness} said {target} stayed in on {night}. I'd bet that's true.",
 	"confront_deny": ["No. Whatever {reader} says about {night}, it isn't so."],
 	"confront_deny_plain": ["A charming reading, and quite wrong. I'm not evil."],   # Michael, Dec 12

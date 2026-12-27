@@ -57,6 +57,7 @@ const LINES = {
 	"vote_yes_close": "Aye. Nearly didn't.",   # the closeness was the voter's own (Michael, Dec 21; playtest 73956)
 	"call_on_share": "Since you ask. There's this:",
 	"call_on_nothing": "Said all I'm saying.",
+	"call_on_nothing_unclaimed": "Nothing I'm willing to share.",
 	"withheld_defer_friend": "There's more. Touches a friend. I'll be sure first.",
 	"withheld_defer_burden": "Not mine alone to tell.",
 	"withheld_defer_distrust": "I'll say it when I choose, {asker}. Not at your asking.",
@@ -434,6 +435,7 @@ const LINES = {
 	"back_sighting_against": "{witness} saw {target} out on {night}. I believe it.",
 	"back_contradiction_against": "{target}'s story doesn't add up. We all heard.",
 	"back_reading_for": "I believe {reader}'s reading. Good for {target}.",
+	"back_pair_for": "I believe {reader}'s reading. Might be good for {target}.",
 	"back_home_for": "{witness} saw {target} stay in on {night}. I believe it.",
 	"confront_deny": ["No. Not so."],
 	"confront_deny_plain": ["Wrong. I'm not evil."],   # Michael, Dec 12

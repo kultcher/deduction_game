@@ -57,6 +57,7 @@ const LINES = {
 	"vote_yes_close": "Aye, though I confess it was a near thing.",   # Michael, Dec 18
 	"call_on_share": "Since you ask, there is a matter I have not yet put before the town:",
 	"call_on_nothing": "I have said all I intend to say.",
+	"call_on_nothing_unclaimed": "I have nothing I wish to share with the town.",
 	"withheld_defer_friend": "There is more, but it concerns someone close to me, and I will be certain before I speak.",
 	"withheld_defer_burden": "It is not mine alone to tell.",
 	"withheld_defer_distrust": "I will disclose it at a time of my choosing, {asker}, not at your request.",
@@ -434,6 +435,7 @@ const LINES = {
 	"back_sighting_against": "I accept {witness}'s word that {target} was abroad on {night}.",
 	"back_contradiction_against": "{target}'s account does not hold, for reasons we have already heard.",
 	"back_reading_for": "I credit {reader}'s reading, and it favors {target}.",
+	"back_pair_for": "I credit {reader}'s reading, and it may favor {target}.",
 	"back_home_for": "I accept {witness}'s word that {target} stayed in on {night}.",
 	"confront_deny": ["That is not so, whatever {reader} says of {night}."],
 	"confront_deny_plain": ["That reading is mistaken. I am not evil."],   # Michael, Dec 12

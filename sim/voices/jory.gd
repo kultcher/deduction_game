@@ -57,6 +57,7 @@ const LINES = {
 	"vote_yes_close": "Aye! Though I nearly went the other way!",   # the closeness was the voter's own (Michael, Dec 21; playtest 73956)
 	"call_on_share": "Oh! Since you ask—there's something I haven't said:",
 	"call_on_nothing": "That's all you're getting from me!",
+	"call_on_nothing_unclaimed": "Nope, nothing I'm sharing!",
 	"withheld_defer_friend": "There's more, but it's about a friend, so—let me be sure first, okay?",
 	"withheld_defer_burden": "Can't. It isn't mine alone to tell.",
 	"withheld_defer_distrust": "I'll share it when I want to, {asker}, not because you asked!",
@@ -435,6 +436,7 @@ const LINES = {
 	"back_sighting_against": "I'm with {witness}! {target} was out on {night}!",
 	"back_contradiction_against": "{target}'s story doesn't add up! Everyone's heard why!",
 	"back_reading_for": "I believe {reader}'s reading! That's good for {target}!",
+	"back_pair_for": "I believe {reader}'s reading! That could be good for {target}!",
 	"back_home_for": "I'm with {witness}! {target} stayed in on {night}!",
 	"confront_deny": ["No! Not true!"],
 	"confront_deny_plain": ["Wrong reading! Not evil!"],   # Michael, Dec 12

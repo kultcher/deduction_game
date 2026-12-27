@@ -14,6 +14,7 @@ test_alibi_lie
 test_anger_reasons
 test_anonymous_relay_model
 test_anonymous_sighting
+test_ask_again
 test_ask_night_results
 test_assumption_cards
 test_audit_ui
@@ -117,6 +118,7 @@ test_framed_plea
 test_frameless_bluffs
 test_gainsayer
 test_gainsayer_callout
+test_gainsayer_contradicts
 test_gainsayer_judge
 test_gainsayer_town
 test_gainsayer_voiced
@@ -151,6 +153,7 @@ test_juror_own_reading
 test_keep_watch_confessor
 test_kill_score_roles
 test_kill_wheel
+test_lamp_answer
 test_lamplighter_bluff
 test_lamplighter_count_mix
 test_liars_watch_list

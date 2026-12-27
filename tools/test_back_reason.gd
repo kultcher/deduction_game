@@ -31,6 +31,7 @@ func _init() -> void:
 	_against("reading", 3)
 	_against("sighting", 3)
 	_for_reading()
+	_for_one_of_two()
 	_for_home()
 	_evil()
 	print("Back a reason: %d checks, %d failures" % [checks, fails])
@@ -133,6 +134,37 @@ func _for_reading() -> void:
 	check(f.p.name in said and f.d.name in said and out.facts[0].stance == "for" and out.same_record, "for them, in one line, and nobody's record changes: %s" % said)
 	f.s.suspicion[f.d.id] = 0.6
 	check(Support.heard_reason_for(w, f.s, f.d, {}).size() > 0 and str(Support.choose(w, f.s, f.d, _ctx()).get("side", "")) != "for", "suspecting the nominee, they don't")
+
+## A Clerk's or a Rumormonger's reading proves one of two people good, so backing it says it *may* speak for them; any other
+## reading that clears someone does speak for them (Michael, Dec 26).
+func _for_one_of_two() -> void:
+	for two in [true, false]:
+		var kind: String = "one of two" if two else "one person"
+		var f: Dictionary = Seeds.search(3, func(g):
+			var w = g.w
+			for p in w.living_good():
+				for e in p.info_log:
+					if not e.get("shared", false) or e.get("disowned", false) or (str(e.role) in ["clerk", "rumormonger"]) != two or str(e.role) == "medium":
+						continue
+					for id in load("res://sim/gifts.gd").clears(e):
+						var rest: Array = w.living_good().filter(func(x): return x != p and x.id != id)
+						if w.by_id[id].alive and id != p.id and not rest.is_empty():
+							return {"s": rest[0], "d": w.by_id[id], "p": p, "e": e}
+			return {})
+		check(not f.is_empty(), "(fixture) a public reading that clears %s" % kind)
+		if f.is_empty():
+			continue
+		# Only the reader is someone they'd listen to.
+		for x in f.g.w.npcs:
+			f.s.npc_trust[x.id] = 0.8 if x == f.p else 0.1
+		f.s.suspicion[f.p.id] = 0.05
+		var reason: Dictionary = Support.heard_reason_for(f.g.w, f.s, f.d, {})
+		check(reason.get("key", "") == "back_reading_for" and reason.get("pair", false) == two, "backing the %s's: %s" % [f.e.role, kind])
+		var out: Dictionary = _spoken(f.g.w, f.s, f.d, {"move": "back", "side": "for", "reason": reason}, _ctx())
+		var voice: Dictionary = load("res://sim/voices/%s.gd" % f.s.id).LINES
+		var want = voice["back_pair_for" if two else "back_reading_for"]
+		check(str(out.lines[0].text) == str(want).format({"reader": f.p.name, "target": f.d.name}), "said as it should be: %s" % out.lines[0].text)
+		check(Support._good_among_two({"role": "medium", "data": {"item": {"type": "reading", "entry": f.e}}}) == two, "and the same relayed by a Medium")
 
 ## One bystander tells the town they saw the nominee go in for the night; another backs it.
 func _for_home() -> void:

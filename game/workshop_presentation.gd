@@ -238,7 +238,7 @@ static func _present(g, n, card: Dictionary, targets: Array, direction: String, 
 	var trapped_voiced: String = ""
 	if not repeated and not n.is_shadow and n.secret_mod != "sleepwalker":
 		for dispute in snapshot.arguments[0].get("workshop_case", {}).get("disputes", []):
-			var alibis: Array = snapshot.evidence.filter(func(e): return e.id == dispute.challenged and n.id in e.subjects)
+			var alibis: Array = snapshot.evidence.filter(func(e): return e.id == dispute.challenged and e.kind == "alibi" and n.id in e.subjects)
 			if not alibis.is_empty() and str(n.history.get(g.w.time_key(alibis[0].observed_at.day, 3), "")).begins_with("night:") and dispute.preferred in assessment.reasoning.considered:
 				trapped_canonical = "Fine, I was out. Doesn't mean I was doing anything wrong."
 				trapped_voiced = Mind.Dialogue.voice_line(n.id, "trapped_night_out", trapped_canonical)

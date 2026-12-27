@@ -57,6 +57,7 @@ const LINES = {
 	"vote_yes_close": "Aye, though it was so close for me.",   # Michael, Dec 18
 	"call_on_share": "Since you ask—there's something I haven't found the courage to say:",
 	"call_on_nothing": "I've said all I can bring myself to say. Please, let that be enough.",
+	"call_on_nothing_unclaimed": "There's nothing I can bring myself to share. Please, don't press me.",
 	"withheld_defer_friend": "There's more, but it touches someone dear to me, and I couldn't bear to be wrong. Let me be sure first.",
 	"withheld_defer_burden": "Please—it isn't mine alone to tell.",
 	"withheld_defer_distrust": "I will share it, {asker}, truly, but when I'm ready, not like this.",
@@ -436,6 +437,7 @@ const LINES = {
 	"back_sighting_against": "I believe {witness}. {target} was out on {night}, and it worries me.",
 	"back_contradiction_against": "I'm sorry, {target}. What you've told us doesn't fit, and we've all heard why.",
 	"back_reading_for": "Please, remember {reader}'s reading. I believe it, and it speaks for {target}.",
+	"back_pair_for": "Please, remember {reader}'s reading. I believe it, and it may speak for {target}.",
 	"back_home_for": "I believe {witness}. {target} was safe at home on {night}. Please don't forget that.",
 	"confront_deny": ["No. Please. Whatever {reader} says about {night}, it isn't true."],
 	"confront_deny_plain": ["That reading isn't right. I'm not evil, I promise."],   # Michael, Dec 12

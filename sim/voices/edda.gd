@@ -57,6 +57,7 @@ const LINES = {
 	"vote_yes_close": "Aye, though it was touch and go for me.",   # Michael, Dec 18
 	"call_on_share": "Since you ask, dear, there's something I've not said yet:",
 	"call_on_nothing": "I've said all I've a mind to say, dear.",
+	"call_on_nothing_unclaimed": "I've nothing I've a mind to share, dear.",
 	"withheld_defer_friend": "There's more, but it touches someone dear to me. Let me be sure before I say it.",
 	"withheld_defer_burden": "It isn't mine alone to tell, love.",
 	"withheld_defer_distrust": "I'll share it when I'm good and ready, {asker}, not before.",
@@ -435,6 +436,7 @@ const LINES = {
 	"back_sighting_against": "If {witness} said {target} was out on {night}, that's good enough for me.",
 	"back_contradiction_against": "{target}'s story has a hole in it, and we've all been shown where.",
 	"back_reading_for": "{reader}'s reading is good enough for me, and it's kind to {target}.",
+	"back_pair_for": "{reader}'s reading is good enough for me, and it may be kind to {target}.",
 	"back_home_for": "{witness} told us {target} was tucked up at home on {night}, and I believe it.",
 	"confront_deny": ["No, dear. Whatever {reader} says about {night}, it isn't so."],
 	"confront_deny_to_town": ["It isn't so, whatever {reader} says about {night}. Hear me, all of you."],   # Michael, Dec 23

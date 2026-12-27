@@ -76,6 +76,7 @@ const LINES = {
 	"vote_yes_close": "Aye, though for me the tale nearly turned the other way!",   # Michael, Dec 18
 	"call_on_share": "Since you ask, a chapter I've not yet read aloud:",
 	"call_on_nothing": "That's all the tale I'm willing to tell, my friend. There'll be no encore.",
+	"call_on_nothing_unclaimed": "I've no tale I'm willing to tell, my friend.",
 	"withheld_defer_friend": "There's more, but it touches a dear friend, and I'll not misread the scene. Let me be sure.",
 	"withheld_defer_burden": "It isn't mine alone to tell. Some stories belong to others.",
 	"withheld_defer_distrust": "I'll tell it when the moment's right, {asker}, not on your cue.",
@@ -455,6 +456,7 @@ const LINES = {
 	"back_sighting_against": "{witness} told us {target} was abroad on {night}, friends, and I believe the tale!",
 	"back_contradiction_against": "There's a hole in the plot of {target}'s tale, friends, and it's already been pointed out!",
 	"back_reading_for": "Remember {reader}'s reading, friends! I believe it, and it flatters {target}.",
+	"back_pair_for": "Remember {reader}'s reading, friends! I believe it, and it may well flatter {target}.",
 	"back_home_for": "By {witness}'s account, {target} never made an entrance on {night}! I believe it, friends.",
 	"confront_deny": ["No, my friend. Whatever {reader} says about {night}, it never happened."],
 	"confront_deny_to_town": ["No, my friends. Whatever {reader} says about {night}, there's no truth in it."],   # Michael, Dec 23

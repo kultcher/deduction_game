@@ -57,6 +57,7 @@ const LINES = {
 	"vote_yes_close": "Aye, though it was a close thing for me, I'll own.",   # Michael, Dec 18
 	"call_on_share": "Since you ask so kindly, there's something I haven't said:",
 	"call_on_nothing": "I've said all I care to say, and I'll leave it there.",
+	"call_on_nothing_unclaimed": "I've nothing I care to share just now, love.",
 	"withheld_defer_friend": "There's more, but it touches someone I'm fond of. Give me a little time to be sure.",
 	"withheld_defer_burden": "It isn't mine alone to tell, I'm afraid.",
 	"withheld_defer_distrust": "I'll share it when I'm ready, {asker}. Not before.",
@@ -435,6 +436,7 @@ const LINES = {
 	"back_sighting_against": "I believe {witness} about {night}, neighbors. {target} was out, and that troubles me.",
 	"back_contradiction_against": "{target}'s story doesn't sit right, neighbors. We've all heard why.",
 	"back_reading_for": "I believe {reader}'s reading, neighbors. It speaks well of {target}.",
+	"back_pair_for": "I believe {reader}'s reading, neighbors. It may speak well of {target}.",
 	"back_home_for": "I believe {witness}, neighbors. {target} stayed in on {night}.",
 	"confront_deny": ["No, dear. Whatever {reader} says about {night}, it isn't so."],
 	"confront_deny_to_town": ["No. Whatever {reader} says about {night}, it isn't so, and I'd tell every one of you the same."],   # Michael, Dec 23

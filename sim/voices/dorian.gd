@@ -57,6 +57,7 @@ const LINES = {
 	"vote_yes_close": "Aye. I think. It was very close for me.",   # Michael, Dec 18
 	"call_on_share": "Right—since you ask, there's something I haven't actually said yet:",
 	"call_on_nothing": "I've said everything I'm willing to say. Which sounds bad. It's still true.",
+	"call_on_nothing_unclaimed": "There's nothing I'm willing to share. Which sounds bad. Sorry.",
 	"withheld_defer_friend": "There's more, but it involves someone I care about, so—let me be sure first. Sorry.",
 	"withheld_defer_burden": "It isn't mine alone to tell. That sounds dramatic. It's true, though.",
 	"withheld_defer_distrust": "I'll share it, {asker}, just—not because you asked. When I'm ready.",
@@ -436,6 +437,7 @@ const LINES = {
 	"back_sighting_against": "I believe {witness}, I think. No, I do. {target} was out on {night}.",
 	"back_contradiction_against": "I wanted {target}'s story to add up. It just doesn't, does it? We all heard why.",
 	"back_reading_for": "I believe {reader}'s reading. It's on {target}'s side, isn't it? It sounded that way to me.",
+	"back_pair_for": "I believe {reader}'s reading. It could be on {target}'s side, couldn't it? It sounded that way to me.",
 	"back_home_for": "{witness} said {target} stayed in on {night}. I believe that. Shouldn't it count for something?",
 	"confront_deny": ["No. Sorry. Whatever {reader} says about {night}, it's wrong."],
 	"confront_deny_plain": ["That's, sorry, that's wrong. I'm not evil. Honestly."],   # Michael, Dec 12

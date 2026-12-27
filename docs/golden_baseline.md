@@ -68,7 +68,21 @@ harmless, and `Connections.cache_verify` is clean. It then re-baselines like any
 and its entry below says what moved. The full rule is in CLAUDE.md under "Performance belongs
 to Argon".
 
-### Current baseline (Dec 26, new names for five townsfolk): `baseline_f261ae6`
+### Current baseline (Dec 27, the Demon bluffing the Lamplighter counts the killer): `baseline_e5ccf8d`
+
+`tools/golden/baseline_e5ccf8d/` is a local Linux capture of `claude/beadle-lamplighter-count` at `e5ccf8d` (main at `7b99214b` merged in), captured twice and identical. It is `baseline_733288e` with the Demon's own Lamplighter bluff counting the killer an honest Lamplighter would have met (Michael, Dec 27; playtest 69657).
+- **54875 (10 NPCs):** Jory, the Demon, tells the town "I counted 2 others out", twice, instead of "1 other". Every nomination, vote and kill is the same, and Isobel is hanged on day 3 in both. Private beliefs differ by up to 1e-15, from the cards' new ids sorting differently. Still running at day 4.
+- **42, 692, 900 and 98933:** identical to `baseline_733288e`.
+
+### Previous baseline (Dec 27, a reading that proves one of two good only may speak for them): `baseline_733288e` (replaced Dec 27)
+
+`tools/golden/baseline_733288e/` is a local Linux capture of `claude/pair-reading-lines` at `733288e`, captured twice and identical. It is `baseline_f261ae6` with three lines of dialogue changed (Michael, Dec 26), and nothing else in any record: every belief, vote, hanging, kill and outcome is the same.
+- **692 (10 NPCs):** Agnes, backing Lian's reading: "It may speak well of Merritt", instead of "It speaks well of Merritt". Still running at day 4.
+- **900 (7 NPCs):** Kiran, backing Jory's: "it may favor Constance", instead of "it favors Constance". Still running at day 4.
+- **98933 (10 NPCs):** Isobel, backing Bartholomew's: "it may speak for Merritt", instead of "it speaks for Merritt". Still running at day 4.
+- **42 and 54875:** identical to `baseline_f261ae6`.
+
+### Earlier baseline (Dec 26, new names for five townsfolk): `baseline_f261ae6` (replaced Dec 27)
 
 `tools/golden/baseline_f261ae6/` is a local Linux capture of `claude/new-names` at `f261ae6` (main at `4fe402a2` merged in), captured twice and identical. It is `baseline_c227cc2` with five people's shown names changed (Michael, Dec 26). Every seed plays out the same: nothing said, done, voted or decided differs but the names.
 - **The names:** Isobel (was Isolde), Desmond (Dorian), Merritt (Merrin), Finnegan (Fenwick) and Howell (Hollis). The town is Vesper's Cross (was Hollowmere). Entries below use the old names.
@@ -76,7 +90,7 @@ to Argon".
 - **What else moved:** five card ids and each card's fingerprint, which are hashes of the card's text.
 - **42 (7 NPCs):** three of those ids sort differently, so the same cards are added up in another order, and private beliefs differ by up to 3.3e-16.
 
-### Previous baseline (Dec 26, evil's bluffs are chosen to suit the case): `baseline_c227cc2` (replaced Dec 26)
+### Earlier baseline (Dec 26, evil's bluffs are chosen to suit the case): `baseline_c227cc2` (replaced Dec 26)
 
 `tools/golden/baseline_c227cc2/` is a local Linux capture of `claude/beadle-tailored-bluffs` at `c227cc2` (main at `e487dd41` merged in), captured twice and identical. It is `baseline_3c93fda` with every set of evil's bluffs having a role that walks at night and one with ongoing info, leaning towards a first-night role and away from a Lamplighter beside a real Night Watch (Michael, Dec 24 and 25; approved Dec 26). The towns, seats and evil's roles are the same.
 - **42 (7 NPCs):** evil's bluffs are the Archivist, Psychologist and Medium, instead of the Sexton, Medium and Seer. Fenwick is hanged on day 2, when before nobody was. The Demon kills Agnes, Nisha and Kiran, instead of Dorian and Agnes. Still running at day 4.

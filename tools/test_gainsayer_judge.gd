@@ -2,6 +2,7 @@
 ##   - "X isn't the Demon", from a good teller, lowers the chance X is the Demon, and says nothing of X being a Minion.
 ##   - "Nobody is S" lowers the chance the burden in play is S, except where the teller is the Delusional one.
 ##   - The Minion fact cuts no town by itself: towns don't hold which Minion roles were dealt. It clashes with a reading that finds that Minion.
+##     and with someone's word that they met the Changeling in their own face, as "nobody is S" does with a claim to S (playtest 76676).
 ##   - It's about the start of the case, so a Scion that rises later makes nothing false.
 ## The view is a real listener's, at a real meeting; the readings are set on top, from the real holder, about the living.
 ##   godot --headless --path . --script res://tools/test_gainsayer_judge.gd
@@ -14,6 +15,7 @@ const Caches = preload("res://workshop/caches.gd")
 const History = preload("res://workshop/live_history.gd")
 const Roles = preload("res://workshop/role_constraints.gd")
 const Test = preload("res://tools/test_gainsayer.gd")
+const Connections = preload("res://workshop/connections.gd")
 
 var checks := 0
 var fails := 0
@@ -121,6 +123,7 @@ func _run() -> void:
 	_search_agrees(view, f.gs, x, y, secrets, report)
 	_scion(view, x, y, report)
 	_archivist(view, f, x, y, report)
+	_excuses(view, plan.prepared.listener, f, x, report)
 
 
 ## The Workshop's search asks the same question in GDScript, town by town (Solver._report_holds): it must find every town the
@@ -176,3 +179,63 @@ func _archivist(view: Dictionary, f: Dictionary, x: String, y: String, report: C
 	check(fits.call("poisoner", func(t): return int(t.evil) & gi != 0) > 0 and fits.call("poisoner", func(t): return int(t.evil) & ai != 0) > 0, "either may be lying")
 	check(fits.call("poisoner", func(t): return str(t.modifier) == "delusional" and int(t.holders) & gi != 0 and int(t.evil) & ai == 0) > 0, "or the Gainsayer Delusional")
 	check(fits.call("poisoner", func(t): return int(t.evil) & (gi | ai) == 0 and int(t.marked) >= 0 and (1 << int(t.marked)) & pair != 0) > 0, "or a Marked soul may have looked like one")
+
+
+## Someone reported out says it was a Changeling in their face, or claims a burden, and the Gainsayer has said there's no such
+## thing (Michael, Dec 27; playtest 76676): the excuse tells against whoever gives it. Read apart it never did.
+func _excuses(view: Dictionary, listener: Dictionary, f: Dictionary, x: String, report: Callable) -> void:
+	var towns: Array = Solver.universe(view)
+	var gi: int = 1 << Solver.person_index(view, f.gs)
+	var xi: int = 1 << Solver.person_index(view, x)
+	var face: Dictionary = {"id": "of", "fact_id": "of", "kind": "own_face", "source": x, "subject": x, "subjects": [x], "night": 1, "block": "docks", "role": "", "data": {},
+		"hearing_weight": 0.5, "observed_at": {"day": 1, "phase": "night"}, "reported_at": {"day": 2, "phase": "evening"}, "text": "of"}
+	var omen: Dictionary = {"id": "io", "fact_id": "io", "kind": "secret_claim", "source": x, "subject": x, "subjects": [x], "role": "", "data": {"secret_kind": "ill_omened"},
+		"observed_at": {"day": 1, "phase": "evening"}, "text": "io"}
+	var no_face: Dictionary = report.call("nf", "", "", "changeling")
+	var fits := func(cards: Array, who: Callable) -> int:
+		Caches.clear_all()
+		var w: PackedFloat64Array = Roles.fits_weights(view, towns, cards, {}, {}, true)
+		return range(towns.size()).filter(func(i): return w[i] > 0.0 and who.call(towns[i])).size()
+	var honest := func(t): return int(t.evil) & (gi | xi) == 0 and str(t.modifier) != "delusional" and int(t.get("converted", -1)) < 0
+	check(fits.call([face, no_face], honest) == 0, "an honest soul who met the Changeling and an honest Gainsayer who ruled it out don't fit together")
+	check(fits.call([face, report.call("po", "", "", "poisoner")], honest) > 0 and fits.call([face], honest) > 0, "they do where it ruled out another Minion, or said nothing")
+	check(fits.call([face, no_face], func(t): return int(t.evil) & gi != 0 and int(t.evil) & xi == 0) > 0 and fits.call([face, no_face], func(t): return int(t.evil) & xi != 0 and int(t.evil) & gi == 0) > 0, "either may be lying")
+	check(fits.call([face, no_face], func(t): return str(t.modifier) == "delusional" and int(t.holders) & gi != 0 and int(t.evil) & xi == 0) > 0, "or the Gainsayer Delusional")
+	var quoted: Dictionary = face.duplicate(true)
+	quoted["quoted"] = true
+	check(fits.call([quoted, no_face], honest) > 0, "a quoted word asserts nothing")
+	# What a listener comes to believe, each card weighed in its own group.
+	var believed := func(cards: Array) -> Dictionary:
+		Caches.clear_all()
+		var v: Dictionary = view.duplicate(true)
+		v.cards = view.cards.filter(func(c): return str(c.get("source", "")) not in cards.map(func(k): return str(k.source))) + cards
+		v["live_activity"] = true
+		v["script_minions"] = ["poisoner", "changeling"]
+		return Connections.refresh(v, Solver.empty_case(), listener, v.cards.filter(func(c): return not c.get("context_only", false)).map(func(c): return str(c.id))).posterior
+	# Other readings: an Archivist who finds the Poisoner, a Rumormonger who places a burden, and a Registrar's answer on what x claims.
+	var ids: Array = view.people.map(func(p): return str(p.id))
+	# Evil souls bluffing those gifts, as they could: one finds or claims, the other says they hold the register.
+	var evil: Array = f.g.w.living().filter(func(n): return n.is_evil()).map(func(n): return n.id)
+	check(evil.size() >= 2, "two evil souls to bluff them")
+	if evil.size() < 2:
+		return
+	var bluffs: String = evil[0]
+	var clerk: String = evil[1]
+	var rest: Array = ids.filter(func(p): return not p in [bluffs, clerk, f.gs, listener.id])
+	var reads := func(id: String, who: String, role: String, data: Dictionary) -> Dictionary:
+		return {"id": id, "fact_id": id, "kind": "report", "source": who, "role": role, "data": data, "night": 0,
+			"observed_at": {"day": 0, "phase": "night"}, "reported_at": {"day": 1, "phase": "evening"}, "text": id}
+	var found: Dictionary = reads.call("ar", bluffs, "archivist", {"pair": [rest[0], rest[1]], "role": "poisoner"})
+	var placed: Dictionary = reads.call("ru", bluffs, "rumormonger", {"pair": [rest[0], rest[1]], "secret": "ill_omened"})
+	var claims: Dictionary = {"id": "cl", "fact_id": "cl", "kind": "claim", "source": bluffs, "subject": bluffs, "subjects": [bluffs], "role": "warden", "data": {}, "observed_at": {"day": 1, "phase": "evening"}, "text": "cl"}
+	var register := func(id: String, roles: Array) -> Dictionary: return reads.call(id, clerk, "registrar", {"roles": roles, "target": bluffs, "yes": false})
+	for pair in [[found, report.call("np", "", "", "poisoner"), no_face, "finding the Poisoner"], [placed, report.call("nb", "", "ill_omened", ""), report.call("om", "", "delusional", ""), "placing the Ill-Omened"],
+			[claims, register.call("rw", ["warden", "clerk", "seer"]), register.call("rv", ["veteran", "clerk", "seer"]), "claiming the Warden, which the register denies them"],
+			[face, no_face, report.call("ot", "", "", "poisoner"), "a Changeling in their face"], [omen, report.call("nb", "", "ill_omened", ""), report.call("om", "", "delusional", ""), "being Ill-Omened"]]:
+		var says: String = str(pair[0].source)
+		var denies: String = str(pair[1].source)
+		var clash: Dictionary = believed.call([pair[0], pair[1]])
+		var calm: Dictionary = believed.call([pair[0], pair[2]])
+		print("  %s: the one who says it %.3f ruled out, %.3f not; the one who ruled it out %.3f, %.3f" % [pair[3], clash[says], calm[says], clash[denies], calm[denies]])
+		check(clash[says] > calm[says] + 0.02, "%s, once ruled out, tells against whoever says it" % pair[3])
+		check(clash[denies] > calm[denies], "and a little against whoever ruled it out, who may be the liar")

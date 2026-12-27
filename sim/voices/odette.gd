@@ -57,6 +57,7 @@ const LINES = {
 	"vote_yes_close": "Aye, though it was a closer thing than I'd like.",   # Michael, Dec 18
 	"call_on_share": "Since you ask, there is one thing I've so far spared the town:",
 	"call_on_nothing": "I've said all I care to. Do try someone more entertaining.",
+	"call_on_nothing_unclaimed": "I've nothing I care to share. Do try someone more entertaining.",
 	"withheld_defer_friend": "There's more, but it concerns one of the few people I tolerate, and I'll be sure before I say it.",
 	"withheld_defer_burden": "It isn't mine alone to tell. Imagine that.",
 	"withheld_defer_distrust": "I'll share it when I please, {asker}. Your asking doesn't come into it.",
@@ -434,6 +435,7 @@ const LINES = {
 	"back_sighting_against": "{witness} had {target} out on {night}. I believe it, dull as it is to agree.",
 	"back_contradiction_against": "{target}'s story doesn't add up. It's been explained already, so I shan't bother.",
 	"back_reading_for": "I believe {reader}'s reading. It's rather in {target}'s favor, if anyone was listening.",
+	"back_pair_for": "I believe {reader}'s reading. It may be rather in {target}'s favor, if anyone was listening.",
 	"back_home_for": "{witness} had {target} at home on {night}. I believe it. Staying in is hardly a crime.",
 	"confront_deny": ["No. Whatever {reader} says about {night}, it simply isn't so."],
 	"confront_deny_plain": ["That reading is wrong. I'm not evil, however disappointing that may be."],   # Michael, Dec 12
