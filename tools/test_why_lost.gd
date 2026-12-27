@@ -93,6 +93,17 @@ func _knew() -> void:
 	filed["withdrawn"] = true
 	check(not WhyLost.knew(g), "taken back, it doesn't")
 	filed.erase("withdrawn")
+	var revised: Dictionary = {"n": filed.n + 1, "kind": "deduction", "class": "speech", "text": "", "conclusion": {"type": "evil", "a": "kiran"}, "revises": filed.n}
+	g.board.append(revised)
+	check(WhyLost.knew(g), "a revision only filed leaves the one the town heard standing")
+	g.public_presentations[revised.n] = 3
+	check(not WhyLost.knew(g), "put to the town, a revision naming someone else replaces it")
+	revised.conclusion = {"type": "evil", "a": "dorian"}
+	check(WhyLost.knew(g), "one still naming the Demon counts")
+	revised["withdrawn"] = true
+	check(not WhyLost.knew(g), "and taking it back takes back every version (Codex on #1533)")
+	g.public_presentations.erase(revised.n)
+	g.board.pop_back()
 	g.set_meta(DailyGuess.META_LOCKED, {"picks": [{"id": "kiran", "type": "demon"}]})
 	check(not WhyLost.knew(g), "nor when their last guess was someone else")
 	g.set_meta(DailyGuess.META_LOCKED, {"picks": [{"id": "dorian", "type": "demon"}]})

@@ -21,6 +21,7 @@ answer is the same.
 
 **Small calls made on Michael's behalf**
 - "X is evil", put to the town, counts as having the Demon, unless the last locked guess was someone else. "X is suspicious" doesn't, nor a case shown only in private or taken back.
+- Only the version of a case that still stands counts: a revision put to the town replaces it, and taking it back takes back every version (Codex).
 - A guess naming only a Demon the town hanged before a Scion rose doesn't count.
 - Lies count in readings, a Medium's messages and night sightings. A false alibi or a false claim to a gift isn't blamed.
 - A lie that happened to point at the Demon isn't shown as something they missed.
@@ -45,6 +46,6 @@ answer is the same.
 
 **From review (Codex):** when nobody stood out, the list of what was never found is now only what no card of the player's says. The case summary's own list, which it used, also holds what they'd already been told.
 
-**Checked:** `test_why_lost` (35 checks; about 30 s, so it's not on the fast list). Card-pick, score and tuning suites pass. Golden is identical to `baseline_f261ae6`.
+**Checked:** `test_why_lost` (39 checks; about 30 s, so it's not on the fast list). Card-pick, score and tuning suites pass. Golden is identical to `baseline_f261ae6`.
 
 **Not checked:** a real lost playtest. The logs of 38229, 58715 and 73956 aren't in the repo, and their builds are older than this judge. The first few real losses should be read against what it says.

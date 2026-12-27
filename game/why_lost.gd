@@ -18,6 +18,7 @@ const Tuning = preload("res://sim/tuning.gd")
 const C = preload("res://sim/content.gd")
 const CaseMetrics = preload("res://game/case_metrics.gd")
 const Picks = preload("res://game/card_picks.gd")
+const ProfileJudge = preload("res://game/profile_judge.gd")
 const Live = preload("res://game/workshop_canvas.gd")
 const Evidence = preload("res://workshop/live_evidence.gd")
 const Solver = preload("res://workshop/solver.gd")
@@ -175,8 +176,17 @@ static func knew(g) -> bool:
 	var guess: String = str(locked[0].get("id", "")) if not locked.is_empty() else ""
 	if guess != "":
 		return guess == demon
-	return g.board.any(func(c): return c.get("kind", "") == "deduction" and g.public_presentations.has(int(c.get("n", 0))) and not c.get("withdrawn", false) \
-		and str(c.get("conclusion", {}).get("type", "")) in ["evil", "demon"] and str(c.conclusion.get("a", "")) == demon)
+	# Taking a case back takes back every version of it, and a revision put to the town replaces the ones before it (Codex on #1533).
+	var gone: Dictionary = {}
+	for i in g.board.size():
+		var c: Dictionary = g.board[i]
+		if c.get("kind", "") == "deduction" and (c.get("withdrawn", false) or g.public_presentations.has(i + 1)):
+			ProfileJudge._ancestors(g, i + 1 if c.get("withdrawn", false) else int(c.get("revises", 0)), gone)
+	return g.public_presentations.keys().any(func(n):
+		if int(n) < 1 or int(n) > g.board.size() or gone.has(int(n)):
+			return false
+		var claim: Dictionary = g.board[int(n) - 1].get("conclusion", {}) if g.board[int(n) - 1].get("kind", "") == "deduction" else {}
+		return str(claim.get("type", "")) in ["evil", "demon"] and str(claim.get("a", "")) == demon)
 
 
 ## "lie", "broken" or "": whether what this card says was made up, or came from a gift that wasn't working. Readings, a Medium's
