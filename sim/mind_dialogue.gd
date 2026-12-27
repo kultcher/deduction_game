@@ -203,15 +203,16 @@ static func _target_tier(w, n, trace_id: int = 0, pressed_again: float = 0.0) ->
 ## New readings are told only when readings_open is true. No game RNG (a fixed daily mood).
 static func disclosure_gate(w, n, force_tier: int = 0, trace_id: int = 0) -> Dictionary:
 	var target = maxi(_target_tier(w, n, trace_id), force_tier)
-	# Public with their gift already: their readings too, unless they badly distrust you.
-	var public_floor: int = (4 if n.trust >= Tuning.Dialogue.PUBLIC_READINGS_MIN_TRUST else 3) if n.claim_public else 0
+	var trusted: int = target   # before a public claim opens it to anyone
+	# Public with their gift already: their readings too, unless they badly distrust you. A lie told to the town opens nothing of the real one (Codex on #1512).
+	var public_floor: int = (4 if n.trust >= Tuning.Dialogue.PUBLIC_READINGS_MIN_TRUST else 3) if not load("res://sim/safety_lie.gd").hidden(n) else 0
 	target = maxi(target, public_floor)
 	var tier = maxi(target, n.max_tier)
 	var withholding = target < n.max_tier
 	w.dlog.decision(n.id, "gift_disclosure", "gate", tier, {"target_tier": target,
 		"effective_tier": tier, "prior_tier": n.max_tier, "force_tier": force_tier,
 		"public_floor": public_floor, "withhold_new_readings": withholding}, "", trace_id)
-	return {"target": target, "tier": tier, "withholding": withholding, "readings_open": tier >= 4 and not withholding}
+	return {"target": target, "tier": tier, "trusted": trusted, "withholding": withholding, "readings_open": tier >= 4 and not withholding}
 
 ## The unified gift/info question. Tiers: 1 deny/refuse, 2 hint, 3 gift, 4 gift + readings.
 ## Fear as a reason for silence ("I'll be dead by morning"): more likely as the bodies pile
@@ -555,9 +556,11 @@ static func _meeting_note(w, n, t, lines: Array, facts: Array) -> void:
 ## readings it heard from them, named. An evil NPC does so only now and then
 ## (Tuning.Social.EVIL_RELAY_SURFACE), and never a reading pointing at the Demon.
 static func _second_hand_gift_note(w, n, t, lines: Array, facts: Array) -> void:
-	if t.alive or t.claim_public or t == n:
-		return
 	var kc: Dictionary = n.known_claims.get(t.id, {})
+	# Of someone who claimed one gift before the town and told `n` another, it tells what it was told, good or evil (good_lies.md, section 6).
+	var two_stories: bool = w.good_lies and not kc.is_empty() and str(kc.get("role", "")) != str(t.claimed_role)
+	if t.alive or t == n or (t.claim_public and not two_stories):
+		return
 	var role: String = str(kc.get("role", ""))
 	if role == "" or not C.ROLES.has(role) or n.told_to.has("player|dead_claim:" + t.id):
 		return

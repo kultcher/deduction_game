@@ -113,6 +113,9 @@ static func prepare(snapshot: Dictionary) -> Dictionary:
 			card["accuracy_origin"] = "health:" + card.id
 			card["route_origin"] = card.id
 	Withdrawn.apply(cards, snapshot.public_events)  # before anything reads the claims
+	# A townsperson's own judgement only: the Demonologist decides for themselves what a second story means.
+	if snapshot.rules.get("good_lies", false) and str(snapshot.get("listener", {}).get("id", "")) != "":
+		Withdrawn.confide(cards, snapshot.get("public_claim_events", []))
 	_mark_excuses(cards, int(snapshot.now.day))
 	if not cards.any(func(c): return c.id in snapshot.selected):
 		result.issues.append("No supported reading is presented.")

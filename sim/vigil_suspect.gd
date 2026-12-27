@@ -119,7 +119,7 @@ static func why_for(w, n, t) -> String:
 	if n.is_evil():
 		return _evil().bluff_reason_deterministic(w, n, t)
 	var why: String = _mind().citable_reason(w, n, t.id, "player")
-	if why.begins_with("my own") and not n.claim_public:
+	if why.begins_with("my own") and load("res://sim/safety_lie.gd").hidden(n):
 		return ""  # citing it would give away a gift they haven't claimed
 	return why
 

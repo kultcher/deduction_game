@@ -85,6 +85,7 @@ var person_id = ""
 var lines: Array = []
 ## The cards the shown line filed, newest last, and how to look one up by number (set by main).
 var line_cards: Array = []
+var _card_lines: Array = []       # for each of line_cards, the line it was filed after
 var card_info: Callable
 var case_script: Callable   # -> the case's script, for the hint caption's gifts on it
 ## Where a filed card flies: returns the Case board button (or null to fade in place).
@@ -539,6 +540,7 @@ func consume(events: Array) -> void:
 	var expression = "neutral"
 	var strength = 0
 	var cards: Array = []
+	var owners: Array = []   # for each card, which of the lines it was filed after
 	# A card belongs to the line just before it, as the log tags it (Game.render): only cards
 	# filed right after this person spoke join their row. Cards from moving somewhere in the
 	# same command (the sightings on arriving at the Tavern) aren't theirs (playtest 35941, U11).
@@ -548,6 +550,7 @@ func consume(events: Array) -> void:
 		if k == "card":
 			if after_mine:
 				cards.append(int(event.get("n", 0)))
+				owners.append(spoken.size() - 1)
 			continue
 		if k == "headline":
 			continue   # a side channel, never between a line and its cards
@@ -562,26 +565,39 @@ func consume(events: Array) -> void:
 	if not spoken.is_empty():
 		lines = spoken
 		line_cards = cards
+		_card_lines = owners
 		set_expression(expression)
 		_render()
 		if puppet_host != null:
 			puppet_host.on_line()
 
+## The cards filed after line `i`.
+func _cards_of(i: int) -> Array:
+	return range(line_cards.size()).filter(func(k): return k < _card_lines.size() and _card_lines[k] == i).map(func(k): return line_cards[k])
+
 func _render() -> void:
 	speech.reset_hover()
 	speech.clear()
 	card_room.visible = not line_cards.is_empty()
-	var text = "\n\n".join(PackedStringArray(lines))
-	renderer.append_to(speech, formatter.format_text(text, {
-		"surface": "paper", "speaker_id": person_id, "font_size": 20, "icon_size": 20}))
-	# A role hint's family, as a small grey caption under the line, unspoken (Michael, Dec 21;
-	# playtest 35941, U3; ui/hint_caption.gd).
-	var cap: String = HintCaption.for_numbers(line_cards, card_info, case_script.call() if case_script.is_valid() else null)
-	if cap != "":
-		speech.add_text("\n")
-		speech.push_italics()
-		renderer.append_to(speech, formatter.format_text(cap, {"surface": "paper", "font_size": 15, "icon_size": 15, "base_color": Color("7d7468")}))
-		speech.pop()
+	# A role hint's family, as a small grey caption, unspoken (Michael, Dec 21; playtest 35941, U3;
+	# ui/hint_caption.gd). It goes under the line that gave the hint, ahead of anything said after it
+	# (Michael, Dec 26; playtest 70821).
+	var said: Array = []
+	for i in lines.size():
+		said.append(lines[i])
+		var cap: String = HintCaption.for_numbers(_cards_of(i), card_info, case_script.call() if case_script.is_valid() else null)
+		if cap == "" and i < lines.size() - 1:
+			continue
+		renderer.append_to(speech, formatter.format_text("\n\n".join(PackedStringArray(said)), {
+			"surface": "paper", "speaker_id": person_id, "font_size": 20, "icon_size": 20}))
+		said = []
+		if cap != "":
+			speech.add_text("\n")
+			speech.push_italics()
+			renderer.append_to(speech, formatter.format_text(cap, {"surface": "paper", "font_size": 15, "icon_size": 15, "base_color": Color("7d7468")}))
+			speech.pop()
+			if i < lines.size() - 1:
+				speech.add_text("\n\n")
 	reveal_total = speech.get_total_character_count()
 	reveal_position = 0.0
 	_file_card_tag()   # the last line's card goes to the board; the new one lands once shown

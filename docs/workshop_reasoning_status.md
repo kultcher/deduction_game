@@ -848,6 +848,14 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
   list tells against whoever says they read that person, and against the Coroner: one is lying, or a gift was broken. The Poisoner on it raises the doubt
   on the dead person's own readings, and missing from it lowers that. On a Maniac script it says who came for someone killed at night. Townsfolk read
   the list beside those readings and claims. `test_coroner_judge`, `test_maniac_judge`.
+- **2026-12-26 (good people's safety lies; "Good townsfolk may lie", off by default; Michael, Dec 24 and 26):** A good person's claim was always true. → With the switch on,
+  someone good may claim a modest gift under pressure, and take it back for the truth later. Asked in private, they repeat the lie to a Demonologist they don't trust and tell
+  the truth to one they do. A friend they told keeps the secret while they live. What a listener makes of the claim is unchanged from the entry on a friend who knew.
+  `test_safety_lie`.
+- **2026-12-25 (a friend who knew; Michael's "Good townsfolk may lie" switch, Dec 24):** Told "I'm the Seer" in private, then hearing the same person claim the Martyr
+  before the town, a listener held two gifts from one person, which a case reads as a certain lie. → With the switch on they take the public claim for hiding, and the
+  private one stands. When it's later taken back for the gift they knew of, they think no worse of the teller. The Demonologist's own view is unchanged.
+  `test_confided_gift`.
 - **2026-12-26 (a rumour that names nobody; #1511):** With "someone privately claims to be the Medium" on the player's board, nothing on it could be judged, so card picks earned and cost nothing.
   The Workshop also offered that card, and a case citing it was refused whole. → The card is left out and the rest judged, and the Workshop marks it as one it can't weigh. `test_card_picks`.
 - **2026-12-26 (the Confessor and Augur are experimental; Michael, Dec 26; #1506):** The judge kept both possible in every game. → Only where the script lists them, as for any

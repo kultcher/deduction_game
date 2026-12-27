@@ -385,6 +385,14 @@ const SPEECH_ROOM := 150.0
 const TIGHT_SPEECH := 110.0
 const SHORT_VIEW := 450.0
 
+var _block_shown: bool = true
+
+## No room is kept for who's on the block while it's hidden (opening testimony).
+func set_block_shown(on: bool) -> void:
+	if on != _block_shown:
+		_block_shown = on
+		_fit_pill()
+
 func narrow() -> bool:
 	return size.x * 0.52 < NARROW_PILL
 
@@ -399,8 +407,8 @@ func _fit_pill() -> void:
 	if not _built or size.y <= 0.0:
 		return
 	var style: StyleBoxFlat = status_pill.get_theme_stylebox("normal")
-	style.content_margin_left = 8.0 if narrow() else BlockPanel.SIZE.x + 8.0
-	style.content_margin_top = PILL_CRUMB_ROOM + (BlockPanel.LINE_HEIGHT if narrow() else 0.0)
+	style.content_margin_left = 8.0 if narrow() or not _block_shown else BlockPanel.SIZE.x + 8.0
+	style.content_margin_top = PILL_CRUMB_ROOM + (BlockPanel.LINE_HEIGHT if narrow() and _block_shown else 0.0)
 	var wide: float = size.x * 0.52
 	var tall: float = maxf(size.y * 0.10, style.content_margin_top + 34.0)
 	# Where the speech has to end: above the strip, when it's up.

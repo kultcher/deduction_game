@@ -71,6 +71,7 @@ static func run(w, nominee_id: String, nominator_id: String) -> Dictionary:
 		if choice.get("move", "") == "":
 			continue
 		_speak(w, s, d, choice, ctx, out)
+	load("res://sim/safety_lie.gd").before_vote(w, d, out)   # a good liar the town isn't convinced by tells it the truth ("Good townsfolk may lie")
 	return out
 
 
@@ -176,7 +177,7 @@ static func _choose_good(w, s, d, ctx: Dictionary) -> Dictionary:
 			return {"move": "exonerate", "side": "for", "how": "alibi", "beliefs": alibis}
 	# 2. Vouch: they confided their gift before today, and I trust them.
 	var kc: Dictionary = s.known_claims.get(d.id, {})
-	if not kc.is_empty() and int(kc.get("first_claimed_day", 99)) <= w.day - 1 and trust >= Tuning.Meeting.VOUCH_MIN_TRUST and sus < Tuning.Meeting.VOUCH_MAX_SUSP:
+	if not kc.is_empty() and not load("res://sim/safety_lie.gd").keeps_secret(d, s) and int(kc.get("first_claimed_day", 99)) <= w.day - 1 and trust >= Tuning.Meeting.VOUCH_MIN_TRUST and sus < Tuning.Meeting.VOUCH_MAX_SUSP:
 		var v_parts: Dictionary = {"base": Tuning.Meeting.VOUCH_BASE,
 			"believes_good": ((1.0 - sus) - Tuning.Meeting.SUPPORT_GOOD_PIVOT) * Tuning.Meeting.SUPPORT_GOOD_SLOPE * dang,
 			"trust": (trust - 0.5) * Tuning.Meeting.SUPPORT_TRUST_SLOPE * dang}
@@ -422,7 +423,7 @@ static func _speak(w, s, d, choice: Dictionary, ctx: Dictionary, out: Dictionary
 			match choice.get("how", ""):
 				"reveal":
 					var before: int = lines.size()
-					MindMeeting._public_disclosure(w, s, lines, facts)
+					MindMeeting._come_forward(w, s, "its gift clears %s" % d.name, lines, facts)
 					if lines.size() == before:
 						# Nothing new to disclose (already public): say again what clears them, so
 						# the closing line has its reason in the same breath.
