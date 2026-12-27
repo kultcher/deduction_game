@@ -57,6 +57,7 @@ const LINES = {
 	"vote_yes_close": "Aye. I barely came round to it.",   # the closeness was the voter's own (Michael, Dec 21; playtest 73956)
 	"call_on_share": "Since you ask, here's something I haven't said:",
 	"call_on_nothing": "I've said all I'm going to say. Make of it what you like.",
+	"call_on_nothing_unclaimed": "There's nothing I'm going to share. Make of it what you like.",
 	"withheld_defer_friend": "There's more, but it touches someone I stand by, and I'll be sure before I speak.",
 	"withheld_defer_burden": "It isn't mine alone to tell.",
 	"withheld_defer_distrust": "I'll share it when I choose, {asker}, and not a moment because you asked.",

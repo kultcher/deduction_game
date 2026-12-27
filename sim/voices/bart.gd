@@ -57,6 +57,7 @@ const LINES = {
 	"vote_yes_close": "Aye. Nearly didn't.",   # the closeness was the voter's own (Michael, Dec 21; playtest 73956)
 	"call_on_share": "Since you ask. There's this:",
 	"call_on_nothing": "Said all I'm saying.",
+	"call_on_nothing_unclaimed": "Nothing I'm willing to share.",
 	"withheld_defer_friend": "There's more. Touches a friend. I'll be sure first.",
 	"withheld_defer_burden": "Not mine alone to tell.",
 	"withheld_defer_distrust": "I'll say it when I choose, {asker}. Not at your asking.",

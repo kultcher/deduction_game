@@ -57,6 +57,7 @@ const LINES = {
 	"vote_yes_close": "Aye, though the balance was a fine one.",   # Michael, Dec 18
 	"call_on_share": "Since you ask, there is a matter I have not yet entered into the town's record:",
 	"call_on_nothing": "I have said all that I am prepared to say.",
+	"call_on_nothing_unclaimed": "I have nothing that I am prepared to share.",
 	"withheld_defer_friend": "There is more, but it concerns someone I hold in regard, and I must be certain before I speak.",
 	"withheld_defer_burden": "It is not mine alone to tell.",
 	"withheld_defer_distrust": "I shall disclose it when I judge it proper, {asker}, not upon your request.",

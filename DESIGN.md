@@ -836,6 +836,8 @@ friction or protection). It has **3 questions**. The menu:
   sightings of them, and second-hand gift talk they've heard), or "Heard of a…" gift (who
   claims it, publicly or in private if they'll pass it on; small chance the holder owns
   up). One question reveals at most one relationship; asking again can turn up another.
+  Asking about the same person again costs a question when it turns up something more; with
+  nothing new, it uses the conversation's one free repeat (Michael, Dec 27).
 - **Ask why they suspect X**, after they hinted at the meeting (see Citing reasons).
 - **Present a card** (below). A card already shown costs no question, once per
   conversation.

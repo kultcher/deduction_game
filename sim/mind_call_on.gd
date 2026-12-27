@@ -107,12 +107,12 @@ static func respond(w, n, asker_id: String = "player") -> Dictionary:
 		return {"lines": lines, "facts": facts, "outcome": "shared", "reason": "", "lie": false}
 	if still.is_empty() and still_late.is_empty() and still_seen.is_empty():
 		w.dlog.think(n.id, "call_on", "Called on by %s: has nothing more to tell." % by, {"outcome": "nothing", "asker": asker_id})
-		return {"lines": [_nothing_line(n)], "facts": [],
+		return {"lines": [_nothing_line(w, n)], "facts": [],
 			"outcome": "nothing", "reason": "", "lie": false}
 	if n.is_evil():
 		var why: String = "keeps its %s bluff back for now" % str(w.evil_plan.get("bluffs", {}).get(n.id, "gift"))
 		w.dlog.think(n.id, "lie", "Called on by %s: says it has said all it will, though it %s." % [by, why], {"lie": true, "why": why, "outcome": "nothing", "asker": asker_id})
-		return {"lines": [_nothing_line(n)], "facts": [],
+		return {"lines": [_nothing_line(w, n)], "facts": [],
 			"outcome": "nothing", "reason": "", "lie": true}
 	var reason: String = _defer_reason(w, n, still + still_late, still_seen, asker_id)
 	var line: Dictionary = refusal_line(n, reason, asker_name)
@@ -134,7 +134,11 @@ static func respond(w, n, asker_id: String = "player") -> Dictionary:
 ## and the deflection of Dec 20 for someone who hadn't said a word). True of someone with nothing
 ## left, of someone who has said little, and of an evil soul keeping a bluff back, and it doesn't
 ## show which. The outcome is still "nothing".
-static func _nothing_line(n) -> Dictionary:
+## Someone who has never claimed a gift before the town has a line that doesn't sound as if they'd already spoken
+## (Michael, Dec 27; playtest 54667). The town knows who has claimed, so it shows nothing new.
+static func _nothing_line(w, n) -> Dictionary:
+	if not n.claim_public and not w.public_claims.any(func(c): return str(c.get("who", "")) == n.id):
+		return _mind().say_voiced(n, "call_on_nothing_unclaimed", "I've nothing I'm willing to share.")
 	return _mind().say_voiced(n, "call_on_nothing", "I've said all I'm willing to say.")
 
 ## The spoken refusal for a reason ("" for a plain deflection), to `asker_name`.

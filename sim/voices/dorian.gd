@@ -57,6 +57,7 @@ const LINES = {
 	"vote_yes_close": "Aye. I think. It was very close for me.",   # Michael, Dec 18
 	"call_on_share": "Right—since you ask, there's something I haven't actually said yet:",
 	"call_on_nothing": "I've said everything I'm willing to say. Which sounds bad. It's still true.",
+	"call_on_nothing_unclaimed": "There's nothing I'm willing to share. Which sounds bad. Sorry.",
 	"withheld_defer_friend": "There's more, but it involves someone I care about, so—let me be sure first. Sorry.",
 	"withheld_defer_burden": "It isn't mine alone to tell. That sounds dramatic. It's true, though.",
 	"withheld_defer_distrust": "I'll share it, {asker}, just—not because you asked. When I'm ready.",
