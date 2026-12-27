@@ -68,7 +68,13 @@ harmless, and `Connections.cache_verify` is clean. It then re-baselines like any
 and its entry below says what moved. The full rule is in CLAUDE.md under "Performance belongs
 to Argon".
 
-### Current baseline (Dec 27, the Demon bluffing the Lamplighter counts the killer): `baseline_e5ccf8d`
+### Current baseline (Dec 27, a Scion that has risen since a reading): `baseline_528cb23`
+
+`tools/golden/baseline_528cb23/` is a local Linux capture of `claude/risen-scion` at `528cb23` (with #1561, #1565, #1560, #1540 and #1554 merged in), captured twice and identical. **No play changes on any seed.** An Archivist's or Chronicler's reading now allows that the Scion it found may be the Demon since.
+- **692 (10 NPCs):** after Hollis (now Howell) is hanged on day 3, the town's private suspicions move by at most 0.04. Everything said and done is the same: the block, the votes, and the hanging of Hollis by 5 votes to 3. The case is still running at day 4.
+- **The other four** are identical to `baseline_e5ccf8d`.
+
+### Previous baseline (Dec 27, the Demon bluffing the Lamplighter counts the killer): `baseline_e5ccf8d` (replaced Dec 27)
 
 `tools/golden/baseline_e5ccf8d/` is a local Linux capture of `claude/beadle-lamplighter-count` at `e5ccf8d` (main at `7b99214b` merged in), captured twice and identical. It is `baseline_733288e` with the Demon's own Lamplighter bluff counting the killer an honest Lamplighter would have met (Michael, Dec 27; playtest 69657).
 - **54875 (10 NPCs):** Jory, the Demon, tells the town "I counted 2 others out", twice, instead of "1 other". Every nomination, vote and kill is the same, and Isobel is hanged on day 3 in both. Private beliefs differ by up to 1e-15, from the cards' new ids sorting differently. Still running at day 4.
