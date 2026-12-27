@@ -88,3 +88,40 @@ func _run() -> void:
 	check(not judge.call("chronicler", {"trio": trio}, false, 2)[0], "not where the soul hanged was good")
 	check(judge.call("archivist", {"pair": pair, "role": "scion"}, true, 0, true) == [false, false], "nor where the one now called the Demon was dead before that hanging (Codex on #1558)")
 	check(not judge.call("chronicler", {"trio": trio}, true, 2, true)[0], "and so for the Chronicler")
+	_one_past(f, view, ids, x, y)
+
+
+## Readings of the case's beginning are of one past: whoever today's Demon rose after was the Demon then, not a Minion (playtest 84166:
+## Edda the Chronicler's three needed Nisha to have been a Minion, so Agnes hadn't risen when Nisha was hanged; Bailiff, Dec 27).
+func _one_past(f: Dictionary, view: Dictionary, ids: Array, x: String, y: String) -> void:
+	var ch: String = f.o[4]
+	var a: String = f.o[2]
+	var b: String = f.o[3]
+	var v: Dictionary = view.duplicate(true)
+	v.day = 3
+	v.timeline = History.from_events([{"kind": "execution", "subjects": [y], "at": {"day": 2, "phase": "evening"}, "by": ""}])
+	Caches.clear_all()
+	var towns: Array = Solver.universe(v)
+	# Towns where x is the Demon now, y was evil, and everyone else named is good and sound.
+	var here: Array = range(towns.size()).filter(func(i):
+		var t: Dictionary = towns[i]
+		return int(t.demon) == ids.find(x) and int(t.evil) & (1 << ids.find(y)) != 0 and not str(t.modifier) in ["delusional", "marked"] and int(t.get("converted", -1)) < 0 \
+			and [f.ar, ch, a, b].all(func(p): return int(t.evil) & (1 << ids.find(p)) == 0))
+	check(not here.is_empty(), "there are towns to ask about both readings (%d)" % here.size())
+	var card := func(role: String, source: String, data: Dictionary, night: int) -> Dictionary:
+		return {"id": role, "fact_id": role, "kind": "report", "source": source, "role": role, "data": data, "night": night,
+			"observed_at": {"day": night, "phase": "night"}, "reported_at": {"day": 3, "phase": "evening"}, "text": role}
+	var fit := func(cards: Array) -> bool:
+		Caches.clear_all()
+		var fits: PackedFloat64Array = Roles.fits_weights(v, towns, cards, {}, {}, true)
+		return here.any(func(i): return fits[i] > 0.0)
+	var found := func(who: String) -> Dictionary: return card.call("archivist", f.ar, {"pair": [who, a], "role": "scion"}, 0)
+	var three := func(who: String) -> Dictionary: return card.call("chronicler", ch, {"trio": [who, a, b]}, 2)
+	check(fit.call([found.call(x)]) and fit.call([three.call(y)]), "each alone may be true: x was the Scion, or y was a Minion")
+	check(not fit.call([found.call(x), three.call(y)]), "not both: if x rose, y was the Demon then")
+	check(fit.call([found.call(x), three.call(x)]), "both may be, where the Chronicler's three held x")
+	check(fit.call([found.call(y), three.call(y)]), "and where y was the Scion, and x the Demon all along")
+	check(not fit.call([found.call(y), three.call(x)]), "but not where the three need x to have been the Scion, and the Archivist found it was y")
+	var grave: Dictionary = card.call("gravedigger", f.l, {"executed": y, "role": "demon"}, 2)
+	here = here.filter(func(i): return int(towns[i].evil) & (1 << ids.find(f.l)) == 0)
+	check(fit.call([grave, three.call(x)]) and not fit.call([grave, three.call(y)]), "a Gravedigger who found the Demon in y fits only the first")

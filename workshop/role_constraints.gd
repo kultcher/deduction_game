@@ -573,6 +573,13 @@ static func _pack_eval_inputs(view: Dictionary, ids: Array, cards: Array, knowle
 				elif read_role == "scion" and rdef.role_group_key == "pair":
 					# A Scion found in a pair may have risen since, as on the Registrar's register (Michael, Dec 25 and 27).
 					card_ints[off + 11] = risen_since(view, ids, c_night if c_night >= 0 else int(card.get("observed_at", {}).get("day", -1)))
+			elif role_str == "chronicler":
+				# Its three hold a Minion of the case's beginning, so it says who the first Demon can't have been.
+				for tp in data.get("trio", []):
+					if id_idx.has(tp):
+						card_ints[off + 20] |= 1 << int(id_idx[tp])
+				flags |= (1 << 22) # FlagStartTrio
+				card_ints[off + 11] = risen_since(view, ids, 0)
 			elif role_str == "gainsayer":
 				if C.is_minion(str(data.get("minion", ""))):
 					flags |= (1 << 20) # FlagExcludesRole

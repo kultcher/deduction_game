@@ -94,6 +94,9 @@ internal static class RoleConstraintsKernel
     /// <summary>A Coroner's list told whole (docs/roles/coroner.md): a gift that isn't on it never worked on the dead person,
     /// so a good, sound reader can't have read them.</summary>
     public const int FlagCoronerWhole = 1 << 21;
+    /// <summary>A Chronicler's three (slot 20), one of them a Minion when the case began. Slot 11: who may have risen since
+    /// (role_constraints.gd risen_since).</summary>
+    public const int FlagStartTrio = 1 << 22;
     /// Slot 25: whom this reading's gift chose while they lived (CoronerList.chose), packed only when a whole list was told.
     public const int SlotChose = 25;
 
@@ -1101,6 +1104,11 @@ internal static class RoleConstraintsKernel
         // 4. Veteran approach check (lines 177-186)
         int demon = world.DemonOrMinusOne;
         int ruledOut = -1;   // the Minion a sound Gainsayer says isn't in play (FlagExcludesRole)
+        // What sound Chroniclers' readings leave of how the case began (FlagStartTrio): who can't have been the first Demon, since then
+        // their three held no Minion, and whom today's Demon rose after, where they held one only if it was still the Scion.
+        int notFirst = 0;
+        int roseAfter = 0;
+        bool rose = false;
         int metFace = -1;    // the Changeling, where a good soul says they met it wearing their own face
         // The whole lists told by Coroners who are good and sound here: whom each is about, and the roles on it.
         bool anyList = headerInts.Length > 21 && headerInts[21] != 0;
@@ -1133,6 +1141,21 @@ internal static class RoleConstraintsKernel
                 if (!Broken(off))
                 {
                     ruledOut = cardInts[off + 18];
+                }
+                continue;
+            }
+            if (kind == KindReport && (flags & (FlagStartTrio | FlagQuoted)) == FlagStartTrio && !MadeUp(off) && !Lied(off) && !Broken(off))
+            {
+                int trioEvil = cardInts[off + 20] & world.Evil;
+                if (System.Numerics.BitOperations.PopCount((uint)trioEvil) == 1)
+                {
+                    notFirst |= trioEvil;
+                    int since = cardInts[off + 11];
+                    if (demon >= 0 && trioEvil == 1 << demon && (since & (1 << (15 + demon))) != 0)
+                    {
+                        roseAfter = since & 0x7FFF & world.Evil & ~trioEvil;
+                        rose = roseAfter != 0;   // nobody it can follow: the reading is wrong here, which its own table says
+                    }
                 }
                 continue;
             }
@@ -1194,6 +1217,12 @@ internal static class RoleConstraintsKernel
         if (ownPersonIdx >= 0 && ownRoleId >= 0)
         {
             AssignRole(assignRoles, assignMasks, ref assignCount, ownRoleId, 1 << ownPersonIdx);
+        }
+
+        // The hanged Demon holds the Scion's place where today's Demon took over, as in the readings below.
+        if (rose && !AssignRole(assignRoles, assignMasks, ref assignCount, RoleScion, roseAfter & ~notFirst))
+        {
+            return 0.0;
         }
 
         for (int p = 0; p + 1 < publicRolesInts.Length; p += 2)
@@ -1547,15 +1576,17 @@ internal static class RoleConstraintsKernel
                         break;
                 }
 
-                int among = groupMask & poolMask;
+                // Where a Chronicler's three need today's Demon to have been the Scion, no other Minion was it.
+                int among = rose && readRoleId == RoleScion && groupMode == 0 ? 0 : groupMask & poolMask;
                 if (readRoleId == RoleScion && groupMode == 0 && demon >= 0 && (groupMask & (1 << demon)) != 0
                     && (cardInts[off + 11] & (1 << (15 + demon))) != 0)
                 {
                     // The Scion of this pair may be the Demon now, where someone evil has been hanged since, while it lived (slot 11,
                     // RoleConstraints.risen_since): an honest
                     // Archivist who found it isn't wrong for its having risen (playtest 84166's Kiran). The one hanged was the Demon
-                    // it took over from, and holds the Scion's place here, as in a Gravedigger's reading of them below.
-                    among |= cardInts[off + 11] & 0x7FFF & minions;
+                    // it took over from, and holds the Scion's place here, as in a Gravedigger's reading of them below. Not someone a sound
+                    // Chronicler needs to have been a Minion: both readings are of one past (84166's Edda; Bailiff, Dec 27).
+                    among |= cardInts[off + 11] & 0x7FFF & minions & ~notFirst;
                 }
 
                 if (readRoleId == RoleDemon && groupMode != 0)
@@ -1571,7 +1602,7 @@ internal static class RoleConstraintsKernel
                     else
                     {
                         int scionAliveMask = cardInts[off + 11];
-                        if (scionAliveMask != 0 && demon >= 0 && (scionAliveMask & (1 << demon)) != 0 && (minions & (1 << gdTarget)) != 0)
+                        if (scionAliveMask != 0 && demon >= 0 && (scionAliveMask & (1 << demon)) != 0 && (minions & ~notFirst & (1 << gdTarget)) != 0)
                         {
                             if (!AssignRole(assignRoles, assignMasks, ref assignCount, RoleScion, 1 << gdTarget))
                             {
