@@ -523,7 +523,7 @@ func _fading_and_repeat() -> void:
 
 ## A Seer "yes" on p3 and p4, both cleared by Dowsers, and someone seen out that night;
 ## presented as "p1 is evil", with or without a challenge on the Seer's reading.
-func _challenge_case(mode: String, listener_role: String = "warden") -> Dictionary:
+func _challenge_case(mode: String, listener_role: String = "warden", accuse_reader: bool = true) -> Dictionary:
 	var g = _game()
 	var n = g.w.npcs[0]
 	n.role = listener_role
@@ -534,7 +534,7 @@ func _challenge_case(mode: String, listener_role: String = "warden") -> Dictiona
 	var seen: int = GameBoard.add_card(g, {"kind": "sighting", "subject": [p[1].id], "day": 1, "phase": 3, "source": p[6].id, "block": p[1].home_block,
 		"text": "%s saw %s out on night 1." % [p[6].name, p[1].name]})
 	_texts[seen] = g.board[seen - 1].text
-	var target: String = p[1].id if mode != "lying" else p[2].id
+	var target: String = p[2].id if mode == "lying" and accuse_reader else p[1].id
 	var filed: int = _file(g, "evil", target, [seer, d1, d2, seen], seer if mode != "" else 0, mode, [d1, d2] if mode != "" else [])
 	GamePresentation._evaluate_deduction(g, n, g.board[filed - 1], 1.0, false)
 	return {"g": g, "n": n, "p": p, "seer": _card_id(g, n, seer), "c": _proposal(g, n).get("connections", {}), "filed": filed}
@@ -614,11 +614,14 @@ func _challenges() -> void:
 	for id in c1:
 		if absf(float(c1[id]) - float(c2.get(id, 0.0))) > 1e-9:
 			unchanged = false
-	# What does change it is the player's word that it's a lie, which the reading is read beside (Michael, Dec 27).
-	check(not unchanged and lying.c.items.any(func(it): return lying.seer in it.cards and it.ctx.any(func(id): return str(id).begins_with("word:lie:"))),
-		"the reading is read beside the player's word that it's a lie")
+	check(unchanged, "and leaves the reading's own value alone: the case accuses its reader (#1551)")
+	# In a case that accuses someone else, the reading is read beside the player's word that it's a lie (Michael, Dec 27).
+	var other: Dictionary = _challenge_case("lying", "seer", false)
+	var c4: Dictionary = value_of.call(other)
+	check(not c4.has("missing") and c1.keys().any(func(id): return absf(float(c1[id]) - float(c4.get(id, 0.0))) > 1e-9) and other.c.items.any(func(it): return other.seer in it.cards and it.ctx.any(func(id): return str(id).begins_with("word:lie:"))),
+		"accusing someone else, the reading is read beside the player's word that it's a lie")
 	SharedFacts.lie_words = false
-	var wordless: Dictionary = _challenge_case("lying", "seer")
+	var wordless: Dictionary = _challenge_case("lying", "seer", false)
 	SharedFacts.lie_words = true
 	var c3: Dictionary = value_of.call(wordless)
 	check(not c3.has("missing") and c1.size() == c3.size() and c1.keys().all(func(id): return absf(float(c1[id]) - float(c3.get(id, 0.0))) <= 1e-9),

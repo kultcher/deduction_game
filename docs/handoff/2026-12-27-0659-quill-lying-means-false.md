@@ -15,7 +15,7 @@
 
 - **Not against the accused:** when the case accuses the person it calls a liar, their lie adds no word (`SharedLedger._accused`). That is the version on the branch while Michael decides. Counting it hanged 12 of 46 innocents in the replayed nominations, from 5, and broke `test_workshop_vote_and_alibi`. To switch it, drop the `accused` lines in `_add_player_words`; that test would then need his say. A case *defending* the person still counts it.
 
-**Checks that changed because the rule did:** `test_juror_listener` (two) and `test_connections_cases` (one) said a lie call moves nothing by itself. Each now says what it does, and cites Michael.
+**Checks that changed because the rule did:** `test_juror_listener` (two) said a lie call moves nothing by itself. Each now says what it does, and cites Michael. `test_connections_cases` keeps its check for a case accusing the reader, and gains one for a case accusing someone else.
 
 **Not done:** the new wording for two lie-call lines (drafts are with Michael and Herald); and the tooltip, which is Herald's.
 
