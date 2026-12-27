@@ -7,7 +7,7 @@
 ## connections model assembles each person's evil chance from separate items, and has no
 ## "who is the Demon" to assemble. Among the worlds where someone is evil, who leads the team
 ## is what the joint judgement weighs well: a Seer's "yes" on a pair, a "no" clearing one,
-## a Gravedigger or Executor naming a Minion's role. So the joint sum gives P(Demon | evil),
+## a Gravedigger or Coroner naming a Minion's role. So the joint sum gives P(Demon | evil),
 ## and a caller wanting P(Demon) multiplies it by the NPC's own evil chance for that person
 ## (demon_chance), so the two never tell different stories about who is evil.
 ##
