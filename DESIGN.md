@@ -1914,6 +1914,11 @@ current balance results. **[watch]**
   now); Custom's adds the script editor and Load from File. "See the script" shows the
   sheet, with Play. New Case remembers the size, script, Storyteller, experimental choices
   and last custom script. (Michael, Dec 26)
+- **First-case notes** (`ui/first_case.gd`; Michael, Dec 26): a player who has neither finished
+  nor skipped the tutorial is offered it before their first case. In their first real cases,
+  four notes each come up once: Minions (at the start), Traces (the first morning after a
+  murder), Burdens (the first claim they hear) and the daily guess (the first one). Players
+  with Past Cases don't get them. Settings can bring them back.
 - **Diabologue** (`ui/wiki/field_manual.gd`): searchable in-game reference with sections,
   breadcrumbs and linked entries for the loop, evidence, gifts, Burdens and evil. Keep the
   relevant page aligned when a player-facing rule changes.
