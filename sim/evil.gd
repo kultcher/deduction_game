@@ -1459,7 +1459,7 @@ static func public_hostility(w, n) -> float:
 static func said_side(w, n, target: String) -> String:
 	return str(w.meeting.get("evil_side", {}).get(n.id, {}).get(target, "")) if n.is_evil() else ""
 
-## `vote`: how it said aloud it would vote on them, "yes" or "no", or "" when it didn't say.
+## `vote`: "yes" when it said aloud that it would vote to hang them, kept until it says anything else of them.
 static func note_said(w, n, target: String, side: String, vote: String = "") -> void:
 	if not n.is_evil() or side == "" or target in ["", n.id] or not w.meeting.has("nominated"):
 		return
@@ -1468,7 +1468,10 @@ static func note_said(w, n, target: String, side: String, vote: String = "") -> 
 	if not w.meeting["evil_side"].has(n.id):
 		w.meeting["evil_side"][n.id] = {}
 	w.meeting["evil_side"][n.id][target] = side
-	w.meeting.get_or_add("evil_vote", {})[n.id + "|" + target] = vote
+	if vote == "yes":
+		w.meeting.get_or_add("evil_vote", {})[n.id + "|" + target] = vote
+	elif w.meeting.has("evil_vote"):
+		w.meeting["evil_vote"].erase(n.id + "|" + target)
 
 ## Whether the last thing evil soul `n` said of `target` at this meeting was that it would vote to hang them.
 static func said_yes(w, n, target: String) -> bool:
