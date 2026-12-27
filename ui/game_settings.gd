@@ -180,9 +180,9 @@ static func release_ui() -> bool:
 	return not OS.is_debug_build() or "--release-ui" in OS.get_cmdline_user_args()
 
 ## Whether the player has finished or skipped the tutorial: until then the title recommends it.
-## Headless runs (tests, tools) keep no settings, so they count it as seen.
+## Headless runs (tests, tools) keep no settings unless a test sets a path, so they count it as seen.
 static func tutorial_seen() -> bool:
-	return DisplayServer.get_name() == "headless" or bool(_read("tutorial", "seen", false))
+	return not _active() or bool(_read("tutorial", "seen", false))
 
 static func set_tutorial_seen(on: bool) -> void:
 	_write("tutorial", "seen", on)

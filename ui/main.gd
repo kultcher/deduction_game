@@ -54,6 +54,7 @@ var seed_box: SpinBox
 var tutorial_skip_button: Button
 var size_opt: OptionButton       # hidden: the New Case screen sets it (tests still drive it)
 var new_case_screen
+var first_case               # what a new player is told once (ui/first_case.gd)
 ## The script for the next case (sim/script_def.gd); null deals the Default script.
 var current_script = null
 var side: VBoxContainer
@@ -348,6 +349,8 @@ func _new_case() -> void:
 	_side_after_count = false   # a sidebar refresh waiting on the last case's count doesn't carry over
 	daily_guess_open = false
 	daily_guess_off_for = null
+	if first_case != null:
+		first_case.clear()
 	reveal_seen_for = null
 	_est_deliberation_sec = {}
 	_deferred_meeting_events = []
@@ -569,10 +572,12 @@ func open_daily_guess(then: Callable) -> void:
 	input.release_focus()
 	DailyGuess.open(self, func(confirmed):
 		daily_guess_open = false
+		first_case.guess_closed()
 		_refresh_all()
 		if then.is_valid():
 			then.call(confirmed),
 		func(): daily_guess_off_for = g)
+	first_case.guess_opened()
 
 ## The grim reveal, once the case is over. Its verdict is the last guesses the player locked in
 ## a daily window (Michael, Nov 21): there's no end-of-game seal, which would give away the
@@ -735,6 +740,9 @@ func start_tutorial(steps: Array = []) -> void:
 		_case_override = {}
 		GameSettings.set_tutorial_seen(true))
 	tutorial.skipped.connect(_on_tutorial_skipped)
+	tutorial.step_started.connect(func(step):
+		if str(step.get("id", "")) == "d3":
+			first_case.met_poisoner())
 	add_child(tutorial)
 	tutorial.start(self)
 	refresh_actions()
@@ -1267,6 +1275,8 @@ var _loc_pick: String = ""   # a building picked on the zoomed block before comm
 
 func _refresh_all() -> void:
 	_archive_case()
+	if first_case != null:
+		first_case.check.call_deferred()   # once the screen has settled
 	if _held_for_reveal():
 		return
 	if conversation_finished or _phase_held:

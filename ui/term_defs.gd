@@ -256,6 +256,7 @@ const TIPS = {
 	"why_not_relayed": "Only for the reading itself, not how it was passed on.",
 	# The Diabologue and the tutorial.
 	"replay_tutorial": "Close the Diabologue and play the guided first case again.",
+	"notes_again": "The short notes on minions, traces, burdens and guesses will each come up once more.",   # approved by Michael, Dec 26
 	"note_drag": "Drag to move this note.",
 }
 

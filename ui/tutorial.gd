@@ -55,6 +55,7 @@ signal finished
 signal skipped
 
 const Text = preload("res://ui/tutorial_text.gd")
+const NoteFrame = preload("res://ui/note_frame.gd")
 
 const UITheme = preload("res://ui/theme.gd")
 
@@ -123,10 +124,9 @@ var hooks = preload("res://ui/tutorial_steps.gd").new()
 const SPOTLIGHT_COLOR := Color(1.0, 0.68, 0.16, 1.0)
 const SPOTLIGHT_GLOW := Color(1.0, 0.56, 0.08, 1.0)
 const SPOTLIGHT_PULSE_HZ := 0.65
-const PANEL_WIDTH := 560.0
+const PANEL_WIDTH := NoteFrame.WIDTH
 const PANEL_TOP_Y := 64.0
-const PANEL_MARGIN := 8.0
-const PANEL_CLEAR := 14.0     # the gap it keeps from what a step points at, and from the buttons
+const PANEL_MARGIN := NoteFrame.MARGIN
 
 func _init(steps_in: Array = []) -> void:
 	name = "Tutorial"
@@ -626,18 +626,13 @@ func _refresh_panel() -> void:
 	_reposition_panel()
 	call_deferred("_reposition_panel")
 
-## A new note: the frame glows for a moment, so the eye goes to it. With reduced motion it keeps a steady, fainter glow.
+## A new note: the frame glows for a moment, so the eye goes to it.
 func _light_up() -> void:
 	if _frame == null or panel == null or not panel.is_inside_tree():
 		return
 	if _glow != null:
 		_glow.kill()
-	if m != null and bool(m.get("reduced_motion")):
-		_frame.shadow_color = Color(SPOTLIGHT_GLOW, 0.35)
-		return
-	_frame.shadow_color = Color(SPOTLIGHT_GLOW, 0.85)
-	_glow = panel.create_tween()
-	_glow.tween_property(_frame, "shadow_color", Color(SPOTLIGHT_GLOW, 0.3), 1.6).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
+	_glow = NoteFrame.light_up(panel, _frame, m != null and bool(m.get("reduced_motion")))
 
 func _highlight_style() -> StyleBox:
 	return UITheme.flat(UITheme.color("paper"), UITheme.color("border"), 3, 4, 8)
@@ -657,9 +652,7 @@ func _build_panel() -> void:
 	if m.theme != null:
 		panel.theme = m.theme
 	# A gold frame and a gold title bar, so it stands out from everything round it (Michael, Dec 26: "a bit more punch").
-	_frame = UITheme.flat(UITheme.color("popup"), UITheme.color("accent"), 3, 10, 0)
-	_frame.shadow_color = Color(SPOTLIGHT_GLOW, 0.0)
-	_frame.shadow_size = 18
+	_frame = NoteFrame.frame()
 	panel.add_theme_stylebox_override("panel", _frame)
 	panel.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
 	panel.custom_minimum_size = Vector2(PANEL_WIDTH, 0)
@@ -670,46 +663,13 @@ func _build_panel() -> void:
 	panel.tooltip_text = preload("res://ui/term_defs.gd").TIPS.note_drag
 	layer.add_child(panel)
 	_build_extras(layer)
-	var col := VBoxContainer.new()
-	col.add_theme_constant_override("separation", 0)
-	panel.add_child(col)
-	var band := PanelContainer.new()
-	var gold: StyleBoxFlat = UITheme.flat(UITheme.color("accent"), Color.TRANSPARENT, 0, 0, 0)
-	gold.corner_radius_top_left = 7
-	gold.corner_radius_top_right = 7
-	gold.content_margin_left = 14
-	gold.content_margin_right = 14
-	gold.content_margin_top = 2
-	gold.content_margin_bottom = 3
-	band.add_theme_stylebox_override("panel", gold)
-	band.mouse_filter = Control.MOUSE_FILTER_PASS
-	band.mouse_default_cursor_shape = Control.CURSOR_MOVE
-	col.add_child(band)
-	var bar := HBoxContainer.new()
+	var parts: Dictionary = NoteFrame.fill(panel, "Tutorial")
+	var bar: HBoxContainer = parts.bar
 	bar.name = "TutorialDragBar"
-	bar.mouse_filter = Control.MOUSE_FILTER_PASS
-	bar.mouse_default_cursor_shape = Control.CURSOR_MOVE
-	band.add_child(bar)
-	var pad := MarginContainer.new()
-	pad.mouse_filter = Control.MOUSE_FILTER_PASS
-	for side in ["left", "right"]:
-		pad.add_theme_constant_override("margin_" + side, 14)
-	pad.add_theme_constant_override("margin_top", 8)
-	pad.add_theme_constant_override("margin_bottom", 10)
-	col.add_child(pad)
-	panel_body = pad
-	col = VBoxContainer.new()
-	col.mouse_filter = Control.MOUSE_FILTER_PASS
-	col.add_theme_constant_override("separation", 8)
-	pad.add_child(col)
-	var tag := Label.new()
-	tag.name = "TutorialTitle"
-	tag.text = "Tutorial"
-	tag.add_theme_font_override("font", UITheme.headline_font())
-	tag.add_theme_font_size_override("font_size", 26)
-	tag.add_theme_color_override("font_color", UITheme.color("red"))
-	tag.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	bar.add_child(tag)
+	for c in [bar, parts.band]:
+		c.mouse_default_cursor_shape = Control.CURSOR_MOVE
+	panel_body = parts.body
+	var col: VBoxContainer = parts.col
 	var bar_spacer := Control.new()
 	bar_spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	bar_spacer.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -727,15 +687,9 @@ func _build_panel() -> void:
 	panel_show.text = Text.SHOW_LABEL
 	panel_show.pressed.connect(show_panel)
 	bar.add_child(panel_show)
-	panel_text = RichTextLabel.new()
+	panel_text = NoteFrame.note_text()
 	panel_text.name = "TutorialText"
 	panel_text.bbcode_enabled = false
-	panel_text.fit_content = true
-	panel_text.scroll_active = false
-	panel_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	panel_text.custom_minimum_size.x = PANEL_WIDTH - 34.0
-	panel_text.add_theme_font_override("normal_font", UITheme.serif())
-	panel_text.add_theme_font_size_override("normal_font_size", 18)
 	panel_text.mouse_filter = Control.MOUSE_FILTER_PASS
 	panel_text.mouse_default_cursor_shape = Control.CURSOR_MOVE
 	col.add_child(panel_text)
@@ -829,29 +783,14 @@ func _reposition_panel() -> void:
 	if vp.y <= 0.0:
 		return
 	var sz := Vector2(maxf(panel.size.x, PANEL_WIDTH), maxf(panel.size.y, 40.0))
-	var home: Vector2 = _town_corner(sz)
+	var home: Vector2 = NoteFrame.town_corner(m, sz)
 	if home == Vector2.INF:
 		panel.position = _clamped_panel_pos(_board_place(sz, vp))
 		return
 	# In its corner; clear of what this step points at and of the buttons, by sliding down over the log, or up. The whole map lit up isn't
 	# something to clear: he placed it over the map's corner.
-	var taken: Array = spotlight_rects().filter(func(r): return r.has_area() and r.size.y < vp.y * 0.5).map(func(r): return r.grow(-6.0)) + _live_buttons()
-	var tries: Array = [home]
-	for r in taken:
-		tries.append(Vector2(home.x, r.end.y + PANEL_CLEAR))
-		tries.append(Vector2(home.x, r.position.y - sz.y - PANEL_CLEAR))
-	tries = tries.filter(func(p): return Rect2(PANEL_MARGIN, PANEL_MARGIN, vp.x - PANEL_MARGIN * 2.0, vp.y - PANEL_MARGIN * 2.0).encloses(Rect2(p, sz)) \
-		and not taken.any(func(r): return r.intersects(Rect2(p, sz))))
-	tries.sort_custom(func(p, q): return absf(p.y - home.y) < absf(q.y - home.y))
-	panel.position = _clamped_panel_pos(tries[0] if not tries.is_empty() else home)
-
-## Where the window lives in town: the bottom right of the map, beside the profile (Michael, Dec 26, from his picture). INF on the Case Board.
-func _town_corner(sz: Vector2) -> Vector2:
-	if m == null or m.get("profile") == null or m.get("map_stage") == null or not m.profile.is_visible_in_tree():
-		return Vector2.INF
-	if m.get("case_view") != null and m.case_view.is_visible_in_tree():
-		return Vector2.INF
-	return Vector2(m.profile.get_global_rect().position.x, m.map_stage.get_global_rect().end.y) - sz - Vector2(4, 4)
+	var taken: Array = spotlight_rects().filter(func(r): return r.has_area() and r.size.y < vp.y * 0.5).map(func(r): return r.grow(-6.0)) + NoteFrame.live_buttons(m)
+	panel.position = _clamped_panel_pos(NoteFrame.clear_of(home, sz, taken, vp))
 
 ## The Case Board: near the top, or at the bottom when the step asks or what it points at is up there.
 func _board_place(sz: Vector2, vp: Vector2) -> Vector2:
@@ -860,17 +799,6 @@ func _board_place(sz: Vector2, vp: Vector2) -> Vector2:
 	if str(current().get("panel_pos", "")) == "bottom" or (sp.has_area() and Rect2(top, sz).intersects(sp.grow(16.0))):
 		return Vector2(top.x, vp.y - sz.y - 72.0)
 	return top
-
-## The buttons the player may need while the window is up: a talk's and a meeting's stand in the middle of the screen.
-func _live_buttons() -> Array:
-	var out: Array = []
-	for parent in [m.get("actions"), m.conversation_view.controls if m.get("conversation_view") != null else null, m.get("travel_row")]:
-		if parent == null or not parent.is_visible_in_tree():
-			continue
-		for b in parent.find_children("*", "Button", true, false):
-			if b.is_visible_in_tree() and not b.is_queued_for_deletion():
-				out.append(b.get_global_rect())
-	return out
 
 func _on_viewport_resized() -> void:
 	_reposition_panel()
@@ -1138,8 +1066,7 @@ func _hook(fn) -> void:
 		push_warning("Tutorial: no function '%s' in ui/tutorial_steps.gd" % name)
 
 func _speaking() -> bool:
-	var cv = m.get("conversation_view") if m != null else null
-	return cv != null and cv.is_visible_in_tree() and cv.speech != null and cv.speech.visible_characters >= 0 and cv.speech.visible_characters < cv.reveal_total
+	return NoteFrame.speaking(m)
 
 func _process(delta: float) -> void:
 	_speech_frames = maxi(0, _speech_frames - 1)
