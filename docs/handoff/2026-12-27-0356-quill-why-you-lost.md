@@ -46,6 +46,8 @@ answer is the same.
 
 **From review (Codex, Bailiff):** a reading its reader never had used to pass as true; every kind of card was then checked against what the game holds as true. Over 33 more bot games (28 of seven people, 5 of ten), no honest reading was called false, and the only lies found among good people's cards were five "I was home" claims, each by someone whose role or Burden takes them out at night. When nobody stood out, the list of what was never found is now only what no card of the player's says. The case summary's own list, which it used, also holds what they'd already been told.
 
-**Checked:** `test_why_lost` (59 checks; about 30 s, so it's not on the fast list). Card-pick, score and tuning suites pass. Golden is identical to `baseline_f261ae6`.
+**Checked:** `test_why_lost` (66 checks; about 30 s, so it's not on the fast list). Card-pick, score and tuning suites pass. Golden is identical to `baseline_f261ae6`.
 
 **Not checked:** a real lost playtest. The logs of 38229, 58715 and 73956 aren't in the repo, and their builds are older than this judge. The first few real losses should be read against what it says.
+
+**After the recheck (Dec 27):** three rare ways it could misjudge a statement, all around the Revenant's curse. Someone freed from it forgets what they saw while turned, so it now checks the game's own log too, and their true sightings aren't called lies. "I kept watch" is a lie from a Night Watch who was turned that night, and "I was hearing a confession" is one from anyone but a good Confessor.

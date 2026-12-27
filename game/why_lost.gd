@@ -199,7 +199,7 @@ static func knew(g) -> bool:
 ##   messages      a Medium's own record, and what the message passes on. A broken Medium's false message is broken, whatever it seemed to hear.
 ##   sightings     at night, by whom they say they saw; a stolen face they really saw isn't a lie
 ##   homes         "I was home" and "I was out", by where they were; "they stayed in", by whether they watched
-##   duties        "I kept watch", "I stood guard", by whether that's their gift
+##   duties        "I kept watch", "I stood guard", "I was hearing a confession", by whether that was their gift's work that night
 ##   own faces     by whether they saw it
 ##   gifts         a claim to one they don't hold, a good soul's safety lie included
 ##   Burdens       a claim to one they don't hold
@@ -218,16 +218,18 @@ static func falsehood(w, card: Dictionary) -> String:
 			if n != null and who[0] == n.id:
 				return _own_night(w, n, card, night)
 			# Passed on unnamed: by whether anyone saw it.
-			return "" if ([n] if n != null else w.npcs).any(func(x): return _holds(x, "saw", night, str(who[0]), str(card.get("block", "")))) else "lie"
+			return "" if ([n] if n != null else w.npcs).any(func(x): return _holds(w, x, "saw", night, str(who[0]), str(card.get("block", "")))) else "lie"
 		"alibi":
 			if n == null or night < 0 or who.is_empty():
 				return ""
 			if card.get("witness", false):
-				return "" if _holds(n, "stayed_in", night, str(who[0])) else "lie"
+				return "" if _holds(w, n, "stayed_in", night, str(who[0])) else "lie"
+			if str(card.get("duty", "")) == "confession" and not _on_duty(w, n, "confessor", night):
+				return "lie"   # "I was abroad hearing a confession"
 			var was: String = str(n.history.get(w.time_key(night, C.NIGHT), ""))
 			return "lie" if who[0] == n.id and was != "" and was.begins_with("home:") != bool(card.get("home", false)) else ""
 		"own_face":
-			return "" if n == null or night < 0 or _holds(n, "own_face", night, n.id) else "lie"
+			return "" if n == null or night < 0 or _holds(w, n, "own_face", night, n.id) else "lie"
 		"claim":
 			return "lie" if n != null and who == [n.id] and str(card.get("role", "")) not in [str(n.role), Picks._dealt_role(w, n)] else ""
 		"secret":
@@ -236,9 +238,20 @@ static func falsehood(w, card: Dictionary) -> String:
 	return ""
 
 
-static func _holds(n, kind: String, night: int, who: String, block: String = "") -> bool:
-	return n.beliefs.any(func(b): return str(b.get("kind", "")) == kind and not b.get("fake", false) and int(b.get("day", -1)) == night and str(b.get("who", "")) == who \
-		and (kind != "saw" or (int(b.get("phase", -1)) == C.NIGHT and str(b.get("block", "")) == block)))
+## Whether `n` really saw it. By their memory, and by the game's log: someone freed from a Revenant's curse has forgotten what they saw
+## while it lasted, but what they said of it is still on the board (stand-in review of #1533).
+static func _holds(w, n, kind: String, night: int, who: String, block: String = "") -> bool:
+	if n.beliefs.any(func(b): return str(b.get("kind", "")) == kind and not b.get("fake", false) and int(b.get("day", -1)) == night and str(b.get("who", "")) == who \
+			and (kind != "saw" or (int(b.get("phase", -1)) == C.NIGHT and str(b.get("block", "")) == block))):
+		return true
+	var logged: String = {"saw": "night_sighting", "stayed_in": "night_alibi", "own_face": "own_face"}[kind]
+	return w.dlog.entries.any(func(x): return x.type == logged and x.actor == n.id and int(x.day) == night and (kind == "own_face" or x.target == who) \
+		and (kind != "saw" or str(x.data.get("block", "")) == block))
+
+
+## Whether `n` had this gift's work that night. Evil has none, nor has a good soul a Revenant has turned, whatever gift they held before.
+static func _on_duty(w, n, gift: String, night: int) -> bool:
+	return str(n.role) == gift and not Picks._evil_then(w, n.id, {"day": night, "phase": "night"})
 
 
 static func _reading(w, n, card: Dictionary) -> String:
@@ -281,5 +294,5 @@ static func _was_broken(w, n, e: Dictionary) -> bool:
 static func _own_night(w, n, card: Dictionary, night: int) -> String:
 	var duty: String = "warden" if card.has("guard_claim") else str(card.get("duty", "nightwatch")) if card.get("watch_claim", false) or card.get("duty_claim", false) else ""
 	if duty != "":
-		return "" if str(n.role) == duty else "lie"
+		return "" if _on_duty(w, n, duty, night) else "lie"
 	return "lie" if str(n.history.get(w.time_key(night, C.NIGHT), "")).begins_with("home:") else ""

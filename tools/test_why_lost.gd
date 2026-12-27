@@ -168,6 +168,31 @@ func _false_cards() -> void:
 	var face := {"kind": "own_face", "source": "kiran", "subject": ["kiran"], "day": 1, "phase": 3, "block": "square"}
 	check(WhyLost.falsehood(w, face) == "lie", "nor did Kiran meet their own face")
 	check(WhyLost.falsehood(w, by.call("claim", "dorian")) == "lie" and WhyLost.falsehood(w, by.call("claim", "kiran")) == "", "a claim to a gift they don't hold is a lie")
+	# Freed from a Revenant's curse: what they saw while turned is gone from their memory, and stays in the game's log.
+	var lost: Array = w.by_id.lian.beliefs.filter(func(b): return b.kind == "stayed_in")
+	w.by_id.lian.beliefs = w.by_id.lian.beliefs.filter(func(b): return b.kind != "stayed_in")
+	w.dlog.entries.append({"type": "night_alibi", "actor": "lian", "target": "dorian", "day": 1, "data": {"block": "market"}})
+	check(WhyLost.falsehood(w, vouch) == "", "nor from someone who did, and was made to forget it")
+	w.dlog.entries.pop_back()
+	w.by_id.lian.beliefs.append_array(lost)
+	spied.block = "hill"
+	w.dlog.entries.append({"type": "night_sighting", "actor": "nisha", "target": spied.subject[0], "day": int(spied.day), "data": {"block": "hill"}})
+	check(WhyLost.falsehood(w, spied) == "", "the same for a sighting")
+	w.dlog.entries.pop_back()
+	check(WhyLost.falsehood(w, spied) == "lie", "which is a lie if nothing records it")
+	# Turned, a good soul keeps their gift's name but not its work.
+	var watcher = w.by_id.jory
+	var turned_was: Array = [watcher.turned_day, watcher.freed_day]
+	watcher.turned_day = int(own.day)
+	check(WhyLost.falsehood(w, own) == "lie", "'I kept watch' is a lie from a Night Watch a Revenant has turned")
+	watcher.freed_day = int(own.day)
+	check(WhyLost.falsehood(w, own) == "", "and isn't once they're freed")
+	watcher.turned_day = turned_was[0]
+	watcher.freed_day = turned_was[1]
+	var hearing: Dictionary = home.merged({"home": false, "duty": "confession"}, true)
+	check(WhyLost.falsehood(w, hearing) == "", "'I was hearing a confession' isn't a lie from a Confessor")
+	hearing.merge({"source": "agnes", "subject": ["agnes"]}, true)
+	check(WhyLost.falsehood(w, hearing) == "lie", "and is from evil, wherever they really were")
 	var burden := {"kind": "secret", "source": "kiran", "owner": "kiran", "subject": ["kiran"], "burden": true, "mod": "marked"}
 	check(WhyLost.falsehood(w, burden) == "lie", "and to a Burden they don't hold")
 	burden.merge({"owner": "isolde", "source": "isolde", "mod": "delusional"}, true)
