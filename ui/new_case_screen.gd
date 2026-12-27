@@ -373,7 +373,10 @@ func town() -> int:
 	return town_for(chosen)
 
 func town_for(s) -> int:
-	return count if s.town_sizes.is_empty() or count in s.town_sizes else int(s.town_sizes[0])
+	if s.town_sizes.is_empty() or count in s.town_sizes:
+		return count
+	var real: Array = s.town_sizes.filter(func(n): return C.SETUPS.has(n))
+	return real[0] if not real.is_empty() else count   # none the game has: check() says so, and it can't start (Codex on #1513)
 
 
 static func size_text(n: int) -> String:
