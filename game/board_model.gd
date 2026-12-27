@@ -93,14 +93,14 @@ static func layout(cards: Array, view: String, ctx: Dictionary) -> Dictionary:
 				continue
 			for k in ctx["nominations"][nom]:
 				if here.has(int(k)) and int(CardModel.board_time(here[int(k)], here[int(k)].get("when", CardModel.when(here[int(k)], 1, 0)))["phase"]) == CardModel.MEETING \
-						and str(here[int(k)].get("view", CardModel.view_of(here[int(k)]))) == "statements":
+						and CardModel.shown_in(here[int(k)]) == "statements":
 					inside[int(nom)] = inside.get(int(nom), []) + [int(k)]
 					folded[int(k)] = int(nom)
 	var is_open: Callable = ctx.get("nomination_open", func(_n, _inside): return false)
 	var crowds: Dictionary = {}   # "block|col" -> {loc: {unseen, seen: {who: true}}}: the most any sighting there noted
 	var firsthand: Dictionary = {}   # "block|col" -> {loc: {who: true}}: whom you placed there yourself
 	for card in CardModel.with_late_beside(cards):
-		var cv: String = card.get("view", CardModel.view_of(card))
+		var cv: String = CardModel.shown_in(card)
 		if cv == "theory":
 			if card.get("pins", {}).has(view):
 				pinned.append(card["n"])

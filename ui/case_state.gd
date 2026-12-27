@@ -85,7 +85,7 @@ func in_view(card: Dictionary) -> bool:
 			return true
 		"places":
 			return card.get("view", "") == "places" or not CardModel.place_markers(card).is_empty()
-	return card.get("view", CardModel.view_of(card)) == view
+	return CardModel.shown_in(card) == view
 
 ## Does the card involve this person, in the sense the active view means? Statements: what
 ## was said about them and what they said (or passed on); Places: where they were;

@@ -516,7 +516,7 @@ func _goto_day(d: int) -> void:
 	board.fit_day(clampi(d, 0, g.w.day))
 	_update_day_label()
 
-## DRAFTS (wording is Michael's).
+## Wording approved (Michael, Dec 26).
 const OPEN_NOMINATIONS = "Open nominations"
 const CLOSE_NOMINATIONS = "Close nominations"
 
@@ -675,7 +675,7 @@ func reveal(n: int) -> void:
 		return
 	var card: Dictionary = g.board[n - 1]
 	if card.get("kind", "") != "deduction" and not state.in_view(card):
-		state.set_view(card.get("view", CardModel.view_of(card)))
+		state.set_view(CardModel.shown_in(card))
 	if card.get("hidden", false) and not g.show_hidden:
 		g.show_hidden = true
 	var shown: Array = state.apply(g).map(func(c): return c["n"])

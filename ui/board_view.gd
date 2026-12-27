@@ -665,7 +665,7 @@ func _draw_fold(it: Dictionary, r: Rect2, fade: Color) -> float:
 	_draw_fitted(fold_label(many, it.get("open", false)), Vector2(strip.position.x + 6 * zoom, strip.position.y + 1 * zoom), strip.size.x - 12 * zoom, fs, 1, _ink * fade)
 	return h
 
-## DRAFTS (wording is Michael's).
+## Wording approved (Michael, Dec 26).
 static func fold_label(many: int, opened: bool) -> String:
 	return "Close" if opened else "Open: %d card%s" % [many, "" if many == 1 else "s"]
 static func slip_label(many: int, nominee: String) -> String:

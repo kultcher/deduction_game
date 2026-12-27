@@ -4,6 +4,7 @@ extends SceneTree
 
 const GameBoard = preload("res://game/game_board.gd")
 const Game = preload("res://game/game.gd")
+const GameMeeting = preload("res://game/game_meeting.gd")
 const C = preload("res://sim/content.gd")
 const CardModel = preload("res://game/card_model.gd")
 const BoardModel = preload("res://game/board_model.gd")
@@ -25,6 +26,8 @@ func _init() -> void:
 	_test_dated_observations_and_public_confidence()
 	_test_views_and_markers()
 	_test_layout_rows()
+	_test_meeting_column()
+	_test_folded_nominations()
 	_test_crowd_extras()
 	_test_selected_row_order()
 	_test_layout_real_game()
@@ -96,10 +99,9 @@ func _test_views_and_markers() -> void:
 	var mw: Array = CardModel.place_markers(watch)
 	_check(mw.size() == 2 and mw[0]["mark"] == "ability" and mw[0]["block"] == "docks", "a Night Watch report also places who passed (ability markers)")
 	_check(CardModel.place_markers(saw)[0]["mark"] == "solid" and CardModel.place_markers(heard)[0]["mark"] == "hollow", "your sightings are solid, reported ones hollow")
-	_check(CardModel.view_of({"kind": "nomination"}) == "process" and CardModel.view_of({"kind": "deduction"}) == "theory", "votes are process; deductions are theories")
+	_check(CardModel.shown_in({"kind": "nomination"}) == "statements" and CardModel.view_of({"kind": "deduction"}) == "theory", "votes are statements (Michael, Dec 26); deductions are theories")
 
-## Statements rows are the people a card is about; Process puts a vote on the nominee and
-## each yes voter.
+## Statements rows are the people a card is about; a nomination and its vote sit on the nominee's row alone.
 func _test_layout_rows() -> void:
 	var g = _game(8103)
 	var w = g.w
@@ -112,15 +114,14 @@ func _test_layout_rows() -> void:
 	var rows_seer: Array = st["items"].filter(func(it): return it["card"] == seer).map(func(it): return it["row"])
 	print("Seer reading rows: %s at %s" % [rows_seer, st["items"].filter(func(it): return it["card"] == seer).map(func(it): return it["col"])])
 	_check(rows_seer.size() == 2 and ids[1] in rows_seer and ids[2] in rows_seer and not (ids[0] in rows_seer), "a reading shows on the rows of the people it names, not the speaker's")
-	var pr: Dictionary = BoardModel.layout(g.board, "process", _ctx(g))
-	var marks = {}
-	for it in pr["items"]:
-		if it["card"] == vote:
-			marks[it["row"]] = it["mark"]
-	print("vote marks: %s" % marks)
-	_check(marks.get(ids[1], "") == "nominated" and marks.get(ids[3], "") == "voted_yes" and marks.get(ids[4], "") == "voted_yes", "a vote marks the nominee and each yes voter")
-	# The no votes and the nominator have their rows too (Michael, Dec 7).
-	_check(marks.get(ids[5], "") == "voted_no" and marks.get(ids[2], "") == "nominator", "a no voter and the nominator each have the card on their row (%s)" % marks)
+	var where: Array = st["items"].filter(func(it): return it["card"] == vote)
+	_check(where.size() == 1 and where[0]["row"] == ids[1] and where[0]["mark"] == "nominated", "a nomination is one card, on the nominee's row (Michael, Dec 26)")
+	_check(where[0]["col"] == CardModel.time_key({"day": 2, "phase": CardModel.MEETING}), "in the Meeting column")
+	for who in [ids[2], ids[3], ids[5]]:
+		var flt = CaseState.new()
+		flt.view = "statements"
+		flt.people[who] = true
+		_check(flt.apply(g).any(func(c): return c["n"] == vote), "and a filter on the nominator or a voter, for or against, still finds it")
 	var names := {}
 	for n in w.npcs:
 		names[n.id] = n.name
@@ -135,7 +136,78 @@ func _test_layout_rows() -> void:
 	g.board[vote - 1]["vote_outcome"] = "struck"
 	face = CardModel.short_text(g.board[vote - 1], names)
 	_check(face.ends_with(": granted Clemency"), "a Clemency card, though settled as spared, says Clemency, not the Martyr (Codex on #825) (%s)" % face)
-	_check(st["cols"][0]["label"] == "N0" and st["cols"][-1]["label"] == "D2E", "columns run from night 0 to now")
+	_check(st["cols"][0]["label"] == "N0" and st["cols"][-1]["label"] == "D2 Mtg", "columns run from night 0 to now, the meeting after the evening")
+
+## The Meeting column: what was said before the town, apart from what was said in private that evening. Night's own events
+## sit in the night (Michael, Dec 26).
+func _test_meeting_column() -> void:
+	var g = _game(8103)
+	var w = g.w
+	w.day = 1
+	w.phase = C.EVENING
+	var ids: Array = w.npcs.map(func(n): return n.id)
+	var quiet: int = GameBoard.add_card(g, {"kind": "claim", "subject": [ids[0]], "role": "seer", "source": ids[0], "text": "private claim"})
+	g.state = "meeting"
+	var said: int = GameBoard.add_card(g, {"kind": "claim", "subject": [ids[1]], "role": "warden", "source": ids[1], "text": "public claim"})
+	GameBoard.add_card(g, {"kind": "claim", "subject": [ids[0]], "role": "seer", "source": ids[0], "text": "private claim, said again to the town"})
+	var omen: int = GameBoard.add_card(g, {"kind": "omen", "subject": [ids[2]], "source": "player", "day": 1, "phase": C.EVENING, "from_night": 1, "until_day": 2, "text": "omen"})
+	var hanged: int = GameBoard.add_card(g, {"kind": "execution", "subject": [ids[2]], "source": "player", "day": 1, "phase": C.EVENING, "text": "hanged"})
+	g.state = "day"
+	w.day = 2
+	w.phase = C.MORNING
+	var lay: Dictionary = BoardModel.layout(g.board, "statements", _ctx(g))
+	var col := func(n): return lay["items"].filter(func(it): return it["card"] == n).map(func(it): return [it["row"], it["col"]])
+	_check(col.call(said) == [[ids[1], "1:4"]] and col.call(hanged) == [[ids[2], "1:4"]], "what was said and done at the meeting is in its column")
+	_check(col.call(quiet) == [[ids[0], "1:2"]], "what someone told you in private first stays in the evening")
+	_check(col.call(omen) == [["town", "1:3"]] and lay["rows"][0]["id"] == "town", "the omen is on the town's row, the first, in the night it affects")
+	_check(not BoardModel.layout(g.board, "places", _ctx(g))["cols"].any(func(c): return c["phase"] == CardModel.MEETING), "Places has no Meeting column")
+	_check(g.filter_cards("d1").any(func(c): return c["n"] == said) and not g.board.any(func(c): return int(c.get("when", {}).get("phase", 0)) == CardModel.MEETING), "searching by day still finds them, and no card stores the column")
+
+## What was filed during a nomination folds into its card (Michael, Dec 26).
+func _test_folded_nominations() -> void:
+	var g = _game(8103)
+	var w = g.w
+	w.day = 2
+	w.phase = C.EVENING
+	g.stream_meeting = false
+	GameMeeting._start_meeting(g)
+	var t = w.living().filter(func(n): return w.can_nominate("player", n.id) == "")[0]
+	var other = w.living().filter(func(n): return n != t)[0]
+	var before: int = g.board.size()
+	g.command("nominate %s raw" % t.name.to_lower())
+	# One card about the nominee and one about someone else, whatever this deal's town happens to say.
+	var about_t: int = GameBoard.add_card(g, {"kind": "opinion", "subject": [t.id], "source": other.id, "stance": "against", "text": "about the nominee"})
+	var about_other: int = GameBoard.add_card(g, {"kind": "accusation", "subject": [other.id], "source": t.id, "text": "about someone else"})
+	g.command("hear")
+	g.command("vote no")
+	var nom: int = int(g.board.filter(func(c): return c.kind == "nomination").back()["n"])
+	var inside: Array = g.nomination_cards.get(nom, [])
+	_check(about_t in inside and about_other in inside and not (nom in inside) and inside.all(func(n): return n > before), "a nomination knows the cards filed during it, and only those")
+	_check(not g.board.any(func(c): return c.has("nomination")), "and none of them records it, so the evidence is unchanged")
+	var state = CaseState.new()
+	state.view = "statements"
+	var ctx: Dictionary = _ctx(g)
+	ctx["nominations"] = g.nomination_cards
+	ctx["nomination_open"] = state.nomination_open
+	var lay: Dictionary = BoardModel.layout(state.apply(g), "statements", ctx)
+	var head: Dictionary = lay["items"].filter(func(it): return it["card"] == nom)[0]
+	_check(not head["open"] and about_t in head["inside"] and not lay["items"].any(func(it): return it["card"] == about_t), "closed to begin with, its cards folded away")
+	var slip: Array = lay["items"].filter(func(it): return it["mark"] == "slip" and it["row"] == other.id)
+	_check(slip.size() == 1 and about_other in slip[0]["cards"] and slip[0]["nomination"] == nom, "someone else it was about has a slip on their row that leads to it")
+	_check(about_t in BoardModel.shown_cards(lay) and about_other in BoardModel.shown_cards(lay), "folded cards still count as shown")
+	state.open_nominations[nom] = true
+	lay = BoardModel.layout(state.apply(g), "statements", ctx)
+	var under: Array = lay["items"].filter(func(it): return it["row"] == t.id and int(it.get("nomination", 0)) == nom and it["mark"] != "slip").map(func(it): return it["card"])
+	_check(about_t in under and about_other in under, "opened, they show under it")
+	state.open_nominations.clear()
+	state.people[other.id] = true
+	lay = BoardModel.layout(state.apply(g), "statements", ctx)
+	var found: Array = lay["items"].filter(func(it): return about_other == it["card"] or about_other in it.get("cards", []))
+	_check(not found.is_empty(), "a filter on the other person finds it")
+	state.people.clear()
+	state.text = "about the nominee"
+	lay = BoardModel.layout(state.apply(g), "statements", ctx)
+	_check(lay["items"].any(func(it): return it["card"] == about_t and it["mark"] == "statement"), "and a search that finds only the card shows it by itself")
 
 ## Places by place: a "+n" for the people a sighting saw at a block but couldn't make out
 ## (Michael, Nov 29). One place's largest count stands; two places on a block add up.
@@ -180,7 +252,7 @@ func _test_layout_real_game() -> void:
 			break
 	var bad = 0
 	var counts = {}
-	for v in ["places", "statements", "process"]:
+	for v in ["places", "statements"]:
 		for rb in ["place", "person"]:
 			var lay: Dictionary = BoardModel.layout(g.board, v, _ctx(g, rb))
 			counts["%s/%s" % [v, rb]] = lay["items"].size()
@@ -264,7 +336,7 @@ func _test_selected_row_order() -> void:
 	var ctx = _ctx(g, "person")
 	var ids: Array = ctx.people.map(func(person): return person.id)
 	ctx["selected_people"] = [ids[4], ids[1]] # selection order must not reorder either group
-	for view in ["places", "statements", "process"]:
+	for view in ["places", "statements"]:
 		var layout = BoardModel.layout(g.board, view, ctx)
 		var people: Array = layout.rows.filter(func(row): return row.kind == "person").map(func(row): return row.id)
 		_check(people == [ids[1], ids[4]] + ids.filter(func(id): return id not in [ids[1], ids[4]]), "selected person rows lead with stable order in " + view)

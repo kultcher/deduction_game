@@ -29,6 +29,8 @@ const VIEW_KINDS = {
 		"opinion", "accusation", "secret", "nomination", "execution", "death", "quiet", "martyr", "curse", "curse_lifted", "omen", "silenced", "knell", "deduction"],
 }
 
+const PROCESS_KINDS = ["nomination", "execution", "death", "quiet", "martyr", "curse", "curse_lifted", "omen", "silenced", "knell"]
+
 ## Kinds with no filter of their own: they show under another's. A scorched sigil is what a ward
 ## leaves when someone is attacked, so "ward" shows both (Michael, Dec 22).
 ## A claim taken back shows with the claims (sim/take_back.gd).
@@ -70,10 +72,18 @@ static func view_of(card: Dictionary) -> String:
 	var k: String = card.get("kind", "")
 	if k == "deduction":
 		return "theory"
+	if k in PROCESS_KINDS:
+		return "process"
 	for v in VIEWS:
 		if k in VIEW_KINDS[v]:
 			return v
 	return "statements"
+
+## The view that shows a card. Cards still record "process" for the town's business, as they did when that was a view of its
+## own; Statements shows it now (Michael, Dec 26).
+static func shown_in(card: Dictionary) -> String:
+	var v: String = str(card.get("view", view_of(card)))
+	return "statements" if v == "process" else v
 
 ## The canonical time: when it happened.
 static func when(card: Dictionary, learned_day: int, learned_phase: int) -> Dictionary:
