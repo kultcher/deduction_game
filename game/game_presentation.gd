@@ -635,6 +635,11 @@ static func hear_town(g, listeners: Array, ded: Dictionary, scale: float, venue:
 	var answers: Array = []
 	var moved: Dictionary = {}
 	var seat: int = 0
+	# Evil whose own night out is on one of the case's cards knows now that it has been caught (Bailiff on #1540).
+	for num in [int(ded.get("n", 0))] + Array(ded.get("supports", [])):
+		if int(num) >= 1 and int(num) <= g.board.size():
+			for n in g.w.living():
+				load("res://sim/caught_out.gd").note_shown(g.w, n, g.board[int(num) - 1])
 	for n in listeners:
 		if progress.is_valid():
 			await progress.call(n.name)
