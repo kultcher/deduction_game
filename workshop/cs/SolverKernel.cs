@@ -557,20 +557,19 @@ internal static class SolverKernel
                     return false;
                 }
                 int allMask = (1 << nPeople) - 1;
-                int demonIdx = w.DemonOrMinusOne;
-                int demonBit = demonIdx >= 0 ? (1 << demonIdx) : 0;
-                int minionMask = w.Evil & ~demonBit;
                 int secretMask = isLive
                     ? (w.Holders & ~w.Evil)
                     : ((w.Marked >= 0 ? (1 << w.Marked) : 0) & ~w.Evil);
                 int folkMask = allMask & ~w.Evil & ~secretMask;
-                if ((pairOrGroupMask & minionMask) == 0
+                // The Minion among them, and only Minions picked. It's about the start of the case, so a Scion that has risen since was
+                // one (targetOrSecret: those hanged since whom it may have followed as the Demon; Michael, Dec 27).
+                if (!CrowdHeldMinion(w, pairOrGroupMask, targetOrSecretCode, true, false, hasAnsPos ? ansPosMask : 0)
                     || (pairOrGroupMask & secretMask) == 0
                     || (pairOrGroupMask & folkMask) == 0)
                 {
                     return false;
                 }
-                if (hasAnsPos && ((ansPosMask & pairOrGroupMask) != ansPosMask || (ansPosMask & minionMask) != ansPosMask))
+                if (hasAnsPos && (ansPosMask & pairOrGroupMask) != ansPosMask)
                 {
                     return false;
                 }
@@ -706,10 +705,8 @@ internal static class SolverKernel
 
             case ContentRoleInGroupMinion:
             {
-                int demonIdx = w.DemonOrMinusOne;
-                int demonBit = demonIdx >= 0 ? (1 << demonIdx) : 0;
-                int markedBit = (!contentOnly && w.Marked >= 0 && w.Marked != sourceIdx) ? (1 << w.Marked) : 0;
-                return (pairOrGroupMask & ((w.Evil & ~demonBit) | markedBit)) != 0;
+                // targetOrSecret: where it found the Scion, those hanged since whom that Scion may have followed (Michael, Dec 27).
+                return CrowdHeldMinion(w, pairOrGroupMask, targetOrSecretCode, true, !contentOnly && w.Marked != sourceIdx);
             }
 
             case ContentGroupMinion:

@@ -579,6 +579,7 @@ static func _report_table_cs(view: Dictionary, universe_key: String, u_worlds: A
 					else:
 						content_mode = 8
 						pair_or_group_mask = trio_m
+						target_or_secret = augur_later_hanged_mask(view, 1)  # it's about the start of the case
 				elif role_str == "augur":
 					content_mode = 9
 					target_or_secret = maxi(0, AUGUR_LEVELS.find(str(data.get("level", ""))))
@@ -633,6 +634,7 @@ static func _report_table_cs(view: Dictionary, universe_key: String, u_worlds: A
 						if p_i >= 0:
 							pair_or_group_mask |= (1 << p_i)
 					content_mode = 13 if pair_or_group_mask != 0 else 1
+					target_or_secret = _register_hanged_since(view, card)
 				elif role_str == "gravedigger":
 					var gd_id: String = str(data.get("executed", ""))
 					var gd_ti: int = person_index(view, gd_id)
@@ -1404,9 +1406,11 @@ static func augur_later_hanged_mask(view: Dictionary, day_num: int) -> int:
 	return m
 
 ## Those hanged since a Registrar's reading whom a Scion on its register could have followed as the Demon, as a mask: 0 with
-## no Scion on the register. A "yes" about the Scion was true, and stays so once it rises (Michael, Dec 25).
+## no Scion on the register. A "yes" about the Scion was true, and stays so once it rises (Michael, Dec 25). The same for an
+## Archivist who found the Scion in a pair (Dec 27; playtest 84166, Kiran's reading of Agnes).
 static func _register_hanged_since(view: Dictionary, card: Dictionary) -> int:
-	if not "scion" in card.get("data", {}).get("roles", []):
+	var data: Dictionary = card.get("data", {})
+	if not "scion" in data.get("roles", []) and str(data.get("role", "")) != "scion":
 		return 0
 	var night: int = int(card.night) if int(card.get("night", -1)) >= 0 else int(card.get("observed_at", {}).get("day", -1))
 	return augur_later_hanged_mask(view, night + 1)
@@ -1668,11 +1672,10 @@ static func _report_content_impl(view: Dictionary, world: Dictionary, card: Dict
 			var pi_a: int = person_index(view, str(pid))
 			if pi_a >= 0:
 				ar_mask |= 1 << pi_a
-		var d_bit_a: int = (1 << int(world.demon)) if (world.has("demon") and int(world.demon) >= 0) else 0
 		var a_src_idx: int = -1 if from_testimony else person_index(view, str(card.get("source", "")))
 		var m_idx_a: int = int(world.get("marked", -1))
 		var m_bit_a: int = (1 << m_idx_a) if (not content_only and m_idx_a >= 0 and m_idx_a != a_src_idx) else 0
-		return ar_mask != 0 and (ar_mask & ((int(world.evil) & ~d_bit_a) | m_bit_a)) != 0
+		return ar_mask != 0 and _held_minion(view, world, ar_mask, _register_hanged_since(view, card), m_bit_a)
 	if card.role == "monitor":
 		var m_blk: String = str(card.data.get("block", ""))
 		var m_walked: bool = bool(card.data.get("walked", false))
@@ -1817,24 +1820,17 @@ static func _report_content_impl(view: Dictionary, world: Dictionary, card: Dict
 		if Domain.live(view) and c_src_idx >= 0 and (int(world.get("holders", 0)) & ~(1 << c_src_idx)) == 0:
 			return false
 		var all_m: int = (1 << _cached_ids.size()) - 1
-		var d_i: int = int(world.get("demon", -1))
-		var d_bit: int = (1 << d_i) if d_i >= 0 else 0
-		var minion_m: int = int(world.evil) & ~d_bit
 		var secret_m: int = (int(world.get("holders", 0)) & ~int(world.evil)) if Domain.live(view) else (((1 << int(world.marked)) if int(world.marked) >= 0 else 0) & ~int(world.evil))
 		var folk_m: int = all_m & ~int(world.evil) & ~secret_m
-		if (trio_mask & minion_m) == 0 or (trio_mask & secret_m) == 0 or (trio_mask & folk_m) == 0:
+		if (trio_mask & secret_m) == 0 or (trio_mask & folk_m) == 0:
 			return false
-		var c_pos: Array = answer.get("positive", [])
-		if not c_pos.is_empty():
-			var c_ans_m: int = 0
-			for pid in c_pos:
-				var ap_i: int = person_index(view, str(pid))
-				if ap_i < 0:
-					return false
-				c_ans_m |= (1 << ap_i)
-			if (c_ans_m & trio_mask) != c_ans_m or (c_ans_m & minion_m) != c_ans_m:
+		var c_ans_m: int = 0
+		for pid in answer.get("positive", []):
+			var ap_i: int = person_index(view, str(pid))
+			if ap_i < 0:
 				return false
-		return true
+			c_ans_m |= (1 << ap_i)
+		return (c_ans_m & trio_mask) == c_ans_m and _held_minion(view, world, trio_mask, augur_later_hanged_mask(view, 1), 0, c_ans_m)
 	if card.role == "augur":
 		if not answer.get("blocks", []).is_empty() or not answer.get("marked", []).is_empty():
 			return false
@@ -1965,6 +1961,20 @@ static func _report_content_impl(view: Dictionary, world: Dictionary, card: Dict
 		else:
 			count = popcount(pos_mask & group_mask)
 		if count == target_count:
+			return true
+	return false
+
+## Whether `crowd` held a Minion at an earlier time, and everyone in `picked` was one: today's Demon was the Demon then, or
+## someone evil in `hanged_since` was, and a Scion followed them (SolverKernel's CrowdHeldMinion, for a "yes").
+static func _held_minion(view: Dictionary, world: Dictionary, crowd: int, hanged_since: int, marked: int, picked: int = 0) -> bool:
+	var evil: int = int(world.evil)
+	var demon: int = 1 << int(world.demon) if int(world.get("demon", -1)) >= 0 else 0
+	var before: int = hanged_since & evil & ~demon if demon != 0 else 0
+	for i in range(-1, view.people.size()):
+		if i >= 0 and before & (1 << i) == 0:
+			continue
+		var counted: int = (evil & ~(demon if i < 0 else 1 << i)) | marked
+		if crowd & counted != 0 and picked & ~counted == 0:
 			return true
 	return false
 

@@ -1532,6 +1532,15 @@ internal static class RoleConstraintsKernel
                         break;
                 }
 
+                int among = groupMask & poolMask;
+                if (readRoleId == RoleScion && groupMode == 0 && demon >= 0 && (groupMask & (1 << demon)) != 0)
+                {
+                    // The Scion of this pair may be the Demon now, where someone evil has been hanged since (slot 11): an honest
+                    // Archivist who found it isn't wrong for its having risen (playtest 84166's Kiran). The one hanged was the Demon
+                    // it took over from, and holds the Scion's place here, as in a Gravedigger's reading of them below.
+                    among |= cardInts[off + 11] & minions;
+                }
+
                 if (readRoleId == RoleDemon && groupMode != 0)
                 {
                     int gdTarget = cardInts[off + 16];
@@ -1576,7 +1585,7 @@ internal static class RoleConstraintsKernel
                             }
                         }
                     }
-                    if ((ruledOut >= 0 && readRoleId == ruledOut) || !AssignRole(assignRoles, assignMasks, ref assignCount, readRoleId, groupMask & poolMask))
+                    if ((ruledOut >= 0 && readRoleId == ruledOut) || !AssignRole(assignRoles, assignMasks, ref assignCount, readRoleId, among))
                     {
                         if (markedInPair)
                         {
