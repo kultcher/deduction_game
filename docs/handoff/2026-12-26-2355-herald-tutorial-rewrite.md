@@ -12,7 +12,7 @@
 
 **What was wrong**
 - The window vanished at `d1_talk_rest`, the one step with no line. A step with no line now keeps the last note up.
-- "Hide note" hid it for good. The title bar now stays, with "Show note" on it (a DRAFT label).
+- "Hide note" hid it for good. The title bar now stays, with "Show note" on it.
 
 **Found by playing it through**
 - At the linking step, the two evidence cards were below the edge of the Workshop. They're brought into view.
