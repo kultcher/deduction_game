@@ -23,3 +23,8 @@ having been realized" at `ui/main.gd:854`.
    `_run_with_overlay()` never replaces a running thread. This fixes the CI crash.
 2. No reads of the live game on the main thread while the worker runs: skip `first_case` and `tutorial` processing while busy, and have the
    meeting and map views pause or draw from a snapshot taken before the command.
+
+## Added from Herald (found by reading the code while #1562 was in review; not reproduced)
+- The Workshop regrades a case 0.45 s after an edit (`juror_timer` to `_run_test_juror`, `ui/live_case_workshop.gd`) on the main thread,
+  without checking whether a command or testimony is running on the worker. Both could use the solver at once.
+- #1562 adds a `busy` flag, set by main. Likely fix: restart the timer while busy, or while a presentation or testimony is running.
