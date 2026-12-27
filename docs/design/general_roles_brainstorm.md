@@ -532,7 +532,7 @@ came out of the talk.
 | **Hoarder** (Demon) | May skip a kill to store it, then spend every stored kill in one night. A skipped kill looks like a Warden save. | He already has something similar planned. |
 | **Omens** (system) | Case-wide conditions the Storyteller sets, separate from roles: a fog night (fewer sightings), a feast day (conversations double), a wake (the dead's homes open). Variety without new roles to bluff; could be progression unlocks. | **Liked.** |
 | **Layer-out** (gift) | Prepares the body: learns the victim's true gift and whether their last reading was sound. Works back through the dead's claims; a Delusional or poisoned last reading shows up after the fact. | **Worth noting.** |
-| **A minion that interacts with the dead** (space) | The dead reach the town by single routes (Gravedigger, Executor, Medium, the scene), so such a minion chooses a route to corrupt, steal or deny. | **The space is interesting.** The pitched Embalmer (swap a scene's trace) wasn't the answer. See also the Grave-robber in section 2. |
+| **A minion that interacts with the dead** (space) | The dead reach the town by single routes (Gravedigger, Coroner, Medium, the scene), so such a minion chooses a route to corrupt, steal or deny. | **The space is interesting.** The pitched Embalmer (swap a scene's trace) wasn't the answer. See also the Grave-robber in section 2. |
 | **A gift that interacts with crime scenes** (space) | Reading the killer or reading the victim at the scene. | **The space is interesting.** The pitched Bloodhound (does someone match the trace?) wasn't the answer. Layer-out is the one flagged. |
 
 ---

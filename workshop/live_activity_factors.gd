@@ -697,6 +697,13 @@ static func _maniac_bells_and_readings(view: Dictionary, ids: Array, cards: Arra
 	for c in Maniac.readings(cards):
 		var is_role: bool = str(c.role) == "gravedigger"
 		var night: int = int(c.get("night", -1))
+		var by: String = Maniac.killer(c)
+		if by != "":
+			# Only someone killed at night says who was hunting then: a hanging or a Martyr's sacrifice doesn't, whoever had come for them before.
+			var victim: String = str(c.data.target)
+			if not Maniac.killed_at_night(view, victim):
+				continue
+			night = Maniac.came_on(view, victim)
 		var mask: int = 0
 		if is_role:
 			var who: int = ids.find(str(c.data.get("executed", "")))
@@ -705,7 +712,7 @@ static func _maniac_bells_and_readings(view: Dictionary, ids: Array, cards: Arra
 			for i in range(n):
 				if str(view.people[i].get("home", "")) == str(c.data.get("block", "")):
 					mask |= 1 << i
-		reads.append(_maniac_teller(view, ids, curse, c).merged({"is_role": is_role, "night": night, "mask": mask, "can_hunt": Maniac.can_hunt(view, ids, night), "names": is_role and str(c.data.get("role", "")) == "maniac",
+		reads.append(_maniac_teller(view, ids, curse, c).merged({"is_role": is_role, "night": night, "mask": mask, "can_hunt": Maniac.can_hunt(view, ids, night), "names": by == "maniac" or (is_role and str(c.data.get("role", "")) == "maniac"), "killer": by != "",
 			"broken": clampf(maxf(float(c.get("broken_chance", 0.0)), float(c.get("report_error", Tuning.Workshop.NIGHTWATCH_REPORT_ERROR))), 0.0, 1.0)}))
 	return {
 		"bells": bells.map(func(c): return _maniac_teller(view, ids, curse, c).merged({"night": int(c.data.get("night", c.get("night", -1))), "broken": clampf(float(c.get("report_error", 0.0)), 0.0, 1.0)})),
@@ -2058,7 +2065,7 @@ static func _ensure_factor_handle(factor: Dictionary, norm: int = 0, depth: int 
 		z_ints.append(mz.readings.size())
 		for rd in mz.readings:
 			z_ints.append_array(PackedInt32Array([1 if rd.is_role else 0, int(rd.source), int(rd.relay), int(rd.passers), int(rd.omen), int(rd.night), int(rd.mask), int(rd.can_hunt),
-				(1 if rd.cursed else 0) | (2 if rd.names else 0)]))
+				(1 if rd.cursed else 0) | (2 if rd.names else 0) | (4 if rd.killer else 0)]))
 			z_doubles.append(float(rd.broken))
 		z_ints.append_array(PackedInt32Array(mz.hunted))
 		z_doubles.append(float(mz.misfit))

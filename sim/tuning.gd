@@ -28,8 +28,8 @@ class Setup:
 	## Marked registration probabilities
 	const MARKED_EVIL_CHANCE = 0.5
 	const MARKED_DEMON_CHANCE = 0.5
-	const MARKED_CHECK_CHANCE = 0.65  # the judge: a gift that checks a Marked soul gets a false evil or Demon reading "more often than not, but by no means a guarantee" (Michael, Dec 6): the Seer, Augur, Gravedigger, Executor, Archivist, Monitor and the counting gifts; the sim draws the two above (Quill, Storyteller batches)
-	const GRAVEDIGGER_MARKED_EVIL_CHANCE = 0.3  # the sim's own rate for the Gravedigger and Executor; the judge reads MARKED_CHECK_CHANCE (Michael, Dec 6)
+	const MARKED_CHECK_CHANCE = 0.65  # the judge: a gift that checks a Marked soul gets a false evil or Demon reading "more often than not, but by no means a guarantee" (Michael, Dec 6): the Seer, Augur, Gravedigger, Coroner, Archivist, Monitor and the counting gifts; the sim draws the two above (Quill, Storyteller batches)
+	const GRAVEDIGGER_MARKED_EVIL_CHANCE = 0.3  # the sim's own rate for the Gravedigger and Coroner; the judge reads MARKED_CHECK_CHANCE (Michael, Dec 6)
 
 	## Schedule & relationship generation
 	const EXTRA_WORK_SHIFT_CHANCE = 0.0  # Nov 10: everyone works a single shift (was 0.3)
@@ -108,7 +108,7 @@ class Storyteller:
 	const ONGOING_INFO_BELOW_FLOOR = -3.0
 	const ONGOING_INFO_CRITICAL = -5.0
 	const EVIL_ID_EXCESS = -2.5
-	## Both posthumous evil-identifiers (Executor, Gravedigger) in one town: their own,
+	## Both posthumous evil-identifiers (Coroner, Gravedigger) in one town: their own,
 	## much softer pool, apart from EVIL_ID_EXCESS (Michael, Dec 4).
 	const POSTHUMOUS_EVIL_ID_EXCESS = -1.0
 	const PASSIVE_EXCESS = -2.0
@@ -152,7 +152,7 @@ class Storyteller:
 	## 10-NPC case averages 2.8 setup choices (2.4 at 7 NPCs; tools/measure_storyteller_choices.gd),
 	## so about two per case lean.
 	const SETUP_LEAN_SHARE = 0.65
-	## A Marked soul's registration for each reader (batch 1: Seer, Gravedigger, Executor,
+	## A Marked soul's registration for each reader (batch 1: Seer, Gravedigger, Coroner,
 	## Archivist): neutral draws at the
 	## judge's Setup.MARKED_CHECK_CHANCE (0.65); leaning evil and good set the rate directly
 	## (Michael, Dec 6: "an evil lean pushes above"; 0.65 / 0.80 / 0.50, his decision).
@@ -173,7 +173,7 @@ class Storyteller:
 	## least this many times as much as they do the living in general (Michael, Dec 26). Suspicion isn't a chance of being evil, so a
 	## fixed floor says little: everyone starts at 0.10, and even evil people average 0.13 when nobody plays.
 	const FRAME_WORKS_RATIO = 2.0
-	## A broken Gravedigger or Executor reading a Martyr who died in someone's place (proven before
+	## A broken Gravedigger or Coroner reading a Martyr who died in someone's place (proven before
 	## the town) still names the Martyr, but this often names a wrong, good role instead (Michael,
 	## Dec 11: "Poison/Delusion should keep a small chance to show something incorrect"). Never
 	## under an evil lean, when it always names the Martyr (Michael, Dec 11: "don't use this chance
@@ -196,6 +196,10 @@ class Storyteller:
 	const PHANTOM_CHANGELING_NEUTRAL_SHARE = 0.1
 	## The same for a broken Augur's level (Michael, Dec 6: it mirrors the Seer).
 	const AUGUR_BROKEN_WRONG = 0.75
+	## A broken Coroner's reading (Michael, Dec 26): how often its list is wrong, and how often a wrong list has their side wrong as well ("about
+	## half"). One roll for both, so one time in four it's all true.
+	const CORONER_BROKEN_WRONG = 0.75
+	const CORONER_BROKEN_SIDE = 0.5
 	## The Storyteller names the Revenant as an Archivist's Minion this much as often as any other
 	## Minion, whatever the lean: named, it's rarely voted on and its curse never fires (Michael,
 	## Dec 7).
@@ -1384,7 +1388,7 @@ class Evil:
 	# Blending in versus disruption (Michael, Nov 18, on #264). A liar that leans one way
 	# takes the other this often: a Scion or Demon bluffing Clerk "confirms" an early good
 	# claimer rather than covering a teammate; a Rumormonger names two good townsfolk as
-	# possibly Delusional; a Gravedigger, Executor or Confessor takes its less-favoured choice.
+	# possibly Delusional; a Gravedigger, Coroner or Confessor takes its less-favoured choice.
 	const BLUFF_BLEND_PROB = 0.35
 	const CARELESS_BLUFF_INSIGHT_SCALE = 0.5
 	const EVIL_VOTE_TIE_BASE = 0.4
@@ -1900,6 +1904,13 @@ class Workshop:
 	## doubt so the dead aren't proven good and their readings near-certain (Michael, Dec 21: leave it).
 	const DEMON_VICTIM_GOOD = 0.95
 	const REFUSAL_LR = 1.5
+	## A gift on a Coroner's list is really in play, so evil claiming it would be up against the real holder. How much less
+	## likely people think such a claim is from someone evil than any other (docs/roles/coroner.md; Michael, Dec 25: a moderate
+	## boost for the claimant, about as strong as a missing role is against them; he approved 0.33 the same day).
+	const LISTED_GIFT_BLUFF_ODDS = 0.33
+	## A friend says the Coroner had told them beforehand whom they'd chosen, and it's the person on the list. How much less likely people think
+	## such a Coroner is evil, where the friend is good (Michael, Dec 26: "Approve a third").
+	const VOUCHED_LIST_ODDS = 0.33
 	## Taking a claim back (only with "Good townsfolk may lie" on; docs/design/good_lies.md, section 4). How much likelier evil is
 	## to have done it than someone good. Starting values (Michael, Dec 24),
 	## to be matched to how often each side really does it. From one in three evil, a

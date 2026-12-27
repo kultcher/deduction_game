@@ -745,16 +745,12 @@ static func _fake_medium_item(w, n, dd, s: String, raw: bool = false) -> Diction
 	if s == "" or not w.by_id.has(s_sight) or not w.by_id.has(s_read):
 		return {}
 	var sg = w.by_id[s_sight]
-	# Where the town knows the dead was that night, if they were seen out: they can't have been at home, nor have watched
-	# their own street from elsewhere (Michael, Dec 27; playtest 54667).
-	var away: Dictionary = load("res://sim/take_back.gd").seen_out(w, dd)
-	var at_home := func(nt: int) -> bool: return not away.has(nt)
-	var on_street := func(nt: int) -> bool: return str(away.get(nt, "")) in ["", dd.home_block]
+	var at_home := func(nt: int) -> bool: return not load("res://sim/take_back.gd").seen_out(w, dd).has(nt)
 	if w.chance(C.MEDIUM_USELESS_CHANCE):
 		# An empty one names someone harmless: never a frame, whom it would clear. Only a neighbour of the dead's, whom they
 		# could have seen out on the street they share (Michael, Dec 27; playtest 54667).
-		var gs: Array = w.living_good().filter(func(x): return x.id != s and x.id != s_read and x.id != s_sight and x.home_block == dd.home_block and on_street.call(night))
-		if not gs.is_empty() and not knows_dark(w, night) and w.chance(0.5):
+		var gs: Array = w.living_good().filter(func(x): return x.id != s and x.id != s_read and x.id != s_sight and x.home_block == dd.home_block and dead_street(w, dd, night, raw) == dd.home_block)
+		if not gs.is_empty() and w.chance(0.5):
 			var g = w.pick(gs)
 			return {"item": {"type": "sighting", "who": g.id, "block": g.home_block, "night": night, "lie": true, "idle": true},
 				"why": "passed on a harmless sighting from the late %s: %s out on their own street" % [dd.id, g.id]}
@@ -778,8 +774,10 @@ static func _fake_medium_item(w, n, dd, s: String, raw: bool = false) -> Diction
 	var frame_night: int = night if night >= 1 else maxi(1, dd.death_day)
 	# A delayed Demon's frame is told the day after the visit, never late (Michael, Dec 4): the
 	# dead mark's relay would only come two nights after it, so the Medium frames nobody then.
-	if frame_ok and sg.home_block != dd.home_block and not _delayed_demon(w) and not knows_dark(w, frame_night) and on_street.call(frame_night):
-		opts.append([1.5, {"item": {"type": "sighting", "who": s_sight, "block": dd.home_block, "night": frame_night, "lie": true},
+	# The Storyteller's version never has the dead seeing someone who really was out: a broken message is false.
+	var street: String = dead_street(w, dd, frame_night, raw)
+	if frame_ok and street != "" and sg.home_block != street and not _delayed_demon(w) and not (raw and really_out(w, sg, frame_night)):
+		opts.append([1.5, {"item": {"type": "sighting", "who": s_sight, "block": street, "night": frame_night, "lie": true},
 			"why": "claimed the late %s saw %s, evil's scapegoat, out near their cottage on their last night" % [dd.id, s_sight], "frames": true}])
 	if dd.info_log.any(func(e): return e.get("shared", false)):
 		opts.append([0.8, {"item": {"type": "nothing", "lie": false}, "why": "said the late %s had nothing new to tell" % dd.id, "frames": false}])
@@ -860,7 +858,7 @@ static func dead_invention(w, n, told: Callable = Callable()) -> Dictionary:
 			night = invention_night(dd, talked, role)
 			if known != "":
 				# Never one it knows was told: the latest night before that it hasn't heard of.
-				if not C.has_readings(role) or role in ["gravedigger", "executor"] or w.standing_claims().any(func(pc): return str(pc.get("role", "")) == role):
+				if not C.has_readings(role) or role in ["gravedigger", "coroner"] or w.standing_claims().any(func(pc): return str(pc.get("role", "")) == role):
 					continue
 				# Nor in a gift one of its own claims or means to, which the dead's word would give the lie to (Bailiff on #1425).
 				if w.npcs.any(func(x): return x.is_evil() and role in [str(x.claimed_role), str(plan.get("bluffs", {}).get(x.id, ""))]):
@@ -929,9 +927,9 @@ static func fitting_dead_gifts(w, n) -> Array:
 		# Nor one someone good has told evil in private that they hold, as far as the team has passed it on (Michael, Dec 24).
 		if not known_claimants(w, n, r).is_empty():
 			continue
-		# A reading about a hanging or a death (the Gravedigger's, the Executor's) is made from the
+		# A reading about a hanging or a death (the Gravedigger's, the Coroner's) is made from the
 		# deaths known now, which may postdate the talk with the dead: left out (Codex on #1209).
-		if r in ["gravedigger", "executor"]:
+		if r in ["gravedigger", "coroner"]:
 			continue
 		out.append(r)
 	return out
@@ -1034,6 +1032,26 @@ static func _fake_dead_reading(w, n, dd, role: String, s: String, night: int, ow
 		return r
 	return {}
 
+static func really_out(w, n, night: int) -> bool:
+	return str(n.history.get(w.time_key(night, C.NIGHT), "home")).begins_with("night:")
+
+## The street the dead could have seen someone out on that night, or "" (Michael, Dec 27; playtest 54667; Quill on #1550). Evil goes by
+## what the town knows: where they were seen out, else their own street from their window. `raw`: the Storyteller, who knows where they
+## were. Nobody is seen on a dark night, nor from a Monitor's window.
+static func dead_street(w, dd, night: int, raw: bool = false) -> String:
+	if raw:
+		if w.is_dark(night):
+			return ""
+		if really_out(w, dd, night):
+			return str(dd.history[w.time_key(night, C.NIGHT)]).substr(6)
+		return "" if dd.role == "monitor" else str(dd.home_block)
+	if knows_dark(w, night):
+		return ""
+	var away: Dictionary = load("res://sim/take_back.gd").seen_out(w, dd)
+	if away.has(night):
+		return str(away[night])
+	return "" if dd.claim_public and dd.claimed_role == "monitor" else str(dd.home_block)
+
 ## Whether the dead soul told anyone its reading for that night in that gift.
 static func _shared_reading(dd, role: String, night: int) -> bool:
 	return dd.info_log.any(func(e): return e.get("shared", false) and str(e.get("role", "")) == role and int(e.get("day", -1)) == night)
@@ -1067,11 +1085,11 @@ static func could_have_learned(w, dd, e: Dictionary) -> bool:
 	if day > (int(dd.death_day) if phase == C.MORNING else last_reading_night(dd, role)):
 		return false
 	var d: Dictionary = e.get("data", {})
-	# A hanging is read the night it happens; a charge's role the morning after they die.
+	# A hanging is read the night it happens; a Coroner's list the morning after the one they chose dies.
 	if d.has("executed"):
 		var h = w.by_id.get(str(d["executed"]))
 		return h != null and not h.alive and h.death_cause == "executed" and int(h.death_day) == day
-	if role == "executor" and d.has("role"):
+	if role == "coroner" and d.has("align"):
 		var c = w.by_id.get(str(d.get("target", "")))
 		return c != null and not c.alive and int(c.death_day) == day - 1
 	return int(d.get("day_heard", day)) <= day
@@ -1901,7 +1919,7 @@ static func kill_claim_value(w, n) -> float:
 ## What a public claim of `role` is worth to the Demon's kill on night `night`, as the town can
 ## tell from the public record alone, for the judge's spared-suspicion reading (Connections.spared;
 ## Michael, Dec 13). The same list as kill_claim_value, but never the holder's private state (an
-## Executor's assignment) or evil's own beliefs (the Sexton's bell): two equal public accounts get
+## Coroner's assignment) or evil's own beliefs (the Sexton's bell): two equal public accounts get
 ## equal worth (Codex on #1012). A function of the role and the night only, so a past night's worth
 ## never changes later (Codex on #1012).
 static func public_claim_value(role: String, night: int) -> float:
