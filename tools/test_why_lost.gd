@@ -113,6 +113,9 @@ func _false_cards() -> void:
 	var made_up: Dictionary = seen.filter(func(c): return c.source == "nisha")[0].duplicate(true)
 	made_up.block = "hill"   # injected: a sighting she never had
 	check(WhyLost.falsehood(w, made_up) == "lie", "a made-up sighting is a lie")
+	var own: Dictionary = seen.filter(func(c): return c.source == "odette")[0].duplicate(true)
+	own.subject = "odette"   # injected: a Confessor owning to her own walk, which is on the same kind of card
+	check(WhyLost.falsehood(w, own) == "", "someone owning to an outing isn't making up a sighting")
 	# Injected: a Medium's message, since this town had no Medium. The card is reduced to what's read of it.
 	var said := {"role": "medium", "day": 2, "phase": 3, "data": {"item": {"type": "sighting", "who": "lian", "block": "hill", "night": 1, "lie": true}}, "fake": true, "text": "a message"}
 	w.by_id.agnes.info_log.append(said)

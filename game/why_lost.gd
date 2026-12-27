@@ -194,7 +194,8 @@ static func falsehood(w, card: Dictionary) -> String:
 		var e: Dictionary = _entry(teller, str(card.get("role", "")), card.id) if teller != null else {}
 		return "lie" if e.get("fake", false) else "" if e.get("true", true) else "broken"
 	var n = w.by_id.get(str(card.source))
-	if card.kind != "sighting" or n == null or str(card.get("role", "")) != "" or card.get("testimony_only", false) or str(card.get("observed_at", {}).get("phase", "")) != "night":
+	# Owning to an outing ("I was out on Chapel Hill") is on a sighting's card too, but it isn't one.
+	if card.kind != "sighting" or n == null or str(card.subject) == str(card.source) or str(card.get("role", "")) != "" or card.get("testimony_only", false) or str(card.get("observed_at", {}).get("phase", "")) != "night":
 		return ""
 	var saw: bool = n.beliefs.any(func(b): return str(b.get("kind", "")) == "saw" and not b.get("fake", false) and int(b.get("phase", -1)) == C.NIGHT \
 		and int(b.get("day", -1)) == int(card.observed_at.day) and str(b.get("who", "")) == str(card.subject) and str(b.get("block", "")) == str(card.block))
