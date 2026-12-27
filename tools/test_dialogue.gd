@@ -317,7 +317,7 @@ func _exchange() -> void:
 		cue = Dialogue.exchange_cue(memory, "opinion", "edda")
 		_check(cue == "opinion_again" and approved in Dialogue.contextualize(id, approved, cue, "Edda"), "repeat question acknowledges prior exchange without asserting an unchanged belief")
 		Dialogue.record_exchange(memory, "other")
-		_check(Dialogue.exchange_cue(memory, "opinion", "edda") == "", "intervening action breaks conversational adjacency")
+		_check(Dialogue.exchange_cue(memory, "opinion", "edda") == "opinion_again" and Dialogue.exchange_cue(memory, "opinion", "jory") == "", "asked again later in the talk, it still says so (Michael, Dec 27)")
 		memory["seen"] = {"historic": true}
 		Dialogue.begin_conversation(memory)
 		_check(Dialogue.exchange_cue(memory, "gift", id) == "" and Dialogue.exchange_cue(memory, "opinion", "edda") == "" and memory["seen"].has("historic"), "new talk forgets adjacency, not earlier evidence disclosures")

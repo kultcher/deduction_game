@@ -57,6 +57,7 @@ const LINES = {
 	"vote_yes_close": "Aye, though it was a close thing for me.",   # Michael, Dec 18
 	"call_on_share": "Since you ask, there's something I haven't put before the town yet:",
 	"call_on_nothing": "I've said as much as I'm willing to say.",
+	"call_on_nothing_unclaimed": "I've nothing I'm willing to share.",
 	"withheld_defer_friend": "There's more, but it touches someone close to me, and I want to be certain before I say it.",
 	"withheld_defer_burden": "It isn't mine alone to tell.",
 	"withheld_defer_distrust": "I'll share it when it's worth sharing, {asker}, not because you asked.",
@@ -237,6 +238,8 @@ const LINES = {
 	"present_reject_would_hang": "This case adds little. I have my own reasons, and I already mean to vote for hanging {target}.",   # Michael, Dec 22
 	"present_unmoved": "Those reports don't shift my read on {target}.",
 	"present_already": "That's already baked into my current read on {target}.",
+	"present_nothing_new": "The argument is valid. I'd already included every premise in it.",   # Michael, Dec 27
+	"present_nothing_new_no_hang": "The argument is valid. I'd already included it, and I still wouldn't hang {target} on it.",   # Michael, Dec 27
 	"present_alt_accept": "The possibility of {demon} as the Demon and {accomplice} evil too still stands, though the weight of it shifts my read on {target}.",
 	"present_alt_partial": "It nudges {target} slightly on my board, though the stronger read still has {demon} as the Demon and {accomplice} likely evil too.",
 	"present_alt_reject": "I'm still weighting {demon} highest as the Demon, with {accomplice} likely evil too, so this doesn't flip my board.",
@@ -433,6 +436,7 @@ const LINES = {
 	"back_sighting_against": "I keep returning to what {witness} told us: {target} was out on {night}. I believe it.",
 	"back_contradiction_against": "We've heard where {target}'s account doesn't fit. I'm still not satisfied.",
 	"back_reading_for": "Weigh {reader}'s reading before you vote. I believe it, and it favors {target}.",
+	"back_pair_for": "Weigh {reader}'s reading before you vote. I believe it, and it may favor {target}.",
 	"back_home_for": "Don't overlook what {witness} told us: {target} stayed in on {night}. I believe it.",
 	"confront_deny": ["No. Whatever {reader} says about {night}, it isn't so."],
 	"confront_deny_plain": ["That reading is wrong. I'm not evil."],   # Michael, Dec 12

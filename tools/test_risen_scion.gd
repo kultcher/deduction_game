@@ -1,0 +1,90 @@
+## What an Archivist or a Chronicler learned at the start of the case stays true after a Scion rises (Michael, Dec 27; playtest 84166:
+## Kiran the Archivist truly found Agnes the Scion, and once Agnes was the Demon the judge took that for a lie). As the Registrar's
+## does (test_registrar_scion, Dec 25): the Scion was a Minion then, and the Demon it took over from wasn't.
+## Each is checked in towns where x is the Demon now and y was hanged; the player's Workshop search agrees with the judge town by town.
+## The view is a real listener's in a real town with the Scion on its script. The hanging and the readings are set on top.
+##   godot --headless --path . --script res://tools/test_risen_scion.gd
+extends SceneTree
+
+const Seeds = preload("res://tools/fixture_seeds.gd")
+const ScriptDef = preload("res://sim/script_def.gd")
+const Solver = preload("res://workshop/solver.gd")
+const Roles = preload("res://workshop/role_constraints.gd")
+const History = preload("res://workshop/live_history.gd")
+const Caches = preload("res://workshop/caches.gd")
+
+var checks := 0
+var fails := 0
+
+
+func check(ok: bool, label: String) -> void:
+	checks += 1
+	if not ok:
+		fails += 1
+	print(("PASS: " if ok else "FAIL: ") + label)
+
+
+func _init() -> void:
+	_run()
+	print("A risen Scion: %d checks, %d failures" % [checks, fails])
+	quit(1 if fails > 0 else 0)
+
+
+func _run() -> void:
+	var script := func():
+		var s = ScriptDef.default_script()
+		if not "chronicler" in s.town:
+			s.town = s.town.filter(func(r): return r != "sexton") + ["chronicler"]
+		s.minions = ["poisoner", "changeling", "scion", "revenant"]
+		s.forced = ["archivist"]
+		return s
+	# Setup only: a good Archivist, a listener with a judged view, and four others.
+	var f: Dictionary = Seeds.search(1, func(g):
+		var ar = g.w.living_with_role("archivist")
+		if ar == null or ar.is_evil():
+			return {}
+		for l in g.w.living_good():
+			if l != ar and g._workshop_plans.get(l.id + ":good", {}).has("prepared"):
+				return {"ar": ar.id, "l": l.id, "o": g.w.living().filter(func(n): return n != ar and n != l).map(func(n): return n.id)}
+		return {}, 7, Seeds.SEEDS_FROM, 30, script)
+	check(not f.is_empty(), "a town with a good Archivist and the Scion on its script")
+	if f.is_empty():
+		return
+	var view: Dictionary = f.g._workshop_plans[f.l + ":good"].prepared.view.duplicate(true)
+	view.world_options["identities"] = true
+	view.world_options["roles"] = true
+	var ids: Array = view.people.map(func(p): return str(p.id))
+	var x: String = f.o[0]
+	var y: String = f.o[1]
+	# [the table's say, the role check's] in towns where x is the Demon now, y was evil or not, and everyone else named is good and sound.
+	var judge := func(role: String, data: Dictionary, y_evil: bool, night: int, x_first: bool = false) -> Array:
+		var v: Dictionary = view.duplicate(true)
+		v.day = 3
+		v.timeline = History.from_events(([{"kind": "demon_death", "subjects": [x], "at": {"day": 1, "phase": "night"}, "by": ""}] if x_first else []) + [{"kind": "execution", "subjects": [y], "at": {"day": 2, "phase": "evening"}, "by": ""}])
+		var c: Dictionary = {"id": "r", "fact_id": "r", "kind": "report", "source": f.ar, "role": role, "data": data, "night": night,
+			"observed_at": {"day": night, "phase": "night"}, "reported_at": {"day": 2, "phase": "evening"}, "text": "r"}
+		if x_first:
+			v.world_options.erase("demon_lives")  # a live case has no town with a dead Demon to ask this of
+		Caches.clear_all()
+		var towns: Array = Solver.universe(v)
+		var table: PackedByteArray = Solver.report_table(v, c)
+		var fits: PackedFloat64Array = Roles.fits_weights(v, towns, [c], {}, {}, true)
+		var apart: int = range(towns.size()).filter(func(i): return (table[i] == 1) != Solver._report_holds(v, towns[i], c, {})).size()
+		check(apart == 0, "%s: the search agrees with the judge (%d of %d towns apart)" % [role, apart, towns.size()])
+		var named: Array = data.get("pair", data.get("trio", [])).filter(func(p): return p != x and p != y) + [f.ar]
+		var here: Array = range(towns.size()).filter(func(i):
+			var t: Dictionary = towns[i]
+			# A Marked soul may look like a Minion, and a Delusional reader's gift is broken: neither is what's asked here.
+			return int(t.demon) == ids.find(x) and (int(t.evil) & (1 << ids.find(y)) != 0) == y_evil and str(t.modifier) != "delusional" and int(t.get("converted", -1)) < 0 \
+				and (role == "chronicler" or str(t.modifier) != "marked") and named.all(func(p): return int(t.evil) & (1 << ids.find(p)) == 0))
+		check(not here.is_empty(), "there are such towns (%d)" % here.size())
+		return [here.any(func(i): return table[i] == 1), here.any(func(i): return fits[i] > 0.0)]
+	var pair: Array = [x, f.o[2]]
+	check(judge.call("archivist", {"pair": pair, "role": "scion"}, true, 0) == [true, true], "an Archivist who found the Scion is still right once it has risen")
+	check(judge.call("archivist", {"pair": pair, "role": "scion"}, false, 0) == [false, false], "not where the soul hanged was good: nobody rose")
+	check(judge.call("archivist", {"pair": pair, "role": "poisoner"}, true, 0) == [false, false], "nor where they found another Minion")
+	var trio: Array = [x, f.o[2], f.o[3]]
+	check(judge.call("chronicler", {"trio": trio}, true, 2)[0], "a Chronicler whose three held the Scion is still right once it has risen")
+	check(not judge.call("chronicler", {"trio": trio}, false, 2)[0], "not where the soul hanged was good")
+	check(judge.call("archivist", {"pair": pair, "role": "scion"}, true, 0, true) == [false, false], "nor where the one now called the Demon was dead before that hanging (Codex on #1558)")
+	check(not judge.call("chronicler", {"trio": trio}, true, 2, true)[0], "and so for the Chronicler")

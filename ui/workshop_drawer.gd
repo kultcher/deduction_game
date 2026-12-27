@@ -21,6 +21,7 @@ const MIN_COLLAPSED_PX = 56.0
 
 var g
 var execute: Callable
+var busy: Callable      # whether a command or a testimony may be running the solver (ui/main.gd solver_busy)
 var editor          # ui/live_case_workshop.gd
 var sheet: Control
 var handle: Control
@@ -69,6 +70,7 @@ func set_game(game) -> void:
 		# The editor reads the live case as it starts, so it waits for a game.
 		editor = Editor.new()
 		editor.g = g
+		editor.busy = busy
 		editor.filed.connect(func(): filed.emit())
 		editor.cards_dropped.connect(_drop_cards)
 		editor.contents_changed.connect(func(): changed.emit())

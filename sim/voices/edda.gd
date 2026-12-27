@@ -57,6 +57,7 @@ const LINES = {
 	"vote_yes_close": "Aye, though it was touch and go for me.",   # Michael, Dec 18
 	"call_on_share": "Since you ask, dear, there's something I've not said yet:",
 	"call_on_nothing": "I've said all I've a mind to say, dear.",
+	"call_on_nothing_unclaimed": "I've nothing I've a mind to share, dear.",
 	"withheld_defer_friend": "There's more, but it touches someone dear to me. Let me be sure before I say it.",
 	"withheld_defer_burden": "It isn't mine alone to tell, love.",
 	"withheld_defer_distrust": "I'll share it when I'm good and ready, {asker}, not before.",
@@ -236,6 +237,8 @@ const LINES = {
 	"present_reject_would_hang": "Doesn't all track, to my eye. No matter, I already mean to vote for hanging {target}.",   # Michael, Dec 22
 	"present_unmoved": "Turn those reports how you like, they don't change my mind on {target}.",
 	"present_already": "Save your breath on {target}; I'd already reckoned as much myself.",
+	"present_nothing_new": "It holds together, but there's nothing in that pot I hadn't tasted already.",   # Michael, Dec 27
+	"present_nothing_new_no_hang": "It holds together, but I'd counted it already, and it's still not enough for me to hang {target}.",   # Michael, Dec 27
 	"present_alt_accept": "Now, {demon} could still be our Demon with {accomplice} mixed up in it too, yet on the whole this still shifts me on {target}.",
 	"present_alt_partial": "That budges me a notch on {target}, though my nose still says {demon} is the Demon and {accomplice} is likely crooked too.",
 	"present_alt_reject": "Way I read the pot, I'm still most suspicious {demon} is the Demon, and {accomplice} is likely evil right alongside them.",
@@ -433,6 +436,7 @@ const LINES = {
 	"back_sighting_against": "If {witness} said {target} was out on {night}, that's good enough for me.",
 	"back_contradiction_against": "{target}'s story has a hole in it, and we've all been shown where.",
 	"back_reading_for": "{reader}'s reading is good enough for me, and it's kind to {target}.",
+	"back_pair_for": "{reader}'s reading is good enough for me, and it may be kind to {target}.",
 	"back_home_for": "{witness} told us {target} was tucked up at home on {night}, and I believe it.",
 	"confront_deny": ["No, dear. Whatever {reader} says about {night}, it isn't so."],
 	"confront_deny_to_town": ["It isn't so, whatever {reader} says about {night}. Hear me, all of you."],   # Michael, Dec 23

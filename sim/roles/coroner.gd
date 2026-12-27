@@ -517,7 +517,14 @@ func made_up_list(w, n, ex) -> Dictionary:
 
 ## A late Coroner's list that evil says it was told: of the last to die while the Coroner still lived to learn of it.
 func fake_medium_reading(w, n, dd, _s: String, _sg, _d, _goods: Array, _other: Callable, e: Dictionary, _demon_implicated: bool) -> Dictionary:
-	var before: Array = w.npcs.filter(func(x): return x != dd and not x.alive and int(x.death_day) >= 1 and int(x.death_day) < int(dd.death_day))
+	# It chooses once: if they had said whom, it's about them, and there's no second list (Michael, Dec 27; playtest 54667).
+	var chosen: String = ""
+	for pe in dd.info_log:
+		if pe.get("shared", false) and str(pe.get("role", "")) == "coroner":
+			if not pe.get("data", {}).get("assigned", false):
+				return {}
+			chosen = str(pe["data"].get("target", ""))
+	var before: Array = w.npcs.filter(func(x): return x != dd and not x.alive and int(x.death_day) >= 1 and int(x.death_day) < int(dd.death_day) and chosen in ["", x.id])
 	if before.is_empty():
 		return {}
 	before.sort_custom(func(a, b): return int(a.death_day) > int(b.death_day) if a.death_day != b.death_day else a.id < b.id)

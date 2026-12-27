@@ -281,6 +281,9 @@ static func evil_marked_bluff(w, n, why: String) -> bool:
 static func evil_burden_bluff(w, n, kind: String, why: String) -> bool:
 	if not n.is_evil() or not on_script(w, kind) or load("res://sim/gainsayer_callout.gd").ruled_out_by_team(w, n, kind):
 		return false
+	# The town has been told nobody holds it, and it minds (Michael, Dec 27; playtest 76676). A bluff it has already made it keeps up.
+	if str(w.evil_plan.get("burden_bluffs", {}).get(n.id, "")) != kind and load("res://sim/denied_excuse.gd").avoids(w, n, kind):
+		return false
 	var contested: bool = not known_claimants(w, n, kind).is_empty()
 	if contested and kind != "unrequited":
 		return false
@@ -317,7 +320,8 @@ static func rumoured(w, id: String, kind: String) -> bool:
 ## same public tier a real holder would, damped by its caution ("bolder with silence follows
 ## the same rules as good", Michael Q16). Very rare on day 1.
 static func evil_silence_claim(w, n) -> Dictionary:
-	if n.silenced or not n.is_evil() or not on_script(w, "marked") or not known_claimants(w, n, "marked").is_empty() or load("res://sim/gainsayer_callout.gd").ruled_out_by_team(w, n, "marked"):
+	if n.silenced or not n.is_evil() or not on_script(w, "marked") or not known_claimants(w, n, "marked").is_empty() or load("res://sim/gainsayer_callout.gd").ruled_out_by_team(w, n, "marked") \
+			or load("res://sim/denied_excuse.gd").avoids(w, n, "marked"):
 		return {}
 	if str(w.evil_plan.get("bluffs", {}).get(n.id, "")) == "":
 		return {}
@@ -498,6 +502,12 @@ static func setup_unrequited(w) -> void:
 			"me": "went to %s's door. I hold an Unrequited love for them, and they've no idea" % b.name}
 		n.npc_trust[b.id] = 1.0 - Tuning.Setup.INITIAL_TRUST_JITTER
 		n.suspicion[b.id] = minf(float(n.suspicion.get(b.id, Tuning.Setup.INITIAL_SUSPICION_BASE)), Tuning.Setup.INITIAL_SUSPICION_BASE + Tuning.Setup.INITIAL_SUSPICION_FRIEND)
+
+## Whom `n`'s first-night reading leaves out: an Unrequited's beloved, or "". A reading that marked them evil before the game had begun
+## would settle what the love is meant to make hard (Michael, Dec 27; playtest 76676: Howell's Archivist reading named Greta). Left out
+## whatever the reading would have said, so that a pair without them tells nobody anything.
+static func spared_first_reading(w, n) -> String:
+	return str(n.beloved) if int(w.day) == 0 and n.secret_mod == "unrequited" and not n.is_evil() else ""
 
 ## Tonight's visit, or "": the beloved's block (including a same-block visit, which still counts
 ## as being out), or Chapel Hill once they're dead (their grave), on UNREQUITED_VISIT_CHANCE

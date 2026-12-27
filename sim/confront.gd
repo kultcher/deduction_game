@@ -144,7 +144,8 @@ static func _owned(w, n, ba: Dictionary, reader: String, reader_id: String) -> D
 ## and `n` doesn't know the Changeling was dead by then.
 static func changeling_fits(w, n, nd: int, block: String) -> bool:
 	return w.case_script != null and "changeling" in w.case_script.minions and block != "" \
-		and not load("res://sim/borrowed_face.gd").known_toll(w, n, nd) and not knows_changeling_dead(w, n, nd)
+		and not load("res://sim/borrowed_face.gd").known_toll(w, n, nd) and not knows_changeling_dead(w, n, nd) \
+		and (blamed_face(n, nd) or not load("res://sim/denied_excuse.gd").avoids(w, n, "changeling", nd))   # it keeps to a story it has told
 
 ## Whether `n` really knows the Changeling was dead by night `nd` (Michael, Dec 22): from its own Gravedigger's
 ## or Coroner's reading, or one it has heard from someone publicly proven innocent (a Martyr's save,
