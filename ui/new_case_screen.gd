@@ -618,7 +618,7 @@ func _label(t: String, size: int, col: Color) -> Label:
 
 ## Tooltips (approved, Michael, Dec 7).
 const CUSTOM_TIP = "Choose the roles yourself."
-## DRAFTS for Michael (Dec 26); the first is his own, tidied.
+## Approved by Michael, Dec 26; the first is his own, tidied.
 const EXPERIMENTAL_TIP = "Experimental roles work, but they haven't been thoroughly tested or optimized. With them in play, the town may take longer to think, and there may be some situations it has trouble judging properly."
 const EXPERIMENTAL_NONE_TIP = "There are no experimental burdens yet."
 const DEMON_COUNT_TIP = "How many kinds of Demon may be on the script. Not ready yet."
