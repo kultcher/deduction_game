@@ -236,8 +236,9 @@ func generate_bluff_reading(w, _n, plan: Dictionary, _s: String, _mate, _asked: 
 
 
 func fake_medium_reading(w, _n, dd, _s: String, _sg, _d, _goods: Array, _other: Callable, e: Dictionary, _demon_implicated: bool) -> Dictionary:
-	var read: Array = dd.info_log.filter(func(x): return x.get("role", "") == "gravedigger").map(func(x): return x["data"].get("executed", ""))
-	var hanged: Array = w.npcs.filter(func(x): return not x.alive and x.death_cause == "executed" and not (x.id in read) and x != dd)
+	# Whoever was hanged on the day this reading is about, never someone hanged later, after the Gravedigger had died
+	# (Michael, Dec 27; playtest 54667). Evil._untold_night picks the day.
+	var hanged: Array = w.npcs.filter(func(x): return not x.alive and x.death_cause == "executed" and int(x.death_day) == int(e.get("day", -1)) and x != dd)
 	if hanged.is_empty():
 		return {}
 	var C = content()
