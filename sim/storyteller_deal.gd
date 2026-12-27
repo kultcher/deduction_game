@@ -253,7 +253,7 @@ static func _curate_town_bag(w, r: RandomNumberGenerator, cfg: Dictionary, sc, c
 
 ## The kinds of bluff evil is given, each with a role of its own (Michael, Dec 24; docs/design/tailored_bluffs.md): one that walks
 ## at night and one with ongoing info in every set, and a lean towards one that knows something from the first night. Anything
-## else in the set is a wildcard. The Executor and Gravedigger aren't ongoing info here: they wait on a death or a hanging.
+## else in the set is a wildcard. The Coroner and Gravedigger aren't ongoing info here: they wait on a death or a hanging.
 const BLUFF_SLOTS = ["night_walker", "ongoing_info", "first_night_info"]
 const BLUFF_SLOTS_REQUIRED = ["night_walker", "ongoing_info"]
 ## Redraws of a set that lacks a required kind, before the nearest one stands.

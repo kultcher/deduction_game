@@ -40,9 +40,10 @@ func _init() -> void:
 	var missing: Array = live.filter(func(r): return C.package_of(r) == "")
 	check(missing.is_empty(), "every live good gift is in at least one family (%s)" % str(missing))
 	for p in C.HINT_PACKAGES:
-		# Experimental gifts aren't on ordinary scripts, so they don't count here until they're ready.
+		# Experimental gifts are only on some scripts, so a family may be down to two without them (the searching one, since the
+		# Confessor became experimental; Michael, Dec 26). Alone on the script, a gift gives no hint at all (below).
 		var n: int = C.HINT_PACKAGES[p].roles.filter(func(r): return ScriptDef.status_of(r) == "ready").size()
-		check(n >= 3 and n <= 5, "%s holds 3 to 5 live gifts (%d)" % [p, n])
+		check(n >= 2 and n <= 5 and C.HINT_PACKAGES[p].roles.size() >= 3, "%s holds 3 or more gifts, 2 to 5 of them ready (%d)" % [p, n])
 	# The fullest family on the script wins. Gravedigger: the dead, justice, true callings.
 	var w = _world(["gravedigger", "medium", "coroner", "martyr", "magistrate", "monitor"])
 	check(C.hint_package(w, "gravedigger") == "the_dead", "a gift hints from its family with the most gifts on the script (%s)" % C.hint_package(w, "gravedigger"))

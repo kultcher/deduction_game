@@ -177,6 +177,13 @@ func _ui() -> void:
 	_mouse(canvas, dest, true)
 	_mouse(canvas, dest, false)
 	check(scene.board.links.any(func(e): return e.from == r_id and e.to == d_id) and canvas.drag == "", "Link then destination connects actual cards without starting a drag")
+	# Right-clicking its string cuts it, and Undo ties it again (Michael, Dec 26).
+	var tied: Dictionary = scene.board.links.filter(func(e): return e.from == r_id and e.to == d_id)[0].duplicate(true)
+	var others: int = scene.board.links.size() - 1
+	scene.cut_string(scene.board.links.filter(func(e): return e.from == r_id and e.to == d_id)[0], Vector2(400, 200))
+	check(scene.board.links.size() == others and scene.board.nodes.has(r_id) and scene.board.nodes.has(d_id) and not scene.undo_button.disabled, "cutting a string takes the link and leaves both cards")
+	scene._undo_remove()
+	check(scene.board.links.has(tied) and scene.board.links.size() == others + 1 and scene.undo_button.disabled, "Undo ties it again")
 	# Double-click on an ordinary card starts a link (Michael, Dec 23), and on its Link button keeps the one begun.
 	_mouse(canvas, canvas.hit[r_id].position + Vector2(20, 65), true, true)
 	check(canvas.linking == r_id, "a double-click starts a link")
