@@ -410,7 +410,7 @@ What matters for play:
   in the direction argued; the scoped read supplies reasons. For eligible single-target
   partial replies where the vote is still short, a dry vote can distinguish being close
   from needing much more. It does not cast a ballot or advance the random stream. An
-  evil listener speaking through cover can say the same things, from its good self's vote;
+  evil listener speaking through cover can say the same things, from its good self's vote, where it means to vote the same way;
   the line is not an alignment tell or a promise about evil's real ballot. When a
   public response group includes someone whose dry vote changed, the summary
   prefers one of those listeners as its full speaker. Evil is read through cover

@@ -83,18 +83,8 @@ static func _vote_impl(w, v, nominee: String, nominator: String, player_yes: boo
 			rescue = (Tuning.Meeting.EVIL_VOTE_RESCUE_MINION * (0.5 if v.role == "scion" else 1.0)) if scion_safe else Tuning.Meeting.EVIL_VOTE_RESCUE_DEMON
 		elif mate_on_block:
 			rescue = Tuning.Meeting.EVIL_VOTE_RESCUE_MINION
-		var stakes = 0.3
-		if Evil.is_teammate(w, v, nominee) or C.is_demon(w.by_id[nominee].role):
-			if not evil_yes:
-				var mate_pivot: float = 1.0 if pivot >= 1.0 else (Tuning.Meeting.EVIL_VOTE_LANDSLIDE_PIVOT if landslide else Tuning.Meeting.EVIL_VOTE_NONPIVOTAL_TEAMMATE)
-				stakes = Evil.teammate_value(w, nominee) * mate_pivot
-				if scion_safe and C.is_demon(w.by_id[nominee].role) and v.role == "scion":
-					stakes *= Tuning.Meeting.EVIL_VOTE_SCION_COVER_MULT
-			else:
-				stakes = 0.75
-		elif evil_yes:
-			var omen_push: float = Tuning.Evil.OMEN_PUSH_STAKES if Burdens.omen_push(w, v, nominee) else 0.0  # a real Ill-Omened (Michael, Nov 21)
-			stakes = (0.55 + (0.30 if Evil.EvilFrames.is_frame(w, nominee) else 0.0) + omen_push) * pivot + rescue
+		var mate_pivot: float = 1.0 if pivot >= 1.0 else (Tuning.Meeting.EVIL_VOTE_LANDSLIDE_PIVOT if landslide else Tuning.Meeting.EVIL_VOTE_NONPIVOTAL_TEAMMATE)
+		var stakes: float = _evil_vote_stakes(w, v, nominee, evil_yes, pivot, mate_pivot, rescue)
 		var detail = "%s on %s (good self: %s)" % ["YES" if evil_yes else "no", nominee, "yes" if sh_yes else "no"]
 		return evil_yes if evil_override(w, v, "vote", stakes, 0.6, detail) else sh_yes
 	if refresh:
@@ -546,6 +536,46 @@ static func _evil_surely_yes(w, v, nominee: String, by: String) -> bool:
 	if mate or C.is_demon(w.by_id[nominee].role):
 		stakes = Evil.teammate_value(w, nominee)
 	return not evil_override(w, v, "vote", stakes, 0.6, "whether its yes is sure")
+
+
+## What evil `v` has at stake in voting its own way on `nominee`, where that differs from its good self's vote.
+## `pivot` and `mate_pivot`: how likely its vote is to decide it, for a good nominee and for a teammate.
+static func _evil_vote_stakes(w, v, nominee: String, evil_yes: bool, pivot: float, mate_pivot: float, rescue: float) -> float:
+	if Evil.is_teammate(w, v, nominee) or C.is_demon(w.by_id[nominee].role):
+		if evil_yes:
+			return 0.75
+		var stakes: float = Evil.teammate_value(w, nominee) * mate_pivot
+		if Evil.scion_fallback_active(w) and C.is_demon(w.by_id[nominee].role) and v.role == "scion":
+			stakes *= Tuning.Meeting.EVIL_VOTE_SCION_COVER_MULT
+		return stakes
+	if evil_yes:
+		var omen_push: float = Tuning.Evil.OMEN_PUSH_STAKES if Burdens.omen_push(w, v, nominee) else 0.0  # a real Ill-Omened (Michael, Nov 21)
+		return (0.55 + (0.30 if Evil.EvilFrames.is_frame(w, nominee) else 0.0) + omen_push) * pivot + rescue
+	return 0.3
+
+
+## How evil `v` means to vote on `nominee`, settled before it says anything about its vote (Michael, Dec 27; playtest
+## 70821, case #91: "Not convinced. Voting to hang anyway" was its good self's vote, on a teammate). `good_yes`: its good
+## self's vote. It weighs its vote as if it were the one that hangs them, since the count isn't known yet: so a yes it
+## announces is one it can keep however the count goes. Leaves no trace.
+static func evil_means_to_hang(w, v, nominee: String, good_yes: bool) -> bool:
+	var box := {"yes": false}
+	_untraced(w, func():
+		w.meeting.get_or_add("block", "")
+		w.meeting.get_or_add("block_count", 0)
+		box.yes = _evil_means_to_hang(w, v, nominee, good_yes))
+	return box.yes
+
+
+static func _evil_means_to_hang(w, v, nominee: String, good_yes: bool) -> bool:
+	if C.is_demon(w.by_id[nominee].role) and not Evil.scion_fallback_active(w):
+		return false
+	if _with_draws(w, 0.0, func(): return MartyrDeclare.holds_vote(w, v, nominee, "") != ""):
+		return false
+	var evil_yes: bool = _with_draws(w, 1.0, func(): return Evil.evil_vote(w, v, nominee, 0, false))
+	if evil_yes == good_yes:
+		return good_yes
+	return evil_yes if evil_override(w, v, "vote", _evil_vote_stakes(w, v, nominee, evil_yes, 1.0, 1.0, 0.0), 0.6, "what it means to do") else good_yes
 
 
 ## `f` with every decision draw fixed at `draw`, and only for `f`: the next voter is looked at with the

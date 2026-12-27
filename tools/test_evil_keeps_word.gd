@@ -13,6 +13,7 @@ const Evil = preload("res://sim/evil.gd")
 const MindSupport = preload("res://sim/mind_support.gd")
 const MindVote = preload("res://sim/mind_vote.gd")
 const MindMeeting = preload("res://sim/mind_meeting.gd")
+const WorkshopPresentation = preload("res://game/workshop_presentation.gd")
 const Reply = preload("res://sim/presentation_reply.gd")
 const GameBoard = preload("res://game/game_board.gd")
 const GamePresentation = preload("res://game/game_presentation.gd")
@@ -51,6 +52,7 @@ func _init() -> void:
 	_check(not found.is_empty(), "a 7-NPC deal reaches its day-2 meeting with a living Minion and Demon")
 	if not found.is_empty():
 		_run(found["g"])
+	_teammate()
 	print("Evil keeps its word: %d checks, %d failures" % [checks, fails])
 	quit(1 if fails else 0)
 
@@ -119,6 +121,7 @@ func _run(g) -> void:
 	_check(not MindVote.vote(w, m, t.id, "player", true, "", 1), "until it says otherwise")
 	Evil.note_said(w, m, w.demon_id, "against", "yes")
 	_check(not MindVote.vote(w, m, w.demon_id, "player", true, "", 1), "never the Demon, with no Scion to take its place")
+	_intends(g, m, t)
 	# A real case before the town, on a card for the test. Whatever it answers is what it now stands by.
 	var card: int = GameBoard.add_card(g, {"kind": "sighting", "source": good.id, "subject": [t.id], "block": t.home_block, "day": 1, "phase": C.NIGHT, "text": "Seen out."})
 	var ded: int = GameBoard.file_deduction(g, {"type": "suspicious", "a": t.id}, [card])
@@ -152,3 +155,65 @@ func _run(g) -> void:
 	Evil.note_told_town(w, m.id, e)
 	_check(Evil.told_town_against(w, m, t.id), "told the town: it has a reason to name")
 	_check(Evil.cite(w, m, Evil.OWN_READING_REASON) == "", "the careless slip still comes (steered)")
+
+## It settles its vote before it speaks, and doesn't announce one it wouldn't cast (Michael, Dec 27; playtest 70821,
+## case #91: its good self's "voting to hang anyway", on a teammate it then voted to spare).
+func _intends(g, m, t) -> void:
+	var w = g.w
+	var demon_id: String = w.demon_id
+	w.meeting["evil_side"] = {}
+	w.meeting["evil_vote"] = {}
+	var about := func(id: String) -> Dictionary: return {"type": "evil", "a": id}
+	# Its good self would hang both the Demon and a good soul, on beliefs placed directly.
+	m.shadow.suspicion[demon_id] = 0.95
+	m.shadow.npc_trust[demon_id] = 0.05
+	m.shadow.suspicion[t.id] = 0.95
+	var before: String = JSON.stringify([w.rng.state, w.meeting, w.evil_plan, w.dlog.entries.size()])
+	_check(bool(MindVote.dry_vote(w, m.shadow, demon_id).yes) and WorkshopPresentation._vote_beside_answer(g, m.shadow, about.call(demon_id), [], "reject", true) == "", "its good self would hang the Demon and evil wouldn't: it doesn't say it will")
+	_check(bool(MindVote.dry_vote(w, m.shadow, t.id).yes) and WorkshopPresentation._vote_beside_answer(g, m.shadow, about.call(t.id), [], "reject", true) == "would_hang", "of a good soul it means to hang too, it says so")
+	# The scapegoat, whom its good self would spare: when evil means to hang them, it doesn't say it won't.
+	m.shadow.suspicion[t.id] = 0.1
+	m.shadow.npc_trust[t.id] = 0.5
+	var goat = w.evil_plan["scapegoat"]
+	w.evil_plan["scapegoat"] = ""
+	var spares: String = WorkshopPresentation._vote_beside_answer(g, m.shadow, about.call(t.id), [], "accept", false)
+	_check(spares == "no_hang" and not MindVote.evil_means_to_hang(w, m, t.id, false), "with no wish to hang them, it says it wouldn't")
+	w.evil_plan["scapegoat"] = goat
+	_check(JSON.stringify([w.rng.state, w.meeting, w.evil_plan, w.dlog.entries.size()]) == before, "working it out leaves no trace")
+
+## A fellow Minion: it would vote with its good self to keep cover while its vote doesn't settle anything, but not to
+## be the one that hangs them, so it doesn't announce a yes (playtest 70821: Lian on Nisha).
+func _teammate() -> void:
+	var minions := func(w) -> Array: return w.living().filter(func(m): return m.is_evil() and not C.is_demon(m.role) and m.role not in ["scion", "revenant", "martyr"] and m.shadow != null)
+	var found: Dictionary = FixtureSeeds.search(2, func(g): return {"ok": true} if minions.call(g.w).size() >= 2 else {}, 10)
+	_check(not found.is_empty(), "a 10-NPC deal reaches its day-2 meeting with two living Minions")
+	if found.is_empty():
+		return
+	var g = found["g"]
+	var w = g.w
+	var m = minions.call(w)[0]
+	var mate = minions.call(w)[1]
+	w.meeting["evil_side"] = {}
+	w.meeting["evil_vote"] = {}
+	w.meeting["block"] = ""
+	w.meeting["block_count"] = 0
+	m.shadow.suspicion[mate.id] = 0.95
+	m.shadow.npc_trust[mate.id] = 0.05
+	# Nobody suspects it: what the town has said of it is left out, as whether it risks its cover is weighed against that.
+	w.public_log = w.public_log.filter(func(e): return m.id not in e["subjects"])
+	for k in m.intel.keys():
+		if m.intel[k]["kind"] == "player_suspects":
+			m.intel.erase(k)
+	m.pressure = 0.0
+	w.meeting["nominated"] = []
+	var case := {"type": "evil", "a": mate.id}
+	_check(bool(MindVote.dry_vote(w, m.shadow, mate.id).yes), "its good self would hang its teammate")
+	_check(MindVote.vote(w, m, mate.id, "player", true, "", 0), "with little riding on its vote, it votes yes to keep cover")
+	_check(WorkshopPresentation._vote_beside_answer(g, m.shadow, case, [], "reject", true) == "", "but it wouldn't be the one to hang them, so it doesn't say it will")
+	for _i in range(3):
+		w.public_log.append({"kind": "accusation", "by": "player", "day": w.day, "subjects": [m.id]})
+	w.meeting["nominated"] = [m.id]
+	_check(WorkshopPresentation._vote_beside_answer(g, m.shadow, case, [], "reject", true) == "would_hang", "badly suspected itself, it would even be the one to hang them, and says so")
+	w.meeting["nominated"] = []
+	Evil.note_said(w, m, mate.id, Reply._spoken_side(case, {"stance": "reject", "voiced_text": "Doesn't hold.", "voiced_vote": ""}))
+	_check(not MindVote.vote(w, m, mate.id, "player", true, "", 0), "having only turned the case down, it votes no")
