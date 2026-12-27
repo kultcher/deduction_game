@@ -131,6 +131,10 @@ static func judge(g, value: Dictionary, profile: Dictionary = {}) -> Dictionary:
 				ledger.erase(eid)
 		for snap in earlier.values():
 			snap.selected = snap.selected.filter(func(id): return not str(id) in gone)
+			for argument in snap.get("arguments", []):
+				if argument.get("workshop_case", {}).has("trace_assessments"):
+					argument.workshop_case = argument.workshop_case.duplicate(true)
+					preload("res://workshop/trace_solver.gd").drop_traces(argument.workshop_case, gone)
 	var before_ledger: Dictionary = ledger
 	var before_cases: Dictionary = earlier
 	if str(p.get("baseline", "marginal")) == "without_cards":

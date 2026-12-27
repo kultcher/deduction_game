@@ -22,4 +22,4 @@ the strongest against it.
 
 **Time:** 12 cards took 2.6 s here, and 9 took 3.5 s at worst. It comes in steps, most of them about 0.2 s and none over 0.7 s, so the grade can show first.
 
-**Checked:** `test_case_pulls` (13 checks, 13 s, so close to the limit that it's on neither CI list; main and the nightly run it). It only reads the game, and nothing calls it yet. Golden not run.
+**Checked:** `test_case_pulls` (15 checks, about 14 s, so close to the limit that it's on neither CI list; main and the nightly run it). It only reads the game, and nothing calls it yet. Golden not run.

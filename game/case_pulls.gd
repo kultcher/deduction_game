@@ -12,6 +12,7 @@
 extends RefCounted
 const Live = preload("res://game/workshop_canvas.gd")
 const CaseEval = preload("res://workshop/case_eval.gd")
+const TraceSolver = preload("res://workshop/trace_solver.gd")
 
 ## Proposed, for Michael to settle: two cards need each other when each pulls about as hard as the other, and taking out both costs no more than taking out one: "about",
 ## and "no more", to within this many times.
@@ -113,15 +114,6 @@ static func _without(value: Dictionary, drop: Array) -> Dictionary:
 			c.circumstantial = c.circumstantial.filter(func(hub): return not hub.cards.is_empty())
 			if c.circumstantial.is_empty():
 				c.erase("circumstantial")
-		if c.has("trace_assessments"):
-			# A search worked out with a trace that's gone is left out; the judge reads that scene's other traces for themselves.
-			for ta in c.trace_assessments:
-				var kept: Array = ta.scenes.filter(func(sc): return not ["selected_trace_id", "sibling_trace_id", "third_trace_id"].any(func(k): return str(sc.get(k, "")) in drop))
-				if kept.size() < ta.scenes.size():
-					ta.scenes = kept
-					ta.digest = "%s without %s" % [ta.digest, ",".join(PackedStringArray(drop))]
-			c.trace_assessments = c.trace_assessments.filter(func(ta): return not ta.scenes.is_empty())
-			if c.trace_assessments.is_empty():
-				c.erase("trace_assessments")
+		TraceSolver.drop_traces(c, drop)
 		c["disputes"] = c.get("disputes", []).filter(func(d): return not d.get("reports", []).any(func(id): return id in drop))
 	return out

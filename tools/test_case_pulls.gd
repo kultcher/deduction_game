@@ -5,6 +5,7 @@ extends SceneTree
 const Frozen = preload("res://tools/fixtures/frozen_town.gd")
 const CasePulls = preload("res://game/case_pulls.gd")
 const Live = preload("res://game/workshop_canvas.gd")
+const CanvasModel = preload("res://workshop/canvas_model.gd")
 const CaseEval = preload("res://workshop/case_eval.gd")
 const Evidence = preload("res://workshop/live_evidence.gd")
 
@@ -67,6 +68,25 @@ func _run() -> void:
 	both.pull = {_id(g, 60): -1.08, _id(g, 21): -0.91}
 	CasePulls._side(both, -1.0)
 	check(of.call(both.result.against) == [21, 60], "two cards that need each other are named together")
+
+	# Two traces from one murder, in a case put to the town and then edited: the second counts for as much as it does in one nobody's heard.
+	# The case is made here, and "put" by hand.
+	var model = CanvasModel.new(Live.view(g))
+	var accused: String = model.add_premise("kiran", "evil", Vector2.ZERO)
+	model.connect_cards(model.add_trace_chain({1: _id(g, 50)}), accused)
+	for nid in model.nodes.keys():
+		if model.nodes[nid].kind == "evidence" and model.nodes[nid].card in [_id(g, 51), _id(g, 29)]:
+			model.connect_cards(nid, accused)
+	var traced: Dictionary = model.compile(accused)
+	var second = func() -> float: return CasePulls._strength({"g": g, "value": traced, "filed": []}, []) - CasePulls._strength({"g": g, "value": traced, "filed": []}, [_id(g, 51)])
+	var unheard: float = second.call()
+	var put: int = Live.file(g, CasePulls._without(traced, [_id(g, 29)]))
+	g.public_presentations[put] = 3
+	var stored: Dictionary = g.board[put - 1].workshop_case.duplicate(true)
+	var heard: float = second.call()
+	print("  the second trace: %.3f unheard, %.3f heard" % [unheard, heard])
+	check(absf(unheard) > 0.05 and absf(heard) > 0.05, "a second trace still counts once the town has heard the case")
+	check(g.board[put - 1].workshop_case == stored, "and the case as put is left alone")
 
 	# Injected: what else speaks of a card taken out goes with it.
 	var hubs := {"cards": ["a", "b"], "circumstantial": [{"id": "h", "cards": ["a", "b"]}, {"id": "k", "cards": ["a"]}],
