@@ -1570,6 +1570,9 @@ log, never in `w.npcs`. Plan and history: `docs/archive/shadow_self_plan.md`.
     the Scion 1.45 above a replaceable Demon 1.1) × their danger or how pivotal the vote
     is, or the worth of pushing a good nominee (more for the scapegoat). In a landslide
     against a teammate, non-pivotal "no" votes carry little stake, so evil keeps cover.
+    Answering a case, it settles its own vote first, as if that vote were the deciding
+    one, and says nothing of how it will vote where its good self would vote the other way
+    (Michael, Dec 27).
   - **Exposure:** public talk about them, known player suspicion, pressure, being on the
     block.
   - **Caution:** the demon 0.8 falling 0.03 a day (floor 0.45); minions 0.7 falling 0.08 a
