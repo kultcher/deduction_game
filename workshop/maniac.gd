@@ -154,6 +154,10 @@ static func doubted(view: Dictionary, card: Dictionary) -> bool:
 static func signature(view: Dictionary, cards: Array) -> Array:
 	return (bells(cards) + readings(cards)).map(func(c): return [c.get("id", ""), c.get("source", ""), c.get("night", -1), c.get("data", {}), c.get("broken_chance", 0.0), c.get("report_error", 0.0), c.get("passed_by", []), c.get("reported_at", {}), c.get("relay_source", ""), c.get("relay_observed_at", {}), c.get("omen_claimants", [])]) if possible(view) else []
 
+## What of `cards` changes the Maniac walk variants (bell nights only; bells and readings are attached after caching).
+static func walk_signature(view: Dictionary, cards: Array) -> Array:
+	return bells(cards).map(func(c): return int(c.data.get("night", c.get("night", -1)))) if possible(view) else []
+
 ## The Demon events with the killer at home on some nights (bits), as LiveActivityKernel.BuildProfilePaths reads them.
 static func home_events(events: PackedInt32Array, nights: int) -> PackedInt32Array:
 	var out := PackedInt32Array([-5, nights])

@@ -225,9 +225,8 @@ func _init() -> void:
 	Sfx.mark(start_btn, "commit")   # deals the case (sfx catalog §2)
 	start_btn.custom_minimum_size.x = 120
 	start_btn.pressed.connect(func():
-		hide()
-		save_last()
-		start_requested.emit(town(), chosen.duplicate_script(), case_seed))
+		if not (before_start.is_valid() and before_start.call(_start)):
+			_start())
 	foot.add_child(start_btn)
 
 	editor = CaseScriptEditor.new()
@@ -345,6 +344,15 @@ func open(can_cancel: bool, debug_on: bool = false, from_title: bool = false) ->
 	show()
 	open_select()
 	_refresh()
+
+
+## Asked as Start is pressed, with what starting does. True: it has something to say first, and will call that itself (ui/first_case.gd).
+var before_start: Callable
+
+func _start() -> void:
+	hide()
+	save_last()
+	start_requested.emit(town(), chosen.duplicate_script(), case_seed)
 
 
 ## Whether there's anything behind this screen to go back to.
@@ -610,7 +618,7 @@ func _label(t: String, size: int, col: Color) -> Label:
 
 ## Tooltips (approved, Michael, Dec 7).
 const CUSTOM_TIP = "Choose the roles yourself."
-## DRAFTS for Michael (Dec 26); the first is his own, tidied.
+## Approved by Michael, Dec 26; the first is his own, tidied.
 const EXPERIMENTAL_TIP = "Experimental roles work, but they haven't been thoroughly tested or optimized. With them in play, the town may take longer to think, and there may be some situations it has trouble judging properly."
 const EXPERIMENTAL_NONE_TIP = "There are no experimental burdens yet."
 const DEMON_COUNT_TIP = "How many kinds of Demon may be on the script. Not ready yet."

@@ -54,6 +54,7 @@ var seed_box: SpinBox
 var tutorial_skip_button: Button
 var size_opt: OptionButton       # hidden: the New Case screen sets it (tests still drive it)
 var new_case_screen
+var first_case               # what a new player is told once (ui/first_case.gd)
 ## The script for the next case (sim/script_def.gd); null deals the Default script.
 var current_script = null
 var side: VBoxContainer
@@ -348,6 +349,8 @@ func _new_case() -> void:
 	_side_after_count = false   # a sidebar refresh waiting on the last case's count doesn't carry over
 	daily_guess_open = false
 	daily_guess_off_for = null
+	if first_case != null:
+		first_case.clear()
 	reveal_seen_for = null
 	_est_deliberation_sec = {}
 	_deferred_meeting_events = []
@@ -569,10 +572,12 @@ func open_daily_guess(then: Callable) -> void:
 	input.release_focus()
 	DailyGuess.open(self, func(confirmed):
 		daily_guess_open = false
+		first_case.guess_closed()
 		_refresh_all()
 		if then.is_valid():
 			then.call(confirmed),
 		func(): daily_guess_off_for = g)
+	first_case.guess_opened()
 
 ## The grim reveal, once the case is over. Its verdict is the last guesses the player locked in
 ## a daily window (Michael, Nov 21): there's no end-of-game seal, which would give away the
@@ -587,6 +592,8 @@ func open_reveal() -> void:
 	reveal_seen_for = g
 	var reveal := RevealOverlay.open(self, g, DailyGuess.verdict(g), Callable(), reduced_motion)
 	reveal.weighed.connect(_archive_case.bind(true))
+	if tutorial != null:
+		tutorial.sync_visibility()   # its last note waits until the reveal is closed
 	# The reveal compares votes on another thread, with the solver the case board uses too. Behind
 	# it, the board's timers pause (the Workshop re-judges a case 0.45 s after a refresh) and the
 	# screen's refreshes wait (Bailiff on #1240, Dec 22).
@@ -597,6 +604,8 @@ func open_reveal() -> void:
 		if _archived.get("g") == g and _archived.case.facts.influence.unfinished:
 			_archive_case(true)
 		case_view.process_mode = Node.PROCESS_MODE_INHERIT
+		if tutorial != null:
+			tutorial.sync_visibility.call_deferred()
 		if _refresh_after_reveal:
 			_refresh_after_reveal = false
 			_refresh_all.call_deferred(), CONNECT_ONE_SHOT)
@@ -731,6 +740,9 @@ func start_tutorial(steps: Array = []) -> void:
 		_case_override = {}
 		GameSettings.set_tutorial_seen(true))
 	tutorial.skipped.connect(_on_tutorial_skipped)
+	tutorial.step_started.connect(func(step):
+		if str(step.get("id", "")) == "d3":
+			first_case.met_poisoner())
 	add_child(tutorial)
 	tutorial.start(self)
 	refresh_actions()
@@ -1263,6 +1275,8 @@ var _loc_pick: String = ""   # a building picked on the zoomed block before comm
 
 func _refresh_all() -> void:
 	_archive_case()
+	if first_case != null:
+		first_case.check.call_deferred()   # once the screen has settled
 	if _held_for_reveal():
 		return
 	if conversation_finished or _phase_held:

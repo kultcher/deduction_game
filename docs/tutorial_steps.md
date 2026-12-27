@@ -20,7 +20,7 @@ Every field is optional. A step with none just passes.
 | Field | What it does | Example |
 |---|---|---|
 | `id` | A name, so `goto()` and the debug step list can jump here. | `"d1_morning"` |
-| `coach` | Text in the movable, scrollable narrator panel (◀ / ▶ / ▶▶ for earlier notes). Skip tutorial sits in the top bar beside More ▾. Absent: the step id's line in `tutorial_text.gd`. | `"Talk to Agnes or Hollis."` |
+| `coach` | Text in the movable, scrollable narrator panel (◀ / ▶ / ▶▶ for earlier notes). Skip tutorial sits in the top bar beside More ▾. Absent: the step id's line in `tutorial_text.gd`. A step with neither keeps the last note up. | `"Talk to Agnes or Hollis."` |
 | `spotlight` | Draws a softly animated yellow-orange highlight box round one area (below). | `"map"` |
 | `highlight` | Outlines the action buttons whose labels start with these words. | `["Wait"]` |
 | `allow` | Only these commands may run (by how they start); others are refused, with `reason`. | `["go", "talk agnes"]` |
@@ -29,8 +29,10 @@ Every field is optional. A step with none just passes.
 | `unlock_commands` | Re-enables matching `OFF_COMMANDS` prefixes for this step. | `["search"]` |
 | `unlock_buttons` | Re-enables matching `OFF_BUTTONS` prefixes for this step. | `["Search here"]` |
 | `board_gate` | Locks down Case Board / Workshop controls for a guided board step (`"read"`, `"add_hollis_n1"`, `"open_drawer"`, `"workshop_premise"`, `"workshop_link"`, `"workshop_badge"`, `"workshop_file"`, `"tab_statements"`). | `"workshop_premise"` |
-| `panel_pos` | `"bottom"` places the un-dragged narrator panel at the bottom edge (the panel also drops to the bottom automatically if it would overlap a spotlight). | `"bottom"` |
-| `dismiss` | Shows a button (`"End tutorial"` or `dismiss_label`) that clears the panel without ending the tutorial or its checkpoint. | `true` |
+| `panel_pos` | `"bottom"` On the Case Board, places the un-dragged narrator panel at the bottom edge (it also drops there if it would overlap a spotlight). In town the panel sits at the bottom right of the map, beside the profile, and slides only to clear a spotlight or the buttons (Michael, Dec 26). | `"bottom"` |
+| `dismiss` | Shows a button (`"End tutorial"` or `dismiss_label`) that hides the panel without ending the tutorial or its checkpoint. Its title bar stays, with a button to bring it back. | `true` |
+| `after_speech` | The note waits until whoever is talking has finished; the last note stays up until then. | `true` |
+| hints | Not a field: a step with an entry in `HINTS` (`tutorial_text.gd`) offers those on buttons once its note is read. Day 3 has three. | |
 | `buttons` | Only action buttons starting with these labels stay enabled; others grey out, with `reason` as the tooltip. | `["Wait", "Talk to Agnes"]` |
 | `grey` | Action buttons starting with these labels grey out; the rest stay as they are. | `["Check the Town Hall"]` |
 | `popup_buttons` | Only picker submenu buttons starting with these labels stay enabled; others grey out with `reason`. | `["about their gift"]` |
