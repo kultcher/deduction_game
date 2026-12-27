@@ -36,7 +36,7 @@ const CONTENTS = [
 	]},
 	{"page": "guide:investigation", "thumb": "res://assets/art/trace_icons/large/bakery_chapel.png", "children": [
 		"guide:case_board", "guide:case_workshop", "guide:premises", "guide:filing_presenting",
-		"guide:good_case", "guide:traces", "guide:trace_solver", "guide:guessing_the_demon",
+		"guide:build_a_case", "guide:traces", "guide:trace_solver", "guide:guessing_the_demon",
 	]},
 	{"page": "guide:people", "thumb": "res://assets/ui/roles/rumormonger.png", "children": [
 		"guide:the_cast",
@@ -167,9 +167,9 @@ const GUIDES = [
 	{"id": "filing_presenting", "title": "Filing and Presenting a Case",
 		"blurb": "Putting a finished case to the town or to one person.",
 		"aliases": ["file", "present", "presenting"]},
-	{"id": "good_case", "title": "What Makes a Good Case",
-		"blurb": "A few rules of thumb for arguments that land.",
-		"aliases": ["good case", "tips"]},
+	{"id": "build_a_case", "title": "How to Build a Case",
+		"blurb": "Four steps, and five real cases to learn from.",
+		"aliases": ["good case", "tips", "examples", "worked cases"]},
 	{"id": "traces", "title": "Traces",
 		"blurb": "What killers leave at a murder scene, and what it points to.",
 		"aliases": ["crime scene", "scene", "murder scene", "token", "scent"]},
