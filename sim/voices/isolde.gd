@@ -57,6 +57,7 @@ const LINES = {
 	"vote_yes_close": "Aye, though it was so close for me.",   # Michael, Dec 18
 	"call_on_share": "Since you ask—there's something I haven't found the courage to say:",
 	"call_on_nothing": "I've said all I can bring myself to say. Please, let that be enough.",
+	"call_on_nothing_unclaimed": "There's nothing I can bring myself to share. Please, don't press me.",
 	"withheld_defer_friend": "There's more, but it touches someone dear to me, and I couldn't bear to be wrong. Let me be sure first.",
 	"withheld_defer_burden": "Please—it isn't mine alone to tell.",
 	"withheld_defer_distrust": "I will share it, {asker}, truly, but when I'm ready, not like this.",
