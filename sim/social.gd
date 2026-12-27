@@ -68,6 +68,8 @@ static func converse(w, a, b, when: String) -> void:
 	for p in [[a, b], [b, a]]:
 		SocialSeed.maybe_seed(w, p[0], p[1])
 		SocialSeed.maybe_pass_seed(w, p[0], p[1])
+		if str(p[0].role) == "coroner":
+			C.role_def("coroner").maybe_confide(w, p[0], p[1])
 	# Each side can pass on several things; every further item needs more trust, and each
 	# pick keeps the idle-chat chance, so a conversation can trail off (Nov 5).
 	for p in [[a, b], [b, a]]:
@@ -305,7 +307,7 @@ static func _pick_item(w, s, l):
 	if not s.is_evil():
 		var dead_keys := {}
 		for h in s.hearsay:
-			if h.get("public", false) or h.get("anon", false) or str(h.get("kind", "")) != "reading" or Gifts.withdrawn(h.get("entry", {})) or not w.by_id.has(str(h.get("from", ""))):
+			if h.get("public", false) or h.get("anon", false) or str(h.get("kind", "")) != "reading" or Gifts.withdrawn(h.get("entry", {})) or not Gifts.may_pass_on(w, h.get("entry")) or not w.by_id.has(str(h.get("from", ""))):
 				continue
 			var src = w.by_id[str(h["from"])]
 			if src.alive or src.id == l.id or dead_keys.has(h["key"]):
@@ -332,7 +334,7 @@ static func _pick_item(w, s, l):
 					{"kind": "reading", "entry": ie, "about": "", "from": dsrc.id, "key": ikey, "relay": true, "late": true, "lie": true,
 						"via": dsrc.id, "day_heard": int(inv.get("drawn", w.day)), "public": false}])
 	for h in s.hearsay.slice(-4):
-		if h.get("public", false) or h["from"] == l.id or Gifts.withdrawn(h.get("entry", {})) or h.get("about", "") in [s.id, l.id] or h["kind"] in ["secret", "day_sighting", "meeting", "unease", "role_hint", "role_claim"]:
+		if h.get("public", false) or h["from"] == l.id or Gifts.withdrawn(h.get("entry", {})) or not Gifts.may_pass_on(w, h.get("entry")) or h.get("about", "") in [s.id, l.id] or h["kind"] in ["secret", "day_sighting", "meeting", "unease", "role_hint", "role_claim"]:
 			continue
 		if str(h.get("kind", "")) == "player_word" and str(h.get("via", "")) == l.id:
 			continue
@@ -854,7 +856,7 @@ static func caught_lying_about_other(w, l, teller_id: String, subject_id: String
 ## It can't tell a lie from a mistake (a poisoned reader, say), so it reacts to the falsehood
 ## itself. Once per teller and claim. Returns whether it reacted.
 const EVIL_ASSERTING_SHAPES = ["PING", "GROUP_COUNT", "ROLE_AT_SITE", "ROLE_IN_GROUP"]
-const EVIL_ASSERTING_GIFTS = ["martyr", "executor"]
+const EVIL_ASSERTING_GIFTS = ["martyr", "coroner"]
 
 static func _asserts_evil(e: Dictionary) -> bool:
 	var role: String = str(e.get("role", ""))

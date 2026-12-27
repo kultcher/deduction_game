@@ -26,7 +26,7 @@ const CLEARING_TYPES = ["good", "notdemon", "marked", "truthful", "misled"]
 ## Premises the "seen elsewhere / the traces" movement notes can speak to: whether someone is
 ## on the killer's side. Role, secret, Marked and misled premises don't.
 const MOVEMENT_NOTE_TYPES = ["evil", "demon", "suspicious", "good", "notdemon"]
-const MARKED_PING_ROLES = ["seer", "diviner", "dowser", "clerk", "gravedigger", "hearthwitch", "surveyor", "augur", "magistrate", "executor", "registrar"]
+const MARKED_PING_ROLES = ["seer", "diviner", "dowser", "clerk", "gravedigger", "hearthwitch", "surveyor", "augur", "magistrate", "coroner", "registrar"]
 
 const FALSE_SELF_EXPRESSIONS = {
 	"bart": "harsh", "constance": "harsh", "dorian": "concerned", "edda": "harsh",
@@ -682,8 +682,9 @@ static func render_evil_override(w, n, conclusion: Dictionary, stance: String, a
 	if already:
 		key = "present_already"
 	elif stance == "accept":
-		# Agreeing with the same case again, a good soul says there's nothing new in it, and so does this one.
-		key = "present_nothing_new" if accepted_before else "present_accept_open"
+		# Agreeing with the same case again, it says what good souls mostly do: that it already thought so of an
+		# accusation, and that there's nothing new in a case that clears someone (stand-in review of #1542).
+		key = "present_accept_open" if not accepted_before else ("present_nothing_new" if ctype in CLEARING_TYPES else "present_already")
 	elif stance == "partial":
 		key = _partial_key(ctype, [], null)
 	else:

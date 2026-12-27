@@ -7,6 +7,7 @@ const Live = preload("res://game/workshop_canvas.gd")
 const CanvasTabs = preload("res://workshop/canvas_tabs.gd")
 const GamePresentation = preload("res://game/game_presentation.gd")
 const Presentations = preload("res://sim/dialogue_presentations.gd")
+const Reply = preload("res://sim/presentation_reply.gd")
 const Voices = preload("res://sim/dialogue_voices.gd")
 
 var checks := 0
@@ -25,6 +26,7 @@ func _init() -> void:
 func _run() -> void:
 	g = Frozen.thaw(Frozen.load_file("res://tests/fixtures/playtest_84166_day4.town")).g
 	_ways()
+	g = Frozen.thaw(Frozen.load_file("res://tests/fixtures/playtest_84166_day4.town")).g   # `_ways` set suspicions by hand
 	_put_again()
 	_evil()
 	print("Unmoved replies: %d checks, %d failures" % [checks, fails])
@@ -98,7 +100,15 @@ func _evil() -> void:
 			if n.shadow != null:
 				n.shadow.trust -= 0.02
 	check(a.is_evil() and said.all(func(x): return x[0] == "accept"), "evil Agnes agrees both times")
-	check(str(Voices.VOICES.agnes.present_nothing_new) in said[1][1] and not (str(Voices.VOICES.agnes.present_nothing_new) in said[0][1]), "and says there's nothing new in it the second time: %s" % [said])
+	var already: String = str(Voices.VOICES.agnes.present_already).replace("{target}", "Edda")
+	check(already in said[1][1] and not (already in said[0][1]), "and had already thought so the second time, as good souls mostly say: %s" % [said])
+	# The case changed since: a challenge added makes it another case (stand-in review of #1542).
+	var one: Dictionary = town.board[number - 1].workshop_case
+	var other: Dictionary = one.duplicate(true)
+	other.version += 3
+	check(Reply._shape(one) == Reply._shape(other), "an edit taken back leaves it the same case")
+	other.reading_challenges[one.cards[0]] = {"mode": "lying", "supports": []}
+	check(Reply._shape(one) != Reply._shape(other), "a challenge added since doesn't")
 
 ## A case that `who` is evil on the first `count` cards `pick` keeps. Its board number.
 func _case(town, who: String, pick: Callable, count: int) -> int:

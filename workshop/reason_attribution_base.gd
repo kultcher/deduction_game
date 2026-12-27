@@ -2,6 +2,7 @@
 ## math (fits, the curse, per-person probabilities, strength from a shift) and the trust and
 ## mention helpers (split from `workshop/reason_attribution.gd`; part of its inheritance chain).
 extends RefCounted
+const CoronerList = preload("res://workshop/coroner_list.gd")
 const WatchReports = preload("res://workshop/watch_reports.gd")
 
 const Tuning = preload("res://sim/tuning.gd")

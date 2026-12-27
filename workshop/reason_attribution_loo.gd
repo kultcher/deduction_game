@@ -234,8 +234,9 @@ static func _needs_fits_recheck(ctx: Dictionary, cand: Dictionary) -> bool:
 	var l_role: String = str(cand.get("role", ""))
 	return (
 		str(cand.get("kind", "")) == "claim"
-		or l_role in ["gainsayer", "gravedigger", "archivist", "clerk", "seer", "martyr", "veteran", "chronicler", "augur", "magistrate", "surveyor", "executor", "registrar"]
+		or l_role in ["gainsayer", "gravedigger", "archivist", "clerk", "seer", "martyr", "veteran", "chronicler", "augur", "magistrate", "surveyor", "coroner", "registrar"]
 		or ctx.attended.any(func(o): return not o.get("quoted", false) and str(o.get("id", "")) != l_cid and str(o.get("role", "")) == l_role)
+		or (l_role in CoronerList.NAMES and ctx.attended.any(func(o): return not o.get("quoted", false) and CoronerList.told(o)))
 	)
 
 ## The card sets the belief model weighed together in this refresh (Jury's `cx`): each item

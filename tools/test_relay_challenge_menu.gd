@@ -89,13 +89,13 @@ func _shared_ledger_sides() -> void:
 	check(not Ledger.challenges_conflict(plain_lie, plain_lie.duplicate(true)), "plain challenges merge as before")
 	check(Ledger.challenges_conflict(plain_lie, {"mode": "misled", "supports": []}), "two modes still conflict, as before")
 
-## Codex, #195: a relayed morning reading (an Executor's) has night -1. A challenge on the dead
+## Codex, #195: a relayed morning reading (a Coroner's) has night -1. A challenge on the dead
 ## person's side must still name the day it was read, or source doubt never reaches the reader.
 func _morning_relay_night() -> void:
 	var Solver = preload("res://workshop/solver.gd")
 	var Ghost = preload("res://workshop/ghost_juror.gd")
 	var view: Dictionary = _view()
-	var card: Dictionary = {"id": "mrelay", "fact_id": "mrelay", "kind": "report", "source": "a", "role": "executor", "night": -1,
+	var card: Dictionary = {"id": "mrelay", "fact_id": "mrelay", "kind": "report", "source": "a", "role": "coroner", "night": -1,
 		"data": {"target": "e", "role": "clerk"}, "observed_at": {"day": 2, "phase": "morning"},
 		"relay_source": "b", "relay_observed_at": {"day": 2, "phase": "night"}, "relay_role": "medium", "text": "mrelay"}
 	view.cards = [card]

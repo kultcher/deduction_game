@@ -45,9 +45,9 @@ func _init() -> void:
 		var n: int = C.HINT_PACKAGES[p].roles.filter(func(r): return ScriptDef.status_of(r) == "ready").size()
 		check(n >= 2 and n <= 5 and C.HINT_PACKAGES[p].roles.size() >= 3, "%s holds 3 or more gifts, 2 to 5 of them ready (%d)" % [p, n])
 	# The fullest family on the script wins. Gravedigger: the dead, justice, true callings.
-	var w = _world(["gravedigger", "medium", "executor", "martyr", "magistrate", "monitor"])
+	var w = _world(["gravedigger", "medium", "coroner", "martyr", "magistrate", "monitor"])
 	check(C.hint_package(w, "gravedigger") == "the_dead", "a gift hints from its family with the most gifts on the script (%s)" % C.hint_package(w, "gravedigger"))
-	w = _world(["gravedigger", "magistrate", "executor", "martyr", "monitor"])
+	w = _world(["gravedigger", "magistrate", "coroner", "martyr", "monitor"])
 	check(C.hint_package(w, "gravedigger") == "justice", "change the script and the pick follows (%s)" % C.hint_package(w, "gravedigger"))
 	# Ties are broken by the seed, the same way every time.
 	var tied: Array = ["registrar", "archivist", "monitor", "seer"]

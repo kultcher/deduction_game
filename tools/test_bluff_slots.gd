@@ -47,7 +47,7 @@ func _counting() -> void:
 	_check(Deal.bluff_slots_filled(["lamplighter", "warden", "martyr"], Deal.BLUFF_SLOTS_REQUIRED, ["nightwatch"]) == 2, "but can still be the one that keeps learning")
 	_check(Deal.bluff_slots_filled(["registrar", "warden", "martyr"]) == 2, "a Registrar fills one of its two slots")
 	_check(Deal.bluff_slots_filled(["registrar", "warden", "seer"]) == 3, "or the first-night one, beside a Seer")
-	_check(Deal.bluff_slots_filled(["warden", "executor", "gravedigger"], Deal.BLUFF_SLOTS_REQUIRED) == 1, "an Executor or Gravedigger isn't ongoing info")
+	_check(Deal.bluff_slots_filled(["warden", "coroner", "gravedigger"], Deal.BLUFF_SLOTS_REQUIRED) == 1, "a Coroner or Gravedigger isn't ongoing info")
 	_check(Deal.bluff_slots_filled(["sexton", "seer", "clerk"], Deal.BLUFF_SLOTS_REQUIRED) == 1, "a Sexton isn't a night walker")
 
 func _scores() -> void:
