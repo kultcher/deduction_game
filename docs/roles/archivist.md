@@ -29,6 +29,7 @@ On the first night it learns one Minion role and two people: "One of Agnes and B
   from the script (Dec 4).
 - **The other person can be anyone,** the Demon included. The Demon should turn up only rarely, but never be ruled out, or an Archivist's pair would clear people of being
   the Demon.
+- **An Unrequited Archivist's pair never names their beloved** (Michael, Dec 27; playtest 76676), and in a town with one Minion that's never whom they love.
 - **The Storyteller chooses** the pair. Leaning evil, it generally names no evil person at all (Dec 6). If a night-walking Minion was dealt, at least one of the
   pair is a good person who walks.
 - **The Revenant is named a quarter as often** as other Minions (Dec 7), because people are afraid to hang whoever is named as it.

@@ -1178,22 +1178,35 @@ static func items(by_id: Dictionary, held: Array, people: Array, row_name: Strin
 			if about.any(func(p): return p in who):
 				got.append(x)
 		return got
-	# A Gainsayer's "there's no Changeling" and "nobody is Ill-Omened" are read beside whatever says there is: someone's
-	# word that they met their own face, or a claim to that burden. Read apart, neither ever told against the other, so
-	# blaming a Changeling cost its teller nothing (Michael, Dec 27; playtest 76676). The clash counts once, here.
+	# A reading that rules something out is read beside whatever says otherwise. Read apart, neither ever told against the other, so
+	# blaming a Changeling a Gainsayer had ruled out cost its teller nothing (Michael, Dec 27; playtest 76676). The clash counts once, here.
+	# - A Gainsayer's Minion: someone's word that they met it wearing their face, or another reading that finds that Minion.
+	# - Its burden: a claim to it, or a Rumormonger who places it.
+	# - A Registrar's answer on someone: the gift that person claims, which it may bear out or deny.
 	var denied := func(ids: Array) -> Array:
 		var got: Array = []
 		for id in ids:
 			var g: Dictionary = by_id[id]
-			if str(g.get("role", "")) != "gainsayer" or g.get("quoted", false):
+			var gift: String = str(g.get("role", ""))
+			if not gift in ["gainsayer", "registrar"] or g.kind != "report" or g.get("quoted", false):
 				continue
 			var d: Dictionary = g.get("data", {})
+			var minion: String = str(d.get("minion", "")) if gift == "gainsayer" else ""
+			var burden: String = str(d.get("secret", "")) if gift == "gainsayer" else ""
+			var about: String = str(d.get("target", "")) if gift == "registrar" and d.has("yes") else ""
 			for x in held:
 				var o: Dictionary = by_id[x]
-				if o.get("quoted", false) or x in got:
+				if o.get("quoted", false) or x in got or x in ids:
 					continue
-				if (o.kind == "own_face" and str(d.get("minion", "")) == "changeling") \
-						or (o.kind == "secret_claim" and str(d.get("secret", "")) != "" and str(o.get("data", {}).get("secret_kind", "")) == str(d.secret)):
+				var od: Dictionary = o.get("data", {}) if o.get("data") is Dictionary else {}
+				var clash: bool = false
+				match str(o.kind):
+					"own_face": clash = minion == "changeling"
+					"secret_claim": clash = burden != "" and str(od.get("secret_kind", "")) == burden
+					"claim": clash = about != "" and str(o.get("source", "")) == about
+					"report": clash = (minion != "" and (str(od.get("role", "")) == minion or (CoronerList.told(o) and minion in od.get("roles", [])))) \
+						or (burden != "" and str(o.get("role", "")) == "rumormonger" and str(od.get("secret", "")) == burden)
+				if clash:
 					got.append(x)
 		return got
 	var teller_keys: Array = tellings.keys()

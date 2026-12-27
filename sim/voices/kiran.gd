@@ -432,6 +432,7 @@ const LINES = {
 	"back_sighting_against": "{witness} said {target} was out on {night}. I'd bet that's true.",
 	"back_contradiction_against": "{target}'s story doesn't add up, and that's no secret by now.",
 	"back_reading_for": "My money's on {reader}'s reading, and it favors {target}.",
+	"back_pair_for": "My money's on {reader}'s reading, and it may favor {target}.",
 	"back_home_for": "{witness} said {target} stayed in on {night}. I'd bet that's true.",
 	"confront_deny": ["No. Whatever {reader} says about {night}, it isn't so."],
 	"confront_deny_plain": ["A charming reading, and quite wrong. I'm not evil."],   # Michael, Dec 12
