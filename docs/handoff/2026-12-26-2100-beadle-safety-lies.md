@@ -23,6 +23,9 @@ Step 2 of `docs/design/good_lies.md` (Michael, Dec 24 and 26), only with "Good t
 |---|---|---|
 | `SAFETY_LIE_INSTEAD` | 1.0 | how often someone about to name such a gift lies instead, times their confidence |
 
+**Where Michael approved it:** Seneschal relayed his answer to Beadle on Dec 26 (17:08 UTC): 1.0, "so a person's confidence is the chance they lie instead, a lie in about 1 game in 6", behind the
+switch and off by default. That rate was the first count's. The recount with #1486 in, below, is about 1 game in 5. Vicar is to record it in `docs/design/good_lies.md` once this is in.
+
 ## Small calls made on Michael's behalf
 
 - They name their real gift all the same when someone else claims it, four or fewer are left, or they hold a reading that points at someone or speaks for someone accused.
