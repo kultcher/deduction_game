@@ -338,7 +338,10 @@ static func _repeat_opinion(g, n, verb: String, rest: String, r: Dictionary) -> 
 	var who = g.find_npc(topic, true) if g.find_role(topic) == "" else null
 	if who == null or r.get("lines", []).is_empty():
 		return
-	var said: Array = r.lines.filter(func(l): return l is Dictionary).map(func(l): return str(l.get("statement", l.get("text", ""))))
+	var said: Array = []
+	for l in r.lines:
+		if l is Dictionary:
+			said.append_array(l.get("points", [str(l.get("statement", l.get("text", "")))]))
 	said.append_array(r.get("facts", []).map(func(f): return str(f.get("text", ""))))
 	said.append_array(r.get("narration", []))
 	if Dialogue.said_before(n.dialogue_memory, who.id, said):

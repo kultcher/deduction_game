@@ -13,6 +13,11 @@ one free repeat. When something more comes up (a haunt, a sighting, a trait, a r
 costs a question as before. The "Returning to the ballad of Odette, are we?" lead-in now plays on any repeat in the
 same conversation, not only straight after. Approved by Michael (Dec 27: "free repeat looks good").
 
+An answer is compared piece by piece (the opinion, its reason, a caveat), so leaving the reason out the second time is
+free and giving one for the first time costs (stand-in review of #1548). For someone mildly suspected, "something's
+off about them" and "seems all right to me" are drawn afresh on each asking, as they were before. If the answer flips,
+that's left as a changed opinion and costs a question.
+
 **3. A stale rumour (playtest 69657).** The tavern hinted at the kind of gift Greta had, two days after she'd claimed
 Seer before the town. A hint of a kind that fits what someone has claimed in public now counts as already heard, so
 fresh rumours come first. A hint of a different kind is still news. It can still be told when there's nothing else, as

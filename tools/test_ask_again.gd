@@ -6,6 +6,7 @@ extends SceneTree
 const C = preload("res://sim/content.gd")
 const Seeds = preload("res://tools/fixture_seeds.gd")
 const Dialogue = preload("res://sim/dialogue.gd")
+const GameConversation = preload("res://game/game_conversation.gd")
 const Voices = preload("res://sim/dialogue_voices.gd")
 
 var checks := 0
@@ -26,6 +27,7 @@ func _init() -> void:
 	check(not found.is_empty(), "a deal with a good soul out in town (setup only)")
 	if not found.is_empty():
 		_talk(found.g, found.n, found.t)
+		_reason(found.g, found.n, found.t)
 	print("Ask again: %d checks, %d failures" % [checks, fails])
 	quit(1 if fails else 0)
 
@@ -87,3 +89,19 @@ func _talk(g, n, t) -> void:
 			check(false, "asked again: %s (%d left, %d free)" % [_said(g, n), g.questions_left, g.free_repeats])
 		costs = costs or told
 	check(costs, "asked again until a haunt came up: that cost a question, and nothing else did")
+
+## Whether a speaker gives its reason is drawn afresh each time (Evil.cite): leaving it out the second time is nothing
+## new, but giving it for the first time then is (stand-in review of #1548).
+func _reason(g, n, t) -> void:
+	for first in [true, false]:
+		Dialogue.begin_conversation(n.dialogue_memory)
+		var free: Array = []
+		for gives in [first, not first]:
+			var points: Array = ["I have my doubts about %s." % t.name] + (["Jory's sight said one of them is the Demon"] if gives else [])
+			var r: Dictionary = {"lines": [{"speaker": n.id, "text": "", "statement": " ".join(PackedStringArray(points)), "points": points}], "facts": []}
+			GameConversation._repeat_opinion(g, n, "ask", "about " + t.name, r)
+			free.append(r.get("repeated", false))
+		check(free == [false, first], "a reason %s the second time %s" % ["left out" if first else "first given", "is free" if first else "costs a question"])
+	n.suspicion[t.id] = 0.9
+	var said: Dictionary = preload("res://sim/mind.gd").answer_opinion(g.w, n, t).lines[0]
+	check(said.points[0] in said.statement and said.points.size() >= 1, "and an opinion says which part is which (%s)" % [said.points])
