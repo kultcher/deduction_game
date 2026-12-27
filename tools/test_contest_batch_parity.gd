@@ -1,6 +1,6 @@
 ## Parity between LiveActivity._sighting_contests_cs_batch and the GDScript slow path
 ## (_sighting_contests_slow), covering the cases flagged by Lantern and Codex on PR #1338:
-##   1. An own_face claim, with and without a proven innocent (slow path matches itself).
+##   1. An own_face claim, with and without a proven innocent, and in a real deal (_real_deal).
 ##   2. A Night Watch who tells of their own face and is one of the contested tellers.
 ##   3. A known-dead Changeling (faces_end) with a proven innocent glimpsed:
 ##      - after_end = 0.0 (direct parity with _sighting_contests_slow)
@@ -13,6 +13,8 @@ extends SceneTree
 const Activity = preload("res://workshop/live_activity.gd")
 const Caches = preload("res://workshop/caches.gd")
 const SolverBackend = preload("res://workshop/solver_backend.gd")
+const Seeds = preload("res://tools/fixture_seeds.gd")
+const ScriptDef = preload("res://sim/script_def.gd")
 
 var checks: int = 0
 var fails: int = 0
@@ -411,6 +413,9 @@ func _init() -> void:
 	var d_of_soft: float = _max_diff(batch_of_soft, slow_of_soft)
 	check(d_of_soft <= TOL, "own_face before ends with after_end=0.4 matches slow (max diff %.12f)" % d_of_soft)
 
+	# 2h. A real deal with a face-stealer in it (Lantern's review of #1549).
+	_real_deal()
+
 	# 3a. Known-dead Changeling (faces_end = 2) with a proven innocent glimpsed (after_end = 0.0).
 	var v_3a: Dictionary = _view_innocent_a({"faces_end": 2})
 	check(Activity.face_innocents(v_3a).has("a"), "faces_end after_end=0.0: a is face_innocent")
@@ -632,6 +637,48 @@ func _init() -> void:
 
 	print("CONTEST_BATCH_PARITY checks=%d fails=%d" % [checks, fails])
 	quit(1 if fails > 0 else 0)
+
+
+## A real town with a Changeling dealt, at its second day's meeting: every good listener's own view and cards, and on
+## top of them one person's word that they met their own face on a night they were reported out. Real ones are too rare
+## to search for, so this one is set; anyone reported out may say it, truly or not (OwnFace).
+func _real_deal() -> void:
+	var changeling_town := func():
+		var s = ScriptDef.default_script()
+		s.minions = ["changeling", "poisoner", "revenant"]
+		s.forced = ["changeling"]
+		return s
+	# Setup only: someone living whom others reported out by night, in a listener's contested cards.
+	var f: Dictionary = Seeds.search(2, func(g):
+		if g.w.living_with_role("changeling") == null:
+			return {}
+		var found: Array = []
+		for l in g.w.living_good():
+			var pr: Dictionary = g._workshop_plans.get(l.id + ":good", {}).get("prepared", {})
+			if pr.is_empty():
+				continue
+			for c in pr.view.cards:
+				var who: String = str(c.get("subject", ""))
+				if str(c.get("kind", "")) == "sighting" and not c.get("admitted", false) and not c.get("quoted", false) and who != str(c.get("source", "")) \
+						and who != l.id and int(c.get("night", -1)) >= 1 and g.w.by_id.has(who) and g.w.by_id[who].alive:
+					found.append({"l": l.id, "who": who, "night": int(c.night), "block": str(c.block)})
+					break
+		return {"found": found} if not found.is_empty() else {}, 7, Seeds.SEEDS_FROM, 30, changeling_town)
+	check(not f.is_empty(), "a real deal with a Changeling and someone reported out")
+	if f.is_empty():
+		return
+	var tried: int = 0
+	for x in f.found:
+		var view: Dictionary = f.g._workshop_plans[x.l + ":good"].prepared.view.duplicate(true)
+		view["live_activity"] = true
+		view.cards.append(_card("of_real", "own_face", x.who, x.who, x.night, x.block, {"hearing_weight": 0.6}))
+		var cards: Array = view.cards.filter(func(c): return not c.get("context_only", false))
+		Caches.clear_all()
+		if _setup_contest(view, cards).by_person.is_empty():
+			continue
+		tried += 1
+		_check_contest_parity("real deal, %s hears %s tell of their own face" % [x.l, x.who], view, cards)
+	check(tried > 0, "a listener weighs a contested sighter there (%d)" % tried)
 
 
 func _view_scion(extra: Dictionary = {}) -> Dictionary:
