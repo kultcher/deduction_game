@@ -92,7 +92,7 @@ explainable in hindsight (pillars 2 and 3).
 
 - **Run:** a sequence of cases (roguelike). Meta-progression adds variety (new roles,
   demons, modifiers, player tools) and knowledge (bestiary), never raw certainty. **[open]**
-- **Case:** one town, chosen on the **New Case screen** (town population, then a script).
+- **Case:** one town, chosen in the **New Case** flow: a script's card, then its setup page (case number, town population, Storyteller).
   Two sizes. The 7-NPC town is the starting size and the introductory experience: the
   guided tutorial and early cases. The 10-NPC town is the core experience, where most games
   are played (Michael, Dec 16; refines Nov 16). New Case starts at 7 when no size is saved,
@@ -1903,10 +1903,17 @@ current balance results. **[watch]**
 
 ## The town screen and presentation
 
-- **New Case screen** (`ui/new_case_screen.gd`): choose town size, The Usual Sinners /
-  Dynamic / Custom / Load, and Friendly / Balanced / Spiteful Storyteller. The preset
-  preview offers Play; Dynamic also offers Reroll. New Case remembers the size, script
-  selection and Storyteller setting.
+- **New Case screen** (`ui/new_case_screen.gd`): opens on **Script Select**
+  (`ui/script_select.gd`), each script a large card on a dark ground that lifts toward the
+  player with coloured light behind it. The first, **Lesser Evils**, is the
+  one to play after the tutorial: always seven townsfolk, and tagged "Recommended" until the
+  player has won a case. Each card gives its town sizes and role counts, read from the script.
+  Picking one opens its setup page: case number, town
+  population, then the Friendly / Balanced / Spiteful Storyteller. Dynamic's page adds
+  Reroll, which kinds of experimental role it may draw, and a Demon count (greyed out for
+  now); Custom's adds the script editor and Load from File. "See the script" shows the
+  sheet, with Play. New Case remembers the size, script, Storyteller, experimental choices
+  and last custom script. (Michael, Dec 26)
 - **Diabologue** (`ui/wiki/field_manual.gd`): searchable in-game reference with sections,
   breadcrumbs and linked entries for the loop, evidence, gifts, Burdens and evil. Keep the
   relevant page aligned when a player-facing rule changes.

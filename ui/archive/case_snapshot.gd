@@ -17,7 +17,7 @@ const SCHEMA := 1
 
 ## {"facts": what the archive lists and counts, "reveal": what the grim reveal shows}.
 ## `verdict` is the daily windows' last locked guesses (DailyGuess.verdict); `kind` is the script's:
-## "default", "custom" or "dynamic".
+## "default", "starter", "custom" or "dynamic".
 static func build(g, verdict: Dictionary, kind: String) -> Dictionary:
 	var plan: Dictionary = RevealPlan.build(g, verdict)
 	var report: Dictionary = report_of(g)

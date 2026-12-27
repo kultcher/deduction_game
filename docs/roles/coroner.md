@@ -15,7 +15,7 @@ The rules every role shares are in [general_rules.md](general_rules.md).
 | **In game** | "Once per case, before a meeting, secretly chooses someone. The morning after they die, learns their alignment, and every role whose ability chose them." |
 | **Walks at night** | No |
 | **Code** | `sim/roles/coroner.gd` |
-| **On a script** | **Experimental** (Michael, Dec 26). Not on the default script. Dynamic scripts will include it only if the player allows experimental Townsfolk ([new_case_flow.md](../design/new_case_flow.md); not built yet) |
+| **On a script** | **Experimental** (Michael, Dec 26). Not on the default script. Dynamic scripts include it only if the player allows experimental Townsfolk ([new_case_flow.md](../design/new_case_flow.md)) |
 
 ---
 

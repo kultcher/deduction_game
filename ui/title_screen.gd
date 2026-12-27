@@ -17,6 +17,7 @@ signal tutorial_requested
 const UITheme = preload("res://ui/theme.gd")
 const GameSettings = preload("res://ui/game_settings.gd")
 const Soundtrack = preload("res://ui/soundtrack.gd")
+## Michael's round logo, its house shadows redrawn (Michael, Dec 26: "Use long shadows").
 const LOGO := "res://assets/ui/title_logo.webp"
 ## The background: warm near-black at the edges, a touch of ember light behind the logo.
 const BG_EDGE := Color(0.035, 0.02, 0.02)
@@ -114,7 +115,7 @@ func _init() -> void:
 	resized.connect(_fit)
 
 
-## The logo with mipmaps, so the felt grain doesn't shimmer when it's drawn below its 1536 px
+## The logo with mipmaps, so the felt grain doesn't shimmer when it's drawn below its own size
 ## (Limner, Nov 29). Built here because .import settings aren't kept in the repository.
 ## A soft radial glow: ember at the centre, upper-middle where the logo sits, fading to the edge.
 static func vignette() -> Texture2D:

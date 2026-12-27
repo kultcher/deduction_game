@@ -27,9 +27,9 @@ Requires Godot 4.7.2 .NET (the version the project and tests use) and the .NET 8
 After pulling, build the C# solver once (`dotnet build Demonologist.csproj -c Debug`) and
 run Godot with `--headless --path . --import` so new art is imported.
 
-**In the editor:** open the project and press Play. The **New Case** screen asks for the
-town population (7 or 10), then a script (the Default, one you saved, or a custom one from
-the script editor), then Start. **More ▸ New case** brings it back. Everything can be done
+**In the editor:** open the project and press Play. The **New Case** screen asks for a
+script (Lesser Evils, The Usual Sinners, Dynamic, or a custom one you make or load), then the case number,
+town population (7 or 10) and Storyteller, then Start. **More ▸ New case** brings it back. Everything can be done
 with the mouse; the typed prompt still works as a fallback.
 
 - **Title bar:** day and phase, **Town** / **Case board** / **Notes** / **Roles** /
@@ -397,7 +397,8 @@ sim/build_info.gd, addons/build_stamp/
 ui/main.gd        town screen (ui/main.tscn): its state, the command flow and the log
 ui/main_layout.gd, main_actions.gd, main_pickers.gd, main_roles.gd
                   the screen's layout, the action pane, its menus, the script sheet
-ui/new_case_screen.gd, script_editor.gd   the New Case screen and the script editor
+ui/script_select.gd, script_card.gd, new_case_screen.gd, script_editor.gd
+                  a new case: the scripts as cards, their setup pages, the script editor
 ui/map_view.gd    painted map            ui/meeting_view.gd  meeting circle
 ui/day_conversation_view.gd  conversations with VN portraits
 ui/paper_puppet.gd, puppet_portrait.gd, puppets/
