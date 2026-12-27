@@ -13,6 +13,7 @@ const RevealPlan = preload("res://ui/reveal/reveal_plan.gd")
 const RevealCard = preload("res://ui/reveal/reveal_card.gd")
 const ScoreView = preload("res://ui/reveal/score_view.gd")
 const Snapshot = preload("res://ui/archive/case_snapshot.gd")
+const WhyLost = preload("res://game/why_lost.gd")
 const UITheme = preload("res://ui/theme.gd")
 const VNPortraits = preload("res://ui/vn_portraits.gd")
 const C = preload("res://sim/content.gd")
@@ -44,7 +45,7 @@ const CARD_H = 0.74
 const SHEET_PAD = 0.01
 const TILE = 56
 
-## The votes are all weighed: the influence report is whole (the archive saves the case again).
+## The votes are all weighed and why the case was lost is worked out (the archive saves the case again).
 signal weighed
 
 var g   # null when the case comes from the archive
@@ -65,6 +66,8 @@ var _score_page: Control
 var _tiles: Dictionary = {}
 var _on_close: Callable
 var _comparison: Thread
+var _why_job: Dictionary = {}   # "Why you lost", a step at a time between the comparisons (game/why_lost.gd)
+var _on_why := false            # what the thread is working on: that, or a comparison
 var _closing := false   # Close was pressed while a comparison ran
 var _influence: PanelContainer   # the final screen's influence panel, filled once the votes are weighed
 
@@ -81,7 +84,10 @@ static func open(parent: Control, game, verdict: Dictionary, on_close: Callable 
 	v.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	parent.add_child(v)
 	v._build()
-	v.set_process(not game.influence.pending.is_empty())
+	if game.why_lost == null:
+		v._why_job = WhyLost.start(game)
+		v._keep_why()
+	v.set_process(not v._why_job.is_empty() or not game.influence.pending.is_empty())
 	v.start()
 	return v
 
@@ -111,8 +117,7 @@ func _enter_tree() -> void:
 func _exit_tree() -> void:
 	# Finish at most the current voter. Reopening the reveal resumes the rest.
 	if _comparison != null:
-		g.influence.apply_comparison(_comparison.wait_to_finish())
-		_comparison = null
+		_finish_work()
 	var title: Node = get_tree().root.find_child("TitleScreen", true, false)
 	Soundtrack.mood(self, "title" if title is CanvasItem and title.visible else "play")
 
@@ -124,21 +129,48 @@ func _process(_delta: float) -> void:
 	if _comparison != null:
 		if _comparison.is_alive():
 			return
-		g.influence.apply_comparison(_comparison.wait_to_finish())
-		_comparison = null
+		_finish_work()
 	if _closing:
 		_leave()
 		return
-	if g.influence.pending.is_empty():
+	# The score comes before the influence panel, so what it shows goes first.
+	_on_why = not _why_job.is_empty()
+	if not _on_why and g.influence.pending.is_empty():
 		set_process(false)
 		if _influence != null:
 			_influence.fill(InfluencePanel.Report.build(g), not reduced_motion)
 		weighed.emit()
 		return
 	_comparison = Thread.new()
-	if _comparison.start(g.influence.next_comparison()) != OK:
+	var work: Callable = WhyLost.step.bind(_why_job) if _on_why else g.influence.next_comparison()
+	if _comparison.start(work) != OK:
 		_comparison = null
-		g.influence.apply_comparison(g.influence.next_comparison().call())
+		_apply(work.call())
+
+
+## Takes what the thread has done, waiting for it if it's still at it.
+func _finish_work() -> void:
+	var done = _comparison.wait_to_finish()
+	_comparison = null
+	_apply(done)
+
+
+func _apply(done) -> void:
+	if _on_why:
+		_keep_why()
+	else:
+		g.influence.apply_comparison(done)
+
+
+## Keeps why the case was lost once it's known, and puts it on the score if that's showing. Closed before then, the
+## reveal starts it again when it's opened.
+func _keep_why() -> void:
+	if not _why_job.done:
+		return
+	g.why_lost = _why_job.result
+	_why_job = {}
+	if _score_page != null:
+		(_score_page.find_child("Score", true, false) as ScoreView).show_why(g.why_lost, not reduced_motion)
 
 
 ## Votes are still being compared, so nothing else may use the solver: they share its caches.
@@ -380,6 +412,7 @@ func show_score() -> void:
 	var sheet = ScoreView.new()
 	sheet.build(_score, reduced_motion, size.x - 80.0 if size.x > 0.0 else ScoreView.WIDE)
 	middle.add_child(sheet)
+	sheet.show_why(Snapshot.why_of(g) if g != null else _saved.get("why", {}))   # a case saved before this has none
 	var buttons := HBoxContainer.new()
 	buttons.alignment = BoxContainer.ALIGNMENT_END
 	_score_page.add_child(buttons)

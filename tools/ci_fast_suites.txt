@@ -370,6 +370,7 @@ test_warden_quiet_route
 test_warden_save_worth
 test_warden_saves
 test_wave_once
+test_why_lost_box
 test_withdraw_ui
 test_withdrawn_claims
 test_withheld_cost

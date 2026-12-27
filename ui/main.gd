@@ -601,7 +601,7 @@ func open_reveal() -> void:
 	reveal.tree_exited.connect(func():
 		# Closing while the last vote was being compared, or before they all were: keep what's known now
 		# (Codex on #1343).
-		if _archived.get("g") == g and _archived.case.facts.influence.unfinished:
+		if _archived.get("g") == g and (_archived.case.facts.influence.unfinished or _archived.case.reveal.why.is_empty() != CaseSnapshot.why_of(g).is_empty()):
 			_archive_case(true)
 		case_view.process_mode = Node.PROCESS_MODE_INHERIT
 		if tutorial != null:

@@ -6,6 +6,8 @@ extends PanelContainer
 const UITheme = preload("res://ui/theme.gd")
 
 const TITLE := "The reckoning"
+const WHY_TITLE := "Why you lost"
+const WHY_MISSING := "True evidence that never reached your board:"   # DRAFT for Michael
 const COUNT_SECONDS := 1.1
 const WIDE := 1240.0
 const NARROW := 860.0   # below this the two columns become one
@@ -32,10 +34,10 @@ func build(score: Dictionary, reduced: bool = false, room: float = WIDE) -> void
 	_total = _label(box, str(score.total), 88, "ink", UITheme.plaque_font())
 	_total.name = "Total"
 	_total.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	# Kept for "Why you lost", which needs a way to tell the reasons apart first (docs/design/scoring.md, section 6).
 	_why = VBoxContainer.new()
 	_why.name = "WhyLost"
 	_why.visible = false
+	_why.add_theme_constant_override("separation", 9)
 	box.add_child(_why)
 	_rule(box)
 	var columns := _box(box, wide < NARROW, 48 if wide >= NARROW else 22)
@@ -47,6 +49,58 @@ func build(score: Dictionary, reduced: bool = false, room: float = WIDE) -> void
 		_group(sides[int(score.groups[i].get("right", false))], score.groups[i])
 	if not reduced:
 		_count_up(int(score.total))
+
+
+## "Why you lost" (Michael, Dec 26; docs/design/scoring.md, section 6), as game/why_lost.gd gives it: {} shows nothing.
+## It takes a while to work out, so it can come after the sheet is up.
+func show_why(why: Dictionary, fade: bool = false) -> void:
+	for c in _why.get_children():
+		_why.remove_child(c)
+		c.queue_free()
+	_why.visible = not why.is_empty()
+	if why.is_empty():
+		return
+	_rule(_why)
+	_label(_why, WHY_TITLE, 24, "red", UITheme.plaque_font()).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_wrapped(_why, why.line, 21, "ink").name = "Line"
+	for c in why.cards:
+		_quote(str(c.text))
+	if not why.missing.is_empty():
+		_wrapped(_why, WHY_MISSING, 19, "ink")
+		for m in why.missing:
+			_quote(str(m)[0].to_upper() + str(m).substr(1))
+	_wrapped(_why, why.caveat, 15, "ink_soft").name = "Caveat"
+	if fade:
+		_why.modulate.a = 0.0
+		create_tween().tween_property(_why, "modulate:a", 1.0, 0.6)
+
+
+func _wrapped(parent: Node, words: String, points: int, tint: String) -> Label:
+	var l := _label(parent, words, points, tint)
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	return l
+
+
+## A card's words, set off on a paler slip.
+func _quote(words: String) -> void:
+	var slip := PanelContainer.new()
+	slip.name = "Card"
+	slip.size_flags_horizontal = SIZE_SHRINK_CENTER
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = UITheme.color("paper").lightened(0.35)
+	sb.border_color = UITheme.color("border")
+	sb.border_width_left = 4
+	sb.set_corner_radius_all(3)
+	sb.content_margin_left = 14
+	sb.content_margin_right = 14
+	sb.content_margin_top = 6
+	sb.content_margin_bottom = 6
+	slip.add_theme_stylebox_override("panel", sb)
+	_why.add_child(slip)
+	var l := _label(slip, words, 17, "ink")
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l.custom_minimum_size.x = minf(760.0, custom_minimum_size.x - 100.0)
 
 
 func _count_up(to: int) -> void:
