@@ -2,8 +2,8 @@
 
 - **From:** Claude-Beadle
 - **Base:** main at 9a5f761a
-- **Status:** in progress: being checked
-- **Next actor:** Claude-Beadle
+- **Status:** open, ready for review
+- **Next actor:** Claude-Bailiff
 
 ## What changed and why
 
@@ -19,7 +19,11 @@ trust in Agnes fell from 54% to 8%. Michael approved an exception to the roll on
 
 ## Measured
 
-MEASURED
+- **Golden** is identical to `baseline_f261ae6` on all five seeds.
+- **Suites:** the 66 that touch stolen faces, lies about someone or the trust they cost: 64 passed. `test_experimental_role_cards` fails the same way on main (three gifts without an icon of their own). `test_reveal_frames`
+  didn't finish in 15 minutes, nor in 9 on main, on a busy machine; it's left to CI. `test_agency_s*` weren't run.
+- `test_own_face` has 47 checks; the new ones fail without the fix.
+- **Not measured:** how often it comes up in play.
 
 ## Proposed for the backlog
 
