@@ -61,15 +61,15 @@ func _init() -> void:
 	if not q.is_empty():
 		var r0: Dictionary = MindCallOn.respond(w, q[0])
 		_check(r0["outcome"] == "nothing" and not r0["lie"], "with nothing unshared, it has nothing more to tell")
-		# One line whether or not it has told the town anything (Michael, Dec 22).
+		# Someone who has never claimed a gift before the town has a line that doesn't sound as if they'd spoken (Michael, Dec 27).
 		var mind = load("res://sim/mind.gd")
 		var p0 = q[0]
 		var was_public: bool = p0.claim_public
 		for out_with_it in [false, true]:
 			p0.claim_public = out_with_it
 			var plain: Dictionary = MindCallOn.respond(w, p0)
-			_check(plain["outcome"] == "nothing" and _said(plain) == _said({"lines": [mind.say_voiced(p0, "call_on_nothing", "I've said all I'm willing to say.")]}),
-				"with nothing to tell, claimed before the town or not (%s), it has said all it will (%s)" % [out_with_it, _said(plain)])
+			_check(plain["outcome"] == "nothing" and _said(plain) == _said({"lines": [mind.say_voiced(p0, "call_on_nothing" if out_with_it else "call_on_nothing_unclaimed", "I've said all I'm willing to say." if out_with_it else "I've nothing I'm willing to share.")]}),
+				"with nothing to tell, claimed before the town: %s, it says so (%s)" % [out_with_it, _said(plain)])
 		p0.claim_public = was_public
 	# Already out with the gift: it shares what's new.
 	var c1: Array = _holder_case()
@@ -170,10 +170,11 @@ func _init() -> void:
 	var ev8 = w8.npcs.filter(func(m): return m.alive and m.is_evil() and not C.is_demon(m.role))[0]
 	_hold_back(ev8)
 	ev8.claim_public = false
+	w8.public_claims = w8.public_claims.filter(func(c): return c.who != ev8.id)   # it has claimed nothing before the town
 	ev8.protect_lock = true
 	ev8.info_log.append({"role": "seer", "day": 1, "data": {"pair": [w8.living_good()[0].id, w8.living_good()[1].id], "yes": false}, "text": "x", "fake": true, "shared": false})
 	var r8: Dictionary = MindCallOn.respond(w8, ev8)
-	_check(r8["outcome"] == "nothing" and r8["lie"] and _said(r8) == _said({"lines": [load("res://sim/mind.gd").say_voiced(ev8, "call_on_nothing", "I've said all I'm willing to say.")]}), "evil holding its bluff back, having told the town nothing, says nothing more (%s)" % r8["outcome"])
+	_check(r8["outcome"] == "nothing" and r8["lie"] and _said(r8) == _said({"lines": [load("res://sim/mind.gd").say_voiced(ev8, "call_on_nothing_unclaimed", "I've nothing I'm willing to share.")]}), "evil holding its bluff back, having told the town nothing, says nothing more (%s)" % r8["outcome"])
 	var lie_text: Array = w8.dlog.entries.filter(func(x): return x["type"] == "think" and x["actor"] == ev8.id and x.get("data", {}).get("outcome", "") == "nothing").map(func(x): return str(x.get("reason", "")))
 	_check(lie_text.size() == 1 and "said all it will" in lie_text[0], "the lie's logged reason names what it said (%s)" % str(lie_text))
 	# The push is light: it appears in the claim decision as "called_on".
