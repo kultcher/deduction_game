@@ -189,9 +189,21 @@ func _confiding() -> void:
 	check(h.size() == 1 and h[0].entry.data == {"target": f.s.id, "chosen": 1, "assigned": true} and int(h[0].entry.day) == w.day, "a card of its own, dated when it's told")
 	check(n.info_log.is_empty() and not def.maybe_confide(w, n, third), "only one, and nothing it would tell the town")
 	check(not _passes(w, friend, third), "the friend keeps it quiet while the person lives")
+	# The Coroner dies first: what the dead told is passed on readily, but not this (Codex on #1517).
+	n.alive = false
+	check(not _passes(w, friend, third), "even with the Coroner dead")
+	w.decision_draw_override = func(_d, _p, _who, _topic, _t, _e, _draw, _n): return 0.0
+	var said: Array = []
+	MindMeeting._late_relay(w, friend, [], said)
+	load("res://sim/mind_dialogue.gd")._second_hand_gift_note(w, friend, n, [], said)
+	check(not said.any(func(x): return x.kind == "info") and load("res://sim/mind_call_on.gd")._untold_late(w, friend).is_empty(), "nor told to the town or the Demonologist")
 	f.s.alive = false
 	f.s.death_day = w.day
 	f.s.death_cause = "demon"
+	MindMeeting._late_relay(w, friend, [], said)
+	check(said.any(func(x): return x.kind == "info" and str(x.get("role", "")) == "coroner"), "and tells the town once they're dead, the Coroner being dead too")
+	w.decision_draw_override = Callable()
+	n.alive = true
 	check(_passes(w, friend, third), "and may speak of it once they're dead")
 
 ## Someone who trusts the Coroner, hearing its list on someone the Demonologist helped hang, trusts the Demonologist more if they were evil and less if they
@@ -219,12 +231,14 @@ func _proven_right() -> void:
 		w.on_execution_reading_heard(l, n, e, 1.0)
 		check(l.trust > before if align == "evil" else l.trust < before, "its list says the one the Demonologist hanged was %s: %s" % [align, "trusted more" if align == "evil" else "trusted less, by a friend of theirs"])
 
+## Whether `s` could pass the Coroner's choice on to `l` in a talk: one pick, read from what it chose among.
 func _passes(w, s, l) -> bool:
-	for i in range(300):
-		var it = Social._pick_item(w, s, l)
-		if it is Dictionary and str(it.get("kind", "")) == "reading" and str(it.get("entry", {}).get("role", "")) == "coroner":
-			return true
-	return false
+	w.dlog.live_feed.enabled = true
+	w.dlog.live_feed.records.clear()
+	Social._pick_item(w, s, l)
+	var seen: String = str(w.dlog.live_feed.records.filter(func(r): return "npc_share" in str(r)))
+	w.dlog.live_feed.enabled = false
+	return "coroner_choice" in seen
 
 func _said(n, key: String, out: Dictionary, slots: Dictionary) -> bool:
 	var line: String = Dialogue.voice_line(n.id, key, "", slots)
@@ -246,12 +260,8 @@ func _player() -> void:
 	check(out.facts.any(func(x): return str(x.get("role", "")) == "coroner" and x.get("data", {}) == {"target": f.s.id, "chosen": 1, "assigned": true}), "with the card")
 	var friend = w.living_good().filter(func(m): return m != n and m != f.s)[0]
 	n.npc_trust[friend.id] = 0.95
-	var second := false
-	for day in range(1, 40):
-		n.dialogue_memory.erase("coroner_weighed")
-		w.day = day
-		second = second or C.role_def("coroner").maybe_confide(w, n, friend)
-	check(not second, "and nobody else is, after that")
+	w.decision_draw_override = func(_d, _p, _who, _topic, _t, _e, _draw, _n): return 0.0   # its draw would say yes
+	check(not C.role_def("coroner").maybe_confide(w, n, friend), "and nobody else is, after that")
 
 func _off_list() -> void:
 	for on_list in [false, true]:

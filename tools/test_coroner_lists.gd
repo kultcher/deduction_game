@@ -173,6 +173,10 @@ func _leaning() -> void:
 	check(absf(wrong - Tuning.Storyteller.CORONER_BROKEN_WRONG) < 0.07, "with no such lie, it's wrong as often as ever (%.2f)" % wrong)
 
 ## `f.p`, the Poisoner, bluffs the Coroner.
+## Sets one draw, and any other to `rest` where given.
+func _draw(w, topic: String, value: float, rest: float = -1.0) -> void:
+	w.decision_draw_override = func(_d, _p, _who, t, _to, _e, draw, _n): return value if t == topic else (rest if rest >= 0.0 else draw)
+
 func _liar(f: Dictionary) -> Dictionary:
 	f.w.evil_plan["bluffs"][f.p.id] = "coroner"
 	f.w.evil_plan.erase("coroner_bluff_resolved_" + f.p.id)
@@ -191,9 +195,12 @@ func _bluff() -> void:
 	check(_liar(f).is_empty(), "with nobody dead, it has no list")
 	_dies(f, f.x, "demon")
 	_chose(f, w.demon(), f.x)
-	var plain: Array = range(60).map(func(_i): return _liar(f))
-	check(plain.any(func(e): return e.is_empty()) and plain.any(func(e): return not e.is_empty()), "with nothing to gain, it sometimes says its person hasn't died")
-	check(plain.all(func(e): return e.is_empty() or (e.data == {"target": f.x.id, "chosen": 1, "align": "good", "roles": [dr]} and e.fake and not e["true"])), "or tells what an honest Coroner would")
+	_draw(w, "coroner_bluff_tells", 0.65)
+	check(_liar(f).is_empty(), "with nothing to gain, it sometimes says its person hasn't died")
+	_draw(w, "coroner_bluff_tells", 0.64)
+	var plain: Dictionary = _liar(f)
+	check(not plain.is_empty() and plain.data == {"target": f.x.id, "chosen": 1, "align": "good", "roles": [dr]} and plain.fake and not plain["true"], "or tells what an honest Coroner would")
+	w.decision_draw_override = Callable()
 	# An honest reader evil is framing.
 	_reads(f, f.s, f.x)
 	w.evil_plan["scapegoat"] = f.s.id
@@ -228,10 +235,12 @@ func _bluff() -> void:
 	f = _deal(false)
 	w = f.w
 	_dies(f, f.x, "executed")
-	var sides: Array = range(60).map(func(_i): return _liar(f)).filter(func(q): return not q.is_empty()).map(func(q): return q.data.align)
-	check("evil" in sides and "good" in sides, "someone good and hanged it may call evil")
+	_draw(w, "coroner_bluff_calls_evil", 0.49)
+	check(str(_liar(f).get("data", {}).get("align", "")) == "evil", "someone good and hanged it may call evil")
 	w.public_event("martyr_declared", [f.y.id, f.x.id], f.y.id, {"saved": true})   # injected: proven good
-	check(range(60).map(func(_i): return _liar(f)).all(func(q): return q.is_empty() or q.data.align == "good"), "but not once they're proven good")
+	_draw(w, "coroner_bluff_calls_evil", 0.0, 0.0)
+	check(str(_liar(f).get("data", {}).get("align", "")) == "good", "but not once they're proven good")
+	w.decision_draw_override = Callable()
 	# A name it has given. Injected: evil gives nobody a name today.
 	f = _deal(false)
 	w = f.w

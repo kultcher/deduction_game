@@ -605,7 +605,7 @@ static func _late_relay(w, n, lines: Array, facts: Array) -> void:
 			continue
 		var src = w.by_id[src_id]
 		for e in n.known_claims[src_id].get("readings", []):
-			if not e is Dictionary or _reading_public(w, src, e) or Burdens.relay_against_beloved(w, n, e):
+			if not e is Dictionary or _reading_public(w, src, e) or not Gifts.may_pass_on(w, e) or Burdens.relay_against_beloved(w, n, e):
 				continue
 			if _offer_late(w, n, src, e, lines, facts):
 				return

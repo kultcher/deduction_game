@@ -453,7 +453,7 @@ func run_morning_bluff(w, n) -> bool:
 		return false
 	var lists: Array = dead.map(func(m): return made_up_list(w, n, m))
 	var useful: Array = lists.filter(func(l): return l.useful)
-	if useful.is_empty() and not w.chance(0.65):
+	if useful.is_empty() and not w.decision_roll(n, "coroner_bluff_tells", 0.65):
 		return false
 	var l: Dictionary = useful[0] if not useful.is_empty() else w.pick(lists)
 	plan["coroner_bluff_resolved_" + n.id] = true
@@ -504,7 +504,7 @@ func made_up_list(w, n, ex) -> Dictionary:
 		# A dead teammate: blend in, or cover for them (Michael, Nov 18; Evil.blend_chance).
 		align = "evil" if w.chance(Evil.blend_chance(w, n, true)) else "good"
 		whys.append("called the late %s, a teammate, %s" % [ex.id, "evil, to pass as honest" if align == "evil" else "good, to cover for them"])
-	elif str(ex.death_cause) == "executed" and not C_GD().never_reads_evil(w, ex) and w.chance(0.5):
+	elif str(ex.death_cause) == "executed" and not C_GD().never_reads_evil(w, ex) and w.decision_roll(n, "coroner_bluff_calls_evil", 0.5):
 		align = "evil"
 		whys.append("called %s, hanged and good, evil" % ex.id)
 	var useful: bool = not whys.is_empty()

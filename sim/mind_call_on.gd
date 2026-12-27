@@ -65,7 +65,7 @@ static func _untold_late(w, n) -> Array:
 		for e in n.known_claims[src_id].get("readings", []):
 			# One held for the beloved (an Unrequited under the spell) stays in the count: holding it
 			# back is a refusal, not "nothing" (Codex on #654). `_late_relay` still won't tell it.
-			if not e is Dictionary or M._reading_public(w, w.by_id[src_id], e):
+			if not e is Dictionary or M._reading_public(w, w.by_id[src_id], e) or not load("res://sim/gifts.gd").may_pass_on(w, e):
 				continue
 			if n.told_to.has("town|late:%s:%s" % [src_id, load("res://sim/gifts.gd").night_key(e)]):
 				continue

@@ -304,7 +304,7 @@ static func _pick_item(w, s, l):
 	if not s.is_evil():
 		var dead_keys := {}
 		for h in s.hearsay:
-			if h.get("public", false) or h.get("anon", false) or str(h.get("kind", "")) != "reading" or Gifts.withdrawn(h.get("entry", {})) or not w.by_id.has(str(h.get("from", ""))):
+			if h.get("public", false) or h.get("anon", false) or str(h.get("kind", "")) != "reading" or Gifts.withdrawn(h.get("entry", {})) or not Gifts.may_pass_on(w, h.get("entry")) or not w.by_id.has(str(h.get("from", ""))):
 				continue
 			var src = w.by_id[str(h["from"])]
 			if src.alive or src.id == l.id or dead_keys.has(h["key"]):
