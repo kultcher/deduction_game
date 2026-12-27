@@ -38,6 +38,13 @@ static func _answer_gift_impl(w, n, force_tier: int, trace_id: int, count_questi
 	var target: int = gate["target"]
 	var tier: int = gate["tier"]
 	var withholding: bool = gate["withholding"]
+	# A gift it lied about before the town: the truth in private to a Demonologist it has told already or would trust with it anyway, else the same lie again
+	# (good_lies.md, section 9). Its public claim stays as it was either way.
+	var lie: String = load("res://sim/safety_lie.gd").standing(n)
+	if lie != "" and int(gate.get("trusted", 0)) < 3 and not load("res://sim/safety_lie.gd").player_knows(n):
+		lines.append(say_voiced(n, "repeat_gift_confirm", "As you know, I'm the %s." % C.role_name(lie), {"role": C.role_name(lie)}))
+		facts.append({"kind": "claim", "subject": [n.id], "role": lie, "source": n.id, "private": false, "text": "%s claims to be the %s." % [n.name, C.role_name(lie)]})
+		return {"lines": lines, "facts": facts}
 	if tier == 2 and C.hint_package(w, role) == "":
 		tier = 1  # every family the gift is in has only it on this script: a hint would name it
 	if tier >= 4 and load("res://sim/scripted_case.gd").holds_readings(w, n):
@@ -88,8 +95,11 @@ static func _answer_gift_impl(w, n, force_tier: int, trace_id: int, count_questi
 		n.max_tier = 2
 		return {"lines": lines, "facts": facts}
 	# Tier 3+: names the gift.
-	var first_time = n.max_tier < 3 and not n.claim_public
-	n.claimed_role = role
+	var first_time = (n.max_tier < 3 and not n.claim_public) or (lie != "" and not n.dialogue_memory.safety_lie.get("told_player", false))
+	if lie == "":
+		n.claimed_role = role
+	else:
+		n.dialogue_memory.safety_lie["told_player"] = true
 	if evil:
 		w.dlog.think(n.id, "lie", "Told you they were the %s, as cover." % C.role_name(role), {"true_role": n.role})
 	if first_time:
@@ -134,8 +144,8 @@ static func _answer_gift_impl(w, n, force_tier: int, trace_id: int, count_questi
 			n.lied_nights = n.lied_nights.filter(func(x): return not (x in owning))
 	else:
 		lines.append(say_voiced(n, "repeat_gift_confirm", "As you know, I'm the %s." % C.role_name(role), {"role": C.role_name(role)}))
-	facts.append({"kind": "claim", "subject": [n.id], "role": role, "source": n.id, "private": not n.claim_public,
-		"text": "%s %s the %s." % [n.name, "claims to be" if n.claim_public else "told you privately they are", C.role_name(role)]})
+	facts.append({"kind": "claim", "subject": [n.id], "role": role, "source": n.id, "private": not n.claim_public or lie != "",
+		"text": "%s %s the %s." % [n.name, "claims to be" if n.claim_public and lie == "" else "told you privately they are", C.role_name(role)]})
 	if first_time:
 		set_trust(w, n, n.trust + Tuning.Trust.SHARED_GIFT_FIRST_TIME_BONUS, "shared their gift with the Demonologist")
 	n.max_tier = maxi(n.max_tier, 3)
@@ -388,7 +398,7 @@ static func answer_night(w, n, night: int = -1) -> Dictionary:
 		lines.append(same_home_as_before(n, nd, home_alibi(w, n, nd)))
 		facts.append(_alibi_home(n, nd))
 		vantage = n.home_block
-	elif _honest_outing(w, n, nd) == "reveal":
+	elif load("res://sim/safety_lie.gd").standing(n) == "" and _honest_outing(w, n, nd) == "reveal":
 		# A good gift that took them out, and they choose to tell of it (the Sexton's toll).
 		var own_def = C.role_def(n.role)
 		var first_claim: bool = n.claimed_role != n.role
@@ -549,7 +559,9 @@ static func answer_night(w, n, night: int = -1) -> Dictionary:
 	# Some alibi wordings already say they saw nobody ("didn't see a soul"): don't repeat it.
 	var said_nobody: bool = lines.any(func(l): return l is Dictionary and SAW_NOBODY_MARKERS.any(func(m): return m in str(l.get("text", "")).to_lower()))
 	# Nor an evil soul bluffing the Wakeman: a real one, out on its round, never says so here (Dec 24).
-	if reported.is_empty() and not own_face and not (was_out and not n.is_evil()) and not said_nobody and duty_role != "wakeman":
+	# Nor anyone who has just refused to say where they were: it sounds as if they'd been out, and only a good person who had been left it out
+	# (playtest 70821: Kiran, the Demon).
+	if reported.is_empty() and not refused_whereabouts and not own_face and not (was_out and not n.is_evil()) and not said_nobody and duty_role != "wakeman":
 		lines.append(say_voiced(n, "night_saw_nobody", "I saw nobody."))
 	var groups: Array = []
 	for b in reported:

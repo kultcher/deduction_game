@@ -71,7 +71,12 @@ static func testimony_step(w, st: Dictionary) -> Dictionary:
 		if not change.is_empty():
 			TakeBack.take_back(w, n, change.now, change.why, lines, facts, change.how, change.rival)
 		elif not n.claim_public and _public_claim_decision(w, n) != "":
-			_public_disclosure(w, n, lines, facts)
+			# Under pressure, someone good may name a modest gift in place of its own ("Good townsfolk may lie"; Michael, Dec 26).
+			var lie: String = load("res://sim/safety_lie.gd").instead(w, n)
+			if lie != "":
+				load("res://sim/safety_lie.gd").tell(w, n, lie, lines, facts, "naming its gift")
+			else:
+				_public_disclosure(w, n, lines, facts)
 		elif n.claim_public:
 			_public_disclosure(w, n, lines, facts)  # already out: share any new readings
 		# A known burden (burdens prototype): a counter-claim, a "public" holder's first-meeting
@@ -194,6 +199,8 @@ static func _queue_reactions(w, st: Dictionary, s, facts: Array) -> void:
 		if l.is_evil():
 			LampBluff.drop(w, l)  # it may have just heard that a Night Watch is in play (Michael, Dec 22)
 		var my_role: String = str(w.evil_plan.get("bluffs", {}).get(l.id, "")) if l.is_evil() else str(l.role)
+		if load("res://sim/safety_lie.gd").standing(l) in claimed:
+			my_role = str(l.claimed_role)  # its false gift's real holder may have spoken: it answers at the same meeting (good_lies.md, section 3)
 		var trigger: int = 0
 		var subject: String = ""
 		if l.is_evil() and my_role in claimed and switch_taken_bluff(w, l):
@@ -353,7 +360,7 @@ static func _rebut_lies(w, st: Dictionary, n, lines: Array, facts: Array) -> voi
 		var liar = w.by_id[str(r.liar)]
 		var nd: int = int(r.night)
 		var guilt: float = LieGuilt.guilt(w, n, liar.id, r.get("claim", {"kind": "sighting", "night": nd}))
-		var sure: bool = trait_of(n, "confidence") > 0.6 and (guilt >= 0.5 or n.is_evil())
+		var sure: bool = trait_of(n, "confidence") > 0.6 and (guilt >= 0.5 or n.is_evil()) and not LieGuilt.met_own_face(n, nd)
 		var blk: String = str(r.block)
 		var slots: Dictionary = {"liar": liar.name, "night": C.ordinal_night(nd),
 			"claim": ("I was out on %s" % C.block_name(blk)) if blk != "" else "I was out"}
@@ -1228,7 +1235,7 @@ static func acknowledge_reading(w, listener, source, entry: Dictionary, teller: 
 ## gifts that hide from the demon or keep paying off, fear, privacy; less as the game
 ## wears on or the town thins out. 0 if they've already claimed it.
 static func reveal_cost(w, n) -> Dictionary:
-	if n.claim_public:
+	if not load("res://sim/safety_lie.gd").hidden(n):
 		return {}
 	var role: String = w.evil_plan["bluffs"][n.id] if n.is_evil() else n.role
 	var parts = {"privacy": (trait_of(n, "privacy") - 0.5) * Tuning.Meeting.REVEAL_COST_PRIVACY_SLOPE, "base": Tuning.Meeting.REVEAL_COST_BASE}
@@ -1283,6 +1290,12 @@ static func _public_disclosure(w, n, lines: Array, facts: Array, share_readings:
 		n.dialogue_memory.erase("confidence_requested")
 	_go_public(w, n, lines, facts, share_readings, say_held, asked)
 
+## Brings out what its gift showed it, for a reason of its own (`why`): to accuse someone, clear them, or explain itself. Someone standing by a
+## safety lie takes it back first (Codex on #1512).
+static func _come_forward(w, n, why: String, lines: Array, facts: Array, share_readings: bool = true) -> void:
+	if not load("res://sim/safety_lie.gd").come_out(w, n, why, lines, facts, share_readings):
+		_public_disclosure(w, n, lines, facts, share_readings)
+
 ## Come out with their gift at the meeting (if not already) and share their unshared
 ## readings with the town. Adds the lines and cards; shared by the claim step and the
 ## reveal tier of an accusation.
@@ -1292,9 +1305,12 @@ static func _go_public(w, n, lines: Array, facts: Array, share_readings: bool = 
 	# accusation's reveal, the podium (Codex on #673).
 	if share_readings and load("res://sim/scripted_case.gd").holds_readings(w, n):
 		share_readings = false
+	# Standing by a safety lie, its real readings would give it away: it keeps them until it takes the lie back (Codex on #1512).
+	if load("res://sim/safety_lie.gd").standing(n) != "":
+		share_readings = false
 	var newly_claimed: bool = not n.claim_public
 	if not n.claim_public:
-		var claim: String = w.evil_plan["bluffs"][n.id] if n.is_evil() else n.role
+		var claim: String = w.evil_plan["bluffs"][n.id] if n.is_evil() else load("res://sim/safety_lie.gd").claim_of(n)
 		n.claimed_role = claim
 		n.claim_public = true
 		n.max_tier = maxi(n.max_tier, 3)
@@ -1305,7 +1321,7 @@ static func _go_public(w, n, lines: Array, facts: Array, share_readings: bool = 
 		for l in w.living():
 			if l != n:
 				hear_claim(w, l, n.id, claim, Tuning.Mind.PUBLIC_CLAIM_HEARING_WEIGHT, "public")
-		if C.has_role_def(n.role) and not n.is_evil():
+		if C.has_role_def(n.role) and not n.is_evil() and claim == n.role:
 			C.role_def(n.role).on_public_claim(w, n, lines, facts, _mind())
 	elif C.has_role_def(n.role) and not n.is_evil() and n.claimed_role == n.role:
 		C.role_def(n.role).on_public_update(w, n, lines, facts, _mind())
@@ -1551,6 +1567,9 @@ static func last_words(w, n) -> Dictionary:
 		return {"lines": ["%s tries to speak, but no sound comes. Their voice is still stolen." % n.name], "facts": []}
 	var lines: Array = []
 	var facts: Array = []
+	if load("res://sim/safety_lie.gd").standing(n) != "":
+		# For the town's sake, and the record (good_lies.md, section 6). Its readings stay untold, as anyone's do in their last words (Codex on #1512).
+		TakeBack.take_back(w, n, n.role, "it's about to hang", lines, facts, "", "", false, false)
 	var claim: String = w.evil_plan["bluffs"][n.id] if n.is_evil() else n.role
 	var already_claimed: bool = n.claim_public and n.claimed_role == claim
 	if n.claim_public and n.claimed_role != claim:
@@ -1701,7 +1720,7 @@ static func _accusation_body(w, n, t, s2: float, why: String, lines: Array, fact
 		if tier["tier"] == "reveal":
 			# This is already their accusation: the reading it brings out doesn't name a second.
 			_accusing_now = true
-			_public_disclosure(w, n, lines, facts)
+			_come_forward(w, n, "its gift points at %s" % t.name, lines, facts)
 			_accusing_now = false
 		elif tier["tier"] == "relay":
 			relay_reading(w, n, tier["src"], tier["entry"], lines, facts)

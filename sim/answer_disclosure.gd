@@ -40,7 +40,7 @@ static func _evil_tells(w, n, t_id: String, direction: String) -> bool:
 
 ## Its own unshared, untold reading that names or clears t: {"kind": "reading", "i", "e", "direction"}.
 static func _reading(w, n, t_id: String) -> Dictionary:
-	if not (n.max_tier >= 3 or n.claim_public) or load("res://sim/scripted_case.gd").holds_readings(w, n):
+	if not load("res://sim/safety_lie.gd").player_knows(n) or load("res://sim/scripted_case.gd").holds_readings(w, n):
 		return {}
 	var told: Dictionary = n.dialogue_memory.get("told_player_readings", {})
 	for i in range(n.info_log.size() - 1, -1, -1):
