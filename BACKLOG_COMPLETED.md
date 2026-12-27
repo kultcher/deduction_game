@@ -98,8 +98,8 @@ session notes are kept for the record; code pointers may have moved since.
 - **Storyteller: tailored evil bluff selection** (Michael, Dec 21). The Storyteller chooses evil's
   bluffs to suit the case, instead of leaving them to the deal's draw.
 
-  **Decided (Michael, Dec 24 and 25) and approved to go in (Dec 26).** Built; it closes when its PR merges. It makes no measurable difference to balance, in
-  500 ten-person bot deals or 437 seven-person deals (the design note has the figures). The rules replace the Dec 23 directions for Friendly, Balanced and Spiteful.
+  **Decided (Michael, Dec 24 and 25) and approved to go in (Dec 26).** Built; it closes when its PR merges. With nobody
+  playing, it lowers good's wins at ten people from 44% to 37%, nearly all of it when a Night Watch is in play (850 deals, Dec 27; the design note has the figures). The rules replace the Dec 23 directions for Friendly, Balanced and Spiteful.
   - **The goal** is to help evil, by not giving it bluffs that a good role in play easily counters.
   - **Every set** has at least one night-walking role and one ongoing-information role, as separate bluffs.
   - **Lean towards a first-night role too** (+2.5), without requiring it, so that a 7-person town's three bluffs can still
