@@ -2,7 +2,7 @@
 
 - **Base:** main `dad8605d` (what the games ran on)
 - **Status:** the study is done. Docs only; nothing in the game changed.
-- **Next actor:** Seneschal, to put the findings and options to Michael.
+- **Next actor:** Bailiff (merge). Michael has the options from Seneschal, and has said yes to option 2 (Dec 26).
 
 ## What it says
 
@@ -22,7 +22,7 @@ never works. The town suspects better than it hangs.
 
 - Why the town is right by the second evening. Seven-person towns. A human player.
 
-## Proposed for the backlog
+## Proposed for the backlog (accepted; Vicar adds it)
 
 - **What tells the town so much by the second evening?** Measurement only: trace which evidence the town's right suspicions rest on.
   Suggested tag `[open]`, owner Lantern.

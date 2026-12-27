@@ -137,7 +137,7 @@ hundred games, and is better done once the wider set of hiding roles is in.
 1. **Leave how hard a case lands alone.** It already treats right and wrong cases alike. *Recommended.*
 2. **Find out what tells the town so much by the second evening.** Take the evil people it suspects then, and trace which evidence
    did it: walks, readings, clashing claims or votes. If one source does most of the work, that's the place for evil to fool
-   people longer. Measurement only. *Recommended as the next step.*
+   people longer. Measurement only. *Recommended as the next step. Michael said yes (Dec 26); it's under way.*
 3. **Give the player a real way to clear someone.** That needs a design decision: for example, whether standing up for someone
    should count for more than the cards behind it, at a cost if it's wrong.
 4. **Make being wrong matter more to the player.** Today a wrong case costs almost no trust. This would make the game harsher, so
