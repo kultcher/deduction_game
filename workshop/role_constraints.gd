@@ -644,6 +644,8 @@ static func _pack_eval_inputs(view: Dictionary, ids: Array, cards: Array, knowle
 				# gap 1, Nov 21): the hangings after it that a succession could follow, latest
 				# first, as (hanged, alive mask) in slots 20-23 (Gravedigger's Scion mask).
 				var later: Array = _seer_later_hangings(view, ids, c_night)
+				for lh in later:
+					card_ints[off + 11] |= 1 << int(lh[0])
 				for k in range(2):
 					card_ints[off + 20 + 2 * k] = int(later[k][0]) if k < later.size() else -1
 					card_ints[off + 21 + 2 * k] = int(later[k][1]) if k < later.size() else 0

@@ -126,7 +126,7 @@ func _one_past(f: Dictionary, view: Dictionary, ids: Array, x: String, y: String
 	var yes: Dictionary = card.call("registrar", f.l, {"roles": ["clerk", "scion", "seer"], "target": x, "yes": true}, 1)
 	var saw := func(who: String) -> Dictionary: return card.call("seer", f.l, {"pair": [who, b], "yes": true}, 1)
 	var grave: Dictionary = card.call("gravedigger", f.l, {"executed": y, "role": "demon"}, 2)
-	here = here.filter(func(i): return int(towns[i].evil) & (1 << ids.find(f.l)) == 0)
+	here.assign(here.filter(func(i): return int(towns[i].evil) & (1 << ids.find(f.l)) == 0))   # in place: the helpers above hold this list
 	check(fit.call([grave, three.call(x)]) and not fit.call([grave, three.call(y)]), "a Gravedigger who found the Demon in y fits only the first")
 	check(fit.call([yes, three.call(x)]) and fit.call([yes, found.call(x)]) and fit.call([yes, found.call(x), three.call(x)]), "a Registrar told x held one of the roles, the Scion's among them, agrees with both")
 	check(not fit.call([yes, three.call(y), found.call(x)]), "and doesn't mend two that clash")
@@ -138,3 +138,64 @@ func _one_past(f: Dictionary, view: Dictionary, ids: Array, x: String, y: String
 	var herring: float = weight.call([saw.call(y), three.call(y)])
 	check(herring > 0.0 and herring < weight.call([saw.call(y), three.call(x)]) / 2.0, "where a Chronicler needs y to have been a Minion, only a red herring explains it (%.2f)" % herring)
 	check(not fit.call([{"id": "no", "fact_id": "no"}.merged(card.call("seer", f.l, {"pair": [y, b], "yes": false}, 1)), found.call(x)]), "nor one told \"no\" about y with an Archivist who found x")
+	# Codex on #1571: a Marked soul may be why the Archivist named the Scion there, with nobody risen.
+	here.assign(range(towns.size()).filter(func(i):
+		var t: Dictionary = towns[i]
+		return int(t.demon) == ids.find(x) and int(t.evil) & (1 << ids.find(y)) != 0 and int(t.marked) == ids.find(a) \
+			and [f.ar, ch, a, b, f.l].all(func(p): return int(t.evil) & (1 << ids.find(p)) == 0)))
+	check(not here.is_empty(), "there are towns where the other of the pair is Marked (%d)" % here.size())
+	var was_scion: Dictionary = card.call("gravedigger", f.l, {"executed": y, "role": "scion"}, 2)
+	check(fit.call([found.call(x), was_scion]) and fit.call([was_scion, found.call(x)]), "an Archivist misled by the Marked agrees with a Gravedigger who found the Scion in y, in either order")
+	_dated()
+
+
+## Which Demon a Seer read goes by when the Scion rose, not by who was hanged last (Codex on #1571). In a town of ten: d the first Demon is
+## hanged on Day 1 and x rises, then m, another Minion, is hanged on Day 3. On night 2 the Seer reads x.
+func _dated() -> void:
+	var script := func():
+		var s = ScriptDef.default_script()
+		s.minions = ["poisoner", "changeling", "scion", "revenant"]
+		s.forced = ["seer", "gravedigger"]
+		return s
+	# Setup only: a good Seer and Gravedigger, a listener with a judged view, and four others.
+	var f: Dictionary = Seeds.search(1, func(g):
+		var se = g.w.living_with_role("seer")
+		var gr = g.w.living_with_role("gravedigger")
+		if se == null or gr == null or se.is_evil() or gr.is_evil():
+			return {}
+		for l in g.w.living_good():
+			if l != se and l != gr and g._workshop_plans.get(l.id + ":good", {}).has("prepared"):
+				return {"se": se.id, "gr": gr.id, "l": l.id, "o": g.w.living().filter(func(n): return not n in [se, gr, l]).map(func(n): return n.id)}
+		return {}, 10, Seeds.SEEDS_FROM, 30, script)
+	check(not f.is_empty(), "a town of ten with a good Seer and Gravedigger and the Scion on its script")
+	if f.is_empty():
+		return
+	var v: Dictionary = f.g._workshop_plans[f.l + ":good"].prepared.view.duplicate(true)
+	v.world_options["identities"] = true
+	v.world_options["roles"] = true
+	v.day = 4
+	var x: String = f.o[0]
+	var d: String = f.o[1]
+	var m: String = f.o[2]
+	var b: String = f.o[3]
+	v.timeline = History.from_events([{"kind": "execution", "subjects": [d], "at": {"day": 1, "phase": "evening"}, "by": ""}, {"kind": "execution", "subjects": [m], "at": {"day": 3, "phase": "evening"}, "by": ""}])
+	Caches.clear_all()
+	var ids: Array = v.people.map(func(p): return str(p.id))
+	var towns: Array = Solver.universe(v)
+	var here: Array = range(towns.size()).filter(func(i):
+		var t: Dictionary = towns[i]
+		return int(t.demon) == ids.find(x) and [x, d, m].all(func(p): return int(t.evil) & (1 << ids.find(p)) != 0) and not str(t.modifier) in ["delusional", "marked"] and int(t.get("converted", -1)) < 0)
+	check(not here.is_empty(), "there are such towns of ten (%d)" % here.size())
+	var card := func(role: String, source: String, data: Dictionary, night: int) -> Dictionary:
+		return {"id": role + str(night), "fact_id": role + str(night), "kind": "report", "source": source, "role": role, "data": data, "night": night,
+			"observed_at": {"day": night, "phase": "night"}, "reported_at": {"day": 4, "phase": "evening"}, "text": role}
+	var weight := func(cards: Array) -> float:
+		Caches.clear_all()
+		var fits: PackedFloat64Array = Roles.fits_weights(v, towns, cards, {}, {}, true)
+		return here.map(func(i): return fits[i]).max()
+	var grave: Dictionary = card.call("gravedigger", f.gr, {"executed": d, "role": "demon"}, 1)
+	var sees := func(who: String, yes: bool, night: int) -> Dictionary: return card.call("seer", f.se, {"pair": [who, b], "yes": yes}, night)
+	check(weight.call([grave, sees.call(x, true, 2)]) > 0.99, "a \"yes\" about x on night 2 is about the Demon")
+	check(weight.call([grave, sees.call(x, false, 2)]) == 0.0, "and a \"no\" can't be")
+	check(weight.call([grave, sees.call(m, false, 2)]) > 0.0, "a \"no\" about m can: they were never the Demon")
+	check(weight.call([grave, sees.call(d, true, 0), sees.call(x, true, 2)]) > 0.99, "and one from before d was hanged is about d")

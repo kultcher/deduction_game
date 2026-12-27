@@ -1244,12 +1244,15 @@ internal static class RoleConstraintsKernel
             }
         }
 
+        int maybeFollowed = 0;   // whom today's Demon may have risen after, where a Marked soul may explain the Archivist instead
         int seerSourceToken = -1;
         int seerSourceIdx = -1;
         Span<int> seerReadingsStack = stackalloc int[128];
         // The Demon of each Seer reading's night (a Scion may have risen since; slots 20-23).
         Span<int> seerDemonStack = stackalloc int[32];
         List<int>? seerDemonOverflow = null;
+        // Who was hanged after each Seer reading (slot 11).
+        Span<int> seerLater = baseCardCount <= 128 ? stackalloc int[128] : new int[baseCardCount];
         List<int>? seerReadingsOverflow = null;
         int seerReadingCount = 0;
         bool seerDemonShifted = false;
@@ -1577,6 +1580,7 @@ internal static class RoleConstraintsKernel
                         break;
                 }
 
+                bool markedInPair = groupMode == 0 && !contentOnly && (flags & FlagMarkedRegisters) != 0 && evilRole && world.Marked >= 0 && world.Marked != source && (groupMask & (1 << world.Marked)) != 0;
                 int among = groupMask & poolMask;
                 if (readRoleId == RoleScion && groupMode == 0 && demon >= 0 && (groupMask & (1 << demon)) != 0
                     && (cardInts[off + 11] & (1 << (15 + demon))) != 0)
@@ -1586,6 +1590,12 @@ internal static class RoleConstraintsKernel
                     // Kiran). The one hanged was the Demon it took over from, so not someone a sound Chronicler needs to have been a
                     // Minion: both readings are of one past (84166's Edda; Bailiff, Dec 27).
                     int followed = cardInts[off + 11] & 0x7FFF & minions & ~notFirst;
+                    if (followed != 0 && among == 0 && markedInPair)
+                    {
+                        // The Marked soul may be why, with nobody risen: settled once every other reading is in (Codex on #1571).
+                        maybeFollowed = followed;
+                        continue;
+                    }
                     if (followed != 0)
                     {
                         if (among == 0)
@@ -1629,7 +1639,6 @@ internal static class RoleConstraintsKernel
                 }
                 else
                 {
-                    bool markedInPair = groupMode == 0 && !contentOnly && (flags & FlagMarkedRegisters) != 0 && evilRole && world.Marked >= 0 && world.Marked != source && (groupMask & (1 << world.Marked)) != 0;
                     int savedCount = assignCount;
                     int savedIdx = -1;
                     int savedMask = 0;
@@ -1851,6 +1860,7 @@ internal static class RoleConstraintsKernel
                 int ping = selectedMask != 0 ? selectedMask : pairMask;
                 int yesInt = (flags & FlagSeerYes) != 0 ? 1 : 0;
                 int reasonCode = cardInts[off + 19];
+                seerLater[seerReadingCount] = cardInts[off + 11];
                 int demonThen = demon;
                 for (int k = 0; k < 2; k++)
                 {
@@ -1980,6 +1990,25 @@ internal static class RoleConstraintsKernel
             }
         }
 
+        if (maybeFollowed != 0)
+        {
+            int before = assignCount;
+            Span<int> was = stackalloc int[128];
+            Span<int> kept = assignCount <= 128 ? was.Slice(0, assignCount) : new int[assignCount];
+            assignMasks.Slice(0, before).CopyTo(kept);
+            if (ruledOut != RoleScion && TookOver(assignRoles, assignMasks, ref assignCount, demon, maybeFollowed)
+                && Matching(assignMasks.Slice(0, assignCount), assignCount - 1, 0))
+            {
+                rose = true;
+            }
+            else
+            {
+                assignCount = before;
+                kept.CopyTo(assignMasks);
+                markedRoleWeight *= ArchivistMarkedWeight(minions, RoleScion, assignRoles, assignMasks, assignCount, scriptMinionCount, markedEvil, archMarkedRealRole);
+            }
+        }
+
         for (int a = 0; ruledOut >= 0 && a < assignCount; a++)
         {
             if (assignRoles[a] == ruledOut)
@@ -2000,7 +2029,28 @@ internal static class RoleConstraintsKernel
             int rhPool = good & ~(1 << seerSourceIdx);
             // A: every reading read the Demon now (a hanged evil soul was a Minion).
             seerWeight = SeerRhWeight(rhPool, demon, world.Marked, readingsSpan, ReadOnlySpan<int>.Empty);
-            bool bPossible = seerDemonShifted && (seerShiftedTo & notFirst) == 0
+            if (rose)
+            {
+                // The other readings settle that today's Demon took over, and after whom: each reading was of that one until they were
+                // hanged, and of today's Demon since, whoever else was hanged later (Codex on #1571).
+                seerWeight = 0.0;
+                int firsts = 0;
+                for (int a = 0; a < assignCount; a++)
+                {
+                    firsts |= assignRoles[a] == RoleDemon ? assignMasks[a] : 0;
+                }
+                Span<int> then = seerReadingCount <= 128 ? stackalloc int[128] : new int[seerReadingCount];
+                for (; firsts != 0; firsts &= firsts - 1)
+                {
+                    int first = System.Numerics.BitOperations.TrailingZeroCount(firsts);
+                    for (int i = 0; i < seerReadingCount; i++)
+                    {
+                        then[i] = (seerLater[i] & (1 << first)) != 0 ? first : demon;
+                    }
+                    seerWeight = Math.Max(seerWeight, SeerRhWeight(rhPool, demon, world.Marked, readingsSpan, then.Slice(0, seerReadingCount)));
+                }
+            }
+            bool bPossible = !rose && seerDemonShifted && (seerShiftedTo & notFirst) == 0
                 && !RoleHeldByOther(assignRoles.Slice(0, assignCount), assignMasks.Slice(0, assignCount), RoleScion, demon);
             for (int hb = seerShiftedTo; bPossible && hb != 0; hb &= hb - 1)
             {
@@ -2017,12 +2067,7 @@ internal static class RoleConstraintsKernel
                 int minionRoles = scriptMinionCount > 0 ? scriptMinionCount : Math.Max(1, System.Numerics.BitOperations.PopCount((uint)evil) - 1);
                 double r = 1.0 / minionRoles;
                 double wB = SeerRhWeight(rhPool, demon, world.Marked, readingsSpan, demonsSpan);
-                // Where the other readings settle that today's Demon took over, only B is left.
-                seerWeight = rose ? wB : (seerWeight + r * wB) / (1.0 + r);
-            }
-            else if (rose && seerDemonShifted)
-            {
-                return 0.0;
+                seerWeight = (seerWeight + r * wB) / (1.0 + r);
             }
             if (seerWeight <= 0.0)
             {

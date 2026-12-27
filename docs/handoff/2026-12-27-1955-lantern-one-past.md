@@ -15,4 +15,7 @@
 - **Codex found one real gap,** fixed: the first version put the hanged Demon in the Scion's place, so an honest Registrar who had been
   told "yes" about the Scion clashed with an honest Chronicler. Each person now holds the part they were dealt. That also lets a Seer
   who found the first Demon agree with an Archivist who found the Scion.
+- **Codex's second review found two more,** fixed: a Marked soul may be why an Archivist named the Scion, with nobody risen, so that is
+  settled only once every other reading is in; and a Seer's reading made after the Scion rose is of today's Demon, whoever else was
+  hanged later.
 - **Not covered:** a Diviner's reading is still judged without asking whether it fits that same past.
