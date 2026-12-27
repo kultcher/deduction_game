@@ -81,6 +81,12 @@ func _init() -> void:
 	var s7 = _screen()
 	check(s7.count == 10 and s7.page() == "custom" and s7.chosen.to_dict() == small.to_dict(), "a script for one town size is remembered beside another liked size")
 	s7.free()
+	# One asking for a town the game has none of, as a file edited by hand could, is refused with a reason (Codex on #1513).
+	var odd = ScriptDef.from_dict(custom.to_dict())
+	odd.town_sizes = [8]
+	d._use_custom(odd)
+	d._refresh()
+	check(d.town() == d.count and d.start_btn.disabled and "8 people" in d.notes.text, "a script for eight can't start, and says why (%s)" % d.notes.text)
 	cfg.load(PATH)
 
 	# A saved script that no longer reads falls back to Default.
