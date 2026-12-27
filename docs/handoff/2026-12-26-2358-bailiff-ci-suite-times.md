@@ -13,6 +13,9 @@
 **The fix.** Every time is now the median of five successful full runs (listed in the file). On those five runs the new split gives groups of 73 to 96 minutes. The run that
 failed had one group past 120 and another at 51.
 
+**Since then (Dec 27):** a full run on `0116e3e1` passed, but its slowest group took 116 minutes, so the fix is still needed. Suites added since the times were taken
+count as 15 seconds each until the next refresh.
+
 **Checked:** `tools/test_picker.py` passes, and `--full` still deals every suite exactly once.
 
 **Worth a look (Argon):** the same 402 suites took 105 minutes in all on Dec 14 and 205 on Dec 26. I haven't checked how much is the game getting slower and how much is suites
