@@ -353,7 +353,7 @@ static func test_juror(g, value: Dictionary, hear_claims: bool = true) -> Dictio
 static func if_believed(g, value: Dictionary, liars: Array) -> Dictionary:
 	if liars.is_empty() or str(value.get("conclusion", {}).get("target", "")) in liars:
 		return {}
-	var heard: Dictionary = listener_reading(g, value, "without_cards", {"believes_lies": liars})
+	var heard: Dictionary = listener_reading(g, value, "without_cards", {"believes_lies": value.reading_challenges.keys().filter(func(id): return str(value.reading_challenges[id].get("mode", "")) == "lying")})
 	if not heard.ready:
 		return {}
 	var type: String = str(value.get("conclusion", {}).get("type", ""))

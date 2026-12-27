@@ -19,4 +19,4 @@
 
 **Found on the way:** while the player edits a case the town has already heard, the grade also counts the version they heard. It's an older fault, and #1547's `stands_for` could fix it. It's mine to do next.
 
-**Checked:** `test_lie_word` (17 checks, new, on the fast list) and 24 related suites. Golden is identical to `baseline_f261ae6`.
+**Checked:** `test_lie_word` (18 checks, new, on the fast list) and 24 related suites. Golden is identical to `baseline_f261ae6`.

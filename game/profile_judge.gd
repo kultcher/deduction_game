@@ -45,7 +45,7 @@ const AVERAGE = {"credibility": 0.5, "npc_trust": 0.5, "confidence": 0.5, "insig
 ##     as well as the case), keeping the public claims about the people it names; how strong
 ##     the case is to a listener who hears its cards as it would (the Test juror's badge;
 ##     Quill, Nov 19). `after` is the same either way.
-## `profile.believes_lies`: ids this listener takes for liars, as the player's cases call them (WorkshopCanvas.if_believed).
+## `profile.believes_lies`: readings this listener takes for lies once it hears the case, which calls them that (WorkshopCanvas.if_believed).
 ## `profile.stands_for`: board numbers of the filed case `value` is a changed copy of (case_pulls.gd takes a card out): it's
 ## judged in that case's place, as if that case had been put this way.
 ## `profile.without`: cards this listener has never heard of, in any case of the player's, before or after (case_pulls.gd: what a
@@ -154,11 +154,14 @@ static func judge(g, value: Dictionary, profile: Dictionary = {}) -> Dictionary:
 			snap.selected = snap.selected.filter(func(id): return not (str(id) in own))
 			before_cases[key] = snap
 	# "X holds a Burden": each stored case's strength for this listener, as a real one keeps it, in the order heard.
-	_weigh_burdens(current, before_cases, before_ledger)
+	var unheard: Dictionary = current.duplicate()   # before the case, nobody has been told what it calls a lie
+	unheard.listener = current.listener.duplicate(true)
+	unheard.listener.erase("believes_lies")
+	_weigh_burdens(unheard, before_cases, before_ledger)
 	_weigh_burdens(current, with_case, ledger)
 	if p.get("hearing_only", false):
 		return _hearing(current, with_case, ledger, draft.selected)
-	var before: Dictionary = _evaluate(current, before_cases, before_ledger, [])
+	var before: Dictionary = _evaluate(unheard, before_cases, before_ledger, [])
 	var after: Dictionary = _evaluate(current, with_case, ledger, draft.selected)
 	if not after.ready:
 		return fail.call(after.issues)

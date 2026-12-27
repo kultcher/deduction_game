@@ -256,7 +256,10 @@ static func _add_lie_word(prepared: Dictionary, claim: Dictionary, key: String, 
 	var view: Dictionary = prepared.view
 	if claim.liar == str(prepared.listener.get("id", "")) or not view.people.any(func(p): return p.id == claim.liar):
 		return   # a listener knows whether it lied
-	var id: String = lie_word_id(claim.liar)
+	# `believes_lies`: the called readings this listener takes for lies already (WorkshopCanvas.if_believed). Their word is as good as proof
+	# and stands apart, so an earlier case's call on another of the teller's readings keeps its usual push (Codex on #1551).
+	var believed: bool = str(claim.card.id) in prepared.listener.get("believes_lies", [])
+	var id: String = lie_word_id(claim.liar) + (":believed" if believed else "")
 	if not owners.has(id):
 		owners[id] = []
 	if ("case:" + key) not in owners[id]:
@@ -274,8 +277,6 @@ static func _add_lie_word(prepared: Dictionary, claim: Dictionary, key: String, 
 		"testimony_only": true, "player_word": true, "night": -1, "observed_at": at.duplicate(true), "reported_at": at.duplicate(true),
 		"data": {"pair": [claim.liar], "lies": [claim.card.id]}, "lies": [claim.card.duplicate(true)], "liar": claim.liar,
 		"text": "The Demonologist says %s lied." % _name(view, claim.liar)}]
-	# `believes_lies`: whom the listener takes for liars already (WorkshopCanvas.if_believed), the word as good as proof.
-	var believed: bool = claim.liar in prepared.listener.get("believes_lies", [])
 	prepared.listener.reading_reliability[id] = 1.0 if believed else BurdenCase.reliability_for(BurdenCase.push_odds(float(prepared.listener.get("player_credibility", 0.5))))
 	if id not in prepared.case.cards:
 		prepared.case.cards = prepared.case.cards + [id]

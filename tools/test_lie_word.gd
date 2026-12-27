@@ -133,6 +133,14 @@ func _run() -> void:
 	check(two.size() == 1 and two[0].lies.size() == 2, "two of one person's readings called lies are one word against them, not two")
 	var one: Dictionary = _words(_plan(h, _calling(h, 118, [67])))[0]
 	check(one.id == two[0].id, "the same word as for one")
+	# The town has heard #118 call one of Odette's readings a lie (#67); a new case calls the other one (#108).
+	var second: Dictionary = _calling(h, 118, [108])
+	h.board[117].workshop_case = _calling(h, 118, [67])
+	for argument in h.board[117].workshop_case.get("arguments", []):
+		argument.case.reading_challenges[_id(h, 67)] = {"mode": "lying", "supports": []}
+	var both: Dictionary = _plan(h, second, {"believes_lies": [_id(h, 108)]})
+	var sure: Array = _words(both).filter(func(c): return float(both.listener.reading_reliability[c.id]) == 1.0)
+	check(_words(both).size() == 2 and sure.size() == 1 and sure[0].lies.map(func(r): return r.id) == [_id(h, 108)], "taking this case's call as settled leaves an earlier case's call on the same teller at its usual push")
 	check(Live.test_juror(h, _calling(h, 118, [106])).get("if_believed", {}).is_empty(), "a case about the person it calls a liar has no second grade: that would only repeat the question")
 	print("%d checks, %d failed" % [checks, fails])
 	quit(1 if fails > 0 else 0)
