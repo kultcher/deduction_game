@@ -590,7 +590,7 @@ static func poison_chance(view: Dictionary, listener: Dictionary, night: int, re
 	return _listed_poison_chance(view, listener, night, reader, _outing_poison_chance(view, listener, night, reader, base))
 
 ## `p`, the chance `reader` was poisoned on `night`, after a Coroner's list of the abilities that worked on them (docs/roles/coroner.md;
-## Michael, Dec 25), as far as the listener trusts that Coroner. With the Poisoner on it they were poisoned at least once, no telling
+## Michael, Dec 25), as far as the listener trusts that Coroner and whoever passed the list on. With the Poisoner on it they were poisoned at least once, no telling
 ## when, so each night's chance is shared out over the nights they lived. A whole list without it says they never were.
 static func _listed_poison_chance(view: Dictionary, listener: Dictionary, night: int, reader: String, p: float) -> float:
 	var me: String = str(listener.get("id", listener.get("knowledge", {}).get("self", "")))
@@ -599,8 +599,7 @@ static func _listed_poison_chance(view: Dictionary, listener: Dictionary, night:
 	for c in view.get("cards", []):
 		if c.get("quoted", false) or c.get("testimony_only", false) or not CoronerList.told(c) or str(c.data.target) != reader or not c.data.has("roles"):
 			continue
-		var src: String = str(c.get("source", ""))
-		var t: float = 1.0 if src == me and src != "" else clampf(float(listener.get("npc_trust", {}).get(src, 0.5)), 0.0, 1.0)
+		var t: float = CoronerList.trusted(c, me, listener.get("npc_trust", {}))
 		if t > trust:
 			trust = t
 			best = c.data

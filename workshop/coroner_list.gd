@@ -27,6 +27,21 @@ static func reads(data) -> bool:
 	return data is Dictionary and str(data.get("target", "")) != "" and not bool(data.get("assigned", false)) and (data.has("align") or data.has("roles"))
 
 
+## How far `me` goes by a list: as far as they trust its Coroner, and whoever it came through, who may have made it up (Codex on #1517). A Medium
+## relays a dead Coroner's; one heard only second-hand is real if any one of those who passed it on is honest (SharedLedger.passers).
+static func trusted(card: Dictionary, me: String, npc_trust: Dictionary) -> float:
+	var of := func(id: String) -> float: return 1.0 if id == me and id != "" else clampf(float(npc_trust.get(id, 0.5)), 0.0, 1.0)
+	var t: float = of.call(str(card.get("source", "")))
+	if str(card.get("relay_source", "")) != "":
+		t *= of.call(str(card.relay_source))
+	if not card.get("passed_by", {}).is_empty():
+		var none: float = 1.0
+		for id in card.passed_by:
+			none *= 1.0 - of.call(str(id))
+		t *= 1.0 - none
+	return t
+
+
 ## Every role that chose them: a missing one means something.
 static func whole(data: Dictionary) -> bool:
 	return data.get("roles") is Array and not bool(data.get("partial", false))

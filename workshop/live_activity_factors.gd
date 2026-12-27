@@ -692,7 +692,6 @@ static func _maniac_walk_factor(view: Dictionary, ids: Array, env: Dictionary, c
 static func _maniac_bells_and_readings(view: Dictionary, ids: Array, cards: Array) -> Dictionary:
 	var n: int = ids.size()
 	var curse: Dictionary = view.get("chronology", {}).get("curse", {})
-	var hanged: Dictionary = Maniac.hangings(view)
 	var bells: Array = Maniac.bells(cards)
 	var reads: Array = []
 	for c in Maniac.readings(cards):
@@ -700,9 +699,9 @@ static func _maniac_bells_and_readings(view: Dictionary, ids: Array, cards: Arra
 		var night: int = int(c.get("night", -1))
 		var by: String = Maniac.killer(c)
 		if by != "":
-			# Only someone killed at night says who was hunting then: a hanging doesn't, whoever had come for them before.
+			# Only someone killed at night says who was hunting then: a hanging or a Martyr's sacrifice doesn't, whoever had come for them before.
 			var victim: String = str(c.data.target)
-			if hanged.has(victim):
+			if not Maniac.killed_at_night(view, victim):
 				continue
 			night = Maniac.came_on(view, victim)
 		var mask: int = 0

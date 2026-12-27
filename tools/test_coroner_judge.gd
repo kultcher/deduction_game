@@ -213,6 +213,18 @@ func _poison(view: Dictionary, listener: Dictionary, f: Dictionary, list: Callab
 	check(plain > 0.0 and on > plain and off < plain, "the Poisoner on a list raises the doubt on the dead person's readings, and missing from it lowers it")
 	check(absf(chance.call(list.call({"roles": ["demon"]}), 0.0) - plain) < 1e-9, "not from a Coroner the listener doesn't trust")
 	check(absf(chance.call(list.call({"roles": ["demon"], "partial": true}), 0.9) - plain) < 1e-9, "nor from a partial list with no Poisoner on it")
+	# A list that came through somebody counts only as far as they're trusted too (Codex on #1517).
+	var through := func(by: Dictionary, trusts: Dictionary) -> float:
+		var v: Dictionary = view.duplicate(true)
+		v.cards = v.cards + [list.call({"roles": ["demon"]}).merged(by, true)]
+		var l: Dictionary = listener.duplicate(true)
+		l["npc_trust"] = {f.c: 0.9}.merged(trusts, true)
+		return Challenges.poison_chance(v, l, 1, f.t)
+	check(absf(through.call({"relay_source": f.s}, {f.s: 0.0}) - plain) < 1e-9, "a Medium the listener doesn't trust can't clear the dead person of poison with a trusted Coroner's name")
+	var half: float = through.call({"relay_source": f.s}, {f.s: 0.5})
+	check(half > off and half < plain, "one half trusted, partly")
+	check(absf(through.call({"passed_by": {f.s: {"day": 2, "phase": "evening"}}}, {f.s: 0.0}) - plain) < 1e-9, "nor can someone distrusted who passed it on")
+	check(absf(through.call({"passed_by": {f.s: {"day": 2, "phase": "evening"}, f.l: {"day": 2, "phase": "evening"}}}, {f.s: 0.0, f.l: 1.0}) - off) < 1e-9, "unless someone trusted passed it on as well")
 
 
 ## The whole judgement a listener makes: the list is read beside the Seer's reading, and the Seer is suspected more where it's missing.

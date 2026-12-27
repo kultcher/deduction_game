@@ -132,6 +132,11 @@ func _listed() -> void:
 	check(told > 0.95 * untold, "so a list naming the Demon doesn't tell against a Maniac hunting by the night of the death")
 	var h: Dictionary = _with([], [[victim, 1]])
 	check(is_equal_approx(_odds(h, [seen, list.call(["demon"])], b, a), _odds(h, [seen], b, a)), "nor does the list of someone hanged")
+	# A Martyr who died in someone's place, having been attacked on an earlier night: the event is the game's own (Martyr.on_substitute_execution).
+	var m: Dictionary = _with([], [])
+	m.timeline = load("res://workshop/live_history.gd").from_events([{"kind": "martyr", "subjects": [victim, b], "by": victim, "at": {"day": 2, "phase": "evening"}}])
+	check(not Maniac.killed_at_night(m, victim) and Maniac.killed_at_night(v, victim), "a Martyr who died in someone's place wasn't killed at night")
+	check(is_equal_approx(_odds(m, [seen, list.call(["demon"])], b, a), _odds(m, [seen], b, a)) and is_equal_approx(_odds(m, [seen, list.call(["maniac"])], b, a), _odds(m, [seen], b, a)), "so their list doesn't say who was hunting the night before (Codex on #1517)")
 
 
 ## How much likelier the town with this Demon and Minion is than the one with them the other way round.

@@ -118,6 +118,10 @@ static func hangings(view: Dictionary) -> Dictionary:
 			out[str(id)] = int(day)
 	return out
 
+## Whether `id` was killed at night. Not everyone who wasn't hanged: a Martyr may have died in somebody's place (Codex on #1517).
+static func killed_at_night(view: Dictionary, id: String) -> bool:
+	return view.get("timeline", {}).get("events", []).any(func(e): return str(e.get("kind", "")) == "demon_death" and id in e.get("subjects", []))
+
 ## Who was killed at night, as a mask: the Maniac never kills its own side, itself least of all.
 static func barred(view: Dictionary, ids: Array) -> int:
 	var hanged: Dictionary = hangings(view)

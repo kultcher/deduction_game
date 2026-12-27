@@ -849,7 +849,8 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
 - **2026-12-25 (a Coroner's list, experimental; Michael, Dec 25):** The Executor's one role for its dead charge is gone. → The Coroner's reading gives the
   dead person's side, weighed as a Gravedigger's is, and the roles whose working abilities chose them. A role on it is in play. One missing from a whole
   list tells against whoever says they read that person, and against the Coroner: one is lying, or a gift was broken. The Poisoner on it raises the doubt
-  on the dead person's own readings, and missing from it lowers that. On a Maniac script it says who came for someone killed at night. Townsfolk read
+  on the dead person's own readings, and missing from it lowers that, as far as the listener trusts the Coroner and whoever passed the list on. On a Maniac script it says who came for
+  someone killed at night (not someone hanged, nor a Martyr who died in another's place). Townsfolk read
   the list beside those readings and claims. `test_coroner_judge`, `test_maniac_judge`.
 - **2026-12-26 (good people's safety lies; "Good townsfolk may lie", off by default; Michael, Dec 24 and 26):** A good person's claim was always true. → With the switch on,
   someone good may claim a modest gift under pressure, and take it back for the truth later. Asked in private, they repeat the lie to a Demonologist they don't trust and tell
