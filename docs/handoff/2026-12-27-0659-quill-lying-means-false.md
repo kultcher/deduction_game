@@ -13,10 +13,12 @@
 - **The second grade:** `WorkshopCanvas.if_believed`, in `test_juror`'s result. There's none when the case is about the person it calls a liar. Only this case's calls are believed, not an earlier one's.
 - **The reading still counts in full,** as Michael's Dec 21 rule says. The word is added to it.
 
+- **Not against the accused:** when the case accuses the person it calls a liar, their lie adds no word (`SharedLedger._accused`). That is the version on the branch while Michael decides. Counting it hanged 12 of 46 innocents in the replayed nominations, from 5, and broke `test_workshop_vote_and_alibi`. To switch it, drop the `accused` lines in `_add_player_words`; that test would then need his say. A case *defending* the person still counts it.
+
 **Checks that changed because the rule did:** `test_juror_listener` (two) and `test_connections_cases` (one) said a lie call moves nothing by itself. Each now says what it does, and cites Michael.
 
 **Not done:** the new wording for two lie-call lines (drafts are with Michael and Herald); and the tooltip, which is Herald's.
 
 **Found on the way:** while the player edits a case the town has already heard, the grade also counts the version they heard. It's an older fault, and #1547's `stands_for` could fix it. It's mine to do next.
 
-**Checked:** `test_lie_word` (18 checks, new, on the fast list) and 24 related suites. Golden is identical to `baseline_f261ae6`.
+**Checked:** `test_lie_word` (22 checks, new, on the fast list) and 24 related suites. Golden is identical to `baseline_f261ae6`.

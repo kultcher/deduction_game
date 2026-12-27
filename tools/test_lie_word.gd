@@ -26,6 +26,9 @@ func _init() -> void:
 func _id(g, n: int) -> String:
 	return str(Evidence.normalize_card(g.board[n - 1]).id)
 
+func _teller(g, n: int) -> String:
+	return str(Evidence.normalize_card(g.board[n - 1]).source)
+
 ## Filed case `n`, with these cards' readings called lies.
 func _calling(g, n: int, readings: Array) -> Dictionary:
 	var v: Dictionary = g.board[n - 1].workshop_case.duplicate(true)
@@ -142,5 +145,13 @@ func _run() -> void:
 	var sure: Array = _words(both).filter(func(c): return float(both.listener.reading_reliability[c.id]) == 1.0)
 	check(_words(both).size() == 2 and sure.size() == 1 and sure[0].lies.map(func(r): return r.id) == [_id(h, 108)], "taking this case's call as settled leaves an earlier case's call on the same teller at its usual push")
 	check(Live.test_juror(h, _calling(h, 118, [106])).get("if_believed", {}).is_empty(), "a case about the person it calls a liar has no second grade: that would only repeat the question")
+	# Calling the accused a liar is no evidence against them: the word is left out (held for Michael on #1551). #118 made an accusation
+	# of Edda, still calling Edda's own reading (#106) a lie.
+	check(_words(_plan(h, _calling(h, 118, [106]))).any(func(c): return c.liar == _teller(h, 106)), "a case defending someone still counts a lie call on them")
+	for type in ["evil", "demon", "suspicious"]:
+		var accusing: Dictionary = _calling(h, 118, [106, 108])
+		accusing.conclusion.type = type
+		var words: Array = _words(_plan(h, accusing))
+		check(words.map(func(c): return c.liar) == [_teller(h, 108)], "a case that says they're %s counts only its call on someone else" % type)
 	print("%d checks, %d failed" % [checks, fails])
 	quit(1 if fails > 0 else 0)

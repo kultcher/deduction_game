@@ -564,7 +564,8 @@ Exceptions, because they compile into another mechanism:
   (a Clerk's "one of them is the Medium", a count of walkers, a sighting), and there the word says only that the
   teller is evil. The reading itself still counts in full. Only a reading weighed by its teller is read beside the word; one weighed with
   its night (a Night Watch, Wakeman or Lamplighter) isn't, so there it works through the case alone. The word is never grounds for its own call, and the
-  teller isn't told it. Beside the grade, `WorkshopCanvas.if_believed` gives the grade the case would have if the
+  teller isn't told it. A case that accuses someone adds no word for its lie calls on that same person: "X is evil, because I say X lied" is only the
+  player's opinion of X (held for Michael on #1551). Beside the grade, `WorkshopCanvas.if_believed` gives the grade the case would have if the
   town took its lie calls as settled, except in a case about the person it calls a liar.
   On the canvas, a reading and its challenge go into a case together: a reading strung to its challenge is
   filed challenged whichever of the two is linked on, and a challenge brings the reading printed on it. A
@@ -711,7 +712,8 @@ not NPC memory of the answer as a fact.
 - **A Gainsayer's reading** (experimental; Michael, Dec 24; `SolverKernel.ContentGainsayer`) holds in a town only if the person
   it names isn't that town's Demon and the town's burden isn't the one it names. The person may still be a Minion. The Minion
   fact cuts no town, since towns don't hold which Minion roles were dealt, but no reading that finds that Minion can be true beside it
-  (`RoleConstraints.FlagExcludesRole`). It's about the start of the case: where someone evil has been hanged since, today's Demon may be a
+  (`RoleConstraints.FlagExcludesRole`), nor can a good soul have met the Changeling in their own face (`KindOwnFace`). Its reading is weighed beside
+  any such word, and beside a claim to the burden it says nobody holds (`denied`, `Connections.items`), so each tells against the other. It's about the start of the case: where someone evil has been hanged since, today's Demon may be a
   Scion that rose. A reading thought broken says nothing, as a whole;
   there's no per-fact "wrong three times in four" allowance yet. A burden fact it kept back and told later is a second reading
   from the same night, checked on its own.
@@ -858,7 +860,12 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
 - **2026-12-27 (Lying means it isn't so; Michael, Dec 27; playtest 54667):** Calling a reading a lie said only that its teller was evil, and only
   where the case's other cards already clashed with it: marking Isobel's reading Lying in case #174 changed nothing. → It says the teller is evil and the
   reading false, on the player's word, for the Burden premise's small push (section 3), and the grade says beside itself what the case would be worth if the
-  town believed it. This replaces his Dec 21 rule for lie calls only in part: the reading still counts in full. `test_lie_word`.
+  town believed it. A lie called on the very person the case accuses adds nothing (held for Michael on #1551). This replaces his Dec 21 rule for lie calls
+  only in part: the reading still counts in full. `test_lie_word`.
+- **2026-12-27 (what a Gainsayer rules out; Michael, Dec 27; playtest 76676):** The Workshop let only a sighting (or a person's own night-walking gift) contradict a card,
+  and only a home alibi. Desmond's "there's no Changeling" couldn't be set against Greta's "that was a Changeling". → A Gainsayer's reading also contradicts a
+  Changeling excuse, and a claim to the burden it rules out; either side can be the one doubted. What the judge makes of the pair is unchanged here.
+  `test_gainsayer_contradicts`.
 - **2026-12-27 (a challenge left out of its case; playtest 54667):** With a challenge's string to the
   premise cut and the reading linked there instead, the board still showed the reading strung to its
   challenge, and the case filed it as plain support. → The two go into a case together (section 3). How a
@@ -904,6 +911,9 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
   with its own Maniac. On any script, someone waking silenced now settles that it's the Breathstealer. `test_maniac_judge`, `test_breathstealer_demon`.
 - **2026-12-26 (the Maniac beside the Hexer, experimental; Michael, Dec 24):** No script could pair them. → Each death may have been the Maniac's walk or the hex, and the
   day's evidence counts only for the nights no Maniac hunted. On every Maniac script, what people are told of who hunted is now read beside the walks. `test_maniac_judge`.
+- **2026-12-27 (a Gainsayer against an excuse; Michael, Dec 27; playtest 76676):** "There's no Changeling" and someone's "that was a Changeling in my face" were
+  never weighed together, nor "nobody is Ill-Omened" and a claim to be. → Each tells against the other: one of the two is lying, or the Gainsayer's gift was
+  broken. How far depends on whom the listener trusts. `test_gainsayer_judge`.
 - **2026-12-26 (the Maniac beside the Vindictus, experimental; Michael, Dec 24):** No script could pair them. → The two are weighed together: a night was dark if whoever hanged
   that day was a Minion, whichever Minion had been hunting. No new reasoning was needed. `test_maniac_judge`.
 - **2026-12-25 (card picks count when they're right; Michael, Dec 23 to 25):** What the player picked on a card changed nothing anyone believed. → When a
