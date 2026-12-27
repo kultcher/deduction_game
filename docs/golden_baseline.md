@@ -68,9 +68,9 @@ harmless, and `Connections.cache_verify` is clean. It then re-baselines like any
 and its entry below says what moved. The full rule is in CLAUDE.md under "Performance belongs
 to Argon".
 
-### Current baseline (Dec 27, a Scion that has risen since a reading): `baseline_33443e8`
+### Current baseline (Dec 27, a Scion that has risen since a reading): `baseline_26e2241`
 
-`tools/golden/baseline_33443e8/` is a local Linux capture of `claude/risen-scion` at `33443e8` (on main at `c143f648`), captured twice and identical. **No play changes on any seed.** An Archivist's or Chronicler's reading now allows that the Scion it found may be the Demon since.
+`tools/golden/baseline_26e2241/` is a local Linux capture of `claude/risen-scion` at `26e2241` (on main at `c143f648`), captured twice and identical. **No play changes on any seed.** An Archivist's or Chronicler's reading now allows that the Scion it found may be the Demon since.
 - **692 (10 NPCs):** after Hollis (now Howell) is hanged on day 3, the town's private suspicions move by at most 0.04. Everything said and done is the same: the block, the votes, and the hanging of Hollis by 5 votes to 3. The case is still running at day 4.
 - **The other four** are identical to `baseline_f261ae6`.
 
