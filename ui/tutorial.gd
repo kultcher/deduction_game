@@ -89,6 +89,7 @@ var panel_body: MarginContainer       # everything under the title bar
 var panel_show: Button                # on the title bar while the window is hidden
 var hint_box: VBoxContainer
 var _drag_hint: Label
+var _speech_frames: int = 0   # after_speech: the step begins before their words reach the screen, so the first frames count as speaking (Codex on #1515)
 var _waiting: bool = false     # the last note is still up while someone finishes speaking (after_speech)
 ## What the window shows of a step with hints: -1 its note, -2 the list of hints, or the one open.
 var hint_view: int = -1
@@ -489,6 +490,7 @@ func _go_to(i: int, coach_override: String = "") -> void:
 	last_cmd = ""
 	_panel_dismissed = false
 	hint_view = -1
+	_speech_frames = 3 if active() and bool(current().get("after_speech", false)) else 0
 	if not active():
 		_dragging = false
 		_current_has_coach = false
@@ -507,7 +509,7 @@ func _go_to(i: int, coach_override: String = "") -> void:
 			coach_log.append({"step": index, "id": str(step.get("id", "")), "text": coach})
 	view_index = coach_log.size() - 1
 	_refresh_panel()
-	if coach != "":
+	if coach != "" and not _waiting:
 		_light_up()
 	decorate_case_board()
 	_enter(step)
@@ -591,7 +593,7 @@ func _refresh_panel() -> void:
 	var listing: bool = is_latest and hint_view == -2
 	var one: bool = is_latest and hint_view >= 0 and hint_view < hints().size()
 	panel_text.visible = not listing
-	_waiting = is_latest and view_index > 0 and bool(current().get("after_speech", false)) and _speaking()
+	_waiting = is_latest and view_index > 0 and bool(current().get("after_speech", false)) and (_speech_frames > 0 or _speaking())
 	panel_text.text = str(hints()[hint_view].say) if one else str(coach_log[view_index - (1 if _waiting else 0)]["text"])
 	hint_box.visible = listing
 	for ch in hint_box.get_children():
@@ -1140,7 +1142,8 @@ func _speaking() -> bool:
 	return cv != null and cv.is_visible_in_tree() and cv.speech != null and cv.speech.visible_characters >= 0 and cv.speech.visible_characters < cv.reveal_total
 
 func _process(delta: float) -> void:
-	if _waiting and not _speaking():
+	_speech_frames = maxi(0, _speech_frames - 1)
+	if _waiting and _speech_frames == 0 and not _speaking():
 		_refresh_panel()
 		_light_up()
 	if overlay != null and active() and current().has("spotlight"):
