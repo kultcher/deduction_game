@@ -886,11 +886,21 @@ obvious is heard a little more strongly (Michael, Dec 25; [card choices](docs/de
 ### The case board
 
 - **Views** (exclusive, each with its own filters): **Places & sightings** (rows by place
-  or person), **Statements** (rows by the person a card is about; claims, readings,
-  opinions, accusations, Town Hall records), **Process** (nominations, votes, executions,
-  deaths, quiet nights, curses, silences). A card may show in two views (a
-  Night Watch report is a statement and a set of "ability" markers); it counts once in a
-  case.
+  or person) and **Statements** (rows by the person a card is about; claims, readings,
+  opinions, accusations, Town Hall records, nominations, votes, executions, deaths, quiet
+  nights, curses, silences). Process was its own view until Michael merged it into Statements
+  (Dec 26). A card may show in two views (a Night Watch report is a statement and a set of
+  "ability" markers); it counts once in a case.
+- **The Meeting column** (Michael, Dec 26) sits between Evening and Night in Statements and
+  holds what was said and done before the town. It's a place on the board only: the day has
+  no such phase. Night deaths, quiet nights and a possible omen are in the Night column. The
+  town's row comes first, and a night an omen may have spoiled is marked on its heading and on
+  its readings ("may be poisoned").
+- **A nomination folds up** (Michael, Dec 26). Its card, on the nominee's row alone, holds what
+  was filed while it was before the town, the last words and the hanging included. It's closed
+  to begin with, and opens by hand, for a search or filter that finds something in it, or when
+  a card inside is picked elsewhere. A card inside that's also about someone else leaves a slip
+  on their row.
 - **One card per nomination** (Michael, Dec 7). It gives who nominated whom, those for and
   those against by name, and the player's own vote. It's about the nominee, the nominator
   and every voter, so a filter by person finds a no vote too. It says how the vote went, and,
@@ -900,7 +910,8 @@ obvious is heard a little more strongly (Michael, Dec 25; [card choices](docs/de
 - Drawn board with pan, zoom, three levels of detail, paper cards with role icons and the
   speaker's colour; solid/hollow/dotted/ability-ring dots in Places; red strings on hover
   or selection (to speakers, relayers, other appearances, a case's supports); day
-  navigation (a day includes the night before); Fit day / Fit selection / Whole case.
+  navigation (a day includes the night before); Fit day (rows sized to the days in view) / Fit
+  selection / Whole case.
 - **Filters** are removable chips with Clear all and a status line ("Showing 4 of 31 ·
   Statements · Filters: About: Agnes"); text filters combine with `+` and exclude with
   `-`. Shared between the grid and the Card List.
@@ -1907,7 +1918,7 @@ final-day **Séance** vote. **[watch]**
 The decided trial structure (`docs/archive/meeting_flow_plan.md`, M2–M4) is in play:
 the nominator's case, defence, optional podium press, supporters, the player's case or
 Clemency, and the vote, with last words if the nominee hangs. The nomination and its
-outcome go on one Process card.
+outcome go on one card in Statements.
 
 **Watch:** late urgency should make the town willing to act without producing random
 lynchings. Good NPCs creating a final-day tie is left as is, as social dynamics working as
