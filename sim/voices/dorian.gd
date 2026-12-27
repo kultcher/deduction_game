@@ -238,6 +238,8 @@ const LINES = {
 	"present_reject_would_hang": "Sorry, that didn't really add anything. I'd vote to hang {target} anyway. That sounds awful, doesn't it?",   # Michael, Dec 22
 	"present_unmoved": "Sorry, even looking at those together, it still doesn't really shift me on {target}.",
 	"present_already": "Honestly, I'd already talked myself into that same worry about {target}.",
+	"present_nothing_new": "It makes sense, it does. I'd just already counted all of it. Sorry.",   # Michael, Dec 27
+	"present_nothing_new_no_hang": "It makes sense, it does. But I'd already counted all of it, and I still couldn't vote to hang {target}. Sorry.",   # Michael, Dec 27
 	"present_already_clear": "Honestly, I'd already talked myself out of that worry about {target}.",
 	"present_alt_accept": "I keep worrying {demon} could still be the Demon with {accomplice} evil too, yet honestly, laying this out really does change how I see {target}.",
 	"present_alt_partial": "Okay, that nudges me a little on {target}, though I'm still more afraid {demon} is the Demon and {accomplice} is evil too.",
