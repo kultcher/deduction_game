@@ -14,4 +14,4 @@
 
 **How rare this was:** 7 of 189 Unrequited people in 800 ten-person deals had a first-night reading marking their beloved.
 
-**Checked:** `test_unrequited_first_reading` (6 checks, new, about 28 s, so on neither CI list). For the related suites and golden, see the PR.
+**Checked:** `test_unrequited_first_reading` (6 checks, new, about 28 s, so on neither CI list). 27 related suites pass, and golden is identical to `baseline_f261ae6`.
