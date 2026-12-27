@@ -35,17 +35,41 @@ static func apply(cards: Array, public_events: Array = []) -> void:
 		w.data["harm"] = _touched_someone(w, cards)
 		w.data["excuse"] = _explains_outing(w, cards, public_events)
 
-## The public claims this listener knows were taken back, left out.
+## Someone told in private "I'm the Seer", who then hears the same person claim the Martyr before the town, takes it for hiding, not for two
+## claims of which one must be a lie (Beadle, Dec 25; good_lies.md, section 9): the public claim is quoted, in place, and the private one stands.
+## How far they believe that one is as it was. `events`: the public claims. If the public one is later taken back for the gift they were told of,
+## it's no news to them ("known": factors).
+static func confide(cards: Array, events: Array) -> void:
+	var first := func(who: String, role: String, before: int) -> bool:
+		return cards.any(func(c): return str(c.get("kind", "")) == "claim" and str(c.get("source", "")) == who and str(c.get("role", "")) == role \
+			and not c.get("quoted", false) and Chronology.tick(c.observed_at) < before)
+	for w in cards.filter(func(c): return str(c.kind) == KIND):
+		w.data["known"] = first.call(str(w.source), str(w.data.now), Chronology.tick(w.observed_at))
+	for e in events:
+		var who: String = str(e.get("by", ""))
+		var said: String = str(e.get("data", {}).get("role", ""))
+		var at: int = Chronology.tick(e.get("at", {}))
+		var told: Array = cards.filter(func(c): return str(c.get("kind", "")) == "claim" and str(c.get("source", "")) == who and str(c.get("role", "")) != said \
+			and not c.get("quoted", false) and Chronology.tick(c.observed_at) < at)
+		if told.is_empty():
+			continue
+		for c in cards:
+			if str(c.get("kind", "")) == "claim" and str(c.get("source", "")) == who and str(c.get("role", "")) == said and Chronology.tick(c.observed_at) >= at:
+				c["quoted"] = true
+				c["hiding"] = told[0].id
+
+## The public claims this listener knows were taken back, or knows for a friend's cover, left out.
 static func public_events(events: Array, cards: Array) -> Array:
 	var gone: Array = cards.filter(func(c): return str(c.kind) == KIND)
-	return events.filter(func(e): return not gone.any(func(w): return str(w.source) == str(e.get("by", "")) and str(w.data.was) == str(e.get("data", {}).get("role", "")) \
+	var cover: Array = cards.filter(func(c): return c.has("hiding"))
+	return events.filter(func(e): return not cover.any(func(c): return str(c.source) == str(e.get("by", "")) and str(c.role) == str(e.get("data", {}).get("role", "")))).filter(func(e): return not gone.any(func(w): return str(w.source) == str(e.get("by", "")) and str(w.data.was) == str(e.get("data", {}).get("role", "")) \
 		and Chronology.tick(e.get("at", {})) <= Chronology.tick(w.observed_at)))
 
 ## How much worse each person looks for having taken a claim back: one factor a card, on who said it.
 static func factors(cards: Array) -> Array:
 	var out: Array = []
 	for w in cards:
-		if str(w.get("kind", "")) != KIND or w.get("quoted", false):
+		if str(w.get("kind", "")) != KIND or w.get("quoted", false) or w.data.get("known", false):
 			continue
 		var odds: float = Tuning.Workshop.WITHDRAWN_CLAIM_ODDS
 		if w.data.get("harm", false):

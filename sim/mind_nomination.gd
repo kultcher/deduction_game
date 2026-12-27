@@ -143,7 +143,7 @@ static func _resolve_shared_reason(w, mind, real_npc, t_id: String, raw: Diction
 		return {
 			"eid": "own_role",
 			"why": str(raw.get("why_own", "")),
-			"kind": "public" if real_npc.claim_public else "private",
+			"kind": "private" if load("res://sim/safety_lie.gd").hidden(real_npc) else "public",
 			"strength": strength,
 			"contrib": contrib,
 			"entry": {},
@@ -182,11 +182,12 @@ static func _resolve_shared_reason(w, mind, real_npc, t_id: String, raw: Diction
 			pres_plr = true
 			if str(st_p[pkey].get("venue", "private")) != "private":
 				pres_town = true
+		var out_with_it: bool = not load("res://sim/safety_lie.gd").hidden(real_npc)
 		var r_kind: String = "private"
 		var r_why: String = str(raw.get("why_own", ""))
-		if self_shared or (board_pub and (real_npc.claim_public or pres_town)):
+		if self_shared or (board_pub and (out_with_it or pres_town)):
 			r_kind = "public"
-		elif told_direct or (board_plr and (real_npc.claim_public or pres_plr)):
+		elif told_direct or (board_plr and (out_with_it or pres_plr)):
 			r_kind = "player"
 		return {
 			"eid": r_eid,
@@ -495,7 +496,7 @@ static func nomination_case(w, n, t, already: String) -> Dictionary:
 		for k in cost:
 			parts["cost_" + k] = -cost[k]
 		if decide(w, n, "reveal_to_nominate", parts, "Bring out what points at %s (%s) to back the nomination?" % [t.id, top["why"]]):
-			_meeting()._public_disclosure(w, n, lines, facts)
+			_meeting()._come_forward(w, n, "its gift points at %s" % t.name, lines, facts)
 			for p_item in priv.slice(0, 2):
 				cited_whys.append(str(p_item.get("why", "")))
 			# The disclosure shares the gift and readings, not sightings: also state the private

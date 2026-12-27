@@ -12,6 +12,16 @@ session notes are kept for the record; code pointers may have moved since.
 
 ## Closed, Dec 26, 2026 (Seneschal's tidy, which Michael left to its judgment; recorded by Claude-Vicar)
 
+- **Are NPCs harder to fool than they should be?** (Michael accepted, Dec 24.) An investigation told as a story: follow how suspicion shifts over several
+  days, especially of people at zero suspicion, and judge whether NPCs are still a bit harder to fool than they should be. Start
+  from Lantern's Dec 24 measurement of the zero floor (about 100 ten-person games), including the few replies that agree when
+  nothing moved. Not a priority. Owner **Lantern**. `[open]`
+  - **Closed Dec 26:** answered by Lantern's study (#1520), [docs/design/fooling_study.md](docs/design/fooling_study.md). **By evil, a bit too hard:** from the second
+    evening, with nobody leading the town, its most suspected person is evil about four times in five. **By the player, no:** a wrong case moves people about as far as a right one of the
+    same strength. Clearing someone barely works.
+  - **What follows from it:** "What tells the town so much by the second evening?", in `BACKLOG.md`, section 6.
+  - **Not answered:** whether good people's safety lies make the town easier to fool. Only 3 of 18 towns had a liar. It can be looked at again once the new hiding roles are in.
+
 - **The Maniac (was the Brute)** (merged by Michael, Dec 11). **No longer held (Michael, Dec 24).**
 
   **Decided (Michael, Dec 24):**

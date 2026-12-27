@@ -64,8 +64,7 @@ record is `docs/archive/playtest_triage_2026-11-13.md`.
   1. Evil's invented content that echoes a public claim shouldn't count as a lucky hit
   2. A lying Medium's account still counts as evidence
   3. A false role counted twice
-  4. Are NPCs harder to fool than they should be?
-  5. What tells the town so much by the second evening? *
+  4. What tells the town so much by the second evening? *
 
 Tags: **[decided]** = direction agreed, ready to build; **[open]** = path not chosen yet;
 **[watch]** = no change, keep an eye on it; **[tentative]** = proposal for later design or
@@ -472,15 +471,11 @@ From the belief-model doc's open items (`docs/belief_model.md`), as of Nov 16.
   - **Measure it again once good people lie for safety** in about 1 game in 5 or 6: one of them may claim a gift somebody else really holds.
   Owner **Lantern**. `[watch]`
 
-- **Are NPCs harder to fool than they should be?** (Michael accepted, Dec 24.) An investigation told as a story: follow how suspicion shifts over several
-  days, especially of people at zero suspicion, and judge whether NPCs are still a bit harder to fool than they should be. Start
-  from Lantern's Dec 24 measurement of the zero floor (about 100 ten-person games), including the few replies that agree when
-  nothing moved. Not a priority. Owner **Lantern**. `[open]`
-
-- **What tells the town so much by the second evening?** (Michael accepted, Dec 26.) A measurement only, from Lantern's study of the item above
-  (`docs/design/fooling_study.md`). From the second evening, with nobody leading the town, its most suspected person is evil about four times in five. Trace which
+- **What tells the town so much by the second evening?** (Michael accepted, Dec 26.) A measurement only, from Lantern's study of whether NPCs are too hard to fool
+  ([fooling_study.md](docs/design/fooling_study.md)). From the second evening, with nobody leading the town, its most suspected person is evil about four times in five. Trace which
   evidence does it: walks, readings, clashing claims or votes. If one source does most of the work, that's the place for evil to fool people
-  longer. Owner **Lantern**. In progress. `[decided]`
+  longer. Owner **Lantern**. Measured, Dec 27 ([second_evening_sources.md](docs/design/second_evening_sources.md)): good people's readings do about
+  three quarters of it, and evil's false readings barely help evil. Its options wait for Michael. `[decided]`
 
 ## Closed
 
