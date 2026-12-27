@@ -281,6 +281,9 @@ static func evil_marked_bluff(w, n, why: String) -> bool:
 static func evil_burden_bluff(w, n, kind: String, why: String) -> bool:
 	if not n.is_evil() or not on_script(w, kind) or load("res://sim/gainsayer_callout.gd").ruled_out_by_team(w, n, kind):
 		return false
+	# The town has been told nobody holds it, and it minds (Michael, Dec 27; playtest 76676). A bluff it has already made it keeps up.
+	if str(w.evil_plan.get("burden_bluffs", {}).get(n.id, "")) != kind and load("res://sim/denied_excuse.gd").avoids(w, n, kind):
+		return false
 	var contested: bool = not known_claimants(w, n, kind).is_empty()
 	if contested and kind != "unrequited":
 		return false
@@ -311,7 +314,8 @@ static func evil_burden_bluff(w, n, kind: String, why: String) -> bool:
 ## same public tier a real holder would, damped by its caution ("bolder with silence follows
 ## the same rules as good", Michael Q16). Very rare on day 1.
 static func evil_silence_claim(w, n) -> Dictionary:
-	if n.silenced or not n.is_evil() or not on_script(w, "marked") or not known_claimants(w, n, "marked").is_empty() or load("res://sim/gainsayer_callout.gd").ruled_out_by_team(w, n, "marked"):
+	if n.silenced or not n.is_evil() or not on_script(w, "marked") or not known_claimants(w, n, "marked").is_empty() or load("res://sim/gainsayer_callout.gd").ruled_out_by_team(w, n, "marked") \
+			or load("res://sim/denied_excuse.gd").avoids(w, n, "marked"):
 		return {}
 	if str(w.evil_plan.get("bluffs", {}).get(n.id, "")) == "":
 		return {}
