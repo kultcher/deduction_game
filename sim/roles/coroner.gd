@@ -306,10 +306,11 @@ static func readers_of(w, id: String) -> Array:
 	return out
 
 
-## Whoever it told keeps it to themselves while the person lives, so evil can't play around the choice.
+## Whoever it told keeps it to themselves while the person lives, so evil can't play around the choice. Once the town has heard it there's nothing to pass
+## on, and a repeat would count as heard from the Coroner (Lantern on #1517; _friend_speaks).
 func may_pass_on(w, e: Dictionary) -> bool:
 	var d: Dictionary = e.get("data", {})
-	return not d.get("assigned", false) or not w.by_id.has(str(d.get("target", ""))) or not w.by_id[str(d.target)].alive
+	return not d.get("assigned", false) or (not e.get("shared", false) and (not w.by_id.has(str(d.get("target", ""))) or not w.by_id[str(d.target)].alive))
 
 
 # ---------------------------------------------------------------- the reading

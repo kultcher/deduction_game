@@ -58,6 +58,8 @@ func _friend_heard() -> void:
 	c.coroner_resolved = true
 	var chose: Dictionary = {"role": "coroner", "day": 1, "phase": 2, "shared": false, "true": true, "data": {"target": f.t.id, "chosen": 1, "assigned": true}, "text": "test choice"}
 	c.dialogue_memory["coroner_confided"] = {"to": f.friend.id, "day": 1, "entry": chose}
+	f.friend.hearsay.append({"kind": "reading", "entry": chose, "about": "", "from": c.id, "key": "coroner_choice:" + c.id})
+	check(load("res://sim/gifts.gd").may_pass_on(w, chose), "the person dead, the friend may speak of it")
 	c.info_log = [{"role": "coroner", "day": 2, "phase": 0, "data": {"target": f.t.id, "chosen": 1, "align": "evil" if f.t.is_evil() else "good", "roles": ["demon"]}, "text": "test list", "shared": false, "true": true}]
 	var lines: Array = []
 	load("res://sim/mind_meeting.gd")._go_public(w, c, lines, [], true)
@@ -67,6 +69,7 @@ func _friend_heard() -> void:
 	var word: Array = cards.filter(func(x): return str(x.get("role", "")) == "coroner" and x.get("data") is Dictionary and x.data.get("assigned", false))
 	check(word.size() == 1 and word[0].get("passed_by", {}).keys() == [f.friend.id], "a listener holds it as the friend's word: %s" % str(word.map(func(x): return x.get("passed_by", {}))))
 	check(CoronerList.vouched(cards, f.l.id) == [[c.id, [f.friend.id]]], "and only the friend knew beforehand, not the listener: %s" % str(CoronerList.vouched(cards, f.l.id)))
+	check(not load("res://sim/gifts.gd").may_pass_on(w, chose), "told to the town, it isn't passed on in private again, which would make it the Coroner's own word to whoever hears it (Lantern on #1517)")
 
 
 static func dealt_from():
