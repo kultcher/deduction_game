@@ -269,6 +269,13 @@ func _init() -> void:
 		dead.claimed_role = "dowser"
 		dead.claim_public = true
 		dead.info_log = []
+		# A Dowser reads the crowd they stood in by day (Michael, Dec 27), so everyone is put together at the tavern on the
+		# day the relay would be about: the Demon, that neighbour and whoever else evil frames.
+		var crowd_key: String = w.time_key(maxi(1, dead.death_day - 1), C.MORNING)
+		var crowd: Array = w.npcs.duplicate()
+		var stood: Array = crowd.map(func(x): return x.history.get(crowd_key, ""))
+		for x in crowd:
+			x.history[crowd_key] = "tavern"
 		w.evil_plan["demon_frame"] = block_goods[0].id  # first of the Demon's good neighbours
 		w.public_log.push_back({"day": w.day - 1, "kind": "reading", "by": others[0].id, "subjects": [w.demon_id]})
 		var tally: Dictionary = {"readings": 0, "cleared": 0}
@@ -286,6 +293,8 @@ func _init() -> void:
 		_check(tally.readings > 0, "a broken Medium relays made-up readings in this staging (%d)" % tally.readings)
 		_check(tally.cleared == 0, "a broken Medium never relays a reading that clears the Demon frame (%d of %d)" % [tally.cleared, tally.readings])
 		w.public_log.pop_back()
+		for i in crowd.size():
+			crowd[i].history[crowd_key] = stood[i]
 		w.evil_plan["demon_frame"] = saved.df
 		dead.alive = saved.alive
 		dead.death_day = saved.dd

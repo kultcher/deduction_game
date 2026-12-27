@@ -87,8 +87,14 @@ func pick_targets(w, m, _mind, before_day: int = -1):
 func medium_item(w, m, dead, broken: bool, mind) -> Dictionary:
 	var C = content()
 	if broken:
-		var who = w.pick(w.living().filter(func(x): return x != m))
-		return {"type": "sighting", "who": who.id, "block": who.home_block, "night": maxi(0, dead.death_day - 1), "lie": true}
+		# Someone the dead could have seen: a neighbour out on the street they share, who wasn't really out (Michael, Dec 27;
+		# playtest 54667). With no such neighbour, anyone out on the dead's street.
+		var nt: int = maxi(0, dead.death_day - 1)
+		var others: Array = w.living().filter(func(x): return x != m)
+		var indoors: Array = others.filter(func(x): return not str(x.history.get(w.time_key(nt, C.NIGHT), "home")).begins_with("night:"))
+		var near: Array = indoors.filter(func(x): return x.home_block == dead.home_block)
+		var who = w.pick(near if not near.is_empty() else (indoors if not indoors.is_empty() else others))
+		return {"type": "sighting", "who": who.id, "block": dead.home_block, "night": nt, "lie": true}
 	for e in dead.info_log:
 		if not e.get("shared", false) and not e.get("disowned", false) and C.ROLES.get(e.get("role", ""), {}).get("kind", "") == "info":
 			e["shared"] = true

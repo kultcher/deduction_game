@@ -745,13 +745,21 @@ static func _fake_medium_item(w, n, dd, s: String, raw: bool = false) -> Diction
 	if s == "" or not w.by_id.has(s_sight) or not w.by_id.has(s_read):
 		return {}
 	var sg = w.by_id[s_sight]
+	# Where the town knows the dead was that night, if they were seen out: they can't have been at home, nor have watched
+	# their own street from elsewhere (Michael, Dec 27; playtest 54667).
+	var away: Dictionary = load("res://sim/take_back.gd").seen_out(w, dd)
+	var at_home := func(nt: int) -> bool: return not away.has(nt)
+	var on_street := func(nt: int) -> bool: return str(away.get(nt, "")) in ["", dd.home_block]
 	if w.chance(C.MEDIUM_USELESS_CHANCE):
-		# An empty one names someone harmless: never a frame, whom it would clear.
-		var gs: Array = w.living_good().filter(func(x): return x.id != s and x.id != s_read and x.id != s_sight)
+		# An empty one names someone harmless: never a frame, whom it would clear. Only a neighbour of the dead's, whom they
+		# could have seen out on the street they share (Michael, Dec 27; playtest 54667).
+		var gs: Array = w.living_good().filter(func(x): return x.id != s and x.id != s_read and x.id != s_sight and x.home_block == dd.home_block and on_street.call(night))
 		if not gs.is_empty() and not knows_dark(w, night) and w.chance(0.5):
 			var g = w.pick(gs)
 			return {"item": {"type": "sighting", "who": g.id, "block": g.home_block, "night": night, "lie": true, "idle": true},
 				"why": "passed on a harmless sighting from the late %s: %s out on their own street" % [dd.id, g.id]}
+		if not at_home.call(night):
+			return {"item": {"type": "nothing", "lie": false}, "why": "said the late %s had nothing new to tell" % dd.id}
 		return {"item": {"type": "home", "night": night, "block": dd.home_block, "lie": false},
 			"why": "passed on that the late %s was at home, which harmed nobody" % dd.id}
 	var frames: int = w.evil_plan.get("medium_frames", 0)
@@ -770,7 +778,7 @@ static func _fake_medium_item(w, n, dd, s: String, raw: bool = false) -> Diction
 	var frame_night: int = night if night >= 1 else maxi(1, dd.death_day)
 	# A delayed Demon's frame is told the day after the visit, never late (Michael, Dec 4): the
 	# dead mark's relay would only come two nights after it, so the Medium frames nobody then.
-	if frame_ok and sg.home_block != dd.home_block and not _delayed_demon(w) and not knows_dark(w, frame_night):
+	if frame_ok and sg.home_block != dd.home_block and not _delayed_demon(w) and not knows_dark(w, frame_night) and on_street.call(frame_night):
 		opts.append([1.5, {"item": {"type": "sighting", "who": s_sight, "block": dd.home_block, "night": frame_night, "lie": true},
 			"why": "claimed the late %s saw %s, evil's scapegoat, out near their cottage on their last night" % [dd.id, s_sight], "frames": true}])
 	if dd.info_log.any(func(e): return e.get("shared", false)):
@@ -779,8 +787,11 @@ static func _fake_medium_item(w, n, dd, s: String, raw: bool = false) -> Diction
 	if said != "" and w.by_id.has(said) and w.by_id[said].alive and not w.by_id[said].is_evil():
 		opts.append([0.8, {"item": {"type": "suspicion", "about": said, "lie": false},
 			"why": "repeated the late %s's open distrust of %s" % [dd.id, said], "frames": false}])
-	opts.append([0.4, {"item": {"type": "home", "night": night, "block": dd.home_block, "lie": false},
-		"why": "said only that the late %s was at home" % dd.id, "frames": false}])
+	if at_home.call(night):
+		opts.append([0.4, {"item": {"type": "home", "night": night, "block": dd.home_block, "lie": false},
+			"why": "said only that the late %s was at home" % dd.id, "frames": false}])
+	elif not opts.any(func(o): return str(o[1]["item"]["type"]) == "nothing"):
+		opts.append([0.4, {"item": {"type": "nothing", "lie": false}, "why": "said the late %s had nothing new to tell" % dd.id, "frames": false}])
 	var total = 0.0
 	for o in opts:
 		total += o[0]
@@ -1003,7 +1014,9 @@ static func _fake_dead_reading(w, n, dd, role: String, s: String, night: int, ow
 		return {}
 	if role in C.START_ROLES:
 		night = 0
-	if not own_guard and dd.info_log.any(func(e): return e.get("shared", false) and e.get("role", "") == role and e.get("day", -1) == night):
+	elif not own_guard:
+		night = _untold_night(w, dd, role, night)
+	if night < 0 or (not own_guard and _shared_reading(dd, role, night)):
 		return {}
 	var sg = w.by_id[s]
 	var goods: Array = w.living_good().filter(func(x): return x != dd)
@@ -1014,8 +1027,54 @@ static func _fake_dead_reading(w, n, dd, role: String, s: String, night: int, ow
 	var e = {"role": role, "day": night, "fake": true}
 	var rdef = C.role_def(role)
 	if rdef != null:
-		return rdef.fake_medium_reading(w, n, dd, s, sg, d, goods, other, e, _demon_implicated(w))
+		var r: Dictionary = rdef.fake_medium_reading(w, n, dd, s, sg, d, goods, other, e, _demon_implicated(w))
+		# Some gifts pick their own date, so what comes back is checked too.
+		if r.is_empty() or not could_have_learned(w, dd, r["entry"]) or (not own_guard and _shared_reading(dd, role, int(r["entry"].get("day", -1)))):
+			return {}
+		return r
 	return {}
+
+## Whether the dead soul told anyone its reading for that night in that gift.
+static func _shared_reading(dd, role: String, night: int) -> bool:
+	return dd.info_log.any(func(e): return e.get("shared", false) and str(e.get("role", "")) == role and int(e.get("day", -1)) == night)
+
+## The night a made-up reading from the dead is about, or -1 if there's none. For a gift about a hanging, the latest hanging
+## they lived to read and never told of. For the rest it's `night`, or the gift's first night if that comes later and they
+## lived to it: someone killed on the first night of a gift had read it before they died (Michael, Dec 27; playtest 54667).
+static func _untold_night(w, dd, role: String, night: int) -> int:
+	var last: int = last_reading_night(dd, role)
+	if role == "gravedigger":
+		var days: Array = w.npcs.filter(func(x): return x != dd and not x.alive and x.death_cause == "executed" and int(x.death_day) <= last \
+			and not _shared_reading(dd, role, int(x.death_day))).map(func(x): return int(x.death_day))
+		return days.max() if not days.is_empty() else -1
+	var first: int = int(C.role_def(role).min_gift_day)
+	var at: int = maxi(night, first)
+	return at if at <= last else -1
+
+## Whether the dead soul could have learned this made-up reading while they lived: their gift works at that time, they were
+## alive for it, and any death it's about had happened by then (Michael, Dec 27; playtest 54667: a Gravedigger killed on the
+## first night "learned" what someone hanged the next day had been). Every reading made up for the dead passes through it.
+static func could_have_learned(w, dd, e: Dictionary) -> bool:
+	var role: String = str(e.get("role", ""))
+	var def = C.role_def(role)
+	if def == null:
+		return false
+	var day: int = int(e.get("day", -1))
+	var phase: int = int(e.get("phase", C.NIGHT))
+	var phase_name: String = str({C.MORNING: "morning", C.AFTERNOON: "afternoon", C.EVENING: "evening"}.get(phase, "night"))
+	if not def.is_valid_gift_time({"day": day, "phase": phase_name}):
+		return false
+	if day > (int(dd.death_day) if phase == C.MORNING else last_reading_night(dd, role)):
+		return false
+	var d: Dictionary = e.get("data", {})
+	# A hanging is read the night it happens; a charge's role the morning after they die.
+	if d.has("executed"):
+		var h = w.by_id.get(str(d["executed"]))
+		return h != null and not h.alive and h.death_cause == "executed" and int(h.death_day) == day
+	if role == "executor" and d.has("role"):
+		var c = w.by_id.get(str(d.get("target", "")))
+		return c != null and not c.alive and int(c.death_day) == day - 1
+	return int(d.get("day_heard", day)) <= day
 
 ## Whether the town has seen this soul proven innocent: by a Martyr's save, or by their own "the
 ## Demon came for me" after a ward held, which is always true (Michael, Nov 29, Dec 10).

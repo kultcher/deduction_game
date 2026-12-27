@@ -280,7 +280,15 @@ func run_morning_bluff(w, n) -> bool:
 
 func fake_medium_reading(w, _n, dd, s: String, _sg, _d, _goods: Array, _other: Callable, e: Dictionary, _demon_implicated: bool) -> Dictionary:
 	var C = content()
-	var prior_dead: Array = w.npcs.filter(func(x): return x != dd and not x.alive and int(x.death_day) >= 0 and int(x.death_day) < int(dd.death_day))
+	# An Executor has one charge: if the dead had named theirs, it can only be about them, and only until they told what
+	# that charge was (Michael, Dec 27; playtest 54667).
+	var charge: String = ""
+	for pe in dd.info_log:
+		if pe.get("shared", false) and str(pe.get("role", "")) == "executor":
+			charge = str(pe["data"].get("target", ""))
+			if pe["data"].has("role"):
+				return {}
+	var prior_dead: Array = w.npcs.filter(func(x): return x != dd and not x.alive and int(x.death_day) >= 0 and int(x.death_day) < int(dd.death_day) and charge in ["", x.id])
 	if not prior_dead.is_empty():
 		var ex = prior_dead[0]
 		var rl: String = ""
@@ -299,7 +307,7 @@ func fake_medium_reading(w, _n, dd, s: String, _sg, _d, _goods: Array, _other: C
 		e["text"] = _role_text(ex.name, rl)
 		return {"entry": e, "why": "made up a reading from the late Executor %s that %s was the %s" % [dd.id, ex.id, content().role_name(rl)], "frames": not ex.is_evil()}
 	var cands: Array = w.npcs.filter(func(x): return x != dd)
-	if cands.is_empty():
+	if cands.is_empty() or charge != "":
 		return {}
 	var pick_t = w.by_id[s] if (s != "" and s != dd.id and w.by_id.has(s)) else w.pick(cands)
 	e["day"] = 0
