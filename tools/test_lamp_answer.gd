@@ -5,6 +5,7 @@ extends SceneTree
 const Frozen = preload("res://tools/fixtures/frozen_town.gd")
 const Live = preload("res://game/workshop_canvas.gd")
 const LampAnswer = preload("res://workshop/lamp_answer.gd")
+const BorrowedFace = preload("res://sim/borrowed_face.gd")
 const CanvasModel = preload("res://workshop/canvas_model.gd")
 
 var checks := 0
@@ -27,17 +28,24 @@ func _run() -> void:
 	var view: Dictionary = Live.view(g)
 	var first: Dictionary = _count(view, 1)
 	var keys := func(v: Dictionary, card: Dictionary) -> Array: return LampAnswer.choices(v, card).map(func(c): return c.key)
-	check(keys.call(view, first) == ["demon", "changeling", "poisoner", "maniac", "medium:agnes", "warden:bart", "wakeman", "unrequited"],
+	check(keys.call(view, first) == ["demon", "changeling", "poisoner", "maniac", "warden:bart", "wakeman", "unrequited"],
 		"the Demon, the Minions and gifts on the script that walk, and an Unrequited, each with whoever has claimed it (%s)" % str(keys.call(view, first)))
 	check("warden:bart" not in keys.call(view, _count(view, 0)) and "warden" not in keys.call(view, _count(view, 0)), "not a gift with no work that night: a Warden has none on the first")
+	var same := true
+	for role in view.script_walkers:
+		for night in range(5):
+			same = same and LampAnswer._out_on(view, role, night) == BorrowedFace.walks_on(g.w, role, night)
+	check(same, "each gift is out on the nights the game sends it: a Medium only once the Demon has killed")
 
 	var other = Frozen.thaw(Frozen.load_file("res://tests/fixtures/playtest_84166_day4.town")).g
 	var later: Dictionary = Live.view(other)
 	check("unrequited:nisha" in keys.call(later, _count(later, 1)) and "unrequited" in keys.call(later, _count(later, 2)), "a claimant who had died by then isn't named: it could be someone else")
 
-	# The two views below are changed by hand: a Sexton on the script, and one person claiming a gift and a Burden.
+	# The view below is changed by hand: a Sexton on the script, a Demon that strikes early, and one person claiming a gift and a Burden.
 	var tolled: Dictionary = view.duplicate(true)
 	tolled.script_walkers.append("sexton")
+	tolled.first_guard_night = 0
+	check("warden:bart" in keys.call(tolled, _count(view, 0)), "a Warden guards the first night too where the script's Demon could strike then")
 	check(LampAnswer.walks("sexton") and "sexton" in keys.call(tolled, first), "a Sexton is offered too, though they only walk the night they toll")
 	tolled.cards.append({"id": "c", "kind": "claim", "role": "sexton", "subject": "odette", "source": "odette"})
 	var toll: Dictionary = {"id": "t", "kind": "report", "role": "sexton", "source": "odette", "data": {"night": 1}}
@@ -58,7 +66,9 @@ func _run() -> void:
 		evil = model.apply_answer(first, evil, "out", key)
 	check(evil.positive.is_empty() and LampAnswer.check(first, evil) == {"count": 1, "picked": 3, "unplaced": 0, "over": true}, "three roles against a count of one can be chosen, and that's what it shows")
 	check(LampAnswer.check(first, {}).unplaced == 1, "nobody chosen leaves one the player can't place")
-	var crowd: Dictionary = model.apply_answer(first, answer, "out", "medium:agnes")
+	var more: Dictionary = first.duplicate(true)
+	more.night = 3   # Agnes, a Medium, was out by then: the same count, on a night made here
+	var crowd: Dictionary = model.apply_answer(more, answer, "out", "medium:agnes")
 	check(crowd.out.size() == 2 and crowd.positive.is_empty(), "more people named than were counted aren't passed on as the answer")
 	check(model.apply_answer(first, answer, "out", "nightwatch:bart") == answer, "a role that isn't offered changes nothing")
 	check(model.answer_parts(evil) == ["the Demon, the Poisoner, the Changeling"], "the answer reads back in the order it was given")

@@ -34,7 +34,7 @@ static func choices(view: Dictionary, card: Dictionary) -> Array:
 		if who not in claims[role]:
 			claims[role].append(who)
 	for role in view.get("script_walkers", []):
-		if C.role_def(role).is_valid_gift_time({"day": night, "phase": "night"}):
+		if _out_on(view, role, night):
 			for who in claims.get(role, [] if role == "lamplighter" else [""]):   # the reader is the Lamplighter, unless someone else says they are
 				# A Sexton who has told which night they tolled was home on the others.
 				var tolls: Array = view.cards.filter(func(c): return role == "sexton" and c.get("kind", "") == "report" and c.get("role", "") == role and str(c.get("source", "")) == who and c.get("data", {}).has("night"))
@@ -51,6 +51,21 @@ static func choices(view: Dictionary, card: Dictionary) -> Array:
 static func walks(role: String) -> bool:
 	var def = C.role_def(role)
 	return def != null and (def.night_walk or def.walks_some_nights)
+
+
+## Whether a gift could have taken its holder out that night, as the town knows it (BorrowedFace.walks_on is the sim's own): a Warden guards
+## from the first night only where the script's Demon could strike then (Codex on #1554), and a Medium goes out once the Demon has killed.
+static func _out_on(view: Dictionary, role: String, night: int) -> bool:
+	match role:
+		"warden":
+			return night >= int(view.get("first_guard_night", 1))
+		"medium":
+			var timeline: Dictionary = view.get("timeline", {})
+			var hanged: Array = []
+			for day in timeline.get("executions", {}):
+				hanged.append_array(timeline.executions[day])
+			return timeline.get("deaths", {}).keys().any(func(p): return int(timeline.deaths[p]) <= night and p not in hanged)
+	return C.role_def(role).is_valid_gift_time({"day": night, "phase": "night"})
 
 
 static func _choice(group: String, role: String, who: String = "") -> Dictionary:
