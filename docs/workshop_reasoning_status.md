@@ -853,6 +853,10 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
 
 - **2026-12-27 (evil remembers being caught out; Michael, Dec 27):** Shown a sighting of its own night out, evil went on to hint at a gift that stays home, and then claimed it. → It remembers the night, and before it
   names or claims a gift it may take a spare that explains it. If not, it keeps quiet in private, and before the town it blunders. `test_caught_out_bluff`.
+- **2026-12-27 (what a Gainsayer rules out; Michael, Dec 27; playtest 76676):** The Workshop let only a sighting (or a person's own night-walking gift) contradict a card,
+  and only a home alibi. Desmond's "there's no Changeling" couldn't be set against Greta's "that was a Changeling". → A Gainsayer's reading also contradicts a
+  Changeling excuse, and a claim to the burden it rules out; either side can be the one doubted. What the judge makes of the pair is unchanged here.
+  `test_gainsayer_contradicts`.
 - **2026-12-27 (a challenge left out of its case; playtest 54667):** With a challenge's string to the
   premise cut and the reading linked there instead, the board still showed the reading strung to its
   challenge, and the case filed it as plain support. → The two go into a case together (section 3). How a
