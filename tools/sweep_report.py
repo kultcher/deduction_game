@@ -82,6 +82,8 @@ def cell_label(k):
         forced = ", %s forced%s" % (d, forced)
     if "_force_" in mode:
         mode, d = mode.split("_force_", 1)
+        if d.endswith("_only"):
+            d = d[: -len("_only")] + " alone on the script,"
         forced = ", %s forced%s" % (d, forced)
     names = {"bot_pre_m4": "bot (pre-M4)", "no_present": "bot, no presenting", "present_vote": "bot, present and vote",
              "bot_nocross": "bot, no cross-checks", "bot_nodeclare": "bot, no declaring"}

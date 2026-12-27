@@ -38,7 +38,7 @@ def record_mode(a):
 
 def force_suffix(a):
     """A forced demon type and a forced Minion, as autoplay's _mode_name names them."""
-    return ("_force_" + a.force_demon if getattr(a, "force_demon", "") else "") + \
+    return ("_force_" + a.force_demon + ("_only" if getattr(a, "only_demon", False) else "") if getattr(a, "force_demon", "") else "") + \
         ("_minion_" + a.force_minion if getattr(a, "force_minion", "") else "")
 
 
@@ -155,7 +155,7 @@ class Worker:
             if "nodeclare" in flags:
                 cmd.append("--no-declare")  # Phase 5: never declares the demon type
             if self.a.force_demon:
-                cmd += ["--force-demon", self.a.force_demon]
+                cmd += ["--force-demon", self.a.force_demon] + (["--only-demon"] if self.a.only_demon else [])
             if self.a.force_minion:
                 cmd += ["--force-minion", self.a.force_minion]
             if getattr(self.a, "storyteller", ""):
@@ -270,6 +270,7 @@ def main():
     ap.add_argument("--mode", required=True, help="passive, bot, bot_pre_m4, no_present or present_vote, "
                     "optionally with _nocross / _nodeclare (Phase 5)")
     ap.add_argument("--force-demon", default="", help="deal this demon type (autoplay --force-demon), e.g. daykiller")
+    ap.add_argument("--only-demon", action="store_true", help="the forced demon type is the only one on the script")
     ap.add_argument("--force-minion", default="", help="deal this Minion (autoplay --force-minion), e.g. maniac")
     ap.add_argument("--storyteller", default="", choices=["", "auto", "off", "neutral", "evil", "good"],
                     help="the Storyteller's mode during play (autoplay --storyteller), for the three-way test")
@@ -289,6 +290,8 @@ def main():
     ap.add_argument("--echo", action="store_true")
     a = ap.parse_args()
     split_mode(a.mode)
+    if a.only_demon and not a.force_demon:
+        raise SystemExit("--only-demon needs --force-demon")
     first, last = [int(x) for x in a.seeds.split(":")]
     os.makedirs(a.out, exist_ok=True)
     n = last - first

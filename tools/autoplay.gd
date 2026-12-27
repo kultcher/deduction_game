@@ -16,7 +16,7 @@
 ##
 ## --force-town ID[,ID] deals those town gifts, adding them to the script (an experimental one: --force-town diviner).
 ## --force-demon ID deals that demon type (the Demon stays on the script too, so the
-## solver weighs both): e.g. --force-demon daykiller for the Hexer.
+## solver weighs both): e.g. --force-demon daykiller for the Hexer. --only-demon leaves it alone on the script.
 ## --storyteller MODE sets the Storyteller's hand during play (sim/storyteller.gd): auto (play's
 ## default: it reads the town), off (no Storyteller), neutral (choices drawn evenly from its own
 ## stream), evil or good (lean that way on every night and choice). Michael's three-way test
@@ -141,6 +141,7 @@ var dynamic_scripts = false
 var starter = false
 var experimental: Array = []   # --experimental SIDE[,SIDE]: with --dynamic, sides that may draw experimental roles
 var force_town: Array = []     # --force-town ID[,ID]: deal these town gifts, adding them to the script
+var only_demon = false          # --only-demon: the forced demon type is the only one on the script
 var force_minion = ""         # --force-minion ID: deal this minion, adding it to the script
 var storyteller_mode = ""     # --storyteller MODE (sim/storyteller.gd); "" = play's default
 var force_demon = ""          # --force-demon ID: deal this demon type, with the Demon also on the script (demon types step 3)
@@ -183,6 +184,11 @@ func _init() -> void:
 		return
 	force_demon = str(args.get("force-demon", ""))
 	force_minion = str(args.get("force-minion", ""))
+	only_demon = args.has("only-demon")
+	if only_demon and force_demon == "":
+		push_error("--only-demon needs --force-demon")
+		quit(2)
+		return
 	force_town = Array(str(args.get("force-town", "")).split(",", false))
 	storyteller_mode = str(args.get("storyteller", ""))
 	if storyteller_mode != "" and not storyteller_mode in Storyteller.MODES:
@@ -324,6 +330,8 @@ func _play(seed_v: int, npc_count: int, log_dir: String, echo: bool) -> Dictiona
 		if not force_demon in case_script.demons:
 			case_script.demons.append(force_demon)
 		case_script.forced = case_script.forced.filter(func(r): return not r in case_script.demons) + [force_demon]
+		if only_demon:   # the town weighs one Demon type, as on a script built with only this one (Seneschal, Dec 27)
+			case_script.demons.assign([force_demon])
 	if force_minion != "":
 		if case_script == null:
 			case_script = ScriptDef.default_script()
@@ -806,7 +814,7 @@ static func new_action_kind(game, command: String) -> String:
 func _mode_name() -> String:
 	# A forced demon type is part of the cell too, so sweep records of a forced cell never
 	# merge with the same mode and seed dealt normally (Codex, #138).
-	var forced: String = "_force_" + force_demon if force_demon != "" else ""
+	var forced: String = "_force_" + force_demon + ("_only" if only_demon else "") if force_demon != "" else ""
 	# And a forced Minion (Seneschal, Dec 27: the Maniac's cell beside the ordinary one).
 	if force_minion != "":
 		forced += "_minion_" + force_minion
