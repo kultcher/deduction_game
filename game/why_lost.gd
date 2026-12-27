@@ -196,13 +196,15 @@ static func knew(g) -> bool:
 ##   readings      the reader's own record. One they never had is a lie, whoever put it in their mouth: evil's inventions for the dead, at
 ##                 the meeting or in talk, and its answers to someone else's (Evil.dead_invention, RelayContest). Taking a claim back
 ##                 changes nothing: the reading was true or it wasn't.
-##   messages      a Medium's own record, and what the message passes on. A lying Medium can still pass on something true.
+##   messages      a Medium's own record, and what the message passes on. A broken Medium's false message is broken, whatever it seemed to hear.
 ##   sightings     at night, by whom they say they saw; a stolen face they really saw isn't a lie
 ##   homes         "I was home" and "I was out", by where they were; "they stayed in", by whether they watched
+##   duties        "I kept watch", "I stood guard", by whether that's their gift
 ##   own faces     by whether they saw it
 ##   gifts         a claim to one they don't hold, a good soul's safety lie included
 ##   Burdens       a claim to one they don't hold
-## Not counted: opinions, hints and refusals, which state nothing; where people were by day; and a true reading of someone who registers wrong.
+## Not counted: opinions, hints and refusals, which state nothing; where people were by day; and a working gift's reading of a Red Herring or a
+## Marked soul, which nobody could have known was wrong.
 static func falsehood(w, card: Dictionary) -> String:
 	var n = w.by_id.get(str(card.get("source", "")))
 	var night: int = int(card.get("day", -1)) if int(card.get("phase", -1)) == C.NIGHT else -1
@@ -211,8 +213,10 @@ static func falsehood(w, card: Dictionary) -> String:
 		"info":
 			return _reading(w, n, card)
 		"sighting":
-			if night < 0 or who.is_empty() or str(card.get("source", "")) == "player" or (n != null and who[0] == n.id):
+			if night < 0 or who.is_empty() or str(card.get("source", "")) == "player":
 				return ""
+			if n != null and who[0] == n.id:
+				return _own_night(w, n, card, night)
 			# Passed on unnamed: by whether anyone saw it.
 			return "" if ([n] if n != null else w.npcs).any(func(x): return _holds(x, "saw", night, str(who[0]), str(card.get("block", "")))) else "lie"
 		"alibi":
@@ -238,17 +242,44 @@ static func _holds(n, kind: String, night: int, who: String, block: String = "")
 
 
 static func _reading(w, n, card: Dictionary) -> String:
-	var same := func(e: Dictionary) -> bool:
-		return str(e.get("role", "")) == str(card.get("role", "")) and int(e.get("day", -1)) == int(card.get("day", -1)) and Social.reading_data_key(e.get("data", {})) == Social.reading_data_key(card.get("data", {}))
-	# Passed on unnamed: whoever's it was.
+	# Passed on unnamed, it could be anyone's who read the same: true if any of theirs was, and a lie only if all of them were.
 	var found: Array = []
 	for x in ([n] if n != null else w.npcs):
-		found.append_array(x.info_log.filter(same))
-	if found.is_empty():
-		return "lie"
-	var e: Dictionary = found[0]
+		for e in x.info_log:
+			if str(e.get("role", "")) == str(card.get("role", "")) and int(e.get("day", -1)) == int(card.get("day", -1)) and Social.reading_data_key(e.get("data", {})) == Social.reading_data_key(card.get("data", {})):
+				found.append(_entry(w, x, e))
+	return "" if "" in found else "broken" if "broken" in found else "lie"
+
+
+## One reading in its reader's own record (`n`).
+static func _entry(w, n, e: Dictionary) -> String:
 	var item: Dictionary = e.get("data", {}).get("item", {})
-	var original: Dictionary = item.get("entry", {})
-	if (e.get("fake", false) and item.get("lie", true)) or original.get("fake", false):
-		return "lie"
-	return "" if e.get("fake", false) or (e.get("true", true) and original.get("true", true)) else "broken"
+	if e.get("fake", false):
+		return "lie" if item.get("lie", true) else ""   # a lying Medium can still pass on something true
+	if not e.get("true", true) and _was_broken(w, n, e):
+		return "broken"
+	if item.get("lie", false):
+		return "lie"   # a sound Medium, told a lie by the evil dead
+	if item.get("entry", null) is Dictionary:
+		var dead = w.by_id.get(str(e.data.get("dead", "")))
+		return _entry(w, dead, item.entry) if dead != null else ""
+	# False from a working gift: a Red Herring, or a Marked soul registering as evil. Nobody lied, and nothing was broken.
+	return ""
+
+
+## Whether `n`'s gift wasn't working when it took reading `e`. The reason kept on the reading isn't enough: a poisoned Gravedigger's
+## reading of a Marked soul keeps the Marked one (stand-in review of #1533). Poison and a fallen omen last from one night to the next.
+static func _was_broken(w, n, e: Dictionary) -> bool:
+	if n.secret_mod == "delusional" or str(e.get("why", "")).split(" ")[0].trim_suffix(";") in ["poisoned", "delusional"]:
+		return true
+	var night: int = int(e.get("day", -1)) - (1 if e.has("phase") and int(e.phase) != C.NIGHT else 0)
+	return w.omen_nights.any(func(o): return int(o.night) == night) or w.dlog.entries.any(func(x): return x.type == "poison" and x.target == n.id and int(x.day) == night)
+
+
+## What someone says of their own night. A duty ("I kept watch", "I stood guard", "I walked the lamps") is false from anyone without that
+## gift; any other outing is false from someone who was home.
+static func _own_night(w, n, card: Dictionary, night: int) -> String:
+	var duty: String = "warden" if card.has("guard_claim") else str(card.get("duty", "nightwatch")) if card.get("watch_claim", false) or card.get("duty_claim", false) else ""
+	if duty != "":
+		return "" if str(n.role) == duty else "lie"
+	return "lie" if str(n.history.get(w.time_key(night, C.NIGHT), "")).begins_with("home:") else ""

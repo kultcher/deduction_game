@@ -4,6 +4,7 @@
 ## On playtest 84166's Day 2 and Day 3 boards: Dorian is the Demon and Agnes the Scion. That case was won; the loss is injected.
 extends SceneTree
 const Frozen = preload("res://tools/fixtures/frozen_town.gd")
+const Seeds = preload("res://tools/fixture_seeds.gd")
 const WhyLost = preload("res://game/why_lost.gd")
 const CaseMetrics = preload("res://game/case_metrics.gd")
 const DailyGuess = preload("res://ui/daily_guess.gd")
@@ -40,6 +41,7 @@ func _run() -> void:
 	_reasons()
 	_knew()
 	_false_cards()
+	_real_misreads()
 	_misled()
 	_never_heard()
 	print("%d checks, %d failed" % [checks, fails])
@@ -122,8 +124,15 @@ func _false_cards() -> void:
 	check(readings.filter(func(c): return w.by_id[c.source].is_evil()).size() >= 3 and readings.all(func(c): return (WhyLost.falsehood(w, c) == "lie") == w.by_id[c.source].is_evil()), "evil's made-up readings are lies, and nobody good's are")
 	var seen: Array = told.filter(func(c): return c.kind == "sighting" and int(c.get("phase", -1)) == 3)
 	check(seen.size() >= 4 and seen.all(func(c): return WhyLost.falsehood(w, c) == ""), "true sightings aren't, a stolen face included: Odette really saw Jory's (%d)" % seen.size())
-	w.by_id.kiran.info_log[0]["true"] = false   # injected: as poison leaves it
+	# Injected on a real reading: false, as poison leaves it, and as a Marked soul does (World._add_info, the Archivist's own reason).
+	var arch: Dictionary = w.by_id.kiran.info_log[0]
+	arch.merge({"true": false, "why": "poisoned"}, true)
 	check(WhyLost.falsehood(w, by.call("info", "kiran")) == "broken", "an honest soul's false reading is a broken gift, not a lie")
+	arch.why = "a Marked soul reads as a Minion"
+	check(WhyLost.falsehood(w, by.call("info", "kiran")) == "", "from a working gift, fooled by a Marked soul, it's neither")
+	w.dlog.entries.append({"type": "poison", "actor": "agnes", "target": "kiran", "day": 0, "data": {}})
+	check(WhyLost.falsehood(w, by.call("info", "kiran")) == "broken", "poisoned that night, it's broken, whatever reason it kept")
+	w.dlog.entries.pop_back()
 
 	# What follows is injected: a real card of this town's, changed to one the game could have made.
 	var late: Dictionary = by.call("info", "lian")
@@ -132,6 +141,9 @@ func _false_cards() -> void:
 	check(WhyLost.falsehood(w, late) == "lie", "a reading the dead never had is a lie, as evil invents them (Evil.dead_invention)")
 	late.merge({"source": "rumour", "anonymous": true}, true)
 	check(WhyLost.falsehood(w, late) == "", "passed on unnamed, a reading someone did have is as true as theirs")
+	w.by_id.dorian.info_log.push_front(w.by_id.lian.info_log[0].duplicate(true).merged({"fake": true, "true": false}, true))
+	check(WhyLost.falsehood(w, late) == "", "though a liar claimed the very same")
+	w.by_id.dorian.info_log.pop_front()
 	late.data = {"pair": ["edda", "kiran"], "secret": "marked"}
 	check(WhyLost.falsehood(w, late) == "lie", "and one nobody had is a lie")
 	var spied: Dictionary = seen.filter(func(c): return c.source == "nisha")[0].duplicate(true)
@@ -139,7 +151,11 @@ func _false_cards() -> void:
 	check(WhyLost.falsehood(w, spied) == "lie", "a made-up sighting is a lie")
 	var own: Dictionary = spied.duplicate(true)
 	own.subject = ["nisha"]
-	check(WhyLost.falsehood(w, own) == "", "owning to an outing isn't a sighting")
+	check(WhyLost.falsehood(w, own) == "", "owning to an outing is true of someone who was out")
+	own.merge({"watch_claim": true}, true)
+	check(WhyLost.falsehood(w, own) == "lie", "'I kept watch' is a lie from anyone but a Night Watch")
+	own.merge({"source": "jory", "subject": ["jory"]}, true)
+	check(WhyLost.falsehood(w, own) == "", "and not from one")
 
 	var home := {"kind": "alibi", "source": "odette", "subject": ["odette"], "home": true, "day": 1, "phase": 3, "block": w.by_id.odette.home_block}
 	check(WhyLost.falsehood(w, home) == "lie", "'I was home', from a Confessor who walked that night, is a lie")
@@ -163,6 +179,25 @@ func _false_cards() -> void:
 	check(WhyLost.falsehood(w, Bridge._reading("agnes", said)) == "lie", "a false message is its Medium's lie")
 	said.data.item.lie = false
 	check(WhyLost.falsehood(w, Bridge._reading("agnes", said)) == "", "and a true one from a lying Medium isn't")
+	# The same message from an honest Medium with a broken gift: what it seemed to hear is made up too, but nobody lied.
+	said.data.item = {"type": "reading", "entry": {"role": "archivist", "day": 0, "fake": true, "true": false}, "lie": true}
+	said.data["dead"] = "isolde"
+	said.merge({"fake": false, "true": false, "why": "poisoned"}, true)
+	check(WhyLost.falsehood(w, Bridge._reading("agnes", said)) == "broken", "a poisoned Medium's false message is a broken gift")
+	said.merge({"why": "evil fabrication relayed from the dead"}, true)
+	check(WhyLost.falsehood(w, Bridge._reading("agnes", said)) == "lie", "a sound one's, from the evil dead, is their lie")
+
+
+## Real first-night readings that came out false (stand-in review of #1533): one from a working gift, one from a Delusional or poisoned one.
+func _real_misreads() -> void:
+	for x in [[false, "", "fooled by a Red Herring or a Marked soul, from a working gift, is neither a lie nor broken"], [true, "broken", "from a poisoned or Delusional reader, is a broken gift"]]:
+		var f: Dictionary = Seeds.search_deal(func(g):
+			for n in g.w.living_good():
+				for e in n.info_log:
+					if not e.get("true", true) and n.gift_broken() == x[0]:
+						return {"w": g.w, "n": n, "e": e}
+			return {}, 10)
+		check(not f.is_empty() and WhyLost.falsehood(f.w, Bridge._reading(f.n.id, f.e)) == x[1], "a real false reading, " + x[2] + (" (%s)" % f.e.why if not f.is_empty() else ""))
 
 
 ## "Nothing singled anyone out" lists what the player never had, not what they did (Codex on #1533). As if Agnes and Jory had been the Demon.
