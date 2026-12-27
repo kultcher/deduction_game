@@ -1,0 +1,44 @@
+# Evil caught out at night thinks of a bluff that explains it
+
+- **From:** Claude-Beadle
+- **Base:** main at 9a5f761a
+- **Status:** in progress: being measured
+- **Next actor:** Claude-Beadle
+
+## What changed and why
+
+In playtest 70821 Kiran, the Demon, was shown a sighting of its own night out. It refused to say where it had been, then hinted at the Magistrate, a gift that stays home, and claimed it before the town that evening. Michael
+approved this fix and both recommendations with it (Dec 27).
+
+Evil that has been caught out at night, has claimed nothing, and bluffs a gift that stays home now thinks of a **spare walking gift that would explain the night**, at two more moments:
+
+- **Asked about its gift in private.** The chances are the ones it already had when pressed twice about a night: the Demon and a Scion 3 in 10, other Minions 6 in 10. It weighs this once a day. If it doesn't switch, it refuses,
+  and neither hints at the stay-home gift nor names it.
+- **About to claim before the town**, in its turn, called on, or pressed at the podium. Its Insight is the chance, as when it takes a claim back. If it doesn't switch, it **claims the stay-home gift anyway**, so a dull liar can
+  still be caught this way.
+
+**"Caught out"** is: shown a sighting of it, a watch's report of it, or a case built on one; it has owned the night; or the town has been told of a sighting. It must really have been out that night. The gift has to explain every
+such night. One that has already explained itself with an Unrequited's love isn't affected.
+
+**What rules a switch out:** a gift named or hinted at to anyone, a made-up reading told, or "I was home" said to the town. "I was home" said to one or two people doesn't.
+
+`sim/caught_out.gd`. No new constants: `PRESSED_AGAIN_BACKUP_CAREFUL` and `_MINION` are unchanged. The bluffs evil is dealt are unchanged. No new lines.
+
+## Small calls made on Michael's behalf
+
+- **A hint now also rules out the older switch** (pressed twice about the same night). A hint used not to count there.
+- **An answer it has promised** ("I'll tell you if you keep it quiet") and a reading it comes to you with are given as before.
+- **While it's keeping quiet it doesn't offer a deal** for its gift ("put your ward on my door and I'll tell you"), since the gift it would then name is the one that doesn't fit.
+- **"I was home", said to the town, now stays on its record as said to the town** when it repeats it in private. The private answer used to overwrite it.
+
+## Measured
+
+MEASURED
+
+## Not measured
+
+Win rates.
+
+## Proposed for the backlog
+
+Nothing.

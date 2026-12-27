@@ -1120,6 +1120,8 @@ class Dialogue:
 	## Evil pressed again about a night it owned with no walking bluff to tell: the chance per
 	## re-press that it backs into a walking gift no one has claimed. A Minion is bolder; the
 	## Demon and a Scion are careful.
+	## Also the chance, once a day, that one caught out at night with a stay-home bluff takes such a gift when asked about
+	## its own in private (sim/caught_out.gd; Michael, Dec 27).
 	const PRESSED_AGAIN_BACKUP_MINION = 0.6
 	const PRESSED_AGAIN_BACKUP_CAREFUL = 0.3
 	## "Are you the <gift>?" (playtest 52102, Michael, Nov 27): a right guess short of owning up

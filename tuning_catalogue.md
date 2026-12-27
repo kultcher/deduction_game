@@ -14,7 +14,7 @@ reads through another tuning constant. An unindexed value is not necessarily unu
 
 | Constant | Value | Note | Used in |
 | --- | --- | --- | --- |
-| `SETUPS` | `{ 7: {"town": 5, "minions": 1, "secrets": 1}, 10: {"town": 7, "minions": 2, "...` | Case sizes: townsfolk (one carries the secret), minions, demon. | `game/workshop_bridge.gd`, `sim/content.gd`, `sim/lie_guilt.gd`, `sim/script_def.gd`, `sim/storyteller_deal.gd`, `sim/taking_stock.gd`, `tools/autoplay.gd`, `ui/main_roles.gd`, `ui/new_case_screen.gd`, `workshop/reason_attribution_scoring.gd` |
+| `SETUPS` | `{ 7: {"town": 5, "minions": 1, "secrets": 1}, 10: {"town": 7, "minions": 2, "...` | Case sizes: townsfolk (one carries the secret), minions, demon. | `game/workshop_bridge.gd`, `sim/content.gd`, `sim/lie_guilt.gd`, `sim/script_def.gd`, `sim/storyteller_deal.gd`, `sim/taking_stock.gd`, `tools/autoplay.gd`, `ui/main_roles.gd`, `ui/new_case_screen.gd`, `ui/script_select.gd`, `workshop/reason_attribution_scoring.gd` |
 | `SHADOW_SELF` | `true` | Rule & mechanic toggles | `sim/content.gd`, `sim/mind_cases.gd`, `sim/mind_dialogue.gd`, `sim/mind_meeting.gd`, `sim/mind_shadow.gd`, `sim/mind_vote.gd`, `sim/presentation_reply.gd`, `sim/world.gd` |
 | `INFO_BEFORE_KILL` | `true` |  | `sim/content.gd`, `sim/evil.gd`, `sim/world_night.gd` |
 | `DEFENCE_MOVES` | `true` |  | `game/game_meeting.gd`, `sim/content.gd` |
@@ -581,8 +581,8 @@ reads through another tuning constant. An unindexed value is not necessarily unu
 | `PRESS_NERVES_HONEST` | `0.2` |  | `sim/mind_press.gd`, `sim/social_approaches.gd` |
 | `PRESS_PRESSURE_GAIN` | `0.35` |  | `sim/mind_press.gd` |
 | `PRESSED_AGAIN_OPENNESS` | `0.15` | Caught out and pressed again (Michael, Nov 20 plan; values Nov 27). A good NPC that owned a night but kept the reason: each earlier press about that night adds this to the openness check for giving the reason (its gift, or a known burden's walk). | `sim/mind_dialogue.gd`, `sim/mind_podium.gd`, `sim/mind_press.gd` |
-| `PRESSED_AGAIN_BACKUP_MINION` | `0.6` | Evil pressed again about a night it owned with no walking bluff to tell: the chance per re-press that it backs into a walking gift no one has claimed. A Minion is bolder; the Demon and a Scion are careful. | `sim/mind_press.gd` |
-| `PRESSED_AGAIN_BACKUP_CAREFUL` | `0.3` |  | `sim/mind_press.gd` |
+| `PRESSED_AGAIN_BACKUP_MINION` | `0.6` | Evil pressed again about a night it owned with no walking bluff to tell: the chance per re-press that it backs into a walking gift no one has claimed. A Minion is bolder; the Demon and a Scion are careful. Also the chance, once a day, that one caught out at night with a stay-home bluff takes such a gift when asked about its own in private (sim/caught_out.gd; Michael, Dec 27). | `sim/caught_out.gd` |
+| `PRESSED_AGAIN_BACKUP_CAREFUL` | `0.3` |  | `sim/caught_out.gd` |
 | `GUESS_NERVES_STRENGTH` | `0.5` | "Are you the <gift>?" (playtest 52102, Michael, Nov 27): a right guess short of owning up gets the same deflection as a wrong one, and either may show the press's nervous tell, at PRESS_NERVES_HIDING (right) or _HONEST (wrong) x (1 - Composure) x this. | `sim/social_approaches.gd` |
 | `CONFESS_TRUST_PIVOT` | `0.6` | Night whereabouts, confession, stonewalling & slip rates | `sim/mind_answers.gd` |
 | `CONFESS_TRUST_SLOPE` | `1.5` |  | `sim/mind_answers.gd` |

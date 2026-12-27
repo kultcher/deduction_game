@@ -9,6 +9,7 @@ extends "res://sim/mind_meeting_base.gd"
 
 const TakeBack = preload("res://sim/take_back.gd")
 const LampBluff = preload("res://sim/lamp_bluff.gd")
+const CaughtOut = preload("res://sim/caught_out.gd")
 const PlayerWords = preload("res://sim/player_words.gd")
 const ValueTally = preload("res://sim/value_tally.gd")  # the sweep's source tracker (log-only)
 
@@ -973,6 +974,8 @@ static func _public_claim_decision(w, n, bump: float = 0.0) -> String:
 	var why = ("Evil cover: publicly claim bluff %s?" % role) if n.is_evil() else ("Publicly reveal true role %s?" % role)
 	if decide(w, n, "claim", parts, why):
 		if n.is_evil():
+			var other: String = CaughtOut.before_claim(w, n)
+			role = other if other != "" else role
 			w.dlog.think(n.id, "lie", "Claimed before the town to be the %s, as cover." % C.role_name(role), {"bluff": role, "true_role": n.role})
 		return role
 	return ""

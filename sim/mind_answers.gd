@@ -42,11 +42,23 @@ static func _answer_gift_impl(w, n, force_tier: int, trace_id: int, count_questi
 		tier = 1  # every family the gift is in has only it on this script: a hint would name it
 	if tier >= 4 and load("res://sim/scripted_case.gd").holds_readings(w, n):
 		tier = 3  # a scripted case keeps its readings back for now (the tutorial's Seer)
+	# Caught out at night with a gift that stays home for its bluff (Michael, Dec 27; playtest 70821, Kiran): it thinks of
+	# one that explains the night, or keeps quiet. Not when it's giving an answer it promised, or came to tell a reading.
+	var kept_quiet: bool = false
+	if evil and tier >= 2 and count_question and not volunteered:
+		var caught: Dictionary = load("res://sim/caught_out.gd").asked_gift(w, n)
+		if str(caught.get("to", "")) != "":
+			role = caught.to
+			if tier == 2 and C.hint_package(w, role) == "":
+				tier = 1
+		elif not caught.is_empty():
+			kept_quiet = true
+			tier = 1
 	if tier <= 1:
 		if _dialogue()._afraid(w, n):
 			var refusal = {"kind": "refusal", "subject": [n.id], "source": n.id, "private": true, "fear": true,
 				"text": "%s won't say whether they have a gift: afraid it would make them the Demon's next mark." % n.name}
-			var ask: Dictionary = _dialogue()._protection_request(w, n, refusal)
+			var ask: Dictionary = {} if kept_quiet else _dialogue()._protection_request(w, n, refusal)
 			if not ask.is_empty():
 				n.max_tier = maxi(n.max_tier, 1)
 				return {"lines": [ask["line"]], "facts": [], "request": ask}
@@ -55,7 +67,7 @@ static func _answer_gift_impl(w, n, force_tier: int, trace_id: int, count_questi
 		else:
 			var refusal = {"kind": "refusal", "subject": [n.id], "source": n.id, "private": true,
 				"text": "%s refused to say whether they have a gift." % n.name}
-			var ask: Dictionary = _dialogue()._confidence_request(w, n, 3, refusal)
+			var ask: Dictionary = {} if kept_quiet else _dialogue()._confidence_request(w, n, 3, refusal)
 			if not ask.is_empty():
 				n.max_tier = maxi(n.max_tier, 1)
 				return {"lines": [ask["line"]], "facts": [], "request": ask}
@@ -464,7 +476,10 @@ static func answer_night(w, n, night: int = -1) -> Dictionary:
 					"text": "%s refused to say where they were on night %d." % [n.name, nd]})
 	var accounts: Dictionary = n.dialogue_memory.get("night_accounts", {})
 	var told_town: bool = confessed_before_town(n, nd)
+	var before: Dictionary = accounts.get(str(nd), {})
 	accounts[str(nd)] = facts[0].duplicate(true)
+	if bool(before.get("public", false)) and bool(before.get("home", false)) and bool(accounts[str(nd)].get("home", false)):
+		accounts[str(nd)]["public"] = true  # nor does it unsay "I was home", said to the town
 	if told_town and accounts[str(nd)].get("kind", "") == "secret":
 		accounts[str(nd)]["public"] = true  # a private retelling doesn't unsay the public confession (Codex on #399)
 	n.dialogue_memory["night_accounts"] = accounts

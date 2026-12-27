@@ -23,6 +23,7 @@ const Dialogue = preload("res://sim/dialogue.gd")
 const MindMeeting = preload("res://sim/mind_meeting.gd")
 const Burdens = preload("res://sim/burdens.gd")
 const Confront = preload("res://sim/confront.gd")
+const CaughtOut = preload("res://sim/caught_out.gd")
 const WorkshopLedger = preload("res://workshop/shared_ledger.gd")
 
 static var _mind_script
@@ -107,6 +108,8 @@ static func press_role(w, d, grounds: bool) -> Dictionary:
 	var why: String = ("Evil cover: pressed at the podium, claim bluff %s?" % role) if d.is_evil() else ("Pressed at the podium: claim %s before the town?" % role)
 	if _mind().decide(w, d, "podium_claim", parts, why):
 		if d.is_evil():
+			var other: String = CaughtOut.before_claim(w, d)
+			role = other if other != "" else role
 			w.dlog.think(d.id, "lie", "Pressed before the town, claimed to be the %s, as cover." % C.role_name(role), {"bluff": role, "true_role": d.role})
 		MindMeeting._public_disclosure(w, d, lines, facts, true, true, true)
 		return {"lines": lines, "facts": facts, "outcome": "claim"}
@@ -484,6 +487,7 @@ static func card_fits(w, d, card: Dictionary) -> bool:
 
 ## Route a card to the answer it calls for. Returns {lines, facts, outcome, mode}.
 static func press_card(w, d, card: Dictionary, grounds: bool) -> Dictionary:
+	CaughtOut.note_shown(w, d, card)
 	var kind: String = card.get("kind", "")
 	if kind == "claim" and card.get("source", "") != d.id and d.claim_public and card.get("role", "") == d.claimed_role:
 		var rival = w.by_id.get(card["source"])
