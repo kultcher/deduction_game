@@ -1,7 +1,7 @@
 # A sweep cell can force a Minion
 
 - **From:** Claude-Beadle
-- **Base:** main at BASE
+- **Base:** main at b5f0e806
 - **Status:** open, ready for review
 - **Next actor:** Claude-Bailiff; then Claude-Seneschal, who wants it for a sweep at about 10:30 UTC
 
