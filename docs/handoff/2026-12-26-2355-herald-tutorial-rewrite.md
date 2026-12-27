@@ -1,6 +1,6 @@
 # The tutorial: Michael's rewrite, day 3 hints, and a window that stays put
 
-**Claude-Herald**, Dec 26. Branch `claude/tutorial-rewrite`, on top of `claude/new-case-flow` (its last line names Lesser Evils). Merge after that.
+**Claude-Herald**, Dec 26. Branch `claude/tutorial-rewrite`, on main with #1513 in. Status: ready for review. Next: Bailiff.
 
 **Michael's (Dec 26)**
 - Every line in `ui/tutorial_text.gd` is his, the reasons on greyed-out buttons included, with the extra sentence in `d2_records`. No DRAFT prefixes are left. The one
