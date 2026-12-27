@@ -53,6 +53,13 @@ func _run() -> void:
 	check("sexton:odette" in keys.call(tolled, first), "on the night they say they tolled")
 	toll.data.night = 2
 	check("sexton:odette" not in keys.call(tolled, first), "and not on another")
+	var back: Dictionary = tolled.duplicate(true)
+	back.cards.append({"id": "w", "kind": "claim_withdrawn", "source": "bart", "subject": "bart", "data": {"was": "warden", "now": ""}, "observed_at": {"day": 5, "phase": "evening"}})
+	check("warden:bart" not in keys.call(back, first) and "warden" in keys.call(back, first), "a claim taken back names nobody")
+	tolled.cards.append({"id": "u", "kind": "secret_claim", "subject": "odette", "source": "odette", "data": {"secret_kind": "unrequited", "spell_broken": true}, "observed_at": {"day": 2, "phase": "evening"}})
+	var then: Dictionary = first.duplicate(true)
+	then.night = 2
+	check("unrequited:odette" in keys.call(tolled, first) and "unrequited:odette" not in keys.call(tolled, then), "an Unrequited is offered until the night they give up their love")
 	check(LampAnswer.check(first, {"out": ["warden:bart", "unrequited:bart"]}) == {"count": 1, "picked": 1, "unplaced": 0, "over": false}, "one person chosen for their gift and their Burden is one person out")
 
 	var model = CanvasModel.new(view)
@@ -65,6 +72,7 @@ func _run() -> void:
 	for key in ["demon", "poisoner", "changeling"]:
 		evil = model.apply_answer(first, evil, "out", key)
 	check(evil.positive.is_empty() and LampAnswer.check(first, evil) == {"count": 1, "picked": 3, "unplaced": 0, "over": true}, "three roles against a count of one can be chosen, and that's what it shows")
+	check(model.apply_answer(first, answer, "out", "demon").positive.is_empty(), "with too many chosen, nobody named is passed on")
 	check(LampAnswer.check(first, {}).unplaced == 1, "nobody chosen leaves one the player can't place")
 	var more: Dictionary = first.duplicate(true)
 	more.night = 3   # Agnes, a Medium, was out by then: the same count, on a night made here

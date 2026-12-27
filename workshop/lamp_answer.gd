@@ -7,6 +7,7 @@
 extends RefCounted
 const C = preload("res://sim/content.gd")
 const Solver = preload("res://workshop/solver.gd")
+const Withdrawn = preload("res://workshop/withdrawn_claims.gd")
 const History = preload("res://workshop/live_history.gd")
 
 
@@ -23,11 +24,13 @@ static func choices(view: Dictionary, card: Dictionary) -> Array:
 	for role in view.get("script_minions", []):
 		if walks(role):
 			out.append(_choice("evil", role))
+	# Someone who has given up their love before the town doesn't go to the door from that night on (Codex on #1554).
+	var over_it: Array = view.get("cards", []).filter(func(c): return bool(c.get("data", {}).get("spell_broken", false)) and night >= int(c.get("observed_at", {}).get("day", 0))).map(func(c): return str(c.get("subject", "")))
 	var claims: Dictionary = {}
 	for c in view.get("cards", []):
 		var role: String = str(c.get("role", "")) if c.get("kind", "") == "claim" else "unrequited" if c.get("kind", "") == "secret_claim" and str(c.get("data", {}).get("secret_kind", "")) == "unrequited" else ""
 		var who: String = str(c.get("subject", ""))
-		if role == "" or c.get("quoted", false) or who == str(card.get("source", "")) or not History.alive_at_night(view, who, night):
+		if role == "" or c.get("quoted", false) or Withdrawn.taken_back(view, who, role, c) or (role == "unrequited" and who in over_it) or who == str(card.get("source", "")) or not History.alive_at_night(view, who, night):
 			continue
 		if not claims.has(role):
 			claims[role] = []
@@ -102,11 +105,11 @@ static func toggled(view: Dictionary, card: Dictionary, answer: Dictionary, key:
 	if offered.has(key) and key not in answer.get("out", []):
 		out.append(key)
 	next["out"] = out
-	# More of them than were counted can't all have been out, so then none are passed on: the clash is the player's to act on.
+	# Too many roles can't all have been out, so then nobody is passed on: the clash is the player's to act on.
 	var named: Array = []
 	for k in out:
 		if offered[k].who != "" and offered[k].who not in named:
 			named.append(offered[k].who)
-	next["positive"] = named if named.size() <= int(card.get("data", {}).get("count", 0)) else []
+	next["positive"] = named if not check(card, next).over else []
 	next["slots"] = next.positive.duplicate()
 	return next
