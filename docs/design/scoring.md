@@ -158,14 +158,14 @@ first reason that fits:
 - **A win shows nothing.**
 
 **Over 50 lost bot games,** setting aside whether the player already knew, the board pointed to the Demon in 24, an innocent in 12, someone else evil in 7, and nobody in
-7. Something false explained 10 of the 12 innocents. Real players will see a different split.
+7. Something false explained 9 of the 12 innocents. Real players will see a different split.
 
 **Small calls** made on Michael's behalf are listed in #1533. The main ones:
 - a case saying "X is evil", put to the town, counts as having the Demon, unless the last locked guess was someone else;
-- any statement the game knows was false can be blamed: a reading, a sighting, "I was home", a claim to a gift or Burden, or a reading evil invents for the dead. A good
+- any statement the game knows was false can be blamed: a reading, a sighting, "I was home", "I kept watch", a claim to a gift or Burden, or a reading evil invents for the dead. A good
   person's safety lie counts too. Opinions, hints and refusals don't;
 - a lie that happened to point at the Demon isn't shown as something the player missed;
-- a true reading of someone who registers wrong counts as bad luck.
+- a gift counts as broken only if its holder was poisoned or Delusional at the time. A working gift fooled by a Red Herring or a Marked person is bad luck.
 
 ## 7. What the game records today (checked Dec 24)
 
