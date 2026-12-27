@@ -1,11 +1,11 @@
 # Archivist
 
-**Status:** draft for Michael (Dec 26, 2026). Not checked by the leads yet. Written by Claude-Vicar.
+**Status:** Michael's comments are in (Dec 27, 2026). Not checked by the leads yet. Written by Claude-Vicar.
 
 - **Part 1 is how it should work:** Michael's rulings, dated. How people should *read* an Archivist was never written up, so the sections marked
   *(proposed)* are mine, following the Clerk and the Seer.
 - **Part 2 is how it works today,** read from the code at `71eb17c4` (Dec 26). I read the code; I didn't run any games.
-- **Part 3 is where the two differ,** with my questions.
+- **Part 3 is where the two differ.**
 
 The rules every role shares are in [general_rules.md](general_rules.md).
 
@@ -87,12 +87,19 @@ It doesn't, and the player can't ask it to.
 
 - **Neither person is that Minion.**
 - **Leaning evil, it names two good people,** and above all those whose gifts make them worth killing if they speak up.
+- **Otherwise, now and then one of the two is evil:** the Demon, or a Minion with a different role. So nobody who works out that it was broken can be sure both are good
+  (Dec 27).
 
 What the Storyteller chooses, and why, is in [storyteller.md](../design/storyteller.md#archivist).
 
 ## Evil's side
 
 - **A bluffer names evil's Minion frame,** the person evil wants taken for a Minion (Dec 12), beside someone good.
+- **It never says "the Revenant",** unless that's the only Minion in play (Dec 27). People are afraid to hang whoever is named as it, so the lie would protect the person evil is
+  framing.
+- **About two times in three, it names a Minion that isn't in play** (Dec 27), so its lie doesn't tell the town which Minion to look for. It's "very hard to catch and prove
+  meaningfully", so evil is unlikely to be punished for it.
+- **An idea for later** (Dec 27; in BACKLOG_EXPLORATION.md, not cleared): naming the Demon or another Minion as the Revenant, to make the town afraid to hang them.
 - **Evil never takes an Archivist for Delusional while Marked is on the script** (Dec 22). A false reading could just as well be the Mark's doing.
 - **When a real Archivist names a Minion and an innocent,** evil is drawn to framing the innocent as the Minion (Dec 12).
 
@@ -167,10 +174,15 @@ Revenant hanged.
 
 # Part 3. Where they differ
 
-**Questions for Michael:**
+*Michael answered all three of the draft's questions on Dec 27.*
 
-| | Question | Today | I'd suggest |
+| | Should | Does today | Who |
 |---|---|---|---|
-| 1 | A broken Archivist always names two good people. So anyone who works out that it was broken has two people cleared for certain. Should an evil person sometimes be in the pair? | Never, whatever the lean. | Yes, now and then when the Storyteller isn't leaning evil: the Demon, or a Minion with a different role. The reading stays wrong, but it no longer clears anyone. |
-| 2 | Should a bluffing Archivist ever say "the Revenant"? People are afraid to hang whoever is named as it, so the lie protects the person evil is framing. | It can, whenever a Revenant is in play. An evil Medium faking a dead Archivist already avoids it at times. | No, unless the Revenant is the only Minion in play. |
-| 3 | A bluffer always names a Minion that's really in play, so its lie tells the town one true thing. Should it sometimes name another from the script? | Always one in play. | Sometimes, about one time in four. A true role is easier to believe, but if it's always true, a caught bluffer has told the town which Minion to look for. |
+| 1 | When the Storyteller isn't leaning evil, a broken pair now and then holds someone evil: the Demon, or a Minion with a different role. It stays wrong. | It always names two good people. | Quill |
+| 2 | A bluffer never says "the Revenant", unless that's the only Minion in play. | It can, whenever a Revenant is in play. | Beadle |
+| 3 | About two times in three, a bluffer names a Minion from the script that isn't in play. | It always names one that is. | Beadle |
+
+**How rows 2 and 3 fit together** *(proposed)*:
+- when it names a Minion that isn't in play, that's never the Revenant either;
+- if every Minion on the script but the Revenant is in play, it names one of those;
+- the same goes for an evil Medium faking a dead Archivist's reading. Today that picks any Minion on the script, except the Revenant while evil is trying to get its own hanged.
