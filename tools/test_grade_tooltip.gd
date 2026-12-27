@@ -77,6 +77,21 @@ func _editor() -> void:
 	for i in 5:
 		await process_frame
 	check(not ed._pulls.values()[0].has("full"), "nothing's worked out while the player's hands are moving")
+	# Nor while a command may be running the solver on another thread (Bailiff on #1562).
+	ed._last_touch = -100000
+	ed.busy = func(): return true
+	for i in 5:
+		await process_frame
+	check(not ed._pulls.values()[0].has("full"), "nor while a command is running")
+	ed.busy = Callable()
+	g.workshop_presenting = true
+	for i in 5:
+		await process_frame
+	check(not ed._pulls.values()[0].has("full"), "nor while a case is being put")
+	g.workshop_presenting = false
+	await process_frame
+	await process_frame
+	check(ed._pulls.is_empty() or ed._pulls.values()[0].has("full"), "it goes on once that's over")
 	while not ed._pulls.is_empty():
 		ed.step_pulls()
 	await process_frame

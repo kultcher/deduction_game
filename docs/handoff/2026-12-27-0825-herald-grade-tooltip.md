@@ -27,3 +27,8 @@ accusation any more, though the grading still works them out. They're yours to r
 
 **Measured.** `test_grade_tooltip` (new, 15 checks) and `test_badge_text` pass, as do the 40 other suites that touch the
 Workshop editor or the test juror. Golden is identical.
+
+**Added after Bailiff's review:** no step is taken while a command or testimony is running on the worker thread
+(`busy`, set by main), since the Workshop can be on screen then and both use the solver. Checked in
+`test_grade_tooltip` (a pending job stays untouched) and `test_deliberating_overlay` (main's flag reaches the Workshop).
+Not touched: the grading timer (`juror_timer`) has the same gap, for Argon's thread fix.

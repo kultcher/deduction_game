@@ -1300,6 +1300,9 @@ const PULLS_STILL := 400   # ms without a key, a click or the mouse moving
 var _pulls: Dictionary = {}     # premise id -> its job (CasePulls.start)
 var _pulls_on: Array = []       # what they were started on (WorkshopTabs.graded_on)
 var _last_touch: int = 0
+## Commands and testimony can run on another thread with the Workshop still on screen, and they use the solver these steps
+## use, so none are taken until that's over (Bailiff on #1562). Main sets it; without it nothing else is running.
+var busy: Callable
 
 func _input(_ev: InputEvent) -> void:
 	_last_touch = Time.get_ticks_msec()
@@ -1320,7 +1323,7 @@ func _process(_delta: float) -> void:
 		_pulls = {}   # something changed: the next grading starts them afresh
 		set_process(false)
 		return
-	if not is_visible_in_tree() or g.workshop_presenting or Time.get_ticks_msec() - _last_touch < PULLS_STILL:
+	if not is_visible_in_tree() or g.workshop_presenting or g.meeting_streaming() or (busy.is_valid() and busy.call()) or Time.get_ticks_msec() - _last_touch < PULLS_STILL:
 		return
 	step_pulls()
 
