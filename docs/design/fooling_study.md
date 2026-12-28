@@ -3,6 +3,9 @@
 An investigation for Michael (accepted Dec 24, cleared Dec 26). Nothing in the game was changed.
 By Lantern, Dec 27, on main `dad8605d`.
 
+**Since then (Dec 28):** these towns forgot some of the night sightings told at meetings: any given as a reason to nominate, in a defence, for or against a nominee, when called on, or as last words. #1579 fixed that, so the
+town now has a little more to go on than these figures show. They haven't been measured again.
+
 ## The short answer
 
 - **By evil: yes, a bit.** From the second evening, with nobody leading it, the town's most suspected person is evil about four

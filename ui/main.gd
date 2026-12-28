@@ -12,6 +12,7 @@ const C = preload("res://sim/content.gd")
 const TermDefs = preload("res://ui/term_defs.gd")
 const TextTerms = preload("res://ui/text_terms.gd")
 const FieldManual = preload("res://ui/wiki/field_manual.gd")
+const Tuning = preload("res://sim/tuning.gd")
 const CardList = preload("res://ui/card_list.gd")
 const EvidenceContext = preload("res://ui/evidence_context.gd")
 const MapView = preload("res://ui/map_view.gd")
@@ -1508,7 +1509,7 @@ func _sync_travel_button() -> void:
 			and (new_case_screen == null or not new_case_screen.visible) and not daily_guess_open
 		town_hall_button.visible = th_show
 		if th_show:
-			var th_label: String = "Check the Town Hall Records (%d/3)" % g.w.town_hall_uses_left
+			var th_label: String = "Check the Town Hall Records (%d/%d)" % [g.w.town_hall_uses_left, Tuning.Setup.TOWN_HALL_USES_PER_CASE]
 			if town_hall_button.text != th_label:
 				town_hall_button.text = th_label
 		# Greyed out once read today, as well as at 0/3 (Michael, Dec 7): the sim refuses a second

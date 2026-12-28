@@ -316,7 +316,8 @@ func night_duty_alibi(w, n, nd: int, was_out: bool, block: String, mind, block_n
 	}
 
 
-## Pressed on a night it has accounted for: DRAFT wording (Herald and Michael).
+## Pressed on a night it has accounted for: never heard as written, since every
+## voice answers with its own Night Watch line (approved; Michael, Dec 24).
 func pressed_night_line(_w, _n, fact: Dictionary, _night: int, when: String, alternate: bool, block_name_fn: Callable) -> String:
 	return ("I was on my round to %s %s; my account stands." if alternate else "My round took me to %s %s. That's where I was.") % [block_name_fn.call(fact.get("block", "")), when]
 

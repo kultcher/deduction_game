@@ -630,7 +630,7 @@ func _background_menu(_at: Vector2) -> void:
 const BG_FROM = 0
 const BG_ABOUT = 1
 const BG_VOTES = 2
-## DRAFT (Michael's): the voting-record entry; the names follow it.
+## The voting-record entry; the names follow it (approved by Michael, Dec 7).
 const BG_VOTES_LABEL = "Add voting and nomination record of"
 var _bg_at := Vector2i.ZERO
 
