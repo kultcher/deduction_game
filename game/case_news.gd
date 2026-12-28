@@ -115,8 +115,11 @@ static func _hear(job: Dictionary) -> bool:
 	var gone: Dictionary = {}
 	for number in numbers:
 		ProfileJudge._ancestors(g, int(g.board[number - 1].get("revises", 0)), gone)
+	for i in range(g.board.size()):
+		if g.board[i].get("withdrawn", false):   # takes back its whole line, whether or not it was ever put to them (as ProfileJudge.judge)
+			ProfileJudge._ancestors(g, i + 1, gone)
 	for number in numbers:
-		if not gone.has(number) and not g.board[number - 1].get("withdrawn", false):
+		if not gone.has(number):
 			old_calls.merge(g.board[number - 1].get("workshop_case", {}).get("reading_challenges", {}), true)
 	job.merge({"run": run, "cards": cards, "old": old, "calls": calls, "old_calls": old_calls, "parts": 0.0, "faded": 0.0,
 		"ctx": prepared.view.cards.filter(func(c): return str(c.kind) in ["claim", "secret_claim"] and not c.id in cards and named.has(str(c.get("source", "")))).map(func(c): return c.id)})

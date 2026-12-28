@@ -117,6 +117,14 @@ func _figure() -> void:
 	News.step(job)
 	check(job.get("old_calls", {0: 0}).is_empty(), "and one taken back isn't weighed at all")
 	g.board[first - 1].erase("withdrawn")
+	# Nor when what's taken back is a revision the town never heard: its whole line goes (Codex on #1587).
+	var second: int = Live.file(g, changed, first)
+	check(second > first and int(g.board[second - 1].get("revises", 0)) == first, "(fixture) a revision of it, filed and not put")
+	g.board[second - 1]["withdrawn"] = true
+	job = News.start(g, value)
+	News.step(job)
+	check(job.get("old_calls", {0: 0}).is_empty(), "nor one whose unheard revision was taken back")
+	g.board[second - 1].erase("withdrawn")
 	g.public_presentations.erase(first)
 	g.w.day = 3
 	check(News.percent(g, value) == 0, "told only to the Demonologist, they're news")
