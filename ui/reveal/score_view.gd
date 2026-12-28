@@ -7,7 +7,7 @@ const UITheme = preload("res://ui/theme.gd")
 
 const TITLE := "The reckoning"
 const WHY_TITLE := "Why you lost"
-const WHY_MISSING := "True evidence that never reached your board:"   # DRAFT for Michael
+const WHY_MISSING := "True evidence that never reached your board:"   # (Michael, Dec 27)
 const COUNT_SECONDS := 1.1
 const WIDE := 1240.0
 const NARROW := 860.0   # below this the two columns become one
