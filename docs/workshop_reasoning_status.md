@@ -963,6 +963,8 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
   they read. An Archivist's reading passed on without its source is still read by today's Demon. `test_risen_scion`.
 - **2026-12-27 (a Registrar who checks a risen Scion; Michael, Dec 27; Codex on #1571):** A risen Scion is still the Scion on a Registrar's register, so asked about them after they
   rose, a sound Registrar hears "yes". The judge took that for false, as if the Demon could be on no register. → It's true, asked before the rise or after. `test_registrar_scion`.
+- **2026-12-28 (what a Burden claim answers; found by Beadle):** A Burden claimed after a reading that points at the claimant counts for less, as a convenient excuse. A reading that only cleared others
+  (a Clerk's pair, a Seer's "no") counted as pointing at everyone it didn't name. → It has to name the claimant or, naming nobody, the block they live on. `test_burden_unrequited_walk`.
 - **2026-12-28 (a Registrar's "no" and the Town Hall; Michael, Dec 27):** The Town Hall says the Martyr is in play, everyone but one soul has claimed another gift, and a Registrar
   was told that soul holds nothing on a register with the Martyr on it. The two were never weighed together. → A sound "no" keeps its subject from holding a gift the Town Hall
   has in play. A poisoned, Delusional or evil Registrar's "no" rules nothing out, as before. `test_registrar_scion`, `test_every_past`.
