@@ -11,7 +11,7 @@ const Withdrawn = preload("res://workshop/withdrawn_claims.gd")
 const History = preload("res://workshop/live_history.gd")
 
 
-## The key of someone a Confessor called out that night: "confessed:fenwick".
+## The key of someone a Confessor called out that night: "confessed:fenwick", or "confessed" when the Confessor can't name them.
 const CONFESSED := "confessed"
 
 
@@ -59,15 +59,16 @@ static func choices(view: Dictionary, card: Dictionary) -> Array:
 
 
 ## Whoever a Confessor says they heard that night: called from their bed, they were out, though they'd swear they were home (Michael, Dec 27).
-## Not one the Confessor can't name, nor one told of under a claim since taken back.
+## "" is someone the Confessor heard but can't name: one more person out (Michael, Dec 27). Not on a claim since taken back.
 static func _confessed(view: Dictionary, card: Dictionary, night: int) -> Array:
 	var out: Array = []
 	for c in view.get("cards", []):
-		var who: String = str(c.get("data", {}).get("target", ""))
-		if c.get("kind", "") != "report" or str(c.get("role", "")) != "confessor" or int(c.get("night", -1)) != night or str(c.data.get("loc", "")) == "" or who == "" or who in out:
+		if c.get("kind", "") != "report" or str(c.get("role", "")) != "confessor" or int(c.get("night", -1)) != night or str(c.get("data", {}).get("loc", "")) == "":
 			continue
-		if c.get("quoted", false) or c.get("data", {}).get("forgot", false) or Withdrawn.taken_back(view, str(c.get("source", "")), "confessor", c) \
-				or who == str(card.get("source", "")) or not History.alive_at_night(view, who, night):
+		var who: String = "" if c.data.get("forgot", false) else str(c.data.get("target", ""))
+		if who in out or (who == "" and not c.data.get("forgot", false)) or c.get("quoted", false) or Withdrawn.taken_back(view, str(c.get("source", "")), "confessor", c):
+			continue
+		if who != "" and (who == str(card.get("source", "")) or not History.alive_at_night(view, who, night)):
 			continue
 		out.append(who)
 	return out
@@ -99,7 +100,7 @@ static func text(view: Dictionary, key: String) -> String:
 	var role: String = key.get_slice(":", 0)
 	var who: String = key.get_slice(":", 1) if ":" in key else ""
 	if role == CONFESSED:
-		return "Called to confess (%s)" % Solver.person_name(view, who)   # the words are Michael's (Dec 27)
+		return "Called to confess" + (" (%s)" % Solver.person_name(view, who) if who != "" else "")   # the words are Michael's (Dec 27)
 	var named: String = "the Demon" if role == "demon" else "an Unrequited" if role == "unrequited" else "the " + C.role_name(role)
 	return named + (" (%s)" % Solver.person_name(view, who) if who != "" else "")
 

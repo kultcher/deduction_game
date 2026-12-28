@@ -865,8 +865,8 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
 ## Change log
 
 - **2026-12-27 (a Lamplighter's answer, someone called to confess; Michael, Dec 27):** The roles a player could choose left out anyone a Confessor had called from their bed, though
-  a Lamplighter counts them. → Whoever a Confessor says they heard that night is a choice, "Called to confess (Finnegan)", and names that person as out. Not one the Confessor
-  can't name. `test_lamp_answer`.
+  a Lamplighter counts them. → Whoever a Confessor says they heard that night is a choice, "Called to confess (Finnegan)", and names that person as out. One the Confessor
+  can't name is a plain "Called to confess": one more person out, and nobody named. `test_lamp_answer`.
 - **2026-12-27 (Lying means it isn't so; Michael, Dec 27; playtest 54667):** Calling a reading a lie said only that its teller was evil, and only
   where the case's other cards already clashed with it: marking Isobel's reading Lying in case #174 changed nothing. → It says the teller is evil and the
   reading false, on the player's word, for the Burden premise's small push (section 3), and the grade says beside itself what the case would be worth if the

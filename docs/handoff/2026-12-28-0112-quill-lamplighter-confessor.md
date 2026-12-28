@@ -8,9 +8,10 @@
 
 **Not offered:**
 - the Lamplighter themself, someone already dead, or a confession from another night;
-- a reading the Confessor has since taken back with their claim;
-- a confession whose speaker the Confessor can't name. That's still somebody out, but Michael's wording has a name in it. A "Called to confess" with nobody named would be his call.
+- a reading the Confessor has since taken back with their claim.
+
+**When the Confessor can't name who came,** the choice is a plain "Called to confess" (key `confessed`; Michael, Dec 27). It's one person out, and names nobody.
 
 **On screen:** nothing changes until Herald's picker, which needs nothing special for this.
 
-**Checked:** `test_lamp_answer` (31 checks, 7 new; the Confessor's reading is made by the test, since that town had none). `test_workshop_cases`, `test_workshop_regressions` and `test_card_picks` pass too. Golden is identical to `baseline_752fa02`.
+**Checked:** `test_lamp_answer` (32 checks, 8 new; the Confessor's reading is made by the test, since that town had none). `test_workshop_cases`, `test_workshop_regressions` and `test_card_picks` pass too. Golden is identical to `baseline_752fa02`.

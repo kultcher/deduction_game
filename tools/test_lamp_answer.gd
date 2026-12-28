@@ -80,9 +80,12 @@ func _run() -> void:
 	var next_night: Dictionary = first.duplicate(true)
 	next_night.night = 2
 	check("confessed:fenwick" not in keys.call(called, next_night), "not on another night")
-	for change in [{"target": str(first.source)}, {"target": "", "forgot": true}]:
-		heard.data.merge(change, true)
-		check(not keys.call(called, first).any(func(k): return k.begins_with("confessed")), "nor the Lamplighter, nor someone the Confessor can't name (%s)" % str(change))
+	heard.data.target = str(first.source)
+	check(not keys.call(called, first).any(func(k): return k.begins_with("confessed")), "nor the Lamplighter themself")
+	heard.data = {"forgot": true, "loc": "market"}
+	check(keys.call(called, first).filter(func(k): return k.begins_with("confessed")) == ["confessed"] and LampAnswer.text(called, "confessed") == "Called to confess", "someone the Confessor can't name is offered, unnamed")
+	var unnamed: Dictionary = LampAnswer.toggled(called, first, {}, "confessed")
+	check(unnamed.positive.is_empty() and LampAnswer.check(first, unnamed).picked == 1, "and is one person out, naming nobody")
 	heard.data = {"target": "fenwick", "good": true, "loc": "market"}
 	called.cards.append({"id": "w2", "kind": "claim_withdrawn", "source": "odette", "subject": "odette", "data": {"was": "confessor", "now": ""}, "observed_at": {"day": 5, "phase": "evening"}})
 	check("confessed:fenwick" not in keys.call(called, first), "nor on the word of a Confessor who has taken their claim back")
