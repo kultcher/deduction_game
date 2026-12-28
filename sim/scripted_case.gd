@@ -22,6 +22,9 @@
 ##                that night, or the day pass for a day gift)
 ##   nominations: {day: [{by, nominee, after_player?}, ...]}   on that day NPCs nominate only
 ##                these, in order (after_player: once the player has nominated)
+##   player_first: ["<day>", ...]               on that day NPCs nominate as usual, but only once
+##                the player has nominated someone; if the player never does, nobody does.
+##                Days are strings, so they survive the log's JSON (a replay reads 3 back as 3.0)
 ##   votes:       {day: {nominee: {want: "block"|"tie"|"fail", voters: [npc id, ...]}}}  just
 ##                enough of the voters, in order, vote yes for that outcome, whatever the player
 ##                votes; the rest vote no. "*" covers any other nominee that day
@@ -201,6 +204,8 @@ static func render(w, role: String, d: Dictionary) -> String:
 ## The scripted nomination due next today: {} for none yet (or none left); null when today isn't
 ## scripted, so NPCs nominate as usual.
 static func next_nomination(w):
+	if str(w.day) in _val(w, "player_first", []) and not ("player" in w.meeting["nominators"]):
+		return {}
 	var m: Dictionary = _val(w, "nominations", {})
 	if not m.has(str(w.day)):
 		return null

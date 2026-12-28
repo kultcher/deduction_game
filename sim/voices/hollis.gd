@@ -252,6 +252,7 @@ const LINES = {
 	"present_alt_marked": "Particularly if {marked} accounts for the reading as the Marked party.",
 	"present_points_elsewhere": "The cited accounts weigh against your thesis on {target} and implicate {rival} instead.",
 	"present_weighs_against": "The cited accounts weigh against that thesis regarding {target}.",
+	"present_still_would_hang": "I nevertheless intend to see {target} hang, on other grounds.",   # Michael, Dec 27
 	"present_conflict_weighing": "Because those accounts conflict, I am weighing which testimony warrants doubt.",
 	"present_conditional": "The deduction holds only conditionally upon auxiliary assumptions not yet established.",
 	"present_lost_thread": "Within the scope I was able to evaluate, I could not carry the full chain through, which of course does not refute it.",

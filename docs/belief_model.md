@@ -140,7 +140,7 @@ Measured before the build (mock branch, 10-NPC towns, seeds 1-10, 10 passive and
   - A case sharing a card with the core is judged with it as one set. The core's part counts in full; what the case adds is scaled by its weight. Older cases merge first.
   - Otherwise the case adds its interaction, scaled.
 - **Cards a case brings become held,** and keep their single value after the case fades.
-- **Challenges, inside the case:** "lying" changes no reliability. "Misled" and "failed gift" discount the reading inside the case's set only.
+- **Challenges, inside the case:** "lying" changes no reliability, and adds the player's word that the teller is evil and the reading false (`SharedLedger._add_lie_word`; Michael, Dec 27) unless the case accuses that teller, its own item, read as context by whatever is weighed with that reading. "Misled" and "failed gift" discount the reading inside the case's set only.
 
 ### Combining, normalising and caching
 
@@ -344,6 +344,8 @@ Triage 4.2 and 4.4, with two calls Michael made that evening. Switch on only; go
 - **It applies to NPC nominators' cases too** (Michael, Nov 14: keep it so). A case can now count for up to 28 days, against 4.
 
 ### The Workshop's "Already heard" note ("No new info" until Dec 22; #154, merged; Lantern, Nov 14)
+
+**Replaced Dec 28 (Michael):** the badge now shows how much of a case is old news as a percentage (`game/case_news.gd`; DESIGN "82% old news"). Of the notes below, only "still presses" is shown. The rest is history.
 
 Triage 5.2 with Michael's five rulings of Nov 14. Switch on only; nothing is computed or shown with it off.
 
@@ -735,9 +737,9 @@ time because it needs the game layer) does that:
   and the connections refresh, once without the case and once with it.
 - **Returns:** the target's chance of being evil before and after (the prior where nothing is
   held), the shift, everyone's chances both ways, and the case's own stored-case entry.
-- **A lie call:** an accepted "lying" challenge never moves these chances: the clash is already
-  in the worlds, so discounting the reading would count it twice (`ReadingChallenges.assess`).
-  It acts by flooring the teller's suspicion in the refresh's effects (`Jury`), which the result
+- **A lie call:** the player's word that the teller lied moves these chances a little (Dec 27).
+  Being accepted never moves them: the clash is already in the worlds, so discounting the
+  reading would count it twice (`ReadingChallenges.assess`). It acts by flooring the teller's suspicion in the refresh's effects (`Jury`), which the result
   carries as `floors` and `requested_before`/`requested_after`. On Quill's 10-NPC case, a lie call
   on a Minion's bluffed Seer reading, grounded on the real Seer's, at trust 0.9 in the Seer and
   0.3 in the Minion: a floor at agreement 0.68, and the Minion's requested rise 0.09 → 0.18.

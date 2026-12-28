@@ -252,6 +252,7 @@ const LINES = {
 	"present_alt_marked": "Especially if {marked} is Marked.",
 	"present_points_elsewhere": "Points away from that read on {target}. Points more at {rival}, if you ask me.",
 	"present_weighs_against": "Facts supplied cut against that read on {target}.",
+	"present_still_would_hang": "I'd still hang {target}.",   # Michael, Dec 27
 	"present_conflict_weighing": "Those accounts clash. Weighing who to doubt.",
 	"present_conditional": "Only works if I buy your extra assumptions first.",
 	"present_lost_thread": "Lost the thread trying to fit all that together. Doesn't mean it's wrong.",

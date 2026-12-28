@@ -62,6 +62,7 @@ var _reading_keys = {}   # a reading's content, whoever read it -> card number (
 var _profile_card_keys = {}
 var _profile_fact_keys = {}
 var case_notes = ""       # the player's free-form notes on the case
+var why_lost = null       # "Why you lost" (game/why_lost.gd), once the reveal has worked it out; {} for a win
 var town_quiet = false     # the town has had its say since the last nomination (allows 'done')
 var nothing_since_quiet = false   # and nothing new has been said since, so no one else will rise (Michael, Dec 27)
 var talk_approached = false  # this conversation began with them approaching you (it costs the phase)
@@ -74,7 +75,7 @@ var public_presentations = {} # card number -> the day you last put that case to
 var case_moved: Dictionary = {}  # card number -> {listener: [how far that case has moved them, when]} (game/card_picks.gd moved_so_far)
 var case_moved_at: int = 0
 var pick_scores: Dictionary = {}  # card number -> how that case's card picks scored when first put to the town (game/card_picks.gd)
-var public_citations = {}     # card numbers of plain cards you've cited at a meeting
+var public_citations = {}     # card numbers of plain cards you've cited at a meeting -> the day (true in games from before Dec 28)
 var town_vibe_heard = {}      # the town's opinion of you when you last heard it at the tavern
 var notes = {}              # npc id -> player's note
 var guesses = {}            # npc id -> {guess, confidence 1..3}
@@ -398,6 +399,12 @@ func _attach_workshop_world() -> void:
 		var game = weak_game.get_ref()
 		if game != null and game.w == weak_world.get_ref():
 			WorkshopOwnership.reasons_for(game, n)
+	w.workshop_cause = func(n, target: String, audience: String, tests: bool, told: Callable, walked: Callable) -> Dictionary:
+		var game = weak_game.get_ref()
+		return WorkshopOwnership.cause_for(game, n, target, audience, tests, told, walked) if game != null and game.w == weak_world.get_ref() else {}
+	w.workshop_easing = func(n, target: String, told: Callable) -> Dictionary:
+		var game = weak_game.get_ref()
+		return WorkshopOwnership.easing_for(game, n, target, told) if game != null and game.w == weak_world.get_ref() else {}
 	w.player_statement = func(n, direction: String, target: String, day: int, weight: float):
 		Credibility.record(n, direction, target, day, weight, 0, true, {}, "said in conversation")
 	w.workshop_roots = func(card):

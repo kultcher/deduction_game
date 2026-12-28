@@ -262,6 +262,24 @@ static func _refresh(g, n, phase: String) -> void:
 			owned_trace["connections"] = Connections.summary(proposal.connections)
 		g.w.dlog.trace_event("workshop_ownership", n.id, "", owned_trace, "One joint vector sets suspicion; preferences and role beliefs keep their owners.")
 
+## What this mind's suspicion of `target` really rests on, for the words it gives `audience` (SuspicionCause.of). Worked out when asked, once a refresh.
+static func cause_for(g, n, target: String, audience: String, tests: bool, told: Callable, walked: Callable) -> Dictionary:
+	var rctx: Dictionary = g._workshop_reason_ctx.get(n.id + (":cover" if n.is_shadow else ":good"), {}).get("rctx", {})
+	var ins: Array = rctx.get("inputs", [])
+	if ins.size() < 10 or ins[9].is_empty():
+		return {}
+	if not rctx.has("causes"):
+		rctx["causes"] = {}
+	var key: String = "%s:%s:%s" % [target, audience, tests]
+	if not rctx.causes.has(key):
+		rctx.causes[key] = preload("res://workshop/suspicion_cause.gd").of(ins[9], target, n.id, tests, told, walked)
+	return rctx.causes[key]
+
+## What eases this mind about `target` (SuspicionCause.easing).
+static func easing_for(g, n, target: String, told: Callable) -> Dictionary:
+	var ins: Array = g._workshop_reason_ctx.get(n.id + (":cover" if n.is_shadow else ":good"), {}).get("rctx", {}).get("inputs", [])
+	return preload("res://workshop/suspicion_cause.gd").easing(ins[9], target, n.id, told) if ins.size() >= 10 and not ins[9].is_empty() else {}
+
 ## Attribute this mind's reasons from its latest refresh, once (purge 2a, deferred).
 static func reasons_for(g, n) -> void:
 	var state: Dictionary = n.workshop_state

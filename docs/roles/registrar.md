@@ -148,9 +148,9 @@ The hints it can give are "a gift of official business", "a gift of true calling
 ## How others take it
 
 - **The judge weighs the register and the checks together:** whether the roles could be dealt so that at least one is in play, everyone who read "yes" holds one, and nobody
-  who read "no" does.
+  who read "no" does. A gift the Town Hall has in play counts too: whoever read "no" isn't its holder (Michael, Dec 27).
 - **A false "yes" through a Marked person** counts at 65%, once for each night they were checked.
-- **A "yes" about the Scion stays true after it rises** (Michael, Dec 25; #1463).
+- **A "yes" about the Scion is true, asked before it rises or after** (Michael, Dec 25 and 27; #1463). A risen Scion is still the Scion on the register.
 - **A broken Registrar's register still counts.** Only its checks are doubted.
 - **Someone told "yes" about themselves** trusts the Registrar more if they hold a listed role. If they don't, they know it was false (Dec 8).
 - **The Registrar itself** is slower to nominate anyone it cleared with a "yes" on an all-good register.

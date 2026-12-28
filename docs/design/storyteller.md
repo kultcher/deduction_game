@@ -162,7 +162,7 @@ Michael's plan (Nov 29): run bot games three ways, with no Storyteller, with one
 - **When is it fixed?** Immediately, when the Archivist receives their starting information, including any Marked registration used to produce it.
 - **How can a true reading help good?** It gives the town a reason to investigate two specific people for a particular Minion role. It lends mild support to a case against either individual, especially if that person's activity fits the role.
 - **How can a true reading favor evil?** Pair the Minion with a high-priority townsfolk. That person must weigh disclosing their gift against letting the suspicion stand. A second option is to have a Marked villager register as the named Minion alongside another good NPC. The Archivist can then pursue two innocents in good faith.
-- **How can a mistaken reading help evil?** Prefer two good people, especially townsfolk whose gifts make them valuable Demon targets if they disclose.
+- **How can a mistaken reading help evil?** Prefer two good people, especially townsfolk whose gifts make them valuable Demon targets if they disclose. When the choice doesn't lean evil, one of the two is evil one time in three, but never the Minion named, so a reading known to be broken doesn't prove both good (Michael, Dec 27).
 - **Additional considerations.** For a night-walking Minion, prefer candidates who actually go out, including someone who goes out because of Unrequited. The Demon should appear only rarely in either a healthy or a mistaken reading. Making that an absolute exclusion would let the player treat an Archivist pair as a Demon clear.
 
 When Marked registers as a specific Minion, favor a Minion role in play. Occasionally draw at random from the case script's Minion roles, including absent ones. A healthy Archivist therefore gives the town evidence that the named role is in play, with room for doubt. This extends the current Marked wording to cover registration as a specific Minion.
@@ -421,6 +421,12 @@ The reworked Martyr can publicly declare once per case when the meeting settles 
 - **How can a true reading favor evil?** Pair the real holder with an evil NPC who could plausibly claim that Burden. If they do, the rumor backs their bluff.
 - **How can a mistaken reading help evil?** Name two unburdened people to keep the real holder hidden, especially if they are Delusional. Naming two evil NPCs can also give them cover and make a later claim from the real holder look suspicious. Naming two unburdened townsfolk as possible Delusional holders casts doubt on their gifts.
 - **Additional considerations.** When Delusional is in play, watch for false reassurance. A rumor that places Delusional elsewhere can lead the town to trust the actual holder's mistaken readings and build further deductions on them.
+
+**The other name in a true rumour (Michael, Dec 26):** the Storyteller chooses who, not how often it's someone evil. That stays what an even draw gives, about a third to two fifths of these pairs, or a rumour would say too much about both.
+- **Leaning evil, someone evil:** whoever could best use a claim of that Burden. For Unrequited, one who walks at night with no walking gift to explain it. For Marked, the Demon. For Delusional, one bluffing a gift that gives readings. For Ill-Omened, any of them.
+- **Leaning evil, someone good:** not whoever evil is framing, since the rumour speaks for them both.
+- **Leaning good:** the other way round.
+- **Evil named by a rumour the town has heard** is no longer put off claiming that Burden by there being a Rumormonger.
 
 ## Seer
 

@@ -138,8 +138,7 @@ should feed it faster, and it gives a reason to choose the bigger towns once the
 
 ## 6. Why the player lost
 
-**Approved by Michael** (Dec 26: the plan, the values and the wording), and **the reasoning is built** (Quill, #1533; `game/why_lost.gd`). Nothing shows on
-screen yet: Herald puts it on the score sheet and in Past Cases next. It replaces the four reasons this note first listed.
+**Approved by Michael** (Dec 26: the plan, the values and the wording), and **the reasoning is built** (Quill, #1533; `game/why_lost.gd`). It shows on the score sheet, and on the same sheet in Past Cases (Herald). It replaces the four reasons this note first listed.
 
 **On a loss,** the game weighs everything on the player's own board and works out each person's chance of being the Demon, among those alive at the last meeting. It gives the
 first reason that fits:

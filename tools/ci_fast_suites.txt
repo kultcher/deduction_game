@@ -45,6 +45,7 @@ test_case_assumptions
 test_case_choices
 test_case_eval
 test_case_metrics_dead
+test_case_news
 test_case_reply_vote
 test_case_script
 test_case_words
@@ -95,6 +96,7 @@ test_diviner_judge
 test_double_claim
 test_doubt_allowances
 test_doubted_batch_parity
+test_every_past
 test_evidence_context
 test_evidence_honesty
 test_evidence_stats
@@ -134,6 +136,7 @@ test_group_defence
 test_haunt_learning
 test_headline_clouds
 test_hex_shared
+test_hexer_list
 test_hint_caption
 test_hint_cards
 test_hint_families
@@ -155,12 +158,14 @@ test_keep_watch_confessor
 test_kill_score_roles
 test_kill_wheel
 test_lamp_answer
+test_lamp_picker
 test_lamplighter_bluff
 test_lamplighter_count_mix
 test_liars_watch_list
 test_lie_face_confidence
 test_lie_severity
 test_lie_severity_votes
+test_lie_word
 test_lied_about_me
 test_lied_about_other
 test_lied_gossip
@@ -300,6 +305,7 @@ test_roles_people
 test_roles_registry
 test_roles_secrets
 test_roles_shelter
+test_rumour_pair
 test_score
 test_script_card
 test_script_editor_bluffs
@@ -381,6 +387,8 @@ test_withheld_cost
 test_witness_window_alibi
 test_wording_23973
 test_wording_89077
+test_words_fit_votes
+test_worker_reads
 test_workshop
 test_workshop_attention
 test_workshop_canvas
