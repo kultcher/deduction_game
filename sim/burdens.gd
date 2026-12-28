@@ -725,4 +725,7 @@ static func spell_breaks(w, n) -> Dictionary:
 	var fact: Dictionary = with_errand(w, n, {"kind": "secret", "subject": [n.id], "owner": n.id, "source": n.id, "public": true})
 	fact["spell_broken"] = true
 	reveal_cost(w, n, w.living())
+	# Everyone there keeps the confession, as they do one made at the podium: it accounts for a night out. It used to cost trust and be on
+	# the player's board alone (Michael, Dec 27; playtest 76676: Howell's love explained their night out only once the player's case carried it).
+	load("res://sim/mind_podium.gd")._town_hears(w, n, [fact])
 	return {"line": line, "fact": fact}
