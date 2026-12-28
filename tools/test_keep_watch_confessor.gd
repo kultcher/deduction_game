@@ -94,19 +94,16 @@ func _watch() -> void:
 	var poisoner: String = w.living_with_role("poisoner").id
 	var good: String = w.living_good().filter(func(m): return m != n)[0].id
 	var b: String = "docks"
-	var truth := func(seen: Array) -> int:
+	var truth := func(who: String, out: bool) -> int:
 		n.info_log.clear()
-		return FabricationCheck.keep_true(w, _reading(w, n, {"block": b, "seen": seen}), n.id)
+		return FabricationCheck.keep_true(w, _reading(w, n, {"block": b, "who": who, "out": out}), n.id)
 	_night(w, {demon: b, good: b})
-	check(truth.call([demon, good]) == 1, "a list that shows the Demon where it was holds up")
-	check(truth.call([good]) == 0, "one that misses it doesn't")
-	check(truth.call([demon, poisoner]) == 0, "nor one naming a teammate who wasn't there")
-	_night(w, {demon: "market"})
-	check(truth.call([good]) == 1, "where none of evil's went, a list of good names holds up as far as evil can tell")
-	check(truth.call([demon]) == 0, "but not one naming the Demon")
+	check(truth.call(demon, true) == 1 and truth.call(demon, false) == 0, "seeing the Demon where it was holds up, and not seeing it there doesn't")
+	check(truth.call(poisoner, true) == 0 and truth.call(poisoner, false) == 1, "a teammate who wasn't there, the other way round")
+	check(truth.call(good, true) == -1 and truth.call(good, false) == -1, "of somebody good, evil can't say")
 	_night(w, {demon: b})
 	w.night_walkers[0].why = "summoned by the Confessor, in a trance"
-	check(truth.call([demon]) == 0, "one of evil's called out in a trance believes it stayed home, so the list looks wrong")
+	check(truth.call(demon, true) == 0, "one of evil's called out in a trance believes it stayed home, so the report looks wrong")
 	# Called aside on the way to its own errand: it remembers the errand, not the summons (Codex on #1403).
 	var home: String = w.by_id[demon].home_block
 	var away: Array = C.BLOCKS.keys().filter(func(x): return x != home)
@@ -114,48 +111,48 @@ func _watch() -> void:
 	w.night_walkers[0].path = C.route(home, away[0])
 	var aside: String = C.BLOCKS.keys().filter(func(x): return not x in w.night_walkers[0].path)[0]
 	w._summon(w.by_id[demon], aside)
-	var truth_on := func(block: String, seen: Array) -> int:
+	var truth_on := func(block: String, who: String, out: bool) -> int:
 		n.info_log.clear()
-		return FabricationCheck.keep_true(w, _reading(w, n, {"block": block, "seen": seen}), n.id)
-	check(aside in w.night_walkers[0].path and truth_on.call(aside, [demon]) == 0 and truth_on.call(aside, [good]) == 1, "nor does one called aside know it was seen there")
-	check(truth_on.call(away[0], [demon]) == 1 and truth_on.call(away[0], [good]) == 0, "though it knows its own errand")
-	# The Changeling in someone's face.
+		return FabricationCheck.keep_true(w, _reading(w, n, {"block": block, "who": who, "out": out}), n.id)
+	check(aside in w.night_walkers[0].path and truth_on.call(aside, demon, true) == 0 and truth_on.call(aside, demon, false) == 1, "nor does one called aside know it was seen there")
+	check(truth_on.call(away[0], demon, true) == 1 and truth_on.call(away[0], demon, false) == 0, "though it knows its own errand")
+	# The Changeling in someone's face: a report of it names the face, somebody good, so evil can't say of either.
 	w.changeling_id = poisoner
 	w.changeling_face = good
 	b = "docks" if w.by_id[poisoner].home_block != "docks" else "market"
 	_night(w, {poisoner: b})
-	check(truth_on.call(b, [good]) == 1 and truth_on.call(b, [poisoner]) == 0, "the Changeling is looked for by the face it wore")
+	check(truth_on.call(b, poisoner, true) == 0, "the Changeling is looked for by the face it wore, not its own")
 	w.changeling_id = ""
 	w.changeling_face = ""
 
 	_fresh(w, n)
 	_night(w, {demon: "market"})
 	b = "docks"
-	_reading(w, n, {"block": b, "seen": [good]})
+	_reading(w, n, {"block": b, "who": demon, "out": false})
 	_night(w, {demon: "market"})
 	Evil.update_poison_keep(w)
-	check(not w.evil_plan["poison_keep"].has(n.id), "one list that shows none of evil's: no case yet")
-	_reading(w, n, {"block": b, "seen": []})
+	check(not w.evil_plan["poison_keep"].has(n.id), "one true report that speaks for the Demon: no case yet")
+	_reading(w, n, {"block": b, "who": demon, "out": false})
 	_night(w, {demon: b})
 	Evil.update_poison_keep(w)
 	check(str(w.evil_plan["poison_keep"].get(n.id, {}).get("why", "")) == "clears" and Evil.kept_poisoned(w, n.id), "two: evil keeps the watch poisoned rather than killed")
 	Evil.note_poisoned(w, n.id)
-	_reading(w, n, {"block": b, "seen": [demon]})
+	_reading(w, n, {"block": b, "who": demon, "out": true})
 	_night(w, {})
 	Evil.update_poison_keep(w)
-	check(not Evil.kept_poisoned(w, n.id), "a poisoned night's list still showed the Demon: broken off")
+	check(not Evil.kept_poisoned(w, n.id), "a poisoned night's report still showed the Demon: broken off")
 
 	_fresh(w, n)
 	Evil.note_poisoned(w, n.id)
-	_reading(w, n, {"block": b, "seen": [poisoner]})
+	_reading(w, n, {"block": b, "who": poisoner, "out": true})
 	_night(w, {})
 	Evil.update_poison_keep(w)
-	check(str(w.evil_plan["poison_keep"].get(n.id, {}).get("why", "")) == "wrong", "a list its own poison made wrong is a case too")
+	check(str(w.evil_plan["poison_keep"].get(n.id, {}).get("why", "")) == "wrong", "a report its own poison made wrong is a case too")
 
 	_fresh(w, n)
-	_reading(w, n, {"block": b, "seen": [demon]})   # nobody walked, and no poison
+	_reading(w, n, {"block": b, "who": demon, "out": true})   # nobody walked, and no poison
 	_night(w, {})
-	check(not Evil.inferred_delusional(w, n), "a wrong list doesn't make evil take the watch for Delusional")
+	check(not Evil.inferred_delusional(w, n), "a wrong report doesn't make evil take the watch for Delusional")
 
 
 func _confessor() -> void:

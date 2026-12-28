@@ -215,6 +215,7 @@ test_new_case_memory
 test_new_case_scripts
 test_night0_fake_sightings
 test_night_order
+test_night_watch
 test_nightwatch_same_face
 test_nightwatch_whole_list
 test_no_art
@@ -337,7 +338,6 @@ test_storyteller_batch5
 test_storyteller_demon_frame
 test_storyteller_frames
 test_storyteller_lean
-test_storyteller_phantom_changeling
 test_storyteller_self_proving
 test_storyteller_steward_dec7
 test_street_sighting_claimed
@@ -371,7 +371,6 @@ test_veteran_home_block
 test_vote_callouts
 test_vote_hands
 test_vote_shape
-test_wakeman
 test_wakeman_judge
 test_walker_read
 test_walker_self_conviction

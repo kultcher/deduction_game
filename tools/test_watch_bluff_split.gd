@@ -72,10 +72,10 @@ func _run() -> void:
 		return gen["entry"]
 	roll = 0.0
 	var at_kill: Dictionary = report.call([])
-	check(at_kill.data.block == found.kill and found.df in at_kill.data.seen, "drawn so, it watched the murder block and saw the Demon frame there: %s" % at_kill.text)
+	check(at_kill.data.block == found.kill and at_kill.data.who == found.df and at_kill.data.out, "drawn so, it watched the murder block and saw the Demon frame there: %s" % at_kill.text)
 	roll = 0.99
 	var home: Dictionary = report.call([])
-	check(home.data.block == w.by_id[frame].home_block and frame in home.data.seen, "drawn otherwise, the frame's home block: %s" % home.text)
+	check(home.data.block == w.by_id[frame].home_block and home.data.who == frame and home.data.out, "drawn otherwise, the frame's home block: %s" % home.text)
 	roll = 0.0
 	var asked_block: String = C.BLOCKS.keys().filter(func(b): return b != found.kill)[0]
 	check(report.call([asked_block]).data.block == asked_block, "a block the player asked for comes first")
@@ -114,17 +114,15 @@ func _run() -> void:
 		plan["fake_sightings"].erase("%s:%d" % [m.id, nd])
 		Evil.plan_daily_frame(w)
 		check((str(e.data.block) == found.kill) == bool(case_.at_kill), "the planter %s (%s)" % [case_.label, e.text])
-		check(str(plan["fake_watch"][str(nd)]) == str(e.data.block), "and where it says it kept watch matches the report")
+		check(str(C.role_def("nightwatch").night_duty_alibi(w, m, nd, false, m.home_block, load("res://sim/mind.gd"), C.block_name).fact.block) == str(e.data.block), "and where it says it kept watch matches the report")
 	w.scripted = {}
-	# Two evil Night Watches on one night: each says it kept watch where its own report says. Injected: the
-	# night's shared record is the other's.
+	# It says it kept watch where its own report says.
 	var own: Dictionary = Evil._stamp_fake(w, home.duplicate(true), "nightwatch", false)
 	own["day"] = nd
 	own["fake"] = true
 	m.info_log = was_log + [own]
-	plan["fake_watch"][str(nd)] = found.kill
 	var said: Dictionary = C.role_def("nightwatch").night_duty_alibi(w, m, nd, false, m.home_block, load("res://sim/mind.gd"), func(b): return C.block_name(b))
-	check(str(said.get("vantage", "")) == str(home.data.block) and str(said.fact.block) == str(home.data.block), "with another evil Night Watch about, it says it watched where its own report does (%s)" % str(said.get("vantage", "")))
+	check(str(said.get("vantage", "")) == str(home.data.block) and str(said.fact.block) == str(home.data.block), "it says it watched where its own report does (%s)" % str(said.get("vantage", "")))
 	# Fixed cohort: 400 nights' draws for one bluffer, against the half Michael set.
 	w.decision_draw_override = Callable()
 	plan["watch_split"] = {}

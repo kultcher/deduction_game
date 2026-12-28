@@ -284,6 +284,8 @@ test_new_case_scripts 10.9
 test_night0_fake_sightings 22.3
 test_night_order 8.8
 test_night_sighting_rebuttal 59.1
+test_night_watch 6.6
+test_night_watch_bluff 51.5
 test_nightwatch_bluff_teammates 157.9
 test_nightwatch_same_face 3.8
 test_nightwatch_whole_list 5.6
@@ -443,7 +445,6 @@ test_storyteller_deal 271.9
 test_storyteller_demon_frame 4.8
 test_storyteller_frames 6.2
 test_storyteller_lean 22.2
-test_storyteller_phantom_changeling 6.0
 test_storyteller_self_proving 8.2
 test_storyteller_steward_dec7 5.2
 test_street_sighting_claimed 5.4
@@ -496,8 +497,6 @@ test_vote_callouts 5.0
 test_vote_hands 5.3
 test_vote_shape 3.2
 test_vouch_caught 65.0
-test_wakeman 6.6
-test_wakeman_bluff 51.5
 test_wakeman_judge 11.1
 test_walker_read 5.2
 test_walker_self_conviction 4.2

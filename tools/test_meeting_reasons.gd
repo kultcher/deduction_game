@@ -249,7 +249,7 @@ func _test_vigil_vs_nightwatch_joint_contradiction() -> void:
 	agnes.home_block = isolde.home_block
 	var c_vig: int = GameBoard.add_card(g, {"kind": "sighting", "source": "player", "subject": [agnes.id], "vigil": true, "day": 2, "phase": C.NIGHT, "block": isolde.home_block, "text": "Night 2 vigil on Isobel's block: saw only Agnes."})
 	var c_clm: int = GameBoard.add_card(g, {"kind": "claim", "source": agnes.id, "subject": [agnes.id], "role": "medium", "day": 2, "phase": C.EVENING, "text": "Agnes claims Medium."})
-	var c_nw: int = GameBoard.add_card(g, {"kind": "info", "source": isolde.id, "subject": [hollis.id], "role": "nightwatch", "day": 2, "phase": C.NIGHT, "data": {"block": "market", "seen": [hollis.id]}, "text": "Isobel (Night Watch): watched Market, saw Howell."})
+	var c_nw: int = GameBoard.add_card(g, {"kind": "info", "source": isolde.id, "subject": [hollis.id], "role": "nightwatch", "day": 2, "phase": C.NIGHT, "data": {"block": "market", "who": hollis.id, "out": true}, "text": "Isobel (Night Watch): watched Market, saw Howell."})
 	var id_vig: String = Live.Evidence.normalize_card(g.board[c_vig - 1]).id
 	var id_clm: String = Live.Evidence.normalize_card(g.board[c_clm - 1]).id
 	var id_nw: String = Live.Evidence.normalize_card(g.board[c_nw - 1]).id

@@ -80,8 +80,8 @@ func _run() -> void:
 	check(me.call("alibi", {"home": true}) == -1 and me.call("refusal", {}) == -1 and me.call("sighting", {"subject": [l.id]}) == -1, "a home alibi, a refusal and a sighting of someone else don't")
 	var was_role: String = e.claimed_role
 	e.claimed_role = "nightwatch"
-	var reading: Dictionary = {"kind": "info", "role": "nightwatch", "source": e.id, "subject": [], "day": nd, "data": {"block": "docks", "seen": []}}
-	check(StayedIn.night_claimed(e, reading) == nd, "nor does a Night Watch have a list without being out")
+	var reading: Dictionary = {"kind": "info", "role": "nightwatch", "source": e.id, "subject": [], "day": nd, "data": {"block": "docks", "who": l.id, "out": false}}
+	check(StayedIn.night_claimed(e, reading) == nd, "nor does a Night Watch have a report without being out")
 	e.claimed_role = "seer"
 	check(StayedIn.night_claimed(e, reading.merged({"role": "seer"}, true)) == -1, "but a Seer needn't be")
 	e.claimed_role = was_role

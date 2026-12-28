@@ -112,7 +112,7 @@ func _init() -> void:
 	_check(ScriptDef.load_file("user://scripts/does_not_exist.json") == null, "missing file loads as null")
 
 	# Tags.
-	_check("first_night_info" in ScriptDef.tags_of("clerk") and "role_id" in ScriptDef.tags_of("medium") and not "ongoing_info" in ScriptDef.tags_of("nightwatch"), "role tags")
+	_check("first_night_info" in ScriptDef.tags_of("clerk") and "role_id" in ScriptDef.tags_of("medium") and "ongoing_info" in ScriptDef.tags_of("nightwatch"), "role tags")
 	_check(not "hearthwitch" in ScriptDef.roster().town, "benched roles stay off the roster")
 	_check("augur" in ScriptDef.roster().town and "coroner" in ScriptDef.roster().town and "registrar" in ScriptDef.roster().town, "expanded town roles appear on the buildable roster")
 
@@ -201,7 +201,7 @@ func _init() -> void:
 	_check(ScriptBuilder.dynamic({"seed": 5}).to_dict() == ScriptBuilder.dynamic({"seed": 5}).to_dict(), "a dynamic script is reproducible from its seed")
 	# "Allow Experimental?" (Michael, Dec 26): a tick lets a side's experimental roles be drawn, and no tick changes nothing.
 	var exp_roles: Dictionary = ScriptDef.experimental_roles()
-	_check(["confessor", "augur", "gainsayer", "wakeman", "diviner"].all(func(r): return r in exp_roles.town) and exp_roles.minions == ["maniac"]
+	_check(["confessor", "augur", "gainsayer", "diviner"].all(func(r): return r in exp_roles.town) and exp_roles.minions == ["maniac"]
 		and exp_roles.demons.size() == 3 and exp_roles.demons.all(func(r): return r in ["breathstealer", "vindictus", "daykiller"]) and exp_roles.secrets.is_empty(), "the experimental roles, by side")
 	_check(ScriptBuilder.dynamic({"seed": 5, "experimental": []}).to_dict() == ScriptBuilder.dynamic({"seed": 5}).to_dict(), "nothing ticked is an ordinary dynamic script")
 	for ticks in [[], ["town"], ["minions"], ["demons"], ["demons", "minions", "town"]]:

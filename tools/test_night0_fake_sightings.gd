@@ -97,7 +97,7 @@ func _watch_report() -> void:
 			n = w.evil_team()[1] if w.evil_team().size() > 1 else n
 		w.evil_plan["daily_planter"] = ""
 		n.info_log.append({"role": "nightwatch", "day": nd, "fake": true, "shared": false, "text": "watch",
-			"data": {"block": n.home_block, "seen": [sg]}})
+			"data": {"block": n.home_block, "who": sg, "out": true}})
 		var r = Evil.fake_night_sighting(w, n, nd)
 		if nd == 0:
 			check(r == null, "a made-up night-0 watch report isn't repeated as a sighting")

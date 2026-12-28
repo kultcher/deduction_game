@@ -188,13 +188,7 @@ class Storyteller:
 	## - martyr; middle: everyone else;
 	## - strong: worth an identifier's claim or more (Night Watch, Dowser, Confessor).
 	const RED_HERRING_GOOD_WEIGHTS = {"soft": 1.0, "martyr": 0.5, "middle": 0.5, "strong": 0.15}
-	## A phantom Changeling (C16; Michael, Dec 12): a broken Night Watch away from the kill block
-	## names one face twice, as if a Changeling wore it, when the script has a Changeling and none
-	## is alive. This often under an evil lean ("rare enough as it is"); never leaning good.
-	const PHANTOM_CHANGELING_SHARE = 0.35
-	## The same under a neutral lean (Michael, Dec 12: "a small chance").
-	const PHANTOM_CHANGELING_NEUTRAL_SHARE = 0.1
-	## The same for a broken Augur's level (Michael, Dec 6: it mirrors the Seer).
+	## A broken Augur's level is wrong this often (Michael, Dec 6: it mirrors the Seer).
 	const AUGUR_BROKEN_WRONG = 0.75
 	## A broken Coroner's reading (Michael, Dec 26): how often its list is wrong, and how often a wrong list has their side wrong as well ("about
 	## half"). One roll for both, so one time in four it's all true.

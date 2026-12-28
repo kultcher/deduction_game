@@ -303,8 +303,7 @@ func refusal_privacy():
 	n.claimed_role = "nightwatch"
 	n.max_tier = 3
 	n.beliefs = []
-	n.info_log = [{"role": "nightwatch", "day": 1, "shared": true, "fake": true, "data": {"block": "market", "seen": [target.id]}, "text": "A cached watch"}]
-	w.evil_plan.fake_watch["1"] = "market"
+	n.info_log = [{"role": "nightwatch", "day": 1, "shared": true, "fake": true, "data": {"block": "market", "who": target.id, "out": true}, "text": "A cached watch"}]
 	n.pressed_today = 0
 	w.rng.state = willing_state()
 	var watch_probe = RandomNumberGenerator.new()
@@ -315,7 +314,6 @@ func refusal_privacy():
 	check(watch.facts.any(func(f): return f.kind == "sighting" and target.id in f.subject and f.block == "market") and w.rng.state == state, "claimed Night Watch cover remains intact with only its approved willingness roll")
 
 	# Even an existing fake watch payload is filtered if THIS answer stonewalls.
-	w.evil_plan.fake_watch.erase("1")
 	var filtered_watch = false
 	for seed_value in range(1, 60):
 		n.pressed_today = 0

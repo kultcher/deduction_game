@@ -495,12 +495,10 @@ func night_face_of(id: String, block: String = "") -> String:
 
 ## `o` met the Changeling in o's own face on `block` tonight (Michael, Dec 22). Certain, for the one who saw
 ## it: it knows a Changeling walks, and that a sighting of itself that night may be the Changeling's. One a
-## night; `how` is "window", "street" or "watch" (a Night Watch at work, which counts over a passing glimpse).
+## night; `how` is "window" or "street".
 func note_own_face(o, walker_id: String, block: String, how: String) -> void:
 	for b in o.beliefs:
 		if b.get("kind", "") == "own_face" and int(b.get("day", -1)) == day:
-			if how == "watch":
-				b.merge({"how": how, "block": block}, true)
 			return
 	o.beliefs.append({"kind": "own_face", "who": o.id, "loc": "", "block": block, "day": day, "phase": C.NIGHT, "how": how, "really": walker_id})
 	dlog.add("own_face", o.id, walker_id, {"block": block, "how": how}, "%s met the Changeling on %s in its own face." % [o.name, C.block_name(block)])

@@ -115,9 +115,7 @@ reads through another tuning constant. An unindexed value is not necessarily unu
 | `FRAME_WORKS_RATIO` | `2.0` | A sound Night Watch speaks for someone evil is framing only once the frame works: the living good suspect them, on average, at least this many times as much as they do the living in general (Michael, Dec 26). Suspicion isn't a chance of being evil, so a fixed floor says little: everyone starts at 0.10, and even evil people average 0.13 when nobody plays. | `sim/roles/nightwatch.gd` |
 | `MARTYR_BROKEN_WRONG` | `0.1` | A broken Gravedigger or Coroner reading a Martyr who died in someone's place (proven before the town) still names the Martyr, but this often names a wrong, good role instead (Michael, Dec 11: "Poison/Delusion should keep a small chance to show something incorrect"). Never under an evil lean, when it always names the Martyr (Michael, Dec 11: "don't use this chance during an evil lean"). | `sim/roles/gravedigger.gd` |
 | `RED_HERRING_GOOD_WEIGHTS` | `{"soft": 1.0, "martyr": 0.5, "middle": 0.5, "strong": 0.15}` | Leaning good (the Friendly setting), how likely each kind of soul is to be the Seer's Red Herring, against the others (Michael, Dec 22: "weight heavily against the most powerful/high priority roles"; "fine if it goes on the Martyr sometimes, but other than that prefer first-night roles or 'soft' info roles like the Psychologist"). The kinds are read from what a claim of the role is worth to the Demon (Evil.public_claim_value; Seer.red_herring_good_weight): - soft: information worth less than an ordinary gift, on someone who doesn't walk at night; - martyr; middle: everyone else; - strong: worth an identifier's claim or more (Night Watch, Dowser, Confessor). | `sim/roles/seer.gd` |
-| `PHANTOM_CHANGELING_SHARE` | `0.35` | A phantom Changeling (C16; Michael, Dec 12): a broken Night Watch away from the kill block names one face twice, as if a Changeling wore it, when the script has a Changeling and none is alive. This often under an evil lean ("rare enough as it is"); never leaning good. | (no indexed use) |
-| `PHANTOM_CHANGELING_NEUTRAL_SHARE` | `0.1` | The same under a neutral lean (Michael, Dec 12: "a small chance"). | (no indexed use) |
-| `AUGUR_BROKEN_WRONG` | `0.75` | The same for a broken Augur's level (Michael, Dec 6: it mirrors the Seer). | `sim/roles/augur.gd` |
+| `AUGUR_BROKEN_WRONG` | `0.75` | A broken Augur's level is wrong this often (Michael, Dec 6: it mirrors the Seer). | `sim/roles/augur.gd` |
 | `CORONER_BROKEN_WRONG` | `0.75` | A broken Coroner's reading (Michael, Dec 26): how often its list is wrong, and how often a wrong list has their side wrong as well ("about half"). One roll for both, so one time in four it's all true. | `sim/roles/coroner.gd` |
 | `CORONER_BROKEN_SIDE` | `0.5` |  | `sim/roles/coroner.gd` |
 | `ARCHIVIST_REVENANT_WEIGHT` | `0.25` | The Storyteller names the Revenant as an Archivist's Minion this much as often as any other Minion, whatever the lean: named, it's rarely voted on and its curse never fires (Michael, Dec 7). | `sim/roles/archivist.gd` |
@@ -949,7 +947,7 @@ reads through another tuning constant. An unindexed value is not necessarily unu
 | `SPOKEN_CAUSE_TESTS` | `2` |  | `workshop/suspicion_cause.gd` |
 | `SPOKEN_BESIDE_TESTS` | `2` |  | `workshop/suspicion_cause.gd` |
 | `SPOKEN_TEST_MAX_CARDS` | `12` |  | `workshop/suspicion_cause.gd` |
-| `DOUBT_FALSE_NW_GENERAL` | `0.5` | Shared-model source and interval doubt (`workshop/source_doubt.gd`) | `workshop/source_doubt.gd` |
+| `DOUBT_FALSE_NW_GENERAL` | `0.5` | Shared-model source and interval doubt (`workshop/source_doubt.gd`) | (no indexed use) |
 | `DOUBT_CAUGHT_ALIBI_NIGHT` | `0.75` |  | `workshop/source_doubt.gd` |
 | `DOUBT_CAUGHT_ALIBI_GENERAL` | `0.55` |  | `workshop/source_doubt.gd` |
 | `DOUBT_GD_MAX_SOURCE_DOUBT` | `0.5` |  | `workshop/source_doubt.gd` |

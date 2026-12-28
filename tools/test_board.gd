@@ -92,12 +92,14 @@ func _test_merge_disclosures() -> void:
 
 func _test_views_and_markers() -> void:
 	var a = "x"
-	var watch = {"kind": "info", "role": "nightwatch", "source": a, "day": 1, "data": {"block": "docks", "seen": ["p", "q"]}, "text": "w"}
+	var watch = {"kind": "info", "role": "nightwatch", "source": a, "day": 1, "data": {"block": "docks", "who": "p", "out": true}, "text": "w"}
 	var saw = {"kind": "sighting", "subject": ["p"], "block": "square", "day": 1, "phase": C.MORNING, "source": "player", "text": "s"}
 	var heard = {"kind": "sighting", "subject": ["p"], "block": "hill", "day": 1, "phase": C.NIGHT, "source": "q", "text": "h"}
 	_check(CardModel.view_of(watch) == "statements" and CardModel.view_of(saw) == "places", "Night Watch reports are statements; sightings are places")
 	var mw: Array = CardModel.place_markers(watch)
-	_check(mw.size() == 2 and mw[0]["mark"] == "ability" and mw[0]["block"] == "docks", "a Night Watch report also places who passed (ability markers)")
+	_check(mw.size() == 1 and mw[0]["mark"] == "ability" and mw[0]["who"] == "p" and mw[0]["block"] == "docks", "a Night Watch report also places the one it saw (an ability marker)")
+	watch.data.out = false
+	_check(CardModel.place_markers(watch).is_empty(), "and somebody it didn't see is placed nowhere")
 	_check(CardModel.place_markers(saw)[0]["mark"] == "solid" and CardModel.place_markers(heard)[0]["mark"] == "hollow", "your sightings are solid, reported ones hollow")
 	_check(CardModel.shown_in({"kind": "nomination"}) == "statements" and CardModel.view_of({"kind": "deduction"}) == "theory", "votes are statements (Michael, Dec 26); deductions are theories")
 

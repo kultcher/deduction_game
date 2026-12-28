@@ -129,7 +129,7 @@ func _setup_contest(view: Dictionary, cards: Array) -> Dictionary:
 		elif c.kind == "alibi" and ri < 0 and str(c.get("subject", "")) != str(c.get("source", "")):
 			named = [c.get("subject", "")]
 		elif c.kind == "report" and str(c.get("role", "")) == "nightwatch" and c.get("data") is Dictionary and not c.get("duty_only", false):
-			named = c.data.get("seen", [])
+			named = preload("res://workshop/watch_reports.gd").seen(c)
 			for x in range(ids.size()):
 				if not ids[x] in named and not x in tellers:
 					if not silent.has(x):
@@ -244,7 +244,7 @@ func _init() -> void:
 	# 1c. "They never left home", said of someone who had told of a walk (_answered_walks), beside a home alibi of another.
 	var walked: Array = [
 		_card("cw", "claim", "a", "a", -1, "", {"role": "nightwatch"}),
-		_card("rw", "report", "a", "a", 1, "docks", {"role": "nightwatch", "data": {"block": "docks", "seen": ["b"]}}),
+		_card("rw", "report", "a", "a", 1, "docks", {"role": "nightwatch", "data": {"block": "docks", "who": "b", "out": true}}),
 		_card("vw", "alibi", "c", "a", 1, "hill"),
 		_card("hb", "alibi", "b", "b", 1, "docks"),
 	]
@@ -256,7 +256,7 @@ func _init() -> void:
 		"nightwatch own_face contested teller",
 		_view_innocent_a(),
 		[
-			_card("nw1", "report", "d", "d", 1, "docks", {"role": "nightwatch", "data": {"block": "docks", "seen": ["c", "d"]}}),
+			_card("nw1", "report", "d", "d", 1, "docks", {"role": "nightwatch", "data": {"block": "docks", "who": "c", "out": true}}),
 			_card("sc", "sighting", "b", "c", 1, "docks"),
 			_card("hc", "alibi", "c", "c", 1, "market"),
 			_card("sd", "sighting", "g", "d", 1, "docks"),
@@ -373,7 +373,7 @@ func _init() -> void:
 			_card("sd", "sighting", "g", "d", 1, "docks"),
 			_card("sc", "sighting", "b", "c", 1, "docks"),
 			_card("scd", "sighting", "b", "d", 1, "docks", {"subjects": ["c", "d"]}),
-			_card("nw", "report", "f", "f", 1, "docks", {"role": "nightwatch", "data": {"block": "docks", "seen": ["c", "d"]}}),
+			_card("nw", "report", "f", "f", 1, "docks", {"role": "nightwatch", "data": {"block": "docks", "who": "c", "out": true}}),
 		]
 	)
 
@@ -518,7 +518,7 @@ func _init() -> void:
 			"a list passed on, " + way[0],
 			_view(way[2]),
 			[
-				_card("nw", "report", "e", "e", 1, "docks", {"role": "nightwatch", "data": {"block": "docks", "seen": ["c"]}, "passed_by": way[1]}),
+				_card("nw", "report", "e", "e", 1, "docks", {"role": "nightwatch", "data": {"block": "docks", "who": "c", "out": true}, "passed_by": way[1]}),
 				_card("hc", "alibi", "c", "c", 1, "market"),
 				_card("sd", "sighting", "b", "d", 1, "docks"),
 				_card("hd", "alibi", "d", "d", 1, "square"),
@@ -570,7 +570,7 @@ func _init() -> void:
 		[
 			_card("of1", "own_face", "d", "d", 1, "docks", {"hearing_weight": 0.7}),
 			_card("sd1", "sighting", "g", "d", 1, "docks"),
-			_card("nw2", "report", "d", "d", 2, "docks", {"role": "nightwatch", "data": {"block": "docks", "seen": ["c", "d"]}}),
+			_card("nw2", "report", "d", "d", 2, "docks", {"role": "nightwatch", "data": {"block": "docks", "who": "c", "out": true}}),
 			_card("sc2", "sighting", "b", "c", 2, "docks"),
 		]
 	)

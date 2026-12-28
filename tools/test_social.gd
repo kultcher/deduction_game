@@ -271,9 +271,8 @@ func _test_fake_watch_story() -> void:
 		w.day = 2
 		m.claimed_role = "nightwatch"
 		m.max_tier = 3
-		w.evil_plan["fake_watch"]["1"] = "hill"
 		m.info_log.append({"day": 1, "role": "nightwatch", "fake": true, "shared": false, "true": false,
-			"data": {"block": "hill", "seen": [goods[0].id]}, "text": "I watched Chapel Hill: I saw %s out" % goods[0].name})
+			"data": {"block": "hill", "who": goods[0].id, "out": true}, "text": "I watched Chapel Hill: I saw %s out" % goods[0].name})
 		m.traits.discretion = 0.1
 		# No privacy, so it doesn't decline to say it was home (the home-refusal roll, Dec 4):
 		# the willing answer is what's checked.
@@ -282,7 +281,7 @@ func _test_fake_watch_story() -> void:
 		var held = Mind.answer_night(w, m, 1)
 		var held_txt = " ".join(PackedStringArray(held["lines"].map(func(l): return l["text"])))
 		var held_stmts = " ".join(PackedStringArray(held["lines"].map(func(l): return str(l.get("statement", l["text"])))))
-		if not ("not ready to share" in held_stmts) or "I saw nobody" in held_stmts:
+		if not ("I'll keep for now" in held_stmts) or "I saw nobody" in held_stmts:
 			bad += 1
 			print("  withheld wrongly: ", held_txt)
 		# ...and once told, the night story names exactly who the report names.

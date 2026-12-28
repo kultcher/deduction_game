@@ -86,26 +86,8 @@ func _watch() -> void:
 	nw.poisoned = false
 	nw.beliefs = []
 	var rd: Dictionary = C.role_def("nightwatch").generate_reading(w, nw, {"watch_block": blk}, Mind)
-	check(rd.data.seen.is_empty() and rd["true"] and _own(nw).size() == 1 and _own(nw)[0].how == "watch", "a Night Watch sees its own face, and leaves it out of its list (%s)" % rd.text)
-	check(not (f.cl.id in rd.data.seen), "and the list doesn't give the Changeling away")
-	# Told only once that night's list is.
-	var lines: Array = []
-	var facts: Array = []
-	w.day = 2
-	nw.info_log = [{"role": "nightwatch", "day": 1, "data": rd.data, "text": rd.text, "true": true, "shared": false}]
-	OwnFace.tell_town(w, nw, lines, facts)
-	check(lines.is_empty(), "with its gift unclaimed, it says nothing before the town")
-	Seeds.inject_claim(nw, "nightwatch")
-	nw.claim_public = true
-	nw.info_log[0]["shared"] = true
-	OwnFace.tell_town(w, nw, lines, facts)
-	check(lines.size() == 1 and "watched" in str(lines[0].get("statement", lines[0].text)), "once its list is told, it tells of its own face too")
-	nw.poisoned = true
-	nw.beliefs = []
-	w.day = 1
-	if nw.gift_broken():
-		C.role_def("nightwatch").generate_reading(w, nw, {"watch_block": blk}, Mind)
-		check(_own(nw).is_empty(), "a broken Night Watch can't produce it")
+	check(rd["true"] and not rd.data.out and rd.data.who != nw.id, "a Night Watch who's shown only its own face tells of someone it didn't see (%s)" % rd.text)
+	check(rd.data.who != f.cl.id, "and never says it didn't see the one who really walked there")
 
 func _belief(n, nd: int, how: String, block: String) -> Dictionary:
 	return {"kind": "own_face", "who": n.id, "loc": "", "block": block, "day": nd, "phase": C.NIGHT, "how": how}
@@ -266,7 +248,7 @@ func _not_a_liar() -> void:
 	n.beliefs = [_belief(n, 1, "window", n.home_block)]
 	var other: String = C.BLOCKS.keys().filter(func(b): return b != n.home_block)[0]
 	check(not Social.caught_lying(w, n, teller.id, "sighting", {"day": 1, "block": other}) and is_equal_approx(n.npc_trust[teller.id], 0.3), "having met its own face, it thinks no worse of someone who saw it out that night, on whatever block")
-	check(not Social.caught_lying(w, n, teller.id, "sighting", {"day": 1, "block": other, "nightwatch_seen": [n.id]}) and LieGuilt.guilt(w, n, teller.id, {"kind": "nightwatch", "night": 1, "block": other, "seen": [n.id]}) < 0.0, "nor of a watch's report of it")
+	check(not Social.caught_lying(w, n, teller.id, "sighting", {"day": 1, "block": other, "watch": true}) and LieGuilt.guilt(w, n, teller.id, {"kind": "nightwatch", "night": 1, "block": other}) < 0.0, "nor of a watch's report of it")
 	check(Social.caught_lying(w, n, teller.id, "sighting", {"day": 2, "block": other}) and n.npc_trust[teller.id] < 0.3, "another night it's a lie as before")
 	# Someone who never met it still goes by the roll (Michael, Dec 6 and 7).
 	n.beliefs = []

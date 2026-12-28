@@ -373,9 +373,15 @@ func check_public_sighting_pregate(_w, n, b: Dictionary, mind) -> int:
 	return 1 if not story.is_empty() and mind.reading_disclosed(n, story) and bool(story.data.out) and b.block == story.data.block and b.who == story.data.who else -1
 
 
-## Asked whom it saw: its report has been told or held back by now, and it adds nothing (what it truly saw from its
-## window would give the round away).
+## Asked whom it saw. An evil soul says only what its report says: whoever it told of seeing out, once the report is told, as a real one
+## would say again; otherwise nothing (what it truly saw from its window would give the round away).
 func override_night_sightings(w, n, nd: int, reported: Array = []) -> Dictionary:
 	if n.is_evil():
-		return {"handled": true, "reported": []} if not _fake_report(n, nd).is_empty() else {}
+		var story: Dictionary = _fake_report(n, nd)
+		if story.is_empty():
+			return {}
+		if not bool(story.data.out) or not w.by_id.has(story.data.who) or not load("res://sim/mind.gd").reading_disclosed(n, story):
+			return {"handled": true, "reported": []}
+		w.dlog.think(n.id, "lie", "Told of seeing %s %s, to match its made-up watch." % [story.data.who, content().spoken_when(nd, -1)])
+		return {"handled": true, "reported": [{"kind": "saw", "who": story.data.who, "loc": "", "block": story.data.block, "day": nd, "phase": 3, "how": "street", "detail": "street"}]}
 	return {"handled": true, "reported": reported.filter(func(b): return may_tell_sighting(n, {"day": nd, "who": b.who, "block": b.get("block", "")}, load("res://sim/mind.gd")))}

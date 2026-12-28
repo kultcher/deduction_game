@@ -344,7 +344,7 @@ func _constraints() -> void:
 	check(Solver.Roles.fits(view, world, [sexton], {}), "a healthy Sexton can toll with seven living")
 	view.timeline.deaths = {"d": 1, "e": 1, "g": 2}
 	check(Solver.Roles.fits(view, world, [sexton], {}), "four publicly living residents permit Sexton activation")
-	var watch = _report("watch", "b", "nightwatch", {"block": "square", "seen": []}, 2)
+	var watch = _report("watch", "b", "nightwatch", {"block": "square", "who": "c", "out": false}, 2)
 	check(Solver.Roles.fits(view, world, [sexton, watch], {}), "the bell leaves a working walking gift alone")
 	var lamp = _report("lamp", "b", "lamplighter", {"count": 1}, 2)
 	check(Solver.Roles.fits(view, world, [sexton, lamp], {}), "the bell leaves the lamp count alone")

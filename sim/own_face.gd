@@ -49,8 +49,6 @@ static func line(w, n, b: Dictionary, public: bool) -> Dictionary:
 	if public:
 		when = C.public_nights(when)
 	var block: String = C.block_name(b["block"])
-	if str(b.get("how", "")) == "watch":
-		return _mind().say_voiced(n, "own_face_watch", "I watched %s %s, and I saw my own face go by. A Changeling is wearing it." % [block, when], {"block": block, "when": when})
 	return _mind().say_voiced(n, "own_face_seen", "I saw my own face on %s %s. It wasn't me. A Changeling is wearing it." % [block, when], {"block": block, "when": when})
 
 ## Whether telling the town gives nothing away it hasn't told already.

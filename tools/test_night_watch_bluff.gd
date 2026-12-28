@@ -1,6 +1,6 @@
-## Evil and the Wakeman (experimental; Michael, Dec 24): its made-up reports, the night story that goes with them, and
+## Evil and the Night Watch (the Night Watch's rules, Michael, Dec 24): its made-up reports, the night story that goes with them, and
 ## how anyone it says it saw takes it.
-##   godot --headless --path . --script res://tools/test_wakeman_bluff.gd
+##   godot --headless --path . --script res://tools/test_night_watch_bluff.gd
 extends SceneTree
 const Seeds = preload("res://tools/fixture_seeds.gd")
 const C = preload("res://sim/content.gd")
@@ -25,24 +25,23 @@ func _init() -> void:
 
 static func dealt_from():
 	var s = ScriptDef.default_script()
-	s.name = "Wakeman bluff test"
-	s.town = s.town.map(func(r): return "wakeman" if r == "nightwatch" else r)
-	s.forced_bluffs = ["wakeman"]
+	s.name = "Night Watch bluff test"
+	s.forced_bluffs = ["nightwatch"]
 	return s
 
 ## Decides the two draws a made-up report turns on: whether it was at the murder block, and whether it covers its Demon.
 func _draws(w, at_kill: bool, covers: bool) -> void:
 	w.evil_plan["watch_split"] = {}
 	w.decision_draw_override = func(_day, _phase, _actor, kind, _t, _r, draw, _i):
-		return (0.0 if at_kill else 1.0) if kind == "watch_bluff_at_kill" else ((0.0 if covers else 1.0) if kind == "wakeman_covers" else draw)
+		return (0.0 if at_kill else 1.0) if kind == "watch_bluff_at_kill" else ((0.0 if covers else 1.0) if kind == "nightwatch_covers" else draw)
 
 func _run() -> void:
-	# A town after its second night, with a kill, a living evil soul bluffing the Wakeman who isn't the Demon, and both frames.
+	# A town after its second night, with a kill, a living evil soul bluffing the Night Watch who isn't the Demon, and both frames.
 	var find := func(want_demon: bool): return func(g):
 		var w = g.w
 		var who = null
 		for m in w.evil_team():
-			if m.alive and str(w.evil_plan.get("bluffs", {}).get(m.id, "")) == "wakeman" and (m.id == w.demon_id) == want_demon:
+			if m.alive and str(w.evil_plan.get("bluffs", {}).get(m.id, "")) == "nightwatch" and (m.id == w.demon_id) == want_demon:
 				who = m
 		var mf: String = EvilFrames.frame(w, "minion")
 		var df: String = EvilFrames.frame(w, "demon")
@@ -57,15 +56,15 @@ func _run() -> void:
 			return {}
 		return {"who": who, "mf": w.by_id[mf], "df": w.by_id[df]}
 	var found: Dictionary = Seeds.search(3, find.call(true), 10, 1, 60, dealt_from)
-	check(not found.is_empty(), "a town after a kill, its Demon bluffing the Wakeman")
+	check(not found.is_empty(), "a town after a kill, its Demon bluffing the Night Watch")
 	if found.is_empty():
 		_done()
 		return
 	var w = found.g.w
 	var d = found.who
-	var rdef = C.role_def("wakeman")
+	var rdef = C.role_def("nightwatch")
 	var night: int = w.day - 1
-	var own: Dictionary = Evil._own_fake_reading(d, night, "wakeman")
+	var own: Dictionary = Evil._own_fake_reading(d, night, "nightwatch")
 	check(not own.is_empty() and own.data.has("who") and own.data.has("out"), "it has a report for last night (%s)" % str(own.get("text", "")))
 	if own.is_empty():
 		_done()
@@ -91,7 +90,7 @@ func _run() -> void:
 	var alts: Array = rdef.bluff_alternatives(w, mate, w.evil_plan, found.mf.id, null, e)
 	check(not alts.is_empty() and alts.all(func(a): return a.entry.data.block == e.data.block and a.entry.data != e.data), "its other reports come from the same walk")
 	w.decision_draw_override = Callable()
-	var no_df: Dictionary = {"role": "wakeman", "day": night, "data": {"block": kill, "who": found.df.id, "out": false}}
+	var no_df: Dictionary = {"role": "nightwatch", "day": night, "data": {"block": kill, "who": found.df.id, "out": false}}
 	check(EvilFrames.clears_demon_frame(w, no_df), "not seeing the Demon frame at the murder clears it, so evil won't say so")
 	var relayed: Dictionary = {"role": "medium", "day": night + 1, "data": {"dead": d.id, "item": {"type": "reading", "entry": no_df.duplicate(true)}}}
 	check(EvilFrames.clears_demon_frame(w, relayed), "nor pass it on for the dead")
@@ -101,10 +100,10 @@ func _run() -> void:
 
 	# The night story.
 	d.claim_public = true   # injected: claimed before the town, as it would once asked for its gift
-	d.claimed_role = "wakeman"
+	d.claimed_role = "nightwatch"
 	check(rdef.uses_night_duty_alibi(w, d, night, false), "asked where it was, it was on its round")
 	var alibi: Dictionary = rdef.night_duty_alibi(w, d, night, false, d.home_block, Mind, C.block_name)
-	check(str(alibi.fact.block) == str(own.data.block) and str(alibi.fact.duty) == "wakeman", "on the block its report names")
+	check(str(alibi.fact.block) == str(own.data.block), "on the block its report names")
 	var told: Dictionary = {"kind": "saw", "who": own.data.who, "block": own.data.block, "day": night, "phase": C.NIGHT}
 	own["shared"] = false   # injected: put back as untold, whatever the played days did with it
 	d.told_readings = 0
@@ -116,21 +115,20 @@ func _run() -> void:
 	own["shared"] = false
 
 	# Whom it names.
-	var seen: Dictionary = {"role": "wakeman", "day": night, "data": {"block": kill, "who": found.df.id, "out": true}}
-	var unseen: Dictionary = {"role": "wakeman", "day": night, "data": {"block": kill, "who": found.df.id, "out": false}}
+	var seen: Dictionary = {"role": "nightwatch", "day": night, "data": {"block": kill, "who": found.df.id, "out": true}}
+	var unseen: Dictionary = {"role": "nightwatch", "day": night, "data": {"block": kill, "who": found.df.id, "out": false}}
 	check(Gifts.seen_out(seen) == [found.df.id] and Gifts.seen_out(unseen).is_empty() and Gifts.subjects(unseen) == [found.df.id], "seen out counts as a sighting of them; not seen doesn't")
-	# Someone home that night, named as out by it, knows it for a lie; told they weren't seen, they've nothing to say.
+	# Someone home that night, named as out by it, knows it for a lie.
 	var LieGuilt = load("res://sim/lie_guilt.gd")
 	var homes: Array = w.living_good().filter(func(m): return str(m.history.get(w.time_key(night, C.NIGHT), "")).begins_with("home") and not m.summoned_nights.has(night))
 	check(not homes.is_empty(), "somebody good was home that night")
 	if not homes.is_empty():
 		var h = homes[0]
-		var lie: float = LieGuilt.guilt(w, h, d.id, {"kind": "nightwatch", "role": "wakeman", "night": night, "block": kill, "seen": [h.id]})
-		var none_seen: float = LieGuilt.guilt(w, h, d.id, {"kind": "nightwatch", "role": "wakeman", "night": night, "block": kill, "seen": []})
-		check(lie > 0.0 and none_seen < 0.0, "named as out, %s takes it for a lie (%.2f); not seen, there's none to take (%.2f)" % [h.name, lie, none_seen])
+		var lie: float = LieGuilt.guilt(w, h, d.id, {"kind": "nightwatch", "night": night, "block": kill})
+		check(lie > 0.0, "named as out, %s takes it for a lie (%.2f)" % [h.name, lie])
 	var walkers: Array = w.night_walkers
 	w.night_walkers = [{"id": found.df.id, "block": kill, "path": [kill], "why": "test"}]   # set by hand: one walker, to judge both answers
-	check(bool(FakeTruth.judge(w, "wakeman", seen.data, d.id, night).get("truth", false)) and not bool(FakeTruth.judge(w, "wakeman", unseen.data, d.id, night).get("truth", true)), "the sweep's truth counter judges it")
+	check(bool(FakeTruth.judge(w, "nightwatch", seen.data, d.id, night).get("truth", false)) and not bool(FakeTruth.judge(w, "nightwatch", unseen.data, d.id, night).get("truth", true)), "the sweep's truth counter judges it")
 	_dark(w, d, mate, found, night, kill, seen, unseen)
 	w.night_walkers = walkers
 	_done()
@@ -138,14 +136,14 @@ func _run() -> void:
 ## A night evil knows was dark, nobody could be seen out (the Vindictus): it says it saw no one, whatever the draws.
 ## Injected: the darkness, on a deal with another Demon; the rest is as the game dealt it.
 func _dark(w, d, mate, found: Dictionary, night: int, kill: String, seen: Dictionary, unseen: Dictionary) -> void:
-	var rdef = C.role_def("wakeman")
-	var late := func() -> Dictionary: return rdef.fake_medium_reading(w, d, mate, found.mf.id, found.mf, w.demon(), [], Callable(), {"role": "wakeman", "day": night}, false)
+	var rdef = C.role_def("nightwatch")
+	var late := func() -> Dictionary: return rdef.fake_medium_reading(w, d, mate, found.mf.id, found.mf, w.demon(), [], Callable(), {"role": "nightwatch", "day": night}, false)
 	var alts := func() -> Array:
-		return rdef.bluff_alternatives(w, mate, w.evil_plan, found.mf.id, null, {"role": "wakeman", "day": night, "data": {"block": found.mf.home_block, "who": d.id, "out": false}})
-	check(not late.call().is_empty() and alts.call().any(func(a): return a.entry.data.out), "on another night it could make up a sighting, its own or a dead Wakeman's")
+		return rdef.bluff_alternatives(w, mate, w.evil_plan, found.mf.id, null, {"role": "nightwatch", "day": night, "data": {"block": found.mf.home_block, "who": d.id, "out": false}})
+	check(not late.call().is_empty() and alts.call().any(func(a): return a.entry.data.out), "on another night it could make up a sighting, its own or a dead Night Watch's")
 	w.dark_nights[night] = {"hanged": mate.id, "marked": false}
 	check(late.call().is_empty() and not alts.call().is_empty() and alts.call().all(func(a): return not a.entry.data.out), "on a dark night neither, by day too")
-	check(not bool(FakeTruth.judge(w, "wakeman", seen.data, d.id, night).get("truth", true)) and bool(FakeTruth.judge(w, "wakeman", unseen.data, d.id, night).get("truth", false)), "and the truth counter takes nobody as seen, though one walked")
+	check(not bool(FakeTruth.judge(w, "nightwatch", seen.data, d.id, night).get("truth", true)) and bool(FakeTruth.judge(w, "nightwatch", unseen.data, d.id, night).get("truth", false)), "and the truth counter takes nobody as seen, though one walked")
 	w.day = night
 	var made: Array = []
 	for at_kill in [true, false]:
@@ -163,5 +161,5 @@ func _dark(w, d, mate, found: Dictionary, night: int, kill: String, seen: Dictio
 	w.day = night + 1
 
 func _done() -> void:
-	print("Wakeman bluff: %d checks, %d failures" % [checks, fails])
+	print("Night Watch bluff: %d checks, %d failures" % [checks, fails])
 	quit(1 if fails > 0 else 0)

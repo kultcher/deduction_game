@@ -316,10 +316,11 @@ func _test_cards() -> void:
 	var alibi_card: Dictionary = {"kind": "alibi", "source": nw_target.id, "subject": [nw_target.id], "day": 1, "phase": C.NIGHT, "home": not out1, "block": nw_target.home_block, "text": "account"}
 	var own_claim: Dictionary = {"kind": "claim", "source": nw_target.id, "subject": [nw_target.id], "role": str(nw_target.role), "text": "own claim"}
 	var rival_claim: Dictionary = {"kind": "claim", "source": rival_n.id, "subject": [rival_n.id], "role": str(nw_target.role), "text": "rival claim"}
-	var nw_seen: Dictionary = {"kind": "info", "role": "nightwatch", "source": watch_n.id, "day": 1, "subject": [nw_target.id], "data": {"block": nw_target.home_block, "seen": [nw_target.id]}, "text": "nw saw"}
-	var nw_empty: Dictionary = {"kind": "info", "role": "nightwatch", "source": watch_n.id, "day": 1, "subject": [], "data": {"block": nw_target.home_block, "seen": []}, "text": "nw quiet"}
+	var nw_seen: Dictionary = {"kind": "info", "role": "nightwatch", "source": watch_n.id, "day": 1, "subject": [nw_target.id], "data": {"block": nw_target.home_block, "who": nw_target.id, "out": true}, "text": "nw saw"}
+	var nw_empty: Dictionary = {"kind": "info", "role": "nightwatch", "source": watch_n.id, "day": 1, "subject": [nw_target.id], "data": {"block": nw_target.home_block, "who": nw_target.id, "out": false}, "text": "nw quiet"}
 	_check(MindPodium.card_fits(g3.w, nw_target, pair_reading) and MindPodium.card_category(g3.w, nw_target, pair_reading) == "gift", "unclaimed nominee can be pressed on an Archivist reading naming them")
-	_check(not MindPodium.card_fits(g3.w, nw_target, alibi_card) and not MindPodium.card_fits(g3.w, nw_target, own_claim) and not MindPodium.card_fits(g3.w, nw_target, nw_empty), "alibi, own claim, and empty Night Watch report have no set podium response")
+	_check(not MindPodium.card_fits(g3.w, nw_target, alibi_card) and not MindPodium.card_fits(g3.w, nw_target, own_claim), "alibi and own claim have no set podium response")
+	_check(MindPodium.card_category(g3.w, nw_target, nw_empty) == "gift", "a Night Watch that didn't see them is a reading naming them, like any other: it asks for their gift, not their night")
 	FixtureSeeds.inject_claim(nw_target, str(nw_target.role))
 	for e in nw_target.info_log:
 		e["shared"] = true
