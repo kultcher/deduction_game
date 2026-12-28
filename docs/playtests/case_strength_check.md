@@ -3,7 +3,7 @@
 Michael felt the badge had been "a bit misleading" lately. **He's right.** It says how strong a case is in a vacuum, to a made-up listener who hasn't heard its cards. That has almost nothing to
 do with how much the case moves the town that's really there.
 
-**Checked:** 30 cases from eight of Michael's playtests (Dec 20 to 27), each replayed at its own build. "Moved" is the average change in how sure the good people were, in points out of 100,
+**Checked:** 30 cases from eight of Michael's recent playtests, each replayed at its own build. "Moved" is the average change in how sure the good people were, in points out of 100,
 the first time they heard the case. For a case that someone is good, it's how far suspicion fell. When the case was first heard as a nomination, it includes what was said straight after.
 
 ## The badge against what happened
@@ -43,7 +43,7 @@ ends up, and the badge doesn't show that.
 
 ## Why they miss
 1. **It ignores what the town already knows.** This is the biggest cause. The badge compares with a town that has never heard these cards. Greta's Strong on Day 3 was nearly all old news.
-2. **It ignores everything the case doesn't cite.** Agnes had told Michael she was home. In public she'd said she was out watching the Market. The town put the two together and jumped 46 points. The badge couldn't,
+2. **It ignores everything the case doesn't cite.** Agnes had told Michael she was home. In public she'd said she was out watching the Square that same night. The town put the two together and jumped 46 points. The badge couldn't,
    because the second statement wasn't in the case.
 3. **Its listener makes links the town doesn't.** See Isobel, below.
 4. **It's graded after people's caution, but the case then lifts that caution.** Townsfolk act on about 70% of what they work out. A presented case gets most or all of the rest back, and the badge

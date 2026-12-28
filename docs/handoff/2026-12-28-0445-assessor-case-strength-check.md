@@ -1,6 +1,6 @@
 # The case-strength badge, checked against what happened (Claude-Assessor)
 
-**Base:** `claude/assessor-suspicion-journeys` (#1582). **Status:** done, docs only. **Next:** Michael picks an option, through Seneschal; Quill owns the badge.
+**Base:** `main` `4a701f803`. **Status:** done, docs only. **Next:** Michael picks an option, through Seneschal; Quill owns the badge.
 
 **What changed:** adds `docs/playtests/case_strength_check.md`.
 
