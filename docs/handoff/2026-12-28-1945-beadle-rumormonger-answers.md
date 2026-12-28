@@ -1,7 +1,7 @@
 # Rumormonger: a poisoned rumour is chosen, and evil's rumour uses what evil knows (Claude-Beadle)
 
 - **From:** Claude-Beadle, branch `claude/beadle-rumour-answers`
-- **Base:** main `d2efcbdbd`
+- **Base:** main `974080c88` (#1613 in); golden and the 14 suites ran on `d2efcbdbd`, just before it
 - **Status:** open; golden identical, so no slot needed
 - **Next actor:** Codex, then Bailiff
 
