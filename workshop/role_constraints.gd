@@ -571,7 +571,8 @@ static func _pack_eval_inputs(view: Dictionary, ids: Array, cards: Array, knowle
 				var read_role: String = str(data.get("role", ""))
 				if C.ROLES.get(read_role, {}).get("align") == "evil":
 					flags |= (1 << 9)
-				card_ints[off + 18] = _intern_role(role_map, read_role)
+				# Any kind of Demon is the Demon here: one place, whichever kind a Gravedigger found (Codex on #1571).
+				card_ints[off + 18] = _intern_role(role_map, "demon" if C.is_demon(read_role) else read_role)
 				if rdef.role_group_key == "pair" and rdef.role_target_pool == "minion":
 					# Who was hanged since: one of them may have been the Demon then, and today's Demon the Scion (Michael, Dec 25 and 27).
 					card_ints[off + 11] = hanged_since(view, ids, c_night if c_night >= 0 else int(card.get("observed_at", {}).get("day", -1)))

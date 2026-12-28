@@ -124,6 +124,7 @@ func _one_past(f: Dictionary, view: Dictionary, ids: Array, x: String, y: String
 	check(not fit.call([found.call(y), three.call(x)]), "but not where the three need x to have been the Scion, and the Archivist found it was y")
 	# Codex on #1571: the Registrar heard "yes" about x, the Scion then.
 	var yes: Dictionary = card.call("registrar", f.l, {"roles": ["clerk", "scion", "seer"], "target": x, "yes": true}, 1)
+	var later_no: Dictionary = card.call("registrar", f.l, {"roles": ["clerk", "scion", "seer"], "target": x, "yes": false}, 2)
 	var saw := func(who: String) -> Dictionary: return card.call("seer", f.l, {"pair": [who, b], "yes": true}, 1)
 	var grave: Dictionary = card.call("gravedigger", f.l, {"executed": y, "role": "demon"}, 2)
 	here.assign(here.filter(func(i): return int(towns[i].evil) & (1 << ids.find(f.l)) == 0))   # in place: the helpers above hold this list
@@ -135,6 +136,10 @@ func _one_past(f: Dictionary, view: Dictionary, ids: Array, x: String, y: String
 		Caches.clear_all()
 		var fits: PackedFloat64Array = Roles.fits_weights(v, towns, cards, {}, {}, true)
 		return here.map(func(i): return fits[i]).max()
+	check(fit.call([later_no, three.call(x)]) and fit.call([later_no, found.call(x)]), "a Registrar told \"no\" about x once x had risen agrees with both")
+	check(not fit.call([later_no.merged({"data": {"roles": ["clerk", "scion", "seer"], "target": x, "yes": true}}, true), three.call(x)]), "but not one told \"yes\" then: the Demon is on no register")
+	var vindictus: Dictionary = card.call("gravedigger", f.l, {"executed": y, "role": "vindictus"}, 2)
+	check(fit.call([vindictus, three.call(x)]) and not fit.call([vindictus, three.call(y)]), "a Gravedigger who names what kind of Demon y was says the same as one who found the Demon")
 	var poisoner := func(who: String) -> Dictionary: return card.call("archivist", f.ar, {"pair": [who, a], "role": "poisoner"}, 0)
 	check(fit.call([poisoner.call(y)]) and not fit.call([poisoner.call(y), grave]), "an Archivist who found the Poisoner in y clashes with a Gravedigger who found the Demon there")
 	check(not fit.call([poisoner.call(y), three.call(x)]), "and with a Chronicler who needs x to have risen after y")

@@ -1801,6 +1801,16 @@ internal static class RoleConstraintsKernel
                     {
                         return 0.0;
                     }
+                    if (first >= 0 && rTarget == demon && (cardInts[off + 11] & (1 << first)) == 0)
+                    {
+                        // Asked about the Scion once it had risen: the Demon is on no register, so a "no" is right and says nothing of
+                        // the part it was dealt.
+                        if ((regMeta & (1 << 4)) != 0)
+                        {
+                            return 0.0;
+                        }
+                        continue;
+                    }
                     if ((regMeta & (1 << 4)) != 0)
                     {
                         int rNight = cardInts[off + 9];

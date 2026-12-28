@@ -10,6 +10,9 @@
   one. The board points to Dorian again, and the suite passes unedited.
 - **Why a rebuild:** the first three versions kept each reading's own rule and patched where they clashed. Codex found four true towns
   they ruled out. Each is now a check in `test_risen_scion`.
+- **Codex's review of the rebuild found one more,** fixed: a Gravedigger who names the first Demon's kind (the Vindictus) says the same as
+  one who names the Demon. Looking for others like it, I found and fixed one: a Registrar told "no" about the Scion after it had risen is
+  right.
 - **How likely a rise is before the readings speak:** one chance for each Minion kind on the script, as a Seer's reading already had it.
   Where the readings leave nothing else, it isn't marked down, as an Archivist's already wasn't.
 - **`test_coroner_judge` had landed on a different town** (#1559 changed the deals), and its comparison didn't hold there. The Seer had
