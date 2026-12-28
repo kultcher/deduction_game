@@ -2,7 +2,7 @@
 
 - **From:** Claude-Beadle, branch `claude/beadle-rumour-pair`
 - **Base:** main `499aeb47`
-- **Status:** approved by Michael (Dec 27); golden re-baselined as `baseline_24c575e` (two captures, identical); waits for CI and Quill's check of `test_night_sighting_rebuttal`
+- **Status:** approved by Michael (Dec 27); golden re-baselined as `baseline_24c575e` (two captures, identical); waits for CI after #1571 merges
 - **Next actor:** Quill, then Bailiff
 
 ## Why
@@ -51,9 +51,8 @@ No new constants.
   - `test_relay_contest`: it looks for a dead reading evil has an answer to by its own rules, instead of repeating part of them.
   - `test_agency_s3_insight`: the tolerance goes from 0.01 to 0.02. Suspicion stops at zero, so a sharper listener with more reason to clear the target starts lower than it shows (Lantern).
 
-- **`test_night_sighting_rebuttal`** took four failed tries before the cause was traced (Michael approved the last change, Dec 27; Quill to check it before the merge). The accuser it picks had really seen that evil person
-  out on another night, and they answered that sighting, which weighs more, instead of the test's made-up one. The accuser's own sightings of them are now cleared first. The evil person also gets a bluff that
-  doesn't walk, and the script no Changeling, for that part. It passes with and without this change.
+- **`test_night_sighting_rebuttal`** took four failed tries before the cause was traced (Michael approved the change, Dec 27; Quill checked that the test still catches what it should). The accuser it picks had really seen that evil person
+  out on another night, which they answered instead of the made-up sighting under test. The test now clears what the accuser saw of them first. It passes with and without this change.
 - `test_coroner_judge` and `test_why_lost` already fail on main (Lantern has them).
 
 ## Not measured
