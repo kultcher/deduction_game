@@ -30,7 +30,7 @@ func _init() -> void:
 	quit(1 if fails else 0)
 
 
-## Day 2 with a Hexer: a living Seer and a plain good soul who haven't claimed, and nobody already standing out.
+## The first day's meeting with a Hexer, before anyone has had the chance to claim: a living Seer and a plain good soul who haven't claimed, and nobody already standing out.
 func _pick(g) -> Dictionary:
 	var w = g.w
 	if w.demon() == null or w.demon().role != "daykiller":
@@ -43,9 +43,9 @@ func _pick(g) -> Dictionary:
 func _run() -> void:
 	var sc = load("res://sim/script_def.gd").default_script()
 	sc.demons = ["demon", "daykiller"]
-	sc.forced = sc.forced + ["daykiller"]
-	var found: Dictionary = Seeds.search(2, _pick, 10, Seeds.SEEDS_FROM, 80, sc)
-	check(not found.is_empty(), "a deal for it (setup only)")
+	sc.forced = sc.forced + ["daykiller", "seer"]
+	var found: Dictionary = Seeds.search(1, _pick, 10, Seeds.SEEDS_FROM, 80, sc)
+	check(not found.is_empty(), "a deal for it (setup only): seed %s" % str(found.get("seed", "none")))
 	if found.is_empty():
 		return
 	var w = found.g.w

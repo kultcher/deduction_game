@@ -40,6 +40,12 @@ func _out(who, nd: int) -> Dictionary:
 	return {"kind": "sighting", "subject": [who.id], "block": "docks", "day": nd, "phase": C.NIGHT, "source": who.id, "watch_claim": true, "text": "watch"}
 
 func _run() -> void:
+	# Evil that stays in at night: the Hexer, a Scion and a Revenant.
+	var all_home := func():
+		var x = ScriptDef.default_script()
+		x.demons = ["daykiller"]
+		x.forced = ["scion", "revenant"]
+		return x
 	# Day 2: evil and a good soul share a block, both home last night, and the good one noticed the evil one stay in.
 	var f: Dictionary = FixtureSeeds.search(2, func(g):
 		var w = g.w
@@ -49,7 +55,9 @@ func _run() -> void:
 			for l in w.living_good():
 				if l.beliefs.any(func(b): return b.kind == "stayed_in" and b.who == e.id and int(b.day) == w.day - 1) and l.secret_mod != "unrequited":
 					return {"e": e, "l": l}
-		return {}, 10, FixtureSeeds.SEEDS_FROM, 60)
+		return {}, 10, FixtureSeeds.SEEDS_FROM, 60, all_home, func(g):
+			# As dealt: someone evil and a good soul who stays in share a block.
+			return g.w.evil_team().any(func(e): return g.w.living_good().any(func(l): return l.home_block == e.home_block and l.secret_mod != "unrequited" and not l.role in ["monitor", "medium"] and not bool(C.ROLES[l.role].get("night_walk", false)))))
 	check(not f.is_empty(), "a town where someone noticed an evil neighbour stay in last night (setup only)")
 	if f.is_empty():
 		return
