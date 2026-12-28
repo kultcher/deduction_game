@@ -1052,7 +1052,7 @@ Right-clicking a string cuts it, and Undo ties it again (Michael, Dec 26).
   docs/belief_model.md). Each card is weighed as heard, and the case's own joining counts at
   the filing day's weight. Its strength is how far that listener's chance of the premise
   moves, against a town that hasn't heard the case's cards: an accusation moves it up, a
-  clearing premise down. No full-weight figure is kept anywhere. The grade tooltip names the strongest card pulling each way, or a pair whose evidence counts together, with contradictions and already/mostly-heard warnings. It reads the same average listener and updates after grading; a case that points the other way still says so (#1547, #1562). Assumed cards show their own provenance. A challenge
+  clearing premise down. No full-weight figure is kept anywhere. The grade tooltip names the strongest card pulling each way, or a pair whose evidence counts together, with contradictions and what "old news" means. It reads the same average listener and updates after grading; a case that points the other way still says so (#1547, #1562). Assumed cards show their own provenance. A challenge
   is weighed as the listener weighs it, not assumed to hold. A lie call says the teller is evil and the reading false, on the player's word, for a small push,
   unless the case accuses that same teller (Michael, Dec 27); `WorkshopCanvas.if_believed` gives the grade the case would have if the town believed it. An accepted lie call shows as
   the town pressing the teller as the liar, not as a change in the subject's odds. The juror
@@ -1062,16 +1062,14 @@ Right-clicking a string cuts it, and Undo ties it again (Michael, Dec 26).
   softened belief NPCs act on (see the shared judge), so about 1 case in 4 shows one grade
   weaker than the deduction alone would earn, never stronger. The same badge sets the case's
   lift with every listener.
-- **"Already heard"** (#154, `WorkshopCanvas.town_note`; "No new info" until Dec 22): beside the strength chip, a note
-  when the case would add little for the town: every card is already public and together
-  they add little, an earlier public case of yours today already holds them, or the public
-  record settles the subject. A same-day repeat says so; a later-day repeat says "Refreshes
-  your day-D argument"; a "suspicious" repeat on firmly argued cards says "Adds no new
-  belief, but still presses X" (from 0.15 pressure). Computed for a neutral listener on
-  the stored-case rules, without your watch record.
-  **"Mostly heard"** (Michael, Dec 22; `mostly_heard_note`) is its milder level: at least half the case's
-  strength is already heard, and what's left would earn a lower grade than the badge. Only one of them
-  shows, and the grade badge stays as it is.
+- **"82% old news"** (Michael, Dec 28; `game/case_news.gd`): beside the grade, how much of the case the town already knows and still has in mind.
+  The grade says how good the argument is; this says how much of it they've weighed before. It takes the share of what the case says about its
+  subject that its public cards already said, less what has slipped from mind since each was last said or put to the town, which the case brings back.
+  It's worked out for someone who has heard only what's been said before the town, so it gives away nothing anyone knows in private. Nothing in play
+  reads it. An all-new case shows no figure, nor does one that says nothing about its subject. On the 30 cases it was chosen on, those at 60% new or
+  more moved the town about three times as far as the rest (docs/playtests/case_freshness.md).
+  It took the place of "Already heard", "Mostly heard" and "Refresh". **"No new belief"** stays (`WorkshopCanvas.town_note`): a "suspicious"
+  repeat on firmly argued cards that still presses X, from 0.15 pressure.
 - **Assumed cards** (#1352, #1364): gray-blue cards show the public context the judge
   already uses for the people in the case (Demon kills, player's ward saves, proven good
   and public gift claims), with why a canvas card brought it in. They can be minimised,
@@ -1136,7 +1134,8 @@ player's case; it doesn't search for theories.**
 - **The connections model** (`workshop/connections.gd`; on in play since Nov 16; full
   design and spec in `docs/belief_model.md`). The limit on an NPC is on *which cards it
   weighs together*, not which cards it reads:
-  - **Every card counts alone,** at its single-card value. Claims, confessed secrets and
+  - **Every card counts alone,** at its single-card value (the rule behind this was retired on Dec 28, and a change is being tested; see
+    [the direction](#how-the-town-should-reason-the-direction-michael-dec-28)). Claims, confessed secrets and
     profile cards are context: they explain other cards without joining sets together.
   - **Built-in pairings** are always read together: a night's sightings, alibis, Night
     Watch reports and Lamplighter counts; an Augur day with that day's sightings; a
@@ -1168,7 +1167,7 @@ player's case; it doesn't search for theories.**
     each night is still weighed separately. A public silencing identifies the
     Breathstealer, including on scripts without the Maniac (#1483, #1492).
   - **Combining:** each card once, each connection only its interaction, then one common
-    shift so P(evil) sums to the evil count.
+    shift so P(evil) sums to the evil count (also retired on Dec 28, and still how the game works).
   - **Attention** (Michael, Dec 15: "loosen the perfect solver math"; #1059): a deduction
     from other people's cards counts by how fresh those cards are in the listener's mind.
     An old card it hasn't heard about lately fades, to half weight at the least: a dull NPC
@@ -1484,6 +1483,24 @@ summons (#1307, #1353).
 - Evil feeds lies into the network through the same willingness formulas as good.
 - **Gossips** relay what they've heard; **busybodies** approach the player, a main path to
   others' secrets. Even discreet townsfolk give an opinion when asked directly.
+
+### How the town should reason: the direction (Michael, Dec 28)
+
+**None of this is built.** The game still works as the connections model above says, until Michael approves a change. Lantern is testing options.
+
+- **What's wrong:** the town converges, because people give *other people's* strong clues too much credence.
+- **Two rules from Nov 10–12 are retired.** Michael called them "misguided on my part".
+  - "Every card counts alone, always; nothing is ever out of view." **Its reason stays:** a good case from the player must never make someone less suspicious.
+  - "Suspicion adds up to the evil count."
+- **Reaffirmed:**
+  - only someone's own reading is strong alone;
+  - the town doesn't become sheep;
+  - the town being right isn't the aim by itself;
+  - the player's cases get their full force back;
+  - doubt about a reading comes down to a broken gift or a lie.
+- **Being tested:** people being warier of what others tell them, by how much they trust the teller. **[tentative]**
+- **An idea he's considering, not decided:** "cliquing". People find an ally and stick with them until there's a strong reason to doubt them. He isn't sure he wants a new layer for it.
+  **[tentative]**
 
 ### Decided and tentative directions (NPC minds)
 
