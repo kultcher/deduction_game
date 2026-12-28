@@ -52,7 +52,8 @@ const AVERAGE = {"credibility": 0.5, "npc_trust": 0.5, "confidence": 0.5, "insig
 ## case would be without a card, not what it would be to a town that remembers it from the last version; Bailiff's reviewer on #1547).
 ## `profile.hearing_only`: just what the listener would hold with the case, not what they'd conclude: {"ready", "issues",
 ## "plan_after", "doubt_after"}, the same as in the full answer, for a caller that asks its own question of them (card_picks.gd).
-## `profile.everything`: a listener who has heard every public card, not only those the case is about (case_news.gd).
+## `profile.everything`: a listener who has heard every public card, not only those the case is about, and thinks it over
+## as people do between cases (case_news.gd).
 static func judge(g, value: Dictionary, profile: Dictionary = {}) -> Dictionary:
 	var Canvas = preload("res://game/workshop_canvas.gd")
 	var p: Dictionary = AVERAGE.duplicate()
@@ -121,7 +122,9 @@ static func judge(g, value: Dictionary, profile: Dictionary = {}) -> Dictionary:
 			with_case[key] = earlier[key]
 	with_case[same_key if same_key != "" else "draft"] = draft
 	var current: Dictionary = Bridge.capture(g, [], "", "meeting")
-	current["presented"] = true  # the Test juror judges a presented case: the town's public claims count (Codex on #814)
+	# The Test juror judges a presented case: the town's public claims count (Codex on #814). What the town already knows is read as its own
+	# thinking goes, where they don't (Michael, Dec 7; Assessor on #1587: 54667's Isobel would read 33% old news, not 82%).
+	current["presented"] = not p.get("everything", false)
 	current.listener = listener.duplicate(true)
 	current["watched"] = []  # the player's own watch record: never heard by the town (Codex on #326)
 	var ledger: Dictionary = _everything_public(g) if p.get("everything", false) else _public_hearing(g, value)

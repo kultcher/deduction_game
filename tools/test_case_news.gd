@@ -128,6 +128,10 @@ func _figure() -> void:
 	g.public_presentations.erase(first)
 	g.w.day = 3
 	check(News.percent(g, value) == 0, "told only to the Demonologist, they're news")
+	# Read as people think things over themselves, not as a case put to them is judged (Assessor on #1587).
+	var ProfileJudge = News.ProfileJudge
+	check(not ProfileJudge.judge(g, value, {"everything": true, "hearing_only": true}).plan_after.input.get("presented", false) \
+		and ProfileJudge.judge(g, value, {"hearing_only": true}).plan_after.input.get("presented", false), "the town's own thinking, where the grade judges a case put to it")
 	# Nothing in play reads it.
 	check(Live.test_juror(g, value).get("lr", -1.0) == badge.lr and g.w.state_digest() == before, "the grade, the minds and the dice are as they were")
 	check(News.percent(g, {"conclusion": {"type": "evil", "target": t.id}, "cards": []}) == -1, "an empty case has no figure")
