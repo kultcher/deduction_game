@@ -635,6 +635,7 @@ Relayed by Seneschal; the wording follows his message closely.
   be able to fall in play; Beadle is measuring which levers make that happen.
 - **The Unrequited bluff:** a claim that explains a sighting is roughly neutral, like a claim
   made after an evil reading (section 13).
+  - **Giving it up always counts as unprompted** (Michael, Dec 28), whatever was already said against the claimant, and so does an earlier telling of the same love: evil never gives one up.
   - **Its own reactive bluff weight** (Michael, Nov 21): a new constant, set so that an
     Unrequited claim made after the claimant was seen out lands roughly neutral. It's
     provisional, to revisit after the role breakdown. Lantern is building it.
