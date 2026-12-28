@@ -1052,7 +1052,7 @@ Right-clicking a string cuts it, and Undo ties it again (Michael, Dec 26).
   docs/belief_model.md). Each card is weighed as heard, and the case's own joining counts at
   the filing day's weight. Its strength is how far that listener's chance of the premise
   moves, against a town that hasn't heard the case's cards: an accusation moves it up, a
-  clearing premise down. No full-weight figure is kept anywhere. The grade tooltip names the strongest card pulling each way, or a pair whose evidence counts together, with contradictions and already/mostly-heard warnings. It reads the same average listener and updates after grading; a case that points the other way still says so (#1547, #1562). Assumed cards show their own provenance. A challenge
+  clearing premise down. No full-weight figure is kept anywhere. The grade tooltip names the strongest card pulling each way, or a pair whose evidence counts together, with contradictions and what "old news" means. It reads the same average listener and updates after grading; a case that points the other way still says so (#1547, #1562). Assumed cards show their own provenance. A challenge
   is weighed as the listener weighs it, not assumed to hold. A lie call says the teller is evil and the reading false, on the player's word, for a small push,
   unless the case accuses that same teller (Michael, Dec 27); `WorkshopCanvas.if_believed` gives the grade the case would have if the town believed it. An accepted lie call shows as
   the town pressing the teller as the liar, not as a change in the subject's odds. The juror
@@ -1062,16 +1062,14 @@ Right-clicking a string cuts it, and Undo ties it again (Michael, Dec 26).
   softened belief NPCs act on (see the shared judge), so about 1 case in 4 shows one grade
   weaker than the deduction alone would earn, never stronger. The same badge sets the case's
   lift with every listener.
-- **"Already heard"** (#154, `WorkshopCanvas.town_note`; "No new info" until Dec 22): beside the strength chip, a note
-  when the case would add little for the town: every card is already public and together
-  they add little, an earlier public case of yours today already holds them, or the public
-  record settles the subject. A same-day repeat says so; a later-day repeat says "Refreshes
-  your day-D argument"; a "suspicious" repeat on firmly argued cards says "Adds no new
-  belief, but still presses X" (from 0.15 pressure). Computed for a neutral listener on
-  the stored-case rules, without your watch record.
-  **"Mostly heard"** (Michael, Dec 22; `mostly_heard_note`) is its milder level: at least half the case's
-  strength is already heard, and what's left would earn a lower grade than the badge. Only one of them
-  shows, and the grade badge stays as it is.
+- **"82% old news"** (Michael, Dec 28; `game/case_news.gd`): beside the grade, how much of the case the town already knows and still has in mind.
+  The grade says how good the argument is; this says how much of it they've weighed before. It takes the share of what the case says about its
+  subject that its public cards already said, less what has slipped from mind since each was last said or put to the town, which the case brings back.
+  It's worked out for someone who has heard only what's been said before the town, so it gives away nothing anyone knows in private. Nothing in play
+  reads it. An all-new case shows no figure, nor does one that says nothing about its subject. On the 30 cases it was chosen on, those at 60% new or
+  more moved the town about three times as far as the rest (docs/playtests/case_freshness.md).
+  It took the place of "Already heard", "Mostly heard" and "Refresh". **"No new belief"** stays (`WorkshopCanvas.town_note`): a "suspicious"
+  repeat on firmly argued cards that still presses X, from 0.15 pressure.
 - **Assumed cards** (#1352, #1364): gray-blue cards show the public context the judge
   already uses for the people in the case (Demon kills, player's ward saves, proven good
   and public gift claims), with why a canvas card brought it in. They can be minimised,
@@ -1400,6 +1398,11 @@ suspicion and confidence against the **reveal cost** (privacy, gifts that hide f
 demon or keep paying off, fear; falling as days pass and when four or fewer are left).
 Evil with nothing citable hints 30% of the time (`C.EVIL_HINT_CHANCE`), so a hint isn't
 proof of good.
+
+Asked in private what they make of someone, a good soul with an untold reading says "I have
+my reasons, but I'm not ready to say". Evil says it too, by the same rule and odds, when the
+gift it's bluffing gives readings, so the words don't prove anyone good (Michael, Dec 28). A
+made-up reading it holds back that way is its story from then on.
 
 **Following up:** "Ask why they suspect X". If they tell, it's full disclosure; if their
 gift isn't public they ask you to keep it between you (the cards are marked confidential;

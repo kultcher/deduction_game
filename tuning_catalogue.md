@@ -674,7 +674,7 @@ reads through another tuning constant. An unindexed value is not necessarily unu
 
 | Constant | Value | Note | Used in |
 | --- | --- | --- | --- |
-| `EVIL_HINT_CHANCE` | `0.3` |  | `sim/content.gd`, `sim/mind_meeting.gd` |
+| `EVIL_HINT_CHANCE` | `0.3` |  | `sim/content.gd`, `sim/mind_dialogue.gd`, `sim/mind_meeting.gd` |
 | `BARE_ACCUSE_HOLD` | `0.65` | With no lie of its own to cite and no reason borrowed from the town's talk, the chance an evil soul holds its tongue rather than accuse its frame on nothing (Michael, Dec 18: evil at about 1.5 times good's rate of bare accusations; MindMeeting._public_accusation). 0.40 → 0.55 (Michael, Dec 20: the Dec 20 Balanced sweep had evil at 1.66–1.94 times good's rate; a fixed 24-game cohort fell from 2.12 to 1.70 times, about 1.5 at 10 NPCs once scaled to the sweep). 0.55 → 0.65 (Michael, Dec 22: the Dec 22 Friendly and Spiteful sweeps still had it at 1.64–1.71 times at 10 NPCs). | `sim/mind_meeting.gd` |
 | `AUGUR_DEMON_CROWD` | `4` | A crowd this size (the Dowser's "4+" row in its bluff guideline) is cover enough for a bluffing Augur to tell the truth about the Demon on its street (#264; Michael approved it Nov 18; moved here from sim/roles/augur.gd, Steward Nov 19). | `sim/roles/augur.gd` |
 | `MEDIUM_USELESS_CHANCE` | `0.15` |  | `sim/content.gd`, `sim/evil.gd` |
@@ -850,9 +850,9 @@ reads through another tuning constant. An unindexed value is not necessarily unu
 | `CONNECTIONS_CASE_FADE_BOUGHT` | `0.9` | Buy-in (Michael, Nov 13): a case a listener bought fades slower. It keeps between CASE_FADE and CASE_FADE_BOUGHT of its weight a day, by how far it moves that listener: the largest move its cards make together on anyone, at the listener's trust in the presenter, against CASE_BUYIN_FULL log-odds (at or over it, the slowest fade). | `workshop/connections.gd` |
 | `CONNECTIONS_CASE_BUYIN_FULL` | `0.7` |  | `workshop/connections.gd` |
 | `CONNECTIONS_ACT_SQUASH` | `0.7` | The acting layer (Michael, Dec 15: acting layer and attention). What an NPC acts on is the judge's value pulled back toward its prior: in log-odds, prior + ACT_SQUASH * (judge - prior), so the full deduction counts at this share. Proved and settled people keep the judge's value. What a stored case lifts escapes it (CONNECTIONS_LIFT_*). | `workshop/connections.gd` |
-| `CONNECTIONS_ATTENTION_FLOOR` | `0.5` | Attention (Michael, Dec 15): a deduction from others' cards counts by how fresh they are in the listener's mind, ATTENTION_FLOOR + (1 - floor) * exp(-days * decay), days since its newest card was learned or brought up again (a presentation, a nomination's or an accusation's stated reasons). The decay runs from ATTENTION_DECAY_DULL at Insight 0 to ATTENTION_DECAY_SHARP at Insight 1. Its own readings and the core count in full. | `workshop/connections.gd` |
-| `CONNECTIONS_ATTENTION_DECAY_DULL` | `0.7` |  | `workshop/connections.gd` |
-| `CONNECTIONS_ATTENTION_DECAY_SHARP` | `0.2` |  | `workshop/connections.gd` |
+| `CONNECTIONS_ATTENTION_FLOOR` | `0.5` | Attention (Michael, Dec 15): a deduction from others' cards counts by how fresh they are in the listener's mind, ATTENTION_FLOOR + (1 - floor) * exp(-days * decay), days since its newest card was learned or brought up again (a presentation, a nomination's or an accusation's stated reasons). The decay runs from ATTENTION_DECAY_DULL at Insight 0 to ATTENTION_DECAY_SHARP at Insight 1. Its own readings and the core count in full. | `game/case_news.gd`, `workshop/connections.gd` |
+| `CONNECTIONS_ATTENTION_DECAY_DULL` | `0.7` |  | `game/case_news.gd`, `workshop/connections.gd` |
+| `CONNECTIONS_ATTENTION_DECAY_SHARP` | `0.2` |  | `game/case_news.gd`, `workshop/connections.gd` |
 | `CONNECTIONS_LIFT_WEAK` | `0.8` | The lift (Michael, Dec 16: lift by badge, nominations graded, no lift for an ungraded citation): a stored case's cards count at this share of their own value instead of ACT_SQUASH's, by the Test juror's badge on the case (a player's presentation as the player saw it; an NPC nomination graded on its cited cards). Weak, moderate, and strong or damning; no badge or contradicts: no lift. It fades by CONNECTIONS_CASE_FADE a day. | `workshop/connections.gd` |
 | `CONNECTIONS_LIFT_MODERATE` | `0.9` |  | `workshop/connections.gd` |
 | `CONNECTIONS_LIFT_STRONG` | `1.0` |  | `workshop/connections.gd` |

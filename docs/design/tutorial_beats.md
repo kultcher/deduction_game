@@ -134,6 +134,8 @@ Poisoner.
 **The rest of the day is free.**
 - **At the meeting** Constance gives all three readings, and Dorian lies twice: a made-up
   Magistrate reading and a made-up sighting of Constance.
+- **The town makes no nomination until the player has** (Michael, Dec 28). A player who only waits
+  goes on to day 4 with nobody hanged, and the three hints stay on offer.
 - **Taught, lightly:**
   - a Vigil is always true, while someone else's sighting can be made up;
   - why Constance's first reading was a No: Hollis poisoned her on night 0;

@@ -342,6 +342,29 @@ static func answer_about_dead(w, n, t) -> Dictionary:
 	return {"lines": lines, "facts": facts}
 
 
+## Whether evil, asked about `t`, says it has reasons it's not ready to give, as someone good does of a reading they haven't told: only good
+## people ever said it, so it proved them good (Michael, Dec 28). The meeting's rule and odds (MindMeeting._accusation_body): its bluff gives
+## readings, and it has a made-up one ready against them, or now and then none yet. With none, only where its good self has nothing it could say.
+## The draw is by who and whom, so the same question gets the same answer. No follow-up question comes of it, as none does from someone good.
+static func _evil_holds_reason(w, n, t) -> bool:
+	if not C.has_readings(str(w.evil_plan.get("bluffs", {}).get(n.id, ""))):
+		return false
+	var fake: Dictionary = _unshared_fake_on(n, t.id)
+	var holds: bool = not fake.is_empty()
+	if not holds and citable_reason(w, n, t.id, "player") == "":
+		var r := RandomNumberGenerator.new()
+		r.seed = hash([w.seed_value, n.id, t.id, "opinion_held_reason"])
+		var draw: float = r.randf()
+		if w.decision_draw_override.is_valid():
+			draw = w.decision_draw_override.call(w.day, w.phase, n.id, "opinion_held_reason", t.id, "", draw, 0)
+		holds = draw < C.EVIL_HINT_CHANCE
+	if holds:
+		if not fake.is_empty():
+			n.dialogue_memory.get_or_add("held_readings", {})[_mind().info_eid(n.id, fake)] = true   # told later, it's this one (Evil._lie_committed)
+		w.dlog.think(n.id, "lie", "Says it has reasons against %s it isn't ready to give: %s." % [t.id, "a made-up reading it hasn't told" if not fake.is_empty() else "nothing yet"], {"lie": true, "target": t.id})
+	return holds
+
+
 static func answer_opinion(w, n, t) -> Dictionary:
 	on_question(w, n)
 	var lines: Array = []
@@ -372,6 +395,7 @@ static func answer_opinion(w, n, t) -> Dictionary:
 		else:
 			var sl = shadow_eval(w, n, func(sh): return susp(sh, t.id)) if C.SHADOW_SELF else null
 			level = sl if sl != null else Evil.town_view(w, t)
+		held = why == "" and level >= 0.45 and _evil_holds_reason(w, n, t)
 	else:
 		level = susp(n, t.id)
 		why = citable_reason(w, n, t.id, "player")

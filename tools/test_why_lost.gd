@@ -52,13 +52,14 @@ func _reasons() -> void:
 
 	var early: Dictionary = _result(_town("day2"))
 	check(early.reason == "unclear" and early.who == "" and early.cards.is_empty() and early.line == "Nothing on your board singled anyone out.", "on Day 2 nobody stood out")
+	check(early.caveat == "This is only an estimate.", "with no cards to show, the note says only that it's an estimate (Michael, Dec 27)")
 
 	var g = _town("day3")
 	var before: String = str(g.w.state_digest())
 	var events: int = g.w.dlog.entries.size()
 	var late: Dictionary = _result(g)
 	check(late.reason == "missed" and late.who == "dorian" and late.chance >= Tuning.WhyLost.STOOD_OUT, "by Day 3 the board pointed to the Demon (%.2f)" % late.chance)
-	check(late.line == "Your board pointed to %s, the Demon. These cards told the most:" % g.w.by_id.dorian.name and late.caveat != "", "and says so, as an estimate")
+	check(late.line == "Your board pointed to %s, the Demon. These cards told the most:" % g.w.by_id.dorian.name and late.caveat == "This is only an estimate. Showing the town these cards might not have changed the ending.", "and says so, as an estimate")
 	var shown: Array = Live.view(g).cards.filter(func(c): return late.cards.any(func(x): return x.id == c.id))
 	check(late.cards.size() >= 1 and late.cards.size() <= Tuning.WhyLost.CARDS_SHOWN and shown.size() == late.cards.size() and g.board.all(func(b): return WhyLost.falsehood(g.w, b) == "" or not late.cards.any(func(x): return x.id == Evidence.normalize_card(b).id)),
 		"with up to three cards from the board, none of them a lie")
