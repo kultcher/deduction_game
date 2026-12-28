@@ -163,15 +163,15 @@ Her one habit is the same joke: things are "thrilling", "riveting" or "glamorous
 | O12 | That conclusion works wonderfully, provided I grant three convenient assumptions you haven't proved. | That conclusion works wonderfully, provided I grant every convenient assumption you haven't proved. | It always said "three" assumptions, however many there were |
 | O13 | {target}, you've claimed the {role} since {when}, and we've heard nothing of what it showed you. Riveting. | {target}, you've claimed the {role} since {when}, and we've heard nothing of what it showed you. I assume you're saving it for an occasion. | "Riveting" and "thrilling" are her crutch: eight lines between them |
 | O14 | If you want the thrilling truth: | The plain version, since you insist: | Another "thrilling" |
-| O15 | Keeping watch over {block}, thrilling as damp cobblestones are. | Keeping watch over {block}. I've had better evenings. | Another "thrilling", and the cobblestones have a better line elsewhere |
-| O16 | I was guarding {target}'s door {when}, glamorous as drafts on a doorstep are. | I was guarding {target}'s door {when}. It's a door. I guarded it. | "Glamorous" is in three duty lines. This is funnier flat |
-| O17 | I was out tending the street lamps {when}, glamorous or not, and that hasn't changed. | I was out tending the street lamps {when}. The lamps haven't complained, and my answer hasn't changed. | "Glamorous" again |
-| O18 | The death was on {block}, darling. I was nowhere near it. | The death was on {block}. I was nowhere near it. Do write that down. | She says "darling" in only two lines, and it isn't her |
-| O19 | A possible story, darling, among several. {target} remains uncleared. | A possible story, among several. {target} remains uncleared. | The other "darling" |
-| O20 | You're joking, right? | Oh, surely not. | "You're joking, right?" is modern |
-| O21 | Since humans can't keep their own secrets: {subject} {secret}. That's why they wander at night. | Since nobody here can keep a secret, myself included: {subject} {secret}. That's why they wander at night. | "Humans" made her sound like a visitor from elsewhere |
+| O15 | I was guarding {target}'s door {when}, glamorous as drafts on a doorstep are. | I was guarding {target}'s door {when}. It's a door. I guarded it. | "Glamorous" is in three duty lines. This is funnier flat |
+| O16 | I was out tending the street lamps {when}, glamorous or not, and that hasn't changed. | I was out tending the street lamps {when}. The lamps haven't complained, and my answer hasn't changed. | "Glamorous" again |
+| O17 | The death was on {block}, darling. I was nowhere near it. | The death was on {block}. I was nowhere near it. Do write that down. | She says "darling" in only two lines, and it isn't her |
+| O18 | A possible story, darling, among several. {target} remains uncleared. | A possible story, among several. {target} remains uncleared. | The other "darling" |
+| O19 | You're joking, right? | Oh, surely not. | "You're joking, right?" is modern |
+| O20 | Since humans can't keep their own secrets: {subject} {secret}. That's why they wander at night. | Since nobody here can keep a secret, myself included: {subject} {secret}. That's why they wander at night. | "Humans" made her sound like a visitor from elsewhere |
 
 ## About everyone
 
+- **Night Watch and Wakeman lines are left out of this pass.** The two roles are becoming one, so those lines are done with Quill's change. Odette's "thrilling as damp cobblestones are" waits for it.
 - **Three lines are nearly the same in all fifteen voices:** "something's off about {subject}", "I have my doubts about {subject}" and "grasping at straws". The last was forced: a test required the phrase from every voice. It no longer does. Each voice gets its own as it comes up.
 - **At least 35 spoken lines have only the shared wording,** the same from everyone, such as the answers to "This case" and passing on what someone said before they died. They need new lines for all fifteen, as a batch at the end.
