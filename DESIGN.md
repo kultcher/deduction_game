@@ -1907,7 +1907,7 @@ log, never in `w.npcs`. Plan and history: `docs/archive/shadow_self_plan.md`.
      and reading challenges enter listeners' ledgers as undoable claims and challenges;
      pleas and rival suggestions are speech. A nominee with no better defence may say
      they are being framed if they suspect the nominator is evil or caught the main
-     evidence as a lie. Evil applies the same test through cover, and neither uses it
+     evidence as a lie. Evil applies the same test through cover, judging a sighting by where it has said it was, and neither uses it
      against the player's nomination (#1316). **Block safety:** while someone else is
      firmly on the block, defence reveals and confessions are damped. Evil uses its bluff
      and has no secret. Of the accuser's own night sightings of them, they answer only those they know of, night by night: told to the
