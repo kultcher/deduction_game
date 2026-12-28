@@ -115,6 +115,12 @@ func rebuild() -> void:
 	queue_redraw()
 	laid_out.emit()
 
+## Shows today, as the board does when it first opens: once it's laid out, since just before that it has no size to fit to and shows the
+## whole case, tiny.
+func fit_as_opened() -> void:
+	_fitted = false
+	_schedule_initial_fit()
+
 func _schedule_initial_fit() -> void:
 	if g == null or _fitted or _fit_pending or not is_visible_in_tree():
 		return
