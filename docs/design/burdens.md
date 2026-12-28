@@ -638,8 +638,8 @@ Relayed by Seneschal; the wording follows his message closely.
   made after an evil reading (section 13).
   - **Giving it up always counts as unprompted** (Michael, Dec 28), whatever was already said against the claimant, and so does an earlier telling of the same love: evil never gives one up.
   - **Its own reactive bluff weight** (Michael, Nov 21): a new constant, set so that an
-    Unrequited claim made after the claimant was seen out lands roughly neutral. It's
-    provisional, to revisit after the role breakdown. Lantern is building it.
+    Unrequited claim made after the claimant was seen out lands roughly neutral. Lowered from 0.85
+    to 0.25 on Dec 28 (Michael), which is what that takes in real towns ([the study](unrequited_claim.md)).
 - **Marked with four burdens on the script:** accepted for now. It's revisited after the role
   breakdown, along with the Unrequited numbers.
 - **Impossible pairs** (the placement-rule check in section 10) also cover holders who haven't

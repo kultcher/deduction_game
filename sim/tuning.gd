@@ -1864,11 +1864,10 @@ class Workshop:
 	const BURDEN_REACTIVE_SOFTEN = 0.68
 	## An Unrequited claim told only after its claimant was seen out at night (and with no evil
 	## reading of them first): how much likelier an evil player is to make it than a real
-	## holder. Set by feel so the claim lands about where the sighting left them (Michael, Nov
-	## 21, provisional): in the 7-person test, seen out twice on the beloved's block, 37.6% evil
-	## with no claim, 36.7% with it (it was 5.0% at the Marked reactive weight). No sweep has
-	## measured it: passive games make no Unrequited claims.
-	const BURDEN_BLUFF_UNREQUITED_SIGHTED = 0.85
+	## holder. Set so the claim lands about where the sighting left them (Michael, Nov 21), which over
+	## 32 real holders' towns takes 0.25 (Michael, Dec 28: "Lower the penalty";
+	## docs/design/unrequited_claim.md). It was 0.85, from one 7-person town.
+	const BURDEN_BLUFF_UNREQUITED_SIGHTED = 0.25
 	## The player's word on a burden X has already claimed (`SharedLedger._add_player_words`,
 	## Michael, Nov 23): endorsing X's own claim is not an independent witness, so the
 	## player's reliability on that `word:secret` card is scaled by this factor. Leaves
