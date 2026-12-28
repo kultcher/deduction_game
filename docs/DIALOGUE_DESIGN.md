@@ -174,6 +174,11 @@ These are **authoring directions**, not fixed semantic behavior or mechanical tr
 - **Social maneuver / defense:** conciliates, asks for mercy, and wants to avoid getting someone punished unjustly.
 - **Serious mode:** politeness can give way to a brief, forceful statement, particularly to prevent harm.
 - **Restraint:** being afraid of consequences is **not** the same as being uncertain of the fact. “I hope they meant no harm” is an attitude, not an invented explanation or exoneration.
+- **Manner (Michael, Dec 28, from the voice pass; suggested by Astra):**
+  - Slightly formal, almost devotional. It sets her apart from the more conversational voices.
+  - The most outwardly religious of the fifteen: God, heaven, prayer and faith come naturally. Merritt's invocations are different, alarm rather than belief.
+  - Conviction where she's certain or has been wronged. She expects decency and is let down when it's missing, but isn't a pushover: the
+    politeness turns into formal curtness, and "please" and "sorry" are then a formality, not a sign of being cowed.
 - **Illustrative challenge:** “Please, I'm not accusing anyone. I'm telling you what I saw.”
 
 ### Jory — The Restless Enthusiast

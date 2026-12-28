@@ -173,7 +173,7 @@ func _presence() -> void:
 		"fenwick": "Picture the scene: Who should grace my line of sight but Jory at the tavern yesterday evening—halfway to tomorrow before today's even finished! And Finnegan was there to complete the picture.",
 		"greta": "If you're keeping a tally: I saw Jory at the tavern yesterday evening. Make of it what you want. Saw Finnegan there too.",
 		"hollis": "To be precise: I observed Jory at the tavern yesterday evening—'observed' in the strict visual sense, you understand. I likewise noted Finnegan there.",
-		"isolde": "If it helps, I did see Jory at the tavern yesterday evening, though I'd hate for a simple sighting to bring them any trouble. Finnegan was there as well, harmlessly enough.",
+		"isolde": "If it helps, I did see Jory at the tavern yesterday evening. I must imagine they had good reason to be there. Finnegan was there too. I'm sorry to bring them into it.",
 		"jory": "Easy! Jory—at the tavern yesterday evening. Saw them myself. Finnegan too, same place.",
 		"kiran": "Now there's a question I can oblige you on: Jory was at the tavern yesterday evening—I saw them myself. And Finnegan was gracing the place as well.",
 		"lian": "Short version: Jory was at the tavern yesterday evening. Saw them myself. Finnegan was there too.",
