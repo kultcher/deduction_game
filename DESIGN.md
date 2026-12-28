@@ -1904,7 +1904,8 @@ log, never in `w.npcs`. Plan and history: `docs/archive/shadow_self_plan.md`.
      evidence as a lie. Evil applies the same test through cover, and neither uses it
      against the player's nomination (#1316). **Block safety:** while someone else is
      firmly on the block, defence reveals and confessions are damped. Evil uses its bluff
-     and has no secret.
+     and has no secret. Of the accuser's own night sightings of them, they answer only those they know of, night by night: told to the
+     town, told to them in private, or put to them by the player (`_sighting_known_to_defender`; Michael, Dec 27).
    - **Podium press:** ask the nominee one public question about their role/readings, a
      night or a specific card, or pass. A silenced nominee can't answer. An empty
      Lookout can press an already-stated walking-gift outing on the nominee's own
