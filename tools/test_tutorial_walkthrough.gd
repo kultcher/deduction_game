@@ -248,6 +248,10 @@ func _run() -> void:
 	scene._open_case_view()
 	_note_step()
 	check(id() == "d2_board_sections" and cv.visible and t.spotlight_rect().has_area() and cv.back_button.disabled and t.panel.position.y > 200.0, "opening the case board enters d2_board_sections, highlights the 3 section tabs, locks Back, and places narrator at bottom")
+	await _frames()
+	var two: float = cv.board.zoom
+	cv.board.fit_day(2)
+	check(is_equal_approx(two, cv.board.zoom), "the board opens on day 2, not on the whole case (%.2f)" % two)
 	ack()
 	await process_frame
 	_note_step()

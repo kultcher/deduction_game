@@ -701,8 +701,9 @@ static func _press(g, t, r: String) -> void:
 				return
 			g._narr("You hold up card #%d and turn to %s: %s" % [num, t.name, card.get("text", "")])
 			GameBoard._break_confidences(g, [num])
-			if not already_public(g, card):
-				g.public_citations[num] = true
+			var news: bool = not already_public(g, card)
+			g.public_citations[num] = int(g.w.day)   # the day the town last had it held up to them (case_news.gd)
+			if news:
 				Mind.public_case(g.w, t, card, "accuse")
 			res = MindPodium.press_card(g.w, t, card, true)
 		_:

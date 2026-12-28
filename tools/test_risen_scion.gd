@@ -125,10 +125,12 @@ func _one_past(f: Dictionary, view: Dictionary, ids: Array, x: String, y: String
 	# Codex on #1571: the Registrar heard "yes" about x, the Scion then.
 	var yes: Dictionary = card.call("registrar", f.l, {"roles": ["clerk", "scion", "seer"], "target": x, "yes": true}, 1)
 	var later_no: Dictionary = card.call("registrar", f.l, {"roles": ["clerk", "scion", "seer"], "target": x, "yes": false}, 2)
+	var later_yes: Dictionary = later_no.merged({"data": {"roles": ["clerk", "scion", "seer"], "target": x, "yes": true}}, true)
 	var saw := func(who: String) -> Dictionary: return card.call("seer", f.l, {"pair": [who, b], "yes": true}, 1)
 	var grave: Dictionary = card.call("gravedigger", f.l, {"executed": y, "role": "demon"}, 2)
 	here.assign(here.filter(func(i): return int(towns[i].evil) & (1 << ids.find(f.l)) == 0))   # in place: the helpers above hold this list
 	check(fit.call([grave, three.call(x)]) and not fit.call([grave, three.call(y)]), "a Gravedigger who found the Demon in y fits only the first")
+	check(fit.call([grave, later_yes.merged({"source": ch}, true)]), "and agrees with a Registrar told \"yes\" about x after it rose, where the judge once ruled out the true town (Codex on #1571)")
 	check(fit.call([yes, three.call(x)]) and fit.call([yes, found.call(x)]) and fit.call([yes, found.call(x), three.call(x)]), "a Registrar told x held one of the roles, the Scion's among them, agrees with both")
 	check(not fit.call([yes, three.call(y), found.call(x)]), "and doesn't mend two that clash")
 	check(fit.call([saw.call(y), found.call(x)]) and fit.call([saw.call(y), three.call(x)]), "a Seer who found the Demon by y before y was hanged agrees with both")
@@ -137,6 +139,7 @@ func _one_past(f: Dictionary, view: Dictionary, ids: Array, x: String, y: String
 		var fits: PackedFloat64Array = Roles.fits_weights(v, towns, cards, {}, {}, true)
 		return here.map(func(i): return fits[i]).max()
 	check(not fit.call([later_no, three.call(x)]) and not fit.call([later_no, found.call(x)]), "a Registrar told \"no\" about x once x had risen can't be: the risen Scion is the Scion on its register still (sim/roles/registrar.gd)")
+	check(fit.call([later_yes, three.call(x)]) and fit.call([later_yes, found.call(x)]), "one told \"yes\" then agrees with both")
 	var vindictus: Dictionary = card.call("gravedigger", f.l, {"executed": y, "role": "vindictus"}, 2)
 	check(fit.call([vindictus, three.call(x)]) and not fit.call([vindictus, three.call(y)]), "a Gravedigger who names what kind of Demon y was says the same as one who found the Demon")
 	var poisoner := func(who: String) -> Dictionary: return card.call("archivist", f.ar, {"pair": [who, a], "role": "poisoner"}, 0)

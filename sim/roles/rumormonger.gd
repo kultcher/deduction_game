@@ -48,12 +48,35 @@ func generate_reading(w, n, _ctx: Dictionary, _mind) -> Dictionary:
 		var h = w.pick(holders)
 		sk = h.secret_mod
 		var other = w.pick(w.npcs.filter(func(m): return m != n and m != h))
+		# The Storyteller chooses who, not how often: whether the other name is someone evil stays the even draw's, about 2 in 5 of these pairs,
+		# or a pair would say too much about both (Michael, Dec 26: "maybe 1/3 or 2/5").
+		var st = w.storyteller
+		if st != null and st.is_active():
+			var alike: Array = w.npcs.filter(func(m): return m != n and m != h and m.is_evil() == other.is_evil())
+			other = st.choose(w, "rumormonger_partner", alike, func(m): return partner_score(w, m, sk), {"for": n.id, "burden": sk, "evil": other.is_evil()}, true)
 		pair = w.shuffled([h.id, other.id])
 	return {
 		"data": {"pair": pair, "secret": sk},
 		"true": ok,
 		"text": "I heard that one of %s is %s" % [w._names(pair), w._secret_phrase(sk)],
 	}
+
+
+## How much `m` helps evil as the other name beside a burden's real holder (Michael, Dec 26; docs/design/storyteller.md). Someone evil who could claim that burden
+## and has something for it to explain; or someone good evil isn't framing, since the pair speaks for them both.
+static func partner_score(w, m, burden: String) -> float:
+	if not m.is_evil():
+		return 0.0 if load("res://sim/evil_frames.gd").is_frame(w, m.id) else 1.0
+	var bluff: Dictionary = load("res://sim/content.gd").ROLES.get(str(w.evil_plan.get("bluffs", {}).get(m.id, "")), {})
+	var fits: bool = false
+	match burden:
+		"unrequited":   # out at night, with no walking gift to say why
+			fits = load("res://sim/vigil_suspect.gd").walks(m) and not bluff.get("night_walk", false)
+		"marked":   # what a true reading against them would be put down to: the Demon has the most to lose by one
+			fits = m.id == w.demon_id
+		"delusional":   # a gift whose made-up readings may be caught out
+			fits = str(bluff.get("kind", "")) == "info"
+	return 1.0 if fits else 0.0   # Ill-Omened: evil can claim it only once the real one is dead, so anyone does
 
 
 func generate_bluff_reading(w, n, _plan: Dictionary, s: String, mate, _asked: Array) -> Dictionary:
