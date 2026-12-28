@@ -2177,6 +2177,8 @@ state changes (its viewer was retired Nov 19). Entry types and filters: README "
   catching Howell's false alibi is grounds to act, not proof he killed anyone. The
   tutorial can be skipped; after play has started, skipping removes the guide rather than
   replacing the case. On Day 3 NPC nominations wait for the player's first nomination; the player may instead end the meeting and proceed to Day 4. This scripted hold does not apply to ordinary cases (#1595). See `docs/tutorial_steps.md` for the step format.
+  Its beats are set; it needs polish (Michael, Dec 16). Michael rewrote its text on Dec 26 (#1515), and a play-through on Dec 28 found it still
+  plays out correctly (#1593). Day 3 changed after that play-through (#1595, #1597).
 
 ## Tech and testing
 
