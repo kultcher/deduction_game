@@ -12,7 +12,7 @@ test_agency_s2_days 780.1
 test_agency_s2b_reminder 543.4
 test_agency_s3_insight 142.4
 test_agency_s4_add_cards 182.4
-test_agency_s5_walkers 575.1
+test_agency_s5_walkers 465.9
 test_agency_s6_quick 64.8
 test_agency_s6_repeat 145.4
 test_agency_s7_nomination 230.1
@@ -190,7 +190,7 @@ test_haunt_learning 8.7
 test_headline_clouds 3.4
 test_held_signals 53.0
 test_hex_shared 6.1
-test_hexer_list 140.5
+test_hexer_list 9.4
 test_hidden_sources 370.6
 test_hint_caption 4.3
 test_hint_cards 3.7
@@ -432,7 +432,7 @@ test_spare_delusional 21.4
 test_spared_frame 6.7
 test_spared_suspicion 20.9
 test_state_digest 11.3
-test_stayed_in 42.1
+test_stayed_in 20.7
 test_stayed_in_frame 22.2
 test_storyteller_batch1 6.9
 test_storyteller_batch2 4.5
