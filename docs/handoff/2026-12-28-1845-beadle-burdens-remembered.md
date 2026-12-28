@@ -2,7 +2,7 @@
 
 - **From:** Claude-Beadle, branch `claude/beadle-burden-heard`
 - **Base:** main `MAINSHA` (#1613 and #1607 in)
-- **Status:** STATUSLINE
+- **Status:** open; holds the golden slot
 - **Next actor:** Lantern to review, Codex, then Bailiff
 
 ## Why
@@ -32,11 +32,11 @@ No new constants.
 
   Suspicions differ in 44 pairs, votes in 38, hangings in 27 and the winner in 9 (6 to good, 3 to evil). Both sides ran on code from late on Dec 27, before #1551, #1571, #1577 and #1579, so read them as the size of the effect, not as today's win
   counts.
-- **What a confession does to suspicion** (14 towns, 72 listeners, giving up a love): it falls for 55 and rises for 17.
+- **What giving up a love does to suspicion:** with #1625, which counts it as unprompted, 47 of 66 listeners suspect the person less and 16 more (Lantern, 13 towns). Before #1625 it was 55 less and 17 more of 72 (14 towns).
 - `test_burden_heard` is new: 19 checks, about four minutes, so it isn't on the fast list.
 - `tools/fixture_seeds.gd`: `relay` with `about_listener` now skips a listener who holds any Burden claim or another account of that person out that night, which could decide the test by itself.
-- GOLDENLINE
-- SUITELINE
+- **Golden moves in one of the five seeds** and is re-baselined (`baseline_d984887`). In 692 Merritt tells the town on day 2 that they're Ill-Omened, and now the town remembers it. On day 3 the Poisoner is hanged instead of the Demon.
+- **Suites:** ten that bear on this pass on the final code, `test_spoken_reason`, `test_card_picks_kept` and `test_case_pulls` among them. A complete CI run covers the rest.
 
 ## Not measured
 How often it comes up with a person playing.
