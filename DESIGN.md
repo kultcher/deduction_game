@@ -1393,6 +1393,11 @@ demon or keep paying off, fear; falling as days pass and when four or fewer are 
 Evil with nothing citable hints 30% of the time (`C.EVIL_HINT_CHANCE`), so a hint isn't
 proof of good.
 
+Asked in private what they make of someone, a good soul with an untold reading says "I have
+my reasons, but I'm not ready to say". Evil says it too, by the same rule and odds, when the
+gift it's bluffing gives readings, so the words don't prove anyone good (Michael, Dec 28). A
+made-up reading it holds back that way is its story from then on.
+
 **Following up:** "Ask why they suspect X". If they tell, it's full disclosure; if their
 gift isn't public they ask you to keep it between you (the cards are marked confidential;
 using one at the meeting costs 0.15 of their rapport, waived once they've gone public).
