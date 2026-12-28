@@ -404,10 +404,10 @@ What matters for play:
 
 - **What a case adds:** knowledge the listener did not have, a fresh look at cited cards,
   the joint push from reading them together, and badge-based lift. A case may use only
-  public cards and still help the town act on them. "Already heard" is not "no influence."
-  "Mostly heard" warns that at least half the case's strength is already public and
-  its remaining contribution would earn a lower grade; the strength badge itself
-  is unchanged (#1306).
+  public cards and still help the town act on them. "100% old news" is not
+  "no influence": the figure is the share of the case the town already knows and still has in
+  mind, and leaves out the push from the case itself. The strength badge is unchanged by it
+  (Michael, Dec 28).
 - **Card choices:** at a public case hearing or nomination, a pick that supports a single-person evil/good premise can add a hidden acting push, not a new item of evidence. Blank, irrelevant and unjudgeable answers are neutral. The score is +1−p for a correct eligible answer, −p for a wrong one, using the probability from the player's board; obvious answers buy little. The push scales with player credibility and fades daily. It lands after the scoped replies and never alters the preview or badge. It can weaken a case only up to its net influence with that listener, including private showings before the meeting. A repeat doesn't count twice; new cases keep independent picks, revisions replace their prior version, and withdraw/remove rules keep only picks still told. Positive pushes across cases cap before costs are subtracted; each case's right and wrong picks net first. The deliberate blank-case workaround and revision edge case are known limits, not extra bonuses. See [card choices](docs/design/card_choices.md). The reveal reports a gained or lost good ballot only if removing the pick push changes that actual ballot with other player actions held fixed (#1477, #1479, #1496, #1500).
 - **Replies match acting suspicion, not the vote.** The stance follows the actual change
   in the direction argued; the scoped read supplies reasons. For eligible single-target
@@ -927,7 +927,7 @@ claim the Martyr, Sexton or Veteran instead. If they'd have held back, their con
 chance. If they were about to name the gift, it's their confidence times `SAFETY_LIE_INSTEAD`,
 which sets how common the lie is: at 1.0, a lie in about 1 game in 5. Raising it makes a modest
 claim, and a changed one, say less about evil. In 100 games 21 of 28 false claims of
-the three gifts came from good people, and 16 of 36 changed claims. They don't volunteer the lie or pick a gift already known to be claimed, and it must explain known outings. They can tell a trusted player the truth privately, while a previously confided friend keeps the secret. They withdraw publicly when the real gift is needed or they're in danger of hanging. This is implemented but still off in ordinary games (#1512).
+the three gifts came from good people, and 16 of 35 changed claims. They don't volunteer the lie or pick a gift already known to be claimed, and it must explain known outings. They can tell a trusted player the truth privately, while a previously confided friend keeps the secret. They withdraw publicly when the real gift is needed or they're in danger of hanging. This is implemented but still off in ordinary games (#1512).
 
 ### The night
 

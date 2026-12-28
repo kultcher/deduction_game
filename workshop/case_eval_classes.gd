@@ -145,8 +145,7 @@ static func _compile_impl(view: Dictionary, cards: Array, case_data: Dictionary,
 		# is as it always was.
 		key_input.append("hex_off")
 	if not Movement.Live.quiet_guards_enabled or not Movement.Live.quiet_guards_skip.is_empty():
-		# The same for the quiet-night Warden guards (the Test juror's comparison without
-		# them, WorkshopCanvas.guard_reasons).
+		# The same for the quiet-night Warden guards (tests and tools that weigh a case without them).
 		key_input.append(["quiet_guards_off", Movement.Live.quiet_guards_enabled, Movement.Live.quiet_guards_skip.duplicate()])
 	# The listener's own readings (known) are read in its worlds as the Delusional holder too
 	# (shared Delusion doubt, Michael, Nov 22). When live own_burden is present, CompileOwnCountsWeighted

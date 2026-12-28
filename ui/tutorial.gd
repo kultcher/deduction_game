@@ -248,6 +248,7 @@ func reset_to_checkpoint() -> bool:
 	# the Storyteller deal, Dec 6, where the checkpoint fell as a meeting opened.
 	var old = m.g
 	if old != null:
+		m._stop_stream()   # its next speaker may be being worked out on the worker
 		while old.meeting_streaming():
 			old.testimony_step()
 	restart.call()
@@ -1069,6 +1070,8 @@ func _speaking() -> bool:
 	return NoteFrame.speaking(m)
 
 func _process(delta: float) -> void:
+	if preload("res://ui/worker_guard.gd").running():
+		return
 	_speech_frames = maxi(0, _speech_frames - 1)
 	if _waiting and _speech_frames == 0 and not _speaking():
 		_refresh_panel()

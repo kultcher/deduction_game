@@ -4,6 +4,7 @@ const GameBoard = preload("res://game/game_board.gd")
 const Bridge = preload("res://game/workshop_bridge.gd")
 const Tuning = preload("res://sim/tuning.gd")
 const Evidence = preload("res://workshop/live_evidence.gd")
+const SharedFacts = preload("res://workshop/shared_ledger_facts.gd")
 const Assess = preload("res://workshop/live_assessment.gd")
 
 static func view(g) -> Dictionary:
@@ -89,7 +90,7 @@ static func view(g) -> Dictionary:
 		if late_notes.has(c.id):
 			c.support_note = (str(c.support_note) + " " + late_notes[c.id]).strip_edges()
 	# Excuses for a caught "I was home" soften or contradict it, as in a listener's view.
-	Assess._mark_excuses(cards, int(snapshot.now.day))
+	Assess._mark_excuses(cards, int(snapshot.now.day), Assess.told_ticks(snapshot.evidence))
 	var history = Assess.History.chronology(snapshot.public_events, snapshot.people, snapshot.now)
 	var result = {"seed": g.w.seed_value, "day": snapshot.now.day, "people": snapshot.people, "cards": cards,
 		"profile_facets": _profile_facets(g),
@@ -343,8 +344,10 @@ static func test_juror(g, value: Dictionary, hear_claims: bool = true) -> Dictio
 	result["ready"] = true
 	result["issues"] = []
 	result["listener"] = {"before": heard.before, "after": heard.after, "chance_before": heard.chance_before, "chance": heard.chance, "presses": heard.presses, "challenges": heard.challenges}
+	var believed: Dictionary = if_believed(g, value, heard.liars)
+	if not believed.is_empty():
+		result["if_believed"] = believed
 	feedback(prepared.view, judged, ev, result)
-	guard_reasons(prepared.view, judged, ev, result)
 	# A weak or contrary accusation that points more at someone else (Michael, Nov 20 & Nov 28):
 	# driven directly from `heard` (`ProfileJudge` posteriors) rather than full-weight `CaseEval`,
 	# comparing each rival's heard odds-ratio shift against the target's (case #21798).
@@ -359,6 +362,21 @@ static func test_juror(g, value: Dictionary, hear_claims: bool = true) -> Dictio
 	if not aside.is_empty():
 		result["set_aside"] = aside
 	return result
+
+## How strong a case that calls readings lies would be to a town that took those calls as settled, beside its grade
+## (the town as it is, moved a little by the player's word): {"category", "lr", "chance", "tellers": [ids]}, or {} with no
+## lie call (Michael, Dec 27: "Weak. If the town believes Isobel lied: Strong."). All the calls are believed together. {} too
+## when the case is about someone it calls a liar: believing that they lied is believing they're evil.
+## `liars`: whom this case calls one (listener_reading). An earlier case's calls stay as the town takes them.
+static func if_believed(g, value: Dictionary, liars: Array) -> Dictionary:
+	if liars.is_empty() or str(value.get("conclusion", {}).get("target", "")) in liars:
+		return {}
+	var heard: Dictionary = listener_reading(g, value, "without_cards", {"believes_lies": value.reading_challenges.keys().filter(func(id): return str(value.reading_challenges[id].get("mode", "")) == "lying")})
+	if not heard.ready:
+		return {}
+	var type: String = str(value.get("conclusion", {}).get("type", ""))
+	return {"category": preload("res://workshop/case_eval.gd").category(heard.lr, top_tier_chance(type, float(heard.chance))),
+		"lr": heard.lr, "chance": heard.chance, "tellers": liars}
 
 ## The judge's own reading of how the case's cards fit together (CaseEval over the juror's
 ## case, every card at full weight): {ready, issues, lr, category}. Never shown to the player
@@ -489,14 +507,14 @@ static func _counted_plan(plan: Dictionary, counted: Array) -> Dictionary:
 ## How an average listener takes `value`: {ready, issues, before, after (the subject's
 ## chance of being evil), chance_before, chance (the premise's chance, its side of that),
 ## lr (the odds ratio of chance over chance_before)}.
-## `baseline`: "without_cards", the badge's; or "marginal", from what the town has heard already
-## (partly_known_note).
-## `changed`: what `value` is a changed copy of and the cards taken out of it (ProfileJudge: `stands_for`, `without`).
-static func listener_reading(g, value: Dictionary, baseline: String = "without_cards", changed: Dictionary = {}) -> Dictionary:
+## `more`: more of ProfileJudge's profile, such as what `value` is a changed copy of and the cards taken out of it (`stands_for`,
+## `without`). `liars`: whom the case calls one.
+## `baseline`: "without_cards", the badge's; or "marginal", from what the town has heard already.
+static func listener_reading(g, value: Dictionary, baseline: String = "without_cards", more: Dictionary = {}) -> Dictionary:
 	var Connections = preload("res://workshop/connections.gd")
 	# The case against a town that hasn't heard its cards (Lantern's "without_cards"): how strong
 	# the case is as heard, not what presenting it adds (that's the town note's question).
-	var pj: Dictionary = Connections.judge_for_profile(g, value, {"baseline": baseline}.merged(changed))
+	var pj: Dictionary = Connections.judge_for_profile(g, value, {"baseline": baseline}.merged(more))
 	if not pj.get("ready", false):
 		return {"ready": false, "issues": pj.get("issues", ["This case can't be weighed as the town would hear it."])}
 	var conclusion: Dictionary = value.get("conclusion", {})
@@ -582,13 +600,28 @@ static func listener_reading(g, value: Dictionary, baseline: String = "without_c
 			var clash: bool = float(f.get("accuracy_agreement", 0.0)) > 0.0 or str(f.get("note", "")).begins_with("The report conflicts")
 			kind = "draw" if clash else "unestablished"
 		outcomes.append({"reading": str(rid), "teller": teller, "kind": kind, "witnesses": witnesses})
+	# Whom this case calls a liar, not those an earlier one did (Codex on #1551).
+	var liars: Array = []
+	var accused: Array = SharedFacts.accused_by({"arguments": [value] + value.get("arguments", []).map(func(a): return a.case)})
+	var worded: Array = []   # the readings the player's word counts against
+	for claim in SharedFacts.lie_claims(pj.plan_after.prepared.view, {"arguments": [{"workshop_case": value}]}):
+		if claim.liar not in liars:
+			liars.append(claim.liar)
+		if claim.liar not in accused:
+			worded.append(str(claim.card.id))
+		for o in outcomes:
+			if o.reading == str(claim.card.id):
+				o["liar"] = claim.liar   # the Medium, when it's the passing-on that's called a lie
+	for o in outcomes:
+		o["no_word"] = o.reading not in worded
 	return {"ready": true, "issues": [], "target": target, "before": before, "after": after,
-		"chance_before": chance_before, "chance": chance, "lr": lr, "presses": presses, "challenges": outcomes,
+		"chance_before": chance_before, "chance": chance, "lr": lr, "presses": presses, "challenges": outcomes, "liars": liars,
 		"posterior_before": pj.get("posterior_before", {}), "posterior_after": pj.get("posterior_after", {}), "prior": pj.get("prior", {})}
 
 ## The words for one lie call's outcome (a `challenges` entry of listener_reading), approved
 ## by Michael (Herald, Nov 19). {name} is the teller of the challenged reading; a draw names
-## the witnesses whose grounds clash with it. `name_of` turns an id into a name.
+## the witnesses whose grounds clash with it. The two that say "your word counts for only a little" are Michael's of
+## Dec 27 (#1551), for when it does. `name_of` turns an id into a name.
 static func lie_call_line(c: Dictionary, name_of: Callable) -> String:
 	var name: String = str(name_of.call(str(c.get("teller", ""))))
 	match str(c.get("kind", "")):
@@ -602,12 +635,17 @@ static func lie_call_line(c: Dictionary, name_of: Callable) -> String:
 				return "It's %s's word against %s's: some may be swayed by your assessment." % [str(name_of.call(str(witnesses[0]))), name]
 			return "Their word against %s's: some may be swayed by your assessment." % name
 		"unestablished":
-			return "Nothing you've cited shows the reading is wrong; the town will still believe it."
+			# On the accused's own reading the player's word adds nothing, so there the older line is still the true one.
+			if c.get("no_word", false):
+				return "Nothing you've cited shows the reading is wrong; the town will still believe it."
+			return "Nothing you've cited shows the reading is wrong, so your word counts for only a little."
 		"self":
 			# Michael approved this line as written (Dec 21, via Bailiff on #1208).
 			return "%s's own words don't agree, but the town isn't sure it was a lie." % name
 		_:
-			return "The town won't take this challenge on your word: nothing on the case shows why the reading is wrong."
+			if c.get("no_word", false):
+				return "The town won't take this challenge on your word: nothing on the case shows why the reading is wrong."
+			return "Nothing in the case shows that %s lied, so your word counts for only a little." % str(name_of.call(str(c.get("liar", c.get("teller", "")))))
 
 ## The teller of the board card whose Workshop id is `id`, or "".
 static func _card_source(g, id: String) -> String:
@@ -876,8 +914,10 @@ static func public_claims_for(g, value: Dictionary) -> Array:
 ## by a neutral listener who holds only the cards of this case and of your public cases,
 ## without your watch record (the town doesn't have it), by the game's own rules for
 ## stored cases (Connections.cases).
-## Returns {} or {"kind", "text", "adds": the most the case's own part moves anyone, in
-## log-odds at full weight}. `little`: under this, the cards add little together.
+## The Workshop shows only "presses" ("No new belief"). How much of a case is old news is the badge's percentage (case_news.gd), which took the
+## place of the words for the rest (Michael, Dec 28).
+## Returns {} or {"kind", "adds", and for "presses" its "text"}; "adds" is the most the case's own part moves anyone, in
+## log-odds at full weight. `little`: under this, the cards add little together.
 const NOTE_ADDS_LITTLE: float = 0.2
 ## A refresh is only noted when it changes something (log-odds at full weight).
 const NOTE_REFRESH_MIN: float = 0.01
@@ -968,7 +1008,7 @@ static func town_note(g, value: Dictionary, little: float = NOTE_ADDS_LITTLE) ->
 		return {}
 	var name: String = Solver.person_name(view, target)
 	if float(run.baseline[target]) <= Connections.FIXED or float(run.baseline[target]) >= 1.0 - Connections.FIXED:
-		return {"kind": "settled", "adds": 0.0, "text": "Already heard: the public record already settles %s." % name}
+		return {"kind": "settled", "adds": 0.0}
 	var by_id: Dictionary = {}
 	for c in view.cards:
 		by_id[c.id] = c
@@ -1035,7 +1075,7 @@ static func town_note(g, value: Dictionary, little: float = NOTE_ADDS_LITTLE) ->
 				renewed = c
 	var latest_today: bool = covering.any(func(c): return c.day == today)
 	if not renewed.is_empty() and not latest_today and adds > NOTE_REFRESH_MIN:
-		return {"kind": "refresh", "adds": adds, "text": "Refreshes your day-%d argument (case #%d): the town weighs it at full strength again." % [renewed.day, renewed.number]}
+		return {"kind": "refresh", "adds": adds}
 	if adds >= little:
 		return {}
 	if not covering.is_empty():
@@ -1045,48 +1085,8 @@ static func town_note(g, value: Dictionary, little: float = NOTE_ADDS_LITTLE) ->
 				latest = c
 		if draft.suspicious and _would_press(run, entry, target, _neutral_posterior(run, values, before)) and not _pressure_spent(g, target, roots.numbers):
 			return {"kind": "presses", "adds": adds, "text": "Adds no new belief (you've put these cards to the town in case #%d), but still presses %s." % [latest.number, name]}
-		return {"kind": "repeat", "adds": adds, "text": "Already heard: you've already put these cards to the town (case #%d)." % latest.number}
-	var shared_with: Array = earlier.filter(func(c): return counting.has(c.key) and c.cards.any(func(id): return id in argued))
-	if int(entry.get("shared", 0)) >= 2 and not shared_with.is_empty():
-		return {"kind": "none", "adds": adds, "text": "Already heard: the town already counts these cards, and what they add together you've mostly argued in case #%d." % shared_with[-1].number}
-	return {"kind": "none", "adds": adds, "text": "Already heard: the town already counts these cards, and together they add little."}
-
-
-## The milder level, "Mostly heard" (Michael, Dec 22; playtest 38229, case #156: a Strong badge on a case
-## whose main card the town already had, which moved nobody much). For when town_note() has nothing to say:
-## a case that brings something new, or public cards that add something together. It shows when both hold:
-## - what's left, from what the town has heard already, would earn a lower grade than the badge;
-## - at least half the case's strength is already heard. Without this, a case just over a grade's line
-##   would be called mostly heard for a sliver of it (Quill's small call).
-## It says nothing about how far the case will move anyone: what's new may meet something a listener
-## privately knows (playtest 84166, case #76: it took Kiran from 62% to 98%).
-## The grades compared are the strengths alone. The badge's top tier reads how sure the town ends up, not
-## how far the case moves it, so by that measure a case the town already believed would never drop.
-## `lr`: the badge's own ratio (test_juror's), to save judging it twice. Returns {} or {"kind": "mostly",
-## "text", "badge", "left": the two grades}.
-const GRADES = ["contradicts", "none", "weak", "moderate", "strong"]
-static func mostly_heard_note(g, value: Dictionary, lr: float = -1.0) -> Dictionary:
-	# A reading challenge isn't in what the town has heard: no note rather than a wrong one, as town_note.
-	if value.get("cards", []).is_empty() or not value.get("reading_challenges", {}).is_empty():
-		return {}
-	var CaseEval = preload("res://workshop/case_eval.gd")
-	if lr < 0.0:
-		var whole: Dictionary = listener_reading(g, value)
-		if not whole.ready:
-			return {}
-		lr = float(whole.lr)
-	var badge: String = CaseEval.category(lr)
-	if GRADES.find(badge) < GRADES.find("weak"):
-		return {}   # nothing to drop from
-	var rest: Dictionary = listener_reading(g, value, "marginal")
-	if not rest.ready:
-		return {}
-	var left: String = CaseEval.category(float(rest.lr))
-	if GRADES.find(left) >= GRADES.find(badge):
-		return {}
-	if log(maxf(float(rest.lr), 0.001)) > 0.5 * log(lr):
-		return {}
-	return {"kind": "mostly", "badge": badge, "left": left, "text": "Mostly heard: the town has already weighed much of this case. Only what's new in it will count for more."}
+		return {"kind": "repeat", "adds": adds}
+	return {"kind": "none", "adds": adds}
 
 
 ## Would this "suspicious" entry press its subject noticeably (NOTE_PRESSES or more at a
@@ -1252,85 +1252,6 @@ static func feedback(view: Dictionary, case_data: Dictionary, ev: Dictionary, re
 		if float(mine.get("posterior", 0.0)) - float(mine.get("prior", 0.0)) > 0.05:
 			result["against"] = target
 			result["raises_text"] = "These cards make %s look more suspicious, not less." % Solver.person_name(view, target)
-
-## A Warden's guard on a quiet night that the case cites (LiveActivity.quiet_guard_cards,
-## the ones the route uses): each that moved the subject by at least a reason's weight
-## (REASON_MIN_ITEM_CONTRIB) on its own goes in result["guards"] as {warden, guarded,
-## night, saved, report (card id), quiet (the night's quiet card id, or ""), shift (the
-## subject's chance with that guard's route, less without it)}. One guard is judged once more
-## with the guards off; with several, each is left out in turn (Codex on #243). The factor
-## and compiled-case keys carry the switch and the skip list. Only when the case cites one.
-static func guard_reasons(view: Dictionary, case_data: Dictionary, ev: Dictionary, result: Dictionary) -> void:
-	var Solver = preload("res://workshop/solver.gd")
-	var LiveActivity = preload("res://workshop/live_activity.gd")
-	var Tuning = preload("res://sim/tuning.gd")
-	var CaseEval = preload("res://workshop/case_eval.gd")
-	var target: String = case_data.conclusion.get("target", "")
-	if target == "" or ev.get("impossible", false) or not ev.has("people") or not ev.people.has(target):
-		return
-	var guards: Array = LiveActivity.quiet_guard_cards(view, Solver.selected(view, case_data))
-	if guards.is_empty():
-		return
-	var with_p: float = float(ev.people[target].posterior)
-	var out: Array = []
-	for g in guards:
-		var was_on: bool = LiveActivity.quiet_guards_enabled
-		var was_skip: Array = LiveActivity.quiet_guards_skip
-		if guards.size() == 1:
-			LiveActivity.quiet_guards_enabled = false
-		else:
-			LiveActivity.quiet_guards_skip = [g.report]
-		var ev_off: Dictionary = CaseEval.evaluate(view, case_data)
-		LiveActivity.quiet_guards_enabled = was_on
-		LiveActivity.quiet_guards_skip = was_skip
-		if ev_off.get("impossible", false) or not ev_off.get("people", {}).has(target):
-			continue
-		var shift: float = with_p - float(ev_off.people[target].posterior)
-		if absf(shift) < Tuning.Workshop.REASON_MIN_ITEM_CONTRIB:
-			continue
-		var quiet: String = ""
-		for card in view.cards:
-			if card.get("kind", "") == "quiet" and int(card.get("night", -1)) == int(g.night):
-				quiet = str(card.get("id", ""))
-				break
-		out.append({"warden": g.source, "guarded": g.target, "night": g.night, "saved": g.saved, "report": g.report, "quiet": quiet, "shift": shift})
-	if not out.is_empty():
-		result["guards"] = out
-
-## The Test juror's reason line for each quiet-night guard in `result["guards"]` (Herald,
-## Nov 19; debug text, so Michael's Nov 18 rule needs no wording approval): which cards,
-## what they argue, and how far they move the case. Card numbers are board numbers.
-static func guard_reason_lines(g, result: Dictionary, case_value: Dictionary = {}) -> Array:
-	var C = preload("res://sim/content.gd")
-	var number_of = func(id: String) -> int:
-		if id == "":
-			return 0
-		for c in g.board:
-			if c.kind != "deduction" and not c.get("deleted", false) and card_is(c, id):
-				return int(c.n)
-		return 0
-	var name_of = func(pid: String) -> String:
-		return g.w.by_id[pid].name if g.w.by_id.has(pid) else pid
-	# `shift` moves the subject's chance of being evil, so for a case that someone is good
-	# (or Marked, an innocent who registers evil) a rise works against it (Codex on #299).
-	var innocence: bool = preload("res://sim/deduction.gd").spoken_type(case_value.get("conclusion", {})) in ["good", "marked"]
-	var out: Array = []
-	for gd in result.get("guards", []):
-		var warden: String = name_of.call(str(gd.warden))
-		var guarded: String = name_of.call(str(gd.guarded))
-		var night: String = C.spoken_night(int(gd.night), -1)
-		var report_n: int = number_of.call(str(gd.report))
-		var quiet_n: int = number_of.call(str(gd.get("quiet", "")))
-		var line: String = "%s%s guarded %s's door on %s" % ["#%d " % report_n if report_n > 0 else "", warden, guarded, night]
-		if quiet_n > 0:
-			line += ", and #%d no one died that night" % quiet_n
-		line += ": if %s is a working Warden, the Demon came to %s's door that night." % [warden, guarded]
-		var helps: bool = (float(gd.shift) > 0.0) != innocence
-		# No points (Herald, Nov 19): the badge is an average listener's, and the judge's
-		# per-guard share would be a full-weight figure.
-		line += " This %s the case." % ("strengthens" if helps else "weakens")
-		out.append(line)
-	return out
 
 ## "Connections" (Find Links, rebuilt on the shared model): board cards not yet in this
 ## case that bear on its premise, ranked by how far each would move the test juror, up

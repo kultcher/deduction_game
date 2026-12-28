@@ -3,7 +3,7 @@
 ## town by who the Demon is now, and a Demon is never on a register, so the old "yes" looked false: an honest Registrar
 ## couldn't be right in the very town that was true.
 ##   - the reading holds, and the roles fit, in a town where the one checked is the Demon now and someone evil has been hanged since;
-##   - not where whoever was hanged was good, was hanged before the reading, or the register has no Scion;
+##   - not where whoever was hanged was good, or the register has no Scion; hanged before the reading or since, it's the same (Michael, Dec 27);
 ##   - the player's Workshop search agrees with the judge town by town.
 ## The view is a real listener's in a real town with a good Registrar and the Scion on its script. The hanging and the reading are set on top.
 ##   godot --headless --path . --script res://tools/test_registrar_scion.gd
@@ -84,5 +84,6 @@ func _run() -> void:
 	check(rose[0], "a \"yes\" about the Scion still holds once it has risen")
 	check(rose[1], "and its place on the register fits")
 	check(judge.call(2, on, false) == [false, false], "not where the soul hanged was good: nobody rose")
-	check(judge.call(1, on, true) == [false, false], "nor where they were hanged before the reading: it was the Demon already")
+	check(judge.call(1, on, true) == [true, true], "but where they were hanged before the reading too: a risen Scion is still the Scion on the register (Michael, Dec 27)")
+	check(judge.call(1, on, false) == [false, false], "again not where the soul hanged was good")
 	check(judge.call(2, ["clerk", "poisoner", "seer"], true) == [false, false], "nor where the Scion isn't on the register")

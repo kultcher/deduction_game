@@ -30,6 +30,7 @@ record is `docs/archive/playtest_triage_2026-11-13.md`.
   2. Scoring system *
   3. Good NPCs lie tactically *
 - [1. Bugs and quick fixes (hours, low risk)](#1-bugs-and-quick-fixes-hours-low-risk)
+  1. The test runner prints how a suite died
 - [2. Small features and tuning (a day or so each)](#2-small-features-and-tuning-a-day-or-so-each)
   - [NPC behaviour](#npc-behaviour)
     1. A gift-holder seeks protection before revealing
@@ -108,8 +109,8 @@ Each item goes to Michael through Seneschal before it's built, since some still 
    - **Only the actual score for now,** with no "possible score" (Michael, Dec 24).
    - **The numbers are placeholders until progression** (Michael, Dec 26): "for now just make up the numbers, we'll rework them once we actually get
      into progression."
-   - **"Why you lost"** (Michael approved the plan, values and wording, Dec 26): the reasoning is built (Quill, `game/why_lost.gd`). Showing it on the score
-     sheet and keeping it in Past Cases is Herald's, next.
+   - **"Why you lost"** (Michael approved the plan, values and wording, Dec 26): **built** (Dec 28): the reasoning (Quill,
+     #1533), and the box on the score sheet and in Past Cases (Herald, #1557).
    - **Not built yet:** a guess at the Burden, credit for a good case, clemency, catching a lie, reading the poison, exposing a bluff,
      turning the town, and naming the kinds of evil in play. The difficulty multiplier is a number, so it waits for progression.
    - **The screen and its wording are approved** (Michael, Dec 24; #1427). Missed bonuses aren't listed, and "Days to spare" is dropped.
@@ -172,7 +173,9 @@ Each item goes to Michael through Seneschal before it's built, since some still 
 
 No known bug that moves golden is waiting.
 
-Nothing open. The last item, Log hiding and unhiding a card, was built Dec 24 (Herald).
+- **The test runner prints how a suite died** (Michael accepted, Dec 27). When a suite ends with "exit_error" and no failed check, the runner
+  (`tools/run_gd_tests.py`) should print the crash or exit details, so that a CI failure can be read without downloading the logs. Owner
+  **Argon**, or whoever has the tools. `[open]`
 
 ## 2. Small features and tuning (a day or so each)
 

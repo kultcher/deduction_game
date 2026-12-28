@@ -366,11 +366,87 @@ static func _pack_role_target_code(t_idx: int, role: String, marked_reg: bool, s
 
 
 static func report_table(view: Dictionary, card: Dictionary, positive: Array = [], positive_blocks: Array = [], marked: Array = [], content_only: bool = false) -> PackedByteArray:
+	if card.has("lies"):
+		return lie_table(view, card)
 	if not SolverBackend.profiling_enabled:
 		return _report_table_dispatch(view, card, positive, positive_blocks, marked, content_only)
 	var st: int = SolverBackend.begin_stage("world_domain")
 	var out: PackedByteArray = _report_table_dispatch(view, card, positive, positive_blocks, marked, content_only)
 	SolverBackend.end_stage(st)
+	return out
+
+## The gifts whose content is settled by who's evil, who's the Demon and the town's burden, so a world shows it false
+## as surely as true. The rest only ever COULD hold ("one of them is the Clerk" fits any world where either is good):
+## where they don't fit, they're false, but where they fit they may be false too, and taking a lie there to mean
+## "it doesn't fit" would make both of the Clerk's people evil.
+const LIE_SHOWS = ["surveyor", "dowser", "diviner", "seer", "rumormonger", "magistrate", "chronicler", "martyr"]
+static func lie_shows(reading: Dictionary) -> bool:
+	var role: String = str(reading.get("role", ""))
+	# A Gainsayer who named a Minion may have lied only of that, and no world says which Minions were dealt: put on its other facts, the
+	# lie would make the person it cleared the Demon (Lantern on #1551).
+	if role == "gainsayer":
+		return str(reading.get("data", {}).get("minion", "")) == ""
+	return role in LIE_SHOWS or is_minion_group(role) or (role == "confessor" and bool(reading.get("data", {}).get("good", false)))
+
+## Where a reading is so as a matter of fact. reading_holds_table asks whether an honest gift could have read it, and a gift may
+## take a Marked soul for evil: "two evil among them" fits one evil and one Marked, and is false all the same (Codex on #1551).
+## So a world with a Marked soul in the reading takes the answer of the same world with the mark elsewhere. Readings about the
+## burden itself keep theirs.
+static func _truly_holds(view: Dictionary, reading: Dictionary) -> PackedByteArray:
+	var holds: PackedByteArray = reading_holds_table(view, reading)
+	if str(reading.get("role", "")) in ["seer", "rumormonger", "gainsayer", "chronicler"]:
+		return holds
+	var data: Dictionary = reading.get("data", {})
+	var named: int = int(_cached_block_masks.get(str(data.get("block", "")), 0)) if not data.has("group") else 0
+	var text: String = JSON.stringify(data)
+	for p in view.people:
+		if text.contains("\"%s\"" % p.id):
+			named |= 1 << person_index(view, p.id)
+	var worlds: Array = universe(view)
+	var key := func(w: Dictionary) -> Dictionary:
+		var k: Dictionary = w.duplicate()
+		for field in ["marked", "modifier", "holders", "__key", "__i"]:
+			k.erase(field)
+		return k
+	var plain: Dictionary = {}
+	var fooled: Array = []
+	for i in range(worlds.size()):
+		var m: int = int(worlds[i].get("marked", -1))
+		if m >= 0 and named & (1 << m):
+			fooled.append(i)
+		else:
+			plain[key.call(worlds[i])] = holds[i]
+	var out: PackedByteArray = holds.duplicate()
+	for i in fooled:
+		out[i] = plain.get(key.call(worlds[i]), holds[i])
+	return out
+
+## The player's word that a teller lied (`lies`: the readings called lies; `liar`: who told them): holds where the
+## teller was evil when they told them AND none of them is so (Michael, Dec 27: a lie call means both). Readings that
+## can't all be false leave only the first half.
+static func lie_table(view: Dictionary, card: Dictionary) -> PackedByteArray:
+	var liar: String = str(card.get("liar", ""))
+	var input = [_universe_key(view), view.people, view.get("timeline", {}), view.get("live_activity", false), "lie", card.lies, liar]
+	var key = hash(input)
+	if question_cache.has(key) and question_cache[key].input == input:
+		return question_cache[key].table
+	var worlds: Array = universe(view)
+	var evil := PackedByteArray()
+	evil.resize(worlds.size())
+	evil.fill(1)
+	var out: PackedByteArray = evil.duplicate()
+	for reading in card.lies:
+		var holds: PackedByteArray = _truly_holds(view, reading) if lie_shows(reading) else PackedByteArray()
+		for i in range(worlds.size()):
+			if evil[i] != 0 and not TimeModel.evil_at(view, worlds[i], liar, reading.lied_at):
+				evil[i] = 0
+			if evil[i] == 0 or (not holds.is_empty() and holds[i] != 0):
+				out[i] = 0
+	if out.count(1) == 0:
+		out = evil
+	if question_cache.size() >= 128:
+		question_cache.clear()
+	question_cache[key] = {"input": input.duplicate(true), "table": out}
 	return out
 
 static func _report_table_dispatch(view: Dictionary, card: Dictionary, positive: Array, positive_blocks: Array, marked: Array, content_only: bool = false) -> PackedByteArray:
@@ -658,7 +734,7 @@ static func _report_table_cs(view: Dictionary, universe_key: String, u_worlds: A
 						content_mode = 15 if rg_has_min2 else 2
 						target_or_secret = rg_ti2
 						if rg_has_min2:
-							pair_or_group_mask = _register_hanged_since(view, card)
+							pair_or_group_mask = _register_hanged(view, card)
 					else:
 						content_mode = 0
 				else:
@@ -1263,7 +1339,7 @@ static func _testimony_content(view: Dictionary, world: Dictionary, card: Dictio
 		if bool(data.get("yes", false)):
 			var rg_has_min_gd: bool = data.get("roles", []).any(func(r): return C.is_minion(str(r)))
 			if rg_has_min_gd:
-				return not (world.get("demon", -1) >= 0 and int(world.demon) == rg_ti_gd) or _register_hanged_since(view, card) & int(world.evil) & ~(1 << rg_ti_gd) != 0
+				return not (world.get("demon", -1) >= 0 and int(world.demon) == rg_ti_gd) or _register_hanged(view, card) & int(world.evil) & ~(1 << rg_ti_gd) != 0
 			return (world.evil & (1 << rg_ti_gd)) == 0
 		return true
 	return _report_content_impl(view, world, card, {}, true)
@@ -1405,15 +1481,13 @@ static func augur_later_hanged_mask(view: Dictionary, day_num: int) -> int:
 			m |= 1 << int(lh[0])
 	return m
 
-## Those hanged since a Registrar's reading whom a Scion on its register could have followed as the Demon, as a mask: 0 with
-## no Scion on the register. A "yes" about the Scion was true, and stays so once it rises (Michael, Dec 25).
-static func _register_hanged_since(view: Dictionary, card: Dictionary) -> int:
-	if not "scion" in card.get("data", {}).get("roles", []):
-		return 0
-	var night: int = int(card.night) if int(card.get("night", -1)) >= 0 else int(card.get("observed_at", {}).get("day", -1))
-	return augur_later_hanged_mask(view, night + 1)
+## Those hanged whom a Scion on a Registrar's register could have followed as the Demon, as a mask: 0 with no Scion on the register. A
+## risen Scion is still the Scion there (sim/roles/registrar.gd), so a "yes" about them is true whether they were hanged before the check or
+## since (Michael, Dec 25 and 27; Codex on #1571).
+static func _register_hanged(view: Dictionary, card: Dictionary) -> int:
+	return augur_later_hanged_mask(view, 1) if "scion" in card.get("data", {}).get("roles", []) else 0
 
-## As that, for an Archivist who found the Scion in a pair (Dec 27; playtest 84166, Kiran's reading of Agnes): Roles.risen_since.
+## For an Archivist who found the Scion in a pair (Dec 27; playtest 84166, Kiran's reading of Agnes): Roles.risen_since.
 static func _scion_found_since(view: Dictionary, card: Dictionary) -> int:
 	if str(card.get("data", {}).get("role", "")) != "scion":
 		return 0
@@ -1773,7 +1847,7 @@ static func _report_content_impl(view: Dictionary, world: Dictionary, card: Dict
 			if bool(card.data.get("yes", false)):
 				var rg_has_min_impl: bool = rg_roles_impl.any(func(r): return C.is_minion(str(r)))
 				if rg_has_min_impl:
-					return not (world.has("demon") and int(world.demon) == rg_t_impl) or _register_hanged_since(view, card) & int(world.evil) & ~(1 << rg_t_impl) != 0
+					return not (world.has("demon") and int(world.demon) == rg_t_impl) or _register_hanged(view, card) & int(world.evil) & ~(1 << rg_t_impl) != 0
 				return (int(world.evil) & (1 << rg_t_impl)) == 0
 		return true
 	if card.role == "magistrate":
