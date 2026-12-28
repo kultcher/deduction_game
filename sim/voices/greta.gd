@@ -253,6 +253,7 @@ const LINES = {
 	"present_alt_marked": "Especially if {marked} is Marked and muddying the readings.",
 	"present_points_elsewhere": "Your own facts cut against that claim on {target}; if they point anywhere, it's at {rival}.",
 	"present_weighs_against": "Your own facts cut straight against that claim on {target}.",
+	"present_still_would_hang": "I'd still vote to hang {target}, mind you.",   # Michael, Dec 27
 	"present_conflict_weighing": "Those reports don't add up together, so I'm figuring out whose word is garbage.",
 	"present_conditional": "That only works if I hand you your extra guesses for free. Prove them first.",
 	"present_lost_thread": "You've got too many strings tangled together there for me to buy the whole knot, even if it isn't proved wrong.",
