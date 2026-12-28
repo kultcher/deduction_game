@@ -253,6 +253,7 @@ const LINES = {
 	"present_alt_marked": "Especially if {marked} being Marked explains that ping.",
 	"present_points_elsewhere": "Those premises weigh against your conclusion on {target} and point toward {rival} instead.",
 	"present_weighs_against": "Those premises weigh against your conclusion on {target}.",
+	"present_still_would_hang": "Even so, I have my own reasons, and I'd still vote to hang {target}.",   # Michael, Dec 27
 	"present_conflict_weighing": "Those reports conflict, so I'm re-weighting which source fails.",
 	"present_conditional": "Your conclusion is conditional on unproved slot choices; establish those premises first.",
 	"present_lost_thread": "That chain exceeded what I could resolve cleanly in one pass, which doesn't falsify it.",

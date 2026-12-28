@@ -123,8 +123,9 @@ With the Storyteller on its usual setting, a lean decides about two choices in t
 
 If the Marked person is the one named, the role is a Minion's that's really in play three times in four, and otherwise any Minion's from the script.
 
-**Broken gift.** It always names two good people. Leaning evil, and about half the time otherwise, it names a Minion role that's really in play. Leaning evil, the two are also
-chosen as the partner is above. The rest of the time both people and the role are drawn at random.
+**Broken gift.** Leaning evil, it names two good people, chosen as the partner is above. Otherwise it names two good people two times in three, and one time in three one of them is
+evil instead: the Demon, or a Minion whose role isn't the one named, each as likely. Neither of the two is ever the Minion it names. Leaning evil, and about half the time otherwise, that's a Minion really in
+play; the rest of the time it's any on the script.
 
 ## Claiming the gift
 
@@ -169,6 +170,7 @@ the same rule. While evil is trying to get its own Revenant hanged, it never say
 | `Roles.ARCHIVIST.bluff_absent_role_chance` | 0.667 | How often a made-up reading names a Minion that isn't in play |
 | `Roles.ARCHIVIST.bluff_revenant_chance` | 0.1 | How often a made-up reading names the Revenant while another Minion is in play |
 | `Storyteller.ARCHIVIST_REVENANT_WEIGHT` | 0.25 | How often the Revenant is named, against any other Minion |
+| `Storyteller.ARCHIVIST_BROKEN_EVIL` | 1/3 | How often a broken pair holds someone evil, when the Storyteller doesn't lean evil |
 | `Storyteller.MISTAKEN_PLAUSIBLE_SHARE` | 0.5 | How often a broken reading names a Minion in play when the lean doesn't decide |
 | `Storyteller.PROVES_ITSELF_WEIGHT` | 0.1 | How often the Martyr is left in as a choice |
 | `Evil.KILL_SPENT_INFO_CLAIM` | 0.0 | What its claim is worth to the Demon once its reading is out |
@@ -184,7 +186,7 @@ the same rule. While evil is trying to get its own Revenant hanged, it never say
 
 | | Should | Does today | Who |
 |---|---|---|---|
-| 1 | When the Storyteller isn't leaning evil, a broken pair holds someone evil one time in three: the Demon, or a Minion with a different role. It stays wrong. | It always names two good people. | Quill |
+| 1 | When the Storyteller isn't leaning evil, a broken pair holds someone evil one time in three: the Demon, or a Minion with a different role. It stays wrong. | The same (built Dec 27). | Done |
 | 2 | A bluffer says "the Revenant" about one time in ten when another Minion is in play. | The same (built Dec 27). | Done |
 | 3 | About two times in three, a bluffer names a Minion from the script that isn't in play. | The same (built Dec 27). | Done |
 

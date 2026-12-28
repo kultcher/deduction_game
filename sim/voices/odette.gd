@@ -252,6 +252,7 @@ const LINES = {
 	"present_alt_marked": "Especially if {marked} happens to be Marked and spoiling the readings.",
 	"present_points_elsewhere": "Your own exhibits argue against that take on {target} and point rather pointedly at {rival}.",
 	"present_weighs_against": "Your own exhibits argue rather pointedly against that take on {target}.",
+	"present_still_would_hang": "I'd still hang {target}, as it happens. Don't take it as a compliment.",   # Michael, Dec 27
 	"present_conflict_weighing": "Those accounts flatly contradict each other, so I'm deciding whose story is worth less.",
 	"present_conditional": "That conclusion works wonderfully, provided I grant three convenient assumptions you haven't proved.",
 	"present_lost_thread": "There's a limit to how convoluted a parlor trick I'll untangle in one sitting, though I shan't call it impossible.",
