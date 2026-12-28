@@ -7,6 +7,13 @@
 ## since then keeps the value a new mind starts with, and one removed or renamed is listed in `lost`.
 extends RefCounted
 const Evidence = preload("res://workshop/live_evidence.gd")
+## SET BY HAND, NOT WHAT THE GAME WOULD GIVE (Michael, Dec 28: "we can set it by hand. Just make sure that the fact that it's set that way doesn't get
+## lost in a way that fools us later"). In playtest 84166 the old Night Watch's lists cornered the Demon, by leaving Dorian out on nights Dorian claimed to
+## have walked everywhere. Since Dec 28 a Night Watch names one person a night. For the night before the player arrived, Jory's would really say "I saw
+## Nisha out", and then 1 good listener of 5 votes for Dorian on Day 3, where 4 are needed. With this in its place the town has the evidence again. So a
+## test that uses it shows that the town reasons well from such evidence, never that a real game would supply it.
+## Pass it to load_file. The saved towns themselves are untouched.
+const JORY_84166_BY_HAND: Dictionary = {"square:0": {"who": "dorian", "out": false}}
 const Game = preload("res://game/game.gd")
 const NPC = preload("res://sim/npc.gd")
 const ScriptDef = preload("res://sim/script_def.gd")
@@ -89,7 +96,7 @@ static func save(d: Dictionary, path: String) -> void:
 	f.close()
 
 
-## `watched`: what a Night Watch is made to have said instead, by block and night: {"square:0": {"who": id, "out": false}}. The test that uses it says why.
+## `watched`: what a Night Watch is made to have said instead, by block and night: as JORY_84166_BY_HAND, the only one. A test that uses it says so in what it prints.
 static func load_file(path: String, watched: Dictionary = {}) -> Dictionary:
 	var f = FileAccess.open(path, FileAccess.READ)
 	if f == null:
@@ -166,9 +173,10 @@ static func _marked(v, marks: Dictionary):
 static func _one_name(v, minds: Array, watched: Dictionary = {}) -> void:
 	if v is Dictionary and str(v.get("role", "")) == "nightwatch" and v.get("data") is Dictionary and v.data.has("seen"):
 		var block: String = str(v.data.block)
-		var set_by_hand: Dictionary = watched.get("%s:%d" % [block, int(v.get("day", v.get("night", -1)))], {})
+		var night: int = int(v.get("day", v.get("night", v.observed_at.day if v.get("observed_at") is Dictionary else -1)))   # a card a mind holds has its night in observed_at
+		var set_by_hand: Dictionary = watched.get("%s:%d" % [block, night], {})
 		var out: bool = bool(set_by_hand.get("out", not v.data.seen.is_empty()))
-		var who: String = str(set_by_hand.who) if set_by_hand.has("who") else _first_named(minds, block, v.data.seen) if out else _stayed_in(minds, block, int(v.get("day", v.get("night", -1))))
+		var who: String = str(set_by_hand.who) if set_by_hand.has("who") else _first_named(minds, block, v.data.seen) if out else _stayed_in(minds, block, night)
 		v["data"] = {"block": block, "who": who, "out": out}
 		if v.get("subject") is Array:
 			v["subject"] = [who]

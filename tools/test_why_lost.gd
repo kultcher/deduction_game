@@ -26,9 +26,8 @@ func _init() -> void:
 	_run.call_deferred()
 
 func _town(day: String, winner: String = "evil"):
-	# Injected: Jory's first watch says "I didn't see Dorian out". What gave the Demon away in this town was the old Night Watch's lists leaving Dorian out
-	# (Michael, Dec 28: it names one person now, and a real one would have named Nisha, whom it saw). These checks need a board that points to the Demon.
-	var g = Frozen.thaw(Frozen.load_file("res://tests/fixtures/playtest_84166_%s.town" % day, {"square:0": {"who": "dorian", "out": false}})).g
+	# These checks need a board that points to the Demon, which since Dec 28 this town only has with one report set by hand (see the constant).
+	var g = Frozen.thaw(Frozen.load_file("res://tests/fixtures/playtest_84166_%s.town" % day, Frozen.JORY_84166_BY_HAND)).g
 	if winner != "":
 		g.w._finish(winner, "injected")
 	return g
@@ -40,6 +39,7 @@ func _result(g) -> Dictionary:
 	return job.result
 
 func _run() -> void:
+	print("NOTE: Jory's Night Watch report on the first night is SET BY HAND here (FrozenTown.JORY_84166_BY_HAND). The game wouldn't give it.")
 	_reasons()
 	_knew()
 	_false_cards()

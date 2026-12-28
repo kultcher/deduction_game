@@ -76,7 +76,9 @@ it means the game must teach its own way of thinking and make evidence very read
    (Astra, endorsed by Michael, Dec 23). Playtest 84166 is the example to preserve: "a game where we
    want the solver to be powerful enough to recognize that the walls have closed in on evil. Any
    future changes intended to make the town less independently competent should ideally preserve this
-   kind of ending." See [the review](docs/playtests/84166.md).
+   kind of ending." See [the review](docs/playtests/84166.md). Since the Night Watch began naming one person
+   a night (Michael, Dec 28), its test keeps that ending only with one report set by hand: it shows the town reasons well
+   when it has the evidence, not that a real game would supply it.
 6. **Hindsight reveal.** End of case shows the full grimoire: who was what, who was
    poisoned when, and every lie. (A reading made up for a bluff and dropped before anyone could
    hear it isn't counted; it stays in the dev log, #1326.)
