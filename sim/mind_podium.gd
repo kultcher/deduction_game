@@ -294,7 +294,8 @@ static func press_night(w, d, nd: int, grounds: bool, admitted: bool = false, pr
 				how = "street"
 				outcome = "gift_outing"
 		elif not d.is_evil() and not d.secret.is_empty():
-			parts["privacy"] = (Tuning.Dialogue.CONFESS_PRIVACY_PIVOT - _trait(d, "privacy")) * Tuning.Dialogue.CONFESS_PRIVACY_SLOPE
+			# Privacy is in the stakes already as openness, so it counts once, as for a gift's outing ("Count it once", Michael, Dec 28;
+			# maintenance report Dec 14, A9).
 			if confessed_before(d, nd) or _mind().decide(w, d, "podium_confess", parts, "Pressed on night %d: confess my errand (%s) before the town?" % [nd, d.secret.get("kind", "?")]):
 				d.secret_known = true
 				d.secret_public = true
