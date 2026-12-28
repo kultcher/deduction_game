@@ -664,6 +664,8 @@ func _run_workshop(cmd: String, progress: Callable) -> void:
 		return
 	if _tutorial_refuses(cmd):
 		return
+	if not g.meeting_streaming():
+		_stop_stream()   # else its last refresh would come in the middle of the case (Argon on #1573)
 	var previous_state = g.state
 	_print("\n> " + cmd)
 	cast_list.prime()
@@ -818,6 +820,7 @@ func _run(cmd: String) -> void:
 	if g.meeting_streaming() or g.workshop_presenting:
 		_print(g.command(cmd))   # refused; no new events
 		return
+	_stop_stream()   # the town has finished speaking, so a stream still winding down is over
 	var phase_before: Array = [g.w.day, g.w.phase, g.state in ["meeting", "nomination"]]
 	cast_list.prime()
 	var show_now: bool = _should_show_deliberating(cmd)
@@ -831,9 +834,9 @@ func _run(cmd: String) -> void:
 	await _after_run(cmd, previous_state, phase_before, out)
 
 func _run_deferred(cmd: String, previous_state: String, phase_before: Array, show_immediately: bool = true) -> void:
-	_stop_stream()   # no command runs while the town is speaking, so one still winding down is over
+	_stop_stream()
 	var game = g
-	var raw = await _run_with_overlay(func(): return game.command(cmd) if game == g else "", show_immediately, -1.0, cmd, false)
+	var raw = await _run_with_overlay(func(): return game.command(cmd), show_immediately, -1.0, cmd, false, func(): return game == g)
 	if game != g or not is_inside_tree() or raw == null:
 		return
 	await _after_run(cmd, previous_state, phase_before, str(raw))
@@ -852,8 +855,9 @@ func _hold_screen() -> void:
 ## Shows the overlay and blocks input while running `work`. When `use_worker_thread` is on
 ## (windowed play), `work` runs on a background Thread so the UI stays responsive, the
 ## indeterminate spinner animates, and dawn refreshes update live progress (Michael, Dec 20).
-func _run_with_overlay(work: Callable, show_overlay: bool, ratio: float = -1.0, track_cmd: String = "", keep_open: bool = false) -> Variant:
-	var stream = _stream
+## `wanted`: whether the work still is, after any wait. Asked here, not in `work`, which mustn't read this screen's own state from
+## its thread (Argon on #1573). Work no longer wanted gives null: whatever replaced it has let go of the screen.
+func _run_with_overlay(work: Callable, show_overlay: bool, ratio: float = -1.0, track_cmd: String = "", keep_open: bool = false, wanted: Callable = Callable()) -> Variant:
 	_hold_screen()
 	if use_worker_thread:
 		# What the click changed is drawn first, so that nothing on screen needs to read the game while it runs (WorkerGuard).
@@ -867,8 +871,8 @@ func _run_with_overlay(work: Callable, show_overlay: bool, ratio: float = -1.0, 
 		await get_tree().process_frame
 		if not is_inside_tree():
 			return null
-	if keep_open and _stream != stream:
-		return null   # the meeting was finished meanwhile, and has let go of the screen
+	if wanted.is_valid() and not wanted.call():
+		return null
 	_hold_screen()   # again: the one before let go of it
 	if use_worker_thread:
 		var t0: int = Time.get_ticks_msec()
@@ -946,6 +950,8 @@ func _run_with_overlay(work: Callable, show_overlay: bool, ratio: float = -1.0, 
 					cmd_blocker.visible = false
 				_cmd_busy = false
 				return null
+		if wanted.is_valid() and not wanted.call():
+			return null   # whatever replaced it has let go of the screen
 	var t0: int = Time.get_ticks_msec()
 	var result = work.call()
 	var elapsed: float = float(Time.get_ticks_msec() - t0) / 1000.0
@@ -1228,6 +1234,7 @@ func _run_seq_deferred(cmds: Array) -> void:
 		if g.meeting_streaming() or g.workshop_presenting:
 			_print(g.command(c))
 			break
+		_stop_stream()
 		var phase_before: Array = [g.w.day, g.w.phase, g.state in ["meeting", "nomination"]]
 		cast_list.prime()
 		var show_now: bool = _should_show_deliberating(c)
@@ -1276,7 +1283,7 @@ func _stream_meeting() -> void:
 		var started: int = Time.get_ticks_msec()
 		if show_now:
 			var ratio: float = clampf(float(step_i) / float(total_est), 0.0, 0.99)
-			await _run_with_overlay(func(): if _stream == mine and game == g: game.testimony_step(); return null, true, ratio, "", true)
+			await _run_with_overlay(func(): game.testimony_step(); return null, true, ratio, "", true, func(): return _stream == mine and game == g)
 			if _stream != mine:
 				return
 			if game != g or not is_inside_tree():

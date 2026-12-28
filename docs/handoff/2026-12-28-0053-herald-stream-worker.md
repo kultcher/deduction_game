@@ -20,3 +20,12 @@ stream woke up, marked the screen free, and let a second worker start over the f
 checks fail and Godot gives the same warning as CI ("A Thread object is being destroyed without its completion having been
 realized"). The 64 suites that load the main screen pass, and `test_deliberating_overlay` passed three more times in a row.
 Not checked: real windowed play.
+
+**After Argon's review:**
+- Whether a meeting's next speaker, or a command, is still wanted is asked on the main thread just before the work starts. It was
+  asked on the worker, which could read `_stream` as it changed. Work no longer wanted once its turn comes isn't started, so it can't
+  leave the screen held.
+- A command that runs at once, a run of commands, and a case put to the town now end a stream that's winding down, as slow commands
+  did. Its last refresh could land in the middle of the case.
+
+`test_worker_overlap` now has 19 checks. The 64 main-screen suites pass again.

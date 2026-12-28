@@ -78,6 +78,28 @@ func _run() -> void:
 	check(got == ["done", "done"] and _most == 1, "it runs once the first is done (%d at most at once)" % _most)
 	check(not scene._cmd_busy and not scene.cmd_blocker.visible and scene._worker_thread == null, "and then the screen is free")
 
+	# Work that's no longer wanted once its turn comes (Argon on #1573).
+	command.call()
+	var wanted: Array = [true]
+	var late: Array = []
+	(func(): late.append(await scene._run_with_overlay(func(): return _slow(), true, -1.0, "", true, func(): return wanted[0]))).call()
+	wanted[0] = false
+	deadline = Time.get_ticks_msec() + 20000
+	while (late.is_empty() or got.size() < 3) and Time.get_ticks_msec() < deadline:
+		await process_frame
+	check(late == [null] and got.size() == 3 and scene._worker_thread == null, "work no longer wanted when its turn comes isn't done")
+	check(not scene._cmd_busy and not scene.cmd_blocker.visible and not scene.deliberating.visible, "and leaves the screen free")
+
+	# A command that runs at once, and a case put to the town, each as the stream winds down.
+	for put in [func(): scene._run("help"), func(): scene._run_seq(["help"]), func(): scene._run_workshop("present 999 nobody", func(_p): pass)]:
+		check(await _to_meeting(), "a meeting (setup)")
+		while scene.g.meeting_streaming():
+			scene.g.testimony_step()
+		scene.defer_deliberating = true   # as in play; nothing here is slow enough for the worker
+		put.call()
+		check(scene._stream == null, "it ends the stream first")
+		await _frames(5)
+
 	# The meeting's last speaker has spoken and the stream is asleep: a command given now is its own.
 	check(await _to_meeting(), "another meeting (setup)")
 	while scene.g.meeting_streaming():
