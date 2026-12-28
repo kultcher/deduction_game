@@ -324,12 +324,20 @@ func _new_case_button() -> void:
 ## A new case the player asks for ends any tutorial and its fixed case (Codex on #693).
 func _end_tutorial() -> void:
 	_case_override = {}
-	if tutorial != null:
-		if tutorial.skipped.is_connected(_on_tutorial_skipped):
-			tutorial.skipped.disconnect(_on_tutorial_skipped)   # replaced, not skipped by the player
-		tutorial.skip()
-		tutorial.queue_free()
-		tutorial = null
+	_drop_tutorial()
+
+## Puts the tutorial away because the player has left it: that's neither finishing nor skipping it, so it's still recommended and still offered
+## before the first case (Michael, Dec 28).
+func _drop_tutorial() -> void:
+	if tutorial == null:
+		return
+	for pair in [[tutorial.finished, _on_tutorial_finished], [tutorial.skipped, _on_tutorial_skipped]]:
+		if pair[0].is_connected(pair[1]):
+			pair[0].disconnect(pair[1])
+	tutorial.skip()
+	tutorial.queue_free()
+	tutorial = null
+
 func _new_case() -> void:
 	if _cmd_busy or (g != null and (g.workshop_presenting or g.meeting_streaming())):
 		return
@@ -727,11 +735,7 @@ func _tutorial_refuses(cmd: String) -> bool:
 func start_tutorial(steps: Array = []) -> void:
 	if _cmd_busy or (g != null and (g.workshop_presenting or g.meeting_streaming())):
 		return   # the case can't be replaced mid-presentation, as for New case (Codex on #693)
-	if tutorial != null:
-		if tutorial.skipped.is_connected(_on_tutorial_skipped):
-			tutorial.skipped.disconnect(_on_tutorial_skipped)   # replaced, not skipped by the player
-		tutorial.skip()
-		tutorial.queue_free()
+	_drop_tutorial()
 	var TutorialCase = preload("res://sim/tutorial_case.gd")
 	_case_override = {"seed": TutorialCase.SEED, "size": 7, "script": TutorialCase.case_script(), "scripted": TutorialCase.scripted()}
 	var deal := func():
@@ -746,16 +750,21 @@ func start_tutorial(steps: Array = []) -> void:
 		tutorial.off_commands = Steps.OFF_COMMANDS
 		tutorial.off_buttons = Steps.OFF_BUTTONS
 	tutorial.restart = deal
-	tutorial.finished.connect(func():
-		_case_override = {}
-		GameSettings.set_tutorial_seen(true))
+	tutorial.finished.connect(_on_tutorial_finished)
 	tutorial.skipped.connect(_on_tutorial_skipped)
 	tutorial.step_started.connect(func(step):
 		if str(step.get("id", "")) == "d3":
-			first_case.met_poisoner())
+			first_case.met_poisoner()
+		elif str(step.get("id", "")) == "end":
+			GameSettings.set_tutorial_seen(true))   # the case is won: played, even if they leave before the last Continue
 	add_child(tutorial)
 	tutorial.start(self)
 	refresh_actions()
+
+## The last note put away, or Skip tutorial chosen: either counts as having played it.
+func _on_tutorial_finished() -> void:
+	_case_override = {}
+	GameSettings.set_tutorial_seen(true)
 
 ## Skip tutorial: before the player has done anything, it offers a case of their own (the New
 ## Case screen); later, the tutorial case carries on without the narrator.
