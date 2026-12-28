@@ -927,7 +927,7 @@ reads through another tuning constant. An unindexed value is not necessarily unu
 | `EXECUTION_PRIORITY_TOP_MARGIN` | `0.12` |  | `workshop/shared_ledger_evaluate.gd` |
 | `EXECUTION_PRIORITY_TOP_BONUS` | `0.10` |  | `workshop/shared_ledger_evaluate.gd` |
 | `REASON_MIN_SUSPECT_REQUESTED` | `0.025` | Shared-model suspicion attribution (`workshop/reason_attribution.gd`) A suspect gets stated reasons once the acting value, or the judge's own value from the same baseline, moves them this far (ReasonAttribution; the judge's since the acting layer, Dec 16). | `workshop/reason_attribution_base.gd` |
-| `REASON_MIN_ITEM_CONTRIB` | `0.03` |  | `game/workshop_canvas.gd`, `workshop/reason_attribution_base.gd` |
+| `REASON_MIN_ITEM_CONTRIB` | `0.03` |  | `workshop/reason_attribution_base.gd` |
 | `REASON_MAX_PER_TARGET` | `6` |  | `workshop/reason_attribution_base.gd` |
 | `REASON_LOO_MIN_SHIFT` | `0.08` |  | `workshop/reason_attribution.gd` |
 | `REASON_LOO_COVERED_SHARE` | `0.5` |  | `workshop/reason_attribution_base.gd` |

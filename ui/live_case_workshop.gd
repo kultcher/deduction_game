@@ -1227,9 +1227,16 @@ func _numbers_on(canvases: Array) -> Array:
 					ids["e:" + tid] = true
 	return g.board.filter(func(c): return c.kind != "deduction" and not c.get("deleted", false) and ids.has("e:" + Live.Evidence.normalize_card(c).id)).map(func(c): return c.n)
 
+## Whether a command or a case being put to the town has the solver.
+func _held() -> bool:
+	return g.workshop_presenting or (busy.is_valid() and busy.call())
+
 ## Run the test juror on every premise with a claim (after a pause in editing).
 func _run_test_juror() -> void:
 	if board == null or g == null or case_world != g.w:
+		return
+	if _held():
+		juror_timer.start()   # it uses the solver, as the command running does (thread race, Dec 27)
 		return
 	var badges: Dictionary = {}
 	for id in board.nodes:
@@ -1272,6 +1279,12 @@ func _show_connections(premise: String, box: VBoxContainer) -> void:
 	_clear(box)
 	_label(box, "Looking through the board…", 15)
 	await get_tree().process_frame
+	while _held():
+		await get_tree().process_frame
+		if not is_inside_tree():
+			return
+	if not is_instance_valid(box) or not board.nodes.has(premise):
+		return
 	var found: Array = Live.connections(g, Live.revising(g, board.compile(premise), files.get(premise, 0)))
 	_clear(box)
 	if found.is_empty():
@@ -1323,7 +1336,7 @@ func _process(_delta: float) -> void:
 		_pulls = {}   # something changed: the next grading starts them afresh
 		set_process(false)
 		return
-	if not is_visible_in_tree() or g.workshop_presenting or g.meeting_streaming() or (busy.is_valid() and busy.call()) or Time.get_ticks_msec() - _last_touch < PULLS_STILL:
+	if not is_visible_in_tree() or _held() or g.meeting_streaming() or Time.get_ticks_msec() - _last_touch < PULLS_STILL:
 		return
 	step_pulls()
 

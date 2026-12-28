@@ -14,6 +14,7 @@ signal clicked(kind, id)
 ## The Town Hall refusal (Michael, Dec 6; approved Dec 7), on the greyed marker.
 const TOWN_HALL_READ_TODAY = "You have already been through the Town Hall's records today. Come back tomorrow."
 const StandIn = preload("res://ui/stand_in.gd")
+const WorkerGuard = preload("res://ui/worker_guard.gd")
 const C = preload("res://sim/content.gd")
 const Tuning = preload("res://sim/tuning.gd")
 const UITheme = preload("res://ui/theme.gd")
@@ -193,6 +194,8 @@ func _ready() -> void:
 	if BESPOKE:
 		_lighting.set_lights(MAP_PX, MAP_LAMPS)
 	_lighting.on_change = func():
+		if WorkerGuard.running():
+			return   # the refresh after the command draws it
 		if _ui_overlay != null:
 			_ui_overlay.queue_redraw()
 		if _lighting.current_phase != _air.phase:
@@ -284,7 +287,8 @@ func zoom_to(block: String, animate: bool = true) -> void:
 	_zoom_tween.tween_method(func(t: float):
 		_current_view = Rect2(from_view.position.lerp(to_view.position, t), from_view.size.lerp(to_view.size, t))
 		_zoom_dim_alpha = lerpf(from_dim, to_dim, t)
-		queue_redraw(), 0.0, 1.0, ZOOM_DURATION)
+		if not WorkerGuard.running():
+			queue_redraw(), 0.0, 1.0, ZOOM_DURATION)
 
 func _snap_zoom() -> void:
 	if _zoom_tween != null and _zoom_tween.is_valid():
@@ -522,6 +526,8 @@ func _draw_sign_on(canvas: Control, font, r: Rect2, text: String, fs: int, activ
 		UITheme.color("paper") if active else UITheme.color("ink"))
 
 func _draw() -> void:
+	if WorkerGuard.stands_in(self):
+		return
 	_hits = []
 	_label_obstacles.clear()
 	_name_labels.clear()
@@ -739,6 +745,8 @@ func _draw() -> void:
 
 func _draw_ui_overlay() -> void:
 	if _ui_overlay == null:
+		return
+	if WorkerGuard.stands_in(_ui_overlay):
 		return
 	var canvas: Control = _ui_overlay
 	var font = UITheme.plaque_font()   # the map's plaques and signs (Michael, Nov 29)

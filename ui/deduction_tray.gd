@@ -51,6 +51,8 @@ func set_open(v: bool) -> void:
 	queue_redraw()
 
 func _draw() -> void:
+	if preload("res://ui/worker_guard.gd").stands_in(self):
+		return
 	_rects = []
 	var ds: Array = deductions()
 	draw_rect(Rect2(Vector2.ZERO, size), UITheme.color("panel"))
