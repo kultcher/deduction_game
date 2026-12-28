@@ -133,7 +133,9 @@ afterwards. It has to be done before any of the three leaves the experimental sc
   - On a dark night evil knows about (Vindictus), it only ever says it didn't see someone.
 - **What catches the bluff:** an alibi for the person it names, anyone who watched the same block, or a real walker who should have
   crossed it.
-- **Against a real one:** evil doesn't choose to keep a Wakeman poisoned in place of killing them, as it can a Night Watch.
+- **Against a real one:** evil may keep it poisoned rather than kill it (Michael, Dec 23, for the first Night Watch). It can only check a report that names one of its own, so this comes up less often than it did with a
+  whole list.
+- **It rarely shows a Lamplighter's count wrong,** so evil no longer avoids the Lamplighter bluff beside one (Michael, Dec 28).
 
 **Vindictus (Beadle).** It's a Demon, so nobody claims it and evil never bluffs it.
 - **Everything else is the base Demon's:** whom it kills and when, the bluff it's dealt, and faking a quiet night.
@@ -150,6 +152,23 @@ afterwards. It has to be done before any of the three leaves the experimental sc
   - It says nothing of anyone else, and people don't wonder why the Storyteller chose X.
   - A broken one is wrong three times in four, so it's doubted by that share of the chance that it was broken. An evil one can say either of anyone.
   - Whoever tells one was out on that block themselves.
+- **6. Hint families (Beadle).** "A night-sight gift" and "a gift of light against the dark", as the first Night Watch had. Both have other roles on the default script, so neither hint names it.
+- **7. Overlaps (Beadle; Michael decides).** The Lamplighter covers the same nights but names nobody, and the Monitor watches walkers another way. It needs no jinx or cap of its own.
+- **8. Script tags (Beadle).** Ongoing info and night-walker, unchanged. It no longer counts as experimental, and it keeps the first Night Watch's place on the default script and the seven-person one.
+- **9. Strong and weak against (Beadle, from the rules; not measured).**
+  - **Strong against** a walking Minion or Demon caught on the block it watches, and against a frame, when it can say it didn't see that person on their own street.
+  - **Weak against** a Changeling, whose stolen face it reports; a Demon that kills by day; a dark night (Vindictus), when it can see nobody; and poison, which makes it wrong three times in four.
+- **10. Burdens (Beadle).** It can be Marked, Ill-Omened or Delusional. It's never Unrequited, since it's already out at night.
+  - **Marked** changes nothing it sees: it learns who was out, not who is evil.
+  - **Delusional** breaks it like poison, every night.
+  - Its own watch explains its nights out, as an Unrequited love would.
+- **11. Night movement (Beadle).** It walks to one block every night and can be seen there. It counts as one night-walker towards the script's five to seven, and towards the limit for the deal. It doesn't change what a night
+  sighting means.
+- **12. Minions and Demons (Beadle).**
+  - **The Poisoner** can break it for a night, and may choose to go on doing so.
+  - **The Changeling** can make it name the wrong person honestly.
+  - **Vindictus's dark nights** leave it with "I didn't see them", whoever was there.
+  - **A Scion's rise** doesn't touch it, since its report is about where someone was, not what they are.
 - **13. What the player can do with it (Quill).**
   - Ask it to watch a block tonight, as before. It may agree, or say it would sooner watch where its own suspect lives. An evil one that agrees tells of the block you asked for.
   - Ask what it saw on a given night. While it holds its reading back, it says where it was and that it's keeping the name.
