@@ -253,7 +253,7 @@ func generate_reading(w, n, ctx: Dictionary, _mind) -> Dictionary:
 		picked = st.choose(w, "nightwatch", pool, Callable(), {"for": n.id, "block": block}) if st != null else w.pick(pool)
 		if picked.has("own_face"):
 			w.note_own_face(n, wearer, block, "watch")
-			return {"data": {"block": block, "own_face": true}, "text": "I watched %s: I saw my own face there" % content().block_name(block), "true": true}
+			return {"data": {"block": block, "own_face": true}, "text": "I watched %s: I saw my own face out there" % content().block_name(block), "true": true}
 	var out: Dictionary = _entry(w, block, picked.who, picked.out)
 	out["true"] = picked.out == (picked.who in faces)
 	return out

@@ -43,7 +43,7 @@ func _reads(w, wm, block: String, times: int) -> Array:
 func _run() -> void:
 	check(ScriptDef.status_of("nightwatch") == "ready" and "nightwatch" in ScriptDef.default_script().town and "nightwatch" in ScriptDef.starter_script().town, "ready, and on both built-in scripts")
 	# Saved scripts from before Dec 28: the Wakeman loads as the Night Watch, once where a script had both.
-	check(ScriptDef.from_dict({"name": "old", "town": ["seer", "nightwatch"]}).town == ["seer", "nightwatch"] and ScriptDef.from_dict({"name": "both", "town": ["nightwatch", "seer", "nightwatch"]}).town == ["seer", "nightwatch"], "an old script's Wakeman is the Night Watch now")
+	check(ScriptDef.from_dict({"name": "old", "town": ["seer", "wakeman"]}).town == ["seer", "nightwatch"] and ScriptDef.from_dict({"name": "both", "town": ["wakeman", "seer", "nightwatch"]}).town == ["seer", "nightwatch"], "an old script's Wakeman is the Night Watch now")
 	var found: Dictionary = Seeds.search(1, func(g):
 		var wm = g.w.living_with_role("nightwatch")
 		return {"wm": wm} if wm != null and wm.secret_mod == "" and not wm.gift_broken() and g.w.living_good().size() >= 5 else {}, 10, 1, 60, dealt_from)
@@ -101,14 +101,14 @@ func _run() -> void:
 	check(quiet.all(func(e): return not e.data.out and e["true"] and not ("nobody" in e.text)), "with nobody out, always someone who wasn't, and never that the block was empty")
 	_night(w, [[demon, "docks"], [good[0], "docks"]])
 	check(_reads(w, wm, "docks", 20).all(func(e): return e.data.who == demon.id and e.data.out), "it catches an evil out before a good soul")
-	# A Changeling out in the watcher's own face: that face isn't told of here, but it did walk (stand-in review of #1408).
+	# A Changeling out in the watcher's own face is the night's report by itself (test_own_face), so nobody is said not to have been there, whoever wore it.
 	var away: String = C.BLOCKS.keys().filter(func(k): return k != demon.home_block)[0]
 	_night(w, [[demon, away]])
 	w.changeling_id = demon.id   # injected: who wore it doesn't matter, only that it's the watcher's face
 	w.changeling_face = wm.id
 	st.lean = "evil"
 	var others: Array = w.living().filter(func(m): return m != wm and m != demon)
-	check(w.night_face_of(demon.id, away) == wm.id and _reads(w, wm, away, 40 * others.size()).all(func(e): return not e.data.out and e.data.who != demon.id), "a walker in its own face is never one it \"didn't see\"")
+	check(w.night_face_of(demon.id, away) == wm.id and _reads(w, wm, away, 40 * others.size()).all(func(e): return e.data.has("own_face") and not e.data.has("who")), "with only its own face out there, it names nobody at all")
 	# On a dark night nobody could be seen, so it may be (the Vindictus). Injected: the dark, which is that Demon's to bring.
 	w.dark_nights[w.day] = {"hanged": "", "marked": false}
 	var blind: Array = _reads(w, wm, away, 40 * others.size())
@@ -157,11 +157,9 @@ func _run() -> void:
 	_night(w, [[demon, far], [walker, far]])
 	check(_reads(w, wm, far, 20).all(func(e): return e.data.who == demon.id and e.data.out), "seeing someone still comes first")
 	_night(w, [[demon, far]])
-	w.changeling_id = demon.id   # injected: the Demon passes unseen, in the watcher's own face
-	w.changeling_face = wm.id
+	w.dark_nights[w.day] = {"hanged": "", "marked": false}   # injected: the Demon passes unseen
 	check(names.call(far) == [victim.id], "at the murder it speaks for them wherever they live")
-	w.changeling_id = ""
-	w.changeling_face = ""
+	w.dark_nights.erase(w.day)
 	for m in w.npcs:
 		m.suspicion = minds_were[m.id]
 	w.evil_plan = plan_was

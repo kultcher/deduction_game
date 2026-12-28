@@ -6,6 +6,7 @@
 ## Freeze at the build the game was played on (tools/freeze_town.gd). Fields are kept by name, so one added
 ## since then keeps the value a new mind starts with, and one removed or renamed is listed in `lost`.
 extends RefCounted
+const Evidence = preload("res://workshop/live_evidence.gd")
 const Game = preload("res://game/game.gd")
 const NPC = preload("res://sim/npc.gd")
 const ScriptDef = preload("res://sim/script_def.gd")
@@ -96,13 +97,66 @@ static func load_file(path: String) -> Dictionary:
 	var text: String = f.get_buffer(f.get_length() - 8).decompress(size, FileAccess.COMPRESSION_ZSTD).get_string_from_utf8()
 	# A role renamed since the town was frozen: everywhere it stands, in ids, card keys and field names. The Executor was given its person on night 0, and
 	# the Coroner that replaced it chooses on day 1 at the earliest (Michael, Dec 25), so its early word is dated then.
+	var raw: String = text
 	text = text.replace(":0:executor", ":1:executor")
 	for old in ScriptDef.RENAMED_IDS:
 		text = text.replace(old, ScriptDef.RENAMED_IDS[old]).replace(old.capitalize(), ScriptDef.display(ScriptDef.RENAMED_IDS[old]))
 	var d: Dictionary = str_to_var(text)
 	_date_coroner(d)
 	_one_name(d, d.minds)
-	return d
+	return _same_cards(str_to_var(raw), d)
+
+
+## A card is known by a mark made from what it says (LiveEvidence.normalize_card), which a filed case cites and every mind's memory keeps it
+## under. One that says something new since the renaming gets its new mark, everywhere the old one stands.
+static func _same_cards(was: Dictionary, now: Dictionary) -> Dictionary:
+	var marks: Dictionary = {}
+	for i in now.game.get("board", []).size():
+		_note_mark(marks, Evidence.normalize_card(was.game.board[i]), Evidence.normalize_card(now.game.board[i]))
+	_receipts(was, now, marks)
+	return _marked(now, marks) if not marks.is_empty() else now
+
+
+static func _note_mark(marks: Dictionary, was: Dictionary, now: Dictionary) -> void:
+	if str(was.id) != str(now.id):
+		marks[str(was.id).trim_prefix("fact:")] = str(now.id).trim_prefix("fact:")
+
+
+## The cards minds hold, the two towns walked side by side: they differ in names and in what a card says, never in shape.
+static func _receipts(was, now, marks: Dictionary) -> void:
+	if was is Dictionary and was.get("content") is Dictionary and str(was.get("id", "")).begins_with("fact:"):
+		if was.content != now.content:
+			var marked := func(r: Dictionary) -> Dictionary: return {"id": "fact:" + JSON.stringify(Evidence.canonical(r.content)).sha256_text()}
+			if marked.call(was).id == was.id:
+				_note_mark(marks, was, marked.call(now))
+		return
+	var a: Array = was.values() if was is Dictionary else was
+	var b: Array = now.values() if now is Dictionary else now
+	for i in mini(a.size(), b.size()):
+		if (a[i] is Dictionary and b[i] is Dictionary) or (a[i] is Array and b[i] is Array):
+			_receipts(a[i], b[i], marks)
+
+
+static func _marked(v, marks: Dictionary):
+	if v is String:
+		if v.length() >= 64:   # a mark's length
+			for old in marks:
+				if old in v:
+					v = v.replace(old, marks[old])
+		return v
+	if v is Array:
+		for i in v.size():
+			if v[i] is String or v[i] is Array or v[i] is Dictionary:
+				v[i] = _marked(v[i], marks)
+		return v
+	if v is Dictionary:
+		for k in v.keys():
+			var x = _marked(v[k], marks) if v[k] is String or v[k] is Array or v[k] is Dictionary else v[k]
+			var key = _marked(k, marks) if k is String else k
+			if key != k:
+				v.erase(k)
+			v[key] = x
+	return v
 
 
 ## The Night Watch was given everyone who passed; since Dec 28 it learns of one person (Michael: "Make the switch"). A list becomes the first it
@@ -116,9 +170,13 @@ static func _one_name(v, minds: Array) -> void:
 		v["data"] = {"block": block, "who": who, "out": out}
 		if v.get("subject") is Array:
 			v["subject"] = [who]
+		if v.get("subjects") is Array:
+			v["subjects"] = [who]
 		if v.has("text"):
 			var name_of: String = str(minds.filter(func(m): return m.id == who)[0].name)
 			v["text"] = RegEx.create_from_string("(I saw .* out|I saw nobody( else)?|nobody stirred)").sub(str(v.text), ("I saw %s out" if out else "I didn't see %s out") % name_of)
+	elif v is Array and v.count("nightwatch") > 1:   # a list with both gifts (a hint's family, a script)
+		v.remove_at(v.rfind("nightwatch"))
 	for x in v.values() if v is Dictionary else (v if v is Array else []):
 		if x is Dictionary or x is Array:
 			_one_name(x, minds)
