@@ -44,7 +44,9 @@ const Caches = preload("res://workshop/caches.gd")
 const NPCS = 10
 const REMIND_DAYS = [2, 3]
 const DEALS = 3
-const SEARCH = 40
+## Wide, since a case this good is rare: with the acting layer on, only one town of the first 40 had one, and none once #1624 changed what an evil Rumormonger
+## says. It stops at DEALS towns, three of them by the 130th (#1633).
+const SEARCH = 160
 const NEAR = [-0.15, -0.05]
 const BADGES = ["strong", "moderate"]
 
