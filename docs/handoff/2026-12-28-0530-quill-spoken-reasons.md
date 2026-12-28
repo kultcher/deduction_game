@@ -23,4 +23,4 @@ Dec 27 (through Seneschal): name the cause (A), what it doesn't fit (B), what ea
 
 **Not done:** Desmond in 84166 stays "the reports considered together point toward them". That's a real chain of exclusion, which is step 6 of the reply plan.
 
-**Measured:** the suites around reasons, meetings and dialogue (running at the time of writing). Golden: over its 1,093 steps only spoken text and the meeting's note of it differ. 76676 and 70821, replayed on their own builds with this change: every vote matches.
+**Measured:** the suites around reasons, meetings and dialogue (running at the time of writing). Golden: over its 1,093 steps only spoken text and the meeting's note of it differ. 76676 and 70821, replayed on their own builds with the version before this one: every vote matched. This version's replay of 76676 is still running.
