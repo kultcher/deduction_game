@@ -34,7 +34,7 @@ the Augur (section 2): 24 December 2026, against `936b23b7`. The Diviner (sectio
 2026, against `1a3bdd82` with #1413. Which roles are possible (section 4): 26 December 2026, against `71eb17c4`. The Maniac's traces (section 3): 25 December 2026, against `a31a61ef`. A neighbour who noticed
 you stay in (section 2): 25 December 2026, against `6b3a5ca2`. Sightings told before the town (section 2): 27 December 2026, against `ba5594d9`. Which sightings a nominee can answer (section 2, memory): 28 December 2026, against `63966769`.
 Owning up to a night out (section 4): 27 December 2026, against `ba5594d9`. A reading evil said it was
-holding back (section 2, memory): 28 December 2026, against `2862f255` with #1596.
+holding back (section 2, memory): 28 December 2026, against `2862f255` with #1596. A Lying call on a Coroner's early choice (section 3): 28 December 2026, against `6501972f8`.
 
 ## Keeping this current
 
@@ -527,6 +527,7 @@ Several cases about one person add up, each pick once: the bonuses are capped at
 A pick taken out of the case takes what it earned or cost with it (Dec 26). Wrong picks undo only what the case still does to each listener: ground lost to a revision
 that argues the other way, to one shown in private, or by taking the case back no longer counts. Ground won in private does, so showing someone a case there first doesn't spare it. Who was a Minion goes by the time the reading tells of, so a Scion counts until it rises. It lands after the replies, isn't evidence, and touches neither the judge nor the badge. Lying, Mistaken and Delusional calls are scored too. Why someone was out,
 a Lamplighter's walkers and a Psychologist's false statement aren't.
+A Coroner's early "I chose X" is judged like a reading: true from the one who really chose them, so calling it Lying is a wrong pick (Dec 28).
 
 Otherwise these affect `CaseEval._theory_fit`, validation, the case signature, and whether the
 scoped reply says the conclusion follows only if the player's choices are granted. They do
@@ -879,6 +880,8 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
 
 ## Change log
 
+- **2026-12-28 (a Coroner's early word is theirs; Steward, Dec 28, A9; #1606):** Calling an honest Coroner's early "I chose X" Lying was no pick at all, because the word isn't kept among
+  their readings, and "Why you lost" took it for a lie. → It counts as true, so Lying is a wrong pick and lowers the case's score like any other. `test_coroner`.
 - **2026-12-28 (a defence answers only a sighting it knows of; Michael, Dec 27; found on #1570):** Once an accuser had told one sighting of someone, that person's defence could answer any
   other sighting the accuser had of them, even one it had kept to itself. → Each is matched by its night and place, and must have been told to the town or to them, or put to them by the
   player. `test_told_sightings`.
