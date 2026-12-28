@@ -524,6 +524,8 @@ reads through another tuning constant. An unindexed value is not necessarily unu
 | `EVIL_VOTE_SCION_COVER_MULT` | `0.70` |  | `sim/mind_vote.gd` |
 | `VOTE_BASE_NEED` | `0.45` | Voting threshold & player ballot leverage Was 0.52: lowered with the acting layer (Beadle's vote side; Michael, Dec 16: to main). | `game/workshop_why.gd`, `sim/mind_vote.gd` |
 | `REVENANT_CURSE_FEAR` | `0.30` | How far fearing the nominee is the Revenant pulls a good vote down (Michael, Dec 15: replaces the Dec 6 absolute veto). A voter less than this sure past its line holds back, for the curse; a surer one still votes to hang. Lifted at four or fewer alive, or when the voter takes the nominee for the Demon (MindVote.revenant_fear_cost). A good nominator weighs the same cost against its nominating bar. | `sim/mind_vote.gd` |
+| `REVENANT_FEAR_MAX_ALIVE_LIFTED` | `4` | Where that fear is lifted: this many alive or fewer, or the voter's own chance that the nominee is the Demon at this or more (Michael, Dec 15). | `sim/mind_vote.gd` |
+| `REVENANT_FEAR_DEMON_CHANCE_LIFTED` | `0.5` |  | `sim/mind_vote.gd` |
 | `VOTE_CONFIDENCE_SCALE` | `0.12` |  | `game/workshop_why.gd`, `sim/mind_vote.gd` |
 | `VOTE_DAY1_PENALTY` | `0.1` |  | `game/workshop_why.gd`, `sim/mind_vote.gd` |
 | `VOTE_PARANOIA_WEIGHT` | `0.20` |  | `game/workshop_why.gd`, `sim/mind_vote.gd` |
@@ -805,6 +807,9 @@ reads through another tuning constant. An unindexed value is not necessarily unu
 | `WATCH_BLUFF_AT_KILL` | `0.5` | Where an evil soul bluffing the Night Watch says it watched, on a night with a kill (Michael, Dec 22; Evil.watches_the_kill): the chance it's the murder block, with the Demon frame seen there, rather than the frame's home block. "More or less alternate": the murder is the stronger lie, but too obvious every time. | `sim/evil.gd` |
 | `FAKE_QUIET_CHANCE` | `0.4` | A faked quiet night (Michael, Dec 22; smarter evil 3.4; Evil.fake_quiet_target): the chance the Demon gives up its kill, on a night when an evil soul's Warden or Veteran bluff could use it. Raised from 0.2 (Michael, Dec 21): few nights qualify, and 0.4 shows it in about 1 game in 13. | `sim/evil.gd` |
 | `FAKE_QUIET_MIN_ALIVE` | `5` | Alive at nightfall, at least, for the Demon to give up its kill (approved with the design). | `sim/evil.gd` |
+| `FULL_PUSH_ALIVE` | `5` | The Demon frame gets the full push at this many alive or fewer (Michael, Dec 11), where a made-up Seer already frames every night (roles/seer.gd). | `sim/evil_frames.gd` |
+| `CORONER_BLUFF_TELLS_CHANCE` | `0.65` | An evil Coroner bluff the morning after a death: how often it says the dead were whom it chose when the list has no use to evil (always when it has), and how often it calls a good person who was hanged evil (Michael, Dec 26). | `sim/roles/coroner.gd` |
+| `CORONER_BLUFF_CALLS_EVIL_CHANCE` | `0.5` |  | `sim/roles/coroner.gd` |
 | `POISON_KEEP_CHANCE` | `0.5` |  | `sim/evil.gd` |
 | `POISON_KEEP_MIN_CLEARS` | `2` |  | `sim/evil.gd` |
 | `POISON_KEEP_BONUS` | `4.0` |  | `sim/evil.gd` |
