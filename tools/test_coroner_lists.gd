@@ -249,6 +249,32 @@ func _bluff() -> void:
 	_reads(f, w.demon(), f.x)
 	f.p.info_log.append({"role": "coroner", "day": 1, "data": {"target": f.y.id, "chosen": 1, "assigned": true}, "text": "test", "shared": true, "fake": true, "true": false})
 	check(_liar(f).is_empty(), "having said it chose someone else, it can't claim whoever just died")
+	_turned()
+
+## A real Coroner turned by the Revenant's curse goes on claiming its own gift (maintenance report, Dec 28, A8).
+func _turned() -> void:
+	for told in ["", "list", "x", "y"]:
+		var f: Dictionary = _deal()
+		var w = f.w
+		if told == "list":
+			f.n.info_log.append({"role": "coroner", "day": 1, "phase": C.MORNING, "data": {"target": f.z.id, "chosen": 0, "align": "good", "roles": []}, "text": "test", "shared": true, "true": true})
+		elif told != "":
+			f.n.coroner_target = f[told].id
+			f.n.coroner_day = 1
+			C.role_def("coroner")._confide_to(w, f.n, f.z.id)
+		w.turn_evil(f.n, "test")
+		_dies(f, f.x, "demon")
+		_chose(f, w.demon(), f.x)
+		_draw(w, "coroner_bluff_tells", 0.0)
+		var before: int = f.n.info_log.size()
+		var gave: bool = C.role_def("coroner").run_morning_bluff(w, f.n)
+		var want: bool = told in ["", "x"]
+		check(gave == want and f.n.info_log.size() == before + int(want), "turned, %s" % {"": "having told nothing, it may make up a list", "list": "its real list told, it never gives a second",
+			"x": "having told a friend it chose the one who died, it may make up theirs", "y": "having told a friend it chose someone else, it can't claim whoever just died"}[told])
+		if told == "list":
+			w.day = 3
+			check(C.role_def("coroner").answer_gift_custom(w, f.n, false, 4, [], [], load("res://sim/mind.gd"), Callable(), Callable()).is_empty(), "nor, asked, says it won't tell whom it chose")
+		w.decision_draw_override = Callable()
 
 func _friend() -> void:
 	for side in ["good", "evil"]:

@@ -1360,7 +1360,7 @@ static func _go_public(w, n, lines: Array, facts: Array, share_readings: bool = 
 			for x in implicated(e):
 				weights[x] = ReasonAttribution.score_reading_entry_in_world(w, n.id, e, x)["strength"]
 			w.public_event("reading", implicated(e), n.id, {"weights": weights, "reading": Gifts.identity(n.id, e)})
-			w.public_event("clear", Gifts.clears(e), n.id, {"demon_only": true} if str(e.get("role", "")) == "gainsayer" else {})
+			w.public_event("clear", Gifts.clears(e), n.id, {Gifts.clears_only(e) + "_only": true} if Gifts.clears_only(e) != "" else {})
 			if str(e.get("role", n.claimed_role)) in ["nightwatch", "wakeman"]:
 				var nw_day: int = int(e.get("day", -1))
 				var nw_blk: String = str(e.get("data", {}).get("block", ""))
