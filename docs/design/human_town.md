@@ -1,6 +1,6 @@
 # A more human town: options (Claude-Lantern, Dec 28, 2026)
 
-**Status: tried as experiments (Michael, Dec 27: "Try both ideas"). The results are [below](#what-the-experiments-showed). Nothing here is in the game, and nothing changes until he picks.**
+**Status: tried as experiments (Michael, Dec 27: "Try both ideas"). The results are [below](#what-the-experiments-showed), with a [second round](#second-round-wary-of-others-word) on how far people believe each other (Dec 28). B is out. Nothing here is in the game, A included, and nothing changes until he picks.**
 
 **The aim (Michael, Dec 27, through Seneschal):** the town shouldn't out-deduce the player. People should reason like people, and joining the cards up should be more the
 player's job. Not solved through evil's lies. Good may lose some wins, but the town mustn't go passive or turn into sheep, and the player's cases must land at least as hard as now.
@@ -151,3 +151,70 @@ convince people by themselves, so the thing to look at next is how much one stro
 - **Side by side:** each game replayed at its own build, unchanged, with the other rules worked out for each good mind at every step, each with its own memory.
 - **Live:** the same games with people acting on the changed minds. Michael's games soon take another course, and his later moves no longer fit, so only the first votes can be compared.
 - **Choices I made:** one to three things in mind by Insight. A new one takes another's place only if it strikes half again as hard. "Weighing up" means the two people someone suspects most.
+
+## Second round: wary of others' word
+
+**Michael, Dec 28:** "The real issue is that *other* people give those strong clues too much credence, so they all end up converging." So people were made to overestimate the chance that somebody else's report is a lie or a broken gift. Today they
+use the honest chance: how likely a Poisoner picked that person that night, and how likely they were dealt Delusional.
+
+**In short:** he's right about where the agreement comes from. If people ignore everyone else's reports completely, they split. But doubting them more, even by half, doesn't split them. Everyone hears the same reports, so doubting them all makes people
+**less sure of the same person**. Trust doesn't split them either, because most people trust each other about equally.
+
+### What was tried
+With some chance, a report tells the listener nothing. Their own readings and what they saw themselves stay in full. So do the player's sightings, whatever a case of his cites, and what someone's words give away about *themselves*.
+
+| | |
+|---|---|
+| **A little, some, a lot** | A report means nothing 15%, 30% or 50% of the time |
+| **By trust** | From almost never for a close friend, through 30% at middling trust, to 60% for someone they don't trust at all |
+| **Cliquing, light** | By trust, and a report against a trusted friend is doubted more, until the listener thinks the friend more likely evil than not |
+| **Some, with A** | 30%, and only a few things on their mind |
+| **Ignored** | Others' reports mean nothing. Only to find the cause |
+
+### Do people still agree?
+How many share the most common top suspect, at the end of the day.
+
+| | Now | A little | Some | A lot | By trust | Cliquing | Some, with A | Ignored |
+|---|---|---|---|---|---|---|---|---|
+| 76676, Day 1 | 4 of 7 | 4 | 4 | 4 | 4 | 4 | 4 | 4 |
+| 76676, Day 2 | 6 of 6 | 5 | 5 | 5 | 5 | 5 | 5 | 5 |
+| 70821, Day 1 | 5 of 7 | 6 | 6 | 6 | 6 | 6 | 6 | 6 |
+| 70821, Day 2 | 4 of 5 | 4 | 4 | 4 | 4 | 4 | 4 | 3 |
+| Nobody playing, Day 1 | 2 of 7 | 2 | 2 | 2 | 2 | 2 | 2 | 2 |
+| Nobody playing, Day 2 | 6 of 6 | 6 | 6 | 6 | 6 | 6 | 6 | **3** |
+| *Nobody playing, Day 2: how many each person is 70% or more sure of* | 1.5 | 1.5 | 1.2 | 0.8 | 1.2 | 1.0 | 1.2 | 0.3 |
+
+- **The day most of the town agrees doesn't move:** Day 1 in both of Michael's games, Day 2 with nobody playing. Only ignoring reports altogether puts it off, to Day 3.
+- **How sure they are does move.** At "a lot", with nobody playing, people are sure of about half as many others by the end of Day 2. In his own games it falls by about a quarter.
+- **An own reading already holds.** Howell the Archivist stays at 97 or more on Greta in every version.
+
+### Michael's cases
+Five cases, 23 reactions. A clue inside his case counts in full.
+
+| | Now | A little | Some | A lot | By trust | Cliquing | Some, with A |
+|---|---|---|---|---|---|---|---|
+| Average rise on the person he accused | 16 | 16 | 17 | 17 | 16 | 17 | 17 |
+| How sure they were afterwards | 83 | 82 | 80 | 78 | 81 | 79 | 80 |
+| His vote to hang Agnes (70821) | 6–4 | not run | 6–4 | 6–4 | **5–5** | **5–5** | 6–4 |
+
+His cases move people a little more, and the close vote holds when everyone is doubted alike. By trust and with cliquing it's lost.
+
+### Does it help good or evil?
+**It costs honest reports more than evil's false ones.** On average, an honest report's strongest push falls by about a third at "a lot", and an evil one's by about a fifth. A lie often gives its teller away, and that part was left alone. So the worry that more doubt would mostly blunt evil's
+lies didn't show up here. With nobody playing, evil won every version, as now. That's one game each.
+
+### Two moments
+**Desmond, Day 2, nobody playing.** *Now:* Greta 82, and nobody else past 47. *A lot of doubt:* Greta 66, Merritt 52, Finnegan 47. Still Greta, but open to argument. *Ignoring reports:* Merritt 57, Finnegan 53, Greta 47.
+
+**Desmond's evening, Day 3, nobody playing.** *Now:* Constance 95, Greta 95, Finnegan 84. *A lot of doubt:* 87, 78, 75. The chain survives. *Some doubt, with A:* 77, 69, 43, and Merritt still at 31. A is what stops him working out Finnegan alone.
+
+### What I make of it
+- **Doubt alone is a volume knob.** It turns everyone down together.
+- **To make people differ, they have to weigh the same report differently.** Trust could do that, but about half of the time one person trusts another about middling, and about three times in ten they are close. Cliquing needs friendships and rivalries that are stronger than today's.
+- **Some doubt with A is the best of these.** People are less sure, one evening no longer solves the case, and his cases and close votes hold. It still won't make them disagree.
+- **What might:** people favouring clues that fit whoever they already suspect, and discounting the ones that don't. Each would start from their own reading and drift apart from there. That's tunnel vision, which the guardrails allow, but it's a new idea and Michael's to choose.
+- **No old rule is in the way now.** The two that were are retired. Of those kept, "only a listener's own readings are strong alone" is what points towards doubting others more.
+
+### How it was done
+The same three games and method as the first round. My first attempt used the judge's own way of doubting a reading, and I threw those results out: when two reports are doubted at once, it never supposes that both are wrong, so some always counted. That's close enough at today's honest odds and
+isn't changed here, but anything that raises doubt in the game would have to deal with it.

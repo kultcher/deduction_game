@@ -42,7 +42,7 @@ Michael:
 
 The limit on an NPC moves from *which cards it reads* to *which cards it weighs together*. Settled by Michael between Nov 10 and Nov 12; the reasons are in the archive.
 
-- **Every card counts alone,** at its single-card value, always. Nothing is ever out of view, so nothing can be evicted. Claims, confessed secrets and profile cards are context: they explain other cards without joining sets together.
+- **Every card counts alone,** at its single-card value, always. Nothing is ever out of view, so nothing can be evicted. *(Retired as a rule, Michael, Dec 28: it no longer limits new designs. What stays is its reason: a good case of the player's must never make someone less suspicious. The game still works this way.)* Claims, confessed secrets and profile cards are context: they explain other cards without joining sets together.
 - **Built-in pairings:** cards that mean little alone are always read with their partner, for every NPC (a night's movement cards, a Confessor's reading of that night among them since Dec 23; an Augur reading with that day's sightings; a Psychologist reading with its statements; a trace with profile cards; two or more claims of one gift).
 - **The core:** each NPC weighs its firsthand knowledge together with whatever is worth more next to it than apart. The bar follows Insight (Michael, Nov 17): 0.8 for the dullest NPC, 0.1 for the sharpest, in a straight line between, at every town size (it was 0.4 for everyone). See "Insight sets the core's bar" below.
   - The seed is its own readings, the night holding a Night Watch's or Lamplighter's own reports, and a night it was wrongly sighted ("he says he saw me out, and I wasn't").
@@ -58,7 +58,7 @@ The limit on an NPC moves from *which cards it reads* to *which cards it weighs 
     player's "failed gift" call also counts as testimony, an honest doubt on that reading
     everywhere ("Poisoned, not lying" below).
 - **No per-teller bundles:** evil's stories are generated to cohere, so a bundle doesn't catch a liar.
-- **Combining:** each card counts once; a connection adds only its interaction (joint minus the parts). Then one common shift so P(evil) sums to the evil count ("A for sure, then B or C", never four people at 70% in a two-evil town).
+- **Combining:** each card counts once; a connection adds only its interaction (joint minus the parts). Then one common shift so P(evil) sums to the evil count ("A for sure, then B or C", never four people at 70% in a two-evil town). *(Retired as a rule, Michael, Dec 28: "misguided on my part". The game still works this way.)*
 - **The demon-type declaration** is the player's call alone, at a meeting, at most once a day; single-demon scripts start declared.
   - **Walker:** the nights are strung together into one movement connection.
   - **Hexer:** the day evidence goes live, and night sightings count little against the Demon.
