@@ -26,7 +26,9 @@ func _init() -> void:
 	_run.call_deferred()
 
 func _town(day: String, winner: String = "evil"):
-	var g = Frozen.thaw(Frozen.load_file("res://tests/fixtures/playtest_84166_%s.town" % day)).g
+	# Injected: Jory's first watch says "I didn't see Dorian out". What gave the Demon away in this town was the old Night Watch's lists leaving Dorian out
+	# (Michael, Dec 28: it names one person now, and a real one would have named Nisha, whom it saw). These checks need a board that points to the Demon.
+	var g = Frozen.thaw(Frozen.load_file("res://tests/fixtures/playtest_84166_%s.town" % day, {"square:0": {"who": "dorian", "out": false}})).g
 	if winner != "":
 		g.w._finish(winner, "injected")
 	return g
@@ -266,10 +268,10 @@ func _misled() -> void:
 	check(both.reason == "broken" and both.cards.map(func(c): return c.id) == ["y"], "the one false card that moved the most is shown, here a broken gift")
 	check(told.call([x]).line.ends_with("it was a lie:"), "or a lie")
 	check(told.call([]).reason == "luck" and told.call([]).cards.is_empty(), "with none that mattered enough, no one lie is blamed")
-	# The whole way: this board doesn't point to Kiran without its lies, so they are weighed; it points to Dorian with them.
-	var job: Dictionary = WhyLost.start(g)
+	# The whole way, on Day 4's board, which points to Agnes with or without the lies on it.
+	var job: Dictionary = WhyLost.start(_town("day4"))
 	WhyLost.step(job)
-	job.who = "dorian"
+	job.who = "agnes"
 	job.erase("moved")
 	job.todo = []
 	WhyLost.step(job)

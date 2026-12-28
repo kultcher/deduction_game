@@ -89,7 +89,8 @@ static func save(d: Dictionary, path: String) -> void:
 	f.close()
 
 
-static func load_file(path: String) -> Dictionary:
+## `watched`: what a Night Watch is made to have said instead, by block and night: {"square:0": {"who": id, "out": false}}. The test that uses it says why.
+static func load_file(path: String, watched: Dictionary = {}) -> Dictionary:
 	var f = FileAccess.open(path, FileAccess.READ)
 	if f == null:
 		return {}
@@ -103,7 +104,7 @@ static func load_file(path: String) -> Dictionary:
 		text = text.replace(old, ScriptDef.RENAMED_IDS[old]).replace(old.capitalize(), ScriptDef.display(ScriptDef.RENAMED_IDS[old]))
 	var d: Dictionary = str_to_var(text)
 	_date_coroner(d)
-	_one_name(d, d.minds)
+	_one_name(d, d.minds, watched)
 	return _same_cards(str_to_var(raw), d)
 
 
@@ -162,11 +163,12 @@ static func _marked(v, marks: Dictionary):
 ## The Night Watch was given everyone who passed; since Dec 28 it learns of one person (Michael: "Make the switch"). A list becomes the first it
 ## names, by the watcher's own record: one reading a night is all the gift gives. An empty one becomes "I didn't see X", of somebody living there
 ## who truly stayed in, the first by id (Lantern).
-static func _one_name(v, minds: Array) -> void:
+static func _one_name(v, minds: Array, watched: Dictionary = {}) -> void:
 	if v is Dictionary and str(v.get("role", "")) == "nightwatch" and v.get("data") is Dictionary and v.data.has("seen"):
 		var block: String = str(v.data.block)
-		var out: bool = not v.data.seen.is_empty()
-		var who: String = _first_named(minds, block, v.data.seen) if out else _stayed_in(minds, block, int(v.get("day", v.get("night", -1))))
+		var set_by_hand: Dictionary = watched.get("%s:%d" % [block, int(v.get("day", v.get("night", -1)))], {})
+		var out: bool = bool(set_by_hand.get("out", not v.data.seen.is_empty()))
+		var who: String = str(set_by_hand.who) if set_by_hand.has("who") else _first_named(minds, block, v.data.seen) if out else _stayed_in(minds, block, int(v.get("day", v.get("night", -1))))
 		v["data"] = {"block": block, "who": who, "out": out}
 		if v.get("subject") is Array:
 			v["subject"] = [who]
@@ -179,7 +181,7 @@ static func _one_name(v, minds: Array) -> void:
 		v.remove_at(v.rfind("nightwatch"))
 	for x in v.values() if v is Dictionary else (v if v is Array else []):
 		if x is Dictionary or x is Array:
-			_one_name(x, minds)
+			_one_name(x, minds, watched)
 
 
 ## The minds' own logs may be converted already, so a list is known again by its names, whatever order a card keeps them in.
