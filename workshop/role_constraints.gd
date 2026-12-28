@@ -1208,7 +1208,12 @@ static func explains_against(view: Dictionary, claim: Dictionary, r: Dictionary,
 ## been told no later than the claimant first told of the burden (_reading_known_tick). An earlier telling (to a friend, to
 ## the player) dates the claim, so a later public claim with it isn't counted as reactive
 ## (Michael, Nov 21). The judge can't tell a faked earlier telling from a real one.
-static func burden_claim_factors(view: Dictionary, cards: Array) -> Array:
+##
+## The bluff weight stands for how the claim excuses what it answers, so it counts only in a judgement that holds some of that: there it
+## leaves the claimant about where the evidence left them. By itself, a claim is neutral: weighed alone, the whole weight landed with nothing
+## to set it against, once for each telling (Lantern, Dec 28; playtest 84166, Nisha). Which weight it is comes from everything the listener
+## holds, so two judgements never weigh one claim both ways. `from_held`: that weight wherever it counts, for a cache key.
+static func burden_claim_factors(view: Dictionary, cards: Array, from_held: bool = false) -> Array:
 	var out: Array = []
 	var ids: Array = ids_of(view)
 	var held: Array = view.get("cards", [])
@@ -1232,6 +1237,9 @@ static func burden_claim_factors(view: Dictionary, cards: Array) -> Array:
 				if names_evil(view, r, who):
 					by_reading = true
 					break
+		if reactive and not from_held and not cards.any(func(r): return _reading_known_tick(r) <= first and explains_against(view, card, r, who)):
+			reactive = false
+			by_reading = false
 		# A claim that answers only a sighting (Unrequited explaining a walk) has its own
 		# weight, set so it lands about where the sighting left the claimant (Michael, Nov 21:
 		# provisional, until a sweep can measure how often evil bluffs it).

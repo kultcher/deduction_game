@@ -441,7 +441,7 @@ static func _prepare_key_ctx(view: Dictionary, bare: Dictionary, listener: Dicti
 		for i in range(n_cards):
 			if int(card_bcode[i]) > 0:
 				var c: Dictionary = cards_arr[i]
-				var bf: Array = Solver.Roles.burden_claim_factors(view, [c])
+				var bf: Array = Solver.Roles.burden_claim_factors(view, [c], true)
 				if not bf.is_empty():
 					card_bfactor[i] = bf[0]
 					card_bkey[i] = "%d:%d" % [bf[0][0], int(card_bcode[i])]
@@ -698,11 +698,11 @@ static func _mix_key(view: Dictionary, listener: Dictionary, cards: Array) -> in
 
 static func _mix_key_inner(view: Dictionary, listener: Dictionary, cards: Array) -> int:
 	# A claimed burden's weight reads every card the listener holds (the earliest telling, and
-	# whether an evil reading came first: RoleConstraints.burden_claim_factors), not only the
+	# what it answers: RoleConstraints.burden_claim_factors, whose use here follows from the set), not only the
 	# judged ones, so it is keyed itself (Argon on #507).
 	var burden: int = 0
 	if cards.any(func(c): return Solver.Roles.burden_code(c) > 0):
-		burden = hash([Solver.Roles.burden_claim_factors(view, cards), Solver.Roles.missed_triggers(view, cards)])
+		burden = hash([Solver.Roles.burden_claim_factors(view, cards, true), Solver.Roles.missed_triggers(view, cards)])
 	if not cards.any(func(c): return str(c.get("kind", "")) == "report" and str(c.get("role", "")) in ["nightwatch", "wakeman", "lamplighter", "monitor"] or Maniac.doubted(view, c)):
 		return burden
 	var mixed: Array = []

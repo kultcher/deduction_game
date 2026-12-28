@@ -123,6 +123,20 @@ func _init() -> void:
 	check(fl.call([read.call("dowser", {"group": ["b", "c"], "count": 0, "block": "hill"}), marked]) == [false], "nor a Dowser who found nobody among two others, on the claimant's own block")
 	check(fl.call([read.call("veteran", {"attacked": 0, "block": "hill"}), marked]) == [true], "a Veteran's attacker from the claimant's block, naming nobody, does")
 	check(fl.call([read.call("veteran", {"attacked": 0, "block": "docks"}), marked]) == [false], "and from another block doesn't")
+	# The weight counts only beside what the claim answers (Dec 28): the listener holds the sightings, but a judgement without them reads the
+	# claim as neutral, told once or twice. Weighed alone it used to land in full, once for each telling.
+	var late: Dictionary = _claim("b")
+	var again: Dictionary = late.duplicate(true)
+	again.id = "uc2"; again.fact_id = "uc2"
+	var holding: Dictionary = _view(twice + [late, again], true)
+	var weight := func(cards: Array) -> Array: return RC.burden_claim_factors(holding, cards).map(func(x): return [x[1], x[3]])
+	var unprompted: float = RC.burden_claim_factors(_view([late], true), [late])[0][1]
+	check(weight.call([late]) == [[unprompted, false]] and weight.call([again]) == [[unprompted, false]], "alone, a claim is neutral whatever else is held (%s)" % [weight.call([late])])
+	check(weight.call(twice + [late, again]).size() == 1 and bool(weight.call(twice + [late])[0][1]), "beside the sightings it has its weight, once")
+	check(RC.burden_claim_factors(holding, [late], true)[0][3], "and a cache key still tells which weight that is")
+	var yes: Dictionary = read.call("seer", {"pair": ["a", "c"], "yes": true})
+	var both: Dictionary = _view(twice + [yes, late], true)
+	check(RC.burden_claim_factors(both, twice + [late])[0][1] == RC.burden_claim_factors(both, twice + [yes, late])[0][1], "a claim that answers a reading and a sighting has one weight, beside either")
 	# 3c. An announced spell break (Burdens.spell_breaks, at the day-2 meeting) stops the
 	# visits from night 2 on (Codex, #547). The same telling without the break leaves nights 2
 	# and 3 as missed visits; with it, the holder walks as anyone does from night 2: walks to
