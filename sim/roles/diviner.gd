@@ -1,5 +1,5 @@
-## Diviner role definition and simulation hooks (experimental; the Dowser rework, Michael, Dec 24. The name and every
-## line here are placeholders until Michael approves wording).
+## Diviner role definition and simulation hooks (experimental; the Dowser rework, Michael, Dec 24. The wording is
+## approved, Michael, Dec 24; the name is a placeholder: docs/design/experimental_roles_wording.md).
 ##
 ## Shape: ROLE_AT_SITE (group_minion mode: the first time each day the Diviner is out in a public area on a block with
 ## two or more others also out in public there, learns only whether at least one of them is a Minion). The Demon

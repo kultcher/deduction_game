@@ -23,7 +23,7 @@ const LOGO := "res://assets/ui/title_logo.webp"
 const BG_EDGE := Color(0.035, 0.02, 0.02)
 const BG_CENTRE := Color(0.13, 0.065, 0.05)
 
-## DRAFT labels for Michael: the tutorial is recommended until it's been played or skipped.
+## The tutorial is recommended until it's been played or skipped (labels approved by Michael, Dec 7).
 const TUTORIAL_LABEL := "Tutorial"
 const TUTORIAL_RECOMMENDED := "Tutorial (recommended)"
 var tutorial_button: Button

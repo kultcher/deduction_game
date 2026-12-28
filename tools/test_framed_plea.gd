@@ -112,3 +112,30 @@ func _evil_by_a_reading() -> void:
 	check(not MindDefence._main_evidence_a_lie(w, found.d, saw), "evil seen out, with no account given, doesn't call it a lie")
 	found.d.dialogue_memory["night_accounts"] = {"1": {"kind": "alibi", "home": true, "source": found.d.id}}
 	check(MindDefence._main_evidence_a_lie(w, found.d, saw), "having said it was home, it does, as its good self would")
+	_true_sighting()
+
+
+## The same with no Changeling on the script, so with no stolen face to weigh: evil that said it was home calls a true sighting a lie, as a good soul
+## who was home would a false one. Judged by where it really was, it never could, and the line leaned good (maintenance report, Dec 28, A4).
+func _true_sighting() -> void:
+	var script := func():
+		var sc = load("res://sim/script_def.gd").default_script()
+		sc.minions.erase("changeling")
+		return sc
+	var found: Dictionary = Seeds.search_deal(func(dg):
+		var m = dg.w.minion()
+		return {} if m == null or m.shadow == null or "changeling" in dg.w.case_script.minions else {"d": m, "a": dg.w.living_good()[0]}, 10, Seeds.SEEDS_FROM, 40, script)
+	check(not found.is_empty(), "a deal with a Minion and no Changeling on the script")
+	if found.is_empty():
+		return
+	var w = found.g.w
+	w.day = 2
+	found.d.history[w.time_key(1, 3)] = "night:docks"
+	var saw: Array = [{"eid": "sighting:%s:%s:1:docks" % [found.a.id, found.d.id], "contrib": 0.3}]
+	check(not MindDefence._main_evidence_a_lie(w, found.d, saw), "no Changeling: seen out, with no account given, evil doesn't call it a lie")
+	found.d.dialogue_memory["night_accounts"] = {"1": {"kind": "alibi", "home": true, "source": found.d.id}}
+	check(MindDefence._main_evidence_a_lie(w, found.d, saw), "no Changeling: having said it was home, it does")
+	found.a.claim_public = true
+	found.a.claimed_role = "confessor"   # injected: the witness has told of summoning it that night, which a good soul takes for the reason
+	found.a.info_log = [{"role": "confessor", "day": 1, "phase": 3, "shared": true, "data": {"target": found.d.id}, "text": "test"}]
+	check(not MindDefence._main_evidence_a_lie(w, found.d, saw), "no Changeling: but not one its good self would put down to a summons")

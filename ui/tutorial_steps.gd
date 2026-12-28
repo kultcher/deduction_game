@@ -153,7 +153,7 @@ func prepare_board_places(main) -> void:
 			cv.state.clear()
 		cv.state.set_view("places")
 	if cv.board != null:
-		cv.board.fit_day(2)
+		cv.board.fit_as_opened()   # it's day 2
 
 func prepare_workshop_premise(main) -> void:
 	if main == null or main.get("case_view") == null or main.case_view.workshop == null:

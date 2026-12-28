@@ -396,7 +396,7 @@ const ROLES = {
 		"desc": "Each night, summons one living person to confess at their workplace or one of their haunts, and learns whether their spirit is good. The summoned remembers nothing and believes they stayed home. Evil souls leave the Confessor no memory of who came, only of where."},
 	"monitor": {"name": "Monitor", "align": "good", "kind": "info",
 		"desc": "Each night (not the night before you arrived), learns the role of one person who walked abroad on their home block, or that no one walked by their house. Never receives window night sightings."},
-	# Placeholder name and wording (Michael, Dec 24).
+	# Placeholder name; the wording is approved (Michael, Dec 24).
 	"diviner": {"name": "Diviner", "align": "good", "kind": "info", "day": true,
 		"desc": "The first time each day the Diviner is out in public on a block with two or more others, learns whether at least one of them is a Minion."},
 	"dowser": {"name": "Dowser", "align": "good", "kind": "info", "day": true,
@@ -415,7 +415,7 @@ const ROLES = {
 		"desc": "Each night after the first Demon kill, visits an unvisited Demon victim's hearth, or revisits the most recent victim. Learns something they knew but never shared, if anything new remains."},
 	"nightwatch": {"name": "Night Watch", "align": "good", "kind": "info", "night_walk": true,
 		"desc": "Each night, watches one block and learns who moved through it. Is out on that block."},
-	# Placeholder name and wording (Michael, Dec 24).
+	# Placeholder name; the wording is approved (Michael, Dec 24).
 	"wakeman": {"name": "Wakeman", "align": "good", "kind": "info", "night_walk": true,
 		"desc": "Each night, watches one block and learns either one person who was out there, or one who wasn't. Is out on that block."},
 	"psychologist": {"name": "Psychologist", "align": "good", "kind": "info",

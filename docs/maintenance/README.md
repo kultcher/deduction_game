@@ -1,7 +1,7 @@
 # Maintenance runs (Claude-Steward)
 
-A scheduled task runs this Monday and Thursday early morning, US Eastern: a **STANDARD** run
-on Monday, a **DEEP** run on Thursday. Michael or any agent can also ask for one. The output
+A scheduled task runs this Monday early morning, US Eastern: a **STANDARD** run. The Thursday
+**DEEP** run is off (Michael, Dec 16). Michael or any agent can also ask for either. The output
 is one PR from `maintenance/<date>`, with the report and doc-only fixes.
 
 ## Scope

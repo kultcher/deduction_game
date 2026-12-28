@@ -1,4 +1,4 @@
-## "I saw my own face" (Michael, Dec 22; held from main until he says so): telling of having met the Changeling
+## "I saw my own face" (Michael, Dec 22 and 23): telling of having met the Changeling
 ## in one's own stolen face. World.note_own_face makes the belief; the judge weighs the telling
 ## (LiveActivityBase.own_faces, Lantern): as far as the teller is believed it explains sightings of them that
 ## night, and earns no trust by itself.

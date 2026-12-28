@@ -37,6 +37,18 @@ static func _reading_known_to_defender(d, src_id: String, rd: Dictionary, disclo
 		return true
 	return receipts.values().any(func(r): return not r.get("content", {}).get("anonymous", false))
 
+## Whether `d` could know of this sighting its accuser holds: that night's, at that place, told just now, told to `d` in private, or put to it by the
+## player. Any other the accuser has kept to itself isn't `d`'s to answer: having told one doesn't tell them all (Michael, Dec 27; found on #1570,
+## where Jory answered a night Edda had said nothing of).
+static func _sighting_known_to_defender(d, it: Dictionary, disclosed_facts: Array) -> bool:
+	var eid: String = str(it["eid"])
+	for f in disclosed_facts:
+		if str(f.get("kind", "")) == "sighting" and int(f.get("phase", C.NIGHT)) == C.NIGHT and d.id in f.get("subject", []) \
+				and "sighting:%s:%s:%d:%s" % [str(f.get("source", "")), d.id, int(f.get("day", -1)), str(f.get("block", ""))] == eid:
+			return true
+	var d_mind = d.shadow if d.is_evil() and d.shadow != null else d
+	return d.dialogue_memory.get("sightings_shown", {}).has(eid) or it.get("cards", []).any(func(id): return d_mind.ledger.has("heard:" + str(id)))
+
 ## The answer to a case resting on a daytime sighting (2d): {line, facts}, or {} when the heaviest
 ## item against them (of those the player's case cites, when it's a filed case) isn't one. The
 ## place and time are their own whereabouts that phase; the others named are everyone else there
@@ -301,8 +313,7 @@ static func _disclosed_items_against(w, d, accuser, disclosed_facts: Array) -> A
 	if accuser != null:
 		for it in _nomination().case_against(w, accuser, d.id, 6):
 			if it.get("own_sighting", false):
-				var sight_spoken: bool = bool(it.get("own_sighting_disclosed", false)) or disclosed_facts.any(func(f): return f.get("kind", "") == "sighting" and f.get("source", "") == accuser.id and d.id in f.get("subject", []))
-				if sight_spoken:
+				if bool(it.get("own_sighting_disclosed", false)) or _sighting_known_to_defender(d, it, disclosed_facts):
 					out.append(it)
 					seen_eids[it["eid"]] = true
 			elif it["eid"].begins_with("info:"):
@@ -985,21 +996,22 @@ static func _main_evidence_a_lie(w, d, items: Array) -> bool:
 
 ## Whether evil's good self would have caught the sighting or reading `ep` (its id's parts) as a lie about it, by
 ## the tests a good soul uses (Social.caught_lying, Social._proof_lift). A sighting counts only where evil's own
-## account says it was home that night.
+## account says it was home that night, and it's judged by that account, not by where evil really was: judged by the truth, evil never said it was
+## framed over a sighting that was true, so the line leaned good (maintenance report, Dec 28, A4).
 static func _good_self_catches_lie(w, d, ep: PackedStringArray) -> bool:
 	if d.shadow == null or not w.by_id.has(ep[1]):
 		return false
 	var LieGuilt = load("res://sim/lie_guilt.gd")
 	if ep[0] == "sighting":
 		var nd: int = int(ep[3])
-		return _meeting().says_home(w, d, nd) and LieGuilt.guilt(w, d, ep[1], {"kind": "sighting", "night": nd, "block": ep[4] if ep.size() >= 5 else ""}) > 0.0
+		return _meeting().says_home(w, d, nd) and LieGuilt.guilt(w, d, ep[1], {"kind": "sighting", "night": nd, "block": ep[4] if ep.size() >= 5 else ""}, true) > 0.0
 	for e in w.by_id[ep[1]].info_log:
 		if info_eid(ep[1], e) != ":".join(ep):
 			continue
 		if str(e.get("role", "")) in ["nightwatch", "wakeman"]:
 			var seen: Array = Gifts.seen_out(e)
 			var nw: int = int(e.get("day", -1))
-			return d.id in seen and _meeting().says_home(w, d, nw) and LieGuilt.guilt(w, d, ep[1], {"kind": "nightwatch", "role": str(e.role), "night": nw, "block": str(e.data.get("block", "")), "seen": seen}) > 0.0
+			return d.id in seen and _meeting().says_home(w, d, nw) and LieGuilt.guilt(w, d, ep[1], {"kind": "nightwatch", "role": str(e.role), "night": nw, "block": str(e.data.get("block", "")), "seen": seen}, true) > 0.0
 		if not (d.id in Gifts.subjects(e)):
 			return false
 		var rf: Dictionary = LieGuilt.reading_false(w, d.shadow, ep[1], e)
