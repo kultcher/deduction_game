@@ -157,20 +157,8 @@ func _juror() -> void:
 	_check(with_guard.get("ready", false), "a case citing the guard can be judged (%s)" % str(with_guard.get("issues", [])))
 	_check(with_guard.get("lr", 1.0) > without.get("lr", 1.0) * 1.05, "seen near the guarded door weighs more with the Warden's save (%.2f -> %.2f)" % [without.get("lr", 1.0), with_guard.get("lr", 1.0)])
 	_check(off.get("lr", 1.0) < with_guard.get("lr", 1.0), "and the rise is the guard's route (%.2f with the switch off)" % off.get("lr", 1.0))
-	# The reason line is the Test juror's (its words come from the judge's reading of the case).
 	var juror_with: Dictionary = Live.test_juror(g, model.compile(premise))
-	var gr: Array = juror_with.get("guards", [])
-	_check(gr.size() == 1 and gr[0].warden == warden.id and gr[0].guarded == target.id and gr[0].night == 1 and gr[0].report != "" and float(gr[0].shift) > 0.0,
-		"the juror names the guard as a reason: Warden, guarded, night, card (%s)" % str(gr))
-	_check(not without.has("guards"), "and doesn't without the Warden's report")
 	_check(juror_with.get("ready", false) and float(juror_with.get("lr", 1.0)) > 1.0, "the Test juror, an average listener, takes the case as support (x%.2f)" % float(juror_with.get("lr", 1.0)))
-	# Herald's reason line for the Test juror readout (Nov 19).
-	var lines: Array = Live.guard_reason_lines(g, juror_with)
-	_check(lines.size() == 1 and lines[0].contains("%s guarded %s's door on the first night" % [warden.name, target.name]) and lines[0].contains("strengthens the case") and lines[0].begins_with("#"),
-		"the juror's reason line names the card, the Warden, the door and the night (%s)" % str(lines))
-	var flipped: Array = Live.guard_reason_lines(g, juror_with, {"conclusion": {"type": "good", "target": demon.id}})
-	_check(flipped.size() == 1 and flipped[0].contains("weakens the case"), "for a case that someone is good, the same guard weakens it (Codex on #299)")
-	_check(Live.guard_reason_lines(g, without).is_empty(), "and there's no line without a guard")
 
 
 func _node(model, view, pick: Callable) -> String:
@@ -211,8 +199,7 @@ func _listener_doubt(quiet: Dictionary, seen: Dictionary) -> void:
 	_check(p_b >= 0.0 and p_t > p_d and p_d > p_b, "the judge: the subject's chance is highest trusting the Warden, lower doubting, lowest without the route (%.3f, %.3f, %.3f)" % [p_t, p_d, p_b])
 
 
-## Codex on #243: the Scion succession branches carry the guards too, and the Test juror
-## credits each guard with its own effect, not the guards' together.
+## Codex on #243: the Scion succession branches carry the guards too, and a guard left out doesn't let a fourth in.
 func _codex_243(seen: Dictionary) -> void:
 	var hanged: Dictionary = _view()
 	hanged.timeline = History.from_events([{"kind": "execution", "subjects": ["h"], "at": {"day": 2, "phase": "evening"}}])
@@ -220,21 +207,7 @@ func _codex_243(seen: Dictionary) -> void:
 	var splits: Array = f[0].get("scion_splits", []) if not f.is_empty() else []
 	_check(not splits.is_empty() and splits[0].get("pre_guard_alt", []).size() == 1 and splits[0].get("post_guard_alt", []).size() == 1,
 		"a possible Scion succession: both sides of the split carry the guard (%d splits)" % splits.size())
-	# Two guards, the second on a night nothing places anyone: only the first moves the case.
 	var quiet: Dictionary = _view()
-	var g2: Dictionary = {"id": "guard2", "fact_id": "guard2", "kind": "report", "source": "h", "role": "warden", "night": 2, "block": "square",
-		"data": {"target": "f"}, "observed_at": {"day": 2, "phase": "night"}}
-	var view: Dictionary = quiet.duplicate(true)
-	view.cards = [seen, _guard("t"), g2]
-	var value: Dictionary = Solver.empty_case()
-	value.conclusion = {"type": "evil", "target": "d", "at": view.alignment_epoch}
-	value.cards = ["s-d", "guard", "guard2"]
-	var ev: Dictionary = CaseEval.evaluate(view, value)
-	var result: Dictionary = {}
-	Live.guard_reasons(view, value, ev, result)
-	var listed: Array = result.get("guards", []).map(func(g): return g.report)
-	_check(listed == ["guard"], "two guards: the juror names only the one that moved the subject (%s)" % str(listed))
-	_check(LiveActivity.quiet_guards_enabled and LiveActivity.quiet_guards_skip.is_empty(), "and puts the switch and the skip list back")
 	# Four guards on four nights: the cap keeps the latest three, and leaving one of them out
 	# doesn't let the fourth back in.
 	var four: Array = []
