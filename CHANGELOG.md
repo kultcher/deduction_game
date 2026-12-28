@@ -78,8 +78,9 @@ It's experimental: custom scripts, and Dynamic ones that allow experimental Town
 - **Marking a reading as Lying means "and it isn't so"** (Michael). The word alone doesn't count against the very person the case accuses. Quill and Lantern.
 - **The Archivist** (Michael). A broken one names someone evil one time in three, unless the Storyteller leans evil, so nobody can be sure both people are good. A bluffing one says "the
   Revenant" about one time in ten when another Minion is in play, so that naming it doesn't prove an Archivist honest. Quill and Beadle.
-- **Owning up to a night out** uses the middle strength (Michael).
-- **The Storyteller chooses who stands beside the burdened person in a Rumormonger's reading** (Michael). They're evil between a third and two fifths of the time, about as now. Beadle.
+- **Owning up to a night out unasked** (Michael, who chose the middle of the strengths offered). Someone who said "I was home", then claims a gift that walks with a report for that
+  night, will be suspected less for the lie. Evil's bluff gets it too. By the numbers from playtest 70821, 3 of 6 would still have voted to hang Agnes, against 4 at the weakest
+  strength and 2 at the strongest. Beadle and Lantern.
 
 ## Dec 26, 2026
 
