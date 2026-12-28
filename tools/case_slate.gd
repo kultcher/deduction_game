@@ -628,7 +628,7 @@ func _one(sd: int, name: String, before_only: bool = false) -> Dictionary:
 			if nw == null:
 				return {}
 			var wit = min_ev if innocent else goods.filter(func(n): return n != nw)[0]
-			cited.append(_add(g, {"kind": "info", "source": nw.id, "role": "nightwatch", "day": 1, "phase": C.NIGHT, "data": {"block": s.home_block, "seen": []}, "text": "%s watched %s: nobody passed" % [nw.name, s.home_block]}))
+			cited.append(_add(g, {"kind": "info", "source": nw.id, "role": "nightwatch", "day": 1, "phase": C.NIGHT, "data": {"block": s.home_block, "who": s.id, "out": false}, "text": "%s watched %s: didn't see %s out" % [nw.name, s.home_block, s.name]}))
 			cited.append(_add(g, _sight(wit, s, s.home_block, 1)))
 			sources += [nw, wit]
 		"seer_twice":
