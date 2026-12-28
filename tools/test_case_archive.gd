@@ -12,6 +12,8 @@ const LOGS := "user://test_case_archive_logs"
 const RevealOverlay = preload("res://ui/reveal/reveal_overlay.gd")
 const DailyGuess = preload("res://ui/daily_guess.gd")
 const C = preload("res://sim/content.gd")
+const FixtureSeeds = preload("res://tools/fixture_seeds.gd")
+const ScriptDef = preload("res://sim/script_def.gd")
 const DIR := "user://test_case_archive"
 const NOTES := "Edda was \"home\".\nSo was I."
 
@@ -125,6 +127,7 @@ func _run() -> void:
 	await _check_reveal(g, verdict, id)
 	await _check_star(id)
 	_check_files(id)
+	_check_turned()
 	await _check_screen()
 	_clear()
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(DIR))
@@ -196,6 +199,57 @@ func _check_log(g, own: Dictionary) -> void:
 		for f in DirAccess.get_files_at(folder):
 			DirAccess.remove_absolute(ProjectSettings.globalize_path(folder + "/" + f))
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(folder))
+
+## A good soul who lived through a vote and was later turned (Steward, Dec 28, A3): the saved entry counts the vote by the side they
+## were on, the log's by the side they ended on. It's still one game. Injected: the turn itself, by the curse's own function, on a
+## town with a Revenant dealt; a whole game that happened to curse the right soul would be a search for the outcome.
+func _check_turned() -> void:
+	var found: Dictionary = FixtureSeeds.search_deal(func(d): return {"ok": true} if d.w.npcs.any(func(n): return n.role == "revenant") else {}, 7, FixtureSeeds.SEEDS_FROM, FixtureSeeds.SEEDS_COUNT, ScriptDef.starter_script)
+	check(not found.is_empty(), "a town with a Revenant (setup only)")
+	if found.is_empty():
+		return
+	var g = Game.new()
+	g.log_dir = LOGS
+	g.detailed_logging = false
+	g.new_case(int(found.seed), 7, ScriptDef.starter_script())
+	g.command("talk " + g.w.npcs[0].name)
+	var v = null
+	for i in 900:
+		if g.state == "over":
+			break
+		if g.state == "day" and v == null:
+			var voted: Array = g.influence.events.filter(func(e): return e.kind == "ballot" and not e.data.evil and g.w.by_id[e.data.nominee].alive)
+			if not voted.is_empty():
+				v = g.w.by_id[voted[0].data.nominee]
+				g.w.turn_evil(v, "voted to hang the Revenant")
+				g.w._finish("evil", "Time ran out: the Demon survived %d days." % g.w.day)
+		if g.state == "meeting" and not ("player" in g.w.meeting.nominators):
+			g.command("nominate %s raw" % g.w.living_good()[0].name)
+			continue
+		g.command("vote no" if g.state == "nomination" and g.w.meeting.pending.get("proceeded", false) else _step(g))
+	check(v != null and v.is_evil() and g.state == "over", "someone good lived through a vote, then turned (setup only)")
+	if v == null or g.state != "over":
+		return
+	var id: String = Archive.new_id("turned", 1798000000)
+	Archive.save(id, 1798000000, Snapshot.build(g, DailyGuess.verdict(g), "custom"), DIR)
+	var own: Dictionary = Archive.list(DIR).cases[0]
+	var file: String = str(g.log_paths[0]).get_file()
+	var read: Dictionary = LogImport.read(LOGS + "/" + file, DIR + "_none")
+	check(not read.is_empty() and Snapshot.plain(read.votes) != own.votes, "its log counts that vote by the side they ended on (%s, saved as %s)" % [read.get("votes"), own.votes])
+	check(not LogImport.take(file, [own], DIR, LOGS, DIR + "_none") and Archive.list(DIR).cases.size() == 1, "and the game still isn't listed twice")
+	# Players may already have the double: it's put there as the older build did.
+	Archive.save("log-double", 1798000001, {"facts": read, "reveal": {}}, DIR)
+	var both: Array = Archive.list(DIR).cases
+	check(both.size() == 2 and LogImport.without_doubles(both).map(func(c): return c.id) == [id], "a double already there isn't shown or counted")
+	check(FileAccess.file_exists(DIR + "/log-double" + Archive.ENDING), "but its file is left alone")
+	Archive.set_favorite("log-double", true, DIR)
+	check(LogImport.without_doubles(Archive.list(DIR).cases).size() == 2, "and one the player starred still shows")
+	var alone: Array = Archive.list(DIR).cases.filter(func(c): return c.id == "log-double")
+	check(LogImport.without_doubles(alone).size() == 1, "as does a log's entry with no other")
+	_clear()
+	for f in DirAccess.get_files_at(LOGS):
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(LOGS + "/" + f))
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(LOGS))
 
 func _check_reveal(g, verdict: Dictionary, id: String) -> void:
 	var host := Control.new()
