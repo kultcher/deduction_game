@@ -135,7 +135,7 @@ static func _gossip_items(w, n) -> Array:
 			out.append(["secret", owner])
 	for i in range(n.hearsay.size() - 1, -1, -1):
 		var h: Dictionary = n.hearsay[i]
-		if n.told_to.has("player|hs:%d" % i) or h.get("public", false) or Gifts.withdrawn(h.get("entry", {})) or h.get("about", "") == n.id:
+		if n.told_to.has("player|hs:%d" % i) or h.get("public", false) or Gifts.withdrawn(h.get("entry", {})) or not Gifts.may_pass_on(w, h.get("entry")) or h.get("about", "") == n.id:
 			continue
 		# Under the spell, nothing against the beloved, to the Demonologist either (Codex on #654).
 		if n.secret_mod == "unrequited" and h["kind"] in ["reading", "sighting"]:
@@ -298,6 +298,11 @@ static func answer_about_role(w, n, role: String) -> Dictionary:
 		var p = Tuning.Social.ROLE_OWN_UP_BASE + Tuning.Social.ROLE_OWN_UP_TRUST_SCALE * n.trust
 		var out = w.decision_roll(n, "own_up_to_gift", p, {"trust": n.trust})
 		w.dlog.think(n.id, "about_role", "Asked who holds their own gift (%s): owns up? -> %s (p=%.2f)." % [role, "yes" if out else "no", p])
+		# Caught out at night, it doesn't own up to a gift that stays home: that would be a refusal nobody else gives here, or
+		# another gift's name. It answers as someone who won't say, or as someone else once it has taken another (Bailiff on #1540).
+		if out and n.is_evil() and not load("res://sim/caught_out.gd").asked_gift(w, n).is_empty():
+			out = false
+			mine = w.evil_plan["bluffs"][n.id]
 		if out and (lie == "" or Mind._target_tier(w, n) >= 3):   # lying to the town, it owns up only to someone it would trust with the truth
 			n.pressed_today -= 1  # answer_gift counts the question again
 			return Mind.answer_gift(w, n, maxi(2, Mind._target_tier(w, n)))
@@ -352,7 +357,9 @@ static func answer_is_role(w, n, role: String) -> Dictionary:
 			"" if first else " (no bonus: you guessed wrong before)"])
 		# Willing, it owns up. Short of that, the same deflection as a wrong guess, not a hint
 		# that tells a right guess from a wrong one (playtest 52102, Michael, Nov 27).
-		if tier >= 3:
+		# Nor does someone caught out at night whose gift stays home: refusing in other words would tell the player the guess was right,
+		# as nobody good who'd been guessed right would (Bailiff on #1540).
+		if tier >= 3 and (not n.is_evil() or load("res://sim/caught_out.gd").asked_gift(w, n).is_empty()):
 			n.pressed_today -= 1  # answer_gift counts the question again
 			return Mind.answer_gift(w, n, mini(tier, 4))
 	else:
@@ -430,7 +437,7 @@ static func heard_about_role(w, n, role: String) -> Dictionary:
 			elif str(it.get("kind", "")) == "heard_claim":
 				evil_claims.append([str(it["about"]), str(it.get("role", ""))])
 	for h in heard_list:
-		if str(h.get("kind", "")) != "reading" or not (h.get("entry") is Dictionary) or h.get("public", false) or Gifts.withdrawn(h["entry"]):
+		if str(h.get("kind", "")) != "reading" or not (h.get("entry") is Dictionary) or h.get("public", false) or Gifts.withdrawn(h["entry"]) or not Gifts.may_pass_on(w, h["entry"]):
 			continue
 		var e: Dictionary = h["entry"]
 		var src = w.by_id.get(str(h.get("from", "")))

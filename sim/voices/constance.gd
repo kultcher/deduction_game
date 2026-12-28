@@ -57,6 +57,7 @@ const LINES = {
 	"vote_yes_close": "Aye, though I confess it was a near thing.",   # Michael, Dec 18
 	"call_on_share": "Since you ask, there is a matter I have not yet put before the town:",
 	"call_on_nothing": "I have said all I intend to say.",
+	"call_on_nothing_unclaimed": "I have nothing I wish to share with the town.",
 	"withheld_defer_friend": "There is more, but it concerns someone close to me, and I will be certain before I speak.",
 	"withheld_defer_burden": "It is not mine alone to tell.",
 	"withheld_defer_distrust": "I will disclose it at a time of my choosing, {asker}, not at your request.",
@@ -189,6 +190,15 @@ const LINES = {
 	"gainsayer_minion": "There is no {minion} among us. It would be improper to go on suspecting anyone of it.",
 	"gainsayer_burden": "No one here is {burden}. I learned it on the first night, and I stand by it.",
 	"gainsayer_person": "{person} was not the Demon on the first night. That is no judgment of their conduct, only a fact.",
+	# The Coroner (Michael, Dec 25; docs/design/coroner_lines.md).
+	"coroner_chose": "I tell you this in confidence: I have chosen {target}. Should they die, I shall learn their side, and every gift that was turned upon them.",
+	"coroner_wont_say": "I have made my choice, and I must decline to name them. Were the Demon to hear of it, it would simply choose another, and my duty would go undone.",
+	"coroner_good": "I have done my duty by {target}. They were good.",
+	"coroner_evil": "I have done my duty by {target}. They were evil.",
+	"coroner_list": "These gifts were turned upon them in life: {roles}.",
+	"coroner_none": "No gift was ever turned upon them in life.",
+	"coroner_off_list": "{claimant} has said that they read {target}. I found no {role} among the gifts turned upon them. I should like to hear an explanation.",
+	"coroner_vouch": "I can attest to this. {coroner} told me in confidence, on {day}, that they had chosen {target}.",
 	"gainsayer_callout": "{claimant} claims to be {burden}. No one here is. One of us owes this town an explanation.",
 	"gainsayer_callout_objection": "I am {burden}, and I will not be told otherwise. Your gift is mistaken, or you are being dishonest.",
 	"gainsayer_callout_answer": "I have reported faithfully what I learned. If it is wrong, the fault is in my gift, and not in my word.",
@@ -227,6 +237,8 @@ const LINES = {
 	"present_reject_would_hang": "Your case adds little. My vote to hang {target} was decided on other grounds.",   # Michael, Dec 22
 	"present_unmoved": "Those reports do not suffice to alter my judgment of {target}.",
 	"present_already": "I had already arrived at that assessment of {target} on my own.",
+	"present_nothing_new": "Your reasoning is sound, but I had already taken each of those points into account.",   # Michael, Dec 27
+	"present_nothing_new_no_hang": "Your reasoning is sound, but I had weighed it already, and I still cannot in good conscience hang {target} upon it.",   # Michael, Dec 27
 	"present_alt_accept": "It remains plausible that {demon} is the Demon and {accomplice} evil as well; nonetheless, on balance, your case alters my view of {target}.",
 	"present_alt_partial": "You shift my view of {target} slightly, though my stronger suspicion remains that {demon} is the Demon and {accomplice} is likewise evil.",
 	"present_alt_reject": "My chief suspicion remains that {demon} is the Demon, with {accomplice} likely evil as well; your case does not displace that.",
@@ -423,6 +435,7 @@ const LINES = {
 	"back_sighting_against": "I accept {witness}'s word that {target} was abroad on {night}.",
 	"back_contradiction_against": "{target}'s account does not hold, for reasons we have already heard.",
 	"back_reading_for": "I credit {reader}'s reading, and it favors {target}.",
+	"back_pair_for": "I credit {reader}'s reading, and it may favor {target}.",
 	"back_home_for": "I accept {witness}'s word that {target} stayed in on {night}.",
 	"confront_deny": ["That is not so, whatever {reader} says of {night}."],
 	"confront_deny_plain": ["That reading is mistaken. I am not evil."],   # Michael, Dec 12

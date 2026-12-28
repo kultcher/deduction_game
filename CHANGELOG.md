@@ -8,6 +8,81 @@ decisions that haven't reached main.
 Dates are Michael's (US Eastern). The log starts on Dec 6, 2026. For earlier work, see
 `BACKLOG_COMPLETED.md` and `docs/handoff/`.
 
+## Dec 27, 2026
+
+### The Coroner replaces the Executor (Beadle, Quill, Lantern, Herald)
+It's experimental: custom scripts, and Dynamic ones that allow experimental Townsfolk. #1517
+- **Once a case, just before a meeting, it secretly chooses someone** (Michael). The morning after they die, it learns their side and every role whose working ability chose them, and
+  tells the town.
+- **A friend can back it up.** It may tell one person it trusts whom it chose, you included.
+- **A broken list is wrong three times in four,** usually by one role. About half of those have the side wrong too.
+- **Evil can bluff it,** saying the dead were whom it chose. The list can leave out an honest reader, back a teammate, or call a good person who was hanged evil.
+- **The Demon wants it dead until the town has heard its list,** and not after.
+
+### Evil's behaviour (Beadle)
+- **Evil settles its vote before it says how it will vote** (Michael). It used to say "voting to hang anyway" and then vote no: in 55 bot games it went against its word in 8 of 11 such
+  votes. Now it says nothing about its vote unless it means it. #1536
+- **Evil caught out at night thinks about whether its planned bluff still fits,** if it hasn't yet claimed a gift before the town. A sharp one switches to a gift that walks. A dull one can still
+  claim one that stays home, and be caught by it. #1540
+- **Before evil blames a Changeling or the Confessor, or claims a Burden, it weighs whether the town has been told that can't be true.** A sharp liar avoids it, and a dull one still
+  blunders in. #1564
+- **A made-up message from the dead is now something they could have learned.** One of 19 was impossible before, in 40 seven-person games. A broken Medium's false messages are possible
+  ones too. #1550
+- **A Demon bluffing the Lamplighter counts the killer** an honest one would have met. Leaving itself out hinted that no Demon had walked. Golden re-baselined, with no vote or
+  death changed. #1561
+- **A bluffing Archivist usually names a Minion that isn't in play,** about two times in three (Michael), so its lie doesn't tell the town which Minion to look for. It doesn't say "the Revenant" unless
+  that's the only Minion in play. A sharp one can switch to another Minion once a Gainsayer has ruled its first one out. Golden re-baselined, with no vote or death changed. #1567
+- **Evil bluffing the Monitor allows for a known Lamplighter's rounds.** #1556
+- **Nobody says "I saw nobody" straight after refusing to say where they were.** Only good people who had been out used to leave it off, which was a small tell. #1536
+
+### Good people's gifts (Quill)
+- **An Unrequited's first reading never marks the person they love as evil** (Michael). An Archivist's pair leaves them out, and so does a Seer's first look. It had happened to 7 of
+  189 Unrequited people. #1559
+
+### Belief (Lantern, Argon)
+- **What a Gainsayer or a Registrar rules out now counts against whoever says otherwise** (Michael). That covers blaming a Changeling, claiming a Burden, finding a Minion, and claiming a gift a
+  Registrar denied. Either side may be the liar, so both are suspected a little more. #1553, #1565
+- **An Archivist or Chronicler who truly found the Scion isn't taken for a liar once it becomes the Demon.** Golden re-baselined: a few private suspicions, and nothing said or done. #1558
+- **Judging a town where someone met their own face is faster.** Playtest 54667 replays about a quarter faster. #1549
+
+### The Workshop and the board (Quill, Herald)
+- **The grade's tooltip names the cards that pull hardest for the case and against it** (Michael). Several older lines are gone from it. #1547, #1562
+- **Editing a case the town has heard shows the right grade.** It could be badly wrong before: 11 of 16 edits tried on two real cases. #1560
+- **A reading strung to its challenge is always filed as challenged.** It could look like a lie on the board and be filed as support (playtest 54667). #1538
+- **You can link a Gainsayer's reading against what it rules out** (Michael), such as "that was a Changeling". #1552
+- **The tabs for what the town assumes** no longer run past the bottom of a card. #1555
+
+### Talk and meetings (Herald)
+- **"Let the town speak" greys out when nobody else will rise,** until something new is said (Michael). #1555
+- **Someone a case doesn't move no longer says it moved them** (Michael). They say they'd already taken it into account. Evil that says it wouldn't hang someone then keeps to that. #1542
+- **Asking about the same person again is free once,** if it turns up nothing new (Michael). #1548
+- **Someone with no more to tell who has never claimed a gift** now says there's nothing they're willing to share, good or evil. #1548
+- **The tavern puts fresh rumours before a hint about a gift already claimed in public.** #1548
+- **Backing a Clerk's or Rumormonger's reading** now says it "may speak for" someone, since it proves only one of two people good (Michael). Golden re-baselined, wording only. #1537
+- **Someone who blames a Changeling** answers every sighting of them that night at once, instead of giving the same excuse twice. Beadle. #1556
+
+### Tests and tools
+- **The full test run fits its time limit again,** split by up-to-date suite times. #1545
+- **Balance sweeps can force a Minion, or keep one Demon type alone on the script.** #1546
+
+### Balance
+- **Evil's tailored bluffs (Dec 26) do help evil.** In 850 ten-person deals with nobody playing, good's wins fall from 44% to 37%. Nearly all of that is in towns with a Night Watch
+  (56% to 43%). The earlier, smaller checks had shown no difference. #1568
+
+### Groundwork, not in play yet
+- **"Why you lost"** (Michael): the game can work out what your own board pointed to when the town falls, and which cards told the most. Herald puts it on the score sheet and in Past
+  Cases next. Quill. #1533
+- **Saying whom a Lamplighter counted by role,** not by face (Michael). The picker comes next. Quill. #1554
+
+### Decided, not yet built
+- **Marking a reading as Lying means "and it isn't so"** (Michael). The word alone doesn't count against the very person the case accuses. Quill and Lantern.
+- **The Archivist** (Michael). A broken one names someone evil one time in three, unless the Storyteller leans evil, so nobody can be sure both people are good. A bluffing one says "the
+  Revenant" about one time in ten when another Minion is in play, so that naming it doesn't prove an Archivist honest. Quill and Beadle.
+- **Owning up to a night out unasked** (Michael, who chose the middle of the strengths offered). Someone who said "I was home", then claims a gift that walks with a report for that
+  night, will be suspected less for the lie. Evil's bluff gets it too. By the numbers from playtest 70821, 3 of 6 would still have voted to hang Agnes, against 4 at the weakest
+  strength and 2 at the strongest. Beadle and Lantern.
+- **The Storyteller chooses who stands beside the burdened person in a Rumormonger's reading** (Michael). They're evil between a third and two fifths of the time, about as now. Beadle.
+
 ## Dec 26, 2026
 
 ### Starting a case (Herald, Limner, Quill)
@@ -19,6 +94,12 @@ Dates are Michael's (US Eastern). The log starts on Dec 6, 2026. For earlier wor
 - **Dynamic can allow experimental roles** (Michael), with a box each for Townsfolk, Minions and Demons. A tick lets them be drawn, but doesn't promise one. #1506, #1513
 - **The Confessor and the Augur now count as experimental** (Michael). Without the Townsfolk box, the Seer is on every Dynamic script, as the only gift left that points at the
   Demon. An old case number can build a different Dynamic script. #1506
+
+### A new player's first games (Herald)
+- **The tutorial has Michael's rewritten text,** three new beats, and three optional hints on day 3. Its window stays on screen, stands out more and keeps clear of what it
+  points at. #1515
+- **A new player is offered the tutorial before their first case,** then told four things once each, when they first matter: Minions, traces, Burdens and the daily guess (Michael). #1521
+- **The manual has a "How to Build a Case" page:** four short steps, and five worked examples from Michael's own playtests. #1524, #1532
 
 ### New names (Michael; Herald)
 - **Five townsfolk and the town are renamed:** Isolde is Isobel, Dorian is Desmond, Merrin is Merritt, Fenwick is Finnegan, Hollis is Howell, and Hollowmere is Vesper's Cross. The
@@ -32,7 +113,7 @@ Dates are Michael's (US Eastern). The log starts on Dec 6, 2026. For earlier wor
 - **A wrong answer costs something even when other cases have earned the full bonus** (Michael), but never more than its own case had won with that listener. A pick counts once, however many cases tell it, and
   showing a case in private first doesn't dodge the cost. #1489, #1493, #1496, #1500
 - **Nothing tells you in play whether you were right.** The cards and the manual say it's a gamble, and the reveal says when it won or lost you a vote (Michael). #1480, #1479
-- **It still works when a rumour names nobody.** One such card on the board used to switch the scoring off. #1511
+- **It still works when a rumour names nobody,** or a Medium says they learned nothing. One such card on the board used to switch the scoring off. #1511, #1529
 - **It's quicker to work out,** about seven times faster on the two boards measured. #1488
 
 ### Evil's behaviour (Beadle)
@@ -44,6 +125,8 @@ Dates are Michael's (US Eastern). The log starts on Dec 6, 2026. For earlier wor
 - **A bluffing Registrar asked to check the person evil is framing says "no"** if they publicly claim a role on its register (Michael). A "yes" backed their claim. #1499
 
 ### Good people's gifts
+- **Someone who has met the Changeling in their own face no longer blames whoever reports that face** out the same night (Michael). In playtest 70821, Edda's trust in Agnes fell from 54% to 8%
+  over a true report. Beadle. #1535
 - **An honest Registrar checks a claim it has heard before anyone it merely suspects,** if the role is on its register (Michael). Claims told in private count. Beadle. #1499
 - **The Wakeman (experimental) no longer clears whoever evil is framing** every time it saw nobody (Michael). It speaks for them only if the town really suspects them and they live
   there, or the murder was there. Otherwise it names someone who lives there, evil included. It had cleared a framed innocent on 19 such nights of 19, and now does on
@@ -53,16 +136,23 @@ Dates are Michael's (US Eastern). The log starts on Dec 6, 2026. For earlier wor
 - **The Maniac (experimental) can now share a script with any Demon** (Michael), the Hexer and two Demons at once included. Beliefs hardly move: no group shifted by more than about
   two points. #1483, #1492
 - **On a script with two Demons, someone waking silenced settles that it's the Breathstealer.** People used to go on half expecting the other. #1492
-- **Judging a town with a Maniac is faster,** by 5% to 11% in the three towns measured. #1498
+- **Judging a town with a Maniac is faster,** by 5% to 11% in the three towns measured, and a little more since. #1498, #1504
 - **"Their claimed duty doesn't fit who was seen there"** is now given only the weight it really had. It changes the reasons people give, not what they believe, and it's
   rare. #1491
 
 ### What the player sees (Limner, Artisan, Herald)
 - **The town darkens with each death** (Michael). Trees go bare, the grass dulls, flowers wilt, crows gather at the gallows, and the dead have black ribbon on their doors. #1487
+- **The board's Process section is merged into Statements** (Michael), with a Meeting column. Each nomination is one card that folds open, and a possible omen is hard to miss. #1530
+- **A case can be put right up to the vote** (Michael). After Proceed, the button had stopped offering it. #1528
+- **The voter panel hides during opening testimony,** and the reminder of what a hint could mean sits right under the hint. #1523
 - **The case board is cork and dyed string** (Michael). String sags between tacks and swings behind the cursor. Right-click a string to cut it, with a snip. #1505, #1509
 - **The title screen has Michael's new round logo.** #1514
 - **There's a playtest version without the AI art or generated music** (Michael), for players who object to it. The normal game is unchanged. It hasn't been opened on
   Windows yet. #1494
+
+### Groundwork, not in play yet
+- **Good people's safety lies** (Michael), behind the hidden switch. Someone good whose gift the Demon would want, pressed before the town, may claim to be the Martyr, Sexton or Veteran instead. They take it back when
+  the truth matters more, and tell the truth in private to a Demonologist they trust. With the switch on and nobody playing, someone good lied in 21 of 100 games. Beadle. #1512
 
 ### Tests
 - **The test that a case still lands on later days** no longer expects it to move someone who had already put the same cards together. #1497

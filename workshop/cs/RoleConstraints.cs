@@ -24,11 +24,11 @@ internal static class RoleConstraintsKernel
     public const int RoleNightwatch = 8;
     public const int RoleDemon = 9;
     public const int RoleScion = 10;
-    public const int RoleExecutor = 11;
+    public const int RoleCoroner = 11;
     public const int RoleRegistrar = 12;
 
-    // Packed card stride (25 int32 slots per live card):
-    public const int CardStride = 25;
+    // Packed card stride (26 int32 slots per live card):
+    public const int CardStride = 26;
     /// Slot 24: who passed on a reading heard only second-hand (low 16 bits), and which of them said it
     /// under a Revenant's curse (high 16). 0 for a reading heard from its reader (Michael, Dec 23).
     public const int SlotPassers = 24;
@@ -55,6 +55,8 @@ internal static class RoleConstraintsKernel
     public const int KindTotem = 4;
     public const int KindEventMartyr = 5;
     public const int KindTownHall = 6;
+    /// <summary>"I saw my own face": its teller, if good, met the Changeling (slot 5 holds that role).</summary>
+    public const int KindOwnFace = 7;
 
     // Card flag bits (slot 1):
     public const int FlagQuoted = 1 << 0;
@@ -70,9 +72,9 @@ internal static class RoleConstraintsKernel
     public const int FlagSeerYes = 1 << 10;
     // 1 << 11 was FlagSecretSleepwalker (retired, burdens rework).
     public const int FlagSextonEnvOk = 1 << 12;
-    public const int FlagExecutorDeadOk = 1 << 13;
-    public const int FlagExecutorRoleRead = 1 << 14;
-    public const int FlagExecutorAssigned = 1 << 15;
+    public const int FlagCoronerDeadOk = 1 << 13;
+    public const int FlagCoronerRead = 1 << 14;
+    public const int FlagCoronerAssigned = 1 << 15;
     /// The card's content alone (ReadingChallenges' graded test): the source's alignment,
     /// the source's claimed role and any relayer are not checked.
     public const int FlagContentOnly = 1 << 16;
@@ -89,6 +91,11 @@ internal static class RoleConstraintsKernel
     /// <summary>A Gainsayer's reading that a Minion (slot 18) isn't in play: from a good teller whose gift was sound, no
     /// reading that finds that Minion can be true beside it.</summary>
     public const int FlagExcludesRole = 1 << 20;
+    /// <summary>A Coroner's list told whole (docs/roles/coroner.md): a gift that isn't on it never worked on the dead person,
+    /// so a good, sound reader can't have read them.</summary>
+    public const int FlagCoronerWhole = 1 << 21;
+    /// Slot 25: whom this reading's gift chose while they lived (CoronerList.chose), packed only when a whole list was told.
+    public const int SlotChose = 25;
 
     // ROLE_IN_GROUP target pool codes (slot 17):
     // A KindSecretClaim card's burden (slot 19; role_constraints.gd): the world modifier code
@@ -237,7 +244,7 @@ internal static class RoleConstraintsKernel
     /// Preserves exact ascending r_bit summation order and final division.
     /// </summary>
     /// The judge's chance a Marked person registers to a gift that checks them: as the Demon to the
-    /// Seer and the Augur, as evil to the Gravedigger and Executor (Tuning.Setup.MARKED_CHECK_CHANCE;
+    /// Seer and the Augur, as evil to the Gravedigger and Coroner (Tuning.Setup.MARKED_CHECK_CHANCE;
     /// Michael, Dec 6). Injected from sim/tuning.gd via SolverBridge.ConfigureTuning() when the
     /// bridge loads.
     private static double _markedCheckChance = double.NaN;
@@ -952,7 +959,7 @@ internal static class RoleConstraintsKernel
         int nonCurseExecMask = headerInts.Length > 16 ? headerInts[16] : 0;
         double nonCurseRevWeight = headerInts.Length > 17 ? (headerInts[17] / 1000.0) : 1.0;
         // A Marked soul's chance of registering evil to the Archivist (Tuning.Setup.MARKED_CHECK_CHANCE;
-        // the Gravedigger and Executor read MarkedCheckChance directly), and the Archivist's chance
+        // the Gravedigger and Coroner read MarkedCheckChance directly), and the Archivist's chance
         // of then naming a real Minion's role (sim/roles/archivist.gd).
         double markedEvil = headerInts.Length > 18 ? (headerInts[18] / 1000.0) : 0.5;
         double archMarkedRealRole = headerInts.Length > 19 ? (headerInts[19] / 1000.0) : 0.75;
@@ -982,6 +989,16 @@ internal static class RoleConstraintsKernel
             int tick = cardInts[off + 12];
             return teller >= 0 && ((world.Evil & (1 << teller)) != 0
                 || (!viewIsEmpty && turned == teller && hasCurse && tick >= curseFrom && tick < curseUntil));
+        }
+
+        // Its teller is the Delusional one, or read under a fallen omen: the reading says nothing.
+        bool Broken(int off)
+        {
+            int flags = cardInts[off + 1];
+            int teller = cardInts[off + 2];
+            return bluffs && (flags & FlagContentOnly) == 0
+                && ((world.EffectiveModifier == WorldEntry.ModDelusional && teller >= 0 && (world.Holders & (1 << teller)) != 0)
+                    || ((flags & FlagOmenWindow) != 0 && world.EffectiveModifier == WorldEntry.ModIllOmened && (world.Holders & headerInts[14]) != 0));
         }
 
         // 2. Medium relay source health, alive_at_night, and duplicate visit checks (lines 144-153)
@@ -1084,6 +1101,25 @@ internal static class RoleConstraintsKernel
         // 4. Veteran approach check (lines 177-186)
         int demon = world.DemonOrMinusOne;
         int ruledOut = -1;   // the Minion a sound Gainsayer says isn't in play (FlagExcludesRole)
+        int metFace = -1;    // the Changeling, where a good soul says they met it wearing their own face
+        // The whole lists told by Coroners who are good and sound here: whom each is about, and the roles on it.
+        bool anyList = headerInts.Length > 21 && headerInts[21] != 0;
+        Span<int> lists = stackalloc int[12];
+        int listCount = 0;
+        for (int c = 0; anyList && c < baseCardCount && listCount < 4; c++)
+        {
+            int off = c * CardStride;
+            int flags = cardInts[off + 1];
+            if (cardInts[off] != KindReport || (flags & (FlagCoronerWhole | FlagQuoted)) != FlagCoronerWhole || cardInts[off + 16] < 0
+                || MadeUp(off) || Lied(off) || Broken(off))
+            {
+                continue;
+            }
+            lists[listCount * 3] = 1 << cardInts[off + 16];
+            lists[listCount * 3 + 1] = cardInts[off + 20];
+            lists[listCount * 3 + 2] = cardInts[off + 21];
+            listCount++;
+        }
         // The Minion kinds on a script with a Maniac (0: none), who may have been the attacker instead (HunterFrom).
         int maniacKinds = headerInts.Length > 20 ? headerInts[20] : 0;
         double approachWeight = 1.0;
@@ -1094,14 +1130,15 @@ internal static class RoleConstraintsKernel
             int flags = cardInts[off + 1];
             if (kind == KindReport && (flags & (FlagExcludesRole | FlagQuoted)) == FlagExcludesRole && !MadeUp(off) && !Lied(off))
             {
-                int teller = cardInts[off + 2];
-                bool broken = bluffs && (flags & FlagContentOnly) == 0
-                    && ((world.EffectiveModifier == WorldEntry.ModDelusional && teller >= 0 && (world.Holders & (1 << teller)) != 0)
-                        || ((flags & FlagOmenWindow) != 0 && world.EffectiveModifier == WorldEntry.ModIllOmened && (world.Holders & headerInts[14]) != 0));
-                if (!broken)
+                if (!Broken(off))
                 {
                     ruledOut = cardInts[off + 18];
                 }
+                continue;
+            }
+            if (kind == KindOwnFace && (flags & FlagQuoted) == 0 && !MadeUp(off) && !Lied(off))
+            {
+                metFace = cardInts[off + 5];
                 continue;
             }
             if (kind != KindReport || (flags & FlagQuoted) != 0 || cardInts[off + 5] != RoleVeteran || MadeUp(off) || Lied(off))
@@ -1125,6 +1162,13 @@ internal static class RoleConstraintsKernel
             {
                 return 0.0;
             }
+        }
+
+        // A sound Gainsayer who says no Changeling was dealt and a good soul who met one can't both be right: whoever blames
+        // a Changeling for a sighting of them is lying, or the Gainsayer is (Michael, Dec 27; playtest 76676).
+        if (ruledOut >= 0 && metFace == ruledOut)
+        {
+            return 0.0;
         }
 
         // 5. Activity routing gate (lines 187-200)
@@ -1183,7 +1227,11 @@ internal static class RoleConstraintsKernel
         int veteranNight = -1;
         int martyrTargetToken = 0;
         bool martyrMarkedWeighed = false;
-        int executorTargetToken = 0;
+        int coronerTargetToken = 0;
+        int coronerChosenDay = 0;
+        // The good gifts a sound Coroner's list has, and those claimed by someone evil or good here (bits by role id).
+        bool anyListed = headerInts.Length > 22 && headerInts[22] != 1000;
+        long listed = 0, evilClaims = 0, goodClaims = 0;
         bool hasRegistrar = false;
         int regRisen = 0;   // the Demon, where it may be a Scion that rose since the register was read
         Span<int> regRoles = stackalloc int[3];
@@ -1346,12 +1394,21 @@ internal static class RoleConstraintsKernel
             {
                 if (live && (flags & FlagInferred) == 0)
                 {
+                    int bluffed = cardInts[off + 5];
+                    if (anyListed && bluffed >= 0 && bluffed < 60)
+                    {
+                        evilClaims |= 1L << bluffed;
+                    }
                     continue;
                 }
                 return 0.0;
             }
 
             int roleId = cardInts[off + 5];
+            if (anyListed && !contentOnly && roleId >= 0 && roleId < 60)
+            {
+                goodClaims |= 1L << roleId;
+            }
             if (!contentOnly && !AssignRole(assignRoles, assignMasks, ref assignCount, roleId, 1 << source))
             {
                 return 0.0;
@@ -1396,7 +1453,7 @@ internal static class RoleConstraintsKernel
             // (CaseEval: q for a source that can't read healthily) already prices it, so
             // checking it as well charged a Delusional teller's wrong reading twice (Codex,
             // #183). They still hold the gift (the claim above), and the gift's own acts stay
-            // checked: a Martyr's or Executor's one chosen target, a Veteran's one night. The
+            // checked: a Martyr's or Coroner's one chosen target, a Veteran's one night. The
             // listener's own readings too (shared Delusion doubt, Michael, Nov 22): in its worlds
             // as the Delusional holder they say anything, priced by CaseEval at the gift's draw,
             // and those worlds start at Tuning.Workshop.OWN_DELUSION_PRIOR (CaseEval._own_counts),
@@ -1413,9 +1470,20 @@ internal static class RoleConstraintsKernel
             // night-1+ yes/no checks can be wrong, so a broken Registrar's card keeps its slate
             // and skips the check (Michael, Dec 4).
             bool registrarSlateOnly = (deludedReader || omenReader) && roleId == RoleRegistrar;
-            if ((deludedReader || omenReader) && roleId != RoleMartyr && roleId != RoleExecutor && roleId != RoleVeteran && roleId != RoleRegistrar)
+            if ((deludedReader || omenReader) && roleId != RoleMartyr && roleId != RoleCoroner && roleId != RoleVeteran && roleId != RoleRegistrar)
             {
                 continue;
+            }
+
+            // A gift missing from a sound Coroner's list never worked on that person: a good reader who names them had a
+            // broken one, which this town rules out (their doubt covers a poisoned night: CaseEval._doubted_role_fits).
+            for (int l = 0; l < listCount && !contentOnly && !deludedReader && !omenReader; l++)
+            {
+                if ((cardInts[off + SlotChose] & lists[l * 3]) != 0
+                    && roleId < 60 && (lists[l * 3 + 1 + roleId / 30] & (1 << (roleId % 30))) == 0)
+                {
+                    return 0.0;
+                }
             }
 
             // The same face twice on a Night Watch list: some Minion alive that night holds the
@@ -1479,6 +1547,17 @@ internal static class RoleConstraintsKernel
                         break;
                 }
 
+                int among = groupMask & poolMask;
+                if (readRoleId == RoleScion && groupMode == 0 && demon >= 0 && (groupMask & (1 << demon)) != 0
+                    && (cardInts[off + 11] & (1 << (15 + demon))) != 0)
+                {
+                    // The Scion of this pair may be the Demon now, where someone evil has been hanged since, while it lived (slot 11,
+                    // RoleConstraints.risen_since): an honest
+                    // Archivist who found it isn't wrong for its having risen (playtest 84166's Kiran). The one hanged was the Demon
+                    // it took over from, and holds the Scion's place here, as in a Gravedigger's reading of them below.
+                    among |= cardInts[off + 11] & 0x7FFF & minions;
+                }
+
                 if (readRoleId == RoleDemon && groupMode != 0)
                 {
                     int gdTarget = cardInts[off + 16];
@@ -1523,7 +1602,7 @@ internal static class RoleConstraintsKernel
                             }
                         }
                     }
-                    if ((ruledOut >= 0 && readRoleId == ruledOut) || !AssignRole(assignRoles, assignMasks, ref assignCount, readRoleId, groupMask & poolMask))
+                    if ((ruledOut >= 0 && readRoleId == ruledOut) || !AssignRole(assignRoles, assignMasks, ref assignCount, readRoleId, among))
                     {
                         if (markedInPair)
                         {
@@ -1539,7 +1618,7 @@ internal static class RoleConstraintsKernel
                     }
                 }
             }
-            else if (roleId == RoleExecutor)
+            else if (roleId == RoleCoroner)
             {
                 int eTarget = cardInts[off + 16];
                 int eToken = cardInts[off + 17];
@@ -1547,69 +1626,65 @@ internal static class RoleConstraintsKernel
                 {
                     return 0.0;
                 }
-                if (executorTargetToken != 0 && executorTargetToken != eToken)
+                if (coronerTargetToken != 0 && coronerTargetToken != eToken)
                 {
                     return 0.0;
                 }
-                executorTargetToken = eToken;
-                if ((flags & FlagExecutorAssigned) != 0)
+                coronerTargetToken = eToken;
+                int chosenDay = cardInts[off + 18];
+                if (coronerChosenDay > 0 && chosenDay > 0 && chosenDay != coronerChosenDay)
+                {
+                    return 0.0;
+                }
+                coronerChosenDay = Math.Max(coronerChosenDay, chosenDay);
+                if ((flags & FlagCoronerAssigned) != 0)
                 {
                     continue;
                 }
-                if ((flags & FlagExecutorRoleRead) != 0)
+                if ((flags & FlagCoronerRead) == 0 || (flags & FlagCoronerDeadOk) == 0)
                 {
-                    if ((flags & FlagExecutorDeadOk) == 0)
+                    return 0.0;
+                }
+                if (deludedReader || omenReader)
+                {
+                    continue;
+                }
+                if ((flags & FlagMarkedRegisters) != 0)
+                {
+                    // Their side when they died: one the Revenant had turned was evil then.
+                    int deathTick = cardInts[off + 19];
+                    bool wasEvil = (evil & (1 << eTarget)) != 0
+                        || (worldHasConverted && worldConverted == eTarget && hasCurse && deathTick >= curseFrom && deathTick < curseUntil);
+                    if ((flags & FlagReadRoleEvil) == 0)
                     {
-                        return 0.0;
-                    }
-                    if (deludedReader || omenReader)
-                    {
-                        continue;
-                    }
-                    int exRoleId = cardInts[off + 18];
-                    bool exEvilRole = (flags & FlagReadRoleEvil) != 0;
-                    if (!contentOnly && exEvilRole && world.Marked >= 0 && world.Marked == eTarget)
-                    {
-                        markedRoleWeight *= MarkedCheckChance; // as the Gravedigger (Michael, Dec 6)
-                        continue;
-                    }
-                    if (exRoleId == RoleDemon)
-                    {
-                        if (demon == eTarget)
-                        {
-                            if (!AssignRole(assignRoles, assignMasks, ref assignCount, RoleDemon, 1 << eTarget))
-                            {
-                                return 0.0;
-                            }
-                        }
-                        else
-                        {
-                            int scionAliveMask = cardInts[off + 11];
-                            if (scionAliveMask != 0 && demon >= 0 && (scionAliveMask & (1 << demon)) != 0 && (minions & (1 << eTarget)) != 0)
-                            {
-                                if (!AssignRole(assignRoles, assignMasks, ref assignCount, RoleScion, 1 << eTarget))
-                                {
-                                    return 0.0;
-                                }
-                            }
-                            else
-                            {
-                                return 0.0;
-                            }
-                        }
-                    }
-                    else
-                    {
-                        int exPool = exEvilRole ? minions : good;
-                        if (!AssignRole(assignRoles, assignMasks, ref assignCount, exRoleId, (1 << eTarget) & exPool))
+                        if (wasEvil)
                         {
                             return 0.0;
                         }
                     }
+                    else if (!wasEvil)
+                    {
+                        if (contentOnly || world.Marked != eTarget)
+                        {
+                            return 0.0;
+                        }
+                        markedRoleWeight *= MarkedCheckChance; // as the Gravedigger (Michael, Dec 6)
+                    }
                 }
-                else
+                listed |= (uint)(cardInts[off + 20] & ~cardInts[off + 22]) | ((long)(cardInts[off + 21] & ~cardInts[off + 23]) << 30);
+                // Every role on the list worked on them, so it's in play: a Minion's among the Minions, any other among the good.
+                for (int slot = 0; slot < 2; slot++)
                 {
-                    return 0.0;
+                    int minionBits = cardInts[off + 22 + slot];
+                    for (int bits = cardInts[off + 20 + slot]; bits != 0; bits &= bits - 1)
+                    {
+                        int bit = System.Numerics.BitOperations.TrailingZeroCount(bits);
+                        int pool = (minionBits & (1 << bit)) != 0 ? minions : good;
+                        if (!AssignRole(assignRoles, assignMasks, ref assignCount, slot * 30 + bit, pool))
+                        {
+                            return 0.0;
+                        }
+                    }
                 }
             }
             else if (roleId == RoleRegistrar)
@@ -1908,6 +1983,15 @@ internal static class RoleConstraintsKernel
         }
 
         double finalWeight = seerWeight * markedRoleWeight * approachWeight;
+        // A gift really in play, claimed only by evil: its holder has said nothing, and evil seldom dares (Michael, Dec 25;
+        // Tuning.Workshop.LISTED_GIFT_BLUFF_ODDS). Weighed against how likely a claimant is to be good before anything's known, so a
+        // list that bears a claim out speaks for its Coroner too, not against them.
+        for (long left = listed & (evilClaims | goodClaims); left != 0; left &= left - 1)
+        {
+            double dares = headerInts[22] / 1000.0;
+            double goodShare = (System.Numerics.BitOperations.PopCount((uint)good) - 1.0) / Math.Max(1, peopleCount - 1);
+            finalWeight *= ((goodClaims & left & -left) != 0 ? 1.0 : dares) / (goodShare + (1.0 - goodShare) * dares);
+        }
         bool checkNonCurseRev = nonCurseExecMask != 0 && nonCurseRevWeight < 1.0;
         int revAssignIdx = -1;
         if (checkNonCurseRev)

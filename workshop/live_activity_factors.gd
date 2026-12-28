@@ -697,6 +697,13 @@ static func _maniac_bells_and_readings(view: Dictionary, ids: Array, cards: Arra
 	for c in Maniac.readings(cards):
 		var is_role: bool = str(c.role) == "gravedigger"
 		var night: int = int(c.get("night", -1))
+		var by: String = Maniac.killer(c)
+		if by != "":
+			# Only someone killed at night says who was hunting then: a hanging or a Martyr's sacrifice doesn't, whoever had come for them before.
+			var victim: String = str(c.data.target)
+			if not Maniac.killed_at_night(view, victim):
+				continue
+			night = Maniac.came_on(view, victim)
 		var mask: int = 0
 		if is_role:
 			var who: int = ids.find(str(c.data.get("executed", "")))
@@ -705,7 +712,7 @@ static func _maniac_bells_and_readings(view: Dictionary, ids: Array, cards: Arra
 			for i in range(n):
 				if str(view.people[i].get("home", "")) == str(c.data.get("block", "")):
 					mask |= 1 << i
-		reads.append(_maniac_teller(view, ids, curse, c).merged({"is_role": is_role, "night": night, "mask": mask, "can_hunt": Maniac.can_hunt(view, ids, night), "names": is_role and str(c.data.get("role", "")) == "maniac",
+		reads.append(_maniac_teller(view, ids, curse, c).merged({"is_role": is_role, "night": night, "mask": mask, "can_hunt": Maniac.can_hunt(view, ids, night), "names": by == "maniac" or (is_role and str(c.data.get("role", "")) == "maniac"), "killer": by != "",
 			"broken": clampf(maxf(float(c.get("broken_chance", 0.0)), float(c.get("report_error", Tuning.Workshop.NIGHTWATCH_REPORT_ERROR))), 0.0, 1.0)}))
 	return {
 		"bells": bells.map(func(c): return _maniac_teller(view, ids, curse, c).merged({"night": int(c.data.get("night", c.get("night", -1))), "broken": clampf(float(c.get("report_error", 0.0)), 0.0, 1.0)})),
@@ -1047,11 +1054,9 @@ static func _sighting_contests(view: Dictionary, ids: Array, env: Dictionary, ca
 		# unlikely as an honest one, so one liar convicted a true walker and looked better for it (Michael, Dec 24:
 		# "Suspecting both seems ideal").
 		_answered_walks(checked, disproved)
-	# Own-face rules read own_faces/share_told/face_told/says_there (PR #1340); keep one copy
-	# of those rules in GDScript (Lantern on #1338).
-	var has_own_face: bool = float(env.get("face", {}).get("share", 0.0)) > 0.0 and cards.any(func(c): return str(c.get("kind", "")) == "own_face" and not bool(c.get("quoted", false)))
-	var batch_out: Array = _sighting_contests_slow(view, ids, env, cards, checked, curse, profiles, guard_items, by_person, silent, passed_on, cursed_by, private_ids, disproved, has_curse, stride, bridge, skip_balance) if has_own_face \
-		else _sighting_contests_cs_batch(view, ids, env, cards, checked, curse, profiles, guard_items, by_person, silent, passed_on, cursed_by, private_ids, disproved, has_curse, stride, bridge, packed_checked, shared_fm, skip_balance)
+	# Own-face rules (own_faces/share_told/face_told/says_there) are ported to C#
+	# RecomputeFaceFields (Michael, Dec 27); _sighting_contests_slow remains as parity oracle.
+	var batch_out: Array = _sighting_contests_cs_batch(view, ids, env, cards, checked, curse, profiles, guard_items, by_person, silent, passed_on, cursed_by, private_ids, disproved, has_curse, stride, bridge, packed_checked, shared_fm, skip_balance)
 	if cr_key != "":
 		if _contests_result_cache.size() >= 2048:
 			SolverBackend.evict_half(_contests_result_cache)
@@ -1096,8 +1101,8 @@ static func note_passers(into: Dictionary, cursed_by: Dictionary, x: int, passed
 			cursed_by["%d:%d" % [x, t]] = true
 
 
-## GDScript fallback for sighting contests when an unquoted own_face claim is in play
-## with a Changeling on the script (Lantern on #1338). Also used as the parity test oracle.
+## GDScript reference oracle for sighting contests (parity tests only; own_face rules run in
+## C# RecomputeFaceFields since Michael, Dec 27).
 static func _sighting_contests_slow(
 	view: Dictionary,
 	ids: Array,
@@ -2058,7 +2063,7 @@ static func _ensure_factor_handle(factor: Dictionary, norm: int = 0, depth: int 
 		z_ints.append(mz.readings.size())
 		for rd in mz.readings:
 			z_ints.append_array(PackedInt32Array([1 if rd.is_role else 0, int(rd.source), int(rd.relay), int(rd.passers), int(rd.omen), int(rd.night), int(rd.mask), int(rd.can_hunt),
-				(1 if rd.cursed else 0) | (2 if rd.names else 0)]))
+				(1 if rd.cursed else 0) | (2 if rd.names else 0) | (4 if rd.killer else 0)]))
 			z_doubles.append(float(rd.broken))
 		z_ints.append_array(PackedInt32Array(mz.hunted))
 		z_doubles.append(float(mz.misfit))
@@ -2148,6 +2153,16 @@ static func _build_card_face_meta(ids: Array, env: Dictionary, cards: Array, nw_
 			if rc >= 0 and rc < face_idle.size():
 				face_idle[rc] = int(idle_d[r_name])
 	var c_count: int = cards.size()
+	var own_face_nights: Dictionary = {}
+	if face_share > 0.0:
+		for c in cards:
+			if str(c.get("kind", "")) == "own_face" and not bool(c.get("quoted", false)):
+				var o_night: int = int(c.get("night", -1))
+				var o_si: int = int(id_idx.get(str(c.get("source", "")), -1))
+				if o_night >= 0 and o_si >= 0:
+					if not own_face_nights.has(o_si):
+						own_face_nights[o_si] = {}
+					own_face_nights[o_si][o_night] = true
 	var card_raw_err := PackedFloat64Array()
 	var card_meta := PackedInt32Array()
 	card_raw_err.resize(c_count)
@@ -2164,6 +2179,14 @@ static func _build_card_face_meta(ids: Array, env: Dictionary, cards: Array, nw_
 		var meta: int = 0
 		if face_share > 0.0 and ck == "report" and str(c.get("role", "")) == "sexton" and not bool(c.get("quoted", false)):
 			meta |= 1
+		if face_share > 0.0 and ck == "own_face" and not bool(c.get("quoted", false)):
+			meta |= 1
+		if not own_face_nights.is_empty() and si >= 0 and not bool(c.get("quoted", false)) and not c.has("relay_source"):
+			var c_ng: int = int(c.get("night", -1))
+			if own_face_nights.has(si) and own_face_nights[si].has(c_ng):
+				if (ck == "sighting" and bool(c.get("admitted", false))) \
+						or (ck == "report" and str(c.get("role", "")) in ["lamplighter", "sexton", "nightwatch", "wakeman", "medium", "warden", "confessor"]):
+					meta |= 1
 		if innocents_mask != 0:
 			# Removing an unquoted relay can take away its teller's implicit Medium role (Codex on #1338 / #1344).
 			if ri >= 0 and (innocents_mask & (1 << ri)) != 0 and not bool(c.get("quoted", false)):
@@ -2212,10 +2235,8 @@ static func _scion_succession_splits_cs(view: Dictionary, ids: Array, env: Dicti
 	var execs: Dictionary = view.get("timeline", {}).get("executions", {})
 	if execs.is_empty():
 		return out
-	# Own-face rules change every night's face chance and a split can drop the claim itself
-	# (Lantern on #1344): decide from the full card list and use the GDScript path.
-	if float(env.get("face", {}).get("share", 0.0)) > 0.0 and cards.any(func(c): return str(c.get("kind", "")) == "own_face" and not bool(c.get("quoted", false))):
-		return _scion_succession_splits_slow(view, ids, env, cards, guard_items)
+	# Own-face rules run in C# RecomputeFaceFields (Michael, Dec 27);
+	# _scion_succession_splits_slow remains as parity test oracle.
 	var nights: Array = []
 	for c in relevant(cards):
 		if c.get("night", -1) >= 0 and c.night not in nights:
@@ -2406,8 +2427,8 @@ static func _scion_succession_splits_cs(view: Dictionary, ids: Array, env: Dicti
 	return out
 
 
-## GDScript fallback for Scion succession splits when an unquoted own_face claim is in play
-## with a Changeling on the script (Lantern on #1344). Also used as the parity test oracle.
+## GDScript reference oracle for Scion succession splits (parity tests only; own_face rules
+## run in C# RecomputeFaceFields since Michael, Dec 27).
 static func _scion_succession_splits_slow(view: Dictionary, ids: Array, env: Dictionary, cards: Array, guard_items: Array = []) -> Array:
 	var out: Array = []
 	# Same test the judge's role universe uses (Solver._scion_on_script / RoleConstraints):

@@ -57,6 +57,7 @@ const LINES = {
 	"vote_yes_close": "Aye! Though I nearly went the other way!",   # the closeness was the voter's own (Michael, Dec 21; playtest 73956)
 	"call_on_share": "Oh! Since you ask—there's something I haven't said:",
 	"call_on_nothing": "That's all you're getting from me!",
+	"call_on_nothing_unclaimed": "Nope, nothing I'm sharing!",
 	"withheld_defer_friend": "There's more, but it's about a friend, so—let me be sure first, okay?",
 	"withheld_defer_burden": "Can't. It isn't mine alone to tell.",
 	"withheld_defer_distrust": "I'll share it when I want to, {asker}, not because you asked!",
@@ -189,6 +190,15 @@ const LINES = {
 	"gainsayer_minion": "No {minion} here. Cross it off!",
 	"gainsayer_burden": "No one's {burden}. Learned it the first night.",
 	"gainsayer_person": "{person}? Not the Demon. Not on the first night, anyway. Don't know more than that.",
+	# The Coroner (Michael, Dec 25; docs/design/coroner_lines.md).
+	"coroner_chose": "Don't tell a soul! I chose {target}. If they die, I find out every gift that was ever used on them!",
+	"coroner_wont_say": "I've picked someone! I can't say who, though. If the Demon hears, it's all for nothing!",
+	"coroner_good": "{target} was good!",
+	"coroner_evil": "{target} was evil!",
+	"coroner_list": "And I know what was used on them, all of it: {roles}!",
+	"coroner_none": "And nobody ever used a gift on them. Not once!",
+	"coroner_off_list": "{claimant} says they read {target}? Then where's the {role}? There wasn't one on my list!",
+	"coroner_vouch": "It's true! {coroner} told me on {day} that they'd chosen {target}! I've been bursting to say so!",
 	"gainsayer_callout": "{claimant} says they're {burden}? Can't be. No one is. Learned it the first night.",
 	"gainsayer_callout_objection": "Hang on, I'm {burden}! So that's wrong. Your gift's wrong.",
 	"gainsayer_callout_answer": "Know what I learned. No one's {burden}. So one of us is wrong. Which?",
@@ -227,6 +237,8 @@ const LINES = {
 	"present_reject_would_hang": "Eh, I'm not sold on that one. I'm already voting to hang {target}, though!",   # Michael, Dec 22
 	"present_unmoved": "Eh, I see where you're going, it just doesn't really change my mind on {target}.",
 	"present_already": "Oh, I was already right there with you on {target}!",
+	"present_nothing_new": "Yeah, that adds up! I'd already counted all of it, though.",   # Michael, Dec 27
+	"present_nothing_new_no_hang": "Yeah, that adds up! I'd already counted it, though, and I'm still not voting to hang {target}.",   # Michael, Dec 27
 	"present_alt_accept": "Okay, {demon} could still totally be the Demon with {accomplice} evil too, right? Still, looking at all this, it really changes how I see {target}!",
 	"present_alt_partial": "That moves me a little bit on {target}, though honestly I'm still leaning toward {demon} as the Demon and {accomplice} being evil too!",
 	"present_alt_reject": "Hold up: I'm still way more suspicious that {demon} is the Demon, and {accomplice} is probably evil too!",
@@ -424,6 +436,7 @@ const LINES = {
 	"back_sighting_against": "I'm with {witness}! {target} was out on {night}!",
 	"back_contradiction_against": "{target}'s story doesn't add up! Everyone's heard why!",
 	"back_reading_for": "I believe {reader}'s reading! That's good for {target}!",
+	"back_pair_for": "I believe {reader}'s reading! That could be good for {target}!",
 	"back_home_for": "I'm with {witness}! {target} stayed in on {night}!",
 	"confront_deny": ["No! Not true!"],
 	"confront_deny_plain": ["Wrong reading! Not evil!"],   # Michael, Dec 12

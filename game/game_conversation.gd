@@ -328,6 +328,26 @@ static func _talk_options(g, n) -> String:
 	return "(3 questions: %s | ask night | %s | ask are <gift> | ask about <name or gift> | ask case%s | present <card#> [for|against <name>] | offer ward|lookout (free) | bye)" % [gift, seen, why]
 
 
+## Asked about the same person again with nothing new to add: it uses the conversation's one free repeat. Asking again
+## can turn up something more (a haunt, a sighting, a trait), and that costs a question (Michael, Dec 27).
+static func _repeat_opinion(g, n, verb: String, rest: String, r: Dictionary) -> void:
+	var parts: PackedStringArray = rest.split(" ", false)
+	if n.silenced or verb not in ["ask", "a"] or parts.size() < 2 or parts[0].to_lower() not in ["about", "opinion"]:
+		return
+	var topic: String = " ".join(parts.slice(1))
+	var who = g.find_npc(topic, true) if g.find_role(topic) == "" else null
+	if who == null or r.get("lines", []).is_empty():
+		return
+	var said: Array = []
+	for l in r.lines:
+		if l is Dictionary:
+			said.append_array(l.get("points", [str(l.get("statement", l.get("text", "")))]))
+	said.append_array(r.get("facts", []).map(func(f): return str(f.get("text", ""))))
+	said.append_array(r.get("narration", []))
+	if Dialogue.said_before(n.dialogue_memory, who.id, said):
+		r["repeated"] = true
+
+
 ## A repeated refusal only saves a player question slot. Keep the original NPC
 ## fatigue, trust, role-guess counters and disclosure/request RNG exactly intact.
 static func _repeat_refusal(n, response: Dictionary) -> void:
@@ -626,6 +646,7 @@ static func _talk_command(g, verb: String, rest: String, free: bool = false) -> 
 		r["narration"] = ["%s reads it in silence. They can't answer until tomorrow evening." % n.name]
 	# Something they've already heard from you: they say so, and it costs no question.
 	_repeat_refusal(n, r)
+	_repeat_opinion(g, n, verb, rest, r)
 	var repeat: bool = r.get("repeated", false)
 	if repeat and g.free_repeats >= 1:
 		repeat = false  # once is a slip; after that it's wasting their time

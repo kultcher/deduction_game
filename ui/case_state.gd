@@ -10,7 +10,7 @@ signal selection_changed  # selected card or person changed
 const C = preload("res://sim/content.gd")
 const CardModel = preload("res://game/card_model.gd")
 
-var view = "places"       # "places" | "statements" | "process" | "all" (the list only)
+var view = "places"       # "places" | "statements" | "all" (the list only)
 var hide_unselected = false # Row visibility only; never edits card/link membership.
 var rows_by = "place"     # Places view rows: "place" | "person"
 var text = ""
@@ -22,6 +22,7 @@ var cell = {}             # a timeline cell: {key, label, cards: [n]}; empty = o
 # Hidden cards: g.show_hidden is the one switch (the main screen's board uses it too).
 
 var selected_card = 0
+var open_nominations = {} # nominations the player has unfolded on the board (Michael, Dec 26: closed to begin with)
 var selected_person = ""
 
 func is_filtered() -> bool:
@@ -84,7 +85,7 @@ func in_view(card: Dictionary) -> bool:
 			return true
 		"places":
 			return card.get("view", "") == "places" or not CardModel.place_markers(card).is_empty()
-	return card.get("view", CardModel.view_of(card)) == view
+	return CardModel.shown_in(card) == view
 
 ## Does the card involve this person, in the sense the active view means? Statements: what
 ## was said about them and what they said (or passed on); Places: where they were;
@@ -93,8 +94,6 @@ func _involves(g, card: Dictionary, id: String) -> bool:
 	match view:
 		"statements":
 			return id in CardModel.about(card) or card.get("source", "") == id or card.get("via", "") == id
-		"process":
-			return id in CardModel.about(card) or id in card.get("yes", [])
 		"places":
 			for m in CardModel.place_markers(card):
 				if m["who"] == id:
@@ -104,6 +103,10 @@ func _involves(g, card: Dictionary, id: String) -> bool:
 				return true
 			return false
 	return id in CardModel.about(card) or card.get("source", "") == id or card.get("via", "") == id or id in card.get("yes", [])
+
+## Whether a nomination shows the cards filed during it: the player opened it, or a search or filter found one of them.
+func nomination_open(n: int, inside: Array) -> bool:
+	return open_nominations.has(n) or (is_filtered() and not inside.is_empty())
 
 ## The cards the list (and board) should show, in board order.
 func apply(g) -> Array:
@@ -149,7 +152,7 @@ func chips(g) -> Array:
 		out.append({"label": "Kind: %s" % k, "kind": "kinds", "key": k})
 	for id in people:
 		var nm: String = g.w.by_id[id].name if g.w.by_id.has(id) else id
-		out.append({"label": ("By or about: %s" if view == "statements" else "About: %s" if view == "process" else "Person: %s") % nm, "kind": "people", "key": id})
+		out.append({"label": ("By or about: %s" if view == "statements" else "Person: %s") % nm, "kind": "people", "key": id})
 	for p in places:
 		out.append({"label": "Place: %s" % (C.block_name(p) if C.BLOCKS.has(p) else C.loc_name(p)), "kind": "places", "key": p})
 	if not cell.is_empty():

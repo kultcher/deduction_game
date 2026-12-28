@@ -84,6 +84,7 @@
 ## game stores the memory in the NPC's workshop_state.connections; caching is a later step).
 extends RefCounted
 
+const CoronerList = preload("res://workshop/coroner_list.gd")
 const Maniac = preload("res://workshop/maniac.gd")
 const Recency = preload("res://sim/recency.gd")
 const Tuning = preload("res://sim/tuning.gd")
@@ -1054,6 +1055,25 @@ static func items(by_id: Dictionary, held: Array, people: Array, row_name: Strin
 				if names_memo[id].any(func(p): return claimants.has(p)):
 					ctx.append(id)
 			out.append({"key": "town_hall:" + str(grp.th[0]), "ids": ids, "ctx": ctx, "kind": "unit"})
+	# What a Coroner's list bears on (below): every other held card that its dead person, or a gift on it, is the subject of.
+	var coroner_ctx := func(ids: Array) -> Array:
+		var got: Array = []
+		var lists: Array = ids.filter(func(x): return CoronerList.told(by_id[x]))
+		if lists.is_empty():
+			return got
+		for x in held:
+			var o: Dictionary = by_id[x]
+			if x in ids or not o.kind in ["report", "claim", "secret_claim"] or o.get("quoted", false):
+				continue
+			for l in lists:
+				var d: Dictionary = by_id[l].data
+				var about: String = str(d.target)
+				if (o.kind == "report" and (about in CoronerList.named(o) or str(CoronerList.verdict(o).get("who", "")) == about)) \
+						or (o.kind == "claim" and str(o.get("role", "")) in d.get("roles", [])) \
+						or (o.kind == "secret_claim" and str(o.get("subject", "")) == about):
+					got.append(x)
+					break
+		return got
 	# Two or more people claiming one gift, read together (Michael, Nov 16): the judge knows
 	# how many can hold it, so the claims say together what neither says alone (at least one
 	# claimant lies). Every other held card naming a claimant is context, so what else is
@@ -1096,7 +1116,22 @@ static func items(by_id: Dictionary, held: Array, people: Array, row_name: Strin
 				names_memo[id] = _names(by_id, [id], people)
 			if names_memo[id].any(func(p): return claimants.has(p)):
 				ctx.append(id)
+		if r == "coroner":
+			for x in coroner_ctx.call(ids):   # two lists: each is read beside what it bears on
+				if not x in ctx:
+					ctx.append(x)
 		out.append({"key": "claims:" + r, "ids": ids, "ctx": ctx, "kind": "unit"})
+	# A Coroner's list (docs/roles/coroner.md; Michael, Dec 25) says little alone. Beside the readings that name the person it's about, a
+	# Gravedigger's of them, and the claims to the gifts on it, it bears each out or tells against it. Those count once, where they are,
+	# and the list reads them as context, so it adds only what it makes of them. Its Coroner's early word goes with it.
+	for id in held:
+		var c: Dictionary = by_id[id]
+		if placed.has(id) or c.get("quoted", false) or c.get("testimony_only", false) or not CoronerList.told(c):
+			continue
+		var ids: Array = held.filter(func(x): return x == id or (not placed.has(x) and by_id[x].kind == "report" and str(by_id[x].get("role", "")) == "coroner" and str(by_id[x].get("source", "")) == str(c.get("source", ""))))
+		for x in ids:
+			placed[x] = true
+		out.append({"key": "coroner:" + str(c.get("source", "")), "ids": ids, "ctx": holder_ctx.call(ids, coroner_ctx.call(ids)), "kind": "unit"})
 	# One teller's readings of one gift, read together (51795): each night's reading alone is
 	# weighed against the listener's dawn view of the teller, so three counts from a teller it
 	# has since come to suspect each clear their group in full, and the clearings add up to
@@ -1138,6 +1173,37 @@ static func items(by_id: Dictionary, held: Array, people: Array, row_name: Strin
 			if about.any(func(p): return p in who):
 				got.append(x)
 		return got
+	# A reading that rules something out is read beside whatever says otherwise. Read apart, neither ever told against the other, so
+	# blaming a Changeling a Gainsayer had ruled out cost its teller nothing (Michael, Dec 27; playtest 76676). The clash counts once, here.
+	# - A Gainsayer's Minion: someone's word that they met it wearing their face, or another reading that finds that Minion.
+	# - Its burden: a claim to it, or a Rumormonger who places it.
+	# - A Registrar's answer on someone: the gift that person claims, which it may bear out or deny.
+	var denied := func(ids: Array) -> Array:
+		var got: Array = []
+		for id in ids:
+			var g: Dictionary = by_id[id]
+			var gift: String = str(g.get("role", ""))
+			if not gift in ["gainsayer", "registrar"] or g.kind != "report" or g.get("quoted", false):
+				continue
+			var d: Dictionary = g.get("data", {})
+			var minion: String = str(d.get("minion", "")) if gift == "gainsayer" else ""
+			var burden: String = str(d.get("secret", "")) if gift == "gainsayer" else ""
+			var about: String = str(d.get("target", "")) if gift == "registrar" and d.has("yes") else ""
+			for x in held:
+				var o: Dictionary = by_id[x]
+				if o.get("quoted", false) or x in got or x in ids:
+					continue
+				var od: Dictionary = o.get("data", {}) if o.get("data") is Dictionary else {}
+				var clash: bool = false
+				match str(o.kind):
+					"own_face": clash = minion == "changeling"
+					"secret_claim": clash = burden != "" and str(od.get("secret_kind", "")) == burden
+					"claim": clash = about != "" and str(o.get("source", "")) == about
+					"report": clash = (minion != "" and (str(od.get("role", "")) == minion or (CoronerList.told(o) and minion in od.get("roles", [])))) \
+						or (burden != "" and str(o.get("role", "")) == "rumormonger" and str(od.get("secret", "")) == burden)
+				if clash:
+					got.append(x)
+		return got
 	var teller_keys: Array = tellings.keys()
 	teller_keys.sort()
 	for tk in teller_keys:
@@ -1146,11 +1212,11 @@ static func items(by_id: Dictionary, held: Array, people: Array, row_name: Strin
 			continue
 		for id in ids:
 			placed[id] = true
-		out.append({"key": "teller:" + tk, "ids": ids, "ctx": holder_ctx.call(ids, burden_about.call(ids)), "kind": "unit"})
+		out.append({"key": "teller:" + tk, "ids": ids, "ctx": holder_ctx.call(ids, _union(burden_about.call(ids), denied.call(ids))), "kind": "unit"})
 	for id in held:
 		if not placed.has(id):
 			var c: Dictionary = by_id[id]
-			var lone_ctx: Array = holder_ctx.call([id], burden_about.call([id])) if c.kind == "report" and not c.get("player_word", false) else []
+			var lone_ctx: Array = holder_ctx.call([id], _union(burden_about.call([id]), denied.call([id]))) if c.kind == "report" and not c.get("player_word", false) else []
 			if c.kind == "secret_claim":
 				lone_ctx = holder_ctx.call([id], [])   # a rival's claim, or X's own
 			out.append({"key": id, "ids": [id], "ctx": lone_ctx, "kind": "card"})

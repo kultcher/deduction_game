@@ -71,6 +71,7 @@ var trace_solver              # ui/trace_solver_panel.gd
 var circumstantial           # ui/circumstantial_panel.gd
 var location_solver           # ui/location_solver_panel.gd
 var workshop_execute: Callable  # runs a workshop command through the main screen
+var solver_busy: Callable       # ui/main.gd solver_busy
 var canvas: Control
 var panels: Dictionary = {}
 var panel_buttons: Dictionary = {}
@@ -78,6 +79,7 @@ var _panels_placed = false
 var _panel_layout_pending = false
 var dock: HFlowContainer
 var filter_bar: HBoxContainer
+var fold_btn: Button
 var clear_btn: Button
 var card_menu: PopupMenu
 var _context_card = 0
@@ -189,6 +191,10 @@ func build(font: Font) -> void:
 	day_label.add_theme_color_override("font_color", UITheme.color("accent"))
 	navigation.add_child(day_label)
 	_btn(navigation, "▶", func(): _goto_day(board.day_in_view() + 1)).tooltip_text = TermDefs.TIPS.day_after
+	fold_btn = _btn(navigation, OPEN_NOMINATIONS, func():
+		board.open_all_nominations(fold_btn.text == OPEN_NOMINATIONS)
+		_sync_fold())
+	fold_btn.tooltip_text = TermDefs.TIPS.nominations_open
 	_btn(navigation, "Fit day", func(): _goto_day(board.day_in_view())).tooltip_text = TermDefs.TIPS.fit_day
 	_btn(navigation, "Fit selection", func(): board.fit_selection()).tooltip_text = TermDefs.TIPS.fit_selection
 	_btn(navigation, "Whole case", func(): board.fit_all()).tooltip_text = TermDefs.TIPS.whole_case
@@ -276,6 +282,7 @@ func build(font: Font) -> void:
 	# The Workshop sheet sits over the board, under the floating panels.
 	workshop = WorkshopDrawer.new()
 	workshop.execute = workshop_execute
+	workshop.busy = solver_busy
 	canvas.add_child(workshop)
 	canvas.move_child(workshop, 1)
 	workshop.filed.connect(func():
@@ -284,7 +291,9 @@ func build(font: Font) -> void:
 	workshop.changed.connect(_refresh_staged)
 	workshop.changed.connect(_sync_board_cover)
 	workshop.resized.connect(_sync_board_cover)
+	board.laid_out.connect(_sync_fold)
 	state.selection_changed.connect(func():
+		board.show_selected()
 		board.queue_redraw()
 		tray.queue_redraw())
 
@@ -509,6 +518,16 @@ func _goto_day(d: int) -> void:
 	board.fit_day(clampi(d, 0, g.w.day))
 	_update_day_label()
 
+## Wording approved (Michael, Dec 26).
+const OPEN_NOMINATIONS = "Open nominations"
+const CLOSE_NOMINATIONS = "Close nominations"
+
+## The button that opens or closes every nomination on Statements at once.
+func _sync_fold() -> void:
+	var all: Array = board.foldable() if g != null and state.view == "statements" else []
+	fold_btn.visible = not all.is_empty()
+	fold_btn.text = CLOSE_NOMINATIONS if all.any(func(n): return state.open_nominations.has(n)) else OPEN_NOMINATIONS
+
 func _update_day_label() -> void:
 	if board != null and g != null:
 		var d: int = clampi(board.day_in_view(), 0, g.w.day)
@@ -536,6 +555,7 @@ func set_game(game) -> void:
 	for key in panels:
 		set_panel_open(key, false)
 	tray.set_open(false)
+	state.open_nominations.clear()   # card numbers from the last case
 	board.setup(g, state)
 	tray.setup(g, state)
 	var pp: PopupMenu = person_menu.get_popup()
@@ -657,7 +677,7 @@ func reveal(n: int) -> void:
 		return
 	var card: Dictionary = g.board[n - 1]
 	if card.get("kind", "") != "deduction" and not state.in_view(card):
-		state.set_view(card.get("view", CardModel.view_of(card)))
+		state.set_view(CardModel.shown_in(card))
 	if card.get("hidden", false) and not g.show_hidden:
 		g.show_hidden = true
 	var shown: Array = state.apply(g).map(func(c): return c["n"])

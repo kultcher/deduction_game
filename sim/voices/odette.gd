@@ -57,6 +57,7 @@ const LINES = {
 	"vote_yes_close": "Aye, though it was a closer thing than I'd like.",   # Michael, Dec 18
 	"call_on_share": "Since you ask, there is one thing I've so far spared the town:",
 	"call_on_nothing": "I've said all I care to. Do try someone more entertaining.",
+	"call_on_nothing_unclaimed": "I've nothing I care to share. Do try someone more entertaining.",
 	"withheld_defer_friend": "There's more, but it concerns one of the few people I tolerate, and I'll be sure before I say it.",
 	"withheld_defer_burden": "It isn't mine alone to tell. Imagine that.",
 	"withheld_defer_distrust": "I'll share it when I please, {asker}. Your asking doesn't come into it.",
@@ -189,6 +190,15 @@ const LINES = {
 	"gainsayer_minion": "There's no {minion} here. Do try to bear the disappointment.",
 	"gainsayer_burden": "No one here is {burden}. That's one burden we've been spared.",
 	"gainsayer_person": "{person} wasn't the Demon on the first night. It's faint praise, but there it is.",
+	# The Coroner (Michael, Dec 25; docs/design/coroner_lines.md).
+	"coroner_chose": "I chose {target}. It isn't a compliment. If they die, I'll learn which gifts were spent on them. Do keep that to yourself.",
+	"coroner_wont_say": "I've chosen someone, and no, I shan't say who. The Demon would take care to disappoint me.",
+	"coroner_good": "{target} was good. So there's that.",
+	"coroner_evil": "{target} was evil. I do wish I were more surprised.",
+	"coroner_list": "These are the gifts that were spent on them: {roles}.",
+	"coroner_none": "And nobody ever spent a gift on them. One tries not to take it as a comment.",
+	"coroner_off_list": "{claimant} says they read {target}. My list has no {role} on it. I'm sure there's a perfectly dull explanation.",
+	"coroner_vouch": "{coroner} did choose {target}. They told me on {day}. I do hate to be useful, but there it is.",
 	"gainsayer_callout": "{claimant} says they're {burden}. No one here is. I expect they have a story.",
 	"gainsayer_callout_objection": "No one is {burden}, you say. I am, as it happens. I'd have preferred your version.",
 	"gainsayer_callout_answer": "I can only tell you what I learned. One of us is wrong, and saying so louder won't help either of us.",
@@ -227,6 +237,8 @@ const LINES = {
 	"present_reject_would_hang": "That added very little. Fortunately for you, I already mean to see {target} hang.",   # Michael, Dec 22
 	"present_unmoved": "A spirited presentation, yet it leaves my view of {target} quite unchanged.",
 	"present_already": "Spare yourself the victory lap; I'd already reached that view of {target}.",
+	"present_nothing_new": "Perfectly sound, and not a word of it new to me.",   # Michael, Dec 27
+	"present_nothing_new_no_hang": "Perfectly sound, and nothing new to me. I still wouldn't hang {target}.",   # Michael, Dec 27
 	"present_alt_accept": "One can still make a perfectly good case that {demon} is the Demon and {accomplice} is rotten too; still, I'll admit this alters my view of {target}.",
 	"present_alt_partial": "Color me mildly moved on {target}, though I remain far more suspicious that {demon} is the Demon and {accomplice} is evil too.",
 	"present_alt_reject": "Hardly settled: I'm still most suspicious that {demon} is the Demon, and {accomplice} is very likely evil too.",
@@ -423,6 +435,7 @@ const LINES = {
 	"back_sighting_against": "{witness} had {target} out on {night}. I believe it, dull as it is to agree.",
 	"back_contradiction_against": "{target}'s story doesn't add up. It's been explained already, so I shan't bother.",
 	"back_reading_for": "I believe {reader}'s reading. It's rather in {target}'s favor, if anyone was listening.",
+	"back_pair_for": "I believe {reader}'s reading. It may be rather in {target}'s favor, if anyone was listening.",
 	"back_home_for": "{witness} had {target} at home on {night}. I believe it. Staying in is hardly a crime.",
 	"confront_deny": ["No. Whatever {reader} says about {night}, it simply isn't so."],
 	"confront_deny_plain": ["That reading is wrong. I'm not evil, however disappointing that may be."],   # Michael, Dec 12

@@ -189,7 +189,7 @@ static func prepare(snapshot: Dictionary) -> Dictionary:
 		view["live_activity"] = true
 		view.world_options["roles"] = true
 		view.world_options["identities"] = true
-	if cards.any(func(c): return c.has("relay_source") or c.kind in ["claim", "totem", "town_hall"] or c.get("role", "") in ["gainsayer", "clerk", "archivist", "seer", "gravedigger", "nightwatch", "wakeman", "chronicler", "augur", "magistrate", "surveyor", "executor", "registrar", "psychologist"]):
+	if cards.any(func(c): return c.has("relay_source") or c.kind in ["claim", "totem", "town_hall"] or c.get("role", "") in ["gainsayer", "clerk", "archivist", "seer", "gravedigger", "nightwatch", "wakeman", "chronicler", "augur", "magistrate", "surveyor", "coroner", "registrar", "psychologist"]):
 		view.world_options["roles"] = true
 	if snapshot.arguments.any(func(a): return a.conclusion.get("type") in ["notrole", "misled", "unreliable"]):
 		view.world_options["roles"] = true
@@ -208,7 +208,7 @@ static func prepare(snapshot: Dictionary) -> Dictionary:
 			result.issues.append_array(canvas_issues(argument.workshop_case, scope))
 			for dispute in argument.workshop_case.get("disputes", []):
 				if not Solver.Graph.valid_dispute(view, dispute):
-					result.issues.append("Invalid or unsupported disputes: cite a home alibi and a sighting of that person on the same night.")
+					result.issues.append("Invalid or unsupported disputes: cite a home alibi and a sighting of that person on the same night, or a Gainsayer's reading and what it rules out.")
 			for id in argument.workshop_case.get("reading_challenges", {}):
 				var challenge = argument.workshop_case.reading_challenges[id]
 				if not preload("res://workshop/reading_challenges.gd").valid(view, id, challenge) or id not in argument.workshop_case.cards or not challenge.get("supports", []).all(func(s): return s in argument.workshop_case.cards):
@@ -307,7 +307,7 @@ static func canvas_issues(value: Dictionary, snapshot: Dictionary) -> Array:
 	var claims: Array = [value] + value.get("arguments", []).map(func(a): return a.case)
 	if claims.size() > 7:
 		issues.append("Canvas exceeds the initial six-claim budget.")
-	var fields: Array = Solver.empty_case().keys() + ["arguments", "argument_root", "circumstantial", "trace_assessments"]
+	var fields: Array = Solver.empty_case().keys() + ["arguments", "argument_root", "circumstantial", "trace_assessments", "revises"]
 	for claim in claims:
 		for field in claim:
 			if field not in fields:

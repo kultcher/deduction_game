@@ -14,6 +14,7 @@ const UITheme = preload("res://ui/theme.gd")
 const ColumnMenus = preload("res://ui/column_menus.gd")
 const TermDefs = preload("res://ui/term_defs.gd")
 const Live = preload("res://game/workshop_canvas.gd")
+const CasePulls = preload("res://game/case_pulls.gd")
 const CaseWords = preload("res://game/case_words.gd")
 const AssumptionCards = preload("res://ui/workshop_assumptions.gd")
 const CaseChoices = preload("res://game/case_choices.gd")
@@ -49,7 +50,6 @@ var bg_from: PopupMenu
 var bg_about: PopupMenu
 var bg_votes: PopupMenu
 var _bg_people: Array = []
-var _last_juror: Dictionary = {}   # premise id -> {cards, lr}: to say why adding a card weakened it
 enum DebugItem { PREVIEW, SUPPORT, WITHDRAW, WHY, WHY_RECORD, WHY_SHOW }
 var files: Dictionary = {}
 
@@ -414,7 +414,6 @@ func load_canvas(tab: Dictionary) -> void:
 	# node ids this one may reuse.
 	_undo = tab.get("undo", {})
 	undo_button.disabled = _undo.is_empty()
-	_last_juror = {}
 	canvas.group = []
 	canvas.fresh = {}
 	canvas.linking = ""
@@ -917,7 +916,7 @@ func _why_test_juror() -> void:
 	result_output.text = "Working out why…"
 	preview_window.popup_centered_clamped()
 	await get_tree().process_frame
-	var why: Dictionary = preload("res://game/workshop_why.gd").test_juror(g, board.compile(board.selected))
+	var why: Dictionary = preload("res://game/workshop_why.gd").test_juror(g, Live.revising(g, board.compile(board.selected), files.get(board.selected, 0)))
 	result_output.text = str(why.get("text", ""))
 
 func _why_recorded() -> void:
@@ -1171,7 +1170,7 @@ func _take_back_lie_item(id: String) -> void:
 ## The case the town has heard that this lie call belongs to (through its premise), or 0.
 func _heard_case_with(id: String) -> int:
 	for premise in files:
-		if board.nodes.has(premise) and board._reaches(id, premise):
+		if board.nodes.has(premise) and id in board.ancestors(premise):
 			var n: int = int(files[premise])
 			while n > 0 and n <= g.board.size() and int(g.board[n - 1].get("superseded_by", 0)) > 0:
 				n = int(g.board[n - 1].superseded_by)
@@ -1237,7 +1236,7 @@ func _run_test_juror() -> void:
 		var node: Dictionary = board.nodes[id]
 		if node.kind != "premise" or node.get("draft", false) or node.conclusion.is_empty():
 			continue
-		var value: Dictionary = board.compile(id)
+		var value: Dictionary = Live.revising(g, board.compile(id), files.get(id, 0))
 		if value.cards.is_empty():
 			badges[id] = {"ready": true, "category": "empty", "text": "No evidence is linked to this premise yet.", "reason": "Link cards to it to build the case."}
 			continue
@@ -1251,8 +1250,6 @@ func _run_test_juror() -> void:
 			if not town.is_empty():
 				badge["town_note"] = town.text
 				badge["town_note_kind"] = town.kind
-			_explain_change(id, value, badge)
-			badge["guard_lines"] = Live.guard_reason_lines(g, badge, value)
 		badges[id] = badge
 	show_badges(badges)
 	tabs.tabs[tabs.open]["graded"] = tabs.graded_on()
@@ -1267,6 +1264,7 @@ func show_badges(badges: Dictionary) -> void:
 	canvas.badges = badges
 	canvas.clashing = clashing
 	canvas.queue_redraw()
+	_start_pulls()
 
 ## "Connections": up to five board cards that would move this premise most (one click adds
 ## a card and links it). Runs on demand: one test-juror pass per candidate.
@@ -1274,7 +1272,7 @@ func _show_connections(premise: String, box: VBoxContainer) -> void:
 	_clear(box)
 	_label(box, "Looking through the board…", 15)
 	await get_tree().process_frame
-	var found: Array = Live.connections(g, board.compile(premise))
+	var found: Array = Live.connections(g, Live.revising(g, board.compile(premise), files.get(premise, 0)))
 	_clear(box)
 	if found.is_empty():
 		_label(box, "No other card on the board moves this premise.", 15)
@@ -1295,27 +1293,54 @@ func _show_connections(premise: String, box: VBoxContainer) -> void:
 		if not c.helps:
 			text.add_theme_color_override("font_color", Color("c0392b"))
 
-## Adding one card made the case weaker: say which card and who else it brings in, and
-## what kind of card would explain their part.
-func _explain_change(id: String, value: Dictionary, badge: Dictionary) -> void:
-	var before: Dictionary = _last_juror.get(id, {})
-	_last_juror[id] = {"cards": value.cards.duplicate(), "lr": badge.get("lr", 1.0)}
-	if before.is_empty():
+## The cards that pull each case's grade hardest (Michael, Dec 27; game/case_pulls.gd), worked out after the grade shows. A step
+## holds the screen for a fifth of a second or so, so they're only taken while the player's hands are still, as they
+## are when reading the tooltip these are for.
+const PULLS_STILL := 400   # ms without a key, a click or the mouse moving
+var _pulls: Dictionary = {}     # premise id -> its job (CasePulls.start)
+var _pulls_on: Array = []       # what they were started on (WorkshopTabs.graded_on)
+var _last_touch: int = 0
+## Commands and testimony can run on another thread with the Workshop still on screen, and they use the solver these steps
+## use, so none are taken until that's over (Bailiff on #1562). Main sets it; without it nothing else is running.
+var busy: Callable
+
+func _input(_ev: InputEvent) -> void:
+	_last_touch = Time.get_ticks_msec()
+
+func _start_pulls() -> void:
+	_pulls = {}
+	if canvas.badges.is_empty():
 		return
-	var added: Array = value.cards.filter(func(c): return c not in before.cards)
-	if added.size() != 1 or before.cards.any(func(c): return c not in value.cards):
+	_pulls_on = tabs.graded_on()
+	for id in canvas.badges:
+		var badge: Dictionary = canvas.badges[id]
+		if badge.get("ready", false) and badge.get("category", "empty") != "empty" and not badge.has("pulls") and board.nodes.has(id):
+			_pulls[id] = CasePulls.start(g, Live.revising(g, board.compile(id), files.get(id, 0)))   # as the grade is (Quill, #1560)
+	set_process(not _pulls.is_empty())
+
+func _process(_delta: float) -> void:
+	if _pulls.is_empty() or board == null or g == null or case_world != g.w or _pulls_on != tabs.graded_on():
+		_pulls = {}   # something changed: the next grading starts them afresh
+		set_process(false)
 		return
-	var lr: float = badge.get("lr", 1.0)
-	if lr >= before.lr * 0.8 or before.lr <= 1.0:
+	if not is_visible_in_tree() or g.workshop_presenting or g.meeting_streaming() or (busy.is_valid() and busy.call()) or Time.get_ticks_msec() - _last_touch < PULLS_STILL:
 		return
-	var card: Dictionary = _report(added[0])
-	var target: String = value.conclusion.get("target", "")
-	var others: Array = []
-	for who in card.get("subjects", [card.get("subject", "")]) + card.get("data", {}).get("seen", []) + card.get("data", {}).get("pair", []) + card.get("data", {}).get("trio", []) + [card.get("data", {}).get("nominator", ""), card.get("data", {}).get("nominee", "")]:
-		if who is String and who != "" and who != target and who not in others and board.view.people.any(func(p): return p.id == who):
-			others.append(who)
-	var note: String = "Adding \"%s\" weakened this." % card.get("text", "that card")
-	if not others.is_empty():
-		var names: Array = others.map(func(who): return WorkshopSolver.person_name(board.view, who))
-		note += " It also involves %s, and nothing here explains their part; a gift claim or an alibi of theirs could." % " and ".join(PackedStringArray(names))
-	badge["change"] = note
+	step_pulls()
+
+## One step of the first case still being worked out.
+func step_pulls() -> void:
+	var id: String = _pulls.keys()[0]
+	var job: Dictionary = _pulls[id]
+	if not job.done:
+		CasePulls.step(job)
+	if not job.done:
+		return
+	_pulls.erase(id)
+	if canvas.badges.has(id):
+		canvas.badges[id]["pulls"] = {"for": job.result["for"].map(_pull_card), "against": job.result.against.map(_pull_card)}
+		canvas.queue_redraw()
+
+## {"n": its number on the board (0 without one), "text"} for a card in a case.
+func _pull_card(id: String) -> Dictionary:
+	var on_board: Array = g.board.filter(func(c): return c.kind != "deduction" and not c.get("deleted", false) and Live.card_is(c, id))
+	return {"n": int(on_board[0].n) if not on_board.is_empty() else 0, "text": str(WorkshopSolver.card_by_id(board.view, id).get("text", ""))}

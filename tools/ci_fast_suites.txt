@@ -14,6 +14,7 @@ test_alibi_lie
 test_anger_reasons
 test_anonymous_relay_model
 test_anonymous_sighting
+test_ask_again
 test_ask_night_results
 test_assumption_cards
 test_audit_ui
@@ -26,6 +27,7 @@ test_better_hanged_settled
 test_block_reading_subjects
 test_bluff_slots
 test_board
+test_board_nominations
 test_bot_m4
 test_build_info
 test_burden_unrequited_walk
@@ -49,6 +51,7 @@ test_case_words
 test_caught_lie_softening
 test_caught_lying
 test_caught_out_ladder
+test_challenge_strings
 test_changeling
 test_changeling_walk_rate
 test_codex_fixes
@@ -62,6 +65,7 @@ test_contextual_option_badge
 test_control_flow
 test_conversation_nights
 test_conversation_options_fit
+test_coroner_voiced
 test_credibility_disagreement
 test_credits_panel
 test_cs_tuning_parity
@@ -114,6 +118,7 @@ test_framed_plea
 test_frameless_bluffs
 test_gainsayer
 test_gainsayer_callout
+test_gainsayer_contradicts
 test_gainsayer_judge
 test_gainsayer_town
 test_gainsayer_voiced
@@ -122,6 +127,7 @@ test_gift_doubt_good
 test_good_lies_switch
 test_gossip_offer
 test_gossip_tiers
+test_grade_tooltip
 test_gravedigger_bluff
 test_gravedigger_lean
 test_group_defence
@@ -148,6 +154,7 @@ test_juror_own_reading
 test_keep_watch_confessor
 test_kill_score_roles
 test_kill_wheel
+test_lamp_answer
 test_lamplighter_bluff
 test_lamplighter_count_mix
 test_liars_watch_list
@@ -269,6 +276,7 @@ test_refusal_answer
 test_refusal_juror
 test_registrar_claims
 test_registrar_incriminate
+test_registrar_scion
 test_regular_clues
 test_relay_bluff
 test_relay_challenge_menu
@@ -282,6 +290,7 @@ test_reveal_solver_hold
 test_revenant_non_curse
 test_revenant_votes
 test_review_fixes
+test_risen_scion
 test_role_check_doubt
 test_role_content_fixed
 test_roles_evil

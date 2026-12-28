@@ -106,6 +106,25 @@ func _run() -> void:
 			g.command("clemency")
 			mv.refresh()
 			check(up > 0 and not mv.hands.is_open() and mv.hands.up_among(g.w.seats()) == 0 and not "Hands up" in mv._tally_text(), "Clemency takes every hand down (%d were up)" % up)
+	# A case put after Proceed (playtest 70821): the hands start again, on what the town thinks once it's heard it.
+	var by5 = goods[0]
+	var on5 = goods[1]
+	g.w.open_nomination(by5.id, on5.id)
+	g.state = "nomination"
+	g.statement_used = false
+	g.w.meeting.pending["proceeded"] = true
+	mv.stage.clear()
+	mv.refresh()
+	for i in 60:
+		mv._process(0.05)
+	var before: int = mv.hands.up_among(g.w.seats())
+	for v in goods:
+		v.suspicion[on5.id] = 0.02
+	g.statement_used = true
+	mv.refresh()
+	for i in 60:
+		mv._process(0.05)
+	check(before > mv.hands.up_among(g.w.seats()) and mv.hands.up_among(g.w.seats()) == MindVote.early_hands(g.w).size(), "a case put after Proceed settles the raised hands afresh (%d, then %d)" % [before, mv.hands.up_among(g.w.seats())])
 	mv.queue_free()
 	await process_frame
 	print("Vote hands: %d checks, %d failures" % [checks, fails])

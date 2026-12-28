@@ -112,22 +112,40 @@ func generate_bluff_reading(w, n, _plan: Dictionary, s: String, _mate, _asked: A
 	}
 
 
-func fake_medium_reading(w, _n, dd, s: String, sg, d, goods: Array, _other: Callable, e: Dictionary, demon_implicated: bool) -> Dictionary:
-	var C = content()
-	if d != null and d.alive and demon_implicated and w.chance(0.5):
-		var near: Array = goods.filter(func(x): return x.home_block == d.home_block).slice(0, 2)
-		var grp: Array = [d.id] + near.map(func(x): return x.id)
-		if grp.size() >= 2:
-			e["data"] = {"group": grp, "count": 0, "block": d.home_block}
-			e["text"] = "on %s I sensed 0 evil among %s" % [C.block_name(d.home_block), w._names(grp)]
-			return {"entry": e, "why": "made up a reading from the late Dowser %s that found no evil around %s, the Demon" % [dd.id, d.id], "frames": false}
-	var near2: Array = goods.filter(func(x): return x != sg and x.home_block == sg.home_block).slice(0, 2)
-	var grp2: Array = [s] + near2.map(func(x): return x.id)
-	if grp2.size() < 2:
+func fake_medium_reading(w, _n, dd, s: String, _sg, d, _goods: Array, _other: Callable, e: Dictionary, demon_implicated: bool) -> Dictionary:
+	# The crowd everyone saw them in that day, as a real reading and a living bluff are (Michael, Dec 27; playtest 54667).
+	var c: Dictionary = crowd_that_day(w, dd, int(e.get("day", -1)))
+	if c.is_empty():
 		return {}
-	e["data"] = {"group": grp2, "count": 1, "block": sg.home_block}
-	e["text"] = "on %s I sensed 1 evil among %s" % [C.block_name(sg.home_block), w._names(grp2)]
+	var C = content()
+	e["phase"] = c.phase
+	var grp: Array = c.ids
+	if d != null and d.alive and demon_implicated and d.id in grp and w.chance(0.5):
+		e["data"] = {"group": grp, "count": 0, "block": c.block}
+		e["text"] = "on %s I sensed 0 evil among %s" % [C.block_name(c.block), w._names(grp)]
+		return {"entry": e, "why": "made up a reading from the late Dowser %s that found no evil around %s, the Demon" % [dd.id, d.id], "frames": false}
+	if not (s in grp):
+		return {}
+	e["data"] = {"group": grp, "count": 1, "block": c.block}
+	e["text"] = "on %s I sensed 1 evil among %s" % [C.block_name(c.block), w._names(grp)]
 	return {"entry": e, "why": "made up a reading from the late Dowser %s that sensed evil around %s, evil's scapegoat" % [dd.id, s], "frames": true}
+
+
+## The crowd `n`'s gift would have read on a day gone by: the first part of the day it was out with two or more others on
+## the same street. {phase, block, ids}, or {}. Everyone's whereabouts by day are public.
+static func crowd_that_day(w, n, day_num: int) -> Dictionary:
+	var C = load("res://sim/content.gd")
+	for ph in [C.MORNING, C.AFTERNOON, C.EVENING]:
+		var at := func(m) -> String:
+			var loc: String = str(m.history.get(w.time_key(day_num, ph), ""))
+			return w.loc_block(loc) if C.LOCATIONS.has(loc) else ""
+		var blk: String = at.call(n)
+		if blk == "":
+			continue
+		var ids: Array = w.npcs.filter(func(m): return m != n and at.call(m) == blk).map(func(m): return m.id)
+		if ids.size() >= 2:
+			return {"phase": ph, "block": blk, "ids": ids}
+	return {}
 
 
 ## Another count over the same crowd (FabricationCheck: a better lie).

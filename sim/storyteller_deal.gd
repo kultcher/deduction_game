@@ -59,18 +59,18 @@ static func _clamp_score(s: float) -> float:
 	return maxf(float(Tuning.Storyteller.SCORE_FLOOR), s)
 
 
-## Ongoing info check for curation: Executor is excluded (conditional one-shot).
+## Ongoing info check for curation: Coroner is excluded (conditional one-shot).
 static func is_curated_ongoing_info(role_id: String) -> bool:
-	if role_id == "executor":
+	if role_id == "coroner":
 		return false
 	var rdef = C.role_def(role_id)
 	return rdef != null and rdef.is_ongoing_info()
 
 
-## Posthumous evil-ID: learns a dead person's role (Executor, Gravedigger).
+## Posthumous evil-ID: learns a dead person's role (Gravedigger) or side (Coroner).
 static func is_posthumous_evil_id(role_id: String) -> bool:
 	var t: Array = ScriptDef.tags_of(role_id)
-	return "evil_id" in t and "targeted_role_id" in t
+	return "evil_id" in t and ("targeted_role_id" in t or role_id == "coroner")
 
 
 ## Live evil-ID: a reading that can identify evil among the living (incl. Demon-ID).
@@ -162,7 +162,7 @@ static func _score_town_bag(w, good: Array, mins: Array, burden_kind: String) ->
 		s += float(T.ONGOING_INFO_BELOW_FLOOR)
 
 	# Live evil-identifiers (readings of the living) and posthumous ones (a dead person's
-	# role: Executor, Gravedigger) are separate pools; the posthumous play pattern is
+	# role: Coroner, Gravedigger) are separate pools; the posthumous play pattern is
 	# different and rarely reaches the Demon, so its excess penalty is much softer.
 	var evil_id_cnt: int = good.filter(func(r):
 		return is_live_evil_id(r)
@@ -253,7 +253,7 @@ static func _curate_town_bag(w, r: RandomNumberGenerator, cfg: Dictionary, sc, c
 
 ## The kinds of bluff evil is given, each with a role of its own (Michael, Dec 24; docs/design/tailored_bluffs.md): one that walks
 ## at night and one with ongoing info in every set, and a lean towards one that knows something from the first night. Anything
-## else in the set is a wildcard. The Executor and Gravedigger aren't ongoing info here: they wait on a death or a hanging.
+## else in the set is a wildcard. The Coroner and Gravedigger aren't ongoing info here: they wait on a death or a hanging.
 const BLUFF_SLOTS = ["night_walker", "ongoing_info", "first_night_info"]
 const BLUFF_SLOTS_REQUIRED = ["night_walker", "ongoing_info"]
 ## Redraws of a set that lacks a required kind, before the nearest one stands.
@@ -443,6 +443,12 @@ static func _curate_seating_and_place_burden(w, r: RandomNumberGenerator, good: 
 	holder.burden_self_known = burden_kind not in ScriptDef.HIDDEN_SECRETS
 	if burden_kind == "unrequited":
 		var others: Array = w.npcs.filter(func(n): return n != holder)
+		# An Archivist's first reading never names their beloved (Burdens.spared_first_reading), so they never love the town's only
+		# Minion, whom it would have to name. That clears nobody the reading doesn't already.
+		if holder.role == "archivist":
+			var minions: Array = others.filter(func(m): return C.is_minion(str(m.role)))
+			if minions.size() == 1:
+				others.erase(minions[0])
 		var b_scores: Array = []
 		for m in others:
 			var bs: float = float(Tuning.Storyteller.BASE_SCORE)
