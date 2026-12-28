@@ -878,6 +878,8 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
 
 - **2026-12-28 (the Night Watch tells of one person; Michael, Dec 28: "Make the switch"):** A Night Watch told a whole list, weighed as sound or broken as a whole, up to two at a time. → It learns of one person, seen out on its block or not,
   under the rules built for the Wakeman, on every script. A listener told they were out on a night they know they were home now weighs that against the watcher. `test_nightwatch_judge`, `test_nightwatch_false_word`.
+  The report can instead be only "I saw my own face out there": it says the watcher was on that block, and the stolen face is weighed as its own card, told with it. `test_own_face`.
+  Evil no longer drops a Lamplighter bluff beside a real Night Watch, since one name can't show its count wrong (Michael, Dec 28), so it no longer remembers which family a gift was hinted from.
 - **2026-12-28 (a Coroner's early word is theirs; Steward, Dec 28, A9; #1606):** Calling an honest Coroner's early "I chose X" Lying was no pick at all, because the word isn't kept among
   their readings, and "Why you lost" took it for a lie. → It counts as true, so Lying is a wrong pick and lowers the case's score like any other. `test_coroner`.
 - **2026-12-28 (a defence answers only a sighting it knows of; Michael, Dec 27; found on #1570):** Once an accuser had told one sighting of someone, that person's defence could answer any

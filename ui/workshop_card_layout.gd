@@ -216,7 +216,7 @@ static func evidence_layout(m, id: String) -> Dictionary:
 				"tip": Solver.person_name(m.model.view, q) + (": click to mark as registering as a Minion" + again_clause(m) if sensed else "")})
 		y += ceili(crowd.size() / 5.0) * (m.FACE_R * 2 + 16) + 8.0
 	elif card.kind == "report" and role == "nightwatch" and card.data.get("own_face", false):
-		els.append({"t": "label", "at": Vector2(16, y + 14), "text": "Saw their own face"})   # draft wording, with Herald
+		els.append({"t": "label", "at": Vector2(16, y + 14), "text": "Saw their own face"})   # Michael, Dec 28
 		y += 26.0
 	elif card.kind == "report" and role == "nightwatch" and not card.data.get("out", false):
 		els.append({"t": "label", "at": Vector2(16, y + 14), "text": "Not seen out that night"})

@@ -401,6 +401,9 @@ Walks to a block each night and learns of one person who was out there, or one w
   (`FRAME_WORKS_RATIO`; Michael, Dec 26). Suspicion isn't a chance of being evil, so a fixed floor such as 40% would almost never apply.
 - **Leaning evil** it's still true, but any true answer will do, "was there" when it can.
 - **At the murder,** if only good souls walked there, it tells of someone who didn't instead, chosen the same way, since being seen there would hurt them.
+- **Its own face** (Michael, Dec 28; the order is Quill's small call, from Seneschal's suggestion). When a Changeling walks there in the watcher's own face, a sound gift tells of that
+  before anything else but someone evil out at the murder, and names nobody. Leaning evil, it's one true sighting among the rest, drawn evenly. When something else is chosen, it says nothing of the
+  face. A broken one never tells of it.
 - **It never says** "wasn't there" of someone who walked there behind a stolen face.
 - **A night nobody can be seen** (Vindictus) reads like any quiet one: always "wasn't".
 - **Broken: wrong three times in four,** whichever way the Storyteller leans, so nobody can simply turn it round (Michael, Dec 24). The rest of
