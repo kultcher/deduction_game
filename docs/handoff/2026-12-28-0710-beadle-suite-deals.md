@@ -21,18 +21,18 @@ No check is dropped. Every search is by setup only.
 None.
 
 ## Measured
-All three pass here, on a busy machine, so the times aren't comparable with CI's.
+CI's times (from this PR's run on `425aedfe`), against `tools/ci_suite_times.txt` before:
 
-| | Towns searched, before → now |
-|---|---|
-| `test_agency_s5_walkers` | 107 games and 2 fits → 21 towns and 3 fits under each of its two rules |
-| `test_hexer_list` | 42 → 1 |
-| `test_stayed_in` | 12 → not counted; 31 s in all |
+| | Before | Now | Towns searched, before → now |
+|---|---|---|---|
+| `test_hexer_list` | 140 s | 9 s | 42 → 1 |
+| `test_stayed_in` | 42 s | 21 s | 12 → not counted |
+| `test_agency_s5_walkers` | 575 s | 466 s | 107 games and 2 fits → 21 towns and 3 fits under each of its two rules |
 
-The earlier counts are Bailiff's. `tools/ci_suite_times.txt` will be updated from this PR's own CI run.
+The earlier counts are Bailiff's. The walkers suite tests more than it did, since every fitting town is played three times over, so it saves less time. `test_hexer_list` joins the fast list.
 
 ## Not measured
-Lantern hasn't been asked about the walkers suite: what it compares is the same, only who else is evil has changed.
+In one of the walkers suite's towns (100003) suspicion of A doesn't move in any arm, so it proves little. Lantern agreed to leave it in: leaving it out would be choosing towns by their result.
 
 ## Proposed for the backlog
 Nothing.
