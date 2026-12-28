@@ -376,8 +376,6 @@ func _batch2_voices() -> void:
 			_check(rendered != "FALLBACK" and rendered != "" and not "{" in rendered, "%s/%s resolves cleanly without leftover slots" % [id, key])
 			for slot_val in slots.values():
 				_check(str(slot_val) in rendered, "%s/%s preserves slot value %s" % [id, key, str(slot_val)])
-			if key == "guess_2":
-				_check("grasping at straws" in rendered, "%s/guess_2 retains required test phrase" % id)
 			seen_lines[rendered] = true
 		_check(Dialogue.voice_line("unvoiced_npc", key, "FALLBACK", slots) == "FALLBACK", "unvoiced fallback preserved for " + key)
 

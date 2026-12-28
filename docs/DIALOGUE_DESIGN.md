@@ -35,6 +35,8 @@ This is the **creative and behavioral specification** for dialogue. It does not 
 7. **Continuity needs an authorized cause.** Repetition, an immediately preceding accusation, a previously established friendship, or an already revised belief can shape delivery only when the caller supplies that context. The renderer does not invent memory from prose.
 8. **Readable in a log.** The game presents large amounts of testimony. Distinctiveness must coexist with scanability; embellishment must not bury who, where, when, source, and certainty.
 9. **Learned is fine; modern isn't (Michael, Nov 17; corrected Nov 18).** A scholarly or analytical register is welcome: Howell and Nisha can sound learned, and words like "eliminating", "implicated" or "testimony" belong in their mouths. What to avoid is language that sounds modern: data, variable, model, constraint and the like. In any new line, swap such words for what someone of the period would say. Nights are spoken as ordinals ("the second night"); cards and the board keep numbered nights ("Night 2"). Existing lines aren't being reworded for this now; it applies to new dialogue.
+   - **It's the thinking that mustn't be modern, more than the manner (Michael, Dec 28, for the voice pass).** "Yo, Demonologist" is only a
+     greeting, so Jory can say it, anachronistic as it is. Talk of "data" is a modern way of thinking, and Nisha has the bigger problem there.
 
 ### Three content layers
 

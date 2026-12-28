@@ -79,7 +79,7 @@ const LINES = {
 	"dorian": {
 		"accept": "Wait—yes, when you lay it out like that, {claim}.",
 		"already": "I'd actually worked out that {claim} already, though I wasn't sure I should say so.",
-		"partial": "I can see why you'd think {claim}—really, I do—I'm just afraid of jumping too fast.",
+		"partial": "I can see why you'd think {claim}. I'm just afraid of being the one who jumped too soon.",
 		"reject": "Sorry, I really don't think {claim} holds together yet.",
 		"repeat": "Sorry, that's the exact same case you showed me before, and I'm still stuck in the same place.",
 		"changed": "Okay, wait—looking at it again, I think I talked myself out of it too fast.",
@@ -89,7 +89,7 @@ const LINES = {
 		"weak": "I don't think those pieces quite prove what you want them to prove, sorry.",
 		"quality": "I'm nervous about leaning so hard on shaky testimony.",
 		"source": "I'm not sure we can take {source}'s word at face value here.",
-		"preferred": "Honestly, {preferred} worries me a lot more right now.",
+		"preferred": "It's {preferred} I can't stop worrying about.",
 		"nominate": "I hate doing this, sorry, but I'm nominating {target}.",
 		"warming": "Okay—I'm a bit closer to your view than before, I think.",
 		"cooling": "Wait, I think I'm actually less sure than I was before.",
