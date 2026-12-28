@@ -1039,7 +1039,7 @@ static func items(by_id: Dictionary, held: Array, people: Array, row_name: Strin
 					var src: String = str(c.get("source", ""))
 					if src != "":
 						claimants[src] = true
-			if claimants.is_empty():
+			if claimants.is_empty() and not exp_hall:
 				continue
 			for id in ids:
 				placed[id] = true
@@ -1054,6 +1054,10 @@ static func items(by_id: Dictionary, held: Array, people: Array, row_name: Strin
 					names_memo[id] = _names(by_id, [id], people)
 				if names_memo[id].any(func(p): return claimants.has(p)):
 					ctx.append(id)
+			if exp_hall:
+				for id in held:
+					if by_id[id].kind == "claim" and not id in ids and not id in ctx:
+						ctx.append(id)
 			out.append({"key": "town_hall:" + str(grp.th[0]), "ids": ids, "ctx": ctx, "kind": "unit"})
 	# What a Coroner's list bears on (below): every other held card that its dead person, or a gift on it, is the subject of.
 	var coroner_ctx := func(ids: Array) -> Array:
@@ -2034,8 +2038,14 @@ static func refresh(view: Dictionary, case_data: Dictionary, listener: Dictionar
 	var exp: Dictionary = {}
 	if (not exp_modes.is_empty() or exp_live != "") and core_state.has("day"):
 		own["memory"] = memory
+		run["case_data"] = case_data
+		run["held"] = held
 		exp = _exp_all(run, by_id, item_list, values, core_state, own, ids, lift, [held_back, passed_over])
 		own.erase("memory")
+		if exp_live != "" and exp[exp_live].has("result"):
+			var whole: Dictionary = exp[exp_live].result
+			whole["exp"] = exp
+			return whole
 		if exp_live != "":
 			settled = {"posterior": exp[exp_live].posterior, "shift": settled.shift, "judge_posterior": exp[exp_live].judge_posterior}
 	return {"exp": exp, "prior": run.prior, "baseline": baseline, "posterior": settled.posterior, "shift": settled.shift, "row": run.row, "impossible": false,
@@ -2874,16 +2884,22 @@ const EXP_KEEP := 1.5    # a new thing takes another's place only if it strikes 
 static func _exp_all(run: Dictionary, by_id: Dictionary, item_list: Array, values: Dictionary, core_state: Dictionary, own: Dictionary, ids: Array, lift: Dictionary, rest: Array) -> Dictionary:
 	var out: Dictionary = {}
 	for m in exp_modes + ([exp_live] if exp_live != "" and not exp_live in exp_modes else []):
-		out[m] = _exp_mind(m, run, by_id, item_list, values, core_state, own, ids, lift, rest)
+		out[m] = _exp_mind("A" if m == "wA" else "", run, by_id, item_list, values, core_state, own, ids, lift, rest, m) if EXP_NOTHING.has(m) else _exp_wary(m, run.view, run.case_data, run.listener, run.held, core_state) if m in ["W1", "W2", "W3", "WA", "T", "F", "Z", "X", "ZX", "H", "N", "NX"] else _exp_mind(m, run, by_id, item_list, values, core_state, own, ids, lift, rest)
 	return out
 
-static func _exp_mind(m: String, run: Dictionary, by_id: Dictionary, item_list: Array, values: Dictionary, core_state: Dictionary, own_now: Dictionary, ids: Array, lift: Dictionary, rest: Array) -> Dictionary:
+static func _exp_mind(m: String, run: Dictionary, by_id: Dictionary, item_list: Array, values: Dictionary, core_state: Dictionary, own_now: Dictionary, ids: Array, lift: Dictionary, rest: Array, w: String = "") -> Dictionary:
 	var a_on: bool = "A" in m
 	var b_on: bool = "B" in m
 	var half: float = 0.25 if "q" in m else EXP_HALF   # q: the rest counts a quarter
 	var me: Dictionary = run.listener
-	var mem: Dictionary = core_state.get("exp", {}).get(m, {})
+	var mem: Dictionary = core_state.get("exp", {}).get(m if w == "" else w, {})
 	var last: Dictionary = mem.get("post", run.prior)
+	var es: Dictionary = _exp_doubts(w, run, by_id, core_state, last) if w != "" else {}
+	var raw_values: Dictionary = values   # the core and the cases read these: a weakened value there would come back as a false interaction (Codex on #246)
+	if w != "":
+		values = {}
+		for it in item_list:
+			values[it.key] = _exp_nothing(run, by_id, it, raw_values[it.key], es)
 	var rec: Dictionary = me.get("recency", {})
 	var today: int = int(rec.get("today", 0))
 	var refreshed: Dictionary = rec.get("card_refresh", {})
@@ -2959,7 +2975,7 @@ static func _exp_mind(m: String, run: Dictionary, by_id: Dictionary, item_list: 
 	var reg_old: Dictionary = mem.get("reg", {})
 	var reg: Dictionary = {}
 	var held_items: Array = []
-	var held_values: Dictionary = values.duplicate()
+	var held_values: Dictionary = raw_values.duplicate()
 	var said: Dictionary = {}   # for each item, how far a bystander's part is taken in
 	for it in item_list:
 		var v: Dictionary = values[it.key]
@@ -2980,12 +2996,16 @@ static func _exp_mind(m: String, run: Dictionary, by_id: Dictionary, item_list: 
 			var sv: Dictionary = value(run, sub) if not near.is_empty() else {"lean": {}, "impossible": false}
 			if sv.impossible:
 				sv = {"lean": {}, "impossible": false}
+			if w != "" and not near.is_empty():
+				held_values[it.key] = sv
+				sv = _exp_nothing(run, by_id, sub, sv, es)
 			for p in run.others:
 				lean_m[p] = half * float(v.lean.get(p, 0.0)) + (1.0 - half) * float(sv.lean.get(p, 0.0))
 			share = 1.0 if not near.is_empty() else half
 			if not near.is_empty():
 				held_items.append(sub)
-				held_values[it.key] = sv
+				if w == "":
+					held_values[it.key] = sv
 		else:
 			share = float(att.get(it.key, half))
 			for p in v.lean:
@@ -3027,9 +3047,25 @@ static func _exp_mind(m: String, run: Dictionary, by_id: Dictionary, item_list: 
 			if it.key in own.seed or it.key in own.members:
 				core_ids = _union(core_ids, it.ids)
 		core_lean = _exp_register("core", core_ids, own.lean, reg_old, reg, by_id, run, weigh, [])
+	if w != "":
+		# What the core adds rests on every report in it holding.
+		var in_core: Array = []
+		for it in item_list:
+			if it.key in own.seed or it.key in own.members:
+				in_core = _union(in_core, it.ids.filter(func(id): return es.has(id)))
+		var sound := 1.0
+		if not in_core.is_empty():
+			var e_sum := 0.0
+			for id in in_core:
+				e_sum += float(es[id])
+			sound = 1.0 - e_sum / in_core.size()
+		var weak: Dictionary = {}
+		for p in core_lean:
+			weak[p] = float(core_lean[p]) * sound
+		core_lean = weak
 	for p in core_lean:
 		total[p] += float(core_lean[p])
-	var told: Dictionary = cases(run, item_list, values, own, core_state.get("cases", []), int(core_state.get("day", -1)))
+	var told: Dictionary = cases(run, item_list, raw_values, own, core_state.get("cases", []), int(core_state.get("day", -1)))
 	for extra in [told] + rest:
 		for p in extra.lean:
 			total[p] += float(extra.lean[p])
@@ -3045,7 +3081,7 @@ static func _exp_mind(m: String, run: Dictionary, by_id: Dictionary, item_list: 
 			settled.posterior[p] = chance(logit(base) + float(total[p]) + float(settled.shift) * lerpf(EXP_BYSTANDER, 1.0, float(weigh.get(p, 0.0))))
 	settled = act_squash(run.others, run.prior, settled, own.proved, lifted)
 	settled = words_push(run.others, settled, own.proved, me, core_state)
-	return {"posterior": settled.posterior, "judge_posterior": settled.judge_posterior, "in": kept_in, "strikes": strikes,
+	return {"posterior": settled.posterior, "judge_posterior": settled.judge_posterior, "in": kept_in, "strikes": strikes, "values": values,
 		"mem": {"in": kept_in, "reg": reg, "core": own.get("memory", mem.get("core", {})), "post": settled.posterior.duplicate()}}
 
 ## What a mind has taken in of an item under B: each change counts in full on the people its new cards name, and a third on the others, as far as they
@@ -3061,3 +3097,170 @@ static func _exp_register(key: String, cards: Array, raw: Dictionary, old: Dicti
 		seen[p] = float(raw.get(p, 0.0)) if p in aimed else float(was.seen.get(p, 0.0)) + share * d
 	reg[key] = {"cards": cards.duplicate(), "raw": raw.duplicate(), "seen": seen}
 	return seen
+
+## Experiment 2: wary of others' word (Michael, Dec 28). People overestimate the chance that somebody else's report is a lie or a broken gift, so with
+## chance e it's taken to say nothing. W1, W2, W3: the same e for everyone. T: by trust in the teller. F: T, and a report against a trusted friend is
+## doubted more until there's a strong reason. WA: W2 with rule A. Left alone: their own readings and sights, the player's sightings, whatever
+## a case of the player's cites (fading back), a known lie, and a teller who contradicts their own word.
+const EXP_WARY := {"W1": 0.15, "W2": 0.3, "W3": 0.5, "WA": 0.3, "Z": 0.97, "ZX": 0.97}
+const EXP_WARY_TRUST := 0.6    # T: e at no trust at all; 0.3 at middling trust, next to nothing for a close friend
+const EXP_WARY_FRIEND := 0.6   # F: the extra doubt of a report naming a wholly trusted friend
+static var exp_busy: bool = false
+## H: a Town Hall record is read beside everyone's held claims, not only claims of its own two gifts (Seneschal's question, Dec 28).
+static var exp_hall: bool = false
+
+static func _exp_wary(m: String, view: Dictionary, case_data: Dictionary, listener: Dictionary, held: Array, core_state: Dictionary) -> Dictionary:
+	var mem: Dictionary = core_state.get("exp", {}).get(m, {})
+	var me: String = str(listener.get("id", ""))
+	var day: int = int(core_state.get("day", -1))
+	var trust: Dictionary = listener.get("npc_trust", {})
+	var last: Dictionary = mem.get("post", {})
+	var people: Array = Solver.person_ids(view)
+	var cited: Dictionary = {}
+	for cs in core_state.get("cases", []):
+		if str(cs.get("presenter", "")) == "player":
+			for id in cs.get("cards", []):
+				cited[str(id)] = maxf(float(cited.get(str(id), 0.0)), pow(CASE_FADE, maxi(0, day - int(cs.get("day", day)))))
+	# A teller with two accounts of one night of their own.
+	var home_word: Dictionary = {}
+	var out_word: Dictionary = {}
+	for c in view.cards:
+		var k: String = "%s:%d" % [str(c.get("source", "")), int(c.get("night", -1))]
+		if c.kind == "alibi" and str(c.get("source", "")) in c.get("subjects", [c.get("subject", "")]):
+			home_word[k] = true
+		elif c.kind == "report" and bool(preload("res://sim/content.gd").ROLES.get(str(c.get("role", "")), {}).get("night_walk", false)):
+			out_word[k] = true
+	var v2: Dictionary = view.duplicate(false)
+	var l2: Dictionary = listener.duplicate(false)
+	var doubt: Dictionary = listener.get("reading_doubt", {}).duplicate()
+	var rel: Dictionary = listener.get("reading_reliability", {}).duplicate()
+	var src_doubt: Dictionary = listener.get("reading_source_doubt", {}).duplicate()
+	var cards: Array = []
+	var wary: Dictionary = {}   # a Lamplighter's count reads its broken chance here (SourceDoubt.count_broken_chance)
+	for c in view.cards:
+		var src: String = str(c.get("source", ""))
+		if not c.kind in ["report", "sighting"] or src in ["", me, "player", "evidence", "town"] or c.get("known_lie", false) or c.get("quoted", false) \
+				or home_word.has("%s:%d" % [src, int(c.get("night", -1))]) and out_word.has("%s:%d" % [src, int(c.get("night", -1))]):
+			cards.append(c)
+			continue
+		var e: float = float(EXP_WARY.get(m, 0.0))
+		if m in ["T", "F"]:
+			e = EXP_WARY_TRUST * (1.0 - clampf(float(trust.get(src, 0.5)), 0.0, 1.0))
+		if m == "F":
+			var against := 0.0
+			for p in _names({"x": c}, ["x"], people):
+				var t: float = clampf((float(trust.get(p, 0.5)) - 0.5) / 0.5, 0.0, 1.0)
+				if p != src and p != me and t > 0.0 and float(last.get(p, 0.0)) < 0.6:
+					against = maxf(against, EXP_WARY_FRIEND * t)
+			e = 1.0 - (1.0 - e) * (1.0 - against)
+		e *= 1.0 - float(cited.get(str(c.id), 0.0))
+		if e <= 0.001:
+			cards.append(c)
+			continue
+		var c2: Dictionary = c.duplicate(false)
+		if c.has("hearing_weight") or c.kind == "sighting":
+			c2["hearing_weight"] = clampf(float(c.get("hearing_weight", 1.0)) * (1.0 - e), 0.0, 1.0)
+		if c.kind == "report":
+			wary[c.id] = e
+			doubt[c.id] = 1.0 - (1.0 - float(doubt.get(c.id, 0.0))) * (1.0 - e)
+			if src_doubt.has(c.id):
+				src_doubt[c.id] = 1.0 - (1.0 - float(src_doubt[c.id])) * (1.0 - e)
+			var key: String = str(c.get("accuracy_origin", "")) if rel.has(str(c.get("accuracy_origin", ""))) else str(c.id)
+			rel[key] = float(rel.get(key, 1.0)) * (1.0 - e)
+		cards.append(c2)
+	v2["cards"] = cards
+	l2["reading_doubt"] = doubt
+	l2["reading_reliability"] = rel
+	l2["reading_source_doubt"] = src_doubt
+	l2["wary"] = wary
+	# Only to find out where agreement comes from. Z: others' reports and sightings all but ignored. X: what others say of their own nights ignored.
+	if m in ["N", "NX"]:   # nothing anyone else read or saw
+		var theirs: Dictionary = {}
+		for c in view.cards:
+			if c.kind in ["report", "sighting", "location", "evening"] and not str(c.get("source", "")) in ["", me, "player", "evidence", "town"]:
+				theirs[c.id] = true
+		held = held.filter(func(id): return not theirs.has(id))
+	if m in ["X", "ZX", "NX"]:
+		var own_words: Dictionary = {}
+		for c in view.cards:
+			if c.kind in ["alibi", "refusal", "own_face"] and str(c.get("source", "")) != me:
+				own_words[c.id] = true
+		held = held.filter(func(id): return not own_words.has(id))
+	var st: Dictionary = core_state.duplicate(false)
+	st["core"] = mem.get("core", {})
+	st["exp"] = mem.get("sub", {})
+	exp_busy = true
+	var was_modes: Array = exp_modes
+	var was_live: String = exp_live
+	exp_modes = []
+	exp_live = "A" if m == "WA" else ""
+	exp_hall = m == "H"
+	var r: Dictionary = refresh(v2, case_data, l2, held, st)
+	exp_modes = was_modes
+	exp_live = was_live
+	exp_busy = false
+	exp_hall = false
+	var sub: Dictionary = {}
+	for x in r.get("exp", {}):
+		sub[x] = r.exp[x].mem
+	return {"posterior": r.posterior, "judge_posterior": r.get("judge_posterior", r.posterior), "in": [], "result": r,
+		"mem": {"core": r.get("core_memory", {}).duplicate(true), "sub": sub, "post": r.posterior.duplicate()}}
+
+## Experiment 2, as it's read: with chance e a report of someone else's says nothing at all, whichever way it would fail, and the listener blends the two.
+## w1, w2, w3: the same e for everyone. tr: by trust in the teller. fr: tr, and more doubt of a report against a trusted friend. wA: w2 with rule A.
+## (_exp_wary's W and Z arms raised the judge's own reading doubt instead, which never lets two reports fail together, so they leak.)
+const EXP_NOTHING := {"w1": 0.15, "w2": 0.3, "w3": 0.5, "wA": 0.3, "tr": 0.0, "fr": 0.0, "n": 1.0}
+
+static func _exp_doubts(m: String, run: Dictionary, by_id: Dictionary, core_state: Dictionary, last: Dictionary) -> Dictionary:
+	var me: String = str(run.listener.get("id", ""))
+	var trust: Dictionary = run.listener.get("npc_trust", {})
+	var day: int = int(core_state.get("day", -1))
+	var cited: Dictionary = {}
+	for cs in core_state.get("cases", []):
+		if str(cs.get("presenter", "")) == "player":
+			for id in cs.get("cards", []):
+				cited[str(id)] = maxf(float(cited.get(str(id), 0.0)), pow(CASE_FADE, maxi(0, day - int(cs.get("day", day)))))
+	var out: Dictionary = {}
+	for id in by_id:
+		var c: Dictionary = by_id[id]
+		var src: String = str(c.get("source", ""))
+		if not c.kind in ["report", "sighting", "location", "evening"] or src in ["", me, "player", "evidence", "town"] or c.get("known_lie", false) or c.get("quoted", false):
+			continue
+		var e: float = float(EXP_NOTHING[m])
+		if m in ["tr", "fr"]:
+			e = EXP_WARY_TRUST * (1.0 - clampf(float(trust.get(src, 0.5)), 0.0, 1.0))
+		if m == "fr":
+			var against := 0.0
+			for p in _names(by_id, [id], run.people):
+				var t: float = clampf((float(trust.get(p, 0.5)) - 0.5) / 0.5, 0.0, 1.0)
+				if p != src and p != me and t > 0.0 and float(last.get(p, 0.0)) < 0.6:
+					against = maxf(against, EXP_WARY_FRIEND * t)
+			e = 1.0 - (1.0 - e) * (1.0 - against)
+		e *= 1.0 - float(cited.get(str(id), 0.0))
+		if e > 0.001:
+			out[id] = e
+	return out
+
+static func _exp_nothing(run: Dictionary, by_id: Dictionary, it: Dictionary, v: Dictionary, es: Dictionary) -> Dictionary:
+	var theirs: Array = it.ids.filter(func(id): return es.has(id))
+	if theirs.is_empty():
+		return v
+	var e := 0.0
+	var tellers: Dictionary = {}
+	for id in theirs:
+		e += float(es[id]) / theirs.size()
+		tellers[str(by_id[id].get("source", ""))] = true
+	var left: Array = it.ids.filter(func(id): return not es.has(id))
+	var bare: Dictionary = value(run, {"ids": left, "ctx": it.ctx, "kind": it.kind}) if not left.is_empty() else {"lean": {}, "impossible": false}
+	if v.impossible or bare.impossible:
+		return bare if not bare.impossible else v
+	var out: Dictionary = {}
+	for p in run.others:
+		var with_: float = float(v.lean.get(p, 0.0))
+		var without: float = float(bare.lean.get(p, 0.0))
+		if tellers.has(p):
+			out[p] = with_   # what their word says of its own teller isn't taken on trust
+			continue
+		var at: float = logit(float(run.baseline.get(p, 0.5)))
+		out[p] = logit((1.0 - e) * chance(at + with_) + e * chance(at + without)) - at
+	return {"lean": out, "impossible": false}

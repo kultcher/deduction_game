@@ -563,7 +563,7 @@ static func count_broken_chance(view: Dictionary, listener: Dictionary, card: Di
 	var src: String = str(card.get("source", ""))
 	var poison: float = ReadingChallenges.poison_chance(view, listener, night, src)
 	var delusional: float = _deal_delusion(view, src) if could_hold_secret("lamplighter", "delusional") else 0.0
-	return 1.0 - (1.0 - poison) * (1.0 - delusional)
+	return 1.0 - (1.0 - poison) * (1.0 - delusional) * (1.0 - float(listener.get("wary", {}).get(str(card.get("id", "")), 0.0)))
 
 ## The error a Night Watch list or Monitor report carries into the movement model where nothing
 ## mixes it whole: its watcher's poison chance that night, and for another's list the Delusional
