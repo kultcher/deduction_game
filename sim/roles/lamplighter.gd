@@ -220,7 +220,8 @@ func _killer_walked(w) -> bool:
 
 ## The offset's direction, chosen once per bluffer and kept while its reason holds (Michael, Dec 21;
 ## small calls Beadle's, listed in the PR):
-## - -1 to frame a claimed walker (a good soul whose claimed walking gift the count leaves short);
+## - -1 to frame a claimed walker (somebody good, whom evil is framing, who has claimed a gift that walks or an Unrequited love: the count
+##   leaves them short), and only then ("lean high", Michael, Dec 28; docs/roles/lamplighter.md, Part 3);
 ## - +1 to imply a walking Minion the script lists but isn't in play (the Poisoner or the
 ##   Changeling), or to back a teammate's Confessor bluff;
 ## - 0 when none applies.
@@ -245,7 +246,9 @@ func bluff_offset(w, n, plan: Dictionary) -> Dictionary:
 func _offset_reason_holds(w, n, plan: Dictionary, reason: String) -> bool:
 	match reason:
 		"frame":
-			return w.living_good().any(func(m): return m != n and m.claim_public and _walks(str(m.claimed_role)))
+			# Only whoever evil is framing (Michael, Dec 28): one low is easily caught by a sighting, one high hardly ever.
+			var loves: Array = load("res://sim/burdens.gd").public_claimants(w, "unrequited")
+			return w.living_good().any(func(m): return m != n and load("res://sim/evil_frames.gd").is_frame(w, m.id) and ((m.claim_public and _walks(str(m.claimed_role))) or m.id in loves))
 		"imply":
 			var sc = w.case_script
 			if sc == null:

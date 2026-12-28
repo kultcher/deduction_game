@@ -557,6 +557,9 @@ func _night_sightings() -> void:
 			if where == "":
 				continue
 			if night_face_of(wn.id, where) == o.id:
+				# On its watch, whether it meets its own face is the gift's to say, as that night's one report (Michael, Dec 28).
+				if o.role == "nightwatch" and o.out_last_night:
+					continue
 				# As likely as any glimpse, on a draw of its own, so nobody else's night moves with it.
 				var fr := RandomNumberGenerator.new()
 				fr.seed = hash([seed_value, "own_face", day, o.id])

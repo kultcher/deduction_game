@@ -1016,7 +1016,7 @@ static func relay_body(body: String, reading_day: int, today: int) -> String:
 
 ## Construct the exact public-facing report before a presentation layer touches it.
 static func _info_intent(w, n, e: Dictionary, audience: String = "player") -> Dictionary:
-	if str(e.get("role", "")) in ["gainsayer", "coroner"]:
+	if str(e.get("role", "")) in ["gainsayer", "coroner", "nightwatch"]:
 		# Each voice says it its own way, whole (Michael, Dec 24 and 25; docs/design/gainsayer_lines.md and coroner_lines.md). The card keeps the plain text.
 		var own: String = C.role_def(str(e.role)).voiced_reading(w, n, e, audience)
 		if own != "":

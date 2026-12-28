@@ -2,8 +2,8 @@
 ## in one's own stolen face. World.note_own_face makes the belief; the judge weighs the telling
 ## (LiveActivityBase.own_faces, Lantern): as far as the teller is believed it explains sightings of them that
 ## night, and earns no trust by itself.
-##   - **When it's told to the town:** seen from the window, at the next meeting; on a watch, once that night's
-##     list is told; met out of doors, once the teller has owned the walk. Privately, whenever they tell the
+##   - **When it's told to the town:** seen from the window, at the next meeting; as a Night Watch's one report for
+##     the night, with that report (Michael, Dec 28); met out of doors, once the teller has owned the walk. Privately, whenever they tell the
 ##     Demonologist what they saw that night.
 ##   - **Evil's lie:** it was out that night on work it must hide, and says a stolen face was seen from its window.
 ##     At most once a game, on 1 in 4 (Tuning.Evil.OWN_FACE_FAKE_CHANCE) of the nights that would pay; it may come
@@ -40,15 +40,27 @@ static func note_answer(w, n, nd: int, public: bool) -> void:
 	if public:
 		n.dialogue_memory["own_face_answered"] = {"night": nd, "day": w.day}
 
-static func fact(w, n, b: Dictionary) -> Dictionary:
+static func fact(_w, n, b: Dictionary) -> Dictionary:
 	return {"kind": "own_face", "source": n.id, "subject": [n.id], "block": b["block"], "day": int(b["day"]), "phase": C.NIGHT,
 		"text": "%s says they saw their own face on %s on night %d, worn by the Changeling." % [n.name, C.block_name(b["block"]), int(b["day"])]}
+
+## The card that goes with a Night Watch's report when its own face is all it tells of (Michael, Dec 28), or {}.
+static func of_reading(w, src, e: Dictionary) -> Dictionary:
+	if str(e.get("role", "")) != "nightwatch" or not bool(e.get("data", {}).get("own_face", false)):
+		return {}
+	return fact(w, src, {"block": str(e.data.block), "day": int(e.day)})
+
+## Met on its watch, it is the night's report: told with that, never apart from it.
+static func _on_watch(b: Dictionary) -> bool:
+	return str(b.get("how", "")) == "watch"
 
 static func line(w, n, b: Dictionary, public: bool) -> Dictionary:
 	var when: String = C.spoken_when(int(b["day"]), w.day)
 	if public:
 		when = C.public_nights(when)
 	var block: String = C.block_name(b["block"])
+	if _on_watch(b):
+		return _mind().say_voiced(n, "own_face_watch", "I watched %s %s, and I saw my own face go by. A Changeling is wearing it." % [block, when], {"block": block, "when": when})
 	return _mind().say_voiced(n, "own_face_seen", "I saw my own face on %s %s. It wasn't me. A Changeling is wearing it." % [block, when], {"block": block, "when": when})
 
 ## Whether telling the town gives nothing away it hasn't told already.
@@ -58,6 +70,8 @@ static func _may_tell_town(w, n, b: Dictionary) -> bool:
 			# Not after telling of being elsewhere that night: from its window it was at home.
 			var acct: Dictionary = n.dialogue_memory.get("night_accounts", {}).get(str(int(b["day"])), {})
 			return acct.is_empty() or str(acct.get("kind", "")) == "refusal" or bool(acct.get("home", false))
+		"watch":
+			return n.claim_public and n.info_log.any(func(e): return str(e.get("role", "")) == "nightwatch" and int(e.get("day", -1)) == int(b["day"]) and bool(e.get("shared", false)))
 	# It has told the town it was out there that night, the reason kept to itself: that owns the walk (Michael, Dec 22).
 	var owned: Dictionary = n.dialogue_memory.get("night_accounts", {}).get(str(int(b["day"])), {})
 	if bool(owned.get("public", false)) and str(owned.get("kind", "")) == "alibi" and not bool(owned.get("home", false)) and str(owned.get("block", "")) == str(b["block"]):
@@ -85,7 +99,7 @@ static func tell_now(w, n, lines: Array, facts: Array) -> void:
 		n.told_to[_key(nd)] = true
 		var f: Dictionary = fact(w, n, b)
 		f["public"] = true
-		if n.dialogue_memory.get("own_face_answered", {}) != {"night": nd, "day": w.day}:
+		if not _on_watch(b) and n.dialogue_memory.get("own_face_answered", {}) != {"night": nd, "day": w.day}:   # its report has said it
 			lines.append(line(w, n, b, true))
 		facts.append(f)
 		load("res://sim/mind_podium.gd")._town_hears(w, n, [f])
@@ -149,6 +163,8 @@ static func answer(w, n, nd: int, vantage: String, refused: bool, lines: Array, 
 	var b: Dictionary = of_night(n, nd)
 	if b.is_empty() or (vantage != "" and str(b["block"]) != vantage) or (refused and str(b["block"]) != n.home_block):
 		return false
+	if _on_watch(b) and not n.info_log.any(func(e): return not of_reading(w, n, e).is_empty() and int(e.day) == nd and _mind().reading_disclosed(n, e)):
+		return false   # its report for that night, which it hasn't told
 	lines.append(line(w, n, b, false))
 	facts.append(fact(w, n, b))
 	n.told_to["player|own_face:%d" % nd] = true

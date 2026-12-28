@@ -497,7 +497,8 @@ static func answer_night(w, n, night: int = -1) -> Dictionary:
 		if _night_gift_result(w, n, nd, duty_role, lines, facts):
 			# The watch result was just told in words and on the board: the night's
 			# sightings are that result, so they aren't rolled for or told again.
-			load("res://sim/own_face.gd").answer(w, n, nd, vantage, false, lines, facts)
+			if str(load("res://sim/own_face.gd").of_night(n, nd).get("how", "")) != "watch":   # on a watch, that was the result
+				load("res://sim/own_face.gd").answer(w, n, nd, vantage, false, lines, facts)
 			return {"lines": lines, "facts": facts}
 	# Asking for whereabouts must not disclose a watch result the gift question withheld.
 	if C.has_role_def(n.claimed_role):

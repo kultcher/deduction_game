@@ -56,7 +56,7 @@ static func judge(w, role: String, d: Dictionary, actor: String, night: int) -> 
 			var c: int = w.night_walkers.filter(func(wk): return wk["id"] != actor).size()
 			return {"truth": int(d.get("count", -1)) == c, "chance": 1.0 / float(maxi(3, w.living().size() - 1) + 1)}
 		"nightwatch":
-			if night != _latest_night(w):
+			if night != _latest_night(w) or not d.has("who"):
 				return {}
 			# Asked by day too, when World.visible_walkers would speak of the night to come.
 			var there: bool = not w.is_dark(night) and str(d.get("who", "")) in C.role_def("nightwatch").faces_out(w, actor, str(d.get("block", "")))

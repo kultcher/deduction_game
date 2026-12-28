@@ -85,9 +85,67 @@ func _watch() -> void:
 	w.changeling_face = nw.id
 	nw.poisoned = false
 	nw.beliefs = []
-	var rd: Dictionary = C.role_def("nightwatch").generate_reading(w, nw, {"watch_block": blk}, Mind)
-	check(rd["true"] and not rd.data.out and rd.data.who != nw.id, "a Night Watch who's shown only its own face tells of someone it didn't see (%s)" % rd.text)
-	check(rd.data.who != f.cl.id, "and never says it didn't see the one who really walked there")
+	var def = C.role_def("nightwatch")
+	var st = w.storyteller
+	st.mode = "auto"
+	st.lean = st.GOOD
+	# Its own face is the night's one report (Michael, Dec 28).
+	var rd: Dictionary = def.generate_reading(w, nw, {"watch_block": blk}, Mind)
+	check(rd.data == {"block": blk, "own_face": true} and rd["true"] and _own(nw).size() == 1 and _own(nw)[0].how == "watch", "a Night Watch who meets its own face reports that, and names nobody (%s)" % rd.text)
+	# Injected: who else walked there, and where the kill was.
+	var good = w.living_good().filter(func(m): return m != nw)[0]
+	w.night_walkers.append({"id": good.id, "block": blk, "path": [blk]})
+	nw.beliefs = []
+	check(def.generate_reading(w, nw, {"watch_block": blk}, Mind).data.has("own_face"), "ahead of someone good out there")
+	w.night_walkers.append({"id": w.demon_id, "block": blk, "path": [blk]})
+	nw.beliefs = []
+	var at_kill: Dictionary = def.generate_reading(w, nw, {"watch_block": blk}, Mind)
+	check(at_kill.data.get("out", false) and w.by_id[at_kill.data.who].is_evil() and _own(nw).is_empty(), "but not of someone evil out at the murder, and then it says nothing of its face (%s)" % at_kill.text)
+	w.night_walkers.pop_back()
+	st.lean = st.EVIL
+	var kinds: Dictionary = {}
+	for i in range(40):
+		nw.beliefs = []
+		kinds["own" if def.generate_reading(w, nw, {"watch_block": blk}, Mind).data.has("own_face") else "name"] = true
+	check(kinds.size() == 2, "leaning evil, it's one sighting among the rest (%s)" % str(kinds.keys()))
+	st.lean = st.GOOD
+	nw.poisoned = true
+	nw.beliefs = []
+	check(nw.gift_broken() and range(20).all(func(_i): return not def.generate_reading(w, nw, {"watch_block": blk}, Mind).data.has("own_face")) and _own(nw).is_empty(), "a broken Night Watch never reports it")
+	nw.poisoned = false
+	# In the street on its round it doesn't meet its face a second way: that's the gift's to say.
+	w.night_walkers = [{"id": f.cl.id, "block": blk, "path": C.BLOCKS.keys()}]
+	nw.out_last_night = true
+	nw.night_block = blk
+	for d in range(1, 41):
+		w.day = d
+		w._night_sightings()
+	check(_own(nw).is_empty(), "nor does it glimpse its own face besides its report")
+	# Telling of it.
+	w.day = 1
+	nw.beliefs = []
+	rd = def.generate_reading(w, nw, {"watch_block": blk}, Mind)
+	nw.info_log = [{"role": "nightwatch", "day": 1, "data": rd.data, "text": rd.text, "true": true, "shared": false}]
+	nw.history[w.time_key(1, C.NIGHT)] = "night:" + blk
+	w.day = 2
+	var lines: Array = []
+	var facts: Array = []
+	OwnFace.tell_town(w, nw, lines, facts)
+	check(lines.is_empty() and facts.is_empty(), "with its gift unclaimed, it says nothing before the town")
+	check(not OwnFace.answer(w, nw, 1, "", false, [], []), "nor in private, while its report is untold")
+	nw.claimed_role = "nightwatch"
+	var asked: Dictionary = Mind.answer_night(w, nw, 1)
+	check(not asked.facts.any(func(x): return x.kind == "own_face") and not "Changeling" in str(asked.lines), "asked about that night, it holds its report back without giving it away")
+	var told: Array = Mind.info_lines(w, nw, nw.info_log, "player")
+	check(told.size() == 1 and "Changeling" in str(told[0].text), "told, it's in its own words (%s)" % str(told[0].text))
+	check(load("res://sim/roles/psychologist.gd").companion_facts(w, nw, nw.info_log[0]).map(func(x): return x.kind) == ["own_face"], "and the Changeling's card goes with it")
+	Seeds.inject_claim(nw, "nightwatch")
+	Mind._public_disclosure(w, nw, lines, facts)
+	check(facts.filter(func(x): return x.kind == "own_face").size() == 1 and facts.filter(func(x): return x.kind == "info").size() == 1, "before the town, one report and one card for the face")
+	check(str(lines.map(func(l): return l.text)).count("Changeling") == 1, "said once (%s)" % str(lines.map(func(l): return l.text)))
+	var knows: Array = w.living_good().filter(func(o): return o != nw and o.ledger.keys().any(func(k): return str(k).begins_with("podium:%s:" % nw.id)))
+	check(knows.size() == w.living_good().size() - 1, "and everyone weighs it")
+	check(def.may_tell_sighting(nw, {"day": 1, "who": good.id, "block": blk}, Mind), "the report denies nobody")
 
 func _belief(n, nd: int, how: String, block: String) -> Dictionary:
 	return {"kind": "own_face", "who": n.id, "loc": "", "block": block, "day": nd, "phase": C.NIGHT, "how": how}

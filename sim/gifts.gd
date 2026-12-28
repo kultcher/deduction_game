@@ -5,7 +5,7 @@
 ##   {pair, role}              Archivist (a minion), Clerk (a gift): one of two holds it
 ##   {pair, secret}            Rumormonger: one of two carries a secret
 ##   {nbrs|group, count}       Hearthwitch, Dowser: how many of these are evil
-##   {block, who, out}         Night Watch: one person seen out there, or not
+##   {block, who, out}         Night Watch: one person seen out there, or not; or {block, own_face}: its own face
 ##   {executed, role}          Gravedigger: what the hanged really were
 ##   {block, same} / {count}   Surveyor (block alignment parity), Lamplighter (others out)
 ##   {trio}                    Chronicler: case-start townsfolk, secret-holder, and minion

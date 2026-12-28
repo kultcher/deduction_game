@@ -5,6 +5,9 @@
 ## the block was empty.
 ## These were the Wakeman's rules, an experiment (Michael, Dec 24). They replaced the first Night Watch, which learned of everyone who
 ## passed, on Michael's word: "Make the switch" (Dec 28).
+##
+## A Changeling out there in the watcher's own face can be the night's report instead, naming nobody: {"block", "own_face": true}
+## (Michael, Dec 28: "let's keep 'own face' if it's the most interesting thing that could be seen that night").
 extends "res://sim/role_def.gd"
 
 
@@ -23,6 +26,8 @@ func _init() -> void:
 
 
 func short_text(d: Dictionary, _src: String, nm: Callable) -> String:
+	if d.get("own_face", false):
+		return "%s: saw their own face" % content().block_name(d.get("block", "")).trim_prefix("the ")
 	return "%s: %s %s" % [content().block_name(d.get("block", "")).trim_prefix("the "), "saw" if d.get("out", false) else "didn't see", nm.call(d.get("who", ""))]
 
 
@@ -153,6 +158,25 @@ func _sound(w, block: String, opts: Array) -> Array:
 	return unseen if not unseen.is_empty() else seen
 
 
+## The Changeling out on `block` tonight in the watcher's own face, or "".
+static func _own_face_wearer(w, n, block: String) -> String:
+	for wk in w.visible_walkers():
+		if wk["id"] != n.id and block in wk.get("path", [wk["block"]]) and w.night_face_of(wk["id"], block) == n.id:
+			return wk["id"]
+	return ""
+
+
+## `pool` where the watcher's own face was out there too (Michael, Dec 28; the order is Quill's small call, from Seneschal's suggestion): it's told
+## of before anything but someone evil out at the murder. Leaning evil, it's one sighting among the rest.
+func _with_own_face(w, block: String, pool: Array) -> Array:
+	var st = w.storyteller
+	var own: Dictionary = {"own_face": true}
+	var seen: Array = pool.filter(func(o): return o.out)
+	if st != null and st.is_active() and st.lean == st.EVIL:
+		return seen + [own]
+	return seen if _kill_block(w) == block and seen.any(func(o): return w.by_id[o.who].is_evil()) else [own]
+
+
 static func _kill_block(w) -> String:
 	var hunter = w.night_killer()
 	for wk in w.night_walkers:
@@ -220,10 +244,16 @@ func generate_reading(w, n, ctx: Dictionary, _mind) -> Dictionary:
 		if errs and st != null:
 			st.note_reading(w, st.broken_cause(n), n, [picked.who], picked.out, not picked.out)
 	if picked == null:
-		if right.is_empty():
-			return {}
 		var pool: Array = _sound(w, block, right)
+		var wearer: String = "" if n.gift_broken() else _own_face_wearer(w, n, block)
+		if wearer != "":
+			pool = _with_own_face(w, block, pool)
+		if pool.is_empty():
+			return {}
 		picked = st.choose(w, "nightwatch", pool, Callable(), {"for": n.id, "block": block}) if st != null else w.pick(pool)
+		if picked.has("own_face"):
+			w.note_own_face(n, wearer, block, "watch")
+			return {"data": {"block": block, "own_face": true}, "text": "I watched %s: I saw my own face there" % content().block_name(block), "true": true}
 	var out: Dictionary = _entry(w, block, picked.who, picked.out)
 	out["true"] = picked.out == (picked.who in faces)
 	return out
@@ -297,6 +327,20 @@ func _harmless(w, n, block: String) -> Dictionary:
 	return {"entry": _entry(w, g.home_block if block == "" else block, g.id, false), "why": "said it didn't see %s, which harms nobody" % g.id}
 
 
+## Its own face, told in each voice's own words (Michael, Dec 22); "" for a report that names someone, told as any reading is.
+func voiced_reading(w, n, e: Dictionary, audience: String) -> String:
+	if load("res://sim/own_face.gd").of_reading(w, n, e).is_empty():
+		return ""
+	var said: Dictionary = load("res://sim/own_face.gd").line(w, n, {"block": e.data.block, "day": e.day, "how": "watch"}, audience == "town")
+	return str(said.get("text", ""))
+
+
+## Told to the town, its own face goes on the board and into everyone's reckoning with it.
+func after_public_reading(w, n, e: Dictionary, lines: Array, facts: Array, _mind) -> void:
+	if not load("res://sim/own_face.gd").of_reading(w, n, e).is_empty():
+		load("res://sim/own_face.gd").tell_now(w, n, lines, facts)
+
+
 func bluff_reading_at(w, n, block: String) -> Dictionary:
 	return _harmless(w, n, block)
 
@@ -367,7 +411,7 @@ static func may_tell_sighting(n, b: Dictionary, mind) -> bool:
 	for e in n.info_log:
 		if str(e.get("role", "")) != "nightwatch" or int(e.get("day", -1)) != int(b.day):
 			continue
-		if not mind.reading_disclosed(n, e) or (not bool(e.data.out) and e.data.who == b.who and e.data.block == b.block):
+		if not mind.reading_disclosed(n, e) or (not bool(e.data.get("out", true)) and str(e.data.get("who", "")) == str(b.who) and e.data.block == b.block):
 			return false
 	return true
 
