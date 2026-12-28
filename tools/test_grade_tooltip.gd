@@ -149,6 +149,8 @@ func _revising() -> void:
 		var grade: float = ed.canvas.badges[id].lr
 		var from: float = exp(ed._pulls[id].full)
 		check(absf(from - grade) < 0.001, "from the same case as the grade (x%.2f, x%.2f)" % [from, grade])
+	if id != "":
+		await _slips(id)
 	ed.queue_free()
 	await process_frame
 
@@ -182,6 +184,20 @@ func _believed() -> void:
 
 func _chip() -> String:
 	return str(ed.canvas.tips.filter(func(x): return x.has("case"))[0].chip)
+
+## The badge never covers the case's number or leaves its card: what doesn't fit goes on a slip above (Herald, Dec 28).
+func _slips(id: String) -> void:
+	var said: Dictionary = ed.canvas.badges[id].duplicate(true)
+	for b in [["strong", 82, false, "Strong · 82% old news", ""], ["contradicts", 82, false, "Argues against", "82% old news"], ["contradicts", 100, true, "Argues against", "points elsewhere · 100% old news"]]:
+		ed.canvas.badges[id] = {"ready": true, "category": b[0], "lr": 1.0, "old_news": b[1], "points_elsewhere": b[2]}
+		ed.canvas.queue_redraw()
+		await process_frame
+		await process_frame
+		var chips: Array = ed.canvas.tips.filter(func(t): return t.get("case", "") == id)
+		var card: Rect2 = ed.canvas.hit[id]
+		check(chips[0].chip == b[3] and (chips[1].slip if chips.size() > 1 else "") == b[4], "%s%s" % [b[3], ", and above it: " + b[4] if b[4] != "" else ", all in one"])
+		check(chips.all(func(t): return t.rect.position.x >= card.position.x and t.rect.end.x <= card.end.x) and chips[0].rect.position.x > card.position.x + 90.0 * ed.canvas.zoom, "it stays on the card, clear of its number")
+	ed.canvas.badges[id] = said
 
 func _tip() -> String:
 	return str(ed.canvas.tips.filter(func(t): return t.has("case"))[0].text)
