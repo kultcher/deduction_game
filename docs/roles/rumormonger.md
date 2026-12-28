@@ -117,9 +117,9 @@ pressure (Dec 26). This isn't built yet. It belongs to [good_lies.md](../design/
 | Evil | Whoever could best use a claim of that Burden, such as the Demon for Marked | Not someone evil is framing, since the rumour speaks for them too |
 | Good | The other way round | The other way round |
 
-**A poisoned reading is all random.**
-- **Poisoned:** it names two people who carry no Burden, passing over evil's Demon frame, and any Burden from the script. That can be the one really in play, but it's
-  never true of either person.
+**The Storyteller chooses a poisoned reading too** (Dec 28). It names two people who carry no Burden, so it's never true of either, and it passes over evil's Demon frame.
+- **Leaning evil:** two good people who may be Delusional. With no Delusional on the script, the Burden in play on two others.
+- **Otherwise:** that about half the time, and the rest at random, with any Burden from the script.
 
 ## Claiming the gift
 
@@ -145,15 +145,16 @@ already out.
 **Whom it names.** Once it has told the town, each of the two is worth less to the Demon, the more the town suspects them. Nothing changes for someone the town trusts.
 
 **Claiming a Burden.** Evil is half as likely to claim one it hasn't got once anyone claims to be the Rumormonger, because a real one could name the holder. That
-doesn't apply to someone a rumour has named for that same Burden (#1570). If a Rumormonger has told the town the Ill-Omened is in play and the holder dies without claiming it, evil claims it
+doesn't apply to someone a rumour has named for that same Burden (#1570). Where a teammate made that rumour up, and the town has heard it, they're twice as likely as usual (Dec 28). If a Rumormonger has told the town the Ill-Omened is in play and the holder dies without claiming it, evil claims it
 only 15% of the time.
 
 **Bluffing it.** The reading is made up on the first night:
-- **35% of the time,** if Delusional is on the script, it says one of two good people is Delusional.
-- **Otherwise** it names a teammate beside a good person, with any Burden from the script, picked at random.
+- **If the Ill-Omened is in play,** it names the real holder beside a teammate (Dec 28), unless evil is framing the holder as the Demon. If the lie looks weak, only the teammate is swapped.
+- **Otherwise, 35% of the time,** if Delusional is on the script, it says one of two good people is Delusional.
+- **The rest of the time** it names a teammate beside a good person, with any Burden from the script, picked at random. It never picks the Ill-Omened while a real one is in play.
 - **If the lie looks weak,** it can swap either person for a bystander.
 
-Evil always knows from the start who is Ill-Omened, or that nobody is. The bluffer doesn't use that when it picks a Burden.
+Evil always knows from the start who is Ill-Omened, or that nobody is.
 
 ## The values
 
@@ -163,11 +164,12 @@ Evil always knows from the start who is Ill-Omened, or that nobody is. The bluff
 |---|---|---|
 | `Evil.BLUFF_BLEND_PROB` | 0.35 | How often a bluffer says two good people may be Delusional |
 | `Burden.BLUFF_RUMORMONGER_DAMP` | 0.5 | How likely evil is to claim a false Burden once someone claims Rumormonger, against its usual chance |
+| `Burden.BLUFF_RUMOURED_BOOST` | 2.0 | How much likelier evil is to claim a Burden a teammate's made-up rumour has given it (Michael, Dec 28) |
 | `Evil.OMEN_DEAD_BLUFF_RUMOR_CHANCE` | 0.15 | How often evil claims a dead person's Ill-Omened once a Rumormonger has shown it in play |
 | `Evil.KILL_BETTER_HANGED` | -3.0 | How much less someone named is worth to the Demon, times how much the town suspects them |
 | `Evil.KILL_SPENT_INFO_CLAIM` | 0.0 | What its claim is worth to the Demon once its reading is out |
 
-**Tests:** `test_bluff_blend` (evil's Rumormonger), `test_storyteller_demon_frame`, `test_roles_secrets`.
+**Tests:** `test_rumour_pair`, `test_bluff_blend` (evil's Rumormonger), `test_storyteller_demon_frame`, `test_roles_secrets`.
 
 ---
 
@@ -180,7 +182,7 @@ Evil always knows from the start who is Ill-Omened, or that nobody is. The bluff
 
 **Decided and built** (Michael, Dec 28; Beadle):
 - **The Storyteller chooses a poisoned reading too.** Leaning evil, it says two good people may be Delusional. That casts doubt on their gifts, and hides whoever really is. With no Delusional
-  on the script, it puts the Burden in play on two people who don't have it. Otherwise the reading is random, as before.
+  on the script, it puts the Burden in play on two people who don't have it. Otherwise it's that about half the time, and random the rest.
 - **If the Ill-Omened is in play, evil's bluffer says so,** and names the real holder beside a teammate. The exception is a holder evil is framing as the Demon, whom no made-up reading may clear
   (Dec 12). Then it makes up another Burden, and never the Ill-Omened, since the real one would speak up when nominated.
 - **A teammate a bluffer has given a Burden is twice as likely to claim it,** once the town has heard the rumour. They still claim one only when they have something to explain, so it stays rare.
