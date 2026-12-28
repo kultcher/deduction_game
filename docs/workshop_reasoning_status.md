@@ -667,7 +667,7 @@ not NPC memory of the answer as a fact.
   `workshop/live_activity_pack.gd`).
   An excused lie is softer still: about 1 in 3 when it's excused by an answer given when confronted, and a little over 1 in 4 when
   they own up unasked, by claiming a gift that walks with a report for that very night, told no earlier than the "home" (Michael,
-  Dec 26 and 27; playtest 70821). Both ways, it counts once, as the first. Evil's bluff counts the same (`LiveAssessment._mark_excuses`).
+  Dec 26 and 27; playtest 70821). Both ways, it counts once, as the first. What order things were said in is the order the listener heard them. A Medium who tells of a visit has said they were out that night. Evil's bluff counts the same (`LiveAssessment._mark_excuses`).
 - **What a fallen curse proves, to evil's estimate of the town too.** A Revenant's curse, beside the vote
   and the hanging it fell on, proves the hanged soul was evil and that someone who voted for it has
   turned. Townsfolk's own views read that from the public record, and so does the view evil uses to guess

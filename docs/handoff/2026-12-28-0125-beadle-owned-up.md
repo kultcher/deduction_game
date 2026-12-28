@@ -15,6 +15,9 @@ up unasked wasn't. Michael asked for it on Dec 26, and chose the strength on Dec
 - **It softens less than admitting it when confronted.** Doing both counts once, as the admission does.
 - **It goes by what was said, so evil's bluff gets it too.**
 
+- **Fixed after Codex's review (Claude-Lantern):** in a townsperson's own view, a report told *before* the "home" softened it too, because the
+  "home" had lost when it was said. And a Medium who told of a visit got nothing. Both are checked through a listener's own view.
+
 ## New constant
 `Workshop.OWNED_UP_ALIBI_OUT` = 0.27, the middle of the strengths Michael was shown. A lie left standing is 0.2, and one admitted when confronted is 0.35 (`EXCUSED_OWN_ALIBI_OUT`, unchanged).
 
@@ -25,7 +28,7 @@ None.
 - **The first vote on Agnes in 70821,** replayed: 3 votes of the 6 needed, down from 6 (measured Dec 27, at 0.27).
 - **Bot games, at the strongest setting (0.35) only:** 40 seven-person and 19 ten-person deals, with and without. 16 people owned up, 13 of them evil, because evil is caught out at night more often. Good wins 23 → 24 and
   10 → 11. That's too few games to show a small effect.
-- `test_caught_lie_softening` covers it (20 checks).
+- `test_caught_lie_softening` covers it (28 checks).
 - Golden is identical on all five seeds.
 - 29 related suites that a PR's CI skips are running, and I'll add the result to the PR.
 

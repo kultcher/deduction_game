@@ -36,6 +36,7 @@ func _init() -> void:
 	_views()
 	_softer()
 	_owned_unasked()
+	_owned_as_heard()
 	_contradicted_doubt()
 	_admitted_place()
 	_shared_admission()
@@ -138,6 +139,57 @@ func _owned_unasked() -> void:
 	check(rate.call(false, 3, {"role": "surveyor", "data": {"block": "hill", "same": false}}) < 0.0, "a gift that stays home explains nothing")
 	check(rate.call(false, 3, watch, [], 2) < 0.0, "a report for another night explains nothing")
 	check(is_equal_approx(rate.call(false, 3, watch, [{"excuse": "admit", "excuses_night": 1}]), Tuning.Workshop.EXCUSED_OWN_ALIBI_OUT), "owning up both ways softens it once, as an excuse does")
+
+
+## The same in a townsperson's own view of what they've heard, and for a Medium (Codex on #1577). Each statement is told to them on its day.
+func _owned_as_heard() -> void:
+	var soft: float = Tuning.Workshop.OWNED_UP_ALIBI_OUT
+	# The "home" rate in the view of someone who hears `x` say "I was home" about `night` two days on, and tell `report` the day after that or the day before; and the Workshop's.
+	var rates := func(late: bool, report: Callable, night: int = 1) -> Array:
+		var f: Dictionary = _game()
+		var g = f.g
+		var w = g.w
+		var x = f.x
+		var l = w.living_good().filter(func(n): return n != x)[0]
+		var dead = w.living_good().filter(func(n): return n != x and n != l)[0]
+		var tell := func(day: int, card: Dictionary):
+			w.day = day
+			GameBoard.add_card(g, {"source": x.id, "phase": C.NIGHT}.merged(card))
+			var receipt: Dictionary = Mind.WorkshopLedger.Evidence.normalize_card({"source": x.id, "via": x.id, "phase": C.NIGHT, "learned": [{"day": day, "phase": w.phase, "via": x.id}]}.merged(card))
+			Mind.ledger_hear(w, l, "heard:" + receipt.id, [], 0.9, [x.id, day, "report"],
+				{"kind": "tell", "workshop_card": receipt, "workshop_teller": x.id, "workshop_origin": x.id, "workshop_public": false})
+		var said: Dictionary = report.call(w, dead)
+		var home: Dictionary = {"kind": "alibi", "subject": [x.id], "day": night, "home": true, "block": x.home_block, "text": "HOME"}
+		if not late:
+			tell.call(night + 1, said)
+		tell.call(night + 2, home)
+		if late:
+			tell.call(night + 3, said)
+		w.day = night + 3
+		var plan: Dictionary = Shared.prepare(Bridge.capture(g, [], l.id, "private", l), {}, l.ledger, {})
+		var heard: Dictionary = {}
+		for c in plan.get("prepared", {}).get("view", {}).get("cards", []):
+			if str(c.get("text", "")) == "HOME":
+				heard = c
+		check(not heard.is_empty(), "the listener holds the \"home\"")
+		return [float(heard.get("out_rate", -1.0)), float(_card(Live.view(g), "HOME").get("out_rate", -1.0))]
+	var watch := func(w, dead) -> Dictionary: return {"kind": "info", "day": 1, "role": "nightwatch", "data": {"block": "market", "seen": [dead.id]}, "text": "WATCH"}
+	# Injected: the Demon killed someone on night 1. The Medium visits them on night 2, and hears they were home the night before the case.
+	var visit := func(w, dead) -> Dictionary:
+		dead.alive = false
+		dead.death_day = 1
+		dead.death_cause = "demon"
+		w.public_log.append({"kind": "demon_death", "day": 1, "phase": C.NIGHT, "subjects": [dead.id]})
+		return {"kind": "info", "day": 2, "role": "medium", "data": {"dead": dead.id, "item": {"type": "home", "night": 0}}, "text": "VISIT"}
+	var same := func(got: Array, want: float) -> bool: return got.all(func(r): return is_equal_approx(r, want) if want > 0.0 else r < 0.0)
+	var late: Array = rates.call(true, watch)
+	check(same.call(late, soft), "heard in order, owning up softens it for a listener and in the Workshop alike (%s)" % str(late))
+	var early: Array = rates.call(false, watch)
+	check(same.call(early, -1.0), "a report told before the \"home\" softens it for neither (%s)" % str(early))
+	var medium: Array = rates.call(true, visit, 2)
+	check(same.call(medium, soft), "a Medium who tells of the visit has owned up to being out (%s)" % str(medium))
+	var medium_early: Array = rates.call(false, visit, 2)
+	check(same.call(medium_early, -1.0), "but not where they told of it before the \"home\" (%s)" % str(medium_early))
 
 
 func _case(g, target: String, texts: Array) -> Dictionary:
