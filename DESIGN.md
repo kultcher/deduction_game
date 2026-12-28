@@ -643,8 +643,6 @@ Benched: **Hearthwitch** (learns how many living lane-neighbours are evil; kept 
     `StorytellerDeal._curate_bluffs`, [tailored_bluffs.md](docs/design/tailored_bluffs.md)). A Lamplighter fits both but fills only
     one. The rest are wildcards, with a lean towards a first-night role. When the good people hold every role of one kind, the
     nearest set is dealt. Forced bluffs count towards the two.
-  - **The Lamplighter is about seven times less likely** when a good Night Watch was dealt, who'd contradict its counts. It doesn't count
-    as the set's walker then either, even when that leaves evil with no walking bluff (Michael, Dec 25).
   - It's the same on every Storyteller setting.
   - An invented Archivist reading usually names an absent Minion on the script. It can still name the Revenant occasionally even with another Minion dealt, so that answer is not an alignment tell. The ordinary pool otherwise favours non-Revenants; a dead Archivist's invented message also follows the rule except when evil wants its Revenant hanged. Untold readings can be revised if a Gainsayer excluded the named Minion (#1567, #1575).
 - A demon kill is **strong but not certain** evidence of goodness: future demons may kill
@@ -1831,11 +1829,6 @@ log, never in `w.npcs`. Plan and history: `docs/archive/shadow_self_plan.md`.
     nominated. The old readings fall, whoever they named is relieved, and everyone who heard trusts it less, most of all those who had acted
     on the lie. Good people use the same act to take back a safety lie (below).
   - **The Martyr's declaration:** an evil soul that declares switches its bluff to Martyr.
-  - **A Night Watch is in play** (Michael, Dec 22; `sim/lamp_bluff.gd`): before claiming, evil drops a planned
-    Lamplighter once it learns of one. A claim, a rumour, or a reading naming two people is enough, but not one
-    evil made up or broke. It takes a spare that stays home at night first, otherwise the next on its list. With
-    no spare it guesses at a gift on the script that it has no sign anyone holds, leaving hinted gifts for last.
-    The Sexton isn't covered.
 
   **Not going ahead:** switching just because another gift would serve better (closed unbuilt, Michael, Nov 20).
 - **Throw a teammate under the bus** beyond what the override gives: a pressured minion

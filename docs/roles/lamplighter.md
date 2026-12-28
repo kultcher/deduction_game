@@ -14,7 +14,7 @@ The rules every role shares are in [general_rules.md](general_rules.md).
 | **Side and kind** | Good; information, every night from the first |
 | **In game** | "Each night, walks the lamp route and learns how many other people were out." |
 | **Walks at night** | Yes, through every block, and home again |
-| **Code** | `sim/roles/lamplighter.gd` (the gift, the broken count and evil's bluff), `sim/lamp_bluff.gd` (evil dropping the bluff); the judge's side in `LiveActivity._list_mix` (`workshop/`) |
+| **Code** | `sim/roles/lamplighter.gd` (the gift, the broken count and evil's bluff); the judge's side in `LiveActivity._list_mix` (`workshop/`) |
 | **On a script** | On the default one and on Lesser Evils |
 
 ---
@@ -89,8 +89,7 @@ What the Storyteller chooses, and why, is in [storyteller.md](../design/storytel
 - **It leans high, not low** (Dec 28). A count that's too high is nearly impossible to disprove, while a single sighting can catch one that's too low. So it goes one low only when the person evil is
   framing claims to walk. Otherwise it goes one high, when there's a reason to.
 - **The Demon bluffing it counts the killer too,** because an honest Lamplighter would have (Dec 27).
-- **Evil drops the bluff once it learns a Night Watch is in play** (Dec 22), and is seven times less likely to be given it then (Dec 24). It doesn't avoid the bluff beside a
-  Wakeman, who names one person a night and so rarely shows a count is wrong (Dec 28).
+- **Evil doesn't avoid the bluff beside a Night Watch,** who names one person a night and so rarely shows a count is wrong (Dec 28).
 
 ---
 
@@ -125,9 +124,6 @@ The hints it can give are "a night-sight gift" and "a gift of light against the 
 
 **Killing and poisoning it.** A claim is worth 2.0, less than most information gifts.
 
-**Dropping the bluff.** Before it has claimed, or told anyone a reading, evil gives up this bluff once a good person's claim or reading shows that a Night Watch is in play. It takes a spare that stays
-home if it has one, and otherwise guesses.
-
 **Bluffing it.** It starts from the same number of known walkers as the broken gift. Then it adds or takes away one, for the first of these reasons that fits, and keeps to it while the reason holds:
 
 | | When | Why |
@@ -146,9 +142,8 @@ If the count would make evil look worse, it can say one more or one less instead
 |---|---|---|
 | `Storyteller.MISTAKEN_PLAUSIBLE_SHARE` | 0.5 | How often a broken count helps evil when the lean doesn't decide |
 | `Evil.KILL_CLAIM_BY_ROLE` | 2.0 | What a claim is worth to the Demon |
-| `BLUFF_LAMP_WATCHED` | -5.0 | How much less likely evil is to be given the bluff beside a real Night Watch |
 
-**Tests:** `test_lamplighter_bluff`, `test_lamplighter_count_mix`, `test_lamp_bluff_drop`, `test_lamp_answer`, `test_lamp_picker`, `test_storyteller_batch4`.
+**Tests:** `test_lamplighter_bluff`, `test_lamplighter_count_mix`, `test_lamp_answer`, `test_lamp_picker`, `test_storyteller_batch4`.
 
 ---
 
@@ -160,6 +155,6 @@ If the count would make evil look worse, it can say one more or one less instead
 |---|---|---|---|
 | 1 | Evil's bluff goes one low only when its frame is one of the people who claim to walk. Otherwise it goes one high, when there's a reason to. | It goes one low whenever any good person has claimed to walk, which is most games by day 3. It only goes high when nobody has. | Beadle |
 
-*Row 2: evil doesn't avoid the bluff beside a Wakeman. It doesn't today, so nothing changes.*
+*Row 2: evil doesn't avoid the bluff beside a Night Watch that tells of one person. Built with that Night Watch.*
 
 *Row 3: the gift isn't too easy to confirm. Nothing changes.*

@@ -216,7 +216,6 @@ test_kill_proof 47.8
 test_kill_score_roles 21.1
 test_kill_wheel 5.8
 test_known_lie_role 7.4
-test_lamp_bluff_drop 165.3
 test_lamplighter_bluff 5.5
 test_lamplighter_count_mix 17.0
 test_liars_watch_list 5.7
@@ -284,6 +283,7 @@ test_new_case_scripts 10.9
 test_night0_fake_sightings 22.3
 test_night_order 8.8
 test_night_sighting_rebuttal 59.1
+test_nightwatch_bluff 51.5
 test_nightwatch_bluff_teammates 157.9
 test_nightwatch_false_word 12.0
 test_nightwatch_judge 11.1
@@ -497,7 +497,6 @@ test_vote_hands 5.3
 test_vote_shape 3.2
 test_vouch_caught 65.0
 test_wakeman 6.6
-test_wakeman_bluff 51.5
 test_walker_read 5.2
 test_walker_self_conviction 4.2
 test_ward_thanks 12.4

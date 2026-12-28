@@ -382,10 +382,6 @@ Recency is attention-only (`sim/recency.gd`):
   reading by whom it names, or by whether any of evil's use the place when it can't remember
   (`FabricationCheck.keep_true`, from `evil_plan.team_then`). Neither makes evil take them for Delusional. Evil's
   choices only: no good mind's beliefs change.
-- **The family of a gift someone hinted at** (Michael, Dec 22; Codex on #1308): evil told a hint in private
-  remembers which family it named, on its record of the threat, and teammates pool it. It's read only when an
-  evil soul drops a Lamplighter bluff, having learned a Night Watch is in play, and has to guess at another
-  gift: hinted families go last (`sim/lamp_bluff.gd`). Evil's choices only: no good mind's beliefs change.
 - **A faked quiet night** (`evil_plan.fake_quiet`; Michael, Dec 22; smarter evil 3.4): evil remembers
   the night the Demon walked to a dead soul's home instead of killing, for whose bluff, and whom it
   spared. It happens once a game. A Warden bluffer's door that night and a Veteran bluffer's made-up

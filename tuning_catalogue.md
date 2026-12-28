@@ -99,7 +99,6 @@ reads through another tuning constant. An unindexed value is not necessarily unu
 | `BLUFF_NO_WALKER_COVER` | `-2.5` |  | `sim/storyteller_deal.gd` |
 | `BLUFF_BRICKED_EXCESS` | `-2.5` |  | `sim/storyteller_deal.gd` |
 | `BLUFF_FIRST_NIGHT` | `2.5` | A set with a first-night role beside its walking and ongoing-info ones (Michael, Dec 24): liked about as much as walker cover. | `sim/storyteller_deal.gd` |
-| `BLUFF_LAMP_WATCHED` | `-5.0` | The Lamplighter in a set when a good Night Watch was dealt, who'd contradict its counts (Michael, Dec 24): about 7 times less likely. | `sim/storyteller_deal.gd` |
 | `EVIL_CLUSTER_10` | `-4.0` |  | `sim/storyteller_deal.gd` |
 | `EVIL_CLUSTER_7` | `-2.5` |  | `sim/storyteller_deal.gd` |
 | `UNREQUITED_CROSS_BLOCK` | `2.5` |  | `sim/storyteller_deal.gd` |
@@ -949,7 +948,7 @@ reads through another tuning constant. An unindexed value is not necessarily unu
 | `SPOKEN_CAUSE_TESTS` | `2` |  | `workshop/suspicion_cause.gd` |
 | `SPOKEN_BESIDE_TESTS` | `2` |  | `workshop/suspicion_cause.gd` |
 | `SPOKEN_TEST_MAX_CARDS` | `12` |  | `workshop/suspicion_cause.gd` |
-| `DOUBT_FALSE_NW_GENERAL` | `0.5` | Shared-model source and interval doubt (`workshop/source_doubt.gd`) | `workshop/source_doubt.gd` |
+| `DOUBT_FALSE_NW_GENERAL` | `0.5` | Shared-model source and interval doubt (`workshop/source_doubt.gd`) | (no indexed use) |
 | `DOUBT_CAUGHT_ALIBI_NIGHT` | `0.75` |  | `workshop/source_doubt.gd` |
 | `DOUBT_CAUGHT_ALIBI_GENERAL` | `0.55` |  | `workshop/source_doubt.gd` |
 | `DOUBT_GD_MAX_SOURCE_DOUBT` | `0.5` |  | `workshop/source_doubt.gd` |

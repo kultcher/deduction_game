@@ -340,9 +340,8 @@ sim/confront.gd   how someone answers when the player confronts them with a secr
 sim/fabrication_check.gd  whether a fabricated reading would point the town at its teller
 sim/lie_guilt.gd  how sure an NPC is that a claim about itself was a lie, not an honest slip
 sim/evil_teamwork.gd  the Poisoner and the Demon planning together: evening meetings, shared targets
-sim/lamp_bluff.gd, caught_out.gd, denied_excuse.gd
-                  evil's bluffs meeting the facts: dropping a Lamplighter bluff beside a Night
-                  Watch, a bluff that explains a night it was seen out, excuses already ruled out
+sim/caught_out.gd, denied_excuse.gd
+                  evil's bluffs meeting the facts: a bluff that explains a night it was seen out, excuses already ruled out
 sim/relay_contest.gd, own_face.gd, stayed_in.gd, gainsayer_callout.gd
                   things said before the town: "That isn't what they told me", "I saw my own
                   face", "You never left your house", a Gainsayer calling out a burden claim
