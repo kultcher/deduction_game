@@ -27,7 +27,7 @@ static func _move_role_code(role: String) -> int:
 	if role == "":
 		return 0
 	match role:
-		"nightwatch", "wakeman":  # a Wakeman is a watch that speaks of one person (slot 16)
+		"nightwatch":  # it speaks of one person (slot 16)
 			return 1
 		"warden":
 			return 2
@@ -425,7 +425,7 @@ static func _pack_activity_cards(ids: Array, homes: PackedInt32Array, cards: Arr
 					seen_m |= (1 << sn_i)
 			card_ints[off + 6] = seen_m
 			card_ints[off + 11] = _block_code(str(data.get("block", "")))
-			# The one person it speaks of, as a mask (the Wakeman; an unknown name is nobody here); 0 for a list.
+			# The one person it speaks of, as a mask (an unknown name is nobody here); 0 where it names nobody.
 			var about: String = WatchReports.only_about(card)
 			card_ints[off + 16] = 0 if about == "" else 1 << int(id_idx.get(about, 30))
 			card_ints[off + 18] = 0  # who has an error of their own ([19]): set with the stolen face, below
@@ -496,8 +496,8 @@ static func _pack_activity_cards(ids: Array, homes: PackedInt32Array, cards: Arr
 			# The rate a holder of the Unrequited keeps, in billionths (LiveActivityKernel.UnrequitedLikelihood).
 			card_ints[off + 19] = roundi(float(card.get("out_rate", GOOD_OWN_ALIBI_OUT)) * 1e9)
 		else:
-			# The kernel never reads report_error for Sexton or Gravedigger (it reads it for Night Watch,
-			# Wakeman, Monitor); keeping nw_err here lets listeners who doubt a bell or Gravedigger reading
+			# The kernel never reads report_error for Sexton or Gravedigger (it reads it for the
+			# Night Watch and Monitor); keeping nw_err here lets listeners who doubt a bell or Gravedigger reading
 			# differently share cached walks (Lantern).
 			var is_maniac_err_role: bool = str(card.get("kind", "")) == "report" and str(card.get("role", "")) in ["sexton", "gravedigger"]
 			card_doubles[out_i * 2 + 1] = nw_err if is_maniac_err_role else clampf(float(card.get("report_error", nw_err)), nw_err, 0.45)
@@ -534,7 +534,7 @@ static func _pack_activity_cards(ids: Array, homes: PackedInt32Array, cards: Arr
 					card_ints[off + 18] |= kept
 					card_ints[off + 19] = roundi(fc * 1e9)
 			elif kind_code == 7 and move_rc == 1 and (card_ints[off + 16] == 0 or card_ints[off + 6] != 0):
-				# (A Wakeman's "wasn't there" is never told of a stolen face, so it takes no error from one.)
+				# (A Night Watch's "wasn't there" is never told of a stolen face, so it takes no error from one.)
 				# A list speaks of everyone, so its error is by person (Codex on #911): the proven
 				# innocent keep the whole chance, in [18] (who) and [19] (their error, in billionths).
 				var told_err: float = card_doubles[out_i * 2 + 1]
@@ -585,7 +585,7 @@ static func _has_route_night(cards: Array) -> bool:
 			continue
 		if int(c.get("night", -1)) < 0:
 			continue
-		if k in ["sighting", "coverage", "alibi"] or is_night_refusal(c) or (k == "report" and str(c.get("role", "")) in ["nightwatch", "wakeman", "warden", "lamplighter", "veteran", "medium", "monitor", "confessor"]):
+		if k in ["sighting", "coverage", "alibi"] or is_night_refusal(c) or (k == "report" and str(c.get("role", "")) in ["nightwatch", "warden", "lamplighter", "veteran", "medium", "monitor", "confessor"]):
 			return true
 	return false
 
@@ -620,14 +620,11 @@ static func _route_cache_cards(cards: Array, answers: Dictionary, strict_reports
 			if role_s == "lamplighter":
 				var pos: Array = answers.get(c.get("id", ""), {}).get("positive", []) if not answers.is_empty() else []
 				out.append(["lamplighter", night, str(c.get("source", "")), bool(c.get("duty_only", false)), int(c.get("data", {}).get("count", 0)), pos])
-			elif role_s in ["nightwatch", "wakeman", "warden", "medium", "monitor", "veteran", "confessor"]:
+			elif role_s in ["nightwatch", "warden", "medium", "monitor", "veteran", "confessor"]:
 				if not strict_reports:
 					out.append(["r_night", night])
 				elif role_s == "nightwatch":
-					var nw_d: Dictionary = c.get("data", {}) if c.get("data") is Dictionary else {}
-					out.append(["nw", night, str(c.get("source", "")), bool(c.get("duty_only", false)), str(nw_d.get("block", "")), nw_d.get("seen", [])])
-				elif role_s == "wakeman":
-					out.append(["wk", night, str(c.get("source", "")), bool(c.get("duty_only", false)), str(c.get("data", {}).get("block", "")), WatchReports.only_about(c), WatchReports.seen(c)])
+					out.append(["nw", night, str(c.get("source", "")), bool(c.get("duty_only", false)), str(c.get("data", {}).get("block", "")), WatchReports.only_about(c), WatchReports.seen(c)])
 				elif role_s == "monitor":
 					var m_d: Dictionary = c.get("data", {}) if c.get("data") is Dictionary else {}
 					out.append(["mon", night, str(c.get("source", "")), bool(c.get("duty_only", false)), str(m_d.get("block", "")), bool(m_d.get("walked", false))])

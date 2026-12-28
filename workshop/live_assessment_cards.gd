@@ -12,7 +12,7 @@ extends "res://workshop/live_assessment_validity.gd"
 ## (a claimed walking gift's account) is contradicted once the night is past and the view
 ## holds no report of that gift from its owner for that night, only the claimed duty.
 ## Owning up unasked counts too, for less: OWNED_UP_ALIBI_OUT (Michael, Dec 26 and 27; playtest 70821, finding 2: Agnes said "I was home", then claimed
-## the Wakeman with a report for that night, and was hanged for the lie): a report of a gift that walks, told no
+## the Night Watch with a report for that night, and was hanged for the lie): a report of a gift that walks, told no
 ## earlier than the "home" it corrects (`told`: told_ticks). A bare claim says nothing of that night. It goes by the cards, so evil's
 ## bluff gets it too, and the rate is set once a person and night, however often they owned up; both ways, the excuse's.
 static func _mark_excuses(cards: Array, today: int, told: Dictionary = {}) -> void:
@@ -322,13 +322,11 @@ static func activity_card(e: Dictionary, snapshot: Dictionary) -> Dictionary:
 				card["watch_claim"] = true
 				card["duty_only"] = true
 				card["kind"] = "report"
-				# Whose round it was: read as a Night Watch's, a Wakeman's own account clashed with its claim, and it was
-				# judged evil for certain (stand-in review of #1408).
 				var watch_role: String = str(e.content.get("duty", "nightwatch"))
 				if watch_role not in WatchReports.ROLES:
 					return {}
 				card["role"] = watch_role
-				card["data"] = {"block": block, "seen": []} if watch_role == "nightwatch" else {"block": block}
+				card["data"] = {"block": block}
 			elif e.content.get("duty_claim", false) and str(e.content.get("duty", "")) in ["medium", "lamplighter", "sexton"]:
 				var duty_role: String = str(e.content.duty)
 				if e.subjects != [e.source] or block not in C.BLOCKS or night < (1 if duty_role in ["medium", "sexton"] else 0):
@@ -512,7 +510,7 @@ static func testimony_card(e: Dictionary, snapshot: Dictionary) -> Dictionary:
 	receipt.content.data = data
 	if not reading_valid(receipt, snapshot.people.map(func(p): return p.id), snapshot.rules.modifier_options):
 		return context
-	if role in ["nightwatch", "wakeman", "warden", "lamplighter", "veteran", "martyr", "sexton"]:
+	if role in ["nightwatch", "warden", "lamplighter", "veteran", "martyr", "sexton"]:
 		var seen: Array = WatchReports.seen_in(role, data)
 		if not seen.is_empty():
 			context.merge({"kind": "sighting", "subject": seen[0], "subjects": seen.duplicate(), "night": observed.day, "block": data.block,

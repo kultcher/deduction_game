@@ -1,9 +1,8 @@
-## Reports of who was out on a block at night: a Night Watch's list, which speaks of everyone, and the
-## Wakeman's reading (experimental; Michael, Dec 24), which speaks of one person: seen out there, or not.
-## The one place that knows how each says it, so the movement model, the doubts and the search read both alike.
+## The Night Watch's report on a block at night, which speaks of one person: seen out there, or not (the Wakeman's rules under the
+## Night Watch's name; Michael, Dec 24 and 28). The one place that knows how it says it, so the movement model, the doubts and the search read it alike.
 extends RefCounted
 
-const ROLES: Array = ["nightwatch", "wakeman"]
+const ROLES: Array = ["nightwatch"]
 
 
 static func is_watch(card: Dictionary) -> bool:
@@ -17,13 +16,11 @@ static func seen(card: Dictionary) -> Array:
 
 
 static func seen_in(role: String, data: Dictionary) -> Array:
-	if role == "wakeman":
-		return [data.who] if bool(data.get("out", false)) and data.has("who") else []
-	return data.get("seen", []) if role == "nightwatch" else []
+	return [data.who] if role in ROLES and bool(data.get("out", false)) and data.has("who") else []
 
 
-## The one person it speaks of, or "" where it speaks of everyone (a list leaves out whom it didn't see).
-## Not naming the others is no word about them: the Storyteller picks whom a Wakeman learns of, and people
+## The one person it speaks of, or "" where it names nobody (its watcher's account of the round alone).
+## Not naming the others is no word about them: the Storyteller picks whom a watch learns of, and people
 ## read that choice as saying nothing (Michael, Dec 24: keep it simple).
 static func only_about(card: Dictionary) -> String:
-	return str(card.get("data", {}).get("who", "")) if str(card.get("role", "")) == "wakeman" and card.get("data") is Dictionary else ""
+	return str(card.get("data", {}).get("who", "")) if str(card.get("role", "")) in ROLES and card.get("data") is Dictionary else ""

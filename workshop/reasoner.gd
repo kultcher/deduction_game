@@ -252,7 +252,7 @@ static func _salience(card: Dictionary, focus: Dictionary, listener: Dictionary,
 
 ## Gift readings (always), and those that count only in a live game.
 const GIFT_ROLES = ["gainsayer", "surveyor", "rumormonger", "diviner", "dowser", "clerk", "archivist", "seer"]
-const LIVE_GIFT_ROLES = ["nightwatch", "wakeman", "gravedigger", "veteran", "lamplighter", "medium", "martyr", "sexton", "chronicler",
+const LIVE_GIFT_ROLES = ["nightwatch", "gravedigger", "veteran", "lamplighter", "medium", "martyr", "sexton", "chronicler",
 	"augur", "magistrate", "coroner", "registrar", "warden", "monitor", "confessor", "psychologist"]
 ## Readings that count evil over a group or pair: they bear on anyone's odds through the
 ## fixed evil count, even people they don't name.
