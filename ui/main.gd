@@ -331,6 +331,7 @@ func _end_tutorial() -> void:
 func _new_case() -> void:
 	if _cmd_busy or (g != null and (g.workshop_presenting or g.meeting_streaming())):
 		return
+	_stop_stream()
 	conversation_finished = false
 	_phase_held = false
 	pacing_open = false
@@ -543,9 +544,13 @@ func _request_quit() -> void:
 	QuitConfirm.request(self, g != null and not g.w.game_over)
 
 func _exit_tree() -> void:
+	_join_worker()
+
+## Waits here for the worker, if one is running.
+func _join_worker() -> void:
 	if _worker_thread != null and _worker_thread.is_started():
 		_worker_thread.wait_to_finish()
-		_worker_thread = null
+	_worker_thread = null
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_CLOSE_REQUEST and DisplayServer.get_name() != "headless":
@@ -825,6 +830,7 @@ func _run(cmd: String) -> void:
 	await _after_run(cmd, previous_state, phase_before, out)
 
 func _run_deferred(cmd: String, previous_state: String, phase_before: Array, show_immediately: bool = true) -> void:
+	_stop_stream()   # no command runs while the town is speaking, so one still winding down is over
 	var game = g
 	var raw = await _run_with_overlay(func(): return game.command(cmd) if game == g else "", show_immediately, -1.0, cmd, false)
 	if game != g or not is_inside_tree() or raw == null:
@@ -839,6 +845,12 @@ func solver_busy() -> bool:
 ## (windowed play), `work` runs on a background Thread so the UI stays responsive, the
 ## indeterminate spinner animates, and dawn refreshes update live progress (Michael, Dec 20).
 func _run_with_overlay(work: Callable, show_overlay: bool, ratio: float = -1.0, track_cmd: String = "", keep_open: bool = false) -> Variant:
+	# Never two at once: they'd both change the game and the solver's caches, and Godot crashes (Argon, Dec 27; the CI crash
+	# in test_deliberating_overlay).
+	while _worker_thread != null:
+		await get_tree().process_frame
+		if not is_inside_tree():
+			return null
 	_cmd_busy = true
 	if input != null:
 		input.editable = false
@@ -855,8 +867,9 @@ func _run_with_overlay(work: Callable, show_overlay: bool, ratio: float = -1.0, 
 			_place_deliberating()
 			shown = true
 		var box: Array = [null]
-		_worker_thread = Thread.new()
-		var err: int = _worker_thread.start(func():
+		var worker := Thread.new()
+		_worker_thread = worker
+		var err: int = worker.start(func():
 			box[0] = work.call()
 			return true)
 		if err != OK:
@@ -864,11 +877,13 @@ func _run_with_overlay(work: Callable, show_overlay: bool, ratio: float = -1.0, 
 			box[0] = work.call()
 		else:
 			var left_tree: bool = false
-			while _worker_thread != null and _worker_thread.is_alive():
+			while worker.is_alive():
 				await get_tree().process_frame
 				if not is_inside_tree():
 					left_tree = true
 					break
+				if not worker.is_alive():
+					break   # nothing left to show it waiting for
 				var cur_elapsed: float = float(Time.get_ticks_msec() - t0) / 1000.0
 				if not shown and cur_elapsed >= DeliberatingOverlay.THREAD_SHOW_DELAY and deliberating != null:
 					if ratio < 0.0:
@@ -882,9 +897,8 @@ func _run_with_overlay(work: Callable, show_overlay: bool, ratio: float = -1.0, 
 					if prog.y > 0 and prog.x > 0:
 						deliberating.show_progress(clampf(float(prog.x) / float(prog.y), 0.02, 0.98))
 						_place_deliberating()
-			if _worker_thread != null:
-				_worker_thread.wait_to_finish()
-				_worker_thread = null
+			if _worker_thread == worker:   # unless _join_worker has
+				_join_worker()
 			if left_tree:
 				if deliberating != null:
 					deliberating.finish()
@@ -1220,14 +1234,21 @@ func _run_seq_deferred(cmds: Array) -> void:
 ## follows it) moves at the player's pace. Actions wait until the town has spoken.
 const STREAM_GAP = 0.15   # seconds between speakers, at least (the work itself takes longer)
 
+var _stream: RefCounted = null   # the _stream_meeting running now. One that finds another here, or none, leaves everything alone.
+
 func _stream_meeting() -> void:
+	_stop_stream()
+	var mine := RefCounted.new()
+	_stream = mine
 	_refresh_all()
 	var game = g
 	var stream_elapsed: float = 0.0
 	var step_i: int = 0
 	var total_est: int = maxi(1, g.w.living().size()) if g != null and g.w != null else 1
-	while game == g and g.meeting_streaming():
+	while _stream == mine and game == g and g.meeting_streaming():
 		await get_tree().process_frame
+		if _stream != mine:
+			return
 		if game != g or not is_inside_tree():
 			break
 		if meeting_view.stage.waiting() > 0:
@@ -1241,7 +1262,9 @@ func _stream_meeting() -> void:
 		var started: int = Time.get_ticks_msec()
 		if show_now:
 			var ratio: float = clampf(float(step_i) / float(total_est), 0.0, 0.99)
-			await _run_with_overlay(func(): if game == g: game.testimony_step(); return null, true, ratio, "", true)
+			await _run_with_overlay(func(): if _stream == mine and game == g: game.testimony_step(); return null, true, ratio, "", true)
+			if _stream != mine:
+				return
 			if game != g or not is_inside_tree():
 				break
 		else:
@@ -1257,17 +1280,28 @@ func _stream_meeting() -> void:
 		var left: float = STREAM_GAP - step_sec
 		if left > 0.0:
 			await get_tree().create_timer(left).timeout
+	if _stream != mine:
+		return   # finished some other way, or replaced, while this slept
+	_stop_stream()
+	if game == g and is_inside_tree():
+		_refresh_all()
+		if case_view.visible and case_view.workshop != null:
+			case_view.workshop.refresh()
+## Lets go of the screen for the meeting being streamed, if there is one: its overlay, the input blocker and the busy flag.
+func _stop_stream() -> void:
+	if _stream == null:
+		return
+	_stream = null
+	_join_worker()   # the speaker being worked out: a command stops the stream before it starts its own
 	if deliberating != null:
 		deliberating.finish()
 	if cmd_blocker != null:
 		cmd_blocker.visible = false
 	_cmd_busy = false
-	if game == g and is_inside_tree():
-		_refresh_all()
-		if case_view.visible and case_view.workshop != null:
-			case_view.workshop.refresh()
+
 ## Finish a streamed meeting at once (tests and scripted clicks that can't wait).
 func finish_streaming() -> void:
+	_stop_stream()
 	while g != null and g.meeting_streaming():
 		g.testimony_step()
 		meeting_view.consume(g.last_events)
