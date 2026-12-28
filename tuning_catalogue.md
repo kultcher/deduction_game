@@ -593,8 +593,8 @@ reads through another tuning constant. An unindexed value is not necessarily unu
 | `CONFESS_TRUST_PIVOT` | `0.6` | Night whereabouts, confession, stonewalling & slip rates | `sim/mind_answers.gd` |
 | `CONFESS_TRUST_SLOPE` | `1.5` |  | `sim/mind_answers.gd` |
 | `HOME_REFUSAL_CHANCE` | `0.08` | Home refusals (Michael, Dec 4): an NPC who stayed home declines to say where it was this often at middling privacy, scaling with privacy (0 at none, twice this at the most). The same for good and evil at home, so the judge's "a refusal from home tells nothing" holds. | `sim/mind_answers.gd` |
-| `CONFESS_PRIVACY_PIVOT` | `0.4` |  | `sim/mind_answers.gd`, `sim/mind_podium.gd` |
-| `CONFESS_PRIVACY_SLOPE` | `1.0` |  | `sim/mind_answers.gd`, `sim/mind_podium.gd` |
+| `CONFESS_PRIVACY_PIVOT` | `0.4` |  | `sim/mind_answers.gd` |
+| `CONFESS_PRIVACY_SLOPE` | `1.0` |  | `sim/mind_answers.gd` |
 | `CONFESS_PRESSURE_SLOPE` | `0.8` |  | `sim/mind_answers.gd` |
 | `CONFESS_COMPOSURE_DAMP` | `0.5` |  | `sim/mind_answers.gd` |
 | `LIE_BOLD_CONF_SLOPE` | `1.5` |  | `sim/mind_answers.gd`, `sim/mind_meeting.gd`, `sim/mind_podium.gd` |
