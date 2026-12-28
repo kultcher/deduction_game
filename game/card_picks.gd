@@ -794,7 +794,7 @@ static func _told(n, card: Dictionary) -> Dictionary:
 	return {}
 
 
-## What `n` has truly said or read by `role`'s gift. A Coroner's early "I chose X" is kept apart from their readings; looked for only among
+## What `n` has read, or said it did, by `role`'s gift. A Coroner's early "I chose X" is kept apart from their readings; looked for only among
 ## those, it passed for a lie (Steward, Dec 28, A9).
 static func own_readings(n, role: String) -> Array:
 	var gift = C.role_def(role)
