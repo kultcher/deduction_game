@@ -2031,7 +2031,14 @@ static func refresh(view: Dictionary, case_data: Dictionary, listener: Dictionar
 	Profiler.count("connections_judgements", int(run.judgements))
 	Profiler.count("connections_kept", int(cache_stats.hits) - kept_before)
 	Profiler.close(span)
-	return {"prior": run.prior, "baseline": baseline, "posterior": settled.posterior, "shift": settled.shift, "row": run.row, "impossible": false,
+	var exp: Dictionary = {}
+	if (not exp_modes.is_empty() or exp_live != "") and core_state.has("day"):
+		own["memory"] = memory
+		exp = _exp_all(run, by_id, item_list, values, core_state, own, ids, lift, [held_back, passed_over])
+		own.erase("memory")
+		if exp_live != "":
+			settled = {"posterior": exp[exp_live].posterior, "shift": settled.shift, "judge_posterior": exp[exp_live].judge_posterior}
+	return {"exp": exp, "prior": run.prior, "baseline": baseline, "posterior": settled.posterior, "shift": settled.shift, "row": run.row, "impossible": false,
 		"items": entries, "core": own, "core_memory": memory, "cases": told, "withheld": held_back, "spared": passed_over, "judgements": run.judgements,
 		"judge_posterior": settled.judge_posterior}
 
@@ -2852,3 +2859,205 @@ static func summary(result: Dictionary) -> Dictionary:
 ## it reaches into the game layer, which this model never does.
 static func judge_for_profile(g, value: Dictionary, profile: Dictionary = {}) -> Dictionary:
 	return load("res://game/profile_judge.gd").judge(g, value, profile)
+
+
+# ------------------------------------------------------------------ experiment: a more human town (docs/design/human_town.md)
+## Off in play. "A": what's on their mind. "B": a clue is about whom it names. "AB": both. exp_modes are worked out beside the real mind and only reported;
+## exp_live is what the mind itself then believes.
+static var exp_modes: Array = []
+static var exp_live: String = ""
+static var exp_log: Callable = Callable()
+const EXP_HALF := 0.5
+const EXP_BYSTANDER := 1.0 / 3.0
+const EXP_KEEP := 1.5    # a new thing takes another's place only if it strikes this much harder
+
+static func _exp_all(run: Dictionary, by_id: Dictionary, item_list: Array, values: Dictionary, core_state: Dictionary, own: Dictionary, ids: Array, lift: Dictionary, rest: Array) -> Dictionary:
+	var out: Dictionary = {}
+	for m in exp_modes + ([exp_live] if exp_live != "" and not exp_live in exp_modes else []):
+		out[m] = _exp_mind(m, run, by_id, item_list, values, core_state, own, ids, lift, rest)
+	return out
+
+static func _exp_mind(m: String, run: Dictionary, by_id: Dictionary, item_list: Array, values: Dictionary, core_state: Dictionary, own_now: Dictionary, ids: Array, lift: Dictionary, rest: Array) -> Dictionary:
+	var a_on: bool = "A" in m
+	var b_on: bool = "B" in m
+	var half: float = 0.25 if "q" in m else EXP_HALF   # q: the rest counts a quarter
+	var me: Dictionary = run.listener
+	var mem: Dictionary = core_state.get("exp", {}).get(m, {})
+	var last: Dictionary = mem.get("post", run.prior)
+	var rec: Dictionary = me.get("recency", {})
+	var today: int = int(rec.get("today", 0))
+	var refreshed: Dictionary = rec.get("card_refresh", {})
+	var mine: Array = me.get("knowledge", {}).get("own_reports", [])
+	var brought: Dictionary = core_state.get("brought", {})
+	# Whom they're already weighing up: the two they suspect most, as far as they stand out.
+	var weigh: Dictionary = {}
+	var by_doubt: Array = run.others.filter(func(p): return not own_now.proved.has(p))
+	by_doubt.sort_custom(func(x, y): return float(last.get(x, 0.0)) > float(last.get(y, 0.0)) if not is_equal_approx(float(last.get(x, 0.0)), float(last.get(y, 0.0))) else str(x) < str(y))
+	for p in by_doubt.slice(0, 2):
+		weigh[p] = clampf((float(last.get(p, 0.0)) - float(run.prior.get(p, 0.0))) / 0.2, 0.0, 1.0)
+	# Things: each item is one, but each night in the movement pile is its own.
+	var things: Dictionary = {}
+	for it in item_list:
+		for id in it.ids:
+			var key: String = "night:%d" % int(by_id[id].get("night", -1)) if it.kind == "movement" else str(it.key)
+			if not things.has(key):
+				things[key] = {"ids": [], "item": it}
+			things[key].ids.append(id)
+	var att: Dictionary = {}
+	var kept_in: Array = []
+	var strikes: Dictionary = {}
+	if a_on:
+		for key in things:
+			var th: Dictionary = things[key]
+			var age: int = 1 << 20
+			var raised := 0.0
+			var is_mine: bool = false
+			for id in th.ids:
+				var c: Dictionary = by_id[id]
+				age = mini(age, maxi(0, today - Recency._day(c.get("learned_at", null), Recency._day(c.get("observed_at", null), today))))
+				if refreshed.has(str(id)):
+					raised = maxf(raised, pow(CASE_FADE, maxi(0, today - int(refreshed[str(id)]))))
+				is_mine = is_mine or id in mine
+			att[key] = 1.0 if is_mine else half + (1.0 - half) * raised
+			if is_mine:
+				continue
+			var v: Dictionary = value(run, {"ids": th.ids, "ctx": th.item.ctx, "kind": "unit"}) if th.item.kind == "movement" else values[th.item.key]
+			var s := 0.0
+			for p in v.lean:
+				s = maxf(s, absf(float(v.lean[p])) * (0.5 + float(last.get(p, 0.0))))
+			var trust := 0.0
+			for id in th.ids:
+				trust = maxf(trust, float(me.get("npc_trust", {}).get(str(by_id[id].get("source", "")), 0.5)))
+			s *= 0.5 + trust
+			if str(me.get("id", "")) in _names(by_id, th.ids, run.people):
+				s *= 1.5
+			strikes[key] = s * pow(0.5, age)
+		var room: int = 1 + roundi(2.0 * clampf(float(me.get("insight", 0.5)), 0.0, 1.0))
+		kept_in = mem.get("in", []).filter(func(k): return strikes.has(k))
+		var order: Array = strikes.keys()
+		order.sort_custom(func(x, y): return strikes[x] > strikes[y] if not is_equal_approx(strikes[x], strikes[y]) else str(x) < str(y))
+		for k in order:
+			if k in kept_in or strikes[k] < 0.05:
+				continue
+			if kept_in.size() < room:
+				kept_in.append(k)
+				continue
+			var weakest: String = kept_in[0]
+			for x in kept_in:
+				if strikes[x] < strikes[weakest]:
+					weakest = x
+			if strikes[k] > EXP_KEEP * strikes[weakest]:
+				kept_in.erase(weakest)
+				kept_in.append(k)
+		for k in kept_in:
+			att[k] = 1.0
+	# Each item's lean as this mind holds it.
+	var total: Dictionary = {}
+	var lifted: Dictionary = {}
+	for p in run.others:
+		total[p] = 0.0
+	var reg_old: Dictionary = mem.get("reg", {})
+	var reg: Dictionary = {}
+	var held_items: Array = []
+	var held_values: Dictionary = values.duplicate()
+	var said: Dictionary = {}   # for each item, how far a bystander's part is taken in
+	for it in item_list:
+		var v: Dictionary = values[it.key]
+		if v.impossible:
+			if not a_on or things.has(it.key) and float(att.get(it.key, 0.0)) >= 0.75:
+				held_items.append(it)
+			continue
+		var lean_m: Dictionary = {}
+		var share := 1.0
+		if not a_on:
+			share = attention(me, by_id, it)
+			for p in v.lean:
+				lean_m[p] = float(v.lean[p]) * share
+			held_items.append(it)
+		elif it.kind == "movement":
+			var near: Array = it.ids.filter(func(id): return float(att["night:%d" % int(by_id[id].get("night", -1))]) >= 0.75)
+			var sub: Dictionary = {"key": it.key, "ids": near, "ctx": it.ctx, "kind": it.kind}
+			var sv: Dictionary = value(run, sub) if not near.is_empty() else {"lean": {}, "impossible": false}
+			if sv.impossible:
+				sv = {"lean": {}, "impossible": false}
+			for p in run.others:
+				lean_m[p] = half * float(v.lean.get(p, 0.0)) + (1.0 - half) * float(sv.lean.get(p, 0.0))
+			share = 1.0 if not near.is_empty() else half
+			if not near.is_empty():
+				held_items.append(sub)
+				held_values[it.key] = sv
+		else:
+			share = float(att.get(it.key, half))
+			for p in v.lean:
+				lean_m[p] = float(v.lean[p]) * share
+			if share >= 0.75:
+				held_items.append(it)
+		var aimed: Array = []
+		if not brought.is_empty():
+			for id in it.ids:
+				for t in brought.get(id, []):
+					if not t in aimed:
+						aimed.append(t)
+			# As the model has it: what only cases brought counts on their targets, and a third elsewhere.
+			if not aimed.is_empty() and it.ids.all(func(id): return brought.has(id)):
+				for p in lean_m:
+					if not p in aimed:
+						lean_m[p] *= PREMISE_SHARE
+		if b_on:
+			var seen: Dictionary = _exp_register(str(it.key), it.ids, v.lean, reg_old, reg, by_id, run, weigh, aimed)
+			for p in lean_m:
+				lean_m[p] = float(lean_m[p]) - share * (float(v.lean.get(p, 0.0)) - float(seen.get(p, 0.0)))
+		var up := 0.0
+		for id in it.ids:
+			up = maxf(up, float(lift.get(str(id), 0.0)))
+		for p in lean_m:
+			total[p] += float(lean_m[p])
+			if up > 0.0:
+				lifted[p] = float(lifted.get(p, 0.0)) + up * float(lean_m[p])
+	var own: Dictionary = own_now
+	if a_on:
+		var near_ids: Array = []
+		for it in held_items:
+			near_ids = _union(near_ids, it.ids)
+		own = core(run, by_id, held_items, held_values, ids.filter(func(id): return id in near_ids or id in mine), {"day": core_state.get("day", -1), "core": mem.get("core", {})})
+	var core_lean: Dictionary = own.lean
+	if b_on:
+		var core_ids: Array = []
+		for it in held_items:
+			if it.key in own.seed or it.key in own.members:
+				core_ids = _union(core_ids, it.ids)
+		core_lean = _exp_register("core", core_ids, own.lean, reg_old, reg, by_id, run, weigh, [])
+	for p in core_lean:
+		total[p] += float(core_lean[p])
+	var told: Dictionary = cases(run, item_list, values, own, core_state.get("cases", []), int(core_state.get("day", -1)))
+	for extra in [told] + rest:
+		for p in extra.lean:
+			total[p] += float(extra.lean[p])
+	for p in told.lean:
+		lifted[p] = float(lifted.get(p, 0.0)) + float(told.lean[p])
+	var settled: Dictionary = combine(run.others, run.baseline, total, own.proved)
+	if b_on:
+		# What must balance out falls in full only on those being weighed up; the rest is left unassigned.
+		for p in settled.posterior:
+			var base: float = float(run.baseline[p])
+			if own.proved.has(p) or base <= FIXED or base >= 1.0 - FIXED:
+				continue
+			settled.posterior[p] = chance(logit(base) + float(total[p]) + float(settled.shift) * lerpf(EXP_BYSTANDER, 1.0, float(weigh.get(p, 0.0))))
+	settled = act_squash(run.others, run.prior, settled, own.proved, lifted)
+	settled = words_push(run.others, settled, own.proved, me, core_state)
+	return {"posterior": settled.posterior, "judge_posterior": settled.judge_posterior, "in": kept_in, "strikes": strikes,
+		"mem": {"in": kept_in, "reg": reg, "core": own.get("memory", mem.get("core", {})), "post": settled.posterior.duplicate()}}
+
+## What a mind has taken in of an item under B: each change counts in full on the people its new cards name, and a third on the others, as far as they
+## aren't being weighed up. A case's own targets count in full.
+static func _exp_register(key: String, cards: Array, raw: Dictionary, old: Dictionary, reg: Dictionary, by_id: Dictionary, run: Dictionary, weigh: Dictionary, aimed: Array) -> Dictionary:
+	var was: Dictionary = old.get(key, {"cards": [], "raw": {}, "seen": {}})
+	var new_cards: Array = cards.filter(func(id): return not id in was.cards)
+	var named: Array = _names(by_id, new_cards if not new_cards.is_empty() else cards, run.people)
+	var seen: Dictionary = {}
+	for p in run.others:
+		var d: float = float(raw.get(p, 0.0)) - float(was.raw.get(p, 0.0))
+		var share: float = 1.0 if p in named else lerpf(EXP_BYSTANDER, 1.0, float(weigh.get(p, 0.0)))
+		seen[p] = float(raw.get(p, 0.0)) if p in aimed else float(was.seen.get(p, 0.0)) + share * d
+	reg[key] = {"cards": cards.duplicate(), "raw": raw.duplicate(), "seen": seen}
+	return seen

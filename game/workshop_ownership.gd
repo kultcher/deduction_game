@@ -185,6 +185,14 @@ static func _refresh(g, n, phase: String) -> void:
 				state["connections"] = {}
 			state.connections["core"] = proposal.connections.get("core_memory", {}).duplicate(true)
 			committed_inputs[0].listener.connections.core = state.connections.core.duplicate(true)
+			var exp: Dictionary = proposal.connections.get("exp", {})
+			if not exp.is_empty():
+				state.connections["exp"] = {}
+				for m in exp:
+					state.connections.exp[m] = exp[m].mem.duplicate(true)
+				committed_inputs[0].listener.connections["exp"] = state.connections.exp.duplicate(true)
+			if load("res://workshop/connections.gd").exp_log.is_valid() and not cache_hit:
+				load("res://workshop/connections.gd").exp_log.call(g, n, proposal.connections)
 		# "Was my gift turned?" (Michael, Nov 19): the judge's chance each night's own reading was
 		# wrong, from its clash with every card this refresh held. Only its inputs are kept here
 		# (OwnGiftDoubt.stage); the judge is asked when something first reads it

@@ -210,6 +210,8 @@ static func _listener(input: Dictionary, n, now: Dictionary, w = null) -> void:
 	var remembered: Dictionary = n.workshop_state.get("connections", {})
 	input.listener["connections"] = {"day": int(now.get("day", -1)), "core": remembered.get("core", {}).duplicate(true),
 		"nominations": remembered.get("nominations", []).duplicate(true)}
+	if remembered.has("exp"):
+		input.listener.connections["exp"] = remembered.exp.duplicate(true)
 	# The player's answers to this mind's questions, for the acting layer (Connections.words_push;
 	# docs/design/npc_questions.md). Absent when the player has said nothing to it.
 	if not n.player_words.is_empty():
