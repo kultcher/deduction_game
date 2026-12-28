@@ -2878,12 +2878,16 @@ internal static class LiveActivityKernel
     }
 
     /// <summary>The world weighed over who did the killing: the Demon, or each Minion in turn as the Maniac. `dayType`: the Demon is a
-    /// Hexer, whose hex kills only on the nights no Maniac hunts.</summary>
+    /// Hexer, whose hex kills only on the nights no Maniac hunts.
+    /// Good bystanders (and unchanged Minions, plus the Demon when reused) are evaluated once per world
+    /// and shared across DirectScore and every (m, bell) HunterScore branch without divisions.</summary>
     private static double ManiacScore(WorldEntry world, CompiledMovementFactor factor, bool dayType = false)
     {
         var mz = factor.Maniac;
         int demon = world.DemonOrMinusOne;
-        int minions = world.Evil & ~(1 << demon);
+        int evil = world.Evil;
+        int conv = world.ConvertedOrMinusOne;
+        int minions = evil & ~(1 << demon);
         double each = 1.0 / RoleConstraintsKernel.KindsLeft(minions, mz.Barred, mz.Kinds);
         double none = Math.Max(0.0, 1.0 - each * BitOperations.PopCount((uint)(minions & ~mz.Barred)));
         double total = 0.0;
@@ -2895,6 +2899,47 @@ internal static class LiveActivityKernel
             none *= mz.Misfit;
         if (known)
             fitted = none;
+
+        bool sharedReady = false;
+        double goodProd = 1.0;
+        double demonDirectFactor = 1.0;
+        bool hasDemonDirect = false;
+        double demonHexFactor = 1.0;
+        int unreq = -1;
+        double[] divisor = factor.NormGood ?? factor.ProfGood;
+        int n = factor.PeopleCount;
+        Span<double> minionBase = n <= 32 ? stackalloc double[n] : new double[n];
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        double PersonFactor(int i, bool hunts, CompiledMovementFactor from, bool pDayType)
+        {
+            double pVal = PersonValue(i, evil, conv, demon, hunts, factor.HasConvertedProfiles,
+                from.ProfGood, from.ProfMinion, from.ProfDemon, from.ProfConverted,
+                from.Contests, factor.Contests, factor.ContestTruth, pDayType,
+                from.Guards, unreq, factor.ProfUnrequited);
+            return Math.Max(pVal, GdFloor1e30) / Math.Max(divisor[i], GdFloor1e30);
+        }
+
+        void EnsureShared(Span<double> minionBaseOut)
+        {
+            if (sharedReady)
+                return;
+            sharedReady = true;
+            unreq = UnrequitedHolder(world, factor);
+            for (int i = 0; i < n; i++)
+            {
+                if ((evil & (1 << i)) == 0 && i != demon)
+                    goodProd *= PersonFactor(i, false, factor, dayType);
+            }
+            for (int left = minions; left != 0; left &= left - 1)
+            {
+                int j = BitOperations.TrailingZeroCount((uint)left);
+                minionBaseOut[j] = PersonFactor(j, false, factor, dayType);
+            }
+            if (dayType && demon >= 0)
+                demonHexFactor = PersonFactor(demon, false, factor, true);
+        }
+
         if (none > 0.0)
         {
             double direct = ManiacReadings(world, mz, -1, -1);
@@ -2905,7 +2950,31 @@ internal static class LiveActivityKernel
                     direct = 0.0;
             }
             if (direct > 0.0)
-                total = none * direct * DirectScore(world, factor, dayType, -1) * (dayType ? HexFactor(world, factor) : 1.0);
+            {
+                EnsureShared(minionBase);
+                double directScore = goodProd;
+                for (int left = minions; left != 0; left &= left - 1)
+                {
+                    int j = BitOperations.TrailingZeroCount((uint)left);
+                    directScore *= minionBase[j];
+                }
+                if (demon >= 0)
+                {
+                    if (dayType)
+                    {
+                        directScore *= demonHexFactor;
+                    }
+                    else
+                    {
+                        demonDirectFactor = PersonFactor(demon, true, factor, false);
+                        hasDemonDirect = true;
+                        directScore *= demonDirectFactor;
+                    }
+                }
+                directScore *= SceneScore(evil, conv, demon, factor.SceneTables, factor.TracePasserEps, factor.TraceUnknownWeight);
+                directScore *= MonitorScoreWorld(world, factor.MonitorTables, dayType, -1, 0, -1);
+                total = none * direct * directScore * (dayType ? HexFactor(world, factor) : 1.0);
+            }
         }
         int bell = -1;
         for (int b = 0; b < mz.Bells.Length && bell < 0; b++)
@@ -2930,7 +2999,43 @@ internal static class LiveActivityKernel
                     fits = FitsHunts(mz, m, k == 0 ? bell : -1);
                 double read = part > 0.0 ? ManiacReadings(world, mz, m, k == 0 ? bell : -1) : 0.0;
                 if (read > 0.0)
-                    total += each * part * fits * read * HunterScore(world, factor, m, k == 0 ? bell : -1, dayType);
+                {
+                    EnsureShared(minionBase);
+                    double otherMinionsProd = 1.0;
+                    for (int o = minions; o != 0; o &= o - 1)
+                    {
+                        int j = BitOperations.TrailingZeroCount((uint)o);
+                        if (j != m)
+                            otherMinionsProd *= minionBase[j];
+                    }
+                    int activeBell = k == 0 ? bell : -1;
+                    var asDemon = mz.DemonHome[activeBell + 1][m] ?? factor;
+                    var asHunter = mz.Hunter[activeBell + 1] ?? factor;
+                    double hunterFactor = PersonFactor(m, true, asHunter, false);
+                    double demonFactor = 1.0;
+                    if (demon >= 0)
+                    {
+                        if (dayType)
+                        {
+                            demonFactor = demonHexFactor;
+                        }
+                        else if (asDemon == factor && hasDemonDirect)
+                        {
+                            demonFactor = demonDirectFactor;
+                        }
+                        else
+                        {
+                            demonFactor = PersonFactor(demon, true, asDemon, false);
+                            if (asDemon == factor)
+                            {
+                                demonDirectFactor = demonFactor;
+                                hasDemonDirect = true;
+                            }
+                        }
+                    }
+                    total += each * part * fits * read * HunterScore(world, factor, m, activeBell, dayType,
+                        goodProd * otherMinionsProd * hunterFactor * demonFactor);
+                }
             }
         }
         return known && fitted > 0.0 ? total / fitted : total;
@@ -3002,25 +3107,13 @@ internal static class LiveActivityKernel
 
     /// <summary>The evidence with this Minion as the Maniac: they walk to each victim's door until they're hanged, and
     /// the Demon keeps home until then. A Hexer never walks to a door: it's out as any Minion might be, and its hex kills on
-    /// the nights the Maniac doesn't.</summary>
-    private static double HunterScore(WorldEntry world, CompiledMovementFactor factor, int m, int bell, bool dayType)
+    /// the nights the Maniac doesn't. `personProduct` is the precomputed product of all per-person factors for this
+    /// (m, bell) branch from ManiacScore.</summary>
+    private static double HunterScore(WorldEntry world, CompiledMovementFactor factor, int m, int bell, bool dayType, double personProduct)
     {
         var mz = factor.Maniac;
         int demon = world.DemonOrMinusOne;
-        int unreq = UnrequitedHolder(world, factor);
-        var asDemon = mz.DemonHome[bell + 1][m] ?? factor;
-        var asHunter = mz.Hunter[bell + 1] ?? factor;
-        double[] divisor = factor.NormGood ?? factor.ProfGood;
-        double result = dayType ? HexFactor(world, factor, -1, 0, m, bell) : 1.0;
-        for (int i = 0; i < factor.PeopleCount; i++)
-        {
-            var from = i == m ? asHunter : (i == demon && !dayType ? asDemon : factor);
-            // The Maniac moves as the Demon does; i == m reads the hunter's column.
-            double pVal = PersonValue(i, world.Evil, world.ConvertedOrMinusOne, demon, i == m || (i == demon && !dayType), factor.HasConvertedProfiles,
-                from.ProfGood, from.ProfMinion, from.ProfDemon, from.ProfConverted, from.Contests, factor.Contests, factor.ContestTruth, false,
-                from.Guards, unreq, factor.ProfUnrequited);
-            result *= Math.Max(pVal, GdFloor1e30) / Math.Max(divisor[i], GdFloor1e30);
-        }
+        double result = (dayType ? HexFactor(world, factor, -1, 0, m, bell) : 1.0) * personProduct;
         for (int s = 0; s < factor.SceneTables.Length; s++)
         {
             var st = factor.SceneTables[s];
