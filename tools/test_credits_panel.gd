@@ -42,6 +42,10 @@ func _run() -> void:
 	# Every CC-BY sound in the build is credited.
 	for who in ["pfranzen", "freekit", "juskiddink", "Metris"]:
 		check(who in all_lines, "%s's CC-BY sound is credited" % who)
+	# CC BY 4.0, section 3(a): its address, what was changed, and where each sound came from (Michael, Dec 28).
+	for line in CreditsPanel.LINES.filter(func(l): return l[0] in ["Music", "Sounds"]):
+		check("creativecommons.org/licenses/by/4.0" in line[1] and ("shortened" in line[1] or "cut or mixed" in line[1]), "%s: the licence's address, and that they were changed" % line[0])
+	check(all_lines.count("freesound.org/s/") == 4, "each sound has its address")
 	var body: Node = popup.find_child("Body", true, false)
 	check(body != null and body.find_child("Licence_GodotEngine", true, false) != null, "the licences are shown, not only read")
 	# Every font licence shown ships: the export filter carries fonts/*.txt.

@@ -582,6 +582,7 @@ claim-weighting options; it isn't the judge's world model, which stays model A (
     for the player, which is fine."
   - **What still works against a bluffer:** the counter-claim and the clash.
 - **An unprompted or corroborated claim stays neutral.**
+- **Giving up a love always counts as unprompted** (Michael, Dec 28), whatever has been said of the person first. It changes his Nov 21 weights in that case.
 - **It applies to any burden only one person can hold,** not just Marked.
 - **Corroboration earns credit.** A holder who told someone privately before going public
   gets credit for it, so their later claim doesn't count as purely reactive.

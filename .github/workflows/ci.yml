@@ -104,7 +104,9 @@ jobs:
     needs: changes
     if: needs.changes.outputs.docs_only != 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    # 150, up from 120 (Michael, Dec 28): on main's complete runs the slowest part has taken
+    # 111 minutes and has timed out at 120, which leaves its last suites unrun.
+    timeout-minutes: 150
     strategy:
       fail-fast: false
       matrix:

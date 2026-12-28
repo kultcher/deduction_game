@@ -38,6 +38,7 @@ record is `docs/archive/playtest_triage_2026-11-13.md`.
     3. What the player says at the meeting counts as their word
     4. What someone freed from the Revenant's curse says when told they were turned
     5. People say what they think about who holds the burden
+    6. Evil can give up a bluffed love
   - [What the player sees](#what-the-player-sees)
     1. A challenge lying loose says so
 - [3. Medium features (several days; touch a few systems)](#3-medium-features-several-days-touch-a-few-systems)
@@ -221,6 +222,10 @@ No known bug that moves golden is waiting.
   Burden" (built, #1382), since that settles how easily a listener's view of the holder
   can be read. **No longer blocked** (Dec 24), but the hold on new work still applies. Owners:
   **Beadle** (when they say it), with **Herald** (wording). `[decided: direction]`
+
+- **Evil can give up a bluffed love** (Michael accepted, Dec 28). Today only a good person who really holds the Unrequited can give up their love before the
+  town, so a player who learns that can treat the speaker as proven good. Evil bluffing the Unrequited could later "give up" its love, in the same lines,
+  when its supposed beloved is widely suspected. It's rare (1 in 80 test games), so it can wait. Owner **Beadle**. `[open]`
 
 ### What the player sees
 
