@@ -86,7 +86,7 @@ func _run() -> void:
 	var stored: Dictionary = g.board[put - 1].workshop_case.duplicate(true)
 	var heard: float = second.call()
 	print("  the second trace: %.3f unheard, %.3f heard" % [unheard, heard])
-	check(absf(unheard) > 0.05 and absf(heard) > 0.05, "a second trace still counts once the town has heard the case")
+	check(absf(unheard) > 0.01 and absf(heard - unheard) < 0.005, "a second trace counts for as much once the town has heard the case as before")
 	check(g.board[put - 1].workshop_case == stored, "and the case as put is left alone")
 
 	# Injected: what else speaks of a card taken out goes with it.
