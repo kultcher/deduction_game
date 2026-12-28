@@ -800,8 +800,7 @@ static func _home_variant(view: Dictionary, ids: Array, env: Dictionary, cards: 
 
 ## Diagnostics: turn the quiet-night Warden guards off (_quiet_guards; tests and tools only).
 static var quiet_guards_enabled: bool = true
-## Warden report ids whose guard is left out (the Test juror's leave-one-out,
-## WorkshopCanvas.guard_reasons). The factor and compiled-case keys carry it.
+## Warden report ids whose guard is left out, to weigh a case without one (tests and tools only). The factor and compiled-case keys carry it.
 static var quiet_guards_skip: Array = []
 ## At most this many guards, the latest nights first: the Demon's profile is computed for
 ## every subset of them.

@@ -153,6 +153,7 @@ var headlines
 
 ## The screen is built in ui/main_layout.gd; this script keeps the state and the command flow.
 func _ready() -> void:
+	preload("res://ui/worker_guard.gd").watch(self)
 	defer_deliberating = DisplayServer.get_name() != "headless"
 	use_worker_thread = DisplayServer.get_name() != "headless"
 	reduced_motion = GameSettings.reduced_motion()
@@ -551,6 +552,7 @@ func _join_worker() -> void:
 	if _worker_thread != null and _worker_thread.is_started():
 		_worker_thread.wait_to_finish()
 	_worker_thread = null
+	preload("res://ui/worker_guard.gd").done()
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_CLOSE_REQUEST and DisplayServer.get_name() != "headless":
@@ -844,12 +846,26 @@ func _run_deferred(cmd: String, previous_state: String, phase_before: Array, sho
 func solver_busy() -> bool:
 	return _cmd_busy
 
+func _hold_screen() -> void:
+	_cmd_busy = true
+	if input != null:
+		input.editable = false
+	if cmd_blocker != null:
+		cmd_blocker.visible = true
+
 ## Shows the overlay and blocks input while running `work`. When `use_worker_thread` is on
 ## (windowed play), `work` runs on a background Thread so the UI stays responsive, the
 ## indeterminate spinner animates, and dawn refreshes update live progress (Michael, Dec 20).
 ## `wanted`: whether the work still is, after any wait. Asked here, not in `work`, which mustn't read this screen's own state from
-## its thread (Argon on #1573). Work no longer wanted gives null and leaves the screen as it is.
+## its thread (Argon on #1573). Work no longer wanted gives null: whatever replaced it has let go of the screen.
 func _run_with_overlay(work: Callable, show_overlay: bool, ratio: float = -1.0, track_cmd: String = "", keep_open: bool = false, wanted: Callable = Callable()) -> Variant:
+	_hold_screen()
+	if use_worker_thread:
+		# What the click changed is drawn first, so that nothing on screen needs to read the game while it runs (WorkerGuard).
+		for _f in range(2):
+			await get_tree().process_frame
+			if not is_inside_tree():
+				return null
 	# Never two at once: they'd both change the game and the solver's caches, and Godot crashes (Argon, Dec 27; the CI crash
 	# in test_deliberating_overlay).
 	while _worker_thread != null:
@@ -858,11 +874,7 @@ func _run_with_overlay(work: Callable, show_overlay: bool, ratio: float = -1.0, 
 			return null
 	if wanted.is_valid() and not wanted.call():
 		return null
-	_cmd_busy = true
-	if input != null:
-		input.editable = false
-	if cmd_blocker != null:
-		cmd_blocker.visible = true
+	_hold_screen()   # again: the one before let go of it
 	if use_worker_thread:
 		var t0: int = Time.get_ticks_msec()
 		var shown: bool = false
@@ -874,13 +886,14 @@ func _run_with_overlay(work: Callable, show_overlay: bool, ratio: float = -1.0, 
 			_place_deliberating()
 			shown = true
 		var box: Array = [null]
+		preload("res://ui/worker_guard.gd").starts(get_viewport())
 		var worker := Thread.new()
 		_worker_thread = worker
 		var err: int = worker.start(func():
 			box[0] = work.call()
 			return true)
 		if err != OK:
-			_worker_thread = null
+			_join_worker()
 			box[0] = work.call()
 		else:
 			var left_tree: bool = false
