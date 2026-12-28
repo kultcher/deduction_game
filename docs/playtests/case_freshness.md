@@ -10,8 +10,8 @@ This tries that on the 30 cases in [case_strength_check.md](case_strength_check.
 | Freshness | Cases | Average move | Smallest to largest |
 |---|---:|---:|---|
 | 60% or more | 9 | **24** | 4 to 46 |
-| 20 to 59% | 6 | 5 | -2 to 17 |
-| Under 20% | 15 | 8 | 0 to 26 |
+| 20 to 59% | 7 | 8 | -2 to 26 |
+| Under 20% | 14 | 7 | 0 to 16 |
 
 It splits high from low. It doesn't rank the middle.
 
@@ -43,12 +43,12 @@ It splits high from low. It doesn't rank the middle.
 | 69657 D3, Isobel is suspicious | Weak | 27% | +2 | 63 |
 | 35941 D4, Desmond is good | Top tier | 25% | -2 | 61 |
 | 84166 D3, Edda is good | Moderate | 24% | +3 | 27 |
+| 32927 D4, Merritt is evil | Strong | 23% | +26 | 64 |
 | 69657 D4, Isobel is suspicious | Weak | 21% | +5 | 62 |
 | 35941 D5, Lian is evil | Strong | 18% | +9 | 81 |
 | 54667 D4, Isobel is evil | Strong | 18% | +8 | 53 |
 | 35941 D4, Lian is evil | Strong | 18% | +8 | 41 |
 | 76676 D3, Greta is evil | Strong | 16% | +5 | 87 |
-| 32927 D4, Merritt is evil | Strong | 15% | +26 | 64 |
 | 35941 D2, Howell is evil | Weak | 10% | +16 | 39 |
 | 32927 D2, Agnes is good | Strong | 9% | +12 | 22 |
 | 35941 D3, Lian is evil | Strong | 7% | +15 | 19 |
@@ -66,11 +66,11 @@ How closely each one tracks the real move. 1 is perfect, 0 is no link.
 | | Tracks the real move |
 |---|---:|
 | Badge alone | -0.07 |
-| **Freshness alone** | **0.63** |
-| Badge times freshness | 0.52 |
+| **Freshness alone** | **0.64** |
+| Badge times freshness | 0.53 |
 | "Adds today", from the first check | 0.64 |
 
-**Freshness does nearly as well as "adds today". The badge adds nothing to it as a forecast.** That's fine if the badge is a grade of the argument, but the two shouldn't be read as "strong and fresh, so it will land".
+**Freshness does as well as "adds today". The badge adds nothing to it as a forecast.** That's fine if the badge is a grade of the argument, but the two shouldn't be read as "strong and fresh, so it will land".
 
 ## Michael's hard cases
 - **Isobel (54667): 18%.** Right. Strong argument, old news.
@@ -79,10 +79,10 @@ How closely each one tracks the real move. 1 is perfect, 0 is no link.
 
 ## Where it misleads
 - **Fresh, but it hardly moved anyone.** 38229's Nisha is 70% and moved 4. People's private knowledge held them back, and the player can't be told that.
-- **Old, but it moved people.** 32927's Merritt is 15% and moved 26. 35941's Howell is 10% and moved 16.
+- **Mostly old, but it moved people.** 32927's Merritt is 23% and moved 26. 35941's Howell is 10% and moved 16.
 - **Nearly certain already.** 32927's Isobel on Day 5 is 57% and moved 6, because people were at 90.
 
-**Should joining up old cards count as new?** I'd leave it out for now. Counting it fixed those two old cases, Merritt and Howell, but raised four that barely moved anyone to between 71 and 100%. It fell from 0.63 to 0.43. Today the town joins its own cards up, so the player's joining often isn't news.
+**Should joining up old cards count as new?** I'd leave it out for now. Counting it fixed those two old cases, Merritt and Howell, but raised four that barely moved anyone to between 71 and 100%. It fell from 0.64 to 0.44. Today the town joins its own cards up, so the player's joining often isn't news.
 
 ## The other half: fresh Moderate cases that landed at +26 to +46
 **The case's own push explains only some of it.** The push is what makes people act on more of what they've worked out, and the badge leaves it out.
@@ -107,7 +107,7 @@ So it's about a fifth. The rest is that the badge's listener is more cautious th
 | "Refreshes your argument" | Mostly replaced. The reason is worth keeping in the tooltip |
 | "Adds no new belief, but still presses X" | **Keep.** It's about pressure, not news |
 
-It also works where the notes don't: they never show for a case that calls a reading a lie.
+The notes never show for a case that calls a reading a lie. Freshness gives a number there, but the lie call itself hardly counts in it. In the five cases that have one, counting the call changed only 32927's Merritt, from 15 to 23%.
 
 ## Under Lantern's option A (a more human town, #1586)
 There, anything not on someone's mind counts half until something brings it back.
@@ -118,8 +118,10 @@ There, anything not on someone's mind counts half until something brings it back
 I only worked out the numbers for that. How a town built that way would react hasn't been tested.
 
 ## How far to trust this
+- **Corrected the same day:** the first version left the lie call out of the five cases that have one. Merritt's row, the bands and the links to the real move are updated here.
 - Thirty cases, one player, ten-person towns. I chose this definition after comparing several on the same 30 cases, so it will look a little better here than on new ones.
 - A simpler count, where every card weighs the same, tracks just as well (0.65), but it gets Isobel wrong, at 59%.
+- **It measures how far the case moves suspicion of being evil,** even when the case says "is the Demon" or "is good". A case with no pull that way reads 0%, as 32927's "Howell is good" does.
 - Night cards never fade in today's game (see `suspicion-journeys.md`). I let them fade like any other card, so a few old cases read slightly too high.
 - Cards the player told one or two people in private count as new to the town. I didn't model partly told cards.
 - The badge's link to the real move is -0.07 here and was 0.15 in the first check, which compared points and not strengths. Either way, it's no link.
