@@ -108,9 +108,14 @@ pressure (Dec 26). This isn't built yet. It belongs to [good_lies.md](../design/
 
 ## Making the reading
 
-**Everything is drawn at random. The Storyteller chooses nothing,** whatever its lean. Beadle is changing that for the other person in a true reading (Dec 27). The random
-draw makes them evil 34% to 42% of the time (Beadle).
-- **Working gift:** it names whoever carries the Burden, beside anyone else.
+**The Storyteller chooses who stands beside the burdened person in a true reading** (Dec 26; #1570). An even draw decides first whether they're evil, which comes out at 34% to 42% of the time (Beadle).
+
+| Lean | If they're to be evil | If they're to be good |
+|---|---|---|
+| Evil | Whoever could best use a claim of that Burden, such as the Demon for Marked | Not someone evil is framing, since the rumour speaks for them too |
+| Good | The other way round | The other way round |
+
+**A poisoned reading is all random.**
 - **Poisoned:** it names two people who carry no Burden, passing over evil's Demon frame, and any Burden from the script. That can be the one really in play, but it's
   never true of either person.
 
@@ -138,7 +143,7 @@ already out.
 **Whom it names.** Once it has told the town, each of the two is worth less to the Demon, the more the town suspects them. Nothing changes for someone the town trusts.
 
 **Claiming a Burden.** Evil is half as likely to claim one it hasn't got once anyone claims to be the Rumormonger, because a real one could name the holder. That
-applies even when the Rumormonger is evil's own bluffer. If a Rumormonger has told the town the Ill-Omened is in play and the holder dies without claiming it, evil claims it
+doesn't apply to someone a rumour has named for that same Burden (#1570). If a Rumormonger has told the town the Ill-Omened is in play and the holder dies without claiming it, evil claims it
 only 15% of the time.
 
 **Bluffing it.** The reading is made up on the first night:
@@ -166,7 +171,7 @@ Evil always knows from the start who is Ill-Omened, or that nobody is. The bluff
 
 # Part 3. Where they differ
 
-**Decided, built and waiting to merge** (Michael, Dec 26 and 27; Beadle, #1570):
+**Decided and built** (Michael, Dec 26 and 27; Beadle, #1570):
 - **In a true reading, the Storyteller chooses who stands beside the burdened person.** How often they're evil doesn't change: between a third and two fifths of the time. Leaning
   evil, it's whoever could best use a claim of that Burden.
 - **Evil isn't put off claiming a Burden by its own rumour.** Someone a rumour has named for that Burden is no longer half as likely to claim it.
