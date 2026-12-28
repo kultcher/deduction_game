@@ -1443,9 +1443,10 @@ class Evil:
 	## that isn't info scores only if listed. The Sexton's counts while its bell is unrung
 	## (it can stop a Scion rising). The Monitor and the Magistrate came down from 3.0 (Michael, Dec 26: the Monitor
 	## "doesn't name people", so "it's not quite as dangerous to evil", and the Magistrate to "a similar priority level").
-	const KILL_CLAIM_BY_ROLE = {"lamplighter": 2.0, "psychologist": 2.0, "monitor": 2.0, "magistrate": 2.0, "warden": 3.0, "sexton": 2.0, "nightwatch": 3.5}
+	const KILL_CLAIM_BY_ROLE = {"lamplighter": 2.0, "psychologist": 2.0, "monitor": 2.0, "magistrate": 2.0, "warden": 3.0, "sexton": 2.0}
 	## Gifts that can point at the Demon or clear people get one shared bonus on top
-	## (Michael, Nov 20; Night Watch added Nov 29 at 3.5 + 1.0 = 4.5).
+	## (Michael, Nov 20). The Night Watch is wanted as much as a Seer: "Match the Seer" (Michael, Dec 28, in place of Nov 29's 3.5, when it
+	## learned of everyone who passed).
 	const KILL_IDENTIFIER_ROLES = ["seer", "augur", "dowser", "diviner", "confessor", "nightwatch"]
 	const KILL_IDENTIFIER_BONUS = 1.0
 	# A first-night gift already public, its knowledge already out: no more worth killing than
