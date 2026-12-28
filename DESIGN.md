@@ -756,7 +756,7 @@ scouting tool). Then one action:
   timeline, not pressable and not usable in the Workshop.
 - **Town Hall records** (Morning or Afternoon, 3 times a case): the ledgers name two gifts,
   exactly one of which is in play ("either the Seer or the Augur is in town, not both").
-  A concrete card the Workshop can use. One the player presents in a case should be read beside everyone's claims (Michael, Dec 28; decided, not yet shipped).
+  A concrete card the Workshop can use. One the player presents in a case is read beside every claim the listener holds; by themselves, people read one only beside claims of its two gifts (Michael, Dec 28).
 - **Wait.**
 
 **Approaches:** at the start of some phases an NPC asks to talk (news, a frame or probe,
