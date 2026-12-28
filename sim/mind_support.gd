@@ -114,7 +114,25 @@ static func choose(w, s, d, ctx: Dictionary) -> Dictionary:
 	# Piling on is restating an accusation: not twice at one meeting by the same speaker.
 	if pick.get("move", "") == "pile_on" and MindMeeting.already_accused(w, s, d.id):
 		return {}
+	if not _fits_its_vote(w, s, d, str(pick.get("side", "")), str(ctx.get("nominator", ""))):
+		return {}
 	return pick
+
+
+## Whether speaking `side` ("for" or "against") of nominee `d` fits how `s` means to vote as things stand (Michael, Dec 27; playtest 54667: Finnegan
+## spoke up for Odette, then voted to hang them). The line gives way, not the vote: it keeps quiet. What it hears after that can still change its mind.
+## Evil's own vote counts, not its good self's: having spoken for someone it votes no on them anyway (MindVote), so only a word against is asked about.
+static func _fits_its_vote(w, s, d, side: String, nominator: String) -> bool:
+	if side == "" or (s.is_evil() and side == "for"):
+		return true
+	var Vote = load("res://sim/mind_vote.gd")
+	var yes: bool = bool(Vote.dry_vote(w, s.shadow if s.is_evil() and s.shadow != null else s, d.id, nominator).get("yes", false))
+	if s.is_evil():
+		yes = Vote.evil_means_to_hang(w, s, d.id, yes)
+	if yes == (side == "against"):
+		return true
+	w.dlog.think(s.id, "support", "Would have spoken %s %s, but means to vote %s: keeps quiet." % [side, d.name, "yes" if yes else "no"], {"use": "fits_its_vote", "target": d.id})
+	return false
 
 
 ## A friend of the nominee whose vote sits close to the yes line (within the close margin
@@ -372,7 +390,7 @@ static func heard_reason_for(w, s, d, ctx: Dictionary) -> Dictionary:
 		for e in p.info_log:
 			if e.get("disowned", false) or not (d.id in Gifts.clears(e)) or not (e.get("shared", false) if p.alive else Evil._heard_publicly(w, p.id, e)):
 				continue
-			var r: Dictionary = {"key": "back_reading_for", "kind": "reading", "id": _mind().info_eid(p.id, e), "src": p.id, "night": -1, "trust": trust}
+			var r: Dictionary = {"key": "back_reading_for", "kind": "reading", "id": _mind().info_eid(p.id, e), "src": p.id, "night": -1, "trust": trust, "pair": _good_among_two(e)}
 			if _unbacked(ctx, r):
 				best = r
 				break
@@ -386,6 +404,14 @@ static func heard_reason_for(w, s, d, ctx: Dictionary) -> Dictionary:
 					best = h
 					break
 	return best
+
+
+## A reading that names two people and proves only one of them good: a Clerk's or a Rumormonger's, or a Medium's word of one.
+static func _good_among_two(e: Dictionary) -> bool:
+	var item: Dictionary = e.get("data", {}).get("item", {})
+	if str(e.get("role", "")) == "medium" and item.get("type", "") == "reading":
+		return _good_among_two(item["entry"])
+	return str(e.get("role", "")) in ["clerk", "rumormonger"]
 
 
 static func _unbacked(ctx: Dictionary, r: Dictionary) -> bool:
@@ -477,8 +503,11 @@ static func _speak(w, s, d, choice: Dictionary, ctx: Dictionary, out: Dictionary
 				"back_sighting_against": "I believe %s. %s was out on %s." % [src, d.name, nt],
 				"back_contradiction_against": "%s's story doesn't add up. We've all heard why." % d.name,
 				"back_reading_for": "I believe %s's reading. It speaks for %s." % [src, d.name],
+				"back_pair_for": "I believe %s's reading. It may speak for %s." % [src, d.name],
 				"back_home_for": "I believe %s. %s stayed in on %s." % [src, d.name, nt]}
-			lines.append(_mind().say_voiced(s, str(r.key), str(plain[r.key]), {"target": d.name, "reader": src, "witness": src, "night": nt}))
+			# One of the two is good, so it only may speak for them (Michael, Dec 26).
+			var said: String = "back_pair_for" if r.key == "back_reading_for" and r.get("pair", false) else str(r.key)
+			lines.append(_mind().say_voiced(s, said, str(plain[said]), {"target": d.name, "reader": src, "witness": src, "night": nt}))
 			# An opinion, as a vibes voice gives: the reading or sighting itself is already on everyone's record.
 			facts.append({"kind": "opinion", "subject": [d.id], "source": s.id, "stance": choice.side, "day": w.day, "phase": w.phase,
 				"text": "%s %s %s, going by %s." % [s.name, "speaks up for" if for_them else "speaks against", d.name, ("%s's word" % src) if src != "" else "a story that doesn't add up"]})

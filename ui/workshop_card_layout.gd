@@ -7,6 +7,7 @@ const TermDefs = preload("res://ui/term_defs.gd")
 const CanvasSkin = preload("res://ui/theme.gd")
 const Solver = preload("res://workshop/solver.gd")
 const C = preload("res://sim/content.gd")
+const Lamp = preload("res://workshop/lamp_answer.gd")
 const TraceSolver = preload("res://workshop/trace_solver.gd")
 const LocationSolver = preload("res://workshop/location_solver.gd")
 
@@ -63,6 +64,41 @@ static func with_way_back(m, card: Dictionary, answer: Dictionary, els: Array) -
 		if not (value in after.get("positive", []) or value in after.get("blocks", []) or str(after.get("in_play_role", "")) == value):
 			el["tip"] = "%s. %s" % [str(el.tip).get_slice(": click", 0), CLICK_CLEARS]
 	return els
+
+## Whom a Lamplighter counted, by role (workshop/lamp_answer.gd; design and wording: Michael, Dec 27): a chip for each choice, evil
+## first, then gifts, then an Unrequited, and under them what's left of the count. More than the count can be chosen: that says the
+## count is wrong, or someone stayed in. Adds to `els`; returns where the next row goes.
+const COUNT_WORDS := ["none", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"]
+static func _lamp_picker(m, card: Dictionary, answer: Dictionary, els: Array, y: float) -> float:
+	els.append({"t": "label", "at": Vector2(16, y + 14), "text": "Who was out?"})
+	y += 26.0
+	var x: float = 14.0
+	var group: String = ""
+	for c in Lamp.choices(m.model.view, card):
+		var words: String = Lamp.text(m.model.view, c.key).trim_prefix("the ").trim_prefix("an ")
+		var w: float = m.font.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x + 20.0
+		if group != "" and group != c.group or x + w > m.WIDTH - 12.0 and x > 14.0:
+			y += 31.0 if group == c.group else 37.0
+			x = 14.0
+		group = c.group
+		var on: bool = c.key in answer.get("out", [])
+		els.append({"t": "chip", "rect": Rect2(x, y, w, 26), "text": words, "on": on, "disabled": false, "field": "out:" + c.key, "tip": CLICK_CLEARS if on else ""})
+		x += w + 6.0
+	y += 36.0
+	var tally: Dictionary = Lamp.check(card, answer)
+	var left: Array = [""]   # an empty line, so the card keeps its height once the count is filled
+	if tally.over:
+		var said: Array = [tally.picked, tally.count].map(func(n): return COUNT_WORDS[n] if n < COUNT_WORDS.size() else str(n))
+		left = m._lines("That's %s, and the count was %s. Either someone stayed in, or the count is wrong." % said, m.WIDTH - 32, 14)
+	elif tally.unplaced > 0:
+		left = ["%d you can't place" % tally.unplaced]
+	for line in left:
+		els.append({"t": "label", "at": Vector2(16, y + 12), "text": line, "color": OVER_COUNT if tally.over else LABEL_INK})
+		y += 19.0
+	return y + 6.0
+
+const OVER_COUNT := Color("a3341f")
+const LABEL_INK := Color("5a4c38")
 
 ## What the card asks and how its answer is drawn, in card-local world units:
 ## {h, els: [{t: face|tile|chip|label, ...}], text, risk}. Shared by sizing and drawing.
@@ -154,17 +190,18 @@ static func evidence_layout(m, id: String) -> Dictionary:
 					"tip": "Why the Seer got a yes: " + {"": "any valid explanation", "demon": "the Demon is the one you picked", "red_herring": "the one you picked is the Red Herring", "marked": "the one you picked is Marked"}[reg[0]]})
 				x += w + 6.0
 			y += 32.0
-	elif card.kind == "report" and role in ["dowser", "lamplighter"]:
-		var group: Array = card.data.get("group", []) if role == "dowser" else m.model.view.people.map(func(p): return p.id).filter(func(p): return p != card.source)
-		var count: int = int(card.data.get("count", 0))
-		els.append({"t": "label", "at": Vector2(16, y + 14), "text": ("%d evil among them" % count) if role == "dowser" else ("%d other%s out that night" % [count, "" if count == 1 else "s"])})
+	elif Lamp.asks(card):
+		y = _lamp_picker(m, card, answer, els, y)
+	elif card.kind == "report" and role == "dowser":
+		var group: Array = card.data.get("group", [])
+		els.append({"t": "label", "at": Vector2(16, y + 14), "text": "%d evil among them" % int(card.data.get("count", 0))})
 		y += 26.0
 		var per_row: int = 5
 		for i in range(group.size()):
 			var p: String = group[i]
 			var state: String = ("marked" if p in marked else "on") if p in positive else ""
 			els.append({"t": "face", "p": p, "at": Vector2(36 + (i % per_row) * m.FACE_STEP, y + m.FACE_R + 2 + (i / per_row) * (m.FACE_R * 2 + 16)), "r": m.FACE_R, "state": state,
-				"field": "pick:" + p, "tip": Solver.person_name(m.model.view, p) + (": click to mark as registering evil" + again_clause(m) if role == "dowser" else ": click to say they were out")})
+				"field": "pick:" + p, "tip": Solver.person_name(m.model.view, p) + ": click to mark as registering evil" + again_clause(m)})
 		y += ceili(group.size() / float(per_row)) * (m.FACE_R * 2 + 16) + 8.0
 	elif card.kind == "report" and role == "diviner":
 		# A yes asks who the Minion was, as a Dowser's count does; a no asks nothing (Quill, Dec 24). Wording: Michael, Dec 24.

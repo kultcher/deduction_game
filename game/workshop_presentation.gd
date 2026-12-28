@@ -297,6 +297,7 @@ static func _present(g, n, card: Dictionary, targets: Array, direction: String, 
 			influence_before, {"venue": venue, "card": card.get("n", 0), "key": key, "repeat": repeated,
 			"selected": original_ids, "newly_endorsed": fresh})
 	var already_aligned: bool = false
+	var unmoved: bool = false  # agreement kept though the case moved their belief no further
 	var fell: bool = false  # the case moved their belief away from the claim
 	var stance_after: float = -1.0  # the belief the voiced stance was read from, for the log
 	# The stored and acting values beside it, snapshotted here: the trust, wrong-premise and
@@ -321,6 +322,7 @@ static func _present(g, n, card: Dictionary, targets: Array, direction: String, 
 			# 2.6: Agnes said "I'm convinced" as her suspicion fell slightly).
 			var slipped: bool = toward < -STANCE_SLIP
 			voiced_stance = assessment.stance if (b_stance == "reject" and not fell and not slipped and (fresh.is_empty() or already_aligned) and assessment.stance == "accept") else b_stance
+			unmoved = voiced_stance == "accept" and b_stance == "reject"
 	if not state.has("rewarded_facts"):
 		state.rewarded_facts = {}
 	for id in snapshot.selected:
@@ -454,7 +456,7 @@ static func _present(g, n, card: Dictionary, targets: Array, direction: String, 
 		var answer := func(why: Dictionary) -> Dictionary:
 			return Presentations.render_workshop_reply(g.w, n, Presentations.with_cause(root.conclusion, root.get("workshop_case", {})), targets, assessment, plan.prepared.view, snapshot, voiced_stance, already_aligned and not fell, fresh.is_empty() and not fell, base_canonical, tic_mem, _partial_vote_gap(g, n, root.conclusion, targets, voiced_stance),
 				_vote_beside_answer(g, n, root.conclusion, targets, voiced_stance, hang_before),
-				why)
+				why, unmoved)
 		spoken_line = answer.call(reason)
 		if n.is_shadow:   # for its evil self, should it answer otherwise (Presentations.render_evil_override)
 			causes = _causes_each_way(judged_before, judged_after, plan.prepared.view, stance_subject, snapshot.selected)

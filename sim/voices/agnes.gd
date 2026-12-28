@@ -57,6 +57,7 @@ const LINES = {
 	"vote_yes_close": "Aye, though it was a close thing for me, I'll own.",   # Michael, Dec 18
 	"call_on_share": "Since you ask so kindly, there's something I haven't said:",
 	"call_on_nothing": "I've said all I care to say, and I'll leave it there.",
+	"call_on_nothing_unclaimed": "I've nothing I care to share just now, love.",
 	"withheld_defer_friend": "There's more, but it touches someone I'm fond of. Give me a little time to be sure.",
 	"withheld_defer_burden": "It isn't mine alone to tell, I'm afraid.",
 	"withheld_defer_distrust": "I'll share it when I'm ready, {asker}. Not before.",
@@ -237,6 +238,8 @@ const LINES = {
 	"present_reject_would_hang": "You haven't told me much I didn't know, love. But I already mean to see {target} hang.",   # Michael, Dec 22
 	"present_unmoved": "I hear what you're piecing together, yet it doesn't change my mind about {target}.",
 	"present_already": "You don't need to sell me on {target}; I'd already come to that view myself.",
+	"present_nothing_new": "I can't fault it, dear, but I'd weighed all of that already.",   # Michael, Dec 27
+	"present_nothing_new_no_hang": "I can't fault it, dear, but I'd weighed it already, and I still couldn't send {target} to the gallows on it.",   # Michael, Dec 27
 	"present_alt_accept": "I still can't shake the worry that {demon} is the Demon with {accomplice} evil beside them; even so, what you've shown does change how I look at {target}.",
 	"present_alt_partial": "You've moved me a little on {target}, though I'm still more worried that {demon} is the Demon and {accomplice} is evil too.",
 	"present_alt_reject": "I'm still most worried that {demon} is the Demon, and {accomplice} is likely evil too, so this doesn't settle it for me.",
@@ -250,6 +253,7 @@ const LINES = {
 	"present_alt_marked": "Especially if {marked} happens to be the Marked one.",
 	"present_points_elsewhere": "Honestly, those pieces point away from that view of {target} and make me look harder at {rival}.",
 	"present_weighs_against": "Honestly, those accounts point away from that conclusion about {target}.",
+	"present_still_would_hang": "Still, love, I already mean to see {target} hang.",   # Michael, Dec 27
 	"present_conflict_weighing": "Those accounts clash with one another, so I'm still sorting out whose word to doubt.",
 	"present_conditional": "That only holds if I take your extra guesses on faith first.",
 	"present_lost_thread": "There are too many threads tangled together there for me to follow all at once, though I'm not saying you're wrong.",
@@ -433,6 +437,7 @@ const LINES = {
 	"back_sighting_against": "I believe {witness} about {night}, neighbors. {target} was out, and that troubles me.",
 	"back_contradiction_against": "{target}'s story doesn't sit right, neighbors. We've all heard why.",
 	"back_reading_for": "I believe {reader}'s reading, neighbors. It speaks well of {target}.",
+	"back_pair_for": "I believe {reader}'s reading, neighbors. It may speak well of {target}.",
 	"back_home_for": "I believe {witness}, neighbors. {target} stayed in on {night}.",
 	"confront_deny": ["No, dear. Whatever {reader} says about {night}, it isn't so."],
 	"confront_deny_to_town": ["No. Whatever {reader} says about {night}, it isn't so, and I'd tell every one of you the same."],   # Michael, Dec 23

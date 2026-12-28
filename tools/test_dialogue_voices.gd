@@ -93,6 +93,7 @@ const BATCH5_SLOTS = {
 	"present_defend_open": {"target": "Edda"},
 	"present_points_elsewhere": {"target": "Edda", "rival": "Finnegan"},
 	"present_weighs_against": {"target": "Edda"},
+	"present_still_would_hang": {"target": "Edda"},
 	"present_conflict_weighing": {},
 	"present_conditional": {},
 	"present_lost_thread": {},
@@ -522,7 +523,7 @@ func _test_voice_pack_completeness_and_symmetry() -> void:
 	# other ("_to_town", "_private"; Michael, Dec 23). They aren't part of the shared set.
 	var ref_keys: Array = Voices.VOICES["agnes"].keys().filter(func(k): return not str(k).ends_with("_to_town"))
 	ref_keys.sort()
-	_check(ref_keys.size() == 467, "Agnes voice pack contains all 467 keys (got %d; +1 coroner_vouch (Michael, Dec 26), +7 coroner_* (Michael, Dec 25), +3 gainsayer_callout* (Michael, Dec 25), +10 gainsayer_* (Michael, Dec 25), +1 take_back_claim (Michael, Dec 25), +2 rebut_stayed_in and stayed_in_doubt (Michael, Dec 24), +2 duty_wakeman and wakeman_withhold (Michael, Dec 24), +9 reason_* (Michael, Dec 23), +5 back_* (Michael, Dec 23), +1 suggest_changeling_public_again (Michael, Dec 23), +3 own_face_watch, own_face_seen and own_face_answer (Michael, Dec 22), +1 suggest_changeling_public (Michael, Dec 22), +1 defence_lying_night (Michael, Dec 22), +2 chime_no_hang and chime_would_hang (Michael, Dec 22), +2 day_you_were_there and defence_framed (Michael, Dec 22), +2 present_accept_no_hang and present_reject_would_hang (Michael, Dec 22), +1 present_self_unsure (Michael, Dec 22), +1 meeting_relay_contest (Michael, Dec 21), +3 present_defend_partial/reject/open (Michael, Dec 21; playtest 35941, B1), +2 vote_yes_swing_close and vote_yes_close (Michael, Dec 18), +9 meeting beat, citations and answer disclosures (Michael, Dec 17), +17 taking stock (Michael, Dec 17), +15 NPC questions (Michael, Dec 17), +1 nominate_withheld_revenant (Michael, Dec 15), +3 present_partial_short/near/far (Michael, Dec 15), -1 role_query_not_me_leadin (unread since #990), +7 confront, +2 rebut_seen_out, +4 rebut_reading, +2 rebut_seen_elsewhere, +1 anger_broke_lookout, +1 sighting_borrowed_face, -2 quarter trace keys, +4 rebut_lied_about_me, +4 chime, +3 seer_yes, +9 support)" % ref_keys.size())
+	_check(ref_keys.size() == 472, "Agnes voice pack contains all 472 keys (got %d; +1 present_still_would_hang (Michael, Dec 27), +2 present_nothing_new* (Michael, Dec 27), +1 call_on_nothing_unclaimed (Michael, Dec 27), +1 back_pair_for (Michael, Dec 26), +1 coroner_vouch (Michael, Dec 26), +7 coroner_* (Michael, Dec 25), +3 gainsayer_callout* (Michael, Dec 25), +10 gainsayer_* (Michael, Dec 25), +1 take_back_claim (Michael, Dec 25), +2 rebut_stayed_in and stayed_in_doubt (Michael, Dec 24), +2 duty_wakeman and wakeman_withhold (Michael, Dec 24), +9 reason_* (Michael, Dec 23), +5 back_* (Michael, Dec 23), +1 suggest_changeling_public_again (Michael, Dec 23), +3 own_face_watch, own_face_seen and own_face_answer (Michael, Dec 22), +1 suggest_changeling_public (Michael, Dec 22), +1 defence_lying_night (Michael, Dec 22), +2 chime_no_hang and chime_would_hang (Michael, Dec 22), +2 day_you_were_there and defence_framed (Michael, Dec 22), +2 present_accept_no_hang and present_reject_would_hang (Michael, Dec 22), +1 present_self_unsure (Michael, Dec 22), +1 meeting_relay_contest (Michael, Dec 21), +3 present_defend_partial/reject/open (Michael, Dec 21; playtest 35941, B1), +2 vote_yes_swing_close and vote_yes_close (Michael, Dec 18), +9 meeting beat, citations and answer disclosures (Michael, Dec 17), +17 taking stock (Michael, Dec 17), +15 NPC questions (Michael, Dec 17), +1 nominate_withheld_revenant (Michael, Dec 15), +3 present_partial_short/near/far (Michael, Dec 15), -1 role_query_not_me_leadin (unread since #990), +7 confront, +2 rebut_seen_out, +4 rebut_reading, +2 rebut_seen_elsewhere, +1 anger_broke_lookout, +1 sighting_borrowed_face, -2 quarter trace keys, +4 rebut_lied_about_me, +4 chime, +3 seer_yes, +9 support)" % ref_keys.size())
 	for id in CAST_IDS:
 		# A voice may have a second line for a case that clears someone ("_clear") or for a night it
 		# refused to speak of ("_refused"), where its own ordinary line sounds wrong (playtest 32927).
@@ -566,6 +567,7 @@ func _test_voice_pack_completeness_and_symmetry() -> void:
 	all_string_keys["back_sighting_against"] = {"target": "Merritt", "witness": "Howell", "night": "the second night"}
 	all_string_keys["back_contradiction_against"] = {"target": "Merritt"}
 	all_string_keys["back_reading_for"] = {"target": "Merritt", "reader": "Edda"}
+	all_string_keys["back_pair_for"] = {"target": "Merritt", "reader": "Edda"}   # a reading that proves one of two good (Michael, Dec 26)
 	all_string_keys["back_home_for"] = {"target": "Merritt", "witness": "Howell", "night": "the second night"}
 	# Filling a quiet meeting (Michael, Nov 20): any speaker, evil included, so no slots.
 	all_string_keys["silence_breaker"] = {}

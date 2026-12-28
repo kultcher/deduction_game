@@ -57,6 +57,7 @@ const LINES = {
 	"vote_yes_close": "Aye! Though I nearly went the other way!",   # the closeness was the voter's own (Michael, Dec 21; playtest 73956)
 	"call_on_share": "Oh! Since you ask—there's something I haven't said:",
 	"call_on_nothing": "That's all you're getting from me!",
+	"call_on_nothing_unclaimed": "Nope, nothing I'm sharing!",
 	"withheld_defer_friend": "There's more, but it's about a friend, so—let me be sure first, okay?",
 	"withheld_defer_burden": "Can't. It isn't mine alone to tell.",
 	"withheld_defer_distrust": "I'll share it when I want to, {asker}, not because you asked!",
@@ -236,6 +237,8 @@ const LINES = {
 	"present_reject_would_hang": "Eh, I'm not sold on that one. I'm already voting to hang {target}, though!",   # Michael, Dec 22
 	"present_unmoved": "Eh, I see where you're going, it just doesn't really change my mind on {target}.",
 	"present_already": "Oh, I was already right there with you on {target}!",
+	"present_nothing_new": "Yeah, that adds up! I'd already counted all of it, though.",   # Michael, Dec 27
+	"present_nothing_new_no_hang": "Yeah, that adds up! I'd already counted it, though, and I'm still not voting to hang {target}.",   # Michael, Dec 27
 	"present_alt_accept": "Okay, {demon} could still totally be the Demon with {accomplice} evil too, right? Still, looking at all this, it really changes how I see {target}!",
 	"present_alt_partial": "That moves me a little bit on {target}, though honestly I'm still leaning toward {demon} as the Demon and {accomplice} being evil too!",
 	"present_alt_reject": "Hold up: I'm still way more suspicious that {demon} is the Demon, and {accomplice} is probably evil too!",
@@ -250,6 +253,7 @@ const LINES = {
 	"present_points_elsewhere": "Wait, doesn't that pull suspicion off {target} and point way harder at {rival}?",
 	"present_points_elsewhere_clear": "Wait, doesn't that kind of work against clearing {target}, and point way harder at {rival}?",
 	"present_weighs_against": "Hold on, those cards actually cut against your take on {target}!",
+	"present_still_would_hang": "I'm still voting to hang {target}, though!",   # Michael, Dec 27
 	"present_conflict_weighing": "Wait, those reports totally clash, so now I'm trying to figure out who's wrong!",
 	"present_conditional": "Hang on, that only works if your extra guesses are right too!",
 	"present_lost_thread": "Oof, my brain lost the trail halfway through all that! Doesn't mean you're wrong, I just couldn't connect it all.",
@@ -433,6 +437,7 @@ const LINES = {
 	"back_sighting_against": "I'm with {witness}! {target} was out on {night}!",
 	"back_contradiction_against": "{target}'s story doesn't add up! Everyone's heard why!",
 	"back_reading_for": "I believe {reader}'s reading! That's good for {target}!",
+	"back_pair_for": "I believe {reader}'s reading! That could be good for {target}!",
 	"back_home_for": "I'm with {witness}! {target} stayed in on {night}!",
 	"confront_deny": ["No! Not true!"],
 	"confront_deny_plain": ["Wrong reading! Not evil!"],   # Michael, Dec 12

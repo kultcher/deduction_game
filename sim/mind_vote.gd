@@ -312,7 +312,9 @@ static func _names_revenant(role: String, data: Dictionary, id: String, depth: i
 ## is whether the good yes votes alone reach it.
 static func would_vote(w, nominee: String, nominator: String = "") -> Dictionary:
 	var rng_state = w.rng.state
-	var meeting_was: Dictionary = w.meeting.duplicate(true)
+	# Run on a copy, and the real one put back, so whoever holds it (the pending nomination, the day's results) still does (found on #1576).
+	var meeting_was: Dictionary = w.meeting
+	w.meeting = meeting_was.duplicate(true)
 	var log_size: int = w.dlog.entries.size()
 	var log_seq = w.dlog._seq
 	# The detailed trace and the live decision feed don't take these votes either (Codex on #347).
@@ -348,7 +350,8 @@ static func would_vote(w, nominee: String, nominator: String = "") -> Dictionary
 ## The player's vote isn't known yet, so it isn't counted.
 static func dry_margin(w, v, nominee: String, nominator: String = "") -> float:
 	var rng_state = w.rng.state
-	var meeting_was: Dictionary = w.meeting.duplicate(true)
+	var meeting_was: Dictionary = w.meeting
+	w.meeting = meeting_was.duplicate(true)
 	# A switch of evil's Revenant frame noted in here would lose its log line with the rest: put back, so
 	# the next real look notes and logs it (Steward A3, Dec 21).
 	var frame_was = w.evil_plan.get("revenant_frame", null)
@@ -393,7 +396,8 @@ static func dry_vote(w, v, nominee: String, nominator: String = "", player_yes =
 	if v == null or not v.alive or v.id == nominee:
 		return {}
 	var rng_state = w.rng.state
-	var meeting_was: Dictionary = w.meeting.duplicate(true)
+	var meeting_was: Dictionary = w.meeting
+	w.meeting = meeting_was.duplicate(true)
 	# Evil's plan holds caches a vote can fill (a Martyr bluff's intent for the day and nominee,
 	# drawn once): restored in place, so a real vote that follows draws as it would have (Codex on #1031).
 	var plan_was: Dictionary = w.evil_plan.duplicate(true)
@@ -792,6 +796,7 @@ static func vote_resistance_lines(w, res: Dictionary) -> Array:
 					var swing_use: int = _vote_line_use(w, sv, swing_key, swing_key + ":" + why) if why != "" else -1
 					if swing_use >= 0:
 						yes_swing_spoke = true
+						why = _meeting()._spoken(w, sv, t, why, "town", why)
 						var slots: Dictionary = {"nominee": t.name, "reason": why}
 						# Only just over the line: the reason, and that it was close (Michael, Dec 18).
 						if swing_key == "vote_yes_swing_close":

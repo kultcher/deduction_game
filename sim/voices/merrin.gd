@@ -57,6 +57,7 @@ const LINES = {
 	"vote_yes_close": "Aye, though it was a near thing for me!",   # Michael, Dec 18
 	"call_on_share": "Since you ask, I must unburden myself of something I've kept back:",
 	"call_on_nothing": "I've said all I dare to say! Press me no further, I beg you!",
+	"call_on_nothing_unclaimed": "There is nothing I dare to share! Press me no further, I beg you!",
 	"withheld_defer_friend": "There's more, but it touches someone dear to me, and I'll not damn them by a hasty word! Let me be sure!",
 	"withheld_defer_burden": "It isn't mine alone to tell! Some secrets are a shield!",
 	"withheld_defer_distrust": "I'll speak it when I choose, {asker}, not wrung from me like this!",
@@ -238,6 +239,8 @@ const LINES = {
 	"present_reject_would_hang": "I wonder at that, truly, but it hardly matters! I already mean to see {target} hang!",   # Michael, Dec 22
 	"present_unmoved": "Even with all those whispers laid out, my sense of {target} remains unmoved!",
 	"present_already": "My poor nerves had already reached that very conclusion about {target}!",
+	"present_nothing_new": "It rings true, alas, but those same signs had already weighed on me!",   # Michael, Dec 27
+	"present_nothing_new_no_hang": "It rings true, alas, but I'd weighed it already, and to hang {target}? I still can't!",   # Michael, Dec 27
 	"present_alt_accept": "True, {demon} may yet be the fiend with {accomplice} in league beside them, yet even so, my view of {target} has darkened!",
 	"present_alt_accept_clear": "True, {demon} may yet be the fiend with {accomplice} in league beside them, yet even so, {target} stands in a kinder light to me now!",
 	"present_alt_partial": "That shifts my dread a fraction toward {target}, though I still fear most that {demon} is the Demon and {accomplice} is wicked too!",
@@ -253,6 +256,7 @@ const LINES = {
 	"present_alt_marked": "All the more if poor {marked} bears the dreadful Mark!",
 	"present_points_elsewhere": "No, those signs point away from your claim on {target} and turn my dread upon {rival}!",
 	"present_weighs_against": "No, those very signs point away from your claim upon {target}!",
+	"present_still_would_hang": "And still, still, I mean to see {target} hang!",   # Michael, Dec 27
 	"present_conflict_weighing": "Those accounts war with one another, leaving me trembling over whom to doubt!",
 	"present_conditional": "Ah, that holds only if we take your extra leaps on blind faith first!",
 	"present_lost_thread": "Alas, my poor wits lost their footing mid-chain, though I daren't swear your omen is false!",
@@ -438,6 +442,7 @@ const LINES = {
 	"back_sighting_against": "I believe {witness}! {target} walked abroad on {night}, and I tremble to think why!",
 	"back_contradiction_against": "{target}'s tale is torn clean through, and we have all heard where!",
 	"back_reading_for": "I put my faith in {reader}'s reading! It pleads for {target}!",
+	"back_pair_for": "I put my faith in {reader}'s reading! It may yet plead for {target}!",
 	"back_home_for": "I believe {witness}! {target} never stirred from home on {night}!",
 	"confront_deny": ["No! Whatever {reader} says about {night}, it is false!"],
 	"confront_deny_plain": ["A false reading! I am not evil, I swear it!"],   # Michael, Dec 12

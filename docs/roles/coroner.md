@@ -1,11 +1,10 @@
 # Coroner
 
-**Status:** designed with Michael, and **cleared to build** (Michael, Dec 25, 2026, through Seneschal). Not built yet. It replaces the Executor, which is what the
-game has today. Lantern has read the design for the judge's side, and Beadle for the rest. Written by Claude-Vicar.
+**Status:** designed with Michael (Dec 25 and 26, 2026) and **built** (Beadle, #1517), replacing the Executor. It's experimental. Written by Claude-Vicar.
 
 - **Part 1 is how it should work:** Michael's rulings, all settled by Dec 26. What's still marked *(proposed)* is only how people read a list.
-- **Part 2 is how the Executor works today,** read from the code (Dec 25).
-- **Part 3 is what has to change.**
+- **Part 2 is how it works today,** where Part 1 leaves it open (Beadle).
+- **Part 3 lists what was built, and when.**
 
 The rules every role shares are in [general_rules.md](general_rules.md).
 

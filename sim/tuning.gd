@@ -204,6 +204,10 @@ class Storyteller:
 	## Minion, whatever the lean: named, it's rarely voted on and its curse never fires (Michael,
 	## Dec 7).
 	const ARCHIVIST_REVENANT_WEIGHT = 0.25
+	## A broken Archivist's pair holds someone evil this often, when the Storyteller doesn't lean evil: the Demon, or a Minion with
+	## another role than the one named, so it's still wrong. Without it, working out that the reading was broken would prove both
+	## people good (Michael, Dec 27; docs/roles/archivist.md).
+	const ARCHIVIST_BROKEN_EVIL = 1.0 / 3.0
 	## A soul whose gift proves itself before the town (the Martyr) lands in a Clerk's, Archivist's
 	## or Chronicler's reading this much as often as it otherwise would, whatever the lean and
 	## whether the gift is whole or broken: one role shouldn't solve another. A Chronicler holds
@@ -322,6 +326,12 @@ class Roles:
 		# otherwise any Minion role on the script. The judge prices a Marked-explained pair from
 		# the same two numbers (RoleConstraints, the Archivist's Marked weight) (Michael, Dec 4).
 		"marked_real_role_chance": 0.75,
+		# A made-up reading names a Minion on the script that isn't in play this often, so the lie doesn't tell the town which Minion to look for
+		# (Michael, Dec 27; docs/roles/archivist.md, "Evil's side").
+		"bluff_absent_role_chance": 0.667,
+		# With another Minion in play, a made-up reading names the Revenant this often: seldom, since the town is afraid to hang whoever is named as it,
+		# but if it never did, an Archivist who names it could only be honest (Michael, Dec 27; docs/roles/archivist.md, "Evil's side").
+		"bluff_revenant_chance": 0.1,
 	}
 
 	const GRAVEDIGGER = {
@@ -1127,6 +1137,8 @@ class Dialogue:
 	## Evil pressed again about a night it owned with no walking bluff to tell: the chance per
 	## re-press that it backs into a walking gift no one has claimed. A Minion is bolder; the
 	## Demon and a Scion are careful.
+	## Also the chance, once a day, that one caught out at night with a stay-home bluff takes such a gift when asked about
+	## its own in private (sim/caught_out.gd; Michael, Dec 27).
 	const PRESSED_AGAIN_BACKUP_MINION = 0.6
 	const PRESSED_AGAIN_BACKUP_CAREFUL = 0.3
 	## "Are you the <gift>?" (playtest 52102, Michael, Nov 27): a right guess short of owning up
@@ -1886,6 +1898,9 @@ class Workshop:
 	## alibi reads as a good person's at this out-rate instead of GOOD_OWN_ALIBI_OUT (Michael,
 	## Nov 19, Quill's form): the lie softens a little.
 	const EXCUSED_OWN_ALIBI_OUT = 0.35
+	## The same when nobody asked: they claimed a gift that walks, with a report for that very night, after saying "I was home". Between a lie left
+	## standing (GOOD_OWN_ALIBI_OUT) and one owned up to when confronted (Michael, Dec 27; playtest 70821, where it takes the vote on Agnes from 6 to 3).
+	const OWNED_UP_ALIBI_OUT = 0.27
 	## A refusal to say where one was on a night (Michael, Nov 30, playtest 90470) reads as an
 	## answer about that night. When home, the good and the evil refuse alike, so it shows
 	## nothing; when out, it reads like that person's own "I was home", at this power of its
@@ -1957,6 +1972,13 @@ class Workshop:
 	## REASON_MIN_SUSPECT_REQUESTED, since an incident's applied push is measured on what the NPC acts on.
 	const REASON_CIRCUMSTANTIAL_MIN_APPLIED = 0.007
 	const REASON_ELIMINATION_MIN_REQ = 0.15
+	## Someone's spoken reason (workshop/suspicion_cause.gd): how much of the suspicion must go without a card for it to be named, how many
+	## cards are tried, for the card itself and for what it doesn't fit, and the most of one night's accounts there may be to try one of them: each try
+	## takes a fifth of a second or so, and seconds with more. Proposed.
+	const SPOKEN_CAUSE_MIN_SHARE = 0.25
+	const SPOKEN_CAUSE_TESTS = 2
+	const SPOKEN_BESIDE_TESTS = 2
+	const SPOKEN_TEST_MAX_CARDS = 12
 
 	## Shared-model source and interval doubt (`workshop/source_doubt.gd`)
 	const DOUBT_FALSE_NW_GENERAL = 0.5

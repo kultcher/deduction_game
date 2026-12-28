@@ -17,6 +17,7 @@ signal person_context_requested(id) # right-click a person's row label
 signal card_context_requested(num, at)
 
 const StandIn = preload("res://ui/stand_in.gd")
+const WorkerGuard = preload("res://ui/worker_guard.gd")
 const GameBoard = preload("res://game/game_board.gd")
 const C = preload("res://sim/content.gd")
 const CardModel = preload("res://game/card_model.gd")
@@ -113,6 +114,12 @@ func rebuild() -> void:
 	_schedule_initial_fit()
 	queue_redraw()
 	laid_out.emit()
+
+## Shows today, as the board does when it first opens: once it's laid out, since just before that it has no size to fit to and shows the
+## whole case, tiny.
+func fit_as_opened() -> void:
+	_fitted = false
+	_schedule_initial_fit()
 
 func _schedule_initial_fit() -> void:
 	if g == null or _fitted or _fit_pending or not is_visible_in_tree():
@@ -310,6 +317,8 @@ func _lod() -> int:
 	return 0 if zoom < 0.55 else (1 if zoom < 1.3 else 2)
 
 func _draw() -> void:
+	if WorkerGuard.stands_in(self):
+		return
 	_items = []
 	_row_hits = []
 	_extra_hits = []

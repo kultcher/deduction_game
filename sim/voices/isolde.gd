@@ -57,6 +57,7 @@ const LINES = {
 	"vote_yes_close": "Aye, though it was so close for me.",   # Michael, Dec 18
 	"call_on_share": "Since you ask—there's something I haven't found the courage to say:",
 	"call_on_nothing": "I've said all I can bring myself to say. Please, let that be enough.",
+	"call_on_nothing_unclaimed": "There's nothing I can bring myself to share. Please, don't press me.",
 	"withheld_defer_friend": "There's more, but it touches someone dear to me, and I couldn't bear to be wrong. Let me be sure first.",
 	"withheld_defer_burden": "Please—it isn't mine alone to tell.",
 	"withheld_defer_distrust": "I will share it, {asker}, truly, but when I'm ready, not like this.",
@@ -237,6 +238,8 @@ const LINES = {
 	"present_reject_would_hang": "That isn't what persuades me. Heaven forgive me, I already mean to vote for hanging {target}.",   # Michael, Dec 22
 	"present_unmoved": "I've listened carefully, yet those reports still don't bring me to change my view of {target}.",
 	"present_already": "I'm afraid I had already come to that same heavy thought about {target}.",
+	"present_nothing_new": "I think you're right, but I'd already taken all of that to heart.",   # Michael, Dec 27
+	"present_nothing_new_no_hang": "I think you're right, but I'd already taken it to heart. Please, I still can't hang {target} for it.",   # Michael, Dec 27
 	"present_already_clear": "I'm glad to say I had already come to that same gentler thought about {target}.",
 	"present_alt_accept": "I still fear {demon} could be the Demon and {accomplice} caught up in evil too, yet even so, what you've shown changes how I see {target}.",
 	"present_alt_partial": "That moves me a little on {target}, forgive me, though I'm still more afraid {demon} is the Demon and {accomplice} is evil too.",
@@ -251,6 +254,7 @@ const LINES = {
 	"present_alt_marked": "Especially if poor {marked} is Marked without knowing it.",
 	"present_points_elsewhere": "Forgive me, those accounts point away from that view of {target} and make me fear {rival} instead.",
 	"present_weighs_against": "Forgive me, those accounts actually point away from that view of {target}.",
+	"present_still_would_hang": "And yet, Heaven forgive me, I'd still vote to hang {target}.",   # Michael, Dec 27
 	"present_conflict_weighing": "Those reports clash so badly that I'm still praying for clarity on which one to doubt.",
 	"present_conditional": "That only follows if we first assume the extra choices you picked are true.",
 	"present_lost_thread": "I'm sorry, there were too many pieces there for me to follow all the way through, though you may still be right.",
@@ -434,6 +438,7 @@ const LINES = {
 	"back_sighting_against": "I believe {witness}. {target} was out on {night}, and it worries me.",
 	"back_contradiction_against": "I'm sorry, {target}. What you've told us doesn't fit, and we've all heard why.",
 	"back_reading_for": "Please, remember {reader}'s reading. I believe it, and it speaks for {target}.",
+	"back_pair_for": "Please, remember {reader}'s reading. I believe it, and it may speak for {target}.",
 	"back_home_for": "I believe {witness}. {target} was safe at home on {night}. Please don't forget that.",
 	"confront_deny": ["No. Please. Whatever {reader} says about {night}, it isn't true."],
 	"confront_deny_plain": ["That reading isn't right. I'm not evil, I promise."],   # Michael, Dec 12

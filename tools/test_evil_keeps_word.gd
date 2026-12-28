@@ -164,6 +164,8 @@ func _intends(g, m, t) -> void:
 	w.meeting["evil_side"] = {}
 	w.meeting["evil_vote"] = {}
 	var about := func(id: String) -> Dictionary: return {"type": "evil", "a": id}
+	# Nobody suspects it: what the town has said of it is left out, as whether it risks its cover is weighed against that (as in _teammate).
+	_unsuspected(w, m)
 	# Its good self would hang both the Demon and a good soul, on beliefs placed directly.
 	m.shadow.suspicion[demon_id] = 0.95
 	m.shadow.npc_trust[demon_id] = 0.05
@@ -178,8 +180,34 @@ func _intends(g, m, t) -> void:
 	w.evil_plan["scapegoat"] = ""
 	var spares: String = WorkshopPresentation._vote_beside_answer(g, m.shadow, about.call(t.id), [], "accept", false)
 	_check(spares == "no_hang" and not MindVote.evil_means_to_hang(w, m, t.id, false), "with no wish to hang them, it says it wouldn't")
+	_unmoved(g, m, t, spares, "no_hang", "for")
+	w.evil_plan["scapegoat"] = t.id
+	_check(MindVote.evil_means_to_hang(w, m, t.id, false), "its scapegoat, it means to hang")
+	_unmoved(g, m, t, WorkshopPresentation._vote_beside_answer(g, m.shadow, about.call(t.id), [], "accept", false), "", "against")
 	w.evil_plan["scapegoat"] = goat
 	_check(JSON.stringify([w.rng.state, w.meeting, w.evil_plan, w.dlog.entries.size()]) == before, "working it out leaves no trace")
+
+## What the town has said against `m` so far, left out.
+func _unsuspected(w, m) -> void:
+	w.public_log = w.public_log.filter(func(e): return m.id not in e["subjects"])
+	for k in m.intel.keys():
+		if m.intel[k]["kind"] == "player_suspects":
+			m.intel.erase(k)
+	m.pressure = 0.0
+
+
+## Agreeing through its good self with a case that has nothing new for it, evil stands by what it said aloud: having said
+## it wouldn't hang them, it's for them (Michael's rule, #1536; Beadle, Dec 27).
+func _unmoved(g, m, t, vote: String, want: String, side: String) -> void:
+	var Presentations = preload("res://sim/dialogue_presentations.gd")
+	var case := {"type": "evil", "a": t.id, "at": "Original alignment"}
+	var assessment: Dictionary = {"agreement": 0.4, "stance": "accept", "path_kind": "reading", "assessment": {"status": "ok"},
+		"case_eval": {"consistent": true, "impossible": false, "posterior": 0.5, "movement": [], "rivals": []},
+		"reasoning": {"status": "provisional", "considered": ["c1"], "ignored": [], "ignored_lines": [], "private_checks": {"fatal": false, "objections": [], "rejected": []}}}
+	var said: Dictionary = Presentations.render_workshop_reply(g.w, m.shadow, case, [t.id], assessment, {"people": [], "listener": {}}, {"selected": ["c1"]}, "accept", false, true, "canonical", {}, null, vote, {}, true)
+	var line: String = str(preload("res://sim/dialogue_voices.gd").VOICES[m.id].present_nothing_new_no_hang).replace("{target}", t.name)
+	_check(str(said.get("vote_reply", "")) == want and (line in str(said.text)) == (want != ""), "agreeing, unmoved: %s" % said.text)
+	_check(Reply._spoken_side(case, {"stance": "accept", "voiced_text": said.text, "voiced_vote": str(said.get("vote_reply", ""))}) == side, "so its side at this meeting is %s them" % side)
 
 ## A fellow Minion: it would vote with its good self to keep cover while its vote doesn't settle anything, but not to
 ## be the one that hangs them, so it doesn't announce a yes (playtest 70821: Lian on Nisha).
@@ -200,11 +228,7 @@ func _teammate() -> void:
 	m.shadow.suspicion[mate.id] = 0.95
 	m.shadow.npc_trust[mate.id] = 0.05
 	# Nobody suspects it: what the town has said of it is left out, as whether it risks its cover is weighed against that.
-	w.public_log = w.public_log.filter(func(e): return m.id not in e["subjects"])
-	for k in m.intel.keys():
-		if m.intel[k]["kind"] == "player_suspects":
-			m.intel.erase(k)
-	m.pressure = 0.0
+	_unsuspected(w, m)
 	w.meeting["nominated"] = []
 	var case := {"type": "evil", "a": mate.id}
 	_check(bool(MindVote.dry_vote(w, m.shadow, mate.id).yes), "its good self would hang its teammate")

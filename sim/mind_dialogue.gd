@@ -342,6 +342,29 @@ static func answer_about_dead(w, n, t) -> Dictionary:
 	return {"lines": lines, "facts": facts}
 
 
+## Whether evil, asked about `t`, says it has reasons it's not ready to give, as someone good does of a reading they haven't told: only good
+## people ever said it, so it proved them good (Michael, Dec 28). The meeting's rule and odds (MindMeeting._accusation_body): its bluff gives
+## readings, and it has a made-up one ready against them, or now and then none yet. With none, only where its good self has nothing it could say.
+## The draw is by who and whom, so the same question gets the same answer. No follow-up question comes of it, as none does from someone good.
+static func _evil_holds_reason(w, n, t) -> bool:
+	if not C.has_readings(str(w.evil_plan.get("bluffs", {}).get(n.id, ""))):
+		return false
+	var fake: Dictionary = _unshared_fake_on(n, t.id)
+	var holds: bool = not fake.is_empty()
+	if not holds and citable_reason(w, n, t.id, "player") == "":
+		var r := RandomNumberGenerator.new()
+		r.seed = hash([w.seed_value, n.id, t.id, "opinion_held_reason"])
+		var draw: float = r.randf()
+		if w.decision_draw_override.is_valid():
+			draw = w.decision_draw_override.call(w.day, w.phase, n.id, "opinion_held_reason", t.id, "", draw, 0)
+		holds = draw < C.EVIL_HINT_CHANCE
+	if holds:
+		if not fake.is_empty():
+			n.dialogue_memory.get_or_add("held_readings", {})[_mind().info_eid(n.id, fake)] = true   # told later, it's this one (Evil._lie_committed)
+		w.dlog.think(n.id, "lie", "Says it has reasons against %s it isn't ready to give: %s." % [t.id, "a made-up reading it hasn't told" if not fake.is_empty() else "nothing yet"], {"lie": true, "target": t.id})
+	return holds
+
+
 static func answer_opinion(w, n, t) -> Dictionary:
 	on_question(w, n)
 	var lines: Array = []
@@ -372,6 +395,7 @@ static func answer_opinion(w, n, t) -> Dictionary:
 		else:
 			var sl = shadow_eval(w, n, func(sh): return susp(sh, t.id)) if C.SHADOW_SELF else null
 			level = sl if sl != null else Evil.town_view(w, t)
+		held = why == "" and level >= 0.45 and _evil_holds_reason(w, n, t)
 	else:
 		level = susp(n, t.id)
 		why = citable_reason(w, n, t.id, "player")
@@ -384,6 +408,7 @@ static func answer_opinion(w, n, t) -> Dictionary:
 			why = ""
 			held = false
 			shielded = true
+	var had: String = why
 	why = Evil.cite(w, n, why)
 	var shown = level
 	var opinion_key = ""
@@ -427,20 +452,33 @@ static func answer_opinion(w, n, t) -> Dictionary:
 		text = OPINION_BONDED[opinion_key] % t.name
 		combined = true
 	var canonical_opinion: String = text
+	var points: Array = [text]   # what it tells the player, piece by piece: a repeat that only leaves some out is nothing new
 	text = Dialogue.voice_line(n.id, opinion_key, text, {"subject": t.name})
 	if level >= 0.45:
+		if not held and level != 0.3 and not shielded:
+			why = load("res://sim/mind_meeting.gd")._spoken(w, n, t, why, "player", had)
 		var opinion_tail: String = (" " + why[0].to_upper() + why.substr(1) + ".") if why != "" else (" I have my reasons, but I'm not ready to say." if held else " Something's off about them.")
 		# A friend-or-rival line has already admitted it's a doubt, not a case.
 		if combined and why == "" and not held:
 			opinion_tail = ""
+		if why != "":
+			points.append(why)
 		text += opinion_tail
 		canonical_opinion += opinion_tail
+	elif opinion_key in ["opinion_clear", "opinion_fine", "opinion_friend_clear", "opinion_rival_clear"] and not shielded:
+		# What eased their mind (Michael, Dec 27; playtest 76676: Edda's doubts of Howell fell away and nobody heard why).
+		var eased: String = load("res://sim/spoken_reason.gd").easing(w, n, t.id)
+		if eased != "":
+			points.append(eased)
+			text += " " + eased[0].to_upper() + eased.substr(1) + "."
+			canonical_opinion += " " + eased[0].to_upper() + eased.substr(1) + "."
 	# Their word is a separate matter from their alignment: a cleared neighbour whose reports
 	# haven't held up gets a caveat. Not for a teammate or scapegoat an evil speaker is lying about.
 	if level < 0.45 and not lie and _mind().reliability(n, t.id, -1, "report") < WORD_DOUBT_BELOW:
 		var caveat: String = "Though I'd not take everything %s says on faith." % t.name
 		text += " " + Dialogue.voice_line(n.id, "opinion_word_doubt", caveat, {"subject": t.name})
 		canonical_opinion += " " + caveat
+		points.append(caveat)
 	if bond == "friend" and not combined and not Dialogue.has_voice(n.id):
 		text += " We're close, mind."
 	elif bond == "rival" and not combined and not Dialogue.has_voice(n.id):
@@ -458,6 +496,7 @@ static func answer_opinion(w, n, t) -> Dictionary:
 	var opinion_cue: String = Dialogue.exchange_cue(n.dialogue_memory, "opinion", t.id)
 	opinion_reply["text"] = Dialogue.contextualize(n.id, opinion_reply["text"], opinion_cue, t.name)
 	opinion_reply["statement"] = canonical_opinion
+	opinion_reply["points"] = points
 	# Assign only to specific voiced deliveries, never to the private relationship
 	# or suspicion score that led to the publicly spoken opinion.
 	var opinion_expressions = {

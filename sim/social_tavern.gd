@@ -21,6 +21,12 @@ static func _anonymize_reading_text(w, src_id: String, e: Dictionary) -> String:
 
 static func _player_heard_gossip_key(g, gkey: String) -> bool:
 	var w = g.w
+	# A hint of the kind of gift someone has is no news once they've claimed one of that kind before the town (playtest
+	# 69657: the tavern hinted at a Seer's gift two days after she'd claimed it).
+	if gkey.begins_with("hint:"):
+		var who_kind: PackedStringArray = gkey.split(":")
+		if w.standing_claims().any(func(c): return str(c.get("who", "")) == who_kind[1] and str(c.get("role", "")) in C.HINT_PACKAGES.get(who_kind[2], {}).get("roles", [])):
+			return true
 	for c in g.board:
 		if c.get("deleted", false):
 			continue

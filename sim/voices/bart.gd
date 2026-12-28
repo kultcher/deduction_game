@@ -57,6 +57,7 @@ const LINES = {
 	"vote_yes_close": "Aye. Nearly didn't.",   # the closeness was the voter's own (Michael, Dec 21; playtest 73956)
 	"call_on_share": "Since you ask. There's this:",
 	"call_on_nothing": "Said all I'm saying.",
+	"call_on_nothing_unclaimed": "Nothing I'm willing to share.",
 	"withheld_defer_friend": "There's more. Touches a friend. I'll be sure first.",
 	"withheld_defer_burden": "Not mine alone to tell.",
 	"withheld_defer_distrust": "I'll say it when I choose, {asker}. Not at your asking.",
@@ -236,6 +237,8 @@ const LINES = {
 	"present_reject_would_hang": "Not sure that adds up. I'll still vote to hang {target}.",   # Michael, Dec 22
 	"present_unmoved": "Doesn't change my read on {target}.",
 	"present_already": "Already had {target} pegged there.",
+	"present_nothing_new": "Holds up. Nothing I hadn't weighed.",   # Michael, Dec 27
+	"present_nothing_new_no_hang": "Holds up. Weighed it already. Still not enough to hang {target}.",   # Michael, Dec 27
 	"present_alt_accept": "Could still see {demon} as the Demon and {accomplice} in on it. Even so, changes how I see {target}.",
 	"present_alt_partial": "Moves me a bit on {target}, mind, though my gut still says {demon} is the Demon and {accomplice} is evil too.",
 	"present_alt_reject": "Still most suspicious {demon} is the Demon, with {accomplice} likely evil too.",
@@ -249,6 +252,7 @@ const LINES = {
 	"present_alt_marked": "Especially if {marked} is Marked.",
 	"present_points_elsewhere": "Points away from that read on {target}. Points more at {rival}, if you ask me.",
 	"present_weighs_against": "Facts supplied cut against that read on {target}.",
+	"present_still_would_hang": "I'd still hang {target}.",   # Michael, Dec 27
 	"present_conflict_weighing": "Those accounts clash. Weighing who to doubt.",
 	"present_conditional": "Only works if I buy your extra assumptions first.",
 	"present_lost_thread": "Lost the thread trying to fit all that together. Doesn't mean it's wrong.",
@@ -432,6 +436,7 @@ const LINES = {
 	"back_sighting_against": "{witness} saw {target} out on {night}. I believe it.",
 	"back_contradiction_against": "{target}'s story doesn't add up. We all heard.",
 	"back_reading_for": "I believe {reader}'s reading. Good for {target}.",
+	"back_pair_for": "I believe {reader}'s reading. Might be good for {target}.",
 	"back_home_for": "{witness} saw {target} stay in on {night}. I believe it.",
 	"confront_deny": ["No. Not so."],
 	"confront_deny_plain": ["Wrong. I'm not evil."],   # Michael, Dec 12

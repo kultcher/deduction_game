@@ -25,7 +25,7 @@ static func build(g, verdict: Dictionary, kind: String) -> Dictionary:
 	var listed: Dictionary = facts(g, plan, report, kind)
 	listed["score"] = {"total": score.total, "version": score.version}
 	return {"facts": plain(listed),
-		"reveal": plain({"schema": SCHEMA, "score": score, "plan": plan, "cast": cast_order(g), "report": report, "pages": pages(g)})}
+		"reveal": plain({"schema": SCHEMA, "score": score, "plan": plan, "cast": cast_order(g), "report": report, "pages": pages(g), "why": why_of(g)})}
 
 
 ## ---- What the reveal shows (ui/reveal/reveal_overlay.gd takes these from here, live or saved) ----
@@ -41,6 +41,10 @@ static func pages(g) -> Array:
 static func score_of(g) -> Dictionary:
 	var daily = load("res://ui/daily_guess.gd")
 	return Score.build(g, daily.locked(g), daily.demon_changes_left(g), daily.locked_day(g))
+
+## Why the player lost, {} until the reveal has worked it out. The case is saved again then.
+static func why_of(g) -> Dictionary:
+	return g.why_lost if g.why_lost != null else {}
 
 ## The influence panel's report. Votes still being compared when it's saved count as unknown: nobody
 ## is weighing them once the game is gone, so the entry never says it's waiting. It's saved again when

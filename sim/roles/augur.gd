@@ -295,23 +295,24 @@ func generate_bluff_reading(w, n, _plan: Dictionary, s: String, _mate, _asked: A
 func fake_medium_reading(w, _n, dd, s: String, _sg, d, _goods: Array, _other: Callable, e: Dictionary, demon_implicated: bool) -> Dictionary:
 	var C = content()
 	# No day to have read yet: an Augur hanged on the first day never learned it (Michael, Dec 23).
-	if int(e.get("day", 1)) < min_gift_day:
-		return {}
 	var r_day: int = int(e.get("day", 1))
-	e["day"] = r_day
+	if r_day < min_gift_day:
+		return {}
+	# Where everyone saw them in their first free part of that day, which is all the gift reads (Michael, Dec 27; playtest 54667).
+	var free: Dictionary = first_free(w, dd, r_day)
+	if free.is_empty():
+		return {}
+	var ph: int = int(free.phase)
+	var loc: String = str(free.loc)
 	e["phase"] = C.EVENING
-	var sg = w.by_id.get(s)
-	var loc: String = _place_at(w, sg, r_day, C.MORNING) if sg != null else ""
-	if not C.LOCATIONS.has(loc):
-		loc = _place_at(w, dd, r_day, C.MORNING)
-	if not C.LOCATIONS.has(loc):
-		loc = C.LOCATIONS.keys()[0]
-	if d != null and d.alive and demon_implicated and w.chance(0.5):
-		e["data"] = {"level": "cold", "phase": C.MORNING, "loc": loc}
-		e["text"] = _spoken_text("cold", r_day, C.MORNING, loc)
-		return {"entry": e, "why": "made up a reading from the late Augur %s that felt no evil near on %s" % [dd.id, content().spoken_day(r_day)], "frames": false}
-	e["data"] = {"level": "hot", "phase": C.MORNING, "loc": loc}
-	e["text"] = _spoken_text("hot", r_day, C.MORNING, loc)
+	if d != null and d.alive and demon_implicated and _place_at(w, d, r_day, ph) == loc and w.chance(0.5):
+		e["data"] = {"level": "cold", "phase": ph, "loc": loc}
+		e["text"] = _spoken_text("cold", r_day, ph, loc)
+		return {"entry": e, "why": "made up a reading from the late Augur %s that felt no evil near on %s, where %s, the Demon, had been" % [dd.id, content().spoken_day(r_day), d.id], "frames": false}
+	if not w.by_id.has(s) or _place_at(w, w.by_id[s], r_day, ph) != loc:
+		return {}
+	e["data"] = {"level": "hot", "phase": ph, "loc": loc}
+	e["text"] = _spoken_text("hot", r_day, ph, loc)
 	return {"entry": e, "why": "made up a reading from the late Augur %s that felt the Demon close on %s, pointing toward %s" % [dd.id, content().spoken_day(r_day), s], "frames": true}
 
 

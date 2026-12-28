@@ -68,13 +68,61 @@ harmless, and `Connections.cache_verify` is clean. It then re-baselines like any
 and its entry below says what moved. The full rule is in CLAUDE.md under "Performance belongs
 to Argon".
 
-### Current baseline (Dec 27, a Scion that has risen since a reading): `baseline_26e2241`
+### Current baseline (Dec 28, people say what really made them suspect someone): `baseline_a5435f5`
 
-`tools/golden/baseline_26e2241/` is a local Linux capture of `claude/risen-scion` at `26e2241` (on main at `c143f648`), captured twice and identical. **No play changes on any seed.** An Archivist's or Chronicler's reading now allows that the Scion it found may be the Demon since.
+`tools/golden/baseline_a5435f5/` is a local Linux capture of `claude/spoken-reasons` at `a5435f5` with main at `c36fec7b` and #1579 merged in (no game code has changed since), captured twice and identical. It is `baseline_a282a66` with six spoken lines changed, and the meeting's note of the words. Nothing anyone does or believes changes, and every game ends as it did.
+- **54875 (10 NPCs):** Constance, nominating Isobel, says "Edda's records tie them to the Changeling" at once, where a vaguer reason came first.
+- **692 (10 NPCs):** Nisha and Howell, each nominating Constance, say they said they were home but Bartholomew saw them out. Constance gives the reason for nominating Lian in the nomination itself, where it came in the next line.
+- **900 (7 NPCs):** Jory says who saw Odette out: Kiran.
+- **98933 (10 NPCs):** Isobel accuses Howell on Agnes's reading, where it was "fear alone".
+- **42 (7 NPCs):** only the note of the words.
+
+### Previous baseline (Dec 28, the town remembers every sighting told before it): `baseline_a282a66` (replaced Dec 28)
+
+`tools/golden/baseline_a282a66/` is a local Linux capture of `claude/beadle-town-remembers` at `a282a66` (#1570's branch and main at `07485db` merged in; no game code has changed since), captured twice and identical. It is `baseline_b1f59f7` with everyone at a meeting keeping a night sighting told there, however it was told (Michael, Dec 27).
+- **692 (10 NPCs):** the same people hang and die, but day 3's meeting goes a little differently. Howell nominates Constance instead of Odette, and Constance answers without claiming the Warden. Constance gets 4 votes instead of 3, and Merritt 2 instead of 1. Lian loses nearly all trust in Finnegan (0.79 to 0.01). Howell, the Demon, is still hanged that day. Still running at day 4.
+- **42, 900, 54875 and 98933:** identical to `baseline_b1f59f7`.
+
+### Earlier baseline (Dec 28, the Storyteller chooses a rumour's other name): `baseline_b1f59f7` (replaced Dec 28)
+
+`tools/golden/baseline_b1f59f7/` is a local Linux capture of `claude/beadle-rumour-pair` at `b1f59f7` (main at `194f146` merged in), captured twice and identical. It is `baseline_110c5c9` with the Storyteller choosing whom a true rumour names beside the burden's real holder (Michael, Dec 26). Both games below change from day 1, because the Rumormonger hears a different name.
+- **54875 (10 NPCs):** Constance hears "one of Edda and Desmond is Unrequited" instead of "Lian and Desmond". Isobel, the Changeling, is hanged on day 2 by 7 votes to 2, instead of on day 3 by 7 to 1. The Demon kills Desmond, Lian and Greta instead of Howell, Lian and Greta. Still running at day 4.
+- **98933 (10 NPCs):** Bartholomew hears "one of Odette and Lian is Marked" instead of "Odette and Merritt". Day 2 ends in a tie between Howell and Isobel, so nobody hangs. On day 3 Isobel, the good Surveyor, is hanged by 7 votes to 2, instead of Agnes, the Poisoner, by 5 to 3. The Demon kills Lian and Merritt, with nobody dead on night 2, instead of Lian, Howell and Nisha. Still running at day 4.
+- **42, 692 and 900:** identical to `baseline_110c5c9`.
+
+### Earlier baseline (Dec 28, one past for all the readings): `baseline_110c5c9` (replaced Dec 28)
+
+`tools/golden/baseline_110c5c9/` is a local Linux capture of `claude/one-past` at `110c5c9` (main at `4e990b2` merged in), captured twice and identical. The judge holds everyone's readings to one past where a Scion may have risen (#1571). **No play changes on any seed:** everything said and done is the same.
+- **42 (7 NPCs):** private beliefs move by about 0.002. **54875 (10):** one figure by 0.001. **692 and 98933 (10):** by rounding only.
+- **900 (7):** identical to `baseline_752fa02`.
+
+### Earlier baseline (Dec 27, Archivist bluffs usually name a Minion that isn't in play): `baseline_752fa02` (replaced Dec 28)
+
+`tools/golden/baseline_752fa02/` is a local Linux capture of `claude/beadle-archivist-bluffs` at `752fa02` (main at `c023f48` merged in), captured twice and identical. It is `baseline_528cb23` with a made-up Archivist reading naming a Minion that isn't in play about two times in three, and never the Revenant unless it's the only one (Michael, Dec 27).
+- **692 (10 NPCs):** Finnegan's made-up reading, "one of Agnes and Nisha is the Scion", names the Changeling instead, and Nisha and Agnes repeat it. Private beliefs move by up to 0.04. Every nomination, vote, hanging and kill is the same, with Howell, the Demon, hanged on day 3. Still running at day 4.
+- **42, 54875, 900 and 98933:** identical to `baseline_528cb23`.
+
+### Earlier baseline (Dec 27, a Scion that has risen since a reading): `baseline_528cb23` (replaced Dec 27)
+
+`tools/golden/baseline_528cb23/` is a local Linux capture of `claude/risen-scion` at `528cb23` (with #1561, #1565, #1560, #1540 and #1554 merged in), captured twice and identical. **No play changes on any seed.** An Archivist's or Chronicler's reading now allows that the Scion it found may be the Demon since.
 - **692 (10 NPCs):** after Hollis (now Howell) is hanged on day 3, the town's private suspicions move by at most 0.04. Everything said and done is the same: the block, the votes, and the hanging of Hollis by 5 votes to 3. The case is still running at day 4.
-- **The other four** are identical to `baseline_f261ae6`.
+- **The other four** are identical to `baseline_e5ccf8d`.
 
-### Earlier (Dec 26, new names for five townsfolk): `baseline_f261ae6`
+### Earlier baseline (Dec 27, the Demon bluffing the Lamplighter counts the killer): `baseline_e5ccf8d` (replaced Dec 27)
+
+`tools/golden/baseline_e5ccf8d/` is a local Linux capture of `claude/beadle-lamplighter-count` at `e5ccf8d` (main at `7b99214b` merged in), captured twice and identical. It is `baseline_733288e` with the Demon's own Lamplighter bluff counting the killer an honest Lamplighter would have met (Michael, Dec 27; playtest 69657).
+- **54875 (10 NPCs):** Jory, the Demon, tells the town "I counted 2 others out", twice, instead of "1 other". Every nomination, vote and kill is the same, and Isobel is hanged on day 3 in both. Private beliefs differ by up to 1e-15, from the cards' new ids sorting differently. Still running at day 4.
+- **42, 692, 900 and 98933:** identical to `baseline_733288e`.
+
+### Earlier baseline (Dec 27, a reading that proves one of two good only may speak for them): `baseline_733288e` (replaced Dec 27)
+
+`tools/golden/baseline_733288e/` is a local Linux capture of `claude/pair-reading-lines` at `733288e`, captured twice and identical. It is `baseline_f261ae6` with three lines of dialogue changed (Michael, Dec 26), and nothing else in any record: every belief, vote, hanging, kill and outcome is the same.
+- **692 (10 NPCs):** Agnes, backing Lian's reading: "It may speak well of Merritt", instead of "It speaks well of Merritt". Still running at day 4.
+- **900 (7 NPCs):** Kiran, backing Jory's: "it may favor Constance", instead of "it favors Constance". Still running at day 4.
+- **98933 (10 NPCs):** Isobel, backing Bartholomew's: "it may speak for Merritt", instead of "it speaks for Merritt". Still running at day 4.
+- **42 and 54875:** identical to `baseline_f261ae6`.
+
+### Earlier baseline (Dec 26, new names for five townsfolk): `baseline_f261ae6` (replaced Dec 27)
 
 `tools/golden/baseline_f261ae6/` is a local Linux capture of `claude/new-names` at `f261ae6` (main at `4fe402a2` merged in), captured twice and identical. It is `baseline_c227cc2` with five people's shown names changed (Michael, Dec 26). Every seed plays out the same: nothing said, done, voted or decided differs but the names.
 - **The names:** Isobel (was Isolde), Desmond (Dorian), Merritt (Merrin), Finnegan (Fenwick) and Howell (Hollis). The town is Vesper's Cross (was Hollowmere). Entries below use the old names.
@@ -82,7 +130,7 @@ to Argon".
 - **What else moved:** five card ids and each card's fingerprint, which are hashes of the card's text.
 - **42 (7 NPCs):** three of those ids sort differently, so the same cards are added up in another order, and private beliefs differ by up to 3.3e-16.
 
-### Previous baseline (Dec 26, evil's bluffs are chosen to suit the case): `baseline_c227cc2` (replaced Dec 26)
+### Earlier baseline (Dec 26, evil's bluffs are chosen to suit the case): `baseline_c227cc2` (replaced Dec 26)
 
 `tools/golden/baseline_c227cc2/` is a local Linux capture of `claude/beadle-tailored-bluffs` at `c227cc2` (main at `e487dd41` merged in), captured twice and identical. It is `baseline_3c93fda` with every set of evil's bluffs having a role that walks at night and one with ongoing info, leaning towards a first-night role and away from a Lamplighter beside a real Night Watch (Michael, Dec 24 and 25; approved Dec 26). The towns, seats and evil's roles are the same.
 - **42 (7 NPCs):** evil's bluffs are the Archivist, Psychologist and Medium, instead of the Sexton, Medium and Seer. Fenwick is hanged on day 2, when before nobody was. The Demon kills Agnes, Nisha and Kiran, instead of Dorian and Agnes. Still running at day 4.

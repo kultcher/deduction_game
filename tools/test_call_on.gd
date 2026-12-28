@@ -87,9 +87,10 @@ func _run() -> void:
 	MainActions.refresh(scene)
 	btn = _button(scene, "Call on…")
 	check(btn != null and btn.disabled and btn.tooltip_text == GameMeeting.CALLED_ALREADY, "once spent, it's greyed and says why")
+	_town_quiet(scene)
 	# Michael's per-voice set (Nov 22): every voice says each withheld-readings line in its own
 	# words, with its slots filled.
-	var keys: Array = ["call_on_share", "call_on_nothing", "withheld_defer_friend", "withheld_defer_burden",
+	var keys: Array = ["call_on_share", "call_on_nothing", "call_on_nothing_unclaimed", "withheld_defer_friend", "withheld_defer_burden",
 		"withheld_defer_distrust", "withheld_deflect", "ask_reading_private", "press_withheld"]
 	var slots: Dictionary = {"asker": "Demonologist", "role": "Archivist", "target": "Agnes", "when": "the first day"}
 	var missing: Array = []
@@ -98,7 +99,7 @@ func _run() -> void:
 			var line: String = preload("res://sim/dialogue.gd").voice_line(vid, k, "", slots)
 			if line == "" or "{" in line:
 				missing.append("%s/%s" % [vid, k])
-	check(missing.is_empty(), "every voice has all eight withheld-readings lines, slots filled %s" % [missing])
+	check(missing.is_empty(), "every voice has all nine withheld-readings lines, slots filled %s" % [missing])
 	var terms = preload("res://ui/text_terms.gd").new()
 	check(terms.find_matches("Call on is once per meeting.").any(func(r): return str(r.get("id", "")) == "mechanic:call_on"), "Call on is a glossary term (Michael's wording)")
 	scene.queue_free()
@@ -110,3 +111,28 @@ func _button(scene, text: String):
 		if b.text == text:
 			return b
 	return null
+
+## "Let the town speak" is greyed once no one else rises, until something new is said (Michael, Dec 27; playtest 69657).
+func _town_quiet(scene) -> void:
+	var g = _meeting_game()
+	scene.g = g
+	var greyed := func() -> bool:
+		MainActions.refresh(scene)
+		return _button(scene, "Let the town speak (wait)").disabled
+	check(not greyed.call(), "the town can be asked to speak as nominations open")
+	# As when no one else rises: which deal leaves the town quiet isn't what's tested.
+	g.w.meeting["nominators"] = g.w.living().map(func(n): return n.id)
+	g.command("wait")
+	check(g.town_quiet and greyed.call(), "no one else rises: greyed")
+	check(_button(scene, "Let the town speak (wait)").tooltip_text == "No one else will rise unless something new is said." and not _button(scene, "Close the meeting").disabled, "it says why, and the meeting can close")
+	g.command("call " + g.w.living().filter(func(n): return not n.silenced)[0].name)
+	check(not greyed.call() and g.town_quiet, "calling on someone lights it again")
+	g.command("wait")
+	check(greyed.call(), "and it greys once more when no one rises")
+	var kind: String = preload("res://game/demon_declaration.gd").TYPES[0]
+	var refused: String = preload("res://game/demon_declaration.gd").blocked(g.w)
+	g.command("declare " + kind)
+	check(greyed.call() == (refused != "" or g.w.declared_demon_type != kind), "declaring a Demon lights it, where that's allowed (%s)" % (refused if refused != "" else "allowed"))
+	g.command("wait")
+	g.command("nominate nobody-of-that-name")
+	check(greyed.call(), "a refused command doesn't")

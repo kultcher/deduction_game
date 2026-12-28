@@ -57,6 +57,7 @@ const LINES = {
 	"vote_yes_close": "Aye, though it was a close call for me.",   # Michael, Dec 18
 	"call_on_share": "Since you ask so nicely, there's a little something I've kept back:",
 	"call_on_nothing": "Alas, that's all of me you're getting today.",
+	"call_on_nothing_unclaimed": "Alas, that's a hand I'm not showing.",
 	"withheld_defer_friend": "There's more, but it touches a dear friend, and I'd hate to be careless with it. Give me time.",
 	"withheld_defer_burden": "It isn't mine alone to tell, I'm afraid. How tantalising for you.",
 	"withheld_defer_distrust": "I'll share it when it suits me, {asker}, not when it suits you.",
@@ -236,6 +237,8 @@ const LINES = {
 	"present_reject_would_hang": "That hand's no good to me, but you needn't win this one. I already mean to see {target} hang.",   # Michael, Dec 22
 	"present_unmoved": "Neat pitch, only those cards don't move my line on {target}.",
 	"present_already": "I already had my money down on that read of {target}.",
+	"present_nothing_new": "It's a fair hand, but I'd already counted every card in it.",   # Michael, Dec 27
+	"present_nothing_new_no_hang": "It's a fair hand, but I'd already counted it, and I still wouldn't hang {target} on it.",   # Michael, Dec 27
 	"present_alt_accept": "There's still a live read where {demon} is the Demon and {accomplice} is dirty too; even so, the smart money shifts my view on {target}.",
 	"present_alt_partial": "You've shaded my odds a little on {target}, though my main bet still has {demon} as the Demon and {accomplice} likely evil too.",
 	"present_alt_reject": "I'm keeping my stake where it is: {demon} still looks likeliest for the Demon, with {accomplice} likely evil too.",
@@ -249,6 +252,7 @@ const LINES = {
 	"present_alt_marked": "Especially if {marked} is the one holding the Mark.",
 	"present_points_elsewhere": "Funny thing about those cards: they cut against your read on {target} and point at {rival} instead.",
 	"present_weighs_against": "Funny thing about those cards: they actually cut against your read on {target}.",
+	"present_still_would_hang": "I'd still see {target} hang, mind. My money's been down a while.",   # Michael, Dec 27
 	"present_conflict_weighing": "Those stories don't square, so I'm weighing whose tell looks shakier.",
 	"present_conditional": "Clever parlay, only it depends on extra side-bets you haven't proved yet.",
 	"present_lost_thread": "Too many moving cards at once for me to track the whole trick, though I won't swear you're wrong.",
@@ -432,6 +436,7 @@ const LINES = {
 	"back_sighting_against": "{witness} said {target} was out on {night}. I'd bet that's true.",
 	"back_contradiction_against": "{target}'s story doesn't add up, and that's no secret by now.",
 	"back_reading_for": "My money's on {reader}'s reading, and it favors {target}.",
+	"back_pair_for": "My money's on {reader}'s reading, and it may favor {target}.",
 	"back_home_for": "{witness} said {target} stayed in on {night}. I'd bet that's true.",
 	"confront_deny": ["No. Whatever {reader} says about {night}, it isn't so."],
 	"confront_deny_plain": ["A charming reading, and quite wrong. I'm not evil."],   # Michael, Dec 12
