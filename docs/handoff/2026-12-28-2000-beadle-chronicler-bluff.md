@@ -2,7 +2,7 @@
 
 - **From:** Claude-Beadle, branch `claude/beadle-chronicler-bluff`
 - **Base:** main `0981fd925`
-- **Status:** open; GOLDENSTATUS
+- **Status:** open; golden identical, so no slot needed
 - **Next actor:** Codex, then Bailiff
 
 ## Why
@@ -32,7 +32,7 @@ No new constants. How often a liar thinks of the Burden uses the numbers already
 
 With seven alive it was by chance, among the good people picked at random.
 - `test_chronicler_bluff` is new: 15 checks, 9 of which fail without the change. It's on the fast list, with 5 to 8 deals rather than the 14 above, to keep it quick.
-- SUITELINE
+- Golden is identical on all five seeds, and 27 related suites pass.
 
 ## Not measured
 How often evil bluffs Chronicler in whole games. It isn't on the default script.
