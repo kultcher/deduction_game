@@ -7,6 +7,7 @@ extends Control
 signal person_clicked(id)
 
 const StandIn = preload("res://ui/stand_in.gd")
+const WorkerGuard = preload("res://ui/worker_guard.gd")
 const C = preload("res://sim/content.gd")
 const UITheme = preload("res://ui/theme.gd")
 const PortraitBadge = preload("res://ui/portrait_badge.gd")
@@ -49,6 +50,8 @@ func refresh() -> void:
 	queue_redraw()
 
 func _draw() -> void:
+	if WorkerGuard.stands_in(self):
+		return
 	_rows = []
 	if g == null:
 		return

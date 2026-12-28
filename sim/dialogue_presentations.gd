@@ -564,7 +564,7 @@ static func render_workshop_reply(w, listener, root_conclusion: Dictionary, targ
 			primary_key = _partial_key(ctype, targets, vote_gap)
 			parts.append(_reply_line(listener.id, ctype, primary_key, canonical, {"target": target_label}))
 		else:
-			primary_key = _reject_key("present_weighs_against", vote)
+			primary_key = "present_weighs_against"
 			parts.append(_reply_line(listener.id, ctype, primary_key, canonical, {"target": target_label}))
 	else:
 		match believed_stance:
@@ -611,6 +611,10 @@ static func render_workshop_reply(w, listener, root_conclusion: Dictionary, targ
 
 	# Log only: whether a reason was said.
 	var gave_reason: bool = parts.size() > unexplained
+	# The case tells against itself, or points at someone else, and they'd vote to hang its subject anyway: they say so, last of all (Michael, Dec 27;
+	# playtest 76676: Nisha turned a case on Constance down, naming another, then voted to hang Constance as they'd always meant to).
+	if vote == "would_hang" and primary_key in ["present_points_elsewhere", "present_weighs_against"]:
+		parts.append(_reply_line(listener.id, ctype, "present_still_would_hang", "", {"target": target_label}))
 	var joined: String = " ".join(PackedStringArray(parts.filter(func(s): return str(s).strip_edges() != "")))
 	if joined == "":
 		joined = canonical
@@ -619,7 +623,7 @@ static func render_workshop_reply(w, listener, root_conclusion: Dictionary, targ
 	# Whether the reply says how they'd vote, first or after another clause: the short answer in the room
 	# strip then says it of the same people (ResponseBundles.CHIME_VOTES; Michael, Dec 22).
 	var vote_key: String = _accept_key("", vote) + _reject_key("", vote)
-	if vote_key != "" and [vote_key, "present_nothing_new_no_hang"].any(func(k): return parts.has(_reply_line(listener.id, ctype, k, canonical, {"target": target_label}))):
+	if vote_key != "" and [vote_key, "present_nothing_new_no_hang", "present_still_would_hang"].any(func(k): return parts.has(_reply_line(listener.id, ctype, k, canonical, {"target": target_label}))):
 		line["vote_reply"] = vote
 	return _attach_expression(listener.id, line, primary_key)
 

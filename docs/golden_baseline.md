@@ -68,13 +68,19 @@ harmless, and `Connections.cache_verify` is clean. It then re-baselines like any
 and its entry below says what moved. The full rule is in CLAUDE.md under "Performance belongs
 to Argon".
 
-### Current baseline (Dec 27, Archivist bluffs usually name a Minion that isn't in play): `baseline_752fa02`
+### Current baseline (Dec 28, one past for all the readings): `baseline_110c5c9`
+
+`tools/golden/baseline_110c5c9/` is a local Linux capture of `claude/one-past` at `110c5c9` (main at `4e990b2` merged in), captured twice and identical. The judge holds everyone's readings to one past where a Scion may have risen (#1571). **No play changes on any seed:** everything said and done is the same.
+- **42 (7 NPCs):** private beliefs move by about 0.002. **54875 (10):** one figure by 0.001. **692 and 98933 (10):** by rounding only.
+- **900 (7):** identical to `baseline_752fa02`.
+
+### Previous baseline (Dec 27, Archivist bluffs usually name a Minion that isn't in play): `baseline_752fa02` (replaced Dec 28)
 
 `tools/golden/baseline_752fa02/` is a local Linux capture of `claude/beadle-archivist-bluffs` at `752fa02` (main at `c023f48` merged in), captured twice and identical. It is `baseline_528cb23` with a made-up Archivist reading naming a Minion that isn't in play about two times in three, and never the Revenant unless it's the only one (Michael, Dec 27).
 - **692 (10 NPCs):** Finnegan's made-up reading, "one of Agnes and Nisha is the Scion", names the Changeling instead, and Nisha and Agnes repeat it. Private beliefs move by up to 0.04. Every nomination, vote, hanging and kill is the same, with Howell, the Demon, hanged on day 3. Still running at day 4.
 - **42, 54875, 900 and 98933:** identical to `baseline_528cb23`.
 
-### Previous baseline (Dec 27, a Scion that has risen since a reading): `baseline_528cb23` (replaced Dec 27)
+### Earlier baseline (Dec 27, a Scion that has risen since a reading): `baseline_528cb23` (replaced Dec 27)
 
 `tools/golden/baseline_528cb23/` is a local Linux capture of `claude/risen-scion` at `528cb23` (with #1561, #1565, #1560, #1540 and #1554 merged in), captured twice and identical. **No play changes on any seed.** An Archivist's or Chronicler's reading now allows that the Scion it found may be the Demon since.
 - **692 (10 NPCs):** after Hollis (now Howell) is hanged on day 3, the town's private suspicions move by at most 0.04. Everything said and done is the same: the block, the votes, and the hanging of Hollis by 5 votes to 3. The case is still running at day 4.

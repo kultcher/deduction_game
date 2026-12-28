@@ -407,6 +407,8 @@ func tack(first: String, second: String, on_land := Callable()) -> void:
 		on_land.call()
 
 func _process(delta: float) -> void:
+	if preload("res://ui/worker_guard.gd").running():
+		return   # a string landing draws the canvas again
 	if not view.is_visible_in_tree():   # the Workshop is folded away: the canvas draws again when it's back, and refresh() goes on from here
 		set_process(false)         # (Codex on #1505)
 		return

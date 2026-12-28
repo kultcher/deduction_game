@@ -272,6 +272,7 @@ const LINES = {
 	"present_points_elsewhere": "Far from pinning {target}, those clues swing the spotlight straight toward {rival}!",
 	"present_points_elsewhere_clear": "Far from clearing {target}, those clues swing the spotlight straight toward {rival}!",
 	"present_weighs_against": "Alas, those clues point away from that conclusion on {target}!",
+	"present_still_would_hang": "And yet, friend, I still mean to see {target} hang!",   # Michael, Dec 27
 	"present_conflict_weighing": "Those tales collide head-on, so I'm weighing which narrator has led us astray.",
 	"present_conditional": "The finale only lands if we grant the extra leaps you've written in!",
 	"present_lost_thread": "A labyrinthine plot! Halfway through the turns you lost me, though perhaps a sharper eye sees it.",
