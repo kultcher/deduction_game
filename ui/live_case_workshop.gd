@@ -274,6 +274,9 @@ func _ready() -> void:
 	note.hide()
 	add_child(note)
 	note.resized.connect(_seat_note)
+	# A wrapped note's height is only known a moment later, and a panel grows by itself but never shrinks: the
+	# first long note stayed a blank sheet over the cards (Limner, Dec 28).
+	note.minimum_size_changed.connect(note.reset_size)
 	context_menu = PopupMenu.new()
 	_add_subwindow(context_menu)
 	context_menu.id_pressed.connect(_context_action)
