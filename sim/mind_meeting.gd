@@ -2150,8 +2150,8 @@ static func curse_remark(w, by: String = "") -> Dictionary:
 
 
 ## Once a meeting, when nobody else nominates: one who wanted someone else hanged says so
-## ("I think we should be hanging X, but looks like the town is set on Y"). A draft line, for
-## Michael. {} if none.
+## ("I think we should be hanging X, but looks like the town is set on Y"), in Michael's own
+## words (Dec 7). {} if none.
 static func settled_remark(w) -> Dictionary:
 	var m: Dictionary = w.meeting
 	if m.get("settled_said", false) or m.get("settled_wishes", []).is_empty():

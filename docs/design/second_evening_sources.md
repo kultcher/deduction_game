@@ -3,6 +3,9 @@
 A measurement for Michael, who said yes on Dec 26. It follows [fooling_study.md](fooling_study.md). Nothing in the game was changed.
 By Lantern, Dec 27, on main `43be39cf1`.
 
+**Since then (Dec 28):** these towns forgot some of the night sightings told at meetings: any given as a reason to nominate, in a defence, for or against a nominee, when called on, or as last words. #1579 fixed that, so the
+town now has a little more to go on than these figures show. They haven't been measured again.
+
 ## The short answer
 
 **Good people's readings do about three quarters of the work.** Who was seen out at night comes a distant second. Role claims and nominators'

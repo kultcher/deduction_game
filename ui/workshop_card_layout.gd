@@ -420,8 +420,8 @@ const GIFT_NOTES := {
 	"veteran": "This claims the first survived Demon attack and the block the attacker came from. If the report is sound, the attacker lives on that block.",
 	"martyr": "The Martyr declared to die in this person's place, but the town hanged this person all the same. If the gift was sound, they're evil or Marked.",   # approved by Michael, Dec 23
 	"sexton": "A healthy toll suppresses all minion abilities until the next night. Townsfolk gifts continue. Hearing or claiming the bell alone does not establish that the gift worked.",
-	"coroner": "Gives the dead person's side, and every role whose ability chose them while they lived. A role left off either never chose them, or never worked when it did. A good Marked person can read as evil.",
-	"coroner_charge": "Whom this Coroner says they chose, told before that person died. A real Coroner's reading will be about the same person.",
+	"coroner": "Gives the dead person's side, and every role whose ability chose them while they lived. A role left off either never chose them, or never worked when it did. A good Marked person can read as evil.",   # approved by Michael, Dec 25
+	"coroner_charge": "Whom this Coroner says they chose, told before that person died. A real Coroner's reading will be about the same person.",   # approved by Michael, Dec 25
 	"registrar": "Checks whether the named person holds one of the three roles on the slate (Marked can falsely match a minion role on the slate).",
 	"registrar_slate": "Lists the three script roles on this Registrar's slate; at least one is in play if the Registrar is good and healthy.",
 	"monitor": "Learns the role of someone who walked abroad on their home block, or that no one walked by their house (Marked can register as an evil role).",

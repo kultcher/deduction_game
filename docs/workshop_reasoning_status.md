@@ -32,7 +32,7 @@ at the podium (card answers): 24 December 2026, against `c4da6c94`. Card picks s
 the Augur (section 2): 24 December 2026, against `936b23b7`. The Diviner (sections 3 and 4): 24 December 2026, against
 `92f47a5a` with #1401. Knowing the Changeling was dead (section 4): 24 December
 2026, against `1a3bdd82` with #1413. Which roles are possible (section 4): 26 December 2026, against `71eb17c4`. The Maniac's traces (section 3): 25 December 2026, against `a31a61ef`. A neighbour who noticed
-you stay in (section 2): 25 December 2026, against `6b3a5ca2`. Sightings told before the town (section 2): 27 December 2026, against `ba5594d9`.
+you stay in (section 2): 25 December 2026, against `6b3a5ca2`. Sightings told before the town (section 2): 27 December 2026, against `ba5594d9`. Which sightings a nominee can answer (section 2, memory): 28 December 2026, against `63966769`.
 Owning up to a night out (section 4): 27 December 2026, against `ba5594d9`. A reading evil said it was
 holding back (section 2, memory): 28 December 2026, against `2862f255` with #1596.
 
@@ -399,6 +399,9 @@ Recency is attention-only (`sim/recency.gd`):
   Having said it will vote to hang them, it does (`Evil.said_yes`), until it says anything else of them at that
   meeting; its Demon is the exception. It settles its own vote before it answers, and leaves out how it will vote
   where its good self would vote the other way (`MindVote.evil_means_to_hang`; Michael, Dec 27; playtest 70821).
+- **Which sightings a nominee can answer** (`MindDefence._sighting_known_to_defender`; Michael, Dec 27): up for hanging, someone good or evil answers their
+  accuser's night sighting of them only if they know of it. It has been told to the town, or to them in private, or the player has put it to them, by itself or in a
+  case, naming who saw (`sightings_shown`). It's matched by night and place, so an accuser who has told one sighting hasn't told them all.
 - **The nights evil knows it was caught out** (`CaughtOut.nights`; Michael, Dec 27; playtest 70821): it remembers being shown
   that it was out (a sighting, a watch's report or a case, one put to the town included), besides nights it has owned and sightings the town has been told of.
   Only nights it really was out. If it has claimed nothing and bluffs a gift that stays home, it weighs a spare walking gift
@@ -876,6 +879,9 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
 
 ## Change log
 
+- **2026-12-28 (a defence answers only a sighting it knows of; Michael, Dec 27; found on #1570):** Once an accuser had told one sighting of someone, that person's defence could answer any
+  other sighting the accuser had of them, even one it had kept to itself. → Each is matched by its night and place, and must have been told to the town or to them, or put to them by the
+  player. `test_told_sightings`.
 - **2026-12-28 (evil may say it has its reasons; Michael, Dec 28; #1596):** Asked about someone, only good people ever said "I have my reasons, but I'm not ready to
   say", so the line proved them good. → Evil says it too when its bluffed gift gives readings, by the meeting's rule and odds, and keeps to a made-up reading it held
   back that way. `test_held_reasons`.
