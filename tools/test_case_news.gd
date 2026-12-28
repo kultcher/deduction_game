@@ -3,6 +3,7 @@
 ##   godot --headless --path . --script res://tools/test_case_news.gd
 extends SceneTree
 const C = preload("res://sim/content.gd")
+const Frozen = preload("res://tools/fixtures/frozen_town.gd")
 const FixtureSeeds = preload("res://tools/fixture_seeds.gd")
 const GameBoard = preload("res://game/game_board.gd")
 const Live = preload("res://game/workshop_canvas.gd")
@@ -26,6 +27,7 @@ func _init() -> void:
 
 func _run() -> void:
 	_figure()
+	_isobel()
 	_words()
 	print("%d checks, %d failed" % [checks, fails])
 	quit(1 if fails > 0 else 0)
@@ -135,6 +137,17 @@ func _figure() -> void:
 	# Nothing in play reads it.
 	check(Live.test_juror(g, value).get("lr", -1.0) == badge.lr and g.w.state_digest() == before, "the grade, the minds and the dice are as they were")
 	check(News.percent(g, {"conclusion": {"type": "evil", "target": t.id}, "cards": []}) == -1, "an empty case has no figure")
+
+## 54667's case #157, Isobel is evil: a strong argument the town knew, but for one Town Hall record (docs/playtests/case_freshness.md, 18% fresh).
+## Taken back from the Day 5 save to the evening it was filed: Day 4, and not yet put to the town.
+func _isobel() -> void:
+	var g = Frozen.thaw(Frozen.load_file("res://tests/fixtures/playtest_54667_day5.town")).g
+	g.public_presentations.erase(157)
+	g.w.day = 4
+	var value: Dictionary = g.board[156].workshop_case
+	var got: Dictionary = News.weigh(g, value)
+	check(value.conclusion.target == "isolde" and value.cards.any(func(id): return not News.last_said(g).has(id)), "(fixture) her case, with a card the town hasn't heard")
+	check(absi(News.shown(got) - 82) <= 2, "Isobel's case is about 82%% old news, as in Assessor's table (%d%%: %s)" % [News.shown(got), got])
 
 func _words() -> void:
 	var tip := func(more: Dictionary) -> Array: return Tip.lines({"category": "strong"}.merged(more, true), "The grade.", func(id): return id, "")
