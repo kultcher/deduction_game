@@ -9,6 +9,7 @@ const Solver = preload("res://workshop/solver.gd")
 const Tuning = preload("res://sim/tuning.gd")
 const Whys = preload("res://workshop/reason_attribution_loo.gd")
 const WatchReports = preload("res://workshop/watch_reports.gd")
+const Profiles = preload("res://workshop/live_activity_profiles.gd")
 
 ## Kinds that can be said in a clause.
 const SAYABLE := ["report", "sighting", "alibi", "refusal", "own_face"]
@@ -44,7 +45,7 @@ static func of(cx: Dictionary, target: String, self_id: String, tests: bool, tol
 	for cause in causes.slice(0, 1 if causes[0].push >= bar else 2):
 		var all: Array = cause.cards.map(func(id): return Solver.card_by_id(view, str(id))).filter(func(c): return not c.get("quoted", false) and told.call(c))
 		var cards: Array = all.filter(func(c): return _bears(c, target, self_id))
-		var card: Dictionary = _clear_cause(_nearest(cards, target), all, target)
+		var card: Dictionary = _clear_cause(_nearest(cards, target), all, target, _home(view, target))
 		if card.is_empty() and tests:
 			card = _strongest(test, cards.filter(func(c): return str(c.kind) != "alibi" or str(c.source) == target), Tuning.Workshop.SPOKEN_CAUSE_TESTS)
 		if not card.is_empty():
@@ -133,11 +134,11 @@ static func _nearest(cards: Array, target: String) -> Array:
 
 ## The card that did it, where that needs no testing: the only one (its weight is the judge's), or something they said that another card (of `all`
 ## weighed with it) denies.
-static func _clear_cause(cards: Array, all: Array, target: String) -> Dictionary:
+static func _clear_cause(cards: Array, all: Array, target: String, home: String) -> Dictionary:
 	if cards.size() == 1:
 		return cards[0]
 	for c in cards:
-		if str(c.source) == target and all.any(func(o): return o.id != c.id and int(o.get("night", -1)) == int(c.get("night", -1)) and _denies(c, o, target)):
+		if str(c.source) == target and all.any(func(o): return o.id != c.id and int(o.get("night", -1)) == int(c.get("night", -1)) and _denies(c, o, target, home)):
 			return c
 	return {}
 
@@ -197,7 +198,8 @@ static func _beside(test: Dictionary, view: Dictionary, card: Dictionary, target
 	for id in _core_cards(result):
 		weighed[id] = true
 	var others: Array = weighed.keys().map(func(id): return Solver.card_by_id(view, str(id))).filter(func(c): return str(c.get("id", "")) != str(card.id) and not c.get("quoted", false))
-	var plain: Array = others.filter(func(c): return int(c.get("night", -1)) == night and _denies(card, c, target))
+	var home: String = _home(view, target)
+	var plain: Array = others.filter(func(c): return int(c.get("night", -1)) == night and _denies(card, c, target, home))
 	plain.sort_custom(func(a, b): return _nearer(a, b, target, self_id))
 	if not plain.is_empty():
 		return plain[0]
@@ -216,14 +218,27 @@ static func _nearer(a: Dictionary, b: Dictionary, target: String, self_id: Strin
 
 ## Whether the two can't both be so, of one night: "I was home" against their own work out that night or anyone who saw them out, and a sighting
 ## of theirs, or work of theirs, against somebody who watched them stay in.
-static func _denies(card: Dictionary, other: Dictionary, target: String) -> bool:
+static func _denies(card: Dictionary, other: Dictionary, target: String, home: String) -> bool:
 	# "I saw Edda out", and somebody watched Edda stay in. Seen in two places is no contradiction: people walk.
 	if str(card.kind) == "sighting" and str(card.source) == target and str(card.subject) != target and _stayed_in(other, str(card.subject)):
 		return true
 	for pair in [[card, other], [other, card]]:
-		if at_home(pair[0], target) and (places_out(pair[1], target) or (_stayed_in(pair[0], target) and str(pair[1].source) == target and str(pair[1].kind) == "sighting")):
+		if at_home(pair[0], target) and (places_out(pair[1], target) or (_stayed_in(pair[0], target) and _saw_from_the_street(pair[1], target, home))):
 			return true
 	return false
+
+
+## Whether a sighting `who` told puts them out of doors: on their own block they could have seen it from the window (Codex on #1591), as the judge
+## reads it (LiveActivityProfiles.teller_place_eligible).
+static func _saw_from_the_street(card: Dictionary, who: String, home: String) -> bool:
+	return str(card.get("source", "")) == who and home != "" and str(card.get("block", "")) != home and Profiles.teller_place_eligible(card, [who])
+
+
+static func _home(view: Dictionary, who: String) -> String:
+	for p in view.people:
+		if str(p.id) == who:
+			return str(p.home)
+	return ""
 
 
 ## "They were in all night", by themselves or by somebody who watched.
