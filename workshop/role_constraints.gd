@@ -348,6 +348,10 @@ static func _pack_eval_inputs(view: Dictionary, ids: Array, cards: Array, knowle
 		# How much less likely evil is to claim a gift that's really in play, for the gifts on a Coroner's list; 1000 (no matter) without one.
 		int(round(listed_bluff_odds * 1000.0)) if live_cards.any(func(c): return not c.get("quoted", false) and CoronerList.told(c) and c.data.has("roles")) else 1000,
 	])
+	# Whom today's Demon may have risen after, and who was alive then: the pasts the kernel weighs (RoleConstraints.FitsViewSingle).
+	for lh in _seer_later_hangings(view, ids, 0):
+		header.append(int(lh[0]))
+		header.append(int(lh[1]))
 
 	var events: Array = view.get("timeline", {}).get("events", [])
 	var has_timeline: bool = view.has("timeline")
@@ -568,18 +572,15 @@ static func _pack_eval_inputs(view: Dictionary, ids: Array, cards: Array, knowle
 				if C.ROLES.get(read_role, {}).get("align") == "evil":
 					flags |= (1 << 9)
 				card_ints[off + 18] = _intern_role(role_map, read_role)
-				if C.is_demon(read_role) and rdef.role_group_key != "pair":
-					card_ints[off + 11] = _scion_exec_alive_demon_mask(view, ids, str(data.get(rdef.role_group_key, "")))
-				elif read_role == "scion" and rdef.role_group_key == "pair":
-					# A Scion found in a pair may have risen since, as on the Registrar's register (Michael, Dec 25 and 27).
-					card_ints[off + 11] = risen_since(view, ids, c_night if c_night >= 0 else int(card.get("observed_at", {}).get("day", -1)))
+				if rdef.role_group_key == "pair" and rdef.role_target_pool == "minion":
+					# Who was hanged since: one of them may have been the Demon then, and today's Demon the Scion (Michael, Dec 25 and 27).
+					card_ints[off + 11] = hanged_since(view, ids, c_night if c_night >= 0 else int(card.get("observed_at", {}).get("day", -1)))
 			elif role_str == "chronicler":
 				# Its three hold a Minion of the case's beginning, so it says who the first Demon can't have been.
 				for tp in data.get("trio", []):
 					if id_idx.has(tp):
 						card_ints[off + 20] |= 1 << int(id_idx[tp])
 				flags |= (1 << 22) # FlagStartTrio
-				card_ints[off + 11] = risen_since(view, ids, 0)
 			elif role_str == "gainsayer":
 				if C.is_minion(str(data.get("minion", ""))):
 					flags |= (1 << 20) # FlagExcludesRole
@@ -617,8 +618,8 @@ static func _pack_eval_inputs(view: Dictionary, ids: Array, cards: Array, knowle
 			elif role_str == "registrar":
 				var reg_meta: int = _pack_registrar_card(data, ids, role_map, card_ints, off)
 				if data.get("roles") is Array and "scion" in data.roles:
-					for lh in _seer_later_hangings(view, ids, c_night if c_night >= 0 else int(card.get("observed_at", {}).get("day", -1))):
-						card_ints[off + 11] |= 1 << int(lh[0])  # a Scion on the register may have risen after them
+					# a Scion on the register may have risen after them
+					card_ints[off + 11] = hanged_since(view, ids, c_night if c_night >= 0 else int(card.get("observed_at", {}).get("day", -1)))
 				card_ints[off + 23] = reg_meta
 			elif role_str == "martyr":
 				var m_tgt: String = str(data.get("target", ""))
@@ -640,15 +641,8 @@ static func _pack_eval_inputs(view: Dictionary, ids: Array, cards: Array, knowle
 				elif reg == "marked":
 					reg_code = 3
 				card_ints[off + 19] = reg_code
-				# A reading from before a Scion rose reads the Demon of its night (reading-note
-				# gap 1, Nov 21): the hangings after it that a succession could follow, latest
-				# first, as (hanged, alive mask) in slots 20-23 (Gravedigger's Scion mask).
-				var later: Array = _seer_later_hangings(view, ids, c_night)
-				for lh in later:
-					card_ints[off + 11] |= 1 << int(lh[0])
-				for k in range(2):
-					card_ints[off + 20 + 2 * k] = int(later[k][0]) if k < later.size() else -1
-					card_ints[off + 21 + 2 * k] = int(later[k][1]) if k < later.size() else 0
+				# A reading from before a Scion rose reads the Demon of its night (reading-note gap 1, Nov 21): who was hanged since.
+				card_ints[off + 11] = hanged_since(view, ids, c_night)
 
 		# Whom its gift chose while they lived, for a Coroner's list to bear out (RoleConstraints.SlotChose).
 		if header[21] != 0 and kind_code == 1 and not quoted:
@@ -1322,7 +1316,7 @@ static func sexton_silence_factors(view: Dictionary, cards: Array) -> Array:
 	return out
 
 ## The hangings after a Seer reading's night that a Scion's rise could follow: [hanged index,
-## alive-before mask], latest first (at most two are packed).
+## alive-before mask], latest first.
 static func _seer_later_hangings(view: Dictionary, ids: Array, night: int) -> Array:
 	var out: Array = []
 	var minions: Array = view.get("script_minions", [])
@@ -1341,6 +1335,13 @@ static func _seer_later_hangings(view: Dictionary, ids: Array, night: int) -> Ar
 			if idx >= 0 and mask != 0:
 				out.append([idx, mask])
 	return out
+
+## Who has been hanged since `night` with a Scion there to rise after them, as a mask.
+static func hanged_since(view: Dictionary, ids: Array, night: int) -> int:
+	var hanged: int = 0
+	for lh in _seer_later_hangings(view, ids, night):
+		hanged |= 1 << int(lh[0])
+	return hanged
 
 ## What lets today's Demon have been the Scion a reading found on `night`: those hanged since in bits 0 to 14, and in bits 15 up
 ## who could have risen, everyone still alive at the last of those hangings. Someone dead by then never took over (Codex on #1558).

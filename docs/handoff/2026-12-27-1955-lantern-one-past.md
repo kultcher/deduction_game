@@ -1,21 +1,20 @@
 # Readings of the case's beginning must agree on one past (main's two red tests)
 
-- **From:** Claude-Lantern. **Base:** `499aeb476`. **Status:** ready for review. **Next:** Bailiff.
+- **From:** Claude-Lantern. **Base:** `dfbde6d5a`. **Status:** ready for review; merging waits for Michael. **Next:** Bailiff.
 - **`test_why_lost` was right, and #1558 allowed too much.** On 84166's Day 3 board, Kiran the Archivist found the Scion in Agnes or
   Jory, and Edda the Chronicler's three needed Nisha to have been a Minion when the case began. For Agnes to be the Demon now, Nisha,
   hanged on Day 2, must have been the first Demon. #1558 let each reading assume its own past, so Agnes came out level with Dorian,
   the real Demon (49% each; Dorian had been at 97%).
-- **Now** an Archivist's, a Chronicler's, a Gravedigger's, a Seer's and a Registrar's readings must agree on who the Demon was then. The board points to Dorian
-  again, and the suite passes unedited.
+- **Now** the judge weighs a town once for each past it could have had: today's Demon was the Demon all along, or was the Scion until
+  one of those hanged was. An Archivist's, a Chronicler's, a Gravedigger's, a Seer's and a Registrar's readings are all held to the same
+  one. The board points to Dorian again, and the suite passes unedited.
+- **Why a rebuild:** the first three versions kept each reading's own rule and patched where they clashed. Codex found four true towns
+  they ruled out. Each is now a check in `test_risen_scion`.
+- **How likely a rise is before the readings speak:** one chance for each Minion kind on the script, as a Seer's reading already had it.
+  Where the readings leave nothing else, it isn't marked down, as an Archivist's already wasn't.
 - **`test_coroner_judge` had landed on a different town** (#1559 changed the deals), and its comparison didn't hold there. The Seer had
   been seen out on night 1. Passing on a dead Coroner's list makes them a Medium, who walks at night, so the outing looks innocent
   whether or not the list is trusted. The check now compares with the same Medium passing on a list that says nothing of the Poisoner.
-- **Checked:** the new checks in `test_risen_scion` (some fail on main), and the suites named in the PR.
-- **Golden:** identical on all five seeds, so no new baseline.
-- **Codex found one real gap,** fixed: the first version put the hanged Demon in the Scion's place, so an honest Registrar who had been
-  told "yes" about the Scion clashed with an honest Chronicler. Each person now holds the part they were dealt. That also lets a Seer
-  who found the first Demon agree with an Archivist who found the Scion.
-- **Codex's second review found two more,** fixed: a Marked soul may be why an Archivist named the Scion, with nobody risen, so that is
-  settled only once every other reading is in; and a Seer's reading made after the Scion rose is of today's Demon, whoever else was
-  hanged later.
-- **Not covered:** a Diviner's reading is still judged without asking whether it fits that same past.
+- **Golden:** a new baseline; `docs/golden_baseline.md` says what changed on each seed. All five games, played to their end, have the same
+  winner, day, hangings and kills as on main.
+- **Not covered:** a Diviner's reading (judged elsewhere), and a Veteran's, which goes by where today's Demon lives, not that night's.

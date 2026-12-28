@@ -135,6 +135,10 @@ func _one_past(f: Dictionary, view: Dictionary, ids: Array, x: String, y: String
 		Caches.clear_all()
 		var fits: PackedFloat64Array = Roles.fits_weights(v, towns, cards, {}, {}, true)
 		return here.map(func(i): return fits[i]).max()
+	var poisoner := func(who: String) -> Dictionary: return card.call("archivist", f.ar, {"pair": [who, a], "role": "poisoner"}, 0)
+	check(fit.call([poisoner.call(y)]) and not fit.call([poisoner.call(y), grave]), "an Archivist who found the Poisoner in y clashes with a Gravedigger who found the Demon there")
+	check(not fit.call([poisoner.call(y), three.call(x)]), "and with a Chronicler who needs x to have risen after y")
+	check(not fit.call([grave, card.call("clerk", ch, {"pair": [x, y], "role": "martyr"}, 0)]), "a Clerk's good soul is still a good one, whoever rose")
 	var herring: float = weight.call([saw.call(y), three.call(y)])
 	check(herring > 0.0 and herring < weight.call([saw.call(y), three.call(x)]) / 2.0, "where a Chronicler needs y to have been a Minion, only a red herring explains it (%.2f)" % herring)
 	check(not fit.call([{"id": "no", "fact_id": "no"}.merged(card.call("seer", f.l, {"pair": [y, b], "yes": false}, 1)), found.call(x)]), "nor one told \"no\" about y with an Archivist who found x")
@@ -146,6 +150,11 @@ func _one_past(f: Dictionary, view: Dictionary, ids: Array, x: String, y: String
 	check(not here.is_empty(), "there are towns where the other of the pair is Marked (%d)" % here.size())
 	var was_scion: Dictionary = card.call("gravedigger", f.l, {"executed": y, "role": "scion"}, 2)
 	check(fit.call([found.call(x), was_scion]) and fit.call([was_scion, found.call(x)]), "an Archivist misled by the Marked agrees with a Gravedigger who found the Scion in y, in either order")
+	# Before y was hanged a Seer hears "yes" about x and b, and "no" about b and another good soul: x was the Demon then, so only the Marked explains
+	# the Archivist.
+	var seer_yes: Dictionary = card.call("seer", f.l, {"pair": [x, b], "yes": true}, 1)
+	var seer_no: Dictionary = card.call("seer", f.l, {"pair": [b, ch], "yes": false}, 0).merged({"id": "no", "fact_id": "no"}, true)
+	check(fit.call([found.call(x), seer_yes, seer_no]), "nor does a Seer who shows nobody had risen rule out the Archivist the Marked misled")
 	_dated()
 
 

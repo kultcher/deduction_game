@@ -917,8 +917,10 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
   they read. An Archivist's reading passed on without its source is still read by today's Demon. `test_risen_scion`.
 - **2026-12-27 (one past for all the readings; Bailiff, from playtest 84166's board):** Once a Scion could have risen, each reading of the case's beginning was
   checked against its own past. Kiran the Archivist's needed Nisha to have been the first Demon, and Edda the Chronicler's needed Nisha to have been a Minion, yet a
-  town where Agnes had risen passed both. → An Archivist's, a Chronicler's, a Gravedigger's, a Seer's and a Registrar's readings must agree on who the Demon was
-  then. A Diviner's is still read on its own. `test_risen_scion`, `test_why_lost`.
+  town where Agnes had risen passed both. → The role check weighs a town once for each
+  past it could have had: today's Demon all along, or the Scion until one of those hanged was. An Archivist's, a Chronicler's, a Gravedigger's, a Seer's and a
+  Registrar's readings are all held to the same one. Rising after a given soul starts out less likely (one chance for each Minion kind on the script), but isn't
+  marked down where the readings leave nothing else. A Diviner's reading, and the block a Veteran names, still go by their own. `test_risen_scion`, `test_why_lost`.
 - **2026-12-27 (what a Gainsayer or a Registrar rules out):** The same gap, between readings. A Gainsayer's "no Poisoner" and someone's reading that finds the
   Poisoner were never weighed together in people's own minds, nor "nobody is Ill-Omened" and a Rumormonger who places it, nor a Registrar's answer on someone
   and the gift that person claims. → They are, so one of the two looks likelier to be lying, and a Registrar who bears a claim out helps it. `test_gainsayer_judge`.
