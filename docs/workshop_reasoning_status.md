@@ -32,7 +32,7 @@ at the podium (card answers): 24 December 2026, against `c4da6c94`. Card picks s
 the Augur (section 2): 24 December 2026, against `936b23b7`. The Diviner (sections 3 and 4): 24 December 2026, against
 `92f47a5a` with #1401. Knowing the Changeling was dead (section 4): 24 December
 2026, against `1a3bdd82` with #1413. Which roles are possible (section 4): 26 December 2026, against `71eb17c4`. The Maniac's traces (section 3): 25 December 2026, against `a31a61ef`. A neighbour who noticed
-you stay in (section 2): 25 December 2026, against `6b3a5ca2`.
+you stay in (section 2): 25 December 2026, against `6b3a5ca2`. Owning up to a night out (section 4): 27 December 2026, against `ba5594d9`.
 
 ## Keeping this current
 
@@ -665,9 +665,9 @@ not NPC memory of the answer as a fact.
   rates stay for the Unrequited, claimed or in the worlds where they hold it; for a lie they've
   since excused; and for a Sexton on the night they tolled (`_own_home_out_rate` in
   `workshop/live_activity_pack.gd`).
-  An excused lie is softer still, about 1 in 3. It's excused by an answer given when confronted, or, unasked, by claiming a
-  gift that walks with a report for that very night, told no earlier than the "home" (Michael, Dec 26; playtest 70821). Both
-  count once between them, and evil's bluff counts the same (`LiveAssessment._mark_excuses`).
+  An excused lie is softer still: about 1 in 3 when it's excused by an answer given when confronted, and a little over 1 in 4 when
+  they own up unasked, by claiming a gift that walks with a report for that very night, told no earlier than the "home" (Michael,
+  Dec 26 and 27; playtest 70821). Both ways, it counts once, as the first. Evil's bluff counts the same (`LiveAssessment._mark_excuses`).
 - **What a fallen curse proves, to evil's estimate of the town too.** A Revenant's curse, beside the vote
   and the hanging it fell on, proves the hanged soul was evil and that someone who voted for it has
   turned. Townsfolk's own views read that from the public record, and so does the view evil uses to guess
@@ -857,6 +857,9 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
 
 ## Change log
 
+- **2026-12-27 (owning up to a night out; Michael, Dec 26 and 27; playtest 70821):** Someone who said "I was home", then claimed a gift that walks with a report for that very
+  night, was held to the lie in full unless they'd admitted it when confronted. → Owning up that way softens it, though less than an admission does. It goes by what was said, so evil's
+  bluff gets it too. In 70821 the first vote on Agnes, a Wakeman, falls from 6 to 3 of the 6 needed. `test_caught_lie_softening`.
 - **2026-12-27 (whom a Lamplighter counted, by role; Michael, Dec 27; playtest 54667):** The answer asked for faces, though a player explains a count by roles. → The model
   can take roles instead (`workshop/lamp_answer.gd`): the Demon, the script's walking Minions and gifts, and an Unrequited, each named by whoever has claimed it. Choosing more
   than were counted is allowed. The Workshop still shows faces until Herald's picker is approved. It's still a theory, scored for nothing and moving no beliefs. `test_lamp_answer`.

@@ -105,10 +105,11 @@ func _softer() -> void:
 
 
 ## Owning up unasked (Michael, Dec 26; playtest 70821): "I was home", then a walking gift claimed with a report for that
-## very night, softens the lie as an excuse given when confronted does. The claims are made by hand, as `case`, so the
+## very night, softens the lie, though less than an excuse given when confronted does (Michael, Dec 27). The claims are made by hand, as `case`, so the
 ## rule is tested whatever a deal's people would say; it reads only the cards, so whose they are can't matter.
 func _owned_unasked() -> void:
-	var soft: float = Tuning.Workshop.EXCUSED_OWN_ALIBI_OUT
+	var soft: float = Tuning.Workshop.OWNED_UP_ALIBI_OUT
+	check(Tuning.Workshop.GOOD_OWN_ALIBI_OUT < soft and soft < Tuning.Workshop.EXCUSED_OWN_ALIBI_OUT, "owning up unasked counts for something, but less than when confronted")
 	var rate := func(evil: bool, told_day: int, report: Dictionary, more: Array = [], home_night: int = 1) -> float:
 		var f: Dictionary = _game()
 		var g = f.g
@@ -136,7 +137,7 @@ func _owned_unasked() -> void:
 	check(rate.call(false, 2, watch) < 0.0, "a report told before the \"home\" isn't owning up to it")
 	check(rate.call(false, 3, {"role": "surveyor", "data": {"block": "hill", "same": false}}) < 0.0, "a gift that stays home explains nothing")
 	check(rate.call(false, 3, watch, [], 2) < 0.0, "a report for another night explains nothing")
-	check(is_equal_approx(rate.call(false, 3, watch, [{"excuse": "admit", "excuses_night": 1}]), soft), "owning up both ways softens it once")
+	check(is_equal_approx(rate.call(false, 3, watch, [{"excuse": "admit", "excuses_night": 1}]), Tuning.Workshop.EXCUSED_OWN_ALIBI_OUT), "owning up both ways softens it once, as an excuse does")
 
 
 func _case(g, target: String, texts: Array) -> Dictionary:

@@ -11,10 +11,10 @@ extends "res://workshop/live_assessment_validity.gd"
 ## "admit" and "not_wicked" name nothing checkable, so they always stand. A "duty" excuse
 ## (a claimed walking gift's account) is contradicted once the night is past and the view
 ## holds no report of that gift from its owner for that night, only the claimed duty.
-## Owning up unasked counts the same (Michael, Dec 26; playtest 70821, finding 2: Agnes said "I was home", then claimed
+## Owning up unasked counts too, for less: OWNED_UP_ALIBI_OUT (Michael, Dec 26 and 27; playtest 70821, finding 2: Agnes said "I was home", then claimed
 ## the Wakeman with a report for that night, and was hanged for the lie): a report of a gift that walks, told no
 ## earlier than the "home" it corrects. A bare claim says nothing of that night. It goes by the cards, so evil's
-## bluff gets it too, and the rate is set once a person and night, however often or whichever way they owned up.
+## bluff gets it too, and the rate is set once a person and night, however often they owned up; both ways, the excuse's.
 static func _mark_excuses(cards: Array, today: int) -> void:
 	var standing: Dictionary = {}
 	for c in cards:
@@ -48,8 +48,10 @@ static func _mark_excuses(cards: Array, today: int) -> void:
 		if who == "" or who not in c.get("subjects", [c.get("subject", "")]):
 			continue
 		var unasked: bool = owned.has(key) and int(owned[key]) >= Chronology.tick(Chronology.statement_time(c))
-		if standing.get(key, false) or unasked:
+		if standing.get(key, false):
 			c["out_rate"] = Tuning.Workshop.EXCUSED_OWN_ALIBI_OUT
+		elif unasked:
+			c["out_rate"] = Tuning.Workshop.OWNED_UP_ALIBI_OUT
 		elif standing.has(key):
 			c["excuse_contradicted"] = true
 

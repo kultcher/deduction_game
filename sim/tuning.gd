@@ -1891,6 +1891,9 @@ class Workshop:
 	## alibi reads as a good person's at this out-rate instead of GOOD_OWN_ALIBI_OUT (Michael,
 	## Nov 19, Quill's form): the lie softens a little.
 	const EXCUSED_OWN_ALIBI_OUT = 0.35
+	## The same when nobody asked: they claimed a gift that walks, with a report for that very night, after saying "I was home". Between a lie left
+	## standing (GOOD_OWN_ALIBI_OUT) and one owned up to when confronted (Michael, Dec 27; playtest 70821, where it takes the vote on Agnes from 6 to 3).
+	const OWNED_UP_ALIBI_OUT = 0.27
 	## A refusal to say where one was on a night (Michael, Nov 30, playtest 90470) reads as an
 	## answer about that night. When home, the good and the evil refuse alike, so it shows
 	## nothing; when out, it reads like that person's own "I was home", at this power of its
