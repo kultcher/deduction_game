@@ -169,7 +169,8 @@ func pick_targets(w, n, mind):
 	var fresh: Array = ranked.filter(func(m): return not checked.has(m.id))
 	var narrow: Array = _narrowing_pick(w, n, ranked, seen_pairs, yes_on, checked, mind.ranked_suspects(w, n))
 	if w.day == 0 or ranked.size() < 3:
-		pair = w.shuffled(ranked).slice(0, 2)
+		var spared: String = load("res://sim/burdens.gd").spared_first_reading(w, n)
+		pair = w.shuffled(ranked.filter(func(m): return m.id != spared)).slice(0, 2)
 		why = "first look: two at random"
 	elif not w.decision_roll(n, "seer_focused_look", Tuning.Roles.SEER.focus_base + Tuning.Roles.SEER.focus_insight_scale * ins, {"insight": ins}):
 		# Two it hasn't checked, as the look says; failing that, two its own "no" hasn't cleared;

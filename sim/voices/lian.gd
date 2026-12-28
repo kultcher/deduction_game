@@ -57,6 +57,7 @@ const LINES = {
 	"vote_yes_close": "Aye. My own reckoning was close.",   # the closeness was the voter's own (Michael, Dec 21; playtest 73956)
 	"call_on_share": "Since you ask, here's something I haven't said:",
 	"call_on_nothing": "I've said what I'm willing to say.",
+	"call_on_nothing_unclaimed": "There's nothing I'm willing to share.",
 	"withheld_defer_friend": "There's more, but it touches a friend. I'll confirm it first.",
 	"withheld_defer_burden": "It isn't mine alone to tell.",
 	"withheld_defer_distrust": "I'll share it when it's useful, {asker}, not because you asked.",
@@ -190,6 +191,15 @@ const LINES = {
 	"gainsayer_minion": "There's no {minion} here. Don't waste time looking for one.",
 	"gainsayer_burden": "No one here is {burden}. If anyone says they are, check it.",
 	"gainsayer_person": "{person} wasn't the Demon on the first night. That doesn't clear them of anything else.",
+	# The Coroner (Michael, Dec 25; docs/design/coroner_lines.md).
+	"coroner_chose": "I chose {target}. If they die, I learn their side and which roles chose them. You're my witness. Tell no one.",
+	"coroner_wont_say": "I've chosen. I won't say who. If the Demon knows, it avoids them, and the gift is wasted.",
+	"coroner_good": "{target}: good.",
+	"coroner_evil": "{target}: evil.",
+	"coroner_list": "Roles that chose them: {roles}. Check those against the claims.",
+	"coroner_none": "No role ever chose them. Anyone who says they read them has some explaining to do.",
+	"coroner_off_list": "{claimant} claims to have read {target}. There's no {role} on my list. Look into it.",
+	"coroner_vouch": "Confirmed. {coroner} told me on {day} they'd chosen {target}. I'm their witness.",
 	"gainsayer_callout": "{claimant} says they're {burden}. No one here is. Settle that first.",
 	"gainsayer_callout_objection": "I'm {burden}. So your reading is wrong. Find out why.",
 	"gainsayer_callout_answer": "Then one of us is wrong. Arguing won't settle which. Check us both.",
@@ -228,6 +238,8 @@ const LINES = {
 	"present_reject_would_hang": "I'm not convinced by that. I'm voting to hang {target} regardless.",   # Michael, Dec 22
 	"present_unmoved": "Those reports don't change my assessment of {target}.",
 	"present_already": "Already factored that in on {target}.",
+	"present_nothing_new": "Sound. Already accounted for.",   # Michael, Dec 27
+	"present_nothing_new_no_hang": "Sound. Already accounted for. Still not enough to hang {target}.",   # Michael, Dec 27
 	"present_alt_accept": "{demon} as the Demon with {accomplice} evil too still fits the order of events, though on weight of evidence this shifts my read on {target}.",
 	"present_alt_partial": "Moves {target} up slightly, though my top read still puts {demon} as the Demon and {accomplice} likely evil alongside them.",
 	"present_alt_reject": "Doesn't clear my primary read: I'm still most suspicious {demon} is the Demon, with {accomplice} likely evil too.",
@@ -424,6 +436,7 @@ const LINES = {
 	"back_sighting_against": "I trust {witness} on this. {target} was out on {night}.",
 	"back_contradiction_against": "{target}'s story has a problem. We've all heard it. That's enough for me.",
 	"back_reading_for": "I trust {reader}'s reading. It backs {target}.",
+	"back_pair_for": "I trust {reader}'s reading. It may back {target}.",
 	"back_home_for": "I trust {witness} on this. {target} stayed in on {night}.",
 	"confront_deny": ["No. Whatever {reader} says about {night}, it's wrong."],
 	"confront_deny_plain": ["That reading's wrong. I'm not evil. Move on."],   # Michael, Dec 12

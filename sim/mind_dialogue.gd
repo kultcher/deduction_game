@@ -427,12 +427,15 @@ static func answer_opinion(w, n, t) -> Dictionary:
 		text = OPINION_BONDED[opinion_key] % t.name
 		combined = true
 	var canonical_opinion: String = text
+	var points: Array = [text]   # what it tells the player, piece by piece: a repeat that only leaves some out is nothing new
 	text = Dialogue.voice_line(n.id, opinion_key, text, {"subject": t.name})
 	if level >= 0.45:
 		var opinion_tail: String = (" " + why[0].to_upper() + why.substr(1) + ".") if why != "" else (" I have my reasons, but I'm not ready to say." if held else " Something's off about them.")
 		# A friend-or-rival line has already admitted it's a doubt, not a case.
 		if combined and why == "" and not held:
 			opinion_tail = ""
+		if why != "":
+			points.append(why)
 		text += opinion_tail
 		canonical_opinion += opinion_tail
 	# Their word is a separate matter from their alignment: a cleared neighbour whose reports
@@ -441,6 +444,7 @@ static func answer_opinion(w, n, t) -> Dictionary:
 		var caveat: String = "Though I'd not take everything %s says on faith." % t.name
 		text += " " + Dialogue.voice_line(n.id, "opinion_word_doubt", caveat, {"subject": t.name})
 		canonical_opinion += " " + caveat
+		points.append(caveat)
 	if bond == "friend" and not combined and not Dialogue.has_voice(n.id):
 		text += " We're close, mind."
 	elif bond == "rival" and not combined and not Dialogue.has_voice(n.id):
@@ -458,6 +462,7 @@ static func answer_opinion(w, n, t) -> Dictionary:
 	var opinion_cue: String = Dialogue.exchange_cue(n.dialogue_memory, "opinion", t.id)
 	opinion_reply["text"] = Dialogue.contextualize(n.id, opinion_reply["text"], opinion_cue, t.name)
 	opinion_reply["statement"] = canonical_opinion
+	opinion_reply["points"] = points
 	# Assign only to specific voiced deliveries, never to the private relationship
 	# or suspicion score that led to the publicly spoken opinion.
 	var opinion_expressions = {
@@ -580,7 +585,7 @@ static func _second_hand_gift_note(w, n, t, lines: Array, facts: Array) -> void:
 		var e: Dictionary = raw_e
 		if n.is_evil() and str(w.demon_id) in Gifts.implicated(e):
 			continue
-		if Burdens.relay_against_beloved(w, n, e):
+		if Burdens.relay_against_beloved(w, n, e) or not Gifts.may_pass_on(w, e):
 			continue
 		var said: String = C.third_person(load("res://sim/mind_meeting.gd").reading_body(Gifts.retold_text(w, e)))
 		lines.append(say_voiced(n, "role_query_reading", "They said %s." % said, {"reading": said}))

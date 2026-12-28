@@ -57,6 +57,7 @@ const LINES = {
 	"vote_yes_close": "Aye, though it was so close for me.",   # Michael, Dec 18
 	"call_on_share": "Since you ask—there's something I haven't found the courage to say:",
 	"call_on_nothing": "I've said all I can bring myself to say. Please, let that be enough.",
+	"call_on_nothing_unclaimed": "There's nothing I can bring myself to share. Please, don't press me.",
 	"withheld_defer_friend": "There's more, but it touches someone dear to me, and I couldn't bear to be wrong. Let me be sure first.",
 	"withheld_defer_burden": "Please—it isn't mine alone to tell.",
 	"withheld_defer_distrust": "I will share it, {asker}, truly, but when I'm ready, not like this.",
@@ -190,6 +191,15 @@ const LINES = {
 	"gainsayer_minion": "There's no {minion} among us. Please, don't let anyone be hanged for being one.",
 	"gainsayer_burden": "No one here is {burden}. I'm glad that's one sorrow we don't have.",
 	"gainsayer_person": "{person} wasn't the Demon on the first night. I can't promise you they're harmless, but please remember that much.",
+	# The Coroner (Michael, Dec 25; docs/design/coroner_lines.md).
+	"coroner_chose": "I chose {target}. I pray I never learn a thing from it. But if they die, I'll know which gifts reached them. Please, don't tell them.",
+	"coroner_wont_say": "Please don't ask me who. If the Demon knew, it would only turn to somebody else, and I'd have learned nothing that could help anyone.",
+	"coroner_good": "{target} was good. They didn't deserve this.",
+	"coroner_evil": "{target} was evil. I wish it weren't so.",
+	"coroner_list": "These are the gifts that reached them: {roles}.",
+	"coroner_none": "And no gift ever reached them, not even to help.",
+	"coroner_off_list": "{claimant} says they read {target}, but no {role}'s gift ever showed itself to me. I hope there's a kind reason for it.",
+	"coroner_vouch": "{coroner} told me on {day} that they'd chosen {target}. I hoped I'd never have to say so.",
 	"gainsayer_callout": "I don't want to bring trouble on {claimant}, but they say they're {burden}, and no one here is.",
 	"gainsayer_callout_objection": "But I am {burden}. Please, I wouldn't lie about such a thing. Your gift must be wrong.",
 	"gainsayer_callout_answer": "I don't want to quarrel with you. But I can't unsay it: I learned that no one is.",
@@ -228,6 +238,8 @@ const LINES = {
 	"present_reject_would_hang": "That isn't what persuades me. Heaven forgive me, I already mean to vote for hanging {target}.",   # Michael, Dec 22
 	"present_unmoved": "I've listened carefully, yet those reports still don't bring me to change my view of {target}.",
 	"present_already": "I'm afraid I had already come to that same heavy thought about {target}.",
+	"present_nothing_new": "I think you're right, but I'd already taken all of that to heart.",   # Michael, Dec 27
+	"present_nothing_new_no_hang": "I think you're right, but I'd already taken it to heart. Please, I still can't hang {target} for it.",   # Michael, Dec 27
 	"present_already_clear": "I'm glad to say I had already come to that same gentler thought about {target}.",
 	"present_alt_accept": "I still fear {demon} could be the Demon and {accomplice} caught up in evil too, yet even so, what you've shown changes how I see {target}.",
 	"present_alt_partial": "That moves me a little on {target}, forgive me, though I'm still more afraid {demon} is the Demon and {accomplice} is evil too.",
@@ -425,6 +437,7 @@ const LINES = {
 	"back_sighting_against": "I believe {witness}. {target} was out on {night}, and it worries me.",
 	"back_contradiction_against": "I'm sorry, {target}. What you've told us doesn't fit, and we've all heard why.",
 	"back_reading_for": "Please, remember {reader}'s reading. I believe it, and it speaks for {target}.",
+	"back_pair_for": "Please, remember {reader}'s reading. I believe it, and it may speak for {target}.",
 	"back_home_for": "I believe {witness}. {target} was safe at home on {night}. Please don't forget that.",
 	"confront_deny": ["No. Please. Whatever {reader} says about {night}, it isn't true."],
 	"confront_deny_plain": ["That reading isn't right. I'm not evil, I promise."],   # Michael, Dec 12

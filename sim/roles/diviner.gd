@@ -119,9 +119,11 @@ func bluff_alternatives(w, _n, _plan: Dictionary, _s: String, _mate, entry: Dict
 		"why": "gives the other answer about %s" % d.get("block", "")}]
 
 
-func fake_medium_reading(w, _n, dd, s: String, sg, _d, goods: Array, _other: Callable, e: Dictionary, _demon_implicated: bool) -> Dictionary:
-	var ids: Array = [s] + goods.filter(func(x): return x != sg and x.home_block == sg.home_block).slice(0, 2).map(func(x): return x.id)
-	if ids.size() < 2:
+func fake_medium_reading(w, _n, dd, s: String, _sg, _d, _goods: Array, _other: Callable, e: Dictionary, _demon_implicated: bool) -> Dictionary:
+	# The crowd everyone saw them in that day (Michael, Dec 27; playtest 54667).
+	var c: Dictionary = load("res://sim/roles/dowser.gd").crowd_that_day(w, dd, int(e.get("day", -1)))
+	if c.is_empty() or not (s in c.ids):
 		return {}
-	e.merge(_entry(w, sg.home_block, ids, true), true)
+	e["phase"] = c.phase
+	e.merge(_entry(w, c.block, c.ids, true), true)
 	return {"entry": e, "why": "made up a reading from the late Diviner %s that sensed a Minion around %s, evil's scapegoat" % [dd.id, s], "frames": true}

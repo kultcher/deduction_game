@@ -76,6 +76,7 @@ const LINES = {
 	"vote_yes_close": "Aye, though for me the tale nearly turned the other way!",   # Michael, Dec 18
 	"call_on_share": "Since you ask, a chapter I've not yet read aloud:",
 	"call_on_nothing": "That's all the tale I'm willing to tell, my friend. There'll be no encore.",
+	"call_on_nothing_unclaimed": "I've no tale I'm willing to tell, my friend.",
 	"withheld_defer_friend": "There's more, but it touches a dear friend, and I'll not misread the scene. Let me be sure.",
 	"withheld_defer_burden": "It isn't mine alone to tell. Some stories belong to others.",
 	"withheld_defer_distrust": "I'll tell it when the moment's right, {asker}, not on your cue.",
@@ -208,6 +209,15 @@ const LINES = {
 	"gainsayer_minion": "You can strike one name off the list of horrors: there's no {minion} in this town!",
 	"gainsayer_burden": "Here's a curious bit of news: nobody here is {burden}. Not one of us!",
 	"gainsayer_person": "Would you like to know who isn't the Demon? {person}! What else they may be, I couldn't tell you.",
+	# The Coroner (Michael, Dec 25; docs/design/coroner_lines.md).
+	"coroner_chose": "A secret, my friend: I've chosen {target}! If their tale ends too soon, I'll learn every gift that had a part in it.",
+	"coroner_wont_say": "I've chosen, but the name stays in the wings! If the Demon learns whose ending I'm waiting for, it'll write a different one, and I'll have no tale to tell.",
+	"coroner_good": "{target} was good, a true heart to the last!",
+	"coroner_evil": "{target} was evil, for all the fine show they gave us!",
+	"coroner_list": "And these gifts had a part in their tale: {roles}.",
+	"coroner_none": "And no gift ever had a part in their tale. Not so much as a walk-on!",
+	"coroner_off_list": "{claimant} says they read {target}? Then somebody's missing from my cast, because there's no {role} in it!",
+	"coroner_vouch": "I can vouch for that, friends! {coroner} whispered {target}'s name to me on {day}, before the curtain ever fell!",
 	"gainsayer_callout": "It's a fine tale, {claimant}, but nobody here is {burden}. My gift told me so the very first night.",
 	"gainsayer_callout_objection": "Nobody {burden}? Well, that's awkward, because I am! I'm afraid your gift has spun you a tale.",
 	"gainsayer_callout_answer": "I'd love to be wrong, for your sake. But that's what I learned, and one of us has the story crooked.",
@@ -246,6 +256,8 @@ const LINES = {
 	"present_reject_would_hang": "I've heard better tales, friend. No matter: I already mean to see {target} hang!",   # Michael, Dec 22
 	"present_unmoved": "A neat bit of staging, yet those accounts don't shift my view of {target}.",
 	"present_already": "You're preaching to the converted on {target}; I'd already written them into that very part!",
+	"present_nothing_new": "Well told, my friend! But I'd already heard every verse of it.",   # Michael, Dec 27
+	"present_nothing_new_no_hang": "Well told, my friend! But I knew every verse of it already, and I'd still not hang {target}.",   # Michael, Dec 27
 	"present_alt_accept": "Mind you, {demon} could still be our Demon with {accomplice} playing accomplice, yet your case rings true enough to change how I see {target}!",
 	"present_alt_partial": "You've moved me a touch on {target}, though I still cast {demon} as the likelier Demon, with {accomplice} in the dark plot too.",
 	"present_alt_reject": "For my coin, I still suspect {demon} is the Demon of this piece, and {accomplice} is likely evil too!",
@@ -444,6 +456,7 @@ const LINES = {
 	"back_sighting_against": "{witness} told us {target} was abroad on {night}, friends, and I believe the tale!",
 	"back_contradiction_against": "There's a hole in the plot of {target}'s tale, friends, and it's already been pointed out!",
 	"back_reading_for": "Remember {reader}'s reading, friends! I believe it, and it flatters {target}.",
+	"back_pair_for": "Remember {reader}'s reading, friends! I believe it, and it may well flatter {target}.",
 	"back_home_for": "By {witness}'s account, {target} never made an entrance on {night}! I believe it, friends.",
 	"confront_deny": ["No, my friend. Whatever {reader} says about {night}, it never happened."],
 	"confront_deny_to_town": ["No, my friends. Whatever {reader} says about {night}, there's no truth in it."],   # Michael, Dec 23

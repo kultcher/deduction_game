@@ -9,6 +9,7 @@ extends "res://sim/mind_meeting_base.gd"
 
 const TakeBack = preload("res://sim/take_back.gd")
 const LampBluff = preload("res://sim/lamp_bluff.gd")
+const CaughtOut = preload("res://sim/caught_out.gd")
 const PlayerWords = preload("res://sim/player_words.gd")
 const ValueTally = preload("res://sim/value_tally.gd")  # the sweep's source tracker (log-only)
 
@@ -342,6 +343,7 @@ static func _rebut_lies(w, st: Dictionary, n, lines: Array, facts: Array) -> voi
 		return
 	st["rebut"].erase(n.id)
 	var LieGuilt = load("res://sim/lie_guilt.gd")
+	var faces: Dictionary = {}   # the nights it has blamed on a stolen face this turn
 	for r in pending:
 		if r.has("pair"):
 			_rebut_pair_reading(w, n, r, lines)
@@ -369,9 +371,13 @@ static func _rebut_lies(w, st: Dictionary, n, lines: Array, facts: Array) -> voi
 			if not w.evil_plan.has("plant_denied"):
 				w.evil_plan["plant_denied"] = {}
 			w.evil_plan["plant_denied"][n.id] = w.day
+		# "That was a Changeling" answers everyone who saw it that night, so it's said once (Michael, Dec 27; playtest 76676).
+		if faces.has(nd):
+			continue
 		# On a script with a Changeling it may blame a stolen face instead of the witness (Michael, Dec 22).
 		var face: Dictionary = load("res://sim/confront.gd").town_blames_face(w, n, nd, blk, liar.name)
 		if not face.is_empty():
+			faces[nd] = true
 			lines.append(face)
 		elif sure:
 			lines.append(say_voiced(n, "rebut_lied_about_me", "%s says I was out %s. I was home, and %s knows it." % [liar.name, when, liar.name], slots))
@@ -612,7 +618,7 @@ static func _late_relay(w, n, lines: Array, facts: Array) -> void:
 			continue
 		var src = w.by_id[src_id]
 		for e in n.known_claims[src_id].get("readings", []):
-			if not e is Dictionary or _reading_public(w, src, e) or Burdens.relay_against_beloved(w, n, e):
+			if not e is Dictionary or _reading_public(w, src, e) or not Gifts.may_pass_on(w, e) or Burdens.relay_against_beloved(w, n, e):
 				continue
 			if _offer_late(w, n, src, e, lines, facts):
 				return
@@ -980,6 +986,8 @@ static func _public_claim_decision(w, n, bump: float = 0.0) -> String:
 	var why = ("Evil cover: publicly claim bluff %s?" % role) if n.is_evil() else ("Publicly reveal true role %s?" % role)
 	if decide(w, n, "claim", parts, why):
 		if n.is_evil():
+			var other: String = CaughtOut.before_claim(w, n)
+			role = other if other != "" else role
 			w.dlog.think(n.id, "lie", "Claimed before the town to be the %s, as cover." % C.role_name(role), {"bluff": role, "true_role": n.role})
 		return role
 	return ""
@@ -1014,9 +1022,9 @@ static func relay_body(body: String, reading_day: int, today: int) -> String:
 
 ## Construct the exact public-facing report before a presentation layer touches it.
 static func _info_intent(w, n, e: Dictionary, audience: String = "player") -> Dictionary:
-	if str(e.get("role", "")) == "gainsayer":
-		# Each voice says it its own way, whole (Michael, Dec 24 and 25; docs/design/gainsayer_lines.md). The card keeps the plain text.
-		var own: String = C.role_def("gainsayer").voiced_reading(w, n, e, audience)
+	if str(e.get("role", "")) in ["gainsayer", "coroner"]:
+		# Each voice says it its own way, whole (Michael, Dec 24 and 25; docs/design/gainsayer_lines.md and coroner_lines.md). The card keeps the plain text.
+		var own: String = C.role_def(str(e.role)).voiced_reading(w, n, e, audience)
 		if own != "":
 			return {"kind": "report", "statement": own, "event_id": info_eid(n.id, e), "own_line": true}
 	var spoken: String = C.spoken_when(e["day"], w.day)
@@ -1379,6 +1387,9 @@ static func _go_public(w, n, lines: Array, facts: Array, share_readings: bool = 
 					apply_info(w, l, n, e, heard_weight(l, n))
 					PsychRole.record_heard(w, l, n.id, pub_fact, is_false_pub, f_why_pub)
 		lines.append_array(info_lines(w, n, shared_this_turn, "town", not lines.is_empty(), "volunteer"))
+		for e in shared_this_turn:
+			if C.has_role_def(str(e.get("role", ""))):
+				C.role_def(str(e.role)).after_public_reading(w, n, e, lines, facts, _mind())
 		_seer_yes_aside(w, n, shared_this_turn, lines, facts)
 		# Also check previously shared "yes" readings on ordinary testimony turns (Codex on #899).
 		_seer_late_doubt(w, n, lines, shared_this_turn)

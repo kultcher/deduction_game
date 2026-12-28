@@ -57,6 +57,7 @@ const LINES = {
 	"vote_yes_close": "Aye, though it was a close call for me.",   # Michael, Dec 18
 	"call_on_share": "Since you ask so nicely, there's a little something I've kept back:",
 	"call_on_nothing": "Alas, that's all of me you're getting today.",
+	"call_on_nothing_unclaimed": "Alas, that's a hand I'm not showing.",
 	"withheld_defer_friend": "There's more, but it touches a dear friend, and I'd hate to be careless with it. Give me time.",
 	"withheld_defer_burden": "It isn't mine alone to tell, I'm afraid. How tantalising for you.",
 	"withheld_defer_distrust": "I'll share it when it suits me, {asker}, not when it suits you.",
@@ -189,6 +190,15 @@ const LINES = {
 	"gainsayer_minion": "If it's the {minion} you're after, I'll save you the trouble: there isn't one here.",
 	"gainsayer_burden": "Is anyone here {burden}? No. And there aren't many questions I'll answer so quickly.",
 	"gainsayer_person": "{person} wasn't the Demon on the first night. I'd not read any more into it than that, tempting as it is.",
+	# The Coroner (Michael, Dec 25; docs/design/coroner_lines.md).
+	"coroner_chose": "I'll show you one card: I chose {target}. If they die, I'll see every gift that was played on them.",
+	"coroner_wont_say": "I've placed my bet, but I won't say on whom. Once the Demon knows, it'll never play into my hand.",
+	"coroner_good": "{target} was good.",
+	"coroner_evil": "{target} was evil, and hid it rather well.",
+	"coroner_list": "And these are the gifts that were played on them: {roles}.",
+	"coroner_none": "And nobody ever played a gift on them. I found that interesting.",
+	"coroner_off_list": "{claimant} says they read {target}. Curious. I've seen what was played on them, and there was no {role} in it.",
+	"coroner_vouch": "I've seen that card before. {coroner} showed it to me on {day}: they'd chosen {target}.",
 	"gainsayer_callout": "{claimant} tells us they're {burden}. It's a charming story, but no one here is.",
 	"gainsayer_callout_objection": "No one's {burden}? I'm hurt. I am, you see, and I'd have thought I would know.",
 	"gainsayer_callout_answer": "One of us is mistaken, then. I'd ask you to consider that it might not be me.",
@@ -227,6 +237,8 @@ const LINES = {
 	"present_reject_would_hang": "That hand's no good to me, but you needn't win this one. I already mean to see {target} hang.",   # Michael, Dec 22
 	"present_unmoved": "Neat pitch, only those cards don't move my line on {target}.",
 	"present_already": "I already had my money down on that read of {target}.",
+	"present_nothing_new": "It's a fair hand, but I'd already counted every card in it.",   # Michael, Dec 27
+	"present_nothing_new_no_hang": "It's a fair hand, but I'd already counted it, and I still wouldn't hang {target} on it.",   # Michael, Dec 27
 	"present_alt_accept": "There's still a live read where {demon} is the Demon and {accomplice} is dirty too; even so, the smart money shifts my view on {target}.",
 	"present_alt_partial": "You've shaded my odds a little on {target}, though my main bet still has {demon} as the Demon and {accomplice} likely evil too.",
 	"present_alt_reject": "I'm keeping my stake where it is: {demon} still looks likeliest for the Demon, with {accomplice} likely evil too.",
@@ -423,6 +435,7 @@ const LINES = {
 	"back_sighting_against": "{witness} said {target} was out on {night}. I'd bet that's true.",
 	"back_contradiction_against": "{target}'s story doesn't add up, and that's no secret by now.",
 	"back_reading_for": "My money's on {reader}'s reading, and it favors {target}.",
+	"back_pair_for": "My money's on {reader}'s reading, and it may favor {target}.",
 	"back_home_for": "{witness} said {target} stayed in on {night}. I'd bet that's true.",
 	"confront_deny": ["No. Whatever {reader} says about {night}, it isn't so."],
 	"confront_deny_plain": ["A charming reading, and quite wrong. I'm not evil."],   # Michael, Dec 12

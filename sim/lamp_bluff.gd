@@ -89,7 +89,7 @@ static func learned_of(w, n, role: String) -> String:
 		if o.is_evil():
 			continue
 		for e in o.info_log:
-			if Evil.told_town(w, o.id, int(e.get("day", -1)), str(e.get("role", ""))) and _shows(w, o.id, e, role):
+			if Evil.told_town(w, o.id, int(e.get("day", -1)), str(e.get("role", "")), bool(e.get("late", false))) and _shows(w, o.id, e, role):
 				return "a %s reading told to the town" % C.role_name(str(e.get("role", "")))
 	return ""
 
@@ -148,7 +148,7 @@ static func _hinted(w, n) -> Array:
 	for o in w.npcs:
 		if not o.is_evil():
 			for e in o.info_log:
-				if Evil.told_town(w, o.id, int(e.get("day", -1)), str(e.get("role", ""))):
+				if Evil.told_town(w, o.id, int(e.get("day", -1)), str(e.get("role", "")), bool(e.get("late", false))):
 					lists.append(e)
 	for e in lists:
 		if not e.get("fake", false) and e.get("data", {}).get("roles") is Array:

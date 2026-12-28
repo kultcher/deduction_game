@@ -78,6 +78,25 @@ func _run() -> void:
 	check(str(off2["reason"]) != "frame", "no claimed walker left to frame: the direction is chosen again (%s)" % str(off2))
 	walker.alive = true
 
+	# The Demon as the bluffer counts the killer an honest one would have met (Michael, Dec 27; playtest 69657), on the nights it
+	# would have walked: from the first night, or night 0 for the Breathstealer, and never for the Hexer.
+	var dm = w.demon()
+	plan["bluffs"][dm.id] = "lamplighter"
+	plan["bluffs"][n.id] = "clerk"
+	walker.claim_public = false
+	var real: String = dm.role
+	for kind in [["demon", 0, 1], ["breathstealer", 1, 1], ["daykiller", 0, 0]]:
+		dm.role = kind[0]   # injected: the same deal under each kind of Demon
+		w.day = 0
+		var first: int = lamp.claim_baseline(w, dm, plan)
+		w.day = 2
+		check(first == kind[1] and lamp.claim_baseline(w, dm, plan) == kind[2], "the %s bluffing it: %d out on night 0, %d on night 2 (%d, %d)" % [kind[0], kind[1], kind[2], first, lamp.claim_baseline(w, dm, plan)])
+	dm.role = real
+	check("with the killer" in str(lamp.generate_bluff_reading(w, dm, plan, "", null, [])["why"]), "and the log says why")
+	plan["bluffs"][dm.id] = "clerk"
+	plan["bluffs"][n.id] = "lamplighter"
+	walker.claim_public = true
+
 	# The Storyteller's broken Lamplighter reads the same baseline (Quill, Dec 21): never the truth,
 	# baseline -1/0/+1 when evil has no count of its own, its offset kept from night to night. A good
 	# soul taken as the broken Lamplighter (set for the test; the deal needn't hold one).

@@ -157,7 +157,7 @@ static func chance_content(view: Dictionary, card: Dictionary) -> float:
 		]
 		if role_id == "confessor" and bool(card.get("data", {}).get("forgot", false)):
 			cc_ref.append(Solver.confessor_meet_mask(view, card))
-		if role_id in ["clerk", "archivist", "gravedigger", "executor", "registrar"]:
+		if role_id in ["clerk", "archivist", "gravedigger", "coroner", "registrar"]:
 			cc_ref.append([view.get("script_town", []), view.get("script_minions", []), view.get("script_demons", [])])
 		var cc_key: String = SolverBackend.cache_key(cc_ref)
 		if _chance_content_cache.has(cc_key):

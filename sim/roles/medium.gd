@@ -87,8 +87,25 @@ func pick_targets(w, m, _mind, before_day: int = -1):
 func medium_item(w, m, dead, broken: bool, mind) -> Dictionary:
 	var C = content()
 	if broken:
-		var who = w.pick(w.living().filter(func(x): return x != m))
-		return {"type": "sighting", "who": who.id, "block": who.home_block, "night": maxi(0, dead.death_day - 1), "lie": true}
+		# Someone the dead could have seen, where they really were that night, who wasn't out: false, but possible (Michael, Dec 27;
+		# playtest 54667; Quill on #1550). Their last night but one first, as before, then the night they died, then earlier ones.
+		var Evil = _evil()
+		var others: Array = w.living().filter(func(x): return x != m)
+		var last: int = maxi(0, dead.death_day - 1)
+		for nt in [last, int(dead.death_day)] + range(last - 1, -1, -1):
+			var street: String = Evil.dead_street(w, dead, nt, true)
+			var indoors: Array = others.filter(func(x): return not Evil.really_out(w, x, nt))
+			if street == "" or indoors.is_empty():
+				continue
+			# Someone who lives on that street, if anyone does: out near their own door, which harms them least.
+			var near: Array = indoors.filter(func(x): return x.home_block == street)
+			return {"type": "sighting", "who": w.pick(near if not near.is_empty() else indoors).id, "block": street, "night": nt, "lie": true}
+		# They could have seen nobody: a distrust they never had.
+		var trusted: Array = others.duplicate()
+		trusted.sort_custom(func(a, b): return mind.susp(dead, a.id) < mind.susp(dead, b.id) if mind.susp(dead, a.id) != mind.susp(dead, b.id) else a.id < b.id)
+		if mind.susp(dead, trusted[0].id) <= Tuning.Roles.MEDIUM.dead_suspicion_min:
+			return {"type": "suspicion", "about": trusted[0].id, "lie": true}
+		return {"type": "nothing", "lie": false}   # they distrusted everyone living, so any name would be true (Codex on #1550)
 	for e in dead.info_log:
 		if not e.get("shared", false) and not e.get("disowned", false) and C.ROLES.get(e.get("role", ""), {}).get("kind", "") == "info":
 			e["shared"] = true
@@ -155,6 +172,9 @@ func _broken_item(w, n, dead, st) -> Dictionary:
 	if fk.is_empty() or not bool(fk["item"].get("lie", false)):
 		return {}
 	var item: Dictionary = fk["item"].duplicate(true)
+	# Nor a made-up reading that happens to be true: the bluff aims at whom it frames, not at being wrong (Codex on #1550).
+	if item.get("type", "") == "reading" and load("res://sim/fake_truth.gd").judge(w, str(item.entry.role), item.entry.data, dead.id, int(item.entry.day)).get("truth", false):
+		return {}
 	# No broken reading clears evil's Demon frame (Michael, Dec 12): a relayed reading that would
 	# falls back to the arbitrary message, a sighting, which clears nobody.
 	if load("res://sim/evil_frames.gd").clears_demon_frame(w, {"role": "medium", "data": {"item": item}}):

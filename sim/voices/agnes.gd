@@ -57,6 +57,7 @@ const LINES = {
 	"vote_yes_close": "Aye, though it was a close thing for me, I'll own.",   # Michael, Dec 18
 	"call_on_share": "Since you ask so kindly, there's something I haven't said:",
 	"call_on_nothing": "I've said all I care to say, and I'll leave it there.",
+	"call_on_nothing_unclaimed": "I've nothing I care to share just now, love.",
 	"withheld_defer_friend": "There's more, but it touches someone I'm fond of. Give me a little time to be sure.",
 	"withheld_defer_burden": "It isn't mine alone to tell, I'm afraid.",
 	"withheld_defer_distrust": "I'll share it when I'm ready, {asker}. Not before.",
@@ -190,6 +191,15 @@ const LINES = {
 	"gainsayer_minion": "There's no {minion} among us, love. That's one worry we can all put down.",
 	"gainsayer_burden": "No one here is {burden}, love. That's what I learned the first night.",
 	"gainsayer_person": "{person} wasn't the Demon on the first night. I can't promise you more about them than that.",
+	# The Coroner (Michael, Dec 25; docs/design/coroner_lines.md).
+	"coroner_chose": "I've chosen {target}, love. If the worst should happen, I'll learn who had an eye on them. Remember I told you, won't you?",
+	"coroner_wont_say": "I've made my choice, dear, but I'd best not say whose name it is. If word reached the Demon, it would pass them by. A mercy for them, but then I'd have nothing to tell you.",
+	"coroner_good": "{target} was good, bless them.",
+	"coroner_evil": "I'm sorry to say it, but {target} was evil.",
+	"coroner_list": "And these are the gifts that touched them while they lived: {roles}.",
+	"coroner_none": "And no gift ever touched them, kind or cruel. Not one.",
+	"coroner_off_list": "{claimant} says they read {target}, but I found no {role}'s touch on them. I'd like to know why that is.",
+	"coroner_vouch": "{coroner} told me on {day} that they'd chosen {target}, loves. I've not forgotten it.",
 	"gainsayer_callout": "{claimant} says they're {burden}, but no one here is. I don't say it to be unkind; it's what I learned.",
 	"gainsayer_callout_objection": "But I am {burden}, love. If you say no one is, your gift has led you wrong.",
 	"gainsayer_callout_answer": "I'm only telling you what I learned. One of us has it wrong, and I don't think it's me.",
@@ -228,6 +238,8 @@ const LINES = {
 	"present_reject_would_hang": "You haven't told me much I didn't know, love. But I already mean to see {target} hang.",   # Michael, Dec 22
 	"present_unmoved": "I hear what you're piecing together, yet it doesn't change my mind about {target}.",
 	"present_already": "You don't need to sell me on {target}; I'd already come to that view myself.",
+	"present_nothing_new": "I can't fault it, dear, but I'd weighed all of that already.",   # Michael, Dec 27
+	"present_nothing_new_no_hang": "I can't fault it, dear, but I'd weighed it already, and I still couldn't send {target} to the gallows on it.",   # Michael, Dec 27
 	"present_alt_accept": "I still can't shake the worry that {demon} is the Demon with {accomplice} evil beside them; even so, what you've shown does change how I look at {target}.",
 	"present_alt_partial": "You've moved me a little on {target}, though I'm still more worried that {demon} is the Demon and {accomplice} is evil too.",
 	"present_alt_reject": "I'm still most worried that {demon} is the Demon, and {accomplice} is likely evil too, so this doesn't settle it for me.",
@@ -424,6 +436,7 @@ const LINES = {
 	"back_sighting_against": "I believe {witness} about {night}, neighbors. {target} was out, and that troubles me.",
 	"back_contradiction_against": "{target}'s story doesn't sit right, neighbors. We've all heard why.",
 	"back_reading_for": "I believe {reader}'s reading, neighbors. It speaks well of {target}.",
+	"back_pair_for": "I believe {reader}'s reading, neighbors. It may speak well of {target}.",
 	"back_home_for": "I believe {witness}, neighbors. {target} stayed in on {night}.",
 	"confront_deny": ["No, dear. Whatever {reader} says about {night}, it isn't so."],
 	"confront_deny_to_town": ["No. Whatever {reader} says about {night}, it isn't so, and I'd tell every one of you the same."],   # Michael, Dec 23

@@ -166,8 +166,10 @@ Evil always knows from the start who is Ill-Omened, or that nobody is. The bluff
 
 # Part 3. Where they differ
 
-**Decided and being built** (Michael, Dec 27; Beadle): in a true reading, the Storyteller chooses who stands beside the burdened person. They're evil between a third and two fifths of
-the time, about what the random draw gives today.
+**Decided, built and waiting to merge** (Michael, Dec 26 and 27; Beadle, #1570):
+- **In a true reading, the Storyteller chooses who stands beside the burdened person.** How often they're evil doesn't change: between a third and two fifths of the time. Leaning
+  evil, it's whoever could best use a claim of that Burden.
+- **Evil isn't put off claiming a Burden by its own rumour.** Someone a rumour has named for that Burden is no longer half as likely to claim it.
 
 **Questions for Michael:**
 
@@ -175,4 +177,4 @@ the time, about what the random draw gives today.
 |---|---|---|---|
 | 1 | Should the Storyteller choose a **poisoned** Rumormonger's reading too? The [design note](../design/storyteller.md#rumormonger) says how it could lean, but that was never built. | Two people without a Burden, and any Burden from the script, all at random. | Yes. Leaning evil, it hides a Delusional holder by naming two others, or says two good people may be Delusional, to cast doubt on their gifts. |
 | 2 | Evil knows from the start who is Ill-Omened. Should its bluffing Rumormonger use that? Only one Burden is in play, so if it's the Ill-Omened, any other story falls apart when the real holder speaks up. | It picks any Burden at random. | Yes. If the Ill-Omened is in play, say so, and name the real holder beside a teammate. The reading is true, so nothing can catch it, and it makes the town wary of hanging the teammate. |
-| 3 | When a bluffing Rumormonger gives a teammate an excuse, should the teammate use it? | No. The teammate is even half as likely to claim that Burden, because someone has claimed Rumormonger. | Yes. A teammate named as Marked should be ready to claim the Mark when a reading points at them, and be likelier to, not less. |
+| 3 | When a bluffing Rumormonger gives a teammate an excuse, should the teammate be likelier to use it? | #1570 only stops them being less likely. In 50 of Beadle's games, evil never once claimed the Burden a rumour had put on them. | Yes. A teammate named as Marked should be ready to claim the Mark as soon as a reading points at them. |

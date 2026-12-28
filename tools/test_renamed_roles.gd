@@ -1,4 +1,5 @@
-## A role renamed since a case, script or log was saved (ScriptDef.RENAMED_IDS; the Brute became the Maniac: Michael, Dec 24):
+## A role renamed since a case, script or log was saved (ScriptDef.RENAMED_IDS; the Brute became the Maniac,
+## and the Executor the Coroner: Michael, Dec 24 and 25):
 ## all of them still load under the new name, and a case keeps its notes. And the pair that can never share a script
 ## (ScriptDef.JINXES): dynamic scripts keep to it whatever the playtest marks say, and the editor refuses it.
 ##   godot --headless --path . --script res://tools/test_renamed_roles.gd
@@ -37,17 +38,20 @@ static func old_script() -> Dictionary:
 	d.name = "Old"
 	d.minions = ["brute", "changeling", "poisoner", "revenant"]
 	d.forced = ["brute"]
+	d.town[0] = "executor"
 	return d
 
 func _saved() -> void:
 	check(C.role_name("maniac") == "Maniac" and not C.ROLES.has("brute") and ScriptDef.RENAMED_IDS.values().all(func(id): return C.ROLES.has(id)), "the role is the Maniac, and every renamed id leads to a real role")
 	var s = ScriptDef.from_dict(old_script())
 	check(s.minions == ["maniac", "changeling", "poisoner", "revenant"] and s.forced == ["maniac"] and s.check(10).errors.is_empty(), "a script saved with the Brute loads with the Maniac in its place, and can be dealt (%s)" % [s.minions])
+	check(s.town[0] == "coroner" and not s.has("executor"), "and with the Coroner in the Executor's (%s)" % [s.town])
 	check(Notes.key_of(7, 10, s.to_dict()) == "case_7_10_%08x" % (JSON.stringify(old_script()).hash() & 0xffffffff), "a case on it keeps the key it had, so its notes are found")
 	# An archived case, as a build before the rename wrote it (by hand: this build can't write one).
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(DIR))
 	var facts := {"id": "x", "played_at": 1, "case_key": "k", "seed": 7, "won": true, "day": 3, "script": old_script(), "notes": "The Brute, surely.",
-		"people": [{"id": "edda", "role": "brute", "role_text": "Brute", "guess": "You guessed: Brute"}, {"id": "hollis", "role": "clerk", "role_text": "Clerk", "guess": "by brute force"}]}
+		"people": [{"id": "edda", "role": "brute", "role_text": "Brute", "guess": "You guessed: Brute"}, {"id": "hollis", "role": "clerk", "role_text": "Clerk", "guess": "by brute force"},
+		{"id": "ansel", "role": "executor", "role_text": "Executor", "guess": "You guessed: an Executor"}]}
 	var reveal := {"plan": [{"id": "edda", "role": "brute", "text": "Edda was the Brute."}], "cast": [], "report": {}, "pages": []}
 	var f := FileAccess.open(DIR + "/x.case", FileAccess.WRITE)
 	f.store_line(JSON.stringify(facts))
@@ -55,6 +59,7 @@ func _saved() -> void:
 	f.close()
 	var cases: Array = Archive.list(DIR).cases
 	check(cases.size() == 1 and cases[0].people[0].role == "maniac" and cases[0].people[0].role_text == "Maniac" and cases[0].people[0].guess == "You guessed: Maniac" and cases[0].script.minions[0] == "maniac", "an archived case lists the Maniac")
+	check(cases[0].people[2].role == "coroner" and cases[0].people[2].role_text == "Coroner" and cases[0].people[2].guess == "You guessed: a Coroner", "and the Coroner (%s)" % [cases[0].people[2]])
 	check(cases[0].notes == "The Brute, surely." and cases[0].people[1].guess == "by brute force", "the player's notes and other words are left alone")
 	check(Archive.reveal("x", DIR).plan == [{"id": "edda", "role": "maniac", "text": "Edda was the Maniac."}], "and so does its reveal")
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(DIR + "/x.case"))
