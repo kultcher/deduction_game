@@ -960,23 +960,24 @@ internal static class RoleConstraintsKernel
             followed &= world.Evil & ~(1 << demon);
         }
         // The weight of one past, and whether it could be at all. What a Seer heard may be against a past that could be. A Marked soul in an
-        // Archivist's pair may be why it named a Minion, where nobody with that part is there once every reading is in.
+        // Archivist's pair may be why it named a Minion, where nobody with that part is there once every reading is in: likelier if one of the
+        // Minions then held it (1), and if not, still possible (2). The best of them counts, as with everyone's other parts.
         (double Weight, bool Could) Past(int first)
         {
-            for (int misled = 0; misled < 2; misled++)
+            double best = 0.0;
+            bool could = false;
+            for (int misled = 0; misled < 3; misled++)
             {
                 double w = FitsOnePast(world, headerInts, publicRolesInts, forcedLampIndices, cardInts, baseCardCount, relayMediumSourceIndices, first,
-                    followed != 0, misled == 1, out bool seerAgainst, out bool markedNamed);
-                if (w > 0.0)
-                {
-                    return (seerAgainst ? 0.0 : w, true);
-                }
-                if (!markedNamed)
+                    followed != 0, misled, out bool seerAgainst, out bool markedNamed);
+                could |= w > 0.0;
+                best = Math.Max(best, seerAgainst ? 0.0 : w);
+                if (!markedNamed || best >= 1.0)
                 {
                     break;
                 }
             }
-            return (0.0, false);
+            return (best, could);
         }
 
         (double always, bool couldAlways) = Past(-1);
@@ -1024,7 +1025,8 @@ internal static class RoleConstraintsKernel
 
     /// One past: `first` was the Demon until they were hanged, and today's Demon the Scion until then (-1: today's Demon all along).
     /// `several`: the town could have had more than one, so a Seer's readings against this one are told apart (`seerAgainst`) from its being
-    /// impossible. `misled`: a Marked soul in an Archivist's pair is why it named a Minion (`markedNamed`: there is such a reading).
+    /// impossible. `misled`: a Marked soul in an Archivist's pair is why it named a Minion, whose part someone held (1) or not (2; `markedNamed`:
+    /// there is such a reading).
     private static double FitsOnePast(
         WorldEntry world,
         int[] headerInts,
@@ -1035,7 +1037,7 @@ internal static class RoleConstraintsKernel
         int[] relayMediumSourceIndices,
         int first,
         bool several,
-        bool misled,
+        int misled,
         out bool seerAgainst,
         out bool markedNamed)
     {
@@ -1691,9 +1693,14 @@ internal static class RoleConstraintsKernel
                     if (markedInPair)
                     {
                         markedNamed = true;
-                        if (misled)
+                        if (misled > 0)
                         {
-                            markedRoleWeight *= ArchivistMarkedWeight(minions, readRoleId, assignRoles, assignMasks, assignCount, scriptMinionCount, markedEvil, archMarkedRealRole);
+                            int then = first >= 0 ? evil & ~(1 << first) : minions;   // on the first night
+                            if (misled == 1 && !AssignRole(assignRoles, assignMasks, ref assignCount, readRoleId, then))
+                            {
+                                return 0.0;
+                            }
+                            markedRoleWeight *= ArchivistMarkedWeight(System.Numerics.BitOperations.PopCount((uint)then), misled == 1, scriptMinionCount, markedEvil, archMarkedRealRole);
                             continue;
                         }
                     }
@@ -2580,25 +2587,14 @@ internal static class RoleConstraintsKernel
     /// of the time, where a real Minion is picked (1-p)/k + p/(k+1). Picked, the Marked names a
     /// real Minion's role with chance c (this role, 1 in k, if a Minion can hold it), and
     /// otherwise any of the script's S Minion roles.
-    private static double ArchivistMarkedWeight(int minions, int readRoleId, Span<int> roles, Span<int> masks, int count,
-        int scriptMinionCount, double p, double c)
+    private static double ArchivistMarkedWeight(int k, bool dealt, int scriptMinionCount, double p, double c)
     {
-        int k = System.Numerics.BitOperations.PopCount((uint)minions);
         double scriptShare = scriptMinionCount > 0 ? 1.0 / scriptMinionCount : 0.0;
         if (k == 0)
         {
             return p * scriptShare;
         }
-        int holders = minions;
-        for (int i = 0; i < count; i++)
-        {
-            if (roles[i] == readRoleId)
-            {
-                holders &= masks[i];
-                break;
-            }
-        }
-        double roleShare = (holders != 0 ? c / k : 0.0) + (1.0 - c) * scriptShare;
+        double roleShare = (dealt ? c / k : 0.0) + (1.0 - c) * scriptShare;
         double picked = p / (k + 1);
         double realPicked = (1.0 - p) / k + picked;
         return picked * roleShare / realPicked;

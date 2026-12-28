@@ -11,9 +11,12 @@
 ##   Clerk        one of the pair is good and holds that role (sim/roles/clerk.gd)
 ## Compared: whether the readings could all be true in the town, and how heavily it counts. As the judge has it, a past counts by whether some deal in it
 ## fits, not by how many do; the starting odds between pasts are the number of deals in each; and a past ruled out by anything but what a Seer heard
-## counts for nothing either way. Only whether a town is possible is compared where the judge has its own rate for a Marked soul (an Archivist's
-## explanation, or a check that came out right although it might not have).
-## Half the towns have three evil, as a town of ten does; half have four, which none has, to try the rule on another shape.
+## counts for nothing either way. Only whether a town is possible is compared where a Marked soul was checked by name and
+## the answer was right although it might not have been: the judge gives that no odds of its own.
+## Someone evil who tells a reading made it up, and a Delusional's gift is a fancy: theirs say nothing (a Registrar's register still holds).
+## A Town Hall record has exactly one of its two gifts in play. A Revenant hanged with no curse falling counts at the judge's own small odds.
+## Half the towns are as a town of ten can be, three evil and nobody bluffing; in the rest four are evil, or one of the three bluffs a gift, and up to
+## three have been hanged. Left out: the Diviner, Veteran and Coroner, Mediums and what's heard second-hand, and poisoned nights.
 ## The view is a real listener's in a real town of ten. The hangings, the readings and the towns asked about are set on top, from a fixed seed.
 ##   godot --headless --path . --script res://tools/test_every_past.gd [-- --seed 5 --cases 6000]
 extends SceneTree
@@ -24,9 +27,9 @@ const Solver = preload("res://workshop/solver.gd")
 const Roles = preload("res://workshop/role_constraints.gd")
 const History = preload("res://workshop/live_history.gd")
 const Caches = preload("res://workshop/caches.gd")
+const Tuning = preload("res://sim/tuning.gd")
 
 const CASES := 500   # of each shape
-const KINDS := ["poisoner", "changeling", "scion", "maniac"]   # not the Revenant, whose hanging without a curse has odds of its own (test_revenant_non_curse)
 const SEER := 3
 const GRAVE := 4
 const ARCH := 5
@@ -34,18 +37,23 @@ const CHRON := 6
 const REG := 7
 const CLERK := 8
 const OTHER := 9
-const READER := {SEER: "seer", GRAVE: "gravedigger", ARCH: "archivist", CHRON: "chronicler", REG: "registrar", CLERK: "clerk"}
-const SPARE := ["martyr", "warden", "monitor"]   # what the one good soul who has claimed nothing may hold
+const READER := {SEER: "seer", GRAVE: "gravedigger", ARCH: "archivist", CHRON: "chronicler", REG: "registrar", CLERK: "clerk", 2: "surveyor"}   # 2 only where they're good
+const SPARE := ["martyr", "warden", "monitor", "medium", "augur"]   # what the one good soul who has claimed nothing may hold, or the gift of anyone evil who bluffs
 const MARK := 0.65   # the judge's rate for a Marked soul checked by name (Michael, Dec 6)
 ## [who, day]. 0, 1 and 2 are evil, 9 is good; never more than one a day.
 const HANGINGS := [[], [[1, 1]], [[1, 2]], [[1, 3]], [[1, 1], [2, 3]], [[1, 2], [2, 3]], [[1, 1], [2, 2]], [[9, 1], [1, 2]], [[1, 1], [9, 2]], [[9, 2]]]
 ## A "yes" about the Scion given after it rose is true, and the judge doesn't have that yet: its own PR follows #1571 (Michael, Dec 27).
 const LATE_YES_KNOWN := true
+## Also known, and older (Lantern, Dec 28): a Registrar's "no" isn't held against a Town Hall record of the same gifts, so the two are never asked about together.
+const HALL_NO_KNOWN := true
 
 var cases: int = CASES
 var checks := 0
 var fails := 0
-var evil: Array = [0, 1, 2]   # and 9, in the towns of four
+var evil: Array = [0, 1, 2]
+var kinds: Array = []   # the script's Minions, one set or the other
+var hall: Array = []    # two gifts, exactly one of them in play, as the Town Hall has it
+var deluded: int = -1   # the soul whose Burden is that their gift is a fancy
 var rng := RandomNumberGenerator.new()
 var mismatches: Dictionary = {}
 var tally: Dictionary = {}
@@ -73,7 +81,7 @@ func _deals(hangings: Array, demon: int, kind: String) -> Array:
 	var out: Array = []
 	for first in evil:
 		var rest: Array = evil.filter(func(e): return e != first)
-		for parts in _dealt(rest.size(), KINDS):
+		for parts in _dealt(rest.size(), kinds):
 			var minions: Dictionary = {}
 			for i in rest.size():
 				minions[rest[i]] = parts[i]
@@ -93,17 +101,19 @@ func _deals(hangings: Array, demon: int, kind: String) -> Array:
 				dead.append(h[0])
 				alive -= 1
 			if not over and now == demon:
-				out.append({"first": first, "minions": minions, "since": since, "kind": kind})
+				# A Revenant hanged with no curse falling on the town: rare, at the judge's own odds.
+				var rev: bool = dead.any(func(p): return minions.get(p, "") == "revenant")
+				out.append({"first": first, "minions": minions, "since": since, "kind": kind, "odd": Tuning.Workshop.REVENANT_NON_CURSE_WEIGHT if rev else 1.0})
 	return out
 
 
-## Every way to deal `n` different parts out of `kinds`, in order.
-func _dealt(n: int, kinds: Array) -> Array:
+## Every way to deal `n` different parts out of `from`, in order.
+func _dealt(n: int, from: Array) -> Array:
 	if n == 0:
 		return [[]]
 	var out: Array = []
-	for k in kinds:
-		for more in _dealt(n - 1, kinds.filter(func(x): return x != k)):
+	for k in from:
+		for more in _dealt(n - 1, from.filter(func(x): return x != k)):
 			out.append([k] + more)
 	return out
 
@@ -125,15 +135,17 @@ func _part(d: Dictionary, who: int, spare: String) -> String:
 func _told(c: Dictionary, d: Dictionary, world: Dictionary, demon: int, spare: String) -> Array:
 	var data: Dictionary = c.raw
 	var marked: int = int(world.marked)
+	if c.who in evil or (c.who == deluded and c.who != REG):
+		return [1.0, false]   # evil made it up; a Delusional's gift is a fancy
 	match c.who:
 		GRAVE:
 			if data.role == _part(d, data.executed, spare):
 				return [1.0, data.executed == marked]
-			return [MARK, false] if data.executed == marked and (data.role in KINDS or data.role == d.kind) else [0.0, false]
+			return [MARK, false] if data.executed == marked and (data.role in kinds or data.role == d.kind) else [0.0, false]
 		ARCH:
 			if data.pair.any(func(p): return d.minions.get(p, "") == data.role):
-				return [1.0, marked in data.pair]
-			return [0.5, true] if marked in data.pair and marked != ARCH else [0.0, false]
+				return [1.0, false]
+			return [_misled(data.role in d.minions.values(), d.minions.size()), false] if marked in data.pair and marked != ARCH else [0.0, false]
 		CHRON:
 			var burdened: Array = [int(world.holder)]
 			var ok: bool = data.trio.any(func(p): return d.minions.has(p)) and data.trio.any(func(p): return p in burdened) \
@@ -142,11 +154,13 @@ func _told(c: Dictionary, d: Dictionary, world: Dictionary, demon: int, spare: S
 		CLERK:
 			return [1.0 if data.pair.any(func(p): return not p in evil and _part(d, p, spare) == data.role) else 0.0, false]
 		REG:
-			var in_play: Array = d.minions.values() + READER.values() + ([] if OTHER in evil else [spare])
+			var in_play: Array = d.minions.values() + _gifts(spare)
 			if not data.roles.any(func(r): return r in in_play):
 				return [0.0, false]
+			if c.who == deluded:
+				return [1.0, false]   # the register itself is always sound; its checks aren't
 			var holds: bool = _part(d, data.target, spare) in data.roles
-			var may: bool = data.target == marked and data.roles.any(func(r): return r in KINDS)
+			var may: bool = data.target == marked and data.roles.any(func(r): return r in kinds)
 			if holds:
 				return [1.0 if data.yes else 0.0, false]
 			if may:
@@ -159,7 +173,7 @@ func _told(c: Dictionary, d: Dictionary, world: Dictionary, demon: int, spare: S
 func _seer_told(cards: Array, d: Dictionary, marked: int, demon: int) -> float:
 	var total := 0.0
 	var n := 0
-	for herring in range(3, 10):
+	for herring in range(0, 10):
 		if herring == SEER or herring in evil:
 			continue
 		n += 1
@@ -175,7 +189,7 @@ func _seer_told(cards: Array, d: Dictionary, marked: int, demon: int) -> float:
 ## [weight, whether only its being possible is to be compared].
 func _expected(cards: Array, hangings: Array, world: Dictionary, kind: String) -> Array:
 	var demon: int = world.demon
-	var seer: Array = cards.filter(func(c): return c.who == SEER)
+	var seer: Array = cards.filter(func(c): return c.who == SEER and not SEER in evil and SEER != deluded)
 	var rest: Array = cards.filter(func(c): return c.who != SEER)
 	var odds: Dictionary = {}   # whom today's Demon followed (-1: nobody) -> how many deals
 	var best: Dictionary = {}
@@ -183,8 +197,10 @@ func _expected(cards: Array, hangings: Array, world: Dictionary, kind: String) -
 	for d in _deals(hangings, demon, kind):
 		var past: int = -1 if d.since < 0 else int(d.first)
 		odds[past] = int(odds.get(past, 0)) + 1
-		for spare in SPARE:
-			var w := 1.0
+		for spare in SPARE + evil.filter(func(p): return READER.has(p) and p > 2).map(func(p): return READER[p]):
+			var w: float = d.odd
+			if not hall.is_empty() and hall.filter(func(x): return x in _gifts(spare)).size() != 1:
+				continue
 			for c in rest:
 				var t: Array = _told(c, d, world, demon, spare)
 				w *= t[0]
@@ -198,6 +214,21 @@ func _expected(cards: Array, hangings: Array, world: Dictionary, kind: String) -
 		sum += odds[past] * best[past]
 		all += odds[past]
 	return [sum / all if all > 0.0 else 0.0, loose]
+
+
+## How likely an Archivist is to name a Minion's part over a Marked soul, against naming it over the Minion who holds it (sim/roles/archivist.gd). The
+## Marked joins the `n` Minions to be picked from when they register as evil. Picked, they're given a dealt Minion's part, any alike, 3 times in 4,
+## and otherwise any part on the script.
+func _misled(dealt: bool, n: int) -> float:
+	var real: float = float(Tuning.Roles.ARCHIVIST.marked_real_role_chance)
+	var over_marked: float = MARK / (n + 1) * ((real / n if dealt else 0.0) + (1.0 - real) / kinds.size())
+	var over_minion: float = (1.0 - MARK) / n + MARK / (n + 1)
+	return over_marked / over_minion
+
+
+## The good gifts in play: everyone good who has said what they are, and the one who hasn't.
+func _gifts(spare: String) -> Array:
+	return READER.keys().filter(func(p): return not p in evil).map(func(p): return READER[p]) + ([] if OTHER in evil else [spare])
 
 
 func _pick(from: Array):
@@ -228,9 +259,9 @@ func _readings(hangings: Array, world: Dictionary, kind: String, deal: Dictionar
 						break
 					var h: Array = _pick(hangings)
 					night = h[1]
-					raw = {"executed": h[0], "role": _pick(KINDS + [kind, kind, _part(deal, h[0], spare)])}
+					raw = {"executed": h[0], "role": _pick(kinds + [kind, kind, _part(deal, h[0], spare)])}
 				ARCH:
-					raw = {"pair": [a, b], "role": _pick(KINDS + ["scion", "scion"])}
+					raw = {"pair": [a, b], "role": _pick(kinds + ["scion", "scion"])}
 				CHRON:
 					night = 2
 					raw = {"trio": [a, b, int(world.holder)]}
@@ -254,7 +285,7 @@ func _readings(hangings: Array, world: Dictionary, kind: String, deal: Dictionar
 func _run() -> void:
 	var script := func():
 		var s = ScriptDef.default_script()
-		s.minions = KINDS.duplicate()
+		s.minions = ["poisoner", "changeling", "scion", "maniac"]
 		s.forced = ["seer"]
 		return s
 	var f: Dictionary = Seeds.search(1, func(g):
@@ -270,15 +301,17 @@ func _run() -> void:
 	base.world_options["roles"] = true
 	base.day = 4
 	base.cards = []
-	for r in READER.values() + ["martyr", "warden", "monitor", "medium"]:
+	for r in READER.values() + ["martyr", "warden", "monitor", "medium", "augur", "surveyor"]:
 		if not r in base.script_town:
 			base.script_town.append(r)
 	var ids: Array = base.people.map(func(p): return str(p.id))
 	var asked := 0
 	var risen := 0
 	for n in cases * 2:
-		# Three evil and the hangings above; then four evil, with up to three hangings, of anyone evil or the Clerk.
-		evil = [0, 1, 2] if n < cases else [0, 1, 2, 9]
+		# Three evil and the hangings above; then four evil, or three with one of them bluffing a gift, and up to three hangings.
+		evil = [0, 1, 2] if n < cases else _pick([[0, 1, 2, 9], [0, 1, SEER], [0, 1, GRAVE], [0, 1, ARCH], [0, 1, CHRON], [0, 1, REG]])
+		kinds = _pick([["poisoner", "changeling", "scion", "maniac"], ["poisoner", "changeling", "scion", "revenant"]])
+		hall = _pick([[], [], ["martyr", "medium"], ["warden", "monitor"], ["seer", "augur"], ["martyr", "gravedigger"]])
 		var hangings: Array = _pick(HANGINGS)
 		if n >= cases:
 			hangings = []
@@ -289,12 +322,18 @@ func _run() -> void:
 		var kind: String = _pick(["demon", "vindictus"])
 		var alive: Array = evil.filter(func(e): return not hangings.any(func(h): return h[0] == e))
 		var holder: int = _pick([OTHER, OTHER, SEER, CLERK, ARCH].filter(func(p): return not p in evil))
-		var is_marked: bool = rng.randf() < 0.5
+		var burden: String = _pick(["marked", "marked", "unrequited", "unrequited", "delusional"])
+		var is_marked: bool = burden == "marked"
+		deluded = holder if burden == "delusional" else -1
 		var towns: Array = []
 		for demon in alive:
-			towns.append({"evil": evil.reduce(func(m, e): return m | (1 << e), 0), "demon": demon, "marked": holder if is_marked else -1, "modifier": "marked" if is_marked else "unrequited", "holders": 1 << holder, "holder": holder})
+			towns.append({"evil": evil.reduce(func(m, e): return m | (1 << e), 0), "demon": demon, "marked": holder if is_marked else -1, "modifier": burden, "holders": 1 << holder, "holder": holder})
+		if towns.is_empty():
+			continue   # all the evil hanged: no case
 		var truth: Dictionary = _pick(towns)
 		var deals: Array = _deals(hangings, truth.demon, kind)
+		if deals.is_empty():
+			continue
 		var past: int = _pick([0, 1])   # as often one where the Scion rose, where there is one
 		var some: Array = deals.filter(func(d): return (d.since >= 0) == (past == 1))
 		var cards: Array = _readings(hangings, truth, kind, _pick(some if not some.is_empty() else deals))
@@ -302,17 +341,24 @@ func _run() -> void:
 			continue
 		var v: Dictionary = base.duplicate(true)
 		v["script_demons"] = [kind]
+		v["script_minions"] = kinds.duplicate()
 		v.timeline = History.from_events(hangings.map(func(h): return {"kind": "execution", "subjects": [ids[h[0]]], "at": {"day": h[1], "phase": "evening"}, "by": ""}))
 		var held: Array = range(cards.size()).map(func(i): return _card(cards[i], ids, "r%d" % i))
 		for who in READER:   # everyone but 9 has said what they are
+			if who == 2 and 2 in evil:
+				continue
 			held.append({"id": "c%d" % who, "fact_id": "c%d" % who, "kind": "claim", "source": ids[who], "subject": ids[who], "role": READER[who], "data": {}, "observed_at": {"day": 1, "phase": "evening"}, "text": "c"})
+		if not hall.is_empty():
+			held.append({"id": "hall", "fact_id": "hall", "kind": "town_hall", "source": "town", "subject": "", "subjects": [], "role": "", "data": {"roles": hall.duplicate()}, "observed_at": {"day": 1, "phase": "morning"}, "text": "h"})
 		Caches.clear_all()
 		var fits: PackedFloat64Array = Roles.fits_weights(v, towns, held, {}, {}, true)
 		for t in towns.size():
 			if LATE_YES_KNOWN and cards.any(func(c): return c.who == REG and c.raw.yes and c.raw.target == towns[t].demon and hangings.any(func(h): return h[0] in evil and h[1] <= c.night)):
 				continue
+			if HALL_NO_KNOWN and cards.any(func(c): return c.who == REG and c.raw.has("roles") and hall.any(func(x): return x in c.raw.roles)):
+				continue
 			var want: Array = _expected(cards, hangings, towns[t], kind)
-			var got: float = fits[t] if held.all(func(c): return c.kind == "claim" or Solver._report_holds(v, towns[t], c, {})) else 0.0
+			var got: float = fits[t] if held.all(func(c): return c.kind != "report" or ids.find(c.source) in evil or (ids.find(c.source) == deluded and c.role != "registrar") or Solver._report_holds(v, towns[t], c, {})) else 0.0
 			asked += 1
 			risen += 1 if hangings.any(func(h): return h[0] in evil) else 0
 			for w in cards.map(func(c): return READER[c.who]):
@@ -325,7 +371,7 @@ func _run() -> void:
 			if what != "":
 				if not mismatches.has(what):
 					mismatches[what] = []
-				mismatches[what].append("%s %.4f, not %.4f: hanged %s, %s, Demon now %d, %s %d; %s" % [what, got, want[0], hangings, kind, towns[t].demon, towns[t].modifier, holder,
+				mismatches[what].append("%s %.4f, not %.4f: evil %s of %s, hall %s, hanged %s, %s, Demon now %d, %s %d; %s" % [what, got, want[0], evil, kinds[3], hall, hangings, kind, towns[t].demon, towns[t].modifier, holder,
 					cards.map(func(c): return "%s n%d %s" % [READER[c.who], c.night, c.raw])])
 	print("  %d towns asked about, %d after an evil hanging; readings in them: %s" % [asked, risen, tally])
 	check(asked >= cases and risen >= cases / 2 and tally.size() == 6, "enough towns, with every kind of reading")
@@ -333,7 +379,7 @@ func _run() -> void:
 		var those: Array = mismatches.get(what, [])
 		those.sort_custom(func(a, b): return a.length() < b.length())
 		check(those.is_empty(), "no town %s (%d of %d)" % [what, those.size(), asked])
-		for line in those.slice(0, 6):
+		for line in those.slice(0, 5):
 			print("    " + line)
 
 
