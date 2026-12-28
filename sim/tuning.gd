@@ -325,6 +325,9 @@ class Roles:
 		# A made-up reading names a Minion on the script that isn't in play this often, so the lie doesn't tell the town which Minion to look for
 		# (Michael, Dec 27; docs/roles/archivist.md, "Evil's side").
 		"bluff_absent_role_chance": 0.667,
+		# With another Minion in play, a made-up reading names the Revenant this often: seldom, since the town is afraid to hang whoever is named as it,
+		# but if it never did, an Archivist who names it could only be honest (Michael, Dec 27; docs/roles/archivist.md, "Evil's side").
+		"bluff_revenant_chance": 0.1,
 	}
 
 	const GRAVEDIGGER = {
