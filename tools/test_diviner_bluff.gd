@@ -102,6 +102,32 @@ func _run() -> void:
 	var judge := func(group: Array, y: bool) -> int: return FabricationCheck.believed_true(w, {"role": "diviner", "day": w.day, "data": {"group": group.map(func(m): return m.id), "yes": y}})
 	check(judge.call([ally, good[0]], true) == 1 and judge.call([ally, good[0]], false) == 0, "evil knows a yes about its Minion is true")
 	check(judge.call([w.demon(), good[0]], false) == 1 and judge.call([w.demon(), good[0]], true) == 0, "and that the Demon doesn't count")
+	# Told before the town, a "no Minion" puts evil off framing them as a Minion, not as the Demon (Michael, Dec 24; maintenance report, Dec 28, A7).
+	var Gifts = load("res://sim/gifts.gd")
+	var no: Dictionary = {"role": "diviner", "day": w.day, "shared": true, "data": {"group": [good[0].id, good[1].id], "block": "market", "yes": false}}
+	var passed: Dictionary = relayed.call(no)
+	check(Gifts.clears_only(no) == "minion" and Gifts.clears_only(passed) == "minion", "a Diviner's 'no' clears of being a Minion only, a Medium's word of one too")
+	var teller = good[2]
+	teller.info_log = []
+	var logged: int = w.public_log.size()
+	w.open_meeting()
+	Seeds.inject_claim(teller, "diviner", true, "stands in for the one real holder this town lacks")
+	teller.info_log = [no.merged({"shared": false, "true": true, "text": "test"}, true)]
+	load("res://sim/mind_meeting.gd")._go_public(w, teller, [], [], true)
+	var ev: Array = w.public_log.slice(logged).filter(func(x): return x.kind == "clear")
+	check(ev.size() == 1 and ev[0].get("data", {}).get("minion_only", false), "the town's record says so")
+	var score := func(kind: String) -> float: return float(Evil._frame_scores(w, kind, "").raw.get(good[0].id, 0.0))
+	var with_it: Array = [score.call("demon"), score.call("minion")]
+	w.public_log.erase(ev[0])
+	# Either way it cools the town's suspicion a little; what it no longer does is make them a dead end as the Demon.
+	var off_demon: float = score.call("demon") - with_it[0]
+	var off_minion: float = score.call("minion") - with_it[1]
+	check(is_equal_approx(off_minion - off_demon, Tuning.Evil.SCAPEGOAT_CLEAR_PENALTY), "so they're a dead end for evil to frame as a Minion, not as the Demon")
+	var by = w.living_good().filter(func(m): return m != teller and m != good[0] and m != good[1])[0]
+	for m in w.npcs:
+		by.npc_trust[m.id] = 0.9 if m == teller else 0.1   # only the teller's word counts with them
+	by.suspicion[teller.id] = 0.05
+	check(load("res://sim/mind_support.gd").heard_reason_for(w, by, good[0], {}).get("key", "") != "back_reading_for", "and nobody takes it as speaking for them")
 	var t: Dictionary = FakeTruth.judge(w, "diviner", {"group": [ally.id, good[0].id], "yes": true}, liar.id, w.day)
 	check(bool(t.get("truth", false)), "the sweep's truth counter agrees")
 	_done()

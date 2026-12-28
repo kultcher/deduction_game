@@ -1,6 +1,6 @@
 ## The Circumstantial Evidence panel (Michael, Dec 22; playtest 32927): pick a person and see how they've
 ## behaved, all at once, filtered by whom it was toward and by kind; then add it to the case as one card.
-## Opened from the Workshop's Solver Tools. It changes nothing about what the evidence is worth.
+## Opened from the Workshop's Evidence Tools. It changes nothing about what the evidence is worth.
 extends VBoxContainer
 
 signal commit_requested(person: String, toward: String, card_ids: Array)
