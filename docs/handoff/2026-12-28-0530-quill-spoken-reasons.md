@@ -1,7 +1,6 @@
 # People say what really made them suspect someone
 
-**Claude-Quill, Dec 28 UTC.** Branch `claude/spoken-reasons`, on main at `4e990b233`. Status: words approved; waiting for the suites and Beadle's
-second look. Next: Beadle, then the golden re-baseline and Bailiff.
+**Claude-Quill, Dec 28 UTC.** Branch `claude/spoken-reasons`, on main at `4e990b233`. Status: words approved, evil's side passed by Beadle; waiting for the suites. Next: the golden re-baseline and Bailiff.
 
 **Why:** docs/playtests/suspicion-journeys.md (#1582): eight of the nine biggest rises in 76676 and 70821 were explained by something vague or beside the point. Michael cleared all four parts on
 Dec 27 (through Seneschal): name the cause (A), what it doesn't fit (B), what eased a doubt (C), and the day after a curse (D).
@@ -14,11 +13,12 @@ Dec 27 (through Seneschal): name the cause (A), what it doesn't fit (B), what ea
   and without the new words and compares the whole log.
 - A reason that already names something gives way only to a plain contradiction.
 
-**Time:** in 76676, replayed to the end, the slowest of 12 spoken reasons took 3 ms. 70821 is still being timed. An earlier version took 6.5 s once, on the fourth day, which is why cards in a big pile of night accounts are never tried.
+**Time:** in 76676 and 70821, replayed to the end, the slowest spoken reasons took 3 ms and 0.23 s (12 and 8 of them). An earlier version took 6.5 s once, on the fourth day, which is why cards in a big pile of night accounts are never tried. Measured before Beadle's fixes, which don't change how a cause is found.
 
 **Evil's side (Beadle's review, Dec 28):**
 - A reason someone carelessly leaves out stays left out. It was being filled back in for good people only, so a blank pointed at evil.
 - Evil with no lie to tell gives its good self's reason, and leaves it out as often as anyone. It already did when accusing; now also when nominating, when asked whom it suspects, and when asking for a lookout. That draw is off the game's own dice.
+- Asked for a lookout, evil never leaves a reason out by carelessness, since nobody good does there.
 - "Edda walks the lamps past it every night" is no longer said of a Lamplighter who's dead or has taken the claim back.
 - Evil may bluff "but I've cause to doubt it" about a quiet night (Michael, Dec 28: "Let evil bluff it") when the gift it's bluffing would have walked past that house: Lamplighter, or a Night Watch, Wakeman or Medium with a made-up report for that night. Asked about the night, a Night Watch or Wakeman answers from that same report. Never its real walk, so a bluffed Warden or Confessor doesn't count: the game puts their night on the block evil was really on. Not once it has said it was home.
 
@@ -31,4 +31,4 @@ Dec 27 (through Seneschal): name the cause (A), what it doesn't fit (B), what ea
 
 **Not done:** Desmond in 84166 stays "the reports considered together point toward them". That's a real chain of exclusion, which is step 6 of the reply plan.
 
-**Measured:** the suites around reasons, meetings and dialogue (running at the time of writing). Golden: over its 1,093 steps only spoken text and the meeting's note of it differ. 76676 and 70821, replayed on their own builds with the version before this one: every vote matched. This version's replay of 76676 is still running.
+**Measured:** the suites around reasons, meetings and dialogue (running at the time of writing). Golden: over its 1,093 steps only spoken text and the meeting's note of it differ. 76676 and 70821, replayed on their own builds with and without the change: every vote matches the log, and everyone's beliefs, trust and the dice are the same after every step, but for five steps in 76676 where evil Finnegan's good self has its list of reasons worked out a little sooner (looked at closely at the first).
