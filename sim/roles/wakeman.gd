@@ -1,5 +1,5 @@
 ## Wakeman role definition and simulation hooks (experimental; the Night Watch rework, Michael, Dec 24. The wording
-## is approved, Michael, Dec 24, but for the line marked as a draft; the name is a placeholder: docs/design/experimental_roles_wording.md).
+## is approved, Michael, Dec 24; the name is a placeholder: docs/design/experimental_roles_wording.md).
 ##
 ## Shape: NIGHT_SPOT. Each night it walks to a block and learns of one person, seen out there or not seen out there
 ## (`data.out`). People at home don't count as there. With nobody out it's always "not seen", and it's never told that

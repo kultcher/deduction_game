@@ -39,6 +39,7 @@ needed; **[deferred]** = held for bigger design work.
   14. Evil clears a good soul to gain credibility
   15. The Coroner lies about whom it chose
   16. A bluffing Archivist calls a teammate the Revenant
+  17. A Chronicler's three hide the Demon
 - [Numbers](#numbers)
   1. Storyteller control over trace types
   2. Window sightings rise as the town grows watchful
@@ -266,6 +267,11 @@ needed; **[deferred]** = held for bigger design work.
 - **A bluffing Archivist calls a teammate the Revenant** (Michael, Dec 27). It names the Demon, or a Minion who isn't the Revenant, as the Revenant, "to make
   town afraid to execute them". People already hold back from hanging anyone a reading names as the Revenant. That fear gives way at four or fewer alive, when a totem
   has been burned that day, or when they take the person for the Demon. The role is in [docs/roles/archivist.md](docs/roles/archivist.md). `[open]`
+
+- **A Chronicler's three hide the Demon** (Michael, Dec 28). Depending on how many are alive, a bluffing or broken Chronicler names the Demon beside a Burden
+  holder and either a real Minion or the town's top suspect. None of a Chronicler's three can have been the Demon, so it "could plausibly protect the demon".
+  **It needs testing, because it may backfire:** if the Chronicler is caught, its three point at the Demon. The role is in
+  [docs/roles/chronicler.md](docs/roles/chronicler.md). Owners **Beadle** (the bluff) and **Quill** (the broken gift). `[open]`
 
 ## Numbers
 

@@ -72,8 +72,8 @@ func _run() -> void:
 	_check(pages.search("tRaC").any(func(entry): return entry.id == TRACE) and pages.search("tRaC").front().id == TRACE, "Title prefixes rank first, regardless of case")
 	_check(pages.search("nightwatch").any(func(entry): return entry.id == "role:nightwatch"), "Registered aliases are searchable")
 	_check(pages.search("usual haun").any(func(entry): return entry.id == TRACE), "Prose is searchable by word prefix")
-	_check(Pages.new().page(TRACE).prose.is_empty(), "Draft prose stays hidden in release mode")
-	_check(pages.page(TRACE).prose.begins_with("DRAFT"), "The Trace draft is available for review")
+	_check(Pages.shown("DRAFT\nWords.", false) == "" and Pages.shown("DRAFT\nWords.", true) == "DRAFT\nWords." and Pages.shown("Words.", false) == "Words.", "Draft prose stays hidden in release mode, and shows for review")
+	_check(Pages.new().page(TRACE).prose.begins_with("# Searching places"), "Trace's own words are in a release (approved by Michael, Dec 28)")
 	var usual: String = pages.page(TextTerms.MISTAKEN_ID).description
 	TextTerms.set_honest_causes([])
 	_check(pages.page(TextTerms.MISTAKEN_ID).description == terms.lookup(TextTerms.MISTAKEN_ID).tooltip

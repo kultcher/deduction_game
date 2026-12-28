@@ -184,10 +184,11 @@ func read_prose(id: String, include_all: bool = false) -> String:
 	var path := "%s/%s.txt" % [PAGE_ROOT, id.replace(":", "/")]
 	if not FileAccess.file_exists(path):
 		return ""
-	var prose := FileAccess.get_file_as_string(path).replace("\r\n", "\n").strip_edges()
-	if prose.get_slice("\n", 0) == "DRAFT":
-		return prose if _include_drafts or include_all else ""
-	return prose
+	return shown(FileAccess.get_file_as_string(path).replace("\r\n", "\n").strip_edges(), _include_drafts or include_all)
+
+## An article's words as this build shows them: one marked DRAFT on its first line stays out of a release.
+static func shown(prose: String, drafts: bool) -> String:
+	return "" if prose.get_slice("\n", 0) == "DRAFT" and not drafts else prose
 
 func link_matches(prose: String) -> Array[RegExMatch]:
 	return _links.search_all(prose)

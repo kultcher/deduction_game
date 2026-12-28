@@ -1215,9 +1215,14 @@ static func burden_claim_factors(view: Dictionary, cards: Array) -> Array:
 		for c in held + cards:
 			if burden_code(c) == code and str(c.get("source", "")) == ids[who]:
 				first = mini(first, _first_told_tick(c))
+		# Giving up an Unrequited love always counts as unprompted (Michael, Dec 28): evil never gives one up (Burdens.spell_breaks), so it's no
+		# excuse, whatever came before it. An earlier telling of the same love is then no bluff either.
+		var given_up: bool = (held + cards).any(func(c): return bool(c.get("data", {}).get("spell_broken", false)) and burden_code(c) == code and str(c.get("source", "")) == ids[who])
 		var reactive: bool = false
 		var by_reading: bool = false
 		for r in held + cards:
+			if given_up:
+				break
 			if _reading_known_tick(r) <= first and explains_against(view, card, r, who):
 				reactive = true
 				if names_evil(view, r, who):

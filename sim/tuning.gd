@@ -1615,6 +1615,9 @@ class Burden:
 	const BLUFF_REACTIVE = 0.5
 	const BLUFF_SILENCE_PER_DAY = 0.1
 	const BLUFF_RUMORMONGER_DAMP = 0.5
+	## Evil whom a teammate's made-up rumour has given a Burden is this many times as likely to claim it ("Approve twice as likely", Michael, Dec 28;
+	## docs/roles/rumormonger.md, Part 3).
+	const BLUFF_RUMOURED_BOOST = 2.0
 	## Unrequited may still be bluffed even after someone else has claimed it, damped by this.
 	const BLUFF_UNREQUITED_CONTESTED_DAMP = 0.4
 	## Evil's unprompted claim at the meeting ("bolder with silence", Michael Q16): the public

@@ -501,7 +501,7 @@ As at a Clocktower table, a Storyteller shapes the case within the rules: it dea
 | Martyr | Once per case, when a hanging is decided, may declare and offer to hang in the condemned's place. If the condemned is good and the gift is whole, the Martyr hangs instead and both are proven good to everyone. Otherwise the condemned hangs, and the Martyr says they were evil or its gift failed. Never for either of its top two suspects once it thinks them at least as likely evil as not (Michael, Dec 10). Never for someone it voted to hang or nominated, so a Martyr that would die for the nominee votes no, and it doesn't speak against anyone it would die for (Michael, Dec 10). Once its gift is used it speaks and votes like anyone else. Evil may bluff it (`sim/martyr_declare.gd`). |
 | Medium | Each night after the first Demon kill, visits an unvisited Demon victim's hearth (or revisits the most recent victim) and learns one thing they knew but never said in public (see Mediums below). |
 | Monitor | Each night (not the first), learns the role of one person who walked abroad on their home block, or that no one walked by their house. Never receives window night sightings. "No one walked by" is a movement fact for the solver (nobody else's route crossed that block); a sighted role is not yet. |
-| Night Watch | Each night watches a block; learns who moved through it. Is out on that block. |
+| Night Watch | Each night watches a block; learns who moved through it. Is out on that block. **To be replaced by the Wakeman, which takes its name** (Michael, Dec 28; decided, not yet built). |
 | Psychologist | Each night (not the first), learns either two statements they heard directly that day, at least one of them a lie or misreading, or that none of the eligible statements they heard that day were false. Gets a nudge to seek conversations. |
 | Registrar | Starts knowing three roles on the script (at most one minion, never the Demon), at least one of them in play. Each night from night 1, checks one person and learns whether they hold one of those roles. A Marked soul may give a false yes when a minion is on the slate, at the lean's Marked rate (65% neutral, 80% evil, 50% good). It checks known claimants of listed roles before mere suspects, including private claims (#1499). A listed Scion still returns yes after becoming the Demon; this check recognizes the original role (#1589). |
 | Rumormonger | Starts knowing that one of two people carries a particular secret (two, not one: secret-holders are good, so one name would clear them). In a true reading the Storyteller chooses the other name after the ordinary random draw of its side: leaning evil favours an evil that could use that Burden as cover or a good person not being framed; leaning good reverses the priority. Evil publicly named in such a reading of that Burden is no longer discouraged from claiming it (#1570). |
@@ -509,7 +509,7 @@ As at a Clocktower table, a Storyteller shapes the case within the rules: it dea
 | Sexton | Once per case, from night 1, may toll the church bell at the start of night and walk through every block. For that night and the next day the bell suppresses minion abilities: including poison, a Changeling's disguise, a Maniac's hunt, and the Revenant's and Scion's abilities. The toll is not public: the Sexton keeps it quiet while the bell holds (refusing, never lying, when asked where they were) unless pressed hard, and is open about it from the morning after it wears off. Evil plays the bell only once a Sexton has told the town of it (no Scion fallback; a Revenant isn't worth hanging). A poisoned Sexton walks and tolls for nothing. |
 | Surveyor | Starts knowing whether all the residents of one random block (not their own, with at least two residents) share the same alignment. A Marked resident can register as evil, at the Storyteller's rate (80% leaning evil, 50% leaning good). |
 | Veteran | The first attack fails; they learn the block the attacker came from, its home (Michael, Dec 8). A second attack kills. |
-| Wakeman (experimental, placeholder name) | The Night Watch rework (Michael, Dec 24): each night walks to a block, and learns one person it saw out or one it did not see out there. It tells nothing about everyone else; a negative is not proof they stayed home. Is out on that block. A broken gift may still report an ordinary true answer (#1421). A sound negative favours a suspected innocent frame only where the observation helps clear them (their own street or the murder block); otherwise it normally names a resident of the watched block, of either side (#1490). |
+| Wakeman (experimental; to become the Night Watch, Michael, Dec 28) | The Night Watch rework (Michael, Dec 24): each night walks to a block, and learns one person it saw out or one it did not see out there. It tells nothing about everyone else; a negative is not proof they stayed home. Is out on that block. A broken gift may still report an ordinary true answer (#1421). A sound negative favours a suspected innocent frame only where the observation helps clear them (their own street or the murder block); otherwise it normally names a resident of the watched block, of either side (#1490). |
 | Warden | Each night from the first kill night (not night 0, when there is no kill to stop) guards one other person's door against the demon. Stands at the door, so can be seen, framed and hunted. After a quiet night they may believe they made a save (see below). |
 
 Players may ask a gift-holder who has told them their gift to use it a particular way
@@ -756,7 +756,7 @@ scouting tool). Then one action:
   timeline, not pressable and not usable in the Workshop.
 - **Town Hall records** (Morning or Afternoon, 3 times a case): the ledgers name two gifts,
   exactly one of which is in play ("either the Seer or the Augur is in town, not both").
-  A concrete card the Workshop can use.
+  A concrete card the Workshop can use. One the player presents in a case should be read beside everyone's claims (Michael, Dec 28; decided, not yet shipped).
 - **Wait.**
 
 **Approaches:** at the start of some phases an NPC asks to talk (news, a frame or probe,
@@ -942,8 +942,8 @@ The meeting's `present` is the same act in public. There, and on a nomination, e
   another. Clear Workshop takes everything off the open tab,
   and Undo restores only what that removal took, preserving cards, links, and filings
   made since (#1295). If a cleared case is restored after starting another in its tab, it
-  returns in a separate tab (#1383). Add Profile Info and Solver Tools (Circumstantial
-  Evidence, Trace Solver, Whereabouts Solver) sit beside the title, the view buttons along the
+  returns in a separate tab (#1383). Add Profile Info and Evidence Tools (Circumstantial
+  Evidence, Trace Solver, Whereabouts) sit beside the title, the view buttons along the
   bottom, and each premise files its own case (Michael, Dec 22).
 - **Filed cases** wait in a fold-up tray under the grid and pin to the board where
   dropped.
@@ -2269,8 +2269,9 @@ meta-progression and evidence chains.
 - ~~Keep the 7-person town until the core loop reliably works.~~ Settled (Michael, Nov 16;
   refined Dec 16): the core loop works. The 7-NPC town is the introductory experience (the
   guided tutorial and early cases); the 10-NPC town is the core experience.
-- Does the Lamplighter's every-block route make the gift too easy to confirm, now that
-  nobody else passes through a block?
+- ~~Does the Lamplighter's every-block route make the gift too easy to confirm, now that
+  nobody else passes through a block?~~ Settled (Michael, Dec 28): no. Being seen out only shows that
+  they walk, and evil bluffing it gets the same cover.
 
 ---
 
