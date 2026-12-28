@@ -122,11 +122,11 @@ static func clause(w, n, t_id: String, cause: Dictionary, told: Callable) -> Str
 		return first + ", " + own
 	if not beside.is_empty() and not told.call(beside) and str(beside.source) == n.id:
 		return first + ", " + UNTOLD
-	if beside.is_empty() or not told.call(beside):
-		# What they said is nothing against them by itself, only what it doesn't fit. Refusing to say is, and so is blaming a Changeling.
-		return first if str(card.kind) in ["refusal", "own_face"] else ""
-	var second: String = _against(w, n, card, beside, t_id)
-	return first + (", " + second if second != "" else "")
+	var second: String = _against(w, n, card, beside, t_id) if not beside.is_empty() and told.call(beside) else ""
+	if second != "":
+		return first + ", " + second
+	# What they said is nothing against them by itself, only what it doesn't fit. Refusing to say is, and so is blaming a Changeling.
+	return first if str(card.kind) in ["refusal", "own_face"] else ""
 
 
 ## What they said themselves.
@@ -139,6 +139,8 @@ static func _statement(w, card: Dictionary, when: String) -> String:
 		"own_face":
 			return "they said the Changeling wore their face %s" % when
 		"sighting":
+			if str(card.subject) == str(card.source):
+				return ""   # owning to being out themselves, not something they saw (Codex on #1591)
 			return "they said they saw %s out on %s %s" % [w.by_id[str(card.subject)].name, C.block_name(str(card.block)), when] if w.by_id.has(str(card.subject)) else ""
 		"report":
 			if str(card.role) == "monitor":
@@ -199,7 +201,7 @@ static func _against(w, n, card: Dictionary, beside: Dictionary, t_id: String) -
 	# One who walks every night passed it, whichever night they were seen. Not once they're dead, or have taken it back (Beadle's review, Dec 28).
 	if x.alive and w.standing_claims().any(func(pc): return str(pc.get("who", "")) == x.id and str(pc.get("role", "")) == "lamplighter"):
 		return "but %s walks the lamps past it every night" % x.name
-	return "but %s saw %s out that night" % [who, x.name] if int(beside.night) == int(card.night) else ""
+	return "but %s saw %s out that night" % [who, x.name] if int(beside.night) == int(card.night) and str(beside.source) != x.id else ""
 
 
 static func _witness(w, n, card: Dictionary) -> String:

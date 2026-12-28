@@ -54,6 +54,10 @@ func _words() -> void:
 	var changed: String = "they said they were home on the first night, and later owned they'd been out"
 	check(said.call(told_home, owned) == changed and said.call(owned, told_home) == changed, "home, and later owned they'd been out")
 	check(said.call(home.merged({"reported_at": {"day": 3, "phase": "morning"}}), owned) == "", "not when the walk was owned to first")
+	check(said.call(owned, _card("alibi", "jory", {"subject": "nisha", "subjects": ["nisha"]})) == "", "owning to being out isn't seeing themselves out")
+	check(said.call(nobody, _card("sighting", "edda", {"admitted": true, "block": "docks"})) == "", "nor is it for somebody else who passed the house, and what was said isn't left hanging")
+	var blamed := _card("own_face", "nisha")
+	check(said.call(blamed) == "they said the Changeling wore their face on the first night" and said.call(blamed, owned.merged({"source": "edda", "subject": "edda", "subjects": ["edda"]}, true)) == said.call(blamed), "blaming a Changeling stands by itself, whatever is beside it")
 	# Anyone may say it, of anyone: whose side either is on doesn't come into it.
 	var pairs := 0
 	var same := 0
