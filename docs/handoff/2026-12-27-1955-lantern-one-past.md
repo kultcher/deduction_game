@@ -15,6 +15,9 @@
   right.
 - **How likely a rise is before the readings speak:** one chance for each Minion kind on the script, as a Seer's reading already had it.
   Where the readings leave nothing else, it isn't marked down, as an Archivist's already wasn't.
+- **A past that people's parts rule out counts for nothing either way.** Two suites on the PR's own CI caught the rebuild marking a town
+  down once a reading settled that the hanged soul was, say, the Poisoner (`test_revenant_non_curse`, `test_marked_role_weight`; both
+  unedited). Fixing that also took away the only change in play golden had shown.
 - **`test_coroner_judge` had landed on a different town** (#1559 changed the deals), and its comparison didn't hold there. The Seer had
   been seen out on night 1. Passing on a dead Coroner's list makes them a Medium, who walks at night, so the outing looks innocent
   whether or not the list is trusted. The check now compares with the same Medium passing on a list that says nothing of the Poisoner.

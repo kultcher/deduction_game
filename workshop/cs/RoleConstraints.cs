@@ -941,7 +941,8 @@ internal static class RoleConstraintsKernel
     /// <summary>The role check for one town, over every past it could have had: today's Demon was the Demon all along, or was the Scion and
     /// rose after one of those hanged. All the readings are held to the same past (playtest 84166's board; Codex's findings on #1571).
     /// Rising after a given soul starts out less likely, by one chance for each Minion kind on the script, since today's Demon must have
-    /// been dealt the Scion. Where the readings leave no other past, nothing is marked down for it.</summary>
+    /// been dealt the Scion. A past the readings of people's parts rule out counts for nothing either way, so where they leave only one,
+    /// nothing is marked down for it.</summary>
     private static double FitsViewSingle(WorldEntry world, int[] headerInts, int[] publicRolesInts, int[] forcedLampIndices, int[] cardInts,
         int baseCardCount, int[] relayMediumSourceIndices)
     {
@@ -964,12 +965,17 @@ internal static class RoleConstraintsKernel
             return always;
         }
         double sum = 0.0, best = 0.0;
-        int pasts = System.Numerics.BitOperations.PopCount((uint)followed);
+        int pasts = 0;
         for (int left = followed; left != 0; left &= left - 1)
         {
             double w = FitsOnePast(world, headerInts, publicRolesInts, forcedLampIndices, cardInts, baseCardCount, relayMediumSourceIndices,
                 System.Numerics.BitOperations.TrailingZeroCount(left), true);
-            sum += w;
+            if (w == 0.0)
+            {
+                continue;   // no such past: what's known of people's parts rules it out, so it takes nothing from the others
+            }
+            pasts++;        // possible, though what a Seer heard may count against it (SeerSaysNot)
+            sum += Math.Max(w, 0.0);
             best = Math.Max(best, w);
         }
         if (always <= 0.0)
@@ -980,6 +986,8 @@ internal static class RoleConstraintsKernel
         int kinds = headerInts[15] > 0 ? headerInts[15] : Math.Max(1, System.Numerics.BitOperations.PopCount((uint)world.Evil) - 1);
         return (always * kinds + sum) / (kinds + pasts);
     }
+
+    private const double SeerSaysNot = -1.0;
 
     /// Whether any reading here says something of who was the Demon, or a Minion, when it was made.
     private static bool ReadsThePast(int[] cardInts, int baseCardCount)
@@ -1003,7 +1011,7 @@ internal static class RoleConstraintsKernel
     }
 
     /// One past: `first` was the Demon until they were hanged, and today's Demon the Scion until then (-1: today's Demon all along).
-    /// `several`: the town could have had more than one.
+    /// `several`: the town could have had more than one. 0 where it can't be; SeerSaysNot where only a Seer's readings are against it.
     private static double FitsOnePast(
         WorldEntry world,
         int[] headerInts,
@@ -2014,7 +2022,7 @@ internal static class RoleConstraintsKernel
             seerWeight = SeerRhWeight(rhPool, demon, world.Marked, readingsSpan, then.Slice(0, seerReadingCount));
             if (seerWeight <= 0.0)
             {
-                return 0.0;
+                return first >= 0 && Matching(assignMasks.Slice(0, assignCount), assignCount - 1, 0) ? SeerSaysNot : 0.0;
             }
         }
 
