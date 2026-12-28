@@ -26,6 +26,8 @@ It splits high from low. It doesn't rank the middle.
 - **Only public things count as heard:** what was said to the town, deaths and hangings, and the player's own public cases. A card someone told Michael alone counts as new.
 - **It reads the cards the way the town does,** using only the claims of the people the case names. With everyone's claims pooled, as the badge does, Isobel comes out at 65%.
 
+- **It leaves public role claims out of the reading, except as cards,** because that's how people update their own beliefs (Michael, Dec 7: public claims count when a case is judged, not in people's own thinking). This matters most for Town Hall records. Read the badge's way, Isobel comes out at 67%, because the Town Hall record, which nobody had put to the town, looks like big news. The town got nothing from it.
+
 ## All 30 cases, freshest first
 | Case | Badge | Freshness | Really moved | From |
 |---|---|---:|---:|---:|
@@ -118,6 +120,7 @@ There, anything not on someone's mind counts half until something brings it back
 I only worked out the numbers for that. How a town built that way would react hasn't been tested.
 
 ## How far to trust this
+- **Checked against the build (#1587):** Quill's code, run on these 30 cases with public claims left out as above, gives the same figure to within 1 point on 29. The other is 32927's "Howell is good", which has no pull and shows nothing. With public claims read the badge's way, seven cases differ by more than 2 points besides Howell's, and the link to the real move drops from 0.64 to 0.54.
 - **Corrected the same day:** the first version left the lie call out of the five cases that have one. Merritt's row, the bands and the links to the real move are updated here.
 - Thirty cases, one player, ten-person towns. I chose this definition after comparing several on the same 30 cases, so it will look a little better here than on new ones.
 - A simpler count, where every card weighs the same, tracks just as well (0.65), but it gets Isobel wrong, at 59%.

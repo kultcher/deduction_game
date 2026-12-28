@@ -17,3 +17,5 @@
 **Proposed for the backlog:** nothing.
 
 **Corrected before merge:** the first version left the lie call out of the five cases that have one (Quill's questions turned it up). Re-run with the call counted, only 32927's Merritt changed, from 15 to 23%.
+
+**Checked against Quill's build (#1587):** its code matches these figures to within 1 point on 29 of the 30 cases, once its listener reads public role claims the way people's own thinking does (Dec 7), not the way the badge does. As built at `f0363d129`, it differs by more than 2 points on eight, most of all on Town Hall cases (54667 Isobel: 33% old news, not 82%).
