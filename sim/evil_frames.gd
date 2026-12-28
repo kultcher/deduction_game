@@ -15,9 +15,7 @@ const C = preload("res://sim/content.gd")
 const Gifts = preload("res://sim/gifts.gd")
 const Tuning = preload("res://sim/tuning.gd")
 
-## The Demon frame gets the full push at five alive (Michael, Dec 11), where a made-up Seer already
-## frames every night (roles/seer.gd).
-const FULL_PUSH_ALIVE: int = 5
+const FULL_PUSH_ALIVE: int = Tuning.Evil.FULL_PUSH_ALIVE
 
 ## Each lie kind and the frame it goes to. "either" goes to the frame evil is pushing (push_target:
 ## the Minion frame until the full push, then the Demon frame); "neither" names no frame (the

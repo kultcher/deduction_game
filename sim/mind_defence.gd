@@ -37,6 +37,18 @@ static func _reading_known_to_defender(d, src_id: String, rd: Dictionary, disclo
 		return true
 	return receipts.values().any(func(r): return not r.get("content", {}).get("anonymous", false))
 
+## Whether `d` could know of this sighting its accuser holds: that night's, at that place, told just now, told to `d` in private, or put to it by the
+## player. Any other the accuser has kept to itself isn't `d`'s to answer: having told one doesn't tell them all (Michael, Dec 27; found on #1570,
+## where Jory answered a night Edda had said nothing of).
+static func _sighting_known_to_defender(d, it: Dictionary, disclosed_facts: Array) -> bool:
+	var eid: String = str(it["eid"])
+	for f in disclosed_facts:
+		if str(f.get("kind", "")) == "sighting" and int(f.get("phase", C.NIGHT)) == C.NIGHT and d.id in f.get("subject", []) \
+				and "sighting:%s:%s:%d:%s" % [str(f.get("source", "")), d.id, int(f.get("day", -1)), str(f.get("block", ""))] == eid:
+			return true
+	var d_mind = d.shadow if d.is_evil() and d.shadow != null else d
+	return d.dialogue_memory.get("sightings_shown", {}).has(eid) or it.get("cards", []).any(func(id): return d_mind.ledger.has("heard:" + str(id)))
+
 ## The answer to a case resting on a daytime sighting (2d): {line, facts}, or {} when the heaviest
 ## item against them (of those the player's case cites, when it's a filed case) isn't one. The
 ## place and time are their own whereabouts that phase; the others named are everyone else there
@@ -301,8 +313,7 @@ static func _disclosed_items_against(w, d, accuser, disclosed_facts: Array) -> A
 	if accuser != null:
 		for it in _nomination().case_against(w, accuser, d.id, 6):
 			if it.get("own_sighting", false):
-				var sight_spoken: bool = bool(it.get("own_sighting_disclosed", false)) or disclosed_facts.any(func(f): return f.get("kind", "") == "sighting" and f.get("source", "") == accuser.id and d.id in f.get("subject", []))
-				if sight_spoken:
+				if bool(it.get("own_sighting_disclosed", false)) or _sighting_known_to_defender(d, it, disclosed_facts):
 					out.append(it)
 					seen_eids[it["eid"]] = true
 			elif it["eid"].begins_with("info:"):

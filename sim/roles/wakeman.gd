@@ -1,5 +1,5 @@
-## Wakeman role definition and simulation hooks (experimental; the Night Watch rework, Michael, Dec 24. The name and
-## every line here are placeholders until Michael approves wording: docs/design/experimental_roles_wording.md).
+## Wakeman role definition and simulation hooks (experimental; the Night Watch rework, Michael, Dec 24. The wording
+## is approved, Michael, Dec 24, but for the line marked as a draft; the name is a placeholder: docs/design/experimental_roles_wording.md).
 ##
 ## Shape: NIGHT_SPOT. Each night it walks to a block and learns of one person, seen out there or not seen out there
 ## (`data.out`). People at home don't count as there. With nobody out it's always "not seen", and it's never told that
@@ -316,7 +316,8 @@ func night_duty_alibi(w, n, nd: int, was_out: bool, block: String, mind, block_n
 	}
 
 
-## Pressed on a night it has accounted for: DRAFT wording (Herald and Michael).
+## Pressed on a night it has accounted for: never heard as written, since every
+## voice answers with its own Night Watch line (approved; Michael, Dec 24).
 func pressed_night_line(_w, _n, fact: Dictionary, _night: int, when: String, alternate: bool, block_name_fn: Callable) -> String:
 	return ("I was on my round to %s %s; my account stands." if alternate else "My round took me to %s %s. That's where I was.") % [block_name_fn.call(fact.get("block", "")), when]
 
