@@ -118,6 +118,8 @@ func _run() -> void:
 	check(await _to_meeting(), "a third meeting (setup)")
 	scene.use_worker_thread = true
 	scene._run_with_overlay(_slow, false, -1.0, "", true)
+	while scene._worker_thread == null:   # once what the click changed is drawn
+		await process_frame
 	scene.finish_streaming()
 	check(_running == 0 and scene._worker_thread == null and not scene.g.meeting_streaming() and not scene._cmd_busy, "finishing a meeting waits for the speaker being worked out")
 	await _frames(5)
