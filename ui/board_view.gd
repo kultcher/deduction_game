@@ -311,7 +311,8 @@ func _lod() -> int:
 	return 0 if zoom < 0.55 else (1 if zoom < 1.3 else 2)
 
 func _draw() -> void:
-	WorkerGuard.settle()
+	if WorkerGuard.stands_in(self):
+		return
 	_items = []
 	_row_hits = []
 	_extra_hits = []

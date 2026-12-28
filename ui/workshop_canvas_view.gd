@@ -208,7 +208,8 @@ func _screen(rect: Rect2) -> Rect2:
 	return Rect2(rect.position * zoom + pan, rect.size * zoom)
 
 func _draw() -> void:
-	WorkerGuard.settle()   # looking cards up fills the solver's caches, which the command uses too (Argon on #1583)
+	if WorkerGuard.stands_in(self):
+		return   # looking cards up fills the solver's caches, which the command uses too (Argon on #1583)
 	strings.board()
 	if model == null:
 		strings.render()

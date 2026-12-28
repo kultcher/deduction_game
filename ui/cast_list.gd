@@ -50,7 +50,8 @@ func refresh() -> void:
 	queue_redraw()
 
 func _draw() -> void:
-	WorkerGuard.settle()
+	if WorkerGuard.stands_in(self):
+		return
 	_rows = []
 	if g == null:
 		return

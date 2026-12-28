@@ -25,7 +25,8 @@ func show_person(game, person) -> void:
 func _draw() -> void:
 	if n == null:
 		return
-	preload("res://ui/worker_guard.gd").settle()
+	if preload("res://ui/worker_guard.gd").stands_in(self):
+		return
 	var sl: Array = PlaceIconsRef.slots(g, n)
 	var ink: Color = UITheme.color("ink_soft")
 	PlaceIconsRef.draw_slots(self, _font, Vector2.ZERO, side, gap, sl, ink, not n.alive)

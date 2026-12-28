@@ -424,7 +424,8 @@ func _seat_pos(i: int, n: int, step: float) -> Vector2:
 # ---------------------------------------------------------------- drawing
 
 func _draw() -> void:
-	WorkerGuard.settle()
+	if WorkerGuard.stands_in(self):
+		return
 	_hits = []
 	_heads = {}
 	if g == null:

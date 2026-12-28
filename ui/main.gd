@@ -552,6 +552,7 @@ func _join_worker() -> void:
 	if _worker_thread != null and _worker_thread.is_started():
 		_worker_thread.wait_to_finish()
 	_worker_thread = null
+	preload("res://ui/worker_guard.gd").done()
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_CLOSE_REQUEST and DisplayServer.get_name() != "headless":
@@ -885,13 +886,14 @@ func _run_with_overlay(work: Callable, show_overlay: bool, ratio: float = -1.0, 
 			_place_deliberating()
 			shown = true
 		var box: Array = [null]
+		preload("res://ui/worker_guard.gd").starts(get_viewport())
 		var worker := Thread.new()
 		_worker_thread = worker
 		var err: int = worker.start(func():
 			box[0] = work.call()
 			return true)
 		if err != OK:
-			_worker_thread = null
+			_join_worker()
 			box[0] = work.call()
 		else:
 			var left_tree: bool = false

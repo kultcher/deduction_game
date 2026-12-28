@@ -26,8 +26,13 @@ wait, and nothing errored. It played no Workshop cases.
   caches, which the command uses as well. A string landing on it holds still meanwhile.
 - **The case tray and a profile's row of places** settle before they draw.
 - **"Connections"** waits for a command, as the grade does.
-- When a drawing does have to wait, that one frame shows the town after the command, before the rest of the screen catches up. Argon
-  and I both think that's fine.
 
-`test_worker_reads` now has 15 checks; four of the six new ones fail without these. The screen suites pass again. The same two games in a
-real window, with the Workshop opened before each command, never made a drawing wait.
+**No freeze on a forced drawing (asked for by Seneschal, after Argon's point that a resize could hold the screen for 20 to 45 seconds
+on a heavy dawn).** This replaces the settling described above. `WorkerGuard` keeps a picture of the screen from just before the
+command starts. A view that has to be drawn meanwhile shows its part of that picture (`stands_in`), reads nothing, and is drawn
+properly once the command is done. In a real window, resizing during a 3-second command took about 0.2 seconds, and the spinner kept
+turning. The picture costs about 10 milliseconds a command here, on software rendering.
+
+`test_worker_reads` now has 16 checks and is on the fast list (Codex). Each view is given a stand-in for the game that counts what's
+asked of it, and none asks anything during a command. All 96 screen suites pass. The same two games in a real window, with the Workshop
+opened before each command, had no errors.

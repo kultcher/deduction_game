@@ -1,10 +1,17 @@
 ## While a command runs on the worker thread, nothing on screen reads the game (Argon, Dec 27; ui/worker_guard.gd): what runs every
-## frame waits, and a picture that must be drawn waits for the command first. The commands here only sleep.
+## frame waits, and a view that must be drawn stands in for itself till the command is done. The commands here only sleep.
 ##   godot --headless --path . --script res://tools/test_worker_reads.gd
 extends SceneTree
 const Editor = preload("res://ui/live_case_workshop.gd")
 const Frozen = preload("res://tools/fixtures/frozen_town.gd")
 const WorkerGuard = preload("res://ui/worker_guard.gd")
+
+## Stands in for the game: counts what's asked of it.
+class Spy extends RefCounted:
+	var asked := 0
+	func _get(_property: StringName) -> Variant:
+		asked += 1
+		return null
 
 var checks := 0
 var fails := 0
@@ -54,7 +61,7 @@ func _run() -> void:
 	await process_frame
 	await process_frame
 	check(drawn[0] > 0, "it draws as it moves")
-	_command(700)
+	_command(400)
 	await _started()
 	drawn[0] = 0
 	for i in 12:
@@ -64,8 +71,12 @@ func _run() -> void:
 	scene.map.queue_redraw()
 	await process_frame
 	await process_frame
-	check(drawn[0] > 0 and not WorkerGuard.running(), "drawn anyway, it waits for the command to finish")
+	check(drawn[0] > 0 and WorkerGuard.running(), "drawn anyway, it doesn't hold the command up")
+	drawn[0] = 0
 	await _done()
+	await process_frame
+	await process_frame
+	check(drawn[0] > 0, "and it's drawn again when that's done")
 
 	# Every picture that reads the game, or looks cards up in the solver, drawn while a command runs (Argon on #1583).
 	var tray = preload("res://ui/deduction_tray.gd").new()
@@ -78,22 +89,26 @@ func _run() -> void:
 	board.g = scene.g
 	board.state = scene.case_state
 	var canvas = preload("res://ui/workshop_canvas_view.gd").new()
-	for v in [["the case tray", tray], ["a profile's row of places", strip], ["the townsfolk list", town], ["the case board", board], ["the Workshop", canvas]]:
+	for v in [["the case tray", tray, "g"], ["a profile's row of places", strip, "n"], ["the townsfolk list", town, "g"], ["the case board", board, "g"], ["the Workshop", canvas, "model"]]:
 		v[1].size = Vector2(400, 300)
 		root.add_child(v[1])
 		await process_frame
 		await process_frame
-		_command(400)
+		_command(150)
 		await _started()
+		var real = v[1].get(v[2])
+		var spy := Spy.new()
+		v[1].set(v[2], spy)
 		v[1].queue_redraw()
 		await process_frame
 		await process_frame
-		check(not WorkerGuard.running(), "drawn meanwhile, %s waits for the command" % v[0])
+		check(WorkerGuard.running() and spy.asked == 0, "drawn meanwhile, %s reads nothing" % v[0])
+		v[1].set(v[2], real)
 		await _done()
 		if v[1] != canvas:
 			v[1].queue_free()
 	canvas.strings._landing = {"a>b": 0.0}
-	_command(300)
+	_command(120)
 	await _started()
 	canvas.strings._process(0.1)
 	check(canvas.strings._landing["a>b"] == 0.0, "a string landing in the Workshop holds still")
@@ -104,7 +119,7 @@ func _run() -> void:
 	var view = scene.meeting_view
 	view._target = {"nobody": 1.0}
 	view._offset = {"nobody": 0.0}
-	_command(300)
+	_command(120)
 	await _started()
 	view._process(0.1)
 	check(view._offset.nobody == 0.0, "a meeting's ring holds still")

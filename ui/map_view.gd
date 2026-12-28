@@ -526,7 +526,8 @@ func _draw_sign_on(canvas: Control, font, r: Rect2, text: String, fs: int, activ
 		UITheme.color("paper") if active else UITheme.color("ink"))
 
 func _draw() -> void:
-	WorkerGuard.settle()
+	if WorkerGuard.stands_in(self):
+		return
 	_hits = []
 	_label_obstacles.clear()
 	_name_labels.clear()
@@ -745,7 +746,8 @@ func _draw() -> void:
 func _draw_ui_overlay() -> void:
 	if _ui_overlay == null:
 		return
-	WorkerGuard.settle()
+	if WorkerGuard.stands_in(_ui_overlay):
+		return
 	var canvas: Control = _ui_overlay
 	var font = UITheme.plaque_font()   # the map's plaques and signs (Michael, Nov 29)
 	var standee_tint: Color = _lighting.standee_tint()
