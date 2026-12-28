@@ -940,6 +940,8 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
 - **2026-12-27 (the Archivist, the Chronicler and a risen Scion):** An Archivist who had truly found the Scion looked like a liar once the Scion was the Demon, as an
   honest Registrar did until Dec 25, and so did a Chronicler whose three had held it. → Where someone evil has been hanged since, today's Demon may be the Scion
   they read. An Archivist's reading passed on without its source is still read by today's Demon. `test_risen_scion`.
+- **2026-12-27 (a Registrar who checks a risen Scion; Michael, Dec 27; Codex on #1571):** A risen Scion is still the Scion on a Registrar's register, so asked about them after they
+  rose, a sound Registrar hears "yes". The judge took that for false, as if the Demon could be on no register. → It's true, asked before the rise or after. `test_registrar_scion`.
 - **2026-12-27 (one past for all the readings; Bailiff, from playtest 84166's board):** Once a Scion could have risen, each reading of the case's beginning was
   checked against its own past. Kiran the Archivist's needed Nisha to have been the first Demon, and Edda the Chronicler's needed Nisha to have been a Minion, yet a
   town where Agnes had risen passed both. → The role check weighs a town once for each

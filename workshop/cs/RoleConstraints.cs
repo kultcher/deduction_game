@@ -1347,7 +1347,7 @@ internal static class RoleConstraintsKernel
         bool anyListed = headerInts.Length > 22 && headerInts[22] != 1000;
         long listed = 0, evilClaims = 0, goodClaims = 0;
         bool hasRegistrar = false;
-        int regRisen = 0;   // the Demon, where it may be a Scion that rose since the register was read
+        int regRisen = 0;   // the Demon, where it is a Scion that rose
         Span<int> regRoles = stackalloc int[3];
         int regMinionBits = 0;
         int regNoMask = 0;
@@ -1789,8 +1789,8 @@ internal static class RoleConstraintsKernel
                 int r0 = cardInts[off + 20];
                 int r1 = cardInts[off + 21];
                 int r2 = cardInts[off + 22];
-                // Someone evil hanged since may have been the Demon it wasn't told of, and today's Demon the Scion on its register.
-                if (first >= 0 && (cardInts[off + 11] & (1 << first)) != 0)
+                // Today's Demon was dealt the Scion, and is still the Scion on its register after rising (sim/roles/registrar.gd; Codex on #1571).
+                if (first >= 0)
                 {
                     regRisen = 1 << demon;
                 }
