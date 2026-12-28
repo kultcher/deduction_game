@@ -192,7 +192,7 @@ static func _add_player_words(prepared: Dictionary, presentations: Dictionary, w
 		if withdrawn.has(key) or withdrawn.has(str(key)):
 			continue
 		if lie_words:
-			var accused: Array = _accused(presentations[key])
+			var accused: Array = accused_by(presentations[key])
 			for claim in lie_claims(view, presentations[key]):
 				if claim.liar in accused:
 					continue
@@ -254,13 +254,13 @@ const ACCUSING = ["evil", "demon", "suspicious", "lied", "notrole"]
 
 ## Whom a presentation accuses, in any case it holds. A lie call on one of their own readings adds no word: "X is evil, because I say X lied"
 ## is only the player's opinion of X. It would also make the one accused the likelier liar where a report is doubted against a home alibi
-## (Michael, Nov 10 and 30; test_workshop_vote_and_alibi). Held for Michael on #1551: he may want it counted.
-static func _accused(presented: Dictionary) -> Array:
+## (Michael, Nov 10 and 30; test_workshop_vote_and_alibi). Left out by his decision (Michael, Dec 27; #1551).
+static func accused_by(presented: Dictionary) -> Array:
 	var out: Array = []
 	for argument in presented.get("arguments", []):
 		var said: Dictionary = argument.get("conclusion", {})
 		if str(said.get("type", "")) in ACCUSING:
-			out.append(Assess._target(said))
+			out.append(str(said.get("target", Assess._target(said))))   # a Workshop case says `target`, a presented one `a`
 	return out
 
 ## Tests and tools: the lie calls with and without the player's word.

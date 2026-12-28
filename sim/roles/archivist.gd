@@ -4,6 +4,8 @@
 ## particular minion. Marked may register as a minion for this reading.
 extends "res://sim/role_def.gd"
 
+const Gifts = preload("res://sim/gifts.gd")
+
 
 func _init() -> void:
 	id = "archivist"
@@ -73,19 +75,38 @@ func generate_reading(w, n, _ctx: Dictionary, _mind) -> Dictionary:
 	return out
 
 
-func generate_bluff_reading(w, _n, _plan: Dictionary, s: String, _mate, _asked: Array) -> Dictionary:
+func generate_bluff_reading(w, n, _plan: Dictionary, s: String, _mate, _asked: Array) -> Dictionary:
 	if w.day != 0:
 		return {}
 	var C = content()
 	var other = w.pick(w.living_good().filter(func(x): return x.id != s))
 	var pair: Array = w.shuffled([s, other.id])
-	var mr: String = w.by_id[w.pick(w.minion_ids)].role
+	var mr: String = bluff_minion(w, n.id, w.by_id[w.pick(w.minion_ids)].role)
 	var why = "named %s, evil's scapegoat, as a possible %s" % [s, content().role_name(mr)]
 	var entry: Dictionary = {
 		"data": {"pair": pair, "role": mr},
 		"text": "I learned that one of %s is the %s" % [w._names(pair), C.role_name(mr)],
 	}
 	return {"entry": entry, "why": why}
+
+
+## The Minion a made-up reading names: about two times in three one on the script that isn't in play, and otherwise one that is (`dealt`, or another).
+## Never the Revenant, which the town is afraid to hang whoever is named as it, unless it's the only Minion in play and the draw is to name one that
+## is; `no_rv` rules it out altogether (Michael, Dec 27; docs/roles/archivist.md, Part 3). Drawn once for each teller.
+static func bluff_minion(w, teller: String, dealt: String, no_rv: bool = false) -> String:
+	var in_play: Array = w.minion_ids.map(func(id): return str(w.by_id[id].role))
+	var named: Array = in_play.filter(func(x): return x != "revenant")
+	var absent: Array = w.case_script.minions.filter(func(x): return x != "revenant" and x != "breathstealer" and not (x in in_play))
+	var r := RandomNumberGenerator.new()
+	r.seed = hash([w.seed_value, teller, "archivist_bluff_minion"])
+	var draw: float = r.randf()
+	if w.decision_draw_override.is_valid():
+		draw = w.decision_draw_override.call(w.day, w.phase, teller, "archivist_bluff_minion", "", "", draw, 0)
+	if not absent.is_empty() and (draw < Tuning.Roles.ARCHIVIST.bluff_absent_role_chance or in_play.is_empty() or (named.is_empty() and no_rv)):
+		return str(absent[r.randi_range(0, absent.size() - 1)])
+	if dealt in named or named.is_empty():
+		return dealt if dealt != "" else "poisoner"   # no Minion left (a risen Scion) and none else on the script
+	return str(named[r.randi_range(0, named.size() - 1)])
 
 
 func fake_medium_reading(w, _n, dd, s: String, _sg, _d, _goods: Array, other: Callable, e: Dictionary, _demon_implicated: bool) -> Dictionary:
@@ -97,18 +118,40 @@ func fake_medium_reading(w, _n, dd, s: String, _sg, _d, _goods: Array, other: Ca
 	# Never the Revenant while evil pushes its own Revenant as the Minion frame: named, the town fears its
 	# curse and won't hang it (Michael, Dec 18, Q1).
 	var no_rv: bool = load("res://sim/evil_frames.gd").revenant_frame(w) != ""
-	var mr: String = w.pick(w.case_script.minions.filter(func(x): return (x != "breathstealer" or w.living_with_role("breathstealer") != null) and not (no_rv and x == "revenant")))
+	var mr: String = bluff_minion(w, dd.id, "" if w.minion_ids.is_empty() else w.by_id[w.pick(w.minion_ids)].role, no_rv)   # as a bluffer's own (Michael, Dec 27)
 	e["data"] = {"pair": pair2, "role": mr}
 	e["text"] = "I learned that one of %s is the %s" % [w._names(pair2), C.role_name(mr)]
 	return {"entry": e, "why": "made up a reading from the late Archivist %s naming %s, evil's scapegoat, as a Minion" % [dd.id, s], "frames": true}
 
 
-## The same role on a pair with a bystander in one place (FabricationCheck: a better lie).
+## Minions a Gainsayer has told the town aren't here, so a made-up reading naming one can be caught (Lantern, Dec 27). `n` is the liar: its own word doesn't count.
+static func ruled_out(w, n) -> Array:
+	var Evil = load("res://sim/evil.gd")
+	var out: Array = []
+	for src in w.npcs:
+		if src == n:
+			continue
+		for e in src.info_log:
+			var said: String = str(e.get("data", {}).get("minion", ""))
+			if str(e.get("role", "")) == "gainsayer" and said != "" and not e.get("disowned", false) and not Gifts.withdrawn(e) \
+					and Evil.told_town(w, src.id, int(e.get("day", -1)), "gainsayer", bool(e.get("late", false))):
+				out.append(said)
+	return out
+
+
+## The same role on a pair with a bystander in one place (FabricationCheck: a better lie). If a Gainsayer has ruled that Minion out before the town,
+## the same two people with another Minion instead.
 func bluff_alternatives(w, n, _plan: Dictionary, _s: String, _mate, entry: Dictionary) -> Array:
 	var d: Dictionary = entry.get("data", {})
 	var pair: Array = d.get("pair", [])
 	var role: String = str(d.get("role", ""))
 	var out: Array = []
+	var gone: Array = ruled_out(w, n)
+	if role in gone:
+		for r in w.case_script.minions:
+			if r != role and r != "revenant" and r != "breathstealer" and not (r in gone):
+				out.append({"entry": {"data": {"pair": pair.duplicate(), "role": r}, "text": "I learned that one of %s is the %s" % [w._names(pair), content().role_name(r)]}, "why": "a Gainsayer had ruled out the %s" % content().role_name(role)})
+		return cap_alternatives(w, out)
 	for i in range(pair.size()):
 		for b in bluff_bystanders(w, n):
 			if b in pair:

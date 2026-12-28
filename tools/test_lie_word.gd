@@ -52,6 +52,7 @@ func _run() -> void:
 	check(not plain.has("if_believed"), "a case that calls nothing a lie has no second grade")
 	var believed: Dictionary = called.get("if_believed", {})
 	check(believed.get("tellers", []) == ["isolde"] and str(believed.get("category", "")) == "strong", "if the town believed Isobel lied, it would be strong (%s)" % str(believed.get("category", "")))
+	check(called.listener.challenges[0].no_word == false, "the line under the grade says the player's word counts for a little")
 	check(called.listener.challenges.map(func(c): return c.kind) == ["bare"] and called.listener.presses.is_empty(), "the call isn't its own proof: nothing in the case backs it, and the town doesn't press her for it")
 
 	# What the word says, world by world.
@@ -145,7 +146,7 @@ func _run() -> void:
 	var sure: Array = _words(both).filter(func(c): return float(both.listener.reading_reliability[c.id]) == 1.0)
 	check(_words(both).size() == 2 and sure.size() == 1 and sure[0].lies.map(func(r): return r.id) == [_id(h, 108)], "taking this case's call as settled leaves an earlier case's call on the same teller at its usual push")
 	check(Live.test_juror(h, _calling(h, 118, [106])).get("if_believed", {}).is_empty(), "a case about the person it calls a liar has no second grade: that would only repeat the question")
-	# Calling the accused a liar is no evidence against them: the word is left out (held for Michael on #1551). #118 made an accusation
+	# Calling the accused a liar is no evidence against them: the word is left out (Michael, Dec 27; #1551). #118 made an accusation
 	# of Edda, still calling Edda's own reading (#106) a lie.
 	check(_words(_plan(h, _calling(h, 118, [106]))).any(func(c): return c.liar == _teller(h, 106)), "a case defending someone still counts a lie call on them")
 	for type in ["evil", "demon", "suspicious"]:
@@ -153,5 +154,11 @@ func _run() -> void:
 		accusing.conclusion.type = type
 		var words: Array = _words(_plan(h, accusing))
 		check(words.map(func(c): return c.liar) == [_teller(h, 108)], "a case that says they're %s counts only its call on someone else" % type)
+	var own: Dictionary = _calling(h, 118, [106, 108])
+	own.conclusion.type = "evil"
+	var no_word: Dictionary = {}
+	for c in Live.listener_reading(h, own, "without_cards").challenges:
+		no_word[c.reading] = c.no_word
+	check(no_word.get(_id(h, 106)) == true and no_word.get(_id(h, 108)) == false, "and the lines under the grade say so")
 	print("%d checks, %d failed" % [checks, fails])
 	quit(1 if fails > 0 else 0)

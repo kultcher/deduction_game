@@ -322,6 +322,9 @@ class Roles:
 		# otherwise any Minion role on the script. The judge prices a Marked-explained pair from
 		# the same two numbers (RoleConstraints, the Archivist's Marked weight) (Michael, Dec 4).
 		"marked_real_role_chance": 0.75,
+		# A made-up reading names a Minion on the script that isn't in play this often, so the lie doesn't tell the town which Minion to look for
+		# (Michael, Dec 27; docs/roles/archivist.md, "Evil's side").
+		"bluff_absent_role_chance": 0.667,
 	}
 
 	const GRAVEDIGGER = {

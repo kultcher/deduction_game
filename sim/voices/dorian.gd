@@ -57,6 +57,7 @@ const LINES = {
 	"vote_yes_close": "Aye. I think. It was very close for me.",   # Michael, Dec 18
 	"call_on_share": "Right—since you ask, there's something I haven't actually said yet:",
 	"call_on_nothing": "I've said everything I'm willing to say. Which sounds bad. It's still true.",
+	"call_on_nothing_unclaimed": "There's nothing I'm willing to share. Which sounds bad. Sorry.",
 	"withheld_defer_friend": "There's more, but it involves someone I care about, so—let me be sure first. Sorry.",
 	"withheld_defer_burden": "It isn't mine alone to tell. That sounds dramatic. It's true, though.",
 	"withheld_defer_distrust": "I'll share it, {asker}, just—not because you asked. When I'm ready.",
@@ -237,6 +238,8 @@ const LINES = {
 	"present_reject_would_hang": "Sorry, that didn't really add anything. I'd vote to hang {target} anyway. That sounds awful, doesn't it?",   # Michael, Dec 22
 	"present_unmoved": "Sorry, even looking at those together, it still doesn't really shift me on {target}.",
 	"present_already": "Honestly, I'd already talked myself into that same worry about {target}.",
+	"present_nothing_new": "It makes sense, it does. I'd just already counted all of it. Sorry.",   # Michael, Dec 27
+	"present_nothing_new_no_hang": "It makes sense, it does. But I'd already counted all of it, and I still couldn't vote to hang {target}. Sorry.",   # Michael, Dec 27
 	"present_already_clear": "Honestly, I'd already talked myself out of that worry about {target}.",
 	"present_alt_accept": "I keep worrying {demon} could still be the Demon with {accomplice} evil too, yet honestly, laying this out really does change how I see {target}.",
 	"present_alt_partial": "Okay, that nudges me a little on {target}, though I'm still more afraid {demon} is the Demon and {accomplice} is evil too.",

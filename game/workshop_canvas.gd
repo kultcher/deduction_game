@@ -4,6 +4,7 @@ const GameBoard = preload("res://game/game_board.gd")
 const Bridge = preload("res://game/workshop_bridge.gd")
 const Tuning = preload("res://sim/tuning.gd")
 const Evidence = preload("res://workshop/live_evidence.gd")
+const SharedFacts = preload("res://workshop/shared_ledger_facts.gd")
 const Assess = preload("res://workshop/live_assessment.gd")
 
 static func view(g) -> Dictionary:
@@ -603,16 +604,26 @@ static func listener_reading(g, value: Dictionary, baseline: String = "without_c
 		outcomes.append({"reading": str(rid), "teller": teller, "kind": kind, "witnesses": witnesses})
 	# Whom this case calls a liar, not those an earlier one did (Codex on #1551).
 	var liars: Array = []
-	for claim in preload("res://workshop/shared_ledger_facts.gd").lie_claims(pj.plan_after.prepared.view, {"arguments": [{"workshop_case": value}]}):
+	var accused: Array = SharedFacts.accused_by({"arguments": [value] + value.get("arguments", []).map(func(a): return a.case)})
+	var worded: Array = []   # the readings the player's word counts against
+	for claim in SharedFacts.lie_claims(pj.plan_after.prepared.view, {"arguments": [{"workshop_case": value}]}):
 		if claim.liar not in liars:
 			liars.append(claim.liar)
+		if claim.liar not in accused:
+			worded.append(str(claim.card.id))
+		for o in outcomes:
+			if o.reading == str(claim.card.id):
+				o["liar"] = claim.liar   # the Medium, when it's the passing-on that's called a lie
+	for o in outcomes:
+		o["no_word"] = o.reading not in worded
 	return {"ready": true, "issues": [], "target": target, "before": before, "after": after,
 		"chance_before": chance_before, "chance": chance, "lr": lr, "presses": presses, "challenges": outcomes, "liars": liars,
 		"posterior_before": pj.get("posterior_before", {}), "posterior_after": pj.get("posterior_after", {}), "prior": pj.get("prior", {})}
 
 ## The words for one lie call's outcome (a `challenges` entry of listener_reading), approved
 ## by Michael (Herald, Nov 19). {name} is the teller of the challenged reading; a draw names
-## the witnesses whose grounds clash with it. `name_of` turns an id into a name.
+## the witnesses whose grounds clash with it. The two that say "your word counts for only a little" are Michael's of
+## Dec 27 (#1551), for when it does. `name_of` turns an id into a name.
 static func lie_call_line(c: Dictionary, name_of: Callable) -> String:
 	var name: String = str(name_of.call(str(c.get("teller", ""))))
 	match str(c.get("kind", "")):
@@ -626,12 +637,17 @@ static func lie_call_line(c: Dictionary, name_of: Callable) -> String:
 				return "It's %s's word against %s's: some may be swayed by your assessment." % [str(name_of.call(str(witnesses[0]))), name]
 			return "Their word against %s's: some may be swayed by your assessment." % name
 		"unestablished":
-			return "Nothing you've cited shows the reading is wrong; the town will still believe it."
+			# On the accused's own reading the player's word adds nothing, so there the older line is still the true one.
+			if c.get("no_word", false):
+				return "Nothing you've cited shows the reading is wrong; the town will still believe it."
+			return "Nothing you've cited shows the reading is wrong, so your word counts for only a little."
 		"self":
 			# Michael approved this line as written (Dec 21, via Bailiff on #1208).
 			return "%s's own words don't agree, but the town isn't sure it was a lie." % name
 		_:
-			return "The town won't take this challenge on your word: nothing on the case shows why the reading is wrong."
+			if c.get("no_word", false):
+				return "The town won't take this challenge on your word: nothing on the case shows why the reading is wrong."
+			return "Nothing in the case shows that %s lied, so your word counts for only a little." % str(name_of.call(str(c.get("liar", c.get("teller", "")))))
 
 ## The teller of the board card whose Workshop id is `id`, or "".
 static func _card_source(g, id: String) -> String:

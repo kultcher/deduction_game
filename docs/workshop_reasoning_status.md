@@ -572,7 +572,7 @@ Exceptions, because they compile into another mechanism:
   teller is evil. The reading itself still counts in full. Only a reading weighed by its teller is read beside the word; one weighed with
   its night (a Night Watch, Wakeman or Lamplighter) isn't, so there it works through the case alone. The word is never grounds for its own call, and the
   teller isn't told it. A case that accuses someone adds no word for its lie calls on that same person: "X is evil, because I say X lied" is only the
-  player's opinion of X (held for Michael on #1551). Beside the grade, `WorkshopCanvas.if_believed` gives the grade the case would have if the
+  player's opinion of X (Michael, Dec 27). Beside the grade, `WorkshopCanvas.if_believed` gives the grade the case would have if the
   town took its lie calls as settled, except in a case about the person it calls a liar.
   On the canvas, a reading and its challenge go into a case together: a reading strung to its challenge is
   filed challenged whichever of the two is linked on, and a challenge brings the reading printed on it. A
@@ -867,7 +867,7 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
 - **2026-12-27 (Lying means it isn't so; Michael, Dec 27; playtest 54667):** Calling a reading a lie said only that its teller was evil, and only
   where the case's other cards already clashed with it: marking Isobel's reading Lying in case #174 changed nothing. → It says the teller is evil and the
   reading false, on the player's word, for the Burden premise's small push (section 3), and the grade says beside itself what the case would be worth if the
-  town believed it. A lie called on the very person the case accuses adds nothing (held for Michael on #1551). This replaces his Dec 21 rule for lie calls
+  town believed it. A lie called on the very person the case accuses adds nothing (Michael, Dec 27). This replaces his Dec 21 rule for lie calls
   only in part: the reading still counts in full. `test_lie_word`.
 - **2026-12-27 (whom a Lamplighter counted, by role; Michael, Dec 27; playtest 54667):** The answer asked for faces, though a player explains a count by roles. → The model
   can take roles instead (`workshop/lamp_answer.gd`): the Demon, the script's walking Minions and gifts, and an Unrequited, each named by whoever has claimed it. Choosing more
@@ -927,6 +927,9 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
   with its own Maniac. On any script, someone waking silenced now settles that it's the Breathstealer. `test_maniac_judge`, `test_breathstealer_demon`.
 - **2026-12-26 (the Maniac beside the Hexer, experimental; Michael, Dec 24):** No script could pair them. → Each death may have been the Maniac's walk or the hex, and the
   day's evidence counts only for the nights no Maniac hunted. On every Maniac script, what people are told of who hunted is now read beside the walks. `test_maniac_judge`.
+- **2026-12-27 (the Archivist, the Chronicler and a risen Scion):** An Archivist who had truly found the Scion looked like a liar once the Scion was the Demon, as an
+  honest Registrar did until Dec 25, and so did a Chronicler whose three had held it. → Where someone evil has been hanged since, today's Demon may be the Scion
+  they read. An Archivist's reading passed on without its source is still read by today's Demon. `test_risen_scion`.
 - **2026-12-27 (what a Gainsayer or a Registrar rules out):** The same gap, between readings. A Gainsayer's "no Poisoner" and someone's reading that finds the
   Poisoner were never weighed together in people's own minds, nor "nobody is Ill-Omened" and a Rumormonger who places it, nor a Registrar's answer on someone
   and the gift that person claims. → They are, so one of the two looks likelier to be lying, and a Registrar who bears a claim out helps it. `test_gainsayer_judge`.

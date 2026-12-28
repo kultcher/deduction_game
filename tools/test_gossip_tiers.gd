@@ -6,6 +6,7 @@ extends SceneTree
 const Social = preload("res://sim/social.gd")
 const C = preload("res://sim/content.gd")
 const Game = preload("res://game/game.gd")
+const Seeds = preload("res://tools/fixture_seeds.gd")
 
 var checks = 0
 var fails = 0
@@ -38,5 +39,20 @@ func _init() -> void:
 	check(not logged.is_empty() and logged[0]["data"].get("tiers", []).size() == int(logged[0]["data"].get("count", -1))
 		and logged[0]["data"].get("tiers", []).all(func(t): return int(t) in [1, 2, 3]) and not logged[0]["data"].get("offered_tiers", []).is_empty(),
 		"the tavern logs a tier for each item it tells, and for the whole offer")
+	_claimed_already()
 	print("Gossip tiers: %d checks, %d failures" % [checks, fails])
 	quit(1 if fails > 0 else 0)
+
+## Playtest 69657: a hint of the kind of gift someone has claimed before the town isn't news; any other kind is.
+func _claimed_already() -> void:
+	var found: Dictionary = Seeds.search(2, func(g):
+		var c: Array = g.w.standing_claims().filter(func(x): return C.hint_package(g.w, str(x.role)) != "")
+		return {"claim": c[0]} if not c.is_empty() else {}, 10)
+	check(not found.is_empty(), "a town where someone has claimed a gift (setup only)")
+	if found.is_empty():
+		return
+	var who: String = str(found.claim.who)
+	for pkg in C.HINT_PACKAGES:
+		var same: bool = str(found.claim.role) in C.HINT_PACKAGES[pkg].roles
+		var hinted: bool = found.g.board.any(func(c): return c.get("kind", "") == "hint" and who in c.get("subject", []) and c.get("package", "") == pkg)
+		check(Social._player_heard_gossip_key(found.g, "hint:%s:%s" % [who, pkg]) == (same or hinted), "%s claimed %s: a hint of %s is %s" % [who, found.claim.role, pkg, "old news" if same or hinted else "news"])

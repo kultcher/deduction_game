@@ -57,6 +57,7 @@ const LINES = {
 	"vote_yes_close": "Aye, though it was so close for me.",   # Michael, Dec 18
 	"call_on_share": "Since you ask—there's something I haven't found the courage to say:",
 	"call_on_nothing": "I've said all I can bring myself to say. Please, let that be enough.",
+	"call_on_nothing_unclaimed": "There's nothing I can bring myself to share. Please, don't press me.",
 	"withheld_defer_friend": "There's more, but it touches someone dear to me, and I couldn't bear to be wrong. Let me be sure first.",
 	"withheld_defer_burden": "Please—it isn't mine alone to tell.",
 	"withheld_defer_distrust": "I will share it, {asker}, truly, but when I'm ready, not like this.",
@@ -237,6 +238,8 @@ const LINES = {
 	"present_reject_would_hang": "That isn't what persuades me. Heaven forgive me, I already mean to vote for hanging {target}.",   # Michael, Dec 22
 	"present_unmoved": "I've listened carefully, yet those reports still don't bring me to change my view of {target}.",
 	"present_already": "I'm afraid I had already come to that same heavy thought about {target}.",
+	"present_nothing_new": "I think you're right, but I'd already taken all of that to heart.",   # Michael, Dec 27
+	"present_nothing_new_no_hang": "I think you're right, but I'd already taken it to heart. Please, I still can't hang {target} for it.",   # Michael, Dec 27
 	"present_already_clear": "I'm glad to say I had already come to that same gentler thought about {target}.",
 	"present_alt_accept": "I still fear {demon} could be the Demon and {accomplice} caught up in evil too, yet even so, what you've shown changes how I see {target}.",
 	"present_alt_partial": "That moves me a little on {target}, forgive me, though I'm still more afraid {demon} is the Demon and {accomplice} is evil too.",

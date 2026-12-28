@@ -57,6 +57,7 @@ const LINES = {
 	"vote_yes_close": "Aye. Nearly didn't.",   # the closeness was the voter's own (Michael, Dec 21; playtest 73956)
 	"call_on_share": "Since you ask. There's this:",
 	"call_on_nothing": "Said all I'm saying.",
+	"call_on_nothing_unclaimed": "Nothing I'm willing to share.",
 	"withheld_defer_friend": "There's more. Touches a friend. I'll be sure first.",
 	"withheld_defer_burden": "Not mine alone to tell.",
 	"withheld_defer_distrust": "I'll say it when I choose, {asker}. Not at your asking.",
@@ -236,6 +237,8 @@ const LINES = {
 	"present_reject_would_hang": "Not sure that adds up. I'll still vote to hang {target}.",   # Michael, Dec 22
 	"present_unmoved": "Doesn't change my read on {target}.",
 	"present_already": "Already had {target} pegged there.",
+	"present_nothing_new": "Holds up. Nothing I hadn't weighed.",   # Michael, Dec 27
+	"present_nothing_new_no_hang": "Holds up. Weighed it already. Still not enough to hang {target}.",   # Michael, Dec 27
 	"present_alt_accept": "Could still see {demon} as the Demon and {accomplice} in on it. Even so, changes how I see {target}.",
 	"present_alt_partial": "Moves me a bit on {target}, mind, though my gut still says {demon} is the Demon and {accomplice} is evil too.",
 	"present_alt_reject": "Still most suspicious {demon} is the Demon, with {accomplice} likely evil too.",
