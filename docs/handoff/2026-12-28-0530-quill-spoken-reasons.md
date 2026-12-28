@@ -22,6 +22,8 @@ Dec 27 (through Seneschal): name the cause (A), what it doesn't fit (B), what ea
 - "Edda walks the lamps past it every night" is no longer said of a Lamplighter who's dead or has taken the claim back.
 - Evil may bluff "but I've cause to doubt it" about a quiet night (Michael, Dec 28: "Let evil bluff it") when the gift it's bluffing would have walked past that house: Lamplighter, or a Night Watch, Wakeman or Medium with a made-up report for that night. Asked about the night, a Night Watch or Wakeman answers from that same report. Never its real walk, so a bluffed Warden or Confessor doesn't count: the game puts their night on the block evil was really on. Nobody, good or evil, says they walked past on a night they've said they were home, hinted or outright (Codex on #1591).
 
+- "And later owned they'd been out" will be said of evil more often than of good people. Beadle asked everyone who'd been out in ten-person towns on Day 2, then showed them a case that proved
+  it: 14 of 24 evil had said they were home, and all 14 owned up; 3 of 20 good people had, and all 3 did. Both sides can say it. It repeats what the hearers have been told, so the clue is the lie, not the words.
 - **Left for later:** evil could borrow a reason that contradicts its own earlier made-up sighting of that person, or its word that they stayed in. In eight 10-person bot games evil gave 11 reasons
   of its good self's, and none was about someone it had made such a claim about. Beadle's rule if it ever comes up: skip it, and use the older reason before leaving a blank.
 - **Merging with Beadle's `claude/beadle-my-reasons`:** both change `Mind.answer_opinion`. Keep both parts; evil that holds back isn't given a borrowed reason.
