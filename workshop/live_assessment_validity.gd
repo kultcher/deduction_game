@@ -62,6 +62,9 @@ static func reading_valid(receipt: Dictionary, ids: Array, modifiers: Array) -> 
 		return _count_valid(data.get("count"), 4 if rdef.count_mode == "blocks" else (ids.size() - 1))
 	elif rdef != null and rdef.shape == "NIGHT_ROUTE":
 		return data.get("block") in C.BLOCKS and data.get("seen") is Array and (data.seen.is_empty() or _seen_valid(data.seen, ids)) and receipt.source not in data.seen
+	elif rdef != null and rdef.shape == "NIGHT_SPOT" and data.get("own_face", false):
+		# "I saw my own face" is the whole of that night's report: it names nobody (Michael, Dec 28).
+		return data.get("block") in C.BLOCKS and not data.has("who") and not data.has("out") and receipt.observed_at.phase == "night"
 	elif rdef != null and rdef.shape == "NIGHT_SPOT":
 		return data.get("block") in C.BLOCKS and data.get("who") in ids and data.who != receipt.source and data.get("out") is bool and receipt.observed_at.phase == "night"
 	elif rdef != null and rdef.shape == "PING":

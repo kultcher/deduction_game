@@ -14,6 +14,8 @@ const ScriptDef = preload("res://sim/script_def.gd")
 const Solver = preload("res://workshop/solver.gd")
 const CaseEval = preload("res://workshop/case_eval.gd")
 const LiveActivity = preload("res://workshop/live_activity.gd")
+const Assess = preload("res://workshop/live_assessment.gd")
+const WatchReports = preload("res://workshop/watch_reports.gd")
 const SourceDoubt = preload("res://workshop/source_doubt.gd")
 const ReadingChallenges = preload("res://workshop/reading_challenges.gd")
 const Tuning = preload("res://sim/tuning.gd")
@@ -104,6 +106,15 @@ func _town(f: Dictionary, changeling: bool) -> void:
 	var home: Dictionary = {"id": "home", "fact_id": "home", "kind": "alibi", "source": rest[0].id, "subject": x.id, "night": 1, "text": "home"}
 	check(not LiveActivity.routes(view, [was, home]).okay and LiveActivity.routes(view, [wasnt, home]).okay, "seen there can't sit with \"was home\", not seen there can")
 
+	# "I saw my own face" is the whole of a night's report: it's kept, with no word about anyone but its watcher, who was there.
+	var ids: Array = view.people.map(func(p): return p.id)
+	var receipt := func(data: Dictionary) -> Dictionary: return {"kind": "info", "source": f.wm, "observed_at": {"day": 1, "phase": "night"}, "content": {"role": "nightwatch", "data": data}}
+	var face: Dictionary = {"block": block, "own_face": true}
+	check(Assess.reading_valid(receipt.call(face), ids, []) and not Assess.reading_valid(receipt.call(face.merged({"who": x.id, "out": true})), ids, []) and not Assess.reading_valid(receipt.call({"block": block, "seen": [x.id]}), ids, []),
+		"\"my own face\" is a night's report by itself, not beside a name, and a list isn't one at all")
+	var met: Dictionary = report.call("met", "nightwatch", face)
+	met["duty_only"] = true
+	check(others.all(func(p): return same.call(fit.call(met, p), fit.call(duty, p))) and WatchReports.seen(met).is_empty() and WatchReports.only_about(met) == "", "and it says nothing of anyone else")
 	# The judge, on the view with nothing else told of that night.
 	var base: Array = view.cards.filter(func(c): return str(c.get("source", "")) != f.wm and int(c.get("night", -1)) != 1)
 	var claim: Dictionary = duty.duplicate(true)

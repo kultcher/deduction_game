@@ -98,6 +98,8 @@ static func prepare(snapshot: Dictionary) -> Dictionary:
 			"observed_at": e.observed_at, "reported_at": e.reported_at, "learned_at": e.learned_at,
 			"acquired_day": e.learned_at.day if e.learned_at != null else e.observed_at.day,
 			"provenance": e.provenance, "text": e.text})
+		if WatchReports.own_face(role, data):
+			cards[-1]["duty_only"] = true  # it says only that its watcher was there; the "own_face" card beside it says the rest
 	# A direct copy and a Medium relay share original health but have separate
 	# hearing routes. Keep health keys apart from receipt ids before route weighting.
 	var relayed_origins: Array = cards.filter(func(c): return c.has("relay_source")).map(func(c): return c.logical_origin)

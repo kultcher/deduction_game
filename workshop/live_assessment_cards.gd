@@ -465,6 +465,8 @@ static func medium_card(e: Dictionary, snapshot: Dictionary) -> Dictionary:
 			return context # Relay fidelity supplies no alignment likelihood for a legacy opinion.
 		card = {"kind": "report", "source": dead, "role": raw.role, "data": raw.data, "subject": "", "subjects": original.subjects,
 			"night": original.observed_at.day if original.observed_at.phase == "night" or raw.role in ["martyr", "sexton"] else -1, "observed_at": original.observed_at, "reported_at": original.observed_at}
+		if WatchReports.own_face(raw.role, raw.data):
+			card["duty_only"] = true
 	else:
 		card = activity_card(original, snapshot)
 		if card.is_empty():

@@ -9,7 +9,7 @@ const REPORT_FIELDS = {
 	"diviner": ["group", "yes", "block"],
 	"hearthwitch": ["nbrs", "count"], "rumormonger": ["pair", "secret"],
 	"gainsayer": ["minion", "secret", "person"],
-	"nightwatch": ["block", "who", "out"], "lamplighter": ["count"],
+	"nightwatch": ["block", "who", "out", "own_face"], "lamplighter": ["count"],
 	"seer": ["pair", "yes"], "archivist": ["pair", "role"], "clerk": ["pair", "role"],
 	"gravedigger": ["executed", "role"], "psychologist": ["subject", "trusts", "suspects", "mode", "day_heard", "statements"],
 	"veteran": ["attacked", "block"], "martyr": ["target", "evil"],

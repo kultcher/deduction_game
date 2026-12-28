@@ -623,6 +623,7 @@ A Night Watch learns of one person on one block each night: seen out there, or n
 
 - **"I saw X out"** counts against X as any sighting does. A stolen face, a walking gift or a Burden can explain it.
 - **"I didn't see X out"** speaks for X on that block, that night only. It's never told of a stolen face, so a Changeling doesn't soften it.
+- **"I saw my own face"** is a night's whole report, when that's what the watcher saw (Michael, Dec 28). It names nobody: it says the watcher was there, and the stolen face is weighed as anyone else's word of meeting their own face is.
 - **It says nothing of anyone else.** The Storyteller picks whom it speaks of, and people read that choice as saying nothing.
 - **A broken one is wrong three times in four.** So its chance of being wrong is that share of the chance its watcher was poisoned or Delusional that night (`SourceDoubt.unmixed_error`).
 - **An evil one can say either of anyone** (`LiveActivity._sighting_contests`). So can whoever passed it on, where nobody heard it from the watcher.

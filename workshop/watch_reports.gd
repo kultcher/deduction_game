@@ -24,3 +24,8 @@ static func seen_in(role: String, data: Dictionary) -> Array:
 ## read that choice as saying nothing (Michael, Dec 24: keep it simple).
 static func only_about(card: Dictionary) -> String:
 	return str(card.get("data", {}).get("who", "")) if str(card.get("role", "")) in ROLES and card.get("data") is Dictionary else ""
+
+
+## Whether all it says of that night is "I saw my own face" (Michael, Dec 28): it names nobody, and the face is a card of its own ("own_face").
+static func own_face(role: String, data: Dictionary) -> bool:
+	return role in ROLES and bool(data.get("own_face", false))
