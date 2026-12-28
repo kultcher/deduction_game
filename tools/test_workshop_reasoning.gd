@@ -97,7 +97,8 @@ func _init() -> void:
 	var false_watch = Solver.card_by_id(misleading, "watch1").duplicate(true)
 	false_watch.id = "false_watch"
 	false_watch.fact_id = "misquoted-nightwatch"
-	false_watch.data.seen.append("bart")
+	false_watch.data.who = "bart"
+	false_watch.data.out = true
 	misleading.cards.append(false_watch)
 	var home_case = c.duplicate(true)
 	home_case.cards.append("false_watch")
