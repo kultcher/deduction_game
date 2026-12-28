@@ -1,0 +1,40 @@
+# The town remembers every sighting told before it (Claude-Beadle)
+
+- **From:** Claude-Beadle, branch `claude/beadle-town-remembers`
+- **Base:** main `ba5594d9`
+- **Status:** open; moves golden, to be re-baselined in its slot
+- **Next actor:** Codex and Lantern (what listeners remember), then Bailiff for the slot
+
+## Why
+Playtest 54667. Bartholomew gave a sighting of Odette as their reason to nominate them. It went on the player's board, but nobody else kept it, so nobody weighed it afterwards. Only sightings told in testimony or
+at the podium's press were heard. Michael approved the fix on Dec 27.
+
+## What changed
+- **Everyone at the meeting now remembers a night sighting told there,** whichever way it came to be said: called on, as a reason to nominate, in a defence, for or against a nominee, as last words, or in a Martyr's declaration. They
+  weigh it as they do one told in testimony.
+- **The same telling heard twice at one meeting counts once.** Told again another day, it's heard again, as before.
+- Claims, readings and accounts of a night were already heard, and don't change.
+
+No new constants.
+
+## Small calls made on Michael's behalf
+- A sighting someone passes on for another witness isn't given to the town as if the witness had told it.
+
+## Measured
+Games with the same deal, with and without the fix, on the default script (played on main of Dec 27, before the last merge).
+
+| | Good wins without → with | Pairs where a vote or hanging differs | Winner changed |
+|---|---|---|---|
+| Ten people, nobody playing (30 pairs) | 12 → 11 | 10 | 1, to evil |
+| Seven people, a near-ideal stand-in player (40 pairs) | 26 → 26 | see below | 0 |
+| Ten people, a near-ideal stand-in player (34 pairs) | 28 → 28 | see below | 0 |
+
+With the stand-in player, 6 of the 74 pairs differ in a vote or hanging. These samples would miss a shift of several points in who wins. Michael has the sweeps on hold.
+- `test_town_hears_sightings` is new (10 checks, about two minutes, so it isn't on the fast list).
+- GOLDEN
+
+## Not measured
+Games with a person playing.
+
+## Proposed for the backlog
+A defence can answer a sighting its accuser hasn't told: once an accuser has told one sighting of someone, the defence counts all of that accuser's sightings of them as told (found on #1570; sent to Seneschal).

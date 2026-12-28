@@ -32,7 +32,7 @@ at the podium (card answers): 24 December 2026, against `c4da6c94`. Card picks s
 the Augur (section 2): 24 December 2026, against `936b23b7`. The Diviner (sections 3 and 4): 24 December 2026, against
 `92f47a5a` with #1401. Knowing the Changeling was dead (section 4): 24 December
 2026, against `1a3bdd82` with #1413. Which roles are possible (section 4): 26 December 2026, against `71eb17c4`. The Maniac's traces (section 3): 25 December 2026, against `a31a61ef`. A neighbour who noticed
-you stay in (section 2): 25 December 2026, against `6b3a5ca2`.
+you stay in (section 2): 25 December 2026, against `6b3a5ca2`. Sightings told before the town (section 2): 27 December 2026, against `ba5594d9`.
 
 ## Keeping this current
 
@@ -256,6 +256,9 @@ Recency is attention-only (`sim/recency.gd`):
 ### Memory that persists
 
 - Held cards persist.
+- **A night sighting told before the town is remembered by everyone there,** whichever way it came to be said: in testimony, called on, as a reason to
+  nominate, in a defence, for or against a nominee, as last words, or in a Martyr's declaration (`GameMeeting._town_told`; Michael, Dec 27; playtest
+  54667). The same telling heard twice at one meeting counts once (`Social._heard_today`).
 - Every mind holds the town's home and work cards from setup (common knowledge;
   `WorkshopBridge._town_profile`), so a reading or trace about a block or workplace pairs with
   who lives or works there without a case bringing the card. They are built from each person's
@@ -854,6 +857,9 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
 
 ## Change log
 
+- **2026-12-27 (sightings the town forgot; Michael, Dec 27; playtest 54667):** A night sighting told as a reason to nominate, when called on, in a defence, by a supporter or as last words went on the
+  player's board, but nobody else kept it. Only testimony and the podium's press were heard. → Everyone at the meeting keeps it, however it was told, and weighs it as they do any
+  sighting told before the town. `test_town_hears_sightings`.
 - **2026-12-27 (whom a Lamplighter counted, by role; Michael, Dec 27; playtest 54667):** The answer asked for faces, though a player explains a count by roles. → The model
   can take roles instead (`workshop/lamp_answer.gd`): the Demon, the script's walking Minions and gifts, and an Unrequited, each named by whoever has claimed it. Choosing more
   than were counted is allowed. The Workshop still shows faces until Herald's picker is approved. It's still a theory, scored for nothing and moving no beliefs. `test_lamp_answer`.
