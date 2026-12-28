@@ -1,7 +1,7 @@
 ## Who a Lamplighter counted, answered by role (Michael, Dec 27; playtest 54667, where Greta counted one other out and the Demon, the
 ## Poisoner and the Changeling all were). The player says which walkers fill the count, not which people.
 ##
-## A choice is {"key", "group": "evil" / "gift" / "burden", "role", "who"}. One with a `who` names that person as out, in the answer's
+## A choice is {"key", "group": "evil" / "gift" / "burden", "role", "who"} (`role` is CONFESSED for someone a Confessor called out). One with a `who` names that person as out, in the answer's
 ## `positive`, as picking their face did. One without only takes a place in the count: the judge doesn't follow which unnamed person
 ## holds which role. Like any answer, it's the player's theory: checked against the count, and it moves no one's beliefs. The answer keeps the chosen keys, in `out`. It's never scored.
 extends RefCounted
@@ -11,12 +11,16 @@ const Withdrawn = preload("res://workshop/withdrawn_claims.gd")
 const History = preload("res://workshop/live_history.gd")
 
 
+## The key of someone a Confessor called out that night: "confessed:fenwick", or "confessed" when the Confessor can't name them.
+const CONFESSED := "confessed"
+
+
 static func asks(card: Dictionary) -> bool:
 	return str(card.get("kind", "")) == "report" and str(card.get("role", "")) == "lamplighter" and card.get("data", {}).has("count") and not card.get("duty_only", false)
 
 
 ## Everyone who could have been the walkers it counted, in the order they're shown: the Demon and the script's walking Minions, its
-## walking gifts (once for each person who has claimed one, or once with nobody), and an Unrequited soul. Never the reader, a role that
+## walking gifts (once for each person who has claimed one, or once with nobody), whoever a Confessor called out, and an Unrequited soul. Never the reader, a role that
 ## had no work that night, or someone already dead.
 static func choices(view: Dictionary, card: Dictionary) -> Array:
 	var night: int = int(card.get("night", -1))
@@ -46,9 +50,27 @@ static func choices(view: Dictionary, card: Dictionary) -> Array:
 				if not tolls.is_empty() and not tolls.any(func(c): return int(c.data.night) == night):
 					continue
 				out.append(_choice("gift", role, who))
+	for who in _confessed(view, card, night):
+		out.append(_choice("gift", CONFESSED, who))
 	if "unrequited" in view.get("world_options", {}).get("modifiers", []):
 		for who in claims.get("unrequited", [""]):
 			out.append(_choice("burden", "unrequited", who))
+	return out
+
+
+## Whoever a Confessor says they heard that night: called from their bed, they were out, though they'd swear they were home (Michael, Dec 27).
+## "" is someone the Confessor heard but can't name: one more person out (Michael, Dec 27). Not on a claim since taken back.
+static func _confessed(view: Dictionary, card: Dictionary, night: int) -> Array:
+	var out: Array = []
+	for c in view.get("cards", []):
+		if c.get("kind", "") != "report" or str(c.get("role", "")) != "confessor" or int(c.get("night", -1)) != night or str(c.get("data", {}).get("loc", "")) == "":
+			continue
+		var who: String = "" if c.data.get("forgot", false) else str(c.data.get("target", ""))
+		if who in out or (who == "" and not c.data.get("forgot", false)) or c.get("quoted", false) or Withdrawn.taken_back(view, str(c.get("source", "")), "confessor", c):
+			continue
+		if who != "" and (who == str(card.get("source", "")) or not History.alive_at_night(view, who, night)):
+			continue
+		out.append(who)
 	return out
 
 
@@ -77,6 +99,8 @@ static func _choice(group: String, role: String, who: String = "") -> Dictionary
 static func text(view: Dictionary, key: String) -> String:
 	var role: String = key.get_slice(":", 0)
 	var who: String = key.get_slice(":", 1) if ":" in key else ""
+	if role == CONFESSED:
+		return "Called to confess" + (" (%s)" % Solver.person_name(view, who) if who != "" else "")   # the words are Michael's (Dec 27)
 	var named: String = "the Demon" if role == "demon" else "an Unrequited" if role == "unrequited" else "the " + C.role_name(role)
 	return named + (" (%s)" % Solver.person_name(view, who) if who != "" else "")
 

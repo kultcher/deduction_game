@@ -204,6 +204,10 @@ class Storyteller:
 	## Minion, whatever the lean: named, it's rarely voted on and its curse never fires (Michael,
 	## Dec 7).
 	const ARCHIVIST_REVENANT_WEIGHT = 0.25
+	## A broken Archivist's pair holds someone evil this often, when the Storyteller doesn't lean evil: the Demon, or a Minion with
+	## another role than the one named, so it's still wrong. Without it, working out that the reading was broken would prove both
+	## people good (Michael, Dec 27; docs/roles/archivist.md).
+	const ARCHIVIST_BROKEN_EVIL = 1.0 / 3.0
 	## A soul whose gift proves itself before the town (the Martyr) lands in a Clerk's, Archivist's
 	## or Chronicler's reading this much as often as it otherwise would, whatever the lean and
 	## whether the gift is whole or broken: one role shouldn't solve another. A Chronicler holds

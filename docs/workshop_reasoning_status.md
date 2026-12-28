@@ -867,6 +867,9 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
 
 ## Change log
 
+- **2026-12-27 (a Lamplighter's answer, someone called to confess; Michael, Dec 27):** The roles a player could choose left out anyone a Confessor had called from their bed, though
+  a Lamplighter counts them. → Whoever a Confessor says they heard that night is a choice, "Called to confess (Finnegan)", and names that person as out. One the Confessor
+  can't name is a plain "Called to confess": one more person out, and nobody named. `test_lamp_answer`.
 - **2026-12-27 (owning up to a night out; Michael, Dec 26 and 27; playtest 70821):** Someone who said "I was home", then claimed a gift that walks with a report for that very
   night, was held to the lie in full unless they'd admitted it when confronted. → Owning up that way softens it, though less than an admission does. It goes by what was said, so evil's
   bluff gets it too. In 70821 the first vote on Agnes, a Wakeman, falls from 6 to 3 of the 6 needed. `test_caught_lie_softening`.
