@@ -1,11 +1,11 @@
 # Chronicler
 
-**Status:** draft for Michael (Dec 28, 2026). Not checked by the leads yet. Written by Claude-Vicar.
+**Status:** Michael's comments are in (Dec 28, 2026). Not checked by the leads yet. Written by Claude-Vicar.
 
 - **Part 1 is how it should work:** Michael's rulings, dated. How people should *read* a Chronicler was never written up, so the sections marked
   *(proposed)* are mine, following the Archivist and the Rumormonger.
 - **Part 2 is how it works today,** read from the code at `971c4792` (Dec 28). I read the code; I didn't run any games.
-- **Part 3 is where the two differ,** with my questions.
+- **Part 3 is where the two differ.**
 
 The rules every role shares are in [general_rules.md](general_rules.md). The Burdens themselves are in [burdens.md](../design/burdens.md).
 
@@ -81,12 +81,20 @@ It doesn't, and the player can't ask it to.
   - evil bluffing a Burden takes a place, so its claim seems borne out;
   - the Demon takes a place if the town trusts them.
 
+**A working reading is chosen too** (Dec 28). Leaning evil, the Storyteller picks a Minion who could claim a Burden as well, beside the ordinary person the town suspects most. The
+true Burdened person has to be there anyway.
+
 What the Storyteller chooses, and why, is in [storyteller.md](../design/storyteller.md#chronicler).
 
 ## Evil's side
 
-- **A bluffer puts evil's frame among the three,** beside two others who are good.
-- **No evil bluff clears the Demon frame** (Dec 12). See question 1.
+- **A bluffer puts evil's Minion frame among the three,** beside two others who are good. It's never the Demon frame, because the reading would clear them of being the Demon, and no evil bluff does that
+  (Dec 12 and 28).
+- **The three fit the Burdens people already know about** (Dec 28). One of them is a good person who has claimed a Burden before the town, or the Ill-Omened, whom evil always knows. A dull liar can
+  still miss it.
+- **An idea to test, not cleared** (Michael, Dec 28): depending on how many are alive, a bluffing or poisoned Chronicler names **the Demon** beside a Burden holder and either a real Minion or the
+  town's top suspect. That "could plausibly protect the demon", since the reading says none of the three is the Demon. It may backfire: if the Chronicler is caught, its three point at the
+  Demon. A poisoned one already does something like it, when the town trusts the Demon.
 
 ---
 
@@ -147,10 +155,10 @@ about the Ill-Omened. If evil takes up this bluff later, it makes up night 2's r
 
 # Part 3. Where they differ
 
-**Questions for Michael:**
+*Michael answered all three of the draft's questions on Dec 28.*
 
-| | Question | Today | I'd suggest |
+| | Should | Does today | Who |
 |---|---|---|---|
-| 1 | None of a Chronicler's three can be the Demon. So when evil's bluffer names its Demon frame, it clears them of being the Demon, which goes against your Dec 12 rule. Should the bluff always use the Minion frame? | With five or fewer alive, it names the Demon frame. The check that's meant to stop such lies doesn't notice a Chronicler's. | Yes, always the Minion frame. The same goes for an evil Medium faking a dead Chronicler. |
-| 2 | Should the Storyteller choose a **working** Chronicler's three? The [design note](../design/storyteller.md#chronicler) says how it could lean, but only the poisoned reading was built. | All random, apart from the Martyr. | Yes. Leaning evil, it picks a Minion who could claim a Burden too, beside the ordinary person the town suspects most. The true Burdened person has to be there anyway. |
-| 3 | Should evil's bluff fit the Burden people already know about? The real holder must be one of the three, so a bluff that leaves out a believed claimant falls apart at once. | It ignores Burden claims. | Yes. It includes a good person who has claimed a Burden before the town, or the Ill-Omened, whom evil always knows. A dull liar can still miss it. |
+| 1 | Evil's bluff always uses the Minion frame. The same goes for an evil Medium faking a dead Chronicler. | With five or fewer alive, it names the Demon frame, which clears them of being the Demon. The check that's meant to stop such lies (`EvilFrames.clears_demon_frame`) doesn't notice a Chronicler's. | Beadle |
+| 2 | The Storyteller chooses a working Chronicler's three. | All random, apart from the Martyr. | Quill |
+| 3 | Evil's bluff includes a good person who has claimed a Burden, or the Ill-Omened. A dull liar can miss it. | It ignores Burden claims. | Beadle |
