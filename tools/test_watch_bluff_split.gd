@@ -4,7 +4,7 @@
 ##   - with no kill, or a Demon frame no sighting could hold on (proven innocent, or having denied the last
 ##     plant), always the home block; a block the player asked for comes first;
 ##   - the day's planter doesn't rewrite a home-block night to the murder block, so what the town hears
-##     stays split; nor one the player asked for, or made while a denial held. It still may in a scripted case.
+##     stays split; nor one the player asked for, or made while a denial held, or that covers the Demon. It still may in a scripted case.
 ## The deal is found by setup alone; the bluff is set by hand, on a deal where nobody holds or claims it.
 ##   godot --headless --path . --script res://tools/test_watch_bluff_split.gd
 extends SceneTree
@@ -18,6 +18,7 @@ const Tuning = preload("res://sim/tuning.gd")
 var checks := 0
 var fails := 0
 var roll := 0.0
+var cover := 1.0   # whether it covers its Demon at the murder: not unless a check asks
 
 
 func check(ok: bool, label: String) -> void:
@@ -60,7 +61,7 @@ func _run() -> void:
 	var nd: int = w.day - 1
 	plan["bluffs"][m.id] = "nightwatch"
 	w.decision_draw_override = func(_day, _phase, _who, topic, _target, _event, draw, _size):
-		return roll if topic == "watch_bluff_at_kill" else draw
+		return roll if topic == "watch_bluff_at_kill" else (cover if topic == "nightwatch_covers" else draw)
 	var frame: String = EvilFrames.bluff_target(w, "nightwatch", false, m.id)
 	# The report is made up at night, after the kill: the day is put back to that night for it.
 	var report := func(asked: Array) -> Dictionary:
@@ -72,10 +73,10 @@ func _run() -> void:
 		return gen["entry"]
 	roll = 0.0
 	var at_kill: Dictionary = report.call([])
-	check(at_kill.data.block == found.kill and at_kill.data.who == found.df and at_kill.data.out, "drawn so, it watched the murder block and saw the Demon frame there: %s" % at_kill.text)
+	check(at_kill.data == {"block": found.kill, "who": found.df, "out": true}, "drawn so, it watched the murder block and saw the Demon frame there: %s" % at_kill.text)
 	roll = 0.99
 	var home: Dictionary = report.call([])
-	check(home.data.block == w.by_id[frame].home_block and home.data.who == frame and home.data.out, "drawn otherwise, the frame's home block: %s" % home.text)
+	check(home.data == {"block": w.by_id[frame].home_block, "who": frame, "out": true}, "drawn otherwise, the frame's home block: %s" % home.text)
 	roll = 0.0
 	var asked_block: String = C.BLOCKS.keys().filter(func(b): return b != found.kill)[0]
 	check(report.call([asked_block]).data.block == asked_block, "a block the player asked for comes first")
@@ -114,15 +115,34 @@ func _run() -> void:
 		plan["fake_sightings"].erase("%s:%d" % [m.id, nd])
 		Evil.plan_daily_frame(w)
 		check((str(e.data.block) == found.kill) == bool(case_.at_kill), "the planter %s (%s)" % [case_.label, e.text])
-		check(str(C.role_def("nightwatch").night_duty_alibi(w, m, nd, false, m.home_block, load("res://sim/mind.gd"), C.block_name).fact.block) == str(e.data.block), "and where it says it kept watch matches the report")
+		var walk: Dictionary = C.role_def("nightwatch").night_duty_alibi(w, m, nd, false, m.home_block, load("res://sim/mind.gd"), func(b): return C.block_name(b))
+		check(str(walk.fact.block) == str(e.data.block), "and where it says it kept watch matches the report")
 	w.scripted = {}
-	# It says it kept watch where its own report says.
+	# At the murder, saying it didn't see its Demon: a cover it chose, which the planter leaves as it is. One that saw somebody else there, it still turns
+	# on the Demon frame. Injected: the Demon's pressure draw, and the second report.
+	roll = 0.0
+	cover = 0.0
+	for covers in [true, false]:
+		var e: Dictionary = Evil._stamp_fake(w, report.call([]), "nightwatch", false)
+		if not covers:
+			e["data"] = {"block": found.kill, "who": w.living_good().filter(func(x): return x.id != found.df)[0].id, "out": false}
+		e["day"] = nd
+		e["fake"] = true
+		m.info_log = was_log + [e]
+		plan["fake_sightings"].erase("%s:%d" % [m.id, nd])
+		Evil.plan_daily_frame(w)
+		if covers:
+			check(e.data == {"block": found.kill, "who": w.demon_id, "out": false}, "the planter leaves a report that covers the Demon (%s)" % e.text)
+		else:
+			check(e.data == {"block": found.kill, "who": found.df, "out": true}, "but rewrites another from the murder onto the frame (%s)" % e.text)
+	cover = 1.0
+	# Two evil Night Watches on one night: each says it kept watch where its own report says.
 	var own: Dictionary = Evil._stamp_fake(w, home.duplicate(true), "nightwatch", false)
 	own["day"] = nd
 	own["fake"] = true
 	m.info_log = was_log + [own]
 	var said: Dictionary = C.role_def("nightwatch").night_duty_alibi(w, m, nd, false, m.home_block, load("res://sim/mind.gd"), func(b): return C.block_name(b))
-	check(str(said.get("vantage", "")) == str(home.data.block) and str(said.fact.block) == str(home.data.block), "it says it watched where its own report does (%s)" % str(said.get("vantage", "")))
+	check(str(said.get("vantage", "")) == str(home.data.block) and str(said.fact.block) == str(home.data.block), "with another evil Night Watch about, it says it watched where its own report does (%s)" % str(said.get("vantage", "")))
 	# Fixed cohort: 400 nights' draws for one bluffer, against the half Michael set.
 	w.decision_draw_override = Callable()
 	plan["watch_split"] = {}

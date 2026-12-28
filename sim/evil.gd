@@ -603,7 +603,7 @@ static func plan_daily_frame(w) -> void:
 					cand = {"kind": "saw", "who": sg_id, "loc": "", "block": death_block, "day": nd, "phase": C.NIGHT, "how": "street", "detail": "street"}
 				elif str(watch.get("data", {}).get("block", "")) == death_block and sg_id in Gifts.seen_out(watch):
 					cand = {"kind": "saw", "who": sg_id, "loc": "", "block": death_block, "day": nd, "phase": C.NIGHT, "how": "street", "detail": "street"}
-				elif bool(plan.get("watch_split", {}).get(key, true)) and not watch.get("shared", false) and m.told_readings == 0 and not m.told_to.keys().any(func(k): return str(k).ends_with("|reading:%d:nightwatch" % nd)):
+				elif not _covers_demon(w, watch) and bool(plan.get("watch_split", {}).get(key, true)) and not watch.get("shared", false) and m.told_readings == 0 and not m.told_to.keys().any(func(k): return str(k).ends_with("|reading:%d:nightwatch" % nd)):
 					# Its untold watch report would be rewritten to match, but only if it's the
 					# one chosen, and not on a night it drew the frame's home block (Michael, Dec 22:
 					# what the town hears is split about evenly) (playtest 52102: scoring every candidate rewrote Lian's report
@@ -1198,11 +1198,6 @@ static func share_intel(w, a, b, how: String) -> void:
 			gave_b += 1
 	w.dlog.add("evil_share", a.id, b.id, {"how": how, "a_gave": gave_a, "b_gave": gave_b},
 		"Evil %s: %s and %s pool what they know (%d + %d items)." % [how, a.name, b.name, gave_a, gave_b])
-	for m in [a, b]:
-		_lamp().drop(w, m)
-
-static func _lamp():
-	return load("res://sim/lamp_bluff.gd")
 
 static func unshared_intel(a, b) -> int:
 	var c = 0
@@ -2533,7 +2528,6 @@ static func _make_fake_info_for_phase(w, day_only: bool) -> void:
 	for n in w.evil_team():
 		if not plan["bluffs"].has(n.id):
 			continue
-		_lamp().drop(w, n)  # before it makes up another count (Michael, Dec 22)
 		var bluff: String = plan["bluffs"][n.id]
 		# Each made-up reading aims at its gift's frame (two frames, section 3): a Seer "yes" or an
 		# Augur at the Demon frame, an Archivist at the Minion frame, the rest at the frame evil is
@@ -3409,6 +3403,10 @@ static func _own_fake_reading(n, nd: int, role: String) -> Dictionary:
 			return e
 	return {}
 
+## Whether a made-up watch report says it didn't see the Demon at the murder: a cover it chose, which the day's planter leaves as it is.
+static func _covers_demon(w, watch: Dictionary) -> bool:
+	return not bool(watch.get("data", {}).get("out", true)) and str(watch.get("data", {}).get("who", "")) == w.demon_id
+
 ## Its made-up Night Watch report of that night ({} if none).
 static func _own_fake_watch(n, nd: int) -> Dictionary:
 	return _own_fake_reading(n, nd, "nightwatch")
@@ -3676,7 +3674,6 @@ static func evil_hear_accusation(w, n, suspect, card: Dictionary, relevance: flo
 static func intel_from_share(w, m, speaker, item: Dictionary) -> void:
 	var about: String = item.get("about", "")
 	note_heard(w, m, speaker, item)
-	_lamp().drop(w, m)  # it may have just learned that a Night Watch is in play (Michael, Dec 22)
 	match item["kind"]:
 		"reading":
 			if info_implicates(w, item["entry"]):
@@ -3695,7 +3692,7 @@ static func intel_from_share(w, m, speaker, item: Dictionary) -> void:
 			if gifted and speaker.id != m.id and not speaker.is_evil():
 				var tw: float = Tuning.Social.EVIL_ROLE_CLAIM_THREAT if item["kind"] == "role_claim" else Tuning.Social.EVIL_ROLE_HINT_THREAT
 				add_intel(w, m, "threat", speaker.id, tw, ("says they are the %s" % C.role_name(r)) if item["kind"] == "role_claim" else "hinted at their gift",
-					{"sort": "gift", "package": str(item.get("package", ""))} if item["kind"] == "role_hint" else {"sort": "gift"})  # the family, for LampBluff.guess (Codex on #1308)
+					{"sort": "gift"})
 		"opinion", "case", "unease":
 			if about != "" and w.by_id[about].is_evil():
 				var threat_w: float = 0.5 if item["kind"] == "unease" else 1.0

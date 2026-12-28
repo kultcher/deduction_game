@@ -242,7 +242,7 @@ func _init() -> void:
 		var walkers: int = dl.roles.values().filter(func(x): return "night_walker" in ScriptDef.tags_of(x[0])).size() + 1
 		starter_ok = starter_ok and held.all(starter.has) and dl.bluffs.size() == 3 and dl.bluffs.all(func(r): return r in starter.town and not r in held) and walkers >= 2 and walkers <= 4 \
 			and ScriptDef.DRAW_RULES.all(func(rule): return held.filter(func(r): return r in rule.roles).size() >= rule.min)
-		no_walk += int(preload("res://sim/storyteller_deal.gd").bluff_slots_filled(dl.bluffs, ["night_walker", "ongoing_info"], held) < 2)
+		no_walk += int(preload("res://sim/storyteller_deal.gd").bluff_slots_filled(dl.bluffs, ["night_walker", "ongoing_info"]) < 2)
 	_check(starter_ok, "40 deals of it keep the deal's guarantees, and leave evil three bluffs on the script")
 	_check(no_walk <= 6, "evil nearly always has a walking bluff and an ongoing one (%d of 40 without)" % no_walk)
 	_check(dealt_ok, "cases dealt from dynamic scripts keep to the script and meet the deal's guarantees")

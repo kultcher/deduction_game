@@ -50,7 +50,7 @@ func _init() -> void:
 	quit(1 if fails else 0)
 
 ## Evil that changes a bluff before telling anyone its readings: they leave the end-of-case list of lies told, and
-## the log keeps them under their own name (Bailiff, Dec 23). test_lamp_bluff_drop has the Lamplighter's own case.
+## the log keeps them under their own name (Bailiff, Dec 23).
 func _dropped_bluff() -> void:
 	var f: Dictionary = Seeds.search_deal(func(g):
 		var w = g.w

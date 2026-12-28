@@ -8,7 +8,6 @@
 extends "res://sim/mind_meeting_base.gd"
 
 const TakeBack = preload("res://sim/take_back.gd")
-const LampBluff = preload("res://sim/lamp_bluff.gd")
 const CaughtOut = preload("res://sim/caught_out.gd")
 const PlayerWords = preload("res://sim/player_words.gd")
 const ValueTally = preload("res://sim/value_tally.gd")  # the sweep's source tracker (log-only)
@@ -196,8 +195,6 @@ static func _queue_reactions(w, st: Dictionary, s, facts: Array) -> void:
 	for l in w.living():
 		if l == s or l.silenced:
 			continue
-		if l.is_evil():
-			LampBluff.drop(w, l)  # it may have just heard that a Night Watch is in play (Michael, Dec 22)
 		var my_role: String = str(w.evil_plan.get("bluffs", {}).get(l.id, "")) if l.is_evil() else str(l.role)
 		if load("res://sim/safety_lie.gd").standing(l) in claimed:
 			my_role = str(l.claimed_role)  # its false gift's real holder may have spoken: it answers at the same meeting (good_lies.md, section 3)
@@ -932,7 +929,6 @@ static func choose_double_claim(w, l, rival, role: String) -> bool:
 static func _public_claim_decision(w, n, bump: float = 0.0) -> String:
 	if n.is_evil():
 		switch_taken_bluff(w, n)
-		LampBluff.drop(w, n)
 	var role: String = w.evil_plan["bluffs"][n.id] if n.is_evil() else n.role
 	# A scripted case (the tutorial) says who claims when.
 	var sc_claim = load("res://sim/scripted_case.gd").claims_today(w, n)

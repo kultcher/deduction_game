@@ -253,11 +253,18 @@ func withholds_night_sightings(n, nd: int, mind) -> String:
 func generate_bluff_reading(w, n, _plan: Dictionary, s: String, _mate, asked: Array) -> Dictionary:
 	var ev = load("res://sim/evil.gd")
 	var dark: bool = ev.knows_dark(w, w.day)
+	var at_kill: bool = asked.is_empty() and ev.watches_the_kill(w, n, w.day)
+	# Kept for every report, asked for or not drawn too: the day's planter leaves one from away from the murder alone (review of #1254). A
+	# scripted case keeps none, and is planted as before.
+	if w.scripted.is_empty():
+		if not w.evil_plan.has("watch_split"):
+			w.evil_plan["watch_split"] = {}
+		w.evil_plan["watch_split"]["%s:%d" % [n.id, w.day]] = at_kill
 	if not asked.is_empty():   # a block the player asked it to watch comes first (Michael, Dec 22)
 		if not dark and s != "" and s != n.id and w.by_id.has(s) and w.by_id[s].alive and w.by_id[s].home_block == asked[0] and w.day >= ev.first_walk_night(w):
 			return {"entry": _entry(w, asked[0], s, true), "why": "watched the block it was asked to, and claimed to have seen evil's scapegoat %s out there" % s}
 		return _harmless(w, n, asked[0])
-	if ev.watches_the_kill(w, n, w.day):
+	if at_kill:
 		var at: String = ev.strike_block(w, w.day)
 		var d = w.demon()
 		if d != null and d.alive and d != n and w.decision_roll(n, "nightwatch_covers", clampf(float(n.traits.get("insight", 0.5)) * ev.town_view(w, d), 0.0, 1.0), {"block": at}, d.id):

@@ -542,18 +542,14 @@ static func back_into_walking_gift(w, n, night: int) -> String:
 ## night `night`; in the pool's order.
 static func spare_walking_gifts(w, n, night: int) -> Array:
 	var M = load("res://sim/mind_meeting.gd")
-	# As for a claim taken back (TakeBack._fits; Bailiff on #1540): none for someone who has told of seeing from their own window,
-	# and not the Lamplighter once it knows of a Night Watch, or it would take back the bluff it had just dropped (LampBluff.drop).
+	# As for a claim taken back (TakeBack._fits; Bailiff on #1540): none for someone who has told of seeing from their own window.
 	if load("res://sim/evil.gd").has_shared_window_sighting(w, n):
 		return []
-	var Lamp = load("res://sim/lamp_bluff.gd")
 	var used: Array = w.evil_plan.get("bluffs", {}).values()
 	var out: Array = []
 	for r in w.bluffs:
 		var role: String = str(r)
 		if role in used or not C.ROLES.get(role, {}).get("night_walk", false):
-			continue
-		if role == Lamp.OLD and Lamp.learned_of(w, n, Lamp.RIVAL) != "":
 			continue
 		if not M.rival_claimants(w, n, role).is_empty():
 			continue
