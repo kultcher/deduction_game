@@ -942,6 +942,9 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
   they read. An Archivist's reading passed on without its source is still read by today's Demon. `test_risen_scion`.
 - **2026-12-27 (a Registrar who checks a risen Scion; Michael, Dec 27; Codex on #1571):** A risen Scion is still the Scion on a Registrar's register, so asked about them after they
   rose, a sound Registrar hears "yes". The judge took that for false, as if the Demon could be on no register. → It's true, asked before the rise or after. `test_registrar_scion`.
+- **2026-12-28 (a Registrar's "no" and the Town Hall; Michael, Dec 27):** The Town Hall says the Martyr is in play, everyone but one soul has claimed another gift, and a Registrar
+  was told that soul holds nothing on a register with the Martyr on it. The two were never weighed together. → A sound "no" keeps its subject from holding a gift the Town Hall
+  has in play. A poisoned, Delusional or evil Registrar's "no" rules nothing out, as before. `test_registrar_scion`, `test_every_past`.
 - **2026-12-27 (one past for all the readings; Bailiff, from playtest 84166's board):** Once a Scion could have risen, each reading of the case's beginning was
   checked against its own past. Kiran the Archivist's needed Nisha to have been the first Demon, and Edda the Chronicler's needed Nisha to have been a Minion, yet a
   town where Agnes had risen passed both. → The role check weighs a town once for each
