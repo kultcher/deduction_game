@@ -252,6 +252,7 @@ const LINES = {
 	"present_alt_marked": "Particularly if {marked} bears the Mark.",
 	"present_points_elsewhere": "The evidence supplied weighs against that view of {target} and directs scrutiny toward {rival}.",
 	"present_weighs_against": "The evidence supplied weighs against that conclusion regarding {target}.",
+	"present_still_would_hang": "My vote to hang {target} stands regardless.",   # Michael, Dec 27
 	"present_conflict_weighing": "The cited testimonies contradict one another; I am weighing where the falsehood lies.",
 	"present_conditional": "Your conclusion follows only if one grants assumptions you have yet to establish.",
 	"present_lost_thread": "I could not trace the entire chain of those accounts at once, though I do not dismiss it out of hand.",

@@ -19,6 +19,7 @@ extends Control
 signal finished
 signal logged(events: Array)
 
+const WorkerGuard = preload("res://ui/worker_guard.gd")
 const C = preload("res://sim/content.gd")
 const UITheme = preload("res://ui/theme.gd")
 const VNPortraits = preload("res://ui/vn_portraits.gd")
@@ -657,6 +658,9 @@ func _process(delta: float) -> void:
 		return
 	if _delay > 0.0:
 		_delay -= delta
+		if _delay <= 0.0 and WorkerGuard.running():
+			_delay = delta   # the next speaker's line reads the game: the frame after
+			return
 		if _delay <= 0.0 and current.is_empty() and not queue.is_empty():
 			_next()
 		return
@@ -668,7 +672,7 @@ func _process(delta: float) -> void:
 		return
 	if auto_advance:
 		_hold += delta
-		if _hold >= minf(HOLD_MAX, HOLD_BASE + HOLD_PER_CHAR * float(_reveal_total)):
+		if _hold >= minf(HOLD_MAX, HOLD_BASE + HOLD_PER_CHAR * float(_reveal_total)) and not WorkerGuard.running():
 			_next()
 
 

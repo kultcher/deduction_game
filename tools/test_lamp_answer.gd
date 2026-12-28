@@ -5,6 +5,7 @@ extends SceneTree
 const Frozen = preload("res://tools/fixtures/frozen_town.gd")
 const Live = preload("res://game/workshop_canvas.gd")
 const LampAnswer = preload("res://workshop/lamp_answer.gd")
+const Solver = preload("res://workshop/solver.gd")
 const BorrowedFace = preload("res://sim/borrowed_face.gd")
 const CanvasModel = preload("res://workshop/canvas_model.gd")
 
@@ -68,6 +69,26 @@ func _run() -> void:
 	var then: Dictionary = first.duplicate(true)
 	then.night = 2
 	check("unrequited:odette" in keys.call(tolled, first) and "unrequited:odette" not in keys.call(tolled, then), "an Unrequited is offered until the night they give up their love")
+	# Someone a Confessor called out that night (Michael, Dec 27). The town had no Confessor: the reading is made here.
+	var called: Dictionary = view.duplicate(true)
+	var heard: Dictionary = {"id": "h", "kind": "report", "role": "confessor", "source": "odette", "night": 1, "data": {"target": "fenwick", "good": true, "loc": "market"}, "observed_at": {"day": 1, "phase": "night"}}
+	called.cards.append(heard)
+	var with_call: Array = keys.call(called, first)
+	check(with_call.find("confessed:fenwick") == with_call.find("unrequited") - 1 and LampAnswer.choices(called, first).filter(func(c): return c.role == "confessed")[0].group == "gift", "someone called to confess that night is offered, last of the gifts (%s)" % str(with_call))
+	check(LampAnswer.text(called, "confessed:fenwick") == "Called to confess (%s)" % Solver.person_name(called, "fenwick"), "in Michael's words")
+	check(LampAnswer.toggled(called, first, {}, "confessed:fenwick").positive == ["fenwick"], "choosing them names them as out")
+	var next_night: Dictionary = first.duplicate(true)
+	next_night.night = 2
+	check("confessed:fenwick" not in keys.call(called, next_night), "not on another night")
+	heard.data.target = str(first.source)
+	check(not keys.call(called, first).any(func(k): return k.begins_with("confessed")), "nor the Lamplighter themself")
+	heard.data = {"forgot": true, "loc": "market"}
+	check(keys.call(called, first).filter(func(k): return k.begins_with("confessed")) == ["confessed"] and LampAnswer.text(called, "confessed") == "Called to confess", "someone the Confessor can't name is offered, unnamed")
+	var unnamed: Dictionary = LampAnswer.toggled(called, first, {}, "confessed")
+	check(unnamed.positive.is_empty() and LampAnswer.check(first, unnamed).picked == 1, "and is one person out, naming nobody")
+	heard.data = {"target": "fenwick", "good": true, "loc": "market"}
+	called.cards.append({"id": "w2", "kind": "claim_withdrawn", "source": "odette", "subject": "odette", "data": {"was": "confessor", "now": ""}, "observed_at": {"day": 5, "phase": "evening"}})
+	check("confessed:fenwick" not in keys.call(called, first), "nor on the word of a Confessor who has taken their claim back")
 	check(LampAnswer.check(first, {"out": ["warden:bart", "unrequited:bart"]}) == {"count": 1, "picked": 1, "unplaced": 0, "over": false}, "one person chosen for their gift and their Burden is one person out")
 
 	var model = CanvasModel.new(view)

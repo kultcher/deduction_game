@@ -253,6 +253,7 @@ const LINES = {
 	"present_points_elsewhere": "Wait, doesn't that pull suspicion off {target} and point way harder at {rival}?",
 	"present_points_elsewhere_clear": "Wait, doesn't that kind of work against clearing {target}, and point way harder at {rival}?",
 	"present_weighs_against": "Hold on, those cards actually cut against your take on {target}!",
+	"present_still_would_hang": "I'm still voting to hang {target}, though!",   # Michael, Dec 27
 	"present_conflict_weighing": "Wait, those reports totally clash, so now I'm trying to figure out who's wrong!",
 	"present_conditional": "Hang on, that only works if your extra guesses are right too!",
 	"present_lost_thread": "Oof, my brain lost the trail halfway through all that! Doesn't mean you're wrong, I just couldn't connect it all.",

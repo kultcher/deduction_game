@@ -238,7 +238,11 @@ func _favour(setup: bool, evil_ability: bool = false) -> String:
 	return lean if rng.randf() < share else ""
 
 
+## Which way the last choice went: EVIL, GOOD or "" (drawn evenly).
+var last_favour: String = ""
+
 func _count(kind: String, favour: String) -> void:
+	last_favour = favour
 	if not choices.has(kind):
 		choices[kind] = {"made": 0, "favoured_evil": 0, "favoured_good": 0, "even": 0}
 	choices[kind].made += 1

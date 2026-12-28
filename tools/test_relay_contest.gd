@@ -14,7 +14,6 @@ const Evil = preload("res://sim/evil.gd")
 const C = preload("res://sim/content.gd")
 const MindMeeting = preload("res://sim/mind_meeting.gd")
 const Mind = preload("res://sim/mind.gd")
-const EvilFrames = preload("res://sim/evil_frames.gd")
 const Social = preload("res://sim/social.gd")
 const RelayContest = preload("res://sim/relay_contest.gd")
 const FixtureSeeds = preload("res://tools/fixture_seeds.gd")
@@ -204,15 +203,10 @@ func _find_true_relay() -> Dictionary:
 				var nt: int = int(e.get("day", -1))
 				if nt > Evil.invention_night(dd, int(dd.death_day), str(e.get("role", ""))):
 					continue
-				# A gift whose made-up reading can be dated that night (some, like the Dowser's, pick
-				# their own date, and evil then has nothing to answer with): setup only.
-				var tgt: String = EvilFrames.bluff_target(w, str(dd.role), false, evil[0].id)
-				if tgt == "":
-					tgt = str(w.evil_plan.get("scapegoat", ""))
-				if tgt == "" or not w.by_id.has(tgt):
-					continue
-				var fake: Dictionary = Evil._fake_dead_reading(w, evil[0], dd, str(dd.role), tgt, nt, true)
-				if fake.is_empty() or int(fake.get("entry", {}).get("day", -1)) != nt:
+				# Evil has something to say instead, by its own rules (setup only; whether it then says it is the draw's). Not in a gift that picks
+				# its own date, like the Dowser's, nor while everyone it would accuse is one it's holding back from, nor clearing its Demon frame.
+				var alt: Dictionary = RelayContest._evil_version(w, evil[0], dd, str(dd.role), nt)
+				if alt.is_empty() or RelayContest.same_data(alt["entry"], e):
 					continue
 				return {"ok": true, "evil": evil[0].id, "dead": dd.id, "night": nt}
 		return {}, 7, FixtureSeeds.SEEDS_FROM, 40)

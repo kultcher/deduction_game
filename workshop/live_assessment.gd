@@ -116,7 +116,7 @@ static func prepare(snapshot: Dictionary) -> Dictionary:
 	# A townsperson's own judgement only: the Demonologist decides for themselves what a second story means.
 	if snapshot.rules.get("good_lies", false) and str(snapshot.get("listener", {}).get("id", "")) != "":
 		Withdrawn.confide(cards, snapshot.get("public_claim_events", []))
-	_mark_excuses(cards, int(snapshot.now.day))
+	_mark_excuses(cards, int(snapshot.now.day), told_ticks(snapshot.evidence))
 	if not cards.any(func(c): return c.id in snapshot.selected):
 		result.issues.append("No supported reading is presented.")
 	# Supported questions concern original alignment. Advancing the day must not

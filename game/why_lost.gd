@@ -37,7 +37,8 @@ const LINES := {
 	"unclear": "Nothing on your board singled anyone out.",
 }
 const MISSED_CARDS := " These cards told the most:"
-const CAVEAT := "This is only an estimate. Showing the town these cards might not have changed the ending."
+const CAVEAT := "This is only an estimate."   # all of it when no cards are shown (Michael, Dec 27)
+const CAVEAT_CARDS := " Showing the town these cards might not have changed the ending."
 
 
 ## A job to step. Its `result` is {} for a win, or when the board can't be judged; otherwise plain data, safe to save:
@@ -133,7 +134,7 @@ static func _finish(job: Dictionary, reason: String, cards: Array = []) -> void:
 		line += MISSED_CARDS
 	job.result = {"reason": reason, "who": who, "chance": snappedf(job.odds[who], 0.01) if who != "" else 0.0, "line": line,
 		"cards": cards.map(func(c): return {"id": str(c.id), "text": str(c.text)}),
-		"missing": CaseMetrics.demon_evidence_unheard(w, job.g.board).slice(0, Tuning.WhyLost.CARDS_SHOWN) if reason == "unclear" else [], "caveat": CAVEAT}
+		"missing": CaseMetrics.demon_evidence_unheard(w, job.g.board).slice(0, Tuning.WhyLost.CARDS_SHOWN) if reason == "unclear" else [], "caveat": CAVEAT + (CAVEAT_CARDS if not cards.is_empty() else "")}
 	job.done = true
 
 

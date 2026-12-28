@@ -171,8 +171,10 @@ func _vouch() -> void:
 		"%s: scored, no walker (%s)" % [label, r])
 	# The liar loses by it, however trusted they were: the listener's own glimpse stays out of how
 	# often a liar would tell this story (LiveActivity._disproved_vouches; Michael, Dec 22). Counted
-	# in, this pair went from 0.80 to 0.83.
-	check(not before.is_empty() and float(r.honest_share) < float(before.honest_share) - 0.05,
+	# in, this pair went from 0.80 to 0.83. Asked as a share of the trust there was, not a fixed drop: a
+	# found deal's teller may have little left to lose (0.047 to 0.011, once the Storyteller chose whom a
+	# rumour names, Dec 27).
+	check(not before.is_empty() and float(r.honest_share) < float(before.honest_share) * 0.9,
 		"%s: a disproved vouch lowers trust in its teller (%.3f to %.3f)" % [label, float(before.get("honest_share", -1.0)), float(r.get("honest_share", -1.0))])
 	# The vouch is contested by its teller (Codex on #993): in a world where they're evil it may be
 	# invented. Checked on the movement model itself: how far a vouch then moves its teller depends on
