@@ -139,8 +139,8 @@ The hint it can give is "a gift of the town's affairs", shared with the Gainsaye
 
 ## Evil and the Rumormonger
 
-**Killing and poisoning it.** Before its reading could have come out, a claim is worth 3.0, like most information gifts. From day 1 it's worth nothing extra, because its knowledge is
-already out.
+**Killing and poisoning it.** Before its reading could have come out, a claim is worth 3.0, like most information gifts. From day 1 it's worth nothing, because its knowledge is
+already out, and a spent gift takes 2.0 off as well (Michael, Dec 22). So one who has claimed is less likely to be killed than someone who has claimed nothing.
 
 **Whom it names.** Once it has told the town, each of the two is worth less to the Demon, the more the town suspects them. Nothing changes for someone the town trusts.
 
@@ -166,6 +166,7 @@ Evil always knows from the start who is Ill-Omened, or that nobody is. The bluff
 | `Evil.OMEN_DEAD_BLUFF_RUMOR_CHANCE` | 0.15 | How often evil claims a dead person's Ill-Omened once a Rumormonger has shown it in play |
 | `Evil.KILL_BETTER_HANGED` | -3.0 | How much less someone named is worth to the Demon, times how much the town suspects them |
 | `Evil.KILL_SPENT_INFO_CLAIM` | 0.0 | What its claim is worth to the Demon once its reading is out |
+| `Evil.KILL_GIFT_SPENT` | -2.0 | What a spent gift takes off |
 
 **Tests:** `test_bluff_blend` (evil's Rumormonger), `test_storyteller_demon_frame`, `test_roles_secrets`.
 
