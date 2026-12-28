@@ -132,6 +132,8 @@ The hint it can give is "a gift of official business", shared with the Archivist
 
 - **The judge asks whether the roles could be dealt that way:** one of the pair must hold the named role. It reads claims alongside it. If Jory claims Surveyor, "Greta or
   Jory is the Psychologist" in effect names Greta.
+- **It clears the pair less than it could.** On its own, the judge weighs it as if it only said that at least one of the two is good. It stays that way, because putting it right would
+  clear people more (Seneschal, on Lantern's advice, Dec 26; [second_evening_sources.md](../design/second_evening_sources.md)).
 - **It wins trust only from someone who knows it's true** (#877, #880). That means they hold the named role and are in the pair, or their own reading, such as a Gravedigger's,
   shows it, or the whole town has seen it proven. Before that, almost any pair seemed to "hold", because someone in it was good, so a bluffing Clerk gained trust for nothing.
 - **It's a known lie to someone whose own readings disprove it** (Dec 8).
