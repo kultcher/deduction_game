@@ -147,7 +147,7 @@ func _run() -> void:
 	ed.solver_menu.get_popup().id_pressed.emit(ed.SolverItem.CIRCUMSTANTIAL)
 	await _frames(4)
 	var panel = m.case_view.circumstantial
-	check(m.case_view.panels["circumstantial"].visible and panel.person == who.id, "Solver Tools opens it on whoever the selected premise accuses")
+	check(m.case_view.panels["circumstantial"].visible and panel.person == who.id, "Evidence Tools opens it on whoever the selected premise accuses")
 	check(panel.chosen() == ids, "everything that can count starts ticked (%d)" % panel.chosen().size())
 	var target: String = found.whom[0]
 	panel.toward = target

@@ -422,7 +422,7 @@ const LINES = {
 	# without the night ("I was out on the Docks"). Unsure: they can't tell a lie from a mistake.
 	"rebut_lied_about_me": ["{liar} asserts that {claim} on {night}. That is false. I was at home, as {liar} well knows.", "Let the record show: on {night} I did not leave my house. {liar}'s account is untrue."],
 	"rebut_lied_about_me_unsure": ["{liar}'s account does not match my own. On {night} I was at home.", "Whatever {liar} believes was seen, it was not I. I was at home on {night}."],
-	"rebut_lied_about_me_private": ["This is false. On {night} I was at home, and {liar} has no grounds to say otherwise.", "{liar} told the town {claim}? I was at home on {night}. That is a falsehood, plainly."],
+	"rebut_lied_about_me_private": ["This is false. On {night} I was at home, and {liar} has no grounds to say otherwise.", "{liar} says {claim}? I was at home on {night}. That is a falsehood, plainly."],
 	"rebut_lied_about_me_private_unsure": ["I cannot account for {liar}'s statement. I can account for myself: I was at home on {night}.", "Mistaken or deliberate, the claim is wrong. I was at home on {night}."],
 	"confront_bluff_marked": ["{reader}'s reading is accurate, as far as it goes. I bear the Mark. I am good; the gifts mistake me."],   # Michael, Dec 12
 	"confront_reader_lying": ["{reader}'s account is false. I would examine their motive."],

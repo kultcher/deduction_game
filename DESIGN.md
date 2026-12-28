@@ -942,8 +942,8 @@ The meeting's `present` is the same act in public. There, and on a nomination, e
   another. Clear Workshop takes everything off the open tab,
   and Undo restores only what that removal took, preserving cards, links, and filings
   made since (#1295). If a cleared case is restored after starting another in its tab, it
-  returns in a separate tab (#1383). Add Profile Info and Solver Tools (Circumstantial
-  Evidence, Trace Solver, Whereabouts Solver) sit beside the title, the view buttons along the
+  returns in a separate tab (#1383). Add Profile Info and Evidence Tools (Circumstantial
+  Evidence, Trace Solver, Whereabouts) sit beside the title, the view buttons along the
   bottom, and each premise files its own case (Michael, Dec 22).
 - **Filed cases** wait in a fold-up tray under the grid and pin to the board where
   dropped.

@@ -429,7 +429,7 @@ func _open_case_view() -> void:
 enum MoreItem { SIDEBAR, NEW_CASE, SUSPICIONS, EXIT, SETTINGS, SAVE_LOG, MANUAL, MAIN_MENU, CREDITS }
 ## The More menu's last entry (Michael, Nov 22).
 const EXIT_GAME = "Exit Game"
-const MAIN_MENU = "Main Menu"   # DRAFT (Michael, Dec 6)
+const MAIN_MENU = "Main Menu"   # approved by Michael, Dec 28
 
 func _on_more(i: int) -> void:
 	match i:
