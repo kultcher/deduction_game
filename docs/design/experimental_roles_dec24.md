@@ -15,9 +15,10 @@ Each is a variant of a role we have. The originals stay.
 It's a ready role now, on The Usual Sinners, Lesser Evils, Dynamic and custom scripts. A saved script that lists the Wakeman gets the Night Watch.
 - **The old Night Watch, with its whole list, is retired.** It's too strong: "I don't think the current Night Watch can stand as it is." Balance work from here is on the Wakeman's version.
 - **The risk Michael weighs more** is that it makes a weaker bluff for evil.
-- **What went with the list:** nobody is cleared by being left off it; the Storyteller no longer shows a broken watch a Changeling that isn't
-  there; and a Night Watch on duty no longer tells of meeting its own face.
-- **What it kept:** the player can still ask it to watch a block.
+- **What went with the list:** nobody is cleared by being left off it; and the Storyteller no longer shows a broken watch a Changeling
+  that isn't there ("Repeated face can go", Michael, Dec 28).
+- **What it kept:** the player can still ask it to watch a block. And a working one can still meet a Changeling wearing its own face: "let's keep 'own face' if
+  it's the most interesting thing that could be seen that night" (Michael, Dec 28). That's then its one report for the night, in place of a name.
 - Whether the Diviner replaces the Dowser is still open.
 
 ---
@@ -147,6 +148,7 @@ afterwards. It has to be done before any of the three leaves the experimental sc
 ### The Night Watch: the rest of the checklist (Dec 28)
 
 - **5. What the judge learns from it (Lantern).**
+  - "I saw my own face out there" says only that the watcher was there. The stolen face is a card of its own, weighed as anyone else's word of meeting theirs is.
   - "I saw X out" counts as any night sighting does. A Changeling wearing X's face can explain it, and so can a walking gift or a Burden.
   - "I didn't see X out" speaks for X on that block that night only. It's strongest on X's own street or at the murder.
   - It says nothing of anyone else, and people don't wonder why the Storyteller chose X.
@@ -182,8 +184,8 @@ afterwards. It has to be done before any of the three leaves the experimental sc
 **Questions 1 to 4** (claiming, worth to the Demon, bluffing, the Storyteller) are answered for all three, and fit Michael's rules.
 
 **Before any of them leaves the experimental script:**
-- **Questions 5 to 14** still need short answers here: what the judge learns from it (Lantern), hint families, script tags and caps, Burdens,
-  how it meets the other night walkers, and what the player can do with it.
+- **Questions 5 to 14** still need short answers here for the Diviner and the Vindictus: what the judge learns from it (Lantern), hint families, script tags and caps, Burdens,
+  how it meets the other night walkers, and what the player can do with it. The Night Watch's are above.
 - **The Diviner and the Wakeman may share a script** (Michael, Dec 24). In 21 ten-person games with no player, good won 13 with the Dowser and
   Night Watch, 13 with only the Diviner swapped in, 12 with only the Wakeman, and 8 with both. Chance alone would give a drop
   like that about one time in six.

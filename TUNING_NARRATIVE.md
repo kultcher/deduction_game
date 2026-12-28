@@ -1132,8 +1132,8 @@ compared with a claimed walker or an unclaimed villager (#1238).
 
 **Stolen faces.** A villager who genuinely sees their own face on the street or from home
 knows they saw the Changeling, not themselves. They can tell
-once doing so is consistent with their night account. A Night Watch on duty never tells of its
-own face. Evil can fabricate the same claim on an unexplained walk,
+once doing so is consistent with their night account. A working Night Watch
+who meets it on the block it watches can have that as the night's one report, told with its gift. Evil can fabricate the same claim on an unexplained walk,
 once per team per case, but not with its Changeling alive or on a night it was alive, or
 when they know it was hanged. The judge weights the report by trust; it can only increase
 the chance of the speaker's face being worn by a bounded amount on that night, without
