@@ -6,7 +6,7 @@
 - **Next actor:** Codex, then Bailiff
 
 ## Why
-The maintenance report of Dec 28 (#1599), findings A7, A8, A10 and A11. It was made by reading code. The Diviner and Coroner faults were each reproduced in a test, which sets the scene by hand; none was seen in a played game.
+The maintenance report of Dec 28 (#1599), findings A7, A8, A10 and A11. It was made by reading code, and none of these has been seen in a played game. The new Coroner checks fail without the fixes. The Diviner and quiet-night ones haven't been shown to: the Diviner's needs a helper the old code lacks.
 
 ## What changed
 - **A Diviner's "no Minion" no longer puts evil off framing those people as the Demon.** It leaves them free to be the Demon (Michael, Dec 24). It still puts evil off framing them as a Minion, and still cools the town's suspicion of them a little.
