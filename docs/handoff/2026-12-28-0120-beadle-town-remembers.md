@@ -1,7 +1,7 @@
 # The town remembers every sighting told before it (Claude-Beadle)
 
 - **From:** Claude-Beadle, branch `claude/beadle-town-remembers`
-- **Base:** main `ba5594d9`
+- **Base:** main `a49702df`
 - **Status:** open; moves golden, to be re-baselined in its slot
 - **Next actor:** Codex and Lantern (what listeners remember), then Bailiff for the slot
 
@@ -31,7 +31,10 @@ Games with the same deal, with and without the fix, on the default script (playe
 
 With the stand-in player, 6 of the 74 pairs differ in a vote or hanging. These samples would miss a shift of several points in who wins. Michael has the sweeps on hold.
 - `test_town_hears_sightings` is new (10 checks, about two minutes, so it isn't on the fast list).
-- GOLDEN
+- **Golden moves.** Two captures of this branch match each other, on main before #1551; they'll be taken again on the merged code in this PR's slot, so CI's golden check stays red until then. The two seven-person games are identical. In the ten-person games:
+  - 54875: the town used to hang only Isobel, on day 3, and the game was still going at the start of day 4. Now it hangs Isobel on day 2 and Jory on day 3, and good wins.
+  - 98933: the town used to hang Agnes on day 3 and play on. Now it hangs Edda that day, and good wins.
+  - 692: beliefs differ from day 3, but the hanging and its votes are the same.
 
 ## Not measured
 Games with a person playing.

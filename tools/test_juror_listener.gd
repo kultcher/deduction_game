@@ -82,8 +82,9 @@ func _init() -> void:
 		"\"is not the Demon\" on \"neither is the Demon\" reads stronger than \"is good\" on it (x%.3f against x%.3f)" % [float(nd.get("lr", 0.0)), float(gd.get("lr", 0.0))])
 	check(not nd_heard.is_empty() and float(nd_heard.chance) >= 1.0 - float(nd_heard.after) - 1e-9 and float(nd_heard.chance_before) >= 1.0 - float(nd_heard.before) - 1e-9,
 		"its chance is at least the chance of being good, before and after (%.3f, %.3f)" % [float(nd_heard.get("chance_before", -1.0)), float(nd_heard.get("chance", -1.0))])
-	# A bare lie call on that reading leaves the listener believing it, so the Demon share
-	# still reads it (Codex on #410): the call can't turn the badge against the premise.
+	# A bare lie call on that reading leaves the listener mostly believing it, so the Demon share
+	# still reads it (Codex on #410): the call can't turn the badge against the premise. It weakens
+	# it, since a lie says one of them IS the Demon, on the player's word (Michael, Dec 27).
 	# (The case also cites the Minion's Seer claim, so something is left once the call applies.)
 	var nd2_p: String = model.add_premise(innocent.id, "notdemon", Vector2(0, 800))
 	_link(model, view, nd2_p, [truth_id, _id(g, view, lie)])
@@ -91,8 +92,8 @@ func _init() -> void:
 	var nd_called: Dictionary = model.compile(nd2_p)
 	nd_called["reading_challenges"] = {truth_id: {"mode": "lying", "supports": []}}
 	var ndc: Dictionary = Live.test_juror(g, nd_called)
-	check(nd2.get("ready", false) and ndc.get("ready", false) and float(ndc.lr) > 1.0 and absf(log(float(ndc.lr)) - log(float(nd2.lr))) < 0.5 * absf(log(float(nd2.lr))),
-		"a bare lie call on \"neither is the Demon\" doesn't turn \"is not the Demon\" against itself (x%.3f, x%.3f uncalled)" % [float(ndc.get("lr", 0.0)), float(nd2.get("lr", 0.0))])
+	check(nd2.get("ready", false) and ndc.get("ready", false) and float(ndc.lr) > 1.0 and float(ndc.lr) < float(nd2.lr),
+		"a bare lie call on \"neither is the Demon\" weakens \"is not the Demon\" but doesn't turn it against itself (x%.3f, x%.3f uncalled)" % [float(ndc.get("lr", 0.0)), float(nd2.get("lr", 0.0))])
 	# An honest-mistake call the listener takes discounts the reading in the Demon share too
 	# (Codex on #410), as it does in the listener's own chances: the share moves with the call.
 	# Word against word (the Minion's bluff against the real Seer) an average listener doesn't
@@ -136,8 +137,9 @@ func _init() -> void:
 	print("  plain x%.3f, bare challenge x%.3f, with the true reading x%.3f, challenge grounded on it x%.3f" % [float(r.get("lr", 0)), float(r_bare.get("lr", 0)), float(r_truth.get("lr", 0)), float(r_grounded.get("lr", 0))])
 	# The challenge reaches the case, but a clash between two tellers says one is wrong, not
 	# which (ReadingChallenges.assess): an average listener trusts both Seers alike, so a lie
-	# call grounded on the other's reading moves nothing for it (Lantern, Nov 19).
-	check(r_grounded.get("ready", false) and absf(float(r_grounded.lr) - float(r_truth.lr)) < 1e-6, "for an average listener, a lie call grounded on another teller's word is your word against theirs (x%.3f either way)" % float(r_grounded.get("lr", 0.0)))
+	# call grounded on the other's reading adds nothing of its own (Lantern, Nov 19). The player's word that
+	# it's false still moves it a little: here, away from the innocent the bluff names (Michael, Dec 27).
+	check(r_grounded.get("ready", false) and float(r_grounded.lr) < float(r_truth.lr) and float(r_grounded.lr) > 0.5 * float(r_truth.lr), "for an average listener, a lie call grounded on another teller's word is your word against theirs, and counts for a little (x%.3f, x%.3f uncalled)" % [float(r_grounded.get("lr", 0.0)), float(r_truth.get("lr", 0.0))])
 	# A listener who trusts the real Seer more does take the challenge: it's wired through.
 	var Connections = preload("res://workshop/connections.gd")
 	var trusting: Dictionary = {"baseline": "without_cards", "npc_trust": {seer.id: 0.9, minion.id: 0.3}}
@@ -240,8 +242,11 @@ func _lines() -> void:
 	check(Live.lie_call_line({"kind": "draw", "teller": "t", "witnesses": ["w"]}, name_of) == "It's Wil's word against Tamsin's: some may be swayed by your assessment.", "a draw with one witness names them")
 	check(Live.lie_call_line({"kind": "draw", "teller": "t", "witnesses": ["w", "x"]}, name_of) == "Their word against Tamsin's: some may be swayed by your assessment.", "a draw with several witnesses")
 	check(Live.lie_call_line({"kind": "draw", "teller": "t", "witnesses": []}, name_of) == "Your word against Tamsin's.", "a draw on the player's own grounds")
-	check(Live.lie_call_line({"kind": "unestablished", "teller": "t", "witnesses": ["w"]}, name_of) == "Nothing you've cited shows the reading is wrong; the town will still believe it.", "the unestablished line")
-	check(Live.lie_call_line({"kind": "bare", "teller": "t", "witnesses": []}, name_of) == "The town won't take this challenge on your word: nothing on the case shows why the reading is wrong.", "the bare line")
+	check(Live.lie_call_line({"kind": "unestablished", "teller": "t", "witnesses": ["w"]}, name_of) == "Nothing you've cited shows the reading is wrong, so your word counts for only a little.", "the unestablished line")
+	check(Live.lie_call_line({"kind": "unestablished", "teller": "t", "witnesses": ["w"], "no_word": true}, name_of) == "Nothing you've cited shows the reading is wrong; the town will still believe it.", "and for the accused's own reading, where the player's word adds nothing")
+	check(Live.lie_call_line({"kind": "bare", "teller": "t", "witnesses": []}, name_of) == "Nothing in the case shows that Tamsin lied, so your word counts for only a little.", "the bare line")
+	check(Live.lie_call_line({"kind": "bare", "teller": "t", "liar": "x", "witnesses": []}, name_of).contains("that Ilse lied"), "a lie in the passing-on names the Medium")
+	check(Live.lie_call_line({"kind": "bare", "teller": "t", "witnesses": [], "no_word": true}, name_of) == "The town won't take this challenge on your word: nothing on the case shows why the reading is wrong.", "and for the accused's own reading")
 
 
 ## "Carries a hidden burden: Delusional" is graded on the listener's chance that the subject

@@ -1051,7 +1051,8 @@ Right-clicking a string cuts it, and Undo ties it again (Michael, Dec 26).
   the filing day's weight. Its strength is how far that listener's chance of the premise
   moves, against a town that hasn't heard the case's cards: an accusation moves it up, a
   clearing premise down. No full-weight figure is kept anywhere. The grade tooltip names the strongest card pulling each way, or a pair whose evidence counts together, with contradictions and already/mostly-heard warnings. It reads the same average listener and updates after grading; a case that points the other way still says so (#1547, #1562). Assumed cards show their own provenance. A challenge
-  is weighed as the listener weighs it, not assumed to hold. An accepted lie call shows as
+  is weighed as the listener weighs it, not assumed to hold. A lie call says the teller is evil and the reading false, on the player's word, for a small push,
+  unless the case accuses that same teller (Michael, Dec 27); `WorkshopCanvas.if_believed` gives the grade the case would have if the town believed it. An accepted lie call shows as
   the town pressing the teller as the liar, not as a change in the subject's odds. The juror
   weighs the public claims of everyone the case names (#159). The cut points are being re-set
   from the case slate (docs/case_slate/).
