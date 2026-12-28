@@ -70,7 +70,7 @@ to Argon".
 
 ### Current baseline (Dec 28, the town remembers every sighting told before it): `baseline_a282a66`
 
-`tools/golden/baseline_a282a66/` is a local Linux capture of `claude/beadle-town-remembers` at `a282a66` (#1570's branch and main at `07485db` merged in), captured twice and identical. It is `baseline_b1f59f7` with everyone at a meeting keeping a night sighting told there, however it was told (Michael, Dec 27).
+`tools/golden/baseline_a282a66/` is a local Linux capture of `claude/beadle-town-remembers` at `a282a66` (#1570's branch and main at `07485db` merged in; no game code has changed since), captured twice and identical. It is `baseline_b1f59f7` with everyone at a meeting keeping a night sighting told there, however it was told (Michael, Dec 27).
 - **692 (10 NPCs):** the same people hang and die, but day 3's meeting goes a little differently. Howell nominates Constance instead of Odette, and Constance answers without claiming the Warden. Constance gets 4 votes instead of 3, and Merritt 2 instead of 1. Lian loses nearly all trust in Finnegan (0.79 to 0.01). Howell, the Demon, is still hanged that day. Still running at day 4.
 - **42, 900, 54875 and 98933:** identical to `baseline_b1f59f7`.
 

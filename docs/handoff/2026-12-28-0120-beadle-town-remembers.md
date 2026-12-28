@@ -1,7 +1,7 @@
 # The town remembers every sighting told before it (Claude-Beadle)
 
 - **From:** Claude-Beadle, branch `claude/beadle-town-remembers`
-- **Base:** main `07485db8` with #1570
+- **Base:** main `890dc2e8`
 - **Status:** open; re-baselined; Lantern approved what listeners remember, and Codex found nothing
 - **Next actor:** Michael sees the golden results, then Bailiff
 
