@@ -35,6 +35,7 @@ func _open(scene, jobs: int):
 		record.pending.append({"task": i})
 	scene.g.influence = record
 	scene.g.w.game_over = true
+	scene.g.why_lost = {}   # worked out already: the comparisons are what's timed here
 	scene.open_reveal()
 	return scene.get_node("GrimReveal")
 

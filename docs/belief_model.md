@@ -345,6 +345,8 @@ Triage 4.2 and 4.4, with two calls Michael made that evening. Switch on only; go
 
 ### The Workshop's "Already heard" note ("No new info" until Dec 22; #154, merged; Lantern, Nov 14)
 
+**Replaced Dec 28 (Michael):** the badge now shows how much of a case is old news as a percentage (`game/case_news.gd`; DESIGN "82% old news"). Of the notes below, only "still presses" is shown. The rest is history.
+
 Triage 5.2 with Michael's five rulings of Nov 14. Switch on only; nothing is computed or shown with it off.
 
 - **Where:** on the Test juror's strength chip ("Moderate · Already heard"), with the full sentence in its tooltip. The strength itself is unchanged.
