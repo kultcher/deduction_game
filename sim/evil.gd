@@ -2891,7 +2891,7 @@ static func _rework_untold(w, n, e: Dictionary, old_e: Dictionary, r: Dictionary
 	_note_fake_truth(w, "fake_info_reworked", n.id, e, "")
 
 ## Whether someone could catch a change to n's made-up reading `i`: a person has heard it, it was
-## the reason n hinted at for an accusation, or n has said where it walked that night.
+## the reason n hinted at for an accusation or held back when asked about someone, or n has said where it walked that night.
 static func _lie_committed(n, i: int) -> bool:
 	var e: Dictionary = n.info_log[i]
 	if i < n.told_readings or n.dialogue_memory.get("told_player_readings", {}).has(str(i)):
@@ -2899,9 +2899,9 @@ static func _lie_committed(n, i: int) -> bool:
 	var key: String = "|" + Gifts.telling_key(e)
 	if n.told_to.keys().any(func(k): return str(k).ends_with(key)):
 		return true
-	if not n.hints.is_empty():
+	if not n.hints.is_empty() or n.dialogue_memory.has("held_readings"):
 		var eid: String = load("res://sim/mind.gd").info_eid(n.id, e)
-		if n.hints.values().any(func(h): return str(h.get("src", "")) == eid):
+		if n.dialogue_memory.get("held_readings", {}).has(eid) or n.hints.values().any(func(h): return str(h.get("src", "")) == eid):
 			return true
 	var account: Dictionary = n.dialogue_memory.get("night_accounts", {}).get(str(int(e.get("day", -1))), {})
 	return not e.has("phase") and str(account.get("kind", "")) == "alibi" and not account.get("home", false)

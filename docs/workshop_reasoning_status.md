@@ -33,7 +33,8 @@ the Augur (section 2): 24 December 2026, against `936b23b7`. The Diviner (sectio
 `92f47a5a` with #1401. Knowing the Changeling was dead (section 4): 24 December
 2026, against `1a3bdd82` with #1413. Which roles are possible (section 4): 26 December 2026, against `71eb17c4`. The Maniac's traces (section 3): 25 December 2026, against `a31a61ef`. A neighbour who noticed
 you stay in (section 2): 25 December 2026, against `6b3a5ca2`. Sightings told before the town (section 2): 27 December 2026, against `ba5594d9`.
-Owning up to a night out (section 4): 27 December 2026, against `ba5594d9`.
+Owning up to a night out (section 4): 27 December 2026, against `ba5594d9`. A reading evil said it was
+holding back (section 2, memory): 28 December 2026, against `2862f255` with #1596.
 
 ## Keeping this current
 
@@ -403,6 +404,10 @@ Recency is attention-only (`sim/recency.gd`):
   Only nights it really was out. If it has claimed nothing and bluffs a gift that stays home, it weighs a spare walking gift
   when asked about its gift in private, and before it claims to the town. Evil's choices only: no belief changes. "I was home",
   said to the town, stays on its record when repeated in private, or when it owns the night there.
+- **A reading evil said it was holding back** (`held_readings`; Michael, Dec 28): asked about someone, evil whose bluff gives
+  readings may say "I have my reasons, but I'm not ready to say". If it has an untold made-up reading against them, it remembers that
+  one as its story (`Evil._lie_committed`): told later, it's that reading, never reworked to point at somebody else. With none ready,
+  it remembers nothing. Evil's choices only: no belief changes.
 - **A relayed dead reading, contested** (`RelayContest`; Michael, Dec 21): when a living soul answers
   a late relay with a different version of the dead's reading, each listener keeps only one version,
   never both (two from the same dead soul, night and gift would read as the dead contradicting
@@ -871,6 +876,9 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
 
 ## Change log
 
+- **2026-12-28 (evil may say it has its reasons; Michael, Dec 28; #1596):** Asked about someone, only good people ever said "I have my reasons, but I'm not ready to
+  say", so the line proved them good. → Evil says it too when its bluffed gift gives readings, by the meeting's rule and odds, and keeps to a made-up reading it held
+  back that way. `test_held_reasons`.
 - **2026-12-27 (sightings the town forgot; Michael, Dec 27; playtest 54667):** A night sighting told as a reason to nominate, when called on, in a defence, by a supporter or as last words went on the
   player's board, but nobody else kept it. Only testimony and the podium's press were heard. → Everyone at the meeting keeps it, however it was told, and weighs it as they do any
   sighting told before the town. `test_town_hears_sightings`.
@@ -949,6 +957,9 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
   they read. An Archivist's reading passed on without its source is still read by today's Demon. `test_risen_scion`.
 - **2026-12-27 (a Registrar who checks a risen Scion; Michael, Dec 27; Codex on #1571):** A risen Scion is still the Scion on a Registrar's register, so asked about them after they
   rose, a sound Registrar hears "yes". The judge took that for false, as if the Demon could be on no register. → It's true, asked before the rise or after. `test_registrar_scion`.
+- **2026-12-28 (a Registrar's "no" and the Town Hall; Michael, Dec 27):** The Town Hall says the Martyr is in play, everyone but one soul has claimed another gift, and a Registrar
+  was told that soul holds nothing on a register with the Martyr on it. The two were never weighed together. → A sound "no" keeps its subject from holding a gift the Town Hall
+  has in play. A poisoned, Delusional or evil Registrar's "no" rules nothing out, as before. `test_registrar_scion`, `test_every_past`.
 - **2026-12-27 (one past for all the readings; Bailiff, from playtest 84166's board):** Once a Scion could have risen, each reading of the case's beginning was
   checked against its own past. Kiran the Archivist's needed Nisha to have been the first Demon, and Edda the Chronicler's needed Nisha to have been a Minion, yet a
   town where Agnes had risen passed both. → The role check weighs a town once for each
