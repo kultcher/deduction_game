@@ -198,7 +198,7 @@ get all of it. It only counts when the Demon was really there, so a Marked soul'
 **If that leaves only one person it could be, they're that night's first target** (`Evil.augur_target`; Dec 23), ahead of
 everyone on the Demon's list. The usual reasons to spare someone still hold: they're the person framed as the Demon, a ward
 was promised them that night, their gift is being kept poisoned, or an attack on them has failed and would again. A claim of the Augur counts the same whether it was made before the town or told to evil in
-private.
+private. The Demon doesn't fake a quiet night (`Evil.fake_quiet_target`) while it has such a target.
 
 **Killing it.** A claim is worth 4.0, as a Seer's is. A Hot on the Demon adds 1.0, shared as above.
 

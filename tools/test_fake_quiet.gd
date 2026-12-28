@@ -202,6 +202,15 @@ func _conditions(w, d, m, role: String, victim: String, tag: String) -> void:
 		Evil.add_intel(w, d, "threat", victim, 2.0, "test threat %d" % i)
 	check(no.call(), "%s: not while evil badly needs someone dead" % tag)
 	d.intel = intel_was
+	# Injected: evil knows its Augur, as after a Hot day alone with them (Evil.note_augur_hot).
+	# Someone it has no reason to rule out: not its Demon frame, nor known for another gift.
+	for x in w.living_good():
+		plan["augur_target"] = x.id
+		if Evil.augur_target(w) == x.id:
+			break
+	check(Evil.augur_target(w) != "", "%s: (evil knows its Augur)" % tag)
+	check(no.call(), "%s: not while evil knows who read the Demon Hot" % tag)
+	plan.erase("augur_target")
 	var down: Array = []
 	for n in w.living():
 		if w.living().size() > Tuning.Evil.FAKE_QUIET_MIN_ALIVE - 1 and n != d and n != m:
