@@ -34,6 +34,7 @@ Games with the same deal, with and without the fix, on the default script (playe
 | Ten people, a near-ideal stand-in player (34 pairs) | 28 → 28 | see below | 0 |
 
 With the stand-in player, 6 of the 74 pairs differ in a vote or hanging. These samples would miss a shift of several points in who wins. Michael has the sweeps on hold.
+- Of the 128 suites a PR's CI skips, 126 pass with main merged in at `4e990b23`; the other two (`test_coroner_judge`, `test_why_lost`) already fail on main, and #1571 fixes them.
 - `test_town_hears_sightings` is new (10 checks, about two minutes, so it isn't on the fast list).
 - **Golden moves.** Two captures of this branch match each other, on main before #1551; they'll be taken again on the merged code in this PR's slot, so CI's golden check stays red until then. The two seven-person games are identical. In the ten-person games:
   - 54875: the town used to hang only Isobel, on day 3, and the game was still going at the start of day 4. Now it hangs Isobel on day 2 and Jory on day 3, and good wins.
