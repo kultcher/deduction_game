@@ -1,11 +1,11 @@
 # Lamplighter
 
-**Status:** draft for Michael (Dec 28, 2026). Not checked by the leads yet. Written by Claude-Vicar.
+**Status:** Michael's comments are in (Dec 28, 2026). Not checked by the leads yet. Written by Claude-Vicar.
 
 - **Part 1 is how it should work:** Michael's rulings, dated. How people should *read* a Lamplighter was never written up, so the sections marked
   *(proposed)* are mine, following the Dowser, the other gift that counts.
 - **Part 2 is how it works today,** read from the code at `82014a2e` (Dec 28). I read the code; I didn't run any games.
-- **Part 3 is where the two differ,** with my questions.
+- **Part 3 is where the two differ.**
 
 The rules every role shares are in [general_rules.md](general_rules.md).
 
@@ -28,7 +28,7 @@ Each night it walks the whole town and learns a number: "Walking the lamps, I co
 - **It counts everyone who left home that night,** whatever for: the Demon on its way to kill, a Minion's errand, a gift that walks, an Unrequited's visit, or someone called by a Confessor.
 - **It never counts itself.**
 - **It's a count, not a sighting.** A Vindictus's dark night doesn't spoil it (Dec 24), and a Changeling counts as one person, whatever face it wears.
-- **It can be seen anywhere,** since its route crosses every block.
+- **It can be seen anywhere,** since its route crosses every block. That isn't too easy a confirmation: being seen out only shows that they walk, and evil bluffing it gets the same cover (Dec 28).
 - **It doesn't count for the [Coroner](coroner.md),** because it goes by a place, not a person (Dec 25).
 
 ## Reading "N others were out" *(proposed)*
@@ -86,9 +86,11 @@ What the Storyteller chooses, and why, is in [storyteller.md](../design/storytel
 ## Evil's side
 
 - **A bluffer counts the people evil can vouch for,** and keeps close to that number every night (Dec 21).
+- **It leans high, not low** (Dec 28). A count that's too high is nearly impossible to disprove, while a single sighting can catch one that's too low. So it goes one low only when the person evil is
+  framing claims to walk. Otherwise it goes one high, when there's a reason to.
 - **The Demon bluffing it counts the killer too,** because an honest Lamplighter would have (Dec 27).
-- **Evil drops the bluff once it learns a Night Watch is in play** (Dec 22), and is seven times less likely to be given it then (Dec 24). If the Wakeman replaces the Night Watch, this mostly stops
-  mattering. See question 2.
+- **Evil drops the bluff once it learns a Night Watch is in play** (Dec 22), and is seven times less likely to be given it then (Dec 24). It doesn't avoid the bluff beside a
+  Wakeman, who names one person a night and so rarely shows a count is wrong (Dec 28).
 
 ---
 
@@ -152,10 +154,12 @@ If the count would make evil look worse, it can say one more or one less instead
 
 # Part 3. Where they differ
 
-**Questions for Michael:**
+*Michael answered all three of the draft's questions on Dec 28.*
 
-| | Question | Today | I'd suggest |
+| | Should | Does today | Who |
 |---|---|---|---|
-| 1 | Should evil's bluff lean high rather than low? A count that's too high is nearly impossible to disprove. One that's too low is caught by a single sighting. | It goes one low whenever any good person has claimed to walk, which is most games by day 3. It only goes high when nobody has. | Yes. Go low only when evil's frame is one of the people who claim to walk, since that's when it pays. Otherwise go one high when there's a reason to. |
-| 2 | If the Wakeman replaces the Night Watch, should evil avoid the Lamplighter bluff beside a Wakeman instead? | Only a Night Watch counts. | No. A Wakeman names one person a night, so it rarely shows a count is wrong. The bluff would simply become safer. |
-| 3 | Is the gift too easy to confirm? It's an old open question in `DESIGN.md`: an honest Lamplighter is out in every street, every night, and hardly anyone else can be seen on two blocks. | Nothing limits it. | Leave it. Being seen out only shows that they walk. Evil bluffing it gets the same cover for being seen anywhere, and that's what makes it a good bluff. |
+| 1 | Evil's bluff goes one low only when its frame is one of the people who claim to walk. Otherwise it goes one high, when there's a reason to. | It goes one low whenever any good person has claimed to walk, which is most games by day 3. It only goes high when nobody has. | Beadle |
+
+*Row 2: evil doesn't avoid the bluff beside a Wakeman. It doesn't today, so nothing changes.*
+
+*Row 3: the gift isn't too easy to confirm. Nothing changes.*

@@ -2269,8 +2269,9 @@ meta-progression and evidence chains.
 - ~~Keep the 7-person town until the core loop reliably works.~~ Settled (Michael, Nov 16;
   refined Dec 16): the core loop works. The 7-NPC town is the introductory experience (the
   guided tutorial and early cases); the 10-NPC town is the core experience.
-- Does the Lamplighter's every-block route make the gift too easy to confirm, now that
-  nobody else passes through a block?
+- ~~Does the Lamplighter's every-block route make the gift too easy to confirm, now that
+  nobody else passes through a block?~~ Settled (Michael, Dec 28): no. Being seen out only shows that
+  they walk, and evil bluffing it gets the same cover.
 
 ---
 
