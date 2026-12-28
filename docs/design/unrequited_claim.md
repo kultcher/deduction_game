@@ -19,7 +19,7 @@ A love given up before the town is settled separately: it always counts as unpro
 
 **1. Being seen out hardly matters by itself.** On average the town suspects a real holder no more after hearing the sighting than before.
 
-**2. The town almost never uses the heavy weight.** In 29 of the 32 holders' towns some reading had come first, so at least some listeners used the mild one. Only 4 towns had any using the heavy one.
+**2. The town almost never uses the heavy weight.** In 29 of the 32 holders' towns every listener landed exactly where the mild one puts them, because some reading had come first.
 
 **3. The badge often does,** because it sees only the case's own cards, with no earlier reading among them. So the badge and the town disagree:
 
@@ -37,9 +37,9 @@ A love given up before the town is settled separately: it always counts as unpro
 | 0.5 | up 0.07 | 24 / 31 | Weak or Moderate |
 | **0.25** | **down 0.02** | **37 / 24** | **None, Weak or Contradicts, 2 Moderate** |
 | 0.11 | down 0.11 | 47 / 12 | mostly Contradicts |
-| 0.075 (the mild one) | down 0.14 | about as today | Contradicts |
+| 0.075 (the mild one) | down 0.15 | 54 / 10 | Contradicts |
 
-**5. Evil's claim does badly whatever the weight.** Suspicion of an evil claimant rises at every weight tried: by about 0.2 at the mild one and 0.4 at the heavy one, over the 9 whose claimed gift allows the love. For the other 26 the badge is Damning every time, since the deal never puts this love on those gifts.
+**5. Evil's claim does badly whatever the weight.** On average, suspicion of an evil claimant rises at every weight tried: by about 0.2 at the mild one and 0.4 at the heavy one, over the 9 whose claimed gift allows the love. For the other 26 the badge is Damning every time, since the deal never puts this love on those gifts.
 
 **6. Case #76 in playtest 84166** uses the mild weight today, by that mistake, and is Moderate. With the mistake fixed as well, it would be Strong at 0.25, 0.5 or 0.85.
 
