@@ -14,7 +14,7 @@ Dec 27 (through Seneschal): name the cause (A), what it doesn't fit (B), what ea
   and without the new words and compares the whole log.
 - A reason that already names something gives way only to a plain contradiction.
 
-**Time:** in 76676 and 70821, replayed, a spoken reason took 2 ms or less, but for one of 0.2 s. An earlier version took 6.5 s once, late on the fourth day, which is why cards in a big pile of night accounts are never tried.
+**Time:** not settled yet. This version is being timed on a replay of 76676: the nine spoken reasons so far (up to Day 4) took 2 ms or less, and the replay hasn't finished. 70821 hasn't been timed on this version. The version before it took 0.2 s, 0.5 s and once 6.5 s in 76676, the last on the fourth day, which is why cards in a big pile of night accounts are never tried.
 
 **New constants, for Michael:** `SPOKEN_CAUSE_MIN_SHARE` (a quarter of the suspicion must rest on a card to name it), `SPOKEN_CAUSE_TESTS` and `SPOKEN_BESIDE_TESTS` (2 cards tried), `SPOKEN_TEST_MAX_CARDS`
 (12). The last three only limit time.
