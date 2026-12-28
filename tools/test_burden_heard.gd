@@ -31,18 +31,30 @@ func _held(l, o) -> Dictionary:
 func _saw(l, o, night: int) -> bool:
 	return l.beliefs.any(func(b): return str(b.get("kind", "")) == "saw" and not b.get("fake", false) and str(b.get("who", "")) == o.id and int(b.get("day", -1)) == night and int(b.get("phase", -1)) == 3)
 
-## A real Unrequited, alive and good like their love, whom someone good saw out on a night before the meeting. The setup only.
+## A real Unrequited, alive, whom someone good saw out on a night before the meeting. The setup only: their love lives on another block, so visiting
+## explains being out, and the witness holds nothing told against them, since a confession that answers a reading or a sighting is weighed more
+## harshly (burdens.md, section 13; Lantern, Dec 28).
 func _pick(g) -> Dictionary:
 	var w = g.w
 	for o in w.living_good():
-		if o.secret_mod != "unrequited" or o.silenced or o.dialogue_memory.get("unrequited_spell_broken", false) or not w.by_id[o.beloved].alive:
+		if o.secret_mod != "unrequited" or o.silenced or o.dialogue_memory.get("unrequited_spell_broken", false) or not w.by_id[o.beloved].alive or w.by_id[o.beloved].home_block == o.home_block:
 			continue
 		for night in range(0, w.day):
 			if FixtureSeeds.was_out(w, o, night):
 				for l in w.living_good():
-					if l != o and l.id != o.beloved and _saw(l, o, night):
+					if l != o and l.id != o.beloved and _saw(l, o, night) and _named(l, o) == 0:
 						return {"ok": true, "o": o, "l": l, "night": night}
 	return {}
+
+## How many readings that name `o`, and night sightings of them, the listener holds from anyone else.
+func _named(l, o) -> int:
+	return FixtureSeeds.held_cards(l, func(c):
+		if str(c.get("source", "")) == o.id or str(c.get("kind", "")) in ["secret", "claim"]:
+			return false
+		if str(c.get("kind", "")) == "sighting":
+			return str(c.get("observed_at", {}).get("phase", "")) == "night" and o.id in c.get("subjects", [])
+		var x: Dictionary = c.get("content", {})
+		return o.id in load("res://sim/gifts.gd").subjects({"role": str(x.get("role", "")), "data": x.get("data", {}) if x.get("data") is Dictionary else {}})).size()
 
 ## A dealt town whose Burden is `kind`, known to its holder.
 func _dealt(kind: String) -> Dictionary:
@@ -128,7 +140,8 @@ func _count(l, o) -> int:
 	return FixtureSeeds.held_cards(l, func(c): return str(c.get("kind", "")) == "secret" and str(c.get("source", "")) == o.id).size()
 
 func _init() -> void:
-	var f: Dictionary = FixtureSeeds.search(2, _pick, 10)
+	var f: Dictionary = FixtureSeeds.search(2, _pick, 10, FixtureSeeds.SEEDS_FROM, 60, null, func(g):
+		return g.w.living_good().any(func(n): return n.secret_mod == "unrequited" and str(n.beloved) != "" and g.w.by_id[n.beloved].home_block != n.home_block))
 	check(not f.is_empty(), "a town where someone saw the Unrequited out at night")
 	if f.is_empty():
 		quit(1)
