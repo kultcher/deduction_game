@@ -27,78 +27,107 @@ const SAYS_NOTHING := 0.05
 
 ## The percentage, 0 to 100; -1 when there's none to give.
 static func percent(g, value: Dictionary) -> int:
-	var r: Dictionary = weigh(g, value)
+	return shown(weigh(g, value))
+
+
+static func shown(r: Dictionary) -> int:
 	return roundi(100.0 * (float(r.old) - float(r.back)) / (float(r.new) + float(r.old))) if not r.is_empty() else -1
 
 
 ## {"whole", "heard": what all the case's cards, and those the town has heard, say about its subject (log-odds); "new", "old", "back"}, or {}.
 static func weigh(g, value: Dictionary) -> Dictionary:
-	var target: String = str(value.get("conclusion", {}).get("target", ""))
-	if target == "" or value.get("cards", []).is_empty():
-		return {}
-	var heard: Dictionary = ProfileJudge.judge(g, value, {"everything": true, "hearing_only": true})
-	if not heard.ready:
-		return {}
+	var job: Dictionary = start(g, value)
+	while not job.done:
+		step(job)
+	return job.result
+
+
+## The same in steps, for the Workshop to run a frame at a time once the grade shows, as the cards that pull hardest are (case_pulls.gd):
+##   var job = CaseNews.start(g, value); while not job.done: CaseNews.step(job); then job.result
+## Drop it, and start again, when the case, the board, the day or what's been put to the town changes.
+static func start(g, value: Dictionary) -> Dictionary:
+	return {"g": g, "value": value, "target": str(value.get("conclusion", {}).get("target", "")), "done": value.get("cards", []).is_empty(), "result": {}}
+
+
+static func step(job: Dictionary) -> void:
+	if job.done:
+		return
+	if not job.has("run"):
+		job.done = not _hear(job)
+	elif not job.has("whole"):
+		job["whole"] = _says(job, job.cards, job.calls)
+		job.done = job.whole == null
+	elif not job.has("heard"):
+		job["heard"] = _says(job, job.old.keys(), job.old_calls) if not job.old.is_empty() else 0.0
+		if job.heard == null or absf(job.whole - job.heard) + absf(job.heard) <= SAYS_NOTHING:
+			job.done = true
+			return
+		job["todo"] = job.old.keys().filter(func(id): return _slipped(job, id) > 0.0) if job.heard != 0.0 else []
+		if not job.todo.is_empty():
+			job.todo = job.old.keys()   # each one's part counts, faded or not
+	elif not job.todo.is_empty():
+		# Each old card's part in it: midway between what it says alone and what the case loses without it.
+		var id: String = job.todo.pop_front()
+		var alone = _says(job, [id], job.calls)
+		var without = _says(job, job.cards.filter(func(x): return x != id), job.calls)
+		var part: float = ((absf(alone) if alone != null else 0.0) + (absf(job.whole - without) if without != null else 0.0)) / 2.0
+		job.parts += part
+		job.faded += part * _slipped(job, id)
+	else:
+		var old: float = absf(job.heard)
+		job.result = {"whole": job.whole, "heard": job.heard, "new": absf(job.whole - job.heard), "old": old, "back": old * job.faded / job.parts if job.parts > 0.02 else 0.0}
+		job.done = true
+
+
+## Somebody who has heard everything public, with the case's cards in front of them. False when it can't be read.
+static func _hear(job: Dictionary) -> bool:
+	var g = job.g
+	var heard: Dictionary = ProfileJudge.judge(g, job.value, {"everything": true, "hearing_only": true})
+	if job.target == "" or not heard.ready:
+		return false
 	var prepared: Dictionary = heard.plan_after.prepared
 	var run: Dictionary = Connections.begin(prepared.view, prepared.case, prepared.listener)
-	if run.impossible or not target in run.others:
-		return {}
+	if run.impossible or not job.target in run.others:
+		return false
 	var by_id: Dictionary = {}
 	for c in prepared.view.cards:
 		by_id[c.id] = c
 	run["by_id"] = by_id
 	var said: Dictionary = last_said(g)
 	var cards: Array = []
-	var old_cards: Dictionary = {}   # id -> the day it was last said (-1: a death or a hanging, which nobody forgets)
-	for number in Canvas.supports(g, value).numbers:
-		var card: Dictionary = GameBoard.receipt_by_number(g, int(number))
-		var id: String = str(Evidence.normalize_card(card).id)
+	var old: Dictionary = {}   # id -> the day it was last said (-1: a death or a hanging, which nobody forgets)
+	for number in Canvas.supports(g, job.value).numbers:
+		var id: String = str(Evidence.normalize_card(GameBoard.receipt_by_number(g, int(number))).id)
 		if not by_id.has(id) or id in cards:
 			continue
 		cards.append(id)
 		if said.has(id):
-			old_cards[id] = said[id]
+			old[id] = said[id]
 	# What each of the people it names claims to be goes with the cards, as it does in the town's own reading of them.
-	var named: Dictionary = {target: true}
+	var named: Dictionary = {job.target: true}
 	for id in cards:
 		_name_people(g, by_id[id], named)
-	var ctx: Array = prepared.view.cards.filter(func(c): return str(c.kind) in ["claim", "secret_claim"] and not c.id in cards and named.has(str(c.get("source", "")))).map(func(c): return c.id)
-	var calls: Dictionary = value.get("reading_challenges", {})
+	var calls: Dictionary = job.value.get("reading_challenges", {})
 	var old_calls: Dictionary = {}
 	for number in g.public_presentations:
 		if int(number) >= 1 and int(number) <= g.board.size():
-			var before: Dictionary = g.board[int(number) - 1].get("workshop_case", {}).get("reading_challenges", {})
-			for id in before:
+			for id in g.board[int(number) - 1].get("workshop_case", {}).get("reading_challenges", {}):
 				if calls.has(id):
 					old_calls[id] = calls[id]
-	var bare: Dictionary = Connections.lean(run, ctx)
-	if bare.impossible:
-		return {}
-	# How far these cards move the subject; null when they can't all be true together.
-	var says := func(ids: Array, with_calls: Dictionary) -> Variant:
-		var x: Dictionary = Connections.lean_challenged(run, ids + ctx, with_calls)
-		return null if x.impossible else float(x.lean.get(target, 0.0)) - float(bare.lean.get(target, 0.0))
-	var whole = says.call(cards, calls)
-	var had = says.call(old_cards.keys(), old_calls) if not old_cards.is_empty() else 0.0
-	if whole == null or had == null:
-		return {}
-	var out := {"whole": whole, "heard": had, "new": absf(whole - had), "old": absf(had), "back": 0.0}
-	if out.new + out.old <= SAYS_NOTHING:
-		return {}
-	if out.old > 0.0:
-		# Each old card's part in it: midway between what it says alone and what the case loses without it.
-		var sum := 0.0
-		var faded := 0.0
-		for id in old_cards:
-			var f: float = _faded(int(g.w.day) - int(old_cards[id])) if int(old_cards[id]) >= 0 else 0.0
-			var alone = says.call([id], calls)
-			var without = says.call(cards.filter(func(x): return x != id), calls)
-			var part: float = ((absf(alone) if alone != null else 0.0) + (absf(whole - without) if without != null else 0.0)) / 2.0
-			sum += part
-			faded += part * f
-		if sum > 0.02:
-			out.back = out.old * faded / sum
-	return out
+	job.merge({"run": run, "cards": cards, "old": old, "calls": calls, "old_calls": old_calls, "parts": 0.0, "faded": 0.0,
+		"ctx": prepared.view.cards.filter(func(c): return str(c.kind) in ["claim", "secret_claim"] and not c.id in cards and named.has(str(c.get("source", "")))).map(func(c): return c.id)})
+	job["bare"] = Connections.lean(run, job.ctx)
+	return not cards.is_empty() and not job.bare.impossible
+
+
+## How far these cards move its subject (log-odds); null when they can't all be true together.
+static func _says(job: Dictionary, ids: Array, calls: Dictionary) -> Variant:
+	var x: Dictionary = Connections.lean_challenged(job.run, ids + job.ctx, calls)
+	return null if x.impossible else float(x.lean.get(job.target, 0.0)) - float(job.bare.lean.get(job.target, 0.0))
+
+
+static func _slipped(job: Dictionary, id: String) -> float:
+	return _faded(int(job.g.w.day) - int(job.old[id])) if int(job.old[id]) >= 0 else 0.0
 
 
 ## How much of a card has slipped from the mind of somebody of middling Insight after `days`: what CONNECTIONS_ATTENTION_* do for real listeners.

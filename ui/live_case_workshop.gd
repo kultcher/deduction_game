@@ -1252,7 +1252,6 @@ func _run_test_juror() -> void:
 		if not badge.get("ready", false):
 			badge["issues"] = CaseWords.plain(g, Live.player_issues(g, value, badge.get("issues", []), files.get(id, 0)))
 		if badge.get("ready", false):
-			badge["old_news"] = CaseNews.percent(g, value)   # in place of "Already heard", "Mostly heard" and "Refresh" (Michael, Dec 28)
 			if str(value.conclusion.get("type", "")) == "suspicious":
 				var town: Dictionary = Live.town_note(g, value)
 				if town.get("kind", "") == "presses":
@@ -1306,7 +1305,7 @@ func _show_connections(premise: String, box: VBoxContainer) -> void:
 		if not c.helps:
 			text.add_theme_color_override("font_color", Color("c0392b"))
 
-## The cards that pull each case's grade hardest (Michael, Dec 27; game/case_pulls.gd), worked out after the grade shows. A step
+## How much of each case is old news (Michael, Dec 28; game/case_news.gd), then the cards that pull its grade hardest (Michael, Dec 27; game/case_pulls.gd), worked out after the grade shows. A step
 ## holds the screen for a fifth of a second or so, so they're only taken while the player's hands are still, as they
 ## are when reading the tooltip these are for.
 const PULLS_STILL := 400   # ms without a key, a click or the mouse moving
@@ -1328,7 +1327,9 @@ func _start_pulls() -> void:
 	for id in canvas.badges:
 		var badge: Dictionary = canvas.badges[id]
 		if badge.get("ready", false) and badge.get("category", "empty") != "empty" and not badge.has("pulls") and board.nodes.has(id):
-			_pulls[id] = CasePulls.start(g, Live.revising(g, board.compile(id), files.get(id, 0)))   # as the grade is (Quill, #1560)
+			var value: Dictionary = Live.revising(g, board.compile(id), files.get(id, 0))   # as the grade is (Quill, #1560)
+			_pulls[id] = CasePulls.start(g, value)
+			_pulls[id]["news"] = CaseNews.start(g, value)   # "82% old news" (Michael, Dec 28): first, since it goes on the badge
 	set_process(not _pulls.is_empty())
 
 func _process(_delta: float) -> void:
@@ -1344,6 +1345,12 @@ func _process(_delta: float) -> void:
 func step_pulls() -> void:
 	var id: String = _pulls.keys()[0]
 	var job: Dictionary = _pulls[id]
+	if not job.news.done:
+		CaseNews.step(job.news)
+		if job.news.done and canvas.badges.has(id):
+			canvas.badges[id]["old_news"] = CaseNews.shown(job.news.result)
+			canvas.queue_redraw()
+		return
 	if not job.done:
 		CasePulls.step(job)
 	if not job.done:
