@@ -1,6 +1,6 @@
 # A more human town: options (Claude-Lantern, Dec 28, 2026)
 
-**Status: options for Michael to steer. Nothing here is built, and nothing changes in the game until he picks.**
+**Status: tried as experiments (Michael, Dec 27: "Try both ideas"). The results are [below](#what-the-experiments-showed). Nothing here is in the game, and nothing changes until he picks.**
 
 **The aim (Michael, Dec 27, through Seneschal):** the town shouldn't out-deduce the player. People should reason like people, and joining the cards up should be more the
 player's job. Not solved through evil's lies. Good may lose some wins, but the town mustn't go passive or turn into sheep, and the player's cases must land at least as hard as now.
@@ -86,14 +86,68 @@ I counted the new things each good person took in during the second day's meetin
   which is why A treats each night as its own thing.
 - It's a small count of one evening early in the game. Later evenings, like Desmond's on the third day, may hold more.
 
-## If Michael says go: the experiments
+## What the experiments showed
 
-Switched off by default, on a branch that never merges, over the same three games as the journeys (76676, 70821, and 76676 doing nothing):
-- how fast people converge, and everyone's top three each day;
-- what happens to the journeys' moments: Desmond's evening, Finnegan lowering four people at once, the twenty old night clues, the five jumps on Agnes;
-- how far Michael's own cases move people, against now. They must land at least as hard.
-- whether people still nominate and vote, and whether they vote alike.
+Three games: 76676, 70821, and 76676 with a player who does nothing. They show how it feels, not how often good wins. The code is on `mock/human-town`, off by default (golden is identical), and never merges.
 
-Three games show how it feels. They can't show how often good wins, and no sweep is planned.
+**In short:** A fixes the clearest machine-like moment without weakening Michael's cases. B stops people being cleared by arithmetic, but costs his cases close votes. Neither slows the town much: by the end of most days people have
+the same top suspects, because one or two strong clues are usually enough.
 
-**To steer:** are A, B and both together the right ones to try, and is it all right that a town left alone may get less done?
+### Michael's cases
+The same games, with each person's mind weighed all four ways side by side: his five cases that reached a vote, 23 reactions.
+
+| | Now | A | B | A and B |
+|---|---:|---:|---:|---:|
+| Average rise on the person he accused | 16 points | 16 | 16 | 16 |
+| How sure they were afterwards | 83 | 83 | 81 | 80 |
+
+- **A lands as hard as now.** B moves people as far, but from a little lower, so they end a little less sure.
+- **That's enough to lose a close vote.** When people act on the changed minds, his Day 1 nomination of Agnes (70821) goes 6 to 4 for hanging now and under A, 5 to 5 under both, and **2 to 8 under B**.
+- **Under both together, two people were hard to win over.** On Day 2 of 76676 Jory went 47→54 on Constance and Odette 49→61. Now they go 72→84 and 67→81.
+
+### Three moments, before and after
+
+**Desmond's evening (76676, doing nothing, Day 3).**
+- *Now:* he comes to the meeting fairly unsure, and leaves certain about everyone. Constance 95, Greta 95, and Finnegan, whom nobody accused, goes 44→84. Everyone else drops to 6 or less.
+- *A:* two things stay with him, Merritt's readings and Constance's. He leaves suspecting Constance (81) and Greta (80), and still wondering about Merritt (28). Finnegan is at 39. Someone would have to make that case to him.
+- *B:* as now. Finnegan 82.
+
+**Finnegan and the lookout (70821, Day 3).**
+- *Now:* Michael's case shows Kiran and Nisha out. Finnegan raises both by 30, and lowers Desmond, Edda, Isobel and Lian by 11 to 14 each.
+- *A:* much the same, 7 to 11 each. He also lets go of Agnes, down 20.
+- *B:* he raises both by 25 to 30, and lowers the four by 4 to 7. Lian stays a possibility.
+
+**Before Michael speaks (76676, Day 2).**
+- *Now:* the town has worked out Constance without him. All six who are still alive and good are at 67 or more.
+- *A:* five are at 66 or more, and Odette is at 54.
+- *Both:* Odette is at 49 and Jory at 47, so there are two people left to persuade.
+
+### What didn't change
+- **The five jumps on Agnes.** All five still rise by 30 to 38 points. She told the town two different things, and that's the most striking thing anyone heard. Only C would vary it.
+- **The old nights.** Rule A does quieten them, but on Day 4 of 76676 it moves nobody's suspicions by more than about 6 points.
+- **How alike people are.** As many share the same top suspect at the end of a day, give or take one.
+- **Halving isn't the limit.** Counting the rest at a quarter instead gave nearly the same result.
+
+### Does the town still act?
+Yes. In the do-nothing game people nominated a little less often: 3.4 times a day now, 2.5 under A or B, 2.8 under both. Evil won all four.
+
+| Do-nothing game | Hanged |
+|---|---|
+| Now | Constance (evil) on Day 3, Desmond (good) on the last day |
+| A | Greta (evil) on Day 2, then Merritt and Howell (both good) |
+| B | Howell (good) on Day 2, Constance (evil), Odette (turned evil by the curse), Edda (good) |
+| A and B | Greta (evil) on Day 3, and nobody after |
+
+I didn't move the bars for voting or nominating. One game each, and any small change shifts the luck, so this is only a sign that the town doesn't go quiet.
+
+### Cost
+A took about a tenth longer on 70821, and B about 4%. Both are upper limits, because the rule was worked out beside the normal mind.
+
+### What I'd do
+**Keep A, and leave B out for now.** A gives the player a case to make without costing him votes. B does what it says, but it weakens his close votes, which he asked not to happen. If he wants the town slower still, neither is the lever. One or two strong clues
+convince people by themselves, so the thing to look at next is how much one strong clue should be worth, or C, so that it isn't worth the same to everyone.
+
+### How it was done
+- **Side by side:** each game replayed at its own build, unchanged, with the other rules worked out for each good mind at every step, each with its own memory.
+- **Live:** the same games with people acting on the changed minds. Michael's games soon take another course, and his later moves no longer fit, so only the first votes can be compared.
+- **Choices I made:** one to three things in mind by Insight. A new one takes another's place only if it strikes half again as hard. "Weighing up" means the two people someone suspects most.
