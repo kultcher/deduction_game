@@ -32,7 +32,7 @@ at the podium (card answers): 24 December 2026, against `c4da6c94`. Card picks s
 the Augur (section 2): 24 December 2026, against `936b23b7`. The Diviner (sections 3 and 4): 24 December 2026, against
 `92f47a5a` with #1401. Knowing the Changeling was dead (section 4): 24 December
 2026, against `1a3bdd82` with #1413. Which roles are possible (section 4): 26 December 2026, against `71eb17c4`. The Maniac's traces (section 3): 25 December 2026, against `a31a61ef`. A neighbour who noticed
-you stay in (section 2): 25 December 2026, against `6b3a5ca2`.
+you stay in (section 2): 25 December 2026, against `6b3a5ca2`. Owning up to a night out (section 4): 27 December 2026, against `ba5594d9`.
 
 ## Keeping this current
 
@@ -675,6 +675,9 @@ not NPC memory of the answer as a fact.
   rates stay for the Unrequited, claimed or in the worlds where they hold it; for a lie they've
   since excused; and for a Sexton on the night they tolled (`_own_home_out_rate` in
   `workshop/live_activity_pack.gd`).
+  An excused lie is softer still: about 1 in 3 when it's excused by an answer given when confronted, and a little over 1 in 4 when
+  they own up unasked, by claiming a gift that walks with a report for that very night, told no earlier than the "home" (Michael,
+  Dec 26 and 27; playtest 70821). Both ways, it counts once, as the first. What order things were said in is the order the listener heard them. A Medium who tells of a visit has said they were out that night. Evil's bluff counts the same (`LiveAssessment._mark_excuses`).
 - **What a fallen curse proves, to evil's estimate of the town too.** A Revenant's curse, beside the vote
   and the hanging it fell on, proves the hanged soul was evil and that someone who voted for it has
   turned. Townsfolk's own views read that from the public record, and so does the view evil uses to guess
@@ -867,6 +870,9 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
 - **2026-12-27 (a Lamplighter's answer, someone called to confess; Michael, Dec 27):** The roles a player could choose left out anyone a Confessor had called from their bed, though
   a Lamplighter counts them. → Whoever a Confessor says they heard that night is a choice, "Called to confess (Finnegan)", and names that person as out. One the Confessor
   can't name is a plain "Called to confess": one more person out, and nobody named. `test_lamp_answer`.
+- **2026-12-27 (owning up to a night out; Michael, Dec 26 and 27; playtest 70821):** Someone who said "I was home", then claimed a gift that walks with a report for that very
+  night, was held to the lie in full unless they'd admitted it when confronted. → Owning up that way softens it, though less than an admission does. It goes by what was said, so evil's
+  bluff gets it too. In 70821 the first vote on Agnes, a Wakeman, falls from 6 to 3 of the 6 needed. `test_caught_lie_softening`.
 - **2026-12-27 (Lying means it isn't so; Michael, Dec 27; playtest 54667):** Calling a reading a lie said only that its teller was evil, and only
   where the case's other cards already clashed with it: marking Isobel's reading Lying in case #174 changed nothing. → It says the teller is evil and the
   reading false, on the player's word, for the Burden premise's small push (section 3), and the grade says beside itself what the case would be worth if the
