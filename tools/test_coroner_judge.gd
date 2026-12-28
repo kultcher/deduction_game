@@ -220,9 +220,13 @@ func _poison(view: Dictionary, listener: Dictionary, f: Dictionary, list: Callab
 		var l: Dictionary = listener.duplicate(true)
 		l["npc_trust"] = {f.c: 0.9}.merged(trusts, true)
 		return Challenges.poison_chance(v, l, 1, f.t)
-	check(absf(through.call({"relay_source": f.s}, {f.s: 0.0}) - plain) < 1e-9, "a Medium the listener doesn't trust can't clear the dead person of poison with a trusted Coroner's name")
-	var half: float = through.call({"relay_source": f.s}, {f.s: 0.5})
-	check(half > off and half < plain, "one half trusted, partly")
+	# Whoever passes on the dead's words is a Medium, who walks at night: if they were seen out, that alone says it wasn't to poison anyone.
+	# So the comparison has them pass on a list that says nothing of the Poisoner (Bailiff, Dec 27).
+	var medium: Dictionary = {"relay_source": f.s}
+	var says_nothing: float = through.call(medium.merged({"data": {"target": f.t, "chosen": 1, "roles": ["demon"], "partial": true}}), {f.s: 0.0})
+	check(absf(through.call(medium, {f.s: 0.0}) - says_nothing) < 1e-9, "a Medium the listener doesn't trust can't clear the dead person of poison with a trusted Coroner's name")
+	var half: float = through.call(medium, {f.s: 0.5})
+	check(half > through.call(medium, {f.s: 1.0}) and half < says_nothing, "one half trusted, partly")
 	check(absf(through.call({"passed_by": {f.s: {"day": 2, "phase": "evening"}}}, {f.s: 0.0}) - plain) < 1e-9, "nor can someone distrusted who passed it on")
 	check(absf(through.call({"passed_by": {f.s: {"day": 2, "phase": "evening"}, f.l: {"day": 2, "phase": "evening"}}}, {f.s: 0.0, f.l: 1.0}) - off) < 1e-9, "unless someone trusted passed it on as well")
 

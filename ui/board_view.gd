@@ -17,6 +17,7 @@ signal person_context_requested(id) # right-click a person's row label
 signal card_context_requested(num, at)
 
 const StandIn = preload("res://ui/stand_in.gd")
+const WorkerGuard = preload("res://ui/worker_guard.gd")
 const GameBoard = preload("res://game/game_board.gd")
 const C = preload("res://sim/content.gd")
 const CardModel = preload("res://game/card_model.gd")
@@ -310,6 +311,8 @@ func _lod() -> int:
 	return 0 if zoom < 0.55 else (1 if zoom < 1.3 else 2)
 
 func _draw() -> void:
+	if WorkerGuard.stands_in(self):
+		return
 	_items = []
 	_row_hits = []
 	_extra_hits = []

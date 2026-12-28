@@ -68,13 +68,26 @@ harmless, and `Connections.cache_verify` is clean. It then re-baselines like any
 and its entry below says what moved. The full rule is in CLAUDE.md under "Performance belongs
 to Argon".
 
-### Current baseline (Dec 27, Archivist bluffs usually name a Minion that isn't in play): `baseline_752fa02`
+### Current baseline (Dec 28, the Storyteller chooses a rumour's other name): `baseline_b1f59f7`
+
+`tools/golden/baseline_b1f59f7/` is a local Linux capture of `claude/beadle-rumour-pair` at `b1f59f7` (main at `194f146` merged in), captured twice and identical. It is `baseline_110c5c9` with the Storyteller choosing whom a true rumour names beside the burden's real holder (Michael, Dec 26). Both games below change from day 1, because the Rumormonger hears a different name.
+- **54875 (10 NPCs):** Constance hears "one of Edda and Desmond is Unrequited" instead of "Lian and Desmond". Isobel, the Changeling, is hanged on day 2 by 7 votes to 2, instead of on day 3 by 7 to 1. The Demon kills Desmond, Lian and Greta instead of Howell, Lian and Greta. Still running at day 4.
+- **98933 (10 NPCs):** Bartholomew hears "one of Odette and Lian is Marked" instead of "Odette and Merritt". Day 2 ends in a tie between Howell and Isobel, so nobody hangs. On day 3 Isobel, the good Surveyor, is hanged by 7 votes to 2, instead of Agnes, the Poisoner, by 5 to 3. The Demon kills Lian and Merritt, with nobody dead on night 2, instead of Lian, Howell and Nisha. Still running at day 4.
+- **42, 692 and 900:** identical to `baseline_110c5c9`.
+
+### Previous baseline (Dec 28, one past for all the readings): `baseline_110c5c9` (replaced Dec 28)
+
+`tools/golden/baseline_110c5c9/` is a local Linux capture of `claude/one-past` at `110c5c9` (main at `4e990b2` merged in), captured twice and identical. The judge holds everyone's readings to one past where a Scion may have risen (#1571). **No play changes on any seed:** everything said and done is the same.
+- **42 (7 NPCs):** private beliefs move by about 0.002. **54875 (10):** one figure by 0.001. **692 and 98933 (10):** by rounding only.
+- **900 (7):** identical to `baseline_752fa02`.
+
+### Earlier baseline (Dec 27, Archivist bluffs usually name a Minion that isn't in play): `baseline_752fa02` (replaced Dec 28)
 
 `tools/golden/baseline_752fa02/` is a local Linux capture of `claude/beadle-archivist-bluffs` at `752fa02` (main at `c023f48` merged in), captured twice and identical. It is `baseline_528cb23` with a made-up Archivist reading naming a Minion that isn't in play about two times in three, and never the Revenant unless it's the only one (Michael, Dec 27).
 - **692 (10 NPCs):** Finnegan's made-up reading, "one of Agnes and Nisha is the Scion", names the Changeling instead, and Nisha and Agnes repeat it. Private beliefs move by up to 0.04. Every nomination, vote, hanging and kill is the same, with Howell, the Demon, hanged on day 3. Still running at day 4.
 - **42, 54875, 900 and 98933:** identical to `baseline_528cb23`.
 
-### Previous baseline (Dec 27, a Scion that has risen since a reading): `baseline_528cb23` (replaced Dec 27)
+### Earlier baseline (Dec 27, a Scion that has risen since a reading): `baseline_528cb23` (replaced Dec 27)
 
 `tools/golden/baseline_528cb23/` is a local Linux capture of `claude/risen-scion` at `528cb23` (with #1561, #1565, #1560, #1540 and #1554 merged in), captured twice and identical. **No play changes on any seed.** An Archivist's or Chronicler's reading now allows that the Scion it found may be the Demon since.
 - **692 (10 NPCs):** after Hollis (now Howell) is hanged on day 3, the town's private suspicions move by at most 0.04. Everything said and done is the same: the block, the votes, and the hanging of Hollis by 5 votes to 3. The case is still running at day 4.

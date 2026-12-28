@@ -23,6 +23,7 @@ const UITheme = preload("res://ui/theme.gd")
 const TraceSolver = preload("res://workshop/trace_solver.gd")
 const LocationSolver = preload("res://workshop/location_solver.gd")
 const TraceTooltip = preload("res://ui/trace_tooltip.gd")
+const WorkerGuard = preload("res://ui/worker_guard.gd")
 const GradeTip = preload("res://ui/workshop_grade_tip.gd")
 const TermDefs = preload("res://ui/term_defs.gd")
 const AssumptionCards = preload("res://ui/workshop_assumptions.gd")
@@ -207,6 +208,8 @@ func _screen(rect: Rect2) -> Rect2:
 	return Rect2(rect.position * zoom + pan, rect.size * zoom)
 
 func _draw() -> void:
+	if WorkerGuard.stands_in(self):
+		return   # looking cards up fills the solver's caches, which the command uses too (Argon on #1583)
 	strings.board()
 	if model == null:
 		strings.render()

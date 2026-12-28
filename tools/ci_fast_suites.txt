@@ -95,6 +95,7 @@ test_diviner_judge
 test_double_claim
 test_doubt_allowances
 test_doubted_batch_parity
+test_every_past
 test_evidence_context
 test_evidence_honesty
 test_evidence_stats
@@ -302,6 +303,7 @@ test_roles_people
 test_roles_registry
 test_roles_secrets
 test_roles_shelter
+test_rumour_pair
 test_score
 test_script_card
 test_script_editor_bluffs
@@ -384,6 +386,7 @@ test_witness_window_alibi
 test_wording_23973
 test_wording_89077
 test_words_fit_votes
+test_worker_reads
 test_workshop
 test_workshop_attention
 test_workshop_canvas

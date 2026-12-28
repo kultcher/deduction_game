@@ -284,6 +284,8 @@ func _place() -> void:
 	panel.position = NoteFrame.clear_of(home, sz, NoteFrame.live_buttons(m), vp)
 
 func _process(_delta: float) -> void:
+	if preload("res://ui/worker_guard.gd").running():
+		return
 	# Something has finished (a speech, a cutscene) without a refresh.
 	if not queue.is_empty() and panel != null and m != null and m.g != null and panel.visible == _held():
 		_show()

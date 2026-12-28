@@ -348,7 +348,6 @@ static func test_juror(g, value: Dictionary, hear_claims: bool = true) -> Dictio
 	if not believed.is_empty():
 		result["if_believed"] = believed
 	feedback(prepared.view, judged, ev, result)
-	guard_reasons(prepared.view, judged, ev, result)
 	# A weak or contrary accusation that points more at someone else (Michael, Nov 20 & Nov 28):
 	# driven directly from `heard` (`ProfileJudge` posteriors) rather than full-weight `CaseEval`,
 	# comparing each rival's heard odds-ratio shift against the target's (case #21798).
@@ -1292,85 +1291,6 @@ static func feedback(view: Dictionary, case_data: Dictionary, ev: Dictionary, re
 		if float(mine.get("posterior", 0.0)) - float(mine.get("prior", 0.0)) > 0.05:
 			result["against"] = target
 			result["raises_text"] = "These cards make %s look more suspicious, not less." % Solver.person_name(view, target)
-
-## A Warden's guard on a quiet night that the case cites (LiveActivity.quiet_guard_cards,
-## the ones the route uses): each that moved the subject by at least a reason's weight
-## (REASON_MIN_ITEM_CONTRIB) on its own goes in result["guards"] as {warden, guarded,
-## night, saved, report (card id), quiet (the night's quiet card id, or ""), shift (the
-## subject's chance with that guard's route, less without it)}. One guard is judged once more
-## with the guards off; with several, each is left out in turn (Codex on #243). The factor
-## and compiled-case keys carry the switch and the skip list. Only when the case cites one.
-static func guard_reasons(view: Dictionary, case_data: Dictionary, ev: Dictionary, result: Dictionary) -> void:
-	var Solver = preload("res://workshop/solver.gd")
-	var LiveActivity = preload("res://workshop/live_activity.gd")
-	var Tuning = preload("res://sim/tuning.gd")
-	var CaseEval = preload("res://workshop/case_eval.gd")
-	var target: String = case_data.conclusion.get("target", "")
-	if target == "" or ev.get("impossible", false) or not ev.has("people") or not ev.people.has(target):
-		return
-	var guards: Array = LiveActivity.quiet_guard_cards(view, Solver.selected(view, case_data))
-	if guards.is_empty():
-		return
-	var with_p: float = float(ev.people[target].posterior)
-	var out: Array = []
-	for g in guards:
-		var was_on: bool = LiveActivity.quiet_guards_enabled
-		var was_skip: Array = LiveActivity.quiet_guards_skip
-		if guards.size() == 1:
-			LiveActivity.quiet_guards_enabled = false
-		else:
-			LiveActivity.quiet_guards_skip = [g.report]
-		var ev_off: Dictionary = CaseEval.evaluate(view, case_data)
-		LiveActivity.quiet_guards_enabled = was_on
-		LiveActivity.quiet_guards_skip = was_skip
-		if ev_off.get("impossible", false) or not ev_off.get("people", {}).has(target):
-			continue
-		var shift: float = with_p - float(ev_off.people[target].posterior)
-		if absf(shift) < Tuning.Workshop.REASON_MIN_ITEM_CONTRIB:
-			continue
-		var quiet: String = ""
-		for card in view.cards:
-			if card.get("kind", "") == "quiet" and int(card.get("night", -1)) == int(g.night):
-				quiet = str(card.get("id", ""))
-				break
-		out.append({"warden": g.source, "guarded": g.target, "night": g.night, "saved": g.saved, "report": g.report, "quiet": quiet, "shift": shift})
-	if not out.is_empty():
-		result["guards"] = out
-
-## The Test juror's reason line for each quiet-night guard in `result["guards"]` (Herald,
-## Nov 19; debug text, so Michael's Nov 18 rule needs no wording approval): which cards,
-## what they argue, and how far they move the case. Card numbers are board numbers.
-static func guard_reason_lines(g, result: Dictionary, case_value: Dictionary = {}) -> Array:
-	var C = preload("res://sim/content.gd")
-	var number_of = func(id: String) -> int:
-		if id == "":
-			return 0
-		for c in g.board:
-			if c.kind != "deduction" and not c.get("deleted", false) and card_is(c, id):
-				return int(c.n)
-		return 0
-	var name_of = func(pid: String) -> String:
-		return g.w.by_id[pid].name if g.w.by_id.has(pid) else pid
-	# `shift` moves the subject's chance of being evil, so for a case that someone is good
-	# (or Marked, an innocent who registers evil) a rise works against it (Codex on #299).
-	var innocence: bool = preload("res://sim/deduction.gd").spoken_type(case_value.get("conclusion", {})) in ["good", "marked"]
-	var out: Array = []
-	for gd in result.get("guards", []):
-		var warden: String = name_of.call(str(gd.warden))
-		var guarded: String = name_of.call(str(gd.guarded))
-		var night: String = C.spoken_night(int(gd.night), -1)
-		var report_n: int = number_of.call(str(gd.report))
-		var quiet_n: int = number_of.call(str(gd.get("quiet", "")))
-		var line: String = "%s%s guarded %s's door on %s" % ["#%d " % report_n if report_n > 0 else "", warden, guarded, night]
-		if quiet_n > 0:
-			line += ", and #%d no one died that night" % quiet_n
-		line += ": if %s is a working Warden, the Demon came to %s's door that night." % [warden, guarded]
-		var helps: bool = (float(gd.shift) > 0.0) != innocence
-		# No points (Herald, Nov 19): the badge is an average listener's, and the judge's
-		# per-guard share would be a full-weight figure.
-		line += " This %s the case." % ("strengthens" if helps else "weakens")
-		out.append(line)
-	return out
 
 ## "Connections" (Find Links, rebuilt on the shared model): board cards not yet in this
 ## case that bear on its premise, ranked by how far each would move the test juror, up
