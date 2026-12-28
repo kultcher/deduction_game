@@ -1040,7 +1040,7 @@ Right-clicking a string cuts it, and Undo ties it again (Michael, Dec 26).
 - **"X holds a Burden"** (Michael, Dec 23; `workshop/burden_case.gd`). The case's own evidence carries it: how far
   its new cards move each listener's chance that X is the holder. The player's word adds a small push, about 3% to 5%
   for a listener at the usual credibility, which is all a case with nothing new brings. Only one burden is in play,
-  so backing one claimant tells against the others, and against what their burden would excuse. A Burden confession's reactive discount only applies to an adverse reading actually about the claimant (or their home block if unnamed), rather than one that merely cleared others; the walker-excuse rule still applies to relevant night sightings (#1609).
+  so backing one claimant tells against the others, and against what their burden would excuse.
 - **Premise → card links** mean "this card's line runs through that premise", and the
   canvas labels them "given <premise>" (#159, triage 5.1). Only cases from before Workshop tabs have
   them (Michael, Dec 23).
