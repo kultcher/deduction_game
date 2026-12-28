@@ -20,3 +20,14 @@ pass. In a real window (under xvfb), a script played seeds 42 and 84166 to Day 3
 wait, and nothing errored. It played no Workshop cases.
 
 **Not covered:** pop-up windows that read the game when opened. Input is blocked while a command runs, so nothing opens them then.
+
+**After Argon's review:**
+- **The Workshop's canvas** settles before it draws too. It draws from a snapshot, but looking cards up fills the solver's shared
+  caches, which the command uses as well. A string landing on it holds still meanwhile.
+- **The case tray and a profile's row of places** settle before they draw.
+- **"Connections"** waits for a command, as the grade does.
+- When a drawing does have to wait, that one frame shows the town after the command, before the rest of the screen catches up. Argon
+  and I both think that's fine.
+
+`test_worker_reads` now has 15 checks; four of the six new ones fail without these. The screen suites pass again. The same two games in a
+real window, with the Workshop opened before each command, never made a drawing wait.

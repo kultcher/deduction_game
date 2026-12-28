@@ -67,6 +67,39 @@ func _run() -> void:
 	check(drawn[0] > 0 and not WorkerGuard.running(), "drawn anyway, it waits for the command to finish")
 	await _done()
 
+	# Every picture that reads the game, or looks cards up in the solver, drawn while a command runs (Argon on #1583).
+	var tray = preload("res://ui/deduction_tray.gd").new()
+	tray.g = scene.g
+	var strip = preload("res://ui/place_strip.gd").new()
+	strip.show_person(scene.g, scene.g.w.npcs[0])
+	var town = preload("res://ui/cast_list.gd").new()
+	town.setup(scene.g)
+	var board = preload("res://ui/board_view.gd").new()
+	board.g = scene.g
+	board.state = scene.case_state
+	var canvas = preload("res://ui/workshop_canvas_view.gd").new()
+	for v in [["the case tray", tray], ["a profile's row of places", strip], ["the townsfolk list", town], ["the case board", board], ["the Workshop", canvas]]:
+		v[1].size = Vector2(400, 300)
+		root.add_child(v[1])
+		await process_frame
+		await process_frame
+		_command(400)
+		await _started()
+		v[1].queue_redraw()
+		await process_frame
+		await process_frame
+		check(not WorkerGuard.running(), "drawn meanwhile, %s waits for the command" % v[0])
+		await _done()
+		if v[1] != canvas:
+			v[1].queue_free()
+	canvas.strings._landing = {"a>b": 0.0}
+	_command(300)
+	await _started()
+	canvas.strings._process(0.1)
+	check(canvas.strings._landing["a>b"] == 0.0, "a string landing in the Workshop holds still")
+	await _done()
+	canvas.queue_free()
+
 	# A count going round at a meeting.
 	var view = scene.meeting_view
 	view._target = {"nobody": 1.0}
