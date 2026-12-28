@@ -1,12 +1,6 @@
-<<<<<<<< HEAD:tools/test_night_watch_bluff.gd
-## Evil and the Night Watch (the Night Watch's rules, Michael, Dec 24): its made-up reports, the night story that goes with them, and
-## how anyone it says it saw takes it.
-##   godot --headless --path . --script res://tools/test_night_watch_bluff.gd
-========
 ## Evil and the Night Watch (Michael, Dec 24 and 28): its made-up reports, the night story that goes with them, and
 ## how anyone it says it saw takes it.
 ##   godot --headless --path . --script res://tools/test_nightwatch_bluff.gd
->>>>>>>> origin/claude/quill-night-watch:tools/test_nightwatch_bluff.gd
 extends SceneTree
 const Seeds = preload("res://tools/fixture_seeds.gd")
 const C = preload("res://sim/content.gd")
@@ -107,11 +101,7 @@ func _run() -> void:
 	# The night story.
 	d.claim_public = true   # injected: claimed before the town, as it would once asked for its gift
 	d.claimed_role = "nightwatch"
-<<<<<<<< HEAD:tools/test_night_watch_bluff.gd
-	check(rdef.uses_night_duty_alibi(w, d, night, false), "asked where it was, it was on its round")
-========
 	check(rdef.uses_night_duty_alibi(w, d, night, false), "asked where it was, it was on its watch")
->>>>>>>> origin/claude/quill-night-watch:tools/test_nightwatch_bluff.gd
 	var alibi: Dictionary = rdef.night_duty_alibi(w, d, night, false, d.home_block, Mind, C.block_name)
 	check(str(alibi.fact.block) == str(own.data.block), "on the block its report names")
 	var told: Dictionary = {"kind": "saw", "who": own.data.who, "block": own.data.block, "day": night, "phase": C.NIGHT}
