@@ -259,7 +259,7 @@ static func _reading(w, n, card: Dictionary) -> String:
 	# Passed on unnamed, it could be anyone's who read the same: true if any of theirs was, and a lie only if all of them were.
 	var found: Array = []
 	for x in ([n] if n != null else w.npcs):
-		for e in x.info_log:
+		for e in Picks.own_readings(x, str(card.get("role", ""))):
 			if str(e.get("role", "")) == str(card.get("role", "")) and int(e.get("day", -1)) == int(card.get("day", -1)) and Social.reading_data_key(e.get("data", {})) == Social.reading_data_key(card.get("data", {})):
 				found.append(_entry(w, x, e))
 	return "" if "" in found else "broken" if "broken" in found else "lie"

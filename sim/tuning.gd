@@ -1261,6 +1261,11 @@ class CardPicks:
 	const RELEVANT_ODDS = 1.5
 
 
+class InfluenceReport:
+	## The influence report, on the reveal (game/influence_attribution.gd). A yes vote you moved is "tipped", rather than "won over", when
+	## it passed by less than this.
+	const TIPPED_MARGIN = 0.05
+
 class WhyLost:
 	## "Why you lost", on the reveal (game/why_lost.gd; Michael, Dec 26). Someone stood out if the player's board gave them at least this
 	## chance of being the Demon, among those alive at the last meeting.

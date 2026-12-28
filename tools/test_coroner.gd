@@ -258,6 +258,19 @@ func _player() -> void:
 	out = Mind.answer_gift(w, n, 4)
 	check(_said(n, "coroner_chose", out, {"target": name_of}) and n.dialogue_memory.get("coroner_confided", {}).get("to", "") == "player", "trusted, the Demonologist is told")
 	check(out.facts.any(func(x): return str(x.get("role", "")) == "coroner" and x.get("data", {}) == {"target": f.s.id, "chosen": 1, "assigned": true}), "with the card")
+	# True, so it isn't a lie to "Why you lost", and calling it one is a wrong pick (Steward, Dec 28, A9).
+	var word: Dictionary = out.facts.filter(func(x): return x.get("data", {}).get("assigned", false))[0]
+	var WhyLost = load("res://game/why_lost.gd")
+	var Picks = load("res://game/card_picks.gd")
+	f.g.board.append(word.merged({"n": f.g.board.size() + 1}))
+	var view: Dictionary = load("res://game/workshop_canvas.gd").view(f.g)
+	var as_card: Dictionary = view.cards.filter(func(x): return x.get("data") is Dictionary and x.data.get("assigned", false))[0]
+	var called: Array = Picks.picks_of(f.g, view, {"cards": [as_card.id], "answers": {}, "reading_challenges": {as_card.id: {"mode": "lying"}}})
+	check(WhyLost.falsehood(w, word) == "", "\"I chose X\" isn't a lie")
+	check(called.size() == 1 and called[0].right == false, "and calling it one is a wrong pick")
+	var other: Dictionary = word.duplicate(true)
+	other.data.target = w.living_good().filter(func(m): return m != n and m != f.s)[0].id
+	check(WhyLost.falsehood(w, other) == "lie", "naming someone they never chose still is")
 	var friend = w.living_good().filter(func(m): return m != n and m != f.s)[0]
 	n.npc_trust[friend.id] = 0.95
 	w.decision_draw_override = func(_d, _p, _who, _topic, _t, _e, _draw, _n): return 0.0   # its draw would say yes

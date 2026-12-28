@@ -230,8 +230,16 @@ func _real_misreads() -> void:
 func _never_heard() -> void:
 	var early = _town("day2")
 	early.w.demon_id = "agnes"
-	var kirans := "%s's archivist reading (night 0)" % early.w.by_id.kiran.name
+	var kirans := "%s's Archivist reading (the night before you arrived)" % early.w.by_id.kiran.name
 	check(CaseMetrics.demon_evidence_unheard(early.w, early.board) == [kirans] and _result(early).missing == [kirans], "a reading Kiran hadn't told by Day 2 is listed")
+	# Dated by what they are: the same reading, had it been taken by day, and one from a later night (Steward, Dec 28, A5).
+	var his: Dictionary = early.w.by_id.kiran.info_log[0]
+	var dated: Array = [int(his.day), his.get("phase", 3)]
+	his.merge({"day": 2, "phase": 2}, true)
+	check(CaseMetrics.demon_evidence_unheard(early.w, early.board) == ["%s's Archivist reading (day 2)" % early.w.by_id.kiran.name], "a reading taken by day is a day's")
+	his.phase = 3
+	check(CaseMetrics.demon_evidence_unheard(early.w, early.board) == ["%s's Archivist reading (night 2)" % early.w.by_id.kiran.name], "and one taken at night a night's")
+	his.merge({"day": dated[0], "phase": dated[1]}, true)
 	var late = _town("day3")
 	late.w.demon_id = "agnes"
 	check(kirans in CaseMetrics.demon_evidence(late.w, late.board).reachable and CaseMetrics.demon_evidence_unheard(late.w, late.board).is_empty(), "told on Day 3, it isn't")

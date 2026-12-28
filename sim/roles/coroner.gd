@@ -219,6 +219,12 @@ func _confide_to(w, n, to: String) -> Dictionary:
 	return e
 
 
+## The choice it has told somebody, true whoever it's asked of: it isn't in info_log.
+func told_apart(n) -> Array:
+	var told: Dictionary = n.dialogue_memory.get("coroner_confided", {})
+	return [told.entry] if told.has("entry") else []
+
+
 ## Asked by the Demonologist about its gift while its person lives (docs/design/coroner_lines.md, a and b; Michael, Dec 25). They can be the one
 ## it tells, trusted as much as a friend would have to be. Otherwise it says it has chosen, and why it won't say whom.
 func answer_gift_custom(w, n, _first_time: bool, tier: int, lines: Array, facts: Array, mind, _night_name: Callable, _block_name: Callable) -> Dictionary:

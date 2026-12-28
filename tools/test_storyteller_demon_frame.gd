@@ -43,6 +43,22 @@ func _as_broken(holder, role: String, f: Callable) -> void:
 	holder.poisoned = saved_poison
 
 
+## How often the reveal's notes on `reader` disagree with what they heard: a true answer noted as misleading, or a false one left out or noted as
+## something else. The Steward's Dec 14 F1 feared an answer turned back to the truth for the Demon frame would keep its note. It can't: the frame
+## is always good (a turned one is replaced), so the answer that clears it is the true one, and turning it always makes it false.
+func _misnoted(w, reader, readings: int, read: Callable) -> int:
+	var bad: int = 0
+	for i in readings:
+		var from: int = w.storyteller.drama.size()
+		var e: Dictionary = read.call()
+		if e.is_empty():
+			continue
+		var notes: Array = w.storyteller.drama.slice(from).filter(func(d): return d.kind == "poisoned" and d.get("reader", "") == reader.id)
+		if notes.map(func(d): return d.reported) != ([] if e["true"] else [e.data.same]):
+			bad += 1
+	return bad
+
+
 func _init() -> void:
 	Storyteller.mode_override = ""
 	var found: Dictionary = FixtureSeeds.search_deal(func(g):
@@ -115,6 +131,8 @@ func _init() -> void:
 						continue
 					if EvilFrames.clears_demon_frame(w, {"role": "magistrate", "data": e.data}):
 						cleared += 1
+				var misnoted: int = _misnoted(w, mag, 300, func(): return C.role_def("magistrate").generate_reading(w, mag, {}, Mind))
+				_check(misnoted == 0, "a broken Magistrate, %s: the reveal notes the answers it heard that were false, and no others (%d of 300 wrong)" % [mode, misnoted])
 				_check(cleared == 0, "a broken Magistrate on a nomination of the Demon frame by a %s soul, %s: never clears it (%d)" % ["evil" if nominator.is_evil() else "good", mode, cleared]))
 		w.public_log.pop_front()
 
@@ -138,6 +156,8 @@ func _init() -> void:
 					on_block += 1
 					if SurveyorDef.clears_demon_frame(w, str(e.data.block), bool(e.data.same)):
 						cleared += 1
+				var misnoted: int = _misnoted(w, surveyor, 600, func(): return C.role_def("surveyor").generate_reading(w, surveyor, {}, Mind))
+				_check(misnoted == 0, "a broken Surveyor, %s: the same (%d of 600 wrong)" % [mode, misnoted])
 				_check(cleared == 0, "a broken Surveyor on the Demon frame's block, %s: never clears it (%d of %d)" % [mode, cleared, on_block]))
 	else:
 		print("test_storyteller_demon_frame: no Surveyor block case on this deal")
