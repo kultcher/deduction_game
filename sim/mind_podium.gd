@@ -570,7 +570,7 @@ static func press_card(w, d, card: Dictionary, grounds: bool) -> Dictionary:
 ## readings already went out through the public claim paths; sightings go through the
 ## usual public-sighting delivery; alibis, refusals, hints and confessions are heard here,
 ## weighted by each listener's trust in the speaker (as the defence is).
-static func _town_hears(w, d, facts: Array) -> void:
+static func _town_hears(w, d, facts: Array, to: Array = []) -> void:
 	for f in facts:
 		var kind: String = f.get("kind", "")
 		if kind == "sighting":
@@ -586,7 +586,7 @@ static func _town_hears(w, d, facts: Array) -> void:
 		card["phase"] = int(f.get("phase", w.phase))
 		var receipt: Dictionary = WorkshopLedger.Evidence.normalize_card(card)
 		var eid: String = "podium:%s:%s" % [d.id, receipt.id]
-		for l in w.living():
+		for l in (w.living() if to.is_empty() else to):  # `to`: only these (Burdens.town_keeps)
 			if l == d:
 				continue
 			# "tell" + workshop_card is the kind the shared model reads as testimony

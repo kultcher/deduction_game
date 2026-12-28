@@ -711,18 +711,24 @@ static func reveal_cost(w, o, listeners: Array) -> void:
 ## found from playtest 76676). Said again, it's the same claim, not a second one: only the first telling is kept, or an honest Ill-Omened, who must warn
 ## the town at every nomination, would be suspected more each time. Giving up a love (`spell_broken`) is news even to those who knew of it.
 static func town_keeps(w, n, fact: Dictionary) -> void:
-	if not fact.get("spell_broken", false) and w.living().all(func(l): return l == n or _holds_told(l, n, str(fact.get("secret_kind", "")))):
-		return
-	load("res://sim/mind_podium.gd")._town_hears(w, n, [fact])
+	var to: Array = w.living().filter(func(l): return l != n and (fact.get("spell_broken", false) or not holds_told(l, n, fact)))
+	if not to.is_empty():
+		load("res://sim/mind_podium.gd")._town_hears(w, n, [fact], to)
 
-## Whether `l` (evil: its good self) already keeps `n`'s own word, given before the town, that they hold `kind`.
-static func _holds_told(l, n, kind: String) -> bool:
+## Whether `l` (evil: its good self) already keeps `n`'s own word, given before the town, that says all this one does: the same Burden, the same
+## love (a bluffer who changes whom it loves has said something new), and not only for some other night, since a card told for a night explains
+## that night alone (Lantern's review, Dec 28; two nights are two cards, playtest 58715).
+static func holds_told(l, n, fact: Dictionary) -> bool:
 	var mind = l.shadow if l.is_evil() and l.shadow != null else l
+	var said: Dictionary = load("res://workshop/live_evidence.gd").normalize_card(fact)
 	for e in mind.ledger.values():
 		var meta: Dictionary = e.get("meta", {})
 		var card = meta.get("workshop_card", {})
-		if (meta.get("workshop_public", false) or str(meta.get("kind", "")) == "defence") and card is Dictionary and str(card.get("kind", "")) == "secret" \
-				and str(card.get("source", "")) == n.id and str(card.get("content", {}).get("secret_kind", "")) == kind:
+		if not (meta.get("workshop_public", false) or str(meta.get("kind", "")) == "defence") or not card is Dictionary or str(card.get("kind", "")) != "secret" or str(card.get("source", "")) != n.id:
+			continue
+		if str(card.content.get("secret_kind", "")) != str(said.content.get("secret_kind", "")) or str(card.content.get("beloved", "")) != str(said.content.get("beloved", "")):
+			continue
+		if str(card.observed_at.phase) != "night" or (str(said.observed_at.phase) == "night" and int(card.observed_at.day) == int(said.observed_at.day)):
 			return true
 	return false
 

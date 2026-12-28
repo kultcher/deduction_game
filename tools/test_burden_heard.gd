@@ -51,7 +51,37 @@ func _dealt(kind: String) -> Dictionary:
 func _holders(w, n) -> int:
 	return w.living().filter(func(m): return m != n and not _held(m, n).is_empty()).size()
 
+## A love confessed for one night, then told in general: the second says more, so both are kept (Lantern's review, Dec 28).
+func _nights() -> void:
+	var f: Dictionary = _dealt("unrequited")
+	check(not f.is_empty(), "a town with an Unrequited")
+	if f.is_empty():
+		return
+	var w = f.g.w
+	var o = w.living_good().filter(func(n): return Burdens.holds_known(n, "unrequited"))[0]
+	var l = w.living_good().filter(func(n): return n != o)[0]
+	w.begin_meeting()
+	# Confessions are dated by when they're told, so a card for one night alone is made by hand here, as the judge would read one.
+	var general: Dictionary = Burdens.with_errand(w, o, {"kind": "secret", "subject": [o.id], "owner": o.id, "source": o.id, "public": true})
+	var one_night: Dictionary = general.merged({"observed_at": {"day": 0, "phase": 3}, "text": "for one night"}, true)
+	Burdens.town_keeps(w, o, one_night)
+	Burdens.town_keeps(w, o, one_night)
+	check(_count(l, o) == 1, "a love confessed for one night is kept once (%d)" % _count(l, o))
+	Burdens.town_keeps(w, o, general)
+	Burdens.town_keeps(w, o, general)
+	check(_count(l, o) == 2, "told in general after that, it's kept as well, once (%d)" % _count(l, o))
+	var other: Dictionary = general.merged({"beloved": w.living().filter(func(m): return m != o and m.id != o.beloved)[0].id, "text": "for someone else"}, true)
+	Burdens.town_keeps(w, o, other)
+	check(_count(l, o) == 3, "and naming someone else is news again (%d)" % _count(l, o))
+	# Someone who missed it hears it without the rest hearing it twice. Emptied by hand: everyone alive hears what's told the town, so play
+	# hasn't been seen to do this.
+	var late = w.living_good().filter(func(n): return n != o and n != l)[0]
+	late.ledger.clear()
+	Burdens.town_keeps(w, o, general)
+	check(_count(late, o) == 1 and _count(l, o) == 3, "whoever hadn't heard it is told, and only them (%d, %d)" % [_count(late, o), _count(l, o)])
+
 func _others() -> void:
+	_nights()
 	# Marked: the real holder answers evil's bluff in the speaking round, and both are remembered.
 	var f: Dictionary = _dealt("marked")
 	check(not f.is_empty(), "a town with someone Marked")
