@@ -370,6 +370,12 @@ func _run() -> void:
 	var at_checkpoint: int = t.history.size()
 	to_meeting()
 	check(scene.g.state == "meeting", "day 3's meeting (%s)" % scene.g.state)
+	# A player who only waits: nobody nominates, the day moves on, and the hints are still there (Michael, Dec 28).
+	act("wait")
+	check(scene.g.state == "meeting" and scene.g.town_quiet, "the town leaves day 3's first nomination to the player")
+	act("done")
+	check(scene.g.state == "night" and act("sleep") != "" and scene.g.w.day == 4 and id() == "d3" and t.resets == 0, "closing the meeting without one goes on to day 4, on the same step")
+	check(t.panel.visible and t.hint_box.visible and t.hint_box.get_child_count() == 3, "with the three hints still on offer")
 	# The town won't hang an innocent on the player's word alone, so the wrong hanging is
 	# made directly: the reset is the step list's to handle, whatever brought it about.
 	var greta = scene.g.w.by_id["greta"]
