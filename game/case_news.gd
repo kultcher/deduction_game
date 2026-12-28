@@ -108,12 +108,16 @@ static func _hear(job: Dictionary) -> bool:
 	for id in cards:
 		_name_people(g, by_id[id], named)
 	var calls: Dictionary = job.value.get("reading_challenges", {})
+	# What the town has been told of those readings: each call as it was put, the latest if it changed (Codex on #1587), and none from a version
+	# the player has since replaced or taken back.
 	var old_calls: Dictionary = {}
-	for number in g.public_presentations:
-		if int(number) >= 1 and int(number) <= g.board.size():
-			for id in g.board[int(number) - 1].get("workshop_case", {}).get("reading_challenges", {}):
-				if calls.has(id):
-					old_calls[id] = calls[id]
+	var numbers: Array = ProfileJudge._heard_order(g)
+	var gone: Dictionary = {}
+	for number in numbers:
+		ProfileJudge._ancestors(g, int(g.board[number - 1].get("revises", 0)), gone)
+	for number in numbers:
+		if not gone.has(number) and not g.board[number - 1].get("withdrawn", false):
+			old_calls.merge(g.board[number - 1].get("workshop_case", {}).get("reading_challenges", {}), true)
 	job.merge({"run": run, "cards": cards, "old": old, "calls": calls, "old_calls": old_calls, "parts": 0.0, "faded": 0.0,
 		"ctx": prepared.view.cards.filter(func(c): return str(c.kind) in ["claim", "secret_claim"] and not c.id in cards and named.has(str(c.get("source", "")))).map(func(c): return c.id)})
 	job["bare"] = Connections.lean(run, job.ctx)
@@ -149,6 +153,10 @@ static func last_said(g) -> Dictionary:
 			out[id] = -1
 		elif Meeting.already_public(g, card):
 			var days: Array = card.get("learned", []).filter(func(d): return d.get("public", false)).map(func(d): return int(d.day))
+			# Cited by the player, the town heard it that day, however old the card is (Codex on #1587).
+			var cited = g.public_citations.get(int(card.get("n", 0)), true)
+			if not cited is bool:
+				days.append(int(cited))
 			note.call(id, days.max() if not days.is_empty() else int(card.get("day", g.w.day)))
 	for number in g.public_presentations:
 		if int(number) < 1 or int(number) > g.board.size():

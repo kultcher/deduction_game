@@ -97,6 +97,27 @@ func _figure() -> void:
 	g.public_presentations[filed] = 3
 	check(News.last_said(g).get(value.cards[0], 0) == 3, "a case put to the town tells it the cards, whoever told the Demonologist")
 	g.public_presentations.erase(filed)
+	# An old card held up to the town for the first time today is fresh in mind (Codex on #1587).
+	for number in [seen, told]:
+		g.public_citations[number] = 5
+	check(News.percent(g, value) == 100, "old cards the town was shown today are all old news (%d%%)" % News.percent(g, value))
+	g.public_citations.clear()
+	# What the town was told of a reading is what the case said then, not what the draft says now (Codex on #1587).
+	var told_id: String = str(Evidence.normalize_card(g.board[told - 1]).id)
+	var called := func(mode: String) -> Dictionary: return value.merged({"reading_challenges": {told_id: {"mode": mode, "supports": []}}}, true)
+	var first: int = Live.file(g, called.call("lying"))
+	check(first > 0, "(fixture) a case that calls the confession a lie is filed")
+	g.public_presentations[first] = 5
+	var changed: Dictionary = called.call("impaired").merged({"revises": first}, true)
+	var job: Dictionary = News.start(g, changed)
+	News.step(job)
+	check(job.get("calls", {}).get(told_id, {}).get("mode", "") == "impaired" and job.get("old_calls", {}).get(told_id, {}).get("mode", "") == "lying", "a call that's changed is weighed as the town heard it")
+	g.board[first - 1]["withdrawn"] = true
+	job = News.start(g, changed)
+	News.step(job)
+	check(job.get("old_calls", {0: 0}).is_empty(), "and one taken back isn't weighed at all")
+	g.board[first - 1].erase("withdrawn")
+	g.public_presentations.erase(first)
 	g.w.day = 3
 	check(News.percent(g, value) == 0, "told only to the Demonologist, they're news")
 	# Nothing in play reads it.
