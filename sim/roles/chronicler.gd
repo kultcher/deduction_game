@@ -236,6 +236,50 @@ static func st_shuffle(arr: Array, st) -> Array:
 	return out
 
 
+## Whom evil puts among its three as the "Minion": its Minion frame, whichever frame it's pushing. None of a Chronicler's three can have been the Demon,
+## so the Demon frame is never one of them (Michael, Dec 12 and 28; docs/roles/chronicler.md, Part 3). A scripted case has one frame for both.
+static func _frame_to_name(w, s: String) -> String:
+	var Frames = load("res://sim/evil_frames.gd")
+	return Frames.frame(w, "minion") if s == Frames.frame(w, "demon") else s
+
+
+## Three for a made-up reading by `n`, of a Chronicler `teller` (itself, or somebody dead): evil's frame, a good person known to hold a Burden (Michael,
+## Dec 28), then anyone good. The Demon frame only where too few are left to make three.
+static func _made_up_trio(w, n, s: String, teller: String, goods: Array, others: Array) -> Array:
+	var df: String = load("res://sim/evil_frames.gd").frame(w, "demon")
+	var chosen: Array = []
+	if s != "" and s != teller and w.by_id.has(s):
+		chosen.append(s)
+	var holder: String = _burden_to_name(w, n, chosen + [teller, df])
+	if holder != "":
+		chosen.append(holder)
+	for m in w.shuffled(goods) + w.shuffled(others):
+		if chosen.size() < 3 and m.id != teller and m.id != df and not m.id in chosen:
+			chosen.append(m.id)
+	if chosen.size() < 3 and df != "" and df != teller and not df in chosen:
+		chosen.append(df)
+	return chosen
+
+
+## The good person a made-up trio should have for its Burden: the Ill-Omened, whom evil always knows, or somebody good who has claimed one before the
+## town. A true reading would have its real holder. "" with nobody to name, or where a dull liar doesn't think of it.
+static func _burden_to_name(w, n, not_ids: Array) -> String:
+	var Burdens = load("res://sim/burdens.gd")
+	var known: Array = [str(w.evil_plan.get("omen_holder", ""))]
+	if known[0] == "":
+		known = []
+		for kind in w.case_script.secrets:
+			known.append_array(Burdens.public_claimants(w, kind))
+	known = known.filter(func(id): return w.by_id.has(id) and not w.by_id[id].is_evil() and not id in not_ids)
+	if known.is_empty():
+		return ""
+	var insight: float = float(n.traits.get("insight", 0.5))
+	if not w.decision_roll(n, "chronicler_burden", Tuning.Evil.FABRICATION_NOTICE_BASE + Tuning.Evil.FABRICATION_NOTICE_INSIGHT * insight, {"insight": insight}):
+		w.dlog.think(n.id, "lie", "Evil: its made-up three leave out %s, known for a Burden; doesn't notice." % w.by_id[known[0]].name, {"lie": true})
+		return ""
+	return str(w.pick(known))
+
+
 func generate_bluff_reading(w, n, _plan: Dictionary, s: String, _mate, _asked: Array) -> Dictionary:
 	if w.day != 2:
 		return {}
@@ -243,46 +287,26 @@ func generate_bluff_reading(w, n, _plan: Dictionary, s: String, _mate, _asked: A
 	var others: Array = w.npcs.filter(func(m): return m != n)
 	if others.size() < 3:
 		return {}
-	var chosen: Array = []
-	if s != "" and s != n.id and w.by_id.has(s):
-		chosen.append(s)
-	for g in w.shuffled(goods):
-		if chosen.size() >= 3:
-			break
-		if g.id not in chosen:
-			chosen.append(g.id)
-	for o in w.shuffled(others):
-		if chosen.size() >= 3:
-			break
-		if o.id not in chosen:
-			chosen.append(o.id)
+	s = _frame_to_name(w, s)
+	var chosen: Array = _made_up_trio(w, n, s, n.id, goods, others)
+	if chosen.size() < 3:
+		return {}
 	var trio: Array = w.shuffled(chosen)
 	return {
 		"entry": {"data": {"trio": trio}, "text": _spoken_text(w, trio)},
-		"why": "named %s, evil's scapegoat, alongside two innocents" % s,
+		"why": ("named %s, whom evil frames as a Minion, alongside two others" % s) if s != "" else "named three people, with nobody to frame as a Minion",
 	}
 
 
-func fake_medium_reading(w, _n, dd, s: String, _sg, _d, goods: Array, _other: Callable, e: Dictionary, _demon_implicated: bool) -> Dictionary:
+func fake_medium_reading(w, n, dd, s: String, _sg, _d, goods: Array, _other: Callable, e: Dictionary, _demon_implicated: bool) -> Dictionary:
 	if int(e.get("day", -1)) < 2:
 		return {}
 	e["day"] = 2
-	var chosen: Array = []
-	if s != "" and s != dd.id and w.by_id.has(s):
-		chosen.append(s)
-	for g in w.shuffled(goods):
-		if chosen.size() >= 3:
-			break
-		if g.id != dd.id and g.id not in chosen:
-			chosen.append(g.id)
-	for o in w.shuffled(w.npcs):
-		if chosen.size() >= 3:
-			break
-		if o.id != dd.id and o.id not in chosen:
-			chosen.append(o.id)
+	s = _frame_to_name(w, s)
+	var chosen: Array = _made_up_trio(w, n, s, dd.id, goods, w.npcs)
 	if chosen.size() < 3:
 		return {}
 	var trio: Array = w.shuffled(chosen)
 	e["data"] = {"trio": trio}
 	e["text"] = _spoken_text(w, trio)
-	return {"entry": e, "why": "made up a reading from the late Chronicler %s placing %s, evil's scapegoat, among three with a Minion" % [dd.id, s], "frames": true}
+	return {"entry": e, "why": "made up a reading from the late Chronicler %s placing %s among three with a Minion" % [dd.id, s if s != "" else "nobody evil frames"], "frames": true}
