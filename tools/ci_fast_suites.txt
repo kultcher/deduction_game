@@ -305,6 +305,7 @@ test_roles_people
 test_roles_registry
 test_roles_secrets
 test_roles_shelter
+test_rumour_pair
 test_score
 test_script_card
 test_script_editor_bluffs
