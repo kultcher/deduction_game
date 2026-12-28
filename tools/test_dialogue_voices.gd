@@ -441,7 +441,7 @@ func _test_spoken_when_and_sighting_dedup() -> void:
 	n.info_log = [{
 		"day": 2,
 		"role": "nightwatch",
-		"data": {"block": "market", "seen": [sg.id]},
+		"data": {"block": "market", "who": sg.id, "out": true},
 		"text": "Last night, I watched the Market: I saw %s out." % sg.name,
 		"true": false,
 		"fake": true,
@@ -875,7 +875,7 @@ func _test_batch7_conversations_press_roles_and_meetings() -> void:
 			for wl in w_gift.lines:
 				_check(not ("[PH]" in wl.text), "Warden door/save disclosure lines have zero [PH]")
 		elif duty_role == "nightwatch":
-			walker.info_log = [{"day": 1, "role": "nightwatch", "data": {"block": "market", "seen": []}, "text": "I watched the Market and saw nobody", "true": true, "shared": true}]
+			walker.info_log = [{"day": 1, "role": "nightwatch", "data": {"block": "market", "who": other.id, "out": false}, "text": "I watched the Market: I didn't see %s out" % other.name, "true": true, "shared": true}]
 			walker.history[g.w.time_key(1, C.NIGHT)] = "night:market"
 		elif duty_role == "lamplighter":
 			walker.history[g.w.time_key(1, C.NIGHT)] = "night:square"
