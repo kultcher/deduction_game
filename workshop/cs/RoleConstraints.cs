@@ -959,35 +959,47 @@ internal static class RoleConstraintsKernel
             }
             followed &= world.Evil & ~(1 << demon);
         }
-        double always = FitsOnePast(world, headerInts, publicRolesInts, forcedLampIndices, cardInts, baseCardCount, relayMediumSourceIndices, -1, followed != 0);
+        // The weight of one past, and whether it could be at all. What a Seer heard may be against a past that could be. A Marked soul in an
+        // Archivist's pair may be why it named a Minion, where nobody with that part is there once every reading is in.
+        (double Weight, bool Could) Past(int first)
+        {
+            for (int misled = 0; misled < 2; misled++)
+            {
+                double w = FitsOnePast(world, headerInts, publicRolesInts, forcedLampIndices, cardInts, baseCardCount, relayMediumSourceIndices, first,
+                    followed != 0, misled == 1, out bool seerAgainst, out bool markedNamed);
+                if (w > 0.0)
+                {
+                    return (seerAgainst ? 0.0 : w, true);
+                }
+                if (!markedNamed)
+                {
+                    break;
+                }
+            }
+            return (0.0, false);
+        }
+
+        (double always, bool couldAlways) = Past(-1);
         if (followed == 0)
         {
             return always;
         }
-        double sum = 0.0, best = 0.0;
+        double sum = 0.0;
         int pasts = 0;
         for (int left = followed; left != 0; left &= left - 1)
         {
-            double w = FitsOnePast(world, headerInts, publicRolesInts, forcedLampIndices, cardInts, baseCardCount, relayMediumSourceIndices,
-                System.Numerics.BitOperations.TrailingZeroCount(left), true);
-            if (w == 0.0)
-            {
-                continue;   // no such past: what's known of people's parts rules it out, so it takes nothing from the others
-            }
-            pasts++;        // possible, though what a Seer heard may count against it (SeerSaysNot)
-            sum += Math.Max(w, 0.0);
-            best = Math.Max(best, w);
+            (double w, bool could) = Past(System.Numerics.BitOperations.TrailingZeroCount(left));
+            sum += w;
+            pasts += could ? 1 : 0;   // what's known of people's parts may rule it out, and then it takes nothing from the others
         }
-        if (always <= 0.0)
+        if (!couldAlways)
         {
-            return best;
+            return pasts > 0 ? sum / pasts : 0.0;
         }
         // The Minion kinds on the script (unknown: one of the team's Minion places).
         int kinds = headerInts[15] > 0 ? headerInts[15] : Math.Max(1, System.Numerics.BitOperations.PopCount((uint)world.Evil) - 1);
         return (always * kinds + sum) / (kinds + pasts);
     }
-
-    private const double SeerSaysNot = -1.0;
 
     /// Whether any reading here says something of who was the Demon, or a Minion, when it was made.
     private static bool ReadsThePast(int[] cardInts, int baseCardCount)
@@ -1011,7 +1023,8 @@ internal static class RoleConstraintsKernel
     }
 
     /// One past: `first` was the Demon until they were hanged, and today's Demon the Scion until then (-1: today's Demon all along).
-    /// `several`: the town could have had more than one. 0 where it can't be; SeerSaysNot where only a Seer's readings are against it.
+    /// `several`: the town could have had more than one, so a Seer's readings against this one are told apart (`seerAgainst`) from its being
+    /// impossible. `misled`: a Marked soul in an Archivist's pair is why it named a Minion (`markedNamed`: there is such a reading).
     private static double FitsOnePast(
         WorldEntry world,
         int[] headerInts,
@@ -1021,8 +1034,13 @@ internal static class RoleConstraintsKernel
         int baseCardCount,
         int[] relayMediumSourceIndices,
         int first,
-        bool several)
+        bool several,
+        bool misled,
+        out bool seerAgainst,
+        out bool markedNamed)
     {
+        seerAgainst = false;
+        markedNamed = false;
         int peopleCount = headerInts[0];
         bool bluffs = headerInts[1] != 0;
         bool viewIsEmpty = headerInts[2] != 0;
@@ -1646,7 +1664,8 @@ internal static class RoleConstraintsKernel
                 if (poolKind == PoolMinion && groupMode == 0 && first >= 0 && (cardInts[off + 11] & (1 << first)) != 0)
                 {
                     // Read before `first` was hanged (slot 11): the Minions then were the rest of the evil team, today's Demon among them.
-                    among = groupMask & evil & ~(1 << first);
+                    // Today's Demon was the Scion among them, and nothing else.
+                    among = groupMask & evil & ~(1 << first) & ~(readRoleId == RoleScion ? 0 : 1 << demon);
                 }
 
                 if (readRoleId == RoleDemon && groupMode != 0)
@@ -1669,33 +1688,17 @@ internal static class RoleConstraintsKernel
                 }
                 else
                 {
-                    int savedCount = assignCount;
-                    int savedIdx = -1;
-                    int savedMask = 0;
                     if (markedInPair)
                     {
-                        for (int ai = 0; ai < assignCount; ai++)
+                        markedNamed = true;
+                        if (misled)
                         {
-                            if (assignRoles[ai] == readRoleId)
-                            {
-                                savedIdx = ai;
-                                savedMask = assignMasks[ai];
-                                break;
-                            }
+                            markedRoleWeight *= ArchivistMarkedWeight(minions, readRoleId, assignRoles, assignMasks, assignCount, scriptMinionCount, markedEvil, archMarkedRealRole);
+                            continue;
                         }
                     }
                     if ((ruledOut >= 0 && readRoleId == ruledOut) || !AssignRole(assignRoles, assignMasks, ref assignCount, readRoleId, among))
                     {
-                        if (markedInPair)
-                        {
-                            assignCount = savedCount;
-                            if (savedIdx >= 0)
-                            {
-                                assignMasks[savedIdx] = savedMask;
-                            }
-                            markedRoleWeight *= ArchivistMarkedWeight(minions, readRoleId, assignRoles, assignMasks, assignCount, scriptMinionCount, markedEvil, archMarkedRealRole);
-                            continue;
-                        }
                         return 0.0;
                     }
                 }
@@ -2012,7 +2015,12 @@ internal static class RoleConstraintsKernel
             seerWeight = SeerRhWeight(rhPool, demon, world.Marked, readingsSpan, then.Slice(0, seerReadingCount));
             if (seerWeight <= 0.0)
             {
-                return first >= 0 && Matching(assignMasks.Slice(0, assignCount), assignCount - 1, 0) ? SeerSaysNot : 0.0;
+                if (!several)
+                {
+                    return 0.0;
+                }
+                seerAgainst = true;   // whether it could be at all is still to settle
+                seerWeight = 1.0;
             }
         }
 

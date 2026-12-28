@@ -942,7 +942,8 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
   town where Agnes had risen passed both. → The role check weighs a town once for each
   past it could have had: today's Demon all along, or the Scion until one of those hanged was. An Archivist's, a Chronicler's, a Gravedigger's, a Seer's and a
   Registrar's readings are all held to the same one. Rising after a given soul starts out less likely (one chance for each Minion kind on the script), and
-  a past that people's parts rule out counts for nothing either way. A Diviner's reading, and the block a Veteran names, still go by their own. `test_risen_scion`, `test_why_lost`.
+  a past that people's parts rule out counts for nothing either way. A Diviner's reading, and the block a Veteran names, still go by their own. An Archivist misled by a Marked soul is judged once every other reading is in. `test_every_past`, `test_risen_scion`,
+  `test_why_lost`.
 - **2026-12-27 (what a Gainsayer or a Registrar rules out):** The same gap, between readings. A Gainsayer's "no Poisoner" and someone's reading that finds the
   Poisoner were never weighed together in people's own minds, nor "nobody is Ill-Omened" and a Rumormonger who places it, nor a Registrar's answer on someone
   and the gift that person claims. → They are, so one of the two looks likelier to be lying, and a Registrar who bears a claim out helps it. `test_gainsayer_judge`.

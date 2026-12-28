@@ -23,8 +23,19 @@
 - **Golden:** a new baseline; `docs/golden_baseline.md` has each seed. Nothing anyone says or does changes up to Day 4, where the
   captures end. On an earlier version of the rebuild all five games, played to their end, also had the same winner, day, hangings and
   kills as on main.
+- **`test_every_past` settles it** (Bailiff and Seneschal's condition for merging). It deals every town that could have led to today, plays the
+  hangings through, and works out from the role files what each gift would truly have been told. It never calls the judge's rule. On
+  21,194 deliberately awkward towns main was wrong in 1,989 and this branch, before the last fixes, in 184. Now it's wrong in none, nor on
+  three more batches of about 20,700 towns from other seeds, half of them another shape (four evil, up to three hangings). Each of seven
+  faults put back alone makes it fail. `-- --seed N --cases N` tries other towns.
+- **The last five faults,** fixed together (Michael, Dec 27: "Fix all four", and Seneschal for the first):
+  - where only a Seer's readings point to a rise, it counted about five times too much (Codex);
+  - an Archivist misled by a Marked soul was ruled out when the pair also held the risen Scion, or (on main too) an evil soul whom another
+    reading shows was some other Minion;
+  - where two hanged souls could each have been the first Demon, only the likelier was counted (on main too);
+  - a past ruled out by a Registrar, whose readings are judged last, still counted if a Seer's were against it (on main too).
 - **Known, and next:** a Registrar who has the Scion on their register and checks them after they've risen hears "yes" in the game, since a
   risen Scion is still the Scion there. The judge takes that "yes" for false, as main already did (`test_registrar_scion` expects it).
   Michael wants it fixed in its own small PR after this one (Dec 27), with a check that uses a "yes" given after the rise. An earlier
   version of this PR had the rule backwards; Codex caught it and it's out.
-- **Not covered:** a Diviner's reading (judged elsewhere), and a Veteran's, which goes by where today's Demon lives, not that night's.
+- **Not covered,** by the rule or the test: a Diviner's reading (judged elsewhere), and a Veteran's, which goes by where today's Demon lives, not that night's.
