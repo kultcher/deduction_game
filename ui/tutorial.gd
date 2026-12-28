@@ -1070,6 +1070,8 @@ func _speaking() -> bool:
 	return NoteFrame.speaking(m)
 
 func _process(delta: float) -> void:
+	if preload("res://ui/worker_guard.gd").running():
+		return
 	_speech_frames = maxi(0, _speech_frames - 1)
 	if _waiting and _speech_frames == 0 and not _speaking():
 		_refresh_panel()
