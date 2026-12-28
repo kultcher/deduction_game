@@ -297,7 +297,27 @@ func _init() -> void:
 		for id in ag.data.pair:
 			good_pairs[id] = true
 	_check(st.choices.get("archivist_mistaken_named", {}).get("favoured_good", 0) == 0 and st.choices.get("archivist_mistaken_partner", {}).get("favoured_good", 0) == 0, "leaning good, a broken Archivist's pair never leans good (%s)" % str(st.choices.get("archivist_mistaken_named", {})))
+	# Not leaning evil, one broken pair in three holds someone evil, and it's still wrong (Michael, Dec 27).
+	for way in ["neutral", "good"]:
+		_lean(w, way)
+		var held: Dictionary = {}
+		var with_evil: int = 0
+		var never_true: bool = true
+		for i in 600:
+			var ax: Dictionary = arch_rd.generate_reading(w, arch, {}, Mind)
+			var bad: Array = ax.data.pair.filter(func(id): return w.by_id[id].is_evil())
+			with_evil += 1 if bad.size() == 1 else 0
+			never_true = never_true and bad.size() < 2 and not ax["true"] and ax.data.pair.all(func(id): return str(w.by_id[id].role) != str(ax.data.role)) and ax.data.pair[0] != ax.data.pair[1]
+			for id in bad:
+				held[id] = true
+		_check(absf(with_evil / 600.0 - Tuning.Storyteller.ARCHIVIST_BROKEN_EVIL) < 0.06, "leaning %s, a broken Archivist's pair holds someone evil one time in three (%d of 600)" % [way, with_evil])
+		_check(never_true, "and the Minion named is neither of the two")
+		_check(held.has(w.demon_id) and held.size() > 1, "sometimes the Demon, sometimes a Minion (%s)" % str(held.keys()))
 	_lean(w, "evil")
+	var steered: int = 0
+	for i in 200:
+		steered += 1 if arch_rd.generate_reading(w, arch, {}, Mind).data.pair.any(func(id): return w.by_id[id].is_evil()) else 0
+	_check(steered == 0, "leaning evil, it never does (%d of 200)" % steered)
 	arch.poisoned = false
 	var ah: Dictionary = arch_rd.generate_reading(w, arch, {}, Mind)
 	var partner_ids: Array = ah.data.pair.filter(func(id): return not (id in w.initial_minion_ids) and w.by_id[id].secret_mod != "marked")

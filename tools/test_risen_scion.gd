@@ -162,6 +162,14 @@ func _one_past(f: Dictionary, view: Dictionary, ids: Array, x: String, y: String
 	var seer_yes: Dictionary = card.call("seer", f.l, {"pair": [x, b], "yes": true}, 1)
 	var seer_no: Dictionary = card.call("seer", f.l, {"pair": [b, ch], "yes": false}, 0).merged({"id": "no", "fact_id": "no"}, true)
 	check(fit.call([found.call(x), seer_yes, seer_no]), "nor does a Seer who shows nobody had risen rule out the Archivist the Marked misled")
+	# What only a Seer heard leaves both pasts possible, so a rise keeps its smaller odds: one chance to the four Minion kinds' (Codex on #1571).
+	here.assign(range(towns.size()).filter(func(i):
+		var t: Dictionary = towns[i]
+		return int(t.demon) == ids.find(x) and int(t.evil) & (1 << ids.find(y)) != 0 and not str(t.modifier) in ["delusional", "marked"] and int(t.get("converted", -1)) < 0 \
+			and [f.ar, ch, a, b, f.l].all(func(p): return int(t.evil) & (1 << ids.find(p)) == 0)))
+	var only_y: Array = [saw.call(y), seer_no]
+	var known: float = weight.call(only_y + [found.call(x)])
+	check(known > 0.0 and is_equal_approx(weight.call(only_y), known / 5.0), "where only a Seer's readings point to a rise, it counts for a fifth of what it does once an Archivist found the Scion (%.3f, %.3f)" % [weight.call(only_y), known])
 	_dated()
 
 

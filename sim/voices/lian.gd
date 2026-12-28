@@ -253,6 +253,7 @@ const LINES = {
 	"present_alt_marked": "Especially with {marked} Marked to explain that reading.",
 	"present_points_elsewhere": "Those reports cut against your conclusion on {target}. Stronger pointer here is {rival}.",
 	"present_weighs_against": "Those reports cut against your conclusion on {target}.",
+	"present_still_would_hang": "I'm still voting to hang {target}.",   # Michael, Dec 27
 	"present_conflict_weighing": "Conflicting reports in the pile. Re-evaluating which source fails.",
 	"present_conditional": "Only holds if I grant your unverified assumptions. Nail those down first.",
 	"present_lost_thread": "Chain's too tangled across what I checked to verify end-to-end. Doesn't rule it out.",

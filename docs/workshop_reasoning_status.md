@@ -28,11 +28,11 @@ the vouch (section 2): 12 December 2026, against `17bfb47` with #993 at `d90e3e2
 The Psychologist pair (section 3): 12 December 2026, against `c3da8175`. The Changeling's walk rate
 (section 4): 12 December 2026, against `4ad12dba`. A witness's vouch contested (section 4): 12 December
 2026, against `d7bb53f`. A made-up alibi for the Demon (section 2): 13 December 2026, against `main` after #992. Spared suspicion (section 2): 13 December 2026, against `1d3e1a3c`. Common-knowledge homes and work (section 2): 16 December 2026, against `fb20b592`. The acting layer (section 2, attention, the squash and the lift): 16 December 2026, against `505ddbb8` with `claude/agency-acting-layer` at `e12cf0a`. The player's answers to NPC questions (section 2, memory): 16 December 2026, against `29b4c628`. A reading drawn out by an answer, told out of order (section 2, memory): 18 December 2026, against `main` at `a11110ad` with #1077 at `fc81f72`. Night answers already given and pair-reading rebuttals (section 2, memory): 20 December 2026, against `main` at `d5e73c3` with #1168. Evil's memory of its own Poisoner and its team (section 2): 20 December 2026, against `main` at `d509d7e` with #1180. Evil's plan to keep a strong gift poisoned (section 2): 20 December 2026, against `main` at `32ae343` with #1187. A count against its teller's own sighting (section 4): 21 December 2026, against `main` at `1e4d2ee1`. Evil's memory of a failed kill (section 2): 21 December 2026, against `main` after #1191 with #1199. Evil reading an unclaimed walker (section 2): 21 December 2026, against `main` at `787543d5` with 3.5. The incremental daily core (section 2, the core): 21 December 2026, against `main` at `065873ac` with #1186. A dead soul's reading, swapped (section 2, memory): 21 December 2026, against `main` at `787543d5` with 3.3. No night secret in the movement model (section 4): 21 December 2026, against `main` at `edcca191` with `claude/lantern-night-secret-purge`. A relayed dead reading, contested (section 2, memory): 21 December 2026, against `main` at `9e3a865f` after #1209. Reading confirmations, an echo of the hanging and the smaller trust (section 2, memory): 21 December 2026, against `main` after #1229 with `claude/lantern-echo-trust`. Doubt allowances: the watch reports, "I was home" and the summons (section 4): 22 December 2026, against `main` at `6d1a2f22`. What evil has said at this meeting (section 2): 27 December 2026, against `main` at `d0b8815f` with #1536. The nights evil knows it was caught out (section 2): 27 December 2026, against `main` after #1536. A “suspicious” case about the listener (section 1): 23 December 2026, against `main` at `59d402bb` with #1296. Evil's inference over an Archivist (section 2): 23 December 2026, against `main` after #1291. Evil's memory of a hinted family (section 2): 23 December 2026, against `main` after #1300. A Warden's saves told to the town (section 2): 23 December 2026, against `main` at `e007299e`. Blaming a stolen face (section 4): 23 December 2026, against `main` at `72715095` with #1316. A Confessor's reading read with its night (section 2): 23 December 2026, against `main` at `40f6acb9`. A Confessor's own summons (section 4): 23 December 2026, against `main` at `14df25fc`. One's own stolen face, and a known dead Changeling (section 4): 23 December 2026, against `main` at `14df25fc`. A witness's own window alibi (section 4): 23 December 2026, against `main` at `97d666b7`. A revised case's badge (section 2, the lift): 27 December 2026, against `main` at `61a762e2` with #1560. A reading pressed on a nominee
-at the podium (card answers): 24 December 2026, against `c4da6c94`. Card picks scored against the truth (section 3; section 2, memory): 26 December 2026, against `main` at `4c20d43e`. A Medium who learned nothing new (section 3): 27 December 2026, against `main` at `257ab4aa`. What evil has been told in private, and who it takes for
+at the podium (card answers): 24 December 2026, against `c4da6c94`. Card picks scored against the truth (section 3; section 2, memory): 26 December 2026, against `main` at `4c20d43e`. A Medium who learned nothing new (section 3): 27 December 2026, against `main` at `257ab4aa`. What a lie call says (section 3): 27 December 2026, against `main` at `351ba4b3`. What evil has been told in private, and who it takes for
 the Augur (section 2): 24 December 2026, against `936b23b7`. The Diviner (sections 3 and 4): 24 December 2026, against
 `92f47a5a` with #1401. Knowing the Changeling was dead (section 4): 24 December
 2026, against `1a3bdd82` with #1413. Which roles are possible (section 4): 26 December 2026, against `71eb17c4`. The Maniac's traces (section 3): 25 December 2026, against `a31a61ef`. A neighbour who noticed
-you stay in (section 2): 25 December 2026, against `6b3a5ca2`.
+you stay in (section 2): 25 December 2026, against `6b3a5ca2`. Owning up to a night out (section 4): 27 December 2026, against `ba5594d9`.
 
 ## Keeping this current
 
@@ -564,6 +564,16 @@ Exceptions, because they compile into another mechanism:
   grounds takes the teller's other statements in the case as its grounds (Michael, Dec 21). A
   Lamplighter count clashes with them when they rule out its honest branch (the movement model's
   own test).
+  **A lie call also says the reading is false** (Michael, Dec 27). Each listener who hears the case takes the
+  player's word that the teller is evil and what they said isn't so, for a small push from the player's
+  credibility, the same as "holds a Burden" (`SharedLedger._add_lie_word`, `Solver.lie_table`). There's one word
+  per teller, however many of their readings are called lies. Some gifts' readings could be false in any world
+  (a Clerk's "one of them is the Medium", a count of walkers, a sighting), and there the word says only that the
+  teller is evil. The reading itself still counts in full. Only a reading weighed by its teller is read beside the word; one weighed with
+  its night (a Night Watch, Wakeman or Lamplighter) isn't, so there it works through the case alone. The word is never grounds for its own call, and the
+  teller isn't told it. A case that accuses someone adds no word for its lie calls on that same person: "X is evil, because I say X lied" is only the
+  player's opinion of X (Michael, Dec 27). Beside the grade, `WorkshopCanvas.if_believed` gives the grade the case would have if the
+  town took its lie calls as settled, except in a case about the person it calls a liar.
   On the canvas, a reading and its challenge go into a case together: a reading strung to its challenge is
   filed challenged whichever of the two is linked on, and a challenge brings the reading printed on it. A
   challenge with no strings at all isn't in the case (playtest 54667).
@@ -665,6 +675,9 @@ not NPC memory of the answer as a fact.
   rates stay for the Unrequited, claimed or in the worlds where they hold it; for a lie they've
   since excused; and for a Sexton on the night they tolled (`_own_home_out_rate` in
   `workshop/live_activity_pack.gd`).
+  An excused lie is softer still: about 1 in 3 when it's excused by an answer given when confronted, and a little over 1 in 4 when
+  they own up unasked, by claiming a gift that walks with a report for that very night, told no earlier than the "home" (Michael,
+  Dec 26 and 27; playtest 70821). Both ways, it counts once, as the first. What order things were said in is the order the listener heard them. A Medium who tells of a visit has said they were out that night. Evil's bluff counts the same (`LiveAssessment._mark_excuses`).
 - **What a fallen curse proves, to evil's estimate of the town too.** A Revenant's curse, beside the vote
   and the hanging it fell on, proves the hanged soul was evil and that someone who voted for it has
   turned. Townsfolk's own views read that from the public record, and so does the view evil uses to guess
@@ -854,9 +867,21 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
 
 ## Change log
 
+- **2026-12-27 (a Lamplighter's answer, someone called to confess; Michael, Dec 27):** The roles a player could choose left out anyone a Confessor had called from their bed, though
+  a Lamplighter counts them. → Whoever a Confessor says they heard that night is a choice, "Called to confess (Finnegan)", and names that person as out. One the Confessor
+  can't name is a plain "Called to confess": one more person out, and nobody named. `test_lamp_answer`.
+- **2026-12-27 (owning up to a night out; Michael, Dec 26 and 27; playtest 70821):** Someone who said "I was home", then claimed a gift that walks with a report for that very
+  night, was held to the lie in full unless they'd admitted it when confronted. → Owning up that way softens it, though less than an admission does. It goes by what was said, so evil's
+  bluff gets it too. In 70821 the first vote on Agnes, a Wakeman, falls from 6 to 3 of the 6 needed. `test_caught_lie_softening`.
+- **2026-12-27 (Lying means it isn't so; Michael, Dec 27; playtest 54667):** Calling a reading a lie said only that its teller was evil, and only
+  where the case's other cards already clashed with it: marking Isobel's reading Lying in case #174 changed nothing. → It says the teller is evil and the
+  reading false, on the player's word, for the Burden premise's small push (section 3), and the grade says beside itself what the case would be worth if the
+  town believed it. A lie called on the very person the case accuses adds nothing (Michael, Dec 27). This replaces his Dec 21 rule for lie calls
+  only in part: the reading still counts in full. `test_lie_word`.
 - **2026-12-27 (whom a Lamplighter counted, by role; Michael, Dec 27; playtest 54667):** The answer asked for faces, though a player explains a count by roles. → The model
   can take roles instead (`workshop/lamp_answer.gd`): the Demon, the script's walking Minions and gifts, and an Unrequited, each named by whoever has claimed it. Choosing more
   than were counted is allowed. The Workshop still shows faces until Herald's picker is approved. It's still a theory, scored for nothing and moving no beliefs. `test_lamp_answer`.
+  → On the card since 2026-12-28 (`_lamp_picker` in `ui/workshop_card_layout.gd`): a chip for each choice, what's left of the count, and a line in red when more are chosen than it allows.
 - **2026-12-27 (evil remembers being caught out; Michael, Dec 27):** Shown a sighting of its own night out, evil went on to hint at a gift that stays home, and then claimed it. → It remembers the night, and before it
   names or claims a gift it may take a spare that explains it. If not, it keeps quiet in private, and before the town it blunders. `test_caught_out_bluff`.
 - **2026-12-27 (a revised case's badge):** While the player edited a case the town had heard, the badge was judged with the heard version still standing beside the edit. Once the
@@ -922,7 +947,8 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
   town where Agnes had risen passed both. → The role check weighs a town once for each
   past it could have had: today's Demon all along, or the Scion until one of those hanged was. An Archivist's, a Chronicler's, a Gravedigger's, a Seer's and a
   Registrar's readings are all held to the same one. Rising after a given soul starts out less likely (one chance for each Minion kind on the script), and
-  a past that people's parts rule out counts for nothing either way. A Diviner's reading, and the block a Veteran names, still go by their own. `test_risen_scion`, `test_why_lost`.
+  a past that people's parts rule out counts for nothing either way. A Diviner's reading, and the block a Veteran names, still go by their own. An Archivist misled by a Marked soul is judged once every other reading is in. `test_every_past`, `test_risen_scion`,
+  `test_why_lost`.
 - **2026-12-27 (what a Gainsayer or a Registrar rules out):** The same gap, between readings. A Gainsayer's "no Poisoner" and someone's reading that finds the
   Poisoner were never weighed together in people's own minds, nor "nobody is Ill-Omened" and a Rumormonger who places it, nor a Registrar's answer on someone
   and the gift that person claims. → They are, so one of the two looks likelier to be lying, and a Registrar who bears a claim out helps it. `test_gainsayer_judge`.

@@ -412,6 +412,8 @@ As at a Clocktower table, a Storyteller shapes the case within the rules: it dea
     Hot stands. Otherwise the wrong level is a Hot on the crowd when there is one, half the time
     under neutral. A Marked soul at its place reads Hot at the lean's Marked rate. The Archivist
     names the Revenant a quarter as often as any other Minion (`ARCHIVIST_REVENANT_WEIGHT`).
+    A broken Archivist's pair holds someone evil one time in three unless the choice leans evil: the Demon, or a Minion other than
+    the one named (`ARCHIVIST_BROKEN_EVIL`; Michael, Dec 27).
   - **Batch 3 (Michael, Dec 6–7): the Marked and counting gifts.** For the Dowser, Surveyor,
     Magistrate, Monitor and Registrar, a Marked soul reads as evil at the lean's Marked rate. A
     broken yes-or-no (Surveyor, Magistrate, Registrar) is wrong three times in four, as the
@@ -491,7 +493,7 @@ As at a Clocktower table, a Storyteller shapes the case within the rules: it dea
 | Confessor (experimental) | Each night from night 1, summons one living person to their workplace or one of their two haunts, and learns whether their spirit is good. The person summoned walks there in a trance and believes they stayed home. An evil soul, or a Marked one that registers, leaves no memory of who came, only of where. Is out at night. |
 | Diviner (experimental, placeholder name) | The Dowser rework (Michael, Dec 24): the first time each day they're out in public on a block with two or more others also in public, learns whether at least one of those is a Minion. The Demon doesn't count. Marked can register. |
 | Dowser | The first time each day they're out in public on a block with two or more others also in public, learns how many of those are evil. A day reading, shared with its time. |
-| Coroner (experimental) | Once a game, just before a meeting, secretly chooses someone. The morning after they die, learns their alignment and every role whose working ability chose them (Marked reads as evil 30% of the time; poison or Delusional corrupts it). It may confide the choice to a trusted person who can vouch for it after the reading. A role on the list supports its claimant; a missing role weighs against a claim to have read or targeted the dead, without proving a lie. Evil may bluff it. See [the role](docs/roles/coroner.md). |
+| Coroner (experimental) | Once a game, just before a meeting, secretly chooses someone. The morning after they die, learns their alignment and every role whose working ability chose them (Marked reads as evil at the Storyteller's rate: 65% neutral, 80% leaning evil, 50% leaning good; poison or Delusional corrupts it). It may confide the choice to a trusted person who can vouch for it after the reading. A role on the list supports its claimant; a missing role weighs against a claim to have read or targeted the dead, without proving a lie. Evil may bluff it. See [the role](docs/roles/coroner.md). |
 | Gainsayer (experimental) | Starts knowing one Minion and one Burden that were not dealt, and one other person who was not the Demon at case start (they may still be a Minion). Sometimes announces that it is withholding the Burden fact, then reveals it later; it challenges a public claim of an excluded Burden unless silenced or doubting its gift. The ensuing exchange is speech, not another piece of evidence. Evil may bluff it. See [the role](docs/roles/gainsayer.md) (#1460, #1472). |
 | Gravedigger | Each night after an execution (a Martyr's hanging counts), learns the hanged person's true role. |
 | Lamplighter | Each night walks the lamp route through every block (so is out, and can be seen) and learns how many others were out. |
@@ -1051,7 +1053,8 @@ Right-clicking a string cuts it, and Undo ties it again (Michael, Dec 26).
   the filing day's weight. Its strength is how far that listener's chance of the premise
   moves, against a town that hasn't heard the case's cards: an accusation moves it up, a
   clearing premise down. No full-weight figure is kept anywhere. The grade tooltip names the strongest card pulling each way, or a pair whose evidence counts together, with contradictions and already/mostly-heard warnings. It reads the same average listener and updates after grading; a case that points the other way still says so (#1547, #1562). Assumed cards show their own provenance. A challenge
-  is weighed as the listener weighs it, not assumed to hold. An accepted lie call shows as
+  is weighed as the listener weighs it, not assumed to hold. A lie call says the teller is evil and the reading false, on the player's word, for a small push,
+  unless the case accuses that same teller (Michael, Dec 27); `WorkshopCanvas.if_believed` gives the grade the case would have if the town believed it. An accepted lie call shows as
   the town pressing the teller as the liar, not as a change in the subject's odds. The juror
   weighs the public claims of everyone the case names (#159). The cut points are being re-set
   from the case slate (docs/case_slate/).
@@ -1818,6 +1821,9 @@ log, never in `w.npcs`. Plan and history: `docs/archive/shadow_self_plan.md`.
   that saves its Demon from the block. Having spoken against someone, it doesn't speak up for them.
   Answering a case, it gives whichever of its two answers (its good self's, or evil's) agrees with
   what it said; if neither does, the case has changed its mind, and it stands by that from then on.
+- **What anyone says before a vote fits how they mean to vote** (Michael, Dec 27; playtests 54667 and 76676). Meaning
+  to vote yes, they don't speak up for the nominee; meaning to vote no, they don't speak against them. The words give
+  way, not the vote. Someone who turns a case down as pointing elsewhere, but would still hang its subject, says so.
 - **Evil reads as evil** (casting aspersions with no information; doubting sound
   deductions). Largely addressed by the shadow self; off the backlog as an item (Michael,
   Nov 18), kept as an ongoing concern.

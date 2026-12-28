@@ -114,7 +114,25 @@ static func choose(w, s, d, ctx: Dictionary) -> Dictionary:
 	# Piling on is restating an accusation: not twice at one meeting by the same speaker.
 	if pick.get("move", "") == "pile_on" and MindMeeting.already_accused(w, s, d.id):
 		return {}
+	if not _fits_its_vote(w, s, d, str(pick.get("side", "")), str(ctx.get("nominator", ""))):
+		return {}
 	return pick
+
+
+## Whether speaking `side` ("for" or "against") of nominee `d` fits how `s` means to vote as things stand (Michael, Dec 27; playtest 54667: Finnegan
+## spoke up for Odette, then voted to hang them). The line gives way, not the vote: it keeps quiet. What it hears after that can still change its mind.
+## Evil's own vote counts, not its good self's: having spoken for someone it votes no on them anyway (MindVote), so only a word against is asked about.
+static func _fits_its_vote(w, s, d, side: String, nominator: String) -> bool:
+	if side == "" or (s.is_evil() and side == "for"):
+		return true
+	var Vote = load("res://sim/mind_vote.gd")
+	var yes: bool = bool(Vote.dry_vote(w, s.shadow if s.is_evil() and s.shadow != null else s, d.id, nominator).get("yes", false))
+	if s.is_evil():
+		yes = Vote.evil_means_to_hang(w, s, d.id, yes)
+	if yes == (side == "against"):
+		return true
+	w.dlog.think(s.id, "support", "Would have spoken %s %s, but means to vote %s: keeps quiet." % [side, d.name, "yes" if yes else "no"], {"use": "fits_its_vote", "target": d.id})
+	return false
 
 
 ## A friend of the nominee whose vote sits close to the yes line (within the close margin

@@ -68,12 +68,10 @@ harmless, and `Connections.cache_verify` is clean. It then re-baselines like any
 and its entry below says what moved. The full rule is in CLAUDE.md under "Performance belongs
 to Argon".
 
-### Current baseline (Dec 28, one past for all the readings): `baseline_eccc02e`
+### Current baseline (Dec 28, one past for all the readings): `baseline_110c5c9`
 
-`tools/golden/baseline_eccc02e/` is a local Linux capture of `claude/one-past` at `eccc02e` (main at `dfbde6d` merged in), captured twice and identical. The judge holds everyone's readings to one past where a Scion may have risen (#1571). **No play changes on any seed:** everything said and done is the same.
-- **98933 (10 NPCs):** private beliefs move by up to 0.07.
-- **54875 (10):** by up to 0.03.
-- **42 (7):** by about 0.001. **692 (10):** by rounding only.
+`tools/golden/baseline_110c5c9/` is a local Linux capture of `claude/one-past` at `110c5c9` (main at `4e990b2` merged in), captured twice and identical. The judge holds everyone's readings to one past where a Scion may have risen (#1571). **No play changes on any seed:** everything said and done is the same.
+- **42 (7 NPCs):** private beliefs move by about 0.002. **54875 (10):** one figure by 0.001. **692 and 98933 (10):** by rounding only.
 - **900 (7):** identical to `baseline_752fa02`.
 
 ### Previous baseline (Dec 27, Archivist bluffs usually name a Minion that isn't in play): `baseline_752fa02` (replaced Dec 28)
