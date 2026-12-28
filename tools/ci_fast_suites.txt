@@ -55,6 +55,7 @@ test_caught_out_ladder
 test_challenge_strings
 test_changeling
 test_changeling_walk_rate
+test_chronicler_trio
 test_codex_fixes
 test_common_knowledge_homes
 test_confessed_night
