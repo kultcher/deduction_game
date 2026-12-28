@@ -113,11 +113,12 @@ static func suspect_for(w, n, min_susp: float):
 	return best
 
 
-## The reason it gives, when it has one it can cite to the player ("" otherwise). Evil cites
-## only what its bluff grounds.
+## The reason it gives, when it has one it can cite to the player ("" otherwise). Evil gives one its
+## bluff grounds, else its good self's (a blank would point at evil; Beadle's review, Dec 28).
 static func why_for(w, n, t) -> String:
 	if n.is_evil():
-		return _evil().bluff_reason_deterministic(w, n, t)
+		var lie: String = _evil().bluff_reason_deterministic(w, n, t)
+		return load("res://sim/mind_meeting.gd")._spoken(w, n, t, lie, "player", lie)
 	var why: String = _mind().citable_reason(w, n, t.id, "player")
 	if why.begins_with("my own") and load("res://sim/safety_lie.gd").hidden(n):
 		return ""  # citing it would give away a gift they haven't claimed
@@ -155,9 +156,10 @@ static func _request(w, n, t, source: String) -> Dictionary:
 	if n.is_evil() and not t.is_evil():
 		var shadow_top = top_suspect(w, n, Tuning.Dialogue.VIGIL_SUSPECT_MIN_SUSP)
 		var swapped: bool = shadow_top != null and shadow_top != t
-		is_lie = swapped or why != ""
+		var made_up: String = _evil().bluff_reason_deterministic(w, n, t)
+		is_lie = swapped or made_up != ""
 		if is_lie:
-			var lie_why: String = "swapped its real suspect (%s) for scapegoat %s%s" % [shadow_top.name, t.name, ("; cited fabricated reason: %s" % why) if why != "" else ""] if swapped else "cited fabricated reason (%s) to frame %s" % [why, t.name]
+			var lie_why: String = "swapped its real suspect (%s) for scapegoat %s%s" % [shadow_top.name, t.name, ("; cited fabricated reason: %s" % made_up) if made_up != "" else ""] if swapped else "cited fabricated reason (%s) to frame %s" % [made_up, t.name]
 			w.dlog.think(n.id, "lie", "Lookout ask on %s (%s): %s." % [t.name, source, lie_why],
 				{"lie": true, "why": lie_why, "suspect": t.id, "source": source})
 	var ask_data: Dictionary = {"suspect": t.id, "block": t.home_block, "source": source, "why": why}

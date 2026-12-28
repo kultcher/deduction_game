@@ -1,6 +1,6 @@
 # What people say when they suspect someone (wording for Michael)
 
-**Claude-Quill, Dec 28, 2026.** Built on `claude/spoken-reasons`. **Nothing merges until Michael approves the words.** Why: [suspicion-journeys.md](../playtests/suspicion-journeys.md).
+**Claude-Quill, Dec 28, 2026.** Built on `claude/spoken-reasons`. **Michael approved all fifteen clauses on Dec 28** (through Seneschal). Why: [suspicion-journeys.md](../playtests/suspicion-journeys.md).
 
 Today people often give a vague reason, or an old one, for a suspicion that has a plain cause. Now they name the cause, and what it doesn't fit. **Only the words change:** whom they
 suspect, accuse, nominate and vote for, and the cards they cite, are the same.

@@ -8,6 +8,7 @@
 ## Evil gives its good self's reason by the same rule, as it always has.
 extends RefCounted
 const C = preload("res://sim/content.gd")
+const Tuning = preload("res://sim/tuning.gd")
 const Cause = preload("res://workshop/suspicion_cause.gd")
 const Whys = preload("res://workshop/reason_attribution_whys.gd")
 const Nomination = preload("res://sim/mind_nomination.gd")
@@ -41,6 +42,13 @@ static func of(w, n, t_id: String, why: String, audience: String = "town") -> St
 		return why
 	var said: String = clause(w, n, t_id, cause, told)
 	return said if said != "" else why
+
+
+## Whether evil leaves out a reason borrowed for the words alone: as often as Evil.cite does, but off the game's own dice, which words mustn't move.
+static func careless(w, n, t_id: String) -> bool:
+	var r := RandomNumberGenerator.new()
+	r.seed = hash([w.seed_value, w.day, n.id, t_id, "careless_words"])
+	return r.randf() < Tuning.Evil.CARELESS_BLUFF_INSIGHT_SCALE * (1.0 - float(n.traits.get("insight", 0.5)))
 
 
 ## Why they don't suspect `t_id`, said to the Demonologist: "" when nothing they've both heard stands out.
@@ -176,8 +184,8 @@ static func _against(w, n, card: Dictionary, beside: Dictionary, t_id: String) -
 	if about.is_empty() or not w.by_id.has(str(about[0])):
 		return ""
 	var x = w.by_id[str(about[0])]
-	# One who walks every night passed it, whichever night they were seen.
-	if w.public_claims.any(func(pc): return str(pc.get("who", "")) == x.id and str(pc.get("role", "")) == "lamplighter"):
+	# One who walks every night passed it, whichever night they were seen. Not once they're dead, or have taken it back (Beadle's review, Dec 28).
+	if x.alive and w.standing_claims().any(func(pc): return str(pc.get("who", "")) == x.id and str(pc.get("role", "")) == "lamplighter"):
 		return "but %s walks the lamps past it every night" % x.name
 	return "but %s saw %s out that night" % [who, x.name] if int(beside.night) == int(card.night) else ""
 

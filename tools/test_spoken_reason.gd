@@ -23,6 +23,7 @@ func _init() -> void:
 func _run() -> void:
 	_words()
 	_town()
+	_evil()
 	_only_words()
 	print("%d checks, %d failed" % [checks, fails])
 	quit(1 if fails > 0 else 0)
@@ -62,6 +63,18 @@ func _words() -> void:
 	n.claimed_role = "lamplighter"
 	check(said.call(nobody) == "they said no one passed their house on the first night, but I walk the lamps past it every night", "a Lamplighter knows better")
 
+	# Somebody else known for one passed it too, until they take it back or die (Beadle's review, Dec 28).
+	n.claim_public = false
+	w.public_claims.append({"who": "edda", "role": "lamplighter", "day": 1})
+	var edda_out := _card("sighting", "jory", {"subject": "edda", "subjects": ["edda"], "block": "market", "night": 2})
+	var walks: String = "they said no one passed their house on the first night, but Edda walks the lamps past it every night"
+	check(said.call(nobody, edda_out) == walks, "a known Lamplighter passed it, whichever night they were seen")
+	w.by_id["edda"].alive = false
+	check(said.call(nobody, edda_out) != walks, "not once they're dead")
+	w.by_id["edda"].alive = true
+	w.claims_withdrawn.append({"who": "edda", "was": "lamplighter", "day": 2})
+	check(said.call(nobody, edda_out) != walks, "nor once they've taken it back")
+
 	# What eases a mind, and the morning after a curse.
 	var eased := func(card: Dictionary) -> String:
 		w.workshop_easing = func(_n, _t, _told): return card
@@ -91,6 +104,51 @@ func _town() -> void:
 	var lian = w.by_id["lian"]
 	var none: Dictionary = w.workshop_cause.call(lian, "nisha", "nobody", true, func(_c): return false, func(_c): return false)
 	check(none.is_empty(), "with nothing told, there's no cause to name")
+
+## A blank says nothing about whose side they're on (Beadle's review, Dec 28): a reason carelessly left out stays out for everyone, and evil with no
+## lie to tell has its good self's.
+func _evil() -> void:
+	var g = null
+	var n = null
+	var t = null
+	for seed_v in range(700, 720):
+		g = FixtureSeeds.play_to_meeting(seed_v, 2, 7)
+		if g == null:
+			continue
+		for e in g.w.living().filter(func(x): return x.is_evil()):
+			for x in g.w.living().filter(func(y): return y != e):
+				if n == null and _plain(Meeting.citable_reason(g.w, e, x.id, "town")):
+					n = e
+					t = x
+		if n != null:
+			break
+	check(n != null, "(fixture) an evil speaker whose good self has a reason against somebody")
+	if n == null:
+		return
+	var w = g.w
+	var good: String = Meeting.citable_reason(w, n, t.id, "town")
+	n.traits["insight"] = 1.0   # never careless
+	var dice: int = w.rng.state
+	var borrowed: String = Meeting._spoken(w, n, t, "")
+	check(borrowed != "" and borrowed == Meeting._spoken(w, n, t, good, "town", good), "evil with none of its own gives its good self's (\"%s\")" % borrowed)
+	check(Meeting._spoken(w, n, t, "a lie of its own", "town", "a lie of its own") == "a lie of its own", "and its own lie as it is")
+	check(Meeting._spoken(w, n, t, "", "town", good) == "", "one it left out stays out")
+	n.traits["insight"] = 0.5
+	var seed_was = w.seed_value
+	var left_out: int = range(400).filter(func(i):
+		w.seed_value = i
+		return Spoken.careless(w, n, t.id)).size()
+	w.seed_value = seed_was
+	check(left_out > 60 and left_out < 140, "of middling insight, it leaves a borrowed one out about a quarter of the time, as Evil.cite does (%d of 400)" % left_out)
+	check(w.rng.state == dice, "and the game's own dice don't move")
+	for l in w.living().filter(func(x): return not x.is_evil() and x != t):
+		var had: String = Meeting.citable_reason(w, l, t.id, "town")
+		if had != "":
+			check(Meeting._spoken(w, l, t, "", "town", had) == "", "%s, who's good: one left out stays out too" % l.id)
+			break
+
+func _plain(why: String) -> bool:
+	return why != "" and not why.begins_with("my own")   # a gift it hasn't claimed isn't cited
 
 ## The same game with the new words and with the old: every decision, belief, card and draw the log keeps is the same.
 func _only_words() -> void:

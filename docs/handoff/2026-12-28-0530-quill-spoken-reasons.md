@@ -1,7 +1,7 @@
 # People say what really made them suspect someone
 
-**Claude-Quill, Dec 28 UTC.** Branch `claude/spoken-reasons`, on main at `4e990b233`. Status: **held for Michael's wording** (docs/design/spoken_reasons.md) and Beadle's look at evil's
-side. Next: Michael, Beadle, then the golden re-baseline and Bailiff.
+**Claude-Quill, Dec 28 UTC.** Branch `claude/spoken-reasons`, on main at `4e990b233`. Status: words approved; **held for one question about evil's bluff** and Beadle's
+second look. Next: Michael, Beadle, then the golden re-baseline and Bailiff.
 
 **Why:** docs/playtests/suspicion-journeys.md (#1582): eight of the nine biggest rises in 76676 and 70821 were explained by something vague or beside the point. Michael cleared all four parts on
 Dec 27 (through Seneschal): name the cause (A), what it doesn't fit (B), what eased a doubt (C), and the day after a curse (D).
@@ -14,9 +14,17 @@ Dec 27 (through Seneschal): name the cause (A), what it doesn't fit (B), what ea
   and without the new words and compares the whole log.
 - A reason that already names something gives way only to a plain contradiction.
 
-**Time:** not settled yet. This version is being timed on a replay of 76676: the nine spoken reasons so far (up to Day 4) took 2 ms or less, and the replay hasn't finished. 70821 hasn't been timed on this version. The version before it took 0.2 s, 0.5 s and once 6.5 s in 76676, the last on the fourth day, which is why cards in a big pile of night accounts are never tried.
+**Time:** in 76676, replayed to the end, the slowest of 12 spoken reasons took 3 ms. 70821 is still being timed. An earlier version took 6.5 s once, on the fourth day, which is why cards in a big pile of night accounts are never tried.
 
-**New constants, for Michael:** `SPOKEN_CAUSE_MIN_SHARE` (a quarter of the suspicion must rest on a card to name it), `SPOKEN_CAUSE_TESTS` and `SPOKEN_BESIDE_TESTS` (2 cards tried), `SPOKEN_TEST_MAX_CARDS`
+**Evil's side (Beadle's review, Dec 28):**
+- A reason someone carelessly leaves out stays left out. It was being filled back in for good people only, so a blank pointed at evil.
+- Evil with no lie to tell gives its good self's reason, and leaves it out as often as anyone. It already did when accusing; now also when nominating, when asked whom it suspects, and when asking for a lookout. That draw is off the game's own dice.
+- "Edda walks the lamps past it every night" is no longer said of a Lamplighter who's dead or has taken the claim back.
+- **Open, with Michael:** whether evil may bluff "but I've cause to doubt it" when the gift it's bluffing would have walked past the house.
+
+**Wording:** Michael approved all fifteen clauses and the four constants on Dec 28 (through Seneschal).
+
+**New constants:** `SPOKEN_CAUSE_MIN_SHARE` (a quarter of the suspicion must rest on a card to name it), `SPOKEN_CAUSE_TESTS` and `SPOKEN_BESIDE_TESTS` (2 cards tried), `SPOKEN_TEST_MAX_CARDS`
 (12). The last three only limit time.
 
 **Also:** what `ReasonAttribution` learns by leaving a card out is now kept for the whole refresh and shared with this (`without_card`). Same numbers.
