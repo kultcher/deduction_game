@@ -102,8 +102,14 @@ What the Storyteller chooses, and why, is in [storyteller.md](../design/storytel
 
 ## Making the reading
 
-**Working gift.** It names a Minion, the Burdened person and an ordinary good person, by how the case began. Each is drawn at random, apart from the rule on the Martyr. **The Storyteller chooses
-nothing here,** whatever its lean.
+**Working gift.** It names a Minion, the Burdened person and an ordinary good person, by how the case began. The Storyteller chooses the Minion and the ordinary person together, by its lean on night 2
+(built Dec 28):
+- **Leaning evil,** a Minion already claiming a Burden, or failing that a living one who could still claim one, beside the ordinary person the town suspects most.
+- **Leaning good,** the other way round: a Minion with no such claim to make, beside the ordinary person the town trusts most.
+- **Otherwise,** and about a third of the time even when it leans, anyone, evenly.
+
+"Could still claim one" goes by what's known that night: the Burden is on the script, nobody has claimed it or told the town that nobody holds it, and it fits (Unrequited needs a Minion who walks with
+no walking gift to explain it; Ill-Omened needs the real one dead). The rule on the Martyr and anyone proven good still comes first.
 
 **Poisoned.** Leaning evil, and about half the time otherwise, the Storyteller picks the three as Part 1 says. The rest of the time it's three people at random, none of them a Minion. The Demon can be one of them.
 
@@ -150,16 +156,16 @@ less likely to be killed than someone who has claimed nothing.
 | `Storyteller.PROVES_ITSELF_WEIGHT` | 0.1 | How often the Martyr, or someone proven good, is left in as a choice |
 | `Evil.KILL_GIFT_SPENT` | -2.0 | What a spent gift takes off |
 
-**Tests:** `test_chronicler_bluff` (evil's), `test_roles_official`, `test_storyteller_batch5` (the poisoned reading), `test_storyteller_self_proving` (the Martyr), `test_risen_scion`, `test_group_defence`.
+**Tests:** `test_chronicler_bluff` (evil's), `test_roles_official`, `test_chronicler_trio` (the working reading), `test_storyteller_batch5` (the poisoned one), `test_storyteller_self_proving` (the Martyr), `test_risen_scion`, `test_group_defence`.
 
 ---
 
 # Part 3. Where they differ
 
-*Michael answered all three of the draft's questions on Dec 28.*
+*Michael answered all three of the draft's questions on Dec 28, and all of it is built.*
 
 **Built** (Michael, Dec 28; Beadle): evil's bluff always uses the Minion frame, for a dead Chronicler too, and includes somebody good who is known for a Burden.
 
-| | Should | Does today | Who |
-|---|---|---|---|
-| 2 | The Storyteller chooses a working Chronicler's three. | All random, apart from the Martyr. | Quill |
+**Built** (Michael, Dec 28; Quill): the Storyteller chooses a working Chronicler's three.
+
+Nothing is left to build here.

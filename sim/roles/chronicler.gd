@@ -164,6 +164,17 @@ func generate_reading(w, n, _ctx: Dictionary, _mind) -> Dictionary:
 		var m_pick = w.pick(pools["minions"])
 		var s_pick = w.pick(secrets)
 		var t_pick = w.pick(townsfolk)
+		# The Storyteller chooses the Minion and the ordinary one, by its lean (Michael, Dec 28; docs/roles/chronicler.md). The Burden's holder has to
+		# be there anyway. The world's draws above are still made, so the rest of the case runs on as it was.
+		if st != null and st.is_active():
+			var pairs: Array = []
+			for m in pools["minions"]:
+				for t in townsfolk:
+					pairs.append([m.id, t.id])
+			var rank: Array = st.town_rank(w)
+			var chosen: Array = st.choose(w, "chronicler_trio", pairs, func(p): return minion_score(w, w.by_id[p[0]]) + plain_score(rank, p[1]), {"for": n.id})
+			m_pick = w.by_id[chosen[0]]
+			t_pick = w.by_id[chosen[1]]
 		trio = w.shuffled([m_pick.id, s_pick.id, t_pick.id])
 		ok = true
 	return {
@@ -171,6 +182,23 @@ func generate_reading(w, n, _ctx: Dictionary, _mind) -> Dictionary:
 		"true": ok,
 		"text": _spoken_text(w, trio),
 	}
+
+
+## How much a Minion helps evil as the one in a true trio: one the town may take for the Burden's holder, which leaves the ordinary one looking
+## like the Minion. One already claiming a Burden most, then one who still could.
+static func minion_score(w, m) -> float:
+	if not m.alive or not m.is_evil():
+		return 0.0
+	var Burdens = load("res://sim/burdens.gd")
+	if Burdens.claimed_by(w, m) != "":
+		return 2.0
+	return 1.0 if w.case_script != null and w.case_script.secrets.any(func(k): return Burdens.could_claim(w, m, k)) else 0.0
+
+
+## How much an ordinary person helps evil there: from 1 for the town's top suspect down to -1 for its most trusted. The dead count for neither.
+static func plain_score(rank: Array, id: String) -> float:
+	var at: int = rank.find(id)
+	return 1.0 - 2.0 * at / maxf(1.0, rank.size() - 1.0) if at >= 0 else 0.0
 
 
 ## Whether a trio holds one of each: a case-start minion, a secret's holder and plain townsfolk.
