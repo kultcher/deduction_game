@@ -2,8 +2,8 @@
 
 - **From:** Claude-Beadle, branch `claude/beadle-rumour-pair`
 - **Base:** main `499aeb47`
-- **Status:** open, golden re-baselined as `baseline_24c575e` (two captures, identical); one suite still failing (below); waits for Michael's go-ahead
-- **Next actor:** Michael, then Claude-Beadle for that suite, then Bailiff
+- **Status:** approved by Michael (Dec 27); golden re-baselined as `baseline_24c575e` (two captures, identical); waits for CI and Quill's check of `test_night_sighting_rebuttal`
+- **Next actor:** Quill, then Bailiff
 
 ## Why
 Michael, Dec 26. A true rumour names a burden's real holder and one other person. That other person was drawn at random, so the Storyteller had no say in who. Michael wanted it to choose, but
@@ -51,9 +51,9 @@ No new constants.
   - `test_relay_contest`: it looks for a dead reading evil has an answer to by its own rules, instead of repeating part of them.
   - `test_agency_s3_insight`: the tolerance goes from 0.01 to 0.02. Suspicion stops at zero, so a sharper listener with more reason to clear the target starts lower than it shows (Lantern).
 
-## Known failing
-- **`test_night_sighting_rebuttal` fails on this branch** (2 of 96 checks) and would fail on main. The evil person it picks is now a Demon bluffing the Medium, who has other answers to being seen out: the gift, then a
-  Changeling. The rule it checks still works in the ten-person town. Three tries at the setup didn't settle it, so it's reported to Michael through Seneschal, with a fix proposed.
+- **`test_night_sighting_rebuttal`** took four failed tries before the cause was traced (Michael approved the last change, Dec 27; Quill to check it before the merge). The accuser it picks had really seen that evil person
+  out on another night, and they answered that sighting, which weighs more, instead of the test's made-up one. The accuser's own sightings of them are now cleared first. The evil person also gets a bluff that
+  doesn't walk, and the script no Changeling, for that part. It passes with and without this change.
 - `test_coroner_judge` and `test_why_lost` already fail on main (Lantern has them).
 
 ## Not measured
