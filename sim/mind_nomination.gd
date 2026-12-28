@@ -483,8 +483,9 @@ static func nomination_case(w, n, t, already: String, said: String = "") -> Dict
 	var cited_cards: Array = []
 	if priv.is_empty() and not relays.is_empty():
 		cited_cards = relays[0].get("cards", [])
-	# Once they've said what really did it, "the reports considered together" adds nothing.
-	var recapped: Array = recap.slice(0, 2).filter(func(x): return said in ["", already] or not load("res://sim/spoken_reason.gd").names_nothing(str(x)))
+	# Once they've said what really did it, "the reports considered together" adds nothing. Nor does the reason just
+	# given: evil's borrowed one was said twice running (golden 54875 and 692 on #1591). It's still cited.
+	var recapped: Array = recap.slice(0, 2).filter(func(x): return str(x) != said and (said in ["", already] or not load("res://sim/spoken_reason.gd").names_nothing(str(x))))
 	if not recapped.is_empty():
 		var recap_s: String = "; and ".join(PackedStringArray(recapped)).trim_suffix(".")
 		lines.append(say_voiced(n, "nomination_recap", "Remember: %s." % recap_s, {"recap": recap_s}))

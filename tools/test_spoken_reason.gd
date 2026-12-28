@@ -179,6 +179,23 @@ func _evil() -> void:
 		if had != "":
 			check(Meeting._spoken(w, l, t, "", "town", had) == "", "%s, who's good: one left out stays out too" % l.id)
 			break
+	# Nominating on a borrowed reason, it isn't recalled again in the next line, but it's still what they cited.
+	var Nomination = load("res://sim/mind_nomination.gd")
+	var public_whys: Array = Nomination.case_against(w, n, t.id).filter(func(x): return x["kind"] == "public").map(func(x): return str(x["why"]))
+	check(not public_whys.is_empty(), "(fixture) that reason is a public one")
+	if public_whys.is_empty():
+		return
+	var top: String = public_whys[0]
+	var hearer = w.living().filter(func(x): return not x.is_evil() and x != t)[0]
+	var recalled: Array = []
+	var cited: Array = []
+	for said in ["", top]:
+		var case: Dictionary = Nomination.nomination_case(w, n, t, "", said)
+		recalled.append(case["lines"].filter(func(x): return top.trim_suffix(".").to_lower() in str(x.get("text", "")).to_lower()).size())
+		var heard: Array = hearer.workshop_state.get("connections", {}).get("nominations", []).filter(func(c): return c.presenter == n.id and c.target == t.id)
+		cited.append(heard[-1].cards if not heard.is_empty() else [])
+	check(recalled == [1, 0], "a nominator doesn't say the same reason twice running (\"%s\": %s)" % [top, recalled])
+	check(cited[0] == cited[1] and not cited[0].is_empty(), "and the town remembers the same cards cited")
 
 ## "But I've cause to doubt it", from someone who'd have walked past that house: good by their real walk, evil only by the gift it's bluffing
 ## (Michael, Dec 28: "Let evil bluff it"). Injected: where each was on the night, evil's bluff and its made-up report, so each ground is seen alone.
