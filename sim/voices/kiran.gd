@@ -252,6 +252,7 @@ const LINES = {
 	"present_alt_marked": "Especially if {marked} is the one holding the Mark.",
 	"present_points_elsewhere": "Funny thing about those cards: they cut against your read on {target} and point at {rival} instead.",
 	"present_weighs_against": "Funny thing about those cards: they actually cut against your read on {target}.",
+	"present_still_would_hang": "I'd still see {target} hang, mind. My money's been down a while.",   # Michael, Dec 27
 	"present_conflict_weighing": "Those stories don't square, so I'm weighing whose tell looks shakier.",
 	"present_conditional": "Clever parlay, only it depends on extra side-bets you haven't proved yet.",
 	"present_lost_thread": "Too many moving cards at once for me to track the whole trick, though I won't swear you're wrong.",

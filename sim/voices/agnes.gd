@@ -253,6 +253,7 @@ const LINES = {
 	"present_alt_marked": "Especially if {marked} happens to be the Marked one.",
 	"present_points_elsewhere": "Honestly, those pieces point away from that view of {target} and make me look harder at {rival}.",
 	"present_weighs_against": "Honestly, those accounts point away from that conclusion about {target}.",
+	"present_still_would_hang": "Still, love, I already mean to see {target} hang.",   # Michael, Dec 27
 	"present_conflict_weighing": "Those accounts clash with one another, so I'm still sorting out whose word to doubt.",
 	"present_conditional": "That only holds if I take your extra guesses on faith first.",
 	"present_lost_thread": "There are too many threads tangled together there for me to follow all at once, though I'm not saying you're wrong.",

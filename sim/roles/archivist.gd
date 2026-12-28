@@ -91,8 +91,9 @@ func generate_bluff_reading(w, n, _plan: Dictionary, s: String, _mate, _asked: A
 
 
 ## The Minion a made-up reading names: about two times in three one on the script that isn't in play, and otherwise one that is (`dealt`, or another).
-## Never the Revenant, which the town is afraid to hang whoever is named as it, unless it's the only Minion in play and the draw is to name one that
-## is; `no_rv` rules it out altogether (Michael, Dec 27; docs/roles/archivist.md, Part 3). Drawn once for each teller.
+## Rarely the Revenant, which the town is afraid to hang whoever is named as it: with another Minion in play, about one time in ten, or an Archivist who
+## names it could only be honest. Alone in play, it's named whenever the draw is to name one that is. `no_rv` rules it out altogether (Michael, Dec 27;
+## docs/roles/archivist.md, Part 3). Drawn once for each teller.
 static func bluff_minion(w, teller: String, dealt: String, no_rv: bool = false) -> String:
 	var in_play: Array = w.minion_ids.map(func(id): return str(w.by_id[id].role))
 	var named: Array = in_play.filter(func(x): return x != "revenant")
@@ -102,6 +103,15 @@ static func bluff_minion(w, teller: String, dealt: String, no_rv: bool = false) 
 	var draw: float = r.randf()
 	if w.decision_draw_override.is_valid():
 		draw = w.decision_draw_override.call(w.day, w.phase, teller, "archivist_bluff_minion", "", "", draw, 0)
+	# A draw of its own, so the Minion named the other nine times is the one it would have been.
+	if not no_rv and not named.is_empty() and "revenant" in w.case_script.minions + in_play:
+		var rr := RandomNumberGenerator.new()
+		rr.seed = hash([w.seed_value, teller, "archivist_bluff_revenant"])
+		var rv_draw: float = rr.randf()
+		if w.decision_draw_override.is_valid():
+			rv_draw = w.decision_draw_override.call(w.day, w.phase, teller, "archivist_bluff_revenant", "", "", rv_draw, 0)
+		if rv_draw < Tuning.Roles.ARCHIVIST.bluff_revenant_chance:
+			return "revenant"
 	if not absent.is_empty() and (draw < Tuning.Roles.ARCHIVIST.bluff_absent_role_chance or in_play.is_empty() or (named.is_empty() and no_rv)):
 		return str(absent[r.randi_range(0, absent.size() - 1)])
 	if dealt in named or named.is_empty():
@@ -212,6 +222,7 @@ func _storyteller_reading(w, n, broken: bool, st) -> Dictionary:
 	if broken:
 		ok = false
 		var pick = st.choose_mistaken(w, "archivist_mistaken", [{"plausible": true}], [{"arbitrary": true}], {"for": n.id})
+		var leaned: bool = st.last_favour == st.EVIL
 		if pick.has("plausible") and not in_play.is_empty():
 			mrole = str(st.choose(w, "archivist_mistaken_role", in_play, Callable(), {"for": n.id}, false, false, func(r): return role_weight(r)))
 			# Poison and Delusion are evil's ability: never steered good's way (Codex on #799).
@@ -223,6 +234,11 @@ func _storyteller_reading(w, n, broken: bool, st) -> Dictionary:
 			var second = st.choose(w, "archivist_mistaken_partner", st.hold_back(goods.filter(func(m): return m != first), rare), Callable(), {"for": n.id})
 			pair = [first.id, second.id]
 			mrole = str(st.choose(w, "archivist_mistaken_role", w.case_script.minions, Callable(), {"for": n.id}, false, false, func(r): return role_weight(r)))
+		# Leaning evil, two good people. Otherwise one in three holds someone evil who isn't that Minion, so a reading known to be broken
+		# doesn't prove both good (Michael, Dec 27).
+		var others_evil: Array = w.npcs.filter(func(m): return m.is_evil() and m.id != spared and str(m.role) != mrole)
+		if not leaned and not others_evil.is_empty() and st.rng.randf() < Tuning.Storyteller.ARCHIVIST_BROKEN_EVIL:
+			pair[1] = st.choose(w, "archivist_mistaken_evil", others_evil, Callable(), {"for": n.id}).id
 		st.note_reading(w, st.broken_cause(n), n, pair, mrole, "neither is that Minion")
 	else:
 		var marked_npc = null
