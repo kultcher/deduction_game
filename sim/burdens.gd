@@ -312,6 +312,24 @@ static func evil_burden_bluff(w, n, kind: String, why: String) -> bool:
 	w.evil_plan["burden_bluffs"][n.id] = kind
 	return true
 
+## Whether evil `n` could still claim `kind` and hope to be believed, by what's known tonight. It draws nothing and leaves no trace: whether it
+## will is evil_burden_bluff's. Nobody bluffs a Delusion.
+static func could_claim(w, n, kind: String) -> bool:
+	var bluff: String = str(w.evil_plan.get("bluffs", {}).get(n.id, ""))
+	if not n.is_evil() or not n.alive or not on_script(w, kind) or (bluff == "" and not n.turned) or not known_claimants(w, n, kind).is_empty() \
+			or load("res://sim/gainsayer_callout.gd").ruled_out_by_team(w, n, kind) or not load("res://sim/denied_excuse.gd").denials(w, n, kind).is_empty():
+		return false
+	match kind:
+		"marked":
+			return true
+		"unrequited":   # out at night, with no walking gift to say why
+			return load("res://sim/vigil_suspect.gd").walks(n) and not C.ROLES.get(bluff, {}).get("night_walk", false)
+		"ill_omened":   # only once the real one is dead, and never after a nomination passed without it
+			var holder = w.by_id.get(str(w.evil_plan.get("omen_holder", "")))
+			return (holder == null or not holder.alive) and not w.omen_unclaimed.has(n.id)
+	return false
+
+
 ## Whether a rumour told the town names `id` as one of two who may hold `kind`: a claim of it then has the rumour behind it, so there's no
 ## Rumormonger to fear (Michael, Dec 26: "If they do, the rumor backs their bluff", docs/design/storyteller.md).
 ## `by_evil`: only a rumour a teammate made up, which was told to give them that burden.
