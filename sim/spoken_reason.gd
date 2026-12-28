@@ -213,7 +213,8 @@ static func _own_walk(w, n, card: Dictionary) -> String:
 
 
 ## Whether the gift evil is bluffing would have taken it past that block that night, so the hint isn't proof of good (Michael, Dec 28: "Let evil
-## bluff it"). Never its real walk: it goes by the made-up reading, the one it answers from if asked. A bluffed Warden or Confessor never
+## bluff it"). Never its real walk: it goes by the made-up reading, the one it answers from if asked (one made up to match where it was seen is
+## still its claim, and the town has that sighting already). A bluffed Warden or Confessor never
 ## grounds it, since the game puts their night on the block evil was really on (Warden.warden_door, Confessor.night_duty_alibi).
 static func _bluffed_past(w, n, night: int, block: String) -> bool:
 	var role: String = str(w.evil_plan.get("bluffs", {}).get(n.id, ""))

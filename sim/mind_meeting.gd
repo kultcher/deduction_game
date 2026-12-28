@@ -1842,15 +1842,16 @@ static func _note_said(w, n, key: String) -> void:
 
 ## The words for a reason against `t` (SpokenReason.of). `had`: their reason before Evil.cite, which drops one now and then for good and evil alike.
 ## One it dropped stays dropped, or a blank would point at evil (Beadle's review, Dec 28). A lie of evil's own team is said as it is: it isn't
-## its good self's. Evil with none to tell gives its good self's, as it does when it accuses (_evil_reason), and leaves it out as often.
-static func _spoken(w, n, t, why: String, audience: String = "town", had: String = "") -> String:
+## its good self's. Evil with none to tell gives its good self's, as it does when it accuses (_evil_reason), and leaves it out as often. `slips`: false where a good
+## soul's reason never goes through Evil.cite, so evil's isn't dropped either.
+static func _spoken(w, n, t, why: String, audience: String = "town", had: String = "", slips: bool = true) -> String:
 	var Spoken = load("res://sim/spoken_reason.gd")
 	if not Spoken.enabled or (why == "" and had != ""):
 		return why
 	if n.is_evil():
 		var good: String = citable_reason(w, n, t.id, audience)
 		if why == "" and good != "":
-			if (good.begins_with("my own") and not n.claim_public) or Spoken.careless(w, n, t.id):
+			if (good.begins_with("my own") and not n.claim_public) or (slips and Spoken.careless(w, n, t.id)):
 				return ""
 			why = good
 		elif why != good:

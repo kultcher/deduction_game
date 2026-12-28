@@ -49,6 +49,11 @@ Somebody else's reading keeps the words it has today ("Kiran's records tie them 
 
 **The kinds of work out at night,** for 2 and 7: "keeping watch on the Market", "out walking the lamps", "standing guard at someone's door", "out on their duty" (any other).
 
+## Known gap
+
+Evil can bluff "but I've cause to doubt it" under four gifts (Lamplighter, Night Watch, Wakeman, Medium), but not as a Warden or Confessor, whose made-up nights sit where evil really
+was. So someone who hints and later claims one of those two is very likely honest. Closing it means giving those bluffs a made-up place each night; left unless a playtest turns it up (Beadle, Dec 28).
+
 ## Every voice
 
 One accusation, one nomination and one opinion each. The first part of each line is what the person says today.

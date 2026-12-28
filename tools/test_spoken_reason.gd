@@ -132,6 +132,7 @@ func _evil() -> void:
 	n.traits["insight"] = 1.0   # never careless
 	var dice: int = w.rng.state
 	var borrowed: String = Meeting._spoken(w, n, t, "")
+	var good_words: String = borrowed
 	check(borrowed != "" and borrowed == Meeting._spoken(w, n, t, good, "town", good), "evil with none of its own gives its good self's (\"%s\")" % borrowed)
 	check(Meeting._spoken(w, n, t, "a lie of its own", "town", "a lie of its own") == "a lie of its own", "and its own lie as it is")
 	check(Meeting._spoken(w, n, t, "", "town", good) == "", "one it left out stays out")
@@ -142,6 +143,12 @@ func _evil() -> void:
 		return Spoken.careless(w, n, t.id)).size()
 	w.seed_value = seed_was
 	check(left_out > 60 and left_out < 140, "of middling insight, it leaves a borrowed one out about a quarter of the time, as Evil.cite does (%d of 400)" % left_out)
+	n.traits["insight"] = 0.0
+	w.seed_value = range(400).filter(func(i):
+		w.seed_value = i
+		return Spoken.careless(w, n, t.id))[0]
+	check(Meeting._spoken(w, n, t, "") == "" and Meeting._spoken(w, n, t, "", "town", "", false) == good_words, "but never where good people don't, as when asking for a lookout")
+	w.seed_value = seed_was
 	check(w.rng.state == dice, "and the game's own dice don't move")
 	for l in w.living().filter(func(x): return not x.is_evil() and x != t):
 		var had: String = Meeting.citable_reason(w, l, t.id, "town")
