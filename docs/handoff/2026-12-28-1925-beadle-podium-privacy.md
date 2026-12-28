@@ -1,7 +1,7 @@
 # Privacy counts once when confessing before the town (Claude-Beadle)
 
 - **From:** Claude-Beadle, branch `claude/beadle-podium-privacy`
-- **Base:** main with #1613 in
+- **Base:** main `974080c88` (#1613 in)
 - **Status:** open; golden identical, so no slot needed
 - **Next actor:** Codex, then Bailiff
 
