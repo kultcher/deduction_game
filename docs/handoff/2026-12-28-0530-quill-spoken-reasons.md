@@ -1,6 +1,6 @@
 # People say what really made them suspect someone
 
-**Claude-Quill, Dec 28 UTC.** Branch `claude/spoken-reasons`, with main at `26e46aae0` merged in. Status: words approved, evil's side passed by Beadle. **Golden isn't re-baselined yet**: its turn comes after #1570 and #1579 (Bailiff). Next: Codex, then the captures, then Bailiff.
+**Claude-Quill, Dec 28 UTC.** Branch `claude/spoken-reasons`, with main at `63966769` merged in. Status: words approved, evil's side passed by Beadle, no open Codex findings, golden re-baselined to `baseline_a5435f5`. Next: Bailiff.
 
 **Why:** docs/playtests/suspicion-journeys.md (#1582): eight of the nine biggest rises in 76676 and 70821 were explained by something vague or beside the point. Michael cleared all four parts on
 Dec 27 (through Seneschal): name the cause (A), what it doesn't fit (B), what eased a doubt (C), and the day after a curse (D).
@@ -24,9 +24,10 @@ Dec 27 (through Seneschal): name the cause (A), what it doesn't fit (B), what ea
 
 - "And later owned they'd been out" will be said of evil more often than of good people. Beadle asked everyone who'd been out in ten-person towns on Day 2, then showed them a case that proved
   it: 14 of 24 evil had said they were home, and all 14 owned up; 3 of 20 good people had, and all 3 did. Both sides can say it. It repeats what the hearers have been told, so the clue is the lie, not the words.
+- Nominating on its good self's reason, evil said it again word for word in the next line ("Let the parish recall..."), twice in the five golden games. The recap now drops it; the cards cited are the same.
 - **Left for later:** evil could borrow a reason that contradicts its own earlier made-up sighting of that person, or its word that they stayed in. In eight 10-person bot games evil gave 11 reasons
   of its good self's, and none was about someone it had made such a claim about. Beadle's rule if it ever comes up: skip it, and use the older reason before leaving a blank.
-- **Merging with Beadle's `claude/beadle-my-reasons`:** both change `Mind.answer_opinion`. Keep both parts; evil that holds back isn't given a borrowed reason.
+- **With Beadle's #1596** (merged in): both change `Mind.answer_opinion`. Someone who says they're holding a reason back is given none of the new words.
 
 **Wording:** Michael approved the first fifteen clauses, the four constants, and then a sixteenth clause ("and later owned they'd been out"), on Dec 28 (through Seneschal).
 
@@ -37,4 +38,6 @@ Dec 27 (through Seneschal): name the cause (A), what it doesn't fit (B), what ea
 
 **Not done:** Desmond in 84166 stays "the reports considered together point toward them". That's a real chain of exclusion, which is step 6 of the reply plan.
 
-**Measured:** 41 suites around reasons, meetings, dialogue, lookouts and evil's play pass (40 before merging #1571; `test_spoken_reason` again, and `test_every_past`, after). Golden, against `baseline_110c5c9`: over its 1,093 steps, four spoken lines differ, and the meeting's note of the words. 76676 and 70821, replayed on their own builds with and without the change: every vote matches the log, and everyone's beliefs, trust and the dice are the same after every step, but for five steps in 76676 where evil Finnegan's good self has its list of reasons worked out a little sooner (looked at closely at the first).
+**Measured:** 41 suites around reasons, meetings, dialogue, lookouts and evil's play pass (40 before merging #1571; `test_spoken_reason` again, and `test_every_past`, after). Golden, against `baseline_a282a66`: over its 1,125 steps, six spoken lines differ (listed in the PR and `docs/golden_baseline.md`), and the meeting's note of the words. 76676 and 70821, replayed on their own builds with and without the change: every vote matches the log, and everyone's beliefs, trust and the dice are the same after every step, but for five steps in 76676 where evil Finnegan's good self has its list of reasons worked out a little sooner (looked at closely at the first).
+
+**With #1579 and #1596 in:** before the repeated line was fixed, 60 of the suites PRs skip and 20 opinion and reason suites passed. After it, 12 nomination and dialogue suites passed; the result of 28 more that PRs skip and that touch nominations is in the PR.
