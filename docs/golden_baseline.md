@@ -68,7 +68,13 @@ harmless, and `Connections.cache_verify` is clean. It then re-baselines like any
 and its entry below says what moved. The full rule is in CLAUDE.md under "Performance belongs
 to Argon".
 
-### Current baseline (Dec 28, people say what really made them suspect someone): `baseline_a5435f5`
+### Current baseline (Dec 28, a Veteran's night read by that night's Demon): `baseline_ebad22f`
+
+`tools/golden/baseline_ebad22f/` is a local Linux capture of `claude/veteran-past` at `ebad22f` (on top of the undo of #1609 and `claude/love-given-up`), captured twice and identical. The block a Veteran's attacker came from is now checked against whoever was the Demon that night, not today's (Michael, Dec 28). **No play changes on any seed.**
+- **98933 (10 NPCs):** after Isobel is hanged on day 3, people allow that the Demon who came for Howell, the Veteran, may have been Isobel. Their suspicion of Howell falls by up to 0.15, and suspicion of others moves by up to about 0.1. Every nomination, vote, hanging and kill is the same. Still running at day 4.
+- **42, 692, 900 and 54875:** identical to `baseline_a5435f5`.
+
+### Previous baseline (Dec 28, people say what really made them suspect someone): `baseline_a5435f5` (replaced Dec 28)
 
 `tools/golden/baseline_a5435f5/` is a local Linux capture of `claude/spoken-reasons` at `a5435f5` with main at `c36fec7b` and #1579 merged in (no game code has changed since), captured twice and identical. It is `baseline_a282a66` with six spoken lines changed, and the meeting's note of the words. Nothing anyone does or believes changes, and every game ends as it did.
 - **54875 (10 NPCs):** Constance, nominating Isobel, says "Edda's records tie them to the Changeling" at once, where a vaguer reason came first.
@@ -77,7 +83,7 @@ to Argon".
 - **98933 (10 NPCs):** Isobel accuses Howell on Agnes's reading, where it was "fear alone".
 - **42 (7 NPCs):** only the note of the words.
 
-### Previous baseline (Dec 28, the town remembers every sighting told before it): `baseline_a282a66` (replaced Dec 28)
+### Earlier baseline (Dec 28, the town remembers every sighting told before it): `baseline_a282a66` (replaced Dec 28)
 
 `tools/golden/baseline_a282a66/` is a local Linux capture of `claude/beadle-town-remembers` at `a282a66` (#1570's branch and main at `07485db` merged in; no game code has changed since), captured twice and identical. It is `baseline_b1f59f7` with everyone at a meeting keeping a night sighting told there, however it was told (Michael, Dec 27).
 - **692 (10 NPCs):** the same people hang and die, but day 3's meeting goes a little differently. Howell nominates Constance instead of Odette, and Constance answers without claiming the Warden. Constance gets 4 votes instead of 3, and Merritt 2 instead of 1. Lian loses nearly all trust in Finnegan (0.79 to 0.01). Howell, the Demon, is still hanged that day. Still running at day 4.
