@@ -11,6 +11,7 @@ which Michael will settle with Herald directly. Beadle scripts the NPCs' behavio
 - **It's for the small playtest,** so it uses only settled mechanics and roles. There's no
   burden in play.
 - **It can be failed.** A wrong hanging on day 3 resets the case to the start of day 3.
+- **It counts as played only when it's finished or deliberately skipped** (Michael, Dec 28). Someone who just leaves partway is still offered it before their first case.
 - **Day 3 is light on teaching.** By then the player has what they need to catch the Demon.
 - **Later tutorials** cover what the main one only touches or leaves out:
   - traces and solving them (the main tutorial introduces only the idea);

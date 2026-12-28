@@ -61,10 +61,10 @@ func _run() -> void:
 	ed = m.case_view.workshop.editor
 
 	# The rows.
-	check(_names(ed.top_row) == ["Add Profile Info", "Solver Tools ▾"], "beside the title: %s" % str(_names(ed.top_row)))
+	check(_names(ed.top_row) == ["Add Profile Info", "Evidence Tools ▾"], "beside the title: %s" % str(_names(ed.top_row)))
 	check(_names(ed.bottom_row) == ["Clear Workshop", "Undo", "All cards", "Fit case", "Fullscreen", "?"], "along the bottom: %s" % str(_names(ed.bottom_row)))
 	var pop: PopupMenu = ed.solver_menu.get_popup()
-	check(range(pop.item_count).map(func(i): return pop.get_item_text(i)) == ["Circumstantial Evidence", "Trace Solver", "Whereabouts Solver"], "Solver Tools lists all three")
+	check(range(pop.item_count).map(func(i): return pop.get_item_text(i)) == ["Circumstantial Evidence", "Trace Solver", "Whereabouts"], "Evidence Tools lists all three")
 	check(range(pop.item_count).all(func(i): return pop.get_item_tooltip(i) != ""), "each with its tooltip")
 	var asked := []
 	ed.trace_solver_requested.connect(func(_s): asked.append("trace"))

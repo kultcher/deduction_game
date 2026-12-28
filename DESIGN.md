@@ -756,7 +756,7 @@ scouting tool). Then one action:
   timeline, not pressable and not usable in the Workshop.
 - **Town Hall records** (Morning or Afternoon, 3 times a case): the ledgers name two gifts,
   exactly one of which is in play ("either the Seer or the Augur is in town, not both").
-  A concrete card the Workshop can use.
+  A concrete card the Workshop can use. One the player presents in a case should be read beside everyone's claims (Michael, Dec 28; decided, not yet shipped).
 - **Wait.**
 
 **Approaches:** at the start of some phases an NPC asks to talk (news, a frame or probe,
@@ -942,8 +942,8 @@ The meeting's `present` is the same act in public. There, and on a nomination, e
   another. Clear Workshop takes everything off the open tab,
   and Undo restores only what that removal took, preserving cards, links, and filings
   made since (#1295). If a cleared case is restored after starting another in its tab, it
-  returns in a separate tab (#1383). Add Profile Info and Solver Tools (Circumstantial
-  Evidence, Trace Solver, Whereabouts Solver) sit beside the title, the view buttons along the
+  returns in a separate tab (#1383). Add Profile Info and Evidence Tools (Circumstantial
+  Evidence, Trace Solver, Whereabouts) sit beside the title, the view buttons along the
   bottom, and each premise files its own case (Michael, Dec 22).
 - **Filed cases** wait in a fold-up tray under the grid and pin to the board where
   dropped.
@@ -2269,8 +2269,9 @@ meta-progression and evidence chains.
 - ~~Keep the 7-person town until the core loop reliably works.~~ Settled (Michael, Nov 16;
   refined Dec 16): the core loop works. The 7-NPC town is the introductory experience (the
   guided tutorial and early cases); the 10-NPC town is the core experience.
-- Does the Lamplighter's every-block route make the gift too easy to confirm, now that
-  nobody else passes through a block?
+- ~~Does the Lamplighter's every-block route make the gift too easy to confirm, now that
+  nobody else passes through a block?~~ Settled (Michael, Dec 28): no. Being seen out only shows that
+  they walk, and evil bluffing it gets the same cover.
 
 ---
 

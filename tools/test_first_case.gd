@@ -41,6 +41,49 @@ func _case(script, count: int, seed_v: int = 4242) -> void:
 	m._refresh_all()
 	await _frames()
 
+## Leaving the tutorial isn't having played it; finishing it, or choosing to skip it, is (Michael, Dec 28).
+func _leaving_the_tutorial() -> void:
+	check(m.tutorial != null and m.tutorial.active() and not GameSettings.tutorial_seen(), "(setup) partway into a first tutorial")
+	m.show_main_menu()
+	await _frames()
+	check(m.tutorial == null and not GameSettings.tutorial_seen(), "back to the title: it doesn't count as played")
+	check(m.title_screen.tutorial_button.text == m.title_screen.TUTORIAL_RECOMMENDED, "the title still recommends it")
+	m.title_screen.hide()
+	m.start_tutorial()
+	await _frames(8)
+	m.start_tutorial()
+	await _frames(8)
+	check(m.tutorial.active() and not GameSettings.tutorial_seen(), "nor does starting it over")
+	await _case(ScriptDef.starter_script(), 7)
+	check(m.tutorial == null and not GameSettings.tutorial_seen(), "nor does starting a case of their own")
+	_wipe()   # as if they'd never answered the offer
+	check(m.first_case.offer_tutorial(func(): pass), "so the offer comes up before that first case")
+	await _frames()
+	m.get_node("TutorialOffer").hide()
+	await _frames()
+	# Chosen from the narrator's own window.
+	m.start_tutorial()
+	await _frames(8)
+	m.tutorial._acknowledge()
+	m.tutorial.panel_skip.pressed.emit()
+	await _frames()
+	m.tutorial.skip_confirm.find_child("Ok", true, false).pressed.emit()
+	await _frames()
+	check(GameSettings.tutorial_seen(), "choosing Skip tutorial counts")
+	m._end_tutorial()
+	GameSettings.set_tutorial_seen(false)
+	# Won, then left from the last note without its Continue. The step is jumped to: a whole tutorial is test_tutorial_walkthrough's.
+	m.start_tutorial()
+	await _frames(8)
+	m.tutorial.goto("end")
+	m.show_main_menu()
+	await _frames()
+	check(GameSettings.tutorial_seen(), "and so does winning it, whatever they press next")
+	m.start_tutorial()
+	await _frames(8)
+	m.show_main_menu()
+	check(GameSettings.tutorial_seen(), "someone who has played it stays so when they leave a replay")
+
 func _run() -> void:
 	GameSettings._test_settings_path = DIR + "/settings.cfg"
 	DirAccess.make_dir_recursive_absolute(DIR)
@@ -173,6 +216,7 @@ func _run() -> void:
 	await _frames(8)
 	f.check()
 	check(_showing() == "" and f.queue.is_empty(), "the tutorial has its own window: none of these")
+	await _leaving_the_tutorial()
 	print("First case: %d checks, %d failures" % [checks, fails])
 	for file in ["progress.cfg", "settings.cfg"]:
 		DirAccess.remove_absolute(DIR + "/" + file)

@@ -88,6 +88,14 @@ static func clears(e: Dictionary) -> Array:
 		return rdef.clears(d)
 	return []
 
+## What a reading clears people of being, when it isn't everything: "demon" for a Gainsayer's "not the Demon", "minion" for a Diviner's "no Minion", which
+## leaves anyone free to be the Demon (Michael, Dec 24; maintenance report, Dec 28, A7); "" for the rest. A Medium's word of one is worth the same.
+static func clears_only(e: Dictionary) -> String:
+	var item: Dictionary = e.get("data", {}).get("item", {})
+	if str(e.get("role", "")) == "medium" and str(item.get("type", "")) == "reading" and item.get("entry") is Dictionary:
+		return clears_only(item["entry"])
+	return {"gainsayer": "demon", "diviner": "minion"}.get(str(e.get("role", "")), "")
+
 ## Whom the reading says its reader saw out on its block that night: a Night Watch's list, or the one a Wakeman saw. To
 ## anyone named, it's a sighting of them (Michael, Dec 24: the Wakeman is the Night Watch reworked).
 static func seen_out(e: Dictionary) -> Array:
