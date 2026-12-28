@@ -408,6 +408,7 @@ static func answer_opinion(w, n, t) -> Dictionary:
 			why = ""
 			held = false
 			shielded = true
+	var had: String = why
 	why = Evil.cite(w, n, why)
 	var shown = level
 	var opinion_key = ""
@@ -454,6 +455,8 @@ static func answer_opinion(w, n, t) -> Dictionary:
 	var points: Array = [text]   # what it tells the player, piece by piece: a repeat that only leaves some out is nothing new
 	text = Dialogue.voice_line(n.id, opinion_key, text, {"subject": t.name})
 	if level >= 0.45:
+		if not held and level != 0.3 and not shielded:
+			why = load("res://sim/mind_meeting.gd")._spoken(w, n, t, why, "player", had)
 		var opinion_tail: String = (" " + why[0].to_upper() + why.substr(1) + ".") if why != "" else (" I have my reasons, but I'm not ready to say." if held else " Something's off about them.")
 		# A friend-or-rival line has already admitted it's a doubt, not a case.
 		if combined and why == "" and not held:
@@ -462,6 +465,13 @@ static func answer_opinion(w, n, t) -> Dictionary:
 			points.append(why)
 		text += opinion_tail
 		canonical_opinion += opinion_tail
+	elif opinion_key in ["opinion_clear", "opinion_fine", "opinion_friend_clear", "opinion_rival_clear"] and not shielded:
+		# What eased their mind (Michael, Dec 27; playtest 76676: Edda's doubts of Howell fell away and nobody heard why).
+		var eased: String = load("res://sim/spoken_reason.gd").easing(w, n, t.id)
+		if eased != "":
+			points.append(eased)
+			text += " " + eased[0].to_upper() + eased.substr(1) + "."
+			canonical_opinion += " " + eased[0].to_upper() + eased.substr(1) + "."
 	# Their word is a separate matter from their alignment: a cleared neighbour whose reports
 	# haven't held up gets a caveat. Not for a teammate or scapegoat an evil speaker is lying about.
 	if level < 0.45 and not lie and _mind().reliability(n, t.id, -1, "report") < WORD_DOUBT_BELOW:

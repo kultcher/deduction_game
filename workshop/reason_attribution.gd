@@ -117,7 +117,6 @@ static func _attribute_refresh_impl(
 	var loo_ctx: Dictionary = {"view": view, "cc": cc, "attended": attended, "knowledge": knowledge,
 		"eval_listener": eval_listener, "own_ids": own_ids, "team_prior": team_prior, "nc": nc, "memo": {}}
 	loo_ctx["cx"] = cx  # the belief model's own inputs (Jury), for _connections_drop
-	loo_ctx["cx_memo"] = {}
 	# The card sets the belief model weighed together, so a joint reason names only a pairing
 	# the NPC actually put together (section 6; Beadle, Nov 20).
 	loo_ctx["combined"] = combined_groups(cx)

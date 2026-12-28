@@ -742,7 +742,7 @@ reads through another tuning constant. An unindexed value is not necessarily unu
 | `FRAME_MEMORY_BASE` | `0.2` |  | `sim/evil.gd` |
 | `FRAME_MEMORY_TRAITS` | `0.7` |  | `sim/evil.gd` |
 | `BLUFF_BLEND_PROB` | `0.35` |  | `sim/evil.gd`, `sim/roles/clerk.gd`, `sim/roles/confessor.gd`, `sim/roles/rumormonger.gd` |
-| `CARELESS_BLUFF_INSIGHT_SCALE` | `0.5` |  | `sim/evil.gd` |
+| `CARELESS_BLUFF_INSIGHT_SCALE` | `0.5` |  | `sim/evil.gd`, `sim/spoken_reason.gd` |
 | `EVIL_VOTE_TIE_BASE` | `0.4` |  | `sim/evil.gd` |
 | `GRAVEDIGGER_FRAME_BASE` | `0.05` | An evil Gravedigger's report on a hanged good person (gravedigger.gd): call them a Minion, or confirm their claim. It reads what the town believed from the hanging vote's yes share: the frame is safe when the town was sure (it keeps the frame and "finds" a Minion), a gamble when it was split, and confirming a claim the town disbelieved outs the Gravedigger (playtest 30987: Hollis vouched for the hanged Dorian and was hanged next). Chance = (FRAME_BASE + FRAME_CONF * confidence) + FRAME_SURE * town certainty, where certainty runs 0 at a bare-majority vote to 1 at unanimity. | `sim/roles/gravedigger.gd` |
 | `GRAVEDIGGER_FRAME_CONF` | `0.2` |  | `sim/roles/gravedigger.gd` |
@@ -934,6 +934,10 @@ reads through another tuning constant. An unindexed value is not necessarily unu
 | `REASON_LOO_MAX_OTHER_CARDS` | `6` |  | `workshop/reason_attribution_base.gd` |
 | `REASON_CIRCUMSTANTIAL_MIN_APPLIED` | `0.007` | Was 0.01: scaled by the acting squash (0.7) with the acting layer, as REASON_MIN_SUSPECT_REQUESTED, since an incident's applied push is measured on what the NPC acts on. | `workshop/reason_attribution.gd` |
 | `REASON_ELIMINATION_MIN_REQ` | `0.15` |  | `workshop/reason_attribution.gd` |
+| `SPOKEN_CAUSE_MIN_SHARE` | `0.25` | Someone's spoken reason (workshop/suspicion_cause.gd): how much of the suspicion must go without a card for it to be named, how many cards are tried, for the card itself and for what it doesn't fit, and the most of one night's accounts there may be to try one of them: each try takes a fifth of a second or so, and seconds with more. Proposed. | `workshop/suspicion_cause.gd` |
+| `SPOKEN_CAUSE_TESTS` | `2` |  | `workshop/suspicion_cause.gd` |
+| `SPOKEN_BESIDE_TESTS` | `2` |  | `workshop/suspicion_cause.gd` |
+| `SPOKEN_TEST_MAX_CARDS` | `12` |  | `workshop/suspicion_cause.gd` |
 | `DOUBT_FALSE_NW_GENERAL` | `0.5` | Shared-model source and interval doubt (`workshop/source_doubt.gd`) | `workshop/source_doubt.gd` |
 | `DOUBT_CAUGHT_ALIBI_NIGHT` | `0.75` |  | `workshop/source_doubt.gd` |
 | `DOUBT_CAUGHT_ALIBI_GENERAL` | `0.55` |  | `workshop/source_doubt.gd` |
@@ -967,7 +971,7 @@ reads through another tuning constant. An unindexed value is not necessarily unu
 | `THEORY_THRESHOLD_BASE` | `1.0` |  | `workshop/theory.gd` |
 | `THEORY_THRESHOLD_SLOPE` | `4.0` |  | `workshop/theory.gd` |
 | `VENUE_MULTS` | `{ "private": 1.0, "meeting": 0.6, "nomination": 0.5, }` | Presentation venue multipliers (`game/workshop_presentation.gd`) | `game/game_meeting.gd`, `game/game_presentation.gd` |
-| `REPLY_MAIN_CAUSE` | `0.5` | How much of what moved a listener one cause must have done to be named as the reason in its reply; failing that, the biggest two between them (workshop/reply_reason.gd). A half, approved by Michael, Dec 23. | `workshop/reply_reason.gd` |
+| `REPLY_MAIN_CAUSE` | `0.5` | How much of what moved a listener one cause must have done to be named as the reason in its reply; failing that, the biggest two between them (workshop/reply_reason.gd). A half, approved by Michael, Dec 23. | `workshop/reply_reason.gd`, `workshop/suspicion_cause.gd` |
 | `STANCE_MOVE` | `{ "accept": 0.06, "partial": 0.02, }` |  | `game/workshop_presentation.gd`, `tools/probes/agency_reply.gd`, `workshop/reply_reason.gd` |
 | `PREMISE_BYSTANDER_SHARE` | `1.0 / 3.0` | Premise centring, option B (Michael, Nov 18; docs/design/premise_centring.md): what a card adds when only presented cases brought it, and what a stored case's cards add together, count in full on the case's target and at this share on everyone else. A listener hearing "X is evil" weighs how far the case proves that, and under-registers what it implies about the others. | `workshop/connections.gd` |
 | `PREMISE_ALIGNMENT_TYPES` | `["evil", "demon", "suspicious", "good", "notdemon", "notrole", "lied", "truth...` | Premise types that ask an alignment question about a person: a stored case's target (`Shared.premise_targets`). Marked, secret and misled premises name no alignment target. | `workshop/shared_ledger_facts.gd` |

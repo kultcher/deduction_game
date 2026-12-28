@@ -796,6 +796,7 @@ static func vote_resistance_lines(w, res: Dictionary) -> Array:
 					var swing_use: int = _vote_line_use(w, sv, swing_key, swing_key + ":" + why) if why != "" else -1
 					if swing_use >= 0:
 						yes_swing_spoke = true
+						why = _meeting()._spoken(w, sv, t, why, "town", why)
 						var slots: Dictionary = {"nominee": t.name, "reason": why}
 						# Only just over the line: the reason, and that it was close (Michael, Dec 18).
 						if swing_key == "vote_yes_swing_close":

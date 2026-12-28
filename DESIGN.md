@@ -1199,6 +1199,12 @@ player's case; it doesn't search for theories.**
   something they know for themselves, which they don't say what. Movements are mentioned only when they were it, and
   with nothing clear to name they give no reason. It reads what the judge already kept, so it costs no judgement.
   Evil, saying something its good self didn't think, gives a reason by the same rule.
+- **Why they suspect someone, in their words** (Michael, Dec 27; `sim/spoken_reason.gd`, `workshop/suspicion_cause.gd`). An accusation, a nomination or an
+  opinion names what the judge's own record says did it, and what it doesn't fit: "they said no one passed their house last night, but I walk the lamps past
+  it every night". Only the words: whom they suspect, the cards they cite and every decision still come from `case_against`. Nothing is named that the hearers haven't been told; a card
+  of the speaker's own is only hinted at ("but I've cause to doubt it"). A reason that already names something gives way only to a plain contradiction. Where nothing
+  stands out it stays vague, and the day after a curse they put it down to that. Asked about someone they don't suspect, they may say what eased their mind.
+  The clauses are in [spoken_reasons.md](docs/design/spoken_reasons.md).
 - **Two runs per listener:** a belief refresh (everything they hold: how do their
   suspicions move?) and a scoped reply (what they say about this case; its effects are
   never applied). **Replies match beliefs:** the stance they voice comes from how far the
