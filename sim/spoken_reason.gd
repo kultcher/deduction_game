@@ -1,0 +1,203 @@
+## The words someone gives for suspecting someone (Michael, Dec 27; docs/playtests/suspicion-journeys.md): what really did it, and what it doesn't
+## fit. "They said no one passed their house last night, but I saw Edda out."
+##
+## Only the words. Whom they accuse, what they decide to bring out, the cards they cite and what the town takes from it are all settled
+## already, from the same reasons as before (MindNomination.case_against); this only changes how the reason they were about to give is said. So
+## it names nothing the hearers haven't got: a card they haven't been told isn't said, only that there's cause to doubt.
+##
+## Evil gives its good self's reason by the same rule, as it always has.
+extends RefCounted
+const C = preload("res://sim/content.gd")
+const Cause = preload("res://workshop/suspicion_cause.gd")
+const Whys = preload("res://workshop/reason_attribution_whys.gd")
+const Nomination = preload("res://sim/mind_nomination.gd")
+
+## Tests play the same game with and without it: only the words may differ.
+static var enabled: bool = true
+
+## Said of a card of the speaker's own that the hearers haven't been told.
+const UNTOLD := "but I've cause to doubt it"
+
+
+## The words for `n`'s suspicion of `t_id`. `why` is the reason they'd have given ("" for none), and comes back unchanged when there's nothing
+## better to say. `audience`: "town", or "player" for something said to the Demonologist alone.
+static func of(w, n, t_id: String, why: String, audience: String = "town") -> String:
+	if not enabled:
+		return why
+	# A sighting they're about to tell for the first time is said as it is: the town takes it down as evidence.
+	if not w.workshop_cause.is_valid() or why.begins_with("I saw"):
+		return why
+	var mind = n.shadow if n.is_evil() and n.shadow != null else n
+	# Taking cards out to see what mattered costs time, so only for a reason that names nothing.
+	var vague: bool = names_nothing(why)
+	var told: Callable = _told(w, mind, n, audience)
+	var cause: Dictionary = w.workshop_cause.call(mind, t_id, audience, vague, told, func(card): return _own_walk(w, n, card) != "")
+	# A reason that already names something gives way only to a plain contradiction: "they said they were home, but Jory saw them out".
+	if cause.is_empty():
+		return TURNED if vague and _just_turned(w) else why
+	if not vague and cause.beside.is_empty():
+		return why
+	if not vague and not told.call(cause.beside):
+		return why
+	var said: String = clause(w, n, t_id, cause, told)
+	return said if said != "" else why
+
+
+## Why they don't suspect `t_id`, said to the Demonologist: "" when nothing they've both heard stands out.
+static func easing(w, n, t_id: String) -> String:
+	if not enabled or not w.workshop_easing.is_valid():
+		return ""
+	var mind = n.shadow if n.is_evil() and n.shadow != null else n
+	var card: Dictionary = w.workshop_easing.call(mind, t_id, _told(w, mind, n, "player"))
+	if card.is_empty():
+		return ""
+	var who: String = _witness(w, n, card)
+	match str(card.kind):
+		"secret_claim":
+			var loved = w.by_id.get(str(card.data.get("beloved", "")))
+			return "their love for %s explains why they were out" % loved.name if loved != null else "their love explains why they were out"
+		"alibi":
+			return "%s watched them go in %s, and never come out" % [who, C.spoken_when(int(card.night), w.day)] if who != "" else ""
+		"report":
+			return "%s own reading speaks for them" % "my" if who == "I" else "%s's reading speaks for them" % who if who != "" else ""
+	return ""
+
+
+## The town has just heard that a curse turned someone: everyone looks worse, and nothing says who (Michael, Dec 27).
+const TURNED := "the curse has turned one of us, and I can't tell who"
+
+static func _just_turned(w) -> bool:
+	var last: Dictionary = {}
+	for e in w.public_log:
+		if str(e.get("kind", "")) in ["curse", "curse_lifted"]:
+			last = e
+	return str(last.get("kind", "")) == "curse" and int(last.get("day", -9)) >= w.day - 1
+
+
+## Reasons that name nothing in particular.
+const VAGUE := ["the reports considered together point toward them", "narrowing down who hasn't been cleared", "leaves them among the likeliest"]
+
+static func names_nothing(why: String) -> bool:
+	return why == "" or VAGUE.any(func(v): return v in why)
+
+
+static func _told(w, mind, n, audience: String) -> Callable:
+	var maps: Dictionary = Nomination._visibility_maps(w, mind, n)
+	return func(card: Dictionary) -> bool:
+		var id: String = str(card.get("id", ""))
+		return Nomination._root_is_public(w, mind, n, id, maps["public"]) or (audience == "player" and maps["player"].has(id))
+
+
+## `told`: whether the hearers have a card.
+static func clause(w, n, t_id: String, cause: Dictionary, told: Callable) -> String:
+	var card: Dictionary = cause.card
+	var when: String = C.spoken_when(int(card.get("night", -1)), w.day) if int(card.get("night", -1)) >= 0 else ""
+	if str(card.source) != t_id:
+		var seen: String = _seen(w, n, card, t_id, when)
+		return seen if seen != "" else str(cause.get("why", ""))
+	var beside: Dictionary = cause.beside
+	# Two accounts of their own of one night: home first, whichever they gave last.
+	if not beside.is_empty() and str(beside.source) == t_id and told.call(beside):
+		var home: Dictionary = card if Cause.at_home(card, t_id) else beside
+		return "they said they were home %s, and also that they were %s" % [when, _at_work(beside if home == card else card)]
+	var first: String = _statement(w, card, when)
+	if first == "":
+		return ""
+	var own: String = _own_walk(w, n, card)
+	if own != "":
+		return first + ", " + own
+	if not beside.is_empty() and not told.call(beside) and str(beside.source) == n.id:
+		return first + ", " + UNTOLD
+	if beside.is_empty() or not told.call(beside):
+		# What they said is nothing against them by itself, only what it doesn't fit. Refusing to say is, and so is blaming a Changeling.
+		return first if str(card.kind) in ["refusal", "own_face"] else ""
+	var second: String = _against(w, n, card, beside, t_id)
+	return first + (", " + second if second != "" else "")
+
+
+## What they said themselves.
+static func _statement(w, card: Dictionary, when: String) -> String:
+	match str(card.kind):
+		"alibi":
+			return "they said they were home %s" % when
+		"refusal":
+			return "they won't say where they were %s" % when
+		"own_face":
+			return "they said the Changeling wore their face %s" % when
+		"sighting":
+			return "they said they saw %s out on %s %s" % [w.by_id[str(card.subject)].name, C.block_name(str(card.block)), when] if w.by_id.has(str(card.subject)) else ""
+		"report":
+			if str(card.role) == "monitor":
+				if card.data.get("walked", false):
+					return "they said a %s passed their house %s" % [C.role_name(str(card.data.get("role", ""))), when]
+				return "they said no one passed their house %s" % when
+			if Cause.walks(str(card.role)) and when != "":
+				return "they said they were %s %s" % [_at_work(card), when]
+	return ""
+
+
+## Their gift's work, as an outing.
+static func _at_work(card: Dictionary) -> String:
+	var block: String = str(card.get("data", {}).get("block", ""))
+	match str(card.get("role", "")):
+		"nightwatch", "wakeman":
+			return "keeping watch on %s" % C.block_name(block) if block in C.BLOCKS else "out keeping watch"
+		"lamplighter":
+			return "out walking the lamps"
+		"warden":
+			return "standing guard at someone's door"
+	return "out on their duty"
+
+
+## What was seen of them, or what a reading says of them (in its own approved words).
+static func _seen(w, n, card: Dictionary, t_id: String, when: String) -> String:
+	var who: String = _witness(w, n, card)
+	if t_id in Cause.seen_out(card) and who != "" and when != "":
+		var block: String = str(card.get("block", "")) if str(card.kind) == "sighting" else str(card.data.get("block", ""))
+		return "%s saw them out%s %s" % [who, " on " + C.block_name(block) if block in C.BLOCKS else "", when]
+	return ""
+
+
+## What says otherwise.
+static func _against(w, n, card: Dictionary, beside: Dictionary, t_id: String) -> String:
+	var who: String = _witness(w, n, beside)
+	if who == "":
+		return ""
+	if t_id in Cause.seen_out(beside):
+		return "but %s saw them out" % who
+	if Cause.at_home(beside, t_id):
+		return "but %s saw them go in that night, and never come out" % who
+	var about: Array = Cause.seen_out(beside)
+	if str(card.kind) == "sighting":
+		var x: String = str(card.subject)
+		if Cause.at_home(beside, x):
+			return "but %s saw %s go in, and never come out" % [who, w.by_id[x].name]
+		return ""
+	if about.is_empty() or not w.by_id.has(str(about[0])):
+		return ""
+	var x = w.by_id[str(about[0])]
+	# One who walks every night passed it, whichever night they were seen.
+	if w.public_claims.any(func(pc): return str(pc.get("who", "")) == x.id and str(pc.get("role", "")) == "lamplighter"):
+		return "but %s walks the lamps past it every night" % x.name
+	return "but %s saw %s out that night" % [who, x.name] if int(beside.night) == int(card.night) else ""
+
+
+static func _witness(w, n, card: Dictionary) -> String:
+	var by: String = str(card.get("relay_source", card.get("source", "")))
+	if card.has("relay_source"):
+		return ""
+	return "I" if by == n.id else "the Demonologist" if by == "player" else w.by_id[by].name if w.by_id.has(by) else ""
+
+
+## The speaker walked past that house themselves: said outright if the town knows they walk, otherwise only that they've cause to doubt it.
+static func _own_walk(w, n, card: Dictionary) -> String:
+	if str(card.get("role", "")) != "monitor" or card.data.get("walked", false):
+		return ""
+	var night: int = int(card.night)
+	var block: String = str(card.data.get("block", ""))
+	if n.claim_public and Cause.walks(n.claimed_role) and n.claimed_role == "lamplighter":
+		return "but I walk the lamps past it every night"
+	var was: String = str(n.history.get(w.time_key(night, C.NIGHT), ""))
+	if not n.is_evil() and was.begins_with("night:") and block in C.route(n.home_block, w.loc_block(was)):
+		return UNTOLD
+	return ""

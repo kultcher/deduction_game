@@ -121,7 +121,7 @@ static func why_for(w, n, t) -> String:
 	var why: String = _mind().citable_reason(w, n, t.id, "player")
 	if why.begins_with("my own") and load("res://sim/safety_lie.gd").hidden(n):
 		return ""  # citing it would give away a gift they haven't claimed
-	return why
+	return load("res://sim/mind_meeting.gd")._spoken(w, n, t, why, "player")
 
 
 ## The ask line: "I don't trust {name}. Would you keep watch on {block} tonight?" Answering

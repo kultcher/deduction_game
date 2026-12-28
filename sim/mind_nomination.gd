@@ -451,8 +451,8 @@ static func _merge_gift_reasons(w, n, items: Array) -> Array:
 
 ## The nominator lays out their case: public reasons recapped (cosmetic: hearing them again
 ## changes nothing), and their strongest private one hinted at or brought out (claim and
-## reading, with their usual effect, as at any other time). Returns {lines, facts}.
-static func nomination_case(w, n, t, already: String) -> Dictionary:
+## reading, with their usual effect, as at any other time). `said`: how `already` was put, if in other words. Returns {lines, facts}.
+static func nomination_case(w, n, t, already: String, said: String = "") -> Dictionary:
 	var lines: Array = []
 	var facts: Array = []
 	var spoken: Array = []
@@ -477,14 +477,16 @@ static func nomination_case(w, n, t, already: String) -> Dictionary:
 	var description = ", ".join(PackedStringArray(items.map(func(x): return "%s (%s, %.2f)" % [x["why"], x["kind"], x["contrib"]])))
 	w.dlog.think(n.id, "nomination_case", "Case against %s: %s." % [t.id, description if description != "" else "no citable reasons on record"], {"items": items.map(func(x): return {"eid": x["eid"], "kind": x["kind"]})})
 	# "No premise" only when they've given none: not after "I saw them out" (89077: Nisha).
-	if items.is_empty() and already == "":
+	if items.is_empty() and already == "" and said == "":
 		lines.append(say_voiced(n, "nomination_no_reasons", "I don't trust %s, and I can't say better than that." % t.name, {"target": t.name}))
 	var cited_whys: Array = [already] + recap.slice(0, 2) + merged_whys
 	var cited_cards: Array = []
 	if priv.is_empty() and not relays.is_empty():
 		cited_cards = relays[0].get("cards", [])
-	if not recap.is_empty():
-		var recap_s: String = "; and ".join(PackedStringArray(recap.slice(0, 2))).trim_suffix(".")
+	# Once they've said what really did it, "the reports considered together" adds nothing.
+	var recapped: Array = recap.slice(0, 2).filter(func(x): return said in ["", already] or not load("res://sim/spoken_reason.gd").names_nothing(str(x)))
+	if not recapped.is_empty():
+		var recap_s: String = "; and ".join(PackedStringArray(recapped)).trim_suffix(".")
 		lines.append(say_voiced(n, "nomination_recap", "Remember: %s." % recap_s, {"recap": recap_s}))
 	if not priv.is_empty():
 		var top: Dictionary = priv[0]

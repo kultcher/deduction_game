@@ -1778,11 +1778,20 @@ static func _accusation_body(w, n, t, s2: float, why: String, lines: Array, fact
 		kind = "hint"
 		line = say_voiced(n, "meeting_accuse_hint", "I have a reason to suspect %s, but I'm not ready to share it yet." % t.name, {"target": t.name})
 	else:
+		# How it's said (sim/spoken_reason.gd): what really did it. Everything decided above, and whether this counts as something new
+		# at the meeting (`reasoned`), goes by the reason itself.
+		var grounds: String = why
+		if grounds != "" or PlayerWords.citable(w, n, t.id, "evil").is_empty():
+			why = _spoken(w, n, t, grounds)
+		if grounds != "":
+			var given: String = "reason:" + (grounds[0].to_upper() + grounds.substr(1)).trim_suffix(".")
+			reasoned = _said_by_other(w, n, given) == ""
+			_note_said(w, n, given)
 		var reason_s: String = (why[0].to_upper() + why.substr(1)).trim_suffix(".") if why != "" else ""
 		var tail = (" " + reason_s + ".") if why != "" else " Something's off about them."
 		var canonical_accuse = "I don't trust %s.%s" % [t.name, tail]
 		if why != "":
-			var echo_of: String = _said_by_other(w, n, "reason:" + reason_s)
+			var echo_of: String = _said_by_other(w, n, "words:" + reason_s)
 			if echo_of != "":
 				# The same grounds, already given at this meeting: point back rather than recite.
 				# Mid-sentence, the reason keeps its own first letter: lower-case as written, or a
@@ -1794,8 +1803,7 @@ static func _accusation_body(w, n, t, s2: float, why: String, lines: Array, fact
 			else:
 				kind = "reason"
 				line = say_voiced(n, "meeting_accuse_reason", canonical_accuse, {"target": t.name, "reason": reason_s})
-				reasoned = true
-			_note_said(w, n, "reason:" + reason_s)
+			_note_said(w, n, "words:" + reason_s)
 		elif not PlayerWords.citable(w, n, t.id, "evil").is_empty():
 			# No reason of its own to give, but the Demonologist told it the same: it says so before the
 			# town, and the player's word is on everyone's record (NPC questions stage 3; Michael, Dec 17).
@@ -1830,6 +1838,12 @@ static func _note_said(w, n, key: String) -> void:
 		w.meeting["said"] = {}
 	if not w.meeting.said.has(key):
 		w.meeting.said[key] = n.id
+
+## The words for a reason against `t` (SpokenReason.of). A lie of evil's own team is said as it is: it isn't its good self's.
+static func _spoken(w, n, t, why: String, audience: String = "town") -> String:
+	if n.is_evil() and why != citable_reason(w, n, t.id, audience):
+		return why
+	return load("res://sim/spoken_reason.gd").of(w, n, t.id, why, audience)
 
 ## A spoken observation must leave the same usable card as asking the witness privately.
 static func _append_accusation_sighting(w, n, target, why: String, lines: Array, facts: Array, spoken: Array = []) -> void:
@@ -2294,9 +2308,10 @@ static func next_nomination(w):
 		# Dec 22; playtest 32927: Isolde nominated Hollis with none, after two public sightings of them).
 		why = Evil.OWN_READING_REASON
 		w.dlog.think(nom.id, "nominate", "Evil: names the reading against %s it has already told the town." % t.id, {"use": "told_reading", "target": t.id})
+	var said: String = _spoken(w, nom, t, why)
 	c["speech"] = decision_line(nom, {"kind": "nomination", "target": t.name,
-		"reason_text": (why[0].to_upper() + why.substr(1) + ".") if why != "" else ""}, "town")
-	var cs = _nomination().nomination_case(w, nom, t, why)
+		"reason_text": (said[0].to_upper() + said.substr(1) + ".") if said != "" else ""}, "town")
+	var cs = _nomination().nomination_case(w, nom, t, why, said)
 	c["case_lines"] = cs["lines"]
 	c["case_facts"] = cs["facts"]
 	c["spoken_facts"] = cs.get("spoken_facts", [])

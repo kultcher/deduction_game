@@ -398,6 +398,12 @@ func _attach_workshop_world() -> void:
 		var game = weak_game.get_ref()
 		if game != null and game.w == weak_world.get_ref():
 			WorkshopOwnership.reasons_for(game, n)
+	w.workshop_cause = func(n, target: String, audience: String, tests: bool, told: Callable, walked: Callable) -> Dictionary:
+		var game = weak_game.get_ref()
+		return WorkshopOwnership.cause_for(game, n, target, audience, tests, told, walked) if game != null and game.w == weak_world.get_ref() else {}
+	w.workshop_easing = func(n, target: String, told: Callable) -> Dictionary:
+		var game = weak_game.get_ref()
+		return WorkshopOwnership.easing_for(game, n, target, told) if game != null and game.w == weak_world.get_ref() else {}
 	w.player_statement = func(n, direction: String, target: String, day: int, weight: float):
 		Credibility.record(n, direction, target, day, weight, 0, true, {}, "said in conversation")
 	w.workshop_roots = func(card):
