@@ -112,7 +112,8 @@ play and the two that evil bluffs.
     on the same side. That would make the dead Night Watch evil, and discredit her sighting.
   - **Dorian** makes up a sighting of Constance out at night.
   - **The town waits for the player to nominate first** (Michael, Dec 28), then nominates as usual.
-    If the player never does, nobody is hanged and day 4 comes, where the town no longer waits.
+    If the player never does, nobody is hanged and day 4 comes, where the town no longer
+    waits, even if that wins the case for them (Michael, Dec 28).
 - **Four are alive:** Agnes, Constance, Greta and Dorian. Hanging Dorian wins, and the grim
   reveal follows. A wrong hanging leaves three, the night kill leaves two, and evil wins. The
   case then resets to the start of day 3.

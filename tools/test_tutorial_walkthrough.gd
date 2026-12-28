@@ -90,6 +90,42 @@ func file_case_on_dorian() -> int:
 		var txt: String = str(c.get("text", ""))
 		return txt.begins_with("Night 2 lookout") or (txt.begins_with("Desmond says they saw Constance")) or (txt.begins_with("Constance (as Seer, night 2)")))
 
+## Lost with nobody hanged: day 3 is waited out, then on day 4 the player goes after Agnes, which only ties with the town's vote on
+## Desmond. Day 3 begins again with its own note, as nobody was the wrong person (Michael, Dec 28).
+func _lose_with_nobody_hanged(at_checkpoint: int) -> void:
+	act("bye")
+	var hanged: bool = false
+	for _i in range(60):
+		if t.resets > 1 or scene.g.w.game_over:
+			break
+		var w = scene.g.w
+		hanged = hanged or w.npcs.any(func(n): return n.death_cause == "executed" and n.death_day >= 3)
+		match str(scene.g.state):
+			"approach":
+				act("decline")
+			"talk":
+				act("bye")
+			"night":
+				act("sleep")
+			"nomination":
+				var mine: bool = w.meeting["pending"]["by"] == "player"
+				act("hear")
+				act("vote yes" if mine else "vote no")
+			"meeting":
+				if w.day == 4 and not ("player" in w.meeting["nominators"]):
+					act("nominate agnes raw")
+				else:
+					act("wait")
+					if scene.g.state == "meeting":
+						act("done")
+			_:
+				act("wait")
+	await _frames(2)
+	check(not hanged and t.resets == 2 and id() == "d3" and scene.g.w.day == 3 and t.history.size() == at_checkpoint, "evil winning with nobody hanged deals day 3 again")
+	check(t.panel_text.text == Text.COACH["d3_unhanged_reset"], "and its note doesn't call anyone the wrong person (%s)" % t.panel_text.text)
+	ack()
+
+
 ## Day 3's three hints (Michael, Dec 26): offered once the note is read, each opened and closed as often as the player likes. What they lean on has
 ## to be something the player has seen or been told by then.
 func _hints() -> void:
@@ -397,6 +433,7 @@ func _run() -> void:
 	check(t.panel_text.text == Text.COACH["d3"], "the day 3 note stays in the scrollable history after reset")
 	t.nav_latest()
 	check(t.panel_text.text == Text.COACH["d3_reset"], "fast-forwarding returns to the reset note")
+	await _lose_with_nobody_hanged(at_checkpoint)
 	act("bye")
 	act("go nisha")
 	scene.refresh_actions()
