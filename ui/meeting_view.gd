@@ -15,6 +15,7 @@ signal person_clicked(id)
 signal settled        # nothing left to show: the stage is empty and no count is running
 
 const Sfx = preload("res://ui/sfx.gd")
+const WorkerGuard = preload("res://ui/worker_guard.gd")
 const C = preload("res://sim/content.gd")
 const UITheme = preload("res://ui/theme.gd")
 const CourtroomStage = preload("res://ui/courtroom_stage.gd")
@@ -377,6 +378,8 @@ func _count_next() -> void:
 		Sfx.cue(self, "vote")   # a token into the pot, so the count is heard (Michael, Dec 7; coin, Dec 20)
 
 func _process(delta: float) -> void:
+	if WorkerGuard.running():
+		return   # the ring reads the meeting as it draws
 	hands.advance(delta)
 	if _t >= 0.0:
 		_t += delta / STEP
@@ -421,6 +424,7 @@ func _seat_pos(i: int, n: int, step: float) -> Vector2:
 # ---------------------------------------------------------------- drawing
 
 func _draw() -> void:
+	WorkerGuard.settle()
 	_hits = []
 	_heads = {}
 	if g == null:

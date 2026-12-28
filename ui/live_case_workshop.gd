@@ -1231,6 +1231,9 @@ func _numbers_on(canvases: Array) -> Array:
 func _run_test_juror() -> void:
 	if board == null or g == null or case_world != g.w:
 		return
+	if g.workshop_presenting or (busy.is_valid() and busy.call()):
+		juror_timer.start()   # it uses the solver, as the command running does (thread race, Dec 27)
+		return
 	var badges: Dictionary = {}
 	for id in board.nodes:
 		var node: Dictionary = board.nodes[id]
