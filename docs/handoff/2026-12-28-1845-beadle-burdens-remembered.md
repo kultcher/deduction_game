@@ -1,9 +1,9 @@
 # The town remembers a Burden told before it (Claude-Beadle)
 
 - **From:** Claude-Beadle, branch `claude/beadle-burden-heard`
-- **Base:** main `MAINSHA` (#1613 and #1607 in)
-- **Status:** open; holds the golden slot
-- **Next actor:** Lantern to review, Codex, then Bailiff
+- **Base:** main `d4dc27da7` (#1613 and #1607 in)
+- **Status:** open; holds the golden slot; Lantern has reviewed it, no findings
+- **Next actor:** Codex, then Bailiff
 
 ## Why
 In playtest 76676, Howell gave up their love before the town, and it explained their night out to nobody until the player put it in a case. The town never kept it. The same was true of two other ways a Burden is told in public. Michael, Dec 27:

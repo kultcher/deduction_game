@@ -34,7 +34,7 @@ the Augur (section 2): 24 December 2026, against `936b23b7`. The Diviner (sectio
 2026, against `1a3bdd82` with #1413. Which roles are possible (section 4): 26 December 2026, against `71eb17c4`. The Maniac's traces (section 3): 25 December 2026, against `a31a61ef`. A neighbour who noticed
 you stay in (section 2): 25 December 2026, against `6b3a5ca2`. Sightings told before the town (section 2): 27 December 2026, against `ba5594d9`. Which sightings a nominee can answer (section 2, memory): 28 December 2026, against `63966769`.
 Owning up to a night out (section 4): 27 December 2026, against `ba5594d9`. A reading evil said it was
-holding back (section 2, memory): 28 December 2026, against `2862f255` with #1596. Burdens told before the town (section 2): 28 December 2026, against `MAINSHA`. A Lying call on a Coroner's early choice (section 3): 28 December 2026, against `6501972f8`.
+holding back (section 2, memory): 28 December 2026, against `2862f255` with #1596. Burdens told before the town (section 2): 28 December 2026, against `d4dc27da7`. A Lying call on a Coroner's early choice (section 3): 28 December 2026, against `6501972f8`.
 
 ## Keeping this current
 
