@@ -810,7 +810,7 @@ static func _home_variants_batch(view: Dictionary, ids: Array, env: Dictionary, 
 	var g_count: int = guard_items.size()
 	var g_subs: int = (1 << g_count) - 1 if g_count > 0 else 0
 	var a_count: int = int(plan.a_count) if has_contests else 0
-	var fm: Dictionary = plan.fm if has_contests else {}
+	var fm: Dictionary = plan.get("fm", shared_fm) if has_contests else {}
 	var packed_base: Dictionary = plan.packed_base if has_contests else packed
 	var pack_u: int = (Time.get_ticks_usec() - t0) if SolverBackend.profiling_enabled else 0
 	SolverBackend.record_boundary_call("LiveActivity.maniac_variants_batch", pack_u)
@@ -1591,8 +1591,9 @@ static func _sighting_contests_cs_batch(
 	var plan: Dictionary = _build_contest_plan(view, ids, env, cards, checked, curse, guard_items,
 		by_person, silent, passed_on, cursed_by, private_ids, disproved, packed_checked, shared_fm, skip_balance)
 	if not skip_balance and not shared_fm.is_empty():
+		# Without its `fm`, which is shared_fm itself: a dictionary holding itself is never freed (Codex on #1615).
 		shared_fm["_contest_plan"] = {
-			"fm": plan.fm, "c_count": plan.c_count, "card_rem_mask": plan.card_rem_mask,
+			"c_count": plan.c_count, "card_rem_mask": plan.card_rem_mask,
 			"card_cur_mask": plan.card_cur_mask, "card_passers": plan.card_passers,
 			"packed_base": plan.packed_base, "summon_offset": plan.summon_offset,
 			"reqs": plan.reqs, "alt_queries": plan.alt_queries, "a_count": plan.a_count,

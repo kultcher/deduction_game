@@ -4705,17 +4705,6 @@ internal static class LiveActivityKernel
         }
     }
 
-    /// <summary>
-    /// Batched sighting-contest evaluation over uncompacted base cards (cards 0..baseCardCount-1,
-    /// followed by summonCount summon cards). Eliminates GDScript subset filtering, double packing,
-    /// and per-subset boundary round-trips for alt_of, _guard_alt, and outsider_profiles.
-    /// cardMeta bits: 1 = affectsFace, 2 = affectsRole, 4 = dynamicOutRate (alibi/refusal without out_rate).
-    /// outQueries stride-4: [altIdx, privStart, privCount, isFullPriv], indexing into outPrivCards.
-    /// Returned flat buffer layout:
-    ///   [0 .. A*n*stride - 1]: alt profiles
-    ///   [.. + A*guardSubsets*n]: guard demon columns (guardSubsets = (1&lt;&lt;G)-1 when G&gt;0 else 0)
-    ///   [.. + O*n*stride]: outsider profiles
-    /// </summary>
     private readonly struct PreparedCards
     {
         public readonly List<int> Nights;
@@ -5004,6 +4993,17 @@ internal static class LiveActivityKernel
         return result;
     }
 
+    /// <summary>
+    /// Batched sighting-contest evaluation over uncompacted base cards (cards 0..baseCardCount-1,
+    /// followed by summonCount summon cards). Eliminates GDScript subset filtering, double packing,
+    /// and per-subset boundary round-trips for alt_of, _guard_alt, and outsider_profiles.
+    /// cardMeta bits: 1 = affectsFace, 2 = affectsRole, 4 = dynamicOutRate (alibi/refusal without out_rate).
+    /// outQueries stride-4: [altIdx, privStart, privCount, isFullPriv], indexing into outPrivCards.
+    /// Returned flat buffer layout:
+    ///   [0 .. A*n*stride - 1]: alt profiles
+    ///   [.. + A*guardSubsets*n]: guard demon columns (guardSubsets = (1&lt;&lt;G)-1 when G&gt;0 else 0)
+    ///   [.. + O*n*stride]: outsider profiles
+    /// </summary>
     public static double[] ComputeContestBatch(
         bool includeConverted,
         int[] personHomes,
