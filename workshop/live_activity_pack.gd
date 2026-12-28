@@ -535,13 +535,15 @@ static func _pack_activity_cards(ids: Array, homes: PackedInt32Array, cards: Arr
 					card_ints[off + 19] = roundi(fc * 1e9)
 			elif kind_code == 7 and move_rc == 1 and (card_ints[off + 16] == 0 or card_ints[off + 6] != 0):
 				# (A Night Watch's "wasn't there" is never told of a stolen face, so it takes no error from one.)
-				# A list speaks of everyone, so its error is by person (Codex on #911): the proven
-				# innocent keep the whole chance, in [18] (who) and [19] (their error, in billionths).
+				# Its error is by person (Codex on #911): the proven innocent keep the whole chance, in [18] (who) and
+				# [19] (their error, in billionths). A broken gift and a stolen face are two ways to be wrong, each on its own, so
+				# both count (Dec 28: only the likelier one did, and a Changeling softened nothing beside a Poisoner).
 				var told_err: float = card_doubles[out_i * 2 + 1]
-				card_doubles[out_i * 2 + 1] = clampf(maxf(told_err, fc_rest), nw_err, 0.45)
+				var also := func(face_err: float) -> float: return clampf(1.0 - (1.0 - told_err) * (1.0 - face_err) if told_err > nw_err else maxf(told_err, face_err), nw_err, 0.45)
+				card_doubles[out_i * 2 + 1] = also.call(fc_rest)
 				if fc_rest < fc:
 					card_ints[off + 18] |= kept
-					card_ints[off + 19] = roundi(clampf(maxf(told_err, fc), nw_err, 0.45) * 1e9)
+					card_ints[off + 19] = roundi(also.call(fc) * 1e9)
 		out_i += 1
 
 	card_ints.resize((out_i + summon.size()) * _CARD_STRIDE)

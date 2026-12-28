@@ -170,6 +170,16 @@ func _town(f: Dictionary, changeling: bool) -> void:
 	var after: float = chance.call(weigh.call(me, [own]), any, tb)
 	print("  the teller evil: %.3f, and %.3f after naming the listener, who was home" % [before, after])
 	check(after > before, "a reading the listener knows is false counts against its teller")
+	if changeling:
+		# The same town with stolen faces switched off (the judge's own switch): nobody could have worn the listener's face, so the false word tells harder.
+		view["face_off"] = true
+		var b2: float = chance.call(weigh.call(claim, [own]), any, tb)
+		var a2: float = chance.call(weigh.call(me, [own]), any, tb)
+		view.erase("face_off")
+		var with_it: float = odds.call(after) - odds.call(before)
+		var without: float = odds.call(a2) - odds.call(b2)
+		print("  how far the false word moves them: %.2f with stolen faces, %.2f without (log-odds)" % [with_it, without])
+		check(with_it < without, "a Changeling who may have worn the listener's face softens it")
 
 	# Its chance of being wrong.
 	var v2: Dictionary = view.duplicate(true)

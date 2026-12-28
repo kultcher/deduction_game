@@ -626,6 +626,7 @@ A Night Watch learns of one person on one block each night: seen out there, or n
 - **"I saw my own face"** is a night's whole report, when that's what the watcher saw (Michael, Dec 28). It names nobody: it says the watcher was there, and the stolen face is weighed as anyone else's word of meeting their own face is.
 - **It says nothing of anyone else.** The Storyteller picks whom it speaks of, and people read that choice as saying nothing.
 - **A broken one is wrong three times in four.** So its chance of being wrong is that share of the chance its watcher was poisoned or Delusional that night (`SourceDoubt.unmixed_error`).
+- **A broken gift and a stolen face are two excuses, and both count.** With a Changeling and a Poisoner on the script, a false "I saw you out" tells less against its watcher than with the Poisoner alone.
 - **An evil one can say either of anyone** (`LiveActivity._sighting_contests`). So can whoever passed it on, where nobody heard it from the watcher.
 - **A false word about the listener.** Someone told they were seen out, on a night they know they were home, keeps the report and weighs it as a lie or a gift that failed. In one 7-person deal (`test_nightwatch_false_word`)
   the watcher went from 0.28 to 0.43 evil with a Poisoner and Delusional on the script, and from 0.32 to 0.82 with neither.

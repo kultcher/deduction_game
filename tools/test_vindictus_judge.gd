@@ -89,7 +89,11 @@ func _run() -> void:
 	h = Solver.person_index(view, hanged)
 	var events: Array = view.timeline.events.filter(func(e): return str(e.get("kind", "")) != "execution")
 	view.timeline = History.from_events(events + [{"kind": "execution", "subjects": [hanged], "at": {"day": 2, "phase": "evening"}, "by": ""}])
-	block = ["square", "market", "docks", "hill"].filter(func(b): return b != str(view.people.filter(func(p): return p.id == seen)[0].home))[0]
+	# Where the most of the others live: an empty street says little where hardly anyone would have passed.
+	var where: Array = ["square", "market", "docks", "hill"].filter(func(b): return b != str(view.people.filter(func(p): return p.id == seen)[0].home))
+	var lives := func(b: String) -> int: return view.people.filter(func(p): return str(p.home) == b).size()
+	where.sort_custom(func(a, b): return lives.call(a) > lives.call(b) if lives.call(a) != lives.call(b) else str(a) < str(b))
+	block = where[0]
 	towns = Solver.universe(view)
 	var empty: Dictionary = _card("empty", {"kind": "report", "source": watcher, "role": "nightwatch", "data": {"block": block, "who": seen, "out": false}})
 	var saw: Dictionary = _card("saw", {"kind": "sighting", "source": other, "subject": seen, "subjects": [seen], "block": block})
@@ -278,13 +282,16 @@ func _strict(empty: Dictionary, saw: Dictionary) -> void:
 			v.world_options["modifiers"] = burdens
 			return bool(LiveActivity.routes(v, cards, {}, knowledge).okay))
 	var out: Dictionary = _card("out", {"kind": "report", "source": other, "role": "nightwatch", "duty_only": true, "data": {"block": block}})
-	check(ok.call([empty, out]) == [false, true], "an empty watch and another who says they watched there too can both be true of such a night")
+	# It speaks of one person: here, of the other one who says they watched there.
+	var missed: Dictionary = empty.duplicate(true)
+	missed.data.who = other
+	check(ok.call([missed, out]) == [false, true], "\"I didn't see them out\" and their own word that they watched there too can both be true of such a night")
 	check(ok.call([empty, saw]) == [false, false], "but not an empty watch and a glimpse there: one is false, dark or not")
 	var own: Dictionary = saw.duplicate(true)
 	own.source = watcher
 	check(ok.call([empty, own]) == [false, false], "nor one watcher's own two words")
 	var sure: Dictionary = {"good": [hanged]}
-	check(ok.call([empty, out], sure) == [false, true] and ok.call([empty, out], sure, []) == [false, false], "known good, the hanged soul brings the dark only if they may have been Marked")
+	check(ok.call([missed, out], sure) == [false, true] and ok.call([missed, out], sure, []) == [false, false], "known good, the hanged soul brings the dark only if they may have been Marked")
 
 
 ## The whole judge: per town, what the Vindictus changes is what the movement model says it should.
