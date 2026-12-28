@@ -5,6 +5,7 @@
 ##   - a claimed walker's death lowers it;
 ##   - the offset's direction is chosen once and kept while its reason holds (-1 to frame a claimed
 ##     walker), and the count is baseline plus offset;
+##   - a teammate who walks unclaimed is left out of the count once, not twice, so the Demon's walk is still in it;
 ##   - a planter whose own lamp count was none out plants no sighting of the scapegoat that night.
 ##   godot --headless --path . --script res://tools/test_lamplighter_bluff.gd
 extends SceneTree
@@ -26,6 +27,7 @@ func check(ok: bool, label: String) -> void:
 
 func _init() -> void:
 	_run()
+	_unclaimed_teammate()
 	print("Lamplighter bluff counts: %d checks, %d failures" % [checks, fails])
 	quit(1 if fails > 0 else 0)
 
@@ -43,6 +45,30 @@ func _deal() -> Dictionary:
 		if minions.is_empty() or walkers.is_empty():
 			return {}
 		return {"ok": true, "bluffer": minions[0].id, "walker": walkers[0].id}, 10)
+
+
+## A Poisoner walks, and nobody knows: the count leaves them out as it stands, and still counts the Demon (Michael, Dec 27: a bluffed count assumes 1
+## for their Demon). It used to take off one more to hide them (maintenance report, Dec 28).
+func _unclaimed_teammate() -> void:
+	var lamp = C.role_def("lamplighter")
+	var found: Dictionary = FixtureSeeds.search_deal(func(g):
+		var w = g.w
+		var d = w.demon()
+		var p: Array = w.living().filter(func(x): return str(x.role) == "poisoner")
+		if d == null or C.is_day_demon(str(d.role)) or p.is_empty() or lamp._offset_reason_holds(w, d, w.evil_plan, "imply"):
+			return {}
+		return {"d": d, "p": p[0]}, 10)
+	check(not found.is_empty(), "a deal with a walking Demon and a Poisoner, and no walking Minion missing from it")
+	if found.is_empty():
+		return
+	var w = found.g.w
+	for id in w.evil_plan["bluffs"]:
+		w.evil_plan["bluffs"][id] = "clerk"   # nobody's bluff walks (set for the test)
+	w.evil_plan["bluffs"][found.d.id] = "lamplighter"
+	w.day = 2
+	var off: Dictionary = lamp.bluff_offset(w, found.d, w.evil_plan)
+	var got: Dictionary = lamp.generate_bluff_reading(w, found.d, w.evil_plan, "", null, [])
+	check(int(off["offset"]) == 0 and int(got.entry.data.count) == 1, "an unclaimed Poisoner is left out once: the Demon alone, 1 out (%d)" % int(got.entry.data.count))
 
 
 func _run() -> void:

@@ -985,21 +985,22 @@ static func _main_evidence_a_lie(w, d, items: Array) -> bool:
 
 ## Whether evil's good self would have caught the sighting or reading `ep` (its id's parts) as a lie about it, by
 ## the tests a good soul uses (Social.caught_lying, Social._proof_lift). A sighting counts only where evil's own
-## account says it was home that night.
+## account says it was home that night, and it's judged by that account, not by where evil really was: judged by the truth, evil never said it was
+## framed over a sighting that was true, so the line leaned good (maintenance report, Dec 28, A4).
 static func _good_self_catches_lie(w, d, ep: PackedStringArray) -> bool:
 	if d.shadow == null or not w.by_id.has(ep[1]):
 		return false
 	var LieGuilt = load("res://sim/lie_guilt.gd")
 	if ep[0] == "sighting":
 		var nd: int = int(ep[3])
-		return _meeting().says_home(w, d, nd) and LieGuilt.guilt(w, d, ep[1], {"kind": "sighting", "night": nd, "block": ep[4] if ep.size() >= 5 else ""}) > 0.0
+		return _meeting().says_home(w, d, nd) and LieGuilt.guilt(w, d, ep[1], {"kind": "sighting", "night": nd, "block": ep[4] if ep.size() >= 5 else ""}, true) > 0.0
 	for e in w.by_id[ep[1]].info_log:
 		if info_eid(ep[1], e) != ":".join(ep):
 			continue
 		if str(e.get("role", "")) in ["nightwatch", "wakeman"]:
 			var seen: Array = Gifts.seen_out(e)
 			var nw: int = int(e.get("day", -1))
-			return d.id in seen and _meeting().says_home(w, d, nw) and LieGuilt.guilt(w, d, ep[1], {"kind": "nightwatch", "role": str(e.role), "night": nw, "block": str(e.data.get("block", "")), "seen": seen}) > 0.0
+			return d.id in seen and _meeting().says_home(w, d, nw) and LieGuilt.guilt(w, d, ep[1], {"kind": "nightwatch", "role": str(e.role), "night": nw, "block": str(e.data.get("block", "")), "seen": seen}, true) > 0.0
 		if not (d.id in Gifts.subjects(e)):
 			return false
 		var rf: Dictionary = LieGuilt.reading_false(w, d.shadow, ep[1], e)
