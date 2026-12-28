@@ -412,6 +412,8 @@ As at a Clocktower table, a Storyteller shapes the case within the rules: it dea
     Hot stands. Otherwise the wrong level is a Hot on the crowd when there is one, half the time
     under neutral. A Marked soul at its place reads Hot at the lean's Marked rate. The Archivist
     names the Revenant a quarter as often as any other Minion (`ARCHIVIST_REVENANT_WEIGHT`).
+    A broken Archivist's pair holds someone evil one time in three unless the choice leans evil: the Demon, or a Minion other than
+    the one named (`ARCHIVIST_BROKEN_EVIL`; Michael, Dec 27).
   - **Batch 3 (Michael, Dec 6–7): the Marked and counting gifts.** For the Dowser, Surveyor,
     Magistrate, Monitor and Registrar, a Marked soul reads as evil at the lean's Marked rate. A
     broken yes-or-no (Surveyor, Magistrate, Registrar) is wrong three times in four, as the
@@ -1819,6 +1821,9 @@ log, never in `w.npcs`. Plan and history: `docs/archive/shadow_self_plan.md`.
   that saves its Demon from the block. Having spoken against someone, it doesn't speak up for them.
   Answering a case, it gives whichever of its two answers (its good self's, or evil's) agrees with
   what it said; if neither does, the case has changed its mind, and it stands by that from then on.
+- **What anyone says before a vote fits how they mean to vote** (Michael, Dec 27; playtests 54667 and 76676). Meaning
+  to vote yes, they don't speak up for the nominee; meaning to vote no, they don't speak against them. The words give
+  way, not the vote. Someone who turns a case down as pointing elsewhere, but would still hang its subject, says so.
 - **Evil reads as evil** (casting aspersions with no information; doubting sound
   deductions). Largely addressed by the shadow self; off the backlog as an item (Michael,
   Nov 18), kept as an ongoing concern.

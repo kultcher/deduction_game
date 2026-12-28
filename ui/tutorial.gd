@@ -248,6 +248,7 @@ func reset_to_checkpoint() -> bool:
 	# the Storyteller deal, Dec 6, where the checkpoint fell as a meeting opened.
 	var old = m.g
 	if old != null:
+		m._stop_stream()   # its next speaker may be being worked out on the worker
 		while old.meeting_streaming():
 			old.testimony_step()
 	restart.call()

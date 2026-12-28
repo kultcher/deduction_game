@@ -252,6 +252,7 @@ const LINES = {
 	"present_alt_marked": "More so if {marked} is carrying the Mark.",
 	"present_points_elsewhere": "That points the other way on {target} if you ask me; puts the heat much closer to {rival}.",
 	"present_weighs_against": "Those scraps point away from your take on {target}, plain and simple.",
+	"present_still_would_hang": "All the same, I'd still hang {target}.",   # Michael, Dec 27
 	"present_conflict_weighing": "Those accounts knock right into each other; I'm still chewing on which one's sour.",
 	"present_conditional": "You're asking me to swallow a couple of guesses before that pot holds water.",
 	"present_lost_thread": "Too many ingredients in one pan for me to follow right through, though maybe there's sense in it.",

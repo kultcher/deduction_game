@@ -155,6 +155,7 @@ test_keep_watch_confessor
 test_kill_score_roles
 test_kill_wheel
 test_lamp_answer
+test_lamp_picker
 test_lamplighter_bluff
 test_lamplighter_count_mix
 test_liars_watch_list
@@ -382,6 +383,7 @@ test_withheld_cost
 test_witness_window_alibi
 test_wording_23973
 test_wording_89077
+test_words_fit_votes
 test_workshop
 test_workshop_attention
 test_workshop_canvas

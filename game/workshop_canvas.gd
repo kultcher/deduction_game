@@ -90,7 +90,7 @@ static func view(g) -> Dictionary:
 		if late_notes.has(c.id):
 			c.support_note = (str(c.support_note) + " " + late_notes[c.id]).strip_edges()
 	# Excuses for a caught "I was home" soften or contradict it, as in a listener's view.
-	Assess._mark_excuses(cards, int(snapshot.now.day))
+	Assess._mark_excuses(cards, int(snapshot.now.day), Assess.told_ticks(snapshot.evidence))
 	var history = Assess.History.chronology(snapshot.public_events, snapshot.people, snapshot.now)
 	var result = {"seed": g.w.seed_value, "day": snapshot.now.day, "people": snapshot.people, "cards": cards,
 		"profile_facets": _profile_facets(g),

@@ -256,6 +256,7 @@ const LINES = {
 	"present_alt_marked": "All the more if poor {marked} bears the dreadful Mark!",
 	"present_points_elsewhere": "No, those signs point away from your claim on {target} and turn my dread upon {rival}!",
 	"present_weighs_against": "No, those very signs point away from your claim upon {target}!",
+	"present_still_would_hang": "And still, still, I mean to see {target} hang!",   # Michael, Dec 27
 	"present_conflict_weighing": "Those accounts war with one another, leaving me trembling over whom to doubt!",
 	"present_conditional": "Ah, that holds only if we take your extra leaps on blind faith first!",
 	"present_lost_thread": "Alas, my poor wits lost their footing mid-chain, though I daren't swear your omen is false!",
