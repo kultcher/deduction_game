@@ -155,12 +155,14 @@ test_keep_watch_confessor
 test_kill_score_roles
 test_kill_wheel
 test_lamp_answer
+test_lamp_picker
 test_lamplighter_bluff
 test_lamplighter_count_mix
 test_liars_watch_list
 test_lie_face_confidence
 test_lie_severity
 test_lie_severity_votes
+test_lie_word
 test_lied_about_me
 test_lied_about_other
 test_lied_gossip
