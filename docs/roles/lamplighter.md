@@ -132,7 +132,7 @@ home if it has one, and otherwise guesses.
 
 | | When | Why |
 |---|---|---|
-| One less | Any good person has claimed a gift that walks | To frame a claimed walker |
+| One less | Somebody good whom evil is framing has claimed a gift that walks, or an Unrequited love (Dec 28) | To frame a claimed walker |
 | One more | The Poisoner or the Changeling is on the script, but not in play | To suggest a Minion that isn't there |
 | One more | A teammate is bluffing the Confessor | To back their outings |
 
@@ -156,10 +156,6 @@ If the count would make evil look worse, it can say one more or one less instead
 
 *Michael answered all three of the draft's questions on Dec 28.*
 
-| | Should | Does today | Who |
-|---|---|---|---|
-| 1 | Evil's bluff goes one low only when its frame is one of the people who claim to walk. Otherwise it goes one high, when there's a reason to. | It goes one low whenever any good person has claimed to walk, which is most games by day 3. It only goes high when nobody has. | Beadle |
+**Built** (Michael, Dec 28; Beadle): evil's bluff goes one low only when somebody it's framing is one of the people who claim to walk. Otherwise it goes one high, when there's a reason to.
 
-*Row 2: evil doesn't avoid the bluff beside a Wakeman. It doesn't today, so nothing changes.*
-
-*Row 3: the gift isn't too easy to confirm. Nothing changes.*
+Nothing else differs. Evil doesn't avoid the bluff beside a Wakeman, and the gift isn't too easy to confirm.

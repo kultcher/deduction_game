@@ -136,12 +136,13 @@ The hint it can give is "a gift of official business", shared with the Archivist
 **Killing and poisoning it.** A claim is worth 3.0 up to night 2, like most information gifts. After that it's worth nothing, and a spent gift takes 2.0 off as well (Michael, Dec 22). So one who has claimed by then is
 less likely to be killed than someone who has claimed nothing.
 
-**Bluffing it.** The reading is made up on night 2. It names the person evil is framing, beside two good people at random. It takes no notice of who has claimed a Burden, or of what evil knows
-about the Ill-Omened. If evil takes up this bluff later, it makes up night 2's reading then.
+**Bluffing it.** The reading is made up on night 2, or made for that night if evil takes up the bluff later. The three are:
+- **Evil's Minion frame,** however few are alive, and never its Demon frame (Dec 28).
+- **Someone good who is known for a Burden:** the Ill-Omened if it's in play, whom evil always knows, or whoever has claimed one before the town (Dec 28). A dull liar can miss this: it's thought of 30% of the time
+  with no Insight, and 90% with the most.
+- **Good people at random** for the rest.
 
-**Whom it frames.** Evil pushes its Minion frame while six or more are alive, and its Demon frame at five or fewer. The bluff follows that.
-
-**Faking a dead Chronicler.** From night 2 on, an evil Medium can invent a late Chronicler's reading, with evil's scapegoat among the three.
+**Faking a dead Chronicler.** From night 2 on, an evil Medium can invent a late Chronicler's reading, by the same rules.
 
 ## The values
 
@@ -155,15 +156,16 @@ about the Ill-Omened. If evil takes up this bluff later, it makes up night 2's r
 | `Storyteller.PROVES_ITSELF_WEIGHT` | 0.1 | How often the Martyr, or someone proven good, is left in as a choice |
 | `Evil.KILL_GIFT_SPENT` | -2.0 | What a spent gift takes off |
 
-**Tests:** `test_roles_official`, `test_chronicler_trio` (the working reading), `test_storyteller_batch5` (the poisoned one), `test_storyteller_self_proving` (the Martyr), `test_risen_scion`, `test_group_defence`.
+**Tests:** `test_chronicler_bluff` (evil's), `test_roles_official`, `test_chronicler_trio` (the working reading), `test_storyteller_batch5` (the poisoned one), `test_storyteller_self_proving` (the Martyr), `test_risen_scion`, `test_group_defence`.
 
 ---
 
 # Part 3. Where they differ
 
-*Michael answered all three of the draft's questions on Dec 28. The Storyteller's choice of a working reading is built.*
+*Michael answered all three of the draft's questions on Dec 28, and all of it is built.*
 
-| | Should | Does today | Who |
-|---|---|---|---|
-| 1 | Evil's bluff always uses the Minion frame. The same goes for an evil Medium faking a dead Chronicler. | With five or fewer alive, it names the Demon frame, which clears them of being the Demon. The check that's meant to stop such lies (`EvilFrames.clears_demon_frame`) doesn't notice a Chronicler's. | Beadle |
-| 2 | Evil's bluff includes a good person who has claimed a Burden, or the Ill-Omened. A dull liar can miss it. | It ignores Burden claims. | Beadle |
+**Built** (Michael, Dec 28; Beadle): evil's bluff always uses the Minion frame, for a dead Chronicler too, and includes somebody good who is known for a Burden.
+
+**Built** (Michael, Dec 28; Quill): the Storyteller chooses a working Chronicler's three.
+
+Nothing is left to build here.
