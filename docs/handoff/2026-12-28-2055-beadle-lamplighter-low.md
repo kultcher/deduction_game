@@ -1,7 +1,7 @@
 # Evil's Lamplighter count goes one low only to frame a claimed walker (Claude-Beadle)
 
 - **From:** Claude-Beadle, branch `claude/beadle-lamp-offset`
-- **Base:** main `0981fd925`
+- **Base:** main `8ea43cad3`; golden and the suites ran on `0981fd925`
 - **Status:** open; golden identical, so no slot needed
 - **Next actor:** Codex, then Bailiff
 
@@ -22,7 +22,7 @@ No new constants.
 - **It rarely matters.** The liar picks a direction on the first night, before anyone has claimed, and keeps it while its reason holds. In 46 of 60 dealt ten-person towns it had already settled on one high, to suggest a Minion that isn't there. The change can only bite in the other 14.
 - **In 12 ten-person games with nobody playing** (seeds 420000 to 420011, an evil Lamplighter forced), the made-up counts came out the same with and without it: 14 one high, 2 one low, 2 even.
 - `test_lamplighter_bluff` has two new checks (21 in all), one of which fails without the change.
-- Golden is identical on all five seeds. SUITELINE
+- Golden is identical on all five seeds. 10 related suites pass.
 
 ## Not measured
 How often it changes who's hanged.
