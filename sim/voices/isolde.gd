@@ -206,10 +206,8 @@ const LINES = {
 	"day_only_here": "Only the neighbors who are right here with us now.",
 	"day_you_were_there": "You were there too. Is something wrong? You're not feeling ill, are you?",   # Michael, Dec 22
 	"duty_warden": "Keeping guard outside {target}'s door, praying no harm came near them.",
-	"duty_nightwatch": "Keeping quiet watch over {block}, as my gift asks.",
-	"nightwatch_withhold": "Please understand—naming where I watched is all I dare share just yet.",
-	"duty_wakeman": "Sitting up over {block}, as my gift asks. I don't like it, but I go.",
-	"wakeman_withhold": "Please, I've said where I was. I came away with one name, and I'm afraid to say it yet.",
+	"duty_nightwatch": "Sitting up over {block}, as my gift asks. I don't like it, but I go.",
+	"nightwatch_withhold": "Please, I've said where I was. I came away with one name, and I'm afraid to say it yet.",
 	"duty_lamplighter": "Walking the lamp route through town to keep the dark at bay.",
 	"duty_medium_hearth": "Kneeling by {target}'s hearth to hear what they couldn't say in life.",
 	"duty_medium_plain": "Listening quietly to what the departed couldn't say in life.",

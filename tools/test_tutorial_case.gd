@@ -73,7 +73,7 @@ func _deal_and_night_0() -> void:
 	_check(ho.get("data", {}).get("pair", []) == ["dorian", "greta"] and ho.get("data", {}).get("role", "") == "magistrate", "Howell's Clerk lie: Desmond or Greta is the Magistrate")
 	_check(str(ho.get("why", "")).begins_with("evil fabrication:"), "with its logged reason")
 	var ni: Dictionary = _reading(w.by_id["nisha"], 0)
-	_check(str(ni.get("data", {}).get("block", "")) == "docks" and ni.get("data", {}).get("seen", ["x"]).is_empty(), "Nisha watches the Docks, where nobody stirs (%s)" % str(ni.get("data", {})))
+	_check(str(ni.get("data", {}).get("block", "")) == "docks" and ni.data.get("who", "") == "bart" and ni.data.get("out", true) == false, "Nisha watches the Docks, and doesn't see Bartholomew out (%s)" % str(ni.get("data", {})))
 
 func _night_1() -> void:
 	var g = _game()
@@ -84,7 +84,7 @@ func _night_1() -> void:
 	_check(w.by_id["greta"].poisoned, "Howell poisons Greta")
 	_check("hollis" in w.player_vigil_seen and w.player_vigil_seen.size() == 1, "the Vigil on the Market sees only Howell leave (%s)" % str(w.player_vigil_seen))
 	var ni: Dictionary = _reading(w.by_id["nisha"], 1)
-	_check(str(ni.get("data", {}).get("block", "")) == "hill" and "hollis" in ni.get("data", {}).get("seen", []), "Nisha watches Chapel Hill and sees Howell (%s)" % str(ni.get("data", {})))
+	_check(str(ni.get("data", {}).get("block", "")) == "hill" and ni.data.get("who", "") == "hollis" and ni.data.get("out", false), "Nisha watches Chapel Hill and sees Howell (%s)" % str(ni.get("data", {})))
 	var co: Dictionary = _reading(w.by_id["constance"], 1)
 	_check(co.get("data", {}).get("pair", []) == ["greta", "nisha"] and not bool(co.get("data", {}).get("yes", true)) and bool(co.get("true", false)), "Constance gets a true No on Greta and Nisha")
 	_check(not w.dlog.entries.any(func(e): return e["type"] == "protect" and e["actor"] == "bart" and int(e["day"]) == 1), "Bartholomew guards no one, and stays home")
