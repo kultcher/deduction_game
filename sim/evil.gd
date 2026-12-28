@@ -386,7 +386,7 @@ static func _frame_scores(w, kind: String, cur: String) -> Dictionary:
 			parts["readings"] = lean
 		var clears = 0.0
 		for e in w.public_log:
-			if e["kind"] == "clear" and g.id in e["subjects"] and not (kind == "minion" and e.get("data", {}).get("demon_only", false)):  # they may still be a Minion
+			if e["kind"] == "clear" and g.id in e["subjects"] and not e.get("data", {}).get(("demon" if kind == "minion" else "minion") + "_only", false):  # cleared of the other only
 				clears += Tuning.Evil.SCAPEGOAT_CLEAR_PENALTY * pow(HEAT_FADE, w.day - e["day"])
 		if clears > 0.0:
 			parts["dead_end"] = -clears
@@ -2277,7 +2277,7 @@ static func gift_live_tonight(w, n, m = null) -> bool:
 ##     worth more than the story;
 ##   - the bluffer is alive and no good soul has claimed its gift;
 ##   - nobody evil badly needs dead: no living soul's shared reading points at evil, and none is at the
-##     top of the Demon's own scale of threats (several reasons at once; one glimpse or hint isn't).
+##     top of the Demon's own scale of threats (several reasons at once; one glimpse or hint isn't), nor known for the Augur that read it Hot.
 static func fake_quiet_target(w, kill_t: String, poison_t: String = "") -> String:
 	var plan: Dictionary = w.evil_plan
 	var d = w.demon()
@@ -2287,6 +2287,8 @@ static func fake_quiet_target(w, kill_t: String, poison_t: String = "") -> Strin
 		return ""
 	if w.living_good().any(func(n): return kill_threat(d, n.id) >= Tuning.Evil.INTEL_THREAT_CAP or _public_threat(w, n).has("implicates_us")):
 		return ""
+	if augur_target(w) != "":
+		return ""   # whoever can only be the Augur that read it Hot is the night's first target (docs/roles/augur.md; maintenance report, Dec 28, A11)
 	var pick: Dictionary = {}
 	for m in w.evil_team():
 		var role: String = str(plan["bluffs"].get(m.id, ""))

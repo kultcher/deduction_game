@@ -112,17 +112,26 @@ func _init() -> void:
 	check(late_flag == [true], "an Unrequited claim told after the claimant was seen out is reactive (%s)" % [late_flag])
 	check(early_flag == [false] and told_before < named_there, "an earlier telling keeps full credit (%.3f against %.3f)" % [told_before, named_there])
 	check(marked_flag == [false], "a sighting doesn't make a Marked claim reactive (%s)" % [marked_flag])
-	# A reading makes a claim reactive only if it's about the claimant (found by Beadle, Dec 28): clearing others makes everyone else a
-	# little likelier, and names none of them.
+	# A reading about the claimant makes a later claim reactive (kept from #1609, which was undone: its checks that other readings don't went
+	# with it).
 	var read: Callable = func(role: String, data: Dictionary) -> Dictionary:
 		return {"id": "r1", "fact_id": "r1", "kind": "report", "role": role, "source": "g", "subject": "", "subjects": [], "night": 0, "data": data,
 			"observed_at": {"day": 0, "phase": "night"}, "reported_at": {"day": 1, "phase": "evening"}, "text": "r1"}
 	check(fl.call([read.call("seer", {"pair": ["a", "b"], "yes": true}), marked]) == [true], "a Seer's yes on the claimant makes the claim reactive")
-	check(fl.call([read.call("seer", {"pair": ["b", "c"], "yes": false}), marked]) == [false], "a Seer's no on two others doesn't")
-	check(fl.call([read.call("clerk", {"pair": ["b", "c"], "role": "seer"}), marked]) == [false], "nor a Clerk's pair of two others")
-	check(fl.call([read.call("dowser", {"group": ["b", "c"], "count": 0, "block": "hill"}), marked]) == [false], "nor a Dowser who found nobody among two others, on the claimant's own block")
 	check(fl.call([read.call("veteran", {"attacked": 0, "block": "hill"}), marked]) == [true], "a Veteran's attacker from the claimant's block, naming nobody, does")
-	check(fl.call([read.call("veteran", {"attacked": 0, "block": "docks"}), marked]) == [false], "and from another block doesn't")
+	# Giving the love up always counts as unprompted, whatever came before it, and so then does an earlier telling of it (Michael, Dec 28): evil
+	# never gives one up.
+	var gave_up: Dictionary = _claim("b")
+	gave_up.id = "ugu"; gave_up.fact_id = "ugu"
+	gave_up.data["spell_broken"] = true
+	var seer_yes: Dictionary = read.call("seer", {"pair": ["a", "b"], "yes": true})
+	check(fl.call(twice + [gave_up]) == [false], "giving the love up after being seen out isn't an excuse")
+	check(fl.call([seer_yes, gave_up]) == [false], "nor after a Seer's yes on them")
+	check(fl.call(twice + [_claim("b"), gave_up]) == [false], "nor is the same love told earlier, once it's given up")
+	check(fl.call(twice + [gave_up, marked]) == [false, false] and fl.call([seer_yes, gave_up, marked]) == [false, true], "another Burden they claim is weighed as before")
+	var p_gave_up: float = _p(twice + [gave_up], true)
+	print("Seen out on the Docks twice, then gives up a love for b: %.3f evil, against %.3f for only claiming it" % [p_gave_up, named_there])
+	check(p_gave_up < named_there, "it counts for them more than only claiming it does (%.3f against %.3f)" % [p_gave_up, named_there])
 	# 3c. An announced spell break (Burdens.spell_breaks, at the day-2 meeting) stops the
 	# visits from night 2 on (Codex, #547). The same telling without the break leaves nights 2
 	# and 3 as missed visits; with it, the holder walks as anyone does from night 2: walks to
