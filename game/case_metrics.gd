@@ -117,7 +117,10 @@ static func _held(w) -> Array:
 			if gone and not _passed_on(w, n.id, func(h): return h.get("kind", "") == "reading" and h.get("entry", {}) == e):
 				continue
 			if _points_at(w, "info", e.get("role", ""), e.get("data", {}), [], -1, d):
-				out.append({"line": "%s's %s reading (night %d)" % [n.name, e.get("role", ""), e.get("day", -1)], "entry": e})
+				# The gift's name as the cards have it, and "day" for a reading taken by day (Steward, Dec 28, A5).
+				var at: int = int(e.get("day", -1))
+				var when: String = C.night_name(at) if int(e.get("phase", C.NIGHT)) == C.NIGHT else "day %d" % at
+				out.append({"line": "%s's %s reading (%s)" % [n.name, C.role_name(str(e.get("role", ""))), when], "entry": e})
 		for b in n.beliefs:
 			if b.get("kind", "") == "saw" and b.get("who", "") == d and b.get("phase", -1) == 3:
 				if gone and not _passed_on(w, n.id, func(h): return h.get("kind", "") == "sighting" and h.get("about", "") == d and int(h.get("day", -1)) == int(b.get("day", -1))):

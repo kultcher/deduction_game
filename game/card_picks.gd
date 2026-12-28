@@ -16,6 +16,7 @@
 ## reply mentions it. Only the dev log does.
 extends RefCounted
 
+const C = preload("res://sim/content.gd")
 const Solver = preload("res://workshop/solver.gd")
 const CaseEval = preload("res://workshop/case_eval.gd")
 const Shared = preload("res://workshop/shared_ledger.gd")
@@ -787,10 +788,17 @@ static func _call(w, card: Dictionary, call: Dictionary) -> Dictionary:
 ## The teller's own record of the reading on this card.
 static func _told(n, card: Dictionary) -> Dictionary:
 	var Bridge = preload("res://game/workshop_bridge.gd")
-	for e in n.info_log:
+	for e in own_readings(n, str(card.get("role", ""))):
 		if str(e.get("role", "")) == str(card.get("role", "")) and Evidence.normalize_card(Bridge._reading(n.id, e)).id == card.id:
 			return e
 	return {}
+
+
+## What `n` has truly said or read by `role`'s gift. A Coroner's early "I chose X" is kept apart from their readings; looked for only among
+## those, it passed for a lie (Steward, Dec 28, A9).
+static func own_readings(n, role: String) -> Array:
+	var gift = C.role_def(role)
+	return n.info_log + (gift.told_apart(n) if gift != null else [])
 
 
 static func _holds(view: Dictionary, world: Dictionary, id: String, burden: String) -> bool:
