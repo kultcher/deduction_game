@@ -1,9 +1,9 @@
 # The town remembers every sighting told before it (Claude-Beadle)
 
 - **From:** Claude-Beadle, branch `claude/beadle-town-remembers`
-- **Base:** main `a49702df`
-- **Status:** open; moves golden, to be re-baselined in its slot
-- **Next actor:** Codex and Lantern (what listeners remember), then Bailiff for the slot
+- **Base:** main `07485db8` with #1570
+- **Status:** open; re-baselined; Lantern approved what listeners remember, and Codex found nothing
+- **Next actor:** Michael sees the golden results, then Bailiff
 
 ## Why
 Playtest 54667. Bartholomew gave a sighting of Odette as their reason to nominate them. It went on the player's board, but nobody else kept it, so nobody weighed it afterwards. Only sightings told in testimony or
@@ -36,10 +36,8 @@ Games with the same deal, with and without the fix, on the default script (playe
 With the stand-in player, 6 of the 74 pairs differ in a vote or hanging. These samples would miss a shift of several points in who wins. Michael has the sweeps on hold.
 - Of the 128 suites a PR's CI skips, 126 pass with main merged in at `4e990b23`; the other two (`test_coroner_judge`, `test_why_lost`) already fail on main, and #1571 fixes them.
 - `test_town_hears_sightings` is new (10 checks, about two minutes, so it isn't on the fast list).
-- **Golden moves.** Two captures of this branch match each other, on main before #1551; they'll be taken again on the merged code in this PR's slot, so CI's golden check stays red until then. The two seven-person games are identical. In the ten-person games:
-  - 54875: the town used to hang only Isobel, on day 3, and the game was still going at the start of day 4. Now it hangs Isobel on day 2 and Jory on day 3, and good wins.
-  - 98933: the town used to hang Agnes on day 3 and play on. Now it hangs Edda that day, and good wins.
-  - 692: beliefs differ from day 3, but the hanging and its votes are the same.
+- **Golden moves in one game,** re-baselined as `baseline_a282a66` (two captures, identical). In 692 the hangings and deaths are the same, but day 3's meeting goes a little differently: `docs/golden_baseline.md` says how. The other four are identical.
+- Before #1570 went in, this change also altered 54875 and 98933, and good won both on day 3. #1570 gives those two games a different rumour and so a different course, and in them it no longer changes anything.
 
 ## Not measured
 Games with a person playing.
