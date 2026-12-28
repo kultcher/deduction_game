@@ -23,3 +23,6 @@ After a loss, the score sheet now has a "Why you lost" box under the total: the 
 **Measured.** `test_why_lost_box` (new, 14 checks) covers the box arriving late, coming back to it, Past Cases, an older
 saved case, closing early, a win, and the no-cards shapes. The score, reveal, solver-hold and archive suites pass.
 Golden is identical. `test_reveal_solver_hold` now marks the reason as already worked out, since it times the comparisons alone.
+
+**Settled (Michael, Dec 27):** the heading is approved as drafted. With no cards shown, the note is just "This is only an estimate."
+Merge after Lantern's #1571: until then `test_why_lost` and `test_why_lost_box` fail on main's own fault, and with #1571 merged in locally both pass.
