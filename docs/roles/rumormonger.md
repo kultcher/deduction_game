@@ -1,11 +1,11 @@
 # Rumormonger
 
-**Status:** draft for Michael (Dec 27, 2026). Not checked by the leads yet. Written by Claude-Vicar.
+**Status:** Michael's comments are in (Dec 28, 2026). Not checked by the leads yet. Written by Claude-Vicar.
 
 - **Part 1 is how it should work:** Michael's rulings, dated. How people should *read* a Rumormonger was never written up, so the sections marked
   *(proposed)* are mine, following the Clerk and the Archivist.
 - **Part 2 is how it works today,** read from the code at `c77c6ac1` (Dec 27). I read the code; I didn't run any games.
-- **Part 3 is where the two differ,** with my questions.
+- **Part 3 is where the two differ.**
 
 The rules every role shares are in [general_rules.md](general_rules.md). The Burdens themselves are in [burdens.md](../design/burdens.md).
 
@@ -85,14 +85,16 @@ It doesn't, and the player can't ask it to.
 
 - **Neither person carries the Burden named.**
 - **It never clears evil's Demon frame** (Dec 12).
-- **Leaning evil,** the Storyteller should name two people without a Burden to keep the real holder hidden, above all a Delusional one. Naming two evil people, or two good ones as
-  possibly Delusional, helps evil too.
+- **The Storyteller chooses it** (Dec 28). Leaning evil, it hides a Delusional holder by naming two others, or says two good people may be Delusional, to cast doubt on their gifts.
 
 What the Storyteller should choose, and why, is in [storyteller.md](../design/storyteller.md#rumormonger).
 
 ## Evil's side
 
 - **A bluffer usually gives a teammate an excuse:** a Mark to explain an evil reading, an omen to keep them off the rope, or a reason to be out at night.
+- **If the Ill-Omened is in play, it says so,** and names the real holder beside a teammate (Dec 28). Evil always knows who that is. The reading is true, so nothing can catch it, and it makes the town
+  wary of hanging the teammate.
+- **A teammate uses the excuse it's given** (Dec 28). Named as Marked, say, it's ready to claim the Mark as soon as a reading points at it, and likelier to than usual.
 - **Now and then it says two good people may be Delusional** instead, to cast doubt on their gifts (Nov 18).
 - **No evil bluff clears the Demon frame** (Dec 12).
 - **Evil goes for someone it names a little less at night,** if the town already suspects them, since a hanging may do the job (Dec 6).
@@ -176,10 +178,10 @@ Evil always knows from the start who is Ill-Omened, or that nobody is. The bluff
   evil, it's whoever could best use a claim of that Burden.
 - **Evil isn't put off claiming a Burden by its own rumour.** Someone a rumour has named for that Burden is no longer half as likely to claim it.
 
-**Questions for Michael:**
+*Michael answered all three of the draft's questions on Dec 28.*
 
-| | Question | Today | I'd suggest |
+| | Should | Does today | Who |
 |---|---|---|---|
-| 1 | Should the Storyteller choose a **poisoned** Rumormonger's reading too? The [design note](../design/storyteller.md#rumormonger) says how it could lean, but that was never built. | Two people without a Burden, and any Burden from the script, all at random. | Yes. Leaning evil, it hides a Delusional holder by naming two others, or says two good people may be Delusional, to cast doubt on their gifts. |
-| 2 | Evil knows from the start who is Ill-Omened. Should its bluffing Rumormonger use that? Only one Burden is in play, so if it's the Ill-Omened, any other story falls apart when the real holder speaks up. | It picks any Burden at random. | Yes. If the Ill-Omened is in play, say so, and name the real holder beside a teammate. The reading is true, so nothing can catch it, and it makes the town wary of hanging the teammate. |
-| 3 | When a bluffing Rumormonger gives a teammate an excuse, should the teammate be likelier to use it? | #1570 only stops them being less likely. In 50 of Beadle's games, evil never once claimed the Burden a rumour had put on them. | Yes. A teammate named as Marked should be ready to claim the Mark as soon as a reading points at them. |
+| 1 | The Storyteller chooses a poisoned reading too. Leaning evil, it hides a Delusional holder by naming two others, or says two good people may be Delusional. | Two people without a Burden, and any Burden from the script, all at random. | Beadle or Quill |
+| 2 | If the Ill-Omened is in play, evil's bluffer says so, and names the real holder beside a teammate. | It picks any Burden at random, and never uses what evil knows. | Beadle |
+| 3 | A teammate a bluffer has given a Burden is likelier than usual to claim it. | Only no less likely than usual (#1570). In 50 of Beadle's games, evil never once claimed the Burden a rumour had put on them. | Beadle |
