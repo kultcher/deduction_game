@@ -831,6 +831,10 @@ func _run_deferred(cmd: String, previous_state: String, phase_before: Array, sho
 		return
 	await _after_run(cmd, previous_state, phase_before, str(raw))
 
+## Whether a command may be running the solver on its worker thread: nothing else on screen may use it till then.
+func solver_busy() -> bool:
+	return _cmd_busy
+
 ## Shows the overlay and blocks input while running `work`. When `use_worker_thread` is on
 ## (windowed play), `work` runs on a background Thread so the UI stays responsive, the
 ## indeterminate spinner animates, and dawn refreshes update live progress (Michael, Dec 20).
