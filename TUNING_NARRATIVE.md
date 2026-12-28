@@ -927,7 +927,7 @@ claim the Martyr, Sexton or Veteran instead. If they'd have held back, their con
 chance. If they were about to name the gift, it's their confidence times `SAFETY_LIE_INSTEAD`,
 which sets how common the lie is: at 1.0, a lie in about 1 game in 5. Raising it makes a modest
 claim, and a changed one, say less about evil. In 100 games 21 of 28 false claims of
-the three gifts came from good people, and 16 of 36 changed claims. They don't volunteer the lie or pick a gift already known to be claimed, and it must explain known outings. They can tell a trusted player the truth privately, while a previously confided friend keeps the secret. They withdraw publicly when the real gift is needed or they're in danger of hanging. This is implemented but still off in ordinary games (#1512).
+the three gifts came from good people, and 16 of 35 changed claims. They don't volunteer the lie or pick a gift already known to be claimed, and it must explain known outings. They can tell a trusted player the truth privately, while a previously confided friend keeps the secret. They withdraw publicly when the real gift is needed or they're in danger of hanging. This is implemented but still off in ordinary games (#1512).
 
 ### The night
 

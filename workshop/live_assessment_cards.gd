@@ -11,7 +11,11 @@ extends "res://workshop/live_assessment_validity.gd"
 ## "admit" and "not_wicked" name nothing checkable, so they always stand. A "duty" excuse
 ## (a claimed walking gift's account) is contradicted once the night is past and the view
 ## holds no report of that gift from its owner for that night, only the claimed duty.
-static func _mark_excuses(cards: Array, today: int) -> void:
+## Owning up unasked counts too, for less: OWNED_UP_ALIBI_OUT (Michael, Dec 26 and 27; playtest 70821, finding 2: Agnes said "I was home", then claimed
+## the Wakeman with a report for that night, and was hanged for the lie): a report of a gift that walks, told no
+## earlier than the "home" it corrects (`told`: told_ticks). A bare claim says nothing of that night. It goes by the cards, so evil's
+## bluff gets it too, and the rate is set once a person and night, however often they owned up; both ways, the excuse's.
+static func _mark_excuses(cards: Array, today: int, told: Dictionary = {}) -> void:
 	var standing: Dictionary = {}
 	for c in cards:
 		if not c.has("excuse"):
@@ -28,19 +32,53 @@ static func _mark_excuses(cards: Array, today: int) -> void:
 				and str(r.get("role", "")) == role and int(r.get("night", -1)) == nd and not r.get("duty_only", false))
 			holds = reported or today <= nd
 		standing[key] = bool(standing.get(key, false)) or holds
-	if standing.is_empty():
+	var owned: Dictionary = {}   # when they last told of walking that night (or, passed on by someone else, when that was heard)
+	for c in cards:
+		var walk: Array = _walked(c)
+		if walk[0] != "" and walk[1] >= 0:
+			var key: String = "%s:%d" % walk
+			owned[key] = maxi(int(owned.get(key, 0)), int(told.get(c.id, Chronology.tick(Chronology.statement_time(c)))))
+	if standing.is_empty() and owned.is_empty():
 		return
 	for c in cards:
 		if str(c.get("kind", "")) != "alibi" or c.get("quoted", false) or c.has("excuse"):
 			continue
 		var who: String = str(c.get("source", ""))
 		var key: String = "%s:%d" % [who, int(c.get("night", -1))]
-		if who == "" or who not in c.get("subjects", [c.get("subject", "")]) or not standing.has(key):
+		if who == "" or who not in c.get("subjects", [c.get("subject", "")]):
 			continue
-		if standing[key]:
+		var unasked: bool = owned.has(key) and int(owned[key]) >= int(told.get(c.id, Chronology.tick(Chronology.statement_time(c))))
+		if standing.get(key, false):
 			c["out_rate"] = Tuning.Workshop.EXCUSED_OWN_ALIBI_OUT
-		else:
+		elif unasked:
+			c["out_rate"] = Tuning.Workshop.OWNED_UP_ALIBI_OUT
+		elif standing.has(key):
 			c["excuse_contradicted"] = true
+
+## Who a card has out walking for their own gift, and on which night: whoever tells a report of a gift that walks (a Sexton's, the night it
+## tolled), or a Medium who passes on the dead's words, on the night of the visit, never the dead (Codex on #1577). ["", -1] for any other card.
+static func _walked(c: Dictionary) -> Array:
+	if c.get("quoted", false) or c.get("duty_only", false) or c.get("testimony_only", false):
+		return ["", -1]
+	if c.has("relay_source"):
+		return [str(c.relay_source), int(c.get("relay_observed_at", {}).get("day", -1))]
+	if str(c.get("kind", "")) != "report":
+		return ["", -1]
+	var role: String = str(c.get("role", ""))
+	if role == "sexton":
+		return [str(c.get("source", "")), int(c.data.get("night", c.get("night", -1))) if c.get("data") is Dictionary else -1]
+	return [str(c.get("source", "")), int(c.get("night", -1)) if bool(C.ROLES.get(role, {}).get("night_walk", false)) else -1]
+
+## When each of these receipts was said, or, passed on by someone else, heard: {id: tick}. A card made from one may keep only the night it's
+## about (an alibi) or when the dead first knew it (a Medium's), so what order things were said in is read from here (Codex on #1577).
+static func told_ticks(receipts: Array) -> Dictionary:
+	var out: Dictionary = {}
+	for e in receipts:
+		for at in [e.get("reported_at"), e.get("learned_at")]:
+			if at is Dictionary:
+				out[e.id] = Chronology.tick(at)
+				break
+	return out
 
 ## Live activity receipts keep their exact original identity. Old trace cards without
 ## a structured scene cannot be reconstructed from prose or hidden scene records.
