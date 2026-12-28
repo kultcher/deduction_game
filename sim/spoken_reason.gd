@@ -204,6 +204,10 @@ static func _own_walk(w, n, card: Dictionary) -> String:
 		return ""
 	var night: int = int(card.night)
 	var block: String = str(card.data.get("block", ""))
+	# Whoever has said they were home that night, good or evil, says nothing of walking it (Codex on #1591).
+	var account: Dictionary = n.dialogue_memory.get("night_accounts", {}).get(str(night), {})
+	if str(account.get("kind", "")) == "alibi" and bool(account.get("home", true)):
+		return ""
 	if n.claim_public and Cause.walks(n.claimed_role) and n.claimed_role == "lamplighter":
 		return "but I walk the lamps past it every night"
 	if n.is_evil():
@@ -219,9 +223,8 @@ static func _own_walk(w, n, card: Dictionary) -> String:
 static func _bluffed_past(w, n, night: int, block: String) -> bool:
 	var role: String = str(w.evil_plan.get("bluffs", {}).get(n.id, ""))
 	var def = C.role_def(role)
-	var said: Dictionary = n.dialogue_memory.get("night_accounts", {}).get(str(night), {})
-	if def == null or night < int(def.min_gift_day) or (str(said.get("kind", "")) == "alibi" and bool(said.get("home", true))):
-		return false   # it has told somebody it was home
+	if def == null or night < int(def.min_gift_day):
+		return false
 	var at: String = ""
 	match role:
 		"lamplighter":

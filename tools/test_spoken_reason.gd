@@ -208,6 +208,13 @@ func _bluffed_hint() -> void:
 	check(hint.call(evil) == hint.call(good), "and so for a bluffed Lamplighter, whose round goes past every house")
 	evil.dialogue_memory["night_accounts"] = {str(night): {"kind": "alibi", "home": true}}
 	check(hint.call(evil) == "", "but not once it has said it was home that night")
+	evil.claim_public = true
+	evil.claimed_role = "lamplighter"
+	check(hint.call(evil) == "", "nor when its Lamplighter claim is public")
+	evil.dialogue_memory.erase("night_accounts")
+	check(hint.call(evil) == "but I walk the lamps past it every night", "which it otherwise says outright")
+	good.dialogue_memory["night_accounts"] = {str(night): {"kind": "alibi", "home": true}}
+	check(hint.call(good) == "", "and a good walker who said they were home keeps quiet too")
 
 func _plain(why: String) -> bool:
 	return why != "" and not why.begins_with("my own")   # a gift it hasn't claimed isn't cited
