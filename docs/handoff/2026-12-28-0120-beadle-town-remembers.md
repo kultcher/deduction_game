@@ -15,6 +15,10 @@ at the podium's press were heard. Michael approved the fix on Dec 27.
 - **The same telling heard twice at one meeting counts once.** Told again another day, it's heard again, as before.
 - Claims, readings and accounts of a night were already heard, and don't change.
 
+Two effects of the existing rules now reaching these moments (Lantern's review):
+- Someone named in a false sighting loses nearly all trust in whoever told it, when it's a reason to nominate too, as already happens in testimony. Some nominations will be more bitter.
+- A sighting evil makes up at one of these moments may be logged as a lie twice, which a report that counts lies would pick up. It changes nothing in play, and no actual case has been looked for.
+
 No new constants.
 
 ## Small calls made on Michael's behalf
