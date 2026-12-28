@@ -412,6 +412,8 @@ As at a Clocktower table, a Storyteller shapes the case within the rules: it dea
     Hot stands. Otherwise the wrong level is a Hot on the crowd when there is one, half the time
     under neutral. A Marked soul at its place reads Hot at the lean's Marked rate. The Archivist
     names the Revenant a quarter as often as any other Minion (`ARCHIVIST_REVENANT_WEIGHT`).
+    A broken Archivist's pair holds someone evil one time in three unless the choice leans evil: the Demon, or a Minion other than
+    the one named (`ARCHIVIST_BROKEN_EVIL`; Michael, Dec 27).
   - **Batch 3 (Michael, Dec 6–7): the Marked and counting gifts.** For the Dowser, Surveyor,
     Magistrate, Monitor and Registrar, a Marked soul reads as evil at the lean's Marked rate. A
     broken yes-or-no (Surveyor, Magistrate, Registrar) is wrong three times in four, as the

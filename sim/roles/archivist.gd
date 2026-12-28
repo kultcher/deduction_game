@@ -212,6 +212,7 @@ func _storyteller_reading(w, n, broken: bool, st) -> Dictionary:
 	if broken:
 		ok = false
 		var pick = st.choose_mistaken(w, "archivist_mistaken", [{"plausible": true}], [{"arbitrary": true}], {"for": n.id})
+		var leaned: bool = st.last_favour == st.EVIL
 		if pick.has("plausible") and not in_play.is_empty():
 			mrole = str(st.choose(w, "archivist_mistaken_role", in_play, Callable(), {"for": n.id}, false, false, func(r): return role_weight(r)))
 			# Poison and Delusion are evil's ability: never steered good's way (Codex on #799).
@@ -223,6 +224,11 @@ func _storyteller_reading(w, n, broken: bool, st) -> Dictionary:
 			var second = st.choose(w, "archivist_mistaken_partner", st.hold_back(goods.filter(func(m): return m != first), rare), Callable(), {"for": n.id})
 			pair = [first.id, second.id]
 			mrole = str(st.choose(w, "archivist_mistaken_role", w.case_script.minions, Callable(), {"for": n.id}, false, false, func(r): return role_weight(r)))
+		# Leaning evil, two good people. Otherwise one in three holds someone evil who isn't that Minion, so a reading known to be broken
+		# doesn't prove both good (Michael, Dec 27).
+		var others_evil: Array = w.npcs.filter(func(m): return m.is_evil() and m.id != spared and str(m.role) != mrole)
+		if not leaned and not others_evil.is_empty() and st.rng.randf() < Tuning.Storyteller.ARCHIVIST_BROKEN_EVIL:
+			pair[1] = st.choose(w, "archivist_mistaken_evil", others_evil, Callable(), {"for": n.id}).id
 		st.note_reading(w, st.broken_cause(n), n, pair, mrole, "neither is that Minion")
 	else:
 		var marked_npc = null
