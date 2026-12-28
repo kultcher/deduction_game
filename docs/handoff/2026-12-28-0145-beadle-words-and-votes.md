@@ -28,7 +28,7 @@ No new constants.
 ## Measured
 - `test_words_fit_votes` is new (8 checks, on the fast list). `test_case_reply_vote` checks both refusals with and without the ending.
 - Before the change, good people went against their word at a nomination 7 times in 198, and evil 6 times in 63 (bot games, Dec 27).
-- Golden is identical on all five seeds.
+- Golden is identical on all five seeds, taken again after the fix to trying votes. `test_vote_hands` and the 14 other suites that touch votes and supporters pass with it.
 - The suites closest to it pass (`test_case_reply_vote`, `test_dialogue_voices`, `test_defend_replies`, `test_evil_keeps_word`, `test_martyr_declare` and six more). Before the fix to trying votes, 24 of 25 more that a PR's CI skips passed; the other (`test_coroner_judge`) already fails on main, and #1571 fixes it.
 
 ## Not measured
