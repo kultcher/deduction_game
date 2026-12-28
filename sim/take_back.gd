@@ -139,10 +139,10 @@ static func _known(_w, n, g) -> String:
 	var role: String = _evil().known_role(n, g)
 	return role if not role in ["", "none"] else str(n.known_claims.get(g.id, {}).get("role", ""))
 
-## Whether `role` would explain a night out, once its story for that night is made up (_new_cover): a Night Watch or a Wakeman goes
+## Whether `role` would explain a night out, once its story for that night is made up (_new_cover): a Night Watch goes
 ## by its reports, which it hasn't got yet.
 static func would_cover(w, n, role: String, nd: int) -> bool:
-	if role in ["nightwatch", "wakeman"]:
+	if role == "nightwatch":
 		return nd >= C.role_def(role).min_gift_day
 	return load("res://sim/mind_press.gd").bluff_duty_covers(w, n, role, nd)
 

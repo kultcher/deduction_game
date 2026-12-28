@@ -88,7 +88,6 @@ static func make_plan(w) -> Dictionary:
 		"bluffs": bl,
 		"failed": [],
 		"caution": 0.0,        # after an unexplained failed kill: shy away from high-profile targets
-		"fake_watch": {},
 		"fake_sightings": {},
 		"daily_planter": "",
 		"plants_today": 0,
@@ -602,7 +601,7 @@ static func plan_daily_frame(w) -> void:
 			if bluff == "nightwatch":
 				if watch.is_empty():
 					cand = {"kind": "saw", "who": sg_id, "loc": "", "block": death_block, "day": nd, "phase": C.NIGHT, "how": "street", "detail": "street"}
-				elif str(watch.get("data", {}).get("block", "")) == death_block and sg_id in watch.get("data", {}).get("seen", []):
+				elif str(watch.get("data", {}).get("block", "")) == death_block and sg_id in Gifts.seen_out(watch):
 					cand = {"kind": "saw", "who": sg_id, "loc": "", "block": death_block, "day": nd, "phase": C.NIGHT, "how": "street", "detail": "street"}
 				elif bool(plan.get("watch_split", {}).get(key, true)) and not watch.get("shared", false) and m.told_readings == 0 and not m.told_to.keys().any(func(k): return str(k).ends_with("|reading:%d:nightwatch" % nd)):
 					# Its untold watch report would be rewritten to match, but only if it's the
@@ -641,10 +640,8 @@ static func plan_daily_frame(w) -> void:
 			if not bw.is_empty():
 				var was_text: String = str(bw.get("text", ""))
 				var old_bw: Dictionary = bw.duplicate(true)
-				bw["data"] = {"block": death_block, "seen": [sg_id]}
+				bw["data"] = {"block": death_block, "who": sg_id, "out": true}
 				bw["text"] = "I watched %s: I saw %s out" % [C.block_name(death_block), sg.name]
-				# Where it says it kept watch follows the report (review of #1254: it kept the old block).
-				plan["fake_watch"][str(nd)] = death_block
 				# Its good self plays from its readings as its own: give it the rewritten one too, as
 				# _rework_untold does. Left alone, it kept the first version and argued from it
 				# (playtest 35941, B2: Hollis nominated Nisha on "my own watch saw them out", from a
@@ -1804,8 +1801,6 @@ static func _implicates_then(w, holder_id: String, e: Dictionary) -> bool:
 	var then: Dictionary = FabricationCheck.team_then(w, holder_id, e)
 	if then.is_empty():
 		return info_implicates(w, e)
-	if str(e.get("role", "")) == "nightwatch":
-		return e.get("data", {}).get("seen", []).any(func(id): return id in then.get("evil", []))   # a list accuses nobody by itself
 	return Gifts.implicated(e).any(func(id): return id in then.get("evil", []))
 
 ## Whether evil is keeping n poisoned tonight: committed, and a Poisoner lives to do it.
@@ -3194,7 +3189,7 @@ static func alibi_lies(w, nd: int) -> void:
 ## report it shared, or a watch or a guard it told of at the podium (note_walk_told).
 static func told_walks(w, d) -> Dictionary:
 	var out: Dictionary = w.evil_plan.get("walk_told", {}).get(d.id, {}).duplicate()
-	if d.claim_public and str(d.claimed_role) in ["nightwatch", "wakeman"]:
+	if d.claim_public and str(d.claimed_role) == "nightwatch":
 		for e in d.info_log:
 			if str(e.get("role", "")) == str(d.claimed_role) and bool(e.get("shared", false)) and not e.get("disowned", false):
 				out[int(e.get("day", -1))] = str(e.get("data", {}).get("block", ""))
@@ -3414,10 +3409,9 @@ static func _own_fake_reading(n, nd: int, role: String) -> Dictionary:
 			return e
 	return {}
 
-## Its made-up report of whom it saw out that night, a Night Watch's or a Wakeman's ({} if none).
+## Its made-up Night Watch report of that night ({} if none).
 static func _own_fake_watch(n, nd: int) -> Dictionary:
-	var e: Dictionary = _own_fake_reading(n, nd, "nightwatch")
-	return e if not e.is_empty() else _own_fake_reading(n, nd, "wakeman")
+	return _own_fake_reading(n, nd, "nightwatch")
 
 static func fake_gossip(w, speaker):
 	if knows_dark(w, w.day - 1):

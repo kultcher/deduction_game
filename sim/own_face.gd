@@ -60,8 +60,6 @@ static func _may_tell_town(w, n, b: Dictionary) -> bool:
 			# Not after telling of being elsewhere that night: from its window it was at home.
 			var acct: Dictionary = n.dialogue_memory.get("night_accounts", {}).get(str(int(b["day"])), {})
 			return acct.is_empty() or str(acct.get("kind", "")) == "refusal" or bool(acct.get("home", false))
-		"watch":
-			return n.claim_public and n.info_log.any(func(e): return str(e.get("role", "")) == "nightwatch" and int(e.get("day", -1)) == int(b["day"]) and bool(e.get("shared", false)))
 	# It has told the town it was out there that night, the reason kept to itself: that owns the walk (Michael, Dec 22).
 	var owned: Dictionary = n.dialogue_memory.get("night_accounts", {}).get(str(int(b["day"])), {})
 	if bool(owned.get("public", false)) and str(owned.get("kind", "")) == "alibi" and not bool(owned.get("home", false)) and str(owned.get("block", "")) == str(b["block"]):

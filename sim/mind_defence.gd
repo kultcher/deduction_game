@@ -131,7 +131,7 @@ static func _day_when(w, sd: int, sp: int) -> String:
 		return "yesterday " + ph
 	return "the %s %s" % [C.ORDINALS[clampi(sd - 1, 0, C.ORDINALS.size() - 1)], ph]
 
-## The Night Watch list, or Wakeman's word, inside rd that shows d out ({} if none): rd itself, or the one a Medium relays.
+## The Night Watch report inside rd that shows d out ({} if none): rd itself, or the one a Medium relays.
 static func _list_showing(d, rd: Dictionary) -> Dictionary:
 	if str(rd.get("role", "")) == "medium":
 		var item: Dictionary = rd.get("data", {}).get("item", {})
@@ -1008,10 +1008,9 @@ static func _good_self_catches_lie(w, d, ep: PackedStringArray) -> bool:
 	for e in w.by_id[ep[1]].info_log:
 		if info_eid(ep[1], e) != ":".join(ep):
 			continue
-		if str(e.get("role", "")) in ["nightwatch", "wakeman"]:
-			var seen: Array = Gifts.seen_out(e)
+		if str(e.get("role", "")) == "nightwatch":
 			var nw: int = int(e.get("day", -1))
-			return d.id in seen and _meeting().says_home(w, d, nw) and LieGuilt.guilt(w, d, ep[1], {"kind": "nightwatch", "role": str(e.role), "night": nw, "block": str(e.data.get("block", "")), "seen": seen}, true) > 0.0
+			return d.id in Gifts.seen_out(e) and _meeting().says_home(w, d, nw) and LieGuilt.guilt(w, d, ep[1], {"kind": "nightwatch", "night": nw, "block": str(e.data.get("block", ""))}, true) > 0.0
 		if not (d.id in Gifts.subjects(e)):
 			return false
 		var rf: Dictionary = LieGuilt.reading_false(w, d.shadow, ep[1], e)

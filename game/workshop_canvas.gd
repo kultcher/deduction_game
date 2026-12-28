@@ -1451,7 +1451,7 @@ static func circumstantial_summary(g, value: Dictionary) -> Dictionary:
 
 static func _mentions(card: Dictionary) -> Array:
 	var out: Array = []
-	for who in card.get("subject", []) + [card.get("source", ""), card.get("owner", "")] + card.get("data", {}).get("seen", []) + card.get("data", {}).get("pair", []) + card.get("data", {}).get("group", []):
+	for who in card.get("subject", []) + [card.get("source", ""), card.get("owner", "")] + ([card.data.who] if card.get("data", {}).has("who") else []) + card.get("data", {}).get("pair", []) + card.get("data", {}).get("group", []):
 		if who is String and who != "" and who not in ["player", "town"] and who not in out:
 			out.append(who)
 	return out
