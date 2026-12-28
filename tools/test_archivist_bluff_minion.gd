@@ -1,8 +1,8 @@
 extends SceneTree
 ## Which Minion a made-up Archivist reading names (Michael, Dec 27; docs/roles/archivist.md, Part 3): about two times in three one that isn't in play, and
-## never the Revenant unless it's the only Minion in play. The deals are real ones, found by set-up alone; the draw is set by hand where a check needs it.
+## the Revenant only about one time in ten while another Minion is in play. The deals are real ones, found by set-up alone; the draw is set by hand where a check needs it.
 ## Statistical cohort: the 20 ten-person deals from FixtureSeeds.SEEDS_FROM, with all ten in turn as the teller (injected: a good soul never makes one up; the
-## draw goes by id alone, so it only adds draws); expected 2 in 3, within 0.1.
+## draw goes by id alone, so it only adds draws); expected 2 in 3 of the rest, within 0.1, and the Revenant 1 in 10, within 0.05.
 
 const C = preload("res://sim/content.gd")
 const Archivist = preload("res://sim/roles/archivist.gd")
@@ -45,16 +45,17 @@ func _initialize() -> void:
 		for n in w.npcs:
 			var role: String = Archivist.bluff_minion(w, n.id, dealt[0])
 			told += 1
-			absent += int(not role in dealt)
-			revenant += int(role == "revenant" and dealt != ["revenant"])
+			absent += int(role != "revenant" and not role in dealt)
+			revenant += int(role == "revenant")
 	for sd in range(FixtureSeeds.SEEDS_FROM, FixtureSeeds.SEEDS_FROM + 60):
 		var w = _dealt(sd, 7)
 		if _roles(w) == ["revenant"]:
 			only_revenant = w
 			break
-	var share: float = absent / maxf(1.0, told)
-	_check(told > 0 and absf(share - Tuning.Roles.ARCHIVIST.bluff_absent_role_chance) < 0.1, "a Minion that isn't in play, %d times in %d (%.2f)" % [absent, told, share])
-	_check(revenant == 0, "never the Revenant while another Minion is in play")
+	var share: float = absent / maxf(1.0, told - revenant)
+	var rv_share: float = revenant / maxf(1.0, told)
+	_check(told > 0 and absf(share - Tuning.Roles.ARCHIVIST.bluff_absent_role_chance) < 0.1, "a Minion that isn't in play, %d times in %d (%.2f)" % [absent, told - revenant, share])
+	_check(absf(rv_share - Tuning.Roles.ARCHIVIST.bluff_revenant_chance) < 0.05, "the Revenant, with another Minion in play, %d times in %d (%.2f)" % [revenant, told, rv_share])
 
 	_check(with_revenant != null and only_revenant != null, "a deal with the Revenant and another Minion, and one with the Revenant alone")
 	if with_revenant == null or only_revenant == null:
@@ -62,8 +63,11 @@ func _initialize() -> void:
 		return
 	var other: Array = _roles(with_revenant).filter(func(x): return x != "revenant")
 	var n = with_revenant.evil_team()[0]
-	with_revenant.decision_draw_override = func(_d, _p, _w, topic, _t, _e, draw, _n): return 0.99 if topic == "archivist_bluff_minion" else draw
-	_check(Archivist.bluff_minion(with_revenant, n.id, "revenant") in other, "drawn to name one in play, it names another than the Revenant (%s)" % str(other))
+	with_revenant.decision_draw_override = func(_d, _p, _w, topic, _t, _e, draw, _n): return 0.0 if topic == "archivist_bluff_revenant" else draw
+	_check(Archivist.bluff_minion(with_revenant, n.id, other[0]) == "revenant", "drawn to, it names the Revenant")
+	_check(Archivist.bluff_minion(with_revenant, n.id, other[0], true) != "revenant", "but not while evil wants its own Revenant hanged")
+	with_revenant.decision_draw_override = func(_d, _p, _w, topic, _t, _e, draw, _n): return 0.99 if topic in ["archivist_bluff_minion", "archivist_bluff_revenant"] else draw
+	_check(Archivist.bluff_minion(with_revenant, n.id, "revenant") in other, "drawn to name one in play and not that one, it names another (%s)" % str(other))
 	# The whole reading, as a bluffer makes it up on the first night (injected: the day is set back to it).
 	var target = with_revenant.living_good()[0]
 	var day: int = with_revenant.day
