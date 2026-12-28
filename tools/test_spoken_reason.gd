@@ -48,6 +48,8 @@ func _words() -> void:
 	var nobody := _card("report", "nisha", {"role": "monitor", "data": {"block": "docks", "walked": false}})
 	var both: String = "they said they were home on the first night, and also that they were keeping watch on the Market"
 	check(said.call(home, watch) == both and said.call(watch, home) == both, "two accounts of their own of one night, home first whichever came last")
+	check(said.call(home, _card("sighting", "nisha", {"admitted": true, "block": "market"})) == "", "owning to a walk without saying why isn't called their duty")
+	check(said.call(home, _card("sighting", "nisha", {"guard_claim": "edda", "block": "market"})) == "they said they were home on the first night, and also that they were standing guard at someone's door", "a Warden's guard is")
 	check(said.call(home, seen) == "they said they were home on the first night, but Jory saw them out", "home, and seen out")
 	check(said.call(home) == "" and said.call(watch) == "", "being home, or at work, is nothing against them alone")
 	check(said.call(seen) == "Jory saw them out on the Docks on the first night", "seen out")

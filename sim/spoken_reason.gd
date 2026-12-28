@@ -107,7 +107,8 @@ static func clause(w, n, t_id: String, cause: Dictionary, told: Callable) -> Str
 	# Two accounts of their own of one night: home first, whichever they gave last.
 	if not beside.is_empty() and str(beside.source) == t_id and told.call(beside):
 		var home: Dictionary = card if Cause.at_home(card, t_id) else beside
-		return "they said they were home %s, and also that they were %s" % [when, _at_work(beside if home == card else card)]
+		var out: String = _at_work(beside if home == card else card)
+		return "they said they were home %s, and also that they were %s" % [when, out] if out != "" else ""
 	var first: String = _statement(w, card, when)
 	if first == "":
 		return ""
@@ -144,10 +145,12 @@ static func _statement(w, card: Dictionary, when: String) -> String:
 	return ""
 
 
-## Their gift's work, as an outing.
+## Their gift's work, as an outing. "" when they own to being out and don't say what for: that isn't ours to add (Codex on #1591).
 static func _at_work(card: Dictionary) -> String:
 	var block: String = str(card.get("data", {}).get("block", ""))
-	match str(card.get("role", "")):
+	match "warden" if card.has("guard_claim") else str(card.get("role", "")):
+		"":
+			return ""
 		"nightwatch", "wakeman":
 			return "keeping watch on %s" % C.block_name(block) if block in C.BLOCKS else "out keeping watch"
 		"lamplighter":
