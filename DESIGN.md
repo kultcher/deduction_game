@@ -1136,7 +1136,8 @@ player's case; it doesn't search for theories.**
 - **The connections model** (`workshop/connections.gd`; on in play since Nov 16; full
   design and spec in `docs/belief_model.md`). The limit on an NPC is on *which cards it
   weighs together*, not which cards it reads:
-  - **Every card counts alone,** at its single-card value. Claims, confessed secrets and
+  - **Every card counts alone,** at its single-card value (the rule behind this was retired on Dec 28, and a change is being tested; see
+    [the direction](#how-the-town-should-reason-the-direction-michael-dec-28)). Claims, confessed secrets and
     profile cards are context: they explain other cards without joining sets together.
   - **Built-in pairings** are always read together: a night's sightings, alibis, Night
     Watch reports and Lamplighter counts; an Augur day with that day's sightings; a
@@ -1168,7 +1169,7 @@ player's case; it doesn't search for theories.**
     each night is still weighed separately. A public silencing identifies the
     Breathstealer, including on scripts without the Maniac (#1483, #1492).
   - **Combining:** each card once, each connection only its interaction, then one common
-    shift so P(evil) sums to the evil count.
+    shift so P(evil) sums to the evil count (also retired on Dec 28, and still how the game works).
   - **Attention** (Michael, Dec 15: "loosen the perfect solver math"; #1059): a deduction
     from other people's cards counts by how fresh those cards are in the listener's mind.
     An old card it hasn't heard about lately fades, to half weight at the least: a dull NPC
@@ -1484,6 +1485,24 @@ summons (#1307, #1353).
 - Evil feeds lies into the network through the same willingness formulas as good.
 - **Gossips** relay what they've heard; **busybodies** approach the player, a main path to
   others' secrets. Even discreet townsfolk give an opinion when asked directly.
+
+### How the town should reason: the direction (Michael, Dec 28)
+
+**None of this is built.** The game still works as the connections model above says, until Michael approves a change. Lantern is testing options.
+
+- **What's wrong:** the town converges, because people give *other people's* strong clues too much credence.
+- **Two rules from Nov 10–12 are retired.** Michael called them "misguided on my part".
+  - "Every card counts alone, always; nothing is ever out of view." **Its reason stays:** a good case from the player must never make someone less suspicious.
+  - "Suspicion adds up to the evil count."
+- **Reaffirmed:**
+  - only someone's own reading is strong alone;
+  - the town doesn't become sheep;
+  - the town being right isn't the aim by itself;
+  - the player's cases get their full force back;
+  - doubt about a reading comes down to a broken gift or a lie.
+- **Being tested:** people being warier of what others tell them, by how much they trust the teller. **[tentative]**
+- **An idea he's considering, not decided:** "cliquing". People find an ally and stick with them until there's a strong reason to doubt them. He isn't sure he wants a new layer for it.
+  **[tentative]**
 
 ### Decided and tentative directions (NPC minds)
 
