@@ -178,10 +178,11 @@ Evil always knows from the start who is Ill-Omened, or that nobody is. The bluff
   evil, it's whoever could best use a claim of that Burden.
 - **Evil isn't put off claiming a Burden by its own rumour.** Someone a rumour has named for that Burden is no longer half as likely to claim it.
 
-*Michael answered all three of the draft's questions on Dec 28.*
+**Decided and built** (Michael, Dec 28; Beadle):
+- **The Storyteller chooses a poisoned reading too.** Leaning evil, it says two good people may be Delusional. That casts doubt on their gifts, and hides whoever really is. With no Delusional
+  on the script, it puts the Burden in play on two people who don't have it. Otherwise the reading is random, as before.
+- **If the Ill-Omened is in play, evil's bluffer says so,** and names the real holder beside a teammate. The exception is a holder evil is framing as the Demon, whom no made-up reading may clear
+  (Dec 12). Then it makes up another Burden, and never the Ill-Omened, since the real one would speak up when nominated.
+- **A teammate a bluffer has given a Burden is twice as likely to claim it,** once the town has heard the rumour. They still claim one only when they have something to explain, so it stays rare.
 
-| | Should | Does today | Who |
-|---|---|---|---|
-| 1 | The Storyteller chooses a poisoned reading too. Leaning evil, it hides a Delusional holder by naming two others, or says two good people may be Delusional. | Two people without a Burden, and any Burden from the script, all at random. | Beadle or Quill |
-| 2 | If the Ill-Omened is in play, evil's bluffer says so, and names the real holder beside a teammate. | It picks any Burden at random, and never uses what evil knows. | Beadle |
-| 3 | A teammate a bluffer has given a Burden is likelier than usual to claim it. | Only no less likely than usual (#1570). In 50 of Beadle's games, evil never once claimed the Burden a rumour had put on them. | Beadle |
+Nothing is left open here.

@@ -43,6 +43,10 @@ func generate_reading(w, n, _ctx: Dictionary, _mind) -> Dictionary:
 			order = order.filter(func(m): return m.id != df)
 		pair = order.slice(0, 2).map(func(m): return m.id)
 		sk = w.pick(w.case_script.secrets)
+		if broken and st != null and st.is_active():
+			var told: Dictionary = st.choose_mistaken(w, "rumormonger_broken", _useful_lies(w, order, holders), [{"pair": pair, "secret": sk}], {"for": n.id})
+			pair = told.pair
+			sk = told.secret
 		ok = false
 	else:
 		var h = w.pick(holders)
@@ -60,6 +64,18 @@ func generate_reading(w, n, _ctx: Dictionary, _mind) -> Dictionary:
 		"true": ok,
 		"text": "I heard that one of %s is %s" % [w._names(pair), w._secret_phrase(sk)],
 	}
+
+
+## What a poisoned rumour could say that serves evil (Michael, Dec 28; docs/roles/rumormonger.md, Part 3): two good people who may be Delusional, which
+## casts doubt on their gifts and, where somebody really is, hides them; or, with no Delusional on the script, the burden in play put on two others.
+## `plain` holds nobody with a burden, so none of these is ever true. The rest of the time it's drawn at random, as before.
+static func _useful_lies(w, plain: Array, holders: Array) -> Array:
+	var goods: Array = plain.filter(func(m): return not m.is_evil())
+	if "delusional" in w.case_script.secrets:
+		return [{"pair": [goods[0].id, goods[1].id], "secret": "delusional"}] if goods.size() >= 2 else []
+	if holders.is_empty() or plain.size() < 2:
+		return []
+	return [{"pair": [plain[0].id, plain[1].id], "secret": holders[0].secret_mod}]
 
 
 ## How much `m` helps evil as the other name beside a burden's real holder (Michael, Dec 26; docs/design/storyteller.md). Someone evil who could claim that burden
@@ -83,6 +99,15 @@ func generate_bluff_reading(w, n, _plan: Dictionary, s: String, mate, _asked: Ar
 	if w.day != 0:
 		return {}
 	var C = content()
+	# The Ill-Omened is in play, and evil knows who it is: it says so, and puts a teammate beside them (Michael, Dec 28). It's true, so nothing that
+	# comes out later catches it. Not where they're evil's Demon frame, which no made-up reading may clear (Michael, Dec 12).
+	var omen: String = _omen_to_name(w, n)
+	if omen != "":
+		var beside: Array = w.shuffled([omen, mate.id])
+		return {
+			"entry": {"data": {"pair": beside, "secret": "ill_omened"}, "text": "I heard that one of %s is %s" % [w._names(beside), w._secret_phrase("ill_omened")]},
+			"why": "named %s, the real Ill-Omened, beside %s, a fellow evil, whom the town should now fear to hang" % [omen, mate.id],
+		}
 	# Michael, Nov 18: now and then it implies two good townsfolk may be Delusional, which
 	# casts doubt on whatever gifts they later claim; otherwise covering a teammate is still
 	# the better lie, since a wrong Rumormonger reading is very hard to catch out.
@@ -95,7 +120,9 @@ func generate_bluff_reading(w, n, _plan: Dictionary, s: String, mate, _asked: Ar
 		}
 	var other = w.pick(w.living_good().filter(func(x): return x.id != s))
 	var pair: Array = w.shuffled([mate.id, other.id])
-	var sk: String = w.pick(w.case_script.secrets)
+	# Where it can't name the real Ill-Omened, it doesn't put that Burden on anyone else: they'd say so if they were nominated.
+	var burdens: Array = w.case_script.secrets.filter(func(b): return b != "ill_omened" or str(w.evil_plan.get("omen_holder", "")) == "")
+	var sk: String = w.pick(burdens if not burdens.is_empty() else w.case_script.secrets)
 	# Each burden covers a fellow evil differently (burdens prototype): every lie has its reason.
 	var cover: Dictionary = {
 		"marked": "a reason any evil reading of them could be put down to the mark",
@@ -110,13 +137,22 @@ func generate_bluff_reading(w, n, _plan: Dictionary, s: String, mate, _asked: Ar
 	return {"entry": entry, "why": why}
 
 
+## The real Ill-Omened, where evil's rumour can name them, else "".
+static func _omen_to_name(w, n) -> String:
+	var h: String = str(w.evil_plan.get("omen_holder", ""))
+	return "" if h == n.id or not w.by_id.has(h) or load("res://sim/evil_frames.gd").frame(w, "demon") == h else h
+
+
 ## The same secret on a pair with a bystander in one place (FabricationCheck: a better lie).
 func bluff_alternatives(w, n, _plan: Dictionary, _s: String, _mate, entry: Dictionary) -> Array:
 	var d: Dictionary = entry.get("data", {})
 	var pair: Array = d.get("pair", [])
 	var sk: String = str(d.get("secret", ""))
 	var out: Array = []
+	var omen: String = _omen_to_name(w, n) if sk == "ill_omened" else ""
 	for i in range(pair.size()):
+		if pair[i] == omen:
+			continue   # a true rumour of the Ill-Omened stays true: only the other name changes
 		for b in bluff_bystanders(w, n):
 			if b in pair:
 				continue
