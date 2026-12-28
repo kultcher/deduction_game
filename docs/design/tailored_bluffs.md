@@ -36,7 +36,7 @@ The goal is to help evil, by not giving it bluffs that a good role in play easil
 - **Dropped:** "always at least one that can be caught". Section 5 shows the deal often couldn't keep it.
 
 **How it's built**
-- **Walking:** Night Watch, Lamplighter, Medium, Warden, Confessor and Wakeman. Not the Sexton, who walks once.
+- **Walking:** Night Watch, Lamplighter, Medium, Warden and Confessor. Not the Sexton, who walks once.
 - **Ongoing information:** every gift that keeps learning. Not the Executor or Gravedigger, which wait on a death or a hanging.
 - **First night:** Archivist, Clerk, Surveyor, Rumormonger and Registrar.
 - A role that fits two, like the Lamplighter or Registrar, fills only one.
@@ -79,7 +79,7 @@ sets. If they counted, nearly every bluff would pass as one that can be caught.
 
 | Bluff | Caught by | How surely |
 |---|---|---|
-| Night Watch, Wakeman | A real watcher or walker on the block; a Monitor living there | Strong |
+| Night Watch | A real watcher or walker on the block; a Monitor living there | Strong |
 | | A neighbour of someone it names, or of the bluffer | Moderate: "they never left home" clears the framed soul more than it hurts the bluffer |
 | Gravedigger, Coroner | The other one reading the same death | Strong with both in play, otherwise weak |
 | Warden | A death at the door it says it guarded; being seen elsewhere, or staying in | Moderate: a death can also mean a broken gift |
@@ -87,7 +87,7 @@ sets. If they counted, nearly every bluff would pass as one that can be caught.
 | Monitor | An alibi for the person it names; a real walker it missed | Moderate |
 | Dowser, Diviner | People it read being proven good or evil. Everyone sees the crowd | Moderate |
 | Seer, Augur, Archivist, Clerk, Chronicler, Magistrate, Registrar, Surveyor | People it named being proven good or evil; a true reading that clashes | Moderate, and slow, though a night kill can catch one early |
-| Lamplighter | A Night Watch, Wakeman or Monitor showing more people out than it counted | Weak to moderate; too high a count is nearly impossible to disprove |
+| Lamplighter | A Night Watch, a Monitor and other sightings between them showing more people out than it counted | Weak: a Night Watch names one person at most; too high a count is nearly impossible to disprove |
 | Medium | The dead person having told someone otherwise; the hearth's block being watched | Weak for now, because a lying Medium's account still counts as evidence (on the backlog) |
 | Rumormonger | The real Burden holder owning up | Weak |
 | Psychologist | The statement it calls false being borne out | Weak |
@@ -100,7 +100,7 @@ and either could be poisoned or Delusional. So even a strong catcher takes some 
 
 - **Who needs it:** the ordinary Demon, Breathstealer and Vindictus, and the Poisoner, Changeling and Maniac. The Hexer, the
   Revenant and a Scion who hasn't risen don't walk.
-- **Good cover every night:** the Night Watch, Wakeman, Lamplighter, Warden, Confessor and Medium. The Lamplighter
+- **Good cover every night:** the Night Watch, Lamplighter, Warden, Confessor and Medium. The Lamplighter
   explains being seen anywhere. The Confessor and Warden have to fit one place, and the Medium works only at a
   victim's hearth, after the first kill.
 - **One night only:** the Sexton. Every other bluff gives no cover.

@@ -11,9 +11,13 @@ Rules marked *(small call)* were made by the leads or Seneschal, and weren't put
 
 Each is a variant of a role we have. The originals stay.
 
-**The Wakeman replaces the Night Watch, and takes its name** (Michael, Dec 28). **Decided, not yet built;** Quill leads, with Beadle, Lantern and Herald.
+**The Wakeman has replaced the Night Watch, and taken its name** (Michael, Dec 28: "Make the switch"). Built by Quill, with Beadle, Lantern and Herald.
+It's a ready role now, on The Usual Sinners, Lesser Evils, Dynamic and custom scripts. A saved script that lists the Wakeman gets the Night Watch.
 - **The old Night Watch, with its whole list, is retired.** It's too strong: "I don't think the current Night Watch can stand as it is." Balance work from here is on the Wakeman's version.
 - **The risk Michael weighs more** is that it makes a weaker bluff for evil.
+- **What went with the list:** nobody is cleared by being left off it; the Storyteller no longer shows a broken watch a Changeling that isn't
+  there; and a Night Watch on duty no longer tells of meeting its own face.
+- **What it kept:** the player can still ask it to watch a block.
 - Whether the Diviner replaces the Dowser is still open.
 
 ---
@@ -43,7 +47,7 @@ learns only **whether at least one Minion is among them**, with no count.
 
 ---
 
-## 2. Wakeman (a Night Watch rework)
+## 2. Wakeman (a Night Watch rework, now the Night Watch)
 
 **How it works (Michael, Dec 24).** Each night it walks to a block. It learns **one person who was out there, or one person who
 wasn't**.
@@ -100,7 +104,7 @@ chance of seeing the Demon that night. Michael sees that as fair.
 
 ## The checklist
 
-**What the Storyteller chooses (Quill):** the [Diviner](storyteller.md#diviner) and [Wakeman](storyteller.md#wakeman) entries
+**What the Storyteller chooses (Quill):** the [Diviner](storyteller.md#diviner) and [Night Watch](storyteller.md#night-watch) (once the Wakeman) entries
 in storyteller.md. Vindictus has no Storyteller choice of its own beyond whether a hanged Marked person registers as a Minion.
 
 The leads fill in section 1 of the [new role checklist](new_role_checklist.md) here as they build: **Beadle** for when each would
@@ -119,9 +123,9 @@ afterwards. It has to be done before any of the three leaves the experimental sc
 - **Against a real one:** evil knows its own team, so it can tell when a reading is wrong. It can spot a Delusional Diviner, or keep one
   poisoned instead of killing them.
 
-**Wakeman (Beadle).**
+**Wakeman, now the Night Watch (Beadle).**
 - **When it would claim:** as other gifts that report every night, with nothing of its own.
-- **Worth to the Demon:** a claimed Seer's, a little less than a Night Watch's, for as long as it lives.
+- **Worth to the Demon:** a claimed Seer's, for as long as it lives (Michael, Dec 28: "Match the Seer").
 - **How evil bluffs it:** its report names one person, as a real one does, and is its whole story of that night.
   - About half the nights with a kill, it says it was at the murder. There it saw evil's Demon frame, or didn't see its own Demon. The
     second is likelier the more the town suspects the Demon. The Demon never says it of itself.
@@ -137,6 +141,22 @@ afterwards. It has to be done before any of the three leaves the experimental sc
   against anyone, and a false Night Watch says it saw nobody.
 - **On one a Marked person's hanging made,** evil isn't told. Its made-up sightings of that night can then catch it out.
 - **It never sacrifices a Minion on purpose** to bring the dark.
+
+### The Night Watch: the rest of the checklist (Dec 28)
+
+- **5. What the judge learns from it (Lantern).**
+  - "I saw X out" counts as any night sighting does. A Changeling wearing X's face can explain it, and so can a walking gift or a Burden.
+  - "I didn't see X out" speaks for X on that block that night only. It's strongest on X's own street or at the murder.
+  - It says nothing of anyone else, and people don't wonder why the Storyteller chose X.
+  - A broken one is wrong three times in four, so it's doubted by that share of the chance that it was broken. An evil one can say either of anyone.
+  - Whoever tells one was out on that block themselves.
+- **13. What the player can do with it (Quill).**
+  - Ask it to watch a block tonight, as before. It may agree, or say it would sooner watch where its own suspect lives. An evil one that agrees tells of the block you asked for.
+  - Ask what it saw on a given night. While it holds its reading back, it says where it was and that it's keeping the name.
+  - Put its reading to the person it names. "I saw you out" asks where they were that night; "I didn't see you" is a reading about them like any other.
+  - Use either kind in a case. The board's near-the-murder mark goes on a sighting only.
+- **14. Every lie has a reason (Quill).** An evil soul's made-up report is logged when it's made, with why it named that person. So is a false account of where it was, and so is
+  telling the sighting again. A broken gift's wrong answer is logged as the Storyteller's, with what broke it.
 
 ## Vicar's review of the checklist (Dec 24)
 
