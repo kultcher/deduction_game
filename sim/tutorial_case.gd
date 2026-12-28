@@ -96,7 +96,7 @@ static func scripted() -> Dictionary:
 		},
 		# Day 3: the town holds its nominations until the player has made one, or a player who only
 		# waited saw Greta nominate Desmond and the case won without them (Michael, Dec 28).
-		"player_first": [3],
+		"player_first": ["3"],
 		# Day 1 ends in a tie whatever the player votes; day 2 hangs Howell even if the player votes
 		# no, with Desmond voting yes first (evil turning on its own). Any other nomination fails.
 		"votes": {

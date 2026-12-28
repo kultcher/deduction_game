@@ -253,6 +253,16 @@ func _replay_deals_the_same() -> void:
 			var b = r.w.npcs[i]
 			same = same and a.id == b.id and a.role == b.role and a.home_block == b.home_block
 	_check(same, "a replay from the log deals the same scripted case")
+	# The replay's script has been through the log's JSON, where a bare 3 comes back as 3.0 (Beadle on #1595).
+	var held: bool = r != null
+	if held:
+		r.w.day = 3
+		r.w.phase = C.EVENING
+		r.w.begin_meeting()
+		# {} is the script holding them; null would leave the town to nominate as usual.
+		var due = load("res://sim/scripted_case.gd").next_nomination(r.w)
+		held = due != null and due.is_empty()
+	_check(held, "and still holds the town's day 3 nominations for the player")
 
 
 func _tavern_and_day_3_meeting() -> void:
