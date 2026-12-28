@@ -1004,7 +1004,7 @@ func _draw_element(id: String, origin: Vector2, el: Dictionary) -> void:
 		"label":
 			if el.get("icon") != null:
 				draw_texture_rect(el.icon, Rect2(origin + (el.at - Vector2(26, 15)) * zoom, Vector2(20, 20) * zoom), false)
-			draw_string(font, origin + el.at * zoom, el.text, HORIZONTAL_ALIGNMENT_LEFT, (WIDTH - el.at.x - 10) * zoom, _fs(int(el.get("fs", 14))), Color("5a4c38"))
+			draw_string(font, origin + el.at * zoom, el.text, HORIZONTAL_ALIGNMENT_LEFT, (WIDTH - el.at.x - 10) * zoom, _fs(int(el.get("fs", 14))), el.get("color", CardLayout.LABEL_INK))
 			if el.get("tip", "") != "":
 				tips.append({"rect": Rect2(origin + (el.at - Vector2(0, 14)) * zoom, Vector2(WIDTH - el.at.x - 10, 18) * zoom), "text": el.tip})
 		"chip":
