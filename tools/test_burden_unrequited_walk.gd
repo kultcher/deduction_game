@@ -112,6 +112,13 @@ func _init() -> void:
 	check(late_flag == [true], "an Unrequited claim told after the claimant was seen out is reactive (%s)" % [late_flag])
 	check(early_flag == [false] and told_before < named_there, "an earlier telling keeps full credit (%.3f against %.3f)" % [told_before, named_there])
 	check(marked_flag == [false], "a sighting doesn't make a Marked claim reactive (%s)" % [marked_flag])
+	# A reading about the claimant makes a later claim reactive (kept from #1609, which was undone: its checks that other readings don't went
+	# with it).
+	var read: Callable = func(role: String, data: Dictionary) -> Dictionary:
+		return {"id": "r1", "fact_id": "r1", "kind": "report", "role": role, "source": "g", "subject": "", "subjects": [], "night": 0, "data": data,
+			"observed_at": {"day": 0, "phase": "night"}, "reported_at": {"day": 1, "phase": "evening"}, "text": "r1"}
+	check(fl.call([read.call("seer", {"pair": ["a", "b"], "yes": true}), marked]) == [true], "a Seer's yes on the claimant makes the claim reactive")
+	check(fl.call([read.call("veteran", {"attacked": 0, "block": "hill"}), marked]) == [true], "a Veteran's attacker from the claimant's block, naming nobody, does")
 	# 3c. An announced spell break (Burdens.spell_breaks, at the day-2 meeting) stops the
 	# visits from night 2 on (Codex, #547). The same telling without the break leaves nights 2
 	# and 3 as missed visits; with it, the holder walks as anyone does from night 2: walks to

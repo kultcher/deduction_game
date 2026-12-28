@@ -11,6 +11,11 @@ Rules marked *(small call)* were made by the leads or Seneschal, and weren't put
 
 Each is a variant of a role we have. The originals stay.
 
+**The Wakeman replaces the Night Watch, and takes its name** (Michael, Dec 28). **Decided, not yet built;** Quill leads, with Beadle, Lantern and Herald.
+- **The old Night Watch, with its whole list, is retired.** It's too strong: "I don't think the current Night Watch can stand as it is." Balance work from here is on the Wakeman's version.
+- **The risk Michael weighs more** is that it makes a weaker bluff for evil.
+- Whether the Diviner replaces the Dowser is still open.
+
 ---
 
 ## 1. Diviner (a Dowser rework)

@@ -136,6 +136,7 @@ test_group_defence
 test_haunt_learning
 test_headline_clouds
 test_hex_shared
+test_hexer_list
 test_hint_caption
 test_hint_cards
 test_hint_families
@@ -304,6 +305,7 @@ test_roles_people
 test_roles_registry
 test_roles_secrets
 test_roles_shelter
+test_rumour_pair
 test_score
 test_script_card
 test_script_editor_bluffs

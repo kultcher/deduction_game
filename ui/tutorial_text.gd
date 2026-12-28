@@ -77,6 +77,8 @@ const COACH := {
 	"d3_greta2": "This all but confirms our suspicion: Howell was evil, but not the Demon. It also means we can likely trust Greta as she appears to be telling the truth.",
 	"d3": "The rest is yours. Your own lookouts are always true; what others say they saw can be made up. Find the Demon and see it hanged. Crime scenes can be searched too: the Diabologue explains how.",
 	"d3_reset": "That was the wrong person. The day begins again: think it over and try once more.",
+	# Only when evil wins with nobody hanged since the checkpoint (Michael, Dec 28).
+	"d3_unhanged_reset": "The Demon was never hanged, and the town is lost. The day begins again: think it over and try once more.",
 	"end": "Congratulations! The Demon is dead and the town is saved. Try playing the \"Lesser Evils\" script next. It expands on this tutorial's role list, and adds some new complications to the mix. Good luck!",
 }
 

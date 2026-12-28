@@ -139,13 +139,13 @@ func _ready() -> void:
 	add_profile_btn.tooltip_text = "Adds a townsfolk profile card with selectable Home & Work, Haunts, Personality, and Bonds facets."
 	solver_menu = MenuButton.new()
 	solver_menu.name = "SolverTools"
-	solver_menu.text = "Solver Tools ▾"
+	solver_menu.text = "Evidence Tools ▾"
 	solver_menu.flat = false
 	solver_menu.tooltip_text = TermDefs.TIPS.solver_tools
 	var sp: PopupMenu = solver_menu.get_popup()
 	for item in [["Circumstantial Evidence", SolverItem.CIRCUMSTANTIAL, TermDefs.TIPS.add_circumstantial],
 			["Trace Solver", SolverItem.TRACE, TermDefs.TIPS.open_trace_solver],
-			["Whereabouts Solver", SolverItem.WHEREABOUTS, "Compare who was where on a chosen day, then add what you find to your case as one Whereabouts card."]]:
+			["Whereabouts", SolverItem.WHEREABOUTS, "Compare who was where on a chosen day, then add what you find to your case as one Whereabouts card."]]:
 		sp.add_item(item[0], item[1])
 		sp.set_item_tooltip(sp.get_item_index(item[1]), item[2])
 	sp.id_pressed.connect(_solver_action)
@@ -630,7 +630,7 @@ func _background_menu(_at: Vector2) -> void:
 const BG_FROM = 0
 const BG_ABOUT = 1
 const BG_VOTES = 2
-## DRAFT (Michael's): the voting-record entry; the names follow it.
+## The voting-record entry; the names follow it (approved by Michael, Dec 7).
 const BG_VOTES_LABEL = "Add voting and nomination record of"
 var _bg_at := Vector2i.ZERO
 

@@ -92,8 +92,9 @@ static func met_own_face(n, night: int) -> bool:
 ## How sure `n` is that `teller_id`'s claim about it was a lie: 1 - the honest-mistake share,
 ## or -1 when the claim isn't provably false to it. `claim`: {"kind": "sighting", "night"} (a
 ## sighting of it out) or {"kind": "nightwatch", "night", "seen"} (a Night Watch list;
-## a Wakeman's one person with "role": "wakeman").
-static func guilt(w, n, teller_id: String, claim: Dictionary) -> float:
+## a Wakeman's one person with "role": "wakeman"). `says_home`: judge it as if `n` had been home that night, as an evil soul told the town it was
+## (MindDefence._good_self_catches_lie).
+static func guilt(w, n, teller_id: String, claim: Dictionary, says_home: bool = false) -> float:
 	var night: int = int(claim.get("night", -1))
 	var card: Dictionary
 	var nightwatch: bool = str(claim.get("kind", "")) == "nightwatch"
@@ -108,7 +109,10 @@ static func guilt(w, n, teller_id: String, claim: Dictionary) -> float:
 			"data": {"who": n.id, "out": n.id in claim.get("seen", []), "block": str(claim.get("block", ""))} if role == "wakeman" else {"seen": claim.get("seen", []).duplicate()}}
 	else:
 		card = {"kind": "sighting", "source": teller_id, "subjects": [n.id], "night": night}
-	var share: float = SourceDoubt.innocent_share_of_claim(view_for(w, n), card, n.id)
+	var view: Dictionary = view_for(w, n)
+	if says_home:
+		view["own_home"]["nights"][str(night)] = Tuning.Workshop.OWN_ERR
+	var share: float = SourceDoubt.innocent_share_of_claim(view, card, n.id)
 	# With a Changeling on the script, the face it may have worn is in the listener's own judge
 	# (Lantern, Dec 6: one rules-only estimate, no tuned share): its honest share for the teller.
 	# A Night Watch naming me saw a face as a glimpse does (Codex on #780), so it's judged as one;

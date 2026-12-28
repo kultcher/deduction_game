@@ -386,7 +386,7 @@ static func _frame_scores(w, kind: String, cur: String) -> Dictionary:
 			parts["readings"] = lean
 		var clears = 0.0
 		for e in w.public_log:
-			if e["kind"] == "clear" and g.id in e["subjects"] and not (kind == "minion" and e.get("data", {}).get("demon_only", false)):  # they may still be a Minion
+			if e["kind"] == "clear" and g.id in e["subjects"] and not e.get("data", {}).get(("demon" if kind == "minion" else "minion") + "_only", false):  # cleared of the other only
 				clears += Tuning.Evil.SCAPEGOAT_CLEAR_PENALTY * pow(HEAT_FADE, w.day - e["day"])
 		if clears > 0.0:
 			parts["dead_end"] = -clears
@@ -2277,7 +2277,7 @@ static func gift_live_tonight(w, n, m = null) -> bool:
 ##     worth more than the story;
 ##   - the bluffer is alive and no good soul has claimed its gift;
 ##   - nobody evil badly needs dead: no living soul's shared reading points at evil, and none is at the
-##     top of the Demon's own scale of threats (several reasons at once; one glimpse or hint isn't).
+##     top of the Demon's own scale of threats (several reasons at once; one glimpse or hint isn't), nor known for the Augur that read it Hot.
 static func fake_quiet_target(w, kill_t: String, poison_t: String = "") -> String:
 	var plan: Dictionary = w.evil_plan
 	var d = w.demon()
@@ -2287,6 +2287,8 @@ static func fake_quiet_target(w, kill_t: String, poison_t: String = "") -> Strin
 		return ""
 	if w.living_good().any(func(n): return kill_threat(d, n.id) >= Tuning.Evil.INTEL_THREAT_CAP or _public_threat(w, n).has("implicates_us")):
 		return ""
+	if augur_target(w) != "":
+		return ""   # whoever can only be the Augur that read it Hot is the night's first target (docs/roles/augur.md; maintenance report, Dec 28, A11)
 	var pick: Dictionary = {}
 	for m in w.evil_team():
 		var role: String = str(plan["bluffs"].get(m.id, ""))
@@ -2891,7 +2893,7 @@ static func _rework_untold(w, n, e: Dictionary, old_e: Dictionary, r: Dictionary
 	_note_fake_truth(w, "fake_info_reworked", n.id, e, "")
 
 ## Whether someone could catch a change to n's made-up reading `i`: a person has heard it, it was
-## the reason n hinted at for an accusation, or n has said where it walked that night.
+## the reason n hinted at for an accusation or held back when asked about someone, or n has said where it walked that night.
 static func _lie_committed(n, i: int) -> bool:
 	var e: Dictionary = n.info_log[i]
 	if i < n.told_readings or n.dialogue_memory.get("told_player_readings", {}).has(str(i)):
@@ -2899,9 +2901,9 @@ static func _lie_committed(n, i: int) -> bool:
 	var key: String = "|" + Gifts.telling_key(e)
 	if n.told_to.keys().any(func(k): return str(k).ends_with(key)):
 		return true
-	if not n.hints.is_empty():
+	if not n.hints.is_empty() or n.dialogue_memory.has("held_readings"):
 		var eid: String = load("res://sim/mind.gd").info_eid(n.id, e)
-		if n.hints.values().any(func(h): return str(h.get("src", "")) == eid):
+		if n.dialogue_memory.get("held_readings", {}).has(eid) or n.hints.values().any(func(h): return str(h.get("src", "")) == eid):
 			return true
 	var account: Dictionary = n.dialogue_memory.get("night_accounts", {}).get(str(int(e.get("day", -1))), {})
 	return not e.has("phase") and str(account.get("kind", "")) == "alibi" and not account.get("home", false)

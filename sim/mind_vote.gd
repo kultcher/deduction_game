@@ -222,9 +222,9 @@ static func score_ballot(ctx: Dictionary, player_yes: bool, alternate: Dictionar
 static func revenant_fear_cost(w, v, nominee: String) -> float:
 	if not revenant_curse_feared(w, v, nominee):
 		return 0.0
-	if w.living().size() <= 4:
+	if w.living().size() <= Tuning.Meeting.REVENANT_FEAR_MAX_ALIVE_LIFTED:
 		return 0.0
-	if float(load("res://workshop/demon_candidates.gd").demon_chances_of_npc(v).get(nominee, 0.0)) >= 0.5:
+	if float(load("res://workshop/demon_candidates.gd").demon_chances_of_npc(v).get(nominee, 0.0)) >= Tuning.Meeting.REVENANT_FEAR_DEMON_CHANCE_LIFTED:
 		return 0.0
 	return Tuning.Meeting.REVENANT_CURSE_FEAR
 
@@ -796,6 +796,7 @@ static func vote_resistance_lines(w, res: Dictionary) -> Array:
 					var swing_use: int = _vote_line_use(w, sv, swing_key, swing_key + ":" + why) if why != "" else -1
 					if swing_use >= 0:
 						yes_swing_spoke = true
+						why = _meeting()._spoken(w, sv, t, why, "town", why)
 						var slots: Dictionary = {"nominee": t.name, "reason": why}
 						# Only just over the line: the reason, and that it was close (Michael, Dec 18).
 						if swing_key == "vote_yes_swing_close":

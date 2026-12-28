@@ -389,6 +389,7 @@ static func gossip(w) -> Dictionary:
 		speaker.told_to["player|gossip_susp:%s:%d" % [t.id, w.day]] = true
 		w.dlog.think(speaker.id, "gossip", "Shares their suspicion of %s." % t.id)
 		var why: String = Evil.cite(w, speaker, _mind().citable_reason(w, speaker, t.id, "town"))
+		why = load("res://sim/mind_meeting.gd")._spoken(w, speaker, t, why) if why != "" else ""
 		var tail = (", because " + why) if why != "" else ". Something's off about them, apparently"
 		return {"lines": ["You overhear %s muttering that %s can't be trusted%s." % [speaker.name, t.name, tail]],
 			"facts": [{"kind": "opinion", "subject": [t.id], "source": speaker.id, "text": "Gossip: %s distrusts %s." % [speaker.name, t.name]}]}

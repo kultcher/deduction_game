@@ -243,6 +243,7 @@ func reset_to_checkpoint() -> bool:
 	if checkpoint.is_empty() or not restart.is_valid():
 		return false
 	var replay: Array = history.slice(0, int(checkpoint["commands"]))
+	var unhanged: bool = _lost_unhanged()   # asked of the case being left
 	# The case being left may be partway through streaming a meeting, and a new case can't be
 	# dealt over one. Its meeting is played out first (the case is thrown away anyway): Quill on
 	# the Storyteller deal, Dec 6, where the checkpoint fell as a meeting opened.
@@ -284,8 +285,11 @@ func reset_to_checkpoint() -> bool:
 	resets += 1
 	var cp_step: int = int(checkpoint["step"])
 	var cp_id: String = str(steps[cp_step].get("id", "")) if cp_step >= 0 and cp_step < steps.size() else ""
-	# The checkpoint's "<id>_reset" line, if tutorial_text.gd has one, says why it's begun again.
+	# The checkpoint's "<id>_reset" line, if tutorial_text.gd has one, says why it's begun again;
+	# "<id>_unhanged_reset" when evil won with nobody hanged, as no one was the wrong person (Michael, Dec 28).
 	var again: String = str(Text.COACH.get(cp_id + "_reset", ""))
+	if unhanged:
+		again = str(Text.COACH.get(cp_id + "_unhanged_reset", again))
 	_go_to(cp_step, again)   # the case was dealt again: no step is being left
 	# The checkpoint step may already be done, as it was the first time (Codex P2 on #671).
 	check()
@@ -298,6 +302,13 @@ func reset_to_checkpoint() -> bool:
 	if m.has_method("_refresh_all"):
 		m._refresh_all()
 	return true
+
+## Whether evil has won with nobody hanged since the checkpoint.
+func _lost_unhanged() -> bool:
+	if m == null or m.g == null:
+		return false
+	var w = m.g.w
+	return w.game_over and str(w.winner) == "evil" and not w.npcs.any(func(n): return n.death_cause == "executed" and int(n.death_day) >= int(checkpoint["day"]))
 
 func _failed() -> bool:
 	if checkpoint.is_empty() or m == null or m.g == null:

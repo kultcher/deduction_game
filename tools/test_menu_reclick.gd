@@ -167,7 +167,7 @@ func _run() -> void:
 		spot[0] -= 15.0
 		return add.get_global_rect().position + Vector2(spot[0], add.size.y / 2.0), func(): return ColumnMenus.is_open(ed.field_menu), 0.3)
 	var solver: MenuButton = ed.solver_menu
-	await _menu("Solver Tools", func(): return solver.get_global_rect().get_center(), func(): return ColumnMenus.is_open(solver.get_popup()), 0.3)
+	await _menu("Evidence Tools", func(): return solver.get_global_rect().get_center(), func(): return ColumnMenus.is_open(solver.get_popup()), 0.3)
 	# A premise's own field, drawn on the canvas.
 	preload("res://ui/live_workshop_fields.gd").add_premise(ed)
 	ed.canvas.queue_redraw()

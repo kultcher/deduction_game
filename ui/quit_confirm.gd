@@ -6,7 +6,7 @@ const UITheme = preload("res://ui/theme.gd")
 
 static func message(in_case: bool, kind: String = "quit") -> String:
 	if kind == "main_menu":
-		return "Return to the main menu? This case isn't saved."   # DRAFT (Michael, Dec 6)
+		return "Return to the main menu? This case isn't saved."   # approved by Michael, Dec 7
 	if kind == "tutorial":
 		return "Start the tutorial? This case isn't saved."   # Michael, Dec 21
 	return "Leave Vesper's Cross? This case isn't saved." if in_case else "Quit No Saints at Sundown?"
