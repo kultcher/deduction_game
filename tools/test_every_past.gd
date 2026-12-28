@@ -42,9 +42,7 @@ const SPARE := ["martyr", "warden", "monitor", "medium", "augur"]   # what the o
 const MARK := 0.65   # the judge's rate for a Marked soul checked by name (Michael, Dec 6)
 ## [who, day]. 0, 1 and 2 are evil, 9 is good; never more than one a day.
 const HANGINGS := [[], [[1, 1]], [[1, 2]], [[1, 3]], [[1, 1], [2, 3]], [[1, 2], [2, 3]], [[1, 1], [2, 2]], [[9, 1], [1, 2]], [[1, 1], [9, 2]], [[9, 2]]]
-## A "yes" about the Scion given after it rose is true, and the judge doesn't have that yet: its own PR follows #1571 (Michael, Dec 27).
-const LATE_YES_KNOWN := true
-## Also known, and older (Lantern, Dec 28): a Registrar's "no" isn't held against a Town Hall record of the same gifts, so the two are never asked about together.
+## Known, and older (Lantern, Dec 28): a Registrar's "no" isn't held against a Town Hall record of the same gifts, so the two are never asked about together.
 const HALL_NO_KNOWN := true
 
 var cases: int = CASES
@@ -353,8 +351,6 @@ func _run() -> void:
 		Caches.clear_all()
 		var fits: PackedFloat64Array = Roles.fits_weights(v, towns, held, {}, {}, true)
 		for t in towns.size():
-			if LATE_YES_KNOWN and cards.any(func(c): return c.who == REG and c.raw.yes and c.raw.target == towns[t].demon and hangings.any(func(h): return h[0] in evil and h[1] <= c.night)):
-				continue
 			if HALL_NO_KNOWN and cards.any(func(c): return c.who == REG and c.raw.has("roles") and hall.any(func(x): return x in c.raw.roles)):
 				continue
 			var want: Array = _expected(cards, hangings, towns[t], kind)
