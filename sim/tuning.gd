@@ -1972,6 +1972,13 @@ class Workshop:
 	## REASON_MIN_SUSPECT_REQUESTED, since an incident's applied push is measured on what the NPC acts on.
 	const REASON_CIRCUMSTANTIAL_MIN_APPLIED = 0.007
 	const REASON_ELIMINATION_MIN_REQ = 0.15
+	## Someone's spoken reason (workshop/suspicion_cause.gd): how much of the suspicion must go without a card for it to be named, how many
+	## cards are tried, for the card itself and for what it doesn't fit, and the most of one night's accounts there may be to try one of them: each try
+	## takes a fifth of a second or so, and seconds with more. Proposed.
+	const SPOKEN_CAUSE_MIN_SHARE = 0.25
+	const SPOKEN_CAUSE_TESTS = 2
+	const SPOKEN_BESIDE_TESTS = 2
+	const SPOKEN_TEST_MAX_CARDS = 12
 
 	## Shared-model source and interval doubt (`workshop/source_doubt.gd`)
 	const DOUBT_FALSE_NW_GENERAL = 0.5
