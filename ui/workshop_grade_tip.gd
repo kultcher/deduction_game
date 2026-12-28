@@ -9,18 +9,24 @@ const FOR := "▲ Pulls hardest for it"
 const AGAINST := "▼ Pulls hardest against it"
 const TOGETHER := "These two only count together."
 const CLASH := " The clashing cards are outlined in red."
+const BELIEVED := "If the town believes %s lied: %s"   # who, and the grade it would have then (Michael, Dec 27)
 const WIDTH := 430.0
 const TINTS := {FOR: "4f8a3f", AGAINST: "b0402f"}
 const NUMBER := "8a5a1c"
 
 
 ## Its lines, "" for a gap. `says` is the grade in words; `name_of` turns an id into a name; `elsewhere` is the line for a
-## case that points more at someone else, or "".
-static func lines(badge: Dictionary, says: String, name_of: Callable, elsewhere: String) -> Array:
+## case that points more at someone else, or "". `believed`: the grade's word if the town took the case's lie calls as settled
+## (WorkshopCanvas.if_believed), "" when it calls nobody a liar.
+static func lines(badge: Dictionary, says: String, name_of: Callable, elsewhere: String, believed: String = "") -> Array:
 	var out: Array = []
 	if badge.get("headline", "") != "":
 		out.append(badge.headline + CLASH)
 	out.append(says)
+	if believed != "":
+		var liars: Array = badge.if_believed.tellers.map(name_of)
+		var who: String = str(liars.back()) if liars.size() < 2 else "%s and %s" % [", ".join(PackedStringArray(liars.slice(0, -1))), liars.back()]
+		out.append(BELIEVED % [who, believed])
 	if badge.get("category", "") == "empty":
 		out.append(badge.get("reason", ""))
 	for c in badge.get("listener", {}).get("challenges", []):

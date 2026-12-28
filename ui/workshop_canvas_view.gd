@@ -358,7 +358,7 @@ func _draw_premise(id: String, rect: Rect2) -> void:
 				# The one warning shown beside the strength itself (connections model only).
 				chip_text += " · " + {"refresh": "Refresh", "presses": "No new belief", "mostly": "Mostly heard"}.get(badge.get("town_note_kind", ""), "Already heard")
 			tip = GradeTip.plain(GradeTip.lines(badge, top_line if ring != null else GRADE_SAYS.get(shown_grade, juror_text),
-				func(pid): return Solver.person_name(model.view, pid), POINTS_ELSEWHERE_TIP % Solver.person_name(model.view, str(conclusion.get("target", ""))) if points_away else ""))
+				func(pid): return Solver.person_name(model.view, pid), POINTS_ELSEWHERE_TIP % Solver.person_name(model.view, str(conclusion.get("target", ""))) if points_away else "", believed_word(id, badge)))
 		var cw: float = font.get_string_size(chip_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x + 18
 		var chip = Rect2(rect.position + Vector2(rect.size.x - (cw + 10) * zoom, 7 * zoom), Vector2(cw, 24) * zoom)
 		draw_style_box(CanvasSkin.flat(chip_color, ring if ring != null else chip_color.darkened(0.3), 2 if ring != null else 1, 10, 0), chip)
@@ -803,6 +803,18 @@ func top_tier(id: String) -> Dictionary:
 	if type in CONCLUSIVE_TYPES:
 		return {"label": "Conclusive", "line": CONCLUSIVE_LINE % model.title(id)}
 	return {}
+
+## The grade premise `id` would have if the town believed its lie calls, in the chip's words, or "" when it makes none.
+func believed_word(id: String, badge: Dictionary) -> String:
+	var believed: Dictionary = badge.get("if_believed", {})
+	if believed.is_empty():
+		return ""
+	if believed.category == "damning":
+		var top: Dictionary = top_tier(id)
+		if not top.is_empty():
+			return top.label
+		return STRENGTH_TEXT[preload("res://workshop/case_eval.gd").category(float(believed.lr))]   # as the chip does
+	return STRENGTH_TEXT[believed.category]
 
 ## How the test juror weighed a lie call on the card with Workshop id `card_id`, from any
 ## premise's badge ({} when no badge carries it).
