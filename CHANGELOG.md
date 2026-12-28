@@ -81,6 +81,7 @@ It's experimental: custom scripts, and Dynamic ones that allow experimental Town
 - **Owning up to a night out unasked** (Michael, who chose the middle of the strengths offered). Someone who said "I was home", then claims a gift that walks with a report for that
   night, will be suspected less for the lie. Evil's bluff gets it too. By the numbers from playtest 70821, 3 of 6 would still have voted to hang Agnes, against 4 at the weakest
   strength and 2 at the strongest. Beadle and Lantern.
+- **The Storyteller chooses who stands beside the burdened person in a Rumormonger's reading** (Michael). They're evil between a third and two fifths of the time, about as now. Beadle.
 
 ## Dec 26, 2026
 
