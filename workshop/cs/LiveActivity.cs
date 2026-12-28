@@ -184,7 +184,7 @@ internal static class LiveActivityKernel
     // Movement role codes (slot 7):
     public const int MoveRoleEmpty = 0;
     public const int MoveRoleNightwatch = 1;
-    /// A Wakeman's reading is packed as a watch that speaks of one person only (the mask in slot 16;
+    /// A Night Watch's reading is packed as a watch that speaks of one person only (the mask in slot 16;
     /// 0 for a list, which speaks of everyone): of the rest it says nothing (Michael, Dec 24).
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private static bool WatchSilentOn(int off, int personBit, int[] cardInts) =>
@@ -4593,7 +4593,7 @@ internal static class LiveActivityKernel
                     : faceShare;
                 double effShare = cNight >= faceEnds ? baseShare * faceAfterEnd : baseShare;
                 if (tolledNights.Contains(cNight) || effShare <= 0.0
-                    // A Wakeman's "wasn't there" is never told of a stolen face, so it takes no error from one.
+                    // A Night Watch's "didn't see them" is never told of a stolen face, so it takes no error from one.
                     || (ints[off + 16] != 0 && ints[off + 6] == 0))
                 {
                     ints[off + 18] = 0;
