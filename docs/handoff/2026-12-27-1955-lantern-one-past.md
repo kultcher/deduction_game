@@ -11,8 +11,7 @@
 - **Why a rebuild:** the first three versions kept each reading's own rule and patched where they clashed. Codex found four true towns
   they ruled out. Each is now a check in `test_risen_scion`.
 - **Codex's review of the rebuild found one more,** fixed: a Gravedigger who names the first Demon's kind (the Vindictus) says the same as
-  one who names the Demon. Looking for others like it, I found and fixed one: a Registrar told "no" about the Scion after it had risen is
-  right.
+  one who names the Demon.
 - **How likely a rise is before the readings speak:** one chance for each Minion kind on the script, as a Seer's reading already had it.
   Where the readings leave nothing else, it isn't marked down, as an Archivist's already wasn't.
 - **A past that people's parts rule out counts for nothing either way.** Two suites on the PR's own CI caught the rebuild marking a town
@@ -21,6 +20,11 @@
 - **`test_coroner_judge` had landed on a different town** (#1559 changed the deals), and its comparison didn't hold there. The Seer had
   been seen out on night 1. Passing on a dead Coroner's list makes them a Medium, who walks at night, so the outing looks innocent
   whether or not the list is trusted. The check now compares with the same Medium passing on a list that says nothing of the Poisoner.
-- **Golden:** a new baseline; `docs/golden_baseline.md` says what changed on each seed. All five games, played to their end, have the same
-  winner, day, hangings and kills as on main.
+- **Golden:** a new baseline; `docs/golden_baseline.md` has each seed. Nothing anyone says or does changes up to Day 4, where the
+  captures end. On an earlier version of the rebuild all five games, played to their end, also had the same winner, day, hangings and
+  kills as on main.
+- **Known, and next:** a Registrar who has the Scion on their register and checks them after they've risen hears "yes" in the game, since a
+  risen Scion is still the Scion there. The judge takes that "yes" for false, as main already did (`test_registrar_scion` expects it).
+  Michael wants it fixed in its own small PR after this one (Dec 27), with a check that uses a "yes" given after the rise. An earlier
+  version of this PR had the rule backwards; Codex caught it and it's out.
 - **Not covered:** a Diviner's reading (judged elsewhere), and a Veteran's, which goes by where today's Demon lives, not that night's.
