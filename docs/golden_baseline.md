@@ -68,12 +68,13 @@ harmless, and `Connections.cache_verify` is clean. It then re-baselines like any
 and its entry below says what moved. The full rule is in CLAUDE.md under "Performance belongs
 to Argon".
 
-### Current baseline (Dec 28, one past for all the readings): `baseline_99a1ff2`
+### Current baseline (Dec 28, one past for all the readings): `baseline_eccc02e`
 
-`tools/golden/baseline_99a1ff2/` is a local Linux capture of `claude/one-past` at `99a1ff2` (main at `dfbde6d` merged in), captured twice and identical. The judge holds everyone's readings to one past where a Scion may have risen (#1571).
-- **54875 (10 NPCs):** the same up to night 3, with the same nominations, votes, hanging (Isobel, day 3) and kill (Greta). That night's private suspicions move enough that other people seek each other out on Day 4 morning: Edda meets Agnes and hears their Psychologist reading, where Odette had met Constance. Still running at day 4.
-- **42 and 900 (7 NPCs), 692 and 98933 (10):** everything said and done is the same. Private beliefs move by up to 0.03 on 42, 0.07 on 98933 and 0.0001 on 692; 900 is identical.
-- Played to the end by the passive player, all five have the same winner, day, hangings and kills as on main.
+`tools/golden/baseline_eccc02e/` is a local Linux capture of `claude/one-past` at `eccc02e` (main at `dfbde6d` merged in), captured twice and identical. The judge holds everyone's readings to one past where a Scion may have risen (#1571). **No play changes on any seed:** everything said and done is the same.
+- **98933 (10 NPCs):** private beliefs move by up to 0.07.
+- **54875 (10):** by up to 0.03.
+- **42 (7):** by about 0.001. **692 (10):** by rounding only.
+- **900 (7):** identical to `baseline_752fa02`.
 
 ### Previous baseline (Dec 27, Archivist bluffs usually name a Minion that isn't in play): `baseline_752fa02` (replaced Dec 28)
 
