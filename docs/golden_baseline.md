@@ -68,14 +68,20 @@ harmless, and `Connections.cache_verify` is clean. It then re-baselines like any
 and its entry below says what moved. The full rule is in CLAUDE.md under "Performance belongs
 to Argon".
 
-### Current baseline (Dec 28, the Storyteller chooses a rumour's other name): `baseline_b1f59f7`
+### Current baseline (Dec 28, the town remembers every sighting told before it): `baseline_a282a66`
+
+`tools/golden/baseline_a282a66/` is a local Linux capture of `claude/beadle-town-remembers` at `a282a66` (#1570's branch and main at `07485db` merged in; no game code has changed since), captured twice and identical. It is `baseline_b1f59f7` with everyone at a meeting keeping a night sighting told there, however it was told (Michael, Dec 27).
+- **692 (10 NPCs):** the same people hang and die, but day 3's meeting goes a little differently. Howell nominates Constance instead of Odette, and Constance answers without claiming the Warden. Constance gets 4 votes instead of 3, and Merritt 2 instead of 1. Lian loses nearly all trust in Finnegan (0.79 to 0.01). Howell, the Demon, is still hanged that day. Still running at day 4.
+- **42, 900, 54875 and 98933:** identical to `baseline_b1f59f7`.
+
+### Previous baseline (Dec 28, the Storyteller chooses a rumour's other name): `baseline_b1f59f7` (replaced Dec 28)
 
 `tools/golden/baseline_b1f59f7/` is a local Linux capture of `claude/beadle-rumour-pair` at `b1f59f7` (main at `194f146` merged in), captured twice and identical. It is `baseline_110c5c9` with the Storyteller choosing whom a true rumour names beside the burden's real holder (Michael, Dec 26). Both games below change from day 1, because the Rumormonger hears a different name.
 - **54875 (10 NPCs):** Constance hears "one of Edda and Desmond is Unrequited" instead of "Lian and Desmond". Isobel, the Changeling, is hanged on day 2 by 7 votes to 2, instead of on day 3 by 7 to 1. The Demon kills Desmond, Lian and Greta instead of Howell, Lian and Greta. Still running at day 4.
 - **98933 (10 NPCs):** Bartholomew hears "one of Odette and Lian is Marked" instead of "Odette and Merritt". Day 2 ends in a tie between Howell and Isobel, so nobody hangs. On day 3 Isobel, the good Surveyor, is hanged by 7 votes to 2, instead of Agnes, the Poisoner, by 5 to 3. The Demon kills Lian and Merritt, with nobody dead on night 2, instead of Lian, Howell and Nisha. Still running at day 4.
 - **42, 692 and 900:** identical to `baseline_110c5c9`.
 
-### Previous baseline (Dec 28, one past for all the readings): `baseline_110c5c9` (replaced Dec 28)
+### Earlier baseline (Dec 28, one past for all the readings): `baseline_110c5c9` (replaced Dec 28)
 
 `tools/golden/baseline_110c5c9/` is a local Linux capture of `claude/one-past` at `110c5c9` (main at `4e990b2` merged in), captured twice and identical. The judge holds everyone's readings to one past where a Scion may have risen (#1571). **No play changes on any seed:** everything said and done is the same.
 - **42 (7 NPCs):** private beliefs move by about 0.002. **54875 (10):** one figure by 0.001. **692 and 98933 (10):** by rounding only.

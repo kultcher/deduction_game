@@ -32,7 +32,8 @@ at the podium (card answers): 24 December 2026, against `c4da6c94`. Card picks s
 the Augur (section 2): 24 December 2026, against `936b23b7`. The Diviner (sections 3 and 4): 24 December 2026, against
 `92f47a5a` with #1401. Knowing the Changeling was dead (section 4): 24 December
 2026, against `1a3bdd82` with #1413. Which roles are possible (section 4): 26 December 2026, against `71eb17c4`. The Maniac's traces (section 3): 25 December 2026, against `a31a61ef`. A neighbour who noticed
-you stay in (section 2): 25 December 2026, against `6b3a5ca2`. Owning up to a night out (section 4): 27 December 2026, against `ba5594d9`. A reading evil said it was
+you stay in (section 2): 25 December 2026, against `6b3a5ca2`. Sightings told before the town (section 2): 27 December 2026, against `ba5594d9`.
+Owning up to a night out (section 4): 27 December 2026, against `ba5594d9`. A reading evil said it was
 holding back (section 2, memory): 28 December 2026, against `2862f255` with #1596.
 
 ## Keeping this current
@@ -257,6 +258,9 @@ Recency is attention-only (`sim/recency.gd`):
 ### Memory that persists
 
 - Held cards persist.
+- **A night sighting told before the town is remembered by everyone there,** whichever way it came to be said: in testimony, called on, as a reason to
+  nominate, in a defence, for or against a nominee, as last words, or in a Martyr's declaration (`GameMeeting._town_told`; Michael, Dec 27; playtest
+  54667). The same telling heard twice at one meeting counts once (`Social._heard_today`).
 - Every mind holds the town's home and work cards from setup (common knowledge;
   `WorkshopBridge._town_profile`), so a reading or trace about a block or workplace pairs with
   who lives or works there without a case bringing the card. They are built from each person's
@@ -875,6 +879,9 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
 - **2026-12-28 (evil may say it has its reasons; Michael, Dec 28; #1596):** Asked about someone, only good people ever said "I have my reasons, but I'm not ready to
   say", so the line proved them good. → Evil says it too when its bluffed gift gives readings, by the meeting's rule and odds, and keeps to a made-up reading it held
   back that way. `test_held_reasons`.
+- **2026-12-27 (sightings the town forgot; Michael, Dec 27; playtest 54667):** A night sighting told as a reason to nominate, when called on, in a defence, by a supporter or as last words went on the
+  player's board, but nobody else kept it. Only testimony and the podium's press were heard. → Everyone at the meeting keeps it, however it was told, and weighs it as they do any
+  sighting told before the town. `test_town_hears_sightings`.
 - **2026-12-27 (a Lamplighter's answer, someone called to confess; Michael, Dec 27):** The roles a player could choose left out anyone a Confessor had called from their bed, though
   a Lamplighter counts them. → Whoever a Confessor says they heard that night is a choice, "Called to confess (Finnegan)", and names that person as out. One the Confessor
   can't name is a plain "Called to confess": one more person out, and nobody named. `test_lamp_answer`.
