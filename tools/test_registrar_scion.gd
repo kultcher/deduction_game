@@ -87,3 +87,45 @@ func _run() -> void:
 	check(judge.call(1, on, true) == [true, true], "but where they were hanged before the reading too: a risen Scion is still the Scion on the register (Michael, Dec 27)")
 	check(judge.call(1, on, false) == [false, false], "again not where the soul hanged was good")
 	check(judge.call(2, ["clerk", "poisoner", "seer"], true) == [false, false], "nor where the Scion isn't on the register")
+	_town_hall(view, ids, f)
+
+
+## A sound "no" is held against the Town Hall as well (Michael, Dec 27): one of two gifts is in play, everyone but x has claimed another, and the
+## Registrar was told x holds neither, so nobody can. Only where the "no" would have to be sound: a Delusional's check is a fancy (the register itself
+## still holds), someone evil made it up, and an evil x leaves the gift to a real holder behind an evil claim.
+func _town_hall(view: Dictionary, ids: Array, f: Dictionary) -> void:
+	var v: Dictionary = view.duplicate(true)
+	v.day = 3
+	v.cards = []
+	v.timeline = History.from_events([])
+	for r in ["martyr", "medium", "clerk", "seer", "surveyor", "archivist", "gravedigger"]:
+		if not r in v.script_town:
+			v.script_town.append(r)
+	var x: int = ids.find(f.x)
+	var rg: int = ids.find(f.rg)
+	var gifts: Array = ["clerk", "seer", "surveyor", "archivist", "gravedigger"]
+	var held: Array = [{"id": "hall", "fact_id": "hall", "kind": "town_hall", "source": "town", "subject": "", "subjects": [], "role": "", "data": {"roles": ["martyr", "medium"]},
+		"observed_at": {"day": 1, "phase": "morning"}, "text": "h"}]
+	for p in ids.size():
+		if p != x:
+			held.append({"id": "c%d" % p, "fact_id": "c%d" % p, "kind": "claim", "source": ids[p], "subject": ids[p], "role": "registrar" if p == rg else gifts.pop_front(), "data": {},
+				"observed_at": {"day": 1, "phase": "evening"}, "text": "c"})
+	var no: Dictionary = {"id": "no", "fact_id": "no", "kind": "report", "source": f.rg, "role": "registrar", "data": {"roles": ["martyr", "medium", "scion"], "target": f.x, "yes": false}, "night": 1,
+		"observed_at": {"day": 1, "phase": "night"}, "reported_at": {"day": 2, "phase": "evening"}, "text": "no"}
+	Caches.clear_all()
+	var towns: Array = Solver.universe(v)
+	var without: PackedFloat64Array = Roles.fits_weights(v, towns, held, {}, {}, true)
+	var with_no: PackedFloat64Array = Roles.fits_weights(v, towns, held + [no], {}, {}, true)
+	var slip: Dictionary = no.duplicate(true)
+	slip.data.roles = ["clerk", "seer", "scion"]   # a "no" about other gifts leaves the Town Hall alone
+	var other: PackedFloat64Array = Roles.fits_weights(v, towns, held + [slip], {}, {}, true)
+	var of := func(which: Callable) -> Array: return range(towns.size()).filter(func(i): return without[i] > 0.0 and int(towns[i].get("converted", -1)) < 0 and which.call(towns[i]))
+	var good := func(t: Dictionary, p: int) -> bool: return int(t.evil) & (1 << p) == 0
+	var fancy := func(t: Dictionary) -> bool: return str(t.modifier) == "delusional" and int(t.get("holders", 0)) & (1 << rg) != 0
+	var sound: Array = of.call(func(t): return good.call(t, rg) and good.call(t, x) and str(t.modifier) != "delusional")
+	check(not sound.is_empty() and sound.all(func(i): return with_no[i] == 0.0), "a sound \"no\" about the only one left who could hold the Town Hall's gift: no such town (%d)" % sound.size())
+	check(sound.any(func(i): return other[i] > 0.0), "a \"no\" about other gifts leaves them standing")
+	var deluded: Array = of.call(func(t): return good.call(t, rg) and good.call(t, x) and fancy.call(t))
+	check(not deluded.is_empty() and deluded.all(func(i): return with_no[i] > 0.0), "a Delusional Registrar's \"no\" rules nothing out (%d)" % deluded.size())
+	var liar: Array = of.call(func(t): return not good.call(t, rg) and good.call(t, x))
+	check(not liar.is_empty() and liar.all(func(i): return with_no[i] > 0.0), "nor does an evil one's (%d)" % liar.size())

@@ -2320,7 +2320,8 @@ internal static class RoleConstraintsKernel
             good,
             thR0,
             thR1,
-            thPick);
+            thPick,
+            regNoMask);
     }
 
     private static bool RegistrarYesStep(
@@ -2337,7 +2338,8 @@ internal static class RoleConstraintsKernel
         int good,
         ReadOnlySpan<int> thR0,
         ReadOnlySpan<int> thR1,
-        ReadOnlySpan<int> thPick)
+        ReadOnlySpan<int> thPick,
+        int regNoMask)
     {
         if (yIdx >= regYesTargets.Length)
         {
@@ -2358,7 +2360,7 @@ internal static class RoleConstraintsKernel
                 {
                     return Matching(curMasks.Slice(0, curCount), curCount - 1, 0);
                 }
-                return TownHallMatches(curRoles, curMasks, curCount, thR0, thR1, thPick, 0, good, fbBuf, 0);
+                return TownHallMatches(curRoles, curMasks, curCount, thR0, thR1, thPick, 0, good, fbBuf, 0, regRoles, regNoMask);
             }
 
             Span<int> nextInRoles = stackalloc int[curCount + 1];
@@ -2387,7 +2389,7 @@ internal static class RoleConstraintsKernel
                 else
                 {
                     fbBuf.Clear();
-                    if (TownHallMatches(nextInRoles, nextInMasks, nextInCount, thR0, thR1, thPick, 0, good, fbBuf, 0))
+                    if (TownHallMatches(nextInRoles, nextInMasks, nextInCount, thR0, thR1, thPick, 0, good, fbBuf, 0, regRoles, regNoMask))
                     {
                         return true;
                     }
@@ -2428,7 +2430,8 @@ internal static class RoleConstraintsKernel
                 good,
                 thR0,
                 thR1,
-                thPick))
+                thPick,
+                regNoMask))
             {
                 return true;
             }
@@ -2450,7 +2453,8 @@ internal static class RoleConstraintsKernel
                 good,
                 thR0,
                 thR1,
-                thPick))
+                thPick,
+                regNoMask))
             {
                 return true;
             }
@@ -2468,7 +2472,9 @@ internal static class RoleConstraintsKernel
         int idx,
         int good,
         ReadOnlySpan<int> forbidden,
-        int forbiddenCount)
+        int forbiddenCount,
+        ReadOnlySpan<int> regRoles = default,
+        int regNoMask = 0)
     {
         if (idx >= thR0.Length)
         {
@@ -2528,7 +2534,8 @@ internal static class RoleConstraintsKernel
             curRoles.Slice(0, curCount).CopyTo(nextRoles);
             curMasks.Slice(0, curCount).CopyTo(nextMasks);
             int nextCount = curCount;
-            if (!AssignRole(nextRoles, nextMasks, ref nextCount, inRole, good))
+            // Nobody a sound Registrar was told "no" about holds a gift on its register, one the Town Hall has in play included (Michael, Dec 27).
+            if (!AssignRole(nextRoles, nextMasks, ref nextCount, inRole, regRoles.IndexOf(inRole) >= 0 ? good & ~regNoMask : good))
             {
                 continue;
             }
@@ -2546,7 +2553,9 @@ internal static class RoleConstraintsKernel
                 idx + 1,
                 good,
                 nextForbidden,
-                forbiddenCount + 1))
+                forbiddenCount + 1,
+                regRoles,
+                regNoMask))
             {
                 return true;
             }
