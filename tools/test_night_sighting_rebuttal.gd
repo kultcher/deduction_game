@@ -154,10 +154,6 @@ func _run(g, size: int) -> void:
 			e = cand
 			break
 	_plain(e)
-	# Nor bluffing a gift that walks at night: that explains being out, and it would say so instead.
-	if bool(C.ROLES.get(str(w.evil_plan["bluffs"].get(e.id, "")), {}).get("night_walk", false)):
-		w.evil_plan["bluffs"][e.id] = "clerk"
-		e.claimed_role = "clerk"
 	var saved_e_home: String = e.home_block
 	if e.home_block == victim.home_block:
 		for b in C.BLOCKS.keys():
@@ -171,19 +167,14 @@ func _run(g, size: int) -> void:
 		check(MindDefence.night_route_rebuttal(w, e, 1, e_off).is_empty(), tag + " evil that was out on the victim's block never claims other_block, even sighted elsewhere")
 		e.history[w.time_key(1, C.NIGHT)] = "home:" + e.home_block
 		# (The "I sleepwalk" excuse this used to keep out retired with the Sleepwalker: burdens rework.)
-		# On a script with no Changeling, or it may blame one in its face instead (Michael, Dec 27: this suite only).
-		var no_face = plain_script.duplicate_script()
-		no_face.minions = no_face.minions.filter(func(x): return x != "changeling")
-		w.case_script = no_face
 		# The accuser may really have seen them out on another night, and that would weigh more and be answered instead: cleared, so the made-up
 		# sighting is the only one (Michael, Dec 27; traced on #1570, where Edda had seen Jory out on night 2).
 		# What they'd say against them was worked out from it, so that's cleared too.
-		accuser.beliefs = accuser.beliefs.filter(func(b): return str(b.get("who", "")) != e.id)
+		accuser.beliefs = accuser.beliefs.filter(func(b): return not (b.get("kind", "") == "saw" and str(b.get("who", "")) == e.id))
 		if accuser.workshop_state.get("reasons_pending", false) and w.workshop_reasons.is_valid():
 			w.workshop_reasons.call(accuser)
 		accuser.workshop_state.get("reasons", {}).erase(e.id)
 		var e_res: Dictionary = Mind.defend_self(w, e, accuser.id, [_sighting(accuser, e, 1, e_off)])
-		w.case_script = plain_script
 		check("rebuttal" in e_res.moves, tag + " evil at home, sighted off the route, says it (%s)" % [e_res.moves])
 		var thinks: Array = w.dlog.entries.filter(func(x): return x["type"] == "think" and x["actor"] == e.id and x["data"].get("topic", "") == "rebuttal")
 		check(not thinks.is_empty() and "misleading" in str(thinks[-1]["reason"]), tag + " evil's rebuttal is logged with its reason")
