@@ -1,5 +1,6 @@
 ## A Burden given up before the town is remembered by everyone who hears it (Michael, Dec 27; playtest 76676: Howell gave up their love for Greta at
 ## the meeting, everyone trusted them less, and nobody kept the confession, so it didn't explain Howell's night out until the player's case carried it).
+## So is every other Burden said in the meeting's speaking round, and an Ill-Omened nominee's warning, honest or a bluff.
 ##   godot --headless --path . --script res://tools/test_burden_heard.gd
 extends SceneTree
 
@@ -43,6 +44,59 @@ func _pick(g) -> Dictionary:
 						return {"ok": true, "o": o, "l": l, "night": night}
 	return {}
 
+## A dealt town whose Burden is `kind`, known to its holder.
+func _dealt(kind: String) -> Dictionary:
+	return FixtureSeeds.search_deal(func(g): return {"ok": true} if g.w.living_good().any(func(n): return Burdens.holds_known(n, kind)) else {}, 10)
+
+func _holders(w, n) -> int:
+	return w.living().filter(func(m): return m != n and not _held(m, n).is_empty()).size()
+
+func _others() -> void:
+	# Marked: the real holder answers evil's bluff in the speaking round, and both are remembered.
+	var f: Dictionary = _dealt("marked")
+	check(not f.is_empty(), "a town with someone Marked")
+	if not f.is_empty():
+		var w = f.g.w
+		var o = w.living_good().filter(func(n): return Burdens.holds_known(n, "marked"))[0]
+		o.silenced = false
+		o.silence_pending = -1
+		# Set by hand: evil's bluff, made in private so that nobody else has heard it. Only the answer is tested.
+		var e = w.evil_team()[0]
+		Burdens.claim(w, e, "marked", true, "test bluff")
+		w.begin_meeting()
+		check(o.id in Burdens.public_claimants(w, "marked"), "the real one says it's them (%s)" % o.id)
+		check(_holders(w, o) == w.living().size() - 1, "and everyone there remembers it (%d of %d)" % [_holders(w, o), w.living().size() - 1])
+		# Named by a reading later that day, they answer with it again in their defence: still the one claim. The reading is set by hand, a Seer's yes.
+		var seer = w.living_good().filter(func(n): return n != o)[0]
+		var other = w.living_good().filter(func(n): return n != o and n != seer)[0]
+		var rd := {"day": 0, "role": "seer", "data": {"pair": [o.id, other.id], "yes": true}, "fake": false, "true": true, "shared": true, "text": "one of them is evil"}
+		seer.info_log.append(rd)
+		w.open_nomination(seer.id, o.id)
+		var ans: Dictionary = Mind.defend_self(w, o, seer.id, [Mind.info_fact(w, seer, rd)])
+		check("marked" in ans.moves and _count(other, o) == 1, "answered with it again in a defence, it's kept once (%s, %d)" % [ans.moves, _count(other, o)])
+	# Ill-Omened: a nominee's warning, honest and then as evil's bluff.
+	f = _dealt("ill_omened")
+	check(not f.is_empty(), "a town with someone Ill-Omened")
+	if not f.is_empty():
+		var w = f.g.w
+		var o = w.living_good().filter(func(n): return Burdens.holds_known(n, "ill_omened"))[0]
+		var by = w.living_good().filter(func(n): return n != o)[0]
+		o.silenced = false
+		w.begin_meeting()
+		w.open_nomination(by.id, o.id)
+		Mind.defend_self(w, o, by.id, [])
+		check(_holders(w, o) == w.living().size() - 1, "up for hanging, they warn the town and everyone remembers it (%d of %d)" % [_holders(w, o), w.living().size() - 1])
+		# Warned again another day, it's the same claim: it counts once.
+		# They must warn the town at every nomination: said again another day, it's the same claim, not one more against them.
+		var kept := _count(by, o)
+		w.day += 1
+		w.open_nomination(by.id, o.id)
+		check("ill_omened" in Mind.defend_self(w, o, by.id, []).moves and kept == 1 and _count(by, o) == 1, "warned again another day, it's kept once (%d, then %d)" % [kept, _count(by, o)])
+
+## How many tellings of their Burden by `o` the listener `l` keeps.
+func _count(l, o) -> int:
+	return FixtureSeeds.held_cards(l, func(c): return str(c.get("kind", "")) == "secret" and str(c.get("source", "")) == o.id).size()
+
 func _init() -> void:
 	var f: Dictionary = FixtureSeeds.search(2, _pick, 10)
 	check(not f.is_empty(), "a town where someone saw the Unrequited out at night")
@@ -70,5 +124,6 @@ func _init() -> void:
 	# The player's board gets the same card, so a case that carries it isn't news to them.
 	load("res://game/game_board.gd")._facts(f.g, [told.fact])
 	check(LiveEvidence.normalize_card(f.g.board[-1]).id == card.get("id", ""), "and it's the same card as on the player's board")
+	_others()
 	print("test_burden_heard: %d checks, %d failures" % [checks, fails])
 	quit(1 if fails else 0)

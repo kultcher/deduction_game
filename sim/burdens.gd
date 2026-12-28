@@ -706,6 +706,26 @@ static func reveal_cost(w, o, listeners: Array) -> void:
 			"%s trusts %s less: they hid an unrequited love for %s." % [l.name, o.name, w.by_id[str(o.secret.get("beloved", ""))].name])
 	o.dialogue_memory["unrequited_reveal_heard"] = heard
 
+## A Burden told before the town: everyone there keeps it, honest or a bluff, so it's weighed as Michael settled (Nov 20; docs/design/burdens.md
+## section 13). Said in the meeting's speaking round or as a nominee's warning, it was on the player's board and in nobody's memory (Michael, Dec 27;
+## found from playtest 76676). Said again, it's the same claim, not a second one: only the first telling is kept, or an honest Ill-Omened, who must warn
+## the town at every nomination, would be suspected more each time. Giving up a love (`spell_broken`) is news even to those who knew of it.
+static func town_keeps(w, n, fact: Dictionary) -> void:
+	if not fact.get("spell_broken", false) and w.living().all(func(l): return l == n or _holds_told(l, n, str(fact.get("secret_kind", "")))):
+		return
+	load("res://sim/mind_podium.gd")._town_hears(w, n, [fact])
+
+## Whether `l` (evil: its good self) already keeps `n`'s own word, given before the town, that they hold `kind`.
+static func _holds_told(l, n, kind: String) -> bool:
+	var mind = l.shadow if l.is_evil() and l.shadow != null else l
+	for e in mind.ledger.values():
+		var meta: Dictionary = e.get("meta", {})
+		var card = meta.get("workshop_card", {})
+		if (meta.get("workshop_public", false) or str(meta.get("kind", "")) == "defence") and card is Dictionary and str(card.get("kind", "")) == "secret" \
+				and str(card.get("source", "")) == n.id and str(card.get("content", {}).get("secret_kind", "")) == kind:
+			return true
+	return false
+
 ## The spell breaks (Michael, Nov 21): once its suspicion of the beloved reaches the level that
 ## drives a good NPC's accusations (ACCUSE_SUSPICION_PIVOT), the Unrequited says so before the
 ## town and gives the burden up. It stops shielding them and stops its visits. {} if not.
@@ -725,7 +745,6 @@ static func spell_breaks(w, n) -> Dictionary:
 	var fact: Dictionary = with_errand(w, n, {"kind": "secret", "subject": [n.id], "owner": n.id, "source": n.id, "public": true})
 	fact["spell_broken"] = true
 	reveal_cost(w, n, w.living())
-	# Everyone there keeps the confession, as they do one made at the podium: it accounts for a night out. It used to cost trust and be on
-	# the player's board alone (Michael, Dec 27; playtest 76676: Howell's love explained their night out only once the player's case carried it).
-	load("res://sim/mind_podium.gd")._town_hears(w, n, [fact])
+	# Howell's love explained their night out only once the player's case carried it (Michael, Dec 27; playtest 76676).
+	town_keeps(w, n, fact)
 	return {"line": line, "fact": fact}
