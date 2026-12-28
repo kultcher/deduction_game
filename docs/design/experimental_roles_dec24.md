@@ -72,7 +72,7 @@ though that isn't measured.
 
 - **It's never announced.** Everyone simply saw nobody.
 - **It covers** sightings and alibis from windows, walkers seeing each other, the Night Watch, and the player's lookout, which reads
-  "You didn't see {people} leave their homes".
+  "You didn't see {people} leave their homes". Michael kept it that way after playtest 76676 (Dec 27): the lookout doesn't hint that nothing could be seen.
 - **It covers the Wakeman too,** which can then only learn a "wasn't".
 - **It hides sightings and nothing else.** So the Lamplighter still counts who's out, the Confessor's gift still works, and so
   does the Monitor's: "It's not a sighting, so it still functions" (Michael, Dec 24).

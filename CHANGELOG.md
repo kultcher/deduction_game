@@ -30,6 +30,8 @@ It's experimental: custom scripts, and Dynamic ones that allow experimental Town
   ones too. #1550
 - **A Demon bluffing the Lamplighter counts the killer** an honest one would have met. Leaving itself out hinted that no Demon had walked. Golden re-baselined, with no vote or
   death changed. #1561
+- **A bluffing Archivist usually names a Minion that isn't in play,** about two times in three (Michael), so its lie doesn't tell the town which Minion to look for. It doesn't say "the Revenant" unless
+  that's the only Minion in play. A sharp one can switch to another Minion once a Gainsayer has ruled its first one out. Golden re-baselined, with no vote or death changed. #1567
 - **Evil bluffing the Monitor allows for a known Lamplighter's rounds.** #1556
 - **Nobody says "I saw nobody" straight after refusing to say where they were.** Only good people who had been out used to leave it off, which was a small tell. #1536
 
@@ -40,6 +42,7 @@ It's experimental: custom scripts, and Dynamic ones that allow experimental Town
 ### Belief (Lantern, Argon)
 - **What a Gainsayer or a Registrar rules out now counts against whoever says otherwise** (Michael). That covers blaming a Changeling, claiming a Burden, finding a Minion, and claiming a gift a
   Registrar denied. Either side may be the liar, so both are suspected a little more. #1553, #1565
+- **An Archivist or Chronicler who truly found the Scion isn't taken for a liar once it becomes the Demon.** Golden re-baselined: a few private suspicions, and nothing said or done. #1558
 - **Judging a town where someone met their own face is faster.** Playtest 54667 replays about a quarter faster. #1549
 
 ### The Workshop and the board (Quill, Herald)
@@ -51,6 +54,7 @@ It's experimental: custom scripts, and Dynamic ones that allow experimental Town
 
 ### Talk and meetings (Herald)
 - **"Let the town speak" greys out when nobody else will rise,** until something new is said (Michael). #1555
+- **Someone a case doesn't move no longer says it moved them** (Michael). They say they'd already taken it into account. Evil that says it wouldn't hang someone then keeps to that. #1542
 - **Asking about the same person again is free once,** if it turns up nothing new (Michael). #1548
 - **Someone with no more to tell who has never claimed a gift** now says there's nothing they're willing to share, good or evil. #1548
 - **The tavern puts fresh rumours before a hint about a gift already claimed in public.** #1548
@@ -61,15 +65,20 @@ It's experimental: custom scripts, and Dynamic ones that allow experimental Town
 - **The full test run fits its time limit again,** split by up-to-date suite times. #1545
 - **Balance sweeps can force a Minion, or keep one Demon type alone on the script.** #1546
 
+### Balance
+- **Evil's tailored bluffs (Dec 26) do help evil.** In 850 ten-person deals with nobody playing, good's wins fall from 44% to 37%. Nearly all of that is in towns with a Night Watch
+  (56% to 43%). The earlier, smaller checks had shown no difference. #1568
+
 ### Groundwork, not in play yet
 - **"Why you lost"** (Michael): the game can work out what your own board pointed to when the town falls, and which cards told the most. Herald puts it on the score sheet and in Past
   Cases next. Quill. #1533
 - **Saying whom a Lamplighter counted by role,** not by face (Michael). The picker comes next. Quill. #1554
 
 ### Decided, not yet built
-- **Marking a reading as Lying means "and it isn't so"** (Michael). It's being built, and held until Michael has seen the numbers. Quill and Lantern.
-- **The Archivist** (Michael). A broken one now and then names someone evil, so nobody can be sure both people are good. A bluffing one avoids saying "the Revenant", and about two times in
-  three names a Minion that isn't in play. Quill and Beadle.
+- **Marking a reading as Lying means "and it isn't so"** (Michael). The word alone doesn't count against the very person the case accuses. Quill and Lantern.
+- **The Archivist** (Michael). A broken one names someone evil one time in three, unless the Storyteller leans evil, so nobody can be sure both people are good. A bluffing one says "the
+  Revenant" about one time in ten when another Minion is in play, so that naming it doesn't prove an Archivist honest. Quill and Beadle.
+- **Owning up to a night out** uses the middle strength (Michael).
 - **The Storyteller chooses who stands beside the burdened person in a Rumormonger's reading** (Michael). They're evil between a third and two fifths of the time, about as now. Beadle.
 
 ## Dec 26, 2026

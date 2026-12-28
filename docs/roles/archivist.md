@@ -88,7 +88,7 @@ It doesn't, and the player can't ask it to.
 
 - **Neither person is that Minion.**
 - **Leaning evil, it names two good people,** and above all those whose gifts make them worth killing if they speak up.
-- **Otherwise, now and then one of the two is evil:** the Demon, or a Minion with a different role. So nobody who works out that it was broken can be sure both are good
+- **Otherwise, one time in three, one of the two is evil:** the Demon, or a Minion with a different role. So nobody who works out that it was broken can be sure both are good
   (Dec 27).
 
 What the Storyteller chooses, and why, is in [storyteller.md](../design/storyteller.md#archivist).
@@ -96,8 +96,8 @@ What the Storyteller chooses, and why, is in [storyteller.md](../design/storytel
 ## Evil's side
 
 - **A bluffer names evil's Minion frame,** the person evil wants taken for a Minion (Dec 12), beside someone good.
-- **It never says "the Revenant",** unless that's the only Minion in play (Dec 27). People are afraid to hang whoever is named as it, so the lie would protect the person evil is
-  framing.
+- **It rarely says "the Revenant":** about one time in ten when another Minion is in play (Dec 27). People are afraid to hang whoever is named as it, so the lie protects the person
+  evil is framing. But if it never said so, a town would know that an Archivist who does is honest. (Michael first said never, earlier the same day.)
 - **About two times in three, it names a Minion that isn't in play** (Dec 27), so its lie doesn't tell the town which Minion to look for. It's "very hard to catch and prove
   meaningfully", so evil is unlikely to be punished for it.
 - **An idea for later** (Dec 27; in BACKLOG_EXPLORATION.md, not cleared): naming the Demon or another Minion as the Revenant, to make the town afraid to hang them.
@@ -183,11 +183,11 @@ the same rule. While evil is trying to get its own Revenant hanged, it never say
 
 | | Should | Does today | Who |
 |---|---|---|---|
-| 1 | When the Storyteller isn't leaning evil, a broken pair now and then holds someone evil: the Demon, or a Minion with a different role. It stays wrong. | It always names two good people. | Quill |
-| 2 | A bluffer never says "the Revenant", unless that's the only Minion in play. | The same (built Dec 27). | Done |
+| 1 | When the Storyteller isn't leaning evil, a broken pair holds someone evil one time in three: the Demon, or a Minion with a different role. It stays wrong. | It always names two good people. | Quill |
+| 2 | A bluffer says "the Revenant" about one time in ten when another Minion is in play. | Never, unless that's the only Minion in play (built Dec 27, before Michael softened it). | Beadle |
 | 3 | About two times in three, a bluffer names a Minion from the script that isn't in play. | The same (built Dec 27). | Done |
 
-**How rows 2 and 3 fit together** *(built this way)*:
+**How rows 2 and 3 fit together** *(built this way, before row 2 was softened)*:
 - when it names a Minion that isn't in play, that's never the Revenant either;
 - if every Minion on the script but the Revenant is in play, it names one of those;
 - the same goes for an evil Medium faking a dead Archivist's reading.
