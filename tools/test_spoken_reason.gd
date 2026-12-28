@@ -2,6 +2,7 @@
 ## docs/playtests/suspicion-journeys.md). sim/spoken_reason.gd, workshop/suspicion_cause.gd.
 ##   godot --headless --path . --script res://tools/test_spoken_reason.gd
 extends SceneTree
+const C = preload("res://sim/content.gd")
 const Frozen = preload("res://tools/fixtures/frozen_town.gd")
 const FixtureSeeds = preload("res://tools/fixture_seeds.gd")
 const Spoken = preload("res://sim/spoken_reason.gd")
@@ -24,6 +25,7 @@ func _run() -> void:
 	_words()
 	_town()
 	_evil()
+	_bluffed_hint()
 	_only_words()
 	print("%d checks, %d failed" % [checks, fails])
 	quit(1 if fails > 0 else 0)
@@ -146,6 +148,59 @@ func _evil() -> void:
 		if had != "":
 			check(Meeting._spoken(w, l, t, "", "town", had) == "", "%s, who's good: one left out stays out too" % l.id)
 			break
+
+## "But I've cause to doubt it", from someone who'd have walked past that house: good by their real walk, evil only by the gift it's bluffing
+## (Michael, Dec 28: "Let evil bluff it"). Injected: where each was on the night, evil's bluff and its made-up report, so each ground is seen alone.
+func _bluffed_hint() -> void:
+	var g = FixtureSeeds.play_to_meeting(700, 2, 7)
+	var w = g.w
+	var evil = w.living().filter(func(x): return x.is_evil())[0]
+	var good = w.living().filter(func(x): return not x.is_evil())[0]
+	var night: int = w.day - 1
+	var there: String = C.BLOCKS.keys().filter(func(b): return not b in [evil.home_block, good.home_block])[0]
+	var quiet := _card("report", "nobody", {"role": "monitor", "night": night, "data": {"block": there, "walked": false}})
+	var hint := func(n) -> String: return Spoken._own_walk(w, n, quiet)
+	for n in [evil, good]:
+		n.claim_public = false
+		n.claimed_role = ""
+		n.dialogue_memory.erase("night_accounts")
+	var walked := func(n, block: String) -> void: n.history[w.time_key(night, C.NIGHT)] = ("night:" if block != n.home_block else "home:") + block
+	var bluffs := func(role: String, block: String = "") -> void:
+		w.evil_plan["bluffs"][evil.id] = role
+		evil.info_log = evil.info_log.filter(func(e): return int(e.get("day", -1)) != night)
+		if block != "":
+			evil.info_log.append({"role": role, "day": night, "phase": C.NIGHT, "fake": true, "shared": false, "data": {"block": block, "seen": [], "who": good.id, "out": false}})
+			w.evil_plan["fake_watch"][str(night)] = block   # as Night Watch's generate_bluff_reading notes it
+
+	walked.call(good, there)
+	check(hint.call(good) == Spoken.UNTOLD, "a good soul who walked past has cause to doubt it")
+	walked.call(good, good.home_block)
+	check(hint.call(good) == "", "one who stayed in hasn't")
+
+	# Evil's real walk is never the ground, whatever it's bluffing.
+	walked.call(evil, there)
+	for role in ["seer", "monitor", "warden", "confessor", "medium", "nightwatch", "wakeman"]:
+		bluffs.call(role)
+		evil.warden_log[str(night)] = w.living().filter(func(x): return x != evil)[0].id
+		check(hint.call(evil) == "", "evil out there for real, bluffing %s with nothing made up for that night, says nothing" % role)
+	evil.warden_log.erase(str(night))
+	for role in ["nightwatch", "wakeman"]:
+		bluffs.call(role, evil.home_block)
+		check(hint.call(evil) == "", "nor bluffing %s with its watch kept elsewhere" % role)
+
+	# Its bluff is, wherever it really was; and then the words are a good soul's.
+	walked.call(good, there)
+	for role in ["nightwatch", "wakeman"]:
+		bluffs.call(role, there)
+		for real in [there, evil.home_block]:
+			walked.call(evil, real)
+			check(hint.call(evil) == hint.call(good), "bluffing a %s who'd have passed it, evil says what a good walker does (really %s)" % [role, "there" if real == there else "at home"])
+		var duty: Dictionary = C.role_def(role).night_duty_alibi(w, evil, night, false, evil.home_block, load("res://sim/mind.gd"), C.block_name)
+		check(str(duty.fact.block) == there, "asked about that night, it answers from the same made-up report")
+	bluffs.call("lamplighter")
+	check(hint.call(evil) == hint.call(good), "and so for a bluffed Lamplighter, whose round goes past every house")
+	evil.dialogue_memory["night_accounts"] = {str(night): {"kind": "alibi", "home": true}}
+	check(hint.call(evil) == "", "but not once it has said it was home that night")
 
 func _plain(why: String) -> bool:
 	return why != "" and not why.begins_with("my own")   # a gift it hasn't claimed isn't cited

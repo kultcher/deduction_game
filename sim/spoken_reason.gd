@@ -197,7 +197,8 @@ static func _witness(w, n, card: Dictionary) -> String:
 	return "I" if by == n.id else "the Demonologist" if by == "player" else w.by_id[by].name if w.by_id.has(by) else ""
 
 
-## The speaker walked past that house themselves: said outright if the town knows they walk, otherwise only that they've cause to doubt it.
+## The speaker walked past that house themselves (evil: says so by its bluff): said outright if the town knows they walk the lamps, otherwise only
+## that they've cause to doubt it.
 static func _own_walk(w, n, card: Dictionary) -> String:
 	if str(card.get("role", "")) != "monitor" or card.data.get("walked", false):
 		return ""
@@ -205,7 +206,27 @@ static func _own_walk(w, n, card: Dictionary) -> String:
 	var block: String = str(card.data.get("block", ""))
 	if n.claim_public and Cause.walks(n.claimed_role) and n.claimed_role == "lamplighter":
 		return "but I walk the lamps past it every night"
+	if n.is_evil():
+		return UNTOLD if _bluffed_past(w, n, night, block) else ""
 	var was: String = str(n.history.get(w.time_key(night, C.NIGHT), ""))
-	if not n.is_evil() and was.begins_with("night:") and block in C.route(n.home_block, w.loc_block(was)):
-		return UNTOLD
-	return ""
+	return UNTOLD if was.begins_with("night:") and block in C.route(n.home_block, w.loc_block(was)) else ""
+
+
+## Whether the gift evil is bluffing would have taken it past that block that night, so the hint isn't proof of good (Michael, Dec 28: "Let evil
+## bluff it"). Never its real walk: it goes by the made-up reading, the one it answers from if asked. A bluffed Warden or Confessor never
+## grounds it, since the game puts their night on the block evil was really on (Warden.warden_door, Confessor.night_duty_alibi).
+static func _bluffed_past(w, n, night: int, block: String) -> bool:
+	var role: String = str(w.evil_plan.get("bluffs", {}).get(n.id, ""))
+	var def = C.role_def(role)
+	var said: Dictionary = n.dialogue_memory.get("night_accounts", {}).get(str(night), {})
+	if def == null or night < int(def.min_gift_day) or (str(said.get("kind", "")) == "alibi" and bool(said.get("home", true))):
+		return false   # it has told somebody it was home
+	var at: String = ""
+	match role:
+		"lamplighter":
+			return true   # its round goes past every house
+		"medium":
+			at = def.bluff_hearth(w, n, night)
+		"nightwatch", "wakeman":
+			at = str(load("res://sim/evil.gd")._own_fake_reading(n, night, role).get("data", {}).get("block", ""))
+	return at != "" and block in C.route(n.home_block, at)
