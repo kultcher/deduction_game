@@ -23,13 +23,14 @@ static func running() -> bool:
 static func starts(screen: Viewport) -> void:
 	_was = {}
 	_picture = null
-	if DisplayServer.get_name() == "headless":
+	var seen: Vector2 = screen.get_visible_rect().size
+	if DisplayServer.get_name() == "headless" or seen.x <= 0.0 or seen.y <= 0.0:   # nothing to see, or a minimised window (Argon on #1583)
 		return
 	var image: Image = screen.get_texture().get_image()
 	if image == null or image.is_empty():
 		return
 	_picture = ImageTexture.create_from_image(image)
-	var px: Vector2 = Vector2(image.get_size()) / screen.get_visible_rect().size
+	var px: Vector2 = Vector2(image.get_size()) / seen
 	for id in _views.keys():
 		var view = instance_from_id(id)
 		if view == null:
