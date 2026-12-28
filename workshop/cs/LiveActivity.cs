@@ -4705,6 +4705,294 @@ internal static class LiveActivityKernel
         }
     }
 
+    private readonly struct PreparedCards
+    {
+        public readonly List<int> Nights;
+        public readonly int[][] ReportsByNight;
+        public readonly int RelevantCount;
+
+        public PreparedCards(List<int> nights, int[][] reportsByNight, int relevantCount)
+        {
+            Nights = nights;
+            ReportsByNight = reportsByNight;
+            RelevantCount = relevantCount;
+        }
+    }
+
+    private static PreparedCards PrepareCardsForProfiles(int[] cardInts)
+    {
+        int cardCount = cardInts.Length / CardStride;
+        var nights = new List<int>(8);
+        var relevantIndices = new List<int>(cardCount);
+        for (int c = 0; c < cardCount; c++)
+        {
+            int off = c * CardStride;
+            if (IsRelevantCard(cardInts[off], cardInts[off + 7]))
+            {
+                relevantIndices.Add(c);
+                int night = cardInts[off + 9];
+                if (night >= 0 && !nights.Contains(night))
+                {
+                    nights.Add(night);
+                }
+            }
+        }
+        int[][] reportsByNight = BuildReportsByNight(nights, relevantIndices, cardInts);
+        return new PreparedCards(nights, reportsByNight, relevantIndices.Count);
+    }
+
+    private static void ComputeDemonProfilesInto(
+        in PreparedCards prep,
+        int[] personHomes,
+        int[] personDeathBeforeNight,
+        int[] demonAttackEvents,
+        bool hasCurse,
+        int curseFrom,
+        int curseUntil,
+        int[] cardInts,
+        double[] cardDoubles,
+        double[] dst,
+        int dstOffset)
+    {
+        int nPeople = personHomes.Length;
+        int cardCount = cardInts.Length / CardStride;
+        var nights = prep.Nights;
+        var reportsByNight = prep.ReportsByNight;
+
+        void EvalPerson(int p)
+        {
+            dst[dstOffset + p] = ComputePersonLikelihoodCore(
+                p, AlignDemon, nights, reportsByNight, personHomes, personDeathBeforeNight,
+                demonAttackEvents, hasCurse, curseFrom, curseUntil, cardInts, cardDoubles, cardCount);
+        }
+
+        if (nPeople >= 4 && prep.RelevantCount >= 8)
+        {
+            System.Threading.Tasks.Parallel.For(0, nPeople, EvalPerson);
+        }
+        else
+        {
+            for (int p = 0; p < nPeople; p++)
+            {
+                EvalPerson(p);
+            }
+        }
+    }
+
+    /// <summary>
+    /// Builds the card buffer for one sighter-contest alternative (without `fullMask` or `cursedIdx`
+    /// statements while cursed, or statements whose passers are all evil), recomputing face and
+    /// dynamic out-rate fields and re-inferring forced outings. Shared by ComputeContestBatch and
+    /// ComputeManiacVariantsBatch so both paths apply identical rules.
+    /// </summary>
+    private static PackedCardsBuf BuildAltMinusBuf(
+        int fullMask,
+        int cursedIdx,
+        int[] personHomes,
+        int[] personDeaths,
+        int[] routeHeader,
+        double nwErr,
+        double goodOwnAlibiOut,
+        double stayHomeAlibiOut,
+        double faceShare,
+        int faceEnds,
+        double faceAfterEnd,
+        int innocentsMask,
+        int[] faceIdleByRole,
+        double[] baseCardReportErrs,
+        int[] cardMeta,
+        bool needFaceCheck,
+        bool hasDynamicOutRate,
+        int baseCardCount,
+        int summonOffset,
+        int summonCount,
+        int nextIncTok,
+        int[] baseInts,
+        double[] baseDoubles,
+        int[] cardRemoveMask,
+        int[] cardCursedMask,
+        int[] cardPassers,
+        int[] keepBuf,
+        bool[]? privExcl,
+        out PackedCardsBuf told)
+    {
+        int cursedBit = cursedIdx >= 0 ? (1 << cursedIdx) : 0;
+        int k = 0;
+        bool removedFace = false;
+        bool removedRole = false;
+        for (int c = 0; c < baseCardCount; c++)
+        {
+            if ((cardRemoveMask[c] & fullMask) != 0 || (cursedBit != 0 && (cardCursedMask[c] & cursedBit) != 0)
+                || (privExcl != null && privExcl[c])
+                || RoleConstraintsKernel.PassersEvil(cardPassers[c], fullMask, cursedIdx))
+            {
+                int meta = cardMeta[c];
+                if (needFaceCheck && (meta & 1) != 0)
+                {
+                    removedFace = true;
+                }
+                if (hasDynamicOutRate && (meta & 2) != 0)
+                {
+                    removedRole = true;
+                }
+                continue;
+            }
+            if (baseInts[c * CardStride] == 0 && (baseInts[c * CardStride + 1] & (FlagHasRelaySource | FlagHasHearingWeight)) == 0)
+            {
+                continue;
+            }
+            keepBuf[k++] = c;
+        }
+        int[] kept = new int[k];
+        Array.Copy(keepBuf, 0, kept, 0, k);
+        told = FilterPackedCards(baseInts, baseDoubles, summonOffset, summonCount, kept);
+        if (removedFace)
+        {
+            RecomputeFaceFields(told, personDeaths, faceShare, faceEnds, faceAfterEnd, innocentsMask, faceIdleByRole, nwErr, baseCardReportErrs, kept);
+        }
+        if (removedRole)
+        {
+            RecomputeOwnHomeOutRates(told, cardMeta, kept, goodOwnAlibiOut, stayHomeAlibiOut);
+        }
+        return WithForcedOutings(told, summonCount, routeHeader, personHomes, personDeaths, nwErr, nextIncTok);
+    }
+
+    /// <summary>
+    /// Batched Maniac `_home_variant` evaluation. `homeNights` (`(-5, nights)` prepended by
+    /// Maniac.home_events) is only ever read when profKind == ProfDemon (AlignDemon); good,
+    /// minion, and converted columns are bit-identical to the base factor. Filters and
+    /// re-infers forced outings for each contest altQuery once across all M variants, then
+    /// evaluates only AlignDemon for each variant's base profile, guard subsets, contest
+    /// alternatives, and contest guard subsets.
+    /// Returned flat buffer layout per variant m (varStride = n * (1 + gSubs + aCount + aCount * gSubs)):
+    ///   [0 .. n-1]:                           base Demon column
+    ///   [n .. (1 + gSubs)*n - 1]:             base guard_alt Demon columns (gSubs * n)
+    ///   [altOff .. altOff + aCount*n - 1]:    contest alt Demon columns (aCount * n)
+    ///   [altGuardOff .. varStride - 1]:       contest alt guard_alt Demon columns (aCount * gSubs * n)
+    /// </summary>
+    public static double[] ComputeManiacVariantsBatch(
+        int[] homeNightsList,
+        int[] personHomes,
+        int[] personDeaths,
+        int[] demonEvents,
+        bool hasCurse,
+        int curseFrom,
+        int curseUntil,
+        double nwErr,
+        double goodOwnAlibiOut,
+        double stayHomeAlibiOut,
+        double faceShare,
+        int faceEnds,
+        double faceAfterEnd,
+        int innocentsMask,
+        int[] faceIdleByRole,
+        double[] baseCardReportErrs,
+        int[] cardMeta,
+        int baseCardCount,
+        int summonOffset,
+        int summonCount,
+        int nextIncTok,
+        int[] baseInts,
+        double[] baseDoubles,
+        int[] cardRemoveMask,
+        int[] cardCursedMask,
+        int[] cardPassers,
+        bool delayedDemon,
+        int[] guardNights,
+        int[] guardTargets,
+        int[] altQueries)
+    {
+        int n = personHomes.Length;
+        int mCount = homeNightsList.Length;
+        int aCount = altQueries.Length / 2;
+        int gCount = guardNights.Length;
+        int gSubs = gCount > 0 ? ((1 << gCount) - 1) : 0;
+        int varStride = n * (1 + gSubs + aCount + aCount * gSubs);
+        double[] result = new double[mCount * varStride];
+        if (mCount == 0)
+        {
+            return result;
+        }
+
+        PreparedCards basePrep = PrepareCardsForProfiles(baseInts);
+        var minusByAlt = aCount > 0 ? new PackedCardsBuf[aCount] : Array.Empty<PackedCardsBuf>();
+        var minusPrep = aCount > 0 ? new PreparedCards[aCount] : Array.Empty<PreparedCards>();
+
+        if (aCount > 0)
+        {
+            int[] routeHeader = new int[] { n, 0, -1, 0, 0, 0 };
+            var keepBuf = new int[baseCardCount];
+            bool needFaceCheck = faceShare > 0.0;
+            bool hasDynamicOutRate = false;
+            for (int c = 0; c < baseCardCount; c++)
+            {
+                if ((cardMeta[c] & 4) != 0)
+                {
+                    hasDynamicOutRate = true;
+                    break;
+                }
+            }
+            for (int a = 0; a < aCount; a++)
+            {
+                PackedCardsBuf minus = BuildAltMinusBuf(
+                    altQueries[a * 2], altQueries[a * 2 + 1],
+                    personHomes, personDeaths, routeHeader,
+                    nwErr, goodOwnAlibiOut, stayHomeAlibiOut,
+                    faceShare, faceEnds, faceAfterEnd, innocentsMask, faceIdleByRole, baseCardReportErrs, cardMeta,
+                    needFaceCheck, hasDynamicOutRate,
+                    baseCardCount, summonOffset, summonCount, nextIncTok,
+                    baseInts, baseDoubles, cardRemoveMask, cardCursedMask, cardPassers,
+                    keepBuf, null, out _);
+                minusByAlt[a] = minus;
+                minusPrep[a] = PrepareCardsForProfiles(minus.Ints);
+            }
+        }
+
+        int[] varEv = new int[demonEvents.Length + 2];
+        varEv[0] = -5;
+        Array.Copy(demonEvents, 0, varEv, 2, demonEvents.Length);
+
+        for (int m = 0; m < mCount; m++)
+        {
+            varEv[1] = homeNightsList[m];
+            int vBase = m * varStride;
+            ComputeDemonProfilesInto(
+                in basePrep, personHomes, personDeaths, varEv, hasCurse, curseFrom, curseUntil,
+                baseInts, baseDoubles, result, vBase);
+
+            int[][] guardEvs = gSubs > 0
+                ? BuildGuardEvents(varEv, delayedDemon, guardNights, guardTargets)
+                : Array.Empty<int[]>();
+            for (int s = 0; s < gSubs; s++)
+            {
+                ComputeDemonProfilesInto(
+                    in basePrep, personHomes, personDeaths, guardEvs[s], hasCurse, curseFrom, curseUntil,
+                    baseInts, baseDoubles, result, vBase + (1 + s) * n);
+            }
+
+            if (aCount > 0)
+            {
+                int altOff = vBase + (1 + gSubs) * n;
+                int altGuardOff = altOff + aCount * n;
+                for (int a = 0; a < aCount; a++)
+                {
+                    PackedCardsBuf minus = minusByAlt[a];
+                    ComputeDemonProfilesInto(
+                        in minusPrep[a], personHomes, personDeaths, varEv, hasCurse, curseFrom, curseUntil,
+                        minus.Ints, minus.Doubles, result, altOff + a * n);
+                    for (int s = 0; s < gSubs; s++)
+                    {
+                        ComputeDemonProfilesInto(
+                            in minusPrep[a], personHomes, personDeaths, guardEvs[s], hasCurse, curseFrom, curseUntil,
+                            minus.Ints, minus.Doubles, result, altGuardOff + (a * gSubs + s) * n);
+                    }
+                }
+            }
+        }
+
+        return result;
+    }
+
     /// <summary>
     /// Batched sighting-contest evaluation over uncompacted base cards (cards 0..baseCardCount-1,
     /// followed by summonCount summon cards). Eliminates GDScript subset filtering, double packing,
@@ -4785,46 +5073,15 @@ internal static class LiveActivityKernel
         // Step A: alt profiles + guard subsets.
         for (int a = 0; a < aCount; a++)
         {
-            int fullMask = altQueries[a * 2];
-            int cursedIdx = altQueries[a * 2 + 1];
-            int cursedBit = cursedIdx >= 0 ? (1 << cursedIdx) : 0;
-            int k = 0;
-            bool removedFace = false;
-            bool removedRole = false;
-            for (int c = 0; c < baseCardCount; c++)
-            {
-                if ((cardRemoveMask[c] & fullMask) != 0 || (cursedBit != 0 && (cardCursedMask[c] & cursedBit) != 0)
-                    || RoleConstraintsKernel.PassersEvil(cardPassers[c], fullMask, cursedIdx))
-                {
-                    int meta = cardMeta[c];
-                    if (needFaceCheck && (meta & 1) != 0)
-                    {
-                        removedFace = true;
-                    }
-                    if (hasDynamicOutRate && (meta & 2) != 0)
-                    {
-                        removedRole = true;
-                    }
-                    continue;
-                }
-                if (baseInts[c * CardStride] == 0 && (baseInts[c * CardStride + 1] & (FlagHasRelaySource | FlagHasHearingWeight)) == 0)
-                {
-                    continue;
-                }
-                keepBuf[k++] = c;
-            }
-            int[] kept = new int[k];
-            Array.Copy(keepBuf, 0, kept, 0, k);
-            PackedCardsBuf told = FilterPackedCards(baseInts, baseDoubles, summonOffset, summonCount, kept);
-            if (removedFace)
-            {
-                RecomputeFaceFields(told, personDeaths, faceShare, faceEnds, faceAfterEnd, innocentsMask, faceIdleByRole, nwErr, baseCardReportErrs, kept);
-            }
-            if (removedRole)
-            {
-                RecomputeOwnHomeOutRates(told, cardMeta, kept, goodOwnAlibiOut, stayHomeAlibiOut);
-            }
-            PackedCardsBuf minus = WithForcedOutings(told, summonCount, routeHeader, personHomes, personDeaths, nwErr, nextIncTok);
+            PackedCardsBuf minus = BuildAltMinusBuf(
+                altQueries[a * 2], altQueries[a * 2 + 1],
+                personHomes, personDeaths, routeHeader,
+                nwErr, goodOwnAlibiOut, stayHomeAlibiOut,
+                faceShare, faceEnds, faceAfterEnd, innocentsMask, faceIdleByRole, baseCardReportErrs, cardMeta,
+                needFaceCheck, hasDynamicOutRate,
+                baseCardCount, summonOffset, summonCount, nextIncTok,
+                baseInts, baseDoubles, cardRemoveMask, cardCursedMask, cardPassers,
+                keepBuf, null, out PackedCardsBuf told);
             toldByAlt[a] = told;
             minusByAlt[a] = minus;
 

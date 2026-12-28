@@ -328,15 +328,15 @@ func _init() -> void:
 	var mz_base_c: Array = LiveActivity._sighting_contests(mz_view, mz_ids, mz_env, mz_cards, mz_cards, mz_profs, [], mz_packed, mz_fm, false)
 	LiveActivity._home_variant_cache.clear()
 	LiveActivity._contests_result_cache.clear()
-	var hv_n1: Dictionary = LiveActivity._home_variant(mz_view, mz_ids, mz_env, mz_cards, mz_cards, mz_packed, mz_fm, [], mz_profs, mz_base_c, mz_stride, 1 << 1)
-	var hv_sz1: int = LiveActivity._home_variant_cache.size()
-	var hv_n2: Dictionary = LiveActivity._home_variant(mz_view, mz_ids, mz_env, mz_cards, mz_cards, mz_packed, mz_fm, [], mz_profs, mz_base_c, mz_stride, 1 << 2)
+	var hv_pair: Array = LiveActivity._home_variants_batch(mz_view, mz_ids, mz_env, mz_cards, mz_cards, mz_packed, mz_fm, [], mz_profs, mz_base_c, mz_stride, [1 << 1, 1 << 2])
+	var hv_n1: Dictionary = hv_pair[0]
+	var hv_n2: Dictionary = hv_pair[1]
 	var hv_sz2: int = LiveActivity._home_variant_cache.size()
-	var hv_n1_hit: Dictionary = LiveActivity._home_variant(mz_view, mz_ids, mz_env, mz_cards, mz_cards, mz_packed, mz_fm, [], mz_profs, mz_base_c, mz_stride, 1 << 1)
-	var hv_guard: Dictionary = LiveActivity._home_variant(mz_view, mz_ids, mz_env, mz_cards, mz_cards, mz_packed, mz_fm, [{"source": 0, "target": 1, "night": 1, "r": 0.5}], mz_profs, mz_base_c, mz_stride, 1 << 1)
+	var hv_n1_hit: Dictionary = LiveActivity._home_variants_batch(mz_view, mz_ids, mz_env, mz_cards, mz_cards, mz_packed, mz_fm, [], mz_profs, mz_base_c, mz_stride, [1 << 1])[0]
+	var hv_guard: Dictionary = LiveActivity._home_variants_batch(mz_view, mz_ids, mz_env, mz_cards, mz_cards, mz_packed, mz_fm, [{"source": 0, "target": 1, "night": 1, "r": 0.5}], mz_profs, mz_base_c, mz_stride, [1 << 1])[0]
 	var hv_sz3: int = LiveActivity._home_variant_cache.size()
-	check(hv_sz1 == 1 and hv_sz2 == 2 and hv_sz3 == 3 and hv_n1._handle_key == hv_n1_hit._handle_key and hv_n1._handle_key != hv_n2._handle_key and hv_n1._handle_key != hv_guard._handle_key,
-		"_home_variant_cache separates nights and guard_items and hits on repeat (%d->%d->%d)" % [hv_sz1, hv_sz2, hv_sz3])
+	check(hv_sz2 == 2 and hv_sz3 == 3 and hv_n1._handle_key == hv_n1_hit._handle_key and hv_n1._handle_key != hv_n2._handle_key and hv_n1._handle_key != hv_guard._handle_key,
+		"_home_variant_cache separates nights and guard_items and hits on repeat (%d->%d)" % [hv_sz2, hv_sz3])
 	var mz_full_c: Array = LiveActivity._sighting_contests(mz_view, mz_ids, mz_env, mz_cards, mz_cards, mz_profs, [], mz_packed, mz_fm, false)
 	var mz_skip_c: Array = LiveActivity._sighting_contests(mz_view, mz_ids, mz_env, mz_cards, mz_cards, mz_profs, [], mz_packed, mz_fm, true)
 	var same_shape: bool = mz_full_c.size() == mz_skip_c.size()
