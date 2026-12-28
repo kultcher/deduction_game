@@ -1,11 +1,11 @@
 # Monitor
 
-**Status:** draft for Michael (Dec 28, 2026). Not checked by the leads yet. Written by Claude-Vicar.
+**Status:** Michael's comments are in (Dec 28, 2026), with one proposal left to settle. Not checked by the leads yet. Written by Claude-Vicar.
 
 - **Part 1 is how it should work:** Michael's rulings, dated. How people should *read* a Monitor was never written up, so the sections marked
   *(proposed)* are mine.
 - **Part 2 is how it works today,** read from the code at `82014a2e` (Dec 28). I read the code; I didn't run any games.
-- **Part 3 is where the two differ,** with my questions.
+- **Part 3 is where the two differ.**
 
 The rules every role shares are in [general_rules.md](general_rules.md).
 
@@ -28,6 +28,7 @@ Each night it learns one of two things about its own street:
 - **"No one walked by my house":** nobody else's route crossed the street.
 
 What counts as passing:
+- **When several pass,** the Storyteller picks the side its lean favours, then prefers a gift that normally stays home, so the town can later check why that person was out (Dec 28).
 - **Anyone who left home and crossed the block,** including a neighbour setting out from their own door.
 - **Not the Monitor itself.**
 - **The true role, not the face.** A Changeling reads as a Changeling, whoever it looks like. A Marked soul may read as an evil role.
@@ -84,17 +85,35 @@ It doesn't. It always reads its own block, and the player can't ask it to change
 
 ## When it's poisoned or Delusional
 
-- **It never gives what really passed** (Dec 7).
+- **It never gives what really passed** (Dec 7), nor the role of anyone else who passed, and never says "a Monitor" (Dec 28).
+- **If an evil person passed who is bluffing a gift that walks,** it names that gift, which backs their story (Dec 28).
 - **Leaning evil** (Dec 7):
-  - if someone passed, they read as a Minion;
+  - if someone good passed, they read as a Minion;
   - if nobody did, it reads a made-up Poisoner or Changeling, to confuse the town about its Minion.
 
+- **Every false reading should have a purpose,** not only be wrong (Michael asked for this, Dec 28). How *(proposed)*:
+  - **When it names a Minion,** it's one that fits the night, by the same rules as evil's bluff below.
+  - **When it doesn't,** it does one of these, in place of a random role:
+    - says "nobody", when a good person whose gift walks did pass, so that person looks like a liar;
+    - names a good person's walking gift, on a night they were elsewhere, so their account of the night looks wrong;
+    - names a claimed gift that stays home, so its holder seems to be hiding a walk.
+
 What the Storyteller chooses, and why, is in [storyteller.md](../design/storyteller.md#monitor).
+
+## Where it lives
+
+**The deal leans heavily against a Demon that walks living on the Monitor's street** (Dec 28), since the Monitor could then read it leaving home. A Minion that walks is fine there. It's a lean, not a rule, so living
+beside a Monitor never quite clears anyone.
 
 ## Evil's side
 
 - **A bluffer keeps its cover.** If it knows someone claims to be the Lamplighter, it says a Lamplighter passed, because a real Monitor would have learned of one. It doesn't when evil is framing that person,
   since "nobody" then catches them out (Dec 27).
+- **The same goes for anyone who claims a gift that walks and would have crossed its street,** teammates included (Dec 28).
+- **Every reading has a reason.** With nobody to account for or to frame, it says "nobody", or names a Minion that isn't in play and fits the night (Dec 28):
+  - **The Maniac** only if that night's kill was on its street.
+  - **The Changeling** rarely, because it gives framed people a way to explain away sightings. After day 2, only if there have already been unexpected night sightings.
+  - **A Minion that stays home,** such as the Revenant, only with a very small chance, and only when a Confessor (or a later gift that calls people out) could be in play. A real Monitor sometimes gets that reading.
 - **It never claims a sighting from its window,** since a real Monitor has none.
 
 ---
@@ -162,22 +181,15 @@ The hints it can give are "a night-sight gift" and "a gift of true callings".
 
 # Part 3. Where they differ
 
-**Questions for Michael:**
+*Michael agreed with all four of the draft's suggestions on Dec 28, and added rules for evil's bluff and for the deal.*
 
-1. **Should a broken Monitor be able to say something it could tell is wrong, or something true?** Two slips, as I read the code:
-   - It can learn that "a Monitor" passed. It is the Monitor, so it knows at once that its gift was turned.
-   - When several people passed, only one of them is ruled out. It can name another who really did pass, though a broken reading should never be the truth.
+| | Should | Does today | Who |
+|---|---|---|---|
+| 1 | A broken reading never says "a Monitor", nor names anyone who really passed. | It can do both. Only one of the people who passed is ruled out. | Quill |
+| 2 | A broken reading names the bluff of an evil person who passed, if the gift they're bluffing walks. | It names a Minion whoever passed, or something random. | Quill |
+| 3 | With several walkers, a gift that normally stays home comes first, within the side the lean picks. | Only their side matters. | Quill |
+| 4 | Evil's bluff accounts for everyone who claims to have crossed its street, teammates included. | Only for a claimed Lamplighter, and not a teammate's. | Beadle |
+| 5 | Evil never names a random role. The Minion it makes up isn't in play and fits the night. | It draws from every evil role, every gift that walks and the claimed gifts of known walkers. | Beadle |
+| 6 | The deal leans heavily against a walking Demon living on the Monitor's street. | Nothing considers it. | Quill |
 
-   *I'd fix both.*
-
-2. **When an evil person passed a broken Monitor, should it name the gift they're bluffing?** Your notes for the Storyteller suggest it: the reading then backs their story. Today it names a Minion whoever passed, so it can
-   tell the town a Minion is about when one really is. *I'd name the bluff when the walker is evil and bluffing a gift that walks, and keep the Minion for good walkers.*
-
-3. **With several walkers, should the Storyteller favour a gift that normally stays home?** Your notes say to, so that the town can later check why that person was out. Today only their side matters. *I'd use it to break ties: the
-   lean still picks the side, then an unexpected gift comes first.*
-
-4. **Should evil's bluff have a reason every time?** Two gaps:
-   - **Cover.** It accounts for a claimed Lamplighter, but not for a neighbour who claims another gift that walks. "Nobody walked" clashes with them just as surely, a teammate's bluff included.
-   - **Random roles.** When nothing else fits, the role is drawn at random. That can name a Minion who really is in play, which helps the town.
-
-   *I'd treat any claimed walker on its street like the Lamplighter, teammates included. Otherwise it would say "nobody", or name a Minion that isn't in play.*
+**Still to settle:** what a broken reading says when it isn't naming a Minion or a bluff. Today it's random. My proposal is in Part 1, under "When it's poisoned or Delusional".

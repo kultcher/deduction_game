@@ -630,7 +630,7 @@ A nominee answers the case against them with one or two moves: reveal a walking 
 explain a sighting, confess a Burden or explain an Unrequited visit, or against a
 reading, "red herring", "it's the other one in the pair", "they're lying" (if confident)
 or "they were misled". Reveals, confessions and challenges enter listeners' ledgers as
-claims and challenges the model weighs; pleas are just speech and barely move anyone. A defence only answers an accuser's specific known night sighting (night and place), not all that accuser's private observations (#1600). A later Burden claim is treated as a convenient answer to an adverse reading only when it names that claimant, or for an unnamed reading their home block (#1609).
+claims and challenges the model weighs; pleas are just speech and barely move anyone. A defence only answers an accuser's specific known night sighting (night and place), not all that accuser's private observations (#1600).
 A cap keeps a single reveal or confession from undoing a strong case on its own. **Block safety:** when
 someone else is already firmly on the block, a nominee is less likely to burn a secret or
 reveal a gift to save themselves (they don't need to). A nominee may say they are being

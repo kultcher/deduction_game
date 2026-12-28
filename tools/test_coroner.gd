@@ -205,6 +205,9 @@ func _confiding() -> void:
 	w.decision_draw_override = Callable()
 	n.alive = true
 	check(_passes(w, friend, third), "and may speak of it once they're dead")
+	# Said of someone dead, on a day said aloud (maintenance report, Dec 28, A10).
+	var retold: String = C.third_person(load("res://sim/gifts.gd").retold_text(w, h[0].entry))
+	check(retold == "they chose %s, before the meeting on the first day" % f.s.name, "passed on, it reads as what they did: %s" % retold)
 
 ## Someone who trusts the Coroner, hearing its list on someone the Demonologist helped hang, trusts the Demonologist more if they were evil and less if they
 ## were an innocent friend, as from a Gravedigger (Codex on #1517). Placed: the hanging, and what the listener believes.
