@@ -13,6 +13,7 @@ signal cut_requested(edge: Dictionary, at: Vector2)   # a string right-clicked (
 signal field_requested(id: String, field: String)  # a field on a card was clicked
 signal group_removal_requested(ids: Array)   # Delete with a box selection (Nov 10)
 signal background_context_requested(at: Vector2)   # a right-click (not a drag) on empty canvas
+const CaseNews = preload("res://game/case_news.gd")
 const CardLayout = preload("res://ui/workshop_card_layout.gd")
 const CanvasSkin = preload("res://ui/theme.gd")
 const EvidenceContext = preload("res://ui/evidence_context.gd")
@@ -359,7 +360,9 @@ func _draw_premise(id: String, rect: Rect2) -> void:
 				chip_text += " · points elsewhere"
 			if badge.get("town_note", "") != "":
 				# The one warning shown beside the strength itself (connections model only).
-				chip_text += " · " + {"refresh": "Refresh", "presses": "No new belief", "mostly": "Mostly heard"}.get(badge.get("town_note_kind", ""), "Already heard")
+				chip_text += " · No new belief"
+			elif int(badge.get("old_news", -1)) > 0:   # all new says nothing (small call on Michael's behalf, Dec 28)
+				chip_text += " · " + CaseNews.SHOWN % int(badge.old_news)
 			tip = GradeTip.plain(GradeTip.lines(badge, top_line if ring != null else GRADE_SAYS.get(shown_grade, juror_text),
 				func(pid): return Solver.person_name(model.view, pid), POINTS_ELSEWHERE_TIP % Solver.person_name(model.view, str(conclusion.get("target", ""))) if points_away else "", believed_word(id, badge)))
 		var cw: float = font.get_string_size(chip_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x + 18

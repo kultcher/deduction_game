@@ -15,6 +15,7 @@ const ColumnMenus = preload("res://ui/column_menus.gd")
 const TermDefs = preload("res://ui/term_defs.gd")
 const Live = preload("res://game/workshop_canvas.gd")
 const CasePulls = preload("res://game/case_pulls.gd")
+const CaseNews = preload("res://game/case_news.gd")
 const CaseWords = preload("res://game/case_words.gd")
 const AssumptionCards = preload("res://ui/workshop_assumptions.gd")
 const CaseChoices = preload("res://game/case_choices.gd")
@@ -1251,12 +1252,11 @@ func _run_test_juror() -> void:
 		if not badge.get("ready", false):
 			badge["issues"] = CaseWords.plain(g, Live.player_issues(g, value, badge.get("issues", []), files.get(id, 0)))
 		if badge.get("ready", false):
-			var town: Dictionary = Live.town_note(g, value)
-			if town.is_empty():
-				town = Live.mostly_heard_note(g, value, float(badge.get("lr", -1.0)))
-			if not town.is_empty():
-				badge["town_note"] = town.text
-				badge["town_note_kind"] = town.kind
+			badge["old_news"] = CaseNews.percent(g, value)   # in place of "Already heard", "Mostly heard" and "Refresh" (Michael, Dec 28)
+			if str(value.conclusion.get("type", "")) == "suspicious":
+				var town: Dictionary = Live.town_note(g, value)
+				if town.get("kind", "") == "presses":
+					badge["town_note"] = town.text
 		badges[id] = badge
 	show_badges(badges)
 	tabs.tabs[tabs.open]["graded"] = tabs.graded_on()

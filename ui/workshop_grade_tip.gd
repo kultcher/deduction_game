@@ -4,6 +4,7 @@
 extends RefCounted
 const Live = preload("res://game/workshop_canvas.gd")
 const UITheme = preload("res://ui/theme.gd")
+const CaseNews = preload("res://game/case_news.gd")
 
 const FOR := "▲ Pulls hardest for it"
 const AGAINST := "▼ Pulls hardest against it"
@@ -40,7 +41,8 @@ static func lines(badge: Dictionary, says: String, name_of: Callable, elsewhere:
 			out.append(("#%d  " % c.n if int(c.n) > 0 else "") + c.text)
 		if side[1].size() > 1:
 			out.append(TOGETHER)
-	var also: Array = [elsewhere, badge.get("town_note", ""), badge.get("raises_text", "") if badge.has("against") else ""].filter(func(t): return t != "")
+	var old: bool = int(badge.get("old_news", -1)) > 0
+	var also: Array = [elsewhere, CaseNews.TIP if old else "", CaseNews.TIP_AGAINST if old and badge.get("category", "") == "contradicts" else "", badge.get("town_note", ""), badge.get("raises_text", "") if badge.has("against") else ""].filter(func(t): return t != "")
 	if not also.is_empty():
 		out.append_array([""] + also)
 	return out

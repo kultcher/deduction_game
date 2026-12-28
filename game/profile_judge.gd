@@ -52,6 +52,7 @@ const AVERAGE = {"credibility": 0.5, "npc_trust": 0.5, "confidence": 0.5, "insig
 ## case would be without a card, not what it would be to a town that remembers it from the last version; Bailiff's reviewer on #1547).
 ## `profile.hearing_only`: just what the listener would hold with the case, not what they'd conclude: {"ready", "issues",
 ## "plan_after", "doubt_after"}, the same as in the full answer, for a caller that asks its own question of them (card_picks.gd).
+## `profile.everything`: a listener who has heard every public card, not only those the case is about (case_news.gd).
 static func judge(g, value: Dictionary, profile: Dictionary = {}) -> Dictionary:
 	var Canvas = preload("res://game/workshop_canvas.gd")
 	var p: Dictionary = AVERAGE.duplicate()
@@ -123,7 +124,7 @@ static func judge(g, value: Dictionary, profile: Dictionary = {}) -> Dictionary:
 	current["presented"] = true  # the Test juror judges a presented case: the town's public claims count (Codex on #814)
 	current.listener = listener.duplicate(true)
 	current["watched"] = []  # the player's own watch record: never heard by the town (Codex on #326)
-	var ledger: Dictionary = _public_hearing(g, value)
+	var ledger: Dictionary = _everything_public(g) if p.get("everything", false) else _public_hearing(g, value)
 	ledger.merge(kept)
 	var gone: Array = p.get("without", [])
 	if not gone.is_empty():
@@ -273,18 +274,31 @@ static func _public_hearing(g, value: Dictionary) -> Dictionary:
 		if not (x in numbers):
 			numbers.append(x)
 	for number in numbers:
-		var card: Dictionary = GameBoard.receipt_by_number(g, int(number))
-		if card.is_empty() or card.get("kind", "") == "deduction" or not Meeting.already_public(g, card):
-			continue
-		var receipt: Dictionary = Evidence.normalize_card(card)
-		var teller: String = str(receipt.get("source", ""))
-		if teller == "" or teller == "player":
-			continue  # the player's own word reaches it through the case, at its credibility
-		var eid: String = "tell:public:%s" % str(receipt.id)
-		ledger[eid] = {"eid": eid, "effects": [], "weight": 1.0, "rel": [teller, int(card.get("day", g.w.day)), "tell"],
-			"day": int(card.get("day", g.w.day)), "times": 1, "justs": [],
-			"meta": {"kind": "tell", "workshop_card": receipt, "workshop_teller": teller, "text": str(receipt.get("text", ""))}}
+		_hear_public(g, Meeting, GameBoard.receipt_by_number(g, int(number)), ledger)
 	return ledger
+
+
+## Every card the town has heard, from its teller.
+static func _everything_public(g) -> Dictionary:
+	var Meeting = preload("res://game/game_meeting.gd")
+	var ledger: Dictionary = {}
+	for card in g.board:
+		if not card.get("deleted", false) and card.get("kind", "") != "hint":
+			_hear_public(g, Meeting, card, ledger)
+	return ledger
+
+
+static func _hear_public(g, Meeting, card: Dictionary, ledger: Dictionary) -> void:
+	if card.is_empty() or card.get("kind", "") == "deduction" or not Meeting.already_public(g, card):
+		return
+	var receipt: Dictionary = Evidence.normalize_card(card)
+	var teller: String = str(receipt.get("source", ""))
+	if teller == "" or teller == "player":
+		return  # the player's own word reaches it through the case, at its credibility
+	var eid: String = "tell:public:%s" % str(receipt.id)
+	ledger[eid] = {"eid": eid, "effects": [], "weight": 1.0, "rel": [teller, int(card.get("day", g.w.day)), "tell"],
+		"day": int(card.get("day", g.w.day)), "times": 1, "justs": [],
+		"meta": {"kind": "tell", "workshop_card": receipt, "workshop_teller": teller, "text": str(receipt.get("text", ""))}}
 
 
 static func _weigh_burdens(current: Dictionary, presentations: Dictionary, ledger: Dictionary) -> void:

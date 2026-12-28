@@ -196,7 +196,7 @@ exact deduction. Three parts, all in `Connections.refresh` (constants in `sim/tu
 - **The lift.** A stored case's cards count at their badge's share instead of 0.7: weak 0.8,
   moderate 0.9, strong or damning 1.0; no badge or contradicts, no lift. A revised case's badge is
   the one it would have in a town that never heard the version it replaces, while it's being edited and once
-  it's filed (`WorkshopCanvas.revising`, `ProfileJudge`); the "Already heard" note still counts that version. The case's own joint
+  it's filed (`WorkshopCanvas.revising`, `ProfileJudge`); the "old news" figure (`case_news.gd`) still counts that version. The case's own joint
   push counts in full, as before. The lift fades by the case fade (0.5) a day since it was
   stored. The badge is the Test juror's category on the case, graded on the acting value, so it says
   how hard the case will land rather than the bare deduction (Michael, Dec 16; about 1 case in 4
