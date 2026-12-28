@@ -165,7 +165,7 @@ afterwards. It has to be done before any of the three leaves the experimental sc
 - **11. Night movement (Beadle).** It walks to one block every night and can be seen there. It counts as one night-walker towards the script's five to seven, and towards the limit for the deal. It doesn't change what a night
   sighting means.
 - **12. Minions and Demons (Beadle).**
-  - **The Poisoner** can break it for a night, and may choose to go on doing so. On a night the Sexton tolls the bell, it can't be poisoned, and no Changeling walks.
+  - **The Poisoner** can break it for a night, and may choose to go on doing so. On a night the Sexton tolls the bell, it can't be poisoned, and a Changeling walks in its own face.
   - **The Changeling** can make it name the wrong person honestly.
   - **Vindictus's dark nights** leave it with "I didn't see them", whoever was there.
   - **A Scion's rise** doesn't touch it, since its report is about where someone was, not what they are.
