@@ -423,7 +423,7 @@ const LINES = {
 	# without the night ("I was out on the Docks"). Unsure: they can't tell a lie from a mistake.
 	"rebut_lied_about_me": ["{liar} says {claim} on {night}. That's not a mistaken sighting; I was home, and {liar} knows it.", "Test it against the rest: I was home on {night}. {liar}'s claim is false."],
 	"rebut_lied_about_me_unsure": ["I can't say what {liar} observed. I can say I was home on {night}.", "Separate what {liar} saw from who it was. It wasn't me. I was home on {night}."],
-	"rebut_lied_about_me_private": ["False. I was home on {night}. {liar} knows it, which makes it a lie, not an error.", "{liar} told the town {claim}? I was home on {night}. Weigh {liar}'s other claims accordingly."],
+	"rebut_lied_about_me_private": ["False. I was home on {night}. {liar} knows it, which makes it a lie, not an error.", "{liar} says {claim}? I was home on {night}. Weigh {liar}'s other claims accordingly."],
 	"rebut_lied_about_me_private_unsure": ["Error or lie, the claim is wrong. I was home on {night}.", "I won't guess at {liar}'s reason. The fact is I was home on {night}."],
 	"confront_bluff_marked": ["{reader}'s reading is true. I'm Marked. It reads me as evil, but I'm good."],   # Michael, Dec 12
 	"confront_reader_lying": ["{reader}'s reading is false. Ask what they stand to gain."],

@@ -729,7 +729,7 @@ func _fill_preview() -> void:
 		# Which experimental roles were allowed: with the case number, what it takes to deal this script again (Quill, Dec 26).
 		var allowed: Array = EXPERIMENTAL_KINDS.filter(func(k): return experimental[k[0]]).map(func(k): return k[1])
 		if dynamic_mode and not allowed.is_empty():
-			var line: Label = _label("Experimental allowed: " + ", ".join(PackedStringArray(allowed)), 15, UITheme.color("ink"))
+			var line: Label = _label("Experimental roles allowed: " + ", ".join(PackedStringArray(allowed)), 15, UITheme.color("ink"))
 			line.name = "ExperimentalAllowed"
 			line.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 			title.add_sibling(line)

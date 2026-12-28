@@ -144,7 +144,7 @@ func _run() -> void:
 	ncs.preview_btn.pressed.emit()
 	await _frames()
 	var allowed = ncs.preview_box.find_child("ExperimentalAllowed", true, false)
-	check(allowed != null and allowed.text == "Experimental allowed: Minions", "the sheet then says so beside the case number, since both are needed to deal the script again")
+	check(allowed != null and allowed.text == "Experimental roles allowed: Minions", "the sheet then says so beside the case number, since both are needed to deal the script again")
 	ncs.reroll_btn.pressed.emit()
 	await _frames()
 	check(_header(ncs.preview_box) == "Dynamic #%d (%d townsfolk)" % [ncs.case_seed, ncs.count] and ncs.case_seed != 4242, "Reroll redraws and the sheet follows (%s)" % _header(ncs.preview_box))
