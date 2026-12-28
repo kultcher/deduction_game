@@ -875,6 +875,7 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
 - **2026-12-27 (whom a Lamplighter counted, by role; Michael, Dec 27; playtest 54667):** The answer asked for faces, though a player explains a count by roles. → The model
   can take roles instead (`workshop/lamp_answer.gd`): the Demon, the script's walking Minions and gifts, and an Unrequited, each named by whoever has claimed it. Choosing more
   than were counted is allowed. The Workshop still shows faces until Herald's picker is approved. It's still a theory, scored for nothing and moving no beliefs. `test_lamp_answer`.
+  → On the card since 2026-12-28 (`_lamp_picker` in `ui/workshop_card_layout.gd`): a chip for each choice, what's left of the count, and a line in red when more are chosen than it allows.
 - **2026-12-27 (evil remembers being caught out; Michael, Dec 27):** Shown a sighting of its own night out, evil went on to hint at a gift that stays home, and then claimed it. → It remembers the night, and before it
   names or claims a gift it may take a spare that explains it. If not, it keeps quiet in private, and before the town it blunders. `test_caught_out_bluff`.
 - **2026-12-27 (a revised case's badge):** While the player edited a case the town had heard, the badge was judged with the heard version still standing beside the edit. Once the
