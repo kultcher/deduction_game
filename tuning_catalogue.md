@@ -44,7 +44,7 @@ reads through another tuning constant. An unindexed value is not necessarily unu
 | `IDLE_HAUNT_CHANCE` | `0.4` | Conversation & movement rates | `sim/world.gd`, `workshop/day_presence.gd` |
 | `HAUNT_SIGHTING_DAYS` | `2` |  | `game/game_day_night.gd` |
 | `HAUNT_SIGHTING_DAYS_TAVERN` | `3` |  | `game/game_day_night.gd` |
-| `TOWN_HALL_USES_PER_CASE` | `3` |  | `game/game_day_night.gd`, `sim/world.gd`, `sim/world_base.gd`, `ui/map_view.gd`, `ui/travel_confirm.gd` |
+| `TOWN_HALL_USES_PER_CASE` | `3` |  | `game/game_day_night.gd`, `sim/world.gd`, `sim/world_base.gd`, `ui/main.gd`, `ui/map_view.gd`, `ui/travel_confirm.gd` |
 | `PAIR_SILENCED_WEIGHT` | `0.02` |  | `sim/world.gd` |
 | `PAIR_TRUST_PIVOT` | `0.3` |  | `sim/world.gd` |
 | `PAIR_TRUST_SLOPE` | `2.0` |  | `sim/world.gd` |
@@ -524,6 +524,8 @@ reads through another tuning constant. An unindexed value is not necessarily unu
 | `EVIL_VOTE_SCION_COVER_MULT` | `0.70` |  | `sim/mind_vote.gd` |
 | `VOTE_BASE_NEED` | `0.45` | Voting threshold & player ballot leverage Was 0.52: lowered with the acting layer (Beadle's vote side; Michael, Dec 16: to main). | `game/workshop_why.gd`, `sim/mind_vote.gd` |
 | `REVENANT_CURSE_FEAR` | `0.30` | How far fearing the nominee is the Revenant pulls a good vote down (Michael, Dec 15: replaces the Dec 6 absolute veto). A voter less than this sure past its line holds back, for the curse; a surer one still votes to hang. Lifted at four or fewer alive, or when the voter takes the nominee for the Demon (MindVote.revenant_fear_cost). A good nominator weighs the same cost against its nominating bar. | `sim/mind_vote.gd` |
+| `REVENANT_FEAR_MAX_ALIVE_LIFTED` | `4` | Where that fear is lifted: this many alive or fewer, or the voter's own chance that the nominee is the Demon at this or more (Michael, Dec 15). | `sim/mind_vote.gd` |
+| `REVENANT_FEAR_DEMON_CHANCE_LIFTED` | `0.5` |  | `sim/mind_vote.gd` |
 | `VOTE_CONFIDENCE_SCALE` | `0.12` |  | `game/workshop_why.gd`, `sim/mind_vote.gd` |
 | `VOTE_DAY1_PENALTY` | `0.1` |  | `game/workshop_why.gd`, `sim/mind_vote.gd` |
 | `VOTE_PARANOIA_WEIGHT` | `0.20` |  | `game/workshop_why.gd`, `sim/mind_vote.gd` |
@@ -618,7 +620,7 @@ reads through another tuning constant. An unindexed value is not necessarily unu
 | `SHARE_TRAIT_TRUST_SCALE` | `0.3` |  | `game/game_conversation.gd` |
 | `SHARE_TRAIT_FRIEND_BONUS` | `0.15` |  | `game/game_conversation.gd` |
 | `SHARE_TRAIT_CAP` | `0.6` |  | `game/game_conversation.gd` |
-| `CASE_SUSPECT_AT` | `0.45` | "This case", an NPC's vibe check (Michael, Dec 6; DRAFT values, his call). Its hangings are tallied as taking stock reads them (TakingStock; Dec 17, which replaced CASE_RIGHT_AT 0.7 and CASE_WRONG_AT 0.3). They name a chief suspect from CASE_SUSPECT_AT (where an opinion turns to "I have my doubts"), and someone they trust most from CASE_TRUST_AT. | `sim/mind_dialogue.gd` |
+| `CASE_SUSPECT_AT` | `0.45` | "This case", an NPC's vibe check (Michael, Dec 6; values approved Dec 7). Its hangings are tallied as taking stock reads them (TakingStock; Dec 17, which replaced CASE_RIGHT_AT 0.7 and CASE_WRONG_AT 0.3). They name a chief suspect from CASE_SUSPECT_AT (where an opinion turns to "I have my doubts"), and someone they trust most from CASE_TRUST_AT. | `sim/mind_dialogue.gd` |
 | `CASE_TRUST_AT` | `0.6` |  | `sim/mind_dialogue.gd` |
 
 ## Questions
@@ -650,6 +652,12 @@ reads through another tuning constant. An unindexed value is not necessarily unu
 | `FULL_SCORE` | `1.0` | The score that earns the full push: about three good picks. Below it the push grows evenly from nothing. | `game/card_picks.gd` |
 | `MISS_SHARE` | `1.0` | How much of that a case with wrong picks loses, against what right ones would gain it (Michael, Dec 25: as much, but only as far as undoing what the case did; a blank answer is free). | `game/card_picks.gd` |
 | `RELEVANT_ODDS` | `1.5` | A pick counts only if it makes the case's claim at least this many times as likely. | `game/card_picks.gd` |
+
+## InfluenceReport
+
+| Constant | Value | Note | Used in |
+| --- | --- | --- | --- |
+| `TIPPED_MARGIN` | `0.05` | The influence report, on the reveal (game/influence_attribution.gd). A yes vote you moved is "tipped", rather than "won over", when it passed by less than this. | `game/influence_attribution.gd` |
 
 ## WhyLost
 
@@ -805,6 +813,9 @@ reads through another tuning constant. An unindexed value is not necessarily unu
 | `WATCH_BLUFF_AT_KILL` | `0.5` | Where an evil soul bluffing the Night Watch says it watched, on a night with a kill (Michael, Dec 22; Evil.watches_the_kill): the chance it's the murder block, with the Demon frame seen there, rather than the frame's home block. "More or less alternate": the murder is the stronger lie, but too obvious every time. | `sim/evil.gd` |
 | `FAKE_QUIET_CHANCE` | `0.4` | A faked quiet night (Michael, Dec 22; smarter evil 3.4; Evil.fake_quiet_target): the chance the Demon gives up its kill, on a night when an evil soul's Warden or Veteran bluff could use it. Raised from 0.2 (Michael, Dec 21): few nights qualify, and 0.4 shows it in about 1 game in 13. | `sim/evil.gd` |
 | `FAKE_QUIET_MIN_ALIVE` | `5` | Alive at nightfall, at least, for the Demon to give up its kill (approved with the design). | `sim/evil.gd` |
+| `FULL_PUSH_ALIVE` | `5` | The Demon frame gets the full push at this many alive or fewer (Michael, Dec 11), where a made-up Seer already frames every night (roles/seer.gd). | `sim/evil_frames.gd` |
+| `CORONER_BLUFF_TELLS_CHANCE` | `0.65` | An evil Coroner bluff the morning after a death: how often it says the dead were whom it chose when the list has no use to evil (always when it has), and how often it calls a good person who was hanged evil (Michael, Dec 26). | `sim/roles/coroner.gd` |
+| `CORONER_BLUFF_CALLS_EVIL_CHANCE` | `0.5` |  | `sim/roles/coroner.gd` |
 | `POISON_KEEP_CHANCE` | `0.5` |  | `sim/evil.gd` |
 | `POISON_KEEP_MIN_CLEARS` | `2` |  | `sim/evil.gd` |
 | `POISON_KEEP_BONUS` | `4.0` |  | `sim/evil.gd` |

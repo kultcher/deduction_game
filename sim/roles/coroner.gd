@@ -219,6 +219,12 @@ func _confide_to(w, n, to: String) -> Dictionary:
 	return e
 
 
+## The choice it has told somebody, true whoever it's asked of: it isn't in info_log.
+func told_apart(n) -> Array:
+	var told: Dictionary = n.dialogue_memory.get("coroner_confided", {})
+	return [told.entry] if told.has("entry") else []
+
+
 ## Asked by the Demonologist about its gift while its person lives (docs/design/coroner_lines.md, a and b; Michael, Dec 25). They can be the one
 ## it tells, trusted as much as a friend would have to be. Otherwise it says it has chosen, and why it won't say whom.
 func answer_gift_custom(w, n, _first_time: bool, tier: int, lines: Array, facts: Array, mind, _night_name: Callable, _block_name: Callable) -> Dictionary:
@@ -456,7 +462,7 @@ func run_morning_bluff(w, n) -> bool:
 		return false
 	var lists: Array = dead.map(func(m): return made_up_list(w, n, m))
 	var useful: Array = lists.filter(func(l): return l.useful)
-	if useful.is_empty() and not w.decision_roll(n, "coroner_bluff_tells", 0.65):
+	if useful.is_empty() and not w.decision_roll(n, "coroner_bluff_tells", Tuning.Evil.CORONER_BLUFF_TELLS_CHANCE):
 		return false
 	var l: Dictionary = useful[0] if not useful.is_empty() else w.pick(lists)
 	plan["coroner_bluff_resolved_" + n.id] = true
@@ -507,7 +513,7 @@ func made_up_list(w, n, ex) -> Dictionary:
 		# A dead teammate: blend in, or cover for them (Michael, Nov 18; Evil.blend_chance).
 		align = "evil" if w.chance(Evil.blend_chance(w, n, true)) else "good"
 		whys.append("called the late %s, a teammate, %s" % [ex.id, "evil, to pass as honest" if align == "evil" else "good, to cover for them"])
-	elif str(ex.death_cause) == "executed" and not C_GD().never_reads_evil(w, ex) and w.decision_roll(n, "coroner_bluff_calls_evil", 0.5):
+	elif str(ex.death_cause) == "executed" and not C_GD().never_reads_evil(w, ex) and w.decision_roll(n, "coroner_bluff_calls_evil", Tuning.Evil.CORONER_BLUFF_CALLS_EVIL_CHANCE):
 		align = "evil"
 		whys.append("called %s, hanged and good, evil" % ex.id)
 	var useful: bool = not whys.is_empty()

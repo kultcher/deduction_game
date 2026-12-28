@@ -222,9 +222,9 @@ static func score_ballot(ctx: Dictionary, player_yes: bool, alternate: Dictionar
 static func revenant_fear_cost(w, v, nominee: String) -> float:
 	if not revenant_curse_feared(w, v, nominee):
 		return 0.0
-	if w.living().size() <= 4:
+	if w.living().size() <= Tuning.Meeting.REVENANT_FEAR_MAX_ALIVE_LIFTED:
 		return 0.0
-	if float(load("res://workshop/demon_candidates.gd").demon_chances_of_npc(v).get(nominee, 0.0)) >= 0.5:
+	if float(load("res://workshop/demon_candidates.gd").demon_chances_of_npc(v).get(nominee, 0.0)) >= Tuning.Meeting.REVENANT_FEAR_DEMON_CHANCE_LIFTED:
 		return 0.0
 	return Tuning.Meeting.REVENANT_CURSE_FEAR
 

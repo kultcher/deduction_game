@@ -566,6 +566,11 @@ func may_pass_on(_w, _entry: Dictionary) -> bool:
 	return true
 
 
+## What `n` has said by this gift that isn't kept among its readings (Coroner: whom it chose, told before they died).
+func told_apart(_n) -> Array:
+	return []
+
+
 ## Lines added once `n` has told the town this reading (Coroner: a reader who isn't on its list).
 func after_public_reading(_w, _n, _entry: Dictionary, _lines: Array, _facts: Array, _mind) -> void:
 	pass

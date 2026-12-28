@@ -1047,6 +1047,9 @@ class Meeting:
 	## voter takes the nominee for the Demon (MindVote.revenant_fear_cost). A good nominator weighs
 	## the same cost against its nominating bar.
 	const REVENANT_CURSE_FEAR = 0.30
+	## Where that fear is lifted: this many alive or fewer, or the voter's own chance that the nominee is the Demon at this or more (Michael, Dec 15).
+	const REVENANT_FEAR_MAX_ALIVE_LIFTED = 4
+	const REVENANT_FEAR_DEMON_CHANCE_LIFTED = 0.5
 	const VOTE_CONFIDENCE_SCALE = 0.12
 	const VOTE_DAY1_PENALTY = 0.1
 	const VOTE_PARANOIA_WEIGHT = 0.20
@@ -1190,7 +1193,7 @@ class Dialogue:
 	const SHARE_TRAIT_FRIEND_BONUS = 0.15
 	const SHARE_TRAIT_CAP = 0.6
 
-	## "This case", an NPC's vibe check (Michael, Dec 6; DRAFT values, his call). Its hangings are
+	## "This case", an NPC's vibe check (Michael, Dec 6; values approved Dec 7). Its hangings are
 	## tallied as taking stock reads them (TakingStock; Dec 17, which replaced CASE_RIGHT_AT 0.7 and
 	## CASE_WRONG_AT 0.3). They name a chief suspect from CASE_SUSPECT_AT (where an opinion turns to
 	## "I have my doubts"), and someone they trust most from CASE_TRUST_AT.
@@ -1257,6 +1260,11 @@ class CardPicks:
 	## A pick counts only if it makes the case's claim at least this many times as likely.
 	const RELEVANT_ODDS = 1.5
 
+
+class InfluenceReport:
+	## The influence report, on the reveal (game/influence_attribution.gd). A yes vote you moved is "tipped", rather than "won over", when
+	## it passed by less than this.
+	const TIPPED_MARGIN = 0.05
 
 class WhyLost:
 	## "Why you lost", on the reveal (game/why_lost.gd; Michael, Dec 26). Someone stood out if the player's board gave them at least this
@@ -1580,6 +1588,12 @@ class Evil:
 	const FAKE_QUIET_CHANCE = 0.4
 	## Alive at nightfall, at least, for the Demon to give up its kill (approved with the design).
 	const FAKE_QUIET_MIN_ALIVE = 5
+	## The Demon frame gets the full push at this many alive or fewer (Michael, Dec 11), where a made-up Seer already frames every night (roles/seer.gd).
+	const FULL_PUSH_ALIVE = 5
+	## An evil Coroner bluff the morning after a death: how often it says the dead were whom it chose when the list has no use to evil (always when it has),
+	## and how often it calls a good person who was hanged evil (Michael, Dec 26).
+	const CORONER_BLUFF_TELLS_CHANCE = 0.65
+	const CORONER_BLUFF_CALLS_EVIL_CHANCE = 0.5
 	const POISON_KEEP_CHANCE = 0.5
 	const POISON_KEEP_MIN_CLEARS = 2
 	const POISON_KEEP_BONUS = 4.0

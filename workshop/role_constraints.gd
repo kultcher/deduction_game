@@ -1093,12 +1093,21 @@ static func forbidding_claim_tick(card: Dictionary, cards: Array) -> int:
 static var burden_factor_override: float = -1.0
 static var _names_evil_cache: Dictionary = {}
 
+## Whether a reading is about `who`: it names them or, naming nobody, the block they live on (a Veteran's attacker). A Clerk's pair
+## or a Seer's "no" makes everyone it doesn't name a little likelier to be evil, and is about none of them (found by Beadle, Dec 28).
+static func _is_about(view: Dictionary, card: Dictionary, who: int) -> bool:
+	var told: String = JSON.stringify(card.get("data", {}))
+	var in_it := func(x) -> bool: return str(x) != "" and told.contains("\"%s\"" % str(x))
+	return in_it.call(view.people[who].id) or (not view.people.any(func(p): return in_it.call(p.id)) and in_it.call(view.people[who].get("home", "")))
+
 ## Whether an unquoted reading card points at `who` being evil: over the deal's worlds, its
 ## content holds more often where `who` is evil than where they're good and hold no burden
 ## (a Seer's yes in a pair with them, a Dowser count over a group with them). General: read
 ## off the judge, no list of gifts.
 static func names_evil(view: Dictionary, card: Dictionary, who: int) -> bool:
 	if card.get("kind", "") != "report" or card.get("quoted", false) or ids_of(view).find(str(card.get("source", ""))) == who:
+		return false
+	if not _is_about(view, card, who):
 		return false
 	var Solver = load("res://workshop/solver.gd")
 	# Keyed on the card's content as well as its id: a later case can reuse an id for a
