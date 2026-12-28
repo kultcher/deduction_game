@@ -149,7 +149,7 @@ doesn't apply to someone a rumour has named for that same Burden (#1570). Where 
 only 15% of the time.
 
 **Bluffing it.** The reading is made up on the first night:
-- **If the Ill-Omened is in play,** it names the real holder beside a teammate (Dec 28), unless evil is framing the holder as the Demon. If the lie looks weak, only the teammate is swapped.
+- **If the Ill-Omened is in play,** it names the real holder beside a teammate (Dec 28), unless evil is framing the holder as the Demon. If the lie looks weak, only the teammate is swapped. If evil comes to frame the holder as the Demon before it's told, it's reworked into another Burden without them.
 - **Otherwise, 35% of the time,** if Delusional is on the script, it says one of two good people is Delusional.
 - **The rest of the time** it names a teammate beside a good person, with any Burden from the script, picked at random. It never picks the Ill-Omened while a real one is in play.
 - **If the lie looks weak,** it can swap either person for a bystander.

@@ -164,6 +164,8 @@ func _names_the_omen() -> void:
 	var seen: int = 0
 	var frames: int = 0
 	var wrong: Array = []
+	var reworked: Array = [0, 0]
+	var bad_rework: Array = []
 	for s in range(FROM, FROM + 2 * COHORT):
 		var sc = ScriptDef.default_script()
 		sc.forced = ["ill_omened"]
@@ -183,5 +185,17 @@ func _names_the_omen() -> void:
 				seen += 1
 				if e.data.secret != "ill_omened" or not h in e.data.pair or not e.data.pair.any(func(id): return w.by_id[id].is_evil()):
 					wrong.append([s, h, e.data])
+				# Reworked before it's told: the holder stays, or, once evil frames them as the Demon, neither they nor their Burden is in it (Codex on #1624).
+				var was: String = str(w.evil_plan.get("demon_frame", ""))
+				for framed in [false, true]:
+					w.evil_plan["demon_frame"] = h if framed else was
+					for alt in C.role_def("rumormonger").bluff_alternatives(w, n, w.evil_plan, "", null, e):
+						reworked[int(framed)] += 1
+						var d: Dictionary = alt.entry.data
+						if (h in d.pair) == framed or (d.secret == "ill_omened") == framed:
+							bad_rework.append([s, framed, d])
+				w.evil_plan["demon_frame"] = was
 	print("evil Rumormongers with the Ill-Omened in play: %d, and %d where they're the Demon frame" % [seen, frames])
+	_check(reworked[0] > 50 and reworked[1] > 50 and bad_rework.is_empty(),
+		"reworked, it keeps the holder, or drops both them and their Burden once they're the Demon frame (%d, %d; %s)" % [reworked[0], reworked[1], str(bad_rework.slice(0, 2))])
 	_check(seen >= 8 and wrong.is_empty(), "an evil Rumormonger names the real Ill-Omened beside a teammate (%s)" % str(wrong.slice(0, 3)))

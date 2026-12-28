@@ -149,14 +149,22 @@ func bluff_alternatives(w, n, _plan: Dictionary, _s: String, _mate, entry: Dicti
 	var pair: Array = d.get("pair", [])
 	var sk: String = str(d.get("secret", ""))
 	var out: Array = []
-	var omen: String = _omen_to_name(w, n) if sk == "ill_omened" else ""
+	# A true rumour of the Ill-Omened stays true: only the other name changes. If evil has come to frame the holder as the Demon since, they can't be named
+	# at all, and nobody else may be given their Burden, so it becomes another one (Codex on #1624).
+	var omen: String = str(w.evil_plan.get("omen_holder", "")) if sk == "ill_omened" else ""
+	var burdens: Array = [sk]
+	var swapped: Array = pair.filter(func(id): return id != omen)
+	if omen in pair and _omen_to_name(w, n) == "":
+		burdens = w.case_script.secrets.filter(func(b): return b != "ill_omened")
+		swapped = [omen]
 	for i in range(pair.size()):
-		if pair[i] == omen:
-			continue   # a true rumour of the Ill-Omened stays true: only the other name changes
+		if not pair[i] in swapped:
+			continue
 		for b in bluff_bystanders(w, n):
 			if b in pair:
 				continue
 			var p2: Array = pair.duplicate()
 			p2[i] = b
-			out.append({"entry": {"data": {"pair": p2, "secret": sk}, "text": "I heard that one of %s is %s" % [w._names(p2), w._secret_phrase(sk)]}, "why": "names %s instead" % str(p2)})
+			for sk2 in burdens:
+				out.append({"entry": {"data": {"pair": p2, "secret": sk2}, "text": "I heard that one of %s is %s" % [w._names(p2), w._secret_phrase(sk2)]}, "why": "names %s instead" % str(p2)})
 	return cap_alternatives(w, out)
