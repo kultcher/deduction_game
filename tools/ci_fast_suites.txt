@@ -383,6 +383,7 @@ test_withheld_cost
 test_witness_window_alibi
 test_wording_23973
 test_wording_89077
+test_words_fit_votes
 test_workshop
 test_workshop_attention
 test_workshop_canvas

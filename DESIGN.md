@@ -1821,6 +1821,9 @@ log, never in `w.npcs`. Plan and history: `docs/archive/shadow_self_plan.md`.
   that saves its Demon from the block. Having spoken against someone, it doesn't speak up for them.
   Answering a case, it gives whichever of its two answers (its good self's, or evil's) agrees with
   what it said; if neither does, the case has changed its mind, and it stands by that from then on.
+- **What anyone says before a vote fits how they mean to vote** (Michael, Dec 27; playtests 54667 and 76676). Meaning
+  to vote yes, they don't speak up for the nominee; meaning to vote no, they don't speak against them. The words give
+  way, not the vote. Someone who turns a case down as pointing elsewhere, but would still hang its subject, says so.
 - **Evil reads as evil** (casting aspersions with no information; doubting sound
   deductions). Largely addressed by the shadow self; off the backlog as an item (Michael,
   Nov 18), kept as an ongoing concern.
