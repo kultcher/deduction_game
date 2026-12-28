@@ -11,6 +11,8 @@ Rules marked *(small call)* were made by the leads or Seneschal, and weren't put
 
 Each is a variant of a role we have. The originals stay.
 
+**The Wakeman is likely to replace the Night Watch** (Michael, Dec 28). It isn't decided: Michael plans to test the Wakeman and the Diviner before release and settle it then (Dec 26).
+
 ---
 
 ## 1. Diviner (a Dowser rework)

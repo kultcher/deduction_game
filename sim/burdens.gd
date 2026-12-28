@@ -568,7 +568,7 @@ static func with_errand(w, o, fact: Dictionary) -> Dictionary:
 	fact.merge(errand_extras(w, o), true)
 	# A confession that answers for a night keeps the night in its card's words, so the same love
 	# confessed for two nights is two cards, not one card told twice (playtest 58715: Merrin's
-	# Night 3 confession rejoined her Night 2 card; Michael, Dec 20, via Herald). DRAFT wording.
+	# Night 3 confession rejoined her Night 2 card; Michael, Dec 20, via Herald). Wording approved (Michael, Dec 28).
 	if nd >= 0 and fact.get("burden", false):
 		fact["text"] = str(fact["text"]).trim_suffix(".") + (" (out on night %d)." % nd)
 	return fact

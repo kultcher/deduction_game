@@ -1,5 +1,8 @@
 # Wording for Michael to look over (Dec 28, 2026)
 
+**Status:** all approved by Michael (Dec 28) and built, except row 9 (the manual's blurbs), which he'll read when he next does the
+manual, and the two composers' licences, which are his to check.
+
 From the maintenance report of Dec 28 (item 4, section C, and Dec 14's A15). Collected by Claude-Herald. Everything here
 is on screen today unless it says otherwise. Each has a recommendation, so a plain "yes" is enough.
 

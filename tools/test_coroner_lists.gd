@@ -249,6 +249,50 @@ func _bluff() -> void:
 	_reads(f, w.demon(), f.x)
 	f.p.info_log.append({"role": "coroner", "day": 1, "data": {"target": f.y.id, "chosen": 1, "assigned": true}, "text": "test", "shared": true, "fake": true, "true": false})
 	check(_liar(f).is_empty(), "having said it chose someone else, it can't claim whoever just died")
+	_turned()
+
+## A real Coroner turned by the Revenant's curse goes on claiming its own gift (maintenance report, Dec 28, A8). It chooses on day 1, as it can. In
+## "list" its person dies that night, it learns the real list from its gift and tells the town, and the curse takes it that evening; otherwise the
+## curse takes it on day 1. Either way `x` dies the night after. Set by hand: whom it chooses and tells, the deaths, and the curse falling on it.
+func _turned() -> void:
+	var def = C.role_def("coroner")
+	for told in ["", "list", "x", "y"]:
+		var f: Dictionary = _deal()
+		var w = f.w
+		w.day = 1
+		w.phase = C.EVENING
+		f.n.coroner_target = {"": f.y, "list": f.z, "x": f.x, "y": f.y}[told].id
+		f.n.coroner_day = 1
+		if told == "list":
+			w.day = 2
+			w.phase = C.MORNING
+			_night_kill(f, f.z)
+			check(def.run_morning_gift(w, f.n) and f.n.coroner_resolved, "(it learns its real list)")
+			w.phase = C.EVENING
+			w.open_meeting()
+			MindMeeting._go_public(w, f.n, [], [], true)
+			check(def._list_told(f.n), "(and tells the town)")
+		elif told != "":
+			def._confide_to(w, f.n, f.z.id)
+		w.turn_evil(f.n, "test")
+		w.day += 1
+		w.phase = C.MORNING
+		_night_kill(f, f.x)
+		_draw(w, "coroner_bluff_tells", 0.0)
+		var before: int = f.n.info_log.size()
+		var gave: bool = def.run_morning_bluff(w, f.n)
+		var want: bool = told in ["", "x"]
+		check(gave == want and f.n.info_log.size() == before + int(want), "turned, %s" % {"": "having told nothing, it may make up a list", "list": "its real list told, it never gives a second",
+			"x": "having told a friend it chose the one who died, it may make up theirs", "y": "having told a friend it chose someone else, it can't claim whoever just died"}[told])
+		if told == "list":
+			check(def.answer_gift_custom(w, f.n, false, 4, [], [], load("res://sim/mind.gd"), Callable(), Callable()).is_empty(), "nor, asked, says it won't tell whom it chose")
+		w.decision_draw_override = Callable()
+
+## The Demon came for `m` last night.
+func _night_kill(f: Dictionary, m) -> void:
+	_dies(f, m, "demon")
+	var d = f.w.demon()
+	f.w.ability_log.append({"role": str(d.role), "by": d.id, "who": [m.id], "day": f.w.day - 1, "phase": C.NIGHT, "works": true, "why": ""})
 
 func _friend() -> void:
 	for side in ["good", "evil"]:
