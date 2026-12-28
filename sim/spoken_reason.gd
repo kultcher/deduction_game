@@ -10,6 +10,7 @@ extends RefCounted
 const C = preload("res://sim/content.gd")
 const Tuning = preload("res://sim/tuning.gd")
 const Cause = preload("res://workshop/suspicion_cause.gd")
+const Chronology = preload("res://workshop/chronology.gd")
 const Whys = preload("res://workshop/reason_attribution_whys.gd")
 const Nomination = preload("res://sim/mind_nomination.gd")
 
@@ -107,7 +108,11 @@ static func clause(w, n, t_id: String, cause: Dictionary, told: Callable) -> Str
 	# Two accounts of their own of one night: home first, whichever they gave last.
 	if not beside.is_empty() and str(beside.source) == t_id and told.call(beside):
 		var home: Dictionary = card if Cause.at_home(card, t_id) else beside
-		var out: String = _at_work(beside if home == card else card)
+		var away: Dictionary = beside if home == card else card
+		# Owned to later, whatever they said it was for (Michael, Dec 28).
+		if away.get("admitted", false):
+			return "they said they were home %s, and later owned they'd been out" % when if _told_at(away) >= _told_at(home) else ""
+		var out: String = _at_work(away)
 		return "they said they were home %s, and also that they were %s" % [when, out] if out != "" else ""
 	var first: String = _statement(w, card, when)
 	if first == "":
@@ -143,6 +148,10 @@ static func _statement(w, card: Dictionary, when: String) -> String:
 			if Cause.walks(str(card.role)) and when != "":
 				return "they said they were %s %s" % [_at_work(card), when]
 	return ""
+
+
+static func _told_at(card: Dictionary) -> int:
+	return Chronology.tick(Chronology.statement_time(card))
 
 
 ## Their gift's work, as an outing. "" when they own to being out and don't say what for: that isn't ours to add (Codex on #1591).

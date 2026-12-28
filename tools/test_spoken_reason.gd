@@ -48,7 +48,23 @@ func _words() -> void:
 	var nobody := _card("report", "nisha", {"role": "monitor", "data": {"block": "docks", "walked": false}})
 	var both: String = "they said they were home on the first night, and also that they were keeping watch on the Market"
 	check(said.call(home, watch) == both and said.call(watch, home) == both, "two accounts of their own of one night, home first whichever came last")
-	check(said.call(home, _card("sighting", "nisha", {"admitted": true, "block": "market"})) == "", "owning to a walk without saying why isn't called their duty")
+	# A story that changed: home, and then owned to being out (Michael, Dec 28). Only that way round, and never called their duty (Codex on #1591).
+	var told_home := home.merged({"reported_at": {"day": 2, "phase": "morning"}})
+	var owned := _card("sighting", "nisha", {"admitted": true, "block": "market", "reported_at": {"day": 2, "phase": "evening"}})
+	var changed: String = "they said they were home on the first night, and later owned they'd been out"
+	check(said.call(told_home, owned) == changed and said.call(owned, told_home) == changed, "home, and later owned they'd been out")
+	check(said.call(home.merged({"reported_at": {"day": 3, "phase": "morning"}}), owned) == "", "not when the walk was owned to first")
+	# Anyone may say it, of anyone: whose side either is on doesn't come into it.
+	var pairs := 0
+	var same := 0
+	for speaker in w.npcs:
+		for subject in w.npcs:
+			if speaker == subject:
+				continue
+			pairs += 1
+			var by := {"source": subject.id, "subject": subject.id, "subjects": [subject.id]}
+			same += int(Spoken.clause(w, speaker, subject.id, {"card": told_home.merged(by, true), "beside": owned.merged(by, true), "why": ""}, yes) == changed)
+	check(same == pairs and w.npcs.any(func(x): return x.is_evil()), "good and evil both say it, and it's said of both (%d of %d pairs)" % [same, pairs])
 	check(said.call(home, _card("sighting", "nisha", {"guard_claim": "edda", "block": "market"})) == "they said they were home on the first night, and also that they were standing guard at someone's door", "a Warden's guard is")
 	check(said.call(home, seen) == "they said they were home on the first night, but Jory saw them out", "home, and seen out")
 	check(said.call(home) == "" and said.call(watch) == "", "being home, or at work, is nothing against them alone")

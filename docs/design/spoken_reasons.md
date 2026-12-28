@@ -1,6 +1,6 @@
 # What people say when they suspect someone (wording for Michael)
 
-**Claude-Quill, Dec 28, 2026.** Built on `claude/spoken-reasons`. **Michael approved all fifteen clauses on Dec 28** (through Seneschal). Why: [suspicion-journeys.md](../playtests/suspicion-journeys.md).
+**Claude-Quill, Dec 28, 2026.** Built on `claude/spoken-reasons`. **Michael approved the first fifteen clauses, then the sixteenth, on Dec 28** (through Seneschal). Why: [suspicion-journeys.md](../playtests/suspicion-journeys.md).
 
 Today people often give a vague reason, or an old one, for a suspicion that has a plain cause. Now they name the cause, and what it doesn't fit. **Only the words change:** whom they
 suspect, accuse, nominate and vote for, and the cards they cite, are the same.
@@ -16,6 +16,7 @@ and [every voice](#every-voice) is shown with it further down.
 |---|---|---|
 | 1 | They say they were home, and were seen | they said they were home last night, but Jory saw them out |
 | 2 | They told two stories about one night | they said they were home last night, and also that they were keeping watch on the Market |
+| 16 | They said they were home, and later admitted being out (added and approved Dec 28) | they said they were home last night, and later owned they'd been out |
 | 3 | A Monitor says nobody passed, and the speaker is a known Lamplighter | they said no one passed their house last night, but I walk the lamps past it every night |
 | 4 | The same, and somebody else is a known Lamplighter | they said no one passed their house last night, but Edda walks the lamps past it every night |
 | 5 | The same, and somebody was seen out | they said no one passed their house last night, but Jory saw Edda out that night |

@@ -26,7 +26,7 @@ Dec 27 (through Seneschal): name the cause (A), what it doesn't fit (B), what ea
   of its good self's, and none was about someone it had made such a claim about. Beadle's rule if it ever comes up: skip it, and use the older reason before leaving a blank.
 - **Merging with Beadle's `claude/beadle-my-reasons`:** both change `Mind.answer_opinion`. Keep both parts; evil that holds back isn't given a borrowed reason.
 
-**Wording:** Michael approved all fifteen clauses and the four constants on Dec 28 (through Seneschal).
+**Wording:** Michael approved the first fifteen clauses, the four constants, and then a sixteenth clause ("and later owned they'd been out"), on Dec 28 (through Seneschal).
 
 **New constants:** `SPOKEN_CAUSE_MIN_SHARE` (a quarter of the suspicion must rest on a card to name it), `SPOKEN_CAUSE_TESTS` and `SPOKEN_BESIDE_TESTS` (2 cards tried), `SPOKEN_TEST_MAX_CARDS`
 (12). The last three only limit time.
