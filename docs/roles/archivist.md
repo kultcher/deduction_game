@@ -145,8 +145,8 @@ The hint it can give is "a gift of official business", shared with the Chronicle
 
 ## Evil and the Archivist
 
-**Killing and poisoning it.** Before its reading could have come out, a claim is worth 3.0, like most information gifts. From day 1 it's worth nothing extra, because its knowledge is
-already out.
+**Killing and poisoning it.** Before its reading could have come out, a claim is worth 3.0, like most information gifts. From day 1 it's worth nothing, because its knowledge is
+already out, and a spent gift takes 2.0 off as well (Michael, Dec 22). So one who has claimed is less likely to be killed than someone who has claimed nothing.
 
 **Bluffing it.** The reading is made up on the first night. It names evil's Minion frame beside a good person picked at random, as a Minion on the script that isn't in play about
 two times in three, and otherwise one that is. With another Minion in play, it's the Revenant about one time in ten; with the Revenant alone, whenever the draw is to name one in play (Michael, Dec 27; `bluff_minion`). If the lie looks weak, it can swap
@@ -174,6 +174,7 @@ the same rule. While evil is trying to get its own Revenant hanged, it never say
 | `Storyteller.MISTAKEN_PLAUSIBLE_SHARE` | 0.5 | How often a broken reading names a Minion in play when the lean doesn't decide |
 | `Storyteller.PROVES_ITSELF_WEIGHT` | 0.1 | How often the Martyr is left in as a choice |
 | `Evil.KILL_SPENT_INFO_CLAIM` | 0.0 | What its claim is worth to the Demon once its reading is out |
+| `Evil.KILL_GIFT_SPENT` | -2.0 | What a spent gift takes off |
 
 **Tests:** `test_storyteller_batch1` (the readings under each lean), `test_storyteller_self_proving` (the Martyr), `test_roles_official`,
 `test_archivist_bluff_minion` (which Minion a made-up reading names).

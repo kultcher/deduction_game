@@ -1,7 +1,6 @@
 ## The player's own abilities, in a window of their own (Michael, Dec 6): for now the Ward and
 ## Clemency, with what's left of each this case, and the nightly Lookout (Michael, Dec 7). Its
-## own button sits between Case board and Notes. The window's name is a working title, drafts
-## below for Michael.
+## own button sits between Case board and Notes. The window's name is a working title.
 extends RefCounted
 
 const UITheme = preload("res://ui/theme.gd")
@@ -72,7 +71,7 @@ static func fill(m) -> void:
 		body.add_theme_color_override("font_color", UITheme.color("ink"))
 		col.add_child(body)
 
-## "Ready" or "Used" (DRAFT), from what's left this case; "Each night" for one with no limit.
+## "Ready" or "Used", from what's left this case (approved by Michael, Dec 28); "Each night" for one with no limit.
 static func status(m, a: Dictionary) -> String:
 	if str(a.tool) == "":
 		return "Each night"

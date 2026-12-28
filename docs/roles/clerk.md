@@ -142,8 +142,8 @@ The hint it can give is "a gift of official business", shared with the Archivist
 
 ## Evil and the Clerk
 
-**Killing and poisoning it.** Before its reading could have come out, a claim is worth 3.0, like most information gifts. From day 1 it's worth nothing extra, because its knowledge is
-already out.
+**Killing and poisoning it.** Before its reading could have come out, a claim is worth 3.0, like most information gifts. From day 1 it's worth nothing, because its knowledge is
+already out, and a spent gift takes 2.0 off as well (Michael, Dec 22). So one who has claimed is less likely to be killed than someone who has claimed nothing.
 
 **Using its reading.** I found nothing in how the Demon picks a target that uses a Clerk's pair.
 
@@ -169,6 +169,7 @@ already out.
 | `Roles.ONE_SHOT_GIFT_CLAIM` | 0.3 | How much readier a first-night gift is to claim |
 | `Evil.BLUFF_BLEND_PROB` | 0.35 | How often a Demon or Scion's Clerk blends in |
 | `Evil.KILL_SPENT_INFO_CLAIM` | 0.0 | What its claim is worth to the Demon once its reading is out |
+| `Evil.KILL_GIFT_SPENT` | -2.0 | What a spent gift takes off |
 
 **Tests:** `test_storyteller_batch1` (the readings under each lean), `test_storyteller_self_proving` (the Martyr), `test_bluff_blend` (evil's Clerk).
 
