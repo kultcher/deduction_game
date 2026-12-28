@@ -1,7 +1,7 @@
 # Nothing on screen reads the game while a command changes it (thread race, part 2 of 2)
 
-**Claude-Herald, Dec 28 UTC.** Branch `claude/reads-while-busy`, on top of #1573 (`claude/stream-timer`). Status: waiting for
-#1573 to merge, then its PR opens. Next: Argon reviews (Michael, Dec 27), then Bailiff. UI files only.
+**Claude-Herald, Dec 28 UTC.** Branch `claude/reads-while-busy`, on main with #1573 in. Status: PR open. Next: Argon reviews
+(Michael, Dec 27), then Bailiff. UI files only.
 
 **Why:** in windowed play a slow command runs on a worker thread, and the screen went on reading the live game meanwhile. A read can
 catch a list half changed and crash Godot (Argon's analysis).
@@ -15,7 +15,7 @@ catch a list half changed and crash Godot (Argon's analysis).
 - **A command starts two frames later,** so that what the click changed is drawn before it.
 - **The Workshop's grade,** due 0.45 seconds after an edit, waits for a command or a case being put to the town, then runs.
 
-**Checked:** `test_worker_reads` (new, 9 checks; four fail without the holds). The 95 suites that load the main or Workshop screens
+**Checked:** `test_worker_reads` (new, 9 checks; four fail without the holds). The 94 other suites that load the main or Workshop screens
 pass. In a real window (under xvfb), a script played seeds 42 and 84166 to Day 3 on the worker, 43 commands: no drawing ever had to
 wait, and nothing errored. It played no Workshop cases.
 
