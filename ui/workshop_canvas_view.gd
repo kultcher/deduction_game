@@ -23,6 +23,7 @@ const UITheme = preload("res://ui/theme.gd")
 const TraceSolver = preload("res://workshop/trace_solver.gd")
 const LocationSolver = preload("res://workshop/location_solver.gd")
 const TraceTooltip = preload("res://ui/trace_tooltip.gd")
+const GradeTip = preload("res://ui/workshop_grade_tip.gd")
 const TermDefs = preload("res://ui/term_defs.gd")
 const AssumptionCards = preload("res://ui/workshop_assumptions.gd")
 const WorkshopString = preload("res://ui/workshop_string.gd")
@@ -62,12 +63,19 @@ var put_away: Dictionary = {}       # assumption id -> true (a tab) or false (op
 var assumed_at: Array = []          # where each is on screen
 var needed: Dictionary = {}         # card id -> the unmade choices on it that can matter (game/case_choices.gd)
 var badges: Dictionary = {}   # id -> {category, text, reason, ready, issues} from the test juror
+var _tip_case: String = ""        # the premise whose grade the tooltip under the pointer is for
+var _grade_tip: Dictionary = {}   # that tooltip, while it's up: {"case", "text", "label"}
 var clashing: Dictionary = {} # card ids the test juror says clash with the chosen explanation
 var gather_set: Callable     # (person) -> their circumstantial record (game/circumstantial_set.gd), for a card that holds some
 var detail_label: Callable    # (node) -> {text, icon}: the premise's extra field, if any
 const PREMISE_H = 236.0
 const STRENGTH_COLORS = {"empty": Color("8a8378"), "contradicts": Color("b55a4c"), "none": Color("8a8378"), "weak": Color("c98a3d"), "moderate": Color("c9b03d"), "strong": Color("5f9a55"), "damning": Color("3e7f47")}
 const STRENGTH_TEXT = {"empty": "No evidence", "contradicts": "Argues against", "none": "Negligible", "weak": "Weak", "moderate": "Moderate", "strong": "Strong", "damning": "Damning"}
+
+## The grade in words, first in its tooltip (Michael, Dec 27).
+const GRADE_SAYS = {"contradicts": "To an average townsperson, this case argues against the premise.", "none": "To an average townsperson, this case doesn't support the premise.",
+	"weak": "To an average townsperson, this case weakly supports the premise.", "moderate": "To an average townsperson, this case moderately supports the premise.",
+	"strong": "To an average townsperson, this case strongly supports the premise."}
 
 ## The top tier (Michael, Nov 19): "Damning" on an accusing premise, "Conclusive" on any other,
 ## a deeper green with the gold of the portrait ring around it.
@@ -325,6 +333,8 @@ func _draw_premise(id: String, rect: Rect2) -> void:
 			chip_text = STRENGTH_TEXT.get(badge.category, badge.category)
 			chip_color = STRENGTH_COLORS.get(badge.category, chip_color)
 			var juror_text: String = badge.get("text", "")
+			var shown_grade: String = badge.category
+			var top_line: String = ""
 			if badge.category == "damning":
 				var top: Dictionary = top_tier(id)
 				if top.is_empty():
@@ -333,42 +343,30 @@ func _draw_premise(id: String, rect: Rect2) -> void:
 					var earned: String = CaseEval.category(float(badge.get("lr", 1.0)))
 					chip_text = STRENGTH_TEXT.get(earned, earned)
 					chip_color = STRENGTH_COLORS.get(earned, chip_color)
-					juror_text = CaseEval.category_text(earned)
+					shown_grade = earned
 				else:
 					chip_text = top.label
-					juror_text = top.line
+					top_line = top.line
 					ring = TOP_RING
-			var notes: Array = []
+			var points_away: bool = badge.get("points_elsewhere", false) and badge.get("headline", "") == ""
 			if badge.get("headline", "") != "":
 				chip_text = "Doesn't fit"
 				chip_color = Color("b55a4c")
-				notes.append(badge.headline + " The clashing cards are outlined in red.")
-			# The top tier's own lines already say who they're about, and an empty case has nobody to judge it.
-			if ring == null and juror_text != "" and badge.category != "empty":
-				juror_text = "To an ordinary townsperson, " + juror_text[0].to_lower() + juror_text.substr(1)
-			notes.append(juror_text + ("\n" + badge.reason if badge.get("reason", "") != "" else ""))
-			for c in badge.get("listener", {}).get("challenges", []):
-				notes.append(Live.lie_call_line(c, func(pid): return Solver.person_name(model.view, pid)))
-			if badge.get("change", "") != "":
-				notes.append(badge.change)
-			if badge.get("points_elsewhere", false) and badge.get("headline", "") == "":
+			if points_away:
 				chip_text += " · points elsewhere"
-				notes.append(POINTS_ELSEWHERE_TIP % Solver.person_name(model.view, str(conclusion.get("target", ""))))
 			if badge.get("town_note", "") != "":
 				# The one warning shown beside the strength itself (connections model only).
 				chip_text += " · " + {"refresh": "Refresh", "presses": "No new belief", "mostly": "Mostly heard"}.get(badge.get("town_note_kind", ""), "Already heard")
-				notes.append(badge.town_note)
-			if badge.get("raises_text", "") != "":
-				notes.append(badge.raises_text)
-			for gl in badge.get("guard_lines", []):
-				notes.append(gl)
-			notes.append("As an average townsperson would take it, hearing these cards from you: not how any one person will react.")
-			tip = "\n".join(PackedStringArray(notes))
+			tip = GradeTip.plain(GradeTip.lines(badge, top_line if ring != null else GRADE_SAYS.get(shown_grade, juror_text),
+				func(pid): return Solver.person_name(model.view, pid), POINTS_ELSEWHERE_TIP % Solver.person_name(model.view, str(conclusion.get("target", ""))) if points_away else ""))
 		var cw: float = font.get_string_size(chip_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x + 18
 		var chip = Rect2(rect.position + Vector2(rect.size.x - (cw + 10) * zoom, 7 * zoom), Vector2(cw, 24) * zoom)
 		draw_style_box(CanvasSkin.flat(chip_color, ring if ring != null else chip_color.darkened(0.3), 2 if ring != null else 1, 10, 0), chip)
 		draw_string(font, chip.position + Vector2(9, 17) * zoom, chip_text, HORIZONTAL_ALIGNMENT_LEFT, -1, _fs(13), Color("fbf6ea"))
-		tips.append({"rect": chip, "text": tip, "chip": chip_text})
+		tips.append({"rect": chip, "text": tip, "chip": chip_text, "case": id})
+		if _grade_tip.get("case", "") == id and is_instance_valid(_grade_tip.label) and _grade_tip.text != tip:
+			_grade_tip.text = tip   # the cards that pull hardest came in while it was being read
+			GradeTip.say(_grade_tip.label, tip)
 	var rows: Array = []
 	# Who: portrait and name.
 	var shown: Dictionary = node.get("pick", {}) if draft else conclusion
@@ -740,12 +738,14 @@ var _tip_chain: String = ""
 
 func _get_tooltip(at: Vector2) -> String:
 	_tip_chain = ""
+	_tip_case = ""
 	var context = false
 	for id in hit:
 		if hit[id].has_point(at) and EvidenceContext.is_context(_evidence_card(id)):
 			context = true
 	for i in range(tips.size() - 1, -1, -1):
 		if tips[i].rect.has_point(at):
+			_tip_case = str(tips[i].get("case", ""))
 			return tips[i].text + ("\n" + EvidenceContext.EXPLANATION if context else "")
 	# The two buttons drawn on a card: the topmost card under the pointer, as a click takes it.
 	var top: String = ""
@@ -769,6 +769,9 @@ func _get_tooltip(at: Vector2) -> String:
 
 ## A Trace Chain's tooltip lists every trace it bundles, each with its artwork.
 func _make_custom_tooltip(for_text: String) -> Object:
+	if _tip_case != "":
+		_grade_tip = {"case": _tip_case, "text": for_text, "label": GradeTip.build(for_text)}
+		return _grade_tip.label
 	if _tip_chain == "" or not model.nodes.has(_tip_chain):
 		return null
 	var rows: Array = CardLayout.chain_traces(self, _tip_chain).map(func(tr): return {"trace": tr, "text": CardLayout.chain_trace_text(self, tr)})

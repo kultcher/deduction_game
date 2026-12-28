@@ -126,7 +126,8 @@ static func fake_pays(w, n, nd: int) -> bool:
 		return false
 	if load("res://sim/borrowed_face.gd").known_toll(w, n, nd):
 		return false
-	return not load("res://sim/confront.gd").knows_changeling_dead(w, n, nd)
+	# Nor when the town has been told there's none, if it minds (Michael, Dec 27; playtest 76676).
+	return not load("res://sim/confront.gd").knows_changeling_dead(w, n, nd) and not load("res://sim/denied_excuse.gd").avoids(w, n, "changeling", nd)
 
 ## Last night, if it would pay: one draw for each evil soul and night, on its own seeded stream.
 static func _consider_fake(w, n) -> void:

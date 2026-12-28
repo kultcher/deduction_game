@@ -133,6 +133,15 @@ func _run() -> void:
 	await _frames()
 	scene.defer_deliberating = true
 	scene.use_worker_thread = true
+	# The Workshop's own work waits for the worker (Bailiff on #1562).
+	scene._open_case_view()
+	await _frames()
+	var ed = scene.case_view.workshop.editor
+	scene._cmd_busy = true
+	check(ed.busy.is_valid() and ed.busy.call(), "the Workshop knows a command is running")
+	scene._cmd_busy = false
+	check(not ed.busy.call(), "and that it's over")
+	scene.case_view.visible = false
 	# Count only issued commands in tguard; use a separate wall-clock deadline for worker waits
 	# so slower runners don't stop driving before Day 2 dawn (Codex on #1207).
 	var tguard := 0

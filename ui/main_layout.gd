@@ -470,6 +470,7 @@ static func build(m) -> void:
 	m.case_view.visible = false
 	m.add_child(m.case_view)
 	m.case_view.workshop_execute = m._run_workshop
+	m.case_view.solver_busy = m.solver_busy
 	m.case_view.manual_requested.connect(m.open_field_manual)
 	m.case_view.build(m.mono)
 	m.case_view.changed.connect(m._refresh_side)

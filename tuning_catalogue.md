@@ -584,8 +584,8 @@ reads through another tuning constant. An unindexed value is not necessarily unu
 | `PRESS_NERVES_HONEST` | `0.2` |  | `sim/mind_press.gd`, `sim/social_approaches.gd` |
 | `PRESS_PRESSURE_GAIN` | `0.35` |  | `sim/mind_press.gd` |
 | `PRESSED_AGAIN_OPENNESS` | `0.15` | Caught out and pressed again (Michael, Nov 20 plan; values Nov 27). A good NPC that owned a night but kept the reason: each earlier press about that night adds this to the openness check for giving the reason (its gift, or a known burden's walk). | `sim/mind_dialogue.gd`, `sim/mind_podium.gd`, `sim/mind_press.gd` |
-| `PRESSED_AGAIN_BACKUP_MINION` | `0.6` | Evil pressed again about a night it owned with no walking bluff to tell: the chance per re-press that it backs into a walking gift no one has claimed. A Minion is bolder; the Demon and a Scion are careful. | `sim/mind_press.gd` |
-| `PRESSED_AGAIN_BACKUP_CAREFUL` | `0.3` |  | `sim/mind_press.gd` |
+| `PRESSED_AGAIN_BACKUP_MINION` | `0.6` | Evil pressed again about a night it owned with no walking bluff to tell: the chance per re-press that it backs into a walking gift no one has claimed. A Minion is bolder; the Demon and a Scion are careful. Also the chance, once a day, that one caught out at night with a stay-home bluff takes such a gift when asked about its own in private (sim/caught_out.gd; Michael, Dec 27). | `sim/caught_out.gd` |
+| `PRESSED_AGAIN_BACKUP_CAREFUL` | `0.3` |  | `sim/caught_out.gd` |
 | `GUESS_NERVES_STRENGTH` | `0.5` | "Are you the <gift>?" (playtest 52102, Michael, Nov 27): a right guess short of owning up gets the same deflection as a wrong one, and either may show the press's nervous tell, at PRESS_NERVES_HIDING (right) or _HONEST (wrong) x (1 - Composure) x this. | `sim/social_approaches.gd` |
 | `CONFESS_TRUST_PIVOT` | `0.6` | Night whereabouts, confession, stonewalling & slip rates | `sim/mind_answers.gd` |
 | `CONFESS_TRUST_SLOPE` | `1.5` |  | `sim/mind_answers.gd` |
@@ -649,6 +649,14 @@ reads through another tuning constant. An unindexed value is not necessarily unu
 | `FULL_SCORE` | `1.0` | The score that earns the full push: about three good picks. Below it the push grows evenly from nothing. | `game/card_picks.gd` |
 | `MISS_SHARE` | `1.0` | How much of that a case with wrong picks loses, against what right ones would gain it (Michael, Dec 25: as much, but only as far as undoing what the case did; a blank answer is free). | `game/card_picks.gd` |
 | `RELEVANT_ODDS` | `1.5` | A pick counts only if it makes the case's claim at least this many times as likely. | `game/card_picks.gd` |
+
+## WhyLost
+
+| Constant | Value | Note | Used in |
+| --- | --- | --- | --- |
+| `STOOD_OUT` | `0.6` | "Why you lost", on the reveal (game/why_lost.gd; Michael, Dec 26). Someone stood out if the player's board gave them at least this chance of being the Demon, among those alive at the last meeting. | `game/why_lost.gd` |
+| `CARD_MIN` | `0.05` | A card is shown only if it moved that chance by at least this much. | `game/why_lost.gd` |
+| `CARDS_SHOWN` | `3` | The most cards shown. | `game/why_lost.gd` |
 
 ## TakingStock
 

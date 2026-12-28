@@ -322,6 +322,9 @@ class Roles:
 		# otherwise any Minion role on the script. The judge prices a Marked-explained pair from
 		# the same two numbers (RoleConstraints, the Archivist's Marked weight) (Michael, Dec 4).
 		"marked_real_role_chance": 0.75,
+		# A made-up reading names a Minion on the script that isn't in play this often, so the lie doesn't tell the town which Minion to look for
+		# (Michael, Dec 27; docs/roles/archivist.md, "Evil's side").
+		"bluff_absent_role_chance": 0.667,
 	}
 
 	const GRAVEDIGGER = {
@@ -1127,6 +1130,8 @@ class Dialogue:
 	## Evil pressed again about a night it owned with no walking bluff to tell: the chance per
 	## re-press that it backs into a walking gift no one has claimed. A Minion is bolder; the
 	## Demon and a Scion are careful.
+	## Also the chance, once a day, that one caught out at night with a stay-home bluff takes such a gift when asked about
+	## its own in private (sim/caught_out.gd; Michael, Dec 27).
 	const PRESSED_AGAIN_BACKUP_MINION = 0.6
 	const PRESSED_AGAIN_BACKUP_CAREFUL = 0.3
 	## "Are you the <gift>?" (playtest 52102, Michael, Nov 27): a right guess short of owning up
@@ -1244,6 +1249,16 @@ class CardPicks:
 	const MISS_SHARE = 1.0
 	## A pick counts only if it makes the case's claim at least this many times as likely.
 	const RELEVANT_ODDS = 1.5
+
+
+class WhyLost:
+	## "Why you lost", on the reveal (game/why_lost.gd; Michael, Dec 26). Someone stood out if the player's board gave them at least this
+	## chance of being the Demon, among those alive at the last meeting.
+	const STOOD_OUT = 0.6
+	## A card is shown only if it moved that chance by at least this much.
+	const CARD_MIN = 0.05
+	## The most cards shown.
+	const CARDS_SHOWN = 3
 
 
 class TakingStock:

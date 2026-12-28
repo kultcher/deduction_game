@@ -35,6 +35,11 @@ static func apply(cards: Array, public_events: Array = []) -> void:
 		w.data["harm"] = _touched_someone(w, cards)
 		w.data["excuse"] = _explains_outing(w, cards, public_events)
 
+## Whether `who` has since taken back this claim to `role`, in a view `apply` hasn't been through (the Workshop's).
+static func taken_back(view: Dictionary, who: String, role: String, claim: Dictionary) -> bool:
+	return view.get("cards", []).any(func(w): return str(w.get("kind", "")) == KIND and str(w.source) == who and str(w.data.was) == role \
+		and Chronology.tick(Chronology.statement_time(claim)) <= Chronology.tick(w.observed_at))
+
 ## Someone told in private "I'm the Seer", who then hears the same person claim the Martyr before the town, takes it for hiding, not for two
 ## claims of which one must be a lie (Beadle, Dec 25; good_lies.md, section 9): the public claim is quoted, in place, and the private one stands.
 ## How far they believe that one is as it was. `events`: the public claims. If the public one is later taken back for the gift they were told of,

@@ -55,6 +55,8 @@ internal static class RoleConstraintsKernel
     public const int KindTotem = 4;
     public const int KindEventMartyr = 5;
     public const int KindTownHall = 6;
+    /// <summary>"I saw my own face": its teller, if good, met the Changeling (slot 5 holds that role).</summary>
+    public const int KindOwnFace = 7;
 
     // Card flag bits (slot 1):
     public const int FlagQuoted = 1 << 0;
@@ -1099,6 +1101,7 @@ internal static class RoleConstraintsKernel
         // 4. Veteran approach check (lines 177-186)
         int demon = world.DemonOrMinusOne;
         int ruledOut = -1;   // the Minion a sound Gainsayer says isn't in play (FlagExcludesRole)
+        int metFace = -1;    // the Changeling, where a good soul says they met it wearing their own face
         // The whole lists told by Coroners who are good and sound here: whom each is about, and the roles on it.
         bool anyList = headerInts.Length > 21 && headerInts[21] != 0;
         Span<int> lists = stackalloc int[12];
@@ -1133,6 +1136,11 @@ internal static class RoleConstraintsKernel
                 }
                 continue;
             }
+            if (kind == KindOwnFace && (flags & FlagQuoted) == 0 && !MadeUp(off) && !Lied(off))
+            {
+                metFace = cardInts[off + 5];
+                continue;
+            }
             if (kind != KindReport || (flags & FlagQuoted) != 0 || cardInts[off + 5] != RoleVeteran || MadeUp(off) || Lied(off))
             {
                 continue;
@@ -1154,6 +1162,13 @@ internal static class RoleConstraintsKernel
             {
                 return 0.0;
             }
+        }
+
+        // A sound Gainsayer who says no Changeling was dealt and a good soul who met one can't both be right: whoever blames
+        // a Changeling for a sighting of them is lying, or the Gainsayer is (Michael, Dec 27; playtest 76676).
+        if (ruledOut >= 0 && metFace == ruledOut)
+        {
+            return 0.0;
         }
 
         // 5. Activity routing gate (lines 187-200)
@@ -1532,6 +1547,17 @@ internal static class RoleConstraintsKernel
                         break;
                 }
 
+                int among = groupMask & poolMask;
+                if (readRoleId == RoleScion && groupMode == 0 && demon >= 0 && (groupMask & (1 << demon)) != 0
+                    && (cardInts[off + 11] & (1 << (15 + demon))) != 0)
+                {
+                    // The Scion of this pair may be the Demon now, where someone evil has been hanged since, while it lived (slot 11,
+                    // RoleConstraints.risen_since): an honest
+                    // Archivist who found it isn't wrong for its having risen (playtest 84166's Kiran). The one hanged was the Demon
+                    // it took over from, and holds the Scion's place here, as in a Gravedigger's reading of them below.
+                    among |= cardInts[off + 11] & 0x7FFF & minions;
+                }
+
                 if (readRoleId == RoleDemon && groupMode != 0)
                 {
                     int gdTarget = cardInts[off + 16];
@@ -1576,7 +1602,7 @@ internal static class RoleConstraintsKernel
                             }
                         }
                     }
-                    if ((ruledOut >= 0 && readRoleId == ruledOut) || !AssignRole(assignRoles, assignMasks, ref assignCount, readRoleId, groupMask & poolMask))
+                    if ((ruledOut >= 0 && readRoleId == ruledOut) || !AssignRole(assignRoles, assignMasks, ref assignCount, readRoleId, among))
                     {
                         if (markedInPair)
                         {

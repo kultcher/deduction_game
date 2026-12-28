@@ -173,6 +173,8 @@ func validate_case(value) -> String:
 			return "Invalid answer slots."
 		if answer.has("slots") and answer.slots.filter(func(p): return p is String and p != "") != answer.positive:
 			return "The displayed slots and recorded answers disagree."
+		if answer.has("out") and (not answer.out is Array or answer.out.size() > 24 or not answer.out.all(func(k): return k is String)):
+			return "Invalid Lamplighter answer."
 		if answer.has("in_play_role") and not (answer.in_play_role is String):
 			return "Invalid Town Hall role answer."
 	for key in value.reasons:

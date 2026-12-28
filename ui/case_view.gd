@@ -71,6 +71,7 @@ var trace_solver              # ui/trace_solver_panel.gd
 var circumstantial           # ui/circumstantial_panel.gd
 var location_solver           # ui/location_solver_panel.gd
 var workshop_execute: Callable  # runs a workshop command through the main screen
+var solver_busy: Callable       # ui/main.gd solver_busy
 var canvas: Control
 var panels: Dictionary = {}
 var panel_buttons: Dictionary = {}
@@ -281,6 +282,7 @@ func build(font: Font) -> void:
 	# The Workshop sheet sits over the board, under the floating panels.
 	workshop = WorkshopDrawer.new()
 	workshop.execute = workshop_execute
+	workshop.busy = solver_busy
 	canvas.add_child(workshop)
 	canvas.move_child(workshop, 1)
 	workshop.filed.connect(func():

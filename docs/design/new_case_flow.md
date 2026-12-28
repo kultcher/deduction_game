@@ -24,7 +24,7 @@ greyed out for now: experimental Burdens and the Demon count. By Herald, with Li
 
 | Kind | Roles |
 |---|---|
-| Townsfolk | [Confessor](../roles/confessor.md), [Augur](../roles/augur.md), [Gainsayer](../roles/gainsayer.md), Wakeman, Diviner, [Coroner](../roles/coroner.md) (not built yet) |
+| Townsfolk | [Confessor](../roles/confessor.md), [Augur](../roles/augur.md), [Gainsayer](../roles/gainsayer.md), Wakeman, Diviner, [Coroner](../roles/coroner.md) |
 | Minions | Maniac |
 | Demons | Breathstealer, Vindictus, Hexer |
 

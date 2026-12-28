@@ -57,6 +57,7 @@ const LINES = {
 	"vote_yes_close": "Aye. I barely came round to it.",   # the closeness was the voter's own (Michael, Dec 21; playtest 73956)
 	"call_on_share": "Since you ask, here's something I haven't said:",
 	"call_on_nothing": "I've said all I'm going to say. Make of it what you like.",
+	"call_on_nothing_unclaimed": "There's nothing I'm going to share. Make of it what you like.",
 	"withheld_defer_friend": "There's more, but it touches someone I stand by, and I'll be sure before I speak.",
 	"withheld_defer_burden": "It isn't mine alone to tell.",
 	"withheld_defer_distrust": "I'll share it when I choose, {asker}, and not a moment because you asked.",
@@ -236,6 +237,8 @@ const LINES = {
 	"present_reject_would_hang": "I don't quite see it. You needn't have bothered, though: I'm already voting to hang {target}.",   # Michael, Dec 22
 	"present_unmoved": "That pile of talk doesn't change my mind about {target} one bit.",
 	"present_already": "I already had {target} marked down for that before you walked over.",
+	"present_nothing_new": "Fair enough. Nothing in it I hadn't already chewed over.",   # Michael, Dec 27
+	"present_nothing_new_no_hang": "Fair enough. I'd already chewed it over, and I'm still not hanging {target}.",   # Michael, Dec 27
 	"present_already_clear": "I'd already worked that out about {target} before you walked over.",
 	"present_alt_accept": "Look, {demon} could still be the Demon with {accomplice} dirty too, yet I won't lie: this does change how I look at {target}.",
 	"present_alt_partial": "You've moved me an inch on {target}, though right now I still think {demon} is the Demon and {accomplice} is likely evil too.",
@@ -436,6 +439,7 @@ const LINES = {
 	"back_sighting_against": "{witness} told you {target} was out on {night}. I believe it. Were none of you listening?",
 	"back_contradiction_against": "{target}'s story falls apart. You've all been told why, so stop pretending it doesn't.",
 	"back_reading_for": "Have you all forgotten {reader}'s reading? I haven't. It's in {target}'s favor.",
+	"back_pair_for": "Have you all forgotten {reader}'s reading? I haven't. It may be in {target}'s favor.",
 	"back_home_for": "{witness} already told you {target} stayed in on {night}. I believe it. You might try it.",
 	"confront_deny": ["No. And I'd ask why {reader} says so."],
 	"confront_deny_plain": ["That reading's wrong. I'm not evil. Ask who'd want you to think so."],   # Michael, Dec 12

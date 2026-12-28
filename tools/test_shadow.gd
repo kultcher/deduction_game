@@ -170,6 +170,7 @@ func _fake_medium() -> void:
 	var hanged = goods[2]
 	hanged.alive = false
 	hanged.death_cause = "executed"
+	hanged.death_day = 1   # before the Gravedigger died, on the second night: they could have read it
 	var bs_named = false
 	var minion = 0
 	for i in range(60):
