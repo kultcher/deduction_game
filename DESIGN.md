@@ -286,6 +286,7 @@ explainable in hindsight (pillars 2 and 3).
   a Lookout records the Changeling as the real walker, not the face it wore
   (`sim/content.gd`, `sim/roles/changeling.gd`). The result says who was seen leaving and
   who was not seen leaving; someone who walked unseen belongs in the latter list (#1399).
+  Someone who goes out and is killed that night was still seen leaving (Michael, Dec 29).
 - **Seeing one's own face** (#1340, #1405; `sim/own_face.gd`): a window glimpse, street
   encounter or working Night Watch can reveal the Changeling to the person whose face it
   wears. A watch omits the stolen self from its list and reports the encounter separately.

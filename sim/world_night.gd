@@ -590,7 +590,9 @@ func _night_sightings() -> void:
 					glimpse["really"] = wn.id  # so evil can tell its own Changeling from the real person (Michael, PR 896 review)
 				o.beliefs.append(glimpse)
 				dlog.add("night_sighting", o.id, shown.id, seen_data, "%s glimpsed %s on %s at night." % [o.name, shown.name, C.block_name(where)])
-		if player_vigil != "" and C.vigil_sees_path(player_vigil, path, wn.home_block) and wn.alive:
+		# Someone killed out there that night was still seen leaving, as a neighbour would have seen them (Michael, Dec 29: "Yes, definitely";
+		# playtest 90566: Jory, the Warden, was listed as unseen and looked like a liar). It replaces that part of the Dec 24 rule.
+		if player_vigil != "" and C.vigil_sees_path(player_vigil, path, wn.home_block):
 			player_vigil_seen.append(wn.id)
 	# Neighbours at home sometimes notice each other going in for the night and not coming
 	# out again: a (true, if weak) alibi for those who stayed in.
