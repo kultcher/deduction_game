@@ -139,7 +139,7 @@ beside a Monitor never quite clears anyone.
 
 ## Where it lives
 
-The deal weighs eight seatings of the town. One with a walking Demon on the Monitor's street loses 9 of its 10 points, so it's rarely picked: 1 town in 150, where blind seating would give about 1 in 5. A Demon that kills by day can live there.
+The deal weighs eight seatings of the town. One with a walking Demon on the Monitor's street loses 5 of its 10 points (Michael, Dec 29), so it's rarely picked: about 1 town in 38, where chance alone would give 1 in 6. A Demon that kills by day can live there.
 
 ## Claiming the gift
 
@@ -190,7 +190,7 @@ The hints it can give are "a night-sight gift" and "a gift of true callings".
 | `Roles.MONITOR_BROKEN_WALKED_CHANCE` | 0.6 | How often the judge expects a false Monitor to name a role rather than say "nobody" |
 | `Evil.FALSE_CHANGELING_CHANCE` | 0.2 | How often evil's bluff may name the Changeling at all |
 | `Evil.FALSE_HOMEBODY_CHANCE` | 0.05 | The same for a Minion that stays home |
-| `Storyteller.DEMON_BY_MONITOR` | -9.0 | How heavily the deal leans against a walking Demon on its street |
+| `Storyteller.DEMON_BY_MONITOR` | -5.0 | How heavily the deal leans against a walking Demon on its street |
 | `Evil.KILL_CLAIM_BY_ROLE` | 2.0 | What a claim is worth to the Demon |
 
 **Tests:** `test_monitor_broken`, `test_false_minion`, `test_monitor_rework`, `test_monitor_nobody_contest`, `test_storyteller_batch3`, `test_spoken_reason`, `test_kill_score_roles`.

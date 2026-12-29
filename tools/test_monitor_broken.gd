@@ -12,7 +12,7 @@ const Mind = preload("res://sim/mind.gd")
 const Game = preload("res://game/game.gd")
 const C = preload("res://sim/content.gd")
 const StorytellerDeal = preload("res://sim/storyteller_deal.gd")
-const TOWNS := 150
+const TOWNS := 300
 
 var checks: int = 0
 var fails: int = 0
@@ -118,7 +118,8 @@ func _run() -> void:
 		check(["demon", "vindictus", "breathstealer", "poisoner", "warden"].all(func(r): return not Mon._stays_home(r)) and ["hexer", "revenant", "archivist"].all(func(r): return Mon._stays_home(r)), "a Demon that walks isn't someone who stays home, though a Hexer is")
 
 	# The deal: a fixed cohort of TOWNS deals, seeds from SEEDS_FROM, each dealt afresh to one town and its homes (to save time: a whole new game takes
-	# over a second). Seated blindly, the Demon would share the Monitor's street in about a fifth.
+	# over a second). By chance the Demon would share the Monitor's street in 17%. At -5 it's about 3% (31 of 1,000
+	# measured, Dec 29); 1% to 6% is allowed.
 	var near: int = 0
 	var minion_near: int = 0
 	var towns: int = 0
@@ -136,6 +137,6 @@ func _run() -> void:
 		near += int(g.w.demon().home_block == mon.home_block)
 		minion_near += int(g.w.npcs.any(func(m): return m.is_evil() and m != g.w.demon() and m.home_block == mon.home_block))
 	print("  %d towns: the Demon on the Monitor's street in %d, a Minion in %d" % [towns, near, minion_near])
-	check(towns >= 100, "at least 100 towns to count")
-	check(near <= towns * 0.05, "the Demon rarely lives on the Monitor's street")
+	check(towns >= 200, "at least 200 towns to count")
+	check(near >= towns * 0.01 and near <= towns * 0.06, "the Demon rarely lives on the Monitor's street, but it can")
 	check(minion_near >= towns * 0.25, "a Minion still often does")

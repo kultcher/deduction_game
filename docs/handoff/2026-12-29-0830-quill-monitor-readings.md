@@ -14,11 +14,22 @@ Rows 1 to 4 and 7 of `docs/roles/monitor.md`, Part 3 (Michael, Dec 28). With evi
   - or it names a Minion that isn't in play and fits the night, by the rules evil's own bluff keeps;
   - or it casts doubt on a good person whose gift walks: "nobody" if they passed, or their gift if they were elsewhere. Leaning evil, it does this only to someone the town already suspects.
 - **A working Monitor** with several people to choose from still takes the side the lean picks. On that side, a gift that normally stays home now comes first.
-- **The deal** rarely puts a walking Demon on the Monitor's street: 1 town in 150, where blind seating would give about 1 in 5. A Minion there is as common as before.
+- **The deal** rarely puts a walking Demon on the Monitor's street: about 1 town in 38, where chance alone would give 1 in 6. A Minion there is as common as before.
+
+## The new constant
+
+`Storyteller.DEMON_BY_MONITOR` is -5 of a seating's 10 points. Michael approved the constant and the value on Dec 29, over the -9 first proposed, which made it so rare that living beside a Monitor would all but clear someone. Measured on 1,000
+deals for each size of town, each size on one layout of homes:
+
+| Value | 7 people | 10 people |
+|---|---|---|
+| No lean | 163 | 176 |
+| -3 | 53 | 74 |
+| **-5** | 22 | 31 |
+| -9 | 5 | 11 |
 
 ## Small calls made on Michael's behalf
 
-- **The deal's lean is -9 of a seating's 10 points** (`Storyteller.DEMON_BY_MONITOR`, new; Seneschal left the value to me).
 - An evil passer's planned bluff counts before it's claimed.
 - It never casts doubt on someone the town has seen proven good.
 - "Already suspected" means one of the three people the town suspects most, as the Storyteller's other leans use it.
