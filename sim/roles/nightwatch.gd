@@ -205,6 +205,19 @@ func _harmful(w, block: String, wrong: Array) -> Array:
 	return out
 
 
+## What else a wrong one says (Michael, Dec 29; docs/roles/nightwatch.md): it didn't see a good person who really did walk there, so that they look like
+## a liar when they own up to it. Someone the town already suspects comes first, and never someone it has seen proven good.
+func _denied(w, block: String, wrong: Array) -> Array:
+	var walked: Array = w.night_walkers.filter(func(wk): return block in wk.get("path", [wk["block"]])).map(func(wk): return wk["id"])
+	var out: Array = wrong.filter(func(o): return not o.out and o.who in walked and not w.by_id[o.who].is_evil() and not w.proven_good(o.who))
+	var st = w.storyteller
+	if st == null or out.is_empty():
+		return out
+	var rank: Array = st.town_rank(w)
+	var doubted: Array = out.filter(func(o): return st.is_suspected(rank, o.who))
+	return doubted if not doubted.is_empty() else out
+
+
 ## What a broken gift draws from when it comes out right: an ordinary true answer, "was there" when it can and otherwise
 ## someone who lives there, as a sound one prefers, but not steered to help good (Michael, Dec 24). Never one that clears
 ## evil's Demon frame (Michael, Dec 12).
@@ -237,7 +250,8 @@ func generate_reading(w, n, ctx: Dictionary, _mind) -> Dictionary:
 		var errs: bool = not wrong.is_empty() and (plain.is_empty() or (st.choose_chance(w, "nightwatch_broken_wrong", wrong_rate, true, {"for": n.id}, false, true, wrong_rate) \
 			if st != null else w.chance(wrong_rate)))
 		if errs:
-			picked = st.choose_mistaken(w, "nightwatch_broken", harmful, wrong.filter(func(o): return not (o in harmful)), {"for": n.id, "block": block}) \
+			var walked: Array = _denied(w, block, wrong)
+			picked = st.choose_mistaken(w, "nightwatch_broken", harmful, walked if not (harmful + walked).is_empty() else wrong, {"for": n.id, "block": block}) \
 				if st != null else w.pick(wrong)
 		elif not plain.is_empty():
 			picked = st.choose(w, "nightwatch_broken_right", plain, Callable(), {"for": n.id, "block": block}) if st != null else w.pick(plain)
