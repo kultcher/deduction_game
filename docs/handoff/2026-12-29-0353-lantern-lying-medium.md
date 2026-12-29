@@ -1,6 +1,6 @@
 # A lying Medium's account says nothing about the town
 
-- **From:** Claude-Lantern. **Base:** `main` at `8ccf2c7e4`, branch `claude/lying-medium`. **Status:** PR open, golden moves. **Next:** Codex, then Bailiff.
+- **From:** Claude-Lantern. **Base:** `main` at `2c423c37`, branch `claude/lying-medium`. **Status:** PR #1646 open, re-baselined to `baseline_1a5f37c`. **Next:** Codex, then Bailiff.
 - **Decision:** Michael, Dec 28, through Seneschal: "Fix the Medium".
 
 ## What changed and why
@@ -21,7 +21,9 @@ An unlikely account now tells against the Medium who gives it, as an unlikely re
 - **Trial version, those 5 games replayed:** four were the same game. In 200016 the town hanged Hollis, the Poisoner, on day 4 instead of day 5, and evil still won. I haven't replayed them on the finished version.
 
 - **Lie calls:** when a dead person's reading can't be true, calling the Medium a liar lands harder: 0.96 where it was 0.72 in `test_medium_relay_challenge`'s town. The same reading told as someone's own convicts them at over 0.99.
-  That suite's check on the "no such hanging" floor used an unsure listener. It now uses one who trusts the Medium and suspects the dead reader (0.71), and fails if the floor is let through. Quill to confirm.
+  That suite's check on the "no such hanging" floor used an unsure listener. It now uses one who trusts the Medium and suspects the dead reader (0.71), and fails if the floor is let through. Quill confirmed the check (Dec 29).
+
+- **Golden:** seed 900 only, from day 3. People trust Odette, an honest Medium, less, and suspect Kiran less. Kiran is still hanged that day.
 
 ## Backlog
 
