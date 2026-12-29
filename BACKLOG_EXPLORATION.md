@@ -398,7 +398,8 @@ needed; **[deferred]** = held for bigger design work.
 
     [deferred]
 
-  - **Reasoning styles** (Michael, Dec 14). Let different NPCs approach the facts differently, beyond
+  - **Reasoning styles** (Michael, Dec 14). **Being tested (Michael, Dec 29):** small modules on three axes, in
+    [docs/design/reasoning_styles.md](docs/design/reasoning_styles.md). The original entry: let different NPCs approach the facts differently, beyond
     Insight. The core example is intuitive against analytical:
     - **Intuitive:** Occam's razor and simple pattern matching ("this person's name keeps coming up in
       evil reads").

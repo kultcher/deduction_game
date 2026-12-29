@@ -34,25 +34,16 @@ func _claims(w, n) -> void:
 	w.public_claims.append({"day": w.day, "who": n.id, "role": str(n.role)})
 
 
-## Every role a broken gift says the hanged `ex` was. Injected: the hanging and the poison, to look at the reading alone.
-func _said(w, digger, ex, lean: String, n: int = 150) -> Array:
-	w.storyteller.mode = lean
-	w.storyteller.lean = lean
+## The roles a broken reading of the hanged `ex` draws from: {plausible, arbitrary}. Leaning evil it takes a plausible one, and otherwise either kind
+## (Storyteller.choose_mistaken). Injected: the hanging, to look at the reading alone.
+func _pools(w, ex) -> Dictionary:
 	ex.alive = false
 	ex.death_day = w.day
 	ex.death_cause = "executed"
-	w.executed_today = ex.id
-	digger.poisoned = true
-	var out: Array = []
-	for i in n:
-		var r: String = str(C.role_def("gravedigger").generate_reading(w, digger, {}, Mind).data.role)
-		if not r in out:
-			out.append(r)
-	digger.poisoned = false
+	var out: Dictionary = C.role_def("gravedigger").mistaken_options(w, ex)
 	ex.alive = true
 	ex.death_day = -1
 	ex.death_cause = ""
-	out.sort()
 	return out
 
 
@@ -78,8 +69,7 @@ func _deal(roles: Callable, veteran_on: bool, more: Callable = Callable()) -> Di
 
 func _run() -> void:
 	var low := func(r): return not SafetyLie.worth_hiding(r) and r != "veteran"
-	var minions := func(w, said): return said.filter(func(r): return r in w.case_script.minions)
-	var gifts := func(w, said): return said.filter(func(r): return r in w.case_script.town)
+	var all_minions := func(w, pool): return not pool.is_empty() and pool.all(func(r): return r in w.case_script.minions)
 
 	# A gift the Demon has little use for, claimed.
 	var d: Dictionary = _deal(low, true, func(w, m):
@@ -91,13 +81,16 @@ func _run() -> void:
 		w.day = 2
 		_claims(w, d.ex)
 		_claims(w, d.other)
-		var said: Array = _said(w, d.digger, d.ex, "neutral")
-		var good: Array = gifts.call(w, said)
-		print("  the %s claimed: %s" % [d.ex.role, said])
-		check(good.size() > 1 and good.all(func(r): return SafetyLie.worth_hiding(r)), "claimed a low-value gift: it names a valuable one, as if they'd hidden it")
-		check(not str(d.other.role) in good and not "gravedigger" in good, "never one somebody else claims, nor the reader's own")
-		check(not minions.call(w, said).is_empty() and not "revenant" in said, "or a Minion, as before, but not the Revenant")
-		check(gifts.call(w, _said(w, d.digger, d.ex, "evil")).is_empty(), "leaning evil, always a Minion")
+		var p: Dictionary = _pools(w, d.ex)
+		print("  the %s claimed: %s" % [d.ex.role, p])
+		check(p.arbitrary.size() > 1 and p.arbitrary.all(func(r): return SafetyLie.worth_hiding(r)), "claimed a low-value gift: it names a valuable one, as if they'd hidden it")
+		check(not str(d.other.role) in p.arbitrary and not "gravedigger" in p.arbitrary, "never one somebody else claims, nor the reader's own")
+		check(all_minions.call(w, p.plausible) and not "revenant" in p.plausible, "leaning evil, a Minion, as before, but not the Revenant")
+		# The whole reading, once, with the poison injected: it draws from these.
+		w.executed_today = d.ex.id
+		d.digger.poisoned = true
+		var read: Dictionary = C.role_def("gravedigger").generate_reading(w, d.digger, {}, Mind)
+		check(str(read.data.role) in p.plausible + p.arbitrary and not read["true"], "and that's what a broken gift says")
 
 	# A valuable gift, claimed, with the Veteran on the script and unclaimed.
 	var valuable := func(r): return SafetyLie.worth_hiding(r)
@@ -108,18 +101,18 @@ func _run() -> void:
 	if not d.is_empty():
 		var w = d.g.w
 		w.day = 2
-		check(gifts.call(w, _said(w, d.digger, d.ex, "neutral")).all(func(r): return SafetyLie.worth_hiding(r) and r != str(d.ex.role)), "claimed nothing: a valuable gift, as if kept back")
+		var p: Dictionary = _pools(w, d.ex)
+		check(not p.arbitrary.is_empty() and p.arbitrary.all(func(r): return SafetyLie.worth_hiding(r) and r != str(d.ex.role)), "claimed nothing: a valuable gift, as if kept back")
 		_claims(w, d.ex)
-		check(gifts.call(w, _said(w, d.digger, d.ex, "neutral")) == ["veteran"], "claimed a valuable gift: the Veteran, as if baiting the Demon")
+		check(_pools(w, d.ex).arbitrary == ["veteran"], "claimed a valuable gift: the Veteran, as if baiting the Demon")
 		_claims(w, d.vet)
-		var said: Array = _said(w, d.digger, d.ex, "neutral")
-		check(gifts.call(w, said).is_empty() and not said.is_empty(), "but a Minion if someone living claims the Veteran (%s)" % [said])
+		check(all_minions.call(w, _pools(w, d.ex).arbitrary), "but a Minion if someone living claims the Veteran")
 	d = _deal(valuable, false)
 	check(not d.is_empty(), "a deal with no Veteran on the script (setup only)")
 	if not d.is_empty():
 		d.g.w.day = 2
 		_claims(d.g.w, d.ex)
-		check(gifts.call(d.g.w, _said(d.g.w, d.digger, d.ex, "neutral")).is_empty(), "or if it isn't on the script")
+		check(all_minions.call(d.g.w, _pools(d.g.w, d.ex).arbitrary), "or if it isn't on the script")
 
 	# An honest Archivist's real reading: the good person in its pair is tied to the Minion.
 	d = _deal(func(_r): return true, true, func(w, m):
@@ -133,7 +126,8 @@ func _run() -> void:
 		var w = d.g.w
 		w.day = 2
 		var named: String = str(d.entry.data.role)
-		check(minions.call(w, _said(w, d.digger, d.ex, "evil")).size() > 1, "before the town hears it, any plausible Minion")
+		check(_pools(w, d.ex).plausible.size() > 1, "before the town hears it, any plausible Minion")
 		Evil.note_told_town(w, d.archivist.id, d.entry)
-		check(_said(w, d.digger, d.ex, "evil") == [named], "once it has, leaning evil, the one it named (the %s)" % named)
-		check(minions.call(w, _said(w, d.digger, d.ex, "neutral")) == [named], "and otherwise no other Minion")
+		var p: Dictionary = _pools(w, d.ex)
+		check(p.plausible == [named], "once it has, only the one it named (the %s)" % named)
+		check(not p.arbitrary.any(func(r): return r in w.case_script.minions and r != named), "and no other Minion either way")

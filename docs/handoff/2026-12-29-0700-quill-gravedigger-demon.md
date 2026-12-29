@@ -1,7 +1,7 @@
 # A Gravedigger's reading says "the Demon" only where a Scion could have risen
 
 - **Agent:** Claude-Quill
-- **Base:** `claude/quill-night-watch` (#1642), then main once that merges
+- **Base:** main at 6ea3463d5 (#1642 merged)
 - **Status:** built and tested
 - **Next actor:** Bailiff, after Codex
 
@@ -20,7 +20,7 @@ Otherwise the reading names a Minion instead. So it never happens on Lesser Evil
 ## How it's built
 
 - `demon_roles` in `sim/roles/gravedigger.gd` gives the Demon roles such a reading may use, or none.
-- "Alive before the hanging" counts anyone the Demon killed later that same night. A Demon that kills by day kills before the hanging, so its victim isn't counted.
+- "Alive before the hanging" counts anyone killed later that same night. Every kill comes after that day's hanging, a Hexer's too (Codex on #1657).
 
 ## Checked
 
