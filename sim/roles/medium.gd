@@ -123,9 +123,6 @@ func medium_item(w, m, dead, broken: bool, mind) -> Dictionary:
 		if _storyteller_picks(w):
 			var best: float = left.map(func(it): return _worth(w, it)).max()
 			item = w.storyteller.choose(w, "medium_item", left.filter(func(it): return _worth(w, it) == best), Callable(), {"for": m.id, "dead": dead.id})
-	elif not dead.told_to.has("medium|home") and not dead.is_evil() and not _evil().really_out(w, dead, maxi(0, dead.death_day - 1)):
-		# Home on their last night, when it's true, once: only evil's bluff said so before, which gave it away (Michael, Dec 29).
-		item = {"type": "home", "night": maxi(0, dead.death_day - 1), "block": dead.home_block, "lie": false, "mark": "medium|home"}
 	if item.type == "reading":
 		dead.info_log[item.index]["shared"] = true
 	elif item.has("mark"):
@@ -140,7 +137,8 @@ static func _storyteller_picks(w) -> bool:
 	return w.storyteller != null and w.storyteller.is_active()
 
 
-## What the dead knew and never told the town, in the old fixed order: readings, night sightings, doors they guarded and whom they distrusted. "mark" keeps
+## What the dead knew and never told the town, in the old fixed order: readings, night sightings, doors they guarded, whom they distrusted, and last that they
+## were home. "mark" keeps
 ## one from being heard twice, and "index" is the reading's place in their log. Nothing is marked here.
 static func _known(w, dead) -> Array:
 	var C = content()
@@ -174,12 +172,18 @@ static func _known(w, dead) -> Array:
 			best = k
 	if best != "" and not dead.told_to.has("medium|susp:" + best):
 		out.append({"type": "suspicion", "about": best, "mark": "medium|susp:" + best})
+	# Home on their last night, when it's true, once: only evil's bluff said so before, which gave it away (Michael, Dec 29).
+	var last: int = maxi(0, dead.death_day - 1)
+	if not dead.told_to.has("medium|home") and not _evil().really_out(w, dead, last):
+		out.append({"type": "home", "night": last, "block": dead.home_block, "lie": false, "mark": "medium|home"})
 	return out
 
 
 ## How much the Storyteller wants a Medium to learn `item`, best highest (Michael, Dec 29): the most useful thing left for the town to act on now. Leaning
 ## evil, something true that misleads, which a dead person honestly believed. An order, not a measure: only which is higher counts.
 static func _worth(w, item: Dictionary) -> float:
+	if item.type == "home":
+		return 0.5   # whatever the lean, only when nothing better is left; still worth a visit (Codex on #1682)
 	var rank: Array = w.storyteller.town_rank(w)
 	var points: Array = []   # the living it speaks against
 	var frees: Array = []   # and for

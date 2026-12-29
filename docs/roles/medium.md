@@ -93,7 +93,7 @@ What the Storyteller chooses, and why, is in [storyteller.md](../design/storytel
 
 ## Choosing the hearth
 
-The Storyteller picks the night victim with the most useful thing left to learn, by the order below. An even choice goes to the latest one not yet visited. With nothing left anywhere, it goes to the latest it hasn't visited, and then back to the latest.
+The Storyteller picks the night victim with the most useful thing left to learn, by the order below. An even choice goes to the latest one not yet visited. That they were home counts as something, below everything else. With nothing left anywhere, it goes to the latest it hasn't visited, and then back to the latest.
 
 ## Making the reading
 

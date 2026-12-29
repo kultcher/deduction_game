@@ -118,7 +118,9 @@ func _run() -> void:
 	hears.call(a)
 	check(rd.pick_targets(w, med, Mind) == b.id, "then the other")
 	hears.call(b)
-	check(rd.pick_targets(w, med, Mind) == b.id, "with both told, the latest, as before")
+	check(rd.pick_targets(w, med, Mind) == b.id and hears.call(b).type == "home", "with both told, the latest, to learn that they were home")
+	check(rd.pick_targets(w, med, Mind) == a.id and hears.call(a).type == "home", "then back to the other, for the same")
+	check(rd.pick_targets(w, med, Mind) == b.id, "and with nothing left anywhere, the latest, as before")
 	# Evil's bluff can't know what the dead knew: it names the latest, as before.
 	_kill(a, 1, [_saw(evil, 0)])
 	evil.medium_visited = []

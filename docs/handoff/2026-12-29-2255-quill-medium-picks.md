@@ -27,7 +27,7 @@ Evil's bluff still names the latest victim, since it can't know what the dead kn
 
 ## Checked
 
-- `test_medium_picks` (new, about 7 s, on the fast list): 14 checks.
+- `test_medium_picks` (new, about 7 s, on the fast list): 16 checks.
 - `test_possible_dead_message` passed before the merge with main. `test_roles_dead`, `test_medium_relay_challenge`, `test_storyteller_batch4` and `test_breathstealer_demon` pass after it. `test_roles_dead` now sets a neutral lean for its check on the order, since leaning evil the
   answer is different by design.
 - **Golden:** four of five games are identical. In 54875, Hollis's Medium learns on night 3 that Lian was home, where it heard nothing new.
