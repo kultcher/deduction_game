@@ -33,6 +33,11 @@ const CHIME_OTHER = "I'm not convinced. I think it's {name}."
 ## present_reject_would_hang), so both say it of the same people.
 const CHIME_VOTES = {"no_hang": "I agree, but I wouldn't hang them.", "would_hang": "I'm not convinced, but I'd hang them anyway."}
 
+## When the case moved someone a lot, and more on somebody else than on its subject (`moved_on`, GamePresentation.moved_on): they say
+## so, in the strip and in a full answer, or it reads as plain agreement (Michael, Dec 29; playtest 90566, day 2).
+const CHIME_MOVED_ON = "Perhaps, but it's {name} it makes me wonder about."
+const REPLY_MOVED_ON = "But it's {name} it makes me wonder about, more than {target}."
+
 ## How far the case moved a listener toward its claim, in points out of 100 (Michael, Nov 19).
 ## The caller passes movement toward the claim, so a clearing case counts falling suspicion.
 static func movement_band(delta: float) -> String:
@@ -45,14 +50,15 @@ static func movement_band(delta: float) -> String:
 		return "still"
 	return "fell"
 
-## entries: [{id, name, lines, facts, agreement, stance, delta, trust, seat, held, holds, vote_reply?}] in
+## entries: [{id, name, lines, facts, agreement, stance, delta, trust, seat, held, holds, vote_reply?, moved_on?}] in
 ## seat order; held and holds: whether they believed the case's claim before it and after.
 ## heading: what the room strip says the room is judging.
 ## Returns what to say, in order: each full answer's lines, each chime-in as its own speech line
 ## marked "bundled", and {"facts": [...]} entries for cards anyone's answer added. The first full
 ## line carries "room" ({heading, people}), and the later ones "room_hold", so the strip stays up
 ## through the whole answer to the case.
-static func arrange(entries: Array, target: String, heading: String = "") -> Array:
+## accuses: whether the case is against its subject; a defence isn't compared with them ("more than Jory" would read wrongly).
+static func arrange(entries: Array, target: String, heading: String = "", accuses: bool = true) -> Array:
 	var last: Array = []
 	var others: Array = []
 	for e in entries:
@@ -86,7 +92,7 @@ static func arrange(entries: Array, target: String, heading: String = "") -> Arr
 		for b in groups:
 			var rep: Dictionary = _representative(b)
 			var rest: Array = b.filter(func(e): return e != rep)
-			var spoken: Array = rep.lines.duplicate()
+			var spoken: Array = _with_moved_on(rep, target, accuses)
 			var chimes: Array = []
 			for o in rest:
 				var said: String = chime(o, room.size(), target)
@@ -147,6 +153,8 @@ static func room_kind(e: Dictionary) -> String:
 ## A chime-in: a short line on the case in the speaker's voice. Someone unconvinced says whom
 ## they suspect instead, when that's someone other than the case's target.
 static func chime(o: Dictionary, i: int, target: String = "") -> String:
+	if str(o.get("moved_on", "")) != "":
+		return _moved_on_short(o)
 	var vote: String = str(o.get("vote_reply", ""))
 	if CHIME_VOTES.has(vote):
 		return Dialogue.voice_line(o.id, "chime_" + vote, CHIME_VOTES[vote])
@@ -162,6 +170,24 @@ static func chime(o: Dictionary, i: int, target: String = "") -> String:
 					return Dialogue.voice_line(o.id, "chime_other", CHIME_OTHER.replace("{name}", who), {"name": who})
 			return Dialogue.voice_line(o.id, "chime_unconvinced", CHIME_UNCONVINCED)
 	return agreement_line(o.id, i)
+
+static func _moved_on_short(e: Dictionary) -> String:
+	var who: String = _cast_name(str(e.moved_on))
+	return Dialogue.voice_line(e.id, "chime_moved_on", CHIME_MOVED_ON.replace("{name}", who), {"name": who})
+
+## A full answer's lines, its reply ending on whom the case really moved them on, unless it names them already.
+static func _with_moved_on(e: Dictionary, target: String, accuses: bool) -> Array:
+	var out: Array = e.lines.duplicate()
+	var who: String = str(e.get("moved_on", ""))
+	if who == "" or not (out[0] is Dictionary and out[0].has("text")) or who in _suspects(e) or _cast_name(who) in str(out[0].text):
+		return out
+	var said: String = _moved_on_short(e)
+	if accuses:
+		var slots := {"name": _cast_name(who), "target": _cast_name(target)}
+		said = Dialogue.voice_line(e.id, "reply_moved_on", REPLY_MOVED_ON.format(slots), slots)
+	out[0] = out[0].duplicate()
+	out[0]["text"] = str(out[0].text) + " " + said
+	return out
 
 static func _cast_name(id: String) -> String:
 	for p in C.CAST:

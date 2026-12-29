@@ -6,6 +6,7 @@ extends SceneTree
 
 const Seeds = preload("res://tools/fixture_seeds.gd")
 const GP = preload("res://game/game_presentation.gd")
+const RB = preload("res://game/response_bundles.gd")
 
 var checks := 0
 var fails := 0
@@ -23,6 +24,7 @@ func _init() -> void:
 	check(not f.is_empty(), "a town (setup only)")
 	if not f.is_empty():
 		_run(f)
+		_said()
 	print("Moved on somebody else: %d checks, %d failures" % [checks, fails])
 	quit(1 if fails else 0)
 
@@ -51,3 +53,30 @@ func _run(f: Dictionary) -> void:
 	check(on.call(f.m, self_, {f.x.id: 0.30}, 0.05) == f.x.id, "a Minion's good self, moved on a good person: them")
 	check(on.call(f.m, self_, {f.d.id: 0.35, f.x.id: 0.30}, 0.05) == "", "moved most on its Demon: nothing, and not the next name down")
 	check(GP.moved_on(w, f.m, f.m, was, f.t.id, 0.0) == "", "and without a good self, nothing")
+
+## What they say of it, short and full. Placed entries: the strip only words what hear_town hands it.
+func _said() -> void:
+	var voices: Dictionary = preload("res://sim/dialogue_voices.gd").VOICES
+	var entry := func(id: String, agreement: float, on: String, text: String = "Quite so.") -> Dictionary:
+		return {"id": id, "name": RB._cast_name(id), "lines": [{"speaker": id, "name": id, "text": text, "statement": text, "reply_suspects": []}], "facts": [],
+			"agreement": agreement, "stance": "accept", "delta": 0.05, "trust": 0.5, "seat": 0, "held": false, "holds": true, "moved_on": on}
+	var heard := func(entries: Array, accuses: bool = true) -> Dictionary:
+		var out := {}
+		for l in RB.arrange(entries, "jory", "On the case:", accuses):
+			if l.has("speaker"):
+				out[l.speaker] = l.text
+		return out
+	var short: String = str(voices.fenwick.chime_moved_on).replace("{name}", "Desmond")
+	var full: String = str(voices.agnes.reply_moved_on).replace("{name}", "Desmond").replace("{target}", "Jory")
+	var said: Dictionary = heard.call([entry.call("agnes", 0.9, "dorian"), entry.call("fenwick", 0.5, "dorian")])
+	check(said.agnes == "Quite so. " + full and said.fenwick == short, "each says so, in full or short (%s)" % str(said))
+	said = heard.call([entry.call("agnes", 0.9, ""), entry.call("fenwick", 0.5, "")])
+	check(said.agnes == "Quite so." and not "Desmond" in said.fenwick, "moved on nobody else, they answer as before")
+	said = heard.call([entry.call("agnes", 0.9, "dorian", "It makes me fear Desmond instead.")])
+	check(said.agnes == "It makes me fear Desmond instead.", "a reply that names them already isn't said twice")
+	said = heard.call([entry.call("agnes", 0.9, "dorian")], false)
+	check(said.agnes == "Quite so. " + str(voices.agnes.chime_moved_on).replace("{name}", "Desmond"), "answering a defence, nobody's compared with its subject (%s)" % said.agnes)
+	said = heard.call([entry.call("jory", 0.9, "dorian")])
+	check(said.jory == "Quite so.", "nor does the accused compare themselves")
+	for id in voices:
+		check("{name}" in voices[id].chime_moved_on and "{name}" in voices[id].reply_moved_on and "{target}" in voices[id].reply_moved_on, "%s has both lines" % id)

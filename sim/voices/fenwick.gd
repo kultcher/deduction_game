@@ -195,6 +195,8 @@ const LINES = {
 	"chime_other": "Pretty tale! I'd cast {name} instead.",
 	"chime_no_hang": "A true tale, but no gallows!",   # Michael, Dec 22
 	"chime_would_hang": "A shaky tale, but the gallows all the same!",   # Michael, Dec 22
+	"chime_moved_on": "Ah, but the plot turns to {name}!",   # DRAFT for Michael (Dec 29)
+	"reply_moved_on": "But here's the twist: it's {name} I'm watching now, more than {target}!",   # DRAFT for Michael (Dec 29)
 	"augur_reading_hot": "Hot, friends! In the {phase} of {day}, at {building}, the Demon shared the very stage with me!",
 	"augur_reading_warm": "Warm! In the {phase} of {day}, at {building}, evil lurked just off stage.",
 	"augur_reading_cold": "Cold. In the {phase} of {day}, at {building}, no villain set foot in my scene.",

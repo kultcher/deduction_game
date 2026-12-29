@@ -176,6 +176,8 @@ const LINES = {
 	"chime_other": "Not warranted. I look to {name}.",
 	"chime_no_hang": "I concur, yet I would not hang them.",   # Michael, Dec 22
 	"chime_would_hang": "I have reservations. I would hang them still.",   # Michael, Dec 22
+	"chime_moved_on": "It is {name} this troubles me about.",   # DRAFT for Michael (Dec 29)
+	"reply_moved_on": "Yet it casts a graver shadow on {name} than on {target}, to my mind.",   # DRAFT for Michael (Dec 29)
 	"augur_reading_hot": "My reading ran Hot: in the {phase} of {day}, at {building}, the Demon stood in the same place as I.",
 	"augur_reading_warm": "My reading ran Warm: in the {phase} of {day}, at {building}, evil was near me.",
 	"augur_reading_cold": "My reading ran Cold: in the {phase} of {day}, at {building}, no evil came near me.",

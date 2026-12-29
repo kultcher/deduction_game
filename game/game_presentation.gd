@@ -690,7 +690,7 @@ static func hear_town(g, listeners: Array, ded: Dictionary, scale: float, venue:
 			# minds speak first among the town's answers).
 			"vote_changed": vote_before != null and vote_after != null and vote_before != vote_after})
 		seat += 1
-	for said in ResponseBundles.arrange(answers, target, room_heading(g, target)):
+	for said in ResponseBundles.arrange(answers, target, room_heading(g, target), kind not in ["good", "marked"]):
 		if said is Dictionary and said.has("facts") and not said.has("speaker"):
 			# What a listener told the town in answer (a caught alibi explained) goes on the
 			# board too (Codex on #261).

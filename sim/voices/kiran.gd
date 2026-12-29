@@ -176,6 +176,8 @@ const LINES = {
 	"chime_other": "I wouldn't bet on it. Try {name}.",
 	"chime_no_hang": "I'll buy it. Not the rope, though.",   # Michael, Dec 22
 	"chime_would_hang": "Long odds on that, but I'd hang them anyway.",   # Michael, Dec 22
+	"chime_moved_on": "Funny, it's {name} I'm eyeing now.",   # DRAFT for Michael (Dec 29)
+	"reply_moved_on": "Funny thing is, you've made me far more curious about {name} than about {target}.",   # DRAFT for Michael (Dec 29)
 	"augur_reading_hot": "Hot. In the {phase} of {day}, at {building}, the Demon sat at my very table.",
 	"augur_reading_warm": "Warm. In the {phase} of {day}, at {building}, evil was in the game, near enough.",
 	"augur_reading_cold": "Cold. In the {phase} of {day}, at {building}, no evil came near my hand.",
