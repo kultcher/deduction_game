@@ -40,8 +40,6 @@ record is `docs/archive/playtest_triage_2026-11-13.md`.
     5. People say what they think about who holds the burden
     6. Evil can give up a bluffed love
     7. Words for clues people can't give as a reason
-  - [What the player sees](#what-the-player-sees)
-    1. A challenge lying loose says so
 - [3. Medium features (several days; touch a few systems)](#3-medium-features-several-days-touch-a-few-systems)
 - [4. Major structural work (a week or more; design first)](#4-major-structural-work-a-week-or-more-design-first)
   1. Breathstealer integration and support
@@ -54,13 +52,12 @@ record is `docs/archive/playtest_triage_2026-11-13.md`.
   8. Storyteller/director and solvability check
 - [Release readiness](#release-readiness)
   1. Platforms and resolution
-  2. Top bar and right-hand column run off the screen at 1280×800 and 150%
-  3. Music licences: check before release
-  4. Mid-case save and resume
-  5. Remaining sound effects
-  6. Character voice sounds
-  7. Shrinking the assets
-  8. Architecture cleanup
+  2. Music licences: check before release
+  3. Mid-case save and resume
+  4. Remaining sound effects
+  5. Character voice sounds
+  6. Shrinking the assets
+  7. Architecture cleanup
 - [5. From the Nov 13 playtest triage (moved Nov 16)](#5-from-the-nov-13-playtest-triage-moved-nov-16)
   1. An NPC defender's challenge isn't stored as a case
 - [6. The connections model: open items](#6-the-connections-model-open-items)
@@ -234,12 +231,6 @@ No known bug that moves golden is waiting.
   **Already there** (Lantern): people can say "Jory saw them go in that night, and never come out", because the step that picks the words can name what somebody saw. It follows #1654, where people lead with the clue that moved them most. The
   lines need Michael's approval. Owners **Lantern**, with **Herald**. `[open]`
 
-### What the player sees
-
-- **A challenge lying loose says so** (Michael accepted, Dec 27; from playtest 54667, #1538). A Challenge card in the
-  Workshop with no strings does nothing, which is easy to miss. The card would carry a small note saying so. The wording is Michael's:
-  Herald offers a draft. Owner **Herald**. `[open]`
-
 ## 3. Medium features (several days; touch a few systems)
 
 Nothing open. The last item, the Coroner, was built Dec 27 (Beadle, #1517).
@@ -393,9 +384,6 @@ aren't here. The UI ones are fixed (Herald, #579), and so is the Workshop cache 
     **Left:** the check on Windows itself.
 
   [decided: direction]
-- **Top bar and right-hand column run off the screen at 1280×800 and 150%** (Michael accepted, Dec 24, through Seneschal). The
-  "More" button and the profile's Confidence pickers are cut off at the right edge. At 125%, the default there, everything
-  fits. Low priority. Owner **Herald**. `[open]`
 - **Music licences: check before release** (left from "Credits, licences and a visible version",
   closed Dec 20). The credits are finished (#1149, #1152), but the music licences (Scott Buckley,
   Alexander Nakarada, and the Google Flow track) weren't checked: the artists' sites are blocked
