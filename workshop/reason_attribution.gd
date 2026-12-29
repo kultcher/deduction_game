@@ -70,9 +70,10 @@ static func _attribute_refresh_impl(
 	var own_ids: Array = knowledge.get("own_reports", [])
 	if own_ids.is_empty():
 		own_ids = knowledge.get("attention_reports", [])
-	# What this person can cite about each suspect: as many cards as they attend to, those that weighed most against that suspect first (Michael, Dec 28).
-	# The scoring below is set up once, over every card on any of the lists.
+	# What this person can draw on for each suspect: what they attend to, and the clues that weighed most against that suspect (Michael, Dec 28). They still
+	# give reasons from no more cards than they attend to (_within). The scoring below is set up once, over every card on any of the lists.
 	var citable: Dictionary = {}
+	var limit: int = attended.filter(func(c): return not _outside_limit(c, self_id, own_ids)).size()
 	if cite_what_moved and cx_res.has("items"):
 		var on_a_list: Dictionary = {}
 		for pid in suspect_ids:
@@ -303,22 +304,24 @@ static func _attribute_refresh_impl(
 		if not items_by_id.is_empty():
 			var ranked: Array = items_by_id.values()
 			ranked.sort_custom(func(a, b): return float(a.get("contrib", 0.0)) > float(b.get("contrib", 0.0)))
-			out[pid] = ranked.slice(0, MAX_REASONS_PER_TARGET)
+			out[pid] = (_within(ranked, limit, attended, self_id, own_ids) if citable.has(pid) else ranked).slice(0, MAX_REASONS_PER_TARGET)
 	return out
 
 
 ## Measurement and test switch, on in play: off, what a person can cite is what they attended to, whatever moved them, as before Dec 29.
 static var cite_what_moved: bool = true
 
-## The cards a person can cite against `pid`. Attention limits what someone can explain, not what they believe (Michael, Oct 23 to 25), and it doesn't look
-## at what moved them: Finnegan couldn't say what had turned them against Greta (playtest 69657). So the limit stays, and it's filled first with the cards
-## that weighed most against `pid`, then with what they attended to (Michael, Dec 28: "Build and measure"). Only for the reasons they give: what they attend
-## to is left as it was. Their own readings, the player's word to them and what everybody knows are outside the limit, as in Reasoner._prepare.
+## A card attention's limit doesn't count: their own readings, the player's word to them and what everybody knows, as in Reasoner._prepare.
+static func _outside_limit(c: Dictionary, self_id: String, own_ids: Array) -> bool:
+	return str(c.get("source", "")) == self_id or c.id in own_ids or c.get("player_word", false) or Reasoner.common_knowledge(c)
+
+## The cards a person can draw on for reasons against `pid`: what they attend to, and as many again of the clues about `pid` that weighed most. Attention
+## limits what someone can explain, not what they believe (Michael, Oct 23 to 25), but it doesn't look at what moved them: Finnegan couldn't say what had
+## turned them against Greta (playtest 69657; Michael, Dec 28: "Build and measure"). The heaviest don't take the others' places, or someone whose
+## heaviest clues can't be put into words has nothing to say (playtest 90566, Day 4: Finnegan on Greta). Only for the reasons they give: what they attend
+## to is left as it was.
 static func _citable(view: Dictionary, scoped_case: Dictionary, attended: Array, held: Array, result: Dictionary, pid: String, self_id: String, own_ids: Array) -> Array:
-	var free := func(c: Dictionary) -> bool:
-		return str(c.get("source", "")) == self_id or c.id in own_ids or c.get("player_word", false) or Reasoner.common_knowledge(c)
-	var picked: Array = attended.filter(func(c): return not free.call(c))
-	var room: int = picked.size()
+	var picked: Array = attended.filter(func(c): return not _outside_limit(c, self_id, own_ids))
 	var weights: Dictionary = _weights_on(result, pid)
 	var about := func(c: Dictionary) -> bool:
 		return pid in _mentions(c) or str(c.get("source", "")) == pid
@@ -327,16 +330,11 @@ static func _citable(view: Dictionary, scoped_case: Dictionary, attended: Array,
 		var y: float = float(weights.get(b.id, 0.0))
 		return x > y if not is_equal_approx(x, y) else str(a.id) < str(b.id)
 	# One that points at them only by clearing somebody else is no reason to give against them, however much it weighed.
-	var first: Array = held.filter(func(c): return str(c.get("kind", "")) in CITED_KINDS and not c.get("quoted", false) and not free.call(c) and float(weights.get(c.id, 0.0)) > 0.0 and about.call(c))
+	var first: Array = held.filter(func(c): return str(c.get("kind", "")) in CITED_KINDS and not c.get("quoted", false) and not _outside_limit(c, self_id, own_ids) and float(weights.get(c.id, 0.0)) > 0.0 and about.call(c))
 	first.sort_custom(heaviest)
-	# What they attended to fills the rest: what's about this suspect, then what isn't.
-	var theirs: Array = picked.filter(about)
-	var others: Array = picked.filter(func(c): return not about.call(c))
-	theirs.sort_custom(heaviest)
-	others.sort_custom(heaviest)
-	var ids: Array = []
-	for c in first + theirs + others:
-		if ids.size() < room and not c.id in ids:
+	var ids: Array = first.slice(0, picked.size()).map(func(c): return c.id)
+	for c in attended:
+		if not c.id in ids:
 			ids.append(c.id)
 	# Never without the card that answers it, as in Reasoner._prepare.
 	var held_ids: Array = held.map(func(c): return c.id)
@@ -344,10 +342,24 @@ static func _citable(view: Dictionary, scoped_case: Dictionary, attended: Array,
 		for partner in Reasoner._linked_counterparts(view, scoped_case, id, held_ids):
 			if not partner in ids:
 				ids.append(partner)
-	for c in attended:
-		if free.call(c) and not c.id in ids:
-			ids.append(c.id)
 	return held.filter(func(c): return c.id in ids)
+
+## `ranked` reasons, strongest first, as far as `limit` cards go: one that would need more is left out. Attention's limit, on what's said.
+static func _within(ranked: Array, limit: int, cards: Array, self_id: String, own_ids: Array) -> Array:
+	var counted: Dictionary = {}
+	for c in cards:
+		if not _outside_limit(c, self_id, own_ids):
+			counted[str(c.id)] = true
+	var used: Dictionary = {}
+	var out: Array = []
+	for r in ranked:
+		var more: Array = ([r.get("card_id", "")] + r.get("root_ids", [])).map(func(id): return str(id)).filter(func(id): return counted.has(id) and not used.has(id))
+		var fresh: Dictionary = _id_set(more)
+		if used.size() + fresh.size() > limit:
+			continue
+		used.merge(fresh)
+		out.append(r)
+	return out
 
 ## The kinds of card a reason is ever given from.
 const CITED_KINDS: Array = ["report", "claim", "sighting", "trace"]
