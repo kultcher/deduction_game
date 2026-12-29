@@ -257,6 +257,13 @@ Recency is attention-only (`sim/recency.gd`):
   also sets the item's **attention** in standing belief (the acting layer, above), on its
   own curve; the salience terms here don't reach belief.
 
+### What someone can give as a reason
+
+- **As many cards as they attend to, and no more** (attention limits what someone can explain, not what they believe; Michael, October). Since Dec 29 it's worked out for each suspect: first the clues about that
+  suspect that weighed most against them, then what else they attended to (`ReasonAttribution._citable`; Michael, Dec 28; playtest 69657).
+- **It only changes what they cite.** What they attend to, and what they believe, are left as they were. Whatever a nominator cites comes back to everyone's mind, so beliefs can shift afterwards.
+- **Still can't be given as a reason:** a Burden somebody claimed, an account of who stayed in, or a sighting the suspect told themselves, except where one of them clashes with another clue. Nor a clue that points at the suspect only by clearing someone else.
+
 ### Memory that persists
 
 - Held cards persist.
@@ -1401,5 +1408,7 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
 - 2026-12-25, taking a claim back, the town's half (#1468; Michael, Dec 24): with "Good townsfolk may lie" on, someone caught in a claim can take it back at a
   meeting and claim another, once a game. → Everyone there holds the "claim_withdrawn" card, trusts the teller less (more so if they'd acted on the lie),
   and no longer counts the old gift as claimed. With the switch off, as it is for players, nothing changes. Verified with `test_take_back`.
+- **2026-12-29 (people can say what moved them most; Michael, Dec 28; playtest 69657):** The cards someone could give reasons from were picked without looking at what had moved them, so Finnegan nominated Greta without
+  mentioning Lian's reading, the thing that had turned them. → The limit stays, and it's filled first with the clues about that suspect that weighed most. Verified with `test_cite_what_moved`.
 - **2026-12-29 (a trace as a reason; playtest 69657):** Any murder-scene trace that fitted a suspect counted the same fixed amount as a reason, whatever it had done to the listener. Finnegan nominated Greta on two
   that had done nothing, or spoken slightly for her. → A trace is a reason only as far as it raised the listener's suspicion, on the same scale as the rest. Only what people say and cite changes, not what they believe. Verified with `test_trace_reasons`.
