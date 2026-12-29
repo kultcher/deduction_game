@@ -97,9 +97,9 @@ func generate_reading(w, n, _ctx: Dictionary, _mind) -> Dictionary:
 static func demon_roles(w, ex) -> Array:
 	if not "scion" in w.case_script.minions:
 		return []
-	# Alive before the hanging: those alive now, whoever was hanged, and anyone the Demon has killed since, which one that kills by day hasn't.
-	var by_night: bool = w.demon() == null or not load("res://sim/content.gd").is_day_demon(str(w.demon().role))
-	var alive: int = w.npcs.filter(func(m): return m.alive or m == ex or (by_night and int(m.death_day) == int(ex.death_day) and str(m.death_cause) == "demon")).size()
+	# Alive before the hanging: those alive now, whoever was hanged, and anyone killed since. Every kill comes after that day's hanging, a Hexer's too
+	# (Codex on #1657).
+	var alive: int = w.npcs.filter(func(m): return m.alive or m == ex or (int(m.death_day) == int(ex.death_day) and str(m.death_cause) == "demon")).size()
 	return w.case_script.demons if alive >= 5 else []
 
 
