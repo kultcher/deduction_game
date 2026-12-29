@@ -881,6 +881,9 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
 
 ## Change log
 
+- **2026-12-29 (a Veteran's report is never poisoned; Michael, Dec 29; playtest 90566):** Others gave a surviving Veteran's report the same chance of having been poisoned as any reading, and late in a game that chance could be
+  near certain, so the report counted for almost nothing. → Nobody takes it for poisoned, its teller included, since a poisoned Veteran dies of its first attack. They can still think the Veteran is lying. A Medium's passing
+  one on can still have been poisoned, and the player can still call one Mistaken (`SourceDoubt.survived_by_gift`; `test_veteran_not_poisoned`).
 - **2026-12-29 (a lying Medium's account; Michael, Dec 28: "Fix the Medium"):** Someone weighing whether a Medium was evil still took the dead person's reading the Medium passed on as evidence about the town.
   Now, wherever the Medium is evil, that account says nothing, as with any other reading a liar tells or passes on (#1407). That covers what the reading says, the dead person's claim to the gift, and a dead Monitor's
   night. An unlikely account now tells against the Medium who gives it, as an unlikely reading does against its own reader. Whom a dead Night Watch or Confessor named is still weighed one person at a time, as when an evil reader tells their own

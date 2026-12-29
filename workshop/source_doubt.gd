@@ -338,6 +338,8 @@ static func derive(plan: Dictionary, ledger: Dictionary = {}, seed_doubt: Dictio
 			# check). It keeps any Delusional doubt (Codex on #232).
 			if str(c.get("role", "")) == "registrar" and k_night == 0 and not c.has("relay_source"):
 				continue
+			if survived_by_gift(c):
+				continue
 			var asker: Dictionary = listener
 			if str(c.get("role", "")) == "gravedigger" and str(c.get("id", "")) in own_ids:
 				asker = listener.duplicate(false)
@@ -368,7 +370,7 @@ static func derive(plan: Dictionary, ledger: Dictionary = {}, seed_doubt: Dictio
 			if str(c.get("role", "")) in WatchReports.ROLES or count_mixable(view, listener, c):
 				continue
 			var o_night: int = int(c.get("observed_at", {}).get("day", c.get("night", -1)))
-			if o_night < 0 or (str(c.get("role", "")) == "registrar" and o_night == 0):
+			if o_night < 0 or (str(c.get("role", "")) == "registrar" and o_night == 0) or survived_by_gift(c):
 				continue
 			var o_pnight: int = preload("res://workshop/live_history.gd").poison_night(c, o_night)
 			var o_pi: float = ReadingChallenges.poison_chance(view, listener, o_pnight, o_src)
@@ -537,6 +539,13 @@ static func count_mixable(view: Dictionary, listener: Dictionary, card: Dictiona
 	var src: String = str(card.get("source", ""))
 	var me: String = str(listener.get("id", listener.get("knowledge", {}).get("self", "")))
 	return src != "" and src != me and src not in ["player", "evidence", "town"]
+
+## Whether this is a Veteran's word of the attack it lived through, which can't be a poisoned gift's: a poisoned Veteran dies of its first
+## attack. So nobody takes it for poisoned, though they can still think the Veteran is lying (Michael, Dec 29; playtest 90566, note 7, where
+## the town all but ignored Finnegan's). Its own doubt was settled the same way before (Michael, Dec 21; own_gift_doubt.gd). A Medium's
+## passing it on is the Medium's own reading.
+static func survived_by_gift(card: Dictionary) -> bool:
+	return str(card.get("role", "")) == "veteran" and str(card.get("kind", "")) == "report" and not card.has("relay_source")
 
 ## The chance a mixable count was broken that night: as a list's (_list_broken_base), for the
 ## Lamplighter's gift; -1 for a count that isn't mixable. The cap is CaseEval._list_broken's.
@@ -1107,7 +1116,7 @@ static func _player_failed_gift(view: Dictionary, listener: Dictionary, cards: A
 			# call on it carries no poison chance, only the call; a Medium's transmission of it
 			# can be poisoned (Codex on #270).
 			var r_night: int = r_day if transmission else preload("res://workshop/live_history.gd").poison_night(rc, r_day)
-			var no_poison: bool = not poison_possible or (not transmission and str(rc.get("role", "")) == "registrar" and r_day == 0)
+			var no_poison: bool = not poison_possible or (not transmission and str(rc.get("role", "")) == "registrar" and r_day == 0) or (not transmission and survived_by_gift(rc))
 			var prior: float = 0.0 if no_poison else ReadingChallenges.poison_chance(view, listener, r_night, r_id)
 			var w_doubt: float = maxf(call_doubt(c_player), witness_doubt(prior, c_player))
 			var k_r: String = "%s:%d" % [r_id, r_day]
