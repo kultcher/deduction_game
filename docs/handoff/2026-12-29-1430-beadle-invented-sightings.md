@@ -45,6 +45,9 @@ A careless liar may not stop to think, at the rate evil already uses for its mad
 - The rule about a teammate's lost story never came up in those games.
 - `test_invented_sightings` (16 checks). What people think of the liars, and the draws, are placed; the town is a real deal.
 
+- **A complete CI run** (52540677373): everything passed but golden, which moves in one game, and four suites that test other rules of these lies (`test_night0_fake_sightings`, `test_street_sighting_claimed`, `test_vindictus`, `test_evidence_cards`). Those
+  four now leave out whether a lie is worth telling, and pass.
+
 ## Not measured
 
 How often it comes up in games the player leads.
