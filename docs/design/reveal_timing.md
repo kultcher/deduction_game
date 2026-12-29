@@ -1,6 +1,6 @@
 # When people reveal their gifts (Claude-Vicar, Dec 29, 2026)
 
-**Status: Michael's direction (Dec 29). Not built.** It takes up the overhaul of every role's timing that Michael put off on Nov 21. Lines marked *(proposed)* are Vicar's. Owner: **Beadle**, with **Herald** for any new lines.
+**Status: settled with Michael (Dec 29), ready to build. Not built.** It takes up the overhaul of every role's timing that Michael put off on Nov 21. Only the parts marked *(proposed)* are Vicar's, and they're about how to build it. Owner: **Beadle**, with **Herald** for any new lines.
 
 "Reveal" here means claiming a gift before the town. Hinting, and telling one person in private, come earlier and are separate.
 
@@ -10,37 +10,45 @@
 1. **Pressure can push anyone to reveal early,** whatever their role.
 2. **The longer someone goes without revealing in public, the more they look for one person to tell in private.**
 3. **Most roles can claim early if they learn something important or surprising.**
+4. **Day 3 is the rough average** for the roles marked "~Day 3" below.
+5. **Insight and Composure weigh on it.** Duller and less composed people are likelier to speak up early, even when it puts them at risk. Sharper and calmer ones wait for their role's moment.
+6. **A gift that may never fire hides until it has.** A Gravedigger with no hanging, a Medium with no murder or a Magistrate with no nomination has nothing to tell, so it holds back as hard as a Coroner or Sexton does, until it has at least one
+   reading. After that it follows the table.
 
 **What stays as it is:**
-- **Filling the silence.** When the town has learned little by the end of the speaking round, people are readier to come out. Michael counts on this, as so many roles wait for about day 3.
+- **Filling the silence.** When the town has learned little by the end of the speaking round, people are readier to come out. Michael counts on this, as so many roles wait for about day 3. **It hurries first-night gifts most, and hardly moves the roles that
+  hide until something happens** (the Warden, and every gift still waiting to fire: Coroner, Sexton, Chronicler, Gravedigger, Medium, Magistrate and Psychologist). Otherwise a quiet first meeting would bring the late roles out on day 1 after all (Beadle's point; Michael agreed, Dec 29).
 - Someone claims at once if another person claims their gift.
 - Everyone is much readier with four or fewer alive.
 - Someone who has promised to tell the player first waits for that.
-- Traits still matter: an open person comes out sooner than a private one.
+- An open person still comes out sooner than a private one. Today that, and how calm someone stays under pressure, are the only traits that count.
 
-**Evil keeps to the timing of the gift it's bluffing** *(proposed)*, made-up key readings included. Otherwise a claim that comes too early or too late would give it away. It already uses the bluffed gift's timing today.
+**Evil keeps to the timing of the gift it's bluffing** (Michael agreed, Dec 29), made-up key readings included. Otherwise a claim that comes too early or too late would give it away. It already uses the bluffed gift's timing today.
 
 ## Role by role
 
-*Michael's, Dec 29, unless marked.* A day is when the role becomes about as likely as not to claim, for someone of middling traits under no pressure *(proposed reading of "~Day 3")*. "~" means about.
+*Michael's, Dec 29.* "~Day 3" means that by that meeting, someone of middling traits under no pressure is about as likely as not to have claimed. Open, dull or easily rattled people come out sooner; private, sharp or calm ones later.
+
+**In a seven-person town,** everything from day 2 on comes a day earlier, since those games end sooner. Nobody claims for a reading they haven't had yet *(small call, Vicar)*.
 
 | Role | Usually | Sooner | Later, or holds back |
 |---|---|---|---|
 | **Archivist** | Day 1 or 2, leaning to day 1 | | |
-| **Augur** | As the Seer | As the Seer, with a Hot in place of a "yes" *(proposed)* | |
+| **Augur** | As the Seer | As the Seer, with a Hot in place of a "yes" | |
 | **Chronicler** | Once it has its reading | | Hides until then |
 | **Clerk** | Day 1 or 2 | Always, once one of its two people claims the role it was shown, or both have claimed something else | When the role it names is one the Demon badly wants |
 | **Confessor** | ~Day 3 | | |
 | **Coroner** | Once its person dies, at once | | Hides while they're alive |
 | **Diviner** | ~Day 3 | Several "yes" readings | |
 | **Gainsayer** | ~Day 1, for its Demon and Minion facts | | Holds its Burden fact as a counterclaim until ~day 3 |
-| **Gravedigger** | ~Day 3 | A surprising result, such as someone the town was sure was evil reading as good | |
+| **Gravedigger** | ~Day 3 | A surprising result, such as someone the town was sure was evil reading as good | Hides until it has read a hanging |
 | **Lamplighter** | ~Day 3 | Night sightings will probably press it into it | |
-| **Magistrate** | Once it has a reading | | |
+| **Magistrate** | Once it has a reading | | Hides until then |
 | **Martyr** | As late as possible | | |
-| **Medium** | ~Day 3 at the earliest | | Longer, if it has learned nothing worth sharing |
+| **Medium** | ~Day 3 at the earliest | | Hides until it has a reading, and longer if it has learned nothing worth sharing |
+| **Monitor** | Day 2, when it has its first reading. The Demon wants it less than most gifts | | |
 | **Night Watch** | ~Day 3 | Someone seen at the murder, or someone out whose claimed gift stays home | |
-| **Psychologist** | Once it has caught at least one contradiction | | |
+| **Psychologist** | Once it has caught at least one contradiction | | Hides until then |
 | **Registrar** | ~Day 3 | A "yes" it expected, or a "no" it didn't | |
 | **Rumormonger** | ~Day 2 | | |
 | **Seer** | Day 3 at the earliest | A "yes", and more so several that point at one person | |
@@ -49,9 +57,7 @@
 | **Veteran** | As late as possible, or it baits | | |
 | **Warden** | Day 3 at the earliest | | Prefers to stay hidden longer |
 
-**Not covered:**
-- **Monitor:** not in Michael's list. *(Proposed: ~day 3, sooner if it learns an evil role passed, or a gift that should have stayed home.)*
-- **Dowser:** left out, since Michael expects it will probably go. It keeps today's timing until that's settled.
+**Not covered:** the Dowser, since Michael expects it will probably go. It keeps today's timing until that's settled.
 
 ## The Coroner's special rules
 
@@ -78,15 +84,19 @@ Today nearly every gift shares one of two timings, and only the Chronicler, Ward
 Three small things for each role, in one shared place, so that no role needs much logic of its own:
 1. **A ready day:** about when it comes out by itself.
 2. **What counts as a key reading,** which makes it much readier at once.
-3. **What it waits for, if anything:** its first reading, its bell, or its person's death. Until then it hides unless pressed hard.
+3. **What it waits for, if anything:** its first reading, its bell, or its person's death. One shared rule can cover them all. Until then it hides unless pressed hard.
 
 The need to tell someone in private then grows each day the gift stays hidden, in place of the day 1 push.
 
 **Order:** the ready days and what each role waits for, then key readings, then telling someone in private, then the Coroner. The Coroner's lie waits for the good-lies work.
 
-**What to measure:** which day each role claims on, how many die without having claimed, how many claims the first meeting gets, and whether good's chances move.
+## Testing it against today's timing
 
-## To settle with Michael
+*Michael, Dec 29: make sure things don't slow down too much, in reveals or in executions.* Matched games, the same deals with the old timing and the new, for seven and ten people:
+- **Reveals:** which day each role claims (about day 3 on average for the "~Day 3" roles), how many claims each meeting gets, and how many people die without having claimed.
+- **Executions:** how many hangings per game, the day of the first, and how many meetings end with nobody hanged.
+- **Length and outcome:** how many days a case lasts, and whether good's chances move.
+- **Early claims from good and from evil** (Beadle). A claim before its usual day will suggest that someone has learned something. If evil makes them less often than good, coming out early will look honest.
+- **The Demon's choices** (Beadle). With fewer claims to go on, it will guess more on the first nights.
 
-1. **The Monitor's timing,** above.
-2. **Seven-person towns.** They're over sooner, so a town full of roles waiting for day 3 may lose many of them unheard. *(Proposed: the same table, a day earlier for everything from day 2 on.)*
+Michael sees the figures before it merges.

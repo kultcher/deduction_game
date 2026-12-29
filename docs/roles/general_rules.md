@@ -149,6 +149,16 @@ role, not only the Seer.
 - **Later, perhaps:** evil seeding made-up information through a townsperson who trusts it
   (tentative, Michael, Nov 28).
 
+## 8. When to reveal a gift (Michael, Dec 29; not built)
+
+Each role has its own usual day, in [reveal_timing.md](../design/reveal_timing.md). These hold for everyone:
+- **About day 3 is the rough average** for gifts that keep reading. First-night gifts such as the Archivist and Surveyor come out on day 1 or 2. Seven-person towns run a day earlier.
+- **Pressure can push anyone to reveal early,** and so can learning something important or surprising.
+- **Duller and less composed people speak up sooner,** even when it puts them at risk.
+- **A gift that hasn't fired yet hides until it has:** a Gravedigger with no hanging, a Medium with no murder, a Magistrate with no nomination.
+- **The longer someone keeps quiet in public, the more they look for one person to tell in private.**
+- **Evil keeps to the timing of the gift it's bluffing.**
+
 ---
 
 # Part 2. How it works today

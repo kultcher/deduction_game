@@ -40,6 +40,7 @@ record is `docs/archive/playtest_triage_2026-11-13.md`.
     5. People say what they think about who holds the burden
     6. Evil can give up a bluffed love
     7. Words for clues people can't give as a reason
+    8. Evil is warier of a Changeling excuse beside a Monitor
 - [3. Medium features (several days; touch a few systems)](#3-medium-features-several-days-touch-a-few-systems)
 - [4. Major structural work (a week or more; design first)](#4-major-structural-work-a-week-or-more-design-first)
   1. Breathstealer integration and support
@@ -232,6 +233,10 @@ No known bug that moves golden is waiting.
   **Already there** (Lantern): people can say "Jory saw them go in that night, and never come out", because the step that picks the words can name what somebody saw. It follows #1654, where people lead with the clue that moved them most. The
   lines need Michael's approval. Owners **Lantern**, with **Herald**. `[open]`
 
+- **Evil is warier of a Changeling excuse beside a Monitor** (Michael, Dec 29). Evil can claim it saw its own face out at night, as if a Changeling wore it. A Monitor can easily disprove that: a Changeling walks every block each night, so "nobody walked by" rules
+  one out. With a Monitor on the script, evil should use that lie less, and less still once somebody has claimed the Monitor. It could go with the check it already makes when the town has been told an excuse can't be true (`sim/denied_excuse.gd`, #1564).
+  Owner **Beadle**. `[decided]`
+
 ## 3. Medium features (several days; touch a few systems)
 
 Nothing open. The last item, the Coroner, was built Dec 27 (Beadle, #1517).
@@ -411,6 +416,8 @@ aren't here. The UI ones are fixed (Herald, #579), and so is the Workshop cache 
 - **Shrinking the assets** (audit P2 item 10). Compress and prune about 380 MB of lossless PNGs
   and unused prototype folders, likely much of it redundant. Do it late, and show Michael samples
   before any lossy step. It belongs to the final phases. Owner Limner. [decided: direction]
+  - **Status (Dec 29):** off hold (Michael). The art nothing shows no longer ships, which took the exported game from 317 MB to
+    185 MB with every remaining picture unchanged. **Left:** lossy compression, which waits for Michael to see samples.
 
 - **Sharp UI plaques at 1440p and 4K** (audit Part 2, item 5, the second half; Michael, Nov 27).
   Low priority.
