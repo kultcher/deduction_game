@@ -55,8 +55,12 @@ func _dropped_bluff() -> void:
 	var f: Dictionary = Seeds.search_deal(func(g):
 		var w = g.w
 		w.day = 1
-		load("res://sim/evil.gd").make_fake_info(w)
-		var who: Array = w.evil_team().filter(func(m): return m.info_log.any(func(e): return e.get("fake", false) and not e.get("shared", false) and not e.get("unlisted", false)))
+		var Evil = load("res://sim/evil.gd")
+		Evil.make_fake_info(w)
+		# None of its made-up readings heard by anyone, even in private: one that was stays on the list (_same_count_twice).
+		var who: Array = w.evil_team().filter(func(m):
+			var fakes: Array = range(m.info_log.size()).filter(func(i): return m.info_log[i].get("fake", false))
+			return fakes.any(func(i): return not m.info_log[i].get("unlisted", false)) and not fakes.any(func(i): return Evil._lie_committed(m, i)))
 		return {} if who.is_empty() else {"n": who[0]}, 10)
 	check(not f.is_empty(), "an evil soul that has made up a reading")
 	if f.is_empty():
