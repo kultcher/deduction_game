@@ -162,7 +162,7 @@ static func _at_work(card: Dictionary) -> String:
 	match "warden" if card.has("guard_claim") else str(card.get("role", "")):
 		"":
 			return ""
-		"nightwatch", "wakeman":
+		"nightwatch":
 			return "keeping watch on %s" % C.block_name(block) if block in C.BLOCKS else "out keeping watch"
 		"lamplighter":
 			return "out walking the lamps"
@@ -245,6 +245,6 @@ static func _bluffed_past(w, n, night: int, block: String) -> bool:
 			return true   # its round goes past every house
 		"medium":
 			at = def.bluff_hearth(w, n, night)
-		"nightwatch", "wakeman":
+		"nightwatch":
 			at = str(load("res://sim/evil.gd")._own_fake_reading(n, night, role).get("data", {}).get("block", ""))
 	return at != "" and block in C.route(n.home_block, at)

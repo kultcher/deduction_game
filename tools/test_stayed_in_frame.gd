@@ -50,7 +50,7 @@ func _run() -> void:
 	for n in w.npcs:
 		n.beliefs = n.beliefs.filter(func(b): return b.kind != "stayed_in")
 	w.decision_draw_override = func(_d, _p, _who, _t, _target, _event, _draw, _n): return 0.0
-	var list: Dictionary = {"kind": "info", "role": "nightwatch", "source": t.id, "subject": [], "day": nd, "data": {"block": "docks", "seen": []}}
+	var list: Dictionary = {"kind": "info", "role": "nightwatch", "source": t.id, "subject": [], "day": nd, "data": {"block": "docks", "who": m.id, "out": false}}
 	var fresh := func() -> void:
 		w.evil_plan.erase("stayed_in_frame")
 		t.dialogue_memory.erase("said_out")

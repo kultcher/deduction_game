@@ -18,7 +18,7 @@ static func _press(): return load("res://sim/mind_press.gd")
 static func _really_out(w, n, night: int) -> bool:
 	return str(n.history.get(w.time_key(night, C.NIGHT), "")).begins_with("night:")
 
-## `n` is shown a card that has it out on a night: a sighting, a Night Watch or Wakeman's report, or a case built on one. Pressed with it,
+## `n` is shown a card that has it out on a night: a sighting, a Night Watch's report, or a case built on one. Pressed with it,
 ## or hearing it put to the town as part of a case (Bailiff on #1540).
 static func note_shown(w, n, card: Dictionary) -> void:
 	_note_sighting(n, card)

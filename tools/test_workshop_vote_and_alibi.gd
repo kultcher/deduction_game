@@ -154,7 +154,7 @@ func _present_watch_vs_alibi(trust_w: float, trust_a: float, blame: String) -> D
 	listener.npc_trust[watcher.id] = trust_w
 	listener.npc_trust[alibied.id] = trust_a
 	GameBoard.add_card(g, {"kind": "info", "source": watcher.id, "role": "nightwatch", "day": 1, "phase": C.NIGHT,
-		"data": {"block": alibied.home_block, "seen": [alibied.id]}, "text": "%s's watch on night 1 saw %s" % [watcher.name, alibied.name]})
+		"data": {"block": alibied.home_block, "who": alibied.id, "out": true}, "text": "%s's watch on night 1 saw %s" % [watcher.name, alibied.name]})
 	GameBoard.add_card(g, {"kind": "alibi", "subject": [alibied.id], "home": true, "day": 1, "phase": C.NIGHT, "source": alibied.id,
 		"block": alibied.home_block, "text": "%s says they were home on night 1." % alibied.name})
 	var view: Dictionary = WorkshopCanvas.view(g)

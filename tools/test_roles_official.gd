@@ -290,7 +290,7 @@ func _test_chronicler_sim_and_workshop() -> void:
 	_check(new_sg != "" and new_sg != ord2.id and w.by_id[new_sg].alive and not w.by_id[new_sg].is_evil() and not orig_minion.bluff_frame.has(ord2.id) and orig_minion.bluff_frame.get("other_frame", []) == ["kept"],
 		"turn_evil immediately re-picks a living good scapegoat and drops the turned one's frame memory, keeping the other frame's (%s)" % str(orig_minion.bluff_frame))
 	var nw_bluff: Dictionary = C.role_def("nightwatch").generate_bluff_reading(w, ord2, w.evil_plan, ord2.id, null, [])
-	_check(not (ord2.id in nw_bluff.get("entry", {}).get("data", {}).get("seen", [])),
+	_check(not (ord2.id in load("res://sim/gifts.gd").seen_out(nw_bluff.get("entry", {}))),
 		"Night Watch bluff reading never names self in seen")
 	# Late Chronicler bluff backfill + Day 3+ private disclosure:
 	var Evil = load("res://sim/evil.gd")

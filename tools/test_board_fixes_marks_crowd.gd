@@ -32,9 +32,9 @@ func _run() -> void:
 	var dows = {"kind": "info", "role": "dowser", "source": "agnes", "day": 1, "data": {"block": "market", "group": ["odette", "lian"], "count": 1}, "text": "d"}
 	var dm: Array = CardModel.place_markers(dows)
 	_check(dm.size() == 1 and dm[0].mark == "dowser" and dm[0].who == "agnes", "a Dowser reading is one node on the Dowser, not a dot per person")
-	var rum = {"kind": "info", "role": "nightwatch", "source": "rumour", "tavern_gossip": true, "day": 3, "data": {"block": "market", "seen": ["hollis"]}, "text": "r"}
+	var rum = {"kind": "info", "role": "nightwatch", "source": "rumour", "tavern_gossip": true, "day": 3, "data": {"block": "market", "who": "hollis", "out": true}, "text": "r"}
 	_check(CardModel.place_markers(rum).all(func(m): return m.mark == "dotted"), "a tavern rumour of a Night Watch reading is dotted (gossip, not evidence)")
-	var nw = {"kind": "info", "role": "nightwatch", "source": "fenwick", "day": 3, "data": {"block": "market", "seen": ["hollis"]}, "text": "n"}
+	var nw = {"kind": "info", "role": "nightwatch", "source": "fenwick", "day": 3, "data": {"block": "market", "who": "hollis", "out": true}, "text": "n"}
 	_check(CardModel.place_markers(nw)[0].mark == "ability", "a Night Watch reading told to you keeps its ability marker")
 	print("%d checks, %d failed" % [_checks, _fails])
 	quit(1 if _fails > 0 else 0)

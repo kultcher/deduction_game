@@ -100,6 +100,7 @@ func _veteran() -> void:
 	Caches.clear_all()
 	var sc = ScriptDef.default_script()
 	sc.forced = ["veteran"]
+	sc.minions = sc.minions.filter(func(r): return r != "poisoner")   # a gift poisoned that night doesn't save them
 	var pick := func(g):
 		var n = g.w.living_with_role("veteran")
 		if n == null or n.is_evil() or n.gift_broken():

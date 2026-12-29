@@ -542,18 +542,14 @@ static func back_into_walking_gift(w, n, night: int) -> String:
 ## night `night`; in the pool's order.
 static func spare_walking_gifts(w, n, night: int) -> Array:
 	var M = load("res://sim/mind_meeting.gd")
-	# As for a claim taken back (TakeBack._fits; Bailiff on #1540): none for someone who has told of seeing from their own window,
-	# and not the Lamplighter once it knows of a Night Watch, or it would take back the bluff it had just dropped (LampBluff.drop).
+	# As for a claim taken back (TakeBack._fits; Bailiff on #1540): none for someone who has told of seeing from their own window.
 	if load("res://sim/evil.gd").has_shared_window_sighting(w, n):
 		return []
-	var Lamp = load("res://sim/lamp_bluff.gd")
 	var used: Array = w.evil_plan.get("bluffs", {}).values()
 	var out: Array = []
 	for r in w.bluffs:
 		var role: String = str(r)
 		if role in used or not C.ROLES.get(role, {}).get("night_walk", false):
-			continue
-		if role == Lamp.OLD and Lamp.learned_of(w, n, Lamp.RIVAL) != "":
 			continue
 		if not M.rival_claimants(w, n, role).is_empty():
 			continue
@@ -655,8 +651,7 @@ static func _answer_pressed_night(w, n, night: int, seen: bool = false) -> Dicti
 			var rdef_press = C.role_def(f_role)
 			statement = rdef_press.pressed_night_line(w, n, fact, night, when, alternate, C.block_name)
 			if statement != "":
-				# A Wakeman answers in the Night Watch's words, "my watch took me through …": they fit it as they are.
-				var role_key: String = "pressed_%s_night%s" % ["nightwatch" if f_role == "wakeman" else f_role, "_alt" if alternate else ""]
+				var role_key: String = "pressed_%s_night%s" % [f_role, "_alt" if alternate else ""]
 				var role_slots: Dictionary = rdef_press.pressed_night_slots(w, n, fact, night, when, C.block_name)
 				text = Dialogue.apply_tics(n.id, Dialogue.voice_line(n.id, role_key, statement, role_slots), n.dialogue_memory)
 				break

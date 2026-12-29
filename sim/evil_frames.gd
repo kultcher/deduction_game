@@ -323,8 +323,8 @@ static func clears_demon_frame(w, e: Dictionary) -> bool:
 				return true
 			if lvl == "cold" and w.loc_block(at) == w.loc_block(loc):
 				return true
-	# A Wakeman who didn't see the Demon frame at the murder says it wasn't them.
-	if str(e.get("role", "")) == "wakeman" and not bool(data.get("out", true)) and str(data.get("who", "")) == d:
+	# A Night Watch who didn't see the Demon frame at the murder says it wasn't them.
+	if str(e.get("role", "")) == "nightwatch" and not bool(data.get("out", true)) and str(data.get("who", "")) == d:
 		var struck: String = load("res://sim/evil.gd").strike_block(w, int(e.get("day", w.day)))
 		return struck != "" and struck == str(data.get("block", ""))
 	# A Surveyor's "same" or "mixed" about the Demon frame's block, by the same rule as its broken

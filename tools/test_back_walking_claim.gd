@@ -61,8 +61,15 @@ func _pick(g) -> Dictionary:
 	return {}
 
 
+## Skips, at the deal, a town _pick would turn down on day 2 whatever happens: one with a real Night Watch, or every Minion on the Demon's block.
+func _dealt(g) -> bool:
+	var w = g.w
+	return w.demon() != null and str(w.demon().role) == "demon" and not w.npcs.any(func(n): return n.role == "nightwatch") \
+		and w.npcs.any(func(m): return m.is_evil() and m != w.demon() and m.home_block != w.demon().home_block)
+
+
 func _run() -> void:
-	var found: Dictionary = Seeds.search(2, _pick, 7, Seeds.SEEDS_FROM, 60)
+	var found: Dictionary = Seeds.search(2, _pick, 7, Seeds.SEEDS_FROM, 200, null, _dealt)
 	check(not found.is_empty(), "a deal for it (setup only)")
 	if found.is_empty():
 		return
@@ -85,8 +92,7 @@ func _run() -> void:
 	check(not backs.call(), "nothing to back before the Demon has told the town where it walked")
 	# The Demon claims the Night Watch and shares its report of last night, on the Minion's block.
 	Seeds.inject_claim(d, "nightwatch")
-	plan["fake_watch"][str(nd)] = m.home_block
-	var e := {"day": nd, "role": "nightwatch", "data": {"block": m.home_block, "seen": []}, "text": "I watched %s: I saw nobody" % C.block_name(m.home_block),
+	var e := {"day": nd, "role": "nightwatch", "data": {"block": m.home_block, "who": m.id, "out": false}, "text": "I watched %s: I didn't see %s out" % [C.block_name(m.home_block), m.name],
 		"fake": true, "true": false, "shared": true}
 	d.info_log.append(e)
 	for l in w.living():

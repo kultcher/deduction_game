@@ -217,7 +217,7 @@ func _disproved_vouch_checks() -> void:
 	var direct: Dictionary = base.merged({"id": "v", "fact_id": "v", "kind": "alibi", "source": "c", "subject": "a", "subjects": ["a"], "block": "hill", "hearing_weight": 1.0}, true)
 	var relayed: Dictionary = direct.merged({"source": "a", "relay_source": "c", "relay_observed_at": {"day": 2, "phase": "night"}}, true)
 	var saw: Dictionary = base.merged({"id": "me", "fact_id": "me", "kind": "sighting", "source": "b", "subject": "a", "subjects": ["a"], "block": "square", "hearing_weight": 1.0}, true)
-	var list: Dictionary = base.merged({"id": "me", "fact_id": "me", "kind": "report", "source": "b", "subject": "", "subjects": [], "role": "nightwatch", "block": "", "data": {"block": "square", "seen": ["a"]}}, true)
+	var list: Dictionary = base.merged({"id": "me", "fact_id": "me", "kind": "report", "source": "b", "subject": "", "subjects": [], "role": "nightwatch", "block": "", "data": {"block": "square", "who": "a", "out": true}}, true)
 	# Someone else's night, so there's movement to weigh even when b saw nothing.
 	var else_: Dictionary = base.merged({"id": "e1", "fact_id": "e1", "kind": "sighting", "source": "e", "subject": "d", "subjects": ["d"], "block": "docks", "hearing_weight": 1.0}, true)
 	for minions in [["poisoner"], ["poisoner", "changeling"]]:
@@ -231,7 +231,7 @@ func _disproved_vouch_checks() -> void:
 			for own in [saw, list]:
 				var got: float = _balance(view, [claim, else_, vouch, own], "c")
 				check(unseen > 0.5 and is_equal_approx(got, unseen), "%s the listener's own %s disproves, %s: a liar tells it as often as if unseen (%.4f, unseen %.4f)" % [
-					kind, "Night Watch list" if own.kind == "report" else "glimpse", face, got, unseen])
+					kind, "Night Watch report" if own.kind == "report" else "glimpse", face, got, unseen])
 		# The same cards for someone else: b's sighting is then only another's word, and stays in. Cached
 		# factors must not cross between the two.
 		var other: Dictionary = view.duplicate()

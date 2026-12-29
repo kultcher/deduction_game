@@ -172,22 +172,6 @@ static func derive(plan: Dictionary, ledger: Dictionary = {}, seed_doubt: Dictio
 		if own_role != "" and ckind in ["claim", "report"] and crole == own_role and not settled_sincere.has(csrc) and not card.get("testimony_only", false):
 			pre_eval[csrc + ":*"] = 1.0
 			flag_dishonest.call(csrc + ":*", 1.0)
-		if ckind == "report" and crole == "nightwatch" and self_id != "" and self_id in card.get("data", {}).get("seen", []):
-			var nd_key: String = str(cnight)
-			if own_outings.has(nd_key) and not bool(own_outings[nd_key]) and not settled_sincere.has(csrc) and list_broken_chance(view, listener, card) <= 0.0:
-				# A Night Watch list can be wrong without a lie (a poisoned watch): that night's
-				# report is void, and the source is doubted in general, not written off. Only
-				# where the list can't be weighed as sound or broken as a whole (a script with
-				# neither Poisoner nor Delusional): otherwise the movement model mixes the two
-				# (LiveActivity._list_mix) and the kept list counts against its watcher by fit.
-				# With a Changeling on the script the watch may have seen the face it wore (Codex on
-				# #780): the void and the doubt hold only in the share of worlds where it didn't.
-				var nw_real: float = 1.0 - preload("res://workshop/live_activity_profiles.gd").view_face_chance(view, cnight, self_id)
-				var nw_key: String = "%s:%d" % [csrc, cnight]
-				pre_eval[nw_key] = maxf(float(pre_eval.get(nw_key, 0.0)), nw_real)
-				honest[nw_key] = maxf(float(honest.get(nw_key, 0.0)), nw_real)
-				pre_eval[csrc + ":*"] = maxf(float(pre_eval.get(csrc + ":*", 0.0)), Tuning.Workshop.DOUBT_FALSE_NW_GENERAL * nw_real)
-				flag_dishonest.call(csrc + ":*", Tuning.Workshop.DOUBT_FALSE_NW_GENERAL * nw_real)
 		var v_card: Dictionary = CoronerList.verdict(card)
 		if not v_card.is_empty():
 			var ex_id: String = v_card.who
@@ -354,6 +338,8 @@ static func derive(plan: Dictionary, ledger: Dictionary = {}, seed_doubt: Dictio
 			# check). It keeps any Delusional doubt (Codex on #232).
 			if str(c.get("role", "")) == "registrar" and k_night == 0 and not c.has("relay_source"):
 				continue
+			if survived_by_gift(c):
+				continue
 			var asker: Dictionary = listener
 			if str(c.get("role", "")) == "gravedigger" and str(c.get("id", "")) in own_ids:
 				asker = listener.duplicate(false)
@@ -384,7 +370,7 @@ static func derive(plan: Dictionary, ledger: Dictionary = {}, seed_doubt: Dictio
 			if str(c.get("role", "")) in WatchReports.ROLES or count_mixable(view, listener, c):
 				continue
 			var o_night: int = int(c.get("observed_at", {}).get("day", c.get("night", -1)))
-			if o_night < 0 or (str(c.get("role", "")) == "registrar" and o_night == 0):
+			if o_night < 0 or (str(c.get("role", "")) == "registrar" and o_night == 0) or survived_by_gift(c):
 				continue
 			var o_pnight: int = preload("res://workshop/live_history.gd").poison_night(c, o_night)
 			var o_pi: float = ReadingChallenges.poison_chance(view, listener, o_pnight, o_src)
@@ -554,6 +540,13 @@ static func count_mixable(view: Dictionary, listener: Dictionary, card: Dictiona
 	var me: String = str(listener.get("id", listener.get("knowledge", {}).get("self", "")))
 	return src != "" and src != me and src not in ["player", "evidence", "town"]
 
+## Whether this is a Veteran's word of the attack it lived through, which can't be a poisoned gift's: a poisoned Veteran dies of its first
+## attack. So nobody takes it for poisoned, though they can still think the Veteran is lying (Michael, Dec 29; playtest 90566, note 7, where
+## the town all but ignored Finnegan's). Its own doubt was settled the same way before (Michael, Dec 21; own_gift_doubt.gd). A Medium's
+## passing it on is the Medium's own reading.
+static func survived_by_gift(card: Dictionary) -> bool:
+	return str(card.get("role", "")) == "veteran" and str(card.get("kind", "")) == "report" and not card.has("relay_source")
+
 ## The chance a mixable count was broken that night: as a list's (_list_broken_base), for the
 ## Lamplighter's gift; -1 for a count that isn't mixable. The cap is CaseEval._list_broken's.
 static func count_broken_chance(view: Dictionary, listener: Dictionary, card: Dictionary) -> float:
@@ -583,21 +576,21 @@ static func unmixed_error(view: Dictionary, listener: Dictionary, card: Dictiona
 		if role == "coroner":
 			on = History.poison_night(card, int(card.get("observed_at", {}).get("day", -1)))   # it reads in the morning
 		return maxf(ReadingChallenges.poison_chance(view, listener, on, "" if src == str(listener.get("id", "")) else src), _argued_doubt(listener, card))
-	if not role in ["nightwatch", "wakeman", "monitor"] or src in ["", "player", "evidence", "town"] or list_broken_chance(view, listener, card) > 0.0:
+	if not role in ["nightwatch", "monitor"] or src in ["", "player", "evidence", "town"] or list_broken_chance(view, listener, card) > 0.0:
 		return 0.0
 	var me: String = str(listener.get("id", listener.get("knowledge", {}).get("self", "")))
-	if role == "nightwatch" and src != me:
-		return _list_broken_base(view, listener, card)
-	# A broken Wakeman's reading isn't empty: it's wrong about the one person it names SEER_BROKEN_WRONG of the time,
-	# and true the rest (sim/roles/wakeman.gd; Michael, Dec 24). So that share of the chance it's broken is the chance
+	# A broken Night Watch's reading isn't empty: it's wrong about the one person it names SEER_BROKEN_WRONG of the time,
+	# and true the rest (sim/roles/nightwatch.gd; Michael, Dec 24). So that share of the chance it's broken is the chance
 	# it's wrong, its own reader's and an argued one included: nothing to mix as a whole.
-	var wrong: float = Tuning.Storyteller.SEER_BROKEN_WRONG if role == "wakeman" else 1.0
-	if role == "wakeman" and src != me:
+	var wrong: float = Tuning.Storyteller.SEER_BROKEN_WRONG if role == "nightwatch" else 1.0
+	if role == "nightwatch" and src != me:
 		return wrong * _watch_broken(view, listener, card, src)
 	var night: int = int(card.get("night", card.get("observed_at", {}).get("day", -1)))
 	return wrong * maxf(ReadingChallenges.poison_chance(view, listener, night, "" if src == me else src), _argued_doubt(listener, card))
 
 static func _list_broken_base(view: Dictionary, listener: Dictionary, card: Dictionary) -> float:
+	if WatchReports.is_watch(card):
+		return 0.0  # it names one person now, and is doubted by unmixed_error; the list's own code goes in the next PR
 	if not list_mix_enabled or not view.get("live_activity", false) or str(card.get("kind", "")) != "report" or str(card.get("role", "")) != "nightwatch" or card.get("quoted", false) or card.get("duty_only", false):
 		return 0.0
 	var src: String = str(card.get("source", ""))
@@ -722,7 +715,7 @@ static func reading_false_share(view: Dictionary, card: Dictionary, listener: Di
 	if str(card.get("kind", "")) == "sighting":
 		return _sighting_false_share(view, card, listener)
 	if str(card.get("kind", "")) != "report" or bool(card.get("quoted", false)) or card.has("relay_source") \
-			or str(card.get("role", "")) in ["", "nightwatch", "wakeman"] or not view.get("world_options", {}).get("roles", false):
+			or str(card.get("role", "")) in ["", "nightwatch"] or not view.get("world_options", {}).get("roles", false):
 		return {}
 	var source: String = str(card.get("source", ""))
 	var id: String = str(card.get("id", ""))
@@ -799,7 +792,7 @@ static func _content_table(view: Dictionary, card: Dictionary, listener: Diction
 	if self_id != "" and str(card.get("source", "")) != self_id:
 		for c in view.get("cards", []):
 			if str(c.get("kind", "")) == "report" and str(c.get("source", "")) == self_id and not bool(c.get("quoted", false)) \
-					and not c.has("relay_source") and str(c.get("role", "")) not in ["", "nightwatch", "wakeman"] and str(c.get("id", "")) != str(card.get("id", "")):
+					and not c.has("relay_source") and str(c.get("role", "")) not in ["", "nightwatch"] and str(c.get("id", "")) != str(card.get("id", "")):
 				var own: Dictionary = c.duplicate()
 				own["content_only"] = true
 				checked.append(own)

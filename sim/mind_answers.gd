@@ -497,7 +497,8 @@ static func answer_night(w, n, night: int = -1) -> Dictionary:
 		if _night_gift_result(w, n, nd, duty_role, lines, facts):
 			# The watch result was just told in words and on the board: the night's
 			# sightings are that result, so they aren't rolled for or told again.
-			load("res://sim/own_face.gd").answer(w, n, nd, vantage, false, lines, facts)
+			if str(load("res://sim/own_face.gd").of_night(n, nd).get("how", "")) != "watch":   # on a watch, that was the result
+				load("res://sim/own_face.gd").answer(w, n, nd, vantage, false, lines, facts)
 			return {"lines": lines, "facts": facts}
 	# Asking for whereabouts must not disclose a watch result the gift question withheld.
 	if C.has_role_def(n.claimed_role):
@@ -558,10 +559,10 @@ static func answer_night(w, n, night: int = -1) -> Dictionary:
 			Evil.note_told_sighting(w, n, told_fake)
 	# Some alibi wordings already say they saw nobody ("didn't see a soul"): don't repeat it.
 	var said_nobody: bool = lines.any(func(l): return l is Dictionary and SAW_NOBODY_MARKERS.any(func(m): return m in str(l.get("text", "")).to_lower()))
-	# Nor an evil soul bluffing the Wakeman: a real one, out on its round, never says so here (Dec 24).
+	# Nor an evil soul bluffing the Night Watch: a real one, out on its watch, never says so here (Dec 24).
 	# Nor anyone who has just refused to say where they were: it sounds as if they'd been out, and only a good person who had been left it out
 	# (playtest 70821: Kiran, the Demon).
-	if reported.is_empty() and not refused_whereabouts and not own_face and not (was_out and not n.is_evil()) and not said_nobody and duty_role != "wakeman":
+	if reported.is_empty() and not refused_whereabouts and not own_face and not (was_out and not n.is_evil()) and not said_nobody and duty_role != "nightwatch":
 		lines.append(say_voiced(n, "night_saw_nobody", "I saw nobody."))
 	var groups: Array = []
 	for b in reported:
@@ -684,7 +685,7 @@ static func reading_disclosed(n, entry: Dictionary) -> bool:
 
 ## An evil member's made-up Night Watch report for night nd, or {}.
 static func _fake_watch_entry(n, nd: int) -> Dictionary:
-	return C.role_def("nightwatch").fake_watch_entry(n, nd)
+	return Evil._own_fake_reading(n, nd, "nightwatch")
 
 ## One night sighting (or a neighbour seen going in for the night), as said and as a card.
 ## From a window, they can only speak for their own street.

@@ -85,7 +85,7 @@ func _ways() -> void:
 func _evil() -> void:
 	var town = Frozen.thaw(Frozen.load_file("res://tests/fixtures/playtest_84166_day3.town")).g
 	var a = town.w.by_id.agnes
-	var number: int = _case(town, "edda", func(c): return c.kind in ["report", "sighting"] and "edda" in [c.get("subject", "")] + c.get("subjects", []) + c.get("data", {}).get("pair", []), 4)
+	var number: int = _case(town, "edda", func(c): return c.kind in ["report", "sighting"] and "edda" in [c.get("subject", "")] + c.get("subjects", []) + c.get("data", {}).get("pair", []), 2)
 	var said: Array = []
 	for scale in [0.7, 0.5]:
 		for n in town.w.living():   # the whole room hears it, as at a meeting: what the others say bears on Agnes
@@ -101,7 +101,8 @@ func _evil() -> void:
 				n.shadow.trust -= 0.02
 	check(a.is_evil() and said.all(func(x): return x[0] == "accept"), "evil Agnes agrees both times")
 	var already: String = str(Voices.VOICES.agnes.present_already).replace("{target}", "Edda")
-	check(already in said[1][1] and not (already in said[0][1]), "and had already thought so the second time, as good souls mostly say: %s" % [said])
+	var nothing: String = str(Voices.VOICES.agnes.present_nothing_new).replace("{target}", "Edda")
+	check([already, nothing].any(func(x): return x in said[1][1]) and not [already, nothing].any(func(x): return x in said[0][1]), "and the second time says it moved nothing, in one of the two ways good souls do: %s" % [said])
 	# The case changed since: a challenge added makes it another case (stand-in review of #1542).
 	var one: Dictionary = town.board[number - 1].workshop_case
 	var other: Dictionary = one.duplicate(true)

@@ -39,6 +39,7 @@ record is `docs/archive/playtest_triage_2026-11-13.md`.
     4. What someone freed from the Revenant's curse says when told they were turned
     5. People say what they think about who holds the burden
     6. Evil can give up a bluffed love
+    7. Words for clues people can't give as a reason
   - [What the player sees](#what-the-player-sees)
     1. A challenge lying loose says so
 - [3. Medium features (several days; touch a few systems)](#3-medium-features-several-days-touch-a-few-systems)
@@ -225,6 +226,14 @@ No known bug that moves golden is waiting.
 - **Evil can give up a bluffed love** (Michael accepted, Dec 28). Today only a good person who really holds the Unrequited can give up their love before the
   town, so a player who learns that can treat the speaker as proven good. Evil bluffing the Unrequited could later "give up" its love, in the same lines,
   when its supposed beloved is widely suspected. It's rare (1 in 80 test games), so it can wait. Owner **Beadle**. `[open]`
+
+- **Words for clues people can't give as a reason** (Michael accepted, Dec 29; playtest 90566; trimmed the same day). When people explain why they suspect someone, a few kinds of clue have no lines, so they stay unsaid even when they
+  mattered most. What's missing is mainly:
+  - a Burden somebody claimed;
+  - "they were killed for saying so". In 90566 Jory accused Greta and was murdered that night, and nobody said that was why they now believed him.
+
+  **Already there** (Lantern): people can say "Jory saw them go in that night, and never come out", because the step that picks the words can name what somebody saw. It follows #1654, where people lead with the clue that moved them most. The
+  lines need Michael's approval. Owners **Lantern**, with **Herald**. `[open]`
 
 ### What the player sees
 
