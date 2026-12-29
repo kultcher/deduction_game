@@ -45,6 +45,10 @@ People's reasons worked out twice from the same belief, nobody playing: 161 susp
 - A reason built from two cards together was being weighed by either card. It keeps the weight it was found by (`test_joint_reasons`).
 - Someone holding a private reading that contradicts the suspect stopped leading with it, so they'd no longer have brought it out. Their own reading leads again (`test_meeting_reasons`, Howell's Gravedigger).
 
+## A test corrected on the way
+
+`test_agency_s2_days_today` failed once #1666 and this were together: under the older rules, a case moved people more on day 3 than on day 1 (seed 100105). Only Fenwick moved, and the case had nothing new for them. They had already put its cards together, and hearing it made them set aside a clue in Lian's favour. Main does the same, twice as strongly, but skipped that day for another reason. The check now leaves out anyone who had already put the cards together, as the suite's other late-day checks do, and still fails if it finds no later day to measure. It passes on main and here.
+
 ## Small calls
 
 - The bar is the traces' one, not a new one.
