@@ -1,6 +1,6 @@
 # A more human town: options (Claude-Lantern, Dec 28, 2026)
 
-**Status: tried as experiments (Michael, Dec 27: "Try both ideas"). The results are [below](#what-the-experiments-showed), with a [second round](#second-round-wary-of-others-word) on how far people believe each other (Dec 28). B is out. Nothing here is in the game, A included, and nothing changes until he picks.**
+**Status: tried as experiments (Michael, Dec 27: "Try both ideas"). The results are [below](#what-the-experiments-showed), with a [second round](#second-round-wary-of-others-word) on how far people believe each other (Dec 28) and a [third](#third-round-clues-that-fit) on favouring clues that fit (Dec 29). B is out. Nothing here is in the game, A included, and nothing changes until he picks.**
 
 **The aim (Michael, Dec 27, through Seneschal):** the town shouldn't out-deduce the player. People should reason like people, and joining the cards up should be more the
 player's job. Not solved through evil's lies. Good may lose some wins, but the town mustn't go passive or turn into sheep, and the player's cases must land at least as hard as now.
@@ -218,3 +218,57 @@ lies didn't show up here. With nobody playing, evil won every version, as now. T
 ### How it was done
 The same three games and method as the first round. My first attempt used the judge's own way of doubting a reading, and I threw those results out: when two reports are doubted at once, it never supposes that both are wrong, so some always counted. That's close enough at today's honest odds and
 isn't changed here, but anything that raises doubt in the game would have to deal with it.
+
+## Third round: clues that fit
+
+**Michael, Dec 28, through Seneschal:** try people favouring clues that fit whom they already suspect, on top of A and some doubt. Check early whether it makes people ignore a good case of his.
+
+**In short:** it doesn't make people ignore his cases, and it doesn't split them either. The town still settles on the same person on the same day. **People start a meeting too close together for it to work on:** on any one suspect they're
+usually only 6 to 8 points apart, and then they all hear the same strong clue.
+
+### What was tried
+When someone hears a clue from anyone else, it counts for more if it agrees with what they already thought of the person it's about, and less if it doesn't. How they took it stays with them. Their own readings, what they saw themselves, the player's word, and whatever a case of his cites
+count as they stand.
+
+| | |
+|---|---|
+| **Half** | A clue counts up to half more or half less. With A, and some doubt (30%) |
+| **All the way** | Up to double, or nothing at all. With both |
+| **Half, alone** | Without A or the doubt |
+
+### Do people still agree?
+How many share the most common top suspect, at the end of the day.
+
+| | Now | Some doubt, with A | Half | All the way | Half, alone |
+|---|---|---|---|---|---|
+| 76676, Day 1 | 4 of 7 | 4 | 4 | 4 | 4 |
+| 76676, Day 2 | 6 of 6 | 5 | 5 | **4** | **4** |
+| 70821, Day 1 | 5 of 7 | 6 | 6 | 6 | 6 |
+| 70821, Day 2 | 4 of 5 | 4 | 4 | 4 | 4 |
+| Nobody playing, Day 1 | 2 of 7 | 2 | 2 | 2 | 2 |
+| Nobody playing, Day 2 | 6 of 6 | 6 | 6 | 6 | 6 |
+
+- **How far apart two people are** hardly moves: by a point or two, on any day.
+- **It does change individual minds**, usually by 4 to 7 points at most on anyone, and by 15 to 29 in the most changed one.
+- **It undoes a little of the doubt.** People get back some of the certainty that doubting reports took away.
+
+### Michael's cases
+Five cases, 23 reactions.
+
+| | Now | Some doubt, with A | Half | All the way | Half, alone |
+|---|---|---|---|---|---|
+| Average rise on the person he accused | 16 | 17 | 17 | 16 | 16 |
+| How sure they were afterwards | 83 | 80 | 81 | 81 | 85 |
+| His vote to hang Agnes (70821) | 6–4 | 6–4 | 6–4 | 6–4 | **5–5** |
+
+- **Nobody ignored a case.** Everyone ended above 50 on the person he accused, in every version. The three reactions that didn't rise don't rise now either: Edda on Agnes, Howell on Constance (already at 95), and Nisha on Constance.
+- **The hardest to win over is Finnegan on Agnes.** Now he goes 32→66. All the way, he goes 23→57. At half or all the way he votes against hanging her, but Constance votes for it instead, so the vote still passes.
+
+### Does the town still act?
+Yes. Played out with nobody playing, the town hanged someone every day from Day 2, in both versions. Greta and Constance, both evil, were two of the four each time. Evil still won both, as it does now. That's one game each.
+
+### What I make of it
+- **I wouldn't add this.** It's a new rule for very little that a player would notice.
+- **Three rounds point the same way.** The town agrees because people start close together and hear the same strong clues. Changing how they weigh those clues hasn't split them, whether by doubt, by trust or by fit.
+- **What's left is where they start and what they hear:** firmer first impressions, from friendships, grudges or what they saw themselves, or fewer things said to the whole town at once. Both are new ideas, and Michael's to choose. Neither has been tried.
+- **A is still the one I'd keep.** It's what stops one person working out the whole case in an evening.

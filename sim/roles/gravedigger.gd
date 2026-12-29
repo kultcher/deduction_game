@@ -189,6 +189,17 @@ static func town_certainty(w, id: String) -> float:
 	return 0.5
 
 
+## The good roles evil could guess for someone hanged: nobody it knows of has claimed them, alive or dead, and no teammate means to (Michael,
+## Dec 28). Any but its own, if that leaves none.
+static func _unclaimed_gifts(w, n, plan: Dictionary) -> Array:
+	var Evil = load("res://sim/evil.gd")
+	var town: Array = w.case_script.town.filter(func(r): return r != "gravedigger")
+	var taken: Array = plan.get("bluffs", {}).values() + w.npcs.filter(func(m): return not m.is_evil()).map(func(m): return Evil.known_role(n, m)) \
+		+ w.standing_claims().map(func(pc): return str(pc["role"]))
+	var free: Array = town.filter(func(r): return not r in taken)
+	return free if not free.is_empty() else (town if not town.is_empty() else w.case_script.town)
+
+
 func generate_bluff_reading(w, _n, plan: Dictionary, _s: String, _mate, _asked: Array) -> Dictionary:
 	if w.executed_today == "":
 		return {}
@@ -217,17 +228,18 @@ func generate_bluff_reading(w, _n, plan: Dictionary, _s: String, _mate, _asked: 
 		var sure: float = town_certainty(w, ex.id)
 		var conf: float = _n.traits.get("confidence", 0.5)
 		var p_frame: float = clampf(Tuning.Evil.GRAVEDIGGER_FRAME_BASE + Tuning.Evil.GRAVEDIGGER_FRAME_CONF * conf + Tuning.Evil.GRAVEDIGGER_FRAME_SURE * sure, 0.0, 1.0)
-		var minions: Array = w.case_script.minions
 		# No frame on one the town saw proven good (Michael, Dec 11): it would give the lie away.
-		if not minions.is_empty() and not never_reads_evil(w, ex) and w.decision_roll(_n, "gravedigger_frame", p_frame, {"town_certainty": sure, "confidence": conf}, ex.id):
-			role = w.pick(minions)
+		if not w.case_script.minions.is_empty() and not never_reads_evil(w, ex) and w.decision_roll(_n, "gravedigger_frame", p_frame, {"town_certainty": sure, "confidence": conf}, ex.id):
+			# The Minion a reading has already tied to them, if any; rarely the Changeling (Michael, Dec 28). "" when only that was left.
+			role = load("res://sim/false_minion.gd").for_hanged(w, _n, ex, w.day)
+		if role != "":
 			why = "named %s, hanged and good, as a Minion" % ex.id
 		elif ex.claimed_role != "" and ex.claimed_role != "none":
 			role = ex.claimed_role
 			why = "confirmed the hanged %s's true claim, to seem honest" % ex.id
 		else:
-			role = w.pick(w.case_script.town)
-			why = "guessed a good gift for the hanged %s" % ex.id
+			role = w.pick(_unclaimed_gifts(w, _n, plan))
+			why = "guessed a good gift nobody has claimed for the hanged %s" % ex.id
 	var entry: Dictionary = {
 		"data": {"executed": ex.id, "role": role},
 		"text": "I learned that %s, whom we hanged, was the %s" % [ex.name, C.role_name(role)],
@@ -249,10 +261,10 @@ func fake_medium_reading(w, _n, dd, _s: String, _sg, _d, _goods: Array, _other: 
 		if rl == "":
 			return {}
 	else:
-		# A good hanged soul "was a minion": sometimes one that isn't even in the game.
-		# Never the Breathstealer unless there is one: its silences would give it away.
-		var pool: Array = w.case_script.minions.filter(func(m): return m != "breathstealer" or w.living_with_role("breathstealer") != null)
-		rl = w.pick(pool)
+		# A good hanged soul "was a minion", chosen as a bluffed Gravedigger chooses (Michael, Dec 28): sometimes one that isn't even in the game.
+		rl = load("res://sim/false_minion.gd").for_hanged(w, _n, ex, int(e.get("day", w.day)))
+		if rl == "":
+			return {}
 	e["data"] = {"executed": ex.id, "role": rl}
 	e["text"] = "I learned that %s, whom we hanged, was the %s" % [ex.name, C.role_name(rl)]
 	return {"entry": e, "why": "made up a reading from the late Gravedigger %s that %s was the %s" % [dd.id, ex.id, content().role_name(rl)], "frames": not ex.is_evil()}
@@ -270,7 +282,7 @@ func bluff_alternatives(w, _n, _plan: Dictionary, _s: String, _mate, entry: Dict
 	var roles: Array = []
 	if ex.claimed_role != "" and ex.claimed_role != "none" and ex.claimed_role != cur:
 		roles.append(ex.claimed_role)
-	for r in w.case_script.town:
+	for r in _unclaimed_gifts(w, _n, _plan):
 		if r != cur and not (r in roles):
 			roles.append(r)
 	var out: Array = []
