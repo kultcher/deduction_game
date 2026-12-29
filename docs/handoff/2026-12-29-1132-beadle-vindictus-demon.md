@@ -38,7 +38,7 @@ None.
 - **In one ten-person town** (Lantern), someone seen at the murder block goes from 16 to 8% likely to be the Demon, where another Demon would make it 26%. Not seen there, they stay at 16 to 18%, where another Demon would make it 6%.
 - **Speed** (Lantern, one measurement): about 15 to 25% more to update someone's beliefs that evening with a Vindictus on the script, about the same as the old rule. Other scripts take the same path as before.
 - Golden is identical in all five games, on `baseline_bb678f6`.
-- RUN
+- A complete CI run on this change is going (run 52510018489); its result will be on the PR.
 
 ## Not measured
 
