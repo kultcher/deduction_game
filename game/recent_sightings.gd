@@ -2,6 +2,7 @@
 ## Reads the speaker's memory, never the target's real history, and costs no extra question.
 extends RefCounted
 
+const Gifts = preload("res://sim/gifts.gd")
 const C = preload("res://sim/content.gd")
 const Mind = preload("res://sim/mind.gd")
 const Evil = preload("res://sim/evil.gd")
@@ -66,14 +67,14 @@ static func _night_candidates(w, speaker, target, board: Array) -> Array:
 	var result: Array = []
 	# The window can cross at most one night. Do not invent new bluff material here.
 	var nd: int = w.day - 1
-	if speaker.claimed_role in ["nightwatch", "wakeman"]:
+	if speaker.claimed_role == "nightwatch":
 		for e in speaker.info_log:
 			if e.get("role", "") == speaker.claimed_role and e.get("day", -1) == nd and not Mind.reading_disclosed(speaker, e):
 				return []
 	if speaker.is_evil():
 		if speaker.claimed_role == "nightwatch":
 			var story = Mind._fake_watch_entry(speaker, nd)
-			if not story.is_empty() and target.id in story["data"].get("seen", []):
+			if not story.is_empty() and target.id in Gifts.seen_out(story):
 				result.append({"kind": "saw", "who": target.id, "block": story["data"]["block"], "day": nd, "phase": C.NIGHT, "how": "street"})
 		else:
 			# Other bluffs can repeat a sighting they have already committed to.
@@ -90,7 +91,7 @@ static func _night_candidates(w, speaker, target, board: Array) -> Array:
 			if speaker.secret_mod == "sleepwalker" or (b.get("how", "street") != "window" and not where.begins_with("night:")):
 				continue
 			# Never against its own "I didn't see them" (stand-in review of #1408).
-			if speaker.role == "wakeman" and not C.role_def("wakeman").may_tell_sighting(speaker, b, Mind):
+			if speaker.role == "nightwatch" and not C.role_def("nightwatch").may_tell_sighting(speaker, b, Mind):
 				continue
 			result.append(b)
 	return result.filter(func(b): return _fits_account(speaker, b, board))

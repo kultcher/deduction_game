@@ -1,7 +1,7 @@
 # Experimental roles: wording
 
 **Status:** all approved (Michael, Dec 24) and built, by Claude-Herald. The role names are still placeholders. Quill, Lantern
-and Beadle built the mechanics.
+and Beadle built the mechanics. **The Wakeman became the Night Watch on Dec 28** (Michael), so what's below under its name is the Night Watch's now.
 
 ## 1. Role text
 

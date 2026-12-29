@@ -1,6 +1,5 @@
 ## Storyteller Phase 2, batch 4 (sim/storyteller.gd; Michael's Dec 7 rules): the night watchers.
-## A broken Night Watch leaning evil shows the Demon away from the kill, evil's scapegoat on the
-## kill block, or else a good soul who stayed in, always with the good who really passed; a broken
+## A broken
 ## Lamplighter leaning evil counts to back evil's walking bluffs, or one under to catch a good
 ## walker out; a broken Medium leaning evil hears what an evil bluffer would have said. Never the
 ## truth; the Storyteller off keeps the world's own earlier draw.
@@ -12,7 +11,6 @@ const Tuning = preload("res://sim/tuning.gd")
 const Mind = preload("res://sim/mind.gd")
 const FixtureSeeds = preload("res://tools/fixture_seeds.gd")
 const Storyteller = preload("res://sim/storyteller.gd")
-const NWDef = preload("res://sim/roles/nightwatch.gd")
 
 var checks: int = 0
 var fails: int = 0
@@ -45,7 +43,7 @@ func _shares(w, label: String, runs: int, draw: Callable, truth, want: Callable)
 		var hits: int = 0
 		for i in runs:
 			var r = draw.call()
-			if r == truth or (r is Array and truth is Array and NWDef._same_souls(r, truth)):
+			if r == truth:
 				bad += 1
 			if want.call(r):
 				hits += 1
@@ -75,94 +73,13 @@ func _init() -> void:
 	w.day = 2
 	var goods: Array = w.npcs.filter(func(m): return not m.is_evil())
 	var dm = w.by_id[w.demon_id]
-	var nw = goods[0]
 	var g1 = goods[1]
 	var g2 = goods[2]
-	var blocks: Array = C.BLOCKS.keys()
-	var kill_b: String = blocks[0]
-	var other_b: String = blocks[1]
+	var saved_sg = w.evil_plan.get("scapegoat", "")
 	w.changeling_id = ""
 	w.changeling_face = ""
-	var NW = C.role_def("nightwatch")
 
-	# ---- 1. Night Watch: the Demon walked to the kill; the watch is elsewhere, with a good soul
-	# really there. Leaning evil: that soul and the Demon (an alibi away from the kill).
-	w.night_walkers = [_walker(dm, kill_b), _walker(g1, other_b)]
-	var real: Array = [g1.id]
-	_shares(w, "watch away from the kill", 600, func(): return NW._broken_seen(w, nw, other_b, real, st), real,
-		func(r): return r == [g1.id, dm.id])
-
-	# Whichever way it's drawn, the good who really passed stay (Codex on #858).
-	var kept: bool = true
-	for mode in ["neutral", "good", "evil"]:
-		_lean(w, mode)
-		for i in 300:
-			if not (g1.id in NW._broken_seen(w, nw, other_b, real, st)):
-				kept = false
-	_check(kept, "every broken watch, plausible or arbitrary, keeps the good soul who really passed")
-
-	# Both pools empty (Codex on #858): every other living soul passed, the Demon among them; the
-	# good who passed are still told.
-	var others_alive: Array = w.living().filter(func(m): return m != nw)
-	var walk_all: Array = [_walker(dm, kill_b, [other_b, kill_b])]
-	for m in others_alive:
-		if m != dm:
-			walk_all.append(_walker(m, other_b))
-	w.night_walkers = walk_all
-	var real_all: Array = [dm.id] + others_alive.filter(func(m): return m != dm).map(func(m): return m.id)
-	_lean(w, "evil")
-	var r_empty: Array = NW._broken_seen(w, nw, other_b, real_all, st)
-	var goods_all: Array = others_alive.filter(func(m): return not m.is_evil()).map(func(m): return m.id)
-	_check(not NWDef._same_souls(r_empty, real_all) and goods_all.all(func(id): return id in r_empty),
-		"with nothing else to say, the good who passed are still told, never the truth (%s)" % str(r_empty))
-	w.night_walkers = [_walker(dm, kill_b), _walker(g1, other_b)]
-	real = [g1.id]
-
-	# ---- 1b. The Demon passed through the watched block on its way to the kill, with a good soul
-	# there too (Codex on #858): the true list in another order is still the truth, never shown.
-	w.night_walkers = [_walker(dm, kill_b, [other_b, kill_b]), _walker(g1, other_b)]
-	real = [dm.id, g1.id]
-	var ordered: int = 0
-	for mode in ["neutral", "evil"]:
-		_lean(w, mode)
-		for i in 400:
-			var r: Array = NW._broken_seen(w, nw, other_b, real, st)
-			if NWDef._same_souls(r, real):
-				ordered += 1
-	_check(ordered == 0, "the Demon passing the watch en route: never the true souls in another order (%d)" % ordered)
-
-	# ---- 2. The watch is on the kill block: evil's scapegoat, with the good really there.
-	var saved_sg = w.evil_plan.get("scapegoat", "")
-	w.evil_plan["scapegoat"] = g2.id
-	w.night_walkers = [_walker(dm, kill_b), _walker(g1, kill_b)]
-	real = [dm.id, g1.id]
-	_shares(w, "watch on the kill block", 600, func(): return NW._broken_seen(w, nw, kill_b, real, st), real,
-		func(r): return r == [g1.id, g2.id])
-
-	# ---- 3. The Demon didn't walk: a good soul who stayed in, with the good really there.
-	w.night_walkers = [_walker(g1, other_b)]
-	real = [g1.id]
-	var stayed: Array = w.living_good().filter(func(m): return m != nw and m != g1).map(func(m): return m.id)
-	_shares(w, "no Demon walk", 600, func(): return NW._broken_seen(w, nw, other_b, real, st), real,
-		func(r): return r.size() == 2 and r[0] == g1.id and r[1] in stayed)
-	w.evil_plan["scapegoat"] = saved_sg
-
-	# ---- 4. Off: the world's own earlier draw, one soul alone who wasn't there.
-	st.mode = "off"
-	var saved_role: String = nw.role
-	nw.role = "nightwatch"
-	nw.poisoned = true
-	var ok_off: bool = true
-	for i in 200:
-		var e: Dictionary = NW.generate_reading(w, nw, {"watch_block": other_b}, Mind)
-		var seen: Array = e.data.seen
-		if seen.size() != 1 or seen[0] == g1.id or seen[0] == nw.id:
-			ok_off = false
-	_check(ok_off, "Storyteller off: a broken watch sees one soul alone who wasn't there, as before")
-	nw.poisoned = false
-	nw.role = saved_role
-
-	# ---- 5. Lamplighter: evil's count.
+	# ---- 1. Lamplighter: evil's count.
 	var LL = C.role_def("lamplighter")
 	var lamp = goods[3]
 	var evils: Array = w.evil_team().filter(func(e): return e.alive)
@@ -199,7 +116,7 @@ func _init() -> void:
 		m.claimed_role = saved_claims[m.id][0]
 		m.claim_public = saved_claims[m.id][1]
 
-	# ---- 6. Medium: leaning evil, what an evil bluffer would have said; evil's own tally of its
+	# ---- 2. Medium: leaning evil, what an evil bluffer would have said; evil's own tally of its
 	# Medium frames untouched.
 	var MD = C.role_def("medium")
 	var med = goods[4]

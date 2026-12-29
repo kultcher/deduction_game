@@ -87,7 +87,7 @@ static func says_there(cards: Array, person: String, night: int, block: String, 
 		match str(c.get("role", "")):
 			"lamplighter", "sexton":
 				return true  # they walk every block
-			"nightwatch", "wakeman", "medium":
+			"nightwatch", "medium":
 				if str(c.data.get("block", c.get("block", ""))) == block:
 					return true
 			"warden":

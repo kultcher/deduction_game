@@ -7,7 +7,7 @@ const C = preload("res://sim/content.gd")
 const Evil = preload("res://sim/evil.gd")
 const FixtureSeeds = preload("res://tools/fixture_seeds.gd")
 const DRAWS: int = 25
-const GAMES: int = 4
+const GAMES: int = 7
 
 var checks: int = 0
 var broken: Dictionary = {}    # what a broken Medium said, by kind

@@ -74,11 +74,8 @@ static func assertions(card: Dictionary) -> Array:
 			var role2: String = card.get("role", "")
 			out.append({"t": "reading", "src": src, "role": role2, "night": day, "data": d, "card": n})
 			if role2 == "nightwatch":
-				out.append({"t": "watch", "who": src, "block": d["block"], "night": day, "seen": d["seen"], "src": src, "card": n})
 				out.append({"t": "out", "who": src, "block": d["block"], "night": day, "src": src, "card": n, "dest": true})
-			if role2 == "wakeman":
-				out.append({"t": "out", "who": src, "block": d["block"], "night": day, "src": src, "card": n, "dest": true})
-				if d["out"]:
+				if d.get("out", false):
 					out.append({"t": "out", "who": d["who"], "block": d["block"], "night": day, "src": src, "card": n})
 			if role2 == "gravedigger":
 				out.append({"t": "was_role", "who": d["executed"], "role": d["role"], "src": src, "night": day, "card": n})

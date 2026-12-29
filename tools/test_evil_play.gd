@@ -320,7 +320,7 @@ func _test_2_7_night0_nightwatch_impairment_and_cleanups() -> void:
 		"timeline": {"events": [{"kind": "demon_death", "subjects": ["g"], "at": {"day": 1}}]},
 		"world_options": {"roles": true, "identities": true, "modifiers": ["marked", "delusional"]},
 	}
-	var n0_watch = {"id": "nw0", "fact_id": "nw0", "kind": "report", "source": "b", "role": "nightwatch", "night": 0, "data": {"block": "market", "seen": ["a"]}, "observed_at": {"day": 0, "phase": "night"}}
+	var n0_watch = {"id": "nw0", "fact_id": "nw0", "kind": "report", "source": "b", "role": "nightwatch", "night": 0, "data": {"block": "market", "who": "a", "out": true}, "observed_at": {"day": 0, "phase": "night"}}
 	var n1_sight = {"id": "s1", "fact_id": "s1", "kind": "sighting", "source": "player", "subject": "a", "subjects": ["a"], "night": 1, "block": "square", "data": {}, "role": "", "observed_at": {"day": 1, "phase": "night"}}
 	view.cards = [n0_watch, n1_sight]
 	var factors: Array = Activity.factors(view, view.cards, {})

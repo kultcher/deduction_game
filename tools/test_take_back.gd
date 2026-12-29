@@ -5,7 +5,7 @@
 ##   - it also does when the real holder has claimed and is believed, but not over a double claim it chose;
 ##   - the old readings fall, for whoever they named too, and the old gift is no longer claimed by anyone;
 ##   - nobody cites, whispers or passes on a reading taken back, not even in the same turn; one from the dead that it relayed stands;
-##   - it doesn't take the Lamplighter knowing of a Night Watch;
+##   - it may take the Lamplighter, knowing of a Night Watch or not (Michael, Dec 28);
 ##   - whoever hears it trusts the teller less, the more so if they had acted on the lie, and holds the judge's card.
 ## Real deals found by their cast and evil's own pool of bluffs. The claims, the sighting and the draws are made here, and say so.
 ##   godot --headless --path . --script res://tools/test_take_back.gd
@@ -34,7 +34,7 @@ func _deal(at: int = -1) -> Dictionary:
 	var f: Dictionary = FixtureSeeds.search_deal(func(g):
 		var w = g.w
 		var stays: Array = w.bluffs.filter(func(r): return r in ["seer", "dowser", "archivist", "clerk", "augur", "surveyor", "magistrate"])
-		var walks: Array = w.bluffs.filter(func(r): return r in ["nightwatch", "wakeman", "confessor"])
+		var walks: Array = w.bluffs.filter(func(r): return r in ["nightwatch", "confessor"])
 		var minions: Array = w.evil_team().filter(func(m): return m.id != w.demon_id)
 		return {} if minions.is_empty() or stays.is_empty() or walks.is_empty() else {"m": minions[0], "was": stays[0], "spare": walks[0]}
 		, 7, FixtureSeeds.SEEDS_FROM if at < 0 else at, 300 if at < 0 else 1)
@@ -87,7 +87,7 @@ func _run() -> void:
 	check(TakeBack.wants(w, m).is_empty(), "nor just before a vote on them")
 	w.meeting.nominated = []
 	var pool: Array = w.bluffs.duplicate()
-	w.bluffs = pool.filter(func(r): return not r in ["nightwatch", "wakeman", "confessor", "medium", "warden", "lamplighter"])
+	w.bluffs = pool.filter(func(r): return not r in ["nightwatch", "confessor", "medium", "warden", "lamplighter"])
 	check(TakeBack.wants(w, m).is_empty(), "nor with no spare gift that explains the night, while most of the town hasn't claimed: it stands firm")
 	_guess(w, m)
 	w.bluffs = pool
@@ -135,7 +135,7 @@ func _run() -> void:
 func _guess(w, m) -> void:
 	# Injected: the living good come out with their real gifts, all but those who walk, until most have.
 	var was: Dictionary = {}
-	var walkers: Array = ["nightwatch", "wakeman", "confessor", "medium", "warden", "lamplighter"]
+	var walkers: Array = ["nightwatch", "confessor", "medium", "warden", "lamplighter"]
 	for g in w.living_good():
 		was[g.id] = [g.claim_public, g.claimed_role]
 	var claims: Array = w.public_claims.duplicate()
@@ -277,4 +277,4 @@ func _lamplighter(seed_v: int) -> void:
 	var g = w.living_good()[0]
 	FixtureSeeds.inject_claim(g, "nightwatch", true, "a Night Watch evil knows of")
 	w.public_claims.append({"day": 1, "who": g.id, "role": "nightwatch"})
-	check(not TakeBack._fits(w, m, "lamplighter"), "but not knowing of a Night Watch (Michael, Dec 22)")
+	check(TakeBack._fits(w, m, "lamplighter"), "knowing of a Night Watch too (Michael, Dec 28)")

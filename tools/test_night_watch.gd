@@ -1,6 +1,6 @@
-## The Wakeman (experimental; Michael, Dec 24): one person seen out on a block, or one who wasn't. What a sound gift
+## The Night Watch (the Wakeman's rules, Michael, Dec 24; its own since Dec 28): one person seen out on a block, or one who wasn't. What a sound gift
 ## says, a broken one, a night with nobody out, and that it walks.
-##   godot --headless --path . --script res://tools/test_wakeman.gd
+##   godot --headless --path . --script res://tools/test_night_watch.gd
 extends SceneTree
 const Seeds = preload("res://tools/fixture_seeds.gd")
 const C = preload("res://sim/content.gd")
@@ -23,13 +23,12 @@ func _init() -> void:
 
 static func dealt_from():
 	var s = ScriptDef.default_script()
-	s.name = "Wakeman test"
-	s.town = s.town.map(func(r): return "wakeman" if r == "nightwatch" else r)
-	s.forced = ["wakeman"]
+	s.name = "Night Watch test"
+	s.forced = ["nightwatch"]
 	return s
 
 ## A night's walkers set by hand, `kill` the block the Demon hunted on: who is out is the town's choice, and what's
-## tested is what the Wakeman makes of it. [person, block] each.
+## tested is what the Night Watch makes of it. [person, block] each.
 func _night(w, walks: Array) -> void:
 	w.changeling_id = ""
 	w.changeling_face = ""
@@ -38,29 +37,31 @@ func _night(w, walks: Array) -> void:
 func _reads(w, wm, block: String, times: int) -> Array:
 	var out: Array = []
 	for i in range(times):
-		out.append(C.role_def("wakeman").generate_reading(w, wm, {"wake_block": block}, Mind))
+		out.append(C.role_def("nightwatch").generate_reading(w, wm, {"watch_block": block}, Mind))
 	return out
 
 func _run() -> void:
-	check(ScriptDef.status_of("wakeman") == "experimental" and not ("wakeman" in ScriptDef.default_script().town), "experimental, and not on the Default script")
+	check(ScriptDef.status_of("nightwatch") == "ready" and "nightwatch" in ScriptDef.default_script().town and "nightwatch" in ScriptDef.starter_script().town, "ready, and on both built-in scripts")
+	# Saved scripts from before Dec 28: the Wakeman loads as the Night Watch, once where a script had both.
+	check(ScriptDef.from_dict({"name": "old", "town": ["seer", "wakeman"]}).town == ["seer", "nightwatch"] and ScriptDef.from_dict({"name": "both", "town": ["wakeman", "seer", "nightwatch"]}).town == ["seer", "nightwatch"], "an old script's Wakeman is the Night Watch now")
 	var found: Dictionary = Seeds.search(1, func(g):
-		var wm = g.w.living_with_role("wakeman")
+		var wm = g.w.living_with_role("nightwatch")
 		return {"wm": wm} if wm != null and wm.secret_mod == "" and not wm.gift_broken() and g.w.living_good().size() >= 5 else {}, 10, 1, 60, dealt_from)
-	check(not found.is_empty(), "a 10-person town with a sound Wakeman on day 1")
+	check(not found.is_empty(), "a 10-person town with a sound Night Watch on day 1")
 	if found.is_empty():
 		_done()
 		return
 	var w = found.g.w
 	var wm = found.wm
-	var own: Array = wm.info_log.filter(func(e): return e.get("role", "") == "wakeman")
+	var own: Array = wm.info_log.filter(func(e): return e.get("role", "") == "nightwatch")
 	check(own.size() == 1 and own[0]["true"], "a true reading on the first night of a real game: %s" % [own.map(func(e): return e.text)])
 	check(own.all(func(e): return str(wm.history.get(w.time_key(int(e.day), 3), "")) == "night:" + str(e.data.block)), "and it was out on that block")
-	var rdef = C.role_def("wakeman")
+	var rdef = C.role_def("nightwatch")
 	var last: Dictionary = own[-1]
 	last["shared"] = false
 	check(rdef.withholds_night_sightings(wm, int(last.day), Mind) != "" and rdef.withholds_night_sightings(wm, 99, Mind) == "", "it holds back a name it hasn't told, for that night only")
 	# Asked where it was, before it shares readings: the block, one refusal, and no name.
-	wm.claimed_role = "wakeman"
+	wm.claimed_role = "nightwatch"
 	wm.max_tier = 3
 	var asked: Dictionary = Mind.answer_night(w, wm, int(last.day))
 	var words: Array = asked.lines.map(func(l): return str(l.text))
@@ -100,14 +101,14 @@ func _run() -> void:
 	check(quiet.all(func(e): return not e.data.out and e["true"] and not ("nobody" in e.text)), "with nobody out, always someone who wasn't, and never that the block was empty")
 	_night(w, [[demon, "docks"], [good[0], "docks"]])
 	check(_reads(w, wm, "docks", 20).all(func(e): return e.data.who == demon.id and e.data.out), "it catches an evil out before a good soul")
-	# A Changeling out in the Wakeman's own face: that face isn't told of here, but it did walk (stand-in review of #1408).
+	# A Changeling out in the watcher's own face is the night's report by itself (test_own_face), so nobody is said not to have been there, whoever wore it.
 	var away: String = C.BLOCKS.keys().filter(func(k): return k != demon.home_block)[0]
 	_night(w, [[demon, away]])
-	w.changeling_id = demon.id   # injected: who wore it doesn't matter, only that it's the Wakeman's face
+	w.changeling_id = demon.id   # injected: who wore it doesn't matter, only that it's the watcher's face
 	w.changeling_face = wm.id
 	st.lean = "evil"
 	var others: Array = w.living().filter(func(m): return m != wm and m != demon)
-	check(w.night_face_of(demon.id, away) == wm.id and _reads(w, wm, away, 40 * others.size()).all(func(e): return not e.data.out and e.data.who != demon.id), "a walker in its own face is never one it \"didn't see\"")
+	check(w.night_face_of(demon.id, away) == wm.id and _reads(w, wm, away, 40 * others.size()).all(func(e): return e.data.has("own_face") and not e.data.has("who")), "with only its own face out there, it names nobody at all")
 	# On a dark night nobody could be seen, so it may be (the Vindictus). Injected: the dark, which is that Demon's to bring.
 	w.dark_nights[w.day] = {"hanged": "", "marked": false}
 	var blind: Array = _reads(w, wm, away, 40 * others.size())
@@ -156,11 +157,9 @@ func _run() -> void:
 	_night(w, [[demon, far], [walker, far]])
 	check(_reads(w, wm, far, 20).all(func(e): return e.data.who == demon.id and e.data.out), "seeing someone still comes first")
 	_night(w, [[demon, far]])
-	w.changeling_id = demon.id   # injected: the Demon passes unseen, in the Wakeman's own face
-	w.changeling_face = wm.id
+	w.dark_nights[w.day] = {"hanged": "", "marked": false}   # injected: the Demon passes unseen
 	check(names.call(far) == [victim.id], "at the murder it speaks for them wherever they live")
-	w.changeling_id = ""
-	w.changeling_face = ""
+	w.dark_nights.erase(w.day)
 	for m in w.npcs:
 		m.suspicion = minds_were[m.id]
 	w.evil_plan = plan_was
@@ -184,10 +183,10 @@ func _run() -> void:
 	check(not right.is_empty() and right.all(func(e): return not e.data.out and e.data.who != frame and (locals.is_empty() or e.data.who in locals)), "with nobody out, when it's right it didn't see someone who lives there, and still never clears that frame")
 	wm.poisoned = false
 	var ids: Array = w.npcs.map(func(p): return p.id)
-	var receipt := func(d: Dictionary) -> Dictionary: return {"kind": "info", "source": wm.id, "observed_at": {"day": 1, "phase": "night"}, "content": {"role": "wakeman", "data": d}}
+	var receipt := func(d: Dictionary) -> Dictionary: return {"kind": "info", "source": wm.id, "observed_at": {"day": 1, "phase": "night"}, "content": {"role": "nightwatch", "data": d}}
 	check(Validity.reading_valid(receipt.call({"block": "docks", "who": good[0].id, "out": false}), ids, []) and not Validity.reading_valid(receipt.call({"block": "docks", "who": wm.id, "out": true}), ids, []), "its reading is good evidence, about anyone but itself")
 	_done()
 
 func _done() -> void:
-	print("Wakeman: %d checks, %d failures" % [checks, fails])
+	print("Night Watch: %d checks, %d failures" % [checks, fails])
 	quit(1 if fails > 0 else 0)

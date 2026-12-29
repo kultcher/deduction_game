@@ -166,15 +166,15 @@ func _check_log(g, own: Dictionary) -> void:
 	for key in ["name", "role", "role_text", "evil", "alive", "burden", "death_cause", "death_day", "lies"]:
 		check(read.people.map(func(p): return p[key]) == own.people.map(func(p): return p[key]), "from its log: everyone's %s" % key)
 	check(read.bluffs == own.bluffs, "from its log: the Demon's bluffs, and who used them (%s, saved as %s)" % [str(read.bluffs), str(own.bluffs)])
-	# Injected: a line saying one of evil had given up a bluff nobody used, so the check doesn't hang on what this case happens to hold.
-	var unused: Array = own.bluffs.filter(func(b): return b.used_by.is_empty())
+	# Injected: a line saying one of evil had given up a bluff they never used, so the check doesn't hang on what this case happens to hold.
 	var liar: String = own.people.filter(func(p): return p.evil)[0].id
-	check(not unused.is_empty(), "a bluff nobody used (setup only)")
+	var unused: Array = own.bluffs.filter(func(b): return not liar in b.used_by)
+	check(not unused.is_empty(), "a bluff they never used (setup only)")
 	if not unused.is_empty():
 		var gave_up := FileAccess.open(LOGS + "/gave_up.jsonl", FileAccess.WRITE)
 		gave_up.store_string(FileAccess.get_file_as_string(LOGS + "/" + file).strip_edges() + "\n" + JSON.stringify({"actor": liar, "data": {"was": unused[0].role}, "day": 1, "phase": 1, "target": "", "type": "claim_withdrawn"}) + "\n")
 		gave_up.close()
-		check(LogImport.read(LOGS + "/gave_up.jsonl").get("bluffs", []).any(func(b): return b.role == unused[0].role and b.used_by == [liar]), "a bluff its teller took back still counts as used")
+		check(LogImport.read(LOGS + "/gave_up.jsonl").get("bluffs", []).any(func(b): return b.role == unused[0].role and liar in b.used_by), "a bluff its teller took back still counts as used")
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(LOGS + "/gave_up.jsonl"))
 	var elsewhere: String = DIR + "_import"
 	check(LogImport.unread(elsewhere, LOGS).has(file) and not LogImport.take(file, [own], elsewhere, LOGS), "a case the archive kept itself isn't taken again from its log")

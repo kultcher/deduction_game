@@ -44,7 +44,8 @@ func _run() -> void:
 	var value: Dictionary = g.board[117].workshop_case
 	var kept: Dictionary = value.duplicate(true)
 	var job: Dictionary = _pulls(g, value)
-	check(of.call(job.result["for"]) == [67] and of.call(job.result.against) == [108], "one card for the case and one against it")
+	check(of.call(job.result["for"]) == [67] and of.call(job.result.against) == [29], "one card for the case and one against it (%s, %s)" % [of.call(job.result["for"]), of.call(job.result.against)])
+	print("  #29: ", g.board[28].text)
 	check(is_equal_approx(exp(job.full), float(Live.test_juror(g, value).lr)), "read at the grade's own strength")
 	var top: String = job.result["for"][0]
 	var against: String = job.result.against[0]
@@ -61,7 +62,7 @@ func _run() -> void:
 	# #76, "is suspicious", put to the town and then edited (without #20, which pulls nothing) but not filed. Their own denial carries it, and
 	# their love for another pulls against it; with the card still remembered from #76, the Night 1 lookout and the Night Watch carried it.
 	var edited: Dictionary = _pulls(g, CasePulls._without(g.board[75].workshop_case, [_id(g, 20)]))
-	check(of.call(edited.result["for"]) == [22] and of.call(edited.result.against) == [60], "a case the town has heard, being edited, is judged without the card in every version")
+	check(of.call(edited.result["for"]) == [22] and of.call(edited.result.against) == [60], "a case the town has heard, being edited, is judged without the card in every version (%s, %s)" % [of.call(edited.result["for"]), of.call(edited.result.against)])
 	# As put, that love and Jory's Night Watch reading need each other. The pulls are the ones it measures; the two together are judged here.
 	var both: Dictionary = CasePulls.start(g, g.board[75].workshop_case)
 	both["full"] = log(2.16)
@@ -85,7 +86,7 @@ func _run() -> void:
 	var stored: Dictionary = g.board[put - 1].workshop_case.duplicate(true)
 	var heard: float = second.call()
 	print("  the second trace: %.3f unheard, %.3f heard" % [unheard, heard])
-	check(absf(unheard) > 0.05 and absf(heard) > 0.05, "a second trace still counts once the town has heard the case")
+	check(absf(unheard) > 0.01 and absf(heard - unheard) < 0.005, "a second trace counts for as much once the town has heard the case as before")
 	check(g.board[put - 1].workshop_case == stored, "and the case as put is left alone")
 
 	# Injected: what else speaks of a card taken out goes with it.
