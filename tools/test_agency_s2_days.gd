@@ -83,6 +83,9 @@ var owed: Dictionary = {}  # day -> listeners the 0.4 floor was checked over (li
 var onward: Dictionary = {}  # day -> listeners the "never backward" check was made over (lift on)
 
 
+var same_case: int = 0  # later days, under today's judge, on which what the case cites weighed about what it did on day 1
+
+
 func check(ok: bool, label: String) -> void:
 	checks += 1
 	if not ok:
@@ -128,6 +131,8 @@ func _run() -> void:
 			check(int(onward.get(day, 0)) > 0, "day %d: found a listener the case shouldn't move backward" % day)
 		for day in range(3, LAST_DAY + 1):
 			check(int(owed.get(day, 0)) > 0, "day %d: found a listener who hadn't already come to the case's level" % day)
+	else:
+		check(same_case > 0, "found a later day on which it was still the same case (%d)" % same_case)
 	print("Agency S2 (days 1-%d, lift %s): %d deals, %d checks, %d failures" % [LAST_DAY, S.lift_on(), used, checks, fails])
 
 
@@ -245,7 +250,15 @@ func _deal(seed_v: int) -> bool:
 				check(now >= 0.4 * first - 0.005, "seed %d: day %d keeps at least 0.4 of day 1's move for %s (%+.4f vs %+.4f)" % [seed_v, i + 1, str(ids), now, first])
 		else:
 			_backward(seed_v, i, rows)
-			check(moved[i] <= moved[0] + 0.01, "seed %d: day %d moves no more than day 1 (%+.4f vs %+.4f)" % [seed_v, i + 1, moved[i], moved[0]])
+			# Only while it's still the same case: where what it cites has come to weigh over half as much again, day 1's move is no longer what it's
+			# worth (Lantern, Dec 29; as in test_agency_s6_repeat). Seed 100105, day 3: worth 1.49 to them on average, from 0.64, and it brought Fenwick round.
+			var then: float = S.mean(rows[0].keys().map(func(l): return float(rows[0][l].worth)))
+			var since: float = S.mean(rows[i].keys().map(func(l): return float(rows[i][l].worth)))
+			if since > 1.5 * maxf(then, 0.0):
+				print("    day %d: not held to day 1's move, as what the case cites is worth %.2f to them, from %.2f (%+.4f vs %+.4f)" % [i + 1, since, then, moved[i], moved[0]])
+			else:
+				same_case += int(i > 0)
+				check(moved[i] <= moved[0] + 0.01, "seed %d: day %d moves no more than day 1 (%+.4f vs %+.4f)" % [seed_v, i + 1, moved[i], moved[0]])
 	return true
 
 
