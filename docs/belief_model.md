@@ -491,7 +491,8 @@ Augur, took Nisha for the liar at 87%.
 
 - Now, in a world where **everyone** who passed the reading on is evil, it says nothing: not what it
   reads, and not that its reader holds that gift. It's one rule for the living and the dead, though evil
-  only invents for the dead today. A Medium's relay keeps its own rule (`relay_source`).
+  only invents for the dead today. A Medium's relay has the same rule (Michael, Dec 28): where the Medium is evil, the
+  dead person's reading is the Medium's invention, whoever else passed it on (`RoleConstraints.relay_masks`).
 - `SharedLedger.passers` decides who that is, from what each hearing records
   (`passed_on` on the receipt, there only while it's second-hand). Hearing it from its reader, before or after, makes it theirs. What the
   player presents counts as the player heard it.

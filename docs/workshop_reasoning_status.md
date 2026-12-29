@@ -656,8 +656,8 @@ not NPC memory of the answer as a fact.
   counts as sound or broken, lists first. A teller's counts past those two are weighed together: in
   full where the teller is good, as nothing where it's evil (`_spare_counts` in
   `workshop/live_activity_factors.gd`; Michael, Dec 21). An honest teller's extra counts carry no chance
-  of poison or Delusion. A count a Medium passes on from a dead Lamplighter is judged by the dead soul,
-  not the Medium, so an evil Medium's invented one still stands where the dead soul was good.
+  of poison or Delusion. A count a Medium passes on from a dead Lamplighter says nothing where the Medium
+  is evil, as well as where the dead soul was (Michael, Dec 28).
 - **A Lamplighter's own count that can't be true** (Michael, Dec 24; `OwnGiftDoubt.own_count_impossible`): when its own sightings that
   night, or traces, rule the count out, the Lamplighter is sure its gift was turned. No other gift doubts a reading the judge can't check.
 - **A Lamplighter's count against its teller's own word.** A count is mixed as sound or broken
@@ -885,6 +885,10 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
 
 ## Change log
 
+- **2026-12-29 (a lying Medium's account; Michael, Dec 28: "Fix the Medium"):** Someone weighing whether a Medium was evil still took the dead person's reading the Medium passed on as evidence about the town.
+  Now, wherever the Medium is evil, that account says nothing, as with any other reading a liar tells or passes on (#1407). That covers what the reading says, the dead person's claim to the gift, and a dead Monitor's
+  night. An unlikely account now tells against the Medium who gives it, as an unlikely reading does against its own reader. Whom a dead Night Watch, Wakeman or Confessor named is still weighed one person at a time, as when an evil reader tells their own
+  (`RoleConstraints.relay_masks`, `inventors`; `test_second_hand_readings`).
 - **2026-12-28 (an Unrequited claim after being seen out; Michael, Dec 28):** Told only after a sighting, with no reading against the claimant first, the claim was held against them so heavily that a case from the two cards often read Strong while the town
   suspected them less. → It's held against them less, so it leaves them about where the sighting did. A reading held first still gives the mild weight, as before. `docs/design/unrequited_claim.md`, `test_burden_unrequited_walk`.
 - **2026-12-28 (Burdens the town forgot; Michael, Dec 27; playtest 76676):** A Burden claimed in the meeting's speaking round, warned of by an Ill-Omened nominee, or told in giving up a

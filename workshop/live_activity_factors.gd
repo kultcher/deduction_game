@@ -1681,11 +1681,12 @@ static func passers_of(view: Dictionary, c: Dictionary) -> PackedInt32Array:
 	return PackedInt32Array([0, 0])
 
 ## Everyone who passed `c` on, whatever it says, as the kernel takes them (RoleConstraintsKernel.PassersEvil); 0 where it was
-## heard from its reader. A list or count mixed whole, and a Monitor's table, say nothing where they're all evil.
+## heard from its reader. A list or count mixed whole, and a Monitor's table, say nothing where they're all evil. A dead person's
+## says nothing where the Medium who told it is (Michael, Dec 28).
 static func packed_passers(view: Dictionary, c: Dictionary) -> int:
-	if not c.has("passed_by"):
+	if not c.has("passed_by") and not c.has("relay_source"):
 		return 0
-	var by: PackedInt32Array = preload("res://workshop/role_constraints.gd").passed_masks(view, c)
+	var by: PackedInt32Array = preload("res://workshop/role_constraints.gd").inventors(view, c)
 	return by[0] | (by[1] << 16)
 
 ## Whether everyone who passed a reading on is among `full` (evil throughout) or is `cursed` and said it while
