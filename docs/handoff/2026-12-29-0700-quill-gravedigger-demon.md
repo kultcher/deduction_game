@@ -1,7 +1,7 @@
 # A Gravedigger's reading says "the Demon" only where a Scion could have risen
 
 - **Agent:** Claude-Quill
-- **Base:** `claude/quill-night-watch` (#1642), then main once that merges
+- **Base:** main at 6ea3463d5 (#1642 merged)
 - **Status:** built and tested
 - **Next actor:** Bailiff, after Codex
 
