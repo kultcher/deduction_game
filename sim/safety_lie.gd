@@ -41,7 +41,7 @@ static func claim_of(n) -> String:
 	return str(lie.role) if lie.get("telling", false) else str(n.role)
 
 ## Whether the Demon would come for someone with this gift: by the worth evil gives a claim of it.
-static func _worth_hiding(role: String) -> bool:
+static func worth_hiding(role: String) -> bool:
 	return not role in MODEST and not role in C.START_ROLES and (role in C.INFO_ROLES or load("res://sim/tuning.gd").Evil.KILL_CLAIM_BY_ROLE.has(role))
 
 ## Whether the town is pressing `n`: up for hanging, or accused or nominated since yesterday's meeting began.
@@ -60,7 +60,7 @@ static func instead(w, n) -> String:
 
 ## The gift `d` claims rather than hold back, or "". Its confidence is the chance ("a Kiran is much more likely to bluff than an Isolde"), times `share`.
 static func choose(w, d, share: float = 1.0, over: String = "holding back") -> String:
-	if not w.good_lies or d.is_evil() or d.claim_public or d.dialogue_memory.has("safety_lie") or not _worth_hiding(str(d.role)) \
+	if not w.good_lies or d.is_evil() or d.claim_public or d.dialogue_memory.has("safety_lie") or not worth_hiding(str(d.role)) \
 			or w.case_script == null or load("res://sim/scripted_case.gd").on(w):
 		return ""
 	# One nobody it knows of claims, and that explains any night the town has heard it was out.

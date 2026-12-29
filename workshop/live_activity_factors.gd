@@ -20,9 +20,8 @@ static var hex_factor_enabled: bool = true
 ## Diagnostics: turn the sighter contests off (_sighting_contests; tests and tools only).
 static var sighter_contests_enabled: bool = true
 
-## The Night Watch lists to mix as sound or broken as a whole (BACKLOG "A Night Watch list
-## that wrongly names the listener", Michael, Nov 18): another's report, carrying the chance
-## its gift was broken that night ("broken_chance", CaseEval._list_broken).
+## The reports to mix as sound or broken as a whole (Michael, Nov 18): a Night Watch's that the listener has been argued out of
+## ("broken_chance", CaseEval._list_broken) or that was told under an omen, and Lamplighters' counts.
 static func _mixed_lists(view: Dictionary, cards: Array) -> Array:
 	var ids: Array = view.people.map(func(p): return p.id)
 	# A Lamplighter's count is mixed the same way (Michael, Nov 19, the Lamplighter fix (b),
@@ -30,8 +29,7 @@ static func _mixed_lists(view: Dictionary, cards: Array) -> Array:
 	# (CaseEval._list_broken stamps `count_mix`). Lists and counts share one cap.
 	var lists: Array = cards.filter(func(c): return c.get("kind", "") == "report" and not c.get("quoted", false) and not c.get("duty_only", false) and ids.has(str(c.get("source", ""))) \
 		and ((str(c.get("role", "")) == "nightwatch" and (float(c.get("broken_chance", 0.0)) > 0.0 or not c.get("omen_claimants", []).is_empty())) or (str(c.get("role", "")) == "lamplighter" and c.get("count_mix", false))))
-	# At most SourceDoubt.LIST_MIX_MAX carry a broken chance (SourceDoubt.list_broken_chance
-	# picks them, so a list left out keeps the old fallback); the cap here is only a guard.
+	# CaseEval._list_broken picks at most SourceDoubt.LIST_MIX_MAX; the cap here is only a guard.
 	lists.sort_custom(func(a, b): return int(a.get("night", -1)) > int(b.get("night", -1)) or (int(a.get("night", -1)) == int(b.get("night", -1)) and str(a.id) < str(b.id)))
 	return lists.slice(0, 2)
 
