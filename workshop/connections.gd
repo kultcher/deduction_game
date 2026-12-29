@@ -2030,6 +2030,7 @@ static func refresh(view: Dictionary, case_data: Dictionary, listener: Dictionar
 	Profiler.count("connections_judgements", int(run.judgements))
 	Profiler.count("connections_kept", int(cache_stats.hits) - kept_before)
 	Profiler.close(span)
+	var today: Dictionary = settled.posterior
 	var exp: Dictionary = {}
 	if (not exp_modes.is_empty() or exp_live != "") and core_state.has("day"):
 		own["memory"] = memory
@@ -2044,7 +2045,7 @@ static func refresh(view: Dictionary, case_data: Dictionary, listener: Dictionar
 		if exp_live != "":
 			# judge_posterior stays as today's: only the reasons read it, against today's value without a clue, and a style's own shift would pass for the clue's.
 			settled = {"posterior": exp[exp_live].posterior, "shift": settled.shift, "judge_posterior": settled.judge_posterior}
-	return {"exp": exp, "prior": run.prior, "baseline": baseline, "posterior": settled.posterior, "shift": settled.shift, "row": run.row, "impossible": false,
+	return {"exp": exp, "today": today, "prior": run.prior, "baseline": baseline, "posterior": settled.posterior, "shift": settled.shift, "row": run.row, "impossible": false,
 		"items": entries, "core": own, "core_memory": memory, "cases": told, "withheld": held_back, "spared": passed_over, "judgements": run.judgements,
 		"judge_posterior": settled.judge_posterior}
 
@@ -3429,11 +3430,13 @@ static func _exp_style(m: String, run: Dictionary, by_id: Dictionary, item_list:
 	for it in item_list:
 		if it.key in own.seed or it.key in own.members:
 			in_core = _union(in_core, it.ids)
+	var core_lean: Dictionary = {}
 	for p in own.lean:
 		var f := 0.0
 		for id in in_core:
 			f += factor.call(id, p) / in_core.size()
-		total[p] += float(own.lean[p]) * (f if not in_core.is_empty() else 1.0)
+		core_lean[p] = float(own.lean[p]) * (f if not in_core.is_empty() else 1.0)
+		total[p] += core_lean[p]
 	var told: Dictionary = cases(run, item_list, values, own, core_state.get("cases", []), day)
 	for x in [told] + rest:
 		for p in x.lean:
@@ -3453,4 +3456,5 @@ static func _exp_style(m: String, run: Dictionary, by_id: Dictionary, item_list:
 				continue
 			settled.posterior[p] = chance(lerpf(logit(now), logit(float(was[p])), ST_HOLD * force * (1.0 - float(aim.get(p, 0.0)))))
 	return {"posterior": settled.posterior, "judge_posterior": settled.judge_posterior, "in": [kinds, snappedf(force, 0.01)],
+		"leans": leans, "core": core_lean, "cases": told.lean, "too_neat": extra,   # what each clue counts for, for the reports only
 		"mem": {"day": day, "was": was, "post": settled.posterior.duplicate()}}
