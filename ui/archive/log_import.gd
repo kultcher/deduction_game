@@ -175,11 +175,17 @@ static func _facts(found: Dictionary, notes_dir: String) -> Dictionary:
 			rose = e.actor
 			demon = e.actor
 	# What each of them last claimed, to the town or to you: the last snapshot they were in.
+	var last_seen := {}
 	for e in by.snapshot:
 		for id in e.data.get("npcs", {}):
 			var s: Dictionary = e.data.npcs[id]
 			if at.has(id) and int(s.get("max_tier", 0)) >= 3:
 				at[id].claimed = str(s.get("claim", ""))
+				last_seen[id] = int(e.get("seq", -1))
+	# One who took a claim back for another and was hanged that evening is in no later snapshot (test_case_archive, Dec 29).
+	for e in by.claim_withdrawn:
+		if at.has(e.actor) and int(e.get("seq", -1)) > int(last_seen.get(e.actor, -1)) and str(e.data.get("now", "")) != "":
+			at[e.actor].claimed = str(e.data.now)
 	# A bluff first told the evening they died is in no snapshot (playtest 84166: Dorian the Lamplighter).
 	for id in found.bluffed:
 		if at.has(id) and at[id].claimed == "":

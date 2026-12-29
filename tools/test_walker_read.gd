@@ -45,6 +45,8 @@ func _deal() -> Dictionary:
 			return {}
 		if Evil._unrequited_chance(w) <= 0.0:
 			return {}  # the Demon has already heard a good soul claim a burden
+		if w.living_good().any(func(o): return Evil.known_role(w.demon(), o) in _walking_good(w.case_script)):
+			return {}  # nor told it of a walking gift, as a friend may before the first day
 		return {"ok": true}, 10)
 
 

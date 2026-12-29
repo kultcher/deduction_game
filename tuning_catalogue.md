@@ -947,8 +947,7 @@ reads through another tuning constant. An unindexed value is not necessarily unu
 | `SPOKEN_CAUSE_TESTS` | `2` |  | `workshop/suspicion_cause.gd` |
 | `SPOKEN_BESIDE_TESTS` | `2` |  | `workshop/suspicion_cause.gd` |
 | `SPOKEN_TEST_MAX_CARDS` | `12` |  | `workshop/suspicion_cause.gd` |
-| `DOUBT_FALSE_NW_GENERAL` | `0.5` | Shared-model source and interval doubt (`workshop/source_doubt.gd`) | (no indexed use) |
-| `DOUBT_CAUGHT_ALIBI_NIGHT` | `0.75` |  | `workshop/source_doubt.gd` |
+| `DOUBT_CAUGHT_ALIBI_NIGHT` | `0.75` | Shared-model source and interval doubt (`workshop/source_doubt.gd`) | `workshop/source_doubt.gd` |
 | `DOUBT_CAUGHT_ALIBI_GENERAL` | `0.55` |  | `workshop/source_doubt.gd` |
 | `DOUBT_GD_MAX_SOURCE_DOUBT` | `0.5` |  | `workshop/source_doubt.gd` |
 | `DOUBT_GD_EVIL_TRUST_MIN` | `0.45` |  | `workshop/source_doubt.gd` |

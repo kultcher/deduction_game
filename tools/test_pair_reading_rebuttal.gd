@@ -31,6 +31,7 @@ func _init() -> void:
 	var p = goods[2]
 	var q = goods[3]
 	var plog_was: Array = w.public_log.duplicate(true)
+	w.public_log = w.public_log.filter(func(e): return str(e.get("kind", "")) != "reading")   # injected: the town's own readings may name these people too
 	w.public_event("reading", [l.id, p.id], t.id, {"reading": {"role": "seer", "src": t.id, "made": 1, "against": [l.id, p.id]}})
 	var st: Dictionary = {}
 	MindMeeting._queue_pair_rebuttals(w, st)

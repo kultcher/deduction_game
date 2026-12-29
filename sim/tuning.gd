@@ -1991,7 +1991,6 @@ class Workshop:
 	const SPOKEN_TEST_MAX_CARDS = 12
 
 	## Shared-model source and interval doubt (`workshop/source_doubt.gd`)
-	const DOUBT_FALSE_NW_GENERAL = 0.5
 	const DOUBT_CAUGHT_ALIBI_NIGHT = 0.75
 	const DOUBT_CAUGHT_ALIBI_GENERAL = 0.55
 	const DOUBT_GD_MAX_SOURCE_DOUBT = 0.5
