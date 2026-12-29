@@ -82,6 +82,26 @@ func _init():
 				var has: Array = plan.prepared.view.cards.filter(func(x): return x.kind in ["claim", "report"] and str(x.get("role", "")) in roles and str(x.get("source", "")) in pub).map(func(x): return x.source + ":" + x.kind)
 				var its: Array = cx["items"].filter(func(it): return c.id in it.cards).map(func(it): return [str(it.key).left(20), it.cards.size(), snappedf(it.lean.values().map(func(x): return absf(x)).max() if not it.lean.is_empty() else 0.0, 0.01)])
 				_w(_state(g, "th").merged({"who": n.id, "roles": roles, "said": pub, "holds": has, "items": its, "H": snappedf(cx.exp["H"].result["items"].filter(func(it): return c.id in it.cards).map(func(it): return it.lean.values().map(func(x): return absf(x)).max() if not it.lean.is_empty() else 0.0).max(), 0.01) if cx.exp.has("H") else -1}))
+		# A style beside today's: for whoever either suspects most, what each clue counts for, as [today's, the style's], in log-odds.
+		for m in cx.exp:
+			if not cx.exp[m].has("leans"): continue
+			var x: Dictionary = cx.exp[m]
+			var tops := []
+			for post in [cx.posterior, x.posterior]:
+				var tp := ""
+				for p in post:
+					if tp == "" or post[p] > post[tp]: tp = p
+				if not tp in tops: tops.append(tp)
+			d["clues" + m] = {}
+			for p in tops:
+				var each := {}
+				for it in cx["items"]:
+					var pair := [snappedf(float(it.lean.get(p, 0.0)), 0.01), snappedf(float(x.leans.get(it.key, {}).get(p, 0.0)), 0.01)]
+					if absf(pair[0]) >= 0.05 or absf(pair[1]) >= 0.05: each[str(it.cards.map(tag_of))] = pair
+				each["TOGETHER"] = [snappedf(float(cx.core.get("lean", {}).get(p, 0.0)), 0.01), snappedf(float(x.core.get(p, 0.0)), 0.01)]
+				each["CASES"] = [snappedf(float(cx.cases.get("lean", {}).get(p, 0.0)), 0.01), snappedf(float(x.cases.get(p, 0.0)), 0.01)]
+				each["TOO NEAT"] = [0.0, snappedf(float(x.too_neat.get(p, 0.0)), 0.01)]
+				d["clues" + m][p] = each
 		d["land"] = f.call(cx)
 		d["pile"] = []
 		for it in cx["items"]:
@@ -104,6 +124,7 @@ func _init():
 	var rep: Dictionary = _passive(evs, seen) if "--passive" in a else Replay.replay(evs, 1 << 30, hooks)
 	_events(rep.g, seen)
 	_w({"t": "end", "ms": Time.get_ticks_msec() - t0, "diverged": rep.diverged, "evil": rep.g.w.evil_team().map(func(n): return n.id), "day": rep.g.w.day, "state": str(rep.g.state)})
+	Cx.exp_log = Callable()
 	print("done ", Time.get_ticks_msec() - t0)
 	quit()
 func _events(g, seen: Dictionary) -> void:
