@@ -123,7 +123,7 @@ reads through another tuning constant. An unindexed value is not necessarily unu
 | `ARCHIVIST_REVENANT_WEIGHT` | `0.25` | The Storyteller names the Revenant as an Archivist's Minion this much as often as any other Minion, whatever the lean: named, it's rarely voted on and its curse never fires (Michael, Dec 7). | `sim/roles/archivist.gd` |
 | `ARCHIVIST_BROKEN_EVIL` | `1.0 / 3.0` | A broken Archivist's pair holds someone evil this often, when the Storyteller doesn't lean evil: the Demon, or a Minion with another role than the one named, so it's still wrong. Without it, working out that the reading was broken would prove both people good (Michael, Dec 27; docs/roles/archivist.md). | `sim/roles/archivist.gd` |
 | `PROVES_ITSELF_WEIGHT` | `0.1` | A soul whose gift proves itself before the town (the Martyr) lands in a Clerk's, Archivist's or Chronicler's reading this much as often as it otherwise would, whatever the lean and whether the gift is whole or broken: one role shouldn't solve another. A Chronicler holds back anyone already proven good the same way. Rare, never barred, so a pair doesn't rule the Martyr out (Michael, Dec 10; playtest 73881, note 3). | `sim/storyteller.gd` |
-| `CHANGELING_IMPLAUSIBLE_FROM_DAY` | `3` | From this day on the Changeling isn't a plausible Minion for a mistaken Gravedigger: no odd night sightings by then has likely ruled it out (Michael, Dec 6). Proposed. | `sim/roles/gravedigger.gd` |
+| `CHANGELING_IMPLAUSIBLE_FROM_DAY` | `3` | From this day on the Changeling isn't a plausible Minion for a mistaken Gravedigger: no odd night sightings by then has likely ruled it out (Michael, Dec 6). Proposed. | `sim/false_minion.gd`, `sim/roles/gravedigger.gd` |
 
 ## Roles
 
@@ -755,6 +755,8 @@ reads through another tuning constant. An unindexed value is not necessarily unu
 | `GRAVEDIGGER_FRAME_BASE` | `0.05` | An evil Gravedigger's report on a hanged good person (gravedigger.gd): call them a Minion, or confirm their claim. It reads what the town believed from the hanging vote's yes share: the frame is safe when the town was sure (it keeps the frame and "finds" a Minion), a gamble when it was split, and confirming a claim the town disbelieved outs the Gravedigger (playtest 30987: Hollis vouched for the hanged Dorian and was hanged next). Chance = (FRAME_BASE + FRAME_CONF * confidence) + FRAME_SURE * town certainty, where certainty runs 0 at a bare-majority vote to 1 at unanimity. | `sim/roles/gravedigger.gd` |
 | `GRAVEDIGGER_FRAME_CONF` | `0.2` |  | `sim/roles/gravedigger.gd` |
 | `GRAVEDIGGER_FRAME_SURE` | `0.75` |  | `sim/roles/gravedigger.gd` |
+| `FALSE_CHANGELING_CHANCE` | `0.2` | How often a made-up reading may name the Changeling at all: a bluffed Monitor's or Gravedigger's (sim/false_minion.gd). "Rarely", since it gives framed people a way to explain away sightings (Michael, Dec 28). When it may, it's one choice among the Minions that fit. Rate approved by Michael, Dec 28. | `sim/false_minion.gd` |
+| `FALSE_HOMEBODY_CHANCE` | `0.05` | How often a bluffed Monitor may name a Minion that stays home, such as the Revenant, and only where a Confessor could have called one out: "a very small chance" (Michael, Dec 28, rate approved the same day). | `sim/false_minion.gd` |
 | `EVIL_VOTE_TIE_CONF_SCALE` | `0.5` |  | `sim/evil.gd` |
 | `EVIL_VOTE_NATURAL_BASE` | `0.35` |  | `sim/evil.gd` |
 | `EVIL_VOTE_NATURAL_CONF_SCALE` | `0.2` |  | `sim/evil.gd` |
