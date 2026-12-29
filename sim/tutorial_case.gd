@@ -48,7 +48,9 @@ static func scripted() -> Dictionary:
 		# Bartholomew is the Seer's Red Herring; he's never in her pairs and dies on night 1.
 		"red_herring": {"constance": "bart"},
 		"poison": {"0": "constance", "1": "greta"},
-		"kills": {"1": "bart", "2": "nisha"},
+		# Night 3 is only for a player who hangs nobody on day 3. Desmond chose Constance until the town knew the Demon must be alive (Michael, Dec 29);
+		# then Agnes, and the town hanged Desmond on day 4 without the player. Fixed, so day 4 can still be won or lost (Michael, Dec 28).
+		"kills": {"1": "bart", "2": "nisha", "3": "constance"},
 		"watch": {"0": "docks", "1": "hill"},
 		"guard": {"1": "none"},
 		"readings": {

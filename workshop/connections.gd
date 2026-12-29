@@ -1921,6 +1921,8 @@ static func words_push(others: Array, settled: Dictionary, proved: Dictionary, l
 ## "cases": the stored cases (see case_plan)} (the listener's `connections`), or {} to
 ## build the core afresh with no stored case. With stored cases the listener also needs
 ## `trust` (and `player_credibility` if it has one): a case weighs what its presenter does.
+## "prior" is the chances as dealt, which suspicion is measured from; "squash_from" the ones that know who's dead (Solver.not_demon), which the acting
+## layer settles toward, for whoever works a posterior out again (Attribution.posterior).
 ## Returns {"prior", "baseline", "posterior": {id: chance}, "shift": log-odds, "row",
 ## "impossible": bool, "items": [{"key", "kind", "cards", "ctx", "lean": {id: log-odds}}],
 ## "core": see core() (without its memory), "core_memory": what to keep for the next
@@ -2036,7 +2038,7 @@ static func refresh(view: Dictionary, case_data: Dictionary, listener: Dictionar
 	Profiler.count("connections_judgements", int(run.judgements))
 	Profiler.count("connections_kept", int(cache_stats.hits) - kept_before)
 	Profiler.close(span)
-	return {"prior": run.dealt, "baseline": baseline, "posterior": settled.posterior, "shift": settled.shift, "row": run.row, "impossible": false,
+	return {"prior": run.dealt, "squash_from": run.prior, "baseline": baseline, "posterior": settled.posterior, "shift": settled.shift, "row": run.row, "impossible": false,
 		"items": entries, "core": own, "core_memory": memory, "cases": told, "withheld": held_back, "spared": passed_over, "judgements": run.judgements,
 		"judge_posterior": settled.judge_posterior}
 

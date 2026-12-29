@@ -30,9 +30,16 @@ Seneschal's sweep: 850 pairs of the same deal, ten people, nobody playing, The U
 
 `test_demon_lives` (new, on the fast list) and `test_risen_scion` pass with main merged in.
 
-**A test that had to move:** `test_lie_word` (Quill's) uses playtest 54667's case #174, "Bartholomew is the Demon", with Isobel's reading called a lie and three people left alive. Two things about it change, and both follow from the rule:
-- **If the town believed Isobel lied,** the case would now be Damning, where it was Strong.
-- **The rest of the evidence** now says Isobel lied strongly enough to press them for it (0.36 against a bar of 0.3; 0.23 before). The test took their not being pressed as its sign that the player's word isn't its own proof. It now checks that directly: the backing is the same whatever the player's word is worth.
+## What the suites found
+
+- **A fault, fixed:** the reveal's lines on votes the player moved ("You read the cards right, and it won you Lian's vote") work each belief out again, and did it from the wrong starting chances, so none would have shown (`Attribution.posterior`, `test_picks_reveal`).
+- **The tutorial's third night,** which only a player who hangs nobody on day 3 sees. Desmond used to choose Constance. With this rule Desmond chose Agnes, and on day 4 the town hanged Desmond whatever the player did, so the case couldn't be lost. Night 3's victim is now fixed as
+  Constance, as nights 1 and 2 already are (`sim/tutorial_case.gd`). It plays as before.
+- **Playtest 54667's case #174,** "Bartholomew is the Demon", with Isobel's reading called a lie and three people left alive:
+  - If the town believed Isobel lied, the case would now be Damning, where it was Strong (`test_grade_tooltip`, Herald's; `test_lie_word`, Quill's).
+  - The rest of the evidence now says Isobel lied strongly enough to press them for it (0.36 against a bar of 0.3; 0.23 before). The test took their not being pressed as its sign that the player's word isn't its own proof. It now checks that directly, and what the line under the grade says.
+- **A Seer's "not the Demon" about someone dead** no longer tells anyone anything, as the town knows it already. `test_martyr_failed_save` used two of those to clear someone hanged; it now uses a Dowser's count.
+- **`test_gainsayer_judge`** counted towns from before a hanging against a table made after it. It now takes both from after.
 
 ## Proposed for the backlog
 

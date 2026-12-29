@@ -30,7 +30,7 @@ func check(ok: bool, label: String) -> void:
 		print("FAIL: " + label)
 
 ## The case "X is evil" on a failed save: the outcome card, and optionally X's Martyr claim and
-## two Seer readings that clear Y.
+## a Dowser's count that clears Y. (Two Seers' "not the Demon" until Dec 29: of someone dead, the town knows that already.)
 func _judge(with_claim: bool, y_good: bool) -> Dictionary:
 	LiveActivity.cache.clear()
 	Caches.clear_all()
@@ -49,10 +49,9 @@ func _judge(with_claim: bool, y_good: bool) -> Dictionary:
 	var y = goods[1]
 	var texts: Array = []
 	if y_good:
-		for seer in [goods[2], goods[3]]:
-			var q: int = GameBoard.add_card(g, {"kind": "info", "role": "seer", "source": seer.id, "day": 1, "phase": C.NIGHT,
-				"data": {"pair": [y.id, goods[4].id], "yes": false}, "text": "%s's Seer reading: neither %s nor %s is the Demon." % [seer.name, y.name, goods[4].name]})
-			texts.append(g.board[q - 1].text)
+		var q: int = GameBoard.add_card(g, {"kind": "info", "role": "dowser", "source": goods[2].id, "day": 2, "phase": C.MORNING,
+			"data": {"group": [y.id, goods[4].id, goods[5].id], "count": 0}, "text": "%s's Dowser reading: nobody evil among %s, %s and %s." % [goods[2].name, y.name, goods[4].name, goods[5].name]})
+		texts.append(g.board[q - 1].text)
 	# Y is hanged on day 2, and X still stands.
 	y.alive = false
 	y.death_day = 2
