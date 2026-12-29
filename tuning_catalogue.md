@@ -740,8 +740,9 @@ reads through another tuning constant. An unindexed value is not necessarily unu
 | `LOOSE_FRAME_NIGHTS` | `2` |  | `sim/evil.gd` |
 | `FABRICATION_CHECK_MARGIN` | `0.10` |  | `sim/fabrication_check.gd` |
 | `LIE_GAINS_LITTLE` | `0.02` | Truth when the lie gains little (Michael, Dec 18): a fresh made-up reading that would lift the town's chance that evil's frame is evil by less than this is swapped for a true reading of its gift, when evil knows one that's safe for its team (FabricationCheck._truth_instead). | `sim/fabrication_check.gd` |
-| `FABRICATION_NOTICE_BASE` | `0.3` |  | `sim/evil_frames.gd`, `sim/fabrication_check.gd`, `sim/roles/chronicler.gd` |
-| `FABRICATION_NOTICE_INSIGHT` | `0.6` |  | `sim/evil_frames.gd`, `sim/fabrication_check.gd`, `sim/roles/chronicler.gd` |
+| `FABRICATION_NOTICE_BASE` | `0.3` |  | `sim/evil_frames.gd`, `sim/fabrication_check.gd`, `sim/invented_sightings.gd`, `sim/roles/chronicler.gd` |
+| `FABRICATION_NOTICE_INSIGHT` | `0.6` |  | `sim/evil_frames.gd`, `sim/fabrication_check.gd`, `sim/invented_sightings.gd`, `sim/roles/chronicler.gd` |
+| `TOWN_NEARLY_SURE` | `0.75` | The town is nearly sure someone is evil once its good people average this. Then a liar tells no made-up sighting unless it's cornered, and none joins its story (sim/invented_sightings.gd). Michael, Dec 29. | `sim/invented_sightings.gd` |
 | `QUIET_LIE_BLAME_GIFT` | `0.5` | Asked for a made-up reading it was keeping quiet, with nothing better to tell, the chance a liar tells it and says its gift may have been turned (Michael, Dec 11: "like a 50/50 chance"). | `sim/evil.gd` |
 | `FAKE_GOSSIP_PROB` | `0.6` |  | `sim/evil.gd` |
 | `FRAME_MEMORY_BASE` | `0.2` |  | `sim/evil.gd` |
