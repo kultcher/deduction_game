@@ -48,7 +48,9 @@ func _run() -> void:
 	var full: Dictionary = Live.test_juror(g, value)
 	var without: Dictionary = Live.test_juror(g, CasePulls._without(value, [str(told.id)]))
 	print("  with his word %s %.2f, without it %s %.2f" % [full.category, full.lr, without.category, without.lr])
-	check(str(full.category) == "strong" and str(without.category) == "moderate", "his word makes the case Strong, where it was Moderate without it")
+	# Strong until the Vindictus came to hide only the Demon after a Minion's hanging (#1660): the others' sightings that night count again, some of them
+	# against this case. Michael agreed to Moderate (Dec 29). What his word adds to it is what's held here.
+	check(str(full.category) in ["moderate", "strong"] and full.lr >= without.lr + 0.5, "his word makes the case clearly stronger")
 	# The player's own choices on it, in the Workshop.
 	var RC = preload("res://workshop/reading_challenges.gd")
 	var view: Dictionary = Live.view(g)

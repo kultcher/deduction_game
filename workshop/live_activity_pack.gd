@@ -386,6 +386,8 @@ static func _pack_activity_cards(ids: Array, homes: PackedInt32Array, cards: Arr
 			for b in card.route:
 				r_mask |= 1 << _block_code(str(b))
 			card_ints[off + 17] = r_mask
+		if bool(card.get("demon_hidden", false)):
+			flags |= (1 << 18)  # FlagDemonHidden: the Demon couldn't be seen that night (DarkNights)
 		card_ints[off + 1] = flags
 
 		card_ints[off + 2] = src_idx
@@ -682,14 +684,27 @@ static func _all_move_role_codes(ids: Array, cards: Array, knowledge: Dictionary
 	return codes
 
 static func _routes_dispatch(view: Dictionary, cards: Array, answers: Dictionary, knowledge: Dictionary, strict_reports: bool) -> Dictionary:
-	if strict_reports:
-		# Whether the cards can all be true: a watch that saw nobody clashes with no outing on a night that may have
-		# been dark (the Vindictus; Michael, Dec 24), unless someone it takes in full did see someone.
-		var Dark = preload("res://workshop/dark_nights.gd")
-		var maybe: Dictionary = Dark.nights(view)
-		for night in maybe:
-			if Dark.could_be(view, cards, night, maybe[night], knowledge):
-				cards = Dark.unseen(cards, night)
+	var plain: Dictionary = _routes_plain(view, cards, answers, knowledge, strict_reports)
+	if plain.okay or not strict_reports:
+		return plain
+	# Whether the cards can all be true: missing someone clashes with no outing of theirs if they were the Demon and couldn't be seen that night
+	# (the Vindictus; Michael, Dec 24 and 29). Only one person can have been.
+	var Dark = preload("res://workshop/dark_nights.gd")
+	var maybe: Dictionary = Dark.nights(view)
+	var on: Array = maybe.keys().filter(func(night): return Dark.could_be(view, maybe[night], knowledge) and cards.any(func(c): return int(c.get("night", -1)) == night and Dark.watched(c)))
+	if not on.is_empty():
+		var faces: Array = view.people.map(func(q): return str(q.id)) if changeling_share(view) > 0.0 else []
+		for p in view.people:
+			if p.id in knowledge.get("good", []) or p.id == knowledge.get("self", ""):
+				continue
+			var read: Array = Dark.missed(cards, on, str(p.id), faces)
+			if read != cards:
+				var alt: Dictionary = _routes_plain(view, read, answers, knowledge, true)
+				if alt.okay:
+					return alt
+	return plain
+
+static func _routes_plain(view: Dictionary, cards: Array, answers: Dictionary, knowledge: Dictionary, strict_reports: bool) -> Dictionary:
 	if not _has_route_night(cards):
 		return {"okay": true, "nights": {}, "forced_lamp": []}
 	# Checked list of fields read by _routes_cs / LiveEvaluateRoutes (note: re-check if

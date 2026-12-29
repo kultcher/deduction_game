@@ -164,7 +164,7 @@ func _pressed(g, wm, seer) -> void:
 		var start: String = Dialogue.voice_line(wm.id, key, "", {"block": C.block_name("market"), "when": "|"}).get_slice("|", 0)
 		check(start != "" and said.any(func(t): return start in t), "%s: \"%s\" in %s" % [key, start, said])
 
-## The end-of-game line, on real nights the Vindictus hid: a Minion hanged that day, and a Marked soul.
+## The end-of-game line, on real nights the Vindictus was hidden: a Minion hanged that day, and a Marked soul.
 func _dark_line() -> void:
 	for marked in [false, true]:
 		var script := func():
@@ -182,7 +182,7 @@ func _dark_line() -> void:
 		var w = f.g.w
 		w.day = 2
 		w.phase = C.EVENING
-		check(not ("Vindictus hid" in GameScreens._grimoire(f.g)), "no word of a hidden night where there was none")
+		check(not ("Vindictus couldn't be seen" in GameScreens._grimoire(f.g)), "no word of a hidden night where there was none")
 		if marked:
 			f.hanged.secret_mod = "marked"   # injected: the deal has one burden, and not always this one
 		w.execute(f.hanged.id, {"by": "player"})
@@ -190,7 +190,7 @@ func _dark_line() -> void:
 			if not w.is_dark(2):
 				w._settle_dark()
 		var why: String = "%s, who was Marked, had been hanged that day and seemed a Minion" if marked else "%s, a Minion, had been hanged that day"
-		var line: String = "Night 2: %s, so the Vindictus hid the whole town. Nobody could be seen out." % (why % f.hanged.name)
+		var line: String = "Night 2: %s, so the Vindictus couldn't be seen out." % (why % f.hanged.name)
 		check(line in GameScreens._grimoire(f.g), "the end of the game tells of it: %s" % line)
 
 func _done() -> void:

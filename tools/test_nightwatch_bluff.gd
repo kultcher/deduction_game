@@ -133,7 +133,7 @@ func _run() -> void:
 	w.night_walkers = walkers
 	_done()
 
-## A night evil knows was dark, nobody could be seen out (the Vindictus): it says it saw no one, whatever the draws.
+## A night evil knows its Demon was hidden (the Vindictus): it frames nobody as seen out, whatever the draws, since that would clear them.
 ## Injected: the darkness, on a deal with another Demon; the rest is as the game dealt it.
 func _dark(w, d, mate, found: Dictionary, night: int, kill: String, seen: Dictionary, unseen: Dictionary) -> void:
 	var rdef = C.role_def("nightwatch")
@@ -141,9 +141,14 @@ func _dark(w, d, mate, found: Dictionary, night: int, kill: String, seen: Dictio
 	var alts := func() -> Array:
 		return rdef.bluff_alternatives(w, mate, w.evil_plan, found.mf.id, null, {"role": "nightwatch", "day": night, "data": {"block": found.mf.home_block, "who": d.id, "out": false}})
 	check(not late.call().is_empty() and alts.call().any(func(a): return a.entry.data.out), "on another night it could make up a sighting, its own or a dead Night Watch's")
-	w.dark_nights[night] = {"hanged": mate.id, "marked": false}
+	w.dark_nights[night] = {"hanged": mate.id, "marked": false, "demon": d.id}
 	check(late.call().is_empty() and not alts.call().is_empty() and alts.call().all(func(a): return not a.entry.data.out), "on a dark night neither, by day too")
-	check(not bool(FakeTruth.judge(w, "nightwatch", seen.data, d.id, night).get("truth", true)) and bool(FakeTruth.judge(w, "nightwatch", unseen.data, d.id, night).get("truth", false)), "and the truth counter takes nobody as seen, though one walked")
+	var truth := func(said: Dictionary, hidden: String) -> bool:
+		w.dark_nights[night].demon = hidden
+		var out: bool = bool(FakeTruth.judge(w, "nightwatch", said.data, d.id, night).get("truth", false))
+		w.dark_nights[night].demon = d.id
+		return out
+	check(truth.call(seen, d.id) and not truth.call(seen, seen.data.who), "and the truth counter takes the one who walked as seen, unless they were the Demon")
 	w.day = night
 	var made: Array = []
 	for at_kill in [true, false]:
