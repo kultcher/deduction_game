@@ -211,6 +211,8 @@ exact deduction. Three parts, all in `Connections.refresh` (constants in `sim/tu
   to both), and a suspect gets reasons when the judge's move from the same baseline reaches the
   bar, as well as the acting move. Under the squash alone a Seer's own reading had lost its stated
   reason. An incident's circumstantial push is measured on the acting value; its bar is 0.007.
+  A murder-scene trace that fits a suspect is measured the same way, and isn't given as a reason when it did
+  nothing to the listener or spoke for the suspect.
 - `Connections.acting_layer` (on) turns it off for tests that check a judgement's arithmetic.
 
 The Demon-type declaration changes movement grouping: Walker reads nights and traces
@@ -1395,3 +1397,5 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
 - 2026-12-25, taking a claim back, the town's half (#1468; Michael, Dec 24): with "Good townsfolk may lie" on, someone caught in a claim can take it back at a
   meeting and claim another, once a game. → Everyone there holds the "claim_withdrawn" card, trusts the teller less (more so if they'd acted on the lie),
   and no longer counts the old gift as claimed. With the switch off, as it is for players, nothing changes. Verified with `test_take_back`.
+- **2026-12-29 (a trace as a reason; playtest 69657):** Any murder-scene trace that fitted a suspect counted the same fixed amount as a reason, whatever it had done to the listener. Finnegan nominated Greta on two
+  that had done nothing, or spoken slightly for her. → A trace is a reason only as far as it raised the listener's suspicion, on the same scale as the rest. Only what people say and cite changes, not what they believe. Verified with `test_trace_reasons`.
