@@ -381,6 +381,9 @@ The reworked Martyr can publicly declare once per case when the meeting settles 
 - **Broken, neutral:** never what really passed. Half the time as under the evil lean, otherwise nobody or some other role.
 - **Broken, leaning evil:** a real passer reads as a Minion; with nobody out, a made-up Poisoner or Changeling. A healthy Monitor leaning evil reads a good passer rather than an evil one (Quill's small call).
 
+**Decided, not yet built (Michael, Dec 28):** a broken reading names an evil walker's bluff where that gift walks; it never says "a Monitor" or names anyone who really passed; in place of a random answer it casts doubt on a good person; a true reading prefers a role that normally stays
+home; and the deal leans heavily against a walking Demon living on the Monitor's street. See [the role](../roles/monitor.md#part-3-where-they-differ).
+
 ## Night Watch
 
 - **What does the Storyteller choose?** For a healthy reading, the watch reports everyone else who moved through the watched block. For a mistaken reading, the Storyteller chooses whom the report names and whom it leaves out.
