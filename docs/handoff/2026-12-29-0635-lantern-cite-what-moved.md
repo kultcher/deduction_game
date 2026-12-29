@@ -19,23 +19,30 @@ What people attend to isn't touched, and beliefs aren't changed directly.
 
 ## Measured
 
-People's reasons worked out twice from the same belief, nobody playing: 12 seven-person and 8 ten-person towns (Days 2 to 4) where the runs finished, 71 minds, 167 suspicions.
+People's reasons worked out twice from the same belief, nobody playing: 71 minds and 167 suspicions, in seven-person towns (8 on Day 2, 3 on Day 4) and ten-person ones (5 on Day 3, 3 on Day 4).
 
-- **Reasons that hardly moved the speaker:** 66 of 259 before, 0 of 209 after. 28 of those 66 had moved them the other way.
-- **They lead with the reason that moved them most:** 129 of 143 before, 135 of 135 after.
-- **Only the general line is left:** 14 before, 22 after, out of 167.
-- **Able to say something to the town at that moment:** 112 of 145 living suspects before, 116 after. Nobody lost their words. Most of the rest are holding back a reading they haven't told.
+- **Reasons that hardly moved the speaker:** 64 of 259 before, none of 211 after. 29 of the 64 had moved them the other way.
+- **Their first reason was one of those:** 21 of 143 before, none after. The first is now always the one that moved them most (123 of 143 before).
+- **Only the general line is left:** 14 of 167 before, 22 after.
+- **No reason at all:** 10 before, 9 after, all mild suspicions that had none already. Nobody lost their words.
+- **Able to say something to the town at that moment** (counted on an earlier build of this change, 145 living suspects): 112 before, 116 after. Most of the rest are holding back a reading they haven't told.
 - **69657:** Finnegan leads with Lian's reading, which had moved them by far the most. In the replay Isobel then nominates Greta first, also citing it.
 - **90566, Day 4:** every line spoken at that meeting up to Greta's hanging vote is the same, word for word. Agnes, Finnegan and Isobel are left with the general line as their reason, and the words given are what really did it: Jory saw Greta go in
   and never come out.
 - **16 matched games, the bot playing:** 2 the same in every figure, 9 differing only in reasons or suspicion, 5 played differently. Good won 11 both ways.
-- **Speed:** working out reasons takes about 2.5 times as long (typically 75 ms from 48 with seven people, 750 from 240 with ten, 5 s at worst from 2.6), as each clue is tried in turn. Whole games that played the same took 11% longer.
+- **Speed:** working out reasons takes longer, as each clue is tried in turn: typically 75 ms from 48 with seven people and 750 from 240 with ten, 5 s at worst from 2.6. Whole games that played the same took 10 to 20% longer, on a busy machine. Argon may want
+  to look at it.
 
 ## Corrections to what I said earlier
 
 - "Finnegan had nothing to say" (90566) was measured without the general line, which was already there. They would have had that.
 - "Nobody can give Jory's word as a reason" was half right. It can't be picked as a reason, but the step that chooses the words can say it, and did, for Finnegan and Isobel. So the accepted backlog item is smaller than it looked: mainly a Burden
   somebody claimed, and "they were killed for saying so".
+
+## Two faults the suites caught
+
+- A reason built from two cards together was being weighed by either card. It keeps the weight it was found by (`test_joint_reasons`).
+- Someone holding a private reading that contradicts the suspect stopped leading with it, so they'd no longer have brought it out. Their own reading leads again (`test_meeting_reasons`, Howell's Gravedigger).
 
 ## Small calls
 

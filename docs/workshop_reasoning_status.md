@@ -1413,7 +1413,9 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
 - 2026-12-25, taking a claim back, the town's half (#1468; Michael, Dec 24): with "Good townsfolk may lie" on, someone caught in a claim can take it back at a
   meeting and claim another, once a game. → Everyone there holds the "claim_withdrawn" card, trusts the teller less (more so if they'd acted on the lie),
   and no longer counts the old gift as claimed. With the switch off, as it is for players, nothing changes. Verified with `test_take_back`.
-- **2026-12-29 (people can say what moved them most; Michael, Dec 28; playtest 69657):** The cards someone could give reasons from were picked without looking at what had moved them, so Finnegan nominated Greta without
-  mentioning Lian's reading, the thing that had turned them. → They can also draw on the clues about that suspect that weighed most, and the limit stays on what they say. Verified with `test_cite_what_moved`.
+- **2026-12-29 (people say what moved them most, and nothing that didn't; Michael, Dec 28 and 29; playtest 69657):** The cards someone could give reasons from were picked without looking at what had moved them, so Finnegan nominated
+  Greta without mentioning Lian's reading, the thing that had turned them, and about a quarter of the reasons given had hardly moved the speaker, or had moved them the other way. → They can also draw on the clues about that suspect that
+  weighed most, each reason is worth what it did, the biggest leads, and one worth less than about five points of suspicion isn't given. With none left they say it's the reports taken together. The limit stays on what they say. Verified with
+  `test_cite_what_moved`.
 - **2026-12-29 (a trace as a reason; playtest 69657):** Any murder-scene trace that fitted a suspect counted the same fixed amount as a reason, whatever it had done to the listener. Finnegan nominated Greta on two
   that had done nothing, or spoken slightly for her. → A trace is a reason only as far as it raised the listener's suspicion, on the same scale as the rest. Only what people say and cite changes, not what they believe. Verified with `test_trace_reasons`.
