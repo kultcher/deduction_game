@@ -15,6 +15,7 @@ const ColumnMenus = preload("res://ui/column_menus.gd")
 const TermDefs = preload("res://ui/term_defs.gd")
 const Live = preload("res://game/workshop_canvas.gd")
 const CasePulls = preload("res://game/case_pulls.gd")
+const CaseNews = preload("res://game/case_news.gd")
 const CaseWords = preload("res://game/case_words.gd")
 const AssumptionCards = preload("res://ui/workshop_assumptions.gd")
 const CaseChoices = preload("res://game/case_choices.gd")
@@ -138,13 +139,13 @@ func _ready() -> void:
 	add_profile_btn.tooltip_text = "Adds a townsfolk profile card with selectable Home & Work, Haunts, Personality, and Bonds facets."
 	solver_menu = MenuButton.new()
 	solver_menu.name = "SolverTools"
-	solver_menu.text = "Solver Tools ▾"
+	solver_menu.text = "Evidence Tools ▾"
 	solver_menu.flat = false
 	solver_menu.tooltip_text = TermDefs.TIPS.solver_tools
 	var sp: PopupMenu = solver_menu.get_popup()
 	for item in [["Circumstantial Evidence", SolverItem.CIRCUMSTANTIAL, TermDefs.TIPS.add_circumstantial],
 			["Trace Solver", SolverItem.TRACE, TermDefs.TIPS.open_trace_solver],
-			["Whereabouts Solver", SolverItem.WHEREABOUTS, "Compare who was where on a chosen day, then add what you find to your case as one Whereabouts card."]]:
+			["Whereabouts", SolverItem.WHEREABOUTS, "Compare who was where on a chosen day, then add what you find to your case as one Whereabouts card."]]:
 		sp.add_item(item[0], item[1])
 		sp.set_item_tooltip(sp.get_item_index(item[1]), item[2])
 	sp.id_pressed.connect(_solver_action)
@@ -273,6 +274,9 @@ func _ready() -> void:
 	note.hide()
 	add_child(note)
 	note.resized.connect(_seat_note)
+	# A wrapped note's height is only known a moment later, and a panel grows by itself but never shrinks: the
+	# first long note stayed a blank sheet over the cards (Limner, Dec 28).
+	note.minimum_size_changed.connect(note.reset_size)
 	context_menu = PopupMenu.new()
 	_add_subwindow(context_menu)
 	context_menu.id_pressed.connect(_context_action)
@@ -629,7 +633,7 @@ func _background_menu(_at: Vector2) -> void:
 const BG_FROM = 0
 const BG_ABOUT = 1
 const BG_VOTES = 2
-## DRAFT (Michael's): the voting-record entry; the names follow it.
+## The voting-record entry; the names follow it (approved by Michael, Dec 7).
 const BG_VOTES_LABEL = "Add voting and nomination record of"
 var _bg_at := Vector2i.ZERO
 
@@ -1227,9 +1231,16 @@ func _numbers_on(canvases: Array) -> Array:
 					ids["e:" + tid] = true
 	return g.board.filter(func(c): return c.kind != "deduction" and not c.get("deleted", false) and ids.has("e:" + Live.Evidence.normalize_card(c).id)).map(func(c): return c.n)
 
+## Whether a command or a case being put to the town has the solver.
+func _held() -> bool:
+	return g.workshop_presenting or (busy.is_valid() and busy.call())
+
 ## Run the test juror on every premise with a claim (after a pause in editing).
 func _run_test_juror() -> void:
 	if board == null or g == null or case_world != g.w:
+		return
+	if _held():
+		juror_timer.start()   # it uses the solver, as the command running does (thread race, Dec 27)
 		return
 	var badges: Dictionary = {}
 	for id in board.nodes:
@@ -1244,12 +1255,10 @@ func _run_test_juror() -> void:
 		if not badge.get("ready", false):
 			badge["issues"] = CaseWords.plain(g, Live.player_issues(g, value, badge.get("issues", []), files.get(id, 0)))
 		if badge.get("ready", false):
-			var town: Dictionary = Live.town_note(g, value)
-			if town.is_empty():
-				town = Live.mostly_heard_note(g, value, float(badge.get("lr", -1.0)))
-			if not town.is_empty():
-				badge["town_note"] = town.text
-				badge["town_note_kind"] = town.kind
+			if str(value.conclusion.get("type", "")) == "suspicious":
+				var town: Dictionary = Live.town_note(g, value)
+				if town.get("kind", "") == "presses":
+					badge["town_note"] = town.text
 		badges[id] = badge
 	show_badges(badges)
 	tabs.tabs[tabs.open]["graded"] = tabs.graded_on()
@@ -1272,6 +1281,12 @@ func _show_connections(premise: String, box: VBoxContainer) -> void:
 	_clear(box)
 	_label(box, "Looking through the board…", 15)
 	await get_tree().process_frame
+	while _held():
+		await get_tree().process_frame
+		if not is_inside_tree():
+			return
+	if not is_instance_valid(box) or not board.nodes.has(premise):
+		return
 	var found: Array = Live.connections(g, Live.revising(g, board.compile(premise), files.get(premise, 0)))
 	_clear(box)
 	if found.is_empty():
@@ -1293,7 +1308,7 @@ func _show_connections(premise: String, box: VBoxContainer) -> void:
 		if not c.helps:
 			text.add_theme_color_override("font_color", Color("c0392b"))
 
-## The cards that pull each case's grade hardest (Michael, Dec 27; game/case_pulls.gd), worked out after the grade shows. A step
+## How much of each case is old news (Michael, Dec 28; game/case_news.gd), then the cards that pull its grade hardest (Michael, Dec 27; game/case_pulls.gd), worked out after the grade shows. A step
 ## holds the screen for a fifth of a second or so, so they're only taken while the player's hands are still, as they
 ## are when reading the tooltip these are for.
 const PULLS_STILL := 400   # ms without a key, a click or the mouse moving
@@ -1315,7 +1330,9 @@ func _start_pulls() -> void:
 	for id in canvas.badges:
 		var badge: Dictionary = canvas.badges[id]
 		if badge.get("ready", false) and badge.get("category", "empty") != "empty" and not badge.has("pulls") and board.nodes.has(id):
-			_pulls[id] = CasePulls.start(g, Live.revising(g, board.compile(id), files.get(id, 0)))   # as the grade is (Quill, #1560)
+			var value: Dictionary = Live.revising(g, board.compile(id), files.get(id, 0))   # as the grade is (Quill, #1560)
+			_pulls[id] = CasePulls.start(g, value)
+			_pulls[id]["news"] = CaseNews.start(g, value)   # "82% old news" (Michael, Dec 28): first, since it goes on the badge
 	set_process(not _pulls.is_empty())
 
 func _process(_delta: float) -> void:
@@ -1323,7 +1340,7 @@ func _process(_delta: float) -> void:
 		_pulls = {}   # something changed: the next grading starts them afresh
 		set_process(false)
 		return
-	if not is_visible_in_tree() or g.workshop_presenting or g.meeting_streaming() or (busy.is_valid() and busy.call()) or Time.get_ticks_msec() - _last_touch < PULLS_STILL:
+	if not is_visible_in_tree() or _held() or g.meeting_streaming() or Time.get_ticks_msec() - _last_touch < PULLS_STILL:
 		return
 	step_pulls()
 
@@ -1331,6 +1348,12 @@ func _process(_delta: float) -> void:
 func step_pulls() -> void:
 	var id: String = _pulls.keys()[0]
 	var job: Dictionary = _pulls[id]
+	if not job.news.done:
+		CaseNews.step(job.news)
+		if job.news.done and canvas.badges.has(id):
+			canvas.badges[id]["old_news"] = CaseNews.shown(job.news.result)
+			canvas.queue_redraw()
+		return
 	if not job.done:
 		CasePulls.step(job)
 	if not job.done:

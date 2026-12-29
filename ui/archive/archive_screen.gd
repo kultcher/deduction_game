@@ -87,7 +87,7 @@ static func open(parent: Control, from_dir: String = Archive.default_dir(), redu
 func _build() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	var read: Dictionary = Archive.list(dir)
-	cases = read.cases
+	cases = LogImport.without_doubles(read.cases)
 	damaged = read.damaged
 	newer = read.newer
 	replays = Record.replays(cases)
@@ -184,7 +184,7 @@ func _old_logs_read() -> void:
 		_refill()
 		return
 	var read: Dictionary = Archive.list(dir)
-	cases = read.cases
+	cases = LogImport.without_doubles(read.cases)
 	damaged = read.damaged
 	newer = read.newer
 	replays = Record.replays(cases)

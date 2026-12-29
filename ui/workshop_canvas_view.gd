@@ -13,6 +13,7 @@ signal cut_requested(edge: Dictionary, at: Vector2)   # a string right-clicked (
 signal field_requested(id: String, field: String)  # a field on a card was clicked
 signal group_removal_requested(ids: Array)   # Delete with a box selection (Nov 10)
 signal background_context_requested(at: Vector2)   # a right-click (not a drag) on empty canvas
+const CaseNews = preload("res://game/case_news.gd")
 const CardLayout = preload("res://ui/workshop_card_layout.gd")
 const CanvasSkin = preload("res://ui/theme.gd")
 const EvidenceContext = preload("res://ui/evidence_context.gd")
@@ -23,6 +24,7 @@ const UITheme = preload("res://ui/theme.gd")
 const TraceSolver = preload("res://workshop/trace_solver.gd")
 const LocationSolver = preload("res://workshop/location_solver.gd")
 const TraceTooltip = preload("res://ui/trace_tooltip.gd")
+const WorkerGuard = preload("res://ui/worker_guard.gd")
 const GradeTip = preload("res://ui/workshop_grade_tip.gd")
 const TermDefs = preload("res://ui/term_defs.gd")
 const AssumptionCards = preload("res://ui/workshop_assumptions.gd")
@@ -207,6 +209,8 @@ func _screen(rect: Rect2) -> Rect2:
 	return Rect2(rect.position * zoom + pan, rect.size * zoom)
 
 func _draw() -> void:
+	if WorkerGuard.stands_in(self):
+		return   # looking cards up fills the solver's caches, which the command uses too (Argon on #1583)
 	strings.board()
 	if model == null:
 		strings.render()
@@ -356,14 +360,30 @@ func _draw_premise(id: String, rect: Rect2) -> void:
 				chip_text += " · points elsewhere"
 			if badge.get("town_note", "") != "":
 				# The one warning shown beside the strength itself (connections model only).
-				chip_text += " · " + {"refresh": "Refresh", "presses": "No new belief", "mostly": "Mostly heard"}.get(badge.get("town_note_kind", ""), "Already heard")
+				chip_text += " · No new belief"
+			elif int(badge.get("old_news", -1)) > 0:   # all new says nothing (small call on Michael's behalf, Dec 28)
+				chip_text += " · " + CaseNews.SHOWN % int(badge.old_news)
 			tip = GradeTip.plain(GradeTip.lines(badge, top_line if ring != null else GRADE_SAYS.get(shown_grade, juror_text),
 				func(pid): return Solver.person_name(model.view, pid), POINTS_ELSEWHERE_TIP % Solver.person_name(model.view, str(conclusion.get("target", ""))) if points_away else "", believed_word(id, badge)))
 		var cw: float = font.get_string_size(chip_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x + 18
+		var slip_tip: Dictionary = {}
+		var room: float = WIDTH - 10.0 - 14.0 - font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x - 8.0
+		if cw > room and " · " in chip_text:
+			# Too long to sit beside the case's number: what follows the grade goes on a slip of its own, on the card's top edge.
+			var rest: String = chip_text.substr(chip_text.find(" · ") + 3)
+			chip_text = chip_text.get_slice(" · ", 0)
+			cw = font.get_string_size(chip_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x + 18
+			var rw: float = font.get_string_size(rest, HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x + 18
+			var slip = Rect2(rect.position + Vector2(rect.size.x - (rw + 10) * zoom, -20 * zoom), Vector2(rw, 24) * zoom)
+			draw_style_box(CanvasSkin.flat(chip_color, chip_color.darkened(0.3), 1, 10, 0), slip)
+			draw_string(font, slip.position + Vector2(9, 17) * zoom, rest, HORIZONTAL_ALIGNMENT_LEFT, -1, _fs(13), Color("fbf6ea"))
+			slip_tip = {"rect": slip, "text": tip, "case": id, "slip": rest}
 		var chip = Rect2(rect.position + Vector2(rect.size.x - (cw + 10) * zoom, 7 * zoom), Vector2(cw, 24) * zoom)
 		draw_style_box(CanvasSkin.flat(chip_color, ring if ring != null else chip_color.darkened(0.3), 2 if ring != null else 1, 10, 0), chip)
 		draw_string(font, chip.position + Vector2(9, 17) * zoom, chip_text, HORIZONTAL_ALIGNMENT_LEFT, -1, _fs(13), Color("fbf6ea"))
 		tips.append({"rect": chip, "text": tip, "chip": chip_text, "case": id})
+		if not slip_tip.is_empty():
+			tips.append(slip_tip)
 		if _grade_tip.get("case", "") == id and is_instance_valid(_grade_tip.label) and _grade_tip.text != tip:
 			_grade_tip.text = tip   # the cards that pull hardest came in while it was being read
 			GradeTip.say(_grade_tip.label, tip)

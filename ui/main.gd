@@ -12,6 +12,7 @@ const C = preload("res://sim/content.gd")
 const TermDefs = preload("res://ui/term_defs.gd")
 const TextTerms = preload("res://ui/text_terms.gd")
 const FieldManual = preload("res://ui/wiki/field_manual.gd")
+const Tuning = preload("res://sim/tuning.gd")
 const CardList = preload("res://ui/card_list.gd")
 const EvidenceContext = preload("res://ui/evidence_context.gd")
 const MapView = preload("res://ui/map_view.gd")
@@ -153,6 +154,7 @@ var headlines
 
 ## The screen is built in ui/main_layout.gd; this script keeps the state and the command flow.
 func _ready() -> void:
+	preload("res://ui/worker_guard.gd").watch(self)
 	defer_deliberating = DisplayServer.get_name() != "headless"
 	use_worker_thread = DisplayServer.get_name() != "headless"
 	reduced_motion = GameSettings.reduced_motion()
@@ -322,12 +324,20 @@ func _new_case_button() -> void:
 ## A new case the player asks for ends any tutorial and its fixed case (Codex on #693).
 func _end_tutorial() -> void:
 	_case_override = {}
-	if tutorial != null:
-		if tutorial.skipped.is_connected(_on_tutorial_skipped):
-			tutorial.skipped.disconnect(_on_tutorial_skipped)   # replaced, not skipped by the player
-		tutorial.skip()
-		tutorial.queue_free()
-		tutorial = null
+	_drop_tutorial()
+
+## Puts the tutorial away because the player has left it: that's neither finishing nor skipping it, so it's still recommended and still offered
+## before the first case (Michael, Dec 28).
+func _drop_tutorial() -> void:
+	if tutorial == null:
+		return
+	for pair in [[tutorial.finished, _on_tutorial_finished], [tutorial.skipped, _on_tutorial_skipped]]:
+		if pair[0].is_connected(pair[1]):
+			pair[0].disconnect(pair[1])
+	tutorial.skip()
+	tutorial.queue_free()
+	tutorial = null
+
 func _new_case() -> void:
 	if _cmd_busy or (g != null and (g.workshop_presenting or g.meeting_streaming())):
 		return
@@ -427,7 +437,7 @@ func _open_case_view() -> void:
 enum MoreItem { SIDEBAR, NEW_CASE, SUSPICIONS, EXIT, SETTINGS, SAVE_LOG, MANUAL, MAIN_MENU, CREDITS }
 ## The More menu's last entry (Michael, Nov 22).
 const EXIT_GAME = "Exit Game"
-const MAIN_MENU = "Main Menu"   # DRAFT (Michael, Dec 6)
+const MAIN_MENU = "Main Menu"   # approved by Michael, Dec 28
 
 func _on_more(i: int) -> void:
 	match i:
@@ -551,6 +561,7 @@ func _join_worker() -> void:
 	if _worker_thread != null and _worker_thread.is_started():
 		_worker_thread.wait_to_finish()
 	_worker_thread = null
+	preload("res://ui/worker_guard.gd").done()
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_CLOSE_REQUEST and DisplayServer.get_name() != "headless":
@@ -606,7 +617,7 @@ func open_reveal() -> void:
 	reveal.tree_exited.connect(func():
 		# Closing while the last vote was being compared, or before they all were: keep what's known now
 		# (Codex on #1343).
-		if _archived.get("g") == g and _archived.case.facts.influence.unfinished:
+		if _archived.get("g") == g and (_archived.case.facts.influence.unfinished or _archived.case.reveal.why.is_empty() != CaseSnapshot.why_of(g).is_empty()):
 			_archive_case(true)
 		case_view.process_mode = Node.PROCESS_MODE_INHERIT
 		if tutorial != null:
@@ -724,11 +735,7 @@ func _tutorial_refuses(cmd: String) -> bool:
 func start_tutorial(steps: Array = []) -> void:
 	if _cmd_busy or (g != null and (g.workshop_presenting or g.meeting_streaming())):
 		return   # the case can't be replaced mid-presentation, as for New case (Codex on #693)
-	if tutorial != null:
-		if tutorial.skipped.is_connected(_on_tutorial_skipped):
-			tutorial.skipped.disconnect(_on_tutorial_skipped)   # replaced, not skipped by the player
-		tutorial.skip()
-		tutorial.queue_free()
+	_drop_tutorial()
 	var TutorialCase = preload("res://sim/tutorial_case.gd")
 	_case_override = {"seed": TutorialCase.SEED, "size": 7, "script": TutorialCase.case_script(), "scripted": TutorialCase.scripted()}
 	var deal := func():
@@ -743,16 +750,21 @@ func start_tutorial(steps: Array = []) -> void:
 		tutorial.off_commands = Steps.OFF_COMMANDS
 		tutorial.off_buttons = Steps.OFF_BUTTONS
 	tutorial.restart = deal
-	tutorial.finished.connect(func():
-		_case_override = {}
-		GameSettings.set_tutorial_seen(true))
+	tutorial.finished.connect(_on_tutorial_finished)
 	tutorial.skipped.connect(_on_tutorial_skipped)
 	tutorial.step_started.connect(func(step):
 		if str(step.get("id", "")) == "d3":
-			first_case.met_poisoner())
+			first_case.met_poisoner()
+		elif str(step.get("id", "")) == "end":
+			GameSettings.set_tutorial_seen(true))   # the case is won: played, even if they leave before the last Continue
 	add_child(tutorial)
 	tutorial.start(self)
 	refresh_actions()
+
+## The last note put away, or Skip tutorial chosen: either counts as having played it.
+func _on_tutorial_finished() -> void:
+	_case_override = {}
+	GameSettings.set_tutorial_seen(true)
 
 ## Skip tutorial: before the player has done anything, it offers a case of their own (the New
 ## Case screen); later, the tutorial case carries on without the narrator.
@@ -844,12 +856,26 @@ func _run_deferred(cmd: String, previous_state: String, phase_before: Array, sho
 func solver_busy() -> bool:
 	return _cmd_busy
 
+func _hold_screen() -> void:
+	_cmd_busy = true
+	if input != null:
+		input.editable = false
+	if cmd_blocker != null:
+		cmd_blocker.visible = true
+
 ## Shows the overlay and blocks input while running `work`. When `use_worker_thread` is on
 ## (windowed play), `work` runs on a background Thread so the UI stays responsive, the
 ## indeterminate spinner animates, and dawn refreshes update live progress (Michael, Dec 20).
 ## `wanted`: whether the work still is, after any wait. Asked here, not in `work`, which mustn't read this screen's own state from
-## its thread (Argon on #1573). Work no longer wanted gives null and leaves the screen as it is.
+## its thread (Argon on #1573). Work no longer wanted gives null: whatever replaced it has let go of the screen.
 func _run_with_overlay(work: Callable, show_overlay: bool, ratio: float = -1.0, track_cmd: String = "", keep_open: bool = false, wanted: Callable = Callable()) -> Variant:
+	_hold_screen()
+	if use_worker_thread:
+		# What the click changed is drawn first, so that nothing on screen needs to read the game while it runs (WorkerGuard).
+		for _f in range(2):
+			await get_tree().process_frame
+			if not is_inside_tree():
+				return null
 	# Never two at once: they'd both change the game and the solver's caches, and Godot crashes (Argon, Dec 27; the CI crash
 	# in test_deliberating_overlay).
 	while _worker_thread != null:
@@ -858,11 +884,7 @@ func _run_with_overlay(work: Callable, show_overlay: bool, ratio: float = -1.0, 
 			return null
 	if wanted.is_valid() and not wanted.call():
 		return null
-	_cmd_busy = true
-	if input != null:
-		input.editable = false
-	if cmd_blocker != null:
-		cmd_blocker.visible = true
+	_hold_screen()   # again: the one before let go of it
 	if use_worker_thread:
 		var t0: int = Time.get_ticks_msec()
 		var shown: bool = false
@@ -874,13 +896,14 @@ func _run_with_overlay(work: Callable, show_overlay: bool, ratio: float = -1.0, 
 			_place_deliberating()
 			shown = true
 		var box: Array = [null]
+		preload("res://ui/worker_guard.gd").starts(get_viewport())
 		var worker := Thread.new()
 		_worker_thread = worker
 		var err: int = worker.start(func():
 			box[0] = work.call()
 			return true)
 		if err != OK:
-			_worker_thread = null
+			_join_worker()
 			box[0] = work.call()
 		else:
 			var left_tree: bool = false
@@ -1495,7 +1518,7 @@ func _sync_travel_button() -> void:
 			and (new_case_screen == null or not new_case_screen.visible) and not daily_guess_open
 		town_hall_button.visible = th_show
 		if th_show:
-			var th_label: String = "Check the Town Hall Records (%d/3)" % g.w.town_hall_uses_left
+			var th_label: String = "Check the Town Hall Records (%d/%d)" % [g.w.town_hall_uses_left, Tuning.Setup.TOWN_HALL_USES_PER_CASE]
 			if town_hall_button.text != th_label:
 				town_hall_button.text = th_label
 		# Greyed out once read today, as well as at 0/3 (Michael, Dec 7): the sim refuses a second

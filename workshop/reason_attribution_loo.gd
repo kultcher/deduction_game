@@ -24,7 +24,7 @@ static func _augment_joint_leave_one_out(
 	# A) Movement-level leave-one-out: e.g., complete Vigil / coverage ruling out `pid`'s claimed duty walk.
 	if LiveActivity.available(view):
 		var t_person: Dictionary = view.people[p_idx]
-		var pid_duty_cards: Array = attended.filter(func(c): return not c.get("quoted", false) and str(c.get("source", "")) == pid and str(c.get("kind", "")) == "report" and str(c.get("role", "")) in ["nightwatch", "wakeman", "warden", "medium", "lamplighter"])
+		var pid_duty_cards: Array = attended.filter(func(c): return not c.get("quoted", false) and str(c.get("source", "")) == pid and str(c.get("kind", "")) == "report" and str(c.get("role", "")) in ["nightwatch", "warden", "medium", "lamplighter"])
 		if not pid_duty_cards.is_empty():
 			var full_lg: float = LiveActivity._likelihood(view, attended, t_person, "good")
 			var full_ld: float = LiveActivity._likelihood(view, attended, t_person, "demon")
@@ -198,6 +198,17 @@ static func _card_drop(loo_ctx: Dictionary, view: Dictionary, reps: Array, cand:
 	return with_shift - CaseEval.shift(pr0.evil, pr_wo.evil)
 
 
+## Everyone's chance of being evil without card `cid`, by the refresh `cx` came from. Kept with it, for every suspect and for the words given
+## (SuspicionCause), so a card is only ever left out once a refresh.
+static func without_card(cx: Dictionary, cid: String) -> Dictionary:
+	if not cx.has("without"):
+		cx["without"] = {}
+		cx["without_memo"] = {}
+	if not cx.without.has(cid):
+		cx.without[cid] = load("res://workshop/connections.gd").drop_card_posterior(cx.view, cx.value, cx.weigher, cx.held, cx.state, cx.result, cid, cx.without_memo)
+	return cx.without[cid]
+
+
 ## What leaving card `cid` out changes in the belief model itself (the connections refresh
 ## that formed this belief, Jury's inputs in ctx.cx): the shift in `pid`'s chance of being
 ## evil from the prior with every held card, less the same without this one. null when the
@@ -207,20 +218,21 @@ static func _connections_drop(ctx: Dictionary, cid: String, pid: String, pr0: Di
 	var cx: Dictionary = ctx.get("cx", {})
 	if cx.is_empty() or not cx.get("result", {}).has("posterior") or cid not in cx.get("held", []):
 		return null
-	var memo: Dictionary = ctx.get("cx_memo", {})
-	if not memo.has(cid):
-		var Cn = load("res://workshop/connections.gd")
-		var run_memo: Dictionary = ctx.get("cx_run_memo", {})
-		ctx["cx_run_memo"] = run_memo
-		memo[cid] = Cn.drop_card_posterior(cx.view, cx.value, cx.weigher, cx.held, cx.state, cx.result, cid, run_memo)
-		ctx["cx_memo"] = memo
+	var without: Dictionary = without_card(cx, cid)
 	# The judge's scale on both sides (Connections.drop_card_posterior; the acting layer, Michael,
 	# Dec 15, squashes only what the NPC acts on).
 	var full_p: float = float(cx.result.get("judge_posterior", cx.result.posterior).get(pid, -1.0))
-	var wo_p: float = float(memo[cid].get(pid, -1.0))
+	var wo_p: float = float(without.get(pid, -1.0))
 	if full_p < 0.0 or wo_p < 0.0:
 		return null
 	return CaseEval.shift(pr0.evil, full_p) - CaseEval.shift(pr0.evil, wo_p)
+
+
+## What a trace at a murder scene did to the listener's shift against `pid`, as _connections_drop. 0 where there's no belief to ask (a Test juror,
+## tools), or they don't hold it.
+static func _trace_drop(ctx: Dictionary, cid: String, pid: String, pr0: Dictionary) -> float:
+	var drop: Variant = _connections_drop(ctx, cid, pid, pr0)
+	return float(drop) if drop != null else 0.0
 
 
 ## The ids `_loo_post` takes for "remove nothing": LOO_FULL with the full fits, LOO_NONE with

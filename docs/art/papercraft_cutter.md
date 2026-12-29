@@ -258,3 +258,9 @@ It needs numpy and opencv, and takes a few seconds. To change a repair, edit the
    layer (`docs/art/puppet_decompose_skill.md`) and keep the script for the exact cut-outs.
 5. **Pick portraits that suit it:** flat paper colours, clear edges, a transparent background. Fine
    loose hair, lace or painterly shading would be much harder to cut this way.
+
+## A moustache that moves (Dec 29)
+
+Moods bend a moustache. If its outline and shadow are still painted on the face, they show when it bends away (Finnegan's sad mouth, playtest
+90566). `under_moustache.py <puppet folder>` fills in the skin and puts the shadow on the moustache piece. Run it once after `pack.py`, then
+rebuild the scene, or move the moustache node's offset up by the amount it prints. So far only Fenwick (Finnegan) needs it.

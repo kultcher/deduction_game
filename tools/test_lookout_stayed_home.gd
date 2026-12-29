@@ -74,6 +74,17 @@ func _initialize() -> void:
 		var text: String = str(cards.back().get("text", ""))
 		_check(saw.substr(1) in text and (unseen.is_empty() or line in text), "which says both (%s)" % text)
 		_check(cards.back().get("subject", []) == seen and cards.back().kind == ("vigil" if seen.is_empty() else "sighting"), "and is evidence only of who was seen")
+	# Someone who goes out and is killed there was still seen leaving (Michael, Dec 29; playtest 90566). Placed on the night just past: who
+	# walked, and that they and a neighbour at home are dead.
+	var w = g.w
+	var gone = w.by_id[residents[0]]
+	var stayed = w.by_id[residents[1]]
+	w.night_walkers = [{"id": gone.id, "block": "docks", "path": ["square", "docks"], "why": "test"}]
+	gone.alive = false
+	stayed.alive = false
+	w.player_vigil = "square"
+	w._night_sightings()
+	_check(w.player_vigil_seen == [gone.id], "a walker killed that night was seen leaving, and somebody killed at home wasn't (%s)" % str(w.player_vigil_seen))
 	_finish()
 
 func _finish() -> void:

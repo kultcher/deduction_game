@@ -55,32 +55,12 @@ static func judge(w, role: String, d: Dictionary, actor: String, night: int) -> 
 				return {}
 			var c: int = w.night_walkers.filter(func(wk): return wk["id"] != actor).size()
 			return {"truth": int(d.get("count", -1)) == c, "chance": 1.0 / float(maxi(3, w.living().size() - 1) + 1)}
-		"wakeman":
-			if night != _latest_night(w):
+		"nightwatch":
+			if night != _latest_night(w) or not d.has("who"):
 				return {}
 			# Asked by day too, when World.visible_walkers would speak of the night to come.
-			var there: bool = not w.is_dark(night) and str(d.get("who", "")) in C.role_def("wakeman").faces_out(w, actor, str(d.get("block", "")))
+			var there: bool = not w.is_dark(night) and str(d.get("who", "")) in C.role_def("nightwatch").faces_out(w, actor, str(d.get("block", "")))
 			return {"truth": bool(d.get("out", false)) == there, "chance": 0.5}
-		"nightwatch":
-			if night != _latest_night(w):
-				return {}
-			var blk: String = str(d.get("block", ""))
-			# The faces an unbroken watch would have reported, by Nightwatch.generate_reading's rules:
-			# the Changeling's stolen face (its own at home), the watcher's own face left out (told apart from
-			# the list; Michael, Dec 22), and a name at most twice (Codex on #1148).
-			var real: Array = []
-			for wk in (w.night_walkers if not w.is_dark(night) else []):
-				if blk in wk.get("path", [wk["block"]]) and wk["id"] != actor:
-					var shown: String = w.night_face_of(wk["id"], blk)
-					if shown == actor:
-						continue
-					var face: String = shown
-					if real.count(face) < 2:
-						real.append(face)
-			var said: Array = d.get("seen", []).duplicate()
-			real.sort()
-			said.sort()
-			return {"truth": real == said, "chance": -1.0}
 	return {}
 
 

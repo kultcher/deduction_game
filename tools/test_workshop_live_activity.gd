@@ -38,8 +38,8 @@ func _routes() -> void:
 	var view = _view()
 	var first = _sight("vigil", "a", 1, "market")
 	var second = _sight("hearsay", "a", 1, "docks")
-	var watch = {"id": "watch", "kind": "report", "source": "b", "role": "nightwatch", "night": 1, "data": {"block": "market", "seen": []}, "observed_at": {"day": 1, "phase": "night"}}
-	check(not Activity.routes(view, [first, watch]).okay, "complete Watch list conflicts with omitted passer on watched block")
+	var watch = {"id": "watch", "kind": "report", "source": "b", "role": "nightwatch", "night": 1, "data": {"block": "market", "who": "a", "out": false}, "observed_at": {"day": 1, "phase": "night"}}
+	check(not Activity.routes(view, [first, watch]).okay, "a watch that didn't see someone conflicts with their passing the watched block")
 	# Maintenance 2026-11-05 A7: a Monitor's "no one walked by my house" is a movement fact.
 	# a (home hill) seen on the market crosses nobody's house but the market's.
 	var mon_none = {"id": "mon", "kind": "report", "source": "b", "role": "monitor", "night": 1, "data": {"block": "market", "walked": false}, "observed_at": {"day": 1, "phase": "night"}}

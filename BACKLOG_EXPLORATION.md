@@ -39,6 +39,7 @@ needed; **[deferred]** = held for bigger design work.
   14. Evil clears a good soul to gain credibility
   15. The Coroner lies about whom it chose
   16. A bluffing Archivist calls a teammate the Revenant
+  17. A Chronicler's three hide the Demon
 - [Numbers](#numbers)
   1. Storyteller control over trace types
   2. Window sightings rise as the town grows watchful
@@ -267,6 +268,11 @@ needed; **[deferred]** = held for bigger design work.
   town afraid to execute them". People already hold back from hanging anyone a reading names as the Revenant. That fear gives way at four or fewer alive, when a totem
   has been burned that day, or when they take the person for the Demon. The role is in [docs/roles/archivist.md](docs/roles/archivist.md). `[open]`
 
+- **A Chronicler's three hide the Demon** (Michael, Dec 28). Depending on how many are alive, a bluffing or broken Chronicler names the Demon beside a Burden
+  holder and either a real Minion or the town's top suspect. None of a Chronicler's three can have been the Demon, so it "could plausibly protect the demon".
+  **It needs testing, because it may backfire:** if the Chronicler is caught, its three point at the Demon. The role is in
+  [docs/roles/chronicler.md](docs/roles/chronicler.md). Owners **Beadle** (the bluff) and **Quill** (the broken gift). `[open]`
+
 ## Numbers
 
 - **Storyteller control over trace types** (Michael, Dec 21, from playtest 35941): let the
@@ -392,7 +398,8 @@ needed; **[deferred]** = held for bigger design work.
 
     [deferred]
 
-  - **Reasoning styles** (Michael, Dec 14). Let different NPCs approach the facts differently, beyond
+  - **Reasoning styles** (Michael, Dec 14). **Being tested (Michael, Dec 29):** small modules on three axes, in
+    [docs/design/reasoning_styles.md](docs/design/reasoning_styles.md). The original entry: let different NPCs approach the facts differently, beyond
     Insight. The core example is intuitive against analytical:
     - **Intuitive:** Occam's razor and simple pattern matching ("this person's name keeps coming up in
       evil reads").

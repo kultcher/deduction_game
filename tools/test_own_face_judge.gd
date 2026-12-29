@@ -100,7 +100,7 @@ func _init() -> void:
 	check(is_equal_approx(_lr([own], "d"), 1.0) and is_equal_approx(_lr([own], "c"), 1.0), "by itself the claim says nothing of its teller or anyone else")
 	# A Night Watch reported on its own watch: the sighting backs its word, face or no face (Beadle,
 	# seed 813025). Reported off it, the face explains the clash.
-	var watch: Dictionary = {"id": "nw", "fact_id": "nw", "kind": "report", "role": "nightwatch", "source": "d", "night": 1, "data": {"block": "docks", "seen": []}, "observed_at": {"day": 1, "phase": "night"}, "hearing_weight": 0.8}
+	var watch: Dictionary = {"id": "nw", "fact_id": "nw", "kind": "report", "role": "nightwatch", "source": "d", "night": 1, "data": {"block": "docks", "who": "b", "out": false}, "observed_at": {"day": 1, "phase": "night"}, "hearing_weight": 0.8}
 	var off_watch: Dictionary = _card("so", "sighting", "a", "d", 1, "hill")
 	var w0: float = _lr([watch, seen_d], "d")
 	var w1: float = _lr([watch, seen_d, own], "d")

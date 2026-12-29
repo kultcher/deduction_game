@@ -112,7 +112,7 @@ func _init() -> void:
 	_check(ScriptDef.load_file("user://scripts/does_not_exist.json") == null, "missing file loads as null")
 
 	# Tags.
-	_check("first_night_info" in ScriptDef.tags_of("clerk") and "role_id" in ScriptDef.tags_of("medium") and not "ongoing_info" in ScriptDef.tags_of("nightwatch"), "role tags")
+	_check("first_night_info" in ScriptDef.tags_of("clerk") and "role_id" in ScriptDef.tags_of("medium") and "ongoing_info" in ScriptDef.tags_of("nightwatch"), "role tags")
 	_check(not "hearthwitch" in ScriptDef.roster().town, "benched roles stay off the roster")
 	_check("augur" in ScriptDef.roster().town and "coroner" in ScriptDef.roster().town and "registrar" in ScriptDef.roster().town, "expanded town roles appear on the buildable roster")
 
@@ -201,7 +201,7 @@ func _init() -> void:
 	_check(ScriptBuilder.dynamic({"seed": 5}).to_dict() == ScriptBuilder.dynamic({"seed": 5}).to_dict(), "a dynamic script is reproducible from its seed")
 	# "Allow Experimental?" (Michael, Dec 26): a tick lets a side's experimental roles be drawn, and no tick changes nothing.
 	var exp_roles: Dictionary = ScriptDef.experimental_roles()
-	_check(["confessor", "augur", "gainsayer", "wakeman", "diviner"].all(func(r): return r in exp_roles.town) and exp_roles.minions == ["maniac"]
+	_check(["confessor", "augur", "gainsayer", "diviner"].all(func(r): return r in exp_roles.town) and exp_roles.minions == ["maniac"]
 		and exp_roles.demons.size() == 3 and exp_roles.demons.all(func(r): return r in ["breathstealer", "vindictus", "daykiller"]) and exp_roles.secrets.is_empty(), "the experimental roles, by side")
 	_check(ScriptBuilder.dynamic({"seed": 5, "experimental": []}).to_dict() == ScriptBuilder.dynamic({"seed": 5}).to_dict(), "nothing ticked is an ordinary dynamic script")
 	for ticks in [[], ["town"], ["minions"], ["demons"], ["demons", "minions", "town"]]:
@@ -242,7 +242,7 @@ func _init() -> void:
 		var walkers: int = dl.roles.values().filter(func(x): return "night_walker" in ScriptDef.tags_of(x[0])).size() + 1
 		starter_ok = starter_ok and held.all(starter.has) and dl.bluffs.size() == 3 and dl.bluffs.all(func(r): return r in starter.town and not r in held) and walkers >= 2 and walkers <= 4 \
 			and ScriptDef.DRAW_RULES.all(func(rule): return held.filter(func(r): return r in rule.roles).size() >= rule.min)
-		no_walk += int(preload("res://sim/storyteller_deal.gd").bluff_slots_filled(dl.bluffs, ["night_walker", "ongoing_info"], held) < 2)
+		no_walk += int(preload("res://sim/storyteller_deal.gd").bluff_slots_filled(dl.bluffs, ["night_walker", "ongoing_info"]) < 2)
 	_check(starter_ok, "40 deals of it keep the deal's guarantees, and leave evil three bluffs on the script")
 	_check(no_walk <= 6, "evil nearly always has a walking bluff and an ongoing one (%d of 40 without)" % no_walk)
 	_check(dealt_ok, "cases dealt from dynamic scripts keep to the script and meet the deal's guarantees")

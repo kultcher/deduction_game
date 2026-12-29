@@ -179,7 +179,7 @@ static func apply_window_mode(force_resize: bool = false) -> void:
 static func release_ui() -> bool:
 	return not OS.is_debug_build() or "--release-ui" in OS.get_cmdline_user_args()
 
-## Whether the player has finished or skipped the tutorial: until then the title recommends it.
+## Whether the player has finished the tutorial or chosen to skip it, not merely left it (Michael, Dec 28): until then the title recommends it.
 ## Headless runs (tests, tools) keep no settings unless a test sets a path, so they count it as seen.
 static func tutorial_seen() -> bool:
 	return not _active() or bool(_read("tutorial", "seen", false))

@@ -128,8 +128,6 @@ class Storyteller:
 	const BLUFF_BRICKED_EXCESS = -2.5
 	## A set with a first-night role beside its walking and ongoing-info ones (Michael, Dec 24): liked about as much as walker cover.
 	const BLUFF_FIRST_NIGHT = 2.5
-	## The Lamplighter in a set when a good Night Watch was dealt, who'd contradict its counts (Michael, Dec 24): about 7 times less likely.
-	const BLUFF_LAMP_WATCHED = -5.0
 
 	# Stage 4: Map Seating & Unrequited Beloved
 	const EVIL_CLUSTER_10 = -4.0
@@ -165,11 +163,11 @@ class Storyteller:
 	## A broken Seer's yes-or-no comes out wrong this often under a neutral lean, so poison
 	## usually does something without making the answer simply invertible (Michael, Dec 6).
 	## Also every other broken yes-or-no gift: the Surveyor, Magistrate and Registrar (Michael, Dec 7).
-	## And the Wakeman (Michael, Dec 24).
+	## And the Night Watch (Michael, Dec 24).
 	## Leaning evil, a gift with an answer of its own gives that instead (the Surveyor's only for an
 	## all-good block; Michael, Dec 22).
 	const SEER_BROKEN_WRONG = 0.75
-	## A sound Wakeman speaks for someone evil is framing only once the frame works: the living good suspect them, on average, at
+	## A sound Night Watch speaks for someone evil is framing only once the frame works: the living good suspect them, on average, at
 	## least this many times as much as they do the living in general (Michael, Dec 26). Suspicion isn't a chance of being evil, so a
 	## fixed floor says little: everyone starts at 0.10, and even evil people average 0.13 when nobody plays.
 	const FRAME_WORKS_RATIO = 2.0
@@ -188,13 +186,7 @@ class Storyteller:
 	## - martyr; middle: everyone else;
 	## - strong: worth an identifier's claim or more (Night Watch, Dowser, Confessor).
 	const RED_HERRING_GOOD_WEIGHTS = {"soft": 1.0, "martyr": 0.5, "middle": 0.5, "strong": 0.15}
-	## A phantom Changeling (C16; Michael, Dec 12): a broken Night Watch away from the kill block
-	## names one face twice, as if a Changeling wore it, when the script has a Changeling and none
-	## is alive. This often under an evil lean ("rare enough as it is"); never leaning good.
-	const PHANTOM_CHANGELING_SHARE = 0.35
-	## The same under a neutral lean (Michael, Dec 12: "a small chance").
-	const PHANTOM_CHANGELING_NEUTRAL_SHARE = 0.1
-	## The same for a broken Augur's level (Michael, Dec 6: it mirrors the Seer).
+	## A broken Augur's level is wrong this often (Michael, Dec 6: it mirrors the Seer).
 	const AUGUR_BROKEN_WRONG = 0.75
 	## A broken Coroner's reading (Michael, Dec 26): how often its list is wrong, and how often a wrong list has their side wrong as well ("about
 	## half"). One roll for both, so one time in four it's all true.
@@ -1020,7 +1012,7 @@ class Meeting:
 	## After a near-unanimous vote (Michael, Dec 6): once whoever is on the block had at least
 	## NOMINATION_SETTLED_SHARE of the voters (the living and the Demonologist), a rival
 	## nomination needs NOMINATION_SETTLED_DAMP more conviction than usual, since it would never
-	## pass. Evil rescuing its Demon isn't affected. Values approved by Michael (Dec 7).
+	## pass. Evil rescuing its Demon isn't affected; it lets a Minion go (Michael, Dec 29). Values approved by Michael (Dec 7).
 	const NOMINATION_SETTLED_SHARE = 0.8
 	const NOMINATION_SETTLED_DAMP = 0.3
 	const NOMINATION_CONFIDENCE_SCALE = 0.20
@@ -1047,6 +1039,9 @@ class Meeting:
 	## voter takes the nominee for the Demon (MindVote.revenant_fear_cost). A good nominator weighs
 	## the same cost against its nominating bar.
 	const REVENANT_CURSE_FEAR = 0.30
+	## Where that fear is lifted: this many alive or fewer, or the voter's own chance that the nominee is the Demon at this or more (Michael, Dec 15).
+	const REVENANT_FEAR_MAX_ALIVE_LIFTED = 4
+	const REVENANT_FEAR_DEMON_CHANCE_LIFTED = 0.5
 	const VOTE_CONFIDENCE_SCALE = 0.12
 	const VOTE_DAY1_PENALTY = 0.1
 	const VOTE_PARANOIA_WEIGHT = 0.20
@@ -1190,7 +1185,7 @@ class Dialogue:
 	const SHARE_TRAIT_FRIEND_BONUS = 0.15
 	const SHARE_TRAIT_CAP = 0.6
 
-	## "This case", an NPC's vibe check (Michael, Dec 6; DRAFT values, his call). Its hangings are
+	## "This case", an NPC's vibe check (Michael, Dec 6; values approved Dec 7). Its hangings are
 	## tallied as taking stock reads them (TakingStock; Dec 17, which replaced CASE_RIGHT_AT 0.7 and
 	## CASE_WRONG_AT 0.3). They name a chief suspect from CASE_SUSPECT_AT (where an opinion turns to
 	## "I have my doubts"), and someone they trust most from CASE_TRUST_AT.
@@ -1257,6 +1252,11 @@ class CardPicks:
 	## A pick counts only if it makes the case's claim at least this many times as likely.
 	const RELEVANT_ODDS = 1.5
 
+
+class InfluenceReport:
+	## The influence report, on the reveal (game/influence_attribution.gd). A yes vote you moved is "tipped", rather than "won over", when
+	## it passed by less than this.
+	const TIPPED_MARGIN = 0.05
 
 class WhyLost:
 	## "Why you lost", on the reveal (game/why_lost.gd; Michael, Dec 26). Someone stood out if the player's board gave them at least this
@@ -1424,6 +1424,13 @@ class Evil:
 	const GRAVEDIGGER_FRAME_BASE = 0.05
 	const GRAVEDIGGER_FRAME_CONF = 0.2
 	const GRAVEDIGGER_FRAME_SURE = 0.75
+	## How often a made-up reading may name the Changeling at all: a bluffed Monitor's or Gravedigger's (sim/false_minion.gd). "Rarely", since
+	## it gives framed people a way to explain away sightings (Michael, Dec 28). When it may, it's one choice among the Minions that fit.
+	## Rate approved by Michael, Dec 28.
+	const FALSE_CHANGELING_CHANCE = 0.2
+	## How often a bluffed Monitor may name a Minion that stays home, such as the Revenant, and only where a Confessor could have called one
+	## out: "a very small chance" (Michael, Dec 28, rate approved the same day).
+	const FALSE_HOMEBODY_CHANCE = 0.05
 	const EVIL_VOTE_TIE_CONF_SCALE = 0.5
 	const EVIL_VOTE_NATURAL_BASE = 0.35
 	const EVIL_VOTE_NATURAL_CONF_SCALE = 0.2
@@ -1435,10 +1442,11 @@ class Evil:
 	## that isn't info scores only if listed. The Sexton's counts while its bell is unrung
 	## (it can stop a Scion rising). The Monitor and the Magistrate came down from 3.0 (Michael, Dec 26: the Monitor
 	## "doesn't name people", so "it's not quite as dangerous to evil", and the Magistrate to "a similar priority level").
-	const KILL_CLAIM_BY_ROLE = {"lamplighter": 2.0, "psychologist": 2.0, "monitor": 2.0, "magistrate": 2.0, "warden": 3.0, "sexton": 2.0, "nightwatch": 3.5}
+	const KILL_CLAIM_BY_ROLE = {"lamplighter": 2.0, "psychologist": 2.0, "monitor": 2.0, "magistrate": 2.0, "warden": 3.0, "sexton": 2.0}
 	## Gifts that can point at the Demon or clear people get one shared bonus on top
-	## (Michael, Nov 20; Night Watch added Nov 29 at 3.5 + 1.0 = 4.5).
-	const KILL_IDENTIFIER_ROLES = ["seer", "augur", "dowser", "diviner", "confessor", "nightwatch", "wakeman"]
+	## (Michael, Nov 20). The Night Watch is wanted as much as a Seer: "Match the Seer" (Michael, Dec 28, in place of Nov 29's 3.5, when it
+	## learned of everyone who passed).
+	const KILL_IDENTIFIER_ROLES = ["seer", "augur", "dowser", "diviner", "confessor", "nightwatch"]
 	const KILL_IDENTIFIER_BONUS = 1.0
 	# A first-night gift already public, its knowledge already out: no more worth killing than
 	# anyone else (triage 3.4, Michael: prefer a random target). Was 1.0 (and its shared
@@ -1580,6 +1588,12 @@ class Evil:
 	const FAKE_QUIET_CHANCE = 0.4
 	## Alive at nightfall, at least, for the Demon to give up its kill (approved with the design).
 	const FAKE_QUIET_MIN_ALIVE = 5
+	## The Demon frame gets the full push at this many alive or fewer (Michael, Dec 11), where a made-up Seer already frames every night (roles/seer.gd).
+	const FULL_PUSH_ALIVE = 5
+	## An evil Coroner bluff the morning after a death: how often it says the dead were whom it chose when the list has no use to evil (always when it has),
+	## and how often it calls a good person who was hanged evil (Michael, Dec 26).
+	const CORONER_BLUFF_TELLS_CHANCE = 0.65
+	const CORONER_BLUFF_CALLS_EVIL_CHANCE = 0.5
 	const POISON_KEEP_CHANCE = 0.5
 	const POISON_KEEP_MIN_CLEARS = 2
 	const POISON_KEEP_BONUS = 4.0
@@ -1601,6 +1615,9 @@ class Burden:
 	const BLUFF_REACTIVE = 0.5
 	const BLUFF_SILENCE_PER_DAY = 0.1
 	const BLUFF_RUMORMONGER_DAMP = 0.5
+	## Evil whom a teammate's made-up rumour has given a Burden is this many times as likely to claim it ("Approve twice as likely", Michael, Dec 28;
+	## docs/roles/rumormonger.md, Part 3).
+	const BLUFF_RUMOURED_BOOST = 2.0
 	## Unrequited may still be bluffed even after someone else has claimed it, damped by this.
 	const BLUFF_UNREQUITED_CONTESTED_DAMP = 0.4
 	## Evil's unprompted claim at the meeting ("bolder with silence", Michael Q16): the public
@@ -1847,11 +1864,10 @@ class Workshop:
 	const BURDEN_REACTIVE_SOFTEN = 0.68
 	## An Unrequited claim told only after its claimant was seen out at night (and with no evil
 	## reading of them first): how much likelier an evil player is to make it than a real
-	## holder. Set by feel so the claim lands about where the sighting left them (Michael, Nov
-	## 21, provisional): in the 7-person test, seen out twice on the beloved's block, 37.6% evil
-	## with no claim, 36.7% with it (it was 5.0% at the Marked reactive weight). No sweep has
-	## measured it: passive games make no Unrequited claims.
-	const BURDEN_BLUFF_UNREQUITED_SIGHTED = 0.85
+	## holder. Set so the claim lands about where the sighting left them (Michael, Nov 21), which over
+	## 32 real holders' towns takes 0.25 (Michael, Dec 28: "Lower the penalty";
+	## docs/design/unrequited_claim.md). It was 0.85, from one 7-person town.
+	const BURDEN_BLUFF_UNREQUITED_SIGHTED = 0.25
 	## The player's word on a burden X has already claimed (`SharedLedger._add_player_words`,
 	## Michael, Nov 23): endorsing X's own claim is not an independent witness, so the
 	## player's reliability on that `word:secret` card is scaled by this factor. Leaves
@@ -1972,9 +1988,15 @@ class Workshop:
 	## REASON_MIN_SUSPECT_REQUESTED, since an incident's applied push is measured on what the NPC acts on.
 	const REASON_CIRCUMSTANTIAL_MIN_APPLIED = 0.007
 	const REASON_ELIMINATION_MIN_REQ = 0.15
+	## Someone's spoken reason (workshop/suspicion_cause.gd): how much of the suspicion must go without a card for it to be named, how many
+	## cards are tried, for the card itself and for what it doesn't fit, and the most of one night's accounts there may be to try one of them: each try
+	## takes a fifth of a second or so, and seconds with more. Proposed.
+	const SPOKEN_CAUSE_MIN_SHARE = 0.25
+	const SPOKEN_CAUSE_TESTS = 2
+	const SPOKEN_BESIDE_TESTS = 2
+	const SPOKEN_TEST_MAX_CARDS = 12
 
 	## Shared-model source and interval doubt (`workshop/source_doubt.gd`)
-	const DOUBT_FALSE_NW_GENERAL = 0.5
 	const DOUBT_CAUGHT_ALIBI_NIGHT = 0.75
 	const DOUBT_CAUGHT_ALIBI_GENERAL = 0.55
 	const DOUBT_GD_MAX_SOURCE_DOUBT = 0.5

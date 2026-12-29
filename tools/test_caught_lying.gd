@@ -90,16 +90,14 @@ func _init() -> void:
 	# A Night Watch's route names who was out, not who's evil (Codex on #506).
 	var watcher = goods[6]
 	me.npc_trust[watcher.id] = 0.6
-	var route_out: Dictionary = {"role": "nightwatch", "day": 0, "data": {"seen": [me.id], "block": "market"}, "text": "x"}
+	var route_out: Dictionary = {"role": "nightwatch", "day": 0, "data": {"who": me.id, "out": true, "block": "market"}, "text": "x"}
 	_check(not Social.caught_lying(w, me, watcher.id, "reading", {"entry": route_out}), "a Night Watch truly seeing it out is no lie")
-	var route_home: Dictionary = {"role": "nightwatch", "day": 1, "data": {"seen": [me.id], "block": "market"}, "text": "x"}
+	var route_home: Dictionary = {"role": "nightwatch", "day": 1, "data": {"who": me.id, "out": true, "block": "market"}, "text": "x"}
 	_check(Social.caught_lying(w, me, watcher.id, "reading", {"entry": route_home}), "but one placing it out on a night it was home is")
-	# A Night Watch route naming several, one of them home that night (Codex on #506).
-	var other2 = goods[7] if goods.size() > 7 else goods[5]
-	var watcher2 = goods[5] if other2 != goods[5] else goods[4]
-	me.dialogue_memory.erase("caught:%s:sighting:1" % watcher2.id)
-	var route_many: Dictionary = {"role": "nightwatch", "day": 1, "data": {"seen": [other2.id, me.id], "block": "market"}, "text": "x"}
-	_check(Social.caught_lying(w, me, watcher2.id, "reading", {"entry": route_many}), "a route naming several still catches the one it puts out wrongly")
+	# Not seeing someone puts them nowhere, so it can't be a lie about where they were.
+	var not_seen: Dictionary = {"role": "nightwatch", "day": 1, "data": {"who": me.id, "out": false, "block": "market"}, "text": "x"}
+	me.dialogue_memory.erase("caught:%s:sighting:1" % goods[5].id)
+	_check(not Social.caught_lying(w, me, goods[5].id, "reading", {"entry": not_seen}), "a watch that didn't see it out accuses it of nothing")
 	# A reading contradicting what it knows of its own role is one its judge finds false (Michael,
 	# Dec 6): here a Registrar's yes (no Registrar on this deal's script) listing roles it doesn't hold.
 	var reg_wrong: Dictionary = {"role": "registrar", "day": 1, "data": {"target": me.id, "yes": true, "roles": ["poisoner"] + (["clerk"] if me.role != "clerk" else ["seer"])}, "text": "x"}
@@ -128,7 +126,7 @@ func _init() -> void:
 	_check(not Social.caught_lying(w, me, hs.id, "sighting", {"day": 1}, true) and not Social.caught_lying(w, me, hs.id, "sighting", {"day": 1}, false), "and after that, neither way charges it again")
 	# A Night Watch list naming it, on a script with a Poisoner: an honest slip is possible, so the
 	# loss is smaller than a plain sighting's, and never under the old loss.
-	var gw: float = LieGuilt.guilt(w, me, watcher.id, {"kind": "nightwatch", "night": 1, "seen": [me.id]})
+	var gw: float = LieGuilt.guilt(w, me, watcher.id, {"kind": "nightwatch", "night": 1})
 	_check(gw > 0.0 and gw <= g1, "a Night Watch list counts as surely a lie only as far as no poison or Delusion explains it (guilt %.3f vs %.3f)" % [gw, g1])
 	# Pressed with a relayed sighting card (3b): the original witness pays, not the relayer.
 	var wit = goods[2]

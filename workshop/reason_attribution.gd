@@ -117,7 +117,6 @@ static func _attribute_refresh_impl(
 	var loo_ctx: Dictionary = {"view": view, "cc": cc, "attended": attended, "knowledge": knowledge,
 		"eval_listener": eval_listener, "own_ids": own_ids, "team_prior": team_prior, "nc": nc, "memo": {}}
 	loo_ctx["cx"] = cx  # the belief model's own inputs (Jury), for _connections_drop
-	loo_ctx["cx_memo"] = {}
 	# The card sets the belief model weighed together, so a joint reason names only a pairing
 	# the NPC actually put together (section 6; Beadle, Nov 20).
 	loo_ctx["combined"] = combined_groups(cx)
@@ -242,14 +241,19 @@ static func _attribute_refresh_impl(
 
 			elif ckind == "trace" and attended_map.has(cid) and card.get("data", {}).has("family"):
 				var tr_eval: Dictionary = LiveActivity.evaluate_trace_for_person(view, attended, card, pid)
-				if str(tr_eval.get("state", "")) == "matches":
+				# Worth what it did to this listener, on the other reasons' scale, and no reason at all when that's nothing or speaks for them. It was
+				# a flat 0.14 whatever it did (playtest 69657: Finnegan led with two traces that had done nothing, or spoken slightly for Greta, and gave the
+				# reading that had moved them last; Lantern, Dec 29).
+				var tr_drop: float = _trace_drop(loo_ctx, cid, pid, pr0) if str(tr_eval.get("state", "")) == "matches" else 0.0
+				var tr_contrib: float = 0.45 * tr_drop * belief_scale
+				if tr_contrib >= MIN_ITEM_CONTRIB:
 					var tr_reason: String = str(tr_eval.get("reason", ""))
 					var tr_txt: String = ("a trace at the murder scene fits them (%s)" % tr_reason) if tr_reason != "" else "a trace at the murder scene fits them"
 					_put_item(items_by_id, {
 						"card_id": cid, "card_kind": "trace", "channel": "trace",
 						"source": csrc, "relay_source": "", "role": "",
 						"night": int(card.get("night", -1)), "block": str(card.get("data", {}).get("scene_block", card.get("block", ""))),
-						"contrib": 0.14, "strength": 0.48,
+						"contrib": tr_contrib, "strength": _strength_from_shift(tr_drop, 1.0, false),
 						"why_own": tr_txt, "why_public": tr_txt,
 						"joint": false, "root_ids": [cid],
 					})

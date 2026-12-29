@@ -474,19 +474,20 @@ static func _report_table_dispatch(view: Dictionary, card: Dictionary, positive:
 	if str(card.get("role", "")) in ["clerk", "archivist", "gravedigger", "coroner", "registrar"]:
 		inputs.append([view.get("script_town", []), view.get("script_minions", []), view.get("script_demons", [])])
 	var passed: PackedInt32Array = Roles.passed_masks(view, card) if not content_only else PackedInt32Array([0, 0])
-	if passed[0] != 0:
-		inputs.append(["passed", passed])
+	var relay: PackedInt32Array = Roles.relay_masks(view, card) if not content_only else PackedInt32Array([0, 0])
+	if passed[0] != 0 or relay[0] != 0:
+		inputs.append(["passed", passed, relay])
 	var key = hash(inputs)
 	if not report_matches.has(key) or report_matches[key].inputs != inputs:
 		if report_matches.size() > 512:
 			report_matches.clear()
 		var accepted: PackedByteArray = _report_table_cs(view, universe_key, u_worlds, card, positive, positive_blocks, marked, content_only)
-		if passed[0] != 0:
+		if passed[0] != 0 or relay[0] != 0:
 			# Holds only where its reader could have given it, as for an evil reader: heard only second-hand,
-			# it's made up where everyone who passed it on is evil, whatever it says (Codex on #1376).
+			# it's made up where everyone who passed it on is evil, whatever it says (Codex on #1376), or its Medium is.
 			accepted = accepted.duplicate()
 			for i in range(mini(accepted.size(), u_worlds.size())):
-				if Roles.passers_evil(u_worlds[i], passed):
+				if Roles.passers_evil(u_worlds[i], passed) or Roles.passers_evil(u_worlds[i], relay):
 					accepted[i] = 0
 		report_matches[key] = {"inputs": inputs.duplicate(true), "accepted": accepted}
 	return report_matches[key].accepted
@@ -603,13 +604,8 @@ static func _report_table_cs(view: Dictionary, universe_key: String, u_worlds: A
 					var has_corpse: bool = view.people.any(func(p): return p.home == dblock and not History.alive_at_night(view, p.id, m_night))
 					content_mode = 0 if has_corpse else 1
 					handled = true
-				elif rdef != null and rdef.shape == "NIGHT_ROUTE":
-					var nr_night: int = int(card.get("night", -1))
-					if data.get("seen", []).any(func(sid): return not History.alive_at_night(view, sid, nr_night)):
-						content_mode = 1
-						handled = true
 				elif rdef != null and rdef.shape == "NIGHT_SPOT":
-					# The Wakeman only ever learns of someone alive that night, seen there or not. Its account of the round
+					# The Night Watch only ever learns of someone alive that night, seen there or not. Its account of the round
 					# alone names nobody.
 					if not card.get("duty_only", false) and not History.alive_at_night(view, str(data.get("who", "")), int(card.get("night", -1))):
 						content_mode = 1
@@ -734,7 +730,7 @@ static func _report_table_cs(view: Dictionary, universe_key: String, u_worlds: A
 						content_mode = 15 if rg_has_min2 else 2
 						target_or_secret = rg_ti2
 						if rg_has_min2:
-							pair_or_group_mask = _register_hanged_since(view, card)
+							pair_or_group_mask = _register_hanged(view, card)
 					else:
 						content_mode = 0
 				else:
@@ -875,7 +871,7 @@ static func content_sig(view: Dictionary, world: Dictionary) -> int:
 	return int(world.__key)
 
 ## Roles whose report content can fail in a world (the rest only need a valid source).
-const CONTENT_ROLES = ["gainsayer", "surveyor", "diviner", "dowser", "rumormonger", "nightwatch", "wakeman", "warden", "medium", "gravedigger", "chronicler", "augur", "magistrate", "coroner", "registrar", "monitor", "confessor"]
+const CONTENT_ROLES = ["gainsayer", "surveyor", "diviner", "dowser", "rumormonger", "nightwatch", "warden", "medium", "gravedigger", "chronicler", "augur", "magistrate", "coroner", "registrar", "monitor", "confessor"]
 
 static var _bits: Dictionary = {}
 
@@ -923,12 +919,13 @@ static func _valid_table_dispatch(view: Dictionary, card: Dictionary) -> PackedB
 	var u_worlds: Array = universe(view)
 	var out: PackedByteArray = _valid_table_cs(view, u_key, u_worlds, card)
 	var passed: PackedInt32Array = Roles.passed_masks(view, card)
-	if passed[0] != 0:
+	var relay: PackedInt32Array = Roles.relay_masks(view, card)
+	if passed[0] != 0 or relay[0] != 0:
 		# A reading heard only second-hand, where everyone who passed it on is evil: made up, so it says
-		# nothing (Michael, Dec 23; SharedLedger.passers).
+		# nothing (Michael, Dec 23; SharedLedger.passers). So is one from the dead, where its Medium is (Michael, Dec 28).
 		out = out.duplicate()
 		for i in range(mini(out.size(), u_worlds.size())):
-			if Roles.passers_evil(u_worlds[i], passed):
+			if Roles.passers_evil(u_worlds[i], passed) or Roles.passers_evil(u_worlds[i], relay):
 				out[i] = 0
 	var omen: int = Roles.omen_mask(person_ids(view), card)
 	if omen != 0:
@@ -1039,7 +1036,7 @@ static func _solve(view: Dictionary, cards: Array, positions: Dictionary = {}, a
 		for k_i in range(surviving_indices.size()):
 			worlds[k_i] = u_worlds[surviving_indices[k_i]]
 
-	var movement_cards: Array = cards.filter(func(c): return c.kind in ["sighting", "alibi"] or (c.kind == "report" and c.get("role", "") in ["nightwatch", "wakeman", "lamplighter"]))
+	var movement_cards: Array = cards.filter(func(c): return c.kind in ["sighting", "alibi"] or (c.kind == "report" and c.get("role", "") in ["nightwatch", "lamplighter"]))
 	if view.get("world_options", {}).get("roles", false) and not worlds.is_empty():
 		# One role table for the surviving worlds (same answers as fits per world).
 		var fit: PackedByteArray = Roles.fits_table(view, worlds, cards, knowledge, answers, false, u_handle, surviving_indices)
@@ -1241,7 +1238,7 @@ static func movement_for(view: Dictionary, cards: Array, answers: Dictionary = {
 	if Activity.available(view):
 		return Activity.routes(view, cards, answers, knowledge)
 	var ids: Array = view.people.map(func(p): return p.id)
-	var movement_cards: Array = cards.filter(func(c): return c.kind in ["sighting", "alibi"] or (c.kind == "report" and c.get("role", "") in ["nightwatch", "wakeman", "lamplighter"]))
+	var movement_cards: Array = cards.filter(func(c): return c.kind in ["sighting", "alibi"] or (c.kind == "report" and c.get("role", "") in ["nightwatch", "lamplighter"]))
 	var movement_key = JSON.stringify([ids, movement_cards, answers, knowledge])
 	if not movement_cache.has(movement_key):
 		if movement_cache.size() > 256:
@@ -1339,7 +1336,7 @@ static func _testimony_content(view: Dictionary, world: Dictionary, card: Dictio
 		if bool(data.get("yes", false)):
 			var rg_has_min_gd: bool = data.get("roles", []).any(func(r): return C.is_minion(str(r)))
 			if rg_has_min_gd:
-				return not (world.get("demon", -1) >= 0 and int(world.demon) == rg_ti_gd) or _register_hanged_since(view, card) & int(world.evil) & ~(1 << rg_ti_gd) != 0
+				return not (world.get("demon", -1) >= 0 and int(world.demon) == rg_ti_gd) or _register_hanged(view, card) & int(world.evil) & ~(1 << rg_ti_gd) != 0
 			return (world.evil & (1 << rg_ti_gd)) == 0
 		return true
 	return _report_content_impl(view, world, card, {}, true)
@@ -1481,15 +1478,13 @@ static func augur_later_hanged_mask(view: Dictionary, day_num: int) -> int:
 			m |= 1 << int(lh[0])
 	return m
 
-## Those hanged since a Registrar's reading whom a Scion on its register could have followed as the Demon, as a mask: 0 with
-## no Scion on the register. A "yes" about the Scion was true, and stays so once it rises (Michael, Dec 25).
-static func _register_hanged_since(view: Dictionary, card: Dictionary) -> int:
-	if not "scion" in card.get("data", {}).get("roles", []):
-		return 0
-	var night: int = int(card.night) if int(card.get("night", -1)) >= 0 else int(card.get("observed_at", {}).get("day", -1))
-	return augur_later_hanged_mask(view, night + 1)
+## Those hanged whom a Scion on a Registrar's register could have followed as the Demon, as a mask: 0 with no Scion on the register. A
+## risen Scion is still the Scion there (sim/roles/registrar.gd), so a "yes" about them is true whether they were hanged before the check or
+## since (Michael, Dec 25 and 27; Codex on #1571).
+static func _register_hanged(view: Dictionary, card: Dictionary) -> int:
+	return augur_later_hanged_mask(view, 1) if "scion" in card.get("data", {}).get("roles", []) else 0
 
-## As that, for an Archivist who found the Scion in a pair (Dec 27; playtest 84166, Kiran's reading of Agnes): Roles.risen_since.
+## For an Archivist who found the Scion in a pair (Dec 27; playtest 84166, Kiran's reading of Agnes): Roles.risen_since.
 static func _scion_found_since(view: Dictionary, card: Dictionary) -> int:
 	if str(card.get("data", {}).get("role", "")) != "scion":
 		return 0
@@ -1849,7 +1844,7 @@ static func _report_content_impl(view: Dictionary, world: Dictionary, card: Dict
 			if bool(card.data.get("yes", false)):
 				var rg_has_min_impl: bool = rg_roles_impl.any(func(r): return C.is_minion(str(r)))
 				if rg_has_min_impl:
-					return not (world.has("demon") and int(world.demon) == rg_t_impl) or _register_hanged_since(view, card) & int(world.evil) & ~(1 << rg_t_impl) != 0
+					return not (world.has("demon") and int(world.demon) == rg_t_impl) or _register_hanged(view, card) & int(world.evil) & ~(1 << rg_t_impl) != 0
 				return (int(world.evil) & (1 << rg_t_impl)) == 0
 		return true
 	if card.role == "magistrate":
@@ -1872,8 +1867,6 @@ static func _report_content_impl(view: Dictionary, world: Dictionary, card: Dict
 			var dblock: String = str(card.data.get("block", ""))
 			var has_corpse: bool = view.people.any(func(p): return p.home == dblock and not History.alive_at_night(view, p.id, card.night))
 			return has_corpse
-		if rdef != null and rdef.shape == "NIGHT_ROUTE" and card.data.get("seen", []).any(func(id): return not History.alive_at_night(view, id, card.night)):
-			return false
 		if rdef != null and rdef.shape == "NIGHT_SPOT" and not card.get("duty_only", false) and not History.alive_at_night(view, str(card.data.get("who", "")), card.night):
 			return false
 		if card.role == "rumormonger":
@@ -2121,7 +2114,7 @@ static func _movement_cs(view: Dictionary, cards: Array, answers: Dictionary, kn
 	var card_cursor: int = 0
 
 	for night in observed_nights:
-		var relevant: Array = cards.filter(func(c): return not c.get("quoted", false) and c.get("night", -1) == night and (c.kind in ["sighting", "alibi"] or c.get("role", "") in ["nightwatch", "wakeman", "lamplighter"]))
+		var relevant: Array = cards.filter(func(c): return not c.get("quoted", false) and c.get("night", -1) == night and (c.kind in ["sighting", "alibi"] or c.get("role", "") in ["nightwatch", "lamplighter"]))
 		if relevant.is_empty():
 			continue
 		var n_str: String = str(night)
@@ -2405,7 +2398,7 @@ static func reading_holds_table(view: Dictionary, report: Dictionary, at = null)
 		# The graded test weighs the reader's honesty separately (r), so the source's
 		# alignment, claimed role and relayer stay out of the mask (Codex, #142).
 		var rule: String = preload("res://workshop/reading_challenges.gd").graded_rule
-		if rule in ["roles", "roles_source"] and str(report.get("role", "")) in ["archivist", "clerk", "coroner", "gravedigger", "registrar", "martyr", "nightwatch", "wakeman", "warden", "veteran", "seer"]:
+		if rule in ["roles", "roles_source"] and str(report.get("role", "")) in ["archivist", "clerk", "coroner", "gravedigger", "registrar", "martyr", "nightwatch", "warden", "veteran", "seer"]:
 			var content: Dictionary = report.duplicate(true)
 			if rule == "roles":
 				content["content_only"] = true

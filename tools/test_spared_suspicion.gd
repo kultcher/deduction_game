@@ -2,7 +2,7 @@
 ## gift the Demon wants dead, passed over on nights it killed someone else, looks a little more
 ## likely evil to good listeners (Connections.spared), by the gift's worth on the Demon's own kill
 ## list (Evil.public_claim_value; evil's own view is Evil.kill_claim_value), from the kill nights the town saw (WorkshopBridge.spared_nights).
-##   - The worth follows the kill list: Seer 4.0, Night Watch 4.5, Medium 3.0, Lamplighter 2.0, a
+##   - The worth follows the kill list: Seer and Night Watch 4.0, Medium 3.0, Lamplighter 2.0, a
 ##     first-night gift 0 once the day comes, the Martyr 0.
 ##   - The reading: grows with each kill night survived, up to the cap; nothing for a soul worth
 ##     nothing extra; less with another strong claimant alive; skips nights before the claim.
@@ -38,7 +38,7 @@ func _init() -> void:
 
 ## Each gift's real holder claims it before the town, on a real deal, after the first night.
 func _kill_values() -> void:
-	var want: Dictionary = {"seer": 4.0, "nightwatch": 4.5, "medium": 3.0, "lamplighter": 2.0, "archivist": 0.0, "martyr": 0.0}
+	var want: Dictionary = {"seer": 4.0, "nightwatch": 4.0, "medium": 3.0, "lamplighter": 2.0, "archivist": 0.0, "martyr": 0.0}
 	for role in want:
 		var found: Dictionary = Seeds.search_deal(func(g):
 			for n in g.w.living_good():
@@ -61,7 +61,7 @@ func _kill_values() -> void:
 ## The judge's worth, from the claimed gift and the night alone (Codex on #1012): never the
 ## holder's private state, and a past night's worth never changes.
 func _public_values() -> void:
-	var cases: Array = [["seer", 1, 4.0], ["seer", 5, 4.0], ["nightwatch", 2, 4.5], ["sexton", 2, 2.0],
+	var cases: Array = [["seer", 1, 4.0], ["seer", 5, 4.0], ["nightwatch", 2, 4.0], ["sexton", 2, 2.0],
 		["archivist", 1, 0.0], ["martyr", 2, 0.0], ["", 2, 0.0], ["chronicler", 2, 3.0], ["chronicler", 3, 0.0], ["coroner", 4, 3.0]]
 	var ok: bool = true
 	var got: Array = []

@@ -429,6 +429,7 @@ static func deliver_public_sighting(w, speaker, fact: Dictionary) -> void:
 		return
 	var who: String = fact.subject[0]
 	if who == speaker.id or not w.by_id.has(who): return
+	if _heard_today(w, speaker, fact): return
 	# An evil speaker's sighting it never saw is a planted one: a lie, logged as such on each
 	# hearing as a private telling is (playtest 94541: Hollis's window sighting of Lian was
 	# logged as true to every listener, and read as true by a Psychologist).
@@ -445,6 +446,19 @@ static func deliver_public_sighting(w, speaker, fact: Dictionary) -> void:
 		# public evidence too, through the same receipt path and its own ledger.
 		if listener.is_evil():
 			Mind.shadow_run(w, listener, func(sh): _deliver(w, speaker, sh, item, true, fact))
+
+## Whether everyone here already heard this same telling before the town today: some of what's said at a meeting is delivered where it's
+## said, and comes round again with the rest of that turn's cards (Beadle, Dec 27).
+static func _heard_today(w, speaker, fact: Dictionary) -> bool:
+	var eid: String = "heard:" + Mind.WorkshopLedger.Evidence.normalize_card(fact).id
+	var any: bool = false
+	for l in w.living():
+		if l == speaker: continue
+		var meta: Dictionary = (l.shadow if l.is_evil() and l.shadow != null else l).ledger.get(eid, {}).get("meta", {})
+		if not meta.get("workshop_public", false) or int(meta.get("workshop_card", {}).get("learned_at", {}).get("day", -1)) != int(w.day):
+			return false
+		any = true
+	return any
 
 static func _record_direct_statement_for_listener(w, s, l, item: Dictionary, original: Dictionary = {}) -> void:
 	if l == null or l.is_shadow or item.get("relay", false) or str(item.get("from", s.id)) != s.id:
@@ -911,13 +925,13 @@ static func caught_lying(w, target, teller_id: String, kind: String, data: Dicti
 		what = "said I was out on night %d, and I was home" % nd
 	elif kind == "reading":
 		var e: Dictionary = data.get("entry", {})
-		# A movement report (a Night Watch's route, a Wakeman's one person) names who was out, not who is evil: it's a
+		# A movement report (a Night Watch's) names who was out, not who is evil: it's a
 		# sighting, false only if it puts them out on a night they spent at home (Codex on #506).
 		var rdef = C.role_def(str(e.get("role", ""))) if C.has_role_def(str(e.get("role", ""))) else null
-		if rdef != null and str(rdef.get("shape")) in ["NIGHT_ROUTE", "NIGHT_SPOT"]:
+		if rdef != null and str(rdef.get("shape")) == "NIGHT_SPOT":
 			if not target.id in load("res://sim/gifts.gd").seen_out(e):
 				return false
-			return caught_lying(w, target, teller_id, "sighting", {"day": int(e.get("day", -1)), "block": str(e.get("data", {}).get("block", "")), "role": str(e.get("role", "")), "nightwatch_seen": load("res://sim/gifts.gd").seen_out(e).duplicate()}, firsthand)
+			return caught_lying(w, target, teller_id, "sighting", {"day": int(e.get("day", -1)), "block": str(e.get("data", {}).get("block", "")), "watch": true}, firsthand)
 		# Only a reading that asserts evil counts (Codex and Bailiff on #506): an allow-list of
 		# the shapes whose implicated() means "evil among these", plus the bespoke gifts that say
 		# so outright. A Medium relays what it heard; a Registrar's yes says it holds one of the
@@ -959,8 +973,8 @@ static func caught_lying(w, target, teller_id: String, kind: String, data: Dicti
 		# The block it named (a glimpse's, or the block the watch kept) places the teller there, so
 		# the judge weighs where an honest teller would have had to be (Codex on #780).
 		var claim: Dictionary = {"kind": "sighting", "night": int(data.get("day", -1)), "block": str(data.get("block", ""))}
-		if data.has("nightwatch_seen"):
-			claim = {"kind": "nightwatch", "role": str(data.get("role", "nightwatch")), "night": int(data.get("day", -1)), "block": str(data.get("block", "")), "seen": data["nightwatch_seen"]}
+		if data.get("watch", false):
+			claim = {"kind": "nightwatch", "night": int(data.get("day", -1)), "block": str(data.get("block", ""))}
 		guilt = load("res://sim/lie_guilt.gd").guilt(w, target, teller_id, claim)
 	elif kind == "reading":
 		guilt = reading_guilt

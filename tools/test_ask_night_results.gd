@@ -154,14 +154,14 @@ func _ask_night_nightwatch(size: int) -> void:
 		if open:
 			_open(d)
 			d.max_tier = 4
-		d.info_log = [{"role": "nightwatch", "day": 1, "data": {"block": d.home_block, "seen": []}, "true": true, "shared": false, "text": "I watched the Docks: I saw nobody"}]
+		d.info_log = [{"role": "nightwatch", "day": 1, "data": {"block": d.home_block, "who": g.w.living().filter(func(m): return m != d)[0].id, "out": false}, "true": true, "shared": false, "text": "I watched the Docks: I didn't see %s out" % g.w.living().filter(func(m): return m != d)[0].name}]
 		var r: Dictionary = Mind.answer_night(g.w, d)
 		var t: String = _text(r)
 		var label: String = "%d NPCs, Night Watch, gate %s:" % [size, "open" if open else "closed"]
 		check(not WITHHELD in t and not NOTHING in t, label + " answers through its sightings, not the reading lines: " + t)
 		check(r.facts.any(func(f): return f.get("kind", "") == "info") == open and d.told_readings == (1 if open else 0), label + " its reading is told only when the gate is open")
 		if open:
-			# Codex, #178: a quiet watch (nobody seen) must still say its result in words.
+			# Codex, #178: a quiet watch (somebody not seen) must still say its result in words.
 			check(r.lines.size() >= 2, label + " the watch result is spoken, not only carded: " + t)
 			check(not "not ready" in t and not "in reserve" in t, label + " ...and not then refused: " + t)
 

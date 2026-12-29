@@ -120,7 +120,7 @@ A name that isn't on screen outlines nothing, so it never breaks a step.
 | `tutorial.toggle_navigator()` | The debug step list (F9 in a debug build): every step, and a click jumps there. |
 | `tutorial.skip()` | Ends the tutorial; everything is allowed again. |
 | `tutorial.current()` | The step the player is on (`current().id`). |
-| `tutorial.reset_to_checkpoint()` | Restarts the case at the checkpoint, as a wrong hanging does. The narrator then says the checkpoint's `<id>_reset` line from the text file, if there is one. |
+| `tutorial.reset_to_checkpoint()` | Restarts the case at the checkpoint, as a wrong hanging does. The narrator then says the checkpoint's `<id>_reset` line from the text file, if there is one, or its `<id>_unhanged_reset` line if evil won with nobody hanged since the checkpoint. |
 
 ## Notes
 

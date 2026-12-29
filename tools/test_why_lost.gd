@@ -26,7 +26,8 @@ func _init() -> void:
 	_run.call_deferred()
 
 func _town(day: String, winner: String = "evil"):
-	var g = Frozen.thaw(Frozen.load_file("res://tests/fixtures/playtest_84166_%s.town" % day)).g
+	# These checks need a board that points to the Demon, which since Dec 28 this town only has with one report set by hand (see the constant).
+	var g = Frozen.thaw(Frozen.load_file("res://tests/fixtures/playtest_84166_%s.town" % day, Frozen.JORY_84166_BY_HAND)).g
 	if winner != "":
 		g.w._finish(winner, "injected")
 	return g
@@ -38,6 +39,7 @@ func _result(g) -> Dictionary:
 	return job.result
 
 func _run() -> void:
+	print("NOTE: Jory's Night Watch report on the first night is SET BY HAND here (FrozenTown.JORY_84166_BY_HAND). The game wouldn't give it.")
 	_reasons()
 	_knew()
 	_false_cards()
@@ -52,13 +54,14 @@ func _reasons() -> void:
 
 	var early: Dictionary = _result(_town("day2"))
 	check(early.reason == "unclear" and early.who == "" and early.cards.is_empty() and early.line == "Nothing on your board singled anyone out.", "on Day 2 nobody stood out")
+	check(early.caveat == "This is only an estimate.", "with no cards to show, the note says only that it's an estimate (Michael, Dec 27)")
 
 	var g = _town("day3")
 	var before: String = str(g.w.state_digest())
 	var events: int = g.w.dlog.entries.size()
 	var late: Dictionary = _result(g)
 	check(late.reason == "missed" and late.who == "dorian" and late.chance >= Tuning.WhyLost.STOOD_OUT, "by Day 3 the board pointed to the Demon (%.2f)" % late.chance)
-	check(late.line == "Your board pointed to %s, the Demon. These cards told the most:" % g.w.by_id.dorian.name and late.caveat != "", "and says so, as an estimate")
+	check(late.line == "Your board pointed to %s, the Demon. These cards told the most:" % g.w.by_id.dorian.name and late.caveat == "This is only an estimate. Showing the town these cards might not have changed the ending.", "and says so, as an estimate")
 	var shown: Array = Live.view(g).cards.filter(func(c): return late.cards.any(func(x): return x.id == c.id))
 	check(late.cards.size() >= 1 and late.cards.size() <= Tuning.WhyLost.CARDS_SHOWN and shown.size() == late.cards.size() and g.board.all(func(b): return WhyLost.falsehood(g.w, b) == "" or not late.cards.any(func(x): return x.id == Evidence.normalize_card(b).id)),
 		"with up to three cards from the board, none of them a lie")
@@ -229,8 +232,16 @@ func _real_misreads() -> void:
 func _never_heard() -> void:
 	var early = _town("day2")
 	early.w.demon_id = "agnes"
-	var kirans := "%s's archivist reading (night 0)" % early.w.by_id.kiran.name
+	var kirans := "%s's Archivist reading (the night before you arrived)" % early.w.by_id.kiran.name
 	check(CaseMetrics.demon_evidence_unheard(early.w, early.board) == [kirans] and _result(early).missing == [kirans], "a reading Kiran hadn't told by Day 2 is listed")
+	# Dated by what they are: the same reading, had it been taken by day, and one from a later night (Steward, Dec 28, A5).
+	var his: Dictionary = early.w.by_id.kiran.info_log[0]
+	var dated: Array = [int(his.day), his.get("phase", 3)]
+	his.merge({"day": 2, "phase": 2}, true)
+	check(CaseMetrics.demon_evidence_unheard(early.w, early.board) == ["%s's Archivist reading (day 2)" % early.w.by_id.kiran.name], "a reading taken by day is a day's")
+	his.phase = 3
+	check(CaseMetrics.demon_evidence_unheard(early.w, early.board) == ["%s's Archivist reading (night 2)" % early.w.by_id.kiran.name], "and one taken at night a night's")
+	his.merge({"day": dated[0], "phase": dated[1]}, true)
 	var late = _town("day3")
 	late.w.demon_id = "agnes"
 	check(kirans in CaseMetrics.demon_evidence(late.w, late.board).reachable and CaseMetrics.demon_evidence_unheard(late.w, late.board).is_empty(), "told on Day 3, it isn't")
@@ -257,10 +268,10 @@ func _misled() -> void:
 	check(both.reason == "broken" and both.cards.map(func(c): return c.id) == ["y"], "the one false card that moved the most is shown, here a broken gift")
 	check(told.call([x]).line.ends_with("it was a lie:"), "or a lie")
 	check(told.call([]).reason == "luck" and told.call([]).cards.is_empty(), "with none that mattered enough, no one lie is blamed")
-	# The whole way: this board doesn't point to Kiran without its lies, so they are weighed; it points to Dorian with them.
-	var job: Dictionary = WhyLost.start(g)
+	# The whole way, on Day 4's board, which points to Agnes with or without the lies on it.
+	var job: Dictionary = WhyLost.start(_town("day4"))
 	WhyLost.step(job)
-	job.who = "dorian"
+	job.who = "agnes"
 	job.erase("moved")
 	job.todo = []
 	WhyLost.step(job)

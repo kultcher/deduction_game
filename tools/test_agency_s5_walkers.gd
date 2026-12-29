@@ -2,7 +2,7 @@
 ## walkers A and B on the murder block on the kill night, and a trace at the scene matches only A.
 ## Measured for A and B: the report presented without the trace, with it, and with a trace that
 ## fits neither.
-## Inorganic, by design: on a deal with a good, sober Night Watch (and no Poisoner), at the day-2
+## Inorganic, by design: on a deal with a good, sober Night Watch (and Minions that stay home), at the day-2
 ## meeting:
 ##   - the Night Watch's first-night reading is built by hand: they watched the first night's
 ##     victim's home block and saw A (the Demon, the real killer) and B (a good soul) move through
@@ -72,7 +72,8 @@ func check(ok: bool, label: String) -> void:
 
 func _make():
 	var sc = ScriptDef.default_script()
-	sc.forced = ["nightwatch"]
+	# Minions that stay home: a Maniac kills in the Demon's place and leaves two traces, and A must be the killer, with one.
+	sc.forced = ["nightwatch", "scion", "revenant"]
 	sc.minions.erase("poisoner")
 	return sc
 
@@ -96,7 +97,7 @@ func _run() -> void:
 		if _deal(s):
 			used += 1
 		s += 1
-	check(used > 0, "found at least one deal")
+	check(used == DEALS, "found its %d deals (%d, in %d towns)" % [DEALS, used, s - Seeds.SEEDS_FROM])
 	print("Agency S5 (two night walkers, lift %s): %d deals, %d checks, %d failures" % [S.lift_on(), used, checks, fails])
 
 
@@ -130,8 +131,8 @@ func _arm(seed_v: int, arm: String):
 	var nw = w.by_id[cast.nw]
 	var night: int = DAY - 1
 	# The Night Watch's reading (inorganic: see the header).
-	w._add_info(nw, {"data": {"block": cast.vb, "seen": [cast.a, cast.b]}, "true": true,
-		"text": "I watched %s: %s moved through it" % [C.block_name(cast.vb), w._names([cast.a, cast.b])]})
+	w._add_info(nw, {"data": {"block": cast.vb, "who": cast.a, "out": true}, "true": true,
+		"text": "I watched %s: I saw %s out" % [C.block_name(cast.vb), w.by_id[cast.a].name]})
 	var entry: Dictionary = nw.info_log.back()
 	entry["day"] = night
 	entry.erase("phase")

@@ -24,6 +24,7 @@ func _init() -> void:
 	_replay_deals_the_same()
 	_tavern_and_day_3_meeting()
 	_lookout_asks()
+	_day_3_waits_for_the_player()
 	_walkthrough_fixes()
 	_ordinary_untouched()
 	print("Tutorial case: %d checks, %d failures" % [checks, fails])
@@ -72,7 +73,7 @@ func _deal_and_night_0() -> void:
 	_check(ho.get("data", {}).get("pair", []) == ["dorian", "greta"] and ho.get("data", {}).get("role", "") == "magistrate", "Howell's Clerk lie: Desmond or Greta is the Magistrate")
 	_check(str(ho.get("why", "")).begins_with("evil fabrication:"), "with its logged reason")
 	var ni: Dictionary = _reading(w.by_id["nisha"], 0)
-	_check(str(ni.get("data", {}).get("block", "")) == "docks" and ni.get("data", {}).get("seen", ["x"]).is_empty(), "Nisha watches the Docks, where nobody stirs (%s)" % str(ni.get("data", {})))
+	_check(str(ni.get("data", {}).get("block", "")) == "docks" and ni.data.get("who", "") == "bart" and ni.data.get("out", true) == false, "Nisha watches the Docks, and doesn't see Bartholomew out (%s)" % str(ni.get("data", {})))
 
 func _night_1() -> void:
 	var g = _game()
@@ -83,7 +84,7 @@ func _night_1() -> void:
 	_check(w.by_id["greta"].poisoned, "Howell poisons Greta")
 	_check("hollis" in w.player_vigil_seen and w.player_vigil_seen.size() == 1, "the Vigil on the Market sees only Howell leave (%s)" % str(w.player_vigil_seen))
 	var ni: Dictionary = _reading(w.by_id["nisha"], 1)
-	_check(str(ni.get("data", {}).get("block", "")) == "hill" and "hollis" in ni.get("data", {}).get("seen", []), "Nisha watches Chapel Hill and sees Howell (%s)" % str(ni.get("data", {})))
+	_check(str(ni.get("data", {}).get("block", "")) == "hill" and ni.data.get("who", "") == "hollis" and ni.data.get("out", false), "Nisha watches Chapel Hill and sees Howell (%s)" % str(ni.get("data", {})))
 	var co: Dictionary = _reading(w.by_id["constance"], 1)
 	_check(co.get("data", {}).get("pair", []) == ["greta", "nisha"] and not bool(co.get("data", {}).get("yes", true)) and bool(co.get("true", false)), "Constance gets a true No on Greta and Nisha")
 	_check(not w.dlog.entries.any(func(e): return e["type"] == "protect" and e["actor"] == "bart" and int(e["day"]) == 1), "Bartholomew guards no one, and stays home")
@@ -252,6 +253,16 @@ func _replay_deals_the_same() -> void:
 			var b = r.w.npcs[i]
 			same = same and a.id == b.id and a.role == b.role and a.home_block == b.home_block
 	_check(same, "a replay from the log deals the same scripted case")
+	# The replay's script has been through the log's JSON, where a bare 3 comes back as 3.0 (Beadle on #1595).
+	var held: bool = r != null
+	if held:
+		r.w.day = 3
+		r.w.phase = C.EVENING
+		r.w.begin_meeting()
+		# {} is the script holding them; null would leave the town to nominate as usual.
+		var due = load("res://sim/scripted_case.gd").next_nomination(r.w)
+		held = due != null and due.is_empty()
+	_check(held, "and still holds the town's day 3 nominations for the player")
 
 
 func _tavern_and_day_3_meeting() -> void:
@@ -285,6 +296,63 @@ func _tavern_and_day_3_meeting() -> void:
 	_check(w.by_id["constance"].claim_public, "and Constance claims the Seer")
 	_check(w.by_id["dorian"].info_log.any(func(e): return e.get("fake", false) and int(e.get("day", -1)) == 2 and e.get("shared", false)),
 		"and Desmond, a public Magistrate since day 2, tells his night 2 lie")
+
+
+## Plays the case through its commands from day 1, the player waiting through every phase and voting no, bar two things: on day 2
+## they nominate Howell, and from day 3 `noms` ({day: npc id}) names whom they nominate, voting yes. Stops when the case ends or
+## day 5 begins. "asked" holds [day, by, nominee] for each nomination from day 3 on; "stuck" is true if the commands ran out first.
+func _play_from_day_3(noms: Dictionary) -> Dictionary:
+	var g = _game()
+	g.stream_meeting = false
+	var asked: Array = []
+	var stuck: bool = true
+	for _i in range(200):
+		if g.w.game_over or g.w.day > 4:
+			stuck = false
+			break
+		var day: int = g.w.day
+		match str(g.state):
+			"approach":
+				g.command("accept")
+			"talk":
+				g.command("bye")
+			"night":
+				g.command("sleep")
+			"nomination":
+				var p: Dictionary = g.w.meeting["pending"]
+				if day >= 3:
+					asked.append([day, p["by"], p["nominee"]])
+				g.command("hear")
+				g.command("vote yes" if p["by"] == "player" else "vote no")
+			"meeting":
+				var mine: String = "hollis" if day == 2 else str(noms.get(day, ""))
+				if mine != "" and not ("player" in g.w.meeting["nominators"]):
+					g.command("nominate %s raw" % mine)
+				else:
+					g.command("wait")
+					if g.state == "meeting":
+						g.command("done")
+			_:
+				g.command("wait")
+	return {"w": g.w, "asked": asked, "stuck": stuck}
+
+
+## Day 3: the town holds its nominations until the player has made one (Michael, Dec 28). A player who never does still gets to
+## day 4 with nobody hanged, and the case can be won or lost from there.
+func _day_3_waits_for_the_player() -> void:
+	var idle: Dictionary = _play_from_day_3({})
+	var on_3: Array = idle.asked.filter(func(a): return a[0] == 3)
+	_check(not idle.stuck and on_3.is_empty() and idle.w.day >= 4 and not idle.w.npcs.any(func(n): return n.death_cause == "executed" and n.death_day == 3),
+		"day 3: a player who only waits sees no nomination and no hanging, and day 4 comes (%s)" % str(idle.asked))
+	var led: Dictionary = _play_from_day_3({3: "greta"})
+	on_3 = led.asked.filter(func(a): return a[0] == 3)
+	_check(on_3.size() > 1 and on_3[0][1] == "player" and on_3.slice(1).all(func(a): return a[1] != "player"), "once the player has nominated, the town nominates as usual (%s)" % str(on_3))
+	var won: Dictionary = _play_from_day_3({3: "dorian"})
+	_check(won.w.game_over and won.w.winner == "good" and won.w.day == 3 and won.asked[0] == [3, "player", "dorian"], "nominating Desmond on day 3 wins")
+	var late: Dictionary = _play_from_day_3({4: "dorian"})
+	_check(late.w.game_over and late.w.winner == "good" and late.w.day == 4, "so does waiting out day 3 and nominating him on day 4")
+	var lost: Dictionary = _play_from_day_3({4: "agnes"})
+	_check(lost.w.game_over and lost.w.winner == "evil", "and waiting out day 3, then going after Agnes, loses")
 
 
 ## The tutorial's two Lookout asks (sim/vigil_suspect.gd, #662): Agnes about Hollis on day 1, and

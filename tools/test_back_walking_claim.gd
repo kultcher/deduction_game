@@ -54,14 +54,22 @@ func _pick(g) -> Dictionary:
 			continue
 		if Evil.bluff_forbids_window(str(m.claimed_role), nd) or m.beliefs.any(func(b): return str(b.get("who", "")) == d.id and int(b.get("day", -1)) == nd and int(b.get("phase", -1)) == C.NIGHT):
 			continue
-		var near: Array = w.living_good().filter(func(x): return x.home_block == m.home_block)
+		# Nor has the neighbour said where it was: one that has told people it was home can't say what it saw out (the test has it out).
+		var near: Array = w.living_good().filter(func(x): return x.home_block == m.home_block and x.dialogue_memory.get("night_accounts", {}).is_empty())
 		if not near.is_empty():
 			return {"m": m.id, "near": near[0].id, "kill": kill}
 	return {}
 
 
+## Skips, at the deal, a town _pick would turn down on day 2 whatever happens: one with a real Night Watch, or every Minion on the Demon's block.
+func _dealt(g) -> bool:
+	var w = g.w
+	return w.demon() != null and str(w.demon().role) == "demon" and not w.npcs.any(func(n): return n.role == "nightwatch") \
+		and w.npcs.any(func(m): return m.is_evil() and m != w.demon() and m.home_block != w.demon().home_block)
+
+
 func _run() -> void:
-	var found: Dictionary = Seeds.search(2, _pick, 7, Seeds.SEEDS_FROM, 60)
+	var found: Dictionary = Seeds.search(2, _pick, 7, Seeds.SEEDS_FROM, 200, null, _dealt)
 	check(not found.is_empty(), "a deal for it (setup only)")
 	if found.is_empty():
 		return
@@ -84,8 +92,7 @@ func _run() -> void:
 	check(not backs.call(), "nothing to back before the Demon has told the town where it walked")
 	# The Demon claims the Night Watch and shares its report of last night, on the Minion's block.
 	Seeds.inject_claim(d, "nightwatch")
-	plan["fake_watch"][str(nd)] = m.home_block
-	var e := {"day": nd, "role": "nightwatch", "data": {"block": m.home_block, "seen": []}, "text": "I watched %s: I saw nobody" % C.block_name(m.home_block),
+	var e := {"day": nd, "role": "nightwatch", "data": {"block": m.home_block, "who": m.id, "out": false}, "text": "I watched %s: I didn't see %s out" % [C.block_name(m.home_block), m.name],
 		"fake": true, "true": false, "shared": true}
 	d.info_log.append(e)
 	for l in w.living():
@@ -108,6 +115,8 @@ func _run() -> void:
 	near.secret_known = true
 	near.dialogue_memory["face_aside_other:%s:%s:%d" % [m.id, d.id, nd]] = true
 	near.beliefs.append({"kind": "saw", "who": d.id, "loc": "", "block": found.kill, "day": nd, "phase": C.NIGHT, "how": "street", "detail": "street"})
+	# On even terms with the Minion till now: one it already disbelieves has no trust left to lose, and no wish to answer it.
+	near.npc_trust[m.id] = 0.5
 	var before := _mean(w, d)
 	var near_before: float = float(near.npc_trust.get(m.id, 0.5))
 	# Told as any sighting is: the meeting's own route, its bar lowered as a Call on lowers it.

@@ -234,7 +234,7 @@ static func build(m) -> void:
 	# never show in the same phase, so they share the Travel button's place.
 	m.town_hall_button = Button.new()
 	m.town_hall_button.name = "TownHallButton"
-	m.town_hall_button.text = "Check the Town Hall Records (3/3)"
+	m.town_hall_button.text = "Check the Town Hall Records"   # with the uses left once it shows (main.gd)
 	m.town_hall_button.visible = false
 	m.town_hall_button.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
 	m.town_hall_button.grow_horizontal = Control.GROW_DIRECTION_BOTH

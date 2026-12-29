@@ -51,7 +51,13 @@ func _run() -> void:
 		return
 	var plan: Dictionary = f.g._workshop_plans[f.l + ":good"]
 	var view: Dictionary = plan.prepared.view.duplicate(true)
-	var others: Array = view.people.filter(func(p): return p.alive and p.id != f.gs and p.id != f.l)
+	# Nor anyone a rumour the listener has heard names: a real rumour that someone may be Ill-Omened backs their claim to be, whatever the
+	# Gainsayer says (the Storyteller chooses whom a rumour names, Michael, Dec 26).
+	var rumoured: Array = []
+	for c in view.cards:
+		if str(c.get("role", "")) == "rumormonger":
+			rumoured.append_array(c.get("data", {}).get("pair", []))
+	var others: Array = view.people.filter(func(p): return p.alive and p.id != f.gs and p.id != f.l and not p.id in rumoured)
 	var secrets: Array = f.g.w.case_script.secrets
 	check(others.size() >= 2 and secrets.size() >= 2, "two others to name, and two burdens")
 	if others.size() < 2 or secrets.size() < 2:

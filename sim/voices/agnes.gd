@@ -206,10 +206,8 @@ const LINES = {
 	"day_only_here": "Only the folks standing right here with us.",
 	"day_you_were_there": "But you were there with me, dear! Has it slipped your mind?",   # Michael, Dec 22
 	"duty_warden": "Standing watch outside {target}'s door so they could sleep safe.",
-	"duty_nightwatch": "Keeping watch over {block}, as my gift calls for.",
-	"nightwatch_withhold": "Where I watched is one thing; who I saw out, I'll hold onto for now.",
-	"duty_wakeman": "Sitting up with {block}, as my gift asks.",
-	"wakeman_withhold": "I've told you where I sat up. The name I came away with, I'll keep a while.",
+	"duty_nightwatch": "Sitting up with {block}, as my gift asks.",
+	"nightwatch_withhold": "I've told you where I sat up. The name I came away with, I'll keep a while.",
 	"duty_lamplighter": "Out walking the lamp route, keeping the lanes lit.",
 	"duty_medium_hearth": "Sitting by {target}'s hearth to listen for what they left unsaid.",
 	"duty_medium_plain": "Out listening for what the departed left unsaid.",
@@ -423,7 +421,7 @@ const LINES = {
 	# without the night ("I was out on the Docks"). Unsure: they can't tell a lie from a mistake.
 	"rebut_lied_about_me": ["{liar} says {claim} on {night}. I was home that night, and {liar} knows it.", "I'm sorry, but that isn't so. I was home on {night}, whatever {liar} says."],
 	"rebut_lied_about_me_unsure": ["I don't know why {liar} would say {claim}. I was home on {night}, truly.", "Perhaps {liar} saw someone else. It wasn't me; I was at home on {night}."],
-	"rebut_lied_about_me_private": ["{liar} told the town {claim}? On {night} I was home, and {liar} knows that.", "That's a lie, and it hurts to read it. I never left my house on {night}."],
+	"rebut_lied_about_me_private": ["{liar} says {claim}? On {night} I was home, and {liar} knows that.", "That's a lie, and it hurts to read it. I never left my house on {night}."],
 	"rebut_lied_about_me_private_unsure": ["I can't think why {liar} would say that, dear. I was home on {night}.", "Maybe {liar} was mistaken. But I was home on {night}; I'm certain of that."],
 	"confront_bluff_marked": ["It's true, what {reader} found. I carry the Mark. I'm good, I promise you, but the gifts don't see it."],   # Michael, Dec 12
 	"confront_reader_lying": ["{reader} is telling you something false, and I'd like to know why."],

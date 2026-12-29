@@ -1,0 +1,211 @@
+# The voice pass
+
+**Status:** in progress (Claude-Herald). Michael asked for it on Dec 28: "do a quality pass, some punch-up and 'de-slop' if needed." One voice at a
+time: he settles each before the next one starts. Approved lines collect on the branch `claude/voice-pass` and merge together, to keep
+re-baselines down.
+
+| Voice | State |
+|---|---|
+| Desmond | **Approved** (Michael, Dec 28), on the branch |
+| Isobel | **Approved** (Michael, Dec 28), on the branch |
+| Odette | **Approved** (Michael, Dec 29), on the branch |
+| Agnes, Edda, Greta, Lian, Nisha | **Talk through a more distinctive voice with Michael first,** before drafting anything (Michael, Dec 28) |
+| Kiran | With Michael |
+| Bartholomew, Constance, Finnegan, Howell, Jory, Merritt | To come |
+
+**How far to go, from what he kept and changed in Desmond:** a chatty line with character stays, and a new one can join it as another wording. A modern
+manner of speaking is fine; modern thinking isn't (`docs/DIALOGUE_DESIGN.md`, section 2, principle 9).
+
+**Rules:** every slot is kept; no line gains a fact, a sighting or more certainty; good and evil say these lines alike; lines Michael wrote are left alone
+unless they're flagged to him by name.
+
+## Desmond (approved)
+
+| Before | Now |
+|---|---|
+| Um, hey. Did you need to ask me something? | Were you looking for me? Or just passing? Sorry. Either's fine. |
+| Oh, Demonologist. Give me one second... okay, what's up? | Oh, Demonologist. One moment. Right. No, I'm ready. What is it? |
+| Oh, good, it's you! Honestly, I feel a bit steadier when we compare notes. | The original, without its exclamation mark |
+| Are we doing another interrogation, or...? Sorry, go ahead. | Are we doing another interrogation, or...? Sorry, I know you're just doing your job. Go ahead. **And, as a third:** More questions? I'll tell you what I can. Not that I wasn't being forthright before, I just mean... never mind. Go on. |
+| Did you see everyone's faces after {victim}?! Sorry, my hands won't stop shaking today. | {victim}'s dead, and I keep wondering whether I look upset enough. I am upset. What a dreadful thing to wonder. |
+| Honestly, knowing someone actually looked out for me last night is the only reason I'm standing upright today. | You put a ward on my door. I've been trying to think how to thank you without making it strange. Thank you. There. |
+| I know this sounds paranoid, and I can't put my finger on it, but something's off about {subject}. | The original, **and as another wording:** There's something off about {subject}. I can't say what. I've tried to talk myself out of it, and it won't go. |
+| Um, I really don't feel comfortable judging other people, sorry. | I'd rather not say what I think of anyone. I'd only lie awake worrying I'd been unfair. |
+| Sorry, I'm still not comfortable talking about {subject}. | I still don't want to talk about {subject}. I know that looks odd. I still don't. |
+| I told you what I had before, sorry, and right now I'm not comfortable sharing the rest. | I told you what I had before. I'm less sure of you now, sorry, and I'm keeping the rest. |
+| I'd rather not say—which immediately sounds evasive, doesn't it? Sorry, I'm not trying to be difficult, I'm just... still not saying. | I'd rather not say. Which sounds evasive. It is evasive, I suppose. I'm still not saying. |
+| I was at home all last night. Alone, obviously, which means I can't prove it—not that I'm assuming you think I'm lying, just... I was in bed. All night. | The original, **and as another wording:** I was at home all last night. Alone, so I can't prove it. It never crossed my mind to arrange a witness. That's a good sign, isn't it? |
+| Look, you're just grasping at straws now, and it's making me really nervous! | You're only guessing now. Unless this is some kind of test? Look, I'm not going to say you're wrong. But I'm not saying you're right, either. |
+| Why do you keep firing random role guesses at me like that?! | The original, **and as another wording:** You can't just go down the whole list! Well, you can. I'd rather you didn't. |
+| Wait—that was me! I'm the one who told them that! | That was me. I'm the one who told them. I didn't expect to hear it back. |
+| Okay, listen, I figured you'd want to hear this. | I went back and forth over telling you this. You'd want to know, wouldn't you? |
+| Oh, thank you so much for believing me; you have no idea what a relief that is! | You believe me? Oh. I had a whole speech ready in case you didn't. Thank you. |
+| Sorry, stringing awkward coincidences together without real proof just feels unfair. | You could do that to anyone. You could do it to me. I'd rather you had proof. |
+| Okay, getting caught out like that definitely looks bad and makes me nervous, even if lying about bed isn't proof someone's evil. | Being caught out like that looks terrible. But saying you were in bed when you weren't doesn't make you evil. It makes you a liar. That came out worse than I meant. |
+| Looking at the streets definitely makes your version feel likelier, even if it's still circumstantial. | When I think about who was out where, your version does seem likelier. It isn't proof, though. Is it? |
+| Wait, doesn't that point away from your take on {target} and look way worse for {rival}? | Wait. Doesn't that go against what you're saying about {target}? It looks far worse for {rival}, if anything. |
+| Wait, doesn't that evidence actually cut against your take on {target}? | Wait. Doesn't that go against what you're saying about {target}? Unless I've got it backwards. I don't think I have. |
+| Though {subject} getting seen somewhere else {when} makes it way harder for them to be that killer, right? | But {subject} was seen somewhere else {when}. That makes it harder to believe it was them, doesn't it? |
+| Sorry, I'm still way more suspicious that {demon} is the Demon, and {accomplice} is probably evil too. | Sorry, I still think it's likelier that {demon} is the Demon, and {accomplice} is probably evil too. |
+| Sorry, I'm still way more suspicious that {demon} is the Demon. | Sorry, I still think it's likelier that {demon} is the Demon. |
+| You spared {subject}. I hope—really—you know what you've done. | You spared {subject}. I hope you know what you've done. I mean that. I really do hope you know. |
+| I heard {name}'s confession at {place}. They're—they're good. Truly good. | I heard {name}'s confession at {place}. They're good. I'm sure of it, and I'm never sure of anything. |
+| Someone confessed to me at {place} in the night, but I can't—I can't remember who. I've tried. | Someone confessed to me at {place} in the night, and I can't remember who. I've tried. I'm still trying. |
+| If someone saw me at {place} {when}, maybe—maybe the Confessor called me? Nobody remembers it. I don't. | If someone saw me at {place} {when}, maybe the Confessor called me? Nobody remembers it. I know how convenient that sounds. |
+| I can see why you'd think {claim}—really, I do—I'm just afraid of jumping too fast. | I can see why you'd think {claim}. I'm just afraid of being the one who jumped too soon. |
+| Honestly, {preferred} worries me a lot more right now. | It's {preferred} I can't stop worrying about. |
+
+The third guess now picks between its two wordings by how many questions he's had that day, which rises on a right guess and a wrong one alike, so it
+gives nothing away.
+
+## Isobel (approved)
+
+Settled by Michael on Dec 28, with three notes on her character that are now in her entry in `docs/DIALOGUE_DESIGN.md`.
+
+| Before | Now |
+|---|---|
+| %s was there as well, harmlessly enough. | %s was there too. I'm sorry to bring them into it. |
+| Please remember how dear {subject} is to me—it breaks my heart even to weigh this. | {subject} is dear to me, so I'm the wrong one to ask. But you've asked. |
+| Thank you from the bottom of my heart for believing me. | Thank you. I'd nearly stopped hoping anyone would believe me. |
+| That doesn't match my quiet rounds, at least. | That doesn't match anywhere I go, thank heaven. |
+| I hate to point elsewhere, truly, yet {target} often spends quiet hours over at {loc}. | I don't like to point at anyone, but {target} is often at {loc} when they aren't working. |
+| Set beside the rest of your proof, those troubling details around {target} are sorrowfully hard to look past. | On their own, I could have explained those things about {target}. Beside your proof, I can't. |
+| When you set all of those accounts together, I can't look past them anymore; I believe you're right. | I kept hoping one of those pieces would come loose. None of them did. I believe you're right. |
+| My gift led me softly to {hearth} {when}; I wouldn't lie about something so solemn. | My gift led me to {hearth} {when}. I wouldn't lie about that. Not about the dead. |
+| When {subject} finishes work, they often spend quiet hours at {places}. | The original, **and as another wording:** When {subject} finishes work, you'll often find them at {places}. |
+| Those pieces are too slender to risk a neighbor's neck upon. | It isn't enough. It's someone's neck, and it isn't enough. |
+| Please, I can't condemn anyone on the claim that {claim} with so little. | I can't believe that {claim}. Not on so little. |
+| Surely it is gentler—and likelier—that {alternative}. | It seems likelier to me that {alternative}. |
+| I cannot condemn a neighbor on thin whispers and uneasy company alone. | I cannot condemn a neighbor on whispers and uneasy company alone. |
+| May peace keep us today. How can I help your search? | The original, **and as another wording:** You look tired. Is there something I can tell you? |
+| I've been praying for {victim}'s soul since dawn... they were so dear to me, I can scarcely bear it. | The original, **and as another wording:** {victim} was my friend. I keep thinking of things I'll never get to tell them. |
+| I'm not trying to stir up strife, truly! Please don't ask me to recant what I know: | The original, **and as another wording:** I wish I could take it back. I can't. It's what I know: |
+| I was safe at home all last night, truly—I wouldn't set foot out in such dread. | The original, **and as another wording:** I was at home all last night. I wouldn't go out in the dark now for anything. |
+| I don't know if this will help your investigation, but {subject} used to spend quiet hours at {places}. | The original, **and as another wording:** I don't know if it helps now, but {subject} was often at {places}. |
+| I hate to breathe a word against anyone, and I can't put my finger on it, but something's off about {subject}. | The original, **and as another wording:** Something about {subject} isn't right, and I couldn't tell you what. I hope I'm not being unfair to them. |
+| Seeing {executed} led to the rope broke something in me last night. Please let today bring clearer truth. | I keep seeing {executed} on the gallows, the light gone from their eyes. I pray we made the right choice. |
+| I did see %s at %s %s, though I'd hate for a simple sighting to bring them any trouble. | I did see %s at %s %s. I must imagine they had good reason to be there. |
+| Please don't press me so hard, my heart can scarcely take it! | I'm only doing my best to help. Please don't press me so. |
+| I'm sorry, truly—I'd much rather keep my gift to myself, if you can forgive me that. | I know you need an answer from me, but I'd rather keep my gift to myself. Let me have that, for now. |
+| Please stop—you're grasping at straws, and it's frightening me how hard you're pressing. | Please stop guessing. All you're accomplishing is to make me nervous. |
+| Walking the lamp route through town to keep the dark at bay. | Walking the lamp route through town. I go a little faster between the lamps now. |
+| I heard {name}'s confession at {place}. Their heart is pure, I promise you. | I heard {name}'s confession at {place}. Their heart is pure. I promise you, they are good. |
+| I care for {subject} so much, and it breaks my heart, but I have my doubts about them. | {subject} is my friend, yet I have my doubts about them. I hate hearing myself say it. |
+| Thank you so much for saying that—it truly eases my heart to hear it. | It eases my heart to hear that. Thank you. |
+| Turning to the other question, gently: | Oh, and there was something else you'd asked... |
+| {target} had close ties around that cottage as well, if you're asking gently. | Well... {target} knew people around that cottage too. |
+| Please hear me gently, everyone. I am the {role}. | Everyone? I'd like to share something. I'm the {role}. |
+| You've been gentle with me from the start, so I'll be brave and tell you early: I'm the {role}. | I hadn't meant to tell anyone just yet, but I believe I can trust you. I'm the {role}. |
+| My gift doesn't tell me secrets about anyone, truly—it only does its quiet work. | My gift doesn't tell me secrets about anyone—it only does its quiet work. |
+| All right. You asked gently, so I'll tell you why {target} frightens me. | All right. I'll tell you the truth of why {target} worries me. |
+| Please forgive me for speaking on fear alone, yet something about {target} frightens me. | I wish I had a proper reason, but I don't. All I can say is that {target} makes me uneasy. |
+| I'm afraid I had already come to that same heavy thought about {target}. | Yes. I confess I've been worrying about {target} myself. |
+| I'm glad to say I had already come to that same gentler thought about {target}. | Oh, good. I thought so too about {target}. |
+| That troubles me a little more about {target}, forgive me, though my heart isn't ready to call it certain. | What you've said about {target} troubles me, though I can't bring myself to call it certain. |
+| It moves me a little, but I'm still a long way from voting against {target}. | That does worry me a little. I'd need a good deal more before I'd condemn {target} to the gallows. |
+| That only follows if we first assume the extra choices you picked are true. | That holds if what you assume is true. But you're asking me to take those guesses on faith. |
+| Those reports clash so badly that I'm still praying for clarity on which one to doubt. | They can't both be right. I don't know whom to believe and whom to doubt. |
+| Where {subject} was seen fits a {role}'s quiet work, though it cannot prove it outright. | Where {subject} was seen fits a {role}'s work. I wish it settled whether or not that work is theirs. |
+| I told you that in confidence, and you shared it with everyone. It hurt. | I told you that in confidence, and you shared it with everyone. I thought I could trust you. |
+| You voted to hang me. I'm trying, truly, but it's hard to set aside. | You voted to hang me. I try to be forgiving, but how can I set that aside? |
+| You pressed me before the whole town with no cause. People will remember that. | I swear I've done nothing wrong. Now everyone looks at me as if I had because of you. |
+| You keep guessing at my gift. Please stop; I don't like being guessed at. | More guessing games? It worries me that this is how you choose to spend your time with the town in such peril. |
+| What you did earlier hurt deeply, forgive me for saying so... tell me plainly why you've come. | Oh. I thought you'd have the decency to leave me be awhile. Please ask your questions and go. |
+| {source}'s reading only said it was one of many of us. Please believe it isn't me, and look gently among the others. | It wasn't me. Please, there were others in {source}'s reading. |
+
+**"Truly" and "forgive me":** Michael asked for half of the 30 suggested trims (Dec 29). These 15 went in; the pleas and prayers kept theirs.
+
+| Before | Now |
+|---|---|
+| I don't want to argue with you, truly, but I can't in good conscience say otherwise: | I don't want to argue with you, but I can't in good conscience say otherwise: |
+| I can only give you the same answer, truly: | I can only give you the same answer: |
+| I will share it, {asker}, truly, but when I'm ready, not like this. | I will share it, {asker}, but when I'm ready, not like this. |
+| It frightens me to breathe it aloud, truly, but I fear {subject} is what we're hunting. | It frightens me to breathe it aloud, but I fear {subject} is what we're hunting. |
+| I hate to accuse a neighbor, truly, but if {source} said that, then {source} is lying! | I hate to accuse a neighbor, but if {source} said that, then {source} is lying! |
+| I hear your apology, truly, though the hurt isn't so easily undone. | I hear your apology, though the hurt isn't so easily undone. |
+| I daren't say more yet, truly—give me a day or two, and watch {subject} carefully. | I daren't say more yet. Give me a day or two, and watch {subject} carefully. |
+| I'm sorry, truly—my gift hasn't shown me anything yet. | I'm sorry. My gift hasn't shown me anything yet. |
+| I shared what I had before, truly, but I'm too uneasy now to share the rest. | I shared what I had before, but I'm too uneasy now to share the rest. |
+| I'm sorry, I truly couldn't tell you who the {role} is. | I'm sorry, I couldn't tell you who the {role} is. |
+| I hate repeating secrets, truly, yet you ought to know {subject} {secret}—that's why they step out at night. | I hate repeating secrets, but you ought to know {subject} {secret}. That's why they step out at night. |
+| It pains me to say this aloud, truly, yet I fear {target}. {reason}. | It pains me to say this aloud, yet I fear {target}. {reason}. |
+| I wish I had clearer proof to offer you, forgive me, yet I truly don't trust {target}. | I wish I had clearer proof to offer you, but I don't trust {target}. |
+| Finding someone out when they said they were home is troubling, forgive me, yet people hide harmless secrets too; it doesn't prove evil. | Finding someone out when they said they were home is troubling, yet people hide harmless secrets too; it doesn't prove evil. |
+| I'm sorry, truly, but I fear {source} may not be reliable here. | I'm sorry, but I fear {source} may not be reliable here. |
+
+## Odette (approved)
+
+Settled by Michael on Dec 29. He kept both "Color me mildly moved" lines and the "exact same dossier" line as they were.
+
+| Before | Now |
+|---|---|
+| You're grasping at straws, Demonologist, and it is becoming rather tedious. | If you're going to guess blindly, you could at least pick something with more flair. |
+| I dislike agreeing with town paranoia—I can't put my finger on it, but something's off about {subject}. | There's something weird about {subject}. I'd chalk it up to paranoia, but I'd look awfully foolish if it turns out to be them. |
+| {victim} was one of the exceedingly few people here I actually cared for. Do make yourself useful and catch what killed them. | {victim} was one of the few people here I cared for. Nothing clever for me to say. Let's just find who did this. |
+| It appears your protective streak actually works. Color me genuinely grateful; ask what you like. | I hate to play the helpless damsel, but you kept me alive and for that I'm grateful. Ask what you like. |
+| My nocturnal schedule is not open for public subscription. | If it were anything worth telling, I'd gladly regale you. It wasn't, so my whereabouts will remain a very boring mystery. |
+| If you're combing {loc}, do try {target}; they practically live there off the clock. | If you're combing {loc}, do try {target}. They practically live there when they aren't working. |
+| I couldn't tell you who the {role} is; people rarely send me their credentials. | The original, **and as another wording:** I couldn't tell you who the {role} is. People so rarely consult me before being interesting. |
+| Your theory hangs together well enough to shift my view of {target}, even if I haven't auditioned every rival suspect. | The original, **and as another wording:** Much as I'd like to show off and poke holes in your theory, it holds together. I see {target} differently now, though I wouldn't swear it's the only answer. |
+| That conclusion works wonderfully, provided I grant three convenient assumptions you haven't proved. | That conclusion works wonderfully, provided I grant every convenient assumption you haven't proved. |
+| {target}, you've claimed the {role} since {when}, and we've heard nothing of what it showed you. Riveting. | {target}, you've claimed the {role} since {when}, and we've heard nothing of what it showed you. I assume you're saving it for an occasion. |
+| If you want the thrilling truth: | The plain version, since you insist: |
+| I was guarding {target}'s door {when}, glamorous as drafts on a doorstep are. | I was guarding {target}'s door {when}. And their life too, I suppose. |
+| I was out tending the street lamps {when}, glamorous or not, and that hasn't changed. | I was out tending the street lamps {when}. The lamps haven't complained, and my answer hasn't changed. |
+| The death was on {block}, darling. I was nowhere near it. | The death was on {block}. I was nowhere near it. I trust you can understand the relevance of those facts. |
+| A possible story, darling, among several. {target} remains uncleared. | A possible story, among several. {target} remains uncleared. |
+| You're joking, right? | Quaint theory, but wrong. |
+| Since humans can't keep their own secrets: {subject} {secret}. That's why they wander at night. | Since nobody here can keep a secret, myself included: {subject} {secret}. That's why they wander at night. |
+
+## Kiran (with Michael)
+
+**Does he read as AI? In part, and it's one habit.** About 130 of his 507 lines (one in four) reach for cards, bets, odds or coins, whatever the
+subject, including the dead. His entry in the voice bible asks for a deflector who turns questions round and needn't trivialize murders. His best
+lines do that with no card in them ("Buy a man a drink first"). These changes take the table out where it was only habit and drop some modern
+phrases ("audit", "receipts", "parlay", "clocked", "heavy lifting"). Plenty of cards stay: it's still his idiom.
+
+| # | Before | After |
+|---|---|---|
+| K1 | Afternoon's young, or getting old. What's your angle today? | There you are. I was beginning to think I wasn't a suspect. |
+| K2 | If you're fishing for freebies after how we've gone on, keep expectations low. | After how we've gone on, you'll forgive me if I'm a little less charming than usual. |
+| K3 | {victim} was one of the good ones in my book... funny how fast the table empties. Ask what you need to nail the killer. | {victim} could always tell when I was joking. There aren't many who can. Ask me whatever you need. |
+| K4 | Losing {victim} overnight raises the stakes considerably. Tell me you're holding better cards this morning. | Poor {victim}. I had a quip ready for you this morning. It can wait. What do you need? |
+| K5 | {executed}'s off the board after last night's vote. Question is whether the house still holds the Demon. | Well, we've hanged {executed}. Now we find out whether we're clever or only busy. |
+| K6 | Seems your warding beat the house odds last night. I owe you one, Demonologist; ask away. | I'm told I'm alive because of you. I owe you one, Demonologist, and I'm terribly good at forgetting debts, so do ask now. |
+| K7 | Call me cynical—I can't put my finger on it, but something's off about {subject}. | Call me cynical, but I'd count the spoons after {subject} came to dinner. |
+| K8 | I'm not placing a wager yet, but I have my doubts about {subject}. | I'm not sure of {subject}. Lovely manners, I'll grant you. But so have I, and look how far you trust me. |
+| K9 | Tempting as gossip is, I'll keep my commentary to myself this round. | My opinion of the neighbors? We haven't known each other nearly long enough for that. |
+| K10 | {subject} and I aren't on each other's holiday lists, but I wouldn't bet on them as a killer. | {subject} and I don't dine together, but I wouldn't bet on them as a killer. |
+| K11 | {subject} and I aren't on each other's holiday lists, so do price that in. | {subject} and I can't abide each other, so do price that in. |
+| K12 | {other} and I aren't on each other's holiday lists. | {other} and I? We're civil. It takes effort on both sides. |
+| K13 | Come now, you're grasping at straws—it's beneath your talents, and trying my patience. | Is this how you court everyone, or am I special? You'll get the same answer, which is none. |
+| K14 | Why do you keep reading the role sheet at me? It's terribly unsubtle. | Do go on. I'm curious whether you'll run out of gifts before I run out of patience. |
+| K15 | You know, I laughed off {argument} earlier, but the math is starting to amuse me less. | You know, I laughed at {argument} earlier. I've stopped laughing. |
+| K16 | I've shown you my role card; what it's actually turned up stays up my sleeve for now. | You know what I am. What I've learned is another matter, and I'm keeping it up my sleeve for now. |
+| K17 | I've shown you my role card; what it's actually turned up stays up my sleeve for now. | You know what I am. What I've learned is another matter, and I'm keeping it up my sleeve for now. |
+| K18 | Half the parish trades through {places} in a week. Turning up {item} is slender collateral for a murder charge. | Half the parish passes through {places} in a week. If {item} is all it takes to hang a man, you'll need more rope. |
+| K19 | If your audit runs through {loc}, look to {target}; they spend plenty of spare coin and hours there. | If {loc} interests you, so should {target}. They spend a good many of their free hours there. |
+| K20 | {target} keeps shop hours at {loc}, which squares neatly with your trace. | {target} works at {loc}. I mention it only in passing, of course. |
+| K21 | You're bundling loose pocket-lint from half the market to price me for a rope; anyone out after dark could have tracked it in or left it to frame me. | You've swept up half the market's dust and decided it's mine. Anyone out after dark could have tracked it in, or left it there to frame me. |
+| K22 | Counted alongside your harder receipts, the awkward company around {target} gets expensive to ignore. | On its own, I'd have called it poor taste in company. Beside the rest of your proof, {target} is getting hard to defend. |
+| K23 | Thin guilt-by-association is counterfeit coin; bring firmer receipts. | If keeping the wrong company were a crime, I'd have hanged years ago. Bring me something firmer. |
+| K24 | No hard receipts yet, friends, though if I were reading tells? {target} has one. | I've no proof, friends, only a feeling, and I don't get many of those. It's about {target}. |
+| K25 | A quick refresher on the public ledger: {recap}. | Let me remind everyone, since I'm told I've an agreeable voice: {recap}. |
+| K26 | {subject}'s out of the game now, rest them. | {subject}, rest them. I keep starting jokes and not finishing them. |
+| K27 | Might be a dead card, but {subject} used to spend off hours at {places}. | They can't mind my saying so now. {subject} used to spend off hours at {places}. |
+| K28 | Every card on the felt backs your call; I'd put my whole stack on it. | **Alt:** I was rather looking forward to disagreeing with you. I can't. You're right. |
+| K29 | Clever parlay, only it depends on extra side-bets you haven't proved yet. | Clever. It does lean on something you haven't proved, and I think you hoped I wouldn't notice. |
+| K30 | I didn't try pricing every side-card in that spread at once. | You gave me rather a lot at once. I'll confess I didn't follow all of it. |
+| K31 | Worth noting {subject} was clocked elsewhere {when}, which cuts against them making that hit. | {subject} was seen elsewhere {when}, which is awkward for anyone who'd like them to be the killer. |
+| K32 | {subject}'s footwork matches a {role}'s rounds neatly enough, though it's corroboration, not proof. | Where {subject} went would suit a {role} nicely. It would suit a careful liar nicely, too. |
+| K33 | The street coverage leans the odds your way: strong persuasion, not a cold lock. | Who was out, and where, does favor your side of it. I'm leaning your way. I haven't fallen over. |
+| K34 | There's still a live read where {demon} is the Demon and {accomplice} is dirty too; even so, the smart money shifts my view on {target}. | I can still picture {demon} as the Demon, with {accomplice} in it too. Even so, you've changed how I see {target}. |
+| K35 | There's still a live read where {demon} is the Demon; even so, the smart money shifts my view on {target}. | I can still picture {demon} as the Demon. Even so, you've changed how I see {target}. |
+| K36 | Flattered by the defense, though that card's a bit thin to clear the table. | I'm touched. I'd be more touched if it were a better argument. |
+| K37 | Your witnesses are doing a great deal of heavy lifting there. | You're asking a great deal of your witnesses. |
+
+## About everyone
+
+- **Night Watch and Wakeman lines are left out of this pass.** The two roles are becoming one, so those lines are done with Quill's change. Odette's "thrilling as damp cobblestones are" waits for it.
+- **Three lines are nearly the same in all fifteen voices:** "something's off about {subject}", "I have my doubts about {subject}" and "grasping at straws". The last was forced: a test required the phrase from every voice. It no longer does. Each voice gets its own as it comes up.
+- **At least 35 spoken lines have only the shared wording,** the same from everyone, such as the answers to "This case" and passing on what someone said before they died. They need new lines for all fifteen, as a batch at the end.

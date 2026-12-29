@@ -46,7 +46,8 @@ func _find() -> Dictionary:
 	return FixtureSeeds.search(3, func(g):
 		var w = g.w
 		for n in w.living().filter(func(x): return x.is_evil()):
-			if Evil.fitting_dead_gifts(w, n).is_empty():
+			# The Seer among them: the checks on the Demon frame need a gift that can clear someone, so not one evil is bluffing here.
+			if not "seer" in Evil.fitting_dead_gifts(w, n):
 				continue
 			for dd in w.npcs:
 				if dd.alive or dd.is_evil() or dd.claim_public or int(dd.death_day) < 1 or Evil.told_evil_of_gift(n, dd.id):
@@ -215,6 +216,8 @@ func _run() -> void:
 	# scope the dead would have to hold the gift evil names for that to happen; the check is of the swap
 	# rule itself (the contest, test_relay_contest, answers it in play).
 	Social._deliver(w, dd, knows, {"kind": "reading", "entry": real, "about": "", "from": dd.id, "key": "reading:%d:%s" % [night, str(real["role"])]})
+	# On even terms with the teller till now: one it already disbelieves has no trust left to lose.
+	knows.npc_trust[n.id] = 0.5
 	var trust_before: float = float(knows.npc_trust.get(n.id, 0.5))
 
 	var lines: Array = []
@@ -252,7 +255,7 @@ func _drawn_at(w, n, key: String, p: float) -> Dictionary:
 
 
 ## A day-3 game with a dead good soul that never claimed before the town, dead on day 2 or later, a living Minion who isn't
-## the Scion, the Demon, and a gift read each night that nobody has claimed.
+## the Scion, the Demon, and a gift read each night that nobody has claimed and none of evil means to.
 func _known() -> void:
 	var found: Dictionary = FixtureSeeds.search(3, func(g):
 		var w = g.w
@@ -260,7 +263,9 @@ func _known() -> void:
 		var dead: Array = w.npcs.filter(func(m): return not m.alive and not m.is_evil() and not m.claim_public and int(m.death_day) >= 2)
 		if mins.is_empty() or not w.demon().alive or dead.is_empty():
 			return {}
-		var gifts: Array = ["seer", "nightwatch", "lamplighter"].filter(func(r): return r in w.case_script.town and not w.public_claims.any(func(pc): return str(pc.role) == r))
+		var ours: Array = w.evil_team().map(func(m): return m.claimed_role) + w.evil_plan.get("bluffs", {}).values()
+		# A gift whose reading names people: a Lamplighter's count accuses nobody, so there may be nothing in it to invent.
+		var gifts: Array = ["seer", "nightwatch"].filter(func(r): return r in w.case_script.town and not r in ours and not w.public_claims.any(func(pc): return str(pc.role) == r))
 		return {"n": mins[0], "dd": dead[0], "gift": gifts[0]} if not gifts.is_empty() else {}, 7, FixtureSeeds.SEEDS_FROM, 40)
 	check(not found.is_empty(), "a day-3 game with a dead good soul who never claimed, a Minion and the Demon")
 	if found.is_empty():

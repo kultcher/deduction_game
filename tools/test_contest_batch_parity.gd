@@ -129,7 +129,7 @@ func _setup_contest(view: Dictionary, cards: Array) -> Dictionary:
 		elif c.kind == "alibi" and ri < 0 and str(c.get("subject", "")) != str(c.get("source", "")):
 			named = [c.get("subject", "")]
 		elif c.kind == "report" and str(c.get("role", "")) == "nightwatch" and c.get("data") is Dictionary and not c.get("duty_only", false):
-			named = c.data.get("seen", [])
+			named = preload("res://workshop/watch_reports.gd").seen(c)
 			for x in range(ids.size()):
 				if not ids[x] in named and not x in tellers:
 					if not silent.has(x):
@@ -244,7 +244,7 @@ func _init() -> void:
 	# 1c. "They never left home", said of someone who had told of a walk (_answered_walks), beside a home alibi of another.
 	var walked: Array = [
 		_card("cw", "claim", "a", "a", -1, "", {"role": "nightwatch"}),
-		_card("rw", "report", "a", "a", 1, "docks", {"role": "nightwatch", "data": {"block": "docks", "seen": ["b"]}}),
+		_card("rw", "report", "a", "a", 1, "docks", {"role": "nightwatch", "data": {"block": "docks", "who": "b", "out": true}}),
 		_card("vw", "alibi", "c", "a", 1, "hill"),
 		_card("hb", "alibi", "b", "b", 1, "docks"),
 	]
@@ -256,7 +256,7 @@ func _init() -> void:
 		"nightwatch own_face contested teller",
 		_view_innocent_a(),
 		[
-			_card("nw1", "report", "d", "d", 1, "docks", {"role": "nightwatch", "data": {"block": "docks", "seen": ["c", "d"]}}),
+			_card("nw1", "report", "d", "d", 1, "docks", {"role": "nightwatch", "data": {"block": "docks", "who": "c", "out": true}}),
 			_card("sc", "sighting", "b", "c", 1, "docks"),
 			_card("hc", "alibi", "c", "c", 1, "market"),
 			_card("sd", "sighting", "g", "d", 1, "docks"),
@@ -373,7 +373,7 @@ func _init() -> void:
 			_card("sd", "sighting", "g", "d", 1, "docks"),
 			_card("sc", "sighting", "b", "c", 1, "docks"),
 			_card("scd", "sighting", "b", "d", 1, "docks", {"subjects": ["c", "d"]}),
-			_card("nw", "report", "f", "f", 1, "docks", {"role": "nightwatch", "data": {"block": "docks", "seen": ["c", "d"]}}),
+			_card("nw", "report", "f", "f", 1, "docks", {"role": "nightwatch", "data": {"block": "docks", "who": "c", "out": true}}),
 		]
 	)
 
@@ -518,7 +518,7 @@ func _init() -> void:
 			"a list passed on, " + way[0],
 			_view(way[2]),
 			[
-				_card("nw", "report", "e", "e", 1, "docks", {"role": "nightwatch", "data": {"block": "docks", "seen": ["c"]}, "passed_by": way[1]}),
+				_card("nw", "report", "e", "e", 1, "docks", {"role": "nightwatch", "data": {"block": "docks", "who": "c", "out": true}, "passed_by": way[1]}),
 				_card("hc", "alibi", "c", "c", 1, "market"),
 				_card("sd", "sighting", "b", "d", 1, "docks"),
 				_card("hd", "alibi", "d", "d", 1, "square"),
@@ -570,7 +570,7 @@ func _init() -> void:
 		[
 			_card("of1", "own_face", "d", "d", 1, "docks", {"hearing_weight": 0.7}),
 			_card("sd1", "sighting", "g", "d", 1, "docks"),
-			_card("nw2", "report", "d", "d", 2, "docks", {"role": "nightwatch", "data": {"block": "docks", "seen": ["c", "d"]}}),
+			_card("nw2", "report", "d", "d", 2, "docks", {"role": "nightwatch", "data": {"block": "docks", "who": "c", "out": true}}),
 			_card("sc2", "sighting", "b", "c", 2, "docks"),
 		]
 	)
@@ -635,8 +635,124 @@ func _init() -> void:
 	var d_sc_soft: float = _max_diff(sc_batch[0].post_profiles, sc_ref_slow[0].post_profiles)
 	check(sc_batch.size() == 1 and d_sc_soft <= TOL, "scion faces_end after_end=0.4 post matches share*0.4 (max diff %.12f)" % d_sc_soft)
 
+	_check_maniac_variants_parity()
+
 	print("CONTEST_BATCH_PARITY checks=%d fails=%d" % [checks, fails])
 	quit(1 if fails > 0 else 0)
+
+
+## Parity between LiveActivity._home_variants_batch (ComputeManiacVariantsBatch) and a fresh
+## per-variant reference using LiveAllProfiles + _sighting_contests(..., skip_balance=true) +
+## _guard_alt, including a curse window, converted sighter, Warden guard, and warm/cold cache order.
+func _check_maniac_variants_parity() -> void:
+	const Maniac = preload("res://workshop/maniac.gd")
+	var v: Dictionary = _view({
+		"script_minions": ["maniac", "poisoner"],
+		"chronology": {"curse": {"from_day": 1, "until_day": 3, "possible": true}},
+		"timeline": {
+			"events": [{"kind": "demon_death", "at": {"day": 2}, "subjects": ["g"]}],
+			"deaths": {"g": 2},
+			"death_ticks": {"g": 6},
+			"executions": {"2": ["f"]},
+		},
+	})
+	var cards: Array = [
+		_card("s1_d", "sighting", "b", "d", 1, "docks"),
+		_card("s1_c", "sighting", "e", "c", 1, "market", {"observed_at": {"day": 2, "phase": "morning"}}),
+		_card("s2_d", "sighting", "e", "d", 2, "market", {"observed_at": {"day": 2, "phase": "evening"}}),
+		_card("s2_a", "sighting", "b", "a", 2, "square"),
+		_card("a1_d", "alibi", "d", "d", 1, "square"),
+		_card("nw1", "report", "c", "c", 1, "docks", {"role": "nightwatch", "data": {"block": "docks", "seen": ["d"]}}),
+		_card("bell1", "report", "a", "a", 1, "", {"role": "sexton", "data": {"night": 1}}),
+		_card("bell2", "report", "a", "a", 2, "", {"role": "sexton", "data": {"night": 2}}),
+	]
+	var ids: Array = v.people.map(func(p): return str(p.id))
+	var checked: Array = Activity._with_forced(v, cards)
+	var env: Dictionary = Activity._pack_view_env(v, ids)
+	var stride: int = 4 if env.has_curse else 3
+	var curse: Dictionary = v.get("chronology", {}).get("curse", {})
+	var packed: Dictionary = Activity._pack_activity_cards(ids, env.homes, checked, {}, {}, curse, env.get("summon", []), env.get("face", {}), false)
+	var bridge = SolverBackend._bridge()
+	var raw_prof: PackedFloat64Array = bridge.LiveAllProfiles(
+		env.has_curse, env.homes, env.deaths, env.demon_events, env.has_curse, env.curse_from, env.curse_until,
+		packed.ints, packed.doubles
+	)
+	var profiles: Array = []
+	for i in range(ids.size()):
+		var p: Dictionary = {"good": raw_prof[i * stride], "minion": raw_prof[i * stride + 1], "demon": raw_prof[i * stride + 2]}
+		if env.has_curse:
+			p["converted"] = raw_prof[i * stride + 3]
+		profiles.append(p)
+	var guard_items: Array = [{"source": 0, "target": 1, "night": 1, "r": 0.5}]
+	var nights_list: Array = [1 << 1, 1 << 2, (1 << 1) | (1 << 2)]
+
+	# Cold batched run (with shared_fm populated by base _sighting_contests).
+	Caches.clear_all()
+	var fm: Dictionary = {}
+	var base_contests: Array = Activity._sighting_contests(v, ids, env, cards, checked, profiles, guard_items, packed, fm, false)
+	check(not base_contests.is_empty(), "maniac_variants_batch parity: has contests")
+	var got_cold: Array = Activity._home_variants_batch(v, ids, env, cards, checked, packed, fm, guard_items, profiles, base_contests, stride, nights_list)
+
+	# Warm subset/reordered run hits cache identically.
+	var got_warm: Array = Activity._home_variants_batch(v, ids, env, cards, checked, packed, fm, guard_items, profiles, base_contests, stride, [nights_list[2], nights_list[0]])
+	check(_max_diff(got_warm[0], got_cold[2]) == 0.0 and _max_diff(got_warm[1], got_cold[0]) == 0.0,
+		"maniac_variants_batch warm cache hit is exact across order")
+
+	# Fallback run when shared_fm has no _contest_plan (simulates _contests_result_cache hit).
+	var got_noplan: Array = Activity._home_variants_batch(v, ids, env, cards, checked, packed, {}, guard_items, profiles, base_contests, stride, nights_list)
+	check(_max_diff(got_noplan, got_cold) == 0.0, "maniac_variants_batch fallback plan matches cached plan")
+
+	# Compare every variant against fresh per-variant reference.
+	var mx: float = 0.0
+	for mi in range(nights_list.size()):
+		var nights: int = int(nights_list[mi])
+		var out_env: Dictionary = env.duplicate(false)
+		out_env["demon_events"] = Maniac.home_events(env.demon_events, nights)
+		var raw_v: PackedFloat64Array = bridge.LiveAllProfiles(
+			env.has_curse, env.homes, env.deaths, out_env.demon_events, env.has_curse, env.curse_from, env.curse_until,
+			packed.ints, packed.doubles
+		)
+		var ref_profs: Array = []
+		for i in range(ids.size()):
+			var rp: Dictionary = profiles[i].duplicate(false)
+			rp["demon"] = raw_v[i * stride + 2]
+			ref_profs.append(rp)
+		mx = maxf(mx, _max_diff(got_cold[mi].profiles, ref_profs))
+		var ref_c: Array = Activity._sighting_contests(v, ids, out_env, cards, checked, ref_profs, guard_items, packed, {}, true)
+		mx = maxf(mx, _max_diff(got_cold[mi].contests, ref_c))
+		var ref_g: Array = Activity._guard_alt(guard_items, out_env, packed, env.has_curse, stride)
+		mx = maxf(mx, _max_diff(got_cold[mi].guards.alt, ref_g))
+	check(mx <= TOL, "maniac_variants_batch matches per-variant reference with curse+guards+contests (max diff %.12f)" % mx)
+
+	# Without guards, with contests (verify guard_alt omitted and diffs stay <= TOL).
+	Caches.clear_all()
+	var fm_ng: Dictionary = {}
+	var base_ng: Array = Activity._sighting_contests(v, ids, env, cards, checked, profiles, [], packed, fm_ng, false)
+	var got_ng: Array = Activity._home_variants_batch(v, ids, env, cards, checked, packed, fm_ng, [], profiles, base_ng, stride, nights_list)
+	var mx_ng: float = 0.0
+	for mi in range(nights_list.size()):
+		var out_env: Dictionary = env.duplicate(false)
+		out_env["demon_events"] = Maniac.home_events(env.demon_events, int(nights_list[mi]))
+		var raw_v: PackedFloat64Array = bridge.LiveAllProfiles(
+			env.has_curse, env.homes, env.deaths, out_env.demon_events, env.has_curse, env.curse_from, env.curse_until,
+			packed.ints, packed.doubles
+		)
+		var ref_profs: Array = []
+		for i in range(ids.size()):
+			var rp: Dictionary = profiles[i].duplicate(false)
+			rp["demon"] = raw_v[i * stride + 2]
+			ref_profs.append(rp)
+		var ref_c: Array = Activity._sighting_contests(v, ids, out_env, cards, checked, ref_profs, [], packed, {}, true)
+		mx_ng = maxf(mx_ng, _max_diff(got_ng[mi].contests, ref_c))
+	check(mx_ng <= TOL, "maniac_variants_batch matches reference without guards (max diff %.12f)" % mx_ng)
+
+	# Real-deal guard check: same shared_fm used with [] guards then [guard] never reuses stale guard pack.
+	Caches.clear_all()
+	var fm_g: Dictionary = {}
+	var base_g0: Array = Activity._sighting_contests(v, ids, env, cards, checked, profiles, [], packed, fm_g, false)
+	var got_g1: Array = Activity._home_variants_batch(v, ids, env, cards, checked, packed, fm_g, guard_items, profiles, base_g0, stride, [1 << 1])
+	check(got_g1[0].has("guards") and got_g1[0].guards.alt.size() == 1 and got_g1[0].contests[0].subsets[0].has("guard_alt"),
+		"maniac_variants_batch rebuilds guard pack from its own guard_items")
 
 
 ## A real town with a Changeling dealt, at its second day's meeting: every good listener's own view and cards, and on

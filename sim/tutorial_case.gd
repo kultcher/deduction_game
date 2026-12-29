@@ -7,8 +7,8 @@
 ##   - the Docks: Desmond, Bartholomew. Desmond's night 1 kill never leaves the Docks.
 ##   - the Square: Nisha. Desmond's night 2 walk to her starts on the Docks, off the Vigil block.
 ##   - Chapel Hill: Constance, Greta. Night 2's Vigil there sees nobody leave.
-## Night 0: Howell walks to Chapel Hill to poison Constance; Nisha watches the Docks, where
-##   nobody stirs.
+## Night 0: Howell walks to Chapel Hill to poison Constance; Nisha watches the Docks, where nobody is
+##   out, and doesn't see Bartholomew, who lives there (naming Desmond would clear the Demon).
 ## Night 1: Howell walks to Chapel Hill to poison Greta, and Nisha, watching there, sees him.
 ##   Bartholomew guards no one (he stays home), and Desmond kills him.
 ## Night 2: Desmond kills Nisha.
@@ -58,6 +58,9 @@ static func scripted() -> Dictionary:
 			"constance:0": {"data": {"pair": ["dorian", "agnes"], "yes": false}, "true": false},
 			"constance:1": {"data": {"pair": ["greta", "nisha"], "yes": false}, "true": true},
 			"constance:2": {"data": {"pair": ["agnes", "dorian"], "yes": true}, "true": true},
+			# Nisha, the Night Watch (Michael, Dec 28: one person each night).
+			"nisha:0": {"data": {"block": "docks", "who": "bart", "out": false}, "true": true},
+			"nisha:1": {"data": {"block": "hill", "who": "hollis", "out": true}, "true": true},
 		},
 		"fakes": {
 			# Howell's Clerk lie covers Desmond.
@@ -94,6 +97,11 @@ static func scripted() -> Dictionary:
 			"1": [{"by": "agnes", "nominee": "nisha"}, {"by": "nisha", "nominee": "hollis"}],
 			"2": [{"by": "hollis", "nominee": "nisha", "after_player": true}],
 		},
+		# Day 3: the town holds its nominations until the player has made one, or a player who only
+		# waited saw Greta nominate Desmond and the case won without them (Michael, Dec 28).
+		# Day 3 only, on purpose: from day 4 the town nominates as usual, "even if it leads to a
+		# 'free win'" (Michael, Dec 28). Don't add later days.
+		"player_first": ["3"],
 		# Day 1 ends in a tie whatever the player votes; day 2 hangs Howell even if the player votes
 		# no, with Desmond voting yes first (evil turning on its own). Any other nomination fails.
 		"votes": {

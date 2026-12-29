@@ -22,10 +22,13 @@ const SEEDS_COUNT: int = 60
 
 ## A passive game at its day-`day` meeting, or null if it ended first. `case_script`, when given,
 ## is the script it's dealt from (a forced role, an experimental one).
-static func play_to_meeting(seed_v: int, day: int, npcs: int = 7, case_script = null):
+## `dealt`, when given, looks at the town as dealt (`dealt.call(g)`): one it turns down isn't played, which is where a search's time goes.
+static func play_to_meeting(seed_v: int, day: int, npcs: int = 7, case_script = null, dealt: Callable = Callable()):
 	var g = Game.new()
 	g.detailed_logging = false
 	g.new_case(seed_v, npcs, case_script)
+	if dealt.is_valid() and not dealt.call(g):
+		return null
 	var guard := 0
 	while g.state != "over" and guard < 600 and not (g.state == "meeting" and g.w.day >= day):
 		guard += 1
@@ -43,10 +46,11 @@ static func play_to_meeting(seed_v: int, day: int, npcs: int = 7, case_script = 
 ## The first seed whose game, at the day-`day` meeting, `pick.call(g)` finds the scenario
 ## in: {"seed", "g", ...what pick returned}, or {}. `case_script`, when given, is a Callable
 ## that makes the script each seed is dealt from (a fresh one per game).
-static func search(day: int, pick: Callable, npcs: int = 7, from: int = SEEDS_FROM, count: int = SEEDS_COUNT, case_script = null) -> Dictionary:
+## `dealt`: as in play_to_meeting. Like `pick`, it finds the setup, never the outcome under test.
+static func search(day: int, pick: Callable, npcs: int = 7, from: int = SEEDS_FROM, count: int = SEEDS_COUNT, case_script = null, dealt: Callable = Callable()) -> Dictionary:
 	var found: Dictionary = {}
 	for seed_v in range(from, from + count):
-		var g = play_to_meeting(seed_v, day, npcs, case_script.call() if case_script is Callable else case_script)
+		var g = play_to_meeting(seed_v, day, npcs, case_script.call() if case_script is Callable else case_script, dealt)
 		if g == null:
 			continue
 		found = pick.call(g)
@@ -230,7 +234,8 @@ static func sleepwalker_sighting(day: int, count: int = 3 * SEEDS_COUNT) -> Dict
 
 ## A Medium's relayed sighting held by a living good listener, from a relayer that
 ## `relayer_ok` accepts: {"listener", "teller"}. `about_listener`: the relayed sighting names
-## the listener, out on a night they were home (an invented relay of them).
+## the listener, out on a night they were home (an invented relay of them), with nothing else held that shares its weight: no Burden claimed, and no
+## other card that has them out that night (Lantern, Dec 28).
 static func relay(day: int, relayer_ok: Callable, about_listener: bool = false, from: int = SEEDS_FROM) -> Dictionary:
 	return search(day, func(g):
 		var w = g.w
@@ -248,8 +253,19 @@ static func relay(day: int, relayer_ok: Callable, about_listener: bool = false, 
 				# (Evil._fake_medium_item). Only a relay placing them away from home is the case.
 				if about_listener and str(item.get("block", "")) == l.home_block:
 					continue
+				if about_listener and not held_cards(l, func(x): return str(x.get("kind", "")) == "secret" or _has_out(x, l.id, int(item.get("night", -1)))).is_empty():
+					continue
 				return {"listener": l.id, "teller": teller.id}
 		return {}, 7, from)
+
+
+## Whether a held card has `id` out on `night`: a sighting of them, or a watch's report naming them.
+static func _has_out(c: Dictionary, id: String, night: int) -> bool:
+	if int(c.get("observed_at", {}).get("day", -1)) != night:
+		return false
+	if str(c.get("kind", "")) == "sighting":
+		return str(c.get("observed_at", {}).get("phase", "")) == "night" and id in c.get("subjects", [])
+	return id in load("res://sim/gifts.gd").seen_out({"role": str(c.get("content", {}).get("role", "")), "data": c.get("content", {}).get("data", {})})
 
 
 ## Counterfactual only. This copy retains the original ID and must never enter a listener ledger.

@@ -18,9 +18,10 @@ static func _press(): return load("res://sim/mind_press.gd")
 static func _really_out(w, n, night: int) -> bool:
 	return str(n.history.get(w.time_key(night, C.NIGHT), "")).begins_with("night:")
 
-## `n` is shown a card that has it out on a night: a sighting, a Night Watch or Wakeman's report, or a case built on one. Pressed with it,
+## `n` is shown a card that has it out on a night: a sighting, a Night Watch's report, or a case built on one. Pressed with it,
 ## or hearing it put to the town as part of a case (Bailiff on #1540).
 static func note_shown(w, n, card: Dictionary) -> void:
+	_note_sighting(n, card)
 	if not n.is_evil():
 		return
 	var night: int = -1
@@ -33,6 +34,13 @@ static func note_shown(w, n, card: Dictionary) -> void:
 		night = int(card.contradiction.get("night", -1))
 	if night >= 0 and night < w.day and _really_out(w, n, night):
 		n.dialogue_memory.get_or_add("shown_out", {})[str(night)] = true
+
+## Anyone, good or evil, shown a named witness's sighting of them at night knows of it from then on, by itself or in a case built on it: up for hanging,
+## they may answer it though the witness has told nobody else (MindDefence._sighting_known_to_defender; Michael, Dec 27).
+static func _note_sighting(n, card: Dictionary) -> void:
+	for x in [card] + card.get("support_cards", []):
+		if str(x.get("kind", "")) == "sighting" and int(x.get("phase", -1)) == C.NIGHT and n.id in x.get("subject", []) and not x.get("anonymous", false):
+			n.dialogue_memory.get_or_add("sightings_shown", {})["sighting:%s:%s:%d:%s" % [str(x.get("source", "")), n.id, int(x.get("day", -1)), str(x.get("block", ""))]] = true
 
 ## The nights `n` was out and knows it has been caught at: shown to it, owned by it, or told the town.
 static func nights(w, n) -> Array:

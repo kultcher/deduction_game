@@ -39,8 +39,8 @@ var learns_at_night: bool = false
 var minion: bool = false
 
 # Reading shape & solver metadata
-# Shapes: "GROUP_COUNT", "ROLE_AT_SITE", "PING", "ROLE_IN_GROUP", "SECRET_PAIR", "SOCIAL_PAIR", "NIGHT_ROUTE",
-# "NIGHT_SPOT" (Wakeman: one person seen out on a block, or not: data["block"], ["who"], ["out"]), "NIGHT_EVENT", "NONE"
+# Shapes: "GROUP_COUNT", "ROLE_AT_SITE", "PING", "ROLE_IN_GROUP", "SECRET_PAIR", "SOCIAL_PAIR",
+# "NIGHT_SPOT" (Night Watch: one person seen out on a block, or not: data["block"], ["who"], ["out"]), "NIGHT_EVENT", "NONE"
 var shape: String = "NONE"
 var produces_readings: bool = false
 var marked_registers: bool = false
@@ -179,8 +179,6 @@ func implicated(d: Dictionary) -> Array:
 				return []
 			var r_align: String = content().ROLES.get(d.get("role", ""), {}).get("align", "good")
 			return _role_group_list(d) if r_align == "evil" else []
-		"NIGHT_ROUTE":
-			return d.get("seen", [])
 	return []
 
 
@@ -564,6 +562,11 @@ func may_share_reading(_w, _n, _entry: Dictionary) -> bool:
 ## Whether someone who was told this reading of theirs in private may pass it on yet (Coroner: not whom it chose, while they live).
 func may_pass_on(_w, _entry: Dictionary) -> bool:
 	return true
+
+
+## What `n` has said by this gift that isn't kept among its readings (Coroner: whom it chose, told before they died).
+func told_apart(_n) -> Array:
+	return []
 
 
 ## Lines added once `n` has told the town this reading (Coroner: a reader who isn't on its list).
