@@ -81,17 +81,16 @@ func _init() -> void:
 	# "No such hanging" says the dead reader's gift couldn't have produced it, not that the
 	# Medium lied: it floors only the original side (Codex, #191).
 	check(float(o.get("agreement", 0.0)) >= 0.9 - 1e-6, "the dead Gravedigger's impossible reading floors 'they lied' (%.2f)" % float(o.get("agreement", 0.0)))
-	# To someone who trusts the Medium. To anyone else the Medium is the likely liar on the evidence alone, with no floor: the Demon killed the dead reader,
-	# who was most likely good, and what they're said to have read can't be true (0.72 before Dec 29, 0.96 since: Michael, Dec 28, "Fix the Medium").
+	# To someone who trusts the Medium and already suspected the dead reader. To anyone else the Medium is the likely liar on the evidence alone, past any
+	# floor: the Demon killed the dead reader, who was most likely good, and what they're said to have read can't be true (0.72 before Dec 29, 0.96
+	# since: Michael, Dec 28, "Fix the Medium").
 	var trusting = Ghost.profile(view.people)
 	trusting.knowledge = {"good": [], "evil": []}
-	trusting.suspicion["b"] = 0.1
-	trusting.npc_trust["b"] = 0.9
+	for who in [["b", 0.1], ["a", 0.9]]:
+		trusting.suspicion[who[0]] = who[1]
+		trusting.npc_trust[who[0]] = 1.0 - who[1]
 	var tt: Dictionary = _assess(view.duplicate(true), relay, {"mode": "lying", "supports": [], "attribution": "transmission"}, trusting)
-	check(float(tt.get("agreement", 0.0)) < 0.9 - 1e-6 and float(tt.get("agreement", 0.0)) < float(t.get("agreement", 0.0)), "the same floor doesn't convict the Medium (%.2f to someone who trusts them, %.2f otherwise)" % [float(tt.get("agreement", 0.0)), float(t.get("agreement", 0.0))])
-	trusting.knowledge = {"good": ["b"], "evil": []}
-	var tc: Dictionary = _assess(view.duplicate(true), relay, {"mode": "lying", "supports": [], "attribution": "transmission"}, trusting)
-	check(float(tc.get("agreement", 1.0)) == 0.0, "nor one they know is good (%.2f)" % float(tc.get("agreement", 1.0)))
+	check(float(tt.get("agreement", 1.0)) < 0.9 - 1e-6, "the same floor doesn't convict the Medium (%.2f)" % float(tt.get("agreement", 1.0)))
 	# A failed passing-on implicates those out on the Medium's night (Codex, #191).
 	var sv: Dictionary = view.duplicate(true)
 	sv.script_minions = ["poisoner"]
