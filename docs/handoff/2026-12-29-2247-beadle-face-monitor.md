@@ -14,7 +14,7 @@ that lie less, and less still once somebody has claimed the Monitor."
 `DeniedExcuse.beside_monitor` (`sim/denied_excuse.gd`), beside the check evil already makes of what the town has been told. It covers both forms of the excuse: its own face, and a Changeling wearing it.
 - **A Monitor on the script, not claimed:** evil may think better of the excuse, on its Insight, times how likely it is that someone good was dealt the Monitor (the number of good people, over the gifts on the script that aren't evil's own bluffs).
 - **Somebody has claimed the Monitor:** on its Insight, times how far the town believes them, and never less than before the claim. A teammate's claim doesn't count.
-- **No worry:** when the Monitor is one of evil's own bluffs; for the night before you arrived, which a Monitor learns nothing of; or for a night after the only claimed Monitor had died.
+- **No worry:** when the Monitor is one of evil's own bluffs; for the night before you arrived, which a Monitor learns nothing of; or for a night the only claimed Monitor didn't live to tell of: from the night of its hanging or murder on (Codex on #1681).
 - It's one draw, kept all game, so evil doesn't change its mind for being asked twice. A claim can only make it warier. Someone who has already told the story keeps to it, as before.
 
 ## New constants
@@ -28,7 +28,7 @@ None.
 
 ## Tests
 
-- `test_denied_excuse`: 7 new checks (25 in all).
+- `test_denied_excuse`: 8 new checks (26 in all).
 - The 6 other suites that touch the excuse pass: `test_blame_changeling`, `test_own_face`, `test_lied_rebuttal`, `test_gainsayer_contradicts`, `test_contest_batch_parity`, `test_vindictus`.
 
 ## Measured

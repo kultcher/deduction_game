@@ -63,9 +63,9 @@ static func _monitor_risk(w, n, nd: int) -> Dictionary:
 	var dealt: float = 0.0 if "monitor" in w.bluffs else clampf(float(w.npcs.filter(func(m): return not m.is_evil() or m.turned).size()) / maxf(1.0, open.size()), 0.0, 1.0)
 	var claims: Array = w.standing_claims().filter(func(pc): return str(pc.role) == "monitor" and str(pc.who) != n.id and not _evil().is_teammate(w, n, str(pc.who)))
 	if not claims.is_empty():
-		var able: Array = claims.map(func(pc): return w.by_id[str(pc.who)]).filter(func(m): return m.alive or int(m.death_day) >= nd)
+		var able: Array = claims.map(func(pc): return w.by_id[str(pc.who)]).filter(func(m): return m.alive or int(m.death_day) > nd)   # hanged on day `nd` it read nothing that night (Codex on #1681); murdered in it, it told nobody
 		if able.is_empty():
-			return {}   # the only one was dead by then
+			return {}   # the only one didn't live to tell of it
 		able.sort_custom(func(a, b): return _evil().town_view(w, a) < _evil().town_view(w, b))
 		return {"chance": maxf(dealt, 1.0 - _evil().town_view(w, able[0])), "who": able[0].id, "why": "%s claims the Monitor, and would know if a Changeling had walked that night" % able[0].name}
 	return {} if dealt <= 0.0 else {"chance": dealt, "who": "script", "why": "there may be a Monitor here, who'd know if a Changeling had walked that night"}

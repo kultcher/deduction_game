@@ -176,8 +176,10 @@ func _beside_monitor(sd: int) -> void:
 	x = on.call(false)
 	claim.call(x, x.by)
 	x.by.alive = false
-	x.by.death_day = 1
-	_check(not Denied._monitor_risk(x.w, x.n, 1).is_empty() and Denied._monitor_risk(x.w, x.n, 2).is_empty(), "a claimed Monitor who has died could speak only of the nights before")
+	x.by.death_day = 2
+	for cause in ["executed", "demon"]:   # hanged before the second night's readings, or murdered in that night
+		x.by.death_cause = cause
+		_check(not Denied._monitor_risk(x.w, x.n, 1).is_empty() and Denied._monitor_risk(x.w, x.n, 2).is_empty(), "a claimed Monitor who has died (%s) could speak only of the nights before" % cause)
 	draw_to = 0.0
 
 
