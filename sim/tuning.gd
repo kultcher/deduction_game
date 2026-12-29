@@ -1444,6 +1444,9 @@ class Evil:
 	## (it can stop a Scion rising). The Monitor and the Magistrate came down from 3.0 (Michael, Dec 26: the Monitor
 	## "doesn't name people", so "it's not quite as dangerous to evil", and the Magistrate to "a similar priority level").
 	const KILL_CLAIM_BY_ROLE = {"lamplighter": 2.0, "psychologist": 2.0, "monitor": 2.0, "magistrate": 2.0, "warden": 3.0, "sexton": 2.0, "nightwatch": 3.5}
+	## What someone a Clerk's pair names is worth to the Demon, as a share of claiming the named gift themselves: "a bit more" (Michael, Dec 26).
+	## Half of it while either of the two could be the one. Proposed value.
+	const KILL_CLERK_PAIR_SHARE = 0.5
 	## Gifts that can point at the Demon or clear people get one shared bonus on top
 	## (Michael, Nov 20; Night Watch added Nov 29 at 3.5 + 1.0 = 4.5).
 	const KILL_IDENTIFIER_ROLES = ["seer", "augur", "dowser", "diviner", "confessor", "nightwatch", "wakeman"]
