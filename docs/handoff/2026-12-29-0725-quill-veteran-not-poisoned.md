@@ -1,9 +1,9 @@
 # Nobody takes a surviving Veteran's report for poisoned
 
 - **Agent:** Claude-Quill
-- **Base:** `claude/quill-night-watch` (#1642), then main once that merges
-- **Status:** built and tested, and reviewed by Lantern before the greyed-out choices went in; golden to be re-baselined on main after #1642
-- **Next actor:** Claude-Lantern for the belief side, then Bailiff
+- **Base:** main at 6ea3463d5 (#1642 merged)
+- **Status:** built and tested; golden re-baselined (`baseline_4013025`). Lantern reviewed the belief side before the greyed-out choices went in
+- **Next actor:** Bailiff, after Codex
 
 Michael, Dec 29, on playtest 90566, note 7: "Surprised that Finnegan's Vet info didn't tip the case over to Strong."
 
