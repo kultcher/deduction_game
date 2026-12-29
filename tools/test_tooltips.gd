@@ -258,6 +258,13 @@ func _run() -> void:
 	var seen: Dictionary = {"kind": "report", "role": "seer", "data": {"pair": ["agnes", "greta"], "yes": true}, "relay_source": "medium"}
 	check(Workshop.challenge_refusals(marked_view, seen, "original")[0] == "" and Workshop.challenge_refusals(marked_view, seen, "transmission")[0] == TermDefs.TIPS.why_not_relayed, "a Marked soul could fool the reading, not its passing-on")
 	check(Workshop.challenge_refusals(bare_view, {"kind": "report", "role": "clerk", "data": {}, "relay_source": "medium"}, "transmission")[0] == TermDefs.TIPS.why_not_mistaken, "nothing could fool either side")
+	# A Veteran who lived through an attack had a gift that worked (Michael, Dec 29).
+	var vet: Dictionary = {"kind": "report", "role": "veteran", "data": {"attacked": 2, "block": "square"}}
+	var poison_view := {"world_options": {"modifiers": ["delusional", "marked"]}, "script_minions": ["poisoner"]}
+	var no: String = TermDefs.TIPS.why_not_mistaken
+	check(Workshop.challenge_refusals(poison_view, vet, "") == [no, "", no], "a Veteran's report: only Lying is open, whatever the script")
+	var vet_told: Dictionary = vet.merged({"relay_source": "medium"})
+	check(Workshop.challenge_refusals(poison_view, vet_told, "original")[0] == no and Workshop.challenge_refusals(poison_view, vet_told, "transmission")[0] == "" and Workshop.challenge_refusals(poison_view, vet_told, "")[0] == "", "a Medium may still have passed one on wrong")
 	# The Open and Link buttons are drawn on the card; the topmost card under the pointer answers.
 	preload("res://ui/live_workshop_fields.gd").add_premise(ed)
 	var card_id: String = ed.board.nodes.keys()[0]

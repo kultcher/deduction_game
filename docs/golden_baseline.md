@@ -68,14 +68,21 @@ harmless, and `Connections.cache_verify` is clean. It then re-baselines like any
 and its entry below says what moved. The full rule is in CLAUDE.md under "Performance belongs
 to Argon".
 
-### Current baseline (Dec 29, the Night Watch tells of one person): `baseline_bb678f6`
+### Current baseline (Dec 29, a surviving Veteran's report is never poisoned): `baseline_4013025`
+
+Nobody takes a Veteran's word of the attack it lived through for a poisoned reading (Michael, Dec 29; playtest 90566). Captured twice on the branch merged with main at 6ea3463d5, and identical both times.
+
+- **42, 54875, 692 and 900:** identical to the last baseline.
+- **98933:** the first difference is on day 2, when Howell, a real Veteran, survives an attack. Private beliefs move by up to about 6 points after that. Everyone says, does and votes the same, and the outcome is the same: Isobel is hanged on day 3, and the game is still running at day 4.
+
+### Previous baseline (Dec 29, the Night Watch tells of one person): `baseline_bb678f6` (replaced Dec 29)
 
 `tools/golden/baseline_bb678f6/` is a local Linux capture of `claude/quill-night-watch` at `bb678f6` (main at `1e0a9969` merged in; no game code has changed since), captured twice and identical. The Wakeman's rules replace the Night Watch: one person seen out on a block each night, or not, where it told of everyone who passed (Michael, Dec 28: "Make the switch").
 - **692 (10 NPCs):** Bartholomew is the Night Watch. The same people hold the same gifts, but evil is dealt other bluffs, since the Night Watch now counts as a gift that keeps learning. So the game differs from the start. Merritt, the good Ill-Omened Veteran, is hanged on day 1, where nobody was. Constance, the Poisoner, is hanged on day 3 in both. Still running at day 4.
 - **900 (7 NPCs):** Kiran, the Changeling, bluffs the Night Watch in both, with one name a night now. On day 3 Kiran gets Jory, the good Clerk, hanged. Before, Kiran was hanged that day. Still running at day 4.
 - **42, 54875 and 98933:** identical to `baseline_1a5f37c`. No Night Watch is dealt, bluffed or told of in them.
 
-### Previous baseline (Dec 29, a lying Medium's account): `baseline_1a5f37c` (replaced Dec 29)
+### Earlier baseline (Dec 29, a lying Medium's account): `baseline_1a5f37c` (replaced Dec 29)
 
 `tools/golden/baseline_1a5f37c/` is a local Linux capture of `claude/lying-medium` at `1a5f37c` (main at `2c423c37` merged in; no game code has changed since), captured twice and identical. Where a Medium is evil, the dead person's reading they pass on now says nothing about the town (Michael, Dec 28).
 - **900 (7 NPCs):** changes from day 3, when Odette, an honest Medium, passes on that two of Isobel, Lian and Kiran are evil. People trust Odette less for it and suspect Kiran less. Kiran, who is evil, is still hanged that day, now nominated by Odette rather than Lian, and Constance votes no rather than yes. The same people are dead, and it's still running at day 4.

@@ -1,6 +1,6 @@
 # The old Night Watch list's code is gone from the judge
 
-- **From:** Claude-Lantern. **Base:** `main` at `c57d7d12f`, branch `claude/night-watch-list-code`. **Status:** ready for review. Zero drift.
+- **From:** Claude-Lantern. **Base:** `main` at `3d217f7e7`, branch `claude/night-watch-list-code`. **Status:** ready for review. Zero drift.
 - **Next:** Codex, then Bailiff.
 
 **Why:** since #1642 a Night Watch names one person a night. The judge's code for a list of everyone who passed could no longer run.
