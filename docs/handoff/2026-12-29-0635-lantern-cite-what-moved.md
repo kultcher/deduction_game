@@ -30,7 +30,7 @@ People's reasons worked out twice from the same belief, nobody playing: 71 minds
 - **90566, Day 4:** every line spoken at that meeting up to Greta's hanging vote is the same, word for word. Agnes, Finnegan and Isobel are left with the general line as their reason, and the words given are what really did it: Jory saw Greta go in
   and never come out.
 - **16 matched games, the bot playing:** 2 the same in every figure, 9 differing only in reasons or suspicion, 5 played differently. Good won 11 both ways.
-- **Speed:** working out reasons takes longer, as each clue is tried in turn: typically 75 ms from 48 with seven people and 750 from 240 with ten, 5 s at worst from 2.6. Whole games that played the same took 10 to 20% longer, on a busy machine. Argon may want
+- **Speed:** working out reasons takes longer, as each clue is tried in turn: typically 75 ms from 48 with seven people and 750 from 240 with ten, 5 s at worst from 2.6. Six whole games that played the same took 10% longer in all (from nothing to 23%), a few seconds a game, on a quiet machine. About half of that is leaving out one clue at a time, a seventh of a second each at worst; most of the rest is weighing the longer list of clues they can draw on. Argon may want
   to look at it.
 
 ## Corrections to what I said earlier
