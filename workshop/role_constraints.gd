@@ -479,6 +479,8 @@ static func _pack_eval_inputs(view: Dictionary, ids: Array, cards: Array, knowle
 						if view.people[d_i].home == blk:
 							vet_mask |= (1 << d_i)
 				card_ints[off + 11] = vet_mask
+				# The attacker was the Demon of that night: who has been hanged since, whom today's may have risen after (Michael, Dec 28; maintenance A1).
+				card_ints[off + 22] = hanged_since(view, ids, c_night)
 				if Maniac.possible(view):
 					card_ints[off + 20] = Maniac.can_hunt(view, ids, c_night)
 					card_ints[off + 21] = Maniac.barred(view, ids)

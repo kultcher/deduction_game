@@ -8,7 +8,7 @@
 test_ability_log 10.8
 test_agency_s1_new_vs_held 100.9
 test_agency_s1_quick 43.7
-test_agency_s2_days 780.1
+test_agency_s2_days 1718.5
 test_agency_s2b_reminder 543.4
 test_agency_s3_insight 142.4
 test_agency_s4_add_cards 182.4

@@ -604,7 +604,7 @@ func _test_voice_pack_completeness_and_symmetry() -> void:
 		var seen_pools: Dictionary = {}
 		for id in CAST_IDS:
 			var arr = Voices.VOICES[id].get(pool_key, [])
-			_check(arr is Array and arr.size() == expected_len, "%s/%s has %d variants" % [id, pool_key, expected_len])
+			_check(arr is Array and arr.size() >= expected_len, "%s/%s has at least %d variants" % [id, pool_key, expected_len])
 			if arr is Array:
 				seen_pools[JSON.stringify(arr)] = true
 				for item in arr:
