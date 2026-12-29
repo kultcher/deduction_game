@@ -143,7 +143,7 @@ static func evidence_layout(m, id: String) -> Dictionary:
 		y += 36.0
 		# Mistaken's cause (Michael, Nov 22): that night only, or Delusional all along, where
 		# the script can deal Delusional and the passing-on isn't what's challenged.
-		if (RCh.canonical(node.mode) == RCh.HONEST or node.mode == "delusional") and RCh.delusion_possible(m.model.view) and side != "transmission":
+		if (RCh.canonical(node.mode) == RCh.HONEST or node.mode == "delusional") and RCh.delusional_allowed(m.model.view, card) and side != "transmission":
 			# One per row, as the relay's sides are: the card is too narrow for both labels.
 			for cause in [[RCh.HONEST, RCh.NIGHT_ONLY_LABEL, RCh.NIGHT_ONLY_TIP], ["delusional", RCh.DELUSION_ALL_ALONG_LABEL, RCh.DELUSION_ALL_ALONG_TIP]]:
 				var cause_on: bool = (node.mode == "delusional") == (cause[0] == "delusional")
@@ -412,6 +412,8 @@ static func challenge_refusals(view: Dictionary, card: Dictionary, side: String)
 		out[2] = TermDefs.TIPS.why_not_delusional
 	elif passed_on:
 		out[2] = TermDefs.TIPS.why_not_relayed
+	elif not RCh.delusional_allowed(view, card):
+		out[2] = TermDefs.TIPS.why_not_mistaken
 	return out
 
 ## What a gift's reading does and doesn't prove, for its card's tooltip. It was in the old answer window,

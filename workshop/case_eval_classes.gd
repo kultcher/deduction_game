@@ -639,8 +639,8 @@ static func _psych_factors(view: Dictionary, cards: Array, case_data: Dictionary
 ## A good speaker's named statement can be false without a lie when it's a gift reading and the
 ## gift was broken that night (option (b), Michael, Dec 12): the deal's own chances, poisoned
 ## (ReadingChallenges.poison_chance, one good soul a night) or Delusional (the deal's share),
-## combined as independent ways the gift fails, as a Night Watch list's are
-## (SourceDoubt._list_broken_base). No new number. 0 for a sighting or an alibi, which no gift
+## combined as independent ways the gift fails, as a Lamplighter's count's are
+## (SourceDoubt.count_broken_chance). No new number. 0 for a sighting or an alibi, which no gift
 ## breaks. Listener-free, as the factor is compiled for every listener alike.
 static func _psych_statement_broken(view: Dictionary, st: Dictionary) -> float:
 	var role: String = str(st.get("role", ""))
@@ -1490,20 +1490,18 @@ static func _save_factors(view: Dictionary, cards: Array, live: bool) -> Array:
 			"label": "A quiet night at the door %s guarded" % Solver.person_name(view, src), "cards": [best[src].id]})
 	return result
 
-## Another's Night Watch list is sound or broken as a whole (Michael, Nov 18): copies carry
-## "broken_chance", the watcher's poison and Delusional priors that night
-## (SourceDoubt.list_broken_chance). The movement model mixes the two (LiveActivity._list_mix).
+## A Night Watch report the listener has been argued out of is sound or broken as a whole: copies carry
+## "broken_chance", how far the argument went. Any other carries its watcher's poison and Delusional
+## chance as an error (SourceDoubt.unmixed_error), as it names one person (#1642). The movement model mixes the two (LiveActivity._list_mix).
 static func _list_broken(view: Dictionary, cards: Array, listener: Dictionary) -> Array:
 	var SourceDoubt = preload("res://workshop/source_doubt.gd")
 	var by_card: Dictionary = listener.get("challenge_reports", {})
-	var nw_broken := func(c: Dictionary) -> float:
-		var b: float = SourceDoubt.list_broken_chance(view, listener, c)
-		var cr: float = clampf(float(by_card.get(c.id, 1.0)), 0.0, 1.0)
-		return 1.0 - (1.0 - b) * cr if cr < 1.0 else b
-	var nw_candidates: Array = cards.filter(func(c): return c.get("kind", "") == "report" and str(c.get("role", "")) == "nightwatch" and not c.get("quoted", false) and not c.get("duty_only", false) and nw_broken.call(c) > 0.0)
+	var nw_argued := func(c: Dictionary) -> float:
+		return 1.0 - clampf(float(by_card.get(c.id, 1.0)), 0.0, 1.0)
+	var nw_doubted: Array = cards.filter(func(c): return c.get("kind", "") == "report" and str(c.get("role", "")) == "nightwatch" and not c.get("quoted", false) and not c.get("duty_only", false) and nw_argued.call(c) > 0.0)
 	var by_latest_night := func(a, b2): return int(a.get("night", -1)) > int(b2.get("night", -1)) or (int(a.get("night", -1)) == int(b2.get("night", -1)) and str(a.get("id", "")) < str(b2.get("id", "")))
-	nw_candidates.sort_custom(by_latest_night)
-	var nw_ids: Array = nw_candidates.slice(0, SourceDoubt.LIST_MIX_MAX).map(func(c): return str(c.get("id", "")))
+	nw_doubted.sort_custom(by_latest_night)
+	var nw_ids: Array = nw_doubted.slice(0, SourceDoubt.LIST_MIX_MAX).map(func(c): return str(c.get("id", "")))
 	var out: Array = []
 	# Counts take the mix slots the lists leave (SourceDoubt.LIST_MIX_MAX, shared), the latest
 	# nights first, chosen among these judged cards only.
@@ -1525,7 +1523,7 @@ static func _list_broken(view: Dictionary, cards: Array, listener: Dictionary) -
 			continue
 		if str(card.get("id", "")) in nw_ids:
 			var copy: Dictionary = card.duplicate()
-			copy["broken_chance"] = nw_broken.call(card)
+			copy["broken_chance"] = nw_argued.call(card)
 			out.append(copy)
 			continue
 		var err: float = SourceDoubt.unmixed_error(view, listener, card)
