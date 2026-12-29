@@ -75,6 +75,7 @@ func _initialize() -> void:
 	_check(not found.is_empty(), "a deal with no Changeling and no Ill-Omened")
 	if not found.is_empty():
 		_run(int(found.seed))
+		_beside_monitor(int(found.seed))
 	_kept_fact()
 	print("test_denied_excuse: %d checks, %d failures" % [checks, fails])
 	quit(1 if fails > 0 else 0)
@@ -139,6 +140,45 @@ func _run(sd: int) -> void:
 	FixtureSeeds.inject_claim(x.by, "veteran", true, "only the claim matters here")
 	x.w.public_claims.append({"who": x.by.id, "role": "veteran", "day": 1})
 	_check(had == "tavern" and alone == "tavern" and Excuse.excuse_place(x.w, x.n, 1, tb) == "", "shown a record with the Confessor or the Veteran, once someone claims the Veteran it doesn't blame a Confessor (%s, %s)" % [had, alone])
+
+
+## A Monitor on the script, then one claimed (Michael, Dec 29).
+func _beside_monitor(sd: int) -> void:
+	var on := func(bluff: bool) -> Dictionary:
+		var x: Dictionary = _fresh(sd)
+		if not "monitor" in x.w.case_script.town:
+			x.w.case_script.town.append("monitor")   # injected: on the script, dealt to nobody evil knows of
+		x.w.bluffs = x.w.bluffs.filter(func(r): return r != "monitor") + (["monitor"] if bluff else [])
+		return x
+	var claim := func(x: Dictionary, who) -> void:
+		FixtureSeeds.inject_claim(who, "monitor", true, "only the claim matters here")
+		x.w.public_claims.append({"who": who.id, "role": "monitor", "day": 1})
+	var x: Dictionary = on.call(false)
+	var alone: Dictionary = Denied._monitor_risk(x.w, x.n, 1)
+	draw_to = 0.0
+	_check(alone.chance > 0.0 and alone.chance < 1.0 and not Confront.changeling_fits(x.w, x.n, 1, x.blk) and not OwnFace.fake_pays(x.w, x.n, 1), "with a Monitor on the script, it may think better of blaming a Changeling, or its own face (%.2f)" % alone.chance)
+	_check(Denied._monitor_risk(x.w, x.n, 0).is_empty(), "not over the night before you arrived, of which a Monitor learns nothing")
+	x = on.call(true)
+	_check(Denied._monitor_risk(x.w, x.n, 1).is_empty() and Confront.changeling_fits(x.w, x.n, 1, x.blk), "nor when the Monitor is evil's own bluff, so nobody good has it")
+	# One draw between the two chances: it takes the risk until somebody claims the Monitor.
+	x = on.call(false)
+	var later: Dictionary = on.call(false)
+	claim.call(later, later.by)
+	var claimed: Dictionary = Denied._monitor_risk(later.w, later.n, 1)
+	_check(claimed.chance > alone.chance, "a claimed Monitor is the greater risk (%.2f, from %.2f)" % [claimed.chance, alone.chance])
+	draw_to = 0.8 * (alone.chance + claimed.chance) / 2.0   # its Insight is 0.8
+	var before: bool = Confront.changeling_fits(x.w, x.n, 1, x.blk)
+	claim.call(x, x.by)
+	_check(before and not Confront.changeling_fits(x.w, x.n, 1, x.blk), "so on one draw it uses the excuse beforehand, and not once there's a claim")
+	x = on.call(false)
+	claim.call(x, x.w.evil_team().filter(func(m): return m != x.n)[0])
+	_check(Denied._monitor_risk(x.w, x.n, 1).get("who", "") == "script", "a teammate's claim worries it no more than none")
+	x = on.call(false)
+	claim.call(x, x.by)
+	x.by.alive = false
+	x.by.death_day = 1
+	_check(not Denied._monitor_risk(x.w, x.n, 1).is_empty() and Denied._monitor_risk(x.w, x.n, 2).is_empty(), "a claimed Monitor who has died could speak only of the nights before")
+	draw_to = 0.0
 
 
 static func _with_gainsayer():
