@@ -203,6 +203,18 @@ func _hanged() -> void:
 	var c: Dictionary = told.call()
 	check(c.keys().all(func(r): return C.is_minion(r)) and not c.has("changeling") and c.size() == MINIONS.size() - 1, "with no reading against them, any Minion but the Changeling (%s)" % str(c))
 	check(int(c.get("revenant", 0)) > 60, "the Revenant as likely as any other (%d of 400)" % int(c.get("revenant", 0)))
+	# Told to evil in private first, then taken back; then told to the town. Injected: the telling, and the taking back.
+	f.a.talked_with[n.id] = w.day
+	Evil.add_intel(w, n, "heard_reading", f.a.id, 0.0, "test", {"role": "archivist", "entry": f.e.duplicate(true), "hearer": n.id, "teller": f.a.id})
+	c = told.call()
+	check(c.keys() == [str(f.e.data.role)], "one it was told in private counts too (%s)" % str(c))
+	f.e["disowned"] = true
+	c = told.call()
+	check(c.size() > 1, "but not once they've taken it back (%s)" % str(c))
+	f.e.erase("disowned")
+	for k in n.intel.keys():
+		if str(n.intel[k].kind) == "heard_reading":
+			n.intel.erase(k)
 	Evil.note_told_town(w, f.a.id, f.e)
 	c = told.call()
 	check(c.keys() == [str(f.e.data.role)], "once the town has heard one, the Minion it named (%s)" % str(c))

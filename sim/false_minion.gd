@@ -62,7 +62,7 @@ static func tied_to(w, n, id: String) -> Array:
 			if not e.get("disowned", false) and not Gifts.withdrawn(e) and _evil().told_town(w, src.id, int(e.get("day", -1)), str(e.get("role", "")), bool(e.get("late", false))):
 				found.append(e)
 	for it in n.intel.values():
-		if str(it.get("kind", "")) == "heard_reading" and it.get("entry") is Dictionary and _evil().plausibly_heard(n, it) and not it["entry"].get("disowned", false):
+		if str(it.get("kind", "")) == "heard_reading" and it.get("entry") is Dictionary and _evil().plausibly_heard(n, it) and _stands(w, str(it.get("about", "")), it["entry"]):
 			found.append(it["entry"])
 	found.sort_custom(func(a, b): return int(a.get("day", -1)) > int(b.get("day", -1)))
 	var out: Array = []
@@ -71,6 +71,11 @@ static func tied_to(w, n, id: String) -> Array:
 		if r != "" and r in w.case_script.minions and not r in out:
 			out.append(r)
 	return out
+
+## Whether `src` still stands by a reading evil heard. What evil keeps is a copy, which taking the claim back doesn't touch (Codex on #1643).
+static func _stands(w, src: String, e: Dictionary) -> bool:
+	return w.by_id.has(src) and w.by_id[src].info_log.any(func(x): return int(x.get("day", -1)) == int(e.get("day", -1)) and str(x.get("role", "")) == str(e.get("role", "")) \
+		and x.get("data", {}) == e.get("data", {}) and not x.get("disowned", false) and not Gifts.withdrawn(x))
 
 static func _minion_named(e: Dictionary, id: String) -> String:
 	var d: Dictionary = e.get("data", {})
