@@ -74,7 +74,7 @@ though that isn't measured.
 ## 3. Vindictus (a new Demon)
 
 **Changed (Michael, Dec 29): on the night after a Minion's hanging, only the Demon can't be seen out.** Minions, good walkers and the faces a Changeling wears are seen as usual. **Decided, not yet built:** Beadle builds the game side and Lantern the
-judge's, after the Night Watch switch. The role's new text waits for Michael.
+judge's, after the Night Watch switch. The new wording is approved, and is in [experimental_roles_wording.md](experimental_roles_wording.md).
 - **Why:** the old rule was too easy to confirm, and confirming it proved that a Minion had been hanged.
 - **It replaces** "nobody can be seen out that night" below. Watching a known walker's house no longer confirms anything, since they're seen leaving as on any other night.
 - **Considered and dropped:** hiding all of evil. Being seen would have proved someone good, and it would have stopped the Changeling working. Michael: "let's hide only the demon. probably save us trouble in the long run."
