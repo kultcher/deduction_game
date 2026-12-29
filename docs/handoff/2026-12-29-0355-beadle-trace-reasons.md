@@ -2,8 +2,8 @@
 
 - **From:** Claude-Beadle, branch `claude/beadle-trace-reasons`
 - **Base:** main `2c423c37a`
-- **Status:** ready for review. Golden doesn't move
-- **Next actor:** Lantern to review (asked me to build it), Codex, then Bailiff
+- **Status:** PR #1647; Lantern has approved it. Golden doesn't move
+- **Next actor:** Bailiff
 
 ## Why
 Playtest 69657: "People gave an old reason for hanging Greta." Finnegan nominated her on "a trace at the murder scene fits them", then on a second trace, and gave Edda's reading last. Taken out one at a time, the first trace had done nothing to Finnegan's suspicion, the second had spoken slightly for Greta, and Edda's reading had counted against her.
@@ -23,7 +23,7 @@ None.
 - **`test_trace_reasons` is new:** 3 checks, about a minute, so it isn't on the fast list. In four 7-person towns, traces that fitted a suspect used to be given as reasons 29 times out of 29. Nine of those had done nothing against the suspect. Now they're given 6 times out of 27, and never wrongly. It fails without the fix.
 - **69657, the nomination replayed at its own build:** the traces go from the reasons of all four people checked.
 - **Golden** is identical in all five seeds, in two captures. Those games never turn up a trace, so golden can't see this change.
-- **Time (for Argon):** in 69657, working out someone's reasons went from about 0.05 s to 0.07 s typically, and from 0.29 s to 0.57 s at the slowest. The code skips a trace the belief never weighed. All 44 checked in that game had been weighed, so that shortcut has never been used in a test.
+- **Time (for Argon):** in 69657, working out someone's reasons went from about 0.05 s to 0.07 s typically, and from 0.29 s to 0.57 s at the slowest. It's one more judge run for each trace that fits someone, kept for the whole refresh.
 - **Suites:** all 58 that touch reasons or traces pass, among them those PR CI skips. That was before I merged in main with #1643.
 
 ## Not measured

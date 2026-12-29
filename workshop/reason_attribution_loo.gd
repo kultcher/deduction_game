@@ -228,12 +228,9 @@ static func _connections_drop(ctx: Dictionary, cid: String, pid: String, pr0: Di
 	return CaseEval.shift(pr0.evil, full_p) - CaseEval.shift(pr0.evil, wo_p)
 
 
-## What a trace at a murder scene did to the listener's shift against `pid`, as _connections_drop. One the belief weighed nowhere did nothing, which
-## needs no judge run to know. 0 too where there's no belief to ask (a Test juror, tools).
+## What a trace at a murder scene did to the listener's shift against `pid`, as _connections_drop. 0 where there's no belief to ask (a Test juror,
+## tools), or they don't hold it.
 static func _trace_drop(ctx: Dictionary, cid: String, pid: String, pr0: Dictionary) -> float:
-	var result: Dictionary = ctx.get("cx", {}).get("result", {})
-	if cid not in result.get("core", {}).get("firsthand", []) and not result.get("items", []).any(func(it): return cid in it.cards or cid in it.get("ctx", [])):
-		return 0.0
 	var drop: Variant = _connections_drop(ctx, cid, pid, pr0)
 	return float(drop) if drop != null else 0.0
 
