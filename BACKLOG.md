@@ -423,6 +423,8 @@ aren't here. The UI ones are fixed (Herald, #579), and so is the Workshop cache 
 - **Shrinking the assets** (audit P2 item 10). Compress and prune about 380 MB of lossless PNGs
   and unused prototype folders, likely much of it redundant. Do it late, and show Michael samples
   before any lossy step. It belongs to the final phases. Owner Limner. [decided: direction]
+  - **Status (Dec 29):** off hold (Michael). The art nothing shows no longer ships, which took the exported game from 317 MB to
+    185 MB with every remaining picture unchanged. **Left:** lossy compression, which waits for Michael to see samples.
 
 - **Sharp UI plaques at 1440p and 4K** (audit Part 2, item 5, the second half; Michael, Nov 27).
   Low priority.

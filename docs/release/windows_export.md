@@ -10,7 +10,8 @@ via Seneschal).
   - **"Windows Desktop"**, the release. It writes `export/windows/NoSaintsAtSundown.exe`, a
     `.console.exe` beside it, `NoSaintsAtSundown.pck` and a `data_Demonologist_windows_x86_64`
     folder. `export/` is git-ignored. It excludes `tools/*, docs/*, tests/*, logs/*,
-    Claude outputs/*` and the stamp plugin.
+    Claude outputs/*` and the stamp plugin. It also leaves out the old
+    expression portraits, which the game can't show while `ui/vn_portraits.gd` has them switched off.
   - **"Linux (smoke test)"**: the same thing for Linux, so a cloud session can export a build
     and run it.
   - Godot 4 keeps signing passwords out of this file (in `.godot/export_credentials.cfg`), so
