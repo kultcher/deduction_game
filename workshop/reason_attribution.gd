@@ -536,7 +536,9 @@ static func append_elimination_fallbacks(
 			continue
 		var total_req: float = float(requested.get(pid, 0.0)) + float(circ_requested.get(pid, 0.0))
 		# Someone whose every reason fell short of the minimum still says this much: never silent, never a false reason (Michael, Dec 29).
-		if total_req < (MIN_SUSPECT_REQUESTED if reasons.has(pid) else Tuning.Workshop.REASON_ELIMINATION_MIN_REQ):
+		if reasons.has(pid):
+			total_req = maxf(total_req, MIN_SUSPECT_REQUESTED)   # however faint: the judge may suspect them where what's acted on hardly does
+		elif total_req < Tuning.Workshop.REASON_ELIMINATION_MIN_REQ:
 			continue
 		var txt: String = "the reports considered together point toward them" if not non_ctx_roots.is_empty() else "narrowing down who hasn't been cleared points toward them"
 		reasons[pid] = [{

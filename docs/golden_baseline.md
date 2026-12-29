@@ -70,7 +70,7 @@ to Argon".
 
 ### Current baseline (Dec 29, reasons that moved the speaker): `baseline_7b9d3b0`
 
-`tools/golden/baseline_7b9d3b0/` is a local Linux capture of `claude/cite-what-moved` at `7b9d3b0` (main at `3d217f7e7` merged in; no game code has changed since), captured twice and identical. People give the reasons that moved them most, and none that hardly did (Michael, Dec 28 and 29). What's cited comes back to everyone's mind, so later beliefs shift too.
+`tools/golden/baseline_7b9d3b0/` is a local Linux capture of `claude/cite-what-moved` at `7b9d3b0` (main at `3d217f7e7` merged in), captured twice and identical. One later fix (someone who suspects a person only faintly still says something) leaves all five games identical. People give the reasons that moved them most, and none that hardly did (Michael, Dec 28 and 29). What's cited comes back to everyone's mind, so later beliefs shift too.
 - **98933 (10 NPCs):** plays differently on day 3. Agnes, the Poisoner, is hanged 6 to 4, where Isobel, a good Surveyor, was hanged 7 to 3. Odette's nomination leads with Agnes having been seen out on a night they said they were home. Still running at day 4.
 - **54875 (10 NPCs):** Isobel is hanged on day 2 by the same vote. Three failed votes on day 3 get one or two fewer. Still running at day 4.
 - **42 (7 NPCs):** the same hanging. One failed vote on day 3 gets one more. Still running at day 4.
