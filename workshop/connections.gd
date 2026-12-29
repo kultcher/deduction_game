@@ -2874,6 +2874,10 @@ static func judge_for_profile(g, value: Dictionary, profile: Dictionary = {}) ->
 static var exp_modes: Array = []
 static var exp_live: String = ""
 static var exp_log: Callable = Callable()
+## Styles: whether what a fresh case of the player's cites counts in full whatever someone's style (the version before 10 pm UTC, Dec 29). Off: a style shapes
+## how a case lands too, and fades only as people die, at full strength with nine of ten alive, half with seven, gone by five (Michael, Dec 29: "Those
+## values seem reasonable for styles affecting cases").
+static var exp_case_full: bool = false
 const EXP_HALF := 0.5
 const EXP_BYSTANDER := 1.0 / 3.0
 const EXP_KEEP := 1.5    # a new thing takes another's place only if it strikes this much harder
@@ -3343,9 +3347,9 @@ static func _exp_style(m: String, run: Dictionary, by_id: Dictionary, item_list:
 	var alive: int = n - run.view.get("timeline", {}).get("deaths", {}).size()
 	var low: int = 5 if n >= 9 else 4
 	var force: float = clampf(float(alive - low) / float(maxi(1, n - 1 - low)), 0.0, 1.0) if ramp else 1.0
-	var cited: Dictionary = _exp_cited(core_state) if ramp else {}
+	var cited: Dictionary = _exp_cited(core_state) if ramp and exp_case_full else {}
 	var aim: Dictionary = {}   # whom a fresh case of the player's is about
-	if ramp:
+	if ramp and exp_case_full:
 		for cs in core_state.get("cases", []):
 			if str(cs.get("presenter", "")) == "player":
 				var t: String = str(cs.get("target", cs.get("case", {}).get("conclusion", {}).get("target", "")))
@@ -3373,8 +3377,8 @@ static func _exp_style(m: String, run: Dictionary, by_id: Dictionary, item_list:
 		f = lerpf(1.0, f, force)
 		return maxf(f, 1.0) if my in named.call(id) else f   # what others say of the listener, they can check against what they know
 	# How much a whole item counts on someone: by the cards in it that are about them, if any are (a night's pile holds everyone's sightings and
-	# alibis, and Assessor found the rest dragging a lookout down with them). An item a fresh case of the player's cites from never counts for less
-	# than today (Michael, Dec 29), however few of its cards were cited.
+	# alibis, and Assessor found the rest dragging a lookout down with them). With exp_case_full, an item a fresh case of the player's cites from never
+	# counts for less than today, however few of its cards were cited.
 	var about := func(ids: Array, p: String) -> Array:
 		return ids.filter(func(id): return p in named.call(id) or str(by_id[id].get("source", "")) == p)
 	# That holds for whoever the case is about, and whoever a cited card is about: not for everyone else with a card in the pile (Assessor).
