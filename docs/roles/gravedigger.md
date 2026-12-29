@@ -164,7 +164,8 @@ The hints it can give are "a gift of the dead", "a gift of the gallows" and "a g
 **Questions for Michael:**
 
 1. **Should it ever say "the Demon" when that can't be true?** If the Demon hangs, the game ends unless a Scion takes over, and that needs five or more alive before the hanging. But a Marked person, or an evil one read by a broken gift,
-   can read as "the Demon" with no Scion on the script. The game is still going, so everyone can see the reading is wrong. *I'd only allow "the Demon" where a Scion could have risen.*
+   can read as "the Demon" with no Scion on the script. The game is still going, so everyone can see the reading is wrong. It can happen on Lesser Evils, a player's first script, which has the Marked and the
+   Poisoner but no Scion. *I'd only allow "the Demon" where a Scion could have risen.*
 
 2. **Should a broken reading follow what the town already suspects?** Your notes for the Storyteller say so: if an Archivist named the hanged person as a possible Poisoner, say Poisoner. Today it picks among the plausible
    Minions at random. *I'd use the Minion a reading has already tied to them, and otherwise pick as today. A bluffing Gravedigger should do the same.*
