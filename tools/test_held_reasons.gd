@@ -10,6 +10,7 @@ const Answers = preload("res://sim/mind_answers.gd")
 const Evil = preload("res://sim/evil.gd")
 const Gifts = preload("res://sim/gifts.gd")
 const C = preload("res://sim/content.gd")
+const Spoken = preload("res://sim/spoken_reason.gd")
 
 const HELD := "I have my reasons, but I'm not ready to say."
 const VAGUE := "Something's off about them."
@@ -26,14 +27,16 @@ func check(ok: bool, label: String) -> void:
 func _asked(w, n, t) -> String:
 	return " ".join(PackedStringArray(Mind.answer_opinion(w, n, t).lines.map(func(l): return str(l.get("text", "")))))
 
-## Someone evil with a made-up reading, told to nobody, against the one evil is framing, and nothing else it could say. The setup only.
+## Someone evil with a made-up reading, told to nobody, against the one evil is framing, and nothing else it could say: nor has the player heard
+## anything against them that it could give as its reason (Dec 29: a teammate's Archivist records named Howell). The setup only.
 func _pick(g) -> Dictionary:
 	var w = g.w
 	for e in w.evil_team():
 		if not e.alive or not C.has_readings(str(w.evil_plan.bluffs.get(e.id, ""))):
 			continue
 		for t in w.living_good():
-			if Evil.EvilFrames.is_frame(w, t.id) and not Mind._unshared_fake_on(e, t.id).is_empty() and Evil._bluff_reason_options(w, e, t).is_empty():
+			if Evil.EvilFrames.is_frame(w, t.id) and not Mind._unshared_fake_on(e, t.id).is_empty() and Evil._bluff_reason_options(w, e, t).is_empty() \
+					and Spoken.of(w, e, t.id, "", "player") == "":
 				return {"e": e, "t": t}
 	return {}
 
