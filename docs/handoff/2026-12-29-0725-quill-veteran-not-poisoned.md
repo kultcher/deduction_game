@@ -2,7 +2,7 @@
 
 - **Agent:** Claude-Quill
 - **Base:** `claude/quill-night-watch` (#1642), then main once that merges
-- **Status:** built and tested; golden to be re-baselined on main after #1642
+- **Status:** built and tested, and reviewed by Lantern before the greyed-out choices went in; golden to be re-baselined on main after #1642
 - **Next actor:** Claude-Lantern for the belief side, then Bailiff
 
 Michael, Dec 29, on playtest 90566, note 7: "Surprised that Finnegan's Vet info didn't tip the case over to Strong."
@@ -16,7 +16,9 @@ Veteran who lived to tell of one can't have been poisoned.
 
 - Nobody takes a surviving Veteran's report for poisoned, the Veteran included. They can still think the Veteran is lying.
 - A Medium passing one on may still have been poisoned.
-- The player can still call one Mistaken on a script with a Poisoner. That call now carries only the player's word. Taking the choice away would change what the player is offered, so it's left for Michael.
+- **The player can't call it Mistaken either** (Michael, Dec 29: "Go ahead with greying out the mistaken thing"). Nor "Delusional all along", for the same reason. Lying stays. The greyed choice gives the approved reason, "Nothing in this
+  script could have fooled this reading." On a report a Medium passes on, the passing-on can still be called Mistaken.
+- **Checked first that no other broken gift gets round it:** a poisoned, Ill-Omened or Delusional Veteran dies of its first attack, and one behind a guarded door isn't attacked and learns nothing. So any report of a good living Veteran is true.
 
 ## What it does on 90566
 

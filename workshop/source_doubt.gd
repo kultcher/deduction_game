@@ -1116,7 +1116,7 @@ static func _player_failed_gift(view: Dictionary, listener: Dictionary, cards: A
 			# call on it carries no poison chance, only the call; a Medium's transmission of it
 			# can be poisoned (Codex on #270).
 			var r_night: int = r_day if transmission else preload("res://workshop/live_history.gd").poison_night(rc, r_day)
-			var no_poison: bool = not poison_possible or (not transmission and str(rc.get("role", "")) == "registrar" and r_day == 0) or (not transmission and survived_by_gift(rc))
+			var no_poison: bool = not poison_possible or (not transmission and str(rc.get("role", "")) == "registrar" and r_day == 0)
 			var prior: float = 0.0 if no_poison else ReadingChallenges.poison_chance(view, listener, r_night, r_id)
 			var w_doubt: float = maxf(call_doubt(c_player), witness_doubt(prior, c_player))
 			var k_r: String = "%s:%d" % [r_id, r_day]

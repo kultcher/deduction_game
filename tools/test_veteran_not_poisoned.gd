@@ -49,6 +49,12 @@ func _run() -> void:
 	var without: Dictionary = Live.test_juror(g, CasePulls._without(value, [str(told.id)]))
 	print("  with his word %s %.2f, without it %s %.2f" % [full.category, full.lr, without.category, without.lr])
 	check(str(full.category) == "strong" and str(without.category) == "moderate", "his word makes the case Strong, where it was Moderate without it")
+	# The player's own choices on it, in the Workshop.
+	var RC = preload("res://workshop/reading_challenges.gd")
+	var view: Dictionary = Live.view(g)
+	var on_board: Dictionary = view.cards.filter(func(c): return str(c.get("kind", "")) == "report" and str(c.get("role", "")) == "veteran")[0]
+	check(RC.poisoner_possible(view) and not RC.valid(view, on_board.id, {"mode": RC.HONEST, "supports": []}) and not RC.valid(view, on_board.id, {"mode": "delusional", "supports": []}), "it can't be called Mistaken, nor Delusional all along")
+	check(RC.valid(view, on_board.id, {"mode": "lying", "supports": []}), "but it can still be called a lie")
 	# Injected: a card as the judge holds one, since this town has no Medium.
 	var card: Dictionary = {"kind": "report", "role": "veteran", "source": "fenwick"}
 	check(SourceDoubt.survived_by_gift(card) and not SourceDoubt.survived_by_gift(card.merged({"relay_source": "agnes"})), "a Medium passing one on may still have been poisoned")
