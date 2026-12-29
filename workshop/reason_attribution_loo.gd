@@ -228,6 +228,13 @@ static func _connections_drop(ctx: Dictionary, cid: String, pid: String, pr0: Di
 	return CaseEval.shift(pr0.evil, full_p) - CaseEval.shift(pr0.evil, wo_p)
 
 
+## What a trace at a murder scene did to the listener's shift against `pid`, as _connections_drop. 0 where there's no belief to ask (a Test juror,
+## tools), or they don't hold it.
+static func _trace_drop(ctx: Dictionary, cid: String, pid: String, pr0: Dictionary) -> float:
+	var drop: Variant = _connections_drop(ctx, cid, pid, pr0)
+	return float(drop) if drop != null else 0.0
+
+
 ## The ids `_loo_post` takes for "remove nothing": LOO_FULL with the full fits, LOO_NONE with
 ## the role fits re-checked over every card, as for a removal that needs the re-check.
 const LOO_FULL: String = "__loo_full__"

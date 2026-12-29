@@ -749,7 +749,8 @@ static func _fake_medium_item(w, n, dd, s: String, raw: bool = false) -> Diction
 	if w.chance(C.MEDIUM_USELESS_CHANCE):
 		# An empty one names someone harmless: never a frame, whom it would clear. Only a neighbour of the dead's, whom they
 		# could have seen out on the street they share (Michael, Dec 27; playtest 54667).
-		var gs: Array = w.living_good().filter(func(x): return x.id != s and x.id != s_read and x.id != s_sight and x.home_block == dd.home_block and dead_street(w, dd, night, raw) == dd.home_block)
+		var gs: Array = w.living_good().filter(func(x): return x.id != s and x.id != s_read and x.id != s_sight and x.home_block == dd.home_block and dead_street(w, dd, night, raw) == dd.home_block \
+			and not (raw and really_out(w, x, night)))   # a broken message is false, as below (test_possible_dead_message, Dec 29)
 		if not gs.is_empty() and w.chance(0.5):
 			var g = w.pick(gs)
 			return {"item": {"type": "sighting", "who": g.id, "block": g.home_block, "night": night, "lie": true, "idle": true},
