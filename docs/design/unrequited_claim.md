@@ -1,6 +1,6 @@
 # What an Unrequited claim is worth after its claimant was seen out (Claude-Lantern, Dec 28, 2026)
 
-**Status: a proposal, waiting for Michael. Nothing here is in the game.** Michael approved the study on Dec 28, after #1609 was undone.
+**Status: decided. Michael chose A on Dec 28 ("Lower the penalty"): the heavy weight goes from 0.85 to 0.25, and nothing else changes.** Unrelated readings still count as they did; B isn't approved. Michael approved the study the same day, after #1609 was undone.
 
 ## The question
 Someone is seen out at night, then says they were visiting a person they hold an Unrequited love for. It explains the sighting, but it's also what a liar would say. Two weights can apply today:
@@ -43,7 +43,7 @@ A love given up before the town is settled separately: it always counts as unpro
 
 **6. Case #76 in playtest 84166** uses the mild weight today, by that mistake, and is Moderate. With the mistake fixed as well, it would be Strong at 0.25, 0.5 or 0.85.
 
-## The choice
+## The choice (Michael took A)
 - **A. Lower the heavy weight from 0.85 to 0.25, and change nothing else (recommended).** Few townsfolk change their minds, because few use it. The badge stops promising a Strong case from a sighting and an honest confession. Case #76 stays as it is.
 - **B. A, and stop unrelated readings from counting.** This is Nov 21's rule as intended: a real holder's claim would leave them about where the sighting did. The town would be harder on honest holders than now, and case #76 would go from Moderate to Strong.
 - **C. Leave it.** The badge keeps overrating these cases.

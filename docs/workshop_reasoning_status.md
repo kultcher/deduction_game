@@ -883,6 +883,8 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
   under the rules built for the Wakeman, on every script. A listener told they were out on a night they know they were home now weighs that against the watcher. `test_nightwatch_judge`, `test_nightwatch_false_word`.
   The report can instead be only "I saw my own face out there": it says the watcher was on that block, and the stolen face is weighed as its own card, told with it. `test_own_face`.
   Evil no longer drops a Lamplighter bluff beside a real Night Watch, since one name can't show its count wrong (Michael, Dec 28), so it no longer remembers which family a gift was hinted from.
+- **2026-12-28 (an Unrequited claim after being seen out; Michael, Dec 28):** Told only after a sighting, with no reading against the claimant first, the claim was held against them so heavily that a case from the two cards often read Strong while the town
+  suspected them less. → It's held against them less, so it leaves them about where the sighting did. A reading held first still gives the mild weight, as before. `docs/design/unrequited_claim.md`, `test_burden_unrequited_walk`.
 - **2026-12-28 (Burdens the town forgot; Michael, Dec 27; playtest 76676):** A Burden claimed in the meeting's speaking round, warned of by an Ill-Omened nominee, or told in giving up a
   love went on the player's board, but nobody else kept it. → Everyone at the meeting keeps it, honest or a bluff, and weighs it as they do any Burden claim. A repeat of the same
   claim adds nothing. `test_burden_heard`.
