@@ -70,7 +70,7 @@ The next day, in the same town.
 **The cards**
 - Your Lookout on the Docks saw Nisha and Edda go out on the first night.
 - Nisha: “I stayed home all last night.”
-- Jory, the [Night Watch](role:nightwatch), saw the same two people out.
+- Jory, the [Night Watch](role:nightwatch), saw Nisha out too.
 - Finnegan, the [Clerk](role:clerk): one of Odette and Jory is the Night Watch. **Answered: Jory.**
 - Nisha, shown the Lookout: “I went to Finnegan’s door. I hold an Unrequited love for them.”
 - Lian, the [Rumormonger](role:rumormonger): one of Isobel and Finnegan is Delusional.

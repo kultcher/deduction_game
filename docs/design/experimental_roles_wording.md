@@ -1,7 +1,7 @@
 # Experimental roles: wording
 
 **Status:** all approved (Michael, Dec 24) and built, by Claude-Herald. The role names are still placeholders. Quill, Lantern
-and Beadle built the mechanics.
+and Beadle built the mechanics. **The Wakeman became the Night Watch on Dec 28** (Michael), so what's below under its name is the Night Watch's now.
 
 ## 1. Role text
 
@@ -10,6 +10,8 @@ and Beadle built the mechanics.
 | **Diviner** (good) | The first time each day the Diviner is out in public on a block with two or more others, learns whether at least one of them is a Minion. |
 | **Wakeman** (good) | Each night, watches one block and learns either one person who was out there, or one who wasn't. Is out on that block. |
 | **Vindictus** (Demon) | Kills one person each night (not the night before you arrived), walking to their block to do it. If a Minion was hanged that day, nobody can be seen out that night. |
+
+**The Vindictus's last sentence changes** (Michael, Dec 29; approved, not yet built): "If a Minion was hanged that day, the Vindictus can't be seen out that night."
 
 The brainstorm already has a different "Diviner" (`general_roles_brainstorm.md`), so one of the two needs a new name in
 the end.
@@ -63,6 +65,10 @@ gives anything away. The words don't change with the Demons on the script.
   Nobody could be seen out."
 - **Someone Marked was hanged, who can pass for one:** "Night 3: Edda, who was Marked, had been hanged that day and
   seemed a Minion, so the Vindictus hid the whole town. Nobody could be seen out."
+
+**Changing with the rule** (Michael, Dec 29; approved, not yet built):
+- **A Minion was hanged:** "Night 3: Edda, a Minion, had been hanged that day, so the Vindictus couldn't be seen out."
+- **Someone Marked was hanged:** "Night 3: Edda, who was Marked, had been hanged that day and seemed a Minion, so the Vindictus couldn't be seen out."
 
 Shown only once the case is over. Nothing during play mentions such a night.
 

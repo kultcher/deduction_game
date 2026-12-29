@@ -146,11 +146,11 @@ static func about(card: Dictionary) -> Array:
 				if homes[id] == blk and not (id in out):
 					out.append(id)
 	var d: Dictionary = card.get("data", {})
-	for key in ["pair", "nbrs", "seen", "trio"]:
+	for key in ["pair", "nbrs", "trio"]:
 		for x in d.get(key, []):
 			if not (x in out):
 				out.append(x)
-	if str(card.get("role", "")) == "wakeman" and str(d.get("who", "")) != "" and not (d["who"] in out):
+	if str(card.get("role", "")) == "nightwatch" and str(d.get("who", "")) != "" and not (d["who"] in out):
 		out.append(d["who"])   # seen out or not, it's about them
 	for key2 in ["executed", "nominator", "nominee", "person"]:
 		if d.has(key2) and str(d[key2]) != "" and not (d[key2] in out):
@@ -161,7 +161,7 @@ static func about(card: Dictionary) -> Array:
 
 ## Where people were, as markers for the Places & sightings view:
 ## [{who, block, loc, time, mark}] with mark "solid" (you saw it), "hollow" (someone told
-## you), "ability" (a gift's report: a Night Watch's list of who passed), "trace" (physical
+## you), "ability" (a gift's report: someone a Night Watch saw out), "trace" (physical
 ## evidence, no person).
 static func place_markers(card: Dictionary, learned_day: int = -1, learned_phase: int = -1) -> Array:
 	var k: String = card.get("kind", "")
@@ -190,9 +190,6 @@ static func place_markers(card: Dictionary, learned_day: int = -1, learned_phase
 		"info":
 			var d: Dictionary = card.get("data", {})
 			if card.get("role", "") == "nightwatch" and d.has("block"):
-				for who3 in d.get("seen", []):
-					out.append({"who": who3, "block": d["block"], "loc": "", "time": t, "mark": "dotted" if is_rumour else "ability"})
-			elif card.get("role", "") == "wakeman" and d.has("block"):
 				if d.get("out", false):   # someone not seen out is placed nowhere
 					out.append({"who": str(d.get("who", "")), "block": d["block"], "loc": "", "time": t, "mark": "dotted" if is_rumour else "ability"})
 			elif card.get("role", "") in ["dowser", "diviner"] and d.has("block"):

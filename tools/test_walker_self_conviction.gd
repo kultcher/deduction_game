@@ -90,13 +90,13 @@ func _init() -> void:
 	var c_nw: Array = [{
 		"id": "nw1", "kind": "report", "role": "nightwatch", "source": "a", "night": 1,
 		"duty_only": true, "observed_at": {"day": 1, "phase": "night"},
-		"data": {"block": "docks", "seen": []},
+		"data": {"block": "docks", "who": "b", "out": false},
 	}]
 	_check_walker("nightwatch", v_nw, c_nw, v_nw.people[0])
 	var nw_rep: Dictionary = {
 		"id": "nw_q", "kind": "report", "role": "nightwatch", "source": "a", "night": 1,
 		"observed_at": {"day": 1, "phase": "night"},
-		"data": {"block": "docks", "seen": ["b"]},
+		"data": {"block": "docks", "who": "b", "out": true},
 	}
 	var q_nw: float = CaseEval.chance_content(v_nw, nw_rep)
 	_check(is_equal_approx(q_nw, 1.0), "nightwatch: fixed chance_content is 1.0 (no free honesty credit, q=%.3f)" % q_nw)

@@ -205,10 +205,8 @@ const LINES = {
 	"day_only_here": "Nobody you can't see with your own two eyes right here.",
 	"day_you_were_there": "You were there. Are you testing me, or did you forget?",   # Michael, Dec 22
 	"duty_warden": "Posted at {target}'s door so the Demon couldn't get past me.",
-	"duty_nightwatch": "Watching {block}, like my gift demands.",
-	"nightwatch_withhold": "Telling you where I stood is plenty. Who walked past stays mine for now.",
-	"duty_wakeman": "Sitting up over {block}. Somebody has to.",
-	"wakeman_withhold": "You've got the place. The name's mine till I say otherwise.",
+	"duty_nightwatch": "Sitting up over {block}. Somebody has to.",
+	"nightwatch_withhold": "You've got the place. The name's mine till I say otherwise.",
 	"duty_lamplighter": "Walking the lamp route across town. Somebody has to.",
 	"duty_medium_hearth": "At {target}'s hearth, doing the Medium's work.",
 	"duty_medium_plain": "Out doing the Medium's work with the dead.",

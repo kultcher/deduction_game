@@ -107,14 +107,28 @@ What the Storyteller chooses, and why, is in [storyteller.md](../design/storytel
 
 **Working gift.** The hanged person's role. If they were Marked, they register as evil 65% of the time, 80% when leaning evil and 50% when leaning good. The role shown is then:
 - **leaning evil,** a Minion's that's really in play;
-- **otherwise,** any Minion's or Demon's on the script.
+- **otherwise,** any Minion's on the script, or the Demon's where a Scion could have risen: one was on the script, and five or more were alive before the hanging.
 
 **Broken gift.**
 
 | The hanged person was | Leaning evil, and about half the time otherwise | The rest of the time |
 |---|---|---|
-| Good | A Minion's role: never the Revenant, and not the Changeling from day 3 | Any other good role, or the Revenant |
-| Evil | The good role they claimed, or were going to | Another Minion's role, or the Demon's |
+| Good | The Minion a reading the town heard has already tied to them. Otherwise any but the Revenant, and not the Changeling from day 3 | A good role that makes them look like they lied for good reasons (below) |
+| Evil | The good role they claimed, or were going to | Another Minion's role, or the Demon's where a Scion could have risen |
+
+**The good role it names,** by what they'd claimed before the town:
+
+| They claimed | It names |
+|---|---|
+| A low-value gift | A valuable one nobody else has claimed. If all are claimed, any valuable one |
+| A valuable gift | The Veteran, if it's on the script and nobody living claims it |
+| Nothing | A valuable gift nobody has claimed |
+
+If none fits, it names a Minion: the tied one, or any plausible one, the Revenant included. It never names the reader's own gift.
+
+Valuable means what a good person would hide from the Demon (`SafetyLie.worth_hiding`), split for now like this:
+- **Valuable:** Augur, Chronicler, Confessor, Coroner, Diviner, Dowser, Gravedigger, Lamplighter, Magistrate, Medium, Monitor, Night Watch, Psychologist, Registrar, Seer, Warden.
+- **Low-value:** Archivist, Clerk, Gainsayer, Martyr, Rumormonger, Sexton, Surveyor, Veteran.
 
 ## Claiming the gift
 
@@ -139,14 +153,15 @@ The hints it can give are "a gift of the dead", "a gift of the gallows" and "a g
 
 | Who hanged | What it says |
 |---|---|
-| A good person | A Minion from the script, at random, with a chance that rises with how sure the vote was: at middling confidence, about 15% after a bare majority and 90% after a unanimous one. Otherwise the role they claimed. If they claimed none, a good role at random |
+| A good person | A Minion, with a chance that rises with how sure the vote was: at middling confidence, about 15% after a bare majority and 90% after a unanimous one. Otherwise the role they claimed. If they claimed none, a good role that nobody has claimed and no teammate means to |
 | A teammate | Their real role, or the one they claimed. Which it leans towards depends on who's bluffing, and it takes the other 35% of the time |
 | A Martyr who died for someone | The Martyr, always |
 
+- **Which Minion:** the one a reading has already tied to them, if the town or the bluffer has heard one. Otherwise any on the script, except the Changeling, which it may name only 1 time in 5, and after day 2 only if the town has heard of someone out at night who hasn't claimed a gift that walks. Never one a Gainsayer has ruled out before the town (`sim/false_minion.gd`).
 - **A Demon or Scion** leans towards giving a teammate up on its first such reading, and towards covering after that. **A Minion** leans towards covering, unless it's badly exposed.
 - **If the lie would hurt evil,** and it notices, it can name another good role instead.
 
-**Faking a dead Gravedigger.** An evil Medium can invent its last reading. It calls a hanged good person a Minion, and a hanged teammate whatever they claimed.
+**Faking a dead Gravedigger.** An evil Medium can invent its last reading. It calls a hanged good person a Minion, chosen the same way, and a hanged teammate whatever they claimed.
 
 ## The values
 
@@ -161,22 +176,14 @@ The hints it can give are "a gift of the dead", "a gift of the gallows" and "a g
 | `Storyteller.MARTYR_BROKEN_WRONG` | 0.1 | How often a broken reading gets a proven Martyr wrong |
 | `Roles.GRAVEDIGGER.hanging_lean` | 0.08 | Its lean towards any hanging |
 | `Evil.GRAVEDIGGER_FRAME_BASE`, `_CONF`, `_SURE` | 0.05, 0.2, 0.75 | The chance evil calls a hanged good person a Minion |
+| `Evil.FALSE_CHANGELING_CHANCE` | 0.2 | How often evil's bluff may name the Changeling at all |
 | `Evil.BLUFF_BLEND_PROB` | 0.35 | How often a bluffer takes its less favoured choice |
 | `Evil.KILL_INFO_CLAIM` | 3.0 | What a claim is worth to the Demon |
 
-**Tests:** `test_gravedigger_bluff`, `test_gravedigger_lean`, `test_storyteller_batch1`, `test_proven_good_never_evil`, `test_execution_aftermath`, `test_bluff_blend`.
+**Tests:** `test_false_minion`, `test_gravedigger_bluff`, `test_gravedigger_lean`, `test_storyteller_batch1`, `test_proven_good_never_evil`, `test_execution_aftermath`, `test_bluff_blend`.
 
 ---
 
 # Part 3. Where they differ
 
-*Michael agreed with the draft's four suggestions on Dec 28, and made the third more particular. None of it is built.*
-
-| | Should | Does today | Who |
-|---|---|---|---|
-| 1 | A reading says "the Demon" only where a Scion could have risen. | A Marked person, or an evil one read by a broken gift, can read as "the Demon" with no Scion on the script. It can happen on Lesser Evils. | Quill |
-| 2 | The Minion a false reading names is the one a reading has already tied to that person, if there is one. | It's picked at random: from the plausible ones for a broken gift, from the whole script for evil. | Quill (broken), Beadle (evil) |
-| 3 | A broken reading that names another good role follows what the dead person claimed, as in Part 1. | Any other good role, or the Revenant, at random. | Quill |
-| 4 | Evil's bluff rarely says the Changeling, and guesses only gifts nobody has claimed. | Any Minion on the script. For someone who claimed nothing, any good role on it. | Beadle |
-
-*For a hanged evil person, the random half stays as it is, apart from row 1.*
+*Nowhere now. Michael agreed with the draft's four suggestions on Dec 28, and made the third more particular. All four are built (Dec 29; Part 2 describes them).*

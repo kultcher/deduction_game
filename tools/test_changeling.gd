@@ -346,8 +346,8 @@ func _rules() -> void:
 	var watcher = goods[0] if goods[0] != w.by_id.get(w.changeling_face) else goods[1]
 	var nw = C.role_def("nightwatch")
 	var rd: Dictionary = nw.generate_reading(w, watcher, {"watch_block": C.BLOCKS.keys()[0]}, null)
-	var seen: Array = rd.get("data", rd.get("entry", {}).get("data", {})).get("seen", [])
-	check(not seen.is_empty() and w.changeling_face in seen and not cl.id in seen or watcher.gift_broken(), "a Night Watch's reading names the face it saw, not the Changeling (%s)" % [seen])
+	var faces: Array = nw.faces_out(w, watcher.id, C.BLOCKS.keys()[0])
+	check(w.changeling_face in faces and not cl.id in faces and (watcher.gift_broken() or (rd.data.out and rd.data.who in faces)), "a Night Watch is shown the face, not the Changeling, and tells of someone it was shown (%s, of %s)" % [rd.data, faces])
 	# The bell: it still walks every block, in its own face.
 	w.sexton_suppression_night = w.day
 	w._night_movement("", "", null, "")
@@ -465,7 +465,7 @@ func _judge() -> void:
 	check(_prof(on, [card, toll2], "a")[0] > _prof(off, [card, toll2], "a")[0] * 1.5, "a toll on another night leaves this night's face open")
 	# A Night Watch list may name a face: one naming a good soul out on the hill weighs less
 	# against it with a Changeling on the script.
-	var watch: Dictionary = {"id": "nw", "kind": "report", "source": "c", "role": "nightwatch", "night": 1, "block": "hill", "data": {"block": "hill", "seen": ["a"]}, "observed_at": {"day": 1}}
+	var watch: Dictionary = {"id": "nw", "kind": "report", "source": "c", "role": "nightwatch", "night": 1, "block": "hill", "data": {"block": "hill", "who": "a", "out": true}, "observed_at": {"day": 1}}
 	var w_on: Array = _prof(on, [watch], "a")
 	var w_off: Array = _prof(off, [watch], "a")
 	check(w_on[0] > w_off[0], "a Night Watch list may name the stolen face (%.4f against %.4f)" % [w_on[0], w_off[0]])
@@ -563,18 +563,13 @@ func _one_face(on: Dictionary, off: Dictionary) -> void:
 	var no_face: Dictionary = off.duplicate()
 	no_face["timeline"] = proven.timeline
 	check(is_equal_approx(_prof(no_face, both, "a")[0], sure), "no Changeling on the script: nothing changes")
-	# A Night Watch list's error is by person too, whoever else it names (Codex on #911). A good
-	# soul seen out on the hill by the watch: likelier real with h's glimpse accounted for, the same
-	# whether or not the list also names h, whose own allowance doesn't change.
-	var watch: Dictionary = {"id": "nw", "kind": "report", "source": "c", "role": "nightwatch", "night": 1, "block": "hill", "data": {"block": "hill", "seen": ["a"]}, "observed_at": {"day": 1}}
-	var both_named: Dictionary = watch.duplicate(true)
-	both_named.data.seen = ["a", "h"]
+	# A Night Watch report's error is by person too (Codex on #911). A good soul seen out on the hill by the
+	# watch: likelier real with h's glimpse accounted for, and h's own allowance doesn't change.
+	var watch: Dictionary = {"id": "nw", "kind": "report", "source": "c", "role": "nightwatch", "night": 1, "block": "hill", "data": {"block": "hill", "who": "a", "out": true}, "observed_at": {"day": 1}}
 	var l_before: float = _prof(on, [both[1], watch], "a")[0]
 	var l_after: float = _prof(proven, [both[1], watch], "a")[0]
-	check(l_after < l_before, "a watch list naming a counts for more too (%.4f, was %.4f)" % [l_after, l_before])
-	check(is_equal_approx(_prof(proven, [both[1], both_named], "a")[0], l_after), "whether or not it also names h")
-	check(absf(_prof(proven, [both[1], both_named], "h")[0] - _prof(on, [both[1], both_named], "h")[0]) < 1e-7, "h's own allowance on a list doesn't change")
-	check(absf(_prof(proven, [both[1], watch], "h")[0] - _prof(on, [both[1], watch], "h")[0]) < 1e-7, "nor when the list leaves h out")
+	check(l_after < l_before, "a watch report naming a counts for more too (%.4f, was %.4f)" % [l_after, l_before])
+	check(absf(_prof(proven, [both[1], watch], "h")[0] - _prof(on, [both[1], watch], "h")[0]) < 1e-7, "and h's own allowance doesn't change")
 	# So is a glimpse naming several people, as a Night Watch list told on becomes
 	# (LiveAssessment._unattributed_report; Codex on #911), in whichever order it's heard.
 	var pair: Dictionary = _seen("a", "c", "hill")
@@ -648,8 +643,8 @@ func _face_estimate() -> void:
 	# lied-about-me roll, Michael, Dec 7), so the face's part shows.
 	listener.traits["confidence"] = 0.0
 	var g_sight: float = LieGuilt.guilt(w, listener, teller.id, {"kind": "sighting", "night": 0, "block": "square"})
-	var g_watch: float = LieGuilt.guilt(w, listener, teller.id, {"kind": "nightwatch", "night": 0, "block": "square", "seen": [listener.id]})
-	var nw_card: Dictionary = {"kind": "report", "role": "nightwatch", "source": teller.id, "night": 0, "data": {"seen": [listener.id]}}
+	var g_watch: float = LieGuilt.guilt(w, listener, teller.id, {"kind": "nightwatch", "night": 0, "block": "square"})
+	var nw_card: Dictionary = {"kind": "report", "role": "nightwatch", "source": teller.id, "night": 0, "data": {"who": listener.id, "out": true}}
 	var g_watch_alone: float = 1.0 - SourceDoubt.innocent_share_of_claim(LieGuilt.view_for(w, listener), nw_card, listener.id)
 	check(g_watch >= 0.0 and g_watch < g_watch_alone - 1e-4, "a Night Watch naming me: the face clears it further than a broken watch alone (%.3f against %.3f)" % [g_watch, g_watch_alone])
 	check(g_sight >= 0.0 and g_sight < 1.0 and g_watch <= g_sight + 1e-9, "and it's no surer a lie than a glimpse of me (%.3f, %.3f)" % [g_watch, g_sight])
@@ -667,29 +662,22 @@ func _face_estimate() -> void:
 
 
 ## Source doubt, as the belief refresh derives it (SourceDoubt.derive, before the judge): a
-## glimpse that may be the stolen face isn't a caught lie in full (Codex on #780), neither my
-## own glimpse against someone's home alibi nor a Night Watch naming me on a night I spent home.
+## glimpse that may be the stolen face isn't a caught lie in full (Codex on #780), as with my own
+## glimpse against someone's home alibi. A Night Watch naming me is weighed by the judge itself (Lantern, Dec 28; test_nightwatch_false_word).
 func _derive_face(plan: Dictionary, listener, teller) -> void:
 	var sighting: Dictionary = {"id": "own-glimpse", "fact_id": "own-glimpse", "kind": "sighting", "source": listener.id, "subject": teller.id, "subjects": [teller.id],
 		"block": "square", "night": 0, "observed_at": {"day": 0, "phase": "night"}}
 	var alibi: Dictionary = {"id": "their-alibi", "fact_id": "their-alibi", "kind": "alibi", "source": teller.id, "subject": teller.id, "subjects": [teller.id],
 		"night": 0, "observed_at": {"day": 0, "phase": "night"}}
-	var watch: Dictionary = {"id": "their-watch", "fact_id": "their-watch", "kind": "report", "role": "nightwatch", "source": teller.id, "subject": "", "subjects": [listener.id],
-		"night": 0, "block": "square", "data": {"block": "square", "seen": [listener.id]}, "observed_at": {"day": 0, "phase": "night"}}
 	var sd_on: Dictionary = _derive_with(plan, [sighting, alibi], ["changeling", "scion"])
 	var sd_off: Dictionary = _derive_with(plan, [sighting, alibi], ["scion", "revenant"])
-	var nw_on: Dictionary = _derive_with(plan, [watch], ["changeling", "scion"])
-	var nw_off: Dictionary = _derive_with(plan, [watch], ["scion", "revenant"])
 	var nk: String = "%s:0" % teller.id
 	var fc: float = Activity.view_face_chance(_view_with(plan, [], ["changeling", "scion"]), 0)
 	check(fc > 0.0, "a face chance on the first night (%.3f)" % fc)
 	var a_off: float = float(sd_off.pre_eval.get(nk, 0.0))
 	var a_on: float = float(sd_on.pre_eval.get(nk, 0.0))
 	check(a_off > 0.0 and a_on < a_off and absf(a_on - a_off * (1.0 - fc)) < 0.02, "my glimpse against their home alibi: a caught lie only where it wasn't the face (%.3f with, %.3f without)" % [a_on, a_off])
-	var h_off: float = float(nw_off.get("honest", {}).get(nk, 0.0))
-	var h_on: float = float(nw_on.get("honest", {}).get(nk, 0.0))
-	print("derive: alibi night doubt %.3f with a Changeling, %.3f without; watch night honest %.3f with, %.3f without" % [a_on, a_off, h_on, h_off])
-	check(h_off > 0.0 and h_on < h_off and absf(h_on - h_off * (1.0 - fc)) < 0.02, "a Night Watch naming me: its night voided only where it wasn't the face (%.3f with, %.3f without)" % [h_on, h_off])
+	print("derive: alibi night doubt %.3f with a Changeling, %.3f without" % [a_on, a_off])
 
 func _view_with(plan: Dictionary, extra: Array, minions: Array) -> Dictionary:
 	var v: Dictionary = plan.prepared.view.duplicate()
@@ -702,7 +690,7 @@ func _derive_with(plan: Dictionary, extra: Array, minions: Array) -> Dictionary:
 	judged["prepared"] = plan.prepared.duplicate()
 	judged.prepared["view"] = _view_with(plan, extra, minions)
 	# A list that can't be weighed as broken (no Poisoner or Delusional to mix): the void rule's
-	# case (SourceDoubt.list_broken_chance 0).
+	# case.
 	judged.prepared.view["live_activity"] = false
 	judged.prepared["listener"] = plan.prepared.listener.duplicate(true)
 	judged.prepared.listener.knowledge["own_outings"] = {"0": false}

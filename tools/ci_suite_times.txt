@@ -8,7 +8,8 @@
 test_ability_log 10.8
 test_agency_s1_new_vs_held 100.9
 test_agency_s1_quick 43.7
-test_agency_s2_days 780.1
+test_agency_s2_days 1200
+test_agency_s2_days_today 500
 test_agency_s2b_reminder 543.4
 test_agency_s3_insight 142.4
 test_agency_s4_add_cards 182.4
@@ -216,7 +217,6 @@ test_kill_proof 47.8
 test_kill_score_roles 21.1
 test_kill_wheel 5.8
 test_known_lie_role 7.4
-test_lamp_bluff_drop 165.3
 test_lamplighter_bluff 5.5
 test_lamplighter_count_mix 17.0
 test_liars_watch_list 5.7
@@ -284,9 +284,11 @@ test_new_case_scripts 10.9
 test_night0_fake_sightings 22.3
 test_night_order 8.8
 test_night_sighting_rebuttal 59.1
+test_night_watch 6.6
+test_nightwatch_bluff 51.5
 test_nightwatch_bluff_teammates 157.9
-test_nightwatch_same_face 3.8
-test_nightwatch_whole_list 5.6
+test_nightwatch_false_word 12.0
+test_nightwatch_judge 11.1
 test_no_art 4.1
 test_no_secret_worlds 4.5
 test_nomination_and_evil_tuning 4.2
@@ -443,7 +445,6 @@ test_storyteller_deal 271.9
 test_storyteller_demon_frame 4.8
 test_storyteller_frames 6.2
 test_storyteller_lean 22.2
-test_storyteller_phantom_changeling 6.0
 test_storyteller_self_proving 8.2
 test_storyteller_steward_dec7 5.2
 test_street_sighting_claimed 5.4
@@ -467,6 +468,7 @@ test_town_note 8.2
 test_town_ui 10.0
 test_town_vibe 4.8
 test_trace_art 4.3
+test_trace_reasons 65
 test_trace_solver 28.7
 test_trapped_explanation 11.0
 test_travel_confirm 7.1
@@ -496,9 +498,6 @@ test_vote_callouts 5.0
 test_vote_hands 5.3
 test_vote_shape 3.2
 test_vouch_caught 65.0
-test_wakeman 6.6
-test_wakeman_bluff 51.5
-test_wakeman_judge 11.1
 test_walker_read 5.2
 test_walker_self_conviction 4.2
 test_ward_thanks 12.4

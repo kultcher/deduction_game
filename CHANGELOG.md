@@ -8,9 +8,44 @@ decisions that haven't reached main.
 Dates are Michael's (US Eastern). The log starts on Dec 6, 2026. For earlier work, see
 `BACKLOG_COMPLETED.md` and `docs/handoff/`.
 
+## Dec 29, 2026
+
+### The new Night Watch (Quill, with Beadle, Lantern and Herald)
+The Wakeman's rules replace the old Night Watch's and keep the old name (Michael). Golden re-baselined. #1642
+- **Each night it learns one person who was out on a block, or one who wasn't,** and says nothing of anyone else. Nobody is cleared by being left off a list any more.
+- **You can still ask it to watch a block.** A Changeling wearing its own face can be the night's whole report.
+- **To the Demon it's worth as much as a Seer.** Evil no longer avoids bluffing the Lamplighter beside one.
+- **Measured, nobody playing:** with a real one in 100 ten-person games, good won 40, against 41 with the old. When evil bluffed it in 40 games, the bluffer was hanged in 18, down from 26.
+
+### Evil's behaviour (Beadle)
+- **Evil lets a Minion go once at least four in five voters are behind hanging them,** instead of nominating somebody else to save them. It still tries to save its Demon (playtest 90566). #1659
+- **Nobody who has nominated someone says at the same meeting that they'd rather hang another** (playtest 90566). #1659
+
+### Watching and reading (Beadle, Quill, Lantern)
+- **Your lookout sees someone who goes out and is killed that night** (Michael). They used to be under "You didn't see", which made a true Warden look like a liar in playtest 90566. #1653
+- **A Gravedigger says "the Demon" of someone who wasn't only where a Scion could have risen** (Michael). Otherwise everyone could tell the reading was wrong. #1657
+- **A lying Medium's account says nothing about the town** (Michael). People used to take the dead person's reading as evidence even while supposing the Medium had made it up. An unlikely account now tells against the Medium instead, honest ones
+  included. Golden re-baselined. #1646
+
+### Art (Limner)
+- **Finnegan's sad, stern and worried faces** no longer show a second moustache on the cheek (Michael). #1652
+
+### Being tested
+- **Reasoning styles** (Michael): small rules, mixed differently for each person, so that people weigh the same clue differently and argue earlier. They let go late in the game, so your cases still land. Lantern is testing it; nothing in the game has
+  changed. #1656
+
+### Decided, not yet built
+- **The Vindictus (experimental) hides only itself** on the night after a Minion's hanging, not the whole town (Michael). The old rule was too easy to confirm, which proved the hanged person was a Minion. Hiding all of evil was
+  dropped, since anyone seen out would have been proved good. Beadle and Lantern, after the Night Watch switch. #1651
+- **When a case moves someone more on another person than on the accused, they say so** (Michael). In playtest 90566, a case against Jory turned everyone on Desmond, and nobody mentioned it. The lines wait for Michael. Beadle and Herald.
+
 ## Dec 28, 2026
 
-### What people say (Quill, Beadle, Lantern)
+### What people say (Quill, Beadle, Lantern, Herald)
+- **Everyone at a meeting remembers a Burden told there,** honest or a bluff (Michael). They used to forget it unless you put it in a case, as with Howell's love in playtest 76676. In 80 matched pairs of ten-person games it changed the winner in 9, 6 of them to good.
+  Golden re-baselined. #1633
+- **A trace at a murder scene is a reason to accuse someone only if it raised the speaker's suspicion** (playtest 69657). In four towns, 9 of 29 traces given as reasons had done nothing against the suspect. #1647
+- **Desmond, Isobel and Odette have new and reworded lines** (Michael), the first batch of the voice pass. #1641
 - **People say what really made them suspect someone** (Michael). "They said they were home last night, but Bartholomew saw them out" replaces "Bartholomew saw them out at night". If the
   contradicting card isn't public, the speaker only hints at it. Golden re-baselined, spoken words only. #1591
 - **"I have my reasons, but I'm not ready to say" no longer proves someone good** (Michael). Evil can say it too, if the gift it's bluffing gives readings, and it gives the same answer
@@ -30,6 +65,8 @@ Dates are Michael's (US Eastern). The log starts on Dec 6, 2026. For earlier wor
 - **Evil's made-up lamp count goes one low only to frame someone who claims to walk** (Michael). It will rarely show. #1631
 - **A made-up lamp count no longer hides a secretly walking teammate twice,** which could make it "nobody was out" on a night the Demon killed. #1608
 - **Evil can say "Someone evil wants me blamed" over a true sighting it has denied,** so the line no longer hints that whoever says it is good. It will seldom show. #1608
+- **Evil's Monitor and Gravedigger bluffs never name a role at random** (Michael). A bluffed Monitor accounts for whoever claims to have crossed its street, or names a Minion that isn't in play and fits the night. A bluffed Gravedigger calls a hanged good person the Minion an
+  earlier reading tied to them, if there is one. #1643
 
 ### The Storyteller (Beadle, Quill)
 - **It chooses whom a true rumour names beside the burdened person** (Michael). Leaning evil, it's whoever could best use a claim of that Burden, or a good person evil isn't framing. They're evil
@@ -66,6 +103,8 @@ Dates are Michael's (US Eastern). The log starts on Dec 6, 2026. For earlier wor
   Demon. #1571
 - **A Registrar's "yes" about the Scion is true after it rises too** (Michael). #1589
 - **A Registrar's "no" counts against the Town Hall's record** (Michael), when nobody else is left who could hold a gift that's in play. #1592
+- **An honest Veteran no longer clears the real Demon after a Scion rises** (Michael). The block their attacker came from is compared with whoever was the Demon that night. Golden re-baselined, in private suspicions only. #1626
+- **Claiming an Unrequited love after being seen out counts against someone much less** (Michael). It now leaves a real holder about where the sighting did. #1636
 
 ### Experimental roles (Beadle)
 None of these was seen in a played game; the maintenance report found them by reading the code. #1607
@@ -79,11 +118,11 @@ None of these was seen in a played game; the maintenance report found them by re
 - **Three slow test suites find a fitting town sooner.** No check was dropped. #1590
 - **A change to how Burden claims are weighed was undone the same day.** It made people suspect someone far too much for claiming an Unrequited love after being seen out. #1609, #1613
 - **Cases with the Maniac are quicker to work out,** with nothing changed in play. One playtest replay took about 3% less time from the second change. Argon. #1615, #1628
+- **A slow test of how cases fade finds its comparison town again.** Tests only. #1639
 - **Tidying:** five numbers moved into the tuning file with their values unchanged, and the complete test run has longer before it's cut off. #1604, #1616
 
 ### Decided, not yet built
-- **The Wakeman replaces the Night Watch and takes its name** (Michael). The old one, with its whole list, is too strong. Quill leads. #1627
-- **The Monitor** (Michael): a broken reading always has a purpose, evil's bluff accounts for neighbours who claim to walk and never names a random role, and a walking Demon will rarely live on its street. Quill and Beadle. #1637
+- **The Monitor and the Gravedigger, the rest of it** (Michael): broken readings always have a purpose, and a walking Demon will rarely live on a Monitor's street. Evil's side was built the same day. Quill. #1637, #1640
 - **How the town should reason** (Michael). Two old rules are retired: that every card counts alone, always, and that suspicion adds up to the number of evil people. People give each other's strong clues too
   much credence, and Lantern is testing ways round it. The game hasn't changed. The direction is in `DESIGN.md`. #1586, #1588, #1598
 

@@ -24,7 +24,7 @@ static func _augment_joint_leave_one_out(
 	# A) Movement-level leave-one-out: e.g., complete Vigil / coverage ruling out `pid`'s claimed duty walk.
 	if LiveActivity.available(view):
 		var t_person: Dictionary = view.people[p_idx]
-		var pid_duty_cards: Array = attended.filter(func(c): return not c.get("quoted", false) and str(c.get("source", "")) == pid and str(c.get("kind", "")) == "report" and str(c.get("role", "")) in ["nightwatch", "wakeman", "warden", "medium", "lamplighter"])
+		var pid_duty_cards: Array = attended.filter(func(c): return not c.get("quoted", false) and str(c.get("source", "")) == pid and str(c.get("kind", "")) == "report" and str(c.get("role", "")) in ["nightwatch", "warden", "medium", "lamplighter"])
 		if not pid_duty_cards.is_empty():
 			var full_lg: float = LiveActivity._likelihood(view, attended, t_person, "good")
 			var full_ld: float = LiveActivity._likelihood(view, attended, t_person, "demon")
@@ -226,6 +226,13 @@ static func _connections_drop(ctx: Dictionary, cid: String, pid: String, pr0: Di
 	if full_p < 0.0 or wo_p < 0.0:
 		return null
 	return CaseEval.shift(pr0.evil, full_p) - CaseEval.shift(pr0.evil, wo_p)
+
+
+## What a trace at a murder scene did to the listener's shift against `pid`, as _connections_drop. 0 where there's no belief to ask (a Test juror,
+## tools), or they don't hold it.
+static func _trace_drop(ctx: Dictionary, cid: String, pid: String, pr0: Dictionary) -> float:
+	var drop: Variant = _connections_drop(ctx, cid, pid, pr0)
+	return float(drop) if drop != null else 0.0
 
 
 ## The ids `_loo_post` takes for "remove nothing": LOO_FULL with the full fits, LOO_NONE with

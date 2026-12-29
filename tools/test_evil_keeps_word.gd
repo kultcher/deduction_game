@@ -149,7 +149,7 @@ func _run(g) -> void:
 	# "I can't say better than that". Injected: a Night Watch bluff's made-up report, told the town.
 	m.claim_public = true
 	m.claimed_role = "nightwatch"
-	var e: Dictionary = {"role": "nightwatch", "day": 1, "fake": true, "shared": true, "data": {"block": t.home_block, "seen": [t.id]}, "text": "I watched and saw %s out" % t.name}
+	var e: Dictionary = {"role": "nightwatch", "day": 1, "fake": true, "shared": true, "data": {"block": t.home_block, "who": t.id, "out": true}, "text": "I watched and saw %s out" % t.name}
 	m.info_log.append(e)
 	_check(not Evil.told_town_against(w, m, t.id), "not told the town: nothing to name")
 	Evil.note_told_town(w, m.id, e)

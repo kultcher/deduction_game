@@ -8,7 +8,7 @@
 ## too; `why` says what stopped it: "poisoned", "delusional" or "bell". A choice of nobody has no row.
 ##
 ## A gift that goes by a place, by a hanging or by what was said chose nobody (Michael, Dec 25), so the
-## Night Watch, Monitor, Wakeman, Dowser, Gravedigger and the like are never here.
+## Night Watch, Monitor, Dowser, Gravedigger and the like are never here.
 extends RefCounted
 
 const C = preload("res://sim/content.gd")

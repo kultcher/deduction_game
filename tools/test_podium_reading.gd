@@ -40,14 +40,15 @@ func _init() -> void:
 	quit(1 if fails else 0)
 
 
-## Day 2: a living Seer, an evil soul, and two unburdened good souls whose own gift is soon all told.
+## Day 2: a living Seer, an evil soul, and two unburdened good souls whose own gift is soon all told, the first of whom could tell the Seer to look at the other.
 func _pick(g) -> Dictionary:
 	var w = g.w
 	var seer: Array = w.living_good().filter(func(n): return n.role == "seer")
 	var plain: Array = w.living_good().filter(func(n): return n.role != "seer" and str(n.secret_mod) == "" and not n.silenced and not Podium._ongoing_info(str(n.role)))
 	var ev: Array = w.evil_team().filter(func(n): return n.alive and not n.silenced)
 	plain.sort_custom(func(a, b): return int(Podium.options(w, a).gift != "") > int(Podium.options(w, b).gift != ""))
-	if seer.is_empty() or plain.size() < 2 or ev.is_empty() or Podium.options(w, plain[0]).gift == "":
+	if seer.is_empty() or plain.size() < 2 or ev.is_empty() or Podium.options(w, plain[0]).gift == "" \
+			or load("res://sim/mind_defence.gd").look_elsewhere(w, plain[0], _card(seer[0], plain[0], plain[1]), seer[0].id).is_empty():
 		return {}
 	return {"seer": seer[0].id, "plain": plain[0].id, "other": plain[1].id, "evil": ev[0].id}
 

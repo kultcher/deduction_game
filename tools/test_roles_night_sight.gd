@@ -290,7 +290,7 @@ func _semantics() -> void:
 	check(not History.alive_at_night(view, "b", 2) and History.alive_at_night(view, "c", 2), "Martyr substitution kills only the Martyr")
 	check(History.executed(view, "f", 1) and not History.executed(view, "g", 1), "execution bookkeeping does not confuse night deaths")
 	check(History.observer_alive(view, "f", {"day": 1, "phase": "morning"}) and not History.observer_alive(view, "f", {"day": 1, "phase": "night"}), "execution-day daytime reading precedes death while night reading does not")
-	var watch = report("watch", "c", "nightwatch", {"block": "square", "seen": ["d", "e"]})
+	var watch = report("watch", "c", "nightwatch", {"block": "square", "who": "d", "out": true})
 	var home = {"id": "home", "kind": "alibi", "source": "d", "subject": "d", "night": 1, "observed_at": {"day": 1, "phase": "night"}}
 	check(not Solver.solve(view, [watch, home], {}, {}, knowledge).movement_ok, "Watch list challenges each named person's home alibi")
 	check(Solver.solve(view, [watch], {}, {}, knowledge).movement["1"].forced_out.has("c"), "watcher is also out on duty")
@@ -307,7 +307,7 @@ func workshop_nightwatch_grav__live() -> void:
 		var source = g.w.npcs[0]
 		var target = g.w.npcs[1]
 		GameBoard.add_card(g, {"kind": "execution", "source": "player", "subject": [target.id], "day": 1, "phase": 2, "text": "Public execution fixture"})
-		var data: Dictionary = {"block": "square", "seen": [target.id]} if role == "nightwatch" else {"executed": target.id, "role": "poisoner"}
+		var data: Dictionary = {"block": "square", "who": target.id, "out": true} if role == "nightwatch" else {"executed": target.id, "role": "poisoner"}
 		var night: int = 0 if role == "nightwatch" else 1
 		var number = GameBoard.add_card(g, {"kind": "info", "source": source.id, "role": role, "day": night, "phase": 3, "data": data, "text": "New supported report " + role})
 		var board = Canvas.new(Live.view(g))

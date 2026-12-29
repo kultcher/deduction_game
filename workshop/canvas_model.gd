@@ -528,6 +528,8 @@ func add_modifier(id: String, mode: String, attribution: String = "") -> String:
 		return "Nothing in this town could have fooled that gift."
 	if mode == "delusional" and not RC.delusion_possible(view):
 		return "No one in this town can be Delusional."
+	if mode == "delusional" and not RC.delusional_allowed(view, report):
+		return "Nothing in this town could have fooled that gift."
 	for node in nodes.values():
 		if node.kind == "modifier" and node.card == report.id:
 			node.mode = mode

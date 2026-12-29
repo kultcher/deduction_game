@@ -42,7 +42,7 @@ func _words() -> void:
 	var said := func(card: Dictionary, beside: Dictionary = {}, told: Callable = yes) -> String:
 		return Spoken.clause(w, n, "nisha", {"card": card, "beside": beside, "why": ""}, told)
 	var home := _card("alibi", "nisha", {"block": "docks"})
-	var watch := _card("report", "nisha", {"role": "nightwatch", "data": {"block": "market", "seen": []}})
+	var watch := _card("report", "nisha", {"role": "nightwatch", "data": {"block": "market", "who": "edda", "out": false}})
 	var seen := _card("sighting", "jory", {"subject": "nisha", "subjects": ["nisha"], "block": "docks"})
 	var saw_edda := _card("sighting", "nisha", {"subject": "edda", "subjects": ["edda"], "block": "docks"})
 	var nobody := _card("report", "nisha", {"role": "monitor", "data": {"block": "docks", "walked": false}})
@@ -217,8 +217,7 @@ func _bluffed_hint() -> void:
 		w.evil_plan["bluffs"][evil.id] = role
 		evil.info_log = evil.info_log.filter(func(e): return int(e.get("day", -1)) != night)
 		if block != "":
-			evil.info_log.append({"role": role, "day": night, "phase": C.NIGHT, "fake": true, "shared": false, "data": {"block": block, "seen": [], "who": good.id, "out": false}})
-			w.evil_plan["fake_watch"][str(night)] = block   # as Night Watch's generate_bluff_reading notes it
+			evil.info_log.append({"role": role, "day": night, "phase": C.NIGHT, "fake": true, "shared": false, "data": {"block": block, "who": good.id, "out": false}})
 
 	walked.call(good, there)
 	check(hint.call(good) == Spoken.UNTOLD, "a good soul who walked past has cause to doubt it")
@@ -227,18 +226,18 @@ func _bluffed_hint() -> void:
 
 	# Evil's real walk is never the ground, whatever it's bluffing.
 	walked.call(evil, there)
-	for role in ["seer", "monitor", "warden", "confessor", "medium", "nightwatch", "wakeman"]:
+	for role in ["seer", "monitor", "warden", "confessor", "medium", "nightwatch"]:
 		bluffs.call(role)
 		evil.warden_log[str(night)] = w.living().filter(func(x): return x != evil)[0].id
 		check(hint.call(evil) == "", "evil out there for real, bluffing %s with nothing made up for that night, says nothing" % role)
 	evil.warden_log.erase(str(night))
-	for role in ["nightwatch", "wakeman"]:
+	for role in ["nightwatch"]:
 		bluffs.call(role, evil.home_block)
 		check(hint.call(evil) == "", "nor bluffing %s with its watch kept elsewhere" % role)
 
 	# Its bluff is, wherever it really was; and then the words are a good soul's.
 	walked.call(good, there)
-	for role in ["nightwatch", "wakeman"]:
+	for role in ["nightwatch"]:
 		bluffs.call(role, there)
 		for real in [there, evil.home_block]:
 			walked.call(evil, real)

@@ -1,10 +1,10 @@
-## Who a lying Night Watch leaves off its list says next to nothing (playtest 35941, Hollis's lists
-## against Dorian; Michael, Dec 21). An evil soul bluffing the Night Watch says "nobody stirred" on
+## Whom a lying Night Watch says it didn't see says next to nothing (playtest 35941, Hollis's lists
+## against Dorian; Michael, Dec 21). An evil soul bluffing the Night Watch says it didn't see them out on
 ## the home block of a claimed Lamplighter, who walked every block that night. Where the watcher is
-## evil, the listener's view of the Lamplighter must barely move; where it's good, the list is a real
+## evil, the listener's view of the Lamplighter must barely move; where it's good, the report is a real
 ## contradiction and must count.
 ## The deal is a real one (FixtureSeeds.search_deal): a good Lamplighter who claims it, and a Minion
-## who claims the Night Watch and tells the false list, as sim/roles/nightwatch.gd's bluff words it.
+## who claims the Night Watch and tells the false report, as sim/roles/nightwatch.gd's bluff words it.
 ##   godot --headless --path . --script res://tools/test_liars_watch_list.gd
 extends SceneTree
 
@@ -72,8 +72,8 @@ func _init() -> void:
 		FixtureSeeds.inject_claim(lamp, "lamplighter")
 		FixtureSeeds.inject_claim(liar, "nightwatch")
 		Mind.hear_claim(w, hears, lamp.id, "lamplighter", 1.0, "told")
-		var entry: Dictionary = {"day": 1, "phase": 3, "role": "nightwatch", "shared": true, "fake": true, "data": {"block": lamp.home_block, "seen": []},
-			"text": "I watched %s: I saw nobody" % C.block_name(lamp.home_block)}
+		var entry: Dictionary = {"day": 1, "phase": 3, "role": "nightwatch", "shared": true, "fake": true, "data": {"block": lamp.home_block, "who": lamp.id, "out": false},
+			"text": "I watched %s: I didn't see %s out" % [C.block_name(lamp.home_block), lamp.name]}
 		liar.info_log.append(entry)
 		Mind.apply_info(w, hears, liar, entry, 1.0)
 		g._workshop_evaluations.erase(hears.id + ":good")
@@ -82,13 +82,13 @@ func _init() -> void:
 		var view: Dictionary = g._workshop_plans.get(hears.id + ":good", {}).get("prepared", {}).get("view", {})
 		var claim: Array = view.get("cards", []).filter(func(c): return str(c.kind) == "claim" and str(c.get("source", "")) == lamp.id).map(func(c): return c.id)
 		var list: Array = view.get("cards", []).filter(func(c): return str(c.kind) == "report" and str(c.get("role", "")) == "nightwatch" and str(c.get("source", "")) == liar.id).map(func(c): return c.id)
-		check(claim.size() == 1 and list.size() == 1, "the listener holds the Lamplighter's claim and the false list (seed %d)" % int(found.get("seed", -1)))
+		check(claim.size() == 1 and list.size() == 1, "the listener holds the Lamplighter's claim and the false report (seed %d)" % int(found.get("seed", -1)))
 		if claim.size() == 1 and list.size() == 1:
 			var before: Dictionary = _split(view, claim, hears.id, lamp.id, liar.id)
 			var after: Dictionary = _split(view, claim + list, hears.id, lamp.id, liar.id)
 			var lr_lies: float = _odds(after.lies) / _odds(before.lies)
 			var lr_honest: float = _odds(after.honest) / _odds(before.honest)
-			check(lr_lies < 2.0, "where the watcher is lying, \"nobody stirred\" barely moves the Lamplighter (%.2f to %.2f, x%.1f)" % [before.lies, after.lies, lr_lies])
+			check(lr_lies < 2.0, "where the watcher is lying, \"I didn't see them out\" barely moves the Lamplighter (%.2f to %.2f, x%.1f)" % [before.lies, after.lies, lr_lies])
 			check(lr_honest > 2.0 * lr_lies and lr_honest > 2.0, "where the watcher is honest, it counts (%.2f to %.2f, x%.1f)" % [before.honest, after.honest, lr_honest])
 	print("Liar's watch list: %d checks, %d failures" % [checks, fails])
 	quit(1 if fails else 0)

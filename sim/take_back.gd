@@ -91,10 +91,6 @@ static func next_gift(w, n) -> Dictionary:
 static func _fits(w, n, role: String) -> bool:
 	if role in w.evil_plan.get("bluffs", {}).values() + [str(n.claimed_role)] or C.ROLES.get(role, {}).get("align", "") != "good":
 		return false
-	# Not the Lamplighter once it knows of a Night Watch, who could show its counts wrong, as for a planned bluff (Michael, Dec 22; Bailiff on #1468).
-	var Lamp = load("res://sim/lamp_bluff.gd")
-	if role == Lamp.OLD and Lamp.learned_of(w, n, Lamp.RIVAL) != "":
-		return false
 	if (role == "monitor" or C.ROLES[role].get("night_walk", false)) and _evil().has_shared_window_sighting(w, n):
 		return false
 	return seen_out(w, n).keys().all(func(nd): return would_cover(w, n, role, nd))
@@ -139,10 +135,10 @@ static func _known(_w, n, g) -> String:
 	var role: String = _evil().known_role(n, g)
 	return role if not role in ["", "none"] else str(n.known_claims.get(g.id, {}).get("role", ""))
 
-## Whether `role` would explain a night out, once its story for that night is made up (_new_cover): a Night Watch or a Wakeman goes
+## Whether `role` would explain a night out, once its story for that night is made up (_new_cover): a Night Watch goes
 ## by its reports, which it hasn't got yet.
 static func would_cover(w, n, role: String, nd: int) -> bool:
-	if role in ["nightwatch", "wakeman"]:
+	if role == "nightwatch":
 		return nd >= C.role_def(role).min_gift_day
 	return load("res://sim/mind_press.gd").bluff_duty_covers(w, n, role, nd)
 

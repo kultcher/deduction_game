@@ -274,7 +274,7 @@ func _list_pull(omen: bool) -> float:
 	w.phase = C.MORNING
 	listener.history[w.time_key(1, 3)] = "home:" + listener.home_block
 	var entry: Dictionary = {"day": 1, "phase": 3, "role": "nightwatch", "shared": true, "true": true,
-		"data": {"block": other.home_block, "seen": [other.id]}, "text": "watching on the first night, I saw %s out" % other.name}
+		"data": {"block": other.home_block, "who": other.id, "out": true}, "text": "watching on the first night, I saw %s out" % other.name}
 	watcher.info_log.append(entry)
 	Mind.apply_info(w, listener, watcher, entry, 0.8)
 	var key: String = listener.id + ":good"

@@ -308,7 +308,7 @@ func _one_night_story() -> void:
 		w.evil_plan["bluffs"][m.id] = "nightwatch"
 		m.claimed_role = "nightwatch"
 		m.info_log.append({"day": 1, "role": "nightwatch", "fake": true, "shared": false, "true": false,
-			"data": {"block": block, "seen": [x.id]}, "text": "I watched it: I saw %s out" % x.name})
+			"data": {"block": block, "who": x.id, "out": true}, "text": "I watched it: I saw %s out" % x.name})
 		w.day = 2
 		tried += 1
 		var r = Evil.fake_night_sighting(w, m, 1)
@@ -391,10 +391,9 @@ func _watch_disclosure() -> void:
 	n.trust = 0.1
 	n.traits["privacy"] = 1.0
 	n.traits.discretion = 0.0
-	n.info_log = [{"day": 1, "role": "nightwatch", "data": {"block": "hill", "seen": []}, "fake": true, "shared": true, "text": "I watched Chapel Hill: I saw nobody"},
-		{"day": 2, "role": "nightwatch", "data": {"block": "hill", "seen": [target.id]}, "fake": true, "shared": false, "text": "I watched Chapel Hill"}]
+	n.info_log = [{"day": 1, "role": "nightwatch", "data": {"block": "hill", "who": target.id, "out": false}, "fake": true, "shared": true, "text": "I watched Chapel Hill: I didn't see %s out" % target.name},
+		{"day": 2, "role": "nightwatch", "data": {"block": "hill", "who": target.id, "out": true}, "fake": true, "shared": false, "text": "I watched Chapel Hill"}]
 	n.told_readings = 1
-	w.evil_plan["fake_watch"]["2"] = "hill"
 	# Out on Chapel Hill that night, as its watch says: at home, the home-refusal roll comes first
 	# and can stonewall every answer about the night (it did once Storyteller batch 3 moved this
 	# pinned deal's draws and left the teller home).

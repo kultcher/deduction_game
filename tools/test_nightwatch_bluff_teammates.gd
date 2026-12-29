@@ -32,7 +32,7 @@ func _game(seed_v: int = 4242, size: int = 10):
 	return g
 
 func _reading(w, n) -> Dictionary:
-	var gen: Dictionary = C.role_def("nightwatch").generate_bluff_reading(w, n, w.evil_plan, w.evil_plan["scapegoat"], null, [])
+	var gen: Dictionary = C.role_def("nightwatch").generate_bluff_reading(w, n, w.evil_plan, "", null, [])   # with nobody to frame
 	return gen.get("entry", {}).get("data", {})
 
 ## The bluffer saw both a good walker and its own teammate out on the scapegoat's block.
@@ -54,8 +54,7 @@ func _own_sightings() -> void:
 	_check(n.intel.values().any(func(it): return it.kind == "walker" and it.about == good.id), "a good walker it saw is noted as a walker")
 	_check(not n.intel.values().any(func(it): return it.kind == "walker" and it.about == mate.id), "a teammate it saw is not noted as a walker")
 	var data: Dictionary = _reading(w, n)
-	_check(good.id in data.get("seen", []), "the bluff reports the good walker (%s)" % str(data))
-	_check(not (mate.id in data.get("seen", [])), "the bluff leaves the teammate out (%s)" % str(data))
+	_check(data.get("out", false) and data.get("who", "") == good.id, "the bluff tells of the good walker (%s)" % str(data))
 
 ## Told by a good NPC that a teammate was out: that becomes a threat, never walker intel.
 func _told_sightings() -> void:
@@ -84,7 +83,7 @@ func _played_games() -> void:
 				if not e.get("fake", false) or e.get("role", "") != "nightwatch":
 					continue
 				readings += 1
-				for who in e.get("data", {}).get("seen", []):
+				for who in load("res://sim/gifts.gd").seen_out(e):
 					_check(not g.w.by_id[who].is_evil(), "seed %d: %s's night-%d watch names teammate %s" % [seed_v, m.id, int(e.day), who])
 	print("  played %d games to day 3, %d Night Watch fabrications checked" % [looked, readings])
 	_check(looked > 0, "some games reached day 3")

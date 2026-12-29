@@ -234,7 +234,7 @@ A doubted "no" can only mean a broken gift, so that's when it says its gift may 
 ## Evil and the Seer
 
 **Killing it.** A public Seer claim is worth 4.0 to the Demon: 3.0 for an information gift and 1.0 for one
-that can identify evil. Only a claimed Night Watch is worth more, at 4.5.
+that can identify evil. A claimed Night Watch is worth the same ("Match the Seer", Michael, Dec 28).
 A reading the Seer has shared that points at evil doesn't add to that (Michael, Dec 22; #1300). Nor
 does one told to evil in private. A claim, or a reading, told to evil in private is worth the same 4.0 as a public claim
 (Michael, Dec 23).

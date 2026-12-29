@@ -144,19 +144,18 @@ secret) and asks, for each world, how well everything the NPC holds fits:
 
 - **A reading** holds in a world or it doesn't. The NPC's own readings are treated as
   nearly certain (an error rate of 0.2%); readings they heard from others at 1%; a Night
-  Watch list or Monitor report is instead doubted according to the watcher's possible
-  poison or Delusional state, with a tiny error guard (#1238). A broken or lying
-  list does not clear people omitted from it. Lamplighter counts beyond the judge's
+  Watch report or Monitor report is instead doubted according to the watcher's possible
+  poison or Delusional state, with a tiny error guard (#1238). The Night Watch names just one person seen or not seen; its report gives no information about anyone else (#1642). Lamplighter counts beyond the judge's
   joint true-or-broken mixing limit are also discarded in worlds where their teller
   was evil; they still count in full where the teller was good (#1255). A reading known only
   through relays can also be the invention of its passers: in worlds where every passer is evil,
   the role/reading model does not attribute it to the supposed reader. Hearing it from that reader
-  binds it to them again. The movement model does the same: a relayed Watch list, Confessor's
+  binds it to them again. The movement model does the same: a relayed Night Watch report, Confessor's
   summons or Monitor's quiet night is contested between the reader and whoever passed it on, and a
   relayed count or a Monitor's "someone walked by" says nothing where everyone who passed it on is
-  evil (#1376, #1406). In the role check a lying Veteran's block or a lying Sexton's
+  evil (#1376, #1406). A dead person's role claim or reading is likewise invented in worlds where its Medium was evil when telling it: the implausibility counts against the Medium, not as a constraint on the town. Individual movement reports remain per-person factors (#1646). In the role check a lying Veteran's block or a lying Sexton's
   bell night cannot constrain the world just because the reported content would fit (#1407).
-  Readings of the past share one compatible history within the role check: today's Demon was either always the Demon, or was the Scion until an earlier Demon was hanged. The judge weighs each eligible history and excludes histories ruled out by role constraints, instead of letting different readings require mutually incompatible pasts. Readings about an earlier Minion use the appropriate historical role; the Registrar recognizes an original Scion as listed even after its rise (#1571, #1589). A sound Registrar no also constrains which holder can satisfy a public Town Hall role record, with the usual alternative for a broken or fabricated reading (#1592).
+  Readings of the past share one compatible history within the role check: today's Demon was either always the Demon, or was the Scion until an earlier Demon was hanged. The judge weighs each eligible history and excludes histories ruled out by role constraints, instead of letting different readings require mutually incompatible pasts. Readings about an earlier Minion use the appropriate historical role; the Registrar recognizes an original Scion as listed even after its rise (#1571, #1589). A sound Registrar no also constrains which holder can satisfy a public Town Hall role record, with the usual alternative for a broken or fabricated reading (#1592). A Veteran's report is compared with whoever was the Demon on the attack night (or a possible Maniac), not a later risen Scion (#1626).
 - **A role claim** fits a world if the claimant really holds that gift there, or is evil
   there and could be bluffing it. A bluff is weighted at 0.92 of a true claim, so a bare
   claim is weak evidence. The deal's hard restrictions still apply even when an
@@ -192,14 +191,14 @@ chances in pieces (`workshop/connections.gd`; the full design is `docs/belief_mo
   night's sightings, alibis, Night Watch reports, Lamplighter counts and Confessor readings together; an Augur
   reading with that day's sightings; a Psychologist reading with its two statements; a
   trace with the profile cards. A Diviner is weighed against its crowd's Minion status at
-  the time it read, rather than the total evil count; a Wakeman joins its night's movement
-  evidence as a watch naming just one person. The experimental Gainsayer's first-night
+  the time it read, rather than the total evil count; a negative Diviner clears only possible Minion status (not Demon), and neither it nor a Gainsayer's not-Demon reading alone warrants a general endorsement of the nominee (#1607). A Night Watch joins its night's movement
+  evidence, speaking of just one person. The experimental Gainsayer's first-night
   exclusion of a Minion and a Burden constrains possible deals, and its person fact speaks
   only against being the starting Demon, not against being a Minion. A withheld Burden fact
   adds no constraint to other listeners until told; a later public call-out of its competing
   claimant is speech, as the judge already weighs the clash (#1401, #1408, #1460, #1472).
-  The Gainsayer's exclusions are now paired with competing Changeling accounts, burden claims and gift results that name the excluded role or burden. A Registrar's check is paired with that person's gift claim, which it may support or contradict. The interaction is counted once; it can raise suspicion of either teller, rather than treating the exclusion as proven (#1553, #1565).
-- **Coroner** (experimental, replacing Executor): its dated choice is an action report, not a reading. The morning after that person dies its list gives alignment and the working roles that chose them over their life, including a failed attack and the actual attacking role at the time. A full list's missing role weighs against a reported reading targeting them, but may instead reflect a broken gift. A partial list cannot do that. Listed gifts make their claimants less likely to be bluffing (`LISTED_GIFT_BLUFF_ODDS`); a trusted prior confiding of the choice backs the Coroner (`VOUCHED_LIST_ODDS`). The judge only sees told information, not the ability log, and a relayed list is subject to source doubt. Broken lists can substitute or add a role and can misstate the side, without making an honest empty list a lie. The Demon wants the Coroner dead until its list is shared publicly, even if the choice has already died (#1517).
+  The Gainsayer's exclusions are now paired with competing Changeling accounts, burden claims and gift results that name the excluded role or burden. A Registrar's check is paired with that person's gift claim, which it may support or contradict. The interaction is counted once; it can raise suspicion of either teller, rather than treating the exclusion as proven (#1553, #1565). Town Hall records in the player's presented cases are now weighed beside every claim the listener holds, so elimination of other roles can matter; ordinary Town Hall receipts and nominations alone do not trigger this broader pairing (#1629).
+- **Coroner** (experimental, replacing Executor): its dated choice is an action report, not a reading. The morning after that person dies its list gives alignment and the working roles that chose them over their life, including a failed attack and the actual attacking role at the time. A full list's missing role weighs against a reported reading targeting them, but may instead reflect a broken gift. A partial list cannot do that. Listed gifts make their claimants less likely to be bluffing (`LISTED_GIFT_BLUFF_ODDS`); a trusted prior confiding of the choice backs the Coroner (`VOUCHED_LIST_ODDS`). The judge only sees told information, not the ability log, and a relayed list is subject to source doubt. Broken lists can substitute or add a role and can misstate the side, without making an honest empty list a lie. The Demon wants the Coroner dead until its list is shared publicly, even if the choice has already died (#1517). A Coroner turned by the Revenant keeps its prior disclosed choice and does not invent a second list after sharing its real one (#1607).
 - **Its own knowledge is the core.** Its own readings (and the night holding its own watch
   or lamp round, or a night someone wrongly claimed to see it out) are weighed together
   with any card that is worth enough more next to them than apart. How much is enough
@@ -282,7 +281,7 @@ move the result without a newly discovered fact.
 Insight has distinct jobs: how much outside material connects to the core, how quickly
 shared evidence loses attention, and how many cards a listener can draw from when giving
 reasons (4 / 8 / 12 by Insight tier). The citation limit does not delete cards from the
-ledger or turn off the underlying evidence.
+ledger or turn off the underlying evidence. A murder trace can be cited against a suspect only to the extent it actually increased that listener's suspicion; a profile match that did nothing or helped the suspect isn't a reason (#1647).
 
 In the earlier model (removed in purge phase 3, Nov 18) the budget also limited belief: cards outside it
 didn't count for that NPC, and duller NPCs took strong readings at their word ("one of
@@ -644,7 +643,7 @@ can always be pressed at the podium, even when nothing remains to disclose. A co
 Mark counts; other denials, mistaken-gift explanations and pointing to someone else in the
 pair/group are speech only, though accusing the reader of lying costs their trust (#1362).
 Bystanders can endorse a reason another person already told the town if they believe it;
-this is another voice applying pressure, not a duplicate receipt (#1372). Every night sighting told to the meeting is now a receipt for its listeners, including in nominations, defences, supporters, last words and declarations. The same telling is not counted twice in a meeting, and relays remain relays (#1579).
+this is another voice applying pressure, not a duplicate receipt (#1372). Every night sighting told to the meeting is now a receipt for its listeners, including in nominations, defences, supporters, last words and declarations. The same telling is not counted twice in a meeting, and relays remain relays (#1579). Burdens told publicly in testimony, Ill-Omened warnings and a love given up now enter everyone's held evidence, including evil's cover. Repeats add no extra claim unless the beloved or relevant night differs; giving up a love is news even to someone who knew about it (#1633). An Unrequited giving up a love is always weighed as freely told, even after an adverse reading or sighting; earlier tellings of that love stop counting as excuses, though surrounding evidence may still implicate the speaker (#1625). Ordinary Unrequited claims following a sighting have a reduced excuse penalty (#1636). Pressure at the podium about a secret errand now weighs Privacy once, like a gift outing, without changing private questions (#1623).
 
 ---
 
@@ -682,7 +681,7 @@ lower still for the confident and as deaths mount. After a failed vote, renomina
 same person the next day is harder (more so for the same nominator), easing late in the
 game. A Seer who read someone as not the Demon can still nominate them as a possible
 Minion without an extra role-specific reluctance; its ordinary suspicion already reflects
-the reading (#1291).
+the reading (#1291). Evil no longer tries a rescue nomination solely for a teammate Minion when at least four in five voters are set on hanging them. The Demon remains worth attempting to save even then; a Minion can rescue itself, and nominations justified by cover beliefs remain possible. Nobody who has nominated someone says they'd rather hang another at the same meeting (#1659).
 
 ### Voting
 
@@ -850,14 +849,14 @@ watch, a quiet night, scripted cases, cleared frames and the denial cooldown (#1
 
 ### Bluffs
 
-The Storyteller's initial bluff list normally includes separate walking and ongoing-information gifts, leaning toward a first-night gift as well. If the pool cannot cover both, it deals the nearest set; a real Night Watch makes a Lamplighter bluff less attractive (#1486). For a true Rumormonger reading, the Storyteller chooses the second person after the ordinary random draw of their side. Leaning evil, it favours an evil that could exploit the named Burden or a good person it isn't framing; the opposite when leaning good. The chance that the second person is evil is unchanged. Being publicly named in a rumour of that Burden removes the normal deterrent to bluffing it (#1570).
+The Storyteller's initial bluff list normally includes separate walking and ongoing-information gifts, leaning toward a first-night gift as well. If the pool cannot cover both, it deals the nearest set (#1486). A real Night Watch no longer puts evil off the Lamplighter, since it names one person and can't show the count wrong (Michael, Dec 28). For a true Rumormonger reading, the Storyteller chooses the second person after the ordinary random draw of their side. Leaning evil, it favours an evil that could exploit the named Burden or a good person it isn't framing; the opposite when leaning good. The chance that the second person is evil is unchanged. Being publicly named in a rumour of that Burden removes the normal deterrent to bluffing it (#1570). The Storyteller also chooses broken rumours: an evil lean favours two unburdened good souls named Delusional (or another actual Burden if Delusional isn't on the script). Evil's Rumormonger names the real Ill-Omened next to a teammate unless the holder is its Demon frame; it never puts that real Burden on someone else. A teammate named in the evil rumour is more likely to claim that Burden when needing an excuse; being named doesn't prompt an unsolicited confession (#1624). A working Chronicler's trio still contains a real Burden holder, but the Storyteller leans the pair beside them: evil favours a Minion with a possible Burden bluff and a suspected ordinary soul, good favours the reverse (#1632).
 
 Every information gift has its own bluff rule built around the scapegoat and the team. A
 fake Seer never clears the scapegoat and frames every night once five or fewer remain; a
 lone evil Seer never puts itself in its own pair. A fake Medium relays something useful to
 evil about half the time after its first frame. A Minion's Confessor bluff sometimes vouches
 for trusted good instead of its Demon or a teammate; it keeps to its own made-up summon
-when answering someone else's excuse (#1389, #1394). A fake Archivist usually names a Minion on the script that is absent. The Revenant is avoided to prevent protecting the frame, but can be named about one time in ten when another Minion is in play; that keeps the answer from proving the speaker honest. The invented dead Archivist rule avoids naming it when evil wants its Revenant hanged. A sharp liar may revise an untold reading to avoid the Minion a Gainsayer excluded (#1567, #1575). A broken honest Archivist sometimes names a pair containing an actual evil who is not the named Minion, unless the Storyteller leans evil; knowing the gift failed doesn't clear both people (#1580). An honest Registrar prioritizes checking known listed-role claimants (private as well as public); a bluffing Registrar asked to check a framed public claimant of a listed gift says no, rather than reinforcing their claim (#1499).
+when answering someone else's excuse (#1389, #1394). A fake Archivist usually names a Minion on the script that is absent. The Revenant is avoided to prevent protecting the frame, but can be named about one time in ten when another Minion is in play; that keeps the answer from proving the speaker honest. The invented dead Archivist rule avoids naming it when evil wants its Revenant hanged. A sharp liar may revise an untold reading to avoid the Minion a Gainsayer excluded (#1567, #1575). A broken honest Archivist sometimes names a pair containing an actual evil who is not the named Minion, unless the Storyteller leans evil; knowing the gift failed doesn't clear both people (#1580). An honest Registrar prioritizes checking known listed-role claimants (private as well as public); a bluffing Registrar asked to check a framed public claimant of a listed gift says no, rather than reinforcing their claim (#1499). A false Chronicler trio, including one invented for a dead reader by a Medium, aims to name evil's Minion frame and not its Demon frame; sharp liars include a public Burden claimant or the known Ill-Omened where possible (#1630). A bluffing Monitor accounts for publicly claimed walking gifts that would pass its block, or invents a night-plausible role, rather than picking an arbitrary one. An evil Gravedigger naming a Minion favours one still tied to that person by a standing reading; a guessed good gift is unclaimed (#1643). A broken Gravedigger or Marked misreading may name the Demon only on a script with a Scion and enough people alive before the execution for a rise (#1657).
 
 A made-up reading is judged against what's public twice: when it's made, and again just before
 it's first told if a death, a hanging or another reading has come out since. A liar notices a
@@ -885,13 +884,8 @@ accusation already made at that meeting. In private opinions evil can also hint 
 A fake Lamplighter builds its count from public walking-gift and Unrequited claims
 among living good villagers, teammates' walking bluffs, and the Demon when it
 walks or has a walking bluff. It leaves its supposed Lamplighter self out, but a Demon bluffer counts the killer it would have met on that night, so it doesn't give away an empty street (#1561). Teammates secretly walking are already absent from the public-claim baseline and are not subtracted again (#1608). It keeps the same small offset
-while the reason for it holds. Without an evil count to borrow, the Storyteller also
+while the reason for it holds. Going one low now requires a frame who publicly claims a walking gift or Unrequited; otherwise it prefers a high count when useful (#1631). Without an evil count to borrow, the Storyteller also
 uses that baseline to pick a plausible wrong count for a broken Lamplighter (#1198).
-Before committing to the bluff, evil drops a planned Lamplighter if it learns that a
-real Night Watch is in play, preferring a spare stay-at-home gift. It won't abandon a
-claim already told to someone or a deliberate double claim (#1308). Untold readings from
-a dropped bluff leave the reveal's lie list but remain separately logged; readings someone
-could have heard stay on the list (#1326).
 
 Evil can relay an invented reading from an unclaimed dead good soul it really spoke
 with. If it knew their private gift claim, it can invent a reading in that same gift for
@@ -943,7 +937,7 @@ or Sexton, which have their own rules. Readings shared with evil that point at e
 the gift claim. Evil weighs definite claims and other intel told to its team in private
 as it would public information; a vague hint doesn't count. A Hot Augur reading that
 leaves only one possible Augur makes them the first target, unless another reason to
-spare them wins out (#1300, #1380). The Demon passes over that night's poison target
+spare them wins out (#1300, #1380). A known Augur that read Hot also prevents an invented quiet night (#1607). The Demon passes over that night's poison target
 unless it is the agreed suspected unspent Veteran, an inferred Augur, or nobody else
 can be killed (no other viable target as far as evil knows). A merely possible Warden
 save does not qualify. The Hexer's place-based random victim and the Maniac's choice
@@ -1047,7 +1041,7 @@ still drawn from its hexed place, so it does not use the coordinated target plan
 
 **Experimental Vindictus** kills like the ordinary Demon but hides sightings after a
 Minion hangs (a Marked hanging can also trigger it). Nothing announces a dark night;
-Lookout, street/window glimpses and Night Watch are empty, a Wakeman sees nobody, but
+Lookout and street/window glimpses are empty, a Night Watch only ever tells of someone it didn't see, but
 actual movement, traces, guards, Lamplighter counts, Confessor and Monitor readings
 still occur. The judge weighs normal versus dark nights by the hanging's possible
 role and applicable Marked registration. Empty observations on a dark night are not
@@ -1135,10 +1129,10 @@ workplace or a haunt, if that night's living villagers still leave a Confessor p
 A false home alibi is especially unlikely from a good claimant of a stay-at-home gift
 compared with a claimed walker or an unclaimed villager (#1238).
 
-**Stolen faces.** A villager who genuinely sees their own face on the street, from home,
-or in a working Night Watch knows they saw the Changeling, not themselves. They can tell
-once doing so is consistent with their night account or shared watch; the watch excludes
-the stolen self from its list. Evil can fabricate the same claim on an unexplained walk,
+**Stolen faces.** A villager who genuinely sees their own face on the street or from home
+knows they saw the Changeling, not themselves. They can tell
+once doing so is consistent with their night account. A working Night Watch
+who meets it on the block it watches can have that as the night's one report, told with its gift. Evil can fabricate the same claim on an unexplained walk,
 once per team per case, but not with its Changeling alive or on a night it was alive, or
 when they know it was hanged. The judge weights the report by trust; it can only increase
 the chance of the speaker's face being worn by a bounded amount on that night, without
@@ -1155,7 +1149,7 @@ Your Lookout sees **residents leaving home** on the chosen block, not people arr
 or passing through. The Lamplighter and Sexton only count at their own homes; the
 Changeling is logged as the actual walker, not as the disguise a witness might see.
 It has no use cap but spends the night's action. The result and card explicitly name
-which residents were seen leaving and which were not seen leaving. Those not seen can
+which residents were seen leaving and which were not seen leaving, including a walker who left and was killed later that night in the seen list (#1653). Those not seen can
 include residents who walked unseen; the list doesn't prove nobody moved or identify
 visitors. These are existing evidence cards, not new evidence types (#1201, #1399). NPCs give firsthand player sightings and empty watches
 a common credibility-scaled hearing weight (0.80 + 0.20 × credibility), and a relayed
@@ -1163,9 +1157,9 @@ player sighting cannot count for more. This strengthens positive sightings while
 empty watch at ordinary credibility can still leave some doubt that a walker was
 missed. The underlying miss allowance, chance a claimed walker stayed home, and
 unexplained walk chance are each about 1% (#1249). On a Vindictus script the judge also
-allows a hidden night following a hanging, as above. A Wakeman's single negative does
+allows a hidden night following a hanging, as above. A Night Watch's "didn't see" does
 not establish the person stayed home or clear everyone else. Its broken reading is
-usually wrong but can give an ordinary true answer, so inverting it is unsafe (#1421).
+usually wrong but can give an ordinary true answer, so inverting it is unsafe (#1421). Its one report can instead be seeing its own face on the watched street, if a working gift encountered the Changeling there. The player can still request a block; an evil Watch repeats a previously disclosed report, and its Demon-target priority matches the Seer's (#1642).
 
 ### Traces and drops
 

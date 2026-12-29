@@ -678,8 +678,8 @@ func _vigil_leavers_only() -> void:
 		"a Lamplighter living on the Docks is seen by a Docks vigil, not a Square one, though the tour starts on the Square")
 	w.player_vigil = "docks"
 	var watch_def = C.role_def("nightwatch")
-	var watch_reading: Dictionary = watch_def.generate_reading(w, w.npcs[3], {"watch_block": "docks"}, Mind)
-	_check(a.id in watch_reading["data"]["seen"] and b.id in watch_reading["data"]["seen"],
+	var shown: Array = watch_def.faces_out(w, w.npcs[3].id, "docks")
+	_check(a.id in shown and b.id in shown,
 		"Night Watch still sees both departing residents and arriving visitors on the watched block")
 
 

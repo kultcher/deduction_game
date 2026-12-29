@@ -376,7 +376,9 @@ static func answer_is_role(w, n, role: String) -> Dictionary:
 	if n.role_guesses == 2:
 		line = "You're grasping at straws, and I'm running out of patience."
 		guess_key = "guess_2"
-	var lines: Array = [Mind.say_voiced(n, guess_key, line)]
+	# How many questions they've had today picks between a voice's two wordings. It goes up on a right guess and a wrong one alike, so the
+	# choice tells nothing, as the count of wrong guesses would (Desmond's third guess: Michael, Dec 28).
+	var lines: Array = [Mind.say_voiced(n, guess_key, line, {"asked": n.pressed_today})]
 	# A rattled NPC may show the press's nervous tell: likelier on a right guess, never proof
 	# (Michael, Nov 27).
 	var comp: float = trait_of(n, "composure")

@@ -89,7 +89,7 @@ func _nightwatch_owns_only_watched_nights() -> void:
 	var w = g.w
 	var n = _setup(g, "nightwatch")
 	n.history[w.time_key(0, C.NIGHT)] = "night:docks"
-	w.evil_plan.fake_watch = {"1": "market"}
+	n.info_log.append({"role": "nightwatch", "day": 1, "fake": true, "shared": false, "data": {"block": "market", "who": w.living_good()[0].id, "out": false}, "text": "I watched the Market"})
 	n.dialogue_memory["night_accounts"] = {"0": {"kind": "alibi", "home": true, "source": n.id}, "1": {"kind": "alibi", "home": true, "source": n.id}}
 	n.lied_nights = [0, 1]
 	var r = MindAnswers.answer_gift(w, n, 3)
@@ -101,7 +101,6 @@ func _nightwatch_owns_only_watched_nights() -> void:
 	# Pressed on the unwatched night before naming anything, it doesn't back into the bluff.
 	var g2 = _game()
 	var n2 = _setup(g2, "nightwatch")
-	g2.w.evil_plan.fake_watch = {}
 	_check(not MindPress._bluff_outing(g2.w, n2, 1), "no watch report that night: no gift outing to back into")
 
 func _non_walking_bluff_keeps_cover() -> void:

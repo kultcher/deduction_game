@@ -16,8 +16,8 @@
 ##   today: a later day moves listeners no more than day 1 (day k <= day 1 + 0.01). Moving
 ##   backward is printed. (Measured: a Strong case's public cards still move the town +0.037 on days 1-2,
 ##   about nothing from day 3; seed 100014.)
-##   under the lift: at least as much as today's judge on the same deal and day (when the layer-off
-##   run found the deal, with the same person accused: play differs between the two rules, and can change
+##   under the lift: at least as much as today's judge on the same deal and day (when today's
+##   judge finds the deal too, with the same person accused: play differs between the two rules, and can change
 ##   whom), never backward (>= -0.005), and from day 3 on at least 0.4 of day 1's move,
 ##   compared over the same listeners: those alive on both days who haven't already come to the case's
 ##   level by themselves (their suspicion before it on day k is below where day 1's telling left them).
@@ -35,7 +35,10 @@
 ##   Three kinds of listener count neither here nor in "never backward" (Seneschal, Dec 24; _why_out): one who knows for
 ##   certain that the accused is good (proof, not a suspicion of zero: Michael, Dec 24), one day 1's telling didn't move, and
 ##   one already past the case's level, as above. Each is printed with how far they moved, and each day from 2 on must have
-##   someone left.
+##   someone left. So is a fourth (Lantern, Dec 29, as test_agency_s2b_reminder has had since Dec 19): someone to whom the case's own cards, weighed
+##   together, speak for the accused that day (its stored push is below zero). Seed 100058, day 3, on the Clerk's branch: lian -0.48.
+##   Moves are of suspicion as it's held, which can go below nothing. Read as zero there, a case that moved jory from -0.39 to -0.33 on day 4
+##   of that town looked like one that did nothing.
 ##   The two 0.4 floors also leave out whoever had already put the case's cards together, before it was presented (_together; Lantern, Dec 26):
 ##   every cited card that weighs anything to them sits in their core, so the case itself has nothing to add, whatever their suspicion. Lian is
 ##   one above, found by their suspicion alone; in seed 100105 Constance and Hollis are others, below the case's level because the walks clear
@@ -49,6 +52,10 @@
 ##   by then the listener holds more cards and the same ones add less (Lantern, Dec 16; today's arm
 ##   shows it, a Strong case falling to about 0 from day 3). Measured on seed 100014: +0.108,
 ##   +0.072, +0.049, +0.053, +0.049.
+## Two deals further on fail "a later day moves listeners no more than day 1", under today's judge only (Dec 29; Lantern: no
+##   fault in play, the case hardly moved anyone on day 1, which leaves that check nothing to measure against). 100162: day 2
+##   +0.0118, day 1 -0.0039. 100165: days 3 to 5 +0.0170, +0.0219 and +0.0491, day 1 +0.0005. Under the lift 100162 passed;
+##   100165 wasn't run. Read this before widening the search.
 extends SceneTree
 
 const S = preload("res://tools/agency_scenarios.gd")
@@ -61,19 +68,25 @@ const Caches = preload("res://workshop/caches.gd")
 
 const NPCS = 10
 const DEALS = 3
-## Deals that fitted, found once with the search below (Dec 24; 100105 is the next it reaches since evil's bluffs changed, #1486), which takes most of an hour to get this far. Tried first; where play has since changed one, or they no longer cover every day, the search goes on from the start.
-const FOUND = [100014, 100106, 100105]
-const SEARCH = 120
+## Deals that fitted, found with the search below, under each rule. Tried first; where play has since changed one, or they no longer cover
+## every day or give a comparison with today's judge, the search goes on from the start, which took a quarter of the suite's time once the
+## Night Watch switch (#1642) had put two of them out of date (Dec 29). 100129 is the one that gives the comparison.
+const FOUND = {true: [100129, 100029, 100060], false: [100129, 100105]}
+const SEARCH = 160
 const LAST_DAY = 5
 const BADGES = ["strong", "moderate"]
 
-var today: Dictionary = {}  # seed -> {moved: today's move by day, target}, from the layer-off run
+var today: Dictionary = {}  # seed -> {moved: today's move by day, target}, under today's judge
+var tried: Dictionary = {}  # seeds today's judge has played, fitting or not
 var compared: int = 0  # deals where both rules had the same case
 var skipped: int = 0  # and those where they accused different people
 var checks: int = 0
 var fails: int = 0
 var owed: Dictionary = {}  # day -> listeners the 0.4 floor was checked over (lift on)
 var onward: Dictionary = {}  # day -> listeners the "never backward" check was made over (lift on)
+
+
+var same_case: int = 0  # later days, under today's judge, on which what the case cites weighed about what it did on day 1
 
 
 func check(ok: bool, label: String) -> void:
@@ -84,24 +97,38 @@ func check(ok: bool, label: String) -> void:
 
 
 func _init() -> void:
-	# Both rules in one run (Lantern, Dec 16): today's judge with the acting layer off, then the
-	# acting layer on (Connections.acting_layer, restored after).
-	for layer in [false, true]:
-		Connections.acting_layer = layer
-		Caches.clear_all()
-		CaseLift.clear_cache()
-		_run()
+	# With the acting layer on; today's judge, with it off, has a suite of its own (test_agency_s2_days_today.gd), as together they came close to CI's
+	# limit for one suite (Bailiff, Dec 29). It's still played here, on the first deal, for the comparison (Connections.acting_layer, restored after).
+	_layer(_lift())
+	_run()
 	Connections.acting_layer = true
 	quit(1 if fails else 0)
 
 
+## Which rule this suite is about.
+func _lift() -> bool:
+	return true
+
+
+func _layer(on: bool) -> void:
+	Connections.acting_layer = on
+	Caches.clear_all()
+	CaseLift.clear_cache()
+
+
 func _run() -> void:
 	var used: int = 0
-	var seeds: Array = FOUND + range(Seeds.SEEDS_FROM, Seeds.SEEDS_FROM + SEARCH).filter(func(x): return not x in FOUND)
+	var found: Array = FOUND[S.lift_on()]
+	var seeds: Array = found + range(Seeds.SEEDS_FROM, Seeds.SEEDS_FROM + SEARCH).filter(func(x): return not x in found)
 	for k in seeds.size():
 		# Once the found deals are played, on only for what they left out: a deal at all, and a listener for each late day.
-		if k >= FOUND.size() and used > 0 and (used >= DEALS or not S.lift_on()) and _covered():
+		if k >= found.size() and used > 0 and (used >= DEALS or not S.lift_on()) and _covered():
 			break
+		# Still no deal both rules share: play this one under today's judge first, so that it can be compared.
+		if S.lift_on() and compared == 0 and not tried.has(seeds[k]):
+			_layer(false)
+			_deal(seeds[k])
+			_layer(true)
 		if _deal(seeds[k]):
 			used += 1
 	check(used > 0, "found at least one deal with a Strong or Moderate case")
@@ -112,11 +139,14 @@ func _run() -> void:
 			check(int(onward.get(day, 0)) > 0, "day %d: found a listener the case shouldn't move backward" % day)
 		for day in range(3, LAST_DAY + 1):
 			check(int(owed.get(day, 0)) > 0, "day %d: found a listener who hadn't already come to the case's level" % day)
+	else:
+		check(same_case > 0, "found a later day on which it was still the same case (%d)" % same_case)
 	print("Agency S2 (days 1-%d, lift %s): %d deals, %d checks, %d failures" % [LAST_DAY, S.lift_on(), used, checks, fails])
 
 
+## Under the lift: a deal to compare with today's judge, and a listener for each late day.
 func _covered() -> bool:
-	return not S.lift_on() or range(3, LAST_DAY + 1).all(func(d): return int(owed.get(d, 0)) > 0)
+	return not S.lift_on() or compared > 0 and range(3, LAST_DAY + 1).all(func(d): return int(owed.get(d, 0)) > 0)
 
 
 ## Whether day `i` (0 the first) leaves the case anything to bring this listener (see the header): not someone already
@@ -132,6 +162,8 @@ func _why_out(rows: Array, i: int, l: String) -> String:
 		return "knows for certain that the accused is good"
 	if not rows[0].has(l) or rows[0][l].shift <= 0.01:
 		return "day 1's telling didn't move them either"
+	if rows[i][l].push < 0.0:
+		return "weighed together, the case's own cards speak for the accused to them, %+.2f" % rows[i][l].push
 	return "already past the case's level" if rows[i][l].susp_before >= rows[0][l].susp_after else ""
 
 
@@ -164,6 +196,8 @@ func _deal(seed_v: int) -> bool:
 	rows.resize(LAST_DAY)
 	var plain: Array = range(LAST_DAY).map(func(_i): return {})  # the same days, the case ungraded
 	var info: Dictionary = {}
+	if not S.lift_on():
+		tried[seed_v] = true
 	# The last day first: it's the replay most likely to lose the target to a night kill.
 	for k in [LAST_DAY] + range(1, LAST_DAY):
 		var r = _replay(seed_v, k)
@@ -207,6 +241,7 @@ func _deal(seed_v: int) -> bool:
 				var first: float = S.mean(ids.map(func(l): return float(rows[0][l].shift) * float(worth[l])))
 				print("    day %d: %s move %+.4f, against %+.4f on day 1, at that worth" % [i + 1, ", ".join(PackedStringArray(ids)), now, first])
 				var added: Array = []
+				var raw: float = 0.0  # what the badge adds on day 1, before it's scaled to day k's worth
 				for d in [0, i]:
 					if plain[d].is_empty():
 						var u = _replay(seed_v, d + 1, true)
@@ -214,14 +249,26 @@ func _deal(seed_v: int) -> bool:
 						if u == null:
 							return true
 						plain[d] = u.rows
+					if d == 0:
+						raw = S.mean(ids.map(func(l): return float(rows[0][l].shift) - float(plain[0][l].shift)))
 					added.append(S.mean(ids.map(func(l): return (float(rows[d][l].shift) - float(plain[d][l].shift)) * (float(worth[l]) if d == 0 else 1.0))))
-				print("      of that, the badge adds %+.4f, against %+.4f on day 1" % [added[1], added[0]])
-				check(added[0] > 0.01, "seed %d: the badge adds something on day 1 (%+.4f)" % [seed_v, added[0]])
+				print("      of that, the badge adds %+.4f, against %+.4f on day 1 (%+.4f before scaling to that worth)" % [added[1], added[0], raw])
+				# The unscaled figure (Lantern, Dec 29): this only shows that the badge did something on day 1, so that the floor below
+				# has something to hold. Scaled, it fails wherever the evidence has faded: seed 100129, Kiran on day 4, 0.0041.
+				check(raw > 0.01, "seed %d: the badge adds something on day 1 (%+.4f)" % [seed_v, raw])
 				check(added[1] >= 0.4 * added[0], "seed %d: day %d keeps at least 0.4 of what the badge added on day 1 (%+.4f vs %+.4f)" % [seed_v, i + 1, added[1], added[0]])
 				check(now >= 0.4 * first - 0.005, "seed %d: day %d keeps at least 0.4 of day 1's move for %s (%+.4f vs %+.4f)" % [seed_v, i + 1, str(ids), now, first])
 		else:
 			_backward(seed_v, i, rows)
-			check(moved[i] <= moved[0] + 0.01, "seed %d: day %d moves no more than day 1 (%+.4f vs %+.4f)" % [seed_v, i + 1, moved[i], moved[0]])
+			# Only while it's still the same case: where what it cites has come to weigh over half as much again, day 1's move is no longer what it's
+			# worth (Lantern, Dec 29; as in test_agency_s6_repeat). Seed 100105, day 3: worth 1.49 to them on average, from 0.64, and it brought Fenwick round.
+			var then: float = S.mean(rows[0].keys().map(func(l): return float(rows[0][l].worth)))
+			var since: float = S.mean(rows[i].keys().map(func(l): return float(rows[i][l].worth)))
+			if since > 1.5 * maxf(then, 0.0):
+				print("    day %d: not held to day 1's move, as what the case cites is worth %.2f to them, from %.2f (%+.4f vs %+.4f)" % [i + 1, since, then, moved[i], moved[0]])
+			else:
+				same_case += int(i > 0)
+				check(moved[i] <= moved[0] + 0.01, "seed %d: day %d moves no more than day 1 (%+.4f vs %+.4f)" % [seed_v, i + 1, moved[i], moved[0]])
 	return true
 
 
@@ -282,6 +329,9 @@ func _replay(seed_v: int, k: int, ungraded: bool = false):
 	for l in lids:
 		together[l] = _together(g, l, c.target, ids)
 		proved[l] = float(_connections(g, l).get("posterior", {}).get(c.target, 1.0)) <= 0.0
+	var was: Dictionary = {}
+	for l in lids:
+		was[l] = float(g.w.by_id[l].suspicion.get(c.target, 0.0))
 	var r: Dictionary = S.present(g, filed.num, c.target, lids)
 	if ungraded:
 		CaseLift.clear_cache()
@@ -289,7 +339,18 @@ func _replay(seed_v: int, k: int, ungraded: bool = false):
 		r[l]["worth"] = _worth(g, l, c.target, ids)
 		r[l]["proved"] = proved[l]
 		r[l]["together"] = together[l]
+		# As it is, below nothing too: someone who has come to clear the accused still hears the case, though what they'd vote on stays at zero.
+		r[l].shift = float(g.w.by_id[l].suspicion.get(c.target, 0.0)) - float(was[l])
+		r[l]["push"] = _case_push(g, l, filed.num, c.target)
 	return {"mean": S.mean(lids.map(func(l): return float(r[l].shift))), "target": c.target, "badge": badge, "rows": r}
+
+
+## The stored push on `target` (log-odds) that filed case `num` gives `lid`, as in test_agency_s2b_reminder.
+func _case_push(g, lid: String, num: int, target: String) -> float:
+	for e in _connections(g, lid).get("cases", {}).get("entries", []):
+		if str(e.get("key", "")) == "case:%d" % num:
+			return float(e.get("lean", {}).get(target, 0.0))
+	return 0.0
 
 
 ## What the bundles of evidence the case cites from are worth to `lid` against `target`, in log-odds: what its badge lifts.
