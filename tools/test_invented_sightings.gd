@@ -11,6 +11,7 @@ const Seeds = preload("res://tools/fixture_seeds.gd")
 const Evil = preload("res://sim/evil.gd")
 const Invented = preload("res://sim/invented_sightings.gd")
 const Tuning = preload("res://sim/tuning.gd")
+const Doubt = preload("res://workshop/own_gift_doubt.gd")
 
 var checks := 0
 var fails := 0
@@ -35,7 +36,13 @@ func _init() -> void:
 
 func _think(w, id: String, of: float) -> void:
 	for m in w.living_good():
-		m.suspicion[id] = of
+		_sure(m, id, of)
+
+## Placed where a mind keeps the chances it last gave (OwnGiftDoubt.stage).
+func _sure(m, id: String, of: float) -> void:
+	if not m.has_meta(Doubt.META):
+		Doubt.stage(m, {}, {}, [], {})
+	m.get_meta(Doubt.META).posterior[id] = of
 
 func _run(f: Dictionary) -> void:
 	var w = f.g.w
@@ -58,9 +65,9 @@ func _run(f: Dictionary) -> void:
 	cost = share + 0.01
 	check(tells.call(), "and no more")
 	cost = 0.0
-	t.suspicion[l.id] = Tuning.Evil.TOWN_NEARLY_SURE
+	_sure(t, l.id, Tuning.Evil.TOWN_NEARLY_SURE)
 	check(tells.call(), "it costs nothing where they're nearly sure of the liar already")
-	t.suspicion[l.id] = 0.3
+	_sure(t, l.id, 0.3)
 	notice = 0.99
 	check(tells.call(), "a careless liar doesn't stop to think of it")
 	notice = 0.0
@@ -91,5 +98,9 @@ func _run(f: Dictionary) -> void:
 	l.info_log.append({"role": "nightwatch", "day": 2, "phase": 3, "fake": true, "shared": false, "data": {"block": l.home_block, "who": t.id, "out": true}, "text": "test"})
 	check(tells.call(), "a bluffed Night Watch's report isn't held to this")
 	l.info_log.pop_back()
+	# Read as chances, not as the suspicion a vote goes by, which runs lower (90566: 60 where people were at 82 or more).
+	for m in w.living_good():
+		m.suspicion[l.id] = Tuning.Mind.MAX_SUSPICION
+	check(not Invented.nearly_sure(w, l.id), "the town's chances are what's read")
 	w.decision_draw_override = Callable()
 	check(range(5).map(func(_i): return tells.call()).all(func(x): return x == tells.call()), "asked again, it answers the same")

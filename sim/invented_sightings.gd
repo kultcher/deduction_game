@@ -17,10 +17,19 @@ const Tuning = preload("res://sim/tuning.gd")
 static var enabled: bool = true
 
 
-## How sure the good people left are that `id` is evil, on average: the room as evil reads it.
+## How sure `m` is that `id` is evil: the chance it gives it, as of its last look at the evidence. That's the number a playtest review quotes, and what
+## Michael set the mark on (0.82 or more on Greta in 90566). Not Mind.susp, which stood at 0.6 for the same people. Mind.susp only for a mind that has
+## weighed nothing yet.
+static func sure(m, id: String) -> float:
+	var Doubt = load("res://workshop/own_gift_doubt.gd")
+	var chances: Dictionary = m.get_meta(Doubt.META).get("posterior", {}) if m.has_meta(Doubt.META) else {}
+	return float(chances[id]) if chances.has(id) else load("res://sim/mind.gd").susp(m, id)
+
+
+## How sure the good people left are of `id`, on average: the room as evil reads it.
 static func town_on(w, id: String) -> float:
 	var minds: Array = w.living_good().filter(func(m): return m.id != id)
-	return minds.reduce(func(t, m): return t + load("res://sim/mind.gd").susp(m, id), 0.0) / maxi(1, minds.size())
+	return minds.reduce(func(t, m): return t + sure(m, id), 0.0) / maxi(1, minds.size())
 
 
 static func nearly_sure(w, id: String) -> bool:
@@ -64,7 +73,7 @@ static func tells(w, n, s: Dictionary) -> bool:
 		why = "the town is nearly sure of it, so nobody would believe it"
 	elif mate != "":
 		why = "%s has said the same, and the town is nearly sure of them" % w.by_id[mate].name
-	elif load("res://sim/mind.gd").susp(w.by_id[who], n.id) < Tuning.Evil.TOWN_NEARLY_SURE and _draw(w, n, "sighting_cost", who, night) < share:
+	elif sure(w.by_id[who], n.id) < Tuning.Evil.TOWN_NEARLY_SURE and _draw(w, n, "sighting_cost", who, night) < share:
 		why = "%s would know it for a lie, and be a vote to hang it" % w.by_id[who].name
 	if why == "":
 		return true
