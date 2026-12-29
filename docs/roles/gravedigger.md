@@ -107,14 +107,14 @@ What the Storyteller chooses, and why, is in [storyteller.md](../design/storytel
 
 **Working gift.** The hanged person's role. If they were Marked, they register as evil 65% of the time, 80% when leaning evil and 50% when leaning good. The role shown is then:
 - **leaning evil,** a Minion's that's really in play;
-- **otherwise,** any Minion's or Demon's on the script.
+- **otherwise,** any Minion's on the script, or the Demon's where a Scion could have risen: one was on the script, and five or more were alive before the hanging.
 
 **Broken gift.**
 
 | The hanged person was | Leaning evil, and about half the time otherwise | The rest of the time |
 |---|---|---|
 | Good | A Minion's role: never the Revenant, and not the Changeling from day 3 | Any other good role, or the Revenant |
-| Evil | The good role they claimed, or were going to | Another Minion's role, or the Demon's |
+| Evil | The good role they claimed, or were going to | Another Minion's role, or the Demon's where a Scion could have risen |
 
 ## Claiming the gift
 
@@ -172,12 +172,11 @@ The hints it can give are "a gift of the dead", "a gift of the gallows" and "a g
 
 # Part 3. Where they differ
 
-*Michael agreed with the draft's four suggestions on Dec 28, and made the third more particular. Row 4 and evil's half of row 2 are built (Dec 29; Part 2 describes them). The rest isn't.*
+*Michael agreed with the draft's four suggestions on Dec 28, and made the third more particular. Rows 1 and 4 and evil's half of row 2 are built (Dec 29; Part 2 describes them). The rest isn't.*
 
 | | Should | Does today | Who |
 |---|---|---|---|
-| 1 | A reading says "the Demon" only where a Scion could have risen. | A Marked person, or an evil one read by a broken gift, can read as "the Demon" with no Scion on the script. It can happen on Lesser Evils. | Quill |
 | 2 | The Minion a false reading names is the one a reading has already tied to that person, if there is one. | It's picked at random: from the plausible ones for a broken gift. | Quill (broken; evil's is built, Dec 29) |
 | 3 | A broken reading that names another good role follows what the dead person claimed, as in Part 1. | Any other good role, or the Revenant, at random. | Quill |
 
-*For a hanged evil person, the random half stays as it is, apart from row 1.*
+*For a hanged evil person, the random half stays as it is.*

@@ -55,7 +55,7 @@ func generate_reading(w, n, _ctx: Dictionary, _mind) -> Dictionary:
 		var reg: bool = st.marked_check(w, n, ex, "evil", Tuning.Roles.GRAVEDIGGER.marked_evil_chance) if st != null else w.chance(Tuning.Roles.GRAVEDIGGER.marked_evil_chance)
 		if reg:
 			marked_reg = true
-			var evil_roles: Array = w.case_script.demons + w.case_script.minions
+			var evil_roles: Array = demon_roles(w, ex) + w.case_script.minions
 			# Leaning evil, a Minion role that's really in play fits what the town may know.
 			role = st.choose(w, "gravedigger_marked_role", evil_roles, func(r): return 1.0 if r in minion_roles_in_play(w) else 0.0,
 				{"for": n.id, "subject": ex.id}) if st != null else w.pick(evil_roles)
@@ -63,7 +63,7 @@ func generate_reading(w, n, _ctx: Dictionary, _mind) -> Dictionary:
 	if broken:
 		var pool: Array = (w.case_script.town + w.case_script.minions).filter(func(x): return x != ex.role and x != "hearthwitch")
 		if pool.is_empty():
-			pool = (w.case_script.town + w.case_script.minions + w.case_script.demons).filter(func(x): return x != ex.role)
+			pool = (w.case_script.town + w.case_script.minions + demon_roles(w, ex)).filter(func(x): return x != ex.role)
 		# One the town saw proven good never reads as evil (Michael, Dec 11): the pool and the options
 		# keep to good roles.
 		if never_reads_evil(w, ex):
@@ -91,6 +91,18 @@ func generate_reading(w, n, _ctx: Dictionary, _mind) -> Dictionary:
 	return entry
 
 
+## The Demon roles a hanged `ex` can be read as, when they weren't the Demon: the script's, but only where a Scion could have risen after them, being
+## on the script with five or more alive before the hanging. Otherwise the game would be over, so everyone could tell the reading was wrong (Michael,
+## Dec 28; docs/roles/gravedigger.md, Part 3, row 1).
+static func demon_roles(w, ex) -> Array:
+	if not "scion" in w.case_script.minions:
+		return []
+	# Alive before the hanging: those alive now, whoever was hanged, and anyone the Demon has killed since, which one that kills by day hasn't.
+	var by_night: bool = w.demon() == null or not load("res://sim/content.gd").is_day_demon(str(w.demon().role))
+	var alive: int = w.npcs.filter(func(m): return m.alive or m == ex or (by_night and int(m.death_day) == int(ex.death_day) and str(m.death_cause) == "demon")).size()
+	return w.case_script.demons if alive >= 5 else []
+
+
 ## The Minion roles dealt this case.
 static func minion_roles_in_play(w) -> Array:
 	return w.npcs.filter(func(m): return m.id in w.initial_minion_ids).map(func(m): return str(m.role))
@@ -101,7 +113,7 @@ static func minion_roles_in_play(w) -> Array:
 ## plausible Minion: on the script, rarely the Revenant, never the Changeling once the lack of
 ## odd night sightings has likely ruled it out, never a Breathstealer that isn't in play (its
 ## silences would be missing). Arbitrary, wrong but not wildly so: another evil role for an
-## evil soul (the wrong Minion, or the Demon, as if a Scion had risen); another good role, or
+## evil soul (the wrong Minion, or the Demon where a Scion could have risen: demon_roles); another good role, or
 ## the Revenant, for a good one. Never the true role.
 static func mistaken_options(w, ex) -> Dictionary:
 	var sc = w.case_script
@@ -116,7 +128,7 @@ static func mistaken_options(w, ex) -> Dictionary:
 			claim = str(w.evil_plan.get("bluffs", {}).get(ex.id, ""))
 		if claim != "" and claim in sc.town and ok.call(claim):
 			plausible.append(claim)
-		for r in sc.minions + sc.demons:
+		for r in sc.minions + demon_roles(w, ex):
 			if ok.call(r) and not r in arbitrary:
 				arbitrary.append(r)
 	else:
