@@ -30,6 +30,10 @@ Seneschal's sweep: 850 pairs of the same deal, ten people, nobody playing, The U
 
 `test_demon_lives` (new, on the fast list) and `test_risen_scion` pass with main merged in.
 
+**A test that had to move:** `test_lie_word` (Quill's) uses playtest 54667's case #174, "Bartholomew is the Demon", with Isobel's reading called a lie and three people left alive. Two things about it change, and both follow from the rule:
+- **If the town believed Isobel lied,** the case would now be Damning, where it was Strong.
+- **The rest of the evidence** now says Isobel lied strongly enough to press them for it (0.36 against a bar of 0.3; 0.23 before). The test took their not being pressed as its sign that the player's word isn't its own proof. It now checks that directly: the backing is the same whatever the player's word is worth.
+
 ## Proposed for the backlog
 
 None.
