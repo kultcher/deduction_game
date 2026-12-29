@@ -2871,7 +2871,7 @@ static func judge_for_profile(g, value: Dictionary, profile: Dictionary = {}) ->
 ## Off in play. "A": what's on their mind. "B": a clue is about whom it names. "AB": both. exp_modes are worked out beside the real mind and only reported;
 ## exp_live is what the mind itself then believes.
 static var exp_modes: Array = []
-static var exp_live: String = ""
+static var exp_live: String = "sMr"
 static var exp_log: Callable = Callable()
 const EXP_HALF := 0.5
 const EXP_BYSTANDER := 1.0 / 3.0
