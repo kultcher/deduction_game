@@ -303,6 +303,9 @@ static func _attribute_refresh_impl(
 
 		if not items_by_id.is_empty():
 			var ranked: Array = items_by_id.values()
+			if cite_what_moved:
+				ranked = _that_moved_them(ranked, loo_ctx, pid, pr0, self_id, str(knowledge.get("own_role", "")), belief_scale)
+				# Kept empty: they'd have had something to say, so they say it's everything together, however mild the suspicion.
 			ranked.sort_custom(func(a, b): return float(a.get("contrib", 0.0)) > float(b.get("contrib", 0.0)))
 			out[pid] = (_within(ranked, limit, attended, self_id, own_ids) if citable.has(pid) else ranked).slice(0, MAX_REASONS_PER_TARGET)
 	return out
@@ -361,6 +364,66 @@ static func _within(ranked: Array, limit: int, cards: Array, self_id: String, ow
 		out.append(r)
 	return out
 
+## The reasons that moved them against `pid`, each worth what it did, as a trace is: how much less they'd suspect `pid` without the clue it rests on
+## most. One worth less than the least a reason may be (REASON_MIN_ITEM_CONTRIB, about five points of suspicion) isn't given, however well it reads, so
+## nobody gives a reason that didn't move them (Michael, Dec 29). With none left they say it's everything taken together (append_elimination_fallbacks).
+static func _that_moved_them(reasons: Array, ctx: Dictionary, pid: String, pr0: Dictionary, self_id: String, own_role: String, belief_scale: float) -> Array:
+	var out: Array = []
+	for r in reasons:
+		# A reason taken together was only found by trying its card, and is worth what that did already.
+		if str(r.channel) == "joint_contradiction":
+			out.append(r)
+			continue
+		var did: Variant = _own_gift_lie_drop(ctx, pid, pr0, own_role) if str(r.channel) == "role_clash" and str(r.role) == own_role and own_role != "" else _heaviest_drop(r, ctx, pid, pr0)
+		# No belief to ask (a Test juror, tools): as it was scored.
+		if did != null:
+			r["contrib"] = 0.45 * float(did) * belief_scale
+			if r.contrib < MIN_ITEM_CONTRIB:
+				continue
+		out.append(r)
+	# Their report not fitting what the listener knows, and the listener's own reading it doesn't fit, are one contradiction, and the reading is the
+	# reason for it. It leads, as it did, so someone still brings out a reading they've kept back (test_meeting_reasons, Howell's Gravedigger).
+	for own in out.filter(func(r): return str(r.channel) == "joint_contradiction" and str(r.source) == self_id):
+		for r in out:
+			if str(r.channel) == "role_clash" and str(r.card_id) in own.root_ids:
+				r["contrib"] = minf(r.contrib, own.contrib * 0.99)
+	return out
+
+
+static func _heaviest_drop(reason: Dictionary, ctx: Dictionary, pid: String, pr0: Dictionary) -> Variant:
+	var best: Variant = null
+	for id in _id_set([str(reason.get("card_id", ""))] + reason.get("root_ids", [])):
+		var drop: Variant = _connections_drop(ctx, id, pid, pr0)
+		if drop != null and (best == null or drop > best):
+			best = drop
+	return best
+
+
+## What `pid` taking the listener's own gift did: all they've said under it left out at once. One at a time each would seem to do nothing, as the
+## claim and every reading given under it are the same lie.
+static func _own_gift_lie_drop(ctx: Dictionary, pid: String, pr0: Dictionary, own_role: String) -> Variant:
+	var cx: Dictionary = ctx.get("cx", {})
+	if cx.is_empty() or not cx.get("result", {}).has("posterior"):
+		return null
+	var theirs: Array = cx.held.filter(func(id):
+		var c: Dictionary = Solver.card_by_id(cx.view, str(id))
+		return str(c.get("kind", "")) in ["claim", "report"] and str(c.get("source", "")) == pid and str(c.get("role", "")) == own_role)
+	if theirs.is_empty():
+		return null
+	var key: String = "own_gift:" + pid
+	if theirs.size() == 1:
+		return _connections_drop(ctx, str(theirs[0]), pid, pr0)
+	if not cx.has("without"):
+		cx["without"] = {}
+		cx["without_memo"] = {}
+	if not cx.without.has(key):
+		var res: Dictionary = load("res://workshop/connections.gd").refresh(cx.view, cx.value, cx.weigher, cx.held.filter(func(id): return not id in theirs), cx.state)
+		cx.without[key] = res.get("judge_posterior", res.get("posterior", {}))
+	var full_p: float = float(cx.result.get("judge_posterior", cx.result.posterior).get(pid, -1.0))
+	var wo_p: float = float(cx.without[key].get(pid, -1.0))
+	return CaseEval.shift(pr0.evil, full_p) - CaseEval.shift(pr0.evil, wo_p) if full_p >= 0.0 and wo_p >= 0.0 else null
+
+
 ## The kinds of card a reason is ever given from.
 const CITED_KINDS: Array = ["report", "claim", "sighting", "trace"]
 
@@ -386,6 +449,9 @@ static func attach_owners(reasons: Dictionary, owners: Dictionary, public_good: 
 		if pid in public_good:
 			continue
 		var copy_list: Array = []
+		if reasons[pid].is_empty():
+			out[pid] = []
+			continue
 		for item in reasons[pid]:
 			var icopy: Dictionary = item.duplicate(true)
 			var cid: String = str(icopy.get("card_id", ""))
@@ -469,7 +535,8 @@ static func append_elimination_fallbacks(
 		if not reasons.get(pid, []).is_empty():
 			continue
 		var total_req: float = float(requested.get(pid, 0.0)) + float(circ_requested.get(pid, 0.0))
-		if total_req < Tuning.Workshop.REASON_ELIMINATION_MIN_REQ:
+		# Someone whose every reason fell short of the minimum still says this much: never silent, never a false reason (Michael, Dec 29).
+		if total_req < (MIN_SUSPECT_REQUESTED if reasons.has(pid) else Tuning.Workshop.REASON_ELIMINATION_MIN_REQ):
 			continue
 		var txt: String = "the reports considered together point toward them" if not non_ctx_roots.is_empty() else "narrowing down who hasn't been cleared points toward them"
 		reasons[pid] = [{
@@ -488,4 +555,5 @@ static func append_elimination_fallbacks(
 			"joint": true,
 			"root_ids": non_ctx_roots.duplicate(),
 			"owners": [],
+			"fell_short": reasons.has(pid),
 		}]
