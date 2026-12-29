@@ -20,6 +20,9 @@ An unlikely account now tells against the Medium who gives it, as an unlikely re
 - **How often:** in 35 bot games a real Medium passed on a reading in 5. No evil Medium did.
 - **Trial version, those 5 games replayed:** four were the same game. In 200016 the town hanged Hollis, the Poisoner, on day 4 instead of day 5, and evil still won. I haven't replayed them on the finished version.
 
+- **Lie calls:** when a dead person's reading can't be true, calling the Medium a liar lands harder: 0.96 where it was 0.72 in `test_medium_relay_challenge`'s town, and 0.71 where it was 0.27 to someone who trusts them.
+  That suite's check on the "no such hanging" floor used an unsure listener, and now uses one who trusts the Medium. Quill to confirm.
+
 ## Backlog
 
 - Closed: "A lying Medium's account still counts as evidence".
