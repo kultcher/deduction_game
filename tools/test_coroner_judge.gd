@@ -211,8 +211,12 @@ func _poison(view: Dictionary, listener: Dictionary, f: Dictionary, list: Callab
 	var off: float = chance.call(list.call({"roles": ["demon"]}), 0.9)
 	print("  poisoned on the first night of play: %.2f with no list, %.2f with the Poisoner on it, %.2f with it missing" % [plain, on, off])
 	check(plain > 0.0 and on > plain and off < plain, "the Poisoner on a list raises the doubt on the dead person's readings, and missing from it lowers it")
-	check(absf(chance.call(list.call({"roles": ["demon"]}), 0.0) - plain) < 1e-9, "not from a Coroner the listener doesn't trust")
-	check(absf(chance.call(list.call({"roles": ["demon"], "partial": true}), 0.9) - plain) < 1e-9, "nor from a partial list with no Poisoner on it")
+	# A Coroner walks at night, so if they were seen out, any list of theirs says it wasn't to poison anyone, as with the Medium below.
+	# So what a list says of the Poisoner is measured against one that says nothing of it, not against no list.
+	var silent: float = chance.call(list.call({"roles": ["demon"], "partial": true}), 0.0)
+	check(on > silent and off < silent, "and against a list that says nothing of the Poisoner")
+	check(absf(chance.call(list.call({"roles": ["demon"]}), 0.0) - silent) < 1e-9, "not from a Coroner the listener doesn't trust")
+	check(absf(chance.call(list.call({"roles": ["demon"], "partial": true}), 0.9) - silent) < 1e-9, "nor from a partial list with no Poisoner on it")
 	# A list that came through somebody counts only as far as they're trusted too (Codex on #1517).
 	var through := func(by: Dictionary, trusts: Dictionary) -> float:
 		var v: Dictionary = view.duplicate(true)
@@ -227,7 +231,7 @@ func _poison(view: Dictionary, listener: Dictionary, f: Dictionary, list: Callab
 	check(absf(through.call(medium, {f.s: 0.0}) - says_nothing) < 1e-9, "a Medium the listener doesn't trust can't clear the dead person of poison with a trusted Coroner's name")
 	var half: float = through.call(medium, {f.s: 0.5})
 	check(half > through.call(medium, {f.s: 1.0}) and half < says_nothing, "one half trusted, partly")
-	check(absf(through.call({"passed_by": {f.s: {"day": 2, "phase": "evening"}}}, {f.s: 0.0}) - plain) < 1e-9, "nor can someone distrusted who passed it on")
+	check(absf(through.call({"passed_by": {f.s: {"day": 2, "phase": "evening"}}}, {f.s: 0.0}) - silent) < 1e-9, "nor can someone distrusted who passed it on")
 	check(absf(through.call({"passed_by": {f.s: {"day": 2, "phase": "evening"}, f.l: {"day": 2, "phase": "evening"}}}, {f.s: 0.0, f.l: 1.0}) - off) < 1e-9, "unless someone trusted passed it on as well")
 
 
