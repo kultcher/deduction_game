@@ -71,6 +71,7 @@ Good and evil both need this, and it's useful without the rest, so it comes firs
 | Looks more honest | Looks more like evil |
 |---|---|
 | The old claim was modest and hurt nobody | The old claim accused someone, or cleared a suspect |
+| The old reading only told you what you already believed (Michael, Dec 29) | |
 | They came forward on their own | They were caught first |
 | The new gift explains why they'd hide | The new gift happens to explain the very thing they were caught in |
 | Someone they confided in backs them up | |
