@@ -10,6 +10,7 @@ extends RefCounted
 const Tuning = preload("res://sim/tuning.gd")
 const C = preload("res://sim/content.gd")
 const WatchReports = preload("res://workshop/watch_reports.gd")
+const LiveBase = preload("res://workshop/live_activity_base.gd")
 
 
 ## Diagnostics: off, every night is an ordinary one (tests and tools only).
@@ -80,19 +81,18 @@ static func hidden(cards: Array, night: int) -> Array:
 		return out)
 
 
-## For whether every card could be true: `cards` had `who` been the Demon hidden on each night in `on`, so no watch that missed them says
-## anything. Empty where they can't have been: they were surely seen on such a night.
-static func missed(cards: Array, on: Array, who: String) -> Array:
+## For whether every card could be true: `cards` had `who` been the Demon, and hidden on each night in `on`, so no watch that missed them says
+## anything. A night they were surely seen on was an ordinary one, and is left as it is (Codex on #1660). `ids`: the town, where a Changeling
+## could have worn their face, so somebody else's glimpse of them isn't sure (Codex on #1660); empty with none about.
+static func missed(cards: Array, on: Array, who: String, ids: Array = []) -> Array:
+	on = on.filter(func(night): return not cards.any(func(c): return int(c.get("night", -1)) == night and _surely_saw(c, who, ids)))
 	var out: Array = []
 	for c in cards:
 		if not int(c.get("night", -1)) in on or not watched(c):
 			out.append(c)
 			continue
 		var report: bool = str(c.kind) == "report"
-		var seen: Array = WatchReports.seen(c) if report else _whom(c) if str(c.kind) == "sighting" else []
-		if who in seen:
-			if float(c.get("hearing_weight", 1.0)) >= 1.0:
-				return []
+		if who in _seen(c):
 			out.append(c)
 		elif report and WatchReports.only_about(c) == who:
 			var duty: Dictionary = c.duplicate(true)
@@ -107,6 +107,17 @@ static func missed(cards: Array, on: Array, who: String) -> Array:
 		else:
 			out.append(c)
 	return out
+
+
+static func _seen(card: Dictionary) -> Array:
+	return WatchReports.seen(card) if str(card.kind) == "report" else _whom(card) if str(card.kind) == "sighting" else []
+
+
+## The player's lookout is never fooled by a stolen face (Michael, Dec 22).
+static func _surely_saw(card: Dictionary, who: String, ids: Array) -> bool:
+	if not watched(card) or not who in _seen(card) or float(card.get("hearing_weight", 1.0)) < 1.0:
+		return false
+	return ids.is_empty() or not (str(card.kind) == "report" or LiveBase.face_eligible(card, ids))
 
 
 ## Whether the Demon can have been hidden on a night after `hanged` were, as `knowledge` has it: one of them may have been a Minion, or Marked.

@@ -242,11 +242,13 @@ func _martyr() -> void:
 
 func _strict(empty: Dictionary, saw: Dictionary) -> void:
 	Caches.clear_all()
-	var ok := func(cards: Array, knowledge: Dictionary = {}, burdens: Array = ["marked"]) -> Array:
+	var ok := func(cards: Array, knowledge: Dictionary = {}, burdens: Array = ["marked"], minions: Array = ["poisoner"], timeline: Dictionary = {}) -> Array:
 		return ["demon", "vindictus"].map(func(d):
 			Caches.clear_all()
 			var v: Dictionary = _with(view, d)
-			v.script_minions = ["poisoner"]
+			v.script_minions = minions
+			if not timeline.is_empty():
+				v.timeline = timeline
 			v.world_options["modifiers"] = burdens
 			return bool(LiveActivity.routes(v, cards, {}, knowledge).okay))
 	var out: Dictionary = _card("out", {"kind": "report", "source": other, "role": "nightwatch", "duty_only": true, "data": {"block": block}})
@@ -265,6 +267,16 @@ func _strict(empty: Dictionary, saw: Dictionary) -> void:
 	also.merge({"id": "also", "fact_id": "also", "source": seen}, true)
 	check(ok.call([twice, also]) == [false, true] and ok.call([missed, out, twice, also]) == [false, false], "of one of them at a time: two people can't both have been the Demon")
 	check(ok.call([missed, out], {"good": [other]}) == [false, false], "nor someone known to be good")
+	# Seen the night after another hanging, missed the night after this one: they may have been hidden on one and not the other (Codex on #1660).
+	var two: Dictionary = History.from_events(view.timeline.events + [{"kind": "execution", "subjects": [watcher], "at": {"day": 1, "phase": "evening"}, "by": ""}])
+	var before: Dictionary = saw.duplicate(true)
+	before.merge({"id": "before", "fact_id": "before", "source": seen, "subject": other, "subjects": [other], "night": 1, "observed_at": {"day": 1, "phase": "night"}}, true)
+	check(ok.call([before, missed, out], {}, ["marked"], ["poisoner"], two) == [false, true], "somebody seen after one hanging can still have been hidden after another")
+	# A glimpse of them elsewhere that same night: with a Changeling about it may have been their stolen face (Codex on #1660).
+	var glimpse: Dictionary = before.duplicate(true)
+	glimpse.merge({"id": "glimpse", "fact_id": "glimpse", "night": 2, "observed_at": {"day": 2, "phase": "night"}}, true)
+	check(ok.call([missed, out, glimpse], {}, ["marked"], ["poisoner", "changeling"]) == [false, true] and ok.call([missed, out, glimpse]) == [false, false],
+		"and a glimpse of them that night rules it out, unless a Changeling could have worn their face")
 	var sure: Dictionary = {"good": [hanged]}
 	check(ok.call([missed, out], sure) == [false, true] and ok.call([missed, out], sure, []) == [false, false], "the hanged soul known good, only if they may have been Marked")
 

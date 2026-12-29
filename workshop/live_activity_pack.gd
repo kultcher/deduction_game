@@ -693,11 +693,12 @@ static func _routes_dispatch(view: Dictionary, cards: Array, answers: Dictionary
 	var maybe: Dictionary = Dark.nights(view)
 	var on: Array = maybe.keys().filter(func(night): return Dark.could_be(view, maybe[night], knowledge) and cards.any(func(c): return int(c.get("night", -1)) == night and Dark.watched(c)))
 	if not on.is_empty():
+		var faces: Array = view.people.map(func(q): return str(q.id)) if changeling_share(view) > 0.0 else []
 		for p in view.people:
 			if p.id in knowledge.get("good", []) or p.id == knowledge.get("self", ""):
 				continue
-			var read: Array = Dark.missed(cards, on, str(p.id))
-			if not read.is_empty() and read != cards:
+			var read: Array = Dark.missed(cards, on, str(p.id), faces)
+			if read != cards:
 				var alt: Dictionary = _routes_plain(view, read, answers, knowledge, true)
 				if alt.okay:
 					return alt
