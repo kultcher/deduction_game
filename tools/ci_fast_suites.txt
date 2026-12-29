@@ -213,6 +213,7 @@ test_menu_reclick
 test_mistake_signpost
 test_monitor_nobody_contest
 test_more_menu
+test_moved_on
 test_movement_cache_order
 test_nav_crumbs
 test_needed_outline
