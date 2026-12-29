@@ -420,6 +420,12 @@ static func apply_info(w, listener, source, entry: Dictionary, weight: float, vi
 	ledger_hear(w, listener, eid, [], weight, [source.id if named else via, entry["day"], "reading"], {"kind": "reading", "workshop_receipts": receipts})
 	if fresh and named and source != listener and weight > 0.2:
 		w.on_execution_reading_heard(listener, source, entry, weight)
+	# A Night Watch's own face, told in private: the Changeling's card goes with the report (Michael, Dec 28). Before the town, OwnFace.tell_now gives it.
+	var face: Dictionary = load("res://sim/own_face.gd").of_reading(w, source, entry) if named and source != listener and via in ["", source.id] and not public and not entry.get("shared", false) else {}
+	if not face.is_empty():
+		var card: Dictionary = WorkshopLedger.Evidence.normalize_card(face)
+		ledger_hear(w, listener, "podium:%s:%s" % [source.id, card.id], [], weight, [source.id, -1, "report"],
+			{"kind": "tell", "podium": "own_face", "text": str(face.text), "workshop_card": card, "workshop_teller": source.id, "workshop_public": false})
 
 ## `via` tells it now: their first telling is kept and, when they repeat it another time, their last. Someone the
 ## Revenant turned made it up only if they never told it as themselves (Codex on #1376).

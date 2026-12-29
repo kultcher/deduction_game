@@ -11,9 +11,14 @@ Rules marked *(small call)* were made by the leads or Seneschal, and weren't put
 
 Each is a variant of a role we have. The originals stay.
 
-**The Wakeman replaces the Night Watch, and takes its name** (Michael, Dec 28). **Decided, not yet built;** Quill leads, with Beadle, Lantern and Herald.
+**The Wakeman has replaced the Night Watch, and taken its name** (Michael, Dec 28: "Make the switch"). Built by Quill, with Beadle, Lantern and Herald.
+It's a ready role now, on The Usual Sinners, Lesser Evils, Dynamic and custom scripts. A saved script that lists the Wakeman gets the Night Watch.
 - **The old Night Watch, with its whole list, is retired.** It's too strong: "I don't think the current Night Watch can stand as it is." Balance work from here is on the Wakeman's version.
 - **The risk Michael weighs more** is that it makes a weaker bluff for evil.
+- **What went with the list:** nobody is cleared by being left off it; and the Storyteller no longer shows a broken watch a Changeling
+  that isn't there ("Repeated face can go", Michael, Dec 28).
+- **What it kept:** the player can still ask it to watch a block. And a working one can still meet a Changeling wearing its own face: "let's keep 'own face' if
+  it's the most interesting thing that could be seen that night" (Michael, Dec 28). That's then its one report for the night, in place of a name.
 - Whether the Diviner replaces the Dowser is still open.
 
 ---
@@ -43,7 +48,7 @@ learns only **whether at least one Minion is among them**, with no count.
 
 ---
 
-## 2. Wakeman (a Night Watch rework)
+## 2. Wakeman (a Night Watch rework, now the Night Watch)
 
 **How it works (Michael, Dec 24).** Each night it walks to a block. It learns **one person who was out there, or one person who
 wasn't**.
@@ -73,11 +78,11 @@ though that isn't measured.
 
 ## 3. Vindictus (a new Demon)
 
-**Changed (Michael, Dec 29): it hides only evil's movements that night, not everyone's.** Good people out walking can be seen as usual. **Decided, not yet built:** Beadle builds the game side and Lantern the judge's, after the Night Watch
-switch. The role's new text is a draft with Michael.
+**Changed (Michael, Dec 29): on the night after a Minion's hanging, only the Demon can't be seen out.** Minions, good walkers and the faces a Changeling wears are seen as usual. **Decided, not yet built:** Beadle builds the game side and Lantern the
+judge's, after the Night Watch switch. The new wording is approved, and is in [experimental_roles_wording.md](experimental_roles_wording.md).
 - **Why:** the old rule was too easy to confirm, and confirming it proved that a Minion had been hanged.
-- **It replaces** "nobody can be seen out that night" below.
-- **Watching a good walker's house no longer confirms anything.** They're seen leaving as on any other night.
+- **It replaces** "nobody can be seen out that night" below. Watching a known walker's house no longer confirms anything, since they're seen leaving as on any other night.
+- **Considered and dropped:** hiding all of evil. Being seen would have proved someone good, and it would have stopped the Changeling working. Michael: "let's hide only the demon. probably save us trouble in the long run."
 - **For the build to settle again:** the rest of this section, and the evil behaviour in the checklist, were written for a night when nobody could be seen. That includes evil claiming no sighting of such a night, and people suspecting one because
   a busy street looked empty.
 
@@ -110,7 +115,7 @@ chance of seeing the Demon that night. Michael sees that as fair.
 
 ## The checklist
 
-**What the Storyteller chooses (Quill):** the [Diviner](storyteller.md#diviner) and [Wakeman](storyteller.md#wakeman) entries
+**What the Storyteller chooses (Quill):** the [Diviner](storyteller.md#diviner) and [Night Watch](storyteller.md#night-watch) (once the Wakeman) entries
 in storyteller.md. Vindictus has no Storyteller choice of its own beyond whether a hanged Marked person registers as a Minion.
 
 The leads fill in section 1 of the [new role checklist](new_role_checklist.md) here as they build: **Beadle** for when each would
@@ -129,9 +134,9 @@ afterwards. It has to be done before any of the three leaves the experimental sc
 - **Against a real one:** evil knows its own team, so it can tell when a reading is wrong. It can spot a Delusional Diviner, or keep one
   poisoned instead of killing them.
 
-**Wakeman (Beadle).**
+**Wakeman, now the Night Watch (Beadle).**
 - **When it would claim:** as other gifts that report every night, with nothing of its own.
-- **Worth to the Demon:** a claimed Seer's, a little less than a Night Watch's, for as long as it lives.
+- **Worth to the Demon:** a claimed Seer's, for as long as it lives (Michael, Dec 28: "Match the Seer").
 - **How evil bluffs it:** its report names one person, as a real one does, and is its whole story of that night.
   - About half the nights with a kill, it says it was at the murder. There it saw evil's Demon frame, or didn't see its own Demon. The
     second is likelier the more the town suspects the Demon. The Demon never says it of itself.
@@ -139,7 +144,9 @@ afterwards. It has to be done before any of the three leaves the experimental sc
   - On a dark night evil knows about (Vindictus), it only ever says it didn't see someone.
 - **What catches the bluff:** an alibi for the person it names, anyone who watched the same block, or a real walker who should have
   crossed it.
-- **Against a real one:** evil doesn't choose to keep a Wakeman poisoned in place of killing them, as it can a Night Watch.
+- **Against a real one:** evil may keep it poisoned rather than kill it (Michael, Dec 23, for the first Night Watch). It can only check a report that names one of its own, so this comes up less often than it did with a
+  whole list.
+- **It rarely shows a Lamplighter's count wrong,** so evil no longer avoids the Lamplighter bluff beside one (Michael, Dec 28).
 
 **Vindictus (Beadle).** It's a Demon, so nobody claims it and evil never bluffs it.
 - **Everything else is the base Demon's:** whom it kills and when, the bluff it's dealt, and faking a quiet night.
@@ -148,13 +155,47 @@ afterwards. It has to be done before any of the three leaves the experimental sc
 - **On one a Marked person's hanging made,** evil isn't told. Its made-up sightings of that night can then catch it out.
 - **It never sacrifices a Minion on purpose** to bring the dark.
 
+### The Night Watch: the rest of the checklist (Dec 28)
+
+- **5. What the judge learns from it (Lantern).**
+  - "I saw my own face out there" says only that the watcher was there. The stolen face is a card of its own, weighed as anyone else's word of meeting theirs is.
+  - "I saw X out" counts as any night sighting does. A Changeling wearing X's face can explain it, and so can a walking gift or a Burden.
+  - "I didn't see X out" speaks for X on that block that night only. It's strongest on X's own street or at the murder.
+  - It says nothing of anyone else, and people don't wonder why the Storyteller chose X.
+  - A broken one is wrong three times in four, so it's doubted by that share of the chance that it was broken. An evil one can say either of anyone.
+  - Whoever tells one was out on that block themselves.
+- **6. Hint families (Beadle).** "A night-sight gift" and "a gift of light against the dark", as the first Night Watch had. Both have other roles on the default script, so neither hint names it.
+- **7. Overlaps (Beadle; Michael decides).** The Lamplighter covers the same nights but names nobody, and the Monitor watches walkers another way. It needs no jinx or cap of its own.
+- **8. Script tags (Beadle).** Ongoing info and night-walker, unchanged. It no longer counts as experimental, and it keeps the first Night Watch's place on the default script and the seven-person one.
+- **9. Strong and weak against (Beadle, from the rules; not measured).**
+  - **Strong against** a walking Minion or Demon caught on the block it watches, and against a frame, when it can say it didn't see that person on their own street.
+  - **Weak against** a Changeling, whose stolen face it reports; a Demon that kills by day; a dark night (Vindictus), when it can see nobody; and poison, which makes it wrong three times in four.
+- **10. Burdens (Beadle).** It can be Marked, Ill-Omened or Delusional. It's never Unrequited, since it's already out at night.
+  - **Marked** changes nothing it sees: it learns who was out, not who is evil.
+  - **Delusional** breaks it like poison, every night.
+  - Its own watch explains its nights out, as an Unrequited love would.
+- **11. Night movement (Beadle).** It walks to one block every night and can be seen there. It counts as one night-walker towards the script's five to seven, and towards the limit for the deal. It doesn't change what a night
+  sighting means.
+- **12. Minions and Demons (Beadle).**
+  - **The Poisoner** can break it for a night, and may choose to go on doing so. On a night the Sexton tolls the bell, it can't be poisoned, and a Changeling walks in its own face.
+  - **The Changeling** can make it name the wrong person honestly.
+  - **Vindictus's dark nights** leave it with "I didn't see them", whoever was there.
+  - **A Scion's rise** doesn't touch it, since its report is about where someone was, not what they are.
+- **13. What the player can do with it (Quill).**
+  - Ask it to watch a block tonight, as before. It may agree, or say it would sooner watch where its own suspect lives. An evil one that agrees tells of the block you asked for.
+  - Ask what it saw on a given night. While it holds its reading back, it says where it was and that it's keeping the name.
+  - Put its reading to the person it names. "I saw you out" asks where they were that night; "I didn't see you" is a reading about them like any other.
+  - Use either kind in a case. The board's near-the-murder mark goes on a sighting only.
+- **14. Every lie has a reason (Quill).** An evil soul's made-up report is logged when it's made, with why it named that person. So is a false account of where it was, and so is
+  telling the sighting again. A broken gift's wrong answer is logged as the Storyteller's, with what broke it.
+
 ## Vicar's review of the checklist (Dec 24)
 
 **Questions 1 to 4** (claiming, worth to the Demon, bluffing, the Storyteller) are answered for all three, and fit Michael's rules.
 
 **Before any of them leaves the experimental script:**
-- **Questions 5 to 14** still need short answers here: what the judge learns from it (Lantern), hint families, script tags and caps, Burdens,
-  how it meets the other night walkers, and what the player can do with it.
+- **Questions 5 to 14** still need short answers here for the Diviner and the Vindictus: what the judge learns from it (Lantern), hint families, script tags and caps, Burdens,
+  how it meets the other night walkers, and what the player can do with it. The Night Watch's are above.
 - **The Diviner and the Wakeman may share a script** (Michael, Dec 24). In 21 ten-person games with no player, good won 13 with the Dowser and
   Night Watch, 13 with only the Diviner swapped in, 12 with only the Wakeman, and 8 with both. Chance alone would give a drop
   like that about one time in six.

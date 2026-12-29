@@ -131,8 +131,8 @@ func _arm(seed_v: int, arm: String):
 	var nw = w.by_id[cast.nw]
 	var night: int = DAY - 1
 	# The Night Watch's reading (inorganic: see the header).
-	w._add_info(nw, {"data": {"block": cast.vb, "seen": [cast.a, cast.b]}, "true": true,
-		"text": "I watched %s: %s moved through it" % [C.block_name(cast.vb), w._names([cast.a, cast.b])]})
+	w._add_info(nw, {"data": {"block": cast.vb, "who": cast.a, "out": true}, "true": true,
+		"text": "I watched %s: I saw %s out" % [C.block_name(cast.vb), w.by_id[cast.a].name]})
 	var entry: Dictionary = nw.info_log.back()
 	entry["day"] = night
 	entry.erase("phase")

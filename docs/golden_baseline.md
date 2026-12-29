@@ -68,13 +68,26 @@ harmless, and `Connections.cache_verify` is clean. It then re-baselines like any
 and its entry below says what moved. The full rule is in CLAUDE.md under "Performance belongs
 to Argon".
 
-### Current baseline (Dec 29, new lines for Desmond, Isobel and Odette): `baseline_5a8b316`
+### Current baseline (Dec 29, the Night Watch tells of one person): `baseline_bb678f6`
+
+`tools/golden/baseline_bb678f6/` is a local Linux capture of `claude/quill-night-watch` at `bb678f6` (main at `1e0a9969` merged in; no game code has changed since), captured twice and identical. The Wakeman's rules replace the Night Watch: one person seen out on a block each night, or not, where it told of everyone who passed (Michael, Dec 28: "Make the switch").
+- **692 (10 NPCs):** Bartholomew is the Night Watch. The same people hold the same gifts, but evil is dealt other bluffs, since the Night Watch now counts as a gift that keeps learning. So the game differs from the start. Merritt, the good Ill-Omened Veteran, is hanged on day 1, where nobody was. Constance, the Poisoner, is hanged on day 3 in both. Still running at day 4.
+- **900 (7 NPCs):** Kiran, the Changeling, bluffs the Night Watch in both, with one name a night now. On day 3 Kiran gets Jory, the good Clerk, hanged. Before, Kiran was hanged that day. Still running at day 4.
+- **42, 54875 and 98933:** identical to `baseline_1a5f37c`. No Night Watch is dealt, bluffed or told of in them.
+
+### Previous baseline (Dec 29, a lying Medium's account): `baseline_1a5f37c` (replaced Dec 29)
+
+`tools/golden/baseline_1a5f37c/` is a local Linux capture of `claude/lying-medium` at `1a5f37c` (main at `2c423c37` merged in; no game code has changed since), captured twice and identical. Where a Medium is evil, the dead person's reading they pass on now says nothing about the town (Michael, Dec 28).
+- **900 (7 NPCs):** changes from day 3, when Odette, an honest Medium, passes on that two of Isobel, Lian and Kiran are evil. People trust Odette less for it and suspect Kiran less. Kiran, who is evil, is still hanged that day, now nominated by Odette rather than Lian, and Constance votes no rather than yes. The same people are dead, and it's still running at day 4.
+- **42, 692, 54875 and 98933:** identical to `baseline_5a8b316`.
+
+### Earlier baseline (Dec 29, new lines for Desmond, Isobel and Odette): `baseline_5a8b316` (replaced Dec 29)
 
 `tools/golden/baseline_5a8b316/` is a local Linux capture of `claude/voice-pass` at `5a8b316c` (main at `5a3b901d` merged in; no game code has changed since), captured twice and identical. It is `baseline_4083eb0` with Desmond's, Isobel's and Odette's spoken lines reworded (Michael, Dec 28 and 29). **Only the words change:** of 1,151 records, 8 differ, each only in a line Isobel says. Every belief, action, nomination, vote, hanging, kill and random draw is the same.
 - **42 and 900 (7 NPCs):** 2 replies each. **54875 (10 NPCs):** 1. **98933 (10 NPCs):** 3.
 - **692 (10 NPCs):** identical.
 
-### Previous baseline (Dec 29, a Veteran's night read by that night's Demon): `baseline_4083eb0` (replaced Dec 29)
+### Earlier baseline (Dec 29, a Veteran's night read by that night's Demon): `baseline_4083eb0` (replaced Dec 29)
 
 `tools/golden/baseline_4083eb0/` is a local Linux capture of `claude/veteran-past` at `4083eb0` (main at `2d7b9a64` merged in; no game code has changed since), captured twice and identical. The block a Veteran's attacker came from is now checked against whoever was the Demon that night, not today's (Michael, Dec 28). **No play changes on any seed.**
 - **98933 (10 NPCs):** after Isobel is hanged on day 3, people allow that the Demon who came for Howell, the Veteran, may have been Isobel. Their suspicion of Howell falls by up to 0.15, and suspicion of others moves by up to about 0.1. Every nomination, vote, hanging and kill is the same. Still running at day 4.

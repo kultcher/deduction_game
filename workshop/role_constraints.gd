@@ -899,6 +899,27 @@ static func passed_masks(view: Dictionary, card: Dictionary) -> PackedInt32Array
 			out[1] |= 1 << i
 	return out
 
+## The Medium who told what a dead person had read, packed as passed_masks: where that Medium is evil the account is made up, and says nothing
+## of the town (Michael, Dec 28: "Fix the Medium"). [0, 0] for any other card. In puzzles a relay stays hard, as in the role check.
+static func relay_masks(view: Dictionary, card: Dictionary) -> PackedInt32Array:
+	var out := PackedInt32Array([0, 0])
+	if not card.has("relay_source") or str(card.get("kind", "")) != "report" or card.get("quoted", false) or card.get("content_only", false) \
+			or card.get("testimony_only", false) or not Domain.live(view):
+		return out
+	for j in range(view.people.size()):
+		if str(view.people[j].id) == str(card.relay_source):
+			out[0] = 1 << j
+			var curse: Dictionary = view.get("chronology", {}).get("curse", {})
+			var t: int = Chronology.tick(card.get("relay_observed_at", {"day": 0}))
+			if not curse.is_empty() and t >= int(curse.from) and t < int(curse.until):
+				out[1] = 1 << j
+	return out
+
+## Who must all be evil for `card` to be made up, for what can hold only one such group: who passed it on, or else its Medium.
+static func inventors(view: Dictionary, card: Dictionary) -> PackedInt32Array:
+	var passed: PackedInt32Array = passed_masks(view, card)
+	return passed if passed[0] != 0 else relay_masks(view, card)
+
 ## Keeps `card`, a gift declared only second-hand, with the others for the same reader and gift: the most it's
 ## heard at, and everyone who passed any of them on. A passer counts as under the curse only if each telling was.
 static func _add_passed_on(into: Dictionary, dkey: String, card: Dictionary, by: PackedInt32Array) -> void:
@@ -1458,7 +1479,7 @@ static func _bluff_weights_cs(view: Dictionary, universe: Array, cards: Array, u
 	var has_curse: bool = view.get("chronology", {}).has("curse")
 	var has_hw: bool = cards.any(func(c): return c.has("hearing_weight") and c.kind in ["claim", "report"])
 	var burdens: Array = burden_claim_factors(view, cards)
-	var second_hand: bool = cards.any(func(c): return c.has("passed_by"))
+	var second_hand: bool = cards.any(func(c): return c.has("passed_by") or c.has("relay_source"))
 	if not has_curse and not has_hw and burdens.is_empty() and not second_hand:
 		var declared := PackedInt32Array()
 		var seen: Dictionary = {}
@@ -1496,7 +1517,7 @@ static func _bluff_weights_cs(view: Dictionary, universe: Array, cards: Array, u
 	for card in cards:
 		if card.kind in ["report", "claim"] and not card.get("quoted", false) and not card.get("inferred", false) and not card.get("testimony_only", false):
 			var dkey: String = Chronology.source_key(view, card) + ":" + card.role
-			var by: PackedInt32Array = passed_masks(view, card)
+			var by: PackedInt32Array = inventors(view, card)
 			if by[0] != 0:
 				_add_passed_on(passed_on, dkey, card, by)
 			elif not declarations.has(dkey) or float(card.get("hearing_weight", 1.0)) > float(declarations[dkey].get("hearing_weight", 1.0)):

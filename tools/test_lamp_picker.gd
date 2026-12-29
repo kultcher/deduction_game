@@ -66,7 +66,7 @@ func _press(id: String, words: String) -> void:
 
 func _run() -> void:
 	var id: String = (await _open("playtest_54667_day5"))[1]
-	check(_els(id, "chip").map(func(el): return el.text) == ["Demon", "Changeling", "Poisoner", "Maniac", "Warden (Bartholomew)", "Wakeman", "Unrequited"], "Greta's count is answered by role: %s" % [_els(id, "chip").map(func(el): return el.text)])
+	check(_els(id, "chip").map(func(el): return el.text) == ["Demon", "Changeling", "Poisoner", "Maniac", "Warden (Bartholomew)", "Night Watch", "Unrequited"], "Greta's count is answered by role: %s" % [_els(id, "chip").map(func(el): return el.text)])
 	check(_els(id, "face").is_empty() and _els(id, "label")[0].text == "Who was out?", "not by face")
 	check(_chosen(id).is_empty() and _under(id) == "1 you can't place", "nothing's chosen to begin with")
 	var height: float = Layout.evidence_layout(ed.canvas, id).h

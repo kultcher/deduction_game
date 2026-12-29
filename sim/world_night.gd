@@ -86,10 +86,6 @@ func resolve_night() -> void:
 		var s_watch: String = ScriptedCase.night_choice(self, "watch")
 		if s_watch != "":
 			watch_block = s_watch
-	wake_block = ""
-	var wakeman = living_with_role("wakeman")
-	if wakeman != null and not wakeman.is_evil():
-		wake_block = C.role_def("wakeman").pick_targets(self, wakeman, Mind)
 	var medium = living_with_role("medium")
 	var medium_t = ""
 	if medium and not medium.is_evil():
@@ -369,8 +365,6 @@ func _night_movement(poison_t: String, kill_t: String, watch, watch_block: Strin
 			_walk(m, by_id[poison_t].home_block, "poisoning %s" % by_id[poison_t].name)
 	if watch and watch_block != "":
 		_walk(watch, watch_block, "keeping the night watch")
-	if wake_block != "":
-		_walk(living_with_role("wakeman"), wake_block, "walking the Wakeman's round")
 	if warden and warden_t != "":
 		# The Warden stands guard at the door, so it can be seen (and hunted).
 		_walk(warden, by_id[warden_t].home_block, "guarding %s" % by_id[warden_t].name)
@@ -501,12 +495,10 @@ func night_face_of(id: String, block: String = "") -> String:
 
 ## `o` met the Changeling in o's own face on `block` tonight (Michael, Dec 22). Certain, for the one who saw
 ## it: it knows a Changeling walks, and that a sighting of itself that night may be the Changeling's. One a
-## night; `how` is "window", "street" or "watch" (a Night Watch at work, which counts over a passing glimpse).
+## night; `how` is "window" or "street".
 func note_own_face(o, walker_id: String, block: String, how: String) -> void:
 	for b in o.beliefs:
 		if b.get("kind", "") == "own_face" and int(b.get("day", -1)) == day:
-			if how == "watch":
-				b.merge({"how": how, "block": block}, true)
 			return
 	o.beliefs.append({"kind": "own_face", "who": o.id, "loc": "", "block": block, "day": day, "phase": C.NIGHT, "how": how, "really": walker_id})
 	dlog.add("own_face", o.id, walker_id, {"block": block, "how": how}, "%s met the Changeling on %s in its own face." % [o.name, C.block_name(block)])
@@ -565,6 +557,9 @@ func _night_sightings() -> void:
 			if where == "":
 				continue
 			if night_face_of(wn.id, where) == o.id:
+				# On its watch, whether it meets its own face is the gift's to say, as that night's one report (Michael, Dec 28).
+				if o.role == "nightwatch" and o.out_last_night:
+					continue
 				# As likely as any glimpse, on a draw of its own, so nobody else's night moves with it.
 				var fr := RandomNumberGenerator.new()
 				fr.seed = hash([seed_value, "own_face", day, o.id])
@@ -975,7 +970,7 @@ func _receive_info(n, watch_block: String, medium_t: String = "", lamp = null, c
 	var rdef = C.role_def(r)
 	if rdef == null:
 		return
-	entry = rdef.generate_reading(self, n, {"watch_block": watch_block, "wake_block": wake_block, "medium_t": medium_t, "lamp": lamp, "confessor_t": confessor_t, "confessor_loc": confessor_loc}, Mind)
+	entry = rdef.generate_reading(self, n, {"watch_block": watch_block, "medium_t": medium_t, "lamp": lamp, "confessor_t": confessor_t, "confessor_loc": confessor_loc}, Mind)
 	if entry.is_empty():
 		return
 	var s_read: Dictionary = ScriptedCase.reading(self, n)

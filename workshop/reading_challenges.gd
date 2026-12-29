@@ -285,7 +285,7 @@ static func assess(view: Dictionary, value: Dictionary, listener: Dictionary, ca
 			# listener's own, against it). Lie calls only (Michael, Dec 21; playtest 73956).
 			if not conflict and challenge.mode == "lying" and str(report.get("role", "")) == "lamplighter" and report.get("data", {}).has("count"):
 				conflict = not alone.worlds.is_empty() and alone.movement_ok and LiveFactors.count_ruled_out(view, report, grounds + [report], str(listener.get("id", "")))
-			if conflict and attribution != "transmission" and report.get("role", "") in ["nightwatch", "wakeman", "warden", "medium", "lamplighter"]:
+			if conflict and attribution != "transmission" and report.get("role", "") in ["nightwatch", "warden", "medium", "lamplighter"]:
 				var duty_probe: Dictionary = report.duplicate(true)
 				duty_probe["duty_only"] = true
 				var duty_together = Solver.solve(view, grounds + [duty_probe], {}, {}, listener.knowledge)
