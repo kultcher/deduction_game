@@ -51,7 +51,7 @@ The bluffer surviving more often is the clearest difference: in 11 deals they we
 
 23 games went from a good win to an evil one and 22 the other way. The new Night Watch told of someone it saw out in 274 of 310 reports, and of its own face 6 times, in 4 games. A game day took about 15% less time, on a machine that was also running tests.
 
-Both halves ran on main as it was on Dec 28 (2a8d0d856, plus #1631 on both sides for the bluff games), with the new rules at 53f27f919. The rules of the switch haven't changed since, but main has.
+Both halves ran on main as it was on Dec 28 (2a8d0d856, which has #1631), with the new rules at 53f27f919. The rules of the switch haven't changed since, but main has.
 
 ## Playtest 84166: one report is set by hand
 
