@@ -101,6 +101,7 @@ reads through another tuning constant. An unindexed value is not necessarily unu
 | `BLUFF_FIRST_NIGHT` | `2.5` | A set with a first-night role beside its walking and ongoing-info ones (Michael, Dec 24): liked about as much as walker cover. | `sim/storyteller_deal.gd` |
 | `EVIL_CLUSTER_10` | `-4.0` |  | `sim/storyteller_deal.gd` |
 | `EVIL_CLUSTER_7` | `-2.5` |  | `sim/storyteller_deal.gd` |
+| `DEMON_BY_MONITOR` | `-9.0` | A Demon that walks living on the Monitor's street (Michael, Dec 28: lean heavily against it, but not a rule). | `sim/storyteller_deal.gd` |
 | `UNREQUITED_CROSS_BLOCK` | `2.5` |  | `sim/storyteller_deal.gd` |
 | `UNREQUITED_SAME_BLOCK` | `-2.5` |  | `sim/storyteller_deal.gd` |
 | `LEAN_LAST_NIGHT` | `2` | The last night the Storyteller leans: night 0 (setup and the first night) leans evil, nights 1 and 2 read the town, and from night 3 on it's neutral (Michael, Nov 29). | `sim/storyteller.gd` |

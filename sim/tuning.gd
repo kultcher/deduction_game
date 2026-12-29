@@ -132,6 +132,8 @@ class Storyteller:
 	# Stage 4: Map Seating & Unrequited Beloved
 	const EVIL_CLUSTER_10 = -4.0
 	const EVIL_CLUSTER_7 = -2.5
+	## A Demon that walks living on the Monitor's street (Michael, Dec 28: lean heavily against it, but not a rule).
+	const DEMON_BY_MONITOR = -9.0
 	const UNREQUITED_CROSS_BLOCK = 2.5
 	const UNREQUITED_SAME_BLOCK = -2.5
 
