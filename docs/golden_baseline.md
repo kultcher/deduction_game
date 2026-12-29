@@ -68,13 +68,12 @@ harmless, and `Connections.cache_verify` is clean. It then re-baselines like any
 and its entry below says what moved. The full rule is in CLAUDE.md under "Performance belongs
 to Argon".
 
-### Current baseline (Dec 29, reasons that moved the speaker): `baseline_7b9d3b0`
+### Current baseline (Dec 29, what a broken Gravedigger says): `baseline_92666b8`
 
-`tools/golden/baseline_7b9d3b0/` is a local Linux capture of `claude/cite-what-moved` at `7b9d3b0` (main at `3d217f7e7` merged in), captured twice and identical. One later fix (someone who suspects a person only faintly still says something) leaves all five games identical. People give the reasons that moved them most, and none that hardly did (Michael, Dec 28 and 29). What's cited comes back to everyone's mind, so later beliefs shift too.
-- **98933 (10 NPCs):** plays differently on day 3. Agnes, the Poisoner, is hanged 6 to 4, where Isobel, a good Surveyor, was hanged 7 to 3. Odette's nomination leads with Agnes having been seen out on a night they said they were home. Still running at day 4.
-- **54875 (10 NPCs):** Isobel is hanged on day 2 by the same vote. Three failed votes on day 3 get one or two fewer. Still running at day 4.
-- **42 (7 NPCs):** the same hanging. One failed vote on day 3 gets one more. Still running at day 4.
-- **692 and 900:** every vote and hanging is the same. Reasons and beliefs differ.
+`tools/golden/baseline_92666b8/` is a local Linux capture of `claude/quill-gravedigger-broken` at `92666b8` (main at `767734c4` merged in), captured twice and identical. A broken Gravedigger's Minion is the one a reading has already tied to the dead person, and a good role it names makes them look like they lied for good reasons (Michael, Dec 28). It also holds a correction to #1646: asking whether a reading an evil Medium passed on was broken no longer counts the dead person's claim.
+- **692 (10 NPCs):** Nisha's poisoned reading of Merritt says the Poisoner, as before. But an evil Archivist's reading had already tied Merritt to it, so there's only one Minion to pick, and every later roll of the dice shifts. Bartholomew, the Night Watch, sees someone else that night. Bartholomew is killed on night 2 and Greta on night 3, the other way round from before. Constance, the Poisoner, was hanged on day 3 and now isn't: nobody is. Still running at day 4.
+- **900 (7 NPCs):** the correction alone, from day 3. Private suspicions move by less than 0.001. Nobody says, does or votes anything different.
+- **42, 54875 and 98933:** identical to `baseline_4013025`.
 
 ### Previous baseline (Dec 29, a surviving Veteran's report is never poisoned): `baseline_4013025` (replaced Dec 29)
 

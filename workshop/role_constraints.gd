@@ -450,25 +450,6 @@ static func _pack_eval_inputs(view: Dictionary, ids: Array, cards: Array, knowle
 				var sx_night: int = int(data.get("night", -1))
 				if sx_night >= 1:
 					flags |= (1 << 12)
-			elif role_str == "nightwatch":
-				# The same face named twice on one block (Michael, Dec 12: read it literally): a
-				# living Changeling was out there that night. Who may hold it, in slot 11: anyone
-				# alive that night, if the script can deal one; nobody, so the list can't hold as
-				# told, if it can't (RoleConstraints, FlagSameFace).
-				var nw_seen: Array = data.get("seen", []) if data.get("seen") is Array else []
-				var nw_unique: Dictionary = {}
-				for nw_p in nw_seen:
-					nw_unique[str(nw_p)] = true
-				if nw_unique.size() < nw_seen.size():
-					flags |= (1 << 17)
-					var cl_mask: int = 0
-					var script_minions: Array = view.get("script_minions", [])
-					if script_minions.is_empty() or "changeling" in script_minions:
-						for nw_i in range(ids.size()):
-							if History.alive_at_night(view, str(ids[nw_i]), c_night):
-								cl_mask |= (1 << nw_i)
-					card_ints[off + 11] = cl_mask
-					card_ints[off + 15] = _intern_role(role_map, "changeling")
 			elif role_str == "veteran":
 				var vet_mask: int = 0
 				var demon_ev_v: bool = events.any(func(e): return e.kind in ["demon_death", "demon_attack"] and e.at.day == c_night)
@@ -903,7 +884,8 @@ static func passed_masks(view: Dictionary, card: Dictionary) -> PackedInt32Array
 ## of the town (Michael, Dec 28: "Fix the Medium"). [0, 0] for any other card. In puzzles a relay stays hard, as in the role check.
 static func relay_masks(view: Dictionary, card: Dictionary) -> PackedInt32Array:
 	var out := PackedInt32Array([0, 0])
-	if not card.has("relay_source") or str(card.get("kind", "")) != "report" or card.get("quoted", false) or card.get("content_only", false) \
+	# A claim too: a doubted reading is swapped for the bare claim it leaves, which came through that Medium as well (Lantern, Dec 29; #1666).
+	if not card.has("relay_source") or str(card.get("kind", "")) not in ["report", "claim"] or card.get("quoted", false) or card.get("content_only", false) \
 			or card.get("testimony_only", false) or not Domain.live(view):
 		return out
 	for j in range(view.people.size()):
