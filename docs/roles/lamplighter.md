@@ -55,6 +55,8 @@ It doesn't. The route is always the whole town, and the player can't ask it to c
 
 ## Hiding and revealing *(proposed)*
 
+**When it reveals (Michael, Dec 29):** About day 3, though night sightings will probably press it into it sooner. See [reveal_timing.md](../design/reveal_timing.md). Not built.
+
 - **It holds back early,** like the Seer, but has less to fear. The Demon wants it dead less than most, because it points at nobody.
 - **It has to explain itself soon,** because it's out every night, in every street.
 - **A run of counts is worth more than one.** It should give all of them when it speaks.

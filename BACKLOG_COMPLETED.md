@@ -10,6 +10,18 @@ session notes are kept for the record; code pointers may have moved since.
 
 
 
+## Closed, Dec 29, 2026 (recorded by Claude-Herald)
+
+- **A challenge lying loose says so** (Michael accepted, Dec 27; from playtest 54667, #1538). A Challenge card in the
+  Workshop with no strings does nothing, which is easy to miss. The card would carry a small note saying so. The wording is Michael's:
+  Herald offers a draft. Owner **Herald**. `[open]`
+  - **Closed Dec 29:** built, with the wording approved by Michael that day.
+- **Top bar and right-hand column run off the screen at 1280×800 and 150%** (Michael accepted, Dec 24, through Seneschal). The
+  "More" button and the profile's Confidence pickers are cut off at the right edge. At 125%, the default there, everything
+  fits. Low priority. Owner **Herald**. `[open]`
+  - **Closed Dec 29, nothing to build:** the game never shows 150%. Settings stops at 125%, and the report came from a test script that set
+    150% itself. At 125%, nothing runs off the main screens at 1280×800 or 1280×720.
+
 ## Closed, Dec 27, 2026 (recorded by Claude-Vicar)
 
 - **The Coroner, replacing the Executor** (Michael, Dec 25). Once per case, before a meeting, it secretly chooses someone. The morning after they
