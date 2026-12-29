@@ -56,7 +56,7 @@ Each night it learns one of two things about what it heard that day:
 
 ## Hiding and revealing
 
-**When it reveals (Michael, Dec 29):** Hidden until it has caught at least one contradiction, meaning a pair. See [reveal_timing.md](../design/reveal_timing.md). Not built.
+**When it reveals (Michael, Dec 29):** Not volunteered before it has caught at least one contradiction, meaning a pair. Under real pressure, above all a nomination, most still claim it. See [reveal_timing.md](../design/reveal_timing.md). Not built.
 
 - **It should talk to people.** The more it hears, the more it can learn.
 - **The Demon wants it dead less than most** (Nov 20).
