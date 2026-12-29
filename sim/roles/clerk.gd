@@ -52,6 +52,52 @@ static func claim_reluctance(role: String) -> float:
 	return -(rd.hides_from_demon_claim_term(1) + rd.ongoing_info_claim_term(1))
 
 
+# ---------------------------------------------------------------- the pair first
+
+## "A cautious or sharp Clerk holds back in public when the role named is one that hides, and speaks to the pair first. A careless one tells the
+## town" (Michael, Dec 26; docs/roles/clerk.md): telling the town gives the Demon two leads. How careful `n` is, 0 to 1: by its Privacy or its
+## Insight, whichever is higher, above the middle.
+static func care(n) -> float:
+	return clampf((maxf(float(n.traits.get("privacy", 0.5)), float(n.traits.get("insight", 0.5))) - 0.5) * 2.0, 0.0, 1.0)
+
+## Its reading, honest or made up, that the town hasn't heard. {} if none.
+static func _untold(n) -> Dictionary:
+	for e in n.info_log:
+		if str(e.get("role", "")) == "clerk" and not e.get("shared", false) and not e.get("disowned", false) and not e.get("quiet", false):
+			return e
+	return {}
+
+## Whom of the pair a careful Clerk still means to speak to before it tells the town. Nobody once the named gift is claimed, few are left, or the
+## gift isn't one that hides. A bluffer keeps to the same, so its timing gives nothing away; its teammate already knows.
+static func to_tell(w, n) -> Array:
+	if n.claim_public or care(n) <= 0.0 or w.living().size() <= 4 or not w.scripted.is_empty():
+		return []
+	if str(w.evil_plan.get("bluffs", {}).get(n.id, "") if n.is_evil() else n.role) != "clerk":
+		return []
+	var e: Dictionary = _untold(n)
+	if e.is_empty() or claim_reluctance(str(e.data.get("role", ""))) <= 0.0 or w.standing_claims().any(func(pc): return str(pc["role"]) == str(e.data.role)):
+		return []
+	var key: String = load("res://sim/gifts.gd").telling_key(e)
+	return e.data.get("pair", []).filter(func(p): return p != n.id and w.by_id.has(p) and w.by_id[p].alive and not n.told_to.has("%s|%s" % [p, key]) \
+		and not (n.is_evil() and w.by_id[p].is_evil()))
+
+
+func score_public_claim(w, n, parts: Dictionary) -> void:
+	super(w, n, parts)
+	if not to_tell(w, n).is_empty():
+		parts["pair_first"] = -Tuning.Roles.CLERK.pair_first_claim * care(n)
+
+
+## In a private talk with one of the pair, it tells them.
+func maybe_tell_pair(w, n, l) -> bool:
+	if not l.id in to_tell(w, n):
+		return false
+	var e: Dictionary = _untold(n)
+	load("res://sim/social.gd")._deliver(w, n, l, {"kind": "reading", "entry": e, "about": "", "from": n.id, "key": load("res://sim/gifts.gd").telling_key(e), "lie": n.is_evil()})
+	w.dlog.think(n.id, "clerk_pair_first", "Tells %s, one of its pair, before it tells the town." % l.name, {"to": l.id, "role": str(e.data.role)})
+	return true
+
+
 ## The Storyteller's Clerk reading (Phase 2). Healthy: whose role is named, and who stands
 ## beside them, are its choices; leaning evil, a role slow to claim early and a partner with a
 ## reason to hide, so the pair can't quickly confirm itself (Michael, Dec 6). Broken: a
