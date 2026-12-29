@@ -144,7 +144,7 @@ static func _pick_item(w, s, l):
 			# Lying about its gift to stay safe, it tells its readings only to someone who already knows the truth.
 			if load("res://sim/safety_lie.gd").standing(s) != "" and not load("res://sim/safety_lie.gd").keeps_secret(s, l):
 				continue
-			if not e["shared"] and not Gifts.withdrawn(e) and not _told(s, l, key) and Gifts.follows_on(s, l, e) and not Burdens.withholds_for_beloved(w, s, e) and not load("res://sim/scripted_case.gd").holds_readings(w, s):
+			if not e["shared"] and not Gifts.withdrawn(e) and not load("res://sim/safety_lie.gd").is_made_up(e) and not _told(s, l, key) and Gifts.follows_on(s, l, e) and not Burdens.withholds_for_beloved(w, s, e) and not load("res://sim/scripted_case.gd").holds_readings(w, s):
 				var wgt = _reading_weight(s, priv, bond) * unclaimed_mult
 				cands.append([wgt, {"kind": "reading", "entry": e, "about": "", "from": s.id, "key": key}])
 		if not s.secret.is_empty() and not l.known_secrets.has(s.id):

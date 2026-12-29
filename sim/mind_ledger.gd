@@ -459,7 +459,8 @@ static func update_from_own_info(w) -> void:
 		while n.applied_info < n.info_log.size():
 			var e: Dictionary = n.info_log[n.applied_info]
 			n.applied_info += 1
-			apply_info(w, n, n, e, 1.0)
+			if not load("res://sim/safety_lie.gd").is_made_up(e):
+				apply_info(w, n, n, e, 1.0)
 
 ## How much a reading heard first-hand from its giver counts, before credibility. The
 ## giver's credibility is applied live by the ledger (it changes as evidence comes in).

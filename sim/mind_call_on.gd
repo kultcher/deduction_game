@@ -36,6 +36,9 @@ static func _meeting():
 ## meeting would let it volunteer. A late reader's readings are counted by _late_relay itself.
 static func _unshared_readings(w, n) -> Array:
 	if load("res://sim/safety_lie.gd").standing(n) != "":
+		var owed: Dictionary = load("res://sim/safety_lie.gd").owes(n)
+		if not owed.is_empty():
+			return [owed]   # the one its claimed gift would have (Michael, Dec 29)
 		return []   # they aren't what its claimed gift would tell: it says it has nothing more (Codex on #1512)
 	return n.info_log.filter(func(e): return not e.get("shared", false) and not e.get("disowned", false))
 
