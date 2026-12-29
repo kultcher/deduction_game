@@ -1434,10 +1434,10 @@ class Evil:
 	const GRAVEDIGGER_FRAME_SURE = 0.75
 	## How often a made-up reading may name the Changeling at all: a bluffed Monitor's or Gravedigger's (sim/false_minion.gd). "Rarely", since
 	## it gives framed people a way to explain away sightings (Michael, Dec 28). When it may, it's one choice among the Minions that fit.
-	## Proposed value.
+	## Rate approved by Michael, Dec 28.
 	const FALSE_CHANGELING_CHANCE = 0.2
 	## How often a bluffed Monitor may name a Minion that stays home, such as the Revenant, and only where a Confessor could have called one
-	## out: "a very small chance" (Michael, Dec 28). Proposed value.
+	## out: "a very small chance" (Michael, Dec 28, rate approved the same day).
 	const FALSE_HOMEBODY_CHANCE = 0.05
 	const EVIL_VOTE_TIE_CONF_SCALE = 0.5
 	const EVIL_VOTE_NATURAL_BASE = 0.35
