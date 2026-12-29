@@ -34,7 +34,7 @@ the Augur (section 2): 24 December 2026, against `936b23b7`. The Diviner (sectio
 2026, against `1a3bdd82` with #1413. Which roles are possible (section 4): 26 December 2026, against `71eb17c4`. The Maniac's traces (section 3): 25 December 2026, against `a31a61ef`. A neighbour who noticed
 you stay in (section 2): 25 December 2026, against `6b3a5ca2`. Sightings told before the town (section 2): 27 December 2026, against `ba5594d9`. Which sightings a nominee can answer (section 2, memory): 28 December 2026, against `63966769`.
 Owning up to a night out (section 4): 27 December 2026, against `ba5594d9`. A reading evil said it was
-holding back (section 2, memory): 28 December 2026, against `2862f255` with #1596. A Lying call on a Coroner's early choice (section 3): 28 December 2026, against `6501972f8`.
+holding back (section 2, memory): 28 December 2026, against `2862f255` with #1596. Burdens told before the town (section 2): 28 December 2026, against `d4dc27da7`. A Lying call on a Coroner's early choice (section 3): 28 December 2026, against `6501972f8`.
 
 ## Keeping this current
 
@@ -261,6 +261,9 @@ Recency is attention-only (`sim/recency.gd`):
 - **A night sighting told before the town is remembered by everyone there,** whichever way it came to be said: in testimony, called on, as a reason to
   nominate, in a defence, for or against a nominee, as last words, or in a Martyr's declaration (`GameMeeting._town_told`; Michael, Dec 27; playtest
   54667). The same telling heard twice at one meeting counts once (`Social._heard_today`).
+- **A Burden told before the town is remembered by everyone there,** honest or a bluff: in the speaking round, as an Ill-Omened nominee's warning, or in
+  giving up a love (`Burdens.town_keeps`; Michael, Dec 27; playtest 76676). It's then weighed like any Burden claim (section 4). Said again, it's the same claim
+  and not a second one, unless it names another love or another night (`Burdens.holds_told`). Giving up a love is news even to those who knew of it.
 - Every mind holds the town's home and work cards from setup (common knowledge;
   `WorkshopBridge._town_profile`), so a reading or trace about a block or workplace pairs with
   who lives or works there without a case bringing the card. They are built from each person's
@@ -880,6 +883,9 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
 
 ## Change log
 
+- **2026-12-28 (Burdens the town forgot; Michael, Dec 27; playtest 76676):** A Burden claimed in the meeting's speaking round, warned of by an Ill-Omened nominee, or told in giving up a
+  love went on the player's board, but nobody else kept it. → Everyone at the meeting keeps it, honest or a bluff, and weighs it as they do any Burden claim. A repeat of the same
+  claim adds nothing. `test_burden_heard`.
 - **2026-12-28 (a Coroner's early word is theirs; Steward, Dec 28, A9; #1606):** Calling an honest Coroner's early "I chose X" Lying was no pick at all, because the word isn't kept among
   their readings, and "Why you lost" took it for a lie. → It counts as true, so Lying is a wrong pick and lowers the case's score like any other. `test_coroner`.
 - **2026-12-28 (a defence answers only a sighting it knows of; Michael, Dec 27; found on #1570):** Once an accuser had told one sighting of someone, that person's defence could answer any

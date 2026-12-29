@@ -27,7 +27,8 @@ Start with [general_rules.md](general_rules.md), which every role builds on.
 | [Rumormonger](rumormonger.md) | Michael's comments are in (Dec 28); unchecked by the leads |
 | [Chronicler](chronicler.md) | Michael's comments are in (Dec 28); unchecked by the leads |
 | [Lamplighter](lamplighter.md) | Michael's comments are in (Dec 28); unchecked by the leads |
-| [Gravedigger](gravedigger.md) | Draft, waiting for Michael's comments (Dec 28); unchecked by the leads |
+| [Monitor](monitor.md) | Michael's comments are in (Dec 28); unchecked by the leads |
+| [Gravedigger](gravedigger.md) | Michael's comments are in (Dec 28); unchecked by the leads |
 | Night Watch | The Wakeman replaces it and takes its name (Michael, Dec 28; not yet built). Its file will cover the new version, once the build settles |
 
 The rest follow one at a time, each after Michael has commented on the last. The Storyteller's

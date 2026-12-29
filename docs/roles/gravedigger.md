@@ -1,11 +1,11 @@
 # Gravedigger
 
-**Status:** draft for Michael (Dec 28, 2026). Not checked by the leads yet. Written by Claude-Vicar.
+**Status:** Michael's comments are in (Dec 28, 2026). Not checked by the leads yet. Written by Claude-Vicar.
 
 - **Part 1 is how it should work:** Michael's rulings, dated. How people should *read* a Gravedigger was never written up, so the sections marked
   *(proposed)* are mine.
 - **Part 2 is how it works today,** read from the code at `f9722145` (Dec 28). I read the code; I didn't run any games.
-- **Part 3 is where the two differ,** with my questions.
+- **Part 3 is where the two differ.**
 
 The rules every role shares are in [general_rules.md](general_rules.md).
 
@@ -29,6 +29,7 @@ The night after a hanging, it learns the hanged person's true role: "I learned t
 - **A Martyr hanged in someone's place counts** as that day's hanging.
 - **No hanging, no reading.**
 - **The true role, whatever they claimed.** A Marked person may read as an evil role.
+- **"The Demon" only where a Scion could have risen** (Dec 28): one was on the script, and five or more were alive before the hanging. Otherwise the game would be over, so everyone could tell the reading was wrong.
 - **It comes before that night's kill,** so a Gravedigger killed the same night still learned it, and a Medium can pass it on.
 - **It doesn't count for the [Coroner](coroner.md),** because the hanging decides whom it reads (Dec 25).
 
@@ -78,6 +79,12 @@ know its gift is broken.
 - **Leaning evil** (Dec 6):
   - **a good person** reads as a plausible Minion: usually not the Revenant, and not the Changeling once a lack of odd night sightings has likely ruled one out;
   - **an evil person** reads as the good role they claimed.
+- **The Minion it names follows what the town already suspects** (Dec 28). If a reading, such as an Archivist's, has already tied that person to a Minion, it names that one.
+- **When it names another good role, it makes the dead person look like someone who lied for good reasons** (Dec 28), as good people sometimes do ([good_lies.md](../design/good_lies.md)):
+  - **They claimed a low-value gift:** it names a more valuable one, preferring one nobody has claimed. They seem to have been hiding it.
+  - **They claimed a high-value gift:** it names the Veteran, or a later role that wants to be targeted. They seem to have been baiting the Demon.
+  - **They claimed nothing:** it names a valuable gift nobody has claimed, as if they'd kept it back *(small call, Vicar)*.
+  - **If none of these fits,** such as when the Veteran isn't on the script or someone living claims it, it names a Minion *(small call, Vicar)*.
 - **Someone proven good never reads as evil** (Dec 11): anyone the Demon killed, or proven by a Martyr.
 - **A Martyr who died in someone's place** still reads as the Martyr, except one time in ten. Leaning evil it always does, so the reader seems sound (Dec 11).
 
@@ -88,6 +95,8 @@ What the Storyteller chooses, and why, is in [storyteller.md](../design/storytel
 - **After a good person hangs, it says what the town already believes** (Nov 11). The surer the vote was, the likelier it calls them a Minion. After a close vote it usually backs their claim.
 - **After a teammate hangs, it covers for them or gives them up** (Nov 18). Giving them up makes it look honest.
 - **It never frames someone the town saw proven good** (Dec 11).
+- **The Minion it names follows what the town already suspects,** as a broken reading's does. It's rarely the Changeling, and after day 2 only if there have been unexpected night sightings (Dec 28).
+- **When it has to guess a good role,** it guesses one nobody has claimed (Dec 28).
 - **It may name the Revenant** as often as any other Minion (Michael declined a lean against it, Dec 21).
 
 ---
@@ -161,17 +170,13 @@ The hints it can give are "a gift of the dead", "a gift of the gallows" and "a g
 
 # Part 3. Where they differ
 
-**Questions for Michael:**
+*Michael agreed with the draft's four suggestions on Dec 28, and made the third more particular. None of it is built.*
 
-1. **Should it ever say "the Demon" when that can't be true?** If the Demon hangs, the game ends unless a Scion takes over, and that needs five or more alive before the hanging. But a Marked person, or an evil one read by a broken gift,
-   can read as "the Demon" with no Scion on the script. The game is still going, so everyone can see the reading is wrong. It can happen on Lesser Evils, a player's first script, which has the Marked and the
-   Poisoner but no Scion. *I'd only allow "the Demon" where a Scion could have risen.*
+| | Should | Does today | Who |
+|---|---|---|---|
+| 1 | A reading says "the Demon" only where a Scion could have risen. | A Marked person, or an evil one read by a broken gift, can read as "the Demon" with no Scion on the script. It can happen on Lesser Evils. | Quill |
+| 2 | The Minion a false reading names is the one a reading has already tied to that person, if there is one. | It's picked at random: from the plausible ones for a broken gift, from the whole script for evil. | Quill (broken), Beadle (evil) |
+| 3 | A broken reading that names another good role follows what the dead person claimed, as in Part 1. | Any other good role, or the Revenant, at random. | Quill |
+| 4 | Evil's bluff rarely says the Changeling, and guesses only gifts nobody has claimed. | Any Minion on the script. For someone who claimed nothing, any good role on it. | Beadle |
 
-2. **Should a broken reading follow what the town already suspects?** Your notes for the Storyteller say so: if an Archivist named the hanged person as a possible Poisoner, say Poisoner. Today it picks among the plausible
-   Minions at random. *I'd use the Minion a reading has already tied to them, and otherwise pick as today. A bluffing Gravedigger should do the same.*
-
-3. **Should the random half have a purpose, as you decided for the Monitor?** For a hanged good person it's any other good role today. *I'd name a gift that a living good person claims, so that person looks like a liar, preferring
-   someone already suspected. With no such claim, a Minion as above. For a hanged evil person I'd leave it: naming the wrong Minion already hides which one is left.*
-
-4. **Should evil's bluff avoid roles that give it away?** It can call someone the Changeling late in a game with no odd night sightings, which a broken reading avoids from day 3. And for a hanged person who claimed nothing, it guesses a good role
-   at random, which may be one a living person claims. *I'd use your new Changeling rule for the Monitor here too, and guess only gifts nobody has claimed.*
+*For a hanged evil person, the random half stays as it is, apart from row 1.*
