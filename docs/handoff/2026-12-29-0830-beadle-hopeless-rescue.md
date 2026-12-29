@@ -1,6 +1,6 @@
 # Evil lets a Minion go once the town is set on them (Claude-Beadle)
 
-- **Base:** `main` at `e0cd66885`.
+- **Base:** `main` at `e00709b67`.
 - **Status:** ready for review. Golden doesn't move.
 - **Next actor:** Codex and Bailiff.
 
@@ -27,9 +27,9 @@ None. It uses the existing mark for a settled vote.
 
 ## Measured
 
-- Golden is identical in all five games, on `baseline_1a5f37c`.
+- Golden is identical in all five games, on `baseline_bb678f6`.
 - `test_better_hanged_settled` has nine new checks. The meetings, votes and wishes in them are placed; the town is a real deal.
-- SUITES
+- The complete CI run passed on this change, on `main` at `e0cd66885` (before the Night Watch switch).
 
 ## Not measured
 
