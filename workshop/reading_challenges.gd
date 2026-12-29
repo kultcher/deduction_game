@@ -92,10 +92,13 @@ static func cause_reaches(cause: String, card: Dictionary, transmission: bool = 
 
 ## Whether poison or delusion could have reached this reading (Steward A10): every gift but a
 ## Registrar's night-0 register, which is always a valid slate (sim/roles/registrar.gd; the same
-## rule as SourceDoubt's). A Medium's transmission of it can still be mistaken.
+## rule as SourceDoubt's), and a Veteran's word of the attack it lived through, since a broken one dies of it: poisoned, Ill-Omened or
+## Delusional alike (Michael, Dec 29: "Go ahead with greying out the mistaken thing"). A Medium's transmission of either can still be mistaken.
 static func poison_reaches(card: Dictionary, transmission: bool = false) -> bool:
 	if transmission:
 		return true
+	if str(card.get("role", "")) == "veteran":
+		return false
 	var day: int = int(card.get("observed_at", {}).get("day", card.get("night", -1)))
 	return not (str(card.get("role", "")) == "registrar" and day == 0 and not card.has("relay_source"))
 
@@ -104,6 +107,9 @@ static func poison_reaches(card: Dictionary, transmission: bool = false) -> bool
 ## the reading itself, since a Seer's reading means a Seer is on the script (and it reaches
 ## only a "yes").
 static func honest_allowed(view: Dictionary, card: Dictionary, attribution: String = "") -> bool:
+	# A relay with no side picked yet: open if either side could be mistaken.
+	if card.has("relay_source") and attribution == "":
+		return honest_allowed(view, card, "original") or honest_allowed(view, card, "transmission")
 	var transmission: bool = card.has("relay_source") and attribution == "transmission"
 	var mods: Array = view.get("world_options", {}).get("modifiers", ["marked"])
 	var causes: Array = ["red_herring"]
@@ -163,6 +169,11 @@ static func passing_on_mode(view: Dictionary, card: Dictionary, mode: String) ->
 static func delusion_possible(view: Dictionary) -> bool:
 	return "delusional" in view.get("world_options", {}).get("modifiers", ["delusional"])
 
+## Whether the reader of `card` could have been Delusional all along: on the script, and not a Veteran who lived to tell of an attack
+## (Michael, Dec 29). A Registrar's night-0 register is still open to it, since the call covers its other readings.
+static func delusional_allowed(view: Dictionary, card: Dictionary) -> bool:
+	return delusion_possible(view) and str(card.get("role", "")) != "veteran"
+
 ## The readings a "Delusional all along" call on `id` covers: every reading in `cards` the
 ## same reader told themselves (relays aside), the called one first. A reading Delusion can't
 ## reach is left out: a Registrar's night-0 register is always a valid slate (#729), so the call
@@ -181,7 +192,7 @@ static func valid(view: Dictionary, id: String, value) -> bool:
 	# "Delusional all along" (Michael, Nov 22): on one reading it covers all of that reader's
 	# readings in the case (assess groups them), so it needs no group, but it needs Delusional
 	# on the script.
-	if value is Dictionary and value.get("mode") == "delusional" and not delusion_possible(view):
+	if value is Dictionary and value.get("mode") == "delusional" and not delusional_allowed(view, card):
 		return false
 	if card.has("relay_source"):
 		var attribution: String = str(value.get("attribution", "")) if value is Dictionary else ""

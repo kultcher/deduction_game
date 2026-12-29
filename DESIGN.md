@@ -1033,7 +1033,7 @@ Right-clicking a string cuts it, and Undo ties it again (Michael, Dec 26).
   good-only, clears them. "misled" stays a valid name for Mistaken in saved cases and NPC
   defences (`ReadingChallenges.canonical`); its label and tip are `HONEST_LABEL` and
   `HONEST_TIP` there. Mistaken is allowed only where a cause the script allows could have
-  fooled that gift (`honest_allowed`): poison or Delusion any reading, a Red Herring only
+  fooled that gift (`honest_allowed`): poison or Delusion any reading but a Veteran's (Dec 29) or a Registrar's first, a Red Herring only
   the Seer's, Marked any of its gifts' readings but one that only speaks for people. With none, the option
   is off. Switching a relayed-reading challenge from the deceased reader to the Medium
   never silently chooses lying; if no applicable challenge remains selected, filing is
