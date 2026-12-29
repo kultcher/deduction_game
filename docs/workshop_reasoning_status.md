@@ -263,7 +263,7 @@ Recency is attention-only (`sim/recency.gd`):
   them, as well as on what they attend to (`ReasonAttribution._citable`, `_within`; Michael, Dec 28; playtest 69657).
 - **It only changes what they cite.** What they attend to, and what they believe, are left as they were. Whatever a nominator cites comes back to everyone's mind, so beliefs can shift afterwards.
 - **A reason has to have moved them** (Michael, Dec 29). Each is worth how much less they'd suspect the person without the clue it rests on most, and they lead with the one that did most. One worth less than about five points of
-  suspicion isn't given (`_that_moved_them`; the bar traces already had, `REASON_MIN_ITEM_CONTRIB`). Someone claiming the listener's own gift counts for everything they've said under it, taken together.
+  suspicion isn't given (`_that_moved_them`; the bar traces already had, `REASON_MIN_ITEM_CONTRIB`), unless it did at least half of a fainter suspicion (`_did_most`). Someone claiming the listener's own gift counts for everything they've said under it, taken together.
 - **Nobody goes quiet for want of one.** When none of their reasons did enough, they say the reports considered together point toward the suspect, and can say so before the town. Where one clue really did it, the words name it
   (`SpokenReason`), even one of the kinds below.
 - **Can't be picked as a reason:** a Burden somebody claimed, an account of who stayed in, or a sighting the suspect told themselves, except where one of them clashes with another clue. The words can still name an account or a sighting that

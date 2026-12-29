@@ -10,7 +10,8 @@
 - **What they can draw on.** Attention limits how many cards someone gives reasons from, and still does. For each suspect they can now also draw on the clues about that suspect that weighed most, up to as many again (`ReasonAttribution._citable`,
   `_within`).
 - **What counts as a reason.** Each reason is worth how much less they'd suspect the person without the clue it rests on most, and the biggest comes first (`_that_moved_them`). One worth less than about five points of suspicion isn't given. That's the
-  bar murder-scene traces already had (`REASON_MIN_ITEM_CONTRIB`), so there's no new constant.
+  bar murder-scene traces already had (`REASON_MIN_ITEM_CONTRIB`), so there's no new constant. One exception: a clue that did at least half of a suspicion can
+  be given however little that is (the share a reply names its cause by, `REPLY_MAIN_CAUSE`; Michael, Dec 23). CI found that a Seer's own reading, the only thing behind a faint suspicion, was going unsaid (`test_defence_repeats`).
 - **Somebody claiming the listener's own gift** counts for all they've said under it at once. Taken one card at a time, the claim and each reading seem to do nothing, because the others still show the same lie.
 - **When nothing clears the bar,** they say "the reports considered together point toward them", an existing line. It can now be said before the town in that case, citing only cards the town has (`case_against` in `sim/mind_nomination.gd`,
   Beadle's file). Where one clue really did it, the existing step that picks the words (`sim/spoken_reason.gd`) names it instead.
@@ -19,12 +20,12 @@ What people attend to isn't touched, and beliefs aren't changed directly.
 
 ## Measured
 
-People's reasons worked out twice from the same belief, nobody playing: 71 minds and 167 suspicions, in seven-person towns (8 on Day 2, 3 on Day 4) and ten-person ones (5 on Day 3, 3 on Day 4).
+People's reasons worked out twice from the same belief, nobody playing: 161 suspicions, in seven-person towns (8 on Day 2, 3 on Day 4) and ten-person ones (5 on Day 3, 3 on Day 4). Counted on the final version, with main at `3d217f7e7`.
 
-- **Reasons that hardly moved the speaker:** 64 of 259 before, none of 211 after. 29 of the 64 had moved them the other way.
-- **Their first reason was one of those:** 21 of 143 before, none after. The first is now always the one that moved them most (123 of 143 before).
-- **Only the general line is left:** 14 of 167 before, 22 after.
-- **No reason at all:** 10 before, 9 after, all mild suspicions that had none already. Nobody lost their words.
+- **Reasons that hardly moved the speaker:** 59 of 224 before, none of 182 after. 22 of the 59 had moved them the other way.
+- **Their first reason was one of those:** 24 of 134 before, none after. The first is now always the one that moved them most (115 of 134 before).
+- **Only the general line is left:** 12 of 161 before, 22 after.
+- **No reason at all:** 15 before, 14 after, all mild suspicions that had none already. Nobody lost their words.
 - **Able to say something to the town at that moment** (counted on an earlier build of this change, 145 living suspects): 112 before, 116 after. Most of the rest are holding back a reading they haven't told.
 - **69657:** Finnegan leads with Lian's reading, which had moved them by far the most. In the replay Isobel then nominates Greta first, also citing it.
 - **90566, Day 4:** every line spoken at that meeting up to Greta's hanging vote is the same, word for word. Agnes, Finnegan and Isobel are left with the general line as their reason, and the words given are what really did it: Jory saw Greta go in
