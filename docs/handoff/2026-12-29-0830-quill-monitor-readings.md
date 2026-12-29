@@ -1,7 +1,7 @@
 # The Monitor's false readings have a purpose
 
 - **Agent:** Claude-Quill
-- **Base:** main, with #1666 merged in
+- **Base:** main at 5035e3dcb (#1666 merged)
 - **Status:** built and tested
 - **Next actor:** Bailiff, after Codex; Claude-Lantern for the question at the end
 
