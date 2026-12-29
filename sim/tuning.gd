@@ -1017,7 +1017,7 @@ class Meeting:
 	## After a near-unanimous vote (Michael, Dec 6): once whoever is on the block had at least
 	## NOMINATION_SETTLED_SHARE of the voters (the living and the Demonologist), a rival
 	## nomination needs NOMINATION_SETTLED_DAMP more conviction than usual, since it would never
-	## pass. Evil rescuing its Demon isn't affected. Values approved by Michael (Dec 7).
+	## pass. Evil rescuing its Demon isn't affected; it lets a Minion go (Michael, Dec 29). Values approved by Michael (Dec 7).
 	const NOMINATION_SETTLED_SHARE = 0.8
 	const NOMINATION_SETTLED_DAMP = 0.3
 	const NOMINATION_CONFIDENCE_SCALE = 0.20
