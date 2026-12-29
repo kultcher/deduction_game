@@ -178,7 +178,7 @@ const LINES = {
 		"possible_alternative": "Might it still be that {alternative}?",
 		"weak": "It isn't enough. It's someone's neck, and it isn't enough.",
 		"quality": "I'm afraid the reports behind this are too uncertain to trust.",
-		"source": "I'm sorry, truly, but I fear {source} may not be reliable here.",
+		"source": "I'm sorry, but I fear {source} may not be reliable here.",
 		"preferred": "If I must name whom I fear most, it is {preferred}.",
 		"nominate": "May heaven forgive me, I nominate {target}.",
 		"warming": "I've been thinking on it, and I'm a little more afraid you're right.",

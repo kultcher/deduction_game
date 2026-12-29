@@ -591,8 +591,7 @@ func _test_voice_pack_completeness_and_symmetry() -> void:
 		for id in CAST_IDS:
 			var rendered: String = Dialogue.voice_line(id, key, "FALLBACK", slots)
 			_check(rendered != "FALLBACK" and rendered != "" and not ("{" in rendered) and not ("}" in rendered) and not ("[PH]" in rendered), "%s/%s resolves cleanly without [PH] or leftover slots" % [id, key])
-			# Isobel's answer to a reading of many doesn't name its reader: Michael's own line, Dec 28.
-			for v in [] if id == "isolde" and key == "defence_group_others" else slots.values():
+			for v in slots.values():
 				_check(str(v) in rendered, "%s/%s preserves slot value %s" % [id, key, str(v)])
 			if id != "nisha":
 				_check(not ("data" in rendered.to_lower()), "%s/%s keeps 'data' exclusive to Nisha" % [id, key])
