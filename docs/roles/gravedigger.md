@@ -52,6 +52,8 @@ The night after a hanging, it learns the hanged person's true role: "I learned t
 
 ## Hiding and revealing *(proposed)*
 
+**When it reveals (Michael, Dec 29):** About day 3, sooner for a surprising result, such as someone the town was sure was evil reading as good. See [reveal_timing.md](../design/reveal_timing.md). Not built.
+
 - **It has nothing to tell before a hanging,** so claiming early only makes it a target.
 - **A reading that names an evil role is worth telling at once.** It shows the town was right, and says which Minion is gone.
 - **A good role is harder news,** but it frees the hanged person's own word, so it shouldn't wait long.
