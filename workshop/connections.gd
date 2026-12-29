@@ -2884,7 +2884,7 @@ const EXP_KEEP := 1.5    # a new thing takes another's place only if it strikes 
 static func _exp_all(run: Dictionary, by_id: Dictionary, item_list: Array, values: Dictionary, core_state: Dictionary, own: Dictionary, ids: Array, lift: Dictionary, rest: Array) -> Dictionary:
 	var out: Dictionary = {}
 	for m in exp_modes + ([exp_live] if exp_live != "" and not exp_live in exp_modes else []):
-		out[m] = _exp_mind("A" if m == "wA" else "", run, by_id, item_list, values, core_state, own, ids, lift, rest, m) if EXP_NOTHING.has(m) else _exp_wary(m, run.view, run.case_data, run.listener, run.held, core_state) if m in ["W1", "W2", "W3", "WA", "T", "F", "Z", "X", "ZX", "H", "N", "NX"] else _exp_mind(m, run, by_id, item_list, values, core_state, own, ids, lift, rest)
+		out[m] = _exp_mind("A" if m in ["wA", "fa", "fb", "fc"] else "", run, by_id, item_list, values, core_state, own, ids, lift, rest, m) if EXP_NOTHING.has(m) else _exp_wary(m, run.view, run.case_data, run.listener, run.held, core_state) if m in ["W1", "W2", "W3", "WA", "T", "F", "Z", "X", "ZX", "H", "N", "NX"] else _exp_mind(m, run, by_id, item_list, values, core_state, own, ids, lift, rest)
 	return out
 
 static func _exp_mind(m: String, run: Dictionary, by_id: Dictionary, item_list: Array, values: Dictionary, core_state: Dictionary, own_now: Dictionary, ids: Array, lift: Dictionary, rest: Array, w: String = "") -> Dictionary:
@@ -2900,6 +2900,19 @@ static func _exp_mind(m: String, run: Dictionary, by_id: Dictionary, item_list: 
 		values = {}
 		for it in item_list:
 			values[it.key] = _exp_nothing(run, by_id, it, raw_values[it.key], es)
+	# Experiment 3: how each clue was taken, by where this person stood on everyone when they first heard it.
+	var fav: float = float(EXP_FAVOUR.get(w, 0.0))
+	var took: Dictionary = {}
+	var cited: Dictionary = _exp_cited(core_state) if fav > 0.0 else {}
+	if fav > 0.0:
+		var stance: Dictionary = {}
+		for p in run.others:
+			var x: float = (float(last.get(p, run.prior.get(p, 0.0))) - float(run.prior.get(p, 0.0))) / EXP_STANCE
+			stance[p] = snappedf(clampf(x, -1.0, 1.0), 0.01)
+		for id in by_id:
+			took[id] = mem.get("took", {}).get(id, stance)
+		for it in item_list:
+			values[it.key] = _exp_fit(run, by_id, it.ids, values[it.key], took, fav, cited)
 	var rec: Dictionary = me.get("recency", {})
 	var today: int = int(rec.get("today", 0))
 	var refreshed: Dictionary = rec.get("card_refresh", {})
@@ -2999,6 +3012,8 @@ static func _exp_mind(m: String, run: Dictionary, by_id: Dictionary, item_list: 
 			if w != "" and not near.is_empty():
 				held_values[it.key] = sv
 				sv = _exp_nothing(run, by_id, sub, sv, es)
+				if fav > 0.0:
+					sv = _exp_fit(run, by_id, near, sv, took, fav, cited)
 			for p in run.others:
 				lean_m[p] = half * float(v.lean.get(p, 0.0)) + (1.0 - half) * float(sv.lean.get(p, 0.0))
 			share = 1.0 if not near.is_empty() else half
@@ -3063,6 +3078,12 @@ static func _exp_mind(m: String, run: Dictionary, by_id: Dictionary, item_list: 
 		for p in core_lean:
 			weak[p] = float(core_lean[p]) * sound
 		core_lean = weak
+		if fav > 0.0:
+			var all_core: Array = []
+			for it in item_list:
+				if it.key in own.seed or it.key in own.members:
+					all_core = _union(all_core, it.ids)
+			core_lean = _exp_fit(run, by_id, all_core, {"lean": core_lean, "impossible": false}, took, fav, cited).lean
 	for p in core_lean:
 		total[p] += float(core_lean[p])
 	var told: Dictionary = cases(run, item_list, raw_values, own, core_state.get("cases", []), int(core_state.get("day", -1)))
@@ -3082,7 +3103,38 @@ static func _exp_mind(m: String, run: Dictionary, by_id: Dictionary, item_list: 
 	settled = act_squash(run.others, run.prior, settled, own.proved, lifted)
 	settled = words_push(run.others, settled, own.proved, me, core_state)
 	return {"posterior": settled.posterior, "judge_posterior": settled.judge_posterior, "in": kept_in, "strikes": strikes, "values": values,
-		"mem": {"in": kept_in, "reg": reg, "core": own.get("memory", mem.get("core", {})), "post": settled.posterior.duplicate()}}
+		"mem": {"in": kept_in, "reg": reg, "core": own.get("memory", mem.get("core", {})), "post": settled.posterior.duplicate(), "took": took}}
+
+## Experiment 3: people favour clues that fit whom they already suspect (Michael, Dec 28), and discount the ones that don't. A clue from anyone else is
+## taken up to `fav` more on someone they already leaned the same way about when they first heard it, and up to `fav` less where it goes against that lean.
+## fa: half, with rule A and some doubt. fb: all the way, with both. fc: half, with rule A only. fo: half, alone. What the player's case cites is taken as it stands.
+const EXP_FAVOUR := {"fa": 0.5, "fb": 1.0, "fc": 0.5, "fo": 0.5}
+const EXP_STANCE := 0.3   # this far from where they'd start on someone is a settled lean
+
+static func _exp_cited(core_state: Dictionary) -> Dictionary:
+	var day: int = int(core_state.get("day", -1))
+	var cited: Dictionary = {}
+	for cs in core_state.get("cases", []):
+		if str(cs.get("presenter", "")) == "player":
+			for id in cs.get("cards", []):
+				cited[str(id)] = maxf(float(cited.get(str(id), 0.0)), pow(CASE_FADE, maxi(0, day - int(cs.get("day", day)))))
+	return cited
+
+static func _exp_fit(run: Dictionary, by_id: Dictionary, ids: Array, v: Dictionary, took: Dictionary, fav: float, cited: Dictionary) -> Dictionary:
+	if v.impossible or ids.is_empty():
+		return v
+	var me: String = str(run.listener.get("id", ""))
+	var out: Dictionary = {}
+	for p in v.lean:
+		var x: float = float(v.lean[p])
+		var agree := 0.0
+		for id in ids:
+			if not str(by_id[id].get("source", "")) in ["", me, "player", "evidence", "town"]:
+				agree += float(took.get(id, {}).get(p, 0.0)) * (1.0 - float(cited.get(str(id), 0.0))) / ids.size()
+		out[p] = x * maxf(0.0, 1.0 + fav * agree * signf(x))
+	var r: Dictionary = v.duplicate(false)
+	r["lean"] = out
+	return r
 
 ## What a mind has taken in of an item under B: each change counts in full on the people its new cards name, and a third on the others, as far as they
 ## aren't being weighed up. A case's own targets count in full.
@@ -3209,7 +3261,7 @@ static func _exp_wary(m: String, view: Dictionary, case_data: Dictionary, listen
 ## Experiment 2, as it's read: with chance e a report of someone else's says nothing at all, whichever way it would fail, and the listener blends the two.
 ## w1, w2, w3: the same e for everyone. tr: by trust in the teller. fr: tr, and more doubt of a report against a trusted friend. wA: w2 with rule A.
 ## (_exp_wary's W and Z arms raised the judge's own reading doubt instead, which never lets two reports fail together, so they leak.)
-const EXP_NOTHING := {"w1": 0.15, "w2": 0.3, "w3": 0.5, "wA": 0.3, "tr": 0.0, "fr": 0.0, "n": 1.0}
+const EXP_NOTHING := {"w1": 0.15, "w2": 0.3, "w3": 0.5, "wA": 0.3, "tr": 0.0, "fr": 0.0, "n": 1.0, "fa": 0.3, "fb": 0.3, "fc": 0.0, "fo": 0.0}
 
 static func _exp_doubts(m: String, run: Dictionary, by_id: Dictionary, core_state: Dictionary, last: Dictionary) -> Dictionary:
 	var me: String = str(run.listener.get("id", ""))
