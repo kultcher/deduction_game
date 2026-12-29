@@ -693,7 +693,8 @@ The shared judge reads a Medium's report as a relay of the dead person's origina
 evidence: dated to the original night and source, never an independent second origin. Its
 reliability depends on doubt about both the Medium and the dead source. In play a held
 relay doesn't prove its relayer a good Medium: a world with the relayer evil stays
-possible, and the relay is then their bluff (#140).
+possible, and the relay is then their bluff (#140), so it says nothing about the town there
+(Michael, Dec 28).
 
 **Real Medium** (`World._medium_item`), in order: if poisoned or Delusional, a false
 sighting; the first unshared reading from any information gift; an unreported night

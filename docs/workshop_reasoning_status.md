@@ -211,6 +211,8 @@ exact deduction. Three parts, all in `Connections.refresh` (constants in `sim/tu
   to both), and a suspect gets reasons when the judge's move from the same baseline reaches the
   bar, as well as the acting move. Under the squash alone a Seer's own reading had lost its stated
   reason. An incident's circumstantial push is measured on the acting value; its bar is 0.007.
+  A murder-scene trace that fits a suspect is measured the same way, and isn't given as a reason when it did
+  nothing to the listener or spoke for the suspect.
 - `Connections.acting_layer` (on) turns it off for tests that check a judgement's arithmetic.
 
 The Demon-type declaration changes movement grouping: Walker reads nights and traces
@@ -650,8 +652,8 @@ not NPC memory of the answer as a fact.
   counts as sound or broken, the latest nights first. A teller's counts past those two are weighed together: in
   full where the teller is good, as nothing where it's evil (`_spare_counts` in
   `workshop/live_activity_factors.gd`; Michael, Dec 21). An honest teller's extra counts carry no chance
-  of poison or Delusion. A count a Medium passes on from a dead Lamplighter is judged by the dead soul,
-  not the Medium, so an evil Medium's invented one still stands where the dead soul was good.
+  of poison or Delusion. A count a Medium passes on from a dead Lamplighter says nothing where the Medium
+  is evil, as well as where the dead soul was (Michael, Dec 28).
 - **A Lamplighter's own count that can't be true** (Michael, Dec 24; `OwnGiftDoubt.own_count_impossible`): when its own sightings that
   night, or traces, rule the count out, the Lamplighter is sure its gift was turned. No other gift doubts a reading the judge can't check.
 - **A Lamplighter's count against its teller's own word.** A count is mixed as sound or broken
@@ -879,6 +881,10 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
 
 ## Change log
 
+- **2026-12-29 (a lying Medium's account; Michael, Dec 28: "Fix the Medium"):** Someone weighing whether a Medium was evil still took the dead person's reading the Medium passed on as evidence about the town.
+  Now, wherever the Medium is evil, that account says nothing, as with any other reading a liar tells or passes on (#1407). That covers what the reading says, the dead person's claim to the gift, and a dead Monitor's
+  night. An unlikely account now tells against the Medium who gives it, as an unlikely reading does against its own reader. Whom a dead Night Watch or Confessor named is still weighed one person at a time, as when an evil reader tells their own
+  (`RoleConstraints.relay_masks`, `inventors`; `test_second_hand_readings`).
 - **2026-12-28 (the Night Watch tells of one person; Michael, Dec 28: "Make the switch"):** A Night Watch told a whole list, weighed as sound or broken as a whole, up to two at a time. → It learns of one person, seen out on its block or not,
   under the rules built for the Wakeman, on every script. A listener told they were out on a night they know they were home now weighs that against the watcher. `test_nightwatch_judge`, `test_nightwatch_false_word`.
   The report can instead be only "I saw my own face out there": it says the watcher was on that block, and the stolen face is weighed as its own card, told with it. `test_own_face`.
@@ -1395,3 +1401,5 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
 - 2026-12-25, taking a claim back, the town's half (#1468; Michael, Dec 24): with "Good townsfolk may lie" on, someone caught in a claim can take it back at a
   meeting and claim another, once a game. → Everyone there holds the "claim_withdrawn" card, trusts the teller less (more so if they'd acted on the lie),
   and no longer counts the old gift as claimed. With the switch off, as it is for players, nothing changes. Verified with `test_take_back`.
+- **2026-12-29 (a trace as a reason; playtest 69657):** Any murder-scene trace that fitted a suspect counted the same fixed amount as a reason, whatever it had done to the listener. Finnegan nominated Greta on two
+  that had done nothing, or spoken slightly for her. → A trace is a reason only as far as it raised the listener's suspicion, on the same scale as the rest. Only what people say and cite changes, not what they believe. Verified with `test_trace_reasons`.

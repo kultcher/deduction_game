@@ -68,6 +68,8 @@ static func _compile_impl(view: Dictionary, cards: Array, case_data: Dictionary,
 		key_input.append(cards.map(func(c): return c.get("hearing_weight", 1.0)))
 	if cards.any(func(c): return c.has("passed_by")):
 		key_input.append(["passed_by", cards.map(func(c): return c.get("passed_by", {}))])
+	if cards.any(func(c): return c.has("relay_source")):
+		key_input.append(["relay", cards.map(func(c): return [c.get("relay_source", ""), c.get("relay_observed_at", {})])])
 	if cards.any(func(c): return c.has("route_trust")):
 		key_input.append(cards.map(func(c): return c.get("route_trust", 1.0)))
 	if cards.any(func(c): return c.has("guard_share") or c.has("save_credit")):
@@ -516,7 +518,7 @@ static func _own_burden_fits(view: Dictionary, cc: Dictionary, fits: PackedFloat
 ## Who passed on a reading heard only second-hand, packed as the role check's card slot is. An Augur's and a
 ## Psychologist's factor counts for nothing where they're all evil (Codex on #1376).
 static func _passed_packed(view: Dictionary, card: Dictionary) -> int:
-	var passed: PackedInt32Array = Solver.Roles.passed_masks(view, card)
+	var passed: PackedInt32Array = Solver.Roles.inventors(view, card)
 	return passed[0] | (passed[1] << 16)
 
 ## A world's movement/trace likelihood ratio (good everywhere = 1), as the support
@@ -1212,7 +1214,7 @@ static func _doubted_role_fits(view: Dictionary, cc: Dictionary, cards: Array, k
 		# Counting cards (Dowser/Surveyor, own counting cards) and Lamplighter are batched too
 		# (per-card mc_pack/self handling inside FitsWeightsBatch).
 		var batch_view_ok: bool = live_r and not role_cards_b.is_empty() \
-			and not (counting_b + forgot_b).any(func(c): return c.has("passed_by")) \
+			and not (counting_b + forgot_b).any(func(c): return c.has("passed_by") or c.has("relay_source")) \
 			and not forgot_b.any(func(c): return str(c.get("source", "")) == self_id_b)
 		var role_card_ids: Dictionary = {}
 		if batch_view_ok:
@@ -1781,12 +1783,12 @@ static func declared_cards(cards: Array) -> Array:
 
 ## `weigh` over `cards`, one weight per class in `which`. A reading heard only second-hand (`passed_by`) is weighed
 ## by itself and counts for nothing where everyone who passed it on is evil: there it was made up (Michael,
-## Dec 23; SharedLedger.passers).
+## Dec 23; SharedLedger.passers). So does a dead person's, where the Medium who told it is evil (Michael, Dec 28).
 static func _weigh_heard(view: Dictionary, cc: Dictionary, which: Array, cards: Array, weigh: Callable) -> PackedFloat64Array:
-	var second_hand: Array = cards.filter(func(c): return c.has("passed_by"))
+	var second_hand: Array = cards.filter(func(c): return c.has("passed_by") or c.has("relay_source"))
 	if second_hand.is_empty():
 		return weigh.call(cards)
-	var direct: Array = cards.filter(func(c): return not c.has("passed_by"))
+	var direct: Array = cards.filter(func(c): return not c in second_hand)
 	var out: PackedFloat64Array = weigh.call(direct) if not direct.is_empty() else PackedFloat64Array()
 	var universe: Array = Solver.universe(view)
 	for c in second_hand:
@@ -1797,8 +1799,10 @@ static func _weigh_heard(view: Dictionary, cc: Dictionary, which: Array, cards: 
 			out.resize(w.size())
 			out.fill(1.0)
 		var passed: PackedInt32Array = Solver.Roles.passed_masks(view, c)
+		var relay: PackedInt32Array = Solver.Roles.relay_masks(view, c)
 		for x in range(w.size()):
-			if not Solver.Roles.passers_evil(universe[cc.rep[which[x]]], passed):
+			var town: Dictionary = universe[cc.rep[which[x]]]
+			if not Solver.Roles.passers_evil(town, passed) and not Solver.Roles.passers_evil(town, relay):
 				out[x] *= w[x]
 	return out
 

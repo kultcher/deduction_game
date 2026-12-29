@@ -467,6 +467,7 @@ test_town_note 8.2
 test_town_ui 10.0
 test_town_vibe 4.8
 test_trace_art 4.3
+test_trace_reasons 65
 test_trace_solver 28.7
 test_trapped_explanation 11.0
 test_travel_confirm 7.1

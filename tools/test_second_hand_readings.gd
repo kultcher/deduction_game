@@ -511,11 +511,25 @@ func _says_nothing(a: Array) -> void:
 					wrong[how].append("%s: %.4f to %.4f" % [named, lo, hi])
 	view.cards = kept
 	check(said == 2 * (kinds.size() + 2) and wrong["passed on"].is_empty(), "a reading its passer made up tells no two towns apart %s" % str(wrong["passed on"]))
-	# Known, not looked into yet: the judge matches a Medium's account against the town even where the Medium is evil,
-	# tempered only by the listener's trust in them.
-	var known: Array = wrong["the reader's own"].filter(func(w): return w.begins_with("medium"))
-	print("  told by an evil reader, known: ", known)
-	check(known.size() == wrong["the reader's own"].size(), "nor does one an evil reader told %s" % str(wrong["the reader's own"].filter(func(w): return not w in known)))
+	# A Medium's account of a dead person's reading included, since Dec 28 (Michael: "Fix the Medium"): there the Medium made it up.
+	check(wrong["the reader's own"].is_empty(), "nor does one an evil reader told, or an evil Medium passed on from the dead %s" % str(wrong["the reader's own"]))
+	# Where people walked is weighed apart. An evil Medium's account of a dead Monitor's night, or a dead Lamplighter's count, says nothing either
+	# (Lantern, Dec 29: the Monitor's told towns apart by up to six times). A tenth is allowed, for the walk the count itself says its reader made.
+	# Not the Night Watch or Confessor: whom they name is contested one person at a time, and an evil reader's own varies as much.
+	for told in [["monitor", {"block": "square", "walked": true, "role": "scion"}], ["lamplighter", {"count": 0}], ["lamplighter", {"count": 5}]]:
+		var dead_word: Dictionary = {"id": "made_up", "fact_id": "made_up", "kind": "report", "source": hanged, "role": told[0], "data": told[1], "night": 1, "observed_at": {"day": 1, "phase": "night"},
+			"block": "square" if told[0] == "monitor" else "", "text": told[0], "relay_source": src, "relay_observed_at": night}
+		view.cards = kept + [dead_word]
+		var got: PackedFloat64Array = _worlds(a, ["made_up"])
+		var never: PackedFloat64Array = _worlds(a, [])
+		var lo: float = INF
+		var hi: float = 0.0
+		for i in range(towns.size()):
+			if int(towns[i].evil) & (1 << Solver.person_index(view, src)) != 0 and never[i] > 0.0:
+				lo = minf(lo, got[i] / never[i])
+				hi = maxf(hi, got[i] / never[i])
+		check(hi > 0.0 and hi <= 1.1 * lo, "nor does a dead %s's account from an evil Medium %s (%.3f to %.3f)" % [told[0], str(told[1]), lo, hi])
+	view.cards = kept
 
 
 ## The judge's weight on every town, holding `held`.

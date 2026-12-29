@@ -65,9 +65,8 @@ record is `docs/archive/playtest_triage_2026-11-13.md`.
   1. An NPC defender's challenge isn't stored as a case
 - [6. The connections model: open items](#6-the-connections-model-open-items)
   1. Evil's invented content that echoes a public claim shouldn't count as a lucky hit
-  2. A lying Medium's account still counts as evidence
-  3. A false role counted twice
-  4. What tells the town so much by the second evening? *
+  2. A false role counted twice
+  3. What tells the town so much by the second evening? *
 
 Tags: **[decided]** = direction agreed, ready to build; **[open]** = path not chosen yet;
 **[watch]** = no change, keep an eye on it; **[tentative]** = proposal for later design or
@@ -465,15 +464,11 @@ From the belief-model doc's open items (`docs/belief_model.md`), as of Nov 16.
 
 - **Evil's invented content that echoes a public claim shouldn't count as a lucky hit** (Michael,
   Dec 21). When a made-up reading or sighting from evil only repeats something already claimed in
-  public, the judge shouldn't credit it as a true reading that happened to land. Owner
-  **Lantern**. `[open]`
-
-- **A lying Medium's account still counts as evidence** (Michael, Dec 24: "Backlog it"). When someone weighs the possibility that a
-  Medium is evil, the dead person's reading that Medium passed on should tell them nothing about the town. It still does,
-  softened only by their trust in the Medium. The same fault in a lying Veteran's reading, and in two Sextons', was fixed in
-  #1407. First find out whether it was deliberate and how often it matters. Fixing it would help good.
-  `test_second_hand_readings` prints it as a known gap, and the role check is in `workshop/cs/RoleConstraints.cs`. Owner
-  **Lantern**. `[open]`
+  public, the judge shouldn't credit it as a true reading that happened to land.
+  - **Rare (Lantern, Dec 29):** in 35 bot games evil invented 13 Clerk or Gravedigger readings. Two repeated a role already claimed in public, both a Gravedigger's, in one game.
+  - **No credit found:** such a Gravedigger reading, put to 4 listeners in 2 towns, left all 4 suspecting its teller more than if they'd only claimed the gift.
+  - **Limits:** very few listeners, the hanged person was evil in both towns, and only the Gravedigger was tried. In 4 games evil's Clerk vouched for a fellow evil who claimed that role later. What that earns isn't measured.
+  Owner **Lantern**. `[watch]` (Seneschal, Dec 28)
 
 - **A false role counted twice** (Michael, Dec 24; left as it is, Dec 26). Someone whose own gift is claimed by another person counts the claim, and the
   readings given under it, as separate lies, when they're all one lie. Seen in seed 100106: Fenwick, the real Surveyor, on Isolde, who claims the same gift.

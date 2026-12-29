@@ -8,6 +8,12 @@ decisions that haven't reached main.
 Dates are Michael's (US Eastern). The log starts on Dec 6, 2026. For earlier work, see
 `BACKLOG_COMPLETED.md` and `docs/handoff/`.
 
+## Dec 29, 2026
+
+### Decided, not yet built
+- **The Vindictus (experimental) hides only evil's movements** on the night after a Minion's hanging, not everyone's (Michael). The old rule was too easy to confirm, which proved the hanged person was a Minion. Beadle and Lantern, after
+  the Night Watch switch.
+
 ## Dec 28, 2026
 
 ### What people say (Quill, Beadle, Lantern)
