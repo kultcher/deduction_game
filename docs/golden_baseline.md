@@ -68,14 +68,20 @@ harmless, and `Connections.cache_verify` is clean. It then re-baselines like any
 and its entry below says what moved. The full rule is in CLAUDE.md under "Performance belongs
 to Argon".
 
-### Current baseline (Dec 29, what a broken Gravedigger says): `baseline_92666b8`
+### Current baseline (Dec 29, the Storyteller picks what a Medium learns): `baseline_8b4ad29`
+
+`tools/golden/baseline_8b4ad29/` is a local Linux capture of `claude/quill-medium-picks` (main at `900a7506` merged in; no game code has changed since the capture), captured twice and identical. The Storyteller picks whose hearth a Medium visits and what it learns there (Michael, Dec 29).
+- **54875 (10 NPCs):** on night 3, Hollis's Medium learns that Lian was home on their last night, where it heard nothing new before. Nobody says, does or votes anything different by day 4.
+- **42, 692, 900 and 98933:** identical to `baseline_92666b8`.
+
+### Previous baseline (Dec 29, what a broken Gravedigger says): `baseline_92666b8` (replaced Dec 29)
 
 `tools/golden/baseline_92666b8/` is a local Linux capture of `claude/quill-gravedigger-broken` at `92666b8` (main at `767734c4` merged in), captured twice and identical. A broken Gravedigger's Minion is the one a reading has already tied to the dead person, and a good role it names makes them look like they lied for good reasons (Michael, Dec 28). It also holds a correction to #1646: asking whether a reading an evil Medium passed on was broken no longer counts the dead person's claim.
 - **692 (10 NPCs):** Nisha's poisoned reading of Merritt says the Poisoner, as before. But an evil Archivist's reading had already tied Merritt to it, so there's only one Minion to pick, and every later roll of the dice shifts. Bartholomew, the Night Watch, sees someone else that night. Bartholomew is killed on night 2 and Greta on night 3, the other way round from before. Constance, the Poisoner, was hanged on day 3 and now isn't: nobody is. Still running at day 4.
 - **900 (7 NPCs):** the correction alone, from day 3. Private suspicions move by less than 0.001. Nobody says, does or votes anything different.
 - **42, 54875 and 98933:** identical to `baseline_4013025`.
 
-### Previous baseline (Dec 29, a surviving Veteran's report is never poisoned): `baseline_4013025` (replaced Dec 29)
+### Earlier baseline (Dec 29, a surviving Veteran's report is never poisoned): `baseline_4013025` (replaced Dec 29)
 
 Nobody takes a Veteran's word of the attack it lived through for a poisoned reading (Michael, Dec 29; playtest 90566). Captured twice on the branch merged with main at 6ea3463d5, and identical both times.
 
