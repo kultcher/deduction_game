@@ -227,14 +227,13 @@ No known bug that moves golden is waiting.
   town, so a player who learns that can treat the speaker as proven good. Evil bluffing the Unrequited could later "give up" its love, in the same lines,
   when its supposed beloved is widely suspected. It's rare (1 in 80 test games), so it can wait. Owner **Beadle**. `[open]`
 
-- **Words for clues people can't give as a reason** (Michael accepted, Dec 29; playtest 90566). When people explain why they suspect someone, some kinds of clue have no lines, so they stay unsaid even when they
-  mattered most:
+- **Words for clues people can't give as a reason** (Michael accepted, Dec 29; playtest 90566; trimmed the same day). When people explain why they suspect someone, a few kinds of clue have no lines, so they stay unsaid even when they
+  mattered most. What's missing is mainly:
   - a Burden somebody claimed;
-  - an account of who stayed in;
-  - a sighting the suspect told themselves;
   - "they were killed for saying so". In 90566 Jory accused Greta and was murdered that night, and nobody said that was why they now believed him.
 
-  It follows #1654, where people lead with the clue that moved them most. The lines need Michael's approval. Owners **Lantern**, with **Herald**. `[open]`
+  **Already there** (Lantern): people can say "Jory saw them go in that night, and never come out", because the step that picks the words can name what somebody saw. It follows #1654, where people lead with the clue that moved them most. The
+  lines need Michael's approval. Owners **Lantern**, with **Herald**. `[open]`
 
 ### What the player sees
 
