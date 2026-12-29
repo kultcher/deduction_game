@@ -2,8 +2,8 @@
 
 - **Agent:** Claude-Quill, with Claude-Lantern (the judge), Claude-Beadle (evil's side) and Claude-Herald (the words)
 - **Base:** main, merged in up to Herald's first voices batch (#1641)
-- **Status:** reviewed by Lantern and Beadle; golden not re-baselined yet, and half of the matched games still to report
-- **Next actor:** Quill: the rest of the games to Michael through Seneschal, then the golden captures. Then Bailiff
+- **Status:** reviewed by Lantern and Beadle; all the matched games are played; golden not re-baselined yet
+- **Next actor:** Michael, on the game results (through Seneschal). Then Quill for the golden captures, then Bailiff
 
 Michael, Dec 28: "Make the switch." The Wakeman replaces the Night Watch and takes its name. The old gift, which learned of everyone who passed, is gone.
 
@@ -37,7 +37,21 @@ Michael, Dec 28: "Make the switch." The Wakeman replaces the Night Watch and tak
 
 The bluffer surviving more often is the clearest difference: in 11 deals they were hanged only under the old rules, in 3 only under the new (about 1 in 17 by chance). The rest are small enough to be chance.
 
-**A real Night Watch in town** (100 deals): still being played.
+**A real Night Watch in town** (100 ten-person Usual Sinners deals, nobody playing, the same people holding the same gifts under both rules):
+
+| | Old | New |
+|---|---|---|
+| Good wins | 41 | 40 |
+| The Demon is hanged | 52 | 51 |
+| Good people hanged, per game | 1.07 | 1.09 |
+| Evil people hanged, per game | 1.58 | 1.61 |
+| Length of a case, in days | 4.75 | 4.82 |
+| The Night Watch is killed by the Demon | 70 | 74 |
+| Errors or stuck games | 0 | 0 |
+
+23 games went from a good win to an evil one and 22 the other way. The new Night Watch told of someone it saw out in 274 of 310 reports, and of its own face 6 times, in 4 games. A game day took about 15% less time, on a machine that was also running tests.
+
+Both halves ran on main as it was on Dec 28 (2a8d0d856, plus #1631 on both sides for the bluff games), with the new rules at 53f27f919. The rules of the switch haven't changed since, but main has.
 
 ## Playtest 84166: one report is set by hand
 
