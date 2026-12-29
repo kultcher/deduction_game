@@ -137,7 +137,7 @@ func _init() -> void:
 	_check(Mag._evil_answer(w, sus_good, tg1) == false and Mag._evil_answer(w, sus_good, ev) == false, "a highly suspected good soul nominating a trusted one or an evil one: \"they do not\"")
 
 	# ---- 5. The Monitor: leaning evil, the good walker is read; broken, never what passed; leaning
-	# evil, a real passer is framed as a Minion, and with nobody out it's a Poisoner or Changeling.
+	# evil, it names a Minion (test_monitor_broken has the rest).
 	var Mon = C.role_def("monitor")
 	var mon = goods[3]
 	var walkers: Array = [evils[0], goods[2]]
@@ -152,7 +152,7 @@ func _init() -> void:
 		var framed: int = 0
 		for walker in walkers:
 			for i in 200:
-				var got: Array = Mon._broken_reading(w, mon, walker, true, str(walker.role), roles, st)
+				var got: Array = Mon._broken_reading(w, mon, [walker], str(walker.role), roles, st)
 				if bool(got[0]) and str(got[1]) == str(walker.role):
 					told += 1
 				if bool(got[0]) and str(got[1]) in minion_roles:
@@ -160,7 +160,7 @@ func _init() -> void:
 		var nobody: int = 0
 		var made_up: int = 0
 		for i in 200:
-			var got2: Array = Mon._broken_reading(w, mon, null, false, "", roles, st)
+			var got2: Array = Mon._broken_reading(w, mon, [], "", roles, st)
 			if not bool(got2[0]):
 				nobody += 1
 			if str(got2[1]) in ["poisoner", "changeling"] or (not minion_roles.any(func(r): return r in ["poisoner", "changeling"]) and str(got2[1]) in minion_roles):
