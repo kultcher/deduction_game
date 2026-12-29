@@ -362,6 +362,7 @@ static func apply_info(w, listener, source, entry: Dictionary, weight: float, vi
 	if listener.is_evil():
 		shadow_run(w, listener, func(sh): apply_info(w, sh, source, entry, weight, via, anonymous, public, hearing))
 		return
+	var no_news: bool = w.good_lies and source != listener and load("res://sim/take_back.gd").already_held(listener, source.id, entry)  # before it's weighed
 	var receipt = WorkshopLedger.reading(source.id, entry, via)
 	var eid = WorkshopLedger.reading_key(receipt)
 	var named: bool = not anonymous or listener.ledger.has(eid)
@@ -416,6 +417,11 @@ static func apply_info(w, listener, source, entry: Dictionary, weight: float, vi
 		# Kept in case it's named later; until then nothing reads it.
 		receipt["unnamed_by"] = earlier.get("unnamed_by", {}).duplicate(true)
 		_note_telling(w, receipt.unnamed_by, via)
+	# What it told them is settled the first time they hear it, however it comes again, or if it's named only later (Lantern, Dec 29).
+	for r in receipts.values() + folded.get("meta", {}).get("workshop_receipts", {}).values():
+		no_news = bool(r.get("no_news", false))
+	if no_news:
+		receipt["no_news"] = true
 	receipts[receipt.id] = receipt
 	ledger_hear(w, listener, eid, [], weight, [source.id if named else via, entry["day"], "reading"], {"kind": "reading", "workshop_receipts": receipts})
 	if fresh and named and source != listener and weight > 0.2:

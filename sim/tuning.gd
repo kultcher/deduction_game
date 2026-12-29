@@ -1961,6 +1961,9 @@ class Workshop:
 	const WITHDRAWN_HARM_ODDS = 2.0
 	## Times this where the new gift explains a night they'd been seen out and the old one didn't: three in four with both.
 	const WITHDRAWN_EXCUSE_ODDS = 1.5
+	## How little someone suspects a person when they already believe them good: what a listener answers a case with ("I believed
+	## that already"), and whether a reading that cleared that person told them anything (TakeBack.already_held; Michael, Dec 29).
+	const HOLDS_GOOD_BELOW = 0.15
 
 	## Consequence & Jury conclusion weights and stance thresholds
 	const CONCLUSION_COEFFS = {

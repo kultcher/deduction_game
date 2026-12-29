@@ -196,9 +196,33 @@ static func forget(_w, l, rec: Dictionary) -> void:
 		if str(h.get("kind", "")) == "reading" and str(h.get("from", "")) == str(rec.who) and h.get("entry") is Dictionary and str(h.entry.get("role", "")) == str(rec.was):
 			h.entry["withdrawn_day"] = int(rec.day)
 
-## `l` hears of it: the judge's receipt, in the shape agreed with Lantern (#1452).
+## Whether a reading tells `l` nothing new: it points at nobody, and they already believed everyone it clears to be good. Taking back a lie
+## like that brings someone more scrutiny, not the full weight of one that hurt or cleared somebody (Michael, Dec 29: "It should result
+## in increased scrutiny on that person, but not damn them"). It goes by what this listener thought, never by who is telling, so
+## evil gets it only for a teammate they had no doubt of. One that names nobody needs none: it has no harm to count.
+static func already_held(l, teller: String, e: Dictionary) -> bool:
+	var cleared: Array = Gifts.clears(e).filter(func(x): return str(x) != teller)
+	return not cleared.is_empty() and Gifts.implicated(e).all(func(x): return str(x) == teller) \
+		and cleared.all(func(x): return str(x) == l.id or float(l.suspicion.get(str(x), 1.0)) <= Tuning.Workshop.HOLDS_GOOD_BELOW)
+
+## The readings told under the old gift that told `l` nothing new, by their cards' ids.
+static func no_news(l, rec: Dictionary) -> Array:
+	var out: Array = []
+	var mind = l.shadow if l.is_evil() and l.shadow != null else l
+	for e in mind.ledger.values():
+		for r in e.get("meta", {}).get("workshop_receipts", {}).values():
+			if r.get("no_news", false) and str(r.get("source", "")) == str(rec.who) and str(r.get("content", {}).get("role", "")) == str(rec.was):
+				out.append(str(r.id))
+	out.sort()
+	return out
+
+## `l` hears of it: the judge's receipt, in the shape agreed with Lantern (#1452), with the readings that had told them nothing new.
 static func hear(w, l, rec: Dictionary) -> void:
-	_mind().ledger_hear(w, l, "withdrawn:%s" % rec.who, [], 1.0, [rec.who, -1, "role"], {"kind": KIND, "how": "public", "role": rec.was, "who": rec.who, "workshop_card": Evidence.normalize_card(card_of(w, rec))})
+	var card: Dictionary = card_of(w, rec)
+	var repeated: Array = no_news(l, rec)
+	if not repeated.is_empty():
+		card["repeated"] = repeated
+	_mind().ledger_hear(w, l, "withdrawn:%s" % rec.who, [], 1.0, [rec.who, -1, "role"], {"kind": KIND, "how": "public", "role": rec.was, "who": rec.who, "workshop_card": Evidence.normalize_card(card)})
 
 ## The claims that still stand: every public claim but those taken back.
 static func standing(w) -> Array:
