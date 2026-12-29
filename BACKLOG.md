@@ -57,8 +57,7 @@ record is `docs/archive/playtest_triage_2026-11-13.md`.
   3. Mid-case save and resume
   4. Remaining sound effects
   5. Character voice sounds
-  6. Shrinking the assets
-  7. Architecture cleanup
+  6. Architecture cleanup
 - [5. From the Nov 13 playtest triage (moved Nov 16)](#5-from-the-nov-13-playtest-triage-moved-nov-16)
   1. An NPC defender's challenge isn't stored as a case
 - [6. The connections model: open items](#6-the-connections-model-open-items)
@@ -412,12 +411,6 @@ aren't here. The UI ones are fixed (Herald, #579), and so is the Workshop cache 
   It needs a plan first: how many voice sets the cast shares, what composure does to them, and how
   music ducks under voices. For later: "it'll be a while before we get to them" (Michael). Owner
   **Herald**. `[tentative]`
-- **Shrinking the assets** (audit P2 item 10). Compress and prune about 380 MB of lossless PNGs
-  and unused prototype folders, likely much of it redundant. Do it late, and show Michael samples
-  before any lossy step. It belongs to the final phases. Owner Limner. [decided: direction]
-  - **Status (Dec 29):** off hold (Michael). The art nothing shows no longer ships, which took the exported game from 317 MB to
-    185 MB with every remaining picture unchanged. **Left:** lossy compression, which waits for Michael to see samples.
-
 - **Architecture cleanup** (audit Part 4; Michael, Nov 27). It's opportunistic: do each part
   when a lead is already working in that code. (`ModeGdscript` and `ModeVerify` scaffolding retired
   in `#903`.)
