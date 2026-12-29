@@ -170,7 +170,7 @@ reads through another tuning constant. An unindexed value is not necessarily unu
 | `PARANOIA_COMPOSURE_DAMP` | `0.6` |  | `sim/mind.gd` |
 | `CONFIDENCE_SCALE_BASE` | `1.4` |  | `sim/mind.gd` |
 | `CONFIDENCE_SCALE_SLOPE` | `0.8` |  | `sim/mind.gd` |
-| `MAX_SUSPICION` | `1.5` |  | `game/influence_attribution.gd`, `game/workshop_presentation.gd`, `sim/mind.gd` |
+| `MAX_SUSPICION` | `1.5` |  | `game/game_presentation.gd`, `game/influence_attribution.gd`, `game/workshop_presentation.gd`, `sim/mind.gd` |
 | `HONESTY_K` | `0.8` | Credibility (honesty) discounting from evidence against a source (retired legacy aliases retained) | `game/game_screens.gd` |
 | `HONESTY_CAP` | `0.5` |  | `game/game_screens.gd` |
 | `NIGHT_DOUBT_CAP` | `0.9` |  | **Removal candidate:** no tracked call site in the audit |
@@ -981,7 +981,7 @@ reads through another tuning constant. An unindexed value is not necessarily unu
 | `THEORY_THRESHOLD_BASE` | `1.0` |  | `workshop/theory.gd` |
 | `THEORY_THRESHOLD_SLOPE` | `4.0` |  | `workshop/theory.gd` |
 | `VENUE_MULTS` | `{ "private": 1.0, "meeting": 0.6, "nomination": 0.5, }` | Presentation venue multipliers (`game/workshop_presentation.gd`) | `game/game_meeting.gd`, `game/game_presentation.gd` |
-| `REPLY_MAIN_CAUSE` | `0.5` | How much of what moved a listener one cause must have done to be named as the reason in its reply; failing that, the biggest two between them (workshop/reply_reason.gd). A half, approved by Michael, Dec 23. | `workshop/reply_reason.gd`, `workshop/suspicion_cause.gd` |
+| `REPLY_MAIN_CAUSE` | `0.5` | How much of what moved a listener one cause must have done to be named as the reason in its reply; failing that, the biggest two between them (workshop/reply_reason.gd). A half, approved by Michael, Dec 23. | `workshop/reason_attribution.gd`, `workshop/reply_reason.gd`, `workshop/suspicion_cause.gd` |
 | `STANCE_MOVE` | `{ "accept": 0.06, "partial": 0.02, }` |  | `game/workshop_presentation.gd`, `tools/probes/agency_reply.gd`, `workshop/reply_reason.gd` |
 | `PREMISE_BYSTANDER_SHARE` | `1.0 / 3.0` | Premise centring, option B (Michael, Nov 18; docs/design/premise_centring.md): what a card adds when only presented cases brought it, and what a stored case's cards add together, count in full on the case's target and at this share on everyone else. A listener hearing "X is evil" weighs how far the case proves that, and under-registers what it implies about the others. | `workshop/connections.gd` |
 | `PREMISE_ALIGNMENT_TYPES` | `["evil", "demon", "suspicious", "good", "notdemon", "notrole", "lied", "truth...` | Premise types that ask an alignment question about a person: a stored case's target (`Shared.premise_targets`). Marked, secret and misled premises name no alignment target. | `workshop/shared_ledger_facts.gd` |

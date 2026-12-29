@@ -83,8 +83,10 @@ poisoned, Delusional or lying.
 
 ## Hiding and revealing
 
+**When it reveals (Michael, Dec 29):** Day 3 at the earliest, sooner with a "yes", and more so with several that point at one person. This replaces the earlier aim of about day 2.5. See [reveal_timing.md](../design/reveal_timing.md). Not built.
+
 - **Hide until it has at least two readings.** It's a major threat to the Demon, and a prime target once
-  revealed. Waiting too long risks dying before its information is out. Aim for around day 2.5.
+  revealed. Waiting too long risks dying before its information is out.
 - **Pass a reading on quietly** through someone it trusts (widened to every good role, Nov 28).
 - **Seek protection before revealing,** from the player or a known Warden.
 
@@ -298,7 +300,7 @@ evil's frame.
 
 | | Should | Does today | Who |
 |---|---|---|---|
-| 1 | Reveal around day 2.5, once it has two readings | Uses the shared day-by-day timing and never counts its readings. Michael deferred this to an overhaul of every role's timing (Nov 21). | Michael |
+| 1 | Reveal on day 3 at the earliest, sooner with "yes" readings (Michael, Dec 29) | Uses the shared day-by-day timing and never counts its readings. It's part of the overhaul of every role's timing, in [reveal_timing.md](../design/reveal_timing.md). | Beadle |
 | 2 | Look for protection before revealing | Not built, Beadle confirms. It's in the backlog, decided in direction. | Beadle |
 | 3 | A "no" leaves room for poison or Delusion | Its picks treat both people as cleared for the rest of the case, even if it later doubts its gift. Its nominations no longer do (#1291). Its beliefs do leave room. | Lantern, Beadle |
 | 4 | Later nights go to its likeliest Demon | Between 30% and 70% of nights are scattered, depending on Insight. Michael was fine with Insight gating the recheck after a "yes"; I found no ruling on ordinary nights. | Michael |

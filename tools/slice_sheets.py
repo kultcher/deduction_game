@@ -39,24 +39,26 @@ SHEETS = {
         "gravedigger", "hearthwitch", "seer", "nightwatch",
         "archivist", "clerk", "warden", "veteran",
         "demon", "poisoner", "unknown", "none"]},
-    "art/source/buildings.png": {"out": "art/buildings", "dilate": 6, "names": [
-        "bakery", "smithy", "tavern", "well", "chapel",
-        "graveyard", "mill", "wharf", "cottage_red", "cottage_blue"]},
-    "art/source/block_bases.png": {"out": "art/blocks", "dilate": 4, "names": ["square", "market", "docks", "hill"]},
     "art/source/roads_decor.png": {"out": "art/decor", "dilate": 3, "names": [
         "road_h", "road_v", "road_bend", "road_t",
         "road_cross", "bridge", "fence", "stone_wall",
         "tree_oak", "tree_pine", "tree_autumn", "bush",
         "lamp", "crates", "boat", "flowers"]},
-    "art/source/terrain_water_walls.png": {"out": "art/terrain", "dilate": 4, "names": [
-        "water_big", "water_h", "water_v",
-        "water_l", "cliff_h", "cliff_bend",
-        "wall_h", "wall_step", "wall_corner"]},
     "art/source/terrain_patches.png": {"out": "art/terrain", "dilate": 2, "names": [
         "grass_a", "grass_strip", "dirt_a", "grass_b",
         "dirt_b", "path_strip", "grass_dirt", "field_ploughed",
         "field_wheat", "field_crops", "grass_c", "dirt_c"]},
 }
+
+# On the sheets, but nothing in the game shows them, so they aren't written out (the release size work; Michael, Dec 29).
+# Take a name off this list to bring its piece back.
+UNUSED = {
+    "arrow_left", "arrow_right", "corner_bl", "corner_br", "corner_tl", "corner_tr", "curtain_left",
+    "curtain_right", "divider", "frame_banner", "frame_portrait", "frame_stage", "frame_tab", "plaque_navy",
+    "plaque_wide", "ring_red", "tab_cream", "boat", "bridge", "bush", "crates", "fence", "flowers",
+    "road_bend", "road_cross", "road_h", "road_t", "road_v", "stone_wall", "tree_autumn", "tree_oak",
+    "tree_pine", "field_crops", "field_ploughed", "field_wheat", "grass_a", "grass_b", "grass_c",
+    "grass_strip", "path_strip"}
 
 
 def pieces(path, dilate):
@@ -114,6 +116,8 @@ def main():
         outdir = os.path.join(ROOT, "assets", cfg["out"])
         os.makedirs(outdir, exist_ok=True)
         for (img, box), name in zip(got, names):
+            if name in UNUSED:
+                continue
             p = os.path.join(outdir, name + ".png")
             img.save(p, optimize=True)
             key = "%s/%s" % (cfg["out"], name)

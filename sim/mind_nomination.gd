@@ -385,6 +385,11 @@ static func case_against(w, n, t_id: String, limit: int = 3) -> Array:
 		if not raw_list.is_empty():
 			var vis_maps: Dictionary = _visibility_maps(w, mind, n)
 			for raw in raw_list:
+				if raw.get("fell_short", false):
+					# "The reports considered together" names nothing, so it can be said before anyone, but it only cites what the town has. Kept
+					# to themselves for one card nobody has heard, it left someone voting without a word (playtest 90566, Isobel on Greta).
+					raw = raw.duplicate()
+					raw["root_ids"] = raw.root_ids.filter(func(r): return _root_is_public(w, mind, n, str(r), vis_maps["public"]))
 				var resolved: Dictionary = _resolve_shared_reason(w, mind, n, t_id, raw, vis_maps)
 				if not resolved.is_empty() and resolved.get("why", "") != "":
 					resolved["cards"] = _reason_cards(raw)
