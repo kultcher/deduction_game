@@ -1,5 +1,5 @@
-## Experiment, docs/design/human_town.md (never merges): replays a logged game, with each good mind also weighed under the human-town rules beside it.
-##   -- LOG OUT [--modes A,B,AB,w1,w2,w3,tr,fr,wA,n,H] [--live MODE] [--passive]   (the arms are described in workshop/connections.gd)
+## Experiment (never merges): replays a logged game, with each good mind also weighed under the human-town rules beside it.
+##   -- LOG OUT [--live MODE] [--modes A,B,AB]
 extends SceneTree
 const Replay = preload("res://tools/log_replay.gd")
 const Cx = preload("res://workshop/connections.gd")

@@ -2884,7 +2884,7 @@ const EXP_KEEP := 1.5    # a new thing takes another's place only if it strikes 
 static func _exp_all(run: Dictionary, by_id: Dictionary, item_list: Array, values: Dictionary, core_state: Dictionary, own: Dictionary, ids: Array, lift: Dictionary, rest: Array) -> Dictionary:
 	var out: Dictionary = {}
 	for m in exp_modes + ([exp_live] if exp_live != "" and not exp_live in exp_modes else []):
-		out[m] = _exp_mind("A" if m in ["wA", "fa", "fb", "fc"] else "", run, by_id, item_list, values, core_state, own, ids, lift, rest, m) if EXP_NOTHING.has(m) else _exp_wary(m, run.view, run.case_data, run.listener, run.held, core_state) if m in ["W1", "W2", "W3", "WA", "T", "F", "Z", "X", "ZX", "H", "N", "NX"] else _exp_mind(m, run, by_id, item_list, values, core_state, own, ids, lift, rest)
+		out[m] = _exp_style(m, run, by_id, item_list, values, core_state, own, lift, rest) if m.begins_with("s") else _exp_mind("A" if m in ["wA", "fa", "fb", "fc"] else "", run, by_id, item_list, values, core_state, own, ids, lift, rest, m) if EXP_NOTHING.has(m) else _exp_wary(m, run.view, run.case_data, run.listener, run.held, core_state) if m in ["W1", "W2", "W3", "WA", "T", "F", "Z", "X", "ZX", "H", "N", "NX"] else _exp_mind(m, run, by_id, item_list, values, core_state, own, ids, lift, rest)
 	return out
 
 static func _exp_mind(m: String, run: Dictionary, by_id: Dictionary, item_list: Array, values: Dictionary, core_state: Dictionary, own_now: Dictionary, ids: Array, lift: Dictionary, rest: Array, w: String = "") -> Dictionary:
@@ -3316,3 +3316,145 @@ static func _exp_nothing(run: Dictionary, by_id: Dictionary, it: Dictionary, v: 
 		var at: float = logit(float(run.baseline.get(p, 0.5)))
 		out[p] = logit((1.0 - e) * chance(at + with_) + e * chance(at + without)) - at
 	return {"lean": out, "impossible": false}
+
+## Experiment 4: reasoning styles (docs/design/reasoning_styles.md; Michael and Vicar, Dec 29). sS Simplifier, sE Empiricist, sC Conspiracist, sB Stubborn,
+## sM a mixed town (by place in the list: S, E, C, none; every third person stubborn too). With "r": the offramp, styles fading as the town shrinks and
+## stepping aside for what a fresh case of the player's cites. A listener's own readings and sights always count as now, and proof is proof.
+const ST_UP := 1.5
+const ST_DOWN := 0.5
+const ST_BYSTANDER := 0.25
+const ST_VOICES := 2       # the Conspiracist takes this many people's word against someone in full
+const ST_FURTHER := 0.25   # and further ones at this share, half of what's withheld going against them instead
+const ST_HOLD := 0.5
+const ST_NIGHT := ["sighting", "alibi", "coverage", "refusal", "own_face", "trace", "location", "evening"]
+
+static func _exp_styles_of(m: String, run: Dictionary) -> String:
+	var k: String = m.substr(1).trim_suffix("r")
+	if k != "M":
+		return k
+	var i: int = run.people.find(str(run.listener.get("id", "")))
+	return ["S", "E", "K", ""][i % 4] + ("B" if i % 3 == 0 else "")
+
+static func _exp_style(m: String, run: Dictionary, by_id: Dictionary, item_list: Array, values: Dictionary, core_state: Dictionary, own: Dictionary, lift: Dictionary, rest: Array) -> Dictionary:
+	var me: Dictionary = run.listener
+	var my: String = str(me.get("id", ""))
+	var kinds: String = _exp_styles_of(m, run)
+	var ramp: bool = m.ends_with("r")
+	var mem: Dictionary = core_state.get("exp", {}).get(m, {})
+	var day: int = int(core_state.get("day", -1))
+	var n: int = run.people.size()
+	var alive: int = n - run.view.get("timeline", {}).get("deaths", {}).size()
+	var low: int = 5 if n >= 9 else 4
+	var force: float = clampf(float(alive - low) / float(maxi(1, n - 1 - low)), 0.0, 1.0) if ramp else 1.0
+	var cited: Dictionary = _exp_cited(core_state) if ramp else {}
+	var aim: Dictionary = {}   # whom a fresh case of the player's is about
+	if ramp:
+		for cs in core_state.get("cases", []):
+			if str(cs.get("presenter", "")) == "player":
+				var t: String = str(cs.get("target", cs.get("case", {}).get("conclusion", {}).get("target", "")))
+				aim[t] = maxf(float(aim.get(t, 0.0)), pow(CASE_FADE, maxi(0, day - int(cs.get("day", day)))))
+	var theirs := func(id) -> bool:
+		return not str(by_id[id].get("source", "")) in ["", my]
+	# How much each clue counts on each person, by what kind of clue it is.
+	var factor := func(id, p: String) -> float:
+		if not theirs.call(id):
+			return 1.0
+		var c: Dictionary = by_id[id]
+		var f := 1.0
+		if "S" in kinds:
+			f = ST_UP if c.kind == "report" else 1.0
+			if not p in _names(by_id, [id], run.people) and str(c.get("source", "")) != p:
+				f = ST_BYSTANDER
+		elif "E" in kinds:
+			var night: bool = c.kind in ST_NIGHT or (c.kind == "report" and str(c.get("role", "")) in NIGHT_ROLES)
+			f = ST_UP if night else ST_DOWN if c.kind in ["report", "claim", "secret_claim", "town_hall"] else 1.0
+		f = lerpf(1.0, f, force)
+		return maxf(f, lerpf(f, 1.0, float(cited.get(str(id), 0.0))))
+	var brought: Dictionary = core_state.get("brought", {})
+	var leans: Dictionary = {}
+	for it in item_list:
+		var v: Dictionary = values[it.key]
+		if v.impossible:
+			continue
+		var share: float = attention(me, by_id, it)
+		var aimed: Array = []
+		for id in it.ids:
+			for t in brought.get(id, []):
+				if not t in aimed:
+					aimed.append(t)
+		var only_brought: bool = not aimed.is_empty() and it.ids.all(func(id): return brought.has(id))
+		var lean: Dictionary = {}
+		for p in v.lean:
+			var f := 0.0
+			for id in it.ids:
+				f += factor.call(id, p) / it.ids.size()
+			lean[p] = float(v.lean[p]) * share * f * (PREMISE_SHARE if only_brought and not p in aimed else 1.0)
+		leans[it.key] = lean
+	var extra: Dictionary = {}
+	var strong: bool = "K" in kinds   # sK: one voice in full, the rest not at all, all of what's withheld going against them
+	if ("C" in kinds or strong) and force > 0.0:
+		# Too neat: a third voice against the same person, and any after it, is a voice to wonder about.
+		for p in run.others:
+			var by: Dictionary = {}
+			var parts: Array = []
+			for it in item_list:
+				var x: float = float(leans.get(it.key, {}).get(p, 0.0))
+				if x <= 0.0:
+					continue
+				var who: Dictionary = {}
+				for id in it.ids:
+					var src: String = str(by_id[id].get("source", ""))
+					if theirs.call(id) and not src in ["player", "evidence", "town", p]:
+						who[src] = float(who.get(src, 0.0)) + (1.0 - float(cited.get(str(id), 0.0))) / it.ids.size()
+				for src in who:
+					by[src] = float(by.get(src, 0.0)) + x * float(who[src])
+					parts.append([it.key, src, x * float(who[src])])
+			var voices: Array = by.keys()
+			voices.sort_custom(func(a, b): return by[a] > by[b] if not is_equal_approx(by[a], by[b]) else a < b)
+			var over: Array = voices.slice(1 if strong else ST_VOICES)
+			for part in parts:
+				if part[1] in over:
+					var held: float = part[2] * (1.0 - (0.0 if strong else ST_FURTHER)) * force
+					leans[part[0]][p] -= held
+					extra[part[1]] = float(extra.get(part[1], 0.0)) + (1.0 if strong else 0.5) * held
+	var total: Dictionary = {}
+	var lifted: Dictionary = {}
+	for p in run.others:
+		total[p] = float(extra.get(p, 0.0))
+	for it in item_list:
+		var up := 0.0
+		for id in it.ids:
+			up = maxf(up, float(lift.get(str(id), 0.0)))
+		for p in leans.get(it.key, {}):
+			total[p] += float(leans[it.key][p])
+			if up > 0.0:
+				lifted[p] = float(lifted.get(p, 0.0)) + up * float(leans[it.key][p])
+	var in_core: Array = own.firsthand.duplicate()
+	for it in item_list:
+		if it.key in own.seed or it.key in own.members:
+			in_core = _union(in_core, it.ids)
+	for p in own.lean:
+		var f := 0.0
+		for id in in_core:
+			f += factor.call(id, p) / in_core.size()
+		total[p] += float(own.lean[p]) * (f if not in_core.is_empty() else 1.0)
+	var told: Dictionary = cases(run, item_list, values, own, core_state.get("cases", []), day)
+	for x in [told] + rest:
+		for p in x.lean:
+			total[p] += float(x.lean[p])
+	for p in told.lean:
+		lifted[p] = float(lifted.get(p, 0.0)) + float(told.lean[p])
+	var settled: Dictionary = combine(run.others, run.baseline, total, own.proved)
+	settled = act_squash(run.others, run.prior, settled, own.proved, lifted)
+	settled = words_push(run.others, settled, own.proved, me, core_state)
+	var was: Dictionary = mem.get("was", {})
+	if int(mem.get("day", day)) != day:
+		was = mem.get("post", {})
+	if "B" in kinds and not was.is_empty():
+		for p in settled.posterior:
+			var now: float = float(settled.posterior[p])
+			if own.proved.has(p) or not was.has(p) or now <= FIXED or now >= 1.0 - FIXED or float(was[p]) <= FIXED or float(was[p]) >= 1.0 - FIXED:
+				continue
+			settled.posterior[p] = chance(lerpf(logit(now), logit(float(was[p])), ST_HOLD * force * (1.0 - float(aim.get(p, 0.0)))))
+	return {"posterior": settled.posterior, "judge_posterior": settled.judge_posterior, "in": [kinds, snappedf(force, 0.01)],
+		"mem": {"day": day, "was": was, "post": settled.posterior.duplicate()}}
