@@ -132,7 +132,7 @@ What the Storyteller chooses, and why, is in [storyteller.md](../design/storytel
 
 **Working gift.** As Part 1 describes. In 100 ten-person games it told of someone it saw 274 times in 310, and of its own face 6 times.
 
-**Broken gift.** When it's wrong, it helps evil as in Part 1 if leaning evil, and about half the time otherwise. The rest of the wrong ones are any other false answer at random.
+**Broken gift.** When it's wrong, it helps evil as in Part 1 if leaning evil, and about half the time otherwise. The rest of the wrong ones say it didn't see a good person who did walk there. One of the three people the town suspects most comes first, and never someone proven good. If nobody fits, it helps evil.
 
 ## Claiming the gift
 
@@ -188,11 +188,10 @@ It can say where it kept watch and still hold back the name.
 
 # Part 3. Where they differ
 
-*Michael agreed with both of the draft's suggestions on Dec 29. Neither is built.*
+*Michael agreed with both of the draft's suggestions on Dec 29. Row 2 is built (Dec 29; Part 2 describes it).*
 
 | | Should | Does today | Who |
 |---|---|---|---|
 | 1 | A sharp one sometimes watches the home of someone the Demon is likely to come for. | It always watches its top suspect's home after the first night. | Beadle |
-| 2 | A wrong report that isn't one of evil's says it didn't see a good person who did walk there, preferring someone suspected. If nobody fits, it helps evil as in Part 1. | Any other false answer, at random. | Quill |
 
 *Evil inventing sightings that the person named knows are false (playtest 90566, note 8) isn't covered here. Beadle is writing a proposal on it.*

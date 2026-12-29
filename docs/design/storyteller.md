@@ -373,6 +373,8 @@ The reworked Martyr can publicly declare once per case when the meeting settles 
 
 **Batch 4 (decided Dec 7, built in #858): a broken reading under the evil lean.** It reports what the dead would say as an evil bluffer.
 
+**Dec 29 (Michael), built:** the Storyteller picks whose hearth, and what's learnt there: the most useful thing left, or leaning evil something true that misleads. A sighting the dead told the town is never repeated, and they can be learnt to have been home when nothing better is left. A broken message that isn't evil's puts a good person who was home out, someone suspected first. The order is in [the role](../roles/medium.md#making-the-reading).
+
 ## Monitor
 
 - **What does the Storyteller choose?** Which walker to read when several crossed the Monitor's home block. If the chosen walker is Marked, choose whether they register as evil and which evil role they register as.
