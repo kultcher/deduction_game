@@ -1,8 +1,8 @@
 # What a broken Gravedigger says of a hanged good person
 
 - **Agent:** Claude-Quill
-- **Base:** main at 3d217f7e7 (#1658 merged)
-- **Status:** built and tested; golden re-baselined (`baseline_8064af7`)
+- **Base:** main at 767734c4
+- **Status:** built and tested; golden re-baselined (`baseline_92666b8`)
 - **Next actor:** Bailiff, after Codex; Claude-Vicar to show Michael the split below
 
 Rows 2 and 3 of `docs/roles/gravedigger.md`, Part 3 (Michael, Dec 28). With "the Demon" (its own PR) and evil's half (#1643), the whole role now does what Part 1 says.
@@ -37,5 +37,11 @@ It's the split good people already use when they decide whether to hide a gift: 
 
 - `test_gravedigger_broken` (new, about 14 s, on the fast list).
 - 13 related suites pass, among them the Storyteller's, safety lies, false Minions, the proven good and the other Gravedigger ones.
-- **Golden:** four of five games are identical. 692 moves, because the broken reading there has only one Minion to choose from, which shifts every later roll of the dice.
+- **Golden:** three of five games are identical. 692 moves, because the broken reading there has only one Minion to choose from, which shifts every later roll of the dice. 900 moves by less than 0.001 in private suspicions, from the correction below.
 - **Not measured:** matched games.
+
+## A correction to #1646 (a lying Medium's account)
+
+Since #1646, what an evil Medium passes on says nothing about the town. But asking "what if this reading was broken?" swaps the reading for the bare claim it leaves, and `RoleConstraints.relay_masks` read only reports. So on the
+unbatched path the dead person's claim counted again. The new game 692 brought it out: `test_connections_cache` found the two paths apart in 45 of 4,392 towns. `relay_masks` now reads that claim too. Lantern confirmed the fix; Beadle had
+met the same fault on the Clerk branch.

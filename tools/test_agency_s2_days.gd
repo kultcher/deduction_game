@@ -16,8 +16,8 @@
 ##   today: a later day moves listeners no more than day 1 (day k <= day 1 + 0.01). Moving
 ##   backward is printed. (Measured: a Strong case's public cards still move the town +0.037 on days 1-2,
 ##   about nothing from day 3; seed 100014.)
-##   under the lift: at least as much as today's judge on the same deal and day (when the layer-off
-##   run found the deal, with the same person accused: play differs between the two rules, and can change
+##   under the lift: at least as much as today's judge on the same deal and day (when today's
+##   judge finds the deal too, with the same person accused: play differs between the two rules, and can change
 ##   whom), never backward (>= -0.005), and from day 3 on at least 0.4 of day 1's move,
 ##   compared over the same listeners: those alive on both days who haven't already come to the case's
 ##   level by themselves (their suspicion before it on day k is below where day 1's telling left them).
@@ -65,15 +65,15 @@ const Caches = preload("res://workshop/caches.gd")
 
 const NPCS = 10
 const DEALS = 3
-## Deals that fitted, found with the search below. Tried first; where play has since changed one, or they no longer cover
-## every day or give a comparison with today's judge, the search goes on from the start. 100129 took 100014's place on
-## Dec 29: since #1624 the setup no longer fits 100014, the one deal where both rules had accused the same person.
-const FOUND = [100106, 100105, 100129]
+## Deals that fitted, found with the search below, under each rule. Tried first; where play has since changed one, or they no longer cover
+## every day or give a comparison with today's judge, the search goes on from the start, which took a quarter of the suite's time once the
+## Night Watch switch (#1642) had put two of them out of date (Dec 29). 100129 is the one that gives the comparison.
+const FOUND = {true: [100129, 100029, 100060], false: [100129, 100105]}
 const SEARCH = 160
 const LAST_DAY = 5
 const BADGES = ["strong", "moderate"]
 
-var today: Dictionary = {}  # seed -> {moved: today's move by day, target}, from the layer-off run
+var today: Dictionary = {}  # seed -> {moved: today's move by day, target}, under today's judge
 var tried: Dictionary = {}  # seeds today's judge has played, fitting or not
 var compared: int = 0  # deals where both rules had the same case
 var skipped: int = 0  # and those where they accused different people
@@ -94,13 +94,17 @@ func check(ok: bool, label: String) -> void:
 
 
 func _init() -> void:
-	# Both rules in one run (Lantern, Dec 16): today's judge with the acting layer off, then the
-	# acting layer on (Connections.acting_layer, restored after).
-	for layer in [false, true]:
-		_layer(layer)
-		_run()
+	# With the acting layer on; today's judge, with it off, has a suite of its own (test_agency_s2_days_today.gd), as together they came close to CI's
+	# limit for one suite (Bailiff, Dec 29). It's still played here, on the first deal, for the comparison (Connections.acting_layer, restored after).
+	_layer(_lift())
+	_run()
 	Connections.acting_layer = true
 	quit(1 if fails else 0)
+
+
+## Which rule this suite is about.
+func _lift() -> bool:
+	return true
 
 
 func _layer(on: bool) -> void:
@@ -111,13 +115,14 @@ func _layer(on: bool) -> void:
 
 func _run() -> void:
 	var used: int = 0
-	var seeds: Array = FOUND + range(Seeds.SEEDS_FROM, Seeds.SEEDS_FROM + SEARCH).filter(func(x): return not x in FOUND)
+	var found: Array = FOUND[S.lift_on()]
+	var seeds: Array = found + range(Seeds.SEEDS_FROM, Seeds.SEEDS_FROM + SEARCH).filter(func(x): return not x in found)
 	for k in seeds.size():
 		# Once the found deals are played, on only for what they left out: a deal at all, and a listener for each late day.
-		if k >= FOUND.size() and used > 0 and (used >= DEALS or not S.lift_on()) and _covered():
+		if k >= found.size() and used > 0 and (used >= DEALS or not S.lift_on()) and _covered():
 			break
 		# Still no deal both rules share: play this one under today's judge first, so that it can be compared.
-		if S.lift_on() and k >= FOUND.size() and compared == 0 and not tried.has(seeds[k]):
+		if S.lift_on() and compared == 0 and not tried.has(seeds[k]):
 			_layer(false)
 			_deal(seeds[k])
 			_layer(true)

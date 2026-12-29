@@ -604,11 +604,6 @@ static func _report_table_cs(view: Dictionary, universe_key: String, u_worlds: A
 					var has_corpse: bool = view.people.any(func(p): return p.home == dblock and not History.alive_at_night(view, p.id, m_night))
 					content_mode = 0 if has_corpse else 1
 					handled = true
-				elif rdef != null and rdef.shape == "NIGHT_ROUTE":
-					var nr_night: int = int(card.get("night", -1))
-					if data.get("seen", []).any(func(sid): return not History.alive_at_night(view, sid, nr_night)):
-						content_mode = 1
-						handled = true
 				elif rdef != null and rdef.shape == "NIGHT_SPOT":
 					# The Night Watch only ever learns of someone alive that night, seen there or not. Its account of the round
 					# alone names nobody.
@@ -1872,8 +1867,6 @@ static func _report_content_impl(view: Dictionary, world: Dictionary, card: Dict
 			var dblock: String = str(card.data.get("block", ""))
 			var has_corpse: bool = view.people.any(func(p): return p.home == dblock and not History.alive_at_night(view, p.id, card.night))
 			return has_corpse
-		if rdef != null and rdef.shape == "NIGHT_ROUTE" and card.data.get("seen", []).any(func(id): return not History.alive_at_night(view, id, card.night)):
-			return false
 		if rdef != null and rdef.shape == "NIGHT_SPOT" and not card.get("duty_only", false) and not History.alive_at_night(view, str(card.data.get("who", "")), card.night):
 			return false
 		if card.role == "rumormonger":

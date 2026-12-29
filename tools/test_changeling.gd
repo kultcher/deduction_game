@@ -690,7 +690,7 @@ func _derive_with(plan: Dictionary, extra: Array, minions: Array) -> Dictionary:
 	judged["prepared"] = plan.prepared.duplicate()
 	judged.prepared["view"] = _view_with(plan, extra, minions)
 	# A list that can't be weighed as broken (no Poisoner or Delusional to mix): the void rule's
-	# case (SourceDoubt.list_broken_chance 0).
+	# case.
 	judged.prepared.view["live_activity"] = false
 	judged.prepared["listener"] = plan.prepared.listener.duplicate(true)
 	judged.prepared.listener.knowledge["own_outings"] = {"0": false}
