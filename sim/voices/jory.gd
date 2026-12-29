@@ -176,8 +176,8 @@ const LINES = {
 	"chime_other": "Not seeing it. What about {name}?",
 	"chime_no_hang": "Yep! Not hanging them, though.",   # Michael, Dec 22
 	"chime_would_hang": "Eh, not sold on it. Hanging them anyway!",   # Michael, Dec 22
-	"chime_moved_on": "Wait, what about {name}, though?",   # DRAFT for Michael (Dec 29)
-	"reply_moved_on": "Hang on, though. Doesn't that make {name} look worse than {target}?",   # DRAFT for Michael (Dec 29)
+	"chime_moved_on": "Wait, what about {name}, though?",   # Michael, Dec 29
+	"reply_moved_on": "Hang on, though. Doesn't that make {name} look worse than {target}?",   # Michael, Dec 29
 	"augur_reading_hot": "Hot! In the {phase} of {day}, at {building}, the Demon was right there with me!",
 	"augur_reading_warm": "Warm! In the {phase} of {day}, at {building}, evil was close!",
 	"augur_reading_cold": "Cold! In the {phase} of {day}, at {building}, nothing evil anywhere near me!",

@@ -176,8 +176,8 @@ const LINES = {
 	"chime_other": "Not established. I incline to {name}.",
 	"chime_no_hang": "Established. Hanging does not follow.",   # Michael, Dec 22
 	"chime_would_hang": "Doubtful, but I would hang them regardless.",   # Michael, Dec 22
-	"chime_moved_on": "It bears more heavily upon {name}.",   # DRAFT for Michael (Dec 29)
-	"reply_moved_on": "I would observe that it bears more heavily upon {name} than upon {target}.",   # DRAFT for Michael (Dec 29)
+	"chime_moved_on": "It bears more heavily upon {name}.",   # Michael, Dec 29
+	"reply_moved_on": "I would observe that it bears more heavily upon {name} than upon {target}.",   # Michael, Dec 29
 	"augur_reading_hot": "My reading was Hot: in the {phase} of {day}, at {building}, the Demon was present on the premises with me.",
 	"augur_reading_warm": "My reading was Warm: in the {phase} of {day}, at {building}, evil was in close proximity.",
 	"augur_reading_cold": "My reading was Cold: in the {phase} of {day}, at {building}, no evil approached me.",
