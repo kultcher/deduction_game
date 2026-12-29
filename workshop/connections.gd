@@ -3352,6 +3352,11 @@ static func _exp_style(m: String, run: Dictionary, by_id: Dictionary, item_list:
 				aim[t] = maxf(float(aim.get(t, 0.0)), pow(CASE_FADE, maxi(0, day - int(cs.get("day", day)))))
 	var theirs := func(id) -> bool:
 		return not str(by_id[id].get("source", "")) in ["", my]
+	var names_of: Dictionary = {}
+	var named := func(id) -> Array:
+		if not names_of.has(id):
+			names_of[id] = _names(by_id, [id], run.people)
+		return names_of[id]
 	# How much each clue counts on each person, by what kind of clue it is.
 	var factor := func(id, p: String) -> float:
 		if not theirs.call(id):
@@ -3360,13 +3365,27 @@ static func _exp_style(m: String, run: Dictionary, by_id: Dictionary, item_list:
 		var f := 1.0
 		if "S" in kinds:
 			f = ST_UP if c.kind == "report" else 1.0
-			if not p in _names(by_id, [id], run.people) and str(c.get("source", "")) != p:
+			if not p in named.call(id) and str(c.get("source", "")) != p:
 				f = ST_BYSTANDER
 		elif "E" in kinds:
 			var night: bool = c.kind in ST_NIGHT or (c.kind == "report" and str(c.get("role", "")) in NIGHT_ROLES)
 			f = ST_UP if night else ST_DOWN if c.kind in ["report", "claim", "secret_claim", "town_hall"] else 1.0
-		f = lerpf(1.0, f, force)
-		return maxf(f, lerpf(f, 1.0, float(cited.get(str(id), 0.0))))
+		return lerpf(1.0, f, force)
+	# How much a whole item counts on someone: by the cards in it that are about them, if any are (a night's pile holds everyone's sightings and
+	# alibis, and Assessor found the rest dragging a lookout down with them). An item a fresh case of the player's cites from never counts for less
+	# than today (Michael, Dec 29), however few of its cards were cited.
+	var about := func(ids: Array, p: String) -> Array:
+		return ids.filter(func(id): return p in named.call(id) or str(by_id[id].get("source", "")) == p)
+	var fresh := func(ids: Array) -> float:
+		return ids.reduce(func(a, id): return maxf(a, float(cited.get(str(id), 0.0))), 0.0)
+	var counts := func(ids: Array, p: String) -> float:
+		var on: Array = about.call(ids, p)
+		if on.is_empty():
+			on = ids
+		var f := 0.0
+		for id in on:
+			f += factor.call(id, p) / on.size()
+		return maxf(f, lerpf(f, 1.0, fresh.call(ids)))
 	var brought: Dictionary = core_state.get("brought", {})
 	var leans: Dictionary = {}
 	for it in item_list:
@@ -3382,10 +3401,7 @@ static func _exp_style(m: String, run: Dictionary, by_id: Dictionary, item_list:
 		var only_brought: bool = not aimed.is_empty() and it.ids.all(func(id): return brought.has(id))
 		var lean: Dictionary = {}
 		for p in v.lean:
-			var f := 0.0
-			for id in it.ids:
-				f += factor.call(id, p) / it.ids.size()
-			lean[p] = float(v.lean[p]) * share * f * (PREMISE_SHARE if only_brought and not p in aimed else 1.0)
+			lean[p] = float(v.lean[p]) * share * counts.call(it.ids, p) * (PREMISE_SHARE if only_brought and not p in aimed else 1.0)
 		leans[it.key] = lean
 	var extra: Dictionary = {}
 	var strong: bool = "K" in kinds   # sK: one voice in full, the rest not at all, all of what's withheld going against them
@@ -3399,10 +3415,12 @@ static func _exp_style(m: String, run: Dictionary, by_id: Dictionary, item_list:
 				if x <= 0.0:
 					continue
 				var who: Dictionary = {}
-				for id in it.ids:
+				# Only people who said something about them are voices against them, not everyone with a card in the same pile.
+				var on: Array = about.call(it.ids, p)
+				for id in on:
 					var src: String = str(by_id[id].get("source", ""))
 					if theirs.call(id) and not src in ["player", "evidence", "town", p]:
-						who[src] = float(who.get(src, 0.0)) + (1.0 - float(cited.get(str(id), 0.0))) / it.ids.size()
+						who[src] = float(who.get(src, 0.0)) + (1.0 - fresh.call(it.ids)) / on.size()
 				for src in who:
 					by[src] = float(by.get(src, 0.0)) + x * float(who[src])
 					parts.append([it.key, src, x * float(who[src])])
@@ -3432,10 +3450,7 @@ static func _exp_style(m: String, run: Dictionary, by_id: Dictionary, item_list:
 			in_core = _union(in_core, it.ids)
 	var core_lean: Dictionary = {}
 	for p in own.lean:
-		var f := 0.0
-		for id in in_core:
-			f += factor.call(id, p) / in_core.size()
-		core_lean[p] = float(own.lean[p]) * (f if not in_core.is_empty() else 1.0)
+		core_lean[p] = float(own.lean[p]) * (counts.call(in_core, p) if not in_core.is_empty() else 1.0)
 		total[p] += core_lean[p]
 	var told: Dictionary = cases(run, item_list, values, own, core_state.get("cases", []), day)
 	for x in [told] + rest:
