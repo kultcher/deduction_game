@@ -605,7 +605,7 @@ static func _resolve_night(g) -> void:
 				"text": "Night %d: the Sexton tolled the death knell (no gift that walks abroad should work)." % g.w.day}])
 	if vig != "":
 		# Everyone who lives there is in one list or the other (Michael, Dec 24; playtest 73956). That includes someone who
-		# was out unseen, such as a walker killed out there: a name in neither would give that away.
+		# was out unseen: a name in neither would give that away. A walker killed out there was seen leaving (Michael, Dec 29).
 		var seen: Array = g.w.player_vigil_seen.duplicate()
 		var unseen_line: String = lookout_line(g.w, watched.filter(func(i): return not i in seen), false)
 		var result: String = "You saw nobody go out." if seen.is_empty() else lookout_line(g.w, seen, true)
