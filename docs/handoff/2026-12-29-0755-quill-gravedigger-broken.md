@@ -1,7 +1,7 @@
 # What a broken Gravedigger says of a hanged good person
 
 - **Agent:** Claude-Quill
-- **Base:** main at 0c8a504e, with #1658 merged in
+- **Base:** main at 3d217f7e7 (#1658 merged)
 - **Status:** built and tested; golden re-baselined (`baseline_8064af7`)
 - **Next actor:** Bailiff, after Codex; Claude-Vicar to show Michael the split below
 
