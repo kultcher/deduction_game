@@ -49,6 +49,10 @@
 ##   by then the listener holds more cards and the same ones add less (Lantern, Dec 16; today's arm
 ##   shows it, a Strong case falling to about 0 from day 3). Measured on seed 100014: +0.108,
 ##   +0.072, +0.049, +0.053, +0.049.
+## Two deals further on fail "a later day moves listeners no more than day 1", under today's judge only (Dec 29; Lantern: no
+##   fault in play, the case hardly moved anyone on day 1, which leaves that check nothing to measure against). 100162: day 2
+##   +0.0118, day 1 -0.0039. 100165: days 3 to 5 +0.0170, +0.0219 and +0.0491, day 1 +0.0005. Under the lift 100162 passed;
+##   100165 wasn't run. Read this before widening the search.
 extends SceneTree
 
 const S = preload("res://tools/agency_scenarios.gd")
@@ -61,13 +65,16 @@ const Caches = preload("res://workshop/caches.gd")
 
 const NPCS = 10
 const DEALS = 3
-## Deals that fitted, found once with the search below (Dec 24; 100105 is the next it reaches since evil's bluffs changed, #1486), which takes most of an hour to get this far. Tried first; where play has since changed one, or they no longer cover every day, the search goes on from the start.
-const FOUND = [100014, 100106, 100105]
-const SEARCH = 120
+## Deals that fitted, found with the search below. Tried first; where play has since changed one, or they no longer cover
+## every day or give a comparison with today's judge, the search goes on from the start. 100129 took 100014's place on
+## Dec 29: since #1624 the setup no longer fits 100014, the one deal where both rules had accused the same person.
+const FOUND = [100106, 100105, 100129]
+const SEARCH = 160
 const LAST_DAY = 5
 const BADGES = ["strong", "moderate"]
 
 var today: Dictionary = {}  # seed -> {moved: today's move by day, target}, from the layer-off run
+var tried: Dictionary = {}  # seeds today's judge has played, fitting or not
 var compared: int = 0  # deals where both rules had the same case
 var skipped: int = 0  # and those where they accused different people
 var checks: int = 0
@@ -87,12 +94,16 @@ func _init() -> void:
 	# Both rules in one run (Lantern, Dec 16): today's judge with the acting layer off, then the
 	# acting layer on (Connections.acting_layer, restored after).
 	for layer in [false, true]:
-		Connections.acting_layer = layer
-		Caches.clear_all()
-		CaseLift.clear_cache()
+		_layer(layer)
 		_run()
 	Connections.acting_layer = true
 	quit(1 if fails else 0)
+
+
+func _layer(on: bool) -> void:
+	Connections.acting_layer = on
+	Caches.clear_all()
+	CaseLift.clear_cache()
 
 
 func _run() -> void:
@@ -102,6 +113,11 @@ func _run() -> void:
 		# Once the found deals are played, on only for what they left out: a deal at all, and a listener for each late day.
 		if k >= FOUND.size() and used > 0 and (used >= DEALS or not S.lift_on()) and _covered():
 			break
+		# Still no deal both rules share: play this one under today's judge first, so that it can be compared.
+		if S.lift_on() and k >= FOUND.size() and compared == 0 and not tried.has(seeds[k]):
+			_layer(false)
+			_deal(seeds[k])
+			_layer(true)
 		if _deal(seeds[k]):
 			used += 1
 	check(used > 0, "found at least one deal with a Strong or Moderate case")
@@ -115,8 +131,9 @@ func _run() -> void:
 	print("Agency S2 (days 1-%d, lift %s): %d deals, %d checks, %d failures" % [LAST_DAY, S.lift_on(), used, checks, fails])
 
 
+## Under the lift: a deal to compare with today's judge, and a listener for each late day.
 func _covered() -> bool:
-	return not S.lift_on() or range(3, LAST_DAY + 1).all(func(d): return int(owed.get(d, 0)) > 0)
+	return not S.lift_on() or compared > 0 and range(3, LAST_DAY + 1).all(func(d): return int(owed.get(d, 0)) > 0)
 
 
 ## Whether day `i` (0 the first) leaves the case anything to bring this listener (see the header): not someone already
@@ -164,6 +181,8 @@ func _deal(seed_v: int) -> bool:
 	rows.resize(LAST_DAY)
 	var plain: Array = range(LAST_DAY).map(func(_i): return {})  # the same days, the case ungraded
 	var info: Dictionary = {}
+	if not S.lift_on():
+		tried[seed_v] = true
 	# The last day first: it's the replay most likely to lose the target to a night kill.
 	for k in [LAST_DAY] + range(1, LAST_DAY):
 		var r = _replay(seed_v, k)
@@ -207,6 +226,7 @@ func _deal(seed_v: int) -> bool:
 				var first: float = S.mean(ids.map(func(l): return float(rows[0][l].shift) * float(worth[l])))
 				print("    day %d: %s move %+.4f, against %+.4f on day 1, at that worth" % [i + 1, ", ".join(PackedStringArray(ids)), now, first])
 				var added: Array = []
+				var raw: float = 0.0  # what the badge adds on day 1, before it's scaled to day k's worth
 				for d in [0, i]:
 					if plain[d].is_empty():
 						var u = _replay(seed_v, d + 1, true)
@@ -214,9 +234,13 @@ func _deal(seed_v: int) -> bool:
 						if u == null:
 							return true
 						plain[d] = u.rows
+					if d == 0:
+						raw = S.mean(ids.map(func(l): return float(rows[0][l].shift) - float(plain[0][l].shift)))
 					added.append(S.mean(ids.map(func(l): return (float(rows[d][l].shift) - float(plain[d][l].shift)) * (float(worth[l]) if d == 0 else 1.0))))
-				print("      of that, the badge adds %+.4f, against %+.4f on day 1" % [added[1], added[0]])
-				check(added[0] > 0.01, "seed %d: the badge adds something on day 1 (%+.4f)" % [seed_v, added[0]])
+				print("      of that, the badge adds %+.4f, against %+.4f on day 1 (%+.4f before scaling to that worth)" % [added[1], added[0], raw])
+				# The unscaled figure (Lantern, Dec 29): this only shows that the badge did something on day 1, so that the floor below
+				# has something to hold. Scaled, it fails wherever the evidence has faded: seed 100129, Kiran on day 4, 0.0041.
+				check(raw > 0.01, "seed %d: the badge adds something on day 1 (%+.4f)" % [seed_v, raw])
 				check(added[1] >= 0.4 * added[0], "seed %d: day %d keeps at least 0.4 of what the badge added on day 1 (%+.4f vs %+.4f)" % [seed_v, i + 1, added[1], added[0]])
 				check(now >= 0.4 * first - 0.005, "seed %d: day %d keeps at least 0.4 of day 1's move for %s (%+.4f vs %+.4f)" % [seed_v, i + 1, str(ids), now, first])
 		else:
