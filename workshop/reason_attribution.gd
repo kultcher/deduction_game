@@ -366,7 +366,7 @@ static func _within(ranked: Array, limit: int, cards: Array, self_id: String, ow
 
 ## The reasons that moved them against `pid`, each worth what it did, as a trace is: how much less they'd suspect `pid` without the clue it rests on
 ## most. One worth less than the least a reason may be (REASON_MIN_ITEM_CONTRIB, about five points of suspicion) isn't given, however well it reads, so
-## nobody gives a reason that didn't move them (Michael, Dec 29). With none left they say it's everything taken together (append_elimination_fallbacks).
+## nobody gives a reason that didn't move them (Michael, Dec 29), unless it did most of what little there is (_did_most). With none left they say it's everything taken together (append_elimination_fallbacks).
 static func _that_moved_them(reasons: Array, ctx: Dictionary, pid: String, pr0: Dictionary, self_id: String, own_role: String, belief_scale: float) -> Array:
 	var out: Array = []
 	for r in reasons:
@@ -378,7 +378,7 @@ static func _that_moved_them(reasons: Array, ctx: Dictionary, pid: String, pr0: 
 		# No belief to ask (a Test juror, tools): as it was scored.
 		if did != null:
 			r["contrib"] = 0.45 * float(did) * belief_scale
-			if r.contrib < MIN_ITEM_CONTRIB:
+			if r.contrib < MIN_ITEM_CONTRIB and not _did_most(ctx, pid, pr0, float(did)):
 				continue
 		out.append(r)
 	# Their report not fitting what the listener knows, and the listener's own reading it doesn't fit, are one contradiction, and the reading is the
@@ -388,6 +388,14 @@ static func _that_moved_them(reasons: Array, ctx: Dictionary, pid: String, pr0: 
 			if str(r.channel) == "role_clash" and str(r.card_id) in own.root_ids:
 				r["contrib"] = minf(r.contrib, own.contrib * 0.99)
 	return out
+
+
+## Whether a clue did most of what there is to a faint suspicion: then it's the reason, however little that is (test_defence_repeats: a Seer's own reading,
+## the only thing against someone, has to be said or they can't answer it). The share is the one a reply names its cause by (Michael, Dec 23).
+static func _did_most(ctx: Dictionary, pid: String, pr0: Dictionary, did: float) -> bool:
+	var res: Dictionary = ctx.get("cx", {}).get("result", {})
+	var rise: float = CaseEval.shift(pr0.evil, float(res.get("judge_posterior", res.get("posterior", {})).get(pid, 0.0)))
+	return did > 0.0 and rise > 0.0 and did >= Tuning.Workshop.REPLY_MAIN_CAUSE * rise
 
 
 static func _heaviest_drop(reason: Dictionary, ctx: Dictionary, pid: String, pr0: Dictionary) -> Variant:

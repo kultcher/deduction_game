@@ -12,6 +12,7 @@ extends SceneTree
 
 const Seeds = preload("res://tools/fixture_seeds.gd")
 const RA = preload("res://workshop/reason_attribution.gd")
+const Tuning = preload("res://sim/tuning.gd")
 const Reasoner = preload("res://workshop/reasoner.gd")
 const TOWNS = 8
 ## Clearly less than the least a reason may be: 0.03 on the reasons' own scale is about 0.05 of suspicion.
@@ -73,7 +74,9 @@ func _init() -> void:
 			for on in [false, true]:
 				for t in said[on]:
 					for r in said[on][t]:
-						if worth.call(r, t) < IDLE:
+						# Unless it did most of what there is to a faint suspicion.
+						var rise: float = RA.CaseEval.shift(float(ins[9].result.prior[t]), float(ins[9].result.get("judge_posterior", ins[9].result.posterior)[t]))
+						if worth.call(r, t) < IDLE and (worth.call(r, t) <= 0.0 or worth.call(r, t) < Tuning.Workshop.REPLY_MAIN_CAUSE * rise):
 							idle[on].append("%d %s on %s: %s" % [s, n.id, t, r.why_public])
 			for t in said[true]:
 				for i in range(1, said[true][t].size()):
