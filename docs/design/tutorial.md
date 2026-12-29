@@ -70,7 +70,7 @@ play and the two that evil bluffs.
 - **Hollis (Poisoner)** poisons Constance. As Clerk he makes up a reading: Dorian or Greta is
   the Magistrate. It covers his teammate.
 - **Constance (Seer), poisoned,** checks Dorian and Agnes, and gets a false **No**.
-- **Nisha (Night Watch)** watches a block where nobody stirs.
+- **Nisha (Night Watch)** watches the Docks, where nobody is out, and doesn't see Bartholomew.
 
 ### Day 1
 - Hollis (as Clerk) and Agnes claim, and share what they learnt.

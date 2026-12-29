@@ -303,8 +303,7 @@ func refusal_privacy():
 	n.claimed_role = "nightwatch"
 	n.max_tier = 3
 	n.beliefs = []
-	n.info_log = [{"role": "nightwatch", "day": 1, "shared": true, "fake": true, "data": {"block": "market", "seen": [target.id]}, "text": "A cached watch"}]
-	w.evil_plan.fake_watch["1"] = "market"
+	n.info_log = [{"role": "nightwatch", "day": 1, "shared": true, "fake": true, "data": {"block": "market", "who": target.id, "out": true}, "text": "A cached watch"}]
 	n.pressed_today = 0
 	w.rng.state = willing_state()
 	var watch_probe = RandomNumberGenerator.new()
@@ -314,19 +313,14 @@ func refusal_privacy():
 	var watch = Mind.answer_night(w, n, 1)
 	check(watch.facts.any(func(f): return f.kind == "sighting" and target.id in f.subject and f.block == "market") and w.rng.state == state, "claimed Night Watch cover remains intact with only its approved willingness roll")
 
-	# Even an existing fake watch payload is filtered if THIS answer stonewalls.
-	w.evil_plan.fake_watch.erase("1")
-	var filtered_watch = false
+	# With a report for that night it says it was out on its watch, as a real one does (Michael, Dec 28): it never refuses to say where it was.
+	var refused = 0
 	for seed_value in range(1, 60):
 		n.pressed_today = 0
 		n.pressure = 0.0
 		w.rng.seed = seed_value
-		var reply = Mind.answer_night(w, n, 1)
-		if reply.facts.any(func(f): return f.kind == "refusal"):
-			filtered_watch = true
-			check(not reply.facts.any(func(f): return f.kind == "sighting") or reply.lines.any(func(line): return line is Dictionary and "not that I was there" in line.text), "a refusal cannot bypass privacy through the fake-watch report path")
-			break
-	check(filtered_watch, "fixture exercises a refusing fake-watch path")
+		refused += int(Mind.answer_night(w, n, 1).facts.any(func(f): return f.kind == "refusal"))
+	check(refused == 0, "with a watch to tell of, it never refuses to say where it was (%d)" % refused)
 	n.claimed_role = ""
 	n.info_log = []
 	n.traits.discretion = 1.0

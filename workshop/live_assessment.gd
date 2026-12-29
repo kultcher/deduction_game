@@ -98,6 +98,8 @@ static func prepare(snapshot: Dictionary) -> Dictionary:
 			"observed_at": e.observed_at, "reported_at": e.reported_at, "learned_at": e.learned_at,
 			"acquired_day": e.learned_at.day if e.learned_at != null else e.observed_at.day,
 			"provenance": e.provenance, "text": e.text})
+		if WatchReports.own_face(role, data):
+			cards[-1]["duty_only"] = true  # it says only that its watcher was there; the "own_face" card beside it says the rest
 	# A direct copy and a Medium relay share original health but have separate
 	# hearing routes. Keep health keys apart from receipt ids before route weighting.
 	var relayed_origins: Array = cards.filter(func(c): return c.has("relay_source")).map(func(c): return c.logical_origin)
@@ -184,12 +186,12 @@ static func prepare(snapshot: Dictionary) -> Dictionary:
 	if bool(snapshot.get("presented", false)) and not view.public_claim_events.is_empty():
 		view.timeline.events.append_array(view.public_claim_events)
 		view.world_options["roles"] = true  # the claims are role evidence, cited or not (Codex on #814)
-	if cards.any(func(c): return c.has("relay_source") or c.kind in ["sighting", "alibi", "own_face", "coverage", "evening", "trace", "quiet", "event", "secret_claim", "attack"] or c.get("role") in ["nightwatch", "wakeman", "warden", "veteran", "lamplighter", "medium", "sexton", "martyr"]) \
+	if cards.any(func(c): return c.has("relay_source") or c.kind in ["sighting", "alibi", "own_face", "coverage", "evening", "trace", "quiet", "event", "secret_claim", "attack"] or c.get("role") in ["nightwatch", "warden", "veteran", "lamplighter", "medium", "sexton", "martyr"]) \
 			or (LiveActivity.day_demon_share(view) > 0.0 and LiveActivity.has_day_evidence(cards)):
 		view["live_activity"] = true
 		view.world_options["roles"] = true
 		view.world_options["identities"] = true
-	if cards.any(func(c): return c.has("relay_source") or c.kind in ["claim", "totem", "town_hall"] or c.get("role", "") in ["gainsayer", "clerk", "archivist", "seer", "gravedigger", "nightwatch", "wakeman", "chronicler", "augur", "magistrate", "surveyor", "coroner", "registrar", "psychologist"]):
+	if cards.any(func(c): return c.has("relay_source") or c.kind in ["claim", "totem", "town_hall"] or c.get("role", "") in ["gainsayer", "clerk", "archivist", "seer", "gravedigger", "nightwatch", "chronicler", "augur", "magistrate", "surveyor", "coroner", "registrar", "psychologist"]):
 		view.world_options["roles"] = true
 	if snapshot.arguments.any(func(a): return a.conclusion.get("type") in ["notrole", "misled", "unreliable"]):
 		view.world_options["roles"] = true

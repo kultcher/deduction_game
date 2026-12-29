@@ -29,7 +29,7 @@ func _run() -> void:
 	var view: Dictionary = Live.view(g)
 	var first: Dictionary = _count(view, 1)
 	var keys := func(v: Dictionary, card: Dictionary) -> Array: return LampAnswer.choices(v, card).map(func(c): return c.key)
-	check(keys.call(view, first) == ["demon", "changeling", "poisoner", "maniac", "warden:bart", "wakeman", "unrequited"],
+	check(keys.call(view, first) == ["demon", "changeling", "poisoner", "maniac", "warden:bart", "nightwatch", "unrequited"],
 		"the Demon, the Minions and gifts on the script that walk, and an Unrequited, each with whoever has claimed it (%s)" % str(keys.call(view, first)))
 	check("warden:bart" not in keys.call(view, _count(view, 0)) and "warden" not in keys.call(view, _count(view, 0)), "not a gift with no work that night: a Warden has none on the first")
 	check(["demon", "maniac"].all(func(k): return k not in keys.call(view, _count(view, 0))) and "poisoner" in keys.call(view, _count(view, 0)), "nobody hunts on the first night, though a Poisoner is out")

@@ -8,7 +8,6 @@
 extends "res://sim/mind_meeting_base.gd"
 
 const TakeBack = preload("res://sim/take_back.gd")
-const LampBluff = preload("res://sim/lamp_bluff.gd")
 const CaughtOut = preload("res://sim/caught_out.gd")
 const PlayerWords = preload("res://sim/player_words.gd")
 const ValueTally = preload("res://sim/value_tally.gd")  # the sweep's source tracker (log-only)
@@ -198,8 +197,6 @@ static func _queue_reactions(w, st: Dictionary, s, facts: Array) -> void:
 	for l in w.living():
 		if l == s or l.silenced:
 			continue
-		if l.is_evil():
-			LampBluff.drop(w, l)  # it may have just heard that a Night Watch is in play (Michael, Dec 22)
 		var my_role: String = str(w.evil_plan.get("bluffs", {}).get(l.id, "")) if l.is_evil() else str(l.role)
 		if load("res://sim/safety_lie.gd").standing(l) in claimed:
 			my_role = str(l.claimed_role)  # its false gift's real holder may have spoken: it answers at the same meeting (good_lies.md, section 3)
@@ -263,7 +260,7 @@ static func _queue_rebuttals(w, st: Dictionary, s, facts: Array) -> void:
 	for f in facts:
 		if str(f.get("source", "")) != s.id:
 			continue
-		# [victim id, night, block, claim]: a sighting of one person, or each person a Night
+		# [victim id, night, block, claim]: a sighting of one person, or the person a Night
 		# Watch's report names (a reading, told as `info`; Codex on #763). The claim is weighed as
 		# what it was (LieGuilt.guilt: a report's poison and Delusion are honest mistakes too).
 		var named: Array = []
@@ -271,9 +268,8 @@ static func _queue_rebuttals(w, st: Dictionary, s, facts: Array) -> void:
 		if str(f.get("kind", "")) == "sighting" and int(f.get("phase", -1)) == C.NIGHT and f.get("subject", []).size() == 1:
 			named.append([str(f.subject[0]), nd0, str(f.get("block", "")), {"kind": "sighting", "night": nd0, "block": str(f.get("block", ""))}])
 		elif str(f.get("kind", "")) == "info" and not f.has("phase") and f.get("data") is Dictionary and not Gifts.seen_out(f).is_empty():
-			var seen: Array = Gifts.seen_out(f)
-			for x in seen:
-				named.append([str(x), nd0, str(f.data.get("block", "")), {"kind": "nightwatch", "role": str(f.role), "night": nd0, "block": str(f.data.get("block", "")), "seen": seen.duplicate()}])
+			for x in Gifts.seen_out(f):
+				named.append([str(x), nd0, str(f.data.get("block", "")), {"kind": "nightwatch", "night": nd0, "block": str(f.data.get("block", ""))}])
 		# Anyone who saw the one named somewhere else that night (Michael, Dec 12): caught lying
 		# about someone else, it answers on the spot too. Evil, as its good self would: never about a
 		# teammate (its cover never saw them), never against one.
@@ -424,9 +420,8 @@ static func _queue_pair_rebuttals(w, st: Dictionary) -> void:
 			continue
 		var ident = pe.get("data", {}).get("reading", null)
 		# Only a reading that points toward evil at both of the pair ("one of them reads as the
-		# Demon"): not a "no", and not a Night Watch's list of who passed by, which names people
-		# without calling them evil (Codex on #986).
-		if not (ident is Dictionary) or not C.has_role_def(str(ident.get("role", ""))) or C.role_def(str(ident.get("role", ""))).shape == "NIGHT_ROUTE":
+		# Demon"): not a "no".
+		if not (ident is Dictionary) or not C.has_role_def(str(ident.get("role", ""))):
 			continue
 		var against: Array = ident.get("against", [])
 		if not pe.subjects.all(func(x): return x in against):
@@ -936,7 +931,6 @@ static func choose_double_claim(w, l, rival, role: String) -> bool:
 static func _public_claim_decision(w, n, bump: float = 0.0) -> String:
 	if n.is_evil():
 		switch_taken_bluff(w, n)
-		LampBluff.drop(w, n)
 	var role: String = w.evil_plan["bluffs"][n.id] if n.is_evil() else n.role
 	# A scripted case (the tutorial) says who claims when.
 	var sc_claim = load("res://sim/scripted_case.gd").claims_today(w, n)
@@ -1024,7 +1018,7 @@ static func relay_body(body: String, reading_day: int, today: int) -> String:
 
 ## Construct the exact public-facing report before a presentation layer touches it.
 static func _info_intent(w, n, e: Dictionary, audience: String = "player") -> Dictionary:
-	if str(e.get("role", "")) in ["gainsayer", "coroner"]:
+	if str(e.get("role", "")) in ["gainsayer", "coroner", "nightwatch"]:
 		# Each voice says it its own way, whole (Michael, Dec 24 and 25; docs/design/gainsayer_lines.md and coroner_lines.md). The card keeps the plain text.
 		var own: String = C.role_def(str(e.role)).voiced_reading(w, n, e, audience)
 		if own != "":
@@ -1363,7 +1357,7 @@ static func _go_public(w, n, lines: Array, facts: Array, share_readings: bool = 
 				weights[x] = ReasonAttribution.score_reading_entry_in_world(w, n.id, e, x)["strength"]
 			w.public_event("reading", implicated(e), n.id, {"weights": weights, "reading": Gifts.identity(n.id, e)})
 			w.public_event("clear", Gifts.clears(e), n.id, {Gifts.clears_only(e) + "_only": true} if Gifts.clears_only(e) != "" else {})
-			if str(e.get("role", n.claimed_role)) in ["nightwatch", "wakeman"]:
+			if str(e.get("role", n.claimed_role)) == "nightwatch":
 				var nw_day: int = int(e.get("day", -1))
 				var nw_blk: String = str(e.get("data", {}).get("block", ""))
 				for seen_id in Gifts.seen_out(e):

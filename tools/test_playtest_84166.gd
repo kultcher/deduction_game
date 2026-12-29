@@ -7,6 +7,10 @@
 ## IF THIS FAILS, FLAG IT TO MICHAEL. Don't loosen a bar to get it green: a failure means the town no longer
 ## sees what it saw in this game, which is the thing he asked to be told about. He may decide that's fine.
 ##
+## ONE REPORT IS SET BY HAND (Michael, Dec 28; FrozenTown.JORY_84166_BY_HAND says what, and what the game would really give). What cornered the Demon
+## here was the old Night Watch's lists, and since Dec 28 it names one person a night. So this shows that the town reasons well when it has the
+## evidence. IT DOES NOT SHOW THAT A REAL GAME WOULD STILL CORNER EVIL HERE: without the hand-set report, Day 3's vote fails. The suite prints that too.
+##
 ## Good won on Day 4, hanging all three evil souls and nobody good (docs/playtests/84166.md). The town is
 ## frozen just before each of those votes (tools/fixtures/frozen_town.gd): what the board held and what every
 ## mind knew, with nothing worked out from it. Today's code reads it, judges it and dry-runs the votes.
@@ -46,16 +50,31 @@ func check(ok: bool, label: String) -> void:
 func _init() -> void:
 	_run.call_deferred()
 
+const NOTE: String = "NOTE: one report is SET BY HAND: Jory's Night Watch on the first night says \"I didn't see Dorian out\". Under the rules since Dec 28 it would name Nisha. This suite shows the town reasoning from that evidence, not that a real game would supply it (Michael, Dec 28)."
+
 func _run() -> void:
+	print(NOTE)
 	for v in VOTES:
 		_vote(v)
+	_as_the_game_gives_it()
+	print(NOTE)
 	if fails > 0:
 		print("The town no longer sees evil cornered in 84166. FLAG THIS TO MICHAEL; don't loosen the test (see the header).")
 	print("Playtest 84166: %d checks, %d failures" % [checks, fails])
 	quit(1 if fails else 0)
 
+## Day 3 with the report the game would really give. For information only: nothing here can fail.
+func _as_the_game_gives_it() -> void:
+	var v: Dictionary = VOTES[1]
+	var g = Frozen.thaw(Frozen.load_file("res://tests/fixtures/playtest_84166_day%d.town" % v.day)).g
+	var good: Array = g.w.living_good()
+	for n in good:
+		Mind.refresh_beliefs(g.w, n, " (thawed)")
+	var yes: int = good.filter(func(n): return MindVote.dry_vote(g.w, n, v.nominee, v.by).get("yes", false)).size()
+	print("INFO: WITHOUT the hand-set report, as the game would give it: on Day %d, %d of the %d good would vote to hang %s (%d needed; 1 on Dec 28, 2026)." % [v.day, yes, good.size(), g.w.by_id[v.nominee].name, v.need])
+
 func _vote(v: Dictionary) -> void:
-	var data: Dictionary = Frozen.load_file("res://tests/fixtures/playtest_84166_day%d.town" % v.day)
+	var data: Dictionary = Frozen.load_file("res://tests/fixtures/playtest_84166_day%d.town" % v.day, Frozen.JORY_84166_BY_HAND)
 	check(not data.is_empty(), "Day %d: the frozen town loads" % v.day)
 	if data.is_empty():
 		return
@@ -89,8 +108,8 @@ func _vote(v: Dictionary) -> void:
 				doubted.append("%s by %s (%d%%)" % [id, n.id, roundi(100.0 * float(chances.get(id, 1.0)))])
 		said.append("%s %.2f against %.2f, vote %+.2f" % [n.id, on_them, most, float(vote.get("margin", 0.0))])
 	print("Day %d, %s: %s" % [v.day, who, "; ".join(PackedStringArray(said))])
-	check(sees.size() >= v.sees, "Day %d: %d good listeners suspect %s clearly more than anyone good (at least %d)" % [v.day, sees.size(), who, v.sees])
-	check(yes.size() >= v.need, "Day %d: %d of the good would vote to hang %s, without the player's lead (%d needed)" % [v.day, yes.size(), who, v.need])
+	check(sees.size() >= v.sees, "With Jory's report set by hand, Day %d: %d good listeners suspect %s clearly more than anyone good (at least %d)" % [v.day, sees.size(), who, v.sees])
+	check(yes.size() >= v.need, "With Jory's report set by hand, Day %d: %d of the good would vote to hang %s, without the player's lead (%d needed)" % [v.day, yes.size(), who, v.need])
 	if v.cleared.is_empty():
 		return
-	check(doubted.is_empty(), "Day %d: the good people the evidence had cleared stay clear%s" % [v.day, "" if doubted.is_empty() else ": " + ", ".join(PackedStringArray(doubted))])
+	check(doubted.is_empty(), "With Jory's report set by hand, Day %d: the good people the evidence had cleared stay clear%s" % [v.day, "" if doubted.is_empty() else ": " + ", ".join(PackedStringArray(doubted))])

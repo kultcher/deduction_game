@@ -117,7 +117,7 @@ func _test_production_wiring_and_aliases() -> void:
 		"res://sim/social_approaches.gd": ["WRONG_ROLE_GUESS_STEP", "ROLE_WILLING_THRESHOLD"],
 		"res://sim/social_tavern.gd": ["TAVERN_TIER1_TARGET", "TAVERN_GOSSIP_MAX_ITEMS"],
 		"res://sim/evil.gd": ["KILL_VETERAN_UNPOISONED", "KILL_NOISE", "POISON_NOISE", "PLANTER_MINION_BONUS", "SCAPEGOAT_KEEP_BASE"],
-		"res://workshop/source_doubt.gd": ["DOUBT_CAUGHT_ALIBI_NIGHT", "DOUBT_FALSE_NW_GENERAL", "DOUBT_GD_EVIL_SCALE", "History.executed"],
+		"res://workshop/source_doubt.gd": ["DOUBT_CAUGHT_ALIBI_NIGHT", "DOUBT_GD_EVIL_SCALE", "History.executed"],
 	}
 	var all_wired: bool = true
 	for path in expected_refs:

@@ -1,6 +1,5 @@
 ## The Storyteller and evil's frames (two frames, item B; Michael, Dec 12): a broken Night Watch
-## away from the kill block never shows the Demon frame among its plausible picks (Q1), and with
-## no Minion frame to show keeps today's choice (Q2); a broken Dowser with the Demon frame in the
+## never clears the Demon frame, and leaning evil at a murder it shows them there or clears the Demon; a broken Dowser with the Demon frame in the
 ## group never reads 0, at any group size (A1), keeping its counts within the town's evil.
 ## Calls the hooks on a dealt 10-NPC case with the Storyteller's mode set by hand.
 extends SceneTree
@@ -9,7 +8,6 @@ const C = preload("res://sim/content.gd")
 const Tuning = preload("res://sim/tuning.gd")
 const FixtureSeeds = preload("res://tools/fixture_seeds.gd")
 const Storyteller = preload("res://sim/storyteller.gd")
-const NWDef = preload("res://sim/roles/nightwatch.gd")
 
 var checks: int = 0
 var fails: int = 0
@@ -66,48 +64,35 @@ func _init() -> void:
 	w.evil_plan["scapegoat"] = g2.id
 	_check(EvilFrames.frame(w, "demon") == g2.id, "the fixture's Demon frame is the scapegoat set by hand")
 
-	# ---- 1. Q1: the Demon didn't walk and the watch is away from any kill. The Demon frame stayed
-	# in, so it's among the souls who could be named, but never as a plausible (aimed) pick:
-	# leaning evil (always plausible here) it's never shown; otherwise only as an arbitrary
-	# mistake, about as often as any other arbitrary soul and less than those who stayed in.
-	w.night_walkers = [_walker(g1, other_b)]
-	var real: Array = [g1.id]
-	var stayed: Array = w.living_good().filter(func(m): return m != nw and m != g1 and m != g2).map(func(m): return m.id)
-	var arb_peers: Array = w.living().filter(func(m): return m != nw and m != g1 and m != g2 and not (m.id in stayed)).map(func(m): return m.id)
+	# ---- 1. A broken Night Watch never says it didn't see the Demon frame, which would clear them, on any block and in any lean (Michael,
+	# Dec 12; the gift tells of one person since Dec 28). Injected: this soul's gift, its poison, and who walked where.
+	nw.poisoned = true
+	_check(nw.gift_broken(), "the gift is broken")
 	for mode in ["neutral", "evil", "good"]:
-		_lean(w, mode)
-		var counts: Dictionary = {}
-		var bad: int = 0
-		for i in 1500:
-			var r: Array = NW._broken_seen(w, nw, other_b, real, st)
-			if NWDef._same_souls(r, real):
-				bad += 1
-			for id in r:
-				if id != g1.id:
-					counts[id] = int(counts.get(id, 0)) + 1
-		_check(bad == 0, "away from the kill, %s: never the truth (%d)" % [mode, bad])
-		var framed: int = int(counts.get(g2.id, 0))
-		if mode == "evil":
-			_check(framed == 0, "away from the kill, leaning evil: never the Demon frame (%d)" % framed)
-		else:
-			var peer_total: int = 0
-			for id in arb_peers:
-				peer_total += int(counts.get(id, 0))
-			var peer_mean: float = float(peer_total) / float(maxi(1, arb_peers.size()))
-			_check(float(framed) < peer_mean * 1.35 + 10.0, "away from the kill, %s: the Demon frame only as an arbitrary mistake (%d, arbitrary souls average %.0f)" % [mode, framed, peer_mean])
+		for at in [other_b, kill_b]:
+			w.night_walkers = [_walker(dm, kill_b), _walker(g1, other_b)]
+			_lean(w, mode)
+			var clears: int = 0
+			for i in 600:
+				var r: Dictionary = NW.generate_reading(w, nw, {"watch_block": at}, load("res://sim/mind.gd"))
+				if not r.data.out and r.data.who == g2.id:
+					clears += 1
+			_check(clears == 0, "%s, %s the kill: it never clears the Demon frame (%d)" % [mode, "at" if at == kill_b else "away from", clears])
 
-	# ---- 2. On the kill block the Demon frame is still shown (unchanged).
+	# ---- 2. Leaning evil at the kill, what it gets wrong shows the Demon frame there or clears the Demon.
 	w.night_walkers = [_walker(dm, kill_b), _walker(g1, kill_b)]
-	real = [dm.id, g1.id]
 	_lean(w, "evil")
-	var hits: int = 0
+	var told: Dictionary = {}
 	for i in 600:
-		if NW._broken_seen(w, nw, kill_b, real, st) == [g1.id, g2.id]:
-			hits += 1
-	_check(float(hits) / 600.0 > Tuning.Storyteller.LEAN_SHARE - 0.06, "on the kill block, leaning evil: the Demon frame at least the lean's share (%.3f)" % (float(hits) / 600.0))
+		var r: Dictionary = NW.generate_reading(w, nw, {"watch_block": kill_b}, load("res://sim/mind.gd"))
+		if not r["true"]:
+			var what: String = "%s %s" % [r.data.who, r.data.out]
+			told[what] = int(told.get(what, 0)) + 1
+	_check(told.size() == 2 and told.has("%s true" % g2.id) and told.has("%s false" % dm.id), "on the kill block, leaning evil: the Demon frame there, or the Demon not (%s)" % str(told))
+	nw.poisoned = false
 
 	# ---- 3. Q1: with no separate Minion frame (before two frames' step 1 both are the scapegoat),
-	# nobody is shown as the Minion frame away from the kill; the fallback is today's choice.
+	# nobody is shown as the Minion frame away from the kill.
 	_check(EvilFrames.frame(w, "minion") == EvilFrames.frame(w, "demon"),
 		"until step 1 the Minion frame is the Demon frame, so the Night Watch waits for it")
 

@@ -59,7 +59,7 @@ func _run() -> void:
 	var alibi: int = GameBoard.add_card(g, {"kind": "alibi", "subject": [seen.id], "home": true, "day": 1, "phase": C.NIGHT, "source": seen.id,
 		"block": seen.home_block, "text": "%s says they were home on night 1." % seen.name})
 	var watch: int = GameBoard.add_card(g, {"kind": "info", "source": watcher.id, "role": "nightwatch", "day": 1, "phase": C.NIGHT,
-		"data": {"block": seen.home_block, "seen": [seen.id]}, "text": "%s's watch on night 1 saw %s" % [watcher.name, seen.name]})
+		"data": {"block": seen.home_block, "who": seen.id, "out": true}, "text": "%s's watch on night 1 saw %s" % [watcher.name, seen.name]})
 	_contradiction(ed, alibi, watch)
 	_greyed(ed)
 	_gift_notes()

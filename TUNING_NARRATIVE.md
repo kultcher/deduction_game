@@ -192,8 +192,8 @@ chances in pieces (`workshop/connections.gd`; the full design is `docs/belief_mo
   night's sightings, alibis, Night Watch reports, Lamplighter counts and Confessor readings together; an Augur
   reading with that day's sightings; a Psychologist reading with its two statements; a
   trace with the profile cards. A Diviner is weighed against its crowd's Minion status at
-  the time it read, rather than the total evil count; a Wakeman joins its night's movement
-  evidence as a watch naming just one person. The experimental Gainsayer's first-night
+  the time it read, rather than the total evil count; a Night Watch joins its night's movement
+  evidence, speaking of just one person. The experimental Gainsayer's first-night
   exclusion of a Minion and a Burden constrains possible deals, and its person fact speaks
   only against being the starting Demon, not against being a Minion. A withheld Burden fact
   adds no constraint to other listeners until told; a later public call-out of its competing
@@ -850,7 +850,7 @@ watch, a quiet night, scripted cases, cleared frames and the denial cooldown (#1
 
 ### Bluffs
 
-The Storyteller's initial bluff list normally includes separate walking and ongoing-information gifts, leaning toward a first-night gift as well. If the pool cannot cover both, it deals the nearest set; a real Night Watch makes a Lamplighter bluff less attractive (#1486). For a true Rumormonger reading, the Storyteller chooses the second person after the ordinary random draw of their side. Leaning evil, it favours an evil that could exploit the named Burden or a good person it isn't framing; the opposite when leaning good. The chance that the second person is evil is unchanged. Being publicly named in a rumour of that Burden removes the normal deterrent to bluffing it (#1570).
+The Storyteller's initial bluff list normally includes separate walking and ongoing-information gifts, leaning toward a first-night gift as well. If the pool cannot cover both, it deals the nearest set (#1486). A real Night Watch no longer puts evil off the Lamplighter, since it names one person and can't show the count wrong (Michael, Dec 28). For a true Rumormonger reading, the Storyteller chooses the second person after the ordinary random draw of their side. Leaning evil, it favours an evil that could exploit the named Burden or a good person it isn't framing; the opposite when leaning good. The chance that the second person is evil is unchanged. Being publicly named in a rumour of that Burden removes the normal deterrent to bluffing it (#1570).
 
 Every information gift has its own bluff rule built around the scapegoat and the team. A
 fake Seer never clears the scapegoat and frames every night once five or fewer remain; a
@@ -887,11 +887,6 @@ among living good villagers, teammates' walking bluffs, and the Demon when it
 walks or has a walking bluff. It leaves its supposed Lamplighter self out, but a Demon bluffer counts the killer it would have met on that night, so it doesn't give away an empty street (#1561). Teammates secretly walking are already absent from the public-claim baseline and are not subtracted again (#1608). It keeps the same small offset
 while the reason for it holds. Without an evil count to borrow, the Storyteller also
 uses that baseline to pick a plausible wrong count for a broken Lamplighter (#1198).
-Before committing to the bluff, evil drops a planned Lamplighter if it learns that a
-real Night Watch is in play, preferring a spare stay-at-home gift. It won't abandon a
-claim already told to someone or a deliberate double claim (#1308). Untold readings from
-a dropped bluff leave the reveal's lie list but remain separately logged; readings someone
-could have heard stay on the list (#1326).
 
 Evil can relay an invented reading from an unclaimed dead good soul it really spoke
 with. If it knew their private gift claim, it can invent a reading in that same gift for
@@ -1047,7 +1042,7 @@ still drawn from its hexed place, so it does not use the coordinated target plan
 
 **Experimental Vindictus** kills like the ordinary Demon but hides sightings after a
 Minion hangs (a Marked hanging can also trigger it). Nothing announces a dark night;
-Lookout, street/window glimpses and Night Watch are empty, a Wakeman sees nobody, but
+Lookout and street/window glimpses are empty, a Night Watch only ever tells of someone it didn't see, but
 actual movement, traces, guards, Lamplighter counts, Confessor and Monitor readings
 still occur. The judge weighs normal versus dark nights by the hanging's possible
 role and applicable Marked registration. Empty observations on a dark night are not
@@ -1135,10 +1130,10 @@ workplace or a haunt, if that night's living villagers still leave a Confessor p
 A false home alibi is especially unlikely from a good claimant of a stay-at-home gift
 compared with a claimed walker or an unclaimed villager (#1238).
 
-**Stolen faces.** A villager who genuinely sees their own face on the street, from home,
-or in a working Night Watch knows they saw the Changeling, not themselves. They can tell
-once doing so is consistent with their night account or shared watch; the watch excludes
-the stolen self from its list. Evil can fabricate the same claim on an unexplained walk,
+**Stolen faces.** A villager who genuinely sees their own face on the street or from home
+knows they saw the Changeling, not themselves. They can tell
+once doing so is consistent with their night account. A working Night Watch
+who meets it on the block it watches can have that as the night's one report, told with its gift. Evil can fabricate the same claim on an unexplained walk,
 once per team per case, but not with its Changeling alive or on a night it was alive, or
 when they know it was hanged. The judge weights the report by trust; it can only increase
 the chance of the speaker's face being worn by a bounded amount on that night, without
@@ -1163,7 +1158,7 @@ player sighting cannot count for more. This strengthens positive sightings while
 empty watch at ordinary credibility can still leave some doubt that a walker was
 missed. The underlying miss allowance, chance a claimed walker stayed home, and
 unexplained walk chance are each about 1% (#1249). On a Vindictus script the judge also
-allows a hidden night following a hanging, as above. A Wakeman's single negative does
+allows a hidden night following a hanging, as above. A Night Watch's "didn't see" does
 not establish the person stayed home or clear everyone else. Its broken reading is
 usually wrong but can give an ordinary true answer, so inverting it is unsafe (#1421).
 

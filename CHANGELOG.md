@@ -8,6 +8,13 @@ decisions that haven't reached main.
 Dates are Michael's (US Eastern). The log starts on Dec 6, 2026. For earlier work, see
 `BACKLOG_COMPLETED.md` and `docs/handoff/`.
 
+## Dec 29, 2026
+
+### Decided, not yet built
+- **The Vindictus (experimental) hides only itself** on the night after a Minion's hanging, not the whole town (Michael). The old rule was too easy to confirm, which proved the hanged person was a Minion. Hiding all of evil was
+  dropped, since anyone seen out would have been proved good. Beadle and Lantern, after the Night Watch switch. #1651
+- **When a case moves someone more on another person than on the accused, they say so** (Michael). In playtest 90566, a case against Jory turned everyone on Desmond, and nobody mentioned it. The lines wait for Michael. Beadle and Herald.
+
 ## Dec 28, 2026
 
 ### What people say (Quill, Beadle, Lantern)

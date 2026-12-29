@@ -128,8 +128,6 @@ class Storyteller:
 	const BLUFF_BRICKED_EXCESS = -2.5
 	## A set with a first-night role beside its walking and ongoing-info ones (Michael, Dec 24): liked about as much as walker cover.
 	const BLUFF_FIRST_NIGHT = 2.5
-	## The Lamplighter in a set when a good Night Watch was dealt, who'd contradict its counts (Michael, Dec 24): about 7 times less likely.
-	const BLUFF_LAMP_WATCHED = -5.0
 
 	# Stage 4: Map Seating & Unrequited Beloved
 	const EVIL_CLUSTER_10 = -4.0
@@ -165,11 +163,11 @@ class Storyteller:
 	## A broken Seer's yes-or-no comes out wrong this often under a neutral lean, so poison
 	## usually does something without making the answer simply invertible (Michael, Dec 6).
 	## Also every other broken yes-or-no gift: the Surveyor, Magistrate and Registrar (Michael, Dec 7).
-	## And the Wakeman (Michael, Dec 24).
+	## And the Night Watch (Michael, Dec 24).
 	## Leaning evil, a gift with an answer of its own gives that instead (the Surveyor's only for an
 	## all-good block; Michael, Dec 22).
 	const SEER_BROKEN_WRONG = 0.75
-	## A sound Wakeman speaks for someone evil is framing only once the frame works: the living good suspect them, on average, at
+	## A sound Night Watch speaks for someone evil is framing only once the frame works: the living good suspect them, on average, at
 	## least this many times as much as they do the living in general (Michael, Dec 26). Suspicion isn't a chance of being evil, so a
 	## fixed floor says little: everyone starts at 0.10, and even evil people average 0.13 when nobody plays.
 	const FRAME_WORKS_RATIO = 2.0
@@ -188,13 +186,7 @@ class Storyteller:
 	## - martyr; middle: everyone else;
 	## - strong: worth an identifier's claim or more (Night Watch, Dowser, Confessor).
 	const RED_HERRING_GOOD_WEIGHTS = {"soft": 1.0, "martyr": 0.5, "middle": 0.5, "strong": 0.15}
-	## A phantom Changeling (C16; Michael, Dec 12): a broken Night Watch away from the kill block
-	## names one face twice, as if a Changeling wore it, when the script has a Changeling and none
-	## is alive. This often under an evil lean ("rare enough as it is"); never leaning good.
-	const PHANTOM_CHANGELING_SHARE = 0.35
-	## The same under a neutral lean (Michael, Dec 12: "a small chance").
-	const PHANTOM_CHANGELING_NEUTRAL_SHARE = 0.1
-	## The same for a broken Augur's level (Michael, Dec 6: it mirrors the Seer).
+	## A broken Augur's level is wrong this often (Michael, Dec 6: it mirrors the Seer).
 	const AUGUR_BROKEN_WRONG = 0.75
 	## A broken Coroner's reading (Michael, Dec 26): how often its list is wrong, and how often a wrong list has their side wrong as well ("about
 	## half"). One roll for both, so one time in four it's all true.
@@ -1455,13 +1447,14 @@ class Evil:
 	## that isn't info scores only if listed. The Sexton's counts while its bell is unrung
 	## (it can stop a Scion rising). The Monitor and the Magistrate came down from 3.0 (Michael, Dec 26: the Monitor
 	## "doesn't name people", so "it's not quite as dangerous to evil", and the Magistrate to "a similar priority level").
-	const KILL_CLAIM_BY_ROLE = {"lamplighter": 2.0, "psychologist": 2.0, "monitor": 2.0, "magistrate": 2.0, "warden": 3.0, "sexton": 2.0, "nightwatch": 3.5}
+	const KILL_CLAIM_BY_ROLE = {"lamplighter": 2.0, "psychologist": 2.0, "monitor": 2.0, "magistrate": 2.0, "warden": 3.0, "sexton": 2.0}
 	## What someone a Clerk's pair names is worth to the Demon, as a share of claiming the named gift themselves: "a bit more" (Michael, Dec 26).
 	## Half of it while either of the two could be the one. Proposed value.
 	const KILL_CLERK_PAIR_SHARE = 0.5
 	## Gifts that can point at the Demon or clear people get one shared bonus on top
-	## (Michael, Nov 20; Night Watch added Nov 29 at 3.5 + 1.0 = 4.5).
-	const KILL_IDENTIFIER_ROLES = ["seer", "augur", "dowser", "diviner", "confessor", "nightwatch", "wakeman"]
+	## (Michael, Nov 20). The Night Watch is wanted as much as a Seer: "Match the Seer" (Michael, Dec 28, in place of Nov 29's 3.5, when it
+	## learned of everyone who passed).
+	const KILL_IDENTIFIER_ROLES = ["seer", "augur", "dowser", "diviner", "confessor", "nightwatch"]
 	const KILL_IDENTIFIER_BONUS = 1.0
 	# A first-night gift already public, its knowledge already out: no more worth killing than
 	# anyone else (triage 3.4, Michael: prefer a random target). Was 1.0 (and its shared
@@ -2012,7 +2005,6 @@ class Workshop:
 	const SPOKEN_TEST_MAX_CARDS = 12
 
 	## Shared-model source and interval doubt (`workshop/source_doubt.gd`)
-	const DOUBT_FALSE_NW_GENERAL = 0.5
 	const DOUBT_CAUGHT_ALIBI_NIGHT = 0.75
 	const DOUBT_CAUGHT_ALIBI_GENERAL = 0.55
 	const DOUBT_GD_MAX_SOURCE_DOUBT = 0.5

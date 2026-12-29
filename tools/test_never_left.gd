@@ -80,7 +80,7 @@ func _town(f: Dictionary, detail: bool) -> Array:
 		var c: Dictionary = {"id": id, "fact_id": id, "night": 1, "observed_at": {"day": 1, "phase": "night"}, "reported_at": {"day": 2, "phase": told}, "text": id, "data": {}}
 		c.merge(d, true)
 		return c
-	var list := func(told: String) -> Dictionary: return card.call("list", told, {"kind": "report", "source": f.nw, "role": "nightwatch", "data": {"block": away, "seen": []}})
+	var list := func(told: String) -> Dictionary: return card.call("list", told, {"kind": "report", "source": f.nw, "role": "nightwatch", "data": {"block": away, "who": f.wit, "out": false}})
 	var stay: Dictionary = card.call("stay", "afternoon", {"kind": "alibi", "source": f.wit, "subject": f.nw, "subjects": [f.nw], "block": home})
 	var chance := func(extra: Array, who: String, around: Array = base, keep: bool = false) -> float:
 		if not keep:

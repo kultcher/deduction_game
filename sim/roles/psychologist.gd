@@ -129,6 +129,12 @@ static func record_heard(w, listener, speaker_id: String, raw_fact: Dictionary, 
 
 static func companion_facts(w, psych_npc, entry: Dictionary, via_override: String = "") -> Array:
 	var out: Array = []
+	# A Night Watch's own face goes with the report that tells of it (Michael, Dec 28). Before the town, OwnFace.tell_now adds it.
+	var face: Dictionary = load("res://sim/own_face.gd").of_reading(w, psych_npc, entry) if not entry.get("shared", false) else {}
+	if not face.is_empty():
+		if via_override != "":
+			face["via"] = via_override
+		return [face]
 	if str(entry.get("role", "")) != "psychologist":
 		return out
 	var d: Dictionary = entry.get("data", {})

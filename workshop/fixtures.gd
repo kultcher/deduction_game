@@ -21,10 +21,8 @@ static func configure(base: Dictionary, kind: String, native) -> Dictionary:
 		var dowser = native.by_id[base.slots.dowser]
 		view["chronology"] = {"epochs": {view.alignment_epoch: 15}, "poison_windows": {"night1": {"subject": dowser.id, "from": 7, "until": 11}}, "reserved_events": ["scion_succession"]}
 		for card in view.cards:
-			if card.id == "watch1":
-				card.data.seen.append(poisoner.id)
-				card.text = Gifts.short_text(card.role, card.data, native.by_id[card.source].name, func(id): return native.by_id[id].name)
-			elif card.id == "lamp1":
+			# The watch on the Docks still tells of one person, so only the count changes.
+			if card.id == "lamp1":
 				card.data.count += 1
 				card.text = Gifts.short_text(card.role, card.data, native.by_id[card.source].name, func(id): return native.by_id[id].name)
 		base.timeline[0].walkers.append({"id": poisoner.id, "block": "docks", "path": C.route(poisoner.home_block, "docks"), "why": "poisoning"})

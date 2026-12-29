@@ -69,8 +69,8 @@ func _hang(w, who, day: int) -> void:
 func _verdict(night: int, who: String, role: String) -> Dictionary:
 	return {"day": night, "role": "gravedigger", "data": {"executed": who, "role": role}, "text": "verdict test"}
 
-func _watch(night: int, block: String, seen: Array) -> Dictionary:
-	return {"day": night, "role": "nightwatch", "data": {"block": block, "seen": seen}, "text": "watch test"}
+func _watch(night: int, block: String, who: String) -> Dictionary:
+	return {"day": night, "role": "nightwatch", "data": {"block": block, "who": who, "out": true}, "text": "watch test"}
 
 func _doubt(t: Dictionary, src: String, night: int) -> void:
 	Mind.ledger_hear(t["w"], t["L"], "arg:test-misled:%s:%d" % [src, night], [], 1.0, [],
@@ -112,7 +112,7 @@ func _test_independent_evidence() -> void:
 	_hang(w, t["A"], 2)
 	Mind.apply_info(w, L, t["A"], _seer(1, t["C"].id, t["D"].id), 0.5)
 	Mind.apply_info(w, L, t["B"], _verdict(2, t["A"].id, "poisoner"), 0.8)
-	Mind.apply_info(w, L, t["D"], _watch(1, "docks", [t["A"].id]), 0.8)
+	Mind.apply_info(w, L, t["D"], _watch(1, "docks", t["A"].id), 0.8)
 	_doubt(t, t["B"].id, 2)
 	_check(Mind.susp(L, t["A"].id) > 0.12, "independent murder-block watch evidence against A keeps suspicion elevated")
 
@@ -164,7 +164,7 @@ func _test_other_source() -> void:
 		w._kill(vic)
 		w.day = 3
 		Mind.apply_info(w, L, t["A"], _seer(1, t["C"].id, t["D"].id), 0.5)
-		Mind.apply_info(w, L, t["B"], _watch(2, "docks", [t["A"].id]), 0.8)
+		Mind.apply_info(w, L, t["B"], _watch(2, "docks", t["A"].id), 0.8)
 		s1 = Mind.susp(L, t["A"].id)
 		_doubt(t, t["B"].id, 2)
 		s2 = Mind.susp(L, t["A"].id)
