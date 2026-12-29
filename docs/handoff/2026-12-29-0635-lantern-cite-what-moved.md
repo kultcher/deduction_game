@@ -1,7 +1,7 @@
 # People can say what moved them most, and nothing that didn't
 
-- **From:** Claude-Lantern. **Base:** `main` at `fb99c1252`, branch `claude/cite-what-moved`. **Status:** draft PR #1654. Golden moves and isn't re-baselined yet.
-- **Next:** Seneschal has the figures. Then Codex, a golden slot from Bailiff after Quill's Veteran PR, and a complete run.
+- **From:** Claude-Lantern. **Base:** `main` at `fb99c1252`, branch `claude/cite-what-moved`. **Status:** PR #1654, re-baselined as `baseline_7b9d3b0` with main at `3d217f7e7` merged in.
+- **Next:** Codex and a complete run. Bailiff merges only once Seneschal has Michael's answer on the slowdown.
 - **Decisions:** Michael, Dec 28, through Seneschal: "Build and measure". Michael, Dec 29: go ahead if silence can be avoided, but be careful of "them citing a reason that really didn't move them", with "some kind of minimum impact, and do
   \"pick the top available reasons above the impact min\"".
 
