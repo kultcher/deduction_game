@@ -203,6 +203,11 @@ The [Augur rework](../archive/design/augur_rework.md) uses the Augur's first fre
 
 **Dec 10 (Michael):** the Martyr, and anyone already proven good, is rare in the trio (see the Archivist).
 
+**Dec 28 (Michael), a working reading is chosen too.** Built (Quill). It's one choice over the Minion and the ordinary person together; the Burden's holder has to be there anyway.
+- **Leaning evil:** a Minion who already claims a Burden, or failing that a living one who still could, beside the ordinary person the town suspects most.
+- **Leaning good:** the other way round *(small call, Quill, after the Rumormonger's)*: a Minion with no such claim to make, beside the ordinary person the town trusts most.
+- **Otherwise** anyone, evenly. How often it leans is the usual share.
+
 ## Clerk
 
 - **What does the Storyteller choose?** The two people named and the good role the Clerk hears. In a true reading, choosing the actual holder also determines the role.

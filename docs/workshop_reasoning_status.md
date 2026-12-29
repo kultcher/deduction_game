@@ -966,6 +966,10 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
   they read. An Archivist's reading passed on without its source is still read by today's Demon. `test_risen_scion`.
 - **2026-12-27 (a Registrar who checks a risen Scion; Michael, Dec 27; Codex on #1571):** A risen Scion is still the Scion on a Registrar's register, so asked about them after they
   rose, a sound Registrar hears "yes". The judge took that for false, as if the Demon could be on no register. → It's true, asked before the rise or after. `test_registrar_scion`.
+- **2026-12-28 (a Town Hall record in the player's case; Michael, Dec 28):** A listener read a record only beside claims of its own two gifts, so it said nothing of whoever was left once the other gifts were spoken for. →
+  Presented in the player's case, it's read beside every claim the listener holds. By themselves people still read one as before, and a nomination that cites one changes nothing. `Connections.records_presented`, `test_connections_pairings`.
+- **2026-12-28 (a love given up; Michael, Dec 28):** Someone who gave up an Unrequited love before the town, after a reading named them or they were seen out, was weighed as making a convenient excuse. Evil never
+  gives one up. → It always counts as unprompted, and so does an earlier telling of the same love. Other claims are weighed as before. `test_burden_unrequited_walk`.
 - **2026-12-28 (a Registrar's "no" and the Town Hall; Michael, Dec 27):** The Town Hall says the Martyr is in play, everyone but one soul has claimed another gift, and a Registrar
   was told that soul holds nothing on a register with the Martyr on it. The two were never weighed together. → A sound "no" keeps its subject from holding a gift the Town Hall
   has in play. A poisoned, Delusional or evil Registrar's "no" rules nothing out, as before. `test_registrar_scion`, `test_every_past`.

@@ -4,7 +4,7 @@
 ##     Demon once it walks to kill, teammates whose bluff walks; never the bluffer;
 ##   - a claimed walker's death lowers it;
 ##   - the offset's direction is chosen once and kept while its reason holds (-1 to frame a claimed
-##     walker), and the count is baseline plus offset;
+##     walker, only where they're evil's frame: Michael, Dec 28), and the count is baseline plus offset;
 ##   - a teammate who walks unclaimed is left out of the count once, not twice, so the Demon's walk is still in it;
 ##   - a planter whose own lamp count was none out plants no sighting of the scapegoat that night.
 ##   godot --headless --path . --script res://tools/test_lamplighter_bluff.gd
@@ -93,6 +93,16 @@ func _run() -> void:
 	check(lamp.claim_baseline(w, n, plan) == 1, "from the first kill night: the Demon walked")
 	FixtureSeeds.inject_claim(walker, str(walker.role))
 	check(lamp.claim_baseline(w, n, plan) == 2, "and a good soul's claimed walking gift (%s)" % walker.role)
+	# One low only frames somebody evil is framing (Michael, Dec 28): with its frames on others, the walker gives no reason for it.
+	var others: Array = w.living_good().filter(func(x): return x != walker)
+	plan["scapegoat"] = others[0].id
+	plan["demon_frame"] = others[1].id
+	check(not lamp._offset_reason_holds(w, n, plan, "frame") and int(lamp.bluff_offset(w, n, plan)["offset"]) >= 0, "a claimed walker evil isn't framing: never one low")
+	w.burden_claims["unrequited:public"] = [others[1].id]
+	check(lamp._offset_reason_holds(w, n, plan, "frame"), "its frame says they were out for love: that's a claim to walk too")
+	w.burden_claims.erase("unrequited:public")
+	plan["scapegoat"] = walker.id
+	plan["lamp_offset"] = {}
 	var off: Dictionary = lamp.bluff_offset(w, n, plan)
 	check(int(off["offset"]) == -1 and str(off["reason"]) == "frame", "the offset frames the claimed walker: %s" % str(off))
 	var e: Dictionary = lamp.generate_bluff_reading(w, n, plan, "", null, [])["entry"]

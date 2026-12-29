@@ -299,6 +299,8 @@ static func evil_burden_bluff(w, n, kind: String, why: String) -> bool:
 	if w.standing_claims().any(func(pc): return str(pc.get("role", "")) == "rumormonger") and not rumoured(w, n.id, kind):
 		p *= Tuning.Burden.BLUFF_RUMORMONGER_DAMP
 	p *= 1.0 - _evil().caution(w, n)
+	if rumoured(w, n.id, kind, true):
+		p = minf(1.0, p * Tuning.Burden.BLUFF_RUMOURED_BOOST)
 	var r := RandomNumberGenerator.new()
 	r.seed = hash([w.seed_value, w.day, n.id, "burden_bluff", why] if kind == "marked" else [w.seed_value, w.day, n.id, "burden_bluff", kind, why])
 	var draw: float = r.randf()
@@ -310,11 +312,30 @@ static func evil_burden_bluff(w, n, kind: String, why: String) -> bool:
 	w.evil_plan["burden_bluffs"][n.id] = kind
 	return true
 
+## Whether evil `n` could still claim `kind` and hope to be believed, by what's known tonight. It draws nothing and leaves no trace: whether it
+## will is evil_burden_bluff's. Nobody bluffs a Delusion.
+static func could_claim(w, n, kind: String) -> bool:
+	var bluff: String = str(w.evil_plan.get("bluffs", {}).get(n.id, ""))
+	if not n.is_evil() or not n.alive or not on_script(w, kind) or (bluff == "" and not n.turned) or not known_claimants(w, n, kind).is_empty() \
+			or load("res://sim/gainsayer_callout.gd").ruled_out_by_team(w, n, kind) or not load("res://sim/denied_excuse.gd").denials(w, n, kind).is_empty():
+		return false
+	match kind:
+		"marked":
+			return true
+		"unrequited":   # out at night, with no walking gift to say why
+			return load("res://sim/vigil_suspect.gd").walks(n) and not C.ROLES.get(bluff, {}).get("night_walk", false)
+		"ill_omened":   # only once the real one is dead, and never after a nomination passed without it
+			var holder = w.by_id.get(str(w.evil_plan.get("omen_holder", "")))
+			return (holder == null or not holder.alive) and not w.omen_unclaimed.has(n.id)
+	return false
+
+
 ## Whether a rumour told the town names `id` as one of two who may hold `kind`: a claim of it then has the rumour behind it, so there's no
 ## Rumormonger to fear (Michael, Dec 26: "If they do, the rumor backs their bluff", docs/design/storyteller.md).
-static func rumoured(w, id: String, kind: String) -> bool:
-	return w.npcs.any(func(m): return m.id != id and m.info_log.any(func(e): return str(e.get("role", "")) == "rumormonger" and e.get("shared", false) and not Gifts.withdrawn(e) \
-		and str(e.get("data", {}).get("secret", "")) == kind and id in e.get("data", {}).get("pair", [])))
+## `by_evil`: only a rumour a teammate made up, which was told to give them that burden.
+static func rumoured(w, id: String, kind: String, by_evil: bool = false) -> bool:
+	return w.npcs.any(func(m): return m.id != id and (m.is_evil() or not by_evil) and m.info_log.any(func(e): return str(e.get("role", "")) == "rumormonger" and e.get("shared", false) and not Gifts.withdrawn(e) \
+		and (e.get("fake", false) or not by_evil) and str(e.get("data", {}).get("secret", "")) == kind and id in e.get("data", {}).get("pair", [])))
 
 ## Proactive, at the meeting: evil claims Marked unprompted only after days of silence, at the
 ## same public tier a real holder would, damped by its caution ("bolder with silence follows
