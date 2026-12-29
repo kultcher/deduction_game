@@ -73,6 +73,16 @@ though that isn't measured.
 
 ## 3. Vindictus (a new Demon)
 
+**Changed (Michael, Dec 29): it hides only evil's movements that night, not everyone's.** Good people out walking can be seen as usual. **Decided, not yet built:** Beadle builds the game side and Lantern the judge's, after the Night Watch
+switch. The role's new text is a draft with Michael.
+- **Why:** the old rule was too easy to confirm, and confirming it proved that a Minion had been hanged.
+- **It replaces** "nobody can be seen out that night" below.
+- **Watching a good walker's house no longer confirms anything.** They're seen leaving as on any other night.
+- **For the build to settle again:** the rest of this section, and the evil behaviour in the checklist, were written for a night when nobody could be seen. That includes evil claiming no sighting of such a night, and people suspecting one because
+  a busy street looked empty.
+
+**The rest of this section is the rule as it was built on Dec 24.**
+
 **How it works (Michael, Dec 24).** If a Minion was hanged that day, **nobody can be seen out that night**.
 
 - **It's never announced.** Everyone simply saw nobody.
