@@ -69,9 +69,25 @@ func _find(role: String, by_demon: bool, keep: Callable = Callable(), script = n
 		return {"m": m.id}, 7, Seeds.SEEDS_FROM, 60, script)
 
 
+## A living good soul evil could take for the Augur, having no reason to rule them out (Evil.augur_target), or "".
+static func _maybe_augur(w) -> String:
+	var was = w.evil_plan.get("augur_target")
+	var out: String = ""
+	for x in w.living_good():
+		w.evil_plan["augur_target"] = x.id
+		if Evil.augur_target(w) == x.id:
+			out = x.id
+			break
+	w.evil_plan.erase("augur_target")
+	if was != null:
+		w.evil_plan["augur_target"] = was
+	return out
+
+
 func _case(role: String, by_demon: bool) -> void:
 	var tag: String = "%s bluff%s" % [C.role_name(role), ", the Demon's own" if by_demon else ""]
-	var found: Dictionary = _find(role, by_demon)
+	# Someone evil could take for its Augur, for _conditions.
+	var found: Dictionary = _find(role, by_demon, func(w, _m): return _maybe_augur(w) != "")
 	check(not found.is_empty(), "%s: a deal for it (setup only)" % tag)
 	if found.is_empty():
 		return
@@ -204,10 +220,7 @@ func _conditions(w, d, m, role: String, victim: String, tag: String) -> void:
 	d.intel = intel_was
 	# Injected: evil knows its Augur, as after a Hot day alone with them (Evil.note_augur_hot).
 	# Someone it has no reason to rule out: not its Demon frame, nor known for another gift.
-	for x in w.living_good():
-		plan["augur_target"] = x.id
-		if Evil.augur_target(w) == x.id:
-			break
+	plan["augur_target"] = _maybe_augur(w)
 	check(Evil.augur_target(w) != "", "%s: (evil knows its Augur)" % tag)
 	check(no.call(), "%s: not while evil knows who read the Demon Hot" % tag)
 	plan.erase("augur_target")
