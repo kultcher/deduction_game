@@ -68,11 +68,12 @@ harmless, and `Connections.cache_verify` is clean. It then re-baselines like any
 and its entry below says what moved. The full rule is in CLAUDE.md under "Performance belongs
 to Argon".
 
-### Current baseline (Dec 29, what a broken Gravedigger says): `baseline_8064af7`
+### Current baseline (Dec 29, what a broken Gravedigger says): `baseline_92666b8`
 
-`tools/golden/baseline_8064af7/` is a local Linux capture of `claude/quill-gravedigger-broken` at `8064af7` (main at `0c8a504e` and #1658 merged in), captured twice and identical. A broken Gravedigger's Minion is the one a reading has already tied to the dead person, and a good role it names makes them look like they lied for good reasons (Michael, Dec 28).
+`tools/golden/baseline_92666b8/` is a local Linux capture of `claude/quill-gravedigger-broken` at `92666b8` (main at `767734c4` merged in), captured twice and identical. A broken Gravedigger's Minion is the one a reading has already tied to the dead person, and a good role it names makes them look like they lied for good reasons (Michael, Dec 28). It also holds a correction to #1646: asking whether a reading an evil Medium passed on was broken no longer counts the dead person's claim.
 - **692 (10 NPCs):** Nisha's poisoned reading of Merritt says the Poisoner, as before. But an evil Archivist's reading had already tied Merritt to it, so there's only one Minion to pick, and every later roll of the dice shifts. Bartholomew, the Night Watch, sees someone else that night. Bartholomew is killed on night 2 and Greta on night 3, the other way round from before. Constance, the Poisoner, was hanged on day 3 and now isn't: nobody is. Still running at day 4.
-- **42, 900, 54875 and 98933:** identical to `baseline_4013025`.
+- **900 (7 NPCs):** the correction alone, from day 3. Private suspicions move by less than 0.001. Nobody says, does or votes anything different.
+- **42, 54875 and 98933:** identical to `baseline_4013025`.
 
 ### Previous baseline (Dec 29, a surviving Veteran's report is never poisoned): `baseline_4013025` (replaced Dec 29)
 
