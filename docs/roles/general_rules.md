@@ -155,7 +155,7 @@ Each role has its own usual day, in [reveal_timing.md](../design/reveal_timing.m
 - **About day 3 is the rough average** for gifts that keep reading. First-night gifts such as the Archivist and Surveyor come out on day 1 or 2. Seven-person towns run a day earlier.
 - **Pressure can push anyone to reveal early,** and so can learning something important or surprising.
 - **Duller and less composed people speak up sooner,** even when it puts them at risk.
-- **A gift that hasn't fired yet hides until it has:** a Gravedigger with no hanging, a Medium with no murder, a Magistrate with no nomination.
+- **A gift that hasn't fired yet isn't volunteered:** a Gravedigger with no hanging, a Medium with no murder, a Magistrate with no nomination. Most people still claim it under real pressure, above all when nominated. Holding out to the end is rare.
 - **The longer someone keeps quiet in public, the more they look for one person to tell in private.**
 - **Evil keeps to the timing of the gift it's bluffing.**
 
