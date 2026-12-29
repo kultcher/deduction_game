@@ -531,6 +531,7 @@ static func defend_self(w, d, nominator_id: String, disclosed_facts: Array = [])
 	if not omen.is_empty():
 		lines.append(omen["line"])
 		facts.append(omen["fact"])
+		Burdens.town_keeps(w, d, omen["fact"])
 		# Recorded after the defence is built (below): the omen is said first but doesn't take
 		# the place of the defence itself (every "moves.is_empty()" step still runs).
 	# Up for hanging, someone who told the town they're keeping something says it now (the Gainsayer's third fact; Michael, Dec 24).
@@ -936,6 +937,8 @@ static func defend_self(w, d, nominator_id: String, disclosed_facts: Array = [])
 				meta["workshop_card"] = WorkshopLedger.Evidence.normalize_card(sc_card)
 			if l.ledger.get(identity, {}).get("meta", {}).has("workshop_card"):
 				meta["workshop_card"] = l.ledger[identity].meta.workshop_card
+			elif mv == "marked" and Burdens.holds_told(l, d, {"kind": "secret", "source": d.id, "subject": [d.id], "owner": d.id, "secret_kind": "marked", "day": w.day, "phase": w.phase}):
+				meta.erase("workshop_card")  # already told the town: the same claim, not a second one (Burdens.town_keeps)
 			ledger_hear(w, l, identity, [], strength * (0.5 + 0.5 * l.npc_trust.get(d.id, 0.5)),
 				[d.id, -1, "report"], meta)
 	w.dlog.think(d.id, "defence", "Defends against %s: %s." % [nominator_id, ", ".join(PackedStringArray(moves))], {"moves": moves, "evil": d.is_evil()})
