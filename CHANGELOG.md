@@ -10,7 +10,7 @@ Dates are Michael's (US Eastern). The log starts on Dec 6, 2026. For earlier wor
 
 ## Dec 28, 2026
 
-### What people say (Quill, Beadle)
+### What people say (Quill, Beadle, Lantern)
 - **People say what really made them suspect someone** (Michael). "They said they were home last night, but Bartholomew saw them out" replaces "Bartholomew saw them out at night". If the
   contradicting card isn't public, the speaker only hints at it. Golden re-baselined, spoken words only. #1591
 - **"I have my reasons, but I'm not ready to say" no longer proves someone good** (Michael). Evil can say it too, if the gift it's bluffing gives readings, and it gives the same answer
@@ -18,23 +18,48 @@ Dates are Michael's (US Eastern). The log starts on Dec 6, 2026. For earlier wor
 - **Everyone at a meeting remembers a night sighting told there,** however it came up (Michael). In playtest 54667, one given as a reason to nominate went on your board, but nobody else kept
   it. Golden re-baselined; one game changes. #1579
 - **Someone up for hanging answers a night sighting only if they know of it** (Michael). None slipped in 363 defences measured, so it was rare. #1600
+- **Someone who gives up an Unrequited love before the town is always taken to have told it freely** (Michael), even if they'd been seen out. Evil never gives a love up. In 13 ten-person towns, 47 of 66
+  listeners suspect them less afterwards, up from 34. #1625
+- **Pressed before the town about a secret errand at night, a private person owns up more often** (Michael). In one test it went from 18 in 60 to 35 in 60. It comes up about once in ten games. #1623
 
-### The Storyteller (Beadle)
+### Evil's behaviour (Beadle)
+- **Evil's Chronicler bluff no longer clears whoever it's framing as the Demon** (Michael). With five alive it did so every time, and with seven about half the time. The three now include its Minion
+  frame and somebody good who's known for a Burden, though a dull liar can miss the second. #1630
+- **An evil Rumormonger says the Ill-Omened is in play when it is,** and names the real holder beside a teammate (Michael). A teammate given a Burden by an evil rumour is twice as likely to claim it when
+  they have something to explain. #1624
+- **Evil's made-up lamp count goes one low only to frame someone who claims to walk** (Michael). It will rarely show. #1631
+- **A made-up lamp count no longer hides a secretly walking teammate twice,** which could make it "nobody was out" on a night the Demon killed. #1608
+- **Evil can say "Someone evil wants me blamed" over a true sighting it has denied,** so the line no longer hints that whoever says it is good. It will seldom show. #1608
+
+### The Storyteller (Beadle, Quill)
 - **It chooses whom a true rumour names beside the burdened person** (Michael). Leaning evil, it's whoever could best use a claim of that Burden, or a good person evil isn't framing. They're evil
   as often as before. Evil is no longer put off claiming a Burden that a rumour has put on it. Golden re-baselined. #1570
+- **It chooses a poisoned rumour too** (Michael). Leaning evil, it says two good people may be Delusional, or gives another Burden to two people without it if there's no Delusional on the script. #1624
+- **It chooses a working Chronicler's three** (Michael, built by Quill). Leaning evil, they're a Minion with a Burden claim to hide behind and the ordinary person the town suspects most, beside the real holder.
+  In 72 deals with nobody playing there was no sign of a swing either way. #1632
 
 ### After the game (Quill, Herald)
 - **"Why you lost" is on the score sheet and in Past Cases** (Michael). After a loss it says what your own board pointed to, shows the cards that told the most, and says it's only an estimate. #1533, #1557
 - **Past Cases lists a game once** after a Revenant's curse. It could show the same one twice. #1602
+- **An honest Coroner's early "I chose X" no longer counts as a lie,** so calling it one is now a wrong pick. #1606
+- **The list of evidence that never reached your board** gives the right times and names. #1606
 
 ### The Workshop (Herald, Quill)
 - **A case's badge says how much of it is old news,** such as "Strong · 82% old news" (Michael). In 30 cases from Michael's playtests the grade alone was a poor guide: Strong cases moved the town 14 points
   on average and Moderate ones 18, while those at least 60% new moved it 24. #1585, #1587
+- **A Town Hall record in your case is read beside every claim the listener holds** (Michael, built by Lantern), so once other gifts are spoken for it can point at whoever's left. Usually it changes little. It matters
+  most when few people have claimed the record's two gifts. #1629
+- **A long note no longer opens as a tall blank sheet** over the cards. #1635
 
 ### The tutorial (Herald)
 - **On Day 3, no townsfolk nominates until you have** (Michael). A player who only waited used to see Desmond hanged and win. #1595
 - **When evil wins with nobody hanged,** the note no longer says "That was the wrong person" (Michael). #1597
 - **The case board opens on day 2 where it should,** not on the whole case in tiny print. #1593
+- **Leaving it early no longer counts as having played it** (Michael), so the title keeps recommending it. Finishing, winning or choosing Skip tutorial counts. #1619
+
+### Wording (Herald)
+- **The approved wording list is in** (Michael): among others, "You granted Clemency.", "Evidence Tools" with "Whereabouts" in it, "Greta says I was out" for someone who may have told only you, the
+  manual's section on searching places, and full credits for the sounds. #1618
 
 ### Belief (Lantern)
 - **Readings of how the case began must agree on who the Demon was then.** Once a Scion could have risen, each was judged against its own past, so an innocent could look as likely as the real
@@ -42,11 +67,23 @@ Dates are Michael's (US Eastern). The log starts on Dec 6, 2026. For earlier wor
 - **A Registrar's "yes" about the Scion is true after it rises too** (Michael). #1589
 - **A Registrar's "no" counts against the Town Hall's record** (Michael), when nobody else is left who could hold a gift that's in play. #1592
 
+### Experimental roles (Beadle)
+None of these was seen in a played game; the maintenance report found them by reading the code. #1607
+- **A Diviner's "no Minion"** no longer puts evil off framing those people as the Demon.
+- **Nobody defends a nominee with a reading that clears them of only one thing,** such as a Diviner's "no Minion" or a Gainsayer's "not the Demon".
+- **A Coroner turned evil by the Revenant's curse** gives one list, not two. A friend who passes on whom a Coroner chose now tells it as something done.
+- **The Demon doesn't fake a quiet night** when it knows who the Augur is, since the Augur is meant to be that night's first target.
+
 ### Fixes and tests
 - **The screen no longer reads the game while a command is changing it,** which could crash a long command. With #1573, both halves are in. Herald. #1583
 - **Three slow test suites find a fitting town sooner.** No check was dropped. #1590
+- **A change to how Burden claims are weighed was undone the same day.** It made people suspect someone far too much for claiming an Unrequited love after being seen out. #1609, #1613
+- **Cases with the Maniac are quicker to work out,** with nothing changed in play. One playtest replay took about 3% less time from the second change. Argon. #1615, #1628
+- **Tidying:** five numbers moved into the tuning file with their values unchanged, and the complete test run has longer before it's cut off. #1604, #1616
 
 ### Decided, not yet built
+- **The Wakeman replaces the Night Watch and takes its name** (Michael). The old one, with its whole list, is too strong. Quill leads. #1627
+- **The Monitor** (Michael): a broken reading always has a purpose, evil's bluff accounts for neighbours who claim to walk and never names a random role, and a walking Demon will rarely live on its street. Quill and Beadle. #1637
 - **How the town should reason** (Michael). Two old rules are retired: that every card counts alone, always, and that suspicion adds up to the number of evil people. People give each other's strong clues too
   much credence, and Lantern is testing ways round it. The game hasn't changed. The direction is in `DESIGN.md`. #1586, #1588, #1598
 
