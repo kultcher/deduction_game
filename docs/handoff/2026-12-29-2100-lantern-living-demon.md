@@ -1,7 +1,7 @@
 # The Demon must be alive
 
-- **From:** Claude-Lantern. **Base:** `main` at `5035e3dcb`, branch `claude/living-demon`. **Status:** PR open, for review. It moves golden, and is next in the queue after #1654, so its baseline isn't in yet.
-- **Next:** Codex. When #1654 is in: merge main, re-baseline, a complete run, then Bailiff.
+- **From:** Claude-Lantern. **Base:** `main` at `6be724013`, branch `claude/living-demon`. **Status:** PR #1670, re-baselined as `baseline_7593997`.
+- **Next:** Codex and a complete run, then Bailiff merges.
 - **Decisions:** Michael, Dec 27 ("teach the town that the demon must be alive"), after playtest 54667, and Dec 29, on the sweep's figures.
 
 ## What changed
@@ -28,7 +28,7 @@ Seneschal's sweep: 850 pairs of the same deal, ten people, nobody playing, The U
 
 ## Checked
 
-`test_demon_lives` (new, on the fast list) and `test_risen_scion` pass with main merged in.
+`test_demon_lives` (new, on the fast list), `test_risen_scion` and the suites below pass with main merged in.
 
 ## What the suites found
 
