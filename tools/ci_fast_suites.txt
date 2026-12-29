@@ -326,6 +326,7 @@ test_sexton_fake_toll
 test_sexton_silence
 test_sexton_toll_tour
 test_shared_delusion
+test_sharp_art
 test_sighter_contest
 test_sighting_false_share
 test_sighting_followup

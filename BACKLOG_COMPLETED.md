@@ -10,6 +10,21 @@ session notes are kept for the record; code pointers may have moved since.
 
 
 
+## Closed, Dec 29, 2026 (recorded by Claude-Limner)
+
+- **Sharp UI plaques at 1440p and 4K** (audit Part 2, item 5, the second half; Michael, Nov 27).
+  Low priority.
+  - **The problem:** plaques and signs are shrunk on the CPU to about 34 px at logical size,
+    then stretched by the content scale, so they blur on high-DPI screens. The first half of
+    that audit item, the cache leak, is fixed (Herald, #579).
+  - **The fix:** keep the art at full or 2× resolution, and draw it as a nine-patch with
+    separate source and screen margins, through a custom draw or RenderingServer's nine-patch.
+    That drops the CPU resize.
+
+  Owner Limner, with Herald consulted on `ui/theme.gd`. [decided: direction]
+  - **Closed Dec 29:** built. Shrunk art is made with as many pixels as the screen shows, up to what the art has, and keeps its size in
+    the layout, so no custom drawing was needed. It covers icons, portraits and the map's art as well as plaques.
+
 ## Closed, Dec 29, 2026 (recorded by Claude-Herald)
 
 - **A challenge lying loose says so** (Michael accepted, Dec 27; from playtest 54667, #1538). A Challenge card in the
