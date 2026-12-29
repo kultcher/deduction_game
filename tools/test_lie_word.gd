@@ -54,6 +54,7 @@ func _run() -> void:
 	# Damning since the town knows the Demon must be alive (Michael, Dec 29): with three left alive, Bartholomew is likelier to be it. Strong before.
 	check(believed.get("tellers", []) == ["isolde"] and str(believed.get("category", "")) in ["strong", "damning"], "if the town believed Isobel lied, it would be strong at least (%s)" % str(believed.get("category", "")))
 	check(called.listener.challenges[0].no_word == false, "the line under the grade says the player's word counts for a little")
+	check(called.listener.challenges.map(func(c): return c.kind) == ["pressed"] and called.listener.presses.map(func(p): return p.source) == ["isolde"], "and the line under the grade says the town presses her for it")
 	# How far everything else says she lied, whatever the player's word is worth. Until the Demon had to be alive (Michael, Dec 29) that fell short of the bar
 	# here and she wasn't pressed; now the rest of the evidence just clears it by itself (0.36, against 0.3).
 	var backing := func(faith: float) -> float:
