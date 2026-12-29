@@ -1014,7 +1014,8 @@ static func town_note(g, value: Dictionary, little: float = NOTE_ADDS_LITTLE) ->
 		by_id[c.id] = c
 	run["by_id"] = by_id
 	var held: Array = prepared.case.cards.filter(func(id): return by_id.has(id))
-	var item_list: Array = Connections.items(by_id, held, run.people, run.row, Connections.Maniac.possible(view))
+	var item_list: Array = Connections.items(by_id, held, run.people, run.row, Connections.Maniac.possible(view),
+		Connections.records_presented(by_id, earlier + [{"presenter": "player", "cards": _endorsed(value)}]))
 	var values: Dictionary = {}
 	for it in item_list:
 		values[it.key] = Connections.value(run, it)

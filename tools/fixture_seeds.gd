@@ -234,7 +234,8 @@ static func sleepwalker_sighting(day: int, count: int = 3 * SEEDS_COUNT) -> Dict
 
 ## A Medium's relayed sighting held by a living good listener, from a relayer that
 ## `relayer_ok` accepts: {"listener", "teller"}. `about_listener`: the relayed sighting names
-## the listener, out on a night they were home (an invented relay of them).
+## the listener, out on a night they were home (an invented relay of them), with nothing else held that shares its weight: no Burden claimed, and no
+## other card that has them out that night (Lantern, Dec 28).
 static func relay(day: int, relayer_ok: Callable, about_listener: bool = false, from: int = SEEDS_FROM) -> Dictionary:
 	return search(day, func(g):
 		var w = g.w
@@ -252,8 +253,19 @@ static func relay(day: int, relayer_ok: Callable, about_listener: bool = false, 
 				# (Evil._fake_medium_item). Only a relay placing them away from home is the case.
 				if about_listener and str(item.get("block", "")) == l.home_block:
 					continue
+				if about_listener and not held_cards(l, func(x): return str(x.get("kind", "")) == "secret" or _has_out(x, l.id, int(item.get("night", -1)))).is_empty():
+					continue
 				return {"listener": l.id, "teller": teller.id}
 		return {}, 7, from)
+
+
+## Whether a held card has `id` out on `night`: a sighting of them, or a watch's report naming them.
+static func _has_out(c: Dictionary, id: String, night: int) -> bool:
+	if int(c.get("observed_at", {}).get("day", -1)) != night:
+		return false
+	if str(c.get("kind", "")) == "sighting":
+		return str(c.get("observed_at", {}).get("phase", "")) == "night" and id in c.get("subjects", [])
+	return id in load("res://sim/gifts.gd").seen_out({"role": str(c.get("content", {}).get("role", "")), "data": c.get("content", {}).get("data", {})})
 
 
 ## Counterfactual only. This copy retains the original ID and must never enter a listener ledger.

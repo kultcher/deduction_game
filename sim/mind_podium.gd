@@ -294,7 +294,8 @@ static func press_night(w, d, nd: int, grounds: bool, admitted: bool = false, pr
 				how = "street"
 				outcome = "gift_outing"
 		elif not d.is_evil() and not d.secret.is_empty():
-			parts["privacy"] = (Tuning.Dialogue.CONFESS_PRIVACY_PIVOT - _trait(d, "privacy")) * Tuning.Dialogue.CONFESS_PRIVACY_SLOPE
+			# Privacy is in the stakes already as openness, so it counts once, as for a gift's outing ("Count it once", Michael, Dec 28;
+			# maintenance report Dec 14, A9).
 			if confessed_before(d, nd) or _mind().decide(w, d, "podium_confess", parts, "Pressed on night %d: confess my errand (%s) before the town?" % [nd, d.secret.get("kind", "?")]):
 				d.secret_known = true
 				d.secret_public = true
@@ -570,7 +571,7 @@ static func press_card(w, d, card: Dictionary, grounds: bool) -> Dictionary:
 ## readings already went out through the public claim paths; sightings go through the
 ## usual public-sighting delivery; alibis, refusals, hints and confessions are heard here,
 ## weighted by each listener's trust in the speaker (as the defence is).
-static func _town_hears(w, d, facts: Array) -> void:
+static func _town_hears(w, d, facts: Array, to: Array = []) -> void:
 	for f in facts:
 		var kind: String = f.get("kind", "")
 		if kind == "sighting":
@@ -586,7 +587,7 @@ static func _town_hears(w, d, facts: Array) -> void:
 		card["phase"] = int(f.get("phase", w.phase))
 		var receipt: Dictionary = WorkshopLedger.Evidence.normalize_card(card)
 		var eid: String = "podium:%s:%s" % [d.id, receipt.id]
-		for l in w.living():
+		for l in (w.living() if to.is_empty() else to):  # `to`: only these (Burdens.town_keeps)
 			if l == d:
 				continue
 			# "tell" + workshop_card is the kind the shared model reads as testimony
