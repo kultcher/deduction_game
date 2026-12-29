@@ -53,7 +53,7 @@ Read it as you would the Seer's own word, with two people to doubt instead of on
 
 ## Hiding and revealing *(proposed)*
 
-**When it reveals (Michael, Dec 29):** Hidden until it has a reading. After that day 3 at the earliest, and longer if it has learned nothing worth sharing. See [reveal_timing.md](../design/reveal_timing.md). Not built.
+**When it reveals (Michael, Dec 29):** Not volunteered before it has a reading, though under real pressure, above all a nomination, most still claim it. After that day 3 at the earliest, and longer if it has learned nothing worth sharing. See [reveal_timing.md](../design/reveal_timing.md). Not built.
 
 - **It has nothing to tell before a murder.**
 - **What the dead knew is worth telling soon,** because nobody else can. If the Medium is killed first, it's lost for good.
