@@ -134,6 +134,8 @@ test_gossip_offer
 test_gossip_tiers
 test_grade_tooltip
 test_gravedigger_bluff
+test_gravedigger_broken
+test_gravedigger_demon
 test_gravedigger_lean
 test_group_defence
 test_haunt_learning
@@ -219,8 +221,9 @@ test_new_case_memory
 test_new_case_scripts
 test_night0_fake_sightings
 test_night_order
-test_nightwatch_same_face
-test_nightwatch_whole_list
+test_night_watch
+test_nightwatch_false_word
+test_nightwatch_judge
 test_no_art
 test_no_secret_worlds
 test_nomination_and_evil_tuning
@@ -341,7 +344,6 @@ test_storyteller_batch5
 test_storyteller_demon_frame
 test_storyteller_frames
 test_storyteller_lean
-test_storyteller_phantom_changeling
 test_storyteller_self_proving
 test_storyteller_steward_dec7
 test_street_sighting_claimed
@@ -372,11 +374,10 @@ test_ui_sfx
 test_uncertain_yes
 test_unrequited_counterclaim
 test_veteran_home_block
+test_veteran_not_poisoned
 test_vote_callouts
 test_vote_hands
 test_vote_shape
-test_wakeman
-test_wakeman_judge
 test_walker_read
 test_walker_self_conviction
 test_ward_thanks

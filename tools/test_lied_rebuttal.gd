@@ -62,7 +62,7 @@ func _init() -> void:
 	# A Night Watch's report told the town, naming it out on a night it was home (Codex on #763).
 	var v3 = goods[6]
 	v3.history[w.time_key(1, C.NIGHT)] = "home:" + v3.home_block
-	var nw: Dictionary = {"kind": "info", "role": "nightwatch", "source": liar.id, "day": 1, "subject": [v3.id], "data": {"block": "docks", "seen": [v3.id]}, "text": "x"}
+	var nw: Dictionary = {"kind": "info", "role": "nightwatch", "source": liar.id, "day": 1, "subject": [v3.id], "data": {"block": "docks", "who": v3.id, "out": true}, "text": "x"}
 	var st7: Dictionary = {"i": 0, "speakers": w.living(), "reactive": {}, "interjected": {}, "spoke_ids": {}, "substantive_turns": 0}
 	MM._queue_reactions(w, st7, liar, [nw])
 	check(st7.get("rebut", {}).has(v3.id), "a Night Watch report naming it out on a night it was home is answered too")

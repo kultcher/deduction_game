@@ -34,8 +34,6 @@ const BATCH7_SLOTS = {
 	"pressed_nightwatch_night_alt": {"block": "the Docks", "when": "last night"},
 	"rebut_stayed_in": {"claimant": "Agnes", "night": "the second night"},
 	"stayed_in_doubt": {"claimant": "Agnes", "night": "the second night"},
-	"duty_wakeman": {"block": "the Docks"},
-	"wakeman_withhold": {},
 	"pressed_lamplighter_night": {"when": "last night"},
 	"pressed_lamplighter_night_alt": {"when": "last night"},
 	"pressed_medium_night": {"hearth": "Rowan's hearth", "when": "last night"},
@@ -443,7 +441,7 @@ func _test_spoken_when_and_sighting_dedup() -> void:
 	n.info_log = [{
 		"day": 2,
 		"role": "nightwatch",
-		"data": {"block": "market", "seen": [sg.id]},
+		"data": {"block": "market", "who": sg.id, "out": true},
 		"text": "Last night, I watched the Market: I saw %s out." % sg.name,
 		"true": false,
 		"fake": true,
@@ -523,7 +521,7 @@ func _test_voice_pack_completeness_and_symmetry() -> void:
 	# other ("_to_town", "_private"; Michael, Dec 23). They aren't part of the shared set.
 	var ref_keys: Array = Voices.VOICES["agnes"].keys().filter(func(k): return not str(k).ends_with("_to_town"))
 	ref_keys.sort()
-	_check(ref_keys.size() == 474, "Agnes voice pack contains all 474 keys (got %d; +2 chime_moved_on and reply_moved_on (Michael, Dec 29), +1 present_still_would_hang (Michael, Dec 27), +2 present_nothing_new* (Michael, Dec 27), +1 call_on_nothing_unclaimed (Michael, Dec 27), +1 back_pair_for (Michael, Dec 26), +1 coroner_vouch (Michael, Dec 26), +7 coroner_* (Michael, Dec 25), +3 gainsayer_callout* (Michael, Dec 25), +10 gainsayer_* (Michael, Dec 25), +1 take_back_claim (Michael, Dec 25), +2 rebut_stayed_in and stayed_in_doubt (Michael, Dec 24), +2 duty_wakeman and wakeman_withhold (Michael, Dec 24), +9 reason_* (Michael, Dec 23), +5 back_* (Michael, Dec 23), +1 suggest_changeling_public_again (Michael, Dec 23), +3 own_face_watch, own_face_seen and own_face_answer (Michael, Dec 22), +1 suggest_changeling_public (Michael, Dec 22), +1 defence_lying_night (Michael, Dec 22), +2 chime_no_hang and chime_would_hang (Michael, Dec 22), +2 day_you_were_there and defence_framed (Michael, Dec 22), +2 present_accept_no_hang and present_reject_would_hang (Michael, Dec 22), +1 present_self_unsure (Michael, Dec 22), +1 meeting_relay_contest (Michael, Dec 21), +3 present_defend_partial/reject/open (Michael, Dec 21; playtest 35941, B1), +2 vote_yes_swing_close and vote_yes_close (Michael, Dec 18), +9 meeting beat, citations and answer disclosures (Michael, Dec 17), +17 taking stock (Michael, Dec 17), +15 NPC questions (Michael, Dec 17), +1 nominate_withheld_revenant (Michael, Dec 15), +3 present_partial_short/near/far (Michael, Dec 15), -1 role_query_not_me_leadin (unread since #990), +7 confront, +2 rebut_seen_out, +4 rebut_reading, +2 rebut_seen_elsewhere, +1 anger_broke_lookout, +1 sighting_borrowed_face, -2 quarter trace keys, +4 rebut_lied_about_me, +4 chime, +3 seer_yes, +9 support)" % ref_keys.size())
+	_check(ref_keys.size() == 472, "Agnes voice pack contains all 472 keys (got %d; +2 chime_moved_on and reply_moved_on (Michael, Dec 29), -2 duty_wakeman and wakeman_withhold, now the Night Watch's own (Michael, Dec 28), +1 present_still_would_hang (Michael, Dec 27), +2 present_nothing_new* (Michael, Dec 27), +1 call_on_nothing_unclaimed (Michael, Dec 27), +1 back_pair_for (Michael, Dec 26), +1 coroner_vouch (Michael, Dec 26), +7 coroner_* (Michael, Dec 25), +3 gainsayer_callout* (Michael, Dec 25), +10 gainsayer_* (Michael, Dec 25), +1 take_back_claim (Michael, Dec 25), +2 rebut_stayed_in and stayed_in_doubt (Michael, Dec 24), +2 duty_wakeman and wakeman_withhold (Michael, Dec 24), +9 reason_* (Michael, Dec 23), +5 back_* (Michael, Dec 23), +1 suggest_changeling_public_again (Michael, Dec 23), +3 own_face_watch, own_face_seen and own_face_answer (Michael, Dec 22), +1 suggest_changeling_public (Michael, Dec 22), +1 defence_lying_night (Michael, Dec 22), +2 chime_no_hang and chime_would_hang (Michael, Dec 22), +2 day_you_were_there and defence_framed (Michael, Dec 22), +2 present_accept_no_hang and present_reject_would_hang (Michael, Dec 22), +1 present_self_unsure (Michael, Dec 22), +1 meeting_relay_contest (Michael, Dec 21), +3 present_defend_partial/reject/open (Michael, Dec 21; playtest 35941, B1), +2 vote_yes_swing_close and vote_yes_close (Michael, Dec 18), +9 meeting beat, citations and answer disclosures (Michael, Dec 17), +17 taking stock (Michael, Dec 17), +15 NPC questions (Michael, Dec 17), +1 nominate_withheld_revenant (Michael, Dec 15), +3 present_partial_short/near/far (Michael, Dec 15), -1 role_query_not_me_leadin (unread since #990), +7 confront, +2 rebut_seen_out, +4 rebut_reading, +2 rebut_seen_elsewhere, +1 anger_broke_lookout, +1 sighting_borrowed_face, -2 quarter trace keys, +4 rebut_lied_about_me, +4 chime, +3 seer_yes, +9 support)" % ref_keys.size())
 	for id in CAST_IDS:
 		# A voice may have a second line for a case that clears someone ("_clear") or for a night it
 		# refused to speak of ("_refused"), where its own ordinary line sounds wrong (playtest 32927).
@@ -877,7 +875,7 @@ func _test_batch7_conversations_press_roles_and_meetings() -> void:
 			for wl in w_gift.lines:
 				_check(not ("[PH]" in wl.text), "Warden door/save disclosure lines have zero [PH]")
 		elif duty_role == "nightwatch":
-			walker.info_log = [{"day": 1, "role": "nightwatch", "data": {"block": "market", "seen": []}, "text": "I watched the Market and saw nobody", "true": true, "shared": true}]
+			walker.info_log = [{"day": 1, "role": "nightwatch", "data": {"block": "market", "who": other.id, "out": false}, "text": "I watched the Market: I didn't see %s out" % other.name, "true": true, "shared": true}]
 			walker.history[g.w.time_key(1, C.NIGHT)] = "night:market"
 		elif duty_role == "lamplighter":
 			walker.history[g.w.time_key(1, C.NIGHT)] = "night:square"

@@ -383,14 +383,10 @@ Recency is attention-only (`sim/recency.gd`):
   While a commitment stands and a Poisoner lives, the Poisoner leans to them (not on a night the gift
   is idle) and the Demon spares them. It ends when a reading from a poisoned night still came out true
   against evil, the gift is spent for good, or evil takes them for Delusional. A Night Watch and a Confessor
-  count too (Michael, Dec 23): evil judges a Night Watch's list by where its own people were that night, and a Confessor's
+  count too (Michael, Dec 23): evil judges a Night Watch's report by where its own people were that night, and a Confessor's
   reading by whom it names, or by whether any of evil's use the place when it can't remember
   (`FabricationCheck.keep_true`, from `evil_plan.team_then`). Neither makes evil take them for Delusional. Evil's
   choices only: no good mind's beliefs change.
-- **The family of a gift someone hinted at** (Michael, Dec 22; Codex on #1308): evil told a hint in private
-  remembers which family it named, on its record of the threat, and teammates pool it. It's read only when an
-  evil soul drops a Lamplighter bluff, having learned a Night Watch is in play, and has to guess at another
-  gift: hinted families go last (`sim/lamp_bluff.gd`). Evil's choices only: no good mind's beliefs change.
 - **A faked quiet night** (`evil_plan.fake_quiet`; Michael, Dec 22; smarter evil 3.4): evil remembers
   the night the Demon walked to a dead soul's home instead of killing, for whose bluff, and whom it
   spared. It happens once a game. A Warden bluffer's door that night and a Veteran bluffer's made-up
@@ -428,7 +424,7 @@ Recency is attention-only (`sim/recency.gd`):
 - **A reading heard only second-hand** (`SharedLedger.passers`; Michael, Dec 23): each hearing records
   whether it came from the reader or who passed it on. A listener who never heard it from the reader
   allows that everyone who passed it on is evil and made it up; then it says nothing of its reader. One
-  honest passer is enough to make it real. Night Watch lists, Lamplighter counts, Monitor reports and
+  honest passer is enough to make it real. Night Watch reports, Lamplighter counts, Monitor reports and
   Confessor summonses are doubted the same way in the movement model, as their passer's word.
 - **A dead soul's reading, swapped** (`Social.dead_reading_swap`; Michael, Dec 20; smarter evil 3.3):
   a dead soul's reading passed on, by gossip or at the meeting's late relay, is checked against the
@@ -515,7 +511,7 @@ Most on-card answers are the player's theory, not evidence:
 - who registers in a pair or group, or who in a Diviner's crowd was the Minion (experimental). A Diviner's "yes" takes
   anyone there who could have been one that day, or "because Marked"; its "no" asks nothing. Any number
   of the crowd can be picked, even more than the town has Minions, and the strength is the same however many are.
-  The Diviner's card asks on the faces it read; a Wakeman's asks why the person was out only when it saw them out;
+  The Diviner's card asks on the faces it read; a Night Watch's asks why the person was out only when it saw them out;
 - on a Trace Chain with the Maniac on the script (experimental), which traces of a night one killer left (two for the Maniac, one for
   the Demon), and which hanged person was the Maniac. The judge doesn't read either choice: it weighs who hunted for itself (section 4);
 - which blocks or residents a counting reading names;
@@ -588,7 +584,7 @@ Exceptions, because they compile into another mechanism:
   per teller, however many of their readings are called lies. Some gifts' readings could be false in any world
   (a Clerk's "one of them is the Medium", a count of walkers, a sighting), and there the word says only that the
   teller is evil. The reading itself still counts in full. Only a reading weighed by its teller is read beside the word; one weighed with
-  its night (a Night Watch, Wakeman or Lamplighter) isn't, so there it works through the case alone. The word is never grounds for its own call, and the
+  its night (a Night Watch or Lamplighter) isn't, so there it works through the case alone. The word is never grounds for its own call, and the
   teller isn't told it. A case that accuses someone adds no word for its lie calls on that same person: "X is evil, because I say X lied" is only the
   player's opinion of X (Michael, Dec 27). Beside the grade, `WorkshopCanvas.if_believed` gives the grade the case would have if the
   town took its lie calls as settled, except in a case about the person it calls a liar.
@@ -631,7 +627,7 @@ not NPC memory of the answer as a fact.
   watching, so that glimpse stays out of how often a liar would tell the story: a disproved vouch
   now costs its teller, unless a Changeling's stolen face explains the glimpse just as well, or the
   teller is past the two weighed as possible liars about one person: then their word is still believed
-  outright. A Night Watch's own list counts as its own glimpse
+  outright. A Night Watch's own report counts as its own glimpse
   (`_disproved_vouches`; Michael, Dec 22). A person's own word about its own night is
   still priced by its alignment (`_sighting_contests` in `workshop/live_activity_factors.gd`).
 - **"I never saw them come out", against someone who has told of a walk that night** (Michael, Dec 24: "Suspecting both seems ideal";
@@ -652,12 +648,12 @@ not NPC memory of the answer as a fact.
   Warden, who gets one credit apart: up to 1.5 times as likely to be real, once, from their best save.
   A quiet first night earns no more, on purpose (`LiveActivity.quiet_rivals`, `mark_guards`;
   `CaseEval._save_factors`). The Warden's own belief in its save is separate (section 2).
-- **Every count from an evil Lamplighter says nothing.** The judge weighs up to two Night Watch lists and
-  counts as sound or broken, lists first. A teller's counts past those two are weighed together: in
+- **Every count from an evil Lamplighter says nothing.** The judge weighs up to two
+  counts as sound or broken, the latest nights first. A teller's counts past those two are weighed together: in
   full where the teller is good, as nothing where it's evil (`_spare_counts` in
   `workshop/live_activity_factors.gd`; Michael, Dec 21). An honest teller's extra counts carry no chance
-  of poison or Delusion. A count a Medium passes on from a dead Lamplighter is judged by the dead soul,
-  not the Medium, so an evil Medium's invented one still stands where the dead soul was good.
+  of poison or Delusion. A count a Medium passes on from a dead Lamplighter says nothing where the Medium
+  is evil, as well as where the dead soul was (Michael, Dec 28).
 - **A Lamplighter's own count that can't be true** (Michael, Dec 24; `OwnGiftDoubt.own_count_impossible`): when its own sightings that
   night, or traces, rule the count out, the Lamplighter is sure its gift was turned. No other gift doubts a reading the judge can't check.
 - **A Lamplighter's count against its teller's own word.** A count is mixed as sound or broken
@@ -733,9 +729,9 @@ not NPC memory of the answer as a fact.
   - It goes with any Demons (`READY_DEMONS`). With two kinds on the script, which it is stays one hidden fact, each weighed with its own Maniac.
 - **Someone waking silenced settles that the Demon is the Breathstealer,** with or without a Maniac (`Content.demons_left`). Beside a Maniac, the earlier killings with no
   silence were then the Maniac's. Nobody works out that a Breathstealer who has silenced no one must have a Maniac hunting for it.
-- **A Wakeman's reading** (experimental; Michael, Dec 24; `workshop/watch_reports.gd`) is a Night Watch list about one person. "Was there"
-  weighs on them as a list naming them, "wasn't" as one leaving them out, and neither says anything of others. "Wasn't there" is
-  never told of a stolen face, so a Changeling doesn't soften it. An evil Wakeman's word is contested as any sighting is.
+- **A Night Watch's report** (Michael, Dec 24 and 28; `workshop/watch_reports.gd`) speaks of one person on one block. "I saw them out"
+  counts against them as a sighting does, "I didn't see them out" speaks for them there that night, and neither says anything of others. "Didn't see" is
+  never told of a stolen face, so a Changeling doesn't soften it. An evil one's word is contested as any sighting is.
   A broken one is wrong three times in four, so people doubt it by that share of the chance its gift was broken (`SourceDoubt.unmixed_error`).
 - **A Gainsayer's reading** (experimental; Michael, Dec 24; `SolverKernel.ContentGainsayer`) holds in a town only if the person
   it names isn't that town's Demon and the town's burden isn't the one it names. The person may still be a Minion. The Minion
@@ -745,10 +741,10 @@ not NPC memory of the answer as a fact.
   Scion that rose. A reading thought broken says nothing, as a whole;
   there's no per-fact "wrong three times in four" allowance yet. A burden fact it kept back and told later is a second reading
   from the same night, checked on its own.
-- **A Night Watch list or Monitor report** is doubted only as far as its watcher may have been
+- **A Night Watch's or Monitor's report** is doubted only as far as its watcher may have been
   poisoned or Delusional (Michael, Dec 21). The flat 8% error on top is gone
-  (`SourceDoubt.unmixed_error` covers the ones not weighed whole). From a watcher taken for evil, a
-  list says next to nothing, about those it leaves out as much as those it names
+  (`SourceDoubt.unmixed_error`). From a watcher taken for evil, a
+  report says next to nothing, whether it saw someone or didn't
   (`_sighting_contests`; playtest 35941). A Confessor's word on whom it met,
   and where, is doubted only for an evil Confessor: a broken one gets the soul wrong, never the meeting.
 - **What the player saw is heard at 0.80 + 0.20 × credibility** (82% to 98%, 90% at the usual 0.5;
@@ -885,6 +881,18 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
 
 ## Change log
 
+- **2026-12-29 (a Veteran's report is never poisoned; Michael, Dec 29; playtest 90566):** Others gave a surviving Veteran's report the same chance of having been poisoned as any reading, and late in a game that chance could be
+  near certain, so the report counted for almost nothing. → Nobody takes it for poisoned, its teller included, since a poisoned Veteran dies of its first attack. They can still think the Veteran is lying. A Medium's passing
+  one on can still have been poisoned. The player can call the Veteran's report only Lying: Mistaken and "Delusional all along" are greyed out, since any broken Veteran dies of the attack (Michael, Dec 29: "Go ahead with greying out the
+  mistaken thing"; `SourceDoubt.survived_by_gift`, `ReadingChallenges.poison_reaches`, `delusional_allowed`; `test_veteran_not_poisoned`, `test_tooltips`).
+- **2026-12-29 (a lying Medium's account; Michael, Dec 28: "Fix the Medium"):** Someone weighing whether a Medium was evil still took the dead person's reading the Medium passed on as evidence about the town.
+  Now, wherever the Medium is evil, that account says nothing, as with any other reading a liar tells or passes on (#1407). That covers what the reading says, the dead person's claim to the gift, and a dead Monitor's
+  night. An unlikely account now tells against the Medium who gives it, as an unlikely reading does against its own reader. Whom a dead Night Watch or Confessor named is still weighed one person at a time, as when an evil reader tells their own
+  (`RoleConstraints.relay_masks`, `inventors`; `test_second_hand_readings`). Asking whether that reading was broken forgot this and counted the dead person's claim again; since #1666 it doesn't (`test_connections_cache`).
+- **2026-12-28 (the Night Watch tells of one person; Michael, Dec 28: "Make the switch"):** A Night Watch told a whole list, weighed as sound or broken as a whole, up to two at a time. → It learns of one person, seen out on its block or not,
+  under the rules built for the Wakeman, on every script. A listener told they were out on a night they know they were home now weighs that against the watcher. `test_nightwatch_judge`, `test_nightwatch_false_word`.
+  The report can instead be only "I saw my own face out there": it says the watcher was on that block, and the stolen face is weighed as its own card, told with it. `test_own_face`.
+  Evil no longer drops a Lamplighter bluff beside a real Night Watch, since one name can't show its count wrong (Michael, Dec 28), so it no longer remembers which family a gift was hinted from.
 - **2026-12-28 (an Unrequited claim after being seen out; Michael, Dec 28):** Told only after a sighting, with no reading against the claimant first, the claim was held against them so heavily that a case from the two cards often read Strong while the town
   suspected them less. → It's held against them less, so it leaves them about where the sighting did. A reading held first still gives the mild weight, as before. `docs/design/unrequited_claim.md`, `test_burden_unrequited_walk`.
 - **2026-12-28 (Burdens the town forgot; Michael, Dec 27; playtest 76676):** A Burden claimed in the meeting's speaking round, warned of by an Ill-Omened nominee, or told in giving up a

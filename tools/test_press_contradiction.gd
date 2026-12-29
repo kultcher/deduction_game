@@ -56,7 +56,7 @@ func _init() -> void:
 	check(ctx.get("against_alibi", false), "it notes they had given their own home alibi for that night")
 	# A Night Watch report naming them places them out too.
 	var s2: Array = _setup()
-	var nw: Dictionary = {"kind": "info", "role": "nightwatch", "subject": [s2[1].id], "source": s2[2].id, "day": 2, "phase": C.NIGHT, "data": {"block": "docks", "seen": [s2[1].id]}, "text": "Night Watch on the Docks"}
+	var nw: Dictionary = {"kind": "info", "role": "nightwatch", "subject": [s2[1].id], "source": s2[2].id, "day": 2, "phase": C.NIGHT, "data": {"block": "docks", "who": s2[1].id, "out": true}, "text": "Night Watch on the Docks"}
 	var m2: Dictionary = _case(s2[0], s2[1], [nw])
 	var c2: Dictionary = Conv.press_contradiction(s2[0], s2[1], m2.pc)
 	check(not c2.is_empty() and int(c2.night) == 2 and str(c2.block) == "docks" and not c2.against_alibi, "a Night Watch report naming them places them out, with no alibi to break")

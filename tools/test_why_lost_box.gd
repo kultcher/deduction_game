@@ -23,7 +23,8 @@ func _init() -> void:
 	_run.call_deferred()
 
 func _town(winner: String):
-	var g = Frozen.thaw(Frozen.load_file("res://tests/fixtures/playtest_84166_day3.town")).g
+	# This town's board points to the Demon only with one report set by hand, which the game wouldn't give (FrozenTown says why; Michael, Dec 28).
+	var g = Frozen.thaw(Frozen.load_file("res://tests/fixtures/playtest_84166_day3.town", Frozen.JORY_84166_BY_HAND)).g
 	g.w._finish(winner, "injected")
 	g.state = "over"
 	g.influence.pending.clear()   # the votes' own comparisons are test_reveal_solver_hold's

@@ -207,10 +207,8 @@ const LINES = {
 	"day_only_here": "No one apart from those currently co-present.",
 	"day_you_were_there": "You were present yourself. I confess I don't see what the question is meant to establish.",   # Michael, Dec 22
 	"duty_warden": "Stationed at {target}'s threshold in fulfillment of my office.",
-	"duty_nightwatch": "Maintaining nocturnal surveillance over {block}.",
-	"nightwatch_withhold": "Disclosing my station does not oblige me to disclose its observations prematurely.",
-	"duty_wakeman": "Keeping the wake over {block}, to use the proper term.",
-	"wakeman_withhold": "My station, yes. The name I learned there is a separate matter, and I reserve it.",
+	"duty_nightwatch": "Keeping the watch over {block}, to use the proper term.",
+	"nightwatch_withhold": "My station, yes. The name I learned there is a separate matter, and I reserve it.",
 	"duty_lamplighter": "Executing the nightly circuit of the town's streetlamps.",
 	"duty_medium_hearth": "Attending {target}'s hearth to consult what testimony remained.",
 	"duty_medium_plain": "Attending a cold hearth to consult what testimony remained.",

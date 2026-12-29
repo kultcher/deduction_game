@@ -62,7 +62,7 @@ func _init() -> void:
 ## The mean change in good listeners' suspicion of the Night Watch when the player follows
 ## the report with a case. `vigil`: "nobody" (nobody stirred), "saw_y" (saw someone else go
 ## out), "saw_nw" (saw the watcher). `where`: the watched block or another. `seen`: whom the
-## report names ("x", or [] for nobody).
+## report saw out ("x"), or [] for one that didn't see X.
 func _mean(vigil: String, where: String, mode: String, seen: Array, on: String) -> float:
 	var total := 0.0
 	var n := 0
@@ -110,7 +110,7 @@ func _one(sd: int, vigil: String, where: String, mode: String, seen_spec: Array,
 			if b != block and b != x.home_block and b != nw.home_block and b != y.home_block:
 				vblock = b
 	var seen: Array = [x.id] if "x" in seen_spec else []
-	var watch: int = _card(g, {"kind": "info", "source": nw.id, "role": "nightwatch", "day": 1, "phase": 3, "data": {"block": block, "seen": seen}})
+	var watch: int = _card(g, {"kind": "info", "source": nw.id, "role": "nightwatch", "day": 1, "phase": 3, "data": {"block": block, "who": x.id, "out": not seen.is_empty()}})
 	var vig: int
 	if vigil == "nobody":
 		vig = _card(g, {"kind": "vigil", "subject": [], "block": vblock, "source": "player", "day": 1, "phase": 3})

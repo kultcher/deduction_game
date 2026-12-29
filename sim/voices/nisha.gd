@@ -208,10 +208,8 @@ const LINES = {
 	"day_only_here": "No one outside the people visibly present here.",
 	"day_you_were_there": "You were there as well. Are you checking my account, or your own memory?",   # Michael, Dec 22
 	"duty_warden": "Assigned to {target}'s door on Warden coverage.",
-	"duty_nightwatch": "Monitoring {block} on Night Watch duty.",
-	"nightwatch_withhold": "That's my watch sector; whom I observed there stays in reserve for now.",
-	"duty_wakeman": "Keeping the wake over {block}. It tells me about one person a night.",
-	"wakeman_withhold": "That's where I was. I came away with one name, and I'm keeping it back for now.",
+	"duty_nightwatch": "Keeping the watch over {block}. It tells me about one person a night.",
+	"nightwatch_withhold": "That's where I was. I came away with one name, and I'm keeping it back for now.",
 	"duty_lamplighter": "Completing the full four-block lamp circuit, as expected.",
 	"duty_medium_hearth": "At {target}'s hearth, extracting what unshared knowledge remained.",
 	"duty_medium_plain": "Extracting what unshared knowledge remained with the dead.",

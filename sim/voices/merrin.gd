@@ -207,10 +207,8 @@ const LINES = {
 	"day_only_here": "None save the souls standing right beside us!",
 	"day_you_were_there": "You were there! You stood among us! Heavens, what has befallen your memory?",   # Michael, Dec 22
 	"duty_warden": "Barring {target}'s door with my own trembling frame against the fiend!",
-	"duty_nightwatch": "Keeping perilous watch over {block} in the dead of night!",
-	"nightwatch_withhold": "Ask not whom I glimpsed there yet—naming my post is peril enough!",
-	"duty_wakeman": "Keeping the wake over {block}, alone with the dreadful dark!",
-	"wakeman_withhold": "I have told you where, and that is peril enough! The name must stay with me.",
+	"duty_nightwatch": "Keeping the watch over {block}, alone with the dreadful dark!",
+	"nightwatch_withhold": "I have told you where, and that is peril enough! The name must stay with me.",
 	"duty_lamplighter": "Bearing flame along the lamp route while shadows pressed close!",
 	"duty_medium_hearth": "Communing in dread silence beside {target}'s cold hearth!",
 	"duty_medium_plain": "Communing in dread silence with the departed!",

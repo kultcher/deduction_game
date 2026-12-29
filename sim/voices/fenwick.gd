@@ -226,10 +226,8 @@ const LINES = {
 	"day_only_here": "Only the good company you see right before you!",
 	"day_you_were_there": "And who should be there beside me but you! Was my company so dull?",   # Michael, Dec 22
 	"duty_warden": "Standing sentinel at {target}'s door beneath the stars!",
-	"duty_nightwatch": "Keeping faithful watch over {block}!",
-	"nightwatch_withhold": "You have the stage I watched; the players I saw upon it must wait!",
-	"duty_wakeman": "Keeping the wake upon {block}, a lone figure in the dark!",
-	"wakeman_withhold": "The stage I'll grant you! The name I carried off it must wait for a later act.",
+	"duty_nightwatch": "Keeping the watch upon {block}, a lone figure in the dark!",
+	"nightwatch_withhold": "The stage I'll grant you! The name I carried off it must wait for a later act.",
 	"duty_lamplighter": "Tending the lamps from lane to lane to hold back the dark!",
 	"duty_medium_hearth": "Keeping solemn company at {target}'s cold hearth, communing with the departed.",
 	"duty_medium_plain": "Keeping solemn company with the departed, as my gift asks.",

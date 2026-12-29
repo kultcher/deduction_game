@@ -20,6 +20,8 @@ static func key_of(seed_value: int, size: int, script: Dictionary) -> String:
 	var script_text: String = JSON.stringify(script) if not script.is_empty() else ""
 	# A renamed role keeps its first id here, so a case played before the rename keeps its key, and its notes with it.
 	for old in ScriptDef.RENAMED_IDS:
+		if old == "wakeman":
+			continue   # the Night Watch it became was there before it, and every case with one is keyed by that
 		script_text = script_text.replace("\"%s\"" % ScriptDef.RENAMED_IDS[old], "\"%s\"" % old)
 	return "case_%d_%d_%08x" % [seed_value, size, script_text.hash() & 0xffffffff]
 

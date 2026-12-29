@@ -187,7 +187,7 @@ const NIGHT_KINDS: Array = ["sighting", "alibi", "coverage", "refusal", "own_fac
 ## says where the soul it called was that night. Read apart, "I was home" counted against the
 ## Confessor once for the reading and again for any sighting it explains, and a lookout showing the
 ## soul going out never vouched for it (playtest 84166, Fenwick on Odette; Michael, Dec 22).
-const NIGHT_ROLES: Array = ["lamplighter", "nightwatch", "wakeman", "warden", "confessor"]
+const NIGHT_ROLES: Array = ["lamplighter", "nightwatch", "warden", "confessor"]
 const TRACE_KINDS: Array = ["trace"]
 ## What the Hexer factor reads besides the profile cards (LiveActivity: presence_cards).
 const DAY_KINDS: Array = ["location", "watch_log", "evening"]
@@ -423,7 +423,7 @@ static func _prepare_key_ctx(view: Dictionary, bare: Dictionary, listener: Dicti
 		card_bcode[i] = bcode
 		if bcode > 0:
 			has_burden = true
-		var is_nl: bool = str(c.get("kind", "")) == "report" and str(c.get("role", "")) in ["nightwatch", "wakeman", "lamplighter", "monitor"] or Maniac.doubted(view, c)
+		var is_nl: bool = str(c.get("kind", "")) == "report" and str(c.get("role", "")) in ["nightwatch", "lamplighter", "monitor"] or Maniac.doubted(view, c)
 		card_is_nw_ll[i] = is_nl
 		if is_nl:
 			has_nw_ll = true
@@ -450,7 +450,6 @@ static func _prepare_key_ctx(view: Dictionary, bare: Dictionary, listener: Dicti
 			else:
 				card_bmissed[i] = false
 	var list_mix_max := 0
-	var card_nw_broken: Array = []
 	var card_unmixed_err: Array = []
 	var card_ll_mixable: Array = []
 	var card_ll_night: Array = []
@@ -459,7 +458,6 @@ static func _prepare_key_ctx(view: Dictionary, bare: Dictionary, listener: Dicti
 	if has_nw_ll:
 		var SourceDoubt = preload("res://workshop/source_doubt.gd")
 		list_mix_max = SourceDoubt.LIST_MIX_MAX
-		card_nw_broken.resize(n_cards)
 		card_unmixed_err.resize(n_cards)
 		card_ll_mixable.resize(n_cards)
 		card_ll_night.resize(n_cards)
@@ -467,7 +465,6 @@ static func _prepare_key_ctx(view: Dictionary, bare: Dictionary, listener: Dicti
 		card_native_mixed.resize(n_cards)
 		for i in range(n_cards):
 			var c: Dictionary = cards_arr[i]
-			card_nw_broken[i] = -1.0
 			card_unmixed_err[i] = 0.0
 			card_ll_mixable[i] = false
 			card_ll_night[i] = -1
@@ -475,8 +472,6 @@ static func _prepare_key_ctx(view: Dictionary, bare: Dictionary, listener: Dicti
 			card_native_mixed[i] = c.has("broken_chance") or bool(c.get("count_mix", false))
 			if bool(card_is_nw_ll[i]):
 				var role_str: String = str(c.get("role", ""))
-				if role_str == "nightwatch":
-					card_nw_broken[i] = float(SourceDoubt.list_broken_chance(view, listener, c))
 				if role_str != "lamplighter":
 					card_unmixed_err[i] = float(SourceDoubt.unmixed_error(view, listener, c))
 				else:
@@ -513,7 +508,6 @@ static func _prepare_key_ctx(view: Dictionary, bare: Dictionary, listener: Dicti
 		"has_nw_ll": has_nw_ll,
 		"list_mix_max": list_mix_max,
 		"card_is_nw_ll": card_is_nw_ll,
-		"card_nw_broken": card_nw_broken,
 		"card_unmixed_err": card_unmixed_err,
 		"card_ll_mixable": card_ll_mixable,
 		"card_ll_night": card_ll_night,
@@ -653,21 +647,17 @@ static func _mix_key_fast_inner(ctx: Dictionary, idxs: Array, cards: Array, list
 	if listener != ctx.listener:
 		return _mix_key(ctx.view, listener, cards)
 	var cards_arr: Array = ctx.cards_arr
-	var card_nw_broken: Array = ctx.card_nw_broken
 	var card_ll_mixable: Array = ctx.card_ll_mixable
 	var card_ll_night: Array = ctx.card_ll_night
 	var card_ll_broken: Array = ctx.card_ll_broken
 	var card_native_mixed: Array = ctx.card_native_mixed
-	var lists_mixed := 0
 	var counts: Array = []
 	for pos in idxs:
-		if float(card_nw_broken[pos]) > 0.0:
-			lists_mixed += 1
-		elif bool(card_ll_mixable[pos]):
+		if bool(card_ll_mixable[pos]):
 			counts.append([int(card_ll_night[pos]), str(cards_arr[pos].get("id", "")), pos])
 	var count_pos := {}
 	if not counts.is_empty():
-		var max_counts: int = maxi(0, int(ctx.list_mix_max) - lists_mixed)
+		var max_counts: int = int(ctx.list_mix_max)
 		if max_counts > 0:
 			counts.sort_custom(func(a, b2): return a[0] > b2[0] or (a[0] == b2[0] and a[1] < b2[1]))
 			for k in range(mini(max_counts, counts.size())):
@@ -677,9 +667,6 @@ static func _mix_key_fast_inner(ctx: Dictionary, idxs: Array, cards: Array, list
 		if count_pos.has(pos):
 			var c: Dictionary = cards_arr[pos]
 			mixed.append([str(c.get("id", "")), float(card_ll_broken[pos]), true])
-		elif float(card_nw_broken[pos]) > 0.0:
-			var c: Dictionary = cards_arr[pos]
-			mixed.append([str(c.get("id", "")), float(card_nw_broken[pos]), false])
 		elif bool(card_native_mixed[pos]):
 			var c: Dictionary = cards_arr[pos]
 			mixed.append([str(c.get("id", "")), float(c.get("broken_chance", 0.0)), bool(c.get("count_mix", false))])
@@ -688,8 +675,8 @@ static func _mix_key_fast_inner(ctx: Dictionary, idxs: Array, cards: Array, list
 	return hash(mixed) if burden == 0 else hash([hash(mixed), burden])
 
 
-## The broken chance of each Night Watch list and Lamplighter count the judgement would mix, and
-## the error an unmixed list or a Monitor's report carries (SourceDoubt.unmixed_error)
+## The broken chance of each Lamplighter count the judgement would mix, and
+## the error a Night Watch's or a Monitor's report carries (SourceDoubt.unmixed_error)
 ## (CaseEval._list_broken), in the key itself: it reads the night's outings from the whole
 ## view, which the rest of the key leaves out (Lantern, Nov 19; the Lamplighter fix (b)). Exact
 ## whatever the chance reads; only makes the key finer, so lists stay as they were.
@@ -703,7 +690,7 @@ static func _mix_key_inner(view: Dictionary, listener: Dictionary, cards: Array)
 	var burden: int = 0
 	if cards.any(func(c): return Solver.Roles.burden_code(c) > 0):
 		burden = hash([Solver.Roles.burden_claim_factors(view, cards), Solver.Roles.missed_triggers(view, cards)])
-	if not cards.any(func(c): return str(c.get("kind", "")) == "report" and str(c.get("role", "")) in ["nightwatch", "wakeman", "lamplighter", "monitor"] or Maniac.doubted(view, c)):
+	if not cards.any(func(c): return str(c.get("kind", "")) == "report" and str(c.get("role", "")) in ["nightwatch", "lamplighter", "monitor"] or Maniac.doubted(view, c)):
 		return burden
 	var mixed: Array = []
 	for c in CaseEval._list_broken(view, cards, listener):
@@ -1567,13 +1554,6 @@ static func candidates(item_list: Array, seeds: Array, firsthand_ids: Array, mem
 			if it.key in before:
 				test.append(it.key)
 				continue
-			# A new Night Watch report since the last full rebuild can change which two lists are
-			# mixed as possibly broken (SourceDoubt._mix_selected: the latest two in the view), so an
-			# old list's weighing moves with no change to its own card: items holding one are
-			# re-tested then (Codex on #1186).
-			if bool(incremental_ctx.get("new_night_watch", false)) and _union(it.ids, it.get("ctx", [])).any(func(id): return str(by_id.get(id, {}).get("role", "")) == "nightwatch" and str(by_id.get(id, {}).get("kind", "")) == "report"):
-				test.append(it.key)
-				continue
 			# A Sexton's claim or toll weighs more each day it goes untold from day 4
 			# (RoleConstraints.sexton_silence_factors), with no card changing: re-tested daily
 			# (Codex on #1186).
@@ -1711,7 +1691,6 @@ static func core(run: Dictionary, by_id: Dictionary, item_list: Array, values: D
 		"block_residents": _block_residents(run.get("view", {})),
 		"seed_cards": seed_cards,
 		"prints": cur_prints,
-		"new_night_watch": held.any(func(id): return not memory.get("rebuild_known", {}).has(id) and str(by_id.get(id, {}).get("role", "")) == "nightwatch" and str(by_id.get(id, {}).get("kind", "")) == "report"),
 	})
 	out.rebuilt = plan.rebuilt
 	for key in plan.test:

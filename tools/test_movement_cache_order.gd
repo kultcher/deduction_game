@@ -125,7 +125,9 @@ func _init() -> void:
 		"regular_haunts": {},
 		"evil_count": 2,
 	}
-	var nw_relay: Dictionary = {"id": "cr_nw", "kind": "report", "source": x.id, "relay_source": y.id, "role": "nightwatch", "night": 1, "hearing_weight": 0.9, "relay_observed_at": {"day": 2}, "data": {"block": other, "seen": []}}
+	var nw_relay: Dictionary = {"id": "cr_nw", "kind": "report", "source": x.id, "relay_source": y.id, "role": "nightwatch", "night": 1, "hearing_weight": 0.9, "relay_observed_at": {"day": 2}, "data": {"block": other, "who": z.id, "out": false}}
+	# The same dead soul, through the same Medium, on another night: x is contested by y, whose relays go together where y is evil.
+	var home_relay: Dictionary = {"id": "cr_hm", "kind": "alibi", "source": x.id, "subject": x.id, "subjects": [x.id], "relay_source": y.id, "night": 0, "hearing_weight": 0.9, "relay_observed_at": {"day": 2}, "block": other}
 	var seer_weak: Dictionary = {"id": "cr_c1", "kind": "claim", "source": x.id, "role": "seer", "hearing_weight": 0.2}
 	var seer_strong: Dictionary = {"id": "cr_c1", "kind": "claim", "source": x.id, "role": "seer", "hearing_weight": 0.9}
 	var seen_x_c: Dictionary = {"id": "cr_s1", "kind": "sighting", "source": z.id, "subject": x.id, "subjects": [x.id], "block": other, "night": 1}
@@ -134,11 +136,11 @@ func _init() -> void:
 	LiveActivity._core_cache.clear()
 	LiveActivity._log_good_cache.clear()
 	LiveActivity._factor_handles.clear()
-	var f_weak: Array = LiveActivity._factors_core(c_view, [nw_relay, seer_weak, seen_x_c], [])
-	var f_strong_cached: Array = LiveActivity._factors_core(c_view, [nw_relay, seer_strong, seen_x_c], [])
+	var f_weak: Array = LiveActivity._factors_core(c_view, [nw_relay, home_relay, seer_weak, seen_x_c], [])
+	var f_strong_cached: Array = LiveActivity._factors_core(c_view, [nw_relay, home_relay, seer_strong, seen_x_c], [])
 	LiveActivity._contests_result_cache.clear()
 	LiveActivity._core_cache.clear()
-	var f_strong_fresh: Array = LiveActivity._factors_core(c_view, [nw_relay, seer_strong, seen_x_c], [])
+	var f_strong_fresh: Array = LiveActivity._factors_core(c_view, [nw_relay, home_relay, seer_strong, seen_x_c], [])
 	var c_weak: Array = f_weak[0].get("contests", [])
 	var c_strong_cached: Array = f_strong_cached[0].get("contests", [])
 	var c_strong_fresh: Array = f_strong_fresh[0].get("contests", [])
@@ -153,15 +155,15 @@ func _init() -> void:
 	var clerk_strong: Dictionary = {"id": "cr_clk", "kind": "claim", "source": x.id, "role": "clerk", "hearing_weight": 0.9}
 	LiveActivity._contests_result_cache.clear()
 	LiveActivity._core_cache.clear()
-	var f_no_clk: Array = LiveActivity._factors_core(c_view, [nw_relay, seen_x_c], [])
-	var f_clk_weak_cached: Array = LiveActivity._factors_core(c_view, [nw_relay, clerk_weak, seen_x_c], [])
+	var f_no_clk: Array = LiveActivity._factors_core(c_view, [nw_relay, home_relay, seen_x_c], [])
+	var f_clk_weak_cached: Array = LiveActivity._factors_core(c_view, [nw_relay, home_relay, clerk_weak, seen_x_c], [])
 	LiveActivity._contests_result_cache.clear()
 	LiveActivity._core_cache.clear()
-	var f_clk_weak_fresh: Array = LiveActivity._factors_core(c_view, [nw_relay, clerk_weak, seen_x_c], [])
-	var f_clk_strong_cached: Array = LiveActivity._factors_core(c_view, [nw_relay, clerk_strong, seen_x_c], [])
+	var f_clk_weak_fresh: Array = LiveActivity._factors_core(c_view, [nw_relay, home_relay, clerk_weak, seen_x_c], [])
+	var f_clk_strong_cached: Array = LiveActivity._factors_core(c_view, [nw_relay, home_relay, clerk_strong, seen_x_c], [])
 	LiveActivity._contests_result_cache.clear()
 	LiveActivity._core_cache.clear()
-	var f_clk_strong_fresh: Array = LiveActivity._factors_core(c_view, [nw_relay, clerk_strong, seen_x_c], [])
+	var f_clk_strong_fresh: Array = LiveActivity._factors_core(c_view, [nw_relay, home_relay, clerk_strong, seen_x_c], [])
 	var c_no_clk: Array = f_no_clk[0].get("contests", [])
 	var c_clk_wc: Array = f_clk_weak_cached[0].get("contests", [])
 	var c_clk_wf: Array = f_clk_weak_fresh[0].get("contests", [])
@@ -174,8 +176,8 @@ func _init() -> void:
 
 	# _list_mix cache parity (_core_cache + _log_good_cache):
 	# 1. Night Watch broken_chance changes reuse _core_cache and _log_good_cache and match fresh.
-	var nw_b1: Dictionary = {"id": "lm_nw", "kind": "report", "source": y.id, "role": "nightwatch", "night": 1, "broken_chance": 0.1, "data": {"block": other, "seen": [x.id]}}
-	var nw_b2: Dictionary = {"id": "lm_nw", "kind": "report", "source": y.id, "role": "nightwatch", "night": 1, "broken_chance": 0.35, "data": {"block": other, "seen": [x.id]}}
+	var nw_b1: Dictionary = {"id": "lm_nw", "kind": "report", "source": y.id, "role": "nightwatch", "night": 1, "broken_chance": 0.1, "data": {"block": other, "who": x.id, "out": true}}
+	var nw_b2: Dictionary = {"id": "lm_nw", "kind": "report", "source": y.id, "role": "nightwatch", "night": 1, "broken_chance": 0.35, "data": {"block": other, "who": x.id, "out": true}}
 	var lm_obs: Array = [nw_b1, seen_x_c]
 	var lm_obs2: Array = [nw_b2, seen_x_c]
 	LiveActivity._core_cache.clear()

@@ -49,7 +49,7 @@ func _chance_content() -> void:
 	var lamp: Dictionary = _report("lamp", "a", "lamplighter", 1, {"count": 2})
 	var q_lamp: float = CaseEval.chance_content(view, lamp)
 	check(q_lamp > 0.95, "a Lamplighter's count can't be checked in the worlds, so a bluff matches it for free (q=%.3f)" % q_lamp)
-	var nw: Dictionary = _report("nw", "a", "nightwatch", 1, {"block": "hill", "seen": ["b"]})
+	var nw: Dictionary = _report("nw", "a", "nightwatch", 1, {"block": "hill", "who": "b", "out": true})
 	check(is_equal_approx(CaseEval.chance_content(view, nw), CaseEval._chance_content_fixed(view, nw)),
 		"movement-checked readings keep the fixed chance (their content is checked by the movement model, not the report table)")
 	var arch: Dictionary = _report("arch", "a", "archivist", 0, {"pair": ["b", "c"], "role": "poisoner"})

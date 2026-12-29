@@ -207,10 +207,8 @@ const LINES = {
 	"day_only_here": "Nobody you can't count for yourself right here.",
 	"day_you_were_there": "You were there. I do hope your notes are better than your memory.",   # Michael, Dec 22
 	"duty_warden": "Spending a glamorous night standing guard outside {target}'s door.",
-	"duty_nightwatch": "Keeping watch over {block}, thrilling as damp cobblestones are.",
-	"nightwatch_withhold": "Knowing where I stood is quite enough; who wandered by can wait.",
-	"duty_wakeman": "Keeping the wake over {block}. The cobblestones were riveting.",
-	"wakeman_withhold": "You know where I sat. The name I came away with will keep.",
+	"duty_nightwatch": "Keeping the watch over {block}. The cobblestones were riveting.",
+	"nightwatch_withhold": "You know where I sat. The name I came away with will keep.",
 	"duty_lamplighter": "Making the nightly tour of the streetlamps, rain or shine.",
 	"duty_medium_hearth": "Sitting beside {target}'s cold hearth—delightful company, the dead.",
 	"duty_medium_plain": "Sitting beside a cold hearth—delightful company, the dead.",

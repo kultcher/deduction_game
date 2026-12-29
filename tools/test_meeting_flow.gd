@@ -392,7 +392,7 @@ func volunteered_sightings():
 	n.dialogue_memory.erase("night_accounts")
 	n.claimed_role = "nightwatch"
 	n.role = "nightwatch"
-	n.info_log = [{"role": "nightwatch", "day": 2, "shared": false, "data": {"block": "market", "seen": [t.id]}, "text": "a watch"}]
+	n.info_log = [{"role": "nightwatch", "day": 2, "shared": false, "data": {"block": "market", "who": t.id, "out": true}, "text": "a watch"}]
 	n.told_readings = 0
 	check(not Mind._public_sighting_allowed(w, n, away), "volunteering cannot bypass a withheld Night Watch reading")
 	var evil = w.minion()
