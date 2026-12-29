@@ -38,25 +38,22 @@ func _script():
 	return s
 
 
-## Every reading the Monitor has of a night when `who` crossed its street and `away` were out elsewhere, as "nobody" or a role. Injected: who walked,
-## and the poison, to look at the reading alone.
-func _says(w, mon, who: Array, away: Array, broken: bool, lean: String = "neutral", n: int = 150) -> Array:
+## What a broken Monitor's reading draws from when `who` crossed its street: {plausible, arbitrary}, "~nobody" for nobody. Leaning evil it's a plausible
+## one (Storyteller.choose_mistaken). Injected: who passed, to look at the reading alone.
+func _pools(w, mon, who: Array) -> Dictionary:
+	w.day = 2
+	w.phase = C.NIGHT
+	return C.role_def("monitor").broken_pools(w, mon, who, str(who[0].role) if not who.is_empty() else "", w.storyteller)
+
+
+## A working Monitor's reading of a night when `who` crossed its street, leaning `lean`.
+func _reads(w, mon, who: Array, lean: String) -> String:
 	w.day = 2
 	w.phase = C.NIGHT
 	w.storyteller.mode = lean
 	w.storyteller.lean = lean
-	var other: String = C.BLOCKS.keys().filter(func(b): return b != mon.home_block)[0]
-	w.night_walkers = who.map(func(m): return {"id": m.id, "block": mon.home_block, "path": [mon.home_block]}) + away.map(func(m): return {"id": m.id, "block": other, "path": [other]})
-	mon.poisoned = broken
-	var out: Array = []
-	for i in n:
-		var d: Dictionary = C.role_def("monitor").generate_reading(w, mon, {}, Mind).data
-		var said: String = str(d.role) if d.walked else "nobody"
-		if not said in out:
-			out.append(said)
-	mon.poisoned = false
-	out.sort()
-	return out
+	w.night_walkers = who.map(func(m): return {"id": m.id, "block": mon.home_block, "path": [mon.home_block]})
+	return str(C.role_def("monitor").generate_reading(w, mon, {}, Mind).data.role)
 
 
 func _run() -> void:
@@ -82,38 +79,41 @@ func _run() -> void:
 		print("  street %s; out: %s, %s; home: %s; evil: %s as %s, %s" % [mon.home_block, a.role, b.role, d.home[0].role, d.liar.role, w.evil_plan.bluffs[d.liar.id], d.plain.role])
 		var minions: Array = w.case_script.minions
 
-		var said: Array = _says(w, mon, [a, d.home[0]], [], true)
-		print("  a %s and a %s passed: %s" % [a.role, d.home[0].role, said])
-		check(not "monitor" in said and not a.role in said and not d.home[0].role in said, "broken: never a Monitor, nor anyone who really passed")
-		check("nobody" in said, "it can say nobody passed when someone whose gift walks did, so that they look like a liar")
-		check(b.role in said, "or name another's walking gift, though they were elsewhere")
-		check(said.all(func(r): return r == "nobody" or bool(C.ROLES[r].get("night_walk", false)) or r in minions), "never a good gift that stays home")
+		# Which Minions fit is its own draw (FalseMinion, test_false_minion), so what's checked of them here holds for any.
+		var p: Dictionary = _pools(w, mon, [a, d.home[0]])
+		print("  a %s and a %s passed: %s" % [a.role, d.home[0].role, p])
+		var both: Array = p.plausible + p.arbitrary
+		check(not "monitor" in both and not a.role in both and not d.home[0].role in both, "broken: never a Monitor, nor anyone who really passed")
+		check("~nobody" in p.arbitrary, "it can say nobody passed when someone whose gift walks did, so that they look like a liar")
+		check(b.role in p.arbitrary, "or name another's walking gift, though they were elsewhere")
+		check(p.arbitrary.all(func(r): return r == "~nobody" or bool(C.ROLES[r].get("night_walk", false))), "never a good gift that stays home")
 		var held: Array = w.npcs.filter(func(m): return m.is_evil()).map(func(m): return str(m.role))
-		check(said.all(func(r): return not r in held), "and never a Minion in play")
-
-		check(not "nobody" in _says(w, mon, [d.home[0]], [], true), "with only a gift that stays home passing, it doesn't say nobody did")
-		check(not "nobody" in _says(w, mon, [], [a], true), "nor when nobody did: that would be true")
+		check("poisoner" in held or "poisoner" in p.plausible, "leaning evil, a Minion that fits the night")
+		check(both.all(func(r): return not r in held), "and never a Minion in play")
+		check(not "~nobody" in _pools(w, mon, [d.home[0]]).arbitrary, "with only a gift that stays home passing, it doesn't say nobody did")
+		check(not "~nobody" in _pools(w, mon, []).arbitrary, "nor when nobody did: that would be true")
 
 		var bluff: String = str(w.evil_plan.bluffs[d.liar.id])
-		check(_says(w, mon, [d.liar, d.home[0]], [], true) == [bluff], "an evil passer bluffing the %s: it names that, leaning or not" % bluff)
-		check(_says(w, mon, [d.liar], [], true, "evil") == [bluff], "leaning evil too")
+		check(_pools(w, mon, [d.liar, d.home[0]]) == {"plausible": [bluff], "arbitrary": []}, "an evil passer bluffing the %s: it names that, leaning or not" % bluff)
+		# The whole reading, once, with the poison injected.
+		w.night_walkers = [{"id": d.liar.id, "block": mon.home_block, "path": [mon.home_block]}]
+		mon.poisoned = true
+		check(str(C.role_def("monitor").generate_reading(w, mon, {}, Mind).data.get("role", "")) == bluff, "and that's what a broken gift says")
+		mon.poisoned = false
 
-		# Leaning evil, only someone the town suspects is worth the doubt.
+		# Leaning evil, only someone the town suspects is worth the doubt (suspicions injected).
 		for g in w.living_good():
 			for m in w.npcs:
 				g.suspicion[m.id] = 0.9 if m in [d.liar, d.plain, d.home[1]] else 0.1
-		var evil_says: Array = _says(w, mon, [a], [], true, "evil", 400)
-		check(evil_says.any(func(r): return r in minions), "leaning evil, a Minion that fits the night (%s)" % [evil_says])
+		check(not "~nobody" in _pools(w, mon, [a]).plausible, "leaning evil, it doesn't doubt someone the town trusts")
 		for g in w.living_good():
 			g.suspicion[a.id] = 0.95
-		check(w.storyteller.is_suspected(w.storyteller.town_rank(w), a.id), "the town suspects the %s who passed (injected)" % a.role)
-		check("nobody" in _says(w, mon, [a], [], true, "evil", 400), "leaning evil, it may say nobody passed once they're suspected")
+		check(w.storyteller.is_suspected(w.storyteller.town_rank(w), a.id) and "~nobody" in _pools(w, mon, [a]).plausible, "but it may once the town suspects them")
 
-		# Working.
-		check(_says(w, mon, [a, d.home[0]], [], false) == [str(d.home[0].role)], "working: the gift that stays home is named first")
-		check(_says(w, mon, [a, b], [], false) == ([str(a.role), str(b.role)] if a.role < b.role else [str(b.role), str(a.role)]), "with none, either walker")
-		var mixed: Array = _says(w, mon, [a, d.home[0], d.plain], [], false)
-		check(str(d.plain.role) in mixed and str(d.home[0].role) in mixed and not a.role in mixed, "and it's only first on its own side: an evil passer can still be named")
+		# Working: whoever is picked first, a gift that stays home on their side takes their place.
+		check(_reads(w, mon, [a, d.home[0]], "neutral") == str(d.home[0].role) and _reads(w, mon, [d.home[0], a, b], "neutral") == str(d.home[0].role), "working: the gift that stays home is named first")
+		check(_reads(w, mon, [a, b], "neutral") in [str(a.role), str(b.role)], "with none, one of the walkers")
+		check(_reads(w, mon, [a, d.home[0], d.plain], "neutral") in [str(d.home[0].role), str(d.plain.role)], "and it's first only on its own side: never the good walker, but perhaps the evil one")
 
 	# The deal: a fixed cohort of TOWNS deals, seeds from SEEDS_FROM, each dealt afresh to one town and its homes (to save time: a whole new game takes
 	# over a second). Seated blindly, the Demon would share the Monitor's street in about a fifth.

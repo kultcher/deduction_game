@@ -393,31 +393,36 @@ static func _walks(role: String) -> bool:
 ##   - it names a Minion that isn't in play and fits the night, by the rules evil's bluff keeps (FalseMinion.for_night);
 ##   - or it casts doubt on a good person (_doubts). Leaning evil, only on one the town already suspects.
 func _broken_reading(w, n, passers: Array, read: String, roles: Array, st) -> Array:
-	var never: Array = ["monitor", read] + passers.map(func(m): return str(m.role))
 	var ctx: Dictionary = {"for": n.id, "truth": read if not passers.is_empty() else "nobody"}
-	var backed: Array = []
-	for m in passers.filter(func(x): return x.is_evil()):
-		var bluff: String = str(m.claimed_role) if m.claim_public else str(w.evil_plan.get("bluffs", {}).get(m.id, ""))
-		if _walks(bluff) and not bluff in never and not bluff in backed:
-			backed.append(bluff)
-	if not backed.is_empty():
-		return [true, str(st.choose_mistaken(w, "monitor_broken", backed, [], ctx))]
-	var minions: Array = load("res://sim/false_minion.gd").for_night(w, n, n.home_block, w.day).filter(func(r): return not r in never)
-	var rank: Array = st.town_rank(w)
-	var plausible: Array = minions + _doubts(w, n, passers, never, func(m): return st.is_suspected(rank, m.id))
-	var arbitrary: Array = _doubts(w, n, passers, never, func(_m): return true)
-	if arbitrary.is_empty():
-		arbitrary = minions
-	var picked = st.choose_mistaken(w, "monitor_broken", plausible, arbitrary, ctx)
+	var pools: Dictionary = broken_pools(w, n, passers, read, st)
+	var picked = st.choose_mistaken(w, "monitor_broken", pools.plausible, pools.arbitrary, ctx)
 	if picked == null:
 		# Nothing with a purpose fits: "nobody" if someone passed, else a role that walks.
-		var left: Array = roles.filter(func(r): return not r in never)
+		var left: Array = roles.filter(func(r): return not r in _never(passers, read))
 		var walking: Array = left.filter(func(r): return _walks(str(r)))
 		picked = NOBODY if not passers.is_empty() else st.choose_mistaken(w, "monitor_broken", walking if not walking.is_empty() else left, [], ctx)
 	return [false, ""] if picked == null or str(picked) == NOBODY else [true, str(picked)]
 
 
 const NOBODY = "~nobody"
+
+## What it draws from: {plausible, arbitrary}, as Storyteller.choose_mistaken takes them. Leaning evil it's a plausible one.
+static func broken_pools(w, n, passers: Array, read: String, st) -> Dictionary:
+	var never: Array = _never(passers, read)
+	var backed: Array = []
+	for m in passers.filter(func(x): return x.is_evil()):
+		var bluff: String = str(m.claimed_role) if m.claim_public else str(w.evil_plan.get("bluffs", {}).get(m.id, ""))
+		if _walks(bluff) and not bluff in never and not bluff in backed:
+			backed.append(bluff)
+	if not backed.is_empty():
+		return {"plausible": backed, "arbitrary": []}
+	var minions: Array = load("res://sim/false_minion.gd").for_night(w, n, n.home_block, w.day).filter(func(r): return not r in never)
+	var rank: Array = st.town_rank(w)
+	var doubts: Array = _doubts(w, n, passers, never, func(_m): return true)
+	return {"plausible": minions + _doubts(w, n, passers, never, func(m): return st.is_suspected(rank, m.id)), "arbitrary": doubts if not doubts.is_empty() else minions}
+
+static func _never(passers: Array, read: String) -> Array:
+	return ["monitor", read] + passers.map(func(m): return str(m.role))
 
 ## What would cast doubt on a good person `on` picks (Michael, Dec 28): "nobody", when one whose gift walks did pass, so that they look like a liar; or
 ## the walking gift of one who was elsewhere, so that their account of the night looks wrong. Not a gift that stays home, which only an Unrequited
