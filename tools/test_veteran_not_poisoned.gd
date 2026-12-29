@@ -48,7 +48,9 @@ func _run() -> void:
 	var full: Dictionary = Live.test_juror(g, value)
 	var without: Dictionary = Live.test_juror(g, CasePulls._without(value, [str(told.id)]))
 	print("  with his word %s %.2f, without it %s %.2f" % [full.category, full.lr, without.category, without.lr])
-	check(str(full.category) == "strong" and str(without.category) == "moderate", "his word makes the case Strong, where it was Moderate without it")
+	# What his word adds, not the grade: the Vindictus rule (#1660) weakens the rest of this case, and Michael accepted Moderate for it (Dec 29). It added a
+	# third with that rule and without it (2.56 to 3.40, 2.88 to 3.89), and next to nothing while the town thought it poisoned (2.88 to 2.91).
+	check(float(full.lr) >= 1.25 * float(without.lr), "his word makes the case at least a quarter stronger")
 	# The player's own choices on it, in the Workshop.
 	var RC = preload("res://workshop/reading_challenges.gd")
 	var view: Dictionary = Live.view(g)
