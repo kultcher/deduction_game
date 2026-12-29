@@ -56,14 +56,26 @@ static func for_hanged(w, n, ex, night: int) -> String:
 
 ## The Minions readings have tied to `id`, the latest first: those the town has heard, whoever told them, and those `n` has heard of.
 static func tied_to(w, n, id: String) -> Array:
+	var found: Array = _told_the_town(w)
+	for it in n.intel.values():
+		if str(it.get("kind", "")) == "heard_reading" and it.get("entry") is Dictionary and _evil().plausibly_heard(n, it) and _stands(w, str(it.get("about", "")), it["entry"]):
+			found.append(it["entry"])
+	return _named_in(w, found, id)
+
+## The Minions the readings the town has heard have tied to `id`, the latest first: what a broken gift's reading of them follows, which is the
+## Storyteller's choice and not one evil's (Michael, Dec 28; docs/roles/gravedigger.md).
+static func tied_before_town(w, id: String) -> Array:
+	return _named_in(w, _told_the_town(w), id)
+
+static func _told_the_town(w) -> Array:
 	var found: Array = []
 	for src in w.npcs:
 		for e in src.info_log:
 			if not e.get("disowned", false) and not Gifts.withdrawn(e) and _evil().told_town(w, src.id, int(e.get("day", -1)), str(e.get("role", "")), bool(e.get("late", false))):
 				found.append(e)
-	for it in n.intel.values():
-		if str(it.get("kind", "")) == "heard_reading" and it.get("entry") is Dictionary and _evil().plausibly_heard(n, it) and _stands(w, str(it.get("about", "")), it["entry"]):
-			found.append(it["entry"])
+	return found
+
+static func _named_in(w, found: Array, id: String) -> Array:
 	found.sort_custom(func(a, b): return int(a.get("day", -1)) > int(b.get("day", -1)))
 	var out: Array = []
 	for e in found:
