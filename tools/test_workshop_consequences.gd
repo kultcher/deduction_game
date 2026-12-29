@@ -77,7 +77,7 @@ func _run() -> void:
 	check(unsubstantiated.effects.values().all(func(e): return is_zero_approx(e.requested)), "a bare linked accusation supplies no belief change")
 	check(_claim(unsubstantiated, unsupported).note.contains("No attended evidence"), "unsupported intermediate accusation is identified")
 	var misquoted_view = view.duplicate(true)
-	Solver.card_by_id(misquoted_view, "watch1").data.seen.append("bart")
+	Solver.card_by_id(misquoted_view, "watch1").data.merge({"who": "bart", "out": true}, true)
 	var bad_watch = Solver.empty_case()
 	bad_watch.cards = ["watch1"]
 	var firsthand = Jury.evaluate(misquoted_view, bad_watch, session.baseline[0].duplicate(true))

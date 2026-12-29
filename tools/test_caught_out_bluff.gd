@@ -152,7 +152,7 @@ func _run(sd: int) -> void:
 	m.dialogue_memory["double_claim"] = {"day": w.day, "rival": w.living_good()[0].id, "role": x[2]}
 	_check(CaughtOut.before_claim(w, m) == "" and CaughtOut.asked_gift(w, m).is_empty(), "a double claim it chose isn't dropped")
 
-	# The spare it takes: not the Lamplighter once it knows of a Night Watch, and none if it has told of seeing from its window.
+	# The spare it takes: the Lamplighter even beside a Night Watch, which names one person (Michael, Dec 28), and none if it has told of seeing from its window.
 	x = _fresh(sd)
 	w = x[0]; m = x[1]
 	w.bluffs = ["lamplighter"]   # injected: the only spare
@@ -163,7 +163,7 @@ func _run(sd: int) -> void:
 	var watcher = w.living_good()[0]
 	var claims: Array = w.public_claims.duplicate()
 	w.public_claims.append({"who": watcher.id, "role": "nightwatch", "day": w.day})   # injected: only the claim matters here
-	_check(had == ["lamplighter"] and Press.spare_walking_gifts(w, m, 1).is_empty(), "knowing of a Night Watch, it doesn't take the Lamplighter (%s before)" % str(had))
+	_check(had == ["lamplighter"] and Press.spare_walking_gifts(w, m, 1) == had, "knowing of a Night Watch, it may still take the Lamplighter (%s before)" % str(had))
 	w.public_claims = claims
 	m.beliefs.append({"kind": "saw", "who": watcher.id, "loc": "", "block": m.home_block, "day": 1, "phase": C.NIGHT, "how": "window", "detail": "street"})
 	m.told_to["player|saw:%s:1" % watcher.id] = true   # injected: it told the player of seeing this from its window

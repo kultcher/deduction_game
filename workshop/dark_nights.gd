@@ -70,7 +70,7 @@ static func says(card: Dictionary) -> String:
 		"report":
 			if bool(card.get("duty_only", false)):
 				return ""
-			# A list, or a Wakeman's word on one person (WatchReports).
+			# A watch's word on one person (WatchReports).
 			if WatchReports.is_watch(card):
 				return "nobody" if WatchReports.seen(card).is_empty() else "seen"
 	return ""

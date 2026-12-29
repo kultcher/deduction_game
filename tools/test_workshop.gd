@@ -86,7 +86,7 @@ func _init() -> void:
 	c.cards = ["watch2", "lamp2"]
 	c.conclusion.type = "evil"
 	var movement = Solver.analyze(view, c)
-	check(movement.movement["2"].compatible == 1 and movement.movement["2"].forced_out.size() == 4, "Watch and Lamplighter jointly account for four walkers, excluding the lamp from its own count")
+	check(movement.movement["2"].compatible == 7 and movement.movement["2"].forced_out.size() == 3, "Watch and Lamplighter jointly place the lamp, the watcher and the one it saw, and leave the count's third walker open among the other seven")
 	c = Solver.empty_case()
 	c.cards = ["survey", "rumor", "dowse"]
 	c.conclusion.target = "hollis"

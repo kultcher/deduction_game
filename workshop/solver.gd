@@ -610,7 +610,7 @@ static func _report_table_cs(view: Dictionary, universe_key: String, u_worlds: A
 						content_mode = 1
 						handled = true
 				elif rdef != null and rdef.shape == "NIGHT_SPOT":
-					# The Wakeman only ever learns of someone alive that night, seen there or not. Its account of the round
+					# The Night Watch only ever learns of someone alive that night, seen there or not. Its account of the round
 					# alone names nobody.
 					if not card.get("duty_only", false) and not History.alive_at_night(view, str(data.get("who", "")), int(card.get("night", -1))):
 						content_mode = 1
@@ -876,7 +876,7 @@ static func content_sig(view: Dictionary, world: Dictionary) -> int:
 	return int(world.__key)
 
 ## Roles whose report content can fail in a world (the rest only need a valid source).
-const CONTENT_ROLES = ["gainsayer", "surveyor", "diviner", "dowser", "rumormonger", "nightwatch", "wakeman", "warden", "medium", "gravedigger", "chronicler", "augur", "magistrate", "coroner", "registrar", "monitor", "confessor"]
+const CONTENT_ROLES = ["gainsayer", "surveyor", "diviner", "dowser", "rumormonger", "nightwatch", "warden", "medium", "gravedigger", "chronicler", "augur", "magistrate", "coroner", "registrar", "monitor", "confessor"]
 
 static var _bits: Dictionary = {}
 
@@ -1041,7 +1041,7 @@ static func _solve(view: Dictionary, cards: Array, positions: Dictionary = {}, a
 		for k_i in range(surviving_indices.size()):
 			worlds[k_i] = u_worlds[surviving_indices[k_i]]
 
-	var movement_cards: Array = cards.filter(func(c): return c.kind in ["sighting", "alibi"] or (c.kind == "report" and c.get("role", "") in ["nightwatch", "wakeman", "lamplighter"]))
+	var movement_cards: Array = cards.filter(func(c): return c.kind in ["sighting", "alibi"] or (c.kind == "report" and c.get("role", "") in ["nightwatch", "lamplighter"]))
 	if view.get("world_options", {}).get("roles", false) and not worlds.is_empty():
 		# One role table for the surviving worlds (same answers as fits per world).
 		var fit: PackedByteArray = Roles.fits_table(view, worlds, cards, knowledge, answers, false, u_handle, surviving_indices)
@@ -1243,7 +1243,7 @@ static func movement_for(view: Dictionary, cards: Array, answers: Dictionary = {
 	if Activity.available(view):
 		return Activity.routes(view, cards, answers, knowledge)
 	var ids: Array = view.people.map(func(p): return p.id)
-	var movement_cards: Array = cards.filter(func(c): return c.kind in ["sighting", "alibi"] or (c.kind == "report" and c.get("role", "") in ["nightwatch", "wakeman", "lamplighter"]))
+	var movement_cards: Array = cards.filter(func(c): return c.kind in ["sighting", "alibi"] or (c.kind == "report" and c.get("role", "") in ["nightwatch", "lamplighter"]))
 	var movement_key = JSON.stringify([ids, movement_cards, answers, knowledge])
 	if not movement_cache.has(movement_key):
 		if movement_cache.size() > 256:
@@ -2121,7 +2121,7 @@ static func _movement_cs(view: Dictionary, cards: Array, answers: Dictionary, kn
 	var card_cursor: int = 0
 
 	for night in observed_nights:
-		var relevant: Array = cards.filter(func(c): return not c.get("quoted", false) and c.get("night", -1) == night and (c.kind in ["sighting", "alibi"] or c.get("role", "") in ["nightwatch", "wakeman", "lamplighter"]))
+		var relevant: Array = cards.filter(func(c): return not c.get("quoted", false) and c.get("night", -1) == night and (c.kind in ["sighting", "alibi"] or c.get("role", "") in ["nightwatch", "lamplighter"]))
 		if relevant.is_empty():
 			continue
 		var n_str: String = str(night)
@@ -2405,7 +2405,7 @@ static func reading_holds_table(view: Dictionary, report: Dictionary, at = null)
 		# The graded test weighs the reader's honesty separately (r), so the source's
 		# alignment, claimed role and relayer stay out of the mask (Codex, #142).
 		var rule: String = preload("res://workshop/reading_challenges.gd").graded_rule
-		if rule in ["roles", "roles_source"] and str(report.get("role", "")) in ["archivist", "clerk", "coroner", "gravedigger", "registrar", "martyr", "nightwatch", "wakeman", "warden", "veteran", "seer"]:
+		if rule in ["roles", "roles_source"] and str(report.get("role", "")) in ["archivist", "clerk", "coroner", "gravedigger", "registrar", "martyr", "nightwatch", "warden", "veteran", "seer"]:
 			var content: Dictionary = report.duplicate(true)
 			if rule == "roles":
 				content["content_only"] = true

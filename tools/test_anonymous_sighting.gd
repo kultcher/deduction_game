@@ -155,7 +155,7 @@ func _init() -> void:
 	# count as certain.
 	var listener = goods[4]
 	var nw_card: Dictionary = {"kind": "info", "role": "nightwatch", "source": witness.id, "via": teller.id, "anonymous": true, "hearing": "private",
-		"day": 1, "phase": C.NIGHT, "data": {"seen": [subject.id], "block": block}, "text": "NWPRIVATE"}
+		"day": 1, "phase": C.NIGHT, "data": {"who": subject.id, "out": true, "block": block}, "text": "NWPRIVATE"}
 	var nw_receipt: Dictionary = Evidence.normalize_card(nw_card)
 	Mind.ledger_hear(g.w, listener, "heard:" + nw_receipt.id, [], 0.4, [teller.id, 1, "report"],
 		{"kind": "tell", "workshop_card": nw_receipt, "workshop_teller": teller.id, "workshop_origin": teller.id, "workshop_public": false})

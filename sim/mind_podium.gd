@@ -425,7 +425,7 @@ static func _alibi_home(d, nd: int) -> Dictionary:
 
 # ---------------------------------------------------------------- press card
 
-## A Night Watch (or Wakeman) reading naming `d` as seen out (a night sighting stored as `info`).
+## A Night Watch reading naming `d` as seen out (a night sighting stored as `info`).
 static func _is_nightwatch_sighting(d, card: Dictionary) -> bool:
 	return str(card.get("kind", "")) == "info" and str(card.get("source", "")) != d.id and d.id in Gifts.seen_out(card)
 

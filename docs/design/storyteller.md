@@ -318,7 +318,9 @@ someone the Demon killed, or someone the town saw proven good, as for the Graved
 
 **Dec 6 (Michael):** the judge reads a Marked registration at 65%, replacing the Dec 5 even odds. The Storyteller uses 65%, 80% or 50% by lean.
 
-**Decided, not yet built (Michael, Dec 28):** no reading says "the Demon" unless a Scion could have risen; a broken reading's Minion follows what earlier readings suggest; and when it names another good role, it makes the dead
+**"The Demon" (Michael, Dec 28):** no reading of someone who wasn't the Demon says so unless a Scion could have risen: on the script, with five or more alive before the hanging. Built (`demon_roles` in `sim/roles/gravedigger.gd`).
+
+**Decided, not yet built (Michael, Dec 28):** a broken reading's Minion follows what earlier readings suggest; and when it names another good role, it makes the dead
 person look like they were hiding a valuable gift or baiting the Demon. See [the role](../roles/gravedigger.md#part-3-where-they-differ).
 
 ## Lamplighter
@@ -389,14 +391,32 @@ home; and the deal leans heavily against a walking Demon living on the Monitor's
 
 ## Night Watch
 
-- **What does the Storyteller choose?** For a healthy reading, the watch reports everyone else who moved through the watched block. For a mistaken reading, the Storyteller chooses whom the report names and whom it leaves out.
-- **When is it fixed?** No standing choice. Resolve the report for the block watched that night.
-- **How can a true reading help good?** It shows who actually moved through that block, giving the town a way to check claims and reconstruct routes.
-- **How can a true reading favor evil?** The watch establishes presence. The town can draw the wrong conclusion about why a good person was there.
-- **How can a mistaken reading help evil?** Add a plausible false sighting of one of evil's scapegoats and omit real evil activity. An evil NPC whose claimed night duty already explains their presence can stay on the list.
-- **Additional considerations.** When multiple people really moved through the block, prefer to keep at least one real sighting in the mistaken report. That gives witnesses something they can corroborate. Other entries can be fabricated or omitted.
+Walks to a block each night and learns of one person who was out there, or one who wasn't. People at home don't count as there. With nobody out it is always "wasn't", and it is never told that the block was empty.
 
-**Batch 4 (decided Dec 7, built in #858): a broken reading under the evil lean.** It shows the Demon away from the kill block when not watching it; shows the scapegoat when watching it; elsewhere shows a non-walking good soul. Plus any good soul really there.
+*These were the Wakeman's rules, an experiment (Michael, Dec 24). They replaced the first Night Watch, which learned of everyone who passed, and took its name (Michael, Dec 28).*
+
+- **What does the Storyteller choose?** Which kind of answer, and whom it names. It prefers "was there" when it can.
+- **When is it fixed?** No standing choice. It is resolved for the block walked to that night.
+- **A sound gift generally helps good.** It tells of someone out when it can: an evil soul first, then a good walker evil has been framing, seen where their gift takes them,
+  then anyone else.
+- **With nobody to tell of, "wasn't there"** goes by where people live (Michael, Dec 26). Not seeing someone away from their own street says little, but on it, it says they
+  never left home to kill. So:
+  1. someone good evil is framing, whom the town has come to suspect, if they live on that block or the murder was there;
+  2. otherwise anyone who lives there, evil included, at random;
+  3. if nobody else lives there, anyone who wasn't there, at random.
+
+  Someone is always being framed, so a frame counts only once it's working: the living good suspect them, on average, at least twice as much as they do the living in general
+  (`FRAME_WORKS_RATIO`; Michael, Dec 26). Suspicion isn't a chance of being evil, so a fixed floor such as 40% would almost never apply.
+- **Leaning evil** it's still true, but any true answer will do, "was there" when it can.
+- **At the murder,** if only good souls walked there, it tells of someone who didn't instead, chosen the same way, since being seen there would hurt them.
+- **Its own face** (Michael, Dec 28; the order is Quill's small call, from Seneschal's suggestion). When a Changeling walks there in the watcher's own face, a sound gift tells of that
+  before anything else but someone evil out at the murder, and names nobody. Leaning evil, it's one true sighting among the rest, drawn evenly. When something else is chosen, it says nothing of the
+  face. A broken one never tells of it.
+- **It never says** "wasn't there" of someone who walked there behind a stolen face.
+- **A night nobody can be seen** (Vindictus) reads like any quiet one: always "wasn't".
+- **Broken: wrong three times in four,** whichever way the Storyteller leans, so nobody can simply turn it round (Michael, Dec 24). The rest of
+  the time it gives an ordinary true answer, "was there" when it can, without the lean towards helping good.
+- **When it's wrong,** it never clears evil's Demon frame, and nor does it when it's right. Its harmful answers clear the Demon or show the Demon frame at a murder; elsewhere they show the Demon while it hunted another block, or else evil's Minion frame out walking. Leaning evil it gives those; otherwise about half the time, and another false one the rest.
 
 ## Psychologist
 
@@ -503,30 +523,6 @@ home; and the deal leans heavily against a walking Demon living on the Monitor's
 **Dec 8 (Michael), its description:** "The first time the Demon attacks the Veteran, they survive. If they still live, they learn which block the attacker came from." Built with batch 4 (#858); the Field Manual and Workshop note follow it (#862).
 
 **Dec 8 (Michael), the information changes:** a surviving Veteran learns the attacker's **home block**, where it came from, not the last block on its route. That matches the new description, "they learn which block the attacker came from". Built in #864 (Quill).
-
-## Wakeman
-
-*Experimental (Michael, Dec 24); the name is a placeholder.* The Night Watch rework: walks to a block each night and learns of one person who was out there, or one who wasn't. People at home don't count as there. With nobody out it is always "wasn't", and it is never told that the block was empty.
-
-- **What does the Storyteller choose?** Which kind of answer, and whom it names. It prefers "was there" when it can.
-- **When is it fixed?** No standing choice. It is resolved for the block walked to that night.
-- **A sound gift generally helps good.** It tells of someone out when it can: an evil soul first, then a good walker evil has been framing, seen where their gift takes them,
-  then anyone else.
-- **With nobody to tell of, "wasn't there"** goes by where people live (Michael, Dec 26). Not seeing someone away from their own street says little, but on it, it says they
-  never left home to kill. So:
-  1. someone good evil is framing, whom the town has come to suspect, if they live on that block or the murder was there;
-  2. otherwise anyone who lives there, evil included, at random;
-  3. if nobody else lives there, anyone who wasn't there, at random.
-
-  Someone is always being framed, so a frame counts only once it's working: the living good suspect them, on average, at least twice as much as they do the living in general
-  (`FRAME_WORKS_RATIO`; Michael, Dec 26). Suspicion isn't a chance of being evil, so a fixed floor such as 40% would almost never apply.
-- **Leaning evil** it's still true, but any true answer will do, "was there" when it can.
-- **At the murder,** if only good souls walked there, it tells of someone who didn't instead, chosen the same way, since being seen there would hurt them.
-- **It never says** "wasn't there" of someone who walked there behind a stolen face.
-- **A night nobody can be seen** (Vindictus) reads like any quiet one: always "wasn't".
-- **Broken: wrong three times in four,** whichever way the Storyteller leans, so nobody can simply turn it round (Michael, Dec 24). The rest of
-  the time it gives an ordinary true answer, "was there" when it can, without the lean towards helping good.
-- **When it's wrong,** it never clears evil's Demon frame, and nor does it when it's right. Its harmful answers clear the Demon or show the Demon frame at a murder; elsewhere they show the Demon while it hunted another block, or else evil's Minion frame out walking. Leaning evil it gives those; otherwise about half the time, and another false one the rest.
 
 ## Warden
 

@@ -6,6 +6,8 @@
 ##   godot --headless --path . --script res://tools/test_frame_planter_fixes.gd
 extends SceneTree
 
+const Gifts = preload("res://sim/gifts.gd")
+
 const Game = preload("res://game/game.gd")
 const Evil = preload("res://sim/evil.gd")
 const C = preload("res://sim/content.gd")
@@ -35,7 +37,7 @@ func _scene(w, block: String, sg) -> void:
 	w.evil_plan["one_frame"] = true  # the planter's mechanics, with one frame (two frames have test_evil_frames)
 
 func _watch(m, block: String) -> Dictionary:
-	var e: Dictionary = {"role": "nightwatch", "day": 1, "fake": true, "shared": false, "data": {"block": block, "seen": []}, "text": "I watched %s: no one passed" % C.block_name(block)}
+	var e: Dictionary = {"role": "nightwatch", "day": 1, "fake": true, "shared": false, "data": {"block": block, "who": m.id, "out": false}, "text": "I watched %s: I didn't see someone out" % C.block_name(block)}
 	m.info_log.append(e)
 	if m.shadow != null:
 		m.shadow.info_log.append(e.duplicate(true))  # its good self holds its own copy, as in play
@@ -121,13 +123,13 @@ func _init() -> void:
 		var winner: Dictionary = wa if chosen == a.id else wb
 		var loser_text: String = tb if chosen == a.id else ta
 		var logged: bool = w.dlog.entries.any(func(x): return x["type"] == "think" and x["actor"] == chosen and x.get("data", {}).get("rewrite", false))
-		var winner_rewritten: bool = sg.id in winner.get("data", {}).get("seen", [])
+		var winner_rewritten: bool = sg.id in Gifts.seen_out(winner)
 		# Its good self holds the rewritten report too (playtest 35941, B2: Hollis argued from the first).
 		var wm = w.by_id[chosen]
-		var shadow_ok: bool = wm.shadow == null or not winner_rewritten or wm.shadow.info_log.any(func(x): return x.get("fake", false) and str(x.get("role", "")) == "nightwatch" and int(x.get("day", -1)) == 1 and sg.id in x.get("data", {}).get("seen", []))
+		var shadow_ok: bool = wm.shadow == null or not winner_rewritten or wm.shadow.info_log.any(func(x): return x.get("fake", false) and str(x.get("role", "")) == "nightwatch" and int(x.get("day", -1)) == 1 and sg.id in Gifts.seen_out(x))
 		if not shadow_ok:
 			print("FAIL detail: the good self kept the first report: %s" % str(wm.shadow.info_log.filter(func(x): return str(x.get("role", "")) == "nightwatch")))
-		if str(loser["text"]) == loser_text and loser["data"]["seen"].is_empty() and (not winner_rewritten or logged) and shadow_ok:
+		if str(loser["text"]) == loser_text and Gifts.seen_out(loser).is_empty() and (not winner_rewritten or logged) and shadow_ok:
 			rewrites_ok += 1
 		# A planted sighting: fetching it logs nothing (Codex on #569); told to the Demonologist,
 		# it's logged as a lie once.

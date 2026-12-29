@@ -547,7 +547,7 @@ func _movement_challenge() -> void:
 	var g = _game()
 	var n = g.w.npcs[0]
 	var p: Array = g.w.npcs
-	var watch: int = GameBoard.add_card(g, {"kind": "info", "source": p[2].id, "role": "nightwatch", "day": 1, "phase": 3, "data": {"block": p[1].home_block, "seen": [p[1].id]},
+	var watch: int = GameBoard.add_card(g, {"kind": "info", "source": p[2].id, "role": "nightwatch", "day": 1, "phase": 3, "data": {"block": p[1].home_block, "who": p[1].id, "out": true},
 		"text": "%s nightwatch day 1 on %s: %s" % [p[2].id, p[1].home_block, p[1].id]})
 	_texts[watch] = g.board[watch - 1].text
 	var seen: int = GameBoard.add_card(g, {"kind": "sighting", "subject": [p[1].id], "day": 1, "phase": 3, "source": p[6].id, "block": p[3].home_block,

@@ -128,7 +128,7 @@ func _main() -> void:
 	# A plan whose worlds have no identities yet (nobody has told it a reading that names a
 	# Demon): a Seer reading built for it opens them, so "the Demon is in the pair" isn't false in
 	# every world (Beadle on #782).
-	var nw: Dictionary = {"day": 0, "phase": 3, "role": "nightwatch", "data": {"block": "square", "seen": [x.id]}}
+	var nw: Dictionary = {"day": 0, "phase": 3, "role": "nightwatch", "data": {"block": "square", "who": x.id, "out": true}}
 	check(LieGuilt.reading_false(w, x, a.id, nw).is_empty(), "a Night Watch list stays on the sighting path")
 	# Told: the plan's own copy, and the judge's own number for the teller.
 	Social._deliver(w, a, x, {"kind": "reading", "entry": entry, "about": "", "from": a.id, "key": "reading:0:archivist:test"})

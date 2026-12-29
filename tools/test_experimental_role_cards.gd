@@ -1,5 +1,5 @@
-## How the experimental roles look to the player (Michael, Dec 24): the Diviner's and the Wakeman's cards on the Workshop
-## and the board, the Wakeman's murder tag, and the end-of-game line about a night the Vindictus hid everyone.
+## How the experimental roles look to the player (Michael, Dec 24): the Diviner's card, and the Night Watch's (the Wakeman's until Dec 28) on the Workshop
+## and the board, the Night Watch's murder tag, and the end-of-game line about a night the Vindictus hid everyone.
 ##   godot --headless --path . --script res://tools/test_experimental_role_cards.gd
 extends SceneTree
 const Seeds = preload("res://tools/fixture_seeds.gd")
@@ -31,18 +31,18 @@ func _init() -> void:
 static func dealt_from():
 	var s = ScriptDef.default_script()
 	s.name = "Experimental cards test"
-	s.town = s.town.map(func(r): return {"dowser": "diviner", "nightwatch": "wakeman"}.get(r, r))
-	s.forced = ["diviner", "wakeman"]
+	s.town = s.town.map(func(r): return {"dowser": "diviner"}.get(r, r))
+	s.forced = ["diviner", "nightwatch"]
 	return s
 
 func _run() -> void:
-	for r in ["diviner", "wakeman", "vindictus"]:
+	for r in ["diviner", "vindictus"]:
 		check(ResourceLoader.exists("res://assets/ui/roles/%s.png" % r), "%s has an icon of its own" % r)
 	var found: Dictionary = Seeds.search_deal(func(g):
 		var dv = g.w.living_with_role("diviner")
-		var wm = g.w.living_with_role("wakeman")
+		var wm = g.w.living_with_role("nightwatch")
 		return {"dv": dv, "wm": wm} if [dv, wm].all(func(n): return n != null and n.alive and n.secret_mod == "" and not n.gift_broken()) else {}, 10, Seeds.SEEDS_FROM, 60, dealt_from)
-	check(not found.is_empty(), "a 10-person town with a sound Diviner and a sound Wakeman")
+	check(not found.is_empty(), "a 10-person town with a sound Diviner and a sound Night Watch")
 	if found.is_empty():
 		_done()
 		return
@@ -78,7 +78,7 @@ func _run() -> void:
 		check(shown == read and lay.faces.all(func(el): return el.field == ("pick:" + str(el.p) if yes else "")), "and shows who it read, %s" % ("to pick the Minion from" if yes else "with nothing to pick"))
 		var why: Array = Whys._report_why_pair(Live.view(g), lay.card, good[0].id, dv.id)
 		check(("sensed a Minion" if yes else "sensed no Minion") in why[0] and why[0].begins_with("my own") and why[1].begins_with("the Diviner"), "and as a reason it reads: %s" % why[0])
-	await _wakeman(g, found.wm, good)
+	await _night_watch(g, found.wm, good)
 	_pressed(g, found.wm, dv)
 	_dark_line()
 	_done()
@@ -109,9 +109,9 @@ func _judged(g, card: Dictionary, target: String) -> Dictionary:
 	board.connect_cards("e:" + str(Live.Evidence.normalize_card(card).id), root_id)
 	return Live.test_juror(g, board.compile(root_id))
 
-func _wakeman(g, wm, good: Array) -> void:
+func _night_watch(g, wm, good: Array) -> void:
 	var w = g.w
-	Seeds.inject_claim(wm, "wakeman")
+	Seeds.inject_claim(wm, "nightwatch")
 	var today: int = w.day
 	var now: int = w.phase
 	var other = good.filter(func(n): return n != wm)[0]
@@ -124,8 +124,8 @@ func _wakeman(g, wm, good: Array) -> void:
 		w.night_walkers = [{"id": other.id, "block": "market", "path": ["market"], "why": "test"}] if out else []
 		wm.history[w.time_key(w.day, C.NIGHT)] = "night:market"
 		wm.info_log = wm.info_log.filter(func(x): return int(x.day) != w.day)
-		var e: Dictionary = C.role_def("wakeman").generate_reading(w, wm, {"wake_block": "market"}, Mind)
-		check(e.get("data", {}).get("out") == out, "a Wakeman's reading: %s" % e.get("text", ""))
+		var e: Dictionary = C.role_def("nightwatch").generate_reading(w, wm, {"watch_block": "market"}, Mind)
+		check(e.get("data", {}).get("out") == out, "a Night Watch's reading: %s" % e.get("text", ""))
 		w._add_info(wm, e)
 		w.day = today
 		w.phase = now
@@ -150,10 +150,10 @@ func _wakeman(g, wm, good: Array) -> void:
 ## Asked where it was, before it has told its reading: where, then its own refusal to name anyone.
 func _withholds(w, wm) -> void:
 	var said: Array = Mind.answer_night(w, wm, w.day - 1).lines.map(func(l): return str(l.text) if l is Dictionary else str(l))
-	var line: String = Dialogue.voice_line(wm.id, "wakeman_withhold", "")
+	var line: String = Dialogue.voice_line(wm.id, "nightwatch_withhold", "")
 	check(line != "" and said.any(func(t): return line in t), "asked about the night, it holds the name back in its own words: %s" % [said])
 
-## Pressed twice about a night it has accounted for, a Wakeman uses its voice's Night Watch answers, not the plain stand-in.
+## Pressed twice about a night it has accounted for, a Night Watch uses its voice's Night Watch answers, not the plain stand-in.
 func _pressed(g, wm, seer) -> void:
 	var w = g.w
 	var night: int = w.day - 1

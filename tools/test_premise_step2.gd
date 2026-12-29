@@ -228,7 +228,7 @@ func _contradiction_link() -> void:
 	var seen = goods[2]
 	g.w.day = 2
 	GameBoard.add_card(g, {"kind": "alibi", "subject": [seen.id], "home": true, "day": 1, "phase": C.NIGHT, "source": seen.id, "block": seen.home_block, "text": "%s says they were home on night 1." % seen.name})
-	GameBoard.add_card(g, {"kind": "info", "source": watcher.id, "role": "nightwatch", "day": 1, "phase": 3, "data": {"block": seen.home_block, "seen": [seen.id]}, "text": "%s's watch on night 1 saw %s" % [watcher.name, seen.name]})
+	GameBoard.add_card(g, {"kind": "info", "source": watcher.id, "role": "nightwatch", "day": 1, "phase": 3, "data": {"block": seen.home_block, "who": seen.id, "out": true}, "text": "%s's watch on night 1 saw %s" % [watcher.name, seen.name]})
 	var view = Live.view(g)
 	var model = CanvasModel.new(view)
 	model.contradiction_links = true  # as in the live editor
@@ -271,7 +271,7 @@ func _auto_citation() -> void:
 	var watcher = goods[1]
 	var walker = goods[2]
 	g.w.day = 2
-	GameBoard.add_card(g, {"kind": "info", "source": watcher.id, "role": "nightwatch", "day": 1, "phase": 3, "data": {"block": walker.home_block, "seen": [walker.id]}, "text": "%s's watch on night 1 saw %s" % [watcher.name, walker.name]})
+	GameBoard.add_card(g, {"kind": "info", "source": watcher.id, "role": "nightwatch", "day": 1, "phase": 3, "data": {"block": walker.home_block, "who": walker.id, "out": true}, "text": "%s's watch on night 1 saw %s" % [watcher.name, walker.name]})
 	GameBoard.add_card(g, {"kind": "claim", "subject": [walker.id], "role": "nightwatch", "source": walker.id, "day": 1, "text": "%s says they're the Night Watch." % walker.name})
 	var view = Live.view(g)
 	var model = CanvasModel.new(view)

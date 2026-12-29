@@ -99,20 +99,19 @@ func _watch_error() -> void:
 	var listener: Dictionary = {"id": "g", "knowledge": {"self": "g"}}
 	var lists: Array = []
 	for nd in range(4):
-		lists.append(_card("nw%d" % nd, "report", "b", {"role": "nightwatch", "night": nd, "data": {"block": "market", "seen": ["a"]}, "observed_at": {"day": nd, "phase": "night"}}))
+		lists.append(_card("nw%d" % nd, "report", "b", {"role": "nightwatch", "night": nd, "data": {"block": "market", "who": "a", "out": true}, "observed_at": {"day": nd, "phase": "night"}}))
 	var mon: Dictionary = _card("mon", "report", "c", {"role": "monitor", "data": {"block": "market", "walked": false}})
-	var own: Dictionary = _card("own", "report", "g", {"role": "nightwatch", "data": {"block": "market", "seen": ["a"]}})
+	var own: Dictionary = _card("own", "report", "g", {"role": "nightwatch", "data": {"block": "market", "who": "a", "out": true}})
 	var all_cards: Array = lists + [mon, own]
 	var clean: Dictionary = _view(all_cards)
 	for c in all_cards:
 		check(SourceDoubt.unmixed_error(clean, listener, c) == 0.0, "no Poisoner or Delusional on the script: %s carries no doubt of its own" % c.id)
 	var poisoned: Dictionary = _view(all_cards, {"script_minions": ["poisoner"]})
 	check(SourceDoubt.unmixed_error(poisoned, listener, mon) > 0.05, "with a Poisoner, a Monitor's report carries its poison chance (%.3f)" % SourceDoubt.unmixed_error(poisoned, listener, mon))
-	check(SourceDoubt.unmixed_error(poisoned, listener, own) > 0.05, "so does the listener's own list (%.3f)" % SourceDoubt.unmixed_error(poisoned, listener, own))
+	check(SourceDoubt.unmixed_error(poisoned, listener, own) > 0.05, "so does the listener's own watch (%.3f)" % SourceDoubt.unmixed_error(poisoned, listener, own))
 	var told: Array = CaseEval._list_broken(poisoned, all_cards, listener)
 	for c in told:
-		check(c.has("broken_chance") != c.has("report_error"), "%s is doubted once, %s" % [c.id, "mixed whole" if c.has("broken_chance") else "name by name"])
-	check(told.filter(func(c): return c.has("broken_chance")).size() == SourceDoubt.LIST_MIX_MAX, "the latest lists are the ones mixed whole")
+		check(c.has("report_error") and not c.has("broken_chance"), "%s is doubted once, by its own chance of being wrong" % c.id)
 
 
 # --- 3. The summons ---
