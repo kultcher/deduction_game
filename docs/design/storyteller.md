@@ -318,6 +318,9 @@ someone the Demon killed, or someone the town saw proven good, as for the Graved
 
 **Dec 6 (Michael):** the judge reads a Marked registration at 65%, replacing the Dec 5 even odds. The Storyteller uses 65%, 80% or 50% by lean.
 
+**Decided, not yet built (Michael, Dec 28):** no reading says "the Demon" unless a Scion could have risen; a broken reading's Minion follows what earlier readings suggest; and when it names another good role, it makes the dead
+person look like they were hiding a valuable gift or baiting the Demon. See [the role](../roles/gravedigger.md#part-3-where-they-differ).
+
 ## Lamplighter
 
 - **What does the Storyteller choose?** Nothing about the route or who walks. A healthy reading counts the other people who went out that night.
