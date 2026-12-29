@@ -1,9 +1,9 @@
 # The Wakeman's rules replace the Night Watch
 
 - **Agent:** Claude-Quill, with Claude-Lantern (the judge), Claude-Beadle (evil's side) and Claude-Herald (the words)
-- **Base:** main, merged in up to Herald's first voices batch (#1641)
-- **Status:** reviewed by Lantern and Beadle; all the matched games are played; golden not re-baselined yet
-- **Next actor:** Quill for the golden captures once #1646 is in, then Bailiff. Michael saw the game results: "Switch the Night Watch" (Dec 28)
+- **Base:** main at 1e0a9969
+- **Status:** reviewed by Lantern, Beadle, Codex and Bailiff; approved by Michael ("Switch the Night Watch", Dec 28); golden re-baselined
+- **Next actor:** Bailiff, once the complete run is clean
 
 Michael, Dec 28: "Make the switch." The Wakeman replaces the Night Watch and takes its name. The old gift, which learned of everyone who passed, is gone.
 
@@ -58,6 +58,10 @@ Both halves ran on main as it was on Dec 28 (2a8d0d856, which has #1631), with t
 - **The game Michael wanted kept no longer corners evil by itself.** The old lists left Dorian out, which exposed the Demon's Lamplighter bluff. Re-read under the new rules, 1 of 5 good votes to hang Dorian on Day 3, where 4 are needed.
 - **`test_playtest_84166` sets one of Jory's reports by hand** ("I didn't see Dorian out"; it would really name Nisha). Michael, Dec 28: "we can set it by hand. Just make sure that the fact that it's set that way doesn't get lost in a way that fools us later." No bar was loosened.
 - **It shows the town reasons well when it has the evidence, not that a real game would supply it.** The suite says so every time it runs, and prints what happens without the hand-set report. It's in one place, `FrozenTown.JORY_84166_BY_HAND`. `test_why_lost` uses it too.
+
+## Golden
+
+Re-baselined to `baseline_bb678f6` (captured twice, identical), replacing `baseline_1a5f37c`. 42, 54875 and 98933 are identical. In 692 the real Night Watch's town gets other evil bluffs, and good Merritt is hanged on day 1. In 900 Kiran, bluffing the Night Watch, gets good Jory hanged on day 3 and isn't hanged. Details in `docs/golden_baseline.md`.
 
 ## Small calls made on Michael's behalf
 
