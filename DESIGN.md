@@ -700,8 +700,8 @@ possible, and the relay is then their bluff (#140), so it says nothing about the
 **Real Medium** (`World._medium_item`), in order: if poisoned or Delusional, a false
 sighting; the first unshared reading from any information gift; an unreported night
 sighting; a Warden's guard history (one night per visit); distrust (real for good dead
-above 0.35; the scapegoat for evil dead, a lie); "nothing they hadn't already told us" if
-they'd shared readings; otherwise "home". The real Medium has no deliberately empty answer.
+above 0.35; the scapegoat for evil dead, a lie); then "nothing they hadn't already told us".
+The real Medium has no deliberately empty answer.
 
 **Fake Medium** (`Evil._fake_medium_item`) draws from the same kinds of answer: 15%
 something empty (`C.MEDIUM_USELESS_CHANCE`), then a weighted pick: an unshared reading in
