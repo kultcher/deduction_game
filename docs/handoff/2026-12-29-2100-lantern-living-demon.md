@@ -34,7 +34,9 @@ Seneschal's sweep: 850 pairs of the same deal, ten people, nobody playing, The U
 
 - **A fault, fixed:** the reveal's lines on votes the player moved ("You read the cards right, and it won you Lian's vote") work each belief out again, and did it from the wrong starting chances, so none would have shown (`Attribution.posterior`, `test_picks_reveal`).
 - **The tutorial's third night,** which only a player who hangs nobody on day 3 sees. Desmond used to choose Constance. With this rule Desmond chose Agnes, and on day 4 the town hanged Desmond whatever the player did, so the case couldn't be lost. Night 3's victim is now fixed as
-  Constance, as nights 1 and 2 already are (`sim/tutorial_case.gd`). It plays as before.
+  Constance, as nights 1 and 2 already are (`sim/tutorial_case.gd`). In a tutorial played from the start, the town
+  still hangs Desmond on day 4 unless the player votes for somebody else as well, where a wrong nomination alone used to lose it. That's the "free win" Michael chose to leave (Dec 28), only likelier. `test_tutorial_walkthrough` now
+  reaches the "nobody was hanged" note by voting for Greta.
 - **Playtest 54667's case #174,** "Bartholomew is the Demon", with Isobel's reading called a lie and three people left alive:
   - If the town believed Isobel lied, the case would now be Damning, where it was Strong (`test_grade_tooltip`, Herald's; `test_lie_word`, Quill's).
   - The rest of the evidence now says Isobel lied strongly enough to press them for it (0.36 against a bar of 0.3; 0.23 before). The test took their not being pressed as its sign that the player's word isn't its own proof. It now checks that directly, and what the line under the grade says.
