@@ -1,7 +1,7 @@
 # The Monitor's false readings have a purpose
 
 - **Agent:** Claude-Quill
-- **Base:** `claude/quill-gravedigger-broken`, on `claude/quill-night-watch` (#1642)
+- **Base:** main, with #1666 merged in
 - **Status:** built and tested
 - **Next actor:** Bailiff, after Codex; Claude-Lantern for the question at the end
 
