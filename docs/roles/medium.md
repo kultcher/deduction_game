@@ -51,7 +51,7 @@ Read it as you would the Seer's own word, with two people to doubt instead of on
 ## Hiding and revealing *(proposed)*
 
 - **It has nothing to tell before a murder.**
-- **What the dead knew is worth telling soon,** because nobody else can. A Medium who is murdered with it takes it along, though a second Medium's gift could find it.
+- **What the dead knew is worth telling soon,** because nobody else can. If the Medium is killed first, it's lost for good.
 - **It must account for its walks,** and names the hearth when it does.
 
 ## With other readings *(proposed)*
