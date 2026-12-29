@@ -132,6 +132,8 @@ The hint it can give is "a gift of official business", shared with the Archivist
 
 - **The judge asks whether the roles could be dealt that way:** one of the pair must hold the named role. It reads claims alongside it. If Jory claims Surveyor, "Greta or
   Jory is the Psychologist" in effect names Greta.
+- **It clears the pair less than it could.** On its own, the judge weighs it as if it only said that at least one of the two is good. It stays that way, because putting it right would
+  clear people more (Seneschal, on Lantern's advice, Dec 26; [second_evening_sources.md](../design/second_evening_sources.md)).
 - **It wins trust only from someone who knows it's true** (#877, #880). That means they hold the named role and are in the pair, or their own reading, such as a Gravedigger's,
   shows it, or the whole town has seen it proven. Before that, almost any pair seemed to "hold", because someone in it was good, so a bluffing Clerk gained trust for nothing.
 - **It's a known lie to someone whose own readings disprove it** (Dec 8).
@@ -140,8 +142,8 @@ The hint it can give is "a gift of official business", shared with the Archivist
 
 ## Evil and the Clerk
 
-**Killing and poisoning it.** Before its reading could have come out, a claim is worth 3.0, like most information gifts. From day 1 it's worth nothing extra, because its knowledge is
-already out.
+**Killing and poisoning it.** Before its reading could have come out, a claim is worth 3.0, like most information gifts. From day 1 it's worth nothing, because its knowledge is
+already out, and a spent gift takes 2.0 off as well (Michael, Dec 22). So one who has claimed is less likely to be killed than someone who has claimed nothing.
 
 **Using its reading.** I found nothing in how the Demon picks a target that uses a Clerk's pair.
 
@@ -167,6 +169,7 @@ already out.
 | `Roles.ONE_SHOT_GIFT_CLAIM` | 0.3 | How much readier a first-night gift is to claim |
 | `Evil.BLUFF_BLEND_PROB` | 0.35 | How often a Demon or Scion's Clerk blends in |
 | `Evil.KILL_SPENT_INFO_CLAIM` | 0.0 | What its claim is worth to the Demon once its reading is out |
+| `Evil.KILL_GIFT_SPENT` | -2.0 | What a spent gift takes off |
 
 **Tests:** `test_storyteller_batch1` (the readings under each lean), `test_storyteller_self_proving` (the Martyr), `test_bluff_blend` (evil's Clerk).
 

@@ -148,6 +148,6 @@ func _count_line_constructed() -> void:
 	for k in ["own", "public"]:
 		check(not ("among the likeliest" in str(own[k])) and not ("among the likeliest" in str(other[k])), "...never 'among the likeliest' (%s)" % k)
 	# A Night Watch reading that names them isn't a count: it points at them.
-	var seen: Dictionary = {"id": "c2", "kind": "report", "role": "nightwatch", "source": "agnes", "data": {"block": "hill", "seen": ["bart"]}}
+	var seen: Dictionary = {"id": "c2", "kind": "report", "role": "nightwatch", "source": "agnes", "data": {"block": "hill", "who": "bart", "out": true}}
 	var named: Dictionary = RA.joint_whys(view, seen, "bart", "agnes", "agnes", "nightwatch", [seen])
 	check("points at them" in str(named.own) and not (COUNT_LINE in str(named.own)), "a reading that names them isn't given the count line: " + str(named.own))

@@ -130,7 +130,7 @@ func _owned_unasked() -> void:
 			tell.call(4, {"kind": "alibi", "subject": [x.id], "day": 1, "home": false, "block": "", "text": "ADMIT"}.merged(m))
 		return float(_card(Live.view(g), "HOME").get("out_rate", -1.0))
 	var someone: String = str(_game().g.w.living_good()[1].id)
-	var watch: Dictionary = {"role": "nightwatch", "data": {"block": "market", "seen": [someone]}}
+	var watch: Dictionary = {"role": "nightwatch", "data": {"block": "market", "who": someone, "out": true}}
 	check(rate.call(false, 3, {}) < 0.0, "\"I was home\" alone keeps the ordinary rate")
 	check(is_equal_approx(rate.call(false, 3, watch), soft), "a walking gift told of the same day, with a report for that night, softens it")
 	check(is_equal_approx(rate.call(false, 4, watch), soft), "so does one told the next day")
@@ -173,7 +173,7 @@ func _owned_as_heard() -> void:
 				heard = c
 		check(not heard.is_empty(), "the listener holds the \"home\"")
 		return [float(heard.get("out_rate", -1.0)), float(_card(Live.view(g), "HOME").get("out_rate", -1.0))]
-	var watch := func(w, dead) -> Dictionary: return {"kind": "info", "day": 1, "role": "nightwatch", "data": {"block": "market", "seen": [dead.id]}, "text": "WATCH"}
+	var watch := func(w, dead) -> Dictionary: return {"kind": "info", "day": 1, "role": "nightwatch", "data": {"block": "market", "who": dead.id, "out": true}, "text": "WATCH"}
 	# Injected: the Demon killed someone on night 1. The Medium visits them on night 2, and hears they were home the night before the case.
 	var visit := func(w, dead) -> Dictionary:
 		dead.alive = false

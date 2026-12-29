@@ -205,10 +205,8 @@ const LINES = {
 	"day_only_here": "No one apart from those currently co-present.",
 	"day_you_were_there": "You were present yourself. I confess I don't see what the question is meant to establish.",   # Michael, Dec 22
 	"duty_warden": "Stationed at {target}'s threshold in fulfillment of my office.",
-	"duty_nightwatch": "Maintaining nocturnal surveillance over {block}.",
-	"nightwatch_withhold": "Disclosing my station does not oblige me to disclose its observations prematurely.",
-	"duty_wakeman": "Keeping the wake over {block}, to use the proper term.",
-	"wakeman_withhold": "My station, yes. The name I learned there is a separate matter, and I reserve it.",
+	"duty_nightwatch": "Keeping the watch over {block}, to use the proper term.",
+	"nightwatch_withhold": "My station, yes. The name I learned there is a separate matter, and I reserve it.",
 	"duty_lamplighter": "Executing the nightly circuit of the town's streetlamps.",
 	"duty_medium_hearth": "Attending {target}'s hearth to consult what testimony remained.",
 	"duty_medium_plain": "Attending a cold hearth to consult what testimony remained.",
@@ -422,7 +420,7 @@ const LINES = {
 	# without the night ("I was out on the Docks"). Unsure: they can't tell a lie from a mistake.
 	"rebut_lied_about_me": ["{liar} asserts {claim} on {night}. That is not an error of observation; it is false. I was at home.", "For the record: on {night} I remained at home. {liar}'s claim is untrue, and {liar} knows it."],
 	"rebut_lied_about_me_unsure": ["Whatever {liar} saw, it was not I. On {night} I was at home.", "I cannot speak to what {liar} saw. I can speak to where I was: at home, on {night}."],
-	"rebut_lied_about_me_private": ["The statement is false. On {night} I was at home, and {liar} knows as much.", "{liar} told the town {claim}? Then {liar} told it something untrue. I was at home on {night}."],
+	"rebut_lied_about_me_private": ["The statement is false. On {night} I was at home, and {liar} knows as much.", "{liar} says {claim}? Then {liar} says something untrue. I was at home on {night}."],
 	"rebut_lied_about_me_private_unsure": ["I will not ascribe a motive to {liar}. I will say only that I was at home on {night}.", "Whatever the cause of {liar}'s error, the claim is wrong. I was at home on {night}."],
 	"confront_bluff_marked": ["{reader}'s reading is correct. I bear the Mark. The gifts read me as evil; that is not the same as being so."],   # Michael, Dec 12
 	"confront_reader_lying": ["{reader}'s reading is false. The question is why they'd report it."],

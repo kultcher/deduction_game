@@ -205,10 +205,8 @@ const LINES = {
 	"day_only_here": "Nobody you can't see here yourself.",
 	"day_you_were_there": "You were there.",   # Michael, Dec 22
 	"duty_warden": "Standing guard at {target}'s door. My job.",
-	"duty_nightwatch": "Keeping watch over {block}, as is my duty.",
-	"nightwatch_withhold": "Where I kept watch is one thing. Who I saw there, I'm not ready to share.",
-	"duty_wakeman": "Keeping the wake on {block}.",
-	"wakeman_withhold": "You know where. Not who. Not yet.",
+	"duty_nightwatch": "Keeping the watch on {block}.",
+	"nightwatch_withhold": "You know where. Not who. Not yet.",
 	"duty_lamplighter": "Walking the lamp route, same as every night.",
 	"duty_medium_hearth": "At {target}'s hearth, speaking with the dead.",
 	"duty_medium_plain": "Speaking with the dead, as my gift asks.",
@@ -421,7 +419,7 @@ const LINES = {
 	# {night} the ordinal ("the second night"), {claim} what was said, in their own first person,
 	# without the night ("I was out on the Docks"). Unsure: they can't tell a lie from a mistake.
 	"rebut_lied_about_me": ["{liar} says {claim}. Lie. I was home on {night}.", "Not true. I was home on {night}. {liar} knows it."],
-	"rebut_lied_about_me_unsure": ["{liar}'s wrong. I was home on {night}.", "Don't know what {liar} saw. Wasn't me. Home all {night}."],
+	"rebut_lied_about_me_unsure": ["{liar}'s wrong. I was home on {night}.", "Don't know what {liar} saw. Wasn't me. Home on {night}."],
 	"rebut_lied_about_me_private": ["That's a lie. I was home on {night}, and {liar} knows it.", "{liar} said that? Then {liar} lied. I didn't stir on {night}."],
 	"rebut_lied_about_me_private_unsure": ["Wrong. Home on {night}. Can't say why {liar} thinks otherwise.", "Wasn't me. I was home on {night}."],
 	"confront_bluff_marked": ["Reading's true. I'm Marked. I'm still good."],   # Michael, Dec 12

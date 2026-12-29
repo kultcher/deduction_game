@@ -53,7 +53,7 @@ that goes by who was at a place doesn't count.
 
 | Not on the list | Why |
 |---|---|
-| Night Watch, Monitor, Wakeman, Lamplighter, Surveyor, Dowser, Diviner, Augur | It goes by a place, and who was there |
+| Night Watch, Monitor, Lamplighter, Surveyor, Dowser, Diviner, Augur | It goes by a place, and who was there |
 | Magistrate, Gravedigger | It goes by who nominated, or who was hanged |
 | Psychologist | It goes by statements |
 | Medium | It comes after the death |
@@ -175,6 +175,8 @@ Built as Part 1 says (`sim/roles/coroner.gd`; Beadle, Dec 26). What Part 1 leave
 - **When it chooses:** before the first meeting at which it knows of someone claiming a gift worth taking from the town, told in public or to it in private. By the second day's meeting it
   chooses anyway: someone it trusts who has claimed nothing, or failing that whoever it trusts most.
 - **The friend it tells** is someone it trusts, in a private talk, as it would trust them to pass on a reading. They keep it to themselves while the person lives.
+  Passed on after that, it's told as what the Coroner did: "they chose Edda, before the meeting on the first day".
+- **Turned by the Revenant's curse,** it goes on claiming its own gift, but gives no second list if the town has heard its real one, and keeps to whoever it has named in private.
 - **When it tells its list,** it remarks on anyone who has told the town a reading of the dead person in a gift that isn't on it. It never says they lied.
 - **A Marked person** can register as evil, at the Storyteller's rate, as for the Gravedigger.
 - **What it's worth to the Demon:** an information gift until the town has heard its list, then nothing.

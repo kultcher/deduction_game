@@ -195,7 +195,7 @@ func _test_registry_and_metadata() -> void:
 	_check(C.role_def("medium").shape == "ROLE_AT_SITE" and C.role_def("medium").site_mode == "hearth_relay" and C.role_def("medium").night_walk, "Medium RoleDef registered with ROLE_AT_SITE hearth_relay metadata")
 	_check(C.role_def("surveyor").shape == "GROUP_COUNT" and C.role_def("surveyor").count_mode == "blocks" and C.role_def("surveyor").first_night and C.role_def("surveyor").marked_registers, "Surveyor RoleDef registered with GROUP_COUNT blocks metadata")
 	_check(C.role_def("lamplighter").shape == "GROUP_COUNT" and C.role_def("lamplighter").count_mode == "walkers" and C.role_def("lamplighter").night_walk, "Lamplighter RoleDef registered with GROUP_COUNT walkers metadata")
-	_check(C.role_def("nightwatch").shape == "NIGHT_ROUTE" and C.role_def("nightwatch").night_walk, "Night Watch RoleDef registered with NIGHT_ROUTE metadata")
+	_check(C.role_def("nightwatch").shape == "NIGHT_SPOT" and C.role_def("nightwatch").night_walk, "Night Watch RoleDef registered with NIGHT_SPOT metadata")
 	_check(C.role_def("rumormonger").shape == "SECRET_PAIR" and C.role_def("rumormonger").first_night, "Rumormonger RoleDef registered with SECRET_PAIR metadata")
 	_check(C.role_def("psychologist").shape == "PSYCH_STATEMENTS" and C.role_def("psychologist").min_gift_day == 1, "Psychologist RoleDef registered with PSYCH_STATEMENTS and Night-1+ metadata")
 	_check(C.role_def("veteran").shape == "NIGHT_EVENT" and C.role_def("veteran").can_cause_quiet_night and is_equal_approx(C.role_def("veteran").quiet_night_effect, -0.06), "Veteran RoleDef registered with NIGHT_EVENT quiet night metadata")
@@ -428,16 +428,16 @@ func _test_count_and_route_hooks() -> void:
 	var lamp_night: Dictionary = Mind.answer_night(w, lamp, 1)
 	_check(lamp_night["facts"].size() >= 1 and lamp_night["facts"][0].get("duty", "") == "lamplighter", "Lamplighter night_duty_alibi reports walking the lamp route")
 
-	# 3. Night Watch (NIGHT_ROUTE)
+	# 3. Night Watch (NIGHT_SPOT)
 	w.day = 1
 	watch.trust = 0.95
 	var target_block: String = walker.home_block
 	var req = Mind.consider_gift_request(w, watch, "nightwatch", [target_block])
 	_check(req.get("agreed", false) and Mind.watch_block(w, watch) == target_block, "Night Watch RoleDef agrees to watch requested block and picks it")
 	var watch_r: Dictionary = C.role_def("nightwatch").generate_reading(w, watch, {"watch_block": target_block}, Mind)
-	_check(watch_r.get("data", {}).get("block", "") == target_block and walker.id in watch_r.get("data", {}).get("seen", []), "Night Watch generate_reading records walkers on watched block")
+	_check(watch_r.get("data", {}).get("block", "") == target_block and watch_r.get("data", {}).get("who", "") == walker.id and watch_r.data.out, "Night Watch generate_reading tells of the walker on the watched block")
 	var watch_entry = {"role": "nightwatch", "day": 1, "data": watch_r["data"], "text": watch_r["text"]}
-	_check(Gifts.implicated(watch_entry) == [walker.id] and Gifts.clears(watch_entry).is_empty(), "Night Watch NIGHT_ROUTE shape implicates seen walkers")
+	_check(Gifts.implicated(watch_entry) == [walker.id] and Gifts.clears(watch_entry).is_empty(), "Night Watch NIGHT_SPOT shape implicates the one it saw out")
 
 	# 4. Workshop solver & live assessment for Surveyor, Lamplighter, Night Watch
 	var s_card = GameBoard.add_card(g, {"kind": "info", "source": surv.id, "role": "surveyor", "day": 0, "data": surv_r["data"], "subject": [], "text": surv_r["text"]})

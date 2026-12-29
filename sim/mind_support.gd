@@ -388,7 +388,8 @@ static func heard_reason_for(w, s, d, ctx: Dictionary) -> Dictionary:
 		if not best.is_empty() and trust <= float(best.trust):
 			continue
 		for e in p.info_log:
-			if e.get("disowned", false) or not (d.id in Gifts.clears(e)) or not (e.get("shared", false) if p.alive else Evil._heard_publicly(w, p.id, e)):
+			# One that clears them only of being the Demon, or only a Minion, doesn't speak for them (maintenance report, Dec 28, A7).
+			if e.get("disowned", false) or not (d.id in Gifts.clears(e)) or Gifts.clears_only(e) != "" or not (e.get("shared", false) if p.alive else Evil._heard_publicly(w, p.id, e)):
 				continue
 			var r: Dictionary = {"key": "back_reading_for", "kind": "reading", "id": _mind().info_eid(p.id, e), "src": p.id, "night": -1, "trust": trust, "pair": _good_among_two(e)}
 			if _unbacked(ctx, r):

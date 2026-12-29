@@ -205,10 +205,8 @@ const LINES = {
 	"day_only_here": "Nobody you aren't looking at right now.",
 	"day_you_were_there": "You were right there yourself, you goose. Are you getting enough sleep?",   # Michael, Dec 22
 	"duty_warden": "Planted right outside {target}'s door to keep trouble out.",
-	"duty_nightwatch": "Keeping an eye over {block} on night watch.",
-	"nightwatch_withhold": "You can have my post; who strolled past it stays with me for now.",
-	"duty_wakeman": "Sitting up with {block} while the rest of you sleep.",
-	"wakeman_withhold": "You can have the place. The name I came home with keeps till later.",
+	"duty_nightwatch": "Sitting up with {block} while the rest of you sleep.",
+	"nightwatch_withhold": "You can have the place. The name I came home with keeps till later.",
 	"duty_lamplighter": "Making the rounds with my lamp-pole, same as any night.",
 	"duty_medium_hearth": "Sitting quiet at {target}'s hearth, listening to what lingered.",
 	"duty_medium_plain": "Sitting quiet by a cold hearth, listening to what lingered.",
@@ -422,7 +420,7 @@ const LINES = {
 	# without the night ("I was out on the Docks"). Unsure: they can't tell a lie from a mistake.
 	"rebut_lied_about_me": ["{liar} says {claim} on {night}. I was home, and {liar} knows it. Let's not waste the evening on it.", "That's not so. I was home on {night}, plain and simple."],
 	"rebut_lied_about_me_unsure": ["I don't know where {liar} got that. I was home on {night}.", "Someone was out, perhaps, but not me. I was home on {night}."],
-	"rebut_lied_about_me_private": ["{liar} told the town {claim}? It's a lie. I was home on {night}.", "Well, that's a lie, and a poor one. I was home on {night}."],
+	"rebut_lied_about_me_private": ["{liar} says {claim}? It's a lie. I was home on {night}.", "Well, that's a lie, and a poor one. I was home on {night}."],
 	"rebut_lied_about_me_private_unsure": ["I'll not guess at {liar}'s reasons. I was home on {night}; that's what I know.", "Wrong, whatever the reason. I was home on {night}."],
 	"confront_bluff_marked": ["Aye, {reader}'s reading is true. I carry the Mark. Good as ever underneath, mind."],   # Michael, Dec 12
 	"confront_reader_lying": ["{reader}'s not telling you straight, love."],

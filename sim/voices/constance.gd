@@ -205,10 +205,8 @@ const LINES = {
 	"day_only_here": "No one beyond those presently before your eyes.",
 	"day_you_were_there": "As you ought to recall, for you were there yourself.",   # Michael, Dec 22
 	"duty_warden": "Standing guard before {target}'s threshold, as my office requires.",
-	"duty_nightwatch": "Keeping watch over {block} in accordance with my duty.",
-	"nightwatch_withhold": "My post is one matter; whom I observed there, I am not yet prepared to disclose.",
-	"duty_wakeman": "Keeping vigil over {block}, as my gift requires.",
-	"wakeman_withhold": "You have my post. Whose name I came away with, I am not yet prepared to say.",
+	"duty_nightwatch": "Keeping vigil over {block}, as my gift requires.",
+	"nightwatch_withhold": "You have my post. Whose name I came away with, I am not yet prepared to say.",
 	"duty_lamplighter": "Making the appointed circuit of the town lamps.",
 	"duty_medium_hearth": "Keeping vigil at {target}'s hearth, as the Medium's office demands.",
 	"duty_medium_plain": "Keeping vigil for the departed, as the Medium's office demands.",
@@ -422,7 +420,7 @@ const LINES = {
 	# without the night ("I was out on the Docks"). Unsure: they can't tell a lie from a mistake.
 	"rebut_lied_about_me": ["{liar} asserts that {claim} on {night}. That is false. I was at home, as {liar} well knows.", "Let the record show: on {night} I did not leave my house. {liar}'s account is untrue."],
 	"rebut_lied_about_me_unsure": ["{liar}'s account does not match my own. On {night} I was at home.", "Whatever {liar} believes was seen, it was not I. I was at home on {night}."],
-	"rebut_lied_about_me_private": ["This is false. On {night} I was at home, and {liar} has no grounds to say otherwise.", "{liar} told the town {claim}? I was at home on {night}. That is a falsehood, plainly."],
+	"rebut_lied_about_me_private": ["This is false. On {night} I was at home, and {liar} has no grounds to say otherwise.", "{liar} says {claim}? I was at home on {night}. That is a falsehood, plainly."],
 	"rebut_lied_about_me_private_unsure": ["I cannot account for {liar}'s statement. I can account for myself: I was at home on {night}.", "Mistaken or deliberate, the claim is wrong. I was at home on {night}."],
 	"confront_bluff_marked": ["{reader}'s reading is accurate, as far as it goes. I bear the Mark. I am good; the gifts mistake me."],   # Michael, Dec 12
 	"confront_reader_lying": ["{reader}'s account is false. I would examine their motive."],

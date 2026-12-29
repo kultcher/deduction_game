@@ -821,7 +821,7 @@ static func _press_night_default(g, nm: Dictionary) -> int:
 ## count at the vote (on_block, tie, short_of_block, fails; "struck" for Clemency); `outcome`
 ## (hanged, failed, spared) is filled when the meeting closes and is left out of the card's
 ## evidence identity, so a case citing the card still finds it. `order`: the nomination's place
-## in the day. The text is a DRAFT (wording is Michael's).
+## in the day. Its wording is approved (Michael, Dec 28).
 static func nomination_card(g, nominee: String, by: String, yes: Array, no: Array, player_vote: String,
 		count: int, threshold: int, vote_outcome: String) -> Dictionary:
 	var nm := func(id: String) -> String: return "you" if id == "player" else str(g.w.by_id[id].name)
@@ -838,7 +838,7 @@ static func nomination_card(g, nominee: String, by: String, yes: Array, no: Arra
 		against.append("you")
 	var text: String = "Day %d: %s nominated %s." % [g.w.day, nm.call(by), nm.call(nominee)]
 	if vote_outcome == "struck":
-		text += " Clemency was invoked and the nomination struck."
+		text += " You granted Clemency."
 	else:
 		text += " For: %s. Against: %s." % [", ".join(PackedStringArray(for_names)) if not for_names.is_empty() else "nobody",
 			", ".join(PackedStringArray(against)) if not against.is_empty() else "nobody"]

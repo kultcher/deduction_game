@@ -89,9 +89,13 @@ func _run() -> void:
 	h = Solver.person_index(view, hanged)
 	var events: Array = view.timeline.events.filter(func(e): return str(e.get("kind", "")) != "execution")
 	view.timeline = History.from_events(events + [{"kind": "execution", "subjects": [hanged], "at": {"day": 2, "phase": "evening"}, "by": ""}])
-	block = ["square", "market", "docks", "hill"].filter(func(b): return b != str(view.people.filter(func(p): return p.id == seen)[0].home))[0]
+	# Where the most of the others live: an empty street says little where hardly anyone would have passed.
+	var where: Array = ["square", "market", "docks", "hill"].filter(func(b): return b != str(view.people.filter(func(p): return p.id == seen)[0].home))
+	var lives := func(b: String) -> int: return view.people.filter(func(p): return str(p.home) == b).size()
+	where.sort_custom(func(a, b): return lives.call(a) > lives.call(b) if lives.call(a) != lives.call(b) else str(a) < str(b))
+	block = where[0]
 	towns = Solver.universe(view)
-	var empty: Dictionary = _card("empty", {"kind": "report", "source": watcher, "role": "nightwatch", "data": {"block": block, "seen": []}})
+	var empty: Dictionary = _card("empty", {"kind": "report", "source": watcher, "role": "nightwatch", "data": {"block": block, "who": seen, "out": false}})
 	var saw: Dictionary = _card("saw", {"kind": "sighting", "source": other, "subject": seen, "subjects": [seen], "block": block})
 	var lookout: Dictionary = _card("lookout", {"kind": "coverage", "source": "player", "block": block, "excluded": [], "hearing_weight": 1.0})
 	var count: Dictionary = _card("count", {"kind": "report", "source": watcher, "role": "lamplighter", "data": {"count": 1}})
@@ -99,10 +103,8 @@ func _run() -> void:
 	_nobody(empty, "an empty watch")
 	_nobody(lookout, "an empty lookout")
 	_seen(saw)
-	_listed()
-	_wakeman()
-	_passed_on(empty, func(b: float) -> Dictionary: return _card("list", {"kind": "report", "source": watcher, "role": "nightwatch", "data": {"block": block, "seen": [seen]}, "broken_chance": b}), "list")
-	_passed_on(_wake(false), func(b: float) -> Dictionary: return _wake(true, b), "word as a Wakeman")
+	_watched()
+	_passed_on(empty, func(b: float) -> Dictionary: return _card("list", {"kind": "report", "source": watcher, "role": "nightwatch", "data": {"block": block, "who": seen, "out": true}}.merged({"report_error": b} if b > 0.0 else {})), "report")
 	_other(empty, count)
 	_two_demons(empty, saw)
 	_martyr()
@@ -188,12 +190,6 @@ func _seen(saw: Dictionary) -> void:
 	_said(_card("vouch", {"kind": "alibi", "source": other, "subject": seen}), Tuning.Workshop.OWN_ERR, "a window's word")
 
 
-## A list that names someone counts its chance of being broken once (review of #1411).
-func _listed() -> void:
-	for b in [0.05, 0.3]:
-		_said(_card("list", {"kind": "report", "source": watcher, "role": "nightwatch", "data": {"block": block, "seen": [seen]}, "broken_chance": b}), b, "a list naming someone, broken %d in 100" % roundi(b * 100))
-
-
 func _other(empty: Dictionary, count: Dictionary) -> void:
 	Caches.clear_all()
 	var v: Dictionary = _with(view, "vindictus")
@@ -206,14 +202,15 @@ func _other(empty: Dictionary, count: Dictionary) -> void:
 
 
 func _wake(out: bool, b: float = 0.0) -> Dictionary:
-	return _card("wake", {"kind": "report", "source": watcher, "role": "wakeman", "data": {"block": block, "who": seen, "out": out}}.merged({"report_error": b} if b > 0.0 else {}))
+	return _card("wake", {"kind": "report", "source": watcher, "role": "nightwatch", "data": {"block": block, "who": seen, "out": out}}.merged({"report_error": b} if b > 0.0 else {}))
 
 
-## A Wakeman speaks of one person: "didn't see them" is what a dark night always brings, and "saw them" can't be sound then.
-func _wakeman() -> void:
-	check(DarkNights.says(_wake(true)) == "seen" and DarkNights.says(_wake(false)) == "nobody", "a Wakeman's word is a glimpse, or a watch in vain")
-	_nobody(_wake(false), "a Wakeman who didn't see them")
-	_said(_wake(true, 0.05), 0.05, "a Wakeman who saw them, broken 5 in 100")
+## A Night Watch speaks of one person: "didn't see them" is what a dark night always brings, and "saw them" can't be sound then.
+func _watched() -> void:
+	check(DarkNights.says(_wake(true)) == "seen" and DarkNights.says(_wake(false)) == "nobody", "a Night Watch's word is a glimpse, or a watch in vain")
+	_nobody(_wake(false), "a Night Watch who didn't see them")
+	for b in [0.05, 0.3]:
+		_said(_wake(true, b), b, "a Night Watch who saw them, broken %d in 100" % roundi(b * 100))
 
 
 ## A list heard only second-hand is its passer's invention where they're evil (#1406), and in the dark an evil soul's word is
@@ -284,14 +281,17 @@ func _strict(empty: Dictionary, saw: Dictionary) -> void:
 			v.script_minions = ["poisoner"]
 			v.world_options["modifiers"] = burdens
 			return bool(LiveActivity.routes(v, cards, {}, knowledge).okay))
-	var out: Dictionary = _card("out", {"kind": "report", "source": other, "role": "nightwatch", "duty_only": true, "data": {"block": block, "seen": []}})
-	check(ok.call([empty, out]) == [false, true], "an empty watch and another who says they watched there too can both be true of such a night")
+	var out: Dictionary = _card("out", {"kind": "report", "source": other, "role": "nightwatch", "duty_only": true, "data": {"block": block}})
+	# It speaks of one person: here, of the other one who says they watched there.
+	var missed: Dictionary = empty.duplicate(true)
+	missed.data.who = other
+	check(ok.call([missed, out]) == [false, true], "\"I didn't see them out\" and their own word that they watched there too can both be true of such a night")
 	check(ok.call([empty, saw]) == [false, false], "but not an empty watch and a glimpse there: one is false, dark or not")
 	var own: Dictionary = saw.duplicate(true)
 	own.source = watcher
 	check(ok.call([empty, own]) == [false, false], "nor one watcher's own two words")
 	var sure: Dictionary = {"good": [hanged]}
-	check(ok.call([empty, out], sure) == [false, true] and ok.call([empty, out], sure, []) == [false, false], "known good, the hanged soul brings the dark only if they may have been Marked")
+	check(ok.call([missed, out], sure) == [false, true] and ok.call([missed, out], sure, []) == [false, false], "known good, the hanged soul brings the dark only if they may have been Marked")
 
 
 ## The whole judge: per town, what the Vindictus changes is what the movement model says it should.

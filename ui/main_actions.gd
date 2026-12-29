@@ -398,7 +398,7 @@ static func place_shortcut(m, loc: String) -> Dictionary:
 	return {"label": "Go to %s" % w.loc_name(loc), "cmds": ["go " + loc]}
 
 ## The answers to an NPC's question (docs/design/npc_questions.md; game/game_questions.gd). Wording
-## drafted for Michael's approval (Dec 16).
+## approved by Michael, Dec 17.
 static func question_buttons(m, n, rq: Dictionary) -> void:
 	var by: Dictionary = m.g.w.by_id
 	var tid: String = str(rq.get("target", ""))
@@ -413,7 +413,7 @@ static func question_buttons(m, n, rq: Dictionary) -> void:
 			var yes_lbl: String = "Yes, I'd vote to hang %s" % by[tid].name if rq.get("q", "") == "vote" else "Yes, I believe %s" % by[tid].name
 			var no_lbl: String = "No, I wouldn't" if rq.get("q", "") == "vote" else "No, I doubt %s" % by[tid].name
 			if rq.get("q", "") == "stock":
-				# Taking stock of a hanging (Michael, Dec 17; wording a draft for his approval).
+				# Taking stock of a hanging (Michael, Dec 17; wording approved the same day).
 				yes_lbl = "Yes, %s was one of them" % by[tid].name
 				no_lbl = "No, I think %s was innocent" % by[tid].name
 			FreeTag.mark(m._button(m.actions, yes_lbl, func(): m._run("answer yes"), C.npc_color(tid)))

@@ -64,7 +64,7 @@ func _parked() -> void:
 	observer.known_claims = {}
 	observer.beliefs = []
 	observer.ledger = {}
-	var reading = {"role": "nightwatch", "day": 1, "phase": 3, "data": {"block": "square", "seen": [target.id]}, "text": "Night Watch crossing", "shared": false}
+	var reading = {"role": "nightwatch", "day": 1, "phase": 3, "data": {"block": "square", "who": target.id, "out": true}, "text": "Night Watch crossing", "shared": false}
 	Mind.apply_info(g.w, observer, source, reading, 1.0)
 	var eid: String = Mind.info_eid(source.id, reading)
 	check(observer.workshop_state.owned.has(eid) and observer.ledger[eid].effects.is_empty(), "night-sighting reading stores receipt-only empty effects under its shared owner")

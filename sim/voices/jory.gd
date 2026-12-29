@@ -205,10 +205,8 @@ const LINES = {
 	"day_only_here": "Nobody except who's literally right here!",
 	"day_you_were_there": "You were there! You saw me! Is this a trick question?",   # Michael, Dec 22
 	"duty_warden": "Posted right outside {target}'s door on guard duty!",
-	"duty_nightwatch": "Out watching {block} on Night Watch duty!",
-	"nightwatch_withhold": "Okay, you know where I watched, I'm just holding back who I spotted for now!",
-	"duty_wakeman": "Out on {block}, keeping the wake! Didn't nod off once.",
-	"wakeman_withhold": "Told you where! The name's a secret. For now!",
+	"duty_nightwatch": "Out on {block}, keeping watch! Didn't nod off once.",
+	"nightwatch_withhold": "Told you where! The name's a secret. For now!",
 	"duty_lamplighter": "Making the full lap on the lamp route, like every night!",
 	"duty_medium_hearth": "Over at {target}'s hearth, doing the Medium thing!",
 	"duty_medium_plain": "Out doing my Medium duty, listening for the dead!",
@@ -423,7 +421,7 @@ const LINES = {
 	# without the night ("I was out on the Docks"). Unsure: they can't tell a lie from a mistake.
 	"rebut_lied_about_me": ["{liar}'s lying! I was home on {night}. {liar} knows it.", "Not true. Home on {night}. Next?"],
 	"rebut_lied_about_me_unsure": ["Wasn't me. Home on {night}. Don't know what {liar} saw.", "Wrong person. I was home on {night}."],
-	"rebut_lied_about_me_private": ["That's a lie! Home on {night}. {liar} knows it.", "{liar} said that? False. Home all {night}."],
+	"rebut_lied_about_me_private": ["That's a lie! Home on {night}. {liar} knows it.", "{liar} said that? False. Home on {night}."],
 	"rebut_lied_about_me_private_unsure": ["Must be a mix-up. I was home on {night}.", "Not me. Home on {night}. Ask {liar} again."],
 	"confront_bluff_marked": ["Yes! Marked! {reader}'s right! Still good, though!"],   # Michael, Dec 12
 	"confront_reader_lying": ["{reader}'s lying!"],

@@ -314,7 +314,7 @@ static func summarize(events: Array) -> Dictionary:
 					var neutral_yes: bool = row.neutral_margin >= 0.0
 					votes.append({"event": event.id, "source": "belief" if neutral_yes == row.actual else "hand", "day": event.day, "listener": voter, "subject": d.nominee,
 						"yes": row.actual, "correct": row.actual == d.evil, "with_player": row.actual == d.player_yes,
-						"band": ("tipped" if absf(row.margin) < 0.05 else "won_over") if row.actual else "held_back"})
+						"band": ("tipped" if absf(row.margin) < Tuning.InfluenceReport.TIPPED_MARGIN else "won_over") if row.actual else "held_back"})
 			"resolution":
 				var alternative := recount(ballots)
 				if complete and d.saved == "" and alternative != d.condemned and not ballots.is_empty():

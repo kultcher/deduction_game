@@ -68,7 +68,38 @@ harmless, and `Connections.cache_verify` is clean. It then re-baselines like any
 and its entry below says what moved. The full rule is in CLAUDE.md under "Performance belongs
 to Argon".
 
-### Current baseline (Dec 28, people say what really made them suspect someone): `baseline_a5435f5`
+### Current baseline (Dec 29, the Night Watch tells of one person): `baseline_bb678f6`
+
+`tools/golden/baseline_bb678f6/` is a local Linux capture of `claude/quill-night-watch` at `bb678f6` (main at `1e0a9969` merged in; no game code has changed since), captured twice and identical. The Wakeman's rules replace the Night Watch: one person seen out on a block each night, or not, where it told of everyone who passed (Michael, Dec 28: "Make the switch").
+- **692 (10 NPCs):** Bartholomew is the Night Watch. The same people hold the same gifts, but evil is dealt other bluffs, since the Night Watch now counts as a gift that keeps learning. So the game differs from the start. Merritt, the good Ill-Omened Veteran, is hanged on day 1, where nobody was. Constance, the Poisoner, is hanged on day 3 in both. Still running at day 4.
+- **900 (7 NPCs):** Kiran, the Changeling, bluffs the Night Watch in both, with one name a night now. On day 3 Kiran gets Jory, the good Clerk, hanged. Before, Kiran was hanged that day. Still running at day 4.
+- **42, 54875 and 98933:** identical to `baseline_1a5f37c`. No Night Watch is dealt, bluffed or told of in them.
+
+### Previous baseline (Dec 29, a lying Medium's account): `baseline_1a5f37c` (replaced Dec 29)
+
+`tools/golden/baseline_1a5f37c/` is a local Linux capture of `claude/lying-medium` at `1a5f37c` (main at `2c423c37` merged in; no game code has changed since), captured twice and identical. Where a Medium is evil, the dead person's reading they pass on now says nothing about the town (Michael, Dec 28).
+- **900 (7 NPCs):** changes from day 3, when Odette, an honest Medium, passes on that two of Isobel, Lian and Kiran are evil. People trust Odette less for it and suspect Kiran less. Kiran, who is evil, is still hanged that day, now nominated by Odette rather than Lian, and Constance votes no rather than yes. The same people are dead, and it's still running at day 4.
+- **42, 692, 54875 and 98933:** identical to `baseline_5a8b316`.
+
+### Earlier baseline (Dec 29, new lines for Desmond, Isobel and Odette): `baseline_5a8b316` (replaced Dec 29)
+
+`tools/golden/baseline_5a8b316/` is a local Linux capture of `claude/voice-pass` at `5a8b316c` (main at `5a3b901d` merged in; no game code has changed since), captured twice and identical. It is `baseline_4083eb0` with Desmond's, Isobel's and Odette's spoken lines reworded (Michael, Dec 28 and 29). **Only the words change:** of 1,151 records, 8 differ, each only in a line Isobel says. Every belief, action, nomination, vote, hanging, kill and random draw is the same.
+- **42 and 900 (7 NPCs):** 2 replies each. **54875 (10 NPCs):** 1. **98933 (10 NPCs):** 3.
+- **692 (10 NPCs):** identical.
+
+### Earlier baseline (Dec 29, a Veteran's night read by that night's Demon): `baseline_4083eb0` (replaced Dec 29)
+
+`tools/golden/baseline_4083eb0/` is a local Linux capture of `claude/veteran-past` at `4083eb0` (main at `2d7b9a64` merged in; no game code has changed since), captured twice and identical. The block a Veteran's attacker came from is now checked against whoever was the Demon that night, not today's (Michael, Dec 28). **No play changes on any seed.**
+- **98933 (10 NPCs):** after Isobel is hanged on day 3, people allow that the Demon who came for Howell, the Veteran, may have been Isobel. Their suspicion of Howell falls by up to 0.15, and suspicion of others moves by up to about 0.1. Every nomination, vote, hanging and kill is the same. Still running at day 4.
+- **42, 692, 900 and 54875:** identical to `baseline_d984887`.
+
+### Earlier baseline (Dec 28, the town remembers a Burden told before it): `baseline_d984887` (replaced Dec 29)
+
+`tools/golden/baseline_d984887/` is a local Linux capture of `claude/beadle-burden-heard` at `d984887` (main at `8f415402`, and #1623's branch, merged in; no game code has changed since), captured twice and identical. It is `baseline_a5435f5` with everyone at a meeting keeping a Burden told there (Michael, Dec 27).
+- **692 (10 NPCs):** on day 2 Merritt tells the town they're Ill-Omened, which is true, and now the town remembers it. From there the game goes another way. Agnes nominates Finnegan, the Scion, that day (3 votes, not enough). On day 3 Constance, the Poisoner, is hanged by 6 votes to 2, instead of Howell, the Demon, by 5 to 3. The Demon kills Bartholomew and then Nisha, instead of Nisha and then Bartholomew. Still running at day 4.
+- **42, 900, 54875 and 98933:** identical to `baseline_a5435f5`.
+
+### Earlier baseline (Dec 28, people say what really made them suspect someone): `baseline_a5435f5` (replaced Dec 28)
 
 `tools/golden/baseline_a5435f5/` is a local Linux capture of `claude/spoken-reasons` at `a5435f5` with main at `c36fec7b` and #1579 merged in (no game code has changed since), captured twice and identical. It is `baseline_a282a66` with six spoken lines changed, and the meeting's note of the words. Nothing anyone does or believes changes, and every game ends as it did.
 - **54875 (10 NPCs):** Constance, nominating Isobel, says "Edda's records tie them to the Changeling" at once, where a vaguer reason came first.
@@ -77,7 +108,7 @@ to Argon".
 - **98933 (10 NPCs):** Isobel accuses Howell on Agnes's reading, where it was "fear alone".
 - **42 (7 NPCs):** only the note of the words.
 
-### Previous baseline (Dec 28, the town remembers every sighting told before it): `baseline_a282a66` (replaced Dec 28)
+### Earlier baseline (Dec 28, the town remembers every sighting told before it): `baseline_a282a66` (replaced Dec 28)
 
 `tools/golden/baseline_a282a66/` is a local Linux capture of `claude/beadle-town-remembers` at `a282a66` (#1570's branch and main at `07485db` merged in; no game code has changed since), captured twice and identical. It is `baseline_b1f59f7` with everyone at a meeting keeping a night sighting told there, however it was told (Michael, Dec 27).
 - **692 (10 NPCs):** the same people hang and die, but day 3's meeting goes a little differently. Howell nominates Constance instead of Odette, and Constance answers without claiming the Warden. Constance gets 4 votes instead of 3, and Merritt 2 instead of 1. Lian loses nearly all trust in Finnegan (0.79 to 0.01). Howell, the Demon, is still hanged that day. Still running at day 4.

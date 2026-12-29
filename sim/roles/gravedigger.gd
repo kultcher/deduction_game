@@ -55,7 +55,7 @@ func generate_reading(w, n, _ctx: Dictionary, _mind) -> Dictionary:
 		var reg: bool = st.marked_check(w, n, ex, "evil", Tuning.Roles.GRAVEDIGGER.marked_evil_chance) if st != null else w.chance(Tuning.Roles.GRAVEDIGGER.marked_evil_chance)
 		if reg:
 			marked_reg = true
-			var evil_roles: Array = w.case_script.demons + w.case_script.minions
+			var evil_roles: Array = demon_roles(w, ex) + w.case_script.minions
 			# Leaning evil, a Minion role that's really in play fits what the town may know.
 			role = st.choose(w, "gravedigger_marked_role", evil_roles, func(r): return 1.0 if r in minion_roles_in_play(w) else 0.0,
 				{"for": n.id, "subject": ex.id}) if st != null else w.pick(evil_roles)
@@ -63,7 +63,7 @@ func generate_reading(w, n, _ctx: Dictionary, _mind) -> Dictionary:
 	if broken:
 		var pool: Array = (w.case_script.town + w.case_script.minions).filter(func(x): return x != ex.role and x != "hearthwitch")
 		if pool.is_empty():
-			pool = (w.case_script.town + w.case_script.minions + w.case_script.demons).filter(func(x): return x != ex.role)
+			pool = (w.case_script.town + w.case_script.minions + demon_roles(w, ex)).filter(func(x): return x != ex.role)
 		# One the town saw proven good never reads as evil (Michael, Dec 11): the pool and the options
 		# keep to good roles.
 		if never_reads_evil(w, ex):
@@ -91,6 +91,18 @@ func generate_reading(w, n, _ctx: Dictionary, _mind) -> Dictionary:
 	return entry
 
 
+## The Demon roles a hanged `ex` can be read as, when they weren't the Demon: the script's, but only where a Scion could have risen after them, being
+## on the script with five or more alive before the hanging. Otherwise the game would be over, so everyone could tell the reading was wrong (Michael,
+## Dec 28; docs/roles/gravedigger.md, Part 3, row 1).
+static func demon_roles(w, ex) -> Array:
+	if not "scion" in w.case_script.minions:
+		return []
+	# Alive before the hanging: those alive now, whoever was hanged, and anyone killed since. Every kill comes after that day's hanging, a Hexer's too
+	# (Codex on #1657).
+	var alive: int = w.npcs.filter(func(m): return m.alive or m == ex or (int(m.death_day) == int(ex.death_day) and str(m.death_cause) == "demon")).size()
+	return w.case_script.demons if alive >= 5 else []
+
+
 ## The Minion roles dealt this case.
 static func minion_roles_in_play(w) -> Array:
 	return w.npcs.filter(func(m): return m.id in w.initial_minion_ids).map(func(m): return str(m.role))
@@ -101,7 +113,7 @@ static func minion_roles_in_play(w) -> Array:
 ## plausible Minion: on the script, rarely the Revenant, never the Changeling once the lack of
 ## odd night sightings has likely ruled it out, never a Breathstealer that isn't in play (its
 ## silences would be missing). Arbitrary, wrong but not wildly so: another evil role for an
-## evil soul (the wrong Minion, or the Demon, as if a Scion had risen); another good role, or
+## evil soul (the wrong Minion, or the Demon where a Scion could have risen: demon_roles); another good role, or
 ## the Revenant, for a good one. Never the true role.
 static func mistaken_options(w, ex) -> Dictionary:
 	var sc = w.case_script
@@ -116,7 +128,7 @@ static func mistaken_options(w, ex) -> Dictionary:
 			claim = str(w.evil_plan.get("bluffs", {}).get(ex.id, ""))
 		if claim != "" and claim in sc.town and ok.call(claim):
 			plausible.append(claim)
-		for r in sc.minions + sc.demons:
+		for r in sc.minions + demon_roles(w, ex):
 			if ok.call(r) and not r in arbitrary:
 				arbitrary.append(r)
 	else:
@@ -189,6 +201,17 @@ static func town_certainty(w, id: String) -> float:
 	return 0.5
 
 
+## The good roles evil could guess for someone hanged: nobody it knows of has claimed them, alive or dead, and no teammate means to (Michael,
+## Dec 28). Any but its own, if that leaves none.
+static func _unclaimed_gifts(w, n, plan: Dictionary) -> Array:
+	var Evil = load("res://sim/evil.gd")
+	var town: Array = w.case_script.town.filter(func(r): return r != "gravedigger")
+	var taken: Array = plan.get("bluffs", {}).values() + w.npcs.filter(func(m): return not m.is_evil()).map(func(m): return Evil.known_role(n, m)) \
+		+ w.standing_claims().map(func(pc): return str(pc["role"]))
+	var free: Array = town.filter(func(r): return not r in taken)
+	return free if not free.is_empty() else (town if not town.is_empty() else w.case_script.town)
+
+
 func generate_bluff_reading(w, _n, plan: Dictionary, _s: String, _mate, _asked: Array) -> Dictionary:
 	if w.executed_today == "":
 		return {}
@@ -217,17 +240,18 @@ func generate_bluff_reading(w, _n, plan: Dictionary, _s: String, _mate, _asked: 
 		var sure: float = town_certainty(w, ex.id)
 		var conf: float = _n.traits.get("confidence", 0.5)
 		var p_frame: float = clampf(Tuning.Evil.GRAVEDIGGER_FRAME_BASE + Tuning.Evil.GRAVEDIGGER_FRAME_CONF * conf + Tuning.Evil.GRAVEDIGGER_FRAME_SURE * sure, 0.0, 1.0)
-		var minions: Array = w.case_script.minions
 		# No frame on one the town saw proven good (Michael, Dec 11): it would give the lie away.
-		if not minions.is_empty() and not never_reads_evil(w, ex) and w.decision_roll(_n, "gravedigger_frame", p_frame, {"town_certainty": sure, "confidence": conf}, ex.id):
-			role = w.pick(minions)
+		if not w.case_script.minions.is_empty() and not never_reads_evil(w, ex) and w.decision_roll(_n, "gravedigger_frame", p_frame, {"town_certainty": sure, "confidence": conf}, ex.id):
+			# The Minion a reading has already tied to them, if any; rarely the Changeling (Michael, Dec 28). "" when only that was left.
+			role = load("res://sim/false_minion.gd").for_hanged(w, _n, ex, w.day)
+		if role != "":
 			why = "named %s, hanged and good, as a Minion" % ex.id
 		elif ex.claimed_role != "" and ex.claimed_role != "none":
 			role = ex.claimed_role
 			why = "confirmed the hanged %s's true claim, to seem honest" % ex.id
 		else:
-			role = w.pick(w.case_script.town)
-			why = "guessed a good gift for the hanged %s" % ex.id
+			role = w.pick(_unclaimed_gifts(w, _n, plan))
+			why = "guessed a good gift nobody has claimed for the hanged %s" % ex.id
 	var entry: Dictionary = {
 		"data": {"executed": ex.id, "role": role},
 		"text": "I learned that %s, whom we hanged, was the %s" % [ex.name, C.role_name(role)],
@@ -249,10 +273,10 @@ func fake_medium_reading(w, _n, dd, _s: String, _sg, _d, _goods: Array, _other: 
 		if rl == "":
 			return {}
 	else:
-		# A good hanged soul "was a minion": sometimes one that isn't even in the game.
-		# Never the Breathstealer unless there is one: its silences would give it away.
-		var pool: Array = w.case_script.minions.filter(func(m): return m != "breathstealer" or w.living_with_role("breathstealer") != null)
-		rl = w.pick(pool)
+		# A good hanged soul "was a minion", chosen as a bluffed Gravedigger chooses (Michael, Dec 28): sometimes one that isn't even in the game.
+		rl = load("res://sim/false_minion.gd").for_hanged(w, _n, ex, int(e.get("day", w.day)))
+		if rl == "":
+			return {}
 	e["data"] = {"executed": ex.id, "role": rl}
 	e["text"] = "I learned that %s, whom we hanged, was the %s" % [ex.name, C.role_name(rl)]
 	return {"entry": e, "why": "made up a reading from the late Gravedigger %s that %s was the %s" % [dd.id, ex.id, content().role_name(rl)], "frames": not ex.is_evil()}
@@ -270,7 +294,7 @@ func bluff_alternatives(w, _n, _plan: Dictionary, _s: String, _mate, entry: Dict
 	var roles: Array = []
 	if ex.claimed_role != "" and ex.claimed_role != "none" and ex.claimed_role != cur:
 		roles.append(ex.claimed_role)
-	for r in w.case_script.town:
+	for r in _unclaimed_gifts(w, _n, _plan):
 		if r != cur and not (r in roles):
 			roles.append(r)
 	var out: Array = []

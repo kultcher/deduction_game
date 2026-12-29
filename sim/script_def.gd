@@ -418,7 +418,7 @@ func to_dict() -> Dictionary:
 ## one loads without it, so an old custom script keeps working (the Muddler, Nov 20).
 const RETIRED_IDS = ["muddler", "lovers", "sleepwalker"]
 ## Ids that were renamed: old id -> new. Saved scripts, playtest marks, archived cases and old logs may hold the old one.
-const RENAMED_IDS = {"brute": "maniac", "executor": "coroner"}   # Michael, Dec 24 and 25
+const RENAMED_IDS = {"brute": "maniac", "executor": "coroner", "wakeman": "nightwatch"}   # Michael, Dec 24, 25 and 28
 
 
 ## `id` as it is today.
@@ -463,7 +463,10 @@ static func from_dict(d: Dictionary):
 		for x in d.get(key, []):
 			if str(x) in RETIRED_IDS:
 				continue
-			arr.append(current_id(str(x)))
+			var now: String = current_id(str(x))
+			if now != str(x) and now in d.get(key, []):
+				continue   # it had both: the Night Watch, and the Wakeman that took its place (Michael, Dec 28)
+			arr.append(now)
 		s.set(key, arr)
 	s.experimental = d.get("experimental", []).map(func(x): return str(x))
 	s.town_sizes = d.get("town_sizes", []).map(func(x): return int(x))

@@ -104,7 +104,7 @@ func _cards() -> Dictionary:
 	return {
 		"own": {"id": "own", "kind": "report", "role": "archivist", "source": "me", "data": {"pair": ["x", "y"]}},
 		"theirs": {"id": "theirs", "kind": "report", "role": "archivist", "source": "x", "data": {"pair": ["y", "z"]}},
-		"watch": {"id": "watch", "kind": "report", "role": "nightwatch", "source": "me", "night": 1, "data": {"seen": ["x"]}},
+		"watch": {"id": "watch", "kind": "report", "role": "nightwatch", "source": "me", "night": 1, "data": {"who": "x", "out": true}},
 		"saw_me_home": {"id": "saw_me_home", "kind": "sighting", "source": "y", "subject": "me", "subjects": ["me"], "night": 2},
 		"saw_me_out": {"id": "saw_me_out", "kind": "sighting", "source": "y", "subject": "me", "subjects": ["me"], "night": 3},
 		"saw_x": {"id": "saw_x", "kind": "sighting", "source": "y", "subject": "x", "subjects": ["x"], "night": 2},

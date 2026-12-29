@@ -9,6 +9,7 @@
 ##   Registrar    a register with a role in play, and "yes" about whoever holds one of its roles: a risen Scion is still the Scion there, and the Demon
 ##                is on none; a Marked soul may read as a Minion (sim/roles/registrar.gd)
 ##   Clerk        one of the pair is good and holds that role (sim/roles/clerk.gd)
+##   Veteran      the block where that night's Demon lives (sim/roles/veteran.gd); asked only with no Maniac on the script, who may have come instead
 ## Compared: whether the readings could all be true in the town, and how heavily it counts. As the judge has it, a past counts by whether some deal in it
 ## fits, not by how many do; the starting odds between pasts are the number of deals in each; and a past ruled out by anything but what a Seer heard
 ## counts for nothing either way. Only whether a town is possible is compared where a Marked soul was checked by name and
@@ -16,7 +17,7 @@
 ## Someone evil who tells a reading made it up, and a Delusional's gift is a fancy: theirs say nothing (a Registrar's register still holds).
 ## A Town Hall record has exactly one of its two gifts in play. A Revenant hanged with no curse falling counts at the judge's own small odds.
 ## Half the towns are as a town of ten can be, three evil and nobody bluffing; in the rest four are evil, or one of the three bluffs a gift, and up to
-## three have been hanged. Left out: the Diviner, Veteran and Coroner, Mediums and what's heard second-hand, and poisoned nights.
+## three have been hanged. Left out: the Diviner and Coroner, Mediums and what's heard second-hand, and poisoned nights.
 ## The view is a real listener's in a real town of ten. The hangings, the readings and the towns asked about are set on top, from a fixed seed.
 ##   godot --headless --path . --script res://tools/test_every_past.gd [-- --seed 5 --cases 6000]
 extends SceneTree
@@ -37,7 +38,8 @@ const CHRON := 6
 const REG := 7
 const CLERK := 8
 const OTHER := 9
-const READER := {SEER: "seer", GRAVE: "gravedigger", ARCH: "archivist", CHRON: "chronicler", REG: "registrar", CLERK: "clerk", 2: "surveyor"}   # 2 only where they're good
+const VET := 2
+const READER := {SEER: "seer", GRAVE: "gravedigger", ARCH: "archivist", CHRON: "chronicler", REG: "registrar", CLERK: "clerk", VET: "veteran"}   # the Veteran only where they're good
 const SPARE := ["martyr", "warden", "monitor", "medium", "augur"]   # what the one good soul who has claimed nothing may hold, or the gift of anyone evil who bluffs
 const MARK := 0.65   # the judge's rate for a Marked soul checked by name (Michael, Dec 6)
 ## [who, day]. 0, 1 and 2 are evil, 9 is good; never more than one a day.
@@ -50,6 +52,7 @@ var evil: Array = [0, 1, 2]
 var kinds: Array = []   # the script's Minions, one set or the other
 var hall: Array = []    # two gifts, exactly one of them in play, as the Town Hall has it
 var deluded: int = -1   # the soul whose Burden is that their gift is a fancy
+var homes: Array = []   # where each of them lives
 var rng := RandomNumberGenerator.new()
 var mismatches: Dictionary = {}
 var tally: Dictionary = {}
@@ -147,6 +150,8 @@ func _told(c: Dictionary, d: Dictionary, world: Dictionary, demon: int, spare: S
 			var ok: bool = data.trio.any(func(p): return d.minions.has(p)) and data.trio.any(func(p): return p in burdened) \
 				and data.trio.any(func(p): return not p in evil and not p in burdened)
 			return [1.0 if ok else 0.0, false]
+		VET:
+			return [1.0 if homes[_demon_on(d, demon, c.night)] == data.block else 0.0, false]
 		CLERK:
 			return [1.0 if data.pair.any(func(p): return not p in evil and _part(d, p, spare) == data.role) else 0.0, false]
 		REG:
@@ -236,8 +241,8 @@ func _readings(hangings: Array, world: Dictionary, kind: String, deal: Dictionar
 	var spare: String = _pick(SPARE)
 	var out: Array = []
 	var add := func(who: int, night: int, raw: Dictionary): out.append({"who": who, "night": night, "raw": raw})
-	for who in [SEER, SEER, GRAVE, GRAVE, ARCH, CHRON, REG, REG, CLERK]:
-		if rng.randf() < 0.5:
+	for who in [SEER, SEER, GRAVE, GRAVE, ARCH, CHRON, REG, REG, CLERK, VET]:
+		if rng.randf() < 0.5 or (who == VET and (VET in evil or "maniac" in kinds)):
 			continue
 		for attempt in 12:
 			var night: int = 0
@@ -266,6 +271,9 @@ func _readings(hangings: Array, world: Dictionary, kind: String, deal: Dictionar
 				REG:
 					night = rng.randi_range(1, 3)
 					raw = {"roles": [_pick(["scion", "scion", "poisoner"]), "martyr", _pick(["seer", "medium"])], "target": a, "yes": rng.randf() < 0.6}
+				VET:
+					night = rng.randi_range(1, 3)
+					raw = {"attacked": night, "block": homes[_pick(evil)]}
 				CLERK:
 					raw = {"pair": [a, b], "role": _pick(["seer", "martyr", "warden"])}
 			var c: Dictionary = {"who": who, "night": night, "raw": raw}
@@ -297,10 +305,11 @@ func _run() -> void:
 	base.world_options["roles"] = true
 	base.day = 4
 	base.cards = []
-	for r in READER.values() + ["martyr", "warden", "monitor", "medium", "augur", "surveyor"]:
+	for r in READER.values() + ["martyr", "warden", "monitor", "medium", "augur"]:
 		if not r in base.script_town:
 			base.script_town.append(r)
 	var ids: Array = base.people.map(func(p): return str(p.id))
+	homes = base.people.map(func(p): return str(p.home))
 	var asked := 0
 	var risen := 0
 	for n in cases * 2:
@@ -341,7 +350,7 @@ func _run() -> void:
 		v.timeline = History.from_events(hangings.map(func(h): return {"kind": "execution", "subjects": [ids[h[0]]], "at": {"day": h[1], "phase": "evening"}, "by": ""}))
 		var held: Array = range(cards.size()).map(func(i): return _card(cards[i], ids, "r%d" % i))
 		for who in READER:   # everyone but 9 has said what they are
-			if who == 2 and 2 in evil:
+			if who == VET and VET in evil:
 				continue
 			held.append({"id": "c%d" % who, "fact_id": "c%d" % who, "kind": "claim", "source": ids[who], "subject": ids[who], "role": READER[who], "data": {}, "observed_at": {"day": 1, "phase": "evening"}, "text": "c"})
 		if not hall.is_empty():
@@ -366,7 +375,7 @@ func _run() -> void:
 				mismatches[what].append("%s %.4f, not %.4f: evil %s of %s, hall %s, hanged %s, %s, Demon now %d, %s %d; %s" % [what, got, want[0], evil, kinds[3], hall, hangings, kind, towns[t].demon, towns[t].modifier, holder,
 					cards.map(func(c): return "%s n%d %s" % [READER[c.who], c.night, c.raw])])
 	print("  %d towns asked about, %d after an evil hanging; readings in them: %s" % [asked, risen, tally])
-	check(asked >= cases and risen >= cases / 2 and tally.size() == 6, "enough towns, with every kind of reading")
+	check(asked >= cases and risen >= cases / 2 and tally.size() == 7, "enough towns, with every kind of reading")
 	for what in ["ruled out, though it could be", "allowed, though it can't be", "counts for too much", "counts for too little"]:
 		var those: Array = mismatches.get(what, [])
 		those.sort_custom(func(a, b): return a.length() < b.length())

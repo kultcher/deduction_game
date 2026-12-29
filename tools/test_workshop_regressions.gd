@@ -185,7 +185,7 @@ func _alibi_against_report() -> void:
 	var block: String = seen.home_block
 	g.w.day = 2
 	GameBoard.add_card(g, {"kind": "alibi", "subject": [seen.id], "home": true, "day": 1, "phase": C.NIGHT, "source": seen.id, "block": seen.home_block, "text": "%s says they were home on night 1." % seen.name})
-	GameBoard.add_card(g, {"kind": "info", "source": watcher.id, "role": "nightwatch", "day": 1, "phase": 3, "data": {"block": block, "seen": [seen.id]}, "text": "%s's watch on night 1 saw %s" % [watcher.name, seen.name]})
+	GameBoard.add_card(g, {"kind": "info", "source": watcher.id, "role": "nightwatch", "day": 1, "phase": 3, "data": {"block": block, "who": seen.id, "out": true}, "text": "%s's watch on night 1 saw %s" % [watcher.name, seen.name]})
 	GameBoard.add_card(g, {"kind": "alibi", "subject": [watcher.id], "home": true, "day": 1, "phase": C.NIGHT, "source": watcher.id, "block": watcher.home_block, "text": "%s says they were home on night 1." % watcher.name})
 	var view = Live.view(g)
 	var model = CanvasModel.new(view)
@@ -245,7 +245,7 @@ func _connections() -> void:
 	var watcher = goods[1]
 	var seen = goods[2]
 	g.w.day = 2
-	GameBoard.add_card(g, {"kind": "info", "source": watcher.id, "role": "nightwatch", "day": 1, "phase": 3, "data": {"block": seen.home_block, "seen": [seen.id]}, "text": "%s's watch on night 1 saw %s" % [watcher.name, seen.name]})
+	GameBoard.add_card(g, {"kind": "info", "source": watcher.id, "role": "nightwatch", "day": 1, "phase": 3, "data": {"block": seen.home_block, "who": seen.id, "out": true}, "text": "%s's watch on night 1 saw %s" % [watcher.name, seen.name]})
 	var alibi_n: int = GameBoard.add_card(g, {"kind": "alibi", "subject": [seen.id], "home": true, "day": 1, "phase": C.NIGHT, "source": seen.id, "block": seen.home_block, "text": "%s says they were home on night 1." % seen.name})
 	var view = Live.view(g)
 	var model = CanvasModel.new(view)
@@ -424,7 +424,7 @@ func _test_live_role_constraints_non_strict_nightwatch() -> void:
 	}
 	# Night Watch b claims seeing a on market, while player saw a on docks (two non-home blocks for hill resident a).
 	# If b is lying/poisoned and a is actually a Minion (not Demon), live bluffs=true fitting must NOT rule out the world via forced_lamp.
-	var false_watch = {"id": "nw1", "fact_id": "nw1", "kind": "report", "source": "b", "role": "nightwatch", "night": 1, "data": {"block": "market", "seen": ["a"]}, "observed_at": {"day": 1, "phase": "night"}}
+	var false_watch = {"id": "nw1", "fact_id": "nw1", "kind": "report", "source": "b", "role": "nightwatch", "night": 1, "data": {"block": "market", "who": "a", "out": true}, "observed_at": {"day": 1, "phase": "night"}}
 	var real_sight = {"id": "s1", "fact_id": "s1", "kind": "sighting", "source": "player", "subject": "a", "subjects": ["a"], "night": 1, "block": "docks", "data": {}, "role": "", "observed_at": {"day": 1, "phase": "night"}}
 	var universe: Array = preload("res://workshop/solver.gd").universe(view)
 	var fit_live: PackedFloat64Array = Roles.fits_weights(view, universe, [false_watch, real_sight], {}, {}, true)
@@ -543,7 +543,7 @@ func _test_vigil_vs_nightwatch_self_walk_and_challenge() -> void:
 	var c_agnes_claim: int = GameBoard.add_card(g, {"kind": "claim", "source": agnes.id, "subject": [agnes.id], "role": "medium",
 		"day": 2, "phase": C.EVENING, "text": "Agnes publicly claims to be the Medium."})
 	var c_isolde_nw: int = GameBoard.add_card(g, {"kind": "info", "source": isolde.id, "role": "nightwatch", "subject": [hollis.id],
-		"day": 2, "phase": C.NIGHT, "data": {"block": "market", "seen": [hollis.id]},
+		"day": 2, "phase": C.NIGHT, "data": {"block": "market", "who": hollis.id, "out": true},
 		"text": "Isobel (Night Watch): Last night I watched the Market: I saw Howell out."})
 
 	var board = Canvas.new(Live.view(g))

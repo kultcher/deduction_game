@@ -299,6 +299,8 @@ static func evil_burden_bluff(w, n, kind: String, why: String) -> bool:
 	if w.standing_claims().any(func(pc): return str(pc.get("role", "")) == "rumormonger") and not rumoured(w, n.id, kind):
 		p *= Tuning.Burden.BLUFF_RUMORMONGER_DAMP
 	p *= 1.0 - _evil().caution(w, n)
+	if rumoured(w, n.id, kind, true):
+		p = minf(1.0, p * Tuning.Burden.BLUFF_RUMOURED_BOOST)
 	var r := RandomNumberGenerator.new()
 	r.seed = hash([w.seed_value, w.day, n.id, "burden_bluff", why] if kind == "marked" else [w.seed_value, w.day, n.id, "burden_bluff", kind, why])
 	var draw: float = r.randf()
@@ -310,11 +312,30 @@ static func evil_burden_bluff(w, n, kind: String, why: String) -> bool:
 	w.evil_plan["burden_bluffs"][n.id] = kind
 	return true
 
+## Whether evil `n` could still claim `kind` and hope to be believed, by what's known tonight. It draws nothing and leaves no trace: whether it
+## will is evil_burden_bluff's. Nobody bluffs a Delusion.
+static func could_claim(w, n, kind: String) -> bool:
+	var bluff: String = str(w.evil_plan.get("bluffs", {}).get(n.id, ""))
+	if not n.is_evil() or not n.alive or not on_script(w, kind) or (bluff == "" and not n.turned) or not known_claimants(w, n, kind).is_empty() \
+			or load("res://sim/gainsayer_callout.gd").ruled_out_by_team(w, n, kind) or not load("res://sim/denied_excuse.gd").denials(w, n, kind).is_empty():
+		return false
+	match kind:
+		"marked":
+			return true
+		"unrequited":   # out at night, with no walking gift to say why
+			return load("res://sim/vigil_suspect.gd").walks(n) and not C.ROLES.get(bluff, {}).get("night_walk", false)
+		"ill_omened":   # only once the real one is dead, and never after a nomination passed without it
+			var holder = w.by_id.get(str(w.evil_plan.get("omen_holder", "")))
+			return (holder == null or not holder.alive) and not w.omen_unclaimed.has(n.id)
+	return false
+
+
 ## Whether a rumour told the town names `id` as one of two who may hold `kind`: a claim of it then has the rumour behind it, so there's no
 ## Rumormonger to fear (Michael, Dec 26: "If they do, the rumor backs their bluff", docs/design/storyteller.md).
-static func rumoured(w, id: String, kind: String) -> bool:
-	return w.npcs.any(func(m): return m.id != id and m.info_log.any(func(e): return str(e.get("role", "")) == "rumormonger" and e.get("shared", false) and not Gifts.withdrawn(e) \
-		and str(e.get("data", {}).get("secret", "")) == kind and id in e.get("data", {}).get("pair", [])))
+## `by_evil`: only a rumour a teammate made up, which was told to give them that burden.
+static func rumoured(w, id: String, kind: String, by_evil: bool = false) -> bool:
+	return w.npcs.any(func(m): return m.id != id and (m.is_evil() or not by_evil) and m.info_log.any(func(e): return str(e.get("role", "")) == "rumormonger" and e.get("shared", false) and not Gifts.withdrawn(e) \
+		and (e.get("fake", false) or not by_evil) and str(e.get("data", {}).get("secret", "")) == kind and id in e.get("data", {}).get("pair", [])))
 
 ## Proactive, at the meeting: evil claims Marked unprompted only after days of silence, at the
 ## same public tier a real holder would, damped by its caution ("bolder with silence follows
@@ -550,7 +571,7 @@ static func with_errand(w, o, fact: Dictionary) -> Dictionary:
 	fact.merge(errand_extras(w, o), true)
 	# A confession that answers for a night keeps the night in its card's words, so the same love
 	# confessed for two nights is two cards, not one card told twice (playtest 58715: Merrin's
-	# Night 3 confession rejoined her Night 2 card; Michael, Dec 20, via Herald). DRAFT wording.
+	# Night 3 confession rejoined her Night 2 card; Michael, Dec 20, via Herald). Wording approved (Michael, Dec 28).
 	if nd >= 0 and fact.get("burden", false):
 		fact["text"] = str(fact["text"]).trim_suffix(".") + (" (out on night %d)." % nd)
 	return fact
@@ -712,6 +733,32 @@ static func reveal_cost(w, o, listeners: Array) -> void:
 			"%s trusts %s less: they hid an unrequited love for %s." % [l.name, o.name, w.by_id[str(o.secret.get("beloved", ""))].name])
 	o.dialogue_memory["unrequited_reveal_heard"] = heard
 
+## A Burden told before the town: everyone there keeps it, honest or a bluff, so it's weighed as Michael settled (Nov 20; docs/design/burdens.md
+## section 13). Said in the meeting's speaking round or as a nominee's warning, it was on the player's board and in nobody's memory (Michael, Dec 27;
+## found from playtest 76676). Said again, it's the same claim, not a second one: only the first telling is kept, or an honest Ill-Omened, who must warn
+## the town at every nomination, would be suspected more each time. Giving up a love (`spell_broken`) is news even to those who knew of it.
+static func town_keeps(w, n, fact: Dictionary) -> void:
+	var to: Array = w.living().filter(func(l): return l != n and (fact.get("spell_broken", false) or not holds_told(l, n, fact)))
+	if not to.is_empty():
+		load("res://sim/mind_podium.gd")._town_hears(w, n, [fact], to)
+
+## Whether `l` (evil: its good self) already keeps `n`'s own word, given before the town, that says all this one does: the same Burden, the same
+## love (a bluffer who changes whom it loves has said something new), and not only for some other night, since a card told for a night explains
+## that night alone (Lantern's review, Dec 28; two nights are two cards, playtest 58715).
+static func holds_told(l, n, fact: Dictionary) -> bool:
+	var mind = l.shadow if l.is_evil() and l.shadow != null else l
+	var said: Dictionary = load("res://workshop/live_evidence.gd").normalize_card(fact)
+	for e in mind.ledger.values():
+		var meta: Dictionary = e.get("meta", {})
+		var card = meta.get("workshop_card", {})
+		if not (meta.get("workshop_public", false) or str(meta.get("kind", "")) == "defence") or not card is Dictionary or str(card.get("kind", "")) != "secret" or str(card.get("source", "")) != n.id:
+			continue
+		if str(card.content.get("secret_kind", "")) != str(said.content.get("secret_kind", "")) or str(card.content.get("beloved", "")) != str(said.content.get("beloved", "")):
+			continue
+		if str(card.observed_at.phase) != "night" or (str(said.observed_at.phase) == "night" and int(card.observed_at.day) == int(said.observed_at.day)):
+			return true
+	return false
+
 ## The spell breaks (Michael, Nov 21): once its suspicion of the beloved reaches the level that
 ## drives a good NPC's accusations (ACCUSE_SUSPICION_PIVOT), the Unrequited says so before the
 ## town and gives the burden up. It stops shielding them and stops its visits. {} if not.
@@ -731,4 +778,6 @@ static func spell_breaks(w, n) -> Dictionary:
 	var fact: Dictionary = with_errand(w, n, {"kind": "secret", "subject": [n.id], "owner": n.id, "source": n.id, "public": true})
 	fact["spell_broken"] = true
 	reveal_cost(w, n, w.living())
+	# Howell's love explained their night out only once the player's case carried it (Michael, Dec 27; playtest 76676).
+	town_keeps(w, n, fact)
 	return {"line": line, "fact": fact}

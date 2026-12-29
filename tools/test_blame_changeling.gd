@@ -129,7 +129,7 @@ func _night_watch() -> void:
 	for blames in [true, false]:
 		var s: Dictionary = _scene(false, ["nightwatch"])
 		s.wit = s.w.living_with_role("nightwatch")
-		var e: Dictionary = {"role": "nightwatch", "day": 1, "true": true, "shared": true, "text": "I watched.", "data": {"block": s.blk, "seen": [s.d.id]}}
+		var e: Dictionary = {"role": "nightwatch", "day": 1, "true": true, "shared": true, "text": "I watched.", "data": {"block": s.blk, "who": s.d.id, "out": true}}
 		s.wit.info_log = [e]
 		s.spoken = [{"kind": "info", "role": "nightwatch", "source": s.wit.id, "subject": [s.d.id], "day": 1, "phase": C.NIGHT, "data": e.data, "text": e.text}]
 		_settle(s, blames)

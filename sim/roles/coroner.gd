@@ -101,6 +101,15 @@ func _chosen_text(tgt_name: String, chosen: int) -> String:
 	return "I chose %s, before the meeting on day %d. If they die, I'll learn what was done to them" % [tgt_name, chosen]
 
 
+## Its choice as whoever it told passes it on, which they may only once the person is dead: without "if they die", and the day said aloud
+## (maintenance report, Dec 28, A10). The card keeps the plain text.
+func retold_text(w, e: Dictionary) -> String:
+	var d: Dictionary = e.get("data", {})
+	if not d.get("assigned", false) or not w.by_id.has(str(d.get("target", ""))) or not d.has("chosen"):
+		return str(e.get("text", ""))
+	return "I chose %s, before the meeting on %s" % [w.by_id[str(d.target)].name, content().spoken_day(int(d.chosen))]
+
+
 ## The reading in plain words (a draft: the spoken lines are Herald's and Michael's).
 func _reading_text(tgt_name: String, d: Dictionary) -> String:
 	var parts: Array = []
@@ -219,11 +228,17 @@ func _confide_to(w, n, to: String) -> Dictionary:
 	return e
 
 
+## The choice it has told somebody, true whoever it's asked of: it isn't in info_log.
+func told_apart(n) -> Array:
+	var told: Dictionary = n.dialogue_memory.get("coroner_confided", {})
+	return [told.entry] if told.has("entry") else []
+
+
 ## Asked by the Demonologist about its gift while its person lives (docs/design/coroner_lines.md, a and b; Michael, Dec 25). They can be the one
 ## it tells, trusted as much as a friend would have to be. Otherwise it says it has chosen, and why it won't say whom.
 func answer_gift_custom(w, n, _first_time: bool, tier: int, lines: Array, facts: Array, mind, _night_name: Callable, _block_name: Callable) -> Dictionary:
 	if n.is_evil():
-		if not _bluffer_chose(w) or bool(w.evil_plan.get("coroner_bluff_resolved_" + n.id, false)):
+		if not _bluffer_chose(w) or _list_told(n) or bool(w.evil_plan.get("coroner_bluff_resolved_" + n.id, false)):
 			return {}
 	elif n.coroner_target == "" or n.coroner_resolved or not w.by_id[n.coroner_target].alive:
 		return {}
@@ -447,16 +462,23 @@ func run_morning_bluff(w, n) -> bool:
 	var plan: Dictionary = w.evil_plan
 	if str(plan.get("bluffs", {}).get(n.id, "")) != "coroner" or bool(plan.get("coroner_bluff_resolved_" + n.id, false)):
 		return false
+	# Turned by the Revenant's curse with its real list already told, it has nothing left to tell: a second would give the curse away
+	# (maintenance report, Dec 28, A8).
+	if _list_told(n):
+		return false
 	var dead: Array = w.npcs.filter(func(m): return m != n and not m.alive and int(m.death_day) == w.day - 1)
 	# A name it has given somebody it keeps to (Beadle; docs/roles/coroner.md).
 	var named: Array = n.info_log.filter(func(e): return str(e.get("role", "")) == "coroner" and e.get("data", {}).get("assigned", false) and e.get("shared", false))
+	# So does one turned by the curse, of whom it named to a friend or the player before.
+	if named.is_empty() and n.dialogue_memory.has("coroner_confided"):
+		named = [n.dialogue_memory.coroner_confided.entry]
 	if not named.is_empty():
 		dead = dead.filter(func(m): return m.id == str(named[0].data.target))
 	if dead.is_empty():
 		return false
 	var lists: Array = dead.map(func(m): return made_up_list(w, n, m))
 	var useful: Array = lists.filter(func(l): return l.useful)
-	if useful.is_empty() and not w.decision_roll(n, "coroner_bluff_tells", 0.65):
+	if useful.is_empty() and not w.decision_roll(n, "coroner_bluff_tells", Tuning.Evil.CORONER_BLUFF_TELLS_CHANCE):
 		return false
 	var l: Dictionary = useful[0] if not useful.is_empty() else w.pick(lists)
 	plan["coroner_bluff_resolved_" + n.id] = true
@@ -507,7 +529,7 @@ func made_up_list(w, n, ex) -> Dictionary:
 		# A dead teammate: blend in, or cover for them (Michael, Nov 18; Evil.blend_chance).
 		align = "evil" if w.chance(Evil.blend_chance(w, n, true)) else "good"
 		whys.append("called the late %s, a teammate, %s" % [ex.id, "evil, to pass as honest" if align == "evil" else "good, to cover for them"])
-	elif str(ex.death_cause) == "executed" and not C_GD().never_reads_evil(w, ex) and w.decision_roll(n, "coroner_bluff_calls_evil", 0.5):
+	elif str(ex.death_cause) == "executed" and not C_GD().never_reads_evil(w, ex) and w.decision_roll(n, "coroner_bluff_calls_evil", Tuning.Evil.CORONER_BLUFF_CALLS_EVIL_CHANCE):
 		align = "evil"
 		whys.append("called %s, hanged and good, evil" % ex.id)
 	var useful: bool = not whys.is_empty()

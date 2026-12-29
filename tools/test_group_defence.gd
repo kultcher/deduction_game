@@ -177,9 +177,9 @@ func _not_for_full_counts_or_relayed_lists() -> void:
 	_check(not (d.id in MindDefence._reading_group(w, full)), "two evil among two: no 'another of us'")
 	var part: Dictionary = {"role": "dowser", "data": {"group": [d.id, a.id, b.id], "count": 2, "block": "hill"}}
 	_check(d.id in MindDefence._reading_group(w, part), "two evil among three: still a group")
-	var watch: Dictionary = {"role": "nightwatch", "day": 1, "data": {"block": "hill", "seen": [d.id, a.id]}}
+	var watch: Dictionary = {"role": "nightwatch", "day": 1, "data": {"block": "hill", "who": d.id, "out": true}}
 	var relayed: Dictionary = {"role": "medium", "data": {"item": {"type": "reading", "entry": watch}}}
-	_check(MindDefence._reading_group(w, relayed).is_empty(), "a Medium's relayed Night Watch list isn't a group")
+	_check(MindDefence._reading_group(w, relayed).is_empty(), "a Medium's relayed Night Watch report isn't a group")
 	var relayed_count: Dictionary = {"role": "medium", "data": {"item": {"type": "reading", "entry": part}}}
 	_check(d.id in MindDefence._reading_group(w, relayed_count), "a relayed Dowser count is")
 

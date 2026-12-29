@@ -187,7 +187,7 @@ const NIGHT_KINDS: Array = ["sighting", "alibi", "coverage", "refusal", "own_fac
 ## says where the soul it called was that night. Read apart, "I was home" counted against the
 ## Confessor once for the reading and again for any sighting it explains, and a lookout showing the
 ## soul going out never vouched for it (playtest 84166, Fenwick on Odette; Michael, Dec 22).
-const NIGHT_ROLES: Array = ["lamplighter", "nightwatch", "wakeman", "warden", "confessor"]
+const NIGHT_ROLES: Array = ["lamplighter", "nightwatch", "warden", "confessor"]
 const TRACE_KINDS: Array = ["trace"]
 ## What the Hexer factor reads besides the profile cards (LiveActivity: presence_cards).
 const DAY_KINDS: Array = ["location", "watch_log", "evening"]
@@ -423,7 +423,7 @@ static func _prepare_key_ctx(view: Dictionary, bare: Dictionary, listener: Dicti
 		card_bcode[i] = bcode
 		if bcode > 0:
 			has_burden = true
-		var is_nl: bool = str(c.get("kind", "")) == "report" and str(c.get("role", "")) in ["nightwatch", "wakeman", "lamplighter", "monitor"] or Maniac.doubted(view, c)
+		var is_nl: bool = str(c.get("kind", "")) == "report" and str(c.get("role", "")) in ["nightwatch", "lamplighter", "monitor"] or Maniac.doubted(view, c)
 		card_is_nw_ll[i] = is_nl
 		if is_nl:
 			has_nw_ll = true
@@ -703,7 +703,7 @@ static func _mix_key_inner(view: Dictionary, listener: Dictionary, cards: Array)
 	var burden: int = 0
 	if cards.any(func(c): return Solver.Roles.burden_code(c) > 0):
 		burden = hash([Solver.Roles.burden_claim_factors(view, cards), Solver.Roles.missed_triggers(view, cards)])
-	if not cards.any(func(c): return str(c.get("kind", "")) == "report" and str(c.get("role", "")) in ["nightwatch", "wakeman", "lamplighter", "monitor"] or Maniac.doubted(view, c)):
+	if not cards.any(func(c): return str(c.get("kind", "")) == "report" and str(c.get("role", "")) in ["nightwatch", "lamplighter", "monitor"] or Maniac.doubted(view, c)):
 		return burden
 	var mixed: Array = []
 	for c in CaseEval._list_broken(view, cards, listener):
@@ -847,6 +847,15 @@ static func _names(by_id: Dictionary, ids: Array, people: Array) -> Array:
 	return out
 
 
+## The Town Hall records among the cards of the player's own cases (`case_list`: a listener's stored cases). A nomination's or accusation's don't count.
+static func records_presented(by_id: Dictionary, case_list: Array) -> Array:
+	var out: Array = []
+	for cs in case_list:
+		if str(cs.get("presenter", "")) == "player":
+			out.append_array(cs.get("cards", []).filter(func(id): return by_id.has(id) and by_id[id].kind == "town_hall" and not id in out))
+	return out
+
+
 ## Every held card grouped into the things that count once. Each item:
 ## {"key", "ids", "ctx", "kind"}; kind is "card", "unit" (a built-in pairing), "movement" or
 ## "day" (the two always-on connections). Every held card is in exactly one item, except
@@ -856,7 +865,8 @@ static func _names(by_id: Dictionary, ids: Array, people: Array) -> Array:
 ## `maniac`: whether a Maniac may be doing the killing (Maniac.possible). What people have been told of who hunted (a bell, a Veteran's attacker,
 ## a Minion a Gravedigger found) is then context for the walks and for the Hexer's days, which mean one thing on the Maniac's nights and another
 ## on the Demon's (Codex on #1483). Each still counts once, as its own item.
-static func items(by_id: Dictionary, held: Array, people: Array, row_name: String, maniac: bool = false) -> Array:
+## records: the Town Hall records the player's cases have put to this listener (records_presented), read beside every claim they hold.
+static func items(by_id: Dictionary, held: Array, people: Array, row_name: String, maniac: bool = false, records: Array = []) -> Array:
 	var held_cards: Array = held.map(func(id): return by_id[id]) if maniac else []
 	var hunt_ctx: Array = (Maniac.bells(held_cards) + Maniac.readings(held_cards)).map(func(c): return c.id)
 	var placed: Dictionary = {}
@@ -1039,7 +1049,10 @@ static func items(by_id: Dictionary, held: Array, people: Array, row_name: Strin
 					var src: String = str(c.get("source", ""))
 					if src != "":
 						claimants[src] = true
-			if claimants.is_empty():
+			# A record the player has presented is read beside every claim the listener holds: once all the other gifts are spoken for, it says
+			# something of whoever's left (Michael, Dec 28). By themselves people still read one only beside claims of its own two gifts.
+			var presented: bool = grp.th.any(func(id): return id in records)
+			if claimants.is_empty() and not (presented and held.any(func(id): return by_id[id].kind == "claim")):
 				continue
 			for id in ids:
 				placed[id] = true
@@ -1049,6 +1062,9 @@ static func items(by_id: Dictionary, held: Array, people: Array, row_name: Strin
 			for id in held:
 				var c: Dictionary = by_id[id]
 				if id in ids or is_night.call(c) or c.kind in TRACE_KINDS or declares_th.call(c):
+					continue
+				if presented and c.kind == "claim":
+					ctx.append(id)
 					continue
 				if not names_memo.has(id):
 					names_memo[id] = _names(by_id, [id], people)
@@ -1955,7 +1971,7 @@ static func refresh(view: Dictionary, case_data: Dictionary, listener: Dictionar
 	for p in others:
 		total[p] = 0.0
 	var entries: Array = []
-	var item_list: Array = items(by_id, ids, run.people, run.row, Maniac.possible(run.view))
+	var item_list: Array = items(by_id, ids, run.people, run.row, Maniac.possible(run.view), records_presented(by_id, core_state.get("cases", [])))
 	var values: Dictionary = {}
 	part = Profiler.open("items")
 	run["section"] = "items"
@@ -2123,7 +2139,7 @@ static func _drop_card_fixed_core(view: Dictionary, case_data: Dictionary, liste
 	var ids_wo: Array = held.filter(func(id): return id != cid and by_id.has(id))
 	run["by_id"] = by_id
 	ids_wo.sort()
-	var item_list_wo: Array = items(by_id, ids_wo, people, run.row, Maniac.possible(run.view))
+	var item_list_wo: Array = items(by_id, ids_wo, people, run.row, Maniac.possible(run.view), records_presented(by_id, core_state.get("cases", [])))
 	var old_items: Array = full_result.get("items", [])
 	var old_by_key: Dictionary = {}
 	for it in old_items:

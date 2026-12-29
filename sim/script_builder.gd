@@ -9,7 +9,7 @@ const ScriptDef = preload("res://sim/script_def.gd")
 ## How much likelier a role marked "favoured" (playtest mode) is to be picked.
 const FAVOURED_WEIGHT = 4.0
 ## A gift and its rework: a Dynamic script never draws both. A custom one may have both, and so may a playtest mark (Seneschal, Dec 26).
-const REWORKS = [["nightwatch", "wakeman"], ["dowser", "diviner"]]
+const REWORKS = [["dowser", "diviner"]]
 const SIDES = {"town": ScriptDef.TOWN_SIZE, "minions": ScriptDef.MINION_SIZE, "secrets": ScriptDef.SECRET_SIZE}
 
 

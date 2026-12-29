@@ -192,6 +192,8 @@ func _targets() -> void:
 	check(Evil.choose_kill_target(w) != vet.id, "but for the rare unpredictable kill, as on any night")
 	w.decision_draw_override = Callable()
 	# The Veteran as the Demon frame. Injected: the frame, then deaths, down to four.
+	# Evil never frames one person as both, so the Minion frame is set too: it may have been the Veteran (the Night Watch switch, Dec 29).
+	w.evil_plan["scapegoat"] = w.living_good().filter(func(n): return not n in [seer, warden, vet])[0].id
 	w.evil_plan["demon_frame"] = vet.id
 	a = fresh.call(true)
 	check(a.kill != vet.id, "with more than four alive a Veteran who is the Demon frame is spared, never attacked unbroken")
@@ -214,10 +216,14 @@ func _targets() -> void:
 
 ## The bell, a frame lost to the evening's hanging, what a kill would prove, and the next night.
 func _warnings(w, d, m, seer, warden, fresh: Callable) -> void:
+	# Both frames on people outside the plan: left to itself, evil may take the Seer for one, and then spares them.
+	var aside: Array = w.living_good().filter(func(n): return not n in [seer, warden] and Evil.known_role(d, n) == "")
+	w.evil_plan["scapegoat"] = aside[-1].id
+	w.evil_plan["demon_frame"] = aside[-2].id
 	var a: Dictionary = fresh.call(true)
 	check(a.why == "the Warden can't save them" and Teamwork.rests_on_poison(a), "back to killing the Seer behind a broken Warden (setup)")
 	# The bell stopped the poison: with the Warden's gift whole, the Demon chooses for itself. Given: a Demon that would then choose otherwise.
-	var other = w.living_good().filter(func(n): return not n in [seer, warden] and Evil.known_role(d, n) == "")[0]
+	var other = aside[0]
 	w.evil_plan["poison_keep"] = {seer.id: {"on": true, "why": "test", "night": 1}}
 	check(Evil.choose_kill_target(w) != seer.id, "if the bell stops the poison, the plan that rested on it is off")
 	Evil.note_poisoned(w, warden.id)

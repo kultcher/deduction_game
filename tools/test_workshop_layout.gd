@@ -60,11 +60,18 @@ func _run() -> void:
 	await _frames(12)
 	ed = m.case_view.workshop.editor
 
+	# The first note said, where it's one that wraps: it once stayed a blank sheet over the cards (Limner, Dec 28).
+	ed.say(preload("res://ui/workshop_tabs.gd").CARDS_GONE)
+	await _frames(3)
+	check(ed.note.visible and ed.note.size.y > 45.0 and ed.note.size.y < 100.0, "a first note that wraps is two lines tall (%s)" % ed.note.size)
+	check(ed.canvas.get_global_rect().encloses(ed.note.get_global_rect()), "and sits over the cards (%s)" % ed.note.get_global_rect())
+	ed.say("")
+
 	# The rows.
-	check(_names(ed.top_row) == ["Add Profile Info", "Solver Tools ▾"], "beside the title: %s" % str(_names(ed.top_row)))
+	check(_names(ed.top_row) == ["Add Profile Info", "Evidence Tools ▾"], "beside the title: %s" % str(_names(ed.top_row)))
 	check(_names(ed.bottom_row) == ["Clear Workshop", "Undo", "All cards", "Fit case", "Fullscreen", "?"], "along the bottom: %s" % str(_names(ed.bottom_row)))
 	var pop: PopupMenu = ed.solver_menu.get_popup()
-	check(range(pop.item_count).map(func(i): return pop.get_item_text(i)) == ["Circumstantial Evidence", "Trace Solver", "Whereabouts Solver"], "Solver Tools lists all three")
+	check(range(pop.item_count).map(func(i): return pop.get_item_text(i)) == ["Circumstantial Evidence", "Trace Solver", "Whereabouts"], "Evidence Tools lists all three")
 	check(range(pop.item_count).all(func(i): return pop.get_item_tooltip(i) != ""), "each with its tooltip")
 	var asked := []
 	ed.trace_solver_requested.connect(func(_s): asked.append("trace"))
@@ -100,7 +107,7 @@ func _run() -> void:
 	check(not ed.note.visible, "adding a card says nothing: the card shows it")
 	ed._begin_link(card)
 	check(ed.note.visible and "Esc" in ed.status.text and (ed._note_fade == null or not ed._note_fade.is_valid()), "while linking, the note says what to click and stays")
-	# The first note of all: a wrapping label with no width yet measured as a column of words.
+	# A one-line note: a wrapping label with no width yet once measured as a column of words.
 	check(ed.note.size.y < 60.0, "the first note is one line tall (%.0f px)" % ed.note.size.y)
 	await _frames(3)
 	check(ed.note.size.y < 60.0, "and stays so (%.0f px)" % ed.note.size.y)
