@@ -502,7 +502,7 @@ As at a Clocktower table, a Storyteller shapes the case within the rules: it dea
 | Lamplighter | Each night walks the lamp route through every block (so is out, and can be seen) and learns how many others were out. |
 | Magistrate | Each night from night 1, learns whether the first townsperson (other than the player or the Magistrate) to nominate that day shared an alignment with their nominee. No nomination, no reading. |
 | Martyr | Once per case, when a hanging is decided, may declare and offer to hang in the condemned's place. If the condemned is good and the gift is whole, the Martyr hangs instead and both are proven good to everyone. Otherwise the condemned hangs, and the Martyr says they were evil or its gift failed. Never for either of its top two suspects once it thinks them at least as likely evil as not (Michael, Dec 10). Never for someone it voted to hang or nominated, so a Martyr that would die for the nominee votes no, and it doesn't speak against anyone it would die for (Michael, Dec 10). Once its gift is used it speaks and votes like anyone else. Evil may bluff it (`sim/martyr_declare.gd`). |
-| Medium | Each night after the first Demon kill, visits an unvisited Demon victim's hearth (or revisits the most recent victim) and learns one thing they knew but never said in public (see Mediums below). |
+| Medium | Each night after the first Demon kill, visits a Demon victim's hearth, chosen by the Storyteller (Michael, Dec 29), and learns one thing they knew but never said in public (see Mediums below). |
 | Monitor | Each night (not the first), learns the role of one person who walked abroad on their home block, or that no one walked by their house. Never receives window night sightings. The solver weighs both: "no one walked by" as movement (nobody else's route crossed that block), and a named role by who was likely to have crossed it and could hold that role. See [the role](docs/roles/monitor.md). |
 | Night Watch | Each night walks to a block and learns one person who was out there, or one who wasn't. Is out on that block. It tells nothing about anyone else, and not seeing someone doesn't prove they stayed home. With nobody out it names someone who wasn't there, and never says the block was empty. A Changeling out there in the watcher's own face can be the night's report in place of a name (Michael, Dec 28). A broken gift is wrong three times in four, and otherwise gives an ordinary true answer (#1421). When it tells of someone who wasn't there, a sound gift favours a suspected innocent evil is framing, where that helps clear them (their own street or the murder block); otherwise it normally names a resident of the watched block, of either side (#1490). These were the Wakeman's rules; they replaced the old Night Watch, which learned of everyone who passed (Michael, Dec 28). |
 | Psychologist | Each night (not the first), learns either two statements they heard directly that day, at least one of them a lie or misreading, or that none of the eligible statements they heard that day were false. Gets a nudge to seek conversations. |
@@ -697,11 +697,12 @@ relay doesn't prove its relayer a good Medium: a world with the relayer evil sta
 possible, and the relay is then their bluff (#140), so it says nothing about the town there
 (Michael, Dec 28).
 
-**Real Medium** (`World._medium_item`), in order: if poisoned or Delusional, a false
-sighting; the first unshared reading from any information gift; an unreported night
-sighting; a Warden's guard history (one night per visit); distrust (real for good dead
-above 0.35; the scapegoat for evil dead, a lie); then "nothing they hadn't already told us".
-The real Medium has no deliberately empty answer.
+**Real Medium** (`World._medium_item`): the Storyteller picks whose hearth, and which thing the dead knew and
+never told the town (Michael, Dec 29): the most useful one left, or leaning evil something true that misleads.
+It can be a reading from any information gift, a night sighting, a door they guarded as the Warden, or a distrust
+(real for good dead above 0.35; the scapegoat for evil dead, a lie). With none of those left, that they were home on
+their last night, if they were; then "nothing they hadn't already told us". The order is in
+[the role](docs/roles/medium.md#making-the-reading). If poisoned or Delusional, it hears a false message.
 
 **Fake Medium** (`Evil._fake_medium_item`) draws from the same kinds of answer: 15%
 something empty (`C.MEDIUM_USELESS_CHANCE`), then a weighted pick: an unshared reading in

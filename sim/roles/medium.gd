@@ -1,8 +1,8 @@
 ## Medium role definition and simulation hooks.
 ##
 ## Shape: ROLE_AT_SITE (hearth_relay mode: each night after the first Demon kill, visits
-## an unvisited Demon victim's hearth or revisits the most recent victim, learning one
-## unshared piece of knowledge they held).
+## a Demon victim's hearth of the Storyteller's choosing, learning one unshared piece of
+## knowledge they held).
 extends "res://sim/role_def.gd"
 
 static var _gifts_script
@@ -28,7 +28,7 @@ func _init() -> void:
 	kind = "info"
 	tags = ["ongoing_info", "night_walker", "role_id"]
 	night_walk = true
-	desc = "Each night after the first Demon kill, visits an unvisited Demon victim's hearth, or revisits the most recent victim. Learns something they knew but never shared, if anything new remains."
+	desc = "Each night after the first Demon kill, visits a Demon victim's hearth. Learns something they knew but never shared, if anything new remains."
 	shape = "ROLE_AT_SITE"
 	site_mode = "hearth_relay"
 

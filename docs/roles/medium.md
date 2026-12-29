@@ -12,7 +12,7 @@ The rules every role shares are in [general_rules.md](general_rules.md).
 | | |
 |---|---|
 | **Side and kind** | Good; information, every night after the first murder |
-| **In game** | "Each night after the first Demon kill, visits an unvisited Demon victim's hearth, or revisits the most recent victim. Learns something they knew but never shared, if anything new remains." |
+| **In game** | "Each night after the first Demon kill, visits a Demon victim's hearth. Learns something they knew but never shared, if anything new remains." |
 | **Walks at night** | Yes, from home to the hearth |
 | **Code** | `sim/roles/medium.gd` (the gift, the broken message), `Evil._fake_medium_item` in `sim/evil.gd` (evil's bluff) |
 | **On a script** | On the default one, not on Lesser Evils |

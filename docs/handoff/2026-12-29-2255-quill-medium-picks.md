@@ -33,9 +33,9 @@ Evil's bluff still names the latest victim, since it can't know what the dead kn
 - **Golden:** four of five games are identical. In 54875, Hollis's Medium learns on night 3 that Lian was home, where it heard nothing new.
 - **Not measured:** matched games.
 
-## Waiting for Michael
+## The description in the game
 
-The Medium's description in the game says it "visits an unvisited Demon victim's hearth, or revisits the most recent victim", which is no longer so. A draft is with him through Seneschal.
+It said the Medium "visits an unvisited Demon victim's hearth, or revisits the most recent victim", which is no longer so. It now reads (Michael, Dec 29): "Each night after the first Demon kill, visits a Demon victim's hearth. Learns something they knew but never shared, if anything new remains."
 
 ## Also in this PR
 
