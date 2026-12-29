@@ -73,12 +73,13 @@ though that isn't measured.
 
 ## 3. Vindictus (a new Demon)
 
-**Being reconsidered (Michael, Dec 29). Don't build a change yet.** The built rule, that nobody can be seen out that night, is too easy to confirm, and confirming it proves that a Minion was hanged. Michael is choosing what replaces it:
-- **First version:** it hides only evil's movements that night. Good people out walking can be seen as usual. Michael now wants the Changeling to keep working, so its stolen face could still be seen.
-- **The alternative:** it hides only the Demon itself.
-
-**Either way, for the build to settle again:** the rest of this section, and the evil behaviour in the checklist, were written for a night when nobody could be seen. That includes evil claiming no sighting of such a night, and people suspecting one
-because a busy street looked empty.
+**Changed (Michael, Dec 29): on the night after a Minion's hanging, only the Demon can't be seen out.** Minions, good walkers and the faces a Changeling wears are seen as usual. **Decided, not yet built:** Beadle builds the game side and Lantern the
+judge's, after the Night Watch switch. The role's new text waits for Michael.
+- **Why:** the old rule was too easy to confirm, and confirming it proved that a Minion had been hanged.
+- **It replaces** "nobody can be seen out that night" below. Watching a known walker's house no longer confirms anything, since they're seen leaving as on any other night.
+- **Considered and dropped:** hiding all of evil. Being seen would have proved someone good, and it would have stopped the Changeling working. Michael: "let's hide only the demon. probably save us trouble in the long run."
+- **For the build to settle again:** the rest of this section, and the evil behaviour in the checklist, were written for a night when nobody could be seen. That includes evil claiming no sighting of such a night, and people suspecting one because
+  a busy street looked empty.
 
 **The rest of this section is the rule as it was built on Dec 24.**
 

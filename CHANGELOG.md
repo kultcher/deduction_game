@@ -10,9 +10,9 @@ Dates are Michael's (US Eastern). The log starts on Dec 6, 2026. For earlier wor
 
 ## Dec 29, 2026
 
-### Being decided
-- **The Vindictus (experimental) is being reconsidered** (Michael). Hiding everyone on the night after a Minion's hanging is too easy to confirm, which proves the hanged person was a Minion. It will hide less; how much
-  less isn't settled.
+### Decided, not yet built
+- **The Vindictus (experimental) hides only itself** on the night after a Minion's hanging, not the whole town (Michael). The old rule was too easy to confirm, which proved the hanged person was a Minion. Hiding all of evil was
+  dropped, since anyone seen out would have been proved good. Beadle and Lantern, after the Night Watch switch.
 
 ## Dec 28, 2026
 
