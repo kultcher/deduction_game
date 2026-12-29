@@ -402,7 +402,7 @@ func repeated_refusals():
 	n.role_guesses = 0
 	g.command("ask are seer")
 	var warning = g.command("ask are seer")
-	check(g.questions_left == 2 and n.role_guesses == 2 and "grasping at straws" in warning, "same wrong-role refusal saves the slot while preserving the second-guess warning and counter")
+	check(g.questions_left == 2 and n.role_guesses == 2 and str(preload("res://sim/dialogue_voices.gd").VOICES[n.id].guess_2) in warning, "same wrong-role refusal saves the slot while preserving the second-guess warning and counter")
 	check(is_equal_approx(n.trust, 0.44), "both original wrong-guess trust costs still apply")
 	g.command("ask are medium")
 	check(g.questions_left == 1, "a different role question is not an identical refusal")

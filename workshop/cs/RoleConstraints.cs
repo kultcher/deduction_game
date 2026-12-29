@@ -1014,7 +1014,7 @@ internal static class RoleConstraintsKernel
                 continue;
             }
             int role = cardInts[off + 5];
-            if (role == RoleSeer || role == RoleRegistrar || (flags & FlagStartTrio) != 0
+            if (role == RoleSeer || role == RoleRegistrar || role == RoleVeteran || (flags & FlagStartTrio) != 0
                 || (flags & (FlagRoleInGroup | FlagReadRoleEvil)) == (FlagRoleInGroup | FlagReadRoleEvil))
             {
                 return true;
@@ -1261,15 +1261,21 @@ internal static class RoleConstraintsKernel
                 return 0.0;
             }
             int validDemonMask = cardInts[off + 11];
+            // Whoever was the Demon that night came for them: `first`, if they were hanged since (Michael, Dec 28; maintenance A1).
+            int attacker = first >= 0 && (cardInts[off + 22] & (1 << first)) != 0 ? first : demon;
             if (maniacKinds > 0)
             {
-                approachWeight *= HunterFrom(demon, world.Evil & ~(1 << demon), validDemonMask, cardInts[off + 20], cardInts[off + 21], maniacKinds);
+                // Today's Demon was the Scion while `first` lived, so they weren't the Maniac, and nobody else was the Scion.
+                bool scionKnown = attacker != demon;
+                int others = world.Evil & ~(1 << attacker) & ~(scionKnown ? 1 << demon : 0);
+                approachWeight *= HunterFrom(attacker, others, validDemonMask, cardInts[off + 20], cardInts[off + 21],
+                    scionKnown ? Math.Max(1, maniacKinds - 1) : maniacKinds);
                 if (approachWeight <= 0.0)
                 {
                     return 0.0;
                 }
             }
-            else if ((validDemonMask & (1 << demon)) == 0)
+            else if ((validDemonMask & (1 << attacker)) == 0)
             {
                 return 0.0;
             }
