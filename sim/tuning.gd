@@ -282,9 +282,9 @@ class Roles:
 	# tuning-index: removal-candidate
 	const CLERK = {
 		# How much slower a careful Clerk is to claim before the town while it hasn't yet had a word with the pair, when the gift it names is one
-		# that hides (Michael, Dec 26; docs/roles/clerk.md). At full care; a careless one isn't slowed. Proposed value.
+		# that hides (Michael, Dec 26; docs/roles/clerk.md). At full care; a careless one isn't slowed. Value approved by Michael, Dec 29.
 		"pair_first_claim": 1.6,
-		# How much likelier the two are to fall into talk, at full care, on the scale of World.pair_weight. Proposed value.
+		# How much likelier the two are to fall into talk, at full care, on the scale of World.pair_weight. Value approved by Michael, Dec 29.
 		"pair_first_talk": 2.0,
 	}
 
@@ -1449,7 +1449,7 @@ class Evil:
 	## "doesn't name people", so "it's not quite as dangerous to evil", and the Magistrate to "a similar priority level").
 	const KILL_CLAIM_BY_ROLE = {"lamplighter": 2.0, "psychologist": 2.0, "monitor": 2.0, "magistrate": 2.0, "warden": 3.0, "sexton": 2.0}
 	## What someone a Clerk's pair names is worth to the Demon, as a share of claiming the named gift themselves: "a bit more" (Michael, Dec 26).
-	## Half of it while either of the two could be the one. Proposed value.
+	## Half of it while either of the two could be the one. Value approved by Michael, Dec 29.
 	const KILL_CLERK_PAIR_SHARE = 0.5
 	## Gifts that can point at the Demon or clear people get one shared bonus on top
 	## (Michael, Nov 20). The Night Watch is wanted as much as a Seer: "Match the Seer" (Michael, Dec 28, in place of Nov 29's 3.5, when it

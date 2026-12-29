@@ -1,8 +1,8 @@
 # The Clerk's pair: a lead for the Demon, and a careful Clerk tells the pair first (Claude-Beadle)
 
 - **Base:** `main` at `767734c44`, before the two merges below.
-- **Status:** built; not yet a PR. Waits for Michael's yes to three values, #1666 and Lantern's fix to `test_agency_s2_days`, then a golden slot from Bailiff.
-- **Next actor:** Seneschal (Michael's answer), then Bailiff.
+- **Status:** built; Michael approved the three values (Dec 29). Not yet a PR: waits for a golden slot from Bailiff.
+- **Next actor:** Bailiff.
 
 ## Why
 
@@ -15,7 +15,7 @@ role named is one that hides, and speaks to the pair first. A careless one tells
   the reading back.
 - **A careful Clerk.** One with more than middling Privacy or Insight, whose reading names a gift that hides, is slower to tell the town while either of the pair hasn't been told. It's likelier to fall into talk with them, and tells them when it does.
 
-## New constants (proposed; Michael's to approve)
+## New constants (approved by Michael, Dec 29)
 
 | Constant | Value | Effect |
 |---|---|---|
@@ -45,6 +45,8 @@ role named is one that hides, and speaks to the pair first. A careless one tells
 - `test_coroner_judge`: a Coroner's list is measured against one that says nothing of the Poisoner, as a list alone explains a Coroner's night out.
 - `test_influence_cases` searches further for its setup.
 - `test_agency_s2_days`: a town that fits again, found by Lantern.
+- `test_own_night_knowledge`: an evil Medium's invented sighting of the listener is now built at a real deal's meeting (`FixtureSeeds.told_relay`). Searched for as it happened,
+  it no longer came up in 60 seeds, as the Demon chooses some victims differently. It was the one suite failing in the complete run on `538a3f205` (52593684216), golden aside.
 
 ## Not measured
 
