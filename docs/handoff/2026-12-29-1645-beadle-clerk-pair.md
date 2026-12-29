@@ -44,6 +44,7 @@ role named is one that hides, and speaks to the pair first. A careless one tells
 - `test_clerk_pair` (17 checks) is new; 5 of them fail with the values at zero.
 - `test_coroner_judge`: a Coroner's list is measured against one that says nothing of the Poisoner, as a list alone explains a Coroner's night out.
 - `test_influence_cases` searches further for its setup.
+- `test_agency_s2_days`: a town that fits again, found by Lantern.
 
 ## Not measured
 
