@@ -291,9 +291,9 @@ class Roles:
 	const CLERK = {
 		# How much slower a careful Clerk is to claim before the town while it hasn't yet had a word with the pair, when the gift it names is one
 		# that hides (Michael, Dec 26; docs/roles/clerk.md). At full care; a careless one isn't slowed. Proposed value.
-		"pair_first_claim": 0.8,
+		"pair_first_claim": 1.6,
 		# How much likelier the two are to fall into talk, at full care, on the scale of World.pair_weight. Proposed value.
-		"pair_first_talk": 1.0,
+		"pair_first_talk": 2.0,
 	}
 
 	## The Gainsayer (docs/roles/gainsayer.md; Michael, Dec 24; experimental).
