@@ -22,7 +22,7 @@ No new constants.
 
 ## Tried and dropped
 
-Counting the two heaviest clues at what they did beside everything else, as traces are now. It added one more case in 67 to the list above, and took up to about twice as long.
+Counting the two heaviest clues at what they did beside everything else, as traces are now. Tried on an earlier version of the list, it added 2 cases in 67 and took about twice as long on average.
 
 ## What it doesn't fix
 
