@@ -52,6 +52,12 @@ The bluffer surviving more often is the clearest difference: in 11 deals they we
 - It keeps the Wakeman's "ongoing info" tag, which the old Night Watch didn't have. So a good one is a little slower to claim early on, as a Seer is, and the deal counts it as a gift that keeps learning.
 - Pressing someone with "I didn't see you" works as any reading about them does: it asks for their gift, not their night.
 
+## Who approved the words
+
+- **The duty and "keeping the name back" lines** in every voice, the Wakeman's with "wake" turned to "watch" (first approved Dec 24): Michael approved all nine changed lines on Dec 28, through Seneschal and Herald. That's the eight "watch" duty lines and the guide's "Jory, the Night Watch, saw Nisha out too."
+- **The three own-face texts** (Michael, Dec 28: "Approve the texts"): the board's "Docks: saw their own face", the card label "Saw their own face", and the report "I watched the Docks: I saw my own face out there". The spoken own-face lines are the ones he approved on Dec 22.
+- **The tutorial:** no written line changes. Nisha's first report is now the ordinary "I watched the Docks: I didn't see Bartholomew out", in the Wakeman's approved wording (Dec 24). Choosing Bartholomew was my small call: they live there, and naming Desmond would clear the Demon.
+
 ## Tests
 
 - **Renamed:** `test_wakeman` to `test_night_watch`, `test_wakeman_bluff` to `test_nightwatch_bluff`, `test_wakeman_judge` to `test_nightwatch_judge`, `test_nightwatch_whole_list` to `test_nightwatch_false_word`.
