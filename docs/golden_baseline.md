@@ -68,14 +68,20 @@ harmless, and `Connections.cache_verify` is clean. It then re-baselines like any
 and its entry below says what moved. The full rule is in CLAUDE.md under "Performance belongs
 to Argon".
 
-### Current baseline (Dec 29, a surviving Veteran's report is never poisoned): `baseline_4013025`
+### Current baseline (Dec 29, what a broken Gravedigger says): `baseline_8064af7`
+
+`tools/golden/baseline_8064af7/` is a local Linux capture of `claude/quill-gravedigger-broken` at `8064af7` (main at `0c8a504e` and #1658 merged in), captured twice and identical. A broken Gravedigger's Minion is the one a reading has already tied to the dead person, and a good role it names makes them look like they lied for good reasons (Michael, Dec 28).
+- **692 (10 NPCs):** Nisha's poisoned reading of Merritt says the Poisoner, as before. But an evil Archivist's reading had already tied Merritt to it, so there's only one Minion to pick, and every later roll of the dice shifts. Bartholomew, the Night Watch, sees someone else that night. Bartholomew is killed on night 2 and Greta on night 3, the other way round from before. Constance, the Poisoner, was hanged on day 3 and now isn't: nobody is. Still running at day 4.
+- **42, 900, 54875 and 98933:** identical to `baseline_4013025`.
+
+### Previous baseline (Dec 29, a surviving Veteran's report is never poisoned): `baseline_4013025` (replaced Dec 29)
 
 Nobody takes a Veteran's word of the attack it lived through for a poisoned reading (Michael, Dec 29; playtest 90566). Captured twice on the branch merged with main at 6ea3463d5, and identical both times.
 
 - **42, 54875, 692 and 900:** identical to the last baseline.
 - **98933:** the first difference is on day 2, when Howell, a real Veteran, survives an attack. Private beliefs move by up to about 6 points after that. Everyone says, does and votes the same, and the outcome is the same: Isobel is hanged on day 3, and the game is still running at day 4.
 
-### Previous baseline (Dec 29, the Night Watch tells of one person): `baseline_bb678f6` (replaced Dec 29)
+### Earlier baseline (Dec 29, the Night Watch tells of one person): `baseline_bb678f6` (replaced Dec 29)
 
 `tools/golden/baseline_bb678f6/` is a local Linux capture of `claude/quill-night-watch` at `bb678f6` (main at `1e0a9969` merged in; no game code has changed since), captured twice and identical. The Wakeman's rules replace the Night Watch: one person seen out on a block each night, or not, where it told of everyone who passed (Michael, Dec 28: "Make the switch").
 - **692 (10 NPCs):** Bartholomew is the Night Watch. The same people hold the same gifts, but evil is dealt other bluffs, since the Night Watch now counts as a gift that keeps learning. So the game differs from the start. Merritt, the good Ill-Omened Veteran, is hanged on day 1, where nobody was. Constance, the Poisoner, is hanged on day 3 in both. Still running at day 4.
