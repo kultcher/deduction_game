@@ -9,6 +9,8 @@ const EXPRESSIONS = ["neutral", "warm", "harsh", "concerned", "sorrowful"]
 ## Temporarily disconnected (Michael, Dec 8): expression cues still arrive, but every VN
 ## portrait stays on its neutral face until this is switched back on. The paper puppets in the
 ## conversation view do show them, by moving their own pieces (Michael, Dec 24).
+## An export leaves the expression pictures out while this is off (release size; Michael, Dec 29).
+## Before switching it on, take their two folders off every exclude_filter in export_presets.cfg.
 const EXPRESSION_SWITCHING_ENABLED = false
 const CONSTANCE_EXPRESSIONS = {
 	"warm": "res://assets/art/portrait_expression_poc/constance-warm-v1.png",

@@ -177,6 +177,8 @@ const LINES = {
 	"chime_other": "I can't see it. I fear {name}.",
 	"chime_no_hang": "True enough. But hang them? No.",   # Michael, Dec 22
 	"chime_would_hang": "I have my doubts. I'd still see them hang.",   # Michael, Dec 22
+	"chime_moved_on": "It's {name} I'm fretting over now.",   # Michael, Dec 29
+	"reply_moved_on": "But it's {name} this has me fretting over, dear, more than {target}.",   # Michael, Dec 29
 	"augur_reading_hot": "Hot, dear. In the {phase} of {day}, at {building}, the Demon was right there beside me.",
 	"augur_reading_warm": "Warm, I'm afraid. In the {phase} of {day}, at {building}, evil wasn't far off.",
 	"augur_reading_cold": "Cold, bless us. In the {phase} of {day}, at {building}, no evil came near me.",
