@@ -44,7 +44,7 @@ Here, each person weighs a kind of clue differently from the start.
 *(Michael: Lantern shouldn't feel tied to a cap if there's a cleaner way.)* Michael's first idea was a cap on suspicion once enough evidence points at one person. What we want from it:
 - they grow *less* sure as the clues against someone pile up too neatly;
 - they turn on the people supplying those clues, rather than suspecting nobody;
-- hard proof still convinces them, and so does a good case from the player.
+- hard proof still convinces them. A good case from the player moves them too, though early on it may not win their vote.
 
 Any rule that does this simply is fine.
 
@@ -52,13 +52,25 @@ Any rule that does this simply is fine.
 
 *(Michael: styles shouldn't lock people in so firmly that the player's cases don't land when half the town is dead and some of those views have collapsed.)*
 
-**Three ways to do it, to test together or apart:**
-1. **Styles fade as the town shrinks.** Full strength while most are alive, weaker with each death, and gone by the last four or five. It's the simplest, and I'd start here.
-2. **A view that collapses is dropped.** When the person someone was defending or accusing is proven the other way, their style stops counting for clues about that person, and they catch up at once. A Conspiracist who learns Desmond really was the
-   Poisoner should be shaken, and may turn on whoever they'd been trusting.
-3. **A strong case from the player breaks through.** Its clues count in full for that listener, whatever their style, for as long as the case stays fresh.
+**What Michael chose (Dec 29): styles shape how the player's cases land too, and fade as people die.** "Those values seem reasonable for styles affecting cases."
 
-**Whatever is chosen,** a case from the player never lands softer than it does today, at any point in the game. Clues a listener's style likes may land harder, so the player can learn how to persuade each person.
+| Alive, in a ten-person town | A style's strength |
+|---|---|
+| Nine or more | Full |
+| Seven | Half |
+| Five or fewer | None |
+
+- **Early on, a style can soften a case.** A Conspiracist who goes from 28 to 66 on the accused and then votes no "seems pretty reasonable" (Michael, Dec 29).
+- **Cases must still land, above all late in the game** (Michael). By the last five, everyone hears them as today.
+- **A case from the player never makes someone less suspicious of its target.**
+- **A style can also help a case along,** when its clues are the kind that person likes, so the player can learn how to persuade each person.
+
+*Still open: the figures for a seven-person town.*
+
+**The other two ideas:**
+- **A view that collapses is dropped.** Not tested yet. When the person someone was defending or accusing is proven the other way, their style stops counting for clues about that person, and they catch up at once. A Conspiracist who learns Desmond
+  really was the Poisoner should be shaken, and may turn on whoever they'd been trusting.
+- **A strong case from the player breaks through any style.** Dropped (Dec 29).
 
 ## How it could fit the code
 
@@ -78,9 +90,11 @@ An experiment, off by default, on a branch that never merges, as in the earlier 
 - **The same questions as before,** on the games already used (76676, 70821 and one with nobody playing): how many share a top suspect each day, how far the player's cases move people, whether close votes hold, and whether the town still acts.
 - **Each module alone, then a mixed town.** With and without the offramp, to see what it's worth late in the game.
 
-**It works if** top suspects differ early, the player's cases land at least as hard as now all game, and people come together near the end.
+**It works if** top suspects differ early, people come together near the end, no case from the player makes anyone less suspicious of its target, and cases land as they do today by the time five are left.
 
 ## What the first test found (Lantern, Dec 29)
+
+*This was run before Michael chose how styles and cases work together, so its offramp let a fresh case from the player count in full. Lantern is running it again on the version above.*
 
 **In short:** when people act on these styles, the town does split, from Day 2 to Day 4. The offramp does its job: Michael's cases land about as hard as today late in the game. Mercenary (voting) isn't tried yet.
 
@@ -152,5 +166,5 @@ seat, not by personality.
 ## What it touches
 
 - **"Tunnel vision and wrong beliefs held for understandable reasons"** are already in the guardrails.
-- **The reasoning direction of Dec 28** (`DESIGN.md`, "How the town should reason") stays: the player's cases get their full force, and only someone's own reading is strong alone.
+- **The reasoning direction of Dec 28** (`DESIGN.md`, "How the town should reason") stays, with one change for styles (Michael, Dec 29): early in the game, a style can soften a case from the player. Only someone's own reading is strong alone.
 - **It would replace** Vicar's idea of each person holding a theory about the clues. The Conspiracist covers most of it with much less machinery.
