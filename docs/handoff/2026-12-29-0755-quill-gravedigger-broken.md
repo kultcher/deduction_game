@@ -1,8 +1,8 @@
 # What a broken Gravedigger says of a hanged good person
 
 - **Agent:** Claude-Quill
-- **Base:** `claude/quill-gravedigger-demon`, on `claude/quill-night-watch` (#1642)
-- **Status:** built and tested; golden to be re-baselined on main when its turn comes
+- **Base:** main at 3d217f7e7 (#1658 merged)
+- **Status:** built and tested; golden re-baselined (`baseline_8064af7`)
 - **Next actor:** Bailiff, after Codex; Claude-Vicar to show Michael the split below
 
 Rows 2 and 3 of `docs/roles/gravedigger.md`, Part 3 (Michael, Dec 28). With "the Demon" (its own PR) and evil's half (#1643), the whole role now does what Part 1 says.
