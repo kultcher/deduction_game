@@ -98,25 +98,83 @@ static func tex(rel: String, scale: float = 1.0, box: Vector2i = Vector2i.ZERO):
 	if scale == 1.0 and box == Vector2i.ZERO and ResourceLoader.exists(path):
 		t = load(path)
 	if t == null:
-		var img: Image = null
-		if ResourceLoader.exists(path):
-			var r = load(path)
-			if r is Texture2D:
-				img = r.get_image()
-		if img == null and FileAccess.file_exists(path):
-			img = Image.load_from_file(ProjectSettings.globalize_path(path))
-		if img == null and not ResourceLoader.exists(path):
-			img = load("res://ui/stand_in.gd").image(rel)   # a build without the art
-		if img != null and not img.is_empty():
-			if img.is_compressed():
-				img.decompress()
-			if scale != 1.0:
-				img.resize(maxi(1, int(img.get_width() * scale)), maxi(1, int(img.get_height() * scale)), Image.INTERPOLATE_LANCZOS)
-			if box.x > 0 and box.y > 0:
-				img = _fit_in_box(img, box)
-			t = ImageTexture.create_from_image(img)
+		var img: Image = _source_image(rel)
+		if img != null:
+			t = ImageTexture.new()
+			_fill(t, img, scale, box)
+			if scale < 1.0 or box != Vector2i.ZERO:
+				if _shrunk.size() >= TEX_CACHE_MAX * 2:   # a map zoom makes and drops hundreds
+					_shrunk = _shrunk.filter(func(made): return made[0].get_ref() != null)
+				_shrunk.append([weakref(t), rel, scale, box])
 	_remember(_cache, key, t, TEX_CACHE_MAX)
 	return t
+
+## The whole picture `rel`, as its own copy to work on, or null.
+static func _source_image(rel: String) -> Image:
+	var path = "res://assets/" + rel + ".png"
+	var img: Image = null
+	if ResourceLoader.exists(path):
+		var r = load(path)
+		if r is Texture2D:
+			img = r.get_image()
+	if img == null and FileAccess.file_exists(path):
+		img = Image.load_from_file(ProjectSettings.globalize_path(path))
+	if img == null and not ResourceLoader.exists(path):
+		img = load("res://ui/stand_in.gd").image(rel)   # a build without the art
+	if img == null or img.is_empty():
+		return null
+	img = img.duplicate()   # without a screen, get_image hands over the art's own picture, and shrinking that would shrink the art
+	if img.is_compressed():
+		img.decompress()
+	return img
+
+## Sharp on big screens (Michael, Nov 27 and Dec 29). Shrunk art used to be stretched back up by the window's scale on
+## 1440p and 4K, and blurred. Now it's made with as many pixels as this screen shows it at, up to what the art has, and tells
+## the layout its size at 1080p. At 1080p and below it's made exactly as before.
+static var _density: float = 1.0
+static var _shrunk: Array = []   # [weakref to the texture, rel, scale, box]: what a change of window has to make again
+
+## Matches the shrunk art to the window: call when its size or the UI scale changes. Steps of a third fit 1440p (4/3) and
+## 4K (2) exactly, and keep a window being dragged from making the art again at every pixel.
+static func fit_window(window: Window) -> void:
+	set_density(window.get_final_transform().get_scale().x)
+
+static func set_density(screen_scale: float) -> void:
+	var want: float = clampf(ceilf(screen_scale * 3.0 - 0.02) / 3.0, 1.0, 4.0)
+	if is_equal_approx(want, _density):
+		return
+	_density = want
+	var alive: Array = []
+	for made in _shrunk:
+		var t = made[0].get_ref()
+		if t == null:
+			continue
+		alive.append(made)
+		var img: Image = _source_image(made[1])
+		if img != null:
+			_fill(t, img, made[2], made[3])
+	_shrunk = alive
+
+## Puts `img` in `t` at `scale` (and inside `box`), at this screen's density.
+static func _fill(t: ImageTexture, img: Image, scale: float, box: Vector2i) -> void:
+	var size := Vector2i(maxi(1, int(img.get_width() * scale)), maxi(1, int(img.get_height() * scale))) if scale != 1.0 else img.get_size()
+	var fit: float = 1.0
+	if box.x > 0 and box.y > 0:
+		fit = minf(minf(float(box.x) / size.x, float(box.y) / size.y), 1.0)
+	var k: float = minf(_density, float(img.get_height()) / (size.y * fit))   # never more pixels than the art has
+	if k <= 1.0:
+		if scale != 1.0:
+			img.resize(size.x, size.y, Image.INTERPOLATE_LANCZOS)
+		if box.x > 0 and box.y > 0:
+			img = _fit_in_box(img, box)
+		t.set_image(img)
+		return
+	img.resize(maxi(1, roundi(size.x * fit * k)), maxi(1, roundi(size.y * fit * k)), Image.INTERPOLATE_LANCZOS)
+	if box.x > 0 and box.y > 0:
+		size = box
+		img = _fit_in_box(img, Vector2i((Vector2(box) * k).ceil()))
+	t.set_image(img)
+	t.set_size_override(size)
 
 ## Fit `img` inside `box` (never enlarging), centred on a transparent pad of exactly
 ## `box`. The returned image is always the box size, whatever the source art was.
