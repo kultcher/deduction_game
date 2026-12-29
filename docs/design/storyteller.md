@@ -320,8 +320,8 @@ someone the Demon killed, or someone the town saw proven good, as for the Graved
 
 **"The Demon" (Michael, Dec 28):** no reading of someone who wasn't the Demon says so unless a Scion could have risen: on the script, with five or more alive before the hanging. Built (`demon_roles` in `sim/roles/gravedigger.gd`).
 
-**Decided, not yet built (Michael, Dec 28):** a broken reading's Minion follows what earlier readings suggest; and when it names another good role, it makes the dead
-person look like they were hiding a valuable gift or baiting the Demon. See [the role](../roles/gravedigger.md#part-3-where-they-differ).
+**Whom a broken reading makes them (Michael, Dec 28):** its Minion is the one a reading the town heard has already tied to the dead person; and when it names another good role, it makes the dead person look like they were hiding a
+valuable gift or baiting the Demon. Built (`mistaken_options`, `good_liar_roles` in `sim/roles/gravedigger.gd`). See [the role](../roles/gravedigger.md#making-the-reading).
 
 ## Lamplighter
 
