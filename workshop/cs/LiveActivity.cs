@@ -156,6 +156,9 @@ internal static class LiveActivityKernel
     /// is weighed fc + (1 - fc) * _faceProd once at the end (FaceClose), whatever the card order
     /// (Codex on #780).
     public const int FlagMayBeFace = 1 << 17;
+    /// The Demon couldn't be seen out that night (the Vindictus, dark_nights.gd; Michael, Dec 29): in its own profile it shows to a
+    /// glimpse, a watch or the player's lookout as somebody at home would.
+    public const int FlagDemonHidden = 1 << 18;
     [System.ThreadStatic] private static double _faceProd;
     [System.ThreadStatic] private static double _faceChance;
     private static void FaceReset() { _faceProd = 1.0; _faceChance = -1.0; }
@@ -469,7 +472,7 @@ internal static class LiveActivityKernel
         public double Broken;
     }
 
-    /// <summary>One night weighed as an ordinary one (Next) and as a dark one (Alt), by whether the hanged soul was a
+    /// <summary>One night weighed as an ordinary one (Next) and as one the Demon couldn't be seen on (Alt), by whether the hanged soul was a
     /// Minion; or, with TypeShare, the whole town with another Demon (Next) and with the Vindictus (Alt).</summary>
     internal sealed class DarkMixData
     {
@@ -481,14 +484,6 @@ internal static class LiveActivityKernel
         /// <summary>The chance the Demon is the Vindictus, when this mixes the two; 0 for one night's node.</summary>
         public double TypeShare;
         public double MarkedChance;
-        /// <summary>Who told of seeing someone that night (-1 outside the town), whether under the curse, and how
-        /// often a good one and an evil one say so on a dark night, against Alt, which leaves it out.</summary>
-        public int[] Tellers = Array.Empty<int>();
-        public bool[] ToldCursed = Array.Empty<bool>();
-        /// <summary>Who passed it on, where it was heard only second-hand: evil's invention where they're all evil.</summary>
-        public int[] Passers = Array.Empty<int>();
-        public double[] GoodSays = Array.Empty<double>();
-        public double[] EvilSays = Array.Empty<double>();
     }
 
     /// <summary>Compiled per-card data for a Monitor "a R walked on B" report (walked == true).
@@ -1530,6 +1525,7 @@ internal static class LiveActivityKernel
         }
         bool isOut = path.Out;
         int personBit = 1 << personIdx;
+        bool hidden = currentAlign == AlignDemon && (flags & FlagDemonHidden) != 0;
 
         switch (kind)
         {
@@ -1551,7 +1547,7 @@ internal static class LiveActivityKernel
                 {
                     // A glimpse that may be a stolen face can't see a disguised walk as this person
                     // (Michael, Dec 12, option (a); Codex on #963); a Vigil or toll night still can.
-                    if (path.Disguised && (flags & FlagMayBeFace) != 0)
+                    if (hidden || (path.Disguised && (flags & FlagMayBeFace) != 0))
                     {
                         isOut = false;
                     }
@@ -1577,7 +1573,7 @@ internal static class LiveActivityKernel
                 }
                 if ((flags & FlagComplete) != 0 && (cardInts[off + 5] & personBit) == 0)
                 {
-                    return !path.VigilSees(cardInts[off + 10]) ? 1.0 : VigilAbsence(cardIdx, cardDoubles);
+                    return hidden || !path.VigilSees(cardInts[off + 10]) ? 1.0 : VigilAbsence(cardIdx, cardDoubles);
                 }
                 return 1.0;
             }
@@ -1585,7 +1581,7 @@ internal static class LiveActivityKernel
             {
                 if ((cardInts[off + 5] & personBit) == 0)
                 {
-                    return !path.VigilSees(cardInts[off + 10]) ? 1.0 : VigilAbsence(cardIdx, cardDoubles);
+                    return hidden || !path.VigilSees(cardInts[off + 10]) ? 1.0 : VigilAbsence(cardIdx, cardDoubles);
                 }
                 return 1.0;
             }
@@ -1699,7 +1695,7 @@ internal static class LiveActivityKernel
                         return 1.0;
                     }
                     double nwErr = ChanceFor(cardIdx, off, personBit, cardInts, cardDoubles);
-                    bool inPath = path.HasBlock(blk);
+                    bool inPath = !hidden && path.HasBlock(blk);
                     bool inSeen = (cardInts[off + 6] & personBit) != 0;
                     return (inPath == inSeen) ? (1.0 - nwErr) : nwErr;
                 }
@@ -2726,13 +2722,11 @@ internal static class LiveActivityKernel
         SetListNorm(f.Dark?.Alt, src);
     }
 
-    /// <summary>ints: [heirs, H, hanged x H, then per teller: who, told cursed, passers]. doubles: [type share, the Marked's
-    /// chance, then per teller how often a good one says it, and an evil one].</summary>
+    /// <summary>ints: [heirs, H, hanged x H]. doubles: [type share, the Marked's chance].</summary>
     public static void AttachDarkMix(int factorHandle, int nextHandle, int altHandle, int[] ints, double[] doubles)
     {
         var factor = SolverContext.GetMovementFactor(factorHandle);
         int h = ints[1];
-        int tellers = (doubles.Length - 2) / 2;
         var dark = new DarkMixData
         {
             Next = SolverContext.GetMovementFactor(nextHandle),
@@ -2741,20 +2735,7 @@ internal static class LiveActivityKernel
             Hanged = ints.AsSpan(2, h).ToArray(),
             TypeShare = doubles[0],
             MarkedChance = doubles[1],
-            Tellers = new int[tellers],
-            ToldCursed = new bool[tellers],
-            Passers = new int[tellers],
-            GoodSays = new double[tellers],
-            EvilSays = new double[tellers],
         };
-        for (int t = 0; t < tellers; t++)
-        {
-            dark.Tellers[t] = ints[2 + h + 3 * t];
-            dark.ToldCursed[t] = ints[3 + h + 3 * t] != 0;
-            dark.Passers[t] = ints[4 + h + 3 * t];
-            dark.GoodSays[t] = doubles[2 + 2 * t];
-            dark.EvilSays[t] = doubles[3 + 2 * t];
-        }
         factor.Dark = dark;
         SetListNorm(dark.Alt, factor);
     }
@@ -2788,16 +2769,8 @@ internal static class LiveActivityKernel
         double p = DarkChance(world, dark);
         if (p <= 0.0)
             return ScoreMixed(world, dark.Next);
-        double said = 1.0;
-        for (int t = 0; t < dark.Tellers.Length; t++)
-        {
-            int who = dark.Tellers[t];
-            bool evil = who >= 0 && ((world.Evil & (1 << who)) != 0 || (dark.ToldCursed[t] && world.ConvertedOrMinusOne == who))
-                || RoleConstraintsKernel.PassersEvil(dark.Passers[t], world.Evil, world.ConvertedOrMinusOne);
-            said *= evil ? dark.EvilSays[t] : dark.GoodSays[t];
-        }
         double next = p < 1.0 ? ScoreMixed(world, dark.Next) : 0.0;
-        return (1.0 - p) * next + p * said * ScoreMixed(world, dark.Alt);
+        return (1.0 - p) * next + p * ScoreMixed(world, dark.Alt);
     }
 
     /// <summary>ints: [kinds, barred, B, per bell (night, source, relay, told cursed, passers, omen claimants), n ends, then per bell state (0 none,

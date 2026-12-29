@@ -59,7 +59,7 @@ func _wrong(w, dd, e: Dictionary) -> String:
 	return ""
 
 
-## A broken Medium's messages about `dd`: as dealt, as a Monitor, who sees nobody from their window, and when every night was dark (both
+## A broken Medium's messages about `dd`: as dealt, as a Monitor, who sees nobody from their window, and when the Demon was hidden every night (both
 ## injected). Each must be false, and possible.
 func _broken(w, dd, targets: Array) -> void:
 	var med = w.living_good()[0]
@@ -67,7 +67,7 @@ func _broken(w, dd, targets: Array) -> void:
 	var was: Array = [dd.role, w.dark_nights, dd.claimed_role]
 	for how in ["as dealt", "a Monitor", "in the dark"]:
 		dd.role = "monitor" if how == "a Monitor" else was[0]
-		w.dark_nights = {0: true, 1: true, 2: true, 3: true} if how == "in the dark" else was[1]
+		w.dark_nights = {0: {"marked": false}, 1: {"marked": false}, 2: {"marked": false}, 3: {"marked": false}} if how == "in the dark" else was[1]
 		for k in DRAWS:
 			w.evil_plan["medium_frames"] = 0
 			dd.claimed_role = ["dowser", "diviner", "seer", "surveyor", "archivist", "gravedigger"][k % 6]
@@ -81,7 +81,7 @@ func _broken(w, dd, targets: Array) -> void:
 				elif it.type == "sighting":
 					var h: String = str(dd.history.get(w.time_key(int(it.night), C.NIGHT), "home"))
 					var out: bool = h.begins_with("night:")
-					if it.block != (h.substr(6) if out else dd.home_block) or (not out and dd.role == "monitor") or w.is_dark(int(it.night)) or int(it.night) > int(dd.death_day):
+					if it.block != (h.substr(6) if out else dd.home_block) or (not out and dd.role == "monitor") or int(it.night) > int(dd.death_day):
 						bad = "a sighting they couldn't have had"
 					elif str(w.by_id[it.who].history.get(w.time_key(int(it.night), C.NIGHT), "home")).begins_with("night:"):
 						bad = "a sighting of someone really out"
@@ -94,6 +94,9 @@ func _broken(w, dd, targets: Array) -> void:
 				if bad != "":
 					bad_broken.append("%s, %s: %s" % [how, bad, it])
 	# One who could have seen nobody and distrusted everyone living (injected): no distrust to make up, so nothing is named.
+	dd.role = "monitor"
+	var hist: Dictionary = dd.history
+	dd.history = {}   # and never out themselves
 	var susp: Dictionary = dd.suspicion
 	dd.suspicion = {}
 	for m in w.living():
@@ -102,6 +105,7 @@ func _broken(w, dd, targets: Array) -> void:
 	if none.type != "nothing":
 		bad_broken.append("distrusting everyone: %s" % str(none))
 	dd.suspicion = susp
+	dd.history = hist
 	dd.role = was[0]
 	w.dark_nights = was[1]
 	dd.claimed_role = was[2]

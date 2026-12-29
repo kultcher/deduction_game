@@ -156,7 +156,7 @@ This is public, so it counts once for each person, like a Demon's victim being g
 
 ## Step 3, the Vindictus (Dec 26)
 
-**It needed no new reasoning.** Hanging the Maniac brings a night when nobody can be seen, and gives the killing to the Demon that same night. Whether a night was dark goes by whether
+**It needed no new reasoning.** (Since Dec 29 only the Demon goes unseen on such a night. The Maniac, a Minion, is seen as ever, and is weighed that way.) Hanging the Maniac brings a night when nobody can be seen, and gives the killing to the Demon that same night. Whether a night was dark goes by whether
 the hanged person was a Minion, whichever Minion had been hunting. So each way of reading the night weighs the Maniac by itself, and the two don't get in each other's way.
 - **"Nobody was seen"** at the new victim's door, the night the Maniac hangs, now fits. Beside an ordinary Demon it hardly does.
 - **Somebody seen that night** says it wasn't dark, so the person hanged wasn't a Minion.

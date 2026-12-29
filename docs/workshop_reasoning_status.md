@@ -713,13 +713,15 @@ not NPC memory of the answer as a fact.
   not only for whoever claimed it by name: a Rumormonger never holds a burden alone, and the Unrequited
   never has a night-walking gift (`ScriptDef.PLACEMENT_RULES`). The judge weighs worlds in groups, and
   every world in a group is now possible or impossible alike (`test_grouped_worlds`).
-- **With the Vindictus on the script, a night after a hanging may have been one nobody could be seen on** (experimental;
-  Michael, Dec 24; `workshop/dark_nights.gd`, `LiveActivity._dark_mix`). In worlds where the hanged soul was a Minion, an empty
-  watch or lookout says nothing, and a good soul can't have seen anyone out, or seen a neighbour stay in. A Marked soul brings it at
-  the usual 65%. Where a Scion could have risen, it's even odds that the hanged soul was the Demon and the night an ordinary one.
-  Nobody is told of such a night. Counts, the Confessor's call, the Monitor's nights and traces are read as ever. A
-  watch that saw nobody no longer clashes with a gift that took someone there on such a night, but still does with someone who
-  says they saw a person there. With two Demons on the script, which it is counts as one fact for the whole game.
+- **With the Vindictus on the script, a night after a hanging may have been one the Demon couldn't be seen on** (experimental;
+  Michael, Dec 24, and Dec 29: only the Demon; `workshop/dark_nights.gd`, `LiveActivity._dark_mix`, `LiveActivityKernel.FlagDemonHidden`). In worlds where
+  the hanged soul was a Minion, whoever is the Demon shows to a glimpse, a watch or the player's lookout as somebody at home would. So not seeing them
+  says nothing of whether they're it, and a good soul who saw someone out all but clears them, or by less where a Changeling could have worn their
+  face. What's said of anyone but the Demon reads as on any night, and an evil soul's lie is as common. A Marked soul brings it at the usual 65%.
+  Where a Scion could have risen, it's even odds that the hanged soul was the Demon and the night an ordinary one. Nobody is told of such a night.
+  Counts, the Confessor's call, the Monitor's nights, traces and "I saw them go in and stay in" are read as ever. A watch that missed someone doesn't
+  clash with a gift that took them there if they could be the hidden Demon, one person at a time. With two Demons on the script, which it is counts as
+  one fact for the whole game.
 - **With the Maniac on the script, a Minion may have done the killing** (experimental; Michael, Dec 24; `workshop/maniac.gd`,
   `LiveActivityKernel.ManiacScore`, `docs/design/maniac_judge.md`). Each possible evil team is weighed as having no Maniac, or with each of its Minions
   as the Maniac, each as likely as any Minion kind on the script. That Minion went out for every kill until they were hanged, and the Demon kept
@@ -734,7 +736,7 @@ not NPC memory of the answer as a fact.
     that change hands when someone hangs point at them, and another of the Maniac's clears them of it. That's public, so it counts once
     (`Maniac.hanged_odds`). A believed bell gives its night back to the Demon, which can clear them or restore the case. Nobody is credited with a quiet
     night that only the change of hands made.
-  - Beside a Vindictus, the night the Maniac hangs is dark and the killing changes hands on it, so "nobody was seen" fits.
+  - Beside a Vindictus, the Demon can't be seen on the night the Maniac hangs, and the killing changes hands on it, so not having seen them fits. The Maniac, a Minion, is seen as ever.
   - Beside a Hexer nothing marks whose a killing was. On the Maniac's nights somebody walked to the door and the day says nothing. On the others nobody
     walked, and where people spent the day is what tells. Its nights are read together, as a walker's are, with the days counted once beside them.
     A guard explains a quiet night a little better than beside a lone Hexer, since a Maniac always comes (`Maniac.hunting_odds`).
@@ -1423,3 +1425,5 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
   `test_cite_what_moved`.
 - **2026-12-29 (a trace as a reason; playtest 69657):** Any murder-scene trace that fitted a suspect counted the same fixed amount as a reason, whatever it had done to the listener. Finnegan nominated Greta on two
   that had done nothing, or spoken slightly for her. → A trace is a reason only as far as it raised the listener's suspicion, on the same scale as the rest. Only what people say and cite changes, not what they believe. Verified with `test_trace_reasons`.
+- **2026-12-29 (the Vindictus hides only itself, experimental; Michael, Dec 29):** After a Minion's hanging the judge took nobody to have been visible, so a glimpse of anyone spoke against the hanged soul having been a Minion. → Only the
+  Demon goes unseen. Missing someone doesn't clear them of being it, seeing them nearly does, and everyone else reads as on any night. Other scripts are unchanged. `test_vindictus_judge`.

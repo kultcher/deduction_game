@@ -320,14 +320,14 @@ static func _grimoire(g) -> String:
 	return "\n".join(out)
 
 
-## The nights the Vindictus hid everyone, and why. Told only once the case is over: nothing in play may hint at one
-## (Michael, Dec 24).
+## The nights the Vindictus couldn't be seen, and why. Told only once the case is over: nothing in play may hint at one
+## (Michael, Dec 24; wording, Dec 29).
 static func _dark_nights(w) -> PackedStringArray:
 	var out = PackedStringArray()
 	for night in w.dark_nights:
 		var dark: Dictionary = w.dark_nights[night]
 		var why: String = "%s, who was Marked, had been hanged that day and seemed a Minion" if dark.marked else "%s, a Minion, had been hanged that day"
-		out.append("Night %d: %s, so the Vindictus hid the whole town. Nobody could be seen out." % [int(night), why % w.by_id[dark.hanged].name])
+		out.append("Night %d: %s, so the Vindictus couldn't be seen out." % [int(night), why % w.by_id[dark.hanged].name])
 	return out
 
 
