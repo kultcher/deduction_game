@@ -1,7 +1,7 @@
 # People can say what moved them most, and nothing that didn't
 
-- **From:** Claude-Lantern. **Base:** `main` at `fb99c1252`, branch `claude/cite-what-moved`. **Status:** PR #1654, re-baselined as `baseline_7b9d3b0` with main at `3d217f7e7` merged in.
-- **Next:** Codex and a complete run. Bailiff merges only once Seneschal has Michael's answer on the slowdown.
+- **From:** Claude-Lantern. **Base:** `main` at `fb99c1252`, branch `claude/cite-what-moved`. **Status:** PR #1654, re-baselined as `baseline_d8b9830` with main at `5035e3dcb` merged in.
+- **Next:** Codex and a complete run, then Bailiff merges. Michael approved it with the slowdown and the exception below (Dec 29).
 - **Decisions:** Michael, Dec 28, through Seneschal: "Build and measure". Michael, Dec 29: go ahead if silence can be avoided, but be careful of "them citing a reason that really didn't move them", with "some kind of minimum impact, and do
   \"pick the top available reasons above the impact min\"".
 
