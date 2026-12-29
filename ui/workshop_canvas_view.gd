@@ -88,8 +88,8 @@ const CONCLUSIVE_LINE = "This case is conclusive: an ordinary townsperson would 
 ## A lie call the town weighs as one word against another (Lantern's draw; Michael, Nov 19).
 ## A weak or contrary accusation whose evidence points more at someone else (Michael, Nov 20).
 const POINTS_ELSEWHERE_TIP = "This evidence may say more about someone else than about %s."
-const LOOSE = "Not linked: this challenge does nothing"   # DRAFT for Michael
-const LOOSE_TIP = "No string joins this challenge to anything, so your case leaves it out. Link it to the premise it supports, or remove it."   # DRAFT for Michael
+const LOOSE = "Not linked: this challenge does nothing"   # approved by Michael, Dec 29
+const LOOSE_TIP = "No string joins this challenge to anything, so your case leaves it out. Link it to the premise it supports, or remove it."   # approved by Michael, Dec 29
 const STAND_OFF = "Stand-off"
 const STAND_OFF_TIP = "One word against another. Most will wait for more, but a few may take your side."
 var font: Font = CanvasSkin.serif()
