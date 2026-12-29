@@ -60,8 +60,6 @@ static func reading_valid(receipt: Dictionary, ids: Array, modifiers: Array) -> 
 		if rdef.count_mode == "blocks" and (data.has("block") or data.has("same")):
 			return data.get("block") in C.BLOCKS and data.get("same") is bool
 		return _count_valid(data.get("count"), 4 if rdef.count_mode == "blocks" else (ids.size() - 1))
-	elif rdef != null and rdef.shape == "NIGHT_ROUTE":
-		return data.get("block") in C.BLOCKS and data.get("seen") is Array and (data.seen.is_empty() or _seen_valid(data.seen, ids)) and receipt.source not in data.seen
 	elif rdef != null and rdef.shape == "NIGHT_SPOT" and data.get("own_face", false):
 		# "I saw my own face" is the whole of that night's report: it names nobody (Michael, Dec 28).
 		return data.get("block") in C.BLOCKS and not data.has("who") and not data.has("out") and receipt.observed_at.phase == "night"
@@ -171,19 +169,6 @@ static func _registrar_roles_valid(value) -> bool:
 			return false
 		seen[rs] = true
 	return minion_cnt <= 1
-
-## A Night Watch list: known people, each named at most twice. A face named twice says the
-## Changeling wore it on that block that night (Michael, Dec 12: read it literally; the judge's
-## reading is RoleConstraints' FlagSameFace).
-static func _seen_valid(value: Array, ids: Array) -> bool:
-	var counts: Dictionary = {}
-	for id in value:
-		if id not in ids:
-			return false
-		counts[id] = int(counts.get(id, 0)) + 1
-		if int(counts[id]) > 2:
-			return false
-	return true
 
 static func _group_valid(value, ids: Array) -> bool:
 	if not value is Array or value.is_empty():

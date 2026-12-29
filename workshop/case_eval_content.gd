@@ -221,8 +221,6 @@ static func _chance_content_fixed(view: Dictionary, card: Dictionary) -> float:
 				return 1.0 / float(blocks.size() + 1)
 			if rdef.count_mode == "walkers":
 				return 1.0 / float(view.people.size())
-		if rdef.shape == "NIGHT_ROUTE":
-			return 1.0
 	return 0.5
 
 static var _valid_cache: Dictionary = {}
