@@ -203,6 +203,11 @@ The [Augur rework](../archive/design/augur_rework.md) uses the Augur's first fre
 
 **Dec 10 (Michael):** the Martyr, and anyone already proven good, is rare in the trio (see the Archivist).
 
+**Dec 28 (Michael), a working reading is chosen too.** Built (Quill). It's one choice over the Minion and the ordinary person together; the Burden's holder has to be there anyway.
+- **Leaning evil:** a Minion who already claims a Burden, or failing that a living one who still could, beside the ordinary person the town suspects most.
+- **Leaning good:** the other way round *(small call, Quill, after the Rumormonger's)*: a Minion with no such claim to make, beside the ordinary person the town trusts most.
+- **Otherwise** anyone, evenly. How often it leans is the usual share.
+
 ## Clerk
 
 - **What does the Storyteller choose?** The two people named and the good role the Clerk hears. In a true reading, choosing the actual holder also determines the role.
@@ -313,6 +318,9 @@ someone the Demon killed, or someone the town saw proven good, as for the Graved
 
 **Dec 6 (Michael):** the judge reads a Marked registration at 65%, replacing the Dec 5 even odds. The Storyteller uses 65%, 80% or 50% by lean.
 
+**Decided, not yet built (Michael, Dec 28):** no reading says "the Demon" unless a Scion could have risen; a broken reading's Minion follows what earlier readings suggest; and when it names another good role, it makes the dead
+person look like they were hiding a valuable gift or baiting the Demon. See [the role](../roles/gravedigger.md#part-3-where-they-differ).
+
 ## Lamplighter
 
 - **What does the Storyteller choose?** Nothing about the route or who walks. A healthy reading counts the other people who went out that night.
@@ -375,6 +383,9 @@ The reworked Martyr can publicly declare once per case when the meeting settles 
 **Batch 3 (built, #849; Michael, Dec 6–7):** a Marked soul reads as evil at the lean's Marked rate (65% neutral, 80% evil, 50% good; the old rate with the Storyteller off). Broken readings never lean good.
 - **Broken, neutral:** never what really passed. Half the time as under the evil lean, otherwise nobody or some other role.
 - **Broken, leaning evil:** a real passer reads as a Minion; with nobody out, a made-up Poisoner or Changeling. A healthy Monitor leaning evil reads a good passer rather than an evil one (Quill's small call).
+
+**Decided, not yet built (Michael, Dec 28):** a broken reading names an evil walker's bluff where that gift walks; it never says "a Monitor" or names anyone who really passed; in place of a random answer it casts doubt on a good person; a true reading prefers a role that normally stays
+home; and the deal leans heavily against a walking Demon living on the Monitor's street. See [the role](../roles/monitor.md#part-3-where-they-differ).
 
 ## Night Watch
 
