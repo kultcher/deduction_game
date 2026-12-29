@@ -35,7 +35,10 @@
 ##   Three kinds of listener count neither here nor in "never backward" (Seneschal, Dec 24; _why_out): one who knows for
 ##   certain that the accused is good (proof, not a suspicion of zero: Michael, Dec 24), one day 1's telling didn't move, and
 ##   one already past the case's level, as above. Each is printed with how far they moved, and each day from 2 on must have
-##   someone left.
+##   someone left. So is a fourth (Lantern, Dec 29, as test_agency_s2b_reminder has had since Dec 19): someone to whom the case's own cards, weighed
+##   together, speak for the accused that day (its stored push is below zero). Seed 100058, day 3, on the Clerk's branch: lian -0.48.
+##   Moves are of suspicion as it's held, which can go below nothing. Read as zero there, a case that moved jory from -0.39 to -0.33 on day 4
+##   of that town looked like one that did nothing.
 ##   The two 0.4 floors also leave out whoever had already put the case's cards together, before it was presented (_together; Lantern, Dec 26):
 ##   every cited card that weighs anything to them sits in their core, so the case itself has nothing to add, whatever their suspicion. Lian is
 ##   one above, found by their suspicion alone; in seed 100105 Constance and Hollis are others, below the case's level because the walks clear
@@ -159,6 +162,8 @@ func _why_out(rows: Array, i: int, l: String) -> String:
 		return "knows for certain that the accused is good"
 	if not rows[0].has(l) or rows[0][l].shift <= 0.01:
 		return "day 1's telling didn't move them either"
+	if rows[i][l].push < 0.0:
+		return "weighed together, the case's own cards speak for the accused to them, %+.2f" % rows[i][l].push
 	return "already past the case's level" if rows[i][l].susp_before >= rows[0][l].susp_after else ""
 
 
@@ -324,6 +329,9 @@ func _replay(seed_v: int, k: int, ungraded: bool = false):
 	for l in lids:
 		together[l] = _together(g, l, c.target, ids)
 		proved[l] = float(_connections(g, l).get("posterior", {}).get(c.target, 1.0)) <= 0.0
+	var was: Dictionary = {}
+	for l in lids:
+		was[l] = float(g.w.by_id[l].suspicion.get(c.target, 0.0))
 	var r: Dictionary = S.present(g, filed.num, c.target, lids)
 	if ungraded:
 		CaseLift.clear_cache()
@@ -331,7 +339,18 @@ func _replay(seed_v: int, k: int, ungraded: bool = false):
 		r[l]["worth"] = _worth(g, l, c.target, ids)
 		r[l]["proved"] = proved[l]
 		r[l]["together"] = together[l]
+		# As it is, below nothing too: someone who has come to clear the accused still hears the case, though what they'd vote on stays at zero.
+		r[l].shift = float(g.w.by_id[l].suspicion.get(c.target, 0.0)) - float(was[l])
+		r[l]["push"] = _case_push(g, l, filed.num, c.target)
 	return {"mean": S.mean(lids.map(func(l): return float(r[l].shift))), "target": c.target, "badge": badge, "rows": r}
+
+
+## The stored push on `target` (log-odds) that filed case `num` gives `lid`, as in test_agency_s2b_reminder.
+func _case_push(g, lid: String, num: int, target: String) -> float:
+	for e in _connections(g, lid).get("cases", {}).get("entries", []):
+		if str(e.get("key", "")) == "case:%d" % num:
+			return float(e.get("lean", {}).get(target, 0.0))
+	return 0.0
 
 
 ## What the bundles of evidence the case cites from are worth to `lid` against `target`, in log-odds: what its badge lifts.
