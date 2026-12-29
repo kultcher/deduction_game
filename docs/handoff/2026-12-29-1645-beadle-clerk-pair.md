@@ -1,0 +1,54 @@
+# The Clerk's pair: a lead for the Demon, and a careful Clerk tells the pair first (Claude-Beadle)
+
+- **Base:** `main` at `767734c44`, before the two merges below.
+- **Status:** built; not yet a PR. Waits for Michael's yes to three values, #1666 and Lantern's fix to `test_agency_s2_days`, then a golden slot from Bailiff.
+- **Next actor:** Seneschal (Michael's answer), then Bailiff.
+
+## Why
+
+Michael's two rows for the Clerk (Dec 26; `docs/roles/clerk.md`, Part 3): "Once the Demon has heard a Clerk's pair, each of the two who could be a gift it wants dead is worth a bit more to it", and "A cautious or sharp Clerk holds back in public when the
+role named is one that hides, and speaks to the pair first. A careless one tells the town."
+
+## What changed
+
+- **The Demon's lead.** Once evil has heard the reading, each of the two who could hold the named gift is worth a quarter of what claiming that gift would be, or half once the other is ruled out. It stops when a good person claims the gift or the Clerk takes
+  the reading back.
+- **A careful Clerk.** One with more than middling Privacy or Insight, whose reading names a gift that hides, is slower to tell the town while either of the pair hasn't been told. It's likelier to fall into talk with them, and tells them when it does.
+
+## New constants (proposed; Michael's to approve)
+
+| Constant | Value | Effect |
+|---|---|---|
+| `Evil.KILL_CLERK_PAIR_SHARE` | 0.5 | How much each of the pair is worth to the Demon, as a share of claiming the gift; half of it while either could be the one |
+| `Roles.CLERK.pair_first_claim` | 1.6 | How much slower the most careful Clerk is to tell the town |
+| `Roles.CLERK.pair_first_talk` | 2.0 | How much likelier it is to fall into talk with its pair |
+
+## Small calls made on Michael's behalf
+
+- "A role that hides" is a gift that protects, or one that learns something every night.
+- "Cautious or sharp" is above the middle on Privacy or Insight, and more so the further above.
+- The holding back stops once those of the pair still alive have been told, the gift is claimed, or four or fewer are left.
+- An evil Clerk is slowed the same way, so its timing gives nothing away.
+
+## Measured
+
+47 ten-person games with nobody playing the Demonologist (30 careful Clerks, 17 careless), each naming a gift that hides, to the third day's meeting.
+- **Told the town on day 1:** 4 careful Clerks of 30, against 13 before. Careless ones: 13 of 17, as before.
+- **Told one of the pair in private:** 12 careful Clerks, against 8.
+- **The named gift's real holder killed:** 8 of 30, as before.
+- **The lead** came up on 14 nights of 94, in 10 games. The Demon's first choice on those nights was one of the pair 7 times, against 4 without it, and 9 at double strength.
+- **Golden:** two games change, seeds 900 and 98933.
+
+## Tests
+
+- `test_clerk_pair` (17 checks) is new; 5 of them fail with the values at zero.
+- `test_coroner_judge`: a Coroner's list is measured against one that says nothing of the Poisoner, as a list alone explains a Coroner's night out.
+- `test_influence_cases` searches further for its setup.
+
+## Not measured
+
+Who wins, and games the player leads.
+
+## Proposed for the backlog
+
+Nothing.
