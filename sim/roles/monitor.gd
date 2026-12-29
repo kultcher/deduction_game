@@ -70,8 +70,8 @@ func generate_reading(w, n, _ctx: Dictionary, _mind) -> Dictionary:
 		# walker (an evil one's real role would expose it); leaning good, an evil one.
 		chosen = st.choose(w, "monitor_walker", walkers, func(m): return -1.0 if m.is_evil() else 1.0, {"for": n.id}) if st != null else w.pick(walkers)
 		# Then, on that side, someone whose gift normally stays home comes first: the town can check later why they were out (Michael, Dec 28).
-		if st != null and st.is_active() and _walks(str(chosen.role)):
-			var odd: Array = walkers.filter(func(m): return m.is_evil() == chosen.is_evil() and not _walks(str(m.role)))
+		if st != null and st.is_active() and not _stays_home(str(chosen.role)):
+			var odd: Array = walkers.filter(func(m): return m.is_evil() == chosen.is_evil() and _stays_home(str(m.role)))
 			if not odd.is_empty():
 				chosen = st.choose(w, "monitor_stays_home", odd, Callable(), {"for": n.id})
 		true_role = chosen.role
@@ -381,6 +381,11 @@ func override_night_sightings(_w, n, nd: int, reported: Array = []) -> Dictionar
 	# of anything seen from where they say they weren't; and never a window sighting.
 	var filtered: Array = reported.filter(func(b): return b.get("kind") == "saw" and int(b.get("day", -1)) == nd and str(b.get("how", "")) != "window")
 	return {"handled": true, "reported": filtered}
+
+
+## Whether whoever has `role` normally stays home: a gift that doesn't walk, or a Demon that kills from where it sleeps (Codex on #1668).
+static func _stays_home(role: String) -> bool:
+	return not _walks(role) and (not content().is_demon(role) or content().is_day_demon(role))
 
 
 static func _walks(role: String) -> bool:

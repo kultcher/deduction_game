@@ -114,6 +114,8 @@ func _run() -> void:
 		check(_reads(w, mon, [a, d.home[0]], "neutral") == str(d.home[0].role) and _reads(w, mon, [d.home[0], a, b], "neutral") == str(d.home[0].role), "working: the gift that stays home is named first")
 		check(_reads(w, mon, [a, b], "neutral") in [str(a.role), str(b.role)], "with none, one of the walkers")
 		check(_reads(w, mon, [a, d.home[0], d.plain], "neutral") in [str(d.home[0].role), str(d.plain.role)], "and it's first only on its own side: never the good walker, but perhaps the evil one")
+		var Mon = C.role_def("monitor")
+		check(["demon", "vindictus", "breathstealer", "poisoner", "warden"].all(func(r): return not Mon._stays_home(r)) and ["hexer", "revenant", "archivist"].all(func(r): return Mon._stays_home(r)), "a Demon that walks isn't someone who stays home, though a Hexer is")
 
 	# The deal: a fixed cohort of TOWNS deals, seeds from SEEDS_FROM, each dealt afresh to one town and its homes (to save time: a whole new game takes
 	# over a second). Seated blindly, the Demon would share the Monitor's street in about a fifth.

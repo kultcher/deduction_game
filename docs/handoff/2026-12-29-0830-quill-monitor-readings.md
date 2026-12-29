@@ -26,7 +26,7 @@ Rows 1 to 4 and 7 of `docs/roles/monitor.md`, Part 3 (Michael, Dec 28). With evi
 
 ## Checked
 
-- `test_monitor_broken` (new, about 8 s, on the fast list): 19 checks.
+- `test_monitor_broken` (new, about 8 s, on the fast list): 20 checks.
 - The Monitor's two other suites, `test_storyteller_batch3`, `test_storyteller_batch5` and `test_false_minion` pass. `test_storyteller_batch3` now calls the new form of the broken reading; what it asks is unchanged.
 - **Golden:** nothing moves beyond what the Gravedigger's branch moves.
 - **Not measured:** matched games with a Monitor.

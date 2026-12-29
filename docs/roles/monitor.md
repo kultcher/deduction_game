@@ -125,7 +125,7 @@ beside a Monitor never quite clears anyone.
 ## Making the reading
 
 **Working gift.** It looks at everyone who crossed the block that night, a person killed later that night included.
-- **Several passed:** the Storyteller picks one. Leaning evil it prefers a good walker, leaning good an evil one, and otherwise any of them. On that person's side, a gift that normally stays home then comes first.
+- **Several passed:** the Storyteller picks one. Leaning evil it prefers a good walker, leaning good an evil one, and otherwise any of them. On that person's side, someone who normally stays home then comes first. A Demon that walks isn't one; a Hexer is.
 - **A Marked soul** registers as evil 65% of the time, 80% when leaning evil and 50% when leaning good. Which evil role it shows is a random one from the script.
 
 **Broken gift.** It never says "a Monitor", nor the role of anyone who passed, nor what a Marked soul would have read as.
