@@ -83,4 +83,5 @@ The bluffer surviving more often is the clearest difference: in 11 deals they we
 ## Not done
 
 - The Night Watch has no file under `docs/roles/` yet.
+- **A Medium passing on an own-face report** gives the town only that the dead person was on that block. The stolen face stays each person's own word (Lantern; Codex on #1642).
 - The judge still passes an always-empty "silent" list around; Lantern will take it out in a separate zero-drift PR.
