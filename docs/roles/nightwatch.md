@@ -1,13 +1,13 @@
 # Night Watch
 
-**Status:** draft for Michael (Dec 29, 2026). Not checked by the leads yet. Written by Claude-Vicar.
+**Status:** Michael's comments are in (Dec 29, 2026). Not checked by the leads yet. Written by Claude-Vicar.
 
 This is the new Night Watch, which took over the Wakeman's rules and kept the old name (Michael, Dec 28; #1642). The old one learned of everyone who passed.
 
 - **Part 1 is how it should work:** Michael's rulings, dated. How people should *read* a Night Watch was never written up, so the sections marked
   *(proposed)* are mine.
 - **Part 2 is how it works today,** read from the code at `51d58025` (Dec 29). I read the code; I didn't run any games. Counts are from Quill's tests in #1642.
-- **Part 3 is where the two differ,** with my questions.
+- **Part 3 is where the two differ.**
 
 The rules every role shares are in [general_rules.md](general_rules.md).
 
@@ -76,10 +76,12 @@ What it means:
 ## Choosing where to watch
 
 1. **Wherever the player asks,** if it agrees.
-2. **Where its top suspect lives** *(proposed)*, to see whether they go out.
-3. **Now and then, where someone worth killing lives** *(proposed)*, since the Demon comes to the victim's door. See question 1.
+2. **Where its top suspect lives,** to see whether they go out.
+3. **Now and then, for a sharp one, where someone worth killing lives,** such as a claimed Seer (Dec 29). The Demon comes to the victim's door, so that's where it could see the killer.
 
 ## Hiding and revealing *(proposed)*
+
+**When it reveals (Michael, Dec 29):** About day 3, sooner if it sees someone at the murder, or someone out whose claimed gift stays home. See [reveal_timing.md](../design/reveal_timing.md). Not built.
 
 - **It holds back early,** like the Seer, and the Demon wants it dead as much as a Seer (Dec 28).
 - **It has to explain itself sooner than the Seer does,** because people may see it out.
@@ -102,6 +104,7 @@ What it means:
 - **When it's wrong and helps evil:**
   - **at the murder,** it says it didn't see the Demon, or that it saw the person evil is framing as the Demon;
   - **elsewhere,** it saw the Demon while the Demon was hunting on another block, or else evil's Minion frame out walking.
+- **Otherwise it says it didn't see a good person who really did walk there** (Dec 29), preferring someone already suspected. They look like a liar when they own up to the walk.
 - **It never clears the person evil is framing as the Demon,** right or wrong (Dec 12).
 - **It never tells of its own face.**
 
@@ -185,12 +188,11 @@ It can say where it kept watch and still hold back the name.
 
 # Part 3. Where they differ
 
-**Questions for Michael:**
+*Michael agreed with both of the draft's suggestions on Dec 29. Neither is built.*
 
-1. **Should it always watch its top suspect's home?** It does today, every night after the first, even the same block again and again. *I'd have a sharp one sometimes watch the home of someone the Demon is likely to come for, such as a claimed
-   Seer. That's where it could see the killer.*
+| | Should | Does today | Who |
+|---|---|---|---|
+| 1 | A sharp one sometimes watches the home of someone the Demon is likely to come for. | It always watches its top suspect's home after the first night. | Beadle |
+| 2 | A wrong report that isn't one of evil's says it didn't see a good person who did walk there, preferring someone suspected. If nobody fits, it helps evil as in Part 1. | Any other false answer, at random. | Quill |
 
-2. **Should the broken report's random half have a purpose, as for the Monitor and Gravedigger?** Today it's any other false answer. *I'd have it say it didn't see a good person who really did walk there, preferring someone already suspected, so
-   that they look like a liar when they own up to the walk. If nobody fits, it helps evil as in Part 1.*
-
-*Evil inventing sightings that the person named knows are false (playtest 90566, note 8) isn't asked here. Beadle is writing a proposal on it.*
+*Evil inventing sightings that the person named knows are false (playtest 90566, note 8) isn't covered here. Beadle is writing a proposal on it.*

@@ -60,6 +60,8 @@ It doesn't, and the player can't ask it to.
 
 ## Hiding and revealing
 
+**When it reveals (Michael, Dec 29):** Day 1 or 2, unless the role it names is one the Demon badly wants. Always once one of its two people claims that role, or both have claimed something else. See [reveal_timing.md](../design/reveal_timing.md). Not built.
+
 - **It has little to lose.** Once its reading is out, the Demon has no reason to come for it. So it's likely to reveal on day 1 *(proposed)*.
 - **The pair has something to lose.** Telling the town gives the Demon two leads on a role it may want dead.
 - **So a cautious or sharp Clerk holds back in public when the role named is one that hides,** such as the Warden, and speaks to the pair first. A careless one
