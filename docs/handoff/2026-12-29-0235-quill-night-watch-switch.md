@@ -3,7 +3,7 @@
 - **Agent:** Claude-Quill, with Claude-Lantern (the judge), Claude-Beadle (evil's side) and Claude-Herald (the words)
 - **Base:** main, merged in up to Herald's first voices batch (#1641)
 - **Status:** reviewed by Lantern and Beadle; all the matched games are played; golden not re-baselined yet
-- **Next actor:** Michael, on the game results (through Seneschal). Then Quill for the golden captures, then Bailiff
+- **Next actor:** Quill for the golden captures once #1646 is in, then Bailiff. Michael saw the game results: "Switch the Night Watch" (Dec 28)
 
 Michael, Dec 28: "Make the switch." The Wakeman replaces the Night Watch and takes its name. The old gift, which learned of everyone who passed, is gone.
 
