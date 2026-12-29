@@ -2089,6 +2089,18 @@ static func _settled_block(w, m: Dictionary, block: String) -> bool:
 	return float(int(m.get("block_count", 0))) >= Tuning.Meeting.NOMINATION_SETTLED_SHARE * float(voters)
 
 
+## Whether naming someone else to save evil soul `n`'s teammate on the block would be hopeless: they're a Minion, and the town is that set
+## on them. Evil then lets them go rather than break cover for nothing, as a good soul would hold back (Michael, Dec 29; playtest 90566: Greta
+## nominated Isobel with Desmond at 8 votes of 10). The Demon it still tries to save, by the Dec 7 decision, and a Minion itself on the
+## block may still try anything.
+static func _hopeless_rescue(w, n, m: Dictionary) -> bool:
+	var block: String = str(m.get("block", ""))
+	if block in ["", n.id, w.demon_id] or not w.by_id.has(block) or not w.by_id[block].is_evil() or not _settled_block(w, m, block):
+		return false
+	w.dlog.think(n.id, "nominate", "Evil: the town is set on hanging %s, so nobody else is named to save them." % block, {"use": "hopeless_rescue", "target": block})
+	return true
+
+
 ## Someone who would have nominated `want` but for the settled block: kept so one of them can say
 ## so (settled_remark), the strongest first.
 static func _note_settled_wish(m: Dictionary, by: String, want: String, block: String, score: float) -> void:
@@ -2162,6 +2174,10 @@ static func settled_remark(w) -> Dictionary:
 	for x in m["settled_wishes"]:
 		var by = w.by_id.get(x["by"], null)
 		var wt = w.by_id.get(x["want"], null)
+		# Nor one who has nominated somebody since: that's who they said they wanted (Michael, Dec 29; playtest 90566, note 1: Greta
+		# nominated Isobel, then said the town should be hanging Merritt).
+		if x["by"] in m.get("nominators", []):
+			continue
 		if by != null and by.alive and not by.silenced and wt != null and wt.alive and x["block"] == m.get("block", ""):
 			# An evil member's wish comes from its good self (the shadow nomination), which never
 			# passed evil's own checks: it never says it wants its Demon or a teammate hanged
@@ -2210,6 +2226,8 @@ static func _evil_counter_or_pass(w, n, m: Dictionary, ev) -> Variant:
 		return null
 	var blk: String = m.get("block", "")
 	var mate_on_block: bool = blk != "" and w.by_id.has(blk) and w.by_id[blk].is_evil()
+	if _hopeless_rescue(w, n, m):
+		return null
 	var sg = w.by_id[ev["nominee"]]
 	var ready: Dictionary = Evil.scapegoat_readiness(w, n, sg)
 	if not mate_on_block and float(ready.get("room_heat", 0.0)) < Tuning.Meeting.EVIL_COUNTER_MIN_HEAT:
@@ -2267,7 +2285,7 @@ static func _evil_nomination_choice(w, n, m: Dictionary, block: String):
 		var omen_s: float = Tuning.Meeting.EVIL_NOMINATION_STAKES_BASE + Tuning.Evil.OMEN_PUSH_STAKES
 		return {"nominee": omen_t, "by": n.id, "score": omen_s,
 			"reason": "Evil: %s claims Ill-Omened and isn't one of us, so it's real; hanging them poisons every good gift for a night." % omen_t}
-	if ev == null:
+	if ev == null or _hopeless_rescue(w, n, m):
 		return null
 	var blk2: String = m.get("block", "")
 	var scion_safe_nom: bool = Evil.scion_fallback_active(w)
