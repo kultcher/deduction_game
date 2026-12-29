@@ -1,11 +1,11 @@
 # Magistrate
 
-**Status:** draft for Michael (Dec 29, 2026). Not checked by the leads yet. Written by Claude-Vicar.
+**Status:** Michael's comments are in (Dec 29, 2026). Not checked by the leads yet. Written by Claude-Vicar.
 
 - **Part 1 is how it should work:** Michael's rulings, dated. How people should *read* a Magistrate was never written up, so the sections marked
   *(proposed)* are mine.
 - **Part 2 is how it works today,** read from the code at `926671c3` (Dec 29). I read the code; I didn't run any games.
-- **Part 3 is where the two differ,** with my questions.
+- **Part 3 is where the two differ.**
 
 The rules every role shares are in [general_rules.md](general_rules.md).
 
@@ -61,7 +61,7 @@ It can't. But it can hold back at the start of a meeting and let someone else no
 
 ## Hiding and revealing
 
-**When it reveals (Michael, Dec 29):** once it has a reading. See [reveal_timing.md](../design/reveal_timing.md). Not built.
+**When it reveals (Michael, Dec 29):** Hidden until it has at least one reading. See [reveal_timing.md](../design/reveal_timing.md). Not built.
 
 **The Demon wants it dead less than most** (Dec 26), about as much as a Monitor.
 
@@ -92,6 +92,9 @@ What the Storyteller chooses, and why, is in [storyteller.md](../design/storytel
 
 - **Its bluff has to fit a nomination everyone saw,** so all it chooses is the answer.
 - **It points at whoever evil is framing,** where it can.
+- **With two teammates, it says "shared"** (Dec 29), unless the town is already sure of one of them. Then "did not share" makes the other look good.
+- **With two good people and nobody to frame,** it says "did not share" if the town already suspects one of them, to push that along. Otherwise "shared", to pass as honest (Dec 29).
+- **A sharp one lets someone else nominate first once a Magistrate has claimed** (Dec 29), unless it's nominating a teammate or needs to save one. A dull one doesn't think of it.
 - **Evil can keep a Magistrate poisoned** instead of killing it, once it knows its readings come out wrong (Dec 20).
 
 ---
@@ -152,13 +155,12 @@ If the answer would make evil look worse, and it notices, it can give the other 
 
 # Part 3. Where they differ
 
-**Questions for Michael:**
+*Michael agreed with all three of the draft's suggestions on Dec 29. None of it is built.*
 
-1. **When both people are evil, should its bluff still say "did not share"?** That tells the town one of two teammates is certainly evil. "Shared" would usually be taken as backing both. *I'd say "shared", unless the town is already sure of one of them. Then "did
-   not share" makes sense, because it makes the other look good.*
+| | Should | Does today | Who |
+|---|---|---|---|
+| 1 | With two teammates, evil's bluff says "shared", unless the town is already sure of one of them. | "Did not share", which tells the town one of them is evil. | Beadle |
+| 2 | With two good people and no frame, it says "did not share" if the town suspects one of them, and otherwise "shared". | "Shared" 60% of the time, at random. | Beadle |
+| 3 | A sharp evil person avoids making the day's first nomination once a Magistrate has claimed, except against or for a teammate. | It never considers it. | Beadle |
 
-2. **Should its bluff have a reason for every answer, as you decided for the Monitor?** With two good people and no frame, it's a coin toss, weighted to "shared". *I'd have it say "did not share" when the town already suspects one of the two, to push that along.
-   Otherwise "shared", to pass as honest.*
-
-3. **Should evil be wary of nominating first when a Magistrate has claimed?** Today it never considers it. An evil person who goes first against someone good puts themselves in a "did not share" pair. *I'd have a sharp one let somebody else go
-   first, unless it's nominating a teammate, or needs to save one. A dull one wouldn't think of it.*
+*When it reveals is part of [reveal_timing.md](../design/reveal_timing.md), also Beadle's.*

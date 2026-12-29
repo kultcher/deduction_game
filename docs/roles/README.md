@@ -31,7 +31,7 @@ Start with [general_rules.md](general_rules.md), which every role builds on.
 | [Gravedigger](gravedigger.md) | Michael's comments are in (Dec 28); unchecked by the leads |
 | [Medium](medium.md) | Michael's comments are in (Dec 29); unchecked by the leads |
 | [Night Watch](nightwatch.md) | The new version (#1642). Michael's comments are in (Dec 29); unchecked by the leads |
-| [Magistrate](magistrate.md) | Draft, waiting for Michael's comments (Dec 29); unchecked by the leads |
+| [Magistrate](magistrate.md) | Michael's comments are in (Dec 29); unchecked by the leads |
 
 **When each role reveals its gift** is in [reveal_timing.md](../design/reveal_timing.md) (Michael, Dec 29).
 
