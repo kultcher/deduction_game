@@ -27,6 +27,8 @@ Start with [general_rules.md](general_rules.md), which every role builds on.
 | [Rumormonger](rumormonger.md) | Michael's comments are in (Dec 28); unchecked by the leads |
 | [Chronicler](chronicler.md) | Michael's comments are in (Dec 28); unchecked by the leads |
 | [Lamplighter](lamplighter.md) | Michael's comments are in (Dec 28); unchecked by the leads |
+| [Monitor](monitor.md) | Michael's comments are in (Dec 28); unchecked by the leads |
+| [Gravedigger](gravedigger.md) | Michael's comments are in (Dec 28); unchecked by the leads |
 | Night Watch | To write: the new version, which has the Wakeman's rules (Michael, Dec 28) |
 
 The rest follow one at a time, each after Michael has commented on the last. The Storyteller's

@@ -94,6 +94,8 @@ static func testimony_step(w, st: Dictionary) -> Dictionary:
 		if not bc.is_empty():
 			lines.append(bc["line"])
 			facts.append(bc["fact"])
+			if not bc["fact"].get("spell_broken", false):
+				Burdens.town_keeps(w, n, bc["fact"])  # a broken spell hands its own over
 		if not sb.is_empty():
 			lines.append(sb["line"])
 			facts.append(sb["fact"])

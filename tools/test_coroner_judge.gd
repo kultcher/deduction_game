@@ -233,9 +233,11 @@ func _poison(view: Dictionary, listener: Dictionary, f: Dictionary, list: Callab
 
 ## The whole judgement a listener makes: the list is read beside the Seer's reading, and the Seer is suspected more where it's missing.
 func _weighed(view: Dictionary, plan: Dictionary, f: Dictionary, list: Callable, seer: Dictionary, _other: String) -> void:
-	var susp := func(cards: Array) -> Dictionary:
+	var susp := func(cards: Array, alone: bool = false) -> Dictionary:
 		Caches.clear_all()
 		var v: Dictionary = view.duplicate(true)
+		if alone:
+			v.cards = v.cards.filter(func(c): return c.get("context_only", false))
 		v.cards = v.cards + cards
 		var held: Array = v.cards.filter(func(c): return not c.get("context_only", false)).map(func(c): return str(c.id))
 		return Connections.refresh(v, Solver.empty_case(), plan.prepared.listener, held)
@@ -247,7 +249,11 @@ func _weighed(view: Dictionary, plan: Dictionary, f: Dictionary, list: Callable,
 	# Against no list at all, not against the Seer being on it: suspicions add up to the evil count, so what a listed Seer is
 	# spared falls on everyone else, a Coroner this listener already doubts among them.
 	check(float(off.posterior[f.c]) > float(bare.posterior[f.c]), "and the Coroner, whose word clashes with theirs (%.3f, from %.3f)" % [off.posterior[f.c], bare.posterior[f.c]])
-	check(float(on.posterior[f.s]) < float(bare.posterior[f.s]), "and suspects a Seer less for being on it")
+	# For a listener with nothing else to weigh. In a whole town's talk the list moves suspicion among everyone, and a Seer can end up with a little more of it:
+	# in 2 towns of 14, where with nothing else it cleared them by about a tenth in all 14 (#1633, which gave this town's listener Agnes's Marked claim to remember).
+	var on_alone: Dictionary = susp.call([seer, list.call({"align": "good", "roles": ["demon", "seer"]})], true)
+	var bare_alone: Dictionary = susp.call([seer], true)
+	check(float(on_alone.posterior[f.s]) < float(bare_alone.posterior[f.s]), "and suspects a Seer less for being on it (%.3f, from %.3f)" % [on_alone.posterior[f.s], bare_alone.posterior[f.s]])
 	# The friend the Coroner told whom they'd chosen backs them up when the list is told (sim/roles/coroner.gd, _friend_speaks; Michael, Dec 26).
 	var good: Dictionary = list.call({"align": "good", "roles": ["demon", "seer"]})
 	var word := func(target: String, by: String, told_on: int = 2) -> Dictionary:

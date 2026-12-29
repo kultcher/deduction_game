@@ -733,6 +733,32 @@ static func reveal_cost(w, o, listeners: Array) -> void:
 			"%s trusts %s less: they hid an unrequited love for %s." % [l.name, o.name, w.by_id[str(o.secret.get("beloved", ""))].name])
 	o.dialogue_memory["unrequited_reveal_heard"] = heard
 
+## A Burden told before the town: everyone there keeps it, honest or a bluff, so it's weighed as Michael settled (Nov 20; docs/design/burdens.md
+## section 13). Said in the meeting's speaking round or as a nominee's warning, it was on the player's board and in nobody's memory (Michael, Dec 27;
+## found from playtest 76676). Said again, it's the same claim, not a second one: only the first telling is kept, or an honest Ill-Omened, who must warn
+## the town at every nomination, would be suspected more each time. Giving up a love (`spell_broken`) is news even to those who knew of it.
+static func town_keeps(w, n, fact: Dictionary) -> void:
+	var to: Array = w.living().filter(func(l): return l != n and (fact.get("spell_broken", false) or not holds_told(l, n, fact)))
+	if not to.is_empty():
+		load("res://sim/mind_podium.gd")._town_hears(w, n, [fact], to)
+
+## Whether `l` (evil: its good self) already keeps `n`'s own word, given before the town, that says all this one does: the same Burden, the same
+## love (a bluffer who changes whom it loves has said something new), and not only for some other night, since a card told for a night explains
+## that night alone (Lantern's review, Dec 28; two nights are two cards, playtest 58715).
+static func holds_told(l, n, fact: Dictionary) -> bool:
+	var mind = l.shadow if l.is_evil() and l.shadow != null else l
+	var said: Dictionary = load("res://workshop/live_evidence.gd").normalize_card(fact)
+	for e in mind.ledger.values():
+		var meta: Dictionary = e.get("meta", {})
+		var card = meta.get("workshop_card", {})
+		if not (meta.get("workshop_public", false) or str(meta.get("kind", "")) == "defence") or not card is Dictionary or str(card.get("kind", "")) != "secret" or str(card.get("source", "")) != n.id:
+			continue
+		if str(card.content.get("secret_kind", "")) != str(said.content.get("secret_kind", "")) or str(card.content.get("beloved", "")) != str(said.content.get("beloved", "")):
+			continue
+		if str(card.observed_at.phase) != "night" or (str(said.observed_at.phase) == "night" and int(card.observed_at.day) == int(said.observed_at.day)):
+			return true
+	return false
+
 ## The spell breaks (Michael, Nov 21): once its suspicion of the beloved reaches the level that
 ## drives a good NPC's accusations (ACCUSE_SUSPICION_PIVOT), the Unrequited says so before the
 ## town and gives the burden up. It stops shielding them and stops its visits. {} if not.
@@ -752,4 +778,6 @@ static func spell_breaks(w, n) -> Dictionary:
 	var fact: Dictionary = with_errand(w, n, {"kind": "secret", "subject": [n.id], "owner": n.id, "source": n.id, "public": true})
 	fact["spell_broken"] = true
 	reveal_cost(w, n, w.living())
+	# Howell's love explained their night out only once the player's case carried it (Michael, Dec 27; playtest 76676).
+	town_keeps(w, n, fact)
 	return {"line": line, "fact": fact}
