@@ -3370,14 +3370,20 @@ static func _exp_style(m: String, run: Dictionary, by_id: Dictionary, item_list:
 		elif "E" in kinds:
 			var night: bool = c.kind in ST_NIGHT or (c.kind == "report" and str(c.get("role", "")) in NIGHT_ROLES)
 			f = ST_UP if night else ST_DOWN if c.kind in ["report", "claim", "secret_claim", "town_hall"] else 1.0
-		return lerpf(1.0, f, force)
+		f = lerpf(1.0, f, force)
+		return maxf(f, 1.0) if my in named.call(id) else f   # what others say of the listener, they can check against what they know
 	# How much a whole item counts on someone: by the cards in it that are about them, if any are (a night's pile holds everyone's sightings and
 	# alibis, and Assessor found the rest dragging a lookout down with them). An item a fresh case of the player's cites from never counts for less
 	# than today (Michael, Dec 29), however few of its cards were cited.
 	var about := func(ids: Array, p: String) -> Array:
 		return ids.filter(func(id): return p in named.call(id) or str(by_id[id].get("source", "")) == p)
-	var fresh := func(ids: Array) -> float:
-		return ids.reduce(func(a, id): return maxf(a, float(cited.get(str(id), 0.0))), 0.0)
+	# That holds for whoever the case is about, and whoever a cited card is about: not for everyone else with a card in the pile (Assessor).
+	var fresh := func(ids: Array, p: String) -> float:
+		var most := 0.0
+		for id in ids:
+			if cited.has(str(id)) and (aim.has(p) or p in named.call(id) or str(by_id[id].get("source", "")) == p):
+				most = maxf(most, float(cited[str(id)]))
+		return most
 	var counts := func(ids: Array, p: String) -> float:
 		var on: Array = about.call(ids, p)
 		if on.is_empty():
@@ -3385,7 +3391,7 @@ static func _exp_style(m: String, run: Dictionary, by_id: Dictionary, item_list:
 		var f := 0.0
 		for id in on:
 			f += factor.call(id, p) / on.size()
-		return maxf(f, lerpf(f, 1.0, fresh.call(ids)))
+		return maxf(f, lerpf(f, 1.0, fresh.call(ids, p)))
 	var brought: Dictionary = core_state.get("brought", {})
 	var leans: Dictionary = {}
 	for it in item_list:
@@ -3420,7 +3426,7 @@ static func _exp_style(m: String, run: Dictionary, by_id: Dictionary, item_list:
 				for id in on:
 					var src: String = str(by_id[id].get("source", ""))
 					if theirs.call(id) and not src in ["player", "evidence", "town", p]:
-						who[src] = float(who.get(src, 0.0)) + (1.0 - fresh.call(it.ids)) / on.size()
+						who[src] = float(who.get(src, 0.0)) + (1.0 - fresh.call(it.ids, p)) / on.size()
 				for src in who:
 					by[src] = float(by.get(src, 0.0)) + x * float(who[src])
 					parts.append([it.key, src, x * float(who[src])])
@@ -3462,14 +3468,26 @@ static func _exp_style(m: String, run: Dictionary, by_id: Dictionary, item_list:
 	settled = act_squash(run.others, run.prior, settled, own.proved, lifted)
 	settled = words_push(run.others, settled, own.proved, me, core_state)
 	var was: Dictionary = mem.get("was", {})
+	var knew: Dictionary = mem.get("knew", {})
 	if int(mem.get("day", day)) != day:
 		was = mem.get("post", {})
+		knew = mem.get("knows", {})
+	# What they know at first hand: their own readings and sights, what others say of them, and what all that says together. Stubbornness doesn't hold it back.
+	var knows: Dictionary = {}
+	for p in run.others:
+		knows[p] = float(core_lean.get(p, 0.0))
+		for it in item_list:
+			if it.ids.any(func(id): return not theirs.call(id) or my in named.call(id)):
+				knows[p] += float(leans.get(it.key, {}).get(p, 0.0)) * it.ids.filter(func(id): return not theirs.call(id) or my in named.call(id)).size() / it.ids.size()
 	if "B" in kinds and not was.is_empty():
 		for p in settled.posterior:
 			var now: float = float(settled.posterior[p])
 			if own.proved.has(p) or not was.has(p) or now <= FIXED or now >= 1.0 - FIXED or float(was[p]) <= FIXED or float(was[p]) >= 1.0 - FIXED:
 				continue
-			settled.posterior[p] = chance(lerpf(logit(now), logit(float(was[p])), ST_HOLD * force * (1.0 - float(aim.get(p, 0.0)))))
+			var from: float = logit(float(was[p])) + float(knows.get(p, 0.0)) - float(knew.get(p, 0.0))
+			# Never past where they'd be without it.
+			from = maxf(from, minf(logit(now), logit(float(was[p])))) if from < logit(now) else minf(from, maxf(logit(now), logit(float(was[p]))))
+			settled.posterior[p] = chance(lerpf(logit(now), from, ST_HOLD * force * (1.0 - float(aim.get(p, 0.0)))))
 	return {"posterior": settled.posterior, "judge_posterior": settled.judge_posterior, "in": [kinds, snappedf(force, 0.01)],
 		"leans": leans, "core": core_lean, "cases": told.lean, "too_neat": extra,   # what each clue counts for, for the reports only
-		"mem": {"day": day, "was": was, "post": settled.posterior.duplicate()}}
+		"mem": {"day": day, "was": was, "knew": knew, "knows": knows, "post": settled.posterior.duplicate()}}
