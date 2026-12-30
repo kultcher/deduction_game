@@ -50,7 +50,7 @@ static func scripted() -> Dictionary:
 		"poison": {"0": "constance", "1": "greta"},
 		# Night 3 is only for a player who hangs nobody on day 3. Desmond chose Constance until the town knew the Demon must be alive (Michael, Dec 29);
 		# then Agnes, and the town hanged Desmond on day 4 without the player. Fixed, so day 4
-		# stays as it was: Michael chose to leave it, "even if it leads to a 'free win'" (Dec 28), and it can still be lost.
+		# can still be lost, though the town now hangs Desmond more readily: Michael chose to leave it, "even if it leads to a 'free win'" (Dec 28).
 		"kills": {"1": "bart", "2": "nisha", "3": "constance"},
 		"watch": {"0": "docks", "1": "hill"},
 		"guard": {"1": "none"},
