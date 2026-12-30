@@ -164,7 +164,7 @@ func _run() -> void:
 	await menu("offers", m, names)
 	Pickers.ask_when(m, null)
 	await menu("when", m, names)
-	Pickers.card(m, "Present a card", func(_c): return true, func(_n, _x): pass, true, true, "", true)
+	Pickers.card(m, "Present a card", func(_c): return true, func(_n): pass, true, "", true)
 	await menu("a card", m, names)
 	m.popup.hide()
 	# Their request to you, set by hand for the UI check in the shape the game gives it.
