@@ -324,6 +324,7 @@ func _told_nothing_new(seed_v: int) -> void:
 	tell.call(doubter, kind, "", false)
 	tell.call(late, kind, b.id, true)   # unnamed at first
 	thinks.call(late, 0.4)
+	tell.call(late, kind, a.id, true)   # unnamed again, from someone else, before it has a name (Codex on #1686)
 	tell.call(late, kind, "", false)
 	TakeBack.take_back(w, m, f.spare, "test", [], [])
 	var marked := func(l) -> Array: return l.ledger["withdrawn:" + m.id].meta.workshop_card.content.get("repeated", [])

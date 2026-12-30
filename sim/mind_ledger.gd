@@ -391,6 +391,8 @@ static func apply_info(w, listener, source, entry: Dictionary, weight: float, vi
 				if pth not in prior.provenance_paths:
 					prior.provenance_paths.append(pth)
 			prior.heard_in_public = prior.heard_in_public or r.get("heard_in_public", false)
+			if r.get("no_news", false):
+				prior["no_news"] = true   # settled when they first heard it (Codex on #1686)
 		receipts = {receipt.id: prior}
 	if not folded.is_empty():
 		# Only the named receipt stays (Lantern, Nov 28): with both, the model would see the named
