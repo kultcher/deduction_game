@@ -628,6 +628,27 @@ static func _vote_on(g, n, target: String):
 	return null if dv.is_empty() else bool(dv.get("yes", false))
 
 
+## Whom a case made `n` suspect a lot more, and more than it moved them on its own subject: they say so, or a case against one
+## person that lands on another reads as plain agreement (Michael, Dec 29; playtest 90566, day 2: the case against Jory). "" if nobody.
+## `mind`: whose suspicions are read, `before` them as they were, `toward`: how far the case moved them toward its claim. "A lot" is the
+## strip's own mark (ResponseBundles.movement_band). Only someone living, and only a rise. An evil listener answers as its good self, and
+## says nothing when that would be a teammate: the next name down isn't what moved it.
+static func moved_on(w, n, mind, before: Dictionary, target: String, toward: float) -> String:
+	if n.is_evil() and mind == n:
+		return ""   # no good self to answer from
+	var WP = preload("res://game/workshop_presentation.gd")
+	var who: String = ""
+	var most: float = maxf(toward, 0.0)
+	for o in w.living():
+		if o.id == n.id or o.id == target:
+			continue
+		var rise: float = WP.bounded_suspicion(mind, o.id, 0.0) - clampf(float(before.get(o.id, 0.0)), 0.0, Tuning.Mind.MAX_SUSPICION)
+		if rise > most + 0.0001 and ResponseBundles.movement_band(rise) == "rose_lot":
+			who = o.id
+			most = rise
+	return "" if n.is_evil() and who != "" and load("res://sim/evil.gd").is_teammate(w, n, who) else who
+
+
 static func hear_town(g, listeners: Array, ded: Dictionary, scale: float, venue: String, progress: Callable = Callable()) -> void:
 	var target: String = str(ded.get("conclusion", {}).get("a", ""))
 	var kind: String = str(ded.get("conclusion", {}).get("type", "evil"))
@@ -646,6 +667,7 @@ static func hear_town(g, listeners: Array, ded: Dictionary, scale: float, venue:
 		var mind = n.shadow if n.is_evil() and n.shadow != null else n
 		# Bounded as the stance reads it (WP.bounded_suspicion; agency narrative check B5).
 		var before: float = WP.bounded_suspicion(mind, target, 0.0)
+		var before_all: Dictionary = mind.suspicion.duplicate()
 		var vote_before = _vote_on(g, n, target)
 		var r: Dictionary = _evaluate_deduction(g, n, ded, scale, true, venue)
 		var after: float = WP.bounded_suspicion(mind, target, 0.0)
@@ -662,11 +684,13 @@ static func hear_town(g, listeners: Array, ded: Dictionary, scale: float, venue:
 			# suspicion falls (Codex on #806), as WorkshopPresentation.belief_toward has it.
 			"delta": WP.belief_toward(kind, before, after), "held": standing.held, "holds": standing.holds,
 			"trust": float(n.trust), "seat": seat,
+			# Who the case moved them on more than its subject, for them to say so (Michael, Dec 29).
+			"moved_on": "" if bool(r.get("masked", false)) else moved_on(g.w, n, mind, before_all, target, WP.belief_toward(kind, before, after)),
 			# Whether the case changed how they'd vote on its subject (Michael, Dec 18: changed
 			# minds speak first among the town's answers).
 			"vote_changed": vote_before != null and vote_after != null and vote_before != vote_after})
 		seat += 1
-	for said in ResponseBundles.arrange(answers, target, room_heading(g, target)):
+	for said in ResponseBundles.arrange(answers, target, room_heading(g, target), kind not in ["good", "marked"]):
 		if said is Dictionary and said.has("facts") and not said.has("speaker"):
 			# What a listener told the town in answer (a caught alibi explained) goes on the
 			# board too (Codex on #261).

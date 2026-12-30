@@ -101,6 +101,7 @@ reads through another tuning constant. An unindexed value is not necessarily unu
 | `BLUFF_FIRST_NIGHT` | `2.5` | A set with a first-night role beside its walking and ongoing-info ones (Michael, Dec 24): liked about as much as walker cover. | `sim/storyteller_deal.gd` |
 | `EVIL_CLUSTER_10` | `-4.0` |  | `sim/storyteller_deal.gd` |
 | `EVIL_CLUSTER_7` | `-2.5` |  | `sim/storyteller_deal.gd` |
+| `DEMON_BY_MONITOR` | `-5.0` | A Demon that walks living on the Monitor's street: a heavy lean against it, but not a rule (Michael, Dec 28; -5 approved Dec 29). It comes to about 1 town in 38, from 1 in 6 by chance. | `sim/storyteller_deal.gd` |
 | `UNREQUITED_CROSS_BLOCK` | `2.5` |  | `sim/storyteller_deal.gd` |
 | `UNREQUITED_SAME_BLOCK` | `-2.5` |  | `sim/storyteller_deal.gd` |
 | `LEAN_LAST_NIGHT` | `2` | The last night the Storyteller leans: night 0 (setup and the first night) leans evil, nights 1 and 2 read the town, and from night 3 on it's neutral (Michael, Nov 29). | `sim/storyteller.gd` |
@@ -170,7 +171,7 @@ reads through another tuning constant. An unindexed value is not necessarily unu
 | `PARANOIA_COMPOSURE_DAMP` | `0.6` |  | `sim/mind.gd` |
 | `CONFIDENCE_SCALE_BASE` | `1.4` |  | `sim/mind.gd` |
 | `CONFIDENCE_SCALE_SLOPE` | `0.8` |  | `sim/mind.gd` |
-| `MAX_SUSPICION` | `1.5` |  | `game/influence_attribution.gd`, `game/workshop_presentation.gd`, `sim/mind.gd` |
+| `MAX_SUSPICION` | `1.5` |  | `game/game_presentation.gd`, `game/influence_attribution.gd`, `game/workshop_presentation.gd`, `sim/mind.gd` |
 | `HONESTY_K` | `0.8` | Credibility (honesty) discounting from evidence against a source (retired legacy aliases retained) | `game/game_screens.gd` |
 | `HONESTY_CAP` | `0.5` |  | `game/game_screens.gd` |
 | `NIGHT_DOUBT_CAP` | `0.9` |  | **Removal candidate:** no tracked call site in the audit |
@@ -841,7 +842,7 @@ reads through another tuning constant. An unindexed value is not necessarily unu
 | --- | --- | --- | --- |
 | `DEFAULT_ERR` | `0.01` | CaseEval report error rates & likelihood-ratio cutoffs (`workshop/case_eval.gd`) | `workshop/case_eval_base.gd` |
 | `PSYCH_UNTRUSTED_TRUE` | `0.35` | Psychologist F25 (Michael, Dec 12: 0.35): how often an evil speaker's statement turns out true anyway, in a world where the Psychologist's "one of these two was false" is sound. Per statement, and by the speaker's alignment alone, whatever kind of statement it is (evil's true statements include cover claims as well as readings; Quill on #961). The pair's chance there is 1 - (A true) x (B true). Michael's value; Quill measured evil's fake readings true 38% of the time (Nov 18). | `workshop/case_eval_classes.gd` |
-| `OWN_ERR` | `0.002` |  | `game/workshop_bridge.gd`, `sim/lie_guilt.gd`, `workshop/case_eval_base.gd`, `workshop/dark_nights.gd`, `workshop/live_activity_factors.gd`, `workshop/live_activity_profiles.gd`, `workshop/source_doubt.gd` |
+| `OWN_ERR` | `0.002` |  | `game/workshop_bridge.gd`, `sim/lie_guilt.gd`, `workshop/case_eval_base.gd`, `workshop/live_activity_factors.gd`, `workshop/live_activity_profiles.gd`, `workshop/source_doubt.gd` |
 | `NIGHTWATCH_REPORT_ERROR` | `0.005` | How far a sound Night Watch list or Monitor report can still be wrong. A numerical guard only (0.08 until Dec 21): a report's doubt comes from its watcher's poison and Delusional chance, which is weighed on its own (Michael, Dec 21: remove the 8% floor). A Confessor's word on whom it met reads it too: a poisoned or Delusional Confessor gets the soul's goodness wrong, never whom it met or where, so only an evil one's word is doubted there (Michael, Dec 21). | `workshop/live_activity_factors.gd`, `workshop/live_activity_pack.gd`, `workshop/live_activity_profiles.gd` |
 | `PRESENCE_TESTIMONY_TRUST` | `0.8` | Daytime presence (`workshop/day_presence.gd`): how far an NPC's report of where someone was is trusted (the player's own sightings and watch record are certain). | `workshop/day_presence.gd` |
 | `HEX_UNKNOWN_FLOOR` | `0.15` | A Hexer kill whose victim is a regular of somewhere nobody's learned (an unknown haunt): the floor on each kill's hex likelihood, relative to a walking demon's 1. | `workshop/live_activity_factors.gd` |
@@ -982,7 +983,7 @@ reads through another tuning constant. An unindexed value is not necessarily unu
 | `THEORY_THRESHOLD_BASE` | `1.0` |  | `workshop/theory.gd` |
 | `THEORY_THRESHOLD_SLOPE` | `4.0` |  | `workshop/theory.gd` |
 | `VENUE_MULTS` | `{ "private": 1.0, "meeting": 0.6, "nomination": 0.5, }` | Presentation venue multipliers (`game/workshop_presentation.gd`) | `game/game_meeting.gd`, `game/game_presentation.gd` |
-| `REPLY_MAIN_CAUSE` | `0.5` | How much of what moved a listener one cause must have done to be named as the reason in its reply; failing that, the biggest two between them (workshop/reply_reason.gd). A half, approved by Michael, Dec 23. | `workshop/reply_reason.gd`, `workshop/suspicion_cause.gd` |
+| `REPLY_MAIN_CAUSE` | `0.5` | How much of what moved a listener one cause must have done to be named as the reason in its reply; failing that, the biggest two between them (workshop/reply_reason.gd). A half, approved by Michael, Dec 23. | `workshop/reason_attribution.gd`, `workshop/reply_reason.gd`, `workshop/suspicion_cause.gd` |
 | `STANCE_MOVE` | `{ "accept": 0.06, "partial": 0.02, }` |  | `game/workshop_presentation.gd`, `tools/probes/agency_reply.gd`, `workshop/reply_reason.gd` |
 | `PREMISE_BYSTANDER_SHARE` | `1.0 / 3.0` | Premise centring, option B (Michael, Nov 18; docs/design/premise_centring.md): what a card adds when only presented cases brought it, and what a stored case's cards add together, count in full on the case's target and at this share on everyone else. A listener hearing "X is evil" weighs how far the case proves that, and under-registers what it implies about the others. | `workshop/connections.gd` |
 | `PREMISE_ALIGNMENT_TYPES` | `["evil", "demon", "suspicious", "good", "notdemon", "notrole", "lied", "truth...` | Premise types that ask an alignment question about a person: a stored case's target (`Shared.premise_targets`). Marked, secret and misled premises name no alignment target. | `workshop/shared_ledger_facts.gd` |

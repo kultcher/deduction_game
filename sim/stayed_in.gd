@@ -81,7 +81,7 @@ static func answerers(w, who, facts: Array) -> Array:
 ## only if no other sightings of the person are in public testimony." The evil neighbour to say it, or null, once a game. Evil goes by
 ## what they said, which it can't know to be true, and by what the town has heard; never by sightings nobody has made public.
 static func framer(w, who, nd: int):
-	if w.day < 3 or who.is_evil() or w.evil_plan.is_empty() or w.evil_plan.has("stayed_in_frame") or Evil.knows_dark(w, nd) or publicly_seen_out(w, who.id):
+	if w.day < 3 or who.is_evil() or w.evil_plan.is_empty() or w.evil_plan.has("stayed_in_frame") or publicly_seen_out(w, who.id):
 		return null
 	var able: Array = w.living().filter(func(l): return _could_frame(w, l, who, nd))
 	if able.is_empty():

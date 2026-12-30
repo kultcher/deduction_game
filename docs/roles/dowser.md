@@ -60,8 +60,8 @@ can't ask it to look anywhere.
 
 ## Hiding and revealing
 
-Still cautious, but a little earlier than the Seer: around day 2 on average. *Deferred (Nov 21) to an
-overhaul of every role's reveal timing.*
+Still cautious, but a little earlier than the Seer: around day 2 on average. *The overhaul of every role's
+timing (Dec 29; [reveal_timing.md](../design/reveal_timing.md)) leaves the Dowser out, since Michael expects it will probably go. Until then it keeps today's timing.*
 
 ## With other readings
 

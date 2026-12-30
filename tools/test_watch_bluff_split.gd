@@ -15,6 +15,8 @@ const EvilFrames = preload("res://sim/evil_frames.gd")
 const C = preload("res://sim/content.gd")
 const Tuning = preload("res://sim/tuning.gd")
 
+const FOUND = 100065
+
 var checks := 0
 var fails := 0
 var roll := 0.0
@@ -35,7 +37,8 @@ func _init() -> void:
 	quit(1 if fails else 0)
 
 
-## Day 2: a kill last night, a Demon frame living elsewhere that nothing clears, and an unclaimed Minion.
+## Day 2: a kill last night, a Demon frame living elsewhere that nothing clears, and an unclaimed Minion whose own frame lives elsewhere too (or a
+## report on the frame's home block would be one on the murder block).
 func _pick(g) -> Dictionary:
 	var w = g.w
 	var nd: int = w.day - 1
@@ -46,12 +49,22 @@ func _pick(g) -> Dictionary:
 		var df: String = EvilFrames.plant_target(w, false, m.id)
 		if m.alive and m.id != w.demon_id and m.claimed_role == "" and df != "" and df != m.id and w.by_id[df].home_block != kill \
 				and not Evil.proven_innocent(w, df) and not Evil.plant_cooling(w, df):
+			var had = w.evil_plan["bluffs"].get(m.id)
+			w.evil_plan["bluffs"][m.id] = "nightwatch"   # as it's set below, for whom it would name
+			var frame: String = EvilFrames.bluff_target(w, "nightwatch", false, m.id)
+			w.evil_plan["bluffs"][m.id] = had
+			if frame == "" or w.by_id[frame].home_block == kill:
+				continue
 			return {"m": m.id, "df": df, "kill": kill}
 	return {}
 
 
 func _run() -> void:
-	var found: Dictionary = Seeds.search(2, _pick, 7, Seeds.SEEDS_FROM, 40)
+	# Rare, so the town found last is tried first (Dec 29); play may change it, and then the search goes on from the start.
+	var found: Dictionary = Seeds.search(2, _pick, 7, FOUND, 1)
+	if found.is_empty():
+		found = Seeds.search(2, _pick, 7, Seeds.SEEDS_FROM, 160)
+		print("  found at ", found.get("seed", -1), ": set FOUND to it")
 	check(not found.is_empty(), "a deal for it (setup only)")
 	if found.is_empty():
 		return

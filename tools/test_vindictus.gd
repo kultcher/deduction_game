@@ -1,10 +1,11 @@
-## The Vindictus (placeholder name; Michael, Dec 24): a Demon that kills as the base one does, and on a night
-## after a Minion's hanging nobody can be seen out. Checks, on real hangings and nights:
-##   - dark: no glimpse, no face met, no neighbour seen staying in, nothing for the player's lookout, and a
-##     Night Watch that sees nobody; the kill and its trace as usual, and the Lamplighter's count true;
+## The Vindictus (Michael, Dec 24): a Demon that kills as the base one does, and on a night after a Minion's hanging can't be
+## seen out itself (Michael, Dec 29: "let's hide only the demon"; before, nobody could). Checks, on real hangings and nights:
+##   - dark: no window, street, lookout or Night Watch sees the Demon, and nobody takes it to have stayed in; everyone
+##     else is seen as ever; the kill and its trace as usual, and the Lamplighter's count true;
 ##   - not dark: a good soul's hanging, one the curse turned, or another Demon on the script;
 ##   - a Marked soul's hanging brings it at the Storyteller's rate, and evil isn't told;
-##   - evil makes up no sighting of a night it knows was dark.
+##   - evil frames nobody by a sighting of a night it knows was dark;
+##   - whoever is the Demon later, it's the one of that night who was hidden.
 ##   godot --headless --path . --script res://tools/test_vindictus.gd
 extends SceneTree
 
@@ -82,10 +83,13 @@ func _dark() -> void:
 	w.resolve_night()
 	check(w.is_dark(2) and not bool(w.dark_nights[2].marked), "a Minion hanged that day: the night is dark")
 	check(w.night_walkers.any(func(wk): return wk.id == w.demon_id), "the Demon walked")
-	check(_night_beliefs(w).is_empty(), "nobody saw anyone, or anyone stay in (%s)" % str(_night_beliefs(w)))
-	check(w.player_vigil_seen.is_empty(), "nor did the player's lookout")
+	var of_demon := func() -> Array: return _night_beliefs(w).filter(func(b): return str(b.get("who", "")) == w.demon_id and not b.get("fake", false))
+	check(of_demon.call().is_empty(), "nobody saw it, or took it to have stayed in (%s)" % str(of_demon.call()))
+	var leaving: Array = w.night_walkers.filter(func(wk): return C.vigil_sees_path(w.player_vigil, wk.path, w.by_id[wk.id].home_block)).map(func(wk): return wk.id)
+	check(w.demon_id in leaving and not w.demon_id in w.player_vigil_seen, "nor did the player's lookout, on its own street")
+	_seen_or_not(w, of_demon)
 	var watch: Dictionary = _reading(f.nw)
-	check(watch.is_empty() or f.nw.gift_broken() or (not watch.data.out and "I didn't see" in str(watch.text)), "the Night Watch saw nobody it can name (%s)" % str(watch.get("text", "")))
+	check(watch.is_empty() or f.nw.gift_broken() or not (watch.data.out and watch.data.who == w.demon_id), "the Night Watch didn't see it (%s)" % str(watch.get("text", "")))
 	var lamp: Dictionary = _reading(f.la)
 	var out: int = w.night_walkers.filter(func(wk): return wk.id != f.la.id).size()
 	check(lamp.is_empty() or f.la.gift_broken() or (int(lamp.data.count) == out and out > 0), "the Lamplighter still counts who's out (%s, %d out)" % [str(lamp.get("data", {})), out])
@@ -131,13 +135,46 @@ func _dark() -> void:
 	w.day = 2
 	w.phase = C.NIGHT
 	var walk: Dictionary = w.night_walkers.filter(func(wk): return wk.id == w.demon_id)[0]
-	check(w._evil_faces_on(walk.block).is_empty(), "and it doesn't take a watch's empty list for a wrong one")
+	check(not w.demon_id in w._evil_faces_on(walk.block), "and it doesn't take a watch that missed its Demon for a wrong one")
 	w.dark_nights = {}
 	check(w.demon_id in w._evil_faces_on(walk.block), "where on another night it would look for its Demon")
 	w.dark_nights = dark
 	var e = w.evil_team().filter(func(m): return m.alive)[0]
 	var bluff: Dictionary = C.role_def("nightwatch").generate_bluff_reading(w, e, w.evil_plan, str(w.evil_plan.get("scapegoat", "")), null, [])
-	check(not bluff.entry.data.out, "a Night Watch bluff says it didn't see someone (%s)" % str(bluff.entry.text))
+	check(not (bluff.entry.data.out and (w.by_id[bluff.entry.data.who].is_evil() or load("res://sim/evil_frames.gd").is_frame(w, bluff.entry.data.who))), "a Night Watch bluff names no frame of evil's as out, nor one of its own (%s)" % str(bluff.entry.text))
+	# Whoever is the Demon later. Injected: a Scion's rise, as it leaves the two of them.
+	var was_demon: String = w.demon_id
+	w.demon_id = e.id if e.id != was_demon else w.living_good()[0].id
+	check(w.hidden_on(2, was_demon) and not w.hidden_on(2, w.demon_id), "it's the Demon of that night who was hidden, whoever is now")
+	w.demon_id = was_demon
+
+## The same night's sightings drawn thirty times over: the Demon is never seen, though others are; with the rule lifted, it is.
+func _seen_or_not(w, of_demon: Callable) -> void:
+	var dark: Dictionary = w.dark_nights
+	var vigil: String = w.player_vigil
+	var clear := func(): 
+		for m in w.npcs:
+			m.beliefs = m.beliefs.filter(func(b): return not (int(b.get("day", -1)) == 2 and int(b.get("phase", -1)) == C.NIGHT))
+	var kept: Dictionary = {}
+	for m in w.npcs:
+		kept[m.id] = m.beliefs.duplicate()
+	var seen_vigil: Array = w.player_vigil_seen.duplicate()
+	for lifted in [false, true]:
+		w.dark_nights = {} if lifted else dark
+		clear.call()
+		for i in range(30):
+			w._night_sightings()
+		var saw: Array = _night_beliefs(w).filter(func(b): return b.kind == "saw")
+		if lifted:
+			check(saw.any(func(b): return b.who == w.demon_id) and w.demon_id in w.player_vigil_seen, "without the rule, the same walk is seen")
+		else:
+			check(of_demon.call().is_empty() and not saw.is_empty(), "thirty nights' chances: never the Demon, and others as ever (%d sightings)" % saw.size())
+			check(_night_beliefs(w).any(func(b): return b.kind == "stayed_in"), "and neighbours are seen to stay in")
+	w.dark_nights = dark
+	w.player_vigil = vigil
+	w.player_vigil_seen = seen_vigil
+	for m in w.npcs:
+		m.beliefs = kept[m.id]
 
 func _not_dark() -> void:
 	var f: Dictionary = _deal()

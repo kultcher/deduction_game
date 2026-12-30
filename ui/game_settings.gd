@@ -155,6 +155,23 @@ static func apply_ui_scale(window: Window = null) -> void:
 			win = (loop as SceneTree).root
 	if win != null:
 		win.content_scale_factor = ui_scale()
+		if not win.has_meta("fits_art"):
+			win.set_meta("fits_art", true)
+			win.size_changed.connect(_fit_art_later.bind(win))
+		_fit_art(win)
+
+## The shrunk art is made again for the window's new size, so it stays sharp. That can take a second or two with a whole
+## town's art loaded, so a window being dragged waits until it has held still.
+static var _resizes: int = 0
+static func _fit_art_later(win: Window) -> void:
+	_resizes += 1
+	var mine: int = _resizes
+	await (Engine.get_main_loop() as SceneTree).create_timer(0.3).timeout
+	if mine == _resizes and is_instance_valid(win):
+		_fit_art(win)
+
+static func _fit_art(win: Window) -> void:
+	preload("res://ui/theme.gd").fit_window(win)
 
 ## Fullscreen as the project starts it, or the chosen windowed resolution (clamped and centred).
 static func apply_window_mode(force_resize: bool = false) -> void:

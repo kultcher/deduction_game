@@ -620,15 +620,16 @@ Benched: **Hearthwitch** (learns how many living lane-neighbours are evil; kept 
   kills them the following night. Protection is checked on the visit; the death's trace
   refers back to the walker and the visit night. The earlier daytime-silencing Minion is
   historical (`sim/roles/breathstealer.gd`, `sim/world_night.gd`).
-- **Vindictus** (experimental, placeholder name; Michael, Dec 24): kills as the base Demon does. If a Minion was hanged
-  that day, **nobody can be seen out that night**: no glimpse from a window or in the street, no alibi from a neighbour
-  who watched someone stay in, only someone it didn't see for the Night Watch, and nobody for the player's lookout. It hides
-  sightings and nothing else: the kill, its trace, wards, the Lamplighter's count, the Confessor's gift and the Monitor's all
-  work. It's never announced. A Marked soul's hanging can bring it, at the Storyteller's usual rate, and evil isn't told
-  when that happens; evil knows when its own Minion hanged, and then claims no sighting of that night. A hanged Scion
-  counts unless it had become the Demon, hanging the Demon doesn't, and the Sexton's bell doesn't stop it. The lookout and
-  the Night Watch say only what they saw, on every script (#1399), so their words never give such a night away
-  (`sim/roles/vindictus.gd`, `World.is_dark`, `World.visible_walkers`, `Evil.knows_dark`).
+- **Vindictus** (experimental; Michael, Dec 24 and 29): kills as the base Demon does. If a Minion was hanged that day, **it can't be
+  seen out that night**: not from a window or in the street, nor by the Night Watch or the player's lookout. Nobody takes it to have
+  stayed in either. Everyone else is seen as on any night, Minions and a Changeling's faces included ("let's hide only the demon";
+  hiding everyone was too easy to confirm, which proved the hanged person a Minion). The kill, its trace, wards, the Lamplighter's
+  count, the Confessor's gift and the Monitor's all work. It's never announced. A Marked soul's hanging can bring it, at the
+  Storyteller's usual rate, and evil isn't told when that happens. Evil knows when its own Minion hanged, and then frames nobody by
+  a sighting of that night: whoever was seen can't have been the Demon, so it would clear them. A hanged Scion counts unless it had
+  become the Demon, hanging the Demon doesn't, and the Sexton's bell doesn't stop it. The lookout and the Night Watch say only what
+  they saw, on every script (#1399), so their words never give such a night away
+  (`sim/roles/vindictus.gd`, `World.hidden_on`, `World.visible_walkers`, `Evil.knows_dark`).
 - **Minions:**
 
 | Minion | Ability |
