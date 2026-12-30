@@ -34,7 +34,7 @@ the Augur (section 2): 24 December 2026, against `936b23b7`. The Diviner (sectio
 2026, against `1a3bdd82` with #1413. Which roles are possible (section 4): 26 December 2026, against `71eb17c4`. The Maniac's traces (section 3): 25 December 2026, against `a31a61ef`. A neighbour who noticed
 you stay in (section 2): 25 December 2026, against `6b3a5ca2`. Sightings told before the town (section 2): 27 December 2026, against `ba5594d9`. Which sightings a nominee can answer (section 2, memory): 28 December 2026, against `63966769`.
 Owning up to a night out (section 4): 27 December 2026, against `ba5594d9`. A reading evil said it was
-holding back (section 2, memory): 28 December 2026, against `2862f255` with #1596. Burdens told before the town (section 2): 28 December 2026, against `d4dc27da7`. A Lying call on a Coroner's early choice (section 3): 28 December 2026, against `6501972f8`.
+holding back (section 2, memory): 28 December 2026, against `2862f255` with #1596. Burdens told before the town (section 2): 28 December 2026, against `d4dc27da7`. A Lying call on a Coroner's early choice (section 3): 28 December 2026, against `6501972f8`. The living Demon (section 4): 29 December 2026, against `5035e3dcb`.
 
 ## Keeping this current
 
@@ -616,6 +616,9 @@ not NPC memory of the answer as a fact.
   (`WorkshopBridge.possible_roles`). Since Dec 26 that takes in the Confessor and the Augur, so neither is weighed on The Usual Sinners.
 - The public record: deaths, executions, silencings, Martyr substitutions, Demon victims,
   announced ward attacks, and other public events in the timeline.
+- **The Demon is alive while the case goes on** (Michael, Dec 29; `Solver.not_demon`, `Solver.as_dealt`): hanging it would have ended the case, or a Scion rose. So nobody dead is the Demon in
+  anyone's reckoning, the player's board included, though the dead may still have been its Minion. Suspicion is measured from the chances as dealt, so each death counts as news and the
+  living are suspected a little more for it. It stops once good has won.
 - The listener's own alignment, gift, readings, outings, and proven knowledge. A Martyr
   substitution also gives a public known role.
 - **The listener's own burden**, unless it's hidden from its holder (the Delusional): a holder
@@ -900,6 +903,9 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
 - **2026-12-29 (taking back a harmless reading; Michael, Dec 29: "increased scrutiny on that person, but not damn them"):** Taking back a made-up reading cost the same whether it had cleared a suspect or only said what everyone thought.
   → For a listener it told nothing new, it costs what a modest lie does (39% to 42% in the test's town, against 62%). A modest lie costs less than it did: from 33% suspected it brings someone to 38%, not 50%
   (`WITHDRAWN_CLAIM_ODDS` 2.0 to 1.25; Michael, Dec 29). One that did harm costs the same as before (`WITHDRAWN_HARM_ODDS` 2.0 to 3.2). `test_withdrawn_claims`, `test_take_back`.
+- **2026-12-29 (the Demon must be alive; Michael, Dec 27 and 29; playtest 54667):** People went on weighing whether a dead person was the Demon still at large, right up to the last day. → Nobody does.
+  What suspicion was spent on the dead goes to the living. As dealt, anyone could have been the Demon, and suspicion is measured from there, so a death that leaves fewer candidates counts as
+  news (`Solver.not_demon`, `Solver.as_dealt`, `Connections.begin`; `test_demon_lives`).
 - **2026-12-29 (a Veteran's report is never poisoned; Michael, Dec 29; playtest 90566):** Others gave a surviving Veteran's report the same chance of having been poisoned as any reading, and late in a game that chance could be
   near certain, so the report counted for almost nothing. → Nobody takes it for poisoned, its teller included, since a poisoned Veteran dies of its first attack. They can still think the Veteran is lying. A Medium's passing
   one on can still have been poisoned. The player can call the Veteran's report only Lying: Mistaken and "Delusional all along" are greyed out, since any broken Veteran dies of the attack (Michael, Dec 29: "Go ahead with greying out the

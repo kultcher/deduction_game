@@ -51,9 +51,16 @@ func _run() -> void:
 	check(float(plain.lr) < 0.8 and float(called.lr) > float(plain.lr) * 1.1, "calling Isobel's reading a lie helps the case it stood against (x%.2f to x%.2f)" % [plain.lr, called.lr])
 	check(not plain.has("if_believed"), "a case that calls nothing a lie has no second grade")
 	var believed: Dictionary = called.get("if_believed", {})
-	check(believed.get("tellers", []) == ["isolde"] and str(believed.get("category", "")) == "strong", "if the town believed Isobel lied, it would be strong (%s)" % str(believed.get("category", "")))
+	# Damning since the town knows the Demon must be alive (Michael, Dec 29): with three left alive, Bartholomew is likelier to be it. Strong before.
+	check(believed.get("tellers", []) == ["isolde"] and str(believed.get("category", "")) in ["strong", "damning"], "if the town believed Isobel lied, it would be strong at least (%s)" % str(believed.get("category", "")))
 	check(called.listener.challenges[0].no_word == false, "the line under the grade says the player's word counts for a little")
-	check(called.listener.challenges.map(func(c): return c.kind) == ["bare"] and called.listener.presses.is_empty(), "the call isn't its own proof: nothing in the case backs it, and the town doesn't press her for it")
+	check(called.listener.challenges.map(func(c): return c.kind) == ["pressed"] and called.listener.presses.map(func(p): return p.source) == ["isolde"], "and the line under the grade says the town presses her for it")
+	# How far everything else says she lied, whatever the player's word is worth. Until the Demon had to be alive (Michael, Dec 29) that fell short of the bar
+	# here and she wasn't pressed; now the rest of the evidence just clears it by itself (0.36, against 0.3).
+	var backing := func(faith: float) -> float:
+		return float(Conn.judge_for_profile(g, value, {"credibility": faith}).floors.filter(func(f): return str(f.card) == _id(g, 75))[0].agreement)
+	print("  backing for the call: %.3f with little faith in the player, %.3f with every faith" % [backing.call(0.2), backing.call(1.0)])
+	check(is_equal_approx(backing.call(0.2), backing.call(1.0)), "the call isn't its own proof: the player's word adds nothing to what backs it")
 
 	# What the word says, world by world.
 	var prepared: Dictionary = _plan(g, value)

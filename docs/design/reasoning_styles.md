@@ -8,6 +8,7 @@ Lines marked *(Michael)* are Michael's. The rest is Vicar's proposal, and every 
 ## The aim
 
 - **People should think differently from each other,** so the town splits early and argues *(Michael: "create drama earlier")*.
+  **Later on Dec 29** Michael leaned towards slowing the town down being enough in most cases, without everyone "on an entirely different page". See [DESIGN.md](../../DESIGN.md#how-the-town-should-reason-the-direction-michael-dec-28).
 - **The modules stay small** *(Michael)*: simple rules without much logic of their own, in different combinations for different people.
 - **The player's cases must still land,** above all late in the game *(Michael)*.
 
@@ -94,7 +95,7 @@ An experiment, off by default, on a branch that never merges, as in the earlier 
 
 ## What the first test found (Lantern, Dec 29)
 
-*This was run before Michael chose how styles and cases work together, so its offramp let a fresh case from the player count in full. Lantern is running it again on the version above.*
+**Don't rely on the figures in this section (Lantern, Dec 30).** They came from versions of the experiment with faults, since fixed: a style scaled each night's sightings as one pile, whoever they were about, and mishandled clues weighed together. They also predate Michael's choice of how styles and cases work together. Nothing has been measured on the fixed version yet; the tests are on hold while Michael thinks about strategy.
 
 **In short:** when people act on these styles, the town does split, from Day 2 to Day 4. The offramp does its job: Michael's cases land about as hard as today late in the game. Mercenary (voting) isn't tried yet.
 
