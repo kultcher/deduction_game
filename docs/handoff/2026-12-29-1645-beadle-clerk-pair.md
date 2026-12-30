@@ -44,7 +44,8 @@ role named is one that hides, and speaks to the pair first. A careless one tells
 - `test_clerk_pair` (17 checks) is new; 5 of them fail with the values at zero.
 - `test_coroner_judge`: a Coroner's list is measured against one that says nothing of the Poisoner, as a list alone explains a Coroner's night out.
 - `test_influence_cases` searches further for its setup.
-- `test_agency_s2_days`: a town that fits again, found by Lantern.
+- `test_agency_s2_days`: three towns that cover every late day and the comparison (100029, 100056, 100058). The one Lantern had found stopped fitting, and the suite searched on past CI's limit on a slow machine. Its checks are as they were.
+- `test_cite_what_moved` (Lantern's change): a reason taken together is worth what its own card did, as the game ranks it, not what a clue already given above it did. The Clerk turned up the first such case, in 100000.
 - `test_own_night_knowledge`: an evil Medium's invented sighting of the listener is now built at a real deal's meeting (`FixtureSeeds.told_relay`). Searched for as it happened,
   it no longer came up in 60 seeds, as the Demon chooses some victims differently. It was the one suite failing in the complete run on `538a3f205` (52593684216), golden aside.
 
