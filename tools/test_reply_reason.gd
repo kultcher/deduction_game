@@ -220,6 +220,9 @@ func _again() -> void:
 	again.same = true
 	var same: Dictionary = said.call(true)
 	check(same.broke and not same.why and same.text != second.text and same.text != first.text, "\"same as before\" when its good self would say so, with no reason: %s" % same.text)
+	# A burden someone claims is a claim, not a fact about them (Michael, Dec 29; playtest 97629).
+	var claims := func(kind: String) -> String: return Presentations._cause_phrase(w, evil.id, {"kind": "secret_claim", "source": good.id, "subject": good.id, "data": {"secret_kind": kind}})
+	check(claims.call("unrequited") == good.name + "'s claim to be Unrequited" and claims.call("ill_omened") == good.name + "'s claim to be Ill-Omened", "a claimed burden: \"%s\"" % claims.call("ill_omened"))
 	_stands_by(cast)
 	# A witness's word is theirs, not the word of whoever it's about (Codex on #1400).
 	var a = good

@@ -76,9 +76,14 @@ func _answered(g, found: Dictionary) -> void:
 	g.questions_left = 3
 	g.pending_request = {"kind": "question", "q": "seen", "answers": "card", "target": "", "cards": [{"n": num, "text": ""}]}
 	var said: String = str(g.command("answer #%d" % num))
-	var line = preload("res://sim/dialogue_voices.gd").VOICES[n.id].question_reply_neutral
-	check(not "trying to prove" in said and line in said, "a Lookout that saw only the dead is taken as an answer: %s" % said)
+	var voice: Dictionary = preload("res://sim/dialogue_voices.gd").VOICES[n.id]
+	check(voice.question_reply_killed.format({"name": dead.name}) in said, "a Lookout that saw only whoever was killed that night gets its own answer: %s" % said)
 	check(g.questions_left == 3, "and costs no question")
+	# One that saw nobody.
+	var empty: int = GB.add_card(g, {"kind": "vigil", "source": "player", "subject": [], "day": 1, "phase": C.NIGHT, "block": dead.home_block, "text": "Your Lookout saw nobody."})
+	g.pending_request = {"kind": "question", "q": "seen", "answers": "card", "target": "", "cards": [{"n": empty, "text": ""}]}
+	var nobody: String = str(g.command("answer #%d" % empty))
+	check(voice.question_reply_neutral in nobody, "one that saw nobody gets the short answer: %s" % nobody)
 	var again: String = str(g.command("present %d" % num))
 	check("trying to prove" in again, "typed with nothing asked, it still says it proves nothing")
 

@@ -228,7 +228,8 @@ static func _cause_phrase(w, listener_id: String, card: Dictionary) -> String:
 		"claim":
 			return "%s claim to be the %s" % [whose.call(teller), C.role_name(str(card.role))]
 		"secret_claim":
-			return "%s burden" % whose.call(str(card.get("subject", teller)))
+			# "Constance's burden" took a claim she'd made as true (Michael, Dec 29; playtest 97629).
+			return "%s claim to be %s" % [whose.call(str(card.get("subject", teller))), C.secret_name(str(card.get("data", {}).get("secret_kind", "")))]
 		"trace":
 			if teller in ["player", "evidence"]:
 				return "the trace you found"
