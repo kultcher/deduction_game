@@ -604,7 +604,8 @@ func _draw() -> void:
 				if (_hover.get("kind", "") == "home" and _hover.get("id", "") == n.id) or (_hover.get("kind", "") == "scene" and _hover.get("id", "") == sid):
 					_ui_commands.append({"kind": "hover_box", "rect": hd.grow(3), "radius": 7, "bw": 2})
 				if w.scenes.has(sid):
-					_hits.append({"rect": HR, "kind": "scene", "id": sid, "label": w.scenes[sid]["name"] + " (crime scene)", "hint": "Click to go and search it" if g.state == "day" else ""})
+					_hits.append({"rect": HR, "kind": "scene", "id": sid, "label": w.scenes[sid]["name"] + (" (searched)" if w.scenes[sid]["searched"] else " (crime scene)"),   # (Michael, Dec 30)
+						"hint": "Click to go and search it" if g.state == "day" and not w.scenes[sid]["searched"] else ""})
 				else:
 					var home_hint = ""
 					if g.state == "day":
