@@ -185,13 +185,14 @@ static func _card_drop(loo_ctx: Dictionary, view: Dictionary, reps: Array, cand:
 	if cx_drop != null:
 		return float(cx_drop)
 	var post_wo: PackedFloat64Array = _loo_post(loo_ctx, cand)
-	var pr_wo: Dictionary = _person_probs(view, reps, post_wo, p_idx)
+	var use_reps: Array = loo_ctx.get("reps", reps)
+	var pr_wo: Dictionary = _person_probs(view, use_reps, post_wo, p_idx)
 	if pr_wo.total <= 1e-18:
 		return null
 	var with_shift: float = full_shift
 	if same_model_loo:
 		var base_id: String = LOO_NONE if _needs_fits_recheck(loo_ctx, cand) else LOO_FULL
-		var pr_all: Dictionary = _person_probs(view, reps, _loo_post(loo_ctx, {"id": base_id}), p_idx)
+		var pr_all: Dictionary = _person_probs(view, use_reps, _loo_post(loo_ctx, {"id": base_id}), p_idx)
 		if pr_all.total <= 1e-18:
 			return null
 		with_shift = CaseEval.shift(pr0.evil, pr_all.evil)
@@ -303,6 +304,20 @@ static func _loo_post(ctx: Dictionary, cand: Dictionary) -> PackedFloat64Array:
 	var l_cid: String = str(cand.get("id", ""))
 	if ctx.memo.has(l_cid):
 		return ctx.memo[l_cid]
+	if ctx.cc.get("no_move", false) and ctx.has("cc_cards"):
+		# Rare fallback: _connections_drop returned null, so recompile with movement before reading cc.move.
+		ctx.cc = CaseEval.compile(ctx.view, ctx.cc_cards, ctx.scoped_case, [], false)
+		ctx.nc = ctx.cc.team.size()
+		var u_fb: Array = Solver.universe(ctx.view)
+		var fb_reps: Array = []
+		for ci in range(ctx.nc):
+			fb_reps.append(u_fb[ctx.cc.rep[ci]])
+		ctx.reps = fb_reps
+		ctx.erase("fits_full")
+		ctx.erase("like_full")
+		ctx.erase("move_full")
+		ctx.erase("test_full")
+		ctx.memo.clear()
 	var cc: Dictionary = ctx.cc
 	var attended: Array = ctx.attended
 	if not ctx.has("fits_full"):
