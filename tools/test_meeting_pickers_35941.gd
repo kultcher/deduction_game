@@ -114,7 +114,7 @@ func _run() -> void:
 	check(not g.show_hidden, "listing it leaves the board's Show hidden switch as it was")
 	# A card picker that isn't for cases keeps hidden cards out.
 	var any_card: Callable = func(c): return true
-	preload("res://ui/main_pickers.gd").card(scene, "Pick a card", any_card, func(_n, _x): pass, false)
+	preload("res://ui/main_pickers.gd").card(scene, "Pick a card", any_card, func(_n): pass, false)
 	await process_frame
 	var all_lines: Array = _picker_lines(scene)
 	if other_n > 0:
@@ -122,7 +122,7 @@ func _run() -> void:
 	scene.popup.hide()
 	# A card about them that can't be used now is listed greyed out, with why, and can't be picked (Michael, Dec 23).
 	var picks: Array = []
-	preload("res://ui/main_pickers.gd").card(scene, "Pick a card", func(c): return int(c.n) == case_n, func(n, _x): picks.append(n), false, false, "", false, func(_c): return "They've just answered this reading.")
+	preload("res://ui/main_pickers.gd").card(scene, "Pick a card", func(c): return int(c.n) == case_n, func(n): picks.append(n), false, "", false, func(_c): return "They've just answered this reading.")
 	await process_frame
 	var tree: Tree = scene.popup.find_children("*", "Tree", true, false)[0]
 	var row: TreeItem = tree.get_root().get_first_child()

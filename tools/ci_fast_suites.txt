@@ -155,6 +155,7 @@ test_influence_cases
 test_influence_evidence
 test_influence_record
 test_influence_reveal
+test_invented_sightings
 test_judge_for_profile
 test_judgement_boost
 test_juror_claims
@@ -269,6 +270,7 @@ test_premise_migration
 test_premise_step1
 test_premise_step2
 test_premise_step3
+test_present_card
 test_presentation_contracts
 test_press_caught_out
 test_press_contradiction
@@ -286,6 +288,7 @@ test_reading_clash_gate
 test_reading_confirm
 test_reading_lie
 test_readings_agree
+test_reason_attribution_per_target
 test_refusal_answer
 test_refusal_juror
 test_registrar_claims

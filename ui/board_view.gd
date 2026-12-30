@@ -2,8 +2,7 @@
 ## (people or places) against time, drawn with _draw(). Pan by dragging the background,
 ## zoom with the wheel; three levels of detail (dots and chips, one-line cards, full text).
 ## Hover or click a card to see its strings: who said it, whom it's about, what a
-## deduction rests on. Cards can be dragged out (to the working set); deductions dragged in
-## from the tray are pinned where they're dropped.
+## deduction rests on. Cards can be dragged out (to the working set).
 ##
 ## Reads the layout from BoardModel and the filters from the shared CaseState, so the board
 ## always shows what the card list shows.
@@ -54,7 +53,7 @@ var row_y = {}                   # row id -> world y
 var row_h = {}                   # row id -> world height
 var col_x = {}                   # col key -> world x
 var world_size = Vector2.ZERO
-var _items: Array = []           # drawn items: {rect (screen), n, item index, pinned}
+var _items: Array = []           # drawn items: {rect (screen), n, item index}
 var _row_hits: Array = []        # {rect, row}
 var _fold_hits: Array = []       # {rect, n}: the strips that open and close a nomination
 var _slip_hits: Array = []       # {rect, it}: where a folded card is also about someone else
@@ -62,7 +61,6 @@ var _extra_hits: Array = []      # {rect, count}: the "+n" unknowns badges (Plac
 var context_numbers: Dictionary = {}
 var _hover = 0                   # card number under the mouse
 var _panning = false
-var _moving_pin = 0
 var _press_pos = Vector2.ZERO
 var _font: Font
 var _plaque_font: Font
@@ -103,7 +101,6 @@ func rebuild() -> void:
 		return
 	context_numbers = EvidenceContext.numbers(g)
 	var cards: Array = state.apply(g)
-	cards += g.board.filter(func(c): return c.get("kind", "") == "deduction" and not c.get("deleted", false) and (g.show_hidden or not c.get("hidden", false)) and c.get("pins", {}).has(board_view()))
 	var ctx = {"day": g.w.day, "phase": GameBoard._phase_now(g), "rows_by": state.rows_by,
 		"people": g.w.npcs.map(func(n): return {"id": n.id, "name": n.name, "alive": n.alive}),
 		"blocks": C.BLOCKS.keys(), "hide_unselected": state.hide_unselected, "selected_people": state.people.keys(),
@@ -419,15 +416,12 @@ func _draw() -> void:
 		else:
 			for k in range(idxs.size()):
 				_draw_card_item(lay["items"][idxs[k]], row, col, k)
-	# Deductions pinned to this view.
-	for n in lay.get("pinned", []):
-		_draw_pinned(n)
 	# Headers over the content, then the strings on top (they run to the row labels).
 	_draw_headers()
 	var focus_n = _hover if _hover > 0 else state.selected_card
 	if focus_n > 0:
 		_draw_strings(focus_n)
-	if lay["items"].is_empty() and lay.get("pinned", []).is_empty():
+	if lay["items"].is_empty():
 		var msg = state.status_text(g, 0) if state.is_filtered() else "Nothing on this board yet."
 		draw_multiline_string(_font, cr.position + Vector2(20, 40), msg, HORIZONTAL_ALIGNMENT_LEFT, cr.size.x - 40, 15, -1, UITheme.color("accent"))
 
@@ -1105,31 +1099,6 @@ func _draw_dot(it: Dictionary, row: String, col: String, k: int) -> void:
 	if n == state.selected_card or n == _hover:
 		draw_arc(c, rad + 4 * zoom, 0, TAU, 28, UITheme.color("string") if n == state.selected_card else UITheme.color("accent"), 2.0)
 
-func _pin_rect(n: int) -> Rect2:
-	var p: Vector2 = g.board[n - 1].get("pins", {}).get(board_view(), Vector2.ZERO)
-	return Rect2(to_screen(p), Vector2(CARD_W * 1.15, CARD_H * 1.3) * zoom)
-
-func _draw_pinned(n: int) -> void:
-	var card: Dictionary = g.board[n - 1]
-	var fade = UITheme.card_color(card)
-	var r = _pin_rect(n)
-	_items.append({"rect": r, "n": n, "pinned": true})
-	draw_rect(Rect2(r.position + Vector2(4, 5) * zoom, r.size), Color(0, 0, 0, 0.4) * fade)
-	_draw_paper(r, n + 3, Color(1.0, 0.95, 0.85) * fade)
-	var seal = UITheme.tex("ui/wax_seal", 0.2)
-	if seal != null:
-		var ss = 22.0 * zoom
-		draw_texture_rect(seal, Rect2(r.position + Vector2(r.size.x / 2 - ss / 2, -ss * 0.4), Vector2(ss, ss)), false, fade)
-	var fs = int(clampf(12.5 * zoom, 10, 28))
-	draw_multiline_string(_font, r.position + Vector2(10 * zoom, fs + 14 * zoom), card.get("text", "").trim_prefix("Deduction: "),
-		HORIZONTAL_ALIGNMENT_LEFT, r.size.x - 18 * zoom, fs, 2 if _lod() < 2 else 6, UITheme.color("red").darkened(0.3) * fade)
-	if n == state.selected_card or n == _hover:
-		draw_rect(r.grow(2), UITheme.color("string"), false, 2.0)
-	# A deduction's own strings to its supports are always shown, faintly.
-	for s in card.get("supports", []):
-		for rr in _rects_of(s):
-			_string(r.get_center(), rr.get_center(), Color(UITheme.color("string"), 0.35) * fade, 1.5)
-
 func _rects_of(n: int) -> Array:
 	return _items.filter(func(x): return x["n"] == n).map(func(x): return x["rect"])
 
@@ -1296,9 +1265,6 @@ func _gui_input(ev: InputEvent) -> void:
 					if not mb.double_click:
 						state.select_card(0)
 						queue_redraw()
-				elif h.get("pinned", false):
-					_moving_pin = h["n"]
-					state.select_card(h["n"])
 				else:
 					state.select_card(h["n"])
 					if mb.double_click:
@@ -1306,7 +1272,6 @@ func _gui_input(ev: InputEvent) -> void:
 					queue_redraw()
 			else:
 				_panning = false
-				_moving_pin = 0
 		elif mb.button_index == MOUSE_BUTTON_RIGHT and mb.pressed:
 			for rh in _row_hits:
 				if rh["row"]["kind"] == "person" and rh["rect"].has_point(mb.position):
@@ -1321,11 +1286,6 @@ func _gui_input(ev: InputEvent) -> void:
 			_panning = mb.pressed
 	elif ev is InputEventMouseMotion:
 		var mm: InputEventMouseMotion = ev
-		if _moving_pin > 0:
-			var pins: Dictionary = g.board[_moving_pin - 1].get("pins", {})
-			pins[board_view()] = pins.get(board_view(), Vector2.ZERO) + mm.relative / zoom
-			queue_redraw()
-			return
 		if _panning:
 			pan -= mm.relative / zoom
 			_clamp_pan()
@@ -1385,10 +1345,10 @@ func _get_tooltip(at: Vector2) -> String:
 	t += "\n(double-click or drag to add to your working set; right-click for card actions)"
 	return t
 
-## Dragging a card off the board (to the working set). Pinned deductions move instead.
+## Dragging a card off the board (to the working set).
 func _get_drag_data(at: Vector2):
 	var h = _hit(at)
-	if h.is_empty() or h.get("pinned", false):
+	if h.is_empty():
 		return null
 	var l = Label.new()
 	l.text = "#%d" % h["n"]
@@ -1399,24 +1359,6 @@ func _get_drag_data(at: Vector2):
 	set_drag_preview(pc)
 	_panning = false
 	return {"cards": [h["n"]]}
-
-## Deductions dropped from the tray are pinned where they land.
-func _can_drop_data(_at: Vector2, data) -> bool:
-	return data is Dictionary and data.has("pin")
-
-func _drop_data(at: Vector2, data) -> void:
-	var n: int = data["pin"]
-	var c: Dictionary = g.board[n - 1]
-	var pins: Dictionary = c.get("pins", {})
-	pins[board_view()] = to_world(at) - Vector2(CARD_W, CARD_H) * 0.5
-	c["pins"] = pins
-	state.select_card(n)
-	rebuild()
-
-func unpin(n: int) -> void:
-	var c: Dictionary = g.board[n - 1]
-	c.get("pins", {}).erase(board_view())
-	rebuild()
 
 func _notification(what: int) -> void:
 	if what in [NOTIFICATION_RESIZED, NOTIFICATION_VISIBILITY_CHANGED]:

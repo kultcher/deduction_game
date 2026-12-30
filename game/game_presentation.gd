@@ -459,6 +459,11 @@ static func _route_present(g, n, rest: String) -> Dictionary:
 			for m in g.w.npcs:
 				if m.home_block == res_blk and not (m.id in subj):
 					subj.append(m.id)
+	# Someone else's claim to the gift they've told the town is theirs: it's put to them, as mind_press.gd takes it. It isn't about
+	# anyone living but its teller, so with no name typed it fell flat (Michael, Dec 29: the picker no longer asks how they take it).
+	# One heard from someone who won't say whose it is has nobody to answer, so it doesn't count (Codex on #1699).
+	if who == null and card.get("kind", "") == "claim" and str(card.get("source", "")) != n.id and g.w.by_id.has(str(card.get("source", ""))) and n.claim_public and str(card.get("role", "")) == str(n.claimed_role):
+		return {"verb": "press", "rest": str(num), "note": "You put it to %s directly." % n.name}
 	if who == null and (n.id in subj or card.get("owner", "") == n.id):
 		return {"verb": "press", "rest": str(num), "note": "You put it to %s directly." % n.name}
 	if who == n and dir != "for":

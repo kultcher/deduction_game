@@ -26,6 +26,8 @@ var _fails = 0
 
 
 func _init() -> void:
+	# Whether a made-up sighting is worth telling has its own suite (test_invented_sightings); here evil tells what it has.
+	preload("res://sim/invented_sightings.gd").enabled = false
 	call_deferred("_main")
 
 

@@ -357,7 +357,7 @@ func _test_selected_row_order() -> void:
 	var before = BoardModel.layout(g.board, "places", _ctx(g))
 	var after = BoardModel.layout(g.board, "places", place_ctx)
 	_check(after.rows[0].id == blocks[2] and after.rows.filter(func(row): return row.kind == "place").map(func(row): return row.id) == [blocks[2]] + blocks.filter(func(id): return id != blocks[2]), "selected place rows lead without shuffling the rest")
-	_check(before.items == after.items and before.cells == after.cells and before.pinned == after.pinned, "row priority changes neither card cells nor pins")
+	_check(before.items == after.items and before.cells == after.cells, "row priority leaves the card cells alone")
 	place_ctx["selected_blocks"] = []
 	_check(BoardModel.layout(g.board, "places", place_ctx).rows == before.rows, "clearing explicit selection restores ordinary row order")
 

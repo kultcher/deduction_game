@@ -43,9 +43,18 @@ static func _attribute_refresh_impl(
 	effects: Dictionary,
 	cx: Dictionary = {}
 ) -> Dictionary:
-	if ev.get("impossible", false):
+	var prep: Dictionary = _prepare_refresh_impl(view, scoped_case, attended, held, challenged, listener, eval_listener, ev, effects, cx)
+	if prep.is_empty():
 		return {}
-	var self_id: String = str(listener.get("id", ""))
+	var out: Dictionary = {}
+	for pid in prep.suspect_ids:
+		var one: Dictionary = _attribute_target_impl(prep, pid)
+		if one.has(pid):
+			out[pid] = one[pid]
+	return out
+
+## Suspects that clear the attribution thresholds for this listener.
+static func suspect_ids_for(view: Dictionary, self_id: String, effects: Dictionary, cx: Dictionary = {}) -> Array:
 	var suspect_ids: Array = []
 	# The judge's own move from the same baseline, beside the acting one: the acting layer
 	# (Michael, Dec 15) squashes what the NPC acts on, and a suspect the judge's deduction moves
@@ -63,9 +72,50 @@ static func _attribute_refresh_impl(
 		var judge_req: float = float(judge_post.get(pid, 0.0)) - float(judge_prior.get(pid, 0.0)) if judge_post.has(pid) and judge_prior.has(pid) else req
 		if req >= MIN_SUSPECT_REQUESTED or judge_req >= MIN_SUSPECT_REQUESTED or (req > 0.005 and chg >= 0.05):
 			suspect_ids.append(pid)
+	return suspect_ids
+
+## Shared setup for attributing reasons one target at a time (Argon, Dec 30; case_97629).
+## Builds the exact same `attended` union and compiled `cc` as attribute_refresh so each
+## attribute_target() call matches full attribution identically.
+static func prepare_refresh(
+	view: Dictionary,
+	scoped_case: Dictionary,
+	attended: Array,
+	held: Array,
+	challenged: Dictionary,
+	listener: Dictionary,
+	eval_listener: Dictionary,
+	ev: Dictionary,
+	effects: Dictionary,
+	cx: Dictionary = {}
+) -> Dictionary:
+	if not SolverBackend.profiling_enabled:
+		return _prepare_refresh_impl(view, scoped_case, attended, held, challenged, listener, eval_listener, ev, effects, cx)
+	var _st: int = SolverBackend.begin_stage("reason_attribution")
+	var _res: Dictionary = _prepare_refresh_impl(view, scoped_case, attended, held, challenged, listener, eval_listener, ev, effects, cx)
+	SolverBackend.end_stage(_st)
+	return _res
+
+static func _prepare_refresh_impl(
+	view: Dictionary,
+	scoped_case: Dictionary,
+	attended: Array,
+	held: Array,
+	challenged: Dictionary,
+	listener: Dictionary,
+	eval_listener: Dictionary,
+	ev: Dictionary,
+	effects: Dictionary,
+	cx: Dictionary = {}
+) -> Dictionary:
+	if ev.get("impossible", false):
+		return {}
+	var self_id: String = str(listener.get("id", ""))
+	var suspect_ids: Array = suspect_ids_for(view, self_id, effects, cx)
 	if suspect_ids.is_empty():
 		return {}
 
+	var cx_res: Dictionary = cx.get("result", {})
 	var knowledge: Dictionary = eval_listener.get("knowledge", {})
 	var own_ids: Array = knowledge.get("own_reports", [])
 	if own_ids.is_empty():
@@ -129,8 +179,67 @@ static func _attribute_refresh_impl(
 	# the NPC actually put together (section 6; Beadle, Nov 20).
 	loo_ctx["combined"] = combined_groups(cx)
 
+	return {
+		"view": view,
+		"attended": attended,
+		"held": held,
+		"listener": listener,
+		"eval_listener": eval_listener,
+		"effects": effects,
+		"self_id": self_id,
+		"suspect_ids": suspect_ids,
+		"knowledge": knowledge,
+		"own_ids": own_ids,
+		"citable": citable,
+		"limit": limit,
+		"cc": cc,
+		"reps": reps,
+		"nc": nc,
+		"team_prior": team_prior,
+		"base_w": base_w,
+		"discredited_cards": discredited_cards,
+		"lying_by_source": lying_by_source,
+		"belief_scale": belief_scale,
+		"single_report_pre": single_report_pre,
+		"loo_ctx": loo_ctx,
+	}
+
+## Attribute reasons for a single suspect `pid` using a `prep` dict from prepare_refresh().
+## Returns `{pid: [...]}` (including `{pid: []}` when cite_what_moved emptied it) or `{}`.
+static func attribute_target(prep: Dictionary, pid: String) -> Dictionary:
+	if not SolverBackend.profiling_enabled:
+		return _attribute_target_impl(prep, pid)
+	var _st: int = SolverBackend.begin_stage("reason_attribution")
+	var _res: Dictionary = _attribute_target_impl(prep, pid)
+	SolverBackend.end_stage(_st)
+	return _res
+
+static func _attribute_target_impl(prep: Dictionary, pid: String) -> Dictionary:
+	if prep.is_empty() or not (pid in prep.suspect_ids):
+		return {}
+	var view: Dictionary = prep.view
+	var attended: Array = prep.attended
+	var held: Array = prep.held
+	var listener: Dictionary = prep.listener
+	var eval_listener: Dictionary = prep.eval_listener
+	var effects: Dictionary = prep.effects
+	var self_id: String = prep.self_id
+	var knowledge: Dictionary = prep.knowledge
+	var own_ids: Array = prep.own_ids
+	var citable: Dictionary = prep.citable
+	var limit: int = prep.limit
+	var cc: Dictionary = prep.cc
+	var reps: Array = prep.reps
+	var nc: int = prep.nc
+	var team_prior: PackedFloat64Array = prep.team_prior
+	var base_w: PackedFloat64Array = prep.base_w
+	var discredited_cards: Dictionary = prep.discredited_cards
+	var lying_by_source: Dictionary = prep.lying_by_source
+	var belief_scale: float = prep.belief_scale
+	var single_report_pre: Dictionary = prep.single_report_pre
+	var loo_ctx: Dictionary = prep.loo_ctx
 	var out: Dictionary = {}
-	for pid in suspect_ids:
+	for _once in [pid]:
 		var p_idx: int = Solver.person_index(view, pid)
 		if p_idx < 0:
 			continue

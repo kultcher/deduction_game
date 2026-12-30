@@ -947,8 +947,9 @@ The meeting's `present` is the same act in public. There, and on a nomination, e
   returns in a separate tab (#1383). Add Profile Info and Evidence Tools (Circumstantial
   Evidence, Trace Solver, Whereabouts) sit beside the title, the view buttons along the
   bottom, and each premise files its own case (Michael, Dec 22).
-- **Filed cases** wait in a fold-up tray under the grid and pin to the board where
-  dropped.
+- **Filed cases** are listed in the Card List, and the Workshop's Filed cases menu opens any of them. The fold-up tray
+  that held them is gone, and the bar along the bottom is only as tall as its buttons: Card List, Profile, Notes and
+  Roles (Michael, Dec 29). They no longer pin to the grid (Seneschal, Dec 30).
 - **Near the murder (#1146, #1151):** the board flags night sightings and non-empty
   Night Watch readings that place someone on a known murder block that night.
   A window account must put them out in the street, not merely leaving home.
@@ -958,13 +959,13 @@ The meeting's `present` is the same act in public. There, and on a nomination, e
 - Conflicts are never auto-marked (space for an optional hint system later).
 - Code: `game/card_model.gd` (times, views, rows, markers), `game/board_model.gd` (layout
   as data), `ui/case_state.gd` (shared view, filters, selection), `ui/board_view.gd`,
-  `ui/deduction_tray.gd`, `ui/case_view.gd`; tests in `tools/test_board.gd`.
+  `ui/case_view.gd`; tests in `tools/test_board.gd`.
 
 ### UI directions (case board)
 
 - **Card zoom and rich text on cards** **[decided: extension deferred; renderer approach
   open]**: settle card sizing, clipping, badge slots and zoom/detail transitions before
-  extending the shared text system to board cards, the tray and Card List. See
+  extending the shared text system to board cards and the Card List. See
   `docs/archive/text_system_handoff.md`.
 - **Long dropdowns in columns** (e.g. long "is the <blank>" lists, grouped by category).
   **[tentative]**
@@ -1752,6 +1753,14 @@ log, never in `w.npcs`. Plan and history: `docs/archive/shadow_self_plan.md`.
 - **Planted sightings (#1226):** a public denial stops fresh invented sightings against
   that frame the following day. When a kill-site sighting is available, evil favors a
   planter who lives on the murder block.
+- **Is a made-up sighting worth telling?** (Michael, Dec 29; playtest 90566; `sim/invented_sightings.gd`) Asked each time one could be told, on
+  every route, not only when it's planned:
+  1. Not once the town is nearly sure of the liar (its good people average 75 out of 100): nobody would believe it.
+  2. Less often, by the share of a hanging that the vote of whoever is named would be, since they know it's false: a fifth where five
+     votes hang, half where two do. It costs nothing where they're nearly sure of the liar already.
+  3. Not where a teammate the town is nearly sure of has already named that person that night.
+  4. Cornered (the town nearly sure of it, and badly exposed), a liar may still try it. Its teammates don't join in.
+  A careless liar may not stop to think, as with its made-up readings. A bluffed Night Watch's report isn't held to this.
 
 ### Night choices
 

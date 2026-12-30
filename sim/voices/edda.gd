@@ -464,6 +464,7 @@ const LINES = {
 	"question_reply_agree": "Thought as much of {target} myself.",
 	"question_reply_contradict": "{target}? Can't see it, myself.",
 	"question_reply_neutral": "Right. I'll chew on that.",
+	"question_reply_killed": "{name}, was it? Out on the very night it happened. Poor soul. I'm obliged to you for telling me.",
 	"question_reply_named_me": "Me? You'll want to look again.",
 	"question_reply_named_me_good": "Me? Well, that's good of you. I'll not forget it.",
 	"question_reply_vote_yes": "Good. That's settled, then. I'll hold you to it.",
