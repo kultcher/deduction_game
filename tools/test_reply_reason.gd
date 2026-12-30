@@ -4,6 +4,7 @@
 extends SceneTree
 const Reason = preload("res://workshop/reply_reason.gd")
 const Presentations = preload("res://sim/dialogue_presentations.gd")
+const C = preload("res://sim/content.gd")
 const Reply = preload("res://sim/presentation_reply.gd")
 const Mind = preload("res://sim/mind.gd")
 const Frozen = preload("res://tools/fixtures/frozen_town.gd")
@@ -220,15 +221,38 @@ func _again() -> void:
 	again.same = true
 	var same: Dictionary = said.call(true)
 	check(same.broke and not same.why and same.text != second.text and same.text != first.text, "\"same as before\" when its good self would say so, with no reason: %s" % same.text)
-	# A burden someone claims is a claim, not a fact about them (Michael, Dec 29; playtest 97629).
-	var claims := func(kind: String) -> String: return Presentations._cause_phrase(w, evil.id, {"kind": "secret_claim", "source": good.id, "subject": good.id, "data": {"secret_kind": kind}})
-	check(claims.call("unrequited") == good.name + "'s claim to be Unrequited" and claims.call("ill_omened") == good.name + "'s claim to be Ill-Omened", "a claimed burden: \"%s\"" % claims.call("ill_omened"))
+	_claims_doubted(w, good, evil)
 	_stands_by(cast)
 	# A witness's word is theirs, not the word of whoever it's about (Codex on #1400).
 	var a = good
 	var b = w.npcs.filter(func(n): return n != good and n != evil)[0]
 	var word := func(src: String, about: String) -> String: return Presentations._cause_phrase(w, evil.id, {"kind": "alibi", "source": src, "subject": about, "night": 1})
 	check(word.call(a.id, b.id).begins_with(a.name) and b.name in word.call(a.id, b.id) and word.call(b.id, b.id).begins_with(b.name), "a witness's alibi: \"%s\"; their own: \"%s\"" % [word.call(a.id, b.id), word.call(b.id, b.id)])
+
+
+## A claim to a gift or a Burden is worded as a claim, and as a false one when the speaker thinks it is (Michael, Dec 29; playtest 97629).
+## The chances are stand-ins for the listener's last judgement: only the wording is under test.
+func _claims_doubted(w, good, evil) -> void:
+	const Doubt = preload("res://workshop/own_gift_doubt.gd")
+	var them = w.npcs.filter(func(n): return n != good and n != evil and not n.is_evil())[0]
+	var burden: Dictionary = {"kind": "secret_claim", "source": them.id, "subject": them.id, "data": {"secret_kind": "ill_omened"}}
+	var gift: Dictionary = {"kind": "claim", "source": them.id, "role": them.role}
+	for l in [good, evil]:
+		var mind = l.shadow if l.is_evil() else l
+		var before = mind.get_meta(Doubt.META) if mind.has_meta(Doubt.META) else null
+		for chance in [0.5, 0.6]:
+			mind.set_meta(Doubt.META, {"posterior": {them.id: chance}})
+			var word: String = "false " if chance > 0.5 else ""
+			check(Presentations._cause_phrase(w, l.id, burden) == "%s's %sclaim to be Ill-Omened" % [them.name, word], "%s, %d%% sure they're evil: %s" % [l.name, int(chance * 100), Presentations._cause_phrase(w, l.id, burden)])
+			check(Presentations._cause_phrase(w, l.id, gift) == "%s's %sclaim to be the %s" % [them.name, word, C.role_name(them.role)], "and of a gift: %s" % Presentations._cause_phrase(w, l.id, gift))
+		mind.set_meta(Doubt.META, {"posterior": {them.id: 0.1}})
+		check("false" in Presentations._cause_phrase(w, l.id, {"kind": "claim", "source": them.id, "role": mind.role}), "a claim to the gift they say is their own is false, however good the claimant looks")
+		mind.set_meta(Doubt.META, {"posterior": {l.id: 0.9}})
+		check(Presentations._cause_phrase(w, l.id, {"kind": "claim", "source": l.id, "role": mind.role}).begins_with("my claim"), "never their own")
+		if before == null:
+			mind.remove_meta(Doubt.META)
+		else:
+			mind.set_meta(Doubt.META, before)
 
 
 ## A case put again (Beadle, Dec 24): evil gives the answer it gave before, not half-agreement every time, unless its good
