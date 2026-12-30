@@ -1,0 +1,280 @@
+## Experiment (never merges): people don't rethink old clues until something prompts them (Michael, Dec 29). Each mind is weighed beside the real one:
+##   R  the rule. A clue keeps the effect it had when it was last thought about, fading as today. New clues are weighed as now. A prompt reopens only what it touches,
+##      weighed with everything the person now knows.
+##   P  only this: each night's clues fade by themselves, not the whole pile by its newest clue. Everything is still rethought every time.
+## Nights are weighed as one pile where the real model does (movement). R keeps a night's part of it: what the pile loses without that night.
+extends RefCounted
+
+static var on: bool = false
+static var talk: Dictionary = {}     # listener: [ids] the player has just raised with them
+static var mem: Dictionary = {}      # listener: what's kept, written only by an applied refresh (commit)
+static var log_to: Callable = Callable()
+
+
+static func commit(who: String, cx: Dictionary) -> void:
+	if cx.has("rethink"):
+		mem[who] = cx.rethink.mem
+		talk.erase(who)
+		if log_to.is_valid():
+			log_to.call(who, cx)
+
+
+static func _add(a: Dictionary, b: Dictionary, k: float = 1.0) -> void:
+	for p in b:
+		a[p] = float(a.get(p, 0.0)) + k * float(b[p])
+
+
+static func step(run: Dictionary, by_id: Dictionary, item_list: Array, values: Dictionary, own: Dictionary, told: Dictionary, rest: Array, lift: Dictionary, core_state: Dictionary, ids: Array, settled_now: Dictionary) -> Dictionary:
+	var Cn = load("res://workshop/connections.gd")
+	var me: String = str(run.listener.get("id", ""))
+	var was: Dictionary = mem.get(me, {})
+	var first_time: bool = was.is_empty()
+	var rec: Dictionary = run.listener.get("recency", {})
+	var today: int = int(rec.get("today", 0))
+	var fresh_days: Dictionary = rec.get("card_refresh", {})
+	var names: Dictionary = {}
+	var named := func(id) -> Array:
+		if not names.has(id):
+			names[id] = Cn._names(by_id, [id], run.people)
+			var s: String = str(by_id[id].get("source", ""))
+			if s in run.people and not s in names[id]:
+				names[id] = names[id] + [s]
+		return names[id]
+	# ---- what prompts them
+	var touched: Dictionary = {}   # id: kind of prompt
+	var fired: Dictionary = {}
+	var mark := func(id, kind: String) -> void:
+		if by_id.has(id) and not touched.has(id):
+			touched[id] = kind
+			fired[kind] = int(fired.get(kind, 0)) + 1
+	var fresh: Dictionary = {}
+	for id in ids:
+		if not was.get("known", {}).has(id):
+			fresh[id] = true
+	var cased: Dictionary = {}
+	for cs in core_state.get("cases", []):
+		if str(cs.get("presenter", "")) == "player" and int(was.get("cases_seen", {}).get(str(cs.get("key", "")), -9)) != int(cs.get("day", -1)):
+			for id in cs.get("cards", []):
+				cased[str(id)] = true
+	if not first_time:
+		for id in ids:
+			if cased.has(str(id)):
+				mark.call(id, "case")
+			elif int(fresh_days.get(str(id), -1)) != int(was.refresh.get(str(id), -1)):
+				mark.call(id, "cited")
+		for id in talk.get(me, []):
+			mark.call(id, "talk")
+		var liars: Dictionary = {}
+		for id in ids:
+			if by_id[id].get("known_lie", false) and not was.lies.has(id):
+				liars[str(by_id[id].get("source", ""))] = true
+		for id in was.known:
+			if not by_id.has(id):
+				liars[str(was.known[id])] = true   # taken back, or no longer held
+		liars.erase("")
+		liars.erase(me)
+		var dead: Dictionary = {}
+		var hanged: Array = []
+		for e in run.view.get("timeline", {}).get("events", []):
+			if str(e.get("kind", "")) in ["execution", "martyr"]:
+				hanged.append_array(e.get("subjects", []))
+		for p in run.view.get("timeline", {}).get("deaths", {}):
+			if not was.dead.has(p) and not p in hanged:
+				dead[p] = true
+		for id in ids:
+			var s: String = str(by_id[id].get("source", ""))
+			if liars.has(s):
+				mark.call(id, "caught")
+			if dead.has(s):
+				mark.call(id, "murder")
+	# ---- each night's part, and each other clue
+	var units: Dictionary = {}
+	var nights_of := func(it: Dictionary) -> Dictionary:
+		var by: Dictionary = {}
+		for id in it.ids:
+			by.get_or_add(int(by_id[id].get("night", -1)), []).append(id)
+		return by
+	var reopened := 0
+	var kept := 0
+	var p_total: Dictionary = {}
+	var p_lift: Dictionary = {}
+	var r_total: Dictionary = {}
+	var r_lift: Dictionary = {}
+	for p in run.others:
+		p_total[p] = 0.0
+		r_total[p] = 0.0
+	var brought: Dictionary = core_state.get("brought", {})
+	for it in item_list:
+		var v: Dictionary = values[it.key]
+		if v.impossible:
+			continue
+		var up := 0.0
+		for id in it.ids:
+			up = maxf(up, float(lift.get(str(id), 0.0)))
+		var aimed: Array = []
+		var only_brought: bool = not brought.is_empty() and not it.ids.is_empty() and it.ids.all(func(id): return brought.has(id))
+		if only_brought:
+			for id in it.ids:
+				for t in brought[id]:
+					if not t in aimed:
+						aimed.append(t)
+		var count := func(into: Dictionary, lifted: Dictionary, lean: Dictionary, att: float) -> void:
+			for p in lean:
+				var x: float = float(lean[p]) * att * (Cn.PREMISE_SHARE if only_brought and not p in aimed else 1.0)
+				into[p] = float(into.get(p, 0.0)) + x
+				if up > 0.0:
+					lifted[p] = float(lifted.get(p, 0.0)) + up * x
+		var nightly: bool = it.kind == "movement" or str(it.key).begins_with("night:")
+		if not nightly:
+			var att: float = Cn.attention(run.listener, by_id, it)
+			count.call(p_total, p_lift, v.lean, att)
+			var old: Dictionary = was.get("units", {}).get(str(it.key), {})
+			var mine: bool = it.ids.any(func(id): return str(by_id[id].get("source", "")) == me)
+			var lean: Dictionary = {}
+			if old.is_empty() or mine or it.ids.any(func(id): return touched.has(id) or not id in old.ids) or it.ctx.any(func(id): return fresh.has(id)):
+				lean = v.lean
+				if not old.is_empty() and not mine:
+					reopened += 1
+			else:
+				lean = old.lean.duplicate()
+				# A new clue about the same person on the same night.
+				var again: Dictionary = {}
+				for id in it.ids:
+					var n: int = int(by_id[id].get("night", -1))
+					if n >= 0:
+						for f in fresh:
+							if int(by_id[f].get("night", -1)) == n:
+								for p in named.call(f):
+									if p in named.call(id):
+										again[p] = true
+				for p in again:
+					if p != me:
+						lean[p] = float(v.lean.get(p, 0.0))
+				if again.is_empty():
+					kept += 1
+				else:
+					reopened += 1
+					fired["same night"] = int(fired.get("same night", 0)) + 1
+			units[str(it.key)] = {"ids": it.ids.duplicate(), "lean": lean.duplicate()}
+			count.call(r_total, r_lift, lean, att)
+			continue
+		var by: Dictionary = nights_of.call(it)
+		var order: Array = by.keys()
+		order.sort()
+		var worth := func(some: Array) -> Dictionary:
+			if some.is_empty():
+				return {}
+			if some.size() == it.ids.size():
+				return v.lean
+			var x: Dictionary = Cn.value(run, {"key": it.key, "ids": some, "ctx": it.ctx, "kind": it.kind})
+			return {} if x.impossible else x.lean
+		var att_of: Dictionary = {}
+		for n in order:
+			att_of[n] = Cn.attention(run.listener, by_id, {"ids": by[n]})
+		# P, and where R starts from: each night's part added in turn.
+		var chain: Dictionary = {}
+		var so_far: Array = []
+		var before: Dictionary = {}
+		for n in order:
+			so_far = so_far + by[n]
+			var with_it: Dictionary = worth.call(so_far)
+			var part: Dictionary = with_it.duplicate()
+			_add(part, before, -1.0)
+			chain[n] = part
+			before = with_it
+			count.call(p_total, p_lift, part, att_of[n])
+		for n in order:
+			var key: String = "%s#%d" % ["pile" if it.kind == "movement" else it.key, n]
+			var old: Dictionary = was.get("units", {}).get(key, {})
+			var lean: Dictionary = {}
+			var new_here: Array = by[n].filter(func(id): return fresh.has(id))
+			var hit: Array = by[n].filter(func(id): return touched.has(id))
+			if old.is_empty():
+				lean = chain[n]
+			elif new_here.is_empty() and hit.is_empty():
+				lean = old.lean
+				kept += 1
+			else:
+				reopened += 1
+				lean = old.lean.duplicate()
+				var about: Dictionary = {}
+				for id in new_here + hit:
+					for p in named.call(id):
+						about[p] = true
+				var without: Dictionary = worth.call(it.ids.filter(func(id): return not id in by[n]))
+				var less: Dictionary = worth.call(it.ids.filter(func(id): return not id in new_here)) if not new_here.is_empty() else v.lean
+				for p in run.others:
+					if about.has(p):
+						lean[p] = float(v.lean.get(p, 0.0)) - float(without.get(p, 0.0))
+					else:
+						lean[p] = float(lean.get(p, 0.0)) + float(v.lean.get(p, 0.0)) - float(less.get(p, 0.0))
+			units[key] = {"ids": by[n].duplicate(), "lean": lean.duplicate()}
+			count.call(r_total, r_lift, lean, att_of[n])
+	# ---- what they know at first hand, with what's tied to it: thought over again when any of it is new or touched
+	var core_ids: Dictionary = {}
+	for id in own.get("firsthand", []):
+		core_ids[id] = true
+	for it in item_list:
+		if it.key in own.get("seed", []) or it.key in own.get("members", []):
+			for id in it.ids:
+				core_ids[id] = true
+	var core_lean: Dictionary = own.lean
+	var core_open: bool = first_time or core_ids.keys().any(func(id): return fresh.has(id) or touched.has(id))
+	if not core_open:
+		core_lean = was.core
+	elif not first_time:
+		# Only for those the new or reopened clues are about; the rest keep it.
+		var about: Dictionary = {}
+		var own_new := false
+		for id in core_ids:
+			if fresh.has(id) or touched.has(id):
+				own_new = own_new or str(by_id[id].get("source", "")) == me
+				for p in named.call(id):
+					about[p] = true
+		if not own_new:
+			core_lean = was.core.duplicate()
+			for p in about:
+				core_lean[p] = float(own.lean.get(p, 0.0))
+	_add(r_total, core_lean)
+	_add(p_total, own.lean)
+	# ---- cases, at today's rates
+	var case_keep: Dictionary = {}
+	var case_lean: Dictionary = {}
+	for e in told.entries:
+		var k: String = str(e.key)
+		var w: float = float(e.weight)
+		var old: Dictionary = was.get("told", {}).get(k, {})
+		var per: Dictionary = {}
+		if not old.is_empty() and w > 1e-6 and int(old.day) == int(e.day):
+			per = old.per
+		elif w > 1e-6:
+			for p in e.lean:
+				per[p] = float(e.lean[p]) / w
+		case_keep[k] = {"per": per, "day": e.day}
+		_add(case_lean, per, w)
+	_add(r_total, case_lean)
+	_add(r_lift, case_lean)
+	_add(p_total, told.lean)
+	_add(p_lift, told.lean)
+	for x in rest:
+		_add(r_total, x.lean)
+		_add(p_total, x.lean)
+	var post: Dictionary = {}
+	for arm in [["R", r_total, r_lift], ["P", p_total, p_lift]]:
+		var s: Dictionary = Cn.act_squash(run.others, run.prior, Cn.combine(run.others, run.baseline, arm[1], own.proved), own.proved, arm[2])
+		post[arm[0]] = Cn.words_push(run.others, s, own.proved, run.listener, core_state).posterior
+	var known: Dictionary = {}
+	var lies: Dictionary = {}
+	for id in ids:
+		known[id] = str(by_id[id].get("source", ""))
+		if by_id[id].get("known_lie", false):
+			lies[id] = true
+	var seen_cases: Dictionary = {}
+	for cs in core_state.get("cases", []):
+		seen_cases[str(cs.get("key", ""))] = int(cs.get("day", -1))
+	var gone: Dictionary = {}
+	for p in run.view.get("timeline", {}).get("deaths", {}):
+		gone[p] = true
+	return {"post": post, "fired": fired, "new": fresh.size(), "reopened": reopened, "kept": kept, "core_open": core_open, "row": run.row, "touched": touched.keys().map(func(id): return [touched[id], named.call(id)]),
+		"new_about": fresh.keys().map(func(id): return [str(by_id[id].kind), named.call(id)]),
+		"mem": {"units": units, "core": core_lean.duplicate(), "told": case_keep, "known": known, "lies": lies, "refresh": fresh_days.duplicate(), "dead": gone, "cases_seen": seen_cases}}

@@ -1,0 +1,44 @@
+extends RefCounted
+const Rethink = preload("res://workshop/exp_rethink.gd")
+const EVENTS := ["vote_tally", "execution", "martyr", "no_execution", "kill", "game_over", "nomination"]
+var out
+var _g
+var _cmd := ""
+var _seq := 0
+var _seen := 0
+func begin(g, _s, w) -> void:
+	out = w; _g = g; _seen = 0
+	Rethink.on = true; Rethink.mem = {}; Rethink.talk = {}
+	Rethink.log_to = _saw
+func before(g, cmd, seq) -> void:
+	_cmd = str(cmd); _seq = seq
+	# The player raising a clue with whoever they're talking to.
+	var parts: PackedStringArray = _cmd.split(" ")
+	if parts.size() >= 3 and parts[0] == "press" and parts[1] == "card" and parts[2].is_valid_int():
+		for c in g.board:
+			if int(c.get("n", 0)) == int(parts[2]):
+				var ids: Array = preload("res://workshop/shared_ledger.gd").roots([c], load("res://game/game_board.gd").all_receipts(g)).receipts.keys()
+				var who: String = "" if g.talk_with == null else str(g.talk_with.id if g.talk_with is Object else g.talk_with)
+				if who != "": Rethink.talk[who] = ids
+func after(g, _c, _r, _s) -> void: _events(g)
+func finish(g) -> void:
+	_events(g)
+	out.write("rethink", out.key(g, _seq, "", "x").merged({"t": "end", "evil": _evil(g)}))
+	Rethink.on = false; Rethink.log_to = Callable()
+func _evil(g) -> Array: return g.w.npcs.filter(func(m): return m.is_evil()).map(func(m): return m.id)
+func _alive(g) -> Array: return g.w.npcs.filter(func(m): return m.alive).map(func(m): return m.id)
+func _events(g) -> void:
+	var evs: Array = g.w.dlog.entries
+	for i in range(_seen, evs.size()):
+		if str(evs[i].get("type", "")) in EVENTS:
+			out.write("rethink", out.key(g, _seq, _cmd, "x").merged({"t": "ev", "type": evs[i].type, "actor": evs[i].get("actor", ""), "target": evs[i].get("target", ""), "data": evs[i].get("data", {}), "evil": _evil(g), "alive": _alive(g)}))
+	_seen = evs.size()
+func _r(d) -> Dictionary:
+	var r := {}
+	for k in d: r[k] = snappedf(float(d[k]), 0.0001)
+	return r
+func _saw(who: String, cx: Dictionary) -> void:
+	_events(_g)
+	var x: Dictionary = cx.rethink
+	out.write("rethink", out.key(_g, _seq, _cmd, "x").merged({"t": "mind", "who": who, "today": _r(cx.posterior), "R": _r(x.post.R), "P": _r(x.post.P), "base": _r(cx.baseline), "fired": x.fired, "new": x.new, "reopened": x.reopened, "kept": x.kept, "core_open": x.core_open,
+		"row": x.row, "touched": x.touched, "new_about": x.new_about, "alive": _alive(_g), "evil": _evil(_g), "proved": cx.core.get("proved", {})}))
