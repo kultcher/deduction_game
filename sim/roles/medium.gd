@@ -107,7 +107,7 @@ func medium_item(w, m, dead, broken: bool, mind) -> Dictionary:
 			return {"type": "suspicion", "about": trusted[0].id, "lie": true}
 		return {"type": "nothing", "lie": false}   # they distrusted everyone living, so any name would be true (Codex on #1550)
 	for e in dead.info_log:
-		if not e.get("shared", false) and not e.get("disowned", false) and C.ROLES.get(e.get("role", ""), {}).get("kind", "") == "info":
+		if not e.get("shared", false) and not e.get("disowned", false) and not load("res://sim/safety_lie.gd").is_made_up(e) and C.ROLES.get(e.get("role", ""), {}).get("kind", "") == "info":
 			e["shared"] = true
 			return {"type": "reading", "entry": e.duplicate(true), "lie": e.get("fake", false)}
 	for b in dead.beliefs:

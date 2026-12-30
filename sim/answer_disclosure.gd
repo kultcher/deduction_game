@@ -45,7 +45,7 @@ static func _reading(w, n, t_id: String) -> Dictionary:
 	var told: Dictionary = n.dialogue_memory.get("told_player_readings", {})
 	for i in range(n.info_log.size() - 1, -1, -1):
 		var e: Dictionary = n.info_log[i]
-		if e.get("disowned", false) or e.get("shared", false) or i < n.told_readings or told.has(str(i)):
+		if e.get("disowned", false) or e.get("shared", false) or load("res://sim/safety_lie.gd").is_made_up(e) or i < n.told_readings or told.has(str(i)):
 			continue
 		if n.is_evil() and not e.get("fake", false):
 			continue

@@ -426,7 +426,7 @@ A lost game has only identity fields plus `failed` (`crash` / `timeout` / `start
 - **Health** lists stuck, failed and error games with seeds, seeds with no record, wall
   times and the slowest seeds. Stuck games are left out of every rate.
 
-Caveats: bot win rates describe today's bot, not a skilled human (the M4 policy is the
+Caveats: the bot stands in for a skilled player (Michael, Dec 29), but its win rates are still today's bot's, not a person's (the M4 policy is the
 default; `--pre-m4` keeps the earlier one). Since #137 the `bot` and `no_present` cells
 also seed cases with cross-check pairs and declare the demon type; `autoplay.gd
 --no-crosscheck` / `--no-declare` give the earlier bot, and the cell mode suffixes
