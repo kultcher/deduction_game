@@ -900,6 +900,9 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
 
 ## Change log
 
+- **2026-12-30 (a Lamplighter's answer, the Confessor counts as two; Michael, Dec 30):** Choosing the Confessor filled one place, though whoever they summoned was
+  out too. → It also chooses "Called to confess", by name if that Confessor has named them, and unnamed otherwise. The player can take that one out alone, since the
+  person may have been out anyway. A Confessor who called the Lamplighter counts as one (`LampAnswer.summoned_by`). No judgement changes. Golden doesn't move.
 - **2026-12-30 (a Lamplighter's answer, who couldn't have been out; Michael, Dec 30; playtest 80217):** A role with no work that night was missing from the
   choices without a word, so the Medium looked forgotten. → It's shown greyed, with the rule that keeps it in on hover: "The Medium only goes out once the Demon has
   killed." (`LampAnswer.with_resting`). It can't be chosen, and no judgement changes. The reason is never a fact about a real holder. Golden doesn't move.

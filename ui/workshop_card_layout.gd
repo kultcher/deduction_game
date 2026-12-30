@@ -68,6 +68,7 @@ static func with_way_back(m, card: Dictionary, answer: Dictionary, els: Array) -
 ## Whom a Lamplighter counted, by role (workshop/lamp_answer.gd; design and wording: Michael, Dec 27): a chip for each choice, evil
 ## first, then gifts, then an Unrequited, and under them what's left of the count. More than the count can be chosen: that says the
 ## count is wrong, or someone stayed in. Adds to `els`; returns where the next row goes.
+const COUNTS_TWO := "Counts as two: the Confessor, and whoever they summoned."   # DRAFT for Michael (Dec 30)
 const COUNT_WORDS := ["none", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"]
 static func _lamp_picker(m, card: Dictionary, answer: Dictionary, els: Array, y: float) -> float:
 	els.append({"t": "label", "at": Vector2(16, y + 14), "text": "Who was out?"})
@@ -83,7 +84,7 @@ static func _lamp_picker(m, card: Dictionary, answer: Dictionary, els: Array, y:
 		group = c.group
 		var on: bool = c.key in answer.get("out", [])
 		els.append({"t": "chip", "rect": Rect2(x, y, w, 26), "text": words, "on": on, "disabled": c.has("why"), "field": "out:" + c.key,
-			"tip": c.get("why", CLICK_CLEARS if on else "")})
+			"tip": c.get("why", " ".join(PackedStringArray(([COUNTS_TWO] if c.role == "confessor" and not Lamp.summoned_by(m.model.view, card, c.who).is_empty() else []) + ([CLICK_CLEARS] if on else []))))})
 		x += w + 6.0
 	y += 36.0
 	var tally: Dictionary = Lamp.check(card, answer)

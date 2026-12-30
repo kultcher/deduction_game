@@ -50,7 +50,12 @@ static func choices(view: Dictionary, card: Dictionary) -> Array:
 				if not tolls.is_empty() and not tolls.any(func(c): return int(c.data.night) == night):
 					continue
 				out.append(_choice("gift", role, who))
-	for who in _confessed(view, card, night):
+	var called: Array = _confessed(view, card, night)
+	# A Confessor is never out alone: with no word from them of whom they summoned that night, someone they called is offered unnamed
+	# (Michael, Dec 30: "it counts for 2, both the confessor and the person it summons").
+	if out.any(func(c): return c.role == "confessor" and "" in summoned_by(view, card, c.who)) and "" not in called:
+		called.append("")
+	for who in called:
 		out.append(_choice("gift", CONFESSED, who))
 	if "unrequited" in view.get("world_options", {}).get("modifiers", []):
 		for who in claims.get("unrequited", [""]):
@@ -100,6 +105,22 @@ static func _confessed(view: Dictionary, card: Dictionary, night: int) -> Array:
 			continue
 		out.append(who)
 	return out
+
+
+## Whom the Confessor `who` ("" for one nobody has claimed to be) called out that night, as the player can know it: the person they named,
+## or "" for someone unnamed. Empty when it was the Lamplighter, who counts only others.
+static func summoned_by(view: Dictionary, card: Dictionary, who: String) -> Array:
+	var night: int = int(card.get("night", -1))
+	for c in view.get("cards", []):
+		if who == "" or c.get("kind", "") != "report" or str(c.get("role", "")) != "confessor" or int(c.get("night", -1)) != night or str(c.get("source", "")) != who \
+				or c.get("quoted", false) or c.get("data", {}).get("forgot", false) or str(c.get("data", {}).get("target", "")) == "":
+			continue
+		var named: String = str(c.data.target)
+		if named == str(card.get("source", "")):
+			return []
+		if named in _confessed(view, card, night):
+			return [named]
+	return [""]
 
 
 ## A role that goes out at night: every night, or some (a Sexton walks the night it tolls; Codex on #1554).
@@ -152,8 +173,18 @@ static func toggled(view: Dictionary, card: Dictionary, answer: Dictionary, key:
 	for c in choices(view, card):
 		offered[c.key] = c
 	var out: Array = next.get("out", []).filter(func(k): return k != key and offered.has(k))
-	if offered.has(key) and key not in answer.get("out", []):
+	var adding: bool = offered.has(key) and key not in answer.get("out", [])
+	if adding:
 		out.append(key)
+	# A Confessor brings whoever they called, and takes them away again unless another chosen Confessor called them too. The player can still
+	# take that one out alone: whoever was called may have been out anyway, and then they're counted once (Seneschal, Dec 30).
+	if offered.has(key) and offered[key].role == "confessor":
+		for who in summoned_by(view, card, offered[key].who):
+			var brought: String = _choice("gift", CONFESSED, who).key
+			if adding and offered.has(brought) and brought not in out:
+				out.append(brought)
+			elif not adding and not out.any(func(k): return offered[k].role == "confessor" and who in summoned_by(view, card, offered[k].who)):
+				out.erase(brought)
 	next["out"] = out
 	# Too many roles can't all have been out, so then nobody is passed on: the clash is the player's to act on.
 	var named: Array = []
