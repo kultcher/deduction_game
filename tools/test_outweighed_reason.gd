@@ -3,12 +3,14 @@
 ## everything taken together first, and the clue after it.
 ##   - the rule, on results built by hand: these are the shapes of a refresh's result, not a game's;
 ##   - in town, over a fixed cohort (10-person towns 100000 to 100005, played passively to the day-3 meeting): for every suspect a good soul gives reasons
-##     about, the general line leads exactly where the rule says so, and never leaves out what they could name. The eligible count must not be zero.
+##     about, the general line leads exactly where the rule says so. Looked at with the faint share at 1, so there are enough lists where it applies;
+##     as in play, no reason that did a fifth of it or more is put second.
 ##   godot --headless --path . --script res://tools/test_outweighed_reason.gd
 extends SceneTree
 
 const Seeds = preload("res://tools/fixture_seeds.gd")
 const RA = preload("res://workshop/reason_attribution.gd")
+const Tuning = preload("res://sim/tuning.gd")
 const TOWNS = 6
 const LINE = "the reports considered together point toward them"
 
@@ -46,9 +48,12 @@ func _rule() -> void:
 	check(RA.outweighed_by(clerk, {"items": [_item("d", ["dowser1"], 0.5), _item("c", ["clerk"], 0.23)], "core": {"seed": [], "members": ["c"], "firsthand": [], "lean": {"edda": 0.4}}}, "edda").is_empty(), "a clue tied to what they know for themselves counts with it")
 	var held: Array = [clerk[0].merged({"outweighed_by": ["dowser1", "dowser2"]})]
 	var said: Dictionary = {"edda": held.duplicate(true)}
-	RA.append_elimination_fallbacks(said, {"edda": 0.02}, {}, ["clerk"], {"cards": [{"id": "clerk", "kind": "report"}]}, "odette")
+	RA.append_elimination_fallbacks(said, {"edda": 0.29}, {}, ["clerk"], {"cards": [{"id": "clerk", "kind": "report"}]}, "odette")
 	check(said.edda.size() == 2 and said.edda[0].why_public == LINE and said.edda[1].card_id == "clerk", "they say it's everything together, then the clue")
-	check(float(said.edda[0].contrib) >= 0.05 and said.edda[0].root_ids == ["dowser1", "dowser2"], "it leads, and rests on what did it")
+	check(float(said.edda[0].contrib) > 0.05 and said.edda[0].root_ids == ["dowser1", "dowser2"], "it leads, and rests on what did it")
+	said = {"edda": held.duplicate(true)}
+	RA.append_elimination_fallbacks(said, {"edda": 0.2}, {}, ["clerk"], {"cards": [{"id": "clerk", "kind": "report"}]}, "odette")
+	check(said.edda.size() == 1, "one that did a quarter of it isn't faint, so it still leads")
 	said = {"edda": clerk.duplicate(true)}
 	RA.append_elimination_fallbacks(said, {"edda": 0.4}, {}, ["clerk"], {"cards": [{"id": "clerk", "kind": "report"}]}, "odette")
 	check(said.edda.size() == 1, "a clue nothing outweighs stands alone, as before")
@@ -64,24 +69,33 @@ func _in_town() -> void:
 	var told := 0
 	var led := 0
 	var wrong: Array = []
+	var pushed_back: Array = []
 	for s in range(Seeds.SEEDS_FROM, Seeds.SEEDS_FROM + TOWNS):
 		var g = Seeds.play_to_meeting(s, 3, 10)
 		if g == null:
 			continue
 		for n in g.w.living_good():
-			g.w.workshop_refresh.call(n)
-			g.w.workshop_reasons.call(n)
-			var result: Dictionary = g._workshop_evaluations.get(n.id + ":good", {}).get("proposal", {}).get("connections", {})
-			for t in n.workshop_state.get("reasons", {}):
-				var list: Array = n.workshop_state.reasons[t]
-				var named: Array = list.filter(func(r): return not str(r.channel) in ["elimination", "circumstantial"])
-				if named.is_empty():
-					continue
-				told += 1
-				var first: bool = str(list[0].channel) == "elimination"
-				led += int(first)
-				if first == RA.outweighed_by(named, result, t).is_empty():
-					wrong.append("%d %s on %s" % [s, n.id, t])
-	print("  %d lists of reasons, %d led by the general line" % [told, led])
+			for share in [1.0, Tuning.Workshop.REASON_FAINT_SHARE]:
+				RA.faint_share = share
+				g.w.workshop_refresh.call(n)
+				g.w.workshop_reasons.call(n)
+				var result: Dictionary = g._workshop_evaluations.get(n.id + ":good", {}).get("proposal", {}).get("connections", {})
+				for t in n.workshop_state.get("reasons", {}):
+					var list: Array = n.workshop_state.reasons[t]
+					var named: Array = list.filter(func(r): return not str(r.channel) in ["elimination", "circumstantial"])
+					if named.is_empty():
+						continue
+					var first: bool = str(list[0].channel) == "elimination"
+					if share < 1.0:
+						if first and float(list[1].contrib) >= share * float(list[0].contrib):
+							pushed_back.append("%d %s on %s" % [s, n.id, t])
+						continue
+					told += 1
+					led += int(first)
+					if first and RA.outweighed_by(named, result, t).is_empty():
+						wrong.append("%d %s on %s" % [s, n.id, t])
+	RA.faint_share = Tuning.Workshop.REASON_FAINT_SHARE
+	print("  %d lists of reasons, %d led by the general line with the share at 1" % [told, led])
 	check(told > 0 and led > 0 and led < told, "some lead with the general line, and some with a clue")
-	check(wrong.is_empty(), "it leads exactly where something they can't name did more (%s)" % ", ".join(PackedStringArray(wrong.slice(0, 5))))
+	check(wrong.is_empty(), "it leads only where something they can't name did more (%s)" % ", ".join(PackedStringArray(wrong.slice(0, 5))))
+	check(pushed_back.is_empty(), "in play, only a faint reason comes second (%s)" % ", ".join(PackedStringArray(pushed_back.slice(0, 5))))

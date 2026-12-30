@@ -661,6 +661,9 @@ static func append_circumstantial(
 			reasons[pid] = list.slice(0, MAX_REASONS_PER_TARGET)
 
 
+## Tuning.Workshop.REASON_FAINT_SHARE; tests raise it to have more lists to look at.
+static var faint_share: float = Tuning.Workshop.REASON_FAINT_SHARE
+
 static func _union_ids(a: Array, b: Array) -> Array:
 	return a + b.filter(func(id): return not id in a)
 
@@ -689,18 +692,20 @@ static func append_elimination_fallbacks(
 		var weightier: Array = []
 		for r in given:
 			weightier = _union_ids(weightier, r.get("outweighed_by", []))
+			r.erase("outweighed_by")   # only a note to here
 		# Only how they carried themselves, where the clues did more: two that each settle it alone are both dropped, as taking out either changes
 		# nothing, and "they refused to share information" was left as the cause of near certainty (seed 300007).
 		if weightier.is_empty() and not given.is_empty() and given.all(func(r): return str(r.get("channel", "")) == "circumstantial"):
 			var clues: float = float(requested.get(pid, 0.0))
-			if clues >= Tuning.Workshop.REASON_ELIMINATION_MIN_REQ and clues > given.reduce(func(sum, r): return sum + float(r.get("contrib", 0.0)), 0.0):
+			if clues >= Tuning.Workshop.REASON_ELIMINATION_MIN_REQ:
 				weightier = non_ctx_roots
-		if not given.is_empty() and weightier.is_empty():
-			continue
 		var total_req: float = float(requested.get(pid, 0.0)) + float(circ_requested.get(pid, 0.0))
 		# Someone whose every reason fell short of the minimum still says this much: never silent, never a false reason (Michael, Dec 29).
 		if not given.is_empty():
-			total_req = given.reduce(func(most, r): return maxf(most, float(r.get("contrib", 0.0))), total_req)   # it leads
+			# Only over a faint reason: a clue that did a fair part of it says more than "the reports considered together".
+			var best: float = given.reduce(func(most, r): return maxf(most, float(r.get("contrib", 0.0))), 0.0)
+			if weightier.is_empty() or best >= faint_share * total_req:
+				continue
 		elif reasons.has(pid):
 			total_req = maxf(total_req, MIN_SUSPECT_REQUESTED)   # however faint: the judge may suspect them where what's acted on hardly does
 		elif total_req < Tuning.Workshop.REASON_ELIMINATION_MIN_REQ:
