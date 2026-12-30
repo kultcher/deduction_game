@@ -33,6 +33,25 @@ session notes are kept for the record; code pointers may have moved since.
 
 ## Closed, Dec 29, 2026 (recorded by Claude-Herald)
 
+- **Platforms and resolution** (audit Part 2, and P2 item 11). Windows is the primary target, and
+  the Steam Deck (1280×800, 16:10) is worth pursuing. The scope:
+  - readable fonts at 720p and on the Deck;
+  - a clamp for the ultrawide centre stage;
+  - clamped windows;
+  - bundled open-licence fonts.
+
+  **From now on, new UI is checked at 1280×800 as well as 1080p.** Owner Herald.
+  - **Status (Dec 19):**
+    - every screen checked at 1080p, 1280×800 and 21:9, and the meeting ring capped on ultrawide
+      (#1110);
+    - a first run on a screen 800 px tall or less starts at 125% UI scale (#1118);
+    - Settings shows the scale as "100% (Standard)" (#1120).
+
+    **Left:** the check on Windows itself.
+
+  [decided: direction]
+  - **Closed Dec 29:** Michael checked the game on Windows through the playtests: "no graphical issues in my playtests, everything looks
+    clean." That covers his own screen. Nobody has tried it on a Steam Deck itself, only at its size.
 - **A challenge lying loose says so** (Michael accepted, Dec 27; from playtest 54667, #1538). A Challenge card in the
   Workshop with no strings does nothing, which is easy to miss. The card would carry a small note saying so. The wording is Michael's:
   Herald offers a draft. Owner **Herald**. `[open]`

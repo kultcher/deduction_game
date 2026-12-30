@@ -110,13 +110,13 @@ func _run() -> void:
 	check(not view.card_room.visible and view.speech.get_global_rect().end.y > lowest + 40.0, "with no cards the speech has the whole paper")
 
 	# The case window: compact with nothing filed, note and all, and never the screen's height.
-	Pickers.card(m, "Present a case…", func(c): return c["kind"] == "deduction", func(_n, _x): pass, false, false, MainActions.NO_CASES_NOTE, true)
+	Pickers.card(m, "Present a case…", func(c): return c["kind"] == "deduction", func(_n): pass, false, MainActions.NO_CASES_NOTE, true)
 	await _frames(6)
 	var empty_h: int = m.popup.size.y
 	check(empty_h > 150 and empty_h < 420, "with no case filed the window is compact (%d)" % empty_h)
 	m.popup.hide()
 	await _frames(2)
-	Pickers.card(m, "Any card", func(_c): return true, func(_n, _x): pass, false, false, MainActions.NO_CASES_NOTE, true)
+	Pickers.card(m, "Any card", func(_c): return true, func(_n): pass, false, MainActions.NO_CASES_NOTE, true)
 	await _frames(6)
 	check(m.popup.size.y <= 560, "with many cards it still stops growing (%d)" % m.popup.size.y)
 	m.popup.hide()
