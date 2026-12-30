@@ -41,6 +41,7 @@ Seneschal's sweep: 850 pairs of the same deal, ten people, nobody playing, The U
   - If the town believed Isobel lied, the case would now be Damning, where it was Strong (`test_grade_tooltip`, Herald's; `test_lie_word`, Quill's).
   - The rest of the evidence now says Isobel lied strongly enough to press them for it (0.36 against a bar of 0.3; 0.23 before). The test took their not being pressed as its sign that the player's word isn't its own proof. It now checks that directly, and what the line under the grade says.
 - **A Seer's "not the Demon" about someone dead** no longer tells anyone anything, as the town knows it already. `test_martyr_failed_save` used two of those to clear someone hanged; it now uses a Dowser's count.
+- **`test_dead_invention`** finds another town now, where the reading evil makes up is sometimes one it keeps to itself, so no chance is drawn. The test asks again until there's one. The 60% itself is as it was.
 - **`test_gainsayer_judge`** counted towns from before a hanging against a table made after it. It now takes both from after.
 
 ## Proposed for the backlog
