@@ -1846,6 +1846,37 @@ static func walker_gift_value(w, n) -> Dictionary:
 		weight += p_unreq  # worth nothing to a kill: it only dilutes the average
 	return {"value": snappedf(total / weight, 0.01) if weight > 0.0 else 0.0, "gifts": gifts}
 
+## What a Clerk's word that "one of A and B is the Warden" makes `n` worth to the Demon `d` (Michael, Dec 26; docs/roles/clerk.md): a bit more, for
+## each of the two who could hold a gift it wants dead. A share of what claiming that gift would be worth, halved while the other of the pair could be
+## the one instead. Nothing for someone it knows a gift of (`role`), once evil knows somebody good who claims the named gift, or from its own team's Clerk. Only a
+## reading it has heard, before the town or in private, and that its Clerk still stands by.
+static func clerk_pair_lead(w, d, n, role: String) -> float:
+	if role != "":
+		return 0.0
+	var best: float = 0.0
+	for src in w.npcs:
+		if src.is_evil():
+			continue
+		for e in src.info_log:
+			var pair: Array = e.get("data", {}).get("pair", [])
+			if str(e.get("role", "")) != "clerk" or not n.id in pair or e.get("disowned", false) or Gifts.withdrawn(e):
+				continue
+			var night: int = int(e.get("day", -1))
+			# Heard with no name attached counts too: the Demon still knows both names and the gift (Codex on #1692). It must have heard this very reading.
+			if not told_town(w, src.id, night, "clerk") and not d.intel.values().any(func(it): return str(it.get("kind", "")) == "heard_reading" and str(it.get("about", "")) == src.id \
+					and str(it.get("role", "")) == "clerk" and it.get("entry") is Dictionary and int(it["entry"].get("day", -1)) == night \
+					and it["entry"].get("data", {}).get("pair", []) == pair and plausibly_heard(d, it)):
+				continue
+			var named: String = str(e.data.get("role", ""))
+			if not known_claimants(w, d, named).is_empty():
+				continue
+			var share: float = Tuning.Evil.KILL_CLERK_PAIR_SHARE
+			var other: Array = pair.filter(func(id): return id != n.id and w.by_id.has(id))
+			if not other.is_empty() and not other[0] in w.evil_team().map(func(m): return m.id) and known_role(d, w.by_id[other[0]]) == "":
+				share *= 0.5
+			best = maxf(best, snappedf(public_claim_value(named, w.day) * share, 0.01))
+	return best
+
 ## How likely the burden in play is the Unrequited, as evil can tell: one of the script's burdens
 ## nobody good has claimed, each as likely; 0 once good souls have claimed every burden in play, or
 ## the Unrequited isn't on the script.
@@ -2013,6 +2044,9 @@ static func kill_parts(w, d, n, warden_claimed: bool, by_night: bool = true) -> 
 		var wv: Dictionary = walker_gift_value(w, n)
 		if float(wv["value"]) > 0.0:
 			parts["unclaimed_walker"] = float(wv["value"])
+	var lead: float = clerk_pair_lead(w, d, n, role)
+	if lead > 0.0:
+		parts["clerk_pair"] = lead
 	if kept_poisoned(w, n.id):
 		# Kept poisoned: worth more to evil alive and misleading (Michael, Dec 20; smarter evil 3.2).
 		parts["kept_poisoned"] = Tuning.Evil.KILL_KEEP_POISONED

@@ -825,6 +825,8 @@ Anchors: `face_used` in `workshop/live_activity_profiles.gd`, `workshop/public_e
   passed on by a Medium included. The person looks worse for the lie: more so if a reading told under it pointed at or cleared someone, or if the new gift
   explains a night they'd been seen out. The same gift claimed again later counts afresh. The town's half is
   `sim/take_back.gd`: evil does it at a meeting when it's caught and can claim a gift that fits (a spare, else a guess, else a rare double claim); only with "Good townsfolk may lie" on, off by default.
+  A lie that hurt or cleared someone counts for more, unless all its reading told this listener was what they already believed: it points at nobody, and they'd
+  held everyone it clears at a 15% chance of evil or less, by their own judgement (`TakeBack.already_held`, `HOLDS_GOOD_BELOW`; Michael, Dec 29). The player's board and the Test always count it in full.
 
 ### Must be explicit
 
@@ -898,6 +900,9 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
 
 ## Change log
 
+- **2026-12-29 (taking back a harmless reading; Michael, Dec 29: "increased scrutiny on that person, but not damn them"):** Taking back a made-up reading cost the same whether it had cleared a suspect or only said what everyone thought.
+  → For a listener it told nothing new, it costs what a modest lie does (39% to 42% in the test's town, against 62%). A modest lie costs less than it did: from 33% suspected it brings someone to 38%, not 50%
+  (`WITHDRAWN_CLAIM_ODDS` 2.0 to 1.25; Michael, Dec 29). One that did harm costs the same as before (`WITHDRAWN_HARM_ODDS` 2.0 to 3.2). `test_withdrawn_claims`, `test_take_back`.
 - **2026-12-29 (the Demon must be alive; Michael, Dec 27 and 29; playtest 54667):** People went on weighing whether a dead person was the Demon still at large, right up to the last day. → Nobody does.
   What suspicion was spent on the dead goes to the living. As dealt, anyone could have been the Demon, and suspicion is measured from there, so a death that leaves fewer candidates counts as
   news (`Solver.not_demon`, `Solver.as_dealt`, `Connections.begin`; `test_demon_lives`).
