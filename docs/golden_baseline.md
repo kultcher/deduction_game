@@ -68,7 +68,15 @@ harmless, and `Connections.cache_verify` is clean. It then re-baselines like any
 and its entry below says what moved. The full rule is in CLAUDE.md under "Performance belongs
 to Argon".
 
-### Current baseline (Dec 29, the Demon must be alive): `baseline_7593997`
+### Current baseline (Dec 30, the Clerk's pair): `baseline_1f099d4`
+
+`tools/golden/baseline_1f099d4/` is a local Linux capture of `claude/beadle-clerk-pair` at `1f099d4` (main at `6cf23cac` merged in), captured twice and identical. The Demon takes a Clerk's pair for a lead, and a careful Clerk tells the pair before the town (Michael, Dec 26 and 29).
+- **900 (7 NPCs):** the Demon has heard Jory's reading, so on night 1 it kills Lian, the Psychologist, instead of Greta, the Dowser. Greta lives to tell the town a reading, and on day 3 Constance, the Demon, is hanged by 3 votes to 2, where Jory, the Clerk, was. Good wins on day 3, where it was still running at day 4.
+- **98933 (10 NPCs):** Odette, a careful Clerk, keeps the reading from the town at first. Nobody dies on night 1, where Lian, the Sexton, did. On day 2 all three nominations fail 1 to 9, where Isobel, the good Surveyor, was hanged by 6 to 3; on day 3 nobody is hanged, where Agnes, the Poisoner, was by 4 to 3. The Demon kills Nisha on
+  night 2 in both, and Lian on night 3 instead of Odette. Still running at day 4.
+- **42, 54875 and 692:** identical to `baseline_7593997`.
+
+### Previous baseline (Dec 29, the Demon must be alive): `baseline_7593997` (replaced Dec 30)
 
 `tools/golden/baseline_7593997/` is a local Linux capture of `claude/living-demon` at `7593997` (main at `6be72401` merged in; only a comment has changed since), captured twice and identical. Nobody takes a dead person for the living Demon (Michael, Dec 27 and 29), so suspicion moves from the dead to the living on all five seeds from the first death.
 - **42 and 900 (7 NPCs):** every nomination, vote count and death is the same. Both still running at day 4.
@@ -76,7 +84,7 @@ to Argon".
 - **692 (10 NPCs):** on day 3 Constance, the Poisoner, is hanged by 4 votes to 3, instead of Odette, the good Sexton, by 4 to 3. The Demon kills Greta and then Bartholomew, instead of Bartholomew and then Agnes. Still running at day 4.
 - **98933 (10 NPCs):** on day 2 Isobel, the good Surveyor, is hanged by 6 votes to 3, where a tie hanged nobody, and the Demon kills Nisha that night, where it killed nobody. Agnes, the Poisoner, is hanged on day 3 in both. Still running at day 4.
 
-### Previous baseline (Dec 29, reasons that moved the speaker): `baseline_d8b9830` (replaced Dec 29)
+### Earlier baseline (Dec 29, reasons that moved the speaker): `baseline_d8b9830` (replaced Dec 29)
 
 `tools/golden/baseline_d8b9830/` is a local Linux capture of `claude/cite-what-moved` at `d8b9830` (main at `5035e3dc` merged in), captured twice and identical. People give the reasons that moved them most, and none that hardly did (Michael, Dec 29). What someone says is then heard by others, so words and suspicions change on all five seeds.
 - **42 (7 NPCs):** on day 2 Finnegan says something else against Merritt, and Desmond's nomination of Isobel on day 3 gets 2 votes instead of 1. Same hanging and same deaths. Still running at day 4.

@@ -1,7 +1,7 @@
 # The Clerk's pair: a lead for the Demon, and a careful Clerk tells the pair first (Claude-Beadle)
 
-- **Base:** `main` at `767734c44`, before the two merges below.
-- **Status:** built; Michael approved the three values (Dec 29). Not yet a PR: waits for a golden slot from Bailiff.
+- **Base:** `main` at `6cf23cac`.
+- **Status:** ready for review; Michael approved the three values (Dec 29). Golden moves: `baseline_1f099d4`.
 - **Next actor:** Bailiff.
 
 ## Why
@@ -37,7 +37,7 @@ role named is one that hides, and speaks to the pair first. A careless one tells
 - **Told one of the pair in private:** 12 careful Clerks, against 8.
 - **The named gift's real holder killed:** 8 of 30, as before.
 - **The lead** came up on 14 nights of 94, in 10 games. The Demon's first choice on those nights was one of the pair 7 times, against 4 without it, and 9 at double strength.
-- **Golden:** two games change, seeds 900 and 98933.
+- **Golden:** two of the five games change. In 900 the Demon spares the Dowser for the Psychologist, and good wins on day 3. In 98933 a careful Clerk holds its reading back, and nobody is hanged on days 2 or 3. `docs/golden_baseline.md` has each in full.
 
 ## Tests
 
