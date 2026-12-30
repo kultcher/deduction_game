@@ -70,7 +70,7 @@ though that isn't measured.
 - The player hears which kind it is: "was there" or "wasn't".
 - If nobody was out on the block, it's always a "wasn't". The Wakeman isn't told that the block was empty.
 - People at home on the block don't count as there.
-- On a night when the Vindictus hides everyone (section 3), it can only learn a "wasn't".
+- On a night when the Vindictus is hidden (section 3), it can't learn that the Demon was out.
 
 **A Changeling's stolen face** *(small call, Beadle)*: it names the face, as the Night Watch does.
 
@@ -78,13 +78,13 @@ though that isn't measured.
 
 ## 3. Vindictus (a new Demon)
 
-**Changed (Michael, Dec 29): on the night after a Minion's hanging, only the Demon can't be seen out.** Minions, good walkers and the faces a Changeling wears are seen as usual. **Decided, not yet built:** Beadle builds the game side and Lantern the
-judge's, after the Night Watch switch. The new wording is approved, and is in [experimental_roles_wording.md](experimental_roles_wording.md).
+**Changed (Michael, Dec 29): on the night after a Minion's hanging, only the Demon can't be seen out.** Minions, good walkers and the faces a Changeling wears are seen as usual. **Built Dec 29** (Beadle the game, Lantern the judge). The new wording is approved, and is in [experimental_roles_wording.md](experimental_roles_wording.md).
 - **Why:** the old rule was too easy to confirm, and confirming it proved that a Minion had been hanged.
 - **It replaces** "nobody can be seen out that night" below. Watching a known walker's house no longer confirms anything, since they're seen leaving as on any other night.
 - **Considered and dropped:** hiding all of evil. Being seen would have proved someone good, and it would have stopped the Changeling working. Michael: "let's hide only the demon. probably save us trouble in the long run."
-- **For the build to settle again:** the rest of this section, and the evil behaviour in the checklist, were written for a night when nobody could be seen. That includes evil claiming no sighting of such a night, and people suspecting one because
-  a busy street looked empty.
+- **What evil does on such a night** *(small calls, Beadle)*: when it knows, it frames nobody by a sighting, neither its Demon frame nor its Minion frame, since being seen would clear them of being the Demon. It can still name good
+  people who were out, make up an alibi for its Demon, or say a good person who claims to have been out never left. A Minion doesn't claim to have seen its Demon on a walk the Demon has told of. A Minion caught out can blame a Changeling; the hidden
+  Demon has nothing to explain.
 
 **The rest of this section is the rule as it was built on Dec 24.**
 

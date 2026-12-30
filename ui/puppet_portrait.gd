@@ -1,5 +1,5 @@
 ## Paper puppets in the conversation view (Limner, Dec 6; Michael: "move the rig into the real
-## game so I can see how it looks live"). For a character with a rig, the view shows the
+## game so I can see how it looks live"), and on the meeting's stage (ui/courtroom_stage.gd; Michael, Dec 29). For a character with a rig, the view shows the
 ## puppet's own viewport where the flat portrait goes:
 ##   PuppetPortrait.has(id)                 # a rig exists for this character
 ##   var host = PuppetPortrait.make(id)     # add it as a child, then show host.texture()

@@ -176,7 +176,8 @@ func _believed() -> void:
 	await process_frame
 	await process_frame
 	var said: PackedStringArray = _tip().split("\n")
-	check(said.size() > 1 and said[1] == "If the town believes Isobel lied: Strong", "then there are two: %s" % " | ".join(said))
+	# Damning, where it was Strong, since the town knows the Demon must be alive (Michael, Dec 29; as in test_lie_word).
+	check(said.size() > 1 and said[1] == "If the town believes Isobel lied: Damning", "then there are two: %s" % " | ".join(said))
 	var id: String = ed.board.nodes.keys().filter(func(n): return ed.canvas.badges.get(n, {}).has("if_believed"))[0]
 	check(ed.canvas.believed_word(id, {"if_believed": {"category": "damning", "lr": 50.0}}) == "Damning", "the top grade is the chip's word for it")
 	ed.queue_free()

@@ -1,7 +1,9 @@
-## The judge's half of the Vindictus (experimental; Michael, Dec 24): after a Minion's hanging nobody can be seen out that
-## night, and it's never announced. So a night after a hanging is weighed both ways:
-##   - in towns where the hanged soul was a Minion, "nobody was seen" says nothing, and a good soul can't have seen anyone;
-##   - where they were good, or the Demon, that night reads as any other; a Marked soul brings it at the usual rate;
+## The judge's half of the Vindictus (experimental; Michael, Dec 24): after a Minion's hanging the Demon can't be seen out that night, and
+## it's never announced. Everyone else is seen as usual (Michael, Dec 29: "let's hide only the demon"). So a night after a hanging is
+## weighed both ways:
+##   - in towns where the hanged soul was a Minion, not seeing the Demon says nothing, and a good soul can't have seen it;
+##   - what's said of anybody but the Demon reads as on any night, whoever was hanged;
+##   - where the hanged soul was good, or the Demon, that night reads as any other; a Marked soul brings it at the usual rate;
 ##   - where a Scion could have risen after them, as likely as not they were the Demon, and it was an ordinary night;
 ##   - the Lamplighter's count and other Demons' scripts aren't touched.
 ## The view is a real listener's in a real Vindictus town. The hanging is set on top (a real public event), and the night's
@@ -51,11 +53,11 @@ func _card(id: String, d: Dictionary) -> Dictionary:
 	return c
 
 
-## `v` as the script with only this Demon has it.
-func _with(v: Dictionary, demon: String, scion: bool = false) -> Dictionary:
+## `v` as the script with only this Demon has it. No Changeling, whose stolen face could be the Demon's, unless `also` has it.
+func _with(v: Dictionary, demon: String, also: Array = []) -> Dictionary:
 	var out: Dictionary = v.duplicate(true)
 	out["script_demons"] = [demon]
-	out["script_minions"] = ["changeling", "poisoner"] + (["scion"] if scion else [])
+	out["script_minions"] = ["poisoner"] + also
 	return out
 
 
@@ -69,19 +71,22 @@ func _run() -> void:
 		var s = ScriptDef.default_script()
 		s.demons = ["vindictus"]
 		return s
-	# Setup only: a good listener with a judged view at the third day's meeting, and four others alive.
+	# Setup only: a good listener with a judged view at the third day's meeting, someone killed the night before, and four others alive who
+	# don't live where they were killed. Ten people, so that a third evil soul can be the one telling.
 	var f: Dictionary = Seeds.search(3, func(g):
+		var dead: Array = g.w.npcs.filter(func(p): return not p.alive and p.death_cause == "demon" and p.death_day == 2)
 		for l in g.w.living_good():
-			if g._workshop_plans.get(l.id + ":good", {}).has("prepared") and g.w.living().size() >= 5:
-				return {"l": l.id}
-		return {}, 7, Seeds.SEEDS_FROM, 30, script)
+			if dead.size() == 1 and g._workshop_plans.get(l.id + ":good", {}).has("prepared") and g.w.living().filter(func(p): return p != l and p.home_block != dead[0].home_block).size() >= 4:
+				return {"l": l.id, "victim": dead[0].id}
+		return {}, 10, Seeds.SEEDS_FROM, 30, script)
 	check(not f.is_empty(), "a Vindictus town at its third meeting")
 	if f.is_empty():
 		return
 	plan = f.g._workshop_plans[f.l + ":good"]
 	view = plan.prepared.view.duplicate(true)
 	check(view.script_demons == ["vindictus"], "the listener knows the script")
-	var living: Array = view.people.filter(func(p): return p.alive and p.id != f.l).map(func(p): return str(p.id))
+	var away: String = str(view.people.filter(func(p): return p.id == f.victim)[0].home)
+	var living: Array = view.people.filter(func(p): return p.alive and p.id != f.l and str(p.home) != away).map(func(p): return str(p.id))
 	hanged = living[0]
 	watcher = living[1]
 	other = living[2]
@@ -89,22 +94,19 @@ func _run() -> void:
 	h = Solver.person_index(view, hanged)
 	var events: Array = view.timeline.events.filter(func(e): return str(e.get("kind", "")) != "execution")
 	view.timeline = History.from_events(events + [{"kind": "execution", "subjects": [hanged], "at": {"day": 2, "phase": "evening"}, "by": ""}])
-	# Where the most of the others live: an empty street says little where hardly anyone would have passed.
-	var where: Array = ["square", "market", "docks", "hill"].filter(func(b): return b != str(view.people.filter(func(p): return p.id == seen)[0].home))
-	var lives := func(b: String) -> int: return view.people.filter(func(p): return str(p.home) == b).size()
-	where.sort_custom(func(a, b): return lives.call(a) > lives.call(b) if lives.call(a) != lives.call(b) else str(a) < str(b))
-	block = where[0]
+	# Where the Demon went that night: seen or missed anywhere else, it says as little of them as of anyone.
+	block = str(view.people.filter(func(p): return p.id == f.victim)[0].home)
 	towns = Solver.universe(view)
 	var empty: Dictionary = _card("empty", {"kind": "report", "source": watcher, "role": "nightwatch", "data": {"block": block, "who": seen, "out": false}})
 	var saw: Dictionary = _card("saw", {"kind": "sighting", "source": other, "subject": seen, "subjects": [seen], "block": block})
 	var lookout: Dictionary = _card("lookout", {"kind": "coverage", "source": "player", "block": block, "excluded": [], "hearing_weight": 1.0})
 	var count: Dictionary = _card("count", {"kind": "report", "source": watcher, "role": "lamplighter", "data": {"count": 1}})
 	_kinds(empty, saw, lookout, count)
-	_nobody(empty, "an empty watch")
-	_nobody(lookout, "an empty lookout")
+	_unseen(empty, seen, "a watch that didn't see them")
+	# Someone who lives where the player watched.
+	lookout.block = str(view.people.filter(func(p): return p.id == seen)[0].home)
+	_unseen(lookout, seen, "an empty lookout")
 	_seen(saw)
-	_watched()
-	_passed_on(empty, func(b: float) -> Dictionary: return _card("list", {"kind": "report", "source": watcher, "role": "nightwatch", "data": {"block": block, "who": seen, "out": true}}.merged({"report_error": b} if b > 0.0 else {})), "report")
 	_other(empty, count)
 	_two_demons(empty, saw)
 	_martyr()
@@ -116,8 +118,8 @@ func _kinds(empty: Dictionary, saw: Dictionary, lookout: Dictionary, count: Dict
 	var mine: Dictionary = _card("mine", {"kind": "sighting", "source": other, "subject": other, "subjects": [other], "admitted": true, "block": block})
 	var vouch: Dictionary = _card("vouch", {"kind": "alibi", "source": other, "subject": seen})
 	var home: Dictionary = _card("home", {"kind": "alibi", "source": seen, "subject": seen})
-	check([empty, lookout].all(func(c): return DarkNights.says(c) == "nobody") and [saw, vouch].all(func(c): return DarkNights.says(c) == "seen")
-		and [mine, home, count].all(func(c): return DarkNights.says(c) == ""), "a watch that saw nobody, a glimpse or a window's word, and what isn't about seeing")
+	check([empty, lookout, saw, _wake(true)].all(func(c): return DarkNights.watched(c)) and [vouch, mine, home, count].all(func(c): return not DarkNights.watched(c)),
+		"a glimpse, a watch and the lookout turn on who could be seen; staying in, one's own word and a count don't")
 
 
 func _group(ok: Callable) -> Array:
@@ -129,72 +131,76 @@ func _plain(w: Dictionary) -> bool: return (int(w.evil) & (1 << h) == 0 and int(
 func _is_marked(w: Dictionary) -> bool: return int(w.evil) & (1 << h) == 0 and int(w.get("marked", -1)) == h
 
 
-func _nobody(card: Dictionary, what: String) -> void:
+func _near(a: float, b: float) -> bool: return absf(a - b) <= 1e-6 * maxf(absf(a), absf(b))
+
+
+## `who` wasn't seen that night. If they were the Demon and hidden, it says nothing.
+func _unseen(card: Dictionary, who: String, what: String) -> void:
 	var usual: PackedFloat64Array = _scores(_with(view, "demon"), [card])
 	var dark: PackedFloat64Array = _scores(_with(view, "vindictus"), [card])
-	# What the same cards score with the watch saying nothing, on an ordinary night's scale.
-	var said_nothing: Dictionary = LiveActivity.factors(_with(view, "demon"), DarkNights.unseen([card], 2), {})[0]
+	var w: int = Solver.person_index(view, who)
+	# What the same words score saying nothing of them, on an ordinary night's scale.
+	var said_nothing: Dictionary = LiveActivity.factors(_with(view, "demon"), DarkNights.missed([card], [2], who), {})[0]
 	var ordinary: Dictionary = LiveActivity.factors(_with(view, "demon"), [card], {})[0]
-	var scale: float = 1.0
-	for i in range(view.people.size()):
-		scale *= float(said_nothing.profiles[i].good) / float(ordinary.profiles[i].good)
+	var scale: float = float(said_nothing.profiles[w].good) / float(ordinary.profiles[w].good)
 	var blind: PackedFloat64Array = LiveActivity.scores(towns, said_nothing)
-	var plain: Array = _group(_plain)
-	check(not plain.is_empty() and plain.all(func(i): return absf(dark[i] - usual[i]) <= 1e-9 * absf(usual[i])), "%s: an ordinary night where the hanged soul was good, or the Demon" % what)
+	# A watch is now and then wrong about somebody at home, too.
+	var close := func(a: float, b: float) -> bool: return absf(a - b) <= 0.01 * b
+	var t: int = 0 if card.source == "player" else 1 << Solver.person_index(view, str(card.source))
+	check(_group(_plain).all(func(i): return absf(dark[i] - usual[i]) <= 1e-9 * absf(usual[i])), "%s: an ordinary night where the hanged soul was good, or the Demon" % what)
 	var minion: Array = _group(_minion)
-	check(not minion.is_empty() and minion.all(func(i): return absf(dark[i] - blind[i] * scale) <= 1e-6 * absf(dark[i])), "%s: it says nothing where they were a Minion" % what)
-	# (Not where the listener itself is evil or a walker: it knows it was home.)
-	var me: int = 1 << Solver.person_index(view, str(plan.prepared.listener.id))
-	minion = minion.filter(func(i): return int(towns[i].evil) & me == 0 and str(towns[i].get("modifier", "")) != "unrequited")
-	check(not minion.is_empty() and minion.all(func(i): return dark[i] > usual[i]), "so such a town fits it better than it would with another Demon")
-	var marked: Array = _group(_is_marked)
+	var theirs: Array = minion.filter(func(i): return int(towns[i].demon) == w)
+	check(not theirs.is_empty() and theirs.all(func(i): return dark[i] > usual[i] and (int(towns[i].evil) & t != 0 or close.call(dark[i], blind[i] * scale))), "%s: it says nothing where the hanged soul was a Minion and they're the Demon" % what)
+	if str(card.kind) == "report":
+		var rest: Array = minion.filter(func(i): return int(towns[i].demon) != w)
+		check(not rest.is_empty() and rest.all(func(i): return _near(dark[i], usual[i])), "%s: with anyone else the Demon, it says what it always does" % what)
+	var marked: Array = _group(_is_marked).filter(func(i): return int(towns[i].demon) == w and int(towns[i].evil) & t == 0)
 	var p: float = Tuning.Setup.MARKED_CHECK_CHANCE
-	check(not marked.is_empty() and marked.all(func(i): return absf(dark[i] - ((1.0 - p) * usual[i] + p * blind[i] * scale)) <= 1e-6 * absf(dark[i])), "%s: a Marked soul brings the dark at the usual rate" % what)
-	var heir: PackedFloat64Array = _scores(_with(view, "vindictus", true), [card])
-	var heir_usual: PackedFloat64Array = _scores(_with(view, "demon", true), [card])
-	var alive: int = view.people.filter(func(q): return int(view.timeline.death_ticks.get(q.id, 2147483647)) >= 10).size()
-	var could: Array = minion.filter(func(i): return int(view.timeline.death_ticks.get(view.people[int(towns[i].demon)].id, 2147483647)) > 10)
-	check(alive >= 5 and not could.is_empty() and could.all(func(i): return heir[i] > heir_usual[i] and heir[i] < dark[i]), "with a Scion on the script the hanged soul may have been the Demon: in between")
+	check(not marked.is_empty() and marked.all(func(i): return close.call(dark[i], (1.0 - p) * usual[i] + p * blind[i] * scale)), "%s: a Marked soul's hanging hides the Demon at the usual rate" % what)
+	var heir: PackedFloat64Array = _scores(_with(view, "vindictus", ["scion"]), [card])
+	var heir_usual: PackedFloat64Array = _scores(_with(view, "demon", ["scion"]), [card])
+	# (Where a script of one kind of Minion allows the town at all.)
+	var could: Array = theirs.filter(func(i): return dark[i] > 0.5)
+	check(not could.is_empty() and could.all(func(i): return heir[i] > heir_usual[i] and heir[i] < dark[i]), "%s: with a Scion on the script the hanged soul may have been the Demon, so it's in between" % what)
 
 
-## Someone was seen that night. Where it was dark, a good teller says so only by mistake (`wrong`), and an evil one as often as
-## on any night (review of #1411). What they said tells nothing more: each is one figure for every town with that teller
-## good, or evil, against the words left out.
-func _said(card: Dictionary, wrong: float, what: String) -> void:
-	var usual: PackedFloat64Array = _scores(_with(view, "demon"), [card])
-	var dark: PackedFloat64Array = _scores(_with(view, "vindictus"), [card])
-	Caches.clear_all()
-	var blind: PackedFloat64Array = LiveActivity.scores(towns, LiveActivity.factors(_with(view, "demon"), DarkNights.dark([card], 2), {})[0])
-	var t: int = 1 << Solver.person_index(view, str(card.source))
-	var good: Array = _group(func(w): return _minion(w) and int(w.evil) & t == 0)
-	var evil: Array = _group(func(w): return _minion(w) and int(w.evil) & t != 0)
-	var near := func(a: float, b: float) -> bool: return absf(a - b) <= 1e-6 * maxf(absf(a), absf(b))
-	var rate: float = dark[good[0]] / blind[good[0]]
-	var lie: float = dark[evil[0]] / blind[evil[0]]
-	check(good.all(func(i): return near.call(dark[i], rate * blind[i])) and evil.all(func(i): return near.call(dark[i], lie * blind[i])), "%s: in the dark it tells nothing of who was out" % what)
-	# Over the towns where the teller lies, against an ordinary night. (Town by town an evil teller is sometimes truthful there.)
-	var sum := func(w: PackedFloat64Array, of: Array) -> float: return of.reduce(func(a, i): return a + w[i], 0.0)
-	var ratio: float = sum.call(dark, evil) / sum.call(usual, evil)
-	print("  %s: a good teller %.4f, an evil one %.4f, which is %.2f of an ordinary night" % [what, rate, lie, ratio])
-	check(ratio > 0.7 and ratio < 1.4, "an evil one says so as often as on any night")
-	check(rate <= wrong * 1.001 and rate < lie, "a good one no more often than it's wrong")
-	check(_group(_plain).all(func(i): return absf(dark[i] - usual[i]) <= 1e-9 * absf(usual[i])), "and nothing changes where the hanged soul was good")
-
-
+## Someone was seen that night: a good teller can only have been wrong if they were the hidden Demon. An evil one says it as often as on
+## any night.
 func _seen(saw: Dictionary) -> void:
-	_said(saw, Tuning.Workshop.OWN_ERR, "a glimpse")
 	var hearsay: Dictionary = saw.duplicate(true)
 	hearsay["hearing_weight"] = 0.6
-	_said(hearsay, 0.4, "a glimpse heard at 60%")
-	# One they said was home, and a word that someone stayed in.
-	_said(_card("vouch", {"kind": "alibi", "source": other, "subject": seen}), Tuning.Workshop.OWN_ERR, "a window's word")
+	for it in [[saw, 0.01, "a glimpse"], [hearsay, 0.6, "a glimpse heard at 60%"], [_wake(true, 0.05), 0.2, "a watch's word that they were out"]]:
+		var card: Dictionary = it[0]
+		var usual: PackedFloat64Array = _scores(_with(view, "demon"), [card])
+		var dark: PackedFloat64Array = _scores(_with(view, "vindictus"), [card])
+		var w: int = Solver.person_index(view, seen)
+		var t: int = 1 << Solver.person_index(view, str(card.source))
+		var minion: Array = _group(_minion)
+		var good: Array = minion.filter(func(i): return int(towns[i].demon) == w and int(towns[i].evil) & t == 0)
+		var evil: Array = minion.filter(func(i): return int(towns[i].demon) == w and int(towns[i].evil) & t != 0)
+		var ratio := func(of: Array) -> float: return of.reduce(func(a, i): return a + dark[i], 0.0) / of.reduce(func(a, i): return a + usual[i], 0.0)
+		print("  %s: where they're the Demon, %.4f of an ordinary night from a good teller, %.4f from an evil one" % [it[2], ratio.call(good), ratio.call(evil)])
+		check(ratio.call(good) < it[1], "%s: an honest one all but clears them of being the Demon" % it[2])
+		check(ratio.call(evil) > 0.5 and ratio.call(evil) < 1.5, "%s: an evil one says it as often as on any night" % it[2])
+		check(minion.filter(func(i): return int(towns[i].demon) != w).all(func(i): return _near(dark[i], usual[i])), "%s: with anyone else the Demon, it says what it always does" % it[2])
+		check(_group(_plain).all(func(i): return absf(dark[i] - usual[i]) <= 1e-9 * absf(usual[i])), "%s: and nothing changes where the hanged soul was good" % it[2])
+	# With a Changeling about, the face they saw may have been stolen, so it clears them by less.
+	var ways: Array = [_scores(_with(view, "demon", ["changeling"]), [saw]), _scores(_with(view, "vindictus", ["changeling"]), [saw])]
+	var it_was: Array = _group(_minion).filter(func(i): return int(towns[i].demon) == Solver.person_index(view, seen) and ways[0][i] > 0.0)
+	var left: float = it_was.reduce(func(a, i): return a + ways[1][i], 0.0) / it_was.reduce(func(a, i): return a + ways[0][i], 0.0)
+	print("  a glimpse, with a Changeling on the script: %.4f" % left)
+	check(left > 0.02 and left < 0.6, "a glimpse clears them by less where a Changeling could have worn their face")
+	# That they were seen going in for the night and staying in tells what it always does.
+	var vouch: Dictionary = _card("vouch", {"kind": "alibi", "source": other, "subject": seen})
+	Caches.clear_all()
+	check(not LiveActivity.factors(_with(view, "vindictus"), [vouch], {})[0].has("dark_mix"), "a word that they stayed in is read as ever")
 
 
 func _other(empty: Dictionary, count: Dictionary) -> void:
 	Caches.clear_all()
 	var v: Dictionary = _with(view, "vindictus")
 	check(LiveActivity.factors(v, [empty], {})[0].has("dark_mix") and not LiveActivity.factors(_with(view, "demon"), [empty], {})[0].has("dark_mix"), "only with the Vindictus on the script")
-	check(not LiveActivity.factors(v, [count], {})[0].has("dark_mix"), "a Lamplighter counts in the dark as ever")
+	check(not LiveActivity.factors(v, [count], {})[0].has("dark_mix"), "a Lamplighter counts as ever")
 	var before: Dictionary = empty.duplicate(true)
 	before.night = 1
 	before.observed_at.day = 1
@@ -205,49 +211,12 @@ func _wake(out: bool, b: float = 0.0) -> Dictionary:
 	return _card("wake", {"kind": "report", "source": watcher, "role": "nightwatch", "data": {"block": block, "who": seen, "out": out}}.merged({"report_error": b} if b > 0.0 else {}))
 
 
-## A Night Watch speaks of one person: "didn't see them" is what a dark night always brings, and "saw them" can't be sound then.
-func _watched() -> void:
-	check(DarkNights.says(_wake(true)) == "seen" and DarkNights.says(_wake(false)) == "nobody", "a Night Watch's word is a glimpse, or a watch in vain")
-	_nobody(_wake(false), "a Night Watch who didn't see them")
-	for b in [0.05, 0.3]:
-		_said(_wake(true, b), b, "a Night Watch who saw them, broken %d in 100" % roundi(b * 100))
-
-
-## A list heard only second-hand is its passer's invention where they're evil (#1406), and in the dark an evil soul's word is
-## as common as on any night, whoever the list's reader is.
-func _passed_on(empty: Dictionary, seeing: Callable, what: String) -> void:
-	var by: Dictionary = {other: {"day": 3, "phase": "evening"}}
-	var first: Dictionary = seeing.call(0.05)
-	var second: Dictionary = first.duplicate(true)
-	second["passed_by"] = by
-	var own: PackedFloat64Array = _scores(_with(view, "vindictus"), [first])
-	var on: PackedFloat64Array = _scores(_with(view, "vindictus"), [second])
-	Caches.clear_all()
-	var blind: PackedFloat64Array = LiveActivity.scores(towns, LiveActivity.factors(_with(view, "demon"), DarkNights.dark([second], 2), {})[0])
-	var w: int = 1 << Solver.person_index(view, watcher)
-	var p: int = 1 << Solver.person_index(view, other)
-	var near := func(a: float, b: float) -> bool: return absf(a - b) <= 1e-6 * maxf(absf(a), absf(b))
-	var lied: Array = _group(func(t): return _minion(t) and int(t.evil) & w != 0 and int(t.evil) & p == 0)
-	var theirs: Array = _group(func(t): return _minion(t) and int(t.evil) & w == 0 and int(t.evil) & p != 0)
-	var sound: Array = _group(func(t): return _minion(t) and int(t.evil) & p == 0)
-	var lie: float = own[lied[0]] / blind[lied[0]]
-	check(not theirs.is_empty() and theirs.all(func(i): return near.call(on[i], lie * blind[i])), "an honest watcher's %s, passed on by an evil soul: as common in the dark as the watcher's own lie" % what)
-	check(theirs.all(func(i): return on[i] > 5.0 * own[i]), "where heard from the watcher it would have been a rare mistake")
-	check(sound.all(func(i): return near.call(on[i], own[i])), "passed on by an honest one, it's as first-hand")
-	var none: Dictionary = empty.duplicate(true)
-	none["passed_by"] = by
-	var a: PackedFloat64Array = _scores(_with(view, "vindictus"), [empty])
-	var b: PackedFloat64Array = _scores(_with(view, "vindictus"), [none])
-	check(_group(_minion).all(func(i): return near.call(a[i], b[i])), "\"I saw nobody\", passed on (%s): it says nothing in the dark, whoever made it up" % what)
-
-
-## Which Demon it is, is one fact for the whole game: a night someone was seen on after a Minion's hanging bears on every
-## other night (review of #1411).
+## Which Demon it is, is one fact for the whole game: what one night after a hanging says of it bears on every other (review of #1411).
 func _two_demons(empty: Dictionary, saw: Dictionary) -> void:
 	var v: Dictionary = view.duplicate(true)
 	v.timeline = History.from_events(v.timeline.events + [{"kind": "execution", "subjects": [watcher], "at": {"day": 1, "phase": "evening"}, "by": ""}])
 	var first: Dictionary = saw.duplicate(true)
-	first.merge({"id": "first", "fact_id": "first", "night": 1, "observed_at": {"day": 1, "phase": "night"}}, true)
+	first.merge({"id": "first", "fact_id": "first", "subject": hanged, "subjects": [hanged], "night": 1, "observed_at": {"day": 1, "phase": "night"}}, true)
 	var second: Dictionary = empty.duplicate(true)
 	second.source = other
 	var one: PackedFloat64Array = _scores(_with(v, "demon"), [first, second])
@@ -255,11 +224,11 @@ func _two_demons(empty: Dictionary, saw: Dictionary) -> void:
 	var both: Dictionary = _with(v, "vindictus")
 	both.script_demons = ["demon", "vindictus"]
 	var mixed: PackedFloat64Array = _scores(both, [first, second])
-	check(range(towns.size()).all(func(i): return absf(mixed[i] - 0.5 * (one[i] + that[i])) <= 1e-6 * absf(mixed[i])) and range(towns.size()).any(func(i): return one[i] > 100.0 * that[i]),
+	check(range(towns.size()).all(func(i): return absf(mixed[i] - 0.5 * (one[i] + that[i])) <= 1e-6 * absf(mixed[i])) and range(towns.size()).any(func(i): return that[i] > 100.0 * one[i]),
 		"with two Demons on the script, two nights are weighed as one Demon's or the other's")
 	both.script_demons = ["daykiller", "vindictus"]
 	both["declared_demon_type"] = "hexer"
-	check(DarkNights.share(both) == 0.0, "a town that takes it for a Hexer allows for no dark night")
+	check(DarkNights.share(both) == 0.0, "a town that takes it for a Hexer allows for no such night")
 	both["declared_demon_type"] = "walker"
 	check(DarkNights.share(both) == 1.0, "and one that takes it for a walker, for the Vindictus alone")
 
@@ -273,25 +242,43 @@ func _martyr() -> void:
 
 func _strict(empty: Dictionary, saw: Dictionary) -> void:
 	Caches.clear_all()
-	# (Without a Changeling, whose stolen face could be the one seen.)
-	var ok := func(cards: Array, knowledge: Dictionary = {}, burdens: Array = ["marked"]) -> Array:
+	var ok := func(cards: Array, knowledge: Dictionary = {}, burdens: Array = ["marked"], minions: Array = ["poisoner"], timeline: Dictionary = {}) -> Array:
 		return ["demon", "vindictus"].map(func(d):
 			Caches.clear_all()
 			var v: Dictionary = _with(view, d)
-			v.script_minions = ["poisoner"]
+			v.script_minions = minions
+			if not timeline.is_empty():
+				v.timeline = timeline
 			v.world_options["modifiers"] = burdens
 			return bool(LiveActivity.routes(v, cards, {}, knowledge).okay))
 	var out: Dictionary = _card("out", {"kind": "report", "source": other, "role": "nightwatch", "duty_only": true, "data": {"block": block}})
 	# It speaks of one person: here, of the other one who says they watched there.
 	var missed: Dictionary = empty.duplicate(true)
 	missed.data.who = other
-	check(ok.call([missed, out]) == [false, true], "\"I didn't see them out\" and their own word that they watched there too can both be true of such a night")
+	check(ok.call([missed, out]) == [false, true], "\"I didn't see them out\" and their own word that they watched there too can both be true, if they were the Demon")
 	check(ok.call([empty, saw]) == [false, false], "but not an empty watch and a glimpse there: one is false, dark or not")
 	var own: Dictionary = saw.duplicate(true)
 	own.source = watcher
 	check(ok.call([empty, own]) == [false, false], "nor one watcher's own two words")
+	var twice: Dictionary = missed.duplicate(true)
+	twice.merge({"id": "twice", "fact_id": "twice"}, true)
+	twice.data.who = seen
+	var also: Dictionary = out.duplicate(true)
+	also.merge({"id": "also", "fact_id": "also", "source": seen}, true)
+	check(ok.call([twice, also]) == [false, true] and ok.call([missed, out, twice, also]) == [false, false], "of one of them at a time: two people can't both have been the Demon")
+	check(ok.call([missed, out], {"good": [other]}) == [false, false], "nor someone known to be good")
+	# Seen the night after another hanging, missed the night after this one: they may have been hidden on one and not the other (Codex on #1660).
+	var two: Dictionary = History.from_events(view.timeline.events + [{"kind": "execution", "subjects": [watcher], "at": {"day": 1, "phase": "evening"}, "by": ""}])
+	var before: Dictionary = saw.duplicate(true)
+	before.merge({"id": "before", "fact_id": "before", "source": seen, "subject": other, "subjects": [other], "night": 1, "observed_at": {"day": 1, "phase": "night"}}, true)
+	check(ok.call([before, missed, out], {}, ["marked"], ["poisoner"], two) == [false, true], "somebody seen after one hanging can still have been hidden after another")
+	# A glimpse of them elsewhere that same night: with a Changeling about it may have been their stolen face (Codex on #1660).
+	var glimpse: Dictionary = before.duplicate(true)
+	glimpse.merge({"id": "glimpse", "fact_id": "glimpse", "night": 2, "observed_at": {"day": 2, "phase": "night"}}, true)
+	check(ok.call([missed, out, glimpse], {}, ["marked"], ["poisoner", "changeling"]) == [false, true] and ok.call([missed, out, glimpse]) == [false, false],
+		"and a glimpse of them that night rules it out, unless a Changeling could have worn their face")
 	var sure: Dictionary = {"good": [hanged]}
-	check(ok.call([missed, out], sure) == [false, true] and ok.call([missed, out], sure, []) == [false, false], "known good, the hanged soul brings the dark only if they may have been Marked")
+	check(ok.call([missed, out], sure) == [false, true] and ok.call([missed, out], sure, []) == [false, false], "the hanged soul known good, only if they may have been Marked")
 
 
 ## The whole judge: per town, what the Vindictus changes is what the movement model says it should.
@@ -303,7 +290,7 @@ func _judged(empty: Dictionary, saw: Dictionary) -> void:
 		v["live_activity"] = true
 		var q: Dictionary = Solver.empty_case()
 		q.cards = cards.map(func(c): return c.id)
-		q.conclusion = {"type": "evil", "target": hanged, "at": v.get("alignment_epoch", "")}
+		q.conclusion = {"type": "demon", "target": seen, "at": v.get("alignment_epoch", "")}
 		CaseEval.capture_worlds = true
 		CaseEval.captured = []
 		var p: float = float(CaseEval.evaluate(v, q, plan.prepared.listener).posterior)
@@ -320,5 +307,5 @@ func _judged(empty: Dictionary, saw: Dictionary) -> void:
 		var sb: PackedFloat64Array = _scores(_with(view, "vindictus"), held)
 		var off: int = range(towns.size()).filter(func(i): return a[1][i] > 0.0 and absf(b[1][i] / a[1][i] - sb[i] / sa[i]) > 1e-6 * maxf(1.0, sb[i] / sa[i])).size()
 		check(off == 0, "%s: every town the judge weighs moves as its night does (%d apart)" % [card.id, off])
-		print("  the hanged soul evil, after %s: %.3f with another Demon, %.3f with the Vindictus" % ["an empty watch" if card.id == "empty" else "a glimpse", a[0], b[0]])
-		check(b[0] > a[0] if card.id == "empty" else b[0] < a[0], "and an empty watch makes them likelier evil, a glimpse less" if card.id == "empty" else "a glimpse makes them less likely evil")
+		print("  the chance that person is the Demon, after %s: %.3f with another Demon, %.3f with the Vindictus" % ["a watch that didn't see them" if card.id == "empty" else "a glimpse of them", a[0], b[0]])
+		check(b[0] > a[0] if card.id == "empty" else b[0] < a[0], "so missing them clears them of it less" if card.id == "empty" else "and seeing them makes them less likely to be it")

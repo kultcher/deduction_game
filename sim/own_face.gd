@@ -123,8 +123,8 @@ static func fake_pays(w, n, nd: int) -> bool:
 		return false
 	if nd < 0 or not str(n.history.get(w.time_key(nd, C.NIGHT), "")).begins_with("night:"):
 		return false
-	if load("res://sim/evil.gd").knows_dark(w, nd):
-		return false   # nobody could be seen out that night, faces included (the stand-in review of #1409)
+	if w.hidden_on(nd, n.id) and load("res://sim/evil.gd").knows_dark(w, nd):
+		return false   # nobody can have seen it out, so there's nothing to explain
 	for m in w.npcs:
 		if m.role == "changeling" and (m.alive or int(m.death_day) > nd or (int(m.death_day) == nd and str(m.death_cause) != "executed")):
 			return false

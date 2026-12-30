@@ -146,20 +146,20 @@ func _search_agrees(view: Dictionary, gs: String, x: String, y: String, secrets:
 
 ## A Scion counts until it rises: "the Scion isn't the Demon" was true when it was learned, and stays so.
 func _scion(view: Dictionary, x: String, y: String, report: Callable) -> void:
-	var towns: Array = Solver.universe(view)
 	var xi: int = Solver.person_index(view, x)
 	var yi: int = Solver.person_index(view, y)
-	var both: Array = range(towns.size()).filter(func(i): return int(towns[i].demon) == xi and int(towns[i].evil) & (1 << yi) != 0)
-	var alone: Array = range(towns.size()).filter(func(i): return int(towns[i].demon) == xi and int(towns[i].evil) & (1 << yi) == 0)
-	var count := func(scion: bool, which: Array) -> int:
+	var both := func(t): return int(t.demon) == xi and int(t.evil) & (1 << yi) != 0
+	var alone := func(t): return int(t.demon) == xi and int(t.evil) & (1 << yi) == 0
+	var count := func(scion: bool, which: Callable) -> int:
 		Caches.clear_all()
 		var v: Dictionary = view.duplicate(true)
 		v["script_minions"] = ["poisoner", "changeling"] + (["scion"] if scion else [])
 		v.timeline = History.from_events([{"kind": "execution", "subjects": [y], "at": {"day": 1, "phase": "evening"}, "by": ""}])
+		var towns: Array = Solver.universe(v)   # after the hanging: the one hanged isn't the Demon in any (Solver.not_demon)
 		var c: Dictionary = report.call("sc", x, "", "")
 		var table: PackedByteArray = Solver.report_table(v, c)
 		check(range(towns.size()).all(func(i): return (table[i] == 1) == Solver._report_holds(v, towns[i], c, {})), "the search agrees after a hanging, %s a Scion on the script" % ("with" if scion else "without"))
-		return which.filter(func(i): return table[i] == 1).size()
+		return range(towns.size()).filter(func(i): return table[i] == 1 and which.call(towns[i])).size()
 	check(count.call(true, both) > 0, "the one named may have risen since, where the soul hanged was evil")
 	check(count.call(true, alone) == 0, "not where they were good")
 	check(count.call(false, both) == 0, "nor with no Scion on the script")

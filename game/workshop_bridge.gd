@@ -64,6 +64,8 @@ static func capture(g, selected: Array, listener_id: String = "", venue: String 
 		# Only the Demonologist's own view holds the raw watch record. A listener hears it
 		# through day-log receipts cited in a case (watch_log, workshop/location_solver.gd).
 		"watched": g.watched.duplicate(true) if "watched" in g and listener_id == "" else []}
+	# While the case goes on, the Demon is alive: hanging it would have ended it, or a Scion rose (Michael, Dec 27; Solver.demon_lives).
+	input.rules["demon_lives"] = not (g.w.game_over and g.w.winner == "good")
 	if g.w.good_lies:
 		input.rules["good_lies"] = true  # everyone knows the switch is on (docs/design/good_lies.md, section 12)
 	if venue not in ["private", "meeting", "nomination"]:
@@ -221,6 +223,8 @@ static func _listener(input: Dictionary, n, now: Dictionary, w = null) -> void:
 		if str(key).ends_with(":3"):
 			input.listener.own_outings[str(key).trim_suffix(":3")] = not str(n.history[key]).begins_with("home")
 	for e in n.info_log:
+		if preload("res://sim/safety_lie.gd").is_made_up(e):
+			continue   # made up to stay safe: they know it shows nothing
 		var card = _reading(n.id, e)
 		if e.get("disowned", false):
 			input.listener.disowned_reports.append(Evidence.normalize_card(card).id)

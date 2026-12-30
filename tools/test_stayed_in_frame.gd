@@ -71,7 +71,7 @@ func _run() -> void:
 	check(not frames.call(), "nor when it has said it was out")
 	m.dialogue_memory.erase("night_accounts")
 	w.dark_nights[nd] = {"marked": false, "hanged": m.id}   # placed: a Vindictus's dark night
-	check(not frames.call(), "nor on a night nobody could see")
+	check(frames.call(), "a night the Demon was hidden is no bar: people are seen going in as ever (Michael, Dec 29)")
 	w.dark_nights.erase(nd)
 	var other = f.other
 	other.beliefs.append({"kind": "saw", "who": t.id, "block": "docks", "loc": "", "day": 1, "phase": C.NIGHT, "how": "out"})   # placed

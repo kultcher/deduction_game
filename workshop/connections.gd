@@ -1255,6 +1255,16 @@ static func begin(view: Dictionary, case_data: Dictionary, listener: Dictionary)
 	for p in others:
 		run.prior[p] = float(base.people.get(p, {}).get("prior", 0.0))
 		run.baseline[p] = float(base.people.get(p, {}).get("posterior", 0.0))
+	# Suspicion is measured from the chances before anyone died, so that a death that leaves fewer who could be the Demon
+	# counts as news (Michael, Dec 27). Measured from a start that already knows it, believing more of someone read as suspecting
+	# them less, and the last day's voters held back from the Demon.
+	run["dealt"] = run.prior
+	var dealt_view: Dictionary = Solver.as_dealt(view)
+	if not is_same(dealt_view, view):
+		var dealt: Dictionary = judge(dealt_view, run.bare, listener, [])
+		run["dealt"] = {}
+		for p in others:
+			run.dealt[p] = float(dealt.people.get(p, {}).get("prior", 0.0))
 	# Nothing fits what the listener already knows: no card can be read against it.
 	run.impossible = bool(base.get("impossible", false))
 	return run
@@ -1911,6 +1921,8 @@ static func words_push(others: Array, settled: Dictionary, proved: Dictionary, l
 ## "cases": the stored cases (see case_plan)} (the listener's `connections`), or {} to
 ## build the core afresh with no stored case. With stored cases the listener also needs
 ## `trust` (and `player_credibility` if it has one): a case weighs what its presenter does.
+## "prior" is the chances as dealt, which suspicion is measured from; "squash_from" the ones that know who's dead (Solver.not_demon), which the acting
+## layer settles toward, for whoever works a posterior out again (Attribution.posterior).
 ## Returns {"prior", "baseline", "posterior": {id: chance}, "shift": log-odds, "row",
 ## "impossible": bool, "items": [{"key", "kind", "cards", "ctx", "lean": {id: log-odds}}],
 ## "core": see core() (without its memory), "core_memory": what to keep for the next
@@ -1928,7 +1940,7 @@ static func refresh(view: Dictionary, case_data: Dictionary, listener: Dictionar
 		Profiler.count("connections_judgements", int(run.judgements))
 		Profiler.count("connections_kept", int(cache_stats.hits) - kept_before)
 		Profiler.close(span)
-		return {"prior": run.prior, "baseline": baseline, "posterior": run.prior.duplicate(), "shift": 0.0, "row": run.row,
+		return {"prior": run.get("dealt", run.prior), "baseline": baseline, "posterior": run.prior.duplicate(), "shift": 0.0, "row": run.row,
 			"impossible": run.impossible, "items": [], "core": _no_core([], []), "core_memory": core_state.get("core", {}),
 			"cases": {"lean": {}, "entries": [], "floors": [], "challenged": challenged_ids(core_state.get("cases", []))}, "judgements": run.judgements}
 	var by_id: Dictionary = {}
@@ -2026,7 +2038,7 @@ static func refresh(view: Dictionary, case_data: Dictionary, listener: Dictionar
 	Profiler.count("connections_judgements", int(run.judgements))
 	Profiler.count("connections_kept", int(cache_stats.hits) - kept_before)
 	Profiler.close(span)
-	return {"prior": run.prior, "baseline": baseline, "posterior": settled.posterior, "shift": settled.shift, "row": run.row, "impossible": false,
+	return {"prior": run.dealt, "squash_from": run.prior, "baseline": baseline, "posterior": settled.posterior, "shift": settled.shift, "row": run.row, "impossible": false,
 		"items": entries, "core": own, "core_memory": memory, "cases": told, "withheld": held_back, "spared": passed_over, "judgements": run.judgements,
 		"judge_posterior": settled.judge_posterior}
 

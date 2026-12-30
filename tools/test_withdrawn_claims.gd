@@ -61,6 +61,16 @@ func _cards() -> void:
 	print("  odds of evil: %.2f for a modest lie, %.2f if it touched someone, %.2f if the new gift explains a night out" % [modest, harm, excuse])
 	check(modest > 1.0 and harm > modest and excuse > modest, "a lie that touched someone, or a new gift that explains a night out, looks worse than a modest one")
 	check(is_equal_approx(odds.call(town.call("dowser", [out])), modest), "a new gift that stays home explains nothing")
+	# Readings that had told this listener nothing new (TakeBack.already_held; Michael, Dec 29).
+	var second: Dictionary = _c("read2", "report", "x", "seer", 2, {"pair": ["y", "q"], "yes": true})
+	var knowing := func(readings: Array, repeated: Array) -> float:
+		var w: Dictionary = took.call("dowser")
+		w.data["repeated"] = repeated
+		var cards: Array = [_c("claim", "claim", "x", "seer", 1), w] + readings.map(func(r): return r.duplicate(true))
+		Withdrawn.apply(cards)
+		return odds.call(cards)
+	check(is_equal_approx(knowing.call([read], ["read"]), modest) and modest > 1.0, "one that only repeated what they already believed costs what a modest lie does, and still something")
+	check(is_equal_approx(knowing.call([read, second], ["read"]), harm), "a second one that told them something still costs in full")
 	# A Medium has nowhere to go until the Demon's first victim is a night dead.
 	var medium := func(died: int) -> bool:
 		var cards: Array = [_c("claim", "claim", "x", "medium", 1), _c("w", Withdrawn.KIND, "x", "", 3, {"was": "medium", "now": "warden"}), out]
@@ -105,6 +115,13 @@ func _town() -> void:
 	var others: Array = w.living_good().filter(func(n): return n.id != f.l and n.id != f.x)
 	var deaf: String = others[0].id
 	var deaf_before: Dictionary = Seeds.cards_effect(g, deaf, [f.x, f.named], no_card)
+	# First as if all it told them was what they already believed (Michael, Dec 29), and then for the real thing, below. Injected: this reading may have
+	# pointed at someone, which TakeBack.already_held never lets by. It's here to see the judge take the ids from the card.
+	var told: Array = g._workshop_plans[f.l + ":good"].prepared.view.cards.filter(func(c): return c.kind == "report" and c.source == f.x and c.role == f.role).map(func(c): return c.id)
+	Mind.ledger_hear(w, w.by_id[f.l], "withdrawn:%s" % f.x, [], 1.0, [f.x, -1, "role"], {"kind": Withdrawn.KIND, "workshop_card": Evidence.normalize_card({"kind": Withdrawn.KIND, "source": f.x,
+		"subject": [f.x], "role": f.role, "now": spare, "day": w.day, "phase": 2, "text": "I take it back.", "repeated": told})})
+	var lightly: Dictionary = Seeds.cards_effect(g, f.l, [f.x, f.named], no_card)
+	w.by_id[f.l].ledger.erase("withdrawn:%s" % f.x)
 	var receipt: Dictionary = Evidence.normalize_card({"kind": Withdrawn.KIND, "source": f.x, "subject": [f.x], "role": f.role, "now": spare, "day": w.day, "phase": 2, "text": "I take it back."})
 	Mind.ledger_hear(w, w.by_id[f.l], "withdrawn:%s" % f.x, [], 1.0, [f.x, -1, "role"], {"kind": Withdrawn.KIND, "workshop_card": receipt})
 	var after: Dictionary = Seeds.cards_effect(g, f.l, [f.x, f.named], no_card)
@@ -115,6 +132,8 @@ func _town() -> void:
 	print("  %s: %.3f before, %.3f with the old claim gone, %.3f for having lied" % [f.x, before.with[f.x], after.without[f.x], after.with[f.x]])
 	print("  %s, whom it spoke %s: %.3f before, %.3f after" % [f.named, "against" if f.against else "for", before.with[f.named], after.without[f.named]])
 	check(after.with[f.x] > after.without[f.x] and after.with[f.x] < 0.999, "they look worse for it, not guilty")
+	print("  %s: %.3f if it had only told them what they already believed" % [f.x, lightly.with[f.x]])
+	check(lightly.dropped == 1 and lightly.with[f.x] > lightly.without[f.x] and lightly.with[f.x] < after.with[f.x], "if it only told them what they already believed, they look worse, and less so")
 	check(not is_equal_approx(after.without[f.named], before.with[f.named]), "and whoever the reading spoke of is judged without it")
 	# The new gift may be one someone else has claimed (Michael, Dec 25): two claims of one gift, with the changer the likelier liar.
 	var rival: String = w.living().filter(func(n): return not n.id in [f.x, f.l])[0].id

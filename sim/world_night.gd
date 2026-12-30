@@ -503,7 +503,7 @@ func note_own_face(o, walker_id: String, block: String, how: String) -> void:
 	o.beliefs.append({"kind": "own_face", "who": o.id, "loc": "", "block": block, "day": day, "phase": C.NIGHT, "how": how, "really": walker_id})
 	dlog.add("own_face", o.id, walker_id, {"block": block, "how": how}, "%s met the Changeling on %s in its own face." % [o.name, C.block_name(block)])
 
-## Whether tonight is dark: the Vindictus's, on the day a Minion was hanged (vindictus.gd).
+## Whether the Demon can't be seen out tonight: the Vindictus's, on the day a Minion was hanged (vindictus.gd).
 func _settle_dark() -> void:
 	# The Demon as it stands: living_with_role would find a hanged Vindictus before the Scion that took its place.
 	var vi = demon()
@@ -512,28 +512,29 @@ func _settle_dark() -> void:
 	var dark: Dictionary = C.role_def("vindictus").dark_tonight(self, vi)
 	if dark.is_empty():
 		return
+	dark["demon"] = vi.id   # who was hidden, as another may be the Demon by the time anyone looks back
 	dark_nights[day] = dark
-	dlog.add("dark_night", vi.id, str(dark.hanged), dark.duplicate(), "Nobody can be seen out tonight: %s was hanged today%s." % [by_id[dark.hanged].name,
+	dlog.add("dark_night", vi.id, str(dark.hanged), dark.duplicate(), "%s can't be seen out tonight: %s was hanged today%s." % [vi.name, by_id[dark.hanged].name,
 		", a Marked soul who registered as a Minion" if dark.marked else ", a Minion"])
 
 func is_dark(night: int) -> bool:
 	return dark_nights.has(night)
 
-## The walkers a watcher could see tonight: none on a dark night. For gifts that see (the Night Watch); one that
-## learns without seeing (the Lamplighter, the Monitor) reads night_walkers (Michael, Dec 24).
-func visible_walkers() -> Array:
-	return [] if is_dark(day) else night_walkers
+## Whether `id` was the Demon the Vindictus's rule hid that night: "let's hide only the demon" (Michael, Dec 29, in place of hiding everyone;
+## it was too easy to confirm). Minions, good walkers and a Changeling's faces are seen as on any night.
+func hidden_on(night: int, id: String) -> bool:
+	return is_dark(night) and str(dark_nights[night].get("demon", demon_id)) == id
+
+## The walkers a watcher could see that night (tonight unless told): not a Demon hidden then. For gifts that see (the Night Watch); one
+## that learns without seeing (the Lamplighter, the Monitor) reads night_walkers (Michael, Dec 24).
+func visible_walkers(night: int = day) -> Array:
+	return night_walkers.filter(func(wk): return not hidden_on(night, str(wk["id"])))
 
 func _night_sightings() -> void:
 	player_vigil_seen = []
-	if is_dark(day):
-		# No glimpse, from a window or in the street, no face met, no neighbour seen going in and staying in, and
-		# nothing for the lookout. A made-up alibi for the Demon only where evil doesn't know (Evil.knows_dark).
-		load("res://sim/evil.gd").alibi_lies(self, day)
-		if player_vigil != "":
-			dlog.add("player_vigil", "player", "", {"block": player_vigil, "seen": []})
-		return
-	for wk in night_walkers:
+	# A hidden Demon: no glimpse of it, from a window or in the street, and nothing of it for the lookout. Nor does anyone take it to have
+	# stayed in: that's seen only of people who did (below).
+	for wk in visible_walkers():
 		var wn = by_id[wk["id"]]
 		var path: Array = wk.get("path", [wk["block"]])
 		for o in living():
@@ -894,12 +895,11 @@ func _note_team_then(n, entry: Dictionary) -> void:
 ## and one called aside on its own errand remembers only the errand (Codex on #1403).
 func _evil_faces_on(block: String) -> Array:
 	var out: Array = []
-	# On a dark night of its own Minion's hanging, evil knows a sound watch saw none of them. It isn't told of one a Marked
-	# soul's hanging brought, and takes the empty list for a wrong one.
-	if load("res://sim/evil.gd").knows_dark(self, day):
-		return out
+	# After its own Minion's hanging, evil knows a sound watch couldn't see its Demon. It isn't told of a night a Marked
+	# soul's hanging brought, and takes the Demon's absence for a wrong report.
+	var dark: bool = load("res://sim/evil.gd").knows_dark(self, day)
 	for wk in night_walkers:
-		if not by_id.has(wk["id"]) or not by_id[wk["id"]].is_evil():
+		if not by_id.has(wk["id"]) or not by_id[wk["id"]].is_evil() or (dark and hidden_on(day, wk["id"])):
 			continue
 		if str(wk.get("why", "")).begins_with("summoned by the Confessor"):
 			continue

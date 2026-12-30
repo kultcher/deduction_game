@@ -527,9 +527,10 @@ static func frame_fits_kill(w, s: String, nd: int, block: String) -> bool:
 static func plant_cooling(w, sid: String, day: int = -1) -> bool:
 	return int(w.evil_plan.get("plant_denied", {}).get(sid, -99)) >= (day if day >= 0 else int(w.day)) - Tuning.Evil.PLANT_DENIAL_COOLDOWN_DAYS
 
-## Whether evil knows nobody could be seen out that night: its Vindictus lives and a Minion of its own was hanged that
-## day. Then it claims no sighting of that night, which would give it away. A Marked soul's hanging can bring the
-## dark too, but evil isn't told, so it may be caught out (Michael, Dec 24).
+## Whether evil knows its Demon couldn't be seen out that night: its Vindictus lives and a Minion of its own was hanged that
+## day. Then it frames nobody by a sighting of that night: whoever was seen out can't have been the Demon, so it would clear them
+## (Michael, Dec 29, by way of Seneschal; for its Minion frame too, Beadle's small call). It may still say who else it saw. A Marked soul's
+## hanging can bring such a night too, but evil isn't told (Michael, Dec 24).
 static func knows_dark(w, night: int) -> bool:
 	return w.is_dark(night) and not bool(w.dark_nights[night].marked)
 
@@ -1037,11 +1038,10 @@ static func really_out(w, n, night: int) -> bool:
 
 ## The street the dead could have seen someone out on that night, or "" (Michael, Dec 27; playtest 54667; Quill on #1550). Evil goes by
 ## what the town knows: where they were seen out, else their own street from their window. `raw`: the Storyteller, who knows where they
-## were. Nobody is seen on a dark night, nor from a Monitor's window.
+## were, and names nobody who was out, so a hidden Demon is no matter. Nobody is seen from a Monitor's window. Evil gives no street for a
+## night it knows its Demon was hidden, as it would only use one to frame somebody (knows_dark).
 static func dead_street(w, dd, night: int, raw: bool = false) -> String:
 	if raw:
-		if w.is_dark(night):
-			return ""
 		if really_out(w, dd, night):
 			return str(dd.history[w.time_key(night, C.NIGHT)]).substr(6)
 		return "" if dd.role == "monitor" else str(dd.home_block)
@@ -3154,7 +3154,7 @@ static func _stamp_fake(w, entry: Dictionary, bluff: String, day_only: bool) -> 
 ## constant. A logged lie. Its own seeded draw, so it never moves the world's stream.
 static func alibi_lies(w, nd: int) -> void:
 	var d = w.demon()
-	if d == null or not d.alive or knows_dark(w, nd) or not str(d.history.get(w.time_key(nd, C.NIGHT), "")).begins_with("night:"):
+	if d == null or not d.alive or not str(d.history.get(w.time_key(nd, C.NIGHT), "")).begins_with("night:"):
 		return
 	for m in w.living():
 		if not m.is_evil() or m == d or m.silenced or str(m.home_block) != str(d.home_block):
@@ -3218,6 +3218,7 @@ static func back_walking_claim(w, m) -> void:
 		var nd: int = int(k)
 		if nd in w.evil_plan.get("maniac_nights", []):
 			continue   # the Maniac hunted and the Demon really was home: evil's cover is for the true Demon only (Michael, Dec 24)
+		# Nor for a night it knows the Demon couldn't be seen (knows_dark).
 		if nd < 0 or nd >= w.day or knows_dark(w, nd) or str(walks[k]) != str(m.home_block) or str(walks[k]) in [strike_block(w, nd), strike_block(w, nd, true)]:
 			continue
 		var key: String = "%s:%d" % [m.id, nd]
@@ -3299,7 +3300,8 @@ static func has_shared_window_sighting(w, n) -> bool:
 ## (Night Watch, Warden). One story per night: if the cached one was told from elsewhere, it
 ## isn't repeated here (it wouldn't fit). "" vantage = their own home.
 static func fake_night_sighting(w, n, nd: int, vantage: String = "", how: String = "window"):
-	if knows_dark(w, nd):
+	# A night its Demon was hidden, it frames nobody by a sighting (knows_dark). It can still repeat its own made-up watch.
+	if knows_dark(w, nd) and _own_fake_watch(n, nd).is_empty():
 		return null
 	var planter_id: String = str(w.evil_plan.get("daily_planter", ""))
 	if vantage == "":
@@ -3414,7 +3416,7 @@ static func _own_fake_watch(n, nd: int) -> Dictionary:
 
 static func fake_gossip(w, speaker):
 	if knows_dark(w, w.day - 1):
-		return null   # nobody could be seen out (the stand-in review of #1409; Codex)
+		return null   # a rumour of being out would clear them (knows_dark)
 	# A rumour of being out on the murder block: the Demon frame's (two frames, section 3).
 	var s: String = EvilFrames.plant_target(w, false, speaker.id)
 	# "Was out last night" on day 1 would be night 0, when the Demon doesn't walk (Michael, Nov 18);

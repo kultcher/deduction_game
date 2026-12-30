@@ -119,8 +119,16 @@ static func answer_private(w, n, asker, claim: Dictionary) -> Dictionary:
 	if n.is_evil():
 		_evil().backfill_start_reading(w, n, role)
 		_evil().recheck_lies(w, n)
+	# Standing by a made-up gift, it gives a harmless reading for it if it can think of one (Michael, Dec 29), and otherwise keeps "it" back.
+	var Lie = load("res://sim/safety_lie.gd")
+	var owed: Dictionary = Lie.owes(n) if Lie.standing(n) == role else {}
+	if not owed.is_empty():
+		Lie.reading(w, n)
 	var held: Array = n.info_log.filter(func(e): return not e.get("shared", false) and not e.get("disowned", false) and str(e.get("role", "")) == role \
 		and not Social._told(n, asker, load("res://sim/gifts.gd").telling_key(e)))
+	var none_to_give: bool = held.is_empty() and not owed.is_empty() and not n.info_log.any(func(e): return Lie.is_made_up(e))
+	if none_to_give:
+		held = [owed]
 	if held.is_empty():
 		var why_none: String = "has no such reading to give" if not n.is_evil() else "has no reading ready for its %s bluff" % C.role_name(role)
 		w.dlog.think(n.id, "lie" if n.is_evil() else "withheld_answer", "Asked by %s for the %s's reading: says there's nothing more to tell (%s)." % [asker.name, C.role_name(role), why_none],
@@ -132,7 +140,7 @@ static func answer_private(w, n, asker, claim: Dictionary) -> Dictionary:
 	else:
 		share = held.filter(func(e): return (not C.has_role_def(role) or C.role_def(role).may_share_reading(w, n, e)) and not load("res://sim/burdens.gd").withholds_for_beloved(w, n, e))
 		# A scripted case's hold (the tutorial's Seer) covers a reading asked for, too (Codex on #673).
-		if load("res://sim/scripted_case.gd").holds_readings(w, n):
+		if load("res://sim/scripted_case.gd").holds_readings(w, n) or none_to_give:
 			share = []
 		# The normal private-sharing willingness (Social._reading_weight against idle talk), with
 		# the "Call on" push as a little more pressure.
