@@ -75,7 +75,7 @@ func counter_gift_request(_w, _n, _targets: Array, _top: String) -> String:
 
 func short_text(d: Dictionary, _src: String, nm: Callable) -> String:
 	if bool(d.get("forgot", false)):
-		return "Forgot the visit"
+		return "Forgot who came"   # (Michael, Dec 30)
 	return "%s: good" % nm.call(str(d.get("target", "")))
 
 

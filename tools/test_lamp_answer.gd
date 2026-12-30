@@ -33,9 +33,23 @@ func _run() -> void:
 		"the Demon, the Minions and gifts on the script that walk, and an Unrequited, each with whoever has claimed it (%s)" % str(keys.call(view, first)))
 	check("warden:bart" not in keys.call(view, _count(view, 0)) and "warden" not in keys.call(view, _count(view, 0)), "not a gift with no work that night: a Warden has none on the first")
 	check(["demon", "maniac"].all(func(k): return k not in keys.call(view, _count(view, 0))) and "poisoner" in keys.call(view, _count(view, 0)), "nobody hunts on the first night, though a Poisoner is out")
+	# What can't have been out is shown greyed, with the rule that keeps it in (Michael, Dec 30).
+	var rests := func(v: Dictionary, card: Dictionary) -> Dictionary:
+		var why: Dictionary = {}
+		for c in LampAnswer.with_resting(v, card):
+			if c.has("why"):
+				why[c.key] = c.why
+		return why
+	var night0: Dictionary = rests.call(view, _count(view, 0))
+	check(["demon", "maniac", "warden"].all(func(k): return night0.has(k)) and not night0.has("poisoner") and "Bart" not in str(night0), "on Night 0 the hunters and the Warden are greyed, naming nobody (%s)" % str(night0))
+	check(rests.call(view, first).keys() == ["medium"], "on the next, only the Medium: nobody had been killed (%s)" % str(rests.call(view, first)))
+	check(LampAnswer.with_resting(view, first).filter(func(c): return not c.has("why")).map(func(c): return c.key) == keys.call(view, first), "the choices themselves are as they were")
+	check(rests.call(view, first).get("medium", "") == "The Medium only goes out once the Demon has killed.", "a Medium before the first kill says why")
+	check(LampAnswer.toggled(view, first, {}, "medium").get("out", []).is_empty(), "and can't be chosen")
 	var hexed: Dictionary = view.duplicate(true)   # by hand: a script whose only Demon kills by day
 	hexed.demon_walks = false
 	check("demon" not in keys.call(hexed, first), "nor does a Demon that never walks")
+	check(not rests.call(hexed, _count(view, 0)).has("demon"), "which isn't greyed either")
 	var same := true
 	for role in view.script_walkers:
 		for night in range(5):
@@ -55,6 +69,7 @@ func _run() -> void:
 	tolled.script_walkers.append("sexton")
 	tolled.first_guard_night = 0
 	check("warden:bart" in keys.call(tolled, _count(view, 0)) and "demon" in keys.call(tolled, _count(view, 0)), "the Demon is out and a Warden guards the first night too where the script's Demon could strike then")
+	check(not rests.call(tolled, _count(view, 0)).has("warden") and night0.has("warden"), "so the Warden is greyed on Night 0 only where the Demon couldn't (Michael, Dec 30: a Breathstealer can)")
 	check(LampAnswer.walks("sexton") and "sexton" in keys.call(tolled, first), "a Sexton is offered too, though they only walk the night they toll")
 	tolled.cards.append({"id": "c", "kind": "claim", "role": "sexton", "subject": "odette", "source": "odette"})
 	var toll: Dictionary = {"id": "t", "kind": "report", "role": "sexton", "source": "odette", "data": {"night": 1}}
