@@ -926,18 +926,23 @@ static func defend_self(w, d, nominator_id: String, disclosed_facts: Array = [])
 			if l == d:
 				continue
 			var meta = {"kind": "defence", "move": mv, "scope": scope.duplicate(true), "hearing_scale": float(move_scales.get(mv, 1.0))}
+			var confessed: Dictionary = {}
 			if scope.type == "gift_claim":
 				meta["workshop_card"] = WorkshopLedger.Evidence.normalize_card({"kind": "claim", "source": d.id, "subject": [d.id], "role": scope.role, "day": w.day, "phase": w.phase, "text": "Walking-gift defence."})
 			elif scope.type == "secret_claim":
 				var sc_card: Dictionary = {"kind": "secret", "source": d.id, "subject": [d.id], "owner": d.id, "secret_kind": scope.kind, "day": w.day, "phase": w.phase, "text": "Confessed errand defence."}
-				if str(scope.get("beloved", "")) != "":
-					sc_card["beloved"] = scope.beloved
+				# Whom they love, the true holder as well as a bluffer: without it the town couldn't tell this was the love it had already been
+				# told of, and counted one confession twice (found by Lantern in seed 300009, Dec 30).
+				var beloved: String = str(scope.get("beloved", Burdens.errand_extras(w, d).get("beloved", "") if not d.is_evil() and str(scope.kind) == "unrequited" else ""))
+				if beloved != "":
+					sc_card["beloved"] = beloved
 					sc_card["burden"] = true
 					sc_card["mod"] = "unrequited"
+				confessed = sc_card
 				meta["workshop_card"] = WorkshopLedger.Evidence.normalize_card(sc_card)
 			if l.ledger.get(identity, {}).get("meta", {}).has("workshop_card"):
 				meta["workshop_card"] = l.ledger[identity].meta.workshop_card
-			elif mv == "marked" and Burdens.holds_told(l, d, {"kind": "secret", "source": d.id, "subject": [d.id], "owner": d.id, "secret_kind": "marked", "day": w.day, "phase": w.phase}):
+			elif not confessed.is_empty() and Burdens.holds_told(l, d, confessed):
 				meta.erase("workshop_card")  # already told the town: the same claim, not a second one (Burdens.town_keeps)
 			ledger_hear(w, l, identity, [], strength * (0.5 + 0.5 * l.npc_trust.get(d.id, 0.5)),
 				[d.id, -1, "report"], meta)
