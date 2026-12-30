@@ -1,7 +1,7 @@
 # The Storyteller picks whose hearth the Medium visits, and what it learns
 
 - **Agent:** Claude-Quill
-- **Base:** main at 24e035a6b, with #1706 merged in
+- **Base:** main at a7806a4f1 or later, with #1706 (08cdf238f) merged in
 - **Status:** built and tested; golden re-baselined
 - **Next actor:** Bailiff, after Codex. Then Quill, with Beadle, Lantern and Herald, for row 5
 
