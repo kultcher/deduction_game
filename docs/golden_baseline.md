@@ -68,14 +68,31 @@ harmless, and `Connections.cache_verify` is clean. It then re-baselines like any
 and its entry below says what moved. The full rule is in CLAUDE.md under "Performance belongs
 to Argon".
 
-### Current baseline (Dec 29, what a broken Gravedigger says): `baseline_92666b8`
+### Current baseline (Dec 29, the Demon must be alive): `baseline_7593997`
+
+`tools/golden/baseline_7593997/` is a local Linux capture of `claude/living-demon` at `7593997` (main at `6be72401` merged in; only a comment has changed since), captured twice and identical. Nobody takes a dead person for the living Demon (Michael, Dec 27 and 29), so suspicion moves from the dead to the living on all five seeds from the first death.
+- **42 and 900 (7 NPCs):** every nomination, vote count and death is the same. Both still running at day 4.
+- **54875 (10 NPCs):** same hanging and same deaths. On day 3 the nominations differ and come closer: Howell gets 3 votes to 4, and Jory, the Demon, 3 to 4. None passes in either. Still running at day 4.
+- **692 (10 NPCs):** on day 3 Constance, the Poisoner, is hanged by 4 votes to 3, instead of Odette, the good Sexton, by 4 to 3. The Demon kills Greta and then Bartholomew, instead of Bartholomew and then Agnes. Still running at day 4.
+- **98933 (10 NPCs):** on day 2 Isobel, the good Surveyor, is hanged by 6 votes to 3, where a tie hanged nobody, and the Demon kills Nisha that night, where it killed nobody. Agnes, the Poisoner, is hanged on day 3 in both. Still running at day 4.
+
+### Previous baseline (Dec 29, reasons that moved the speaker): `baseline_d8b9830` (replaced Dec 29)
+
+`tools/golden/baseline_d8b9830/` is a local Linux capture of `claude/cite-what-moved` at `d8b9830` (main at `5035e3dc` merged in), captured twice and identical. People give the reasons that moved them most, and none that hardly did (Michael, Dec 29). What someone says is then heard by others, so words and suspicions change on all five seeds.
+- **42 (7 NPCs):** on day 2 Finnegan says something else against Merritt, and Desmond's nomination of Isobel on day 3 gets 2 votes instead of 1. Same hanging and same deaths. Still running at day 4.
+- **900 (7 NPCs):** Odette and Jory leave out a reading that hardly counted with them. Every nomination, vote count and death is the same. Still running at day 4.
+- **54875 (10 NPCs):** different words from day 2, and different nominations on day 3, none of which passes in either. Same hanging and same deaths. Still running at day 4.
+- **692 (10 NPCs):** on day 3 Odette and Constance tied at 4 votes and nobody was hanged. Constance, the Poisoner, now gets 3, so Odette, the good Sexton, is hanged. The Demon then kills Agnes instead of Greta. Still running at day 4.
+- **98933 (10 NPCs):** on day 3 Agnes, the Poisoner, is hanged by 6 votes to 3, instead of Isobel, the good Surveyor, by 7 to 2. The Demon kills Odette instead of Merritt. Still running at day 4.
+
+### Earlier baseline (Dec 29, what a broken Gravedigger says): `baseline_92666b8` (replaced Dec 29)
 
 `tools/golden/baseline_92666b8/` is a local Linux capture of `claude/quill-gravedigger-broken` at `92666b8` (main at `767734c4` merged in), captured twice and identical. A broken Gravedigger's Minion is the one a reading has already tied to the dead person, and a good role it names makes them look like they lied for good reasons (Michael, Dec 28). It also holds a correction to #1646: asking whether a reading an evil Medium passed on was broken no longer counts the dead person's claim.
 - **692 (10 NPCs):** Nisha's poisoned reading of Merritt says the Poisoner, as before. But an evil Archivist's reading had already tied Merritt to it, so there's only one Minion to pick, and every later roll of the dice shifts. Bartholomew, the Night Watch, sees someone else that night. Bartholomew is killed on night 2 and Greta on night 3, the other way round from before. Constance, the Poisoner, was hanged on day 3 and now isn't: nobody is. Still running at day 4.
 - **900 (7 NPCs):** the correction alone, from day 3. Private suspicions move by less than 0.001. Nobody says, does or votes anything different.
 - **42, 54875 and 98933:** identical to `baseline_4013025`.
 
-### Previous baseline (Dec 29, a surviving Veteran's report is never poisoned): `baseline_4013025` (replaced Dec 29)
+### Earlier baseline (Dec 29, a surviving Veteran's report is never poisoned): `baseline_4013025` (replaced Dec 29)
 
 Nobody takes a Veteran's word of the attack it lived through for a poisoned reading (Michael, Dec 29; playtest 90566). Captured twice on the branch merged with main at 6ea3463d5, and identical both times.
 

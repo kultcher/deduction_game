@@ -316,6 +316,21 @@ func _run() -> void:
 	await _frames(2)
 	check([[reading, under], [card, under], [reading, card]].all(func(p): return ed.board.links.any(func(e): return e.from == p[0] and e.to == p[1])), "a newer string that can't run through the challenge stays as it was")
 
+	# A challenge with no strings says it does nothing (Michael, Dec 27); one string, and it doesn't.
+	ed.clear_button.pressed.emit()
+	ed.add_evidence(count)
+	ed.board.add_modifier(reading, "lying")
+	var loose: String = ed.board.selected
+	var says := func(): return ed.canvas.tips.filter(func(t): return str(t.get("text", "")) == ed.canvas.LOOSE_TIP)
+	ed.canvas.fit_case(true)
+	ed.canvas.queue_redraw()
+	await _frames(3)
+	check(says.call().is_empty(), "a challenge tied to its reading says nothing of being loose")
+	ed.board.unlink(reading, loose)
+	ed.canvas.queue_redraw()
+	await _frames(3)
+	check(says.call().size() == 1 and absf(says.call()[0].rect.size.x - ed.canvas.WIDTH * ed.canvas.zoom) < 1.0, "with no strings it says so, as wide as the card (%s)" % str(says.call()))
+
 	# The tutorial's lock.
 	ed.file_lock = "Not yet."
 	check(ed.file_state(pid).disabled and ed.file_state(pid).tip == "Not yet.", "a locked File button says why")

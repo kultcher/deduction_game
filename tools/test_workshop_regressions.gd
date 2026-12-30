@@ -398,7 +398,9 @@ func _test_case_against_skips_non_incriminating_sightings() -> void:
 	var reasons_off: Array = MindNomination.case_against(w, listener, walker.id)
 	_check(not reasons_off.any(func(r): return r.get("channel", "") == "movement_out"), "case_against does not cite an off-murder-block night sighting in shared attribution")
 
-	# Same sighting ON the murder block ("docks") IS cited when walker has no credible walking claim.
+	# Same sighting ON the murder block ("docks") IS cited when walker has no credible walking claim. In place of the other: one witness putting
+	# them on two blocks in one night is weaker word of either, and a reason has to have moved the listener (Michael, Dec 29).
+	listener.ledger.erase("heard:sight_off_block")
 	var wcard_on = preload("res://workshop/live_evidence.gd").normalize_card({
 		"kind": "sighting", "source": other.id, "subject": [walker.id],
 		"block": "docks", "day": 1, "phase": C.NIGHT, "text": "A witnessed outing on murder block"

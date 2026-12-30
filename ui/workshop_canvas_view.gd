@@ -88,6 +88,8 @@ const CONCLUSIVE_LINE = "This case is conclusive: an ordinary townsperson would 
 ## A lie call the town weighs as one word against another (Lantern's draw; Michael, Nov 19).
 ## A weak or contrary accusation whose evidence points more at someone else (Michael, Nov 20).
 const POINTS_ELSEWHERE_TIP = "This evidence may say more about someone else than about %s."
+const LOOSE = "Not linked: this challenge does nothing"   # approved by Michael, Dec 29
+const LOOSE_TIP = "No string joins this challenge to anything, so your case leaves it out. Link it to the premise it supports, or remove it."   # approved by Michael, Dec 29
 const STAND_OFF = "Stand-off"
 const STAND_OFF_TIP = "One word against another. Most will wait for more, but a few may take your side."
 var font: Font = CanvasSkin.serif()
@@ -980,12 +982,18 @@ func _draw_evidence(id: String, rect: Rect2) -> void:
 	if contradicted_by != "" and model.nodes.has(contradicted_by):
 		# Premises step 2: both cards stay; the contradicted one says what contradicts it.
 		var tag_text: String = "Contradicted by " + model.title(contradicted_by)
-		var tag = Rect2(rect.position + Vector2(0, -24) * zoom, Vector2(rect.size.x, 22) * zoom)
+		var tag = Rect2(rect.position + Vector2(0, -24) * zoom, Vector2(WIDTH, 22) * zoom)
 		draw_style_box(CanvasSkin.flat(Color("c0392b"), Color("7d2a20"), 1, 6, 0), tag)
 		draw_string(font, tag.position + Vector2(8, 16) * zoom, tag_text, HORIZONTAL_ALIGNMENT_LEFT, tag.size.x - 16 * zoom, _fs(13), Color("fbf6ea"))
 		tips.append({"rect": tag, "text": tag_text + ". If that card is accurate, this one is false. Right-click this card to doubt the other instead, or to remove the contradiction."})
-	if node.kind == "modifier" and str(lie_call(str(card.get("id", ""))).get("kind", "")) == "draw" and contradicted_by == "":
-		var so = Rect2(rect.position + Vector2(0, -24) * zoom, Vector2(rect.size.x, 22) * zoom)
+	# A challenge with no strings changes nothing, which is easy to miss (Michael, Dec 27; playtest 54667).
+	if node.kind == "modifier" and not model.links.any(func(e): return id in [e.from, e.to]):
+		var out = Rect2(rect.position + Vector2(0, -24) * zoom, Vector2(WIDTH, 22) * zoom)
+		draw_style_box(CanvasSkin.flat(Color("b55a4c"), Color("7d3a30"), 1, 6, 0), out)
+		draw_string(font, out.position + Vector2(8, 16) * zoom, LOOSE, HORIZONTAL_ALIGNMENT_LEFT, out.size.x - 16 * zoom, _fs(13), Color("fbf6ea"))
+		tips.append({"rect": out, "text": LOOSE_TIP})
+	elif node.kind == "modifier" and str(lie_call(str(card.get("id", ""))).get("kind", "")) == "draw" and contradicted_by == "":
+		var so = Rect2(rect.position + Vector2(0, -24) * zoom, Vector2(WIDTH, 22) * zoom)
 		draw_style_box(CanvasSkin.flat(Color("8c795c"), TOP_RING, 1, 6, 0), so)
 		draw_string(font, so.position + Vector2(8, 16) * zoom, STAND_OFF, HORIZONTAL_ALIGNMENT_LEFT, so.size.x - 16 * zoom, _fs(13), Color("fbf6ea"))
 		tips.append({"rect": so, "text": STAND_OFF_TIP})
@@ -1012,7 +1020,7 @@ func _draw_evidence(id: String, rect: Rect2) -> void:
 	var said: String = card.get("text", "") + ("\n" + gift if gift != "" else "") + ("\n" + lay.risk if lay.risk != "" else "")
 	tips.append({"rect": head, "text": said + ("\n" + note if note != "" else "")})
 	if CardLayout.unsupported(self, card):
-		var bad = Rect2(rect.position + Vector2(0, 40) * zoom, Vector2(rect.size.x, 4) * zoom)
+		var bad = Rect2(rect.position + Vector2(0, 40) * zoom, Vector2(WIDTH, 4) * zoom)
 		draw_rect(bad, Color("b55a4c"))
 		var badge = Rect2(rect.position + Vector2(WIDTH - 118, 46) * zoom, Vector2(110, 20) * zoom)
 		draw_style_box(CanvasSkin.flat(Color("b55a4c"), Color("7d3a30"), 1, 8, 0), badge)

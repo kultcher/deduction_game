@@ -84,6 +84,7 @@ test_defend_replies
 test_deliberating_overlay
 test_delusional_reading
 test_demon_candidates
+test_demon_lives
 test_demon_types
 test_demon_when_hanged
 test_dialogue
@@ -212,8 +213,10 @@ test_meeting_ring_widest
 test_meeting_stage
 test_menu_reclick
 test_mistake_signpost
+test_monitor_broken
 test_monitor_nobody_contest
 test_more_menu
+test_moved_on
 test_movement_cache_order
 test_nav_crumbs
 test_needed_outline
@@ -326,6 +329,7 @@ test_sexton_fake_toll
 test_sexton_silence
 test_sexton_toll_tour
 test_shared_delusion
+test_sharp_art
 test_sighter_contest
 test_sighting_false_share
 test_sighting_followup

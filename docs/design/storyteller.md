@@ -383,11 +383,10 @@ The reworked Martyr can publicly declare once per case when the meeting settles 
 - **Additional considerations.** Given several actual walkers, favor a truthful reading of an unexpected non-walking role. It can give good a way to verify an unusual outing once the reason for it comes to light.
 
 **Batch 3 (built, #849; Michael, Dec 6–7):** a Marked soul reads as evil at the lean's Marked rate (65% neutral, 80% evil, 50% good; the old rate with the Storyteller off). Broken readings never lean good.
-- **Broken, neutral:** never what really passed. Half the time as under the evil lean, otherwise nobody or some other role.
-- **Broken, leaning evil:** a real passer reads as a Minion; with nobody out, a made-up Poisoner or Changeling. A healthy Monitor leaning evil reads a good passer rather than an evil one (Quill's small call).
+- A healthy Monitor leaning evil reads a good passer rather than an evil one (Quill's small call).
 
-**Decided, not yet built (Michael, Dec 28):** a broken reading names an evil walker's bluff where that gift walks; it never says "a Monitor" or names anyone who really passed; in place of a random answer it casts doubt on a good person; a true reading prefers a role that normally stays
-home; and the deal leans heavily against a walking Demon living on the Monitor's street. See [the role](../roles/monitor.md#part-3-where-they-differ).
+**Michael, Dec 28 (built, Dec 29):** a broken reading names an evil walker's bluff where that gift walks; it never says "a Monitor" or names anyone who really passed; otherwise it names a Minion that fits the night, or casts doubt on a good person whose gift
+walks; a true reading prefers a role that normally stays home; and the deal leans heavily against a walking Demon living on the Monitor's street. See [the role](../roles/monitor.md#making-the-reading).
 
 ## Night Watch
 
@@ -416,7 +415,7 @@ Walks to a block each night and learns of one person who was out there, or one w
 - **A night nobody can be seen** (Vindictus) reads like any quiet one: always "wasn't".
 - **Broken: wrong three times in four,** whichever way the Storyteller leans, so nobody can simply turn it round (Michael, Dec 24). The rest of
   the time it gives an ordinary true answer, "was there" when it can, without the lean towards helping good.
-- **When it's wrong,** it never clears evil's Demon frame, and nor does it when it's right. Its harmful answers clear the Demon or show the Demon frame at a murder; elsewhere they show the Demon while it hunted another block, or else evil's Minion frame out walking. Leaning evil it gives those; otherwise about half the time, and another false one the rest.
+- **When it's wrong,** it never clears evil's Demon frame, and nor does it when it's right. Its harmful answers clear the Demon or show the Demon frame at a murder; elsewhere they show the Demon while it hunted another block, or else evil's Minion frame out walking. Leaning evil it gives those, and otherwise about half the time. The rest of the time it says it didn't see a good person who really did walk there, so that they look like a liar when they own up to it, preferring someone the town already suspects (Michael, Dec 29). If nobody fits, it gives a harmful one.
 
 ## Psychologist
 

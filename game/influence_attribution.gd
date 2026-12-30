@@ -43,7 +43,7 @@ static func posterior(cx: Dictionary, state: Dictionary, weigher: Dictionary, re
 		for p in lean:
 			total[p] = total.get(p, 0.0) + lean[p]
 	var settled := CX.combine(ids, cx.baseline, total, cx.core.proved)
-	settled = CX.act_squash(ids, cx.prior, settled, cx.core.proved, lifted)
+	settled = CX.act_squash(ids, cx.get("squash_from", cx.prior), settled, cx.core.proved, lifted)
 	if not remove:
 		settled = CX.words_push(ids, settled, cx.core.proved, weigher, state)
 	return settled.posterior
