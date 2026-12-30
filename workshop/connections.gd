@@ -1836,7 +1836,7 @@ static func _faded(listener: Dictionary, age: int) -> float:
 	return ATTENTION_FLOOR + (1.0 - ATTENTION_FLOOR) * exp(-float(age) * lerpf(ATTENTION_DECAY_DULL, ATTENTION_DECAY_SHARP, insight))
 
 
-## A case freshens only what tells against its target (Michael, Dec 29). A night's sightings are one item, so citing one of them against someone
+## A case freshens only what tells against its target, for the target alone: everyone else gets the clues back in full (Michael, Dec 29 and 30). A night's sightings are one item, so citing one of them against someone
 ## brought back everything that speaks for them too, and could leave them less suspected than before it (seeds 300005 and 300006). So where an
 ## item speaks for somebody accused over it, it counts on them as faded as it was. {person: attention}, only those it differs for.
 static func spoken_for(listener: Dictionary, by_id: Dictionary, it: Dictionary, lean_in: Dictionary, att: float) -> Dictionary:
