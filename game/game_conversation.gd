@@ -561,7 +561,9 @@ static func _talk_command(g, verb: String, rest: String, free: bool = false) -> 
 			if num1 < 1 or num1 > g.board.size() or g.board[num1 - 1].get("deleted", false):
 				g._err("Press them with which card? ('press <card#>': a card or deduction about them)")
 				return
-			if g.board[num1 - 1].get("tavern_gossip", false) or not g.board[num1 - 1].get("pressable", true):
+			# A claim whose teller wouldn't say whose it is names nobody they could answer (Codex on #1699).
+			var unnamed: bool = str(g.board[num1 - 1].get("kind", "")) == "claim" and not g.w.by_id.has(str(g.board[num1 - 1].get("source", "")))
+			if unnamed or g.board[num1 - 1].get("tavern_gossip", false) or not g.board[num1 - 1].get("pressable", true):
 				g._err("Card #%d is only an unattributed tavern rumour; you can't press %s with it without a named source." % [num1, n.name])
 				return
 			var pc: Dictionary = g.board[num1 - 1].duplicate()

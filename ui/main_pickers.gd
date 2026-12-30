@@ -463,7 +463,8 @@ static func reacts_to(n, c: Dictionary) -> bool:
 				return blk != "" and blk == n.home_block
 			return false
 		"claim":
-			return str(c.get("source", "")) != n.id and n.claim_public and str(c.get("role", "")) == str(n.claimed_role)
+			# One from someone unnamed puts nobody to them (Codex on #1699).
+			return not str(c.get("source", "")) in [n.id, "", "rumour"] and n.claim_public and str(c.get("role", "")) == str(n.claimed_role)
 		"trace":
 			return str(c.get("trace_family", "")) != ""
 	return false

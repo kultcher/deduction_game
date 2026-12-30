@@ -45,6 +45,16 @@ func _offered(g, found: Dictionary) -> void:
 	var num: int = GB.add_card(g, {"kind": "claim", "subject": [m.id], "role": n.role, "source": m.id, "day": 2, "phase": C.EVENING, "text": "%s publicly claims to be the %s." % [m.name, C.role_name(n.role)]})
 	check(Pickers.reacts_to(n, g.board[num - 1]), "a rival's claim to their gift is offered for them")
 	check(GP._route_present(g, n, "#%d" % num).get("verb", "") == "press", "and it's put to them: %s" % str(GP._route_present(g, n, "#%d" % num)))
+	# The same claim from someone who won't say whose it is, as sim/social_approaches.gd passes it on: there's nobody to answer.
+	var anon: int = GB.add_card(g, {"kind": "claim", "subject": [], "role": n.role, "source": "rumour", "anonymous": true, "via": m.id, "day": 2, "phase": C.EVENING, "text": "Via %s: someone privately claims to be the %s." % [m.name, C.role_name(n.role)]})
+	check(not Pickers.reacts_to(n, g.board[anon - 1]), "a claim with no name to it isn't offered")
+	check(GP._route_present(g, n, "#%d" % anon).get("verb", "") == "", "nor put to them")
+	g.state = "talk"
+	g.talk_with = n
+	g.questions_left = 3
+	for cmd in ["press %d", "present %d against " + n.id]:
+		var refused: String = str(g.command(cmd % anon))
+		check("without a named source" in refused and g.questions_left == 3, "and typed, '%s' says why, at no cost: %s" % [cmd, refused])
 	# Everything the picker would offer anyone, off the whole board of a played town.
 	var offered: int = 0
 	var flat: Array = []
