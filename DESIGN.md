@@ -2153,8 +2153,9 @@ world I theorised correct?", and the grimoire reveal is part of the payoff.
     any good executions".
   - **Why it may come down:** in BotC people often volunteer to hang, since the dead can still talk and it usually earns some trust. Here the dead have no voice and no ghost vote. "If 1.5 proves to be overkill … we can sand
     that down."
-  - **First step** (Michael, Dec 29): "yes, let's start with 1 with a bot playing as our target." That's about one good person hanged per ten-person game with the bot playing. Seneschal had asked about the games good wins, and is checking
-    whether the 1 is for those or for all games.
+  - **First step** (Michael, Dec 29): "yes, let's start with 1 with a bot playing as our target." That's one good person hanged per game on average, over **all** the bot's ten-person games, not only the ones good wins (settled the same
+    day). The soft 1.5 stays as the later goal.
+  - **Tracked beside it:** how many of good's wins have no wrongful hanging at all, now about 7 in 10.
   - **Where it stands** (sweeps, ten people): 0.76 a game with the bot making cases (Dynamic, Dec 25, 499 games), and about 0.3 in the games good wins. With nobody playing, 1.23 (The Usual Sinners, Dec 29, 850 games).
   - **It pulls against the win target above:** with the bot, good won 96% of games with no wrongful hanging, 57% with one and 6% with two. Part of that is that games that go badly run longer.
   - No figure is set for the seven-person town.
@@ -2163,12 +2164,18 @@ world I theorised correct?", and the grimoire reveal is part of the payoff.
 - **Arbitrary losses are bugs:** deals where no amount of reasoning finds the Demon, or a
   bluff that can't be broken (the walking-gift bluffs in the Nov 5 sweep).
 - **Measuring against it:**
-  - the analyst bot is the floor;
+  - the passive control, a player who does nothing, is the floor;
   - an oracle bot (knows the grimoire, plays only legal moves with real evidence) is the
     ceiling the town and evil allow (`docs/archive/oracle_sweep_plan.md`);
-  - logged human playtests sit between the two.
+  - the analyst bot stands in for a skilled player (Michael, Dec 29: "Update the bot's role"; it was called the floor before). "It's possible that I've been underestimating the bot, since ultimately it's powered by the
+    same solver logic that drives the NPC concern. So it's possible that the bot's rate is closer to a well-played human than I gave it credit for."
+    - **Better than a person:** it weighs the board with the same model the town uses, and at insight 1.0 it never misses a card.
+    - **Worse than a person:** the things it doesn't do, under **Bot gaps** in [Tech and testing](#tech-and-testing).
+    - `--insight` below 1.0 could stand in for a more ordinary player. Nobody has set a value for that.
+  - logged human playtests are the check on how good a stand-in it is.
   - Sweeps report identification rate, win rate and win-given-identified against the
     target.
+- Dec 25 sweep, analyst bot (Dynamic, ten people, 499 games): names the Demon 86%, wins 66%, against the skilled player's 85–90% and 70–75%.
 - Nov 5 sweep, analyst bot at insight 1.0: names the Demon 72%, wins 53–55%, wins
   67–72% once it has named the Demon.
 - Nov 14 sweep (1,000 paired seeds a cell, the earlier model): bot 65.8% (7 NPCs) and
