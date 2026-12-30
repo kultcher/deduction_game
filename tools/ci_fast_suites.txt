@@ -30,6 +30,7 @@ test_board
 test_board_nominations
 test_bot_m4
 test_build_info
+test_burden_ruled_out
 test_burden_unrequited_walk
 test_burdens_ui
 test_cache_clear_all
