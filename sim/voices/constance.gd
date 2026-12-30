@@ -461,6 +461,7 @@ const LINES = {
 	"question_reply_agree": "Then we are of one mind about {target}.",
 	"question_reply_contradict": "{target}? I confess I cannot see it.",
 	"question_reply_neutral": "I shall weigh that.",
+	"question_reply_killed": "So {name} was abroad on the very night they were killed. I thank you for telling me plainly.",
 	"question_reply_named_me": "Me? That is a grave thing to say, and I trust you do not say it lightly.",
 	"question_reply_named_me_good": "Me? I am obliged to you. I shall not forget it.",
 	"question_reply_vote_yes": "Good. I shall hold you to your word.",

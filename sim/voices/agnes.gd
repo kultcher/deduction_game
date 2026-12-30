@@ -464,6 +464,7 @@ const LINES = {
 	"question_reply_agree": "I'd been thinking the same of {target}, love.",
 	"question_reply_contradict": "{target}? Oh, I don't know. I can't see it myself.",
 	"question_reply_neutral": "Well. I'll think on that.",
+	"question_reply_killed": "Oh, {name}. Out in the dark, that night of all nights. Thank you for telling me, love.",
 	"question_reply_named_me": "Me? Oh, love. You can't mean that.",
 	"question_reply_named_me_good": "Me? Bless you. I won't forget that.",
 	"question_reply_vote_yes": "Good. I'll hold you to it, mind.",

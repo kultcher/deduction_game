@@ -483,6 +483,7 @@ const LINES = {
 	"question_reply_agree": "Ha! Great minds. I'd thought the very same of {target}.",
 	"question_reply_contradict": "{target}? Now that's a twist I can't follow.",
 	"question_reply_neutral": "Hm! I'll mull that over.",
+	"question_reply_killed": "Ah. {name}, on their last night. There's a story in that, and I don't like how it ends.",
 	"question_reply_named_me": "Me? You wound me! You can't mean it.",
 	"question_reply_named_me_good": "Me? Well! That's a kindness I shan't forget.",
 	"question_reply_vote_yes": "Splendid. I'll hold you to it.",
