@@ -2,7 +2,7 @@
 
 Michael, on playtests 80217 and 57096: "Two of the three playtest games have felt pretty low-info in the first day. Might be coincidence but I'd be curious to take a closer look."
 
-**Short answer: he's right that those days were quiet, and it was mostly luck.** The rules for when people claim a gift didn't change. Today's build may be slightly quieter than last week's, but the difference is too small to be sure of.
+**Short answer: he's right that those days were quiet, and it looks mostly like luck.** The rules for when people claim a gift didn't change. Today's build may be slightly quieter than last week's, but the difference is too small to be sure of.
 
 Everything here is counted at the Day 1 meeting, before the first nomination.
 
@@ -33,7 +33,9 @@ Everything here is counted at the Day 1 meeting, before the first nomination.
 | 57096 | 2.4 | 1 | 20% |
 | 80217 | 3.2 | 2 | 26% |
 
-In 57096, Edda came close to claiming three times (47%, 58% and 61%) and stayed quiet each time.
+No one of these is odd by itself. **Three in a row is rare, though, at about 1 in 100,** so I can't rule out something these counts miss. What I can say is that the odds people were given were ordinary.
+
+In 57096, Edda came close to claiming three times (47%, 58%, and 61% when Michael called on her after the vote) and stayed quiet each time.
 
 ## The same 40 towns on three builds
 
