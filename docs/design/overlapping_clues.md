@@ -1,12 +1,14 @@
 # When a case's clues count for less together: tested (Claude-Lantern, Dec 30, 2026)
 
-**Nothing here is in the game.** Michael approved a test (Dec 30: "Yes to both"): weighing a case's clues together never makes them count for less against its target than they did apart.
+**Decided (Michael, Dec 30, through Seneschal): the rule is dropped, and the double count gets fixed.** The rule was dropped because it hardly ever acts, doesn't help the case that prompted it, and mostly rewards repeats of one clue. The fix is being built separately and will get its own PR; nothing here is in the game.
+
+Michael had approved a test (Dec 30: "Yes to both"): weighing a case's clues together never makes them count for less against its target than they did apart.
 
 ## In short
 
-- **I'd not build the rule.** It hardly ever acts, it doesn't fix the case that prompted it, and what it does give back goes mostly to repeats of one clue.
+- **I recommended not building the rule.** It hardly ever acts, it doesn't fix the case that prompted it, and what it does give back goes mostly to repeats of one clue.
 - **I had the cause wrong in 300009.** I'd said the clues against Finnegan overlap. They don't. The case includes Finnegan's own Warden claim, which excuses them being out that night. The game counts that excuse twice.
-- **I'd fix the double count instead.** It's a bug in how a case is added up, and it works both ways: an excuse counts twice in the target's favour, and a claim that doesn't fit the sightings counts twice against them. Fixing it makes some cases land harder and others softer, so it's Michael's call.
+- **I recommended fixing the double count instead.** It's a bug in how a case is added up, and it works both ways: an excuse counts twice in the target's favour, and a claim that doesn't fit the sightings counts twice against them. Fixing it makes some cases land harder and others softer.
 
 ## The double count
 
