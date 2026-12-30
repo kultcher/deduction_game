@@ -1,7 +1,7 @@
 # The Storyteller picks whose hearth the Medium visits, and what it learns
 
 - **Agent:** Claude-Quill
-- **Base:** main at 900a75065
+- **Base:** main at 24e035a6b, with #1706 merged in
 - **Status:** built and tested; golden re-baselined
 - **Next actor:** Bailiff, after Codex. Then Quill, with Beadle, Lantern and Herald, for row 5
 
@@ -28,10 +28,14 @@ Evil's bluff still names the latest victim, since it can't know what the dead kn
 ## Checked
 
 - `test_medium_picks` (new, about 7 s, on the fast list): 16 checks.
-- `test_possible_dead_message` passed before the merge with main. `test_roles_dead`, `test_medium_relay_challenge`, `test_storyteller_batch4` and `test_breathstealer_demon` pass after it. `test_roles_dead` now sets a neutral lean for its check on the order, since leaning evil the
-  answer is different by design.
+- `test_possible_dead_message`, `test_second_hand_readings`, `test_connections_cache`, `test_roles_dead`, `test_medium_relay_challenge`, `test_storyteller_batch4` and `test_safety_lie` pass on the merged code. `test_roles_dead` now sets a neutral lean for
+  its check on the order, since leaning evil the answer is different by design.
 - **Golden:** four of five games are identical. In 54875, Hollis's Medium learns on night 3 that Lian was home, where it heard nothing new.
 - **Not measured:** matched games.
+
+## Merging with main
+
+Good people can now hide behind a harmless made-up reading (`SafetyLie.is_made_up`), and main taught the old fixed order to skip those. The new list of what the dead knew skips them too.
 
 ## The description in the game
 
