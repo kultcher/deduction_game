@@ -1073,6 +1073,42 @@ class Meeting:
 
 
 # ---------------------------------------------------------------- 7. One-on-One Dialogue, Pressing & Disclosure
+## When each gift comes out before the town (sim/reveal_timing.gd; Michael, Dec 29, docs/design/reveal_timing.md).
+class Reveal:
+	## The day by which someone of middling traits, under no pressure, is about as likely as not to have claimed. "At the earliest" is half a day on.
+	const USUAL_DAY = {
+		"archivist": 1.25, "surveyor": 1.0, "gainsayer": 1.0, "clerk": 1.5, "rumormonger": 2.0, "monitor": 2.0,
+		"confessor": 3.0, "diviner": 3.0, "gravedigger": 3.0, "lamplighter": 3.0, "nightwatch": 3.0, "registrar": 3.0,
+		"seer": 3.5, "augur": 3.5, "medium": 3.5, "warden": 4.0, "martyr": 6.0, "veteran": 6.0,
+		"chronicler": 3.0, "coroner": 3.0, "magistrate": 3.0, "psychologist": 3.0, "sexton": 3.0}
+	## Gifts that aren't volunteered before they've fired.
+	const WAITS = ["coroner", "sexton", "chronicler", "gravedigger", "medium", "magistrate", "psychologist"]
+	## Of those, the ones that come out once they have, whatever the day, and how ready they then are; the Coroner at once.
+	const ONCE_FIRED = {"chronicler": 0.3, "sexton": 0.3, "magistrate": 0.3, "psychologist": 0.3, "coroner": 0.7}
+	## Gifts that stay hidden as long as they can.
+	const LATE = ["warden", "martyr", "veteran"]
+	## How ready one is on its usual day: 4 in 10 at that meeting, with the meetings before making it about even. Each day either side is
+	## Meeting.PUBLIC_CLAIM_DAY_SLOPE.
+	const ON_THE_DAY = -0.1
+	## How far a gift that hasn't fired holds its owner back, with no pressure: about 1 in 50 at a meeting. Full pressure or a nomination takes it all away.
+	const WAIT = 0.9
+	## A key reading: worth a day and a half.
+	const KEY_READING = 0.6
+	## A Clerk whose pair has settled itself always comes out.
+	const CLERK_CONFIRMED = 3.0
+	## Before the usual day, how much Insight and Composure count: one both dull and easily rattled (0.2 each) is about three-quarters of a day sooner, and
+	## one both sharp and calm (0.8 each) as much later.
+	const PATIENCE = 0.5
+	## What coming out costs at an accusation, a nomination or the podium, for each day still to go.
+	const COST_PER_DAY = 0.2
+	const COST_MAX = 0.5
+	## How much of a quiet meeting's push reaches the gifts that keep reading, and those that wait or stay hidden. First-night gifts feel all of it.
+	const SILENCE_OTHERS = 0.5
+	const SILENCE_LATE = 0.15
+	## A hanging the town was sure of: this share of the votes.
+	const SURE_SHARE = 0.67
+
+
 class Dialogue:
 	const OPENNESS_BASE_OFFSET = -0.72
 	const OPENNESS_PRIVACY_WEIGHT = 1.0
