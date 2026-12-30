@@ -238,7 +238,8 @@ static func _choose_good(w, s, d, ctx: Dictionary) -> Dictionary:
 				return {"move": "back", "side": "against", "reason": heard}
 	# 4. Vibes: plain liking or distrust.
 	var indisc: float = MindMeeting.indiscretion(s)   # Discretion turned over (Michael, Dec 18)
-	if trust >= Tuning.Meeting.VIBES_TRUST_MIN and sus < Tuning.Meeting.VOUCH_MAX_SUSP:
+	# Nor, having accused them at this meeting, do they say now that they can't believe it of them (playtest 97629: Merritt, of Lian).
+	if trust >= Tuning.Meeting.VIBES_TRUST_MIN and sus < Tuning.Meeting.VOUCH_MAX_SUSP and not MindMeeting.already_accused(w, s, d.id):
 		var f_parts: Dictionary = {"base": Tuning.Meeting.VIBES_BASE, "trust": (trust - Tuning.Meeting.VIBES_TRUST_MIN) * 4.0 * dang, "indiscretion": (indisc - 0.5)}
 		if _mind().decide(w, s, "support_vibes", f_parts, "Speak up for %s?" % d.id, d.id, "for"):
 			return {"move": "vibes", "side": "for"}

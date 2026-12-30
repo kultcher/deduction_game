@@ -104,7 +104,9 @@ func _in_town() -> void:
 	check(float(item.call(mentioned).lean[f.t.id]) < float(item.call(before).lean[f.t.id]) - 0.01, "brought up without accusing them, it's fresh again")
 	# Not that they can't end a hair lower: the same clues are fresh against other people, and suspicions add up to the evil count, so what they take on
 	# comes off everyone else. A rule that left them faded for everyone did no better over ten bot games, and changed far more (Lantern, Dec 30).
-	check(float(accused.posterior[f.t.id]) > float(mentioned.posterior[f.t.id]) + 0.01, "so they look worse accused with it than if it had only been brought up")
+	# Measured against what the mention itself took off, so it doesn't depend on how much the clues found here say (playing out differently on #1710).
+	var eased: float = float(before.posterior[f.t.id]) - float(mentioned.posterior[f.t.id])
+	check(eased > 0.0 and float(accused.posterior[f.t.id]) - float(mentioned.posterior[f.t.id]) > 0.5 * eased, "so accused with it they keep most of what only bringing it up would have taken off")
 	var others: Array = accused["items"].filter(func(i): return i.key == f.it.key)[0].lean.keys().filter(func(p): return p != f.t.id)
 	var fresher: float = float(item.call(accused).attention) / float(item.call(before).attention)
 	check(fresher > 1.0 and others.all(func(p): return absf(float(item.call(accused).lean[p]) - fresher * float(item.call(before).lean.get(p, 0.0))) < 1e-6), "for everyone else the same clues are fresh, as before")

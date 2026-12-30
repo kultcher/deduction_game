@@ -68,7 +68,14 @@ harmless, and `Connections.cache_verify` is clean. It then re-baselines like any
 and its entry below says what moved. The full rule is in CLAUDE.md under "Performance belongs
 to Argon".
 
-### Current baseline (Dec 30, a case freshens only what tells against its target): `baseline_8fd5235`
+### Current baseline (Dec 30, five fixes from playtest 97629): `baseline_bb5b83a`
+
+`tools/golden/baseline_bb5b83a/` is a local Linux capture of `claude/beadle-97629-bugs` at `bb5b83a` (main at `d8d18257` and #1705 at `3f8f18c4` merged in), captured twice and identical. Evil doesn't claim a Burden that proof has ruled out, keeps to one story in private, and nobody speaks up for someone they've accused at the same meeting (Michael, Dec 29-30; playtest 97629).
+- **98933 (10 NPCs):** on day 3 Odette votes yes on Isobel as well, so the nomination fails with 2 votes of 5, where it failed with 1. It starts with someone who had accused a neighbour no longer weighing whether to speak up for them. Still running at day 4.
+- **54875 and 692 (10 NPCs):** from day 3's nominations one person's private random draw differs. Every accusation, nomination, vote and death is the same.
+- **42 and 900:** identical to `baseline_8fd5235`.
+
+### Previous baseline (Dec 30, a case freshens only what tells against its target): `baseline_8fd5235` (replaced Dec 30)
 
 `tools/golden/baseline_8fd5235/` is a local Linux capture of `claude/case-freshens-against` at `8fd5235` (main at `928ef87e` and #1682 at `a4899358` merged in), captured twice and identical. A case brings old clues back only for what they say against its own target (Michael, Dec 29 and 30). Every NPC now also keeps whom each clue was brought up against (`refresh_against`), so all five files change.
 - **42 (7 NPCs):** on day 3 the nomination of Merritt fails with 2 votes of 5, where it failed with 1: Desmond now votes yes. Suspicion moves by up to 3 points. Still running at day 4.
@@ -76,7 +83,7 @@ to Argon".
 - **54875 and 98933 (10 NPCs):** suspicion moves by up to 1 and 2 points. Every word, vote and hanging is the same. Both are still running at day 4.
 - **692 (10 NPCs):** only the new record differs.
 
-### Previous baseline (Dec 30, the Storyteller picks what a Medium learns): `baseline_4976bce` (replaced Dec 30)
+### Earlier baseline (Dec 30, the Storyteller picks what a Medium learns): `baseline_4976bce` (replaced Dec 30)
 
 `tools/golden/baseline_4976bce/` is a local Linux capture of `claude/quill-medium-picks` at `4976bce` (main at `24e035a6` and #1706 merged in), captured twice and identical. The Storyteller picks whose hearth a Medium visits and what it learns there (Michael, Dec 29).
 - **54875 (10 NPCs):** on night 3, Hollis's Medium learns that Lian was home on their last night, where it heard nothing new before. Nobody says, does, votes or suspects anything different. Still running at day 4.
