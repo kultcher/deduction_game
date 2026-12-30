@@ -29,7 +29,8 @@ def games(folder):
                     r = json.loads(line)
                     played[(str(r.get("cell", "")), r["seed"])].append(r)
         for (cell, seed), rows in sorted(played.items()):
-            if rows[-1]["t"] == "end":
+            # autoplay closes a game it gives up on as well, so the end row alone isn't enough.
+            if rows[-1]["t"] == "end" and any(r["t"] == "ev" and r["type"] == "game_over" for r in rows):
                 yield ("%s %d" % (cell, seed)).strip(), rows
 
 
@@ -39,8 +40,11 @@ def tops(row, k):
 
 
 def knows(row):
-    evil = [p for p in row["evil"] if p in row["alive"]]
-    return bool(evil) and set(tops(row, len(evil))) == set(evil)
+    """Every living evil person above everyone else alive: a tie is not knowing."""
+    others = {p: x for p, x in row["posts"]["acts"].items() if p in row["alive"] and p != row["who"]}
+    evil = [x for p, x in others.items() if p in row["evil"]]
+    rest = [x for p, x in others.items() if p not in row["evil"]]
+    return bool(evil) and (not rest or min(evil) > max(rest))
 
 
 def read(rows):

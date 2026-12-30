@@ -50,7 +50,7 @@ func _look(g, cmd: String, seq: int) -> void:
 		var sus: Dictionary = {}
 		var chances: Dictionary = g._workshop_evaluations.get(n.id + ":good", {}).get("proposal", {}).get("connections", {}).get("posterior", {})
 		for p in chances:
-			sus[p] = snappedf(float(chances[p]), 0.001)
+			sus[p] = snappedf(float(chances[p]), 0.000001)
 		if sus.is_empty():
 			continue
 		var now: Array = [int(g.w.day), sus]
