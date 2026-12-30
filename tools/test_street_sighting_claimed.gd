@@ -17,6 +17,8 @@ func _check(ok: bool, label: String) -> void:
 		push_error(label)
 
 func _init() -> void:
+	# Whether a made-up sighting is worth telling has its own suite (test_invented_sightings); here evil tells what it has.
+	preload("res://sim/invented_sightings.gd").enabled = false
 	var g = Game.new()
 	g.detailed_logging = false
 	g.new_case(54875, 10)

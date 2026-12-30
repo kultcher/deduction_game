@@ -258,6 +258,15 @@ static func panel(name: String = "panel") -> StyleBox:
 		_:
 			return flat(color("panel"), Color(0, 0, 0, 0), 0, 0, 10)
 
+## Round a confirmation window: its edge, with room above for the title.
+static func _dialog_frame() -> StyleBox:
+	var sb = flat(color("popup"), color("border"), 2, 6, 0)
+	sb.expand_margin_left = 4
+	sb.expand_margin_right = 4
+	sb.expand_margin_bottom = 4
+	sb.expand_margin_top = 36
+	return sb
+
 static var _serif: Font = null
 
 static func serif() -> Font:
@@ -417,6 +426,12 @@ static func make(mono: Font = null) -> Theme:
 	# Popups and menus: navy with gold edging.
 	th.set_stylebox("panel", "PopupPanel", panel("popup"))
 	th.set_stylebox("panel", "PopupMenu", panel("popup"))
+	# The confirmation windows ("This spends your only ward…"): the same navy and gold, round the title bar too
+	# (Michael, Dec 29; playtest 97629). They were the engine's plain grey, with no edge.
+	th.set_stylebox("panel", "AcceptDialog", flat(color("popup"), Color(0, 0, 0, 0), 0, 0, 14))
+	th.set_stylebox("embedded_border", "AcceptDialog", _dialog_frame())
+	th.set_stylebox("embedded_unfocused_border", "AcceptDialog", _dialog_frame())
+	th.set_color("title_color", "AcceptDialog", color("accent"))
 	th.set_color("font_color", "PopupMenu", text)
 	th.set_color("font_hover_color", "PopupMenu", color("accent"))
 	th.set_stylebox("hover", "PopupMenu", flat(color("panel_alt"), color("border"), 1, 3, 4))

@@ -142,7 +142,7 @@ reads through another tuning constant. An unindexed value is not necessarily unu
 | `WARDEN` | `{ "quiet_night_effect": -0.15, "quiet_night_claim_weight": 0.06, "pick_noise"...` |  | `sim/roles/warden.gd` |
 | `DOWSER` | `{ # A bluffing Dowser's count (sim/roles/dowser.gd generate_bluff_reading; tr...` |  | `sim/roles/diviner.gd`, `sim/roles/dowser.gd` |
 | `HEARTHWITCH` | `{ }` |  | **Removal candidate:** no tracked call site in the audit |
-| `CLERK` | `{ }` |  | **Removal candidate:** no tracked call site in the audit |
+| `CLERK` | `{ # How much slower a careful Clerk is to claim before the town while it hasn...` |  | `sim/roles/clerk.gd`, `sim/world.gd` |
 | `GAINSAYER` | `{ # A Marked soul is named only when the Mark doesn't register as the Demon, ...` | The Gainsayer (docs/roles/gainsayer.md; Michael, Dec 24; experimental). | `sim/roles/gainsayer.gd` |
 | `ARCHIVIST` | `{ # A healthy Archivist's pair can hold the Marked when it registers evil # (...` |  | `sim/roles/archivist.gd`, `workshop/role_constraints.gd` |
 | `GRAVEDIGGER` | `{ "marked_evil_chance": Setup.GRAVEDIGGER_MARKED_EVIL_CHANCE, # A good Graved...` |  | `sim/roles/coroner.gd`, `sim/roles/gravedigger.gd`, `sim/world_meeting.gd` |
@@ -741,8 +741,9 @@ reads through another tuning constant. An unindexed value is not necessarily unu
 | `LOOSE_FRAME_NIGHTS` | `2` |  | `sim/evil.gd` |
 | `FABRICATION_CHECK_MARGIN` | `0.10` |  | `sim/fabrication_check.gd` |
 | `LIE_GAINS_LITTLE` | `0.02` | Truth when the lie gains little (Michael, Dec 18): a fresh made-up reading that would lift the town's chance that evil's frame is evil by less than this is swapped for a true reading of its gift, when evil knows one that's safe for its team (FabricationCheck._truth_instead). | `sim/fabrication_check.gd` |
-| `FABRICATION_NOTICE_BASE` | `0.3` |  | `sim/evil_frames.gd`, `sim/fabrication_check.gd`, `sim/roles/chronicler.gd` |
-| `FABRICATION_NOTICE_INSIGHT` | `0.6` |  | `sim/evil_frames.gd`, `sim/fabrication_check.gd`, `sim/roles/chronicler.gd` |
+| `FABRICATION_NOTICE_BASE` | `0.3` |  | `sim/evil_frames.gd`, `sim/fabrication_check.gd`, `sim/invented_sightings.gd`, `sim/roles/chronicler.gd` |
+| `FABRICATION_NOTICE_INSIGHT` | `0.6` |  | `sim/evil_frames.gd`, `sim/fabrication_check.gd`, `sim/invented_sightings.gd`, `sim/roles/chronicler.gd` |
+| `TOWN_NEARLY_SURE` | `0.75` | The town is nearly sure someone is evil once its good people average this. Then a liar tells no made-up sighting unless it's cornered, and none joins its story (sim/invented_sightings.gd). Michael, Dec 29. | `sim/invented_sightings.gd` |
 | `QUIET_LIE_BLAME_GIFT` | `0.5` | Asked for a made-up reading it was keeping quiet, with nothing better to tell, the chance a liar tells it and says its gift may have been turned (Michael, Dec 11: "like a 50/50 chance"). | `sim/evil.gd` |
 | `FAKE_GOSSIP_PROB` | `0.6` |  | `sim/evil.gd` |
 | `FRAME_MEMORY_BASE` | `0.2` |  | `sim/evil.gd` |
@@ -760,6 +761,7 @@ reads through another tuning constant. An unindexed value is not necessarily unu
 | `EVIL_VOTE_NATURAL_CONF_SCALE` | `0.2` |  | `sim/evil.gd` |
 | `KILL_INFO_CLAIM` | `3.0` | Demon kill target scoring | `sim/evil.gd`, `sim/roles/seer.gd` |
 | `KILL_CLAIM_BY_ROLE` | `{"lamplighter": 2.0, "psychologist": 2.0, "monitor": 2.0, "magistrate": 2.0, ...` | What a publicly claimed gift is worth to the Demon, where it isn't KILL_INFO_CLAIM (Michael, Nov 20). A claimed info gift scores KILL_INFO_CLAIM unless listed; a gift that isn't info scores only if listed. The Sexton's counts while its bell is unrung (it can stop a Scion rising). The Monitor and the Magistrate came down from 3.0 (Michael, Dec 26: the Monitor "doesn't name people", so "it's not quite as dangerous to evil", and the Magistrate to "a similar priority level"). | `sim/evil.gd`, `sim/safety_lie.gd` |
+| `KILL_CLERK_PAIR_SHARE` | `0.5` | What someone a Clerk's pair names is worth to the Demon, as a share of claiming the named gift themselves: "a bit more" (Michael, Dec 26). Half of it while either of the two could be the one. Value approved by Michael, Dec 29. | `sim/evil.gd` |
 | `KILL_IDENTIFIER_ROLES` | `["seer", "augur", "dowser", "diviner", "confessor", "nightwatch"]` | Gifts that can point at the Demon or clear people get one shared bonus on top (Michael, Nov 20). The Night Watch is wanted as much as a Seer: "Match the Seer" (Michael, Dec 28, in place of Nov 29's 3.5, when it learned of everyone who passed). | `sim/evil.gd` |
 | `KILL_IDENTIFIER_BONUS` | `1.0` |  | `sim/evil.gd`, `sim/roles/seer.gd` |
 | `KILL_SPENT_INFO_CLAIM` | `0.0` |  | `sim/evil.gd` |

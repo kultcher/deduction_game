@@ -174,8 +174,9 @@ func _test_ui() -> void:
 	cv.size = Vector2(1600, 900)
 	for i in range(3):
 		await process_frame
-	_check(cv.panels.has("whereabouts") and cv.panel_buttons.has("whereabouts") and cv.location_solver != null, "the Case Board has a Whereabouts panel and dock button")
-	cv.set_panel_open("whereabouts", true)
+	_check(cv.panels.has("whereabouts") and not cv.panel_buttons.has("whereabouts") and cv.location_solver != null, "the Case Board has a Whereabouts panel, with no button of its own along the bottom")
+	cv.workshop.location_solver_requested.emit({})
+	_check(cv.panels["whereabouts"].visible, "it opens from the Workshop")
 	var panel = cv.location_solver
 	panel.set_question({"kind": "place", "day": g.w.day, "loc": "tavern"})
 	_check(not panel.commit_btn.disabled and panel.last_result.rows.size() == g.w.npcs.size(), "a watched day enables Commit, a row per person")

@@ -77,7 +77,7 @@ static func _sighting(w, n, t_id: String) -> Dictionary:
 	if n.is_evil():
 		for k in w.evil_plan.get("fake_sightings", {}):
 			var fs = w.evil_plan["fake_sightings"][k]
-			if fs is Dictionary and str(k).begins_with(n.id + ":") and str(fs.get("who", "")) == t_id and _evil().street_story_fits(n, fs):
+			if fs is Dictionary and str(k).begins_with(n.id + ":") and str(fs.get("who", "")) == t_id and _evil().street_story_fits(n, fs) and load("res://sim/invented_sightings.gd").tells(w, n, fs):
 				var b: Dictionary = fs.duplicate(true)
 				if not b.has("kind"):
 					b["kind"] = "saw"

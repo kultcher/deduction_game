@@ -169,8 +169,8 @@ static func _build(m) -> void:
 				speak.tooltip_text = "No one else will rise unless something new is said."
 			if not m.g.presented_today:
 				m._button(m.actions, "Present a case…", func(): Pickers.card(m, "Present a case…",
-					func(c): return c["kind"] == "deduction", func(num, _x): m._run("present %d" % num), false,
-					false, "" if m.g.board.any(func(c): return c["kind"] == "deduction" and not c.get("deleted", false)) else NO_CASES_NOTE, true))
+					func(c): return c["kind"] == "deduction", func(num): m._run("present %d" % num), false,
+					"" if m.g.board.any(func(c): return c["kind"] == "deduction" and not c.get("deleted", false)) else NO_CASES_NOTE, true))
 			# Call on someone to share what they haven't said (withheld readings, Michael, Nov 22).
 			var call = m._button(m.actions, "Call on…", func(): pass)
 			call.disabled = GameMeeting.called_on_today(m.g)
@@ -180,7 +180,7 @@ static func _build(m) -> void:
 			# Take back a filed case in public (BACKLOG "Believable public revisions", Nov 18).
 			var taking: Callable = func(c): return Pickers.can_take_back(m.g, c)
 			var take_back = m._button(m.actions, "Take back a case…", func(): Pickers.card(m, "Take back a case in public",
-				taking, func(num, _x): Pickers.confirm_withdraw(m, num), false))
+				taking, func(num): Pickers.confirm_withdraw(m, num), false))
 			if not m.g.board.any(taking):
 				take_back.disabled = true
 				take_back.tooltip_text = "You haven't presented a case yet."
@@ -493,7 +493,7 @@ static func talk(m, w) -> void:
 			break
 	m._button(m.actions, "Present a card…", func(): Pickers.card(m, "Present a card to %s" % n.name,
 		func(c): return Pickers.reacts_to(n, c),
-		func(num, extra): m._run(("present %d" % num) + extra), false, true,
+		func(num): m._run("present %d" % num), false,
 		# In a talk too, the note and the Workshop button when no case is about them (playtest 35941, U10).
 		NO_CASE_NOTE % n.name if GameMeeting.nomination_cases(m.g, n.id).is_empty() else "", true))
 	m._button(m.actions, "Leave", func(): m._run("bye"))
@@ -517,8 +517,8 @@ static func _present_on_nominee(m, nominee: String) -> void:
 	var none: bool = GameMeeting.nomination_cases(m.g, nominee).is_empty()
 	var put = m._button(m.actions, "Present a case about them…", settled(m, func():
 		Pickers.card(m, "Present a case about %s" % nm_name,
-			func(c): return GameMeeting.nomination_case_rejection(m.g, c, nominee) == "", func(num, _x): m._run("case %d" % num), false,
-			false, NO_CASE_NOTE % nm_name if GameMeeting.nomination_cases(m.g, nominee).is_empty() else "", true)))
+			func(c): return GameMeeting.nomination_case_rejection(m.g, c, nominee) == "", func(num): m._run("case %d" % num), false,
+			NO_CASE_NOTE % nm_name if GameMeeting.nomination_cases(m.g, nominee).is_empty() else "", true)))
 	if m.g.statement_used:
 		put.disabled = true
 		put.tooltip_text = "You've already put a case on this nomination."

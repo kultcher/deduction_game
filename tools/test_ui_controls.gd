@@ -222,7 +222,7 @@ func hide_rows():
 	var ctx = {"day": 1, "phase": 0, "blocks": C.BLOCKS.keys(), "people": [{"id": "a", "name": "A"}, {"id": "b", "name": "B"}], "rows_by": "place", "selected_blocks": ["square", "hill"], "hide_unselected": true}
 	var hidden = Layout.layout(cards, "places", ctx)
 	check(hidden.rows.map(func(row): return row.id) == ["square", "hill"], "several explicit row filters are ORed with existing selected-first order")
-	check(hidden.pinned == [2] and JSON.stringify(cards) == original, "hiding rows preserves pins, cards and links")
+	check(JSON.stringify(cards) == original, "hiding rows preserves cards and links")
 	ctx.selected_blocks = []
 	check(Layout.layout(cards, "places", ctx).rows.size() == 4, "no active row selection leaves every row visible")
 	ctx.rows_by = "person"

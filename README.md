@@ -63,10 +63,9 @@ with the mouse; the typed prompt still works as a fallback.
   about them.
 - **The case board** is a full screen of its own: three views (**Places & sightings**,
   **Statements**, **Process**), pan and zoom, day navigation, filter chips, and red strings
-  between related cards. Overlays from the bottom-left dock (**Card List**, **Profile**,
+  between related cards. Overlays from the bar along the bottom (**Card List**, **Profile**,
   **Notes**, **Roles**) can be moved and resized. Right-click a card to add it to the Case
-  Workshop or hide it. Filed cases wait in a tray under the grid and pin to the board
-  where you drop them.
+  Workshop or hide it. The Card List holds your filed cases too.
 - **The Case Workshop** slides out from the case board's right edge (drag or click its
   handle; **More > Case Workshop** opens it). Double-click or drag board cards onto it;
   drag them back out to remove them. Build a case there: a premise (click its fields to
