@@ -10,6 +10,7 @@ extends SceneTree
 const Seeds = preload("res://tools/fixture_seeds.gd")
 const Evil = preload("res://sim/evil.gd")
 const Invented = preload("res://sim/invented_sightings.gd")
+const Mind = preload("res://sim/mind.gd")
 const Tuning = preload("res://sim/tuning.gd")
 const Doubt = preload("res://workshop/own_gift_doubt.gd")
 
@@ -49,7 +50,7 @@ func _run(f: Dictionary) -> void:
 	var l = f.l
 	var t = f.t
 	w.day = 3
-	w.decision_draw_override = func(_d, _p, _who, topic, _target, _event, draw, _n): return {"sighting_notice": notice, "sighting_cost": cost}.get(topic, draw)
+	w.decision_draw_override = func(_d, _p, _who, topic, _target, _event, draw, _n): return {"sighting_notice": notice, "sighting_cost": cost, "direct_night_sightings": 0.0}.get(topic, draw)
 	_think(w, l.id, 0.3)
 	_think(w, f.mate.id, 0.3)
 	var s: Dictionary = {"kind": "saw", "who": t.id, "loc": "", "block": l.home_block, "day": 2, "phase": 3, "how": "window", "detail": "street"}
@@ -95,12 +96,33 @@ func _run(f: Dictionary) -> void:
 	l.told_to["town|sighting:%s:%s:2:3:%s" % [l.id, t.id, l.home_block]] = true
 	check(tells.call(), "once told, it's told")
 	l.told_to.clear()
+	_asked_again(w, l, t)
+	cost = 0.0
 	l.info_log.append({"role": "nightwatch", "day": 2, "phase": 3, "fake": true, "shared": false, "data": {"block": l.home_block, "who": t.id, "out": true}, "text": "test"})
 	check(tells.call(), "a bluffed Night Watch's report isn't held to this")
 	l.info_log.pop_back()
+	# A frame it would keep to itself is nothing to press a nomination with.
+	var pocket := func() -> float: return Evil.scapegoat_readiness(w, l, t).pocket_ammo
+	var kept: float = pocket.call()
+	var omen_kept: float = Evil.omen_push_heat(w, l, t).heat
+	cost = 0.99
+	check(tells.call() and pocket.call() > kept and Evil.omen_push_heat(w, l, t).heat > omen_kept, "one it would tell makes it readier to nominate, one it would keep back doesn't (%.2f, %.2f)" % [pocket.call(), kept])
+	cost = 0.0
 	# Read as chances, not as the suspicion a vote goes by, which runs lower (90566: 60 where people were at 82 or more).
 	for m in w.living_good():
 		m.suspicion[l.id] = Tuning.Mind.MAX_SUSPICION
 	check(not Invented.nearly_sure(w, l.id), "the town's chances are what's read")
 	w.decision_draw_override = Callable()
 	check(range(5).map(func(_i): return tells.call()).all(func(x): return x == tells.call()), "asked again, it answers the same")
+
+## Asked about the night by the Demonologist, it tells; asked again when it wouldn't tell it now, it says the same (Bailiff's review, Dec 30).
+func _asked_again(w, l, t) -> void:
+	var saw := func() -> bool: return Mind.answer_night(w, l, 2).facts.any(func(x): return str(x.get("kind", "")) == "sighting" and t.id in x.get("subject", []))
+	cost = 0.0
+	check(not saw.call(), "asked about that night when it wouldn't tell, it keeps it back")
+	cost = 0.99
+	check(saw.call() and Invented.told_player(l, t.id, 2), "asked when it would, it tells the Demonologist")
+	cost = 0.0
+	check(saw.call(), "asked again when it wouldn't tell it now, it stands by what it said")
+	check(not Evil._bluff_reason_options(w, l, t).any(func(o): return "I saw them out" in o), "but doesn't bring it before the town")
+	l.told_to.clear()

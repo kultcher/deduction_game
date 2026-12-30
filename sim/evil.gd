@@ -3410,8 +3410,9 @@ static func fake_night_sighting(w, n, nd: int, vantage: String = "", how: String
 			w.evil_plan[held_key] = true
 			w.dlog.think(n.id, "lie", "Holds back its made-up sighting of %s on %s %s: seen while out, and it has claimed no gift that takes it out at night." % [w.by_id[r["who"]].name if w.by_id.has(r["who"]) else r["who"], C.block_name(r["block"]), C.spoken_when(nd, -1)], {"held": true})
 		return null
-	# Is it worth telling, as things stand now? (Michael, Dec 29)
-	return r if InventedSightings.tells(w, n, r) else null
+	# Is it worth telling, as things stand now? (Michael, Dec 29) What it has told the Demonologist it stands by when asked again, there or at the
+	# podium, rather than say now that it saw nobody (Bailiff's review, Dec 30).
+	return r if InventedSightings.told_player(n, str(r.get("who", "")), nd) or InventedSightings.tells(w, n, r) else null
 
 ## A made-up sighting told to the Demonologist (in private or at the podium) is a lie: logged
 ## once per member and night, at the telling (playtest 52102: the plan's planted frame came from
@@ -3572,7 +3573,8 @@ static func scapegoat_readiness(w, n, t) -> Dictionary:
 	var has_fake_sighting: bool = false
 	for k in w.evil_plan.get("fake_sightings", {}):
 		var fs = w.evil_plan["fake_sightings"][k]
-		if k.begins_with(n.id + ":") and fs is Dictionary and fs.get("who", "") == t.id:
+		# One it would keep to itself is nothing to press a nomination with (Bailiff's review, Dec 30).
+		if k.begins_with(n.id + ":") and fs is Dictionary and fs.get("who", "") == t.id and InventedSightings.tells(w, n, fs):
 			has_fake_sighting = true
 			break
 	if has_unshared_fake or has_fake_sighting:
@@ -3599,7 +3601,8 @@ static func omen_push_heat(w, n, t) -> Dictionary:
 	var framed: bool = n.info_log.any(func(e): return e.get("fake", false) and not e.get("shared", false) and t.id in Gifts.implicated(e) and not Gifts.withdrawn(e))
 	for k in w.evil_plan.get("fake_sightings", {}):
 		var fs = w.evil_plan["fake_sightings"][k]
-		if fs is Dictionary and fs.get("who", "") == t.id:
+		var teller = w.by_id.get(str(k).get_slice(":", 0))
+		if fs is Dictionary and fs.get("who", "") == t.id and teller != null and InventedSightings.tells(w, teller, fs):
 			framed = true
 	var heat: float = h + (Tuning.Evil.EVIL_POCKET_FRAME_BONUS if framed else 0.0)
 	return {"heat": heat, "score": clampf(heat - vote_cooloff(w, n.id, t.id), 0.0, 1.2)}

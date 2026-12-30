@@ -8,7 +8,8 @@
 ##   4. Cornered (the town nearly sure of it, and badly exposed), a liar may still try it, whatever the cost.
 ## A liar thinks of this as it does of a reading that would give it away (FabricationCheck: BASE + INSIGHT x Insight), so careless ones slip.
 ## Not asked of a bluffed Night Watch's report, nor a sighting that repeats one (Michael: "Leave the Night Watch part out for now"), nor one the
-## town has already heard. The draws are its own, seeded by who is lying about whom and which night, so asking again gives the same answer.
+## town has already heard. Asked again about a night by the Demonologist, or at the podium in front of them, a liar stands by what it told them
+## (told_player, in Evil.fake_night_sighting). The draws are its own, seeded by who is lying about whom and which night, so asking again gives the same answer.
 extends RefCounted
 
 const Tuning = preload("res://sim/tuning.gd")
@@ -51,6 +52,11 @@ static func lost_story(w, n, who: String, night: int) -> String:
 
 static func told_town(n, who: String, night: int) -> bool:
 	return n.told_to.keys().any(func(k): return str(k).begins_with("town|sighting:%s:%s:%d:" % [n.id, who, night]))
+
+
+## Whether `n` has told the Demonologist it saw `who` out that night (Mind's answer about a night, or about a person).
+static func told_player(n, who: String, night: int) -> bool:
+	return n.told_to.has("player|saw:%s:%d" % [who, night])
 
 
 ## Whether the day's planter could be `n`: someone the town would still believe, or who's cornered.
