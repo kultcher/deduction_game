@@ -8,6 +8,7 @@ Lines marked *(Michael)* are Michael's. The rest is Vicar's proposal, and every 
 ## The aim
 
 - **People should think differently from each other,** so the town splits early and argues *(Michael: "create drama earlier")*.
+  **Later on Dec 29** Michael leaned towards slowing the town down being enough in most cases, without everyone "on an entirely different page". See [DESIGN.md](../../DESIGN.md#how-the-town-should-reason-the-direction-michael-dec-28).
 - **The modules stay small** *(Michael)*: simple rules without much logic of their own, in different combinations for different people.
 - **The player's cases must still land,** above all late in the game *(Michael)*.
 
