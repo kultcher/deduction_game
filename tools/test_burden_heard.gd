@@ -10,6 +10,7 @@ const Mind = preload("res://sim/mind.gd")
 const Tuning = preload("res://sim/tuning.gd")
 const LiveEvidence = preload("res://workshop/live_evidence.gd")
 
+var town = 0   # the seed of the town _init found
 var checks = 0
 var fails = 0
 
@@ -92,8 +93,41 @@ func _nights() -> void:
 	Burdens.town_keeps(w, o, general)
 	check(_count(late, o) == 1 and _count(l, o) == 3, "whoever hadn't heard it is told, and only them (%d, %d)" % [_count(late, o), _count(l, o)])
 
+## A love told in the speaking round, then given again as the reason they were out when they're nominated; and the other way round. The confession in
+## the defence is drawn by hand, and so is the night they're accused of. One confession, counted once (Lantern, Dec 30; seed 300009).
+func _love_in_defence(told_first: bool) -> void:
+	var f: Dictionary = FixtureSeeds.search(2, _pick, 10, town, 1)   # the town _init found, dealt afresh
+	check(not f.is_empty(), "a town with an Unrequited seen out (setup only)")
+	if f.is_empty():
+		return
+	var w = f.g.w
+	var o = f.o
+	var l = f.l
+	for n in w.living():   # set by hand: nobody has heard of it yet
+		var mind = n.shadow if n.is_evil() and n.shadow != null else n
+		for k in mind.ledger.keys():
+			var card = mind.ledger[k].get("meta", {}).get("workshop_card", {})
+			if card is Dictionary and str(card.get("kind", "")) == "secret" and str(card.get("source", "")) == o.id:
+				mind.ledger.erase(k)
+	var love: Dictionary = Burdens.with_errand(w, o, {"kind": "secret", "subject": [o.id], "owner": o.id, "source": o.id, "public": true})
+	if told_first:
+		Burdens.town_keeps(w, o, love)
+	var block: String = str(o.history[w.time_key(f.night, 3)]).trim_prefix("night:")
+	w.decision_draw_override = func(_d, _p, _who, topic, _t, _e, draw, _n): return 0.0 if topic == "defence_confess" else draw
+	o.claim_public = false
+	w.open_nomination(l.id, o.id)
+	var seen: Dictionary = {"kind": "sighting", "subject": [o.id], "source": l.id, "day": f.night, "phase": 3, "block": block, "how": "street", "text": "%s was out" % o.name}
+	var ans: Dictionary = Mind.defend_self(w, o, l.id, [seen])
+	if not told_first:
+		Burdens.town_keeps(w, o, love)
+	var held: Dictionary = _held(l, o)
+	check("secret" in ans.moves and _count(l, o) == 1, "a love %s is kept once (%s, %d)" % ["told the town and then given in a defence" if told_first else "given in a defence and then told the town", ans.moves, _count(l, o)])
+	check(str(held.get("content", {}).get("beloved", "")) == str(o.beloved), "and names whom they love")
+
 func _others() -> void:
 	_nights()
+	_love_in_defence(true)
+	_love_in_defence(false)
 	# Marked: the real holder answers evil's bluff in the speaking round, and both are remembered.
 	var f: Dictionary = _dealt("marked")
 	check(not f.is_empty(), "a town with someone Marked")
@@ -149,6 +183,7 @@ func _init() -> void:
 	var w = f.g.w
 	var o = f.o
 	var l = f.l
+	town = f.seed
 	print("seed %d: %s, seen by %s on night %d" % [f.seed, o.id, l.id, f.night])
 	check(w.living().all(func(m): return m == o or _held(m, o).is_empty()), "nobody holds the confession before it's made")
 	Mind.refresh_beliefs(w, l, "before")
