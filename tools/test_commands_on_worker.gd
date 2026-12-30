@@ -5,6 +5,9 @@
 extends SceneTree
 
 const Game = preload("res://game/game.gd")
+const Seeds = preload("res://tools/fixture_seeds.gd")
+const TOWNS := 12      # how many towns _town tries
+const MOST := 80       # and how many commands it gives each
 
 var checks := 0
 var fails := 0
@@ -45,13 +48,40 @@ static func _next(g) -> String:
 		"night": return "sleep"
 	return "wait"
 
+## A town played without the screen, passively, until its Day 2 or later has a crime scene to search and someone is then nominated:
+## {"seed", "g", "commands"}. Setup only: it says nothing about where a command runs.
+static func _town() -> Dictionary:
+	for seed_v in range(Seeds.SEEDS_FROM, Seeds.SEEDS_FROM + TOWNS):
+		var g := Game.new()
+		g.detailed_logging = false
+		g.new_case(seed_v, 7)
+		var commands: Array = []
+		var searched: bool = false
+		while commands.size() < MOST and g.state != "over":
+			var cmd: String = _next(g)
+			if not searched and g.state == "day" and g.w.day >= 2 and not g.w.scenes.is_empty():
+				cmd = "search"
+				searched = true
+			commands.append(cmd)
+			g.command(cmd)
+			while g.meeting_streaming():
+				g.testimony_step()
+			if cmd == "hear" and searched:
+				return {"seed": seed_v, "g": g, "commands": commands}
+	return {}
+
 func _run() -> void:
+	var town: Dictionary = _town()
+	check(not town.is_empty(), "a town with a crime scene to search and then a nomination (setup only)")
+	if town.is_empty():
+		quit(1)
+		return
 	scene = load("res://ui/main.tscn").instantiate()
 	scene.show_script_at_start = false
 	scene.pacing_enabled = false
 	root.add_child(scene)
 	await _frames()
-	scene.seed_box.value = 42
+	scene.seed_box.value = int(town.seed)
 	scene.size_opt.select(0)
 	scene._new_case()
 	await _frames()
@@ -82,38 +112,24 @@ func _run() -> void:
 		popup.append(up[0])
 	check(popup == [false, true], "the popup comes up for slow work and not for quick (%s)" % str(popup))
 
-	# A whole case to its first nomination, against the same one played without the screen.
-	var ref := Game.new()
-	ref.new_case(42, 7)
+	# That case again on the screen, command for command.
+	var ref = town.g
 	var ran := {}
-	var searched := false
-	var steps: int = 0
 	var streamed := false
-	while steps < 80 and scene.g.state != "over" and not (ran.has("hear") and searched):
-		steps += 1
-		if scene.g.meeting_streaming():
-			while scene.g.meeting_streaming() or scene._stream != null:
-				streamed = streamed or scene._worker_thread != null
-				if scene.meeting_view.stage.waiting() > 0:
-					scene.meeting_view.stage.advance()
-				await process_frame
-			scene.meeting_view.stage.skip_all() if scene.meeting_view.stage.has_method("skip_all") else null
-			await _frames()
-			continue
+	for cmd in town.commands:
 		scene.inspect_pages.clear()
 		scene._phase_held = false
 		scene.conversation_finished = false
-		var cmd: String = _next(scene.g)
-		if not searched and scene.g.state == "day" and scene.g.w.day >= 2 and not scene.g.w.scenes.is_empty():
-			cmd = "search"
-			searched = true
 		var got: Dictionary = await _do(cmd)
 		ran[cmd.get_slice(" ", 0)] = got.worker
-		ref.command(cmd)
-		while ref.meeting_streaming():
-			ref.testimony_step()
+		while scene.g.meeting_streaming() or scene._stream != null:
+			streamed = streamed or scene._worker_thread != null
+			if scene.meeting_view.stage.waiting() > 0:
+				scene.meeting_view.stage.advance()
+			await process_frame
+		await _frames()
 	check(streamed, "the town's testimony is worked out there too, from its first speaker")
-	check(searched and ran.get("search", false), "a search ran on the worker (%s)" % str(ran))
+	check(ran.get("search", false), "a search ran on the worker (%s)" % str(ran))
 	check(ran.get("hear", false), "and so did 'hear'")
 	check([scene.g.w.day, scene.g.w.phase, scene.g.state] == [ref.w.day, ref.w.phase, ref.state] and scene.g.w.rng.state == ref.w.rng.state, "and the case came out as it does without the screen (day %d, %s)" % [scene.g.w.day, scene.g.state])
 	check(not scene._cmd_busy and scene._worker_thread == null and not scene.deliberating.visible and not scene.cmd_blocker.visible, "nothing is left up")

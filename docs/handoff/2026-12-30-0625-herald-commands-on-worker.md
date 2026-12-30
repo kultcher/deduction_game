@@ -24,10 +24,11 @@ on the main one. Found by Argon and Seneschal; asked for by Seneschal, Dec 30.
 | Test juror, after an edit | 0.15 s |
 | Old-news and pull steps | 0.04 to 0.12 s typical, 0.5 s at worst, only while the player's hands are still |
 | The why panel | 0.5 to 1.0 s |
-| "Connections" (on its button) | 2.8 s |
 
-Only "Connections" holds the window long enough to notice. It isn't changed here.
+None of it holds the window long enough to matter. The "Connections" list (`_show_connections`) takes 2.8 s, but nothing in the game opens it: it's dead
+code, to be removed with the board tidy-up.
 
-**Checked.** `test_commands_on_worker` is new (27 checks; 13 fail on main), run headless and with a real window. It takes about 24 s, so it isn't on the
+**Checked.** `test_commands_on_worker` is new (28 checks; 13 fail on main), run headless and with a real window. It finds its town
+with a bounded, setup-only search (Codex on #1703). It takes about 24 s, so it isn't on the
 fast list. `test_worker_overlap` (also with a real window), `test_worker_reads`, `test_deliberating_overlay`, the two tutorial suites, `test_ui`,
 `test_ui_controls`, `test_meeting_stream`, `test_meeting_stage` and `test_playtest_release` pass.
