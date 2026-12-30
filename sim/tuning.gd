@@ -1065,9 +1065,11 @@ class Meeting:
 # ---------------------------------------------------------------- 7. One-on-One Dialogue, Pressing & Disclosure
 ## When each gift comes out before the town (sim/reveal_timing.gd; Michael, Dec 29, docs/design/reveal_timing.md).
 class Reveal:
-	## The day by which someone of middling traits, under no pressure, is about as likely as not to have claimed. "At the earliest" is half a day on.
+	## The day by which someone of middling traits, under no pressure, is about as likely as not to have claimed. "At the earliest" is half a day on. Below 1
+	## is a gift that comes out at the first chance it gets. Everyone is asked two or three times a meeting: in turn, when something said stirs them, and once
+	## more if it's been quiet.
 	const USUAL_DAY = {
-		"archivist": 1.25, "surveyor": 1.0, "gainsayer": 1.0, "clerk": 1.5, "rumormonger": 2.0, "monitor": 2.0,
+		"archivist": 0.75, "surveyor": 0.5, "gainsayer": 0.5, "clerk": 1.25, "rumormonger": 2.0, "monitor": 2.0,
 		"confessor": 3.0, "diviner": 3.0, "gravedigger": 3.0, "lamplighter": 3.0, "nightwatch": 3.0, "registrar": 3.0,
 		"seer": 3.5, "augur": 3.5, "medium": 3.5, "warden": 4.0, "martyr": 6.0, "veteran": 6.0,
 		"chronicler": 3.0, "coroner": 3.0, "magistrate": 3.0, "psychologist": 3.0, "sexton": 3.0}
@@ -1077,13 +1079,14 @@ class Reveal:
 	const ONCE_FIRED = {"chronicler": 0.3, "sexton": 0.3, "magistrate": 0.3, "psychologist": 0.3, "coroner": 0.7}
 	## Gifts that stay hidden as long as they can.
 	const LATE = ["warden", "martyr", "veteran"]
-	## How ready one is on its usual day: 4 in 10 at that meeting, with the meetings before making it about even. Each day either side is
-	## Meeting.PUBLIC_CLAIM_DAY_SLOPE.
-	const ON_THE_DAY = -0.1
+	## How ready one is on its usual day: 3 in 10 each time it's asked. Each day before takes off EARLY_SLOPE, so that it hardly comes out sooner by itself;
+	## each day after adds Meeting.PUBLIC_CLAIM_DAY_SLOPE.
+	const ON_THE_DAY = -0.2
+	const EARLY_SLOPE = 0.8
 	## How far a gift that hasn't fired holds its owner back, with no pressure: about 1 in 50 at a meeting. Full pressure or a nomination takes it all away.
 	const WAIT = 0.9
-	## A key reading: worth a day and a half.
-	const KEY_READING = 0.6
+	## A key reading: worth about a day.
+	const KEY_READING = 0.8
 	## A Clerk whose pair has settled itself always comes out.
 	const CLERK_CONFIRMED = 3.0
 	## Before the usual day, how much Insight and Composure count: one both dull and easily rattled (0.2 each) is about three-quarters of a day sooner, and

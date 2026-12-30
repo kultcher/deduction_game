@@ -56,12 +56,13 @@ func _lean(w, n, role: String) -> float:
 func _p(x: float) -> float:
 	return 1.0 / (1.0 + exp(-4.0 * x))
 
-## The chance of having claimed by `day`, with no pressure and nothing learned.
+## The chance of having claimed by `day`, with no pressure and nothing learned, asked twice at each meeting: in turn, and once more when something said
+## stirs them.
 func _by(w, n, role: String, day: int) -> float:
 	var none := 1.0
 	for d in range(1, day + 1):
 		w.day = d
-		none *= 1.0 - _p(_lean(w, n, role))
+		none *= pow(1.0 - _p(_lean(w, n, role)), 2.0)
 	return 1.0 - none
 
 func _read(role: String, data: Dictionary, day: int = 1) -> Dictionary:
@@ -69,8 +70,8 @@ func _read(role: String, data: Dictionary, day: int = 1) -> Dictionary:
 
 func _usual_days() -> void:
 	var w = _town()
-	for c in [["surveyor", 1, 0.3, 0.6], ["archivist", 1, 0.2, 0.5], ["clerk", 2, 0.5, 0.8], ["rumormonger", 2, 0.35, 0.65], ["confessor", 3, 0.35, 0.65], ["registrar", 3, 0.35, 0.65],
-			["seer", 3, 0.15, 0.4], ["warden", 3, 0.05, 0.3], ["veteran", 4, 0.0, 0.1]]:
+	for c in [["surveyor", 1, 0.6, 0.85], ["archivist", 1, 0.45, 0.75], ["clerk", 1, 0.15, 0.45], ["clerk", 2, 0.65, 0.95], ["rumormonger", 2, 0.35, 0.65], ["confessor", 2, 0.0, 0.2], ["confessor", 3, 0.35, 0.65], ["registrar", 3, 0.35, 0.65],
+			["seer", 3, 0.05, 0.3], ["seer", 4, 0.6, 0.9], ["warden", 3, 0.0, 0.2], ["veteran", 4, 0.0, 0.1]]:
 		var n = _holder(w, c[0])
 		var by: float = _by(w, n, c[0], c[1])
 		check(by >= c[2] and by <= c[3], "%s: %d%% have claimed by day %d" % [c[0], roundi(100 * by), c[1]])
@@ -78,10 +79,10 @@ func _usual_days() -> void:
 	check(_by(w, _holder(w, "seer", 0.2), "seer", 3) > mid and _by(w, _holder(w, "seer", 0.8), "seer", 3) < mid, "the dull and easily rattled speak sooner, the sharp and calm later")
 	var small = _town(7)
 	check(_by(small, _holder(small, "confessor"), "confessor", 2) > _by(w, _holder(w, "confessor"), "confessor", 2) + 0.2, "in a seven-person town it comes a day sooner")
-	check(is_equal_approx(Reveal.usual_day(small, _holder(small, "surveyor"), "surveyor"), 1.0), "though a day 1 gift stays on day 1")
+	check(is_equal_approx(Reveal.usual_day(small, _holder(small, "surveyor"), "surveyor"), RevealT.USUAL_DAY.surveyor), "though a day 1 gift stays on day 1")
 	var clerk = _holder(w, "clerk")
 	clerk.info_log = [_read("clerk", {"role": "warden", "pair": [w.npcs[1].id, w.npcs[2].id]})]
-	check(is_equal_approx(Reveal.usual_day(w, clerk, "clerk"), 2.5), "a Clerk shown a gift the Demon badly wants waits a day longer")
+	check(is_equal_approx(Reveal.usual_day(w, clerk, "clerk"), RevealT.USUAL_DAY.clerk + 1.0), "a Clerk shown a gift the Demon badly wants waits a day longer")
 
 func _waits() -> void:
 	var w = _town()

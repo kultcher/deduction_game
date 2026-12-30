@@ -77,7 +77,7 @@ static func score(w, n, role: String, parts: Dictionary) -> void:
 		parts["gift_has_fired"] = float(Tuning.Reveal.ONCE_FIRED[role])
 		return
 	var early: float = usual_day(w, n, role) - float(w.day)
-	parts["usual_day"] = Tuning.Reveal.ON_THE_DAY - Tuning.Meeting.PUBLIC_CLAIM_DAY_SLOPE * early
+	parts["usual_day"] = Tuning.Reveal.ON_THE_DAY - (Tuning.Reveal.EARLY_SLOPE if early > 0.0 else Tuning.Meeting.PUBLIC_CLAIM_DAY_SLOPE) * early
 	if early > 0.0:
 		parts["patience"] = Tuning.Reveal.PATIENCE * minf(early, 1.0) * ((0.5 - float(n.traits.get("insight", 0.5))) + (0.5 - float(n.traits.get("composure", 0.5))))
 
