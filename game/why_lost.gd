@@ -150,8 +150,9 @@ static func _missed(job: Dictionary) -> void:
 				told.append(m)
 		elif from != "" and -m.moves[from] >= Tuning.WhyLost.CARD_MIN:
 			away.append(m.merged({"from": from}))
-	var rest: Array = job.board.cards.filter(func(id): return not told.any(func(m): return m.card.id == id))
-	if away.is_empty() or (not told.is_empty() and _chances(job, rest).get(job.who, 0.0) < Tuning.WhyLost.STOOD_OUT):
+	# Every card about them, not only those that told enough to show: several small ones can do it together (Codex on #1718).
+	var rest: Array = job.board.cards.filter(func(id): return not job.about.has(id))
+	if away.is_empty() or _chances(job, rest).get(job.who, 0.0) < Tuning.WhyLost.STOOD_OUT:
 		_finish(job, "missed", told.slice(0, Tuning.WhyLost.CARDS_SHOWN).map(func(m): return m.card))
 		return
 	# Whom the player last guessed comes first, with the card that says the most about them; then whatever moved anyone else the most.

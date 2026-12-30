@@ -13,7 +13,7 @@
 
 ## Small calls made on Michael's behalf
 
-- **"Mostly by ruling out"** means that without the cards about the Demon, the board would still have pointed to them.
+- **"Mostly by ruling out"** means that without any of the cards about the Demon, small ones and lies included, the board would still have pointed to them (Codex on #1718).
 - **Only one kind is shown,** so a board with both needs no new joining words.
 - **A card is about the Demon** if it names them, is a night's watch on their block, or is a trace they left. "These cards told the most" now shows only those, so a card
   that says nothing of the Demon is left out there too.
@@ -28,4 +28,5 @@
 - **Golden:** identical on all five games.
 - Three other saved towns, by eye. 84166 on Day 3 and 90566 still show the card about the Demon. 84166 on Day 4 and 54667 now show whom the board ruled out.
 - Working it out on 80217 took about 17 seconds here, in the background as before. It adds one more weighing to what was there.
+- **On screen,** at 1920 x 1080 (and by Herald at 1280 x 720 with the largest text): nothing cut off or overlapping, with three people too.
 - **Not measured:** how often each kind comes up across lost games.

@@ -315,8 +315,8 @@ func _ruled_out() -> void:
 func _who_first(g) -> void:
 	var card := func(id: String, demon: float, moves: Dictionary) -> Dictionary: return {"card": {"id": id, "text": id}, "moved": demon, "moves": moves.merged({"bart": demon})}
 	var heard: Dictionary = Picks.board_heard(g, Live.view(g), "bart")
-	var none: Dictionary = heard.merged({"cards": []}, true)
-	var shown := func(guess: String, moved: Array, about: Dictionary = {}, board: Dictionary = none) -> Dictionary:
+	var none: Dictionary = heard.merged({"cards": []}, true)   # without the cards about the Demon nobody stands out
+	var shown := func(guess: String, moved: Array, about: Dictionary = {}, board: Dictionary = heard) -> Dictionary:
 		g.set_meta(DailyGuess.META_LOCKED, {"picks": [{"id": guess, "type": "demon"}]})
 		var job := {"g": g, "done": false, "result": {}, "todo": [], "board": board, "who": "bart", "people": ["fenwick", "merrin", "bart"], "odds": {"bart": 0.9}, "untrue": {}, "about": about, "moved": moved}
 		WhyLost._show(job)
@@ -331,8 +331,12 @@ func _who_first(g) -> void:
 	check(order.call(shown.call("", [f3, f1, f2, both])) == [["fenwick", ["f1", "f2", "f3"]]], "with no guess, whatever ruled anyone out the most")
 	check(shown.call("merrin", [weak]).line == "Your board pointed to %s, the Demon." % g.w.by_id.bart.name, "a card that rules nobody out by enough isn't shown")
 	var named: Dictionary = card.call("named", 0.3, {"fenwick": -0.2, "merrin": -0.1})
-	var told: Dictionary = shown.call("merrin", [named, f1], {"named": true})
+	var told: Dictionary = shown.call("merrin", [named, f1], {"named": true}, none)
 	check(told.cards.map(func(c): return c.id) == ["named"] and told.away.is_empty() and told.line.ends_with("These cards told the most:"), "when the Demon wouldn't have stood out without the cards about them, those are shown, as before")
 	# The whole board points to Bartholomew without the card injected here.
-	var spare: Dictionary = shown.call("merrin", [named, f1], {"named": true}, heard)
+	var spare: Dictionary = shown.call("merrin", [named, f1], {"named": true})
 	check(spare.cards.is_empty() and order.call(spare) == [["fenwick", ["f1"]]], "and when they would have, it was the others being ruled out")
+	# Several small ones about the Demon did it together, none of them enough to show: here every card on the board counts as about them.
+	var small: Dictionary = card.call("small", 0.04, {"fenwick": -0.02, "merrin": -0.02})
+	var together: Dictionary = shown.call("merrin", [small, f1], heard.cards.reduce(func(d, id): return d.merged({id: true}), {"small": true}))
+	check(together.away.is_empty() and together.cards.is_empty() and together.line == "Your board pointed to %s, the Demon." % g.w.by_id.bart.name, "nor is it put down to ruling out the others when several small cards about the Demon did it (Codex on #1718)")
