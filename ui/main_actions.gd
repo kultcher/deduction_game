@@ -353,7 +353,10 @@ static func day(m, w) -> void:
 				m._button(m.actions, "Talk to %s (at %s)" % [n.name, w.loc_name(l)], func(): m._run("talk " + n.id), C.npc_color(n.id)).tooltip_text = TermDefs.TIPS.talk_across
 	if not m.g.loc.begins_with("home_") and not C.is_player_building(m.g.loc):
 		# Named for the place (Michael, Dec 21; playtest 35941, U5).
-		m._button(m.actions, "Search %s" % w.loc_name(m.g.loc), func(): m._run("search"))
+		var search_btn: Button = m._button(m.actions, "Search %s" % w.loc_name(m.g.loc), func(): m._run("search"))
+		if GameDayNight.searched_scene(m.g, m.g.loc):   # (Michael, Dec 30)
+			search_btn.disabled = true
+			search_btn.tooltip_text = GameDayNight.ALREADY_SEARCHED % w.loc_name(m.g.loc)
 	if m.g.loc == "town_hall":
 		var th_open: bool = w.phase in [C.MORNING, C.AFTERNOON]
 		var th_left: int = w.town_hall_uses_left
@@ -386,7 +389,8 @@ static func place_shortcut(m, loc: String) -> Dictionary:
 		return {}
 	var w = m.g.w
 	if w.scenes.has(loc):
-		return {"label": "Search %s" % w.scenes[loc]["name"], "cmds": ["go " + loc, "search"]}
+		return {"label": "Search %s" % w.scenes[loc]["name"], "cmds": ["go " + loc, "search"],
+			"disabled": GameDayNight.searched_scene(m.g, loc), "tip": GameDayNight.ALREADY_SEARCHED % w.scenes[loc]["name"] if GameDayNight.searched_scene(m.g, loc) else ""}
 	match loc:
 		"town_hall":
 			var shut: String = records_refusal(m)

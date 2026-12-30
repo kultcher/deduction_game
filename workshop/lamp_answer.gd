@@ -58,6 +58,34 @@ static func choices(view: Dictionary, card: Dictionary) -> Array:
 	return out
 
 
+## `choices`, and after each group's the script's walkers that never go out on such a night, with why: they're shown greyed, so a player
+## sees they weren't forgotten (Michael, Dec 30; playtest 80217, where the Medium was missing from a count of the night before anyone had died).
+## The reason is the rule, never a fact about the town: it would read as word of a real Warden.
+static func with_resting(view: Dictionary, card: Dictionary) -> Array:
+	var night: int = int(card.get("night", -1))
+	var offered: Array = choices(view, card)
+	var out: Array = offered.filter(func(c): return c.group == "evil")
+	var hunters: Array = (["demon"] if view.get("demon_walks", true) else []) + view.get("script_minions", []).filter(func(r): return r == "maniac")
+	for role in hunters:
+		if not out.any(func(c): return c.role == role):
+			out.append(_choice("evil", role).merged({"why": RESTS[role]}))
+	out.append_array(offered.filter(func(c): return c.group == "gift"))
+	for role in view.get("script_walkers", []):
+		if not _out_on(view, role, night):
+			out.append(_choice("gift", role).merged({"why": RESTS.get(role, RESTS_FIRST % C.role_name(role))}))
+	return out + offered.filter(func(c): return c.group == "burden")
+
+const RESTS_FIRST := "The %s doesn't go out on Night 0."   # for a role with no line below; none needs it today
+const RESTS := {   # wording: Michael, Dec 30
+	"medium": "The Medium only goes out once the Demon has killed.",
+	"demon": "The Demon doesn't hunt on Night 0.",
+	"maniac": "The Maniac doesn't hunt on Night 0.",
+	"warden": "A Warden has no one to guard before the Demon can strike.",
+	"confessor": "A Confessor hears no confessions on Night 0.",
+	"sexton": "A Sexton can't toll the bell on Night 0.",
+}
+
+
 ## Whoever a Confessor says they heard that night: called from their bed, they were out, though they'd swear they were home (Michael, Dec 27).
 ## "" is someone the Confessor heard but can't name: one more person out (Michael, Dec 27). Not on a claim since taken back.
 static func _confessed(view: Dictionary, card: Dictionary, night: int) -> Array:
