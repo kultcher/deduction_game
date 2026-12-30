@@ -32,26 +32,26 @@
 
 *The aim (Michael, Dec 29): "make sure that the game doesn't become a forgone conclusion where the case is entirely solved and the player (and town) is just going through the motions on the last days."*
 
-**The measure, to keep using:** a good person knows the team when every evil person still alive is at the top of their list. The town knows when most of the living good do.
+**The measure, to keep using:** a good person knows the team when every evil person still alive is at the top of their list, above everyone else alive. The town knows when most of the living good do.
 
 | Over 13 games | Today | 1.5x | 2x | 10% | 20% |
 |---|---|---|---|---|---|
 | Games where the town came to know | 8 | 6 | 5 | 6 | 6 |
-| Days left when it did | 0 0 0 0 1 1 1 2 | 0 0 0 0 0 1 | 0 0 1 1 2 | 0 0 0 0 1 1 | 0 0 1 1 1 2 |
-| Hangings from then on, evil / good | 9 / 1 | 6 / 0 | 6 / 1 | 6 / 1 | 9 / 1 |
+| Days left when it did | 0 0 0 0 1 1 1 2 | 0 0 0 0 0 1 | 0 0 1 1 2 | 0 0 0 0 1 1 | 0 0 1 1 1 1 |
+| Hangings from then on, evil / good | 9 / 1 | 6 / 0 | 6 / 1 | 6 / 1 | 8 / 1 |
 | Good people hanged (per game) | 8 (0.6) | 12 (0.9) | 11 (0.8) | 12 (0.9) | 13 (1.0) |
 | Games with no good person hanged | 8 | 5 | 5 | 6 | 6 |
 | Good's wins | 8 | 8 | 7 | 6 | 6 |
 
-- **Once the town knows, it's nearly always right to the end.** 36 of the 40 hangings from then on were of somebody evil.
+- **Once the town knows, it's nearly always right to the end.** 35 of the 39 hangings from then on were of somebody evil.
 - **With nobody playing,** the town came to know in 3 of 5 games today, and in none or one with styles. With the bot, it was 5 of 8 today and 4 to 6 with styles.
 
 **Who knows the whole living team,** as people's days:
 
 | | Today | 1.5x | 2x | 10% | 20% |
 |---|---|---|---|---|---|
-| End of Day 2 | 11 of 78 | 13 of 78 | 10 of 77 | 14 of 78 | 17 of 78 |
-| End of Day 3 | 21 of 58 | 16 of 52 | 23 of 56 | 16 of 54 | 14 of 53 |
+| End of Day 2 | 11 of 78 | 13 of 78 | 10 of 77 | 14 of 78 | 15 of 78 |
+| End of Day 3 | 21 of 58 | 16 of 52 | 22 of 56 | 16 of 54 | 14 of 53 |
 | End of Day 4 | 15 of 38 | 11 of 33 | 14 of 34 | 12 of 29 | 10 of 32 |
 | First thought after a hanging, all days | 27 of 71 | 27 of 79 | 35 of 85 | 24 of 72 | 27 of 76 |
 | End of Day 3, hanged evil people included | 20 of 58 | 13 of 52 | 18 of 56 | 15 of 54 | 13 of 53 |
