@@ -84,6 +84,7 @@ test_defend_replies
 test_deliberating_overlay
 test_delusional_reading
 test_demon_candidates
+test_demon_lives
 test_demon_types
 test_demon_when_hanged
 test_dialogue
