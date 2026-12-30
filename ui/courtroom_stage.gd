@@ -61,7 +61,7 @@ var portrait_tween: Tween
 ## at rest they're the same picture. The rigs stay loaded until the meeting closes (rest_puppets), about 11 MB each.
 var puppet_host: Node
 var _rigs: Dictionary = {}         # person id -> their loaded scene
-var _rigs_coming: Dictionary = {}  # person id -> true, while theirs loads
+var _rigs_coming: Dictionary = {}  # person id -> whether it's still wanted, while theirs loads
 var _puppet_frames: int = 0        # frames until the new puppet has drawn itself and can be shown
 var _reduced = null                # as last told, or null for the saved setting
 var speaker_label: Label
@@ -650,7 +650,10 @@ func _finish(was_busy: bool) -> void:
 
 
 func _load_rig(id: String) -> void:
-	if _rigs.has(id) or _rigs_coming.has(id) or not PuppetPortrait.has(id):
+	if _rigs_coming.has(id):
+		_rigs_coming[id] = true
+		return
+	if _rigs.has(id) or not PuppetPortrait.has(id):
 		return
 	if ResourceLoader.load_threaded_request(PuppetPortrait.SCENES[id]) == OK:
 		_rigs_coming[id] = true
@@ -676,10 +679,13 @@ func _drop_puppet() -> void:
 	puppet_host = null
 
 
-## The meeting is over or out of sight for the day: the rigs are let go.
+## The meeting is over or out of sight for the day: the rigs are let go, and any still loading are dropped when they
+## arrive (Codex on #1700).
 func rest_puppets() -> void:
 	_drop_puppet()
 	_rigs = {}
+	for id in _rigs_coming:
+		_rigs_coming[id] = false
 
 
 ## Reduced motion changed (More or Settings): the puppet showing now, and any made later.
@@ -696,9 +702,12 @@ func _tend_puppet() -> void:
 		var state: int = ResourceLoader.load_threaded_get_status(path)
 		if state == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
 			continue
+		var wanted: bool = _rigs_coming[id]
 		_rigs_coming.erase(id)
 		if state == ResourceLoader.THREAD_LOAD_LOADED:
-			_rigs[id] = ResourceLoader.load_threaded_get(path)
+			var rig = ResourceLoader.load_threaded_get(path)   # taken either way, or the loader keeps it
+			if wanted:
+				_rigs[id] = rig
 	var seen: bool = is_visible_in_tree()
 	if puppet_host == null and seen and not current.is_empty():
 		_load_rig(current.speaker)   # let go while the player looked at the map, say

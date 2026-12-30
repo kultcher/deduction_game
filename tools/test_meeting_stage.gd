@@ -193,6 +193,16 @@ func _test_puppets() -> void:
 	_check(stage.muted_banner.visible and stage.puppet_host != null and not stage.puppet_host.puppet.talking, "a silenced speaker's mouth stays shut")
 	stage.clear()
 	_check(stage.puppet_host == null and stage.portrait.texture == VNPortraits.texture("agnes"), "clearing the stage takes the puppet with it")
+	stage.push([_speech("greta", "Greta", "Goodbye.")])
+	stage.clear()
+	holder.hide()
+	stage.rest_puppets()
+	_check(stage._rigs_coming.has("greta"), "the meeting closes while a rig is still loading")
+	waited = 0
+	while not stage._rigs_coming.is_empty() and waited < 3000:
+		waited += 1
+		await process_frame
+	_check(stage._rigs_coming.is_empty() and stage._rigs.is_empty(), "and it isn't kept when it arrives")
 	holder.queue_free()
 	await process_frame
 
