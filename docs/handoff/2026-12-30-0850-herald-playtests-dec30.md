@@ -16,5 +16,5 @@
 
 **Not here:** the fifteen approved lines for two clues that clash. They wait on Lantern for how to tell a clash.
 
-**Checked.** `test_map_scene_marks`, `test_lamp_answer` and `test_card_risk_words` cover the three. The Workshop, map, confessor, worker and tutorial suites
+**Checked.** `test_map_scene_marks`, `test_lamp_answer`, `test_lamp_picker` and `test_card_risk_words` cover the three. The Workshop, map, confessor, worker and tutorial suites
 pass. The cards were looked at in a render.
