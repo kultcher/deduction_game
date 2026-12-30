@@ -90,8 +90,9 @@ func file_case_on_dorian() -> int:
 		var txt: String = str(c.get("text", ""))
 		return txt.begins_with("Night 2 lookout") or (txt.begins_with("Desmond says they saw Constance")) or (txt.begins_with("Constance (as Seer, night 2)")))
 
-## Lost with nobody hanged: day 3 is waited out, then on day 4 the player goes after Agnes, which only ties with the town's vote on
-## Desmond. Day 3 begins again with its own note, as nobody was the wrong person (Michael, Dec 28).
+## Lost with nobody hanged: day 3 is waited out, then on day 4 the player goes after Agnes, and votes for Greta once Desmond nominates her, which ties
+## with the town's vote on Desmond. (Nominating Agnes was enough until the town knew the Demon must be alive: Michael, Dec 29. Now the town hangs Desmond
+## unless the player helps him, the "free win" Michael chose to leave, Dec 28.) Day 3 begins again with its own note, as nobody was the wrong person (Michael, Dec 28).
 func _lose_with_nobody_hanged(at_checkpoint: int) -> void:
 	act("bye")
 	var hanged: bool = false
@@ -108,9 +109,9 @@ func _lose_with_nobody_hanged(at_checkpoint: int) -> void:
 			"night":
 				act("sleep")
 			"nomination":
-				var mine: bool = w.meeting["pending"]["by"] == "player"
+				var wrong: bool = w.meeting["pending"]["nominee"] != "dorian"
 				act("hear")
-				act("vote yes" if mine else "vote no")
+				act("vote yes" if wrong else "vote no")
 			"meeting":
 				if w.day == 4 and not ("player" in w.meeting["nominators"]):
 					act("nominate agnes raw")

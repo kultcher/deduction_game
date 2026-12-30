@@ -251,7 +251,14 @@ func _run() -> void:
 func _drawn_at(w, n, key: String, p: float) -> Dictionary:
 	w.evil_plan["dead_inventions"].erase(key)
 	w.decision_draw_override = func(_day, _phase, _who, topic, _target, _event, draw, _size): return p if topic == "dead_invention" else draw
-	return Evil.dead_invention(w, n)
+	# The reading it makes up is sometimes one evil keeps to itself (it would clear the Demon's frame), and then nothing is drawn. It's asked again until there's
+	# one to draw on, so that what's tested is the chance (Lantern, Dec 30: seed 100004, which the search finds since the Demon must be alive).
+	var got: Dictionary = {}
+	for _try in 20:
+		got = Evil.dead_invention(w, n)
+		if w.evil_plan["dead_inventions"].has(key):
+			break
+	return got
 
 
 ## A day-3 game with a dead good soul that never claimed before the town, dead on day 2 or later, a living Minion who isn't

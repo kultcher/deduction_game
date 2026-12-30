@@ -99,4 +99,9 @@ func _presets() -> void:
 		_check(left_out.has(pair[1]) and left_out[pair[1]].begins_with(left_out[pair[0]]), pair[1] + " leaves out all its normal preset does")
 		for what in ["assets/art/*", "assets/ui/*", "ui/puppets/*.tscn", "assets/audio/music/town_square_*"]:
 			_check(what in left_out[pair[1]] and not what in left_out[pair[0]], "%s leaves out %s, and the normal one doesn't" % [pair[1], what])
+	# The old expression portraits ship only if the game can show them (release size; Michael, Dec 29).
+	var switching: bool = preload("res://ui/vn_portraits.gd").EXPRESSION_SWITCHING_ENABLED
+	for normal in ["Windows Desktop", "Linux (smoke test)"]:
+		for what in ["assets/art/cast_expressions/*", "assets/art/portrait_expression_poc/*"]:
+			_check((what in left_out[normal]) != switching, "%s leaves out %s only while expressions are switched off" % [normal, what])
 	_check(left_out["Windows (no art)"] == left_out["Linux (no art, smoke test)"], "both no-art presets leave out the same things")

@@ -176,6 +176,34 @@ func _run() -> void:
 	check(right.all(func(e): return e.data.out) and [demon, good[0]].all(func(m): return right.any(func(e): return e.data.who == m.id)), "the rest of the time it saw someone really out there, either of them: an evil soul isn't picked before a good one")
 	check(broken.all(func(e): return (e.data.out and e.data.who == frame) or (not e.data.out and e.data.who == demon.id)), "and leaning evil at the murder, it clears the Demon or sees evil's frame there")
 	check(all_broken.all(func(e): return e.data.out or e.data.who != frame), "never clearing that frame")
+	# Wrong but not one of evil's (Michael, Dec 29): it didn't see a good person who did walk there. Asked of what it draws from.
+	var pals: Array = good.filter(func(m): return m.id != frame)
+	_night(w, [[demon, "docks"], [pals[0], "docks"], [pals[1], "docks"], [pals[2], "market"]])
+	var false_ones: Array = rdef._options(w, wm, "docks", rdef._faces(w, wm, "docks"), true)
+	var suspicions: Dictionary = {}
+	for m in w.living_good():
+		suspicions[m.id] = m.suspicion.duplicate()
+		for x in w.npcs:
+			m.suspicion[x.id] = 0.1
+	for x in w.npcs.filter(func(x): return x.is_evil()).slice(0, 2) + [pals[1]]:   # injected: whom the town suspects
+		for m in w.living_good():
+			m.suspicion[x.id] = 0.9
+	var rank: Array = st.town_rank(w)
+	check(st.is_suspected(rank, pals[1].id) and not st.is_suspected(rank, pals[0].id), "of the two good people who walked there, the town suspects one (injected)")
+	check(rdef._denied(w, "docks", false_ones) == [{"who": pals[1].id, "out": false}], "it says it didn't see that one, who'll look like a liar")
+	for m in w.living_good():
+		m.suspicion[pals[1].id] = 0.1
+		m.suspicion[pals[2].id] = 0.9
+	check(rdef._denied(w, "docks", false_ones).map(func(o): return o.who) == w.npcs.filter(func(m): return m in [pals[0], pals[1]]).map(func(m): return m.id), "with neither suspected, either of them, and nobody who wasn't there")
+	_night(w, [[demon, "docks"]])
+	check(rdef._denied(w, "docks", rdef._options(w, wm, "docks", rdef._faces(w, wm, "docks"), true)).is_empty(), "with only evil out there, nobody fits")
+	st.lean = "neutral"
+	st.mode = "neutral"
+	check(_reads(w, wm, "docks", 60).filter(func(e): return not e["true"]).all(func(e): return (e.data.out and e.data.who == frame) or (not e.data.out and e.data.who == demon.id)), "and then a wrong one helps evil, whatever the lean")
+	st.lean = "evil"
+	st.mode = "evil"
+	for m in w.living_good():
+		m.suspicion = suspicions[m.id]
 	_night(w, [])
 	var home: String = good[1].home_block
 	right = _reads(w, wm, home, 200).filter(func(e): return e["true"])

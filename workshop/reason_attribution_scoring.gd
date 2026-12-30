@@ -65,6 +65,7 @@ static func public_view_from_world(w, supposed_victim: String = "") -> Dictionar
 			"modifiers": w.case_script.secrets.duplicate() if w.case_script != null else C.SECRET_MOD_LIST.duplicate(),
 			"roles": true,
 			"identities": true,
+			"demon_lives": not (w.game_over and w.winner == "good"),
 		},
 	}
 	return view

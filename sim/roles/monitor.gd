@@ -69,6 +69,11 @@ func generate_reading(w, n, _ctx: Dictionary, _mind) -> Dictionary:
 		# Batch 3 (Michael, Dec 6): which walker is read is the Storyteller's. Leaning evil, a good
 		# walker (an evil one's real role would expose it); leaning good, an evil one.
 		chosen = st.choose(w, "monitor_walker", walkers, func(m): return -1.0 if m.is_evil() else 1.0, {"for": n.id}) if st != null else w.pick(walkers)
+		# Then, on that side, someone whose gift normally stays home comes first: the town can check later why they were out (Michael, Dec 28).
+		if st != null and st.is_active() and not _stays_home(str(chosen.role)):
+			var odd: Array = walkers.filter(func(m): return m.is_evil() == chosen.is_evil() and _stays_home(str(m.role)))
+			if not odd.is_empty():
+				chosen = st.choose(w, "monitor_stays_home", odd, Callable(), {"for": n.id})
 		true_role = chosen.role
 		real_role = chosen.role
 		# One roll, as everywhere else: a Marked soul registers at the Storyteller's per-lean rate
@@ -87,7 +92,7 @@ func generate_reading(w, n, _ctx: Dictionary, _mind) -> Dictionary:
 
 	if broken and st != null and st.is_active():
 		why = "poisoned" if n.poisoned else "delusional"
-		var got: Array = _broken_reading(w, n, chosen, true_walked, true_role, active_script_roles, st)
+		var got: Array = _broken_reading(w, n, walkers, true_role, active_script_roles, st)
 		walked = bool(got[0])
 		role = str(got[1])
 		st.note_reading(w, st.broken_cause(n), n, [chosen.id] if chosen != null else [], role if walked else "nobody", real_role if true_walked else "nobody")
@@ -378,31 +383,61 @@ func override_night_sightings(_w, n, nd: int, reported: Array = []) -> Dictionar
 	return {"handled": true, "reported": filtered}
 
 
-## A broken Monitor's reading under the Storyteller (batch 3): never what really passed.
-## Plausible readings are Michael's evil-lean ones (Dec 7): a real passer framed as a Minion; with
-## nobody out, a made-up Poisoner or Changeling, to confuse the town's read of its Minion. The
-## rest are the old draw's: nobody, or another role in play. [walked, role].
-func _broken_reading(w, n, chosen, true_walked: bool, true_role: String, roles: Array, st) -> Array:
-	var C = content()
-	var NONE: String = "~nobody"
-	var minions: Array = roles.filter(func(r): return C.is_minion(str(r)))
-	var plausible: Array = []
-	if true_walked:
-		plausible = minions.filter(func(r): return r != true_role)
-	else:
-		plausible = minions.filter(func(r): return r in ["poisoner", "changeling"])
-		if plausible.is_empty():
-			plausible = minions.duplicate()
-	var arbitrary: Array = []
-	if true_walked:
-		arbitrary.append(NONE)
-	for r in roles:
-		if r != true_role and r not in plausible and r not in arbitrary:
-			arbitrary.append(r)
-	arbitrary = arbitrary.filter(func(x): return x not in plausible)
-	var picked = st.choose_mistaken(w, "monitor_broken", plausible, arbitrary, {"for": n.id, "truth": true_role if true_walked else "nobody"})
-	if picked == null or str(picked) == NONE:
-		if not true_walked:
-			return [true, str(roles[0]) if not roles.is_empty() else ""]  # nothing else to say: a role it never saw
-		return [false, ""]
-	return [true, str(picked)]
+## Whether whoever has `role` normally stays home: a gift that doesn't walk, or a Demon that kills from where it sleeps (Codex on #1668).
+static func _stays_home(role: String) -> bool:
+	return not _walks(role) and (not content().is_demon(role) or content().is_day_demon(role))
+
+
+static func _walks(role: String) -> bool:
+	return bool(content().ROLES.get(role, {}).get("night_walk", false))
+
+
+## A broken Monitor's reading, [walked, role] (Michael, Dec 28; docs/roles/monitor.md, Part 1). `passers`: everyone who crossed its street. Never "a
+## Monitor", nor the role of anyone who passed, nor `read`, which its gift would have shown. Every false reading has a purpose:
+##   - an evil passer bluffing a gift that walks is backed up: it names that gift;
+##   - it names a Minion that isn't in play and fits the night, by the rules evil's bluff keeps (FalseMinion.for_night);
+##   - or it casts doubt on a good person (_doubts). Leaning evil, only on one the town already suspects.
+func _broken_reading(w, n, passers: Array, read: String, roles: Array, st) -> Array:
+	var ctx: Dictionary = {"for": n.id, "truth": read if not passers.is_empty() else "nobody"}
+	var pools: Dictionary = broken_pools(w, n, passers, read, st)
+	var picked = st.choose_mistaken(w, "monitor_broken", pools.plausible, pools.arbitrary, ctx)
+	if picked == null:
+		# Nothing with a purpose fits: "nobody" if someone passed, else a role that walks.
+		var left: Array = roles.filter(func(r): return not r in _never(passers, read))
+		var walking: Array = left.filter(func(r): return _walks(str(r)))
+		picked = NOBODY if not passers.is_empty() else st.choose_mistaken(w, "monitor_broken", walking if not walking.is_empty() else left, [], ctx)
+	return [false, ""] if picked == null or str(picked) == NOBODY else [true, str(picked)]
+
+
+const NOBODY = "~nobody"
+
+## What it draws from: {plausible, arbitrary}, as Storyteller.choose_mistaken takes them. Leaning evil it's a plausible one.
+static func broken_pools(w, n, passers: Array, read: String, st) -> Dictionary:
+	var never: Array = _never(passers, read)
+	var backed: Array = []
+	for m in passers.filter(func(x): return x.is_evil()):
+		var bluff: String = str(m.claimed_role) if m.claim_public else str(w.evil_plan.get("bluffs", {}).get(m.id, ""))
+		if _walks(bluff) and not bluff in never and not bluff in backed:
+			backed.append(bluff)
+	if not backed.is_empty():
+		return {"plausible": backed, "arbitrary": []}
+	var minions: Array = load("res://sim/false_minion.gd").for_night(w, n, n.home_block, w.day).filter(func(r): return not r in never)
+	var rank: Array = st.town_rank(w)
+	var doubts: Array = _doubts(w, n, passers, never, func(_m): return true)
+	return {"plausible": minions + _doubts(w, n, passers, never, func(m): return st.is_suspected(rank, m.id)), "arbitrary": doubts if not doubts.is_empty() else minions}
+
+static func _never(passers: Array, read: String) -> Array:
+	return ["monitor", read] + passers.map(func(m): return str(m.role))
+
+## What would cast doubt on a good person `on` picks (Michael, Dec 28): "nobody", when one whose gift walks did pass, so that they look like a liar; or
+## the walking gift of one who was elsewhere, so that their account of the night looks wrong. Not a gift that stays home, which only an Unrequited
+## would explain, so the story would soon fall apart; nor of someone the town has seen proven good.
+static func _doubts(w, n, passers: Array, never: Array, on: Callable) -> Array:
+	var able: Callable = func(m): return m != n and not m.is_evil() and _walks(str(m.role)) and not w.proven_good(m.id) and on.call(m)
+	var out: Array = []
+	if passers.any(able):
+		out.append(NOBODY)
+	for m in w.living():
+		if not m in passers and able.call(m) and not str(m.role) in never and not str(m.role) in out:
+			out.append(str(m.role))
+	return out

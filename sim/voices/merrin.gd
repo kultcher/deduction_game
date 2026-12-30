@@ -176,6 +176,8 @@ const LINES = {
 	"chime_other": "Not that! I dread it's {name}!",
 	"chime_no_hang": "True, alas! But not the gallows!",   # Michael, Dec 22
 	"chime_would_hang": "Can it be so? Yet to the gallows with them!",   # Michael, Dec 22
+	"chime_moved_on": "Oh, but now it's {name} I dread!",   # Michael, Dec 29
+	"reply_moved_on": "But oh, it's {name} it fills me with dread of, more than {target}!",   # Michael, Dec 29
 	"augur_reading_hot": "Hot! Hot! In the {phase} of {day}, at {building}, the Demon was there with me! Heaven help us!",
 	"augur_reading_warm": "Warm! In the {phase} of {day}, at {building}, evil was close by! I knew it!",
 	"augur_reading_cold": "Cold, thank heaven. In the {phase} of {day}, at {building}, no evil came near me.",

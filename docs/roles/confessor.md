@@ -85,6 +85,8 @@ honest guess. For evil, it's a lie that hides its night's work. The real Confess
 
 ## Hiding and revealing
 
+**When it reveals (Michael, Dec 29):** About day 3. See [reveal_timing.md](../design/reveal_timing.md). Not built.
+
 - **It holds back early,** and more than it first did (Nov 29).
 - **It comes forward for someone it called** when they're in real danger, more readily as the days pass (Nov 29).
 

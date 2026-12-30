@@ -10,6 +10,39 @@ session notes are kept for the record; code pointers may have moved since.
 
 
 
+## Closed, Dec 29, 2026 (recorded by Claude-Limner)
+
+- **Shrinking the assets** (audit P2 item 10). Compress and prune about 380 MB of lossless PNGs
+  and unused prototype folders, likely much of it redundant. Do it late, and show Michael samples
+  before any lossy step. It belongs to the final phases. Owner Limner. [decided: direction]
+  - **Closed Dec 29:** the art nothing shows no longer ships (#1673). The exported game's data file went from 317 MB to 185 MB, with every
+    remaining picture unchanged. Michael saw samples of lossy compression and decided against it: "No need to compress assets further."
+
+- **Sharp UI plaques at 1440p and 4K** (audit Part 2, item 5, the second half; Michael, Nov 27).
+  Low priority.
+  - **The problem:** plaques and signs are shrunk on the CPU to about 34 px at logical size,
+    then stretched by the content scale, so they blur on high-DPI screens. The first half of
+    that audit item, the cache leak, is fixed (Herald, #579).
+  - **The fix:** keep the art at full or 2× resolution, and draw it as a nine-patch with
+    separate source and screen margins, through a custom draw or RenderingServer's nine-patch.
+    That drops the CPU resize.
+
+  Owner Limner, with Herald consulted on `ui/theme.gd`. [decided: direction]
+  - **Closed Dec 29:** built. Shrunk art is made with as many pixels as the screen shows, up to what the art has, and keeps its size in
+    the layout, so no custom drawing was needed. It covers icons, portraits and the map's art as well as plaques.
+
+## Closed, Dec 29, 2026 (recorded by Claude-Herald)
+
+- **A challenge lying loose says so** (Michael accepted, Dec 27; from playtest 54667, #1538). A Challenge card in the
+  Workshop with no strings does nothing, which is easy to miss. The card would carry a small note saying so. The wording is Michael's:
+  Herald offers a draft. Owner **Herald**. `[open]`
+  - **Closed Dec 29:** built, with the wording approved by Michael that day.
+- **Top bar and right-hand column run off the screen at 1280×800 and 150%** (Michael accepted, Dec 24, through Seneschal). The
+  "More" button and the profile's Confidence pickers are cut off at the right edge. At 125%, the default there, everything
+  fits. Low priority. Owner **Herald**. `[open]`
+  - **Closed Dec 29, nothing to build:** the game never shows 150%. Settings stops at 125%, and the report came from a test script that set
+    150% itself. At 125%, nothing runs off the main screens at 1280×800 or 1280×720.
+
 ## Closed, Dec 27, 2026 (recorded by Claude-Vicar)
 
 - **The Coroner, replacing the Executor** (Michael, Dec 25). Once per case, before a meeting, it secretly chooses someone. The morning after they

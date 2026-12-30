@@ -192,7 +192,7 @@ allows experimental Demons):
 - **Demon:** walks to its victim's block each night and kills one person.
 - **Breathstealer:** each night walks to someone's home; that person is silenced the next day
   and dies the following night.
-- **Vindictus:** kills as the Demon does. If a Minion was hanged that day, nobody can be seen
+- **Vindictus:** kills as the Demon does. If a Minion was hanged that day, it can't be seen
   out that night.
 - **Hexer:** never walks, but hexes a public place by day; one of the good people who work or
   idle there dies that night.
@@ -386,7 +386,7 @@ workshop/watch_reports.gd, lamp_answer.gd, coroner_list.gd, withdrawn_claims.gd
                   how the judge reads a watch's list, a Lamplighter answered by role, a
                   Coroner's list, and a claim taken back
 workshop/maniac.gd, dark_nights.gd
-                  the Maniac's hunting nights, and nights nobody could be seen on (Vindictus)
+                  the Maniac's hunting nights, and nights the Demon couldn't be seen on (Vindictus)
 workshop/burden_case.gd, reply_reason.gd
                   the "X holds a Burden" premise, and why a case moved the listener who heard it
 workshop/case_assumptions.gd, canvas_tabs.gd
