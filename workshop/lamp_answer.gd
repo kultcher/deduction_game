@@ -50,7 +50,12 @@ static func choices(view: Dictionary, card: Dictionary) -> Array:
 				if not tolls.is_empty() and not tolls.any(func(c): return int(c.data.night) == night):
 					continue
 				out.append(_choice("gift", role, who))
-	for who in _confessed(view, card, night):
+	var called: Array = _confessed(view, card, night)
+	# A Confessor is never out alone, so whoever they called has an entry of their own, unnamed until they've said who (Michael, Dec 30:
+	# "I like having the separate entries for confessor and called to confess").
+	if out.any(func(c): return c.role == "confessor" and "" in summoned_by(view, card, c.who)) and "" not in called:
+		called.append("")
+	for who in called:
 		out.append(_choice("gift", CONFESSED, who))
 	if "unrequited" in view.get("world_options", {}).get("modifiers", []):
 		for who in claims.get("unrequited", [""]):
@@ -100,6 +105,22 @@ static func _confessed(view: Dictionary, card: Dictionary, night: int) -> Array:
 			continue
 		out.append(who)
 	return out
+
+
+## Whom the Confessor `who` ("" when nobody's claim to be one is on the board: any Confessor's reading is theirs, Codex on #1716) called out that night, as the player can know it: the person they named,
+## or "" for someone unnamed. Empty when it was the Lamplighter, who counts only others.
+static func summoned_by(view: Dictionary, card: Dictionary, who: String) -> Array:
+	var night: int = int(card.get("night", -1))
+	for c in view.get("cards", []):
+		if c.get("kind", "") != "report" or str(c.get("role", "")) != "confessor" or int(c.get("night", -1)) != night or (who != "" and str(c.get("source", "")) != who) \
+				or Withdrawn.taken_back(view, str(c.get("source", "")), "confessor", c) or c.get("quoted", false) or c.get("data", {}).get("forgot", false) or str(c.get("data", {}).get("target", "")) == "":
+			continue
+		var named: String = str(c.data.target)
+		if named == str(card.get("source", "")):
+			return []
+		if named in _confessed(view, card, night):
+			return [named]
+	return [""]
 
 
 ## A role that goes out at night: every night, or some (a Sexton walks the night it tolls; Codex on #1554).
