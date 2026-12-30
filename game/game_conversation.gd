@@ -526,6 +526,11 @@ static func _talk_command(g, verb: String, rest: String, free: bool = false) -> 
 			seen_by[shown] = true
 			g.cards_shown[n.id] = seen_by
 			if pr.has("flat"):
+				if free:
+					# The answer to a question they asked, so they take it as one, whoever it's about (Michael, Dec 29; playtest 97629:
+					# Jory asked what the Lookout saw, and it was only Merritt, who'd been killed).
+					g._lines([Mind.say_voiced(n, "question_reply_neutral", "Hm. I'll bear that in mind.")])
+					return
 				g._narr(pr["flat"])
 				return
 			g._narr("(%s)" % pr["note"])

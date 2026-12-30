@@ -181,7 +181,6 @@ const TIPS = {
 	"log_card_link": "Open this card on the case board.",
 	# Conversation pickers.
 	"apologise": "Make amends for this. Costs a question.",
-	"card_stance": "Just show the card, or use it to speak for or against someone.",
 	# The meeting.
 	"say_evil": "Tell the town you think the hanged soul was evil. The town remembers who said what.",
 	"say_good": "Tell the town you think the hanged soul was good. The town remembers who said what.",
