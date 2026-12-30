@@ -75,8 +75,8 @@ static func with_resting(view: Dictionary, card: Dictionary) -> Array:
 			out.append(_choice("gift", role).merged({"why": RESTS.get(role, RESTS_FIRST % C.role_name(role))}))
 	return out + offered.filter(func(c): return c.group == "burden")
 
-const RESTS_FIRST := "The %s doesn't go out on Night 0."   # DRAFT for Michael, but the Medium's (Dec 30)
-const RESTS := {
+const RESTS_FIRST := "The %s doesn't go out on Night 0."   # for a role with no line below; none needs it today
+const RESTS := {   # wording: Michael, Dec 30
 	"medium": "The Medium only goes out once the Demon has killed.",
 	"demon": "The Demon doesn't hunt on Night 0.",
 	"maniac": "The Maniac doesn't hunt on Night 0.",

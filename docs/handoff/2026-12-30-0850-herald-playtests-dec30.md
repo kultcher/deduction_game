@@ -12,7 +12,7 @@
 - **Roles that couldn't have been out show greyed on a Lamplighter's card,** with the rule on hover, such as "The Medium only goes out once the Demon has
   killed." (`LampAnswer.with_resting`). They can't be chosen, and no judgement changes.
 
-**Waiting for Michael:** the greyed roles' reasons other than the Medium's are drafts (`LampAnswer.RESTS`).
+**Wording:** Michael approved all of it (Dec 30), with "Forgot who came" in place of "Forgot the visit" as the Confessor's short line.
 
 **Not here:** the fifteen approved lines for two clues that clash. They wait on Lantern for how to tell a clash.
 
