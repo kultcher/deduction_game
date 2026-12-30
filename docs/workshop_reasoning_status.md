@@ -189,7 +189,9 @@ exact deduction. Three parts, all in `Connections.refresh` (constants in `sim/tu
 - **Attention.** An item made of others' cards counts at floor + (1 − floor) × e^(−days ×
   decay): floor 0.5, decay 0.7 a day at Insight 0 down to 0.2 at Insight 1, days since its
   newest card was learned or brought up again (presented, or cited as a nomination's or
-  accusation's reasons; Recency's `card_refresh`). A day-old card counts about three quarters
+  accusation's reasons; Recency's `card_refresh`). A case freshens only what tells against its target
+  (Michael, Dec 29): an item that speaks for someone accused over it counts on them as faded as
+  it was before that case (`Connections.spoken_for`, `Recency.refresh_against` and `brought_against`). A day-old card counts about three quarters
   for a dull NPC and nine tenths for a sharp one; an old one, half. Items holding the
   listener's own readings count in full, and so does the core. Without a game's recency (a
   fixture listener) everything counts in full.
@@ -249,7 +251,8 @@ Recency is attention-only (`sim/recency.gd`):
 
 - A card loses salience by age since it was learned or last brought up: 0.5 per day at
   Insight 0, falling to 0.1 per day at Insight 1, capped at 3.0.
-- Presenting or citing a card refreshes its age for that listener.
+- Presenting or citing a card refreshes its age for that listener. Whom that case accuses is kept beside
+  the day (`refresh_against`), which only the belief model's attention reads.
 - The town topic adds salience to cards naming or coming from that person. Nomination adds
   1.0, accusation or argument 0.6, defence 0.3; the total caps at 1 and halves each
   following day. The salience bonus is 1.5 × topic weight.
@@ -1448,3 +1451,6 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
 - **2026-12-30 (a faint reason isn't given as the real one; playtest 80217, note 7):** Odette nominated Edda over a reading that had hardly moved them, because it was the only clue naming Edda. What had done it, three of Merritt's Dowser readings, never
   names Edda, so it couldn't be cited. → Where the best clue a person can name did less than a fifth of their suspicion (`REASON_FAINT_SHARE`), and one group of clues did more than everything they can name, they say it's the reports considered together
   first, and the clue after it. The same goes when all they could name is how someone carried themselves. A stated reason brings its clues back to the town, so others can weigh different ones. `test_outweighed_reason`.
+- **2026-12-30 (a case freshens only what tells against its target, for the target alone; Michael, Dec 29 and 30):** Citing one old night clue against someone brought back everything weighed with it, their alibis included, so a case could leave its target less suspected. → What
+  speaks for the accused stays as faded as it was, for them alone; for everyone else the clues are fresh, as before. A clue the case itself brings still counts, even in the target's favour. It covers the player's cases, and the reasons people give when they
+  accuse or nominate. A case can still end a point or two lower where the freshened clues tell against others, or where its own clues say less together than apart. `test_case_freshens`.

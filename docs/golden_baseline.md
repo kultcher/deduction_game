@@ -68,13 +68,21 @@ harmless, and `Connections.cache_verify` is clean. It then re-baselines like any
 and its entry below says what moved. The full rule is in CLAUDE.md under "Performance belongs
 to Argon".
 
-### Current baseline (Dec 30, the Storyteller picks what a Medium learns): `baseline_4976bce`
+### Current baseline (Dec 30, a case freshens only what tells against its target): `baseline_8fd5235`
+
+`tools/golden/baseline_8fd5235/` is a local Linux capture of `claude/case-freshens-against` at `8fd5235` (main at `928ef87e` and #1682 at `a4899358` merged in), captured twice and identical. A case brings old clues back only for what they say against its own target (Michael, Dec 29 and 30). Every NPC now also keeps whom each clue was brought up against (`refresh_against`), so all five files change.
+- **42 (7 NPCs):** on day 3 the nomination of Merritt fails with 2 votes of 5, where it failed with 1: Desmond now votes yes. Suspicion moves by up to 3 points. Still running at day 4.
+- **900 (7 NPCs):** suspicion moves by up to 2.4 points. Every word, vote and hanging is the same. Good wins on day 3 in both.
+- **54875 and 98933 (10 NPCs):** suspicion moves by up to 1 and 2 points. Every word, vote and hanging is the same. Both are still running at day 4.
+- **692 (10 NPCs):** only the new record differs.
+
+### Previous baseline (Dec 30, the Storyteller picks what a Medium learns): `baseline_4976bce` (replaced Dec 30)
 
 `tools/golden/baseline_4976bce/` is a local Linux capture of `claude/quill-medium-picks` at `4976bce` (main at `24e035a6` and #1706 merged in), captured twice and identical. The Storyteller picks whose hearth a Medium visits and what it learns there (Michael, Dec 29).
 - **54875 (10 NPCs):** on night 3, Hollis's Medium learns that Lian was home on their last night, where it heard nothing new before. Nobody says, does, votes or suspects anything different. Still running at day 4.
 - **42, 692, 900 and 98933:** identical to `baseline_7ea47e1`.
 
-### Previous baseline (Dec 30, evil's invented sightings): `baseline_7ea47e1` (replaced Dec 30)
+### Earlier baseline (Dec 30, evil's invented sightings): `baseline_7ea47e1` (replaced Dec 30)
 
 `tools/golden/baseline_7ea47e1/` is a local Linux capture of `claude/beadle-invented-sightings` at `7ea47e1` (main at `43bbd3a2`, the Clerk's pair and #1693 merged in), captured twice and identical. Before telling a sighting it made up, evil asks whether anyone would believe it and what it costs (Michael, Dec 29).
 - **54875 (10 NPCs):** on day 2 Agnes, the Revenant, keeps back a made-up sighting of Howell, who would know it for a lie, and tells Constance a bluffed reading instead. On day 3 Agnes and Howell tie at 4 votes each, so nobody is hanged, where every nomination had failed. On night 3 the Demon kills Howell, not Greta. Still running at day 4 in both.

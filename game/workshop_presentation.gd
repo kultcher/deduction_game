@@ -145,7 +145,7 @@ static func _present(g, n, card: Dictionary, targets: Array, direction: String, 
 	# meeting puts its subject on the town's topic (sim/recency.gd). Settled before the
 	# capture, so this presentation is judged with the attention it creates and an
 	# unchanged repeat finds the same inputs.
-	Recency.refresh_cards(g.w, n, snapshot.selected)
+	Recency.refresh_cards(g.w, n, snapshot.selected, Shared.accused_by(snapshot))
 	if venue != "private":
 		var argued_root: Array = snapshot.arguments.filter(func(a): return a.board_number == snapshot.root)
 		var argued: String = str(argued_root[0].conclusion.get("a", argued_root[0].conclusion.get("target", ""))) if not argued_root.is_empty() else ""
