@@ -2170,7 +2170,7 @@ world I theorised correct?", and the grimoire reveal is part of the payoff.
   - the analyst bot stands in for a skilled player (Michael, Dec 29: "Update the bot's role"; it was called the floor before). "It's possible that I've been underestimating the bot, since ultimately it's powered by the
     same solver logic that drives the NPC concern. So it's possible that the bot's rate is closer to a well-played human than I gave it credit for."
     - **Better than a person:** it weighs the board with the same model the town uses, and at insight 1.0 it never misses a card.
-    - **Worse than a person:** the things it doesn't do, under **Bot gaps** in Dev logging below.
+    - **Worse than a person:** the things it doesn't do, under **Bot gaps** in [Tech and testing](#tech-and-testing).
     - `--insight` below 1.0 could stand in for a more ordinary player. Nobody has set a value for that.
   - logged human playtests are the check on how good a stand-in it is.
   - Sweeps report identification rate, win rate and win-given-identified against the
