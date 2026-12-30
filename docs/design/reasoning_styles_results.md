@@ -5,7 +5,7 @@
 ## In short
 
 - **Styles take the edge off the town's certainty, but they don't split it.** The town knew the whole living team at some point in 8 of 13 games today, and in 5 or 6 with styles. When people are sure of someone, they're wrong a little more often.
-- **More good people were hanged with styles:** 11 to 13 over the 13 games, against 8 today. That's 0.8 to 1.0 a game, still short of the soft goal of 1.5. Thirteen games are too few to call it more than a lean.
+- **More good people were hanged with styles:** 12 to 14 over the 13 games, against 8 today. That's 0.9 to 1.1 a game, still short of the soft goal of 1.5. Thirteen games are too few to call it more than a lean.
 - **How strong a style is matters less than expected.** 1.5x, 2x, 10% and 20% mostly change the same people's minds, to the same new suspect.
 - **The Empiricist does most of the work.** The Conspiracist almost never changes whom someone suspects most.
 - **About a third of the lead suspect's advantage is out of reach of any style,** because it rests on where people start or on what they know themselves.
@@ -39,7 +39,7 @@
 | Games where the town came to know | 8 | 6 | 5 | 6 | 6 |
 | Days left when it did | 0 0 0 0 1 1 1 2 | 0 0 0 0 0 1 | 0 0 1 1 2 | 0 0 0 0 1 1 | 0 0 1 1 1 1 |
 | Hangings from then on, evil / good | 9 / 1 | 6 / 0 | 6 / 1 | 6 / 1 | 8 / 1 |
-| Good people hanged (per game) | 8 (0.6) | 12 (0.9) | 11 (0.8) | 12 (0.9) | 13 (1.0) |
+| Good people hanged (per game) | 8 (0.6) | 13 (1.0) | 12 (0.9) | 13 (1.0) | 14 (1.1) |
 | Games with no good person hanged | 8 | 5 | 5 | 6 | 6 |
 | Good's wins | 8 | 8 | 7 | 6 | 6 |
 
@@ -50,11 +50,13 @@
 
 | | Today | 1.5x | 2x | 10% | 20% |
 |---|---|---|---|---|---|
-| End of Day 2 | 11 of 78 | 13 of 78 | 10 of 77 | 14 of 78 | 15 of 78 |
+| End of Day 2 | 11 of 78 | 12 of 79 | 10 of 78 | 14 of 79 | 15 of 79 |
 | End of Day 3 | 21 of 58 | 16 of 52 | 22 of 56 | 16 of 54 | 14 of 53 |
 | End of Day 4 | 15 of 38 | 11 of 33 | 14 of 34 | 12 of 29 | 10 of 32 |
-| First thought after a hanging, all days | 27 of 71 | 27 of 79 | 35 of 85 | 24 of 72 | 27 of 76 |
+| First thought after a hanging, all days | 27 of 71 | 27 of 84 | 35 of 90 | 24 of 77 | 27 of 81 |
 | End of Day 3, hanged evil people included | 20 of 58 | 13 of 52 | 18 of 56 | 15 of 54 | 13 of 53 |
+
+*In 54667, played with any style, a Martyr died on Day 2 in place of someone else, and counts as a good person hanged.*
 
 *Four of the thirteen deals have a Scion (300002, 300006, 300009, 90566). Someone changed sides in 69657 and 70821 today, and in a few of the others. Evil is counted as it stood at that moment.*
 
@@ -62,8 +64,8 @@
 
 | | Today | 1.5x | 2x | 10% | 20% |
 |---|---|---|---|---|---|
-| 70% sure of someone, and right | 171 of 187 (91%) | 118 of 139 (85%) | 141 of 167 (84%) | 124 of 143 (87%) | 113 of 132 (86%) |
-| Still as sure the next day | 55 of 58 | 26 of 32 | 46 of 51 | 30 of 35 | 25 of 30 |
+| 70% sure of someone, and right | 171 of 187 (91%) | 118 of 141 (84%) | 141 of 169 (83%) | 124 of 145 (86%) | 113 of 134 (84%) |
+| Still as sure the next day | 55 of 58 | 26 of 32 | 46 of 53 | 30 of 35 | 25 of 30 |
 | People each is 70% sure of, Day 4 | 0.8 | 0.7 | 0.8 | 0.5 | 0.5 |
 
 ## Do people disagree more?
@@ -71,10 +73,10 @@
 | Share a top suspect | Day 1 | Day 2 | Day 3 | Day 4 | Day 5 |
 |---|---|---|---|---|---|
 | Today | 64% | 76% | 78% | 80% | 76% |
-| 1.5x | 55% | 71% | 76% | 76% | 71% |
-| 2x | 57% | 73% | 83% | 70% | 63% |
-| 10% | 52% | 76% | 74% | 72% | 60% |
-| 20% | 52% | 76% | 72% | 72% | 56% |
+| 1.5x | 55% | 69% | 76% | 76% | 71% |
+| 2x | 57% | 71% | 83% | 70% | 63% |
+| 10% | 52% | 74% | 74% | 72% | 60% |
+| 20% | 52% | 74% | 72% | 72% | 56% |
 
 - **A little, mostly on Day 1 and at the end.** The clear split on Days 2 to 4 that I reported on Dec 29 is gone. It came from the faults.
 - **Beyond first place:** two people's top three have about two names in common on Days 2 to 4. On Day 4 that's 73% overlap today, and 63 to 69% with styles.
