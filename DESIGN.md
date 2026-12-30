@@ -1753,6 +1753,14 @@ log, never in `w.npcs`. Plan and history: `docs/archive/shadow_self_plan.md`.
 - **Planted sightings (#1226):** a public denial stops fresh invented sightings against
   that frame the following day. When a kill-site sighting is available, evil favors a
   planter who lives on the murder block.
+- **Is a made-up sighting worth telling?** (Michael, Dec 29; playtest 90566; `sim/invented_sightings.gd`) Asked each time one could be told, on
+  every route, not only when it's planned:
+  1. Not once the town is nearly sure of the liar (its good people average 75 out of 100): nobody would believe it.
+  2. Less often, by the share of a hanging that the vote of whoever is named would be, since they know it's false: a fifth where five
+     votes hang, half where two do. It costs nothing where they're nearly sure of the liar already.
+  3. Not where a teammate the town is nearly sure of has already named that person that night.
+  4. Cornered (the town nearly sure of it, and badly exposed), a liar may still try it. Its teammates don't join in.
+  A careless liar may not stop to think, as with its made-up readings. A bluffed Night Watch's report isn't held to this.
 
 ### Night choices
 

@@ -1403,6 +1403,9 @@ class Evil:
 	const LIE_GAINS_LITTLE = 0.02
 	const FABRICATION_NOTICE_BASE = 0.3
 	const FABRICATION_NOTICE_INSIGHT = 0.6
+	## The town is nearly sure someone is evil once its good people average this. Then a liar tells no made-up sighting unless it's cornered, and
+	## none joins its story (sim/invented_sightings.gd). Michael, Dec 29.
+	const TOWN_NEARLY_SURE = 0.75
 	## Asked for a made-up reading it was keeping quiet, with nothing better to tell, the chance a liar
 	## tells it and says its gift may have been turned (Michael, Dec 11: "like a 50/50 chance").
 	const QUIET_LIE_BLAME_GIFT = 0.5

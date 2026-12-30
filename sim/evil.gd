@@ -10,6 +10,7 @@ const Gifts = preload("res://sim/gifts.gd")
 const FabricationCheck = preload("res://sim/fabrication_check.gd")
 const Burdens = preload("res://sim/burdens.gd")
 const EvilFrames = preload("res://sim/evil_frames.gd")
+const InventedSightings = preload("res://sim/invented_sightings.gd")
 const Teamwork = preload("res://sim/evil_teamwork.gd")
 const Dialogue = preload("res://sim/dialogue.gd")
 const Presentations = preload("res://sim/dialogue_presentations.gd")
@@ -574,6 +575,9 @@ static func plan_daily_frame(w) -> void:
 	var best_at_kill: bool = false
 	for m in w.evil_team():
 		if not m.alive or m.silenced or m.id == sg_id:
+			continue
+		# Someone the town would still believe tells it, unless they're cornered (Michael, Dec 29).
+		if not InventedSightings.could_plant(w, m):
 			continue
 		var key: String = "%s:%d" % [m.id, nd]
 		if plan.get("fake_sightings", {}).has(key):
@@ -3333,7 +3337,8 @@ static func has_shared_window_sighting(w, n) -> bool:
 ## they were (vantage): from their own window at home, or while out on a night-active bluff
 ## (Night Watch, Warden). One story per night: if the cached one was told from elsewhere, it
 ## isn't repeated here (it wouldn't fit). "" vantage = their own home.
-static func fake_night_sighting(w, n, nd: int, vantage: String = "", how: String = "window"):
+## `asked`: it's answering a question about that night, the Demonologist's or the podium's in front of them.
+static func fake_night_sighting(w, n, nd: int, vantage: String = "", how: String = "window", asked: bool = false):
 	# A night its Demon was hidden, it frames nobody by a sighting (knows_dark). It can still repeat its own made-up watch.
 	if knows_dark(w, nd) and _own_fake_watch(n, nd).is_empty():
 		return null
@@ -3406,7 +3411,9 @@ static func fake_night_sighting(w, n, nd: int, vantage: String = "", how: String
 			w.evil_plan[held_key] = true
 			w.dlog.think(n.id, "lie", "Holds back its made-up sighting of %s on %s %s: seen while out, and it has claimed no gift that takes it out at night." % [w.by_id[r["who"]].name if w.by_id.has(r["who"]) else r["who"], C.block_name(r["block"]), C.spoken_when(nd, -1)], {"held": true})
 		return null
-	return r
+	# Is it worth telling, as things stand now? (Michael, Dec 29) What it has told the Demonologist it stands by when asked again, there or at the
+	# podium, rather than say now that it saw nobody (Bailiff's review, Dec 30). Talking to a neighbour it weighs it as ever (Codex on #1706).
+	return r if (asked and InventedSightings.told_player(n, str(r.get("who", "")), nd)) or InventedSightings.tells(w, n, r) else null
 
 ## A made-up sighting told to the Demonologist (in private or at the podium) is a lie: logged
 ## once per member and night, at the telling (playtest 52102: the plan's planted frame came from
@@ -3457,6 +3464,8 @@ static func fake_gossip(w, speaker):
 	# a delayed Demon does walk night 0 (Dec 4).
 	if w.day < first_walk_night(w) + 1 or s == "" or not w.by_id[s].alive or not w.decision_roll(speaker, "spread_false_gossip", Tuning.Evil.FAKE_GOSSIP_PROB, {}, s):
 		return null
+	if not InventedSightings.tells(w, speaker, {"who": s, "day": w.day - 1}):
+		return null
 	var block: String = w.by_id[s].home_block
 	var struck: String = strike_block(w, w.day - 1, true)
 	if struck != "":
@@ -3497,7 +3506,7 @@ static func _bluff_reason_options(w, n, t) -> Array:
 				opts.append("%s's reading pointed at them" % mt.name)
 	for k in w.evil_plan["fake_sightings"]:
 		var fs = w.evil_plan["fake_sightings"][k]
-		if fs is Dictionary and fs["who"] == t.id and k.begins_with(n.id + ":") and street_story_fits(n, fs):
+		if fs is Dictionary and fs["who"] == t.id and k.begins_with(n.id + ":") and street_story_fits(n, fs) and InventedSightings.tells(w, n, fs):
 			var night: int = int(fs.get("day", k.get_slice(":", 1)))
 			var when_s: String = C.spoken_when(night, w.day)
 			var walking_claim: bool = C.ROLES.get(n.claimed_role, {}).get("night_walk", false)
@@ -3565,7 +3574,8 @@ static func scapegoat_readiness(w, n, t) -> Dictionary:
 	var has_fake_sighting: bool = false
 	for k in w.evil_plan.get("fake_sightings", {}):
 		var fs = w.evil_plan["fake_sightings"][k]
-		if k.begins_with(n.id + ":") and fs is Dictionary and fs.get("who", "") == t.id:
+		# One it would keep to itself is nothing to press a nomination with (Bailiff's review, Dec 30).
+		if k.begins_with(n.id + ":") and fs is Dictionary and fs.get("who", "") == t.id and InventedSightings.tells(w, n, fs):
 			has_fake_sighting = true
 			break
 	if has_unshared_fake or has_fake_sighting:
@@ -3592,7 +3602,8 @@ static func omen_push_heat(w, n, t) -> Dictionary:
 	var framed: bool = n.info_log.any(func(e): return e.get("fake", false) and not e.get("shared", false) and t.id in Gifts.implicated(e) and not Gifts.withdrawn(e))
 	for k in w.evil_plan.get("fake_sightings", {}):
 		var fs = w.evil_plan["fake_sightings"][k]
-		if fs is Dictionary and fs.get("who", "") == t.id:
+		var teller = w.by_id.get(str(k).get_slice(":", 0))
+		if fs is Dictionary and fs.get("who", "") == t.id and teller != null and InventedSightings.tells(w, teller, fs):
 			framed = true
 	var heat: float = h + (Tuning.Evil.EVIL_POCKET_FRAME_BONUS if framed else 0.0)
 	return {"heat": heat, "score": clampf(heat - vote_cooloff(w, n.id, t.id), 0.0, 1.2)}

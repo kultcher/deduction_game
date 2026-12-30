@@ -398,7 +398,7 @@ static func _night_sightings(w, d, nd: int, vantage: String, how: String, lines:
 	if ov.get("handled", false):
 		reported = ov["reported"].filter(func(b): return not d.told_to.has(MindMeeting._town_sighting_key(d, b)))
 	elif d.is_evil():
-		var fake = Evil.fake_night_sighting(w, d, nd, vantage, how)
+		var fake = Evil.fake_night_sighting(w, d, nd, vantage, how, true)
 		if fake != null and not d.told_to.has(MindMeeting._town_sighting_key(d, fake)):
 			reported.append(fake)
 			Evil.note_told_sighting(w, d, fake)
