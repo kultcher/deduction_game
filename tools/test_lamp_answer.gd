@@ -69,6 +69,7 @@ func _run() -> void:
 	tolled.script_walkers.append("sexton")
 	tolled.first_guard_night = 0
 	check("warden:bart" in keys.call(tolled, _count(view, 0)) and "demon" in keys.call(tolled, _count(view, 0)), "the Demon is out and a Warden guards the first night too where the script's Demon could strike then")
+	check(not rests.call(tolled, _count(view, 0)).has("warden") and night0.has("warden"), "so the Warden is greyed on Night 0 only where the Demon couldn't (Michael, Dec 30: a Breathstealer can)")
 	check(LampAnswer.walks("sexton") and "sexton" in keys.call(tolled, first), "a Sexton is offered too, though they only walk the night they toll")
 	tolled.cards.append({"id": "c", "kind": "claim", "role": "sexton", "subject": "odette", "source": "odette"})
 	var toll: Dictionary = {"id": "t", "kind": "report", "role": "sexton", "source": "odette", "data": {"night": 1}}

@@ -69,6 +69,10 @@ func _run() -> void:
 	check(named == "Night 2, at the chapel / %s came to confess: Good" % o[0].name, named)
 	var lost: String = heard.call({"forgot": true, "loc": "graveyard"})
 	check(lost.begins_with("Night 2, at the graveyard / ") and lost.replace(" / ", " ").ends_with("Someone came to confess, but the Confessor can't remember who"), lost)
+	# A challenge to one draws the same card's short line, and has no lines of its own (Codex on #1711).
+	var report: String = view.model.nodes.keys().filter(func(k): return view.model.nodes[k].kind == "evidence" and view._evidence_card(k).get("role", "") == "confessor")[0]
+	var refused: String = view.model.add_modifier(report, "lying")
+	check(refused == "" and not Layout.evidence_layout(view, view.model.selected).text.is_empty(), "a challenge to it still says which reading it's about %s" % refused)
 	var bare: String = heard.call({"forgot": true})
 	check(bare.begins_with("Night 2 / "), "one that names no place gives the night alone: %s" % bare)
 

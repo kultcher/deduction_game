@@ -111,7 +111,7 @@ static func evidence_layout(m, id: String) -> Dictionary:
 	# The fewest words on the card; the full sentence is in the hover (Michael, Nov 18).
 	var all_lines: Array = m._lines(str(card.get("short", card.get("text", ""))), m.WIDTH - 32, 14)
 	var text_lines: Array = all_lines.slice(0, 3)
-	if card.get("kind", "") == "report" and str(card.get("role", "")) == "confessor" and not card.get("duty_only", false):
+	if node.kind != "modifier" and card.get("kind", "") == "report" and str(card.get("role", "")) == "confessor" and not card.get("duty_only", false):
 		all_lines = []   # its own lines below say it all, with the night and the place (Michael, Dec 30)
 		text_lines = []
 	if all_lines.size() > 3:
