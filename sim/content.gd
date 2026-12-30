@@ -412,7 +412,7 @@ const ROLES = {
 	"martyr": {"name": "Martyr", "align": "good", "kind": "protect",
 		"desc": "Once per case, at a meeting's end, may publicly declare to die in place of the condemned. If the condemned is good, the Martyr is executed instead. Can't declare for a nomination they voted for."},
 	"medium": {"name": "Medium", "align": "good", "kind": "info", "night_walk": true,
-		"desc": "Each night after the first Demon kill, visits an unvisited Demon victim's hearth, or revisits the most recent victim. Learns something they knew but never shared, if anything new remains."},
+		"desc": "Each night after the first Demon kill, visits a Demon victim's hearth. Learns something they knew but never shared, if anything new remains."},
 	"nightwatch": {"name": "Night Watch", "align": "good", "kind": "info", "night_walk": true,
 		"desc": "Each night, watches one block and learns either one person who was out there, or one who wasn't. Is out on that block."},
 	"psychologist": {"name": "Psychologist", "align": "good", "kind": "info",

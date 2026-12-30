@@ -463,6 +463,7 @@ const LINES = {
 	"question_reply_agree": "I'd thought the same of {target}. Thank you for telling me.",
 	"question_reply_contradict": "{target}? I… I can't see it, myself.",
 	"question_reply_neutral": "I'll keep that in mind. Thank you.",
+	"question_reply_killed": "{name}... so you saw them, that last night. I'm glad somebody did. Thank you for telling me.",
 	"question_reply_named_me": "Me? Please, you can't mean that.",
 	"question_reply_named_me_good": "Me? Oh, thank you. I won't forget it.",
 	"question_reply_vote_yes": "All right. I'll hold you to that.",

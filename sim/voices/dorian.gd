@@ -463,6 +463,7 @@ const LINES = {
 	"question_reply_agree": "Oh! I thought the same of {target}. Sorry, that sounds smug.",
 	"question_reply_contradict": "{target}? Really? I'm not saying you're wrong. I just can't see it.",
 	"question_reply_neutral": "Right. I'll think about that. Probably too much.",
+	"question_reply_killed": "{name}? But that's the night they... Oh. I'd rather hoped you'd say you saw nobody.",
 	"question_reply_named_me": "Me? I… I know how I must sound. But you can't mean that.",
 	"question_reply_named_me_good": "Me? Really? That's… thank you. I won't forget it.",
 	"question_reply_vote_yes": "Good. Sorry, I'll hold you to that. Is that all right?",

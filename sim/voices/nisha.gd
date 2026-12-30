@@ -462,6 +462,7 @@ const LINES = {
 	"question_reply_agree": "That's where I'd arrived with {target} as well.",
 	"question_reply_contradict": "{target}? That doesn't fit what I have.",
 	"question_reply_neutral": "All right. I'll weigh that against the rest.",
+	"question_reply_killed": "{name}, on the night they died. Then the question is why they went out. Thank you.",
 	"question_reply_named_me": "Me? Then something in your reasoning has gone astray.",
 	"question_reply_named_me_good": "Me? Thank you. I'll remember you said so.",
 	"question_reply_vote_yes": "Good. I'll note that, and hold you to it.",

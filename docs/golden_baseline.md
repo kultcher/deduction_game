@@ -68,13 +68,19 @@ harmless, and `Connections.cache_verify` is clean. It then re-baselines like any
 and its entry below says what moved. The full rule is in CLAUDE.md under "Performance belongs
 to Argon".
 
-### Current baseline (Dec 30, evil's invented sightings): `baseline_7ea47e1`
+### Current baseline (Dec 30, the Storyteller picks what a Medium learns): `baseline_4976bce`
+
+`tools/golden/baseline_4976bce/` is a local Linux capture of `claude/quill-medium-picks` at `4976bce` (main at `24e035a6` and #1706 merged in), captured twice and identical. The Storyteller picks whose hearth a Medium visits and what it learns there (Michael, Dec 29).
+- **54875 (10 NPCs):** on night 3, Hollis's Medium learns that Lian was home on their last night, where it heard nothing new before. Nobody says, does, votes or suspects anything different. Still running at day 4.
+- **42, 692, 900 and 98933:** identical to `baseline_7ea47e1`.
+
+### Previous baseline (Dec 30, evil's invented sightings): `baseline_7ea47e1` (replaced Dec 30)
 
 `tools/golden/baseline_7ea47e1/` is a local Linux capture of `claude/beadle-invented-sightings` at `7ea47e1` (main at `43bbd3a2`, the Clerk's pair and #1693 merged in), captured twice and identical. Before telling a sighting it made up, evil asks whether anyone would believe it and what it costs (Michael, Dec 29).
 - **54875 (10 NPCs):** on day 2 Agnes, the Revenant, keeps back a made-up sighting of Howell, who would know it for a lie, and tells Constance a bluffed reading instead. On day 3 Agnes and Howell tie at 4 votes each, so nobody is hanged, where every nomination had failed. On night 3 the Demon kills Howell, not Greta. Still running at day 4 in both.
 - **42, 692, 900 and 98933:** identical to `baseline_1f099d4`.
 
-### Previous baseline (Dec 30, the Clerk's pair): `baseline_1f099d4` (replaced Dec 30)
+### Earlier baseline (Dec 30, the Clerk's pair): `baseline_1f099d4` (replaced Dec 30)
 
 `tools/golden/baseline_1f099d4/` is a local Linux capture of `claude/beadle-clerk-pair` at `1f099d4` (main at `6cf23cac` merged in), captured twice and identical. The Demon takes a Clerk's pair for a lead, and a careful Clerk tells the pair before the town (Michael, Dec 26 and 29).
 - **900 (7 NPCs):** the Demon has heard Jory's reading, so on night 1 it kills Lian, the Psychologist, instead of Greta, the Dowser. Greta lives to tell the town a reading, and on day 3 Constance, the Demon, is hanged by 3 votes to 2, where Jory, the Clerk, was. Good wins on day 3, where it was still running at day 4.
