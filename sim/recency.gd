@@ -93,10 +93,12 @@ static func age_for(ids: Array, by_id: Dictionary, recency: Dictionary, person: 
 	var today: int = int(recency.get("today", 0))
 	var best: int = 1 << 30
 	for id in ids:
-		if person != "" and person in recency.get("brought_against", {}).get(str(id), []):
-			continue
 		var c: Dictionary = by_id.get(id, {})
 		var newest: int = _day(c.get("learned_at", null), _day(c.get("observed_at", null), today))
+		# Learned only from a case against them: that day is the case's doing. Anyone bringing it up since, for them or against somebody else, isn't.
+		var brought: bool = person != "" and person in recency.get("brought_against", {}).get(str(id), [])
+		if brought:
+			newest = -1
 		var again: Dictionary = recency.get("refresh_against", {}).get(str(id), {})
 		if person == "" or again.is_empty():
 			newest = maxi(newest, int(recency.get("card_refresh", {}).get(str(id), -1)))
@@ -104,6 +106,8 @@ static func age_for(ids: Array, by_id: Dictionary, recency: Dictionary, person: 
 			for whom in again:
 				if not person in str(whom).split(",", false):
 					newest = maxi(newest, int(again[whom]))
+		if brought and newest < 0:
+			continue
 		best = mini(best, maxi(0, today - newest))
 	if best >= 1 << 29:
 		return age_for(ids, by_id, recency) if person != "" else -1

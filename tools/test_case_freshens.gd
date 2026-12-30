@@ -49,6 +49,11 @@ func _ages() -> void:
 	var brought: Dictionary = {"today": 4, "card_refresh": {"new": 4}, "refresh_against": {"new": {"ann": 4}}, "brought_against": {"new": ["ann"]}}
 	check(Recency.age_for(["old", "new"], by_id, brought, "ann") == 3, "a clue the case brought doesn't freshen the older ones beside it, in their favour")
 	check(Recency.age_for(["new"], by_id, brought, "ann") == 0, "but it counts in full itself, even in their favour")
+	var defended: Dictionary = brought.duplicate(true)
+	defended.card_refresh.new = 5
+	defended.refresh_against.new[""] = 5
+	defended.today = 6
+	check(Recency.age_for(["old", "new"], by_id, defended, "ann") == 1, "and brought up since in their defence, it does (Codex on #1705)")
 	check(Recency.accused_over(["old", "new"], brought) == ["ann"], "Ann is the one accused over them")
 	check(Recency.age_for(both, by_id, {"today": 4, "card_refresh": {"old": 4}}, "ann") == 0, "with no word of whom a case was against, as before")
 
