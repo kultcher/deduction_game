@@ -170,6 +170,9 @@ static func _choose(w, s, d, ctx: Dictionary) -> Dictionary:
 		var push: float = Tuning.Meeting.SUPPORT_EVIL_PILE_STAKES * dang
 		if _mind().evil_override(w, s, "support", push, 1.0, "pile onto scapegoat %s" % d.id):
 			return {"move": "pile_on", "side": "against"}
+	# Its good self may clear someone a teammate has just nominated, and that's meant (Michael, Dec 30; playtest 80217: Merritt cleared Greta after
+	# Bartholomew, the Demon, nominated them on Merritt's reading). Two evil players disagreeing in public is good cover, and always staying quiet could
+	# become a giveaway.
 	# An evil bystander never reveals a "clearing" reading it doesn't hold: its good self's
 	# exonerate is played from the bluff's own (fabricated) readings, as any reveal is.
 	return shadow_choice
