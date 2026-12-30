@@ -467,6 +467,8 @@ func _set_reduced_motion(on: bool) -> void:
 		map.reduced_motion = on
 	if conversation_view != null:
 		conversation_view.set_reduced_motion(on)   # a paper puppet showing now (Codex on #784)
+	if meeting_view != null:
+		meeting_view.stage.set_reduced_motion(on)
 	if headlines != null:
 		headlines.reduced_motion = on   # the headline clouds fade in place
 

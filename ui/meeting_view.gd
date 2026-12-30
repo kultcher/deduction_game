@@ -81,6 +81,9 @@ func _init() -> void:
 	block_panel = BlockPanel.new()
 	add_child(block_panel)
 	stage.visibility_changed.connect(_place_block)
+	visibility_changed.connect(func():
+		if not is_visible_in_tree():
+			stage.rest_puppets())
 	resized.connect(_place_block)
 
 func set_game(game) -> void:

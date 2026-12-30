@@ -27,6 +27,7 @@ const Formatter = preload("res://ui/text_formatter.gd")
 const Renderer = preload("res://ui/rich_text_renderer.gd")
 const FormattedLabel = preload("res://ui/formatted_text_label.gd")
 const PortraitBadge = preload("res://ui/portrait_badge.gd")
+const PuppetPortrait = preload("res://ui/puppet_portrait.gd")
 
 const REVEAL_PER_SECOND = 90.0
 const FADE_SECONDS = 0.15
@@ -54,6 +55,15 @@ var renderer = Renderer.new()
 var portrait: TextureRect
 var previous_portrait: TextureRect
 var portrait_tween: Tween
+## The speaker's paper puppet, in the portrait's place, as in the day's conversations (Michael, Dec 29: "NPCs VN portraits
+## don't animate during the town meeting"). One at a time. Someone's rig takes up to a third of a second to read the first
+## time, so it's loaded in the background from the moment they're queued, and the flat portrait stands in until it's ready:
+## at rest they're the same picture. The rigs stay loaded until the meeting closes (rest_puppets), about 11 MB each.
+var puppet_host: Node
+var _rigs: Dictionary = {}         # person id -> their loaded scene
+var _rigs_coming: Dictionary = {}  # person id -> true, while theirs loads
+var _puppet_frames: int = 0        # frames until the new puppet has drawn itself and can be shown
+var _reduced = null                # as last told, or null for the saved setting
 var speaker_label: Label
 var speech: FormattedLabel
 var muted_banner: Label
@@ -306,6 +316,7 @@ func push(events: Array) -> int:
 			last = {"speaker": id, "name": str(e.get("name", id)), "text": text, "expression": expr, "log": chunk,
 				"room": e.get("room", {}), "room_hold": e.get("room_hold", false)}
 			queue.append(last)
+			_load_rig(id)
 			added += 1
 		chunk = []
 	if not chunk.is_empty():
@@ -456,6 +467,7 @@ func reset() -> void:
 	room = {}
 	_delay = 0.0
 	_hold = 0.0
+	_drop_puppet()
 	hide()
 
 
@@ -486,7 +498,14 @@ func _next() -> void:
 	var expr: String = current.expression
 	if silent and expr == "neutral":
 		expr = "concerned"
-	_set_portrait(VNPortraits.texture(id, expr), prev_speaker != id)
+	if puppet_host != null and puppet_host.id != id:
+		_drop_puppet()
+	if puppet_host != null:
+		puppet_host.set_mood(expr)
+		puppet_host.on_line()
+	else:
+		_set_portrait(VNPortraits.texture(id, expr), prev_speaker != id)
+		_bring_puppet()
 	muted_banner.visible = silent
 	speaker_label.text = current.name
 	if status_for.is_valid():
@@ -624,9 +643,74 @@ func _finish(was_busy: bool) -> void:
 	current = {}
 	room = {}
 	_hold = 0.0
+	_drop_puppet()
 	hide()
 	if was_busy:
 		finished.emit()
+
+
+func _load_rig(id: String) -> void:
+	if _rigs.has(id) or _rigs_coming.has(id) or not PuppetPortrait.has(id):
+		return
+	if ResourceLoader.load_threaded_request(PuppetPortrait.SCENES[id]) == OK:
+		_rigs_coming[id] = true
+
+
+## The speaker's puppet, once their rig is loaded.
+func _bring_puppet() -> void:
+	var id: String = str(current.get("speaker", ""))
+	if puppet_host != null or not _rigs.has(id):
+		return
+	puppet_host = PuppetPortrait.make(id, _reduced)
+	add_child(puppet_host)
+	puppet_host.set_mood("concerned" if _silent(current.text) and current.expression == "neutral" else current.expression)
+	_puppet_frames = 2
+
+
+func _drop_puppet() -> void:
+	if puppet_host == null:
+		return
+	if portrait.texture == puppet_host.texture():
+		portrait.texture = VNPortraits.texture(puppet_host.id)
+	puppet_host.queue_free()
+	puppet_host = null
+
+
+## The meeting is over or out of sight for the day: the rigs are let go.
+func rest_puppets() -> void:
+	_drop_puppet()
+	_rigs = {}
+
+
+## Reduced motion changed (More or Settings): the puppet showing now, and any made later.
+func set_reduced_motion(on: bool) -> void:
+	_reduced = on
+	if puppet_host != null:
+		puppet_host.set_reduced_motion(on)
+
+
+## Each frame: rigs that have finished loading, and the speaker's puppet kept in step with their line.
+func _tend_puppet() -> void:
+	for id in _rigs_coming.keys():
+		var path: String = PuppetPortrait.SCENES[id]
+		var state: int = ResourceLoader.load_threaded_get_status(path)
+		if state == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
+			continue
+		_rigs_coming.erase(id)
+		if state == ResourceLoader.THREAD_LOAD_LOADED:
+			_rigs[id] = ResourceLoader.load_threaded_get(path)
+	var seen: bool = is_visible_in_tree()
+	if puppet_host == null and seen and not current.is_empty():
+		_load_rig(current.speaker)   # let go while the player looked at the map, say
+		_bring_puppet()
+	if puppet_host == null:
+		return
+	puppet_host.set_active(seen)
+	puppet_host.set_talking(seen and speech.visible_characters >= 0 and speech.visible_characters < _reveal_total and not muted_banner.visible)
+	if seen and _puppet_frames > 0:
+		_puppet_frames -= 1
+		if _puppet_frames == 0:
+			_set_portrait(puppet_host.texture(), true)
 
 
 func _set_portrait(tex: Texture2D, new_speaker: bool) -> void:
@@ -653,6 +737,7 @@ func _reveal_all() -> void:
 
 
 func _process(delta: float) -> void:
+	_tend_puppet()
 	# Nothing moves on while the stage can't be seen (the day's last conversation still up).
 	if get_parent() is CanvasItem and not get_parent().is_visible_in_tree():
 		return

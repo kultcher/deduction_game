@@ -10,6 +10,7 @@
 extends SceneTree
 
 const C = preload("res://sim/content.gd")
+const PuppetPortrait = preload("res://ui/puppet_portrait.gd")
 const VNPortraits = preload("res://ui/vn_portraits.gd")
 const CourtroomStage = preload("res://ui/courtroom_stage.gd")
 
@@ -43,6 +44,7 @@ func _run() -> void:
 	await process_frame
 	_test_portraits(scene)
 	await _test_stage()
+	await _test_puppets()
 	await _test_block_panel()
 	await _test_meeting(scene)
 	print("Meeting stage: %d checks, %d failures" % [_checks, _fails])
@@ -126,6 +128,71 @@ func _test_stage() -> void:
 	stage.push([_speech("isolde", "Isobel", long_a), _speech("isolde", "Isobel", long_a)])
 	_check(stage.waiting() == 1, "lines too long to share a window get their own")
 	stage.clear()
+	holder.queue_free()
+	await process_frame
+
+
+## Whoever speaks at the meeting is their paper puppet (Michael, Dec 29).
+func _test_puppets() -> void:
+	var holder = Control.new()
+	holder.size = Vector2(1200, 700)
+	root.add_child(holder)
+	var stage = CourtroomStage.new()
+	holder.add_child(stage)
+	await process_frame
+	stage.push([_speech("isolde", "Isobel", "I was at the chapel all night, and I saw nobody at all. ".repeat(20), "concerned"),
+		_speech("bart", "Bart", "Hm. ".repeat(60), "harsh"), _speech("bart", "Bart", "Enough. ".repeat(50), "sorrowful"), _speech("agnes", "Agnes", "...")])
+	_check(stage.puppet_host == null and stage.portrait.texture == VNPortraits.texture("isolde"), "the flat portrait stands in while the rig loads")
+	var waited: int = 0
+	while (stage._rigs.size() < 3 or stage._puppet_frames > 0) and waited < 3000:
+		waited += 1
+		await process_frame
+	_check(stage._rigs.size() == 3 and stage._rigs_coming.is_empty(), "everyone queued has their rig loaded ahead (%s)" % str(stage._rigs.keys()))
+	_check(stage.puppet_host != null and stage.puppet_host.id == "isolde" and stage.portrait.texture == stage.puppet_host.texture(), "then the puppet takes the portrait's place")
+	stage.speech.visible_characters = 0
+	stage._reveal_position = 0.0
+	stage._tend_puppet()
+	_check(stage.puppet_host.puppet.talking and stage.puppet_host.puppet.mood == "concerned", "it talks while the line is revealed, in the line's mood")
+	stage.advance()
+	stage._tend_puppet()
+	_check(not stage.puppet_host.puppet.talking, "and stops when the line is all there")
+	stage.advance()
+	_check(stage.puppet_host.id == "bart" and stage.puppet_host.puppet.mood == "harsh", "the next speaker's puppet comes with them")
+	_check(stage.portrait.texture == VNPortraits.texture("bart"), "their flat portrait shows until it has drawn itself")
+	stage._tend_puppet()
+	stage._tend_puppet()
+	_check(stage.portrait.texture == stage.puppet_host.texture(), "a couple of frames")
+	await process_frame
+	_check(stage.get_children().filter(func(c): return c.get_script() == PuppetPortrait).size() == 1, "one puppet at a time")
+	var bart = stage.puppet_host
+	stage.advance()
+	stage.advance()
+	_check(stage.puppet_host == bart and bart.puppet.mood == "sorrowful", "someone with more to say keeps their puppet, which changes mood")
+	stage.set_reduced_motion(true)
+	_check(bart.puppet.reduced, "reduced motion reaches the puppet showing now")
+	holder.hide()
+	stage._tend_puppet()
+	_check(bart.viewport.render_target_update_mode == SubViewport.UPDATE_DISABLED and not bart.puppet.talking, "hidden, it rests")
+	stage.rest_puppets()
+	_check(stage.puppet_host == null and stage._rigs.is_empty() and stage.portrait.texture == VNPortraits.texture("bart"), "out of sight, the rigs are let go")
+	holder.show()
+	waited = 0
+	while stage.puppet_host == null and waited < 3000:
+		waited += 1
+		await process_frame
+	_check(stage.puppet_host != null and stage.puppet_host.id == "bart" and stage.puppet_host.puppet.reduced, "and it comes back with the speaker, still with reduced motion")
+	stage.advance()
+	stage.advance()
+	waited = 0
+	while stage.puppet_host == null and waited < 3000:
+		waited += 1
+		await process_frame
+	stage.speech.visible_characters = 0
+	stage._reveal_position = 0.0
+	stage._tend_puppet()
+	_check(stage.muted_banner.visible and stage.puppet_host != null and not stage.puppet_host.puppet.talking, "a silenced speaker's mouth stays shut")
+	stage.clear()
+	_check(stage.puppet_host == null and stage.portrait.texture == VNPortraits.texture("agnes"), "clearing the stage takes the puppet with it")
 	holder.queue_free()
 	await process_frame
 
