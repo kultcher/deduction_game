@@ -15,5 +15,5 @@ one, but not the two together."
 **Limit.** Two claims to one gift read as a clash too.
 
 **Checked.** Replayed 57096 to that case: Isobel now says "It's Lian's Confessor reading, and my Monitor reading as well. I can't make the two agree, and I've tried." The replay
-parts from the log at seq 906, since the build is newer, but reaches the same case and the same reasons. `test_reply_reason` has 18 new checks. Six presentation suites and
+parts from the log at seq 906, since the build is newer, but reaches the same case and the same reasons. `test_reply_reason` has 20 new checks. Six presentation suites and
 `test_dialogue_voices` pass.

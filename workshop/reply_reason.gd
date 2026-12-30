@@ -81,7 +81,7 @@ static func _clash(cards: Array, before: Dictionary, after: Dictionary, push: fl
 const CLASH_SHARE := 0.5   # of what the pair moved the case's subject: how much worse a teller has to look
 
 static func _is_about(card: Dictionary, who: String) -> bool:
-	return who in card.get("subjects", [card.get("subject", "")]) or card.get("data", {}).values().any(func(v): return v is String and v == who or v is Array and who in v)
+	return who in card.get("subjects", []) or who in ["subject", "target", "who"].map(func(k): return str(card.get(k, ""))) or card.get("data", {}).values().any(func(v): return v is String and v == who or v is Array and who in v)
 
 
 static func _lean(conn: Dictionary, part: String, target: String) -> float:

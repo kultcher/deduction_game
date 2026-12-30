@@ -93,6 +93,9 @@ func _clashes() -> void:
 	var about: Dictionary = VIEW.duplicate(true)
 	about.cards[1]["data"] = {"group": ["a", "x"]}
 	check(not clash.call({"x": 1.0, "a": 0.9}, ["seer", "dowse"], about), "nor a teller the other card is about, who could look worse for that alone")
+	about.cards[1].erase("data")
+	about.cards[1]["who"] = "a"
+	check(not clash.call({"x": 1.0, "a": 0.9}, ["seer", "dowse"], about), "wherever the card names them")
 	var known: Dictionary = _conn({})
 	known.cases.lean = {"a": 0.5}
 	check(not clash.call({"x": 1.0, "a": 0.6}, ["seer", "dowse"], VIEW, known), "only what this case added counts")
