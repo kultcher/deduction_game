@@ -58,6 +58,24 @@ func _run() -> void:
 	root.add_child(view)
 	await process_frame
 
+	# ---- a Confessor's card says which night and where, and that the summoned came to them (Michael, Dec 30; playtest 57096)
+	var heard := func(data: Dictionary) -> String:
+		var id: String = put.call({"kind": "info", "role": "confessor", "subject": [], "day": 2, "phase": 3, "data": data})
+		view.model = Canvas.new(Live.view(g))
+		var lay: Dictionary = _lay(id)
+		check(lay.text.is_empty(), "the short line above doesn't say it twice")
+		return " / ".join(PackedStringArray(lay.els.filter(func(el): return el.t == "label").map(func(el): return el.text)))
+	var named: String = heard.call({"target": o[0].id, "good": true, "loc": "chapel"})
+	check(named == "Night 2, at the chapel / %s came to confess: Good" % o[0].name, named)
+	var lost: String = heard.call({"forgot": true, "loc": "graveyard"})
+	check(lost.begins_with("Night 2, at the graveyard / ") and lost.replace(" / ", " ").ends_with("Someone came to confess, but the Confessor can't remember who"), lost)
+	# A challenge to one draws the same card's short line, and has no lines of its own (Codex on #1711).
+	var report: String = view.model.nodes.keys().filter(func(k): return view.model.nodes[k].kind == "evidence" and view._evidence_card(k).get("role", "") == "confessor")[0]
+	var refused: String = view.model.add_modifier(report, "lying")
+	check(refused == "" and not Layout.evidence_layout(view, view.model.selected).text.is_empty(), "a challenge to it still says which reading it's about %s" % refused)
+	var bare: String = heard.call({"forgot": true})
+	check(bare.begins_with("Night 2 / "), "one that names no place gives the night alone: %s" % bare)
+
 	# ---- where the rule is said
 	for k in ["dowser", "clerk", "town_hall"]:
 		check(_lay(ids[k]).risk == Layout.LEAVE_BLANK, "%s: a blank is free, and an answer is a risk" % k)
