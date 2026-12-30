@@ -16,6 +16,7 @@ const CallOn = preload("res://sim/mind_call_on.gd")
 const Withheld = preload("res://sim/mind_withheld.gd")
 const Mind = preload("res://sim/mind.gd")
 const Gifts = preload("res://sim/gifts.gd")
+const OwnGiftDoubt = preload("res://workshop/own_gift_doubt.gd")
 const FixtureSeeds = preload("res://tools/fixture_seeds.gd")
 
 var _seed := FixtureSeeds.SEEDS_FROM
@@ -56,12 +57,16 @@ func _hiding(role: String, trusted: int) -> Dictionary:
 	w.public_claims.append({"day": 1, "who": f.claimant.id, "role": f.claimant.role})
 	w.burden_claims[str(w.case_script.secrets[0]) + ":public"] = [f.claimant.id]
 	var order: Array = [f.claimant] + f.others.filter(func(n): return n != f.claimant)
+	var chance: Dictionary = {}
 	for p in w.npcs:
-		s.suspicion[p.id] = 0.05 if order.find(p) in range(trusted) else 0.4
+		s.suspicion[p.id] = 0.0   # what votes go by runs far lower, and says nothing here
+		chance[p.id] = 0.05 if order.find(p) in range(trusted) else 0.4
 	if role == "surveyor" and trusted > 0:   # a street it believes in, whoever lives there
 		var block: String = C.role_def("surveyor")._eligible_blocks(w, s)[0]
 		for p in w.npcs:
-			s.suspicion[p.id] = 0.05 if p.home_block == block else 0.4
+			chance[p.id] = 0.05 if p.home_block == block else 0.4
+	s.set_meta(OwnGiftDoubt.META, {"posterior": chance, "result": {}, "delusion": {"own": -1.0, "of": {}}, "demon": {}})
+	f["chance"] = chance
 	Lie.tell(w, s, role, f.get_or_add("lines", []), f.get_or_add("facts", []))
 	return f
 
@@ -110,7 +115,7 @@ func _run() -> void:
 		if made.is_empty():
 			continue
 		print("  \"%s\"" % made[0].text)
-		check(Gifts.implicated(made[0]).is_empty() and Gifts.clears(made[0]).all(func(id): return s.suspicion[id] <= 0.15), "%s: it points at nobody, and speaks only for people it believes in" % name)
+		check(Gifts.implicated(made[0]).is_empty() and Gifts.clears(made[0]).all(func(id): return f.chance[id] <= 0.15), "%s: it points at nobody, and speaks only for people it believes in" % name)
 		check(Podium.press_readings(w, s).outcome == "nothing_new" and _made(s).size() == 1 and Podium.options(w, s).gift == "", "%s: asked again, it has no more to tell" % name)
 		Mind.update_from_own_info(w)
 		check(not s.ledger.has(Mind.info_eid(s.id, made[0])), "%s: it takes nothing from its own invention" % name)

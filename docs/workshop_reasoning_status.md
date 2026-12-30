@@ -823,7 +823,7 @@ Anchors: `face_used` in `workshop/live_activity_profiles.gd`, `workshop/public_e
   explains a night they'd been seen out. The same gift claimed again later counts afresh. The town's half is
   `sim/take_back.gd`: evil does it at a meeting when it's caught and can claim a gift that fits (a spare, else a guess, else a rare double claim); only with "Good townsfolk may lie" on, off by default.
   A lie that hurt or cleared someone counts for more, unless all its reading told this listener was what they already believed: it points at nobody, and they'd
-  held everyone it clears at 15% or less (`TakeBack.already_held`, `HOLDS_GOOD_BELOW`; Michael, Dec 29). The player's board and the Test always count it in full.
+  held everyone it clears at a 15% chance of evil or less, by their own judgement (`TakeBack.already_held`, `HOLDS_GOOD_BELOW`; Michael, Dec 29). The player's board and the Test always count it in full.
 
 ### Must be explicit
 
@@ -898,7 +898,8 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
 ## Change log
 
 - **2026-12-29 (taking back a harmless reading; Michael, Dec 29: "increased scrutiny on that person, but not damn them"):** Taking back a made-up reading cost the same whether it had cleared a suspect or only said what everyone thought.
-  → For a listener it told nothing new, it costs what a modest lie does (32% to 45% in the test's town, against 57%). `test_withdrawn_claims`, `test_take_back`.
+  → For a listener it told nothing new, it costs what a modest lie does (39% to 42% in the test's town, against 62%). A modest lie costs less than it did: from 33% suspected it brings someone to 38%, not 50%
+  (`WITHDRAWN_CLAIM_ODDS` 2.0 to 1.25; Michael, Dec 29). One that did harm costs the same as before (`WITHDRAWN_HARM_ODDS` 2.0 to 3.2). `test_withdrawn_claims`, `test_take_back`.
 - **2026-12-29 (a Veteran's report is never poisoned; Michael, Dec 29; playtest 90566):** Others gave a surviving Veteran's report the same chance of having been poisoned as any reading, and late in a game that chance could be
   near certain, so the report counted for almost nothing. → Nobody takes it for poisoned, its teller included, since a poisoned Veteran dies of its first attack. They can still think the Veteran is lying. A Medium's passing
   one on can still have been poisoned. The player can call the Veteran's report only Lying: Mistaken and "Delusional all along" are greyed out, since any broken Veteran dies of the attack (Michael, Dec 29: "Go ahead with greying out the

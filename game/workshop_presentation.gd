@@ -788,7 +788,7 @@ static func belief_toward(kind: String, before: float, after: float) -> float:
 
 ## Whether someone with this suspicion of the subject already believes a claim of this kind.
 static func holds_claim(kind: String, suspicion: float) -> bool:
-	return suspicion <= Tuning.Workshop.HOLDS_GOOD_BELOW if kind in ["good", "marked"] else suspicion >= 0.48
+	return suspicion <= 0.15 if kind in ["good", "marked"] else suspicion >= 0.48
 
 ## Whether a listener already believed a case and believes it now, for the room strip. Only a
 ## claim about someone's alignment can be read off their suspicion: "X is not the Demon" isn't

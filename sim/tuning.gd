@@ -1955,16 +1955,19 @@ class Workshop:
 	## such a Coroner is evil, where the friend is good (Michael, Dec 26: "Approve a third").
 	const VOUCHED_LIST_ODDS = 0.33
 	## Taking a claim back (only with "Good townsfolk may lie" on; docs/design/good_lies.md, section 4). How much likelier evil is
-	## to have done it than someone good. Starting values (Michael, Dec 24),
-	## to be matched to how often each side really does it. From one in three evil, a
-	## modest lie brings someone to even odds.
-	const WITHDRAWN_CLAIM_ODDS = 2.0
-	## Times this where a reading told under the old gift pointed at someone, or cleared them: two in three.
-	const WITHDRAWN_HARM_ODDS = 2.0
-	## Times this where the new gift explains a night they'd been seen out and the old one didn't: three in four with both.
+	## to have done it than someone good. From 33% suspected, owning up to a modest lie brings someone to 38%.
+	## 2.0 -> 1.25 (Michael, Dec 29: "That feels about right"; it should bring "increased scrutiny on that person, but not damn them", and
+	## "Good getting hanged by this sometimes is perfectly acceptable"). Of 22 good people who took a lie back, it now decides the hanging of 2, not 6.
+	## Of 19 evil ones, as many hang as before. In ordinary games with nobody playing.
+	const WITHDRAWN_CLAIM_ODDS = 1.25
+	## Times this where a reading told under the old gift pointed at someone, or cleared them, unless it told the listener nothing new: 33% to 67%.
+	## 2.0 -> 3.2 with the value above, so that a lie that did harm costs what it did (Michael, Dec 29).
+	const WITHDRAWN_HARM_ODDS = 3.2
+	## Times this where the new gift explains a night they'd been seen out and the old one didn't: 33% to 48%, or 75% with harm too.
 	const WITHDRAWN_EXCUSE_ODDS = 1.5
-	## How little someone suspects a person when they already believe them good: what a listener answers a case with ("I believed
-	## that already"), and whether a reading that cleared that person told them anything (TakeBack.already_held; Michael, Dec 29).
+	## Someone already believes a person good at this chance of evil or less, about half of where people start, so a reading that clears that person tells
+	## them nothing new (TakeBack.already_held; Michael, Dec 29). It's the chance their judgement gives, not NPC.suspicion, which votes go by and which
+	## runs far lower: 86% of pairs are at 15% or less on that on day 1, evil ones among them, against 4% on this.
 	const HOLDS_GOOD_BELOW = 0.15
 
 	## Consequence & Jury conclusion weights and stance thresholds

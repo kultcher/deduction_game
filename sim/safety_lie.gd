@@ -118,7 +118,7 @@ static func reading(w, n) -> Dictionary:
 ##   Rumormonger: someone who has owned to a Burden before the town, beside another.
 ##   Surveyor: a street where it believes in everyone who lives there: they're all on the same side.
 static func harmless(w, n, role: String) -> Array:
-	var believes := func(id: String) -> bool: return id != n.id and float(n.suspicion.get(id, 1.0)) <= load("res://sim/tuning.gd").Workshop.HOLDS_GOOD_BELOW
+	var believes := func(id: String) -> bool: return id != n.id and _back().believes_good(n, id)
 	var good: Array = w.npcs.map(func(p): return str(p.id)).filter(believes)
 	var out: Array = []
 	var pairs := func(first: String, data: Dictionary, says: String) -> void:

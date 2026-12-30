@@ -20,6 +20,7 @@ const MindMeeting = preload("res://sim/mind_meeting.gd")
 const Tuning = preload("res://sim/tuning.gd")
 const Social = preload("res://sim/social.gd")
 const Gifts = preload("res://sim/gifts.gd")
+const OwnGiftDoubt = preload("res://workshop/own_gift_doubt.gd")
 const FixtureSeeds = preload("res://tools/fixture_seeds.gd")
 
 var checks := 0
@@ -305,20 +306,24 @@ func _told_nothing_new(seed_v: int) -> void:
 	var believer = goods[2]
 	var doubter = goods[3]
 	var late = goods[4] if goods.size() > 4 else a
+	var thinks := func(l, chance: float) -> void:   # injected: the chance of evil its last judgement gave them
+		l.set_meta(OwnGiftDoubt.META, {"posterior": {mate.id: chance, a.id: 0.1, b.id: 0.1}, "result": {}, "delusion": {"own": -1.0, "of": {}}, "demon": {}})
 	for l in [believer, doubter, late]:
 		for id in [mate.id, a.id, b.id]:
-			l.suspicion[id] = 0.1
-	doubter.suspicion[mate.id] = 0.16
+			l.suspicion[id] = 0.0   # what votes go by runs far lower, and says nothing here
+	thinks.call(believer, 0.1)
+	thinks.call(late, 0.1)
+	thinks.call(doubter, 0.16)
 	var tell := func(l, e: Dictionary, via: String, unnamed: bool) -> void: Mind.apply_info(w, l, m, e, 0.8, via, unnamed, false, "private" if unnamed else "")
 	tell.call(believer, kind, "", false)
-	believer.suspicion[mate.id] = 0.4   # they've thought again since
+	thinks.call(believer, 0.4)   # they've thought again since
 	tell.call(believer, kind, "", false)
 	tell.call(believer, other, "", false)
 	tell.call(doubter, kind, "", false)
-	doubter.suspicion[mate.id] = 0.05
+	thinks.call(doubter, 0.05)
 	tell.call(doubter, kind, "", false)
 	tell.call(late, kind, b.id, true)   # unnamed at first
-	late.suspicion[mate.id] = 0.4
+	thinks.call(late, 0.4)
 	tell.call(late, kind, "", false)
 	TakeBack.take_back(w, m, f.spare, "test", [], [])
 	var marked := func(l) -> Array: return l.ledger["withdrawn:" + m.id].meta.workshop_card.content.get("repeated", [])

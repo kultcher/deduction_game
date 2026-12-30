@@ -15,6 +15,7 @@ const Tuning = preload("res://sim/tuning.gd")
 const Gifts = preload("res://sim/gifts.gd")
 const ValueTally = preload("res://sim/value_tally.gd")
 const Evidence = preload("res://workshop/live_evidence.gd")
+const OwnGiftDoubt = preload("res://workshop/own_gift_doubt.gd")
 const KIND = "claim_withdrawn"
 
 static func _evil(): return load("res://sim/evil.gd")
@@ -203,7 +204,11 @@ static func forget(_w, l, rec: Dictionary) -> void:
 static func already_held(l, teller: String, e: Dictionary) -> bool:
 	var cleared: Array = Gifts.clears(e).filter(func(x): return str(x) != teller)
 	return not cleared.is_empty() and Gifts.implicated(e).all(func(x): return str(x) == teller) \
-		and cleared.all(func(x): return str(x) == l.id or float(l.suspicion.get(str(x), 1.0)) <= Tuning.Workshop.HOLDS_GOOD_BELOW)
+		and cleared.all(func(x): return str(x) == l.id or believes_good(l, str(x)))
+
+## Whether `l` already believes `id` good, by the chance of evil its last judgement gave. Never for someone it hasn't judged.
+static func believes_good(l, id: String) -> bool:
+	return float(l.get_meta(OwnGiftDoubt.META, {}).get("posterior", {}).get(id, 1.0)) <= Tuning.Workshop.HOLDS_GOOD_BELOW
 
 ## The readings told under the old gift that told `l` nothing new, by their cards' ids.
 static func no_news(l, rec: Dictionary) -> Array:

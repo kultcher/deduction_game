@@ -79,6 +79,10 @@ Good and evil both need this, and it's useful without the rest, so it comes firs
 Lantern would have the judge start with the first and third rows, which it can read from the claims and sightings themselves. The second needs the game to
 note why someone changed their claim. The fourth is that person's word, which a teammate can fake. Each row needs a number, for Michael to approve.
 
+**How much it costs (Michael, Dec 29):** it should bring "increased scrutiny on that person, but not damn them", and "good getting hanged by this sometimes is perfectly acceptable". Owning up to a modest lie takes someone
+from 33% suspected to 38%, and to 67% if the lie cleared or hurt someone. The second is for whoever it told something new: a reading that only said what a listener already believed (they held everyone it clears at 15% or less) costs what a
+modest lie does. In 175 games with nobody playing, 22 good people took a lie back. At the first value, 50% in place of 38%, that decided 6 hangings; at this one, 2. Evil's 19 were hanged as often as before.
+
 **When evil uses it (*proposed*, from Beadle):**
 - it was seen out at night while claiming a gift that stays home;
 - the real holder has claimed, and most of the town sides with them;
@@ -179,6 +183,10 @@ when someone else claims it, four or fewer are left, or they hold a reading the 
   share a reading, and 5 were never taken back.
 - **The liars:** 10 were hanged, 9 were killed by the Demon and 2 survived.
 - **What a changed claim says:** good people changed theirs 16 times and evil 20. Of 28 false claims of these three gifts, 21 came from good people.
+
+**More gifts to hide behind** (Michael, Dec 29; built, switched off). The Clerk, the Rumormonger and the Surveyor, whose reading is spent by the first day. They keep it back at first. Asked for it before the town, called on or in private, they make up one
+that says only what they already believe, about people they hold at 15% or less, and keep to it; with none to be had, they go on keeping it back. It waits for the judge to allow that a claim of one may be a good person's lie (`SafetyLie.with_readings`), and
+for the new [reveal timing](reveal_timing.md). The Magistrate, the Psychologist and the Monitor come after.
 
 **A claimed Martyr has a job.** When someone good is about to hang, the town may ask why the Martyr doesn't step in. That's a fair way for the
 player to catch the lie.
