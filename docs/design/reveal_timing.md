@@ -1,6 +1,6 @@
 # When people reveal their gifts (Claude-Vicar, Dec 29, 2026)
 
-**Status: settled with Michael (Dec 29), ready to build. Not built.** It takes up the overhaul of every role's timing that Michael put off on Nov 21. Only the parts marked *(proposed)* are Vicar's, and they're about how to build it. Owner: **Beadle**, with **Herald** for any new lines.
+**Status: settled with Michael (Dec 29), built in `sim/reveal_timing.gd`; its pull request waits for Michael to see the figures. The Coroner's lie isn't built.** It takes up the overhaul of every role's timing that Michael put off on Nov 21. Only the parts marked *(proposed)* are Vicar's, and they're about how to build it. Owner: **Beadle**, with **Herald** for any new lines.
 
 "Reveal" here means claiming a gift before the town. Hinting, and telling one person in private, come earlier and are separate.
 

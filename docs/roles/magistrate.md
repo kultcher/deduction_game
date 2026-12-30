@@ -61,7 +61,7 @@ It can't. But it can hold back at the start of a meeting and let someone else no
 
 ## Hiding and revealing
 
-**When it reveals (Michael, Dec 29):** Not volunteered before it has at least one reading. Under real pressure, above all a nomination, most still claim it. See [reveal_timing.md](../design/reveal_timing.md). Not built.
+**When it reveals (Michael, Dec 29):** Not volunteered before it has at least one reading. Under real pressure, above all a nomination, most still claim it. See [reveal_timing.md](../design/reveal_timing.md). Built in `sim/reveal_timing.gd`.
 
 **The Demon wants it dead less than most** (Dec 26), about as much as a Monitor.
 

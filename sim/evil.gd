@@ -2104,6 +2104,19 @@ static func hex_worth(w, d, n) -> float:
 static func _expects_to_survive(w, d, n) -> bool:
 	return (believed_veteran(w, n) and not (n.id in w.evil_plan["failed"]) and not poisoned_tonight(w, n.id)) or _knows_promised_ward_tonight(d, n.id, w.day)
 
+## "The Demon goes for a claimed Coroner before the person it chose, if that Coroner hasn't had its reading and has named them" (Michael, Dec 29;
+## docs/design/reveal_timing.md): about to kill `target`, the Coroner it knows to have chosen them, or "". It hears whom only from an evil soul the Coroner told,
+## the town being told nothing of the choice. Not one it expects to survive the attack.
+static func coroner_first(w, d, target: String) -> String:
+	for c in w.living_good():
+		if c.id == target or known_role(d, c) != "coroner" or c.info_log.any(func(e): return str(e.get("role", "")) == "coroner" and not e.get("data", {}).get("assigned", false) and told_town(w, c.id, int(e.get("day", -1)), "coroner")) \
+				or _expects_to_survive(w, d, c):
+			continue
+		if d.intel.values().any(func(it): return str(it.get("kind", "")) == "heard_reading" and str(it.get("about", "")) == c.id and it.get("entry") is Dictionary \
+				and it.entry.get("data", {}).get("assigned", false) and str(it.entry.data.get("target", "")) == target and plausibly_heard(d, it)):
+			return c.id
+	return ""
+
 static func choose_kill_target(w) -> String:
 	ensure_scapegoat(w)
 	update_poison_keep(w)
@@ -2158,6 +2171,11 @@ static func choose_kill_target(w) -> String:
 		if settled != "":
 			best = settled
 			best_s = scores[settled]["total"]
+		var first: String = coroner_first(w, d, best) if careful else ""
+		if first != "" and scores.has(first):
+			w.dlog.think(d.id, "kill_coroner_first", "%s says they chose %s, and has read nothing yet: they go first." % [w.by_id[first].name, w.by_id[best].name], {"coroner": first, "chosen": best})
+			best = first
+			best_s = scores[first]["total"]
 	w.observe_ranked(d, "kill_ranking", observed, best, luck)
 	# Now and then the demon does something nobody would predict: it passes over its top
 	# three and takes someone else.
