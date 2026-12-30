@@ -8,6 +8,57 @@ decisions that haven't reached main.
 Dates are Michael's (US Eastern). The log starts on Dec 6, 2026. For earlier work, see
 `BACKLOG_COMPLETED.md` and `docs/handoff/`.
 
+## Dec 30, 2026
+
+### Your cases (Lantern)
+- **A case freshens only what tells against the person it accuses** (Michael). Citing one old sighting used to bring a whole night's clues back to mind, alibis included, so a case could leave people less suspicious. In 258 reactions from 16 bot games,
+  the accused now falls a point or more in 4, down from 7. The average rise is much the same. It counts for the reasons people give when they accuse or nominate, too. Golden re-baselined. #1705
+
+### Evil's behaviour (Beadle)
+- **Evil weighs whether a sighting it made up is worth telling** (Michael; playtest 90566): whether anyone would believe it, what it costs, whether a teammate's story is already lost, and whether it's cornered. A careless liar may not stop to think. It
+  stands by what it told you. In 60 games with nobody playing, invented sightings told to the town fell from 84 to 76. Evil won 38, against 39 before. Golden re-baselined. #1706
+- **A bluffer who names one of its pair doesn't nominate the other at that meeting** (Michael; playtest 57096). It can change its mind on a later day. #1717
+- **The Demon takes a Clerk's pair for a lead** (Michael). Once it hears "one of these two is the Warden", each is worth half what claiming that gift would be, and less while either could be the one. Golden re-baselined. #1692
+
+### Good people (Beadle)
+- **A sharp or private Clerk tells its pair before the town,** when the gift it names is one that hides (Michael). In 47 games, 4 careful Clerks of 30 told the town on the first day, against 13 before. #1692
+- **Nobody says "perhaps the Confessor called me" once the Confessor has said who it called that night** (Michael; playtest 57096). That goes for good and evil. Someone who thinks the Confessor is lying can still say it. #1715
+
+### The Medium (Quill)
+All Michael's. Golden re-baselined. #1682
+- **It learns the most useful thing the dead knew and never told,** not the oldest, and the Storyteller picks whose hearth it visits. Leaning evil, it's something true that misleads.
+- **It never repeats a sighting the dead already told the town.** With nothing else left, it can learn that they were home on their last night. Only evil's bluff used to say that, which gave evil away.
+- **A broken message** says a good person who was home was out, those already suspected first.
+
+### Playing the game (Herald, Limner)
+- **The portraits move during the town meeting** (Michael), as they do in conversation. Only opening testimony has been watched so far. #1700
+- **Slow commands and testimony no longer freeze the window** (playtest 97629). They take as long as before, but the window stays alive. #1703
+- **The case board has no tray of filed cases, and a one-row bottom bar** (Michael). Filed cases open from the Workshop, and no longer pin to the board. #1707
+- **Presenting a card no longer asks how they take it.** Confirmation windows have a border. #1699
+- **A Lookout that saw only the night's victim** gets its own reply when you show it in answer to a question. **A claimed Burden is called a claim:** "Constance's claim to be Unrequited", or "false claim" if the speaker doubts it (wording approved by Michael;
+  playtest 97629). #1699, #1708
+- **A searched crime scene can't be searched again,** which used to waste the phase. The Confessor's card gives the night and the place. #1711
+- **On a Lamplighter's card,** roles that couldn't have been out are greyed, with the reason, and "Called to confess" is there from the start. #1711, #1716
+
+### Why you lost (Quill)
+- **It says whom your board ruled out,** when that's mostly how it pointed to the Demon (Michael; playtest 80217). The Maniac's traces no longer count as evidence against the Demon. #1718
+
+### Speed (Argon)
+- **Reasons are worked out for one suspect at a time.** Playtest 97629 replays in 205 seconds, down from 280, and its slowest wait falls from 33 seconds to 11. Nothing in play changes. #1704
+
+### Playtests and tests
+- **Playtest 97629 reviewed** (good won on Day 5): the town knew the whole evil team only at the Day 4 meeting. #1701
+- **A lasting measure of how early the town knows the whole evil team** (Michael), for any bot game. #1695
+
+### Tried and dropped
+- **Not rethinking an old clue until something prompts it** (Michael: "Drop it"). In three of Michael's games, 148 of 149 big rises came with news, so there was little for it to stop. #1709
+- **Stopping a case's clues from counting for less together** (Michael). It touched 10 of 247 cases and turned no vote. #1713
+- **Reasoning styles are on hold, not shelved** (Michael). See Dec 29 for the results. #1698
+
+### Decided, not yet built
+- **A sighting and a claim that explains it shouldn't be counted twice in a case** (Michael), which is what really made people less suspicious in one test game. Lantern. #1713
+- **For the backlog, still open:** always leaning evil during setup, instead of 65% of the time (Michael). #1702
+
 ## Dec 29, 2026
 
 ### The new Night Watch (Quill, with Beadle, Lantern and Herald)
@@ -26,12 +77,20 @@ The Wakeman's rules replace the old Night Watch's and keep the old name (Michael
 - **Evil lets a Minion go once at least four in five voters are behind hanging them,** instead of nominating somebody else to save them. It still tries to save its Demon (playtest 90566). #1659
 - **Nobody who has nominated someone says at the same meeting that they'd rather hang another** (playtest 90566). #1659
 
+- **Evil is warier of blaming a Changeling when there may be a Monitor,** and more so once somebody has claimed one (Michael). A Monitor can easily disprove it. #1681
+- **Owning up to a harmless lie costs less** (Michael). Someone 33% suspected goes to about 38%, not 50%. A made-up reading that told a listener nothing new counts as harmless. It's behind "Good townsfolk may lie", which is off. The Clerk, Rumormonger and Surveyor
+  are ready as gifts for a good liar to hide behind, but switched off too. #1686
+
 ### Watching and reading (Beadle, Quill, Lantern)
 - **Your lookout sees someone who goes out and is killed that night** (Michael). They used to be under "You didn't see", which made a true Warden look like a liar in playtest 90566. #1653
 - **A Gravedigger says "the Demon" of someone who wasn't only where a Scion could have risen** (Michael). Otherwise everyone could tell the reading was wrong. #1657
 - **A lying Medium's account says nothing about the town** (Michael). People used to take the dead person's reading as evidence even while supposing the Medium had made it up. An unlikely account now tells against the Medium instead, honest ones
   included. Golden re-baselined. #1646
 - **Nobody takes a surviving Veteran's report for poisoned** (Michael), since a poisoned Veteran dies of its first attack. You can still call it Lying, but not Mistaken. Your last case in 90566 would now read Strong, not Moderate. Golden re-baselined. #1658
+
+- **The Demon must be alive** (Michael; playtest 54667). Nobody takes a dead person for the living Demon any more, on your board either, so that suspicion goes to the living. In 850 matched games with nobody playing, good won 38.9%, up from 35.2%. Golden
+  re-baselined. #1670
+- **A love told the town, then given again in a defence, is one confession,** not two that both count against them. The same goes for any Burden. #1693
 
 ### Broken gifts with a purpose (Quill)
 All Michael's. When a poisoned or Delusional gift gives a wrong answer that doesn't help evil directly, it used to be random. Now it casts doubt on somebody good, those already suspected first where it can choose.
@@ -56,16 +115,16 @@ All Michael's. When a poisoned or Delusional gift gives a wrong answer that does
 - **A slow test of how cases fade is quicker, and split in two.** It no longer misreads a suspicion below zero. No check was dropped. #1664, #1667
 
 ### Being tested
-- **Reasoning styles** (Michael): small rules, mixed differently for each person, so that people weigh the same clue differently and argue earlier. They soften your cases a little early on and fade as people die, so cases still land late in the game. In the first five
-  games people disagreed mid-game and came together by day 5. Lantern is testing it further; nothing in the game has changed. #1656, #1662, #1675, #1677
+- **Reasoning styles** (Michael): small rules, mixed differently for each person, so that people weigh the same clue differently and argue earlier. The first results came from faulty versions. Measured again over 13 deals, styles make the town less certain
+  but don't split it. Good people hanged go from 0.6 a game to about 1, which is too few games to be sure of. Nothing in the game has changed. #1656, #1662, #1675, #1677, #1687, #1694, #1696, #1697
 
 ### Decided, not yet built
 - **When people reveal their gifts** (Michael): each role gets its own usual day, about day 3 on average, instead of one of two shared timings. Pressure, important news, and a dull or rattled temperament bring it out sooner, and a gift that hasn't fired yet isn't
   volunteered. It's tested against today's timing first, so that reveals and hangings don't slow down too much. Beadle. #1676, #1679, #1683
-- **The Medium** (Michael): the Storyteller picks whose hearth it visits and what it learns, and it can learn a gift or Burden the dead never told. Quill, with others. #1676
+- **The Medium** (Michael): it can learn a gift or Burden the dead never told. Quill, with others. #1676 (The rest of its changes were built on Dec 30.)
+- **A soft goal for wrongful hangings** (Michael): about 1.5 in a ten-person game, starting with 1 on average with the bot playing. It isn't a gate, and it may come down. #1689, #1690, #1691
 - **The Night Watch** (Michael): a sharp one sometimes watches the home of someone the Demon is likely to come for. Beadle. #1676
 - **The Magistrate** (Michael): three changes to evil's play around it. Beadle. #1680
-- **Evil is warier of blaming a Changeling** when there's a Monitor on the script, who can easily disprove it (Michael). Beadle. #1679
 
 ## Dec 28, 2026
 
