@@ -74,7 +74,7 @@ static func _lamp_picker(m, card: Dictionary, answer: Dictionary, els: Array, y:
 	y += 26.0
 	var x: float = 14.0
 	var group: String = ""
-	for c in Lamp.choices(m.model.view, card):
+	for c in Lamp.with_resting(m.model.view, card):
 		var words: String = Lamp.text(m.model.view, c.key).trim_prefix("the ").trim_prefix("an ")
 		var w: float = m.font.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x + 20.0
 		if group != "" and group != c.group or x + w > m.WIDTH - 12.0 and x > 14.0:
@@ -82,7 +82,8 @@ static func _lamp_picker(m, card: Dictionary, answer: Dictionary, els: Array, y:
 			x = 14.0
 		group = c.group
 		var on: bool = c.key in answer.get("out", [])
-		els.append({"t": "chip", "rect": Rect2(x, y, w, 26), "text": words, "on": on, "disabled": false, "field": "out:" + c.key, "tip": CLICK_CLEARS if on else ""})
+		els.append({"t": "chip", "rect": Rect2(x, y, w, 26), "text": words, "on": on, "disabled": c.has("why"), "field": "out:" + c.key,
+			"tip": c.get("why", CLICK_CLEARS if on else "")})
 		x += w + 6.0
 	y += 36.0
 	var tally: Dictionary = Lamp.check(card, answer)
@@ -110,6 +111,9 @@ static func evidence_layout(m, id: String) -> Dictionary:
 	# The fewest words on the card; the full sentence is in the hover (Michael, Nov 18).
 	var all_lines: Array = m._lines(str(card.get("short", card.get("text", ""))), m.WIDTH - 32, 14)
 	var text_lines: Array = all_lines.slice(0, 3)
+	if card.get("kind", "") == "report" and str(card.get("role", "")) == "confessor" and not card.get("duty_only", false):
+		all_lines = []   # its own lines below say it all, with the night and the place (Michael, Dec 30)
+		text_lines = []
 	if all_lines.size() > 3:
 		var last: String = text_lines[2]
 		while last != "" and m.font.get_string_size(last + " …", HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x > m.WIDTH - 32:
@@ -347,14 +351,15 @@ static func evidence_layout(m, id: String) -> Dictionary:
 		els.append({"t": "label", "at": Vector2(16, y + 14), "text": mon_lbl})
 		y += 26.0
 	elif card.kind == "report" and role == "confessor":
-		var conf_lbl: String = ""
-		if bool(card.data.get("forgot", false)):
-			conf_lbl = "Target: forgot who they visited"
-		else:
-			var tgt_nm: String = Solver.person_name(m.model.view, str(card.data.get("target", "")))
-			conf_lbl = "Visited %s: confirmed Good" % tgt_nm
-		els.append({"t": "label", "at": Vector2(16, y + 14), "text": conf_lbl})
-		y += 26.0
+		# Which night, and where the summoned came (Michael, Dec 30).
+		var conf_loc: String = str(card.data.get("loc", ""))
+		var conf_when: String = "Night %d" % int(card.get("night", card.get("observed_at", {}).get("day", 0)))
+		var conf_lbl: String = "Someone came to confess, but the Confessor can't remember who" if bool(card.data.get("forgot", false)) \
+			else "%s came to confess: Good" % Solver.person_name(m.model.view, str(card.data.get("target", "")))
+		for line in [conf_when + (", at %s" % C.loc_name(conf_loc) if conf_loc != "" else "")] + m._lines(conf_lbl, m.WIDTH - 32, 14):
+			els.append({"t": "label", "at": Vector2(16, y + 14), "text": line})
+			y += 20.0
+		y += 6.0
 	elif card.kind == "report" and role == "registrar":
 		var r_list: String = ", ".join(PackedStringArray(card.data.get("roles", []).map(func(r): return C.role_name(str(r)))))
 		var reg_lbl: String = ("Slate: %s" % r_list) if not card.data.has("target") else ("%s in [%s]: %s" % [Solver.person_name(m.model.view, str(card.data.get("target", ""))), r_list, "Yes" if bool(card.data.get("yes", false)) else "No"])
