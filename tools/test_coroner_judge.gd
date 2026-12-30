@@ -245,7 +245,22 @@ func _weighed(view: Dictionary, plan: Dictionary, f: Dictionary, list: Callable,
 	var off: Dictionary = susp.call([seer, list.call({"align": "good", "roles": ["demon"]})])
 	var bare: Dictionary = susp.call([seer])
 	print("  the Seer evil: %s with no list, %s listed, %s missing; the Coroner: %s listed, %s missing" % [bare.posterior[f.s], on.posterior[f.s], off.posterior[f.s], on.posterior[f.c], off.posterior[f.c]])
-	check(float(off.posterior[f.s]) > float(on.posterior[f.s]), "a listener suspects a Seer more when the list leaves them out")
+	# What the list itself says of the Seer, and then everything weighed at once. Not where the listener ends up: they weigh in pieces, and a clue is only
+	# weighed together with their own once it bears on them enough. In seed 100001, now that the Demon must be alive, the list naming the Seer does and
+	# the one leaving them out just doesn't, which moves the Seer more than the list's own difference (Lantern, Dec 30).
+	var says := func(r: Dictionary) -> float: return float(r["items"].filter(func(it): return "list" in it.cards)[0].lean[f.s])
+	check(says.call(off) > says.call(on), "to a listener the list says worse of a Seer it leaves out than of one on it (%+.2f, %+.2f)" % [says.call(off), says.call(on)])
+	var at_once := func(cards: Array) -> float:
+		Caches.clear_all()
+		var v: Dictionary = view.duplicate(true)
+		v.cards = v.cards + cards
+		var q: Dictionary = Solver.empty_case()
+		q.cards = v.cards.filter(func(c): return not c.get("context_only", false)).map(func(c): return str(c.id))
+		q.conclusion = {"type": "evil", "target": f.s, "at": v.get("alignment_epoch", "")}
+		return float(CaseEval.evaluate(v, q, plan.prepared.listener).people[f.s].posterior)
+	var named: float = at_once.call([seer, list.call({"align": "good", "roles": ["demon", "seer"]})])
+	var left_out: float = at_once.call([seer, list.call({"align": "good", "roles": ["demon"]})])
+	check(left_out > named, "and everything weighed at once, a Seer looks worse for being left out (%.3f, %.3f)" % [left_out, named])
 	# Against no list at all, not against the Seer being on it: suspicions add up to the evil count, so what a listed Seer is
 	# spared falls on everyone else, a Coroner this listener already doubts among them.
 	check(float(off.posterior[f.c]) > float(bare.posterior[f.c]), "and the Coroner, whose word clashes with theirs (%.3f, from %.3f)" % [off.posterior[f.c], bare.posterior[f.c]])
