@@ -900,6 +900,9 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
 
 ## Change log
 
+- **2026-12-30 (a Lamplighter's answer, who couldn't have been out; Michael, Dec 30; playtest 80217):** A role with no work that night was missing from the
+  choices without a word, so the Medium looked forgotten. → It's shown greyed, with the rule that keeps it in on hover: "The Medium only goes out once the Demon has
+  killed." (`LampAnswer.with_resting`). It can't be chosen, and no judgement changes. The reason is never a fact about a real holder. Golden doesn't move.
 - **2026-12-29 (taking back a harmless reading; Michael, Dec 29: "increased scrutiny on that person, but not damn them"):** Taking back a made-up reading cost the same whether it had cleared a suspect or only said what everyone thought.
   → For a listener it told nothing new, it costs what a modest lie does (39% to 42% in the test's town, against 62%). A modest lie costs less than it did: from 33% suspected it brings someone to 38%, not 50%
   (`WITHDRAWN_CLAIM_ODDS` 2.0 to 1.25; Michael, Dec 29). One that did harm costs the same as before (`WITHDRAWN_HARM_ODDS` 2.0 to 3.2). `test_withdrawn_claims`, `test_take_back`.

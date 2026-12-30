@@ -67,6 +67,8 @@ It doesn't. It always reads its own block, and the player can't ask it to change
 
 ## Hiding and revealing *(proposed)*
 
+**When it reveals (Michael, Dec 29):** Day 2, when it has its first reading. See [reveal_timing.md](../design/reveal_timing.md). Not built.
+
 - **It holds back early,** like the Seer, but has less to fear. The Demon values killing it a little less, since "it doesn't name people" (Dec 26).
 - **An evil role is worth speaking up for.** It tells the town which Minion or Demon it faces.
 - **It should give the night and the street,** and every night's reading, quiet ones included.
