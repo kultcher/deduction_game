@@ -1,11 +1,11 @@
 ## Whether the town has worked it all out, and how early (Michael, Dec 29: "make sure that the game doesn't become a forgone conclusion"). A row each time a
-## living good person's view changes, and one for each ballot, hanging, killing and the end. Read with tools/whole_team.py. Reads stored state only
+## living good person's view changes, and one for each ballot, hanging, meeting that hangs nobody, killing and the end. Read with tools/whole_team.py. Reads stored state only
 ## (tools/probes/probe_out.gd rules).
 ##   python3 tools/sweep_shard.py ... --probe res://tools/probes/whole_team.gd --out DIR
 extends RefCounted
 
 # A Martyr who dies in the condemned person's place is a hanging too, logged as its own event: the Martyr is its actor (Codex on #1695).
-const EVENTS := ["vote_tally", "execution", "martyr", "kill", "game_over"]
+const EVENTS := ["vote_tally", "execution", "martyr", "no_execution", "kill", "game_over"]
 
 var out = null
 var _last: Dictionary = {}
@@ -56,5 +56,6 @@ func _look(g, cmd: String, seq: int) -> void:
 			continue
 		var now: Array = [int(g.w.day), sus]
 		if _last.get(n.id, []) != now:
+			var thought: bool = _last.get(n.id, [0, {}])[1] != sus   # a new day alone gets a row too, with nothing thought again
 			_last[n.id] = now
-			out.write("whole_team", out.key(g, seq, cmd, "row").merged({"t": "mind", "who": n.id, "posts": {"acts": sus}, "alive": alive, "evil": evil}))
+			out.write("whole_team", out.key(g, seq, cmd, "row").merged({"t": "mind", "who": n.id, "posts": {"acts": sus}, "thought": thought, "alive": alive, "evil": evil}))

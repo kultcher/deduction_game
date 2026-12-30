@@ -52,23 +52,23 @@ def knows(row):
 
 
 def read(rows):
-    """{day: {who: row}} before the hanging, the same just after it, {day: [(who, evil?)]}, {(day, who): first row}, last day"""
-    before, after, hanged, first = collections.defaultdict(dict), collections.defaultdict(dict), collections.defaultdict(list), {}
+    """{day: {who: their last thought before the meeting closed}}, {day of a hanging: {who: their first thought after it}}, {day: [(who hanged, evil?)]},
+    {(day, who): first row}, the last day. A day counts once its meeting has closed, with a hanging or without one: a game can end in the morning
+    when the days run out (Codex on #1695)."""
+    before, after, hanged, first, latest = {}, collections.defaultdict(dict), collections.defaultdict(list), {}, {}
     for r in rows:
         d = r["day"]
-        if r["t"] == "ev" and r["type"] == "execution":
-            hanged[d].append((r["target"], r["data"].get("align") == "evil"))
-        if r["t"] == "ev" and r["type"] == "martyr":   # died in the place of whoever was to hang
-            hanged[d].append((r["actor"], r["actor"] in r["evil"]))
+        if r["t"] == "ev" and r["type"] in ("execution", "martyr", "no_execution"):
+            who = {"execution": r["target"], "martyr": r["actor"]}.get(r["type"])   # a Martyr dies in the place of whoever was to hang
+            if who:
+                hanged[d].append((who, r["data"].get("align") == "evil" if r["type"] == "execution" else who in r["evil"]))
+            there = r["alive"] + ([who] if who else [])
+            before[d] = {w: dict(x, alive=there) for w, x in latest.items() if w in there}
         if r["t"] == "mind":
+            latest[r["who"]] = r
             first.setdefault((d, r["who"]), r)
-            if hanged:
+            if hanged and r["thought"]:
                 after[max(hanged)].setdefault(r["who"], r)
-            if d >= 1 and d not in hanged and r["phase"] <= 2:   # not what they think overnight, once somebody has been killed
-                before[d][r["who"]] = r
-    for d in before:
-        alive = max(before[d].values(), key=lambda r: r["seq"])["alive"]
-        before[d] = {w: r for w, r in before[d].items() if w in alive}
     return before, after, hanged, first, max(r["day"] for r in rows)
 
 
