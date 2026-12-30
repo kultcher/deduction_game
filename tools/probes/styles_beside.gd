@@ -10,6 +10,7 @@ extends RefCounted
 
 const Cx = preload("res://workshop/connections.gd")
 const MODE := "sMr"
+const MORE := ["sMr:i10", "sMr:i20"]   # the same, passing over more
 
 var out = null
 var _g = null
@@ -22,7 +23,7 @@ func begin(g, _seed: int, writer) -> void:
 	out = writer
 	_g = g
 	_last = {}
-	Cx.exp_modes = [MODE]
+	Cx.exp_modes = [MODE] + MORE
 	Cx.exp_log = _saw
 
 
@@ -65,7 +66,7 @@ func _saw(g, n, cx: Dictionary) -> void:
 	for c in g._workshop_plans.get(n.id + ":good", {}).get("prepared", {}).get("view", {}).get("cards", []):
 		cards[c.id] = "%s by %s%s, night %d" % [c.kind, str(c.get("source", "")), " (" + str(c.role) + ")" if str(c.get("role", "")) != "" else "", int(c.get("night", -1))]
 	var clues: Dictionary = {}
-	for p in [_top(cx.today), _top(x.posterior)]:
+	for p in [_top(cx.today), _top(x.posterior)] + MORE.map(func(m): return _top(cx.exp[m].posterior)):
 		if p == "" or clues.has(p):
 			continue
 		var each: Dictionary = {}
@@ -77,5 +78,33 @@ func _saw(g, n, cx: Dictionary) -> void:
 		for pair in [["TOGETHER", cx.core.get("lean", {}), x.core], ["CASES", cx.cases.get("lean", {}), x.cases], ["TOO NEAT", {}, x.too_neat]]:
 			each[pair[0]] = [snappedf(float(pair[1].get(p, 0.0)), 0.01), snappedf(float(pair[2].get(p, 0.0)), 0.01)]
 		clues[p] = each
+	var more: Dictionary = {}
+	var alone: Dictionary = {"today": _alone(cx, n, {}, cards), "styled": _alone(cx, n, x.leans, cards)}
+	for m in MORE:
+		var y: Dictionary = cx.exp[m]
+		more[m] = _round(y.posterior)
+		alone[m] = _alone(cx, n, y.leans, cards)
+		for p in clues:
+			for it in cx["items"]:
+				var k: String = " + ".join(PackedStringArray(it.cards.map(func(id): return cards.get(id, "?"))))
+				if clues[p].has(k):
+					clues[p][k].append(snappedf(float(y.leans.get(it.key, {}).get(p, 0.0)), 0.01))
 	out.write("styles_beside", out.key(g, _seq, _cmd, "mind").merged({"who": n.id, "style": x["in"][0], "strength": x["in"][1], "today": today, "styled": styled,
-		"clues": clues, "truth": g.w.npcs.filter(func(m): return m.is_evil()).map(func(m): return m.id)}))
+		"clues": clues, "more": more, "alone": alone, "truth": g.w.npcs.filter(func(m): return m.is_evil()).map(func(m): return m.id)}))
+
+
+## Each clue told by one other person that by itself, from where they'd start, takes someone past even odds: [clue, whom]. Before the acting layer's squash.
+func _alone(cx: Dictionary, n, leans: Dictionary, cards: Dictionary) -> Array:
+	var got: Array = []
+	for it in cx["items"]:
+		var by: Dictionary = {}
+		for id in it.cards:
+			by[str(cards.get(id, "? by ?")).get_slice(" by ", 1).get_slice(" ", 0).trim_suffix(",")] = true
+		if by.size() != 1 or by.has(n.id) or by.has("evidence") or by.has("player") or by.has("town") or by.has(""):
+			continue
+		var lean: Dictionary = it.lean if leans.is_empty() else leans.get(it.key, {})
+		for p in lean:
+			var start: float = float(cx.baseline.get(p, 0.0))
+			if start > 0.0 and start < 0.5 and Cx.logit(start) + float(lean[p]) >= 0.0:
+				got.append([cards.get(it.cards[0], "?"), p])
+	return got

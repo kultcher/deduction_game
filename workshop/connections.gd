@@ -3322,6 +3322,8 @@ static func _exp_nothing(run: Dictionary, by_id: Dictionary, it: Dictionary, v: 
 ## sM a mixed town (by place in the list: S, E, C, none; every third person stubborn too). With "r": the offramp, styles fading as the town shrinks and
 ## stepping aside for what a fresh case of the player's cites. A listener's own readings and sights always count as now, and proof is proof.
 const ST_UP := 1.5
+const ST_IGNORE := {"i10": 0.1, "i20": 0.2}   # "sMr:i10": what a style passes over counts this much, for ST_DOWN and ST_BYSTANDER both (Michael, Dec 29)
+const ST_UP_TWO := 2.0     # what "sMr:2x" uses instead, to compare (Michael, Dec 29: would 2x "create further separation?")
 const ST_DOWN := 0.5
 const ST_BYSTANDER := 0.25
 const ST_VOICES := 2       # the Conspiracist takes this many people's word against someone in full
@@ -3330,7 +3332,7 @@ const ST_HOLD := 0.5
 const ST_NIGHT := ["sighting", "alibi", "coverage", "refusal", "own_face", "trace", "location", "evening"]
 
 static func _exp_styles_of(m: String, run: Dictionary) -> String:
-	var k: String = m.substr(1).trim_suffix("r")
+	var k: String = m.substr(1).get_slice(":", 0).trim_suffix("r")
 	if k != "M":
 		return k
 	var i: int = run.people.find(str(run.listener.get("id", "")))
@@ -3340,7 +3342,11 @@ static func _exp_style(m: String, run: Dictionary, by_id: Dictionary, item_list:
 	var me: Dictionary = run.listener
 	var my: String = str(me.get("id", ""))
 	var kinds: String = _exp_styles_of(m, run)
-	var ramp: bool = m.ends_with("r")
+	var ramp: bool = m.get_slice(":", 0).ends_with("r")
+	var how: String = m.get_slice(":", 1) if ":" in m else ""
+	var up_by: float = ST_UP_TWO if how == "2x" else ST_UP
+	var down_by: float = float(ST_IGNORE.get(how, ST_DOWN))
+	var by_by: float = float(ST_IGNORE.get(how, ST_BYSTANDER))
 	var mem: Dictionary = core_state.get("exp", {}).get(m, {})
 	var day: int = int(core_state.get("day", -1))
 	var n: int = run.people.size()
@@ -3368,12 +3374,12 @@ static func _exp_style(m: String, run: Dictionary, by_id: Dictionary, item_list:
 		var c: Dictionary = by_id[id]
 		var f := 1.0
 		if "S" in kinds:
-			f = ST_UP if c.kind == "report" else 1.0
+			f = up_by if c.kind == "report" else 1.0
 			if not p in named.call(id) and str(c.get("source", "")) != p:
-				f = ST_BYSTANDER
+				f = by_by
 		elif "E" in kinds:
 			var night: bool = c.kind in ST_NIGHT or (c.kind == "report" and str(c.get("role", "")) in NIGHT_ROLES)
-			f = ST_UP if night else ST_DOWN if c.kind in ["report", "claim", "secret_claim", "town_hall"] else 1.0
+			f = up_by if night else down_by if c.kind in ["report", "claim", "secret_claim", "town_hall"] else 1.0
 		f = lerpf(1.0, f, force)
 		return maxf(f, 1.0) if my in named.call(id) else f   # what others say of the listener, they can check against what they know
 	# How much a whole item counts on someone: by the cards in it that are about them, if any are (a night's pile holds everyone's sightings and
@@ -3459,10 +3465,33 @@ static func _exp_style(m: String, run: Dictionary, by_id: Dictionary, item_list:
 		if it.key in own.seed or it.key in own.members:
 			in_core = _union(in_core, it.ids)
 	var core_lean: Dictionary = {}
+	# What the core adds is a correction to its clues' own values, often that two of them say the same thing. So it's scaled as they were, by what each is
+	# worth on that person: scaled as an average over its cards, it went on taking off in full what the clues no longer added (seed 300007, Day 2: a rival
+	# claimant of Bartholomew's gift fell from 91% to 11% with an Empiricist, below where they'd start).
+	var as_theirs := func(of: Callable, p: String) -> float:
+		var whole := 0.0
+		var kept := 0.0
+		for it in item_list:
+			if of.call(it) and not values[it.key].impossible:
+				var x: float = absf(float(values[it.key].lean.get(p, 0.0)))
+				whole += x
+				kept += x * counts.call(it.ids, p)
+		return kept / whole if whole > 0.02 else 1.0
+	var core_item := func(it) -> bool: return it.key in own.seed or it.key in own.members
 	for p in own.lean:
-		core_lean[p] = float(own.lean[p]) * (counts.call(in_core, p) if not in_core.is_empty() else 1.0)
+		core_lean[p] = float(own.lean[p]) * as_theirs.call(core_item, p)
 		total[p] += core_lean[p]
 	var told: Dictionary = cases(run, item_list, values, own, core_state.get("cases", []), day)
+	# A stored case's part is a correction to its clues' values too.
+	told = told.duplicate()
+	told["lean"] = {}
+	var case_cards: Dictionary = {}
+	for cs in core_state.get("cases", []):
+		case_cards[str(cs.get("key", ""))] = _union(case_cards.get(str(cs.get("key", "")), []), cs.get("cards", []))
+	for e in told.entries:
+		var in_case := func(it) -> bool: return it.ids.any(func(id): return id in case_cards.get(str(e.key), [])) or (bool(e.get("merged", false)) and core_item.call(it))
+		for p in e.lean:
+			told.lean[p] = float(told.lean.get(p, 0.0)) + float(e.lean[p]) * as_theirs.call(in_case, p)
 	for x in [told] + rest:
 		for p in x.lean:
 			total[p] += float(x.lean[p])
