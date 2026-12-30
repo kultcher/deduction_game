@@ -348,7 +348,7 @@ static func recall_cited(w, n, t_id: String, whys: Array, extra: Array = []) -> 
 		return ids
 	for l in w.living():
 		var mind = l.shadow if l.is_evil() and l.shadow != null else l
-		Recency.refresh_cards(w, mind, ids)
+		Recency.refresh_cards(w, mind, ids, [t_id])
 	w.dlog.think(n.id, "recall_cited", "Bringing %d card(s) back to the town's mind about %s." % [ids.size(), t_id], {"cards": ids})
 	return ids
 

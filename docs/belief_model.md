@@ -758,6 +758,8 @@ How the acting value differs (constants in `sim/tuning.gd`):
    down to 0.2 at Insight 1; days since the item's newest card was learned or brought up again
    (Recency's `card_refresh`: a presentation, or a nomination's or accusation's stated reasons,
    evil voicing a frame included). The listener's own readings and the core count in full.
+   A case freshens only what tells against its target: an item that speaks for someone accused over
+   it stays as faded on them as it was (Michael, Dec 29; `Connections.spoken_for`).
    This is the judge's item lean scaled before combining, so it moves the judge's value too; it
    is the one part that does.
 2. **The squash** (`Connections.act_squash`). In log-odds, `prior + ACT_SQUASH * (judge - prior -
