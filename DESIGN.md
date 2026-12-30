@@ -949,7 +949,7 @@ The meeting's `present` is the same act in public. There, and on a nomination, e
   bottom, and each premise files its own case (Michael, Dec 22).
 - **Filed cases** are listed in the Card List, and the Workshop's Filed cases menu opens any of them. The fold-up tray
   that held them is gone, and the bar along the bottom is only as tall as its buttons: Card List, Profile, Notes and
-  Roles (Michael, Dec 29).
+  Roles (Michael, Dec 29). They no longer pin to the grid (Seneschal, Dec 30).
 - **Near the murder (#1146, #1151):** the board flags night sightings and non-empty
   Night Watch readings that place someone on a known murder block that night.
   A window account must put them out in the street, not merely leaving home.

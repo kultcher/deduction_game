@@ -84,7 +84,7 @@ var _context_card = 0
 var _card_terms := TextTerms.new()
 var _manual_actions: Dictionary = {}
 const MANUAL_ACTION_START = 100
-enum CardAction { HIDE, DELETE, UNPIN, WORKSHOP }
+enum CardAction { HIDE, DELETE, WORKSHOP }
 
 
 func _init() -> void:
@@ -421,8 +421,6 @@ func show_card_menu(num: int, at: Vector2i) -> void:
 	if gate_m != "":
 		card_menu.set_item_disabled(card_menu.item_count - 1, true)
 	if card.get("kind", "") == "deduction":
-		if card.get("pins", {}).has(board.board_view()):
-			card_menu.add_item("Unpin from board", CardAction.UNPIN)
 		card_menu.add_separator()
 		card_menu.add_item("Delete deduction", CardAction.DELETE)
 	_add_card_manual_actions(card)
@@ -467,8 +465,6 @@ func _on_card_action(action: int) -> void:
 			_hide_selected(not g.board[num - 1].get("hidden", false), [num])
 		CardAction.DELETE:
 			_delete_selected([num])
-		CardAction.UNPIN:
-			board.unpin(num)
 
 func _layout_panels() -> void:
 	if panels.size() < 2 or canvas.size.x <= 0 or canvas.size.y <= 0:
@@ -755,7 +751,7 @@ func _refresh_board() -> void:
 	var selected: Dictionary = state.people if people_rows else state.places
 	hide_unselected.disabled = selected.is_empty()
 	hide_unselected.set_pressed_no_signal(state.hide_unselected)
-	hide_unselected.tooltip_text = ("Select people filters first." if people_rows else "Select place filters first.") if selected.is_empty() else "Show rows matching any selected filter. Pinned cards remain visible."
+	hide_unselected.tooltip_text = ("Select people filters first." if people_rows else "Select place filters first.") if selected.is_empty() else "Show rows matching any selected filter."
 	board.rebuild()
 	_update_day_label()
 	if g.has_meta("tutorial"):

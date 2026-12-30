@@ -212,9 +212,9 @@ static func set_loop(from: Node, kind: String, on: bool) -> void:
 
 
 ## Whether a drag carries board cards: the case board and the card lists
-## all hand over {"cards": [...]}, and a deduction dragged to be pinned {"pin": n}.
+## hand over {"cards": [...]}.
 static func is_card_drag(data) -> bool:
-	return data is Dictionary and (data.has("cards") or data.has("pin"))
+	return data is Dictionary and data.has("cards")
 
 
 ## The kind a button plays when pressed: its own mark, else the nearest container's, else a tap.

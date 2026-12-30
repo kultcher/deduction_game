@@ -361,7 +361,7 @@ func _init() -> void:
 	_check(Icons.kind_for({"kind": "info"}) == "reading" and Icons.kind_for({"kind": "claim"}) == "statement" and Icons.kind_for({"kind": "accusation"}) == "accusation", "readings, statements and accusations have distinct icon meanings")
 	_check(["statement", "reading", "accusation", "sunrise", "sunset"].all(func(k): return Icons.texture(k) != null), "all new line icons render")
 	_check(Icons.phase_shade(C.NIGHT).a > Icons.phase_shade(C.MORNING).a and Icons.phase_shade(C.MORNING) != Icons.phase_shade(C.EVENING), "night has the strongest shading and day phases differ subtly")
-	# The case board: items drawn, a card can be dragged out, a deduction pinned and unpinned.
+	# The case board: items drawn, a card can be dragged out.
 	scene._open_case_view()
 	for i in range(4):
 		await process_frame
@@ -415,22 +415,14 @@ func _init() -> void:
 	var dn = GameBoard.file_deduction(g, {"type": "evil", "a": g.w.npcs[0].id}, ev_cards.slice(0, 1))
 	cv.refresh()
 	_listed(cv, dn, true, "a filed case is in the Card List")
-	bv._drop_data(bv.size / 2, {"pin": dn})
+	# Cases aren't pinned to the board any more. One pinned in an older autosave still loads, and is only in the list.
+	g.board[dn - 1]["pins"] = {bv.board_view(): Vector2(200, 200)}
+	cv.refresh()
 	await process_frame
 	await process_frame
-	_check(bv.lay["pinned"].has(dn) and bv._items.any(func(x): return x.get("pinned", false)), "a deduction dropped on the board is pinned there")
+	_check(not bv._items.is_empty() and not bv._items.any(func(x): return x["n"] == dn), "a case pinned before is left off the board")
 	cv.show_card_menu(dn, Vector2i(200, 200))
-	cv.card_menu.id_pressed.emit(cv.CardAction.HIDE)
-	_check(not bv.lay["pinned"].has(dn), "Hide also removes a pinned deduction from the grid")
-	cv.hidden_check.button_pressed = true
-	_check(bv.lay["pinned"].has(dn), "Show hidden restores the pinned representation")
-	cv.show_card_menu(dn, Vector2i(200, 200))
-	cv.card_menu.id_pressed.emit(cv.CardAction.HIDE)
-	cv.hidden_check.button_pressed = false
-	cv.show_card_menu(dn, Vector2i(200, 200))
-	_check("Delete deduction" in _menu_labels(cv.card_menu) and "Unpin from board" in _menu_labels(cv.card_menu), "pinned deductions also offer Delete and Unpin")
-	cv.card_menu.id_pressed.emit(cv.CardAction.UNPIN)
-	_check(not bv.lay["pinned"].has(dn), "and can be unpinned")
+	_check("Delete deduction" in _menu_labels(cv.card_menu) and not "Unpin from board" in _menu_labels(cv.card_menu), "its menu offers Delete, and nothing about pins")
 	cv.show_card_menu(dn, Vector2i(200, 200))
 	cv.card_menu.id_pressed.emit(cv.CardAction.HIDE)
 	_listed(cv, dn, false, "a hidden one leaves it")
