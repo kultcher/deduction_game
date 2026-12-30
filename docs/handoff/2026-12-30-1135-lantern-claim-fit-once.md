@@ -18,7 +18,7 @@
 
 - **Bot cases against evil people** end 0.5 points lower on average: 35 of 156 at least a point lower, 2 at least a point higher.
 - **Played for real, 97629 changes:** Desmond, who is evil, hangs on Day 3 with 5 votes. In the log that vote got 4, and Desmond hung on Day 4. The replay drifts from the log before then.
-- **Speed:** about 5% more per weighing in 300006 from Day 3 on, with nothing kept from before (148 to 157 ms, averaged over both running orders). The same weighings need 4% more judgements there, and under 1% more in 97629. Over Days 1 to 3 of 97629, two runs each way took 98 and 95 s today and 91 and 99 s fixed, so there's no difference to see.
+- **Speed:** about 6% more per weighing in 300006 from Day 3 on, with nothing kept from before (148 to 157 ms, averaged over both running orders). The same weighings need 4% more judgements there, and under 1% more in 97629. Over Days 1 to 3 of 97629, two runs each way took 98 and 95 s today and 91 and 99 s fixed, so there's no difference to see.
 - **Tests:** `test_claim_fit_once` (real towns: such a case adds nothing, and leaving a card out matches a fresh weighing), three checks in `test_connections_cases`, and `test_connections_cache`.
 - **Not covered:** towns where each night is weighed by itself never had the double count.
 
