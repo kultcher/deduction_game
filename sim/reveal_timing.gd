@@ -6,7 +6,7 @@
 ## Before the usual day, the duller and less composed speak up sooner, and the sharper and calmer wait. Pressure, openness, silence and the rest are
 ## MindMeeting._public_claim_decision's, as for any gift.
 ## Evil keeps to the timing of the gift it's bluffing, its made-up readings counting as real ones do, or a claim that came too early would give it away.
-## Telling one person in private is separate, and not settled here. A gift with no entry (the Dowser, until its future is settled) keeps the old timing (RoleDef).
+## Telling one person in private is separate: the need to grows with each day the gift stays hidden (need_to_tell). A gift with no entry (the Dowser, until its future is settled) keeps the old timing (RoleDef).
 extends RefCounted
 
 const Tuning = preload("res://sim/tuning.gd")
@@ -91,6 +91,11 @@ static func cost(w, n, role: String) -> float:
 	if role in Tuning.Reveal.ONCE_FIRED:
 		return 0.0
 	return clampf(Tuning.Reveal.COST_PER_DAY * (usual_day(w, n, role) - float(w.day)), 0.0, Tuning.Reveal.COST_MAX)
+
+
+## How much `n` wants to tell one person its gift in private: more each day it stays hidden, until it has told someone or the town.
+static func need_to_tell(w, n) -> float:
+	return 0.0 if n.confided or n.claim_public else minf(Tuning.Reveal.CONFIDE_PER_DAY * w.day, Tuning.Reveal.CONFIDE_MAX)
 
 
 static func _nominated(w, n) -> bool:

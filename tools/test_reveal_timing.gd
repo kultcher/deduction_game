@@ -27,6 +27,7 @@ func _init() -> void:
 	_keys()
 	_costs()
 	_evil()
+	_need()
 	print("reveal timing: %d checks, %d failures" % [_checks, _fails])
 	quit(1 if _fails > 0 else 0)
 
@@ -165,3 +166,16 @@ func _evil() -> void:
 	e.info_log = [_read("gravedigger", {"executed": "x", "role": "clerk"})]
 	e.info_log[0]["fake"] = true
 	check(not Reveal.waiting(w, e, "gravedigger"), "until its made-up reading")
+
+## "The longer someone goes without revealing in public, the more they look for one person to tell in private" (Michael, Dec 29).
+func _need() -> void:
+	var w = _town()
+	var n = _holder(w, "seer")
+	n.confided = false
+	n.claim_public = false
+	var need: Array = [1, 2, 3, 6].map(func(d):
+		w.day = d
+		return Reveal.need_to_tell(w, n))
+	check(need[0] > 0.0 and need[1] > need[0] and need[2] > need[1] and need[3] == need[2], "the need to tell one person grows each day, up to a point (%s)" % str(need))
+	n.confided = true
+	check(Reveal.need_to_tell(w, n) == 0.0, "until it has told one")

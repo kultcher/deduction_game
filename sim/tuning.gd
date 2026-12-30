@@ -709,11 +709,6 @@ class Social:
 	const SHARE_ROLE_CLAIM_BOND_FLOOR = 0.45  # was 0.55 (Nov 5)
 	# tuning-index: removal-candidate
 	const SHARE_ROLE_CLAIM_MIN_WEIGHT = 0.05
-	## Day-1 confidant (Nov 8, BotC's "find one person to trust"): until they've told someone,
-	## and only on day 1, an NPC will tell a less-trusted listener their gift, and is likelier
-	## to. Target: once or twice a game. The pair warms to each other.
-	const SHARE_ROLE_CONFIDE_BONUS = 0.15        # added to the gift roll's openness
-	const CONFIDE_MAX_PER_GAME = 2
 	## The gift topic in NPC talk (Social._gift_disclosure, Nov 8): how often it comes up, and
 	## the roll's spread (the Demonologist's version uses a daily mood of +-OPENNESS_JITTER).
 	const SHARE_GIFT_TOPIC_BASE = 0.3
@@ -1098,6 +1093,10 @@ class Reveal:
 	## first day before. Half a day keeps a Seer in a seven-person town quiet about a "no" on a spent Clerk (docs/meeting_flow_plan.md, M2c).
 	const COST_PER_DAY = 0.4
 	const COST_MAX = 0.4
+	## The need to tell one person in private (added to the gift roll's openness in NPC talk; Social._gift_disclosure): this much for each day the gift
+	## has stayed hidden, up to the most, until it has told someone. It replaces a push of 0.15 on day 1 alone, for two people a game.
+	const CONFIDE_PER_DAY = 0.1
+	const CONFIDE_MAX = 0.3
 	## How much of a quiet meeting's push reaches the gifts that keep reading, and those that wait or stay hidden. First-night gifts feel all of it.
 	const SILENCE_OTHERS = 0.5
 	const SILENCE_LATE = 0.15

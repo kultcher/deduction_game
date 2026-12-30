@@ -331,8 +331,6 @@ reads through another tuning constant. An unindexed value is not necessarily unu
 | `SHARE_ROLE_CLAIM_SLOPE` | `1.8` |  | **Removal candidate:** no tracked call site in the audit |
 | `SHARE_ROLE_CLAIM_BOND_FLOOR` | `0.45` | was 0.55 (Nov 5) | **Removal candidate:** no tracked call site in the audit |
 | `SHARE_ROLE_CLAIM_MIN_WEIGHT` | `0.05` |  | **Removal candidate:** no tracked call site in the audit |
-| `SHARE_ROLE_CONFIDE_BONUS` | `0.15` | added to the gift roll's openness | `sim/social.gd` |
-| `CONFIDE_MAX_PER_GAME` | `2` |  | `sim/social.gd` |
 | `SHARE_GIFT_TOPIC_BASE` | `0.3` | The gift topic in NPC talk (Social._gift_disclosure, Nov 8): how often it comes up, and the roll's spread (the Demonologist's version uses a daily mood of +-OPENNESS_JITTER). | `sim/social.gd` |
 | `SHARE_GIFT_TOPIC_OPENNESS` | `0.5` |  | `sim/social.gd` |
 | `SHARE_GIFT_TOPIC_INDISCRETION` | `0.2` |  | `sim/social.gd` |
@@ -553,6 +551,8 @@ reads through another tuning constant. An unindexed value is not necessarily unu
 | `PATIENCE` | `0.5` | Before the usual day, how much Insight and Composure count: one both dull and easily rattled (0.2 each) is about three-quarters of a day sooner, and one both sharp and calm (0.8 each) as much later. | `sim/reveal_timing.gd` |
 | `COST_PER_DAY` | `0.4` | What coming out costs at an accusation, a nomination or the podium, for each day still to go: at most what a gift that keeps giving cost on the first day before. Half a day keeps a Seer in a seven-person town quiet about a "no" on a spent Clerk (docs/meeting_flow_plan.md, M2c). | `sim/reveal_timing.gd` |
 | `COST_MAX` | `0.4` |  | `sim/reveal_timing.gd` |
+| `CONFIDE_PER_DAY` | `0.1` | The need to tell one person in private (added to the gift roll's openness in NPC talk; Social._gift_disclosure): this much for each day the gift has stayed hidden, up to the most, until it has told someone. It replaces a push of 0.15 on day 1 alone, for two people a game. | `sim/reveal_timing.gd` |
+| `CONFIDE_MAX` | `0.3` |  | `sim/reveal_timing.gd` |
 | `SILENCE_OTHERS` | `0.5` | How much of a quiet meeting's push reaches the gifts that keep reading, and those that wait or stay hidden. First-night gifts feel all of it. | `sim/reveal_timing.gd` |
 | `SILENCE_LATE` | `0.15` |  | `sim/reveal_timing.gd` |
 | `SURE_SHARE` | `0.67` | A hanging the town was sure of: this share of the votes. | `sim/reveal_timing.gd` |
