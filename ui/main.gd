@@ -782,7 +782,10 @@ func refresh_actions() -> void:
 const DELIBERATION_DAWN_VERBS = ["sleep", "ward", "lookout"]
 const DELIBERATION_CASE_VERBS = ["present", "press", "done", "nominate", "call", "accuse"]
 const DELIBERATION_LIGHT_VERBS = ["wait", "bye", "leave", "gossip", "vote"]
-const DELIBERATION_VERBS = ["wait", "sleep", "ward", "lookout", "bye", "leave", "done", "gossip", "vote", "nominate", "call", "present", "press", "accuse"]
+## The commands that only show something or note it down, so they always run at once. Everything else goes to the worker thread, with the
+## popup if it's slow: a command nobody has listed can't freeze the window (Michael's playtest 97629, Days 4 and 5: `hear` took 32 s).
+const INSTANT_VERBS = ["help", "?", "h", "fallbacks", "look", "l", "map", "m", "town", "board", "b", "hide", "unhide", "delete", "showhidden",
+	"link", "conclude", "deduce", "note", "guess", "theory", "profile", "p", "roles", "script", "tools", "log", "grimoire"]
 
 func _deliberation_bucket(cmd: String) -> String:
 	var verb0: String = cmd.strip_edges().get_slice(" ", 0).to_lower()
@@ -794,14 +797,18 @@ func _deliberation_bucket(cmd: String) -> String:
 		return "light"
 	if g != null and g.state == "talk" and int(g.questions_left) <= 1:
 		return "light"
-	return ""
+	if verb0 in INSTANT_VERBS or verb0 == "":
+		return ""
+	return VERB_BUCKET + verb0   # timed on its own, so a slow one doesn't make the popup flash on the others
+
+const VERB_BUCKET = "verb:"
 
 func _is_deliberation_cmd(cmd: String) -> bool:
 	return _deliberation_bucket(cmd) != ""
 
 func _should_show_deliberating(cmd: String) -> bool:
 	var bucket: String = _deliberation_bucket(cmd)
-	if bucket == "":
+	if bucket == "" or (bucket.begins_with(VERB_BUCKET) and not use_worker_thread):
 		return false
 	# Separate timing buckets and always show for Day 2+ dawns so fast daytime commands
 	# never hide a long dawn, and a slow dawn never flashes on "bye"/"vote" (Michael, Dec 20).
@@ -1269,6 +1276,13 @@ func _run_seq_deferred(cmds: Array) -> void:
 ## follows it) moves at the player's pace. Actions wait until the town has spoken.
 const STREAM_GAP = 0.15   # seconds between speakers, at least (the work itself takes longer)
 
+var _stage_clicked: bool = false   # a click on the speaker while the next one was being worked out: it counts once that's done
+
+func _on_blocked_click(event: InputEvent) -> void:
+	if _stream != null and event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed \
+			and meeting_view.stage.is_visible_in_tree() and meeting_view.stage.get_global_rect().has_point(event.global_position):
+		_stage_clicked = true
+
 var _stream: RefCounted = null   # the _stream_meeting running now. One that finds another here, or none, leaves everything alone.
 
 func _stream_meeting() -> void:
@@ -1295,9 +1309,12 @@ func _stream_meeting() -> void:
 			continue
 		var show_now: bool = defer_deliberating and (stream_elapsed >= DeliberatingOverlay.SHOW_DELAY or float(_est_deliberation_sec.get("stream", 0.0)) >= DeliberatingOverlay.SHOW_DELAY)
 		var started: int = Time.get_ticks_msec()
-		if show_now:
+		if show_now or (defer_deliberating and use_worker_thread):
+			# On the worker from the first speaker, not once the town has proved slow: one long step froze the window (playtest 97629,
+			# Day 5: 9 s). A quick one lets go of the screen at once.
 			var ratio: float = clampf(float(step_i) / float(total_est), 0.0, 0.99)
-			await _run_with_overlay(func(): game.testimony_step(); return null, true, ratio, "", true, func(): return _stream == mine and game == g)
+			_stage_clicked = false
+			await _run_with_overlay(func(): game.testimony_step(); return null, show_now, ratio, "", show_now, func(): return _stream == mine and game == g)
 			if _stream != mine:
 				return
 			if game != g or not is_inside_tree():
@@ -1312,6 +1329,9 @@ func _stream_meeting() -> void:
 		_consume_headlines()
 		meeting_view.refresh()
 		Actions.refresh(self)   # Continue appears as soon as someone's on the stage
+		if _stage_clicked:
+			_stage_clicked = false
+			meeting_view.stage.advance()
 		var left: float = STREAM_GAP - step_sec
 		if left > 0.0:
 			await get_tree().create_timer(left).timeout
