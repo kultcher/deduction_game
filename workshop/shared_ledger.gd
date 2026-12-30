@@ -169,6 +169,8 @@ static func _prepare_impl(current: Dictionary, presentations: Dictionary, ledger
 	if with_cases:
 		input.listener.connections["cases"] = input.listener.connections.get("nominations", []).duplicate(true) + stored_cases
 		input.listener.connections["brought"] = brought_by_premise(owners, stored_cases)
+		if input.listener.has("recency"):
+			input.listener.recency["brought_against"] = brought_against(owners, presentations)
 	for entry in ledger.values():
 		var meta: Dictionary = entry.get("meta", {})
 		if meta.get("kind") != "defence" or meta.get("scope", {}).get("type") != "challenge":

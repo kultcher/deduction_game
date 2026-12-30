@@ -189,7 +189,9 @@ exact deduction. Three parts, all in `Connections.refresh` (constants in `sim/tu
 - **Attention.** An item made of others' cards counts at floor + (1 − floor) × e^(−days ×
   decay): floor 0.5, decay 0.7 a day at Insight 0 down to 0.2 at Insight 1, days since its
   newest card was learned or brought up again (presented, or cited as a nomination's or
-  accusation's reasons; Recency's `card_refresh`). A day-old card counts about three quarters
+  accusation's reasons; Recency's `card_refresh`). A case freshens only what tells against its target
+  (Michael, Dec 29): an item that speaks for someone accused over it counts on them as faded as
+  it was before that case (`Connections.spoken_for`, `Recency.refresh_against` and `brought_against`). A day-old card counts about three quarters
   for a dull NPC and nine tenths for a sharp one; an old one, half. Items holding the
   listener's own readings count in full, and so does the core. Without a game's recency (a
   fixture listener) everything counts in full.
@@ -249,7 +251,8 @@ Recency is attention-only (`sim/recency.gd`):
 
 - A card loses salience by age since it was learned or last brought up: 0.5 per day at
   Insight 0, falling to 0.1 per day at Insight 1, capped at 3.0.
-- Presenting or citing a card refreshes its age for that listener.
+- Presenting or citing a card refreshes its age for that listener. Whom that case accuses is kept beside
+  the day (`refresh_against`), which only the belief model's attention reads.
 - The town topic adds salience to cards naming or coming from that person. Nomination adds
   1.0, accusation or argument 0.6, defence 0.3; the total caps at 1 and halves each
   following day. The salience bonus is 1.5 × topic weight.
@@ -1445,3 +1448,6 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
   Demon goes unseen. Missing someone doesn't clear them of being it, seeing them nearly does, and everyone else reads as on any night. Other scripts are unchanged. `test_vindictus_judge`.
 - **2026-12-30 (one love, one confession; found by Lantern in seed 300009):** An Unrequited who told the town of their love, and gave it again in their defence when nominated, was remembered as confessing twice, because the defence left out whom they
   love. The second counted against them all over again. → The defence names the beloved, and a listener who already holds a confession, of any Burden, doesn't count it again. Verified with `test_burden_heard`.
+- **2026-12-30 (a case freshens only what tells against its target, for the target alone; Michael, Dec 29 and 30):** Citing one old night clue against someone brought back everything weighed with it, their alibis included, so a case could leave its target less suspected. → What
+  speaks for the accused stays as faded as it was, for them alone; for everyone else the clues are fresh, as before. A clue the case itself brings still counts, even in the target's favour. It covers the player's cases, and the reasons people give when they
+  accuse or nominate. A case can still end a point or two lower where the freshened clues tell against others, or where its own clues say less together than apart. `test_case_freshens`.
