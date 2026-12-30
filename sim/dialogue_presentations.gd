@@ -9,6 +9,7 @@ const EvilFrames = preload("res://sim/evil_frames.gd")
 const Dialogue = preload("res://sim/dialogue.gd")
 const Solver = preload("res://workshop/solver.gd")
 const OwnGiftDoubt = preload("res://workshop/own_gift_doubt.gd")
+const Tuning = preload("res://sim/tuning.gd")
 
 const ACCUSING_TYPES = ["evil", "demon", "lied", "notrole", "suspicious", "unreliable"]
 ## A case that clears someone ("X is good", "X isn't the Demon"). A listener it doesn't fully
@@ -238,7 +239,8 @@ static func _cause_phrase(w, listener_id: String, card: Dictionary) -> String:
 
 
 ## Whether a listener takes a claim to a gift or a Burden for a lie, for wording alone (Michael, Dec 29; playtest 97629; the rule is
-## Lantern's and Beadle's): the claimant says they have the listener's own, or the listener's last judgement has them evil more likely
+## Lantern's and Beadle's): the claimant says they have the listener's own, or a Burden when the listener holds the only one,
+## or the listener's last judgement has them evil more likely
 ## than not. That judgement, not suspicion, which runs on a lower scale. Evil answers as its good self would, or it would show what it knows.
 static func thinks_false(w, listener_id: String, card: Dictionary) -> bool:
 	var claimant: String = str(card.get("subject", card.get("source", "")) if str(card.get("kind", "")) == "secret_claim" else card.get("source", ""))
@@ -252,7 +254,9 @@ static func thinks_false(w, listener_id: String, card: Dictionary) -> bool:
 	else:
 		var kind: String = str(card.get("data", {}).get("secret_kind", ""))
 		var mine: String = preload("res://sim/burdens.gd").claimed_by(w, n) if n.is_evil() else (n.secret_mod if n.burden_self_known else "")
-		if kind != "" and kind == mine:
+		# In a town dealt one Burden, whoever knows they hold it knows nobody else has any (Seneschal, Dec 30; Greta in 97629,
+		# Ill-Omened, heard Constance claim Unrequited). The Delusional don't know, so they're never this sure.
+		if kind != "" and mine != "" and (kind == mine or int(Tuning.Setup.SETUPS.get(w.n_npcs, {}).get("secrets", 0)) == 1):
 			return true
 	var chances: Dictionary = mind.get_meta(OwnGiftDoubt.META).get("posterior", {}) if mind.has_meta(OwnGiftDoubt.META) else {}
 	return float(chances.get(claimant, 0.0)) > 0.5

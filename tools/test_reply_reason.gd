@@ -237,6 +237,16 @@ func _claims_doubted(w, good, evil) -> void:
 	var them = w.npcs.filter(func(n): return n != good and n != evil and not n.is_evil())[0]
 	var burden: Dictionary = {"kind": "secret_claim", "source": them.id, "subject": them.id, "data": {"secret_kind": "ill_omened"}}
 	var gift: Dictionary = {"kind": "claim", "source": them.id, "role": them.role}
+	# Holding the town's one Burden, they know any other claim to one is false. Every kind here is dealt in play; the holder is set by hand
+	# so that one town covers all three.
+	var was: Array = [good.secret_mod, good.burden_self_known]
+	for held in [["marked", true, true], ["ill_omened", true, true], ["", false, false], ["delusional", false, false]]:
+		good.secret_mod = held[0]
+		good.burden_self_known = held[1]
+		var said: String = Presentations._cause_phrase(w, good.id, burden)
+		check(("false" in said) == held[2], "a listener carrying '%s' hears it as: %s" % [held[0], said])
+	good.secret_mod = ""
+	good.burden_self_known = false
 	for l in [good, evil]:
 		var mind = l.shadow if l.is_evil() else l
 		var before = mind.get_meta(Doubt.META) if mind.has_meta(Doubt.META) else null
@@ -253,6 +263,8 @@ func _claims_doubted(w, good, evil) -> void:
 			mind.remove_meta(Doubt.META)
 		else:
 			mind.set_meta(Doubt.META, before)
+	good.secret_mod = was[0]
+	good.burden_self_known = was[1]
 
 
 ## A case put again (Beadle, Dec 24): evil gives the answer it gave before, not half-agreement every time, unless its good
