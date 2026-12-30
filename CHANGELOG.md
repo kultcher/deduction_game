@@ -17,6 +17,11 @@ The Wakeman's rules replace the old Night Watch's and keep the old name (Michael
 - **To the Demon it's worth as much as a Seer.** Evil no longer avoids bluffing the Lamplighter beside one.
 - **Measured, nobody playing:** with a real one in 100 ten-person games, good won 40, against 41 with the old. When evil bluffed it in 40 games, the bluffer was hanged in 18, down from 26.
 
+### What people say (Lantern, Beadle, Herald)
+- **People give the reason that moved them most, and never one that didn't** (Michael). In 161 suspicions, 59 of 224 reasons had hardly moved the speaker, or had moved them the other way. Now none do. Working reasons out takes about 2.5 times as long, which adds a
+  few seconds to a whole game. #1654
+- **When a case moves someone more on another person than on the accused, they say so** (Michael): "Ah, but the plot turns to Desmond!" In playtest 90566 a case against Jory turned everyone on Desmond, and nobody mentioned it. #1672
+
 ### Evil's behaviour (Beadle)
 - **Evil lets a Minion go once at least four in five voters are behind hanging them,** instead of nominating somebody else to save them. It still tries to save its Demon (playtest 90566). #1659
 - **Nobody who has nominated someone says at the same meeting that they'd rather hang another** (playtest 90566). #1659
@@ -26,18 +31,41 @@ The Wakeman's rules replace the old Night Watch's and keep the old name (Michael
 - **A Gravedigger says "the Demon" of someone who wasn't only where a Scion could have risen** (Michael). Otherwise everyone could tell the reading was wrong. #1657
 - **A lying Medium's account says nothing about the town** (Michael). People used to take the dead person's reading as evidence even while supposing the Medium had made it up. An unlikely account now tells against the Medium instead, honest ones
   included. Golden re-baselined. #1646
+- **Nobody takes a surviving Veteran's report for poisoned** (Michael), since a poisoned Veteran dies of its first attack. You can still call it Lying, but not Mistaken. Your last case in 90566 would now read Strong, not Moderate. Golden re-baselined. #1658
 
-### Art (Limner)
+### Broken gifts with a purpose (Quill)
+All Michael's. When a poisoned or Delusional gift gives a wrong answer that doesn't help evil directly, it used to be random. Now it casts doubt on somebody good, those already suspected first where it can choose.
+- **The Gravedigger** makes a hanged good person look like they lied for good reasons: a low-value claim reads as a valuable gift, and a valuable one as the Veteran. A Minion it names is the one a reading had already tied to them. #1666
+- **The Night Watch** says it didn't see a good person who really was there, so they look like a liar when they own up to the walk. #1678
+- **The Monitor** backs an evil walker's bluff, names a Minion that fits the night, or makes a good walker look like a liar. A working one prefers to tell of a gift that should have stayed home. A walking Demon now lives on its street in about 1 town in 38,
+  where chance would give 1 in 6. #1668
+
+### The Vindictus, experimental (Beadle, Lantern)
+- **It hides only itself on the night after a Minion's hanging,** not the whole town (Michael). The old rule was too easy to confirm, which proved the hanged person was a Minion. Hiding all of evil was dropped, since anyone seen out would have been proved good. #1651, #1660
+
+### The Workshop (Herald)
+- **A challenge that isn't linked to anything says so:** "Not linked: this challenge does nothing" (Michael; playtest 54667). #1671
+
+### Art and screens (Limner)
+- **Plaques, icons and portraits are sharp at 1440p and 4K** (Michael). Nothing changes at 1080p. Not yet seen on a real 4K screen. #1674
+- **The exported game shrinks from 317 MB to 185 MB** (Michael), by leaving out art it never shows. Nothing looks different. #1673
 - **Finnegan's sad, stern and worried faces** no longer show a second moustache on the cheek (Michael). #1652
 
+### Fixes and tests
+- **Leftover code for the old Night Watch list is gone.** Nothing in play changes. #1665
+- **A slow test of how cases fade is quicker, and split in two.** It no longer misreads a suspicion below zero. No check was dropped. #1664, #1667
+
 ### Being tested
-- **Reasoning styles** (Michael): small rules, mixed differently for each person, so that people weigh the same clue differently and argue earlier. They let go late in the game, so your cases still land. Lantern is testing it; nothing in the game has
-  changed. #1656
+- **Reasoning styles** (Michael): small rules, mixed differently for each person, so that people weigh the same clue differently and argue earlier. They soften your cases a little early on and fade as people die, so cases still land late in the game. In the first five
+  games people disagreed mid-game and came together by day 5. Lantern is testing it further; nothing in the game has changed. #1656, #1662, #1675, #1677
 
 ### Decided, not yet built
-- **The Vindictus (experimental) hides only itself** on the night after a Minion's hanging, not the whole town (Michael). The old rule was too easy to confirm, which proved the hanged person was a Minion. Hiding all of evil was
-  dropped, since anyone seen out would have been proved good. Beadle and Lantern, after the Night Watch switch. #1651
-- **When a case moves someone more on another person than on the accused, they say so** (Michael). In playtest 90566, a case against Jory turned everyone on Desmond, and nobody mentioned it. The lines wait for Michael. Beadle and Herald.
+- **When people reveal their gifts** (Michael): each role gets its own usual day, about day 3 on average, instead of one of two shared timings. Pressure, important news, and a dull or rattled temperament bring it out sooner, and a gift that hasn't fired yet isn't
+  volunteered. It's tested against today's timing first, so that reveals and hangings don't slow down too much. Beadle. #1676, #1679, #1683
+- **The Medium** (Michael): the Storyteller picks whose hearth it visits and what it learns, and it can learn a gift or Burden the dead never told. Quill, with others. #1676
+- **The Night Watch** (Michael): a sharp one sometimes watches the home of someone the Demon is likely to come for. Beadle. #1676
+- **The Magistrate** (Michael): three changes to evil's play around it. Beadle. #1680
+- **Evil is warier of blaming a Changeling** when there's a Monitor on the script, who can easily disprove it (Michael). Beadle. #1679
 
 ## Dec 28, 2026
 
@@ -122,7 +150,7 @@ None of these was seen in a played game; the maintenance report found them by re
 - **Tidying:** five numbers moved into the tuning file with their values unchanged, and the complete test run has longer before it's cut off. #1604, #1616
 
 ### Decided, not yet built
-- **The Monitor and the Gravedigger, the rest of it** (Michael): broken readings always have a purpose, and a walking Demon will rarely live on a Monitor's street. Evil's side was built the same day. Quill. #1637, #1640
+- **The Monitor and the Gravedigger, the rest of it** (Michael): broken readings always have a purpose, and a walking Demon will rarely live on a Monitor's street. Evil's side was built the same day. Quill. #1637, #1640 *(Built Dec 29, #1657, #1666, #1668.)*
 - **How the town should reason** (Michael). Two old rules are retired: that every card counts alone, always, and that suspicion adds up to the number of evil people. People give each other's strong clues too
   much credence, and Lantern is testing ways round it. The game hasn't changed. The direction is in `DESIGN.md`. #1586, #1588, #1598
 
