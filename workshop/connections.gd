@@ -3357,7 +3357,7 @@ static func _exp_style(m: String, run: Dictionary, by_id: Dictionary, item_list:
 	var how: String = m.get_slice(":", 1) if ":" in m else ""
 	# "...x": the shared-gift exemption nobody has decided on: an Empiricist takes in full whatever is about a gift two people claim. Only counted.
 	var spare: Dictionary = {}
-	if how.ends_with("x"):
+	if how in ["x", "i10x", "i20x"]:
 		how = how.trim_suffix("x")
 		var by_role: Dictionary = {}
 		for id in by_id:
