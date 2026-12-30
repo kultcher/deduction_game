@@ -127,6 +127,22 @@ rather than forbidding it.
    about another good soul's night. The stronger reaction is its own change. The Changeling
    only sets a condition on it.
 
+## 5b. How often evil blames one (Michael, Dec 30: "Changeling: leave it")
+
+In playtest 97629 Lian blamed a stolen face for one night and said they'd seen their own face on another, in one testimony. Michael: "This might be fine since it was two
+different days, it just read a little strangely. Also worth looking at how often evil deflects with Changeling." After the figures below, the decision was to leave evil's use of it as it is, telling both stories included.
+
+80 ten-person games on the standard script with nobody playing the Demonologist (seeds from 100000, `main` at `fc59eacd0`), counting what's said before the town:
+
+| | All 80 | Changeling in play (39) | No Changeling (41) |
+|---|---|---|---|
+| Evil blamed one | 49 | 16 | 33 |
+| ...one liar, for two nights or more | 13 | 3 | 10 |
+| ...of those, telling both stories | 10 | 2 | 8 |
+| A good person honestly blamed one | 39 | 26 | 13 |
+
+The first came on day 1 in 12 games, day 2 in 19, day 3 in 10 and later in 8. Good people say it in half of all games, so if evil hardly did, it would become a sign of innocence.
+
 ## 6. Open for Michael
 
 1. **The weakness:** 3.1 (a), (b) or the middle path, with or without 3.2.

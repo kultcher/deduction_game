@@ -9,6 +9,9 @@
 ##     At most once a game, on 1 in 4 (Tuning.Evil.OWN_FACE_FAKE_CHANCE) of the nights that would pay; it may come
 ##     before anyone reports having seen it, since it knows it walked. Never with a Changeling of its own alive then
 ##     or now, nor once it really knows the town hanged the Changeling.
+##     The same liar may blame a stolen face for another night as well (Confront), the "that wasn't me" story beside this one: "Changeling: leave it"
+##     (Michael, Dec 30, on playtest 97629, where Lian told both). Evil used one or the other in 49 of 80 ten-person games, 13 of them with one liar
+##     on two nights or more; good people honestly blamed one in 39 (docs/design/changeling.md).
 extends RefCounted
 
 const C = preload("res://sim/content.gd")
