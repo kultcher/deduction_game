@@ -53,9 +53,10 @@ def knows(row):
 
 def read(rows):
     """{day: {who: their last thought before the meeting closed}}, {day of a hanging: {who: their first thought after it}}, {day: [(who hanged, evil?)]},
-    {(day, who): first row}, the last day. A day counts once its meeting has closed, with a hanging or without one: a game can end in the morning
+    {(day, who): first row}, the last meeting's day. A day counts once its meeting has closed, with a hanging or without one: a game can end in the morning
     when the days run out (Codex on #1695)."""
     before, after, hanged, first, latest = {}, collections.defaultdict(dict), collections.defaultdict(list), {}, {}
+    evil = []   # as it stood while they were meeting: a hanging can turn somebody (the Revenant's curse), and its own row says so already
     for r in rows:
         d = r["day"]
         if r["t"] == "ev" and r["type"] in ("execution", "martyr", "no_execution"):
@@ -63,13 +64,15 @@ def read(rows):
             if who:
                 hanged[d].append((who, r["data"].get("align") == "evil" if r["type"] == "execution" else who in r["evil"]))
             there = r["alive"] + ([who] if who else [])
-            before[d] = {w: dict(x, alive=there) for w, x in latest.items() if w in there}
+            # Whoever turned evil at an earlier hanging has no say here (Codex on #1695).
+            before[d] = {w: dict(x, alive=there, evil=evil) for w, x in latest.items() if w in there and w not in evil}
         if r["t"] == "mind":
             latest[r["who"]] = r
+            evil = r["evil"]
             first.setdefault((d, r["who"]), r)
             if hanged and r["thought"]:
                 after[max(hanged)].setdefault(r["who"], r)
-    return before, after, hanged, first, max(r["day"] for r in rows)
+    return before, after, hanged, first, max(before, default=0)
 
 
 def main():
@@ -106,7 +109,7 @@ def main():
             if when is not None:
                 left.append(last - when)
                 then += [e for d in hanged if d >= when for _, e in hanged[d]]
-            lines.append("  %-28s ended Day %d; the town knew %s; hanged %s" % (name, last, "from Day %d" % when if when else "never",
+            lines.append("  %-28s last met on Day %d; the town knew %s; hanged %s" % (name, last, "from Day %d" % when if when else "never",
                 ", ".join("%s (%s, Day %d)" % (w, "evil" if e else "good", d) for d in sorted(hanged) for w, e in hanged[d]) or "nobody"))
         if not n:
             print(folder, "no finished games")
