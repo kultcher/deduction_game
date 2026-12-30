@@ -194,6 +194,10 @@ func _just_answered(g, seer, n, ev) -> void:
 	var e := {"day": 1, "role": "seer", "data": {"pair": [n.id, ev.id], "yes": true}, "text": "test reading", "true": true, "shared": true}
 	seer.info_log = seer.info_log.filter(func(x): return int(x.day) != 1)  # in place of the night's real one
 	seer.info_log.append(e)
+	# The only reading there is to answer: which others have been told by now is the deal's, and any of them might weigh more.
+	for m in w.npcs:
+		if m != seer:
+			m.info_log = []
 	for l in w.living():
 		if l != seer:
 			Mind.apply_info(w, l, seer, e, Mind.heard_weight(l, seer), "", false, true)
