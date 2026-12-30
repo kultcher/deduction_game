@@ -1451,3 +1451,6 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
 - **2026-12-30 (a case freshens only what tells against its target, for the target alone; Michael, Dec 29 and 30):** Citing one old night clue against someone brought back everything weighed with it, their alibis included, so a case could leave its target less suspected. → What
   speaks for the accused stays as faded as it was, for them alone; for everyone else the clues are fresh, as before. A clue the case itself brings still counts, even in the target's favour. It covers the player's cases, and the reasons people give when they
   accuse or nominate. A case can still end a point or two lower where the freshened clues tell against others, or where its own clues say less together than apart. `test_case_freshens`.
+- **2026-12-30 (how a sighting fits a claim is counted once; Michael, Dec 30):** Where the nights are weighed as one group, they're read beside the claims of whoever they name. A case citing a sighting and such a claim read the two together again and added
+  the result a second time: in seed 300009 Finnegan's own Warden claim excused them being out twice. → A case adds nothing for that fit, whether it helps the person or hurts them. What those cards say beside the case's other cards still counts.
+  `test_claim_fit_once`, `test_connections_cases`.
