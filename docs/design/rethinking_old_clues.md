@@ -1,10 +1,10 @@
 # Not rethinking old clues until prompted: tested (Claude-Lantern, Dec 30, 2026)
 
-**Nothing here is in the game.** Michael asked for an offline test (Dec 29: "Okay, let's give it a test").
+**Dropped (Michael, Dec 30: "Drop it").** Nothing here is in the game, and the way nights are grouped stays as it is. This page is the record of the offline test Michael asked for (Dec 29: "Okay, let's give it a test").
 
 ## In short
 
-- **I'd drop it.** It fails both of the marks set for it. The jumps it was meant to stop shrink by about a fifth, not half, and Michael's cases end about 3 points softer.
+- **I recommended dropping it.** It fails both of the marks set for it. The jumps it was meant to stop shrink by about a fifth, not half, and Michael's cases end about 3 points softer.
 - **The reason is simple: people hardly ever jump for no reason.** Of 149 big rises in three of Michael's games, one came with nothing new to think about. The rest came with news.
 - **Letting each night's clues fade by themselves does even less.** It's the simpler fix we hoped might do most of the work, and the jumps come out the same as today.
 
