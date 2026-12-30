@@ -107,13 +107,13 @@ static func _confessed(view: Dictionary, card: Dictionary, night: int) -> Array:
 	return out
 
 
-## Whom the Confessor `who` ("" for one nobody has claimed to be) called out that night, as the player can know it: the person they named,
+## Whom the Confessor `who` ("" when nobody's claim to be one is on the board: any Confessor's reading is theirs, Codex on #1716) called out that night, as the player can know it: the person they named,
 ## or "" for someone unnamed. Empty when it was the Lamplighter, who counts only others.
 static func summoned_by(view: Dictionary, card: Dictionary, who: String) -> Array:
 	var night: int = int(card.get("night", -1))
 	for c in view.get("cards", []):
-		if who == "" or c.get("kind", "") != "report" or str(c.get("role", "")) != "confessor" or int(c.get("night", -1)) != night or str(c.get("source", "")) != who \
-				or c.get("quoted", false) or c.get("data", {}).get("forgot", false) or str(c.get("data", {}).get("target", "")) == "":
+		if c.get("kind", "") != "report" or str(c.get("role", "")) != "confessor" or int(c.get("night", -1)) != night or (who != "" and str(c.get("source", "")) != who) \
+				or Withdrawn.taken_back(view, str(c.get("source", "")), "confessor", c) or c.get("quoted", false) or c.get("data", {}).get("forgot", false) or str(c.get("data", {}).get("target", "")) == "":
 			continue
 		var named: String = str(c.data.target)
 		if named == str(card.get("source", "")):

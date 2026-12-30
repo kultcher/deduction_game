@@ -9,4 +9,4 @@ that the second person had nowhere to go. It's now offered, unnamed, whenever a 
 **Decided** (Michael, Dec 30): the Confessor and "Called to confess" stay separate entries. An earlier commit on this branch made the Confessor count for two; Michael
 preferred this, and it's gone.
 
-**Checked.** `test_lamp_answer` has 6 new checks. The Workshop suites pass.
+**Checked.** `test_lamp_answer` has 7 new checks. The Workshop suites pass.

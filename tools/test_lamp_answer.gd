@@ -119,6 +119,9 @@ func _run() -> void:
 	var call_1: Dictionary = {"id": "h1", "kind": "report", "role": "confessor", "source": "odette", "night": 1, "data": {"target": "fenwick", "good": true, "loc": "market"}, "observed_at": {"day": 1, "phase": "night"}}
 	walks_two.cards.append(call_1)
 	check("confessed:fenwick" in keys.call(walks_two, two) and "confessed" not in keys.call(walks_two, two), "once they've said who, it's that person")
+	var unclaimed: Dictionary = walks_two.duplicate(true)
+	unclaimed.cards = unclaimed.cards.filter(func(c): return c.id != "cc")
+	check("confessor" in keys.call(unclaimed, two) and "confessed:fenwick" in keys.call(unclaimed, two) and "confessed" not in keys.call(unclaimed, two), "nor twice when their claim isn't on the board, only the reading (%s)" % str(keys.call(unclaimed, two)))
 	call_1.data.target = str(two.source)
 	check(not keys.call(walks_two, two).any(func(k): return k.begins_with("confessed")), "and nobody when it was the Lamplighter, who counts only others")
 	call_1.data.target = "fenwick"
