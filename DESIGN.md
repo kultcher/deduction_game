@@ -2153,8 +2153,9 @@ world I theorised correct?", and the grimoire reveal is part of the payoff.
     any good executions".
   - **Why it may come down:** in BotC people often volunteer to hang, since the dead can still talk and it usually earns some trust. Here the dead have no voice and no ghost vote. "If 1.5 proves to be overkill … we can sand
     that down."
-  - **First step** (Michael, Dec 29): "yes, let's start with 1 with a bot playing as our target." That's about one good person hanged per ten-person game with the bot playing. Seneschal had asked about the games good wins, and is checking
-    whether the 1 is for those or for all games.
+  - **First step** (Michael, Dec 29): "yes, let's start with 1 with a bot playing as our target." That's one good person hanged per game on average, over **all** the bot's ten-person games, not only the ones good wins (settled the same
+    day). The soft 1.5 stays as the later goal.
+  - **Tracked beside it:** how many of good's wins have no wrongful hanging at all, now about 7 in 10.
   - **Where it stands** (sweeps, ten people): 0.76 a game with the bot making cases (Dynamic, Dec 25, 499 games), and about 0.3 in the games good wins. With nobody playing, 1.23 (The Usual Sinners, Dec 29, 850 games).
   - **It pulls against the win target above:** with the bot, good won 96% of games with no wrongful hanging, 57% with one and 6% with two. Part of that is that games that go badly run longer.
   - No figure is set for the seven-person town.
