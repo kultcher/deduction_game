@@ -32,7 +32,7 @@
 
 *The aim (Michael, Dec 29): "make sure that the game doesn't become a forgone conclusion where the case is entirely solved and the player (and town) is just going through the motions on the last days."*
 
-**The measure, to keep using:** a good person knows the team when every evil person still alive is at the top of their list, above everyone else alive. The town knows when most of the living good do.
+**The measure, to keep using:** a good person knows the team when every evil person still alive is at the top of their list, above everyone else alive. The town knows when most of the living good do. Meetings with one good person left don't count: everyone else is evil, so there's nobody to tell them from.
 
 | Over 13 games | Today | 1.5x | 2x | 10% | 20% |
 |---|---|---|---|---|---|
@@ -53,7 +53,7 @@
 | End of Day 2 | 11 of 78 | 12 of 79 | 10 of 78 | 14 of 79 | 15 of 79 |
 | End of Day 3 | 21 of 58 | 16 of 52 | 22 of 56 | 16 of 54 | 14 of 53 |
 | End of Day 4 | 15 of 38 | 11 of 33 | 14 of 34 | 12 of 29 | 10 of 32 |
-| First thought after a hanging, all days | 27 of 71 | 27 of 84 | 35 of 90 | 24 of 77 | 27 of 81 |
+| First thought after a hanging, all days | 27 of 71 | 24 of 81 | 33 of 88 | 22 of 75 | 23 of 77 |
 | End of Day 3, hanged evil people included | 20 of 58 | 13 of 52 | 18 of 56 | 15 of 54 | 13 of 53 |
 
 *In 54667, played with any style, a Martyr died on Day 2 in place of someone else, and counts as a good person hanged.*
@@ -158,7 +158,13 @@ Of 525 votes by good people in the games played as today, a style would have tur
 
 An open question for Michael: should an Empiricist take in full what's said about a gift that two people claim? It's left out of everything above. It would have changed an Empiricist's top suspect in 4 of 92 people's days at 10% and in none at 1.5x, and moved someone by 5 points or more in 11 and 7.
 
-## What I make of it
+## What Michael makes of it
+
+**On hold, not shelved** *(Michael, Dec 29)*: "Small sample size, but all of the numbers moved in the directions that we wanted: more good executions, less NPCs knew the whole evil team, those are both moves in the right direction. So let's not fully shelve it just yet, just hold it for now."
+
+No more runs for now. The mock branches and the tools stay as they are.
+
+## What I make of it (Lantern)
 
 - **As a way to leave room for error, styles lean the right way but are weak.** They fade by Day 4, and the later days are the ones Michael is worried about.
 - **As a way to make people differ, only the Empiricist earns its place.** The Simplifier does a little. The Conspiracist, as built, does almost nothing.

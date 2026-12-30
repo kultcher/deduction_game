@@ -1,6 +1,6 @@
 # Reasoning styles: small modules, mixed per person (Claude-Vicar, Dec 29, 2026)
 
-**Status: for testing. Nothing here is in the game.** Michael and Vicar talked it through on Dec 29, after playtest 90566 and a brainstorm Michael had with Astra. Lantern has tested it as an experiment ([results](reasoning_styles_results.md)), and nothing is built until Michael picks.
+**Status: for testing. Nothing here is in the game.** Michael and Vicar talked it through on Dec 29, after playtest 90566 and a brainstorm Michael had with Astra. Lantern has tested it as an experiment ([results](reasoning_styles_results.md)), and Michael has put it **on hold, not shelved** (Dec 29).
 It carries on from [human_town.md](human_town.md).
 
 Lines marked *(Michael)* are Michael's. The rest is Vicar's proposal, and every number is a starting point for the test.
