@@ -120,6 +120,12 @@ func _portable(text: String) -> String:
 func _step_record(g, step: int, cmd: String, reply: String) -> Dictionary:
 	var npcs = {}
 	for n in g.w.npcs:
+		# Fill any remaining targets on minds already asked since their last refresh so golden
+		# keeps recording the same reasons dict without changing unasked minds (Lantern, Dec 30).
+		if g.w.workshop_reasons.is_valid():
+			g.w.workshop_reasons.call(n, "", "if_asked")
+			if n.shadow != null:
+				g.w.workshop_reasons.call(n.shadow, "", "if_asked")
 		npcs[n.id] = {"real": DevLog.npc_state(n)}
 		if n.shadow != null:
 			npcs[n.id]["shadow"] = DevLog.npc_state(n.shadow)

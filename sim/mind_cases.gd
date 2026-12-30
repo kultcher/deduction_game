@@ -82,6 +82,8 @@ static func card_weight_against(w, card: Dictionary, target_id: String) -> float
 		for m in w.npcs:
 			if not m.alive or m.id == target_id:
 				continue
+			if m.workshop_state.get("reasons_pending", false) and w.workshop_reasons.is_valid():
+				w.workshop_reasons.call(m, target_id, "if_asked")
 			for item in m.workshop_state.get("reasons", {}).get(target_id, []):
 				var hit: bool = ids.has(str(item.get("card_id", "")))
 				if not hit:
@@ -97,10 +99,12 @@ static func card_weight_against(w, card: Dictionary, target_id: String) -> float
 
 ## Is this card already among the reasons `v` holds against `target_id` (its own receipt or
 ## one of its roots)? Then citing it against them changes nothing in v's shared model.
-static func card_already_weighed(v, card: Dictionary, target_id: String) -> bool:
+static func card_already_weighed(v, card: Dictionary, target_id: String, w = null) -> bool:
 	var ids: Dictionary = WorkshopLedger.roots([card], []).receipts
 	if ids.is_empty():
 		return false
+	if w != null and v.workshop_state.get("reasons_pending", false) and w.workshop_reasons.is_valid():
+		w.workshop_reasons.call(v, target_id, "if_asked")
 	for item in v.workshop_state.get("reasons", {}).get(target_id, []):
 		if ids.has(str(item.get("card_id", ""))):
 			return true
@@ -329,7 +333,7 @@ static func public_case(w, nominee, card: Dictionary, direction: String) -> void
 
 ## One voter weighs the player's public case (see public_case).
 static func _public_case_hear(w, v, nominee, card: Dictionary, direction: String, cw: Dictionary) -> void:
-	if direction == "accuse" and card_already_weighed(v, card, nominee.id):
+	if direction == "accuse" and card_already_weighed(v, card, nominee.id, w):
 		# Already part of why they suspect the nominee: nothing new to assess (the player's
 		# voice and credibility still count, through the statement itself).
 		w.dlog.think(v.id, "public_case", "Already weighed card against %s; no new assessment." % nominee.id, {"card": card.get("n", 0)})

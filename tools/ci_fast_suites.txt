@@ -287,6 +287,7 @@ test_reading_clash_gate
 test_reading_confirm
 test_reading_lie
 test_readings_agree
+test_reason_attribution_per_target
 test_refusal_answer
 test_refusal_juror
 test_registrar_claims
