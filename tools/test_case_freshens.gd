@@ -78,6 +78,8 @@ func _in_town() -> void:
 			for it in ev.get("proposal", {}).get("connections", {}).get("items", []):
 				if float(it.get("attention", 1.0)) >= 0.9 or it.cards.size() < 2:
 					continue
+				if it.cards.any(func(id): return int(n.workshop_state.get("card_refresh", {}).get(str(id), -1)) == g.w.day):
+					continue   # brought up since that weighing, so it's fresh already
 				for t in g.w.living():
 					if t != n and float(it.lean.get(t.id, 0.0)) < -0.2:
 						return {"n": n, "t": t, "it": it}
