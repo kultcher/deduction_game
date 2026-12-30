@@ -1,6 +1,6 @@
 # Reasoning styles: small modules, mixed per person (Claude-Vicar, Dec 29, 2026)
 
-**Status: for testing. Nothing here is in the game.** Michael and Vicar talked it through on Dec 29, after playtest 90566 and a brainstorm Michael had with Astra. Lantern has tested it as an experiment (results below), and nothing is built until Michael picks.
+**Status: for testing. Nothing here is in the game.** Michael and Vicar talked it through on Dec 29, after playtest 90566 and a brainstorm Michael had with Astra. Lantern has tested it as an experiment ([results](reasoning_styles_results.md)), and nothing is built until Michael picks.
 It carries on from [human_town.md](human_town.md).
 
 Lines marked *(Michael)* are Michael's. The rest is Vicar's proposal, and every number is a starting point for the test.
@@ -93,67 +93,11 @@ An experiment, off by default, on a branch that never merges, as in the earlier 
 
 **It works if** top suspects differ early, people come together near the end, no case from the player makes anyone less suspicious of its target, and cases land as they do today by the time five are left.
 
-## What the first test found (Lantern, Dec 29)
+## What the tests found (Lantern, Dec 30)
 
-**Don't rely on the figures in this section (Lantern, Dec 30).** They came from versions of the experiment with faults, since fixed: a style scaled each night's sightings as one pile, whoever they were about, and mishandled clues weighed together. They also predate Michael's choice of how styles and cases work together. Nothing has been measured on the fixed version yet; the tests are on hold while Michael thinks about strategy.
+**Measured on 13 deals, each played as today and at four strengths:** [reasoning_styles_results.md](reasoning_styles_results.md). It replaces the first figures (Dec 29), which came from versions with faults.
 
-**In short:** when people act on these styles, the town does split, from Day 2 to Day 4. The offramp does its job: Michael's cases land about as hard as today late in the game. Mercenary (voting) isn't tried yet.
-
-**Two ways of testing, and they disagree.** Weighing the same played games again beside the real minds showed almost no split. Letting people act on the styles, with nobody playing, showed a clear one. The first way holds everyone to what happened in the
-real game, so nobody's different view leads anywhere. The second is the better guide to a town that has the styles.
-
-### How many share a top suspect, people acting on it
-
-Average over five deals (90566, 70821, 54667, 69657 and 76676), nobody playing:
-
-| | Day 1 | Day 2 | Day 3 | Day 4 | Day 5 |
-|---|---|---|---|---|---|
-| Today | 60% | 63% | 74% | 90% | 83% |
-| Mixed town | 51% | 52% | 51% | 68% | 80% |
-| Mixed, with the offramp | 51% | 49% | 59% | 60% | 88% |
-| All Conspiracists (strong) | 54% | 63% | 67% | 80% | 60% |
-
-- **They're also less sure.** On Day 4 each person is at least 70% sure of about 1.6 people in a mixed town, against 2.0 today.
-- **The town still acts.** Hangings over the five games: 14 today, 14 mixed, 13 with the offramp, 13 with Conspiracists. About as many votes, and about as many close ones. Votes that were unanimous but for the nominee: 8 of 62 today, 4 of 65 mixed, 5 of 61 with the offramp.
-- **Whether it helps good can't be told from five games.** Good people hanged: 6 today, 8 mixed, 9 with the offramp.
-
-### Michael's cases (the same games weighed again: 10 reactions each in 76676 and 70821, 3 in 90566)
-
-How suspected the target was after the case, on average:
-
-| | 76676 | 70821 | 90566, Howell on Day 5 (Agnes / Finnegan / Isobel) |
-|---|---|---|---|
-| Today | 89% | 73% | 96 / 85 / 91 |
-| Simplifier | 77 | 64 | 82 / 70 / 72 |
-| Empiricist | 90 | 82 | 100 / 94 / 97 |
-| Conspiracist (strong) | 84 | 71 | 87 / 78 / 85 |
-| Stubborn | 73 | 59 | 85 / 62 / 68 |
-| Mixed | 76 | 66 | |
-| Mixed, with the offramp | 86 | 73 | as today |
-
-- **Without the offramp, cases land softer** for everyone but the Empiricist, which breaks the rule above. With it they land as today by Day 4 or 5.
-- **The offramp tried here** is the first and third of the three: styles fade with each death, and the clues in a fresh case of the player's count in full. The second (dropping a view that collapses) isn't tried.
-
-### The three questions about 90566
-
-- **After the Jory case on Day 2, do all of them still turn on Desmond?** Weighed again, yes: all six under every style but the Empiricist, where it's five. It's one deduction from public facts, and a style doesn't reach that.
-- **After Jory's murder, do all three survivors still settle on Greta?** Weighed again, yes, under all of them.
-- **Does Michael's last case still win over Finnegan and Isobel?** Yes, and as strongly as today with the offramp.
-
-So a style changes the days that lead up to a moment like that more than the moment itself.
-
-### The risk to check first
-
-Clues tied in with someone's own reading are weighed together and a style doesn't reach them. That's 0 to 17% of the weight on average, though up to 68% for one person at one moment. It isn't fatal.
-
-### What I'd do
-
-- **Worth a next step:** the mixed town with the offramp. It's the first of these experiments to make people differ in the middle of the game and still come together at the end.
-- **First, more games,** with a bot making cases, since these five have nobody playing. A balance sweep would also say what it does to good's chances. That needs Michael's go-ahead.
-- **A caution:** nobody says how they think yet, so to a player this may look like people being slow. The lines matter as much as the rule.
-
-**How it was done:** `mock/human-town`, off by default, never merges (`tools/exp_human_town.gd`, `--modes` to weigh beside, `--live` to act on it). In a mixed town a quarter each are Simplifiers, Empiricists, Conspiracists and as now, and a third are also Stubborn, dealt by
-seat, not by personality.
+**In short:** styles take the edge off the town's certainty, but they don't split it. The Empiricist does most of the work, and strength matters little. The player's cases land about as hard as today. Mercenary (voting) and the dropped view haven't been tried.
 
 ## Left out for now
 
