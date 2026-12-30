@@ -1,6 +1,6 @@
 # "Why you lost" says whom the board ruled out; the Maniac's traces aren't the Demon's (Claude-Quill)
 
-**Base:** main at 2374bee33. **Status:** PR open. **Next:** Codex, then Bailiff. **From:** playtest 80217 (Assessor, #1712), approved by Michael on Dec 30, through Seneschal.
+**Base:** main at 783ca3170. **Status:** PR open. **Next:** Codex, then Bailiff. **From:** playtest 80217 (Assessor, #1712), approved by Michael on Dec 30, through Seneschal.
 
 ## What changed
 
@@ -24,7 +24,8 @@
 
 - `test_why_lost`: 80217 as it was lost, a new frozen town (`tests/fixtures/playtest_80217_end.town`, made on the build it was played on). The guess is set by hand, since the log
   doesn't restore it.
-- `test_why_lost_box`, `test_case_metrics_dead`.
+- `test_why_lost_box`, `test_case_metrics_dead`, `test_coroner`, `test_playtest_52102`, `test_score`.
+- **Golden:** identical on all five games.
 - Three other saved towns, by eye. 84166 on Day 3 and 90566 still show the card about the Demon. 84166 on Day 4 and 54667 now show whom the board ruled out.
 - Working it out on 80217 took about 17 seconds here, in the background as before. It adds one more weighing to what was there.
 - **Not measured:** how often each kind comes up across lost games.
