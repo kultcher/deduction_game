@@ -230,6 +230,19 @@ No known bug that moves golden is waiting.
   **Already there** (Lantern): people can say "Jory saw them go in that night, and never come out", because the step that picks the words can name what somebody saw. It follows #1654, where people lead with the clue that moved them most. The
   lines need Michael's approval. Owners **Lantern**, with **Herald**. `[open]`
 
+### The Storyteller
+
+- **Always lean evil during setup** (Michael, Dec 29, from playtest 97629, note 8): "Consider removing the rolls for evil lean during setup, and just do the evil lean option every time." Nobody builds it yet.
+  - **Today, on Balanced,** setup and the first night lean evil, but each choice takes the evil option only 65% of the time. Otherwise it's drawn without the lean. Friendly and Spiteful already lean every time. This would replace Michael's 65%
+    (Dec 6, and Dec 7 for setup).
+  - **It has to cover two shares.** `SETUP_LEAN_SHARE` is for choices marked as setup. A false first-night reading, from poison or Delusion, goes through `choose_mistaken`, which uses `LEAN_SHARE`, and nights 1 and 2 use that one too. Changing only the
+    setup share wouldn't have changed 97629.
+  - **In 97629,** the roll missed for Odette, a poisoned Clerk, so she was shown two good people. Leaning evil would have named someone evil with their own bluff, which is the cover Michael wanted.
+  - **Some picks have no evil option,** such as who stands beside the named person in a false Clerk pair, so this wouldn't touch them.
+  - **To weigh first:** which choices would give themselves away, since a regular player could learn that first-night choices always favour evil and read them backwards. It would also make cases harder, so it needs measuring against the balance target.
+
+  Owner not set. `[open]`
+
 ## 3. Medium features (several days; touch a few systems)
 
 Nothing open. The last item, the Coroner, was built Dec 27 (Beadle, #1517).
