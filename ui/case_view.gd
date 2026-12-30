@@ -21,7 +21,6 @@ const UITheme = preload("res://ui/theme.gd")
 const TermDefs = preload("res://ui/term_defs.gd")
 const CardModel = preload("res://game/card_model.gd")
 const BoardView = preload("res://ui/board_view.gd")
-const DeductionTray = preload("res://ui/deduction_tray.gd")
 const ProfilePanel = preload("res://ui/profile_panel.gd")
 const BoardPanel = preload("res://ui/board_panel.gd")
 const WorkshopDrawer = preload("res://ui/workshop_drawer.gd")
@@ -49,7 +48,6 @@ var status_label: Label
 var chip_row: HFlowContainer
 var card_list
 var board                     # ui/board_view.gd
-var tray                      # ui/deduction_tray.gd
 var view_tabs: Array = []
 var hide_unselected: CheckBox
 var rows_btn: Button
@@ -77,8 +75,8 @@ var panels: Dictionary = {}
 var panel_buttons: Dictionary = {}
 var _panels_placed = false
 var _panel_layout_pending = false
-var dock: HFlowContainer
-var filter_bar: HBoxContainer
+var dock: HBoxContainer
+var filter_bar: HBoxContainer   # one thin row: the tool buttons, the filters in force, how many cards show
 var fold_btn: Button
 var clear_btn: Button
 var card_menu: PopupMenu
@@ -205,12 +203,14 @@ func build(font: Font) -> void:
 	canvas.clip_contents = true
 	root.add_child(canvas)
 	canvas.resized.connect(_queue_panel_layout)
-	# Independent bottom rows: removable filters, tool buttons, then deductions.
+	# One bar along the bottom, no taller than its buttons (Michael, Dec 29): the tools, removable filters, and the count.
 	filter_bar = HBoxContainer.new()
 	filter_bar.add_theme_constant_override("separation", 8)
 	root.add_child(filter_bar)
+	dock = HBoxContainer.new()
+	dock.add_theme_constant_override("separation", 8)
+	filter_bar.add_child(dock)
 	chip_row = HFlowContainer.new()
-	chip_row.custom_minimum_size.y = 44
 	chip_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	chip_row.add_theme_constant_override("v_separation", 4)
 	filter_bar.add_child(chip_row)
@@ -221,18 +221,18 @@ func build(font: Font) -> void:
 	status_label.add_theme_font_size_override("font_size", 14)
 	status_label.add_theme_color_override("font_color", UITheme.color("muted"))
 	filter_bar.add_child(status_label)
-	dock = HFlowContainer.new()
-	dock.add_theme_constant_override("h_separation", 8)
-	dock.add_theme_constant_override("v_separation", 4)
-	root.add_child(dock)
-	for entry in [["cards", "Card List"], ["profile", "Profile"], ["traces", "Trace Solver"], ["whereabouts", "Whereabouts"]]:
+	# The Trace Solver and Whereabouts open from the Workshop's Evidence Tools, and from their cards (Michael, Dec 29).
+	for entry in [["cards", "Card List"], ["profile", "Profile"]]:
 		var key: String = entry[0]
 		var toggle = _btn(dock, entry[1], func(): set_panel_open(key, not panels[key].visible))
 		toggle.toggle_mode = true
+		toggle.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 		toggle.tooltip_text = TermDefs.TIPS["dock_" + key]
 		panel_buttons[key] = toggle
-	_btn(dock, "Notes", func(): notes_requested.emit())
-	_btn(dock, "Roles", func(): roles_requested.emit()).tooltip_text = TermDefs.TIPS.roles
+	_btn(dock, "Notes", func(): notes_requested.emit()).size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	var roles_btn: Button = _btn(dock, "Roles", func(): roles_requested.emit())
+	roles_btn.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	roles_btn.tooltip_text = TermDefs.TIPS.roles
 	card_menu = PopupMenu.new()
 	card_menu.id_pressed.connect(_on_card_action)
 	add_child(card_menu)
@@ -275,9 +275,6 @@ func build(font: Font) -> void:
 			state.select_person(id)
 			show_profile(id, true))
 	board.person_context_requested.connect(_toggle_profile)
-	tray = DeductionTray.new()
-	tray.card_context_requested.connect(show_card_menu)
-	root.add_child(tray)
 	board.tooltip_text = "Drag the background to pan; wheel to zoom. Double-click a card, or drag it onto the Case Workshop on the right, to add it to your case."
 	# The Workshop sheet sits over the board, under the floating panels.
 	workshop = WorkshopDrawer.new()
@@ -294,8 +291,7 @@ func build(font: Font) -> void:
 	board.laid_out.connect(_sync_fold)
 	state.selection_changed.connect(func():
 		board.show_selected()
-		board.queue_redraw()
-		tray.queue_redraw())
+		board.queue_redraw())
 
 	# The profile stays synchronized even while its panel is minimized.
 	var profile_panel = _make_panel("profile", "Profile", Vector2(540, 800))
@@ -366,7 +362,7 @@ func _make_panel(key: String, title: String, initial_size: Vector2):
 	panel.size = initial_size
 	panel.set_meta("initial_size", initial_size)
 	panels[key] = panel
-	if panel_buttons.has(key):   # the Circumstantial panel opens from the Workshop alone
+	if panel_buttons.has(key):   # the evidence tools open from the Workshop alone
 		panel.visibility_changed.connect(func(): panel_buttons[key].set_pressed_no_signal(panel.visible))
 	return panel
 
@@ -554,10 +550,8 @@ func set_game(game) -> void:
 	g = game
 	for key in panels:
 		set_panel_open(key, false)
-	tray.set_open(false)
 	state.open_nominations.clear()   # card numbers from the last case
 	board.setup(g, state)
-	tray.setup(g, state)
 	var pp: PopupMenu = person_menu.get_popup()
 	pp.clear()
 	state.people.clear()
@@ -763,7 +757,6 @@ func _refresh_board() -> void:
 	hide_unselected.set_pressed_no_signal(state.hide_unselected)
 	hide_unselected.tooltip_text = ("Select people filters first." if people_rows else "Select place filters first.") if selected.is_empty() else "Show rows matching any selected filter. Pinned cards remain visible."
 	board.rebuild()
-	tray.queue_redraw()
 	_update_day_label()
 	if g.has_meta("tutorial"):
 		var tut = g.get_meta("tutorial")

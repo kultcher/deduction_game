@@ -211,7 +211,7 @@ static func set_loop(from: Node, kind: String, on: bool) -> void:
 		player.loop(kind, on)
 
 
-## Whether a drag carries board cards: the case board, the card lists and the deduction tray
+## Whether a drag carries board cards: the case board and the card lists
 ## all hand over {"cards": [...]}, and a deduction dragged to be pinned {"pin": n}.
 static func is_card_drag(data) -> bool:
 	return data is Dictionary and (data.has("cards") or data.has("pin"))
