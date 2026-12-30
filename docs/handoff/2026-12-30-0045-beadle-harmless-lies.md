@@ -1,8 +1,8 @@
 # Taking back a lie costs less, and a harmless made-up reading costs no extra (Claude-Beadle, with Lantern)
 
-- **Base:** `main` at `59785b11f`.
-- **Status:** built; `HOLDS_GOOD_BELOW` waits for Michael. Golden identical: all of it is behind "Good townsfolk may lie", which is off and which players can't switch on yet.
-- **Next actor:** Seneschal (Michael's answer), then Bailiff.
+- **Base:** `main` at `2e2a5168c`.
+- **Status:** ready for review. Golden identical: all of it is behind "Good townsfolk may lie", which is off and which players can't switch on yet.
+- **Next actor:** Bailiff.
 
 ## Why
 
@@ -17,7 +17,7 @@ measurements: "Good getting hanged by this sometimes is perfectly acceptable." I
 - **Three more gifts to hide behind, switched off:** the Clerk, the Rumormonger and the Surveyor (`SafetyLie.with_readings`). Asked for the reading, a good liar makes up one that only says what they already believe, or goes on keeping it back. They don't believe it themselves or
   argue from it. It stays off until the good-liar judge covers these gifts (Lantern) and the new reveal timing is in.
 
-## Values (the first two approved by Michael, Dec 29: "That feels about right")
+## Values (approved by Michael, Dec 29: "That feels about right", and "Use 15%")
 
 | Constant | Before | After | In play, from 33% suspected |
 |---|---|---|---|
@@ -25,7 +25,7 @@ measurements: "Good getting hanged by this sometimes is perfectly acceptable." I
 | `WITHDRAWN_HARM_ODDS` | 2.0 | 3.2 | a lie that hurt or cleared someone: 67%, as before |
 | `HOLDS_GOOD_BELOW` (new) | | 0.15 | the chance of evil at or under which someone already believes a person good |
 
-`HOLDS_GOOD_BELOW` is the 15% Lantern and Beadle settled on, and it waits for Michael's word as a new number. It goes by the chance a listener's own judgement gives, not by `NPC.suspicion`, which votes go by and which runs far lower. As first built it read
+`HOLDS_GOOD_BELOW` goes by the chance a listener's own judgement gives, not by `NPC.suspicion`, which votes go by and which runs far lower. As first built it read
 `suspicion`, and that was wrong: in 6 seven-person games, 86% of all pairs stood at 15% or less on day 1, and 72% of the pairs whose subject was evil, so a bluffer clearing a teammate would nearly always have been let off. By the real chance it's 4%, and none of the evil ones.
 
 ## Small calls made on Michael's behalf

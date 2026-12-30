@@ -1966,7 +1966,7 @@ class Workshop:
 	## Times this where the new gift explains a night they'd been seen out and the old one didn't: 33% to 48%, or 75% with harm too.
 	const WITHDRAWN_EXCUSE_ODDS = 1.5
 	## Someone already believes a person good at this chance of evil or less, about half of where people start, so a reading that clears that person tells
-	## them nothing new (TakeBack.already_held; Michael, Dec 29). It's the chance their judgement gives, not NPC.suspicion, which votes go by and which
+	## them nothing new (TakeBack.already_held; Michael, Dec 29: "Use 15%"). It's the chance their judgement gives, not NPC.suspicion, which votes go by and which
 	## runs far lower: 86% of pairs are at 15% or less on that on day 1, evil ones among them, against 4% on this.
 	const HOLDS_GOOD_BELOW = 0.15
 
