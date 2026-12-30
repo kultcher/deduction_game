@@ -192,6 +192,26 @@ func _cases() -> void:
 	lines = []
 	MindMeeting._seer_yes_aside(t.w, liar, [fake], lines, [])
 	_check(lines.back().text.contains(t.a.name) and t.w.meeting.accusations.any(func(a): return a.by == liar.id and a.target == t.a.id), "a bluffer names its scapegoat")
+	liar.info_log.append(fake)
+	# Evil's plan then moves to the other of the pair, the town warm on them: it keeps to its word at this meeting (Michael, Dec 30; playtest 57096).
+	t.w.evil_plan["scapegoat"] = t.b.id
+	t.w.evil_plan["demon_frame"] = t.b.id
+	liar.pressure = 0.0
+	liar.traits["confidence"] = 1.0
+	liar.traits["composure"] = 0.0
+	for who in t.w.living_good().filter(func(m): return not m in [t.a, t.b]).slice(0, 2):
+		t.w.public_log.append({"day": t.w.day, "phase": C.EVENING, "by": who.id, "kind": "accusation", "subjects": [t.b.id]})
+	t.w.public_log.append({"day": t.w.day, "phase": C.EVENING, "by": t.n.id, "kind": "reading", "subjects": [t.b.id]})
+	var pick = MindMeeting._evil_nomination(t.w, liar, t.w.meeting, "")
+	_check(pick == null or pick.nominee != t.b.id, "having named one of its pair, a bluffer doesn't nominate the other at that meeting (%s)" % str(pick))
+	var said_so: Array = t.w.meeting.accusations
+	t.w.meeting["accusations"] = []
+	pick = MindMeeting._evil_nomination(t.w, liar, t.w.meeting, "")
+	_check(pick != null and pick.nominee == t.b.id, "as it would have, not having said so (%s)" % str(pick))
+	t.w.meeting["accusations"] = said_so
+	_check(not MindMeeting.other_of_pair(t.w, liar, t.a.id), "it may nominate the one it named")
+	GameMeeting._start_meeting(t.g)
+	_check(not MindMeeting.other_of_pair(t.w, liar, t.b.id), "and may change its mind at a later meeting")
 	t.w.evil_plan["scapegoat"] = ""
 	var said: int = 0
 	for i in range(400):
