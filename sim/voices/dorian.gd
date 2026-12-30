@@ -269,6 +269,7 @@ const LINES = {
 	# What moved them, after their answer to a case: approved by Michael, Dec 23.
 	"reason_cards": "It's {cause}, mostly. I can't seem to argue my way around it.",
 	"reason_two": "It's {cause}, and then {second}. I keep arguing with one, and there's the other.",
+	"reason_clash": "It's {cause}, and then {second}. I keep trying to make them fit, and they just don't.",
 	"reason_beside_own": "There's something I already knew, and next to your case it—well, it counts for more now.",
 	"reason_together": "It isn't any one piece, it's—it's all of them at once, if that makes sense.",
 	"reason_cards_against": "Sorry, it's just that {cause} sort of pulls me the other way.",

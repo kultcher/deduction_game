@@ -267,6 +267,7 @@ const LINES = {
 	# What moved them, after their answer to a case: approved by Michael, Dec 23.
 	"reason_cards": "It is {cause} that weighs with me.",
 	"reason_two": "It is {cause}, taken with {second}, that weighs with me.",
+	"reason_clash": "It is {cause}, set against {second}. The two do not agree, and that weighs with me.",
 	"reason_beside_own": "Something was already known to me. Set beside it, your case carries weight.",
 	"reason_together": "No single account would suffice. It is the whole of them that weighs with me.",
 	"reason_cards_against": "If anything, {cause} inclines me the other way.",

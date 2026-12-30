@@ -268,6 +268,7 @@ const LINES = {
 	# What moved them, after their answer to a case: approved by Michael, Dec 23.
 	"reason_cards": "It's {cause}. That's the big one!",
 	"reason_two": "It's {cause}, plus {second}. Both together, that's what got me!",
+	"reason_clash": "It's {cause}, plus {second}. They don't match! That's what got me!",
 	"reason_beside_own": "Thing is, I already knew something. Put your bit next to it and, well, there you go!",
 	"reason_together": "Not any one bit. All of it at once!",
 	"reason_cards_against": "Thing is, {cause} sends me the other way.",

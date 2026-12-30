@@ -267,6 +267,7 @@ const LINES = {
 	# What moved them, after their answer to a case: approved by Michael, Dec 23.
 	"reason_cards": "The card that counted was {cause}, if you're wondering.",
 	"reason_two": "The cards that counted were {cause} and {second}. A fair pair.",
+	"reason_clash": "The cards that counted were {cause} and {second}. They don't belong in the same hand.",
 	"reason_beside_own": "I already knew something, as it happens, and your case plays nicely beside it.",
 	"reason_together": "No one card took it. It was the whole hand.",
 	"reason_cards_against": "Careful with {cause}. It's nudging me the other way.",

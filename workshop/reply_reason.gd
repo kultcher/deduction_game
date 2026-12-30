@@ -16,7 +16,7 @@ const Tuning = preload("res://sim/tuning.gd")
 ##   "movement"   who was where that night, with no one account to point to
 ##   "beside_own" the case beside something they know for themselves
 ##   "together"   the case's own cards, taken together
-## "up": whether it raised their suspicion. "about": the cards themselves, to word them from.
+## "clash": the two cards taken together contradict each other. "up": whether it raised their suspicion. "about": the cards themselves, to word them from.
 static func of(before: Dictionary, after: Dictionary, view: Dictionary, target: String, moved: float, cited: Array) -> Dictionary:
 	if absf(moved) < Tuning.Workshop.STANCE_MOVE.partial:
 		return {}
@@ -61,7 +61,27 @@ static func _pick(before: Dictionary, after: Dictionary, view: Dictionary, targe
 	var out: Dictionary = _named(main, view, cited, _new_to(before, cited), way > 0.0)
 	if not out.is_empty():
 		out["about"] = out.cards.map(func(id): return Solver.card_by_id(view, id))
+		if out.kind == "together" and _clash(out.about, before, after, absf(main[0].push)):
+			out["clash"] = true
 	return out
+
+
+## Whether two cards count together because they contradict each other (Lantern, Dec 30): two that back each other up make their tellers
+## look better, and two that clash make one of them look worse, since one must be wrong. A teller the other card is about could look worse
+## for that alone, so that isn't a clash. The listener's own word never looks worse to them. No judgement is run.
+static func _clash(cards: Array, before: Dictionary, after: Dictionary, push: float) -> bool:
+	if cards.size() != 2 or str(cards[0].get("source", "")) == str(cards[1].get("source", "")):
+		return false
+	for i in 2:
+		var teller: String = str(cards[i].get("source", ""))
+		if not _is_about(cards[1 - i], teller) and _lean(after, "cases", teller) - _lean(before, "cases", teller) >= CLASH_SHARE * push:
+			return true
+	return false
+
+const CLASH_SHARE := 0.5   # of what the pair moved the case's subject: how much worse a teller has to look
+
+static func _is_about(card: Dictionary, who: String) -> bool:
+	return who in card.get("subjects", [card.get("subject", "")]) or card.get("data", {}).values().any(func(v): return v is String and v == who or v is Array and who in v)
 
 
 static func _lean(conn: Dictionary, part: String, target: String) -> float:

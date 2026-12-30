@@ -170,6 +170,7 @@ static func _pick_rival_pair(w, listener_id: String, suspicion_map: Dictionary, 
 const REASON_LINES = {
 	"reason_cards": "It's {cause} that does it.",
 	"reason_two": "It's {cause} and {second}, taken together, that do it.",
+	"reason_clash": "It's {cause} and {second}. They don't match.",
 	"reason_beside_own": "It's your case set beside something I already knew.",
 	"reason_together": "It's how your pieces fit together that does it.",
 	"reason_cards_against": "If anything, {cause} points me the other way.",
@@ -188,9 +189,11 @@ static func _reason_line(w, listener_id: String, reason: Dictionary, swayed: boo
 		slots["cause"] = cards[0]
 		if cards.size() > 1:
 			slots["second"] = cards[1]
+			if reason.get("clash", false) and (swayed or said_against):
+				kind = "clash"   # two that contradict each other, never "the two together" (Michael, Dec 30; playtest 57096)
 	# An answer that has just said the case points the other way needs only the cause: "If anything, …the other way"
 	# would say it twice.
-	var plain: bool = swayed or (said_against and kind in ["cards", "two", "together"])
+	var plain: bool = swayed or (said_against and kind in ["cards", "two", "clash", "together"])
 	var key: String = "reason_" + kind + ("" if plain else "_against")
 	return Dialogue.voice_line(listener_id, key, str(REASON_LINES[key]).format(slots), slots)
 

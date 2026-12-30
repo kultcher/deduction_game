@@ -268,6 +268,7 @@ const LINES = {
 	# What moved them, after their answer to a case: approved by Michael, Dec 23.
 	"reason_cards": "It's {cause} I can't get past.",
 	"reason_two": "It's {cause} and {second}. Hard to wave off the pair.",
+	"reason_clash": "It's {cause} and {second}. They don't match, and I can't get past that.",
 	"reason_beside_own": "I already knew something, and your case squares with it. Don't expect thanks.",
 	"reason_together": "Any one of those I'd have shown the door. It's the lot of them together.",
 	"reason_cards_against": "And did you look hard at {cause}? It points me the other way.",
