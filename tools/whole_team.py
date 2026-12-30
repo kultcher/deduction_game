@@ -1,0 +1,108 @@
+#!/usr/bin/env python3
+"""How soon the town has worked it all out (Michael, Dec 29), from games run with tools/probes/whole_team.gd.
+
+    python3 tools/whole_team.py DIR [DIR ...]      each DIR one version of the game, holding whole_team_*.jsonl anywhere below it
+
+A living good person knows the whole team when every living evil person is at the top of their list: with two left, the two they suspect most. It's
+read at the end of each meeting, before the hanging, and again the first time each of them thinks afterwards. The town knows when most of them do.
+Reported: when that first happens, the days left, and whether each hanging from then on was of somebody evil. Beside it, how sure people are
+(70% or more), whether that lasts to the next day, how far they agree, good people hanged a game, and games with none.
+A day's people aren't independent, nor are a game's days: read the counts, and compare whole games."""
+import collections
+import glob
+import json
+import os
+import sys
+
+SURE = 0.7
+
+
+def games(folder):
+    for f in sorted(glob.glob(os.path.join(folder, "**", "whole_team_*.jsonl"), recursive=True) + glob.glob(os.path.join(folder, "**", "styles_full_*.jsonl"), recursive=True)):
+        lines = open(f, encoding="utf-8").read().splitlines()
+        rows = [json.loads(x) for x in lines if x.endswith("}")]
+        if rows and rows[-1]["t"] == "end":
+            yield os.path.basename(f), rows
+
+
+def tops(row, k):
+    others = [p for p in row["posts"]["acts"] if p in row["alive"] and p != row["who"]]
+    return sorted(others, key=lambda p: -row["posts"]["acts"][p])[:k]
+
+
+def knows(row):
+    evil = [p for p in row["evil"] if p in row["alive"]]
+    return bool(evil) and set(tops(row, len(evil))) == set(evil)
+
+
+def read(rows):
+    """{day: {who: row}} before the hanging, the same just after it, {day: [(who, evil?)]}, {(day, who): first row}, last day"""
+    before, after, hanged, first = collections.defaultdict(dict), collections.defaultdict(dict), collections.defaultdict(list), {}
+    for r in rows:
+        d = r["day"]
+        if r["t"] == "ev" and r["type"] == "execution":
+            hanged[d].append((r["target"], r["data"].get("align") == "evil"))
+        if r["t"] == "mind":
+            first.setdefault((d, r["who"]), r)
+            if hanged:
+                after[max(hanged)].setdefault(r["who"], r)
+            if d >= 1 and d not in hanged and r["phase"] <= 2:   # not what they think overnight, once somebody has been killed
+                before[d][r["who"]] = r
+    for d in before:
+        alive = max(before[d].values(), key=lambda r: r["seq"])["alive"]
+        before[d] = {w: r for w, r in before[d].items() if w in alive}
+    return before, after, hanged, first, max(r["day"] for r in rows)
+
+
+def main():
+    for folder in sys.argv[1:]:
+        n, left, then, wrong, lines = 0, [], [], [], []
+        day, aft, sure, agree = (collections.defaultdict(list) for _ in range(4))
+        certain = collections.Counter()
+        for name, rows in games(folder):
+            n += 1
+            before, after, hanged, first, last = read(rows)
+            when = None
+            for d in sorted(before):
+                people = before[d]
+                if len(people) < 2:
+                    continue
+                got = [knows(r) for r in people.values()]
+                day[d] += got
+                agree[d].append(collections.Counter(tops(r, 1)[0] for r in people.values()).most_common(1)[0][1] / len(people))
+                if when is None and sum(got) * 2 > len(got):
+                    when = d
+                for w, r in people.items():
+                    on = [p for p, x in r["posts"]["acts"].items() if p in r["alive"] and x >= SURE]
+                    sure[d].append(len(on))
+                    certain["sure"] += len(on)
+                    certain["right"] += sum(p in r["evil"] for p in on)
+                    nxt = first.get((d + 1, w))
+                    for p in on:
+                        if nxt and p in nxt["alive"]:
+                            certain["asked again"] += 1
+                            certain["still"] += nxt["posts"]["acts"][p] >= SURE
+            for d in after:
+                aft[d] += [knows(r) for r in after[d].values() if any(p in r["alive"] for p in r["evil"])]
+            wrong.append(sum(not e for d in hanged for _, e in hanged[d]))
+            if when is not None:
+                left.append(last - when)
+                then += [e for d in hanged if d >= when for _, e in hanged[d]]
+            lines.append("  %-28s ended Day %d; the town knew %s; hanged %s" % (name, last, "from Day %d" % when if when else "never",
+                ", ".join("%s (%s, Day %d)" % (w, "evil" if e else "good", d) for d in sorted(hanged) for w, e in hanged[d]) or "nobody"))
+        if not n:
+            print(folder, "no finished games")
+            continue
+        by = lambda t, f: "  ".join("Day %d %s" % (d, f(v)) for d, v in sorted(t.items()) if v)
+        print("== %s: %d games" % (folder, n))
+        print("the town knew the whole living team in %d; days left then %s; hangings from then on: %d evil, %d good" % (len(left), left, sum(then), len(then) - sum(then)))
+        print("who knows, end of meeting:   ", by(day, lambda v: "%d/%d" % (sum(v), len(v))))
+        print("who knows, after the hanging:", by(aft, lambda v: "%d/%d" % (sum(v), len(v))))
+        print("people each is 70%+ sure of: ", by(sure, lambda v: "%.1f" % (sum(v) / len(v))), "| right %d of %d, lasting %d of %d" % (certain["right"], certain["sure"], certain["still"], certain["asked again"]))
+        print("share with the same top name:", by(agree, lambda v: "%.0f%%" % (100 * sum(v) / len(v))))
+        print("good people hanged a game: %.1f (%s); games with none %d" % (sum(wrong) / n, wrong, wrong.count(0)))
+        print("\n".join(lines))
+
+
+if __name__ == "__main__":
+    main()
