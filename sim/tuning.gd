@@ -132,6 +132,8 @@ class Storyteller:
 	# Stage 4: Map Seating & Unrequited Beloved
 	const EVIL_CLUSTER_10 = -4.0
 	const EVIL_CLUSTER_7 = -2.5
+	## A Demon that walks living on the Monitor's street: a heavy lean against it, but not a rule (Michael, Dec 28; -5 approved Dec 29). It comes to about 1 town in 38, from 1 in 6 by chance.
+	const DEMON_BY_MONITOR = -5.0
 	const UNREQUITED_CROSS_BLOCK = 2.5
 	const UNREQUITED_SAME_BLOCK = -2.5
 
@@ -281,6 +283,11 @@ class Roles:
 
 	# tuning-index: removal-candidate
 	const CLERK = {
+		# How much slower a careful Clerk is to claim before the town while it hasn't yet had a word with the pair, when the gift it names is one
+		# that hides (Michael, Dec 26; docs/roles/clerk.md). At full care; a careless one isn't slowed. Value approved by Michael, Dec 29.
+		"pair_first_claim": 1.6,
+		# How much likelier the two are to fall into talk, at full care, on the scale of World.pair_weight. Value approved by Michael, Dec 29.
+		"pair_first_talk": 2.0,
 	}
 
 	## The Gainsayer (docs/roles/gainsayer.md; Michael, Dec 24; experimental).
@@ -1396,6 +1403,9 @@ class Evil:
 	const LIE_GAINS_LITTLE = 0.02
 	const FABRICATION_NOTICE_BASE = 0.3
 	const FABRICATION_NOTICE_INSIGHT = 0.6
+	## The town is nearly sure someone is evil once its good people average this. Then a liar tells no made-up sighting unless it's cornered, and
+	## none joins its story (sim/invented_sightings.gd). Michael, Dec 29.
+	const TOWN_NEARLY_SURE = 0.75
 	## Asked for a made-up reading it was keeping quiet, with nothing better to tell, the chance a liar
 	## tells it and says its gift may have been turned (Michael, Dec 11: "like a 50/50 chance").
 	const QUIET_LIE_BLAME_GIFT = 0.5
@@ -1443,6 +1453,9 @@ class Evil:
 	## (it can stop a Scion rising). The Monitor and the Magistrate came down from 3.0 (Michael, Dec 26: the Monitor
 	## "doesn't name people", so "it's not quite as dangerous to evil", and the Magistrate to "a similar priority level").
 	const KILL_CLAIM_BY_ROLE = {"lamplighter": 2.0, "psychologist": 2.0, "monitor": 2.0, "magistrate": 2.0, "warden": 3.0, "sexton": 2.0}
+	## What someone a Clerk's pair names is worth to the Demon, as a share of claiming the named gift themselves: "a bit more" (Michael, Dec 26).
+	## Half of it while either of the two could be the one. Value approved by Michael, Dec 29.
+	const KILL_CLERK_PAIR_SHARE = 0.5
 	## Gifts that can point at the Demon or clear people get one shared bonus on top
 	## (Michael, Nov 20). The Night Watch is wanted as much as a Seer: "Match the Seer" (Michael, Dec 28, in place of Nov 29's 3.5, when it
 	## learned of everyone who passed).
@@ -1953,14 +1966,20 @@ class Workshop:
 	## such a Coroner is evil, where the friend is good (Michael, Dec 26: "Approve a third").
 	const VOUCHED_LIST_ODDS = 0.33
 	## Taking a claim back (only with "Good townsfolk may lie" on; docs/design/good_lies.md, section 4). How much likelier evil is
-	## to have done it than someone good. Starting values (Michael, Dec 24),
-	## to be matched to how often each side really does it. From one in three evil, a
-	## modest lie brings someone to even odds.
-	const WITHDRAWN_CLAIM_ODDS = 2.0
-	## Times this where a reading told under the old gift pointed at someone, or cleared them: two in three.
-	const WITHDRAWN_HARM_ODDS = 2.0
-	## Times this where the new gift explains a night they'd been seen out and the old one didn't: three in four with both.
+	## to have done it than someone good. From 33% suspected, owning up to a modest lie brings someone to 38%.
+	## 2.0 -> 1.25 (Michael, Dec 29: "That feels about right"; it should bring "increased scrutiny on that person, but not damn them", and
+	## "Good getting hanged by this sometimes is perfectly acceptable"). Of 22 good people who took a lie back, it now decides the hanging of 2, not 6.
+	## Of 19 evil ones, as many hang as before. In ordinary games with nobody playing.
+	const WITHDRAWN_CLAIM_ODDS = 1.25
+	## Times this where a reading told under the old gift pointed at someone, or cleared them, unless it told the listener nothing new: 33% to 67%.
+	## 2.0 -> 3.2 with the value above, so that a lie that did harm costs what it did (Michael, Dec 29).
+	const WITHDRAWN_HARM_ODDS = 3.2
+	## Times this where the new gift explains a night they'd been seen out and the old one didn't: 33% to 48%, or 75% with harm too.
 	const WITHDRAWN_EXCUSE_ODDS = 1.5
+	## Someone already believes a person good at this chance of evil or less, about half of where people start, so a reading that clears that person tells
+	## them nothing new (TakeBack.already_held; Michael, Dec 29: "Use 15%"). It's the chance their judgement gives, not NPC.suspicion, which votes go by and which
+	## runs far lower: 86% of pairs are at 15% or less on that on day 1, evil ones among them, against 4% on this.
+	const HOLDS_GOOD_BELOW = 0.15
 
 	## Consequence & Jury conclusion weights and stance thresholds
 	const CONCLUSION_COEFFS = {

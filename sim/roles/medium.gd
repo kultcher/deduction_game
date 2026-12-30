@@ -138,7 +138,7 @@ static func _storyteller_picks(w) -> bool:
 
 
 ## What the dead knew and never told the town, in the old fixed order: readings, night sightings, doors they guarded, whom they distrusted, and last that they
-## were home. "mark" keeps
+## were home. A good person's harmless made-up reading (SafetyLie.is_made_up) isn't something they knew. "mark" keeps
 ## one from being heard twice, and "index" is the reading's place in their log. Nothing is marked here.
 static func _known(w, dead) -> Array:
 	var C = content()
@@ -146,7 +146,7 @@ static func _known(w, dead) -> Array:
 	var out: Array = []
 	for i in dead.info_log.size():
 		var e: Dictionary = dead.info_log[i]
-		if not e.get("shared", false) and not e.get("disowned", false) and C.ROLES.get(e.get("role", ""), {}).get("kind", "") == "info":
+		if not e.get("shared", false) and not e.get("disowned", false) and not load("res://sim/safety_lie.gd").is_made_up(e) and C.ROLES.get(e.get("role", ""), {}).get("kind", "") == "info":
 			var told: Dictionary = e.duplicate(true)
 			told["shared"] = true
 			out.append({"type": "reading", "entry": told, "lie": e.get("fake", false), "index": i})

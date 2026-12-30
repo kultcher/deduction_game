@@ -620,15 +620,16 @@ Benched: **Hearthwitch** (learns how many living lane-neighbours are evil; kept 
   kills them the following night. Protection is checked on the visit; the death's trace
   refers back to the walker and the visit night. The earlier daytime-silencing Minion is
   historical (`sim/roles/breathstealer.gd`, `sim/world_night.gd`).
-- **Vindictus** (experimental, placeholder name; Michael, Dec 24): kills as the base Demon does. If a Minion was hanged
-  that day, **nobody can be seen out that night**: no glimpse from a window or in the street, no alibi from a neighbour
-  who watched someone stay in, only someone it didn't see for the Night Watch, and nobody for the player's lookout. It hides
-  sightings and nothing else: the kill, its trace, wards, the Lamplighter's count, the Confessor's gift and the Monitor's all
-  work. It's never announced. A Marked soul's hanging can bring it, at the Storyteller's usual rate, and evil isn't told
-  when that happens; evil knows when its own Minion hanged, and then claims no sighting of that night. A hanged Scion
-  counts unless it had become the Demon, hanging the Demon doesn't, and the Sexton's bell doesn't stop it. The lookout and
-  the Night Watch say only what they saw, on every script (#1399), so their words never give such a night away
-  (`sim/roles/vindictus.gd`, `World.is_dark`, `World.visible_walkers`, `Evil.knows_dark`).
+- **Vindictus** (experimental; Michael, Dec 24 and 29): kills as the base Demon does. If a Minion was hanged that day, **it can't be
+  seen out that night**: not from a window or in the street, nor by the Night Watch or the player's lookout. Nobody takes it to have
+  stayed in either. Everyone else is seen as on any night, Minions and a Changeling's faces included ("let's hide only the demon";
+  hiding everyone was too easy to confirm, which proved the hanged person a Minion). The kill, its trace, wards, the Lamplighter's
+  count, the Confessor's gift and the Monitor's all work. It's never announced. A Marked soul's hanging can bring it, at the
+  Storyteller's usual rate, and evil isn't told when that happens. Evil knows when its own Minion hanged, and then frames nobody by
+  a sighting of that night: whoever was seen can't have been the Demon, so it would clear them. A hanged Scion counts unless it had
+  become the Demon, hanging the Demon doesn't, and the Sexton's bell doesn't stop it. The lookout and the Night Watch say only what
+  they saw, on every script (#1399), so their words never give such a night away
+  (`sim/roles/vindictus.gd`, `World.hidden_on`, `World.visible_walkers`, `Evil.knows_dark`).
 - **Minions:**
 
 | Minion | Ability |
@@ -1516,6 +1517,9 @@ summons (#1307, #1353).
   - the town being right isn't the aim by itself;
   - the player's cases get their full force back;
   - doubt about a reading comes down to a broken gift or a lie.
+- **Slowing the town down may be enough; it needn't split** (Michael, Dec 29, agreeing with a distinction of Astra's). "The broad idea is just to leave room for error. That doesn't mean everyone has to be on an
+  entirely different page, but there should be enough uncertainty that evil frames and voting power can be effective." He's "inclined to agree" that slowing it is sufficient in most cases, so this is a leaning. **[tentative]**
+  The soft goal for wrongful hangings is under [Balance target](#balance-target-decided-nov-5).
 - **Being tested:** people being warier of what others tell them, by how much they trust the teller. **[tentative]**
 - **An idea he's considering, not decided:** "cliquing". People find an ally and stick with them until there's a strong reason to doubt them. He isn't sure he wants a new layer for it.
   **[tentative]**
@@ -1749,6 +1753,14 @@ log, never in `w.npcs`. Plan and history: `docs/archive/shadow_self_plan.md`.
 - **Planted sightings (#1226):** a public denial stops fresh invented sightings against
   that frame the following day. When a kill-site sighting is available, evil favors a
   planter who lives on the murder block.
+- **Is a made-up sighting worth telling?** (Michael, Dec 29; playtest 90566; `sim/invented_sightings.gd`) Asked each time one could be told, on
+  every route, not only when it's planned:
+  1. Not once the town is nearly sure of the liar (its good people average 75 out of 100): nobody would believe it.
+  2. Less often, by the share of a hanging that the vote of whoever is named would be, since they know it's false: a fifth where five
+     votes hang, half where two do. It costs nothing where they're nearly sure of the liar already.
+  3. Not where a teammate the town is nearly sure of has already named that person that night.
+  4. Cornered (the town nearly sure of it, and badly exposed), a liar may still try it. Its teammates don't join in.
+  A careless liar may not stop to think, as with its made-up readings. A bluffed Night Watch's report isn't held to this.
 
 ### Night choices
 
@@ -1829,7 +1841,8 @@ log, never in `w.npcs`. Plan and history: `docs/archive/shadow_self_plan.md`.
     doesn't fit (`sim/caught_out.gd`; Michael, Dec 27).
   - **An excuse the town has been told can't be true** (a Changeling, the Confessor's summons, a Burden): it thinks better of it on
     its Insight, less the more the town suspects whoever said so, and a dull liar still blunders into it (`sim/denied_excuse.gd`;
-    Michael, Dec 27).
+    Michael, Dec 27). It minds a Changeling excuse with a Monitor on the script too, and more once somebody has claimed one, as a Monitor would know that no Changeling
+    had walked (Michael, Dec 29).
   - **A deliberate double claim:** a Minion may take a gift it has heard someone claim, to cast doubt on them.
   - **Taking a claim back** (Michael, Dec 24; `sim/take_back.gd`; only with "Good townsfolk may lie" on, which players can't yet switch on). Evil gives up its claim
     before the town and claims another instead, once a game, when it's caught: seen out while claiming a gift that stays home; when the real holder
@@ -2144,15 +2157,34 @@ world I theorised correct?", and the grimoire reveal is part of the payoff.
   wrong hangings are what make up for evil being outnumbered. Good NPCs shouldn't be so
   accurate that the player can ride along. What matters is that the steering is
   **visible**: a sharp player can see who pushed a wrongful hang.
+- **A soft goal: about 1.5 wrongful hangings in a ten-person game** (Michael, Dec 29). **[tentative]** It isn't a gate, and it may be lowered.
+  - **Why:** "a game where no one good is hung is usually not a very interesting game, and it should ideally only happen if it's mostly player-driven." In real BotC it's "exceedingly rare to end a game without
+    any good executions".
+  - **Why it may come down:** in BotC people often volunteer to hang, since the dead can still talk and it usually earns some trust. Here the dead have no voice and no ghost vote. "If 1.5 proves to be overkill … we can sand
+    that down."
+  - **First step** (Michael, Dec 29): "yes, let's start with 1 with a bot playing as our target." That's one good person hanged per game on average, over **all** the bot's ten-person games, not only the ones good wins (settled the same
+    day). The soft 1.5 stays as the later goal.
+  - **Tracked beside it:** how many of good's wins have no wrongful hanging at all, now about 7 in 10.
+  - **Where it stands** (sweeps, ten people): 0.76 a game with the bot making cases (Dynamic, Dec 25, 499 games), and about 0.3 in the games good wins. With nobody playing, 1.23 (The Usual Sinners, Dec 29, 850 games).
+  - **It pulls against the win target above:** with the bot, good won 96% of games with no wrongful hanging, 57% with one and 6% with two. Part of that is that games that go badly run longer.
+  - No figure is set for the seven-person town.
+- **The case shouldn't be over before the end** (Michael, Dec 29): "the underlying goal is just to make sure that the game doesn't become a forgone conclusion where the case is entirely solved and the player (and
+  town) is just going through the motions on the last days." How the town's reasoning serves this is under [the direction](#how-the-town-should-reason-the-direction-michael-dec-28).
 - **Arbitrary losses are bugs:** deals where no amount of reasoning finds the Demon, or a
   bluff that can't be broken (the walking-gift bluffs in the Nov 5 sweep).
 - **Measuring against it:**
-  - the analyst bot is the floor;
+  - the passive control, a player who does nothing, is the floor;
   - an oracle bot (knows the grimoire, plays only legal moves with real evidence) is the
     ceiling the town and evil allow (`docs/archive/oracle_sweep_plan.md`);
-  - logged human playtests sit between the two.
+  - the analyst bot stands in for a skilled player (Michael, Dec 29: "Update the bot's role"; it was called the floor before). "It's possible that I've been underestimating the bot, since ultimately it's powered by the
+    same solver logic that drives the NPC concern. So it's possible that the bot's rate is closer to a well-played human than I gave it credit for."
+    - **Better than a person:** it weighs the board with the same model the town uses, and at insight 1.0 it never misses a card.
+    - **Worse than a person:** the things it doesn't do, under **Bot gaps** in [Tech and testing](#tech-and-testing).
+    - `--insight` below 1.0 could stand in for a more ordinary player. Nobody has set a value for that.
+  - logged human playtests are the check on how good a stand-in it is.
   - Sweeps report identification rate, win rate and win-given-identified against the
     target.
+- Dec 25 sweep, analyst bot (Dynamic, ten people, 499 games): names the Demon 86%, wins 66%, against the skilled player's 85–90% and 70–75%.
 - Nov 5 sweep, analyst bot at insight 1.0: names the Demon 72%, wins 53–55%, wins
   67–72% once it has named the Demon.
 - Nov 14 sweep (1,000 paired seeds a cell, the earlier model): bot 65.8% (7 NPCs) and

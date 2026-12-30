@@ -34,7 +34,7 @@ the Augur (section 2): 24 December 2026, against `936b23b7`. The Diviner (sectio
 2026, against `1a3bdd82` with #1413. Which roles are possible (section 4): 26 December 2026, against `71eb17c4`. The Maniac's traces (section 3): 25 December 2026, against `a31a61ef`. A neighbour who noticed
 you stay in (section 2): 25 December 2026, against `6b3a5ca2`. Sightings told before the town (section 2): 27 December 2026, against `ba5594d9`. Which sightings a nominee can answer (section 2, memory): 28 December 2026, against `63966769`.
 Owning up to a night out (section 4): 27 December 2026, against `ba5594d9`. A reading evil said it was
-holding back (section 2, memory): 28 December 2026, against `2862f255` with #1596. Burdens told before the town (section 2): 28 December 2026, against `d4dc27da7`. A Lying call on a Coroner's early choice (section 3): 28 December 2026, against `6501972f8`.
+holding back (section 2, memory): 28 December 2026, against `2862f255` with #1596. Burdens told before the town (section 2): 28 December 2026, against `d4dc27da7`. A Lying call on a Coroner's early choice (section 3): 28 December 2026, against `6501972f8`. The living Demon (section 4): 29 December 2026, against `5035e3dcb`.
 
 ## Keeping this current
 
@@ -256,6 +256,18 @@ Recency is attention-only (`sim/recency.gd`):
 - Recency can change what an NPC cites, explains, or says in the scoped reply. Card age
   also sets the item's **attention** in standing belief (the acting layer, above), on its
   own curve; the salience terms here don't reach belief.
+
+### What someone can give as a reason
+
+- **Reasons from as many cards as they attend to, and no more** (attention limits what someone can explain, not what they believe; Michael, October). Since Dec 29 they can draw on the clues about each suspect that weighed most against
+  them, as well as on what they attend to (`ReasonAttribution._citable`, `_within`; Michael, Dec 28; playtest 69657).
+- **It only changes what they cite.** What they attend to, and what they believe, are left as they were. Whatever a nominator cites comes back to everyone's mind, so beliefs can shift afterwards.
+- **A reason has to have moved them** (Michael, Dec 29). Each is worth how much less they'd suspect the person without the clue it rests on most, and they lead with the one that did most. One worth less than about five points of
+  suspicion isn't given (`_that_moved_them`; the bar traces already had, `REASON_MIN_ITEM_CONTRIB`), unless it did at least half of a fainter suspicion (`_did_most`). Someone claiming the listener's own gift counts for everything they've said under it, taken together.
+- **Nobody goes quiet for want of one.** When none of their reasons did enough, they say the reports considered together point toward the suspect, and can say so before the town. Where one clue really did it, the words name it
+  (`SpokenReason`), even one of the kinds below.
+- **Can't be picked as a reason:** a Burden somebody claimed, an account of who stayed in, or a sighting the suspect told themselves, except where one of them clashes with another clue. The words can still name an account or a sighting that
+  really did it ("they said they were keeping watch, but Jory saw them go in"), but not a claimed Burden. Nor can they pick a clue that points at the suspect only by clearing someone else.
 
 ### Memory that persists
 
@@ -604,6 +616,9 @@ not NPC memory of the answer as a fact.
   (`WorkshopBridge.possible_roles`). Since Dec 26 that takes in the Confessor and the Augur, so neither is weighed on The Usual Sinners.
 - The public record: deaths, executions, silencings, Martyr substitutions, Demon victims,
   announced ward attacks, and other public events in the timeline.
+- **The Demon is alive while the case goes on** (Michael, Dec 29; `Solver.not_demon`, `Solver.as_dealt`): hanging it would have ended the case, or a Scion rose. So nobody dead is the Demon in
+  anyone's reckoning, the player's board included, though the dead may still have been its Minion. Suspicion is measured from the chances as dealt, so each death counts as news and the
+  living are suspected a little more for it. It stops once good has won.
 - The listener's own alignment, gift, readings, outings, and proven knowledge. A Martyr
   substitution also gives a public known role.
 - **The listener's own burden**, unless it's hidden from its holder (the Delusional): a holder
@@ -701,13 +716,15 @@ not NPC memory of the answer as a fact.
   not only for whoever claimed it by name: a Rumormonger never holds a burden alone, and the Unrequited
   never has a night-walking gift (`ScriptDef.PLACEMENT_RULES`). The judge weighs worlds in groups, and
   every world in a group is now possible or impossible alike (`test_grouped_worlds`).
-- **With the Vindictus on the script, a night after a hanging may have been one nobody could be seen on** (experimental;
-  Michael, Dec 24; `workshop/dark_nights.gd`, `LiveActivity._dark_mix`). In worlds where the hanged soul was a Minion, an empty
-  watch or lookout says nothing, and a good soul can't have seen anyone out, or seen a neighbour stay in. A Marked soul brings it at
-  the usual 65%. Where a Scion could have risen, it's even odds that the hanged soul was the Demon and the night an ordinary one.
-  Nobody is told of such a night. Counts, the Confessor's call, the Monitor's nights and traces are read as ever. A
-  watch that saw nobody no longer clashes with a gift that took someone there on such a night, but still does with someone who
-  says they saw a person there. With two Demons on the script, which it is counts as one fact for the whole game.
+- **With the Vindictus on the script, a night after a hanging may have been one the Demon couldn't be seen on** (experimental;
+  Michael, Dec 24, and Dec 29: only the Demon; `workshop/dark_nights.gd`, `LiveActivity._dark_mix`, `LiveActivityKernel.FlagDemonHidden`). In worlds where
+  the hanged soul was a Minion, whoever is the Demon shows to a glimpse, a watch or the player's lookout as somebody at home would. So not seeing them
+  says nothing of whether they're it, and a good soul who saw someone out all but clears them, or by less where a Changeling could have worn their
+  face. What's said of anyone but the Demon reads as on any night, and an evil soul's lie is as common. A Marked soul brings it at the usual 65%.
+  Where a Scion could have risen, it's even odds that the hanged soul was the Demon and the night an ordinary one. Nobody is told of such a night.
+  Counts, the Confessor's call, the Monitor's nights, traces and "I saw them go in and stay in" are read as ever. A watch that missed someone doesn't
+  clash with a gift that took them there if they could be the hidden Demon, one person at a time. With two Demons on the script, which it is counts as
+  one fact for the whole game.
 - **With the Maniac on the script, a Minion may have done the killing** (experimental; Michael, Dec 24; `workshop/maniac.gd`,
   `LiveActivityKernel.ManiacScore`, `docs/design/maniac_judge.md`). Each possible evil team is weighed as having no Maniac, or with each of its Minions
   as the Maniac, each as likely as any Minion kind on the script. That Minion went out for every kill until they were hanged, and the Demon kept
@@ -722,7 +739,7 @@ not NPC memory of the answer as a fact.
     that change hands when someone hangs point at them, and another of the Maniac's clears them of it. That's public, so it counts once
     (`Maniac.hanged_odds`). A believed bell gives its night back to the Demon, which can clear them or restore the case. Nobody is credited with a quiet
     night that only the change of hands made.
-  - Beside a Vindictus, the night the Maniac hangs is dark and the killing changes hands on it, so "nobody was seen" fits.
+  - Beside a Vindictus, the Demon can't be seen on the night the Maniac hangs, and the killing changes hands on it, so not having seen them fits. The Maniac, a Minion, is seen as ever.
   - Beside a Hexer nothing marks whose a killing was. On the Maniac's nights somebody walked to the door and the day says nothing. On the others nobody
     walked, and where people spent the day is what tells. Its nights are read together, as a walker's are, with the days counted once beside them.
     A guard explains a quiet night a little better than beside a lone Hexer, since a Maniac always comes (`Maniac.hunting_odds`).
@@ -808,6 +825,8 @@ Anchors: `face_used` in `workshop/live_activity_profiles.gd`, `workshop/public_e
   passed on by a Medium included. The person looks worse for the lie: more so if a reading told under it pointed at or cleared someone, or if the new gift
   explains a night they'd been seen out. The same gift claimed again later counts afresh. The town's half is
   `sim/take_back.gd`: evil does it at a meeting when it's caught and can claim a gift that fits (a spare, else a guess, else a rare double claim); only with "Good townsfolk may lie" on, off by default.
+  A lie that hurt or cleared someone counts for more, unless all its reading told this listener was what they already believed: it points at nobody, and they'd
+  held everyone it clears at a 15% chance of evil or less, by their own judgement (`TakeBack.already_held`, `HOLDS_GOOD_BELOW`; Michael, Dec 29). The player's board and the Test always count it in full.
 
 ### Must be explicit
 
@@ -881,6 +900,12 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
 
 ## Change log
 
+- **2026-12-29 (taking back a harmless reading; Michael, Dec 29: "increased scrutiny on that person, but not damn them"):** Taking back a made-up reading cost the same whether it had cleared a suspect or only said what everyone thought.
+  → For a listener it told nothing new, it costs what a modest lie does (39% to 42% in the test's town, against 62%). A modest lie costs less than it did: from 33% suspected it brings someone to 38%, not 50%
+  (`WITHDRAWN_CLAIM_ODDS` 2.0 to 1.25; Michael, Dec 29). One that did harm costs the same as before (`WITHDRAWN_HARM_ODDS` 2.0 to 3.2). `test_withdrawn_claims`, `test_take_back`.
+- **2026-12-29 (the Demon must be alive; Michael, Dec 27 and 29; playtest 54667):** People went on weighing whether a dead person was the Demon still at large, right up to the last day. → Nobody does.
+  What suspicion was spent on the dead goes to the living. As dealt, anyone could have been the Demon, and suspicion is measured from there, so a death that leaves fewer candidates counts as
+  news (`Solver.not_demon`, `Solver.as_dealt`, `Connections.begin`; `test_demon_lives`).
 - **2026-12-29 (a Veteran's report is never poisoned; Michael, Dec 29; playtest 90566):** Others gave a surviving Veteran's report the same chance of having been poisoned as any reading, and late in a game that chance could be
   near certain, so the report counted for almost nothing. → Nobody takes it for poisoned, its teller included, since a poisoned Veteran dies of its first attack. They can still think the Veteran is lying. A Medium's passing
   one on can still have been poisoned. The player can call the Veteran's report only Lying: Mistaken and "Delusional all along" are greyed out, since any broken Veteran dies of the attack (Michael, Dec 29: "Go ahead with greying out the
@@ -1405,5 +1430,13 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
 - 2026-12-25, taking a claim back, the town's half (#1468; Michael, Dec 24): with "Good townsfolk may lie" on, someone caught in a claim can take it back at a
   meeting and claim another, once a game. → Everyone there holds the "claim_withdrawn" card, trusts the teller less (more so if they'd acted on the lie),
   and no longer counts the old gift as claimed. With the switch off, as it is for players, nothing changes. Verified with `test_take_back`.
+- **2026-12-29 (people say what moved them most, and nothing that didn't; Michael, Dec 28 and 29; playtest 69657):** The cards someone could give reasons from were picked without looking at what had moved them, so Finnegan nominated
+  Greta without mentioning Lian's reading, the thing that had turned them, and about a quarter of the reasons given had hardly moved the speaker, or had moved them the other way. → They can also draw on the clues about that suspect that
+  weighed most, each reason is worth what it did, the biggest leads, and one worth less than about five points of suspicion isn't given. With none left they say it's the reports taken together. The limit stays on what they say. Verified with
+  `test_cite_what_moved`.
 - **2026-12-29 (a trace as a reason; playtest 69657):** Any murder-scene trace that fitted a suspect counted the same fixed amount as a reason, whatever it had done to the listener. Finnegan nominated Greta on two
   that had done nothing, or spoken slightly for her. → A trace is a reason only as far as it raised the listener's suspicion, on the same scale as the rest. Only what people say and cite changes, not what they believe. Verified with `test_trace_reasons`.
+- **2026-12-29 (the Vindictus hides only itself, experimental; Michael, Dec 29):** After a Minion's hanging the judge took nobody to have been visible, so a glimpse of anyone spoke against the hanged soul having been a Minion. → Only the
+  Demon goes unseen. Missing someone doesn't clear them of being it, seeing them nearly does, and everyone else reads as on any night. Other scripts are unchanged. `test_vindictus_judge`.
+- **2026-12-30 (one love, one confession; found by Lantern in seed 300009):** An Unrequited who told the town of their love, and gave it again in their defence when nominated, was remembered as confessing twice, because the defence left out whom they
+  love. The second counted against them all over again. → The defence names the beloved, and a listener who already holds a confession, of any Burden, doesn't count it again. Verified with `test_burden_heard`.

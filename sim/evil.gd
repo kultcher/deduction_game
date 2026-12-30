@@ -10,6 +10,7 @@ const Gifts = preload("res://sim/gifts.gd")
 const FabricationCheck = preload("res://sim/fabrication_check.gd")
 const Burdens = preload("res://sim/burdens.gd")
 const EvilFrames = preload("res://sim/evil_frames.gd")
+const InventedSightings = preload("res://sim/invented_sightings.gd")
 const Teamwork = preload("res://sim/evil_teamwork.gd")
 const Dialogue = preload("res://sim/dialogue.gd")
 const Presentations = preload("res://sim/dialogue_presentations.gd")
@@ -527,9 +528,10 @@ static func frame_fits_kill(w, s: String, nd: int, block: String) -> bool:
 static func plant_cooling(w, sid: String, day: int = -1) -> bool:
 	return int(w.evil_plan.get("plant_denied", {}).get(sid, -99)) >= (day if day >= 0 else int(w.day)) - Tuning.Evil.PLANT_DENIAL_COOLDOWN_DAYS
 
-## Whether evil knows nobody could be seen out that night: its Vindictus lives and a Minion of its own was hanged that
-## day. Then it claims no sighting of that night, which would give it away. A Marked soul's hanging can bring the
-## dark too, but evil isn't told, so it may be caught out (Michael, Dec 24).
+## Whether evil knows its Demon couldn't be seen out that night: its Vindictus lives and a Minion of its own was hanged that
+## day. Then it frames nobody by a sighting of that night: whoever was seen out can't have been the Demon, so it would clear them
+## (Michael, Dec 29, by way of Seneschal; for its Minion frame too, Beadle's small call). It may still say who else it saw. A Marked soul's
+## hanging can bring such a night too, but evil isn't told (Michael, Dec 24).
 static func knows_dark(w, night: int) -> bool:
 	return w.is_dark(night) and not bool(w.dark_nights[night].marked)
 
@@ -573,6 +575,9 @@ static func plan_daily_frame(w) -> void:
 	var best_at_kill: bool = false
 	for m in w.evil_team():
 		if not m.alive or m.silenced or m.id == sg_id:
+			continue
+		# Someone the town would still believe tells it, unless they're cornered (Michael, Dec 29).
+		if not InventedSightings.could_plant(w, m):
 			continue
 		var key: String = "%s:%d" % [m.id, nd]
 		if plan.get("fake_sightings", {}).has(key):
@@ -1037,11 +1042,10 @@ static func really_out(w, n, night: int) -> bool:
 
 ## The street the dead could have seen someone out on that night, or "" (Michael, Dec 27; playtest 54667; Quill on #1550). Evil goes by
 ## what the town knows: where they were seen out, else their own street from their window. `raw`: the Storyteller, who knows where they
-## were. Nobody is seen on a dark night, nor from a Monitor's window.
+## were, and names nobody who was out, so a hidden Demon is no matter. Nobody is seen from a Monitor's window. Evil gives no street for a
+## night it knows its Demon was hidden, as it would only use one to frame somebody (knows_dark).
 static func dead_street(w, dd, night: int, raw: bool = false) -> String:
 	if raw:
-		if w.is_dark(night):
-			return ""
 		if really_out(w, dd, night):
 			return str(dd.history[w.time_key(night, C.NIGHT)]).substr(6)
 		return "" if dd.role == "monitor" else str(dd.home_block)
@@ -1842,6 +1846,37 @@ static func walker_gift_value(w, n) -> Dictionary:
 		weight += p_unreq  # worth nothing to a kill: it only dilutes the average
 	return {"value": snappedf(total / weight, 0.01) if weight > 0.0 else 0.0, "gifts": gifts}
 
+## What a Clerk's word that "one of A and B is the Warden" makes `n` worth to the Demon `d` (Michael, Dec 26; docs/roles/clerk.md): a bit more, for
+## each of the two who could hold a gift it wants dead. A share of what claiming that gift would be worth, halved while the other of the pair could be
+## the one instead. Nothing for someone it knows a gift of (`role`), once evil knows somebody good who claims the named gift, or from its own team's Clerk. Only a
+## reading it has heard, before the town or in private, and that its Clerk still stands by.
+static func clerk_pair_lead(w, d, n, role: String) -> float:
+	if role != "":
+		return 0.0
+	var best: float = 0.0
+	for src in w.npcs:
+		if src.is_evil():
+			continue
+		for e in src.info_log:
+			var pair: Array = e.get("data", {}).get("pair", [])
+			if str(e.get("role", "")) != "clerk" or not n.id in pair or e.get("disowned", false) or Gifts.withdrawn(e):
+				continue
+			var night: int = int(e.get("day", -1))
+			# Heard with no name attached counts too: the Demon still knows both names and the gift (Codex on #1692). It must have heard this very reading.
+			if not told_town(w, src.id, night, "clerk") and not d.intel.values().any(func(it): return str(it.get("kind", "")) == "heard_reading" and str(it.get("about", "")) == src.id \
+					and str(it.get("role", "")) == "clerk" and it.get("entry") is Dictionary and int(it["entry"].get("day", -1)) == night \
+					and it["entry"].get("data", {}).get("pair", []) == pair and plausibly_heard(d, it)):
+				continue
+			var named: String = str(e.data.get("role", ""))
+			if not known_claimants(w, d, named).is_empty():
+				continue
+			var share: float = Tuning.Evil.KILL_CLERK_PAIR_SHARE
+			var other: Array = pair.filter(func(id): return id != n.id and w.by_id.has(id))
+			if not other.is_empty() and not other[0] in w.evil_team().map(func(m): return m.id) and known_role(d, w.by_id[other[0]]) == "":
+				share *= 0.5
+			best = maxf(best, snappedf(public_claim_value(named, w.day) * share, 0.01))
+	return best
+
 ## How likely the burden in play is the Unrequited, as evil can tell: one of the script's burdens
 ## nobody good has claimed, each as likely; 0 once good souls have claimed every burden in play, or
 ## the Unrequited isn't on the script.
@@ -2009,6 +2044,9 @@ static func kill_parts(w, d, n, warden_claimed: bool, by_night: bool = true) -> 
 		var wv: Dictionary = walker_gift_value(w, n)
 		if float(wv["value"]) > 0.0:
 			parts["unclaimed_walker"] = float(wv["value"])
+	var lead: float = clerk_pair_lead(w, d, n, role)
+	if lead > 0.0:
+		parts["clerk_pair"] = lead
 	if kept_poisoned(w, n.id):
 		# Kept poisoned: worth more to evil alive and misleading (Michael, Dec 20; smarter evil 3.2).
 		parts["kept_poisoned"] = Tuning.Evil.KILL_KEEP_POISONED
@@ -3154,7 +3192,7 @@ static func _stamp_fake(w, entry: Dictionary, bluff: String, day_only: bool) -> 
 ## constant. A logged lie. Its own seeded draw, so it never moves the world's stream.
 static func alibi_lies(w, nd: int) -> void:
 	var d = w.demon()
-	if d == null or not d.alive or knows_dark(w, nd) or not str(d.history.get(w.time_key(nd, C.NIGHT), "")).begins_with("night:"):
+	if d == null or not d.alive or not str(d.history.get(w.time_key(nd, C.NIGHT), "")).begins_with("night:"):
 		return
 	for m in w.living():
 		if not m.is_evil() or m == d or m.silenced or str(m.home_block) != str(d.home_block):
@@ -3218,6 +3256,7 @@ static func back_walking_claim(w, m) -> void:
 		var nd: int = int(k)
 		if nd in w.evil_plan.get("maniac_nights", []):
 			continue   # the Maniac hunted and the Demon really was home: evil's cover is for the true Demon only (Michael, Dec 24)
+		# Nor for a night it knows the Demon couldn't be seen (knows_dark).
 		if nd < 0 or nd >= w.day or knows_dark(w, nd) or str(walks[k]) != str(m.home_block) or str(walks[k]) in [strike_block(w, nd), strike_block(w, nd, true)]:
 			continue
 		var key: String = "%s:%d" % [m.id, nd]
@@ -3299,7 +3338,8 @@ static func has_shared_window_sighting(w, n) -> bool:
 ## (Night Watch, Warden). One story per night: if the cached one was told from elsewhere, it
 ## isn't repeated here (it wouldn't fit). "" vantage = their own home.
 static func fake_night_sighting(w, n, nd: int, vantage: String = "", how: String = "window"):
-	if knows_dark(w, nd):
+	# A night its Demon was hidden, it frames nobody by a sighting (knows_dark). It can still repeat its own made-up watch.
+	if knows_dark(w, nd) and _own_fake_watch(n, nd).is_empty():
 		return null
 	var planter_id: String = str(w.evil_plan.get("daily_planter", ""))
 	if vantage == "":
@@ -3370,7 +3410,9 @@ static func fake_night_sighting(w, n, nd: int, vantage: String = "", how: String
 			w.evil_plan[held_key] = true
 			w.dlog.think(n.id, "lie", "Holds back its made-up sighting of %s on %s %s: seen while out, and it has claimed no gift that takes it out at night." % [w.by_id[r["who"]].name if w.by_id.has(r["who"]) else r["who"], C.block_name(r["block"]), C.spoken_when(nd, -1)], {"held": true})
 		return null
-	return r
+	# Is it worth telling, as things stand now? (Michael, Dec 29) What it has told the Demonologist it stands by when asked again, there or at the
+	# podium, rather than say now that it saw nobody (Bailiff's review, Dec 30).
+	return r if InventedSightings.told_player(n, str(r.get("who", "")), nd) or InventedSightings.tells(w, n, r) else null
 
 ## A made-up sighting told to the Demonologist (in private or at the podium) is a lie: logged
 ## once per member and night, at the telling (playtest 52102: the plan's planted frame came from
@@ -3414,12 +3456,14 @@ static func _own_fake_watch(n, nd: int) -> Dictionary:
 
 static func fake_gossip(w, speaker):
 	if knows_dark(w, w.day - 1):
-		return null   # nobody could be seen out (the stand-in review of #1409; Codex)
+		return null   # a rumour of being out would clear them (knows_dark)
 	# A rumour of being out on the murder block: the Demon frame's (two frames, section 3).
 	var s: String = EvilFrames.plant_target(w, false, speaker.id)
 	# "Was out last night" on day 1 would be night 0, when the Demon doesn't walk (Michael, Nov 18);
 	# a delayed Demon does walk night 0 (Dec 4).
 	if w.day < first_walk_night(w) + 1 or s == "" or not w.by_id[s].alive or not w.decision_roll(speaker, "spread_false_gossip", Tuning.Evil.FAKE_GOSSIP_PROB, {}, s):
+		return null
+	if not InventedSightings.tells(w, speaker, {"who": s, "day": w.day - 1}):
 		return null
 	var block: String = w.by_id[s].home_block
 	var struck: String = strike_block(w, w.day - 1, true)
@@ -3461,7 +3505,7 @@ static func _bluff_reason_options(w, n, t) -> Array:
 				opts.append("%s's reading pointed at them" % mt.name)
 	for k in w.evil_plan["fake_sightings"]:
 		var fs = w.evil_plan["fake_sightings"][k]
-		if fs is Dictionary and fs["who"] == t.id and k.begins_with(n.id + ":") and street_story_fits(n, fs):
+		if fs is Dictionary and fs["who"] == t.id and k.begins_with(n.id + ":") and street_story_fits(n, fs) and InventedSightings.tells(w, n, fs):
 			var night: int = int(fs.get("day", k.get_slice(":", 1)))
 			var when_s: String = C.spoken_when(night, w.day)
 			var walking_claim: bool = C.ROLES.get(n.claimed_role, {}).get("night_walk", false)
@@ -3529,7 +3573,8 @@ static func scapegoat_readiness(w, n, t) -> Dictionary:
 	var has_fake_sighting: bool = false
 	for k in w.evil_plan.get("fake_sightings", {}):
 		var fs = w.evil_plan["fake_sightings"][k]
-		if k.begins_with(n.id + ":") and fs is Dictionary and fs.get("who", "") == t.id:
+		# One it would keep to itself is nothing to press a nomination with (Bailiff's review, Dec 30).
+		if k.begins_with(n.id + ":") and fs is Dictionary and fs.get("who", "") == t.id and InventedSightings.tells(w, n, fs):
 			has_fake_sighting = true
 			break
 	if has_unshared_fake or has_fake_sighting:
@@ -3556,7 +3601,8 @@ static func omen_push_heat(w, n, t) -> Dictionary:
 	var framed: bool = n.info_log.any(func(e): return e.get("fake", false) and not e.get("shared", false) and t.id in Gifts.implicated(e) and not Gifts.withdrawn(e))
 	for k in w.evil_plan.get("fake_sightings", {}):
 		var fs = w.evil_plan["fake_sightings"][k]
-		if fs is Dictionary and fs.get("who", "") == t.id:
+		var teller = w.by_id.get(str(k).get_slice(":", 0))
+		if fs is Dictionary and fs.get("who", "") == t.id and teller != null and InventedSightings.tells(w, teller, fs):
 			framed = true
 	var heat: float = h + (Tuning.Evil.EVIL_POCKET_FRAME_BONUS if framed else 0.0)
 	return {"heat": heat, "score": clampf(heat - vote_cooloff(w, n.id, t.id), 0.0, 1.2)}

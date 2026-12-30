@@ -128,6 +128,11 @@ the time it names two people at random and a good role from the script that neit
 
 The same timing as the [Surveyor](surveyor.md#claiming-the-gift): with middling traits and no pressure, about 45% at the day 1 meeting, 89% by day 2 and 99% by day 3.
 
+**A careful Clerk speaks to its pair first.** When the role named is a gift that hides (one that protects, or one that learns something every night) and either of the two hasn't been told, a Clerk with more than middling Privacy or
+Insight is slower to tell the town, the more so the further above. It's likelier to fall into talk with the two, and tells each of them when it does. That stops once those still alive have been told, the gift is claimed, or four or fewer people are
+left. A careless Clerk isn't slowed. In 47 ten-person games with nobody leading, 4 careful Clerks of 30 told the town on day 1, against 13 before; 13 careless ones of 17 did, as before. An evil Clerk is slowed the same way, so its timing gives
+nothing away.
+
 The hint it can give is "a gift of official business", shared with the Archivist, Chronicler and Registrar.
 
 ## How others take it
@@ -147,7 +152,9 @@ The hint it can give is "a gift of official business", shared with the Archivist
 **Killing and poisoning it.** Before its reading could have come out, a claim is worth 3.0, like most information gifts. From day 1 it's worth nothing, because its knowledge is
 already out, and a spent gift takes 2.0 off as well (Michael, Dec 22). So one who has claimed is less likely to be killed than someone who has claimed nothing.
 
-**Using its reading.** I found nothing in how the Demon picks a target that uses a Clerk's pair.
+**Using its reading.** Once evil has heard the reading, in public or in private, each of the two who could hold the named gift is worth a bit more to the Demon: a quarter of what claiming that gift would be worth, or half once the other of the two
+is ruled out. It counts for nothing once a good person claims the gift or the Clerk takes the reading back, and evil ignores its own Clerk's. In the same 47 games the Demon had such a lead on 14 nights of 94. On those nights its first choice was one of
+the pair 7 times, against 4 without the lead.
 
 **Choosing around it.** Evil drops a Lamplighter bluff if a Clerk's pair puts a Night Watch in play.
 
@@ -172,8 +179,11 @@ already out, and a spent gift takes 2.0 off as well (Michael, Dec 22). So one wh
 | `Evil.BLUFF_BLEND_PROB` | 0.35 | How often a Demon or Scion's Clerk blends in |
 | `Evil.KILL_SPENT_INFO_CLAIM` | 0.0 | What its claim is worth to the Demon once its reading is out |
 | `Evil.KILL_GIFT_SPENT` | -2.0 | What a spent gift takes off |
+| `Evil.KILL_CLERK_PAIR_SHARE` | 0.5 | What someone a pair names is worth, as a share of claiming the gift; half of it while either could be the one |
+| `Roles.CLERK.pair_first_claim` | 1.6 | How much slower the most careful Clerk is to tell the town first |
+| `Roles.CLERK.pair_first_talk` | 2.0 | How much likelier the most careful Clerk is to fall into talk with its pair |
 
-**Tests:** `test_storyteller_batch1` (the readings under each lean), `test_storyteller_self_proving` (the Martyr), `test_bluff_blend` (evil's Clerk).
+**Tests:** `test_storyteller_batch1` (the readings under each lean), `test_storyteller_self_proving` (the Martyr), `test_bluff_blend` (evil's Clerk), `test_clerk_pair` (the Demon's lead, and speaking to the pair first).
 
 ---
 
@@ -181,10 +191,7 @@ already out, and a spent gift takes 2.0 off as well (Michael, Dec 22). So one wh
 
 *Michael answered all three of the draft's questions on Dec 26.*
 
-| | Should | Does today | Who |
-|---|---|---|---|
-| 1 | Once the Demon has heard a Clerk's pair, each of the two who could be a gift it wants dead is worth a bit more to it. | Nothing I found in how it picks a target uses the pair. | Beadle |
-| 2 | A cautious or sharp Clerk holds back in public when the role named is one that hides, and speaks to the pair first. A careless one tells the town. | It claims as readily whatever role it names. | Beadle |
+Both rows are built (Beadle, Dec 29): the Demon uses a pair it has heard of as a lead, and a cautious or sharp Clerk speaks to the pair before the town. Part 2 says how.
 
 *Row 3: a broken Clerk is always wrong. It already is, so nothing changes.*
 

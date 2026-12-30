@@ -70,8 +70,10 @@ const NPCS = 10
 const DEALS = 3
 ## Deals that fitted, found with the search below, under each rule. Tried first; where play has since changed one, or they no longer cover
 ## every day or give a comparison with today's judge, the search goes on from the start, which took a quarter of the suite's time once the
-## Night Watch switch (#1642) had put two of them out of date (Dec 29). 100129 is the one that gives the comparison.
-const FOUND = {true: [100129, 100029, 100060], false: [100129, 100105]}
+## Night Watch switch (#1642) had put two of them out of date (Dec 29), and again half of it, past CI's limit on a slow machine, once the Clerk's
+## lead had changed 100502 (Dec 30). Under the first rule 100029 gives the comparison and day 3, 100056 day 5 and 100058 day 4; under the
+## second 100129 gives the comparison. A run that goes on to other towns prints them: put those that fit here.
+const FOUND = {true: [100029, 100056, 100058], false: [100129, 100105]}
 const SEARCH = 160
 const LAST_DAY = 5
 const BADGES = ["strong", "moderate"]
@@ -266,9 +268,18 @@ func _deal(seed_v: int) -> bool:
 			var since: float = S.mean(rows[i].keys().map(func(l): return float(rows[i][l].worth)))
 			if since > 1.5 * maxf(then, 0.0):
 				print("    day %d: not held to day 1's move, as what the case cites is worth %.2f to them, from %.2f (%+.4f vs %+.4f)" % [i + 1, since, then, moved[i], moved[0]])
-			else:
-				same_case += int(i > 0)
-				check(moved[i] <= moved[0] + 0.01, "seed %d: day %d moves no more than day 1 (%+.4f vs %+.4f)" % [seed_v, i + 1, moved[i], moved[0]])
+			elif i > 0:
+				# Over those it still has something to bring, on both days, as for the floors above (_together; Lantern, Dec 29). Someone who had already put
+				# its cards together can still move, as hearing it changes what else they weigh with them: seed 100105, day 3, Fenwick sets aside a clue
+				# for the accused and rises 0.08 (0.16 before #1654), while the case's own push on them is nothing.
+				var fresh: Array = rows[i].keys().filter(func(l): return rows[0].has(l) and not rows[i][l].together)
+				if fresh.is_empty():
+					print("    day %d: not held to day 1's move, as every listener had already put the case's cards together (%+.4f vs %+.4f)" % [i + 1, moved[i], moved[0]])
+					continue
+				same_case += 1
+				var late: float = S.mean(fresh.map(func(l): return float(rows[i][l].shift)))
+				var early: float = S.mean(fresh.map(func(l): return float(rows[0][l].shift)))
+				check(late <= early + 0.01, "seed %d: day %d moves no more than day 1 (%+.4f vs %+.4f, over %d)" % [seed_v, i + 1, late, early, fresh.size()])
 	return true
 
 
