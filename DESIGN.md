@@ -2164,12 +2164,18 @@ world I theorised correct?", and the grimoire reveal is part of the payoff.
 - **Arbitrary losses are bugs:** deals where no amount of reasoning finds the Demon, or a
   bluff that can't be broken (the walking-gift bluffs in the Nov 5 sweep).
 - **Measuring against it:**
-  - the analyst bot is the floor;
+  - the passive control, a player who does nothing, is the floor;
   - an oracle bot (knows the grimoire, plays only legal moves with real evidence) is the
     ceiling the town and evil allow (`docs/archive/oracle_sweep_plan.md`);
-  - logged human playtests sit between the two.
+  - the analyst bot stands in for a skilled player (Michael, Dec 29: "Update the bot's role"; it was called the floor before). "It's possible that I've been underestimating the bot, since ultimately it's powered by the
+    same solver logic that drives the NPC concern. So it's possible that the bot's rate is closer to a well-played human than I gave it credit for."
+    - **Better than a person:** it weighs the board with the same model the town uses, and at insight 1.0 it never misses a card.
+    - **Worse than a person:** the things it doesn't do, under **Bot gaps** in Dev logging below.
+    - `--insight` below 1.0 could stand in for a more ordinary player. Nobody has set a value for that.
+  - logged human playtests are the check on how good a stand-in it is.
   - Sweeps report identification rate, win rate and win-given-identified against the
     target.
+- Dec 25 sweep, analyst bot (Dynamic, ten people, 499 games): names the Demon 86%, wins 66%, against the skilled player's 85–90% and 70–75%.
 - Nov 5 sweep, analyst bot at insight 1.0: names the Demon 72%, wins 53–55%, wins
   67–72% once it has named the Demon.
 - Nov 14 sweep (1,000 paired seeds a cell, the earlier model): bot 65.8% (7 NPCs) and
