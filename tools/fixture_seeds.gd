@@ -259,6 +259,45 @@ static func relay(day: int, relayer_ok: Callable, about_listener: bool = false, 
 		return {}, 7, from)
 
 
+## An evil Medium bluffer's invented relay of a good person who was home, told at the day-3 meeting of a real deal: {"seed", "g",
+## "listener", "teller", "dead"}, or {}. The Demon killed a good soul on night 1; an evil member nobody has heard claim another gift
+## says that soul saw the listener out on their street that night, as Evil._fake_medium_item frames someone. The Medium is on the
+## script, undealt and unclaimed. That the evil member picks the Medium, and whom it names, is chosen here (an injection): searched for as
+## it happened, `relay` stopped finding the case in 60 seeds once the Demon chose some victims differently (the Clerk's pair, Dec 29).
+## The listener was home, lives on another street, and holds nothing else that shares the relay's weight, as `relay` asks.
+static func told_relay(from: int = SEEDS_FROM) -> Dictionary:
+	var f: Dictionary = search(3, func(g):
+		var w = g.w
+		if not "medium" in w.case_script.town or w.npcs.any(func(p): return "medium" in [str(p.role), str(p.claimed_role)]):
+			return {}
+		for dd in w.npcs:
+			if dd.alive or dd.is_evil() or str(dd.death_cause) != "demon" or int(dd.death_day) != 1:
+				continue
+			for m in w.evil_team():
+				if not m.alive or m.silenced or str(m.claimed_role) != "":
+					continue
+				for l in w.living_good():
+					if was_out(w, l, 1) or str(l.home_block) == str(dd.home_block) or float(l.npc_trust.get(m.id, 0.5)) < 0.5 \
+							or not held_cards(l, func(x): return str(x.get("kind", "")) == "secret" or _has_out(x, l.id, 1)).is_empty():
+						continue
+					return {"listener": l.id, "teller": m.id, "dead": dd.id}
+		return {}, 7, from, SEEDS_FROM + SEEDS_COUNT - from)
+	if f.is_empty():
+		return f
+	var w = f.g.w
+	var m = w.by_id[f.teller]
+	var dead = w.by_id[f.dead]
+	var entry: Dictionary = {"day": 2, "phase": 3, "role": "medium", "shared": true, "true": false,
+		"data": {"dead": dead.id, "item": {"type": "sighting", "who": f.listener, "block": str(dead.home_block), "night": 1, "lie": true}},
+		"text": "at %s's hearth, they told me they saw %s out on their street the night they died" % [dead.name, w.by_id[f.listener].name]}
+	inject_claim(m, "medium")
+	m.info_log.append(entry)
+	for l in w.living():
+		if l != m:
+			Mind.apply_info(w, l, m, entry, 1.0)
+	return f
+
+
 ## Whether a held card has `id` out on `night`: a sighting of them, or a watch's report naming them.
 static func _has_out(c: Dictionary, id: String, night: int) -> bool:
 	if int(c.get("observed_at", {}).get("day", -1)) != night:
