@@ -2313,7 +2313,13 @@ static func _drop_card_fixed_core(view: Dictionary, case_data: Dictionary, liste
 						break
 					for ic in it_old.get("cards", []) + it_old.get("ctx", []):
 						case_reads[str(ic)] = true
-			# Which of the case's claims the nights are read beside can change with a night card the case doesn't cite (interaction()).
+			# Which of the case's claims the nights are read beside can change with a night card the case doesn't cite (interaction()). A case that
+			# touches the core is weighed with all of it, so the core's claims count too (Codex on #1720).
+			var in_core: Array = core_wo.get("seed", []) + core_wo.get("members", [])
+			for it_old in old_items:
+				if it_old.get("key", "") in in_core:
+					for ic in it_old.get("cards", []) + it_old.get("ctx", []):
+						case_reads[str(ic)] = true
 			for it_old in old_items:
 				if can_reuse_cases and str(it_old.get("key", "")) == "movement":
 					var now_ctx: Array = new_by_key.get("movement", {}).get("ctx", [])
