@@ -33,9 +33,23 @@ func _run() -> void:
 		"the Demon, the Minions and gifts on the script that walk, and an Unrequited, each with whoever has claimed it (%s)" % str(keys.call(view, first)))
 	check("warden:bart" not in keys.call(view, _count(view, 0)) and "warden" not in keys.call(view, _count(view, 0)), "not a gift with no work that night: a Warden has none on the first")
 	check(["demon", "maniac"].all(func(k): return k not in keys.call(view, _count(view, 0))) and "poisoner" in keys.call(view, _count(view, 0)), "nobody hunts on the first night, though a Poisoner is out")
+	# What can't have been out is shown greyed, with the rule that keeps it in (Michael, Dec 30).
+	var rests := func(v: Dictionary, card: Dictionary) -> Dictionary:
+		var why: Dictionary = {}
+		for c in LampAnswer.with_resting(v, card):
+			if c.has("why"):
+				why[c.key] = c.why
+		return why
+	var night0: Dictionary = rests.call(view, _count(view, 0))
+	check(["demon", "maniac", "warden"].all(func(k): return night0.has(k)) and not night0.has("poisoner") and "Bart" not in str(night0), "on Night 0 the hunters and the Warden are greyed, naming nobody (%s)" % str(night0))
+	check(rests.call(view, first).keys() == ["medium"], "on the next, only the Medium: nobody had been killed (%s)" % str(rests.call(view, first)))
+	check(LampAnswer.with_resting(view, first).filter(func(c): return not c.has("why")).map(func(c): return c.key) == keys.call(view, first), "the choices themselves are as they were")
+	check(rests.call(view, first).get("medium", "") == "The Medium only goes out once the Demon has killed.", "a Medium before the first kill says why")
+	check(LampAnswer.toggled(view, first, {}, "medium").get("out", []).is_empty(), "and can't be chosen")
 	var hexed: Dictionary = view.duplicate(true)   # by hand: a script whose only Demon kills by day
 	hexed.demon_walks = false
 	check("demon" not in keys.call(hexed, first), "nor does a Demon that never walks")
+	check(not rests.call(hexed, _count(view, 0)).has("demon"), "which isn't greyed either")
 	var same := true
 	for role in view.script_walkers:
 		for night in range(5):
@@ -55,6 +69,7 @@ func _run() -> void:
 	tolled.script_walkers.append("sexton")
 	tolled.first_guard_night = 0
 	check("warden:bart" in keys.call(tolled, _count(view, 0)) and "demon" in keys.call(tolled, _count(view, 0)), "the Demon is out and a Warden guards the first night too where the script's Demon could strike then")
+	check(not rests.call(tolled, _count(view, 0)).has("warden") and night0.has("warden"), "so the Warden is greyed on Night 0 only where the Demon couldn't (Michael, Dec 30: a Breathstealer can)")
 	check(LampAnswer.walks("sexton") and "sexton" in keys.call(tolled, first), "a Sexton is offered too, though they only walk the night they toll")
 	tolled.cards.append({"id": "c", "kind": "claim", "role": "sexton", "subject": "odette", "source": "odette"})
 	var toll: Dictionary = {"id": "t", "kind": "report", "role": "sexton", "source": "odette", "data": {"night": 1}}
@@ -90,6 +105,28 @@ func _run() -> void:
 	called.cards.append({"id": "w2", "kind": "claim_withdrawn", "source": "odette", "subject": "odette", "data": {"was": "confessor", "now": ""}, "observed_at": {"day": 5, "phase": "evening"}})
 	check("confessed:fenwick" not in keys.call(called, first), "nor on the word of a Confessor who has taken their claim back")
 	check(LampAnswer.check(first, {"out": ["warden:bart", "unrequited:bart"]}) == {"count": 1, "picked": 1, "unplaced": 0, "over": false}, "one person chosen for their gift and their Burden is one person out")
+
+	# A Confessor is never out alone: whoever they called has an entry too, before anyone has said who (Michael, Dec 30). By hand again: a
+	# Confessor on the script, with and without word of whom they called.
+	var walks_two: Dictionary = view.duplicate(true)
+	walks_two.script_walkers.append("confessor")
+	var two: Dictionary = first.duplicate(true)
+	two.data = {"count": 2}
+	check("confessor" in keys.call(walks_two, two) and "confessed" in keys.call(walks_two, two) and "confessed" not in keys.call(view, two), "with no Confessor heard from, someone called to confess is offered, unnamed, and only where there could be one (%s)" % str(keys.call(walks_two, two)))
+	check("confessed" not in keys.call(walks_two, _count(view, 0)), "nor on Night 0, when a Confessor summons nobody")
+	check(LampAnswer.toggled(walks_two, two, {}, "confessor").out == ["confessor"], "each is chosen on its own")
+	walks_two.cards.append({"id": "cc", "kind": "claim", "role": "confessor", "subject": "odette", "source": "odette"})
+	var call_1: Dictionary = {"id": "h1", "kind": "report", "role": "confessor", "source": "odette", "night": 1, "data": {"target": "fenwick", "good": true, "loc": "market"}, "observed_at": {"day": 1, "phase": "night"}}
+	walks_two.cards.append(call_1)
+	check("confessed:fenwick" in keys.call(walks_two, two) and "confessed" not in keys.call(walks_two, two), "once they've said who, it's that person")
+	var unclaimed: Dictionary = walks_two.duplicate(true)
+	unclaimed.cards = unclaimed.cards.filter(func(c): return c.id != "cc")
+	check("confessor" in keys.call(unclaimed, two) and "confessed:fenwick" in keys.call(unclaimed, two) and "confessed" not in keys.call(unclaimed, two), "nor twice when their claim isn't on the board, only the reading (%s)" % str(keys.call(unclaimed, two)))
+	call_1.data.target = str(two.source)
+	check(not keys.call(walks_two, two).any(func(k): return k.begins_with("confessed")), "and nobody when it was the Lamplighter, who counts only others")
+	call_1.data.target = "fenwick"
+	walks_two.cards.append({"id": "cd", "kind": "claim", "role": "confessor", "subject": "dorian", "source": "dorian"})
+	check(["confessed:fenwick", "confessed"].all(func(k): return k in keys.call(walks_two, two)), "a second claimant who hasn't said leaves someone unnamed too")
 
 	var model = CanvasModel.new(view)
 	var answer := {}

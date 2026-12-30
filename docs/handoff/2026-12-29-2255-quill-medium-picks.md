@@ -30,6 +30,8 @@ Evil's bluff still names the latest victim, since it can't know what the dead kn
 - `test_medium_picks` (new, about 7 s, on the fast list): 16 checks.
 - `test_possible_dead_message`, `test_second_hand_readings`, `test_connections_cache`, `test_roles_dead`, `test_medium_relay_challenge`, `test_storyteller_batch4` and `test_safety_lie` pass on the merged code. `test_roles_dead` now sets a neutral lean for
   its check on the order, since leaning evil the answer is different by design.
+- `test_evil_play` failed on the first complete run: two checks still expected the old fixed order, and "nothing new" straight after the readings.
+  They now expect either reading first, then that the dead were home, once, then nothing. The Medium's code is unchanged.
 - **Golden:** four of five games are identical. In 54875, Hollis's Medium learns on night 3 that Lian was home, where it heard nothing new.
 - **Not measured:** matched games.
 
