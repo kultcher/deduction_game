@@ -1452,8 +1452,6 @@ static func _seer_yes_aside(w, n, told: Array, lines: Array, facts: Array) -> vo
 		var acc: Dictionary = accuse_named(w, n, w.by_id[named], lines, facts)
 		if w.meeting is Dictionary:
 			w.meeting.get_or_add("called_out", {})[n.id] = true
-			if n.is_evil():
-				w.meeting.get_or_add("named_of_pair", {})[n.id] = {"named": named, "pair": pair.duplicate()}
 		lines.append(say_voiced(n, "seer_yes_names", "I think it's %s." % w.by_id[named].name, {"target": w.by_id[named].name}))
 		facts.append(acc["fact"])
 
@@ -2264,10 +2262,13 @@ static func _evil_nomination(w, n, m: Dictionary, block: String):
 		return null
 	return pick
 
-## Whether evil soul `n` has told this meeting which of a pair it thinks is guilty, `target` being the other one (_seer_yes_aside).
+## Whether evil soul `n` has told this meeting which of its reading's pair it thinks is guilty, `target` being the other one: the one it accused (naming
+## one is its accusation, _seer_yes_aside), of a pair it told the town holds the Demon.
 static func other_of_pair(w, n, target: String) -> bool:
-	var said: Dictionary = w.meeting.get("named_of_pair", {}).get(n.id, {}) if w.meeting is Dictionary else {}
-	return not said.is_empty() and target != str(said.named) and target in said.pair
+	var named: Array = w.meeting.get("accusations", []).filter(func(a): return str(a.get("by", "")) == n.id).map(func(a): return str(a.get("target", "")))
+	return not target in named and n.info_log.any(func(e):
+		var d: Dictionary = e.get("data", {})
+		return e.get("shared", false) and not Gifts.withdrawn(e) and d.get("yes", false) and d.get("pair") is Array and target in d.pair and d.pair.any(func(id): return id in named))
 
 static func _evil_nomination_choice(w, n, m: Dictionary, block: String):
 	var ev = Evil.evil_nomination(w, n)
