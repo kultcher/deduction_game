@@ -271,6 +271,7 @@ test_premise_migration
 test_premise_step1
 test_premise_step2
 test_premise_step3
+test_present_card
 test_presentation_contracts
 test_press_caught_out
 test_press_contradiction

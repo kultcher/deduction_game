@@ -51,12 +51,11 @@ record is `docs/archive/playtest_triage_2026-11-13.md`.
   7. Player toolbox
   8. Storyteller/director and solvability check
 - [Release readiness](#release-readiness)
-  1. Platforms and resolution
-  2. Music licences: check before release
-  3. Mid-case save and resume
-  4. Remaining sound effects
-  5. Character voice sounds
-  6. Architecture cleanup
+  1. Music licences: check before release
+  2. Mid-case save and resume
+  3. Remaining sound effects
+  4. Character voice sounds
+  5. Architecture cleanup
 - [5. From the Nov 13 playtest triage (moved Nov 16)](#5-from-the-nov-13-playtest-triage-moved-nov-16)
   1. An NPC defender's challenge isn't stored as a case
 - [6. The connections model: open items](#6-the-connections-model-open-items)
@@ -230,6 +229,19 @@ No known bug that moves golden is waiting.
   **Already there** (Lantern): people can say "Jory saw them go in that night, and never come out", because the step that picks the words can name what somebody saw. It follows #1654, where people lead with the clue that moved them most. The
   lines need Michael's approval. Owners **Lantern**, with **Herald**. `[open]`
 
+### The Storyteller
+
+- **Always lean evil during setup** (Michael, Dec 29, from playtest 97629, note 8): "Consider removing the rolls for evil lean during setup, and just do the evil lean option every time." Nobody builds it yet.
+  - **Today, on Balanced,** setup and the first night lean evil, but each choice takes the evil option only 65% of the time. Otherwise it's drawn without the lean. Friendly and Spiteful already lean every time. This would replace Michael's 65%
+    (Dec 6, and Dec 7 for setup).
+  - **It has to cover two shares.** `SETUP_LEAN_SHARE` is for choices marked as setup. A false first-night reading, from poison or Delusion, goes through `choose_mistaken`, which uses `LEAN_SHARE`, and nights 1 and 2 use that one too. Changing only the
+    setup share wouldn't have changed 97629.
+  - **In 97629,** the roll missed for Odette, a poisoned Clerk, so she was shown two good people. Leaning evil would have named someone evil with their own bluff, which is the cover Michael wanted.
+  - **Some picks have no evil option,** such as who stands beside the named person in a false Clerk pair, so this wouldn't touch them.
+  - **To weigh first:** which choices would give themselves away, since a regular player could learn that first-night choices always favour evil and read them backwards. It would also make cases harder, so it needs measuring against the balance target.
+
+  Owner not set. `[open]`
+
 ## 3. Medium features (several days; touch a few systems)
 
 Nothing open. The last item, the Coroner, was built Dec 27 (Beadle, #1517).
@@ -366,23 +378,8 @@ the audit section it comes from. The fix-as-you-go bugs went straight to the lea
 aren't here. The UI ones are fixed (Herald, #579), and so is the Workshop cache reset
 (Lantern, #574).
 
-- **Platforms and resolution** (audit Part 2, and P2 item 11). Windows is the primary target, and
-  the Steam Deck (1280×800, 16:10) is worth pursuing. The scope:
-  - readable fonts at 720p and on the Deck;
-  - a clamp for the ultrawide centre stage;
-  - clamped windows;
-  - bundled open-licence fonts.
+**New UI is checked at 1280×800 as well as 1080p** (from "Platforms and resolution", closed Dec 29).
 
-  **From now on, new UI is checked at 1280×800 as well as 1080p.** Owner Herald.
-  - **Status (Dec 19):**
-    - every screen checked at 1080p, 1280×800 and 21:9, and the meeting ring capped on ultrawide
-      (#1110);
-    - a first run on a screen 800 px tall or less starts at 125% UI scale (#1118);
-    - Settings shows the scale as "100% (Standard)" (#1120).
-
-    **Left:** the check on Windows itself.
-
-  [decided: direction]
 - **Music licences: check before release** (left from "Credits, licences and a visible version",
   closed Dec 20). The credits are finished (#1149, #1152), but the music licences (Scott Buckley,
   Alexander Nakarada, and the Google Flow track) weren't checked: the artists' sites are blocked
