@@ -1452,6 +1452,8 @@ static func _seer_yes_aside(w, n, told: Array, lines: Array, facts: Array) -> vo
 		var acc: Dictionary = accuse_named(w, n, w.by_id[named], lines, facts)
 		if w.meeting is Dictionary:
 			w.meeting.get_or_add("called_out", {})[n.id] = true
+			if n.is_evil():
+				w.meeting.get_or_add("named_of_pair", {})[n.id] = {"named": named, "pair": pair.duplicate()}
 		lines.append(say_voiced(n, "seer_yes_names", "I think it's %s." % w.by_id[named].name, {"target": w.by_id[named].name}))
 		facts.append(acc["fact"])
 
@@ -2255,7 +2257,17 @@ static func _evil_nomination(w, n, m: Dictionary, block: String):
 	if pick != null and Evil.said_side(w, n, str(pick["nominee"])) == "for" and not Evil.demon_needs_rescue(w):
 		w.dlog.think(n.id, "nominate", "Evil: spoke up for %s at this meeting, so it doesn't nominate them." % pick["nominee"], {"use": "said_for", "target": pick["nominee"]})
 		return null
+	# Having said which of its reading's pair it thinks is guilty, it doesn't nominate the other one at the same meeting; it may change its mind another
+	# day (Michael, Dec 30; playtest 57096: Constance said "In my judgment, it is Odette", then nominated Isobel on the same reading).
+	if pick != null and other_of_pair(w, n, str(pick["nominee"])):
+		w.dlog.think(n.id, "nominate", "Evil: has said at this meeting that it's the other of the pair, so it doesn't nominate %s." % pick["nominee"], {"use": "named_other", "target": pick["nominee"]})
+		return null
 	return pick
+
+## Whether evil soul `n` has told this meeting which of a pair it thinks is guilty, `target` being the other one (_seer_yes_aside).
+static func other_of_pair(w, n, target: String) -> bool:
+	var said: Dictionary = w.meeting.get("named_of_pair", {}).get(n.id, {}) if w.meeting is Dictionary else {}
+	return not said.is_empty() and target != str(said.named) and target in said.pair
 
 static func _evil_nomination_choice(w, n, m: Dictionary, block: String):
 	var ev = Evil.evil_nomination(w, n)
