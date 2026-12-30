@@ -118,6 +118,8 @@ static var seed_own_sightings: bool = true
 ##   weighs together (interaction).
 static var reuse_rule: bool = true
 static var held_together_rule: bool = true
+## Off: how a cited night card fits a claim in the same case counts in the case as well as with the nights, as before Dec 30 (tests and measurement).
+static var claim_fit_once: bool = true
 ## Buy-in fading (buy_in_rate). Off, every case keeps CASE_FADE a day (for measuring, and
 ## for arithmetic tests on chosen numbers).
 static var buy_in: bool = true
@@ -2287,6 +2289,7 @@ static func _drop_card_fixed_core(view: Dictionary, case_data: Dictionary, liste
 	if not case_list.is_empty():
 		var can_reuse_cases: bool = core_reused and not verify_fresh and full_result.has("cases")
 		var case_cards: Dictionary = {}
+		var case_reads: Dictionary = {}
 		if can_reuse_cases:
 			for cs in case_list:
 				if cid in cs.get("cards", []) or cs.get("challenges", {}).has(cid):
@@ -2308,6 +2311,21 @@ static func _drop_card_fixed_core(view: Dictionary, case_data: Dictionary, liste
 					if not new_by_key.has(ok_k) or not same_item.call(new_by_key[ok_k], it_old):
 						can_reuse_cases = false
 						break
+					for ic in it_old.get("cards", []) + it_old.get("ctx", []):
+						case_reads[str(ic)] = true
+			# Which of the case's claims the nights are read beside can change with a night card the case doesn't cite (interaction()). A case that
+			# touches the core is weighed with all of it, so the core's claims count too (Codex on #1720).
+			var in_core: Array = core_wo.get("seed", []) + core_wo.get("members", [])
+			for it_old in old_items:
+				if it_old.get("key", "") in in_core:
+					for ic in it_old.get("cards", []) + it_old.get("ctx", []):
+						case_reads[str(ic)] = true
+			for it_old in old_items:
+				if can_reuse_cases and str(it_old.get("key", "")) == "movement":
+					var now_ctx: Array = new_by_key.get("movement", {}).get("ctx", [])
+					var was_ctx: Array = it_old.get("ctx", [])
+					if case_reads.keys().any(func(id): return (id in now_ctx) != (id in was_ctx)):
+						can_reuse_cases = false
 		if can_reuse_cases:
 			cases_lean = full_result.cases.get("lean", {})
 		else:
@@ -2646,6 +2664,16 @@ static func interaction(run: Dictionary, by_key: Dictionary, values: Dictionary,
 	if held_together_rule:
 		if not extra.is_empty():
 			cited = lean(run, extra)
+			# How a night's cards fit the claims of whoever they name is counted once (Michael, Dec 30; seed 300009, Day 5: Finnegan's own
+			# Warden claim, put in the case with the sighting it excuses, excused them twice). The movement connection reads its cards beside
+			# those claims already (items()), so where the case holds or reads one, that isn't something it adds, for them or against them.
+			var read: Array = read_beside(by_key, extra, _union(ids, outside)) if claim_fit_once else []
+			if not read.is_empty():
+				var beside: Dictionary = lean(run, _union(extra, read))
+				var them: Dictionary = lean(run, read)
+				cited = {"lean": {}, "impossible": beside.impossible or them.impossible}
+				for p in run.others:
+					cited.lean[p] = float(beside.lean.get(p, 0.0)) - float(them.lean.get(p, 0.0))
 	else:
 		# Before the rule: each cited card's own value, so their meeting counted again.
 		for id in extra:
@@ -2662,6 +2690,13 @@ static func interaction(run: Dictionary, by_key: Dictionary, values: Dictionary,
 			x -= float(values[k].lean.get(p, 0.0))
 		out[p] = x
 	return {"lean": out, "impossible": false, "results": together.results, "cards": ids.size()}
+
+
+## The cards among `ids` that the movement connection reads its own beside (its context: claims and the like), besides the cited night cards `extra`.
+static func read_beside(by_key: Dictionary, extra: Array, ids: Array) -> Array:
+	var out: Array = by_key.get("movement", {}).get("ctx", []).filter(func(id): return id in ids and id not in extra)
+	out.sort()
+	return out
 
 
 ## What a set of cards says about everyone, read together by themselves: their own
