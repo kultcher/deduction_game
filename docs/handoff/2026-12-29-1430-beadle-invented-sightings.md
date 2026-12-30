@@ -1,8 +1,8 @@
 # When evil tells a sighting it made up (Claude-Beadle)
 
-- **Base:** `main` at `95ef42e01`.
-- **Status:** built; not yet a PR. Waits for Michael to see the counts below, and then a golden slot from Bailiff (one game changes, seed 54875).
-- **Next actor:** Seneschal (Michael's answer), then Bailiff.
+- **Base:** `main` at `43bbd3a28`, with the Clerk's pair (#1692) and the one-confession fix (#1693) merged in.
+- **Status:** ready for review. Golden moves in one game, seed 54875: `baseline_7ea47e1`.
+- **Next actor:** Bailiff.
 
 ## Why
 
@@ -47,6 +47,8 @@ A careless liar may not stop to think, at the rate evil already uses for its mad
 
 - **A complete CI run** (52540677373): everything passed but golden, which moves in one game, and four suites that test other rules of these lies (`test_night0_fake_sightings`, `test_street_sighting_claimed`, `test_vindictus`, `test_evidence_cards`). Those
   four now leave out whether a lie is worth telling, and pass.
+
+- **Golden:** one game changes, seed 54875 (see `docs/golden_baseline.md`).
 
 ## Not measured
 
