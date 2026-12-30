@@ -1829,7 +1829,8 @@ log, never in `w.npcs`. Plan and history: `docs/archive/shadow_self_plan.md`.
     doesn't fit (`sim/caught_out.gd`; Michael, Dec 27).
   - **An excuse the town has been told can't be true** (a Changeling, the Confessor's summons, a Burden): it thinks better of it on
     its Insight, less the more the town suspects whoever said so, and a dull liar still blunders into it (`sim/denied_excuse.gd`;
-    Michael, Dec 27).
+    Michael, Dec 27). It minds a Changeling excuse with a Monitor on the script too, and more once somebody has claimed one, as a Monitor would know that no Changeling
+    had walked (Michael, Dec 29).
   - **A deliberate double claim:** a Minion may take a gift it has heard someone claim, to cast doubt on them.
   - **Taking a claim back** (Michael, Dec 24; `sim/take_back.gd`; only with "Good townsfolk may lie" on, which players can't yet switch on). Evil gives up its claim
     before the town and claims another instead, once a game, when it's caught: seen out while claiming a gift that stays home; when the real holder
