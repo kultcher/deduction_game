@@ -1824,21 +1824,32 @@ static func attention(listener: Dictionary, by_id: Dictionary, it: Dictionary) -
 	if rec.is_empty():
 		return 1.0
 	var own: Array = listener.get("knowledge", {}).get("own_reports", [])
-	var today: int = int(rec.get("today", 0))
-	var refresh: Dictionary = rec.get("card_refresh", {})
-	var insight: float = clampf(float(listener.get("insight", 0.5)), 0.0, 1.0)
-	var k: float = lerpf(ATTENTION_DECAY_DULL, ATTENTION_DECAY_SHARP, insight)
-	var best_age: int = 1 << 30
-	for id in it.get("ids", []):
-		if id in own:
-			return 1.0
-		var c: Dictionary = by_id.get(id, {})
-		var learned: int = Recency._day(c.get("learned_at", null), Recency._day(c.get("observed_at", null), today))
-		var refreshed: int = int(refresh.get(str(id), -1))
-		best_age = mini(best_age, maxi(0, today - maxi(learned, refreshed)))
-	if best_age >= 1 << 29:
+	if it.get("ids", []).any(func(id): return id in own):
 		return 1.0
-	return ATTENTION_FLOOR + (1.0 - ATTENTION_FLOOR) * exp(-float(best_age) * k)
+	return _faded(listener, Recency.age_for(it.get("ids", []), by_id, rec))
+
+
+static func _faded(listener: Dictionary, age: int) -> float:
+	if age < 0:
+		return 1.0
+	var insight: float = clampf(float(listener.get("insight", 0.5)), 0.0, 1.0)
+	return ATTENTION_FLOOR + (1.0 - ATTENTION_FLOOR) * exp(-float(age) * lerpf(ATTENTION_DECAY_DULL, ATTENTION_DECAY_SHARP, insight))
+
+
+## A case freshens only what tells against its target, for the target alone: everyone else gets the clues back in full (Michael, Dec 29 and 30). A night's sightings are one item, so citing one of them against someone
+## brought back everything that speaks for them too, and could leave them less suspected than before it (seeds 300005 and 300006). So where an
+## item speaks for somebody accused over it, it counts on them as faded as it was. {person: attention}, only those it differs for.
+static func spoken_for(listener: Dictionary, by_id: Dictionary, it: Dictionary, lean_in: Dictionary, att: float) -> Dictionary:
+	var out: Dictionary = {}
+	var rec: Dictionary = listener.get("recency", {})
+	if not acting_layer or rec.is_empty() or it.get("ids", []).any(func(id): return id in listener.get("knowledge", {}).get("own_reports", [])):
+		return out
+	for p in Recency.accused_over(it.get("ids", []), rec):
+		if float(lean_in.get(p, 0.0)) < 0.0:
+			var theirs: float = _faded(listener, Recency.age_for(it.ids, by_id, rec, p))
+			if theirs < att:
+				out[p] = theirs
+	return out
 
 
 ## The lift (Michael, Dec 16: lift by badge, nominations graded, no lift for an ungraded
@@ -1981,12 +1992,15 @@ static func refresh(view: Dictionary, case_data: Dictionary, listener: Dictionar
 			v = {"lean": centred, "impossible": false}
 		# Attention (Michael, Dec 15): an item counts by how fresh its cards are in the listener's mind.
 		var att: float = attention(listener, by_id, it)
-		if att < 1.0 and not v.impossible:
+		var faded: Dictionary = {} if v.impossible else spoken_for(listener, by_id, it, v.lean, att)
+		if (att < 1.0 or not faded.is_empty()) and not v.impossible:
 			var scaled: Dictionary = {}
 			for p in v.lean:
-				scaled[p] = float(v.lean[p]) * att
+				scaled[p] = float(v.lean[p]) * float(faded.get(p, att))
 			v = {"lean": scaled, "impossible": false}
 		var entry: Dictionary = {"key": it.key, "kind": it.kind, "cards": it.ids, "ctx": it.ctx, "lean": v.lean, "attention": att}
+		if not faded.is_empty():
+			entry["faded"] = faded
 		if v.impossible:
 			entry["impossible"] = true
 		for p in v.lean:
@@ -2152,10 +2166,11 @@ static func _drop_card_fixed_core(view: Dictionary, case_data: Dictionary, liste
 				# The entry's lean is scaled by attention; the core and the cases subtract the raw value.
 				var raw: Dictionary = old_lean
 				var old_att: float = float(old_entry.get("attention", 1.0))
-				if old_att < 1.0 and old_att > 0.0:
+				var old_faded: Dictionary = old_entry.get("faded", {})
+				if (old_att < 1.0 or not old_faded.is_empty()) and old_att > 0.0:
 					raw = {}
 					for p in old_lean:
-						raw[p] = float(old_lean[p]) / old_att
+						raw[p] = float(old_lean[p]) / float(old_faded.get(p, old_att))
 				values_wo[nk] = {"lean": raw, "impossible": bool(old_entry.get("impossible", false))}
 			else:
 				brought_deferred.append(it)
@@ -2174,10 +2189,11 @@ static func _drop_card_fixed_core(view: Dictionary, case_data: Dictionary, liste
 					centred[p] = float(lean_used[p]) * (1.0 if p in aimed else PREMISE_SHARE)
 				lean_used = centred
 			var att: float = attention(listener, by_id, it)
-			if att < 1.0 and not v.impossible:
+			var faded: Dictionary = {} if v.impossible else spoken_for(listener, by_id, it, lean_used, att)
+			if (att < 1.0 or not faded.is_empty()) and not v.impossible:
 				var scaled: Dictionary = {}
 				for p in lean_used:
-					scaled[p] = float(lean_used[p]) * att
+					scaled[p] = float(lean_used[p]) * float(faded.get(p, att))
 				lean_used = scaled
 			for p in lean_used:
 				total[p] += float(lean_used[p])
