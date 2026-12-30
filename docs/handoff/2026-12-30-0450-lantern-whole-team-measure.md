@@ -5,7 +5,7 @@
 - **Why:** Michael wants the game not to become "a forgone conclusion" on the last days (Dec 29), and asked to keep this as a lasting yardstick.
 - **What it says:** the first meeting by which most of the living good have every living evil person at the top of their list, how many days were left, and whether each hanging after that was of somebody evil. Beside it: who knows at the end of each meeting and just after each hanging, how sure people are and whether it lasts, how far they agree, and good people hanged.
 - **Checked on:** four ten-person bot games (seeds 300002 to 300005, The Usual Sinners) on main. Their records are the same with the probe and without it.
-- **From Codex's review:** a tie doesn't count as knowing, a game autoplay gave up on is left out, and a Martyr who dies in the condemned person's place counts as hanged.
+- **From Codex's review:** a tie doesn't count as knowing, a game autoplay gave up on is left out, and a Martyr who dies in the condemned person's place counts as hanged. A last good survivor is left out: everyone else alive is evil, so they'd count as knowing whatever they thought.
 - **Read it with care:** people in one game share most of their clues, so compare whole games.
 
 Signed: Claude-Lantern

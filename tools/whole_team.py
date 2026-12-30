@@ -3,7 +3,8 @@
 
     python3 tools/whole_team.py DIR [DIR ...]      each DIR one version of the game, with the probe's files anywhere below it
 
-A living good person knows the whole team when every living evil person is at the top of their list: with two left, the two they suspect most. It's
+A living good person knows the whole team when every living evil person is at the top of their list: with two left, the two they suspect most. Once
+one good person is left among only evil there's nobody to tell them from, so those meetings are left out. It's
 read at the end of each meeting, before the hanging, and again the first time each of them thinks afterwards. The town knows when most of them do.
 Reported: when that first happens, the days left, and whether each hanging from then on was of somebody evil. Beside it, how sure people are
 (70% or more), whether that lasts to the next day, how far they agree, good people hanged a game, and games with none.
@@ -40,11 +41,14 @@ def tops(row, k):
 
 
 def knows(row):
-    """Every living evil person above everyone else alive: a tie is not knowing."""
+    """Every living evil person above everyone else alive: a tie is not knowing. None for the last good person left, who has nobody innocent to tell
+    them from: whatever they thought, they'd count as knowing (Codex on #1695)."""
     others = {p: x for p, x in row["posts"]["acts"].items() if p in row["alive"] and p != row["who"]}
     evil = [x for p, x in others.items() if p in row["evil"]]
     rest = [x for p, x in others.items() if p not in row["evil"]]
-    return bool(evil) and (not rest or min(evil) > max(rest))
+    if not rest:
+        return None
+    return bool(evil) and min(evil) > max(rest)
 
 
 def read(rows):
@@ -79,7 +83,7 @@ def main():
             when = None
             for d in sorted(before):
                 people = before[d]
-                if len(people) < 2:
+                if len(people) < 2:   # one good person among only evil: the game is lost, and knows() says nothing
                     continue
                 got = [knows(r) for r in people.values()]
                 day[d] += got
@@ -97,7 +101,7 @@ def main():
                             certain["asked again"] += 1
                             certain["still"] += nxt["posts"]["acts"][p] >= SURE
             for d in after:
-                aft[d] += [knows(r) for r in after[d].values() if any(p in r["alive"] for p in r["evil"])]
+                aft[d] += [knows(r) for r in after[d].values() if any(p in r["alive"] for p in r["evil"]) and knows(r) is not None]
             wrong.append(sum(not e for d in hanged for _, e in hanged[d]))
             if when is not None:
                 left.append(last - when)
