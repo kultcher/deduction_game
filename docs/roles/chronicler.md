@@ -152,7 +152,7 @@ less likely to be killed than someone who has claimed nothing.
 
 | Constant | Value | What it does |
 |---|---|---|
-| `Roles.CHRONICLER_PRE_FIRE_HIDE` | -1.2 | How much more it holds back before its reading |
+| `Reveal.WAIT` | 0.9 | How much any gift that waits holds back before its first reading |
 | `Roles.ONE_SHOT_GIFT_CLAIM` | 0.3 | How much readier it is to claim after it |
 | `Storyteller.MISTAKEN_PLAUSIBLE_SHARE` | 0.5 | How often a poisoned reading helps evil when the lean doesn't decide |
 | `Storyteller.PROVES_ITSELF_WEIGHT` | 0.1 | How often the Martyr, or someone proven good, is left in as a choice |

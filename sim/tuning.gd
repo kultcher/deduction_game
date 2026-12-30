@@ -233,9 +233,6 @@ class Roles:
 	const ONGOING_INFO_EARLY_CLAIM = -0.4  # Nov 10: was -0.45 (case 12926's day-1 wall)
 	const ONGOING_INFO_CLAIM_D2 = -0.2
 	const ONE_SHOT_GIFT_CLAIM = 0.3
-	## Extra hide weight for Chronicler before its Night-2 reading fires, so it doesn't claim
-	## empty-handed on Days 1–2 and draw a Demon kill (Michael, Nov 29).
-	const CHRONICLER_PRE_FIRE_HIDE = -1.2
 
 	## Per-role tuning blocks (`sim/roles/*.gd`)
 	## A hidden Confessor coming forward to vouch for one it called (sim/confessor_excuse.gd):
@@ -401,8 +398,6 @@ class Roles:
 		"reveal_early_nominated": 1.6,
 		"reveal_early_podium": 0.9,
 		"reveal_early_trust": 0.8,
-		"claim_wait": 2.5,       # meeting claim term while the bell still holds
-		"claim_after_toll": 1.4,  # meeting claim term once it has worn off
 	}
 
 	const REGISTRAR = {
@@ -1099,9 +1094,10 @@ class Reveal:
 	## Before the usual day, how much Insight and Composure count: one both dull and easily rattled (0.2 each) is about three-quarters of a day sooner, and
 	## one both sharp and calm (0.8 each) as much later.
 	const PATIENCE = 0.5
-	## What coming out costs at an accusation, a nomination or the podium, for each day still to go.
-	const COST_PER_DAY = 0.2
-	const COST_MAX = 0.5
+	## What coming out costs at an accusation, a nomination or the podium, for each day still to go: at most what a gift that keeps giving cost on the
+	## first day before. Half a day keeps a Seer in a seven-person town quiet about a "no" on a spent Clerk (docs/meeting_flow_plan.md, M2c).
+	const COST_PER_DAY = 0.4
+	const COST_MAX = 0.4
 	## How much of a quiet meeting's push reaches the gifts that keep reading, and those that wait or stay hidden. First-night gifts feel all of it.
 	const SILENCE_OTHERS = 0.5
 	const SILENCE_LATE = 0.15

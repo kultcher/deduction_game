@@ -87,7 +87,7 @@ static func cost(w, n, role: String) -> float:
 	if _nominated(w, n) or key_reading(w, n, role) > 0.0:
 		return 0.0
 	if waiting(w, n, role):
-		return Tuning.Reveal.COST_PER_DAY * 2.0
+		return Tuning.Reveal.COST_MAX
 	if role in Tuning.Reveal.ONCE_FIRED:
 		return 0.0
 	return clampf(Tuning.Reveal.COST_PER_DAY * (usual_day(w, n, role) - float(w.day)), 0.0, Tuning.Reveal.COST_MAX)

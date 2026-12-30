@@ -252,13 +252,13 @@ func _test_chronicler_sim_and_workshop() -> void:
 	w.phase = C.NIGHT
 	_check(C.role_def("chronicler").generate_reading(w, chr, {}, Mind).is_empty(),
 		"Chronicler does not fire before Night 2")
-	# Pre-fire hiding: before Night 2 fires, Chronicler applies CHRONICLER_PRE_FIRE_HIDE in
+	# Before Night 2 the Chronicler waits for its reading (RevealTiming) in
 	# public claims, while private disclosure matches Seer (ongoing-info guardedness so a
 	# trusted friend can still be confided in).
 	var pre_parts: Dictionary = {}
 	C.role_def("chronicler").score_public_claim(w, chr, pre_parts)
-	_check(float(pre_parts.get("chronicler_pre_fire", 0.0)) < -0.5,
-		"Chronicler applies pre-fire hide penalty before Night 2")
+	_check(float(pre_parts.get("not_fired_yet", 0.0)) < -0.5,
+		"the Chronicler waits for its reading before the town")
 	var pre_disc: Dictionary = {}
 	C.role_def("chronicler").score_disclosure_tier(w, chr, pre_disc)
 	_check(not pre_disc.has("chronicler_pre_fire") and float(pre_disc.get("gift_keeps_giving", 0.0)) < 0.0,

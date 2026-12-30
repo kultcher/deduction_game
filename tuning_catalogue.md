@@ -136,7 +136,6 @@ reads through another tuning constant. An unindexed value is not necessarily unu
 | `ONGOING_INFO_EARLY_CLAIM` | `-0.4` | Nov 10: was -0.45 (case 12926's day-1 wall) | `sim/mind_podium.gd`, `sim/role_def.gd`, `sim/roles/coroner.gd` |
 | `ONGOING_INFO_CLAIM_D2` | `-0.2` |  | `sim/role_def.gd`, `sim/roles/coroner.gd` |
 | `ONE_SHOT_GIFT_CLAIM` | `0.3` |  | `sim/role_def.gd`, `sim/roles/chronicler.gd` |
-| `CHRONICLER_PRE_FIRE_HIDE` | `-1.2` | Extra hide weight for Chronicler before its Night-2 reading fires, so it doesn't claim empty-handed on Days 1–2 and draw a Demon kill (Michael, Nov 29). | (no indexed use) |
 | `CONFESSOR` | `{ "early_vouch_cost": 0.6, }` | Per-role tuning blocks (`sim/roles/*.gd`) A hidden Confessor coming forward to vouch for one it called (sim/confessor_excuse.gd): early_vouch_cost counts against it on the second day (and before), half on the third, nothing from the fourth (Michael, Nov 29: more withholding early; value approved by him). | `sim/confessor_excuse.gd` |
 | `SEER` | `{ "red_herring_defence_eff": -0.12, "focus_base": 0.3, "focus_insight_scale":...` |  | `sim/roles/registrar.gd`, `sim/roles/seer.gd` |
 | `WARDEN` | `{ "quiet_night_effect": -0.15, "quiet_night_claim_weight": 0.06, "pick_noise"...` |  | `sim/roles/warden.gd` |
@@ -552,8 +551,8 @@ reads through another tuning constant. An unindexed value is not necessarily unu
 | `KEY_READING` | `0.6` | A key reading: worth a day and a half. | `sim/reveal_timing.gd` |
 | `CLERK_CONFIRMED` | `3.0` | A Clerk whose pair has settled itself always comes out. | `sim/reveal_timing.gd` |
 | `PATIENCE` | `0.5` | Before the usual day, how much Insight and Composure count: one both dull and easily rattled (0.2 each) is about three-quarters of a day sooner, and one both sharp and calm (0.8 each) as much later. | `sim/reveal_timing.gd` |
-| `COST_PER_DAY` | `0.2` | What coming out costs at an accusation, a nomination or the podium, for each day still to go. | `sim/reveal_timing.gd` |
-| `COST_MAX` | `0.5` |  | `sim/reveal_timing.gd` |
+| `COST_PER_DAY` | `0.4` | What coming out costs at an accusation, a nomination or the podium, for each day still to go: at most what a gift that keeps giving cost on the first day before. Half a day keeps a Seer in a seven-person town quiet about a "no" on a spent Clerk (docs/meeting_flow_plan.md, M2c). | `sim/reveal_timing.gd` |
+| `COST_MAX` | `0.4` |  | `sim/reveal_timing.gd` |
 | `SILENCE_OTHERS` | `0.5` | How much of a quiet meeting's push reaches the gifts that keep reading, and those that wait or stay hidden. First-night gifts feel all of it. | `sim/reveal_timing.gd` |
 | `SILENCE_LATE` | `0.15` |  | `sim/reveal_timing.gd` |
 | `SURE_SHARE` | `0.67` | A hanging the town was sure of: this share of the votes. | `sim/reveal_timing.gd` |
