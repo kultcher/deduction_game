@@ -190,9 +190,11 @@ func _test_medium_priority() -> void:
 	dead.beliefs = []
 	dead.info_log.append({"day": 0, "role": "seer", "data": {"pair": [w.demon_id, m.id], "yes": true}, "text": "I looked: one is the demon", "shared": false, "true": true})
 	dead.beliefs.append({"kind": "saw", "who": w.demon_id, "loc": "", "block": "hill", "day": 1, "phase": C.NIGHT})
+	w.storyteller.mode = "neutral"   # leaning evil it would rather tell of anything else (test_medium_picks)
+	w.storyteller.lean = "neutral"
 	var it1 = w._medium_item(m, dead, false)
 	var it2 = w._medium_item(m, dead, false)
-	_check(it1["type"] == "reading" and it2["type"] == "sighting", "the Medium hears unshared readings first, then night sightings")
+	_check(it1["type"] == "reading" and it2["type"] == "sighting", "of what catches the Demon, the Medium hears the reading first, then the night sighting")
 
 
 # ---- test_workshop_medium
