@@ -10,6 +10,7 @@ extends SceneTree
 const Seeds = preload("res://tools/fixture_seeds.gd")
 const Evil = preload("res://sim/evil.gd")
 const Invented = preload("res://sim/invented_sightings.gd")
+const Social = preload("res://sim/social.gd")
 const Mind = preload("res://sim/mind.gd")
 const Tuning = preload("res://sim/tuning.gd")
 const Doubt = preload("res://workshop/own_gift_doubt.gd")
@@ -125,4 +126,17 @@ func _asked_again(w, l, t) -> void:
 	cost = 0.0
 	check(saw.call(), "asked again when it wouldn't tell it now, it stands by what it said")
 	check(not Evil._bluff_reason_options(w, l, t).any(func(o): return "I saw them out" in o), "but doesn't bring it before the town")
+	# In private talk, among neighbours (Codex on #1706). It's the day's planter, so nothing else stops it.
+	w.evil_plan["daily_planter"] = l.id
+	w.evil_plan["planter_sighting"] = {}
+	w.evil_plan["plants_today"] = 0
+	var ear = w.living_good().filter(func(m): return m != t)[0]
+	var gossips := func() -> bool:
+		return range(200).any(func(_i):
+			var item = Social._pick_item(w, l, ear)
+			return item != null and str(item.get("kind", "")) == "sighting" and str(item.get("about", "")) == t.id)
+	check(not gossips.call(), "nor pass it on to a neighbour")
+	cost = 0.99
+	check(gossips.call(), "which it would if it were worth telling")
+	cost = 0.0
 	l.told_to.clear()

@@ -20,7 +20,7 @@ Before evil tells a sighting it made up, it asks, each time and on every route (
 A careless liar may not stop to think, at the rate evil already uses for its made-up readings. The day's planter is picked from those the town would still believe.
 
 From Bailiff's review:
-- **It stands by what it told the Demonologist.** Asked again about that night, by them or at the podium, it says the same, even if it wouldn't tell it now. It had said it saw nobody.
+- **It stands by what it told the Demonologist.** Asked again about that night, by them or at the podium, it says the same, even if it wouldn't tell it now. It had said it saw nobody. Only when it's asked: telling a neighbour in private, it weighs the story as ever (Codex on #1706).
 - **A sighting it would keep to itself is nothing to press a nomination with.** It had counted towards how ready evil was to nominate that person.
 
 ## New constants
@@ -48,7 +48,7 @@ From Bailiff's review:
 
 - 20 were held back: 19 for the cost, one because nobody would have believed it. 11 more were told by a careless liar.
 - The rule about a teammate's lost story never came up in those games.
-- `test_invented_sightings` (21 checks). What people think of the liars, and the draws, are placed; the town is a real deal.
+- `test_invented_sightings` (23 checks). What people think of the liars, and the draws, are placed; the town is a real deal.
 
 - **A complete CI run** (52540677373): everything passed but golden, which moves in one game, and four suites that test other rules of these lies (`test_night0_fake_sightings`, `test_street_sighting_claimed`, `test_vindictus`, `test_evidence_cards`). Those
   four now leave out whether a lie is worth telling, and pass.

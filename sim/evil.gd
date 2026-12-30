@@ -3337,7 +3337,8 @@ static func has_shared_window_sighting(w, n) -> bool:
 ## they were (vantage): from their own window at home, or while out on a night-active bluff
 ## (Night Watch, Warden). One story per night: if the cached one was told from elsewhere, it
 ## isn't repeated here (it wouldn't fit). "" vantage = their own home.
-static func fake_night_sighting(w, n, nd: int, vantage: String = "", how: String = "window"):
+## `asked`: it's answering a question about that night, the Demonologist's or the podium's in front of them.
+static func fake_night_sighting(w, n, nd: int, vantage: String = "", how: String = "window", asked: bool = false):
 	# A night its Demon was hidden, it frames nobody by a sighting (knows_dark). It can still repeat its own made-up watch.
 	if knows_dark(w, nd) and _own_fake_watch(n, nd).is_empty():
 		return null
@@ -3411,8 +3412,8 @@ static func fake_night_sighting(w, n, nd: int, vantage: String = "", how: String
 			w.dlog.think(n.id, "lie", "Holds back its made-up sighting of %s on %s %s: seen while out, and it has claimed no gift that takes it out at night." % [w.by_id[r["who"]].name if w.by_id.has(r["who"]) else r["who"], C.block_name(r["block"]), C.spoken_when(nd, -1)], {"held": true})
 		return null
 	# Is it worth telling, as things stand now? (Michael, Dec 29) What it has told the Demonologist it stands by when asked again, there or at the
-	# podium, rather than say now that it saw nobody (Bailiff's review, Dec 30).
-	return r if InventedSightings.told_player(n, str(r.get("who", "")), nd) or InventedSightings.tells(w, n, r) else null
+	# podium, rather than say now that it saw nobody (Bailiff's review, Dec 30). Talking to a neighbour it weighs it as ever (Codex on #1706).
+	return r if (asked and InventedSightings.told_player(n, str(r.get("who", "")), nd)) or InventedSightings.tells(w, n, r) else null
 
 ## A made-up sighting told to the Demonologist (in private or at the podium) is a lie: logged
 ## once per member and night, at the telling (playtest 52102: the plan's planted frame came from

@@ -530,7 +530,7 @@ static func answer_night(w, n, night: int = -1) -> Dictionary:
 	if ov_sight.get("handled", false):
 		reported = ov_sight["reported"]
 	elif n.is_evil() and vantage != "":
-		told_fake = Evil.fake_night_sighting(w, n, nd, vantage, how)
+		told_fake = Evil.fake_night_sighting(w, n, nd, vantage, how, true)
 		if told_fake != null:
 			reported.append(told_fake)
 	var slips: Array = []
