@@ -2034,6 +2034,8 @@ static func refresh(view: Dictionary, case_data: Dictionary, listener: Dictionar
 	run["section"] = "cases"
 	var told: Dictionary = cases(run, item_list, values, own, core_state.get("cases", []), int(core_state.get("day", -1)))
 	Profiler.close(part)
+	if pile_hook.is_valid():
+		pile_hook.call(run, item_list, values, listener)
 	for p in told.lean:
 		total[p] += float(told.lean[p])
 	var held_back: Dictionary = withheld(listener, int(core_state.get("day", -1)), others)
@@ -2050,9 +2052,55 @@ static func refresh(view: Dictionary, case_data: Dictionary, listener: Dictionar
 	settled = act_squash(others, run.prior, settled, own.proved, lifted)
 	settled = words_push(others, settled, own.proved, listener, core_state)
 	Profiler.count("connections_judgements", int(run.judgements))
+	var beside: Dictionary = {}
+	var told_once: Dictionary = {}
+	if overlap_log:
+		var live_once: bool = excuse_once
+		excuse_once = true
+		told_once = cases(run, item_list, values, own, core_state.get("cases", []), int(core_state.get("day", -1)))
+		excuse_once = live_once
+		for m in ["once", "once_full"]:
+			var t3: Dictionary = total.duplicate()
+			var l3: Dictionary = lifted.duplicate()
+			for p in others:
+				var d: float = float(told_once.lean.get(p, 0.0)) - float(told.lean.get(p, 0.0))
+				if m == "once_full":
+					for e in told_once.entries:
+						d += float(e.weight) * float(e.get("overlap", {}).get(p, {}).get("full", 0.0))
+				t3[p] += d
+				l3[p] = float(l3.get(p, 0.0)) + d
+			beside[m] = words_push(others, act_squash(others, run.prior, combine(others, baseline, t3, own.proved), own.proved, l3), own.proved, listener, core_state).posterior
+		for m in ["none"] + OVERLAP_MODES + ["even"]:
+			var t2: Dictionary = total.duplicate()
+			var l2: Dictionary = lifted.duplicate()
+			for e in told.entries:
+				for p in e.get("overlap", {}):
+					var note: Dictionary = e.overlap[p]
+					var x: float = 0.0
+					if m == "even":
+						# What overlap takes off counts at the rate the clues themselves do: as faded, and as squashed.
+						var size: float = 0.0
+						var fresh: float = 0.0
+						var up: float = 0.0
+						for it in entries:
+							if it.cards.any(func(id): return note.parts.values().any(func(q): return id in q.ids)):
+								var raw: float = absf(float(values[it.key].lean.get(p, 0.0)))
+								size += raw
+								fresh += raw * float(it.get("faded", {}).get(p, it.attention))
+								up += raw * float(it.get("lift", 0.0))
+						if size > 0.0:
+							var was: float = float(e.lean.get(p, 0.0))
+							var is_: float = was * fresh / size
+							t2[p] += is_ - was
+							l2[p] = float(l2.get(p, 0.0)) - was + is_ * up / size
+						continue
+					x = float(note.get(m, 0.0)) - float(note.get(overlap_mode, 0.0))
+					t2[p] += x * float(e.weight)
+					l2[p] = float(l2.get(p, 0.0)) + x * float(e.weight)
+			beside[m] = words_push(others, act_squash(others, run.prior, combine(others, baseline, t2, own.proved), own.proved, l2), own.proved, listener, core_state).posterior
 	Profiler.count("connections_kept", int(cache_stats.hits) - kept_before)
 	Profiler.close(span)
-	return {"prior": run.dealt, "squash_from": run.prior, "baseline": baseline, "posterior": settled.posterior, "shift": settled.shift, "row": run.row, "impossible": false,
+	return {"beside": beside, "told_once": told_once, "prior": run.dealt, "squash_from": run.prior, "baseline": baseline, "posterior": settled.posterior, "shift": settled.shift, "row": run.row, "impossible": false,
 		"items": entries, "core": own, "core_memory": memory, "cases": told, "withheld": held_back, "spared": passed_over, "judgements": run.judgements,
 		"judge_posterior": settled.judge_posterior}
 
@@ -2530,7 +2578,7 @@ static func case_plan(case_list: Array, item_list: Array, listener: Dictionary, 
 			continue
 		out.append({"key": str(cs.get("key", "")), "presenter": str(cs.get("presenter", "")), "day": int(cs.get("day", day)), "weight": w, "rate": rate,
 			"keys": keys, "extra": extra, "challenges": cs.get("challenges", {}), "replaces": [], "cited": cs.get("cards", []),
-			"suspicious": bool(cs.get("suspicious", false)), "target": str(cs.get("target", "")), "targets": case_targets(cs)})
+			"suspicious": bool(cs.get("suspicious", false)), "target": str(cs.get("target", "")), "targets": case_targets(cs), "type": str(cs.get("type", ""))})
 	# Oldest first, so a later entry is a later case.
 	var kept: Array = []
 	for i in range(out.size()):
@@ -2644,7 +2692,17 @@ static func interaction(run: Dictionary, by_key: Dictionary, values: Dictionary,
 	var context: Dictionary = lean(run, outside)
 	var cited: Dictionary = {"lean": zero.duplicate(), "impossible": false}
 	if held_together_rule:
-		if not extra.is_empty():
+		if not extra.is_empty() and excuse_once and by_key.has("movement"):
+			# EXPERIMENT: the nights are already read beside the claims about whoever they name (items()), so a case that holds such a claim, or
+			# reads it as context, adds nothing for its meeting the night's cards. Without this an excuse, or a contradiction, counts twice.
+			var read: Array = by_key["movement"].get("ctx", []).filter(func(id): return id not in extra and (id in ids or id in outside))
+			read.sort()
+			var with_: Dictionary = lean(run, _union(extra, read))
+			var them: Dictionary = lean(run, read) if not read.is_empty() else {"lean": {}, "impossible": false}
+			cited = {"lean": {}, "impossible": with_.impossible or them.impossible}
+			for p in run.others:
+				cited.lean[p] = float(with_.lean.get(p, 0.0)) - float(them.lean.get(p, 0.0))
+		elif not extra.is_empty():
 			cited = lean(run, extra)
 	else:
 		# Before the rule: each cited card's own value, so their meeting counted again.
@@ -2738,6 +2796,98 @@ static func buy_in_rate(run: Dictionary, by_key: Dictionary, values: Dictionary,
 	return lerpf(CASE_FADE, CASE_FADE_BOUGHT, clampf(float(c["weight"]) * move / CASE_BUYIN_FULL, 0.0, 1.0))
 
 
+## EXPERIMENT (Michael, Dec 30: a test, not a merge): weighing a case's clues together never makes them count for less against its target than they
+## did apart. What each version gives back to each person the case accuses, in log-odds, where the case as a whole counts for less together:
+## - "full": all of what the clues against them lose by being weighed together.
+## - "teller": the same, but clues from one teller are weighed together first, so a teller's repeats still overlap.
+## - "best": only enough that the clues against them count for no less than the strongest of them.
+## - "literal": everything, including what a clue that helps the target takes off. Not what Michael was told; kept to show the difference.
+## A clue helps the target if it speaks for them by itself or the case is stronger without it. Those count as they do today, as do challenged readings.
+## What the core or an earlier case of the presenter's had already put together isn't given back.
+const OVERLAP_MODES: Array = ["full", "teller", "best", "literal"]
+static var pile_hook: Callable = Callable()
+static var excuse_once: bool = OS.get_environment("EXCUSE_ONCE") != ""
+static var overlap_mode: String = OS.get_environment("OVERLAP")
+static var overlap_log: bool = OS.get_environment("OVERLAP_LOG") != ""
+static var overlap_cost: Dictionary = {"cases": 0, "judged": 0, "usec": 0}
+
+static func overlap_back(run: Dictionary, by_key: Dictionary, values: Dictionary, state: Dictionary, cs: Dictionary, added: Dictionary) -> Dictionary:
+	var out: Dictionary = {}
+	if not cs.get("type", "") in ["evil", "demon", "suspicious", "lied", "notrole"]:
+		return out
+	var start: int = Time.get_ticks_usec()
+	var before: int = int(run.judgements)
+	var X: String = "@cited"
+	var parts: Array = cs.keys.duplicate()
+	var held: Dictionary = {}
+	for k in cs.keys:
+		for id in by_key[k].ids: held[id] = true
+	var extra: Array = cs.extra.filter(func(id): return not held.has(id))
+	if not extra.is_empty(): parts.append(X)
+	var together := func(ks: Array) -> Dictionary:
+		if ks.is_empty(): return {}
+		if ks == [X]: return lean(run, extra).lean
+		if ks.size() == 1: return values[ks[0]].lean
+		return points(run, by_key, ks.filter(func(k): return k != X), extra if X in ks else [], cs.challenges).lean
+	var ids_of := func(k): return extra if k == X else by_key[k].ids
+	var known: Array = state["keys"].duplicate()
+	var seen: Dictionary = state.seen.get(cs.presenter, {"keys": [], "extra": []})
+	known.append_array(seen["keys"])
+	var known_x: bool = not extra.is_empty() and extra.all(func(id): return id in state["extra"] or id in seen["extra"])
+	for t in cs.targets:
+		if not added.has(t) or float(added[t]) > -0.0001: continue
+		overlap_cost.cases += 1
+		var least: float = float(added[t])
+		var note: Dictionary = {"added": least, "literal": -least, "parts": {}, "helps": []}
+		var all: Dictionary = together.call(parts)
+		var against: Array = []
+		for k in parts:
+			var alone: float = float(together.call([k]).get(t, 0.0))
+			note.parts[k] = {"alone": alone, "ids": ids_of.call(k)}
+			if ids_of.call(k).any(func(id): return cs.challenges.has(id)):
+				note.parts[k]["challenged"] = true
+				continue
+			if parts.size() > 1:
+				var without: float = float(together.call(parts.filter(func(x): return x != k)).get(t, 0.0))
+				note.parts[k]["gives"] = float(all.get(t, 0.0)) - without
+			if alone < -0.0001 or float(note.parts[k].get("gives", 0.0)) < -0.0001: note.helps.append(k)
+			else: against.append(k)
+		note["all"] = float(all.get(t, 0.0))
+		var lost := func(groups: Array) -> float:
+			var ks: Array = []
+			var apart: float = 0.0
+			for g in groups:
+				ks.append_array(g)
+				apart += float(together.call(g).get(t, 0.0))
+			return maxf(0.0, apart - float(together.call(ks).get(t, 0.0))) if groups.size() > 1 else 0.0
+		var old: Array = against.filter(func(k): return known_x if k == X else k in known)
+		var by_teller := func(ks: Array) -> Array:
+			var groups: Array = []
+			for k in ks:
+				var who: Array = []
+				for id in ids_of.call(k):
+					var c: Dictionary = run.by_id.get(id, {})
+					if c.get("kind", "") not in CONTEXT_KINDS and str(c.get("source", "")) != "" and not str(c.source) in who: who.append(str(c.source))
+				var g := {"who": who, "ks": [k]}
+				for h in groups.duplicate():
+					if h.who.any(func(w): return w in who):
+						g.ks = h.ks + g.ks
+						g.who = _union(h.who, g.who)
+						groups.erase(h)
+				groups.append(g)
+			return groups.map(func(g): return g.ks)
+		var single := func(ks: Array) -> Array: return ks.map(func(k): return [k])
+		note["full"] = clampf(lost.call(single.call(against)) - lost.call(single.call(old)), 0.0, -least)
+		note["teller"] = clampf(lost.call(by_teller.call(against)) - lost.call(by_teller.call(old)), 0.0, -least)
+		var top: float = 0.0
+		for k in against: top = maxf(top, float(note.parts[k].alone))
+		note["best"] = clampf(top - float(together.call(against).get(t, 0.0)), 0.0, -least) if old.is_empty() and against.size() > 1 else 0.0
+		out[t] = note
+	overlap_cost.judged += int(run.judgements) - before
+	overlap_cost.usec += Time.get_ticks_usec() - start
+	return out
+
+
 ## What the stored cases add (see the header; case_plan and case_step hold the rules).
 ## own: this refresh's core (core()). case_list, day: the listener's stored cases and today.
 ## Returns {"lean": {id: log-odds added}, "entries": [{"key", "presenter", "day", "weight",
@@ -2775,6 +2925,13 @@ static func cases(run: Dictionary, item_list: Array, values: Dictionary, own: Di
 				break
 			for p in run.others:
 				added[p] = float(added.get(p, 0.0)) + float(term[0]) * float(joint.lean[p])
+		if not impossible and (overlap_mode != "" or overlap_log):
+			var back: Dictionary = overlap_back(run, by_key, values, state, cs, added)
+			if overlap_log and not back.is_empty():
+				entry["overlap"] = back
+			if overlap_mode in OVERLAP_MODES:
+				for p in back:
+					added[p] = float(added[p]) + float(back[p].get(overlap_mode, 0.0))
 		if impossible:
 			# No world allows these cards together: the case says nothing as a whole.
 			entry["impossible"] = true

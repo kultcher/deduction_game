@@ -1,0 +1,42 @@
+extends RefCounted
+## Real boards: how far two or more clues against the same person overlap, by whether one teller gave them.
+const Cx = preload("res://workshop/connections.gd")
+var out
+var G
+var done := {}
+func begin(g, _s, w): out = w; G = g; done = {}; Cx.pile_hook = hook
+func hook(run, item_list, values, listener):
+	if G == null or G.w == null or G.w.day < 3 or str(listener.get("id", "")) == "": return
+	var k := "%d:%s" % [G.w.day, listener.id]
+	if done.get(k, 0) >= 1 or G.w.day > 5 or not str(G.state) in ["meeting", "nomination"]: return
+	done[k] = 1
+	var by_key := {}
+	for it in item_list: by_key[it.key] = it
+	for t in run.others:
+		var pos := []
+		for it in item_list:
+			if it.kind in ["movement", "day"] or values[it.key].impossible: continue
+			var v: float = float(values[it.key].lean.get(t, 0.0))
+			if v < 0.1: continue
+			var who := []
+			var gift := []
+			for id in it.ids:
+				var c = run.by_id.get(id, {})
+				if c.get("kind", "") in Cx.CONTEXT_KINDS: continue
+				if str(c.get("source", "")) != "" and not str(c.source) in who: who.append(str(c.source))
+				if not str(c.get("role", c.kind)) in gift: gift.append(str(c.get("role", c.kind)))
+			who.sort(); gift.sort()
+			pos.append({"key": it.key, "v": v, "who": who, "gift": gift, "about": str(run.by_id.get(it.ids[0], {}).get("data", {})).left(70), "night": run.by_id.get(it.ids[0], {}).get("night", -1)})
+		pos.sort_custom(func(a, b): return a.v > b.v)
+		pos = pos.slice(0, 7)
+		if pos.size() < 2: continue
+		var pairs := []
+		for i in pos.size():
+			for j in range(i + 1, pos.size()):
+				var both = Cx.points(run, by_key, [pos[i].key, pos[j].key])
+				if not both.impossible: pairs.append([i, j, snappedf(float(both.lean.get(t, 0.0)), 0.001)])
+		var all = Cx.points(run, by_key, pos.map(func(x): return x.key))
+		out.write("pile", {"seed": G.w.seed_v if "seed_v" in G.w else 0, "day": G.w.day, "who": listener.id, "t": t, "evil": G.w.by_id[t].is_evil(), "pos": pos, "pairs": pairs, "all": null if all.impossible else float(all.lean.get(t, 0.0))})
+func before(g, _c, _s): G = g
+func after(_g, _cmd, _r, _seq): pass
+func finish(_g): Cx.pile_hook = Callable()

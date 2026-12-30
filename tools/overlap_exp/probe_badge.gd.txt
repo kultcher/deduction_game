@@ -1,0 +1,28 @@
+extends RefCounted
+## The badge on each case put to the town, under each version; and what the rule costs in a live game.
+const Cx = preload("res://workshop/connections.gd")
+const Canvas = preload("res://game/workshop_canvas.gd")
+var out
+var before_cost := {}
+func begin(_g, _s, w): out = w
+func grade(g, c, mode, once):
+	var m = Cx.overlap_mode; var o = Cx.excuse_once
+	Cx.overlap_mode = mode; Cx.excuse_once = once
+	var t := Time.get_ticks_usec()
+	var r = Canvas.test_juror(g, c.workshop_case)
+	Cx.overlap_mode = m; Cx.excuse_once = o
+	return {"ready": r.get("ready", false), "cat": str(r.get("category", "")), "ms": (Time.get_ticks_usec() - t) / 1000, "from": r.get("before", r.get("prior", null)), "to": r.get("after", r.get("posterior", null)), "keys": r.keys()}
+func before(g, cmd, _s):
+	before_cost = Cx.overlap_cost.duplicate()
+	before_cost["t"] = Time.get_ticks_usec()
+	var a: Array = str(cmd).replace("#", "").split(" ")
+	if not a[0] in ["present", "nominate", "case"]: return
+	for c in g.board:
+		if str(c.get("n", "")) == a[-1] and c.has("workshop_case"):
+			var d := {"cmd": cmd, "day": g.w.day, "target": c.workshop_case.get("conclusion", {}), "b": {}}
+			for v in [["today", "", false], ["full", "full", false], ["teller", "teller", false], ["once", "", true]]: d.b[v[0]] = grade(g, c, v[1], v[2])
+			before_cost["t"] = Time.get_ticks_usec()
+			out.write("badge", d)
+func after(g, cmd, _r, _seq):
+	out.write("cost", {"cmd": cmd, "day": g.w.day, "ms": (Time.get_ticks_usec() - int(before_cost.t)) / 1000, "rule_ms": (int(Cx.overlap_cost.usec) - int(before_cost.usec)) / 1000, "judged": int(Cx.overlap_cost.judged) - int(before_cost.judged)})
+func finish(_g): pass

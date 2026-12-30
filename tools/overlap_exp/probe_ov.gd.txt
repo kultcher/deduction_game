@@ -1,0 +1,56 @@
+extends RefCounted
+const Cx = preload("res://workshop/connections.gd")
+var out
+var was := {}
+var seen := 0
+func begin(_g, _s, w): out = w; was = {}; seen = 0
+func snap(g) -> Dictionary:
+	var d := {}
+	for n in g.w.npcs:
+		if not n.alive or n.is_evil(): continue
+		var ev = g._workshop_evaluations.get(n.id + ":good", {})
+		if ev.is_empty(): continue
+		var ps = ev.proposal.get("connections", {})
+		if ps.is_empty() or ps.get("beside", {}).is_empty(): continue
+		d[n.id] = {"b": ps.beside.merged({"live": ps.posterior}), "cases": ps.cases.entries, "once": ps.told_once.entries, "g": g._workshop_plans.get(n.id + ":good", {}).get("prepared", {}).get("view", {}).get("cards", []), "stored": ps.get("stored", [])}
+	return d
+func rd(d):
+	var r := {}
+	for k in d: r[k] = snappedf(float(d[k]), 0.0001)
+	return r
+func before(g, _c, _s): was = snap(g)
+func after(g, cmd, _r, seq):
+	var evs: Array = g.w.dlog.entries
+	var votes := []
+	for i in range(seen, evs.size()):
+		if str(evs[i].get("type", "")) in ["vote_tally", "execution", "martyr", "game_over", "nomination"]: votes.append({"type": evs[i].type, "actor": evs[i].get("actor", ""), "target": evs[i].get("target", ""), "data": evs[i].get("data", {})})
+	seen = evs.size()
+	var now := snap(g)
+	var ch := {}
+	for w in now:
+		if was.has(w) and was[w].b == now[w].b: continue
+		var tag := {}
+		for c in now[w].g: tag[c.id] = "%s/%s/%s/%d %s" % [c.kind, c.get("source", ""), c.get("role", ""), int(c.get("night", -1)), str(c.get("data", {})).left(90)]
+		ch[w] = {"before": {}, "after": {}, "cases": []}
+		for m in now[w].b:
+			ch[w].after[m] = rd(now[w].b[m])
+			if was.has(w): ch[w].before[m] = rd(was[w].b[m])
+		for e in now[w].once:
+			if e.get("overlap", {}).is_empty(): continue
+			var q := {}
+			for t in e.overlap: q[t] = [e.overlap[t].added, e.overlap[t].full]
+			ch[w].get_or_add("once", {})[e.key] = q
+		for e in now[w].cases:
+			if e.get("overlap", {}).is_empty(): continue
+			var o: Dictionary = e.overlap.duplicate(true)
+			for t in o:
+				for k in o[t].parts: o[t].parts[k].ids = o[t].parts[k].ids.map(func(id): return tag.get(id, id))
+			ch[w].cases.append({"key": e.key, "by": e.presenter, "day": e.day, "weight": e.weight, "merged": e.merged, "shared": e.shared, "o": o})
+	var tgt := ""
+	if str(cmd).begins_with("present"): tgt = load("res://tools/probes/agency_reply.gd").case_target(g, cmd)
+	var badge := ""
+	for c in g.board:
+		if str(cmd) == "present %s" % str(c.get("n", "")): badge = str(preload("res://game/case_lift.gd").presentation_cat(g, c))
+	if ch.is_empty() and votes.is_empty(): return
+	out.write("ov", out.key(g, seq, cmd, "row").merged({"ch": ch, "ev": votes, "target": tgt, "badge": badge, "cost": Cx.overlap_cost.duplicate(), "evil": g.w.npcs.filter(func(n): return n.is_evil()).map(func(n): return n.id)}))
+func finish(_g): pass
