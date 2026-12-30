@@ -355,7 +355,9 @@ func _bluffer_answers() -> void:
 		cb.claimed_role = "confessor"
 		cb.claim_public = true
 		var told: Dictionary = {"target": c.accuser.id, "good": true, "loc": _place_of(c.accuser)} if kind == "another" else {"forgot": true, "loc": _place_of(c.d)}
-		cb.info_log = [{"role": "confessor", "day": 1, "fake": true, "shared": true, "data": told, "text": "test"}]
+		# Made up and not told yet, and the two haven't talked since: otherwise the excuse isn't offered at all (_already_said).
+		c.d.talked_with.erase(cb.id)
+		cb.info_log = [{"role": "confessor", "day": 1, "fake": true, "shared": false, "data": told, "text": "test"}]
 		var cres: Dictionary = Mind.defend_self(c.w, c.d, c.accuser.id, c.spoken)
 		check("summons_excuse" in cres.moves and not (cb.id in _speakers(cres)), "a bluffing Confessor whose reading that night says otherwise (%s) doesn't confirm a teammate (%s)" % [kind, _text(cres)])
 	# Against a good soul's excuse, it says it called someone else.
@@ -365,7 +367,7 @@ func _bluffer_answers() -> void:
 	w2.evil_plan["bluffs"][b2.id] = "confessor"
 	b2.claimed_role = "confessor"
 	b2.claim_public = true
-	b2.info_log = [{"role": "confessor", "day": 1, "fake": true, "shared": true, "data": {"target": g.accuser.id, "good": true, "loc": _place_of(g.accuser)}, "text": "test"}]
+	b2.info_log = [{"role": "confessor", "day": 1, "fake": true, "shared": false, "data": {"target": g.accuser.id, "good": true, "loc": _place_of(g.accuser)}, "text": "test"}]
 	var res2: Dictionary = Mind.defend_self(w2, g.d, g.accuser.id, g.spoken)
 	check(b2.id in _speakers(res2) and "It was" in _text(res2), "against a good soul's excuse it names another (%s)" % _text(res2))
 	# Having "forgotten" who came to that very place, it says someone did, as a real one would; it

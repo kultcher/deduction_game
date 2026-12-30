@@ -27,7 +27,7 @@ told the town they'd called Edda, and Finnegan then explained being seen out tha
 
 ## Tests
 
-- `test_confessor_excuse`: 14 new checks; five fail without the rule. Two older checks had the Confessor's answer already told before the excuse was made, which can't
+- `test_confessor_excuse`: 14 new checks; five fail without the rule. Four older checks had a Confessor's answer already told before the excuse was made, which can't
   happen now; it's untold there.
 
 ## Not measured
