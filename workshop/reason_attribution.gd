@@ -417,7 +417,39 @@ static func _attribute_target_impl(prep: Dictionary, pid: String) -> Dictionary:
 				# Kept empty: they'd have had something to say, so they say it's everything together, however mild the suspicion.
 			ranked.sort_custom(func(a, b): return float(a.get("contrib", 0.0)) > float(b.get("contrib", 0.0)))
 			out[pid] = (_within(ranked, limit, attended, self_id, own_ids) if citable.has(pid) else ranked).slice(0, MAX_REASONS_PER_TARGET)
+			var weightier: Array = outweighed_by(out[pid], loo_ctx.get("cx", {}).get("result", {}), pid)
+			if cite_what_moved and not out[pid].is_empty() and not weightier.is_empty():
+				out[pid][0]["outweighed_by"] = weightier
 	return out
+
+
+## The clues that did more against `pid` than everything in `reasons` put together, where one of the judge's groups did and none of `reasons` rests on
+## it; else []. Such a group can't be named (a reading that only clears somebody else), so a faint clue that names them was given as if it were the
+## cause: Odette nominated Edda over a Clerk's reading when a Dowser's readings, which never name Edda, had done it (playtest 80217, note 7). They say
+## it's everything together first, and the clue after it (append_elimination_fallbacks). Read from the refresh: no judgement is run.
+static func outweighed_by(reasons: Array, result: Dictionary, pid: String) -> Array:
+	var named: Dictionary = {}
+	for r in reasons:
+		named.merge(_id_set([r.get("card_id", "")] + r.get("root_ids", [])))
+	var core: Dictionary = result.get("core", {})
+	var core_ids: Array = core.get("firsthand", []).duplicate()
+	var most: float = 0.0
+	var ids: Array = []
+	var said: float = 0.0
+	for it in result.get("items", []):
+		if it.get("kind", "") == "day":
+			continue   # its cards are weighed with their night
+		if it.get("key", "") in core.get("seed", []) + core.get("members", []):
+			core_ids.append_array(it.get("cards", []))
+		var push: float = maxf(0.0, float(it.get("lean", {}).get(pid, 0.0)))
+		if it.get("cards", []).any(func(id): return named.has(str(id))):
+			said += push
+		elif push > most:
+			most = push
+			ids = it.cards
+	if core_ids.any(func(id): return named.has(str(id))):
+		said += maxf(0.0, float(core.get("lean", {}).get(pid, 0.0)))
+	return ids.duplicate() if most > said else []
 
 
 ## Measurement and test switch, on in play: off, what a person can cite is what they attended to, whatever moved them, as before Dec 29.
@@ -629,6 +661,10 @@ static func append_circumstantial(
 			reasons[pid] = list.slice(0, MAX_REASONS_PER_TARGET)
 
 
+static func _union_ids(a: Array, b: Array) -> Array:
+	return a + b.filter(func(id): return not id in a)
+
+
 static func append_elimination_fallbacks(
 	reasons: Dictionary,
 	requested: Dictionary,
@@ -649,11 +685,23 @@ static func append_elimination_fallbacks(
 	for pid in requested:
 		if pid == self_id or pid in public_good:
 			continue
-		if not reasons.get(pid, []).is_empty():
+		var given: Array = reasons.get(pid, [])
+		var weightier: Array = []
+		for r in given:
+			weightier = _union_ids(weightier, r.get("outweighed_by", []))
+		# Only how they carried themselves, where the clues did more: two that each settle it alone are both dropped, as taking out either changes
+		# nothing, and "they refused to share information" was left as the cause of near certainty (seed 300007).
+		if weightier.is_empty() and not given.is_empty() and given.all(func(r): return str(r.get("channel", "")) == "circumstantial"):
+			var clues: float = float(requested.get(pid, 0.0))
+			if clues >= Tuning.Workshop.REASON_ELIMINATION_MIN_REQ and clues > given.reduce(func(sum, r): return sum + float(r.get("contrib", 0.0)), 0.0):
+				weightier = non_ctx_roots
+		if not given.is_empty() and weightier.is_empty():
 			continue
 		var total_req: float = float(requested.get(pid, 0.0)) + float(circ_requested.get(pid, 0.0))
 		# Someone whose every reason fell short of the minimum still says this much: never silent, never a false reason (Michael, Dec 29).
-		if reasons.has(pid):
+		if not given.is_empty():
+			total_req = given.reduce(func(most, r): return maxf(most, float(r.get("contrib", 0.0))), total_req)   # it leads
+		elif reasons.has(pid):
 			total_req = maxf(total_req, MIN_SUSPECT_REQUESTED)   # however faint: the judge may suspect them where what's acted on hardly does
 		elif total_req < Tuning.Workshop.REASON_ELIMINATION_MIN_REQ:
 			continue
@@ -672,7 +720,7 @@ static func append_elimination_fallbacks(
 			"why_own": txt,
 			"why_public": txt,
 			"joint": true,
-			"root_ids": non_ctx_roots.duplicate(),
+			"root_ids": weightier.duplicate() if not given.is_empty() else non_ctx_roots.duplicate(),
 			"owners": [],
 			"fell_short": reasons.has(pid),
-		}]
+		}] + given.slice(0, MAX_REASONS_PER_TARGET - 1)
