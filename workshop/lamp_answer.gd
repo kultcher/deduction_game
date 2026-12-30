@@ -51,8 +51,8 @@ static func choices(view: Dictionary, card: Dictionary) -> Array:
 					continue
 				out.append(_choice("gift", role, who))
 	var called: Array = _confessed(view, card, night)
-	# A Confessor is never out alone: with no word from them of whom they summoned that night, someone they called is offered unnamed
-	# (Michael, Dec 30: "it counts for 2, both the confessor and the person it summons").
+	# A Confessor is never out alone, so whoever they called has an entry of their own, unnamed until they've said who (Michael, Dec 30:
+	# "I like having the separate entries for confessor and called to confess").
 	if out.any(func(c): return c.role == "confessor" and "" in summoned_by(view, card, c.who)) and "" not in called:
 		called.append("")
 	for who in called:
@@ -173,18 +173,8 @@ static func toggled(view: Dictionary, card: Dictionary, answer: Dictionary, key:
 	for c in choices(view, card):
 		offered[c.key] = c
 	var out: Array = next.get("out", []).filter(func(k): return k != key and offered.has(k))
-	var adding: bool = offered.has(key) and key not in answer.get("out", [])
-	if adding:
+	if offered.has(key) and key not in answer.get("out", []):
 		out.append(key)
-	# A Confessor brings whoever they called, and takes them away again unless another chosen Confessor called them too. The player can still
-	# take that one out alone: whoever was called may have been out anyway, and then they're counted once (Seneschal, Dec 30).
-	if offered.has(key) and offered[key].role == "confessor":
-		for who in summoned_by(view, card, offered[key].who):
-			var brought: String = _choice("gift", CONFESSED, who).key
-			if adding and offered.has(brought) and brought not in out:
-				out.append(brought)
-			elif not adding and not out.any(func(k): return offered[k].role == "confessor" and who in summoned_by(view, card, offered[k].who)):
-				out.erase(brought)
 	next["out"] = out
 	# Too many roles can't all have been out, so then nobody is passed on: the clash is the player's to act on.
 	var named: Array = []

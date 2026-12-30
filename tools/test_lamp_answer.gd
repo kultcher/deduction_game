@@ -106,32 +106,24 @@ func _run() -> void:
 	check("confessed:fenwick" not in keys.call(called, first), "nor on the word of a Confessor who has taken their claim back")
 	check(LampAnswer.check(first, {"out": ["warden:bart", "unrequited:bart"]}) == {"count": 1, "picked": 1, "unplaced": 0, "over": false}, "one person chosen for their gift and their Burden is one person out")
 
-	# A Confessor is never out alone (Michael, Dec 30). By hand again: a Confessor on the script, with and without word of whom they called.
+	# A Confessor is never out alone: whoever they called has an entry too, before anyone has said who (Michael, Dec 30). By hand again: a
+	# Confessor on the script, with and without word of whom they called.
 	var walks_two: Dictionary = view.duplicate(true)
 	walks_two.script_walkers.append("confessor")
 	var two: Dictionary = first.duplicate(true)
 	two.data = {"count": 2}
-	check("confessor" in keys.call(walks_two, two) and "confessed" in keys.call(walks_two, two), "with no Confessor heard from, someone they called is offered too (%s)" % str(keys.call(walks_two, two)))
-	check("confessed" not in keys.call(view, two), "but not on a script without one")
-	var both: Dictionary = LampAnswer.toggled(walks_two, two, {}, "confessor")
-	check(both.out == ["confessor", "confessed"] and LampAnswer.check(two, both).picked == 2, "choosing the Confessor fills two places (%s)" % str(both.out))
-	var alone: Dictionary = LampAnswer.toggled(walks_two, two, both, "confessed")
-	check(alone.out == ["confessor"] and LampAnswer.check(two, alone).unplaced == 1, "whoever was called can be taken out: they may have been out anyway")
-	check(LampAnswer.toggled(walks_two, two, both, "confessor").out.is_empty(), "taking the Confessor out takes both")
-	check(LampAnswer.toggled(walks_two, two, {"out": ["confessor"]}, "poisoner").out == ["confessor", "poisoner"], "an answer saved with the Confessor alone is left as it was")
+	check("confessor" in keys.call(walks_two, two) and "confessed" in keys.call(walks_two, two) and "confessed" not in keys.call(view, two), "with no Confessor heard from, someone called to confess is offered, unnamed, and only where there could be one (%s)" % str(keys.call(walks_two, two)))
+	check("confessed" not in keys.call(walks_two, _count(view, 0)), "nor on Night 0, when a Confessor summons nobody")
+	check(LampAnswer.toggled(walks_two, two, {}, "confessor").out == ["confessor"], "each is chosen on its own")
 	walks_two.cards.append({"id": "cc", "kind": "claim", "role": "confessor", "subject": "odette", "source": "odette"})
 	var call_1: Dictionary = {"id": "h1", "kind": "report", "role": "confessor", "source": "odette", "night": 1, "data": {"target": "fenwick", "good": true, "loc": "market"}, "observed_at": {"day": 1, "phase": "night"}}
 	walks_two.cards.append(call_1)
-	var told: Dictionary = LampAnswer.toggled(walks_two, two, {}, "confessor:odette")
-	check(told.out == ["confessor:odette", "confessed:fenwick"] and "confessed" not in keys.call(walks_two, two), "one who has said whom they called brings that person, by name (%s)" % str(told.out))
-	check(told.positive == ["odette", "fenwick"], "and both are named as out")
-	# Two who say they're the Confessor: each brings their own.
-	walks_two.cards.append({"id": "cd", "kind": "claim", "role": "confessor", "subject": "dorian", "source": "dorian"})
-	check(["confessed:fenwick", "confessed"].all(func(k): return k in keys.call(walks_two, two)), "a second claimant who hasn't said adds someone unnamed")
-	check(LampAnswer.toggled(walks_two, two, {}, "confessor:dorian").out == ["confessor:dorian", "confessed"], "and brings them")
-	check(LampAnswer.toggled(walks_two, two, LampAnswer.toggled(walks_two, two, told, "confessor:dorian"), "confessor:odette").out == ["confessor:dorian", "confessed"], "taking one out leaves the other's")
+	check("confessed:fenwick" in keys.call(walks_two, two) and "confessed" not in keys.call(walks_two, two), "once they've said who, it's that person")
 	call_1.data.target = str(two.source)
-	check(LampAnswer.toggled(walks_two, two, {}, "confessor:odette").out == ["confessor:odette"], "called the Lamplighter: they count only others, so it's one")
+	check(not keys.call(walks_two, two).any(func(k): return k.begins_with("confessed")), "and nobody when it was the Lamplighter, who counts only others")
+	call_1.data.target = "fenwick"
+	walks_two.cards.append({"id": "cd", "kind": "claim", "role": "confessor", "subject": "dorian", "source": "dorian"})
+	check(["confessed:fenwick", "confessed"].all(func(k): return k in keys.call(walks_two, two)), "a second claimant who hasn't said leaves someone unnamed too")
 
 	var model = CanvasModel.new(view)
 	var answer := {}
