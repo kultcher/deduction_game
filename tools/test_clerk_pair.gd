@@ -77,6 +77,15 @@ func _lead() -> void:
 	d.talked_with[f.c.id] = 2
 	Evil.add_intel(w, d, "heard_reading", f.c.id, 0.0, "test", {"role": "clerk", "entry": f.e.duplicate(true), "hearer": d.id, "teller": f.c.id})   # injected: told in private
 	check(lead.call(f.a) == half, "a reading told to evil in private counts the same")
+	# Passed on in private by somebody else, who hides whose reading it was (Codex on #1692). Heard as the game hears it.
+	d.intel.clear()
+	var item: Dictionary = {"kind": "reading", "from": f.c.id, "entry": f.e.duplicate(true), "relay": true}
+	Evil.note_heard(w, d, out, item)
+	check(d.intel.values().any(func(it): return bool(it.get("anon", false))), "the Demon wasn't told whose reading it is")
+	check(lead.call(f.a) == half, "a reading passed on with no name attached counts the same")
+	for it in d.intel.values():
+		it["entry"]["data"]["pair"] = [out.id, f.c.id]   # injected: some other pair
+	check(lead.call(f.a) == 0.0, "having heard some other pair from that Clerk tells it nothing of these two")
 
 func _careful() -> void:
 	var f: Dictionary = _deal()

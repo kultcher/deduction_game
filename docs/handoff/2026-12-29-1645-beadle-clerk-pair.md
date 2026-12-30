@@ -48,6 +48,12 @@ role named is one that hides, and speaks to the pair first. A careless one tells
 - `test_own_night_knowledge`: an evil Medium's invented sighting of the listener is now built at a real deal's meeting (`FixtureSeeds.told_relay`). Searched for as it happened,
   it no longer came up in 60 seeds, as the Demon chooses some victims differently. It was the one suite failing in the complete run on `538a3f205` (52593684216), golden aside.
 
+## After review (Codex on #1692)
+
+- **A pair heard with no name attached counts too.** When somebody passes a Clerk's reading on in private and hides whose it was, the Demon still knows both names and the gift, so it gets the same lead. It had been ignored.
+- **It must have heard that very reading,** not just any reading from that Clerk.
+- Golden is identical with this in. `test_clerk_pair` has checks for both.
+
 ## Not measured
 
 Who wins, and games the player leads.

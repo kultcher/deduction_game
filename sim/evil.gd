@@ -1858,8 +1858,10 @@ static func clerk_pair_lead(w, d, n, role: String) -> float:
 			if str(e.get("role", "")) != "clerk" or not n.id in pair or e.get("disowned", false) or Gifts.withdrawn(e):
 				continue
 			var night: int = int(e.get("day", -1))
+			# Heard with no name attached counts too: the Demon still knows both names and the gift (Codex on #1692). It must have heard this very reading.
 			if not told_town(w, src.id, night, "clerk") and not d.intel.values().any(func(it): return str(it.get("kind", "")) == "heard_reading" and str(it.get("about", "")) == src.id \
-					and not it.get("anon", false) and str(it.get("role", "")) == "clerk" and plausibly_heard(d, it)):
+					and str(it.get("role", "")) == "clerk" and it.get("entry") is Dictionary and int(it["entry"].get("day", -1)) == night \
+					and it["entry"].get("data", {}).get("pair", []) == pair and plausibly_heard(d, it)):
 				continue
 			var named: String = str(e.data.get("role", ""))
 			if not known_claimants(w, d, named).is_empty():
