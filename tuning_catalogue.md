@@ -949,6 +949,7 @@ reads through another tuning constant. An unindexed value is not necessarily unu
 | `REASON_LOO_MAX_OTHER_CARDS` | `6` |  | `workshop/reason_attribution_base.gd` |
 | `REASON_CIRCUMSTANTIAL_MIN_APPLIED` | `0.007` | Was 0.01: scaled by the acting squash (0.7) with the acting layer, as REASON_MIN_SUSPECT_REQUESTED, since an incident's applied push is measured on what the NPC acts on. | `workshop/reason_attribution.gd` |
 | `REASON_ELIMINATION_MIN_REQ` | `0.15` |  | `workshop/reason_attribution.gd` |
+| `REASON_FAINT_SHARE` | `0.2` | A reason someone can name is faint when it did less than this share of their suspicion. If something they can't name did more, they say it's the reports considered together first, and that reason after it (playtest 80217, note 7). Higher, and more people say only that. | `workshop/reason_attribution.gd` |
 | `SPOKEN_CAUSE_MIN_SHARE` | `0.25` | Someone's spoken reason (workshop/suspicion_cause.gd): how much of the suspicion must go without a card for it to be named, how many cards are tried, for the card itself and for what it doesn't fit, and the most of one night's accounts there may be to try one of them: each try takes a fifth of a second or so, and seconds with more. Proposed. | `workshop/suspicion_cause.gd` |
 | `SPOKEN_CAUSE_TESTS` | `2` |  | `workshop/suspicion_cause.gd` |
 | `SPOKEN_BESIDE_TESTS` | `2` |  | `workshop/suspicion_cause.gd` |
