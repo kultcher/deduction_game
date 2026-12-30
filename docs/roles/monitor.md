@@ -112,6 +112,8 @@ beside a Monitor never quite clears anyone.
 - **A bluffer keeps its cover.** If it knows someone claims to be the Lamplighter, it says a Lamplighter passed, because a real Monitor would have learned of one. It doesn't when evil is framing that person,
   since "nobody" then catches them out (Dec 27).
 - **The same goes for anyone who claims a gift that walks and would have crossed its street,** teammates included (Dec 28).
+- **A teammate's agreed bluff counts before it's claimed,** once the two have talked (Michael, Dec 30: "Go with option A on Monitor"). In playtest 97629 Constance said nobody had walked by, the night before Desmond claimed to be the Lamplighter, and the clash did more than anything to turn the town on Desmond.
+  A pair who never talked can still clash.
 - **Every reading has a reason.** With nobody to account for or to frame, it says "nobody", or names a Minion that isn't in play and fits the night (Dec 28):
   - **The Maniac** only if that night's kill was on its street.
   - **The Changeling** rarely, because it gives framed people a way to explain away sightings. After day 2, only if there have already been unexpected night sightings.
@@ -166,7 +168,7 @@ The hints it can give are "a night-sight gift" and "a gift of true callings".
 |---|---|---|
 | 1 | It really saw someone on its street that night | The gift that person claims. If it knows none: the frame's (if the frame lives there), one that would have passed (row 3), or a Minion that fits |
 | 2 | The frame lives on its street (60% of the time) | The frame's claimed gift if they walk. Otherwise the Demon, for the Demon frame on a night it walked to a kill; or a Minion that fits |
-| 3 | Someone claims a gift that walks and would have crossed its street, a teammate who has claimed it before the town included | That gift. Not for anyone evil frames |
+| 3 | Someone claims a gift that walks and would have crossed its street, a teammate who has claimed it before the town included, and one it has talked with who is set to bluff it (Dec 30) | That gift. Not for anyone evil frames |
 | 4 | A teammate needs covering (40% of the time) | Nobody passed |
 | 5 | Otherwise | Half the time nobody, half the time a Minion that fits. Always nobody if none does |
 
@@ -177,7 +179,7 @@ The hints it can give are "a night-sight gift" and "a gift of true callings".
   - the Changeling, 1 time in 5, and after day 2 only if the town has heard of someone out at night who hasn't claimed a gift that walks;
   - one that stays home, 1 time in 20, and only with a Confessor on the script who isn't known to be dead.
   - None, on a night evil believes the Sexton's bell kept Minions in.
-- **It never names** a Monitor, the claimed gift of someone who died before that day, a teammate's unclaimed bluff, or the real role of an evil teammate living on its street.
+- **It never names** a Monitor, the claimed gift of someone who died before that day, the unclaimed bluff of a teammate it hasn't talked with, or the real role of an evil teammate living on its street.
 - It sometimes repeats a Minion it named before, while that one still fits.
 
 ## The values
@@ -199,4 +201,4 @@ The hints it can give are "a night-sight gift" and "a gift of true callings".
 
 # Part 3. Where they differ
 
-*Nowhere now. Michael agreed with all four of the draft's suggestions on Dec 28, and added rules for the broken reading, evil's bluff and the deal. All seven are built (Dec 29; Part 2 describes them).*
+*Nowhere now. Michael agreed with all four of the draft's suggestions on Dec 28, and added rules for the broken reading, evil's bluff and the deal. All seven are built (Dec 29; Part 2 describes them). The rule for a teammate's unclaimed bluff followed on Dec 30.*
