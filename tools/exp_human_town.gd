@@ -6,6 +6,7 @@ const Cx = preload("res://workshop/connections.gd")
 var tag := {"seq": 0, "cmd": ""}
 var out: FileAccess
 var kinds := {}
+var full = null
 func _w(d: Dictionary) -> void:
 	out.store_line(JSON.stringify(d)); out.flush()
 func _round(d: Dictionary) -> Dictionary:
@@ -20,6 +21,15 @@ func _init():
 	out = FileAccess.open(a[1], FileAccess.WRITE)
 	if "--live" in a: Cx.exp_live = a[a.find("--live") + 1]
 	if "--modes" in a: Cx.exp_modes = Array(a[a.find("--modes") + 1].split(","))
+	if "--full" in a:   # -- LOG OUTDIR --passive --full SEED: the styles_full probe over a town with nobody playing
+		var w = load("res://tools/probes/probe_out.gd").new(a[a.find("--full") + 2], int(a[a.find("--full") + 1]))
+		full = load("res://tools/probes/styles_full.gd").new()
+		var got: Dictionary = _passive(evs, {"n": 0}, w)
+		full.finish(got.g)
+		w.close()
+		print("done")
+		quit()
+		return
 	Cx.exp_log = func(g, n, cx):
 		if n.is_evil() or n.is_shadow: return
 		var d := _state(g, "mind")
@@ -136,8 +146,9 @@ func _events(g, seen: Dictionary) -> void:
 	seen.n = evs.size()
 
 ## A player who does nothing: declines, waits, hears nominations and never votes yes.
-func _passive(evs: Array, seen: Dictionary) -> Dictionary:
+func _passive(evs: Array, seen: Dictionary, writer = null) -> Dictionary:
 	var g = Replay.new_game(evs)
+	if full != null: full.begin(g, 0, writer)
 	g.stream_meeting = false
 	for i in 400:
 		var c := ""

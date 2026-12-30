@@ -2036,6 +2036,8 @@ static func refresh(view: Dictionary, case_data: Dictionary, listener: Dictionar
 		own["memory"] = memory
 		run["case_data"] = case_data
 		run["held"] = held
+		if exp_keep_args:
+			exp_args[str(listener.get("id", ""))] = {"view": view, "case_data": case_data, "listener": listener.duplicate(false), "held": held.duplicate(), "core_state": core_state.duplicate(true), "today": today}
 		exp = _exp_all(run, by_id, item_list, values, core_state, own, ids, lift, [held_back, passed_over])
 		own.erase("memory")
 		if exp_live != "" and exp[exp_live].has("result"):
@@ -2874,6 +2876,8 @@ static func judge_for_profile(g, value: Dictionary, profile: Dictionary = {}) ->
 static var exp_modes: Array = []
 static var exp_live: String = ""
 static var exp_log: Callable = Callable()
+static var exp_keep_args: bool = false   # tools/probes/styles_full.gd: what each mind was last weighed on, to weigh again without some of it
+static var exp_args: Dictionary = {}
 ## Styles: whether what a fresh case of the player's cites counts in full whatever someone's style (the version before 10 pm UTC, Dec 29). Off: a style shapes
 ## how a case lands too, and fades only as people die, at full strength with nine of ten alive, half with seven, gone by five (Michael, Dec 29: "Those
 ## values seem reasonable for styles affecting cases").
@@ -3331,6 +3335,13 @@ const ST_FURTHER := 0.25   # and further ones at this share, half of what's with
 const ST_HOLD := 0.5
 const ST_NIGHT := ["sighting", "alibi", "coverage", "refusal", "own_face", "trace", "location", "evening"]
 
+## How a clue is sorted, as the Empiricist sorts it: "physical", what anyone could see or find (sightings, alibis, traces, where people were by day or evening, and
+## a gift that only says who was out); "gift", what someone claims to be or to have read; "other", what nobody told (deaths, hangings, work, the player's notes).
+static func exp_sort(c: Dictionary) -> String:
+	if c.kind in ST_NIGHT or c.kind == "watch_log" or (c.kind == "report" and str(c.get("role", "")) in NIGHT_ROLES):
+		return "physical"
+	return "gift" if c.kind in ["report", "claim", "secret_claim", "town_hall"] else "other"
+
 static func _exp_styles_of(m: String, run: Dictionary) -> String:
 	var k: String = m.substr(1).get_slice(":", 0).trim_suffix("r")
 	if k != "M":
@@ -3344,6 +3355,18 @@ static func _exp_style(m: String, run: Dictionary, by_id: Dictionary, item_list:
 	var kinds: String = _exp_styles_of(m, run)
 	var ramp: bool = m.get_slice(":", 0).ends_with("r")
 	var how: String = m.get_slice(":", 1) if ":" in m else ""
+	# "...x": the shared-gift exemption nobody has decided on: an Empiricist takes in full whatever is about a gift two people claim. Only counted.
+	var spare: Dictionary = {}
+	if how.ends_with("x"):
+		how = how.trim_suffix("x")
+		var by_role: Dictionary = {}
+		for id in by_id:
+			if by_id[id].kind == "claim" and str(by_id[id].get("role", "")) != "":
+				var at: Dictionary = by_role.get_or_add(str(by_id[id].role), {})
+				at[str(by_id[id].get("subject", by_id[id].get("source", "")))] = true
+		for r in by_role:
+			if by_role[r].size() > 1:
+				spare[r] = by_role[r]
 	var up_by: float = ST_UP_TWO if how == "2x" else ST_UP
 	var down_by: float = float(ST_IGNORE.get(how, ST_DOWN))
 	var by_by: float = float(ST_IGNORE.get(how, ST_BYSTANDER))
@@ -3369,17 +3392,21 @@ static func _exp_style(m: String, run: Dictionary, by_id: Dictionary, item_list:
 		return names_of[id]
 	# How much each clue counts on each person, by what kind of clue it is.
 	var factor := func(id, p: String) -> float:
+		if "G" in kinds or "P" in kinds:   # sG, sP, only to measure: gift evidence, or physical evidence, turned to nothing after it's weighed, their own too
+			return 0.0 if exp_sort(by_id[id]) == ("gift" if "G" in kinds else "physical") else 1.0
 		if not theirs.call(id):
 			return 1.0
 		var c: Dictionary = by_id[id]
 		var f := 1.0
+		if "Z" in kinds:   # sZ, only to measure: nothing any style can turn down counts
+			return 1.0 if my in named.call(id) else 0.0
 		if "S" in kinds:
 			f = up_by if c.kind == "report" else 1.0
 			if not p in named.call(id) and str(c.get("source", "")) != p:
 				f = by_by
 		elif "E" in kinds:
 			var night: bool = c.kind in ST_NIGHT or (c.kind == "report" and str(c.get("role", "")) in NIGHT_ROLES)
-			f = up_by if night else down_by if c.kind in ["report", "claim", "secret_claim", "town_hall"] else 1.0
+			f = up_by if night else 1.0 if spare.get(str(c.get("role", "")), {}).has(str(c.get("source", ""))) and c.kind in ["report", "claim"] else down_by if c.kind in ["report", "claim", "secret_claim", "town_hall"] else 1.0
 		f = lerpf(1.0, f, force)
 		return maxf(f, 1.0) if my in named.call(id) else f   # what others say of the listener, they can check against what they know
 	# How much a whole item counts on someone: by the cards in it that are about them, if any are (a night's pile holds everyone's sightings and
