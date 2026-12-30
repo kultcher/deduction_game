@@ -33,9 +33,54 @@ func check(ok: bool, label: String) -> void:
 
 func _init() -> void:
 	_run()
+	_listed_or_missing()
 	_friend_heard()
 	print("Coroner, the judge's half: %d checks, %d failures" % [checks, fails])
 	quit(1 if fails > 0 else 0)
+
+
+## Where listeners end up: a Seer the list names looks better than one it leaves out (Michael, Dec 25). Every good listener in the towns of a fixed
+## cohort, the first ten seeds: 8 listeners in 4 towns, about 8 points apart on average. Over 60 seeds (32 listeners, 16 towns) the one left out was suspected about 14 points more, on
+## average, with the Demon having to be alive and without; it came out level for 4 listeners, and the other way for one (100001's Edda, by 3 points: see
+## _weighed) with it, none without (Lantern, Dec 30).
+func _listed_or_missing() -> void:
+	var gaps: Array = []
+	var turned: Array = []
+	for sd in range(Seeds.SEEDS_FROM, Seeds.SEEDS_FROM + 10):
+		var g = Seeds.play_to_meeting(sd, 2, 7, dealt_from())
+		if g == null:
+			continue
+		var c = g.w.living_with_role("coroner")
+		var s = g.w.living_with_role("seer")
+		var dead: Array = g.w.npcs.filter(func(m): return not m.alive and int(m.death_day) == 1)
+		if c == null or s == null or c.is_evil() or s.is_evil() or dead.is_empty():
+			continue
+		for l in g.w.living_good():
+			if l == c or l == s or not g._workshop_plans.get(l.id + ":good", {}).has("prepared"):
+				continue
+			var prepared: Dictionary = g._workshop_plans[l.id + ":good"].prepared
+			var chance := func(roles: Array) -> float:
+				Caches.clear_all()
+				var v: Dictionary = prepared.view.duplicate(true)
+				var other: String = v.people.filter(func(p): return not p.id in [c.id, s.id, l.id, dead[0].id])[0].id
+				v.cards = v.cards.filter(func(x): return not str(x.get("source", "")) in [c.id, s.id]) + [
+					{"id": "see", "fact_id": "see", "kind": "report", "source": s.id, "role": "seer", "data": {"pair": [dead[0].id, other], "yes": false}, "night": 1,
+						"observed_at": {"day": 1, "phase": "night"}, "reported_at": {"day": 2, "phase": "evening"}, "text": "see"},
+					{"id": "list", "fact_id": "list", "kind": "report", "source": c.id, "role": "coroner", "data": {"target": dead[0].id, "chosen": 1, "align": "good", "roles": roles}, "night": -1,
+						"observed_at": {"day": 2, "phase": "morning"}, "reported_at": {"day": 2, "phase": "evening"}, "text": "list"}]
+				var held: Array = v.cards.filter(func(x): return not x.get("context_only", false)).map(func(x): return str(x.id))
+				return float(Connections.refresh(v, Solver.empty_case(), prepared.listener, held).posterior[s.id])
+			var listed: float = chance.call(["demon", "seer"])
+			var missing: float = chance.call(["demon"])
+			gaps.append(missing - listed)
+			if missing < listed - 0.0005:
+				turned.append("%d %s: %.3f listed, %.3f missing" % [sd, l.id, listed, missing])
+	check(gaps.size() >= 8, "listeners to ask in a fixed ten seeds (%d)" % gaps.size())
+	if gaps.is_empty():
+		return
+	var mean: float = gaps.reduce(func(a, b): return a + b, 0.0) / gaps.size()
+	check(mean > 0.05, "listeners suspect a Seer more when the list leaves them out, by %.0f points on average (expected about 8 here)" % (100.0 * mean))
+	check(turned.size() <= 1, "and at most one of them the other way: %s" % str(turned))
 
 
 ## The friend's word by the way it really travels: they speak after the list, a listener who had heard nothing of the choice remembers it as
@@ -245,9 +290,8 @@ func _weighed(view: Dictionary, plan: Dictionary, f: Dictionary, list: Callable,
 	var off: Dictionary = susp.call([seer, list.call({"align": "good", "roles": ["demon"]})])
 	var bare: Dictionary = susp.call([seer])
 	print("  the Seer evil: %s with no list, %s listed, %s missing; the Coroner: %s listed, %s missing" % [bare.posterior[f.s], on.posterior[f.s], off.posterior[f.s], on.posterior[f.c], off.posterior[f.c]])
-	# What the list itself says of the Seer, and then everything weighed at once. Not where the listener ends up: they weigh in pieces, and a clue is only
-	# weighed together with their own once it bears on them enough. In seed 100001, now that the Demon must be alive, the list naming the Seer does and
-	# the one leaving them out just doesn't, which moves the Seer more than the list's own difference (Lantern, Dec 30).
+	# What the list itself says of the Seer, and then everything weighed at once. Where listeners end up is _listed_or_missing's, over several towns: they
+	# weigh in pieces, and this one weighs the list naming the Seer together with their own clues, but not quite the one leaving them out (Lantern, Dec 30).
 	var says := func(r: Dictionary) -> float: return float(r["items"].filter(func(it): return "list" in it.cards)[0].lean[f.s])
 	check(says.call(off) > says.call(on), "to a listener the list says worse of a Seer it leaves out than of one on it (%+.2f, %+.2f)" % [says.call(off), says.call(on)])
 	var at_once := func(cards: Array) -> float:
