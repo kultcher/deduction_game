@@ -4,7 +4,8 @@
 ##   python3 tools/sweep_shard.py ... --probe res://tools/probes/whole_team.gd --out DIR
 extends RefCounted
 
-const EVENTS := ["vote_tally", "execution", "kill", "game_over"]
+# A Martyr who dies in the condemned person's place is a hanging too, logged as its own event: the Martyr is its actor (Codex on #1695).
+const EVENTS := ["vote_tally", "execution", "martyr", "kill", "game_over"]
 
 var out = null
 var _last: Dictionary = {}
@@ -41,7 +42,7 @@ func _look(g, cmd: String, seq: int) -> void:
 	for i in range(_seen, evs.size()):
 		var e: Dictionary = evs[i]
 		if str(e.get("type", "")) in EVENTS:
-			out.write("whole_team", out.key(g, seq, cmd, "row").merged({"t": "ev", "type": e.type, "target": e.get("target", ""), "data": e.get("data", {}), "evil": evil, "alive": alive}))
+			out.write("whole_team", out.key(g, seq, cmd, "row").merged({"t": "ev", "type": e.type, "actor": e.get("actor", ""), "target": e.get("target", ""), "data": e.get("data", {}), "evil": evil, "alive": alive}))
 	_seen = evs.size()
 	for n in g.w.npcs:
 		if not n.alive or n.is_evil():

@@ -54,6 +54,8 @@ def read(rows):
         d = r["day"]
         if r["t"] == "ev" and r["type"] == "execution":
             hanged[d].append((r["target"], r["data"].get("align") == "evil"))
+        if r["t"] == "ev" and r["type"] == "martyr":   # died in the place of whoever was to hang
+            hanged[d].append((r["actor"], r["actor"] in r["evil"]))
         if r["t"] == "mind":
             first.setdefault((d, r["who"]), r)
             if hanged:
