@@ -215,7 +215,7 @@ static func _queue_reactions(w, st: Dictionary, s, facts: Array) -> void:
 			for x in accused:
 				if x == l.id or not w.by_id.has(x):
 					continue
-				var clears_x: bool = l.info_log.any(func(e): return not e.get("shared", false) and x in Gifts.clears(e) and not Gifts.withdrawn(e))
+				var clears_x: bool = l.info_log.any(func(e): return not e.get("shared", false) and x in Gifts.clears(e) and not Gifts.withdrawn(e) and not load("res://sim/safety_lie.gd").is_made_up(e))
 				if clears_x:
 					trigger = 3
 					subject = x
@@ -1307,8 +1307,11 @@ static func _go_public(w, n, lines: Array, facts: Array, share_readings: bool = 
 	if share_readings and load("res://sim/scripted_case.gd").holds_readings(w, n):
 		share_readings = false
 	# Standing by a safety lie, its real readings would give it away: it keeps them until it takes the lie back (Codex on #1512).
+	# Asked for the reading its claimed gift would have, it may give a harmless one (Michael, Dec 29); nothing else.
+	var made_up: Dictionary = {}
 	if load("res://sim/safety_lie.gd").standing(n) != "":
-		share_readings = false
+		made_up = load("res://sim/safety_lie.gd").reading(w, n) if asked and share_readings else {}
+		share_readings = not made_up.is_empty()
 	var newly_claimed: bool = not n.claim_public
 	if not n.claim_public:
 		var claim: String = w.evil_plan["bluffs"][n.id] if n.is_evil() else load("res://sim/safety_lie.gd").claim_of(n)
@@ -1336,7 +1339,7 @@ static func _go_public(w, n, lines: Array, facts: Array, share_readings: bool = 
 		var PsychRole = preload("res://sim/roles/psychologist.gd")
 		var shared_this_turn: Array = []
 		for e in n.info_log:
-			if e["shared"] or e.get("disowned", false) or Burdens.withholds_for_beloved(w, n, e):
+			if e["shared"] or e.get("disowned", false) or Burdens.withholds_for_beloved(w, n, e) or (not made_up.is_empty() and e != made_up):
 				continue
 			if e.get("quiet", false):
 				if not asked and not newly_claimed:
@@ -1373,7 +1376,7 @@ static func _go_public(w, n, lines: Array, facts: Array, share_readings: bool = 
 			facts.append(pub_fact)
 			facts.append_array(PsychRole.companion_facts(w, n, e))
 			var is_false_pub: bool = not bool(e.get("true", not e.get("fake", false)))
-			var f_why_pub: String = ("lying" if n.is_evil() else "misled") if is_false_pub else ""
+			var f_why_pub: String = ("lying" if n.is_evil() or e == made_up else "misled") if is_false_pub else ""
 			for l in w.living():
 				if l != n:
 					# Everyone else hears it firsthand too: a reading about others that its own

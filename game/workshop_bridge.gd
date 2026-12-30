@@ -223,6 +223,8 @@ static func _listener(input: Dictionary, n, now: Dictionary, w = null) -> void:
 		if str(key).ends_with(":3"):
 			input.listener.own_outings[str(key).trim_suffix(":3")] = not str(n.history[key]).begins_with("home")
 	for e in n.info_log:
+		if preload("res://sim/safety_lie.gd").is_made_up(e):
+			continue   # made up to stay safe: they know it shows nothing
 		var card = _reading(n.id, e)
 		if e.get("disowned", false):
 			input.listener.disowned_reports.append(Evidence.normalize_card(card).id)

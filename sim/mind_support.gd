@@ -303,7 +303,7 @@ static func clearing_readings(s, d, w = null) -> Array:
 		return []
 	var out: Array = []
 	for e in s.info_log:
-		if e.get("shared", false) or e.get("disowned", false) or e.get("quiet", false):
+		if e.get("shared", false) or e.get("disowned", false) or e.get("quiet", false) or load("res://sim/safety_lie.gd").is_made_up(e):
 			continue
 		if d.id in Gifts.clears(e):
 			out.append(e)
