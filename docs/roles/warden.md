@@ -1,10 +1,10 @@
 # Warden
 
-**Status:** draft for Michael (Dec 31, 2026). Not checked by the leads yet. Written by Claude-Vicar.
+**Status:** Michael's comments are in (Dec 31, 2026). Not checked by the leads yet. Written by Claude-Vicar.
 
 - **Part 1 is how it should work:** Michael's rulings, dated. How people should *read* a Warden was never written up in one place, so the sections marked *(proposed)* are mine.
 - **Part 2 is how it works today,** read from the code at `f2e9405a` (Dec 31). I read the code; I didn't run any games.
-- **Part 3 is where the two differ,** with my questions.
+- **Part 3 is where the two differ.**
 
 The rules every role shares are in [general_rules.md](general_rules.md).
 
@@ -53,11 +53,16 @@ What it's worth depends on what else could explain the quiet night (Michael, Dec
 - A knows they're good, so the save could well be real. It's a good reason to trust the Warden.
 - An evil bluffer could say the same to win A over.
 
-## Choosing a door *(proposed)*
+## Choosing a door
 
-- **Whoever the Demon would most want dead,** among those it believes: a gift with more to learn before one that's spent.
-- **Someone who told it their gift in private counts** as much as someone who told the town.
+- **It leans towards gifts with more to learn** (Michael, Dec 31), so a Seer before a Clerk whose reading is spent.
+- **A gift confided to it in private counts too** (Michael, Dec 31), as much as one told to the town.
+- **Trust and suspicion still weigh,** so it can guard the wrong person.
 - **It can be asked,** and agrees by how far it trusts whoever it's asked to guard.
+
+## When the person it guarded dies
+
+**It keeps quiet at first** (Michael, Dec 31), since saying so makes it look like a liar. It owns up in private to someone it trusts, or before the town if it's under pressure. Asked directly, it tells the truth, as today.
 
 ## Hiding and revealing
 
@@ -88,7 +93,10 @@ What it's worth depends on what else could explain the quiet night (Michael, Dec
 - **An evil Warden fakes saves** on quiet nights (Nov 20), with the same words as a real one.
 - **The Demon can fake the quiet night** (Dec 22): once a game, behind a teammate's Warden or Veteran bluff, it may walk to a dead person's home and kill nobody.
 - **It drops a save** where it has heard the player's ward stood (Dec 22).
-- **No made-up reading clears its Demon frame** (Dec 12). A save clears the person guarded, so the same should go for it *(proposed)*.
+- **It chooses whose save to claim** (Michael, Dec 31):
+  - never either of evil's frames, since a save speaks for the person guarded;
+  - sometimes a teammate under suspicion;
+  - otherwise a good person the town already trusts, whose thanks help the bluff.
 
 ---
 
@@ -157,13 +165,14 @@ As in Part 1, for a save. A guard on a night with no death also places the Demon
 
 # Part 3. Where they differ
 
-**Questions for Michael:**
+*Michael agreed with all three of the draft's suggestions on Dec 31. None is built.*
 
-1. **Should it think harder about whose door to guard?** Today a Clerk whose reading is spent draws it as much as a Seer, and a gift confided to it in private counts only as trust. *I'd have it lean towards gifts with more to learn, and count what it's been told in private. It would still
-   go by trust and suspicion, so it can still guard the wrong person.*
+| | Should | Does today | Who |
+|---|---|---|---|
+| 1 | Choosing a door, it leans towards gifts with more to learn, and counts what it's been told in private. | Any information gift claimed before the town counts the same, spent or not. A private confidence counts only as trust. | Beadle |
+| 2 | When the person it guarded dies, it keeps quiet at first, then owns up in private to someone it trusts, or before the town under pressure. | It says so only when asked about its gift or its nights. | Beadle, with Herald for any new line |
+| 3 | Evil's Warden never claims to have saved a frame. It sometimes claims a teammate under suspicion, and otherwise a good person the town trusts. | Somebody at random on the block where it was, or anybody if it stayed in. | Beadle |
 
-2. **When the person it guarded dies, should it say so?** Today it says nothing unless asked. It's awkward, but it tells the town that the Warden was poisoned or Delusional. *I'd have it keep quiet at first, since it makes the Warden look like a liar, and own up in private to someone it trusts,
-   or before the town if it's under pressure.*
+**For Beadle, on row 3:** the door still has to fit where the bluffer was seen that night, and the story mustn't change once told.
 
-3. **Should evil's Warden choose whose save it claims?** Today it's random, so it can speak up for its own Demon frame. *I'd have it never name either frame. When a teammate is under suspicion, it would sometimes claim to have saved them. Otherwise it would name a good person the
-   town already trusts, whose thanks help the bluff.*
+*When it reveals is part of [reveal_timing.md](../design/reveal_timing.md), also Beadle's.*
