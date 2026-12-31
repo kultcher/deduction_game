@@ -145,5 +145,6 @@ Ideally a machine (or a fresh Windows user account) with no Godot and no .NET SD
   Herald's rename moves it to `app_userdata\No Saints at Sundown\`. Ticking
   `application/config/use_custom_user_dir` would make it `%APPDATA%\No Saints at Sundown\`,
   which is easier to tell testers.
-- **The icon**: the exe has Godot's icon until an `.ico` is set (`application/icon` in the
-  Windows preset).
+- **The icon** (settled, Michael, Dec 31): the Demon's mask on the setting sun, `assets/ui/app_icon.ico` for the exe and
+  `app_icon.png` for the window. The versions without the art are marked `no_art` in their presets, which turns the icon
+  off (`config/icon.no_art` in `project.godot`), so their exe keeps the plain blue square it had.
