@@ -1457,3 +1457,6 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
 - **2026-12-30 (how a sighting fits a claim is counted once; Michael, Dec 30):** Where the nights are weighed as one group, they're read beside the claims of whoever they name. A case citing a sighting and such a claim read the two together again and added
   the result a second time: in seed 300009 Finnegan's own Warden claim excused them being out twice. → A case adds nothing for that fit, whether it helps the person or hurts them. What those cards say beside the case's other cards still counts.
   `test_claim_fit_once`, `test_connections_cases`.
+- **2026-12-31 (a Medium learns what the dead person was; Michael, Dec 29 and 30):** A Medium can learn a dead person's real gift, or a Burden they never told. → The judge reads it as the Medium's own reading (`workshop/medium_told.gd`), not
+  something passed on. From a good Medium whose gift worked it's true, and says the dead person was good, so someone living who claims that gift or Burden lied. An evil Medium's says nothing, and a broken gift could have it wrong. It's read
+  beside the claims it bears on. Not read: whom an Unrequited person loved, as a reason they were seen out. `test_medium_told`.
