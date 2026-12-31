@@ -37,6 +37,7 @@ Start with [general_rules.md](general_rules.md), which every role builds on.
 | [Martyr](martyr.md) | Michael's comments are in (Dec 31); unchecked by the leads |
 | [Sexton](sexton.md) | Michael's comments are in (Dec 31); unchecked by the leads |
 | [Veteran](veteran.md) | Michael's comments are in (Dec 31); unchecked by the leads |
+| [Diviner](diviner.md) | Experimental, with a placeholder name. Draft, waiting for Michael's comments (Dec 31); unchecked by the leads |
 
 **When each role reveals its gift** is in [reveal_timing.md](../design/reveal_timing.md) (Michael, Dec 29).
 
