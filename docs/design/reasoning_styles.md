@@ -1,9 +1,25 @@
 # Reasoning styles: small modules, mixed per person (Claude-Vicar, Dec 29, 2026)
 
-**Status: for testing. Nothing here is in the game.** Michael and Vicar talked it through on Dec 29, after playtest 90566 and a brainstorm Michael had with Astra. Lantern has tested it as an experiment ([results](reasoning_styles_results.md)), and Michael has put it **on hold, not shelved** (Dec 29).
+**Status: a smaller version is being built (Michael, Dec 31).** Lantern builds it with intent to merge, and Michael sees the tests first. Nothing is in the game yet. See [the smaller version](#the-smaller-version-michael-dec-31). The rest of this note is the wider design it came from.
+
+**Before that:** Michael and Vicar talked it through on Dec 29, after playtest 90566 and a brainstorm Michael had with Astra. Lantern has tested it as an experiment ([results](reasoning_styles_results.md)), and Michael put it on hold, not shelved (Dec 29), until Dec 31.
 It carries on from [human_town.md](human_town.md).
 
 Lines marked *(Michael)* are Michael's. The rest is Vicar's proposal, and every number is a starting point for the test.
+
+## The smaller version (Michael, Dec 31)
+
+**The goal:** "primarily to change the early game, and ensure that the town doesn't just find its 3 evils and hang them successively with no friction."
+
+| Style | How they weigh clues |
+|---|---|
+| **Empiricist** | As below: sightings, alibis and traces count for more, readings and gift claims for less |
+| **"Believer"** (a working name, not final) | The opposite: readings and gift claims count for more, sightings, alibis and traces for less |
+| **Normal** | As now |
+
+- **In a ten-person town, five people have a style and five are normal.** It's two of one style and three of the other, and which gets the extra is random.
+- **The other styles are left out for now:** the Simplifier, Conspiracist, Stubborn and Mercenary.
+- **Still open:** how many in a seven-person town, how strong a style is, and how the player learns someone's style.
 
 ## The aim
 
