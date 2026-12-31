@@ -54,8 +54,10 @@
 | **Seer** | Day 3 at the earliest | A "yes", and more so several that point at one person | |
 | **Sexton** | Once it has walked | | Doesn't volunteer it before then |
 | **Surveyor** | Day 1 | | |
-| **Veteran** | As late as possible, or it baits | Surviving an attack: it always comes out at the next meeting (Michael, Dec 31) | |
+| **Veteran** | As late as possible, or it baits | Surviving an attack: it always comes out at the next meeting (Michael, Dec 31). *Built separately, see below* | |
 | **Warden** | Day 3 at the earliest | | Prefers to stay hidden longer |
+
+**The Veteran's attack is built separately** (Michael, Dec 31). Always coming out after surviving one isn't part of the timing version being measured now. It goes in Beadle's batch with the other Warden, Martyr, Sexton and Veteran changes, after the Psychologist's. See [the role](../roles/veteran.md).
 
 **Not covered:** the Dowser, since Michael expects it will probably go. It keeps today's timing until that's settled.
 
