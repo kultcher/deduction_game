@@ -59,7 +59,7 @@
 
 **The Veteran's attack is built separately** (Michael, Dec 31). Always coming out after surviving one isn't part of the timing version being measured now. It goes in Beadle's batch with the other Warden, Martyr, Sexton and Veteran changes, after the Psychologist's. See [the role](../roles/veteran.md).
 
-**Not covered:** the Dowser, since Michael expects it will probably go. It keeps today's timing until that's settled.
+**Not covered:** the old Dowser. The Diviner is replacing it and taking its name (Michael, Dec 31), and keeps the Diviner's row above.
 
 ## The Coroner's special rules
 
