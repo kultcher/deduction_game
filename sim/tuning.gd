@@ -420,7 +420,7 @@ class Roles:
 	const PSYCHOLOGIST = {
 		"conversation_nudge": 0.5,
 		## Evil's bluff (docs/roles/psychologist.md, Part 3, rows 3 and 5). How often it names the lie of a teammate hanged that day, or past
-		## saving, when it heard one: Michael's "usually" (Dec 31). The number is a proposal, waiting for him.
+		## saving, when it heard one: "usually", 3 times in 4 (Michael, Dec 31).
 		"bluff_bus_chance": 0.75,
 		## With nobody to bus or frame, how often it says nothing was false: "about 1 night in 4 on Day 1, and 1 in 10 after" (Michael, Dec 31).
 		"bluff_none_false_day1": 0.25,
