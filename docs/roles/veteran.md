@@ -1,10 +1,10 @@
 # Veteran
 
-**Status:** draft for Michael (Dec 31, 2026). Not checked by the leads yet. Written by Claude-Vicar.
+**Status:** Michael's comments are in (Dec 31, 2026). Not checked by the leads yet. Written by Claude-Vicar.
 
 - **Part 1 is how it should work:** Michael's rulings, dated. How people should *read* a Veteran was only partly written up, so the sections marked *(proposed)* are mine.
 - **Part 2 is how it works today,** read from the code (Dec 31), with figures from 32 test games.
-- **Part 3 is where the two differ,** with my questions.
+- **Part 3 is where the two differ.**
 
 The rules every role shares are in [general_rules.md](general_rules.md).
 
@@ -46,6 +46,8 @@ A claimed Veteran killed by the Demon had either been attacked before, or lost i
 
 **When it reveals (Michael, Dec 29):** As late as possible, or it baits. See [reveal_timing.md](../design/reveal_timing.md). Not built.
 
+**Surviving an attack always brings it out** (Michael, Dec 31: "100%, should always come out the night after surviving an attack"). It tells the town at the next meeting. The Demon already knows the attack failed, so hiding gains nothing.
+
 **Baiting** (Michael, Dec 24): a confident Veteran may claim a gift the Demon wants dead, so that the Demon wastes an attack on it. See [good_lies.md](../design/good_lies.md#5-baiting). Not built.
 
 ## With other readings *(proposed)*
@@ -69,6 +71,10 @@ A claimed Veteran killed by the Demon had either been attacked before, or lost i
 - **The Demon doesn't want to waste an attack on it.** Its Poisoner can break the gift first, and they then kill it the same night.
 - **They don't want it alive at the end,** so that comes before other targets (Dec 24).
 - **An evil Veteran can claim an attack that never happened** (Dec 22), when the Demon gives up its kill to fake a quiet night. It says the attacker came from its frame's block.
+- **It can claim a real quiet night too, when a Warden stopped the Demon** (Michael, Dec 31). Evil knows the attack failed, and the town only sees that nobody died.
+  - **It waits for the meeting first.** If anyone says the player's ward worked, it makes nothing up, since a ward that worked is always announced there.
+  - **Otherwise it can claim the attack,** even against a real Warden's claim of the save.
+  - **It's more careful when that Warden is well trusted.**
 
 ---
 
@@ -127,10 +133,13 @@ After surviving an attack it has no rule of its own about when to say so. Of the
 
 # Part 3. Where they differ
 
-**Questions for Michael:**
+*Michael answered the draft's two questions on Dec 31. Neither change is built.*
 
-1. **Should surviving an attack be what brings it out?** Today it mostly speaks up the next day, but only because it claims early anyway. Once it's holding out "as late as possible", it might sit on the clue. *I'd have it tell the town at the very next meeting. The Demon already knows the attack failed, so hiding
-   gains nothing, and it's likely to be killed soon: 10 of the 15 were.*
+| | Should | Does today | Who |
+|---|---|---|---|
+| 1 | Having survived an attack, it always tells the town at the next meeting. | No rule of its own. Six of eight came out the next day, and two a day later. | Beadle |
+| 2 | When a Warden stops the Demon, evil's Veteran can claim the attack at the meeting, unless somebody has said the player's ward worked. It's more careful against a well-trusted Warden. | It can only claim a quiet night the Demon faked for it. | Beadle |
 
-2. **Should evil's Veteran be able to claim a real quiet night?** Today it can only use one the Demon faked. But when a Warden or your ward stops the Demon, evil knows the attack failed, and the town only sees that nobody died. *I'd let a sharp one sometimes say "it came for me", from its frame's block. It
-   spoils a true Warden's save and points at the frame. It wouldn't try if it has heard that your ward stopped the Demon, or if a real Warden has already told of the save.*
+**For Beadle, on row 2:** the choice is made at the meeting, once the ward's news would be out, not when the night's lies are made up. The block should still be its frame's, never the Demon's own or its own, as for the faked night.
+
+*When it reveals is part of [reveal_timing.md](../design/reveal_timing.md), also Beadle's.*
