@@ -1,10 +1,10 @@
 # Sexton
 
-**Status:** draft for Michael (Dec 31, 2026). Not checked by the leads yet. Written by Claude-Vicar.
+**Status:** Michael's comments are in (Dec 31, 2026). Not checked by the leads yet. Written by Claude-Vicar.
 
 - **Part 1 is how it should work:** Michael's rulings, dated. How people should *read* a Sexton was only partly written up, so the sections marked *(proposed)* are mine.
 - **Part 2 is how it works today,** read from the code (Dec 31), with figures from 32 test games.
-- **Part 3 is where the two differ,** with my questions.
+- **Part 3 is where the two differ.**
 
 The rules every role shares are in [general_rules.md](general_rules.md).
 
@@ -36,6 +36,14 @@ The rules every role shares are in [general_rules.md](general_rules.md).
 - **Nobody hears it.** Neither the town nor evil knows, unless the Sexton says so.
 - **The Sexton never knows whether it worked** (Nov 21, Dec 7).
 
+## Choosing the night
+
+**It saves the bell for when it matters** (Michael, Dec 31). It leans towards two moments:
+- **the night before a likely hanging,** when the town has settled on someone and a Scion or Revenant could be about;
+- **a night when somebody it trusts has a reading worth keeping clean,** and there could be a Poisoner.
+
+It still feels some hurry, since the Demon may kill it first. A dull one rings as now.
+
 ## Reading "I tolled the bell on the second night" *(proposed)*
 
 If you believe it:
@@ -54,6 +62,7 @@ If something happened that the bell should have stopped, such as a curse the nex
 **When it reveals (Michael, Dec 29):** Once it has walked. It doesn't volunteer the gift before then. See [reveal_timing.md](../design/reveal_timing.md). Not built.
 
 - **It keeps the toll quiet while the bell holds.** Asked where it was, it won't say, but it never lies.
+- **It can confide in one person it trusts while the bell holds** (Michael, Dec 31), when a hanging that matters is coming that day, so the bell can be used. It doesn't tell the whole town, since evil would hear.
 - **From the morning after that it's open about it.** Pressed hard, it tells early.
 
 ## With other readings *(proposed)*
@@ -75,6 +84,7 @@ If something happened that the bell should have stopped, such as a curse the nex
 ## Evil's side
 
 - **An evil Sexton fakes a toll** (Nov 30), told in the same words and at the same time as a real one.
+- **The fake toll does a job** (Michael, Dec 31): a night when it was seen out, so that the toll explains the walk, or one when its Poisoner struck, so that the town trusts the poisoned reading. It keeps to nights a real Sexton might choose.
 - **Evil goes by what it's told.** Once it has heard of a toll, it believes its Minions' gifts were stopped.
 - **It's little reason to kill,** and less once the bell has rung.
 
@@ -138,13 +148,16 @@ It holds back hard while the bell holds, then comes out readily from the second 
 
 # Part 3. Where they differ
 
-**Questions for Michael:**
+*Michael agreed with all three of the draft's suggestions on Dec 31. None is built.*
 
-1. **Should it save the bell for when it matters?** Today it rings by the third night, whatever is going on. *I'd have it lean towards two moments. One is the night before a likely hanging, when the town has settled on someone and a Scion or Revenant could be about. The other is when somebody it trusts
-   has a reading worth keeping clean and there could be a Poisoner. It would still feel some hurry, since the Demon kills about a quarter before they ring. A dull one would go on ringing as now.*
+| | Should | Does today | Who |
+|---|---|---|---|
+| 1 | It saves the bell for the night before a likely hanging that a Scion or Revenant could spoil, or for a night with a reading worth keeping clean from a Poisoner. A dull one rings as now. | It goes by hangings, deaths and how few are left. Everyone who lived to the third night had rung by then. | Beadle |
+| 2 | While the bell holds, it can confide in one person it trusts, when a hanging that matters is coming that day. | It keeps quiet unless asked by someone it trusts, or pressed. | Beadle, with Herald for the line, which Michael approves |
+| 3 | Evil's fake toll explains a walk somebody saw, or covers a night its Poisoner struck. | Any night a real one might ring. | Beadle |
 
-2. **Should it tell someone while the bell still holds?** Today the town hears only when it's too late to use. *I'd have it confide in one person it trusts the next day, when a hanging that matters is coming: "If we're to hang them, let it be today." It wouldn't tell the whole town, since evil would hear. Any new
-   line would come to you first.*
+**For Beadle:**
+- **Row 1 goes by what the Sexton could know:** the script, who the town suspects, and what it's been told. It never knows which Minions are in play.
+- **The town doubts a Sexton that never tolls.** If a real one waits longer, that doubt has to start later too, and so does evil's fake. Lantern owns the doubt.
 
-3. **Should evil's fake toll do a job?** Today it's any night a real one might ring. *I'd have it pick a night that helps: one when it was seen out, so that the toll explains the walk, or one when its Poisoner struck, so that the town trusts the poisoned reading. It would still keep to nights a real Sexton
-   might choose.*
+*When it reveals is part of [reveal_timing.md](../design/reveal_timing.md), also Beadle's.*
