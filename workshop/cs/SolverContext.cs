@@ -1,7 +1,9 @@
 using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
+using System.Threading;
 
 namespace Demonologist.Workshop;
 
@@ -322,6 +324,183 @@ internal static class SolverContext
         LiveProfilesCache[owned] = result;
     }
 
+    internal readonly struct NightSliceVal
+    {
+        public readonly double H0;
+        public readonly double H1;
+        public readonly double H2;
+        public readonly double H3;
+        public readonly double H4;
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public NightSliceVal(double h0, double h1, double h2, double h3, double h4)
+        {
+            H0 = h0;
+            H1 = h1;
+            H2 = h2;
+            H3 = h3;
+            H4 = h4;
+        }
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public double Get(int haunt) => haunt switch
+        {
+            0 => H0,
+            1 => H1,
+            2 => H2,
+            3 => H3,
+            _ => H4,
+        };
+    }
+
+    internal readonly struct NightSliceKey : IEquatable<NightSliceKey>
+    {
+        public readonly int PersonIdx;
+        public readonly int Night;
+        public readonly int AlignCode;
+        public readonly int CurrentAlign;
+        public readonly int EffProfKind;
+        public readonly int RoleCode;
+        public readonly int GiftRepDest;
+        public readonly int Flags; // bit 0 = sextonTolled
+        public readonly int MediumVictimMask;
+        public readonly long ExtraRateBits;
+        public readonly int[] Homes;
+        public readonly int[] Deaths;
+        public readonly int[] DemonSlice;
+        public readonly int[] NightCardInts;
+        public readonly double[] NightCardDoubles;
+        private readonly int _hash;
+
+        public NightSliceKey(
+            int personIdx,
+            int night,
+            int alignCode,
+            int currentAlign,
+            int effProfKind,
+            int roleCode,
+            int giftRepDest,
+            int flags,
+            int mediumVictimMask,
+            long extraRateBits,
+            int[] homes,
+            int homesHash,
+            int[] deaths,
+            int deathsHash,
+            int[] demonSlice,
+            int demonHash,
+            int[] nightCardInts,
+            double[] nightCardDoubles,
+            int nightCardsHash)
+        {
+            PersonIdx = personIdx;
+            Night = night;
+            AlignCode = alignCode;
+            CurrentAlign = currentAlign;
+            EffProfKind = effProfKind;
+            RoleCode = roleCode;
+            GiftRepDest = giftRepDest;
+            Flags = flags;
+            MediumVictimMask = mediumVictimMask;
+            ExtraRateBits = extraRateBits;
+            Homes = homes;
+            Deaths = deaths;
+            DemonSlice = demonSlice;
+            NightCardInts = nightCardInts;
+            NightCardDoubles = nightCardDoubles;
+            unchecked
+            {
+                int h = 17;
+                h = h * 31 + personIdx;
+                h = h * 31 + night;
+                h = h * 31 + alignCode;
+                h = h * 31 + currentAlign;
+                h = h * 31 + effProfKind;
+                h = h * 31 + roleCode;
+                h = h * 31 + giftRepDest;
+                h = h * 31 + flags;
+                h = h * 31 + mediumVictimMask;
+                h = h * 31 + (int)(extraRateBits ^ (extraRateBits >> 32));
+                h = h * 31 + homesHash;
+                h = h * 31 + deathsHash;
+                h = h * 31 + demonHash;
+                h = h * 31 + nightCardsHash;
+                _hash = h;
+            }
+        }
+
+        public bool Equals(NightSliceKey other)
+        {
+            if (_hash != other._hash
+                || PersonIdx != other.PersonIdx
+                || Night != other.Night
+                || AlignCode != other.AlignCode
+                || CurrentAlign != other.CurrentAlign
+                || EffProfKind != other.EffProfKind
+                || RoleCode != other.RoleCode
+                || GiftRepDest != other.GiftRepDest
+                || Flags != other.Flags
+                || MediumVictimMask != other.MediumVictimMask
+                || ExtraRateBits != other.ExtraRateBits
+                || Homes.Length != other.Homes.Length
+                || Deaths.Length != other.Deaths.Length
+                || DemonSlice.Length != other.DemonSlice.Length
+                || NightCardInts.Length != other.NightCardInts.Length
+                || NightCardDoubles.Length != other.NightCardDoubles.Length)
+                return false;
+            if (!Homes.AsSpan().SequenceEqual(other.Homes)) return false;
+            if (!Deaths.AsSpan().SequenceEqual(other.Deaths)) return false;
+            if (!DemonSlice.AsSpan().SequenceEqual(other.DemonSlice)) return false;
+            if (!NightCardInts.AsSpan().SequenceEqual(other.NightCardInts)) return false;
+            for (int i = 0; i < NightCardDoubles.Length; i++)
+            {
+                if (BitConverter.DoubleToInt64Bits(NightCardDoubles[i]) != BitConverter.DoubleToInt64Bits(other.NightCardDoubles[i]))
+                    return false;
+            }
+            return true;
+        }
+
+        public override bool Equals(object? obj) => obj is NightSliceKey other && Equals(other);
+        public override int GetHashCode() => _hash;
+    }
+
+    private const int NightSliceCacheCap = 65536;
+    private static readonly object NightSliceClearLock = new();
+    private static readonly ConcurrentDictionary<NightSliceKey, NightSliceVal> NightSliceCache = new();
+    public static bool NightSliceCacheEnabled = true;
+    private static long _nightSliceHits;
+    private static long _nightSliceMisses;
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static bool TryGetNightSlice(in NightSliceKey key, out NightSliceVal result)
+    {
+        if (NightSliceCache.TryGetValue(key, out result))
+        {
+            Interlocked.Increment(ref _nightSliceHits);
+            return true;
+        }
+        Interlocked.Increment(ref _nightSliceMisses);
+        return false;
+    }
+
+    public static void StoreNightSlice(in NightSliceKey key, in NightSliceVal val)
+    {
+        if (NightSliceCache.Count >= NightSliceCacheCap)
+        {
+            lock (NightSliceClearLock)
+            {
+                if (NightSliceCache.Count >= NightSliceCacheCap)
+                {
+                    NightSliceCache.Clear();
+                }
+            }
+        }
+        NightSliceCache[key] = val;
+    }
+
+    public static long[] GetNightSliceCacheStats() =>
+        new long[] { NightSliceCache.Count, Volatile.Read(ref _nightSliceHits), Volatile.Read(ref _nightSliceMisses) };
+
     public static void Clear()
     {
         UniverseStride3Cache.Clear();
@@ -338,6 +517,9 @@ internal static class SolverContext
         RoleConstraintMemos.Clear();
         RoleConstraintMemos.TrimExcess();
         LiveProfilesCache.Clear();
+        NightSliceCache.Clear();
+        Interlocked.Exchange(ref _nightSliceHits, 0);
+        Interlocked.Exchange(ref _nightSliceMisses, 0);
     }
 
     public static int CachedUniverseCount => UniverseStride3Cache.Count;

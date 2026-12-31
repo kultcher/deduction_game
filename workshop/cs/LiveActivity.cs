@@ -1793,24 +1793,25 @@ internal static class LiveActivityKernel
         }
 
         var reportsByNight = BuildReportsByNight(nights, relevantIndices, cardInts);
+        var nightPrep = BuildNightPrepared(nights, reportsByNight, personHomes, personDeathBeforeNight, demonAttackEvents, cardInts, cardDoubles, cardCount);
 
         void EvalPerson(int p)
         {
             int b = p * stride;
             outBuf[b] = ComputePersonLikelihoodCore(
                 p, AlignGood, nights, reportsByNight, personHomes, personDeathBeforeNight,
-                demonAttackEvents, hasCurse, curseFrom, curseUntil, cardInts, cardDoubles, cardCount);
+                demonAttackEvents, hasCurse, curseFrom, curseUntil, cardInts, cardDoubles, cardCount, nightPrep);
             outBuf[b + 1] = ComputePersonLikelihoodCore(
                 p, AlignMinion, nights, reportsByNight, personHomes, personDeathBeforeNight,
-                demonAttackEvents, hasCurse, curseFrom, curseUntil, cardInts, cardDoubles, cardCount);
+                demonAttackEvents, hasCurse, curseFrom, curseUntil, cardInts, cardDoubles, cardCount, nightPrep);
             outBuf[b + 2] = ComputePersonLikelihoodCore(
                 p, AlignDemon, nights, reportsByNight, personHomes, personDeathBeforeNight,
-                demonAttackEvents, hasCurse, curseFrom, curseUntil, cardInts, cardDoubles, cardCount);
+                demonAttackEvents, hasCurse, curseFrom, curseUntil, cardInts, cardDoubles, cardCount, nightPrep);
             if (includeConverted)
             {
                 outBuf[b + 3] = ComputePersonLikelihoodCore(
                     p, AlignConverted, nights, reportsByNight, personHomes, personDeathBeforeNight,
-                    demonAttackEvents, hasCurse, curseFrom, curseUntil, cardInts, cardDoubles, cardCount);
+                    demonAttackEvents, hasCurse, curseFrom, curseUntil, cardInts, cardDoubles, cardCount, nightPrep);
             }
         }
 
@@ -2113,6 +2114,245 @@ internal static class LiveActivityKernel
         return reportsByNight;
     }
 
+    private sealed class NightSlicePrep
+    {
+        public int[] Homes = Array.Empty<int>();
+        public int HomesHash;
+        public int[] Deaths = Array.Empty<int>();
+        public int DeathsHash;
+        public int[][] DemonSlices = Array.Empty<int[]>();
+        public int[] DemonHashes = Array.Empty<int>();
+        public int[] MediumVictimMasks = Array.Empty<int>();
+        public int[][] NightCardInts = Array.Empty<int[]>();
+        public double[][] NightCardDoubles = Array.Empty<double[]>();
+        public int[] NightCardHashes = Array.Empty<int>();
+        public int[] SextonTolledMasks = Array.Empty<int>();
+        public long[][] ClaimWalkRateBits = Array.Empty<long[]>();
+        public int[][] GiftRepDests = Array.Empty<int[]>(); // [n][p * 4 + slot], slot: 0=NW(1),1=Warden(2),2=Medium(5),3=Confessor(9)
+    }
+
+    private static int HashIntArray(int[] arr)
+    {
+        unchecked
+        {
+            int h = 17 + arr.Length;
+            for (int i = 0; i < arr.Length; i++) h = h * 31 + arr[i];
+            return h;
+        }
+    }
+
+    private static NightSlicePrep BuildNightPrepared(
+        List<int> nights,
+        int[][] reportsByNight,
+        int[] personHomes,
+        int[] personDeathBeforeNight,
+        int[] demonAttackEvents,
+        int[] cardInts,
+        double[] cardDoubles,
+        int cardCount)
+    {
+        int nPeople = personHomes.Length;
+        int nNights = nights.Count;
+        var prep = new NightSlicePrep
+        {
+            Homes = (int[])personHomes.Clone(),
+            Deaths = (int[])personDeathBeforeNight.Clone(),
+            DemonSlices = new int[nNights][],
+            DemonHashes = new int[nNights],
+            MediumVictimMasks = new int[nNights],
+            NightCardInts = new int[nNights][],
+            NightCardDoubles = new double[nNights][],
+            NightCardHashes = new int[nNights],
+            SextonTolledMasks = new int[nNights],
+            ClaimWalkRateBits = new long[nNights][],
+            GiftRepDests = new int[nNights][],
+        };
+        prep.HomesHash = HashIntArray(prep.Homes);
+        prep.DeathsHash = HashIntArray(prep.Deaths);
+
+        // Parse leading demon attack header once (matches BuildProfilePaths).
+        int hMinion = 250;
+        int hMinionItself = -1;
+        int hDelayed = 0;
+        int homeNights = 0;
+        int headerEnd = 0;
+        for (int h = 0; h + 1 < demonAttackEvents.Length && demonAttackEvents[h] > -10 && demonAttackEvents[h] < 0; h += 2)
+        {
+            if (demonAttackEvents[h] == -3) hMinion = demonAttackEvents[h + 1];
+            else if (demonAttackEvents[h] == -4) hMinionItself = demonAttackEvents[h + 1];
+            else if (demonAttackEvents[h] == -2) hDelayed = demonAttackEvents[h + 1];
+            else if (demonAttackEvents[h] == -5) homeNights = demonAttackEvents[h + 1];
+            headerEnd = h + 2;
+        }
+        bool delayedDemon = hDelayed > 0;
+
+        // Collect all KindSummon indices once (SummonChance applies when night >= 1).
+        var summons = new List<int>(nPeople);
+        for (int c = 0; c < cardCount; c++)
+        {
+            if (cardInts[c * CardStride] == KindSummon)
+            {
+                summons.Add(c);
+            }
+        }
+        long stayHomeBits = BitConverter.DoubleToInt64Bits(StayHomeWalk);
+
+        for (int ni = 0; ni < nNights; ni++)
+        {
+            int night = nights[ni];
+            // Demon slice for this night (header scalars + home bit + matching attack pair).
+            int matchKey = delayedDemon ? -(night + 10) : night;
+            int foundVictim = -2;
+            for (int e = headerEnd; e + 1 < demonAttackEvents.Length; e += 2)
+            {
+                if (demonAttackEvents[e] == matchKey)
+                {
+                    foundVictim = demonAttackEvents[e + 1];
+                    break;
+                }
+            }
+            int homeBit = (night >= 0 && night < 31 && (homeNights & (1 << night)) != 0) ? 1 : 0;
+            int[] dSlice = { hMinion, hMinionItself, hDelayed, homeBit, foundVictim };
+            prep.DemonSlices[ni] = dSlice;
+            prep.DemonHashes[ni] = HashIntArray(dSlice);
+
+            // Medium victim mask: which people are dead before `night` and were attacked by the demon on deathNight - 1.
+            int medMask = 0;
+            for (int p = 0; p < nPeople; p++)
+            {
+                if (night < personDeathBeforeNight[p]) continue;
+                for (int e = 0; e + 1 < demonAttackEvents.Length; e += 2)
+                {
+                    if (demonAttackEvents[e + 1] == p && demonAttackEvents[e] + 1 == personDeathBeforeNight[p])
+                    {
+                        medMask |= 1 << p;
+                        break;
+                    }
+                }
+            }
+            prep.MediumVictimMasks[ni] = medMask;
+
+            // Night cards (reportsByNight[ni]) + KindSummon cards (for night >= 1).
+            int[] rCards = reportsByNight[ni];
+            int sCount = night >= 1 ? summons.Count : 0;
+            int totalC = rCards.Length + sCount;
+            int[] ncInts = new int[totalC * CardStride];
+            double[] ncDbls = new double[totalC * 2];
+            int ch;
+            unchecked
+            {
+                ch = 17 + totalC;
+                for (int i = 0; i < rCards.Length; i++)
+                {
+                    int src = rCards[i];
+                    int sOff = src * CardStride;
+                    int dOff = i * CardStride;
+                    for (int k = 0; k < CardStride; k++)
+                    {
+                        int v = (k == 8 || k == 15) ? 0 : cardInts[sOff + k];
+                        ncInts[dOff + k] = v;
+                        ch = ch * 31 + v;
+                    }
+                    double d0 = cardDoubles[src * 2];
+                    double d1 = cardDoubles[src * 2 + 1];
+                    ncDbls[i * 2] = d0;
+                    ncDbls[i * 2 + 1] = d1;
+                    long b0 = BitConverter.DoubleToInt64Bits(d0);
+                    long b1 = BitConverter.DoubleToInt64Bits(d1);
+                    ch = ch * 31 + (int)(b0 ^ (b0 >> 32));
+                    ch = ch * 31 + (int)(b1 ^ (b1 >> 32));
+                }
+                for (int si = 0; si < sCount; si++)
+                {
+                    int src = summons[si];
+                    int sOff = src * CardStride;
+                    int dstIdx = rCards.Length + si;
+                    int dOff = dstIdx * CardStride;
+                    for (int k = 0; k < CardStride; k++)
+                    {
+                        int v = (k == 8 || k == 15) ? 0 : cardInts[sOff + k];
+                        ncInts[dOff + k] = v;
+                        ch = ch * 31 + v;
+                    }
+                    double d0 = cardDoubles[src * 2];
+                    double d1 = cardDoubles[src * 2 + 1];
+                    ncDbls[dstIdx * 2] = d0;
+                    ncDbls[dstIdx * 2 + 1] = d1;
+                    long b0 = BitConverter.DoubleToInt64Bits(d0);
+                    long b1 = BitConverter.DoubleToInt64Bits(d1);
+                    ch = ch * 31 + (int)(b0 ^ (b0 >> 32));
+                    ch = ch * 31 + (int)(b1 ^ (b1 >> 32));
+                }
+            }
+            prep.NightCardInts[ni] = ncInts;
+            prep.NightCardDoubles[ni] = ncDbls;
+            prep.NightCardHashes[ni] = ch;
+
+            // Per-person SextonTolled, ClaimWalkRateBits, and GiftRepDests from full cardInts.
+            int sexMask = 0;
+            long[] cwBits = new long[nPeople];
+            for (int p = 0; p < nPeople; p++) cwBits[p] = stayHomeBits;
+            int[] grd = new int[nPeople * 4];
+            for (int i = 0; i < grd.Length; i++) grd[i] = -1;
+
+            for (int c = 0; c < cardCount; c++)
+            {
+                int off = c * CardStride;
+                int kind = cardInts[off];
+                int flags = cardInts[off + 1];
+                if ((flags & FlagQuoted) != 0) continue;
+
+                if (kind == KindReport)
+                {
+                    int rc = cardInts[off + 7];
+                    int srcP = cardInts[off + 2];
+                    if (srcP < 0 || srcP >= nPeople) continue;
+                    if (rc == MoveRoleSexton && cardInts[off + 17] == night)
+                    {
+                        sexMask |= 1 << srcP;
+                    }
+                    if (cardInts[off + 9] == night)
+                    {
+                        int slot = rc switch
+                        {
+                            MoveRoleNightwatch => 0,
+                            MoveRoleWarden => 1,
+                            MoveRoleMedium => 2,
+                            MoveRoleConfessor => 3,
+                            _ => -1,
+                        };
+                        if (slot >= 0 && grd[srcP * 4 + slot] < 0)
+                        {
+                            int blkSlot = rc == MoveRoleWarden ? 10 : 11;
+                            if (cardInts[off + blkSlot] >= 0)
+                            {
+                                grd[srcP * 4 + slot] = cardInts[off + blkSlot];
+                            }
+                        }
+                    }
+                }
+                else if (kind == KindSecretClaim && (flags & FlagClaimWalks) != 0
+                    && night >= cardInts[off + 18] && night <= cardInts[off + 19])
+                {
+                    int subj = cardInts[off + 3];
+                    if (subj >= 0 && subj < nPeople)
+                    {
+                        double curR = BitConverter.Int64BitsToDouble(cwBits[subj]);
+                        double candR = SolverBridge.GodotLerpf(StayHomeWalk, 0.55, cardDoubles[c * 2]);
+                        if (candR > curR)
+                        {
+                            cwBits[subj] = BitConverter.DoubleToInt64Bits(candR);
+                        }
+                    }
+                }
+            }
+            prep.SextonTolledMasks[ni] = sexMask;
+            prep.ClaimWalkRateBits[ni] = cwBits;
+            prep.GiftRepDests[ni] = grd;
+        }
+        return prep;
+    }
+
     private static double ComputePersonLikelihoodCore(
         int personIdx,
         int alignCode,
@@ -2126,13 +2366,124 @@ internal static class LiveActivityKernel
         int curseUntil,
         int[] cardInts,
         double[] cardDoubles,
-        int cardCount)
+        int cardCount,
+        NightSlicePrep? nightPrep = null)
     {
         Span<int> profKinds = stackalloc int[3];
         Span<double> profWeights = stackalloc double[3];
         BuildProfileWeights(personIdx, alignCode, cardInts, cardDoubles, cardCount, profKinds, profWeights, out int profCount, out int roleCode);
 
         int nNights = nights.Count;
+        bool useCache = nightPrep != null && SolverContext.NightSliceCacheEnabled;
+        if (useCache)
+        {
+            SolverContext.NightSliceVal[] nightVals = new SolverContext.NightSliceVal[nNights];
+            double totalC = 0.0;
+            for (int pr = 0; pr < profCount; pr++)
+            {
+                int profKind = profKinds[pr];
+                double profW = profWeights[pr];
+                for (int n = 0; n < nNights; n++)
+                {
+                    int night = nights[n];
+                    int currentAlign = alignCode;
+                    if (alignCode == AlignConverted)
+                    {
+                        int nightTick = night * 4 + 3;
+                        currentAlign = (hasCurse && nightTick >= curseFrom && nightTick < curseUntil) ? AlignMinion : AlignGood;
+                    }
+                    int effProfKind = (alignCode == AlignConverted && currentAlign == AlignMinion) ? ProfMinion : profKind;
+                    int sexBit = (nightPrep!.SextonTolledMasks[n] & (1 << personIdx)) != 0 ? 1 : 0;
+                    int medMask = (effProfKind == ProfGift && roleCode == MoveRoleMedium) ? nightPrep.MediumVictimMasks[n] : 0;
+                    int giftSlot = roleCode switch
+                    {
+                        MoveRoleNightwatch => 0,
+                        MoveRoleWarden => 1,
+                        MoveRoleMedium => 2,
+                        MoveRoleConfessor => 3,
+                        _ => -1,
+                    };
+                    int giftRepDest = (effProfKind == ProfGift && giftSlot >= 0) ? nightPrep.GiftRepDests[n][personIdx * 4 + giftSlot] : -1;
+                    long extraRateBits = effProfKind == ProfOrdinary ? nightPrep.ClaimWalkRateBits[n][personIdx] : 0L;
+
+                    var key = new SolverContext.NightSliceKey(
+                        personIdx, night, alignCode, currentAlign, effProfKind, roleCode,
+                        giftRepDest, sexBit, medMask, extraRateBits,
+                        nightPrep.Homes, nightPrep.HomesHash,
+                        nightPrep.Deaths, nightPrep.DeathsHash,
+                        nightPrep.DemonSlices[n], nightPrep.DemonHashes[n],
+                        nightPrep.NightCardInts[n], nightPrep.NightCardDoubles[n], nightPrep.NightCardHashes[n]);
+
+                    if (SolverContext.TryGetNightSlice(in key, out SolverContext.NightSliceVal cached))
+                    {
+                        nightVals[n] = cached;
+                        continue;
+                    }
+
+                    var paths = BuildProfilePaths(
+                        personIdx, night, effProfKind, roleCode, personHomes, personDeathBeforeNight,
+                        demonAttackEvents, cardInts, cardDoubles, cardCount);
+                    int pathCount = paths.Count;
+                    int[] nightCards = reportsByNight[n];
+                    double[][] tablesE = new double[BlockCount][];
+                    for (int e = 0; e < BlockCount; e++)
+                    {
+                        double[] products = new double[pathCount];
+                        for (int pi = 0; pi < pathCount; pi++)
+                        {
+                            PathSpec path = paths[pi];
+                            double p = path.Weight;
+                            FaceReset();
+                            for (int ci = 0; ci < nightCards.Length; ci++)
+                            {
+                                p *= Observed(nightCards[ci], cardInts, cardDoubles, personIdx, e, path, currentAlign, alignCode);
+                            }
+                            p *= FaceClose();
+                            products[pi] = p;
+                        }
+                        tablesE[e] = products;
+                    }
+                    double h0 = 0.0, h1 = 0.0, h2 = 0.0, h3 = 0.0, h4 = 0.0;
+                    for (int haunt = 0; haunt < BlockCount; haunt++)
+                    {
+                        double sum = 0.0;
+                        for (int e = 0; e < BlockCount; e++)
+                        {
+                            double eveningP = e == haunt ? 0.7 : 0.1;
+                            double[] prods = tablesE[e];
+                            for (int pi = 0; pi < prods.Length; pi++)
+                            {
+                                sum += eveningP * prods[pi];
+                            }
+                        }
+                        switch (haunt)
+                        {
+                            case 0: h0 = sum; break;
+                            case 1: h1 = sum; break;
+                            case 2: h2 = sum; break;
+                            case 3: h3 = sum; break;
+                            default: h4 = sum; break;
+                        }
+                    }
+                    var val = new SolverContext.NightSliceVal(h0, h1, h2, h3, h4);
+                    SolverContext.StoreNightSlice(in key, in val);
+                    nightVals[n] = val;
+                }
+
+                // Exact haunt -> night contraction order matching uncached path.
+                for (int haunt = 0; haunt < BlockCount; haunt++)
+                {
+                    double weight = profW / (double)BlockCount;
+                    for (int n = 0; n < nNights; n++)
+                    {
+                        weight *= nightVals[n].Get(haunt);
+                    }
+                    totalC += weight;
+                }
+            }
+            return totalC;
+        }
+
         double[][][] tables = new double[nNights][][];
         for (int n = 0; n < nNights; n++)
         {
