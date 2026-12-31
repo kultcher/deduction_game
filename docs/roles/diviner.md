@@ -2,7 +2,7 @@
 
 **Status:** Michael's comments are in (Dec 31, 2026). Not checked by the leads yet. Written by Claude-Vicar.
 
-**Experimental, and the name is a placeholder.** It's a rework of the [Dowser](dowser.md) (Michael, Dec 24). **It's replacing the Dowser now, and taking its name and its place on the default script** (Michael, Dec 31, after playing with it). Quill leads. Whether the old Dowser is deleted or benched is still open.
+**Experimental, and the name is a placeholder.** It's a rework of the [Dowser](dowser.md) (Michael, Dec 24). **It's replacing the Dowser now, and taking its name and its place on the default script** (Michael, Dec 31, after playing with it). Quill leads. **The old Dowser is deleted,** with no note for old cases (Michael, Dec 31). When that's built, this file becomes the Dowser's.
 
 - **Part 1 is how it should work:** Michael's rulings, dated. The sections marked *(proposed)* are mine.
 - **Part 2 is how it works today,** read from the code (Dec 31), with figures from 32 test games.
@@ -143,8 +143,8 @@ It matches Part 1, apart from when it reveals and what Part 3 asks.
 
 | | Should | Does today | Who |
 |---|---|---|---|
-| 1 | Evil's bluff says "yes" more often about small crowds of good people, and "no" about 1 big crowd in 4. | A small crowd without its frame always gets "no". A big one gets "yes" 99% of the time. | Verger or Beadle, as Seneschal schedules |
-| 2 | It replaces the Dowser, on the default script too. | Both exist. The Dowser is on the default script and this isn't. | Quill |
+| 1 | Evil's bluff says "yes" more often about small crowds of good people, and "no" about 1 big crowd in 4. | A small crowd without its frame always gets "no". A big one gets "yes" 99% of the time. | Goes in with row 2 (Dec 31) |
+| 2 | It replaces the Dowser, on the default script too, and the old one is deleted. | Both exist. The Dowser is on the default script and this isn't. | Quill |
 | 3 | It's called the Dowser. | Diviner. | Quill, with row 2 |
 
 **On row 1:** aim for the real one's figures in Part 2, and measure it the same way. How much more often it says "yes" about a small crowd has no number yet, so please propose one.
