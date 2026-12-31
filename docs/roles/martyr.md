@@ -88,9 +88,10 @@ A Martyr that means to step in has to vote no. So someone who votes no on a hang
 - **Only when the Martyr is one of evil's own bluffs** (Michael, Dec 31: "have evil never bluff Martyr unless it's in their bluffs, so this situation should never come up"). Evil's bluffs aren't in play, so it can never clash with a real Martyr. This ends the rare grab on the spot
   that Michael allowed on Nov 29.
 - **It chooses its moment** (Michael, Dec 31):
-  - it favours a hanging where the lie is worth most: when the condemned is one of its frames, or when the town was split;
-  - it holds off while a claimed Gravedigger is alive, since that night's reading could expose it;
-  - a careless one doesn't stop to think.
+  - **when the condemned is one of its frames,** always, unless the Gravedigger puts it off;
+  - **when the town was split,** meaning the hanging passed with exactly enough votes or one more (5 or 6 where 5 are needed);
+  - **a claimed Gravedigger who's alive usually puts it off,** since that night's reading could expose it. Whether it dares goes by its Confidence: about 1 time in 5 for someone average. *(This replaces "never while one is alive", from earlier the same day.)*
+  - **a careless one doesn't stop to think,** and does it for 3 in 10 good nominees, as today.
 
 ---
 
@@ -152,9 +153,11 @@ It hides like other gifts that aren't information: a good deal on day 1, less on
 
 | | Should | Does today | Who |
 |---|---|---|---|
-| 1 | Evil bluffs the Martyr only when it's one of its own bluffs. | Anyone evil who has claimed nothing can grab it on the spot, 1 time in 10, even after a real Martyr has died saving someone. | Beadle |
-| 2 | It chooses its moment: for a frame, or when the town was split, and not while a claimed Gravedigger is alive. A careless one doesn't stop to think. | A coin toss, 3 good nominees in 10. | Beadle |
+| 1 | Evil bluffs the Martyr only when it's one of its own bluffs. | Anyone evil who has claimed nothing can grab it on the spot, 1 time in 10, even after a real Martyr has died saving someone. | Verger, under Beadle |
+| 2 | It chooses its moment: always for a frame, or when the hanging passed by no more than one vote over. A living claimed Gravedigger puts it off about 4 times in 5, by its Confidence. A careless one keeps today's 3 in 10. | A coin toss, 3 good nominees in 10. | Verger, under Beadle |
 
-**For Beadle, on row 1:** it covers every way evil could come by the Martyr, so please check changing a bluff and the deliberate double claim too, not only `grab_chance`. A good person's safety lie may still claim it.
+**The numbers in row 2 are starting points for testing** (Michael, Dec 31).
+
+**On row 1:** it covers every way evil could come by the Martyr, so please check changing a bluff and the deliberate double claim too, not only `grab_chance`. A good person's safety lie may still claim it.
 
 *When it reveals is part of [reveal_timing.md](../design/reveal_timing.md), also Beadle's.*
