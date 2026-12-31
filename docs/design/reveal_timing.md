@@ -18,12 +18,17 @@
 **What stays as it is:**
 - **Filling the silence.** When the town has learned little by the end of the speaking round, people are readier to come out. Michael counts on this, as so many roles wait for about day 3. **It hurries first-night gifts most, and hardly moves the roles that
   wait for something to happen** (the Warden, and every gift still waiting to fire: Coroner, Sexton, Chronicler, Gravedigger, Medium, Magistrate and Psychologist). Otherwise a quiet first meeting would bring the late roles out on day 1 after all (Beadle's point; Michael agreed, Dec 29).
-- **A quiet first day pushes harder** (Michael, Dec 30: "On Day 1 only, when hardly anyone has claimed, the quiet meeting pushes harder. Nothing changes in a town that's already talking"). When the first meeting goes quiet with at most one gift claimed,
+- **A quiet first day pushes harder** (Michael, Dec 30: "On Day 1 only, when hardly anyone has claimed, the quiet meeting pushes harder. Nothing changes in a town that's already talking"). When the first meeting goes quiet with fewer than three gifts claimed (Dec 31),
   most of what holds someone back for its being early falls away, evil included. It doesn't touch the gifts that wait for something or stay hidden.
 - Someone claims at once if another person claims their gift.
 - Everyone is much readier with four or fewer alive.
 - Someone who has promised to tell the player first waits for that.
 - An open person still comes out sooner than a private one. Today that, and how calm someone stays under pressure, are the only traits that count.
+
+**With the player** (Michael, Dec 31):
+- **Telling the player their gift ends the need to confide,** as telling a neighbour does. A hint doesn't.
+- **The need counts with the player too,** when they ask outright what someone's gift is. It brings a person as far as naming the gift, never to their readings. Built to be measured; Michael decides on the figures.
+- **"A high-priority role should lean toward asking the player for secrecy."** Someone ready to name a gift the Demon wants may ask for a promise first: most with a Seer's or another that names people, less with a middling one, never with a spent one. Pressure wears it away.
 
 **Evil keeps to the timing of the gift it's bluffing** (Michael agreed, Dec 29), made-up key readings included. Otherwise a claim that comes too early or too late would give it away. It already uses the bluffed gift's timing today.
 

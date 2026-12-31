@@ -552,12 +552,13 @@ reads through another tuning constant. An unindexed value is not necessarily unu
 | `PATIENCE` | `0.5` | Before the usual day, how much Insight and Composure count: one both dull and easily rattled (0.2 each) is about three-quarters of a day sooner, and one both sharp and calm (0.8 each) as much later. | `sim/reveal_timing.gd` |
 | `COST_PER_DAY` | `0.4` | What coming out costs at an accusation, a nomination or the podium, for each day still to go: at most what a gift that keeps giving cost on the first day before. Half a day keeps a Seer in a seven-person town quiet about a "no" on a spent Clerk (docs/meeting_flow_plan.md, M2c). | `sim/reveal_timing.gd` |
 | `COST_MAX` | `0.4` |  | `sim/reveal_timing.gd` |
-| `CONFIDE_PER_DAY` | `0.1` | The need to tell one person in private (added to the gift roll's openness in NPC talk; Social._gift_disclosure): this much for each day the gift has stayed hidden, up to the most, until it has told someone. It replaces a push of 0.15 on day 1 alone, for two people a game. | `sim/reveal_timing.gd` |
+| `CONFIDE_FIRST_DAY` | `0.15` | The need to tell one person in private (added to the gift roll's openness in NPC talk; Social._gift_disclosure): this much for each day the gift has stayed hidden, up to the most, until it has told someone. It replaces a push of 0.15 on day 1 alone, for two people a game. The first day keeps that 0.15 (Michael, Dec 31), so the need runs 0.15, 0.2, then 0.3. | `sim/reveal_timing.gd` |
+| `CONFIDE_PER_DAY` | `0.1` |  | `sim/reveal_timing.gd` |
 | `CONFIDE_MAX` | `0.3` |  | `sim/reveal_timing.gd` |
 | `SECRECY` | `0.5` | How often someone willing to tell the Demonologist asks for secrecy first, with a gift the Demon wants most (a Seer's); two-thirds of it for a Gravedigger's, a third for a Lamplighter's, never for a gift that's spent or worth little to it. Pressure wears it away. | `sim/mind_dialogue.gd` |
 | `SILENCE_OTHERS` | `0.5` | How much of a quiet meeting's push reaches the gifts that keep reading, and those that wait or stay hidden. First-night gifts feel all of it. | `sim/reveal_timing.gd` |
 | `SILENCE_LATE` | `0.15` |  | `sim/reveal_timing.gd` |
-| `QUIET_CLAIMS` | `1` | When the first day's meeting goes quiet with at most this many gifts claimed, everyone holds back this much less for its being early (Michael, Dec 30: "On Day 1 only, when hardly anyone has claimed"). Not the gifts that wait for something, nor those that stay hidden. | `sim/reveal_timing.gd` |
+| `QUIET_CLAIMS` | `2` | When the first day's meeting goes quiet with at most this many gifts claimed, everyone holds back this much less for its being early (Michael, Dec 30: "On Day 1 only, when hardly anyone has claimed"; up to a third claim, Dec 31). Not the gifts that wait for something, nor those that stay hidden. | `sim/reveal_timing.gd` |
 | `QUIET_EASES` | `0.8` |  | `sim/reveal_timing.gd` |
 | `SURE_SHARE` | `0.67` | A hanging the town was sure of: this share of the votes. | `sim/reveal_timing.gd` |
 

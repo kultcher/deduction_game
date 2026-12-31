@@ -182,6 +182,7 @@ func _need() -> void:
 		w.day = d
 		return Reveal.need_to_tell(w, n))
 	check(need[0] > 0.0 and need[1] > need[0] and need[2] > need[1] and need[3] == need[2], "the need to tell one person grows each day, up to a point (%s)" % str(need))
+	check(need.map(func(x): return snappedf(x, 0.01)) == [0.15, 0.2, 0.3, 0.3], "0.15 on the first day, then 0.2 and 0.3 (Michael, Dec 31)")
 	n.confided = true
 	check(Reveal.need_to_tell(w, n) == 0.0, "until it has told one")
 	n.confided = false
@@ -250,7 +251,10 @@ func _quiet() -> void:
 	w.npcs[3].claim_public = true
 	check(on.call("confessor", quiet) > 0.08, "with one gift claimed, still")
 	w.npcs[4].claim_public = true
-	check(on.call("confessor", quiet) < 0.01, "with two, no longer")
+	check(on.call("confessor", quiet) > 0.08, "with two, still (Michael, Dec 31)")
+	w.npcs[5].claim_public = true
+	check(on.call("confessor", quiet) < 0.01, "with three, no longer")
+	w.npcs[5].claim_public = false
 	w.npcs[3].claim_public = false
 	w.npcs[4].claim_public = false
 	w.day = 2

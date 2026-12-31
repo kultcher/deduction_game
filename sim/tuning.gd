@@ -1097,7 +1097,9 @@ class Reveal:
 	const COST_PER_DAY = 0.4
 	const COST_MAX = 0.4
 	## The need to tell one person in private (added to the gift roll's openness in NPC talk; Social._gift_disclosure): this much for each day the gift
-	## has stayed hidden, up to the most, until it has told someone. It replaces a push of 0.15 on day 1 alone, for two people a game.
+	## has stayed hidden, up to the most, until it has told someone. It replaces a push of 0.15 on day 1 alone, for two people a game. The first day
+	## keeps that 0.15 (Michael, Dec 31), so the need runs 0.15, 0.2, then 0.3.
+	const CONFIDE_FIRST_DAY = 0.15
 	const CONFIDE_PER_DAY = 0.1
 	const CONFIDE_MAX = 0.3
 	## How often someone willing to tell the Demonologist asks for secrecy first, with a gift the Demon wants most (a Seer's); two-thirds of it for a
@@ -1107,8 +1109,8 @@ class Reveal:
 	const SILENCE_OTHERS = 0.5
 	const SILENCE_LATE = 0.15
 	## When the first day's meeting goes quiet with at most this many gifts claimed, everyone holds back this much less for its being early (Michael,
-	## Dec 30: "On Day 1 only, when hardly anyone has claimed"). Not the gifts that wait for something, nor those that stay hidden.
-	const QUIET_CLAIMS = 1
+	## Dec 30: "On Day 1 only, when hardly anyone has claimed"; up to a third claim, Dec 31). Not the gifts that wait for something, nor those that stay hidden.
+	const QUIET_CLAIMS = 2
 	const QUIET_EASES = 0.8
 	## A hanging the town was sure of: this share of the votes.
 	const SURE_SHARE = 0.67
