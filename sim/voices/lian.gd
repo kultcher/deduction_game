@@ -410,6 +410,7 @@ const LINES = {
 	"ward_thanks_quiet": "The Demon didn't come.",
 	"ward_thanks_other_victim": "Didn't save {name}, though. Regrettable.",
 	"sighting_borrowed_face": "But {name}'s proven good. So who was wearing their face? Find that out.",
+	"sighting_hanged_lead": "{subject}'s hanged, but this still matters. I saw them out one night:",
 	"own_face_watch": "Watched {block} {when}. Saw myself there. A Changeling is using my face, so don't trust sightings of me.",   # Michael, Dec 22
 	"own_face_seen": "I saw my own face on {block} {when}. It wasn't me. That means a Changeling.",   # Michael, Dec 22
 	"own_face_answer": "Not me on {block} {when}. A Changeling. I saw it wearing my face that night.",   # Michael, Dec 22

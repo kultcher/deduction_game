@@ -411,6 +411,7 @@ const LINES = {
 	"ward_thanks_quiet": "Nothing came. Nothing came for me, thank goodness.",
 	"ward_thanks_other_victim": "But {name}... I—I wish it could have helped them too.",
 	"sighting_borrowed_face": "Only, {name}'s proven good, aren't they? So if it wasn't them... whose face was I looking at? I mean, who was behind it?",
+	"sighting_hanged_lead": "This is about {subject}. I know, we've already hanged them. But I saw them out one night and never said, and it's been bothering me:",
 	"own_face_watch": "I watched {block} {when}, and I saw... me. I know how that sounds! A Changeling's wearing my face.",   # Michael, Dec 22
 	"own_face_seen": "I saw myself on {block} {when}. Not a reflection, I swear! I think a Changeling's wearing my face.",   # Michael, Dec 22
 	"own_face_answer": "On {block} {when}? That wasn't me. It was a Changeling with my face. I know, because I saw it too, and I wish I hadn't.",   # Michael, Dec 22

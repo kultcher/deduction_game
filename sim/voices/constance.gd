@@ -409,6 +409,7 @@ const LINES = {
 	"ward_thanks_quiet": "The Demon, mercifully, did not come for me.",
 	"ward_thanks_other_victim": "I only regret that it could do nothing for {name}.",
 	"sighting_borrowed_face": "Yet {name}'s innocence is proven. I must ask, then, who was abroad in their likeness.",
+	"sighting_hanged_lead": "We have hanged {subject}, but the town should know that I saw them abroad one night:",
 	"own_face_watch": "I kept watch on {block} {when}, and beheld my own likeness abroad. A Changeling has taken my face.",   # Michael, Dec 22
 	"own_face_seen": "I saw my own likeness on {block} {when}. It was not I; it can only have been a Changeling.",   # Michael, Dec 22
 	"own_face_answer": "It was not I on {block} {when}, but a Changeling in my likeness. I beheld it myself.",   # Michael, Dec 22
