@@ -267,6 +267,7 @@ const LINES = {
 	# What moved them, after their answer to a case: approved by Michael, Dec 23.
 	"reason_cards": "It's {cause} that's done it.",
 	"reason_two": "It's {cause} and {second} that have done it, the pair of them together.",
+	"reason_clash": "It's {cause} and {second}. Those two won't sit in the one pot.",
 	"reason_beside_own": "There's something I knew already, and your case sits well with it.",
 	"reason_together": "It's no one bit of it. It's the whole lot in the one pot.",
 	"reason_cards_against": "If anything, {cause} tips me the other way.",

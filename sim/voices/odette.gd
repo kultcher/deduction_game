@@ -267,6 +267,7 @@ const LINES = {
 	# What moved them, after their answer to a case: approved by Michael, Dec 23.
 	"reason_cards": "It's {cause} that did it, since you'll want to know.",
 	"reason_two": "It's {cause} and {second}. Together, harder to dismiss than I'd like.",
+	"reason_clash": "It's {cause} and {second}. They contradict each other, and I do notice these things.",
 	"reason_beside_own": "I already knew something. Your case, inconveniently, goes with it.",
 	"reason_together": "No one part of it impressed me. All of it together did.",
 	"reason_cards_against": "Unhelpfully for you, {cause} sends me the other way.",

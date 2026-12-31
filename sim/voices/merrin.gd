@@ -271,6 +271,7 @@ const LINES = {
 	# What moved them, after their answer to a case: approved by Michael, Dec 23.
 	"reason_cards": "It was {cause} that struck me, right to the heart!",
 	"reason_two": "It was {cause}, and then {second}! One alone I might have doubted, but the two together!",
+	"reason_clash": "It was {cause}, and then {second}! They cry out against each other!",
 	"reason_beside_own": "I knew something already, and when you spoke, oh, the two rang out together!",
 	"reason_together": "No single word of it, but all at once, like every bell in town!",
 	"reason_cards_against": "Oh, but {cause} drags my thoughts the other way!",
