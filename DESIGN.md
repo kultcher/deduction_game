@@ -1167,7 +1167,7 @@ player's case; it doesn't search for theories.**
     is a connection weighed jointly, scaled by trust in the presenter, fading 0.5–0.9 a
     day by how far it moved that listener (buy-in, #153), dropped below 0.05. A case that
     holds every card of an older one of yours takes its place; otherwise shared cards add
-    nothing again (#150). A challenge acts only inside its case. Presenting again restores
+    nothing again (#150). Where the nights form one movement connection, it already weighs sightings beside the claims of the people they name. A case citing both does not add that same fit again, for or against the person; their interactions with the case's other cards still count (#1720). A challenge acts only inside its case. Presenting again restores
     the weight.
   - **Lift by badge** (Michael, Dec 16; #1059): a stored case's cards escape the acting
     softening (below) by the badge the case earns: 80% of their full strength for Weak, 90%
@@ -1865,8 +1865,8 @@ log, never in `w.npcs`. Plan and history: `docs/archive/shadow_self_plan.md`.
     Michael, Dec 27). It minds a Changeling excuse with a Monitor on the script too, and more once somebody has claimed one, as a Monitor would know that no Changeling
     had walked (Michael, Dec 29). A Confessor excuse is ruled out when the credible standing Confessor account names someone else
     that night, or names a different place without remembering whom. If competing claimants remain, both must rule it out;
-    evil also considers teammates' made-up readings it knows (#1715). A Burden publicly claimed by a proven-good person
-    accounts for that Burden; once proof accounts for all of them evil cannot bluff another (#1710).
+    evil also considers teammates' made-up readings it knows (#1715). A Burden claimed by a person evil knows is proven good accounts for that kind of Burden,
+    even if the claim was told only to evil in private. Evil cannot newly bluff that kind, or any other once all Burdens in play are accounted for. It stands by an existing bluff rather than retracting it just because proof emerged (#1710).
   - **A deliberate double claim:** a Minion may take a gift it has heard someone claim, to cast doubt on them.
   - **Taking a claim back** (Michael, Dec 24; `sim/take_back.gd`; only with "Good townsfolk may lie" on, which players can't yet switch on). Evil gives up its claim
     before the town and claims another instead, once a game, when it's caught: seen out while claiming a gift that stays home; when the real holder

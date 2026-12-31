@@ -268,6 +268,7 @@ const LINES = {
 	# What moved them, after their answer to a case: approved by Michael, Dec 23.
 	"reason_cards": "What moved me was {cause}.",
 	"reason_two": "What moved me was {cause}, with {second}. Both counted.",
+	"reason_clash": "What moved me was {cause}, against {second}. They don't match.",
 	"reason_beside_own": "I already knew something. Your case checks against it.",
 	"reason_together": "No single piece did it. All of them together.",
 	"reason_cards_against": "One problem: {cause} points me the other way.",

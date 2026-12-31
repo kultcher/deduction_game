@@ -428,7 +428,9 @@ Walks to a block each night and learns of one person who was out there, or one w
 - **How can a mistaken reading help evil?** Pair two accurate statements and report that at least one was false, undermining reliable leads. Alternatively, report that everything the Psychologist heard checked out when they heard a lie or misreading the town is inclined to trust.
 - **Additional considerations.** The solver could compare how much each eligible pair changes the worlds the town has reason to believe. A healthy reading can help distinguish leading theories, while a mistaken one can preserve a plausible theory that favors evil.
 
-**Batch 5 (decided Dec 7, built in #860), under the evil lean:** pairs two true statements, preferring high-impact ones.
+**Batch 5 (decided Dec 7, built in #860), under the evil lean:** a broken one pairs two true statements, preferring high-impact ones.
+
+**Decided, not yet built (Michael, Dec 30):** the Storyteller picks a working one's pair: a false statement beside one the town can check or, leaning evil, one just as believable that nobody can back up. With only one statement heard, there's no reading. See [the role](../roles/psychologist.md).
 
 ## Registrar
 

@@ -269,6 +269,7 @@ const LINES = {
 	# What moved them, after their answer to a case: approved by Michael, Dec 23.
 	"reason_cards": "It's {cause}. I can't put it out of my mind.",
 	"reason_two": "It's {cause}, and {second} as well. I might have doubted one, but not the two together.",
+	"reason_clash": "It's {cause}, and {second} as well. I can't make the two agree, and I've tried.",
 	"reason_beside_own": "There was something I already knew, and I can't see it the same way beside what you've told me.",
 	"reason_together": "It isn't any one thing you've said. It's all of it together.",
 	"reason_cards_against": "Forgive me, but {cause} draws me the other way.",

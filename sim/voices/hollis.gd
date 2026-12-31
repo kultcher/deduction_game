@@ -267,6 +267,7 @@ const LINES = {
 	# What moved them, after their answer to a case: approved by Michael, Dec 23.
 	"reason_cards": "What tells, for me, is {cause}.",
 	"reason_two": "Both {cause} and {second} tell with me, the more so together.",
+	"reason_clash": "What tells, for me, is that {cause} does not agree with {second}.",
 	"reason_beside_own": "I already knew something, and your case bears upon it. That is what tells.",
 	"reason_together": "No single account tells. It is all of them, read together.",
 	"reason_cards_against": "If anything (and I have weighed it), {cause} inclines me to the contrary.",
