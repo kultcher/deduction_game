@@ -268,6 +268,7 @@ const LINES = {
 	# What moved them, after their answer to a case: approved by Michael, Dec 23.
 	"reason_cards": "It's {cause} I keep coming back to, dear.",
 	"reason_two": "It's {cause} and {second}. One alone I might have let pass, but not the pair.",
+	"reason_clash": "It's {cause} and {second}. They don't sit right together, and I can't stop fretting over it.",
 	"reason_beside_own": "Set it beside something I already knew, love, and it tells.",
 	"reason_together": "No one piece did it, dear. It's hearing them all together.",
 	"reason_cards_against": "If anything, {cause} has me leaning the other way, love.",
