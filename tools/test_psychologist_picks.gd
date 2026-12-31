@@ -65,8 +65,11 @@ func _run() -> void:
 	check(not PS.can_check(w, last.call()), "nor by the person seen, who hasn't owned up to it")
 	saw.call(ev, b)
 	check(not PS.can_check(w, last.call()), "nor by someone evil")
-	b.dialogue_memory["night_accounts"] = {"1": {"kind": "alibi", "home": false, "source": b.id}}
-	check(PS.can_check(w, last.call()), "it can once they've owned up")
+	for x in [[{"kind": "alibi", "home": false, "source": b.id}, "plainly"], [{"kind": "secret", "owner": b.id, "source": b.id}, "by confessing the errand (Codex on #1730)"], [{"kind": "sighting", "subject": [b.id], "source": b.id}, "by the duty that took them"]]:
+		b.dialogue_memory["night_accounts"] = {"1": x[0]}
+		check(PS.can_check(w, last.call()), "it can once they've owned up, " + x[1])
+	b.dialogue_memory["night_accounts"] = {"1": {"kind": "alibi", "home": true, "source": b.id}}
+	check(not PS.can_check(w, last.call()), "not if they say they were home")
 	b.dialogue_memory.erase("night_accounts")
 	saw.call(c, b)
 	check(PS.can_check(w, last.call()), "or when someone else saw it too")
@@ -104,6 +107,10 @@ func _run() -> void:
 	check(pairs.call(w.storyteller.EVIL) == [both.call(ev, b)], "leaning evil: beside the one nobody can back up")
 	hear.call([lie, [ev, home.call(ev), false], lone])
 	check(pairs.call(w.storyteller.EVIL) == [both.call(ev, b)], "never both from the one who lied, who'd be caught")
+	hear.call([lie, [ev, home.call(ev), false], sure])
+	check(pairs.call(w.storyteller.EVIL) == [both.call(ev, a)], "not even when all anyone else said can be checked (Codex on #1730)")
+	hear.call([lie, [ev, home.call(ev), false]])
+	check(pairs.call(w.storyteller.EVIL) == [[ev.id, ev.id]], "only when nobody else said anything")
 	hear.call([lie, lone])
 	check(pairs.call(w.storyteller.GOOD) == [both.call(ev, b)], "with nothing the town can check, whatever there is")
 	hear.call([lie, sure])

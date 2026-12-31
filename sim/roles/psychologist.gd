@@ -256,7 +256,10 @@ static func _beside(w, n, f: Dictionary, todays: Array) -> Dictionary:
 	var fits: Array = others.filter(func(x): return not x.is_false)
 	if st.lean == st.EVIL:
 		var liar: String = str(f.public_stmt.source)
-		fits = fits.filter(func(x): return str(x.public_stmt.source) != liar and not can_check(w, x))
+		var elsewhere: Array = others.filter(func(x): return str(x.public_stmt.source) != liar)
+		if not elsewhere.is_empty():
+			others = elsewhere   # with nothing that fits, too (Codex on #1730)
+		fits = elsewhere.filter(func(x): return not x.is_false and not can_check(w, x))
 		var rank: Array = st.town_rank(w)
 		var apart: Callable = func(x): return absi(rank.find(str(x.public_stmt.source)) - rank.find(liar))
 		var nearest: int = fits.map(apart).min() if not fits.is_empty() else 0
@@ -264,6 +267,13 @@ static func _beside(w, n, f: Dictionary, todays: Array) -> Dictionary:
 	else:
 		fits = fits.filter(func(x): return can_check(w, x))
 	return st.choose(w, "psychologist_pair", fits if not fits.is_empty() else others, Callable(), {"for": n.id})
+
+
+## Whether `m` has said they were out that night: plainly, by confessing the errand (Codex on #1730), or by the duty that took them.
+static func _owned_up(m, night: int) -> bool:
+	var Podium = load("res://sim/mind_podium.gd")
+	var said: Dictionary = m.dialogue_memory.get("night_accounts", {}).get(str(night), {})
+	return Podium.admitted_before(m, night) or Podium.confessed_before(m, night) or (str(said.get("kind", "")) == "sighting" and m.id in said.get("subject", []))
 
 
 ## Whether anyone but its speaker already has good reason to believe a true statement (`x`, as record_heard keeps it), so that the town could bear
@@ -277,7 +287,7 @@ static func can_check(w, x: Dictionary) -> bool:
 		return others.any(func(m): return m.id != who and m.beliefs.any(func(b): return str(b.get("kind", "")) == kind and str(b.get("who", "")) == who \
 			and int(b.get("day", -1)) == night and int(b.get("phase", -1)) == _c().NIGHT and not b.get("fake", false) and (block == "" or str(b.get("block", "")) == block)))
 	var seen: Callable = func(who: String, block: String) -> bool:
-		return holds.call("saw", who, block) or load("res://sim/mind_podium.gd").admitted_before(w.by_id[who], night)
+		return holds.call("saw", who, block) or _owned_up(w.by_id[who], night)
 	match str(ps.kind):
 		"sighting":
 			return seen.call(str(ps.subject[0]), str(ps.block))

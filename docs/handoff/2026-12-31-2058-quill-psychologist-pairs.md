@@ -12,7 +12,7 @@ Seneschal).
 ## Small calls made on Michael's behalf
 
 - **Which false statement** it names is still random. Only what goes beside it is chosen.
-- **"The town can check"** needs someone good and alive, other than the speaker, who saw it too or watched that house; or the person seen has owned up; or a told reading points the same way; or
+- **"The town can check"** needs someone good and alive, other than the speaker, who saw it too or watched that house; or the person seen has owned up to it, whether plainly, by confessing the errand or by their duty; or a told reading points the same way; or
   it names someone publicly shown to be good or evil. What the person seen privately knows doesn't count.
 - **"Just as believable"** goes by where the two speakers stand in the town's suspicion.
 - **Leaning evil, never both from the one who said the false thing,** since that would catch them outright, unless nothing else was heard.
