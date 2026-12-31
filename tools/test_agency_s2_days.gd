@@ -70,8 +70,10 @@ const NPCS = 10
 const DEALS = 3
 ## Deals that fitted, found with the search below, under each rule. Tried first; where play has since changed one, or they no longer cover
 ## every day or give a comparison with today's judge, the search goes on from the start, which took a quarter of the suite's time once the
-## Night Watch switch (#1642) had put two of them out of date (Dec 29). 100129 is the one that gives the comparison.
-const FOUND = {true: [100129, 100029, 100060], false: [100129, 100105]}
+## Night Watch switch (#1642) had put two of them out of date (Dec 29), and again half of it, past CI's limit on a slow machine, once the Clerk's
+## lead had changed 100502 (Dec 30). Under the first rule 100029 gives the comparison and day 3, 100056 day 5 and 100058 day 4; under the
+## second 100129 gives the comparison. A run that goes on to other towns prints them: put those that fit here.
+const FOUND = {true: [100029, 100056, 100058], false: [100129, 100105]}
 const SEARCH = 160
 const LAST_DAY = 5
 const BADGES = ["strong", "moderate"]

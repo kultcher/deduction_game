@@ -499,6 +499,7 @@ static func build(m) -> void:
 	m.cmd_blocker.set_anchors_preset(Control.PRESET_FULL_RECT)
 	m.cmd_blocker.mouse_filter = Control.MOUSE_FILTER_STOP
 	m.cmd_blocker.visible = false
+	m.cmd_blocker.gui_input.connect(m._on_blocked_click)
 	m.add_child(m.cmd_blocker)
 	m.deliberating = preload("res://ui/deliberating_overlay.gd").new()
 	m.add_child(m.deliberating)

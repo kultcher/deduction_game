@@ -51,12 +51,11 @@ record is `docs/archive/playtest_triage_2026-11-13.md`.
   7. Player toolbox
   8. Storyteller/director and solvability check
 - [Release readiness](#release-readiness)
-  1. Platforms and resolution
-  2. Music licences: check before release
-  3. Mid-case save and resume
-  4. Remaining sound effects
-  5. Character voice sounds
-  6. Architecture cleanup
+  1. Music licences: check before release
+  2. Mid-case save and resume
+  3. Remaining sound effects
+  4. Character voice sounds
+  5. Architecture cleanup
 - [5. From the Nov 13 playtest triage (moved Nov 16)](#5-from-the-nov-13-playtest-triage-moved-nov-16)
   1. An NPC defender's challenge isn't stored as a case
 - [6. The connections model: open items](#6-the-connections-model-open-items)
@@ -379,23 +378,8 @@ the audit section it comes from. The fix-as-you-go bugs went straight to the lea
 aren't here. The UI ones are fixed (Herald, #579), and so is the Workshop cache reset
 (Lantern, #574).
 
-- **Platforms and resolution** (audit Part 2, and P2 item 11). Windows is the primary target, and
-  the Steam Deck (1280×800, 16:10) is worth pursuing. The scope:
-  - readable fonts at 720p and on the Deck;
-  - a clamp for the ultrawide centre stage;
-  - clamped windows;
-  - bundled open-licence fonts.
+**New UI is checked at 1280×800 as well as 1080p** (from "Platforms and resolution", closed Dec 29).
 
-  **From now on, new UI is checked at 1280×800 as well as 1080p.** Owner Herald.
-  - **Status (Dec 19):**
-    - every screen checked at 1080p, 1280×800 and 21:9, and the meeting ring capped on ultrawide
-      (#1110);
-    - a first run on a screen 800 px tall or less starts at 125% UI scale (#1118);
-    - Settings shows the scale as "100% (Standard)" (#1120).
-
-    **Left:** the check on Windows itself.
-
-  [decided: direction]
 - **Music licences: check before release** (left from "Credits, licences and a visible version",
   closed Dec 20). The credits are finished (#1149, #1152), but the music licences (Scott Buckley,
   Alexander Nakarada, and the Google Flow track) weren't checked: the artists' sites are blocked

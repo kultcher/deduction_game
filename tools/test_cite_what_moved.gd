@@ -66,10 +66,12 @@ func _init() -> void:
 				n.workshop_state["reasons_pending"] = true
 				g.w.workshop_reasons.call(n)
 				given[on] = n.workshop_state.get("reasons", {}).duplicate(true)
+			# A reason taken together is worth what its own card did, as the game ranks it (_that_moved_them), not what the heaviest clue beside it did:
+			# that one may be a reason already, above it (Beadle on #1692: 100000, Agnes on Lian).
 			var worth := func(r: Dictionary, t: String) -> float:
 				var start: Dictionary = {"evil": float(ins[9].result.prior[t])}
 				var did = RA._own_gift_lie_drop({"cx": ins[9]}, t, start, str(r.role)) if str(r.channel) == "role_clash" and str(r.role) == str(ins[6].knowledge.get("own_role", "")) \
-					else RA._heaviest_drop(r, {"cx": ins[9]}, t, start)
+					else RA._connections_drop({"cx": ins[9]}, str(r.card_id), t, start) if str(r.channel) == "joint_contradiction" else RA._heaviest_drop(r, {"cx": ins[9]}, t, start)
 				return 1.0 if did == null else float(did)
 			for on in [false, true]:
 				for t in said[on]:

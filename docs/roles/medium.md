@@ -12,7 +12,7 @@ The rules every role shares are in [general_rules.md](general_rules.md).
 | | |
 |---|---|
 | **Side and kind** | Good; information, every night after the first murder |
-| **In game** | "Each night after the first Demon kill, visits an unvisited Demon victim's hearth, or revisits the most recent victim. Learns something they knew but never shared, if anything new remains." |
+| **In game** | "Each night after the first Demon kill, visits a Demon victim's hearth. Learns something they knew but never shared, if anything new remains." |
 | **Walks at night** | Yes, from home to the hearth |
 | **Code** | `sim/roles/medium.gd` (the gift, the broken message), `Evil._fake_medium_item` in `sim/evil.gd` (evil's bluff) |
 | **On a script** | On the default one, not on Lesser Evils |
@@ -93,22 +93,30 @@ What the Storyteller chooses, and why, is in [storyteller.md](../design/storytel
 
 ## Choosing the hearth
 
-It goes to the most recent victim it hasn't visited. When it has visited them all, it goes back to the most recent.
+The Storyteller picks the night victim with the most useful thing left to learn, by the order below. An even choice goes to the latest one not yet visited. That they were home counts as something, below everything else. With nothing left anywhere, it goes to the latest it hasn't visited, and then back to the latest.
 
 ## Making the reading
 
-**Working gift.** The first of these that's left, in this order. The Storyteller has no say.
-1. A reading they never told the town, oldest first.
-2. Someone they saw out at night, oldest first.
-3. A door they guarded as the Warden, one night at a time.
-4. The living person they distrusted most, if they distrusted anyone enough.
-5. Nothing new.
+**Working gift.** The Storyteller picks among what the dead knew and never told the town: readings, people they saw out at night, doors they guarded as the Warden, and the living person they distrusted most, if they distrusted anyone enough.
 
-An evil person's hearth gives their made-up readings, never names a teammate they saw out, and gives a false distrust of whoever evil is pushing.
+The most useful comes first:
+1. Anything against someone evil: a reading, then a sighting, then a distrust.
+2. A reading that clears a good person the town suspects.
+3. Any other reading that names nobody living as evil.
+4. Someone good evil is framing, seen out, whose claimed gift explains it.
+5. A door they guarded.
+6. The rest, which speaks only against good people.
+7. Anything made up, from an evil person's hearth.
+
+**Leaning evil,** it's something true that misleads: first what speaks only against good people, then a reading that clears someone evil, then whatever gives least away.
+
+**With none of that left,** it learns that they were home on their last night, once, if they were. After that, nothing new.
+
+An evil person's hearth gives their made-up readings, never names a teammate they saw out, and gives a false distrust of whoever evil is pushing. It never says they were home.
 
 **Broken gift.**
 - **Leaning evil, and about half the time otherwise,** one of evil's made-up messages below, if it's false and doesn't clear the person evil is framing as the Demon.
-- **The rest of the time,** a sighting that never happened: someone who was home that night, seen out. It picks someone who lives on that street if it can, which harms them least.
+- **The rest of the time,** a sighting that never happened: a good person who was home that night, seen out where the dead really were. One of the three people the town suspects most comes first. It's never someone proven good, nor someone who has claimed a gift that walks, since they wouldn't say they were home. If nobody like that fits, it's anyone who was home.
 
 ## Claiming the gift
 
@@ -154,21 +162,16 @@ The hints it can give are "a night-sight gift", "a gift of the dead" and "a gift
 | `Storyteller.MEDIUM_LOW_INFO` | -1.5 | How much less likely a Medium is in a town with few gifts for it to recover |
 | `Evil.KILL_INFO_CLAIM` | 3.0 | What a claim is worth to the Demon |
 
-**Tests:** `test_possible_dead_message`, `test_storyteller_batch4`, `test_medium_night0_frame`, `test_medium_relay_challenge`, `test_relay_contest`.
+**Tests:** `test_medium_picks`, `test_possible_dead_message`, `test_storyteller_batch4`, `test_medium_night0_frame`, `test_medium_relay_challenge`, `test_relay_contest`.
 
 ---
 
 # Part 3. Where they differ
 
-*Michael answered all five of the draft's questions on Dec 29. None of it is built.*
+*Michael answered all five of the draft's questions on Dec 29. Rows 1 to 4 and 6 are built (Dec 29; Part 2 describes them).*
 
 | | Should | Does today | Who |
 |---|---|---|---|
-| 1 | The Storyteller picks what a working Medium learns: the most useful thing left, or something true that misleads when leaning evil. | A fixed order, starting with the oldest untold reading. | Quill |
-| 2 | The Storyteller picks whose hearth too, among victims with something left. | The latest victim it hasn't visited, then the latest again. | Quill |
-| 3 | A working Medium can learn that they were home on their last night, when it's true and nothing better is left. | Only evil's bluff says it, so it gives evil away. | Quill |
-| 4 | It never repeats a sighting the dead person told the town. | It leaves out readings already told, but not sightings. | Quill |
 | 5 | With nothing better left, it can learn their real gift, or a Burden they never told. Evil can bluff the same. | It says "nothing they hadn't already told us", which isn't true. | Quill, with Beadle (the bluff), Lantern (the judge) and Herald (the words) |
-| 6 | The broken message's random half places a good person out on a night they say they were home, preferring someone suspected. | The most harmless false sighting it can find. | Quill |
 
 **The order when little is left** *(small call, Vicar)*: their gift or Burden comes before "they were home", which comes before nothing at all.

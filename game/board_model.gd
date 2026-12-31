@@ -9,7 +9,6 @@
 ##     items: [{card, row, col, mark, who}]       one per (card, row); mark: solid | hollow |
 ##                                                ability | trace | statement | process
 ##     cells: {"row|col": [item indexes]}         for stacking and counts
-##     pinned: [card numbers]                     deductions pinned onto this view (card.pins[view] = world position)
 ##     presence: {"row|col": "visit"|"lookout"}  Places by place only: where the player spent
 ##                                                each phase, and kept each lookout
 ##     extras: {"row|col": n}                     Places by place only: people you saw were at a
@@ -78,7 +77,6 @@ static func layout(cards: Array, view: String, ctx: Dictionary) -> Dictionary:
 		row_ids[r["id"]] = true
 	var items: Array = []
 	var cells = {}
-	var pinned: Array = []
 	var need_town = false
 	# What was filed during a nomination folds into its card (Michael, Dec 26): `nominations` is Game.nomination_cards, and
 	# `nomination_open` says which are open. A nomination that isn't among the cards folds nothing.
@@ -103,8 +101,6 @@ static func layout(cards: Array, view: String, ctx: Dictionary) -> Dictionary:
 	for card in CardModel.with_late_beside(cards):
 		var cv: String = CardModel.shown_in(card)
 		if cv == "theory":
-			if card.get("pins", {}).has(view):
-				pinned.append(card["n"])
 			continue
 		var t: Dictionary = card.get("when", CardModel.when(card, ctx.get("day", 1), ctx.get("phase", C.MORNING)))
 		if view == "places":
@@ -193,7 +189,7 @@ static func layout(cards: Array, view: String, ctx: Dictionary) -> Dictionary:
 			var pk: String = "%s|%s" % [str(p.get("block", "")), CardModel.time_key(p.get("time", {}))]
 			if row_ids.has(str(p.get("block", ""))) and col_keys.has(pk.get_slice("|", 1)):
 				presence[pk] = str(p.get("kind", "visit"))
-	return {"view": view, "rows_by": rows_by, "cols": cols, "rows": rows, "items": kept, "cells": cells2, "pinned": pinned, "extras": extras, "presence": presence}
+	return {"view": view, "rows_by": rows_by, "cols": cols, "rows": rows, "items": kept, "cells": cells2, "extras": extras, "presence": presence}
 
 static func _add(items: Array, cells: Dictionary, n: int, row: String, col: String, mark: String, who: String) -> void:
 	for it in items:

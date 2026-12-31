@@ -16,7 +16,7 @@ const Gifts = preload("res://sim/gifts.gd")
 
 const C = preload("res://sim/content.gd")
 
-## Board views. "theory" (your deductions) lives in the tray and can be pinned to any view.
+## Board views. "theory" (your filed cases) is on none of them: the Card List and the Workshop have those.
 const VIEWS = ["places", "statements"]
 const VIEW_NAMES = {"places": "Places & sightings", "statements": "Statements", "all": "All cards"}
 

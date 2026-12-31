@@ -461,6 +461,7 @@ const LINES = {
 	"question_reply_agree": "How reassuring. I thought the same of {target}.",
 	"question_reply_contradict": "{target}? Can't say I see it.",
 	"question_reply_neutral": "Hm. I'll add it to the pile of things I've been told.",
+	"question_reply_killed": "{name}. I asked hoping for scandal, and I got that instead. Thank you, I suppose.",
 	"question_reply_named_me": "Me? That's a bold choice. And a wrong one.",
 	"question_reply_named_me_good": "Me? How unexpectedly decent of you. I won't forget it.",
 	"question_reply_vote_yes": "Good. I'll hold you to that. I do keep track.",

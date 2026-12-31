@@ -135,6 +135,8 @@ Measured before the build (mock branch, 10-NPC towns, seeds 1-10, 10 passive and
   - A weaker one leaves the earlier case in place and adds only what is new, so the cards keep the larger of the two weights.
   - A case sharing only some cards adds nothing for what the earlier one already put together.
   - Cards the movement connection holds add only what they say next to the case's other cards.
+  - How those cards fit a claim by someone they name isn't counted again (Michael, Dec 30): the movement connection reads them beside such claims
+    already. It works both ways, for an excuse and for a claim that doesn't fit (`Connections.interaction`).
 - **"Suspicious" pressure (#155; #150 used the held-back half):** how far the case's cards, alone and together, lift its subject for the average listener, × 4, up to 0.5 at a meeting and half that in private, once per filing. NPC nominators' cases fade by buy-in like the player's (Michael, Nov 14).
 - **With the core:**
   - A case sharing a card with the core is judged with it as one set. The core's part counts in full; what the case adds is scaled by its weight. Older cases merge first.
@@ -758,6 +760,8 @@ How the acting value differs (constants in `sim/tuning.gd`):
    down to 0.2 at Insight 1; days since the item's newest card was learned or brought up again
    (Recency's `card_refresh`: a presentation, or a nomination's or accusation's stated reasons,
    evil voicing a frame included). The listener's own readings and the core count in full.
+   A case freshens only what tells against its target: an item that speaks for someone accused over
+   it stays as faded on them as it was (Michael, Dec 29; `Connections.spoken_for`).
    This is the judge's item lean scaled before combining, so it moves the judge's value too; it
    is the one part that does.
 2. **The squash** (`Connections.act_squash`). In log-odds, `prior + ACT_SQUASH * (judge - prior -

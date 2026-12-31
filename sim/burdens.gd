@@ -276,13 +276,25 @@ static func tell_player(w, n) -> Dictionary:
 static func evil_marked_bluff(w, n, why: String) -> bool:
 	return evil_burden_bluff(w, n, "marked", why)
 
+## Whether nobody left could hold `kind`, by proof evil `n` knows of (Michael, Dec 29; playtest 97629: "since the player's Ward confirms people as
+## good, Constance trying to claim Unrequited only made her look guiltier, so evil shouldn't do that"). Someone it has heard claim a Burden is proven
+## good, by a stopped attack, a Martyr's save or the Demon killing them, so what they said is true: that Burden is theirs, and once such people account
+## for every Burden in play (the script says how many) there's none left to claim. A Burden claimed by someone unproven is only disputed: that's evil_burden_bluff's.
+static func ruled_out_by_proof(w, n, kind: String) -> bool:
+	if w.case_script == null:
+		return false
+	var held: Array = w.case_script.secrets.filter(func(k): return known_claimants(w, n, k).any(func(id): return id != n.id and w.by_id.has(id) \
+		and (_evil().proven_innocent(w, id) or w.by_id[id].death_cause == "demon")))
+	return kind in held or held.size() >= int(w.case_script.secrets_in_play)
+
 ## The same draw for any known burden evil might bluff (Ill-Omened at a nomination too).
 ## Unrequited may still be bluffed even when already claimed, damped by BLUFF_UNREQUITED_CONTESTED_DAMP.
 static func evil_burden_bluff(w, n, kind: String, why: String) -> bool:
 	if not n.is_evil() or not on_script(w, kind) or load("res://sim/gainsayer_callout.gd").ruled_out_by_team(w, n, kind):
 		return false
 	# The town has been told nobody holds it, and it minds (Michael, Dec 27; playtest 76676). A bluff it has already made it keeps up.
-	if str(w.evil_plan.get("burden_bluffs", {}).get(n.id, "")) != kind and load("res://sim/denied_excuse.gd").avoids(w, n, kind):
+	# Nor one that proof has ruled out, whatever its Insight.
+	if str(w.evil_plan.get("burden_bluffs", {}).get(n.id, "")) != kind and (ruled_out_by_proof(w, n, kind) or load("res://sim/denied_excuse.gd").avoids(w, n, kind)):
 		return false
 	var contested: bool = not known_claimants(w, n, kind).is_empty()
 	if contested and kind != "unrequited":
@@ -317,7 +329,7 @@ static func evil_burden_bluff(w, n, kind: String, why: String) -> bool:
 static func could_claim(w, n, kind: String) -> bool:
 	var bluff: String = str(w.evil_plan.get("bluffs", {}).get(n.id, ""))
 	if not n.is_evil() or not n.alive or not on_script(w, kind) or (bluff == "" and not n.turned) or not known_claimants(w, n, kind).is_empty() \
-			or load("res://sim/gainsayer_callout.gd").ruled_out_by_team(w, n, kind) or not load("res://sim/denied_excuse.gd").denials(w, n, kind).is_empty():
+			or load("res://sim/gainsayer_callout.gd").ruled_out_by_team(w, n, kind) or ruled_out_by_proof(w, n, kind) or not load("res://sim/denied_excuse.gd").denials(w, n, kind).is_empty():
 		return false
 	match kind:
 		"marked":
@@ -342,7 +354,7 @@ static func rumoured(w, id: String, kind: String, by_evil: bool = false) -> bool
 ## the same rules as good", Michael Q16). Very rare on day 1.
 static func evil_silence_claim(w, n) -> Dictionary:
 	if n.silenced or not n.is_evil() or not on_script(w, "marked") or not known_claimants(w, n, "marked").is_empty() or load("res://sim/gainsayer_callout.gd").ruled_out_by_team(w, n, "marked") \
-			or load("res://sim/denied_excuse.gd").avoids(w, n, "marked"):
+			or ruled_out_by_proof(w, n, "marked") or load("res://sim/denied_excuse.gd").avoids(w, n, "marked"):
 		return {}
 	if str(w.evil_plan.get("bluffs", {}).get(n.id, "")) == "":
 		return {}

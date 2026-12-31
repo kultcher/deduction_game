@@ -465,6 +465,7 @@ const LINES = {
 	"question_reply_agree": "So you've got eyes. I thought the same of {target}.",
 	"question_reply_contradict": "{target}? You'll have to show me.",
 	"question_reply_neutral": "Hm. We'll see.",
+	"question_reply_killed": "{name}. Fat lot of good that does them now. What were they doing out there?",
 	"question_reply_named_me": "Me? Bold of you. Wrong, but bold.",
 	"question_reply_named_me_good": "Me? Hm. …I'll remember that.",
 	"question_reply_vote_yes": "Good. I'll be watching your hand.",

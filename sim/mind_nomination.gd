@@ -348,7 +348,7 @@ static func recall_cited(w, n, t_id: String, whys: Array, extra: Array = []) -> 
 		return ids
 	for l in w.living():
 		var mind = l.shadow if l.is_evil() and l.shadow != null else l
-		Recency.refresh_cards(w, mind, ids)
+		Recency.refresh_cards(w, mind, ids, [t_id])
 	w.dlog.think(n.id, "recall_cited", "Bringing %d card(s) back to the town's mind about %s." % [ids.size(), t_id], {"cards": ids})
 	return ids
 
@@ -380,7 +380,7 @@ static func case_against(w, n, t_id: String, limit: int = 3) -> Array:
 	var items: Array = []
 	if ws_active:
 		if mind.workshop_state.get("reasons_pending", false) and w.workshop_reasons.is_valid():
-			w.workshop_reasons.call(mind)
+			w.workshop_reasons.call(mind, t_id)
 		var raw_list: Array = mind.workshop_state.get("reasons", {}).get(t_id, [])
 		if not raw_list.is_empty():
 			var vis_maps: Dictionary = _visibility_maps(w, mind, n)
@@ -418,11 +418,15 @@ static func case_against(w, n, t_id: String, limit: int = 3) -> Array:
 ## sentence each (89077 finding 3: Constance's three Lamplighter counts against Kiran).
 ## Each merged item keeps the sentences it stands for in "whys", so the cards behind
 ## them are still the ones recalled.
+## One that counts against them only by what it leaves (ReasonAttributionWhys) keeps its own words: it doesn't point at them, and may never have
+## mentioned them (playtest 97629: Constance's Monitor readings, against Jory and then Nisha).
+const ONLY_WITH_OTHERS := "leaves them among the likeliest"
 static func _merge_gift_reasons(w, n, items: Array) -> Array:
 	var by_role: Dictionary = {}
 	for x in items:
 		var en: Dictionary = x.get("entry", {})
-		if not en.is_empty() and str(x.get("eid", "")).begins_with("info:%s:" % n.id) and str(en.get("role", "")) != "" and int(en.get("phase", C.NIGHT)) == C.NIGHT:
+		if not en.is_empty() and str(x.get("eid", "")).begins_with("info:%s:" % n.id) and str(en.get("role", "")) != "" and int(en.get("phase", C.NIGHT)) == C.NIGHT \
+				and not ONLY_WITH_OTHERS in str(x.get("why", "")):
 			by_role[str(en.role)] = by_role.get(str(en.role), []) + [x]
 	var out: Array = []
 	var done: Dictionary = {}

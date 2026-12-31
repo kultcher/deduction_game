@@ -461,6 +461,7 @@ const LINES = {
 	"question_reply_agree": "Ah, so it isn't only me who thinks so of {target}.",
 	"question_reply_contradict": "{target}? You do surprise me. I can't see it.",
 	"question_reply_neutral": "Interesting. I'll keep that in my pocket.",
+	"question_reply_killed": "{name}, on that night of all nights. I rather wish I hadn't asked. Thank you, though.",
 	"question_reply_named_me": "Me? Now I'm flattered and wounded at once. You can't mean it.",
 	"question_reply_named_me_good": "Me? How kind. I'll remember that, you know.",
 	"question_reply_vote_yes": "Good. I'll be watching to see if you mean it.",

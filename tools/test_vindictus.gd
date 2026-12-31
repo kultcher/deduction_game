@@ -25,6 +25,8 @@ func check(ok: bool, label: String) -> void:
 		fails += 1
 
 func _init() -> void:
+	# Whether a made-up sighting is worth telling has its own suite (test_invented_sightings); here evil tells what it has.
+	preload("res://sim/invented_sightings.gd").enabled = false
 	_dark()
 	_not_dark()
 	_marked()

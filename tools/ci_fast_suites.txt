@@ -30,6 +30,7 @@ test_board
 test_board_nominations
 test_bot_m4
 test_build_info
+test_burden_ruled_out
 test_burden_unrequited_walk
 test_burdens_ui
 test_cache_clear_all
@@ -155,6 +156,7 @@ test_influence_cases
 test_influence_evidence
 test_influence_record
 test_influence_reveal
+test_invented_sightings
 test_judge_for_profile
 test_judgement_boost
 test_juror_claims
@@ -182,6 +184,7 @@ test_location_solver
 test_log_jump_headlines
 test_lookout_stayed_home
 test_lost_thread
+test_magistrate_evil
 test_main_view_ui
 test_maniac_handover
 test_maniac_judge
@@ -202,6 +205,7 @@ test_mechanics_defences
 test_mechanics_relays
 test_mechanics_sharing
 test_mechanics_sightings
+test_medium_picks
 test_medium_relay_challenge
 test_meeting_gossip
 test_meeting_green
@@ -255,6 +259,7 @@ test_playtest_32927_ui
 test_playtest_52102
 test_playtest_89077
 test_playtest_90470
+test_playtest_97629
 test_playtest_dec22_ui
 test_playtest_release
 test_playtest_ui_nov22
@@ -269,6 +274,7 @@ test_premise_migration
 test_premise_step1
 test_premise_step2
 test_premise_step3
+test_present_card
 test_presentation_contracts
 test_press_caught_out
 test_press_contradiction
@@ -286,6 +292,7 @@ test_reading_clash_gate
 test_reading_confirm
 test_reading_lie
 test_readings_agree
+test_reason_attribution_per_target
 test_refusal_answer
 test_refusal_juror
 test_registrar_claims

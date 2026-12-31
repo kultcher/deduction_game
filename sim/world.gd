@@ -306,6 +306,11 @@ func pair_weight(a, b) -> float:
 	)
 	if a.silenced or b.silenced:
 		return Tuning.Setup.PAIR_SILENCED_WEIGHT
+	# A careful Clerk seeks out the pair it learned of (Michael, Dec 26).
+	var Clerk = C.role_def("clerk")
+	for pr in [[a, b], [b, a]]:
+		if pr[1].id in Clerk.to_tell(self, pr[0]):
+			nudge += Tuning.Roles.CLERK.pair_first_talk * Clerk.care(pr[0])
 	return clampf((t - Tuning.Setup.PAIR_TRUST_PIVOT) * Tuning.Setup.PAIR_TRUST_SLOPE + Social.news_bonus(self, a, b) + nudge, Tuning.Setup.PAIR_SILENCED_WEIGHT, Tuning.Setup.PAIR_MAX_WEIGHT)
 
 func _idle_pairable() -> Array:

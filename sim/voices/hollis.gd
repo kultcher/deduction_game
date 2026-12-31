@@ -461,6 +461,7 @@ const LINES = {
 	"question_reply_agree": "Then we concur regarding {target}.",
 	"question_reply_contradict": "{target}? I cannot follow you there.",
 	"question_reply_neutral": "Noted. I shall consider it.",
+	"question_reply_killed": "{name}, then, on the night of their death. That is worth knowing, though it settles nothing by itself.",
 	"question_reply_named_me": "Me? I must say I find that conclusion unsupported.",
 	"question_reply_named_me_good": "Me? I am grateful, and I shall remember it.",
 	"question_reply_vote_yes": "Good. I shall take that as a commitment.",

@@ -46,6 +46,20 @@ func _initialize() -> void:
 	_check(bool(sc.get("searched", false)), "the player searched the scene")
 	_check(MapView.scene_mark(sc) == "ui/map_markers/scene_searched", "a searched scene shows the checkmark")
 
+	# Searched once, it's done: no second search, and no time lost trying (Michael, Dec 30; playtest 57096).
+	g.moved = true
+	g.loc = sid
+	g.state = "day"
+	var at: Array = [g.w.day, g.w.phase]
+	var said: String = str(g.command("search"))
+	_check("already searched" in said and [g.w.day, g.w.phase] == at and g.moved, "a second search is refused, and costs nothing: %s" % said)
+	var stand_in := {"g": g}   # place_shortcut reads only the game
+	var again: Dictionary = preload("res://ui/main_actions.gd").place_shortcut(stand_in, sid)
+	_check(again.disabled and "already searched" in again.tip, "the map's Search is greyed, and says why (%s)" % again.tip)
+	sc["searched"] = false
+	_check(not preload("res://ui/main_actions.gd").place_shortcut(stand_in, sid).disabled, "but not before it's searched")
+	sc["searched"] = true
+
 	var cottage := Rect2(100, 200, 80, 70)
 	var r: Rect2 = MapView.scene_mark_rect(cottage)
 	_check(r.position.x <= cottage.position.x and r.position.y <= cottage.position.y
