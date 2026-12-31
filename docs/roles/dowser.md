@@ -1,5 +1,7 @@
 # Dowser
 
+**To be replaced by its rework, the [Diviner](diviner.md),** which takes the name (Michael, Dec 31), once Michael has played a few games with it. Until then this is the Dowser on the default script.
+
 **Status:** Michael has read it and had no notes (Dec 22, 2026). Beadle has
 checked behaviour and evil's side, Quill the Storyteller and broken readings, and Lantern the judge.
 Written by Claude-Vicar.

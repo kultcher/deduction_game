@@ -1,12 +1,12 @@
 # Diviner
 
-**Status:** draft for Michael (Dec 31, 2026). Not checked by the leads yet. Written by Claude-Vicar.
+**Status:** Michael's comments are in (Dec 31, 2026). Not checked by the leads yet. Written by Claude-Vicar.
 
-**Experimental, and the name is a placeholder.** It's a rework of the [Dowser](dowser.md) (Michael, Dec 24). Whether it replaces the Dowser is still open.
+**Experimental, and the name is a placeholder.** It's a rework of the [Dowser](dowser.md) (Michael, Dec 24). **It's to replace the Dowser and take its name** (Michael, Dec 31), once Michael has played a few games with it. If both were kept after all, it would be the Scryer.
 
 - **Part 1 is how it should work:** Michael's rulings, dated. The sections marked *(proposed)* are mine.
 - **Part 2 is how it works today,** read from the code (Dec 31), with figures from 32 test games.
-- **Part 3 is where the two differ,** with my questions.
+- **Part 3 is where the two differ.**
 
 The rules every role shares are in [general_rules.md](general_rules.md).
 
@@ -78,6 +78,9 @@ It doesn't. The reading is wherever its day takes it, and the player can't ask i
 - **It reads a crowd everyone really saw,** so it can only choose its answer.
 - **It aims at evil's Minion frame.**
 - **"No Minion" doesn't clear the Demon frame,** so evil is free to say it.
+- **The bluff should sound like a real one** (Michael, Dec 31). It names its frame when it can, and never points at a small crowd that would expose a teammate. Otherwise:
+  - about two or three good people, it says "yes" a little more often than now, casting doubt on them;
+  - about four or more, it says "no" about 1 time in 4.
 
 ---
 
@@ -136,11 +139,16 @@ It matches Part 1, apart from when it reveals and what Part 3 asks.
 
 # Part 3. Where they differ
 
-**Questions for Michael:**
+*Michael agreed with all three of the draft's suggestions on Dec 31. None is done.*
 
-1. **Should evil's bluff sound more like a real one?** *I'd have it say "yes" a little more often about small crowds of good people, casting doubt on them, and "no" about one big crowd in four. It would still name its frame when it can, and never point at a small crowd that would expose a teammate.*
+| | Should | Does today | Who |
+|---|---|---|---|
+| 1 | Evil's bluff says "yes" more often about small crowds of good people, and "no" about 1 big crowd in 4. | A small crowd without its frame always gets "no". A big one gets "yes" 99% of the time. | Verger or Beadle, as Seneschal schedules |
+| 2 | It replaces the Dowser, once Michael has played a few games with it. | Both exist. The Dowser is on the default script and this isn't. | Michael plays first, then Seneschal |
+| 3 | It's called the Dowser when it does. | Diviner. | Goes with row 2 |
 
-2. **Should it replace the Dowser?** You planned to test both before release. *I'd replace it. It does the same job without a "0" that clears everyone, or a count that finds the whole team, and its crowds turn out small enough for a "yes" to mean something. In an earlier test of 21 games, good won 13 with either. That's too few to
-   prove they're even, so I'd still want you to play a few games with it first.*
+**On row 1:** aim for the real one's figures in Part 2, and measure it the same way. How much more often it says "yes" about a small crowd has no number yet, so please propose one.
 
-3. **It needs a real name if it stays.** The one it has also belongs to another idea in the brainstorm. *If it replaces the Dowser, I'd simply call it the Dowser. If both stay, I'd call it the Scryer.*
+**On row 2:** in an earlier test of 21 games, good won 13 with either gift. That's too few to say they're even.
+
+*When it reveals is part of [reveal_timing.md](../design/reveal_timing.md), also Beadle's.*
