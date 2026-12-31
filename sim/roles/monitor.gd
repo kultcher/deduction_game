@@ -168,7 +168,9 @@ static func _known_walker(w, n, target) -> bool:
 
 ## The gifts claimed by people who, by their claim, would have crossed `blk` tonight, so that a real Monitor there would have learned of one
 ## (Michael, Dec 27; playtest 76676, for the Lamplighter; Dec 28 for every gift that walks, a teammate's claim included). Not someone evil
-## frames, whom "nobody walked" would catch out, nor a gift the dead claimed; a teammate's bluff counts once it's claimed before the town.
+## frames, whom "nobody walked" would catch out, nor a gift the dead claimed. A teammate's agreed bluff counts before it's claimed too, once the two have
+## talked (Michael, Dec 30: "Go with option A on Monitor"; playtest 97629, note 9: Constance said nobody had walked by, the night before Desmond claimed to
+## be the Lamplighter, and that was the most of what turned the town on Desmond). A pair who never talked can still clash.
 static func _claimed_past(w, n, s: String, blk: String) -> Array:
 	var Frames = load("res://sim/evil_frames.gd")
 	var dead: Dictionary = _dead_claims(w)
@@ -176,7 +178,13 @@ static func _claimed_past(w, n, s: String, blk: String) -> Array:
 	for m in w.living():
 		if m == n or m.id == s or Frames.is_frame(w, m.id):
 			continue
-		var r: String = str(m.claimed_role) if m.is_evil() and m.claim_public else ("" if m.is_evil() else _known_role_of(w, n, m))
+		var r: String = ""
+		if not m.is_evil():
+			r = _known_role_of(w, n, m)
+		elif m.claim_public:
+			r = str(m.claimed_role)
+		elif n.talked_with.has(m.id):
+			r = str(w.evil_plan.get("bluffs", {}).get(m.id, ""))
 		if r != "" and r != "monitor" and not dead.has(r) and not r in out and _would_cross(w, m, r, blk):
 			out.append(r)
 	return out

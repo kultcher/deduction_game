@@ -267,6 +267,7 @@ const LINES = {
 	# What moved them, after their answer to a case: approved by Michael, Dec 23.
 	"reason_cards": "What did it was {cause}.",
 	"reason_two": "What did it was {cause}, and {second}. The two together.",
+	"reason_clash": "What did it was {cause}, and {second}. They don't square.",
 	"reason_beside_own": "I knew something already. Your case fits it.",
 	"reason_together": "No one piece. All of it.",
 	"reason_cards_against": "If anything, {cause} cuts the other way.",
@@ -408,6 +409,7 @@ const LINES = {
 	"ward_thanks_quiet": "Demon didn't come.",
 	"ward_thanks_other_victim": "Didn't help {name}, though. Wish it had.",
 	"sighting_borrowed_face": "But {name}'s proven good. So who was wearing that face?",
+	"sighting_hanged_lead": "{subject}'s hanged. Still. I saw them out one night:",
 	"own_face_watch": "Watched {block} {when}. Saw myself walk past. A Changeling's got my face.",   # Michael, Dec 22
 	"own_face_seen": "Saw my own face on {block} {when}. Wasn't me. A Changeling.",   # Michael, Dec 22
 	"own_face_answer": "Wasn't me on {block} {when}. A Changeling. I saw it go by.",   # Michael, Dec 22

@@ -267,6 +267,7 @@ const LINES = {
 	# What moved them, after their answer to a case: approved by Michael, Dec 23.
 	"reason_cards": "The card that counted was {cause}, if you're wondering.",
 	"reason_two": "The cards that counted were {cause} and {second}. A fair pair.",
+	"reason_clash": "The cards that counted were {cause} and {second}. They don't belong in the same hand.",
 	"reason_beside_own": "I already knew something, as it happens, and your case plays nicely beside it.",
 	"reason_together": "No one card took it. It was the whole hand.",
 	"reason_cards_against": "Careful with {cause}. It's nudging me the other way.",
@@ -408,6 +409,7 @@ const LINES = {
 	"ward_thanks_quiet": "The Demon never sat down at my table.",
 	"ward_thanks_other_victim": "Pity {name} didn't draw the same luck.",
 	"sighting_borrowed_face": "Which is awkward, with {name} proven good. One does wonder who'd borrowed the face.",
+	"sighting_hanged_lead": "{subject} can't be hanged twice, I know. But I did see them out one night, and I've kept it to myself long enough:",
 	"own_face_watch": "I watched {block} {when}, and someone very handsome went by: me. A Changeling's wearing my face, and I'd like it back.",   # Michael, Dec 22
 	"own_face_seen": "I saw myself on {block} {when}. Flattering, but it wasn't me. A Changeling's borrowed my face.",   # Michael, Dec 22
 	"own_face_answer": "On {block} {when}? That was a Changeling playing my face. I saw it myself, so I'm sure of this one.",   # Michael, Dec 22

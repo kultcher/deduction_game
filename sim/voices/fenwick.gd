@@ -287,6 +287,7 @@ const LINES = {
 	# What moved them, after their answer to a case: approved by Michael, Dec 23.
 	"reason_cards": "The turn in the tale, for me, is {cause}.",
 	"reason_two": "The turn in the tale is {cause}, with {second} hard on its heels.",
+	"reason_clash": "The turn in the tale is {cause}, for it quarrels with {second}.",
 	"reason_beside_own": "You see, I came to your tale already knowing something, and the two belong together.",
 	"reason_together": "No single scene does it, my friend. It's the whole tale, told at once.",
 	"reason_cards_against": "Ah, but {cause} turns the tale the other way for me.",
@@ -428,6 +429,7 @@ const LINES = {
 	"ward_thanks_quiet": "And happily, the Demon never took the stage at my door.",
 	"ward_thanks_other_victim": "But it did nothing for poor {name}, and there's no fine way to say that.",
 	"sighting_borrowed_face": "And yet {name} is proven good! So who was playing the part of {name} that night?",
+	"sighting_hanged_lead": "{subject}'s story is over, I know, but I never told you about the night I saw them out:",
 	"own_face_watch": "I kept watch on {block} {when}, and there upon the stage walked... myself! A Changeling is playing me!",   # Michael, Dec 22
 	"own_face_seen": "On {block} {when}, I saw a figure with a most familiar face: mine! A Changeling, playing me!",   # Michael, Dec 22
 	"own_face_answer": "The figure on {block} {when} was my understudy, a Changeling in my face! I watched the performance myself!",   # Michael, Dec 22

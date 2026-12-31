@@ -160,6 +160,8 @@ An open question for Michael: should an Empiricist take in full what's said abou
 
 ## What Michael makes of it
 
+**Off hold in a smaller version** *(Michael, Dec 31)*: only the Empiricist, its opposite and normal. See [reasoning_styles.md](reasoning_styles.md#the-smaller-version-michael-dec-31).
+
 **On hold, not shelved** *(Michael, Dec 29)*: "Small sample size, but all of the numbers moved in the directions that we wanted: more good executions, less NPCs knew the whole evil team, those are both moves in the right direction. So let's not fully shelve it just yet, just hold it for now."
 
 No more runs for now. The mock branches and the tools stay as they are.

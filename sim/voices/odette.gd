@@ -267,6 +267,7 @@ const LINES = {
 	# What moved them, after their answer to a case: approved by Michael, Dec 23.
 	"reason_cards": "It's {cause} that did it, since you'll want to know.",
 	"reason_two": "It's {cause} and {second}. Together, harder to dismiss than I'd like.",
+	"reason_clash": "It's {cause} and {second}. They contradict each other, and I do notice these things.",
 	"reason_beside_own": "I already knew something. Your case, inconveniently, goes with it.",
 	"reason_together": "No one part of it impressed me. All of it together did.",
 	"reason_cards_against": "Unhelpfully for you, {cause} sends me the other way.",
@@ -408,6 +409,7 @@ const LINES = {
 	"ward_thanks_quiet": "The Demon didn't bother with me, as it happens.",
 	"ward_thanks_other_victim": "A pity it couldn't do anything for {name}.",
 	"sighting_borrowed_face": "But {name}'s proven good, so someone else was wearing their face. I'd call it flattering, if it weren't so ghastly.",
+	"sighting_hanged_lead": "{subject} is past questioning, but they weren't always tucked up in bed. I saw them out one night:",
 	"own_face_watch": "I watched {block} {when} and saw myself go by. I didn't care for the walk. A Changeling is wearing my face.",   # Michael, Dec 22
 	"own_face_seen": "I saw myself on {block} {when}. One likes to think one is unique. It was a Changeling.",   # Michael, Dec 22
 	"own_face_answer": "That was a Changeling on {block} {when}. I saw it wearing my face, so I can hardly have been behind it.",   # Michael, Dec 22
