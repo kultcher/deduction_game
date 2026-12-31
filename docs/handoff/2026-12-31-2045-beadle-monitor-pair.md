@@ -49,6 +49,7 @@ These games showed that long games with the Vindictus and a living Lamplighter g
 ## Tests
 
 - `test_monitor_rework`: the new checks fail without the change.
+- `test_false_minion` held the Dec 28 rule ("only once it's claimed"), which option A replaces. Its check is now two: not named if the two haven't talked, named once they have.
 
 ## Proposed for the backlog
 
