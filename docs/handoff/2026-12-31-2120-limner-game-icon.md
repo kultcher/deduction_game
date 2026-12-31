@@ -12,6 +12,8 @@ Demon's role icon already in the game. Presentation only.
 - **The versions without the AI art don't get it,** because the mask is AI art. Their presets are now marked `no_art`, and
   `config/icon.no_art` in `project.godot` turns the icon off for them.
 - **`test_no_art`** checks that the two stay that way.
+- **`tools/test_reason_attribution_per_target.gd.uid`** is added. Godot makes it on import, and it was the only suite without one
+  committed.
 
 ## Measured
 
