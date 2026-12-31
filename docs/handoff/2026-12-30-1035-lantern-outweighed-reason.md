@@ -1,6 +1,6 @@
 # A faint reason isn't given as the real one (Claude-Lantern, Dec 30, 2026)
 
-- **Base:** main at d19fdf86e. **Status:** approved, and waiting for its golden slot. **Next actor:** Bailiff for the slot, then me to re-baseline.
+- **Base:** main with #1714 merged in. **Status:** approved and re-baselined as `baseline_9ee504b`. **Next actor:** Codex, then Bailiff to merge.
 - **The problem (playtest 80217, note 7; found by Assessor, passed on by Beadle):** Odette nominated Edda because "Edda's reading pointed at them". That clue did about a sixth of Odette's suspicion. What had done it was three of Merritt's Dowser readings, which never name Edda, so they can't be cited against Edda. The faint clue was given as if it were the cause.
 - **What changed:** the approved line "the reports considered together point toward them" now leads, with the clue after it, when the best thing they can name did less than a fifth of their suspicion, and either:
   - one group of clues they can't name did more than everything they can; or
@@ -11,7 +11,7 @@
 - **Checked on:**
   - 80217 replayed: Odette leads with the general line and then the clue. The replay drifts from the log before that point.
   - Bot games: 300007 (Isobel on Desmond, who had said "they refused to share information" when nearly certain) and 300008 (Greta on Agnes) are fixed too.
-  - Golden, against `baseline_4976bce`: only seed 900 changes. Isobel gives the general line first in one accusation, and suspicion moves by up to 8 points. Every vote and hanging is the same.
+  - Golden, against `baseline_bb5b83a`: only seed 900 changes. Isobel gives the general line first in one accusation, and suspicion moves by up to 8 points. Every vote and hanging is the same.
   - `test_outweighed_reason`: 16 checks, about 5 minutes, so not on the fast list.
 - **Tried and dropped:** leading with the general line whenever something unnamed did more. It replaced "Their Archivist report doesn't fit the facts as I know them" with the general line in seed 42, and changed a hanging in 54875.
 - **Not fixed:** when two clues each settle it alone, neither is named, because taking either out changes nothing.
