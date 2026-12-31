@@ -30,46 +30,45 @@ func _init() -> void:
 
 
 func _run() -> void:
-	var found: Dictionary = Seeds.search_deal(func(g):
+	var found: Dictionary = Seeds.search(3, func(g):
 		var med = g.w.living_with_role("medium")
-		if med == null or med.is_evil() or med.secret_mod != "":
-			return {}
-		var good: Array = g.w.living_good().filter(func(m): return m != med)
-		return {"med": med, "good": good} if good.size() >= 3 else {}, 10, Seeds.SEEDS_FROM, 200, func():
+		var dead: Array = g.w.npcs.filter(func(m): return not m.is_evil() and m.death_cause == "demon" and m.death_day <= 1)   # so dead by the second night
+		var loved: Array = g.w.living_good().filter(func(m): return m != med)
+		return {"med": med, "dead": dead[0], "loved": loved[0]} if med != null and not med.is_evil() and not dead.is_empty() and not loved.is_empty() else {}, 7,
+		Seeds.SEEDS_FROM, 30, func():
 			var s = ScriptDef.default_script()
 			s.forced = ["medium"]
-			return s)
-	check(not found.is_empty(), "a deal with a good Medium and three other good people (setup only)")
+			return s, func(g): return g.w.npcs.any(func(m): return m.role == "medium" and not m.is_evil()))
+	check(not found.is_empty(), "a town with a good Medium alive on the third day, and a good person the Demon killed (setup only)")
 	if not found.is_empty():
-		await _cards(found.g, found.med, found.good[0], found.good[1])
+		await _cards(found.g, found.med, found.dead, found.loved)
 	print("What a Medium learned: %d checks, %d failures" % [checks, fails])
 	quit(1 if fails else 0)
 
 
-## The death and what's learned are given by hand, to look at the card and the profiles alone; the Medium tells each as the game does.
+## What's learned is given by hand, to look at the card and the profiles alone; the Medium's reading is made as the game makes it.
 func _cards(g, med, dead, loved) -> void:
 	var w = g.w
-	dead.alive = false
-	dead.death_cause = "demon"
-	dead.death_day = 1
-	w.day = 3
 	var rd = C.role_def("medium")
 	var numbers: Array = []
 	var items: Array = [{"type": "gift", "role": dead.role}, {"type": "burden", "secret": "marked"}, {"type": "burden", "secret": "unrequited", "beloved": loved.id},
 		{"type": "home", "night": 0}]
 	for i in range(items.size()):
-		var e: Dictionary = {"day": 1 if i < 2 else 2, "role": "medium", "true": true, "shared": false,
+		var e: Dictionary = {"day": 2, "role": "medium", "true": true, "shared": false,
 			"data": {"dead": dead.id, "item": items[i]}, "text": rd.medium_text(w, dead, items[i])}
 		numbers.append(GameBoard.add_card(g, MindMeeting.info_fact(w, med, e)))
 
-	var by: Callable = func(i: int) -> String: return "(#%d: %s's Medium reading, night %d)" % [numbers[i], med.name, 1 if i < 2 else 2]
-	var of_dead: Array = Screens.named_in(g, dead.id)
+	var by: Callable = func(i: int) -> String: return "(#%d: %s's Medium reading, night 2)" % [numbers[i], med.name]
+	var theirs: Callable = func(x: String) -> bool: return "Medium reading" in x   # the town's other readings are listed too
+	var of_dead: Array = Screens.named_in(g, dead.id).filter(theirs)
 	check(of_dead == ["the %s %s" % [C.role_name(dead.role), by.call(0)], "Marked %s" % by.call(1), "loved %s (Unrequited) %s" % [loved.name, by.call(2)]],
 		"the dead's profile lists each, and who said so: %s" % [of_dead])
-	var of_loved: Array = Screens.named_in(g, loved.id)
+	var of_loved: Array = Screens.named_in(g, loved.id).filter(theirs)
 	check(of_loved == ["%s loved them (Unrequited) %s" % [dead.name, by.call(2)]], "and so does the profile of the one they loved: %s" % [of_loved])
-	check(Screens.named_in(g, med.id).is_empty(), "not the Medium's own")
+	check(not Screens.named_in(g, med.id).any(theirs), "not the Medium's own")
 
+	for card in Live.view(g).cards.filter(func(x): return x.has("medium_learned")):
+		check(not card.unweighable and card.support_note == "" and card.kind == "report", "the town can judge \"%s\", so a case can use it %s" % [card.short, card.support_note])
 	var ed = Editor.new()
 	ed.g = g
 	root.add_child(ed)

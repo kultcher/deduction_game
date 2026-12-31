@@ -79,10 +79,11 @@ static func view(g) -> Dictionary:
 			"text": receipt.text, "short": shorts.get(receipt.id, receipt.text), "support_note": note, "unweighable": unweighable, "profile_receipt": profile_ids.has(receipt.id)})
 		if not activity.is_empty():
 			cards[-1].merge(activity, true)
-			cards[-1].support_note = "A passed-on reading: a challenge says which part failed, the passing-on or the original." if activity.has("relay_source") else note
+			cards[-1].support_note = "A passed-on reading: a challenge says which part failed, the passing-on or the original." if activity.has("relay_source") else ("" if preload("res://workshop/medium_told.gd").told(activity) else note)
 			# An adapted relay or teller's testimony is weighable even where the outer reading
 			# alone isn't (Codex, #348): the old note override made these supported.
-			if activity.has("relay_source") or activity.get("testimony_only", false):
+			# So is what a Medium learned a dead person was, which the judge reads as the Medium's own (medium_told.gd).
+			if activity.has("relay_source") or activity.get("testimony_only", false) or preload("res://workshop/medium_told.gd").told(activity):
 				cards[-1].unweighable = false
 			if activity.get("testimony_only", false):
 				cards[-1].support_note = "Context only: " + activity.context_note if activity.kind == "context" else "Hearsay: the teller can't say whose reading it was, or prove the gift."
