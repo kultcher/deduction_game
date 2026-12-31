@@ -30,6 +30,7 @@ test_board
 test_board_nominations
 test_bot_m4
 test_build_info
+test_burden_ruled_out
 test_burden_unrequited_walk
 test_burdens_ui
 test_cache_clear_all
@@ -183,6 +184,7 @@ test_location_solver
 test_log_jump_headlines
 test_lookout_stayed_home
 test_lost_thread
+test_magistrate_evil
 test_main_view_ui
 test_maniac_handover
 test_maniac_judge
@@ -203,6 +205,7 @@ test_mechanics_defences
 test_mechanics_relays
 test_mechanics_sharing
 test_mechanics_sightings
+test_medium_picks
 test_medium_relay_challenge
 test_meeting_gossip
 test_meeting_green
@@ -256,6 +259,7 @@ test_playtest_32927_ui
 test_playtest_52102
 test_playtest_89077
 test_playtest_90470
+test_playtest_97629
 test_playtest_dec22_ui
 test_playtest_release
 test_playtest_ui_nov22

@@ -131,16 +131,19 @@ The hints it can give are "a gift of the town's affairs" and "a gift of the gall
 |---|---|
 | One evil, one good | "Shared", which hides the split |
 | Both good, and one is evil's frame | "Did not share", to point at them |
-| Both evil | "Did not share" |
-| Any other two good people | "Shared" 60% of the time, at random |
+| Both evil | "Shared", unless the town is nearly sure of just one of them. Then "did not share" |
+| Any other two good people | "Did not share" if one of them is among the town's top three suspects, else "shared" |
 
 If the answer would make evil look worse, and it notices, it can give the other one.
+
+**The day's first nomination.** Once a good Magistrate has claimed, before the town or to evil, an evil person with Insight 0.6 or more doesn't make it. It still nominates a teammate, or anyone when a teammate is on
+the block.
 
 **Faking a dead Magistrate.** An evil Medium can invent its last reading: "did not share" if evil's frame is one of the two, and "shared" otherwise.
 
 ## The values
 
-`sim/tuning.gd` is the source of truth. The 60% above is written into the code.
+`sim/tuning.gd` is the source of truth.
 
 | Constant | Value | What it does |
 |---|---|---|
@@ -148,19 +151,20 @@ If the answer would make evil look worse, and it notices, it can give the other 
 | `Storyteller.MARKED_CHECK_EVIL`, `MARKED_CHECK_GOOD` | 0.8, 0.5 | The same when the Storyteller leans |
 | `Storyteller.SEER_BROKEN_WRONG` | 0.75 | How often a broken answer is wrong |
 | `Evil.KILL_CLAIM_BY_ROLE` | 2.0 | What a claim is worth to the Demon |
+| `Evil.TOWN_NEARLY_SURE` | 0.75 | How sure the town must be of one teammate for "did not share" |
 
-**Tests:** `test_roles_official`, `test_storyteller_batch3`, `test_storyteller_demon_frame`, `test_fabrication_check`, `test_tutorial_case`.
+**Tests:** `test_magistrate_evil`, `test_roles_official`, `test_storyteller_batch3`, `test_storyteller_demon_frame`, `test_fabrication_check`, `test_tutorial_case`.
 
 ---
 
 # Part 3. Where they differ
 
-*Michael agreed with all three of the draft's suggestions on Dec 29. None of it is built.*
+*Michael agreed with all three of the draft's suggestions on Dec 29. All three are built (Dec 30).*
 
 | | Should | Does today | Who |
 |---|---|---|---|
-| 1 | With two teammates, evil's bluff says "shared", unless the town is already sure of one of them. | "Did not share", which tells the town one of them is evil. | Beadle |
-| 2 | With two good people and no frame, it says "did not share" if the town suspects one of them, and otherwise "shared". | "Shared" 60% of the time, at random. | Beadle |
-| 3 | A sharp evil person avoids making the day's first nomination once a Magistrate has claimed, except against or for a teammate. | It never considers it. | Beadle |
+| 1 | With two teammates, evil's bluff says "shared", unless the town is already sure of one of them. | The same. | Beadle |
+| 2 | With two good people and no frame, it says "did not share" if the town suspects one of them, and otherwise "shared". | The same. | Beadle |
+| 3 | A sharp evil person avoids making the day's first nomination once a Magistrate has claimed, except against or for a teammate. | The same. | Beadle |
 
 *When it reveals is part of [reveal_timing.md](../design/reveal_timing.md), also Beadle's.*

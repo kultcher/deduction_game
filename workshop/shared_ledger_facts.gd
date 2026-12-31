@@ -373,6 +373,21 @@ static func brought_by_premise(owners: Dictionary, stored_cases: Array) -> Dicti
 		out[str(id)] = targets
 	return out
 
+## The cards only presented cases brought, as above, and whom any of those cases accuses (Recency.age_for; Michael, Dec 29).
+static func brought_against(owners: Dictionary, presentations: Dictionary) -> Dictionary:
+	var out: Dictionary = {}
+	for id in owners:
+		if owners[id].is_empty() or not owners[id].all(func(o): return str(o).begins_with("case:")):
+			continue
+		var whom: Array = []
+		for o in owners[id]:
+			for p in accused_by(presentations.get(str(o).trim_prefix("case:"), {})):
+				if p != "" and not p in whom:
+					whom.append(p)
+		if not whom.is_empty():
+			out[str(id)] = whom
+	return out
+
 ## The alignment targets a presentation argued about: its root premise (every argument for
 ## a direct accuse / defend), when its type asks an alignment question about a person.
 static func premise_targets(key: String, presented: Dictionary) -> Array:

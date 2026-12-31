@@ -710,7 +710,8 @@ static func render_evil_override(w, n, conclusion: Dictionary, stance: String, a
 	var target_label: String = w.by_id[target_id].name if (target_id != "" and w.by_id.has(target_id)) else "that"
 	var key: String = "present_unmoved"
 	var slots: Dictionary = {"target": target_label}
-	if already:
+	# Turning a case down, it never says it thought so already, whatever its good self thinks (playtest 97629: Constance, voting to hang Merritt).
+	if already and stance != "reject":
 		key = "present_already"
 	elif stance == "accept":
 		# Agreeing with the same case again, it says what good souls mostly do: that it already thought so of an
