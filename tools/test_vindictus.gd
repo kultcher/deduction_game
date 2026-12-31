@@ -125,10 +125,10 @@ func _dark() -> void:
 	gone.death_day = 2
 	gone.death_cause = "demon"
 	var late := func() -> Dictionary: return Evil._fake_dead_reading(w, teller, gone, "nightwatch", frame, 2, true)
-	check(Evil.fake_gossip(w, teller) == null and not OwnFace.fake_pays(w, teller, 2) and late.call().is_empty(), "nor by a tavern rumour, its own face met, or a dead Night Watch's word")
+	check(not OwnFace.fake_pays(w, teller, 2) and late.call().is_empty(), "nor by its own face met, or a dead Night Watch's word")
 	var dark: Dictionary = w.dark_nights
 	w.dark_nights = {}
-	check(Evil.fake_gossip(w, teller) != null and OwnFace.fake_pays(w, teller, 2) and not late.call().is_empty(), "all three of which it could on another night")
+	check(OwnFace.fake_pays(w, teller, 2) and not late.call().is_empty(), "both of which it could on another night")
 	w.dark_nights = dark
 	gone.death_day = gone_was[0]
 	gone.death_cause = gone_was[1]
