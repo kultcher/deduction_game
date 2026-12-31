@@ -13,16 +13,28 @@ Dates are Michael's (US Eastern). The log starts on Dec 6, 2026. For earlier wor
 ### Your cases (Lantern)
 - **A case freshens only what tells against the person it accuses** (Michael). Citing one old sighting used to bring a whole night's clues back to mind, alibis included, so a case could leave people less suspicious. In 258 reactions from 16 bot games,
   the accused now falls a point or more in 4, down from 7. The average rise is much the same. It counts for the reasons people give when they accuse or nominate, too. Golden re-baselined. #1705
+- **How a sighting fits someone's claim is counted once in a case** (Michael). A claim that excused being out, or didn't fit it, counted twice. In 300009, Finnegan's own Warden claim made a case against them backfire: Constance's suspicion fell from 47 to 35, and now
+  falls to 42. Some cases land harder and some softer. In 16 bot games and playtest 97629, about 5 votes in 647 would turn. #1720
 
 ### Evil's behaviour (Beadle)
 - **Evil weighs whether a sighting it made up is worth telling** (Michael; playtest 90566): whether anyone would believe it, what it costs, whether a teammate's story is already lost, and whether it's cornered. A careless liar may not stop to think. It
   stands by what it told you. In 60 games with nobody playing, invented sightings told to the town fell from 84 to 76. Evil won 38, against 39 before. Golden re-baselined. #1706
 - **A bluffer who names one of its pair doesn't nominate the other at that meeting** (Michael; playtest 57096). It can change its mind on a later day. #1717
+- **Evil can't claim a Burden that proof has ruled out** (Michael; playtest 97629). Once people proven good account for every Burden in play, there's none left to claim. Golden re-baselined. #1710
+- **Evil keeps to one story in private** (playtest 97629). It won't tell a neighbour it was home that night and also that it saw something it couldn't have seen from there. #1710
+- **Evil and the Magistrate** (Michael): bluffing one over two teammates, evil says they "shared" an alignment, unless the town is nearly sure of just one. Over two good people with nobody to frame, it goes by whether the town suspects one of them, where it was random. A
+  sharp evil person lets someone else nominate first once a good Magistrate has claimed, unless it's naming a teammate or saving one. #1722
 - **The Demon takes a Clerk's pair for a lead** (Michael). Once it hears "one of these two is the Warden", each is worth half what claiming that gift would be, and less while either could be the one. Golden re-baselined. #1692
 
 ### Good people (Beadle)
 - **A sharp or private Clerk tells its pair before the town,** when the gift it names is one that hides (Michael). In 47 games, 4 careful Clerks of 30 told the town on the first day, against 13 before. #1692
 - **Nobody says "perhaps the Confessor called me" once the Confessor has said who it called that night** (Michael; playtest 57096). That goes for good and evil. Someone who thinks the Confessor is lying can still say it. #1715
+
+### What people say (Beadle)
+From playtest 97629. #1710
+- **Nobody accuses someone and then says they can't believe it of them** at the same meeting.
+- **Evil turning a case down** no longer says it already thought so.
+- **"What my gift showed me on two nights points at them"** is only said of readings that do.
 
 ### The Medium (Quill)
 All Michael's. Golden re-baselined. #1682
@@ -48,6 +60,7 @@ All Michael's. Golden re-baselined. #1682
 
 ### Playtests and tests
 - **Playtest 97629 reviewed** (good won on Day 5): the town knew the whole evil team only at the Day 4 meeting. #1701
+- **Playtests 80217 (evil won) and 57096 (good won) reviewed.** Day 1 was quiet in Michael's last three games mostly by luck. The planned change to when people reveal their gifts would probably make it quieter still, which is an estimate. #1712
 - **A lasting measure of how early the town knows the whole evil team** (Michael), for any bot game. #1695
 
 ### Tried and dropped
@@ -56,7 +69,6 @@ All Michael's. Golden re-baselined. #1682
 - **Reasoning styles are on hold, not shelved** (Michael). See Dec 29 for the results. #1698
 
 ### Decided, not yet built
-- **A sighting and a claim that explains it shouldn't be counted twice in a case** (Michael), which is what really made people less suspicious in one test game. Lantern. #1713
 - **For the backlog, still open:** always leaning evil during setup, instead of 65% of the time (Michael). #1702
 
 ## Dec 29, 2026
@@ -124,7 +136,6 @@ All Michael's. When a poisoned or Delusional gift gives a wrong answer that does
 - **The Medium** (Michael): it can learn a gift or Burden the dead never told. Quill, with others. #1676 (The rest of its changes were built on Dec 30.)
 - **A soft goal for wrongful hangings** (Michael): about 1.5 in a ten-person game, starting with 1 on average with the bot playing. It isn't a gate, and it may come down. #1689, #1690, #1691
 - **The Night Watch** (Michael): a sharp one sometimes watches the home of someone the Demon is likely to come for. Beadle. #1676
-- **The Magistrate** (Michael): three changes to evil's play around it. Beadle. #1680
 
 ## Dec 28, 2026
 
