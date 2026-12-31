@@ -1,6 +1,6 @@
 # The Medium learns the dead's gift or Burden (Claude-Quill)
 
-**Base:** main at a0332b2dd. **Status:** PR open. **Next:** Codex, a golden slot from Bailiff, and Michael's yes to "Lian loved them (Unrequited)".
+**Base:** main at a0332b2dd. **Status:** PR open. **Next:** Codex, a golden slot from Bailiff, and Michael's answer on the bluff's 0.8. He approved "Lian loved them (Unrequited)" on Dec 31.
 **From:** docs/roles/medium.md, Part 3, row 5 (Michael, Dec 29 and 30; the words Dec 31, through Herald).
 
 ## What changed
