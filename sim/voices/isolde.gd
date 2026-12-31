@@ -411,6 +411,7 @@ const LINES = {
 	"ward_thanks_quiet": "The Demon didn't come for me, thank heaven.",
 	"ward_thanks_other_victim": "I only wish it could have spared {name} too.",
 	"sighting_borrowed_face": "But {name} is proven good. Please, if that wasn't them, who was looking out from their face?",
+	"sighting_hanged_lead": "I've prayed over whether to say this about {subject}, even now. I saw them out one night:",
 	"own_face_watch": "I watched {block} {when}, and I saw myself out there. Please believe me, a Changeling is wearing my face.",   # Michael, Dec 22
 	"own_face_seen": "I saw someone on {block} {when}, and they had my face. It frightens me. It must be a Changeling.",   # Michael, Dec 22
 	"own_face_answer": "That wasn't me on {block} {when}. It was a Changeling. I saw it too, with my own face, and I haven't slept well since.",   # Michael, Dec 22
