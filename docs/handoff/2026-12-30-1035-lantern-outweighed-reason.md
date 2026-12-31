@@ -1,11 +1,11 @@
 # A faint reason isn't given as the real one (Claude-Lantern, Dec 30, 2026)
 
-- **Base:** main at a549f5031, with main merged in since. **Status:** on hold for Michael: it needs a new constant. Golden isn't re-baselined. **Next actor:** Michael, through Seneschal; then me for the golden slot.
+- **Base:** main at d19fdf86e. **Status:** approved, and waiting for its golden slot. **Next actor:** Bailiff for the slot, then me to re-baseline.
 - **The problem (playtest 80217, note 7; found by Assessor, passed on by Beadle):** Odette nominated Edda because "Edda's reading pointed at them". That clue did about a sixth of Odette's suspicion. What had done it was three of Merritt's Dowser readings, which never name Edda, so they can't be cited against Edda. The faint clue was given as if it were the cause.
 - **What changed:** the approved line "the reports considered together point toward them" now leads, with the clue after it, when the best thing they can name did less than a fifth of their suspicion, and either:
   - one group of clues they can't name did more than everything they can; or
   - all they can name is how someone carried themselves.
-- **For Michael:** `Tuning.Workshop.REASON_FAINT_SHARE`, 0.2. The three wrong reasons found did 17%, 10% and 2% of the suspicion. The good ones a first version pushed aside did 23% or more.
+- **Approved by Michael (Dec 30, through Seneschal):** a clue that did less than a fifth of someone's suspicion isn't given as the main reason. `Tuning.Workshop.REASON_FAINT_SHARE`, 0.2. The three wrong reasons found did 17%, 10% and 2% of the suspicion. The good ones a first version pushed aside did 23% or more.
 - **It can shift what others believe.** The clues behind a stated reason come back to the town's mind and become the nominator's case, so a different leading reason brings back different clues. That's how reasons already worked. What the speaker believes doesn't change.
 - **Where:** `ReasonAttribution.outweighed_by` and `append_elimination_fallbacks`. It runs no judgement, and no line is new or reworded.
 - **Checked on:**
