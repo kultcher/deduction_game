@@ -554,6 +554,7 @@ reads through another tuning constant. An unindexed value is not necessarily unu
 | `COST_MAX` | `0.4` |  | `sim/reveal_timing.gd` |
 | `CONFIDE_PER_DAY` | `0.1` | The need to tell one person in private (added to the gift roll's openness in NPC talk; Social._gift_disclosure): this much for each day the gift has stayed hidden, up to the most, until it has told someone. It replaces a push of 0.15 on day 1 alone, for two people a game. | `sim/reveal_timing.gd` |
 | `CONFIDE_MAX` | `0.3` |  | `sim/reveal_timing.gd` |
+| `SECRECY` | `0.5` | How often someone willing to tell the Demonologist asks for secrecy first, with a gift the Demon wants most (a Seer's); two-thirds of it for a Gravedigger's, a third for a Lamplighter's, never for a gift that's spent or worth little to it. Pressure wears it away. | `sim/mind_dialogue.gd` |
 | `SILENCE_OTHERS` | `0.5` | How much of a quiet meeting's push reaches the gifts that keep reading, and those that wait or stay hidden. First-night gifts feel all of it. | `sim/reveal_timing.gd` |
 | `SILENCE_LATE` | `0.15` |  | `sim/reveal_timing.gd` |
 | `QUIET_CLAIMS` | `1` | When the first day's meeting goes quiet with at most this many gifts claimed, everyone holds back this much less for its being early (Michael, Dec 30: "On Day 1 only, when hardly anyone has claimed"). Not the gifts that wait for something, nor those that stay hidden. | `sim/reveal_timing.gd` |
@@ -780,11 +781,11 @@ reads through another tuning constant. An unindexed value is not necessarily unu
 | `EVIL_VOTE_TIE_CONF_SCALE` | `0.5` |  | `sim/evil.gd` |
 | `EVIL_VOTE_NATURAL_BASE` | `0.35` |  | `sim/evil.gd` |
 | `EVIL_VOTE_NATURAL_CONF_SCALE` | `0.2` |  | `sim/evil.gd` |
-| `KILL_INFO_CLAIM` | `3.0` | Demon kill target scoring | `sim/evil.gd`, `sim/roles/seer.gd` |
+| `KILL_INFO_CLAIM` | `3.0` | Demon kill target scoring | `sim/evil.gd`, `sim/reveal_timing.gd`, `sim/roles/seer.gd` |
 | `KILL_CLAIM_BY_ROLE` | `{"lamplighter": 2.0, "psychologist": 2.0, "monitor": 2.0, "magistrate": 2.0, ...` | What a publicly claimed gift is worth to the Demon, where it isn't KILL_INFO_CLAIM (Michael, Nov 20). A claimed info gift scores KILL_INFO_CLAIM unless listed; a gift that isn't info scores only if listed. The Sexton's counts while its bell is unrung (it can stop a Scion rising). The Monitor and the Magistrate came down from 3.0 (Michael, Dec 26: the Monitor "doesn't name people", so "it's not quite as dangerous to evil", and the Magistrate to "a similar priority level"). | `sim/evil.gd`, `sim/safety_lie.gd` |
 | `KILL_CLERK_PAIR_SHARE` | `0.5` | What someone a Clerk's pair names is worth to the Demon, as a share of claiming the named gift themselves: "a bit more" (Michael, Dec 26). Half of it while either of the two could be the one. Value approved by Michael, Dec 29. | `sim/evil.gd` |
 | `KILL_IDENTIFIER_ROLES` | `["seer", "augur", "dowser", "diviner", "confessor", "nightwatch"]` | Gifts that can point at the Demon or clear people get one shared bonus on top (Michael, Nov 20). The Night Watch is wanted as much as a Seer: "Match the Seer" (Michael, Dec 28, in place of Nov 29's 3.5, when it learned of everyone who passed). | `sim/evil.gd` |
-| `KILL_IDENTIFIER_BONUS` | `1.0` |  | `sim/evil.gd`, `sim/roles/seer.gd` |
+| `KILL_IDENTIFIER_BONUS` | `1.0` |  | `sim/evil.gd`, `sim/reveal_timing.gd`, `sim/roles/seer.gd` |
 | `KILL_SPENT_INFO_CLAIM` | `0.0` |  | `sim/evil.gd` |
 | `KILL_GAINSAYER_HELD_SHARE` | `0.5` | A claimed Gainsayer still keeping a fact back, once the town has heard there's more, is worth this share of a claimed Seer to the Demon (Beadle, adopted by Michael, Dec 24; the share accepted by him as a starting point, Dec 25). | `sim/evil.gd` |
 | `KILL_GIFT_SPENT` | `-2.0` | Off for someone whose claimed gift is used up for good (Michael, Dec 22): a cost, not a last resort, since a kill still takes away a voice and a vote. Not the Veteran or the Sexton, whose own rules say when they're worth killing (Evil.gift_used_up). | `sim/evil.gd` |

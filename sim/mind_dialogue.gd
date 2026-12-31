@@ -220,10 +220,10 @@ static func _went_by_trust(n) -> int:
 ## Notes, once `n` has answered, how much of its answer was the need to tell someone.
 static func note_need(n, gate: Dictionary) -> void:
 	var before: Dictionary = n.dialogue_memory.get("told_by_need", {})
-	if int(gate.need) > int(gate.trusted):
-		n.dialogue_memory["told_by_need"] = {"tier": maxi(int(gate.need), int(before.get("tier", 0))), "trust": maxi(int(gate.trusted), _went_by_trust(n))}
+	if int(gate.need) > int(gate.own):
+		n.dialogue_memory["told_by_need"] = {"tier": maxi(int(gate.need), int(before.get("tier", 0))), "trust": maxi(int(gate.own), _went_by_trust(n))}
 	elif not before.is_empty():
-		before["trust"] = maxi(int(before.trust), int(gate.trusted))
+		before["trust"] = maxi(int(before.trust), int(gate.own))
 
 ## How far they'll go about their gift today, for anything that asks after it ("ask gift",
 ## and "ask night" for a gift's night result): target (today's openness, at least
@@ -232,7 +232,8 @@ static func note_need(n, gate: Dictionary) -> void:
 ## New readings are told only when readings_open is true. No game RNG (a fixed daily mood).
 ## `asked`: asked outright what their gift is, the one question the need to tell someone answers (_need_tier).
 static func disclosure_gate(w, n, force_tier: int = 0, trace_id: int = 0, asked: bool = false) -> Dictionary:
-	var target = maxi(_target_tier(w, n, trace_id), force_tier)
+	var own: int = _target_tier(w, n, trace_id)
+	var target = maxi(own, force_tier)
 	var trusted: int = target   # before a public claim opens it to anyone
 	var need: int = _need_tier(w, n) if asked else 0
 	target = maxi(target, need)
@@ -244,7 +245,7 @@ static func disclosure_gate(w, n, force_tier: int = 0, trace_id: int = 0, asked:
 	w.dlog.decision(n.id, "gift_disclosure", "gate", tier, {"target_tier": target,
 		"effective_tier": tier, "prior_tier": n.max_tier, "force_tier": force_tier, "need_tier": need,
 		"public_floor": public_floor, "withhold_new_readings": withholding}, "", trace_id)
-	return {"target": target, "tier": tier, "trusted": trusted, "need": need, "withholding": withholding, "readings_open": tier >= 4 and not withholding}
+	return {"target": target, "tier": tier, "trusted": trusted, "own": own, "need": need, "withholding": withholding, "readings_open": tier >= 4 and not withholding}
 
 ## The unified gift/info question. Tiers: 1 deny/refuse, 2 hint, 3 gift, 4 gift + readings.
 ## Fear as a reason for silence ("I'll be dead by morning"): more likely as the bodies pile
@@ -331,17 +332,43 @@ static func _confidence_request(w, n, tier: int, refusal: Dictionary) -> Diction
 	if n.request_day == w.day or n.claim_public or n.trust < Tuning.Dialogue.CONFIDENCE_REQ_MIN_TRUST:
 		w.observe_decision(n, "confidence_request", false, {"gate": "request already made today, claim public, or trust < 0.4", "inputs": {"trust": n.trust, "request_day": n.request_day, "day": w.day, "claim_public": n.claim_public, "protect_lock": n.protect_lock}})
 		return {}
-	var p: float = clampf(Tuning.Dialogue.CONFIDENCE_REQ_BASE + (n.trust - 0.5) * Tuning.Dialogue.CONFIDENCE_REQ_TRUST_SLOPE + (0.5 - trait_of(n, "composure")) * Tuning.Dialogue.CONFIDENCE_REQ_COMPOSURE_SLOPE, 0.0, Tuning.Dialogue.CONFIDENCE_REQ_CAP)
+	var p: float = Tuning.Dialogue.CONFIDENCE_REQ_BASE + (n.trust - 0.5) * Tuning.Dialogue.CONFIDENCE_REQ_TRUST_SLOPE + (0.5 - trait_of(n, "composure")) * Tuning.Dialogue.CONFIDENCE_REQ_COMPOSURE_SLOPE
+	if n.max_tier < 3:   # up to twice as likely with a gift the Demon wants: it asks for a promise in place of refusing (Michael, Dec 31)
+		p *= 1.0 + load("res://sim/reveal_timing.gd").secrecy(w, n, w.evil_plan["bluffs"][n.id] if n.is_evil() else n.role)
+	p = clampf(p, 0.0, Tuning.Dialogue.CONFIDENCE_REQ_CAP)
 	var asks: bool = w.decision_roll(n, "confidence_request", p, {"trust": n.trust, "composure": trait_of(n, "composure")})
 	w.dlog.decision(n.id, "confidence_request", "outcome", asks, {"trust": n.trust,
 		"composure": trait_of(n, "composure"), "p": snappedf(p, 0.01), "tier": tier})
 	if not asks:
 		return {}
+	return _ask_promise(w, n, tier, refusal)
+
+static func _ask_promise(w, n, tier: int, refusal: Dictionary) -> Dictionary:
 	n.request_day = w.day
 	n.dialogue_memory["confidence_requested"] = true
 	return {"kind": "confidence", "npc": n.id, "tier": tier,
 		"line": say_voiced(n, "request_confidence", "I'll tell you, but only if you promise not to reveal it yet."),
 		"decline": {"lines": [say_voiced(n, "request_declined", "Then it stays with me.")], "facts": [refusal]}}
+
+## `n` is ready to name its gift, asked outright: with one the Demon wants, it may ask for a promise of secrecy first (Michael, Dec 31;
+## Tuning.Reveal.SECRECY). {"request"} when it does; {"refused"}, asked again the same day without having had its promise, when it holds to that;
+## {} when it just tells. Never in a scripted case, whose answers are settled.
+static func secrecy_request(w, n, role: String, tier: int, refusal: Dictionary) -> Dictionary:
+	if int(n.dialogue_memory.get("secrecy_day", -1)) == int(w.day):
+		return {"refused": true}
+	if n.request_day == w.day or n.trust < Tuning.Dialogue.CONFIDENCE_REQ_MIN_TRUST or load("res://sim/scripted_case.gd").on(w):
+		return {}
+	var share: float = load("res://sim/reveal_timing.gd").secrecy(w, n, role)
+	if share <= 0.0:
+		return {}
+	# The easily rattled ask more, as with any promise.
+	var p: float = clampf(share * (Tuning.Reveal.SECRECY + (0.5 - trait_of(n, "composure")) * Tuning.Dialogue.CONFIDENCE_REQ_COMPOSURE_SLOPE), 0.0, 1.0)
+	var asks: bool = w.decision_roll(n, "secrecy_request", p, {"role": role, "share": share, "composure": trait_of(n, "composure")})
+	w.dlog.decision(n.id, "secrecy_request", "outcome", asks, {"role": role, "share": snappedf(share, 0.01), "p": snappedf(p, 0.01), "tier": tier})
+	if not asks:
+		return {}
+	n.dialogue_memory["secrecy_day"] = w.day
+	return {"request": _ask_promise(w, n, tier, refusal)}
 
 ## A promised answer, once the player agrees: what answer_gift would say at that tier, without
 ## costing a question (the question was spent asking).

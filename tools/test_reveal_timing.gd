@@ -30,6 +30,7 @@ func _init() -> void:
 	_evil()
 	_need()
 	_need_player()
+	_secrecy()
 	_quiet()
 	print("reveal timing: %d checks, %d failures" % [_checks, _fails])
 	quit(1 if _fails > 0 else 0)
@@ -255,3 +256,39 @@ func _quiet() -> void:
 	w.day = 2
 	var later: float = on.call("confessor", quiet)
 	check(is_equal_approx(later, on.call("confessor", talking)), "nor on any later day")
+
+## "A high-priority role should lean toward asking the player for secrecy" (Michael, Dec 31). Trust and calm are placed, and the decision draw is set.
+func _secrecy() -> void:
+	var Mind = load("res://sim/mind.gd")
+	var w = _town()
+	w.day = 2
+	var share := func(role: String) -> float:
+		return Reveal.secrecy(w, _holder(w, role), role)
+	check(share.call("seer") == 1.0 and share.call("nightwatch") == 1.0 and share.call("confessor") == 1.0, "the gifts the Demon wants most ask for secrecy most")
+	check(share.call("gravedigger") < 1.0 and share.call("gravedigger") > share.call("lamplighter") and share.call("lamplighter") > 0.0, "the middling ones less")
+	check(share.call("archivist") == 0.0 and share.call("rumormonger") == 0.0, "a spent gift, or one it hardly wants, never by itself")
+	for evil in [false, true]:
+		w = _town()
+		w.day = 2
+		var n = w.evil_team()[0] if evil else _holder(w, "seer")
+		if evil:
+			w.evil_plan["bluffs"][n.id] = "seer"
+		var who: String = "evil bluffing the Seer" if evil else "a Seer"
+		n.claim_public = false
+		n.max_tier = 0
+		n.pressure = 0.0
+		n.trust = 1.0
+		n.traits["privacy"] = 0.0
+		n.request_day = -1
+		w.decision_draw_override = func(_day, _phase, _who, topic, _target, _event, draw, _size): return 0.0 if topic == "secrecy_request" else draw
+		var first: Dictionary = Mind.answer_gift(w, n)
+		check(str(first.get("request", {}).get("kind", "")) == "confidence" and first.facts.is_empty() and n.max_tier < 3, "%s ready to tell asks for a promise first" % who)
+		var again: Dictionary = Mind.answer_gift(w, n)
+		check(not again.has("request") and again.facts.all(func(f): return str(f.kind) == "refusal") and n.max_tier < 3, "%s, asked again without one, keeps it back" % who)
+		var kept: Dictionary = Mind.keep_request(w, n, int(first.request.tier))
+		check(kept.facts.any(func(f): return str(f.kind) == "claim" and str(f.role) == "seer"), "%s tells once promised" % who)
+		n.max_tier = 0
+		n.dialogue_memory.erase("secrecy_day")
+		n.request_day = -1
+		n.pressure = 1.0
+		check(not Mind.answer_gift(w, n).has("request"), "%s under full pressure doesn't haggle" % who)

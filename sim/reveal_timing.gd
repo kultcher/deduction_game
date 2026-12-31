@@ -110,6 +110,16 @@ static func need_to_tell(w, n) -> float:
 	return 0.0 if n.confided or n.claim_public or n.max_tier >= 3 else minf(Tuning.Reveal.CONFIDE_PER_DAY * w.day, Tuning.Reveal.CONFIDE_MAX)
 
 
+## How much `role` gives its owner reason to ask the Demonologist for secrecy, from 0 to 1: "A high-priority role should lean toward asking the
+## player for secrecy" (Michael, Dec 31). By what the Demon would give for the claim, as anyone can tell from the gift and the day, so evil asks as
+## the gift it bluffs would. Pressure wears it away, and someone nominated doesn't haggle.
+static func secrecy(w, n, role: String) -> float:
+	if n.claim_public or _nominated(w, n):
+		return 0.0
+	var most: float = Tuning.Evil.KILL_INFO_CLAIM + Tuning.Evil.KILL_IDENTIFIER_BONUS
+	return clampf((load("res://sim/evil.gd").public_claim_value(role, w.day) - 1.0) / (most - 1.0), 0.0, 1.0) * (1.0 - clampf(n.pressure, 0.0, 1.0))
+
+
 static func _nominated(w, n) -> bool:
 	return w.meeting is Dictionary and (n.id in w.meeting.get("nominated", []) or str(w.meeting.get("pending", {}).get("nominee", "")) == n.id)
 

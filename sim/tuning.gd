@@ -1100,6 +1100,9 @@ class Reveal:
 	## has stayed hidden, up to the most, until it has told someone. It replaces a push of 0.15 on day 1 alone, for two people a game.
 	const CONFIDE_PER_DAY = 0.1
 	const CONFIDE_MAX = 0.3
+	## How often someone willing to tell the Demonologist asks for secrecy first, with a gift the Demon wants most (a Seer's); two-thirds of it for a
+	## Gravedigger's, a third for a Lamplighter's, never for a gift that's spent or worth little to it. Pressure wears it away.
+	const SECRECY = 0.5
 	## How much of a quiet meeting's push reaches the gifts that keep reading, and those that wait or stay hidden. First-night gifts feel all of it.
 	const SILENCE_OTHERS = 0.5
 	const SILENCE_LATE = 0.15
