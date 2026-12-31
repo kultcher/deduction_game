@@ -1,11 +1,11 @@
 # Psychologist
 
-**Status:** draft for Michael (Dec 29, 2026). Not checked by the leads yet. Written by Claude-Vicar.
+**Status:** Michael's comments are in (Dec 31, 2026). Not checked by the leads yet. Written by Claude-Vicar.
 
 - **Part 1 is how it should work:** Michael's rulings, dated. How people should *read* a Psychologist was never written up, so the sections marked
   *(proposed)* are mine.
-- **Part 2 is how it works today,** read from the code at `926671c3` (Dec 29). I read the code; I didn't run any games.
-- **Part 3 is where the two differ,** with my questions.
+- **Part 2 is how it works today,** read from the code at `926671c3` (Dec 29). The figures on evil's bluff come from test games (Dec 30).
+- **Part 3 is where the two differ.**
 
 The rules every role shares are in [general_rules.md](general_rules.md).
 
@@ -26,6 +26,15 @@ The rules every role shares are in [general_rules.md](general_rules.md).
 Each night it learns one of two things about what it heard that day:
 - **A pair:** "at least one of these two statements was a lie or misreading: Howell's Clerk reading; or Greta saying she stayed home."
 - **All clear:** none of what it heard that day was false.
+
+**It needs at least two statements** (Michael, Dec 30). If it heard only one, it gets no reading, whether that one was true or false. Otherwise the silence itself would say the statement was false.
+
+**The Storyteller chooses the pair** (Michael, Dec 30). It takes a false statement, and beside it:
+- **one the town can check,** so that the lie can be found;
+- **leaning evil, one that sounds just as believable** and that nobody can back up.
+
+*What "can check" means (Vicar's wording; Michael agreed "depending on what specifically you mean"):* someone else already has good reason to believe it. Another sighting, or the person's own account, bears it out; or it's a reading that agrees with another, or names someone since
+proven good or evil. Once it's shown to be true, the other statement must be the false one. If nothing fits, the second is picked at random.
 
 **What counts as a statement:** a gift's reading, a sighting at night, or saying they stayed home at night. Bare claims to a gift, opinions and accusations don't.
 
@@ -82,9 +91,15 @@ What the Storyteller chooses, and why, is in [storyteller.md](../design/storytel
 
 ## Evil's side
 
-- **Its bluff has to use statements people really made that day,** so it can only choose which.
-- **It points at the words of whoever evil is framing,** if it heard any.
-- **It doesn't swear nobody lied when a teammate did,** if it can cast doubt on two good people instead.
+**The bluff should look like the real thing** (Michael, Dec 30: "ensure bluffs stay relatively close"). It has to use statements people really made that day, so it can only choose which. It takes the first of these that fits (Michael, Dec 31):
+
+1. **Usually, bus a teammate** who was hanged that day, or whom evil has given up on saving. It names something false they said, beside a good person's statement. Michael: "preserve the ability to bus another evil who is already bound for the gallows to gain credibility".
+2. **Name its frame's words,** beside the statement the town trusts most, so that the doubt falls on the frame.
+3. **Name two good people,** starting with words that hurt evil, and gift readings before sightings.
+
+**With nobody to bus or frame, it says "nothing was false"** about 1 night in 4 on Day 1, and 1 in 10 after that, instead of naming two good people. It never does when a teammate's lie from that day is already out.
+
+*It follows from the rule above that a bluffer who heard only one statement gives no reading either.*
 
 ---
 
@@ -95,7 +110,7 @@ What the Storyteller chooses, and why, is in [storyteller.md](../design/storytel
 **Working gift.**
 - **Nothing it heard was false:** all clear.
 - **Something was, and it heard at least two statements:** one false one and one other, both at random. The Storyteller has no say.
-- **It heard only one statement, and it was false:** no reading.
+- **It heard only one statement:** no reading if it was false, all clear if it was true.
 - **It heard nothing:** no reading.
 
 **What counts as false.** A reading is false if its answer was wrong, whatever the reason: poison, Delusion, a Marked soul or the Red Herring. A sighting by a good person counts as true even when what they saw was a Changeling in a stolen face.
@@ -132,6 +147,21 @@ The hints it can give are "a gift for reading people" and "a gift of light again
 | It heard two good people's statements: always if a teammate lied that day, otherwise 60% of the time | Both of those, at random |
 | Otherwise | Nothing was false |
 
+**How close it comes to a real one** (Dec 30). What the real Psychologist learned each night, beside what today's bluff would say from what each evil person in the same games had heard:
+
+| | Real | Bluff today |
+|---|---:|---:|
+| "Nothing was false", Day 1 | 27% | 27% |
+| "Nothing was false", Day 2 on | 6% | 15% |
+| "Nothing was false", overall | 14% | 19% |
+| Its pairs include someone evil | 81% | 12% |
+| Its pairs are two gift readings | 61% | 43% |
+
+- **Whom it names gives it away,** more than how often it says all is clear. About 1 real pair in 5 names two good people, since mistaken readings count as false too, so one such pair proves nothing. Several in a row look wrong.
+- **From Day 2 a good person hears about six statements a day,** and two or three are false. That's why a clean day is rare.
+- **Bussing would often be possible:** on 45 evil nights a teammate had been hanged that day, and on 29 of them the bluffer had heard that teammate say something false.
+- *Measured on 33 ten-person games of The Usual Sinners with nobody playing and a Psychologist always dealt: 85 Psychologist nights and 305 evil nights. Eight of the games were cut short, so later days are thinner. The new order hasn't been tested.*
+
 **Faking a dead Psychologist.** An evil Medium can say the late Psychologist heard nothing false on their last day.
 
 ## The values
@@ -151,16 +181,16 @@ The hints it can give are "a gift for reading people" and "a gift of light again
 
 # Part 3. Where they differ
 
-**Questions for Michael:**
+*Michael answered the draft's four questions on Dec 30 and 31. None of this is built.*
 
-1. **Should the Storyteller choose a working Psychologist's pair?** Your notes say so; today both are picked at random. *I'd have it pair the false statement with one the town can check, so the lie can be found. Leaning evil, it would pair it with one that sounds just as
-   believable.*
+| | Should | Does today | Who |
+|---|---|---|---|
+| 1 | The Storyteller chooses a working one's pair: a false statement with one the town can check or, leaning evil, one just as believable that nobody can back up. | Both are random. | Quill |
+| 2 | With only one statement heard, there's no reading, for a real one, a broken one or a bluffer. | Silence means it was false. | Quill, and Beadle for the bluff |
+| 3 | Evil's bluff usually busses a teammate hanged that day, or one evil has given up on. | It never does so on purpose. It names a teammate in about 1 pair in 8, when it has little else. | Beadle |
+| 4 | Naming its frame, it picks the statement the town trusts most to go beside it. | Random. | Beadle |
+| 5 | With nobody to bus or frame, it says "nothing was false" about 1 night in 4 on Day 1 and 1 in 10 after. Otherwise it names two good people, those whose words hurt evil first, and readings before sightings. | 40% "nothing false" on any day, or never if a teammate lied that day. The two people are random. | Beadle |
 
-2. **Should "no reading" give anything away?** If it heard a single statement and that was false, it learns nothing. If it was true, it's told so. So a Psychologist who gets silence after hearing one thing knows it was false. *I'd give no reading either way when it
-   heard only one.*
+**For Beadle:** "usually" in row 3 has no number yet. Please propose one, and measure the new bluff against a real Psychologist's readings with the table in Part 2.
 
-3. **Should evil choose the second statement with care?** When it names its frame's words, the other statement is any at random. If that one looks shakier, the blame lands there instead. *I'd have it use the statement the town trusts most, so that the doubt falls on
-   the frame.*
-
-4. **Should the rest of its bluff have a reason, as for the Monitor and Magistrate?** With no frame to name, it's a weighted coin toss between doubting two good people and saying nothing was false. *I'd have it doubt two good people when their words hurt evil, such as a
-   true reading of a teammate. Otherwise "nothing false", to pass as honest.*
+*When it reveals is part of [reveal_timing.md](../design/reveal_timing.md), also Beadle's.*
