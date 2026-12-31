@@ -259,6 +259,15 @@ func _arithmetic() -> void:
 	check(night_only.entries.size() == 1 and night_only.lean.is_empty() and night_only.entries[0].cards == 2, "a case of cards the movement connection holds adds nothing for their meeting each other")
 	var night_and: Dictionary = Connections.cases(_fake_run(leans.merged({"m1,m2": 1.6, "c,m1,m2": 2.4})), item_list, values, core, [{"key": "k8", "presenter": "n", "day": 3, "cards": ["m1", "m2", "c"]}], 3)
 	check(is_equal_approx(night_and.lean.x, 0.8 * (2.4 - 1.6 - 0.1)), "with another card it adds what the night cards, as the movement connection reads them, say next to that card (%+.3f)" % night_and.lean.x)
+	# The nights are read beside the claims of whoever they name already, so a case holding a sighting and such a claim adds nothing for how the two
+	# fit (Michael, Dec 30; seed 300009, Day 5: one excuse counted twice). m1 with c: 1.0; c alone: 0.1.
+	var beside: Array = item_list.map(func(it): return it.merged({"ctx": ["c"]}, true) if it.key == "movement" else it)
+	for push in [1.0, -1.0]:
+		var fit: Dictionary = leans.merged({"c,m1": push}, true)
+		var once: Dictionary = Connections.cases(_fake_run(fit), beside, values, core, [{"key": "k3", "presenter": "n", "day": 3, "cards": ["c", "m1"]}], 3)
+		check(once.lean.is_empty(), "how a sighting fits a claim it's read beside is counted once, where that tells %s them" % ("against" if push > 0.0 else "for"))
+	var also: Dictionary = Connections.cases(_fake_run(leans.merged({"b,c,m1": 1.4})), beside, values, core, [{"key": "k9", "presenter": "n", "day": 3, "cards": ["b", "c", "m1"]}], 3)
+	check(is_equal_approx(also.lean.x, 0.8 * (1.4 - (1.0 - 0.1) + 0.3 - 0.1)), "what they say next to the case's other cards still counts (%+.3f)" % also.lean.x)
 	_reuse(item_list, values, leans)
 	Connections.buy_in = true
 	_buy_in(item_list, values, leans)

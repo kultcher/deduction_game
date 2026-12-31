@@ -111,6 +111,7 @@ func _init() -> void:
 		var t = w.by_id[str(bor["t"])]
 		w.decision_draw_override = Callable(self, "_steer")
 		hold_draw = 0.0  # would hold, if it had nothing: borrowing comes first
+		n.traits["insight"] = 1.0  # a dull liar sometimes forgets to give its reason (Evil.cite), which isn't what's checked here
 		var held_before: int = _logged(w, n.id, "bare_accuse_held")
 		var r = MindMeeting._public_accusation(w, n)
 		var line: Dictionary = r.get("line", {}) if r != null else {}

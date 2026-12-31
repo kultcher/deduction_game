@@ -2260,6 +2260,9 @@ static func _evil_nomination(w, n, m: Dictionary, block: String):
 	if pick != null and other_of_pair(w, n, str(pick["nominee"])):
 		w.dlog.think(n.id, "nominate", "Evil: has said at this meeting that it's the other of the pair, so it doesn't nominate %s." % pick["nominee"], {"use": "named_other", "target": pick["nominee"]})
 		return null
+	if pick != null and load("res://sim/roles/magistrate.gd").lets_another_go_first(w, n, str(pick["nominee"])):
+		w.dlog.think(n.id, "nominate", "Evil: a Magistrate would learn whether it and %s are on the same side, so it lets someone else nominate first." % pick["nominee"], {"use": "magistrate_first", "target": pick["nominee"]})
+		return null
 	return pick
 
 ## Whether evil soul `n` has told this meeting which of its reading's pair it thinks is guilty, `target` being the other one: the one it accused (naming

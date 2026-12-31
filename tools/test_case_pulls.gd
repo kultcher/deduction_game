@@ -59,11 +59,13 @@ func _run() -> void:
 	check(revised.result == job.result, "a revision the town hasn't heard names the same, whatever order the cards were added in")
 	check(revised.pull.keys().all(func(id): return absf(revised.pull[id] - job.pull[id]) < 0.01), "and each card pulls as hard: the town's memory of the last version doesn't bring it back")
 
-	# #76, "is suspicious", put to the town and then edited (without #20, which pulls nothing) but not filed. Their own denial carries it, and
-	# their love for another pulls against it; with the card still remembered from #76, the Night 1 lookout and the Night Watch carried it.
+	# #76, "is suspicious", put to the town and then edited (without #20, which pulls nothing) but not filed. Their own denial (#22) carries it.
+	# With a card taken out still remembered from #76, the Night 1 lookout (#29) carried it instead. Nothing pulls against it: their love for
+	# another (#60) excuses the nights they were seen out, and pulled the case down only while that was counted twice (Michael, Dec 30; #1720).
 	var edited: Dictionary = _pulls(g, CasePulls._without(g.board[75].workshop_case, [_id(g, 20)]))
-	check(of.call(edited.result["for"]) == [22] and of.call(edited.result.against) == [60], "a case the town has heard, being edited, is judged without the card in every version (%s, %s)" % [of.call(edited.result["for"]), of.call(edited.result.against)])
-	# As put, that love and Jory's Night Watch reading need each other. The pulls are the ones it measures; the two together are judged here.
+	check(of.call(edited.result["for"]) == [22] and of.call(edited.result.against) == [], "a case the town has heard, being edited, is judged without the card in every version (%s, %s)" % [of.call(edited.result["for"]), of.call(edited.result.against)])
+	# Two cards that need each other, that love and Jory's Night Watch reading. The pulls are injected (what it measured on Dec 27, before the
+	# excuse was counted once); the two together are judged here.
 	var both: Dictionary = CasePulls.start(g, g.board[75].workshop_case)
 	both["full"] = log(2.16)
 	both.pull = {_id(g, 60): -1.08, _id(g, 21): -0.91}
