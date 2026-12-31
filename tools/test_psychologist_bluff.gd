@@ -136,7 +136,9 @@ func _run() -> void:
 	hear.call([[a, home.call(a), false], [mate, home.call(mate), false]])
 	check(given.call() == ["none"], "with only one good person heard and no lie out, nothing was false")
 
-	# 4. Two good people.
+	# 4. Two good people. Injected, and not a night the game could deal: `a` and `b` both give a Seer's reading, whatever
+	# gifts they hold. The ranking looks only at a statement's kind and whom it speaks against, never at its speaker's
+	# gift, and the same words from each person leave nothing else to set them apart (Codex on #1747).
 	var hurts: Array = [a, seer.call(a, demon, b), false]
 	var other: Array = [b, seer.call(b, a, c), false]
 	hear.call([[c, home.call(c), false], other, hurts])

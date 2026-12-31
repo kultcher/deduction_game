@@ -1,6 +1,6 @@
 # Evil's Psychologist bluff (Claude-Verger)
 
-**Base:** Quill's #1730. **Status:** PR open; merge held until Michael has seen the figures. **Next:** Beadle's review and Codex, then Michael, then a golden slot from Bailiff after #1730. **From:** docs/roles/psychologist.md, Part 3, rows 3 to 5 (Michael, Dec 30 and 31).
+**Base:** Quill's #1730. **Status:** Michael has seen the figures and approved it as it stands (Dec 31, through Seneschal: "it can go ahead with psychologist as is"); Beadle has reviewed it. **Next:** once #1730, #1745 and #1737 have merged, a golden slot from Bailiff. **From:** docs/roles/psychologist.md, Part 3, rows 3 to 5 (Michael, Dec 30 and 31).
 
 ## What changed
 
@@ -14,7 +14,7 @@ Evil's made-up Psychologist reading is now the first of these that fits:
 
 - **"Given up on"** means the town is nearly sure of them, the test the Magistrate's bluff already uses (Beadle's suggestion).
 - **Evil's check on its own lies** doesn't count a teammate given up this way. One named for any other reason is still checked.
-- **With a teammate's lie out and fewer than two good people's statements heard,** it gives no reading.
+- **With a teammate's lie out and fewer than two good people's statements heard,** it gives no reading. A real one that heard two or more statements always has one, so a careful player could notice.
 
 ## New constants
 

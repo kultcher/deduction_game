@@ -97,7 +97,7 @@ What the Storyteller chooses, and why, is in [storyteller.md](../design/storytel
 2. **Name its frame's words,** beside the statement the town trusts most, so that the doubt falls on the frame.
 3. **Name two good people,** starting with words that hurt evil, and gift readings before sightings.
 
-**With nobody to bus or frame, it says "nothing was false"** about 1 night in 4 on Day 1, and 1 in 10 after that, instead of naming two good people. It never does when a teammate's lie from that day is already out.
+**With nobody to bus or frame, it says "nothing was false"** about 1 night in 4 on Day 1, and 1 in 10 after that, instead of naming two good people. It never does if it heard a teammate lie that day, whether or not the lie is out (Michael, Dec 31).
 
 *It follows from the rule above that a bluffer who heard only one statement gives no reading either.*
 
@@ -150,8 +150,8 @@ The hints it can give are "a gift for reading people" and "a gift of light again
 | It heard its frame say something, and at least one other statement | The frame's statement, beside one from whoever the town has talked against least |
 | It heard no teammate lie that day: 1 time in 4 on Day 1, 1 in 10 after | Nothing was false |
 | It heard two good people's statements | Two of those, from two people if it can: words that point at evil first, then readings before sightings |
-| It heard fewer than two, and no teammate lied | Nothing was false |
-| It heard fewer than two, and a teammate lied | It gives no reading |
+| It heard fewer than two good people's statements, but two or more in all, and no teammate lied | Nothing was false |
+| It heard fewer than two good people's statements, but two or more in all, and a teammate lied | It gives no reading |
 
 - **It never gives up the Demon or a Scion.** "Nearly sure" is the same test the Magistrate's bluff uses.
 - **Evil's check on its own lies** lets it point at the teammate it gives up. A living teammate named for any other reason is still checked.
