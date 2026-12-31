@@ -40,6 +40,8 @@ record is `docs/archive/playtest_triage_2026-11-13.md`.
     5. People say what they think about who holds the burden
     6. Evil can give up a bluffed love
     7. Words for clues people can't give as a reason
+  - [Presentation](#presentation)
+    1. An icon for the version without the art
 - [3. Medium features (several days; touch a few systems)](#3-medium-features-several-days-touch-a-few-systems)
 - [4. Major structural work (a week or more; design first)](#4-major-structural-work-a-week-or-more-design-first)
   1. Breathstealer integration and support
@@ -241,6 +243,12 @@ No known bug that moves golden is waiting.
   - **To weigh first:** which choices would give themselves away, since a regular player could learn that first-night choices always favour evil and read them backwards. It would also make cases harder, so it needs measuring against the balance target.
 
   Owner not set. `[open]`
+
+### Presentation
+
+- **An icon for the version without the art** (Michael accepted, Dec 31; from #1732). The Windows program of the version without the AI art shows a
+  plain blue square, because the game's icon is the Demon's mask, which is AI art. It needs an icon with no art in it: a letter on a plain
+  colour would do. Low priority. Owner **Limner**. `[open]`
 
 ## 3. Medium features (several days; touch a few systems)
 
