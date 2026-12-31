@@ -207,6 +207,7 @@ test_mechanics_sharing
 test_mechanics_sightings
 test_medium_picks
 test_medium_relay_challenge
+test_medium_told
 test_meeting_gossip
 test_meeting_green
 test_meeting_m2a
