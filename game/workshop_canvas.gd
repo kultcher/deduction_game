@@ -86,6 +86,10 @@ static func view(g) -> Dictionary:
 				cards[-1].unweighable = false
 			if activity.get("testimony_only", false):
 				cards[-1].support_note = "Context only: " + activity.context_note if activity.kind == "context" else "Hearsay: the teller can't say whose reading it was, or prove the gift."
+		# The dead's own gift or Burden, as a Medium learned it, for the card's icon and title, whatever the judge makes of the card.
+		var learned: Dictionary = content.get("data", {}).get("item", {}) if receipt.kind == "info" and content.get("role") == "medium" else {}
+		if str(learned.get("type", "")) in ["gift", "burden"]:
+			cards[-1]["medium_learned"] = str(learned.get("role", "") if learned.type == "gift" else learned.get("secret", ""))
 	for c in cards:
 		if late_notes.has(c.id):
 			c.support_note = (str(c.support_note) + " " + late_notes[c.id]).strip_edges()
