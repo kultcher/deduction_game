@@ -8,8 +8,6 @@ const ScriptDef = preload("res://sim/script_def.gd")
 
 ## How much likelier a role marked "favoured" (playtest mode) is to be picked.
 const FAVOURED_WEIGHT = 4.0
-## A gift and its rework: a Dynamic script never draws both. A custom one may have both, and so may a playtest mark (Seneschal, Dec 26).
-const REWORKS = [["dowser", "diviner"]]
 const SIDES = {"town": ScriptDef.TOWN_SIZE, "minions": ScriptDef.MINION_SIZE, "secrets": ScriptDef.SECRET_SIZE}
 
 
@@ -19,7 +17,6 @@ const SIDES = {"town": ScriptDef.TOWN_SIZE, "minions": ScriptDef.MINION_SIZE, "s
 ##   demons: how many demon types to aim for (1 = Beginner; up to ScriptDef.MAX_DEMONS)
 ##   favoured: ids picked FAVOURED_WEIGHT times as often
 ##   experimental: sides ("town", "minions", "demons") whose experimental roles may be drawn, at the same odds as ready ones
-##   one_of: lists of roles of which only one may be drawn (REWORKS, for a dynamic script)
 ##   caps: {rule id: max} overriding a SCRIPT_RULES max for this build
 ##   seed: int (0 = random)
 ##   name: String
@@ -33,7 +30,7 @@ static func build(opts: Dictionary = {}):
 		s.set(key, s.get(key).filter(func(r): return not r in excluded))
 	s.forced = s.forced.filter(func(r): return s.has(r))
 	var pool: Dictionary = _drawable(ScriptDef.roster(), opts.get("favoured", []), opts.get("experimental", []))
-	var ctx = {"excluded": excluded, "favoured": opts.get("favoured", []), "caps": opts.get("caps", {}), "one_of": opts.get("one_of", []), "rng": rng}
+	var ctx = {"excluded": excluded, "favoured": opts.get("favoured", []), "caps": opts.get("caps", {}), "rng": rng}
 	var want_demons: int = clampi(int(opts.get("demons", maxi(1, s.demons.size()))), 1, ScriptDef.MAX_DEMONS)
 
 	# The evil side and secrets first, so their night-walkers count against the town's.
@@ -70,7 +67,7 @@ static func dynamic(opts: Dictionary = {}):
 	var roster: Dictionary = ScriptDef.roster()
 	var experimental: Array = ["town", "minions", "demons"].filter(func(side): return side in opts.get("experimental", []))
 	var pool: Dictionary = _drawable(roster, opts.get("favoured", []), experimental)
-	var ctx = {"excluded": excluded, "favoured": opts.get("favoured", []), "caps": {}, "one_of": REWORKS, "rng": rng}
+	var ctx = {"excluded": excluded, "favoured": opts.get("favoured", []), "caps": {}, "rng": rng}
 	var s = ScriptDef.new()
 	s.name = str(opts.get("name", "Dynamic"))
 	s.experimental = experimental
@@ -105,7 +102,7 @@ static func dynamic(opts: Dictionary = {}):
 				break
 		ctx.caps[rule.id] = maxi(target, s.script_rule_value(rule))
 	var built = build({"base": s, "excluded": excluded, "favoured": ctx.favoured, "caps": ctx.caps,
-		"seed": rng.randi() + 1, "name": s.name, "demons": int(opts.get("demons", 1)), "experimental": experimental, "one_of": REWORKS})
+		"seed": rng.randi() + 1, "name": s.name, "demons": int(opts.get("demons", 1)), "experimental": experimental})
 	# Alphabetical, so the order on the script says nothing about how it was built.
 	built.town.sort()
 	built.minions.sort()
@@ -172,8 +169,7 @@ static func _count_tag(roles: Array, tag: String) -> int:
 ## rules. False if nothing fits.
 static func _add_one(s, side: String, pool: Array, ctx: Dictionary) -> bool:
 	var have: Array = s.get(side)
-	var cands: Array = pool.filter(func(r): return not r in have and not r in ctx.excluded and allowed(s, side, r, ctx.caps) \
-		and not ctx.one_of.any(func(these): return r in these and these.any(func(x): return x in have)))
+	var cands: Array = pool.filter(func(r): return not r in have and not r in ctx.excluded and allowed(s, side, r, ctx.caps))
 	if cands.is_empty():
 		return false
 	var weights: Array = cands.map(func(r): return FAVOURED_WEIGHT if r in ctx.favoured else 1.0)

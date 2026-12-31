@@ -500,7 +500,7 @@ internal static class RoleConstraintsKernel
                 }
                 else if (mode == 3)
                 {
-                    // The Diviner: slot 6 holds those hanged since (SolverKernel.CrowdHeldMinion).
+                    // The Dowser: slot 6 holds those hanged since (SolverKernel.CrowdHeldMinion).
                     asGood = SolverKernel.CrowdHeldMinion(w, groupMask, cardSpecs[off + 6], targetOrSame != 0, false);
                     asEvil = SolverKernel.CrowdHeldMinion(w, groupMask, cardSpecs[off + 6], targetOrSame != 0, true);
                 }

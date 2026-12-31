@@ -271,10 +271,9 @@ class Roles:
 	}
 
 	const DOWSER = {
-		# A bluffing Dowser's count (sim/roles/dowser.gd generate_bluff_reading; triage 6).
-		"bluff_two_evil_prob": 0.35,  # a crowd of 4+ with no evil in it: 2 rather than 1
-		"bluff_pad_prob": 0.75,       # a crowd of 4+: the truth + 1 rather than the truth
-		"ally_hot_heat": 0.35,        # an ally this hot (Evil.public_heat) isn't exposed in a pair
+		# A bluffing Dowser's answer (sim/roles/dowser.gd generate_bluff_reading; triage 6).
+		"bluff_pad_prob": 0.75,       # a crowd of 4+ without the frame: "yes" rather than the truth
+		"ally_hot_heat": 0.35,        # a teammate this hot (Evil.public_heat) isn't pointed at in a crowd of 2 or 3
 	}
 
 	# tuning-index: removal-candidate
@@ -1459,7 +1458,7 @@ class Evil:
 	## Gifts that can point at the Demon or clear people get one shared bonus on top
 	## (Michael, Nov 20). The Night Watch is wanted as much as a Seer: "Match the Seer" (Michael, Dec 28, in place of Nov 29's 3.5, when it
 	## learned of everyone who passed).
-	const KILL_IDENTIFIER_ROLES = ["seer", "augur", "dowser", "diviner", "confessor", "nightwatch"]
+	const KILL_IDENTIFIER_ROLES = ["seer", "augur", "dowser", "confessor", "nightwatch"]
 	const KILL_IDENTIFIER_BONUS = 1.0
 	# A first-night gift already public, its knowledge already out: no more worth killing than
 	# anyone else (triage 3.4, Michael: prefer a random target). Was 1.0 (and its shared

@@ -154,9 +154,9 @@ test_dialogue_fixes_gossip_reasons 3.9
 test_dialogue_fixes_testimony 17.6
 test_dialogue_opinion_pass 5.2
 test_dialogue_voices 25.4
-test_diviner 7.4
-test_diviner_bluff 12.4
-test_diviner_judge 5.5
+test_dowser 7.4
+test_dowser_bluff 12.4
+test_dowser_judge 5.5
 test_double_claim 6
 test_double_claim_response 27
 test_doubt_allowances 3.5

@@ -197,18 +197,7 @@ static func evidence_layout(m, id: String) -> Dictionary:
 	elif Lamp.asks(card):
 		y = _lamp_picker(m, card, answer, els, y)
 	elif card.kind == "report" and role == "dowser":
-		var group: Array = card.data.get("group", [])
-		els.append({"t": "label", "at": Vector2(16, y + 14), "text": "%d evil among them" % int(card.data.get("count", 0))})
-		y += 26.0
-		var per_row: int = 5
-		for i in range(group.size()):
-			var p: String = group[i]
-			var state: String = ("marked" if p in marked else "on") if p in positive else ""
-			els.append({"t": "face", "p": p, "at": Vector2(36 + (i % per_row) * m.FACE_STEP, y + m.FACE_R + 2 + (i / per_row) * (m.FACE_R * 2 + 16)), "r": m.FACE_R, "state": state,
-				"field": "pick:" + p, "tip": Solver.person_name(m.model.view, p) + ": click to mark as registering evil" + again_clause(m)})
-		y += ceili(group.size() / float(per_row)) * (m.FACE_R * 2 + 16) + 8.0
-	elif card.kind == "report" and role == "diviner":
-		# A yes asks who the Minion was, as a Dowser's count does; a no asks nothing (Quill, Dec 24). Wording: Michael, Dec 24.
+		# A yes asks who the Minion was; a no asks nothing (Quill, Dec 24). Wording: Michael, Dec 24.
 		var crowd: Array = card.data.get("group", [])
 		var sensed: bool = card.data.get("yes", false)
 		els.append({"t": "label", "at": Vector2(16, y + 14), "text": "A Minion among them" if sensed else "No Minion among them"})

@@ -132,7 +132,7 @@ static func _put_item(items_by_id: Dictionary, item: Dictionary) -> void:
 
 
 ## A reading's share of naming `person` on its face: a Seer's "yes" names each of its pair by
-## half, a Dowser's count of c in n by c/n. Feeds a cited reason's strength only.
+## half, a Dowser's crowd of n by 1/n. Feeds a cited reason's strength only.
 static func _face_value(card: Dictionary, person: String) -> float:
 	var data = card.get("data", {})
 	if not (data is Dictionary):
@@ -147,10 +147,6 @@ static func _face_value(card: Dictionary, person: String) -> float:
 			if person in apair:
 				return 1.0 / float(maxi(apair.size(), 1))
 		"dowser":
-			var dgroup: Array = data.get("group", [])
-			if person in dgroup and int(data.get("count", 0)) > 0:
-				return float(data.count) / float(maxi(dgroup.size(), 1))
-		"diviner":
 			var vgroup: Array = data.get("group", [])
 			if person in vgroup and bool(data.get("yes", false)):
 				return 1.0 / float(maxi(vgroup.size(), 1))

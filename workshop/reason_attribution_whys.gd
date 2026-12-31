@@ -123,19 +123,6 @@ static func _report_why_pair(view: Dictionary, card: Dictionary, pid: String, se
 				"%s records tie them to the %s" % [third_poss, a_role],
 			]
 		"dowser":
-			if data.has("count") and data.has("block"):
-				var d_blk: String = C.block_name(str(data.get("block", "")))
-				var d_n: int = int(data.get("count", 0))
-				var d_what: String = "one evil soul" if d_n == 1 else "%d evil souls" % d_n
-				return [
-					"%s reading on %s found %s in a crowd that included them" % [own_poss, d_blk, d_what],
-					"%s reading on %s found %s in a crowd that included them" % [third_poss, d_blk, d_what],
-				]
-			return [
-				"%s reading pointed at that crowd" % own_poss,
-				"%s reading pointed at that crowd" % third_poss,
-			]
-		"diviner":
 			var dv_blk: String = C.block_name(str(data.get("block", "")))
 			var dv_txt: String = "%s reading on %s sensed a Minion in a crowd that included them" if data.get("yes", false) \
 				else "%s reading on %s sensed no Minion in a crowd that included them, but that doesn't rule out the Demon"
