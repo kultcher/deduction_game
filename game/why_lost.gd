@@ -42,6 +42,7 @@ const MISSED_CARDS := " These cards told the most:"
 ## Never "cleared": someone who isn't the Demon can still be evil (Michael, Dec 30).
 const MISSED_AWAY := "Your board pointed to %s, the Demon, mostly by ruling out the others."
 const AWAY_CARDS := "These cards pointed away from %s:"
+const AWAY_CARD := "This card pointed away from %s:"   # with only one (Michael, Dec 30)
 const CAVEAT := "This is only an estimate."   # all of it when no cards are shown (Michael, Dec 27)
 const CAVEAT_CARDS := " Showing the town these cards might not have changed the ending."
 
@@ -170,9 +171,11 @@ static func _missed(job: Dictionary) -> void:
 	for m in picked:
 		var same: Array = groups.filter(func(x): return x.who == m.from)
 		if same.is_empty():
-			groups.append({"who": m.from, "line": AWAY_CARDS % job.g.w.by_id[m.from].name, "cards": []})
+			groups.append({"who": m.from, "line": "", "cards": []})
 			same = [groups[-1]]
 		same[0].cards.append({"id": str(m.card.id), "text": str(m.card.text)})
+	for x in groups:
+		x.line = (AWAY_CARD if x.cards.size() == 1 else AWAY_CARDS) % job.g.w.by_id[x.who].name
 	_finish(job, "missed", [], groups)
 
 

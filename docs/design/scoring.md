@@ -154,7 +154,7 @@ first reason that fits:
 
 - **It always says it's only an estimate.**
 - **A card is shown only if it moved the chance by at least 5 points.** For one that pointed away from someone, that's their chance, not the Demon's.
-- **When the others were ruled out** (Michael, Dec 30; playtest 80217), it says "mostly by ruling out the others", then "These cards pointed away from ...", starting with the
+- **When the others were ruled out** (Michael, Dec 30; playtest 80217), it says "mostly by ruling out the others", then "These cards pointed away from ..." ("This card" for one), starting with the
   person the player last guessed. It never says "cleared", since someone who isn't the Demon can still be evil. The case for it: without the cards about the Demon, they'd still
   have stood out. A card about the Demon names them, is a night's watch on their block, or is a trace they left.
 - **A win shows nothing.**

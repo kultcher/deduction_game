@@ -289,7 +289,7 @@ func _ruled_out() -> void:
 	g.set_meta(DailyGuess.META_LOCKED, {"picks": [{"id": "merrin", "type": "vindictus"}]})
 	var why: Dictionary = _result(g)
 	check(why.reason == "missed" and why.who == "bart" and why.line == "Your board pointed to %s, the Demon, mostly by ruling out the others." % names.call("bart") and why.cards.is_empty(), "80217: no card about the Demon told the most, and the box says so (%s)" % why.line)
-	check(why.away.map(func(x): return [x.who, x.line]) == ["merrin", "fenwick"].map(func(id): return [id, "These cards pointed away from %s:" % names.call(id)]), "it starts with the person the player guessed (%s)" % [why.away.map(func(x): return x.line)])
+	check(why.away.map(func(x): return [x.who, x.line]) == [["merrin", "This card pointed away from %s:" % names.call("merrin")], ["fenwick", "These cards pointed away from %s:" % names.call("fenwick")]], "it starts with the person the player guessed (%s)" % [why.away.map(func(x): return x.line)])
 	check(why.away.map(func(x): return x.cards.map(func(c): return c.id)) == [ids.call([118]), ids.call([31, 122])], "with Merritt seen out the night after a Minion hanged, then the two about Finnegan")
 	check(why.caveat.begins_with("This is only an estimate. Showing"), "still only an estimate")
 	check(JSON.parse_string(JSON.stringify(why)).away.size() == 2, "and it can be saved with the case")
