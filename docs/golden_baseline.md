@@ -68,7 +68,42 @@ harmless, and `Connections.cache_verify` is clean. It then re-baselines like any
 and its entry below says what moved. The full rule is in CLAUDE.md under "Performance belongs
 to Argon".
 
-### Current baseline (Dec 29, the Demon must be alive): `baseline_7593997`
+### Current baseline (Dec 30, five fixes from playtest 97629): `baseline_bb5b83a`
+
+`tools/golden/baseline_bb5b83a/` is a local Linux capture of `claude/beadle-97629-bugs` at `bb5b83a` (main at `d8d18257` and #1705 at `3f8f18c4` merged in), captured twice and identical. Evil doesn't claim a Burden that proof has ruled out, keeps to one story in private, and nobody speaks up for someone they've accused at the same meeting (Michael, Dec 29-30; playtest 97629).
+- **98933 (10 NPCs):** on day 3 Odette votes yes on Isobel as well, so the nomination fails with 2 votes of 5, where it failed with 1. It starts with someone who had accused a neighbour no longer weighing whether to speak up for them. Still running at day 4.
+- **54875 and 692 (10 NPCs):** from day 3's nominations one person's private random draw differs. Every accusation, nomination, vote and death is the same.
+- **42 and 900:** identical to `baseline_8fd5235`.
+
+### Previous baseline (Dec 30, a case freshens only what tells against its target): `baseline_8fd5235` (replaced Dec 30)
+
+`tools/golden/baseline_8fd5235/` is a local Linux capture of `claude/case-freshens-against` at `8fd5235` (main at `928ef87e` and #1682 at `a4899358` merged in), captured twice and identical. A case brings old clues back only for what they say against its own target (Michael, Dec 29 and 30). Every NPC now also keeps whom each clue was brought up against (`refresh_against`), so all five files change.
+- **42 (7 NPCs):** on day 3 the nomination of Merritt fails with 2 votes of 5, where it failed with 1: Desmond now votes yes. Suspicion moves by up to 3 points. Still running at day 4.
+- **900 (7 NPCs):** suspicion moves by up to 2.4 points. Every word, vote and hanging is the same. Good wins on day 3 in both.
+- **54875 and 98933 (10 NPCs):** suspicion moves by up to 1 and 2 points. Every word, vote and hanging is the same. Both are still running at day 4.
+- **692 (10 NPCs):** only the new record differs.
+
+### Earlier baseline (Dec 30, the Storyteller picks what a Medium learns): `baseline_4976bce` (replaced Dec 30)
+
+`tools/golden/baseline_4976bce/` is a local Linux capture of `claude/quill-medium-picks` at `4976bce` (main at `24e035a6` and #1706 merged in), captured twice and identical. The Storyteller picks whose hearth a Medium visits and what it learns there (Michael, Dec 29).
+- **54875 (10 NPCs):** on night 3, Hollis's Medium learns that Lian was home on their last night, where it heard nothing new before. Nobody says, does, votes or suspects anything different. Still running at day 4.
+- **42, 692, 900 and 98933:** identical to `baseline_7ea47e1`.
+
+### Earlier baseline (Dec 30, evil's invented sightings): `baseline_7ea47e1` (replaced Dec 30)
+
+`tools/golden/baseline_7ea47e1/` is a local Linux capture of `claude/beadle-invented-sightings` at `7ea47e1` (main at `43bbd3a2`, the Clerk's pair and #1693 merged in), captured twice and identical. Before telling a sighting it made up, evil asks whether anyone would believe it and what it costs (Michael, Dec 29).
+- **54875 (10 NPCs):** on day 2 Agnes, the Revenant, keeps back a made-up sighting of Howell, who would know it for a lie, and tells Constance a bluffed reading instead. On day 3 Agnes and Howell tie at 4 votes each, so nobody is hanged, where every nomination had failed. On night 3 the Demon kills Howell, not Greta. Still running at day 4 in both.
+- **42, 692, 900 and 98933:** identical to `baseline_1f099d4`.
+
+### Earlier baseline (Dec 30, the Clerk's pair): `baseline_1f099d4` (replaced Dec 30)
+
+`tools/golden/baseline_1f099d4/` is a local Linux capture of `claude/beadle-clerk-pair` at `1f099d4` (main at `6cf23cac` merged in), captured twice and identical. The Demon takes a Clerk's pair for a lead, and a careful Clerk tells the pair before the town (Michael, Dec 26 and 29).
+- **900 (7 NPCs):** the Demon has heard Jory's reading, so on night 1 it kills Lian, the Psychologist, instead of Greta, the Dowser. Greta lives to tell the town a reading, and on day 3 Constance, the Demon, is hanged by 3 votes to 2, where Jory, the Clerk, was. Good wins on day 3, where it was still running at day 4.
+- **98933 (10 NPCs):** Odette, a careful Clerk, keeps the reading from the town at first. Nobody dies on night 1, where Lian, the Sexton, did. On day 2 all three nominations fail 1 to 9, where Isobel, the good Surveyor, was hanged by 6 to 3; on day 3 nobody is hanged, where Agnes, the Poisoner, was by 4 to 3. The Demon kills Nisha on
+  night 2 in both, and Lian on night 3 instead of Odette. Still running at day 4.
+- **42, 54875 and 692:** identical to `baseline_7593997`.
+
+### Previous baseline (Dec 29, the Demon must be alive): `baseline_7593997` (replaced Dec 30)
 
 `tools/golden/baseline_7593997/` is a local Linux capture of `claude/living-demon` at `7593997` (main at `6be72401` merged in; only a comment has changed since), captured twice and identical. Nobody takes a dead person for the living Demon (Michael, Dec 27 and 29), so suspicion moves from the dead to the living on all five seeds from the first death.
 - **42 and 900 (7 NPCs):** every nomination, vote count and death is the same. Both still running at day 4.
@@ -76,7 +111,7 @@ to Argon".
 - **692 (10 NPCs):** on day 3 Constance, the Poisoner, is hanged by 4 votes to 3, instead of Odette, the good Sexton, by 4 to 3. The Demon kills Greta and then Bartholomew, instead of Bartholomew and then Agnes. Still running at day 4.
 - **98933 (10 NPCs):** on day 2 Isobel, the good Surveyor, is hanged by 6 votes to 3, where a tie hanged nobody, and the Demon kills Nisha that night, where it killed nobody. Agnes, the Poisoner, is hanged on day 3 in both. Still running at day 4.
 
-### Previous baseline (Dec 29, reasons that moved the speaker): `baseline_d8b9830` (replaced Dec 29)
+### Earlier baseline (Dec 29, reasons that moved the speaker): `baseline_d8b9830` (replaced Dec 29)
 
 `tools/golden/baseline_d8b9830/` is a local Linux capture of `claude/cite-what-moved` at `d8b9830` (main at `5035e3dc` merged in), captured twice and identical. People give the reasons that moved them most, and none that hardly did (Michael, Dec 29). What someone says is then heard by others, so words and suspicions change on all five seeds.
 - **42 (7 NPCs):** on day 2 Finnegan says something else against Merritt, and Desmond's nomination of Isobel on day 3 gets 2 votes instead of 1. Same hanging and same deaths. Still running at day 4.

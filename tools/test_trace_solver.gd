@@ -299,8 +299,8 @@ func _test_trace_solver_panel_and_case_view_ui() -> void:
 	cv.set_game(g)
 	await process_frame
 
-	_check(cv.panels.has("traces") and cv.panel_buttons.has("traces") and cv.trace_solver != null, "CaseView registers Trace Solver dock button and BoardPanel")
-	cv.set_panel_open("traces", true)
+	_check(cv.panels.has("traces") and not cv.panel_buttons.has("traces") and cv.trace_solver != null, "the Case Board has a Trace Solver panel, with no button of its own along the bottom")
+	cv.workshop.trace_solver_requested.emit({})
 	_check(cv.panels["traces"].visible and cv.trace_solver.commit_btn.disabled, "Trace Solver opens with Commit disabled before toggling a trace")
 	cv.trace_solver.toggle_trace(1, t_id)
 	_check(not cv.trace_solver.commit_btn.disabled and cv.trace_solver.selected_by_night.get(1, "") == t_id, "toggling Night 1 trace enables Commit button")

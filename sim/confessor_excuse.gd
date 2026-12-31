@@ -11,6 +11,8 @@
 ##     account of that night;
 ##   - an evil soul sighted out on its own errand, when nothing else explains it: a lie. It says
 ##     it was home, and that if it was seen, the Confessor must have called it.
+## - **Not once the Confessor has told the town** it called someone else that night, or somewhere else
+##   (called_otherwise; Michael, Dec 30).
 ## - **The Confessor's answer** (speech only: what carries weight is its reading, made public
 ##   through the usual claim path when it comes forward):
 ##   - it called them: it says so, and its reading clears them;
@@ -50,9 +52,34 @@ static func excuse_place(w, d, nd: int, block: String) -> String:
 		if C.LOCATIONS.has(str(h)) and not (str(h) in places):
 			places.append(str(h))
 	for loc in places:
-		if C.loc_block(loc) == block:
+		if C.loc_block(loc) == block and not called_otherwise(w, d, nd, loc):
 			return loc
 	return ""
+
+## Whether the Confessor has already said who it called that night, or where, and it wasn't `d` at `loc` (Michael, Dec 30, playtest 57096: "NPC using
+## confessor to explain an outing should check if a confessor has already said who they summoned they day". Lian had told the town they'd called Edda,
+## and Finnegan blamed a summons for the same night). A Confessor that forgot who came leaves only the place it named.
+##   - Two people claim to be the Confessor: only one is, so both must have ruled it out.
+##   - A claim or a reading since taken back doesn't count, nor does the word of someone `d` thinks more likely evil than not (evil: its good self).
+##   - Evil goes by what a teammate bluffing the Confessor has made up as well, told or not, once the two have talked since that night.
+static func called_otherwise(w, d, nd: int, loc: String) -> bool:
+	var mind = d.shadow if d.is_evil() and d.shadow != null else d
+	var said: Array = w.npcs.filter(func(c): return c != d and c.claim_public and str(c.claimed_role) == "confessor" \
+		and load("res://sim/invented_sightings.gd").sure(mind, c.id) <= 0.5)
+	if not said.is_empty() and said.all(func(c): return _rules_out(d, nd, loc, c, true)):
+		return true
+	return d.is_evil() and w.evil_team().any(func(c): return c != d and c.alive and str(w.evil_plan.get("bluffs", {}).get(c.id, "")) == "confessor" \
+		and int(d.talked_with.get(c.id, -1)) > nd and _rules_out(d, nd, loc, c, false))
+
+## Whether `c`'s reading for night `nd` (`told`: one the town has heard) puts its summons on someone else, or somewhere else.
+static func _rules_out(d, nd: int, loc: String, c, told: bool) -> bool:
+	var e: Dictionary = _reading_of(c, nd)
+	if e.is_empty() or e.get("disowned", false) or load("res://sim/gifts.gd").withdrawn(e) or (told and not e.get("shared", false)):
+		return false
+	var data: Dictionary = e.get("data", {})
+	if not bool(data.get("forgot", false)) and str(data.get("target", "")) != "" and str(data.target) != d.id:
+		return true
+	return str(data.get("loc", "")) != "" and str(data.loc) != loc
 
 ## Did everyone who publicly claimed the Confessor die before that night? Then the town knows
 ## no Confessor could have called anyone, and the excuse doesn't fit (playtest 90470: offered

@@ -462,6 +462,7 @@ const LINES = {
 	"question_reply_agree": "Same! Thought so too.",
 	"question_reply_contradict": "{target}? Huh. Don't see it.",
 	"question_reply_neutral": "Huh. Noted.",
+	"question_reply_killed": "Wait, {name}? Last night? But that's when they... Oh. Right. Thanks for telling me.",
 	"question_reply_named_me": "Me? No. No! Wrong one.",
 	"question_reply_named_me_good": "Me? Ha! Thanks. Won't forget it.",
 	"question_reply_vote_yes": "Good. Holding you to it.",

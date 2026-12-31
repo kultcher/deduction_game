@@ -2255,7 +2255,23 @@ static func _evil_nomination(w, n, m: Dictionary, block: String):
 	if pick != null and Evil.said_side(w, n, str(pick["nominee"])) == "for" and not Evil.demon_needs_rescue(w):
 		w.dlog.think(n.id, "nominate", "Evil: spoke up for %s at this meeting, so it doesn't nominate them." % pick["nominee"], {"use": "said_for", "target": pick["nominee"]})
 		return null
+	# Having said which of its reading's pair it thinks is guilty, it doesn't nominate the other one at the same meeting; it may change its mind another
+	# day (Michael, Dec 30; playtest 57096: Constance said "In my judgment, it is Odette", then nominated Isobel on the same reading).
+	if pick != null and other_of_pair(w, n, str(pick["nominee"])):
+		w.dlog.think(n.id, "nominate", "Evil: has said at this meeting that it's the other of the pair, so it doesn't nominate %s." % pick["nominee"], {"use": "named_other", "target": pick["nominee"]})
+		return null
+	if pick != null and load("res://sim/roles/magistrate.gd").lets_another_go_first(w, n, str(pick["nominee"])):
+		w.dlog.think(n.id, "nominate", "Evil: a Magistrate would learn whether it and %s are on the same side, so it lets someone else nominate first." % pick["nominee"], {"use": "magistrate_first", "target": pick["nominee"]})
+		return null
 	return pick
+
+## Whether evil soul `n` has told this meeting which of its reading's pair it thinks is guilty, `target` being the other one: the one it accused (naming
+## one is its accusation, _seer_yes_aside), of a pair it told the town holds the Demon.
+static func other_of_pair(w, n, target: String) -> bool:
+	var named: Array = w.meeting.get("accusations", []).filter(func(a): return str(a.get("by", "")) == n.id).map(func(a): return str(a.get("target", "")))
+	return not target in named and n.info_log.any(func(e):
+		var d: Dictionary = e.get("data", {})
+		return e.get("shared", false) and not Gifts.withdrawn(e) and d.get("yes", false) and d.get("pair") is Array and target in d.pair and d.pair.any(func(id): return id in named))
 
 static func _evil_nomination_choice(w, n, m: Dictionary, block: String):
 	var ev = Evil.evil_nomination(w, n)

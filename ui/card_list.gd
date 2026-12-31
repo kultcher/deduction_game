@@ -4,7 +4,7 @@ extends Tree
 signal card_activated(num)
 signal card_context_requested(num, at)
 signal selection_changed
-signal cards_dropped(nums)   # cards dragged here from the board, the tray or another list
+signal cards_dropped(nums)   # cards dragged here from the board or another list
 
 const EvidenceContext = preload("res://ui/evidence_context.gd")
 var context_numbers: Dictionary = {}

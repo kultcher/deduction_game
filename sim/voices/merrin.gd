@@ -467,6 +467,7 @@ const LINES = {
 	"question_reply_agree": "So it isn't only me! I thought the very same of {target}.",
 	"question_reply_contradict": "{target}? No, no, I can't see it at all.",
 	"question_reply_neutral": "Oh, that'll keep me up tonight. I'll think on it.",
+	"question_reply_killed": "{name}! Abroad on the very night death came for them! Oh, if only they'd stayed in!",
 	"question_reply_named_me": "Me?! Of all the souls in this town? You can't mean that!",
 	"question_reply_named_me_good": "Me? Oh, you've no idea what that means to me. I won't forget it.",
 	"question_reply_vote_yes": "Then I'll hold you to it, come what may.",

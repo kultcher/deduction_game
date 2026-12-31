@@ -79,8 +79,6 @@ func _run() -> void:
 	check(drawn[0] > 0, "and it's drawn again when that's done")
 
 	# Every picture that reads the game, or looks cards up in the solver, drawn while a command runs (Argon on #1583).
-	var tray = preload("res://ui/deduction_tray.gd").new()
-	tray.g = scene.g
 	var strip = preload("res://ui/place_strip.gd").new()
 	strip.show_person(scene.g, scene.g.w.npcs[0])
 	var town = preload("res://ui/cast_list.gd").new()
@@ -89,7 +87,7 @@ func _run() -> void:
 	board.g = scene.g
 	board.state = scene.case_state
 	var canvas = preload("res://ui/workshop_canvas_view.gd").new()
-	for v in [["the case tray", tray, "g"], ["a profile's row of places", strip, "n"], ["the townsfolk list", town, "g"], ["the case board", board, "g"], ["the Workshop", canvas, "model"]]:
+	for v in [["a profile's row of places", strip, "n"], ["the townsfolk list", town, "g"], ["the case board", board, "g"], ["the Workshop", canvas, "model"]]:
 		v[1].size = Vector2(400, 300)
 		root.add_child(v[1])
 		await process_frame

@@ -65,6 +65,13 @@ func show_why(why: Dictionary, fade: bool = false) -> void:
 	_wrapped(_why, why.line, 21, "ink").name = "Line"
 	for c in why.cards:
 		_quote(str(c.text))
+	for group in why.get("away", []):   # whom the board ruled out (Michael, Dec 30); a case saved before then has none
+		var gap := Control.new()   # so the heading sits nearer its own cards than the last person's (Herald on #1718)
+		gap.custom_minimum_size.y = 4
+		_why.add_child(gap)
+		_wrapped(_why, group.line, 19, "ink")
+		for c in group.cards:
+			_quote(str(c.text))
 	if not why.missing.is_empty():
 		_wrapped(_why, WHY_MISSING, 19, "ink")
 		for m in why.missing:
