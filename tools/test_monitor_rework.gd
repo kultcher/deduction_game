@@ -404,6 +404,7 @@ func _test_smarter_evil_bluffs() -> void:
 	dead_good.death_day = 1
 
 	var mdef = C.role_def("monitor")
+	mn.talked_with.clear()   # by hand: once they've talked, a teammate's agreed bluff may be named (_backs_a_teammate; Michael, Dec 30)
 	var leaked_sg: bool = false
 	var named_dead: bool = false
 	var named_mate_bluff: bool = false
@@ -566,3 +567,32 @@ func _test_keeps_its_cover() -> void:
 		w.evil_plan[id] = lamp.id
 	var framed: Dictionary = tell.call()
 	_check(framed.nobody > 0, "evil frames the Lamplighter: it may still say nobody walked (%s)" % str(framed))
+	_backs_a_teammate(mdef, w, n, other)
+
+
+## A teammate's agreed bluff counts before it's claimed, once the two have talked (Michael, Dec 30: "Go with option A on Monitor"; playtest 97629, note 9).
+func _backs_a_teammate(mdef, w, n, frame) -> void:
+	var mate = w.evil_team().filter(func(m): return m != n)[0]
+	for m in w.npcs:   # set by hand: nobody has claimed anything
+		m.claim_public = false
+		m.claimed_role = ""
+		m.max_tier = 0
+	for id in ["demon_frame", "minion_frame", "scapegoat"]:
+		w.evil_plan[id] = frame.id
+	w.public_claims.clear()
+	n.known_claims.clear()
+	n.intel.clear()
+	n.info_log.clear()
+	w.evil_plan["bluffs"][mate.id] = "lamplighter"   # injected: the agreed bluff
+	var tell := func() -> Array:
+		return range(60).map(func(_i):
+			var d: Dictionary = mdef.generate_bluff_reading(w, n, w.evil_plan, frame.id, w.demon(), []).entry.data
+			return str(d.get("role", "")) if d.walked else "nobody")
+	n.talked_with.erase(mate.id)
+	var apart: Array = tell.call()
+	_check(apart.has("nobody") and not apart.has("lamplighter"), "they haven't talked: it may say nobody walked, and never names the teammate's bluff")
+	n.talked_with[mate.id] = 0
+	_check(tell.call().all(func(x): return x == "lamplighter"), "they have: it says a Lamplighter passed")
+	for id in ["demon_frame", "minion_frame", "scapegoat"]:
+		w.evil_plan[id] = mate.id   # injected: evil has given the teammate up
+	_check(tell.call().has("nobody"), "not for one evil is framing")

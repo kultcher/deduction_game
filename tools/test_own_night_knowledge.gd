@@ -128,10 +128,11 @@ func _init() -> void:
 		# lied about raises the liar at least as much as 15 points from even.
 		print("NOTE: %s: the fake sighting moves the planter %+.2f log-odds (%+.3f)" % [label, lift1, e.with - e.without])
 		check(lift1 >= _logit(0.65) - _logit(0.5), "%s: the fake sighting raises the planter at least as much as 15 points from even (%+.2f log-odds, %+.3f)" % [label, lift1, e.with - e.without])
-	# 2. An evil Medium's invented relay of the listener, out on a night they were home.
+	# 2. An evil Medium's invented relay of the listener, out on a night they were home, built at a real deal's meeting
+	# (Seeds.told_relay): searched for as it happened, it went missing when the Demon's choices changed (the Clerk's pair, Dec 29).
 	# A relayer the rest already holds above 0.95 leaves no room to measure a lift: the search
 	# moves on to the next deal (Lantern, Nov 28; #588 moved the seed onto such a deal, 100027).
-	var r: Dictionary = Seeds.relay(3, func(t): return t.is_evil(), true)
+	var r: Dictionary = Seeds.told_relay()
 	var e2: Dictionary = {}
 	for _try in 4:
 		if r.is_empty():
@@ -140,7 +141,7 @@ func _init() -> void:
 		if e2.get("without", 1.0) < 0.95:
 			break
 		print("seed %d: the relayer is already at %.3f without the relay; no room to lift, next deal" % [r.seed, e2.without])
-		r = Seeds.relay(3, func(t): return t.is_evil(), true, r.seed + 1)
+		r = Seeds.told_relay(int(r.seed) + 1)
 	if r.is_empty():
 		_missing("an evil relay of the listener")
 	else:

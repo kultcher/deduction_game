@@ -176,6 +176,8 @@ const LINES = {
 	"chime_other": "You've not convinced me. Watch {name}.",
 	"chime_no_hang": "Fine. Still not hanging them.",   # Michael, Dec 22
 	"chime_would_hang": "I don't see it, but I'm hanging them anyway.",   # Michael, Dec 22
+	"chime_moved_on": "And {name}? That's who it points to.",   # Michael, Dec 29
+	"reply_moved_on": "You're so busy with {target}, you've walked right past {name}. That's who it makes me suspect.",   # Michael, Dec 29
 	"augur_reading_hot": "Hot. In the {phase} of {day}, at {building}, the Demon was there with me.",
 	"augur_reading_warm": "Warm. In the {phase} of {day}, at {building}, evil was close.",
 	"augur_reading_cold": "Cold. In the {phase} of {day}, at {building}, nothing evil near me.",
@@ -266,6 +268,7 @@ const LINES = {
 	# What moved them, after their answer to a case: approved by Michael, Dec 23.
 	"reason_cards": "It's {cause} I can't get past.",
 	"reason_two": "It's {cause} and {second}. Hard to wave off the pair.",
+	"reason_clash": "It's {cause} and {second}. They don't match, and I can't get past that.",
 	"reason_beside_own": "I already knew something, and your case squares with it. Don't expect thanks.",
 	"reason_together": "Any one of those I'd have shown the door. It's the lot of them together.",
 	"reason_cards_against": "And did you look hard at {cause}? It points me the other way.",
@@ -410,6 +413,7 @@ const LINES = {
 	"ward_thanks_quiet": "The Demon didn't come.",
 	"ward_thanks_other_victim": "Too bad it couldn't help {name}.",
 	"sighting_borrowed_face": "But {name}'s proven good. So who was walking about in their face? That's what you should be asking.",
+	"sighting_hanged_lead": "We've hanged {subject} already, but you should know they weren't always home at night. I saw them out:",
 	"own_face_watch": "I watched {block} {when} and saw my own face go by. That's a Changeling, so think twice when someone says they saw me.",   # Michael, Dec 22
 	"own_face_seen": "I saw my own face on {block} {when}, and I wasn't behind it. There's a Changeling about.",   # Michael, Dec 22
 	"own_face_answer": "That was a Changeling on {block} {when}, not me. I saw it wearing my face, so don't tell me I'm imagining it.",   # Michael, Dec 22
@@ -463,6 +467,7 @@ const LINES = {
 	"question_reply_agree": "So you've got eyes. I thought the same of {target}.",
 	"question_reply_contradict": "{target}? You'll have to show me.",
 	"question_reply_neutral": "Hm. We'll see.",
+	"question_reply_killed": "{name}. Fat lot of good that does them now. What were they doing out there?",
 	"question_reply_named_me": "Me? Bold of you. Wrong, but bold.",
 	"question_reply_named_me_good": "Me? Hm. …I'll remember that.",
 	"question_reply_vote_yes": "Good. I'll be watching your hand.",

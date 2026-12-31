@@ -20,7 +20,7 @@ var dlog = DevLog.new()
 var shadow_log = DevLog.new()   # legacy stream stays separate; detailed trace merges both
 ## Optional application adapter. Empty in simulation-only callers; no UI dependency.
 var workshop_refresh: Callable
-var workshop_reasons: Callable # deferred reason attribution for a mind (purge 2a)
+var workshop_reasons: Callable # deferred reason attribution: func(mind, target = "", mode = "") (purge 2a; per-target: Argon, Dec 30)
 var workshop_cause: Callable # what a mind's suspicion of someone really rests on, for its words (workshop/suspicion_cause.gd)
 var workshop_easing: Callable # and what eases it about someone
 # Meeting testimony defers belief refreshes: a listener is refreshed just before they
@@ -121,7 +121,7 @@ var stock_beat_day: int = -1     # the day the meeting took stock of a hanging (
 var confessor_loc: String = "" # tonight's summons place (the Confessor rework), "" when none
 var player_vigil = ""
 var player_vigil_seen: Array = []
-var dark_nights: Dictionary = {}  # night -> {hanged, marked}: nobody could be seen out (the Vindictus)
+var dark_nights: Dictionary = {}  # night -> {hanged, marked, demon}: that Demon couldn't be seen out (the Vindictus)
 ## A scripted case (the tutorial): what it fixes instead of rolling. Empty for every ordinary case
 ## (sim/scripted_case.gd).
 var scripted: Dictionary = {}

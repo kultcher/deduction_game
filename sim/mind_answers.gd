@@ -170,8 +170,8 @@ static func _answer_gift_impl(w, n, force_tier: int, trace_id: int, count_questi
 	var left_out: int = 0
 	for i in range(n.info_log.size()):
 		var e: Dictionary = n.info_log[i]
-		if e.get("disowned", false):
-			continue
+		if e.get("disowned", false) or load("res://sim/safety_lie.gd").is_made_up(e):
+			continue  # telling the truth about its gift, it doesn't repeat the reading it made up for the other
 		if e["shared"] or told_privately(n, i) or tier >= 4 and not withholding and i < until:
 			readings.append(e)
 		elif i >= until:
@@ -204,7 +204,7 @@ static func _answer_gift_impl(w, n, force_tier: int, trace_id: int, count_questi
 	if not volunteered:
 		_quiet_lies_told(w, n, readings, lines)
 	# One it has dropped (the turned-gift excuse) isn't being kept back.
-	var held = n.info_log.filter(func(e): return not e.get("disowned", false)).size() - readings.size() - left_out
+	var held = n.info_log.filter(func(e): return not e.get("disowned", false) and not load("res://sim/safety_lie.gd").is_made_up(e)).size() - readings.size() - left_out
 	if held > 0:
 		var scripted_hold: bool = load("res://sim/scripted_case.gd").holds_readings(w, n)
 		var afraid: bool = _dialogue()._afraid(w, n)
@@ -530,7 +530,7 @@ static func answer_night(w, n, night: int = -1) -> Dictionary:
 	if ov_sight.get("handled", false):
 		reported = ov_sight["reported"]
 	elif n.is_evil() and vantage != "":
-		told_fake = Evil.fake_night_sighting(w, n, nd, vantage, how)
+		told_fake = Evil.fake_night_sighting(w, n, nd, vantage, how, true)
 		if told_fake != null:
 			reported.append(told_fake)
 	var slips: Array = []
@@ -637,7 +637,7 @@ static func _night_gift_result(w, n, nd: int, role: String, lines: Array, facts:
 	# Open: tell every reading not yet told, as the gift question would at this tier.
 	var fresh: Array = []
 	for e in n.info_log:
-		if not e.get("disowned", false) and not reading_disclosed(n, e):
+		if not e.get("disowned", false) and not reading_disclosed(n, e) and not load("res://sim/safety_lie.gd").is_made_up(e):
 			fresh.append(e)
 	n.told_readings = n.info_log.size()
 	var memo: Dictionary = n.dialogue_memory.get("told_player_readings", {})

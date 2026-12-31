@@ -118,6 +118,8 @@ static var seed_own_sightings: bool = true
 ##   weighs together (interaction).
 static var reuse_rule: bool = true
 static var held_together_rule: bool = true
+## Off: how a cited night card fits a claim in the same case counts in the case as well as with the nights, as before Dec 30 (tests and measurement).
+static var claim_fit_once: bool = true
 ## Buy-in fading (buy_in_rate). Off, every case keeps CASE_FADE a day (for measuring, and
 ## for arithmetic tests on chosen numbers).
 static var buy_in: bool = true
@@ -1255,6 +1257,16 @@ static func begin(view: Dictionary, case_data: Dictionary, listener: Dictionary)
 	for p in others:
 		run.prior[p] = float(base.people.get(p, {}).get("prior", 0.0))
 		run.baseline[p] = float(base.people.get(p, {}).get("posterior", 0.0))
+	# Suspicion is measured from the chances before anyone died, so that a death that leaves fewer who could be the Demon
+	# counts as news (Michael, Dec 27). Measured from a start that already knows it, believing more of someone read as suspecting
+	# them less, and the last day's voters held back from the Demon.
+	run["dealt"] = run.prior
+	var dealt_view: Dictionary = Solver.as_dealt(view)
+	if not is_same(dealt_view, view):
+		var dealt: Dictionary = judge(dealt_view, run.bare, listener, [])
+		run["dealt"] = {}
+		for p in others:
+			run.dealt[p] = float(dealt.people.get(p, {}).get("prior", 0.0))
 	# Nothing fits what the listener already knows: no card can be read against it.
 	run.impossible = bool(base.get("impossible", false))
 	return run
@@ -1814,21 +1826,32 @@ static func attention(listener: Dictionary, by_id: Dictionary, it: Dictionary) -
 	if rec.is_empty():
 		return 1.0
 	var own: Array = listener.get("knowledge", {}).get("own_reports", [])
-	var today: int = int(rec.get("today", 0))
-	var refresh: Dictionary = rec.get("card_refresh", {})
-	var insight: float = clampf(float(listener.get("insight", 0.5)), 0.0, 1.0)
-	var k: float = lerpf(ATTENTION_DECAY_DULL, ATTENTION_DECAY_SHARP, insight)
-	var best_age: int = 1 << 30
-	for id in it.get("ids", []):
-		if id in own:
-			return 1.0
-		var c: Dictionary = by_id.get(id, {})
-		var learned: int = Recency._day(c.get("learned_at", null), Recency._day(c.get("observed_at", null), today))
-		var refreshed: int = int(refresh.get(str(id), -1))
-		best_age = mini(best_age, maxi(0, today - maxi(learned, refreshed)))
-	if best_age >= 1 << 29:
+	if it.get("ids", []).any(func(id): return id in own):
 		return 1.0
-	return ATTENTION_FLOOR + (1.0 - ATTENTION_FLOOR) * exp(-float(best_age) * k)
+	return _faded(listener, Recency.age_for(it.get("ids", []), by_id, rec))
+
+
+static func _faded(listener: Dictionary, age: int) -> float:
+	if age < 0:
+		return 1.0
+	var insight: float = clampf(float(listener.get("insight", 0.5)), 0.0, 1.0)
+	return ATTENTION_FLOOR + (1.0 - ATTENTION_FLOOR) * exp(-float(age) * lerpf(ATTENTION_DECAY_DULL, ATTENTION_DECAY_SHARP, insight))
+
+
+## A case freshens only what tells against its target, for the target alone: everyone else gets the clues back in full (Michael, Dec 29 and 30). A night's sightings are one item, so citing one of them against someone
+## brought back everything that speaks for them too, and could leave them less suspected than before it (seeds 300005 and 300006). So where an
+## item speaks for somebody accused over it, it counts on them as faded as it was. {person: attention}, only those it differs for.
+static func spoken_for(listener: Dictionary, by_id: Dictionary, it: Dictionary, lean_in: Dictionary, att: float) -> Dictionary:
+	var out: Dictionary = {}
+	var rec: Dictionary = listener.get("recency", {})
+	if not acting_layer or rec.is_empty() or it.get("ids", []).any(func(id): return id in listener.get("knowledge", {}).get("own_reports", [])):
+		return out
+	for p in Recency.accused_over(it.get("ids", []), rec):
+		if float(lean_in.get(p, 0.0)) < 0.0:
+			var theirs: float = _faded(listener, Recency.age_for(it.ids, by_id, rec, p))
+			if theirs < att:
+				out[p] = theirs
+	return out
 
 
 ## The lift (Michael, Dec 16: lift by badge, nominations graded, no lift for an ungraded
@@ -1911,6 +1934,8 @@ static func words_push(others: Array, settled: Dictionary, proved: Dictionary, l
 ## "cases": the stored cases (see case_plan)} (the listener's `connections`), or {} to
 ## build the core afresh with no stored case. With stored cases the listener also needs
 ## `trust` (and `player_credibility` if it has one): a case weighs what its presenter does.
+## "prior" is the chances as dealt, which suspicion is measured from; "squash_from" the ones that know who's dead (Solver.not_demon), which the acting
+## layer settles toward, for whoever works a posterior out again (Attribution.posterior).
 ## Returns {"prior", "baseline", "posterior": {id: chance}, "shift": log-odds, "row",
 ## "impossible": bool, "items": [{"key", "kind", "cards", "ctx", "lean": {id: log-odds}}],
 ## "core": see core() (without its memory), "core_memory": what to keep for the next
@@ -1928,7 +1953,7 @@ static func refresh(view: Dictionary, case_data: Dictionary, listener: Dictionar
 		Profiler.count("connections_judgements", int(run.judgements))
 		Profiler.count("connections_kept", int(cache_stats.hits) - kept_before)
 		Profiler.close(span)
-		return {"prior": run.prior, "baseline": baseline, "posterior": run.prior.duplicate(), "shift": 0.0, "row": run.row,
+		return {"prior": run.get("dealt", run.prior), "baseline": baseline, "posterior": run.prior.duplicate(), "shift": 0.0, "row": run.row,
 			"impossible": run.impossible, "items": [], "core": _no_core([], []), "core_memory": core_state.get("core", {}),
 			"cases": {"lean": {}, "entries": [], "floors": [], "challenged": challenged_ids(core_state.get("cases", []))}, "judgements": run.judgements}
 	var by_id: Dictionary = {}
@@ -1969,12 +1994,15 @@ static func refresh(view: Dictionary, case_data: Dictionary, listener: Dictionar
 			v = {"lean": centred, "impossible": false}
 		# Attention (Michael, Dec 15): an item counts by how fresh its cards are in the listener's mind.
 		var att: float = attention(listener, by_id, it)
-		if att < 1.0 and not v.impossible:
+		var faded: Dictionary = {} if v.impossible else spoken_for(listener, by_id, it, v.lean, att)
+		if (att < 1.0 or not faded.is_empty()) and not v.impossible:
 			var scaled: Dictionary = {}
 			for p in v.lean:
-				scaled[p] = float(v.lean[p]) * att
+				scaled[p] = float(v.lean[p]) * float(faded.get(p, att))
 			v = {"lean": scaled, "impossible": false}
 		var entry: Dictionary = {"key": it.key, "kind": it.kind, "cards": it.ids, "ctx": it.ctx, "lean": v.lean, "attention": att}
+		if not faded.is_empty():
+			entry["faded"] = faded
 		if v.impossible:
 			entry["impossible"] = true
 		for p in v.lean:
@@ -2026,7 +2054,7 @@ static func refresh(view: Dictionary, case_data: Dictionary, listener: Dictionar
 	Profiler.count("connections_judgements", int(run.judgements))
 	Profiler.count("connections_kept", int(cache_stats.hits) - kept_before)
 	Profiler.close(span)
-	return {"prior": run.prior, "baseline": baseline, "posterior": settled.posterior, "shift": settled.shift, "row": run.row, "impossible": false,
+	return {"prior": run.dealt, "squash_from": run.prior, "baseline": baseline, "posterior": settled.posterior, "shift": settled.shift, "row": run.row, "impossible": false,
 		"items": entries, "core": own, "core_memory": memory, "cases": told, "withheld": held_back, "spared": passed_over, "judgements": run.judgements,
 		"judge_posterior": settled.judge_posterior}
 
@@ -2140,10 +2168,11 @@ static func _drop_card_fixed_core(view: Dictionary, case_data: Dictionary, liste
 				# The entry's lean is scaled by attention; the core and the cases subtract the raw value.
 				var raw: Dictionary = old_lean
 				var old_att: float = float(old_entry.get("attention", 1.0))
-				if old_att < 1.0 and old_att > 0.0:
+				var old_faded: Dictionary = old_entry.get("faded", {})
+				if (old_att < 1.0 or not old_faded.is_empty()) and old_att > 0.0:
 					raw = {}
 					for p in old_lean:
-						raw[p] = float(old_lean[p]) / old_att
+						raw[p] = float(old_lean[p]) / float(old_faded.get(p, old_att))
 				values_wo[nk] = {"lean": raw, "impossible": bool(old_entry.get("impossible", false))}
 			else:
 				brought_deferred.append(it)
@@ -2162,10 +2191,11 @@ static func _drop_card_fixed_core(view: Dictionary, case_data: Dictionary, liste
 					centred[p] = float(lean_used[p]) * (1.0 if p in aimed else PREMISE_SHARE)
 				lean_used = centred
 			var att: float = attention(listener, by_id, it)
-			if att < 1.0 and not v.impossible:
+			var faded: Dictionary = {} if v.impossible else spoken_for(listener, by_id, it, lean_used, att)
+			if (att < 1.0 or not faded.is_empty()) and not v.impossible:
 				var scaled: Dictionary = {}
 				for p in lean_used:
-					scaled[p] = float(lean_used[p]) * att
+					scaled[p] = float(lean_used[p]) * float(faded.get(p, att))
 				lean_used = scaled
 			for p in lean_used:
 				total[p] += float(lean_used[p])
@@ -2259,6 +2289,7 @@ static func _drop_card_fixed_core(view: Dictionary, case_data: Dictionary, liste
 	if not case_list.is_empty():
 		var can_reuse_cases: bool = core_reused and not verify_fresh and full_result.has("cases")
 		var case_cards: Dictionary = {}
+		var case_reads: Dictionary = {}
 		if can_reuse_cases:
 			for cs in case_list:
 				if cid in cs.get("cards", []) or cs.get("challenges", {}).has(cid):
@@ -2280,6 +2311,21 @@ static func _drop_card_fixed_core(view: Dictionary, case_data: Dictionary, liste
 					if not new_by_key.has(ok_k) or not same_item.call(new_by_key[ok_k], it_old):
 						can_reuse_cases = false
 						break
+					for ic in it_old.get("cards", []) + it_old.get("ctx", []):
+						case_reads[str(ic)] = true
+			# Which of the case's claims the nights are read beside can change with a night card the case doesn't cite (interaction()). A case that
+			# touches the core is weighed with all of it, so the core's claims count too (Codex on #1720).
+			var in_core: Array = core_wo.get("seed", []) + core_wo.get("members", [])
+			for it_old in old_items:
+				if it_old.get("key", "") in in_core:
+					for ic in it_old.get("cards", []) + it_old.get("ctx", []):
+						case_reads[str(ic)] = true
+			for it_old in old_items:
+				if can_reuse_cases and str(it_old.get("key", "")) == "movement":
+					var now_ctx: Array = new_by_key.get("movement", {}).get("ctx", [])
+					var was_ctx: Array = it_old.get("ctx", [])
+					if case_reads.keys().any(func(id): return (id in now_ctx) != (id in was_ctx)):
+						can_reuse_cases = false
 		if can_reuse_cases:
 			cases_lean = full_result.cases.get("lean", {})
 		else:
@@ -2618,6 +2664,16 @@ static func interaction(run: Dictionary, by_key: Dictionary, values: Dictionary,
 	if held_together_rule:
 		if not extra.is_empty():
 			cited = lean(run, extra)
+			# How a night's cards fit the claims of whoever they name is counted once (Michael, Dec 30; seed 300009, Day 5: Finnegan's own
+			# Warden claim, put in the case with the sighting it excuses, excused them twice). The movement connection reads its cards beside
+			# those claims already (items()), so where the case holds or reads one, that isn't something it adds, for them or against them.
+			var read: Array = read_beside(by_key, extra, _union(ids, outside)) if claim_fit_once else []
+			if not read.is_empty():
+				var beside: Dictionary = lean(run, _union(extra, read))
+				var them: Dictionary = lean(run, read)
+				cited = {"lean": {}, "impossible": beside.impossible or them.impossible}
+				for p in run.others:
+					cited.lean[p] = float(beside.lean.get(p, 0.0)) - float(them.lean.get(p, 0.0))
 	else:
 		# Before the rule: each cited card's own value, so their meeting counted again.
 		for id in extra:
@@ -2634,6 +2690,13 @@ static func interaction(run: Dictionary, by_key: Dictionary, values: Dictionary,
 			x -= float(values[k].lean.get(p, 0.0))
 		out[p] = x
 	return {"lean": out, "impossible": false, "results": together.results, "cards": ids.size()}
+
+
+## The cards among `ids` that the movement connection reads its own beside (its context: claims and the like), besides the cited night cards `extra`.
+static func read_beside(by_key: Dictionary, extra: Array, ids: Array) -> Array:
+	var out: Array = by_key.get("movement", {}).get("ctx", []).filter(func(id): return id in ids and id not in extra)
+	out.sort()
+	return out
 
 
 ## What a set of cards says about everyone, read together by themselves: their own

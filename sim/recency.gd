@@ -52,14 +52,66 @@ static func topic(w) -> Dictionary:
 ## What attention needs from the listener: today, the town's topic and this listener's
 ## card refresh days.
 static func snapshot(w, n) -> Dictionary:
-	return {"today": w.day, "topic": topic(w), "card_refresh": n.workshop_state.get("card_refresh", {}).duplicate()}
+	return {"today": w.day, "topic": topic(w), "card_refresh": n.workshop_state.get("card_refresh", {}).duplicate(),
+		"refresh_against": n.workshop_state.get("refresh_against", {}).duplicate(true)}
 
-## Presenting or citing cards to a listener brings them back to mind (their age resets).
-static func refresh_cards(w, n, ids: Array) -> void:
-	if not n.workshop_state.has("card_refresh"):
-		n.workshop_state["card_refresh"] = {}
+## Presenting or citing cards to a listener brings them back to mind (their age resets). `against`: whom that case accuses, if anyone.
+## It's kept beside the day, since what speaks for them isn't brought back by a case against them (Michael, Dec 29; age_for).
+static func refresh_cards(w, n, ids: Array, against: Array = []) -> void:
+	for k in ["card_refresh", "refresh_against"]:
+		if not n.workshop_state.has(k):
+			n.workshop_state[k] = {}
+	var whom: Array = []
+	for p in against:
+		if str(p) != "" and not str(p) in whom:
+			whom.append(str(p))
+	whom.sort()
 	for id in ids:
 		n.workshop_state.card_refresh[str(id)] = w.day
+		if not n.workshop_state.refresh_against.has(str(id)):
+			n.workshop_state.refresh_against[str(id)] = {}
+		n.workshop_state.refresh_against[str(id)][",".join(PackedStringArray(whom))] = w.day
+
+## Everyone a case against them has brought one of these cards back, or brought it in the first place ("brought_against": cards this listener has
+## only from presented cases, and whom those accuse; SharedLedger.prepare).
+static func accused_over(ids: Array, recency: Dictionary) -> Array:
+	var out: Array = []
+	for id in ids:
+		for whom in recency.get("refresh_against", {}).get(str(id), {}):
+			for p in str(whom).split(",", false):
+				if not p in out:
+					out.append(p)
+		for p in recency.get("brought_against", {}).get(str(id), []):
+			if not p in out:
+				out.append(p)
+	return out
+
+## Days since the newest of these cards was learned or brought up again, leaving aside what a case against `person` did, for what speaks for them
+## (Michael, Dec 29: a case freshens only what tells against its target). A clue such a case brought itself doesn't freshen the older ones
+## beside it, but still counts: where there's nothing older, the ordinary age holds. -1 when there's no telling.
+static func age_for(ids: Array, by_id: Dictionary, recency: Dictionary, person: String = "") -> int:
+	var today: int = int(recency.get("today", 0))
+	var best: int = 1 << 30
+	for id in ids:
+		var c: Dictionary = by_id.get(id, {})
+		var newest: int = _day(c.get("learned_at", null), _day(c.get("observed_at", null), today))
+		# Learned only from a case against them: that day is the case's doing. Anyone bringing it up since, for them or against somebody else, isn't.
+		var brought: bool = person != "" and person in recency.get("brought_against", {}).get(str(id), [])
+		if brought:
+			newest = -1
+		var again: Dictionary = recency.get("refresh_against", {}).get(str(id), {})
+		if person == "" or again.is_empty():
+			newest = maxi(newest, int(recency.get("card_refresh", {}).get(str(id), -1)))
+		else:
+			for whom in again:
+				if not person in str(whom).split(",", false):
+					newest = maxi(newest, int(again[whom]))
+		if brought and newest < 0:
+			continue
+		best = mini(best, maxi(0, today - newest))
+	if best >= 1 << 29:
+		return age_for(ids, by_id, recency) if person != "" else -1
+	return best
 
 ## The recency part of a card's attention salience, from the listener's recency snapshot.
 ## Age: days since the later of learning it and its last refresh, times a daily fade that

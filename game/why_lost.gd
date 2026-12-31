@@ -5,7 +5,8 @@
 ## The first of these that fits is the reason:
 ##   knew        the last locked guess, or a case put to the town, named the Demon
 ##   unclear     nobody stood out
-##   missed      the Demon stood out: the cards that pointed there most
+##   missed      the Demon stood out: the cards about them that told the most, or, when the board mostly ruled the others out, the cards that
+##               pointed away from each, the player's last guess first (Michael, Dec 30; playtest 80217)
 ##   wrong_evil  someone evil stood out, but not the Demon
 ##   lie/broken  an innocent stood out, and without the readings and sightings that were really false they wouldn't have
 ##   luck        an innocent stood out, and no one false card did it
@@ -21,6 +22,7 @@ const Picks = preload("res://game/card_picks.gd")
 const ProfileJudge = preload("res://game/profile_judge.gd")
 const Live = preload("res://game/workshop_canvas.gd")
 const Evidence = preload("res://workshop/live_evidence.gd")
+const Gifts = preload("res://sim/gifts.gd")
 const Social = preload("res://sim/social.gd")
 const Solver = preload("res://workshop/solver.gd")
 
@@ -37,12 +39,17 @@ const LINES := {
 	"unclear": "Nothing on your board singled anyone out.",
 }
 const MISSED_CARDS := " These cards told the most:"
+## Never "cleared": someone who isn't the Demon can still be evil (Michael, Dec 30).
+const MISSED_AWAY := "Your board pointed to %s, the Demon, mostly by ruling out the others."
+const AWAY_CARDS := "These cards pointed away from %s:"
+const AWAY_CARD := "This card pointed away from %s:"   # with only one (Michael, Dec 30)
 const CAVEAT := "This is only an estimate."   # all of it when no cards are shown (Michael, Dec 27)
 const CAVEAT_CARDS := " Showing the town these cards might not have changed the ending."
 
 
 ## A job to step. Its `result` is {} for a win, or when the board can't be judged; otherwise plain data, safe to save:
-## {"reason", "who" (an id, "" for knew and unclear), "chance", "line", "cards": [{"id", "text"}], "missing" (for unclear: true evidence
+## {"reason", "who" (an id, "" for knew and unclear), "chance", "line", "cards": [{"id", "text"}], "away" (for missed, when it was mostly the others ruled
+## out: [{"who", "line", "cards"}], and then "cards" is empty; a case saved before Dec 30 has none), "missing" (for unclear: true evidence
 ## against the Demon that no card of theirs says, in the case summary's words), "caveat"}.
 static func start(g) -> Dictionary:
 	var job := {"g": g, "done": false, "result": {}, "todo": []}
@@ -84,8 +91,11 @@ static func _weigh(job: Dictionary) -> void:
 		return
 	job["who"] = _leader(job.odds)
 	job["untrue"] = {}
+	job["about"] = {}   # the cards about the Demon
 	for c in g.board + g.profile_receipts:
 		var id: String = Evidence.normalize_card(c).id
+		if _about_demon(g.w, c):
+			job.about[id] = true
 		if id in job.board.cards and falsehood(g.w, c) != "":
 			job.untrue[id] = falsehood(g.w, c)
 	if job.odds[job.who] < Tuning.WhyLost.STOOD_OUT:
@@ -100,41 +110,99 @@ static func _weigh(job: Dictionary) -> void:
 
 
 static func _line_up(job: Dictionary, cards: Array) -> void:
-	job["none"] = _chances(job, []).get(job.who, 1.0 / job.people.size())
+	job["none"] = _chances(job, [])
 	job["moved"] = []
 	job.todo = cards
 
 
-## How far a card moved the chance: the average of what it says alone and what's undone without it. Taking cards out one at a time isn't
+## How far a card moved everyone's chance: the average of what it says alone and what's undone without it. Taking cards out one at a time isn't
 ## enough, since each of three that agree looks worthless.
 static func _weigh_card(job: Dictionary, card: Dictionary) -> void:
 	var without: Dictionary = _chances(job, job.board.cards.filter(func(id): return id != card.id))
 	var alone: Dictionary = _chances(job, [card.id])
-	var moved: float = (job.odds[job.who] - without.get(job.who, job.odds[job.who]) + alone.get(job.who, job.none) - job.none) / 2.0
-	if moved >= Tuning.WhyLost.CARD_MIN:
-		job.moved.append({"card": card, "moved": moved})
+	var moves: Dictionary = {}
+	for id in job.people:
+		var none: float = job.none.get(id, 1.0 / job.people.size())
+		moves[id] = (job.odds[id] - without.get(id, job.odds[id]) + alone.get(id, none) - none) / 2.0
+	# One that points away from somebody else can count for less than that with the Demon, when others rule out the same person (playtest 80217, #118).
+	if moves[job.who] >= Tuning.WhyLost.CARD_MIN or (job.who == str(job.g.w.demon_id) and moves[job.who] > 0.0):
+		job.moved.append({"card": card, "moved": moves[job.who], "moves": moves})
 
 
 static func _show(job: Dictionary) -> void:
 	job.moved.sort_custom(func(a, b): return a.moved > b.moved)
-	var cards: Array = job.moved.map(func(m): return m.card)
 	if job.who == str(job.g.w.demon_id):
-		_finish(job, "missed", cards.slice(0, Tuning.WhyLost.CARDS_SHOWN))
-	elif cards.is_empty():
+		_missed(job)
+	elif job.moved.is_empty():
 		_finish(job, "luck")   # several small lies did it together: no one of them was to blame
 	else:
-		_finish(job, job.untrue[cards[0].id], cards.slice(0, 1))
+		_finish(job, job.untrue[job.moved[0].card.id], [job.moved[0].card])
 
 
-static func _finish(job: Dictionary, reason: String, cards: Array = []) -> void:
+## The Demon stood out: mostly by the others being ruled out, if they'd have stood out just the same without the cards about them; else by those cards.
+## Only that kind is shown.
+static func _missed(job: Dictionary) -> void:
+	var told: Array = []
+	var away: Array = []   # [{"card", "moved", "moves", "from" (whom it moved down most)}]
+	for m in job.moved:
+		var from: String = _furthest_down(job, m.moves)
+		if job.about.has(m.card.id):
+			if m.moved >= Tuning.WhyLost.CARD_MIN:
+				told.append(m)
+		elif from != "" and -m.moves[from] >= Tuning.WhyLost.CARD_MIN:
+			away.append(m.merged({"from": from}))
+	# Every card about them, not only those that told enough to show: several small ones can do it together (Codex on #1718).
+	var rest: Array = job.board.cards.filter(func(id): return not job.about.has(id))
+	if away.is_empty() or _chances(job, rest).get(job.who, 0.0) < Tuning.WhyLost.STOOD_OUT:
+		_finish(job, "missed", told.slice(0, Tuning.WhyLost.CARDS_SHOWN).map(func(m): return m.card))
+		return
+	# Whom the player last guessed comes first, with the card that says the most about them; then whatever moved anyone else the most.
+	var guess: String = last_guess(job.g)
+	var picked: Array = []
+	if guess in job.people:
+		var best: Dictionary = away.reduce(func(a, b): return b if b.moves[guess] < a.moves[guess] else a)
+		if -best.moves[guess] >= Tuning.WhyLost.CARD_MIN:
+			picked.append(best.merged({"from": guess}, true))
+	away.sort_custom(func(a, b): return a.moves[a.from] < b.moves[b.from])
+	for m in away:
+		if picked.size() < Tuning.WhyLost.CARDS_SHOWN and not picked.any(func(p): return p.card.id == m.card.id):
+			picked.append(m)
+	var groups: Array = []
+	for m in picked:
+		var same: Array = groups.filter(func(x): return x.who == m.from)
+		if same.is_empty():
+			groups.append({"who": m.from, "line": "", "cards": []})
+			same = [groups[-1]]
+		same[0].cards.append({"id": str(m.card.id), "text": str(m.card.text)})
+	for x in groups:
+		x.line = (AWAY_CARD if x.cards.size() == 1 else AWAY_CARDS) % job.g.w.by_id[x.who].name
+	_finish(job, "missed", [], groups)
+
+
+## Whether a card says anything about the Demon: it names them, it's a night's watch on the block they live on (whose card names who left in its
+## fields, and who stayed in only in its words), or it's a trace they left. One that doesn't can only point to them by ruling others out.
+static func _about_demon(w, c: Dictionary) -> bool:
+	var named: Array = c.get("subject", []) if c.get("subject", []) is Array else [c.subject]
+	return w.demon_id in named or ((c.get("kind", "") == "vigil" or c.get("vigil", false)) and c.get("block", "") == w.by_id[w.demon_id].home_block) or (c.get("kind", "") == "info" and w.demon_id in Gifts.subjects(c)) or CaseMetrics.points_at_demon(w, c)
+
+
+## Who but the Demon a card moved down the most, "" with nobody else in it.
+static func _furthest_down(job: Dictionary, moves: Dictionary) -> String:
+	var others: Array = job.people.filter(func(id): return id != job.who)
+	return others.reduce(func(a, b): return b if moves[b] < moves[a] else a) if not others.is_empty() else ""
+
+
+static func _finish(job: Dictionary, reason: String, cards: Array = [], away: Array = []) -> void:
 	var w = job.g.w
 	var who: String = "" if reason in ["knew", "unclear"] else str(job.who)
 	var line: String = LINES[reason] % w.by_id[who].name if who != "" else LINES[reason]
 	if reason == "missed" and not cards.is_empty():
 		line += MISSED_CARDS
+	elif not away.is_empty():
+		line = MISSED_AWAY % w.by_id[who].name
 	job.result = {"reason": reason, "who": who, "chance": snappedf(job.odds[who], 0.01) if who != "" else 0.0, "line": line,
-		"cards": cards.map(func(c): return {"id": str(c.id), "text": str(c.text)}),
-		"missing": CaseMetrics.demon_evidence_unheard(w, job.g.board).slice(0, Tuning.WhyLost.CARDS_SHOWN) if reason == "unclear" else [], "caveat": CAVEAT + (CAVEAT_CARDS if not cards.is_empty() else "")}
+		"cards": cards.map(func(c): return {"id": str(c.id), "text": str(c.text)}), "away": away,
+		"missing": CaseMetrics.demon_evidence_unheard(w, job.g.board).slice(0, Tuning.WhyLost.CARDS_SHOWN) if reason == "unclear" else [], "caveat": CAVEAT + (CAVEAT_CARDS if not cards.is_empty() or not away.is_empty() else "")}
 	job.done = true
 
 
@@ -171,12 +239,17 @@ static func candidates(w) -> Array:
 	return w.npcs.filter(func(n): return (n.alive or int(n.death_day) >= last) and not (w.scion_rose != "" and n.id == str(w.scion_rose_from))).map(func(n): return n.id)
 
 
+## Whom the player's last locked guess named as the Demon, or "".
+static func last_guess(g) -> String:
+	var locked: Array = load("res://ui/daily_guess.gd").locked(g) if not g.prediction_spoiled else []
+	return str(locked[0].get("id", "")) if not locked.is_empty() else ""
+
+
 ## Whether the player had the Demon: the one there is now, so naming a Demon the town hanged before a Scion rose doesn't count. A case
 ## only filed doesn't either (Michael, Dec 26), nor one taken back. "X is evil" counts, unless their last guess was someone else.
 static func knew(g) -> bool:
 	var demon: String = str(g.w.demon_id)
-	var locked: Array = load("res://ui/daily_guess.gd").locked(g) if not g.prediction_spoiled else []
-	var guess: String = str(locked[0].get("id", "")) if not locked.is_empty() else ""
+	var guess: String = last_guess(g)
 	if guess != "":
 		return guess == demon
 	# Taking a case back takes back every version of it, and a revision put to the town replaces the ones before it (Codex on #1533).

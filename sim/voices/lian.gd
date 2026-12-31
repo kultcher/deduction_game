@@ -177,6 +177,8 @@ const LINES = {
 	"chime_other": "Doesn't hold. Look at {name}.",
 	"chime_no_hang": "Agreed. Not enough to hang.",   # Michael, Dec 22
 	"chime_would_hang": "Not convinced. Voting to hang anyway.",   # Michael, Dec 22
+	"chime_moved_on": "Points more at {name}.",   # Michael, Dec 29
+	"reply_moved_on": "But it tells me more about {name} than {target}. I'd follow that.",   # Michael, Dec 29
 	"augur_reading_hot": "Hot. In the {phase} of {day}, at {building}, the Demon was there with me.",
 	"augur_reading_warm": "Warm. In the {phase} of {day}, at {building}, evil was near.",
 	"augur_reading_cold": "Cold. In the {phase} of {day}, at {building}, no evil near me.",
@@ -266,6 +268,7 @@ const LINES = {
 	# What moved them, after their answer to a case: approved by Michael, Dec 23.
 	"reason_cards": "What moved me was {cause}.",
 	"reason_two": "What moved me was {cause}, with {second}. Both counted.",
+	"reason_clash": "What moved me was {cause}, against {second}. They don't match.",
 	"reason_beside_own": "I already knew something. Your case checks against it.",
 	"reason_together": "No single piece did it. All of them together.",
 	"reason_cards_against": "One problem: {cause} points me the other way.",
@@ -407,6 +410,7 @@ const LINES = {
 	"ward_thanks_quiet": "The Demon didn't come.",
 	"ward_thanks_other_victim": "Didn't save {name}, though. Regrettable.",
 	"sighting_borrowed_face": "But {name}'s proven good. So who was wearing their face? Find that out.",
+	"sighting_hanged_lead": "{subject}'s hanged, but this still matters. I saw them out one night:",
 	"own_face_watch": "Watched {block} {when}. Saw myself there. A Changeling is using my face, so don't trust sightings of me.",   # Michael, Dec 22
 	"own_face_seen": "I saw my own face on {block} {when}. It wasn't me. That means a Changeling.",   # Michael, Dec 22
 	"own_face_answer": "Not me on {block} {when}. A Changeling. I saw it wearing my face that night.",   # Michael, Dec 22
@@ -460,6 +464,7 @@ const LINES = {
 	"question_reply_agree": "Same as I have on {target}.",
 	"question_reply_contradict": "{target}? I don't see it.",
 	"question_reply_neutral": "Noted.",
+	"question_reply_killed": "{name}, the night they were killed. So where were they going? That's what I'd ask.",
 	"question_reply_named_me": "Me? You're wrong. Check again.",
 	"question_reply_named_me_good": "Me? Thanks. I'll remember that.",
 	"question_reply_vote_yes": "Good. I'll count on it.",

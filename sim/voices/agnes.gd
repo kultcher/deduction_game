@@ -177,6 +177,8 @@ const LINES = {
 	"chime_other": "I can't see it. I fear {name}.",
 	"chime_no_hang": "True enough. But hang them? No.",   # Michael, Dec 22
 	"chime_would_hang": "I have my doubts. I'd still see them hang.",   # Michael, Dec 22
+	"chime_moved_on": "It's {name} I'm fretting over now.",   # Michael, Dec 29
+	"reply_moved_on": "But it's {name} this has me fretting over, dear, more than {target}.",   # Michael, Dec 29
 	"augur_reading_hot": "Hot, dear. In the {phase} of {day}, at {building}, the Demon was right there beside me.",
 	"augur_reading_warm": "Warm, I'm afraid. In the {phase} of {day}, at {building}, evil wasn't far off.",
 	"augur_reading_cold": "Cold, bless us. In the {phase} of {day}, at {building}, no evil came near me.",
@@ -266,6 +268,7 @@ const LINES = {
 	# What moved them, after their answer to a case: approved by Michael, Dec 23.
 	"reason_cards": "It's {cause} I keep coming back to, dear.",
 	"reason_two": "It's {cause} and {second}. One alone I might have let pass, but not the pair.",
+	"reason_clash": "It's {cause} and {second}. They don't sit right together, and I can't stop fretting over it.",
 	"reason_beside_own": "Set it beside something I already knew, love, and it tells.",
 	"reason_together": "No one piece did it, dear. It's hearing them all together.",
 	"reason_cards_against": "If anything, {cause} has me leaning the other way, love.",
@@ -407,6 +410,7 @@ const LINES = {
 	"ward_thanks_quiet": "The Demon kept away, thank goodness.",
 	"ward_thanks_other_victim": "I only wish it could have done poor {name} some good, dear.",
 	"sighting_borrowed_face": "But {name}'s been proven good. So who was that, going about with their face on?",
+	"sighting_hanged_lead": "I know {subject}'s already hanged, dears, but I saw them out one night, and I ought to have said so:",
 	"own_face_watch": "I watched {block} {when}, and who should go by but me! That was a Changeling, wearing my face.",   # Michael, Dec 22
 	"own_face_seen": "I saw somebody on {block} {when}, and they had my face. My own face! It can only be a Changeling.",   # Michael, Dec 22
 	"own_face_answer": "That wasn't me on {block} {when}. It was a Changeling in my face, and I saw it with my own eyes.",   # Michael, Dec 22
@@ -462,6 +466,7 @@ const LINES = {
 	"question_reply_agree": "I'd been thinking the same of {target}, love.",
 	"question_reply_contradict": "{target}? Oh, I don't know. I can't see it myself.",
 	"question_reply_neutral": "Well. I'll think on that.",
+	"question_reply_killed": "Oh, {name}. Out in the dark, that night of all nights. Thank you for telling me, love.",
 	"question_reply_named_me": "Me? Oh, love. You can't mean that.",
 	"question_reply_named_me_good": "Me? Bless you. I won't forget that.",
 	"question_reply_vote_yes": "Good. I'll hold you to it, mind.",

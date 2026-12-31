@@ -176,6 +176,8 @@ const LINES = {
 	"chime_other": "That won't wash. I'd look at {name}.",
 	"chime_no_hang": "True, but not hanging true.",   # Michael, Dec 22
 	"chime_would_hang": "Doesn't all track, but I'd hang them anyway.",   # Michael, Dec 22
+	"chime_moved_on": "It's {name} I'm wondering about now.",   # Michael, Dec 29
+	"reply_moved_on": "But if you ask me, it says more about {name} than it does about {target}.",   # Michael, Dec 29
 	"augur_reading_hot": "It ran Hot. In the {phase} of {day}, at {building}, the Demon was under the same roof as me.",
 	"augur_reading_warm": "It ran Warm. In the {phase} of {day}, at {building}, evil was about, near enough.",
 	"augur_reading_cold": "It ran Cold. In the {phase} of {day}, at {building}, no evil came near me.",
@@ -265,6 +267,7 @@ const LINES = {
 	# What moved them, after their answer to a case: approved by Michael, Dec 23.
 	"reason_cards": "It's {cause} that's done it.",
 	"reason_two": "It's {cause} and {second} that have done it, the pair of them together.",
+	"reason_clash": "It's {cause} and {second}. Those two won't sit in the one pot.",
 	"reason_beside_own": "There's something I knew already, and your case sits well with it.",
 	"reason_together": "It's no one bit of it. It's the whole lot in the one pot.",
 	"reason_cards_against": "If anything, {cause} tips me the other way.",
@@ -406,6 +409,7 @@ const LINES = {
 	"ward_thanks_quiet": "Demon didn't trouble me, as it turned out.",
 	"ward_thanks_other_victim": "Shame it did nothing for {name}.",
 	"sighting_borrowed_face": "But {name}'s proven good, and I know what I saw. So who'd gone and borrowed their face?",
+	"sighting_hanged_lead": "{subject}'s been hanged, I know, but I saw them out and about one night, and that wants saying:",
 	"own_face_watch": "I was watching {block} {when} and saw myself stroll by. I know where I was standing, so that's a Changeling in my face.",   # Michael, Dec 22
 	"own_face_seen": "On {block} {when}, I saw someone going about with my face on. That'll be a Changeling, and a cheeky one.",   # Michael, Dec 22
 	"own_face_answer": "That was no more me on {block} {when} than the kettle was. A Changeling had my face on, and I saw it go by.",   # Michael, Dec 22
@@ -462,6 +466,7 @@ const LINES = {
 	"question_reply_agree": "Thought as much of {target} myself.",
 	"question_reply_contradict": "{target}? Can't see it, myself.",
 	"question_reply_neutral": "Right. I'll chew on that.",
+	"question_reply_killed": "{name}, was it? Out on the very night it happened. Poor soul. I'm obliged to you for telling me.",
 	"question_reply_named_me": "Me? You'll want to look again.",
 	"question_reply_named_me_good": "Me? Well, that's good of you. I'll not forget it.",
 	"question_reply_vote_yes": "Good. That's settled, then. I'll hold you to it.",

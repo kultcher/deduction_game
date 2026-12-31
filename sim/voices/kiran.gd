@@ -176,6 +176,8 @@ const LINES = {
 	"chime_other": "I wouldn't bet on it. Try {name}.",
 	"chime_no_hang": "I'll buy it. Not the rope, though.",   # Michael, Dec 22
 	"chime_would_hang": "Long odds on that, but I'd hang them anyway.",   # Michael, Dec 22
+	"chime_moved_on": "Funny, it's {name} I'm eyeing now.",   # Michael, Dec 29
+	"reply_moved_on": "Funny thing is, you've made me far more curious about {name} than about {target}.",   # Michael, Dec 29
 	"augur_reading_hot": "Hot. In the {phase} of {day}, at {building}, the Demon sat at my very table.",
 	"augur_reading_warm": "Warm. In the {phase} of {day}, at {building}, evil was in the game, near enough.",
 	"augur_reading_cold": "Cold. In the {phase} of {day}, at {building}, no evil came near my hand.",
@@ -265,6 +267,7 @@ const LINES = {
 	# What moved them, after their answer to a case: approved by Michael, Dec 23.
 	"reason_cards": "The card that counted was {cause}, if you're wondering.",
 	"reason_two": "The cards that counted were {cause} and {second}. A fair pair.",
+	"reason_clash": "The cards that counted were {cause} and {second}. They don't belong in the same hand.",
 	"reason_beside_own": "I already knew something, as it happens, and your case plays nicely beside it.",
 	"reason_together": "No one card took it. It was the whole hand.",
 	"reason_cards_against": "Careful with {cause}. It's nudging me the other way.",
@@ -406,6 +409,7 @@ const LINES = {
 	"ward_thanks_quiet": "The Demon never sat down at my table.",
 	"ward_thanks_other_victim": "Pity {name} didn't draw the same luck.",
 	"sighting_borrowed_face": "Which is awkward, with {name} proven good. One does wonder who'd borrowed the face.",
+	"sighting_hanged_lead": "{subject} can't be hanged twice, I know. But I did see them out one night, and I've kept it to myself long enough:",
 	"own_face_watch": "I watched {block} {when}, and someone very handsome went by: me. A Changeling's wearing my face, and I'd like it back.",   # Michael, Dec 22
 	"own_face_seen": "I saw myself on {block} {when}. Flattering, but it wasn't me. A Changeling's borrowed my face.",   # Michael, Dec 22
 	"own_face_answer": "On {block} {when}? That was a Changeling playing my face. I saw it myself, so I'm sure of this one.",   # Michael, Dec 22
@@ -459,6 +463,7 @@ const LINES = {
 	"question_reply_agree": "Ah, so it isn't only me who thinks so of {target}.",
 	"question_reply_contradict": "{target}? You do surprise me. I can't see it.",
 	"question_reply_neutral": "Interesting. I'll keep that in my pocket.",
+	"question_reply_killed": "{name}, on that night of all nights. I rather wish I hadn't asked. Thank you, though.",
 	"question_reply_named_me": "Me? Now I'm flattered and wounded at once. You can't mean it.",
 	"question_reply_named_me_good": "Me? How kind. I'll remember that, you know.",
 	"question_reply_vote_yes": "Good. I'll be watching to see if you mean it.",

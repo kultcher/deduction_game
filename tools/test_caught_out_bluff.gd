@@ -159,6 +159,10 @@ func _run(sd: int) -> void:
 	for id in w.evil_plan["bluffs"]:
 		if str(w.evil_plan["bluffs"][id]) == "lamplighter":
 			w.evil_plan["bluffs"][id] = "clerk"
+	# Injected: nobody has claimed it, though in this deal somebody may have (Finnegan in seed 100023; Lantern, Dec 30).
+	for id in MindMeeting.rival_claimants(w, m, "lamplighter"):
+		w.by_id[id].claim_public = false
+		m.known_claims.erase(id)
 	var had: Array = Press.spare_walking_gifts(w, m, 1)
 	var watcher = w.living_good()[0]
 	var claims: Array = w.public_claims.duplicate()

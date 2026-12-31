@@ -67,6 +67,8 @@ It doesn't. It always reads its own block, and the player can't ask it to change
 
 ## Hiding and revealing *(proposed)*
 
+**When it reveals (Michael, Dec 29):** Day 2, when it has its first reading. See [reveal_timing.md](../design/reveal_timing.md). Not built.
+
 - **It holds back early,** like the Seer, but has less to fear. The Demon values killing it a little less, since "it doesn't name people" (Dec 26).
 - **An evil role is worth speaking up for.** It tells the town which Minion or Demon it faces.
 - **It should give the night and the street,** and every night's reading, quiet ones included.
@@ -112,6 +114,8 @@ beside a Monitor never quite clears anyone.
 - **A bluffer keeps its cover.** If it knows someone claims to be the Lamplighter, it says a Lamplighter passed, because a real Monitor would have learned of one. It doesn't when evil is framing that person,
   since "nobody" then catches them out (Dec 27).
 - **The same goes for anyone who claims a gift that walks and would have crossed its street,** teammates included (Dec 28).
+- **A teammate's agreed bluff counts before it's claimed,** once the two have talked (Michael, Dec 30: "Go with option A on Monitor"). In playtest 97629 Constance said nobody had walked by, the night before Desmond claimed to be the Lamplighter, and the clash did more than anything to turn the town on Desmond.
+  A pair who never talked can still clash.
 - **Every reading has a reason.** With nobody to account for or to frame, it says "nobody", or names a Minion that isn't in play and fits the night (Dec 28):
   - **The Maniac** only if that night's kill was on its street.
   - **The Changeling** rarely, because it gives framed people a way to explain away sightings. After day 2, only if there have already been unexpected night sightings.
@@ -125,15 +129,21 @@ beside a Monitor never quite clears anyone.
 ## Making the reading
 
 **Working gift.** It looks at everyone who crossed the block that night, a person killed later that night included.
-- **Several passed:** the Storyteller picks one. Leaning evil it prefers a good walker, leaning good an evil one, and otherwise any of them.
+- **Several passed:** the Storyteller picks one. Leaning evil it prefers a good walker, leaning good an evil one, and otherwise any of them. On that person's side, someone who normally stays home then comes first. A Demon that walks isn't one; a Hexer is.
 - **A Marked soul** registers as evil 65% of the time, 80% when leaning evil and 50% when leaning good. Which evil role it shows is a random one from the script.
 
-**Broken gift.**
+**Broken gift.** It never says "a Monitor", nor the role of anyone who passed, nor what a Marked soul would have read as.
 
-| | Leaning evil, and about half the time otherwise | The rest of the time |
-|---|---|---|
-| Someone passed | A Minion's role, not the real one | "Nobody", or any other role on the script |
-| Nobody passed | A Poisoner or Changeling, if the script has one; otherwise another Minion | Any other role on the script |
+- **If someone evil passed who is bluffing a gift that walks,** it names that gift, whatever the lean.
+- **Otherwise,** leaning evil and about half the time without a lean, it takes one of these, and the rest of the time only the second kind:
+  - **a Minion that fits the night,** by the same rules as evil's bluff below: on the script, not in play, and not ruled out before the town by a Gainsayer;
+  - **doubt on a good person whose gift walks:** "nobody" if they passed, or their gift if they were elsewhere. In the first group, only on one of the three people the town suspects most. Never on someone the town has seen
+    proven good.
+- **If only one kind is there,** it takes that. If neither is, it says "nobody" when someone passed, and otherwise names a role that walks.
+
+## Where it lives
+
+The deal weighs eight seatings of the town. One with a walking Demon on the Monitor's street loses 5 of its 10 points (Michael, Dec 29), so it's rarely picked: about 1 town in 38, where chance alone would give 1 in 6. A Demon that kills by day can live there.
 
 ## Claiming the gift
 
@@ -160,7 +170,7 @@ The hints it can give are "a night-sight gift" and "a gift of true callings".
 |---|---|---|
 | 1 | It really saw someone on its street that night | The gift that person claims. If it knows none: the frame's (if the frame lives there), one that would have passed (row 3), or a Minion that fits |
 | 2 | The frame lives on its street (60% of the time) | The frame's claimed gift if they walk. Otherwise the Demon, for the Demon frame on a night it walked to a kill; or a Minion that fits |
-| 3 | Someone claims a gift that walks and would have crossed its street, a teammate who has claimed it before the town included | That gift. Not for anyone evil frames |
+| 3 | Someone claims a gift that walks and would have crossed its street, a teammate who has claimed it before the town included, and one it has talked with who is set to bluff it (Dec 30) | That gift. Not for anyone evil frames |
 | 4 | A teammate needs covering (40% of the time) | Nobody passed |
 | 5 | Otherwise | Half the time nobody, half the time a Minion that fits. Always nobody if none does |
 
@@ -171,7 +181,7 @@ The hints it can give are "a night-sight gift" and "a gift of true callings".
   - the Changeling, 1 time in 5, and after day 2 only if the town has heard of someone out at night who hasn't claimed a gift that walks;
   - one that stays home, 1 time in 20, and only with a Confessor on the script who isn't known to be dead.
   - None, on a night evil believes the Sexton's bell kept Minions in.
-- **It never names** a Monitor, the claimed gift of someone who died before that day, a teammate's unclaimed bluff, or the real role of an evil teammate living on its street.
+- **It never names** a Monitor, the claimed gift of someone who died before that day, the unclaimed bluff of a teammate it hasn't talked with, or the real role of an evil teammate living on its street.
 - It sometimes repeats a Minion it named before, while that one still fits.
 
 ## The values
@@ -184,20 +194,13 @@ The hints it can give are "a night-sight gift" and "a gift of true callings".
 | `Roles.MONITOR_BROKEN_WALKED_CHANCE` | 0.6 | How often the judge expects a false Monitor to name a role rather than say "nobody" |
 | `Evil.FALSE_CHANGELING_CHANCE` | 0.2 | How often evil's bluff may name the Changeling at all |
 | `Evil.FALSE_HOMEBODY_CHANCE` | 0.05 | The same for a Minion that stays home |
+| `Storyteller.DEMON_BY_MONITOR` | -5.0 | How heavily the deal leans against a walking Demon on its street |
 | `Evil.KILL_CLAIM_BY_ROLE` | 2.0 | What a claim is worth to the Demon |
 
-**Tests:** `test_false_minion`, `test_monitor_rework`, `test_monitor_nobody_contest`, `test_storyteller_batch3`, `test_spoken_reason`, `test_kill_score_roles`.
+**Tests:** `test_monitor_broken`, `test_false_minion`, `test_monitor_rework`, `test_monitor_nobody_contest`, `test_storyteller_batch3`, `test_spoken_reason`, `test_kill_score_roles`.
 
 ---
 
 # Part 3. Where they differ
 
-*Michael agreed with all four of the draft's suggestions on Dec 28, and added rules for the broken reading, evil's bluff and the deal. Rows 5 and 6, evil's bluff, are built (Dec 29; Part 2 describes it). The rest isn't.*
-
-| | Should | Does today | Who |
-|---|---|---|---|
-| 1 | A broken reading never says "a Monitor", nor names anyone who really passed. | It can do both. Only one of the people who passed is ruled out. | Quill |
-| 2 | A broken reading names the bluff of an evil person who passed, if the gift they're bluffing walks. | It names a Minion whoever passed, or something random. | Quill |
-| 3 | When a broken reading isn't naming a Minion or a bluff, it casts doubt on a good person in one of the two ways in Part 1. Leaning evil, it may do so too, where that person is already suspected. | It's any wrong answer at random, and never when leaning evil. | Quill |
-| 4 | With several walkers, a gift that normally stays home comes first, within the side the lean picks. | Only their side matters. | Quill |
-| 7 | The deal leans heavily against a walking Demon living on the Monitor's street. | Nothing considers it. | Quill |
+*Nowhere now. Michael agreed with all four of the draft's suggestions on Dec 28, and added rules for the broken reading, evil's bluff and the deal. All seven are built (Dec 29; Part 2 describes them). The rule for a teammate's unclaimed bluff followed on Dec 30.*

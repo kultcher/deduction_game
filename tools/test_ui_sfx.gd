@@ -141,7 +141,7 @@ func _initialize() -> void:
 	sfx.played.clear()
 	Sfx.cue(host, "link")
 	check(sfx.played == ["link"], "a cue from anywhere in the tree plays (%s)" % str(sfx.played))
-	check(Sfx.is_card_drag({"cards": [3]}) and Sfx.is_card_drag({"pin": 4}) and not Sfx.is_card_drag({"text": "x"}), "board cards and pinned deductions count as card drags; other drags don't")
+	check(Sfx.is_card_drag({"cards": [3]}) and not Sfx.is_card_drag({"text": "x"}), "board cards count as card drags; other drags don't")
 	gap.call()
 	sfx.played.clear()
 	var preview := Label.new()

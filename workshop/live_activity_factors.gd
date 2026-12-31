@@ -196,14 +196,14 @@ static func _factors_cs(view: Dictionary, cards: Array, observations: Array, wal
 	var alt: Dictionary = _dark_mix(this, cards, observations, nights, DarkNights.most(view), true, walk_only)
 	var top: Dictionary = next.duplicate(false)
 	top.erase("list_mix")
-	top["dark_mix"] = {"night": -1, "hanged": [], "heirs": 0, "share": share, "tellers": [], "next": next, "alt": alt,
+	top["dark_mix"] = {"night": -1, "hanged": [], "heirs": 0, "share": share, "next": next, "alt": alt,
 		"key": SolverBackend.cache_key(["type", share, _mix_key(next), _mix_key(alt), alt.get("profiles", []), alt.get("contests", [])])}
 	return [top]
 
 const DarkNights = preload("res://workshop/dark_nights.gd")
 
-## The movement factor, weighed over each night after a hanging being an ordinary one or one nobody could be seen on
-## (the Vindictus; Michael, Dec 24: DarkNights). Which it was turns on the world: the kernel (LiveActivityKernel.ScoreDark)
+## The movement factor, weighed over each night after a hanging being an ordinary one or one the Demon couldn't be seen on
+## (the Vindictus; Michael, Dec 24 and 29: DarkNights). Which it was turns on the world: the kernel (LiveActivityKernel.ScoreDark)
 ## reads "next" where the hanged soul was no Minion and "alt" where they were. `left`: how many more nights can have been
 ## dark in one world, so the branches stop there.
 static func _dark_mix(view: Dictionary, cards: Array, observations: Array, nights: Array, left: int, use_core_cache: bool = false, walk_only: bool = false) -> Dictionary:
@@ -216,13 +216,9 @@ static func _dark_mix(view: Dictionary, cards: Array, observations: Array, night
 		return _list_mix(view, cards, observations, all_lists, {}, mix_ctx, mix_ctx.core_sigs, mix_ctx.lg_sigs, walk_only)
 	var it: Dictionary = nights[0]
 	var next: Dictionary = _dark_mix(view, cards, observations, nights.slice(1), left, true, walk_only)
-	var in_dark: Array = DarkNights.dark(cards, int(it.night))
-	var alt: Dictionary = _dark_mix(view, in_dark, observations, nights.slice(1), left - 1, true, walk_only)
+	var in_dark: Array = DarkNights.hidden(cards, int(it.night))
+	var alt: Dictionary = _but_the_demon(_dark_mix(view, in_dark, observations, nights.slice(1), left - 1, true, walk_only), next)
 	var ids: Array = view.people.map(func(p): return p.id)
-	var curse: Dictionary = view.get("chronology", {}).get("curse", {})
-	# Who told of seeing someone, and how often they'd say so on a dark night: a good teller only by mistake
-	# (DarkNights.wrong), an evil one as often as on any night.
-	var tellers: Array = _dark_tellers(view, DarkNights.unseen(cards, int(it.night)), it, ids, curse)
 	# A hanged soul who was the Demon, a Scion rising after them, brings no dark: as likely as not where the script
 	# has a Scion and enough were alive, as the succession splits have it (ScoreTyped).
 	var minions: Array = view.get("script_minions", [])
@@ -237,47 +233,48 @@ static func _dark_mix(view: Dictionary, cards: Array, observations: Array, night
 	var top: Dictionary = next.duplicate(false)
 	top.erase("list_mix")
 	top["dark_mix"] = {"night": day, "hanged": it.hanged.map(func(h): return ids.find(str(h))).filter(func(i): return i >= 0), "heirs": heirs,
-		"share": 0.0, "tellers": tellers, "next": next, "alt": alt}
-	top.dark_mix["key"] = SolverBackend.cache_key([day, top.dark_mix.hanged, heirs, tellers, _mix_key(next), _mix_key(alt), alt.get("profiles", []), alt.get("contests", [])])
+		"share": 0.0, "next": next, "alt": alt}
+	top.dark_mix["key"] = SolverBackend.cache_key([day, top.dark_mix.hanged, heirs, _mix_key(next), _mix_key(alt), alt.get("profiles", []), alt.get("contests", [])])
 	return top
 
-## Each teller of someone seen that night, as [person or -1, how often a good one says it in the dark, whether told under the
-## curse, how often an evil one does, who passed it on (packed_passers; 0 where it was heard from them)], against the night with their words left out. From what an outsider could know, as
-## the contests' balance is:
-##   - good: their gift broken or the word not quite theirs (DarkNights.wrong), and then as often as an honest teller would
-##     say it, their own being out included;
-##   - evil: as on an ordinary night, over each person it speaks of and any side they might be on, whoever was really out
-##     (review of #1411: priced as an honest teller's, a lie cleared the hanged soul nearly as well as the truth). So is one
-##     heard only second-hand where everyone who passed it on is evil, whoever its reader is: it's theirs (#1406).
-## Words are taken away one teller at a time, so that together they are said as often as all of them would be.
-static func _dark_tellers(view: Dictionary, cards: Array, it: Dictionary, ids: Array, curse: Dictionary) -> Array:
-	var by: Dictionary = {}
-	for c in it.seen:
-		var key: Array = [ids.find(str(c.get("relay_source", c.get("source", "")))), _told_cursed(curse, c), packed_passers(view, c)]
-		if not by.has(key):
-			by[key] = {"cards": [], "wrong": 1.0}
-		by[key].cards.append(str(c.get("id", "")))
-		by[key].wrong *= DarkNights.wrong(c)
-	var keys: Array = by.keys()
-	keys.sort()
-	var evil_n: float = float(view.get("evil_count", 1))
-	var n: int = ids.size()
-	var sides: Array = [maxf(0.0, 1.0 - evil_n / float(n)), maxf(0.0, evil_n - 1.0) / float(n), 1.0 / float(n)]
-	var out: Array = []
-	var gone: Array = []
-	var had: Array = _plain_profiles(view, _private_free(view, cards)) if not keys.is_empty() else []
-	for key in keys:
-		gone.append_array(by[key].cards)
-		var left: Array = _plain_profiles(view, _private_free(view, DarkNights.dark(cards, int(it.night), gone)))
-		var honest: float = 0.0
-		var made_up: float = 1.0
-		for i in range(n):
-			honest += log(maxf(had[i][0], 1e-30)) - log(maxf(left[i][0], 1e-30))
-			if i != int(key[0]):
-				made_up *= range(3).reduce(func(sum, a): return sum + sides[a] * (had[i][a] / left[i][a] if left[i][a] > 1e-30 else 1.0), 0.0)
-		out.append([key[0], by[key].wrong * exp(honest), key[1], made_up, key[2]])
-		had = left
+## `alt`, weighed with the Demon hidden one night, keeping from the same evidence on an ordinary night (`usual`) what the Demon's hiding doesn't
+## touch: how often an evil teller says what they did (the contests' balance: a lie is as common as on any night, whoever could be seen),
+## and a Maniac's walk to the door, as it's a Minion's and was seen.
+static func _but_the_demon(alt: Dictionary, usual: Dictionary) -> Dictionary:
+	while usual.has("dark_mix") and not alt.has("dark_mix"):
+		usual = usual.dark_mix.next   # no more nights can have been dark, so the other one was an ordinary one
+	var out: Dictionary = alt.duplicate(false)
+	out.erase("_handle_key")
+	if alt.has("contests") and usual.has("contests"):
+		out["contests"] = range(alt.contests.size()).map(func(i):
+			var c: Dictionary = alt.contests[i].duplicate(false)
+			var u: Dictionary = usual.contests[i]
+			var balanced := func(subs: Array, theirs: Array) -> Array:
+				return range(subs.size()).map(func(m): return subs[m].merged({"c": theirs[m].c}, true))
+			c["subsets"] = balanced.call(c.subsets, u.subsets)
+			c["converted"] = range(c.converted.size()).map(func(j): return balanced.call(c.converted[j], u.converted[j]))
+			return c)
+	if alt.has("maniac"):
+		var mz: Dictionary = alt.maniac.duplicate(false)
+		var seen: Dictionary = usual.duplicate(false)
+		for k in ["maniac", "list_mix", "dark_mix"]:
+			seen.erase(k)
+		var first: int = mz.variants.size()
+		mz["variants"] = mz.variants + usual.maniac.variants + [seen]
+		mz["hunter"] = usual.maniac.hunter.map(func(v): return first + (int(v) if int(v) >= 0 else usual.maniac.variants.size()))
+		out["maniac"] = mz
+	for mix in ["list_mix", "dark_mix"]:
+		if alt.has(mix):
+			var m: Dictionary = alt[mix].duplicate(false)
+			m["next"] = _but_the_demon(m.next, usual[mix].next)
+			m["alt"] = _but_the_demon(m.alt, usual[mix].alt)
+			if mix == "dark_mix":
+				m["key"] = SolverBackend.cache_key([m.key, usual[mix].key])
+			else:
+				m["key"] = str(m.get("key", "")) + "|" + str(usual[mix].get("key", ""))
+			out[mix] = m
 	return out
+
 
 ## What the branches under a factor turn on, for its key: "" with none.
 static func _mix_key(factor: Dictionary) -> String:
@@ -2226,19 +2223,13 @@ static func _ensure_factor_handle(factor: Dictionary, norm: int = 0, depth: int 
 			bridge.LiveAttachListMix(h, int(mix.watcher), float(mix.broken), float(mix.get("scale", 1.0)), bool(mix.get("cursed", false)), next_h, alt_h, int(mix.get("omen", 0)), int(mix.get("passers", 0)))
 	var dark: Dictionary = factor.get("dark_mix", {})
 	if not dark.is_empty():
-		# Both branches on the ordinary night's scale, so an empty watch counts for the dark by as much as an
-		# ordinary night would have shown someone.
+		# Both branches on the ordinary night's scale, so not seeing them counts for a hidden Demon by as much as an
+		# ordinary night would have shown them.
 		var d_next: int = _ensure_factor_handle(dark.next, norm, depth + 1)
 		var d_alt: int = _ensure_factor_handle(dark.alt, norm if norm != 0 else own_scale, depth + 1)
 		var d_ints := PackedInt32Array([int(dark.heirs), dark.hanged.size()])
 		d_ints.append_array(PackedInt32Array(dark.hanged))
 		var d_doubles := PackedFloat64Array([float(dark.share), Tuning.Setup.MARKED_CHECK_CHANCE])
-		for t in dark.tellers:
-			d_ints.append(int(t[0]))
-			d_ints.append(int(t[2]))
-			d_ints.append(int(t[4]))
-			d_doubles.append(float(t[1]))
-			d_doubles.append(float(t[3]))
 		bridge.LiveAttachDarkMix(h, d_next, d_alt, d_ints, d_doubles)
 	_factor_handles[hkey] = h
 	# Never clear C#'s movement/case arenas mid-compile: earlier factors or presence weights

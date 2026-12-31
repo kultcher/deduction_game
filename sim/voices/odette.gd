@@ -176,6 +176,8 @@ const LINES = {
 	"chime_other": "Unmoved. {name} interests me more.",
 	"chime_no_hang": "Granted. I still wouldn't hang them.",   # Michael, Dec 22
 	"chime_would_hang": "It seems thin to me. I'd hang them anyway.",   # Michael, Dec 22
+	"chime_moved_on": "{name} comes out of it rather worse.",   # Michael, Dec 29
+	"reply_moved_on": "I must say, {name} comes out of it rather worse than {target} does.",   # Michael, Dec 29
 	"augur_reading_hot": "Hot, if you must know. In the {phase} of {day}, at {building}, the Demon kept me company.",
 	"augur_reading_warm": "Warm. In the {phase} of {day}, at {building}, evil was near enough to be tiresome.",
 	"augur_reading_cold": "Cold. In the {phase} of {day}, at {building}, evil didn't trouble me.",
@@ -265,6 +267,7 @@ const LINES = {
 	# What moved them, after their answer to a case: approved by Michael, Dec 23.
 	"reason_cards": "It's {cause} that did it, since you'll want to know.",
 	"reason_two": "It's {cause} and {second}. Together, harder to dismiss than I'd like.",
+	"reason_clash": "It's {cause} and {second}. They contradict each other, and I do notice these things.",
 	"reason_beside_own": "I already knew something. Your case, inconveniently, goes with it.",
 	"reason_together": "No one part of it impressed me. All of it together did.",
 	"reason_cards_against": "Unhelpfully for you, {cause} sends me the other way.",
@@ -406,6 +409,7 @@ const LINES = {
 	"ward_thanks_quiet": "The Demon didn't bother with me, as it happens.",
 	"ward_thanks_other_victim": "A pity it couldn't do anything for {name}.",
 	"sighting_borrowed_face": "But {name}'s proven good, so someone else was wearing their face. I'd call it flattering, if it weren't so ghastly.",
+	"sighting_hanged_lead": "{subject} is past questioning, but they weren't always tucked up in bed. I saw them out one night:",
 	"own_face_watch": "I watched {block} {when} and saw myself go by. I didn't care for the walk. A Changeling is wearing my face.",   # Michael, Dec 22
 	"own_face_seen": "I saw myself on {block} {when}. One likes to think one is unique. It was a Changeling.",   # Michael, Dec 22
 	"own_face_answer": "That was a Changeling on {block} {when}. I saw it wearing my face, so I can hardly have been behind it.",   # Michael, Dec 22
@@ -459,6 +463,7 @@ const LINES = {
 	"question_reply_agree": "How reassuring. I thought the same of {target}.",
 	"question_reply_contradict": "{target}? Can't say I see it.",
 	"question_reply_neutral": "Hm. I'll add it to the pile of things I've been told.",
+	"question_reply_killed": "{name}. I asked hoping for scandal, and I got that instead. Thank you, I suppose.",
 	"question_reply_named_me": "Me? That's a bold choice. And a wrong one.",
 	"question_reply_named_me_good": "Me? How unexpectedly decent of you. I won't forget it.",
 	"question_reply_vote_yes": "Good. I'll hold you to that. I do keep track.",

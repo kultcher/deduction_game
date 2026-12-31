@@ -177,6 +177,8 @@ const LINES = {
 	"chime_other": "Sorry, no. I keep coming to {name}.",
 	"chime_no_hang": "I believe it. I couldn't hang them, though.",   # Michael, Dec 22
 	"chime_would_hang": "I don't quite see it, but I'd hang them. Sorry.",   # Michael, Dec 22
+	"chime_moved_on": "Er, it's {name} I'm worried about now.",   # Michael, Dec 29
+	"reply_moved_on": "Is it odd that it's {name} I'm worried about now? More than {target}, I mean.",   # Michael, Dec 29
 	"augur_reading_hot": "Hot. It was Hot. In the {phase} of {day}, at {building}, the Demon was there, with me. I can't stop thinking about it.",
 	"augur_reading_warm": "Warm. In the {phase} of {day}, at {building}, something evil was close. Too close.",
 	"augur_reading_cold": "Cold, thank goodness. In the {phase} of {day}, at {building}, nothing evil came near me.",
@@ -267,6 +269,7 @@ const LINES = {
 	# What moved them, after their answer to a case: approved by Michael, Dec 23.
 	"reason_cards": "It's {cause}, mostly. I can't seem to argue my way around it.",
 	"reason_two": "It's {cause}, and then {second}. I keep arguing with one, and there's the other.",
+	"reason_clash": "It's {cause}, and then {second}. I keep trying to make them fit, and they just don't.",
 	"reason_beside_own": "There's something I already knew, and next to your case it—well, it counts for more now.",
 	"reason_together": "It isn't any one piece, it's—it's all of them at once, if that makes sense.",
 	"reason_cards_against": "Sorry, it's just that {cause} sort of pulls me the other way.",
@@ -408,6 +411,7 @@ const LINES = {
 	"ward_thanks_quiet": "Nothing came. Nothing came for me, thank goodness.",
 	"ward_thanks_other_victim": "But {name}... I—I wish it could have helped them too.",
 	"sighting_borrowed_face": "Only, {name}'s proven good, aren't they? So if it wasn't them... whose face was I looking at? I mean, who was behind it?",
+	"sighting_hanged_lead": "This is about {subject}. I know, we've already hanged them. But I saw them out one night and never said, and it's been bothering me:",
 	"own_face_watch": "I watched {block} {when}, and I saw... me. I know how that sounds! A Changeling's wearing my face.",   # Michael, Dec 22
 	"own_face_seen": "I saw myself on {block} {when}. Not a reflection, I swear! I think a Changeling's wearing my face.",   # Michael, Dec 22
 	"own_face_answer": "On {block} {when}? That wasn't me. It was a Changeling with my face. I know, because I saw it too, and I wish I hadn't.",   # Michael, Dec 22
@@ -461,6 +465,7 @@ const LINES = {
 	"question_reply_agree": "Oh! I thought the same of {target}. Sorry, that sounds smug.",
 	"question_reply_contradict": "{target}? Really? I'm not saying you're wrong. I just can't see it.",
 	"question_reply_neutral": "Right. I'll think about that. Probably too much.",
+	"question_reply_killed": "{name}? But that's the night they... Oh. I'd rather hoped you'd say you saw nobody.",
 	"question_reply_named_me": "Me? I… I know how I must sound. But you can't mean that.",
 	"question_reply_named_me_good": "Me? Really? That's… thank you. I won't forget it.",
 	"question_reply_vote_yes": "Good. Sorry, I'll hold you to that. Is that all right?",

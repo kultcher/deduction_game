@@ -55,6 +55,8 @@ It doesn't, and the player can't ask it to.
 
 ## Hiding and revealing
 
+**When it reveals (Michael, Dec 29):** Not volunteered before it has its reading. Under real pressure, above all a nomination, most still claim it. See [reveal_timing.md](../design/reveal_timing.md). Not built.
+
 - **Before night 2 it hides hard** (Nov 29). It has nothing to tell yet, and a claim would only draw the Demon. It may still confide in a friend it trusts.
 - **From day 3 it has little to lose.** Its one reading is in, so it should tell the town as readily as a first-night gift (Nov 29).
 

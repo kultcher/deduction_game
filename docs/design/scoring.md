@@ -147,13 +147,16 @@ first reason that fits:
 |---|---|---|
 | 1 | **You had the Demon** | The last locked guess, or a case put to the town, named the Demon. A case that was only filed doesn't count. If a case was revised or taken back, only what still stands counts. |
 | 2 | **Nobody stood out** | Nobody had a 60% chance of being the Demon. |
-| 3 | **You missed it** | The Demon stood out. It shows up to three cards that pointed there. |
+| 3 | **You missed it** | The Demon stood out. It shows up to three cards: the ones about the Demon, or, if the board mostly ruled the others out, the ones that pointed away from each of them. |
 | 4 | **The wrong evil** | Someone evil stood out, but not the Demon. |
 | 5 | **You were misled** | An innocent stood out, and wouldn't have without something false. It shows the lie or the broken gift that told the most. |
 | 6 | **Bad luck** | An innocent stood out, and no one false card was to blame. |
 
 - **It always says it's only an estimate.**
-- **A card is shown only if it moved the chance by at least 5 points.**
+- **A card is shown only if it moved the chance by at least 5 points.** For one that pointed away from someone, that's their chance, not the Demon's.
+- **When the others were ruled out** (Michael, Dec 30; playtest 80217), it says "mostly by ruling out the others", then "These cards pointed away from ..." ("This card" for one), starting with the
+  person the player last guessed. It never says "cleared", since someone who isn't the Demon can still be evil. The case for it: without the cards about the Demon, they'd still
+  have stood out. A card about the Demon names them, is a night's watch on their block, or is a trace they left.
 - **A win shows nothing.**
 
 **Over 50 lost bot games,** setting aside whether the player already knew, the board pointed to the Demon in 24, an innocent in 12, someone else evil in 7, and nobody in

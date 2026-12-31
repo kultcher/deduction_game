@@ -50,12 +50,45 @@ static func choices(view: Dictionary, card: Dictionary) -> Array:
 				if not tolls.is_empty() and not tolls.any(func(c): return int(c.data.night) == night):
 					continue
 				out.append(_choice("gift", role, who))
-	for who in _confessed(view, card, night):
+	var called: Array = _confessed(view, card, night)
+	# A Confessor is never out alone, so whoever they called has an entry of their own, unnamed until they've said who (Michael, Dec 30:
+	# "I like having the separate entries for confessor and called to confess").
+	if out.any(func(c): return c.role == "confessor" and "" in summoned_by(view, card, c.who)) and "" not in called:
+		called.append("")
+	for who in called:
 		out.append(_choice("gift", CONFESSED, who))
 	if "unrequited" in view.get("world_options", {}).get("modifiers", []):
 		for who in claims.get("unrequited", [""]):
 			out.append(_choice("burden", "unrequited", who))
 	return out
+
+
+## `choices`, and after each group's the script's walkers that never go out on such a night, with why: they're shown greyed, so a player
+## sees they weren't forgotten (Michael, Dec 30; playtest 80217, where the Medium was missing from a count of the night before anyone had died).
+## The reason is the rule, never a fact about the town: it would read as word of a real Warden.
+static func with_resting(view: Dictionary, card: Dictionary) -> Array:
+	var night: int = int(card.get("night", -1))
+	var offered: Array = choices(view, card)
+	var out: Array = offered.filter(func(c): return c.group == "evil")
+	var hunters: Array = (["demon"] if view.get("demon_walks", true) else []) + view.get("script_minions", []).filter(func(r): return r == "maniac")
+	for role in hunters:
+		if not out.any(func(c): return c.role == role):
+			out.append(_choice("evil", role).merged({"why": RESTS[role]}))
+	out.append_array(offered.filter(func(c): return c.group == "gift"))
+	for role in view.get("script_walkers", []):
+		if not _out_on(view, role, night):
+			out.append(_choice("gift", role).merged({"why": RESTS.get(role, RESTS_FIRST % C.role_name(role))}))
+	return out + offered.filter(func(c): return c.group == "burden")
+
+const RESTS_FIRST := "The %s doesn't go out on Night 0."   # for a role with no line below; none needs it today
+const RESTS := {   # wording: Michael, Dec 30
+	"medium": "The Medium only goes out once the Demon has killed.",
+	"demon": "The Demon doesn't hunt on Night 0.",
+	"maniac": "The Maniac doesn't hunt on Night 0.",
+	"warden": "A Warden has no one to guard before the Demon can strike.",
+	"confessor": "A Confessor hears no confessions on Night 0.",
+	"sexton": "A Sexton can't toll the bell on Night 0.",
+}
 
 
 ## Whoever a Confessor says they heard that night: called from their bed, they were out, though they'd swear they were home (Michael, Dec 27).
@@ -72,6 +105,22 @@ static func _confessed(view: Dictionary, card: Dictionary, night: int) -> Array:
 			continue
 		out.append(who)
 	return out
+
+
+## Whom the Confessor `who` ("" when nobody's claim to be one is on the board: any Confessor's reading is theirs, Codex on #1716) called out that night, as the player can know it: the person they named,
+## or "" for someone unnamed. Empty when it was the Lamplighter, who counts only others.
+static func summoned_by(view: Dictionary, card: Dictionary, who: String) -> Array:
+	var night: int = int(card.get("night", -1))
+	for c in view.get("cards", []):
+		if c.get("kind", "") != "report" or str(c.get("role", "")) != "confessor" or int(c.get("night", -1)) != night or (who != "" and str(c.get("source", "")) != who) \
+				or Withdrawn.taken_back(view, str(c.get("source", "")), "confessor", c) or c.get("quoted", false) or c.get("data", {}).get("forgot", false) or str(c.get("data", {}).get("target", "")) == "":
+			continue
+		var named: String = str(c.data.target)
+		if named == str(card.get("source", "")):
+			return []
+		if named in _confessed(view, card, night):
+			return [named]
+	return [""]
 
 
 ## A role that goes out at night: every night, or some (a Sexton walks the night it tolls; Codex on #1554).

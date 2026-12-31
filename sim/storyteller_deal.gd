@@ -343,7 +343,8 @@ static func _curate_bluffs(r: RandomNumberGenerator, sc, good: Array, mins: Arra
 
 # ---------------------------------------------------------------- Stage 4: Map Seating, Random Burden Holder & Unrequited Beloved
 
-static func _score_seating(order: Array, evil_count: int) -> float:
+## `order` seats the Demon, the Minions, then the gifts of `good` in turn.
+static func _score_seating(order: Array, evil_count: int, good: Array = [], demon_role: String = "") -> float:
 	var T = Tuning.Storyteller
 	var s: float = float(T.BASE_SCORE)
 	var blocks: Dictionary = {}
@@ -351,6 +352,11 @@ static func _score_seating(order: Array, evil_count: int) -> float:
 		blocks[order[i].home_block] = true
 	if blocks.size() == 1 and evil_count >= 2:
 		s += float(T.EVIL_CLUSTER_10) if evil_count >= 3 else float(T.EVIL_CLUSTER_7)
+	# Leans heavily against a Demon that walks living on the Monitor's street, which could then read it leaving home. Never a rule, so living beside a
+	# Monitor doesn't clear anyone; a Minion there is fine (Michael, Dec 28; docs/roles/monitor.md).
+	var mon: int = good.find("monitor")
+	if mon >= 0 and not C.is_day_demon(demon_role) and order[evil_count + mon].home_block == order[0].home_block:
+		s += float(T.DEMON_BY_MONITOR)
 	return _clamp_score(s)
 
 
@@ -387,7 +393,7 @@ static func _curate_seating_and_place_burden(w, r: RandomNumberGenerator, good: 
 	var scores: Array = []
 	for _c in range(n_cands):
 		var order: Array = _shuffled(r, w.npcs)
-		var sc_val: float = _score_seating(order, evil_count)
+		var sc_val: float = _score_seating(order, evil_count, good, demon_role)
 		cands.append({"order": order, "score": sc_val})
 		scores.append(sc_val)
 	var chosen_order: Array = cands[_softmax_index(r, scores)].order

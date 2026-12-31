@@ -1,8 +1,8 @@
 ## Medium role definition and simulation hooks.
 ##
 ## Shape: ROLE_AT_SITE (hearth_relay mode: each night after the first Demon kill, visits
-## an unvisited Demon victim's hearth or revisits the most recent victim, learning one
-## unshared piece of knowledge they held).
+## a Demon victim's hearth of the Storyteller's choosing, learning one unshared piece of
+## knowledge they held).
 extends "res://sim/role_def.gd"
 
 static var _gifts_script
@@ -28,7 +28,7 @@ func _init() -> void:
 	kind = "info"
 	tags = ["ongoing_info", "night_walker", "role_id"]
 	night_walk = true
-	desc = "Each night after the first Demon kill, visits an unvisited Demon victim's hearth, or revisits the most recent victim. Learns something they knew but never shared, if anything new remains."
+	desc = "Each night after the first Demon kill, visits a Demon victim's hearth. Learns something they knew but never shared, if anything new remains."
 	shape = "ROLE_AT_SITE"
 	site_mode = "hearth_relay"
 
@@ -69,7 +69,8 @@ func short_text(d: Dictionary, _src: String, nm: Callable) -> String:
 	return "%s: nothing to tell" % dead
 
 
-## Public hearth eligibility: Demon victims only; revisit the latest after all are visited.
+## Public hearth eligibility: Demon victims only. The Storyteller picks a real Medium's, by what's left to learn there (Michael, Dec 29:
+## docs/roles/medium.md); with nothing left anywhere, or for evil's bluff, the latest unvisited, then the latest.
 func pick_targets(w, m, _mind, before_day: int = -1):
 	var dead: Array = w.npcs.filter(func(x): return not x.alive and x.death_cause == "demon" and (before_day < 0 or x.death_day < before_day))
 	if dead.is_empty():
@@ -77,6 +78,13 @@ func pick_targets(w, m, _mind, before_day: int = -1):
 	dead.sort_custom(func(a, b): return a.death_day > b.death_day)
 	var unvisited: Array = dead.filter(func(x): return x.id not in m.medium_visited)
 	var chosen = unvisited[0] if not unvisited.is_empty() else dead[0]
+	if _storyteller_picks(w) and m.role == "medium" and not m.is_evil():
+		var best: float = 0.0
+		for x in unvisited + dead.filter(func(d): return not d in unvisited):   # an even choice goes as before
+			var worth: float = _known(w, x).map(func(it): return _worth(w, it)).max() if not _known(w, x).is_empty() else 0.0
+			if worth > best:
+				best = worth
+				chosen = x
 	if chosen.id not in m.medium_visited:
 		m.medium_visited.append(chosen.id)
 	w.dlog.think(m.id, "medium_pick", "Medium visits %s's home." % chosen.id)
@@ -87,57 +95,127 @@ func pick_targets(w, m, _mind, before_day: int = -1):
 func medium_item(w, m, dead, broken: bool, mind) -> Dictionary:
 	var C = content()
 	if broken:
-		# Someone the dead could have seen, where they really were that night, who wasn't out: false, but possible (Michael, Dec 27;
-		# playtest 54667; Quill on #1550). Their last night but one first, as before, then the night they died, then earlier ones.
+		# A good person the dead could have seen, where they really were that night, who was home and would say so: false, but possible (Michael,
+		# Dec 27; playtest 54667; Quill on #1550). They look like a liar, so one the town already suspects comes first, whichever night that takes
+		# (Michael, Dec 29). Their last night but one first, then the night they died, then earlier ones.
 		var Evil = _evil()
 		var others: Array = w.living().filter(func(x): return x != m)
 		var last: int = maxi(0, dead.death_day - 1)
-		for nt in [last, int(dead.death_day)] + range(last - 1, -1, -1):
-			var street: String = Evil.dead_street(w, dead, nt, true)
-			var indoors: Array = others.filter(func(x): return not Evil.really_out(w, x, nt))
-			if street == "" or indoors.is_empty():
-				continue
-			# Someone who lives on that street, if anyone does: out near their own door, which harms them least.
-			var near: Array = indoors.filter(func(x): return x.home_block == street)
-			return {"type": "sighting", "who": w.pick(near if not near.is_empty() else indoors).id, "block": street, "night": nt, "lie": true}
+		var nights: Array = [last, int(dead.death_day)] + range(last - 1, -1, -1)
+		var rank: Array = w.storyteller.town_rank(w) if w.storyteller != null else []
+		var says_home: Callable = func(x): return not x.is_evil() and not w.proven_good(x.id) and not (x.claim_public and bool(C.ROLES.get(str(x.claimed_role), {}).get("night_walk", false)))
+		for fits in [func(x): return says_home.call(x) and w.storyteller != null and w.storyteller.is_suspected(rank, x.id), says_home, func(_x): return true]:
+			for nt in nights:
+				var street: String = Evil.dead_street(w, dead, nt, true)
+				var indoors: Array = others.filter(func(x): return fits.call(x) and not Evil.really_out(w, x, nt))
+				if street != "" and not indoors.is_empty():
+					return {"type": "sighting", "who": w.pick(indoors).id, "block": street, "night": nt, "lie": true}
 		# They could have seen nobody: a distrust they never had.
 		var trusted: Array = others.duplicate()
 		trusted.sort_custom(func(a, b): return mind.susp(dead, a.id) < mind.susp(dead, b.id) if mind.susp(dead, a.id) != mind.susp(dead, b.id) else a.id < b.id)
 		if mind.susp(dead, trusted[0].id) <= Tuning.Roles.MEDIUM.dead_suspicion_min:
 			return {"type": "suspicion", "about": trusted[0].id, "lie": true}
 		return {"type": "nothing", "lie": false}   # they distrusted everyone living, so any name would be true (Codex on #1550)
-	for e in dead.info_log:
-		if not e.get("shared", false) and not e.get("disowned", false) and C.ROLES.get(e.get("role", ""), {}).get("kind", "") == "info":
-			e["shared"] = true
-			return {"type": "reading", "entry": e.duplicate(true), "lie": e.get("fake", false)}
+	var left: Array = _known(w, dead)
+	var item: Dictionary = {"type": "nothing", "lie": false}   # no untold knowledge remains
+	if not left.is_empty():
+		item = left[0]
+		if _storyteller_picks(w):
+			var best: float = left.map(func(it): return _worth(w, it)).max()
+			item = w.storyteller.choose(w, "medium_item", left.filter(func(it): return _worth(w, it) == best), Callable(), {"for": m.id, "dead": dead.id})
+	if item.type == "reading":
+		dead.info_log[item.index]["shared"] = true
+	elif item.has("mark"):
+		dead.told_to[item.mark] = true
+	item = item.duplicate()
+	item.erase("mark")
+	item.erase("index")
+	return item
+
+
+static func _storyteller_picks(w) -> bool:
+	return w.storyteller != null and w.storyteller.is_active()
+
+
+## What the dead knew and never told the town, in the old fixed order: readings, night sightings, doors they guarded, whom they distrusted, and last that they
+## were home. A good person's harmless made-up reading (SafetyLie.is_made_up) isn't something they knew. "mark" keeps
+## one from being heard twice, and "index" is the reading's place in their log. Nothing is marked here.
+static func _known(w, dead) -> Array:
+	var C = content()
+	var mind = load("res://sim/mind.gd")
+	var out: Array = []
+	for i in dead.info_log.size():
+		var e: Dictionary = dead.info_log[i]
+		if not e.get("shared", false) and not e.get("disowned", false) and not load("res://sim/safety_lie.gd").is_made_up(e) and C.ROLES.get(e.get("role", ""), {}).get("kind", "") == "info":
+			var told: Dictionary = e.duplicate(true)
+			told["shared"] = true
+			out.append({"type": "reading", "entry": told, "lie": e.get("fake", false), "index": i})
 	for b in dead.beliefs:
-		if b["kind"] == "saw" and b["phase"] == C.NIGHT and w.by_id.has(b["who"]) and not dead.told_to.has("medium|" + b["who"]):
-			if dead.is_evil() and w.by_id[b["who"]].is_evil():
-				continue
-			dead.told_to["medium|" + b["who"]] = true
-			return {"type": "sighting", "who": b["who"], "block": b["block"], "night": b["day"]}
+		if b["kind"] != "saw" or b["phase"] != C.NIGHT or not w.by_id.has(b["who"]) or dead.told_to.has("medium|" + b["who"]) or (dead.is_evil() and w.by_id[b["who"]].is_evil()) \
+				or dead.told_to.has(load("res://sim/mind_meeting.gd")._town_sighting_key(dead, b)):   # never one they told the town (Michael, Dec 29)
+			continue
+		out.append({"type": "sighting", "who": b["who"], "block": b["block"], "night": b["day"], "mark": "medium|" + b["who"]})
 	# A Warden's doors: whom they guarded, night by night (never said aloud).
 	for k in dead.warden_log:
 		if not dead.told_to.has("medium|guard:" + str(k)) and w.by_id.has(dead.warden_log[k]):
-			dead.told_to["medium|guard:" + str(k)] = true
-			return {"type": "guard", "who": dead.warden_log[k], "night": int(k), "lie": dead.is_evil()}
+			out.append({"type": "guard", "who": dead.warden_log[k], "night": int(k), "lie": dead.is_evil(), "mark": "medium|guard:" + str(k)})
 	if dead.is_evil():
 		var sg: String = load("res://sim/evil_frames.gd").push_target(w)
 		if sg != "" and w.by_id[sg].alive and not dead.told_to.has("medium|cover"):
-			dead.told_to["medium|cover"] = true
-			return {"type": "suspicion", "about": sg, "lie": true}
-	else:
-		var best = ""
-		var bs = Tuning.Roles.MEDIUM.dead_suspicion_min
-		for k in dead.suspicion:
-			if w.by_id[k].alive and mind.susp(dead, k) > bs:
-				bs = mind.susp(dead, k)
-				best = k
-		if best != "" and not dead.told_to.has("medium|susp:" + best):
-			dead.told_to["medium|susp:" + best] = true
-			return {"type": "suspicion", "about": best}
-	# No untold knowledge remains. A revisit must not invent or repeat a home alibi.
-	return {"type": "nothing", "lie": false}
+			out.append({"type": "suspicion", "about": sg, "lie": true, "mark": "medium|cover"})
+		return out
+	var best: String = ""
+	var bs: float = Tuning.Roles.MEDIUM.dead_suspicion_min
+	for k in dead.suspicion:
+		if w.by_id[k].alive and mind.susp(dead, k) > bs:
+			bs = mind.susp(dead, k)
+			best = k
+	if best != "" and not dead.told_to.has("medium|susp:" + best):
+		out.append({"type": "suspicion", "about": best, "mark": "medium|susp:" + best})
+	# Home on their last night, when it's true, once: only evil's bluff said so before, which gave it away (Michael, Dec 29).
+	var last: int = maxi(0, dead.death_day - 1)
+	if not dead.told_to.has("medium|home") and not _evil().really_out(w, dead, last):
+		out.append({"type": "home", "night": last, "block": dead.home_block, "lie": false, "mark": "medium|home"})
+	return out
+
+
+## How much the Storyteller wants a Medium to learn `item`, best highest (Michael, Dec 29): the most useful thing left for the town to act on now. Leaning
+## evil, something true that misleads, which a dead person honestly believed. An order, not a measure: only which is higher counts.
+static func _worth(w, item: Dictionary) -> float:
+	if item.type == "home":
+		return 0.5   # whatever the lean, only when nothing better is left; still worth a visit (Codex on #1682)
+	var rank: Array = w.storyteller.town_rank(w)
+	var points: Array = []   # the living it speaks against
+	var frees: Array = []   # and for
+	match item.type:
+		"reading":
+			points = _gifts().implicated(item.entry)
+			frees = _gifts().clears(item.entry)
+		"sighting":
+			points = [item.who]
+		"suspicion":
+			points = [item.about]
+	points = points.filter(func(id): return w.by_id.has(id) and w.by_id[id].alive)
+	frees = frees.filter(func(id): return w.by_id.has(id) and w.by_id[id].alive)
+	var catches: bool = points.any(func(id): return w.by_id[id].is_evil())
+	var weight: float = {"reading": 3.0, "sighting": 2.0, "suspicion": 1.0}.get(item.type, 0.0)
+	if w.storyteller.lean == w.storyteller.EVIL:
+		if not points.is_empty() and not catches:
+			return 10.0 + weight   # it speaks against good people alone
+		if frees.any(func(id): return w.by_id[id].is_evil()):
+			return 10.0
+		return 1.0 + (3.0 - weight if catches else 3.0)   # else the least it can give away
+	if item.get("lie", false):
+		return 1.0
+	if catches:
+		return 10.0 + weight
+	if frees.any(func(id): return not w.by_id[id].is_evil() and w.storyteller.is_suspected(rank, id)):
+		return 9.0   # it clears someone good the town suspects
+	if item.type == "reading" and points.is_empty():
+		return 5.0
+	if item.type == "sighting" and load("res://sim/roles/nightwatch.gd").framed(w, item.who) and w.by_id[item.who].claim_public and bool(content().ROLES.get(w.by_id[item.who].claimed_role, {}).get("night_walk", false)):
+		return 4.0   # it bears out someone evil is framing
+	return 3.0 if item.type == "guard" else 2.0   # the rest speaks only against someone good
 
 
 ## A broken Medium's message under an active Storyteller (batch 4; Michael, Dec 7): plausible is

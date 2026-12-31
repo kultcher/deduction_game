@@ -42,7 +42,8 @@ func _pick(g) -> Dictionary:
 
 
 func _init() -> void:
-	var setup := Fixtures.search(1, _pick, 7, Fixtures.SEEDS_FROM, 6, _script)
+	# Setup only: six towns were enough until a careful Clerk spoke to its pair before the town (Dec 29).
+	var setup := Fixtures.search(1, _pick, 7, Fixtures.SEEDS_FROM, 40, _script)
 	if setup.is_empty():
 		print("FAIL no listener with a known Seer pair and an unfamiliar sighting")
 		quit(1)

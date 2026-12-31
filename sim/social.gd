@@ -70,6 +70,7 @@ static func converse(w, a, b, when: String) -> void:
 		SocialSeed.maybe_pass_seed(w, p[0], p[1])
 		if str(p[0].role) == "coroner":
 			C.role_def("coroner").maybe_confide(w, p[0], p[1])
+		C.role_def("clerk").maybe_tell_pair(w, p[0], p[1])
 	# Each side can pass on several things; every further item needs more trust, and each
 	# pick keeps the idle-chat chance, so a conversation can trail off (Nov 5).
 	for p in [[a, b], [b, a]]:
@@ -94,6 +95,16 @@ static func _reading_weight(s, priv: float, bond: float) -> float:
 ## the sightings of that night, not the death night's.
 static func scene_walk_night(scene: Dictionary) -> int:
 	return int(scene.get("trace_day", scene.get("day", -2)))
+
+
+## Whether evil `s` saw `b` from somewhere it has said it wasn't: it has told `l`, the Demonologist or the town that it was home that night. Telling
+## it would give the lie away, so it keeps it back, as it does at the meeting (MindMeeting._public_sighting_allowed). In private nothing stopped it
+## (playtest 97629: Lian told Kiran they'd stayed home, and in the same talk that Merritt was out on the Market; Kiran went from 26 to 81 on them).
+static func _away_from_story(s, l, b: Dictionary) -> bool:
+	if not s.is_evil() or b["block"] == s.home_block:
+		return false
+	var account: Dictionary = s.dialogue_memory.get("night_accounts", {}).get(str(b["day"]), {})
+	return _told(s, l, "alibi:%s:%d" % [s.id, b["day"]]) or (str(account.get("kind", "")) == "alibi" and bool(account.get("home", false)))
 
 
 static func _pick_item(w, s, l):
@@ -144,7 +155,7 @@ static func _pick_item(w, s, l):
 			# Lying about its gift to stay safe, it tells its readings only to someone who already knows the truth.
 			if load("res://sim/safety_lie.gd").standing(s) != "" and not load("res://sim/safety_lie.gd").keeps_secret(s, l):
 				continue
-			if not e["shared"] and not Gifts.withdrawn(e) and not _told(s, l, key) and Gifts.follows_on(s, l, e) and not Burdens.withholds_for_beloved(w, s, e) and not load("res://sim/scripted_case.gd").holds_readings(w, s):
+			if not e["shared"] and not Gifts.withdrawn(e) and not load("res://sim/safety_lie.gd").is_made_up(e) and not _told(s, l, key) and Gifts.follows_on(s, l, e) and not Burdens.withholds_for_beloved(w, s, e) and not load("res://sim/scripted_case.gd").holds_readings(w, s):
 				var wgt = _reading_weight(s, priv, bond) * unclaimed_mult
 				cands.append([wgt, {"kind": "reading", "entry": e, "about": "", "from": s.id, "key": key}])
 		if not s.secret.is_empty() and not l.known_secrets.has(s.id):
@@ -212,6 +223,8 @@ static func _pick_item(w, s, l):
 		if b["kind"] == "saw" and b["phase"] == C.NIGHT and b["day"] >= w.day - 2 and b["who"] != l.id and w.by_id[b["who"]].alive:
 			if s.is_evil() and w.by_id[b["who"]].is_evil():
 				continue
+			if _away_from_story(s, l, b):
+				continue
 			# Held for the beloved: not counted as a recent night sighting either, so day gossip
 			# still comes up (Codex on #654).
 			if Burdens.withholds_info_on_beloved(w, s, [str(b["who"])], "a sighting"):
@@ -234,6 +247,9 @@ static func _pick_item(w, s, l):
 			var where_a: String = str(s.history.get(w.time_key(nd_alibi, C.NIGHT), "home:" + s.home_block))
 			var claims_walk_duty: bool = C.has_role_def(s.claimed_role) and C.role_def(s.claimed_role).uses_night_duty_alibi(w, s, nd_alibi, where_a.begins_with("night:"))
 			var claims_home: bool = not claims_walk_duty and (not where_a.begins_with("night:") or s.is_evil())
+			# Nor, having told them of someone it saw from elsewhere that night (as below).
+			if claims_home and s.is_evil() and s.beliefs.any(func(b): return b["kind"] == "saw" and b["phase"] == C.NIGHT and int(b["day"]) == nd_alibi and b["block"] != s.home_block and _told(s, l, "sighting:%s:%d" % [b["who"], b["day"]])):
+				claims_home = false
 			if claims_home:
 				cands.append([gos * Tuning.Social.SHARE_ALIBI_WEIGHT, {"kind": "alibi", "about": s.id, "block": s.home_block, "day": nd_alibi, "from": s.id, "key": akey, "lie": where_a.begins_with("night:") and s.is_evil()}])
 	# Low-walker daytime rumor fuel (Phase 4.1): when `s` holds no recent untold night sightings,

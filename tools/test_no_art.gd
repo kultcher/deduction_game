@@ -99,4 +99,16 @@ func _presets() -> void:
 		_check(left_out.has(pair[1]) and left_out[pair[1]].begins_with(left_out[pair[0]]), pair[1] + " leaves out all its normal preset does")
 		for what in ["assets/art/*", "assets/ui/*", "ui/puppets/*.tscn", "assets/audio/music/town_square_*"]:
 			_check(what in left_out[pair[1]] and not what in left_out[pair[0]], "%s leaves out %s, and the normal one doesn't" % [pair[1], what])
+	# The old expression portraits ship only if the game can show them (release size; Michael, Dec 29).
+	var switching: bool = preload("res://ui/vn_portraits.gd").EXPRESSION_SWITCHING_ENABLED
+	for normal in ["Windows Desktop", "Linux (smoke test)"]:
+		for what in ["assets/art/cast_expressions/*", "assets/art/portrait_expression_poc/*"]:
+			_check((what in left_out[normal]) != switching, "%s leaves out %s only while expressions are switched off" % [normal, what])
+	# The game's icon is the Demon's mask, which is AI art, so the versions without the art turn it off (Michael, Dec 31).
+	_check(ResourceLoader.exists(str(ProjectSettings.get_setting("application/config/icon"))) and str(ProjectSettings.get_setting("application/config/icon.no_art")) == "", "the game has an icon, and a build marked no_art has none")
+	for i in 4:
+		var preset: String = cfg.get_value("preset.%d" % i, "name")
+		_check((str(cfg.get_value("preset.%d" % i, "custom_features")) == "no_art") == ("(no art" in preset), "only the no-art presets are marked no_art (%s)" % preset)
+		if preset.begins_with("Windows"):
+			_check((str(cfg.get_value("preset.%d.options" % i, "application/icon")) != "") != ("(no art" in preset), "only the normal Windows preset names the icon (%s)" % preset)
 	_check(left_out["Windows (no art)"] == left_out["Linux (no art, smoke test)"], "both no-art presets leave out the same things")

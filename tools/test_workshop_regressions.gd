@@ -87,7 +87,6 @@ func _run_backlog_batch4() -> void:
 func _run_claude_batch() -> void:
 	_alibi_against_report()
 	_test_juror_feedback()
-	_connections()
 	_sigil_is_an_attack()
 	_evil_subject_never_accepts()
 
@@ -237,30 +236,6 @@ func _test_juror_feedback() -> void:
 	_check(not plain.has("headline") and not plain.has("raises"), "a case that holds and mostly moves its subject has no such notes")
 
 
-## "I've been known to sleepwalk": the real Sleepwalker and evil bluffers may say it; the
-## shared model reads it as true of the one Sleepwalker, or a lie by evil.
-func _connections() -> void:
-	var g = _game(692)
-	var goods: Array = g.w.living_good()
-	var watcher = goods[1]
-	var seen = goods[2]
-	g.w.day = 2
-	GameBoard.add_card(g, {"kind": "info", "source": watcher.id, "role": "nightwatch", "day": 1, "phase": 3, "data": {"block": seen.home_block, "who": seen.id, "out": true}, "text": "%s's watch on night 1 saw %s" % [watcher.name, seen.name]})
-	var alibi_n: int = GameBoard.add_card(g, {"kind": "alibi", "subject": [seen.id], "home": true, "day": 1, "phase": C.NIGHT, "source": seen.id, "block": seen.home_block, "text": "%s says they were home on night 1." % seen.name})
-	var view = Live.view(g)
-	var model = CanvasModel.new(view)
-	var report = _node(model, view, func(c): return c.kind == "report" and c.source == watcher.id)
-	var premise = model.add_premise(seen.id, "evil", Vector2(0, 0))
-	model.connect_cards(report, premise)
-	var found: Array = Live.connections(g, model.compile(premise))
-	_check(found.any(func(c): return c.number == alibi_n), "Connections finds the alibi that bears on the premise (%s)" % str(found.map(func(c): return [c.number, snappedf(c.move, 0.01)])))
-	var sorted = true
-	for i in range(1, found.size()):
-		if absf(found[i].move) > absf(found[i - 1].move):
-			sorted = false
-	_check(sorted and found.size() <= 5, "ranked by how far each moves it, at most five")
-
-
 ## The evil subject of a case against them never accepts it, whatever the conclusion says
 ## ("is a minion" read as not accusing, so Agnes said "Yes, I follow you", 37291).
 func _sigil_is_an_attack() -> void:
@@ -398,7 +373,9 @@ func _test_case_against_skips_non_incriminating_sightings() -> void:
 	var reasons_off: Array = MindNomination.case_against(w, listener, walker.id)
 	_check(not reasons_off.any(func(r): return r.get("channel", "") == "movement_out"), "case_against does not cite an off-murder-block night sighting in shared attribution")
 
-	# Same sighting ON the murder block ("docks") IS cited when walker has no credible walking claim.
+	# Same sighting ON the murder block ("docks") IS cited when walker has no credible walking claim. In place of the other: one witness putting
+	# them on two blocks in one night is weaker word of either, and a reason has to have moved the listener (Michael, Dec 29).
+	listener.ledger.erase("heard:sight_off_block")
 	var wcard_on = preload("res://workshop/live_evidence.gd").normalize_card({
 		"kind": "sighting", "source": other.id, "subject": [walker.id],
 		"block": "docks", "day": 1, "phase": C.NIGHT, "text": "A witnessed outing on murder block"

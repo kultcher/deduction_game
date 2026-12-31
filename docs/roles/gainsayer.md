@@ -108,6 +108,8 @@ It doesn't, and the player can't ask it to.
 
 ## Hiding and revealing
 
+**When it reveals (Michael, Dec 29):** About day 1 for its Demon and Minion facts. It holds its Burden fact as a counterclaim until about day 3. See [reveal_timing.md](../design/reveal_timing.md). Not built.
+
 It comes out early, usually at the first meeting or two. Someone private or calm under pressure takes longer
 (Beadle).
 

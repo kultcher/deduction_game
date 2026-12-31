@@ -176,6 +176,8 @@ const LINES = {
 	"chime_other": "Don't see it. I'd say {name}.",
 	"chime_no_hang": "Agreed. Wouldn't hang them.",   # Michael, Dec 22
 	"chime_would_hang": "Not sure about that. Still hanging them.",   # Michael, Dec 22
+	"chime_moved_on": "Makes me look at {name}, though.",   # Michael, Dec 29
+	"reply_moved_on": "But it's {name} I'm looking at now. More than {target}.",   # Michael, Dec 29
 	"augur_reading_hot": "Hot. At {building}, the {phase} of {day}. The Demon was there.",
 	"augur_reading_warm": "Warm. At {building}, the {phase} of {day}. Evil close by.",
 	"augur_reading_cold": "Cold. At {building}, the {phase} of {day}. Nothing near.",
@@ -265,6 +267,7 @@ const LINES = {
 	# What moved them, after their answer to a case: approved by Michael, Dec 23.
 	"reason_cards": "What did it was {cause}.",
 	"reason_two": "What did it was {cause}, and {second}. The two together.",
+	"reason_clash": "What did it was {cause}, and {second}. They don't square.",
 	"reason_beside_own": "I knew something already. Your case fits it.",
 	"reason_together": "No one piece. All of it.",
 	"reason_cards_against": "If anything, {cause} cuts the other way.",
@@ -406,6 +409,7 @@ const LINES = {
 	"ward_thanks_quiet": "Demon didn't come.",
 	"ward_thanks_other_victim": "Didn't help {name}, though. Wish it had.",
 	"sighting_borrowed_face": "But {name}'s proven good. So who was wearing that face?",
+	"sighting_hanged_lead": "{subject}'s hanged. Still. I saw them out one night:",
 	"own_face_watch": "Watched {block} {when}. Saw myself walk past. A Changeling's got my face.",   # Michael, Dec 22
 	"own_face_seen": "Saw my own face on {block} {when}. Wasn't me. A Changeling.",   # Michael, Dec 22
 	"own_face_answer": "Wasn't me on {block} {when}. A Changeling. I saw it go by.",   # Michael, Dec 22
@@ -459,6 +463,7 @@ const LINES = {
 	"question_reply_agree": "Same as me.",
 	"question_reply_contradict": "{target}? Don't see it.",
 	"question_reply_neutral": "Hm.",
+	"question_reply_killed": "{name}. Out the night they died. Huh.",
 	"question_reply_named_me": "Me? You're wrong.",
 	"question_reply_named_me_good": "…Thank you.",
 	"question_reply_vote_yes": "Good. Hold to it.",

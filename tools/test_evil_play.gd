@@ -152,8 +152,14 @@ func _medium_hearths() -> void:
 	recent.info_log = [{"role": "seer", "day": 1, "shared": false, "text": "first", "data": {}}, {"role": "seer", "day": 2, "shared": false, "text": "second", "data": {}}]
 	var first = w._medium_item(m, recent, false)
 	var second = w._medium_item(m, recent, false)
-	check(first.type == "reading" and second.type == "reading" and first.entry.text == "first" and second.entry.text == "second", "a revisited hearth can reveal another untold reading")
-	check(w._medium_item(m, recent, false).type == "nothing" and w._medium_item(m, older, false).type == "nothing", "exhausted and empty hearths report nothing new")
+	# Two readings worth the same are the Storyteller's to choose between, so either may come first (Michael, Dec 29: docs/roles/medium.md).
+	var heard: Array = [first, second].map(func(it): return str(it.get("entry", {}).get("text", it.type)))
+	heard.sort()
+	check(heard == ["first", "second"], "a revisited hearth can reveal another untold reading: %s" % [heard])
+	# Then that they were home on their last night, once, and only then nothing (Michael, Dec 29).
+	for victim in [recent, older]:
+		var left: Array = [w._medium_item(m, victim, false), w._medium_item(m, victim, false)]
+		check(left[0].type == "home" and left[0].night == victim.death_day - 1 and left[1].type == "nothing", "a hearth with nothing else left tells they were home, once, then nothing new: %s" % [left])
 	var fake = w.minion()
 	w.evil_plan.bluffs = {fake.id: "medium"}
 	w.evil_plan.scapegoat = goods[4].id

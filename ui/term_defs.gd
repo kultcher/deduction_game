@@ -181,7 +181,6 @@ const TIPS = {
 	"log_card_link": "Open this card on the case board.",
 	# Conversation pickers.
 	"apologise": "Make amends for this. Costs a question.",
-	"card_stance": "Just show the card, or use it to speak for or against someone.",
 	# The meeting.
 	"say_evil": "Tell the town you think the hanged soul was evil. The town remembers who said what.",
 	"say_good": "Tell the town you think the hanged soul was good. The town remembers who said what.",
@@ -215,8 +214,6 @@ const TIPS = {
 	"whole_case": "Fit every day of the case on screen.",
 	"dock_cards": "A list of every card, to search and sort.",
 	"dock_profile": "The chosen person's profile, as a panel you can move.",
-	"dock_traces": "Match each night's traces to who could have left them.",
-	"dock_whereabouts": "Who was where on a given day, from what you've seen and been told.",
 	"where_question": "Choose whose movements, and on which day.",
 	"where_place": "Choose the place to check.",
 	"where_person": "Show their profile.",

@@ -57,24 +57,23 @@ static func named_guesses(guesses: Dictionary, role: String) -> Array:
 ## Medium alive, was listed).
 ## The Medium only visits the Demon's victims, and a broken gift reads nothing true, so that
 ## route needs both (playtest 73881: Merrin's reading, with Bartholomew poisoned, was listed).
+## A trace counts only if the Demon left it (points_at_demon).
 ## Descriptive only: it says what existed, not that the player should have found it.
 static func demon_evidence(w, board: Array) -> Dictionary:
-	var d: String = w.demon_id
-	var dn = w.by_id[d]
-	var on_board: Array = []
-	for c in board:
-		if c.get("deleted", false) or c.get("kind", "") == "deduction":
-			continue
-		if _points_at(w, c.get("kind", ""), c.get("role", ""), c.get("data", {}), c.get("subject", []), c.get("phase", -1), d):
-			on_board.append(c["n"])
-		elif c.get("kind", "") == "trace":
-			if c.get("trace_family", "") != "":
-				var tr_check = {"trace_family": c.get("trace_family", ""), "locs": c.get("locs", []), "home_block": c.get("trace_home_block", ""), "evening_block": c.get("trace_evening_block", ""), "victim": c.get("victim", ""), "day": c.get("day", -1)}
-				if w.actor_fits_trace_truth(dn, tr_check):
-					on_board.append(c["n"])
-			elif c.get("block", "") == w.loc_block(dn.history.get(w.time_key(c.get("day", -1), 2), "home:" + dn.home_block)):
-				on_board.append(c["n"])
+	var on_board: Array = board.filter(func(c): return points_at_demon(w, c)).map(func(c): return c["n"])
 	return {"on_board": on_board, "reachable": _held(w).map(func(x): return x.line)}
+
+
+## Whether board card `c` is about the Demon: a reading that names them, a sighting of them at night, or a trace they left. A trace that only fits
+## their habits isn't: the Maniac's and a passer's often do (playtest 80217).
+static func points_at_demon(w, c: Dictionary) -> bool:
+	if c.get("deleted", false) or c.get("kind", "") == "deduction":
+		return false
+	if c.get("kind", "") != "trace":
+		return _points_at(w, c.get("kind", ""), c.get("role", ""), c.get("data", {}), c.get("subject", []), c.get("phase", -1), w.demon_id)
+	var traces: Array = w.scenes.get(c.get("scene", ""), {}).get("traces", [])
+	var slot: int = int(c.get("trace_slot", -1))
+	return slot >= 0 and slot < traces.size() and str(traces[slot].get("actor", "")) == w.demon_id
 
 
 ## Of the true evidence against the Demon, what no card the player ever had says, by any route: `reachable` above lists what the town
@@ -128,7 +127,8 @@ static func _held(w) -> Array:
 				out.append({"line": "%s saw %s out on night %d" % [n.name, dn.name, b.get("day", -1)], "saw": b})
 	for sid in w.scenes:
 		var sc: Dictionary = w.scenes[sid]
-		if not sc["searched"] and sc["trace_true"]:
+		# Only a scene with something the Demon left: a Maniac's holds the Maniac's own traces (playtest 80217).
+		if not sc["searched"] and sc["trace_true"] and sc.get("traces", []).any(func(t): return str(t.get("actor", "")) == d):
 			out.append({"line": "the unsearched trace at %s" % sc["name"]})
 	return out
 

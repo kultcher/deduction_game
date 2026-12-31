@@ -177,6 +177,8 @@ const LINES = {
 	"chime_other": "Please, I don't think so. I fear {name}.",
 	"chime_no_hang": "I believe it. But please, no rope.",   # Michael, Dec 22
 	"chime_would_hang": "I doubt it. I'd still hang them, forgive me.",   # Michael, Dec 22
+	"chime_moved_on": "I'm sorry, but now I fear {name}.",   # Michael, Dec 29
+	"reply_moved_on": "Forgive me, but it's {name} it makes me fear, more than {target}.",   # Michael, Dec 29
 	"augur_reading_hot": "It was Hot. In the {phase} of {day}, at {building}, the Demon was there with me. Forgive me, I'm still shaking.",
 	"augur_reading_warm": "It was Warm. In the {phase} of {day}, at {building}, evil was near. I felt it.",
 	"augur_reading_cold": "It was Cold. In the {phase} of {day}, at {building}, no evil came near me, I'm sure of it.",
@@ -267,6 +269,7 @@ const LINES = {
 	# What moved them, after their answer to a case: approved by Michael, Dec 23.
 	"reason_cards": "It's {cause}. I can't put it out of my mind.",
 	"reason_two": "It's {cause}, and {second} as well. I might have doubted one, but not the two together.",
+	"reason_clash": "It's {cause}, and {second} as well. I can't make the two agree, and I've tried.",
 	"reason_beside_own": "There was something I already knew, and I can't see it the same way beside what you've told me.",
 	"reason_together": "It isn't any one thing you've said. It's all of it together.",
 	"reason_cards_against": "Forgive me, but {cause} draws me the other way.",
@@ -408,6 +411,7 @@ const LINES = {
 	"ward_thanks_quiet": "The Demon didn't come for me, thank heaven.",
 	"ward_thanks_other_victim": "I only wish it could have spared {name} too.",
 	"sighting_borrowed_face": "But {name} is proven good. Please, if that wasn't them, who was looking out from their face?",
+	"sighting_hanged_lead": "I've prayed over whether to say this about {subject}, even now. I saw them out one night:",
 	"own_face_watch": "I watched {block} {when}, and I saw myself out there. Please believe me, a Changeling is wearing my face.",   # Michael, Dec 22
 	"own_face_seen": "I saw someone on {block} {when}, and they had my face. It frightens me. It must be a Changeling.",   # Michael, Dec 22
 	"own_face_answer": "That wasn't me on {block} {when}. It was a Changeling. I saw it too, with my own face, and I haven't slept well since.",   # Michael, Dec 22
@@ -461,6 +465,7 @@ const LINES = {
 	"question_reply_agree": "I'd thought the same of {target}. Thank you for telling me.",
 	"question_reply_contradict": "{target}? I… I can't see it, myself.",
 	"question_reply_neutral": "I'll keep that in mind. Thank you.",
+	"question_reply_killed": "{name}... so you saw them, that last night. I'm glad somebody did. Thank you for telling me.",
 	"question_reply_named_me": "Me? Please, you can't mean that.",
 	"question_reply_named_me_good": "Me? Oh, thank you. I won't forget it.",
 	"question_reply_vote_yes": "All right. I'll hold you to that.",

@@ -40,8 +40,8 @@ record is `docs/archive/playtest_triage_2026-11-13.md`.
     5. People say what they think about who holds the burden
     6. Evil can give up a bluffed love
     7. Words for clues people can't give as a reason
-  - [What the player sees](#what-the-player-sees)
-    1. A challenge lying loose says so
+  - [Presentation](#presentation)
+    1. An icon for the version without the art
 - [3. Medium features (several days; touch a few systems)](#3-medium-features-several-days-touch-a-few-systems)
 - [4. Major structural work (a week or more; design first)](#4-major-structural-work-a-week-or-more-design-first)
   1. Breathstealer integration and support
@@ -53,15 +53,11 @@ record is `docs/archive/playtest_triage_2026-11-13.md`.
   7. Player toolbox
   8. Storyteller/director and solvability check
 - [Release readiness](#release-readiness)
-  1. Platforms and resolution
-  2. Top bar and right-hand column run off the screen at 1280×800 and 150%
-  3. Music licences: check before release
-  4. Mid-case save and resume
-  5. Remaining sound effects
-  6. Character voice sounds
-  7. Shrinking the assets
-  8. Sharp UI plaques at 1440p and 4K
-  9. Architecture cleanup
+  1. Music licences: check before release
+  2. Mid-case save and resume
+  3. Remaining sound effects
+  4. Character voice sounds
+  5. Architecture cleanup
 - [5. From the Nov 13 playtest triage (moved Nov 16)](#5-from-the-nov-13-playtest-triage-moved-nov-16)
   1. An NPC defender's challenge isn't stored as a case
 - [6. The connections model: open items](#6-the-connections-model-open-items)
@@ -235,11 +231,24 @@ No known bug that moves golden is waiting.
   **Already there** (Lantern): people can say "Jory saw them go in that night, and never come out", because the step that picks the words can name what somebody saw. It follows #1654, where people lead with the clue that moved them most. The
   lines need Michael's approval. Owners **Lantern**, with **Herald**. `[open]`
 
-### What the player sees
+### The Storyteller
 
-- **A challenge lying loose says so** (Michael accepted, Dec 27; from playtest 54667, #1538). A Challenge card in the
-  Workshop with no strings does nothing, which is easy to miss. The card would carry a small note saying so. The wording is Michael's:
-  Herald offers a draft. Owner **Herald**. `[open]`
+- **Always lean evil during setup** (Michael, Dec 29, from playtest 97629, note 8): "Consider removing the rolls for evil lean during setup, and just do the evil lean option every time." Nobody builds it yet.
+  - **Today, on Balanced,** setup and the first night lean evil, but each choice takes the evil option only 65% of the time. Otherwise it's drawn without the lean. Friendly and Spiteful already lean every time. This would replace Michael's 65%
+    (Dec 6, and Dec 7 for setup).
+  - **It has to cover two shares.** `SETUP_LEAN_SHARE` is for choices marked as setup. A false first-night reading, from poison or Delusion, goes through `choose_mistaken`, which uses `LEAN_SHARE`, and nights 1 and 2 use that one too. Changing only the
+    setup share wouldn't have changed 97629.
+  - **In 97629,** the roll missed for Odette, a poisoned Clerk, so she was shown two good people. Leaning evil would have named someone evil with their own bluff, which is the cover Michael wanted.
+  - **Some picks have no evil option,** such as who stands beside the named person in a false Clerk pair, so this wouldn't touch them.
+  - **To weigh first:** which choices would give themselves away, since a regular player could learn that first-night choices always favour evil and read them backwards. It would also make cases harder, so it needs measuring against the balance target.
+
+  Owner not set. `[open]`
+
+### Presentation
+
+- **An icon for the version without the art** (Michael accepted, Dec 31; from #1732). The Windows program of the version without the AI art shows a
+  plain blue square, because the game's icon is the Demon's mask, which is AI art. It needs an icon with no art in it: a letter on a plain
+  colour would do. Low priority. Owner **Limner**. `[open]`
 
 ## 3. Medium features (several days; touch a few systems)
 
@@ -377,26 +386,8 @@ the audit section it comes from. The fix-as-you-go bugs went straight to the lea
 aren't here. The UI ones are fixed (Herald, #579), and so is the Workshop cache reset
 (Lantern, #574).
 
-- **Platforms and resolution** (audit Part 2, and P2 item 11). Windows is the primary target, and
-  the Steam Deck (1280×800, 16:10) is worth pursuing. The scope:
-  - readable fonts at 720p and on the Deck;
-  - a clamp for the ultrawide centre stage;
-  - clamped windows;
-  - bundled open-licence fonts.
+**New UI is checked at 1280×800 as well as 1080p** (from "Platforms and resolution", closed Dec 29).
 
-  **From now on, new UI is checked at 1280×800 as well as 1080p.** Owner Herald.
-  - **Status (Dec 19):**
-    - every screen checked at 1080p, 1280×800 and 21:9, and the meeting ring capped on ultrawide
-      (#1110);
-    - a first run on a screen 800 px tall or less starts at 125% UI scale (#1118);
-    - Settings shows the scale as "100% (Standard)" (#1120).
-
-    **Left:** the check on Windows itself.
-
-  [decided: direction]
-- **Top bar and right-hand column run off the screen at 1280×800 and 150%** (Michael accepted, Dec 24, through Seneschal). The
-  "More" button and the profile's Confidence pickers are cut off at the right edge. At 125%, the default there, everything
-  fits. Low priority. Owner **Herald**. `[open]`
 - **Music licences: check before release** (left from "Credits, licences and a visible version",
   closed Dec 20). The credits are finished (#1149, #1152), but the music licences (Scott Buckley,
   Alexander Nakarada, and the Google Flow track) weren't checked: the artists' sites are blocked
@@ -420,21 +411,6 @@ aren't here. The UI ones are fixed (Herald, #579), and so is the Workshop cache 
   It needs a plan first: how many voice sets the cast shares, what composure does to them, and how
   music ducks under voices. For later: "it'll be a while before we get to them" (Michael). Owner
   **Herald**. `[tentative]`
-- **Shrinking the assets** (audit P2 item 10). Compress and prune about 380 MB of lossless PNGs
-  and unused prototype folders, likely much of it redundant. Do it late, and show Michael samples
-  before any lossy step. It belongs to the final phases. Owner Limner. [decided: direction]
-
-- **Sharp UI plaques at 1440p and 4K** (audit Part 2, item 5, the second half; Michael, Nov 27).
-  Low priority.
-  - **The problem:** plaques and signs are shrunk on the CPU to about 34 px at logical size,
-    then stretched by the content scale, so they blur on high-DPI screens. The first half of
-    that audit item, the cache leak, is fixed (Herald, #579).
-  - **The fix:** keep the art at full or 2× resolution, and draw it as a nine-patch with
-    separate source and screen margins, through a custom draw or RenderingServer's nine-patch.
-    That drops the CPU resize.
-
-  Owner Limner, with Herald consulted on `ui/theme.gd`. [decided: direction]
-
 - **Architecture cleanup** (audit Part 4; Michael, Nov 27). It's opportunistic: do each part
   when a lead is already working in that code. (`ModeGdscript` and `ModeVerify` scaffolding retired
   in `#903`.)

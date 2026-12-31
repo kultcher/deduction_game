@@ -176,6 +176,8 @@ const LINES = {
 	"chime_other": "Not that! I dread it's {name}!",
 	"chime_no_hang": "True, alas! But not the gallows!",   # Michael, Dec 22
 	"chime_would_hang": "Can it be so? Yet to the gallows with them!",   # Michael, Dec 22
+	"chime_moved_on": "Oh, but now it's {name} I dread!",   # Michael, Dec 29
+	"reply_moved_on": "But oh, it's {name} it fills me with dread of, more than {target}!",   # Michael, Dec 29
 	"augur_reading_hot": "Hot! Hot! In the {phase} of {day}, at {building}, the Demon was there with me! Heaven help us!",
 	"augur_reading_warm": "Warm! In the {phase} of {day}, at {building}, evil was close by! I knew it!",
 	"augur_reading_cold": "Cold, thank heaven. In the {phase} of {day}, at {building}, no evil came near me.",
@@ -269,6 +271,7 @@ const LINES = {
 	# What moved them, after their answer to a case: approved by Michael, Dec 23.
 	"reason_cards": "It was {cause} that struck me, right to the heart!",
 	"reason_two": "It was {cause}, and then {second}! One alone I might have doubted, but the two together!",
+	"reason_clash": "It was {cause}, and then {second}! They cry out against each other!",
 	"reason_beside_own": "I knew something already, and when you spoke, oh, the two rang out together!",
 	"reason_together": "No single word of it, but all at once, like every bell in town!",
 	"reason_cards_against": "Oh, but {cause} drags my thoughts the other way!",
@@ -412,6 +415,7 @@ const LINES = {
 	"ward_thanks_quiet": "And the Demon stayed away, heaven be praised!",
 	"ward_thanks_other_victim": "Oh, but it could do nothing for poor {name}, heaven help them!",
 	"sighting_borrowed_face": "But {name} is proven good! Then what was it I saw, wearing that dear face like a mask?",
+	"sighting_hanged_lead": "{subject} has gone to the rope, but this haunts me still! I saw them abroad one night:",
 	"own_face_watch": "I watched {block} {when}, and beheld myself, walking! A Changeling goes about in my face! Oh, it chills the blood!",   # Michael, Dec 22
 	"own_face_seen": "I saw my own face upon {block} {when}, and no soul of mine behind it! A Changeling walks among us!",   # Michael, Dec 22
 	"own_face_answer": "It was not I on {block} {when}! It was a Changeling, and I saw it with these very eyes, wearing my face!",   # Michael, Dec 22
@@ -465,6 +469,7 @@ const LINES = {
 	"question_reply_agree": "So it isn't only me! I thought the very same of {target}.",
 	"question_reply_contradict": "{target}? No, no, I can't see it at all.",
 	"question_reply_neutral": "Oh, that'll keep me up tonight. I'll think on it.",
+	"question_reply_killed": "{name}! Abroad on the very night death came for them! Oh, if only they'd stayed in!",
 	"question_reply_named_me": "Me?! Of all the souls in this town? You can't mean that!",
 	"question_reply_named_me_good": "Me? Oh, you've no idea what that means to me. I won't forget it.",
 	"question_reply_vote_yes": "Then I'll hold you to it, come what may.",

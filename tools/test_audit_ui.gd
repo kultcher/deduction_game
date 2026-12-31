@@ -43,7 +43,7 @@ func _run() -> void:
 	var ctrl: Control = scene.cast_list
 	var p: Vector2i = ColumnMenus.popup_point(ctrl, Vector2(5, 7))
 	check(ctrl.get_window().gui_embed_subwindows and p == Vector2i(ctrl.get_global_transform_with_canvas() * Vector2(5, 7)), "a popup point is in the viewport's own units (%s)" % p)
-	for f in ["ui/daily_guess.gd", "ui/board_view.gd", "ui/card_list.gd", "ui/deduction_tray.gd", "ui/profile_panel.gd", "ui/trait_bars.gd"]:
+	for f in ["ui/daily_guess.gd", "ui/board_view.gd", "ui/card_list.gd", "ui/profile_panel.gd", "ui/trait_bars.gd"]:
 		var text: String = FileAccess.get_file_as_string("res://" + f)
 		check(not "get_screen_transform()" in text and not "get_screen_position()" in text, "%s no longer places popups in screen pixels" % f)
 

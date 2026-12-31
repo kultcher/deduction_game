@@ -1275,39 +1275,6 @@ func show_badges(badges: Dictionary) -> void:
 	canvas.queue_redraw()
 	_start_pulls()
 
-## "Connections": up to five board cards that would move this premise most (one click adds
-## a card and links it). Runs on demand: one test-juror pass per candidate.
-func _show_connections(premise: String, box: VBoxContainer) -> void:
-	_clear(box)
-	_label(box, "Looking through the board…", 15)
-	await get_tree().process_frame
-	while _held():
-		await get_tree().process_frame
-		if not is_inside_tree():
-			return
-	if not is_instance_valid(box) or not board.nodes.has(premise):
-		return
-	var found: Array = Live.connections(g, Live.revising(g, board.compile(premise), files.get(premise, 0)))
-	_clear(box)
-	if found.is_empty():
-		_label(box, "No other card on the board moves this premise.", 15)
-		return
-	for c in found:
-		var row = HBoxContainer.new()
-		box.add_child(row)
-		var number: int = c.number
-		var card_id: String = c.id
-		_button(row, "Add", func():
-			add_evidence(number)
-			board.connect_cards("e:" + card_id, premise)
-			_session_changed()
-			_show_connections(premise, box))
-		var text: Label = _label(row, "#%d %s (%s)" % [number, c.text, "strengthens it" if c.helps else "argues against it"], 15)
-		text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		if not c.helps:
-			text.add_theme_color_override("font_color", Color("c0392b"))
-
 ## How much of each case is old news (Michael, Dec 28; game/case_news.gd), then the cards that pull its grade hardest (Michael, Dec 27; game/case_pulls.gd), worked out after the grade shows. A step
 ## holds the screen for a fifth of a second or so, so they're only taken while the player's hands are still, as they
 ## are when reading the tooltip these are for.

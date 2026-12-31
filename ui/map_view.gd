@@ -30,20 +30,6 @@ const BLOCK_RECTS = {
 	"square": Rect2(350, 200, 300, 260),
 	"docks": Rect2(290, 480, 420, 205),
 }
-# Trees and lamps around the blocks (virtual coordinates; drawn behind the blocks).
-const DECOR = [
-	["tree_pine", Vector2(18, 335), 70], ["tree_oak", Vector2(80, 360), 80], ["tree_autumn", Vector2(150, 345), 70],
-	["tree_pine", Vector2(220, 380), 75], ["bush", Vector2(270, 330), 40], ["tree_oak", Vector2(860, 350), 85],
-	["tree_pine", Vector2(930, 330), 80], ["tree_autumn", Vector2(780, 370), 72], ["bush", Vector2(700, 335), 40],
-	["tree_pine", Vector2(455, 30), 70], ["tree_oak", Vector2(520, 60), 80], ["tree_pine", Vector2(585, 25), 65],
-	["tree_autumn", Vector2(60, 520), 75], ["tree_pine", Vector2(140, 560), 80], ["tree_oak", Vector2(200, 620), 70],
-	["tree_pine", Vector2(800, 520), 80], ["tree_oak", Vector2(880, 590), 85], ["tree_autumn", Vector2(950, 520), 70],
-	["flowers", Vector2(760, 640), 30], ["flowers", Vector2(230, 470), 26], ["bush", Vector2(940, 660), 40],
-]
-const BLOCK_TINT = {
-	"market": Color(0.20, 0.15, 0.12), "hill": Color(0.17, 0.17, 0.20),
-	"square": Color(0.16, 0.18, 0.14), "docks": Color(0.12, 0.15, 0.20),
-}
 const HOVER_BORDER := Color(0.55, 0.90, 1.0, 0.92)
 const HOVER_INNER := Color(0.55, 0.90, 1.0, 0.28)
 const HOVER_OUTER_GLOW := Color(0.35, 0.82, 1.0, 0.24)
@@ -53,7 +39,6 @@ const OVERVIEW = Rect2(0, 0, 1000, 700)
 # ---------------------------------------------------------------- bespoke base map (mock, Nov 7)
 # One painted map (assets/art/map/town.png, 1536 x 1024) with fixed pads: the large pads take
 # the buildings, the small ones the cottages. Coordinates below are image pixels.
-const BESPOKE = true
 const MAP_PX = Vector2(1536, 1024)
 const MAP_TOP = 16.6          # the image spans the full 1000 wide, centred vertically in 700
 # The layout (blocks, streets, signs, building lots and cottage spots) lives in the editable
@@ -134,9 +119,7 @@ static func _px_rect(r: Rect2) -> Rect2:
 	return Rect2(_px(r.position), r.size * 1000.0 / MAP_PX.x)
 
 static func _block_rect(b: String) -> Rect2:
-	return _px_rect(MAP_BLOCKS[b]) if BESPOKE else BLOCK_RECTS[b]
-const BUILDING_ART = {"tavern": "tavern", "well": "well", "smithy": "smithy", "bakery": "bakery",
-	"wharf": "wharf", "mill": "mill", "chapel": "chapel", "graveyard": "graveyard", "town_hall": "town_hall"}
+	return _px_rect(MAP_BLOCKS[b])
 ## Shorter signs for blocks with three buildings (the Square with the Town Hall), so
 ## neighbouring signs don't overlap. Hover labels keep the full name.
 const SHORT_SIGNS = {"tavern": "Tavern"}
@@ -191,8 +174,7 @@ func _ready() -> void:
 	add_child(_mourning.crows)
 	add_child(_air)
 	_lighting.attach(self)
-	if BESPOKE:
-		_lighting.set_lights(MAP_PX, MAP_LAMPS)
+	_lighting.set_lights(MAP_PX, MAP_LAMPS)
 	_lighting.on_change = func():
 		if WorkerGuard.running():
 			return   # the refresh after the command draws it
@@ -326,7 +308,7 @@ func _map_buildings_on(b: String) -> Array:
 	return locs
 
 func _loc_rect(l: String) -> Rect2:
-	if BESPOKE and MAP_PADS.has(l):
+	if MAP_PADS.has(l):
 		return _px_rect(Geo.building_box(MAP_PADS[l]))
 	var b: String = C.loc_block(l)
 	var R: Rect2 = BLOCK_RECTS[b]
@@ -344,10 +326,7 @@ func _loc_of_rect(rect: Rect2) -> String:
 	return ""
 
 func _street_rect(b: String) -> Rect2:
-	if BESPOKE:
-		return _px_rect(MAP_STREETS[b])
-	var R: Rect2 = BLOCK_RECTS[b]
-	return Rect2(R.position.x + R.size.x * 0.08, R.position.y + R.size.y * 0.6, R.size.x * 0.84, R.size.y * 0.14)
+	return _px_rect(MAP_STREETS[b])
 
 ## The centre of a townsperson's cottage lot, in image pixels.
 func _home_slot(n) -> Vector2:
@@ -359,46 +338,7 @@ func _home_slot(n) -> Vector2:
 	return Vector2(c[0] + over, c[1] - over * 0.4)
 
 func _home_rect(n) -> Rect2:
-	if BESPOKE:
-		return _px_rect(Geo.cottage_box(_home_slot(n)))
-	var b: String = n.home_block
-	var R: Rect2 = BLOCK_RECTS[b]
-	var residents: Array = g.w.npcs.filter(func(x): return x.home_block == b)
-	var i = residents.find(n)
-	var hs = minf(R.size.y * 0.2, 46.0)
-	var gap = hs * 0.35
-	# One row along the bottom; a crowded block (bigger towns) shrinks the cottages, then
-	# starts a second row above.
-	var per_row = maxi(1, int((R.size.x * 0.92 + gap) / (hs + gap)))
-	if residents.size() > per_row:
-		hs = minf(hs, (R.size.x * 0.92) / (residents.size() * 1.35))
-		gap = hs * 0.35
-		hs = maxf(hs, 30.0)
-		gap = hs * 0.35
-		per_row = maxi(1, int((R.size.x * 0.92 + gap) / (hs + gap)))
-	var row = i / per_row
-	var in_row = mini(per_row, residents.size() - row * per_row)
-	var total = in_row * hs + (in_row - 1) * gap
-	var x0 = R.position.x + (R.size.x - total) / 2.0
-	return Rect2(x0 + (i % per_row) * (hs + gap), R.position.y + R.size.y - hs - 8 - row * (hs + 4), hs, hs)
-
-func _block_center(b: String) -> Vector2:
-	return _block_rect(b).get_center()
-
-## A road's course in virtual coordinates. The outer roads to the Docks run down the
-## sides of the map and in along the bottom, clear of the Square.
-func _road_points(a: String, b: String) -> Array:
-	var key = [a, b]
-	key.sort()
-	if key == ["docks", "market"] or key == ["docks", "hill"]:
-		var top: String = key[1]
-		var tr: Rect2 = BLOCK_RECTS[top]
-		var dr: Rect2 = BLOCK_RECTS["docks"]
-		var x: float = tr.get_center().x
-		var y: float = dr.get_center().y
-		var dx: float = dr.position.x if top == "market" else dr.end.x
-		return [tr.get_center(), Vector2(x, y), Vector2(dx + (40.0 if top == "market" else -40.0), y)]
-	return [_block_center(a), _block_center(b)]
+	return _px_rect(Geo.cottage_box(_home_slot(n)))
 
 # ---------------------------------------------------------------- drawing
 
@@ -546,77 +486,44 @@ func _draw() -> void:
 	var w = g.w
 	var night = g.state == "night"
 	var tint = Color.WHITE
-	if not BESPOKE:
-		draw_rect(Rect2(Vector2.ZERO, size), Color(0.12, 0.16, 0.18))
-	var map_screen_rect: Rect2 = _r(_px_rect(Rect2(Vector2.ZERO, MAP_PX))) if BESPOKE else _r(OVERVIEW)
+	var map_screen_rect: Rect2 = _r(_px_rect(Rect2(Vector2.ZERO, MAP_PX)))
 	_lighting.update_bounds(size, map_screen_rect)
-	if BESPOKE:
-		var base_map = _art(MAP_IMAGE, 1.0)
-		if base_map != null:
-			_mourning.set_dead(int(w.seed_value), w.npcs.filter(func(n): return not n.alive).size(), w.npcs.size())
-			_mourning.place(base_map, map_screen_rect, _p(_px(GALLOWS_AT)))
-		elif _plain_map != null:   # a build without the art: Michael's own drawing, once he's made it
-			draw_texture_rect(_plain_map, map_screen_rect, false)
-		else:
-			draw_rect(map_screen_rect, PLAIN.ground)
-			for b in BLOCK_RECTS:
-				draw_rect(_r(_block_rect(b)), PLAIN.block)
-				draw_rect(_r(_block_rect(b)), PLAIN.line, false, 1.5)
-		# Lots: dirt under the buildings and the cottages.
-		for l in MAP_PADS:
-			var pad: Array = MAP_PADS[l]
-			if pad[4] != "":
-				var lt = _art(pad[4], 0.5)
-				if lt != null:
-					draw_texture_rect(lt, _r(_px_rect(Rect2(pad[0] - pad[2] / 2.0, pad[1] - pad[3] / 2.0, pad[2], pad[3]))), false, _mourning.grass_tint() if "grass" in pad[4] else tint)
-		# The gallows on the central green.
-		var gallows = _art("decor/gallows", 0.5)
-		if gallows != null:
-			var gh: float = GALLOWS_W * gallows.get_height() / gallows.get_width()
-			draw_texture_rect(gallows, _r(_px_rect(Rect2(GALLOWS_AT.x - GALLOWS_W / 2.0, GALLOWS_AT.y - gh, GALLOWS_W, gh))), false, tint)
-		# One lot under each cottage that's drawn, so no lot stands empty and no cottage lacks one.
-		var cot_lot = _art("terrain/dirt_c", 0.3)
-		if cot_lot != null:
-			for n in w.npcs:
-				var c: Vector2 = _home_slot(n)
-				draw_texture_rect(cot_lot, _r(_px_rect(Geo.cottage_lot(c))), false, tint)
-	# Dressing behind everything.
-	for d in ([] if BESPOKE else DECOR):
-		var t = _art("decor/" + d[0], 0.4)
-		if t != null:
-			var hh: float = d[2]
-			var ww = hh * t.get_width() / t.get_height()
-			_draw_art(t, _r(Rect2(d[1] - Vector2(ww / 2.0, 0), Vector2(ww, hh))), "contain", tint)
-	# Roads: sandy paths with a dark edge, and a lamp halfway along.
-	for road in ([] if BESPOKE else C.ROADS):
-		var pts: Array = _road_points(road[0], road[1])
-		for i in range(pts.size() - 1):
-			var a = _p(pts[i])
-			var b2 = _p(pts[i + 1])
-			draw_line(a, b2, Color(0.2, 0.17, 0.12), 26.0 * _scale)
-			draw_line(a, b2, Color(0.78, 0.66, 0.45) * tint, 20.0 * _scale)
-		for i in range(1, pts.size() - 1):
-			draw_circle(_p(pts[i]), 10.0 * _scale, Color(0.78, 0.66, 0.45) * tint)
-		var lamp = _art("decor/lamp", 0.3)
-		if lamp != null:
-			var mid: Vector2 = pts[1] if pts.size() > 2 else (pts[0] + pts[1]) / 2.0
-			mid += Vector2(18, -10)
-			_draw_art(lamp, _r(Rect2(mid - Vector2(10, 48), Vector2(20, 48))), "contain", Color(1, 1, 1) if not night else Color(1, 0.95, 0.75))
+	var base_map = _art(MAP_IMAGE, 1.0)
+	if base_map != null:
+		_mourning.set_dead(int(w.seed_value), w.npcs.filter(func(n): return not n.alive).size(), w.npcs.size())
+		_mourning.place(base_map, map_screen_rect, _p(_px(GALLOWS_AT)))
+	elif _plain_map != null:   # a build without the art: Michael's own drawing, once he's made it
+		draw_texture_rect(_plain_map, map_screen_rect, false)
+	else:
+		draw_rect(map_screen_rect, PLAIN.ground)
+		for b in BLOCK_RECTS:
+			draw_rect(_r(_block_rect(b)), PLAIN.block)
+			draw_rect(_r(_block_rect(b)), PLAIN.line, false, 1.5)
+	# Lots: dirt under the buildings and the cottages.
+	for l in MAP_PADS:
+		var pad: Array = MAP_PADS[l]
+		if pad[4] != "":
+			var lt = _art(pad[4], 0.5)
+			if lt != null:
+				draw_texture_rect(lt, _r(_px_rect(Rect2(pad[0] - pad[2] / 2.0, pad[1] - pad[3] / 2.0, pad[2], pad[3]))), false, _mourning.grass_tint() if "grass" in pad[4] else tint)
+	# The gallows on the central green.
+	var gallows = _art("decor/gallows", 0.5)
+	if gallows != null:
+		var gh: float = GALLOWS_W * gallows.get_height() / gallows.get_width()
+		draw_texture_rect(gallows, _r(_px_rect(Rect2(GALLOWS_AT.x - GALLOWS_W / 2.0, GALLOWS_AT.y - gh, GALLOWS_W, gh))), false, tint)
+	# One lot under each cottage that's drawn, so no lot stands empty and no cottage lacks one.
+	var cot_lot = _art("terrain/dirt_c", 0.3)
+	if cot_lot != null:
+		for n in w.npcs:
+			var c: Vector2 = _home_slot(n)
+			draw_texture_rect(cot_lot, _r(_px_rect(Geo.cottage_lot(c))), false, tint)
 	var unseen_badges: Array = []
 	var action_markers: Array = []
 	# Blocks.
 	for b in BLOCK_RECTS:
 		var R: Rect2 = _r(_block_rect(b))
 		var here = not night and g.moved and w.loc_block(g.loc) == b
-		if not BESPOKE:
-			var base = _art("blocks/" + b, 0.6)
-			if base != null:
-				_draw_art(base, R, "cover", tint)
-			else:
-				draw_rect(R, BLOCK_TINT[b])
-			var border = UITheme.color("accent") if (b == selected_block or here) else Color(0.12, 0.1, 0.08, 0.8)
-			_ui_commands.append({"kind": "rect_outline", "rect": R, "color": border, "width": 3.0 if (b == selected_block or here) else 2.0})
-		elif b == selected_block or here:
+		if b == selected_block or here:
 			_ui_commands.append({"kind": "rect_outline", "rect": R, "color": UITheme.color("accent"), "width": 3.0})
 		if zoom_block == "" and _hover.get("kind", "") == "block" and _hover.get("id", "") == b:
 			_ui_commands.append({"kind": "hover_box", "rect": R, "radius": 10, "bw": 3})
@@ -625,10 +532,10 @@ func _draw() -> void:
 		# Locations and player-only buildings (the Town Hall): building sprites with a name sign.
 		for l in _map_buildings_on(b):
 			var LR: Rect2 = _r(_loc_rect(l))
-			var art = _art(PAPER_ART[l], 0.5) if BESPOKE and PAPER_ART.has(l) else _art("buildings/" + BUILDING_ART.get(l, "cottage_red"), 0.5)
-			var graves: bool = BESPOKE and l == "graveyard"   # the graveyard is drawn from its parts
+			var art = _art(PAPER_ART[l], 0.5) if PAPER_ART.has(l) else null
+			var graves: bool = l == "graveyard"   # the graveyard is drawn from its parts
 			var drawn = _draw_graveyard(w, tint) if graves else (_draw_art(art, LR.grow_individual(0, LR.size.y * 0.1, 0, 0), "contain", tint) if art != null else LR)
-			if BESPOKE and PAPER_ART.has(l) and not graves and art != null:
+			if PAPER_ART.has(l) and not graves and art != null:
 				_light_windows(PAPER_ART[l], drawn)
 				_smoking.append([PAPER_ART[l], drawn, l])
 			if graves and drawn.size == Vector2.ZERO:
@@ -669,9 +576,8 @@ func _draw() -> void:
 				continue
 			var HR: Rect2 = _r(_home_rect(n))
 			var own = _art(cottage_art(n), 0.25)
-			var cot = own if own != null else _art("buildings/" + ("cottage_red" if n.id.hash() % 2 == 0 else "cottage_blue"), 0.25)
-			var hd = _draw_art(cot, HR.grow(HR.size.x * (0.22 if own != null else 0.15)), "contain", tint) if cot != null else HR
-			if cot == null:
+			var hd = _draw_art(own, HR.grow(HR.size.x * 0.22), "contain", tint) if own != null else HR
+			if own == null:
 				draw_rect(HR, PLAIN.cottage)
 				draw_rect(HR, PLAIN.line, false, 1.5)
 			if own != null:
@@ -698,7 +604,8 @@ func _draw() -> void:
 				if (_hover.get("kind", "") == "home" and _hover.get("id", "") == n.id) or (_hover.get("kind", "") == "scene" and _hover.get("id", "") == sid):
 					_ui_commands.append({"kind": "hover_box", "rect": hd.grow(3), "radius": 7, "bw": 2})
 				if w.scenes.has(sid):
-					_hits.append({"rect": HR, "kind": "scene", "id": sid, "label": w.scenes[sid]["name"] + " (crime scene)", "hint": "Click to go and search it" if g.state == "day" else ""})
+					_hits.append({"rect": HR, "kind": "scene", "id": sid, "label": w.scenes[sid]["name"] + (" (searched)" if w.scenes[sid]["searched"] else " (crime scene)"),   # (Michael, Dec 30)
+						"hint": "Click to go and search it" if g.state == "day" and not w.scenes[sid]["searched"] else ""})
 				else:
 					var home_hint = ""
 					if g.state == "day":
@@ -710,10 +617,10 @@ func _draw() -> void:
 							home_hint = "click to call on them" + (" (free move)" if g.moved else "")
 					_hits.append({"rect": HR, "kind": "home", "id": n.id, "label": "%s's home" % n.name, "hint": home_hint})
 		# The block's name on a sign.
-		var sign_at: Vector2 = _p(_px(MAP_SIGNS[b])) + Vector2(0, _fs(16)) if BESPOKE else Vector2(R.get_center().x, R.position.y + _fs(16))
+		var sign_at: Vector2 = _p(_px(MAP_SIGNS[b])) + Vector2(0, _fs(16))
 		_sign(block_sign_font(), C.block_name(b).trim_prefix("the "), sign_at, _fs(BLOCK_SIGN_FS), b == selected_block, true, true)
 	# The street lamps, over the cottages behind them.
-	var lamp_art = _art(Geo.LAMP_ART, 0.5) if BESPOKE else null
+	var lamp_art = _art(Geo.LAMP_ART, 0.5)
 	if lamp_art != null:
 		for foot in MAP_LAMPS:
 			_draw_art(lamp_art, _r(_px_rect(Geo.lamp_box(foot))), "contain", tint)

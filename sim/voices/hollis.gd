@@ -176,6 +176,8 @@ const LINES = {
 	"chime_other": "Not established. I incline to {name}.",
 	"chime_no_hang": "Established. Hanging does not follow.",   # Michael, Dec 22
 	"chime_would_hang": "Doubtful, but I would hang them regardless.",   # Michael, Dec 22
+	"chime_moved_on": "It bears more heavily upon {name}.",   # Michael, Dec 29
+	"reply_moved_on": "I would observe that it bears more heavily upon {name} than upon {target}.",   # Michael, Dec 29
 	"augur_reading_hot": "My reading was Hot: in the {phase} of {day}, at {building}, the Demon was present on the premises with me.",
 	"augur_reading_warm": "My reading was Warm: in the {phase} of {day}, at {building}, evil was in close proximity.",
 	"augur_reading_cold": "My reading was Cold: in the {phase} of {day}, at {building}, no evil approached me.",
@@ -238,10 +240,10 @@ const LINES = {
 	"present_nothing_new": "I find no fault in it, and nothing in it that I had not already considered.",   # Michael, Dec 27
 	"present_nothing_new_no_hang": "I find no fault in it, but I had considered it already, and I still would not hang {target} for it.",   # Michael, Dec 27
 	"present_alt_accept": "One may still posit {demon} as the Demon with {accomplice} also evil; nevertheless, the balance of evidence shifts my view of {target}.",
-	"present_alt_partial": "This tempers my view of {target} slightly, though I remain more inclined to judge {demon} the Demon and {accomplice} evil as well.",
+	"present_alt_partial": "This shifts my view of {target} slightly, though I remain more inclined to judge {demon} the Demon and {accomplice} evil as well.",
 	"present_alt_reject": "Those accounts still permit {demon} as the Demon, with {accomplice} likely evil as well; I remain unpersuaded.",
 	"present_alt_accept_solo": "One may still posit {demon} as the Demon; nevertheless, the balance of evidence shifts my view of {target}.",
-	"present_alt_partial_solo": "This tempers my view of {target} slightly, though I remain more inclined to judge {demon} the Demon.",
+	"present_alt_partial_solo": "This shifts my view of {target} slightly, though I remain more inclined to judge {demon} the Demon.",
 	"present_alt_reject_solo": "Those accounts still permit {demon} as the Demon; I remain unpersuaded.",
 	# A defence case that doesn't fully persuade (Michael, Dec 21; playtest 35941, B1).
 	"present_defend_partial": "This reduces my suspicion of {target} slightly; it does not establish their innocence.",
@@ -265,6 +267,7 @@ const LINES = {
 	# What moved them, after their answer to a case: approved by Michael, Dec 23.
 	"reason_cards": "What tells, for me, is {cause}.",
 	"reason_two": "Both {cause} and {second} tell with me, the more so together.",
+	"reason_clash": "What tells, for me, is that {cause} does not agree with {second}.",
 	"reason_beside_own": "I already knew something, and your case bears upon it. That is what tells.",
 	"reason_together": "No single account tells. It is all of them, read together.",
 	"reason_cards_against": "If anything (and I have weighed it), {cause} inclines me to the contrary.",
@@ -406,6 +409,7 @@ const LINES = {
 	"ward_thanks_quiet": "The Demon did not, in the event, come for me.",
 	"ward_thanks_other_victim": "It was, regrettably, of no use to {name}.",
 	"sighting_borrowed_face": "{name}, however, is proven good. I should correct myself: I saw {name}'s face. Whose it was that night is another question.",
+	"sighting_hanged_lead": "{subject} is beyond our verdict now, but I omitted an observation. I saw them abroad one night:",
 	"own_face_watch": "I observed {block} {when}, and among those abroad was myself. As I cannot be in two places, a Changeling wears my face.",   # Michael, Dec 22
 	"own_face_seen": "On {block} {when}, I saw a person whose face was mine. A Changeling is the only account I can give of it.",   # Michael, Dec 22
 	"own_face_answer": "The person on {block} {when} was a Changeling, not I. I saw it that night, wearing my face.",   # Michael, Dec 22
@@ -459,6 +463,7 @@ const LINES = {
 	"question_reply_agree": "Then we concur regarding {target}.",
 	"question_reply_contradict": "{target}? I cannot follow you there.",
 	"question_reply_neutral": "Noted. I shall consider it.",
+	"question_reply_killed": "{name}, then, on the night of their death. That is worth knowing, though it settles nothing by itself.",
 	"question_reply_named_me": "Me? I must say I find that conclusion unsupported.",
 	"question_reply_named_me_good": "Me? I am grateful, and I shall remember it.",
 	"question_reply_vote_yes": "Good. I shall take that as a commitment.",

@@ -195,6 +195,8 @@ const LINES = {
 	"chime_other": "Pretty tale! I'd cast {name} instead.",
 	"chime_no_hang": "A true tale, but no gallows!",   # Michael, Dec 22
 	"chime_would_hang": "A shaky tale, but the gallows all the same!",   # Michael, Dec 22
+	"chime_moved_on": "Ah, but the plot turns to {name}!",   # Michael, Dec 29
+	"reply_moved_on": "But here's the twist: it's {name} I'm watching now, more than {target}!",   # Michael, Dec 29
 	"augur_reading_hot": "Hot, friends! In the {phase} of {day}, at {building}, the Demon shared the very stage with me!",
 	"augur_reading_warm": "Warm! In the {phase} of {day}, at {building}, evil lurked just off stage.",
 	"augur_reading_cold": "Cold. In the {phase} of {day}, at {building}, no villain set foot in my scene.",
@@ -285,6 +287,7 @@ const LINES = {
 	# What moved them, after their answer to a case: approved by Michael, Dec 23.
 	"reason_cards": "The turn in the tale, for me, is {cause}.",
 	"reason_two": "The turn in the tale is {cause}, with {second} hard on its heels.",
+	"reason_clash": "The turn in the tale is {cause}, for it quarrels with {second}.",
 	"reason_beside_own": "You see, I came to your tale already knowing something, and the two belong together.",
 	"reason_together": "No single scene does it, my friend. It's the whole tale, told at once.",
 	"reason_cards_against": "Ah, but {cause} turns the tale the other way for me.",
@@ -426,6 +429,7 @@ const LINES = {
 	"ward_thanks_quiet": "And happily, the Demon never took the stage at my door.",
 	"ward_thanks_other_victim": "But it did nothing for poor {name}, and there's no fine way to say that.",
 	"sighting_borrowed_face": "And yet {name} is proven good! So who was playing the part of {name} that night?",
+	"sighting_hanged_lead": "{subject}'s story is over, I know, but I never told you about the night I saw them out:",
 	"own_face_watch": "I kept watch on {block} {when}, and there upon the stage walked... myself! A Changeling is playing me!",   # Michael, Dec 22
 	"own_face_seen": "On {block} {when}, I saw a figure with a most familiar face: mine! A Changeling, playing me!",   # Michael, Dec 22
 	"own_face_answer": "The figure on {block} {when} was my understudy, a Changeling in my face! I watched the performance myself!",   # Michael, Dec 22
@@ -481,6 +485,7 @@ const LINES = {
 	"question_reply_agree": "Ha! Great minds. I'd thought the very same of {target}.",
 	"question_reply_contradict": "{target}? Now that's a twist I can't follow.",
 	"question_reply_neutral": "Hm! I'll mull that over.",
+	"question_reply_killed": "Ah. {name}, on their last night. There's a story in that, and I don't like how it ends.",
 	"question_reply_named_me": "Me? You wound me! You can't mean it.",
 	"question_reply_named_me_good": "Me? Well! That's a kindness I shan't forget.",
 	"question_reply_vote_yes": "Splendid. I'll hold you to it.",

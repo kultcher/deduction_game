@@ -395,10 +395,10 @@ func _attach_workshop_world() -> void:
 		if game != null and game.w == weak_world.get_ref():
 			WorkshopOwnership.refresh(game, n)
 			game.advance_progress()
-	w.workshop_reasons = func(n):
+	w.workshop_reasons = func(n, target: String = "", mode: String = ""):
 		var game = weak_game.get_ref()
 		if game != null and game.w == weak_world.get_ref():
-			WorkshopOwnership.reasons_for(game, n)
+			WorkshopOwnership.reasons_for(game, n, target, mode)
 	w.workshop_cause = func(n, target: String, audience: String, tests: bool, told: Callable, walked: Callable) -> Dictionary:
 		var game = weak_game.get_ref()
 		return WorkshopOwnership.cause_for(game, n, target, audience, tests, told, walked) if game != null and game.w == weak_world.get_ref() else {}

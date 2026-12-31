@@ -1,13 +1,30 @@
 # Reasoning styles: small modules, mixed per person (Claude-Vicar, Dec 29, 2026)
 
-**Status: for testing. Nothing here is in the game.** Michael and Vicar talked it through on Dec 29, after playtest 90566 and a brainstorm Michael had with Astra. Lantern has tested it as an experiment (results below), and nothing is built until Michael picks.
+**Status: a smaller version is being built (Michael, Dec 31).** Lantern builds it with intent to merge, and Michael sees the tests first. Nothing is in the game yet. See [the smaller version](#the-smaller-version-michael-dec-31). The rest of this note is the wider design it came from.
+
+**Before that:** Michael and Vicar talked it through on Dec 29, after playtest 90566 and a brainstorm Michael had with Astra. Lantern has tested it as an experiment ([results](reasoning_styles_results.md)), and Michael put it on hold, not shelved (Dec 29), until Dec 31.
 It carries on from [human_town.md](human_town.md).
 
 Lines marked *(Michael)* are Michael's. The rest is Vicar's proposal, and every number is a starting point for the test.
 
+## The smaller version (Michael, Dec 31)
+
+**The goal:** "primarily to change the early game, and ensure that the town doesn't just find its 3 evils and hang them successively with no friction."
+
+| Style | How they weigh clues |
+|---|---|
+| **Empiricist** | As below: sightings, alibis and traces count for more, readings and gift claims for less |
+| **"Believer"** (a working name, not final) | The opposite: readings and gift claims count for more, sightings, alibis and traces for less |
+| **Normal** | As now |
+
+- **In a ten-person town, five people have a style and five are normal.** It's two of one style and three of the other, and which gets the extra is random.
+- **The other styles are left out for now:** the Simplifier, Conspiracist, Stubborn and Mercenary.
+- **Still open:** how many in a seven-person town, how strong a style is, and how the player learns someone's style.
+
 ## The aim
 
 - **People should think differently from each other,** so the town splits early and argues *(Michael: "create drama earlier")*.
+  **Later on Dec 29** Michael leaned towards slowing the town down being enough in most cases, without everyone "on an entirely different page". See [DESIGN.md](../../DESIGN.md#how-the-town-should-reason-the-direction-michael-dec-28).
 - **The modules stay small** *(Michael)*: simple rules without much logic of their own, in different combinations for different people.
 - **The player's cases must still land,** above all late in the game *(Michael)*.
 
@@ -44,7 +61,7 @@ Here, each person weighs a kind of clue differently from the start.
 *(Michael: Lantern shouldn't feel tied to a cap if there's a cleaner way.)* Michael's first idea was a cap on suspicion once enough evidence points at one person. What we want from it:
 - they grow *less* sure as the clues against someone pile up too neatly;
 - they turn on the people supplying those clues, rather than suspecting nobody;
-- hard proof still convinces them, and so does a good case from the player.
+- hard proof still convinces them. A good case from the player moves them too, though early on it may not win their vote.
 
 Any rule that does this simply is fine.
 
@@ -52,13 +69,25 @@ Any rule that does this simply is fine.
 
 *(Michael: styles shouldn't lock people in so firmly that the player's cases don't land when half the town is dead and some of those views have collapsed.)*
 
-**Three ways to do it, to test together or apart:**
-1. **Styles fade as the town shrinks.** Full strength while most are alive, weaker with each death, and gone by the last four or five. It's the simplest, and I'd start here.
-2. **A view that collapses is dropped.** When the person someone was defending or accusing is proven the other way, their style stops counting for clues about that person, and they catch up at once. A Conspiracist who learns Desmond really was the
-   Poisoner should be shaken, and may turn on whoever they'd been trusting.
-3. **A strong case from the player breaks through.** Its clues count in full for that listener, whatever their style, for as long as the case stays fresh.
+**What Michael chose (Dec 29): styles shape how the player's cases land too, and fade as people die.** "Those values seem reasonable for styles affecting cases."
 
-**Whatever is chosen,** a case from the player never lands softer than it does today, at any point in the game. Clues a listener's style likes may land harder, so the player can learn how to persuade each person.
+| Alive, in a ten-person town | A style's strength |
+|---|---|
+| Nine or more | Full |
+| Seven | Half |
+| Five or fewer | None |
+
+- **Early on, a style can soften a case.** A Conspiracist who goes from 28 to 66 on the accused and then votes no "seems pretty reasonable" (Michael, Dec 29).
+- **Cases must still land, above all late in the game** (Michael). By the last five, everyone hears them as today.
+- **A case from the player never makes someone less suspicious of its target.**
+- **A style can also help a case along,** when its clues are the kind that person likes, so the player can learn how to persuade each person.
+
+*Still open: the figures for a seven-person town.*
+
+**The other two ideas:**
+- **A view that collapses is dropped.** Not tested yet. When the person someone was defending or accusing is proven the other way, their style stops counting for clues about that person, and they catch up at once. A Conspiracist who learns Desmond
+  really was the Poisoner should be shaken, and may turn on whoever they'd been trusting.
+- **A strong case from the player breaks through any style.** Dropped (Dec 29).
 
 ## How it could fit the code
 
@@ -78,67 +107,13 @@ An experiment, off by default, on a branch that never merges, as in the earlier 
 - **The same questions as before,** on the games already used (76676, 70821 and one with nobody playing): how many share a top suspect each day, how far the player's cases move people, whether close votes hold, and whether the town still acts.
 - **Each module alone, then a mixed town.** With and without the offramp, to see what it's worth late in the game.
 
-**It works if** top suspects differ early, the player's cases land at least as hard as now all game, and people come together near the end.
+**It works if** top suspects differ early, people come together near the end, no case from the player makes anyone less suspicious of its target, and cases land as they do today by the time five are left.
 
-## What the first test found (Lantern, Dec 29)
+## What the tests found (Lantern, Dec 30)
 
-**In short:** when people act on these styles, the town does split, from Day 2 to Day 4. The offramp does its job: Michael's cases land about as hard as today late in the game. Mercenary (voting) isn't tried yet.
+**Measured on 13 deals, each played as today and at four strengths:** [reasoning_styles_results.md](reasoning_styles_results.md). It replaces the first figures (Dec 29), which came from versions with faults.
 
-**Two ways of testing, and they disagree.** Weighing the same played games again beside the real minds showed almost no split. Letting people act on the styles, with nobody playing, showed a clear one. The first way holds everyone to what happened in the
-real game, so nobody's different view leads anywhere. The second is the better guide to a town that has the styles.
-
-### How many share a top suspect, people acting on it
-
-Average over five deals (90566, 70821, 54667, 69657 and 76676), nobody playing:
-
-| | Day 1 | Day 2 | Day 3 | Day 4 | Day 5 |
-|---|---|---|---|---|---|
-| Today | 60% | 63% | 74% | 90% | 83% |
-| Mixed town | 51% | 52% | 51% | 68% | 80% |
-| Mixed, with the offramp | 51% | 49% | 59% | 60% | 88% |
-| All Conspiracists (strong) | 54% | 63% | 67% | 80% | 60% |
-
-- **They're also less sure.** On Day 4 each person is at least 70% sure of about 1.6 people in a mixed town, against 2.0 today.
-- **The town still acts.** Hangings over the five games: 14 today, 14 mixed, 13 with the offramp, 13 with Conspiracists. About as many votes, and about as many close ones. Votes that were unanimous but for the nominee: 8 of 62 today, 4 of 65 mixed, 5 of 61 with the offramp.
-- **Whether it helps good can't be told from five games.** Good people hanged: 6 today, 8 mixed, 9 with the offramp.
-
-### Michael's cases (the same games weighed again: 10 reactions each in 76676 and 70821, 3 in 90566)
-
-How suspected the target was after the case, on average:
-
-| | 76676 | 70821 | 90566, Howell on Day 5 (Agnes / Finnegan / Isobel) |
-|---|---|---|---|
-| Today | 89% | 73% | 96 / 85 / 91 |
-| Simplifier | 77 | 64 | 82 / 70 / 72 |
-| Empiricist | 90 | 82 | 100 / 94 / 97 |
-| Conspiracist (strong) | 84 | 71 | 87 / 78 / 85 |
-| Stubborn | 73 | 59 | 85 / 62 / 68 |
-| Mixed | 76 | 66 | |
-| Mixed, with the offramp | 86 | 73 | as today |
-
-- **Without the offramp, cases land softer** for everyone but the Empiricist, which breaks the rule above. With it they land as today by Day 4 or 5.
-- **The offramp tried here** is the first and third of the three: styles fade with each death, and the clues in a fresh case of the player's count in full. The second (dropping a view that collapses) isn't tried.
-
-### The three questions about 90566
-
-- **After the Jory case on Day 2, do all of them still turn on Desmond?** Weighed again, yes: all six under every style but the Empiricist, where it's five. It's one deduction from public facts, and a style doesn't reach that.
-- **After Jory's murder, do all three survivors still settle on Greta?** Weighed again, yes, under all of them.
-- **Does Michael's last case still win over Finnegan and Isobel?** Yes, and as strongly as today with the offramp.
-
-So a style changes the days that lead up to a moment like that more than the moment itself.
-
-### The risk to check first
-
-Clues tied in with someone's own reading are weighed together and a style doesn't reach them. That's 0 to 17% of the weight on average, though up to 68% for one person at one moment. It isn't fatal.
-
-### What I'd do
-
-- **Worth a next step:** the mixed town with the offramp. It's the first of these experiments to make people differ in the middle of the game and still come together at the end.
-- **First, more games,** with a bot making cases, since these five have nobody playing. A balance sweep would also say what it does to good's chances. That needs Michael's go-ahead.
-- **A caution:** nobody says how they think yet, so to a player this may look like people being slow. The lines matter as much as the rule.
-
-**How it was done:** `mock/human-town`, off by default, never merges (`tools/exp_human_town.gd`, `--modes` to weigh beside, `--live` to act on it). In a mixed town a quarter each are Simplifiers, Empiricists, Conspiracists and as now, and a third are also Stubborn, dealt by
-seat, not by personality.
+**In short:** styles take the edge off the town's certainty, but they don't split it. The Empiricist does most of the work, and strength matters little. The player's cases land about as hard as today. Mercenary (voting) and the dropped view haven't been tried.
 
 ## Left out for now
 
@@ -152,5 +127,5 @@ seat, not by personality.
 ## What it touches
 
 - **"Tunnel vision and wrong beliefs held for understandable reasons"** are already in the guardrails.
-- **The reasoning direction of Dec 28** (`DESIGN.md`, "How the town should reason") stays: the player's cases get their full force, and only someone's own reading is strong alone.
+- **The reasoning direction of Dec 28** (`DESIGN.md`, "How the town should reason") stays, with one change for styles (Michael, Dec 29): early in the game, a style can soften a case from the player. Only someone's own reading is strong alone.
 - **It would replace** Vicar's idea of each person holding a theory about the clues. The Conspiracist covers most of it with much less machinery.

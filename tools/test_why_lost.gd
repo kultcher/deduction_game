@@ -7,6 +7,7 @@ const Frozen = preload("res://tools/fixtures/frozen_town.gd")
 const Seeds = preload("res://tools/fixture_seeds.gd")
 const WhyLost = preload("res://game/why_lost.gd")
 const CaseMetrics = preload("res://game/case_metrics.gd")
+const Picks = preload("res://game/card_picks.gd")
 const DailyGuess = preload("res://ui/daily_guess.gd")
 const Live = preload("res://game/workshop_canvas.gd")
 const Evidence = preload("res://workshop/live_evidence.gd")
@@ -46,6 +47,7 @@ func _run() -> void:
 	_real_misreads()
 	_misled()
 	_never_heard()
+	_ruled_out()
 	print("%d checks, %d failed" % [checks, fails])
 	quit(1 if fails > 0 else 0)
 
@@ -276,3 +278,65 @@ func _misled() -> void:
 	job.todo = []
 	WhyLost.step(job)
 	check(job.done and job.result.reason == "luck", "someone who stands out just as much without the lies wasn't framed by them")
+
+
+## The board pointed to the Demon by ruling out the others (Michael, Dec 30): playtest 80217 as it was lost, on the build it was played on. Its log
+## keeps neither the last "done" nor the guess, so the guess is set by hand: Merritt (merrin), as the log's own record of the window has it.
+func _ruled_out() -> void:
+	var g = Frozen.thaw(Frozen.load_file("res://tests/fixtures/playtest_80217_end.town")).g
+	var names := func(id: String) -> String: return g.w.by_id[id].name
+	var ids := func(ns: Array) -> Array: return ns.map(func(n): return Evidence.normalize_card(g.board.filter(func(c): return c.n == n)[0]).id)
+	g.set_meta(DailyGuess.META_LOCKED, {"picks": [{"id": "merrin", "type": "vindictus"}]})
+	var why: Dictionary = _result(g)
+	check(why.reason == "missed" and why.who == "bart" and why.line == "Your board pointed to %s, the Demon, mostly by ruling out the others." % names.call("bart") and why.cards.is_empty(), "80217: no card about the Demon told the most, and the box says so (%s)" % why.line)
+	check(why.away.map(func(x): return [x.who, x.line]) == [["merrin", "This card pointed away from %s:" % names.call("merrin")], ["fenwick", "These cards pointed away from %s:" % names.call("fenwick")]], "it starts with the person the player guessed (%s)" % [why.away.map(func(x): return x.line)])
+	check(why.away.map(func(x): return x.cards.map(func(c): return c.id)) == [ids.call([118]), ids.call([31, 122])], "with Merritt seen out the night after a Minion hanged, then the two about Finnegan")
+	check(why.caveat.begins_with("This is only an estimate. Showing"), "still only an estimate")
+	check(JSON.parse_string(JSON.stringify(why)).away.size() == 2, "and it can be saved with the case")
+
+	# The Maniac left every trace at these scenes, and each fits the Demon's habits.
+	var traces: Array = g.board.filter(func(c): return c.kind == "trace")
+	check(traces.size() == 4 and traces.all(func(c): return str(g.w.scenes[c.scene].traces[int(c.trace_slot)].actor) == "merrin"), "80217's four traces are the Maniac's")
+	check(CaseMetrics.demon_evidence(g.w, g.board).on_board.is_empty(), "so none is evidence against the Demon")
+	for sid in g.w.scenes:
+		g.w.scenes[sid].searched = false   # injected: never searched
+	check(CaseMetrics.demon_evidence_unheard(g.w, []).filter(func(x): return x.begins_with("the unsearched trace")).is_empty(), "nor is one never found")
+	# In 84166, with no Maniac, they were the Demon's.
+	var plain = _town("day3")
+	var his: Array = plain.board.filter(func(c): return c.kind == "trace" and str(plain.w.scenes[c.scene].traces[int(c.trace_slot)].actor) == "dorian")
+	check(not his.is_empty() and his.all(func(c): return c.n in CaseMetrics.demon_evidence(plain.w, plain.board).on_board), "the Demon's own still are (%d)" % his.size())
+	plain.w.scenes[his[0].scene].searched = false
+	check(CaseMetrics.demon_evidence_unheard(plain.w, []).any(func(x): return x.begins_with("the unsearched trace")), "found or not")
+
+	_who_first(g)
+
+
+## Which kind is shown, and in what order, from injected weights on 80217's town.
+func _who_first(g) -> void:
+	var card := func(id: String, demon: float, moves: Dictionary) -> Dictionary: return {"card": {"id": id, "text": id}, "moved": demon, "moves": moves.merged({"bart": demon})}
+	var heard: Dictionary = Picks.board_heard(g, Live.view(g), "bart")
+	var none: Dictionary = heard.merged({"cards": []}, true)   # without the cards about the Demon nobody stands out
+	var shown := func(guess: String, moved: Array, about: Dictionary = {}, board: Dictionary = heard) -> Dictionary:
+		g.set_meta(DailyGuess.META_LOCKED, {"picks": [{"id": guess, "type": "demon"}]})
+		var job := {"g": g, "done": false, "result": {}, "todo": [], "board": board, "who": "bart", "people": ["fenwick", "merrin", "bart"], "odds": {"bart": 0.9}, "untrue": {}, "about": about, "moved": moved}
+		WhyLost._show(job)
+		return job.result
+	var order := func(r: Dictionary) -> Array: return r.away.map(func(x): return [x.who, x.cards.map(func(c): return c.id)])
+	var f1: Dictionary = card.call("f1", 0.3, {"fenwick": -0.4, "merrin": 0.1})
+	var f2: Dictionary = card.call("f2", 0.2, {"fenwick": -0.3, "merrin": 0.1})
+	var f3: Dictionary = card.call("f3", 0.1, {"fenwick": -0.2, "merrin": 0.1})
+	var both: Dictionary = card.call("both", 0.13, {"fenwick": -0.07, "merrin": -0.06})
+	var weak: Dictionary = card.call("weak", 0.08, {"fenwick": -0.04, "merrin": -0.04})
+	check(order.call(shown.call("merrin", [f1, f2, f3, both])) == [["merrin", ["both"]], ["fenwick", ["f1", "f2"]]], "the player's guess keeps a place among three, by the card that says the most about them")
+	check(order.call(shown.call("", [f3, f1, f2, both])) == [["fenwick", ["f1", "f2", "f3"]]], "with no guess, whatever ruled anyone out the most")
+	check(shown.call("merrin", [weak]).line == "Your board pointed to %s, the Demon." % g.w.by_id.bart.name, "a card that rules nobody out by enough isn't shown")
+	var named: Dictionary = card.call("named", 0.3, {"fenwick": -0.2, "merrin": -0.1})
+	var told: Dictionary = shown.call("merrin", [named, f1], {"named": true}, none)
+	check(told.cards.map(func(c): return c.id) == ["named"] and told.away.is_empty() and told.line.ends_with("These cards told the most:"), "when the Demon wouldn't have stood out without the cards about them, those are shown, as before")
+	# The whole board points to Bartholomew without the card injected here.
+	var spare: Dictionary = shown.call("merrin", [named, f1], {"named": true})
+	check(spare.cards.is_empty() and order.call(spare) == [["fenwick", ["f1"]]], "and when they would have, it was the others being ruled out")
+	# Several small ones about the Demon did it together, none of them enough to show: here every card on the board counts as about them.
+	var small: Dictionary = card.call("small", 0.04, {"fenwick": -0.02, "merrin": -0.02})
+	var together: Dictionary = shown.call("merrin", [small, f1], heard.cards.reduce(func(d, id): return d.merged({id: true}), {"small": true}))
+	check(together.away.is_empty() and together.cards.is_empty() and together.line == "Your board pointed to %s, the Demon." % g.w.by_id.bart.name, "nor is it put down to ruling out the others when several small cards about the Demon did it (Codex on #1718)")
