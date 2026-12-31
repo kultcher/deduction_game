@@ -104,9 +104,10 @@ static func cost(w, n, role: String) -> float:
 	return clampf(Tuning.Reveal.COST_PER_DAY * (usual_day(w, n, role) - float(w.day)), 0.0, Tuning.Reveal.COST_MAX)
 
 
-## How much `n` wants to tell one person its gift in private: more each day it stays hidden, until it has told someone or the town.
+## How much `n` wants to tell one person its gift in private: more each day it stays hidden, until it has told someone or the town. The
+## Demonologist counts as someone, once told the gift itself; a hint doesn't (Michael, Dec 31).
 static func need_to_tell(w, n) -> float:
-	return 0.0 if n.confided or n.claim_public else minf(Tuning.Reveal.CONFIDE_PER_DAY * w.day, Tuning.Reveal.CONFIDE_MAX)
+	return 0.0 if n.confided or n.claim_public or n.max_tier >= 3 else minf(Tuning.Reveal.CONFIDE_PER_DAY * w.day, Tuning.Reveal.CONFIDE_MAX)
 
 
 static func _nominated(w, n) -> bool:

@@ -34,7 +34,9 @@ static func _answer_gift_impl(w, n, force_tier: int, trace_id: int, count_questi
 	var facts: Array = []
 	var evil: bool = n.is_evil()
 	var role: String = w.evil_plan["bluffs"][n.id] if evil else n.role
-	var gate: Dictionary = _dialogue().disclosure_gate(w, n, force_tier, trace_id)
+	# Asked outright, not pressed, confronted, guessed at or come to tell: only then does the need to tell someone count (Michael, Dec 31).
+	var gate: Dictionary = _dialogue().disclosure_gate(w, n, force_tier, trace_id, force_tier == 0 and count_question and not volunteered)
+	_dialogue().note_need(n, gate)
 	var target: int = gate["target"]
 	var tier: int = gate["tier"]
 	var withholding: bool = gate["withholding"]

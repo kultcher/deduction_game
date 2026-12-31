@@ -9,6 +9,7 @@ extends SceneTree
 
 const Reveal = preload("res://sim/reveal_timing.gd")
 const RevealT = preload("res://sim/tuning.gd").Reveal
+const T = preload("res://sim/tuning.gd")
 
 var _checks := 0
 var _fails := 0
@@ -28,6 +29,7 @@ func _init() -> void:
 	_costs()
 	_evil()
 	_need()
+	_need_player()
 	_quiet()
 	print("reveal timing: %d checks, %d failures" % [_checks, _fails])
 	quit(1 if _fails > 0 else 0)
@@ -181,6 +183,48 @@ func _need() -> void:
 	check(need[0] > 0.0 and need[1] > need[0] and need[2] > need[1] and need[3] == need[2], "the need to tell one person grows each day, up to a point (%s)" % str(need))
 	n.confided = true
 	check(Reveal.need_to_tell(w, n) == 0.0, "until it has told one")
+	n.confided = false
+	n.max_tier = 2
+	check(Reveal.need_to_tell(w, n) > 0.0, "a hint to the Demonologist doesn't meet it (Michael, Dec 31)")
+	n.max_tier = 3
+	check(Reveal.need_to_tell(w, n) == 0.0, "telling the Demonologist its gift does")
+
+## The need counts with the Demonologist too, asked outright about the gift (Michael, Dec 31). How private and trusting it is are placed, so that
+## it's just short of naming its gift by itself.
+func _need_player() -> void:
+	var MD = load("res://sim/mind.gd").MindDialogue
+	for evil in [false, true]:
+		var w = _town()
+		w.day = 3
+		var n = w.evil_team()[0] if evil else _holder(w, "seer")
+		if evil:
+			w.evil_plan["bluffs"][n.id] = "seer"
+		var who: String = "evil, with its bluff" if evil else "a Seer"
+		n.confided = false
+		n.claim_public = false
+		n.max_tier = 0
+		n.pressure = 0.0
+		var set_open := func(to: float) -> void:   # its openness today, by its trust in the Demonologist
+			n.trust = 0.0
+			n.trust = (to - MD._sum(MD._openness_parts(w, n))) / T.Dialogue.OPENNESS_TRUST_WEIGHT
+		set_open.call(T.Dialogue.TIER_PARTIAL - 0.1)
+		check(MD._target_tier(w, n) == 2 and MD.disclosure_gate(w, n).target == 2 and MD.disclosure_gate(w, n, 1).target == 2, "%s: other questions find it no readier" % who)
+		var gate: Dictionary = MD.disclosure_gate(w, n, 0, 0, true)
+		check(gate.target == 3 and not gate.readings_open, "%s: asked its gift, the need brings it to name it" % who)
+		set_open.call(T.Dialogue.TIER_FULL - 0.1)
+		check(MD.disclosure_gate(w, n, 0, 0, true).target == 3, "%s: never as far as its readings" % who)
+		set_open.call(T.Dialogue.TIER_PARTIAL - 0.1)
+		n.confided = true
+		check(MD.disclosure_gate(w, n, 0, 0, true).target == 2, "%s: not once it has told a neighbour" % who)
+		n.confided = false
+		var said: Dictionary = load("res://sim/mind.gd").answer_gift(w, n)
+		check(n.max_tier == 3 and said.facts.any(func(f): return str(f.get("kind", "")) == "claim" and str(f.get("role", "")) == "seer"), "%s: and it tells the Demonologist" % who)
+		check(Reveal.need_to_tell(w, n) == 0.0, "%s: which ends the need" % who)
+		set_open.call(T.Dialogue.TIER_PARTIAL - 0.1)
+		gate = MD.disclosure_gate(w, n, 0, 0, true)
+		check(gate.target == 2 and gate.tier == 3 and not gate.withholding, "%s: the need passing isn't trust lost" % who)
+		set_open.call(T.Dialogue.TIER_VAGUE - 0.05)
+		check(MD.disclosure_gate(w, n, 0, 0, true).withholding, "%s: trust really lost still is" % who)
 
 ## A quiet first day brings more people out (Michael, Dec 30). That it has gone quiet, and who has claimed, are placed.
 func _quiet() -> void:
