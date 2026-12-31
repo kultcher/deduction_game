@@ -433,8 +433,6 @@ Walks to a block each night and learns of one person who was out there, or one w
 **A working one's pair (Michael, Dec 30; built):** beside the false statement, something true the town can check. Leaning evil, something true that nobody can back up, from someone the town
 trusts about as much. With fewer than two statements heard there's no reading at all. The details are in [psychologist.md](../roles/psychologist.md).
 
-**Decided, not yet built (Michael, Dec 30):** the Storyteller picks a working one's pair: a false statement beside one the town can check or, leaning evil, one just as believable that nobody can back up. With only one statement heard, there's no reading. See [the role](../roles/psychologist.md).
-
 ## Registrar
 
 - **What does the Storyteller choose?** The three roles on the Registrar's list. All three come from the case script, with at least one role in play, at most one Minion, and no Demon or Registrar.
