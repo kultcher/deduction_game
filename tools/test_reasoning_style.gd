@@ -26,6 +26,7 @@ func check(ok: bool, label: String) -> void:
 func _init() -> void:
 	_deal()
 	_weights()
+	_reaches_them()
 	_in_town()
 	print("Reasoning styles: %d checks, %d failures" % [checks, fails])
 	quit(1 if fails > 0 else 0)
@@ -83,6 +84,26 @@ func _weights() -> void:
 	check(w.call(full, read, ["ann"]) == 1.0, "so does what someone else read of them")
 	check(w.call(full, {"kind": "claim", "source": "bob", "role": "seer"}) == 1.0, "and a claim to their own gift")
 	check(w.call(full, {"kind": "event", "source": "town"}) == 1.0 and w.call({}, saw) == 1.0, "what nobody told counts the same to all, and everything does to someone with no style")
+
+
+## In a ten-person town, everyone's own weighing on the first day is done in the style they were dealt, evil's cover included.
+func _reaches_them() -> void:
+	var g = Seeds.play_to_meeting(Seeds.SEEDS_FROM, 1, 10)
+	var right: bool = true
+	var styled: int = 0
+	var covers: int = 0
+	for n in g.w.living():
+		var part: Dictionary = g._workshop_reason_ctx.get(n.id + (":cover" if n.is_evil() else ":good"), {}).get("rctx", {})
+		if part.is_empty() or part.inputs.size() < 10 or not part.inputs[9].has("weigher"):
+			continue
+		var cx: Dictionary = part.inputs[9]
+		right = right and str(cx.weigher.get("reasoning_style", {}).get("kind", "")) == n.reasoning
+		if n.reasoning != "":
+			styled += 1
+			covers += 1 if n.is_evil() else 0
+			var plain: Dictionary = Connections.refresh(cx.view, cx.value, cx.weigher.merged({"reasoning_style": {}}, true), cx.held, cx.state)
+			right = right and (plain.items.is_empty() or plain.posterior != cx.result.posterior)
+	check(right and styled >= 4 and covers >= 1, "what each of them believes is weighed in their own style (%d of them, %d evil)" % [styled, covers])
 
 
 ## Setup only: a real town of seven at its second meeting (a ten-person one takes several times as long). Seven are dealt no styles, so each good

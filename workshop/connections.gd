@@ -309,6 +309,7 @@ static func judge_key(view: Dictionary, template_case: Dictionary, listener: Dic
 	who.erase("theories")
 	who.erase("withheld")
 	who.erase("spared")
+	who.erase("reasoning_style")   # weighed after the judge (styled_share)
 	var heard: Dictionary = {}
 	var all_heard: Dictionary = listener.get("reading_reliability", {})
 	for name in names:
@@ -407,6 +408,7 @@ static func _prepare_key_ctx(view: Dictionary, bare: Dictionary, listener: Dicti
 	who_base.erase("theories")
 	who_base.erase("withheld")
 	who_base.erase("spared")
+	who_base.erase("reasoning_style")
 	who_base["reading_reliability"] = {}
 	who_base["reading_doubt"] = {}
 	who_base["reading_route"] = {}
@@ -586,6 +588,7 @@ static func _judge_key_fast(ctx: Dictionary, template_case: Dictionary, listener
 		who.erase("theories")
 		who.erase("withheld")
 		who.erase("spared")
+		who.erase("reasoning_style")
 		who["reading_reliability"] = heard
 		who["reading_doubt"] = doubted
 		who["reading_route"] = routed

@@ -539,6 +539,9 @@ static func _listener(snapshot: Dictionary, cards: Array) -> Dictionary:
 	# The Demon's kill nights with each soul's worth to it (Connections.spared).
 	if src.has("spared"):
 		result["spared"] = src.spared.duplicate(true)
+	# How they weigh each kind of clue (Connections.styled_share).
+	if src.has("reasoning_style"):
+		result["reasoning_style"] = src.reasoning_style.duplicate(true)
 	# The connections model's memory for this listener (workshop/connections.gd); only there
 	# for a real listener's capture (the Test juror and ghost listeners have none).
 	if src.has("connections"):
