@@ -77,9 +77,20 @@ static func score(w, n, role: String, parts: Dictionary) -> void:
 		parts["gift_has_fired"] = float(Tuning.Reveal.ONCE_FIRED[role])
 		return
 	var early: float = usual_day(w, n, role) - float(w.day)
+	if early > 0.0 and not role in Tuning.Reveal.LATE and quiet_first_day(w):
+		early *= 1.0 - Tuning.Reveal.QUIET_EASES
 	parts["usual_day"] = Tuning.Reveal.ON_THE_DAY - (Tuning.Reveal.EARLY_SLOPE if early > 0.0 else Tuning.Meeting.PUBLIC_CLAIM_DAY_SLOPE) * early
 	if early > 0.0:
 		parts["patience"] = Tuning.Reveal.PATIENCE * minf(early, 1.0) * ((0.5 - float(n.traits.get("insight", 0.5))) + (0.5 - float(n.traits.get("composure", 0.5))))
+
+
+## The first day's meeting has gone quiet (it's asking everyone a second time: MindMeeting.testimony_step) with hardly anyone out. Evil feels it too, or a
+## claim made then would be a good person's (Michael, Dec 30, through Seneschal: a quiet first day pushes harder, and nothing changes where people are talking).
+static func quiet_first_day(w) -> bool:
+	if w.day != 1 or not w.meeting is Dictionary:
+		return false
+	var st: Dictionary = w.meeting.get("testimony", {})
+	return st.get("second_pass", false) and not st.get("done", true) and w.living().filter(func(m): return m.claim_public).size() <= Tuning.Reveal.QUIET_CLAIMS
 
 
 ## What coming out would cost it at a nomination, an accusation or the podium: the days still to go until its usual one.

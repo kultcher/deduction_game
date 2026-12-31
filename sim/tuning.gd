@@ -1103,6 +1103,10 @@ class Reveal:
 	## How much of a quiet meeting's push reaches the gifts that keep reading, and those that wait or stay hidden. First-night gifts feel all of it.
 	const SILENCE_OTHERS = 0.5
 	const SILENCE_LATE = 0.15
+	## When the first day's meeting goes quiet with at most this many gifts claimed, everyone holds back this much less for its being early (Michael,
+	## Dec 30: "On Day 1 only, when hardly anyone has claimed"). Not the gifts that wait for something, nor those that stay hidden.
+	const QUIET_CLAIMS = 1
+	const QUIET_EASES = 0.8
 	## A hanging the town was sure of: this share of the votes.
 	const SURE_SHARE = 0.67
 

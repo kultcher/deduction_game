@@ -28,6 +28,7 @@ func _init() -> void:
 	_costs()
 	_evil()
 	_need()
+	_quiet()
 	print("reveal timing: %d checks, %d failures" % [_checks, _fails])
 	quit(1 if _fails > 0 else 0)
 
@@ -180,3 +181,33 @@ func _need() -> void:
 	check(need[0] > 0.0 and need[1] > need[0] and need[2] > need[1] and need[3] == need[2], "the need to tell one person grows each day, up to a point (%s)" % str(need))
 	n.confided = true
 	check(Reveal.need_to_tell(w, n) == 0.0, "until it has told one")
+
+## A quiet first day brings more people out (Michael, Dec 30). That it has gone quiet, and who has claimed, are placed.
+func _quiet() -> void:
+	var w = _town()
+	w.day = 1
+	for m in w.npcs:
+		m.claim_public = false
+	var talking := {"second_pass": false, "done": false}
+	var quiet := {"second_pass": true, "done": false}
+	var on := func(role: String, st: Dictionary) -> float:
+		w.meeting = {"nominated": [], "testimony": st}
+		return _p(_lean(w, _holder(w, role), role))
+	check(on.call("confessor", talking) < 0.01 and on.call("confessor", quiet) > 0.08, "a day 3 gift hardly ever comes out on day 1, unless the meeting goes quiet (%.3f, %.3f)" % [on.call("confessor", talking), on.call("confessor", quiet)])
+	check(is_equal_approx(on.call("warden", quiet), on.call("warden", talking)) and is_equal_approx(on.call("gravedigger", quiet), on.call("gravedigger", talking)), "not a gift that hides, nor one with nothing to tell yet")
+	var e = w.evil_team()[0]
+	w.evil_plan["bluffs"] = {e.id: "confessor"}
+	e.info_log = []
+	w.meeting = {"nominated": [], "testimony": quiet}
+	var evil_quiet: float = _lean(w, e, "confessor")
+	w.meeting = {"nominated": [], "testimony": talking}
+	check(evil_quiet > _lean(w, e, "confessor"), "evil feels it too")
+	w.npcs[3].claim_public = true
+	check(on.call("confessor", quiet) > 0.08, "with one gift claimed, still")
+	w.npcs[4].claim_public = true
+	check(on.call("confessor", quiet) < 0.01, "with two, no longer")
+	w.npcs[3].claim_public = false
+	w.npcs[4].claim_public = false
+	w.day = 2
+	var later: float = on.call("confessor", quiet)
+	check(is_equal_approx(later, on.call("confessor", talking)), "nor on any later day")

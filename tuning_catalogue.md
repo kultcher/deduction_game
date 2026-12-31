@@ -556,6 +556,8 @@ reads through another tuning constant. An unindexed value is not necessarily unu
 | `CONFIDE_MAX` | `0.3` |  | `sim/reveal_timing.gd` |
 | `SILENCE_OTHERS` | `0.5` | How much of a quiet meeting's push reaches the gifts that keep reading, and those that wait or stay hidden. First-night gifts feel all of it. | `sim/reveal_timing.gd` |
 | `SILENCE_LATE` | `0.15` |  | `sim/reveal_timing.gd` |
+| `QUIET_CLAIMS` | `1` | When the first day's meeting goes quiet with at most this many gifts claimed, everyone holds back this much less for its being early (Michael, Dec 30: "On Day 1 only, when hardly anyone has claimed"). Not the gifts that wait for something, nor those that stay hidden. | `sim/reveal_timing.gd` |
+| `QUIET_EASES` | `0.8` |  | `sim/reveal_timing.gd` |
 | `SURE_SHARE` | `0.67` | A hanging the town was sure of: this share of the votes. | `sim/reveal_timing.gd` |
 
 ## Dialogue
