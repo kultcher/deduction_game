@@ -410,6 +410,7 @@ const LINES = {
 	"ward_thanks_quiet": "And the Demon didn't even come!",
 	"ward_thanks_other_victim": "Wish it could've helped {name} too, though!",
 	"sighting_borrowed_face": "But wait, {name}'s proven good! So who was that? Who was wearing their face?",
+	"sighting_hanged_lead": "So, {subject}. Yeah, I know, already hanged! But I saw them out one night and never said:",
 	"own_face_watch": "Watched {block} {when}. Saw me! Walking about! A Changeling's got my face!",   # Michael, Dec 22
 	"own_face_seen": "Saw me! On {block}, {when}! Only it wasn't me! It's a Changeling!",   # Michael, Dec 22
 	"own_face_answer": "That wasn't me on {block} {when}! It was a Changeling! I saw it too, with my face on!",   # Michael, Dec 22

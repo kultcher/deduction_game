@@ -409,6 +409,7 @@ const LINES = {
 	"ward_thanks_quiet": "The Demon never sat down at my table.",
 	"ward_thanks_other_victim": "Pity {name} didn't draw the same luck.",
 	"sighting_borrowed_face": "Which is awkward, with {name} proven good. One does wonder who'd borrowed the face.",
+	"sighting_hanged_lead": "{subject} can't be hanged twice, I know. But I did see them out one night, and I've kept it to myself long enough:",
 	"own_face_watch": "I watched {block} {when}, and someone very handsome went by: me. A Changeling's wearing my face, and I'd like it back.",   # Michael, Dec 22
 	"own_face_seen": "I saw myself on {block} {when}. Flattering, but it wasn't me. A Changeling's borrowed my face.",   # Michael, Dec 22
 	"own_face_answer": "On {block} {when}? That was a Changeling playing my face. I saw it myself, so I'm sure of this one.",   # Michael, Dec 22
