@@ -8,6 +8,7 @@ const Seeds = preload("res://tools/fixture_seeds.gd")
 const WhyLost = preload("res://game/why_lost.gd")
 const CaseMetrics = preload("res://game/case_metrics.gd")
 const Picks = preload("res://game/card_picks.gd")
+const WhyAway = preload("res://game/why_away.gd")
 const DailyGuess = preload("res://ui/daily_guess.gd")
 const Live = preload("res://game/workshop_canvas.gd")
 const Evidence = preload("res://workshop/live_evidence.gd")
@@ -291,6 +292,7 @@ func _ruled_out() -> void:
 	check(why.reason == "missed" and why.who == "bart" and why.line == "Your board pointed to %s, the Demon, mostly by ruling out the others." % names.call("bart") and why.cards.is_empty(), "80217: no card about the Demon told the most, and the box says so (%s)" % why.line)
 	check(why.away.map(func(x): return [x.who, x.line]) == [["merrin", "This card pointed away from %s:" % names.call("merrin")], ["fenwick", "These cards pointed away from %s:" % names.call("fenwick")]], "it starts with the person the player guessed (%s)" % [why.away.map(func(x): return x.line)])
 	check(why.away.map(func(x): return x.cards.map(func(c): return c.id)) == [ids.call([118]), ids.call([31, 122])], "with Merritt seen out the night after a Minion hanged, then the two about Finnegan")
+	check(why.away.map(func(g2): return g2.cards.map(func(c): return c.why)) == [[WhyAway.DARK], [WhyAway.BURDEN_PAIR, WhyAway.CLAIM]], "each with why (%s)" % [why.away.map(func(g2): return g2.cards.map(func(c): return c.why))])
 	check(why.caveat.begins_with("This is only an estimate. Showing"), "still only an estimate")
 	check(JSON.parse_string(JSON.stringify(why)).away.size() == 2, "and it can be saved with the case")
 
@@ -318,7 +320,7 @@ func _who_first(g) -> void:
 	var none: Dictionary = heard.merged({"cards": []}, true)   # without the cards about the Demon nobody stands out
 	var shown := func(guess: String, moved: Array, about: Dictionary = {}, board: Dictionary = heard) -> Dictionary:
 		g.set_meta(DailyGuess.META_LOCKED, {"picks": [{"id": guess, "type": "demon"}]})
-		var job := {"g": g, "done": false, "result": {}, "todo": [], "board": board, "who": "bart", "people": ["fenwick", "merrin", "bart"], "odds": {"bart": 0.9}, "untrue": {}, "about": about, "moved": moved}
+		var job := {"g": g, "done": false, "result": {}, "todo": [], "board": board, "who": "bart", "people": ["fenwick", "merrin", "bart"], "odds": {"bart": 0.9}, "untrue": {}, "about": about, "raw": {}, "moved": moved}
 		WhyLost._show(job)
 		return job.result
 	var order := func(r: Dictionary) -> Array: return r.away.map(func(x): return [x.who, x.cards.map(func(c): return c.id)])
