@@ -122,6 +122,7 @@ func setup(seed_in: int, npc_count: int = 7, on_cast_ready: Callable = Callable(
 		npcs.append(n)
 		by_id[n.id] = n
 
+	load("res://sim/reasoning_style.gd").deal(self)
 	ScriptedCase.apply_homes(self)
 	ScriptedCase.apply_haunts(self)
 	# The Storyteller deals the roles, bluffs, seating, bonds and burden (sim/storyteller_deal.gd).
@@ -205,6 +206,8 @@ func _log_grimoire() -> void:
 			"align": n.alignment, "home": n.home_block, "ring": n.ring, "friends": n.friends, "rivals": n.rivals,
 			"traits": n.traits, "trait_base": n.trait_base, "secret": n.secret.get("kind", ""),
 			"red_herring": n.red_herring, "trust": snappedf(n.trust, 0.01), "secret_mod": n.secret_mod, "beloved": n.beloved})
+		if n.reasoning != "":
+			g[-1]["reasoning"] = n.reasoning
 	dlog.add("grimoire", "world", "", {"npcs": g, "bluffs": bluffs, "plan": evil_plan},
 		"Hidden setup. Demon=%s, minions=%s, bluffs=%s" % [demon_id, ", ".join(PackedStringArray(minion_ids.map(func(i): return "%s (%s)" % [i, by_id[i].role]))), str(bluffs)])
 

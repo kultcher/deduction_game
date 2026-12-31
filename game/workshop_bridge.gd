@@ -250,6 +250,9 @@ static func _listener(input: Dictionary, n, now: Dictionary, w = null) -> void:
 		# The Demon's kill nights as the town saw them, for spared suspicion (Connections.spared;
 		# Michael, Dec 13): public deaths and public claims only, the same for every listener.
 		input.listener["spared"] = spared_nights(w)
+		var style: Dictionary = preload("res://sim/reasoning_style.gd").of(w, n)
+		if not style.is_empty():
+			input.listener["reasoning_style"] = style   # how they weigh each kind of clue (Connections.styled_share)
 	for belief in n.beliefs:
 		# A neighbour it saw go in and not come out: its own eyes, weighed as everyone it tells weighs
 		# it, in the form it's told (MindAnswers.sighting_report), so telling it adds nothing twice.

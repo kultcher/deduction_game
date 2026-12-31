@@ -1740,6 +1740,17 @@ class Workshop:
 	const CONNECTIONS_ATTENTION_FLOOR = 0.5
 	const CONNECTIONS_ATTENTION_DECAY_DULL = 0.7
 	const CONNECTIONS_ATTENTION_DECAY_SHARP = 0.2
+	## Reasoning styles (sim/reasoning_style.gd; Michael, Dec 31). How many people in a town of each size have one, split between
+	## Empiricists and Believers as evenly as it goes. A size that isn't here has none.
+	const STYLED_PEOPLE = {10: 5}
+	## How much the kind of clue a style likes counts, against 1 for anyone else.
+	const STYLE_LIKED = 1.5
+	## How much the kind of clue a style passes over counts.
+	const STYLE_PASSED_OVER = 0.1
+	## Styles are at full strength with this many or more alive, and fade evenly from there (Michael, Dec 29).
+	const STYLE_FULL_ALIVE = 9
+	## With this many or fewer alive, everyone weighs clues alike again.
+	const STYLE_GONE_ALIVE = 5
 	## The lift (Michael, Dec 16: lift by badge, nominations graded, no lift for an ungraded
 	## citation): a stored case's cards count at this share of their own value instead of
 	## ACT_SQUASH's, by the Test juror's badge on the case (a player's presentation as the

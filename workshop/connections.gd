@@ -87,6 +87,7 @@ extends RefCounted
 const CoronerList = preload("res://workshop/coroner_list.gd")
 const Maniac = preload("res://workshop/maniac.gd")
 const Recency = preload("res://sim/recency.gd")
+const ReasoningStyle = preload("res://sim/reasoning_style.gd")
 const Tuning = preload("res://sim/tuning.gd")
 const CaseEval = preload("res://workshop/case_eval.gd")
 const Solver = preload("res://workshop/solver.gd")
@@ -146,6 +147,8 @@ const CORE_JOIN_SHARP: float = Tuning.Workshop.CONNECTIONS_CORE_JOIN_SHARP
 ## A stored case keeps CASE_FADE of its weight a day (more if the listener bought it:
 ## buy_in_rate), and stops counting below CASE_FLOOR.
 const CASE_FADE: float = Tuning.Workshop.CONNECTIONS_CASE_FADE
+## How little a set of clues has to say apart before a style weighs them evenly (styled_together).
+const STYLED_EVEN: float = 0.05
 const PREMISE_SHARE: float = Tuning.Workshop.PREMISE_BYSTANDER_SHARE
 const CASE_FLOOR: float = Tuning.Workshop.CONNECTIONS_CASE_FLOOR
 ## Withheld readings: the fixed cost of holding back a reading when asked (withheld).
@@ -1854,6 +1857,60 @@ static func spoken_for(listener: Dictionary, by_id: Dictionary, it: Dictionary, 
 	return out
 
 
+## Reasoning styles (sim/reasoning_style.gd; Michael, Dec 31): how much an item counts on `p` to this listener, for the kinds of clue in it. A night's
+## pile holds everyone's sightings and alibis, so where any of its cards are about them, only those say. An item with one of the listener's own
+## readings or claims in it is never passed over, except the always-on ones, which hold the whole town's.
+static func styled_share(run: Dictionary, by_id: Dictionary, it: Dictionary, p: String) -> float:
+	var style: Dictionary = run.listener.get("reasoning_style", {})
+	if style.is_empty() or it.ids.is_empty():
+		return 1.0
+	var me: String = str(run.listener.get("id", ""))
+	var named: Dictionary = run.get_or_add("styled_names", {})
+	for id in it.ids:
+		if not named.has(id):
+			named[id] = _names(by_id, [id], run.people)
+	var on: Array = it.ids.filter(func(id): return p in named[id] or str(by_id[id].get("source", "")) == p)
+	if on.is_empty():
+		on = it.ids
+	var share: float = 0.0
+	for id in on:
+		share += ReasoningStyle.weight(style, by_id[id], me, named[id]) / on.size()
+	var theirs: bool = str(it.kind) not in ALWAYS_ON and it.ids.any(func(id): return str(by_id[id].get("source", "")) == me)
+	return maxf(share, 1.0) if theirs else share
+
+
+## What each person's part of an item counts at, once attention (`att`, or `faded` for those it differs for) and a style have both had their say:
+## {person: share}, only where a style changes it.
+static func styled_shares(run: Dictionary, by_id: Dictionary, it: Dictionary, lean_in: Dictionary, att: float, faded: Dictionary) -> Dictionary:
+	if run.listener.get("reasoning_style", {}).is_empty():
+		return faded
+	var out: Dictionary = faded.duplicate()
+	for p in lean_in:
+		var share: float = styled_share(run, by_id, it, p)
+		if not is_equal_approx(share, 1.0):
+			out[p] = float(faded.get(p, att)) * share
+	return out
+
+
+## What a set of items says together, beyond what each says alone, is a correction to those clues' own values: often that two of them say the same
+## thing. So a style scales it as it scales them, by how much each says of that person. Left whole, it went on taking off in full what the clues no
+## longer added (seed 300007, Day 2). Where they say nothing apart, it's their plain average.
+static func styled_together(run: Dictionary, by_id: Dictionary, together: Array, values: Dictionary, lean_in: Dictionary) -> Dictionary:
+	if lean_in.is_empty() or together.is_empty() or run.listener.get("reasoning_style", {}).is_empty():
+		return lean_in
+	var out: Dictionary = {}
+	for p in lean_in:
+		var whole: float = 0.0
+		var kept: float = 0.0
+		for it in together:
+			if values.has(it.key) and not values[it.key].impossible:
+				var says: float = absf(float(values[it.key].lean.get(p, 0.0))) + STYLED_EVEN / together.size()
+				whole += says
+				kept += says * styled_share(run, by_id, it, p)
+		out[p] = float(lean_in[p]) * (kept / whole if whole > 0.0 else 1.0)
+	return out
+
+
 ## The lift (Michael, Dec 16: lift by badge, nominations graded, no lift for an ungraded
 ## citation): per card id, the fraction of its own value a stored case puts outside the acting
 ## squash. A case's badge (its lift_cat, the Test juror's category: CaseLift) gives its cards a
@@ -1994,7 +2051,7 @@ static func refresh(view: Dictionary, case_data: Dictionary, listener: Dictionar
 			v = {"lean": centred, "impossible": false}
 		# Attention (Michael, Dec 15): an item counts by how fresh its cards are in the listener's mind.
 		var att: float = attention(listener, by_id, it)
-		var faded: Dictionary = {} if v.impossible else spoken_for(listener, by_id, it, v.lean, att)
+		var faded: Dictionary = {} if v.impossible else styled_shares(run, by_id, it, v.lean, att, spoken_for(listener, by_id, it, v.lean, att))
 		if (att < 1.0 or not faded.is_empty()) and not v.impossible:
 			var scaled: Dictionary = {}
 			for p in v.lean:
@@ -2029,6 +2086,7 @@ static func refresh(view: Dictionary, case_data: Dictionary, listener: Dictionar
 	Profiler.close(part)
 	var memory: Dictionary = own.memory
 	own.erase("memory")
+	own.lean = styled_together(run, by_id, item_list.filter(func(it): return it.key in own.seed or it.key in own.members), values, own.lean)
 	for p in own.lean:
 		total[p] += float(own.lean[p])
 	# Stored cases: what each says together beyond its cards' own values, at its weight.
@@ -2191,7 +2249,7 @@ static func _drop_card_fixed_core(view: Dictionary, case_data: Dictionary, liste
 					centred[p] = float(lean_used[p]) * (1.0 if p in aimed else PREMISE_SHARE)
 				lean_used = centred
 			var att: float = attention(listener, by_id, it)
-			var faded: Dictionary = {} if v.impossible else spoken_for(listener, by_id, it, lean_used, att)
+			var faded: Dictionary = {} if v.impossible else styled_shares(run, by_id, it, lean_used, att, spoken_for(listener, by_id, it, lean_used, att))
 			if (att < 1.0 or not faded.is_empty()) and not v.impossible:
 				var scaled: Dictionary = {}
 				for p in lean_used:
@@ -2279,6 +2337,7 @@ static func _drop_card_fixed_core(view: Dictionary, case_data: Dictionary, liste
 								beyond -= float(values_wo[k].lean.get(p, 0.0))
 							if not is_zero_approx(beyond):
 								core_wo.lean[p] = beyond
+				core_wo.lean = styled_together(run, by_id, core_keys_wo.map(func(k): return new_by_key[k]), values_wo, core_wo.lean)
 	var core_lean: Dictionary = core_wo.get("lean", {})
 	for p in core_lean:
 		total[p] += float(core_lean[p])
@@ -2814,6 +2873,10 @@ static func cases(run: Dictionary, item_list: Array, values: Dictionary, own: Di
 			# No world allows these cards together: the case says nothing as a whole.
 			entry["impossible"] = true
 		else:
+			# Under a style, what the case adds counts as its own clues do, with the core's when it's judged with them.
+			if not run.listener.get("reasoning_style", {}).is_empty():
+				var with_: Array = _union(cs.keys, state["keys"] if step.merged else [])
+				added = styled_together(run, run.by_id, item_list.filter(func(it): return it.key in with_ or it.ids.any(func(id): return id in cs.extra)), values, added)
 			state = step.next
 			for p in added:
 				var x: float = cs.weight * float(added[p])

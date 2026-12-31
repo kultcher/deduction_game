@@ -7,6 +7,7 @@ var id = ""
 var name = ""
 var pron = "they"
 var style = "plain"
+var reasoning = ""        # how they weigh clues (sim/reasoning_style.gd): "", "empiricist" or "believer"
 var blurb = ""
 var traits = {}          # rolled case values, 0..1 (privacy, gossip, confidence, insight, composure)
 var trait_base = {}      # cast baseline, for the dev log

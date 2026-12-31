@@ -867,6 +867,11 @@ reads through another tuning constant. An unindexed value is not necessarily unu
 | `CONNECTIONS_ATTENTION_FLOOR` | `0.5` | Attention (Michael, Dec 15): a deduction from others' cards counts by how fresh they are in the listener's mind, ATTENTION_FLOOR + (1 - floor) * exp(-days * decay), days since its newest card was learned or brought up again (a presentation, a nomination's or an accusation's stated reasons). The decay runs from ATTENTION_DECAY_DULL at Insight 0 to ATTENTION_DECAY_SHARP at Insight 1. Its own readings and the core count in full. | `game/case_news.gd`, `workshop/connections.gd` |
 | `CONNECTIONS_ATTENTION_DECAY_DULL` | `0.7` |  | `game/case_news.gd`, `workshop/connections.gd` |
 | `CONNECTIONS_ATTENTION_DECAY_SHARP` | `0.2` |  | `game/case_news.gd`, `workshop/connections.gd` |
+| `STYLED_PEOPLE` | `{10: 5}` | Reasoning styles (sim/reasoning_style.gd; Michael, Dec 31). How many people in a town of each size have one, split between Empiricists and Believers as evenly as it goes. A size that isn't here has none. | `sim/reasoning_style.gd` |
+| `STYLE_LIKED` | `1.5` | How much the kind of clue a style likes counts, against 1 for anyone else. | `sim/reasoning_style.gd` |
+| `STYLE_PASSED_OVER` | `0.1` | How much the kind of clue a style passes over counts. | `sim/reasoning_style.gd` |
+| `STYLE_FULL_ALIVE` | `9` | Styles are at full strength with this many or more alive, and fade evenly from there (Michael, Dec 29). | `sim/reasoning_style.gd` |
+| `STYLE_GONE_ALIVE` | `5` | With this many or fewer alive, everyone weighs clues alike again. | `sim/reasoning_style.gd` |
 | `CONNECTIONS_LIFT_WEAK` | `0.8` | The lift (Michael, Dec 16: lift by badge, nominations graded, no lift for an ungraded citation): a stored case's cards count at this share of their own value instead of ACT_SQUASH's, by the Test juror's badge on the case (a player's presentation as the player saw it; an NPC nomination graded on its cited cards). Weak, moderate, and strong or damning; no badge or contradicts: no lift. It fades by CONNECTIONS_CASE_FADE a day. | `workshop/connections.gd` |
 | `CONNECTIONS_LIFT_MODERATE` | `0.9` |  | `workshop/connections.gd` |
 | `CONNECTIONS_LIFT_STRONG` | `1.0` |  | `workshop/connections.gd` |
