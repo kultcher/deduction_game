@@ -11,7 +11,7 @@ re-baselines down.
 | Odette | **Approved** (Michael, Dec 29), on the branch |
 | Agnes, Edda, Greta, Lian, Nisha | **Talk through a more distinctive voice with Michael first,** before drafting anything (Michael, Dec 28) |
 | Kiran | **Approved** (Michael, Dec 29), on the branch `claude/voice-pass-2` |
-| Finnegan | With Michael |
+| Finnegan | **Approved** (Michael, Dec 31), on the branch `claude/voice-pass-2` |
 | Bartholomew, Constance, Howell, Jory, Merritt | To come |
 
 **How far to go, from what he kept and changed in Desmond:** a chatty line with character stays, and a new one can join it as another wording. A modern
@@ -200,53 +200,33 @@ lifting". His favorites are the two about being clever or only busy, and countin
 | There's still a live read where {demon} is the Demon; even so, the smart money shifts my view on {target}. | I can still picture {demon} as the Demon. Even so, you've changed how I see {target}. |
 | Flattered by the defense, though that card's a bit thin to clear the table. | I appreciate the defense, but I'm not sure that argument is doing me any favors. |
 
-## Finnegan (with Michael)
+## Finnegan (approved)
 
-**Does he read as AI? Yes, for much the same reason as Kiran.** Nearly 200 of his 508 lines reach for the theatre: stage, curtain, act, cast,
-villain of the piece. More than half have an exclamation mark. His entry in the voice bible has him as a storyteller, not an actor, and says he
-drops the performance after a tragedy; his grief lines didn't. The changes move him from the stage to the tavern, telling tales, and let him go quiet
-when someone's dead. "Not a single dragon slain before breakfast" is the voice to aim for, and it stays.
+Settled by Michael on Dec 31. **The theatre stays.** The first draft moved him from the stage to the tavern in 35 lines, most of the ones heard most often, and Michael worried that
+he'd end up a mishmash of two voices. Going back to one well is a fair way to draw a character, he said, as long as it isn't forced. So only lines with some other fault changed: his grief
+(he drops the act when someone's dead), three lines nearly the same in every voice, and a few that were hard to follow. He says "villain of the piece" in about seven lines, as a catchphrase.
 
-| # | Before | After |
-|---|---|---|
-| F1 | Ah, our investigator enters stage left! What's the inquiry? | Ah, sit, sit! You look like someone who's been listening to dull people all day. |
-| F2 | Well met! Gathering threads for the next act? | Well met! Ask me anything you like, and I'll try to keep it under an hour. |
-| F3 | Back for an encore, are we? Keep it brisk, then. | You'll get the short version today, my friend. I save the long ones for people I like. |
-| F4 | No curtain call for poor {victim}... a dear friend gone in the dark. Help me see this fiend unmasked. | I had a story saved up for {victim}. I'd been looking forward to telling it. Ask me what you came to ask. |
-| F5 | A grim dawn after losing {victim}. Even my spirits are hard-pressed to find a light note this morning. | {victim}'s dead. I've a story for most mornings, but not for this one. |
-| F6 | Watching {executed} take that final drop... a heavy chapter for this town. Where does our inquiry turn? | We hanged {executed}. I've told a great many stories with a hanging in them. It's another thing when you knew them. |
-| F7 | Ah. After the turn you played on me earlier, forgive me if the applause is muted. What now? | Ah. I've been working on the story of what you did to me earlier. You don't come out of it well. What now? |
-| F8 | Still drawing breath thanks to good warding! You've earned a front-row seat to anything I can help with. | I'm alive, and it's your doing! I'll be telling that one until they bury me. Ask me anything, my friend. |
-| F9 | Call it a storyteller's instinct—I can't put my finger on it, but something's off about {subject}. | Every story has someone in it you oughtn't to trust, and I keep glancing at {subject}. Don't ask me why. |
-| F10 | Between us, my friend, I have my doubts about {subject}. | Between us, my friend, I'd believe about half of what {subject} tells me. And I'm generous. |
-| F11 | Ah, a gentleman never reviews the rest of the cast unprompted! | Me, with nothing to say about my neighbors? Mark the day, my friend. It won't come again. |
-| F12 | Where I wander after curtain-call is my own affair, my friend. | Where I go at night makes a wonderful story, and you're not getting it. |
-| F13 | A gentleman's nocturnal itinerary is hardly public property. | Ask me about the goose and the bishop, my friend. Don't ask me about my nights. |
-| F14 | Some chapters are not yet ready for publication, my friend. | Even I know when to stop talking, my friend. It's happened twice. |
-| F15 | My friend, you're grasping at straws—it quite spoils the suspense, and my patience! | I knew a fellow who guessed at the end of every story. Nobody told him a second one. Leave it be, my friend. |
-| F16 | Why do you keep shouting titles from the script at me? | You do know the town's full of people who'd enjoy this game more than I am? |
-| F17 | Half our cast parades through {places} every week! Producing {item} is a prop, my friend, not a confession! | Half the town's in and out of {places} every week, my friend! Finding {item} tells you that somebody lives here. |
-| F18 | Ah, a clue from someone else's wardrobe entirely! | That's out of somebody else's story, my friend, not mine! |
-| F19 | You stitch stray stage-props from half the village into a noose! Any shadow abroad that night could have tracked them in or planted them as a frame-up! | You've picked up every scrap in the village and told a story with me in it! Anyone abroad that night could have tracked them in, or left them there to frame me. |
-| F20 | Paired with your main act, those shadowy dealings around {target} are devilishly hard to wave aside! | On its own it was only gossip, and I should know! But beside the rest of your proof, I can't wave {target}'s dealings away. |
-| F21 | Atmosphere and side-glances make lively theater, my friend, not a real case. | I've built whole stories out of less, my friend. That's how I know it isn't proof. |
-| F22 | Recall the clues already on our stage: {recap}. | Let me tell it from the start, friends: {recap}. |
-| F23 | {subject} has taken their final bow, alas. | {subject}'s gone. I keep telling stories about them. It helps, a little. |
-| F24 | ...Alas, my grand scoop evaporated into tavern grumbling over the price of bread! | ...And that's all there was to it. The price of bread. I've told better ones, I know. |
-| F25 | Every thread ties off cleanly! A watertight third act; I'm wholly convinced. | I kept waiting for the hole in it, and there isn't one! I'm convinced, my friend. |
-| F26 | Your telling fits the facts on stage and changes how I see {target}, even if a rival twist could still lurk in the wings. | That's a better story than the one I'd been telling myself about {target}! I'll not swear it's the only one. |
-| F27 | The finale only lands if we grant the extra leaps you've written in! | It's a grand ending, but you've skipped the part where you prove it! |
-| F28 | A labyrinthine plot! Halfway through the turns you lost me, though perhaps a sharper eye sees it. | I've lost people halfway through a story before. It's never happened to me until now! I won't say you're wrong, mind. |
-| F29 | Far from pinning {target}, those clues swing the spotlight straight toward {rival}! | Those clues don't pin {target} at all! If they point at anyone, it's {rival}. |
-| F30 | Far from clearing {target}, those clues swing the spotlight straight toward {rival}! | Those clues don't clear {target} at all! If they do anything, they point at {rival}. |
-| F31 | Mind you, {subject}'s cameo elsewhere {when} argues strongly against them striking the blow! | But {subject} was seen elsewhere {when}! Unless they can be in two places at once, that's hard to get around. |
-| F32 | {subject}'s wanderings suit a {role}'s part nicely, though costume alone isn't proof! | {subject}'s wanderings would suit a {role} nicely! Mind you, I could tell that story about most of us. |
-| F33 | The footfalls tilt the story neatly toward your telling, persuasive if not final proof! | Who was out, and where, does favor your telling! I wouldn't call it proof, but it's a good deal more than a story. |
-| F34 | I caught that monologue at the meeting! My review stands unchanged. | I heard it at the meeting! You told it well, and I still think what I thought. |
-| F35 | We've walked through this very script already, and my verdict stands. | You've told me that one already, my friend. I of all people can't complain, but my answer hasn't changed. |
+His line about the price of bread waits for the gossip change below.
+
+| Before | Now |
+|---|---|
+| Some chapters are not yet ready for publication, my friend. | That scene isn't ready for an audience, my friend. |
+| A gentleman's nocturnal itinerary is hardly public property. | A gentleman's nocturnal itinerary ought not be a public affair. |
+| Call it a storyteller's instinct—I can't put my finger on it, but something's off about {subject}. | Every story has someone in it you oughtn't to trust, and I keep glancing at {subject}. Don't ask me why. |
+| Between us, my friend, I have my doubts about {subject}. | Between us, my friend, I'd believe about half of what {subject} tells me. And I'm generous. |
+| My friend, you're grasping at straws—it quite spoils the suspense, and my patience! | I knew a fellow who guessed at the end of every story. Nobody told him a second one. Leave it be, my friend. |
+| Why do you keep shouting titles from the script at me? | You can't shout out every part in the play and wait for me to bow! |
+| Mark my words, {name} has a part in this play we've yet to see. Watch their house on {block} tonight, and see if they make an exit in the dark. Do that, and the curtain rises on my gift! | Mark my words, {name} has a part in this we've yet to see. Watch their house on {block} tonight, and see if they go out. Do that, and the curtain rises on my gift! |
+| Half our cast parades through {places} every week! Producing {item} is a prop, my friend, not a confession! | Half our cast parades through {places} every week! Finding {item} doesn't give me the leading role in a murder. |
+| Paired with your main act, those shadowy dealings around {target} are devilishly hard to wave aside! | On its own it fades into the background, but with the rest of your case behind it, I can't wave {target}'s dealings away! |
+| {subject} has taken their final bow, alas. | {subject}'s gone. I keep telling stories about them. It helps, a little. |
+| No curtain call for poor {victim}... a dear friend gone in the dark. Help me see this fiend unmasked. | I had a story saved up for {victim}. I'd been looking forward to telling it. Ask me what you came to ask. |
+| A grim dawn after losing {victim}. Even my spirits are hard-pressed to find a light note this morning. | {victim}'s dead. I've a story for most mornings, but not for this one. |
+| Watching {executed} take that final drop... a heavy chapter for this town. Where does our inquiry turn? | We hanged {executed}. I've told a great many stories with a hanging in them. It's another thing when you knew them. |
 
 ## About everyone
 
 - **Night Watch and Wakeman lines are left out of this pass.** The two roles are becoming one, so those lines are done with Quill's change. Odette's "thrilling as damp cobblestones are" waits for it.
 - **Three lines are nearly the same in all fifteen voices:** "something's off about {subject}", "I have my doubts about {subject}" and "grasping at straws". The last was forced: a test required the phrase from every voice. It no longer does. Each voice gets its own as it comes up.
 - **At least 35 spoken lines have only the shared wording,** the same from everyone, such as the answers to "This case" and passing on what someone said before they died. They need new lines for all fifteen, as a batch at the end.
+- **"The price of bread" is going** (Michael, Dec 31): a useless piece of gossip becomes a daytime sighting, a trait of someone else's, or somewhere they go off work. With Beadle.
