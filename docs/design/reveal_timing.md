@@ -18,6 +18,8 @@
 **What stays as it is:**
 - **Filling the silence.** When the town has learned little by the end of the speaking round, people are readier to come out. Michael counts on this, as so many roles wait for about day 3. **It hurries first-night gifts most, and hardly moves the roles that
   wait for something to happen** (the Warden, and every gift still waiting to fire: Coroner, Sexton, Chronicler, Gravedigger, Medium, Magistrate and Psychologist). Otherwise a quiet first meeting would bring the late roles out on day 1 after all (Beadle's point; Michael agreed, Dec 29).
+- **A quiet first day pushes harder** (Michael, Dec 30: "On Day 1 only, when hardly anyone has claimed, the quiet meeting pushes harder. Nothing changes in a town that's already talking"). When the first meeting goes quiet with at most one gift claimed,
+  most of what holds someone back for its being early falls away, evil included. It doesn't touch the gifts that wait for something or stay hidden.
 - Someone claims at once if another person claims their gift.
 - Everyone is much readier with four or fewer alive.
 - Someone who has promised to tell the player first waits for that.
