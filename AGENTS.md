@@ -34,6 +34,7 @@ Agents run in separate sessions and do not share memory. **Handoff entries in
 | **Argon** (Gemini, performance) | Performance (C# solver kernels, profiling, caching, vectorisation) and targeted fixes/analysis assigned by Michael. Branches: `argon/<topic>`. |
 | **Lantern** | The belief model (`workshop/connections.gd`, `docs/belief_model.md`). Must review any change that alters what NPCs believe, not just speed. |
 | **Beadle** | NPC behaviour: nominations, votes, accusations, defences, disclosure, evil play, night movement (`sim/mind*.gd`, `sim/evil.gd`, `sim/social.gd`). |
+| **Verger** (under Beadle) | Builds the agreed gift changes from Part 3 of `docs/roles/`, one gift per PR. Beadle reviews them before Bailiff. |
 | **Quill** | Evidence and challenges: reading challenges, graded test, evidence types, Test juror. |
 | **Herald** | UI, case board, Workshop UI, art integration, dialogue and voices (`docs/DIALOGUE_DESIGN.md`), onboarding and the guided tutorial. |
 | **Limner** (visuals) | Shaders, portrait art treatment, paper-puppet rigs and movement, animation, putting art in the game. Directs Artisan and reviews its PRs. Presentation only; never alters simulation or golden. |
