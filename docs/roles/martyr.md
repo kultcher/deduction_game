@@ -1,10 +1,10 @@
 # Martyr
 
-**Status:** draft for Michael (Dec 31, 2026). Not checked by the leads yet. Written by Claude-Vicar.
+**Status:** Michael's comments are in (Dec 31, 2026). Not checked by the leads yet. Written by Claude-Vicar.
 
 - **Part 1 is how it should work:** Michael's rulings, dated. How people should *read* a Martyr was only partly written up, so the sections marked *(proposed)* are mine.
 - **Part 2 is how it works today,** read from the code (Dec 31), with figures from 32 test games.
-- **Part 3 is where the two differ,** with my questions.
+- **Part 3 is where the two differ.**
 
 The rules every role shares are in [general_rules.md](general_rules.md). The original design is in [martyr_rework.md](../archive/design/martyr_rework.md).
 
@@ -85,7 +85,12 @@ A Martyr that means to step in has to vote no. So someone who votes no on a hang
 
 - **Its bluff is to declare for someone good.** Nothing happens, so the wrong hanging looks right.
 - **Once per case for the whole team,** and never for a teammate.
-- **Two kinds** (Nov 29): one given the Martyr as its bluff, which plays around it on purpose, and one that has claimed nothing and grabs it on the spot, which is rare.
+- **Only when the Martyr is one of evil's own bluffs** (Michael, Dec 31: "have evil never bluff Martyr unless it's in their bluffs, so this situation should never come up"). Evil's bluffs aren't in play, so it can never clash with a real Martyr. This ends the rare grab on the spot
+  that Michael allowed on Nov 29.
+- **It chooses its moment** (Michael, Dec 31):
+  - it favours a hanging where the lie is worth most: when the condemned is one of its frames, or when the town was split;
+  - it holds off while a claimed Gravedigger is alive, since that night's reading could expose it;
+  - a careless one doesn't stop to think.
 
 ---
 
@@ -143,10 +148,13 @@ It hides like other gifts that aren't information: a good deal on day 1, less on
 
 # Part 3. Where they differ
 
-**Questions for Michael:**
+*Michael answered the draft's two questions on Dec 31. Neither change is built.*
 
-1. **Should evil check who else is the Martyr first?** Today it can declare after a real Martyr has died saving someone, when everyone would know it was lying. *I'd have it never do so once a Martyr has been proven. If somebody good has only claimed it, I'd leave that to the rare double claim
-   evil already makes with other gifts.*
+| | Should | Does today | Who |
+|---|---|---|---|
+| 1 | Evil bluffs the Martyr only when it's one of its own bluffs. | Anyone evil who has claimed nothing can grab it on the spot, 1 time in 10, even after a real Martyr has died saving someone. | Beadle |
+| 2 | It chooses its moment: for a frame, or when the town was split, and not while a claimed Gravedigger is alive. A careless one doesn't stop to think. | A coin toss, 3 good nominees in 10. | Beadle |
 
-2. **Should evil choose its moment, not flip a coin?** *I'd have it favour hangings where the lie is worth most: when the condemned is one of its frames, or when the town was split and some may regret it. It would hold off when a Gravedigger has claimed and is still alive, since the reading that night could
-   expose it. A careless one wouldn't stop to think.*
+**For Beadle, on row 1:** it covers every way evil could come by the Martyr, so please check changing a bluff and the deliberate double claim too, not only `grab_chance`. A good person's safety lie may still claim it.
+
+*When it reveals is part of [reveal_timing.md](../design/reveal_timing.md), also Beadle's.*
