@@ -8,7 +8,7 @@ const C = preload("res://sim/content.gd")
 const Seeds = preload("res://tools/fixture_seeds.gd")
 const Evil = preload("res://sim/evil.gd")
 const Secret = preload("res://sim/false_dead_secret.gd")
-const Burdens = preload("res://sim/burdens.gd")
+const Cards = preload("res://workshop/live_assessment_cards.gd")
 
 var checks := 0
 var fails := 0
@@ -50,6 +50,16 @@ func _init() -> void:
 	var guesses: Dictionary = gives.call("")
 	check(guesses.keys().any(func(k): return k.begins_with("gift:")) and guesses.keys().any(func(k): return k.begins_with("burden:")), "knowing nothing, it guesses at a gift or a Burden (%s)" % str(guesses))
 	check(not guesses.keys().any(func(k): return k.trim_prefix("gift:") in ours) and not guesses.has("burden:delusional"), "never a teammate's bluff, nor Delusional")
+	# Whatever it can say, the Workshop's card takes, or the card would give the bluff away (Herald, Dec 31).
+	var every := {}
+	var town: Array = w.case_script.town
+	for role in C.ROLES:
+		w.case_script.town = w.case_script.town + ([role] if str(C.ROLES[role].get("align", "")) == "good" and not role in w.case_script.town else [])
+	for i in 600:
+		var o: Dictionary = Secret.option(w, n, dd, "")
+		every[str(o.item.get("role", o.item.get("secret", "")))] = o.item.type
+	w.case_script.town = town
+	check(every.keys().all(func(k): return k in (C.GOOD_ROLES if every[k] == "gift" else Cards.CLAIMABLE_BURDENS)), "every gift and Burden it can name is one the Workshop's card takes (%s)" % str(every))
 	Seeds.inject_claim(frame, frame.role)
 	var framed: Dictionary = gives.call(frame.id)
 	check(framed.keys().filter(func(k): return k.begins_with("gift:")) == ["gift:" + frame.role], "it gives the dead the gift its frame claims (%s)" % str(framed))

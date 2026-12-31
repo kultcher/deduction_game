@@ -45,10 +45,11 @@ static func _gift(w, n, dd, frame: String, raw: bool) -> Dictionary:
 	if dd.claim_public or w.public_claims.any(func(c): return str(c.who) == dd.id) or dd.info_log.any(func(e): return e.get("shared", false)) \
 			or dd.told_to.keys().any(func(k): return str(k) == "medium|gift" or str(k).begins_with("medium|guard:")):
 		return {}
+	# Only a gift the Workshop's card takes (C.GOOD_ROLES), or the card would give it away (Herald, Dec 31).
 	var ours: Array = []
 	for x in _team(w):
 		ours.append_array([str(x.claimed_role), str(w.evil_plan.get("bluffs", {}).get(x.id, ""))])
-	var fits := func(r: String) -> bool: return r != "" and not r in ours and str(C.ROLES.get(r, {}).get("align", "")) == "good" and not (raw and r == str(dd.role))
+	var fits := func(r: String) -> bool: return r != "" and not r in ours and r in C.GOOD_ROLES and not (raw and r == str(dd.role))
 	var why: String = ""
 	var role: String = "" if raw else _evil().known_role(n, dd)
 	if role == "" and not raw:
