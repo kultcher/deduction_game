@@ -109,9 +109,12 @@ What the Storyteller chooses, and why, is in [storyteller.md](../design/storytel
 
 **Working gift.**
 - **Nothing it heard was false:** all clear.
-- **Something was, and it heard at least two statements:** one false one and one other, both at random. The Storyteller has no say.
-- **It heard only one statement:** no reading if it was false, all clear if it was true.
-- **It heard nothing:** no reading.
+- **Something was:** a false one, at random, beside one the Storyteller chooses. That's something true the town can check. Leaning evil, it's something true that nobody can back up,
+  from whoever the town ranks nearest in suspicion to the one who said the false one, and never from that same person. If nothing fits, any other at random.
+- **It heard fewer than two statements:** no reading. The same goes for a broken gift and for a bluffer.
+
+**What the town can check:** a sighting someone else good also had, or that the person seen has owned up to; a night at home someone good watched; a reading that points the same way as
+one somebody else good has told, or that names someone publicly shown to be good or evil.
 
 **What counts as false.** A reading is false if its answer was wrong, whatever the reason: poison, Delusion, a Marked soul or the Red Herring. A sighting by a good person counts as true even when what they saw was a Changeling in a stolen face.
 
@@ -175,18 +178,18 @@ The hints it can give are "a gift for reading people" and "a gift of light again
 | `Roles.PSYCHOLOGIST.conversation_nudge` | 0.5 | How much readier it is to talk to people |
 | `Evil.KILL_CLAIM_BY_ROLE` | 2.0 | What a claim is worth to the Demon |
 
-**Tests:** `test_psychologist_pair`, `test_roles_people`, `test_joint_reasons`, `test_kill_score_roles`.
+**Tests:** `test_psychologist_picks`, `test_psychologist_pair`, `test_roles_people`, `test_joint_reasons`, `test_kill_score_roles`.
 
 ---
 
 # Part 3. Where they differ
 
-*Michael answered the draft's four questions on Dec 30 and 31. None of this is built.*
+*Michael answered the draft's four questions on Dec 30 and 31. Rows 1 and 2 are built.*
 
 | | Should | Does today | Who |
 |---|---|---|---|
-| 1 | The Storyteller chooses a working one's pair: a false statement with one the town can check or, leaning evil, one just as believable that nobody can back up. | Both are random. | Quill |
-| 2 | With only one statement heard, there's no reading, for a real one, a broken one or a bluffer. | Silence means it was false. | Quill, and Beadle for the bluff |
+| 1 | The Storyteller chooses a working one's pair: a false statement with one the town can check or, leaning evil, one just as believable that nobody can back up. | **Built** (Quill). | Quill |
+| 2 | With only one statement heard, there's no reading, for a real one, a broken one or a bluffer. | **Built** for all three (Quill). | Quill |
 | 3 | Evil's bluff usually busses a teammate hanged that day, or one evil has given up on. | It never does so on purpose. It names a teammate in about 1 pair in 8, when it has little else. | Beadle |
 | 4 | Naming its frame, it picks the statement the town trusts most to go beside it. | Random. | Beadle |
 | 5 | With nobody to bus or frame, it says "nothing was false" about 1 night in 4 on Day 1 and 1 in 10 after. Otherwise it names two good people, those whose words hurt evil first, and readings before sightings. | 40% "nothing false" on any day, or never if a teammate lied that day. The two people are random. | Beadle |

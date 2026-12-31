@@ -1,0 +1,24 @@
+# The Psychologist's pair, and its silence (Claude-Quill)
+
+**Base:** main at 422d82d89. **Status:** built, not yet a PR. **Next:** Lantern on the judge, then golden. **From:** docs/roles/psychologist.md, Part 3, rows 1 and 2 (Michael, Dec 30, through Vicar and
+Seneschal).
+
+## What changed
+
+1. **The Storyteller chooses a working one's pair.** Beside the false statement goes something true the town can check. Leaning evil, it's something true that nobody can back up, from someone the
+   town trusts about as much.
+2. **Fewer than two statements heard, no reading,** for a working gift, a broken one and a bluffer alike (agreed with Beadle, who builds rows 3 to 5 on top of this).
+
+## Small calls made on Michael's behalf
+
+- **Which false statement** it names is still random. Only what goes beside it is chosen.
+- **"The town can check"** needs someone good and alive, other than the speaker, who saw it too or watched that house; or the person seen has owned up; or a told reading points the same way; or
+  it names someone publicly shown to be good or evil. What the person seen privately knows doesn't count.
+- **"Just as believable"** goes by where the two speakers stand in the town's suspicion.
+- **Leaning evil, never both from the one who said the false thing,** since that would catch them outright, unless nothing else was heard.
+- **No new tuned value.**
+
+## Checked
+
+- `test_psychologist_picks` (new, 9 s, on the fast list): 25 checks.
+- `test_roles_people` (its "nothing was false" check now hears two statements), `test_psychologist_pair`, `test_storyteller_batch5`.
