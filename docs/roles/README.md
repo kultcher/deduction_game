@@ -37,8 +37,9 @@ Start with [general_rules.md](general_rules.md), which every role builds on.
 | [Martyr](martyr.md) | Michael's comments are in (Dec 31); unchecked by the leads |
 | [Sexton](sexton.md) | Michael's comments are in (Dec 31); unchecked by the leads |
 | [Veteran](veteran.md) | Michael's comments are in (Dec 31); unchecked by the leads |
+| [Diviner](diviner.md) | Experimental. To replace the Dowser and take its name, once Michael has played it (Dec 31); unchecked by the leads |
 
 **When each role reveals its gift** is in [reveal_timing.md](../design/reveal_timing.md) (Michael, Dec 29).
 
-The rest follow one at a time, each after Michael has commented on the last. The Storyteller's
+Every good gift now has its file, except the Hearthwitch, which is benched. The Storyteller's
 choices for every role are in [storyteller.md](../design/storyteller.md).
