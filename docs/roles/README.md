@@ -35,6 +35,7 @@ Start with [general_rules.md](general_rules.md), which every role builds on.
 | [Psychologist](psychologist.md) | Michael's comments are in (Dec 31); unchecked by the leads |
 | [Warden](warden.md) | Michael's comments are in (Dec 31); unchecked by the leads |
 | [Martyr](martyr.md) | Michael's comments are in (Dec 31); unchecked by the leads |
+| [Sexton](sexton.md) | Draft, waiting for Michael's comments (Dec 31); unchecked by the leads |
 
 **When each role reveals its gift** is in [reveal_timing.md](../design/reveal_timing.md) (Michael, Dec 29).
 
