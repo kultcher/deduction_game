@@ -151,9 +151,12 @@ The hints it can give are "a night-sight gift", "a gift of the dead" and "a gift
 | Someone evil is framing, seen out near the murder | 1.5 |
 | Nothing new, if they'd told readings | 0.8 |
 | Someone good they openly distrusted | 0.8 |
+| A gift, or a Burden, that they never told the town | 0.8 |
 | They were home | 0.4 |
 
 - **After its first frame,** it offers another only about half the time.
+- **Which gift or Burden** (`sim/false_dead_secret.gd`): what the dead told evil in private, if anything. Otherwise the one evil's frame has claimed, so the frame looks like a liar, which counts as a frame. Otherwise a guess that crosses nobody evil knows of.
+  Never one a teammate claims or means to claim, and never one the town knows of already. It's said once, and nobody evil says otherwise later.
 
 ## The values
 
@@ -173,10 +176,10 @@ The hints it can give are "a night-sight gift", "a gift of the dead" and "a gift
 
 # Part 3. Where they differ
 
-*Michael answered all five of the draft's questions on Dec 29. Rows 1 to 4 and 6 are built (Dec 29; Part 2 describes them), and so is a real Medium's half of row 5.*
+*Michael answered all five of the draft's questions on Dec 29. All six rows are built; Part 2 describes them.*
 
 | | Should | Does today | Who |
 |---|---|---|---|
-| 5 | With nothing better left, it can learn their real gift, or a Burden they never told. Evil can bluff the same. | A real one does (**built**). Evil's bluff doesn't yet. | Quill, with Beadle (the bluff), Lantern (the judge) and Herald (the words, approved by Michael Dec 31) |
+| 5 | With nothing better left, it can learn their real gift, or a Burden they never told. Evil can bluff the same. | **Built** (Dec 31). | Quill, with Beadle (the bluff), Lantern (the judge) and Herald (the words, approved by Michael Dec 31) |
 
 **The order when little is left** *(small call, Vicar)*: their gift or Burden comes before "they were home", which comes before nothing at all.

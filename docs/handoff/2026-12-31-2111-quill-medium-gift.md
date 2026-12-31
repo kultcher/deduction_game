@@ -1,6 +1,6 @@
 # The Medium learns the dead's gift or Burden (Claude-Quill)
 
-**Base:** main at a0332b2dd. **Status:** a real Medium's side and the judge's are built; no PR yet. **Next:** Beadle's bluff on this branch, then a golden slot. Herald's card goes on top.
+**Base:** main at a0332b2dd. **Status:** a real Medium's side and the judge's are built; no PR yet. **Next:** a golden slot; evil's bluff is in. Herald's card goes on top.
 **From:** docs/roles/medium.md, Part 3, row 5 (Michael, Dec 29 and 30; the words Dec 31, through Herald).
 
 ## What changed
@@ -13,7 +13,13 @@ that they were home, then nothing.
 **The judge (Lantern, `workshop/medium_told.gd`)** reads either as the Medium's own reading about the dead person. From a good Medium whose gift worked it's true, the dead person was good, and
 anyone living who claims the same gift or Burden lied. From an evil Medium it says nothing. `beloved` is kept but not read yet, so whom they loved doesn't explain their walks to anyone.
 
+**Evil's bluff (Beadle, `sim/false_dead_secret.gd`)** offers either as one message among its others. It says what the dead told evil in private, if anything; otherwise the gift or Burden its frame has
+claimed, so the frame looks like a liar; otherwise a guess that crosses nobody evil knows of. Never one a teammate claims or means to claim, never one the town knows of, never Delusional. Said
+once, evil keeps to it, invented readings for the dead included. A broken Medium leaning evil can say one too, always false.
+
 ## Small calls made on Michael's behalf
+
+- **How often evil's bluff offers it (Beadle):** as often as a distrust the dead voiced (0.8 in the table of weights), and an even choice between the gift and the Burden.
 
 - **The gift isn't news** if they claimed it, if a reading of theirs has been told, or if the Medium has already heard whose door they guarded.
 - **Between the two,** it's an even choice. A gift someone evil is claiming comes first, or last leaning evil.
@@ -24,4 +30,5 @@ anyone living who claims the same gift or Burden lied. From an evil Medium it sa
 
 - `test_medium_picks`, `test_evil_play` (its victims' gifts are now already known, so it checks what it did before), `test_roles_dead`, `test_possible_dead_message`.
 - `test_medium_told` (Lantern, 21 checks) and 11 related suites.
+- `test_false_dead_secret` (Beadle, 11 checks), on the fast list.
 - **Golden** moves in one game of five, 54875, from night 2.
