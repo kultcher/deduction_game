@@ -219,7 +219,6 @@ const LINES = {
 	"approach_open_gossip": "Thought you ought to hear this.",
 	"approach_frame_warn": "And watch {subject}. {reason}",
 	"gossip_secret": "Between us: {subject} {secret}. Explains their nights.",
-	"gossip_empty": "...Thought I had something. Just talk about the price of bread.",
 	"gossip_reading": "{source} told me their gift is {role}, and that {report}.",
 	"gossip_sighting": "{source} says {subject} was out on {block} {night}.",
 	"gossip_meeting": "{source} says {a} and {b} were talking at {place}, {when}.",

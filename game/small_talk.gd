@@ -1,4 +1,4 @@
-## Someone who came to the player with gossip, and turns out to have none, has something small to tell instead: where they saw somebody by day, what
+## Someone who came to the player with gossip the player has heard since has something small to tell instead: where they saw somebody by day, what
 ## somebody is like, or where somebody spends their time ("I'd actually like to move away from the whole 'price of bread' thing entirely. Let a useless
 ## piece of gossip just be a daytime sighting, a trait reveal about someone else, or a haunt reveal", Michael, Dec 31). It's true, new to the player, and
 ## in the words the same things are told in when asked. Evil tells it as anyone would, but never where it saw a teammate (RecentSightings.append_to).
@@ -9,8 +9,8 @@ const Burdens = preload("res://sim/burdens.gd")
 const RecentSightings = preload("res://game/recent_sightings.gd")
 const Conversation = preload("res://game/game_conversation.gd")
 
-## Adds it to `r` ({lines, facts, narration}), or the line for having nothing at all.
-static func tell(g, n, r: Dictionary) -> void:
+## Adds it to `r` ({lines, facts, narration}). Whether there was anything.
+static func tell(g, n, r: Dictionary) -> bool:
 	var before: int = r.lines.size()
 	var draw := RandomNumberGenerator.new()
 	draw.seed = hash([g.w.seed_value, g.w.day, g.w.phase, n.id, "small_talk"])
@@ -31,5 +31,7 @@ static func tell(g, n, r: Dictionary) -> void:
 				Conversation._maybe_tell_trait(g, n, it[1], r, true)
 		if r.lines.size() > before:
 			g.w.dlog.think(n.id, "gossip", "Has no real gossip: tells a %s of %s instead." % [it[2], it[1].name], {"about": it[1].id, "what": it[2]})
-			return
-	r.lines.append(Mind.say_voiced(n, "gossip_empty", "...Well, I thought I had something."))
+			# It leads as real gossip does: that's what they came with.
+			r.lines.insert(before, Mind.say_voiced(n, "approach_open_gossip", "You'll want to hear this."))
+			return true
+	return false

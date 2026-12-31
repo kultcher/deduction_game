@@ -16,6 +16,7 @@ const Gifts = preload("res://sim/gifts.gd")
 const Social = preload("res://sim/social.gd")
 const Dialogue = preload("res://sim/dialogue.gd")
 const RecentSightings = preload("res://game/recent_sightings.gd")
+const HeardGossip = preload("res://game/heard_gossip.gd")
 const VigilSuspect = preload("res://sim/vigil_suspect.gd")
 const GameQuestions = preload("res://game/game_questions.gd")
 
@@ -62,7 +63,7 @@ static func _maybe_approach(g, skip_id: String = "") -> void:
 		return
 	if _maybe_divulge(g, skip_id):
 		return
-	var c = Social.approach_candidate(g.w, skip_id)
+	var c = Social.approach_candidate(g.w, skip_id, func(n, it): return HeardGossip.heard(g, n, it))
 	if c == null:
 		return
 	var n = c["npc"]
@@ -176,9 +177,9 @@ static func _approach_command(g, verb: String, rest: String) -> void:
 			# Identical arrival, visible people and observations to an ordinary visit.
 			GameDayNight._observe(g)
 			if g.approach["agenda"] != "divulge":  # they've already told you
-				var r: Dictionary = Social.approach_open(g.w, n, g.approach["agenda"])
-				if r.get("no_gossip", false):
-					load("res://game/small_talk.gd").tell(g, n, r)
+				var r: Dictionary = Social.approach_open(g.w, n, g.approach["agenda"], func(m, it): return HeardGossip.heard(g, m, it))
+				if r.get("no_gossip", false) and not load("res://game/small_talk.gd").tell(g, n, r):
+					r.lines.append(Mind.greeting_line(g.w, n, greeting_context(g, n), false))   # nothing left to tell at all: an ordinary visit
 				g._lines(r["lines"])
 				GameBoard._facts(g, r["facts"])
 				for note in r.get("narration", []):
