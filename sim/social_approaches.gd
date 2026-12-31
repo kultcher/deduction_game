@@ -124,6 +124,8 @@ static func approach_open(w, n, agenda: String) -> Dictionary:
 			var g = gossip_item(w, n)
 			lines += g["lines"]
 			facts += g["facts"]
+			if g.get("none", false):
+				return {"lines": lines, "facts": facts, "no_gossip": true}
 	return {"lines": lines, "facts": facts}
 
 ## Gossip the player hasn't heard from them, and that the whole town didn't already hear:
@@ -208,7 +210,7 @@ static func gossip_item(w, n) -> Dictionary:
 		var told: Dictionary = tell_hearsay(w, n, int(it[1]))
 		if not told.is_empty():
 			return told
-	return {"lines": [Mind.say_voiced(n, "gossip_empty", "...Well, I thought I had something. The price of bread, mostly.")], "facts": []}
+	return {"lines": [], "facts": [], "none": true}   # the game finds something small to tell instead (game/small_talk.gd)
 
 
 ## Tells the player hearsay item i of n's ({lines, facts}), marking it told; {} when it isn't one to

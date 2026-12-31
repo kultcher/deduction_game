@@ -743,7 +743,6 @@ class Social:
 	const SHARE_RELAY_SECRET_COMPOSURE_BASE = 1.3
 	const TAVERN_WHISPER_MIN_CROWD = 4
 	const TAVERN_WHISPER_CHANCE = 0.5
-	const TAVERN_OVERHEAR_MIN_SUSP = 0.4
 	const TAVERN_GOSSIP_MIN_ITEMS = 3
 	const TAVERN_GOSSIP_MAX_ITEMS = 5
 	## Graded gossip (Michael, Nov 19): each tavern evening first draws up to TAVERN_TIER1_TARGET

@@ -177,8 +177,12 @@ static func _approach_command(g, verb: String, rest: String) -> void:
 			GameDayNight._observe(g)
 			if g.approach["agenda"] != "divulge":  # they've already told you
 				var r: Dictionary = Social.approach_open(g.w, n, g.approach["agenda"])
+				if r.get("no_gossip", false):
+					load("res://game/small_talk.gd").tell(g, n, r)
 				g._lines(r["lines"])
 				GameBoard._facts(g, r["facts"])
+				for note in r.get("narration", []):
+					g._narr(note)
 			else:
 				g._line(Mind.greeting_line(g.w, n, greeting_context(g, n), false))
 			g._prompt(_talk_options(g, n))
@@ -966,7 +970,8 @@ static func _settle_offers(g) -> void:
 ## both of their haunts, more likely the less discreet they are and the more they trust you. Only haunts the
 ## speaker actually knows (Mind.known_haunts_of; Michael, Dec 16) — the same rule the
 ## trace pointer uses.
-static func _maybe_tell_haunts(g, n, t, r: Dictionary) -> void:
+## `sure`: it came to tell this, so there's no roll for whether it does (game/small_talk.gd).
+static func _maybe_tell_haunts(g, n, t, r: Dictionary, sure: bool = false) -> void:
 	if n.silenced:
 		return
 	var unknown: Array = Mind.known_haunts_of(n, t).filter(func(x): return not (x in g.known_haunts.get(t.id, [])))
@@ -975,6 +980,8 @@ static func _maybe_tell_haunts(g, n, t, r: Dictionary) -> void:
 	# Nothing known of their haunts yet: more likely to come up (Nov 10).
 	var none_known: float = Tuning.Dialogue.SHARE_HAUNTS_NONE_KNOWN_BONUS if g.known_haunts.get(t.id, []).is_empty() else 0.0
 	var p = clampf(Tuning.Dialogue.SHARE_HAUNTS_BASE + Tuning.Dialogue.SHARE_HAUNTS_INDISCRETION_SCALE * Mind.indiscretion(n) + Tuning.Dialogue.SHARE_HAUNTS_TRUST_SCALE * (n.trust - 0.5) + none_known, 0.0, Tuning.Dialogue.SHARE_HAUNTS_CAP)
+	if sure:
+		p = 1.0
 	var roll = g.w.rng.randf()
 	g.w.observe_decision(n, "share_haunts", roll < p, {"inputs": {"discretion": Mind.trait_of(n, "discretion"), "trust": n.trust}, "probability": p, "draw": roll, "threshold": p, "comparison": "<", "thresholds": {"all": p * Tuning.Dialogue.SHARE_HAUNTS_ALL_SHARE, "one": p}, "outcome_chances": {"all": p * Tuning.Dialogue.SHARE_HAUNTS_ALL_SHARE, "one": p * (1.0 - Tuning.Dialogue.SHARE_HAUNTS_ALL_SHARE), "none": 1.0 - p}}, t.id)
 	if roll >= p:
@@ -1026,7 +1033,8 @@ const TRAIT_WORDS = {
 }
 
 
-static func _maybe_tell_trait(g, n, t, r: Dictionary) -> void:
+## `sure`: as for haunts.
+static func _maybe_tell_trait(g, n, t, r: Dictionary, sure: bool = false) -> void:
 	if n.silenced:
 		return
 	var friend: bool = t.id in n.friends
@@ -1035,7 +1043,7 @@ static func _maybe_tell_trait(g, n, t, r: Dictionary) -> void:
 	if allowed.is_empty():
 		return
 	var p = clampf(Tuning.Dialogue.SHARE_TRAIT_BASE + Tuning.Dialogue.SHARE_TRAIT_INDISCRETION_SCALE * Mind.indiscretion(n) + Tuning.Dialogue.SHARE_TRAIT_TRUST_SCALE * (n.trust - 0.5) + (Tuning.Dialogue.SHARE_TRAIT_FRIEND_BONUS if friend else 0.0), 0.0, Tuning.Dialogue.SHARE_TRAIT_CAP)
-	if not g.w.decision_roll(n, "share_observed_trait", p, {"discretion": Mind.trait_of(n, "discretion"), "trust": n.trust, "friend": friend}, t.id):
+	if not sure and not g.w.decision_roll(n, "share_observed_trait", p, {"discretion": Mind.trait_of(n, "discretion"), "trust": n.trust, "friend": friend}, t.id):
 		return
 	var key: String = g.w.decision_pick(n, "shared_trait_choice", allowed, {}, t.id)
 	var tier: String = Mind.C.tier(t.traits[key])

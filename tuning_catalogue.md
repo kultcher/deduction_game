@@ -350,7 +350,6 @@ reads through another tuning constant. An unindexed value is not necessarily unu
 | `SHARE_RELAY_SECRET_COMPOSURE_BASE` | `1.3` |  | `sim/social.gd` |
 | `TAVERN_WHISPER_MIN_CROWD` | `4` |  | `sim/social.gd` |
 | `TAVERN_WHISPER_CHANCE` | `0.5` |  | `sim/social.gd` |
-| `TAVERN_OVERHEAR_MIN_SUSP` | `0.4` |  | `sim/mind_cases.gd` |
 | `TAVERN_GOSSIP_MIN_ITEMS` | `3` |  | `sim/social_tavern.gd` |
 | `TAVERN_GOSSIP_MAX_ITEMS` | `5` |  | `sim/social_tavern.gd` |
 | `TAVERN_TIER1_TARGET` | `2` | Graded gossip (Michael, Nov 19): each tavern evening first draws up to TAVERN_TIER1_TARGET unheard items of tier 1 (something the player can file or check) and TAVERN_TIER2_TARGET of tier 2 (useful but softer), then fills the rest by weight as before (Social.gossip_tier). | `sim/social_tavern.gd`, `tools/measure_gossip_tiers.gd` |

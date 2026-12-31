@@ -3455,6 +3455,8 @@ static func _covers_demon(w, watch: Dictionary) -> bool:
 static func _own_fake_watch(n, nd: int) -> Dictionary:
 	return _own_fake_reading(n, nd, "nightwatch")
 
+## A made-up tavern rumour. Nothing in play calls it: the tavern's evening is Social.tavern_evening_gossip, which passes on what was really said that
+## day, evil's lies among it. Whether evil should spread one of its own there too is Michael's to say (raised Dec 31).
 static func fake_gossip(w, speaker):
 	if knows_dark(w, w.day - 1):
 		return null   # a rumour of being out would clear them (knows_dark)

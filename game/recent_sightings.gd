@@ -7,26 +7,26 @@ const C = preload("res://sim/content.gd")
 const Mind = preload("res://sim/mind.gd")
 const Evil = preload("res://sim/evil.gd")
 
-## `lead_key`: a voiced line said before the sightings, if any are told (for the dead).
-static func append_to(w, speaker, target, reply: Dictionary, board: Array, lead_key: String = "") -> void:
+## `lead_key`: a voiced line said before the sightings, if any are told (for the dead). `one_by_day`: just the latest, and only by day (game/small_talk.gd).
+static func append_to(w, speaker, target, reply: Dictionary, board: Array, lead_key: String = "", one_by_day: bool = false) -> void:
 	if speaker.silenced or (speaker.is_evil() and Evil.is_teammate(w, speaker, target.id)):
 		return
 	# Under the spell, an Unrequited doesn't tell where it saw its beloved (Codex on #654).
 	if load("res://sim/burdens.gd").withholds_info_on_beloved(w, speaker, [target.id], "a sighting"):
 		return
-	var limit = Mind._gossip_share(w, speaker, "share_person_sightings")
+	var limit = 1 if one_by_day else Mind._gossip_share(w, speaker, "share_person_sightings")
 	if limit == 0:
 		return
 	var candidates: Array = speaker.beliefs.filter(func(b):
 		return b.get("kind", "") == "saw" and b.get("who", "") == target.id and b.get("phase", -1) != C.NIGHT)
 	# Night information is optional and only accompanies an already disclosed walking gift.
-	if (speaker.claim_public or speaker.max_tier >= 3) and C.ROLES.get(speaker.claimed_role, {}).get("night_walk", false):
+	if not one_by_day and (speaker.claim_public or speaker.max_tier >= 3) and C.ROLES.get(speaker.claimed_role, {}).get("night_walk", false):
 		candidates.append_array(_night_candidates(w, speaker, target, board))
 	var now: int = w.day * 4 + w.phase
-	# What you saw yourself (your own sighting cards) isn't worth telling you again.
+	# What you saw yourself (your own sighting cards) isn't worth telling you again; nor, brought to you as news, what anyone has told you.
 	var mine: Dictionary = {}
 	for c in board:
-		if c.get("kind", "") == "sighting" and c.get("source", "") == "player" and not c.get("deleted", false) and target.id in c.get("subject", []):
+		if c.get("kind", "") == "sighting" and (one_by_day or c.get("source", "") == "player") and not c.get("deleted", false) and target.id in c.get("subject", []):
 			mine["%d|%d|%s" % [int(c.get("day", -1)), int(c.get("phase", -1)), str(c.get("block", ""))]] = true
 	candidates = candidates.filter(func(b):
 		var age: int = now - (int(b.get("day", -1)) * 4 + int(b.get("phase", -1)))
