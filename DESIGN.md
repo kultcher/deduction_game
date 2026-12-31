@@ -704,8 +704,8 @@ possible, and the relay is then their bluff (#140), so it says nothing about the
 **Real Medium** (`World._medium_item`): the Storyteller picks whose hearth, and which thing the dead knew and
 never told the town (Michael, Dec 29): the most useful one left, or leaning evil something true that misleads.
 It can be a reading from any information gift, a night sighting, a door they guarded as the Warden, or a distrust
-(real for good dead above 0.35; the scapegoat for evil dead, a lie). With none of those left, that they were home on
-their last night, if they were; then "nothing they hadn't already told us". The order is in
+(real for good dead above 0.35; the scapegoat for evil dead, a lie). With none of those left, their real gift or a Burden
+they never told (Michael, Dec 30), then that they were home on their last night, if they were; then "nothing they hadn't already told us". The order is in
 [the role](docs/roles/medium.md#making-the-reading). If poisoned or Delusional, it hears a false message.
 
 **Fake Medium** (`Evil._fake_medium_item`) draws from the same kinds of answer: 15%
