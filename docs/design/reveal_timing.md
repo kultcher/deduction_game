@@ -20,7 +20,7 @@
   wait for something to happen** (the Warden, and every gift still waiting to fire: Coroner, Sexton, Chronicler, Gravedigger, Medium, Magistrate and Psychologist). Otherwise a quiet first meeting would bring the late roles out on day 1 after all (Beadle's point; Michael agreed, Dec 29).
 - Someone claims at once if another person claims their gift.
 - Everyone is much readier with four or fewer alive.
-- Someone who has promised to tell the player first waits for that.
+- Someone who has promised to tell the player first waits for that. **The exception is a Veteran who has just survived an attack** (Michael, Dec 31): it tells the town regardless.
 - An open person still comes out sooner than a private one. Today that, and how calm someone stays under pressure, are the only traits that count.
 
 **Evil keeps to the timing of the gift it's bluffing** (Michael agreed, Dec 29), made-up key readings included. Otherwise a claim that comes too early or too late would give it away. It already uses the bluffed gift's timing today.
