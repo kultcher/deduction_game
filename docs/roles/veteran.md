@@ -47,6 +47,8 @@ A claimed Veteran killed by the Demon had either been attacked before, or lost i
 **When it reveals (Michael, Dec 29):** As late as possible, or it baits. See [reveal_timing.md](../design/reveal_timing.md). Not built.
 
 **Surviving an attack always brings it out** (Michael, Dec 31: "100%, should always come out the night after surviving an attack"). It tells the town at the next meeting. The Demon already knows the attack failed, so hiding gains nothing.
+- **It beats a promise to tell the player first** (Michael, Dec 31).
+- **Someone silenced still can't speak.**
 
 **Baiting** (Michael, Dec 24): a confident Veteran may claim a gift the Demon wants dead, so that the Demon wastes an attack on it. See [good_lies.md](../design/good_lies.md#5-baiting). Not built.
 
@@ -74,7 +76,8 @@ A claimed Veteran killed by the Demon had either been attacked before, or lost i
 - **It can claim a real quiet night too, when a Warden stopped the Demon** (Michael, Dec 31). Evil knows the attack failed, and the town only sees that nobody died.
   - **It waits for the meeting first.** If anyone says the player's ward worked, it makes nothing up, since a ward that worked is always announced there.
   - **Otherwise it can claim the attack,** even against a real Warden's claim of the save.
-  - **It's more careful when that Warden is well trusted.**
+  - **It does so 2 times in 5, and once a game at most.**
+  - **It keeps quiet when someone claiming the Warden is less suspected than it is.**
 
 ---
 
@@ -137,9 +140,11 @@ After surviving an attack it has no rule of its own about when to say so. Of the
 
 | | Should | Does today | Who |
 |---|---|---|---|
-| 1 | Having survived an attack, it always tells the town at the next meeting. | No rule of its own. Six of eight came out the next day, and two a day later. | Beadle |
-| 2 | When a Warden stops the Demon, evil's Veteran can claim the attack at the meeting, unless somebody has said the player's ward worked. It's more careful against a well-trusted Warden. | It can only claim a quiet night the Demon faked for it. | Beadle |
+| 1 | Having survived an attack, it always tells the town at the next meeting, even if it promised to tell the player first. Someone silenced can't. | No rule of its own. Six of eight came out the next day, and two a day later. | Beadle |
+| 2 | When a Warden stops the Demon, evil's Veteran can claim the attack at the meeting, unless somebody has said the player's ward worked. It does so 2 times in 5, once a game, and keeps quiet when a claimed Warden is less suspected than it is. | It can only claim a quiet night the Demon faked for it. | Beadle |
 
-**For Beadle, on row 2:** the choice is made at the meeting, once the ward's news would be out, not when the night's lies are made up. The block should still be its frame's, never the Demon's own or its own, as for the faked night.
+**Verger builds both,** under Beadle. The numbers in row 2 are starting points for testing (Michael, Dec 31).
+
+**On row 2:** the choice is made at the meeting, once the ward's news would be out, not when the night's lies are made up. The block should still be its frame's, never the Demon's own or its own, as for the faked night.
 
 *When it reveals is part of [reveal_timing.md](../design/reveal_timing.md), also Beadle's.*
