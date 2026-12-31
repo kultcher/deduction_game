@@ -1,6 +1,6 @@
 # The Psychologist's pair, and its silence (Claude-Quill)
 
-**Base:** main at 422d82d89. **Status:** built, not yet a PR. **Next:** Lantern on the judge, then golden. **From:** docs/roles/psychologist.md, Part 3, rows 1 and 2 (Michael, Dec 30, through Vicar and
+**Base:** main at 422d82d89. **Status:** PR open. **Next:** Codex, then a golden slot from Bailiff. **From:** docs/roles/psychologist.md, Part 3, rows 1 and 2 (Michael, Dec 30, through Vicar and
 Seneschal).
 
 ## What changed
@@ -22,3 +22,6 @@ Seneschal).
 
 - `test_psychologist_picks` (new, 9 s, on the fast list): 25 checks.
 - `test_roles_people` (its "nothing was false" check now hears two statements), `test_psychologist_pair`, `test_storyteller_batch5`.
+- **Golden** moves in one game of five, 98933, from Merritt's reading on night 2.
+- **The judge:** Lantern read it and neither row needs a change. It can't tell when a statement has been borne out, so townsfolk won't follow a checked pair as far as a player can.
+- **Not measured:** how often there's something the town can check, or how often the town then blames the right speaker.
