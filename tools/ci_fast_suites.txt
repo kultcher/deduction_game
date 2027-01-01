@@ -30,6 +30,7 @@ test_board
 test_board_nominations
 test_bot_m4
 test_build_info
+test_burden_relevance
 test_burden_ruled_out
 test_burden_unrequited_walk
 test_burdens_ui
@@ -318,6 +319,7 @@ test_repeat_answers
 test_response_bundles
 test_reveal_card
 test_reveal_solver_hold
+test_reveal_timing
 test_revenant_non_curse
 test_revenant_votes
 test_review_fixes
@@ -341,6 +343,7 @@ test_selection_highlights
 test_self_clash_challenge
 test_self_doubt_poisoner
 test_self_doubt_reveal
+test_sexton_bell
 test_sexton_fake_toll
 test_sexton_silence
 test_sexton_toll_tour
@@ -400,6 +403,7 @@ test_veteran_stopped_attack
 test_vote_callouts
 test_vote_hands
 test_vote_shape
+test_vouch_confided
 test_walker_read
 test_walker_self_conviction
 test_ward_thanks

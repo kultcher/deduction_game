@@ -739,7 +739,9 @@ static func _fake_medium_item(w, n, dd, s: String, raw: bool = false) -> Diction
 	# Each relay aims at the frame of the lie it carries (two frames; Codex on #955): a reading in
 	# the dead's gift at that gift's frame, a sighting near the death at the Demon frame (the day's
 	# plant). `s`, the Medium bluff's own target, is the fallback.
-	var s_read: String = EvilFrames.bluff_target(w, str(dd.claimed_role), raw, n.id) if dd.claimed_role != "" else s
+	# Their gift as evil knows it, not as they told the player alone (Michael, Dec 31: what the player knows never affects what NPCs do among themselves).
+	var dd_role: String = known_role(n if n.is_evil() else null, dd)
+	var s_read: String = EvilFrames.bluff_target(w, dd_role, raw, n.id) if dd_role != "" else s
 	var s_sight: String = EvilFrames.plant_target(w, raw, n.id)
 	if s_read == "":
 		s_read = s
@@ -2116,6 +2118,19 @@ static func hex_worth(w, d, n) -> float:
 static func _expects_to_survive(w, d, n) -> bool:
 	return (believed_veteran(w, n) and not (n.id in w.evil_plan["failed"]) and not poisoned_tonight(w, n.id)) or _knows_promised_ward_tonight(d, n.id, w.day)
 
+## "The Demon goes for a claimed Coroner before the person it chose, if that Coroner hasn't had its reading and has named them" (Michael, Dec 29;
+## docs/design/reveal_timing.md): about to kill `target`, the Coroner it knows to have chosen them, or "". It hears whom only from an evil soul the Coroner told,
+## the town being told nothing of the choice. Not one it expects to survive the attack.
+static func coroner_first(w, d, target: String) -> String:
+	for c in w.living_good():
+		if c.id == target or known_role(d, c) != "coroner" or c.info_log.any(func(e): return str(e.get("role", "")) == "coroner" and not e.get("data", {}).get("assigned", false) and told_town(w, c.id, int(e.get("day", -1)), "coroner")) \
+				or _expects_to_survive(w, d, c):
+			continue
+		if d.intel.values().any(func(it): return str(it.get("kind", "")) == "heard_reading" and str(it.get("about", "")) == c.id and it.get("entry") is Dictionary \
+				and it.entry.get("data", {}).get("assigned", false) and str(it.entry.data.get("target", "")) == target and plausibly_heard(d, it)):
+			return c.id
+	return ""
+
 static func choose_kill_target(w) -> String:
 	ensure_scapegoat(w)
 	update_poison_keep(w)
@@ -2170,6 +2185,11 @@ static func choose_kill_target(w) -> String:
 		if settled != "":
 			best = settled
 			best_s = scores[settled]["total"]
+		var first: String = coroner_first(w, d, best) if careful else ""
+		if first != "" and scores.has(first):
+			w.dlog.think(d.id, "kill_coroner_first", "%s says they chose %s, and has read nothing yet: they go first." % [w.by_id[first].name, w.by_id[best].name], {"coroner": first, "chosen": best})
+			best = first
+			best_s = scores[first]["total"]
 	w.observe_ranked(d, "kill_ranking", observed, best, luck)
 	# Now and then the demon does something nobody would predict: it passes over its top
 	# three and takes someone else.
@@ -3180,15 +3200,15 @@ static func backfill_reading(w, n, role: String, target_day: int, block: String 
 	w.dlog.add("fake_info", n.id, "", entry, "%s (evil, now bluffing %s) prepares %s reading: %s [%s]" % [n.name, role, night_label, entry["text"], entry["why"]])
 	_note_fake_truth(w, "fake_info", n.id, entry, "")
 
-## Evil `n`'s made-up attack for `night`, ready to tell at this meeting (Veteran.claim_stopped_attack). Logged as any lie.
-static func add_attack_story(w, n, story: Dictionary, night: int) -> void:
-	var entry: Dictionary = _stamp_fake(w, story["entry"], "veteran", false)
+## Evil `n`'s made-up story for an earlier `night`, as `role`, ready to tell (Veteran.claim_stopped_attack, Sexton._settle_on). Logged as any lie.
+static func add_late_story(w, n, role: String, story: Dictionary, night: int) -> void:
+	var entry: Dictionary = _stamp_fake(w, story["entry"], role, false)
 	entry["day"] = night
 	_mark_fake(entry)
 	entry["why"] = "evil fabrication: " + str(story["why"])
 	n.info_log.append(entry)
-	_remember_frame(n, entry, EvilFrames.bluff_target(w, "veteran", false, n.id))
-	w.dlog.add("fake_info", n.id, "", entry, "%s (evil, bluffing veteran) prepares: %s [%s]" % [n.name, entry["text"], entry["why"]])
+	_remember_frame(n, entry, EvilFrames.bluff_target(w, role, false, n.id))
+	w.dlog.add("fake_info", n.id, "", entry, "%s (evil, bluffing %s) prepares: %s [%s]" % [n.name, role, entry["text"], entry["why"]])
 	_note_fake_truth(w, "fake_info", n.id, entry, "")
 
 ## A fabricated reading as it will be told: its gift, its night (or day phase).
@@ -3294,13 +3314,13 @@ static func back_walking_claim(w, m) -> void:
 			w.evil_plan["walk_backing"] = {}
 		if w.evil_plan["walk_backing"].has(key):
 			continue
-		# A home account the Demon has given for that night still counts here, whatever it claims since. says_home
+		# A home account the Demon has given the town for that night still counts here, whatever it claims since; one given the player alone
+		# doesn't, since the Minion never heard it (Michael, Dec 31: what the player knows never affects what NPCs do among themselves). says_home
 		# leaves it out for a claimed Night Watch, whose routine explains a sighting (Michael, Dec 22), but a
 		# Minion doesn't back a walk its Demon has denied (Bailiff, Dec 23: main's red suite after #1307).
-		var told: Dictionary = d.dialogue_memory.get("night_accounts", {}).get(str(nd), {})
-		if str(told.get("kind", "")) == "alibi" and bool(told.get("home", false)):
+		if load("res://sim/caught_out.gd").home_told_town(d, nd):
 			continue
-		if not str(m.history.get(w.time_key(nd, C.NIGHT), "home")).begins_with("home") or load("res://sim/mind_meeting.gd").says_home(w, d, nd):
+		if not str(m.history.get(w.time_key(nd, C.NIGHT), "home")).begins_with("home") or load("res://sim/mind_meeting.gd").says_home(w, d, nd, false, true):
 			continue
 		var bluff: String = str(w.evil_plan.get("bluffs", {}).get(m.id, ""))
 		if bluff_forbids_window(bluff, nd) or bluff_forbids_window(str(m.claimed_role), nd):

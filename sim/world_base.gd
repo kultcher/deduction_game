@@ -84,13 +84,15 @@ var scion_rose_day: int = -1        # the day it rose (at that evening's hanging
 var scion_rose_from: String = ""     # the Demon it replaced
 ## Everything said or done in public (what evil, and anyone, can know without being told).
 var public_log: Array = []          # {day, kind, subjects, by}
+## Readings of the dead passed on before the town by somebody who wasn't their reader, evil's inventions too: {by, src, entry}. The public log keeps only those
+## that speak against somebody, and the dead's own log never says they were told (sim/burden_relevance.gd; Codex on #1788).
+var relayed_readings: Array = []
 
 ## Meeting state (BotC-style: one nomination at a time, "on the block").
 var meeting = {}
 
 ## Player tools and night choices.
 var tools = {"ward": 1, "clemency": 1}
-var confides_made: int = 0              # day-1 confidant claims so far (Social._gift_disclosure; capped)
 var daily_npc_shares: Array = []    # Non-strategizing NPC-to-NPC items spoken today
 var _evening_chats_done_day: int = -1
 var initial_good_roles: Array = []  # Good roles dealt at case start (unaffected by death/curse)

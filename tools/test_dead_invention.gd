@@ -39,7 +39,7 @@ func _init() -> void:
 
 
 ## A passive 7-soul game at its day-3 meeting with the cast (Michael's scope, Dec 21): a living evil
-## soul, a dead good soul that never claimed publicly and told the evil soul nothing of its gift, a gift
+## soul, a dead good soul that never claimed publicly and told the evil soul nothing of its gift, itself or through a teammate, a gift
 ## that fits (good, with readings, on the script, unclaimed, not evil's bluff), and two other living
 ## good souls. Whether the evil soul talked with the dead isn't searched for: see _run.
 func _find() -> Dictionary:
@@ -50,7 +50,7 @@ func _find() -> Dictionary:
 			if not "seer" in Evil.fitting_dead_gifts(w, n):
 				continue
 			for dd in w.npcs:
-				if dd.alive or dd.is_evil() or dd.claim_public or int(dd.death_day) < 1 or Evil.told_evil_of_gift(n, dd.id):
+				if dd.alive or dd.is_evil() or dd.claim_public or int(dd.death_day) < 1 or Evil.told_evil_of_gift(n, dd.id) or Evil.known_role(n, dd) != "":
 					continue
 				if w.living_good().size() >= 2:
 					return {"ok": true, "evil": n.id, "dead": dd.id}
