@@ -445,6 +445,10 @@ reads through another tuning constant. An unindexed value is not necessarily unu
 | `LATE_RELAY_TELLER_MARK` | `0.02` | Vote resistance lines (Step 6, M2d): after the tally, at most this many voters say why. Someone who accepted the Demonologist's case and still voted no explains; failing that, the voter who swung a close count. A "short of rope" no needs a close margin. | `sim/mind_meeting.gd` |
 | `MAX_VOTE_RESISTANCE_SPEAKERS` | `2` |  | `sim/mind_vote.gd` |
 | `VOTE_RESISTANCE_CLOSE_MARGIN` | `0.35` |  | `sim/mind_support.gd`, `sim/mind_vote.gd` |
+| `TACTICAL_GAP_SHARP` | `0.05` | Voting tactically (sim/tactical_vote.gd): how much more someone must suspect a person who can still be nominated today than the one on trial before they take their hand down, by Insight (Michael, Dec 23: about 5 points for the sharp, 10 for the average, 20 for the dull); and how many of them may speak. | `sim/tactical_vote.gd` |
+| `TACTICAL_GAP_AVERAGE` | `0.10` |  | `sim/tactical_vote.gd` |
+| `TACTICAL_GAP_DULL` | `0.20` |  | `sim/tactical_vote.gd` |
+| `TACTICAL_VOTE_SPEAKERS` | `3` |  | `sim/mind_vote.gd` |
 | `EARLY_HAND_MARGIN` | `0.15` | Raised hands at a vote, for the screen only (Michael, Dec 23; MindVote.early_hands and wafflers): how far past their bar someone must be, whichever way the player votes, to raise a hand before the count; how near it, on either side, someone wavers; and at most how many waver at one vote. | `sim/mind_vote.gd` |
 | `WAFFLE_MARGIN` | `0.15` |  | `sim/mind_vote.gd` |
 | `WAFFLERS_MAX` | `2` |  | `sim/mind_vote.gd` |

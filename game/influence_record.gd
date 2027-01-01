@@ -110,6 +110,11 @@ func nomination(w, by: String, nominee: String, case_facts: Array = [], spoken_f
 ## A missing score (e.g. a scripted vote) must not imply a zero margin.
 ## `picks`: {voter: "won" or "lost"}, where the player's card picks changed the vote (Attribution.picks_effect).
 func ballot(w, result: Dictionary, prediction_id: int, comparisons: Dictionary = {}, picks: Dictionary = {}) -> void:
+	# Somebody who took their hand down tactically wasn't swayed either way: no changed vote of theirs, and no pick that won or lost it. They'd have kept it up
+	# had the count been short, which the recount needs (Attribution.recount).
+	for id in result.get("dropped", {}):
+		comparisons.erase(id)
+		picks.erase(id)
 	for row in comparisons.values():
 		if row.has("job"):
 			pending.append({"index": events.size(), "job": row.job})
@@ -118,7 +123,8 @@ func ballot(w, result: Dictionary, prediction_id: int, comparisons: Dictionary =
 	for key in ["by", "nominee", "yes", "no", "player_yes", "count", "threshold", "outcome",
 			"prev_block", "prev_block_count", "block", "block_count", "voter_parts"]:
 		data[key] = result[key]
-	data["eligible"] = (result.yes + result.no).filter(func(id): return id != result.nominee and not w.by_id[id].is_evil())
+	data["dropped"] = result.get("dropped", {}).keys()
+	data["eligible"] = (result.yes + result.no).filter(func(id): return id != result.nominee and not w.by_id[id].is_evil() and not result.get("dropped", {}).has(id))
 	add(w, "ballot", data)
 
 
