@@ -527,7 +527,10 @@ someone, the Warden believes they made the save with confidence 1 / (1 + living 
 Veteran claims other than themselves). At 0.5 or more they believe it: their trust in the
 protectee rises, and if they trust the protectee enough they tell them. Coming out before the
 town, a Warden tells of the saves so far, and once out tells each new one at the next meeting. An evil
-Warden bluff tells its made-up ones the same way (Michael, Dec 22).
+Warden bluff tells its made-up ones the same way (Michael, Dec 22). Whose: a teammate the town
+suspects 1 time in 4, otherwise the good person the town has talked against least, and never one of
+evil's frames (Michael, Dec 31). Choosing a door, a real Warden leans to information gifts with
+readings still to come, told to the town or to it in private (Michael, Dec 31).
 
 What a listener makes of a claimed save (Michael, Dec 22; it was a flat 70%) depends on what else
 could explain the quiet night:
@@ -562,6 +565,8 @@ Behind an evil soul's Warden or Veteran bluff, the ordinary Demon may give up it
 and walk to a dead soul's home instead, unless it knows who the Augur that read it Hot is (#1607). It can be seen on the way, but leaves no trace. The Warden
 bluffer claims the save; the Veteran bluffer claims the attack, from the block where evil's frame
 lives. An evil Warden drops a save at a door where it has heard the player's ward stood that night.
+On a night a real Warden turned the Demon away, evil's Veteran may claim that attack too, 2 times in 5 and never more
+than one attack a game: not if the player's ward did it, nor against a claimed Warden less suspected than it is (Michael, Dec 31).
 A sighting near that door then counts towards the Demon, and a sighting elsewhere counts
 against. The Test juror names the guard when it moves the subject by a reason's weight.
 
@@ -704,8 +709,8 @@ possible, and the relay is then their bluff (#140), so it says nothing about the
 **Real Medium** (`World._medium_item`): the Storyteller picks whose hearth, and which thing the dead knew and
 never told the town (Michael, Dec 29): the most useful one left, or leaning evil something true that misleads.
 It can be a reading from any information gift, a night sighting, a door they guarded as the Warden, or a distrust
-(real for good dead above 0.35; the scapegoat for evil dead, a lie). With none of those left, that they were home on
-their last night, if they were; then "nothing they hadn't already told us". The order is in
+(real for good dead above 0.35; the scapegoat for evil dead, a lie). With none of those left, their real gift or a Burden
+they never told (Michael, Dec 30), then that they were home on their last night, if they were; then "nothing they hadn't already told us". The order is in
 [the role](docs/roles/medium.md#making-the-reading). If poisoned or Delusional, it hears a false message.
 
 **Fake Medium** (`Evil._fake_medium_item`) draws from the same kinds of answer: 15%
@@ -1026,7 +1031,10 @@ Right-clicking a string cuts it, and Undo ties it again (Michael, Dec 26).
   cards by hand would. Accusations are listed there for reference only.
 - **Links** between evidence and the premise; contradicting statements merge into a
   contradiction card that offers the challenges. A sighting contradicts a home alibi, and a Gainsayer's
-  reading contradicts what it rules out: a Changeling excuse, or a claim to that burden (Michael, Dec 27). The judge also reads excluded Minions and Burdens beside conflicting gift results, and Registrar checks beside the checked person's claimed gift; both tellers can become more suspected rather than either being automatically wrong (#1553, #1565). A reading linked to its challenge is filed challenged even if its card was not manually switched to that stance (#1538).
+  reading contradicts what it rules out: a Changeling excuse, or a claim to that burden (Michael, Dec 27). The player's Lookout
+  contradicts a sighting of someone it didn't see leave home that night. That only says what the player means: both are still weighed as they
+  were (Michael, Dec 31). **The direction a string is drawn doesn't matter** (Michael, Dec 31): a card joined to one that's in the case is in the
+  case too, a card joined to a challenge is its grounds, and a walker's claim explains the outing. The judge also reads excluded Minions and Burdens beside conflicting gift results, and Registrar checks beside the checked person's claimed gift; both tellers can become more suspected rather than either being automatically wrong (#1553, #1565). A reading linked to its challenge is filed challenged even if its card was not manually switched to that stance (#1538).
 - **Challenges** on a card: Mistaken or Lying. A
   gift reading against an alibi offers both explanations ("the alibi is false" / "the report
   is false"). The reading labels (Michael, Nov 18): **Mistaken**, an honest mistake (the old
@@ -1876,7 +1884,7 @@ log, never in `w.npcs`. Plan and history: `docs/archive/shadow_self_plan.md`.
     double claim. The new gift must explain every night it's known to have been out, or it stands firm. The sharper its Insight, the sooner it does it, and never while
     nominated. The old readings fall, whoever they named is relieved, and everyone who heard trusts it less, most of all those who had acted
     on the lie. Good people use the same act to take back a safety lie (below).
-  - **The Martyr's declaration:** an evil soul that declares switches its bluff to Martyr.
+  - **Never to the Martyr,** unless it's in evil's own pool (Michael, Dec 31): only one whose bluff is already the Martyr declares.
 
   **Not going ahead:** switching just because another gift would serve better (closed unbuilt, Michael, Nov 20).
 - **Throw a teammate under the bus** beyond what the override gives: a pressured minion

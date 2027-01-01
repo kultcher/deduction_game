@@ -4,17 +4,19 @@
 ## eligible statements (gift readings, night sightings, and night home alibis; never
 ## bare role claims or opinions) that the Psychologist heard directly that day in
 ## public or private conversation:
-##   - 0 eligible statements heard -> produces no reading (`{}`).
-##   - >= 1 eligible statements heard and 0 lies/misreads -> reports `mode == "none_false"`
+##   - fewer than 2 eligible statements heard -> produces no reading (`{}`), whether the gift is working, broken or a bluff:
+##     silence on one statement would say it was false (Michael, Dec 30; docs/roles/psychologist.md).
+##   - >= 2 eligible statements heard and 0 lies/misreads -> reports `mode == "none_false"`
 ##     ("none of the statements I heard on day D were a lie or misread"), linkable in the
 ##     Workshop to bolster Day-D evidence and challengeable if contradicted.
 ##   - >= 1 lie/misread and >= 2 eligible statements heard -> reports `mode == "pair"`
-##     naming two statements heard that day, at least one of which was a lie or misread.
+##     naming two statements heard that day, at least one of which was a lie or misread. The Storyteller picks the other (_beside).
 ## Legacy `{"subject", "trusts", "suspects"}` payloads remain supported in `short_text`
 ## and `LiveAssessment` so existing fixture tests stay backward-compatible.
 extends "res://sim/role_def.gd"
 
 const Evidence = preload("res://workshop/live_evidence.gd")
+const STATEMENTS_NEEDED := 2   # to read at all: what a pair takes, not a tuned value
 
 
 static func _c():
@@ -210,7 +212,7 @@ func generate_reading(w, n, _ctx: Dictionary, _mind) -> Dictionary:
 	if w.day < 1:
 		return {}
 	var todays: Array = n.heard_statements.filter(func(x): return int(x.get("day_heard", -1)) == w.day)
-	if todays.is_empty():
+	if todays.size() < STATEMENTS_NEEDED:
 		return {}
 	var falses: Array = todays.filter(func(x): return bool(x.get("is_false", false)))
 	var trues: Array = todays.filter(func(x): return not bool(x.get("is_false", false)))
@@ -218,13 +220,8 @@ func generate_reading(w, n, _ctx: Dictionary, _mind) -> Dictionary:
 	if not broken:
 		if falses.is_empty():
 			return _none_false_dict(w.day, true)
-		if todays.size() < 2:
-			return {}
 		var chosen_f: Dictionary = w.pick(falses)
-		var others: Array = todays.filter(func(x): return str(x.get("fact_id", "")) != str(chosen_f.get("fact_id", "")))
-		if others.is_empty():
-			return {}
-		var chosen_other: Dictionary = w.pick(others)
+		var chosen_other: Dictionary = _beside(w, n, chosen_f, todays)
 		var pair_arr: Array = w.shuffled([chosen_f, chosen_other])
 		return _pair_reading_dict(w.day, pair_arr[0], pair_arr[1], true)
 	# Broken (Poisoned or Delusional): can report two true statements, two lies, or a false "none_false".
@@ -238,16 +235,73 @@ func generate_reading(w, n, _ctx: Dictionary, _mind) -> Dictionary:
 			var pair: Array = weightiest(w, trues, st)
 			st.note_reading(w, st.broken_cause(n), n, pair.map(func(x): return str(x.get("public_stmt", {}).get("source", ""))), "pair", "both true")
 			return _pair_reading_dict(w.day, pair[0], pair[1], false, b_why)
-	if not falses.is_empty() and (todays.size() < 2 or w.chance(0.4)):
+	if not falses.is_empty() and w.chance(0.4):
 		return _none_false_dict(w.day, false, b_why)
 	if trues.size() >= 2 and (falses.is_empty() or w.chance(0.65)):
 		var sh_t: Array = w.shuffled(trues)
 		return _pair_reading_dict(w.day, sh_t[0], sh_t[1], false, b_why)
-	if todays.size() >= 2:
-		var sh_all: Array = w.shuffled(todays)
-		var has_f: bool = bool(sh_all[0].get("is_false", false)) or bool(sh_all[1].get("is_false", false))
-		return _pair_reading_dict(w.day, sh_all[0], sh_all[1], has_f, "" if has_f else b_why)
-	return {}
+	var sh_all: Array = w.shuffled(todays)
+	var has_f: bool = bool(sh_all[0].get("is_false", false)) or bool(sh_all[1].get("is_false", false))
+	return _pair_reading_dict(w.day, sh_all[0], sh_all[1], has_f, "" if has_f else b_why)
+
+
+## What goes beside the false statement `f` in a working one's pair, of `todays` (Michael, Dec 30; docs/roles/psychologist.md): something true that
+## the town can check, so that the lie can be found. Leaning evil, something true that nobody can back up, from whoever the town trusts most
+## nearly as much as the one who said `f`, so that either could be the lie; never the same person, who would be caught. Any other if nothing fits.
+static func _beside(w, n, f: Dictionary, todays: Array) -> Dictionary:
+	var others: Array = todays.filter(func(x): return str(x.fact_id) != str(f.fact_id))
+	var st = w.storyteller
+	if st == null or not st.is_active():
+		return w.pick(others)
+	var fits: Array = others.filter(func(x): return not x.is_false)
+	if st.lean == st.EVIL:
+		var liar: String = str(f.public_stmt.source)
+		var elsewhere: Array = others.filter(func(x): return str(x.public_stmt.source) != liar)
+		if not elsewhere.is_empty():
+			others = elsewhere   # with nothing that fits, too (Codex on #1730)
+		fits = elsewhere.filter(func(x): return not x.is_false and not can_check(w, x))
+		var rank: Array = st.town_rank(w)
+		var apart: Callable = func(x): return absi(rank.find(str(x.public_stmt.source)) - rank.find(liar))
+		var nearest: int = fits.map(apart).min() if not fits.is_empty() else 0
+		fits = fits.filter(func(x): return apart.call(x) == nearest)
+	else:
+		fits = fits.filter(func(x): return can_check(w, x))
+	return st.choose(w, "psychologist_pair", fits if not fits.is_empty() else others, Callable(), {"for": n.id})
+
+
+## Whether `m` has said they were out that night: plainly, by confessing the errand (Codex on #1730), or by the duty that took them.
+static func _owned_up(m, night: int) -> bool:
+	var Podium = load("res://sim/mind_podium.gd")
+	var said: Dictionary = m.dialogue_memory.get("night_accounts", {}).get(str(night), {})
+	return Podium.admitted_before(m, night) or Podium.confessed_before(m, night) or (str(said.get("kind", "")) == "sighting" and m.id in said.get("subject", []))
+
+
+## Whether anyone but its speaker already has good reason to believe a true statement (`x`, as record_heard keeps it), so that the town could bear
+## it out: a sighting someone else had too, or that the person seen has owned up to; a night at home someone watched; a reading that agrees
+## with another person's, or that names someone since shown good or evil.
+static func can_check(w, x: Dictionary) -> bool:
+	var ps: Dictionary = x.public_stmt
+	var night: int = int(ps.day)
+	var others: Array = w.living_good().filter(func(m): return m.id != str(ps.source))
+	var holds: Callable = func(kind: String, who: String, block: String = "") -> bool:
+		return others.any(func(m): return m.id != who and m.beliefs.any(func(b): return str(b.get("kind", "")) == kind and str(b.get("who", "")) == who \
+			and int(b.get("day", -1)) == night and int(b.get("phase", -1)) == _c().NIGHT and not b.get("fake", false) and (block == "" or str(b.get("block", "")) == block)))
+	var seen: Callable = func(who: String, block: String) -> bool:
+		return holds.call("saw", who, block) or _owned_up(w.by_id[who], night)
+	match str(ps.kind):
+		"sighting":
+			return seen.call(str(ps.subject[0]), str(ps.block))
+		"alibi":
+			return holds.call("stayed_in", str(ps.source))
+	var Gifts = load("res://sim/gifts.gd")
+	var e: Dictionary = {"role": ps.role, "data": ps.data, "day": night}
+	var known: Callable = func(id): return load("res://sim/fabrication_check.gd").publicly_innocent(w, str(id)) or load("res://sim/taking_stock.gd").revealed_evil(w, str(id))
+	if Gifts.seen_out(e).any(func(who): return seen.call(str(who), str(ps.data.get("block", "")))) or Gifts.subjects(e).any(known):
+		return true
+	var points: Array = Gifts.implicated(e)
+	var frees: Array = Gifts.clears(e)
+	return others.any(func(m): return m.info_log.any(func(o): return o.get("shared", false) and not o.get("disowned", false) \
+		and (Gifts.implicated(o).any(func(id): return id in points) or Gifts.clears(o).any(func(id): return id in frees))))
 
 
 ## The two weightiest of `stmts` (batch 5): a gift's reading outweighs a sighting, a sighting
@@ -276,11 +330,13 @@ func generate_bluff_reading(w, n, _plan: Dictionary, s: String, _mate, _asked: A
 	if w.day < 1:
 		return {}
 	var todays: Array = n.heard_statements.filter(func(x): return int(x.get("day_heard", -1)) == w.day)
+	if todays.size() < STATEMENTS_NEEDED:
+		return {}   # as a real one, or its reading would give it away (Michael, Dec 30)
 	var by_sg: Array = todays.filter(func(x): return str(x.get("public_stmt", {}).get("source", "")) == s)
 	var non_evil: Array = todays.filter(func(x):
 		var src_id: String = str(x.get("public_stmt", {}).get("source", ""))
 		return w.by_id.has(src_id) and not w.by_id[src_id].is_evil())
-	if not by_sg.is_empty() and todays.size() >= 2:
+	if not by_sg.is_empty():
 		var first_s: Dictionary = w.pick(by_sg)
 		var pool_other: Array = non_evil.filter(func(x): return str(x.get("fact_id", "")) != str(first_s.get("fact_id", "")))
 		if pool_other.is_empty():
@@ -304,12 +360,10 @@ func generate_bluff_reading(w, n, _plan: Dictionary, s: String, _mate, _asked: A
 		entry_ne.erase("true")
 		entry_ne.erase("why")
 		return {"entry": entry_ne, "why": "cast doubt on two good people's words from %s" % content().spoken_day(w.day)}
-	if not todays.is_empty():
-		var entry_nf: Dictionary = _none_false_dict(w.day, false, "evil fabrication")
-		entry_nf.erase("true")
-		entry_nf.erase("why")
-		return {"entry": entry_nf, "why": "swore nobody lied on %s" % content().spoken_day(w.day)}
-	return {}
+	var entry_nf: Dictionary = _none_false_dict(w.day, false, "evil fabrication")
+	entry_nf.erase("true")
+	entry_nf.erase("why")
+	return {"entry": entry_nf, "why": "swore nobody lied on %s" % content().spoken_day(w.day)}
 
 
 func fake_medium_reading(w, _n, dd, s: String, _sg, _d, _goods: Array, _other: Callable, e: Dictionary, _demon_implicated: bool) -> Dictionary:

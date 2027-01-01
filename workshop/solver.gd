@@ -10,6 +10,7 @@ const History = preload("res://workshop/live_history.gd")
 const Activity = preload("res://workshop/live_activity.gd")
 
 const CoronerList = preload("res://workshop/coroner_list.gd")
+const MediumTold = preload("res://workshop/medium_told.gd")
 const Graph = preload("res://workshop/case_graph.gd")
 const TimeModel = preload("res://workshop/chronology.gd")
 const Profiler = preload("res://workshop/profiler.gd")
@@ -500,7 +501,7 @@ static func _report_table_dispatch(view: Dictionary, card: Dictionary, positive:
 	if str(card.get("role", "")) == "confessor" and bool(card.get("data", {}).get("forgot", false)):
 		# Who could have met the Confessor reads the listener's haunt knowledge (Codex on #614).
 		inputs.append(confessor_meet_mask(view, card))
-	if str(card.get("role", "")) in ["clerk", "archivist", "gravedigger", "coroner", "registrar"]:
+	if str(card.get("role", "")) in ["clerk", "archivist", "gravedigger", "coroner", "registrar"] or MediumTold.gift(card) != "":
 		inputs.append([view.get("script_town", []), view.get("script_minions", []), view.get("script_demons", [])])
 	var passed: PackedInt32Array = Roles.passed_masks(view, card) if not content_only else PackedInt32Array([0, 0])
 	var relay: PackedInt32Array = Roles.relay_masks(view, card) if not content_only else PackedInt32Array([0, 0])
@@ -627,7 +628,20 @@ static func _report_table_cs(view: Dictionary, universe_key: String, u_worlds: A
 		else:
 			var handled: bool = false
 			if is_live:
-				if role_str == "medium" and bool(card.get("duty_only", false)):
+				if role_str == "medium" and MediumTold.told(card):
+					# What the dead person was (medium_told.gd): of one gift, and so good; or holding the Burden.
+					handled = true
+					var told_i: int = person_index(view, str(data.dead))
+					if told_i < 0 or (MediumTold.gift(card) != "" and not role_on_script(view, MediumTold.gift(card))):
+						content_mode = 1
+					elif MediumTold.gift(card) != "":
+						content_mode = 14
+						target_or_secret = _pack_role_target_code(told_i, MediumTold.gift(card), false, false)
+					else:
+						content_mode = 3
+						pair_or_group_mask = 1 << told_i
+						target_or_secret = _secret_mod_code(MediumTold.burden(card))
+				elif role_str == "medium" and bool(card.get("duty_only", false)):
 					var dblock: String = str(data.get("block", ""))
 					var m_night: int = int(card.get("night", -1))
 					var has_corpse: bool = view.people.any(func(p): return p.home == dblock and not History.alive_at_night(view, p.id, m_night))
@@ -1892,6 +1906,10 @@ static func _report_content_impl(view: Dictionary, world: Dictionary, card: Dict
 		return true
 	var rdef = C.role_def(card.role)
 	if Domain.live(view):
+		if MediumTold.gift(card) != "":
+			return role_on_script(view, MediumTold.gift(card)) and _role_target_holds_gd(view, world, person_index(view, str(card.data.dead)), str(card.data.dead), MediumTold.gift(card), false)
+		if MediumTold.burden(card) != "":
+			return Domain.rumor(view, world, MediumTold.as_rumour(card), answer)
 		if card.role == "medium" and card.get("duty_only", false):
 			var dblock: String = str(card.data.get("block", ""))
 			var has_corpse: bool = view.people.any(func(p): return p.home == dblock and not History.alive_at_night(view, p.id, card.night))

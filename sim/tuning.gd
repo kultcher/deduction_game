@@ -268,6 +268,7 @@ class Roles:
 		# A save the Warden believes in, as a reason to claim at the meeting (Michael, Nov 20;
 		# 0.3 approved Nov 20). It offsets most of the Warden's hiding floor.
 		"save_claim_bonus": 0.3,
+		"bluff_save_mate": 0.25,      # evil's Warden claims its save at a suspected teammate's door, when one fits (Michael, Dec 31)
 	}
 
 	const DOWSER = {
@@ -360,6 +361,7 @@ class Roles:
 	const VETERAN = {
 		"quiet_night_effect": -0.06,
 		"quiet_night_claim_weight": 0.025,
+		"bluff_stopped_attack": 0.4,  # evil's Veteran claims the attack a Warden turned away (Michael, Dec 31: 2 times in 5)
 	}
 
 	## The Martyr's public declaration (docs/design/martyr_rework.md; Michael, Nov 22 and 28;
@@ -373,10 +375,12 @@ class Roles:
 	## Never for one of its top_suspects most suspected, once it thinks them suspect_from or more likely
 	## evil (Michael, Dec 10): early on, with suspicion spread thin, it stays open to anyone it trusts;
 	## late, a near tie rules out both.
-	## An evil NPC given the Martyr as its bluff plans a declaration on a good nominee
-	## bluff_chance of the time (once per nominee and day), and votes no so it still can; one
-	## that has claimed nothing grabs the Martyr on the spot grab_chance of the time (Michael's
-	## lever (b), Nov 29: rare).
+	## An evil NPC given the Martyr as its bluff settles once per nominee and day whether to declare for a
+	## good one, and votes no so it still can (Michael, Dec 31). One that stops to think (as evil checks its
+	## other lies) always means to for a frame, and otherwise only if the vote is close: just enough hands,
+	## or up to close_over more. With a claimed Gravedigger alive it goes ahead only bluff_gravedigger of the
+	## time at average_confidence (the cast's mean), rising by bluff_gravedigger_confidence per point of
+	## Confidence. A careless one means to bluff_chance of the time.
 	const MARTYR = {
 		"trust_min": 0.45,
 		"sure_start": 0.60,
@@ -387,7 +391,10 @@ class Roles:
 		"player_no_base": 0.03,
 		"player_no_max": 0.12,
 		"bluff_chance": 0.3,
-		"grab_chance": 0.1,
+		"close_over": 1,
+		"bluff_gravedigger": 0.2,
+		"bluff_gravedigger_confidence": 0.4,
+		"average_confidence": 0.58,
 	}
 
 	const SEXTON = {

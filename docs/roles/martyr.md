@@ -91,13 +91,14 @@ A Martyr that means to step in has to vote no. So someone who votes no on a hang
   - **when the condemned is one of its frames,** always, unless the Gravedigger puts it off;
   - **when the town was split,** meaning the hanging passed with exactly enough votes or one more (5 or 6 where 5 are needed);
   - **a claimed Gravedigger who's alive usually puts it off,** since that night's reading could expose it. Whether it dares goes by its Confidence: about 1 time in 5 for someone average. *(This replaces "never while one is alive", from earlier the same day.)*
+  - **it won't offer once a sighting of it out at night is public,** since a real Martyr stays in (Michael, Dec 31). Nor once somebody has told it so themselves, or the Demonologist has shown it the sighting. A careless one still might. A sighting nobody has told yet doesn't stop it;
   - **a careless one doesn't stop to think,** and does it for 3 in 10 good nominees, as today.
 
 ---
 
 # Part 2. How it works today
 
-It matches Part 1, apart from when it reveals and what Part 3 asks.
+It matches Part 1, apart from when it reveals.
 
 ## How often it steps in
 
@@ -113,7 +114,7 @@ It matches Part 1, apart from when it reveals and what Part 3 asks.
 | Someone good hanged while it was alive and could still have stepped in | 7 times |
 
 - **In all seven of those, it had voted to hang them,** so it believed they were evil.
-- **Evil never bluffed the Martyr in these games.** The planned kind can't happen when a real one is in town, and the grab is rare.
+- **Evil never bluffed the Martyr in these games,** and now never can while a real one is in town.
 - *With you making cases it may differ. That wasn't measured.*
 
 ## Claiming the gift
@@ -125,9 +126,22 @@ It hides like other gifts that aren't information: a good deal on day 1, less on
 **Killing it.** Claiming the Martyr adds nothing to how much the Demon wants someone dead.
 
 **Bluffing it.**
-- **Given it as a bluff,** evil plans an offer for 3 in 10 good nominees at random, and votes no so that it can.
-- **On the spot,** one that has claimed nothing does it for 1 in 10 good people condemned.
-- **Neither checks who else has claimed the Martyr,** or whether a real one has already died for someone.
+- **Only from evil's own pool.** No other route leads to it: not a double claim, nor a new story after being caught out. A turned Martyr keeps its own gift as its cover.
+- **It decides at the vote,** once for each good person nominated, and votes no so that it can still offer.
+- **Whether it stops to think goes by its Insight,** as when evil checks its other lies.
+- **One that thinks** always means to offer for a frame. For anyone else it offers only after a close vote.
+  - It counts hands as its turn comes. Once too many are up for a close vote, or the hanging can't pass without its own yes, it votes as it otherwise would.
+  - With a claimed Gravedigger alive it rolls on its Confidence first: from about 1 in 100 for the least confident townsfolk to 1 in 3 for the most. A teammate's claim doesn't count, nor does a Gravedigger who is the one to hang.
+  - **It gives up its offer once it knows it was spotted out at night:** the town has heard so, somebody has told it so, or the Demonologist has shown it the sighting. It looks again at the hanging, since a sighting can come out during the trial. What nobody has told it, it doesn't know.
+- **A careless one** means to offer for 3 in 10 good nominees, whatever the vote and whoever has claimed.
+
+**How often, and whether it works.** 43 ten-person games, three of them cut short, nobody playing, a Minion always given the Martyr as its bluff (Dec 31):
+- **It offered in 7 of 43 games:** 6 times for a frame, once from a careless one. The old rules gave 1 in 17.
+- **The town mostly didn't believe it.** By the next meeting, good people suspected the hanged person clearly less in 3 of the 7, about the same in 3 and more in 1.
+- **They suspected the bluffer more every time,** from about 19% to 33% on average.
+- *There was nothing to compare with, so some of that may come from the rest of the day's news.*
+- **Seven of these games were played again with the spotted rule.** Two bluffers that had offered now held back all game. Four offered, and suspicion of them rose by 2 to 8 points. The seventh played out differently and had no offer.
+- **Michael is content with it as built** (Dec 31). Lantern is looking at how the town reads a failed offer.
 
 ## The values
 
@@ -140,24 +154,18 @@ It hides like other gifts that aren't information: a good deal on day 1, less on
 | `spent_gift` | 0.1 | How much pickier it is over a spent gift, and less picky over an ongoing one |
 | `player_no_base`, `player_no_max` | 0.03, 0.12 | How much your no vote helps, by how far it believes you |
 | `top_suspects`, `suspect_from` | 2, 0.5 | It never dies for these suspects |
-| `bluff_chance` | 0.3 | How often evil plans the bluff for a good nominee |
-| `grab_chance` | 0.1 | How often evil grabs it on the spot |
+| `bluff_chance` | 0.3 | How often a careless bluffer plans it for a good nominee |
+| `close_over` | 1 | How many votes over just enough still count as close |
+| `bluff_gravedigger` | 0.2 | How often one of average Confidence risks a claimed Gravedigger |
+| `bluff_gravedigger_confidence` | 0.4 | How much that moves with Confidence |
+| `average_confidence` | 0.58 | The cast's average Confidence |
 
-**Tests:** `test_martyr_declare`, `test_martyr_failed_save`.
+**Tests:** `test_martyr_bluff` (evil's bluff), `test_martyr_declare`, `test_martyr_failed_save`.
 
 ---
 
 # Part 3. Where they differ
 
-*Michael answered the draft's two questions on Dec 31. Neither change is built.*
-
-| | Should | Does today | Who |
-|---|---|---|---|
-| 1 | Evil bluffs the Martyr only when it's one of its own bluffs. | Anyone evil who has claimed nothing can grab it on the spot, 1 time in 10, even after a real Martyr has died saving someone. | Verger, under Beadle |
-| 2 | It chooses its moment: always for a frame, or when the hanging passed by no more than one vote over. A living claimed Gravedigger puts it off about 4 times in 5, by its Confidence. A careless one keeps today's 3 in 10. | A coin toss, 3 good nominees in 10. | Verger, under Beadle |
-
-**The numbers in row 2 are starting points for testing** (Michael, Dec 31).
-
-**On row 1:** it covers every way evil could come by the Martyr, so please check changing a bluff and the deliberate double claim too, not only `grab_chance`. A good person's safety lie may still claim it.
+*The changes Michael asked for on Dec 31 are built: evil bluffs the Martyr only from its own pool, it chooses its moment, and it makes no offer once it knows it was spotted out at night. The numbers are starting points for testing.*
 
 *When it reveals is part of [reveal_timing.md](../design/reveal_timing.md), also Beadle's.*

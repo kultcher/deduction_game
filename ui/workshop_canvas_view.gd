@@ -88,6 +88,10 @@ const CONCLUSIVE_LINE = "This case is conclusive: an ordinary townsperson would 
 ## A lie call the town weighs as one word against another (Lantern's draw; Michael, Nov 19).
 ## A weak or contrary accusation whose evidence points more at someone else (Michael, Nov 20).
 const POINTS_ELSEWHERE_TIP = "This evidence may say more about someone else than about %s."
+## A card the case doesn't use: nothing ties it to the premise. It looks set aside, and says so on hover (the look and the words: Michael, Dec 31; playtest 54238).
+const OUTSIDE = "This card isn't in your case yet."
+const SET_ASIDE = Color(0.17, 0.11, 0.08, 0.34)   # the board showing through it
+var outside: Dictionary = {}   # the cards that are, by id, since the canvas was last drawn
 const LOOSE = "Not linked: this challenge does nothing"   # approved by Michael, Dec 29
 const LOOSE_TIP = "No string joins this challenge to anything, so your case leaves it out. Link it to the premise it supports, or remove it."   # approved by Michael, Dec 29
 const STAND_OFF = "Stand-off"
@@ -159,7 +163,7 @@ func body(id: String) -> Array:
 		if card.role == "seer":
 			result.append("Registration: " + str(node.answers.get(card.id, {}).get("registration", "? Any valid cause")).replace("_", " ").capitalize())
 	for edge in model.links:
-		if edge.to == id and edge.kind == "explains_outing":
+		if edge.kind == "explains_outing" and id in [edge.from, edge.to] and model.outing_ends(edge)[-1] == id:
 			result.append("Linked role claim could explain this outing.")
 	return result
 
@@ -225,6 +229,7 @@ func _draw() -> void:
 	for id in model.nodes:
 		if not model.nodes[id].has("merged"):
 			hit[id] = _screen(world_rect(id))
+	outside = _set_aside()
 	strings.refresh()
 	strings.render()
 	var link_labels: Array = []
@@ -235,6 +240,8 @@ func _draw() -> void:
 			link_labels.append({"at": l.at, "text": words[0], "fs": roundi(words[1] * clampf(zoom * 1.25, 0.75, 1.0)), "color": l.color})
 	for id in hit:
 		_draw_card(id, hit[id])
+		if outside.has(id):
+			draw_style_box(CanvasSkin.flat(SET_ASIDE, Color.TRANSPARENT, 0, 6, 0), hit[id].grow(5.0 * zoom))   # its gold frame too
 		for ring in needed_rings(id):
 			draw_style_box(CanvasSkin.flat(Color.TRANSPARENT, NEEDED_GOLD, 3, 8, 0), ring)
 	AssumptionCards.draw(self)
@@ -260,6 +267,18 @@ func _draw() -> void:
 	if drag_out:
 		draw_rect(Rect2(Vector2.ZERO, Vector2(10, size.y)), Color(0.85, 0.3, 0.25, 0.9))
 		draw_string(font, Vector2(18, 30), "Release to remove from the Workshop", HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color(1, 0.75, 0.7))
+
+## The cards on the canvas that filing the case would leave out.
+func _set_aside() -> Dictionary:
+	var used: Array = []
+	for id in hit:
+		if model.nodes[id].kind == "premise":
+			used.append_array(model.ancestors(id))
+	var out: Dictionary = {}
+	for id in hit:
+		if not id in used:
+			out[id] = true
+	return out
 
 func _draw_card(id: String, rect: Rect2) -> void:
 	var node: Dictionary = model.nodes[id]
@@ -759,6 +778,14 @@ func _drop_data(_at: Vector2, data) -> void:
 var _tip_chain: String = ""
 
 func _get_tooltip(at: Vector2) -> String:
+	var over: String = _card_at(at)
+	var said: String = _card_tooltip(at)
+	# A challenge tied to nothing has its own tag for this (LOOSE).
+	if not outside.has(over) or said == LOOSE_TIP:
+		return said
+	return OUTSIDE + ("\n" + said if said != "" else "")
+
+func _card_tooltip(at: Vector2) -> String:
 	_tip_chain = ""
 	_tip_case = ""
 	var context = false
@@ -985,7 +1012,7 @@ func _draw_evidence(id: String, rect: Rect2) -> void:
 		var tag = Rect2(rect.position + Vector2(0, -24) * zoom, Vector2(WIDTH, 22) * zoom)
 		draw_style_box(CanvasSkin.flat(Color("c0392b"), Color("7d2a20"), 1, 6, 0), tag)
 		draw_string(font, tag.position + Vector2(8, 16) * zoom, tag_text, HORIZONTAL_ALIGNMENT_LEFT, tag.size.x - 16 * zoom, _fs(13), Color("fbf6ea"))
-		tips.append({"rect": tag, "text": tag_text + ". If that card is accurate, this one is false. Right-click this card to doubt the other instead, or to remove the contradiction."})
+		tips.append({"rect": tag, "text": tag_text + ". If that card is accurate, this one is false. Right-click this card to %sremove the contradiction." % ("doubt the other instead, or to " if model.report_doubtable(id) else "")})   # only a gift's report can be doubted, not a Lookout (Quill on #1765)
 	# A challenge with no strings changes nothing, which is easy to miss (Michael, Dec 27; playtest 54667).
 	if node.kind == "modifier" and not model.links.any(func(e): return id in [e.from, e.to]):
 		var out = Rect2(rect.position + Vector2(0, -24) * zoom, Vector2(WIDTH, 22) * zoom)
@@ -1027,8 +1054,10 @@ func _draw_evidence(id: String, rect: Rect2) -> void:
 		draw_string(font, badge.position + Vector2(8, 15) * zoom, "Can't be judged", HORIZONTAL_ALIGNMENT_LEFT, -1, _fs(12), Color("fbf6ea"))
 		tips.append({"rect": badge, "text": "The town can't judge this card yet, so a case that uses it can't be presented:\n" + note})
 	var y: float = 50.0
+	if lay.icon != "":
+		draw_texture_rect(CanvasSkin.tex("ui/roles/" + lay.icon, 0.05), Rect2(rect.position + Vector2(16, y - 3) * zoom, Vector2(20, 20) * zoom), false)
 	for line in lay.text:
-		_draw_named(line, rect.position + Vector2(16, y + 12) * zoom, _fs(14), ink)
+		_draw_named(line, rect.position + Vector2(16 + lay.indent, y + 12) * zoom, _fs(14), ink)
 		y += 18.0
 	tips.append({"rect": Rect2(rect.position + Vector2(0, 46) * zoom, Vector2(WIDTH, maxf(y - 46, 4)) * zoom), "text": said})
 	fields[id] = []
