@@ -150,7 +150,7 @@ func count_reason_names():
 	var rng = g.w.rng.state
 	# Purge phase 4 retired the hand-set defence strengths: no role keeps legacy hooks.
 	for role in ["hearthwitch", "confessor"]:
-		var zero = {"day": 1, "phase": 3, "role": role, "data": {"target": listener.id}, "shared": true}
+		var zero = {"day": 1, "phase": 3, "role": role, "data": {"target": listener.id, "good": true}, "shared": true}
 		check(not C.role_def(role).has_method("info_effects") and not C.role_def(role).has_method("defend_strength"), "no legacy info_effects or strength hooks remain: " + role)
 		if role == "hearthwitch":
 			continue # benched (not in the script) and not read by the shared model

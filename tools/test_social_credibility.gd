@@ -644,7 +644,7 @@ func _test_3_1_delta_confidence_and_proof_retraction_overrides() -> void:
 	# Day 2: introduce a competing clearing Confessor report on `suspect` from a second source.
 	var c_clear: int = GameBoard.add_card(g, {
 		"kind": "info", "source": clear_src.id, "role": "confessor",
-		"day": 2, "phase": 3, "data": {"target": suspect.id},
+		"day": 2, "phase": 3, "data": {"target": suspect.id, "good": true},
 		"text": "%s confessor clears %s" % [clear_src.id, suspect.id],
 	})
 	var ded_clear: int = GameBoard.file_deduction(g, {"type": "good", "a": suspect.id}, [c_clear])

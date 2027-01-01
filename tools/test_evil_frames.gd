@@ -54,7 +54,7 @@ func _init() -> void:
 	check(EvilFrames.is_frame(w, sg) and EvilFrames.is_frame(w, df) and not EvilFrames.is_frame(w, ""), "both are frames")
 	# No plant clears the Demon frame (Michael, Dec 12).
 	check(EvilFrames.clears_demon_frame(w, {"role": "seer", "data": {"pair": [df, sg], "yes": false}}), "a Seer 'no' on the Demon frame would clear it")
-	check(EvilFrames.clears_demon_frame(w, {"role": "confessor", "data": {"target": df}}), "so would a Confessor who found it pure")
+	check(EvilFrames.clears_demon_frame(w, {"role": "confessor", "data": {"target": df, "good": true}}), "so would a Confessor who found it pure")
 	check([true, false].all(func(yes): return not EvilFrames.clears_demon_frame(w, {"role": "dowser", "data": {"group": [df, sg], "yes": yes, "block": "market"}})), "neither of a Dowser's answers does: its \"no Minion\" leaves the Demon free")
 	check(not EvilFrames.clears_demon_frame(w, {"role": "seer", "data": {"pair": [sg, w.evil_team()[0].id], "yes": false}}), "a Seer 'no' on the Minion frame is fine")
 	# A Magistrate's parity reading (Codex on #955): a good soul nominating the Demon frame is

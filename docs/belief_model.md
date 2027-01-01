@@ -370,7 +370,7 @@ Michael: "suspicious" is the early-game tool and should have a solid chance of m
 - **For scale:** a press in conversation is +0.35, a nomination +0.4, one disclosure tier about 0.65, a hidden gift-holder's lock at a meeting breaks at 0.7, and pressure loses 40% a night. A basic case plus a nomination now lands at about 0.7.
 - **Measured** (six fresh 10-NPC games, a reading from someone with no claim):
 
-  | Case | Pressure at a meeting |
+  | Case (the first Dowser, which counted until Dec 31) | Pressure at a meeting |
   |---|---|
   | Dowser "1 evil of these 2" | 0.26–0.32 |
   | Seer "yes" on a pair | 0.12–0.14 |

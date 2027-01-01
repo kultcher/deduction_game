@@ -100,7 +100,7 @@ func _init() -> void:
 	check(heard.get("ready", false) and deaf.get("ready", false) and float(heard.listener.before) > float(deaf.listener.before), "the claims are heard: the listener holds the subject more suspect before the case (%.2f with them, %.2f without)" % [float(heard.get("listener", {}).get("before", 0.0)), float(deaf.get("listener", {}).get("before", 0.0))])
 	# Triage 5.4: a challenge applies. Judged as if it holds, the challenged reading is set aside.
 	var dowser: int = GameBoard.add_card(g, {"kind": "info", "source": p[5].id, "role": "confessor", "day": 1, "phase": 1,
-		"data": {"target": p[4].id}, "text": "%s dowser day 1: no evil in %s" % [p[5].id, p[4].id]})
+		"data": {"target": p[4].id, "good": true}, "text": "%s dowser day 1: no evil in %s" % [p[5].id, p[4].id]})
 	var view2: Dictionary = Live.view(g)
 	var m2 = CanvasModel.new(view2)
 	m2.contradiction_links = true

@@ -76,7 +76,7 @@ func _direct_and_migration() -> void:
 	var n = g.w.living_good()[0]
 	var source = g.w.npcs.filter(func(p): return p != n)[0]
 	var target = g.w.npcs.filter(func(p): return p != n and p != source)[0]
-	var card = _reading(g, source, "confessor", 1, {"target": target.id})
+	var card = _reading(g, source, "confessor", 1, {"target": target.id, "good": true})
 	var first_def = Mind.hear_defence(g.w, n, target, g.board[card - 1])
 	check(first_def.get("workshop", false) and n.workshop_state.active and n.workshop_state.owned.size() == 1, "direct card defence uses shared presentation and acquires one owner")
 	check(n.ledger.values().any(func(e): return e.meta.get("kind") == "tell" and e.meta.has("workshop_card")), "card presentations retain an exact original receipt")
@@ -122,7 +122,7 @@ func _venues_and_mixed() -> void:
 		var n = g.w.living_good()[0]
 		var source = g.w.npcs.filter(func(p): return p != n)[0]
 		var target = g.w.npcs.filter(func(p): return p != n and p != source)[0]
-		var card = _reading(g, source, "confessor", 1, {"target": target.id})
+		var card = _reading(g, source, "confessor", 1, {"target": target.id, "good": true})
 		var ded = GameBoard.file_deduction(g, {"type": "good", "a": target.id}, [card])
 		var response = GamePresentation._evaluate_deduction(g, n, g.board[ded - 1], 1.0 if venue == "private" else 0.6 if venue == "meeting" else 0.5, true, venue)
 		check(response.get("workshop", false), "supported deduction uses unified presentation at " + venue)
@@ -171,7 +171,7 @@ func _cover() -> void:
 	var a = _reading(g, n, "surveyor", 0, {"count": 1})
 	var b = _reading(g, source, "dowser", 1, {"group": [first.id, second.id, third.id], "yes": true, "block": "market"})
 	g.board[a - 1].data.count = 2
-	var c = _reading(g, source, "confessor", 2, {"target": first.id})
+	var c = _reading(g, source, "confessor", 2, {"target": first.id, "good": true})
 	# Cover reasoning receives reports on repetitions too, even if the real evil
 	# chooses a different public stance for strategic reasons.
 	var evil = g.w.npcs.filter(func(p): return p.is_evil())[0]

@@ -144,7 +144,7 @@ func _filed(type: String) -> Dictionary:
 	var n = g.w.npcs[0]
 	var p: Array = g.w.npcs
 	var seer: int = _read(g, p[2], "seer", 1, {"pair": [p[3].id, p[4].id], "yes": true})
-	var dowser: int = _read(g, p[5], "confessor", 1, {"target": p[4].id})
+	var dowser: int = _read(g, p[5], "confessor", 1, {"target": p[4].id, "good": true})
 	var first: int = _file(g, "good", p[4].id, [dowser])
 	GamePresentation._evaluate_deduction(g, n, g.board[first - 1], 1.0, false, "meeting")
 	var filed: int = _file(g, type, p[3].id, [seer, dowser])

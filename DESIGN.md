@@ -358,11 +358,10 @@ rather than particular gifts. Every role and secret has an icon
 - **Lesser Evils** (`ScriptDef.starter_script`; Michael, Dec 26) is for a player's first cases after the tutorial, with seven people only: ten town roles
   (Archivist, Clerk, Gravedigger, Lamplighter, Magistrate, Night Watch, Rumormonger, Seer, Surveyor, Warden), the Poisoner and Revenant, the Marked and Ill-Omened burdens, and the
   ordinary Demon. A script can name the town sizes it's for (`town_sizes`), and it can't be dealt at another.
-- **Experimental roles** (Michael, Dec 26): the Confessor, Augur, Gainsayer and Diviner, and the Coroner (replacing the Executor); the Maniac; the Breathstealer, Vindictus and Hexer. The
+- **Experimental roles** (Michael, Dec 26): the Confessor, Augur and Gainsayer, and the Coroner (replacing the Executor); the Maniac; the Breathstealer, Vindictus and Hexer. The
   Usual Sinners has none of them. A Dynamic script has them only where "Allow Experimental?" is ticked, for the Townsfolk, the Minions or the Demons
   (`ScriptBuilder.dynamic`'s `experimental`). A tick lets them be drawn at the same odds as anyone else; it doesn't promise one. With Demons ticked, the script lists one of the
   four kinds, drawn evenly. The script keeps its ticks, because a case number builds the same script only with the same ones.
-  - A Dynamic script never lists a gift beside its rework: the Dowser with the Diviner (`ScriptBuilder.REWORKS`). A custom one may.
   - With no ticks, the Seer is on every Dynamic script. It's the one ready gift that points at the Demon, and every script gets one.
 - **Constraints are generally soft:** the editor and New Case screen warn when a script doesn't cover
   the suggested tags (first-night info, ongoing info, evil ID, demon ID, role ID,
@@ -418,11 +417,9 @@ As at a Clocktower table, a Storyteller shapes the case within the rules: it dea
     A broken Archivist's pair holds someone evil one time in three unless the choice leans evil: the Demon, or a Minion other than
     the one named (`ARCHIVIST_BROKEN_EVIL`; Michael, Dec 27).
   - **Batch 3 (Michael, Dec 6–7): the Marked and counting gifts.** For the Dowser, Surveyor,
-    Magistrate, Monitor and Registrar, a Marked soul reads as evil at the lean's Marked rate. A
-    broken yes-or-no (Surveyor, Magistrate, Registrar) is wrong three times in four, as the
+    Magistrate, Monitor and Registrar, a Marked soul reads as evil (to the Dowser, as a Minion) at the lean's Marked rate. A
+    broken yes-or-no (Dowser, Surveyor, Magistrate, Registrar) is wrong three times in four, as the
     Seer's is. Leaning evil, each broken gift gives Michael's answer:
-    - **Dowser:** a bluffing Dowser's count, one off the truth (only one over in a crowd of four
-      or more).
     - **Surveyor:** an all-good block, read as not sharing an alignment. On any other block it's
       wrong three times in four, as under neutral (Michael, Dec 22).
     - **Magistrate:** a trusted good soul and an evil one "share an alignment"; a trusted good
@@ -497,8 +494,7 @@ As at a Clocktower table, a Storyteller shapes the case within the rules: it dea
 | Chronicler | On night 2, learns three other people (living or dead): at case start, one was an ordinary townsperson, one carried a secret, one was a minion. Never holds a solo secret. The Storyteller can lean the working trio: evil favours an ordinary suspect and a Minion who claims or could claim a Burden, good favours a trusted ordinary soul and a Minion without that excuse (#1632). |
 | Clerk | Starts knowing that one of two people holds a particular gift. A careful Clerk who names a protection or recurring information gift holds back publicly and seeks to tell the pair first, until they know, the gift is claimed, or only four live. Evil's Clerk does the same. Evil that hears a Clerk pair uses it as a lead to a valuable gift until it is claimed or withdrawn (#1692). |
 | Confessor (experimental) | Each night from night 1, summons one living person to their workplace or one of their two haunts, and learns whether their spirit is good. The person summoned walks there in a trance and believes they stayed home. An evil soul, or a Marked one that registers, leaves no memory of who came, only of where. Is out at night. |
-| Diviner (experimental, placeholder name) | The Dowser rework (Michael, Dec 24): the first time each day they're out in public on a block with two or more others also in public, learns whether at least one of those is a Minion. The Demon doesn't count. Marked can register. |
-| Dowser | The first time each day they're out in public on a block with two or more others also in public, learns how many of those are evil. A day reading, shared with its time. |
+| Dowser | The first time each day they're out in public on a block with two or more others also in public, learns whether at least one of those is a Minion. The Demon doesn't count. Marked can register. A day reading, shared with its time. (The Diviner until Dec 31, when it replaced the first Dowser, which counted the evil people: Michael.) |
 | Coroner (experimental) | Once a game, just before a meeting, secretly chooses someone. The morning after they die, learns their alignment and every role whose working ability chose them (Marked reads as evil at the Storyteller's rate: 65% neutral, 80% leaning evil, 50% leaning good; poison or Delusional corrupts it). It may confide the choice to a trusted person who can vouch for it after the reading. A role on the list supports its claimant; a missing role weighs against a claim to have read or targeted the dead, without proving a lie. Evil may bluff it. See [the role](docs/roles/coroner.md). |
 | Gainsayer (experimental) | Starts knowing one Minion and one Burden that were not dealt, and one other person who was not the Demon at case start (they may still be a Minion). Sometimes announces that it is withholding the Burden fact, then reveals it later; it challenges a public claim of an excluded Burden unless silenced or doubting its gift. The ensuing exchange is speech, not another piece of evidence. Evil may bluff it. See [the role](docs/roles/gainsayer.md) (#1460, #1472). |
 | Gravedigger | Each night after an execution (a Martyr's hanging counts), learns the hanged person's true role. A false Demon result for a Marked or misread soul is possible only with a Scion on the script and at least five alive before that hanging; otherwise the false evil role is a Minion (#1657). A broken gift favours a Minion already linked to a hanged innocent by a public reading, or a good role that makes the dead look as though they concealed a better gift or baited the Demon (#1666). |
@@ -719,7 +715,7 @@ about half the time. Both name the hearth ("Communing with the dead at Desmond's
 **A made-up message is one the dead could have learned while they lived** (Michael, Dec 27; playtest 54667), from an
 evil Medium, a broken one, or evil inventing a reading for the dead. The gift works at that time, the dead lived to
 read it, and any hanging or death it names had happened by then (`Evil.could_have_learned`). A gift that reads a place
-or a crowd (Dowser, Diviner, Augur) uses where everyone saw the dead that day, and frames someone only if they were
+or a crowd (Dowser, Augur) uses where everyone saw the dead that day, and frames someone only if they were
 there. A Coroner keeps to the one they said they chose. A made-up sighting is on the street the dead were on that night:
 where they really were for a broken Medium, where the town knows they were for evil. A broken Medium's message is always
 false. When no false reading is possible, the Medium gives one of its other messages.
@@ -1688,7 +1684,7 @@ log, never in `w.npcs`. Plan and history: `docs/archive/shadow_self_plan.md`.
   and the Changeling's face to the Demon frame; an Archivist to the Minion frame; the rest,
   and evil's accusations, nominations and whispers, to the frame evil is pushing: the
   Minion frame while more than five live, the Demon frame from five alive. Evil votes to hang
-  either. **No evil plant clears the Demon frame** (a Seer "no", a Dowser's 0, a Clerk's
+  either. **No evil plant clears the Demon frame** (a Seer "no", a Clerk's
   word, a Surveyor's "same", or a reading invented for the dead): the liar tells another of its gift's readings, or keeps that one quiet. Either frame
   proven innocent is replaced the same evening. Each liar's frame memory is kept per frame.
   A scripted case that fixes only the scapegoat keeps one frame, as before.
@@ -1722,10 +1718,10 @@ log, never in `w.npcs`. Plan and history: `docs/archive/shadow_self_plan.md`.
 - **Bluffs** cover every information gift. A Seer bluff never gives a "no" that covers the
   Demon frame (the scapegoat with one frame) and frames every night once five or fewer remain; a lone evil Seer bluffer
   never puts itself in its own pair. Each gift has its own bluff rule
-  (`generate_bluff_reading`), built around the scapegoat and the team. A Dowser bluff keeps
-  its count near the truth: in a pair, 1 only to frame the scapegoat (and not when that
-  would expose an ally the town already suspects), otherwise 0; in three, 1 when the truth
-  is 2 or to frame, otherwise 0; in four or more, usually the truth + 1, sometimes the truth.
+  (`generate_bluff_reading`), built around the scapegoat and the team. A Dowser bluff says "a
+  Minion" of two or three people only when the Minion frame is there (and not when that
+  would expose an ally the town already suspects); of four or more, when the frame is there, and otherwise
+  three times in four, or the truth.
 - **Selective honesty (#1097, #1106, #1111):** evil can borrow a public reason for
   its frame or hold a bare accusation. It can suppress fake doubt about its gift
   rather than point the town at a teammate. For supported gifts it can tell a safe,

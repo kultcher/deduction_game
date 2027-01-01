@@ -53,7 +53,7 @@ that goes by who was at a place doesn't count.
 
 | Not on the list | Why |
 |---|---|
-| Night Watch, Monitor, Lamplighter, Surveyor, Dowser, Diviner, Augur | It goes by a place, and who was there |
+| Night Watch, Monitor, Lamplighter, Surveyor, Dowser, Augur | It goes by a place, and who was there |
 | Magistrate, Gravedigger | It goes by who nominated, or who was hanged |
 | Psychologist | It goes by statements |
 | Medium | It comes after the death |

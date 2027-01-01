@@ -57,7 +57,7 @@ func _reversible_totals() -> void:
 		check(is_equal_approx(n.suspicion[target.id], before), "withdrawing a saturated adjustment restores the exact baseline")
 	n.suspicion[target.id] = 0.02
 	n.workshop_state.outside[target.id] = 0.02
-	Mind.apply_info(g.w, n, source, {"role": "confessor", "day": 1, "phase": 3, "data": {"target": target.id}}, 1.0)
+	Mind.apply_info(g.w, n, source, {"role": "confessor", "day": 1, "phase": 3, "data": {"target": target.id, "good": true}}, 1.0)
 	check(n.suspicion[target.id] < 0.02 and Mind.susp(n, target.id) >= 0.0, "a clearing reading lowers shared suspicion cleanly")
 	check(n.workshop_state.active and not n.workshop_state.owned.is_empty(), "a clearing reading acquires shared ownership")
 	target.alive = false
@@ -112,8 +112,8 @@ func _revision_fixture():
 	var other = people[2]
 	var a = GameBoard.add_card(g, {"kind": "info", "source": source.id, "role": "dowser", "day": 1, "phase": 0,
 		"data": {"group": [target.id, other.id], "yes": true, "block": "market"}, "text": "One registration in the pair."})
-	var b = GameBoard.add_card(g, {"kind": "info", "source": source.id, "role": "confessor", "day": 2, "phase": 3,
-		"data": {"target": other.id}, "text": "The other person registered clean."})
+	var b = GameBoard.add_card(g, {"kind": "info", "source": people[3].id, "role": "confessor", "day": 2, "phase": 3,
+		"data": {"target": other.id, "good": true}, "text": "The other person registered clean."})
 	var canvas = Canvas.new(LiveCanvas.view(g))
 	canvas.nodes[canvas.selected].conclusion.target = target.id
 	return {"g": g, "n": n, "target": target, "canvas": canvas,

@@ -203,7 +203,7 @@ func _suspicious() -> void:
 	var n2 = g2.w.npcs[0]
 	var q: Array = g2.w.npcs
 	var before2: float = q[3].pressure
-	var unrelated = _read(g2, q[6], "confessor", 1, {"target": q[5].id})
+	var unrelated = _read(g2, q[6], "confessor", 1, {"target": q[5].id, "good": true})
 	var second = GameBoard.file_deduction(g2, {"type": "suspicious", "a": q[3].id}, [unrelated])
 	GamePresentation._evaluate_deduction(g2, n2, g2.board[second - 1], 1.0, false)
 	# Under connections a reading that clears someone else still lifts the target a little

@@ -29,7 +29,7 @@ func _init() -> void:
 	var g = _game()
 	var p: Array = g.w.npcs
 	var seer: int = _read(g, p[2], "seer", 1, {"pair": [p[3].id, p[4].id], "yes": true})
-	var dowser: int = _read(g, p[5], "confessor", 1, {"target": p[4].id})
+	var dowser: int = _read(g, p[5], "confessor", 1, {"target": p[4].id, "good": true})
 	var both: Dictionary = _value(g, "evil", p[3].id, [seer, dowser])
 	var before_state: String = _state(g)
 	# 1. Cards the town hasn't heard: heard only through the case, at the player's credibility.
@@ -96,7 +96,7 @@ func _init() -> void:
 	check(absf(float(as_revision.get("after", -1.0)) - float(rev_without_original.get("after", -2.0))) < 1e-9, "and after, the revision replaces it: the same as if the original had never been put (%.4f / %.4f)" % [float(as_revision.get("after", -1.0)), float(rev_without_original.get("after", -2.0))])
 	# A case withdrawn in public: its argument is taken back, but the cards it brought stay
 	# with the town as the player's word (GamePresentation._keep_receipts; Codex on #326).
-	var third: int = _read(g, p[6], "confessor", 1, {"target": p[1].id})
+	var third: int = _read(g, p[6], "confessor", 1, {"target": p[1].id, "good": true})
 	var tcase: Dictionary = _value(g, "good", p[1].id, [third])
 	var never: Dictionary = Connections.judge_for_profile(g, tcase)
 	var tnum: int = Live.file(g, tcase)

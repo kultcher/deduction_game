@@ -39,7 +39,7 @@
 | **Clerk** | Day 1 or 2 | Always, once one of its two people claims the role it was shown, or both have claimed something else | When the role it names is one the Demon badly wants |
 | **Confessor** | ~Day 3 | | |
 | **Coroner** | Once its person dies, at once | | Doesn't volunteer it while they're alive |
-| **Diviner** | ~Day 3 | Several "yes" readings | |
+| **Dowser** | ~Day 3 | Several "yes" readings | |
 | **Gainsayer** | ~Day 1, for its Demon and Minion facts | | Holds its Burden fact as a counterclaim until ~day 3 |
 | **Gravedigger** | ~Day 3 | A surprising result, such as someone the town was sure was evil reading as good | Doesn't volunteer it before it has read a hanging |
 | **Lamplighter** | ~Day 3 | Night sightings will probably press it into it | |
@@ -58,8 +58,6 @@
 | **Warden** | Day 3 at the earliest | | Prefers to stay hidden longer |
 
 **The Veteran's attack is built separately** (Michael, Dec 31). Always coming out after surviving one isn't part of the timing version being measured now. It goes in Beadle's batch with the other Warden, Martyr, Sexton and Veteran changes, after the Psychologist's. See [the role](../roles/veteran.md).
-
-**Not covered:** the old Dowser. The Diviner is replacing it and taking its name (Michael, Dec 31), and keeps the Diviner's row above.
 
 ## The Coroner's special rules
 

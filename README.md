@@ -174,7 +174,7 @@ its icon and who has claimed it. The Default script draws from fifteen good gift
 (Archivist, Clerk, Dowser, Gravedigger, Lamplighter, Martyr, Medium, Night Watch,
 Psychologist, Rumormonger, Seer, Sexton, Surveyor, Veteran, Warden); custom scripts can
 add the Chronicler, Magistrate, Monitor and Registrar, and the experimental Augur, Confessor,
-Coroner, Diviner and Gainsayer. The minions:
+Coroner and Gainsayer. The minions:
 
 - **Poisoner:** each night one person's gift fails or lies until the next night.
 - **Changeling:** each night walks every block wearing one person's face; anyone who glimpses

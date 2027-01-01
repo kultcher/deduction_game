@@ -129,7 +129,7 @@ func _attention() -> void:
 	var own_id: String = Shared.reading(n.id, own).id
 	var cards: Array = []
 	for day in range(1, 7):
-		cards.append(_read(g, p[1], "confessor", day, {"target": p[3].id}))
+		cards.append(_read(g, p[1], "confessor", day, {"target": p[3].id, "good": true}))
 	var number = GameBoard.file_deduction(g, {"type": "good", "a": p[3].id}, cards)
 	var r = GamePresentation._evaluate_deduction(g, n, g.board[number - 1], 1.0, false)
 	check(r.get("workshop", false), "seven legal receipts fit the unchanged workload capability gate")
@@ -142,7 +142,7 @@ func _attention() -> void:
 		Mind.refresh_beliefs(g.w, n, "same evidence")
 	check(n.workshop_state.theories == thought and _close(beliefs, n.suspicion), "automatic refresh cannot accumulate theory commitment")
 	# Known testimony from other people is not firsthand gift experience.
-	Mind.apply_info(g.w, n, p[1], {"role": "confessor", "day": 1, "phase": 3, "data": {"target": p[3].id}}, 1.0)
+	Mind.apply_info(g.w, n, p[1], {"role": "confessor", "day": 1, "phase": 3, "data": {"target": p[3].id, "good": true}}, 1.0)
 	check(_without_town(g, n.workshop_state.reasoning.considered).size() == cards.size() + 1, "independently learning an already presented report does not create a second attention slot")
 
 ## Every mind holds the town's home and work cards as common knowledge, always in view and

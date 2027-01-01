@@ -129,7 +129,7 @@ func _preference() -> void:
 	var g2 = _game()
 	var n2 = g2.w.npcs[0]
 	var q: Array = g2.w.npcs
-	var clear = _read(g2, q[2], "confessor", 1, {"target": q[6].id})
+	var clear = _read(g2, q[2], "confessor", 1, {"target": q[6].id, "good": true})
 	var accepted = GameBoard.file_deduction(g2, {"type": "good", "a": q[6].id}, [clear])
 	var r = GamePresentation._evaluate_deduction(g2, n2, g2.board[accepted - 1], 1.0, false)
 	print("accepted defence: agreement %.3f, protect %.3f" % [r.agreement, float(n2.protect_pref.get(q[6].id, 0.0))])

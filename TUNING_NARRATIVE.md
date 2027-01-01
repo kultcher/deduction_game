@@ -190,8 +190,8 @@ chances in pieces (`workshop/connections.gd`; the full design is `docs/belief_mo
 - **Some cards are always read with a partner,** because that's how they're read: a
   night's sightings, alibis, Night Watch reports, Lamplighter counts and Confessor readings together; an Augur
   reading with that day's sightings; a Psychologist reading with its two statements; a
-  trace with the profile cards. A Diviner is weighed against its crowd's Minion status at
-  the time it read, rather than the total evil count; a negative Diviner clears only possible Minion status (not Demon), and neither it nor a Gainsayer's not-Demon reading alone warrants a general endorsement of the nominee (#1607). A Night Watch joins its night's movement
+  trace with the profile cards. A Dowser is weighed against its crowd's Minion status at
+  the time it read, rather than the total evil count; a negative Dowser clears only possible Minion status (not Demon), and neither it nor a Gainsayer's not-Demon reading alone warrants a general endorsement of the nominee (#1607). A Night Watch joins its night's movement
   evidence, speaking of just one person. The experimental Gainsayer's first-night
   exclusion of a Minion and a Burden constrains possible deals, and its person fact speaks
   only against being the starting Demon, not against being a Minion. A withheld Burden fact
