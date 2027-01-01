@@ -109,7 +109,8 @@ static func evidence_layout(m, id: String) -> Dictionary:
 	var els: Array = []
 	var y: float = 50.0
 	# The fewest words on the card; the full sentence is in the hover (Michael, Nov 18).
-	var all_lines: Array = m._lines(str(card.get("short", card.get("text", ""))), m.WIDTH - 32, 14)
+	var fewest: String = str(card.get("short", card.get("text", "")))
+	var all_lines: Array = m._lines(fewest.left(1).to_upper() + fewest.substr(1), m.WIDTH - 32, 14)   # some start with "a Minion" or "no Minion"
 	var text_lines: Array = all_lines.slice(0, 3)
 	if node.kind != "modifier" and card.get("kind", "") == "report" and str(card.get("role", "")) == "confessor" and not card.get("duty_only", false):
 		all_lines = []   # its own lines below say it all, with the night and the place (Michael, Dec 30)
