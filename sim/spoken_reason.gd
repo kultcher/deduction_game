@@ -66,6 +66,8 @@ static func easing(w, n, t_id: String) -> String:
 			var loved = w.by_id.get(str(card.data.get("beloved", "")))
 			return "their love for %s explains why they were out" % loved.name if loved != null else "their love explains why they were out"
 		"alibi":
+			if load("res://sim/stayed_in.gd").clears_nobody(w, int(card.night)):
+				return ""
 			return "%s watched them go in %s, and never come out" % [who, C.spoken_when(int(card.night), w.day)] if who != "" else ""
 		"report":
 			return "%s own reading speaks for them" % "my" if who == "I" else "%s's reading speaks for them" % who if who != "" else ""
