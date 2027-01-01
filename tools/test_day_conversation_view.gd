@@ -44,17 +44,19 @@ func _run() -> void:
 	_check(not Mind.say_all({"id": "greta", "name": "Greta"}, ["I saw Kiran."]).has("parts"), "one report is one line")
 	cv0.consume([two.merged({"k": "speech"})])
 	_check("well.\n\nI saw Howell at the mill.\n\nThere were others." in cv0.speech.get_parsed_text(), "the window leaves a gap before each: %s" % cv0.speech.get_parsed_text())
-	var apart: int = 0
-	var whole: bool = true
-	var g2 = GameScript.new()
-	g2.new_case(25923, 10)
-	g2.w.phase = C.EVENING
-	for who in g2.w.living():
-		for l in Mind.MindAnswers.answer_today(g2.w, who).lines:
-			if l.has("parts"):
-				apart += 1
-				whole = whole and " ".join(PackedStringArray(l.parts)) == l.text
-	_check(apart > 0 and whole, "asked about their day, people set where they were apart from whom they saw, in the same words (%d answers)" % apart)
+	# A good soul under no spell, who saw somebody this morning and is open with you, asked that evening.
+	var found: Dictionary = preload("res://tools/fixture_seeds.gd").search_deal(func(g2):
+		for who in g2.w.living_good():
+			if who.secret_mod == "" and who.beliefs.any(func(b): return b.kind == "saw" and b.day == g2.w.day and b.phase == C.MORNING and b.who != who.id):
+				return {"n": who.id}
+		return {})
+	_check(not found.is_empty(), "a town where someone good saw somebody on the first morning")
+	if not found.is_empty():
+		var teller = found.g.w.by_id[found.n]
+		found.g.w.phase = C.EVENING
+		teller.dialogue_memory["conversation"] = {"opened_up": true}
+		var day_line: Dictionary = Mind.MindAnswers.answer_today(found.g.w, teller).lines[0]
+		_check(day_line.get("parts", []).size() >= 2 and " ".join(PackedStringArray(day_line.get("parts", []))) == day_line.text, "asked about their day, they set where they were apart from whom they saw, in the same words: %s" % [day_line])
 	# Every playable townsperson resolves to their own large portrait.
 	for cast_member in C.CAST:
 		var id: String = cast_member.id
