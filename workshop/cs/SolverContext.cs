@@ -322,6 +322,246 @@ internal static class SolverContext
         LiveProfilesCache[owned] = result;
     }
 
+    internal readonly struct NightSliceVal
+    {
+        public readonly double H0;
+        public readonly double H1;
+        public readonly double H2;
+        public readonly double H3;
+        public readonly double H4;
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public NightSliceVal(double h0, double h1, double h2, double h3, double h4)
+        {
+            H0 = h0;
+            H1 = h1;
+            H2 = h2;
+            H3 = h3;
+            H4 = h4;
+        }
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public double Get(int haunt) => haunt switch
+        {
+            0 => H0,
+            1 => H1,
+            2 => H2,
+            3 => H3,
+            _ => H4,
+        };
+    }
+
+    internal readonly struct PersonSliceKey : IEquatable<PersonSliceKey>
+    {
+        public readonly long Lo;
+        public readonly long Hi;
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public PersonSliceKey(
+            int alignCode,
+            int currentAlign,
+            int effProfKind,
+            int roleCode,
+            int giftRepDest,
+            int sexBit,
+            int medMask,
+            long extraRateBits)
+        {
+            Lo = ((long)(alignCode & 0x3))
+               | ((long)(currentAlign & 0x3) << 2)
+               | ((long)(effProfKind & 0xF) << 4)
+               | ((long)(roleCode & 0xF) << 8)
+               | ((long)((giftRepDest + 1) & 0xF) << 12)
+               | ((long)(sexBit & 0x1) << 16)
+               | ((long)(uint)medMask << 17);
+            Hi = extraRateBits;
+        }
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public bool Equals(PersonSliceKey other) => Lo == other.Lo && Hi == other.Hi;
+        public override bool Equals(object? obj) => obj is PersonSliceKey other && Equals(other);
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public override int GetHashCode()
+        {
+            unchecked
+            {
+                ulong h = ((ulong)Lo * 0x9E3779B97F4A7C15UL) ^ ((ulong)Hi * 0xBF58476D1CE4E5B9UL);
+                return (int)(h ^ (h >> 32));
+            }
+        }
+    }
+
+    internal readonly struct NightEnvKey : IEquatable<NightEnvKey>
+    {
+        public readonly int Night;
+        public readonly int[] Homes;
+        public readonly int[] Deaths;
+        public readonly int[] DemonSlice;
+        public readonly int[] NightCardInts;
+        public readonly int IntLen;
+        public readonly double[] NightCardDoubles;
+        public readonly int DblLen;
+        private readonly int _hash;
+
+        public NightEnvKey(
+            int night,
+            int[] homes,
+            int homesHash,
+            int[] deaths,
+            int deathsHash,
+            int[] demonSlice,
+            int demonHash,
+            int[] nightCardInts,
+            int intLen,
+            double[] nightCardDoubles,
+            int dblLen,
+            int nightCardsHash)
+        {
+            Night = night;
+            Homes = homes;
+            Deaths = deaths;
+            DemonSlice = demonSlice;
+            NightCardInts = nightCardInts;
+            IntLen = intLen;
+            NightCardDoubles = nightCardDoubles;
+            DblLen = dblLen;
+            unchecked
+            {
+                int h = 17;
+                h = h * 31 + night;
+                h = h * 31 + homesHash;
+                h = h * 31 + deathsHash;
+                h = h * 31 + demonHash;
+                h = h * 31 + nightCardsHash;
+                _hash = h;
+            }
+        }
+
+        public NightEnvKey CloneOwned()
+        {
+            int[] dSlice = new int[5];
+            Array.Copy(DemonSlice, 0, dSlice, 0, 5);
+            int[] cInts = IntLen > 0 ? new int[IntLen] : Array.Empty<int>();
+            if (IntLen > 0) Array.Copy(NightCardInts, 0, cInts, 0, IntLen);
+            double[] cDbls = DblLen > 0 ? new double[DblLen] : Array.Empty<double>();
+            if (DblLen > 0) Array.Copy(NightCardDoubles, 0, cDbls, 0, DblLen);
+            return new NightEnvKey(
+                Night,
+                (int[])Homes.Clone(),
+                0,
+                (int[])Deaths.Clone(),
+                0,
+                dSlice,
+                0,
+                cInts,
+                IntLen,
+                cDbls,
+                DblLen,
+                0,
+                _hash);
+        }
+
+        private NightEnvKey(
+            int night,
+            int[] homes,
+            int _h1,
+            int[] deaths,
+            int _h2,
+            int[] demonSlice,
+            int _h3,
+            int[] nightCardInts,
+            int intLen,
+            double[] nightCardDoubles,
+            int dblLen,
+            int _h4,
+            int hash)
+        {
+            Night = night;
+            Homes = homes;
+            Deaths = deaths;
+            DemonSlice = demonSlice;
+            NightCardInts = nightCardInts;
+            IntLen = intLen;
+            NightCardDoubles = nightCardDoubles;
+            DblLen = dblLen;
+            _hash = hash;
+        }
+
+        public bool Equals(NightEnvKey other)
+        {
+            if (_hash != other._hash
+                || Night != other.Night
+                || Homes.Length != other.Homes.Length
+                || Deaths.Length != other.Deaths.Length
+                || IntLen != other.IntLen
+                || DblLen != other.DblLen)
+                return false;
+            if (!Homes.AsSpan().SequenceEqual(other.Homes)) return false;
+            if (!Deaths.AsSpan().SequenceEqual(other.Deaths)) return false;
+            if (!DemonSlice.AsSpan(0, 5).SequenceEqual(other.DemonSlice.AsSpan(0, 5))) return false;
+            if (IntLen > 0 && !NightCardInts.AsSpan(0, IntLen).SequenceEqual(other.NightCardInts.AsSpan(0, IntLen))) return false;
+            for (int i = 0; i < DblLen; i++)
+            {
+                if (BitConverter.DoubleToInt64Bits(NightCardDoubles[i]) != BitConverter.DoubleToInt64Bits(other.NightCardDoubles[i]))
+                    return false;
+            }
+            return true;
+        }
+
+        public override bool Equals(object? obj) => obj is NightEnvKey other && Equals(other);
+        public override int GetHashCode() => _hash;
+    }
+
+    internal sealed class NightEnvBucket
+    {
+        public readonly Dictionary<PersonSliceKey, NightSliceVal>[] ByPerson;
+
+        public NightEnvBucket(int nPeople)
+        {
+            ByPerson = new Dictionary<PersonSliceKey, NightSliceVal>[nPeople];
+            for (int p = 0; p < nPeople; p++)
+            {
+                ByPerson[p] = new Dictionary<PersonSliceKey, NightSliceVal>(8);
+            }
+        }
+    }
+
+    private const int NightEnvCacheCap = 8192;
+    private static readonly Dictionary<NightEnvKey, NightEnvBucket> NightEnvCache = new(512);
+    public static bool NightSliceCacheEnabled = true;
+    private static long _nightSliceHits;
+    private static long _nightSliceMisses;
+    private static long _nightEnvHits;
+    private static long _nightEnvMisses;
+
+    public static NightEnvBucket GetOrCreateNightEnvBucket(in NightEnvKey lookupKey, int nPeople)
+    {
+        if (NightEnvCache.TryGetValue(lookupKey, out NightEnvBucket? existing))
+        {
+            _nightEnvHits++;
+            return existing;
+        }
+        _nightEnvMisses++;
+        if (NightEnvCache.Count >= NightEnvCacheCap)
+        {
+            NightEnvCache.Clear();
+        }
+        var bucket = new NightEnvBucket(nPeople);
+        NightEnvCache[lookupKey.CloneOwned()] = bucket;
+        return bucket;
+    }
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static void AddNightSliceStats(long hits, long misses)
+    {
+        _nightSliceHits += hits;
+        _nightSliceMisses += misses;
+    }
+
+    public static long[] GetNightSliceCacheStats() =>
+        new long[] { NightEnvCache.Count, _nightSliceHits, _nightSliceMisses, _nightEnvHits, _nightEnvMisses };
+
     public static void Clear()
     {
         UniverseStride3Cache.Clear();
@@ -338,6 +578,12 @@ internal static class SolverContext
         RoleConstraintMemos.Clear();
         RoleConstraintMemos.TrimExcess();
         LiveProfilesCache.Clear();
+        NightEnvCache.Clear();
+        _nightSliceHits = 0;
+        _nightSliceMisses = 0;
+        _nightEnvHits = 0;
+        _nightEnvMisses = 0;
+        LiveActivityKernel.ClearNightPrepScratch();
     }
 
     public static int CachedUniverseCount => UniverseStride3Cache.Count;

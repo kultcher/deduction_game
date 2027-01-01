@@ -1,6 +1,7 @@
 # Reasoning styles: small modules, mixed per person (Claude-Vicar, Dec 29, 2026)
 
-**Status: a smaller version is being built (Michael, Dec 31).** Lantern builds it with intent to merge, and Michael sees the tests first. Nothing is in the game yet. See [the smaller version](#the-smaller-version-michael-dec-31). The rest of this note is the wider design it came from.
+**Status: nothing is being built (Michael, Dec 31).** Lantern tested [the smaller version](#the-smaller-version-michael-dec-31), and it isn't being merged: evil people were still hanged one after another. Michael isn't giving up on styles: "it could be an interesting thing to add some flavor even if it doesn't fix our immediate problems."
+**The Conspiracist is being reworked on paper only** ([the proposal](#the-conspiracist-reworked-on-paper-dec-31)). The rest of this note is the wider design.
 
 **Before that:** Michael and Vicar talked it through on Dec 29, after playtest 90566 and a brainstorm Michael had with Astra. Lantern has tested it as an experiment ([results](reasoning_styles_results.md)), and Michael put it on hold, not shelved (Dec 29), until Dec 31.
 It carries on from [human_town.md](human_town.md).
@@ -20,6 +21,81 @@ Lines marked *(Michael)* are Michael's. The rest is Vicar's proposal, and every 
 - **In a ten-person town, five people have a style and five are normal.** It's two of one style and three of the other, and which gets the extra is random.
 - **The other styles are left out for now:** the Simplifier, Conspiracist, Stubborn and Mercenary.
 - **Still open:** how many in a seven-person town, how strong a style is, and how the player learns someone's style.
+
+**What came of it:** Lantern's test didn't stop evil hangings coming in a row, so it isn't being merged.
+
+## Ruled out: telling fewer people
+
+Seneschal suggested that people tell their readings to fewer others, so the town has less in common to reason from. **Michael ruled it out** (Dec 31): it "takes the 'big picture' away from the player too". Please don't propose it again.
+
+## The Conspiracist, reworked, on paper (Dec 31)
+
+**On paper only. Nothing gets built** until Michael says so.
+
+**Michael's rough idea:** "once someone has been implicated by two direct claims (Seer yes, Dowser ping, Archivist read, night sighting, Surveyor mixed block, etc., exact list can be determined later), half of their suspicion of that person's is redistributed to the sources of those claims."
+
+**In short:** one person's word against Desmond is a clue. Two people's word is a plot.
+
+### The rules agreed so far
+
+*Seneschal's suggestions, which Michael accepted, unless marked.*
+
+- **It goes by stated evidence,** not accusations *(Michael)*.
+- **Each claim must raise real suspicion by itself** to count as one of the two.
+- **The second claim lowers suspicion of the target.** Half of it moves to the two sources, and the total stays the same.
+- **A ringleader:** more of it goes to whichever source they already trust less.
+- **These sources don't count:** the Conspiracist's own readings, and anyone the Demon has killed.
+- **It ends** on proof, or when one of the sources is cleared.
+- **The player is exempt** *(Michael)*. As Seneschal put it, and Michael has seen:
+  - what the player saw, or a case the player puts together, never counts as one of the two claims;
+  - suspicion never moves onto the player;
+  - a player's case raises suspicion by as much as it would for anyone else, from wherever that person is now. It doesn't undo the shift;
+  - a later second claim never wipes out what the case added.
+
+### How it would look
+
+*Made-up figures, to show the rule.* Finnegan is the Conspiracist. Greta says her gift read Desmond as evil. Then Isobel says she saw Desmond by the victim's house.
+
+| Finnegan's suspicion of | At first | After Greta | After Isobel, anyone else | After Isobel, Finnegan |
+|---|---:|---:|---:|---:|
+| Desmond | 30 | 55 | 75 | 38 |
+| Greta | 20 | 20 | 20 | 33 |
+| Isobel, whom he trusts less | 20 | 20 | 20 | 44 |
+
+Everyone else wants Desmond hanged. Finnegan now suspects Isobel most. If the player then makes a case that would raise anyone by 15, Desmond goes from 38 to 53.
+
+### What's good about it *(Vicar)*
+
+- **It makes people disagree about a person, not only about how sure they are.** The styles tested so far mostly did the second.
+- **It fits a human mistake.** "Two of them, with the same story? How convenient."
+- **It's sometimes right.** Evil does pile made-up readings on its frame, so a Conspiracist is the one who notices. That gives the player an ally worth finding, and one worth steering.
+
+### What to watch *(Vicar)*
+
+- **It has to be heard.** Without a line, someone who suspects Desmond *less* after a second clue looks broken. This matters more here than for any other style.
+- **It can turn on two honest people at once.** If both are real gift-holders, the town may lose one of them to a suspicion they earned by telling the truth. That's good friction once. Two Conspiracists doing it together could sink a game.
+- **It may shield evil.** The more good evidence there is against the Demon, the safer it is from this person. Proof, a cleared source and the player's cases are what get them back, so those have to come up often enough.
+- **Beliefs are worked out afresh from every clue each time,** not added up as clues arrive. So the shift has to be a rule about which claims someone holds, not a one-off event. Keeping what a player's case added is the awkward part. Lantern would say how.
+
+### Still open
+
+*Each with Vicar's suggestion. Michael hasn't answered any of these yet.*
+
+| Question | Suggestion |
+|---|---|
+| **Which claims count** | A reading that points at one person, and a night sighting with no good excuse. Not gift claims, alibis or votes |
+| **How much a claim must weigh by itself** | About what it takes for someone to give it as a reason today |
+| **One of two evil sources:** if one of the two is found to be evil, what happens to the other? | The shift stays on the evil one and lifts from the other. "So *they* were the liar" |
+| **Claims about two people** (a pair, a mixed block) | They don't count at first. The suspicion isn't all on one person, so there's no neat story to distrust |
+| **Two claims from one person** | They count once. A plot needs two people |
+| **Does a third claim shift more?** | No. The third source joins the plot and shares what has already moved |
+| **How it fades as people die** | As the other styles do: full at nine alive, half at seven, gone by five in a ten-person town |
+| **How the player hears it** | They say it when the second claim lands, and give it as their reason. Draft, not approved: "Two of them, with one story between them. I don't like how neat that is." |
+| **How many in a town** | One in ten people. None in a seven-person town at first |
+
+### Testing it, when it comes
+
+**Michael cares how the Conspiracist themself suspects and votes,** more than how the whole town plays. So: follow one through real games, and ask whom they suspected, how they voted, what they said, and whether a player could have seen why and talked them round.
 
 ## The aim
 
@@ -58,6 +134,8 @@ Here, each person weighs a kind of clue differently from the start.
 - **A personality may lean towards a style,** but it must never hint at who's evil.
 
 ### The Conspiracist: the behaviour matters, not the cap
+*(Dec 29. [The rework on paper](#the-conspiracist-reworked-on-paper-dec-31) replaces it.)*
+
 *(Michael: Lantern shouldn't feel tied to a cap if there's a cleaner way.)* Michael's first idea was a cap on suspicion once enough evidence points at one person. What we want from it:
 - they grow *less* sure as the clues against someone pile up too neatly;
 - they turn on the people supplying those clues, rather than suspecting nobody;

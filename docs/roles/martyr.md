@@ -91,6 +91,7 @@ A Martyr that means to step in has to vote no. So someone who votes no on a hang
   - **when the condemned is one of its frames,** always, unless the Gravedigger puts it off;
   - **when the town was split,** meaning the hanging passed with exactly enough votes or one more (5 or 6 where 5 are needed);
   - **a claimed Gravedigger who's alive usually puts it off,** since that night's reading could expose it. Whether it dares goes by its Confidence: about 1 time in 5 for someone average. *(This replaces "never while one is alive", from earlier the same day.)*
+  - **it won't offer once a sighting of it out at night is public,** since a real Martyr stays in (Michael, Dec 31; not built, Verger). A sighting nobody has told yet doesn't stop it;
   - **a careless one doesn't stop to think,** and does it for 3 in 10 good nominees, as today.
 
 ---

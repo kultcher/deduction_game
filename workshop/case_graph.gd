@@ -87,6 +87,8 @@ static func compile_case(view: Dictionary, value: Dictionary) -> Dictionary:
 		if not valid_dispute(view, dispute) or not dispute.reports.all(func(id): return id in result.cards):
 			continue
 		var alibi = find_card(view, dispute.challenged)
+		if alibi.kind == "sighting":
+			continue   # doubted by a Lookout: both are weighed as they stand (doubts_sighting)
 		if alibi.id not in result.quoted_cards:
 			result.quoted_cards.append(alibi.id)
 		if view.get("live_activity", false) or alibi.kind != "alibi":
@@ -223,6 +225,8 @@ static func valid_dispute(view: Dictionary, dispute) -> bool:
 		var told: Dictionary = out.get("data", {})
 		return (home.kind == "own_face" and str(told.get("minion", "")) == "changeling") \
 			or (home.kind == "secret_claim" and str(told.get("secret", "")) != "" and str(home.get("data", {}).get("secret_kind", "")) == str(told.secret))
+	if doubts_sighting(view, home, out):
+		return true
 	if home.is_empty() or out.is_empty() or home.kind != "alibi" or home.get("night", -1) < 0 or home.get("night", -1) != out.get("night", -2):
 		return false
 	if out.kind == "sighting" and home.subject in out.get("subjects", [out.subject]):
@@ -232,6 +236,17 @@ static func valid_dispute(view: Dictionary, dispute) -> bool:
 	# One person's two accounts of one night (54875): "I was home" and their own report of
 	# a gift that took them out that night can't both be true.
 	return out.kind == "report" and out.get("source", "") == home.subject and C.ROLES.get(out.get("role", ""), {}).get("night_walk", false)
+
+## Whether the player's Lookout (`watch`) says someone didn't leave home, on the night `seen` has them out (Michael, Dec 31;
+## playtest 54238). It says what the player means by the two cards: the grade weighs them as it did (compile_case).
+static func doubts_sighting(view: Dictionary, seen: Dictionary, watch: Dictionary) -> bool:
+	if seen.get("kind", "") != "sighting" or seen.get("source", "") == "player" or watch.get("source", "") != "player" \
+			or not (watch.get("kind", "") == "coverage" or watch.get("kind", "") == "sighting" and watch.get("complete", false)) \
+			or int(seen.get("night", -1)) < 0 or int(seen.night) != int(watch.get("night", -2)):
+		return false
+	var left: Array = watch.get("subjects", [watch.get("subject", "")]) if watch.kind == "sighting" else []
+	return seen.get("subjects", [seen.get("subject", "")]).any(func(id): return id not in left and id not in watch.get("excluded", []) \
+		and view.people.any(func(p): return p.id == id and p.home == watch.get("block", "")))
 
 static func roots(value: Dictionary, ids: Array) -> Array:
 	var result: Array = []
