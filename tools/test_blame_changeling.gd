@@ -129,7 +129,7 @@ func _night_watch() -> void:
 	for blames in [true, false]:
 		var s: Dictionary = _scene(false, ["nightwatch"])
 		s.wit = s.w.living_with_role("nightwatch")
-		var e: Dictionary = {"role": "nightwatch", "day": 1, "true": true, "shared": true, "text": "I watched.", "data": {"block": s.blk, "seen": [s.d.id]}}
+		var e: Dictionary = {"role": "nightwatch", "day": 1, "true": true, "shared": true, "text": "I watched.", "data": {"block": s.blk, "who": s.d.id, "out": true}}
 		s.wit.info_log = [e]
 		s.spoken = [{"kind": "info", "role": "nightwatch", "source": s.wit.id, "subject": [s.d.id], "day": 1, "phase": C.NIGHT, "data": e.data, "text": e.text}]
 		_settle(s, blames)
@@ -208,7 +208,7 @@ func _gates() -> void:
 	check(Confront.changeling_fits(w, far, 2, s.blk), "even when it's passed on before the town")
 	Mind.apply_info(w, far, gd, e, 1.0)
 	check(not Confront.changeling_fits(w, far, 2, s.blk), "until they hear it from the reader")
-	check(Confront.sighting(w, d, 2, s.blk, s.wit.name).is_empty(), "nor is it said in private then")
+	check(Confront.sighting(w, d, 2, s.blk, s.wit.name, s.wit.id).is_empty(), "nor is it said in private then")
 	w.public_log = w.public_log.filter(func(e): return e["kind"] != "martyr_declared")
 	check(Confront.changeling_fits(w, d, 2, s.blk), "without that proof, it fits again")
 	w.public_event("demon_death", [gd.id], "town")
@@ -216,4 +216,4 @@ func _gates() -> void:
 	# Private and public keep to one story.
 	var p: Dictionary = _scene(false)
 	_settle(p, true)
-	check(PLAIN in _text([Confront.sighting(p.w, p.d, 1, p.blk, p.wit.name)]), "having blamed it before the town, it says the same in private")
+	check(PLAIN in _text([Confront.sighting(p.w, p.d, 1, p.blk, p.wit.name, p.wit.id)]), "having blamed it before the town, it says the same in private")

@@ -32,7 +32,7 @@ const LINES = {
 	"flow_contrast": ["Mind you, there's the other side of it:", "Then again, keep your feet on the ground:"],
 	"flow_transition": ["Now, as for the other business:", "Putting that aside:"],
 	"flow_correction": ["Hold on, let me mend that stitch:", "No, let me set that straight:"],
-	"whereabouts": ["Where I take my boots takes no help from you, dear.", "My night business is my own, thank you kindly."],
+	"whereabouts": ["Where my boots take me is no business of yours, dear.", "My night business is my own, thank you kindly."],
 	"gift_refusal": ["I'll be keeping my gift to myself for now, if you don't mind. Plenty of other things we can talk over.", "My gift can stay tucked away for today, dear. We can still talk."],
 	"alibi": ["Home all last night, snug as a bug and quiet as you please.", "Right at home all last night, dear, with the latch down and the hearth banked."],
 	"reconsideration": ["I've been turning {argument} over while I worked. There's more sense in it than I gave you credit for.", "You weren't wrong to bring up {argument}, dear. I'm taking it seriously now."],
@@ -57,6 +57,7 @@ const LINES = {
 	"vote_yes_close": "Aye, though it was touch and go for me.",   # Michael, Dec 18
 	"call_on_share": "Since you ask, dear, there's something I've not said yet:",
 	"call_on_nothing": "I've said all I've a mind to say, dear.",
+	"call_on_nothing_unclaimed": "I've nothing I've a mind to share, dear.",
 	"withheld_defer_friend": "There's more, but it touches someone dear to me. Let me be sure before I say it.",
 	"withheld_defer_burden": "It isn't mine alone to tell, love.",
 	"withheld_defer_distrust": "I'll share it when I'm good and ready, {asker}, not before.",
@@ -175,6 +176,8 @@ const LINES = {
 	"chime_other": "That won't wash. I'd look at {name}.",
 	"chime_no_hang": "True, but not hanging true.",   # Michael, Dec 22
 	"chime_would_hang": "Doesn't all track, but I'd hang them anyway.",   # Michael, Dec 22
+	"chime_moved_on": "It's {name} I'm wondering about now.",   # Michael, Dec 29
+	"reply_moved_on": "But if you ask me, it says more about {name} than it does about {target}.",   # Michael, Dec 29
 	"augur_reading_hot": "It ran Hot. In the {phase} of {day}, at {building}, the Demon was under the same roof as me.",
 	"augur_reading_warm": "It ran Warm. In the {phase} of {day}, at {building}, evil was about, near enough.",
 	"augur_reading_cold": "It ran Cold. In the {phase} of {day}, at {building}, no evil came near me.",
@@ -189,16 +192,23 @@ const LINES = {
 	"gainsayer_minion": "There's no {minion} here. One less thing to lose sleep over.",
 	"gainsayer_burden": "No one here is {burden}, and that's that.",
 	"gainsayer_person": "{person} wasn't the Demon on the first night. That's all it tells you, but it's something.",
+	# The Coroner (Michael, Dec 25; docs/design/coroner_lines.md).
+	"coroner_chose": "Keep this under your hat, dear: I chose {target}. If they die, I'll find out which gifts had a hand on them.",
+	"coroner_wont_say": "I've chosen, dear, and that's all you'll get. Tell the fox which hen you're watching, and it'll only go for another.",
+	"coroner_good": "{target} was good, plain as day.",
+	"coroner_evil": "{target} was evil, and there's no use wishing otherwise.",
+	"coroner_list": "Here's what had a hand on them: {roles}.",
+	"coroner_none": "And no gift ever had a hand on them.",
+	"coroner_off_list": "{claimant} says they read {target}, but there was no {role}'s hand on them that I could find. Somebody had better sort that out.",
+	"coroner_vouch": "{coroner} told me on {day} that they'd chosen {target}. I'd have kept it under my hat, but you ought to know.",
 	"gainsayer_callout": "{claimant} says they're {burden}. My gift says no one is. Somebody's got it muddled.",
 	"gainsayer_callout_objection": "I'm {burden}, and I ought to know. Your gift's got hold of the wrong end of the stick.",
 	"gainsayer_callout_answer": "It's what I learned, and fretting won't change it. One of us is wrong.",
 	"day_only_here": "Nobody you aren't looking at right now.",
 	"day_you_were_there": "You were right there yourself, you goose. Are you getting enough sleep?",   # Michael, Dec 22
 	"duty_warden": "Planted right outside {target}'s door to keep trouble out.",
-	"duty_nightwatch": "Keeping an eye over {block} on night watch.",
-	"nightwatch_withhold": "You can have my post; who strolled past it stays with me for now.",
-	"duty_wakeman": "Sitting up with {block} while the rest of you sleep.",
-	"wakeman_withhold": "You can have the place. The name I came home with keeps till later.",
+	"duty_nightwatch": "Sitting up with {block} while the rest of you sleep.",
+	"nightwatch_withhold": "You can have the place. The name I came home with keeps till later.",
 	"duty_lamplighter": "Making the rounds with my lamp-pole, same as any night.",
 	"duty_medium_hearth": "Sitting quiet at {target}'s hearth, listening to what lingered.",
 	"duty_medium_plain": "Sitting quiet by a cold hearth, listening to what lingered.",
@@ -209,7 +219,6 @@ const LINES = {
 	"approach_open_gossip": "Sit tight a second—you'll want this for your notes.",
 	"approach_frame_warn": "And mind {subject} while you're at it. {reason}",
 	"gossip_secret": "Keep this under your hat: {subject} {secret}. That's what has them out at night.",
-	"gossip_empty": "...Well now, thought I had proper news, and it's only folks grousing over bread prices.",
 	"gossip_reading": "{source} let on they're the {role}, and said {report}.",
 	"gossip_sighting": "Word from {source} is {subject} was out on {block} {night}.",
 	"gossip_meeting": "Word from {source} is {a} and {b} were talking at {place}, {when}.",
@@ -227,6 +236,8 @@ const LINES = {
 	"present_reject_would_hang": "Doesn't all track, to my eye. No matter, I already mean to vote for hanging {target}.",   # Michael, Dec 22
 	"present_unmoved": "Turn those reports how you like, they don't change my mind on {target}.",
 	"present_already": "Save your breath on {target}; I'd already reckoned as much myself.",
+	"present_nothing_new": "It holds together, but there's nothing in that pot I hadn't tasted already.",   # Michael, Dec 27
+	"present_nothing_new_no_hang": "It holds together, but I'd counted it already, and it's still not enough for me to hang {target}.",   # Michael, Dec 27
 	"present_alt_accept": "Now, {demon} could still be our Demon with {accomplice} mixed up in it too, yet on the whole this still shifts me on {target}.",
 	"present_alt_partial": "That budges me a notch on {target}, though my nose still says {demon} is the Demon and {accomplice} is likely crooked too.",
 	"present_alt_reject": "Way I read the pot, I'm still most suspicious {demon} is the Demon, and {accomplice} is likely evil right alongside them.",
@@ -240,6 +251,7 @@ const LINES = {
 	"present_alt_marked": "More so if {marked} is carrying the Mark.",
 	"present_points_elsewhere": "That points the other way on {target} if you ask me; puts the heat much closer to {rival}.",
 	"present_weighs_against": "Those scraps point away from your take on {target}, plain and simple.",
+	"present_still_would_hang": "All the same, I'd still hang {target}.",   # Michael, Dec 27
 	"present_conflict_weighing": "Those accounts knock right into each other; I'm still chewing on which one's sour.",
 	"present_conditional": "You're asking me to swallow a couple of guesses before that pot holds water.",
 	"present_lost_thread": "Too many ingredients in one pan for me to follow right through, though maybe there's sense in it.",
@@ -254,6 +266,7 @@ const LINES = {
 	# What moved them, after their answer to a case: approved by Michael, Dec 23.
 	"reason_cards": "It's {cause} that's done it.",
 	"reason_two": "It's {cause} and {second} that have done it, the pair of them together.",
+	"reason_clash": "It's {cause} and {second}. Those two won't sit in the one pot.",
 	"reason_beside_own": "There's something I knew already, and your case sits well with it.",
 	"reason_together": "It's no one bit of it. It's the whole lot in the one pot.",
 	"reason_cards_against": "If anything, {cause} tips me the other way.",
@@ -395,6 +408,7 @@ const LINES = {
 	"ward_thanks_quiet": "Demon didn't trouble me, as it turned out.",
 	"ward_thanks_other_victim": "Shame it did nothing for {name}.",
 	"sighting_borrowed_face": "But {name}'s proven good, and I know what I saw. So who'd gone and borrowed their face?",
+	"sighting_hanged_lead": "{subject}'s been hanged, I know, but I saw them out and about one night, and that wants saying:",
 	"own_face_watch": "I was watching {block} {when} and saw myself stroll by. I know where I was standing, so that's a Changeling in my face.",   # Michael, Dec 22
 	"own_face_seen": "On {block} {when}, I saw someone going about with my face on. That'll be a Changeling, and a cheeky one.",   # Michael, Dec 22
 	"own_face_answer": "That was no more me on {block} {when} than the kettle was. A Changeling had my face on, and I saw it go by.",   # Michael, Dec 22
@@ -409,7 +423,7 @@ const LINES = {
 	# without the night ("I was out on the Docks"). Unsure: they can't tell a lie from a mistake.
 	"rebut_lied_about_me": ["{liar} says {claim} on {night}. I was home, and {liar} knows it. Let's not waste the evening on it.", "That's not so. I was home on {night}, plain and simple."],
 	"rebut_lied_about_me_unsure": ["I don't know where {liar} got that. I was home on {night}.", "Someone was out, perhaps, but not me. I was home on {night}."],
-	"rebut_lied_about_me_private": ["{liar} told the town {claim}? It's a lie. I was home on {night}.", "Well, that's a lie, and a poor one. I was home on {night}."],
+	"rebut_lied_about_me_private": ["{liar} says {claim}? It's a lie. I was home on {night}.", "Well, that's a lie, and a poor one. I was home on {night}."],
 	"rebut_lied_about_me_private_unsure": ["I'll not guess at {liar}'s reasons. I was home on {night}; that's what I know.", "Wrong, whatever the reason. I was home on {night}."],
 	"confront_bluff_marked": ["Aye, {reader}'s reading is true. I carry the Mark. Good as ever underneath, mind."],   # Michael, Dec 12
 	"confront_reader_lying": ["{reader}'s not telling you straight, love."],
@@ -424,6 +438,7 @@ const LINES = {
 	"back_sighting_against": "If {witness} said {target} was out on {night}, that's good enough for me.",
 	"back_contradiction_against": "{target}'s story has a hole in it, and we've all been shown where.",
 	"back_reading_for": "{reader}'s reading is good enough for me, and it's kind to {target}.",
+	"back_pair_for": "{reader}'s reading is good enough for me, and it may be kind to {target}.",
 	"back_home_for": "{witness} told us {target} was tucked up at home on {night}, and I believe it.",
 	"confront_deny": ["No, dear. Whatever {reader} says about {night}, it isn't so."],
 	"confront_deny_to_town": ["It isn't so, whatever {reader} says about {night}. Hear me, all of you."],   # Michael, Dec 23
@@ -450,6 +465,11 @@ const LINES = {
 	"question_reply_agree": "Thought as much of {target} myself.",
 	"question_reply_contradict": "{target}? Can't see it, myself.",
 	"question_reply_neutral": "Right. I'll chew on that.",
+	"question_reply_killed": "{name}, was it? Out on the very night it happened. Poor soul. I'm obliged to you for telling me.",
+	# Shown last night's Lookout: someone it saw go out, against what they've claimed (Michael, Jan 1; playtest 54238).
+	"question_seen_fits": "{subject}, was it? Well, the {role} would be out and about. Seems to match up.",
+	"question_seen_clash": "{subject}? Now, that's odd. They say they're the {role}, and that's no night work.",
+	"question_seen_unclaimed": "{subject}, was it? Not sure what to make of that yet, with them keeping so quiet about themselves.",
 	"question_reply_named_me": "Me? You'll want to look again.",
 	"question_reply_named_me_good": "Me? Well, that's good of you. I'll not forget it.",
 	"question_reply_vote_yes": "Good. That's settled, then. I'll hold you to it.",

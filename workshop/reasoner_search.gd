@@ -7,6 +7,7 @@ const WatchReports = preload("res://workshop/watch_reports.gd")
 const Recency = preload("res://sim/recency.gd")
 const Tuning = preload("res://sim/tuning.gd")
 const Solver = preload("res://workshop/solver.gd")
+const MediumTold = preload("res://workshop/medium_told.gd")
 const Graph = preload("res://workshop/case_graph.gd")
 const TimeModel = preload("res://workshop/chronology.gd")
 const Domain = preload("res://workshop/world_domain.gd")
@@ -397,15 +398,18 @@ static func _ordered_live_candidates(view: Dictionary, cards: Array, value: Dict
 	var needs_holders: bool = type == "secret_mod" or (req_modifier != "" and req_modifier != "marked")
 	for card in cards:
 		var role: String = card.get("role", "")
-		if role in ["seer", "archivist", "gainsayer", "gravedigger", "chronicler", "augur", "executor", "registrar", "diviner"] or card.get("kind", "") == "totem" or card.get("testimony_only", false):
+		if role in ["seer", "archivist", "gainsayer", "gravedigger", "chronicler", "augur", "coroner", "registrar", "diviner"] or card.get("kind", "") == "totem" or card.get("testimony_only", false):
 			needs_demon = true
-		if role in ["seer", "diviner", "dowser", "surveyor", "rumormonger", "martyr", "gravedigger", "chronicler", "augur", "magistrate", "executor", "registrar"] or card.get("testimony_only", false):
+		if role in ["seer", "diviner", "dowser", "surveyor", "rumormonger", "martyr", "gravedigger", "chronicler", "augur", "magistrate", "coroner", "registrar"] or card.get("testimony_only", false):
 			needs_marked = true
 		if role == "chronicler" or (role == "rumormonger" and card.get("data", {}).get("secret", "marked") != "marked"):
 			needs_holders = true
 		# The Gainsayer's burden not in play: worlds must say which burden they hold.
 		if role == "gainsayer" and str(card.get("data", {}).get("secret", "")) != "":
 			needs_holders = true
+		if MediumTold.burden(card) != "":
+			needs_marked = needs_marked or MediumTold.burden(card) == "marked"
+			needs_holders = needs_holders or MediumTold.burden(card) != "marked"
 			if str(card.data.secret) == "marked":
 				needs_marked = true
 		var fb: int = Solver.Roles.forbidden_burdens(card)

@@ -19,7 +19,7 @@ The rules every role shares are in [general_rules.md](general_rules.md).
 | **In game** | "Starts knowing one minion and one burden that aren't in play, and one person who isn't the Demon." (Herald's wording, approved by Michael, Dec 24) |
 | **Walks at night** | No |
 | **Code** | `sim/roles/gainsayer.gd`; the judge's side in `SolverKernel.ContentGainsayer`; values in `Tuning.Roles.GAINSAYER` and `Evil.KILL_GAINSAYER_HELD_SHARE`, the broken rate in `Storyteller.SEER_BROKEN_WRONG` |
-| **On a script** | Experimental, not on the default script, so it only turns up on other scripts. |
+| **On a script** | Experimental (confirmed by Michael, Dec 26): on custom scripts, and on Dynamic ones with experimental Townsfolk allowed ([new_case_flow.md](../design/new_case_flow.md)). |
 
 ---
 
@@ -108,6 +108,8 @@ It doesn't, and the player can't ask it to.
 
 ## Hiding and revealing
 
+**When it reveals (Michael, Dec 29):** About day 1 for its Demon and Minion facts. It holds its Burden fact as a counterclaim until about day 3. See [reveal_timing.md](../design/reveal_timing.md). Built in `sim/reveal_timing.gd`.
+
 It comes out early, usually at the first meeting or two. Someone private or calm under pressure takes longer
 (Beadle).
 
@@ -171,7 +173,7 @@ Minion (Quill's correction).
   bluff clears the Demon frame.
 - **It holds back as often as a real one,** or holding back would prove someone good.
 
-**What catches it:** a real holder of the excluded burden; a later Gravedigger or Executor reading showing the
+**What catches it:** a real holder of the excluded burden; a later Gravedigger or Coroner reading showing the
 excluded Minion was in play.
 
 **Killing it** (Beadle's table, adopted):
@@ -234,7 +236,7 @@ soul named 24%; Friendly, a good soul cleared 84% of the time against an even 71
 
 - **The judge** (`SolverKernel.ContentGainsayer`) keeps a town only if the person named isn't its Demon and its burden
   isn't the one named. The Minion fact cuts no town by itself: towns don't hold which Minion roles were dealt. But no reading
-  that finds that Minion can be true beside it, so an Archivist, Gravedigger or Executor who names it clashes with a good, sound Gainsayer.
+  that finds that Minion can be true beside it, so an Archivist, Gravedigger or Coroner who names it clashes with a good, sound Gainsayer.
 - **A Scion counts until it rises:** where someone evil has been hanged since, today's Demon may have been a Minion when the Gainsayer
   learned they weren't the Demon.
 - *Measured (`tools/test_gainsayer_judge.gd`, a 7-person town's listener at the day-1 meeting):* from a good, sound

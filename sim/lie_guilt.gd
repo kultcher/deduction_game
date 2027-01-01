@@ -81,31 +81,42 @@ static func told_summons(w, n, teller_id: String, night: int) -> bool:
 	return t.claim_public and str(t.claimed_role) == "confessor" and t.info_log.any(func(e): return str(e.get("role", "")) == "confessor" \
 		and bool(e.get("shared", false)) and int(e.get("day", -1)) == night and str(e.get("data", {}).get("target", "")) == n.id)
 
+## Whether `n` met the Changeling in its own face on night `night`: then anyone who says they saw `n` out that night saw that face, and isn't lying to
+## it. An exception to the roll on its Confidence (sets_face_aside; Michael, Dec 6 and 7), from before anyone could meet their own face; approved by
+## Michael, Dec 26 (playtest 70821: Edda, who had met it, took Agnes for a liar). An evil one's made-up meeting counts once it has told the town of it.
+static func met_own_face(n, night: int) -> bool:
+	var OwnFace = load("res://sim/own_face.gd")
+	var b: Dictionary = OwnFace.of_night(n, night)
+	return not b.is_empty() and (not b.get("fake", false) or OwnFace.told_town(n, night))
+
 ## How sure `n` is that `teller_id`'s claim about it was a lie: 1 - the honest-mistake share,
 ## or -1 when the claim isn't provably false to it. `claim`: {"kind": "sighting", "night"} (a
-## sighting of it out) or {"kind": "nightwatch", "night", "seen"} (a Night Watch list;
-## a Wakeman's one person with "role": "wakeman").
-static func guilt(w, n, teller_id: String, claim: Dictionary) -> float:
+## sighting of it out) or {"kind": "nightwatch", "night", "block"} (a Night Watch that says it saw it out). `says_home`: judge it as if `n` had been home that night, as an evil soul told the town it was
+## (MindDefence._good_self_catches_lie).
+static func guilt(w, n, teller_id: String, claim: Dictionary, says_home: bool = false) -> float:
 	var night: int = int(claim.get("night", -1))
 	var card: Dictionary
 	var nightwatch: bool = str(claim.get("kind", "")) == "nightwatch"
 	# The judge's helper has the same rule, from the cards it holds (SourceDoubt._told_of_summons, Lantern).
 	if not nightwatch and told_summons(w, n, teller_id, night):
 		return -1.0
+	if met_own_face(n, night):
+		return -1.0
 	if nightwatch:
-		var role: String = str(claim.get("role", "nightwatch"))
-		card = {"kind": "report", "role": role, "source": teller_id, "night": night,
-			"data": {"who": n.id, "out": n.id in claim.get("seen", []), "block": str(claim.get("block", ""))} if role == "wakeman" else {"seen": claim.get("seen", []).duplicate()}}
+		card = {"kind": "report", "role": "nightwatch", "source": teller_id, "night": night, "data": {"who": n.id, "out": true, "block": str(claim.get("block", ""))}}
 	else:
 		card = {"kind": "sighting", "source": teller_id, "subjects": [n.id], "night": night}
-	var share: float = SourceDoubt.innocent_share_of_claim(view_for(w, n), card, n.id)
+	var view: Dictionary = view_for(w, n)
+	if says_home:
+		view["own_home"]["nights"][str(night)] = Tuning.Workshop.OWN_ERR
+	var share: float = SourceDoubt.innocent_share_of_claim(view, card, n.id)
 	# With a Changeling on the script, the face it may have worn is in the listener's own judge
 	# (Lantern, Dec 6: one rules-only estimate, no tuned share): its honest share for the teller.
 	# A Night Watch naming me saw a face as a glimpse does (Codex on #780), so it's judged as one;
-	# the list's own honest mistakes (a broken or poisoned watch) stay in the claim's share, and
+	# its own honest mistakes (a broken or poisoned watch) stay in the claim's share, and
 	# either explanation clears the teller.
 	var sc = w.case_script
-	if sc != null and "changeling" in sc.minions and (not nightwatch or n.id in claim.get("seen", [])):
+	if sc != null and "changeling" in sc.minions:
 		var rf: Dictionary = reading_false(w, n, teller_id, {"kind": "sighting", "day": night, "block": str(claim.get("block", ""))})
 		if not rf.is_empty():
 			# The stolen face is the judge's doubt; whether the listener lets it excuse this lie about

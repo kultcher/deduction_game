@@ -22,7 +22,7 @@ const RevealFrames = preload("res://game/reveal_frames.gd")
 
 static func _intro(g) -> void:
 	g._narr("NO SAINTS AT SUNDOWN  (case #%d)" % g.w.seed_value)
-	g._narr("You arrive in the village of Hollowmere at dawn. A Demon wears the skin of one of its people,")
+	g._narr("You arrive in the village of Vesper's Cross at dawn. A Demon wears the skin of one of its people,")
 	g._narr("and %s serve%s it. Find the host and see them hanged before the town falls." % ["a minion" if g.w.minion_ids.size() == 1 else "%d minions" % g.w.minion_ids.size(), "s" if g.w.minion_ids.size() == 1 else ""])
 	g._narr("")
 	g._narr("Type 'roles' for the gifts that may be in play, 'help' for commands.")
@@ -33,7 +33,7 @@ static func _help(g) -> String:
   Anytime : look | map | profile <name> | board [filter] | roles | tools | help | log | fallbacks
             filters: person, block, location, kind, class, d2 / n1, or any text
   Case    : build cases in the Case Workshop; present them at the meeting
-            hide <#> | unhide <#> | showhidden | delete <#> (your own deductions only)
+            hide <#> | unhide <#> | showhidden
             note <name> <text> | guess <name> <role|evil|good> [1-4] | theory
   Day     : go <place | block | person>   (then move freely within the same block)
             then one action: talk <name> | search | gossip (tavern, evening) | records (town hall, morning/afternoon, 3/case) | wait
@@ -320,14 +320,14 @@ static func _grimoire(g) -> String:
 	return "\n".join(out)
 
 
-## The nights the Vindictus hid everyone, and why. Told only once the case is over: nothing in play may hint at one
-## (Michael, Dec 24).
+## The nights the Vindictus couldn't be seen, and why. Told only once the case is over: nothing in play may hint at one
+## (Michael, Dec 24; wording, Dec 29).
 static func _dark_nights(w) -> PackedStringArray:
 	var out = PackedStringArray()
 	for night in w.dark_nights:
 		var dark: Dictionary = w.dark_nights[night]
 		var why: String = "%s, who was Marked, had been hanged that day and seemed a Minion" if dark.marked else "%s, a Minion, had been hanged that day"
-		out.append("Night %d: %s, so the Vindictus hid the whole town. Nobody could be seen out." % [int(night), why % w.by_id[dark.hanged].name])
+		out.append("Night %d: %s, so the Vindictus couldn't be seen out." % [int(night), why % w.by_id[dark.hanged].name])
 	return out
 
 
@@ -624,12 +624,15 @@ static func named_in(g, id: String) -> Array:
 				var rel_txt: String = "same alignment as %s" % partner_nm if d.get("same", false) else "different alignment from %s" % partner_nm
 				out.append("%s (#%d: %s's Magistrate reading, night %d)" % [rel_txt, c["n"], src, c.get("day", 1)])
 			continue
-		if role_id == "executor":
+		if role_id == "coroner":
 			if str(d.get("target", "")) == id:
-				if d.has("role"):
-					out.append("learned upon death to be the %s (#%d: %s's Executor reading, day %d)" % [C.role_name(str(d.get("role", ""))), c["n"], src, c.get("day", 1)])
+				if d.has("align"):
+					var chosen_by: String = C.role_def("coroner").listed(d.get("roles", []))
+					out.append("%s, and %s (#%d: %s's Coroner reading, day %d)" % [str(d.align), "chosen by " + chosen_by if chosen_by != "" else "chosen by nothing", c["n"], src, c.get("day", 1)])
+				elif d.has("role"):
+					out.append("learned upon death to be the %s (#%d: %s's Coroner reading, day %d)" % [C.role_name(str(d.get("role", ""))), c["n"], src, c.get("day", 1)])
 				else:
-					out.append("named as Executor charge (#%d: %s's Executor reading, night 0)" % [c["n"], src])
+					out.append("the one the Coroner chose (#%d: told by %s)" % [c["n"], src])
 			continue
 		if role_id == "gainsayer":
 			if str(d.get("person", "")) == id:
@@ -640,6 +643,25 @@ static func named_in(g, id: String) -> Array:
 				var rnames: String = ", ".join(PackedStringArray(d.get("roles", []).map(func(r): return C.role_name(str(r)))))
 				var rtxt: String = ("holds one of %s" if bool(d.get("yes", false)) else "holds none of %s") % rnames
 				out.append("%s (#%d: %s's Registrar reading, night %d)" % [rtxt, c["n"], src, c.get("day", 1)])
+			continue
+		if role_id == "medium":
+			# What a Medium learned the dead never told: their gift or Burden, and for an Unrequited, whom they loved (Michael, Dec 30 and 31).
+			var it: Dictionary = d.get("item", {}) if d.get("item") is Dictionary else {}
+			var dead_id: String = str(d.get("dead", ""))
+			var learned: String = ""
+			if not g.w.by_id.has(dead_id):
+				continue
+			if dead_id == id and str(it.get("type", "")) == "gift":
+				learned = "the " + C.role_name(str(it.get("role", "")))
+			elif str(it.get("type", "")) == "burden" and str(it.get("secret", "")) == "unrequited" and g.w.by_id.has(str(it.get("beloved", ""))):
+				if dead_id == id:
+					learned = "loved %s (Unrequited)" % g.w.by_id[it.beloved].name
+				elif str(it.get("beloved", "")) == id:
+					learned = "%s loved them (Unrequited)" % g.w.by_id[dead_id].name
+			elif dead_id == id and str(it.get("type", "")) == "burden":
+				learned = C.secret_name(str(it.get("secret", "")))
+			if learned != "":
+				out.append("%s (#%d: %s's Medium reading, night %d)" % [learned, c["n"], src, c.get("day", 1)])
 			continue
 		var pair: Array = d.get("pair", [])
 		if not (id in pair):

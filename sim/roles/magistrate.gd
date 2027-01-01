@@ -63,6 +63,18 @@ static func first_eligible_nomination(w, day_num: int, magistrate_id: String) ->
 	return {}
 
 
+## Whether evil soul `n`, about to nominate `nominee`, would sooner let someone else go first: a sharp one, once a good Magistrate has claimed, since the
+## answer on the day's first nomination would set the two apart (Michael, Dec 29; docs/roles/magistrate.md, Part 3). Not when it nominates a teammate, nor
+## to get one off the block. A dull one doesn't think of it.
+static func lets_another_go_first(w, n, nominee: String) -> bool:
+	if float(n.traits.get("insight", 0.5)) < Tuning.Roles.SEER.sharp_insight_threshold or w.by_id[nominee].is_evil():
+		return false
+	var block: String = str(w.meeting.get("block", ""))
+	if w.by_id.has(block) and w.by_id[block].is_evil():
+		return false
+	return load("res://sim/evil.gd").known_claimants(w, n, "magistrate").any(func(id): return w.by_id[id].alive and first_eligible_nomination(w, w.day, id).is_empty())
+
+
 ## Alignment at the time the nomination was made during today's meeting (before any
 ## end-of-meeting execution or Revenant curse activation on today's ballot).
 func _evil_at_nomination(w, m) -> bool:
@@ -165,11 +177,17 @@ func generate_bluff_reading(w, n, _plan: Dictionary, s: String, _mate, _asked: A
 		same = false
 		why = "claimed %s and %s were on different sides, to point at %s, evil's scapegoat" % [a.id, b.id, s]
 	elif a_ev and b_ev:
-		same = false
-		why = "claimed %s and %s, both evil, were on different sides after one nominated the other" % [a.id, b.id]
+		# "Did not share" tells the town one of them is evil, so it's only for when the town is nearly sure of one already: then it makes the other
+		# look good (Michael, Dec 29; docs/roles/magistrate.md, Part 3).
+		var lost: Array = [a, b].filter(func(m): return load("res://sim/invented_sightings.gd").nearly_sure(w, m.id))
+		same = lost.size() != 1
+		why = "claimed %s and %s, both evil, were on the same side" % [a.id, b.id] if same else "claimed %s and %s, both evil, were on different sides, the town being nearly sure of %s" % [a.id, b.id, lost[0].id]
 	else:
-		same = w.chance(0.6)
-		why = "claimed %s and %s %s on the same side" % [a.id, b.id, "were" if same else "weren't"]
+		# Two good people and nobody to frame: push along a suspicion the town already has, or pass as honest (Michael, Dec 29).
+		var rank: Array = load("res://sim/storyteller.gd").town_rank(w)
+		var doubted: Array = [a.id, b.id].filter(func(id): return load("res://sim/storyteller.gd").is_suspected(rank, id))
+		same = doubted.is_empty()
+		why = "claimed %s and %s were on the same side, as an honest answer would be" % [a.id, b.id] if same else "claimed %s and %s were on different sides, the town already suspecting %s" % [a.id, b.id, doubted[0]]
 	return {
 		"entry": {"data": {"nominator": a.id, "nominee": b.id, "same": same}, "text": _spoken_text(w, a.id, b.id, same)},
 		"why": why,

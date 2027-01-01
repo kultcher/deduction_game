@@ -136,11 +136,12 @@ func pick_targets(w, n, mind):
 	var pool: Array = unchecked if not unchecked.is_empty() else ranked
 	if pool.is_empty():
 		return ""
-	# Prefer testing an unchecked living claimant of one of the Registrar's three roles.
-	var claimants: Array = unchecked.filter(func(m): return m.claim_public and m.claimed_role in roles)
+	# "It should actively check claims it's heard before checking random suspicions" (Michael, Dec 26): an unchecked living claimant of one of its
+	# three roles, whether they claimed it before the town or it was told in private. The one it suspects most comes first.
+	var claimants: Array = unchecked.filter(func(m): return _heard_claim(n, m) in roles)
 	if not claimants.is_empty():
 		var pick_c: String = claimants[0].id
-		w.dlog.think(n.id, "registrar_pick", "Registrar: tests public claimant of a listed role.", {"pick": pick_c, "role": claimants[0].claimed_role})
+		w.dlog.think(n.id, "registrar_pick", "Registrar: tests a claim it has heard to a listed role.", {"pick": pick_c, "role": _heard_claim(n, claimants[0]), "public": claimants[0].claim_public})
 		return pick_c
 	var C = content()
 	var has_minion: bool = roles.any(func(r): return C.is_minion(str(r)))
@@ -148,6 +149,11 @@ func pick_targets(w, n, mind):
 	var chosen = pool[0] if (has_minion and ins >= 0.45) else w.decision_pick(n, "registrar_target", pool.slice(0, mini(3, pool.size())), {"insight": ins})
 	w.dlog.think(n.id, "registrar_pick", "Registrar: checks %s against %s." % [chosen.id, str(roles)], {"pick": chosen.id})
 	return chosen.id
+
+
+## The gift `n` has heard `m` claims: before the town, else in private; "" for none.
+static func _heard_claim(n, m) -> String:
+	return str(m.claimed_role) if m.claim_public else str(n.known_claims.get(m.id, {}).get("role", ""))
 
 
 func score_gift_request(_w, n, targets: Array, top: String, parts: Dictionary, _mind) -> void:
@@ -319,7 +325,11 @@ func generate_bluff_reading(w, n, plan: Dictionary, s: String, mate, asked: Arra
 	if not clean_asked.is_empty():
 		tid = str(clean_asked[0])
 		var t_npc = w.by_id[tid]
-		if tid == s and has_minion:
+		if tid == s and t_npc.claim_public and t_npc.claimed_role in roles:
+			# Even with a Minion listed: a "yes" would back their claim as much as it framed them (Michael, Dec 26).
+			yes = false
+			why = "contradicted the %s claimed by %s, evil's scapegoat, when asked" % [content().role_name(t_npc.claimed_role), s]
+		elif tid == s and has_minion:
 			yes = true
 			why = "checked %s when asked, and framed them with a Minion on the register" % s
 		elif mate != null and mate != n and tid == mate.id and str(plan.get("bluffs", {}).get(mate.id, "")) in roles:

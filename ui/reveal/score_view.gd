@@ -6,6 +6,8 @@ extends PanelContainer
 const UITheme = preload("res://ui/theme.gd")
 
 const TITLE := "The reckoning"
+const WHY_TITLE := "Why you lost"
+const WHY_MISSING := "True evidence that never reached your board:"   # (Michael, Dec 27)
 const COUNT_SECONDS := 1.1
 const WIDE := 1240.0
 const NARROW := 860.0   # below this the two columns become one
@@ -32,10 +34,10 @@ func build(score: Dictionary, reduced: bool = false, room: float = WIDE) -> void
 	_total = _label(box, str(score.total), 88, "ink", UITheme.plaque_font())
 	_total.name = "Total"
 	_total.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	# Kept for "Why you lost", which needs a way to tell the reasons apart first (docs/design/scoring.md, section 6).
 	_why = VBoxContainer.new()
 	_why.name = "WhyLost"
 	_why.visible = false
+	_why.add_theme_constant_override("separation", 9)
 	box.add_child(_why)
 	_rule(box)
 	var columns := _box(box, wide < NARROW, 48 if wide >= NARROW else 22)
@@ -47,6 +49,67 @@ func build(score: Dictionary, reduced: bool = false, room: float = WIDE) -> void
 		_group(sides[int(score.groups[i].get("right", false))], score.groups[i])
 	if not reduced:
 		_count_up(int(score.total))
+
+
+## "Why you lost" (Michael, Dec 26; docs/design/scoring.md, section 6), as game/why_lost.gd gives it: {} shows nothing.
+## It takes a while to work out, so it can come after the sheet is up.
+func show_why(why: Dictionary, fade: bool = false) -> void:
+	for c in _why.get_children():
+		_why.remove_child(c)
+		c.queue_free()
+	_why.visible = not why.is_empty()
+	if why.is_empty():
+		return
+	_rule(_why)
+	_label(_why, WHY_TITLE, 24, "red", UITheme.plaque_font()).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_wrapped(_why, why.line, 21, "ink").name = "Line"
+	for c in why.cards:
+		_quote(str(c.text))
+	for group in why.get("away", []):   # whom the board ruled out (Michael, Dec 30); a case saved before then has none
+		var gap := Control.new()   # so the heading sits nearer its own cards than the last person's (Herald on #1718)
+		gap.custom_minimum_size.y = 4
+		_why.add_child(gap)
+		_wrapped(_why, group.line, 19, "ink")
+		for c in group.cards:
+			_quote(str(c.text), str(c.get("why", "")))
+	if not why.missing.is_empty():
+		_wrapped(_why, WHY_MISSING, 19, "ink")
+		for m in why.missing:
+			_quote(str(m)[0].to_upper() + str(m).substr(1))
+	_wrapped(_why, why.caveat, 15, "ink_soft").name = "Caveat"
+	if fade:
+		_why.modulate.a = 0.0
+		create_tween().tween_property(_why, "modulate:a", 1.0, 0.6)
+
+
+func _wrapped(parent: Node, words: String, points: int, tint: String) -> Label:
+	var l := _label(parent, words, points, tint)
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	return l
+
+
+## A card's words, set off on a paler slip, with why it pointed away from them in small type below, where there's a reason to give (Michael, Dec 31).
+func _quote(words: String, why: String = "") -> void:
+	var slip := PanelContainer.new()
+	slip.name = "Card"
+	slip.size_flags_horizontal = SIZE_SHRINK_CENTER
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = UITheme.color("paper").lightened(0.35)
+	sb.border_color = UITheme.color("border")
+	sb.border_width_left = 4
+	sb.set_corner_radius_all(3)
+	sb.content_margin_left = 14
+	sb.content_margin_right = 14
+	sb.content_margin_top = 6
+	sb.content_margin_bottom = 6
+	slip.add_theme_stylebox_override("panel", sb)
+	_why.add_child(slip)
+	var lines := _box(slip, true, 2)
+	for x in [[words, 17, "ink"]] + ([[why, 15, "ink_soft"]] if why != "" else []):
+		var l := _label(lines, x[0], x[1], x[2])
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		l.custom_minimum_size.x = minf(760.0, custom_minimum_size.x - 100.0)
 
 
 func _count_up(to: int) -> void:

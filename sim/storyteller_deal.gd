@@ -59,18 +59,18 @@ static func _clamp_score(s: float) -> float:
 	return maxf(float(Tuning.Storyteller.SCORE_FLOOR), s)
 
 
-## Ongoing info check for curation: Executor is excluded (conditional one-shot).
+## Ongoing info check for curation: Coroner is excluded (conditional one-shot).
 static func is_curated_ongoing_info(role_id: String) -> bool:
-	if role_id == "executor":
+	if role_id == "coroner":
 		return false
 	var rdef = C.role_def(role_id)
 	return rdef != null and rdef.is_ongoing_info()
 
 
-## Posthumous evil-ID: learns a dead person's role (Executor, Gravedigger).
+## Posthumous evil-ID: learns a dead person's role (Gravedigger) or side (Coroner).
 static func is_posthumous_evil_id(role_id: String) -> bool:
 	var t: Array = ScriptDef.tags_of(role_id)
-	return "evil_id" in t and "targeted_role_id" in t
+	return "evil_id" in t and ("targeted_role_id" in t or role_id == "coroner")
 
 
 ## Live evil-ID: a reading that can identify evil among the living (incl. Demon-ID).
@@ -111,6 +111,7 @@ static func curate_setup(w) -> void:
 		"burden_holder_role": holder_role,
 		"bluff_score": bluff_res.score,
 		"bluffs": w.bluffs,
+		"bluff_slots_unfilled": BLUFF_SLOTS_REQUIRED.size() - bluff_slots_filled(bluff_res.bluffs, BLUFF_SLOTS_REQUIRED),
 	}, "Storyteller curated deal (burden %s on %s, bag %.1f, bluffs %.1f)." % [
 		burden_kind if burden_kind != "" else "none",
 		holder_role if holder_role != "" else "-",
@@ -161,7 +162,7 @@ static func _score_town_bag(w, good: Array, mins: Array, burden_kind: String) ->
 		s += float(T.ONGOING_INFO_BELOW_FLOOR)
 
 	# Live evil-identifiers (readings of the living) and posthumous ones (a dead person's
-	# role: Executor, Gravedigger) are separate pools; the posthumous play pattern is
+	# role: Coroner, Gravedigger) are separate pools; the posthumous play pattern is
 	# different and rarely reaches the Demon, so its excess penalty is much softer.
 	var evil_id_cnt: int = good.filter(func(r):
 		return is_live_evil_id(r)
@@ -250,6 +251,30 @@ static func _curate_town_bag(w, r: RandomNumberGenerator, cfg: Dictionary, sc, c
 
 # ---------------------------------------------------------------- Stage 3: Evil Bluff Pool
 
+## The kinds of bluff evil is given, each with a role of its own (Michael, Dec 24; docs/design/tailored_bluffs.md): one that walks
+## at night and one with ongoing info in every set, and a lean towards one that knows something from the first night. Anything
+## else in the set is a wildcard. The Coroner and Gravedigger aren't ongoing info here: they wait on a death or a hanging.
+const BLUFF_SLOTS = ["night_walker", "ongoing_info", "first_night_info"]
+const BLUFF_SLOTS_REQUIRED = ["night_walker", "ongoing_info"]
+## Redraws of a set that lacks a required kind, before the nearest one stands.
+const BLUFF_REDRAWS = 200
+
+## A Night Watch that tells of one person a night rarely shows a count wrong, so evil no longer leans away from the Lamplighter beside one
+## (Michael, Dec 28, in place of Dec 24 and 25).
+static func _fits_bluff_slot(role: String, slot: String) -> bool:
+	return is_curated_ongoing_info(role) if slot == "ongoing_info" else slot in ScriptDef.tags_of(role)
+
+## How many of these kinds a set fills at most, with a role that fits two (Lamplighter, Registrar) filling only one.
+static func bluff_slots_filled(pool: Array, slots: Array = BLUFF_SLOTS) -> int:
+	if slots.is_empty():
+		return 0
+	var best: int = bluff_slots_filled(pool, slots.slice(1))
+	for b in pool:
+		if _fits_bluff_slot(b, slots[0]):
+			best = maxi(best, 1 + bluff_slots_filled(pool.filter(func(o): return o != b), slots.slice(1)))
+	return best
+
+
 static func _score_bluffs(pool: Array, mins: Array, demon_role: String) -> float:
 	var T = Tuning.Storyteller
 	var s: float = float(T.BASE_SCORE)
@@ -274,6 +299,9 @@ static func _score_bluffs(pool: Array, mins: Array, demon_role: String) -> float
 	var bricked_cnt: int = pool.filter(func(b): return b in ["sexton", "veteran", "warden"]).size()
 	if bricked_cnt >= 2:
 		s += float(T.BLUFF_BRICKED_EXCESS) * float(bricked_cnt - 1)
+	# The same on every Storyteller setting (Michael, Dec 24).
+	if bluff_slots_filled(pool, BLUFF_SLOTS) > bluff_slots_filled(pool, BLUFF_SLOTS_REQUIRED):
+		s += float(T.BLUFF_FIRST_NIGHT)
 	return _clamp_score(s)
 
 
@@ -291,8 +319,22 @@ static func _curate_bluffs(r: RandomNumberGenerator, sc, good: Array, mins: Arra
 	var n_cands: int = maxi(1, int(Tuning.Storyteller.BLUFF_CANDIDATES))
 	var cands: Array = []
 	var scores: Array = []
+	# Redraws come from a stream of their own, so the seating and Burden that follow stay as they'd have been.
+	var again := RandomNumberGenerator.new()
+	again.seed = hash([r.state, "bluff_redraws"])
 	for _c in range(n_cands):
 		var pool: Array = fb + _shuffled(r, pool_src).slice(0, need)
+		# A set without its required kinds is drawn again (forced bluffs stay and count towards them). When the deal can't
+		# fill them, with every walking gift in good hands, say, the nearest set stands.
+		var filled: int = bluff_slots_filled(pool, BLUFF_SLOTS_REQUIRED)
+		for _t in range(BLUFF_REDRAWS):
+			if filled == BLUFF_SLOTS_REQUIRED.size():
+				break
+			var other: Array = fb + _shuffled(again, pool_src).slice(0, need)
+			var other_filled: int = bluff_slots_filled(other, BLUFF_SLOTS_REQUIRED)
+			if other_filled > filled:
+				filled = other_filled
+				pool = other
 		var sc_val: float = _score_bluffs(pool, mins, demon_role)
 		cands.append({"bluffs": pool, "score": sc_val})
 		scores.append(sc_val)
@@ -301,7 +343,8 @@ static func _curate_bluffs(r: RandomNumberGenerator, sc, good: Array, mins: Arra
 
 # ---------------------------------------------------------------- Stage 4: Map Seating, Random Burden Holder & Unrequited Beloved
 
-static func _score_seating(order: Array, evil_count: int) -> float:
+## `order` seats the Demon, the Minions, then the gifts of `good` in turn.
+static func _score_seating(order: Array, evil_count: int, good: Array = [], demon_role: String = "") -> float:
 	var T = Tuning.Storyteller
 	var s: float = float(T.BASE_SCORE)
 	var blocks: Dictionary = {}
@@ -309,6 +352,11 @@ static func _score_seating(order: Array, evil_count: int) -> float:
 		blocks[order[i].home_block] = true
 	if blocks.size() == 1 and evil_count >= 2:
 		s += float(T.EVIL_CLUSTER_10) if evil_count >= 3 else float(T.EVIL_CLUSTER_7)
+	# Leans heavily against a Demon that walks living on the Monitor's street, which could then read it leaving home. Never a rule, so living beside a
+	# Monitor doesn't clear anyone; a Minion there is fine (Michael, Dec 28; docs/roles/monitor.md).
+	var mon: int = good.find("monitor")
+	if mon >= 0 and not C.is_day_demon(demon_role) and order[evil_count + mon].home_block == order[0].home_block:
+		s += float(T.DEMON_BY_MONITOR)
 	return _clamp_score(s)
 
 
@@ -345,7 +393,7 @@ static func _curate_seating_and_place_burden(w, r: RandomNumberGenerator, good: 
 	var scores: Array = []
 	for _c in range(n_cands):
 		var order: Array = _shuffled(r, w.npcs)
-		var sc_val: float = _score_seating(order, evil_count)
+		var sc_val: float = _score_seating(order, evil_count, good, demon_role)
 		cands.append({"order": order, "score": sc_val})
 		scores.append(sc_val)
 	var chosen_order: Array = cands[_softmax_index(r, scores)].order
@@ -397,6 +445,12 @@ static func _curate_seating_and_place_burden(w, r: RandomNumberGenerator, good: 
 	holder.burden_self_known = burden_kind not in ScriptDef.HIDDEN_SECRETS
 	if burden_kind == "unrequited":
 		var others: Array = w.npcs.filter(func(n): return n != holder)
+		# An Archivist's first reading never names their beloved (Burdens.spared_first_reading), so they never love the town's only
+		# Minion, whom it would have to name. That clears nobody the reading doesn't already.
+		if holder.role == "archivist":
+			var minions: Array = others.filter(func(m): return C.is_minion(str(m.role)))
+			if minions.size() == 1:
+				others.erase(minions[0])
 		var b_scores: Array = []
 		for m in others:
 			var bs: float = float(Tuning.Storyteller.BASE_SCORE)

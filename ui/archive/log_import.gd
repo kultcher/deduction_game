@@ -55,17 +55,29 @@ static func take(file: String, cases: Array, archive_dir: String, logs_dir: Stri
 
 ## Whether two entries are the same playthrough: the same town, ending, deaths, votes and nominations. The seed
 ## alone isn't enough, since a copy of an earlier attempt's log can be in the folder (Codex on #1360).
+## Votes are compared as hang and spare, not by the nominee's side: the saved entry counts the side they were on
+## at the vote, and the log's the side they ended on, so one the Revenant's curse turned listed the game twice
+## (Steward, Dec 28, A3).
 static func same_attempt(a: Dictionary, b: Dictionary) -> bool:
 	var told := func(c: Dictionary) -> Array:
 		var fates: Dictionary = {}
 		for p in c.people:
 			fates[str(p.id)] = [str(p.role), str(p.death_cause), int(p.death_day)]
 		var tally: Array = []
-		for counts in [["votes", ["hang_good", "hang_evil", "spare_good", "spare_evil"]], ["nominations", ["good", "evil"]]]:
-			for k in counts[1]:
-				tally.append(int(c.get(counts[0], {}).get(k, 0)))
+		for counts in [["votes", ["hang_good", "hang_evil"]], ["votes", ["spare_good", "spare_evil"]], ["nominations", ["good"]], ["nominations", ["evil"]]]:
+			tally.append(counts[1].reduce(func(n, k): return n + int(c.get(counts[0], {}).get(k, 0)), 0))
 		return [int(c.seed), bool(c.won), int(c.day), fates, tally]
 	return told.call(a) == told.call(b)
+
+
+## The cases to show and count, without a log's entry for a playthrough the archive also kept itself. Players may have
+## such doubles from before same_attempt was put right. Their files are left as they are, and one the player starred still shows.
+static func without_doubles(cases: Array) -> Array:
+	var kept := {}   # by seed, so each log is compared only with its own case
+	for c in cases:
+		if c.get("source", "") != "log":
+			kept.get_or_add(int(c.seed), []).append(c)
+	return cases.filter(func(c): return c.get("source", "") != "log" or c.get("favorite", false) or not kept.get(int(c.seed), []).any(func(k): return same_attempt(k, c)))
 
 
 ## What became of a log: it's an entry now, it had nothing to add, or it couldn't be opened or saved. The
@@ -163,11 +175,17 @@ static func _facts(found: Dictionary, notes_dir: String) -> Dictionary:
 			rose = e.actor
 			demon = e.actor
 	# What each of them last claimed, to the town or to you: the last snapshot they were in.
+	var last_seen := {}
 	for e in by.snapshot:
 		for id in e.data.get("npcs", {}):
 			var s: Dictionary = e.data.npcs[id]
 			if at.has(id) and int(s.get("max_tier", 0)) >= 3:
 				at[id].claimed = str(s.get("claim", ""))
+				last_seen[id] = int(e.get("seq", -1))
+	# One who took a claim back for another and was hanged that evening is in no later snapshot (test_case_archive, Dec 29).
+	for e in by.claim_withdrawn:
+		if at.has(e.actor) and int(e.get("seq", -1)) > int(last_seen.get(e.actor, -1)) and str(e.data.get("now", "")) != "":
+			at[e.actor].claimed = str(e.data.now)
 	# A bluff first told the evening they died is in no snapshot (playtest 84166: Dorian the Lamplighter).
 	for id in found.bluffed:
 		if at.has(id) and at[id].claimed == "":

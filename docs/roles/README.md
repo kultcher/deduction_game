@@ -20,8 +20,27 @@ Start with [general_rules.md](general_rules.md), which every role builds on.
 | [Poisoner](poisoner.md) | Michael's comments are in (Dec 23); checked by Beadle |
 | [Augur](augur.md) | Michael's comments are in (Dec 23); the judge checked by Lantern, evil's side unchecked |
 | [Confessor](confessor.md) | Read by Michael, both open questions settled (Dec 25); checked by Lantern and Beadle |
-| [Registrar](registrar.md) | First draft, with Michael (Dec 25); unchecked by the leads |
-| [Coroner](coroner.md) | Designed with Michael (Dec 25), replacing the Executor. Cleared to build, not built yet |
+| [Registrar](registrar.md) | Michael's comments are in (Dec 26); unchecked by the leads |
+| [Coroner](coroner.md) | Built (Dec 26), replacing the Executor. Experimental, and on no default script |
+| [Clerk](clerk.md) | Michael's comments are in (Dec 26); unchecked by the leads |
+| [Archivist](archivist.md) | Michael's comments are in (Dec 27); unchecked by the leads |
+| [Rumormonger](rumormonger.md) | Michael's comments are in (Dec 28); unchecked by the leads |
+| [Chronicler](chronicler.md) | Michael's comments are in (Dec 28); unchecked by the leads |
+| [Lamplighter](lamplighter.md) | Michael's comments are in (Dec 28); unchecked by the leads |
+| [Monitor](monitor.md) | Michael's comments are in (Dec 28); unchecked by the leads |
+| [Gravedigger](gravedigger.md) | Michael's comments are in (Dec 28); unchecked by the leads |
+| [Medium](medium.md) | Michael's comments are in (Dec 29); unchecked by the leads |
+| [Night Watch](nightwatch.md) | The new version (#1642). Michael's comments are in (Dec 29); unchecked by the leads |
+| [Magistrate](magistrate.md) | Michael's comments are in (Dec 29); unchecked by the leads |
+| [Psychologist](psychologist.md) | Michael's comments are in (Dec 31); unchecked by the leads |
+| [Warden](warden.md) | Michael's comments are in (Dec 31); unchecked by the leads |
+| [Martyr](martyr.md) | Michael's comments are in (Dec 31); unchecked by the leads |
+| [Sexton](sexton.md) | Michael's comments are in (Dec 31); unchecked by the leads |
+| [Veteran](veteran.md) | Michael's comments are in (Dec 31); unchecked by the leads |
+| [Diviner](diviner.md) | Replacing the Dowser and taking its name (Michael, Dec 31); not built yet. Unchecked by the leads |
+| [Changeling](changeling.md) | Michael's comments are in (Jan 1); unchecked by the leads |
 
-The rest follow one at a time, each after Michael has commented on the last. The Storyteller's
+**When each role reveals its gift** is in [reveal_timing.md](../design/reveal_timing.md) (Michael, Dec 29).
+
+Every good gift now has its file, except the Hearthwitch, which is benched. The Storyteller's
 choices for every role are in [storyteller.md](../design/storyteller.md).

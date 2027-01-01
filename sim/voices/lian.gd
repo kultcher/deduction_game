@@ -57,6 +57,7 @@ const LINES = {
 	"vote_yes_close": "Aye. My own reckoning was close.",   # the closeness was the voter's own (Michael, Dec 21; playtest 73956)
 	"call_on_share": "Since you ask, here's something I haven't said:",
 	"call_on_nothing": "I've said what I'm willing to say.",
+	"call_on_nothing_unclaimed": "There's nothing I'm willing to share.",
 	"withheld_defer_friend": "There's more, but it touches a friend. I'll confirm it first.",
 	"withheld_defer_burden": "It isn't mine alone to tell.",
 	"withheld_defer_distrust": "I'll share it when it's useful, {asker}, not because you asked.",
@@ -176,6 +177,8 @@ const LINES = {
 	"chime_other": "Doesn't hold. Look at {name}.",
 	"chime_no_hang": "Agreed. Not enough to hang.",   # Michael, Dec 22
 	"chime_would_hang": "Not convinced. Voting to hang anyway.",   # Michael, Dec 22
+	"chime_moved_on": "Points more at {name}.",   # Michael, Dec 29
+	"reply_moved_on": "But it tells me more about {name} than {target}. I'd follow that.",   # Michael, Dec 29
 	"augur_reading_hot": "Hot. In the {phase} of {day}, at {building}, the Demon was there with me.",
 	"augur_reading_warm": "Warm. In the {phase} of {day}, at {building}, evil was near.",
 	"augur_reading_cold": "Cold. In the {phase} of {day}, at {building}, no evil near me.",
@@ -190,16 +193,23 @@ const LINES = {
 	"gainsayer_minion": "There's no {minion} here. Don't waste time looking for one.",
 	"gainsayer_burden": "No one here is {burden}. If anyone says they are, check it.",
 	"gainsayer_person": "{person} wasn't the Demon on the first night. That doesn't clear them of anything else.",
+	# The Coroner (Michael, Dec 25; docs/design/coroner_lines.md).
+	"coroner_chose": "I chose {target}. If they die, I learn their side and which roles chose them. You're my witness. Tell no one.",
+	"coroner_wont_say": "I've chosen. I won't say who. If the Demon knows, it avoids them, and the gift is wasted.",
+	"coroner_good": "{target}: good.",
+	"coroner_evil": "{target}: evil.",
+	"coroner_list": "Roles that chose them: {roles}. Check those against the claims.",
+	"coroner_none": "No role ever chose them. Anyone who says they read them has some explaining to do.",
+	"coroner_off_list": "{claimant} claims to have read {target}. There's no {role} on my list. Look into it.",
+	"coroner_vouch": "Confirmed. {coroner} told me on {day} they'd chosen {target}. I'm their witness.",
 	"gainsayer_callout": "{claimant} says they're {burden}. No one here is. Settle that first.",
 	"gainsayer_callout_objection": "I'm {burden}. So your reading is wrong. Find out why.",
 	"gainsayer_callout_answer": "Then one of us is wrong. Arguing won't settle which. Check us both.",
 	"day_only_here": "Nobody beyond who's already standing here.",
 	"day_you_were_there": "You were there. Ask me something you don't know.",   # Michael, Dec 22
 	"duty_warden": "Covering {target}'s door on Warden duty.",
-	"duty_nightwatch": "Posted on {block} keeping Night Watch.",
-	"nightwatch_withhold": "You have my sector. Who moved through it stays off the record for now.",
-	"duty_wakeman": "On {block}, keeping the wake.",
-	"wakeman_withhold": "You have the place. The name waits.",
+	"duty_nightwatch": "On {block}, keeping watch.",
+	"nightwatch_withhold": "You have the place. The name waits.",
 	"duty_lamplighter": "Running the four-block lamp route, standard routine.",
 	"duty_medium_hearth": "Working {target}'s hearth to recover what they knew.",
 	"duty_medium_plain": "Out on Medium duty recovering what the dead knew.",
@@ -210,7 +220,6 @@ const LINES = {
 	"approach_open_gossip": "Here's what came across my path.",
 	"approach_frame_warn": "Also, keep {subject} high on your list. {reason}",
 	"gossip_secret": "Keep it quiet so it doesn't muddy the board: {subject} {secret}. That explains their nights.",
-	"gossip_empty": "...Scratch that—nothing useful, just complaints about bread prices.",
 	"gossip_reading": "{source} claimed {role} to me and reported that {report}.",
 	"gossip_sighting": "According to {source}, {subject} was out on {block} {night}.",
 	"gossip_meeting": "According to {source}, {a} and {b} were talking at {place}, {when}.",
@@ -228,6 +237,8 @@ const LINES = {
 	"present_reject_would_hang": "I'm not convinced by that. I'm voting to hang {target} regardless.",   # Michael, Dec 22
 	"present_unmoved": "Those reports don't change my assessment of {target}.",
 	"present_already": "Already factored that in on {target}.",
+	"present_nothing_new": "Sound. Already accounted for.",   # Michael, Dec 27
+	"present_nothing_new_no_hang": "Sound. Already accounted for. Still not enough to hang {target}.",   # Michael, Dec 27
 	"present_alt_accept": "{demon} as the Demon with {accomplice} evil too still fits the order of events, though on weight of evidence this shifts my read on {target}.",
 	"present_alt_partial": "Moves {target} up slightly, though my top read still puts {demon} as the Demon and {accomplice} likely evil alongside them.",
 	"present_alt_reject": "Doesn't clear my primary read: I'm still most suspicious {demon} is the Demon, with {accomplice} likely evil too.",
@@ -241,6 +252,7 @@ const LINES = {
 	"present_alt_marked": "Especially with {marked} Marked to explain that reading.",
 	"present_points_elsewhere": "Those reports cut against your conclusion on {target}. Stronger pointer here is {rival}.",
 	"present_weighs_against": "Those reports cut against your conclusion on {target}.",
+	"present_still_would_hang": "I'm still voting to hang {target}.",   # Michael, Dec 27
 	"present_conflict_weighing": "Conflicting reports in the pile. Re-evaluating which source fails.",
 	"present_conditional": "Only holds if I grant your unverified assumptions. Nail those down first.",
 	"present_lost_thread": "Chain's too tangled across what I checked to verify end-to-end. Doesn't rule it out.",
@@ -255,6 +267,7 @@ const LINES = {
 	# What moved them, after their answer to a case: approved by Michael, Dec 23.
 	"reason_cards": "What moved me was {cause}.",
 	"reason_two": "What moved me was {cause}, with {second}. Both counted.",
+	"reason_clash": "What moved me was {cause}, against {second}. They don't match.",
 	"reason_beside_own": "I already knew something. Your case checks against it.",
 	"reason_together": "No single piece did it. All of them together.",
 	"reason_cards_against": "One problem: {cause} points me the other way.",
@@ -396,6 +409,7 @@ const LINES = {
 	"ward_thanks_quiet": "The Demon didn't come.",
 	"ward_thanks_other_victim": "Didn't save {name}, though. Regrettable.",
 	"sighting_borrowed_face": "But {name}'s proven good. So who was wearing their face? Find that out.",
+	"sighting_hanged_lead": "{subject}'s hanged, but this still matters. I saw them out one night:",
 	"own_face_watch": "Watched {block} {when}. Saw myself there. A Changeling is using my face, so don't trust sightings of me.",   # Michael, Dec 22
 	"own_face_seen": "I saw my own face on {block} {when}. It wasn't me. That means a Changeling.",   # Michael, Dec 22
 	"own_face_answer": "Not me on {block} {when}. A Changeling. I saw it wearing my face that night.",   # Michael, Dec 22
@@ -424,6 +438,7 @@ const LINES = {
 	"back_sighting_against": "I trust {witness} on this. {target} was out on {night}.",
 	"back_contradiction_against": "{target}'s story has a problem. We've all heard it. That's enough for me.",
 	"back_reading_for": "I trust {reader}'s reading. It backs {target}.",
+	"back_pair_for": "I trust {reader}'s reading. It may back {target}.",
 	"back_home_for": "I trust {witness} on this. {target} stayed in on {night}.",
 	"confront_deny": ["No. Whatever {reader} says about {night}, it's wrong."],
 	"confront_deny_plain": ["That reading's wrong. I'm not evil. Move on."],   # Michael, Dec 12
@@ -448,6 +463,11 @@ const LINES = {
 	"question_reply_agree": "Same as I have on {target}.",
 	"question_reply_contradict": "{target}? I don't see it.",
 	"question_reply_neutral": "Noted.",
+	"question_reply_killed": "{name}, the night they were killed. So where were they going? That's what I'd ask.",
+	# Shown last night's Lookout: someone it saw go out, against what they've claimed (Michael, Jan 1; playtest 54238).
+	"question_seen_fits": "{subject} claims to be the {role}. The {role} goes out at night. Seems to match.",
+	"question_seen_clash": "{subject} claims to be the {role}. The {role} doesn't go out at night. Doesn't match.",
+	"question_seen_unclaimed": "{subject}. No claim yet, so I'm not sure what to make of it.",
 	"question_reply_named_me": "Me? You're wrong. Check again.",
 	"question_reply_named_me_good": "Me? Thanks. I'll remember that.",
 	"question_reply_vote_yes": "Good. I'll count on it.",

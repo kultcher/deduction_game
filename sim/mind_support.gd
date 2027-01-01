@@ -114,7 +114,25 @@ static func choose(w, s, d, ctx: Dictionary) -> Dictionary:
 	# Piling on is restating an accusation: not twice at one meeting by the same speaker.
 	if pick.get("move", "") == "pile_on" and MindMeeting.already_accused(w, s, d.id):
 		return {}
+	if not _fits_its_vote(w, s, d, str(pick.get("side", "")), str(ctx.get("nominator", ""))):
+		return {}
 	return pick
+
+
+## Whether speaking `side` ("for" or "against") of nominee `d` fits how `s` means to vote as things stand (Michael, Dec 27; playtest 54667: Finnegan
+## spoke up for Odette, then voted to hang them). The line gives way, not the vote: it keeps quiet. What it hears after that can still change its mind.
+## Evil's own vote counts, not its good self's: having spoken for someone it votes no on them anyway (MindVote), so only a word against is asked about.
+static func _fits_its_vote(w, s, d, side: String, nominator: String) -> bool:
+	if side == "" or (s.is_evil() and side == "for"):
+		return true
+	var Vote = load("res://sim/mind_vote.gd")
+	var yes: bool = bool(Vote.dry_vote(w, s.shadow if s.is_evil() and s.shadow != null else s, d.id, nominator).get("yes", false))
+	if s.is_evil():
+		yes = Vote.evil_means_to_hang(w, s, d.id, yes)
+	if yes == (side == "against"):
+		return true
+	w.dlog.think(s.id, "support", "Would have spoken %s %s, but means to vote %s: keeps quiet." % [side, d.name, "yes" if yes else "no"], {"use": "fits_its_vote", "target": d.id})
+	return false
 
 
 ## A friend of the nominee whose vote sits close to the yes line (within the close margin
@@ -152,10 +170,21 @@ static func _choose(w, s, d, ctx: Dictionary) -> Dictionary:
 		var push: float = Tuning.Meeting.SUPPORT_EVIL_PILE_STAKES * dang
 		if _mind().evil_override(w, s, "support", push, 1.0, "pile onto scapegoat %s" % d.id):
 			return {"move": "pile_on", "side": "against"}
+	# Its good self may clear someone a teammate has just nominated, and that's meant (Michael, Dec 30; playtest 80217: Merritt cleared Greta after
+	# Bartholomew, the Demon, nominated them on Merritt's reading). Two evil players disagreeing in public is good cover, and always staying quiet could
+	# become a giveaway.
 	# An evil bystander never reveals a "clearing" reading it doesn't hold: its good self's
 	# exonerate is played from the bluff's own (fabricated) readings, as any reveal is.
 	return shadow_choice
 
+
+## What `d` told `s` of its gift in private, in its own words, or {}. Nothing to vouch for if the town has known since before today: "they told me before
+## today" says no more than everyone heard (playtest 54238: Lian vouched for Jory's Clerk, which Jory had claimed before the town the day before).
+static func confided_early(w, s, d) -> Dictionary:
+	var kc: Dictionary = s.known_claims.get(d.id, {})
+	if str(kc.get("via", "")) != d.id or w.public_claims.any(func(pc): return str(pc.who) == d.id and str(pc.role) == str(kc.get("role", "")) and int(pc.day) < w.day):
+		return {}
+	return kc
 
 static func _choose_good(w, s, d, ctx: Dictionary) -> Dictionary:
 	var dang: float = danger(w, s, d, ctx)
@@ -176,7 +205,7 @@ static func _choose_good(w, s, d, ctx: Dictionary) -> Dictionary:
 		if _mind().decide(w, s, "support_alibi", a_parts, "Say I saw %s stay in that night?" % d.id):
 			return {"move": "exonerate", "side": "for", "how": "alibi", "beliefs": alibis}
 	# 2. Vouch: they confided their gift before today, and I trust them.
-	var kc: Dictionary = s.known_claims.get(d.id, {})
+	var kc: Dictionary = confided_early(w, s, d)
 	if not kc.is_empty() and not load("res://sim/safety_lie.gd").keeps_secret(d, s) and int(kc.get("first_claimed_day", 99)) <= w.day - 1 and trust >= Tuning.Meeting.VOUCH_MIN_TRUST and sus < Tuning.Meeting.VOUCH_MAX_SUSP:
 		var v_parts: Dictionary = {"base": Tuning.Meeting.VOUCH_BASE,
 			"believes_good": ((1.0 - sus) - Tuning.Meeting.SUPPORT_GOOD_PIVOT) * Tuning.Meeting.SUPPORT_GOOD_SLOPE * dang,
@@ -217,7 +246,8 @@ static func _choose_good(w, s, d, ctx: Dictionary) -> Dictionary:
 				return {"move": "back", "side": "against", "reason": heard}
 	# 4. Vibes: plain liking or distrust.
 	var indisc: float = MindMeeting.indiscretion(s)   # Discretion turned over (Michael, Dec 18)
-	if trust >= Tuning.Meeting.VIBES_TRUST_MIN and sus < Tuning.Meeting.VOUCH_MAX_SUSP:
+	# Nor, having accused them at this meeting, do they say now that they can't believe it of them (playtest 97629: Merritt, of Lian).
+	if trust >= Tuning.Meeting.VIBES_TRUST_MIN and sus < Tuning.Meeting.VOUCH_MAX_SUSP and not MindMeeting.already_accused(w, s, d.id):
 		var f_parts: Dictionary = {"base": Tuning.Meeting.VIBES_BASE, "trust": (trust - Tuning.Meeting.VIBES_TRUST_MIN) * 4.0 * dang, "indiscretion": (indisc - 0.5)}
 		if _mind().decide(w, s, "support_vibes", f_parts, "Speak up for %s?" % d.id, d.id, "for"):
 			return {"move": "vibes", "side": "for"}
@@ -285,7 +315,7 @@ static func clearing_readings(s, d, w = null) -> Array:
 		return []
 	var out: Array = []
 	for e in s.info_log:
-		if e.get("shared", false) or e.get("disowned", false) or e.get("quiet", false):
+		if e.get("shared", false) or e.get("disowned", false) or e.get("quiet", false) or load("res://sim/safety_lie.gd").is_made_up(e):
 			continue
 		if d.id in Gifts.clears(e):
 			out.append(e)
@@ -370,9 +400,10 @@ static func heard_reason_for(w, s, d, ctx: Dictionary) -> Dictionary:
 		if not best.is_empty() and trust <= float(best.trust):
 			continue
 		for e in p.info_log:
-			if e.get("disowned", false) or not (d.id in Gifts.clears(e)) or not (e.get("shared", false) if p.alive else Evil._heard_publicly(w, p.id, e)):
+			# One that clears them only of being the Demon, or only a Minion, doesn't speak for them (maintenance report, Dec 28, A7).
+			if e.get("disowned", false) or not (d.id in Gifts.clears(e)) or Gifts.clears_only(e) != "" or not (e.get("shared", false) if p.alive else Evil._heard_publicly(w, p.id, e)):
 				continue
-			var r: Dictionary = {"key": "back_reading_for", "kind": "reading", "id": _mind().info_eid(p.id, e), "src": p.id, "night": -1, "trust": trust}
+			var r: Dictionary = {"key": "back_reading_for", "kind": "reading", "id": _mind().info_eid(p.id, e), "src": p.id, "night": -1, "trust": trust, "pair": _good_among_two(e)}
 			if _unbacked(ctx, r):
 				best = r
 				break
@@ -386,6 +417,14 @@ static func heard_reason_for(w, s, d, ctx: Dictionary) -> Dictionary:
 					best = h
 					break
 	return best
+
+
+## A reading that names two people and proves only one of them good: a Clerk's or a Rumormonger's, or a Medium's word of one.
+static func _good_among_two(e: Dictionary) -> bool:
+	var item: Dictionary = e.get("data", {}).get("item", {})
+	if str(e.get("role", "")) == "medium" and item.get("type", "") == "reading":
+		return _good_among_two(item["entry"])
+	return str(e.get("role", "")) in ["clerk", "rumormonger"]
 
 
 static func _unbacked(ctx: Dictionary, r: Dictionary) -> bool:
@@ -423,7 +462,7 @@ static func _speak(w, s, d, choice: Dictionary, ctx: Dictionary, out: Dictionary
 			match choice.get("how", ""):
 				"reveal":
 					var before: int = lines.size()
-					MindMeeting._public_disclosure(w, s, lines, facts)
+					MindMeeting._come_forward(w, s, "its gift clears %s" % d.name, lines, facts)
 					if lines.size() == before:
 						# Nothing new to disclose (already public): say again what clears them, so
 						# the closing line has its reason in the same breath.
@@ -477,8 +516,11 @@ static func _speak(w, s, d, choice: Dictionary, ctx: Dictionary, out: Dictionary
 				"back_sighting_against": "I believe %s. %s was out on %s." % [src, d.name, nt],
 				"back_contradiction_against": "%s's story doesn't add up. We've all heard why." % d.name,
 				"back_reading_for": "I believe %s's reading. It speaks for %s." % [src, d.name],
+				"back_pair_for": "I believe %s's reading. It may speak for %s." % [src, d.name],
 				"back_home_for": "I believe %s. %s stayed in on %s." % [src, d.name, nt]}
-			lines.append(_mind().say_voiced(s, str(r.key), str(plain[r.key]), {"target": d.name, "reader": src, "witness": src, "night": nt}))
+			# One of the two is good, so it only may speak for them (Michael, Dec 26).
+			var said: String = "back_pair_for" if r.key == "back_reading_for" and r.get("pair", false) else str(r.key)
+			lines.append(_mind().say_voiced(s, said, str(plain[said]), {"target": d.name, "reader": src, "witness": src, "night": nt}))
 			# An opinion, as a vibes voice gives: the reading or sighting itself is already on everyone's record.
 			facts.append({"kind": "opinion", "subject": [d.id], "source": s.id, "stance": choice.side, "day": w.day, "phase": w.phase,
 				"text": "%s %s %s, going by %s." % [s.name, "speaks up for" if for_them else "speaks against", d.name, ("%s's word" % src) if src != "" else "a story that doesn't add up"]})

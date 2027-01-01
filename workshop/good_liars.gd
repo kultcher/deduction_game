@@ -4,15 +4,21 @@
 extends RefCounted
 const Tuning = preload("res://sim/tuning.gd")
 const SafetyLie = preload("res://sim/safety_lie.gd")
-const MOST = 2
 ## Tests and tools only: another value to try.
 static var odds: float = Tuning.Workshop.GOOD_LIAR_ODDS
+## What a good person's made-up reading counts for, where the claim it goes with could be true.
+static var unnoticed: float = 0.05
 
 static func on(view: Dictionary) -> bool:
 	return bool(view.get("good_lies", false))
 
+## Whether a good person might claim `role` to stay safe. The Clerk, Rumormonger and Surveyor only once the townsfolk may (SafetyLie.with_readings).
+static func safe(role: String) -> bool:
+	return role in SafetyLie.MODEST or SafetyLie.with_readings and role in SafetyLie.WITH_READING
+
+## What a Medium says a dead person was is the Medium's word, and no claim of theirs.
 static func modest(card: Dictionary) -> bool:
-	return str(card.get("kind", "")) == "claim" and str(card.get("role", "")) in SafetyLie.MODEST and not card.get("quoted", false)
+	return str(card.get("kind", "")) == "claim" and safe(str(card.get("role", ""))) and not card.get("quoted", false) and not card.has("relay_source")
 
 ## Who may have told one, as [[person, gift], ...]: whoever's claim of a modest gift `cards` hold, but for `me`. Not someone who has stood by it
 ## since another claimed the same gift before the town: a good liar backs down as soon as they can (good_lies.md, section 3; _stood_by).
@@ -25,7 +31,7 @@ static func suspects(view: Dictionary, cards: Array, me: String) -> Array:
 		if modest(c) and pair[0] != me and not pair in out and not _stood_by(view, pair[0], pair[1]):
 			out.append(pair)
 	out.sort()
-	return out.slice(0, MOST)
+	return out
 
 ## They've let a whole meeting go by since both claims were made, one they could speak at. A rival may claim after they've had their say, or on an
 ## evening they're silenced, and then they can only answer at the next (Beadle, Dec 26).
@@ -42,9 +48,13 @@ static func _stood_by(view: Dictionary, who: String, role: String) -> bool:
 	return range(maxi(said, rival) + 1, int(view.get("day", 0))).any(func(d): return not events.any(func(e): return str(e.get("kind", "")) == "silenced" \
 		and who in e.get("subjects", []) and int(e.get("at", {}).get("day", -1)) == d))
 
-## `cards` without what this person said as the holder of this gift.
-static func without(cards: Array, pair: Array) -> Array:
-	return cards.filter(func(c): return not (str(c.get("kind", "")) in ["claim", "report"] and str(c.get("source", "")) == pair[0] and str(c.get("role", "")) == pair[1]))
+## `cards` without what this person said as the holder of this gift. What a Medium says they were stays.
+static func without(cards: Array, pair: Array, kinds: Array = ["claim", "report"]) -> Array:
+	return cards.filter(func(c): return not (str(c.get("kind", "")) in kinds and str(c.get("source", "")) == pair[0] and str(c.get("role", "")) == pair[1] and not c.has("relay_source")))
+
+## Whether `cards` hold a reading this person told as the holder of this gift.
+static func has_reading(cards: Array, pair: Array) -> bool:
+	return pair[1] in SafetyLie.WITH_READING and without(cards, pair, ["report"]).size() < cards.size()
 
 ## What the movement model reads: a modest claim may hide a gift that walks, so it's no word on where its claimant spends their nights.
 static func for_walks(view: Dictionary, cards: Array) -> Array:

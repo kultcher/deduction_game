@@ -9,6 +9,7 @@
 extends RefCounted
 
 const Tuning = preload("res://sim/tuning.gd")
+const RevealTiming = preload("res://sim/reveal_timing.gd")
 
 # Core identity & script metadata (mirrors C.ROLES dictionary entries)
 ## Presentation only: the current case's possible burdens, set by Game.new_case, so a card's
@@ -39,8 +40,8 @@ var learns_at_night: bool = false
 var minion: bool = false
 
 # Reading shape & solver metadata
-# Shapes: "GROUP_COUNT", "ROLE_AT_SITE", "PING", "ROLE_IN_GROUP", "SECRET_PAIR", "SOCIAL_PAIR", "NIGHT_ROUTE",
-# "NIGHT_SPOT" (Wakeman: one person seen out on a block, or not: data["block"], ["who"], ["out"]), "NIGHT_EVENT", "NONE"
+# Shapes: "GROUP_COUNT", "ROLE_AT_SITE", "PING", "ROLE_IN_GROUP", "SECRET_PAIR", "SOCIAL_PAIR",
+# "NIGHT_SPOT" (Night Watch: one person seen out on a block, or not: data["block"], ["who"], ["out"]), "NIGHT_EVENT", "NONE"
 var shape: String = "NONE"
 var produces_readings: bool = false
 var marked_registers: bool = false
@@ -179,8 +180,6 @@ func implicated(d: Dictionary) -> Array:
 				return []
 			var r_align: String = content().ROLES.get(d.get("role", ""), {}).get("align", "good")
 			return _role_group_list(d) if r_align == "evil" else []
-		"NIGHT_ROUTE":
-			return d.get("seen", [])
 	return []
 
 
@@ -255,7 +254,10 @@ func ongoing_info_claim_term(day: int) -> float:
 
 
 ## Role-specific terms when `n` decides whether to publicly claim this role at a meeting (`Mind._public_claim_decision`).
-func score_public_claim(w, _n, parts: Dictionary) -> void:
+func score_public_claim(w, n, parts: Dictionary) -> void:
+	if RevealTiming.has(id):
+		RevealTiming.score(w, n, id, parts)
+		return
 	var hide: float = hides_from_demon_claim_term(w.day)
 	if hide != 0.0:
 		parts["hides_from_demon"] = hide
@@ -291,7 +293,12 @@ func doubt_means_turned(_n, _night: int) -> bool:
 	return true
 
 
-func score_reveal_cost(w, _n, parts: Dictionary) -> void:
+func score_reveal_cost(w, n, parts: Dictionary) -> void:
+	if RevealTiming.has(id):
+		var not_yet: float = RevealTiming.cost(w, n, id)
+		if not_yet > 0.0:
+			parts["gift_keeps_giving" if is_ongoing_info() else "hides_from_demon"] = not_yet
+		return
 	var hide: float = hides_from_demon_claim_term(w.day)
 	if hide != 0.0:
 		parts["hides_from_demon"] = -hide
@@ -344,14 +351,14 @@ func run_day_gift(_w, _holder, _mind, _evil) -> void:
 
 ## Whether a claimant's one-shot gift has done all it will, so the Demon no longer values
 ## killing them for it (`Evil._public_threat`; Michael, Nov 20). First-night gifts are
-## handled there; the Chronicler and Executor override this.
+## handled there; the Chronicler and Coroner override this.
 func kill_claim_spent(_w, _n) -> bool:
 	return false
 
 
 ## The same, as the town can tell it from the public record alone on night `night`: only rules
 ## anyone knows, never the holder's private state (Codex on #1012). The judge's spared-suspicion
-## reading uses it (Evil.public_claim_value). The Chronicler overrides it; the Executor's spend
+## reading uses it (Evil.public_claim_value). The Chronicler overrides it; the Coroner's spend
 ## turns on its private assignment, so the town can't tell, and it stays false.
 func public_claim_spent(_night: int) -> bool:
 	return false
@@ -561,6 +568,21 @@ func may_share_reading(_w, _n, _entry: Dictionary) -> bool:
 	return true
 
 
+## Whether someone who was told this reading of theirs in private may pass it on yet (Coroner: not whom it chose, while they live).
+func may_pass_on(_w, _entry: Dictionary) -> bool:
+	return true
+
+
+## What `n` has said by this gift that isn't kept among its readings (Coroner: whom it chose, told before they died).
+func told_apart(_n) -> Array:
+	return []
+
+
+## Lines added once `n` has told the town this reading (Coroner: a reader who isn't on its list).
+func after_public_reading(_w, _n, _entry: Dictionary, _lines: Array, _facts: Array, _mind) -> void:
+	pass
+
+
 ## Lines and cards added when `n` comes out with this role before the town (Sexton: the toll).
 func on_public_claim(_w, _n, _lines: Array, _facts: Array, _mind) -> void:
 	pass
@@ -575,6 +597,16 @@ func on_public_update(_w, _n, _lines: Array, _facts: Array, _mind) -> void:
 ## At a meeting, for an evil NPC out (or coming out) as this role's bluff: what a real holder
 ## would tell the town that isn't a reading, on the same timing (Sexton: a faked toll).
 func on_bluff_public(_w, _n, _lines: Array, _facts: Array, _mind) -> void:
+	pass
+
+
+## Evil has just taken this role as its bluff in place of another: make up what it will say of a night it was seen out (Sexton: its toll).
+func on_taken_as_cover(_w, _n) -> void:
+	pass
+
+
+## Evil bluffing this role has told the town it was home on `night`: a story of being out then that nobody has heard goes (Sexton: its toll).
+func on_home_told(_w, _n, _night: int) -> void:
 	pass
 
 

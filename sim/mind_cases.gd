@@ -82,6 +82,8 @@ static func card_weight_against(w, card: Dictionary, target_id: String) -> float
 		for m in w.npcs:
 			if not m.alive or m.id == target_id:
 				continue
+			if m.workshop_state.get("reasons_pending", false) and w.workshop_reasons.is_valid():
+				w.workshop_reasons.call(m, target_id, "if_asked")
 			for item in m.workshop_state.get("reasons", {}).get(target_id, []):
 				var hit: bool = ids.has(str(item.get("card_id", "")))
 				if not hit:
@@ -97,10 +99,12 @@ static func card_weight_against(w, card: Dictionary, target_id: String) -> float
 
 ## Is this card already among the reasons `v` holds against `target_id` (its own receipt or
 ## one of its roots)? Then citing it against them changes nothing in v's shared model.
-static func card_already_weighed(v, card: Dictionary, target_id: String) -> bool:
+static func card_already_weighed(v, card: Dictionary, target_id: String, w = null) -> bool:
 	var ids: Dictionary = WorkshopLedger.roots([card], []).receipts
 	if ids.is_empty():
 		return false
+	if w != null and v.workshop_state.get("reasons_pending", false) and w.workshop_reasons.is_valid():
+		w.workshop_reasons.call(v, target_id, "if_asked")
 	for item in v.workshop_state.get("reasons", {}).get(target_id, []):
 		if ids.has(str(item.get("card_id", ""))):
 			return true
@@ -329,7 +333,7 @@ static func public_case(w, nominee, card: Dictionary, direction: String) -> void
 
 ## One voter weighs the player's public case (see public_case).
 static func _public_case_hear(w, v, nominee, card: Dictionary, direction: String, cw: Dictionary) -> void:
-	if direction == "accuse" and card_already_weighed(v, card, nominee.id):
+	if direction == "accuse" and card_already_weighed(v, card, nominee.id, w):
 		# Already part of why they suspect the nominee: nothing new to assess (the player's
 		# voice and credibility still count, through the statement itself).
 		w.dlog.think(v.id, "public_case", "Already weighed card against %s; no new assessment." % nominee.id, {"card": card.get("n", 0)})
@@ -342,57 +346,6 @@ static func _public_case_hear(w, v, nominee, card: Dictionary, direction: String
 		{"kind": "tell", "text": card.get("text", ""), "workshop_card": WorkshopLedger.Evidence.normalize_card(card), "workshop_public": true})
 	if direction == "accuse":
 		v.used_facts[cw["key"] + ">" + nominee.id] = true
-
-## Tavern gossip. Returns {lines, facts}.
-static func gossip(w) -> Dictionary:
-	var present: Array = w.npcs_at("tavern").filter(func(n): return not n.silenced)
-	if present.is_empty():
-		return {"lines": ["The tavern is nearly empty. Nobody to overhear."], "facts": []}
-	var weights: Array = present.map(func(m): return 0.1 + _mind().indiscretion(m))
-	var total = 0.0
-	for x in weights:
-		total += x
-	var r: float = w.rng.randf() * total
-	var observed_draw = r
-	var speaker = present[0]
-	for i in range(present.size()):
-		r -= weights[i]
-		if r <= 0:
-			speaker = present[i]
-			break
-	if w.dlog.live_feed != null and w.dlog.live_feed.enabled:
-		var speaker_weights = {}
-		for i in range(present.size()): speaker_weights[present[i].id] = weights[i]
-		w.observe_decision(speaker, "gossip_speaker", speaker.name, {"weights": speaker_weights, "selected": speaker.id, "draw": observed_draw, "comparison": "cumulative weights", "inputs": {"discretion": _mind().trait_of(speaker, "discretion")}})
-	if speaker.is_evil():
-		var fake = Evil.fake_gossip(w, speaker)
-		if fake != null:
-			return fake
-	# Nothing they've already told you (privately, or in your hearing at the tavern).
-	var night_seen: Array = speaker.beliefs.filter(func(b): return b["kind"] == "saw" and b["phase"] == C.NIGHT and b["day"] >= w.day - 2 \
-		and not speaker.told_to.has("player|saw:%s:%d" % [b["who"], b["day"]]) and not load("res://sim/burdens.gd").withholds_info_on_beloved(w, speaker, [str(b["who"])], "a sighting"))
-	if not night_seen.is_empty():
-		var b: Dictionary = night_seen[night_seen.size() - 1]
-		var who = w.by_id[b["who"]]
-		speaker.told_to["player|saw:%s:%d" % [b["who"], b["day"]]] = true
-		w.dlog.think(speaker.id, "gossip", "Shares a true night sighting of %s." % who.id)
-		return {"lines": ["You overhear %s telling the room that %s was out on %s on night %d." %
-			[speaker.name, who.name, C.block_name(b["block"]), b["day"]]],
-			"facts": [{"kind": "sighting", "subject": [who.id], "block": b["block"], "day": b["day"], "phase": C.NIGHT, "source": speaker.id,
-				"text": "Gossip from %s: %s was out on %s on night %d." % [speaker.name, who.name, C.block_name(b["block"]), b["day"]]}]}
-	# Its next suspect stands in for a beloved it won't speak against (#654), or for someone a
-	# Martyr would die for (Michael, Dec 10).
-	var ranked = _mind().ranked_suspects(w, speaker).filter(func(m): return not load("res://sim/burdens.gd").shields_beloved(speaker, m.id) and not load("res://sim/martyr_declare.gd").spares(w, speaker, m.id))
-	if not ranked.is_empty() and _mind().susp(speaker, ranked[0].id) >= Tuning.Social.TAVERN_OVERHEAR_MIN_SUSP and not speaker.told_to.has("player|gossip_susp:%s:%d" % [ranked[0].id, w.day]) \
-		and not load("res://sim/burdens.gd").withholds_info_on_beloved(w, speaker, [ranked[0].id], "suspicion"):
-		var t = ranked[0]
-		speaker.told_to["player|gossip_susp:%s:%d" % [t.id, w.day]] = true
-		w.dlog.think(speaker.id, "gossip", "Shares their suspicion of %s." % t.id)
-		var why: String = Evil.cite(w, speaker, _mind().citable_reason(w, speaker, t.id, "town"))
-		var tail = (", because " + why) if why != "" else ". Something's off about them, apparently"
-		return {"lines": ["You overhear %s muttering that %s can't be trusted%s." % [speaker.name, t.name, tail]],
-			"facts": [{"kind": "opinion", "subject": [t.id], "source": speaker.id, "text": "Gossip: %s distrusts %s." % [speaker.name, t.name]}]}
-	return {"lines": ["You overhear %s complaining about the price of bread. Nothing useful." % speaker.name], "facts": []}
 
 static func _observation_scene(n, b: Dictionary, day: int) -> Dictionary:
 	return MindDialogue._observation_scene(n, b, day)

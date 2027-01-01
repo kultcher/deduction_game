@@ -5,7 +5,8 @@
 ##   - it also does when the real holder has claimed and is believed, but not over a double claim it chose;
 ##   - the old readings fall, for whoever they named too, and the old gift is no longer claimed by anyone;
 ##   - nobody cites, whispers or passes on a reading taken back, not even in the same turn; one from the dead that it relayed stands;
-##   - it doesn't take the Lamplighter knowing of a Night Watch;
+##   - it may take the Lamplighter, knowing of a Night Watch or not (Michael, Dec 28);
+##   - a reading that told a listener nothing new is marked so on the card they get, by what they thought when they first heard it (Michael, Dec 29);
 ##   - whoever hears it trusts the teller less, the more so if they had acted on the lie, and holds the judge's card.
 ## Real deals found by their cast and evil's own pool of bluffs. The claims, the sighting and the draws are made here, and say so.
 ##   godot --headless --path . --script res://tools/test_take_back.gd
@@ -14,10 +15,12 @@ extends SceneTree
 const C = preload("res://sim/content.gd")
 const Evil = preload("res://sim/evil.gd")
 const TakeBack = preload("res://sim/take_back.gd")
+const Mind = preload("res://sim/mind.gd")
 const MindMeeting = preload("res://sim/mind_meeting.gd")
 const Tuning = preload("res://sim/tuning.gd")
 const Social = preload("res://sim/social.gd")
 const Gifts = preload("res://sim/gifts.gd")
+const OwnGiftDoubt = preload("res://workshop/own_gift_doubt.gd")
 const FixtureSeeds = preload("res://tools/fixture_seeds.gd")
 
 var checks := 0
@@ -34,7 +37,7 @@ func _deal(at: int = -1) -> Dictionary:
 	var f: Dictionary = FixtureSeeds.search_deal(func(g):
 		var w = g.w
 		var stays: Array = w.bluffs.filter(func(r): return r in ["seer", "dowser", "archivist", "clerk", "augur", "surveyor", "magistrate"])
-		var walks: Array = w.bluffs.filter(func(r): return r in ["nightwatch", "wakeman", "confessor"])
+		var walks: Array = w.bluffs.filter(func(r): return r in ["nightwatch", "confessor"])
 		var minions: Array = w.evil_team().filter(func(m): return m.id != w.demon_id)
 		return {} if minions.is_empty() or stays.is_empty() or walks.is_empty() else {"m": minions[0], "was": stays[0], "spare": walks[0]}
 		, 7, FixtureSeeds.SEEDS_FROM if at < 0 else at, 300 if at < 0 else 1)
@@ -87,7 +90,7 @@ func _run() -> void:
 	check(TakeBack.wants(w, m).is_empty(), "nor just before a vote on them")
 	w.meeting.nominated = []
 	var pool: Array = w.bluffs.duplicate()
-	w.bluffs = pool.filter(func(r): return not r in ["nightwatch", "wakeman", "confessor", "medium", "warden", "lamplighter"])
+	w.bluffs = pool.filter(func(r): return not r in ["nightwatch", "confessor", "medium", "warden", "lamplighter"])
 	check(TakeBack.wants(w, m).is_empty(), "nor with no spare gift that explains the night, while most of the town hasn't claimed: it stands firm")
 	_guess(w, m)
 	w.bluffs = pool
@@ -130,12 +133,13 @@ func _run() -> void:
 	_proven_false(f.seed)
 	_not_repeated(f.seed)
 	_lamplighter(f.seed)
+	_told_nothing_new(f.seed)
 
 ## With no spare: a guess once most of the town has claimed, and a double claim on its rare roll (Michael, Dec 25).
 func _guess(w, m) -> void:
 	# Injected: the living good come out with their real gifts, all but those who walk, until most have.
 	var was: Dictionary = {}
-	var walkers: Array = ["nightwatch", "wakeman", "confessor", "medium", "warden", "lamplighter"]
+	var walkers: Array = ["nightwatch", "confessor", "medium", "warden", "lamplighter"]
 	for g in w.living_good():
 		was[g.id] = [g.claim_public, g.claimed_role]
 	var claims: Array = w.public_claims.duplicate()
@@ -222,7 +226,8 @@ func _not_repeated(seed_v: int) -> void:
 	var f: Dictionary = _deal(seed_v)
 	var w = f.g.w
 	var m = f.m
-	var goods: Array = w.living_good()
+	# Nobody evil frames: the story it makes up for its new gift may point at a frame, which isn't what this is about.
+	var goods: Array = w.living_good().filter(func(n): return not n.id in [str(w.evil_plan.scapegoat), str(w.evil_plan.demon_frame)])
 	var x = goods[0]
 	var friend = goods[1]
 	var other = goods[2]
@@ -276,4 +281,56 @@ func _lamplighter(seed_v: int) -> void:
 	var g = w.living_good()[0]
 	FixtureSeeds.inject_claim(g, "nightwatch", true, "a Night Watch evil knows of")
 	w.public_claims.append({"day": 1, "who": g.id, "role": "nightwatch"})
-	check(not TakeBack._fits(w, m, "lamplighter"), "but not knowing of a Night Watch (Michael, Dec 22)")
+	check(TakeBack._fits(w, m, "lamplighter"), "knowing of a Night Watch too (Michael, Dec 28)")
+
+## Injected: a made-up Clerk claim in place of the deal's bluff, with a harmless reading and one that spoke against someone, and what each listener
+## thought of those it cleared.
+func _told_nothing_new(seed_v: int) -> void:
+	var f: Dictionary = _deal(seed_v)
+	var w = f.g.w
+	var m = f.m
+	var goods: Array = w.living_good()
+	var a = goods[0]
+	var b = goods[1]
+	var mate = w.evil_team().filter(func(e): return e != m)[0]
+	m.claimed_role = "clerk"
+	w.evil_plan.bluffs[m.id] = "clerk"
+	w.public_claims = [{"day": 1, "who": m.id, "role": "clerk"}]
+	var clerk := func(pair: Array, night: int) -> Dictionary:
+		return {"role": "clerk", "day": night, "phase": 3, "data": {"pair": pair, "role": "martyr"}, "text": "test", "fake": true, "true": false, "shared": false, "why": "evil fabrication: test"}
+	var kind: Dictionary = clerk.call([mate.id, b.id], 0)
+	var other: Dictionary = clerk.call([mate.id, a.id], 1)
+	other.data.role = "sexton"
+	m.info_log = [kind, other]
+	check(mate.id in Gifts.clears(kind) and Gifts.implicated(kind).is_empty(), "a Clerk's reading speaks for those it names")
+	var believer = goods[2]
+	var doubter = goods[3]
+	var late = goods[4] if goods.size() > 4 else a
+	var thinks := func(l, chance: float) -> void:   # injected: the chance of evil its last judgement gave them
+		l.set_meta(OwnGiftDoubt.META, {"posterior": {mate.id: chance, a.id: 0.1, b.id: 0.1}, "result": {}, "delusion": {"own": -1.0, "of": {}}, "demon": {}})
+	for l in [believer, doubter, late]:
+		for id in [mate.id, a.id, b.id]:
+			l.suspicion[id] = 0.0   # what votes go by runs far lower, and says nothing here
+	thinks.call(believer, 0.1)
+	thinks.call(late, 0.1)
+	thinks.call(doubter, 0.16)
+	var tell := func(l, e: Dictionary, via: String, unnamed: bool) -> void: Mind.apply_info(w, l, m, e, 0.8, via, unnamed, false, "private" if unnamed else "")
+	tell.call(believer, kind, "", false)
+	thinks.call(believer, 0.4)   # they've thought again since
+	tell.call(believer, kind, "", false)
+	tell.call(believer, other, "", false)
+	tell.call(doubter, kind, "", false)
+	thinks.call(doubter, 0.05)
+	tell.call(doubter, kind, "", false)
+	tell.call(late, kind, b.id, true)   # unnamed at first
+	thinks.call(late, 0.4)
+	tell.call(late, kind, a.id, true)   # unnamed again, from someone else, before it has a name (Codex on #1686)
+	tell.call(late, kind, "", false)
+	TakeBack.take_back(w, m, f.spare, "test", [], [])
+	var marked := func(l) -> Array: return l.ledger["withdrawn:" + m.id].meta.workshop_card.content.get("repeated", [])
+	var ids := func(l, e: Dictionary) -> Array: return l.ledger.values().map(func(x): return x.meta.get("workshop_receipts", {}).values()).reduce(func(x, y): return x + y, []) \
+		.filter(func(r): return r.source == m.id and str(r.content.data.get("role", "")) == str(e.data.role)).map(func(r): return r.id)
+	check(marked.call(believer) == ids.call(believer, kind) and not marked.call(believer).is_empty(), "someone who already believed in both was told nothing new, by what they thought when they first heard it; a later one, once they doubted, was news")
+	check(marked.call(doubter).is_empty(), "someone with any doubt of the teammate was, though they've come round since: evil clears nobody for free")
+	check(marked.call(late) == ids.call(late, kind) and not marked.call(late).is_empty(), "heard unnamed first, what they thought then is what counts")
+	check(not TakeBack.already_held(believer, m.id, {"role": "seer", "data": {"pair": [mate.id, a.id], "yes": true}}), "a reading that points at someone always tells them something")

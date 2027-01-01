@@ -18,11 +18,12 @@ const STEPS = [
 	{"id": "win_lose", "allow": [], "buttons": [], "until": {"ack": true}},
 	# The script's window would cover the narrator, so the step points at the Roles button.
 	{"id": "script", "spotlight": "button:Roles", "allow": [], "buttons": [], "until": {"ack": true}},
+	{"id": "script_2", "spotlight": "button:Roles", "allow": [], "buttons": [], "until": {"ack": true}},   # Michael, Dec 26
 
 	# ---- Day 1 ----------------------------------------------------------------------------
 	# Morning, forced: talk to Agnes (Michael, Dec 4). Ask about her gift first, spend the rest
 	# of the 3 questions without leaving or offering early, then agree to her end-of-talk lookout
-	# ask on Hollis.
+	# ask on Howell.
 	{"id": "d1_morning", "spotlight": "map",
 		"allow": ["go agnes", "go hill", "go chapel", "talk agnes"],
 		"buttons": ["Find Agnes", "Talk to Agnes"], "until": {"talk_with": "agnes"}},   # find, then talk (Michael, Dec 20)
@@ -38,10 +39,10 @@ const STEPS = [
 	{"id": "d1_promise",
 		"allow": ["yes", "y", "accept", "promise", "agree"],
 		"forbid": ["no", "n", "refuse", "decline", "bye", "leave", "done"],
-		"buttons": ["Watch Hollis tonight"],
+		"buttons": ["Watch Howell tonight"],
 		"until": {"phase": C.AFTERNOON}},
 	{"id": "d1_traits", "allow": [], "buttons": [], "until": {"ack": true}},
-	# Afternoon, free (Hollis can be talked to now), but the Town Hall waits for day 2.
+	# Afternoon, free (Howell can be talked to now), but the Town Hall waits for day 2.
 	{"id": "d1_afternoon", "forbid": ["records"], "grey": ["Check the Town Hall"], "until": {"phase": C.EVENING}},
 	# Evening, forced: the tavern's gossip. The tavern is on the Square: only that trip.
 	# Every button on the way is live and ringed (playtest 58715).
@@ -61,13 +62,13 @@ const STEPS = [
 
 	# ---- Day 2 ----------------------------------------------------------------------------
 	{"id": "d2_dawn", "allow": [], "buttons": [], "until": {"ack": true}},
-	# Morning, forced: Hollis is busy, so the Town Hall instead.
+	# Morning, forced: Howell is busy, so the Town Hall instead.
 	{"id": "d2_morning", "allow": ["go town hall", "go town_hall", "go square", "records"],
 		"buttons": ["Check the Town Hall"], "until": {"cmd": "records"}},
 	{"id": "d2_records", "allow": [], "buttons": [], "until": {"ack": true, "reading_closed": true}},
-	# Afternoon, forced: find Hollis at the tavern, and ask about last night first.
+	# Afternoon, forced: find Howell at the tavern, and ask about last night first.
 	{"id": "d2_afternoon", "allow": ["go tavern", "go square", "talk hollis"],
-		"buttons": ["Find Hollis", "Talk to Hollis"], "until": {"talk_with": "hollis"}},   # find, then talk (Michael, Dec 20)
+		"buttons": ["Find Howell", "Talk to Howell"], "until": {"talk_with": "hollis"}},   # find, then talk (Michael, Dec 20)
 	{"id": "d2_talk",
 		"allow": ["ask night"], "forbid": ["bye", "leave", "done"],
 		"buttons": ["Ask where they were"],
@@ -90,7 +91,7 @@ const STEPS = [
 		"allow": [], "buttons": [], "board_gate": "workshop_premise",
 		"on_start": "prepare_workshop_premise", "until": {"workshop_premise": {"target": "hollis", "type": "evil"}}},
 	{"id": "d2_workshop_link", "spotlight": "workshop_evidence:hollis_n1",
-		"allow": [], "buttons": [], "board_gate": "workshop_link",
+		"allow": [], "buttons": [], "board_gate": "workshop_link", "on_start": "show_workshop_cards",
 		"until": {"workshop_linked": "hollis_n1"}},
 	{"id": "d2_workshop_badge", "spotlight": "workshop_premise",
 		"allow": [], "buttons": [], "board_gate": "workshop_badge",
@@ -102,18 +103,21 @@ const STEPS = [
 		"allow": [], "buttons": [], "board_gate": "tab_statements",
 		"on_start": "collapse_workshop_for_statements", "until": {"case_board_view": "statements"}},
 	# Evening, free (after viewing Statements, player returns to town map and finishes evening).
-	{"id": "d2_evening", "until": {"state": "meeting"}},
-	# The meeting, forced: nominate Hollis with the case. He panics and nominates Nisha; he hangs.
+	# The whole case is fitted to the board as it opens: its cards were usually out of view (Michael, Dec 26).
+	{"id": "d2_evening", "panel_pos": "bottom", "on_start": "fit_statements", "until": {"state": "meeting"}},
+	# The meeting, forced: nominate Howell with the case. He panics and nominates Nisha; he hangs.
 	{"id": "d2_meeting", "allow": ["nominate hollis", "guess"],
 		"forbid": ["nominate hollis raw"],
 		"require_case": "hollis",
 		"buttons": ["Nominate"],
-		"popup_buttons": ["Hollis", "Nominate on case", "Update case", "Nominate on another case", "File a case", "Use this card", "Cancel"],
+		"popup_buttons": ["Howell", "Nominate on case", "Update case", "Nominate on another case", "File a case", "Use this card", "Cancel"],
 		"until": {"state": "nomination"}},
 	{"id": "d2_vote", "allow": ["wait", "hear", "vote", "press", "guess"],
 		"buttons": ["Let the town speak", "Proceed", "Vote to", "Press them", "Close the meeting"], "until": {"state": "nomination", "nominee": "nisha"}},
 	{"id": "d2_counter_nom", "allow": ["wait", "hear", "vote", "press", "guess"],
 		"buttons": ["Let the town speak", "Proceed", "Vote to", "Press them", "Close the meeting"], "until": {"state": "night"}},
+	# Howell has hanged (the town's vote is scripted to carry).
+	{"id": "d2_hanging", "allow": [], "buttons": [], "until": {"ack": true}},   # Michael, Dec 26
 	# Night, forced: a lookout on Chapel Hill, where Constance lives. The narrator prompts it
 	# because she's been quiet; no one asks (Michael, Dec 4).
 	{"id": "d2_night", "allow": ["lookout hill", "vigil hill"],
@@ -125,6 +129,8 @@ const STEPS = [
 		"buttons": ["Hear them out"],
 		"grey": ["Wave them off"],
 		"until": {"talk_with": "greta"}},
+	# Her news said, a word on it before the day opens up (Michael, Dec 26).
+	{"id": "d3_greta2", "after_speech": true, "allow": [], "buttons": [], "until": {"ack": true}},
 	{"id": "d3", "checkpoint": true, "reset_when": {"hanged_other_than": ["dorian"], "winner": "evil"},
 		"unlock_commands": ["search"], "unlock_buttons": ["Search "], "dismiss": true,
 		"until": {"state": "over"}},
@@ -147,7 +153,7 @@ func prepare_board_places(main) -> void:
 			cv.state.clear()
 		cv.state.set_view("places")
 	if cv.board != null:
-		cv.board.fit_day(2)
+		cv.board.fit_as_opened()   # it's day 2
 
 func prepare_workshop_premise(main) -> void:
 	if main == null or main.get("case_view") == null or main.case_view.workshop == null:
@@ -161,6 +167,14 @@ func prepare_workshop_premise(main) -> void:
 	if ed.canvas != null:
 		ed.canvas.fit_case(true, ed.canvas.INITIAL_ZOOM)
 		ed.canvas.call_deferred("fit_case", true, ed.canvas.INITIAL_ZOOM)
+
+## Every card in view: opening the Workshop fits it to the premise alone, which left the two cards to link out of sight below.
+func show_workshop_cards(main) -> void:
+	if main == null or main.get("case_view") == null or main.case_view.workshop == null or main.case_view.workshop.editor == null:
+		return
+	var canvas = main.case_view.workshop.editor.canvas
+	if canvas != null:
+		canvas.fit_case.call_deferred(true, canvas.INITIAL_ZOOM)
 
 func show_workshop_badge(main) -> void:
 	if main == null or main.get("case_view") == null or main.case_view.workshop == null:
@@ -177,6 +191,13 @@ func select_hollis_premise(main) -> void:
 		var pid: String = main.tutorial.find_premise_id(ed, "hollis", "evil", false)
 		if pid != "":
 			ed._select_card(pid)
+
+## Every card on the Statements board in view. The board lays itself out for the new section first.
+func fit_statements(main) -> void:
+	if main == null or main.get("case_view") == null or main.case_view.board == null or not main.case_view.visible:
+		return
+	var board = main.case_view.board
+	board.fit_all.call_deferred()
 
 func collapse_workshop_for_statements(main) -> void:
 	if main == null or main.get("case_view") == null or main.case_view.workshop == null:

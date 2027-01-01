@@ -162,11 +162,15 @@ static func _build(m) -> void:
 				# other options wait (playtest 35941, U7; as an NPC's private question, #1196).
 				m._button(m.actions, "Let the town speak (wait)", func(): m._run("wait"))
 				return
-			m._button(m.actions, "Let the town speak (wait)", func(): m._run("wait"))
+			# Nobody rises twice over the same meeting: greyed until something new is said (Michael, Dec 27; playtest 69657).
+			var speak = m._button(m.actions, "Let the town speak (wait)", func(): m._run("wait"))
+			speak.disabled = m.g.town_quiet and m.g.nothing_since_quiet
+			if speak.disabled:
+				speak.tooltip_text = "No one else will rise unless something new is said."
 			if not m.g.presented_today:
 				m._button(m.actions, "Present a case…", func(): Pickers.card(m, "Present a case…",
-					func(c): return c["kind"] == "deduction", func(num, _x): m._run("present %d" % num), false,
-					false, "" if m.g.board.any(func(c): return c["kind"] == "deduction" and not c.get("deleted", false)) else NO_CASES_NOTE, true))
+					func(c): return c["kind"] == "deduction", func(num): m._run("present %d" % num), false,
+					"" if m.g.board.any(func(c): return c["kind"] == "deduction" and not c.get("deleted", false)) else NO_CASES_NOTE, true))
 			# Call on someone to share what they haven't said (withheld readings, Michael, Nov 22).
 			var call = m._button(m.actions, "Call on…", func(): pass)
 			call.disabled = GameMeeting.called_on_today(m.g)
@@ -176,7 +180,7 @@ static func _build(m) -> void:
 			# Take back a filed case in public (BACKLOG "Believable public revisions", Nov 18).
 			var taking: Callable = func(c): return Pickers.can_take_back(m.g, c)
 			var take_back = m._button(m.actions, "Take back a case…", func(): Pickers.card(m, "Take back a case in public",
-				taking, func(num, _x): Pickers.confirm_withdraw(m, num), false))
+				taking, func(num): Pickers.confirm_withdraw(m, num), false))
 			if not m.g.board.any(taking):
 				take_back.disabled = true
 				take_back.tooltip_text = "You haven't presented a case yet."
@@ -202,33 +206,26 @@ static func _build(m) -> void:
 			m.action_title.text = "Vote on %s" % w.by_id[nm["nominee"]].name
 			m._vote_row_built_ms = Time.get_ticks_msec()
 			if nm.get("proceeded", false):
-				# After Proceed (or Present, or auto-Proceed): the vote, and Clemency.
+				# After Proceed (or Present, or auto-Proceed): the vote, a case if none is on it yet, and Clemency.
 				# A vote, like Clemency below, is spent at once: the weightier commit sound (sfx catalog §2).
 				Sfx.mark(m._button(m.actions, "Vote to execute", settled(m, func(): m._run("vote yes"))), "commit")
 				Sfx.mark(m._button(m.actions, "Vote to spare", settled(m, func(): m._run("vote no"))), "commit")
+				# A case can still be put right up to the vote, one filed since Proceed included, unless one is already on
+				# this nomination (Michael, Dec 26; playtest 70821).
+				if not m.g.statement_used:
+					_present_on_nominee(m, nm["nominee"])
 			else:
 				# Phase 1 (Dec 1 rework): Present, Press and Proceed from the start; the
 				# vote buttons wait until Proceed. Present is always shown but disabled
 				# once a case is on this nomination (statement_used); a case presented
 				# from the floor today does not disable it (separate budget).
-				var nominee: String = nm["nominee"]
-				var cases: Array = GameMeeting.nomination_cases(m.g, nominee)
-				# Always the picker, live even with no case filed (Michael, Dec 9, replacing the
-				# Workshop shortcut of Nov 22: nothing could be presented from there; playtest 73881, note 1).
-				var put = m._button(m.actions, "Present a case about them…", func():
-					Pickers.card(m, "Present a case about %s" % w.by_id[nominee].name,
-						func(c): return GameMeeting.nomination_case_rejection(m.g, c, nominee) == "", func(num, _x): m._run("case %d" % num), false,
-						false, NO_CASE_NOTE % w.by_id[nominee].name if cases.is_empty() else "", true))
-				if m.g.statement_used:
-					put.disabled = true
-					put.tooltip_text = "You've already put a case on this nomination."
-				else:
-					put.tooltip_text = "Put one filed case about them to the town before the vote. It doesn't use your Present." if not cases.is_empty() else NO_CASE_NOTE % w.by_id[nominee].name
+				_present_on_nominee(m, nm["nominee"])
 				if nm.get("press", "") == "open":
 					var pr = m._button(m.actions, "Press them before the town…", func(): pass)
 					pr.tooltip_text = "One public question before the town weighs in."
 					pr.pressed.connect(func(): Pickers.press_menu(m, pr, nm["nominee"]))
-				var proceed = m._button(m.actions, "Proceed", func(): m._run("hear"))
+				# Settled like the votes: a second click meant for the press can't land on it (Michael, Dec 26; playtest 70821).
+				var proceed = m._button(m.actions, "Proceed", settled(m, func(): m._run("hear")))
 				proceed.tooltip_text = "The town has spoken; move on to the vote." if nm.get("supporters_done", false) else "Let bystanders speak for or against them; then vote."
 			# From the start of the nomination, as the prompt says (Michael, Nov 27); it waited for
 			# Proceed (playtest, Nov 30).
@@ -356,7 +353,10 @@ static func day(m, w) -> void:
 				m._button(m.actions, "Talk to %s (at %s)" % [n.name, w.loc_name(l)], func(): m._run("talk " + n.id), C.npc_color(n.id)).tooltip_text = TermDefs.TIPS.talk_across
 	if not m.g.loc.begins_with("home_") and not C.is_player_building(m.g.loc):
 		# Named for the place (Michael, Dec 21; playtest 35941, U5).
-		m._button(m.actions, "Search %s" % w.loc_name(m.g.loc), func(): m._run("search"))
+		var search_btn: Button = m._button(m.actions, "Search %s" % w.loc_name(m.g.loc), func(): m._run("search"))
+		if GameDayNight.searched_scene(m.g, m.g.loc):   # (Michael, Dec 30)
+			search_btn.disabled = true
+			search_btn.tooltip_text = GameDayNight.ALREADY_SEARCHED % w.loc_name(m.g.loc)
 	if m.g.loc == "town_hall":
 		var th_open: bool = w.phase in [C.MORNING, C.AFTERNOON]
 		var th_left: int = w.town_hall_uses_left
@@ -389,7 +389,8 @@ static func place_shortcut(m, loc: String) -> Dictionary:
 		return {}
 	var w = m.g.w
 	if w.scenes.has(loc):
-		return {"label": "Search %s" % w.scenes[loc]["name"], "cmds": ["go " + loc, "search"]}
+		return {"label": "Search %s" % w.scenes[loc]["name"], "cmds": ["go " + loc, "search"],
+			"disabled": GameDayNight.searched_scene(m.g, loc), "tip": GameDayNight.ALREADY_SEARCHED % w.scenes[loc]["name"] if GameDayNight.searched_scene(m.g, loc) else ""}
 	match loc:
 		"town_hall":
 			var shut: String = records_refusal(m)
@@ -401,7 +402,7 @@ static func place_shortcut(m, loc: String) -> Dictionary:
 	return {"label": "Go to %s" % w.loc_name(loc), "cmds": ["go " + loc]}
 
 ## The answers to an NPC's question (docs/design/npc_questions.md; game/game_questions.gd). Wording
-## drafted for Michael's approval (Dec 16).
+## approved by Michael, Dec 17.
 static func question_buttons(m, n, rq: Dictionary) -> void:
 	var by: Dictionary = m.g.w.by_id
 	var tid: String = str(rq.get("target", ""))
@@ -416,7 +417,7 @@ static func question_buttons(m, n, rq: Dictionary) -> void:
 			var yes_lbl: String = "Yes, I'd vote to hang %s" % by[tid].name if rq.get("q", "") == "vote" else "Yes, I believe %s" % by[tid].name
 			var no_lbl: String = "No, I wouldn't" if rq.get("q", "") == "vote" else "No, I doubt %s" % by[tid].name
 			if rq.get("q", "") == "stock":
-				# Taking stock of a hanging (Michael, Dec 17; wording a draft for his approval).
+				# Taking stock of a hanging (Michael, Dec 17; wording approved the same day).
 				yes_lbl = "Yes, %s was one of them" % by[tid].name
 				no_lbl = "No, I think %s was innocent" % by[tid].name
 			FreeTag.mark(m._button(m.actions, yes_lbl, func(): m._run("answer yes"), C.npc_color(tid)))
@@ -496,7 +497,7 @@ static func talk(m, w) -> void:
 			break
 	m._button(m.actions, "Present a card…", func(): Pickers.card(m, "Present a card to %s" % n.name,
 		func(c): return Pickers.reacts_to(n, c),
-		func(num, extra): m._run(("present %d" % num) + extra), false, true,
+		func(num): m._run("present %d" % num), false,
 		# In a talk too, the note and the Workshop button when no case is about them (playtest 35941, U10).
 		NO_CASE_NOTE % n.name if GameMeeting.nomination_cases(m.g, n.id).is_empty() else "", true))
 	m._button(m.actions, "Leave", func(): m._run("bye"))
@@ -513,8 +514,23 @@ static func hint(m, t: String) -> void:
 	m.actions.add_child(l)
 
 
+## Present on a nomination: always the picker, live even with no case filed (Michael, Dec 9, replacing the Workshop
+## shortcut of Nov 22: nothing could be presented from there; playtest 73881, note 1).
+static func _present_on_nominee(m, nominee: String) -> void:
+	var nm_name: String = m.g.w.by_id[nominee].name
+	var none: bool = GameMeeting.nomination_cases(m.g, nominee).is_empty()
+	var put = m._button(m.actions, "Present a case about them…", settled(m, func():
+		Pickers.card(m, "Present a case about %s" % nm_name,
+			func(c): return GameMeeting.nomination_case_rejection(m.g, c, nominee) == "", func(num): m._run("case %d" % num), false,
+			NO_CASE_NOTE % nm_name if GameMeeting.nomination_cases(m.g, nominee).is_empty() else "", true)))
+	if m.g.statement_used:
+		put.disabled = true
+		put.tooltip_text = "You've already put a case on this nomination."
+	else:
+		put.tooltip_text = "Put one filed case about them to the town before the vote. It doesn't use your Present." if not none else NO_CASE_NOTE % nm_name
+
 ## `cb`, unless the vote row was built under VOTE_SETTLE_MS ago: a click queued before the row was
-## rebuilt can't land on a vote or on Clemency (playtest 58715).
+## rebuilt can't land on a vote, on Clemency (playtest 58715) or on Proceed (playtest 70821).
 static func settled(m, cb: Callable) -> Callable:
 	return func():
 		if Time.get_ticks_msec() - int(m._vote_row_built_ms) < VOTE_SETTLE_MS:

@@ -163,7 +163,8 @@ static func workshop_retract(g, number: int, listener_id: String) -> void:
 		# Internal revision retirement is part of the same presentation, so it
 		# goes through the private helper; external withdrawal waits its turn.
 		return
-	_workshop_retract(g, number, listener_id)
+	if g.w.by_id.has(listener_id):
+		preload("res://game/card_picks.gd").taken_back(g, g.w.by_id[listener_id], [number], func(): _workshop_retract(g, number, listener_id))
 
 
 ## `clear_now`: the case was replaced by a revision backed by new evidence, so the claims it
@@ -403,15 +404,17 @@ static func workshop_withdraw_public(g, number: int) -> String:
 	var heard: Array = []
 	for real in g.w.npcs:
 		var mind = real.shadow if real.is_evil() and real.shadow != null else real
-		for ver in versions:
-			if _heard_version(real, mind, ver):
-				_keep_receipts(g, mind, ver)
-				_workshop_retract(g, ver, real.id, false)
-				if not (real.id in heard):
-					heard.append(real.id)
+		var holds: Array = versions.filter(func(ver): return _heard_version(real, mind, ver))
+		if not holds.is_empty():
+			heard.append(real.id)
+			preload("res://game/card_picks.gd").taken_back(g, real, holds, func():
+				for ver in holds:
+					_keep_receipts(g, mind, ver)
+					_workshop_retract(g, ver, real.id, false))
 		real.player_cases = real.player_cases.filter(func(c): return not (int(c.get("card", {}).get("n", 0)) in versions))
 	g.w.dlog.add("deduction_withdrawn", "player", str(card.get("conclusion", {}).get("a", "")), {"card": number, "heard": heard, "day": g.w.day},
 		"The Demonologist took back case #%d in public." % number)
+	g.nothing_since_quiet = false
 	return ""
 
 
@@ -456,6 +459,11 @@ static func _route_present(g, n, rest: String) -> Dictionary:
 			for m in g.w.npcs:
 				if m.home_block == res_blk and not (m.id in subj):
 					subj.append(m.id)
+	# Someone else's claim to the gift they've told the town is theirs: it's put to them, as mind_press.gd takes it. It isn't about
+	# anyone living but its teller, so with no name typed it fell flat (Michael, Dec 29: the picker no longer asks how they take it).
+	# One heard from someone who won't say whose it is has nobody to answer, so it doesn't count (Codex on #1699).
+	if who == null and card.get("kind", "") == "claim" and str(card.get("source", "")) != n.id and g.w.by_id.has(str(card.get("source", ""))) and n.claim_public and str(card.get("role", "")) == str(n.claimed_role):
+		return {"verb": "press", "rest": str(num), "note": "You put it to %s directly." % n.name}
 	if who == null and (n.id in subj or card.get("owner", "") == n.id):
 		return {"verb": "press", "rest": str(num), "note": "You put it to %s directly." % n.name}
 	if who == n and dir != "for":
@@ -582,6 +590,7 @@ static func _present_deduction(g, rest: String, progress: Callable = Callable())
 	if not _presentation_gate(g, ded, g.w.living(), [], "deduction", "meeting"):
 		return
 	g.presented_today = true
+	g.nothing_since_quiet = false
 	var revised: String = _revision_narration(g, ded)
 	if revised != "":
 		g._narr(revised)
@@ -624,22 +633,51 @@ static func _vote_on(g, n, target: String):
 	return null if dv.is_empty() else bool(dv.get("yes", false))
 
 
+## Whom a case made `n` suspect a lot more, and more than it moved them on its own subject: they say so, or a case against one
+## person that lands on another reads as plain agreement (Michael, Dec 29; playtest 90566, day 2: the case against Jory). "" if nobody.
+## `mind`: whose suspicions are read, `before` them as they were, `toward`: how far the case moved them toward its claim. "A lot" is the
+## strip's own mark (ResponseBundles.movement_band). Only someone living, and only a rise. An evil listener answers as its good self, and
+## says nothing when that would be a teammate: the next name down isn't what moved it.
+static func moved_on(w, n, mind, before: Dictionary, target: String, toward: float) -> String:
+	if n.is_evil() and mind == n:
+		return ""   # no good self to answer from
+	var WP = preload("res://game/workshop_presentation.gd")
+	var who: String = ""
+	var most: float = maxf(toward, 0.0)
+	for o in w.living():
+		if o.id == n.id or o.id == target:
+			continue
+		var rise: float = WP.bounded_suspicion(mind, o.id, 0.0) - clampf(float(before.get(o.id, 0.0)), 0.0, Tuning.Mind.MAX_SUSPICION)
+		if rise > most + 0.0001 and ResponseBundles.movement_band(rise) == "rose_lot":
+			who = o.id
+			most = rise
+	return "" if n.is_evil() and who != "" and load("res://sim/evil.gd").is_teammate(w, n, who) else who
+
+
 static func hear_town(g, listeners: Array, ded: Dictionary, scale: float, venue: String, progress: Callable = Callable()) -> void:
 	var target: String = str(ded.get("conclusion", {}).get("a", ""))
 	var kind: String = str(ded.get("conclusion", {}).get("type", "evil"))
 	var WP = preload("res://game/workshop_presentation.gd")
 	var answers: Array = []
+	var moved: Dictionary = {}
 	var seat: int = 0
+	# Evil whose own night out is on one of the case's cards knows now that it has been caught (Bailiff on #1540).
+	for num in [int(ded.get("n", 0))] + Array(ded.get("supports", [])):
+		if int(num) >= 1 and int(num) <= g.board.size():
+			for n in g.w.living():
+				load("res://sim/caught_out.gd").note_shown(g.w, n, g.board[int(num) - 1])
 	for n in listeners:
 		if progress.is_valid():
 			await progress.call(n.name)
 		var mind = n.shadow if n.is_evil() and n.shadow != null else n
 		# Bounded as the stance reads it (WP.bounded_suspicion; agency narrative check B5).
 		var before: float = WP.bounded_suspicion(mind, target, 0.0)
+		var before_all: Dictionary = mind.suspicion.duplicate()
 		var vote_before = _vote_on(g, n, target)
 		var r: Dictionary = _evaluate_deduction(g, n, ded, scale, true, venue)
 		var after: float = WP.bounded_suspicion(mind, target, 0.0)
 		var vote_after = _vote_on(g, n, target)
+		moved[n.id] = [before, after]
 		var standing: Dictionary = WP.room_standing(kind, before, after, bool(r.get("masked", false)))
 		# Whether its answer says how it would vote (Presentations.render_workshop_reply): in the strip too.
 		var said_vote: String = ""
@@ -651,14 +689,18 @@ static func hear_town(g, listeners: Array, ded: Dictionary, scale: float, venue:
 			# suspicion falls (Codex on #806), as WorkshopPresentation.belief_toward has it.
 			"delta": WP.belief_toward(kind, before, after), "held": standing.held, "holds": standing.holds,
 			"trust": float(n.trust), "seat": seat,
+			# Who the case moved them on more than its subject, for them to say so (Michael, Dec 29).
+			"moved_on": "" if bool(r.get("masked", false)) else moved_on(g.w, n, mind, before_all, target, WP.belief_toward(kind, before, after)),
 			# Whether the case changed how they'd vote on its subject (Michael, Dec 18: changed
 			# minds speak first among the town's answers).
 			"vote_changed": vote_before != null and vote_after != null and vote_before != vote_after})
 		seat += 1
-	for said in ResponseBundles.arrange(answers, target, room_heading(g, target)):
+	for said in ResponseBundles.arrange(answers, target, room_heading(g, target), kind not in ["good", "marked"]):
 		if said is Dictionary and said.has("facts") and not said.has("speaker"):
 			# What a listener told the town in answer (a caught alibi explained) goes on the
 			# board too (Codex on #261).
 			GameBoard._facts(g, said.facts)
 		else:
 			g._line(said)
+	# Last, so that no answer gives away whether the player's picks were right (Michael, Dec 24).
+	preload("res://game/card_picks.gd").heard(g, listeners, ded, moved)

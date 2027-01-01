@@ -143,7 +143,7 @@ static func _resolve_shared_reason(w, mind, real_npc, t_id: String, raw: Diction
 		return {
 			"eid": "own_role",
 			"why": str(raw.get("why_own", "")),
-			"kind": "public" if real_npc.claim_public else "private",
+			"kind": "private" if load("res://sim/safety_lie.gd").hidden(real_npc) else "public",
 			"strength": strength,
 			"contrib": contrib,
 			"entry": {},
@@ -182,11 +182,12 @@ static func _resolve_shared_reason(w, mind, real_npc, t_id: String, raw: Diction
 			pres_plr = true
 			if str(st_p[pkey].get("venue", "private")) != "private":
 				pres_town = true
+		var out_with_it: bool = not load("res://sim/safety_lie.gd").hidden(real_npc)
 		var r_kind: String = "private"
 		var r_why: String = str(raw.get("why_own", ""))
-		if self_shared or (board_pub and (real_npc.claim_public or pres_town)):
+		if self_shared or (board_pub and (out_with_it or pres_town)):
 			r_kind = "public"
-		elif told_direct or (board_plr and (real_npc.claim_public or pres_plr)):
+		elif told_direct or (board_plr and (out_with_it or pres_plr)):
 			r_kind = "player"
 		return {
 			"eid": r_eid,
@@ -347,7 +348,7 @@ static func recall_cited(w, n, t_id: String, whys: Array, extra: Array = []) -> 
 		return ids
 	for l in w.living():
 		var mind = l.shadow if l.is_evil() and l.shadow != null else l
-		Recency.refresh_cards(w, mind, ids)
+		Recency.refresh_cards(w, mind, ids, [t_id])
 	w.dlog.think(n.id, "recall_cited", "Bringing %d card(s) back to the town's mind about %s." % [ids.size(), t_id], {"cards": ids})
 	return ids
 
@@ -379,11 +380,16 @@ static func case_against(w, n, t_id: String, limit: int = 3) -> Array:
 	var items: Array = []
 	if ws_active:
 		if mind.workshop_state.get("reasons_pending", false) and w.workshop_reasons.is_valid():
-			w.workshop_reasons.call(mind)
+			w.workshop_reasons.call(mind, t_id)
 		var raw_list: Array = mind.workshop_state.get("reasons", {}).get(t_id, [])
 		if not raw_list.is_empty():
 			var vis_maps: Dictionary = _visibility_maps(w, mind, n)
 			for raw in raw_list:
+				if raw.get("fell_short", false):
+					# "The reports considered together" names nothing, so it can be said before anyone, but it only cites what the town has. Kept
+					# to themselves for one card nobody has heard, it left someone voting without a word (playtest 90566, Isobel on Greta).
+					raw = raw.duplicate()
+					raw["root_ids"] = raw.root_ids.filter(func(r): return _root_is_public(w, mind, n, str(r), vis_maps["public"]))
 				var resolved: Dictionary = _resolve_shared_reason(w, mind, n, t_id, raw, vis_maps)
 				if not resolved.is_empty() and resolved.get("why", "") != "":
 					resolved["cards"] = _reason_cards(raw)
@@ -412,11 +418,15 @@ static func case_against(w, n, t_id: String, limit: int = 3) -> Array:
 ## sentence each (89077 finding 3: Constance's three Lamplighter counts against Kiran).
 ## Each merged item keeps the sentences it stands for in "whys", so the cards behind
 ## them are still the ones recalled.
+## One that counts against them only by what it leaves (ReasonAttributionWhys) keeps its own words: it doesn't point at them, and may never have
+## mentioned them (playtest 97629: Constance's Monitor readings, against Jory and then Nisha).
+const ONLY_WITH_OTHERS := "leaves them among the likeliest"
 static func _merge_gift_reasons(w, n, items: Array) -> Array:
 	var by_role: Dictionary = {}
 	for x in items:
 		var en: Dictionary = x.get("entry", {})
-		if not en.is_empty() and str(x.get("eid", "")).begins_with("info:%s:" % n.id) and str(en.get("role", "")) != "" and int(en.get("phase", C.NIGHT)) == C.NIGHT:
+		if not en.is_empty() and str(x.get("eid", "")).begins_with("info:%s:" % n.id) and str(en.get("role", "")) != "" and int(en.get("phase", C.NIGHT)) == C.NIGHT \
+				and not ONLY_WITH_OTHERS in str(x.get("why", "")):
 			by_role[str(en.role)] = by_role.get(str(en.role), []) + [x]
 	var out: Array = []
 	var done: Dictionary = {}
@@ -450,8 +460,8 @@ static func _merge_gift_reasons(w, n, items: Array) -> Array:
 
 ## The nominator lays out their case: public reasons recapped (cosmetic: hearing them again
 ## changes nothing), and their strongest private one hinted at or brought out (claim and
-## reading, with their usual effect, as at any other time). Returns {lines, facts}.
-static func nomination_case(w, n, t, already: String) -> Dictionary:
+## reading, with their usual effect, as at any other time). `said`: how `already` was put, if in other words. Returns {lines, facts}.
+static func nomination_case(w, n, t, already: String, said: String = "") -> Dictionary:
 	var lines: Array = []
 	var facts: Array = []
 	var spoken: Array = []
@@ -476,14 +486,17 @@ static func nomination_case(w, n, t, already: String) -> Dictionary:
 	var description = ", ".join(PackedStringArray(items.map(func(x): return "%s (%s, %.2f)" % [x["why"], x["kind"], x["contrib"]])))
 	w.dlog.think(n.id, "nomination_case", "Case against %s: %s." % [t.id, description if description != "" else "no citable reasons on record"], {"items": items.map(func(x): return {"eid": x["eid"], "kind": x["kind"]})})
 	# "No premise" only when they've given none: not after "I saw them out" (89077: Nisha).
-	if items.is_empty() and already == "":
+	if items.is_empty() and already == "" and said == "":
 		lines.append(say_voiced(n, "nomination_no_reasons", "I don't trust %s, and I can't say better than that." % t.name, {"target": t.name}))
 	var cited_whys: Array = [already] + recap.slice(0, 2) + merged_whys
 	var cited_cards: Array = []
 	if priv.is_empty() and not relays.is_empty():
 		cited_cards = relays[0].get("cards", [])
-	if not recap.is_empty():
-		var recap_s: String = "; and ".join(PackedStringArray(recap.slice(0, 2))).trim_suffix(".")
+	# Once they've said what really did it, "the reports considered together" adds nothing. Nor does the reason just
+	# given: evil's borrowed one was said twice running (golden 54875 and 692 on #1591). It's still cited.
+	var recapped: Array = recap.slice(0, 2).filter(func(x): return str(x) != said and (said in ["", already] or not load("res://sim/spoken_reason.gd").names_nothing(str(x))))
+	if not recapped.is_empty():
+		var recap_s: String = "; and ".join(PackedStringArray(recapped)).trim_suffix(".")
 		lines.append(say_voiced(n, "nomination_recap", "Remember: %s." % recap_s, {"recap": recap_s}))
 	if not priv.is_empty():
 		var top: Dictionary = priv[0]
@@ -495,7 +508,7 @@ static func nomination_case(w, n, t, already: String) -> Dictionary:
 		for k in cost:
 			parts["cost_" + k] = -cost[k]
 		if decide(w, n, "reveal_to_nominate", parts, "Bring out what points at %s (%s) to back the nomination?" % [t.id, top["why"]]):
-			_meeting()._public_disclosure(w, n, lines, facts)
+			_meeting()._come_forward(w, n, "its gift points at %s" % t.name, lines, facts)
 			for p_item in priv.slice(0, 2):
 				cited_whys.append(str(p_item.get("why", "")))
 			# The disclosure shares the gift and readings, not sightings: also state the private

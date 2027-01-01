@@ -24,7 +24,7 @@ static func _augment_joint_leave_one_out(
 	# A) Movement-level leave-one-out: e.g., complete Vigil / coverage ruling out `pid`'s claimed duty walk.
 	if LiveActivity.available(view):
 		var t_person: Dictionary = view.people[p_idx]
-		var pid_duty_cards: Array = attended.filter(func(c): return not c.get("quoted", false) and str(c.get("source", "")) == pid and str(c.get("kind", "")) == "report" and str(c.get("role", "")) in ["nightwatch", "wakeman", "warden", "medium", "lamplighter"])
+		var pid_duty_cards: Array = attended.filter(func(c): return not c.get("quoted", false) and str(c.get("source", "")) == pid and str(c.get("kind", "")) == "report" and str(c.get("role", "")) in ["nightwatch", "warden", "medium", "lamplighter"])
 		if not pid_duty_cards.is_empty():
 			var full_lg: float = LiveActivity._likelihood(view, attended, t_person, "good")
 			var full_ld: float = LiveActivity._likelihood(view, attended, t_person, "demon")
@@ -41,21 +41,26 @@ static func _augment_joint_leave_one_out(
 							continue
 						var without_obs: Array = attended.filter(func(x): return str(x.get("id", "")) != str(obs.get("id", "")))
 						if LiveActivity._likelihood(view, without_obs, t_person, "good") > 1e-9:
+							# Its weight is what its own card moved, as in part B, not the listener's whole case against them (Beadle, Dec 26; #1486).
+							var own_obs: bool = str(obs.get("source", "")) == self_id
+							var moved: Variant = _card_drop(loo_ctx, view, reps, obs if own_obs else dcard, pid, p_idx, pr0, full_shift)
+							if moved == null or float(moved) < 0.08 or 0.45 * float(moved) * belief_scale < MIN_ITEM_CONTRIB:
+								continue
 							var obs_id: String = str(obs.get("id", ""))
 							var d_id: String = str(dcard.get("id", ""))
 							var d_blk: String = str(dcard.get("data", {}).get("block", dcard.get("block", "")))
 							var txt: String = "their claimed %s duty on %s contradicts who was actually seen there" % [C.role_name(str(dcard.get("role", ""))), C.block_name(d_blk) if d_blk in C.BLOCKS else "that block"]
 							_put_item(items_by_id, {
-								"card_id": obs_id if str(obs.get("source", "")) == self_id else d_id,
-								"card_kind": str(obs.get("kind", "sighting")) if str(obs.get("source", "")) == self_id else "report",
+								"card_id": obs_id if own_obs else d_id,
+								"card_kind": str(obs.get("kind", "sighting")) if own_obs else "report",
 								"channel": "joint_contradiction",
 								"source": str(obs.get("source", "")),
 								"relay_source": "",
 								"role": str(dcard.get("role", "")),
 								"night": d_night,
 								"block": d_blk,
-								"contrib": maxf(0.45 * full_shift * belief_scale, 0.25),
-								"strength": clampf(0.55 + 0.40 * full_shift, 0.65, 0.96),
+								"contrib": 0.45 * float(moved) * belief_scale,
+								"strength": _strength_from_shift(float(moved), 1.0, own_obs),
 								"why_own": txt,
 								"why_public": txt,
 								"joint": true,
@@ -102,24 +107,10 @@ static func _augment_joint_leave_one_out(
 		if csrc != self_id and found_own_joint:
 			break
 		var crole: String = str(cand.get("role", ""))
-		var cx_drop: Variant = _connections_drop(loo_ctx, cid, pid, pr0)
-		var drop: float
-		if cx_drop != null:
-			drop = float(cx_drop)
-		else:
-			var post_wo: PackedFloat64Array = _loo_post(loo_ctx, cand)
-			var pr_wo: Dictionary = _person_probs(view, reps, post_wo, p_idx)
-			if pr_wo.total <= 1e-18:
-				continue
-			var shift_wo: float = CaseEval.shift(pr0.evil, pr_wo.evil)
-			var with_shift: float = full_shift
-			if same_model_loo:
-				var base_id: String = LOO_NONE if _needs_fits_recheck(loo_ctx, cand) else LOO_FULL
-				var pr_all: Dictionary = _person_probs(view, reps, _loo_post(loo_ctx, {"id": base_id}), p_idx)
-				if pr_all.total <= 1e-18:
-					continue
-				with_shift = CaseEval.shift(pr0.evil, pr_all.evil)
-			drop = with_shift - shift_wo
+		var measured: Variant = _card_drop(loo_ctx, view, reps, cand, pid, p_idx, pr0, full_shift)
+		if measured == null:
+			continue
+		var drop: float = measured
 		if drop < 0.08:
 			continue
 		var joint_contrib: float = 0.45 * drop * belief_scale
@@ -187,6 +178,37 @@ static func _augment_joint_leave_one_out(
 ## before Nov 17, for showing what the fix changes on a replay.
 static var same_model_loo: bool = true
 
+## How far removing `cand` lowers the listener's shift against `pid`, for the weight of a "taken together" reason: by the belief model itself, else
+## by the attribution's own refit (playtest 89077, note 3). Null where nothing fits without it.
+static func _card_drop(loo_ctx: Dictionary, view: Dictionary, reps: Array, cand: Dictionary, pid: String, p_idx: int, pr0: Dictionary, full_shift: float) -> Variant:
+	var cx_drop: Variant = _connections_drop(loo_ctx, str(cand.get("id", "")), pid, pr0)
+	if cx_drop != null:
+		return float(cx_drop)
+	var post_wo: PackedFloat64Array = _loo_post(loo_ctx, cand)
+	var pr_wo: Dictionary = _person_probs(view, reps, post_wo, p_idx)
+	if pr_wo.total <= 1e-18:
+		return null
+	var with_shift: float = full_shift
+	if same_model_loo:
+		var base_id: String = LOO_NONE if _needs_fits_recheck(loo_ctx, cand) else LOO_FULL
+		var pr_all: Dictionary = _person_probs(view, reps, _loo_post(loo_ctx, {"id": base_id}), p_idx)
+		if pr_all.total <= 1e-18:
+			return null
+		with_shift = CaseEval.shift(pr0.evil, pr_all.evil)
+	return with_shift - CaseEval.shift(pr0.evil, pr_wo.evil)
+
+
+## Everyone's chance of being evil without card `cid`, by the refresh `cx` came from. Kept with it, for every suspect and for the words given
+## (SuspicionCause), so a card is only ever left out once a refresh.
+static func without_card(cx: Dictionary, cid: String) -> Dictionary:
+	if not cx.has("without"):
+		cx["without"] = {}
+		cx["without_memo"] = {}
+	if not cx.without.has(cid):
+		cx.without[cid] = load("res://workshop/connections.gd").drop_card_posterior(cx.view, cx.value, cx.weigher, cx.held, cx.state, cx.result, cid, cx.without_memo)
+	return cx.without[cid]
+
+
 ## What leaving card `cid` out changes in the belief model itself (the connections refresh
 ## that formed this belief, Jury's inputs in ctx.cx): the shift in `pid`'s chance of being
 ## evil from the prior with every held card, less the same without this one. null when the
@@ -196,20 +218,21 @@ static func _connections_drop(ctx: Dictionary, cid: String, pid: String, pr0: Di
 	var cx: Dictionary = ctx.get("cx", {})
 	if cx.is_empty() or not cx.get("result", {}).has("posterior") or cid not in cx.get("held", []):
 		return null
-	var memo: Dictionary = ctx.get("cx_memo", {})
-	if not memo.has(cid):
-		var Cn = load("res://workshop/connections.gd")
-		var run_memo: Dictionary = ctx.get("cx_run_memo", {})
-		ctx["cx_run_memo"] = run_memo
-		memo[cid] = Cn.drop_card_posterior(cx.view, cx.value, cx.weigher, cx.held, cx.state, cx.result, cid, run_memo)
-		ctx["cx_memo"] = memo
+	var without: Dictionary = without_card(cx, cid)
 	# The judge's scale on both sides (Connections.drop_card_posterior; the acting layer, Michael,
 	# Dec 15, squashes only what the NPC acts on).
 	var full_p: float = float(cx.result.get("judge_posterior", cx.result.posterior).get(pid, -1.0))
-	var wo_p: float = float(memo[cid].get(pid, -1.0))
+	var wo_p: float = float(without.get(pid, -1.0))
 	if full_p < 0.0 or wo_p < 0.0:
 		return null
 	return CaseEval.shift(pr0.evil, full_p) - CaseEval.shift(pr0.evil, wo_p)
+
+
+## What a trace at a murder scene did to the listener's shift against `pid`, as _connections_drop. 0 where there's no belief to ask (a Test juror,
+## tools), or they don't hold it.
+static func _trace_drop(ctx: Dictionary, cid: String, pid: String, pr0: Dictionary) -> float:
+	var drop: Variant = _connections_drop(ctx, cid, pid, pr0)
+	return float(drop) if drop != null else 0.0
 
 
 ## The ids `_loo_post` takes for "remove nothing": LOO_FULL with the full fits, LOO_NONE with
@@ -223,8 +246,9 @@ static func _needs_fits_recheck(ctx: Dictionary, cand: Dictionary) -> bool:
 	var l_role: String = str(cand.get("role", ""))
 	return (
 		str(cand.get("kind", "")) == "claim"
-		or l_role in ["gainsayer", "gravedigger", "archivist", "clerk", "seer", "martyr", "veteran", "chronicler", "augur", "magistrate", "surveyor", "executor", "registrar"]
+		or l_role in ["gainsayer", "gravedigger", "archivist", "clerk", "seer", "martyr", "veteran", "chronicler", "augur", "magistrate", "surveyor", "coroner", "registrar"]
 		or ctx.attended.any(func(o): return not o.get("quoted", false) and str(o.get("id", "")) != l_cid and str(o.get("role", "")) == l_role)
+		or (l_role in CoronerList.NAMES and ctx.attended.any(func(o): return not o.get("quoted", false) and CoronerList.told(o)))
 	)
 
 ## The card sets the belief model weighed together in this refresh (Jury's `cx`): each item

@@ -166,53 +166,86 @@ static func reveal_trait(w, n) -> String:
 	w.dlog.add("trait_reveal", "player", n.id, {"trait": t, "tier": tier, "value": n.traits[t]})
 	return "You get the measure of %s: %s. (%s: %s)" % [n.name, C.TRAIT_TEXT[t][tier] % n.name, t.capitalize(), tier]
 
-## Disclosure tier the NPC is willing to reach right now (1..4). `pressed_again` is added to
-## openness when it's pressed again about a night it owned (Tuning.Dialogue.PRESSED_AGAIN_OPENNESS).
-static func _target_tier(w, n, trace_id: int = 0, pressed_again: float = 0.0) -> int:
+## What makes someone open with the Demonologist about their gift today, part by part. `pressed_again` is added when it's pressed again about
+## a night it owned (Tuning.Dialogue.PRESSED_AGAIN_OPENNESS).
+static func _openness_parts(w, n, pressed_again: float = 0.0) -> Dictionary:
 	# One mood per NPC per day (a fixed daily sample, like fear), so asking again the same
 	# day can't fish for a better roll (Oct 30, docs/social_trust_pass.md).
-	var jitter: float = (_day_roll(n.id, w.day, 0x0BE7) - 0.5) * 2.0 * Tuning.Dialogue.OPENNESS_JITTER
-	var openness = (1.0 - trait_of(n, "privacy")) * Tuning.Dialogue.OPENNESS_PRIVACY_WEIGHT + n.trust * Tuning.Dialogue.OPENNESS_TRUST_WEIGHT + n.pressure * Tuning.Dialogue.OPENNESS_PRESSURE_WEIGHT * (1.0 - Tuning.Dialogue.OPENNESS_COMPOSURE_DAMP * trait_of(n, "composure")) \
-		+ Tuning.Dialogue.OPENNESS_DAY_SLOPE * (w.day - 1) + Tuning.Dialogue.OPENNESS_BASE_OFFSET + jitter + pressed_again
+	var parts: Dictionary = {
+		"privacy": (1.0 - trait_of(n, "privacy")) * Tuning.Dialogue.OPENNESS_PRIVACY_WEIGHT, "trust": n.trust * Tuning.Dialogue.OPENNESS_TRUST_WEIGHT,
+		"pressure": n.pressure * Tuning.Dialogue.OPENNESS_PRESSURE_WEIGHT * (1.0 - Tuning.Dialogue.OPENNESS_COMPOSURE_DAMP * trait_of(n, "composure")),
+		"day": Tuning.Dialogue.OPENNESS_DAY_SLOPE * (w.day - 1), "base": Tuning.Dialogue.OPENNESS_BASE_OFFSET,
+		"jitter": (_day_roll(n.id, w.day, 0x0BE7) - 0.5) * 2.0 * Tuning.Dialogue.OPENNESS_JITTER}
+	if pressed_again != 0.0:
+		parts["pressed_again"] = pressed_again
 	var role: String = w.evil_plan["bluffs"][n.id] if n.is_evil() else n.role
-	var gift_terms = {}
+	var gift_terms: Dictionary = {}
 	C.role_def(role).score_disclosure_tier(w, n, gift_terms)
-	for value in gift_terms.values():
-		openness += value
-	var t = 1
-	if openness > Tuning.Dialogue.TIER_FULL:
-		t = 4
-	elif openness > Tuning.Dialogue.TIER_PARTIAL:
-		t = 3
-	elif openness > Tuning.Dialogue.TIER_VAGUE:
-		t = 2
-	w.dlog.decision(n.id, "gift_disclosure", "tier", t, {"openness": openness,
-		"parts": {"privacy": (1.0 - trait_of(n, "privacy")) * Tuning.Dialogue.OPENNESS_PRIVACY_WEIGHT, "trust": n.trust * Tuning.Dialogue.OPENNESS_TRUST_WEIGHT,
-			"pressure": n.pressure * Tuning.Dialogue.OPENNESS_PRESSURE_WEIGHT * (1.0 - Tuning.Dialogue.OPENNESS_COMPOSURE_DAMP * trait_of(n, "composure")),
-			"day": Tuning.Dialogue.OPENNESS_DAY_SLOPE * (w.day - 1), "base": Tuning.Dialogue.OPENNESS_BASE_OFFSET, "jitter": jitter}.merged(gift_terms).merged({"pressed_again": pressed_again} if pressed_again != 0.0 else {}),
+	parts.merge(gift_terms)
+	return parts
+
+static func _tier_at(openness: float) -> int:
+	return 4 if openness > Tuning.Dialogue.TIER_FULL else (3 if openness > Tuning.Dialogue.TIER_PARTIAL else (2 if openness > Tuning.Dialogue.TIER_VAGUE else 1))
+
+static func _sum(parts: Dictionary) -> float:
+	var total: float = 0.0
+	for v in parts.values():
+		total += float(v)
+	return total
+
+## Disclosure tier the NPC is willing to reach right now (1..4). `pressed_again`: _openness_parts.
+static func _target_tier(w, n, trace_id: int = 0, pressed_again: float = 0.0) -> int:
+	var parts: Dictionary = _openness_parts(w, n, pressed_again)
+	var openness: float = _sum(parts)
+	var t: int = _tier_at(openness)
+	w.dlog.decision(n.id, "gift_disclosure", "tier", t, {"openness": openness, "parts": parts,
 		"jitter_min": -Tuning.Dialogue.OPENNESS_JITTER, "jitter_max": Tuning.Dialogue.OPENNESS_JITTER, "thresholds": [{"above": Tuning.Dialogue.TIER_FULL, "tier": 4}, {"above": Tuning.Dialogue.TIER_PARTIAL, "tier": 3},
 			{"above": Tuning.Dialogue.TIER_VAGUE, "tier": 2}, {"otherwise": 1}], "comparison": ">"}, "", trace_id)
 	w.dlog.think(n.id, "disclosure", "Disclosure tier %d (openness %.2f; privacy %.2f, trust %.2f, pressure %.2f)." %
 		[t, openness, trait_of(n, "privacy"), n.trust, n.pressure], {"tier": t})
 	return t
 
+## The tier the need to tell one person brings `n` to, asked outright about its gift: the same need, evil's bluff included, as with a neighbour
+## (Michael, Dec 31; docs/design/reveal_timing.md). As far as naming the gift, never its readings: the need is to tell someone what they are.
+static func _need_tier(w, n) -> int:
+	var need: float = load("res://sim/reveal_timing.gd").need_to_tell(w, n)
+	return 0 if need <= 0.0 else mini(3, _tier_at(_sum(_openness_parts(w, n)) + need))
+
+## How far `n` has gone out of trust alone. What only the need to tell someone brought out isn't trust, so its passing afterwards doesn't read as
+## trust that has fallen (Seneschal, Dec 31).
+static func _went_by_trust(n) -> int:
+	var by_need: Dictionary = n.dialogue_memory.get("told_by_need", {})
+	return mini(n.max_tier, int(by_need.trust)) if not by_need.is_empty() and n.max_tier <= int(by_need.tier) else n.max_tier
+
+## Notes, once `n` has answered, how much of its answer was the need to tell someone.
+static func note_need(n, gate: Dictionary) -> void:
+	var before: Dictionary = n.dialogue_memory.get("told_by_need", {})
+	if int(gate.need) > int(gate.own):
+		n.dialogue_memory["told_by_need"] = {"tier": maxi(int(gate.need), int(before.get("tier", 0))), "trust": maxi(int(gate.own), _went_by_trust(n))}
+	elif not before.is_empty():
+		before["trust"] = maxi(int(before.trust), int(gate.own))
+
 ## How far they'll go about their gift today, for anything that asks after it ("ask gift",
 ## and "ask night" for a gift's night result): target (today's openness, at least
 ## force_tier, and at least the public floor), tier (never below what they've told
 ## before), withholding (trust has fallen below what they told before: no new readings).
 ## New readings are told only when readings_open is true. No game RNG (a fixed daily mood).
-static func disclosure_gate(w, n, force_tier: int = 0, trace_id: int = 0) -> Dictionary:
-	var target = maxi(_target_tier(w, n, trace_id), force_tier)
+## `asked`: asked outright what their gift is, the one question the need to tell someone answers (_need_tier).
+static func disclosure_gate(w, n, force_tier: int = 0, trace_id: int = 0, asked: bool = false) -> Dictionary:
+	var own: int = _target_tier(w, n, trace_id)
+	var target = maxi(own, force_tier)
 	var trusted: int = target   # before a public claim opens it to anyone
-	# Public with their gift already: their readings too, unless they badly distrust you.
-	var public_floor: int = (4 if n.trust >= Tuning.Dialogue.PUBLIC_READINGS_MIN_TRUST else 3) if n.claim_public else 0
+	var need: int = _need_tier(w, n) if asked else 0
+	target = maxi(target, need)
+	# Public with their gift already: their readings too, unless they badly distrust you. A lie told to the town opens nothing of the real one (Codex on #1512).
+	var public_floor: int = (4 if n.trust >= Tuning.Dialogue.PUBLIC_READINGS_MIN_TRUST else 3) if not load("res://sim/safety_lie.gd").hidden(n) else 0
 	target = maxi(target, public_floor)
 	var tier = maxi(target, n.max_tier)
-	var withholding = target < n.max_tier
+	var withholding = target < _went_by_trust(n)
 	w.dlog.decision(n.id, "gift_disclosure", "gate", tier, {"target_tier": target,
-		"effective_tier": tier, "prior_tier": n.max_tier, "force_tier": force_tier,
+		"effective_tier": tier, "prior_tier": n.max_tier, "force_tier": force_tier, "need_tier": need,
 		"public_floor": public_floor, "withhold_new_readings": withholding}, "", trace_id)
-	return {"target": target, "tier": tier, "trusted": trusted, "withholding": withholding, "readings_open": tier >= 4 and not withholding}
+	return {"target": target, "tier": tier, "trusted": trusted, "own": own, "need": need, "withholding": withholding, "readings_open": tier >= 4 and not withholding}
 
 ## The unified gift/info question. Tiers: 1 deny/refuse, 2 hint, 3 gift, 4 gift + readings.
 ## Fear as a reason for silence ("I'll be dead by morning"): more likely as the bodies pile
@@ -299,17 +332,43 @@ static func _confidence_request(w, n, tier: int, refusal: Dictionary) -> Diction
 	if n.request_day == w.day or n.claim_public or n.trust < Tuning.Dialogue.CONFIDENCE_REQ_MIN_TRUST:
 		w.observe_decision(n, "confidence_request", false, {"gate": "request already made today, claim public, or trust < 0.4", "inputs": {"trust": n.trust, "request_day": n.request_day, "day": w.day, "claim_public": n.claim_public, "protect_lock": n.protect_lock}})
 		return {}
-	var p: float = clampf(Tuning.Dialogue.CONFIDENCE_REQ_BASE + (n.trust - 0.5) * Tuning.Dialogue.CONFIDENCE_REQ_TRUST_SLOPE + (0.5 - trait_of(n, "composure")) * Tuning.Dialogue.CONFIDENCE_REQ_COMPOSURE_SLOPE, 0.0, Tuning.Dialogue.CONFIDENCE_REQ_CAP)
+	var p: float = Tuning.Dialogue.CONFIDENCE_REQ_BASE + (n.trust - 0.5) * Tuning.Dialogue.CONFIDENCE_REQ_TRUST_SLOPE + (0.5 - trait_of(n, "composure")) * Tuning.Dialogue.CONFIDENCE_REQ_COMPOSURE_SLOPE
+	if n.max_tier < 3:   # up to twice as likely with a gift the Demon wants: it asks for a promise in place of refusing (Michael, Dec 31)
+		p *= 1.0 + load("res://sim/reveal_timing.gd").secrecy(w, n, w.evil_plan["bluffs"][n.id] if n.is_evil() else n.role)
+	p = clampf(p, 0.0, Tuning.Dialogue.CONFIDENCE_REQ_CAP)
 	var asks: bool = w.decision_roll(n, "confidence_request", p, {"trust": n.trust, "composure": trait_of(n, "composure")})
 	w.dlog.decision(n.id, "confidence_request", "outcome", asks, {"trust": n.trust,
 		"composure": trait_of(n, "composure"), "p": snappedf(p, 0.01), "tier": tier})
 	if not asks:
 		return {}
+	return _ask_promise(w, n, tier, refusal)
+
+static func _ask_promise(w, n, tier: int, refusal: Dictionary) -> Dictionary:
 	n.request_day = w.day
 	n.dialogue_memory["confidence_requested"] = true
 	return {"kind": "confidence", "npc": n.id, "tier": tier,
 		"line": say_voiced(n, "request_confidence", "I'll tell you, but only if you promise not to reveal it yet."),
 		"decline": {"lines": [say_voiced(n, "request_declined", "Then it stays with me.")], "facts": [refusal]}}
+
+## `n` is ready to name its gift, asked outright: with one the Demon wants, it may ask for a promise of secrecy first (Michael, Dec 31;
+## Tuning.Reveal.SECRECY). {"request"} when it does; {"refused"}, asked again the same day without having had its promise, when it holds to that;
+## {} when it just tells. Never in a scripted case, whose answers are settled.
+static func secrecy_request(w, n, role: String, tier: int, refusal: Dictionary) -> Dictionary:
+	if int(n.dialogue_memory.get("secrecy_day", -1)) == int(w.day):
+		return {"refused": true}
+	if n.request_day == w.day or n.trust < Tuning.Dialogue.CONFIDENCE_REQ_MIN_TRUST or load("res://sim/scripted_case.gd").on(w):
+		return {}
+	var share: float = load("res://sim/reveal_timing.gd").secrecy(w, n, role)
+	if share <= 0.0:
+		return {}
+	# The easily rattled ask more, as with any promise.
+	var p: float = clampf(share * (Tuning.Reveal.SECRECY + (0.5 - trait_of(n, "composure")) * Tuning.Dialogue.CONFIDENCE_REQ_COMPOSURE_SLOPE), 0.0, 1.0)
+	var asks: bool = w.decision_roll(n, "secrecy_request", p, {"role": role, "share": share, "composure": trait_of(n, "composure")})
+	w.dlog.decision(n.id, "secrecy_request", "outcome", asks, {"role": role, "share": snappedf(share, 0.01), "p": snappedf(p, 0.01), "tier": tier})
+	if not asks:
+		return {}
+	n.dialogue_memory["secrecy_day"] = w.day
+	return {"request": _ask_promise(w, n, tier, refusal)}
 
 ## A promised answer, once the player agrees: what answer_gift would say at that tier, without
 ## costing a question (the question was spent asking).
@@ -342,6 +401,29 @@ static func answer_about_dead(w, n, t) -> Dictionary:
 	return {"lines": lines, "facts": facts}
 
 
+## Whether evil, asked about `t`, says it has reasons it's not ready to give, as someone good does of a reading they haven't told: only good
+## people ever said it, so it proved them good (Michael, Dec 28). The meeting's rule and odds (MindMeeting._accusation_body): its bluff gives
+## readings, and it has a made-up one ready against them, or now and then none yet. With none, only where its good self has nothing it could say.
+## The draw is by who and whom, so the same question gets the same answer. No follow-up question comes of it, as none does from someone good.
+static func _evil_holds_reason(w, n, t) -> bool:
+	if not C.has_readings(str(w.evil_plan.get("bluffs", {}).get(n.id, ""))):
+		return false
+	var fake: Dictionary = _unshared_fake_on(n, t.id)
+	var holds: bool = not fake.is_empty()
+	if not holds and citable_reason(w, n, t.id, "player") == "":
+		var r := RandomNumberGenerator.new()
+		r.seed = hash([w.seed_value, n.id, t.id, "opinion_held_reason"])
+		var draw: float = r.randf()
+		if w.decision_draw_override.is_valid():
+			draw = w.decision_draw_override.call(w.day, w.phase, n.id, "opinion_held_reason", t.id, "", draw, 0)
+		holds = draw < C.EVIL_HINT_CHANCE
+	if holds:
+		if not fake.is_empty():
+			n.dialogue_memory.get_or_add("held_readings", {})[_mind().info_eid(n.id, fake)] = true   # told later, it's this one (Evil._lie_committed)
+		w.dlog.think(n.id, "lie", "Says it has reasons against %s it isn't ready to give: %s." % [t.id, "a made-up reading it hasn't told" if not fake.is_empty() else "nothing yet"], {"lie": true, "target": t.id})
+	return holds
+
+
 static func answer_opinion(w, n, t) -> Dictionary:
 	on_question(w, n)
 	var lines: Array = []
@@ -372,6 +454,7 @@ static func answer_opinion(w, n, t) -> Dictionary:
 		else:
 			var sl = shadow_eval(w, n, func(sh): return susp(sh, t.id)) if C.SHADOW_SELF else null
 			level = sl if sl != null else Evil.town_view(w, t)
+		held = why == "" and level >= 0.45 and _evil_holds_reason(w, n, t)
 	else:
 		level = susp(n, t.id)
 		why = citable_reason(w, n, t.id, "player")
@@ -384,6 +467,7 @@ static func answer_opinion(w, n, t) -> Dictionary:
 			why = ""
 			held = false
 			shielded = true
+	var had: String = why
 	why = Evil.cite(w, n, why)
 	var shown = level
 	var opinion_key = ""
@@ -427,20 +511,33 @@ static func answer_opinion(w, n, t) -> Dictionary:
 		text = OPINION_BONDED[opinion_key] % t.name
 		combined = true
 	var canonical_opinion: String = text
+	var points: Array = [text]   # what it tells the player, piece by piece: a repeat that only leaves some out is nothing new
 	text = Dialogue.voice_line(n.id, opinion_key, text, {"subject": t.name})
 	if level >= 0.45:
+		if not held and level != 0.3 and not shielded:
+			why = load("res://sim/mind_meeting.gd")._spoken(w, n, t, why, "player", had)
 		var opinion_tail: String = (" " + why[0].to_upper() + why.substr(1) + ".") if why != "" else (" I have my reasons, but I'm not ready to say." if held else " Something's off about them.")
 		# A friend-or-rival line has already admitted it's a doubt, not a case.
 		if combined and why == "" and not held:
 			opinion_tail = ""
+		if why != "":
+			points.append(why)
 		text += opinion_tail
 		canonical_opinion += opinion_tail
+	elif opinion_key in ["opinion_clear", "opinion_fine", "opinion_friend_clear", "opinion_rival_clear"] and not shielded:
+		# What eased their mind (Michael, Dec 27; playtest 76676: Edda's doubts of Howell fell away and nobody heard why).
+		var eased: String = load("res://sim/spoken_reason.gd").easing(w, n, t.id)
+		if eased != "":
+			points.append(eased)
+			text += " " + eased[0].to_upper() + eased.substr(1) + "."
+			canonical_opinion += " " + eased[0].to_upper() + eased.substr(1) + "."
 	# Their word is a separate matter from their alignment: a cleared neighbour whose reports
 	# haven't held up gets a caveat. Not for a teammate or scapegoat an evil speaker is lying about.
 	if level < 0.45 and not lie and _mind().reliability(n, t.id, -1, "report") < WORD_DOUBT_BELOW:
 		var caveat: String = "Though I'd not take everything %s says on faith." % t.name
 		text += " " + Dialogue.voice_line(n.id, "opinion_word_doubt", caveat, {"subject": t.name})
 		canonical_opinion += " " + caveat
+		points.append(caveat)
 	if bond == "friend" and not combined and not Dialogue.has_voice(n.id):
 		text += " We're close, mind."
 	elif bond == "rival" and not combined and not Dialogue.has_voice(n.id):
@@ -458,6 +555,7 @@ static func answer_opinion(w, n, t) -> Dictionary:
 	var opinion_cue: String = Dialogue.exchange_cue(n.dialogue_memory, "opinion", t.id)
 	opinion_reply["text"] = Dialogue.contextualize(n.id, opinion_reply["text"], opinion_cue, t.name)
 	opinion_reply["statement"] = canonical_opinion
+	opinion_reply["points"] = points
 	# Assign only to specific voiced deliveries, never to the private relationship
 	# or suspicion score that led to the publicly spoken opinion.
 	var opinion_expressions = {
@@ -580,7 +678,7 @@ static func _second_hand_gift_note(w, n, t, lines: Array, facts: Array) -> void:
 		var e: Dictionary = raw_e
 		if n.is_evil() and str(w.demon_id) in Gifts.implicated(e):
 			continue
-		if Burdens.relay_against_beloved(w, n, e):
+		if Burdens.relay_against_beloved(w, n, e) or not Gifts.may_pass_on(w, e):
 			continue
 		var said: String = C.third_person(load("res://sim/mind_meeting.gd").reading_body(Gifts.retold_text(w, e)))
 		lines.append(say_voiced(n, "role_query_reading", "They said %s." % said, {"reading": said}))
@@ -614,7 +712,7 @@ static func _observation_lines(n, groups: Array, audience: String, speech_act: S
 		if not kinds.has(groups[i].kind): kinds[groups[i].kind] = []
 		kinds[groups[i].kind].append(rendered[i].text)
 	var lines: Array = []
-	for texts in kinds.values(): lines.append(say(n, " ".join(PackedStringArray(texts))))
+	for texts in kinds.values(): lines.append(say_all(n, texts))
 	return lines
 
 

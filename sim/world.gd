@@ -17,7 +17,6 @@ func setup(seed_in: int, npc_count: int = 7, on_cast_ready: Callable = Callable(
 	day = 0
 	phase = C.NIGHT
 	daily_npc_shares = []
-	confides_made = 0
 	_evening_chats_done_day = -1
 	initial_good_roles = []
 	town_hall_uses_left = Tuning.Setup.TOWN_HALL_USES_PER_CASE
@@ -219,7 +218,7 @@ func start_phase() -> void:
 		for n in npcs:
 			n.talked_today = []
 		if day >= 1:
-			_morning_executor_gifts()
+			_morning_coroner_gifts()
 			for n in living():
 				if n.silenced and n.silence_day == day and not public_log.any(func(e): return e["kind"] == "silenced" and e["day"] == day and n.id in e["subjects"]):
 					public_event("silenced", [n.id], "")
@@ -306,6 +305,11 @@ func pair_weight(a, b) -> float:
 	)
 	if a.silenced or b.silenced:
 		return Tuning.Setup.PAIR_SILENCED_WEIGHT
+	# A careful Clerk seeks out the pair it learned of (Michael, Dec 26).
+	var Clerk = C.role_def("clerk")
+	for pr in [[a, b], [b, a]]:
+		if pr[1].id in Clerk.to_tell(self, pr[0]):
+			nudge += Tuning.Roles.CLERK.pair_first_talk * Clerk.care(pr[0])
 	return clampf((t - Tuning.Setup.PAIR_TRUST_PIVOT) * Tuning.Setup.PAIR_TRUST_SLOPE + Social.news_bonus(self, a, b) + nudge, Tuning.Setup.PAIR_SILENCED_WEIGHT, Tuning.Setup.PAIR_MAX_WEIGHT)
 
 func _idle_pairable() -> Array:

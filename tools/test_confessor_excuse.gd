@@ -1,7 +1,7 @@
 ## "Perhaps the Confessor called me" and the Confessor's answer (docs/design/confessor_rework.md;
 ## Michael, Nov 22 and 28), and a bluffing Confessor's readings naming a place.
 ##   - it fits only with a Confessor on the script, for a sighting on the block of one of the
-##     defender's own places;
+##     defender's own places, and not once the Confessor has said it called someone else that night, or somewhere else;
 ##   - a good soul sure it was home says it as an honest guess, after its account; one who knows
 ##     it was out doesn't;
 ##   - an evil soul seen out says it was home and blames the summons (a lie, logged);
@@ -31,6 +31,7 @@ func check(ok: bool, label: String) -> void:
 
 func _init() -> void:
 	_fits()
+	_already_said()
 	_good_guess()
 	_answers()
 	_evil_excuse()
@@ -181,7 +182,9 @@ func _answers() -> void:
 						far = l
 						break
 				data = {"forgot": true, "loc": far}
-		cf.info_log = [{"role": "confessor", "day": 1, "data": data, "true": true, "shared": true, "text": "test"}]
+		# Told already, one that names someone or somewhere else would stop the guess (_already_said): only an untold one can still answer so.
+		var told: bool = c[0] in ["confirm", "came_here"]
+		cf.info_log = [{"role": "confessor", "day": 1, "data": data, "true": true, "shared": told, "text": "test"}]
 		var res: Dictionary = Mind.defend_self(w, s.d, s.accuser.id, s.spoken)
 		var t: String = _text(res)
 		check("confessor_answer" in res.moves and cf.id in _speakers(res) and c[1] in t, "the public Confessor answers: %s (%s)" % [c[0], t])
@@ -352,7 +355,9 @@ func _bluffer_answers() -> void:
 		cb.claimed_role = "confessor"
 		cb.claim_public = true
 		var told: Dictionary = {"target": c.accuser.id, "good": true, "loc": _place_of(c.accuser)} if kind == "another" else {"forgot": true, "loc": _place_of(c.d)}
-		cb.info_log = [{"role": "confessor", "day": 1, "fake": true, "shared": true, "data": told, "text": "test"}]
+		# Made up and not told yet, and the two haven't talked since: otherwise the excuse isn't offered at all (_already_said).
+		c.d.talked_with.erase(cb.id)
+		cb.info_log = [{"role": "confessor", "day": 1, "fake": true, "shared": false, "data": told, "text": "test"}]
 		var cres: Dictionary = Mind.defend_self(c.w, c.d, c.accuser.id, c.spoken)
 		check("summons_excuse" in cres.moves and not (cb.id in _speakers(cres)), "a bluffing Confessor whose reading that night says otherwise (%s) doesn't confirm a teammate (%s)" % [kind, _text(cres)])
 	# Against a good soul's excuse, it says it called someone else.
@@ -362,7 +367,7 @@ func _bluffer_answers() -> void:
 	w2.evil_plan["bluffs"][b2.id] = "confessor"
 	b2.claimed_role = "confessor"
 	b2.claim_public = true
-	b2.info_log = [{"role": "confessor", "day": 1, "fake": true, "shared": true, "data": {"target": g.accuser.id, "good": true, "loc": _place_of(g.accuser)}, "text": "test"}]
+	b2.info_log = [{"role": "confessor", "day": 1, "fake": true, "shared": false, "data": {"target": g.accuser.id, "good": true, "loc": _place_of(g.accuser)}, "text": "test"}]
 	var res2: Dictionary = Mind.defend_self(w2, g.d, g.accuser.id, g.spoken)
 	check(b2.id in _speakers(res2) and "It was" in _text(res2), "against a good soul's excuse it names another (%s)" % _text(res2))
 	# Having "forgotten" who came to that very place, it says someone did, as a real one would; it
@@ -395,3 +400,71 @@ func _bluff_places() -> void:
 		var places: Array = ([str(placed.work)] + placed.haunts.map(func(h): return str(h))) if placed != null else []
 		ok = ok and (placed == null or loc in places) and (loc == "" or C.loc_name(loc) in str(gen["entry"]["text"]))
 	check(n_cases >= 20 and ok, "a bluffer's made-up reading names one of the named soul's places, or the scapegoat's (%d cases)" % n_cases)
+
+## Not once the Confessor has told the town it called someone else that night (Michael, Dec 30; playtest 57096: Lian had called Edda, and Finnegan blamed a
+## summons for the same night). Who claims, what they said and what anyone thinks of them are placed.
+func _already_said() -> void:
+	const Doubt = preload("res://workshop/own_gift_doubt.gd")
+	var w = _game(FixtureSeeds.SEEDS_FROM).w
+	if not "confessor" in w.case_script.town:
+		w.case_script.town.append("confessor")   # as _fits has it on the script
+	for m in w.npcs:
+		m.claim_public = false
+		m.claimed_role = ""
+	w.evil_plan["bluffs"] = {}
+	var goods: Array = w.living_good()
+	var d = goods.filter(func(n): return C.LOCATIONS.has(str(n.work)))[0]
+	var c = goods.filter(func(n): return n != d)[0]
+	var c2 = goods.filter(func(n): return n != d and n != c)[0]
+	var other = goods.filter(func(n): return not n in [d, c, c2])[0]
+	var loc: String = str(d.work)
+	var blk: String = C.loc_block(loc)
+	var elsewhere: String = C.LOCATIONS.keys().filter(func(l): return C.loc_block(l) != blk)[0]
+	var fits := func(who = d) -> bool: return ConfessorExcuse.excuse_place(w, who, 1, blk) != ""
+	var says := func(who, data: Dictionary, shared: bool = true) -> void:
+		who.info_log = [{"role": "confessor", "day": 1, "shared": shared, "text": "test", "data": data}]
+	var claims := func(who) -> void: FixtureSeeds.inject_claim(who, "confessor", true, "only that it claims to be the Confessor matters")
+	claims.call(c)
+	check(fits.call(), "a Confessor who hasn't told of that night: it still may have called them")
+	says.call(c, {"target": other.id, "good": true, "loc": elsewhere}, false)
+	check(fits.call(), "nor does what it has kept to itself stop them")
+	says.call(c, {"target": other.id, "good": true, "loc": elsewhere})
+	check(not fits.call(), "it has told the town it called someone else: no")
+	c.info_log[0]["day"] = 2
+	check(fits.call(), "on another night, that says nothing")
+	c.info_log[0]["day"] = 1
+	c.info_log[0]["disowned"] = true
+	check(fits.call(), "nor once it has taken that back")
+	says.call(c, {"target": d.id, "good": true, "loc": loc})
+	check(fits.call(), "it called them, there: yes")
+	says.call(c, {"forgot": true, "loc": elsewhere})
+	check(not fits.call(), "it forgot who came, somewhere else: no")
+	says.call(c, {"forgot": true, "loc": loc})
+	check(fits.call(), "it forgot who came, at one of their own places: yes")
+	says.call(c, {"target": other.id, "good": true, "loc": elsewhere})
+	claims.call(c2)
+	check(fits.call(), "a second Confessor who hasn't spoken of that night may be the real one")
+	says.call(c2, {"target": other.id, "good": true, "loc": elsewhere})
+	check(not fits.call(), "both have ruled it out: no")
+	Doubt.stage(d, {}, {}, [], {})
+	d.get_meta(Doubt.META).posterior[c.id] = 0.9
+	d.get_meta(Doubt.META).posterior[c2.id] = 0.9
+	check(fits.call(), "someone who takes them for liars isn't bound by their word")
+	# Evil, and what a teammate has made up.
+	for m in [c, c2]:
+		m.claim_public = false
+		m.claimed_role = ""
+		m.info_log = []
+	var e = w.evil_team()[0]
+	var mate = w.evil_team()[1]
+	e.work = loc
+	w.evil_plan["bluffs"] = {mate.id: "confessor"}
+	says.call(mate, {"target": other.id, "good": true, "loc": elsewhere}, false)
+	e.talked_with.erase(mate.id)
+	check(fits.call(e), "evil who hasn't talked with a bluffing teammate since doesn't know")
+	e.talked_with[mate.id] = 2
+	check(not fits.call(e), "one who has keeps clear of its story, told or not")
+	e.talked_with.erase(mate.id)
+	claims.call(mate)
+	mate.info_log[0]["shared"] = true
+	check(not fits.call(e), "and of one the town has heard, like anyone")

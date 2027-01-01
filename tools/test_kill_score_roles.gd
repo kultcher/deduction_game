@@ -2,7 +2,7 @@
 ## info gifts 3.0, the Lamplighter and Psychologist 2.0, a claimed Warden 3.0, a Sexton
 ## 2.0 while its bell is unrung; one shared +1.0 for the identifiers (Seer, Augur, Dowser,
 ## Confessor); the Registrar's own +0.75; spent one-shots (the Chronicler after night 3,
-## the Executor once its person is dead) and first-night gifts after the first night score 0.
+## the Coroner once the town has heard its list) and first-night gifts after the first night score 0.
 extends SceneTree
 const Game = preload("res://game/game.gd")
 const Evil = preload("res://sim/evil.gd")
@@ -22,7 +22,7 @@ func _init() -> void:
 	_table()
 	_sexton_after_bell()
 	_chronicler_spent()
-	_executor_spent()
+	_coroner_spent()
 	_unclaimed()
 	print("Kill score by role: %d checks, %d failures" % [checks, fails])
 	quit(1 if fails else 0)
@@ -51,7 +51,7 @@ func _claimant(g, role: String):
 
 func _table() -> void:
 	var expect: Dictionary = {"seer": 4.0, "augur": 4.0, "dowser": 4.0, "confessor": 4.0, "registrar": 3.75,
-		"nightwatch": 4.5, "monitor": 3.0, "medium": 3.0, "magistrate": 3.0, "gravedigger": 3.0,
+		"nightwatch": 4.0, "monitor": 2.0, "medium": 3.0, "magistrate": 2.0, "gravedigger": 3.0,
 		"lamplighter": 2.0, "psychologist": 2.0, "warden": 3.0, "sexton": 2.0, "martyr": 0.0, "veteran": 0.0}
 	var wrong: Array = []
 	for role in expect:
@@ -75,15 +75,17 @@ func _chronicler_spent() -> void:
 	g.w.day = 3
 	_check(is_zero_approx(_claim_score(g.w, n)), "the Chronicler scores nothing after night 2")
 
-func _executor_spent() -> void:
+func _coroner_spent() -> void:
 	var g = _game()
-	var n = _claimant(g, "executor")
+	var n = _claimant(g, "coroner")
 	var t = g.w.living_good()[1]
-	n.executor_target = t.id
-	n.executor_resolved = false
-	_check(is_equal_approx(_claim_score(g.w, n), 3.0), "the Executor scores 3.0 while its person lives")
+	n.coroner_target = t.id
+	n.coroner_resolved = false
+	_check(is_equal_approx(_claim_score(g.w, n), 3.0), "the Coroner scores 3.0 while its person lives")
 	t.alive = false
-	_check(is_zero_approx(_claim_score(g.w, n)), "the Executor scores nothing once its person is dead")
+	_check(is_equal_approx(_claim_score(g.w, n), 3.0), "and still once they're dead, until it shares its list (Michael, Dec 26)")
+	n.info_log = [{"role": "coroner", "day": 1, "phase": 0, "data": {"target": t.id, "chosen": 1, "align": "good", "roles": []}, "text": "test", "shared": true, "true": true}]
+	_check(is_zero_approx(_claim_score(g.w, n)), "the Coroner scores nothing once the town has heard its list")
 
 func _unclaimed() -> void:
 	var g = _game()

@@ -24,6 +24,7 @@ const Live = preload("res://game/workshop_canvas.gd")
 const CanvasModel = preload("res://workshop/canvas_model.gd")
 const Solver = preload("res://workshop/solver.gd")
 const Caches = preload("res://workshop/caches.gd")
+const SharedFacts = preload("res://workshop/shared_ledger_facts.gd")
 const LiveActivity = preload("res://workshop/live_activity.gd")
 const WorkshopPresentation = preload("res://game/workshop_presentation.gd")
 
@@ -258,6 +259,15 @@ func _arithmetic() -> void:
 	check(night_only.entries.size() == 1 and night_only.lean.is_empty() and night_only.entries[0].cards == 2, "a case of cards the movement connection holds adds nothing for their meeting each other")
 	var night_and: Dictionary = Connections.cases(_fake_run(leans.merged({"m1,m2": 1.6, "c,m1,m2": 2.4})), item_list, values, core, [{"key": "k8", "presenter": "n", "day": 3, "cards": ["m1", "m2", "c"]}], 3)
 	check(is_equal_approx(night_and.lean.x, 0.8 * (2.4 - 1.6 - 0.1)), "with another card it adds what the night cards, as the movement connection reads them, say next to that card (%+.3f)" % night_and.lean.x)
+	# The nights are read beside the claims of whoever they name already, so a case holding a sighting and such a claim adds nothing for how the two
+	# fit (Michael, Dec 30; seed 300009, Day 5: one excuse counted twice). m1 with c: 1.0; c alone: 0.1.
+	var beside: Array = item_list.map(func(it): return it.merged({"ctx": ["c"]}, true) if it.key == "movement" else it)
+	for push in [1.0, -1.0]:
+		var fit: Dictionary = leans.merged({"c,m1": push}, true)
+		var once: Dictionary = Connections.cases(_fake_run(fit), beside, values, core, [{"key": "k3", "presenter": "n", "day": 3, "cards": ["c", "m1"]}], 3)
+		check(once.lean.is_empty(), "how a sighting fits a claim it's read beside is counted once, where that tells %s them" % ("against" if push > 0.0 else "for"))
+	var also: Dictionary = Connections.cases(_fake_run(leans.merged({"b,c,m1": 1.4})), beside, values, core, [{"key": "k9", "presenter": "n", "day": 3, "cards": ["b", "c", "m1"]}], 3)
+	check(is_equal_approx(also.lean.x, 0.8 * (1.4 - (1.0 - 0.1) + 0.3 - 0.1)), "what they say next to the case's other cards still counts (%+.3f)" % also.lean.x)
 	_reuse(item_list, values, leans)
 	Connections.buy_in = true
 	_buy_in(item_list, values, leans)
@@ -522,7 +532,7 @@ func _fading_and_repeat() -> void:
 
 ## A Seer "yes" on p3 and p4, both cleared by Dowsers, and someone seen out that night;
 ## presented as "p1 is evil", with or without a challenge on the Seer's reading.
-func _challenge_case(mode: String, listener_role: String = "warden") -> Dictionary:
+func _challenge_case(mode: String, listener_role: String = "warden", accuse_reader: bool = true) -> Dictionary:
 	var g = _game()
 	var n = g.w.npcs[0]
 	n.role = listener_role
@@ -533,7 +543,7 @@ func _challenge_case(mode: String, listener_role: String = "warden") -> Dictiona
 	var seen: int = GameBoard.add_card(g, {"kind": "sighting", "subject": [p[1].id], "day": 1, "phase": 3, "source": p[6].id, "block": p[1].home_block,
 		"text": "%s saw %s out on night 1." % [p[6].name, p[1].name]})
 	_texts[seen] = g.board[seen - 1].text
-	var target: String = p[1].id if mode != "lying" else p[2].id
+	var target: String = p[2].id if mode == "lying" and accuse_reader else p[1].id
 	var filed: int = _file(g, "evil", target, [seer, d1, d2, seen], seer if mode != "" else 0, mode, [d1, d2] if mode != "" else [])
 	GamePresentation._evaluate_deduction(g, n, g.board[filed - 1], 1.0, false)
 	return {"g": g, "n": n, "p": p, "seer": _card_id(g, n, seer), "c": _proposal(g, n).get("connections", {}), "filed": filed}
@@ -546,7 +556,7 @@ func _movement_challenge() -> void:
 	var g = _game()
 	var n = g.w.npcs[0]
 	var p: Array = g.w.npcs
-	var watch: int = GameBoard.add_card(g, {"kind": "info", "source": p[2].id, "role": "nightwatch", "day": 1, "phase": 3, "data": {"block": p[1].home_block, "seen": [p[1].id]},
+	var watch: int = GameBoard.add_card(g, {"kind": "info", "source": p[2].id, "role": "nightwatch", "day": 1, "phase": 3, "data": {"block": p[1].home_block, "who": p[1].id, "out": true},
 		"text": "%s nightwatch day 1 on %s: %s" % [p[2].id, p[1].home_block, p[1].id]})
 	_texts[watch] = g.board[watch - 1].text
 	var seen: int = GameBoard.add_card(g, {"kind": "sighting", "subject": [p[1].id], "day": 1, "phase": 3, "source": p[6].id, "block": p[3].home_block,
@@ -613,7 +623,18 @@ func _challenges() -> void:
 	for id in c1:
 		if absf(float(c1[id]) - float(c2.get(id, 0.0))) > 1e-9:
 			unchanged = false
-	check(unchanged, "and leaves the reading's own value alone")
+	check(unchanged, "and leaves the reading's own value alone: the case accuses its reader (#1551)")
+	# In a case that accuses someone else, the reading is read beside the player's word that it's a lie (Michael, Dec 27).
+	var other: Dictionary = _challenge_case("lying", "seer", false)
+	var c4: Dictionary = value_of.call(other)
+	check(not c4.has("missing") and c1.keys().any(func(id): return absf(float(c1[id]) - float(c4.get(id, 0.0))) > 1e-9) and other.c.items.any(func(it): return other.seer in it.cards and it.ctx.any(func(id): return str(id).begins_with("word:lie:"))),
+		"accusing someone else, the reading is read beside the player's word that it's a lie")
+	SharedFacts.lie_words = false
+	var wordless: Dictionary = _challenge_case("lying", "seer", false)
+	SharedFacts.lie_words = true
+	var c3: Dictionary = value_of.call(wordless)
+	check(not c3.has("missing") and c1.size() == c3.size() and c1.keys().all(func(id): return absf(float(c1[id]) - float(c3.get(id, 0.0))) <= 1e-9),
+		"and nothing else about the call changes the reading's own value")
 	if lr.size() == 1 and float(lr[0].agreement) >= Tuning.Workshop.JURY_CHALLENGE_LYING_MIN_AGR:
 		var effect: Dictionary = _proposal(lying.g, lying.n).effects.get(lying.p[2].id, {})
 		var floor_value: float = Tuning.Workshop.JURY_CHALLENGE_LYING_SCALE * float(lr[0].agreement) * float(lr[0].weight)

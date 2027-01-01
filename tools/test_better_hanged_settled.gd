@@ -31,6 +31,7 @@ func check(ok: bool, label: String) -> void:
 func _init() -> void:
 	_better_hanged()
 	_settled_block()
+	_hopeless_rescue()
 	print("Better hanged and settled block: %d checks, %d failures" % [checks, fails])
 	quit(1 if fails > 0 else 0)
 
@@ -182,3 +183,47 @@ func _settled_block() -> void:
 		check(want.name in str(l3.get("statement", "")), "but may want a good soul hanged, as cover (%s)" % str(l3.get("statement", "")))
 	else:
 		check(false, "a deal with a living Minion beside the Demon")
+
+
+## Evil doesn't name someone else to save a Minion the town is set on; it still tries for its Demon. And whoever has nominated
+## somebody doesn't then say they'd rather hang another (Michael, Dec 29; playtest 90566). Set: the meeting, whom the room is warm on,
+## and the draws, so only the block's vote differs.
+func _hopeless_rescue() -> void:
+	var f: Dictionary = FixtureSeeds.search_deal(func(g):
+		var mates: Array = g.w.living().filter(func(x): return x.is_evil() and x != g.w.demon() and x.role != "scion")
+		return {"mates": mates} if g.w.demon() != null and mates.size() >= 2 and not g.w.living().any(func(x): return x.role == "scion") else {}, 10, FixtureSeeds.SEEDS_FROM, 200)
+	check(not f.is_empty(), "a deal with two Minions, no Scion and a Demon (setup only)")
+	if f.is_empty():
+		return
+	var w = f.g.w
+	w.day = 2
+	var saver = f.mates[0]
+	var doomed = f.mates[1]
+	var sg = w.by_id[w.evil_plan["scapegoat"]] if w.by_id.has(str(w.evil_plan.get("scapegoat", ""))) else w.living_good()[0]
+	w.evil_plan["scapegoat"] = sg.id
+	_heat(w, sg.id, 4)
+	saver.shadow = null
+	var voters: int = w.living().size() + 1
+	var picks := func(block: String, votes: int):
+		w.meeting = {"block": block, "block_count": votes, "nominated": [block], "nominators": ["player"], "results": [], "pending": {}}
+		return MindMeeting._hopeless_rescue(w, saver, w.meeting)
+	check(picks.call(doomed.id, voters), "a Minion everybody voted for: hopeless")
+	check(not picks.call(doomed.id, int(voters / 2.0) + 1), "with a bare majority, worth trying")
+	check(not picks.call(w.demon().id, voters), "the Demon is always worth trying (Michael, Dec 7)")
+	check(not picks.call(saver.id, voters), "and so is saving itself")
+	check(not picks.call(sg.id, voters), "nor is a good soul on the block a rescue at all")
+	var ev: Dictionary = {"nominee": sg.id, "by": saver.id, "score": 1.0, "reason": "test"}
+	saver.traits["confidence"] = 1.0
+	picks.call(doomed.id, voters)
+	check(MindMeeting._evil_counter_or_pass(w, saver, w.meeting, ev) == null, "so nobody else is named to save them")
+	w.dlog.entries.clear()
+	picks.call(w.demon().id, voters)
+	MindMeeting._evil_counter_or_pass(w, saver, w.meeting, ev)
+	check(w.dlog.entries.any(func(e): return str(e.get("data", {}).get("act", "")) == "nomination"), "while for the Demon it still weighs naming the scapegoat")
+	# The remark. Injected: both wishes, as the shadow nomination records them.
+	var other = w.living_good().filter(func(x): return x != sg)[0]
+	var wish: Dictionary = {"by": saver.id, "want": other.id, "block": doomed.id, "score": 0.9}
+	w.meeting = {"block": doomed.id, "block_count": voters, "nominated": [doomed.id, sg.id], "nominators": ["player", saver.id], "settled_wishes": [wish], "results": [], "pending": {}}
+	check(Mind.settled_remark(w).is_empty(), "one who has nominated somebody doesn't say they'd rather hang another")
+	w.meeting.nominators = ["player"]
+	check(other.name in str(Mind.settled_remark(w).get("statement", "")), "one who hasn't still may")

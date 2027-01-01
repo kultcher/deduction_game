@@ -143,7 +143,7 @@ static func generate(seed_value: int = 692, fixture: String = "core") -> Diction
 		card["provenance"] = {"source": card.source, "channel": "firsthand" if card.source == "player" else "testimony", "origin": card.get("origin", card.id)}
 		card["event_ids"] = ["outing:%s:%s" % [card.subject, card.night]] if card.kind in ["sighting", "alibi"] else [card.fact_id]
 		if card.kind == "report" and card.role == "nightwatch":
-			card.event_ids = card.data.seen.map(func(person): return "outing:%s:%s" % [person, card.night])
+			card.event_ids = preload("res://workshop/watch_reports.gd").seen(card).map(func(person): return "outing:%s:%s" % [person, card.night])
 		if card.kind == "claim":
 			card["applies"] = {"from": 0, "through": 3}
 	people[8].alive = false

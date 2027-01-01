@@ -75,7 +75,10 @@ func _init() -> void:
 	_check(cv.board.zoom > 1.0, "the initial day view uses the full canvas rather than the hidden control's startup size")
 	_check(not cv.panels["cards"].is_ancestor_of(cv.filter_edit) and not cv.panels["cards"].is_ancestor_of(cv.kind_menu), "shared filters live on the main case screen, outside the card popup")
 	_check(cv.dock.get_global_rect().position.y >= cv.canvas.get_global_rect().end.y, "popup controls live in the bottom dock")
-	_check(cv.filter_bar.get_global_rect().position.y >= cv.canvas.get_global_rect().end.y and cv.dock.get_global_rect().position.y >= cv.filter_bar.get_global_rect().end.y and cv.tray.get_global_rect().position.y >= cv.dock.get_global_rect().end.y, "bottom rows are ordered board, filters, popup tools, deductions")
+	# One bar, no taller than its buttons, and nothing under it (Michael, Dec 29).
+	var bar: Rect2 = cv.filter_bar.get_global_rect()
+	_check(bar.position.y >= cv.canvas.get_global_rect().end.y and bar.size.y <= cv.panel_buttons["cards"].size.y + 2.0 and cv.get_global_rect().end.y - bar.end.y <= 16.0, "the bar along the bottom is only as tall as its buttons (%s)" % bar)
+	_check(cv.dock.get_children().map(func(x): return x.text) == ["Card List", "Profile", "Notes", "Roles"], "with four tools on it")
 	_check(cv.panel_buttons["cards"].text == "Card List" and cv.panels["cards"].size.x == cv.panels["cards"].minimum_panel_size.x, "Card List starts at its minimum width")
 	var library_buttons = cv.panels["cards"].find_children("*", "Button", true, false)
 	_check(library_buttons.size() == 1 and library_buttons[0].text == "—" and library_buttons[0].tooltip_text == "Minimize", "Card List has only a line-shaped minimize button")
@@ -103,7 +106,7 @@ func _init() -> void:
 	cv.state.changed.emit()
 	for i in range(6):
 		await process_frame
-	_check(cv.chip_row.size.y > 44 and cv.dock.size.y == dock_height and cv.panel_buttons["cards"].size.y == cv.panel_buttons["cards"].get_combined_minimum_size().y, "many filters wrap independently without stretching the window toolbar")
+	_check(cv.chip_row.size.y > dock_height and cv.panel_buttons["cards"].size.y == cv.panel_buttons["cards"].get_combined_minimum_size().y, "many filters wrap independently without stretching the window toolbar")
 	cv._clear_filters()
 	for i in range(6):
 		await process_frame
@@ -358,7 +361,7 @@ func _init() -> void:
 	_check(Icons.kind_for({"kind": "info"}) == "reading" and Icons.kind_for({"kind": "claim"}) == "statement" and Icons.kind_for({"kind": "accusation"}) == "accusation", "readings, statements and accusations have distinct icon meanings")
 	_check(["statement", "reading", "accusation", "sunrise", "sunset"].all(func(k): return Icons.texture(k) != null), "all new line icons render")
 	_check(Icons.phase_shade(C.NIGHT).a > Icons.phase_shade(C.MORNING).a and Icons.phase_shade(C.MORNING) != Icons.phase_shade(C.EVENING), "night has the strongest shading and day phases differ subtly")
-	# The case board: items drawn, a card can be dragged out, a deduction pinned and unpinned.
+	# The case board: items drawn, a card can be dragged out.
 	scene._open_case_view()
 	for i in range(4):
 		await process_frame
@@ -411,46 +414,31 @@ func _init() -> void:
 	var ev_cards: Array = g.board.filter(func(c): return c["kind"] in ["sighting", "alibi", "info", "claim"]).map(func(c): return c["n"])
 	var dn = GameBoard.file_deduction(g, {"type": "evil", "a": g.w.npcs[0].id}, ev_cards.slice(0, 1))
 	cv.refresh()
-	_check(cv.tray.deductions().size() >= 1, "a filed deduction waits in the tray")
-	bv._drop_data(bv.size / 2, {"pin": dn})
+	_listed(cv, dn, true, "a filed case is in the Card List")
+	# Cases aren't pinned to the board any more. One pinned in an older autosave still loads, and is only in the list.
+	g.board[dn - 1]["pins"] = {bv.board_view(): Vector2(200, 200)}
+	cv.refresh()
 	await process_frame
 	await process_frame
-	_check(bv.lay["pinned"].has(dn) and bv._items.any(func(x): return x.get("pinned", false)), "a deduction dropped on the board is pinned there")
+	_check(not bv._items.is_empty() and not bv._items.any(func(x): return x["n"] == dn), "a case pinned before is left off the board")
+	cv.show_card_menu(dn, Vector2i(200, 200))
+	_check("Hide" in _menu_labels(cv.card_menu) and not _menu_labels(cv.card_menu).any(func(l): return "Delete" in l or "Unpin" in l), "its menu offers Hide, and nothing about deleting or pins (Michael, Dec 31)")
 	cv.show_card_menu(dn, Vector2i(200, 200))
 	cv.card_menu.id_pressed.emit(cv.CardAction.HIDE)
-	_check(not bv.lay["pinned"].has(dn), "Hide also removes a pinned deduction from the grid")
+	_listed(cv, dn, false, "a hidden one leaves it")
 	cv.hidden_check.button_pressed = true
-	_check(bv.lay["pinned"].has(dn), "Show hidden restores the pinned representation")
+	_listed(cv, dn, true, "Show hidden brings it back")
 	cv.show_card_menu(dn, Vector2i(200, 200))
+	_check("Unhide" in _menu_labels(cv.card_menu), "hidden deductions offer Unhide")
 	cv.card_menu.id_pressed.emit(cv.CardAction.HIDE)
 	cv.hidden_check.button_pressed = false
-	cv.show_card_menu(dn, Vector2i(200, 200))
-	_check("Delete deduction" in _menu_labels(cv.card_menu) and "Unpin from board" in _menu_labels(cv.card_menu), "pinned deductions also offer Delete and Unpin")
-	cv.card_menu.id_pressed.emit(cv.CardAction.UNPIN)
-	_check(not bv.lay["pinned"].has(dn), "and can be unpinned")
-	cv.tray.set_open(true)
-	for i in range(4):
-		await process_frame
-	_check(cv.dock.get_global_rect().end.y <= cv.tray.get_global_rect().position.y, "the popup toolbar stays above the expanded deduction tray")
-	var tray_card: Array = cv.tray._rects.filter(func(r): return r["n"] == dn)
-	_check(not tray_card.is_empty(), "the filed deduction is available in the expanded tray")
-	if not tray_card.is_empty():
-		context_click.position = tray_card[0]["rect"].get_center()
-		cv.tray._gui_input(context_click)
-		_check(cv.card_menu.visible and cv._context_card == dn and "Delete deduction" in _menu_labels(cv.card_menu), "tray deductions use the same right-click menu")
-		cv.card_menu.id_pressed.emit(cv.CardAction.HIDE)
-		_check(not cv.tray.deductions().any(func(c): return c["n"] == dn), "hidden deductions leave the normal tray")
-		cv.hidden_check.button_pressed = true
-		_check(cv.tray.deductions().any(func(c): return c["n"] == dn), "Show hidden reveals hidden deductions in the tray")
-		cv.show_card_menu(dn, Vector2i(200, 200))
-		_check("Unhide" in _menu_labels(cv.card_menu), "hidden deductions offer Unhide")
-		cv.card_menu.id_pressed.emit(cv.CardAction.HIDE)
-		cv.hidden_check.button_pressed = false
-	cv.tray.set_open(false)
-	var untouched: Array = g.board.filter(func(c): return c["kind"] == "deduction" and c["n"] != dn and not c.get("deleted", false)).map(func(c): return c["n"])
-	cv.show_card_menu(dn, Vector2i(200, 200))
-	cv.card_menu.id_pressed.emit(cv.CardAction.DELETE)
-	_check(g.board[dn - 1].get("deleted", false) and untouched.all(func(n): return not g.board[n - 1].get("deleted", false)) and not cv.tray.deductions().any(func(c): return c["n"] == dn), "Delete removes only the clicked deduction and refreshes its surfaces")
+	var before: int = g.board.filter(func(c): return c.get("deleted", false)).size()
+	g.command("delete %d" % dn)
+	_check(g.board.filter(func(c): return c.get("deleted", false)).size() == before, "and typing 'delete' doesn't delete one")
+	# One deleted before that, in an old save, stays out of the list.
+	g.board[dn - 1]["deleted"] = true
+	cv.refresh()
+	_listed(cv, dn, false, "a case deleted in an old save isn't in the Card List")
 	cv.state.set_view("statements")
 	cv.state.text = "zzzz"
 	cv.state.edited()
@@ -555,8 +543,8 @@ func _init() -> void:
 	await process_frame
 	_check(scene.case_view.visible and scene.case_state.selected_card == 1, "a card number in the log opens it on the case board")
 	# ...even when the board is on another view: it switches to the card's view.
-	var expected_view: String = CardModel.view_of(scene.g.board[0])
-	scene.case_state.set_view("process" if expected_view != "process" else "statements")
+	var expected_view: String = CardModel.shown_in(scene.g.board[0])
+	scene.case_state.set_view("places" if expected_view != "places" else "statements")
 	scene.case_view.visible = false
 	scene.out.meta_clicked.emit("card:1")
 	await process_frame
@@ -621,6 +609,9 @@ func _esc() -> InputEventKey:
 	e.pressed = true
 	e.keycode = KEY_ESCAPE
 	return e
+
+func _listed(cv, number: int, want: bool, label: String) -> void:
+	_check(range(cv.card_list.count()).any(func(i): return cv.card_list.meta_at(i) == number) == want, label)
 
 func _menu_labels(menu: PopupMenu) -> Array:
 	var labels: Array = []

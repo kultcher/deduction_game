@@ -22,10 +22,13 @@ const SEEDS_COUNT: int = 60
 
 ## A passive game at its day-`day` meeting, or null if it ended first. `case_script`, when given,
 ## is the script it's dealt from (a forced role, an experimental one).
-static func play_to_meeting(seed_v: int, day: int, npcs: int = 7, case_script = null):
+## `dealt`, when given, looks at the town as dealt (`dealt.call(g)`): one it turns down isn't played, which is where a search's time goes.
+static func play_to_meeting(seed_v: int, day: int, npcs: int = 7, case_script = null, dealt: Callable = Callable()):
 	var g = Game.new()
 	g.detailed_logging = false
 	g.new_case(seed_v, npcs, case_script)
+	if dealt.is_valid() and not dealt.call(g):
+		return null
 	var guard := 0
 	while g.state != "over" and guard < 600 and not (g.state == "meeting" and g.w.day >= day):
 		guard += 1
@@ -43,10 +46,11 @@ static func play_to_meeting(seed_v: int, day: int, npcs: int = 7, case_script = 
 ## The first seed whose game, at the day-`day` meeting, `pick.call(g)` finds the scenario
 ## in: {"seed", "g", ...what pick returned}, or {}. `case_script`, when given, is a Callable
 ## that makes the script each seed is dealt from (a fresh one per game).
-static func search(day: int, pick: Callable, npcs: int = 7, from: int = SEEDS_FROM, count: int = SEEDS_COUNT, case_script = null) -> Dictionary:
+## `dealt`: as in play_to_meeting. Like `pick`, it finds the setup, never the outcome under test.
+static func search(day: int, pick: Callable, npcs: int = 7, from: int = SEEDS_FROM, count: int = SEEDS_COUNT, case_script = null, dealt: Callable = Callable()) -> Dictionary:
 	var found: Dictionary = {}
 	for seed_v in range(from, from + count):
-		var g = play_to_meeting(seed_v, day, npcs, case_script.call() if case_script is Callable else case_script)
+		var g = play_to_meeting(seed_v, day, npcs, case_script.call() if case_script is Callable else case_script, dealt)
 		if g == null:
 			continue
 		found = pick.call(g)
@@ -230,7 +234,8 @@ static func sleepwalker_sighting(day: int, count: int = 3 * SEEDS_COUNT) -> Dict
 
 ## A Medium's relayed sighting held by a living good listener, from a relayer that
 ## `relayer_ok` accepts: {"listener", "teller"}. `about_listener`: the relayed sighting names
-## the listener, out on a night they were home (an invented relay of them).
+## the listener, out on a night they were home (an invented relay of them), with nothing else held that shares its weight: no Burden claimed, and no
+## other card that has them out that night (Lantern, Dec 28).
 static func relay(day: int, relayer_ok: Callable, about_listener: bool = false, from: int = SEEDS_FROM) -> Dictionary:
 	return search(day, func(g):
 		var w = g.w
@@ -248,8 +253,58 @@ static func relay(day: int, relayer_ok: Callable, about_listener: bool = false, 
 				# (Evil._fake_medium_item). Only a relay placing them away from home is the case.
 				if about_listener and str(item.get("block", "")) == l.home_block:
 					continue
+				if about_listener and not held_cards(l, func(x): return str(x.get("kind", "")) == "secret" or _has_out(x, l.id, int(item.get("night", -1)))).is_empty():
+					continue
 				return {"listener": l.id, "teller": teller.id}
 		return {}, 7, from)
+
+
+## An evil Medium bluffer's invented relay of a good person who was home, told at the day-3 meeting of a real deal: {"seed", "g",
+## "listener", "teller", "dead"}, or {}. The Demon killed a good soul on night 1; an evil member nobody has heard claim another gift
+## says that soul saw the listener out on their street that night, as Evil._fake_medium_item frames someone. The Medium is on the
+## script, undealt and unclaimed. That the evil member picks the Medium, and whom it names, is chosen here (an injection): searched for as
+## it happened, `relay` stopped finding the case in 60 seeds once the Demon chose some victims differently (the Clerk's pair, Dec 29).
+## The listener was home, lives on another street, and holds nothing else that shares the relay's weight, as `relay` asks.
+static func told_relay(from: int = SEEDS_FROM) -> Dictionary:
+	var f: Dictionary = search(3, func(g):
+		var w = g.w
+		if not "medium" in w.case_script.town or w.npcs.any(func(p): return "medium" in [str(p.role), str(p.claimed_role)]):
+			return {}
+		for dd in w.npcs:
+			if dd.alive or dd.is_evil() or str(dd.death_cause) != "demon" or int(dd.death_day) != 1:
+				continue
+			for m in w.evil_team():
+				if not m.alive or m.silenced or str(m.claimed_role) != "":
+					continue
+				for l in w.living_good():
+					if was_out(w, l, 1) or str(l.home_block) == str(dd.home_block) or float(l.npc_trust.get(m.id, 0.5)) < 0.5 \
+							or not held_cards(l, func(x): return str(x.get("kind", "")) == "secret" or _has_out(x, l.id, 1)).is_empty():
+						continue
+					return {"listener": l.id, "teller": m.id, "dead": dd.id}
+		return {}, 7, from, SEEDS_FROM + SEEDS_COUNT - from)
+	if f.is_empty():
+		return f
+	var w = f.g.w
+	var m = w.by_id[f.teller]
+	var dead = w.by_id[f.dead]
+	var entry: Dictionary = {"day": 2, "phase": 3, "role": "medium", "shared": true, "true": false,
+		"data": {"dead": dead.id, "item": {"type": "sighting", "who": f.listener, "block": str(dead.home_block), "night": 1, "lie": true}},
+		"text": "at %s's hearth, they told me they saw %s out on their street the night they died" % [dead.name, w.by_id[f.listener].name]}
+	inject_claim(m, "medium")
+	m.info_log.append(entry)
+	for l in w.living():
+		if l != m:
+			Mind.apply_info(w, l, m, entry, 1.0)
+	return f
+
+
+## Whether a held card has `id` out on `night`: a sighting of them, or a watch's report naming them.
+static func _has_out(c: Dictionary, id: String, night: int) -> bool:
+	if int(c.get("observed_at", {}).get("day", -1)) != night:
+		return false
+	if str(c.get("kind", "")) == "sighting":
+		return str(c.get("observed_at", {}).get("phase", "")) == "night" and id in c.get("subjects", [])
+	return id in load("res://sim/gifts.gd").seen_out({"role": str(c.get("content", {}).get("role", "")), "data": c.get("content", {}).get("data", {})})
 
 
 ## Counterfactual only. This copy retains the original ID and must never enter a listener ledger.

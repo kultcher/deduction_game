@@ -8,7 +8,8 @@ extends "res://sim/social_base.gd"
 ## Pick an NPC who wants a word with the player at the start of a phase, or null.
 ## `skip_id`: whoever you talked with last phase doesn't come straight back to you (playtest
 ## triage 1.8). Their noise draw still happens so the RNG stream doesn't shift.
-static func approach_candidate(w, skip_id: String = ""):
+## `heard`: called with (someone, a piece of their gossip), whether the player has heard it already (game/heard_gossip.gd). Nobody comes with that alone.
+static func approach_candidate(w, skip_id: String = "", heard: Callable = Callable()):
 	var scripted: Dictionary = load("res://sim/scripted_case.gd").approach(w)
 	if not scripted.is_empty():
 		return scripted
@@ -45,7 +46,7 @@ static func approach_candidate(w, skip_id: String = ""):
 			if hidden_new > 0 and n.trust >= Tuning.Social.APPROACH_NEWS_MIN_TRUST and unshared > 0:
 				s = (1.0 - trait_of(n, "privacy")) + n.trust - Tuning.Social.APPROACH_NEWS_OFFSET
 				a = "news"
-		if gos >= Tuning.Social.APPROACH_GOSSIP_INDISCRETION_MIN and has_gossip(w, n):
+		if gos >= Tuning.Social.APPROACH_GOSSIP_INDISCRETION_MIN and has_gossip(w, n, heard):
 			var gs = gos - Tuning.Social.APPROACH_GOSSIP_INDISCRETION_OFFSET
 			if gs > s:
 				s = gs
@@ -94,7 +95,7 @@ static func approach_teaser(w, n, agenda: String) -> Dictionary:
 	return Mind.say_voiced(n, "approach_word", "Demonologist, a word?")
 
 ## What they open with once the player accepts. Returns {lines, facts}.
-static func approach_open(w, n, agenda: String) -> Dictionary:
+static func approach_open(w, n, agenda: String, heard: Callable = Callable()) -> Dictionary:
 	var lines: Array = []
 	var facts: Array = []
 	match agenda:
@@ -120,8 +121,10 @@ static func approach_open(w, n, agenda: String) -> Dictionary:
 				lines.append(Mind.say_voiced(n, "approach_frame_warn", canonical_warn, {"subject": sg.name, "reason": reason_s}))
 				facts.append({"kind": "opinion", "subject": [sg.id], "source": n.id, "text": "%s warned you about %s." % [n.name, sg.name]})
 		"gossip":
+			var g = gossip_item(w, n, heard)
+			if g.get("none", false):
+				return {"lines": [], "facts": [], "no_gossip": true}   # gone stale since they offered: the game finds something small (game/small_talk.gd)
 			lines.append(Mind.say_voiced(n, "approach_open_gossip", "You'll want to hear this."))
-			var g = gossip_item(w, n)
 			lines += g["lines"]
 			facts += g["facts"]
 	return {"lines": lines, "facts": facts}
@@ -135,7 +138,7 @@ static func _gossip_items(w, n) -> Array:
 			out.append(["secret", owner])
 	for i in range(n.hearsay.size() - 1, -1, -1):
 		var h: Dictionary = n.hearsay[i]
-		if n.told_to.has("player|hs:%d" % i) or h.get("public", false) or Gifts.withdrawn(h.get("entry", {})) or h.get("about", "") == n.id:
+		if n.told_to.has("player|hs:%d" % i) or h.get("public", false) or Gifts.withdrawn(h.get("entry", {})) or not Gifts.may_pass_on(w, h.get("entry")) or h.get("about", "") == n.id:
 			continue
 		# Under the spell, nothing against the beloved, to the Demonologist either (Codex on #654).
 		if n.secret_mod == "unrequited" and h["kind"] in ["reading", "sighting"]:
@@ -161,10 +164,14 @@ static func _gossip_items(w, n) -> Array:
 			out.append(["hearsay", i])
 	return out
 
+## What n could tell that the player hasn't heard from anyone (`heard`, as in approach_candidate).
+static func _news(w, n, heard: Callable) -> Array:
+	return _gossip_items(w, n).filter(func(it): return not (heard.is_valid() and heard.call(n, it)))
+
 ## Whether n has gossip it can really tell. A hinted gift whose source it hides isn't: tell_hearsay gives nothing
 ## for one, and the player would spend the phase on "I thought I had something" (playtest 84166, finding 1).
-static func has_gossip(w, n) -> bool:
-	return _gossip_items(w, n).any(func(it): return it[0] == "secret" or _can_tell(w, n, int(it[1])))
+static func has_gossip(w, n, heard: Callable = Callable()) -> bool:
+	return _news(w, n, heard).any(func(it): return it[0] == "secret" or _can_tell(w, n, int(it[1])))
 
 static func _can_tell(w, n, i: int) -> bool:
 	var h: Dictionary = n.hearsay[i]
@@ -174,8 +181,8 @@ static func _can_tell(w, n, i: int) -> bool:
 ## never one they've already told you or one the whole town heard at a meeting.
 ## A secret takes a roll, which leaves the way open to other news. With no other, having come to the player with
 ## it, n tells it (playtest 84166, finding 1).
-static func gossip_item(w, n) -> Dictionary:
-	var items: Array = _gossip_items(w, n)
+static func gossip_item(w, n, heard: Callable = Callable()) -> Dictionary:
+	var items: Array = _news(w, n, heard)
 	var other_news: bool = items.any(func(it): return it[0] == "hearsay" and _can_tell(w, n, int(it[1])))
 	var last_secret: String = ""
 	for it in items:
@@ -208,7 +215,7 @@ static func gossip_item(w, n) -> Dictionary:
 		var told: Dictionary = tell_hearsay(w, n, int(it[1]))
 		if not told.is_empty():
 			return told
-	return {"lines": [Mind.say_voiced(n, "gossip_empty", "...Well, I thought I had something. The price of bread, mostly.")], "facts": []}
+	return {"lines": [], "facts": [], "none": true}
 
 
 ## Tells the player hearsay item i of n's ({lines, facts}), marking it told; {} when it isn't one to
@@ -288,7 +295,8 @@ static func answer_about_role(w, n, role: String) -> Dictionary:
 	var facts: Array = []
 	var rn = C.role_name(role)
 	var mine: String = w.evil_plan["bluffs"][n.id] if n.is_evil() else n.role
-	if mine == role and (n.claim_public or n.max_tier >= 3):
+	var lie: String = load("res://sim/safety_lie.gd").standing(n)
+	if mine == role and load("res://sim/safety_lie.gd").player_knows(n):
 		lines.append(Mind.say_voiced(n, "role_query_self", "That would be me."))
 		return {"lines": lines, "facts": facts}
 	# A general question about the town, but it touches their own gift: a small chance they
@@ -297,7 +305,12 @@ static func answer_about_role(w, n, role: String) -> Dictionary:
 		var p = Tuning.Social.ROLE_OWN_UP_BASE + Tuning.Social.ROLE_OWN_UP_TRUST_SCALE * n.trust
 		var out = w.decision_roll(n, "own_up_to_gift", p, {"trust": n.trust})
 		w.dlog.think(n.id, "about_role", "Asked who holds their own gift (%s): owns up? -> %s (p=%.2f)." % [role, "yes" if out else "no", p])
-		if out:
+		# Caught out at night, it doesn't own up to a gift that stays home: that would be a refusal nobody else gives here, or
+		# another gift's name. It answers as someone who won't say, or as someone else once it has taken another (Bailiff on #1540).
+		if out and n.is_evil() and not load("res://sim/caught_out.gd").asked_gift(w, n).is_empty():
+			out = false
+			mine = w.evil_plan["bluffs"][n.id]
+		if out and (lie == "" or Mind._target_tier(w, n) >= 3):   # lying to the town, it owns up only to someone it would trust with the truth
 			n.pressed_today -= 1  # answer_gift counts the question again
 			return Mind.answer_gift(w, n, maxi(2, Mind._target_tier(w, n)))
 	var public: Array = w.standing_claims().filter(func(c): return c["role"] == role and w.by_id[c["who"]].alive).map(func(c): return w.by_id[c["who"]].name)
@@ -321,7 +334,7 @@ static func answer_about_role(w, n, role: String) -> Dictionary:
 		else:
 			lines.append(Mind.say_voiced(n, "role_query_unknown", "I couldn't tell you who the %s is." % rn, {"role": rn}))
 	else:
-		var line_dict: Dictionary = Mind.say(n, " ".join(PackedStringArray(voiced_chunks)))
+		var line_dict: Dictionary = Mind.say_all(n, voiced_chunks)
 		line_dict["statement"] = text
 		lines.append(line_dict)
 	return {"lines": lines, "facts": facts}
@@ -332,7 +345,7 @@ static func answer_about_role(w, n, role: String) -> Dictionary:
 ## a guess never eliminates anyone, and each wrong guess costs a little more trust.
 static func answer_is_role(w, n, role: String) -> Dictionary:
 	# Route before on_question: gift answers own both fatigue and disclosure.
-	if (n.claim_public or n.max_tier >= 3) and n.claimed_role == role:
+	if (n.claim_public or n.max_tier >= 3) and (n.claimed_role == role or (load("res://sim/safety_lie.gd").standing(n) != "" and n.role == role and load("res://sim/safety_lie.gd").player_knows(n))):
 		return Mind.answer_gift(w, n)
 	Mind.on_question(w, n)
 	var mine: String = w.evil_plan["bluffs"][n.id] if n.is_evil() else n.role
@@ -351,7 +364,9 @@ static func answer_is_role(w, n, role: String) -> Dictionary:
 			"" if first else " (no bonus: you guessed wrong before)"])
 		# Willing, it owns up. Short of that, the same deflection as a wrong guess, not a hint
 		# that tells a right guess from a wrong one (playtest 52102, Michael, Nov 27).
-		if tier >= 3:
+		# Nor does someone caught out at night whose gift stays home: refusing in other words would tell the player the guess was right,
+		# as nobody good who'd been guessed right would (Bailiff on #1540).
+		if tier >= 3 and (not n.is_evil() or load("res://sim/caught_out.gd").asked_gift(w, n).is_empty()):
 			n.pressed_today -= 1  # answer_gift counts the question again
 			return Mind.answer_gift(w, n, mini(tier, 4))
 	else:
@@ -368,7 +383,9 @@ static func answer_is_role(w, n, role: String) -> Dictionary:
 	if n.role_guesses == 2:
 		line = "You're grasping at straws, and I'm running out of patience."
 		guess_key = "guess_2"
-	var lines: Array = [Mind.say_voiced(n, guess_key, line)]
+	# How many questions they've had today picks between a voice's two wordings. It goes up on a right guess and a wrong one alike, so the
+	# choice tells nothing, as the count of wrong guesses would (Desmond's third guess: Michael, Dec 28).
+	var lines: Array = [Mind.say_voiced(n, guess_key, line, {"asked": n.pressed_today})]
 	# A rattled NPC may show the press's nervous tell: likelier on a right guess, never proof
 	# (Michael, Nov 27).
 	var comp: float = trait_of(n, "composure")
@@ -429,7 +446,7 @@ static func heard_about_role(w, n, role: String) -> Dictionary:
 			elif str(it.get("kind", "")) == "heard_claim":
 				evil_claims.append([str(it["about"]), str(it.get("role", ""))])
 	for h in heard_list:
-		if str(h.get("kind", "")) != "reading" or not (h.get("entry") is Dictionary) or h.get("public", false) or Gifts.withdrawn(h["entry"]):
+		if str(h.get("kind", "")) != "reading" or not (h.get("entry") is Dictionary) or h.get("public", false) or Gifts.withdrawn(h["entry"]) or not Gifts.may_pass_on(w, h["entry"]):
 			continue
 		var e: Dictionary = h["entry"]
 		var src = w.by_id.get(str(h.get("from", "")))

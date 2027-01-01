@@ -169,6 +169,8 @@ static func _prepare_impl(current: Dictionary, presentations: Dictionary, ledger
 	if with_cases:
 		input.listener.connections["cases"] = input.listener.connections.get("nominations", []).duplicate(true) + stored_cases
 		input.listener.connections["brought"] = brought_by_premise(owners, stored_cases)
+		if input.listener.has("recency"):
+			input.listener.recency["brought_against"] = brought_against(owners, presentations)
 	for entry in ledger.values():
 		var meta: Dictionary = entry.get("meta", {})
 		if meta.get("kind") != "defence" or meta.get("scope", {}).get("type") != "challenge":
@@ -291,6 +293,10 @@ static func _prepare_impl(current: Dictionary, presentations: Dictionary, ledger
 		elif kind == "tell" and _overlaps(entry, input.evidence):
 			if meta.has("workshop_card") and supported(meta.workshop_card) and facts.has(meta.workshop_card.id):
 				owned[eid] = true
+			elif meta.has("workshop_card") and entry.get("effects", []).is_empty():
+				# The same card, told as well as cited, but it weighs nothing (a Medium who "learned nothing they hadn't already told us"):
+				# context only. Refusing it used to refuse everything else the listener held (Dec 27, found planning "why you lost").
+				owned[eid] = true
 			else:
 				issues.append("Overlapping card testimony lacks an exact original receipt: " + eid)
 	# Unsupported effects can coexist only when their reading source is separate.
@@ -332,6 +338,8 @@ static func _prepare_impl(current: Dictionary, presentations: Dictionary, ledger
 		var player_weight: float = clampf(rel_base + rel_slope * player_cred, rel_base, 1.0)
 		prepared.listener.trust = 0.5
 		prepared.listener["player_credibility"] = player_cred
+		if input.listener.has("believes_lies"):
+			prepared.listener["believes_lies"] = input.listener.believes_lies.duplicate()   # the grade's "if the town believes X lied"
 		prepared.listener["per_card_source_trust"] = true
 		var adapted = {}
 		for card in prepared.view.cards:
@@ -511,7 +519,7 @@ static func _prepare_impl(current: Dictionary, presentations: Dictionary, ledger
 static func supported(receipt: Dictionary) -> bool:
 	if receipt.get("kind") == "info" and receipt.get("content", {}).get("role") == "medium":
 		var item: Dictionary = receipt.content.get("data", {}).get("item", {})
-		return item.get("type") in ["reading", "sighting", "home", "guard"]
+		return item.get("type") in ["reading", "sighting", "home", "guard", "gift", "burden"]
 	return (receipt.get("kind") == "info" and receipt.get("content", {}).get("role") in Assess.ROLES) or (receipt.get("kind") == "claim" and receipt.content.get("role") in Assess.C.GOOD_ROLES) or (receipt.get("kind") == "sighting" and receipt.observed_at.phase in ["morning", "afternoon", "evening", "night"]) or (receipt.get("kind") in ["alibi", "own_face"] and receipt.observed_at.phase == "night") or receipt.kind in ["conversation", "home", "work", "haunt", "trait", "bond", "totem", "trace", "vigil", "quiet", "death", "execution", "martyr", "knell", "secret", "silenced", "refusal", "hint", "nomination", "ward", "scorched_sigil", "watch_log", "claim_withdrawn"]
 
 static func endorsed_facts(snapshot: Dictionary, number: int, path: Array = []) -> Array:

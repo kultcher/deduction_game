@@ -136,7 +136,8 @@ This is where the player spends the most time, so it gets the most care, and the
 | Pick up a card | 817549 PickupCard03 | Any card drag starting (`sfx.gd`, the drag notifications) |
 | Drop a card | 571576 card deal, played softer (Michael: "a bit too strong") | The drag ending, unless the card went into the Workshop |
 | Card into the Workshop | A paper slide Michael cut from Old_book.ogg | `workshop_drawer.gd` `add_card` and a multi-card drop |
-| Link two cards | 288932 knot-tieing (toefur), boosted | `case_workshop_canvas.gd`, when a link is made; a refused link plays Refuse |
+| Link two cards | The board's tack, as for new evidence (Michael, Dec 26; it replaces 288932 knot-tieing) | `case_workshop_canvas.gd`, when a link is made by hand, timed to the tack going in; a refused link plays Refuse |
+| Cut a string | 755155 scissor sound (8bid9537, CC0; found by Michael, Dec 26), one closing snap | `live_case_workshop.gd` `cut_string()`, as the string is cut |
 | File a case | 759526 wax seal, the press only | `live_case_workshop.gd` `_file()`; a refused filing plays Refuse |
 
 Licences: all CC0 or public domain (Old_book.ogg, per Michael, Dec 19) except the tack, which is
@@ -366,7 +367,7 @@ directly.
 | 2 | **Surprised** | A counter-claim, a case that catches them out | A short sharp gasp; can share Concerned's at first |
 | 2 | **Thinking** | Before answering a question about someone | "Hmm…", drawn out |
 | 2 | **Agree** | The meeting chime-ins | "Mm-hm.", "Aye." |
-| 3 | **Laugh** | A joke (Kiran, Fenwick and Jory will want this most) | One short laugh |
+| 3 | **Laugh** | A joke (Kiran, Finnegan and Jory will want this most) | One short laugh |
 | 3 | **Nervous** | Lying (only where their expression already shows it) | A throat cleared, a swallow |
 
 So: **5 core sounds × 2 variants × 15 characters = 150 short clips** for priority 1. Priority 2
@@ -382,21 +383,21 @@ from the start. The shared-type shortcut isn't needed.
 | Agnes | Warm village widow, knows everyone's business | Older woman, warm, lots of "oh"s and clucks |
 | Bartholomew | Broad-shouldered, few words | Deep man; mostly "hm"s, very few sounds |
 | Constance | Composed and appraising, offended dignity | Older woman, crisp; a cool "hm", a restrained sigh |
-| Dorian | Twitchy young man, sleeps badly | Young man, quick breaths, nervous |
+| Desmond | Twitchy young man, sleeps badly | Young man, quick breaths, nervous |
 | Edda | Cheerful, practical, hard to rattle | Woman, bright "ah!", rarely gasps |
-| Fenwick | Jovial storyteller | Older man, chuckles, theatrical sighs |
+| Finnegan | Jovial storyteller | Older man, chuckles, theatrical sighs |
 | Greta | Sharp-eyed, suspicious of outsiders | Woman, clipped "hmph", tuts |
-| Hollis | Old scholar who weighs every word | Old man, long thoughtful "hmm" |
-| Isolde | Soft-spoken peacemaker, easily frightened | Soft woman, small gasps, quiet |
+| Howell | Old scholar who weighs every word | Old man, long thoughtful "hmm" |
+| Isobel | Soft-spoken peacemaker, easily frightened | Soft woman, small gasps, quiet |
 | Jory | Cheerful lad, never stops moving | Young, quick laugh, breathless |
 | Kiran | Affable wit | Man, a dry chuckle for nearly everything |
 | Lian | Blunt, practical | Woman, short exhales, no fuss |
-| Merrin | Comic catastrophist | Big gasps, dramatic sighs |
+| Merritt | Comic catastrophist | Big gasps, dramatic sighs |
 | Nisha | Patient, observant | Woman, measured "mm" |
 | Odette | Quiet, dry, her own woman | Low, sparse; a dry "huh" |
 
-**Composure matters.** A character with high composure (Edda, Hollis, Nisha) makes fewer and
-quieter sounds. A low-composure character (Dorian, Merrin, Isolde) makes more of them. The game
+**Composure matters.** A character with high composure (Edda, Howell, Nisha) makes fewer and
+quieter sounds. A low-composure character (Desmond, Merritt, Isobel) makes more of them. The game
 already uses composure to decide whether a mood shows on the face, and the voice could follow the
 same rule: when the face hides it, so does the voice.
 

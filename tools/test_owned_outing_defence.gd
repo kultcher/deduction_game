@@ -34,7 +34,7 @@ func _init() -> void:
 	for evil in [false, true]:
 		_case(evil)
 	_relay()
-	_wakeman()
+	_not_seen()
 	_not_yet_admitted()
 	_routine()
 	print("Owned outing defence: %d checks, %d failures" % [checks, fails])
@@ -42,15 +42,15 @@ func _init() -> void:
 
 
 ## A defender accused on the watcher's lists for `nights`, having admitted being out on `owned`. `really_out`: the
-## nights it was out, admitted or not. `watcher`: the gift that names it, a Night Watch or a Wakeman.
-func _defend(evil: bool, nights: Array, owned: Array, claim: String = "", home: Array = [], unrequited: bool = false, really_out: Array = owned, watcher: String = "nightwatch") -> Dictionary:
+## nights it was out, admitted or not.
+func _defend(evil: bool, nights: Array, owned: Array, claim: String = "", home: Array = [], unrequited: bool = false, really_out: Array = owned) -> Dictionary:
 	var found: Dictionary = Seeds.search_deal(func(dg):
-		var watches: Array = dg.w.living_good().filter(func(n): return n.role == watcher)
+		var watches: Array = dg.w.living_good().filter(func(n): return n.role == "nightwatch")
 		var homes: Array = dg.w.living_good().filter(func(n): return not C.ROLES[n.role].get("night_walk", false) and n.secret_mod == "" and n.home_block != "docks")
 		if watches.is_empty() or homes.is_empty() or dg.w.minion() == null:
 			return {}
-		return {"watch": watches[0].id, "good": homes[0].id}, 10, Seeds.SEEDS_FROM, 400, _dealt_from.bind(watcher) if watcher != "nightwatch" else null)
-	check(not found.is_empty(), "a deal with a real %s, a good soul at home and a Minion (setup only)" % C.role_name(watcher))
+		return {"watch": watches[0].id, "good": homes[0].id}, 10, Seeds.SEEDS_FROM, 400)
+	check(not found.is_empty(), "a deal with a real %s, a good soul at home and a Minion (setup only)" % "Night Watch")
 	if found.is_empty():
 		return {"moves": [], "lines": [], "text": ""}
 	var g = found.g
@@ -64,21 +64,21 @@ func _defend(evil: bool, nights: Array, owned: Array, claim: String = "", home: 
 				m.beliefs = []
 				m.known_claims = {}
 	var watch = w.by_id[found.watch]
-	Seeds.inject_claim(watch, watcher)
+	Seeds.inject_claim(watch, "nightwatch")
 	var d = w.minion() if evil else w.by_id[found.good]
 	if not evil and not really_out.is_empty():
 		Seeds.make_unrequited(w, d, "docks")
 	d.traits["confidence"] = 0.9  # the voice that calls the reader a liar
 	var spoken: Array = []
 	for nd in nights:
-		var e: Dictionary = {"day": nd, "role": watcher, "data": {"block": "docks", "seen": [d.id]} if watcher == "nightwatch" else {"block": "docks", "who": d.id, "out": true}, "true": not evil or nd in really_out,
+		var e: Dictionary = {"day": nd, "role": "nightwatch", "data": {"block": "docks", "who": d.id, "out": true}, "true": not evil or nd in really_out,
 			"text": "I watched the Docks: I saw %s out" % d.name, "shared": true}
 		watch.info_log.append(e)
 		d.history[w.time_key(nd, C.NIGHT)] = "night:docks" if nd in really_out else "home:" + d.home_block
 		for l in w.living():
 			if l != watch:
 				Mind.apply_info(w, l, watch, e, 0.8)
-		spoken.append({"kind": "info", "source": watch.id, "subject": [d.id], "role": watcher, "data": e.data, "day": nd, "text": e.text})
+		spoken.append({"kind": "info", "source": watch.id, "subject": [d.id], "role": "nightwatch", "data": e.data, "day": nd, "text": e.text})
 	for nd in owned:
 		Press._own_night_account(w, d, nd, "docks")
 	if claim != "":
@@ -97,23 +97,13 @@ func _defend(evil: bool, nights: Array, owned: Array, claim: String = "", home: 
 	return res
 
 
-## The Default script with `watcher`, an experimental gift, in the Night Watch's place.
-static func _dealt_from(watcher: String):
-	var s = ScriptDef.default_script()
-	s.town = s.town.map(func(r): return watcher if r == "nightwatch" else r)
-	s.forced = [watcher]
-	return s
-
-
-## Really out, and not yet admitted: a good soul says the watcher saw true, whichever gift saw it (Beadle on #1408).
+## Really out, and not yet admitted: a good soul says the watcher saw true (Beadle on #1408).
 ## At home, it doesn't.
 func _not_yet_admitted() -> void:
-	for watcher in ["nightwatch", "wakeman"]:
-		var who: String = C.role_name(watcher)
-		var res: Dictionary = _defend(false, [1], [], "", [], false, [1], watcher)
-		check("saw true" in res.statement and not "lying" in res.moves and not "misled" in res.moves, "%s, really out and not yet admitted: it says they saw true (%s: %s)" % [who, str(res.moves), res.text])
-		res = _defend(false, [1], [], "", [], false, [], watcher)
-		check(not "saw true" in res.statement, "%s, at home: it doesn't (%s: %s)" % [who, str(res.moves), res.text])
+	var res: Dictionary = _defend(false, [1], [], "", [], false, [1])
+	check("saw true" in res.statement and not "lying" in res.moves and not "misled" in res.moves, "really out and not yet admitted: it says they saw true (%s: %s)" % [str(res.moves), res.text])
+	res = _defend(false, [1], [], "", [], false, [])
+	check(not "saw true" in res.statement, "at home: it doesn't (%s: %s)" % [str(res.moves), res.text])
 
 
 func _case(evil: bool) -> void:
@@ -131,7 +121,7 @@ func _relay() -> void:
 	g.detailed_logging = false
 	g.new_case(7350, 10)
 	var d = g.w.living_good()[0]
-	var list: Dictionary = {"day": 1, "role": "nightwatch", "data": {"block": "docks", "seen": [d.id]}}
+	var list: Dictionary = {"day": 1, "role": "nightwatch", "data": {"block": "docks", "who": d.id, "out": true}}
 	var relay: Dictionary = {"day": 2, "role": "medium", "data": {"item": {"type": "reading", "entry": list}}}
 	check(not MindDefence.outing_explained(g.w, d, list) and not MindDefence.outing_explained(g.w, d, relay), "nothing admitted, nothing owned")
 	d.dialogue_memory["night_accounts"] = {"1": {"kind": "alibi", "home": true}}
@@ -142,23 +132,19 @@ func _relay() -> void:
 	check(not MindDefence.outing_explained(g.w, d, list) and not MindDefence.outing_explained(g.w, d, relay), "one for another night doesn't")
 
 
-## A Wakeman's word that it saw someone out is a sighting of them, as the list is (stand-in review of #1408); its word
-## that it didn't see them owns nothing.
-func _wakeman() -> void:
+## "I didn't see them" owns nothing, and needs no explaining (stand-in review of #1408).
+func _not_seen() -> void:
 	var g = Game.new()
 	g.detailed_logging = false
 	g.new_case(7350, 10)
 	var d = g.w.living_good()[0]
-	var word := func(out: bool) -> Dictionary: return {"day": 1, "role": "wakeman", "data": {"block": "docks", "who": d.id, "out": out}}
-	check(not MindDefence.outing_explained(g.w, d, word.call(true)), "a Wakeman's sighting, nothing admitted: nothing owned")
 	d.dialogue_memory["night_accounts"] = {"1": {"kind": "secret", "owner": d.id}}
-	check(MindDefence.outing_explained(g.w, d, word.call(true)) and MindDefence.outing_explained(g.w, d, {"day": 2, "role": "medium", "data": {"item": {"type": "reading", "entry": word.call(true)}}}), "a confession for that night owns it, relayed or not")
-	check(not MindDefence.outing_explained(g.w, d, word.call(false)), "\"I didn't see them\" needs no explaining")
+	check(not MindDefence.outing_explained(g.w, d, {"day": 1, "role": "nightwatch", "data": {"block": "docks", "who": d.id, "out": false}}), "\"I didn't see them\" needs no explaining")
 
 
 ## What an owned routine explains, and what a gift out only on some nights doesn't.
 func _routine() -> void:
-	var list := func(d, nd: int) -> Dictionary: return {"day": nd, "role": "nightwatch", "data": {"block": "docks", "seen": [d.id]}}
+	var list := func(d, nd: int) -> Dictionary: return {"day": nd, "role": "nightwatch", "data": {"block": "docks", "who": d.id, "out": true}}
 	var g = Game.new()
 	g.detailed_logging = false
 	g.new_case(7350, 10)

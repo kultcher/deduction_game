@@ -2,10 +2,10 @@
 
 A single-player social deduction game inspired by Blood on the Clocktower. You are a
 Demonologist summoned to a small town where a demon has taken a host. Minions serve it (one
-of the Poisoner, Breathstealer, Revenant and Scion in a 7-person town, two in a 10-person
-town), and one innocent townsperson carries a secret (Delusional, Marked, Secret Lovers or
-Sleepwalker) that muddies their gift or puts them out at
-night. Over six days (seven
+of the Changeling, Poisoner, Revenant and Scion in a 7-person town, two in a 10-person
+town), and one innocent townsperson carries a Burden (Delusional, Marked, Unrequited or
+Ill-Omened) that muddies the case: a gift that misleads, a false look of guilt, a night out,
+or bad luck for the town if they hang. Over six days (seven
 townsfolk) or eight (ten) you question townsfolk, search crime scenes, listen to gossip and
 sway the town's votes, until the demon's host hangs or the town falls.
 
@@ -27,9 +27,9 @@ Requires Godot 4.7.2 .NET (the version the project and tests use) and the .NET 8
 After pulling, build the C# solver once (`dotnet build Demonologist.csproj -c Debug`) and
 run Godot with `--headless --path . --import` so new art is imported.
 
-**In the editor:** open the project and press Play. The **New Case** screen asks for the
-town population (7 or 10), then a script (the Default, one you saved, or a custom one from
-the script editor), then Start. **More ▸ New case** brings it back. Everything can be done
+**In the editor:** open the project and press Play. The **New Case** screen asks for a
+script (Lesser Evils, The Usual Sinners, Dynamic, or a custom one you make or load), then the case number,
+town population (7 or 10) and Storyteller, then Start. **More ▸ New case** brings it back. Everything can be done
 with the mouse; the typed prompt still works as a fallback.
 
 - **Title bar:** day and phase, **Town** / **Case board** / **Notes** / **Roles** /
@@ -63,10 +63,9 @@ with the mouse; the typed prompt still works as a fallback.
   about them.
 - **The case board** is a full screen of its own: three views (**Places & sightings**,
   **Statements**, **Process**), pan and zoom, day navigation, filter chips, and red strings
-  between related cards. Overlays from the bottom-left dock (**Card List**, **Profile**,
+  between related cards. Overlays from the bar along the bottom (**Card List**, **Profile**,
   **Notes**, **Roles**) can be moved and resized. Right-click a card to add it to the Case
-  Workshop or hide it. Filed cases wait in a tray under the grid and pin to the board
-  where you drop them.
+  Workshop or hide it. The Card List holds your filed cases too.
 - **The Case Workshop** slides out from the case board's right edge (drag or click its
   handle; **More > Case Workshop** opens it). Double-click or drag board cards onto it;
   drag them back out to remove them. Build a case there: a premise (click its fields to
@@ -161,7 +160,7 @@ You get one action per phase. `help` lists every command in the current build.
 | Town meeting | `present <case#>` (once: everyone hears it), `nominate <name> [#case / raw]` (once; rests on your latest filed case against them unless you pick another or go `raw`), `declare walker` / `declare hexer` (scripts with both kinds of Demon: tells the town which it faces, once a day; changing it costs credibility), `wait` (let the town nominate), `done` (close the meeting, once a `wait` finds no more nominations) |
 | On a nomination | `press role`, `press night [N]`, `press card <#>` or `press skip` (one public question, before the town speaks), `hear` (let the town speak), then `accuse [card#]` or `defend [card#]` (one statement), `clemency` (once per case), `vote yes` / `vote no` (the town speaks first if it hasn't) |
 | Night | `vigil <block>`, `ward <name>` (once per case), `sleep` |
-| Case work (any time) | cases are built in the Case Workshop (mouse only); `hide <#>`, `unhide <#>`, `showhidden`, `delete <#>` (filed cases only), `note <name> <text>`, `guess <name> <role / evil / good> [1-4]` |
+| Case work (any time) | cases are built in the Case Workshop (mouse only); `hide <#>`, `unhide <#>`, `showhidden`, `note <name> <text>`, `guess <name> <role / evil / good> [1-4]` |
 | After the case | `grimoire`, `grimoire lies` |
 
 Names and places accept prefixes (`talk bart`, `go tav`). Crime scenes appear as
@@ -174,21 +173,30 @@ locations (`go scene_greta`, or `go greta`).
 its icon and who has claimed it. The Default script draws from fifteen good gifts
 (Archivist, Clerk, Dowser, Gravedigger, Lamplighter, Martyr, Medium, Night Watch,
 Psychologist, Rumormonger, Seer, Sexton, Surveyor, Veteran, Warden); custom scripts can
-add the Augur, Chronicler, Confessor, Executor, Magistrate, Monitor and Registrar. The minions:
+add the Chronicler, Magistrate, Monitor and Registrar, and the experimental Augur, Confessor,
+Coroner, Diviner and Gainsayer. The minions:
 
 - **Poisoner:** each night one person's gift fails or lies until the next night.
-- **Breathstealer:** once a day silences someone on its block from that evening's meeting
-  to the next; the silenced can't claim, testify, nominate or answer you (they still
-  vote, and a card you show them still moves their beliefs).
+- **Changeling:** each night walks every block wearing one person's face; anyone who glimpses
+  it sees that person.
 - **Revenant:** hides a totem somewhere. Hanged with a totem hidden, it turns a good
   yes-voter evil. `search` at the totem's location burns it.
 - **Scion:** becomes the demon if the demon is executed while five or more are alive.
 - **Maniac** (experimental, not dealt automatically, never on a script with the Scion): hunts and kills in the demon's place
   while alive; the demon stays home.
 
-Two kinds of Demon: the **Demon** walks to its victim's home at night; the **Hexer**
-(experimental, custom scripts) never walks, but hexes a public place by day, and one of
-its good regulars dies that night. On a script with both, `declare walker` /
+Four kinds of Demon, all but the first experimental (custom scripts, or a Dynamic script that
+allows experimental Demons):
+
+- **Demon:** walks to its victim's block each night and kills one person.
+- **Breathstealer:** each night walks to someone's home; that person is silenced the next day
+  and dies the following night.
+- **Vindictus:** kills as the Demon does. If a Minion was hanged that day, it can't be seen
+  out that night.
+- **Hexer:** never walks, but hexes a public place by day; one of the good people who work or
+  idle there dies that night.
+
+On a script with the Hexer and a walking kind, `declare walker` /
 `declare hexer` at a meeting tells the town which to look for.
 
 Evil knows each other and bluffs good gifts not in play. Full rules: DESIGN
@@ -300,6 +308,7 @@ sim/gifts.gd      what each reading says in general terms (who it points at, cle
 sim/deduction.gd  the conclusion vocabulary, assertions and filing checks for cases
 sim/npc.gd        one NPC's state (receipts, suspicion, rapport, credibility, claims)
 sim/storyteller_deal.gd  the deal: every case is dealt here (soft-scored legal deals)
+game/card_picks.gd  the player's picks on a case's cards, scored against the truth
 sim/ability_log.gd  the hidden record of which abilities chose whom, for the Coroner
 sim/storyteller.gd  the Storyteller's nightly lean, which role code asks when it has a choice
 sim/world.gd      case setup, schedules and the day phases; World's state and
@@ -329,6 +338,15 @@ sim/borrowed_face.gd  a witness saying aloud that the Changeling may have worn s
 sim/confront.gd   how someone answers when the player confronts them with a secret
 sim/fabrication_check.gd  whether a fabricated reading would point the town at its teller
 sim/lie_guilt.gd  how sure an NPC is that a claim about itself was a lie, not an honest slip
+sim/evil_teamwork.gd  the Poisoner and the Demon planning together: evening meetings, shared targets
+sim/caught_out.gd, denied_excuse.gd
+                  evil's bluffs meeting the facts: a bluff that explains a night it was seen out, excuses already ruled out
+sim/relay_contest.gd, own_face.gd, stayed_in.gd, gainsayer_callout.gd
+                  things said before the town: "That isn't what they told me", "I saw my own
+                  face", "You never left your house", a Gainsayer calling out a burden claim
+sim/safety_lie.gd, take_back.gd
+                  good people lying to stay safe, and taking a claim back; only with "Good
+                  townsfolk may lie" on
 sim/presentation_reply.gd  replies to speech the Workshop doesn't judge; evil's mask
 sim/npc_questions.gd, answer_disclosure.gd, player_words.gd
                   the town asks back: who asks the player what, what the player's answer draws
@@ -363,6 +381,15 @@ workshop/reasoner_search.gd
                   the parts of Jury, ReasonAttribution, SharedLedger, LiveAssessment and
                   Reasoner (#995): each is one inheritance chain under the file that keeps
                   the class's name, so its functions are unchanged
+workshop/watch_reports.gd, lamp_answer.gd, coroner_list.gd, withdrawn_claims.gd
+                  how the judge reads a watch's list, a Lamplighter answered by role, a
+                  Coroner's list, and a claim taken back
+workshop/maniac.gd, dark_nights.gd
+                  the Maniac's hunting nights, and nights the Demon couldn't be seen on (Vindictus)
+workshop/burden_case.gd, reply_reason.gd
+                  the "X holds a Burden" premise, and why a case moved the listener who heard it
+workshop/case_assumptions.gd, canvas_tabs.gd
+                  what a case takes for granted, and one canvas split into one premise a tab
 workshop/live_activity_base.gd, live_activity_profiles.gd, live_activity_pack.gd,
    live_activity_factors.gd
                   LiveActivity's constants, movement inputs and per-person profiles, the C#
@@ -386,6 +413,12 @@ game/score.gd          the score at the end of a case: every objective and its p
 game/reveal_frames.gd  what the end-of-game reveal says about evil's frames and the Changeling's faces
 game/game_questions.gd  puts the town's questions to the player and records the answers
 game/case_lift.gd      the badge behind a stored case's lift (the Test juror's grade)
+game/case_choices.gd, case_words.gd
+                  the card choices that can matter (the gold outline), and why a case can't be
+                  judged, in the player's words
+game/case_pulls.gd, case_news.gd
+                  the cards that pull a case's grade hardest, and how much of it is old news
+game/why_lost.gd       "Why you lost": what your own board pointed to (shown after a loss)
 game/influence_record.gd, influence_evidence.gd, influence_attribution.gd
                   post-case observations of who swayed whom, never read by a decision, for
                   the reveal's influence report (ui/reveal/influence_*.gd)
@@ -396,29 +429,43 @@ sim/build_info.gd, addons/build_stamp/
 ui/main.gd        town screen (ui/main.tscn): its state, the command flow and the log
 ui/main_layout.gd, main_actions.gd, main_pickers.gd, main_roles.gd
                   the screen's layout, the action pane, its menus, the script sheet
-ui/new_case_screen.gd, script_editor.gd   the New Case screen and the script editor
-ui/map_view.gd    painted map            ui/meeting_view.gd  meeting circle
+ui/script_select.gd, script_card.gd, new_case_screen.gd, script_editor.gd
+                  a new case: the scripts as cards, their setup pages, the script editor
+ui/map_view.gd    painted map, with map_layout/ (placed markers and lamps), map_air.gd
+                  (weather, smoke) and map_mourning.gd (the town after each death)
+ui/meeting_view.gd  meeting circle, with meeting_green.gd (the hanging green), vote_hands.gd
+                  (raised hands) and block_panel.gd (who's on the block)
+ui/trace_solver_maniac.gd  the Trace Solver's extra pieces for a script with the Maniac
 ui/day_conversation_view.gd  conversations with VN portraits
+ui/firelight.gd   firelight in the bakery, forge and tavern
 ui/paper_puppet.gd, puppet_portrait.gd, puppets/
                   paper-puppet portraits (a rig per character) in the conversation view
 ui/main_toolkit.gd  the player's own abilities window (the Ward, Clemency, the Lookout)
 ui/deliberating_overlay.gd  the progress card shown while a slow command runs
+ui/worker_guard.gd  keeps the screen off the game while a slow command runs on its own thread
 ui/case_notes_store.gd  the player's free-form notes, saved per case (number, town size, script)
 ui/player_profile.gd    whose saved things these are: one default profile until profiles arrive
 ui/archive/             Past Cases (archive_screen.gd), its figures (case_record.gd), old logs read in (log_import.gd), finished cases kept as files (case_archive.gd) and the plain data in them (case_snapshot.gd)
 ui/tutorial_steps.gd, tutorial_text.gd
                   the guided first case's steps, and the narrator's words (sim/tutorial_case.gd
                   is the case itself)
+ui/first_case.gd, note_frame.gd  a new player's one-time notes, and the note window both use
 ui/soundtrack.gd  background music (autoload `Soundtrack`; silent in headless runs)
 ui/sfx.gd         interface sounds        ui/pacing/cutscene_sounds.gd  execution and reveal sounds
 ui/fx/            effects: paper_tear.gd (deaths), cloud_veil.gd (headline clouds),
                   card_filing.gd (a conversation's card filed to the board), kill_wheel.gd,
-                  execution_mark.gd
+                  execution_mark.gd, lift_card.gd (a card lifting under the pointer)
 ui/credits_panel.gd  the credits and every licence the build carries
 ui/option_badge.gd, free_tag.gd, hint_caption.gd
                   marks on dialogue options (new, free) and the caption under a role hint
+ui/option_fit.gd, name_colours.gd, taken_back.gd, stand_in.gd
+                  options that wrap to fit, names in colour in menus, marks on cards whose claim
+                  was taken back, and what stands in for pictures in a build without the AI art
+ui/reveal/score_view.gd  the score sheet in the reveal
 ui/murder_tag.gd  the "near the murder" tag on a sighting   ui/log_jump.gd  the log's "Scroll to bottom"
-ui/live_case_workshop.gd, workshop_drawer.gd  the Case Workshop board
+ui/live_case_workshop.gd, workshop_drawer.gd  the Case Workshop board, with workshop_tabs.gd,
+                  workshop_undo.gd, workshop_string.gd (the twine), workshop_assumptions.gd
+                  (assumption cards) and workshop_grade_tip.gd (the grade's tooltip)
 ui/case_view.gd   full-screen case board, with board_view.gd, case_state.gd,
                   deduction_tray.gd, card_list.gd, board_panel.gd, board_icons.gd
 ui/profile_panel.gd, cast_list.gd, trait_bars.gd, portrait_badge.gd
@@ -462,7 +509,7 @@ Main entry types:
 | `npc_share` | what one NPC told another, the original source, whether it was relayed, and whether it was a lie |
 | `evil_intel`, `evil_share` | what an evil member learned and how (own sighting, told by someone, the player's case); when members pool knowledge (first-night conference, meeting, tavern whisper) |
 | `approach`, `approach_declined` | an NPC seeking out the player, with their agenda (news / frame / gossip) |
-| `deduction`, `deduction_refused`, `deduction_deleted`, `workshop_canvas_filed` | a case the player filed (conclusion, supports, class), one refused and why, one deleted. `workshop_canvas_filed` has `revises`: the case it replaces (0 for a new case) |
+| `deduction`, `deduction_refused`, `deduction_deleted` (only in logs from before cases could no longer be deleted, Dec 31), `workshop_canvas_filed` | a case the player filed (conclusion, supports, class), one refused and why, one deleted. `workshop_canvas_filed` has `revises`: the case it replaces (0 for a new case) |
 | `argument`, `argument_stance` | an NPC hearing a presented case, and the stance they took |
 | `workshop_presentation`, `workshop_delivery`, `workshop_ownership` | (in the `.trace.jsonl` sidecar) the shared model at work: per listener, the reasoning, the reply and the suspicion vector it applied |
 | `workshop_why` | (only with "Record why each listener moved" on, or `g.workshop_why`) why a listener moved as far as they did on a presented case: per listener, each part of the chance before and after (the case's own part and weight, the case's cards alone, the core), suspicion before and after, and the premise chain (`docs/DECISION_INSPECTOR.md`) |

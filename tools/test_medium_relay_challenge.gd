@@ -81,7 +81,16 @@ func _init() -> void:
 	# "No such hanging" says the dead reader's gift couldn't have produced it, not that the
 	# Medium lied: it floors only the original side (Codex, #191).
 	check(float(o.get("agreement", 0.0)) >= 0.9 - 1e-6, "the dead Gravedigger's impossible reading floors 'they lied' (%.2f)" % float(o.get("agreement", 0.0)))
-	check(float(t.get("agreement", 0.0)) < 0.9 - 1e-6, "the same floor doesn't convict the Medium (%.2f)" % float(t.get("agreement", 0.0)))
+	# To someone who trusts the Medium and already suspected the dead reader. To anyone else the Medium is the likely liar on the evidence alone, past any
+	# floor: the Demon killed the dead reader, who was most likely good, and what they're said to have read can't be true (0.72 before Dec 29, 0.96
+	# since: Michael, Dec 28, "Fix the Medium").
+	var trusting = Ghost.profile(view.people)
+	trusting.knowledge = {"good": [], "evil": []}
+	for who in [["b", 0.1], ["a", 0.9]]:
+		trusting.suspicion[who[0]] = who[1]
+		trusting.npc_trust[who[0]] = 1.0 - who[1]
+	var tt: Dictionary = _assess(view.duplicate(true), relay, {"mode": "lying", "supports": [], "attribution": "transmission"}, trusting)
+	check(float(tt.get("agreement", 1.0)) < 0.9 - 1e-6, "the same floor doesn't convict the Medium (%.2f)" % float(tt.get("agreement", 1.0)))
 	# A failed passing-on implicates those out on the Medium's night (Codex, #191).
 	var sv: Dictionary = view.duplicate(true)
 	sv.script_minions = ["poisoner"]
@@ -95,11 +104,11 @@ func _init() -> void:
 	print("impaired candidates: transmission %s, original %s" % [str(ti.get("candidates", {}).keys()), str(oi.get("candidates", {}).keys())])
 	check(ti.get("candidates", {}).has("d") and not ti.get("candidates", {}).has("c"), "a failed passing-on points at those out on the Medium's night")
 	check(oi.get("candidates", {}).has("c") and not oi.get("candidates", {}).has("d"), "a failed reading points at those out on the reader's night")
-	# A relayed morning reading (an Executor's) carries night -1: blaming the dead reader
+	# A relayed morning reading (a Coroner's) carries night -1: blaming the dead reader
 	# names the day it was read (Codex, #195).
 	var morning: Dictionary = relay.duplicate(true)
 	morning.night = -1
-	morning.role = "executor"
+	morning.role = "coroner"
 	morning.data = {"target": "e", "role": "clerk"}
 	morning.observed_at = {"day": 2, "phase": "morning"}
 	var mo: Dictionary = _assess(view.duplicate(true), morning, {"mode": "lying", "supports": [], "attribution": "original"}, listener)

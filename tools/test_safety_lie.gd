@@ -46,7 +46,7 @@ func _deal(on: bool = true, bold: bool = true) -> Dictionary:
 	w.phase = C.EVENING
 	w.meeting = {"nominated": [f.s.id], "accusations": [], "block": ""}
 	# Drawn: it won't name its gift or hint, and it does or doesn't dare to lie.
-	w.decision_draw_override = func(_d, _p, _who, topic, _t, _e, _draw, _n): return (0.0 if bold else 0.999) if topic == "safety_lie" else 0.999
+	w.decision_draw_override = func(_d, _p, _who, topic, _t, _e, _draw, _n): return (0.0 if bold else 0.999) if topic == "safety_lie" else (0 if topic == "safety_lie_as" else 0.999)
 	f["out"] = Podium.press_role(w, f.s, true)
 	return f
 
@@ -124,7 +124,7 @@ func _run() -> void:
 	# In its own defence, with nobody pressing it.
 	for on in [false, true]:
 		var o: Dictionary = _deal(on, false)
-		o.g.w.decision_draw_override = func(_d, _p, _who, topic, _t, _e, _draw, _n): return 0.0 if topic == "safety_lie" else 0.999
+		o.g.w.decision_draw_override = func(_d, _p, _who, topic, _t, _e, _draw, _n): return 0.0 if topic == "safety_lie" else (0 if topic == "safety_lie_as" else 0.999)
 		var said: Dictionary = Mind.defend_self(o.g.w, o.s, o.g.w.living().filter(func(n): return n != o.s)[0].id)
 		check(said.facts.any(func(x): return x.kind == "claim" and x.role == "martyr") == on, "defending itself with its gift kept back, it %s" % ("may lie too" if on else "never lies with the switch off"))
 	# Before the vote. Given: who has spoken, for and against.
@@ -140,6 +140,7 @@ func _run() -> void:
 	var h: Dictionary = _deal()
 	var last: Dictionary = Meeting.last_words(h.g.w, h.s)
 	check(h.s.claimed_role == "seer" and h.g.w.claims_withdrawn.size() == 1 and last.facts.any(func(x): return x.kind == TakeBack.KIND), "about to hang, it tells the truth with its last words")
+	check(not h.s.info_log.is_empty() and not h.s.info_log.any(func(e): return e.get("shared", false)) and not last.facts.any(func(x): return x.kind == "info"), "and tells no reading with them, as nobody does in their last words")
 	# Few left. Injected: deaths, down to four.
 	var q: Dictionary = _deal()
 	for n in q.g.w.living_good().filter(func(n): return n != q.s):
@@ -148,15 +149,15 @@ func _run() -> void:
 	check(_wants(q) == "few_left", "or with four left alive")
 	_instead_of_its_gift()
 
-## About to name its gift at the podium: the draw to claim comes up, and so does the draw to lie. `change`: made here before it's pressed.
-func _naming(on: bool, change: Callable = Callable()) -> Dictionary:
+## About to name its gift at the podium: the draw to claim comes up, and so does the draw to lie. `change`: made here before it's pressed. `which`: of the gifts that fit, the one drawn.
+func _naming(on: bool, change: Callable = Callable(), which: int = 0) -> Dictionary:
 	var f: Dictionary = _deal(false)   # nothing said yet: with the switch off and every draw against it, it held back
 	var w = f.g.w
 	w.good_lies = on
 	f.s.info_log = f.s.info_log.filter(func(e): return e.get("shared", false))   # no reading the town would want: that comes first, below
 	if change.is_valid():
 		change.call(w, f.s)
-	w.decision_draw_override = func(_d, _p, _who, topic, _t, _e, draw, _n): return 0.0 if topic in ["podium_claim", "safety_lie"] else draw
+	w.decision_draw_override = func(_d, _p, _who, topic, _t, _e, draw, _n): return 0.0 if topic in ["podium_claim", "safety_lie"] else (which if topic == "safety_lie_as" else draw)
 	Podium.press_role(w, f.s, true)
 	return f
 
@@ -166,13 +167,15 @@ func _instead_of_its_gift() -> void:
 	var f: Dictionary = _naming(true)
 	check(f.s.claimed_role == "martyr" and Lie.standing(f.s) == "martyr", "with it on, it may name the Martyr instead")
 	check(f.g.w.dlog.entries.any(func(e): return e.type == "safety_lie" and e.actor == f.s.id and e.data.instead_of == "naming its gift"), "and the log says what it lied in place of")
+	var second: String = str(_naming(true, Callable(), 1).s.claimed_role)
+	check(second in Lie.MODEST and second != "martyr", "or another that fits, as it's drawn (the %s)" % C.role_name(second))
 	# Its confidence is the chance: one draw, and two people who differ only in that.
 	for bold in [0.8, 0.2]:
 		var again: Dictionary = _deal(false)
 		again.g.w.good_lies = true
 		again.s.info_log = []
 		again.s.traits["confidence"] = bold
-		again.g.w.decision_draw_override = func(_d, _p, _who, topic, _t, _e, _draw, _n): return 0.0 if topic == "podium_claim" else 0.5
+		again.g.w.decision_draw_override = func(_d, _p, _who, topic, _t, _e, _draw, _n): return 0.0 if topic == "podium_claim" else (0 if topic == "safety_lie_as" else 0.5)
 		Podium.press_role(again.g.w, again.s, true)
 		check((again.s.claimed_role == "martyr") == (bold > 0.5), "on the same draw, someone %s" % ("bold lies" if bold > 0.5 else "timid tells the truth"))
 	# When the truth is wanted now. Each reason is made here.
@@ -187,3 +190,70 @@ func _instead_of_its_gift() -> void:
 	}
 	for why in reasons:
 		check(_naming(true, reasons[why]).s.claimed_role == "seer", "but it names its real gift when %s" % why)
+	_dead_claimants()
+	_readings_kept()
+	_private_word()
+
+## In private the town's claim opens nothing of the real gift: it says as much as it would have unclaimed (Codex and Bailiff on #1512).
+func _private_word() -> void:
+	var f: Dictionary = _deal()
+	var w = f.g.w
+	var s = f.s
+	var Gate = load("res://sim/mind_dialogue.gd")
+	w.decision_draw_override = func(_d, _p, _who, _topic, _t, _e, _draw, _n): return 0.999
+	s.trust = 0.5
+	check(int(Gate.disclosure_gate(w, s).tier) < 4 and int(w.dlog.entries.back().get("data", {}).get("public_floor", 0)) == 0, "claiming the Martyr doesn't open its Seer's readings to the Demonologist")
+	var clears: String = str(load("res://sim/gifts.gd").clears(s.info_log[0])[0]) if not load("res://sim/gifts.gd").clears(s.info_log[0]).is_empty() else str(load("res://sim/gifts.gd").implicated(s.info_log[0])[0])
+	check(load("res://sim/answer_disclosure.gd")._reading(w, s, clears).is_empty(), "nor lets one slip while it answers about someone")
+	var who: Dictionary = load("res://sim/social_approaches.gd").answer_about_role(w, s, "seer")
+	check(not who.lines.any(func(l): return str(l.get("statement", l.get("text", ""))) == "That would be me.") and not who.facts.any(func(x): return x.kind == "claim" and x.role == "seer" and x.source == s.id), "nor does it own to being the Seer when asked who is")
+	var gift: Dictionary = Mind.answer_gift(w, s, 3)
+	check(gift.facts.any(func(x): return x.kind == "claim" and x.role == "seer") and not gift.facts.any(func(x): return x.kind == "info"), "trusting enough to name its gift, it names it and keeps its readings")
+	s.trust = 0.0
+	check(Mind.answer_gift(w, s).facts.any(func(x): return x.kind == "claim" and x.role == "seer"), "having told the truth, it doesn't go back to the lie in private")
+	# Told in private first, then the lie to the town. Injected: that it had been told.
+	var g: Dictionary = _deal(false)
+	g.g.w.good_lies = true
+	g.s.max_tier = 3
+	Lie.tell(g.g.w, g.s, "martyr", [], [])
+	check(Lie.standing(g.s) == "martyr" and Lie.player_knows(g.s) and not Lie.player_knows(_deal().s), "someone told before the lie still knows, and nobody else does")
+
+## Its real readings stay out of the town's hearing while the lie stands, whatever brings it to speak; for a reason of its own it takes the lie back first (Codex on #1512).
+func _readings_kept() -> void:
+	var f: Dictionary = _deal()
+	var w = f.g.w
+	var s = f.s
+	var lines: Array = []
+	var facts: Array = []
+	var untold := func(n) -> bool: return not n.info_log.is_empty() and not n.info_log.any(func(e): return e.get("shared", false))
+	var plain := func(fs: Array) -> bool: return not fs.any(func(x): return x.kind == "info")
+	s.claimed_role = "sexton"   # Set by hand: a gift with no readings at all, whose menu would show it held some.
+	s.dialogue_memory.safety_lie.role = "sexton"
+	check(Lie.standing(s) == "sexton" and Podium.options(w, s).gift == "", "claiming the Sexton, the podium's menu doesn't show that it holds readings")
+	s.claimed_role = "martyr"
+	s.dialogue_memory.safety_lie.role = "martyr"
+	Meeting._public_disclosure(w, s, lines, facts)
+	check(untold.call(s) and plain.call(facts), "at its next turn it keeps its readings back")
+	check(Podium.press_readings(w, s).outcome == "nothing_new" and untold.call(s), "and at the podium, asked for them")
+	w.decision_draw_override = func(_d, _p, _who, _topic, _t, _e, _draw, _n): return 0.999
+	var called: Dictionary = load("res://sim/mind_call_on.gd").respond(w, s)
+	check(called.outcome != "deferred" and called.outcome != "deflected" and untold.call(s) and plain.call(called.facts), "and called on, says nothing of holding any (%s)" % called.outcome)
+	check(not Meeting.reveal_cost(w, s).is_empty(), "bringing out its gift costs it what it costs anyone still hiding")
+	# To clear someone. Given: that it chose to.
+	w.meeting["pending"] = {}
+	var d = w.living_good().filter(func(n): return n != s)[0]
+	var out: Dictionary = {"lines": [], "facts": [], "speakers": [], "for_ids": [], "against_ids": []}
+	load("res://sim/mind_support.gd")._speak(w, s, d, {"move": "exonerate", "side": "for", "how": "reveal", "entries": s.info_log.duplicate()}, {"for_ids": [], "spoken": [], "case_facts": []}, out)
+	check(s.claimed_role == "seer" and w.claims_withdrawn.size() == 1 and out.facts.any(func(x): return x.kind == TakeBack.KIND) and s.info_log.all(func(e): return e.get("shared", false)), "to clear someone with a reading, it takes the lie back and tells them")
+
+## A gift someone now dead claimed before the town. Injected: the claim and the death.
+func _dead_claimants() -> void:
+	var claimed := func(w, s) -> void:
+		var o = w.living_good().filter(func(n): return n != s)[0]
+		w.public_claims.append({"day": 1, "who": o.id, "role": "martyr"})
+		o.alive = false
+	check(_naming(true, claimed).s.claimed_role != "martyr", "it doesn't take a gift that someone now dead had claimed")
+	var f: Dictionary = _deal()
+	check(_wants(f) == "", "(standing by the Martyr)")
+	claimed.call(f.g.w, f.s)
+	check(_wants(f) == "real_holder", "and comes clean if whoever else claimed it has died since")

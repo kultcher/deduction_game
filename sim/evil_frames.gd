@@ -15,9 +15,7 @@ const C = preload("res://sim/content.gd")
 const Gifts = preload("res://sim/gifts.gd")
 const Tuning = preload("res://sim/tuning.gd")
 
-## The Demon frame gets the full push at five alive (Michael, Dec 11), where a made-up Seer already
-## frames every night (roles/seer.gd).
-const FULL_PUSH_ALIVE: int = 5
+const FULL_PUSH_ALIVE: int = Tuning.Evil.FULL_PUSH_ALIVE
 
 ## Each lie kind and the frame it goes to. "either" goes to the frame evil is pushing (push_target:
 ## the Minion frame until the full push, then the Demon frame); "neither" names no frame (the
@@ -29,6 +27,7 @@ const LIE_KINDS: Dictionary = {
 	"changeling_face": "demon",        # a walk past the victim's block looks like the killer's
 	"archivist": "minion",             # names a Minion's role
 	"diviner_yes": "minion",           # "one of these is a Minion"
+	"chronicler": "minion",            # "one of these three was a Minion", and none of them the Demon (Michael, Dec 28)
 	"leaving_home_sighting": "either", # anyone might walk at night
 	"evil_unspecified": "either",      # Dowser, Magistrate, Hearthwitch: evil, not which kind
 	"gravedigger": "neither",
@@ -41,6 +40,7 @@ const BLUFF_KINDS: Dictionary = {
 	"augur": "augur_hot",
 	"archivist": "archivist",
 	"diviner": "diviner_yes",
+	"chronicler": "chronicler",
 	"gravedigger": "gravedigger",
 }
 
@@ -273,7 +273,8 @@ static func called_as(w, id: String) -> String:
 			if not e.get("shared", false) and not Evil._lie_committed(m, i):
 				continue
 			# A Diviner's "yes" calls a whole crowd: only of a pair does it say as much about each as a Seer's.
-			if _gift_of(e) == "diviner" and Gifts.implicated(e).size() > 2:
+			# A Chronicler's three are the same.
+			if _gift_of(e) in ["diviner", "chronicler"] and Gifts.implicated(e).size() > 2:
 				continue
 			match entry_frame_kind(e):
 				"minion":
@@ -308,6 +309,9 @@ static func clears_demon_frame(w, e: Dictionary) -> bool:
 	# A Diviner's "no Minion" leaves any of them free to be the Demon, so it doesn't clear the Demon frame (Michael, Dec 24).
 	if d in Gifts.clears(e) and str(e.get("role", "")) != "diviner":
 		return true
+	# None of a Chronicler's three was the Demon (Michael, Dec 28). In a scripted case the one frame is its "Minion".
+	if str(e.get("role", "")) == "chronicler" and d in data.get("trio", []) and d != frame(w, "minion"):
+		return true
 	# An Augur's Cold (or Warm) where the Demon frame spent that part of the day says the Demon
 	# wasn't with them (Codex on #955): Cold or Warm at the same place, Cold anywhere on its block.
 	if str(e.get("role", "")) == "augur" and data.has("level") and w.by_id.has(d):
@@ -319,8 +323,8 @@ static func clears_demon_frame(w, e: Dictionary) -> bool:
 				return true
 			if lvl == "cold" and w.loc_block(at) == w.loc_block(loc):
 				return true
-	# A Wakeman who didn't see the Demon frame at the murder says it wasn't them.
-	if str(e.get("role", "")) == "wakeman" and not bool(data.get("out", true)) and str(data.get("who", "")) == d:
+	# A Night Watch who didn't see the Demon frame at the murder says it wasn't them.
+	if str(e.get("role", "")) == "nightwatch" and not bool(data.get("out", true)) and str(data.get("who", "")) == d:
 		var struck: String = load("res://sim/evil.gd").strike_block(w, int(e.get("day", w.day)))
 		return struck != "" and struck == str(data.get("block", ""))
 	# A Surveyor's "same" or "mixed" about the Demon frame's block, by the same rule as its broken

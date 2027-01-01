@@ -57,24 +57,51 @@ static func named_guesses(guesses: Dictionary, role: String) -> Array:
 ## Medium alive, was listed).
 ## The Medium only visits the Demon's victims, and a broken gift reads nothing true, so that
 ## route needs both (playtest 73881: Merrin's reading, with Bartholomew poisoned, was listed).
+## A trace counts only if the Demon left it (points_at_demon).
 ## Descriptive only: it says what existed, not that the player should have found it.
 static func demon_evidence(w, board: Array) -> Dictionary:
+	var on_board: Array = board.filter(func(c): return points_at_demon(w, c)).map(func(c): return c["n"])
+	return {"on_board": on_board, "reachable": _held(w).map(func(x): return x.line)}
+
+
+## Whether board card `c` is about the Demon: a reading that names them, a sighting of them at night, or a trace they left. A trace that only fits
+## their habits isn't: the Maniac's and a passer's often do (playtest 80217).
+static func points_at_demon(w, c: Dictionary) -> bool:
+	if c.get("deleted", false) or c.get("kind", "") == "deduction":
+		return false
+	if c.get("kind", "") != "trace":
+		return _points_at(w, c.get("kind", ""), c.get("role", ""), c.get("data", {}), c.get("subject", []), c.get("phase", -1), w.demon_id)
+	var traces: Array = w.scenes.get(c.get("scene", ""), {}).get("traces", [])
+	var slot: int = int(c.get("trace_slot", -1))
+	return slot >= 0 and slot < traces.size() and str(traces[slot].get("actor", "")) == w.demon_id
+
+
+## Of the true evidence against the Demon, what no card the player ever had says, by any route: `reachable` above lists what the town
+## held whether or not they'd told it (Codex on #1533).
+static func demon_evidence_unheard(w, board: Array) -> Array:
+	return _held(w).filter(func(x): return not board.any(func(c): return _says(c, x))).map(func(x): return x.line)
+
+
+## Whether board card `c` gives the evidence `x` (_held): the same reading, or the Demon seen in the same place on the same night. A
+## Medium's message gives what it passes on.
+static func _says(c: Dictionary, x: Dictionary) -> bool:
+	var item: Dictionary = c.get("data", {}).get("item", {}) if c.get("role", "") == "medium" else {}
+	if x.has("entry"):
+		var told: Dictionary = item.get("entry", {}) if not item.is_empty() else c
+		return c.get("kind", "") == "info" and told.get("role", "") == x.entry.get("role", "") and int(told.get("day", -9)) == int(x.entry.get("day", -1)) and told.get("data", {}) == x.entry.get("data", {})
+	if x.has("saw"):
+		var at: Array = [int(x.saw.get("day", -1)), str(x.saw.get("block", ""))]
+		if item.get("type", "") == "sighting":
+			return str(item.get("who", "")) == str(x.saw.get("who", "")) and [int(item.get("night", -9)), str(item.get("block", ""))] == at
+		return c.get("kind", "") in ["sighting", "vigil"] and int(c.get("phase", -1)) == 3 and str(x.saw.get("who", "")) in c.get("subject", []) and [int(c.get("day", -9)), str(c.get("block", ""))] == at
+	return false
+
+
+## The true evidence against the Demon that the town still held, or lay unsearched: [{"line", "entry" (a reading) or "saw" (a sighting)}].
+static func _held(w) -> Array:
 	var d: String = w.demon_id
 	var dn = w.by_id[d]
-	var on_board: Array = []
-	for c in board:
-		if c.get("deleted", false) or c.get("kind", "") == "deduction":
-			continue
-		if _points_at(w, c.get("kind", ""), c.get("role", ""), c.get("data", {}), c.get("subject", []), c.get("phase", -1), d):
-			on_board.append(c["n"])
-		elif c.get("kind", "") == "trace":
-			if c.get("trace_family", "") != "":
-				var tr_check = {"trace_family": c.get("trace_family", ""), "locs": c.get("locs", []), "home_block": c.get("trace_home_block", ""), "evening_block": c.get("trace_evening_block", ""), "victim": c.get("victim", ""), "day": c.get("day", -1)}
-				if w.actor_fits_trace_truth(dn, tr_check):
-					on_board.append(c["n"])
-			elif c.get("block", "") == w.loc_block(dn.history.get(w.time_key(c.get("day", -1), 2), "home:" + dn.home_block)):
-				on_board.append(c["n"])
-	var reachable: Array = []
+	var out: Array = []
 	# Whole for the rest of the case: a Delusional Medium never reads true, but poison lasts a night,
 	# and the Medium visits the hearths again once it wears off (Seneschal's review of #897).
 	var medium_whole: bool = w.npcs.any(func(m): return m.alive and m.role == "medium" and not m.is_evil() and m.secret_mod != "delusional")
@@ -89,17 +116,21 @@ static func demon_evidence(w, board: Array) -> Dictionary:
 			if gone and not _passed_on(w, n.id, func(h): return h.get("kind", "") == "reading" and h.get("entry", {}) == e):
 				continue
 			if _points_at(w, "info", e.get("role", ""), e.get("data", {}), [], -1, d):
-				reachable.append("%s's %s reading (night %d)" % [n.name, e.get("role", ""), e.get("day", -1)])
+				# The gift's name as the cards have it, and "day" for a reading taken by day (Steward, Dec 28, A5).
+				var at: int = int(e.get("day", -1))
+				var when: String = C.night_name(at) if int(e.get("phase", C.NIGHT)) == C.NIGHT else "day %d" % at
+				out.append({"line": "%s's %s reading (%s)" % [n.name, C.role_name(str(e.get("role", ""))), when], "entry": e})
 		for b in n.beliefs:
 			if b.get("kind", "") == "saw" and b.get("who", "") == d and b.get("phase", -1) == 3:
 				if gone and not _passed_on(w, n.id, func(h): return h.get("kind", "") == "sighting" and h.get("about", "") == d and int(h.get("day", -1)) == int(b.get("day", -1))):
 					continue
-				reachable.append("%s saw %s out on night %d" % [n.name, dn.name, b.get("day", -1)])
+				out.append({"line": "%s saw %s out on night %d" % [n.name, dn.name, b.get("day", -1)], "saw": b})
 	for sid in w.scenes:
 		var sc: Dictionary = w.scenes[sid]
-		if not sc["searched"] and sc["trace_true"]:
-			reachable.append("the unsearched trace at %s" % sc["name"])
-	return {"on_board": on_board, "reachable": reachable}
+		# Only a scene with something the Demon left: a Maniac's holds the Maniac's own traces (playtest 80217).
+		if not sc["searched"] and sc["trace_true"] and sc.get("traces", []).any(func(t): return str(t.get("actor", "")) == d):
+			out.append({"line": "the unsearched trace at %s" % sc["name"]})
+	return out
 
 ## Does a living good townsperson hold, as hearsay, something `source` told them (pred)?
 static func _passed_on(w, source: String, pred: Callable) -> bool:

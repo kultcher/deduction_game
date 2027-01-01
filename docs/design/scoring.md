@@ -1,7 +1,8 @@
 # Scoring (design note)
 
-**Status (Dec 24, 2026): started.** Michael has begun the scoring system, and Herald is building the framework (section 9). The
-numbers in section 5 are placeholders: starting points to argue with. Written by Claude-Vicar from a talk with Michael on
+**Status (Dec 26, 2026):** the first version is built (Herald, #1427): a score screen, and the score in Past Cases. **The numbers are placeholders until
+progression** (Michael, Dec 26: "for now just make up the numbers, we'll rework them once we actually get into progression"). That covers section 5 and
+every number still open in section 8. Written by Claude-Vicar from a talk with Michael on
 Nov 21, and checked against the game on Dec 24.
 
 It expands the backlog's Priority item, "Scoring system", and folds in that item's notes.
@@ -137,15 +138,47 @@ should feed it faster, and it gives a reason to choose the bigger towns once the
 
 ## 6. Why the player lost
 
-From the backlog item. On a loss, the reveal names the main reason, which also shapes what
-the score sheet highlights:
-- **a wrong read:** the player believed something false;
-- **missed:** the information was there and went unused;
-- **never available:** the information wasn't there, so nothing could have found it;
-- **failed to persuade:** the player was right but the town didn't follow.
+**Approved by Michael** (Dec 26: the plan, the values and the wording), and **the reasoning is built** (Quill, #1533; `game/why_lost.gd`). It shows on the score sheet, and on the same sheet in Past Cases (Herald). It replaces the four reasons this note first listed.
 
-**What exists (Dec 24):** `loss_hint` already tells three of these apart. "Identified, not persuaded" is failed to persuade, "evidence on the
-board" and "evidence reachable" are both missed, and "no evidence" is never available. Nothing yet spots a wrong read.
+**On a loss,** the game weighs everything on the player's own board and works out each person's chance of being the Demon, among those alive at the last meeting. It gives the
+first reason that fits:
+
+| | Reason | When it fits |
+|---|---|---|
+| 1 | **You had the Demon** | The last locked guess, or a case put to the town, named the Demon. A case that was only filed doesn't count. If a case was revised or taken back, only what still stands counts. |
+| 2 | **Nobody stood out** | Nobody had a 60% chance of being the Demon. |
+| 3 | **You missed it** | The Demon stood out. It shows up to three cards: the ones about the Demon, or, if the board mostly ruled the others out, the ones that pointed away from each of them. |
+| 4 | **The wrong evil** | Someone evil stood out, but not the Demon. |
+| 5 | **You were misled** | An innocent stood out, and wouldn't have without something false. It shows the lie or the broken gift that told the most. |
+| 6 | **Bad luck** | An innocent stood out, and no one false card was to blame. |
+
+- **It always says it's only an estimate.**
+- **A card is shown only if it moved the chance by at least 5 points.** For one that pointed away from someone, that's their chance, not the Demon's.
+- **When the others were ruled out** (Michael, Dec 30; playtest 80217), it says "mostly by ruling out the others", then "These cards pointed away from ..." ("This card" for one), starting with the
+  person the player last guessed. It never says "cleared", since someone who isn't the Demon can still be evil. The case for it: without the cards about the Demon, they'd still
+  have stood out. A card about the Demon names them, is a night's watch on their block, or is a trace they left.
+- **Why each card pointed away** (Michael, Dec 31; `game/why_away.gd`) goes under it in small type, at most one reason, the first of these that's true:
+  1. "A Minion was hanged that day, so the Vindictus couldn't be seen that night, and this says they were."
+  2. "The Demon came to their door that night, so it wasn't them."
+  3. "There was a murder that night, and you never saw them leave home." (the player's lookout), or "... and this says they were home."
+  4. "This said they weren't the Demon." (a Seer or Gainsayer), or "This didn't count them among the evil." (a Dowser's none)
+  5. "This said they might be the Revenant, and a Minion isn't the Demon." (whichever Minion it named)
+  6. "Only good people carry a Burden, and this said they did." (or "... one of these two did.")
+  7. "It matches the gift they claimed."
+
+  Many cards have no short true reason, and show none. Murders and attacks count only when they were the work of the Demon there is now: staying home says nothing on a night the
+  Maniac did the killing, or in a game whose Demon is a Hexer, who needn't go out.
+- **A win shows nothing.**
+
+**Over 50 lost bot games,** setting aside whether the player already knew, the board pointed to the Demon in 24, an innocent in 12, someone else evil in 7, and nobody in
+7. Something false explained 9 of the 12 innocents. Real players will see a different split.
+
+**Small calls** made on Michael's behalf are listed in #1533. The main ones:
+- a case saying "X is evil", put to the town, counts as having the Demon, unless the last locked guess was someone else;
+- any statement the game knows was false can be blamed: a reading, a sighting, "I was home", "I kept watch", a claim to a gift or Burden, or a reading evil invents for the dead. A good
+  person's safety lie counts too. Opinions, hints and refusals don't;
+- a lie that happened to point at the Demon isn't shown as something the player missed;
+- a gift counts as broken only if its holder was poisoned or Delusional at the time. A working gift fooled by a Red Herring or a Marked person is bad luck.
 
 ## 7. What the game records today (checked Dec 24)
 
@@ -174,7 +207,7 @@ board" and "evidence reachable" are both missed, and "no evidence" is never avai
 | Man About Town | `talked_day` on each person |
 | Lay of the Land | `known_haunts`, against each person's real haunts |
 | Well-liked | each person's rapport, in the influence record's last snapshot |
-| Why you lost | `case_summary.loss_hint` (section 6) |
+| Why you lost | Worked out from the board by `game/why_lost.gd` (section 6) |
 
 **Needs new tracking or a new check:**
 
@@ -205,12 +238,16 @@ board" and "evidence reachable" are both missed, and "no evidence" is never avai
 5. **The difficulty multiplier:** what goes into it (town size, Minion count, script
    features)?
 6. **Good case:** measure on the whole town, or only on the voters who acted next?
-7. ~~**"Why you lost"**~~: in the first version (section 9).
+7. ~~**"Why you lost"**~~: decided (section 6).
 8. ~~**Shown how**~~: a total with a breakdown (section 9).
 9. ~~**The change cost against "positive only"**~~: a bonus for each unused change (Michael,
    Nov 21).
 
 ## 9. Decided
+
+**Michael, Dec 26:** "Why you lost" works as section 6 describes. The plan, values and wording are approved.
+
+**Michael, Dec 26 (relayed by Seneschal):** "for now just make up the numbers, we'll rework them once we actually get into progression."
 
 **Michael, Dec 24 (relayed by Seneschal):**
 - **The scoring system starts now,** with Herald building the framework.

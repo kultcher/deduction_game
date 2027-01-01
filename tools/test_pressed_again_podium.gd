@@ -91,6 +91,7 @@ func _init() -> void:
 	# A known burden's walk (an Unrequited's) is confessed more often after earlier presses.
 	var told := {0: 0, 3: 0}
 	var tries := {0: 0, 3: 0}
+	var confessing := {}
 	for sd in range(7100, 7160):
 		for earlier in [0, 3]:
 			var w = _world(sd)
@@ -111,10 +112,15 @@ func _init() -> void:
 			var r: Dictionary = Podium.press_card(w, d, _card(w, d, 1, bl.home_block), true)
 			tries[earlier] += 1
 			told[earlier] += int(r.get("outcome", "") == "confess")
+			for x in w.dlog.entries:
+				if earlier > 0 and x.get("actor", "") == d.id and str(x.get("data", {}).get("topic", "")) == "podium_confess":
+					confessing = x.data
 	var p0: float = float(told[0]) / maxf(1, tries[0])
 	var p3: float = float(told[3]) / maxf(1, tries[3])
 	print("confessed before the town: no earlier presses %d/%d (%.2f), three earlier %d/%d (%.2f)" % [told[0], tries[0], p0, told[3], tries[3], p3])
 	_check(tries[0] >= 30 and p3 > p0, "after earlier presses about the night, the walk is confessed more often")
+	# The same for confessing the walk itself: privacy counts once, as openness ("Count it once", Michael, Dec 28).
+	_check(confessing.has("openness") and not confessing.has("privacy") and confessing.has("pressed_again"), "confessing an errand before the town, privacy counts once")
 	# Admitting a night out on a hidden gift: privacy counts once, as openness (Michael, Dec 9).
 	var outing: Array = []
 	for sd in range(7300, 7400):

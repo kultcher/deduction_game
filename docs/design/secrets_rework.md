@@ -197,7 +197,7 @@ A Minion whose presence adds secrets to the town. Can the extras come from the f
   - Their "social cost" still needs a form: what does it cost a Lover to admit it?
 - **The Muddler:** cut (Michael, Nov 20).
 - **Gifts built on "a secret means good":** the Rumormonger, the Chronicler's trio, and
-  any role check on a secret holder (`sim/roles/*.gd`: Augur, Confessor, Executor,
+  any role check on a secret holder (`sim/roles/*.gd`: Augur, Confessor, Coroner,
   Gravedigger, Magistrate, Martyr, Monitor and Registrar all read secrets). Each needs a
   look once evil can claim knowing kinds. The Rumormonger's two-name rule may no longer be
   needed for knowing kinds.
@@ -335,8 +335,8 @@ Michael's idea: deal some secrets as already known to another townsperson, so th
 can expose them. This answers "semi-hidden secrets are annoying" without making the holders
 chatty.
 
-- **Code precedent:** the day-1 gift confidant (`npc.confided`, `Social._gift_disclosure`,
-  `Tuning.Social.SHARE_ROLE_CONFIDE_BONUS`).
+- **Code precedent:** telling one person one's gift (`npc.confided`, `Social._gift_disclosure`,
+  `RevealTiming.need_to_tell`).
 - **What it buys:**
   - The player finds a secret by asking around, not only by pressing the holder.
   - The gossip network gets a job.
@@ -517,7 +517,7 @@ Seer's registration path.
   - A `secret_claim` of "sleepwalker" excuses a claimant's own sightings. If the Sleepwalker
     stays self-unaware, nobody can truthfully claim it, so that path becomes evil-only
     bluffing, or goes.
-- **The Gravedigger and Executor:** a hanged Marked reads as evil in the sim
+- **The Gravedigger and Coroner:** a hanged Marked reads as evil in the sim
   (`marked_evil_chance`), and the judge has a `marked_registers` branch for it. That's an
   evidence-design question as well: should a Gravedigger still expose a hidden Marked?
 - **Premises and the badge:** `secret_mod` and `marked` are clearing premises, left out of

@@ -153,6 +153,7 @@ static func _evaluate_impl(view: Dictionary, case_data: Dictionary, listener: Di
 	fits = _doubted_role_fits(view, cc, cards + public_claims, knowledge, fits, listener, broken_parts)
 	fits_before = _good_liar_fits(view, cc, public_all, knowledge, fits_before)
 	fits = _good_liar_fits(view, cc, cards + public_claims, knowledge, fits)
+	fits = _vouched_fits(view, cc, cards, knowledge, fits, broken_parts)
 	_ensure_cc_epoch()
 	var cc_h: int = _handle_for(cc)
 	var has_delusion_odds: bool = not case_data.get("delusion_odds", {}).is_empty() and Domain.live(view)

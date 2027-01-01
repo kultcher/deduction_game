@@ -2,6 +2,7 @@
 ## the preloads and the error and likelihood-ratio constants. Split from `workshop/case_eval.gd`.
 extends RefCounted
 
+const MediumTold = preload("res://workshop/medium_told.gd")
 const Tuning = preload("res://sim/tuning.gd")
 const Solver = preload("res://workshop/solver.gd")
 const Domain = preload("res://workshop/world_domain.gd")

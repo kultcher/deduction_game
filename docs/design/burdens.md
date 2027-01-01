@@ -168,7 +168,7 @@ level of what has to exist, not how to build it.
 3. **Retiring and migrating.**
    - Section 3.
    - The gifts that read secrets stay as they are (section 1): the Rumormonger, the
-     Chronicler's trio, and the role checks (`sim/roles/*.gd`: Augur, Confessor, Executor,
+     Chronicler's trio, and the role checks (`sim/roles/*.gd`: Augur, Confessor, Coroner,
      Gravedigger, Magistrate, Martyr, Monitor, Registrar). Check that each one still reads
      the real burden, and never takes a bluff for one.
    - Also: the Mistaken call's honest causes (`HONEST_CAUSES` lists "marked"), Medium
@@ -582,6 +582,7 @@ claim-weighting options; it isn't the judge's world model, which stays model A (
     for the player, which is fine."
   - **What still works against a bluffer:** the counter-claim and the clash.
 - **An unprompted or corroborated claim stays neutral.**
+- **Giving up a love always counts as unprompted** (Michael, Dec 28), whatever has been said of the person first. It changes his Nov 21 weights in that case.
 - **It applies to any burden only one person can hold,** not just Marked.
 - **Corroboration earns credit.** A holder who told someone privately before going public
   gets credit for it, so their later claim doesn't count as purely reactive.
@@ -635,9 +636,10 @@ Relayed by Seneschal; the wording follows his message closely.
   be able to fall in play; Beadle is measuring which levers make that happen.
 - **The Unrequited bluff:** a claim that explains a sighting is roughly neutral, like a claim
   made after an evil reading (section 13).
+  - **Giving it up always counts as unprompted** (Michael, Dec 28), whatever was already said against the claimant, and so does an earlier telling of the same love: evil never gives one up.
   - **Its own reactive bluff weight** (Michael, Nov 21): a new constant, set so that an
-    Unrequited claim made after the claimant was seen out lands roughly neutral. It's
-    provisional, to revisit after the role breakdown. Lantern is building it.
+    Unrequited claim made after the claimant was seen out lands roughly neutral. Lowered from 0.85
+    to 0.25 on Dec 28 (Michael), which is what that takes in real towns ([the study](unrequited_claim.md)).
 - **Marked with four burdens on the script:** accepted for now. It's revisited after the role
   breakdown, along with the Unrequited numbers.
 - **Impossible pairs** (the placement-rule check in section 10) also cover holders who haven't

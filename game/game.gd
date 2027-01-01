@@ -10,7 +10,7 @@
 ## argument: call them directly (`GameBoard.add_card(g, fact)`), not through a forward here.
 ## The one-line forwards that remain are kept on purpose, as the game's interface for the UI
 ## and the command line (Michael, Nov 19; Seneschal, Nov 20): already_public, can_see,
-## can_see_ui, debug_card_text, debug_npc_text, delete_deduction, filter_cards, hide_card,
+## can_see_ui, debug_card_text, debug_npc_text, filter_cards, hide_card,
 ## meeting_streaming, offer_text, on_deck_case, profile_data, protection_label,
 ## set_debug_overlay, set_guess, set_secret_guess, testimony_step, theory_status,
 ## unseen_at_ui, vote_requirement_text, workshop_ghost_preview, workshop_preview and
@@ -62,13 +62,20 @@ var _reading_keys = {}   # a reading's content, whoever read it -> card number (
 var _profile_card_keys = {}
 var _profile_fact_keys = {}
 var case_notes = ""       # the player's free-form notes on the case
+var why_lost = null       # "Why you lost" (game/why_lost.gd), once the reveal has worked it out; {} for a win
 var town_quiet = false     # the town has had its say since the last nomination (allows 'done')
+var nothing_since_quiet = false   # and nothing new has been said since, so no one else will rise (Michael, Dec 27)
 var talk_approached = false  # this conversation began with them approaching you (it costs the phase)
 var statement_used = false # the player has put their one case on the pending nomination
 var answered_reading = "" # the reading the nominee's defence just answered: not to be pressed again (Michael, Dec 23)
 var presented_today = false # player has had the meeting floor today
+var nomination_cards = {} # nomination card -> the cards filed while it was before the town (the board folds them in; display only)
+var _nom_from: int = 0    # the first card number the nomination before the town could file
 var public_presentations = {} # card number -> the day you last put that case to the town (floor, nomination, statement)
-var public_citations = {}     # card numbers of plain cards you've cited at a meeting
+var case_moved: Dictionary = {}  # card number -> {listener: [how far that case has moved them, when]} (game/card_picks.gd moved_so_far)
+var case_moved_at: int = 0
+var pick_scores: Dictionary = {}  # card number -> how that case's card picks scored when first put to the town (game/card_picks.gd)
+var public_citations = {}     # card numbers of plain cards you've cited at a meeting -> the day (true in games from before Dec 28)
 var town_vibe_heard = {}      # the town's opinion of you when you last heard it at the tavern
 var notes = {}              # npc id -> player's note
 var guesses = {}            # npc id -> {guess, confidence 1..3}
@@ -170,6 +177,10 @@ var last_events: Array = []
 func _ev(e: Dictionary) -> void:
 	if e.has("text"):
 		e["text"] = C.natural_nights(e["text"])
+		if e.has("parts"):   # the same text, cut up (Mind.say_all)
+			e["parts"] = e["parts"].map(func(t): return C.natural_nights(t))
+			if " ".join(PackedStringArray(e["parts"])) != e["text"]:
+				e.erase("parts")
 	events.append(e)
 
 func _headline(kind: String, text: String, subtitle: String = "") -> void:
@@ -200,9 +211,13 @@ func _line(x) -> void:
 		# The unvoiced statement rides along for logs and tests; the UI shows the text.
 		var text: String = str(x["text"])
 		# What the whole town hears names the Demonologist, not "you" (Michael, Nov 29).
+		var parts: Array = x.get("parts", [])
 		if state in ["meeting", "nomination"] or bool(x.get("public", false)):
 			text = C.public_nights(C.natural_nights(text))
+			parts = parts.map(func(t): return C.public_nights(C.natural_nights(t)))
 		var event = {"k": "speech", "speaker": x["speaker"], "name": x["name"], "text": text, "statement": x.get("statement", x["text"])}
+		if parts.size() > 1:
+			event["parts"] = parts   # where a dialogue window leaves a gap (Mind.say_all)
 		if x.has("expression"):
 			event["expression"] = x["expression"]
 			event["expression_strength"] = x.get("expression_strength", 1)
@@ -269,6 +284,11 @@ func new_case(seed_in: int, npc_count: int = 7, case_script = null, scripted: Di
 	preload("res://game/case_lift.gd").clear_cache()  # a case's lift badges (Michael, Dec 16)
 	workshop_draft = {}
 	public_presentations = {}
+	nomination_cards = {}
+	_nom_from = 0
+	pick_scores = {}
+	case_moved = {}
+	case_moved_at = 0
 	public_citations = {}
 	town_vibe_heard = {}
 	# The town asks back (game/game_questions.gd): nothing carries over from the last case (Codex on #1068).
@@ -383,10 +403,16 @@ func _attach_workshop_world() -> void:
 		if game != null and game.w == weak_world.get_ref():
 			WorkshopOwnership.refresh(game, n)
 			game.advance_progress()
-	w.workshop_reasons = func(n):
+	w.workshop_reasons = func(n, target: String = "", mode: String = ""):
 		var game = weak_game.get_ref()
 		if game != null and game.w == weak_world.get_ref():
-			WorkshopOwnership.reasons_for(game, n)
+			WorkshopOwnership.reasons_for(game, n, target, mode)
+	w.workshop_cause = func(n, target: String, audience: String, tests: bool, told: Callable, walked: Callable) -> Dictionary:
+		var game = weak_game.get_ref()
+		return WorkshopOwnership.cause_for(game, n, target, audience, tests, told, walked) if game != null and game.w == weak_world.get_ref() else {}
+	w.workshop_easing = func(n, target: String, told: Callable) -> Dictionary:
+		var game = weak_game.get_ref()
+		return WorkshopOwnership.easing_for(game, n, target, told) if game != null and game.w == weak_world.get_ref() else {}
 	w.player_statement = func(n, direction: String, target: String, day: int, weight: float):
 		Credibility.record(n, direction, target, day, weight, 0, true, {}, "said in conversation")
 	w.workshop_roots = func(card):
@@ -589,9 +615,6 @@ func _dispatch(text: String) -> void:
 		"hide", "unhide":
 			_narr(hide_card(rest.strip_edges().trim_prefix("#").to_int(), verb == "hide"))
 			return
-		"delete":
-			_narr(delete_deduction(rest.strip_edges().trim_prefix("#").to_int()))
-			return
 		"withdraw", "takeback":
 			var wnum: int = rest.strip_edges().trim_prefix("#").to_int()
 			# Taking a case back is a public act, so only at the town meeting, as the button
@@ -758,12 +781,9 @@ func already_public(card: Dictionary) -> bool:
 	return GameMeeting.already_public(self, card)
 
 
-## Hide a card from views (any card), or delete one of your own deductions.
+## Hide a card from views, or show it again.
 func hide_card(num: int, on: bool) -> String:
 	return GameBoard.hide_card(self, num, on)
-
-func delete_deduction(num: int) -> String:
-	return GameBoard.delete_deduction(self, num)
 
 
 func protection_label(card: Dictionary) -> String:

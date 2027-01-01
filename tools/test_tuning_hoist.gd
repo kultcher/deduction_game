@@ -117,7 +117,7 @@ func _test_production_wiring_and_aliases() -> void:
 		"res://sim/social_approaches.gd": ["WRONG_ROLE_GUESS_STEP", "ROLE_WILLING_THRESHOLD"],
 		"res://sim/social_tavern.gd": ["TAVERN_TIER1_TARGET", "TAVERN_GOSSIP_MAX_ITEMS"],
 		"res://sim/evil.gd": ["KILL_VETERAN_UNPOISONED", "KILL_NOISE", "POISON_NOISE", "PLANTER_MINION_BONUS", "SCAPEGOAT_KEEP_BASE"],
-		"res://workshop/source_doubt.gd": ["DOUBT_CAUGHT_ALIBI_NIGHT", "DOUBT_FALSE_NW_GENERAL", "DOUBT_GD_EVIL_SCALE", "History.executed"],
+		"res://workshop/source_doubt.gd": ["DOUBT_CAUGHT_ALIBI_NIGHT", "DOUBT_GD_EVIL_SCALE", "History.executed"],
 	}
 	var all_wired: bool = true
 	for path in expected_refs:
@@ -171,7 +171,10 @@ func _run_seed_signature(seed_val: int, npc_count: int) -> Dictionary:
 		doubt_by_npc[p.id] = p.workshop_state.get("source_doubt", {}).duplicate(true)
 		var top: Array = Mind.ranked_suspects(g.w, p)
 		if not top.is_empty():
-			reasons_by_npc[p.id] = Mind.reason_status(g.w, p, top[0].id)
+			var why: Dictionary = Mind.reason_status(g.w, p, top[0].id).duplicate()
+			if why.get("src") is Object:
+				why["src"] = why.src.id   # printed, a person is a memory address, which differs between runs
+			reasons_by_npc[p.id] = why
 	return {
 		"rng_state": g.w.rng.state,
 		"fallbacks": g.unprepared_refreshes.size(),

@@ -7,6 +7,7 @@ const TermDefs = preload("res://ui/term_defs.gd")
 const CanvasSkin = preload("res://ui/theme.gd")
 const Solver = preload("res://workshop/solver.gd")
 const C = preload("res://sim/content.gd")
+const Lamp = preload("res://workshop/lamp_answer.gd")
 const TraceSolver = preload("res://workshop/trace_solver.gd")
 const LocationSolver = preload("res://workshop/location_solver.gd")
 
@@ -32,19 +33,93 @@ static func time_text(m, card: Dictionary) -> String:
 static func people_home(m, block: String) -> Array:
 	return m.model.view.people.filter(func(p): return p.get("home", "") == block).map(func(p): return p.id)
 
+## Picking answers is a risk for a reward, and a blank is free (Michael, Dec 25; docs/design/card_choices.md). His wording.
+const LEAVE_BLANK = "You can leave this blank, and nothing changes. A right answer makes your case land harder; a wrong one can make it land softer."
+const CLICK_CLEARS = "Click again to clear it."
+const REMOVE_CALL = "To leave it out, remove this card."
+
+## Whether an answer on `card` can be scored (CardPicks.picks_of): never whom a Lamplighter counted, why someone was out, or which of a
+## Psychologist's statements was false.
+static func scores(card: Dictionary, answer: Dictionary) -> bool:
+	return card.get("role", "") != "lamplighter" and (not answer.get("positive", []).is_empty() or not answer.get("blocks", []).is_empty() or str(answer.get("in_play_role", "")) != "")
+
+## The rule a card with something to answer carries in its hover text, or "". `els`: what's drawn on it.
+static func risk_note(card: Dictionary, els: Array) -> String:
+	if card.get("role", "") == "lamplighter" or card.get("duty_only", false):
+		return ""
+	# An Augur's Hot reading asks who was there from its right-click menu (LiveWorkshopFields.asks_who_was_there).
+	var asks: bool = els.any(func(el): return str(el.get("field", "")).get_slice(":", 0) in ["pick", "block", "resident", "th_role"]) \
+		or (card.get("kind", "") == "report" and card.get("role", "") == "augur" and str(card.get("data", {}).get("level", "")) == "hot")
+	return LEAVE_BLANK if asks else ""
+
+## `els` with the way back to blank on every answer the next click would clear. Where someone may be Marked, the second click says that
+## instead, so theirs waits for it.
+static func with_way_back(m, card: Dictionary, answer: Dictionary, els: Array) -> Array:
+	for el in els:
+		var kind: String = str(el.get("field", "")).get_slice(":", 0)
+		if not kind in ["pick", "block", "resident", "th_role"] or not (el.get("on", false) is bool and el.get("on", false) or str(el.get("state", "")) in ["on", "marked"]):
+			continue
+		var value: String = str(el.field).substr(kind.length() + 1)
+		var after: Dictionary = m.model.apply_answer(card, answer.duplicate(true), kind, value)
+		if not (value in after.get("positive", []) or value in after.get("blocks", []) or str(after.get("in_play_role", "")) == value):
+			el["tip"] = "%s. %s" % [str(el.tip).get_slice(": click", 0), CLICK_CLEARS]
+	return els
+
+## Whom a Lamplighter counted, by role (workshop/lamp_answer.gd; design and wording: Michael, Dec 27): a chip for each choice, evil
+## first, then gifts, then an Unrequited, and under them what's left of the count. More than the count can be chosen: that says the
+## count is wrong, or someone stayed in. Adds to `els`; returns where the next row goes.
+const COUNT_WORDS := ["none", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"]
+static func _lamp_picker(m, card: Dictionary, answer: Dictionary, els: Array, y: float) -> float:
+	els.append({"t": "label", "at": Vector2(16, y + 14), "text": "Who was out?"})
+	y += 26.0
+	var x: float = 14.0
+	var group: String = ""
+	for c in Lamp.with_resting(m.model.view, card):
+		var words: String = Lamp.text(m.model.view, c.key).trim_prefix("the ").trim_prefix("an ")
+		var w: float = m.font.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x + 20.0
+		if group != "" and group != c.group or x + w > m.WIDTH - 12.0 and x > 14.0:
+			y += 31.0 if group == c.group else 37.0
+			x = 14.0
+		group = c.group
+		var on: bool = c.key in answer.get("out", [])
+		els.append({"t": "chip", "rect": Rect2(x, y, w, 26), "text": words, "on": on, "disabled": c.has("why"), "field": "out:" + c.key,
+			"tip": c.get("why", CLICK_CLEARS if on else "")})
+		x += w + 6.0
+	y += 36.0
+	var tally: Dictionary = Lamp.check(card, answer)
+	var left: Array = [""]   # an empty line, so the card keeps its height once the count is filled
+	if tally.over:
+		var said: Array = [tally.picked, tally.count].map(func(n): return COUNT_WORDS[n] if n < COUNT_WORDS.size() else str(n))
+		left = m._lines("That's %s, and the count was %s. Either someone stayed in, or the count is wrong." % said, m.WIDTH - 32, 14)
+	elif tally.unplaced > 0:
+		left = ["%d you can't place" % tally.unplaced]
+	for line in left:
+		els.append({"t": "label", "at": Vector2(16, y + 12), "text": line, "color": OVER_COUNT if tally.over else LABEL_INK})
+		y += 19.0
+	return y + 6.0
+
+const OVER_COUNT := Color("a3341f")
+const LABEL_INK := Color("5a4c38")
+
 ## What the card asks and how its answer is drawn, in card-local world units:
-## {h, els: [{t: face|tile|chip|label, ...}], text}. Shared by sizing and drawing.
+## {h, els: [{t: face|tile|chip|label, ...}], text, risk}. Shared by sizing and drawing.
 static func evidence_layout(m, id: String) -> Dictionary:
 	var node: Dictionary = m.model.nodes[id]
 	var card: Dictionary = m._evidence_card(id)
 	var els: Array = []
 	var y: float = 50.0
 	# The fewest words on the card; the full sentence is in the hover (Michael, Nov 18).
-	var all_lines: Array = m._lines(str(card.get("short", card.get("text", ""))), m.WIDTH - 32, 14)
+	# What a Medium learned the dead were has that gift's or Burden's icon beside it.
+	var learned: String = str(card.get("medium_learned", ""))
+	var indent: float = 26.0 if learned != "" else 0.0
+	var all_lines: Array = m._lines(str(card.get("short", card.get("text", ""))), m.WIDTH - 32 - indent, 14)
 	var text_lines: Array = all_lines.slice(0, 3)
+	if node.kind != "modifier" and card.get("kind", "") == "report" and str(card.get("role", "")) == "confessor" and not card.get("duty_only", false):
+		all_lines = []   # its own lines below say it all, with the night and the place (Michael, Dec 30)
+		text_lines = []
 	if all_lines.size() > 3:
 		var last: String = text_lines[2]
-		while last != "" and m.font.get_string_size(last + " …", HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x > m.WIDTH - 32:
+		while last != "" and m.font.get_string_size(last + " …", HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x > m.WIDTH - 32 - indent:
 			last = last.substr(0, last.length() - 1).strip_edges(false, true)
 		text_lines[2] = last + " …"
 	y += text_lines.size() * 18.0 + 6.0
@@ -70,19 +145,19 @@ static func evidence_layout(m, id: String) -> Dictionary:
 			var refused: String = challenge_refusals(m.model.view, card, side)[0] if mode == RCh.HONEST and disabled else ""
 			var is_on: bool = RCh.canonical(node.mode) == mode or (mode == RCh.HONEST and node.mode == "delusional")
 			els.append({"t": "chip", "rect": Rect2(x, y, w, 26), "text": label, "on": is_on, "disabled": disabled, "field": "mode:" + mode,
-				"tip": refused if refused != "" else {"lying": "The reader is lying about this result.", RCh.HONEST: RCh.HONEST_TIP}[mode]})
+				"tip": refused if refused != "" else {"lying": "The reader is lying about this result.", RCh.HONEST: RCh.HONEST_TIP}[mode] + ("\n" + REMOVE_CALL if is_on else "")})
 			x += w + 8.0
 		y += 36.0
 		# Mistaken's cause (Michael, Nov 22): that night only, or Delusional all along, where
 		# the script can deal Delusional and the passing-on isn't what's challenged.
-		if (RCh.canonical(node.mode) == RCh.HONEST or node.mode == "delusional") and RCh.delusion_possible(m.model.view) and side != "transmission":
+		if (RCh.canonical(node.mode) == RCh.HONEST or node.mode == "delusional") and RCh.delusional_allowed(m.model.view, card) and side != "transmission":
 			# One per row, as the relay's sides are: the card is too narrow for both labels.
 			for cause in [[RCh.HONEST, RCh.NIGHT_ONLY_LABEL, RCh.NIGHT_ONLY_TIP], ["delusional", RCh.DELUSION_ALL_ALONG_LABEL, RCh.DELUSION_ALL_ALONG_TIP]]:
 				var cause_on: bool = (node.mode == "delusional") == (cause[0] == "delusional")
 				els.append({"t": "chip", "rect": Rect2(16.0, y, m.WIDTH - 32.0, 26), "text": cause[1], "on": cause_on, "disabled": false, "field": "mode:" + cause[0], "tip": cause[2]})
 				y += 32.0
 			y += 4.0
-		return {"h": y + 44.0, "els": els, "text": text_lines}
+		return {"h": y + 44.0, "els": els, "text": text_lines, "indent": indent, "icon": learned, "risk": REMOVE_CALL}
 	var answer: Dictionary = node.answers.get(card.get("id", ""), {})
 	var positive: Array = answer.get("positive", [])
 	var marked: Array = answer.get("marked", [])
@@ -122,17 +197,18 @@ static func evidence_layout(m, id: String) -> Dictionary:
 					"tip": "Why the Seer got a yes: " + {"": "any valid explanation", "demon": "the Demon is the one you picked", "red_herring": "the one you picked is the Red Herring", "marked": "the one you picked is Marked"}[reg[0]]})
 				x += w + 6.0
 			y += 32.0
-	elif card.kind == "report" and role in ["dowser", "lamplighter"]:
-		var group: Array = card.data.get("group", []) if role == "dowser" else m.model.view.people.map(func(p): return p.id).filter(func(p): return p != card.source)
-		var count: int = int(card.data.get("count", 0))
-		els.append({"t": "label", "at": Vector2(16, y + 14), "text": ("%d evil among them" % count) if role == "dowser" else ("%d other%s out that night" % [count, "" if count == 1 else "s"])})
+	elif Lamp.asks(card):
+		y = _lamp_picker(m, card, answer, els, y)
+	elif card.kind == "report" and role == "dowser":
+		var group: Array = card.data.get("group", [])
+		els.append({"t": "label", "at": Vector2(16, y + 14), "text": "%d evil among them" % int(card.data.get("count", 0))})
 		y += 26.0
 		var per_row: int = 5
 		for i in range(group.size()):
 			var p: String = group[i]
 			var state: String = ("marked" if p in marked else "on") if p in positive else ""
 			els.append({"t": "face", "p": p, "at": Vector2(36 + (i % per_row) * m.FACE_STEP, y + m.FACE_R + 2 + (i / per_row) * (m.FACE_R * 2 + 16)), "r": m.FACE_R, "state": state,
-				"field": "pick:" + p, "tip": Solver.person_name(m.model.view, p) + (": click to mark as registering evil" + again_clause(m) if role == "dowser" else ": click to say they were out")})
+				"field": "pick:" + p, "tip": Solver.person_name(m.model.view, p) + ": click to mark as registering evil" + again_clause(m)})
 		y += ceili(group.size() / float(per_row)) * (m.FACE_R * 2 + 16) + 8.0
 	elif card.kind == "report" and role == "diviner":
 		# A yes asks who the Minion was, as a Dowser's count does; a no asks nothing (Quill, Dec 24). Wording: Michael, Dec 24.
@@ -146,7 +222,10 @@ static func evidence_layout(m, id: String) -> Dictionary:
 				"state": ("marked" if q in marked else "on") if sensed and q in positive else "", "field": "pick:" + q if sensed else "",
 				"tip": Solver.person_name(m.model.view, q) + (": click to mark as registering as a Minion" + again_clause(m) if sensed else "")})
 		y += ceili(crowd.size() / 5.0) * (m.FACE_R * 2 + 16) + 8.0
-	elif card.kind == "report" and role == "wakeman" and not card.data.get("out", false):
+	elif card.kind == "report" and role == "nightwatch" and card.data.get("own_face", false):
+		els.append({"t": "label", "at": Vector2(16, y + 14), "text": "Saw their own face"})   # Michael, Dec 28
+		y += 26.0
+	elif card.kind == "report" and role == "nightwatch" and not card.data.get("out", false):
 		els.append({"t": "label", "at": Vector2(16, y + 14), "text": "Not seen out that night"})
 		y += 26.0
 		els.append({"t": "face", "p": str(card.data.get("who", "")), "at": Vector2(36, y + m.FACE_R + 2), "r": m.FACE_R, "state": "",
@@ -222,8 +301,8 @@ static func evidence_layout(m, id: String) -> Dictionary:
 		if a_seen != "":
 			els.append({"t": "label", "at": Vector2(16, y + 12), "text": "(" + a_seen + ")", "fs": 13, "tip": a_seen + "\nFrom your own sightings on the Augur's block in that part of the day."})
 			y += 22.0
-	elif (card.kind == "report" and role in ["nightwatch", "wakeman"]) or (card.kind == "sighting" and card.get("night", -1) >= 0):
-		var seen: Array = card.data.get("seen", []) if role == "nightwatch" else [card.data.get("who", "")] if role == "wakeman" else card.get("subjects", [card.get("subject", "")])
+	elif (card.kind == "report" and role == "nightwatch") or (card.kind == "sighting" and card.get("night", -1) >= 0):
+		var seen: Array = [card.data.get("who", "")] if role == "nightwatch" else card.get("subjects", [card.get("subject", "")])
 		els.append({"t": "label", "at": Vector2(16, y + 14), "text": "Why were they out?" if not seen.is_empty() else "Nobody seen"})
 		y += 26.0
 		for i in range(seen.size()):
@@ -255,11 +334,16 @@ static func evidence_layout(m, id: String) -> Dictionary:
 			els.append({"t": "face", "p": p, "at": Vector2(36 + (i % 5) * m.FACE_STEP, y + m.FACE_R + 2 + (i / 5) * (m.FACE_R * 2 + 16)), "r": m.FACE_R,
 				"state": "on" if p in positive else "", "field": "pick:" + p, "tip": Solver.person_name(m.model.view, p) + ": click if you think they turned"})
 		y += ceili(eligible.size() / 5.0) * (m.FACE_R * 2 + 16) + 8.0
-	elif card.kind == "report" and role == "executor":
+	elif card.kind == "report" and role == "coroner":
 		var ex_t: String = Solver.person_name(m.model.view, str(card.data.get("target", "")))
-		var ex_lbl: String = ("Charge: %s" % ex_t) if card.data.get("assigned", false) else ("%s was %s" % [ex_t, C.role_name(str(card.data.get("role", "")))])
-		els.append({"t": "label", "at": Vector2(16, y + 14), "text": ex_lbl})
-		y += 26.0
+		# The card's own words give the side, or whom it chose. A reading of one role is an Executor's, from an old save.
+		if str(card.data.get("role", "")) != "":
+			els.append({"t": "label", "at": Vector2(16, y + 14), "text": "%s was %s" % [ex_t, C.role_name(str(card.data.role))]})
+			y += 26.0
+		# Every role whose ability chose them, a line each.
+		for r in card.data.get("roles", []):
+			els.append({"t": "label", "at": Vector2(42, y + 14), "text": C.role_name(str(r)), "icon": CanvasSkin.tex("ui/roles/" + str(r), 0.05)})
+			y += 24.0
 	elif card.kind == "report" and role == "monitor":
 		var b_name: String = C.block_name(str(card.data.get("block", "")))
 		var mon_lbl: String = ""
@@ -270,14 +354,15 @@ static func evidence_layout(m, id: String) -> Dictionary:
 		els.append({"t": "label", "at": Vector2(16, y + 14), "text": mon_lbl})
 		y += 26.0
 	elif card.kind == "report" and role == "confessor":
-		var conf_lbl: String = ""
-		if bool(card.data.get("forgot", false)):
-			conf_lbl = "Target: forgot who they visited"
-		else:
-			var tgt_nm: String = Solver.person_name(m.model.view, str(card.data.get("target", "")))
-			conf_lbl = "Visited %s: confirmed Good" % tgt_nm
-		els.append({"t": "label", "at": Vector2(16, y + 14), "text": conf_lbl})
-		y += 26.0
+		# Which night, and where the summoned came (Michael, Dec 30).
+		var conf_loc: String = str(card.data.get("loc", ""))
+		var conf_when: String = "Night %d" % int(card.get("night", card.get("observed_at", {}).get("day", 0)))
+		var conf_lbl: String = "Someone came to confess, but the Confessor can't remember who" if bool(card.data.get("forgot", false)) \
+			else "%s came to confess: Good" % Solver.person_name(m.model.view, str(card.data.get("target", "")))
+		for line in [conf_when + (", at %s" % C.loc_name(conf_loc) if conf_loc != "" else "")] + m._lines(conf_lbl, m.WIDTH - 32, 14):
+			els.append({"t": "label", "at": Vector2(16, y + 14), "text": line})
+			y += 20.0
+		y += 6.0
 	elif card.kind == "report" and role == "registrar":
 		var r_list: String = ", ".join(PackedStringArray(card.data.get("roles", []).map(func(r): return C.role_name(str(r)))))
 		var reg_lbl: String = ("Slate: %s" % r_list) if not card.data.has("target") else ("%s in [%s]: %s" % [Solver.person_name(m.model.view, str(card.data.get("target", ""))), r_list, "Yes" if bool(card.data.get("yes", false)) else "No"])
@@ -302,8 +387,8 @@ static func evidence_layout(m, id: String) -> Dictionary:
 			var cur_ps_ui: String = str(answer.get("false_slot", ""))
 			var cur_pw_ui: String = str(answer.get("false_reason", ""))
 			var px: float = 14.0
-			for opt in [["", "Either"], ["0", "Stmt 1"], ["1", "Stmt 2"], ["both", "Both"]]:
-				var cw_p: float = 64.0 if opt[0] != "both" else 58.0
+			for opt in [["", "At least one"], ["0", "Stmt 1"], ["1", "Stmt 2"], ["both", "Both"]]:   # both can be false (Michael, Dec 31)
+				var cw_p: float = m.font.get_string_size(opt[1], HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x + 13.0
 				els.append({"t": "chip", "rect": Rect2(px, y, cw_p, 25), "text": opt[1], "on": cur_ps_ui == opt[0], "field": "psych_pick:" + opt[0],
 					"tip": "Which statement was false or misread: " + opt[1]})
 				px += cw_p + 5.0
@@ -319,7 +404,7 @@ static func evidence_layout(m, id: String) -> Dictionary:
 						"tip": "Direct night sightings cannot be misled." if dis_w else ("Why the statement was wrong: " + wopt[1])})
 					wx += ww + 5.0
 				y += 31.0
-	return {"h": y + 44.0, "els": els, "text": text_lines}
+	return {"h": y + 44.0, "els": with_way_back(m, card, answer, els), "text": text_lines, "indent": indent, "icon": learned, "risk": "" if unsupported(m, card) else risk_note(card, els)}
 
 ## Why each way of challenging this reading is greyed, or "" where it's open, in this
 ## order: mistaken, a lie, delusional all along (wording Michael, Dec 22). `side`: which
@@ -335,6 +420,8 @@ static func challenge_refusals(view: Dictionary, card: Dictionary, side: String)
 		out[2] = TermDefs.TIPS.why_not_delusional
 	elif passed_on:
 		out[2] = TermDefs.TIPS.why_not_relayed
+	elif not RCh.delusional_allowed(view, card):
+		out[2] = TermDefs.TIPS.why_not_mistaken
 	return out
 
 ## What a gift's reading does and doesn't prove, for its card's tooltip. It was in the old answer window,
@@ -346,8 +433,8 @@ const GIFT_NOTES := {
 	"veteran": "This claims the first survived Demon attack and the block the attacker came from. If the report is sound, the attacker lives on that block.",
 	"martyr": "The Martyr declared to die in this person's place, but the town hanged this person all the same. If the gift was sound, they're evil or Marked.",   # approved by Michael, Dec 23
 	"sexton": "A healthy toll suppresses all minion abilities until the next night. Townsfolk gifts continue. Hearing or claiming the bell alone does not establish that the gift worked.",
-	"executor": "Names the deceased charge's role the morning after they died. An evil-role result can also come from a good Marked person.",
-	"executor_charge": "Records the Executor's case-start charge; consistency requires any later death reading from this Executor to name the same person.",
+	"coroner": "Gives the dead person's side, and every role whose ability chose them while they lived. A role left off either never chose them, or never worked when it did. A good Marked person can read as evil.",   # approved by Michael, Dec 25
+	"coroner_charge": "Whom this Coroner says they chose, told before that person died. A real Coroner's reading will be about the same person.",   # approved by Michael, Dec 25
 	"registrar": "Checks whether the named person holds one of the three roles on the slate (Marked can falsely match a minion role on the slate).",
 	"registrar_slate": "Lists the three script roles on this Registrar's slate; at least one is in play if the Registrar is good and healthy.",
 	"monitor": "Learns the role of someone who walked abroad on their home block, or that no one walked by their house (Marked can register as an evil role).",
@@ -359,8 +446,8 @@ static func gift_note(card: Dictionary) -> String:
 	if card.get("kind", "") != "report" or (card.get("duty_only", false) and role != "sexton"):
 		return ""
 	var data: Dictionary = card.get("data", {}) if card.get("data") is Dictionary else {}
-	if role == "executor" and data.get("assigned", false):
-		role = "executor_charge"
+	if role == "coroner" and data.get("assigned", false):
+		role = "coroner_charge"
 	elif role == "registrar" and not data.has("target"):
 		role = "registrar_slate"
 	return GIFT_NOTES.get(role, "")

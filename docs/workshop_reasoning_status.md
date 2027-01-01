@@ -8,7 +8,7 @@ It records **current behaviour**, not proposals. Design intent and history live 
 `docs/belief_model.md`, `docs/premises_plan.md`, `DESIGN.md`, and `BACKLOG.md`; where those
 disagree with this file, check the code anchors named here and fix whichever is stale.
 
-**Last verified:** 8 December 2026, against `main` at `fab62b4a`. Readings heard only
+**Last verified:** 8 December 2026, against `main` at `fab62b4a`. A silent Sexton (section 4): 1 January 2027, against `55f82854`. Readings heard only
 second-hand (section 2): 24 December 2026, against `168bf0e7`. One premise to a tab (section 5):
 24 December 2026, against `main` with #1378 and #1383. Where cards ask their questions (section 3):
 24 December 2026, against `dc47cc2d`. The premise menu and "holds a Burden"
@@ -23,16 +23,18 @@ clashing statements (section 3): 21 December 2026, against `9fc7b243`. A listene
 “Memory that persists”) and the Confessor's summons (section 4): 10 December 2026, against `main`
 at `4810f503`. The stolen face (section 4): 10 December 2026, against `4810f503`. Evil's frame
 memory: 12 December 2026, against `5676c2d3` (two frames). Lies caught about someone else, with
-the vouch (section 2): 12 December 2026, against `17bfb47` with #993 at `d90e3e2`. A Warden's saves (section 2): 12 December
-2026, against `761e4b84`. Credibility's claim-time beliefs (section 2): 12 December 2026, against `6b330bb4`.
+the vouch (section 2): 12 December 2026, against `17bfb47` with #993 at `d90e3e2`. A Warden's saves (section 2): 1 January
+2027, against `7e56a3f2`. Credibility's claim-time beliefs (section 2): 12 December 2026, against `6b330bb4`.
 The Psychologist pair (section 3): 12 December 2026, against `c3da8175`. The Changeling's walk rate
 (section 4): 12 December 2026, against `4ad12dba`. A witness's vouch contested (section 4): 12 December
-2026, against `d7bb53f`. A made-up alibi for the Demon (section 2): 13 December 2026, against `main` after #992. Spared suspicion (section 2): 13 December 2026, against `1d3e1a3c`. Common-knowledge homes and work (section 2): 16 December 2026, against `fb20b592`. The acting layer (section 2, attention, the squash and the lift): 16 December 2026, against `505ddbb8` with `claude/agency-acting-layer` at `e12cf0a`. The player's answers to NPC questions (section 2, memory): 16 December 2026, against `29b4c628`. A reading drawn out by an answer, told out of order (section 2, memory): 18 December 2026, against `main` at `a11110ad` with #1077 at `fc81f72`. Night answers already given and pair-reading rebuttals (section 2, memory): 20 December 2026, against `main` at `d5e73c3` with #1168. Evil's memory of its own Poisoner and its team (section 2): 20 December 2026, against `main` at `d509d7e` with #1180. Evil's plan to keep a strong gift poisoned (section 2): 20 December 2026, against `main` at `32ae343` with #1187. A count against its teller's own sighting (section 4): 21 December 2026, against `main` at `1e4d2ee1`. Evil's memory of a failed kill (section 2): 21 December 2026, against `main` after #1191 with #1199. Evil reading an unclaimed walker (section 2): 21 December 2026, against `main` at `787543d5` with 3.5. The incremental daily core (section 2, the core): 21 December 2026, against `main` at `065873ac` with #1186. A dead soul's reading, swapped (section 2, memory): 21 December 2026, against `main` at `787543d5` with 3.3. No night secret in the movement model (section 4): 21 December 2026, against `main` at `edcca191` with `claude/lantern-night-secret-purge`. A relayed dead reading, contested (section 2, memory): 21 December 2026, against `main` at `9e3a865f` after #1209. Reading confirmations, an echo of the hanging and the smaller trust (section 2, memory): 21 December 2026, against `main` after #1229 with `claude/lantern-echo-trust`. Doubt allowances: the watch reports, "I was home" and the summons (section 4): 22 December 2026, against `main` at `6d1a2f22`. What evil has said at this meeting (section 2): 22 December 2026, against `main` after #1262. A “suspicious” case about the listener (section 1): 23 December 2026, against `main` at `59d402bb` with #1296. Evil's inference over an Archivist (section 2): 23 December 2026, against `main` after #1291. Evil's memory of a hinted family (section 2): 23 December 2026, against `main` after #1300. A Warden's saves told to the town (section 2): 23 December 2026, against `main` at `e007299e`. Blaming a stolen face (section 4): 23 December 2026, against `main` at `72715095` with #1316. A Confessor's reading read with its night (section 2): 23 December 2026, against `main` at `40f6acb9`. A Confessor's own summons (section 4): 23 December 2026, against `main` at `14df25fc`. One's own stolen face, and a known dead Changeling (section 4): 23 December 2026, against `main` at `14df25fc`. A witness's own window alibi (section 4): 23 December 2026, against `main` at `97d666b7`. A reading pressed on a nominee
-at the podium (card answers): 24 December 2026, against `c4da6c94`. What evil has been told in private, and who it takes for
+2026, against `d7bb53f`. A made-up alibi for the Demon (section 2): 13 December 2026, against `main` after #992. Spared suspicion (section 2): 13 December 2026, against `1d3e1a3c`. Common-knowledge homes and work (section 2): 16 December 2026, against `fb20b592`. The acting layer (section 2, attention, the squash and the lift): 16 December 2026, against `505ddbb8` with `claude/agency-acting-layer` at `e12cf0a`. The player's answers to NPC questions (section 2, memory): 16 December 2026, against `29b4c628`. A reading drawn out by an answer, told out of order (section 2, memory): 18 December 2026, against `main` at `a11110ad` with #1077 at `fc81f72`. Night answers already given and pair-reading rebuttals (section 2, memory): 20 December 2026, against `main` at `d5e73c3` with #1168. Evil's memory of its own Poisoner and its team (section 2): 20 December 2026, against `main` at `d509d7e` with #1180. Evil's plan to keep a strong gift poisoned (section 2): 20 December 2026, against `main` at `32ae343` with #1187. A count against its teller's own sighting (section 4): 21 December 2026, against `main` at `1e4d2ee1`. Evil's memory of a failed kill (section 2): 21 December 2026, against `main` after #1191 with #1199. Evil reading an unclaimed walker (section 2): 21 December 2026, against `main` at `787543d5` with 3.5. The incremental daily core (section 2, the core): 21 December 2026, against `main` at `065873ac` with #1186. A dead soul's reading, swapped (section 2, memory): 21 December 2026, against `main` at `787543d5` with 3.3. No night secret in the movement model (section 4): 21 December 2026, against `main` at `edcca191` with `claude/lantern-night-secret-purge`. A relayed dead reading, contested (section 2, memory): 21 December 2026, against `main` at `9e3a865f` after #1209. Reading confirmations, an echo of the hanging and the smaller trust (section 2, memory): 21 December 2026, against `main` after #1229 with `claude/lantern-echo-trust`. Doubt allowances: the watch reports, "I was home" and the summons (section 4): 22 December 2026, against `main` at `6d1a2f22`. What evil has said at this meeting (section 2): 27 December 2026, against `main` at `d0b8815f` with #1536. The nights evil knows it was caught out (section 2): 27 December 2026, against `main` after #1536. A “suspicious” case about the listener (section 1): 23 December 2026, against `main` at `59d402bb` with #1296. Evil's inference over an Archivist (section 2): 23 December 2026, against `main` after #1291. Evil's memory of a hinted family (section 2): 23 December 2026, against `main` after #1300. A Warden's saves told to the town (section 2): 23 December 2026, against `main` at `e007299e`. Blaming a stolen face (section 4): 23 December 2026, against `main` at `72715095` with #1316. A Confessor's reading read with its night (section 2): 23 December 2026, against `main` at `40f6acb9`. A Confessor's own summons (section 4): 23 December 2026, against `main` at `14df25fc`. One's own stolen face, and a known dead Changeling (section 4): 23 December 2026, against `main` at `14df25fc`. A witness's own window alibi (section 4): 23 December 2026, against `main` at `97d666b7`. A revised case's badge (section 2, the lift): 27 December 2026, against `main` at `61a762e2` with #1560. A reading pressed on a nominee
+at the podium (card answers): 24 December 2026, against `c4da6c94`. Card picks scored against the truth (section 3; section 2, memory): 26 December 2026, against `main` at `4c20d43e`. A Medium who learned nothing new (section 3): 27 December 2026, against `main` at `257ab4aa`. What a lie call says (section 3): 27 December 2026, against `main` at `351ba4b3`. What evil has been told in private, and who it takes for
 the Augur (section 2): 24 December 2026, against `936b23b7`. The Diviner (sections 3 and 4): 24 December 2026, against
 `92f47a5a` with #1401. Knowing the Changeling was dead (section 4): 24 December
-2026, against `1a3bdd82` with #1413. The Maniac's traces (section 3): 25 December 2026, against `a31a61ef`. A neighbour who noticed
-you stay in (section 2): 25 December 2026, against `6b3a5ca2`.
+2026, against `1a3bdd82` with #1413. Which roles are possible (section 4): 26 December 2026, against `71eb17c4`. The Maniac's traces (section 3): 25 December 2026, against `a31a61ef`. A neighbour who noticed
+you stay in (section 2): 25 December 2026, against `6b3a5ca2`. Sightings told before the town (section 2): 27 December 2026, against `ba5594d9`. Which sightings a nominee can answer (section 2, memory): 28 December 2026, against `63966769`.
+Owning up to a night out (section 4): 27 December 2026, against `ba5594d9`. A reading evil said it was
+holding back (section 2, memory): 28 December 2026, against `2862f255` with #1596. Burdens told before the town (section 2): 28 December 2026, against `d4dc27da7`. A Lying call on a Coroner's early choice (section 3): 28 December 2026, against `6501972f8`. The living Demon (section 4): 29 December 2026, against `5035e3dcb`. A claim kept beside a reading, and how a Medium declares the gift (sections 2 and 4): 1 January 2027, against `c14b78b01`.
 
 ## Keeping this current
 
@@ -187,26 +189,32 @@ exact deduction. Three parts, all in `Connections.refresh` (constants in `sim/tu
 - **Attention.** An item made of others' cards counts at floor + (1 − floor) × e^(−days ×
   decay): floor 0.5, decay 0.7 a day at Insight 0 down to 0.2 at Insight 1, days since its
   newest card was learned or brought up again (presented, or cited as a nomination's or
-  accusation's reasons; Recency's `card_refresh`). A day-old card counts about three quarters
+  accusation's reasons; Recency's `card_refresh`). A case freshens only what tells against its target
+  (Michael, Dec 29): an item that speaks for someone accused over it counts on them as faded as
+  it was before that case (`Connections.spoken_for`, `Recency.refresh_against` and `brought_against`). A day-old card counts about three quarters
   for a dull NPC and nine tenths for a sharp one; an old one, half. Items holding the
   listener's own readings count in full, and so does the core. Without a game's recency (a
   fixture listener) everything counts in full.
 - **The squash.** The acting value is the prior plus 0.7 of the judge's move in log-odds. Proved
   and settled people keep the judge's value.
 - **The lift.** A stored case's cards count at their badge's share instead of 0.7: weak 0.8,
-  moderate 0.9, strong or damning 1.0; no badge or contradicts, no lift. The case's own joint
+  moderate 0.9, strong or damning 1.0; no badge or contradicts, no lift. A revised case's badge is
+  the one it would have in a town that never heard the version it replaces, while it's being edited and once
+  it's filed (`WorkshopCanvas.revising`, `ProfileJudge`); the "old news" figure (`case_news.gd`) still counts that version. The case's own joint
   push counts in full, as before. The lift fades by the case fade (0.5) a day since it was
   stored. The badge is the Test juror's category on the case, graded on the acting value, so it says
   how hard the case will land rather than the bare deduction (Michael, Dec 16; about 1 case in 4
   shows one badge weaker than the judge alone would give, none stronger): the one the player saw for a
-  presentation, and for an NPC nomination the juror's grade of the nominator's claim from its
-  cited cards on the case board (`game/case_lift.gd`). A citation with no graded case behind it
+  presentation, and for an NPC nomination the juror's grade of the nominator's claim from every card it
+  cited, whether or not the player holds it (`game/case_lift.gd`; Michael, Dec 31). A citation with no graded case behind it
   (a meeting accusation, a relay) only refreshes attention and gets no lift (Michael, Dec 16).
 - Stated reasons are measured on the judge's scale: the leave-one-out behind them
   (`drop_card_posterior`) compares the judge's value with and without a card (attention applied
   to both), and a suspect gets reasons when the judge's move from the same baseline reaches the
   bar, as well as the acting move. Under the squash alone a Seer's own reading had lost its stated
   reason. An incident's circumstantial push is measured on the acting value; its bar is 0.007.
+  A murder-scene trace that fits a suspect is measured the same way, and isn't given as a reason when it did
+  nothing to the listener or spoke for the suspect.
 - `Connections.acting_layer` (on) turns it off for tests that check a judgement's arithmetic.
 
 The Demon-type declaration changes movement grouping: Walker reads nights and traces
@@ -243,7 +251,8 @@ Recency is attention-only (`sim/recency.gd`):
 
 - A card loses salience by age since it was learned or last brought up: 0.5 per day at
   Insight 0, falling to 0.1 per day at Insight 1, capped at 3.0.
-- Presenting or citing a card refreshes its age for that listener.
+- Presenting or citing a card refreshes its age for that listener. Whom that case accuses is kept beside
+  the day (`refresh_against`), which only the belief model's attention reads.
 - The town topic adds salience to cards naming or coming from that person. Nomination adds
   1.0, accusation or argument 0.6, defence 0.3; the total caps at 1 and halves each
   following day. The salience bonus is 1.5 × topic weight.
@@ -251,9 +260,29 @@ Recency is attention-only (`sim/recency.gd`):
   also sets the item's **attention** in standing belief (the acting layer, above), on its
   own curve; the salience terms here don't reach belief.
 
+### What someone can give as a reason
+
+- **Reasons from as many cards as they attend to, and no more** (attention limits what someone can explain, not what they believe; Michael, October). Since Dec 29 they can draw on the clues about each suspect that weighed most against
+  them, as well as on what they attend to (`ReasonAttribution._citable`, `_within`; Michael, Dec 28; playtest 69657).
+- **It only changes what they cite.** What they attend to, and what they believe, are left as they were. Whatever a nominator cites comes back to everyone's mind, so beliefs can shift afterwards.
+- **A reason has to have moved them** (Michael, Dec 29). Each is worth how much less they'd suspect the person without the clue it rests on most, and they lead with the one that did most. One worth less than about five points of
+  suspicion isn't given (`_that_moved_them`; the bar traces already had, `REASON_MIN_ITEM_CONTRIB`), unless it did at least half of a fainter suspicion (`_did_most`). Someone claiming the listener's own gift counts for everything they've said under it, taken together.
+- **Nobody goes quiet for want of one.** When none of their reasons did enough, they say the reports considered together point toward the suspect, and can say so before the town. Where one clue really did it, the words name it
+  (`SpokenReason`), even one of the kinds below.
+- **Can't be picked as a reason:** a Burden somebody claimed, an account of who stayed in, or a sighting the suspect told themselves, except where one of them clashes with another clue. The words can still name an account or a sighting that
+  really did it ("they said they were keeping watch, but Jory saw them go in"), but not a claimed Burden. Nor can they pick a clue that points at the suspect only by clearing someone else.
+
 ### Memory that persists
 
 - Held cards persist.
+- **A claimed gift is remembered beside any reading of it** (`MindLedger.hear_claim`; playtest 54238), whichever they heard first and however each was told. Told only the reading, they know
+  the gift by that.
+- **A night sighting told before the town is remembered by everyone there,** whichever way it came to be said: in testimony, called on, as a reason to
+  nominate, in a defence, for or against a nominee, as last words, or in a Martyr's declaration (`GameMeeting._town_told`; Michael, Dec 27; playtest
+  54667). The same telling heard twice at one meeting counts once (`Social._heard_today`).
+- **A Burden told before the town is remembered by everyone there,** honest or a bluff: in the speaking round, as an Ill-Omened nominee's warning, or in
+  giving up a love (`Burdens.town_keeps`; Michael, Dec 27; playtest 76676). It's then weighed like any Burden claim (section 4). Said again, it's the same claim
+  and not a second one, unless it names another love or another night (`Burdens.holds_told`). Giving up a love is news even to those who knew of it.
 - Every mind holds the town's home and work cards from setup (common knowledge;
   `WorkshopBridge._town_profile`), so a reading or trace about a block or workplace pairs with
   who lives or works there without a case bringing the card. They are built from each person's
@@ -273,6 +302,8 @@ Recency is attention-only (`sim/recency.gd`):
   Taking stock (stage 2a) adds "Did we get that right?" about someone hanged: its answer pushes the
   asker's acting view of the dead the same way (`TakingStock.WORD_STOCK`). It doesn't reach the
   living: the acting value isn't what the judge counts the evil from.
+- What a case earned by its picks (section 3) persists the same way, apart from the player's words, since nobody knows of it to cite it: `case_merit`, the latest case per
+  person. It goes when the case is taken back, or once the town has answered a revision of it.
 - What an NPC has told the player of its own readings persists as a told prefix (`told_readings`)
   plus any reading told out of order (`dialogue_memory["told_player_readings"]`). Since #1077 an
   answer that names someone can draw out one later reading ahead of earlier ones
@@ -315,6 +346,9 @@ Recency is attention-only (`sim/recency.gd`):
   It remembers which saves it has told the town (`saves_told_town`; Michael, Dec 22): the ones so far
   when it comes out, then each new one at the next meeting. An evil Warden bluff does the same with its
   made-up ones. Listeners weigh each as any claimed save (section 4).
+  Behind an evil Warden bluff, a save it decides to keep quiet about is settled the first time it comes to it
+  and kept for the game (`saves_kept_quiet`, by night; Michael, Dec 31): it won't tell that one later, even if evil
+  has changed its frame since. So the person it would have named never turns up as a save. Only the bluffer knows.
 
 - **Lies caught about someone else** (`lied_about_other`; Michael, Dec 12): an NPC that saw Y
   somewhere on a night and heard Y placed elsewhere that night remembers the teller, Y, the night,
@@ -369,23 +403,37 @@ Recency is attention-only (`sim/recency.gd`):
   While a commitment stands and a Poisoner lives, the Poisoner leans to them (not on a night the gift
   is idle) and the Demon spares them. It ends when a reading from a poisoned night still came out true
   against evil, the gift is spent for good, or evil takes them for Delusional. A Night Watch and a Confessor
-  count too (Michael, Dec 23): evil judges a Night Watch's list by where its own people were that night, and a Confessor's
+  count too (Michael, Dec 23): evil judges a Night Watch's report by where its own people were that night, and a Confessor's
   reading by whom it names, or by whether any of evil's use the place when it can't remember
   (`FabricationCheck.keep_true`, from `evil_plan.team_then`). Neither makes evil take them for Delusional. Evil's
   choices only: no good mind's beliefs change.
-- **The family of a gift someone hinted at** (Michael, Dec 22; Codex on #1308): evil told a hint in private
-  remembers which family it named, on its record of the threat, and teammates pool it. It's read only when an
-  evil soul drops a Lamplighter bluff, having learned a Night Watch is in play, and has to guess at another
-  gift: hinted families go last (`sim/lamp_bluff.gd`). Evil's choices only: no good mind's beliefs change.
 - **A faked quiet night** (`evil_plan.fake_quiet`; Michael, Dec 22; smarter evil 3.4): evil remembers
   the night the Demon walked to a dead soul's home instead of killing, for whose bluff, and whom it
   spared. It happens once a game. A Warden bluffer's door that night and a Veteran bluffer's made-up
   attack follow from it. The judge has no explanation of its own for a faked night yet: it reads one
   as any quiet night.
+- **An attack a Warden turned away** (`evil_plan.stopped_attack`; Michael, Dec 31): evil remembers the last such night its
+  Veteran bluffer looked at, and whether it claimed the attack. Listeners weigh the claim as any Veteran's reading.
 - **What evil has said at this meeting** (`Evil.said_side`; Michael, Dec 22; playtest 32927): evil
   remembers the side it last took aloud about each person, for or against, by speaking up, answering a
   case or accusing. It lasts for that meeting. Speaking up, answering a case, nominating and voting look
-  at it before contradicting it. Evil's choices only: no belief changes.
+  at it before contradicting it. Evil's choices only: no belief changes. An answer to a case that says how it
+  will vote takes the side of that vote: "I'd hang them anyway" is against them, though it turns the case down.
+  Having said it will vote to hang them, it does (`Evil.said_yes`), until it says anything else of them at that
+  meeting; its Demon is the exception. It settles its own vote before it answers, and leaves out how it will vote
+  where its good self would vote the other way (`MindVote.evil_means_to_hang`; Michael, Dec 27; playtest 70821).
+- **Which sightings a nominee can answer** (`MindDefence._sighting_known_to_defender`; Michael, Dec 27): up for hanging, someone good or evil answers their
+  accuser's night sighting of them only if they know of it. It has been told to the town, or to them in private, or the player has put it to them, by itself or in a
+  case, naming who saw (`sightings_shown`). It's matched by night and place, so an accuser who has told one sighting hasn't told them all.
+- **The nights evil knows it was caught out** (`CaughtOut.nights`; Michael, Dec 27; playtest 70821): it remembers being shown
+  that it was out (a sighting, a watch's report or a case, one put to the town included), besides nights it has owned and sightings the town has been told of.
+  Only nights it really was out. If it has claimed nothing and bluffs a gift that stays home, it weighs a spare walking gift
+  when asked about its gift in private, and before it claims to the town. Evil's choices only: no belief changes. "I was home",
+  said to the town, stays on its record when repeated in private, or when it owns the night there.
+- **A reading evil said it was holding back** (`held_readings`; Michael, Dec 28): asked about someone, evil whose bluff gives
+  readings may say "I have my reasons, but I'm not ready to say". If it has an untold made-up reading against them, it remembers that
+  one as its story (`Evil._lie_committed`): told later, it's that reading, never reworked to point at somebody else. With none ready,
+  it remembers nothing. Evil's choices only: no belief changes.
 - **A relayed dead reading, contested** (`RelayContest`; Michael, Dec 21): when a living soul answers
   a late relay with a different version of the dead's reading, each listener keeps only one version,
   never both (two from the same dead soul, night and gift would read as the dead contradicting
@@ -398,7 +446,7 @@ Recency is attention-only (`sim/recency.gd`):
 - **A reading heard only second-hand** (`SharedLedger.passers`; Michael, Dec 23): each hearing records
   whether it came from the reader or who passed it on. A listener who never heard it from the reader
   allows that everyone who passed it on is evil and made it up; then it says nothing of its reader. One
-  honest passer is enough to make it real. Night Watch lists, Lamplighter counts, Monitor reports and
+  honest passer is enough to make it real. Night Watch reports, Lamplighter counts, Monitor reports and
   Confessor summonses are doubted the same way in the movement model, as their passer's word.
 - **A dead soul's reading, swapped** (`Social.dead_reading_swap`; Michael, Dec 20; smarter evil 3.3):
   a dead soul's reading passed on, by gossip or at the meeting's late relay, is checked against the
@@ -485,7 +533,7 @@ Most on-card answers are the player's theory, not evidence:
 - who registers in a pair or group, or who in a Diviner's crowd was the Minion (experimental). A Diviner's "yes" takes
   anyone there who could have been one that day, or "because Marked"; its "no" asks nothing. Any number
   of the crowd can be picked, even more than the town has Minions, and the strength is the same however many are.
-  The Diviner's card asks on the faces it read; a Wakeman's asks why the person was out only when it saw them out;
+  The Diviner's card asks on the faces it read; a Night Watch's asks why the person was out only when it saw them out;
 - on a Trace Chain with the Maniac on the script (experimental), which traces of a night one killer left (two for the Maniac, one for
   the Demon), and which hanged person was the Maniac. The judge doesn't read either choice: it weighs who hunted for itself (section 4);
 - which blocks or residents a counting reading names;
@@ -494,7 +542,17 @@ Most on-card answers are the player's theory, not evidence:
 - which Town Hall role the player believes is in play;
 - assumed alignments or Marked identity in `positions`.
 
-These affect `CaseEval._theory_fit`, validation, the case signature, and whether the
+**Being right about them counts, since Dec 25** (Michael; `game/card_picks.gd`, [card_choices.md](design/card_choices.md)). When a case is put to the town,
+its picks are scored against the truth, and a good score pushes every listener's acting suspicion of its subject the way the case argues, by up to 0.5 in log-odds. A poor score takes back some of what the case did, and a blank answer does nothing.
+How obvious a pick was is judged from every card on the player's board that can be weighed; one that can't, such as a rumour that someone unnamed holds a gift, is left out.
+A Medium's account that says nothing ("I learned nothing they hadn't already told us") counts for nothing, and doesn't stop the rest being weighed.
+Several cases about one person add up, each pick once: the bonuses are capped at that 0.5 first, and then the costs come off, by as much at most, so a wrong pick always costs something.
+A pick taken out of the case takes what it earned or cost with it (Dec 26). Wrong picks undo only what the case still does to each listener: ground lost to a revision
+that argues the other way, to one shown in private, or by taking the case back no longer counts. Ground won in private does, so showing someone a case there first doesn't spare it. Who was a Minion goes by the time the reading tells of, so a Scion counts until it rises. It lands after the replies, isn't evidence, and touches neither the judge nor the badge. Lying, Mistaken and Delusional calls are scored too. Why someone was out,
+a Lamplighter's walkers and a Psychologist's false statement aren't.
+A Coroner's early "I chose X" is judged like a reading: true from the one who really chose them, so calling it Lying is a wrong pick (Dec 28).
+
+Otherwise these affect `CaseEval._theory_fit`, validation, the case signature, and whether the
 scoped reply says the conclusion follows only if the player's choices are granted. They do
 not change the evidence posterior or standing suspicion. In particular, the Town Hall
 `in_play_role` answer does not condition the shared belief refresh.
@@ -542,6 +600,19 @@ Exceptions, because they compile into another mechanism:
   grounds takes the teller's other statements in the case as its grounds (Michael, Dec 21). A
   Lamplighter count clashes with them when they rule out its honest branch (the movement model's
   own test).
+  **A lie call also says the reading is false** (Michael, Dec 27). Each listener who hears the case takes the
+  player's word that the teller is evil and what they said isn't so, for a small push from the player's
+  credibility, the same as "holds a Burden" (`SharedLedger._add_lie_word`, `Solver.lie_table`). There's one word
+  per teller, however many of their readings are called lies. Some gifts' readings could be false in any world
+  (a Clerk's "one of them is the Medium", a count of walkers, a sighting), and there the word says only that the
+  teller is evil. The reading itself still counts in full. Only a reading weighed by its teller is read beside the word; one weighed with
+  its night (a Night Watch or Lamplighter) isn't, so there it works through the case alone. The word is never grounds for its own call, and the
+  teller isn't told it. A case that accuses someone adds no word for its lie calls on that same person: "X is evil, because I say X lied" is only the
+  player's opinion of X (Michael, Dec 27). Beside the grade, `WorkshopCanvas.if_believed` gives the grade the case would have if the
+  town took its lie calls as settled, except in a case about the person it calls a liar.
+  On the canvas, a reading and its challenge go into a case together: a reading strung to its challenge is
+  filed challenged whichever of the two is linked on, and a challenge brings the reading printed on it. A
+  challenge with no strings at all isn't in the case (playtest 54667).
 
 Answers are carried across case revisions for the player's convenience. That carry-over is
 not NPC memory of the answer as a fact.
@@ -551,9 +622,13 @@ not NPC memory of the answer as a fact.
 ### Assumed or background
 
 - The script and setup: town size, evil count, possible gifts and burdens, alignment
-  epochs, and whether role or identity worlds are needed for the judgement.
+  epochs, and whether role or identity worlds are needed for the judgement. A ready role counts as possible on any script, and an experimental one only where the script lists it
+  (`WorkshopBridge.possible_roles`). Since Dec 26 that takes in the Confessor and the Augur, so neither is weighed on The Usual Sinners.
 - The public record: deaths, executions, silencings, Martyr substitutions, Demon victims,
   announced ward attacks, and other public events in the timeline.
+- **The Demon is alive while the case goes on** (Michael, Dec 29; `Solver.not_demon`, `Solver.as_dealt`): hanging it would have ended the case, or a Scion rose. So nobody dead is the Demon in
+  anyone's reckoning, the player's board included, though the dead may still have been its Minion. Suspicion is measured from the chances as dealt, so each death counts as news and the
+  living are suspected a little more for it. It stops once good has won.
 - The listener's own alignment, gift, readings, outings, and proven knowledge. A Martyr
   substitution also gives a public known role.
 - **The listener's own burden**, unless it's hidden from its holder (the Delusional): a holder
@@ -577,7 +652,7 @@ not NPC memory of the answer as a fact.
   watching, so that glimpse stays out of how often a liar would tell the story: a disproved vouch
   now costs its teller, unless a Changeling's stolen face explains the glimpse just as well, or the
   teller is past the two weighed as possible liars about one person: then their word is still believed
-  outright. A Night Watch's own list counts as its own glimpse
+  outright. A Night Watch's own report counts as its own glimpse
   (`_disproved_vouches`; Michael, Dec 22). A person's own word about its own night is
   still priced by its alignment (`_sighting_contests` in `workshop/live_activity_factors.gd`).
 - **"I never saw them come out", against someone who has told of a walk that night** (Michael, Dec 24: "Suspecting both seems ideal";
@@ -598,12 +673,12 @@ not NPC memory of the answer as a fact.
   Warden, who gets one credit apart: up to 1.5 times as likely to be real, once, from their best save.
   A quiet first night earns no more, on purpose (`LiveActivity.quiet_rivals`, `mark_guards`;
   `CaseEval._save_factors`). The Warden's own belief in its save is separate (section 2).
-- **Every count from an evil Lamplighter says nothing.** The judge weighs up to two Night Watch lists and
-  counts as sound or broken, lists first. A teller's counts past those two are weighed together: in
+- **Every count from an evil Lamplighter says nothing.** The judge weighs up to two
+  counts as sound or broken, the latest nights first. A teller's counts past those two are weighed together: in
   full where the teller is good, as nothing where it's evil (`_spare_counts` in
   `workshop/live_activity_factors.gd`; Michael, Dec 21). An honest teller's extra counts carry no chance
-  of poison or Delusion. A count a Medium passes on from a dead Lamplighter is judged by the dead soul,
-  not the Medium, so an evil Medium's invented one still stands where the dead soul was good.
+  of poison or Delusion. A count a Medium passes on from a dead Lamplighter says nothing where the Medium
+  is evil, as well as where the dead soul was (Michael, Dec 28).
 - **A Lamplighter's own count that can't be true** (Michael, Dec 24; `OwnGiftDoubt.own_count_impossible`): when its own sightings that
   night, or traces, rule the count out, the Lamplighter is sure its gift was turned. No other gift doubts a reading the judge can't check.
 - **A Lamplighter's count against its teller's own word.** A count is mixed as sound or broken
@@ -633,12 +708,18 @@ not NPC memory of the answer as a fact.
   calling someone, a sighting of them that night from the same Confessor is that summons, never a lie about
   them (`SourceDoubt.innocent_share_of_claim`, and `LieGuilt.told_summons` for trust, which needs the claim
   public and the reading shared; playtest 84166).
+- **A claimed Sexton who never tells of a toll is doubted,** from day 4, by the chance a real one would have rung and told by now
+  (`RoleConstraints.sexton_silence_factors`, from `Sexton.rung_by`). That goes by the living, the dead, the hangings and the script: with a Scion,
+  Revenant or Poisoner possible, a Sexton that thinks may be waiting for a night that matters. It's never surer than 9 in 10.
 - **A good person out who says "I was home"** (or refuses to say) is a 1-in-5 lie for a claimed
   walker, who hides a gift, and for someone with no claim. With a claimed gift that stays home it's
   1 in 50, since nothing in the game takes them out and has them hide it (Michael, Dec 21). The older
   rates stay for the Unrequited, claimed or in the worlds where they hold it; for a lie they've
   since excused; and for a Sexton on the night they tolled (`_own_home_out_rate` in
   `workshop/live_activity_pack.gd`).
+  An excused lie is softer still: about 1 in 3 when it's excused by an answer given when confronted, and a little over 1 in 4 when
+  they own up unasked, by claiming a gift that walks with a report for that very night, told no earlier than the "home" (Michael,
+  Dec 26 and 27; playtest 70821). Both ways, it counts once, as the first. What order things were said in is the order the listener heard them. A Medium who tells of a visit has said they were out that night. Evil's bluff counts the same (`LiveAssessment._mark_excuses`).
 - **What a fallen curse proves, to evil's estimate of the town too.** A Revenant's curse, beside the vote
   and the hanging it fell on, proves the hanged soul was evil and that someone who voted for it has
   turned. Townsfolk's own views read that from the public record, and so does the view evil uses to guess
@@ -648,13 +729,15 @@ not NPC memory of the answer as a fact.
   not only for whoever claimed it by name: a Rumormonger never holds a burden alone, and the Unrequited
   never has a night-walking gift (`ScriptDef.PLACEMENT_RULES`). The judge weighs worlds in groups, and
   every world in a group is now possible or impossible alike (`test_grouped_worlds`).
-- **With the Vindictus on the script, a night after a hanging may have been one nobody could be seen on** (experimental;
-  Michael, Dec 24; `workshop/dark_nights.gd`, `LiveActivity._dark_mix`). In worlds where the hanged soul was a Minion, an empty
-  watch or lookout says nothing, and a good soul can't have seen anyone out, or seen a neighbour stay in. A Marked soul brings it at
-  the usual 65%. Where a Scion could have risen, it's even odds that the hanged soul was the Demon and the night an ordinary one.
-  Nobody is told of such a night. Counts, the Confessor's call, the Monitor's nights and traces are read as ever. A
-  watch that saw nobody no longer clashes with a gift that took someone there on such a night, but still does with someone who
-  says they saw a person there. With two Demons on the script, which it is counts as one fact for the whole game.
+- **With the Vindictus on the script, a night after a hanging may have been one the Demon couldn't be seen on** (experimental;
+  Michael, Dec 24, and Dec 29: only the Demon; `workshop/dark_nights.gd`, `LiveActivity._dark_mix`, `LiveActivityKernel.FlagDemonHidden`). In worlds where
+  the hanged soul was a Minion, whoever is the Demon shows to a glimpse, a watch or the player's lookout as somebody at home would. So not seeing them
+  says nothing of whether they're it, and a good soul who saw someone out all but clears them, or by less where a Changeling could have worn their
+  face. What's said of anyone but the Demon reads as on any night, and an evil soul's lie is as common. A Marked soul brings it at the usual 65%.
+  Where a Scion could have risen, it's even odds that the hanged soul was the Demon and the night an ordinary one. Nobody is told of such a night.
+  Counts, the Confessor's call, the Monitor's nights, traces and "I saw them go in and stay in" are read as ever. A watch that missed someone doesn't
+  clash with a gift that took them there if they could be the hidden Demon, one person at a time. With two Demons on the script, which it is counts as
+  one fact for the whole game.
 - **With the Maniac on the script, a Minion may have done the killing** (experimental; Michael, Dec 24; `workshop/maniac.gd`,
   `LiveActivityKernel.ManiacScore`, `docs/design/maniac_judge.md`). Each possible evil team is weighed as having no Maniac, or with each of its Minions
   as the Maniac, each as likely as any Minion kind on the script. That Minion went out for every kill until they were hanged, and the Demon kept
@@ -663,28 +746,35 @@ not NPC memory of the answer as a fact.
     they've been told of. The judge weighs every way of pairing them, whatever the player lit.
   - A Veteran's attacker may have been a Minion who lives on that block.
   - A Gravedigger or Monitor who names the Maniac, or another Minion, says who did the killing or who didn't.
+  - A told bell, a Veteran's attacker and a Minion a Gravedigger found are read beside the walks and the Hexer's days, and count once themselves.
   - "The Demon spared them" counts as much as the Demon may have been the one choosing.
   - Beside a Breathstealer each killing shows whose it was: a victim who woke silenced was the Demon's, and one who didn't was the Maniac's. Killings
     that change hands when someone hangs point at them, and another of the Maniac's clears them of it. That's public, so it counts once
     (`Maniac.hanged_odds`). A believed bell gives its night back to the Demon, which can clear them or restore the case. Nobody is credited with a quiet
     night that only the change of hands made.
-  - Beside a Vindictus, the night the Maniac hangs is dark and the killing changes hands on it, so "nobody was seen" fits.
-  - It goes only with the ordinary Demon, the Breathstealer or the Vindictus so far (`READY_DEMONS`), one to a script (`ScriptDef.JINXES`, `maniac_crowded`).
-- **A Wakeman's reading** (experimental; Michael, Dec 24; `workshop/watch_reports.gd`) is a Night Watch list about one person. "Was there"
-  weighs on them as a list naming them, "wasn't" as one leaving them out, and neither says anything of others. "Wasn't there" is
-  never told of a stolen face, so a Changeling doesn't soften it. An evil Wakeman's word is contested as any sighting is.
+  - Beside a Vindictus, the Demon can't be seen on the night the Maniac hangs, and the killing changes hands on it, so not having seen them fits. The Maniac, a Minion, is seen as ever.
+  - Beside a Hexer nothing marks whose a killing was. On the Maniac's nights somebody walked to the door and the day says nothing. On the others nobody
+    walked, and where people spent the day is what tells. Its nights are read together, as a walker's are, with the days counted once beside them.
+    A guard explains a quiet night a little better than beside a lone Hexer, since a Maniac always comes (`Maniac.hunting_odds`).
+  - It goes with any Demons (`READY_DEMONS`). With two kinds on the script, which it is stays one hidden fact, each weighed with its own Maniac.
+- **Someone waking silenced settles that the Demon is the Breathstealer,** with or without a Maniac (`Content.demons_left`). Beside a Maniac, the earlier killings with no
+  silence were then the Maniac's. Nobody works out that a Breathstealer who has silenced no one must have a Maniac hunting for it.
+- **A Night Watch's report** (Michael, Dec 24 and 28; `workshop/watch_reports.gd`) speaks of one person on one block. "I saw them out"
+  counts against them as a sighting does, "I didn't see them out" speaks for them there that night, and neither says anything of others. "Didn't see" is
+  never told of a stolen face, so a Changeling doesn't soften it. An evil one's word is contested as any sighting is.
   A broken one is wrong three times in four, so people doubt it by that share of the chance its gift was broken (`SourceDoubt.unmixed_error`).
 - **A Gainsayer's reading** (experimental; Michael, Dec 24; `SolverKernel.ContentGainsayer`) holds in a town only if the person
   it names isn't that town's Demon and the town's burden isn't the one it names. The person may still be a Minion. The Minion
   fact cuts no town, since towns don't hold which Minion roles were dealt, but no reading that finds that Minion can be true beside it
-  (`RoleConstraints.FlagExcludesRole`). It's about the start of the case: where someone evil has been hanged since, today's Demon may be a
+  (`RoleConstraints.FlagExcludesRole`), nor can a good soul have met the Changeling in their own face (`KindOwnFace`). Its reading is weighed beside
+  any such word, and beside a claim to the burden it says nobody holds (`denied`, `Connections.items`), so each tells against the other. It's about the start of the case: where someone evil has been hanged since, today's Demon may be a
   Scion that rose. A reading thought broken says nothing, as a whole;
   there's no per-fact "wrong three times in four" allowance yet. A burden fact it kept back and told later is a second reading
   from the same night, checked on its own.
-- **A Night Watch list or Monitor report** is doubted only as far as its watcher may have been
+- **A Night Watch's or Monitor's report** is doubted only as far as its watcher may have been
   poisoned or Delusional (Michael, Dec 21). The flat 8% error on top is gone
-  (`SourceDoubt.unmixed_error` covers the ones not weighed whole). From a watcher taken for evil, a
-  list says next to nothing, about those it leaves out as much as those it names
+  (`SourceDoubt.unmixed_error`). From a watcher taken for evil, a
+  report says next to nothing, whether it saw someone or didn't
   (`_sighting_contests`; playtest 35941). A Confessor's word on whom it met,
   and where, is doubted only for an evil Confessor: a broken one gets the soul wrong, never the meeting.
 - **What the player saw is heard at 0.80 + 0.20 × credibility** (82% to 98%, 90% at the usual 0.5;
@@ -709,6 +799,8 @@ not NPC memory of the answer as a fact.
   1 night in 100, against about 1 in 6 for someone with no claim. A good soul is out only on a
   walking gift, a burden that walks (the Unrequited) or a summons; the judge keeps no "night secret"
   (Michael, Dec 21: night secrets abandoned for strictly mechanical solutions).
+  How far a walking gift explains a night out goes by how far its claim was believed. A Medium declares theirs by claiming it, and to someone who never heard the claim, by passing on
+  the dead's word (`LiveActivityKernel.RoleHearing`; playtest 54238).
 - **Someone seen out may blame a stolen face themselves** (Michael, Dec 22), before the town as in private.
   It's a guess: no card, and it moves no belief beyond their "I was home". They remember the answer they gave
   for that night and keep to it, and they don't go on to call the witness a liar for it. They don't say it once they really know the
@@ -748,6 +840,8 @@ Anchors: `face_used` in `workshop/live_activity_profiles.gd`, `workshop/public_e
   passed on by a Medium included. The person looks worse for the lie: more so if a reading told under it pointed at or cleared someone, or if the new gift
   explains a night they'd been seen out. The same gift claimed again later counts afresh. The town's half is
   `sim/take_back.gd`: evil does it at a meeting when it's caught and can claim a gift that fits (a spare, else a guess, else a rare double claim); only with "Good townsfolk may lie" on, off by default.
+  A lie that hurt or cleared someone counts for more, unless all its reading told this listener was what they already believed: it points at nobody, and they'd
+  held everyone it clears at a 15% chance of evil or less, by their own judgement (`TakeBack.already_held`, `HOLDS_GOOD_BELOW`; Michael, Dec 29). The player's board and the Test always count it in full.
 
 ### Must be explicit
 
@@ -821,6 +915,101 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
 
 ## Change log
 
+- **2027-01-01 (shown a Lookout on its own; Michael, Jan 1; playtest 54238):** The answer was a line about "your case", though you'd made none. → They say whether someone you saw out fits the gift
+  they've claimed, clashes with it, or has claimed nothing (`NpcQuestions.seen_reply`), from public claims only. Wording only: what the card does to beliefs hasn't changed. Golden doesn't move.
+  `test_present_card`.
+- **2027-01-01 (an evil Warden's choice of save; Michael, Dec 31; #1773):** An evil Warden claimed to have saved whoever lived at the door it had been seen near, evil's own frame included. → It never claims a frame, claims a suspected
+  teammate 1 time in 4, and otherwise the good person the town has talked against least. With nobody like that there, it says nothing and remembers that it did (`saves_kept_quiet`, section 2). A real Warden leans to
+  gifts with more to learn. How listeners weigh a claimed save hasn't changed. Golden doesn't move. `test_warden_door_choice`, `test_fake_quiet`.
+- **2027-01-01 (what someone can name as their reason; Michael, Jan 1; playtest 54238):** A Town Hall record couldn't be named, so Odette gave her own reading as what turned her on
+  Greta. A Lookout was named by whom it saw, even when what counted was who stayed in. → A record and a Lookout that saw nobody can be named (`ReplyReason.NAMED_KINDS`), and a
+  Lookout is named by its place ("your lookout on the Docks last night"). Wording only: no judgement is run or changed. Golden doesn't move.
+- **2026-12-30 (two clues that clash; Michael, Dec 30; playtest 57096):** A listener moved by two cards contradicting each other said "I might have doubted one, but not the two
+  together". → The reason says when the pair makes one of its tellers look worse (`ReplyReason._clash`, Lantern's test), and each voice has a line for it. Wording only: no
+  judgement is run or changed. Golden doesn't move.
+- **2026-12-30 (a Lamplighter's answer, who couldn't have been out; Michael, Dec 30; playtest 80217):** A role with no work that night was missing from the
+  choices without a word, so the Medium looked forgotten. → It's shown greyed, with the rule that keeps it in on hover: "The Medium only goes out once the Demon has
+  killed." (`LampAnswer.with_resting`). It can't be chosen, and no judgement changes. The reason is never a fact about a real holder. Golden doesn't move.
+- **2026-12-30 (a Lamplighter's answer, "Called to confess" from the start; Michael, Dec 30):** Whoever a Confessor summoned could be chosen only once a Confessor had told of
+  that night. → It's offered, unnamed, whenever a Confessor could have been out, and by name once they've said who. The two stay separate choices. No judgement changes.
+- **2026-12-29 (taking back a harmless reading; Michael, Dec 29: "increased scrutiny on that person, but not damn them"):** Taking back a made-up reading cost the same whether it had cleared a suspect or only said what everyone thought.
+  → For a listener it told nothing new, it costs what a modest lie does (39% to 42% in the test's town, against 62%). A modest lie costs less than it did: from 33% suspected it brings someone to 38%, not 50%
+  (`WITHDRAWN_CLAIM_ODDS` 2.0 to 1.25; Michael, Dec 29). One that did harm costs the same as before (`WITHDRAWN_HARM_ODDS` 2.0 to 3.2). `test_withdrawn_claims`, `test_take_back`.
+- **2026-12-29 (the Demon must be alive; Michael, Dec 27 and 29; playtest 54667):** People went on weighing whether a dead person was the Demon still at large, right up to the last day. → Nobody does.
+  What suspicion was spent on the dead goes to the living. As dealt, anyone could have been the Demon, and suspicion is measured from there, so a death that leaves fewer candidates counts as
+  news (`Solver.not_demon`, `Solver.as_dealt`, `Connections.begin`; `test_demon_lives`).
+- **2026-12-29 (a Veteran's report is never poisoned; Michael, Dec 29; playtest 90566):** Others gave a surviving Veteran's report the same chance of having been poisoned as any reading, and late in a game that chance could be
+  near certain, so the report counted for almost nothing. → Nobody takes it for poisoned, its teller included, since a poisoned Veteran dies of its first attack. They can still think the Veteran is lying. A Medium's passing
+  one on can still have been poisoned. The player can call the Veteran's report only Lying: Mistaken and "Delusional all along" are greyed out, since any broken Veteran dies of the attack (Michael, Dec 29: "Go ahead with greying out the
+  mistaken thing"; `SourceDoubt.survived_by_gift`, `ReadingChallenges.poison_reaches`, `delusional_allowed`; `test_veteran_not_poisoned`, `test_tooltips`).
+- **2026-12-29 (a lying Medium's account; Michael, Dec 28: "Fix the Medium"):** Someone weighing whether a Medium was evil still took the dead person's reading the Medium passed on as evidence about the town.
+  Now, wherever the Medium is evil, that account says nothing, as with any other reading a liar tells or passes on (#1407). That covers what the reading says, the dead person's claim to the gift, and a dead Monitor's
+  night. An unlikely account now tells against the Medium who gives it, as an unlikely reading does against its own reader. Whom a dead Night Watch or Confessor named is still weighed one person at a time, as when an evil reader tells their own
+  (`RoleConstraints.relay_masks`, `inventors`; `test_second_hand_readings`). Asking whether that reading was broken forgot this and counted the dead person's claim again; since #1666 it doesn't (`test_connections_cache`).
+- **2026-12-28 (the Night Watch tells of one person; Michael, Dec 28: "Make the switch"):** A Night Watch told a whole list, weighed as sound or broken as a whole, up to two at a time. → It learns of one person, seen out on its block or not,
+  under the rules built for the Wakeman, on every script. A listener told they were out on a night they know they were home now weighs that against the watcher. `test_nightwatch_judge`, `test_nightwatch_false_word`.
+  The report can instead be only "I saw my own face out there": it says the watcher was on that block, and the stolen face is weighed as its own card, told with it. `test_own_face`.
+  Evil no longer drops a Lamplighter bluff beside a real Night Watch, since one name can't show its count wrong (Michael, Dec 28), so it no longer remembers which family a gift was hinted from.
+- **2026-12-28 (an Unrequited claim after being seen out; Michael, Dec 28):** Told only after a sighting, with no reading against the claimant first, the claim was held against them so heavily that a case from the two cards often read Strong while the town
+  suspected them less. → It's held against them less, so it leaves them about where the sighting did. A reading held first still gives the mild weight, as before. `docs/design/unrequited_claim.md`, `test_burden_unrequited_walk`.
+- **2026-12-28 (Burdens the town forgot; Michael, Dec 27; playtest 76676):** A Burden claimed in the meeting's speaking round, warned of by an Ill-Omened nominee, or told in giving up a
+  love went on the player's board, but nobody else kept it. → Everyone at the meeting keeps it, honest or a bluff, and weighs it as they do any Burden claim. A repeat of the same
+  claim adds nothing. `test_burden_heard`.
+- **2026-12-28 (a Coroner's early word is theirs; Steward, Dec 28, A9; #1606):** Calling an honest Coroner's early "I chose X" Lying was no pick at all, because the word isn't kept among
+  their readings, and "Why you lost" took it for a lie. → It counts as true, so Lying is a wrong pick and lowers the case's score like any other. `test_coroner`.
+- **2026-12-28 (a defence answers only a sighting it knows of; Michael, Dec 27; found on #1570):** Once an accuser had told one sighting of someone, that person's defence could answer any
+  other sighting the accuser had of them, even one it had kept to itself. → Each is matched by its night and place, and must have been told to the town or to them, or put to them by the
+  player. `test_told_sightings`.
+- **2026-12-28 (evil may say it has its reasons; Michael, Dec 28; #1596):** Asked about someone, only good people ever said "I have my reasons, but I'm not ready to
+  say", so the line proved them good. → Evil says it too when its bluffed gift gives readings, by the meeting's rule and odds, and keeps to a made-up reading it held
+  back that way. `test_held_reasons`.
+- **2026-12-27 (sightings the town forgot; Michael, Dec 27; playtest 54667):** A night sighting told as a reason to nominate, when called on, in a defence, by a supporter or as last words went on the
+  player's board, but nobody else kept it. Only testimony and the podium's press were heard. → Everyone at the meeting keeps it, however it was told, and weighs it as they do any
+  sighting told before the town. `test_town_hears_sightings`.
+- **2026-12-27 (a Lamplighter's answer, someone called to confess; Michael, Dec 27):** The roles a player could choose left out anyone a Confessor had called from their bed, though
+  a Lamplighter counts them. → Whoever a Confessor says they heard that night is a choice, "Called to confess (Finnegan)", and names that person as out. One the Confessor
+  can't name is a plain "Called to confess": one more person out, and nobody named. `test_lamp_answer`.
+- **2026-12-27 (owning up to a night out; Michael, Dec 26 and 27; playtest 70821):** Someone who said "I was home", then claimed a gift that walks with a report for that very
+  night, was held to the lie in full unless they'd admitted it when confronted. → Owning up that way softens it, though less than an admission does. It goes by what was said, so evil's
+  bluff gets it too. In 70821 the first vote on Agnes, a Wakeman, falls from 6 to 3 of the 6 needed. `test_caught_lie_softening`.
+- **2026-12-27 (Lying means it isn't so; Michael, Dec 27; playtest 54667):** Calling a reading a lie said only that its teller was evil, and only
+  where the case's other cards already clashed with it: marking Isobel's reading Lying in case #174 changed nothing. → It says the teller is evil and the
+  reading false, on the player's word, for the Burden premise's small push (section 3), and the grade says beside itself what the case would be worth if the
+  town believed it. A lie called on the very person the case accuses adds nothing (Michael, Dec 27). This replaces his Dec 21 rule for lie calls
+  only in part: the reading still counts in full. `test_lie_word`.
+- **2026-12-27 (whom a Lamplighter counted, by role; Michael, Dec 27; playtest 54667):** The answer asked for faces, though a player explains a count by roles. → The model
+  can take roles instead (`workshop/lamp_answer.gd`): the Demon, the script's walking Minions and gifts, and an Unrequited, each named by whoever has claimed it. Choosing more
+  than were counted is allowed. The Workshop still shows faces until Herald's picker is approved. It's still a theory, scored for nothing and moving no beliefs. `test_lamp_answer`.
+  → On the card since 2026-12-28 (`_lamp_picker` in `ui/workshop_card_layout.gd`): a chip for each choice, what's left of the count, and a line in red when more are chosen than it allows.
+- **2026-12-27 (evil remembers being caught out; Michael, Dec 27):** Shown a sighting of its own night out, evil went on to hint at a gift that stays home, and then claimed it. → It remembers the night, and before it
+  names or claims a gift it may take a spare that explains it. If not, it keeps quiet in private, and before the town it blunders. `test_caught_out_bluff`.
+- **2026-12-27 (a revised case's badge):** While the player edited a case the town had heard, the badge was judged with the heard version still standing beside the edit. Once the
+  edit was filed, only the listener after the case had let the old version go, so whatever was taken out told against the new one. 11 of 16 one-card edits of two of Michael's cases
+  showed the wrong badge. → For the badge, the version replaced is out of both listeners (section 2). A revised case put to the town now lifts its cards by its true badge.
+  `test_grade_revising`. Golden doesn't move.
+- **2026-12-27 (what a Gainsayer rules out; Michael, Dec 27; playtest 76676):** The Workshop let only a sighting (or a person's own night-walking gift) contradict a card,
+  and only a home alibi. Desmond's "there's no Changeling" couldn't be set against Greta's "that was a Changeling". → A Gainsayer's reading also contradicts a
+  Changeling excuse, and a claim to the burden it rules out; either side can be the one doubted. What the judge makes of the pair is unchanged here.
+  `test_gainsayer_contradicts`.
+- **2026-12-27 (a challenge left out of its case; playtest 54667):** With a challenge's string to the
+  premise cut and the reading linked there instead, the board still showed the reading strung to its
+  challenge, and the case filed it as plain support. → The two go into a case together (section 3). How a
+  challenge is weighed is unchanged. Verified with `test_challenge_strings`. Golden doesn't move.
+- **2026-12-27 (evil keeps the vote it announces; Michael, Dec 27; #1536):** An evil listener who turned a case down remembered it as speaking up for the accused, even when it had said "I'd hang them anyway", which was
+  its good self's vote and not its own. It then voted no. → It says how it will vote only where it means to, remembers a yes it announced, and casts it. `test_evil_keeps_word`.
+- **2026-12-27 (a Medium who learned nothing new):** Once someone had been told "I learned nothing they hadn't already told us", a case that also cited that card was refused whole, and so was the
+  player's whole board when card picks were scored. → The card stays context, worth nothing, and the rest is weighed as it is without it. `test_card_picks`.
+- **2026-12-26 (a friend backs up a Coroner, experimental; Michael, Dec 26):** A friend's word that the Coroner had told them whom they'd chosen only had to fit the list. → It
+  makes the Coroner less likely evil, in towns where the friend is good (`VOUCHED_LIST_ODDS`, a third; Michael, Dec 26). Having heard it from the Coroner beforehand counts the same.
+  `test_coroner_judge`.
+- **2026-12-25 (a listed gift backs its claimant, experimental; Michael, Dec 25):** A gift on a Coroner's list barely helped whoever claimed it. → People take evil to
+  be a third as likely to claim a gift that's really in play, so a sound list speaks for a lone claimant. Where two claim it, it doesn't say which. `test_coroner_judge`.
+- **2026-12-25 (a Coroner's list, experimental; Michael, Dec 25):** The Executor's one role for its dead charge is gone. → The Coroner's reading gives the
+  dead person's side, weighed as a Gravedigger's is, and the roles whose working abilities chose them. A role on it is in play. One missing from a whole
+  list tells against whoever says they read that person, and against the Coroner: one is lying, or a gift was broken. The Poisoner on it raises the doubt
+  on the dead person's own readings, and missing from it lowers that, as far as the listener trusts the Coroner and whoever passed the list on. On a Maniac script it says who came for
+  someone killed at night (not someone hanged, nor a Martyr who died in another's place). Townsfolk read
+  the list beside those readings and claims. `test_coroner_judge`, `test_maniac_judge`.
 - **2026-12-26 (good liars, in the judge; "Good townsfolk may lie", off by default; Michael, Dec 24):** A modest claim that couldn't be true made its claimant all but certainly
   evil. → They may be good and lying, which people think evil does more often (`GOOD_LIAR_ODDS`, waits for Michael). Not once they've stood by it through a later
   meeting after someone else claimed the same gift. A claimed Martyr, Sexton or Veteran is no longer taken to stay home at night. `workshop/good_liars.gd`, `test_good_liars`.
@@ -832,8 +1021,56 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
   before the town, a listener held two gifts from one person, which a case reads as a certain lie. → With the switch on they take the public claim for hiding, and the
   private one stands. When it's later taken back for the gift they knew of, they think no worse of the teller. The Demonologist's own view is unchanged.
   `test_confided_gift`.
+- **2026-12-26 (a rumour that names nobody; #1511):** With "someone privately claims to be the Medium" on the player's board, nothing on it could be judged, so card picks earned and cost nothing.
+  The Workshop also offered that card, and a case citing it was refused whole. → The card is left out and the rest judged, and the Workshop marks it as one it can't weigh. `test_card_picks`.
+- **2026-12-26 (the Confessor and Augur are experimental; Michael, Dec 26; #1506):** The judge kept both possible in every game. → Only where the script lists them, as for any
+  experimental role. Neither could be dealt or bluffed off the script before, so golden doesn't move.
+- **2026-12-26 (a wrong card pick always costs something; Michael, Dec 26):** Cases about one person were added up and then capped, so two that had earned the full bonus hid a third's
+  wrong pick. → The bonuses are capped first and the costs come off after. `test_card_picks_kept`.
+- **2026-12-26 (several cases about one person, and private showings; Michael, Dec 26, and the stand-in review of #1493):** A new case that repeated one pick took over all an
+  earlier case had earned or cost, and a good one that shared none replaced its bonus. → It takes over only the picks it repeats, and adds its own, up to one full push in all.
+  A wrong pick undoes what its own case did to a listener, now in private too, so showing someone a case first doesn't spare it. `test_card_picks_kept`.
+- **2026-12-26 (what a wrong card pick can undo; #1493, the stand-in review of #1489):** A wrong pick could undo more than its case still did to a listener, after a revision
+  that argued the other way or was shown in private, or once the case was taken back. → Each of those now counts, in one running total for each listener. `test_card_picks_kept`.
+- **2026-12-26 (a removed card pick loses its bonus; Astra's review of #1477):** A case revised with no new evidence kept its whole score, so a card taken out left its
+  bonus or its penalty behind. → Each pick stays worth what it was when first judged, for as long as it's in the case with that answer. A Diviner's Minion is one as the gift
+  means it, so a risen Scion no longer counts, and a Marked answer is judged as Marked. `test_card_picks_kept`.
+- **2026-12-26 (the Maniac beside two Demons, experimental; Michael, Dec 24):** The judge weighed a Maniac beside one Demon only. → A script may have several, and each kind is weighed
+  with its own Maniac. On any script, someone waking silenced now settles that it's the Breathstealer. `test_maniac_judge`, `test_breathstealer_demon`.
+- **2026-12-26 (the Maniac beside the Hexer, experimental; Michael, Dec 24):** No script could pair them. → Each death may have been the Maniac's walk or the hex, and the
+  day's evidence counts only for the nights no Maniac hunted. On every Maniac script, what people are told of who hunted is now read beside the walks. `test_maniac_judge`.
+- **2026-12-27 (the Archivist, the Chronicler and a risen Scion):** An Archivist who had truly found the Scion looked like a liar once the Scion was the Demon, as an
+  honest Registrar did until Dec 25, and so did a Chronicler whose three had held it. → Where someone evil has been hanged since, today's Demon may be the Scion
+  they read. An Archivist's reading passed on without its source is still read by today's Demon. `test_risen_scion`.
+- **2026-12-27 (a Registrar who checks a risen Scion; Michael, Dec 27; Codex on #1571):** A risen Scion is still the Scion on a Registrar's register, so asked about them after they
+  rose, a sound Registrar hears "yes". The judge took that for false, as if the Demon could be on no register. → It's true, asked before the rise or after. `test_registrar_scion`.
+- **2026-12-28 (a Town Hall record in the player's case; Michael, Dec 28):** A listener read a record only beside claims of its own two gifts, so it said nothing of whoever was left once the other gifts were spoken for. →
+  Presented in the player's case, it's read beside every claim the listener holds. By themselves people still read one as before, and a nomination that cites one changes nothing. `Connections.records_presented`, `test_connections_pairings`.
+- **2026-12-28 (a Veteran after a Scion rises; Michael, Dec 28; maintenance A1):** The block a Veteran's attacker came from was checked against where today's Demon lives, so an honest Veteran cleared a Scion who
+  rose later. → It's read by whoever was the Demon that night, on the same past as everyone's other readings. Where a Maniac may have come instead, the risen Scion wasn't it. `test_every_past`.
+- **2026-12-28 (a love given up; Michael, Dec 28):** Someone who gave up an Unrequited love before the town, after a reading named them or they were seen out, was weighed as making a convenient excuse. Evil never
+  gives one up. → It always counts as unprompted, and so does an earlier telling of the same love. Other claims are weighed as before. `test_burden_unrequited_walk`.
+- **2026-12-28 (a Registrar's "no" and the Town Hall; Michael, Dec 27):** The Town Hall says the Martyr is in play, everyone but one soul has claimed another gift, and a Registrar
+  was told that soul holds nothing on a register with the Martyr on it. The two were never weighed together. → A sound "no" keeps its subject from holding a gift the Town Hall
+  has in play. A poisoned, Delusional or evil Registrar's "no" rules nothing out, as before. `test_registrar_scion`, `test_every_past`.
+- **2026-12-27 (one past for all the readings; Bailiff, from playtest 84166's board):** Once a Scion could have risen, each reading of the case's beginning was
+  checked against its own past. Kiran the Archivist's needed Nisha to have been the first Demon, and Edda the Chronicler's needed Nisha to have been a Minion, yet a
+  town where Agnes had risen passed both. → The role check weighs a town once for each
+  past it could have had: today's Demon all along, or the Scion until one of those hanged was. An Archivist's, a Chronicler's, a Gravedigger's, a Seer's and a
+  Registrar's readings are all held to the same one. Rising after a given soul starts out less likely (one chance for each Minion kind on the script), and
+  a past that people's parts rule out counts for nothing either way. A Diviner's reading, and the block a Veteran names, still go by their own. An Archivist misled by a Marked soul is judged once every other reading is in. `test_every_past`, `test_risen_scion`,
+  `test_why_lost`.
+- **2026-12-27 (what a Gainsayer or a Registrar rules out):** The same gap, between readings. A Gainsayer's "no Poisoner" and someone's reading that finds the
+  Poisoner were never weighed together in people's own minds, nor "nobody is Ill-Omened" and a Rumormonger who places it, nor a Registrar's answer on someone
+  and the gift that person claims. → They are, so one of the two looks likelier to be lying, and a Registrar who bears a claim out helps it. `test_gainsayer_judge`.
+- **2026-12-27 (a Gainsayer against an excuse; Michael, Dec 27; playtest 76676):** "There's no Changeling" and someone's "that was a Changeling in my face" were
+  never weighed together, nor "nobody is Ill-Omened" and a claim to be. → Each tells against the other: one of the two is lying, or the Gainsayer's gift was
+  broken. How far depends on whom the listener trusts. `test_gainsayer_judge`.
 - **2026-12-26 (the Maniac beside the Vindictus, experimental; Michael, Dec 24):** No script could pair them. → The two are weighed together: a night was dark if whoever hanged
   that day was a Minion, whichever Minion had been hunting. No new reasoning was needed. `test_maniac_judge`.
+- **2026-12-25 (card picks count when they're right; Michael, Dec 23 to 25):** What the player picked on a card changed nothing anyone believed. → When a
+  case is put to the town, right picks that weren't obvious push its listeners a little further the way it argues, up to as much as telling them your top
+  suspect. Wrong ones push the other way, but only as far as undoing what the case did, and a blank answer does nothing. Nothing shows the player which were right. `test_card_picks`.
 - **2026-12-25 (the Maniac beside the Breathstealer, experimental; Michael, Dec 24):** The judge couldn't weigh the two together, so no script could hold both. → A
   victim who woke silenced was the Demon's and one who didn't was the Maniac's, so killings that change hands when someone hangs point at them. That's a public fact,
   counted once. Still one Demon to a script. `test_maniac_judge`.
@@ -1228,3 +1465,36 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
 - 2026-12-25, taking a claim back, the town's half (#1468; Michael, Dec 24): with "Good townsfolk may lie" on, someone caught in a claim can take it back at a
   meeting and claim another, once a game. → Everyone there holds the "claim_withdrawn" card, trusts the teller less (more so if they'd acted on the lie),
   and no longer counts the old gift as claimed. With the switch off, as it is for players, nothing changes. Verified with `test_take_back`.
+- **2026-12-29 (people say what moved them most, and nothing that didn't; Michael, Dec 28 and 29; playtest 69657):** The cards someone could give reasons from were picked without looking at what had moved them, so Finnegan nominated
+  Greta without mentioning Lian's reading, the thing that had turned them, and about a quarter of the reasons given had hardly moved the speaker, or had moved them the other way. → They can also draw on the clues about that suspect that
+  weighed most, each reason is worth what it did, the biggest leads, and one worth less than about five points of suspicion isn't given. With none left they say it's the reports taken together. The limit stays on what they say. Verified with
+  `test_cite_what_moved`.
+- **2026-12-29 (a trace as a reason; playtest 69657):** Any murder-scene trace that fitted a suspect counted the same fixed amount as a reason, whatever it had done to the listener. Finnegan nominated Greta on two
+  that had done nothing, or spoken slightly for her. → A trace is a reason only as far as it raised the listener's suspicion, on the same scale as the rest. Only what people say and cite changes, not what they believe. Verified with `test_trace_reasons`.
+- **2026-12-29 (the Vindictus hides only itself, experimental; Michael, Dec 29):** After a Minion's hanging the judge took nobody to have been visible, so a glimpse of anyone spoke against the hanged soul having been a Minion. → Only the
+  Demon goes unseen. Missing someone doesn't clear them of being it, seeing them nearly does, and everyone else reads as on any night. Other scripts are unchanged. `test_vindictus_judge`.
+- **2026-12-30 (one love, one confession; found by Lantern in seed 300009):** An Unrequited who told the town of their love, and gave it again in their defence when nominated, was remembered as confessing twice, because the defence left out whom they
+  love. The second counted against them all over again. → The defence names the beloved, and a listener who already holds a confession, of any Burden, doesn't count it again. Verified with `test_burden_heard`.
+- **2026-12-30 (a faint reason isn't given as the real one; Michael, Dec 30; playtest 80217, note 7):** Odette nominated Edda over a reading that had hardly moved them, because it was the only clue naming Edda. What had done it, three of Merritt's Dowser readings, never
+  names Edda, so it couldn't be cited. → Where the best clue a person can name did less than a fifth of their suspicion (`REASON_FAINT_SHARE`), and one group of clues did more than everything they can name, they say it's the reports considered together
+  first, and the clue after it. The same goes when all they could name is how someone carried themselves. A stated reason brings its clues back to the town, so others can weigh different ones. `test_outweighed_reason`.
+- **2026-12-30 (a case freshens only what tells against its target, for the target alone; Michael, Dec 29 and 30):** Citing one old night clue against someone brought back everything weighed with it, their alibis included, so a case could leave its target less suspected. → What
+  speaks for the accused stays as faded as it was, for them alone; for everyone else the clues are fresh, as before. A clue the case itself brings still counts, even in the target's favour. It covers the player's cases, and the reasons people give when they
+  accuse or nominate. A case can still end a point or two lower where the freshened clues tell against others, or where its own clues say less together than apart. `test_case_freshens`.
+- **2026-12-30 (how a sighting fits a claim is counted once; Michael, Dec 30):** Where the nights are weighed as one group, they're read beside the claims of whoever they name. A case citing a sighting and such a claim read the two together again and added
+  the result a second time: in seed 300009 Finnegan's own Warden claim excused them being out twice. → A case adds nothing for that fit, whether it helps the person or hurts them. What those cards say beside the case's other cards still counts.
+  `test_claim_fit_once`, `test_connections_cases`.
+- **2026-12-31 (a Medium learns what the dead person was; Michael, Dec 29 and 30):** A Medium can learn a dead person's real gift, or a Burden they never told. → The judge reads it as the Medium's own reading (`workshop/medium_told.gd`), not
+  something passed on. From a good Medium whose gift worked it's true, and says the dead person was good, so someone living who claims that gift or Burden lied. An evil Medium's says nothing, and a broken gift could have it wrong. It's read
+  beside the claims it bears on. Not read: whom an Unrequited person loved, as a reason they were seen out. `test_medium_told`.
+- **2026-12-31 (joined cards count whichever way they're drawn; Michael, Dec 31; playtest 54238):** A string drawn out of the card tied to the premise left the other card out of the case without a word, and one drawn out of a
+  challenge didn't count as its grounds. → Two joined cards are both in the case if either is, a card joined to a challenge is its grounds, and a walker's claim explains the outing, whichever way the string was drawn. Cases already filed keep
+  their grade; an open one drawn backwards gains the card. And the player's Lookout can contradict a sighting of someone it didn't see leave home that night, with the sighting the doubted card. It changes no grade and no answer.
+  `test_joined_cards`.
+- **2027-01-01 (a Medium's claim is kept; playtest 54238, finding 6):** Told a Medium's reading in private, a listener stored it in place of the claim they'd heard. What a Medium passes on is the dead's word, so nothing was left to say how far they were believed, and their gift stopped
+  explaining a night out: Isobel went from 32% to 54% on Nisha for an honest sighting. → A claim is held beside any reading of the same gift, whichever comes first. Passing on the dead's word also declares the Medium to someone who never heard the claim, as far as that word was believed
+  (`LiveActivityKernel.RoleHearing`, `LiveActivity.role_hearing`). Someone who heard the claim goes by how far they believed that, however much is passed on later. On the same game the sighting now moves Isobel from 31% to 35%. `test_medium_claim_kept`.
+- **2027-01-01 (a nomination is graded on what was cited; Michael, Dec 31: "what the player knows should never directly affect NPC-to-NPC interactions"):** How far an NPC's nomination sways the others was graded from the player's board, so anything they'd cited that the player had
+  never heard was left out. → Every cited card counts, taken from the nominator's own memory. It's rare: in four bot games, 1 nomination in 13 cited one. `test_nomination_grade`.
+- **2027-01-01 (a silent Sexton; Michael, Dec 31):** People expected a real Sexton to ring by the night's hangings and deaths alone, so one that saved the bell was soon taken for a liar. → The doubt uses the same odds as the Sexton's own new weighing
+  (`Sexton.rung_by`), and never counts a toll as more than 9 in 10 likely by now. In a typical ten-person town, someone at 20% who claims the Sexton and never tells of a toll goes to 57% on day 5 (it was 75%) and stays at 71% from day 6 (it was 98%). `test_sexton_silence`.

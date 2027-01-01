@@ -13,8 +13,8 @@ Dec 23). Each priority item goes to Michael through Seneschal before it's built,
 design work. It stays for everything else.
 
 **Priority (Michael, Dec 23):** the items in the [Priority section](#priority-michael-dec-23)
-come first. Six items: three left from Dec 23, and three Michael added on Dec 24: the scoring
-system, the Maniac (was the Brute), and good NPCs lying tactically.
+come first. Three are left: voting from Dec 23, and two Michael added on Dec 24: the scoring
+system, and good NPCs lying tactically.
 
 **State of play (Nov 16):** the connections belief model is on in play, and since purge
 phase 3 (Nov 18) it's the only one (design and spec in [docs/belief_model.md](docs/belief_model.md)).
@@ -26,13 +26,11 @@ record is `docs/archive/playtest_triage_2026-11-13.md`.
 **Contents** (every open item, by section; closed ones are in BACKLOG_COMPLETED.md, open-ended ones in BACKLOG_EXPLORATION.md; `*` = in progress)
 
 - [Priority (Michael, Dec 23)](#priority-michael-dec-23)
-  1. Making more Workshop choices count (on hold)
-  2. Count-aware voting, and the vote's presentation *
-  3. Storyteller: tailored evil bluff selection *
-  4. Scoring system *
-  5. The Maniac (was the Brute) *
-  6. Good NPCs lie tactically *
+  1. Count-aware voting, and the vote's presentation *
+  2. Scoring system *
+  3. Good NPCs lie tactically *
 - [1. Bugs and quick fixes (hours, low risk)](#1-bugs-and-quick-fixes-hours-low-risk)
+  1. The test runner prints how a suite died
 - [2. Small features and tuning (a day or so each)](#2-small-features-and-tuning-a-day-or-so-each)
   - [NPC behaviour](#npc-behaviour)
     1. A gift-holder seeks protection before revealing
@@ -40,8 +38,12 @@ record is `docs/archive/playtest_triage_2026-11-13.md`.
     3. What the player says at the meeting counts as their word
     4. What someone freed from the Revenant's curse says when told they were turned
     5. People say what they think about who holds the burden
+    6. Evil can give up a bluffed love
+    7. Words for clues people can't give as a reason
+  - [Presentation](#presentation)
+    1. An icon for the version without the art
 - [3. Medium features (several days; touch a few systems)](#3-medium-features-several-days-touch-a-few-systems)
-  1. The Coroner, replacing the Executor *
+  1. Use a filed case as a card in another case
 - [4. Major structural work (a week or more; design first)](#4-major-structural-work-a-week-or-more-design-first)
   1. Breathstealer integration and support
   2. Multi-demon script buildout
@@ -52,22 +54,17 @@ record is `docs/archive/playtest_triage_2026-11-13.md`.
   7. Player toolbox
   8. Storyteller/director and solvability check
 - [Release readiness](#release-readiness)
-  1. Platforms and resolution
-  2. Top bar and right-hand column run off the screen at 1280×800 and 150%
-  3. Music licences: check before release
-  4. Mid-case save and resume
-  5. Remaining sound effects
-  6. Character voice sounds
-  7. Shrinking the assets
-  8. Sharp UI plaques at 1440p and 4K
-  9. Architecture cleanup
+  1. Music licences: check before release
+  2. Mid-case save and resume
+  3. Remaining sound effects
+  4. Character voice sounds
+  5. Architecture cleanup
 - [5. From the Nov 13 playtest triage (moved Nov 16)](#5-from-the-nov-13-playtest-triage-moved-nov-16)
   1. An NPC defender's challenge isn't stored as a case
 - [6. The connections model: open items](#6-the-connections-model-open-items)
   1. Evil's invented content that echoes a public claim shouldn't count as a lucky hit
-  2. A lying Medium's account still counts as evidence
-  3. A false role counted twice
-  4. Are NPCs harder to fool than they should be?
+  2. A false role counted twice
+  3. What tells the town so much by the second evening? *
 
 Tags: **[decided]** = direction agreed, ready to build; **[open]** = path not chosen yet;
 **[watch]** = no change, keep an eye on it; **[tentative]** = proposal for later design or
@@ -87,19 +84,11 @@ step 4.
 
 ## Priority (Michael, Dec 23)
 
-Michael moved six items here on Dec 23, and the scoring system joined them on Dec 24. They aren't ranked. The podium answer, Workshop
-tabs, most of the Workshop cleanup, the case archive and gift doubt are built and closed, as is the Dec 11 slate (BACKLOG_COMPLETED.md).
+Michael moved six items here on Dec 23, and the scoring system joined them on Dec 24. They aren't ranked. Three are left. The podium answer, Workshop
+tabs, most of the Workshop cleanup, the case archive, gift doubt, the card picks that count (Dec 26), evil's tailored bluffs (Dec 26) and the Maniac (Dec 26) are built and closed, as is the Dec 11 slate (BACKLOG_COMPLETED.md).
 Each item goes to Michael through Seneschal before it's built, since some still need design work.
 
-1. **Making more Workshop choices count** (what's left of "Workshop cleanup and refinement"; the rest is built and closed, Dec 24).
-   - **When a choice will count** (Michael, Dec 24): a pick counts if its card is in the case and the player's answer makes
-     the case's claim clearly more likely (half again, in odds). It's worth 0.5 at the top, for "X is evil" and "X is good"
-     alike.
-   - **On hold: not cleared to build.**
-
-   Owner **Quill**, with **Herald** (the UI). `[decided]`
-
-2. **Count-aware voting, and the vote's presentation** (Michael, Dec 20).
+1. **Count-aware voting, and the vote's presentation** (Michael, Dec 20).
    - **A more reactive tally:** voters watch how others intend to vote and change their decisions.
    - **A new kind of voter:** one who is willing to hang this person but not confident they're
      evil. They vote only until the minimum to put the nominee on the block is met. If it's already
@@ -108,31 +97,20 @@ Each item goes to Michael through Seneschal before it's built, since some still 
    **Design note:** [docs/design/voting.md](docs/design/voting.md) (Michael and Vicar, Dec 23). Exploratory: anything that
    changes a vote is tested first. Presentation comes first, then tactical voting, then peer pressure; "wanting a hanging"
    is an option for later. **Step 1 is built (Dec 24; #1390, #1396):** raised
-   hands, waffling and two tallies, with no change to votes. **Step 2, tactical voting, is cleared for a test** (Michael, Dec 24),
-   with Beadle. It isn't cleared to merge. Peer pressure comes after.
+   hands, waffling and two tallies, with no change to votes. **Step 2, tactical voting, is approved for building** (Michael, Jan 1),
+   with Beadle. Peer pressure comes after.
 
    Owners **Beadle** (votes), with **Herald** (the tally's presentation). `[decided: direction]`
 
-3. **Storyteller: tailored evil bluff selection** (Michael, Dec 21). The Storyteller chooses evil's
-   bluffs to suit the case, instead of leaving them to the deal's draw.
-
-   **Decided (Michael, Dec 24), but on hold while it's measured.** In seven-person towns with no player, the rules below didn't help evil: over 117
-   deals where the bluffs changed, evil people were hanged 42% of the time, up from 33%. The Lamplighter lean alone didn't help either (39 deals).
-   Michael approved ten-person sweeps with the bot before deciding, and today's bluffs stay until then. The rules replace the Dec 23
-   directions for Friendly, Balanced and Spiteful.
-   - **The goal** is to help evil, by not giving it bluffs that a good role in play easily counters.
-   - **Every set** has at least one night-walking role and one ongoing-information role, as separate bluffs.
-   - **Lean towards a first-night role too** (+2.5), without requiring it, so that a 7-person town's three bluffs can still
-     include the Martyr, Veteran, Sexton, Gravedigger or Executor.
-   - **Lean away from the Lamplighter bluff when a Night Watch is in play** (-5, about seven times less likely).
-   - **The same on every Storyteller setting,** with no promise that one can be caught.
-   - **Design note:** [docs/design/tailored_bluffs.md](docs/design/tailored_bluffs.md), with what catches each bluff.
-
-   Owner **Beadle**. In progress. `[decided]`
-
-4. **Scoring system** (moved here Dec 24): a score at the end of each case, and why the player lost. **Michael started it on Dec 24.** Herald
-   is building the framework: a score screen between the grim reveal and the final tabbed screen, and the score in Past Cases.
-   - **Only the actual score for now,** with no "possible score" (Michael, Dec 24). The numbers are placeholders.
+2. **Scoring system** (moved here Dec 24): a score at the end of each case, and why the player lost. **The first version is built**
+   (Herald, #1427): a score screen between the grim reveal and the final tabbed screen, and the score in Past Cases.
+   - **Only the actual score for now,** with no "possible score" (Michael, Dec 24).
+   - **The numbers are placeholders until progression** (Michael, Dec 26): "for now just make up the numbers, we'll rework them once we actually get
+     into progression."
+   - **"Why you lost"** (Michael approved the plan, values and wording, Dec 26): **built** (Dec 28): the reasoning (Quill,
+     #1533), and the box on the score sheet and in Past Cases (Herald, #1557).
+   - **Not built yet:** a guess at the Burden, credit for a good case, clemency, catching a lie, reading the poison, exposing a bluff,
+     turning the town, and naming the kinds of evil in play. The difficulty multiplier is a number, so it waits for progression.
    - **The screen and its wording are approved** (Michael, Dec 24; #1427). Missed bonuses aren't listed, and "Days to spare" is dropped.
    - **What it scores:** identification credit (separating evil alignment, the exact Minion gift and a useful execution), the
      accuracy of guesses, and why the player lost (wrong read, missed, never available, failed to persuade). Confidence marks were
@@ -141,60 +119,17 @@ Each item goes to Michael through Seneschal before it's built, since some still 
      executing the Revenant turned the last good NPC.)
    - **Design note:** [docs/design/scoring.md](docs/design/scoring.md).
 
-   Owner **Herald**. In progress. `[decided: direction]`
+   Owner **Herald**. `[decided: direction]`
 
-5. **The Maniac (was the Brute)** (merged by Michael, Dec 11). **No longer held (Michael, Dec 24).**
-
-   **Decided (Michael, Dec 24):**
-   - **Renamed the Maniac.** Built (#1440).
-   - **Never on a script with the Scion.** Built (#1440): dynamic scripts hold to it, and a custom script with both can't be used.
-   - **Its purpose:** "Scion covers for a Demon who gets caught early, Maniac covers the Demon early by looking like the Demon."
-   - **Where:** dynamic and custom scripts for now, in the end with any Demon.
-   - **Killing:** it always kills like the ordinary Demon, with a much more random choice of victim. The real Demon's own rules start the night the
-     Maniac is executed. On a night the bell tolls, the Demon hunts instead.
-   - **Bluffs:** the Demon keeps the walking bluff if it walks; a Hexer prefers bluffs that don't.
-   - **No faked quiet nights.** Passers can leave a third trace.
-   - **Approved to build:** Lantern's plan for the judge ([maniac_judge.md](docs/design/maniac_judge.md)) and Quill's for the trace solver
-     ([maniac_traces.md](docs/design/maniac_traces.md)). Michael's answers to them:
-     - it goes only with the Demons the judge is ready for, in Lantern's order;
-     - the solver doesn't say that three traces mean the Maniac. The manual says "The Maniac always leaves two Traces that point toward it. Someone
-       passing by may also leave one there." The rest of the wording is approved too;
-     - townsfolk use the number of traces once they've been told it;
-     - start with the script's own odds;
-     - it may kill someone just poisoned;
-     - the message shown when a script has both the Maniac and the Scion is approved as written.
-     - evil's cover lies are for the "true demon only". They never cover for the Maniac, and aren't told for the Demon on nights the Maniac hunts.
-     - its choice of victim is much more random (Michael, Dec 25): about half the time it kills someone other than the Demon's first choice.
-   - **Built so far:** its scenes and kills (#1459), the trace solver and its panel (#1448, #1458), and the judge beside the ordinary Demon (#1450)
-     the Breathstealer (Lantern, Dec 25) and the Vindictus (Dec 26). The Hexer comes next, then two Demons at once.
-
-   Owners: **Quill** (the rename, the script rule and the trace solver) and **Lantern** (the judge, the hunts and kill scoring), with
-   **Beadle** (the kill) and **Herald** (the panel). `[decided]`
-
-   - **Maniac kills scored as hexes on custom scripts.** **[later]**
-
-   - **The Maniac's hunts in the movement model** (Codex on #737; Lantern's proposal, Michael
-     made it open, Dec 4). **Built for the ordinary Demon (Lantern, Dec 25), the Breathstealer (Dec 25) and the Vindictus (Dec 26); the others follow in Lantern's order, and until then no script
-     can pair it with them.** What it was: the judge had no Maniac handling: a Maniac's kill is recorded as a
-     `demon_death`, and `LiveActivity.demon_visits` reads it as the Demon walking to the
-     victim, on every script. Sightings on the Maniac's route then point at the Demon, though the
-     Demon stayed home. With a Breathstealer on the script, the marked victim's delayed death is
-     skipped but the Maniac's victim is still read as the Breathstealer's visit. No golden seed
-     deals a Maniac. The fix: a Maniac hunt night as a walk of its own, possible only for the
-     Maniac's holder. Owner Lantern. **[open]**
-
-   - **Trace solver: let a scene hold two killer traces (Maniac)** (Michael, Dec 6, via Seneschal).
-     Today the player can pick only one trace a night. A Maniac kill that leaves two killer traces at
-     one scene can't be represented, and the tooltip calls the second trace a passer's. Low priority
-     while the Maniac is experimental.
-
-     Owners: **Quill** (evidence), with **Herald** (the Workshop panel).
-
-     [open]
-
-6. **Good NPCs lie tactically** (Michael moved it to Priority, Dec 24). **Approved to build (Michael, Dec 24)** in the design
+3. **Good NPCs lie tactically** (Michael moved it to Priority, Dec 24). **Approved to build (Michael, Dec 24)** in the design
    note's order, taking back a claim first: [docs/design/good_lies.md](docs/design/good_lies.md). Owners **Beadle** and **Lantern**, with **Herald** (the switch and
    wording). `[decided]`
+
+   **The order now** (Seneschal's sequencing, on Lantern's advice, Dec 26; Michael wants all six hiding roles and has been told the order):
+   1. The safety lies being built now.
+   2. More roles to hide behind: the Clerk, Rumormonger and Surveyor first, then the Magistrate, then the Psychologist and Monitor.
+      A made-up Psychologist or Monitor reading is hard to keep harmless, so Beadle proposes one for each before building them.
+   3. Baiting.
 
    **Michael's plan (Dec 24):** two reasons, baiting and safety, gated by Confidence.
    - **Baiting,** mostly the Veteran for now: claim a role the Demon most wants dead, to be attacked.
@@ -236,7 +171,9 @@ Each item goes to Michael through Seneschal before it's built, since some still 
 
 No known bug that moves golden is waiting.
 
-Nothing open. The last item, Log hiding and unhiding a card, was built Dec 24 (Herald).
+- **The test runner prints how a suite died** (Michael accepted, Dec 27). When a suite ends with "exit_error" and no failed check, the runner
+  (`tools/run_gd_tests.py`) should print the crash or exit details, so that a CI failure can be read without downloading the logs. Owner
+  **Argon**, or whoever has the tools. `[open]`
 
 ## 2. Small features and tuning (a day or so each)
 
@@ -283,13 +220,52 @@ Nothing open. The last item, Log hiding and unhiding a card, was built Dec 24 (H
   can be read. **No longer blocked** (Dec 24), but the hold on new work still applies. Owners:
   **Beadle** (when they say it), with **Herald** (wording). `[decided: direction]`
 
+- **Evil can give up a bluffed love** (Michael accepted, Dec 28). Today only a good person who really holds the Unrequited can give up their love before the
+  town, so a player who learns that can treat the speaker as proven good. Evil bluffing the Unrequited could later "give up" its love, in the same lines,
+  when its supposed beloved is widely suspected. It's rare (1 in 80 test games), so it can wait. Owner **Beadle**. `[open]`
+
+- **Words for clues people can't give as a reason** (Michael accepted, Dec 29; playtest 90566; trimmed the same day). When people explain why they suspect someone, a few kinds of clue have no lines, so they stay unsaid even when they
+  mattered most. What's missing is mainly:
+  - a Burden somebody claimed;
+  - "they were killed for saying so". In 90566 Jory accused Greta and was murdered that night, and nobody said that was why they now believed him.
+
+  **Already there** (Lantern): people can say "Jory saw them go in that night, and never come out", because the step that picks the words can name what somebody saw. It follows #1654, where people lead with the clue that moved them most. The
+  lines need Michael's approval. Owners **Lantern**, with **Herald**. `[open]`
+
+### The Storyteller
+
+- **Always lean evil during setup** (Michael, Dec 29, from playtest 97629, note 8): "Consider removing the rolls for evil lean during setup, and just do the evil lean option every time." Nobody builds it yet.
+  - **Today, on Balanced,** setup and the first night lean evil, but each choice takes the evil option only 65% of the time. Otherwise it's drawn without the lean. Friendly and Spiteful already lean every time. This would replace Michael's 65%
+    (Dec 6, and Dec 7 for setup).
+  - **It has to cover two shares.** `SETUP_LEAN_SHARE` is for choices marked as setup. A false first-night reading, from poison or Delusion, goes through `choose_mistaken`, which uses `LEAN_SHARE`, and nights 1 and 2 use that one too. Changing only the
+    setup share wouldn't have changed 97629.
+  - **In 97629,** the roll missed for Odette, a poisoned Clerk, so she was shown two good people. Leaning evil would have named someone evil with their own bluff, which is the cover Michael wanted.
+  - **Some picks have no evil option,** such as who stands beside the named person in a false Clerk pair, so this wouldn't touch them.
+  - **To weigh first:** which choices would give themselves away, since a regular player could learn that first-night choices always favour evil and read them backwards. It would also make cases harder, so it needs measuring against the balance target.
+
+  Owner not set. `[open]`
+
+### Presentation
+
+- **An icon for the version without the art** (Michael accepted, Dec 31; from #1732). The Windows program of the version without the AI art shows a
+  plain blue square, because the game's icon is the Demon's mask, which is AI art. It needs an icon with no art in it: a letter on a plain
+  colour would do. Low priority. Owner **Limner**. `[open]`
+
 ## 3. Medium features (several days; touch a few systems)
 
-- **The Coroner, replacing the Executor** (Michael, Dec 25). Once per case, before a meeting, it secretly chooses someone. The morning after they
-  die, it learns their alignment and every role whose working ability chose them. **Cleared to build (Michael, Dec 25),** as an exception to the
-  hold. The role doc is [docs/roles/coroner.md](docs/roles/coroner.md). Owners: **Beadle**
-  (choosing, the readings and evil's bluff), **Quill** (the rename, the record of who chose whom, the Storyteller's choices), **Lantern** (the judge) and **Herald**
-  (cards, voices and wording). `[decided]`
+- **Use a filed case as a card in another case** (Michael, Dec 31): "I feel like we discussed allowing previous cases to be added to other cases as cards." A case that Greta is lying could then be one card in a case against someone Greta cleared.
+  - **Michael ties it to premises** (Dec 31). Since the tabs, a case has one premise, so a player can't argue "Jory is good, so Howell is evil" on one board. A filed case as a card would bring that back.
+  - **The same evidence mustn't count twice.** A filed case's cards may already be in the new one, or known to the listener.
+  - **To work out:** whether the card brings the filed case's evidence, its conclusion, or both; what happens when someone never accepted the filed case; and what taking that case back does to the new one.
+  - **Half of it may exist already** (Herald). The judge can weigh a case that cites a filed one: it counts the original cards once, and gives the inner case's conclusion no extra weight (`test_workshop_nested_cases`). What's missing is bringing a filed case
+    onto the canvas, which the Workshop and the board's drawer refuse now. Quill should confirm the weighing is still what we'd want:
+    with no weight for the inner conclusion, "Jory is good" would bring its evidence but not count as settled.
+  - **What it's near:** before Workshop tabs, one premise could support another. That was dropped for one case and one premise to a tab (Michael, Dec 23), and it never made the main case depend on how strong the supporting one was
+    (`docs/workshop_reasoning_status.md`, section 5).
+
+  Owners **Quill** (how it's weighed), with **Herald** (how it looks). `[open]`
+
+The Coroner, the last item here before that, was built Dec 27 (Beadle, #1517).
 
 ## 4. Major structural work (a week or more; design first)
 
@@ -423,26 +399,8 @@ the audit section it comes from. The fix-as-you-go bugs went straight to the lea
 aren't here. The UI ones are fixed (Herald, #579), and so is the Workshop cache reset
 (Lantern, #574).
 
-- **Platforms and resolution** (audit Part 2, and P2 item 11). Windows is the primary target, and
-  the Steam Deck (1280×800, 16:10) is worth pursuing. The scope:
-  - readable fonts at 720p and on the Deck;
-  - a clamp for the ultrawide centre stage;
-  - clamped windows;
-  - bundled open-licence fonts.
+**New UI is checked at 1280×800 as well as 1080p** (from "Platforms and resolution", closed Dec 29).
 
-  **From now on, new UI is checked at 1280×800 as well as 1080p.** Owner Herald.
-  - **Status (Dec 19):**
-    - every screen checked at 1080p, 1280×800 and 21:9, and the meeting ring capped on ultrawide
-      (#1110);
-    - a first run on a screen 800 px tall or less starts at 125% UI scale (#1118);
-    - Settings shows the scale as "100% (Standard)" (#1120).
-
-    **Left:** the check on Windows itself.
-
-  [decided: direction]
-- **Top bar and right-hand column run off the screen at 1280×800 and 150%** (Michael accepted, Dec 24, through Seneschal). The
-  "More" button and the profile's Confidence pickers are cut off at the right edge. At 125%, the default there, everything
-  fits. Low priority. Owner **Herald**. `[open]`
 - **Music licences: check before release** (left from "Credits, licences and a visible version",
   closed Dec 20). The credits are finished (#1149, #1152), but the music licences (Scott Buckley,
   Alexander Nakarada, and the Google Flow track) weren't checked: the artists' sites are blocked
@@ -466,21 +424,6 @@ aren't here. The UI ones are fixed (Herald, #579), and so is the Workshop cache 
   It needs a plan first: how many voice sets the cast shares, what composure does to them, and how
   music ducks under voices. For later: "it'll be a while before we get to them" (Michael). Owner
   **Herald**. `[tentative]`
-- **Shrinking the assets** (audit P2 item 10). Compress and prune about 380 MB of lossless PNGs
-  and unused prototype folders, likely much of it redundant. Do it late, and show Michael samples
-  before any lossy step. It belongs to the final phases. Owner Limner. [decided: direction]
-
-- **Sharp UI plaques at 1440p and 4K** (audit Part 2, item 5, the second half; Michael, Nov 27).
-  Low priority.
-  - **The problem:** plaques and signs are shrunk on the CPU to about 34 px at logical size,
-    then stretched by the content scale, so they blur on high-DPI screens. The first half of
-    that audit item, the cache leak, is fixed (Herald, #579).
-  - **The fix:** keep the art at full or 2× resolution, and draw it as a nine-patch with
-    separate source and screen margins, through a custom draw or RenderingServer's nine-patch.
-    That drops the CPU resize.
-
-  Owner Limner, with Herald consulted on `ui/theme.gd`. [decided: direction]
-
 - **Architecture cleanup** (audit Part 4; Michael, Nov 27). It's opportunistic: do each part
   when a lead is already working in that code. (`ModeGdscript` and `ModeVerify` scaffolding retired
   in `#903`.)
@@ -519,26 +462,26 @@ From the belief-model doc's open items (`docs/belief_model.md`), as of Nov 16.
 
 - **Evil's invented content that echoes a public claim shouldn't count as a lucky hit** (Michael,
   Dec 21). When a made-up reading or sighting from evil only repeats something already claimed in
-  public, the judge shouldn't credit it as a true reading that happened to land. Owner
-  **Lantern**. `[open]`
+  public, the judge shouldn't credit it as a true reading that happened to land.
+  - **Rare (Lantern, Dec 29):** in 35 bot games evil invented 13 Clerk or Gravedigger readings. Two repeated a role already claimed in public, both a Gravedigger's, in one game.
+  - **No credit found:** such a Gravedigger reading, put to 4 listeners in 2 towns, left all 4 suspecting its teller more than if they'd only claimed the gift.
+  - **Limits:** very few listeners, the hanged person was evil in both towns, and only the Gravedigger was tried. In 4 games evil's Clerk vouched for a fellow evil who claimed that role later. What that earns isn't measured.
+  Owner **Lantern**. `[watch]` (Seneschal, Dec 28)
 
-- **A lying Medium's account still counts as evidence** (Michael, Dec 24: "Backlog it"). When someone weighs the possibility that a
-  Medium is evil, the dead person's reading that Medium passed on should tell them nothing about the town. It still does,
-  softened only by their trust in the Medium. The same fault in a lying Veteran's reading, and in two Sextons', was fixed in
-  #1407. First find out whether it was deliberate and how often it matters. Fixing it would help good.
-  `test_second_hand_readings` prints it as a known gap, and the role check is in `workshop/cs/RoleConstraints.cs`. Owner
-  **Lantern**. `[open]`
+- **A false role counted twice** (Michael, Dec 24; left as it is, Dec 26). Someone whose own gift is claimed by another person counts the claim, and the
+  readings given under it, as separate lies, when they're all one lie. Seen in seed 100106: Fenwick, the real Surveyor, on Isolde, who claims the same gift.
+  - **Rare (Lantern, Dec 26):** in 60 towns with no player acting (30 of seven people, 30 of ten; days 2 to 4), someone claimed a living listener's own gift in 3, and had given a
+    reading under it in 2. That's 4 of 611 listener-evenings, all of them evil claimants.
+  - **Counting it as one lie wouldn't reliably make people less harsh.** Over those two towns and seed 100106, it softened two evenings of five (99.99% to 94%, 100% to 99.6%), hardened
+    two (83% to 90%, 87% to 93%) and left one.
+  - **Measure it again once good people lie for safety** in about 1 game in 5 or 6: one of them may claim a gift somebody else really holds.
+  Owner **Lantern**. `[watch]`
 
-- **A false role counted twice** (Michael, Dec 24). Someone whose own gift is claimed by another person counts the claim, and each
-  reading given under it, as separate lies, when they're all one lie. Seen in one deal (seed 100106, day 4): Fenwick, the real
-  Surveyor, suspects Isolde, who claims the same gift, at 70%. Once a case against Isolde makes Fenwick think it through,
-  that falls to 48%. Measure how common it is first. Fixing it would make people less harsh on someone claiming their gift.
-  Owner **Lantern**. `[open]`
-
-- **Are NPCs harder to fool than they should be?** (Michael accepted, Dec 24.) An investigation told as a story: follow how suspicion shifts over several
-  days, especially of people at zero suspicion, and judge whether NPCs are still a bit harder to fool than they should be. Start
-  from Lantern's Dec 24 measurement of the zero floor (about 100 ten-person games), including the few replies that agree when
-  nothing moved. Not a priority. Owner **Lantern**. `[open]`
+- **What tells the town so much by the second evening?** (Michael accepted, Dec 26.) A measurement only, from Lantern's study of whether NPCs are too hard to fool
+  ([fooling_study.md](docs/design/fooling_study.md)). From the second evening, with nobody leading the town, its most suspected person is evil about four times in five. Trace which
+  evidence does it: walks, readings, clashing claims or votes. If one source does most of the work, that's the place for evil to fool people
+  longer. Owner **Lantern**. Measured, Dec 27 ([second_evening_sources.md](docs/design/second_evening_sources.md)): good people's readings do about
+  three quarters of it, and evil's false readings barely help evil. Its options wait for Michael. `[decided]`
 
 ## Closed
 

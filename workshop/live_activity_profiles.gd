@@ -8,7 +8,7 @@ const PublicEvidence = preload("res://workshop/public_evidence.gd")
 static var demon_route_cache = {}
 
 static func relevant(cards: Array) -> Array:
-	return cards.filter(func(c): return c.kind in ["sighting", "trace", "coverage", "alibi"] or is_night_refusal(c) or (c.kind == "report" and c.role in ["nightwatch", "wakeman", "warden", "lamplighter", "veteran", "medium", "monitor", "confessor"]))
+	return cards.filter(func(c): return c.kind in ["sighting", "trace", "coverage", "alibi"] or is_night_refusal(c) or (c.kind == "report" and c.role in ["nightwatch", "warden", "lamplighter", "veteran", "medium", "monitor", "confessor"]))
 
 ## The same, and a Sexton's toll where the killings show whose each was (Maniac.hunted): a bell on one of those nights says whose it
 ## should have been, with no other card about it (review of #1478).
@@ -45,12 +45,12 @@ static func is_night_refusal(c: Dictionary) -> bool:
 ## differ only in other readings (Dowser, Surveyor, Clerk...) share one cache entry.
 static func movement_inputs(view: Dictionary, cards: Array, knowledge: Dictionary = {}, include_context: bool = false) -> Array:
 	var roles: Array = []
-	var weighted: bool = cards.any(func(c): return c.kind in ["claim", "report"] and c.has("hearing_weight"))
+	var weighted: bool = cards.any(func(c): return (c.kind in ["claim", "report"] or c.has("relay_source")) and c.has("hearing_weight"))
 	for person in view.people:
 		var role: String = role_of(cards, person.id, knowledge)
 		roles.append([role, role_hearing(cards, person.id, role)] if weighted else role)
 	var has_struct_trace: bool = include_context and cards.any(func(x): return x.kind == "trace" and x.get("data", {}).has("family"))
-	return [cards.filter(func(c): return c.has("relay_source") or c.kind in ["sighting", "trace", "coverage", "alibi"] or is_night_refusal(c) or (include_context and c.kind == "secret_claim") or c.kind == "own_face" or (has_struct_trace and ((c.kind == "context" and c.get("context_kind", "") in ["home", "work", "haunt", "bond"]) or c.kind == "location")) or (c.kind == "report" and c.role in ["nightwatch", "wakeman", "warden", "lamplighter", "veteran", "medium", "monitor", "sexton", "confessor"])), roles] \
+	return [cards.filter(func(c): return c.has("relay_source") or c.kind in ["sighting", "trace", "coverage", "alibi"] or is_night_refusal(c) or (include_context and c.kind == "secret_claim") or c.kind == "own_face" or (has_struct_trace and ((c.kind == "context" and c.get("context_kind", "") in ["home", "work", "haunt", "bond"]) or c.kind == "location")) or (c.kind == "report" and c.role in ["nightwatch", "warden", "lamplighter", "veteran", "medium", "monitor", "sexton", "confessor"])), roles] \
 		+ ([float(view.confessor_share), view.get("regular_haunts", {}), view.get("confessor_open"), view.get("confessor_told")] if float(view.get("confessor_share", 0.0)) > 0.0 else [])
 
 static func role_of(cards: Array, person: String, knowledge: Dictionary = {}) -> String:
@@ -65,10 +65,16 @@ static func role_of(cards: Array, person: String, knowledge: Dictionary = {}) ->
 
 static func role_hearing(cards: Array, person: String, role: String) -> float:
 	var strength = 0.0
+	var passed_on = 0.0
+	var claimed := false
 	for card in cards:
+		if role == "medium" and card.get("relay_source") == person and not card.get("quoted", false):
+			passed_on = maxf(passed_on, float(card.get("hearing_weight", 1.0)))
 		if not card.get("quoted", false) and not card.get("testimony_only", false) and card.get("source", "") == person and card.get("role", "") == role and card.kind in ["claim", "report"]:
+			claimed = true
 			strength = maxf(strength, float(card.get("hearing_weight", 1.0)))
-	return strength
+	# Passing on the dead's word declares the Medium too, but only to someone who hasn't heard them claim it (LiveActivityKernel.RoleHearing).
+	return strength if claimed else passed_on
 
 # --- Routes & Paths ---
 
@@ -119,7 +125,7 @@ static var declared_demon_type: String = ""
 ## Breathstealer): the chance the Demon walked on night 0, and the Warden guarded then. 0 with
 ## none on the script or an unknown script.
 static func delayed_demon_share(view: Dictionary) -> float:
-	var demons: Array = view.get("demon_pool", view.get("script_demons", []))   # the Demons one branch allows (_factors_cs)
+	var demons: Array = C.demons_left(view)
 	if demons.is_empty():
 		return 0.0
 	# In thousandths, as the C# kernel receives it, so both models read the same rate.
@@ -204,7 +210,7 @@ static func day_demon_share(view: Dictionary) -> float:
 		return 0.0
 	if declared == "hexer":
 		return 1.0
-	var demons: Array = view.get("demon_pool", view.get("script_demons", []))   # the Demons one branch allows (_factors_cs)
+	var demons: Array = C.demons_left(view)
 	if demons.is_empty():
 		return 0.0
 	var day: int = 0
@@ -230,7 +236,8 @@ static func quiet_rivals(view: Dictionary, claimed: Dictionary, warden: String, 
 		var share: float = clampf(float(view.get("veteran_share", 0.0)), 0.0, 1.0)
 		var fit: float = share * float(living.filter(func(id): return claimed.get(id, []).is_empty()).size()) / float(living.size())
 		out = fit / (fit + 1.0 - share) if fit > 0.0 else 0.0
-	return out + day_demon_share(view)
+	# A Maniac hunting in its place always comes.
+	return out + day_demon_share(view) * (1.0 - preload("res://workshop/maniac.gd").hunting_odds(view, night))
 
 ## Stamps each Warden report in `cards` with what its guard is worth on that night:
 ## - "guard_share": the chance the guard is what kept the night quiet, where the Warden and the
@@ -287,7 +294,7 @@ static func mix_demon(walking: float, still: float, share: float) -> float:
 static func claim_strength(cards: Array, person: String, role: String) -> float:
 	if role == "":
 		return 0.0
-	if cards.any(func(c): return str(c.get("source", "")) == person and c.has("hearing_weight")):
+	if cards.any(func(c): return c.has("hearing_weight") and (str(c.get("source", "")) == person or (c.get("relay_source") == person and not c.get("quoted", false)))):
 		return role_hearing(cards, person, role)
 	return 1.0
 
@@ -346,7 +353,7 @@ static func mark_faces_end(view: Dictionary, me: String) -> void:
 		return
 	var sure: Array = face_innocents(view) + ([me] if me != "" else [])
 	for c in view.get("cards", []):
-		if str(c.get("kind", "")) != "report" or not str(c.get("role", "")) in ["gravedigger", "executor"] or bool(c.get("quoted", false)) \
+		if str(c.get("kind", "")) != "report" or str(c.get("role", "")) != "gravedigger" or bool(c.get("quoted", false)) \
 				or c.has("relay_source") or bool(c.get("testimony_only", false)) or not str(c.get("source", "")) in sure:
 			continue
 		# Passed on by someone else, it's only as good as they are (as Confront.knows_changeling_dead has it).
@@ -356,7 +363,7 @@ static func mark_faces_end(view: Dictionary, me: String) -> void:
 		var data: Dictionary = c.get("data", {})
 		if str(data.get("role", "")) != "changeling":
 			continue
-		var died: int = int(view.get("timeline", {}).get("deaths", {}).get(str(data.get("executed", data.get("target", ""))), -1))
+		var died: int = int(view.get("timeline", {}).get("deaths", {}).get(str(data.get("executed", "")), -1))
 		if died < 0:
 			continue
 		var wrong: float = _face_reading_wrong(view, c, me)

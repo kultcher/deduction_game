@@ -312,7 +312,7 @@ static func compose_turn(id: String, intents: Array, context: Dictionary, memory
 ## Immediate exchange continuity is deliberately separate from cross-day delivery memory.
 ## Start a fresh scope when a new talk opens, but keep seen reports/decisions intact.
 static func begin_conversation(memory: Dictionary) -> void:
-	memory["conversation"] = {"last_action": "", "last_subject": ""}
+	memory["conversation"] = {"last_action": "", "last_subject": "", "asked_about": {}}
 	begin_scope(memory)
 
 ## Record only the player's expressed action, never hidden reasons, trust, or alignment.
@@ -323,7 +323,26 @@ static func record_exchange(memory: Dictionary, action: String, subject_id: Stri
 		return # A scripted response outside a player conversation has no continuity scope.
 	current["last_action"] = action
 	current["last_subject"] = subject_id
+	if action == "opinion" and subject_id != "":
+		var asked: Dictionary = current.get("asked_about", {})
+		asked[subject_id] = asked.get(subject_id, [])
+		current["asked_about"] = asked
 	memory["conversation"] = current
+
+## Whether an answer about `subject_id` holds only what was already said of them in this conversation (Michael,
+## Dec 27; playtest 54667). `said`: its statements and what the player learned from it. Kept for the next time.
+static func said_before(memory: Dictionary, subject_id: String, said: Array) -> bool:
+	var current: Dictionary = memory.get("conversation", {})
+	if current.is_empty():
+		return false
+	var asked: Dictionary = current.get("asked_about", {})
+	var again: bool = asked.has(subject_id)
+	var known: Array = asked.get(subject_id, [])
+	var fresh: Array = said.filter(func(x): return x not in known)
+	asked[subject_id] = known + fresh
+	current["asked_about"] = asked
+	memory["conversation"] = current
+	return again and fresh.is_empty()
 
 ## Returns a rhetorical relationship, not an assessment of the prior evidence.
 static func exchange_cue(memory: Dictionary, action: String, subject_id: String = "") -> String:
@@ -334,10 +353,10 @@ static func exchange_cue(memory: Dictionary, action: String, subject_id: String 
 	var last_subject: String = current.get("last_subject", "")
 	if action == "gift" and last_action == "challenge_gift":
 		return "gift_after_challenge"
-	if action == "opinion" and subject_id != "" and last_subject == subject_id:
-		if last_action == "accusation":
+	if action == "opinion" and subject_id != "":
+		if last_subject == subject_id and last_action == "accusation":
 			return "opinion_after_accusation"
-		if last_action == "opinion":
+		if current.get("asked_about", {}).has(subject_id):   # at any point in this conversation (Michael, Dec 27)
 			return "opinion_again"
 	return ""
 

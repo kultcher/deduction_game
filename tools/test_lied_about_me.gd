@@ -67,17 +67,17 @@ func _table() -> void:
 	check(is_zero_approx(SourceDoubt.innocent_share_of_claim(v, _sighting(1, {"source": "c", "role": "lamplighter"}), "me")), "a Lamplighter's or Warden's sighting fires the same way")
 	check(SourceDoubt.innocent_share_of_claim(v, _sighting(3), "me") < 0.0, "a night I was out: not provable (-1)")
 	check(SourceDoubt.innocent_share_of_claim(v, _sighting(4), "me") < 0.0, "a night I don't know: not provable (-1)")
-	# A Night Watch list naming me: the summons, or the list broken that night.
-	var nw: Dictionary = {"id": "nw", "kind": "report", "role": "nightwatch", "source": "b", "night": 1, "data": {"block": "square", "seen": ["me"]},
+	# A Night Watch report of me: the summons, or the list broken that night.
+	var nw: Dictionary = {"id": "nw", "kind": "report", "role": "nightwatch", "source": "b", "night": 1, "data": {"block": "square", "who": "me", "out": true},
 		"observed_at": {"day": 1, "phase": "night"}}
 	var s_nw: float = SourceDoubt.innocent_share_of_claim(v, nw, "me")
 	var poison: float = ReadingChallenges.poison_chance(v, {"id": "me", "knowledge": {"self": "me"}}, 1, "b")
-	check(s_nw > 0.0 and is_equal_approx(s_nw, poison), "a Night Watch list naming me, with a Poisoner on the script: the list's broken share (%.4f)" % s_nw)
+	check(s_nw > 0.0 and is_equal_approx(s_nw, poison), "a Night Watch report of me, with a Poisoner on the script: its broken share (%.4f)" % s_nw)
 	var v_clean: Dictionary = _view(0.0, ["scion"])
 	check(is_zero_approx(SourceDoubt.innocent_share_of_claim(v_clean, nw, "me")), "with nothing to break it: no honest explanation")
 	var nw_other: Dictionary = nw.duplicate(true)
-	nw_other.data.seen = ["c"]
-	check(SourceDoubt.innocent_share_of_claim(v, nw_other, "me") < 0.0, "a list that doesn't name me: -1")
+	nw_other.data.who = "c"
+	check(SourceDoubt.innocent_share_of_claim(v, nw_other, "me") < 0.0, "a report of somebody else: -1")
 	# Never.
 	var ll: Dictionary = {"id": "ll", "kind": "report", "role": "lamplighter", "source": "b", "night": 1, "data": {"count": 3}}
 	check(SourceDoubt.innocent_share_of_claim(v, ll, "me") < 0.0, "a Lamplighter count names no one: never")

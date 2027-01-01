@@ -1,4 +1,4 @@
-## Merrin's voice lines. Authored presentation only: no roles, secrets, alignment or decision rules.
+## Merritt's voice lines. Authored presentation only: no roles, secrets, alignment or decision rules.
 ## Assembled into DialogueVoices.VOICES (sim/dialogue_voices.gd).
 extends RefCounted
 
@@ -57,6 +57,7 @@ const LINES = {
 	"vote_yes_close": "Aye, though it was a near thing for me!",   # Michael, Dec 18
 	"call_on_share": "Since you ask, I must unburden myself of something I've kept back:",
 	"call_on_nothing": "I've said all I dare to say! Press me no further, I beg you!",
+	"call_on_nothing_unclaimed": "There is nothing I dare to share! Press me no further, I beg you!",
 	"withheld_defer_friend": "There's more, but it touches someone dear to me, and I'll not damn them by a hasty word! Let me be sure!",
 	"withheld_defer_burden": "It isn't mine alone to tell! Some secrets are a shield!",
 	"withheld_defer_distrust": "I'll speak it when I choose, {asker}, not wrung from me like this!",
@@ -175,6 +176,8 @@ const LINES = {
 	"chime_other": "Not that! I dread it's {name}!",
 	"chime_no_hang": "True, alas! But not the gallows!",   # Michael, Dec 22
 	"chime_would_hang": "Can it be so? Yet to the gallows with them!",   # Michael, Dec 22
+	"chime_moved_on": "Oh, but now it's {name} I dread!",   # Michael, Dec 29
+	"reply_moved_on": "But oh, it's {name} it fills me with dread of, more than {target}!",   # Michael, Dec 29
 	"augur_reading_hot": "Hot! Hot! In the {phase} of {day}, at {building}, the Demon was there with me! Heaven help us!",
 	"augur_reading_warm": "Warm! In the {phase} of {day}, at {building}, evil was close by! I knew it!",
 	"augur_reading_cold": "Cold, thank heaven. In the {phase} of {day}, at {building}, no evil came near me.",
@@ -189,16 +192,23 @@ const LINES = {
 	"gainsayer_minion": "Of all the horrors that might have found us, here's one that hasn't: there's no {minion} in this town.",
 	"gainsayer_burden": "There are terrible burdens a soul might carry, but not that one. No one here is {burden}.",
 	"gainsayer_person": "The Demon could be almost anyone! But not {person}. That much I learned on the first night.",
+	# The Coroner (Michael, Dec 25; docs/design/coroner_lines.md).
+	"coroner_chose": "Swear you'll keep it close! I chose {target}. If they die, I'll see every gift that ever fell upon them, heaven help me!",
+	"coroner_wont_say": "Don't make me say who! If the Demon hears of it, it'll slip past them to some other poor soul, and I'll have learned nothing at all!",
+	"coroner_good": "{target} was good, heaven rest them!",
+	"coroner_evil": "{target} was evil, all this time, right there among us!",
+	"coroner_list": "And I saw every gift that fell upon them: {roles}!",
+	"coroner_none": "And no gift ever fell upon them, not a single one!",
+	"coroner_off_list": "{claimant} swears they read {target}, but I saw no {role}'s gift upon them! Something's not right, I tell you!",
+	"coroner_vouch": "I'll swear to it! {coroner} told me on {day} that they'd chosen {target}, as heaven is my witness!",
 	"gainsayer_callout": "Oh, this is dreadful. {claimant} says they're {burden}, and my gift says no one is. One of us is terribly wrong!",
 	"gainsayer_callout_objection": "No one's {burden}, you say? And here I stand, {burden}!",
 	"gainsayer_callout_answer": "Then something has gone horribly wrong, with my gift or with your story! I know what I learned that first night.",
 	"day_only_here": "None save the souls standing right beside us!",
 	"day_you_were_there": "You were there! You stood among us! Heavens, what has befallen your memory?",   # Michael, Dec 22
 	"duty_warden": "Barring {target}'s door with my own trembling frame against the fiend!",
-	"duty_nightwatch": "Keeping perilous watch over {block} in the dead of night!",
-	"nightwatch_withhold": "Ask not whom I glimpsed there yet—naming my post is peril enough!",
-	"duty_wakeman": "Keeping the wake over {block}, alone with the dreadful dark!",
-	"wakeman_withhold": "I have told you where, and that is peril enough! The name must stay with me.",
+	"duty_nightwatch": "Keeping the watch over {block}, alone with the dreadful dark!",
+	"nightwatch_withhold": "I have told you where, and that is peril enough! The name must stay with me.",
 	"duty_lamplighter": "Bearing flame along the lamp route while shadows pressed close!",
 	"duty_medium_hearth": "Communing in dread silence beside {target}'s cold hearth!",
 	"duty_medium_plain": "Communing in dread silence with the departed!",
@@ -209,7 +219,6 @@ const LINES = {
 	"approach_open_gossip": "Lend me your ear before anyone sees us talking!",
 	"approach_frame_warn": "And beware {subject}, I beg you! {reason}",
 	"gossip_secret": "Swear you won't repeat the scandal: {subject} {secret}! That is what draws them out after dark!",
-	"gossip_empty": "...Alas, false alarm! Only townsfolk wailing over the price of bread!",
 	"gossip_reading": "{source} whispered to me that they are the {role}, and that {report}!",
 	"gossip_sighting": "{source} swears {subject} was abroad on {block} {night}!",
 	"gossip_meeting": "{source} swears {a} and {b} were talking at {place}, {when}!",
@@ -229,6 +238,8 @@ const LINES = {
 	"present_reject_would_hang": "I wonder at that, truly, but it hardly matters! I already mean to see {target} hang!",   # Michael, Dec 22
 	"present_unmoved": "Even with all those whispers laid out, my sense of {target} remains unmoved!",
 	"present_already": "My poor nerves had already reached that very conclusion about {target}!",
+	"present_nothing_new": "It rings true, alas, but those same signs had already weighed on me!",   # Michael, Dec 27
+	"present_nothing_new_no_hang": "It rings true, alas, but I'd weighed it already, and to hang {target}? I still can't!",   # Michael, Dec 27
 	"present_alt_accept": "True, {demon} may yet be the fiend with {accomplice} in league beside them, yet even so, my view of {target} has darkened!",
 	"present_alt_accept_clear": "True, {demon} may yet be the fiend with {accomplice} in league beside them, yet even so, {target} stands in a kinder light to me now!",
 	"present_alt_partial": "That shifts my dread a fraction toward {target}, though I still fear most that {demon} is the Demon and {accomplice} is wicked too!",
@@ -244,6 +255,7 @@ const LINES = {
 	"present_alt_marked": "All the more if poor {marked} bears the dreadful Mark!",
 	"present_points_elsewhere": "No, those signs point away from your claim on {target} and turn my dread upon {rival}!",
 	"present_weighs_against": "No, those very signs point away from your claim upon {target}!",
+	"present_still_would_hang": "And still, still, I mean to see {target} hang!",   # Michael, Dec 27
 	"present_conflict_weighing": "Those accounts war with one another, leaving me trembling over whom to doubt!",
 	"present_conditional": "Ah, that holds only if we take your extra leaps on blind faith first!",
 	"present_lost_thread": "Alas, my poor wits lost their footing mid-chain, though I daren't swear your omen is false!",
@@ -258,6 +270,7 @@ const LINES = {
 	# What moved them, after their answer to a case: approved by Michael, Dec 23.
 	"reason_cards": "It was {cause} that struck me, right to the heart!",
 	"reason_two": "It was {cause}, and then {second}! One alone I might have doubted, but the two together!",
+	"reason_clash": "It was {cause}, and then {second}! They cry out against each other!",
 	"reason_beside_own": "I knew something already, and when you spoke, oh, the two rang out together!",
 	"reason_together": "No single word of it, but all at once, like every bell in town!",
 	"reason_cards_against": "Oh, but {cause} drags my thoughts the other way!",
@@ -401,6 +414,7 @@ const LINES = {
 	"ward_thanks_quiet": "And the Demon stayed away, heaven be praised!",
 	"ward_thanks_other_victim": "Oh, but it could do nothing for poor {name}, heaven help them!",
 	"sighting_borrowed_face": "But {name} is proven good! Then what was it I saw, wearing that dear face like a mask?",
+	"sighting_hanged_lead": "{subject} has gone to the rope, but this haunts me still! I saw them abroad one night:",
 	"own_face_watch": "I watched {block} {when}, and beheld myself, walking! A Changeling goes about in my face! Oh, it chills the blood!",   # Michael, Dec 22
 	"own_face_seen": "I saw my own face upon {block} {when}, and no soul of mine behind it! A Changeling walks among us!",   # Michael, Dec 22
 	"own_face_answer": "It was not I on {block} {when}! It was a Changeling, and I saw it with these very eyes, wearing my face!",   # Michael, Dec 22
@@ -429,6 +443,7 @@ const LINES = {
 	"back_sighting_against": "I believe {witness}! {target} walked abroad on {night}, and I tremble to think why!",
 	"back_contradiction_against": "{target}'s tale is torn clean through, and we have all heard where!",
 	"back_reading_for": "I put my faith in {reader}'s reading! It pleads for {target}!",
+	"back_pair_for": "I put my faith in {reader}'s reading! It may yet plead for {target}!",
 	"back_home_for": "I believe {witness}! {target} never stirred from home on {night}!",
 	"confront_deny": ["No! Whatever {reader} says about {night}, it is false!"],
 	"confront_deny_plain": ["A false reading! I am not evil, I swear it!"],   # Michael, Dec 12
@@ -453,6 +468,11 @@ const LINES = {
 	"question_reply_agree": "So it isn't only me! I thought the very same of {target}.",
 	"question_reply_contradict": "{target}? No, no, I can't see it at all.",
 	"question_reply_neutral": "Oh, that'll keep me up tonight. I'll think on it.",
+	"question_reply_killed": "{name}! Abroad on the very night death came for them! Oh, if only they'd stayed in!",
+	# Shown last night's Lookout: someone it saw go out, against what they've claimed (Michael, Jan 1; playtest 54238).
+	"question_seen_fits": "{subject}, out in that awful dark! But the {role} must walk it, so they say. It seems to fit!",
+	"question_seen_clash": "{subject}?! But they told us they were the {role}! What could call the {role} out into the dark?",
+	"question_seen_unclaimed": "{subject}! Out there! Oh, I don't know what to make of it yet, and I don't like not knowing!",
 	"question_reply_named_me": "Me?! Of all the souls in this town? You can't mean that!",
 	"question_reply_named_me_good": "Me? Oh, you've no idea what that means to me. I won't forget it.",
 	"question_reply_vote_yes": "Then I'll hold you to it, come what may.",

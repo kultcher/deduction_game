@@ -86,10 +86,6 @@ func resolve_night() -> void:
 		var s_watch: String = ScriptedCase.night_choice(self, "watch")
 		if s_watch != "":
 			watch_block = s_watch
-	wake_block = ""
-	var wakeman = living_with_role("wakeman")
-	if wakeman != null and not wakeman.is_evil():
-		wake_block = C.role_def("wakeman").pick_targets(self, wakeman, Mind)
 	var medium = living_with_role("medium")
 	var medium_t = ""
 	if medium and not medium.is_evil():
@@ -369,8 +365,6 @@ func _night_movement(poison_t: String, kill_t: String, watch, watch_block: Strin
 			_walk(m, by_id[poison_t].home_block, "poisoning %s" % by_id[poison_t].name)
 	if watch and watch_block != "":
 		_walk(watch, watch_block, "keeping the night watch")
-	if wake_block != "":
-		_walk(living_with_role("wakeman"), wake_block, "walking the Wakeman's round")
 	if warden and warden_t != "":
 		# The Warden stands guard at the door, so it can be seen (and hunted).
 		_walk(warden, by_id[warden_t].home_block, "guarding %s" % by_id[warden_t].name)
@@ -501,17 +495,15 @@ func night_face_of(id: String, block: String = "") -> String:
 
 ## `o` met the Changeling in o's own face on `block` tonight (Michael, Dec 22). Certain, for the one who saw
 ## it: it knows a Changeling walks, and that a sighting of itself that night may be the Changeling's. One a
-## night; `how` is "window", "street" or "watch" (a Night Watch at work, which counts over a passing glimpse).
+## night; `how` is "window" or "street".
 func note_own_face(o, walker_id: String, block: String, how: String) -> void:
 	for b in o.beliefs:
 		if b.get("kind", "") == "own_face" and int(b.get("day", -1)) == day:
-			if how == "watch":
-				b.merge({"how": how, "block": block}, true)
 			return
 	o.beliefs.append({"kind": "own_face", "who": o.id, "loc": "", "block": block, "day": day, "phase": C.NIGHT, "how": how, "really": walker_id})
 	dlog.add("own_face", o.id, walker_id, {"block": block, "how": how}, "%s met the Changeling on %s in its own face." % [o.name, C.block_name(block)])
 
-## Whether tonight is dark: the Vindictus's, on the day a Minion was hanged (vindictus.gd).
+## Whether the Demon can't be seen out tonight: the Vindictus's, on the day a Minion was hanged (vindictus.gd).
 func _settle_dark() -> void:
 	# The Demon as it stands: living_with_role would find a hanged Vindictus before the Scion that took its place.
 	var vi = demon()
@@ -520,28 +512,29 @@ func _settle_dark() -> void:
 	var dark: Dictionary = C.role_def("vindictus").dark_tonight(self, vi)
 	if dark.is_empty():
 		return
+	dark["demon"] = vi.id   # who was hidden, as another may be the Demon by the time anyone looks back
 	dark_nights[day] = dark
-	dlog.add("dark_night", vi.id, str(dark.hanged), dark.duplicate(), "Nobody can be seen out tonight: %s was hanged today%s." % [by_id[dark.hanged].name,
+	dlog.add("dark_night", vi.id, str(dark.hanged), dark.duplicate(), "%s can't be seen out tonight: %s was hanged today%s." % [vi.name, by_id[dark.hanged].name,
 		", a Marked soul who registered as a Minion" if dark.marked else ", a Minion"])
 
 func is_dark(night: int) -> bool:
 	return dark_nights.has(night)
 
-## The walkers a watcher could see tonight: none on a dark night. For gifts that see (the Night Watch); one that
-## learns without seeing (the Lamplighter, the Monitor) reads night_walkers (Michael, Dec 24).
-func visible_walkers() -> Array:
-	return [] if is_dark(day) else night_walkers
+## Whether `id` was the Demon the Vindictus's rule hid that night: "let's hide only the demon" (Michael, Dec 29, in place of hiding everyone;
+## it was too easy to confirm). Minions, good walkers and a Changeling's faces are seen as on any night.
+func hidden_on(night: int, id: String) -> bool:
+	return is_dark(night) and str(dark_nights[night].get("demon", demon_id)) == id
+
+## The walkers a watcher could see that night (tonight unless told): not a Demon hidden then. For gifts that see (the Night Watch); one
+## that learns without seeing (the Lamplighter, the Monitor) reads night_walkers (Michael, Dec 24).
+func visible_walkers(night: int = day) -> Array:
+	return night_walkers.filter(func(wk): return not hidden_on(night, str(wk["id"])))
 
 func _night_sightings() -> void:
 	player_vigil_seen = []
-	if is_dark(day):
-		# No glimpse, from a window or in the street, no face met, no neighbour seen going in and staying in, and
-		# nothing for the lookout. A made-up alibi for the Demon only where evil doesn't know (Evil.knows_dark).
-		load("res://sim/evil.gd").alibi_lies(self, day)
-		if player_vigil != "":
-			dlog.add("player_vigil", "player", "", {"block": player_vigil, "seen": []})
-		return
-	for wk in night_walkers:
+	# A hidden Demon: no glimpse of it, from a window or in the street, and nothing of it for the lookout. Nor does anyone take it to have
+	# stayed in: that's seen only of people who did (below).
+	for wk in visible_walkers():
 		var wn = by_id[wk["id"]]
 		var path: Array = wk.get("path", [wk["block"]])
 		for o in living():
@@ -565,6 +558,9 @@ func _night_sightings() -> void:
 			if where == "":
 				continue
 			if night_face_of(wn.id, where) == o.id:
+				# On its watch, whether it meets its own face is the gift's to say, as that night's one report (Michael, Dec 28).
+				if o.role == "nightwatch" and o.out_last_night:
+					continue
 				# As likely as any glimpse, on a draw of its own, so nobody else's night moves with it.
 				var fr := RandomNumberGenerator.new()
 				fr.seed = hash([seed_value, "own_face", day, o.id])
@@ -590,7 +586,9 @@ func _night_sightings() -> void:
 					glimpse["really"] = wn.id  # so evil can tell its own Changeling from the real person (Michael, PR 896 review)
 				o.beliefs.append(glimpse)
 				dlog.add("night_sighting", o.id, shown.id, seen_data, "%s glimpsed %s on %s at night." % [o.name, shown.name, C.block_name(where)])
-		if player_vigil != "" and C.vigil_sees_path(player_vigil, path, wn.home_block) and wn.alive:
+		# Someone killed out there that night was still seen leaving, as a neighbour would have seen them (Michael, Dec 29: "Yes, definitely";
+		# playtest 90566: Jory, the Warden, was listed as unseen and looked like a liar). It replaces that part of the Dec 24 rule.
+		if player_vigil != "" and C.vigil_sees_path(player_vigil, path, wn.home_block):
 			player_vigil_seen.append(wn.id)
 	# Neighbours at home sometimes notice each other going in for the night and not coming
 	# out again: a (true, if weak) alibi for those who stayed in.
@@ -897,12 +895,11 @@ func _note_team_then(n, entry: Dictionary) -> void:
 ## and one called aside on its own errand remembers only the errand (Codex on #1403).
 func _evil_faces_on(block: String) -> Array:
 	var out: Array = []
-	# On a dark night of its own Minion's hanging, evil knows a sound watch saw none of them. It isn't told of one a Marked
-	# soul's hanging brought, and takes the empty list for a wrong one.
-	if load("res://sim/evil.gd").knows_dark(self, day):
-		return out
+	# After its own Minion's hanging, evil knows a sound watch couldn't see its Demon. It isn't told of a night a Marked
+	# soul's hanging brought, and takes the Demon's absence for a wrong report.
+	var dark: bool = load("res://sim/evil.gd").knows_dark(self, day)
 	for wk in night_walkers:
-		if not by_id.has(wk["id"]) or not by_id[wk["id"]].is_evil():
+		if not by_id.has(wk["id"]) or not by_id[wk["id"]].is_evil() or (dark and hidden_on(day, wk["id"])):
 			continue
 		if str(wk.get("why", "")).begins_with("summoned by the Confessor"):
 			continue
@@ -973,7 +970,7 @@ func _receive_info(n, watch_block: String, medium_t: String = "", lamp = null, c
 	var rdef = C.role_def(r)
 	if rdef == null:
 		return
-	entry = rdef.generate_reading(self, n, {"watch_block": watch_block, "wake_block": wake_block, "medium_t": medium_t, "lamp": lamp, "confessor_t": confessor_t, "confessor_loc": confessor_loc}, Mind)
+	entry = rdef.generate_reading(self, n, {"watch_block": watch_block, "medium_t": medium_t, "lamp": lamp, "confessor_t": confessor_t, "confessor_loc": confessor_loc}, Mind)
 	if entry.is_empty():
 		return
 	var s_read: Dictionary = ScriptedCase.reading(self, n)
@@ -1045,12 +1042,12 @@ func _medium_text(dead, it: Dictionary) -> String:
 
 ## Gifts that work in the daytime: the Dowser reads a crowd; the Breathstealer silences;
 ## the Revenant hides a totem.
-func _morning_executor_gifts() -> void:
-	var ex_def = C.role_def("executor")
+func _morning_coroner_gifts() -> void:
+	var ex_def = C.role_def("coroner")
 	if ex_def == null:
 		return
 	var fired = false
-	var holder = living_with_role("executor")
+	var holder = living_with_role("coroner")
 	if holder != null:
 		fired = ex_def.run_morning_gift(self, holder) or fired
 	for n in evil_team():

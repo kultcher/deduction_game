@@ -195,6 +195,16 @@ func _town_hall_pairing() -> void:
 	check("th1" in th_it.get("ids", []) and "cl_a" in th_it.get("ids", []) and "cl_b" in th_it.get("ids", []), "town_hall: pairs the record with both matching claims (%s)" % str(th_it.get("ids", [])))
 	check(not ("cl_c" in th_it.get("ids", [])), "town_hall: leaves unrelated claims out of the unit")
 	check("rd_d" in th_it.get("ctx", []), "town_hall: includes other non-night readings naming a claimant as context")
+	# Put to them in the player's case, the record is read beside every claim they hold (Michael, Dec 28), even with nobody claiming its two gifts.
+	var told: Dictionary = _item(Connections.items(by_id, held, people, "none", false, ["th1"]), "town_hall:th1")
+	check(told.get("ids", []) == th_it.get("ids", []) and "cl_c" in told.get("ctx", []) and "rd_d" in told.get("ctx", []), "town_hall: a presented record is read beside the other claims too, and nothing it was read with is lost (%s)" % str(told.get("ctx", [])))
+	var others: Array = held.filter(func(id): return not id in ["cl_a", "cl_b"])
+	check(_item(Connections.items(by_id, others, people, "none"), "town_hall:th1").is_empty(), "town_hall: with nobody claiming either gift, a record nobody presented is a card by itself")
+	var alone: Dictionary = _item(Connections.items(by_id, others, people, "none", false, ["th1"]), "town_hall:th1")
+	check(alone.get("ids", []) == ["th1"] and alone.get("ctx", []) == ["cl_c"], "town_hall: a presented one is read beside whatever's been claimed (%s)" % str(alone.get("ctx", [])))
+	check(_once(Connections.items(by_id, held, people, "none", false, ["th1"]), held), "town_hall: and every held card still counts once")
+	var cases: Array = [{"presenter": "player", "cards": ["th1", "cl_a"]}, {"presenter": "b", "cards": ["th1"]}]
+	check(Connections.records_presented(by_id, cases) == ["th1"] and Connections.records_presented(by_id, cases.slice(1)).is_empty(), "town_hall: only the player's cases present a record that way, not a nomination's")
 	# End-to-end: a listener holding both claims who receives only the Town Hall record
 	# falsifies the surviving claimant when the other claimant is a Demon victim.
 	# Both claims are legal. Give the victim the actual Medium gift and

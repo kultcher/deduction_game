@@ -31,7 +31,9 @@
 ##   zero; Lantern, Dec 19). Presenting it again restores that push from its fade, so such a
 ##   holder can step back a little: seed 100030 day 3, merrin -0.020 (the push on agnes -0.06,
 ##   back to -0.14 when presented again; the badge had faded from Moderate to Weak). Those are
-##   reported, not asserted. How many near the line are carried is reported, not asserted (the
+##   reported, not asserted. The same goes for a cited card the holder weighs together with others that clear the target: hearing it again
+##   brings all of them back to mind, so they may step back by as much as that, and no more (seed 100058 day 2, lian -0.012: the case cites one
+##   of the night's accounts that clear merrin; Lantern, Dec 29). How many near the line are carried is reported, not asserted (the
 ##   question this answers)
 extends SceneTree
 
@@ -44,7 +46,9 @@ const Caches = preload("res://workshop/caches.gd")
 const NPCS = 10
 const REMIND_DAYS = [2, 3]
 const DEALS = 3
-const SEARCH = 40
+## Wide, since a case this good is rare: with the acting layer on, only one town of the first 40 had one, and none once #1624 changed what an evil Rumormonger
+## says. It stops at DEALS towns, three of them by the 130th (#1633).
+const SEARCH = 160
 const NEAR = [-0.15, -0.05]
 const BADGES = ["strong", "moderate"]
 
@@ -133,8 +137,10 @@ func _copy(seed_v: int, day: int) -> bool:
 		print("  (seed %d: no listener holds every card on day %d)" % [seed_v, day])
 		return false
 	var faded: Dictionary = {}  # each holder's push from the day-1 telling, as it stands before the reminder
+	var dimmed: Dictionary = {}  # and what the cited cards weigh on the target outside the case, before it brings them back to mind
 	for l in holders:
 		faded[l] = _case_push(g, l, first.num, c.target)
+		dimmed[l] = _cited_lean(g, l, ids, c.target)
 	var r: Dictionary = S.present(g, again.num, c.target, holders)
 	print("  seed %d, reminder on day %d: target %s, badge %s on day 1, %s now; %d listeners hold every card" % [seed_v, day, c.target, badge1, badge, holders.size()])
 	var t: Array = near.get(day, [0, 0])
@@ -151,6 +157,12 @@ func _copy(seed_v: int, day: int) -> bool:
 		if S.lift_on():
 			if push < 0.0:
 				print("    %s: the case's own push on %s is %+.3f for them; shift %+.4f (reported)" % [l, c.target, push, row.shift])
+			elif _cited_lean(g, l, ids, c.target) < float(dimmed[l]) and row.shift < -0.005:
+				# A cited card is weighed with others that clear the target, and hearing it again brings all of that back to mind.
+				var fresh: float = _cited_lean(g, l, ids, c.target) - float(dimmed[l]) + push - float(faded[l])
+				var went: float = _log_odds(row.susp_after) - _log_odds(row.susp_before)
+				print("    %s: the cited cards, back in mind, weigh %+.3f more on %s with the case's push; shift %+.4f, %+.3f in log-odds" % [l, fresh, c.target, row.shift, went])
+				check(went >= fresh - 0.05, "seed %d day %d: a reminder moves %s back no more than what it brings back to mind (%+.3f vs %+.3f)" % [seed_v, day, l, went, fresh])
 			else:
 				check(row.shift >= -0.005, "seed %d day %d: %s doesn't move backward (%+.4f; case push %+.3f)" % [seed_v, day, l, row.shift, push])
 		elif push < 0.0 and row.shift < -0.03:
@@ -163,6 +175,12 @@ func _copy(seed_v: int, day: int) -> bool:
 			check(absf(row.shift) <= 0.03, "seed %d day %d: a pure reminder moves %s about nothing (%+.4f)" % [seed_v, day, l, row.shift])
 	near[day] = t
 	return true
+
+
+## What the cards `ids` weigh on `target` (log-odds) for listener `lid` outside any case, with whatever each is weighed together with.
+func _cited_lean(g, lid: String, ids: Array, target: String) -> float:
+	var cx: Dictionary = g._workshop_evaluations.get(lid + ":good", {}).get("proposal", {}).get("connections", {})
+	return cx.get("items", []).filter(func(it): return it.cards.any(func(id): return id in ids)).reduce(func(sum, it): return sum + float(it.lean.get(target, 0.0)), 0.0)
 
 
 static func _log_odds(p: float) -> float:

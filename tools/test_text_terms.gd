@@ -22,17 +22,17 @@ func _init() -> void:
 	person["aliases"].clear()
 	_check(registry.lookup("person:bart")["color"] == C.npc_color("bart") and not registry.lookup("person:bart")["aliases"].is_empty(), "lookup results cannot mutate shared definitions")
 	_check(registry.lookup("person:missing").is_empty(), "unknown IDs have no fabricated metadata")
-	_check(_ids(registry.find_matches("Bartholomew saw Fenwick near the Seer.")) == ["person:bart", "person:fenwick", "role:seer"], "the example speech identifies separate people and a role")
-	var text = "Élan: lIaN’s, Fenwick's; Lian."
+	_check(_ids(registry.find_matches("Bartholomew saw Finnegan near the Seer.")) == ["person:bart", "person:fenwick", "role:seer"], "the example speech identifies separate people and a role")
+	var text = "Élan: lIaN’s, Finnegan's; Lian."
 	var hits = registry.find_matches(text)
 	_check(_ids(hits) == ["person:lian", "person:fenwick", "person:lian"], "case variants, straight and curly possessives, and punctuation match")
 	_check(hits.all(func(h): return text.substr(h["start"], h["end"] - h["start"]) == h["text"]) and hits[0]["text"] == "lIaN", "Unicode offsets and original capitalization are preserved")
-	_check(registry.find_matches("Lianette Fenwickson xLian Lian2 _Lian Lian_ éLian Liané Lian\u0301").is_empty(), "names do not match inside longer Unicode words, numbers or identifiers")
+	_check(registry.find_matches("Lianette Finneganson xLian Lian2 _Lian Lian_ éLian Liané Lian\u0301").is_empty(), "names do not match inside longer Unicode words, numbers or identifiers")
 	_check(_ids(registry.find_matches("night watch, Night Watch, NIGHT WATCH")) == ["role:nightwatch", "role:nightwatch", "role:nightwatch"], "the multiword Night Watch alias stays one reference")
 	_check(registry.find_matches("medium confidence; a clerk; veteran sailor; a scion of the family").is_empty(), "ambiguous lowercase prose is not mistaken for roles")
 	_check(_ids(registry.find_matches("The Medium spoke to the Clerk.")) == ["role:medium", "role:clerk"], "canonical role capitalization is recognized in prose")
 	_check(_ids(registry.find_matches("medium clerk nightwatch", {"role_context": true})) == ["role:medium", "role:clerk", "role:nightwatch"], "explicit gift context supports lowercase ambiguous names and role IDs")
-	_check(_ids(registry.find_matches("Merrin is Marked, and the Sleepwalker wandered.")) == ["person:merrin", "secret:marked", "secret:sleepwalker"], "secrets are recognized by their capitalized names")
+	_check(_ids(registry.find_matches("Merritt is Marked, and the Sleepwalker wandered.")) == ["person:merrin", "secret:marked", "secret:sleepwalker"], "secrets are recognized by their capitalized names")
 	_check(registry.find_matches("marked the spot; a delusional plan").is_empty(), "lowercase prose is not mistaken for secrets")
 	_check(_ids(registry.find_matches("lovers sleepwalker", {"role_context": true})) == ["secret:lovers", "secret:sleepwalker"], "secret context takes secret IDs")
 	_check(registry.lookup("secret:marked").get("icon_path", "") != "" and registry.lookup("secret:marked")["color"] == UITheme.color("role_secret"), "secrets carry their icon and the secret colour")
@@ -48,7 +48,7 @@ func _init() -> void:
 	custom.register_term({"id": "z", "kind": "test", "label": "same"})
 	custom.register_term({"id": "a", "kind": "test", "label": "same"})
 	_check(_ids(custom.find_matches("same")) == ["a"], "equal-length alias collisions resolve deterministically by stable ID")
-	var source = "[color=red]Fenwick[/color]"
+	var source = "[color=red]Finnegan[/color]"
 	var before = source
 	registry.find_matches(source)
 	_check(source == before, "matching never changes the supplied plain text or creates markup")

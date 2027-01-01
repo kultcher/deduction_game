@@ -56,12 +56,12 @@ static func sample() -> Array:
 		facts(104, false, 7, [["agnes", "seer", "k1", 0], ["bart", "warden", "", 0], ["isolde", "medium", "h2", 0], ["edda", "poisoner", "", 1], ["greta", "breathstealer", "", 12]], {"script_kind": "dynamic", "storyteller": "friendly"}),
 		facts(101, true, 2, [["agnes", "seer", "", 0], ["bart", "warden", "", 0], ["greta", "dowser", "", 0], ["edda", "poisoner", "", 30], ["isolde", "demon", "h2", 40]]),
 		facts(105, true, 5, [["agnes", "medium", "k3", 0], ["bart", "warden", "", 0], ["greta", "seer", "", 0], ["edda", "scion", "h2", 0], ["isolde", "demon", "h5", 2]],
-			{"notes": "It was Isolde.\nIt's always Isolde.", "bluffs": [{"role": "augur", "used_by": ["isolde"]}, {"role": "clerk", "used_by": []}]})]
+			{"notes": "It was Isobel.\nIt's always Isobel.", "bluffs": [{"role": "augur", "used_by": ["isolde"]}, {"role": "clerk", "used_by": []}]})]
 
 ## A full town with everything its details can hold: the widest and longest entry there is.
 static func full_town() -> Dictionary:
 	var big = facts(38229, true, 5, [["agnes", "medium", "k2", 0], ["bart", "nightwatch", "", 0], ["constance", "magistrate", "", 0], ["dorian", "warden", "", 0], ["edda", "poisoner", "", 7], ["fenwick", "maniac", "h3", 2], ["greta", "dowser", "", 0], ["hollis", "chronicler", "k4", 0], ["isolde", "demon", "h5", 17], ["jory", "augur", "", 1]],
-		{"script_kind": "dynamic", "storyteller": "spiteful", "favorite": true, "notes": "Edda claims the second night at home, but Bart saw a light. Isolde has told it two ways now. If it's not Fenwick, it's Isolde.", "bluffs": [{"role": "lamplighter", "used_by": ["isolde"]}, {"role": "seer", "used_by": ["edda"]}, {"role": "gravedigger", "used_by": []}]})
+		{"script_kind": "dynamic", "storyteller": "spiteful", "favorite": true, "notes": "Edda claims the second night at home, but Bart saw a light. Isobel has told it two ways now. If it's not Finnegan, it's Isobel.", "bluffs": [{"role": "lamplighter", "used_by": ["isolde"]}, {"role": "seer", "used_by": ["edda"]}, {"role": "gravedigger", "used_by": []}]})
 	big.people[2].burden = "marked"
 	big.people[4].guess = "You guessed: Poisoner"
 	big.people[4].guess_correct = true
@@ -126,6 +126,15 @@ func _check_record() -> void:
 	check(r.enemy.id == "edda" and r.enemy.games == 5, "Worst Enemy, a person, over at least three games (%s)" % str(r.enemy))
 	check(Record.best(cases.slice(0, 2), false, false).is_empty(), "nobody qualifies on fewer than three games")
 	check(r.scripts.map(func(s): return [s.name, s.won, s.lost]) == [[ScriptDef.DEFAULT_NAME, 3, 1], ["Dynamic", 0, 1]], "a line for each script, Dynamic ones together")
+	# Cases from before Dec 26 keep the names they were played with; the totals say today's (Bailiff on #1502).
+	var older: Array = [0, 1, 2].map(func(i): return facts(700 + i, false, 3, [["isolde", "seer", "k2", 1], ["dorian", "demon", "", 8]]).merged({"id": "old-%d" % i, "played_at": i}))
+	for c in older:
+		c.people[0].name = "Isolde"
+		c.people[1].name = "Dorian"
+	var sums: Dictionary = Record.build(older)
+	check(sums.unluckiest.name == "Isobel" and sums.liar.name == "Desmond", "the totals use today's names (%s, %s)" % [sums.unluckiest.name, sums.liar.name])
+	check(Record.best(older, true, false).get("name", "") == "Desmond", "and so does the Worst Enemy")
+	check(older[0].people[0].name == "Isolde", "while the case itself keeps its own")
 	var none: Dictionary = Record.build([])
 	check(none.cases == 0 and none.rate == 0 and none.ally.is_empty() and none.fastest.is_empty(), "an empty archive has an empty record")
 	check(Screen.date_of(START, START) == Screen.date_of(START, START + DAY) and Screen.date_of(START, START + 400 * DAY).contains(", 20"), "the year shows once it isn't this one")
@@ -170,8 +179,8 @@ func _check_list() -> void:
 	check(body != null and body.find_child("People", true, false).get_child_count() == 5, "Details lists everyone")
 	var told: Array = body.find_children("*", "Label", true, false).map(func(l): return l.text)
 	check(told.has("Killed on the third night") and told.has("Hanged on the fifth day") and told.has("Lived"), "with how each of them ended")
-	check(told.has("Claimed by Isolde") and told.has("Never used"), "the Demon's bluffs, and who used them")
-	check(told.has("It was Isolde.\nIt's always Isolde."), "and the player's notes")
+	check(told.has("Claimed by Isobel") and told.has("Never used"), "the Demon's bluffs, and who used them")
+	check(told.has("It was Isobel.\nIt's always Isobel."), "and the player's notes")
 	_press(last, "Details")
 	check(last.find_child("DetailsBody", true, false) == null, "a second press closes them")
 	_press(last, "WatchReveal")

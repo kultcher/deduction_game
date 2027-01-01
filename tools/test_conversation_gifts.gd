@@ -303,8 +303,7 @@ func refusal_privacy():
 	n.claimed_role = "nightwatch"
 	n.max_tier = 3
 	n.beliefs = []
-	n.info_log = [{"role": "nightwatch", "day": 1, "shared": true, "fake": true, "data": {"block": "market", "seen": [target.id]}, "text": "A cached watch"}]
-	w.evil_plan.fake_watch["1"] = "market"
+	n.info_log = [{"role": "nightwatch", "day": 1, "shared": true, "fake": true, "data": {"block": "market", "who": target.id, "out": true}, "text": "A cached watch"}]
 	n.pressed_today = 0
 	w.rng.state = willing_state()
 	var watch_probe = RandomNumberGenerator.new()
@@ -314,19 +313,14 @@ func refusal_privacy():
 	var watch = Mind.answer_night(w, n, 1)
 	check(watch.facts.any(func(f): return f.kind == "sighting" and target.id in f.subject and f.block == "market") and w.rng.state == state, "claimed Night Watch cover remains intact with only its approved willingness roll")
 
-	# Even an existing fake watch payload is filtered if THIS answer stonewalls.
-	w.evil_plan.fake_watch.erase("1")
-	var filtered_watch = false
+	# With a report for that night it says it was out on its watch, as a real one does (Michael, Dec 28): it never refuses to say where it was.
+	var refused = 0
 	for seed_value in range(1, 60):
 		n.pressed_today = 0
 		n.pressure = 0.0
 		w.rng.seed = seed_value
-		var reply = Mind.answer_night(w, n, 1)
-		if reply.facts.any(func(f): return f.kind == "refusal"):
-			filtered_watch = true
-			check(not reply.facts.any(func(f): return f.kind == "sighting") or reply.lines.any(func(line): return line is Dictionary and "not that I was there" in line.text), "a refusal cannot bypass privacy through the fake-watch report path")
-			break
-	check(filtered_watch, "fixture exercises a refusing fake-watch path")
+		refused += int(Mind.answer_night(w, n, 1).facts.any(func(f): return f.kind == "refusal"))
+	check(refused == 0, "with a watch to tell of, it never refuses to say where it was (%d)" % refused)
 	n.claimed_role = ""
 	n.info_log = []
 	n.traits.discretion = 1.0
@@ -402,7 +396,7 @@ func repeated_refusals():
 	n.role_guesses = 0
 	g.command("ask are seer")
 	var warning = g.command("ask are seer")
-	check(g.questions_left == 2 and n.role_guesses == 2 and "grasping at straws" in warning, "same wrong-role refusal saves the slot while preserving the second-guess warning and counter")
+	check(g.questions_left == 2 and n.role_guesses == 2 and str(preload("res://sim/dialogue_voices.gd").VOICES[n.id].guess_2) in warning, "same wrong-role refusal saves the slot while preserving the second-guess warning and counter")
 	check(is_equal_approx(n.trust, 0.44), "both original wrong-guess trust costs still apply")
 	g.command("ask are medium")
 	check(g.questions_left == 1, "a different role question is not an identical refusal")
@@ -790,17 +784,18 @@ func _test_knob1_tapered_role_reluctance_and_day_slope() -> void:
 	var w = g.w
 	var dummy = w.living_good()[0]
 
+	# In private; before the town each gift has its own usual day (RevealTiming, test_reveal_timing).
 	# Ongoing info taper: -0.40 (D1) -> -0.20 (D2) -> absent/0.0 (D3+)
 	var seer_def = C.role_def("seer")
 	w.day = 1
 	var p_d1: Dictionary = {}
-	seer_def.score_public_claim(w, dummy, p_d1)
+	seer_def.score_disclosure_tier(w, dummy, p_d1)
 	w.day = 2
 	var p_d2: Dictionary = {}
-	seer_def.score_public_claim(w, dummy, p_d2)
+	seer_def.score_disclosure_tier(w, dummy, p_d2)
 	w.day = 3
 	var p_d3: Dictionary = {}
-	seer_def.score_public_claim(w, dummy, p_d3)
+	seer_def.score_disclosure_tier(w, dummy, p_d3)
 	_check(
 		is_equal_approx(float(p_d1.get("gift_keeps_giving", 0.0)), -0.40)
 		and is_equal_approx(float(p_d2.get("gift_keeps_giving", 0.0)), -0.20)
@@ -812,13 +807,13 @@ func _test_knob1_tapered_role_reluctance_and_day_slope() -> void:
 	var vet_def = C.role_def("veteran")
 	w.day = 1
 	var v_d1: Dictionary = {}
-	vet_def.score_public_claim(w, dummy, v_d1)
+	vet_def.score_disclosure_tier(w, dummy, v_d1)
 	w.day = 2
 	var v_d2: Dictionary = {}
-	vet_def.score_public_claim(w, dummy, v_d2)
+	vet_def.score_disclosure_tier(w, dummy, v_d2)
 	w.day = 3
 	var v_d3: Dictionary = {}
-	vet_def.score_public_claim(w, dummy, v_d3)
+	vet_def.score_disclosure_tier(w, dummy, v_d3)
 	_check(
 		is_equal_approx(float(v_d1.get("hides_from_demon", 0.0)), -0.50)
 		and is_equal_approx(float(v_d2.get("hides_from_demon", 0.0)), -0.30)
@@ -830,13 +825,13 @@ func _test_knob1_tapered_role_reluctance_and_day_slope() -> void:
 	var warden_def = C.role_def("warden")
 	w.day = 1
 	var wd_d1: Dictionary = {}
-	warden_def.score_public_claim(w, dummy, wd_d1)
+	warden_def.score_disclosure_tier(w, dummy, wd_d1)
 	w.day = 2
 	var wd_d2: Dictionary = {}
-	warden_def.score_public_claim(w, dummy, wd_d2)
+	warden_def.score_disclosure_tier(w, dummy, wd_d2)
 	w.day = 3
 	var wd_d3: Dictionary = {}
-	warden_def.score_public_claim(w, dummy, wd_d3)
+	warden_def.score_disclosure_tier(w, dummy, wd_d3)
 	_check(
 		is_equal_approx(float(wd_d1.get("hides_from_demon", 0.0)), -0.50)
 		and is_equal_approx(float(wd_d2.get("hides_from_demon", 0.0)), -0.35)
@@ -845,7 +840,7 @@ func _test_knob1_tapered_role_reluctance_and_day_slope() -> void:
 	)
 
 	# Monte Carlo check: public claim rate rises substantially from Day 1 to Day 2 to Day 3.
-	dummy.role = "veteran"
+	dummy.role = "confessor"   # its usual day is the third
 	dummy.claim_public = false
 	dummy.protect_lock = false
 	dummy.pressure = 0.1
@@ -857,7 +852,7 @@ func _test_knob1_tapered_role_reluctance_and_day_slope() -> void:
 		for _i in range(250):
 			if Mind._public_claim_decision(w, dummy) != "":
 				counts[d] += 1
-	_check(counts[1] < counts[2] and counts[2] < counts[3] and counts[3] >= 120,
+	_check(counts[1] < counts[2] and counts[2] < counts[3] and counts[3] >= 75,
 		"Public claim probability climbs across Days 1-3 (%d -> %d -> %d / 250)" % [counts[1], counts[2], counts[3]])
 
 

@@ -14,6 +14,8 @@
 ## (weight / 0.45, before the belief scale); what the same model says removing its card does
 ## must be at least half of that, less a small allowance. On the earlier measurement 6 of the
 ## first 11 such reasons fail.
+## Since Dec 26 the same goes for a claimed duty that clashes with who was seen (part A), which used to take the weight of the listener's
+## whole case (Beadle; seed 100006 on #1486, 0.61 for a card that moved them from 0.946 to 0.999).
 ##   godot --headless --path . --script res://tools/test_joint_reasons.gd
 extends SceneTree
 

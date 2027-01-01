@@ -252,8 +252,8 @@ static func _salience(card: Dictionary, focus: Dictionary, listener: Dictionary,
 
 ## Gift readings (always), and those that count only in a live game.
 const GIFT_ROLES = ["gainsayer", "surveyor", "rumormonger", "diviner", "dowser", "clerk", "archivist", "seer"]
-const LIVE_GIFT_ROLES = ["nightwatch", "wakeman", "gravedigger", "veteran", "lamplighter", "medium", "martyr", "sexton", "chronicler",
-	"augur", "magistrate", "executor", "registrar", "warden", "monitor", "confessor", "psychologist"]
+const LIVE_GIFT_ROLES = ["nightwatch", "gravedigger", "veteran", "lamplighter", "medium", "martyr", "sexton", "chronicler",
+	"augur", "magistrate", "coroner", "registrar", "warden", "monitor", "confessor", "psychologist"]
 ## Readings that count evil over a group or pair: they bear on anyone's odds through the
 ## fixed evil count, even people they don't name.
 const COUNTED_GROUP_ROLES = ["diviner", "dowser", "surveyor", "seer", "clerk", "rumormonger", "archivist", "registrar"]
@@ -331,16 +331,10 @@ static func direct_checks(view: Dictionary, case_data: Dictionary, knowledge: Di
 			# A Medium's relay is kept too: its relayer may be the liar (RoleConstraints lets an
 			# evil relayer's relay be a bluff in play; LiveActivity._sighting_contests weighs
 			# them). Still set aside:
-			# - a Night Watch list, where it can't be weighed as sound or broken as a whole (a
-			#   script with neither Poisoner nor Delusional, SourceDoubt.list_broken_chance):
-			#   each name on it would be scored as an independent slip, so a list that wrongly
-			#   names me would still read as a credible watch, clearing the watch and casting the
-			#   rest of the list as out (test_workshop_consequences). SourceDoubt voids that
-			#   night's list and doubts the watch instead. Otherwise it's kept: the movement model
-			#   mixes the list as sound or broken (LiveActivity._list_mix), so the false name
-			#   counts against the watcher and a broken list clears nobody (Michael, Nov 18).
+			# - a Night Watch's report where no live movement model weighs it (the Workshop sandbox). In play it's weighed as a sighting is: a lie, a
+			#   broken gift or a stolen face (Michael, Nov 18 and Dec 28).
 			objections.append("%s conflicts with my firsthand knowledge that I was home on night %s; the report may be wrong." % [card.id, night])
-			if card.kind == "report" and preload("res://workshop/source_doubt.gd").list_broken_chance(view, {"id": self_id, "knowledge": knowledge}, card) <= 0.0:
+			if card.kind == "report" and not view.get("live_activity", false):
 				rejected.append(card.id)
 		if card.kind == "alibi" and card.subject == self_id and was_out:
 			objections.append("%s says I was home, but I know I went out on night %s." % [card.id, night])

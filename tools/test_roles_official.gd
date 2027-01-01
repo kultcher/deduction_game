@@ -1,5 +1,5 @@
 ## Gifts of official business (hint package 'official'): Surveyor, Clerk, Archivist, Chronicler, Magistrate, Registrar; plus the Seer's pair reading, which the Clerk/Archivist suite shares.
-## Merged from: test_chunk2_world_mask_roles, test_chunk3_executor_registrar, test_workshop_clerk_archivist_seer, test_workshop_surveyor_answers.
+## Merged from: test_chunk2_world_mask_roles, test_chunk3_coroner_registrar, test_workshop_clerk_archivist_seer, test_workshop_surveyor_answers.
 extends SceneTree
 const LiveWorkshopFields = preload("res://ui/live_workshop_fields.gd")
 
@@ -36,7 +36,7 @@ func _init() -> void:
 func _main() -> void:
 	_run_chunk2_world_mask_roles()
 	_run_workshop_surveyor_answer()
-	_run_chunk3_executor_registra()
+	_run_chunk3_coroner_registra()
 	await _run_workshop_clerk_archivist()
 	print("Roles: official business: %d checks, %d failures" % [checks, fails])
 	quit(1 if fails > 0 else 0)
@@ -110,9 +110,9 @@ func _run_workshop_surveyor_answer() -> void:
 	check(not Graph.compile_case(view, value).graph_errors.is_empty(), "supporting lines cannot silently overwrite different block answers")
 
 
-# ---------------------------------------------------------------- from test_chunk3_executor_registrar
+# ---------------------------------------------------------------- from test_chunk3_coroner_registrar
 
-func _run_chunk3_executor_registra() -> void:
+func _run_chunk3_coroner_registra() -> void:
 	_test_registrar_sim()
 	_test_registrar_workshop_and_parity()
 
@@ -252,13 +252,13 @@ func _test_chronicler_sim_and_workshop() -> void:
 	w.phase = C.NIGHT
 	_check(C.role_def("chronicler").generate_reading(w, chr, {}, Mind).is_empty(),
 		"Chronicler does not fire before Night 2")
-	# Pre-fire hiding: before Night 2 fires, Chronicler applies CHRONICLER_PRE_FIRE_HIDE in
+	# Before Night 2 the Chronicler waits for its reading (RevealTiming) in
 	# public claims, while private disclosure matches Seer (ongoing-info guardedness so a
 	# trusted friend can still be confided in).
 	var pre_parts: Dictionary = {}
 	C.role_def("chronicler").score_public_claim(w, chr, pre_parts)
-	_check(float(pre_parts.get("chronicler_pre_fire", 0.0)) < -0.5,
-		"Chronicler applies pre-fire hide penalty before Night 2")
+	_check(float(pre_parts.get("not_fired_yet", 0.0)) < -0.5,
+		"the Chronicler waits for its reading before the town")
 	var pre_disc: Dictionary = {}
 	C.role_def("chronicler").score_disclosure_tier(w, chr, pre_disc)
 	_check(not pre_disc.has("chronicler_pre_fire") and float(pre_disc.get("gift_keeps_giving", 0.0)) < 0.0,
@@ -290,7 +290,7 @@ func _test_chronicler_sim_and_workshop() -> void:
 	_check(new_sg != "" and new_sg != ord2.id and w.by_id[new_sg].alive and not w.by_id[new_sg].is_evil() and not orig_minion.bluff_frame.has(ord2.id) and orig_minion.bluff_frame.get("other_frame", []) == ["kept"],
 		"turn_evil immediately re-picks a living good scapegoat and drops the turned one's frame memory, keeping the other frame's (%s)" % str(orig_minion.bluff_frame))
 	var nw_bluff: Dictionary = C.role_def("nightwatch").generate_bluff_reading(w, ord2, w.evil_plan, ord2.id, null, [])
-	_check(not (ord2.id in nw_bluff.get("entry", {}).get("data", {}).get("seen", [])),
+	_check(not (ord2.id in load("res://sim/gifts.gd").seen_out(nw_bluff.get("entry", {}))),
 		"Night Watch bluff reading never names self in seen")
 	# Late Chronicler bluff backfill + Day 3+ private disclosure:
 	var Evil = load("res://sim/evil.gd")
@@ -433,7 +433,7 @@ func _test_magistrate_sim_and_workshop() -> void:
 		"Magistrate same=false + Demon kill on nominator gives strong evil support on nominee (LR=%.2f, post=%.3f)" % [ev_m.lr, ev_m.posterior])
 
 
-# ---- test_chunk3_executor_registrar
+# ---- test_chunk3_coroner_registrar
 
 
 func _test_registrar_sim() -> void:

@@ -52,8 +52,8 @@ internal static class SolverKernel
     public const int ContentConfessorForgot = 11;  // every chip: evil or Marked, never the source
     public const int ContentRoleInGroupGood = 12;  // pairOrGroupMask has at least one good soul (Clerk)
     public const int ContentRoleInGroupMinion = 13;// pairOrGroupMask has at least one non-Demon evil soul (Archivist)
-    public const int ContentRoleTarget = 14;       // targetOrSecret: bits0-4 targetIdx, bits5-6 align (0 good, 1 minion, 2 demon), bit7 markedRegisters; pairOrGroupMask = scion alive-demon mask (Executor, Gravedigger)
-    public const int ContentTargetNotDemon = 15;   // targetOrSecret is not the Demon (Registrar yes with minion in slate), unless they were a Scion who has risen since: pairOrGroupMask those hanged since
+    public const int ContentRoleTarget = 14;       // targetOrSecret: bits0-4 targetIdx, bits5-6 align (0 good, 1 minion, 2 demon, 3 their side alone: evil, or good with bit8), bit7 markedRegisters; pairOrGroupMask = scion alive-demon mask (Coroner, Gravedigger)
+    public const int ContentTargetNotDemon = 15;   // targetOrSecret is not the Demon (Registrar yes with minion in slate), unless they were the Scion and rose: pairOrGroupMask those hanged
     public const int ContentGainsayer = 17;        // the Gainsayer (Michael, Dec 24): targetOrSecret bits0-4 the person who isn't the Demon (31: none), bits5-7 the burden not in play, as its code + 1 (0: none), bits8+ those hanged since whom a Scion may have followed as the Demon
     public const int ContentGroupMinion = 16;      // whether a crowd held a Minion (Diviner): pairOrGroupMask the crowd; targetOrSecret bit0 yes, bits1+ those hanged since whom a Scion may have followed as the Demon
 
@@ -557,20 +557,19 @@ internal static class SolverKernel
                     return false;
                 }
                 int allMask = (1 << nPeople) - 1;
-                int demonIdx = w.DemonOrMinusOne;
-                int demonBit = demonIdx >= 0 ? (1 << demonIdx) : 0;
-                int minionMask = w.Evil & ~demonBit;
                 int secretMask = isLive
                     ? (w.Holders & ~w.Evil)
                     : ((w.Marked >= 0 ? (1 << w.Marked) : 0) & ~w.Evil);
                 int folkMask = allMask & ~w.Evil & ~secretMask;
-                if ((pairOrGroupMask & minionMask) == 0
+                // The Minion among them, and only Minions picked. It's about the start of the case, so a Scion that has risen since was
+                // one (targetOrSecret: those hanged since whom it may have followed as the Demon; Michael, Dec 27).
+                if (!CrowdHeldMinion(w, pairOrGroupMask, HangedBefore(w, targetOrSecretCode), true, false, hasAnsPos ? ansPosMask : 0)
                     || (pairOrGroupMask & secretMask) == 0
                     || (pairOrGroupMask & folkMask) == 0)
                 {
                     return false;
                 }
-                if (hasAnsPos && ((ansPosMask & pairOrGroupMask) != ansPosMask || (ansPosMask & minionMask) != ansPosMask))
+                if (hasAnsPos && (ansPosMask & pairOrGroupMask) != ansPosMask)
                 {
                     return false;
                 }
@@ -706,10 +705,8 @@ internal static class SolverKernel
 
             case ContentRoleInGroupMinion:
             {
-                int demonIdx = w.DemonOrMinusOne;
-                int demonBit = demonIdx >= 0 ? (1 << demonIdx) : 0;
-                int markedBit = (!contentOnly && w.Marked >= 0 && w.Marked != sourceIdx) ? (1 << w.Marked) : 0;
-                return (pairOrGroupMask & ((w.Evil & ~demonBit) | markedBit)) != 0;
+                // targetOrSecret: where it found the Scion, those hanged since whom that Scion may have followed (Michael, Dec 27).
+                return CrowdHeldMinion(w, pairOrGroupMask, HangedBefore(w, targetOrSecretCode), true, !contentOnly && w.Marked != sourceIdx);
             }
 
             case ContentGroupMinion:
@@ -749,6 +746,12 @@ internal static class SolverKernel
                 int demonIdx = w.DemonOrMinusOne;
                 bool isDemon = w.HasDemon ? demonIdx == tIdx : isEvil;
                 bool isMarked = markedReg && w.Marked == tIdx;
+                if (alignCls == 3)
+                {
+                    // A Coroner's word on their side (docs/roles/coroner.md; bit 8: good). Evil of either kind, or turned by the Revenant.
+                    bool side = EvilIndex(w, tIdx, convEvilAtObs);
+                    return (targetOrSecretCode & (1 << 8)) != 0 ? !side : side || isMarked;
+                }
                 if (alignCls == 0)
                     return !isEvil;
                 if (alignCls == 1)
@@ -792,6 +795,11 @@ internal static class SolverKernel
                 return true;
         }
     }
+
+    /// Whom this world's Demon may have taken over from as a Scion (RoleConstraints.risen_since: those hanged in bits 0 to 14, and
+    /// who could have risen in bits 15 up), or 0 where they were dead by then.
+    private static int HangedBefore(WorldEntry w, int risenSince)
+        => w.HasDemon && w.DemonOrMinusOne >= 0 && (risenSince & (1 << (15 + w.DemonOrMinusOne))) != 0 ? risenSince & 0x7FFF : 0;
 
     /// Whether a Diviner's answer fits this world, with the Marked soul registering as a Minion or not (Michael, Dec 24).
     /// The Demon never counts, so a "no" leaves everyone there possibly the Demon; nor does someone the curse turned.

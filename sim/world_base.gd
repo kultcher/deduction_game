@@ -20,7 +20,9 @@ var dlog = DevLog.new()
 var shadow_log = DevLog.new()   # legacy stream stays separate; detailed trace merges both
 ## Optional application adapter. Empty in simulation-only callers; no UI dependency.
 var workshop_refresh: Callable
-var workshop_reasons: Callable # deferred reason attribution for a mind (purge 2a)
+var workshop_reasons: Callable # deferred reason attribution: func(mind, target = "", mode = "") (purge 2a; per-target: Argon, Dec 30)
+var workshop_cause: Callable # what a mind's suspicion of someone really rests on, for its words (workshop/suspicion_cause.gd)
+var workshop_easing: Callable # and what eases it about someone
 # Meeting testimony defers belief refreshes: a listener is refreshed just before they
 # speak and once when testimony ends (Mind.flush_beliefs), not after every statement.
 var defer_beliefs = false
@@ -88,7 +90,6 @@ var meeting = {}
 
 ## Player tools and night choices.
 var tools = {"ward": 1, "clemency": 1}
-var confides_made: int = 0              # day-1 confidant claims so far (Social._gift_disclosure; capped)
 var daily_npc_shares: Array = []    # Non-strategizing NPC-to-NPC items spoken today
 var _evening_chats_done_day: int = -1
 var initial_good_roles: Array = []  # Good roles dealt at case start (unaffected by death/curse)
@@ -116,11 +117,10 @@ var ward_saves: Array = [] # Player-only aftermath, recorded only when their sig
 var ability_log: Array = []     # which ability chose whom, and whether it worked (sim/ability_log.gd): hidden truth
 var ward_nights: Dictionary = {} # night -> the NPC the Demonologist warded (its thanks at the next meeting)
 var stock_beat_day: int = -1     # the day the meeting took stock of a hanging (once a game; Michael, Dec 18), -1 before
-var wake_block: String = ""    # where the Wakeman walks tonight, "" when nowhere
 var confessor_loc: String = "" # tonight's summons place (the Confessor rework), "" when none
 var player_vigil = ""
 var player_vigil_seen: Array = []
-var dark_nights: Dictionary = {}  # night -> {hanged, marked}: nobody could be seen out (the Vindictus)
+var dark_nights: Dictionary = {}  # night -> {hanged, marked, demon}: that Demon couldn't be seen out (the Vindictus)
 ## A scripted case (the tutorial): what it fixes instead of rolling. Empty for every ordinary case
 ## (sim/scripted_case.gd).
 var scripted: Dictionary = {}

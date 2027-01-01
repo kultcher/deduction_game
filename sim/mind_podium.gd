@@ -23,6 +23,7 @@ const Dialogue = preload("res://sim/dialogue.gd")
 const MindMeeting = preload("res://sim/mind_meeting.gd")
 const Burdens = preload("res://sim/burdens.gd")
 const Confront = preload("res://sim/confront.gd")
+const CaughtOut = preload("res://sim/caught_out.gd")
 const WorkshopLedger = preload("res://workshop/shared_ledger.gd")
 
 static var _mind_script
@@ -61,6 +62,8 @@ static func options(w, d) -> Dictionary:
 
 
 static func _unshared_readings(d) -> int:
+	if load("res://sim/safety_lie.gd").standing(d) != "":
+		return 0   # the menu mustn't show that it holds any (Codex on #1512)
 	return d.info_log.filter(func(e): return not e.get("shared", false) and not e.get("disowned", false)).size()
 
 
@@ -111,6 +114,8 @@ static func press_role(w, d, grounds: bool) -> Dictionary:
 			load("res://sim/safety_lie.gd").tell(w, d, instead, lines, facts, "naming its gift")
 			return {"lines": lines, "facts": facts, "outcome": "claim"}
 		if d.is_evil():
+			var other: String = CaughtOut.before_claim(w, d)
+			role = other if other != "" else role
 			w.dlog.think(d.id, "lie", "Pressed before the town, claimed to be the %s, as cover." % C.role_name(role), {"bluff": role, "true_role": d.role})
 		MindMeeting._public_disclosure(w, d, lines, facts, true, true, true)
 		return {"lines": lines, "facts": facts, "outcome": "claim"}
@@ -145,6 +150,10 @@ static func press_readings(w, d) -> Dictionary:
 	var lines: Array = []
 	var facts: Array = []
 	MindMeeting._go_public(w, d, lines, facts, true, true, true)
+	if facts.is_empty() and not load("res://sim/safety_lie.gd").owes(d).is_empty():
+		# Standing by a made-up gift, with no harmless reading to give for it: it keeps that to itself (Michael, Dec 29).
+		lines.append(_say(d, "withhold_readings_public", "What it's shown me, I'll keep to myself for now."))
+		return {"lines": lines, "facts": facts, "outcome": "refused"}
 	if facts.is_empty():
 		lines.append(_say(d, "podium_nothing_new", "I've told the town everything my gift has shown me."))
 		return {"lines": lines, "facts": facts, "outcome": "nothing_new"}
@@ -249,7 +258,7 @@ static func press_night(w, d, nd: int, grounds: bool, admitted: bool = false, pr
 			# A good gift that took them out (the Sexton's toll): come out with it before the town.
 			# The account below tells of the toll, so the claim doesn't announce it again.
 			d.dialogue_memory["toll_told_public"] = true
-			MindMeeting._public_disclosure(w, d, lines, facts, false)
+			MindMeeting._come_forward(w, d, "only its real gift explains being out", lines, facts, false)
 			var duty_out: Dictionary = C.role_def(d.role).night_duty_alibi(w, d, nd, was_out, block, _mind(), C.block_name)
 			lines.append(duty_out["line"])
 			facts.append(duty_out["fact"])
@@ -261,7 +270,7 @@ static func press_night(w, d, nd: int, grounds: bool, admitted: bool = false, pr
 			outcome = "admitted"
 		elif outing == "withhold" and (admitted or admitted_before(d, nd)):
 			# Pressed again, it gives the gift that took it out (Michael, Nov 20).
-			MindMeeting._public_disclosure(w, d, lines, facts, false)
+			MindMeeting._come_forward(w, d, "only its real gift explains being out", lines, facts, false)
 			lines.append(_say(d, "podium_gift_outing", "So yes, I was out %s, on %s. That was my gift's work." % [C.spoken_when(nd, w.day), C.block_name(block)],
 				{"when": C.spoken_when(nd, w.day), "block": C.block_name(block)}))
 			facts.append({"kind": "alibi", "subject": [d.id], "home": false, "day": nd, "phase": C.NIGHT, "source": d.id, "block": block,
@@ -279,8 +288,8 @@ static func press_night(w, d, nd: int, grounds: bool, admitted: bool = false, pr
 			outcome = "refusal"
 		elif walking_gift:
 			_add_outing_stakes(w, d, parts)
-			if d.claim_public or _mind().decide(w, d, "podium_gift_outing", parts, "Pressed on night %d: admit I was out with my gift (%s)?" % [nd, d.role]):
-				MindMeeting._public_disclosure(w, d, lines, facts, false)
+			if not load("res://sim/safety_lie.gd").hidden(d) or _mind().decide(w, d, "podium_gift_outing", parts, "Pressed on night %d: admit I was out with my gift (%s)?" % [nd, d.role]):
+				MindMeeting._come_forward(w, d, "only its real gift explains being out", lines, facts, false)
 				lines.append(_say(d, "podium_gift_outing", "So yes, I was out %s, on %s. That was my gift's work." % [C.spoken_when(nd, w.day), C.block_name(block)],
 					{"when": C.spoken_when(nd, w.day), "block": C.block_name(block)}))
 				facts.append({"kind": "alibi", "subject": [d.id], "home": false, "day": nd, "phase": C.NIGHT, "source": d.id, "block": block,
@@ -289,7 +298,8 @@ static func press_night(w, d, nd: int, grounds: bool, admitted: bool = false, pr
 				how = "street"
 				outcome = "gift_outing"
 		elif not d.is_evil() and not d.secret.is_empty():
-			parts["privacy"] = (Tuning.Dialogue.CONFESS_PRIVACY_PIVOT - _trait(d, "privacy")) * Tuning.Dialogue.CONFESS_PRIVACY_SLOPE
+			# Privacy is in the stakes already as openness, so it counts once, as for a gift's outing ("Count it once", Michael, Dec 28;
+			# maintenance report Dec 14, A9).
 			if confessed_before(d, nd) or _mind().decide(w, d, "podium_confess", parts, "Pressed on night %d: confess my errand (%s) before the town?" % [nd, d.secret.get("kind", "?")]):
 				d.secret_known = true
 				d.secret_public = true
@@ -388,7 +398,7 @@ static func _night_sightings(w, d, nd: int, vantage: String, how: String, lines:
 	if ov.get("handled", false):
 		reported = ov["reported"].filter(func(b): return not d.told_to.has(MindMeeting._town_sighting_key(d, b)))
 	elif d.is_evil():
-		var fake = Evil.fake_night_sighting(w, d, nd, vantage, how)
+		var fake = Evil.fake_night_sighting(w, d, nd, vantage, how, true)
 		if fake != null and not d.told_to.has(MindMeeting._town_sighting_key(d, fake)):
 			reported.append(fake)
 			Evil.note_told_sighting(w, d, fake)
@@ -419,7 +429,7 @@ static func _alibi_home(d, nd: int) -> Dictionary:
 
 # ---------------------------------------------------------------- press card
 
-## A Night Watch (or Wakeman) reading naming `d` as seen out (a night sighting stored as `info`).
+## A Night Watch reading naming `d` as seen out (a night sighting stored as `info`).
 static func _is_nightwatch_sighting(d, card: Dictionary) -> bool:
 	return str(card.get("kind", "")) == "info" and str(card.get("source", "")) != d.id and d.id in Gifts.seen_out(card)
 
@@ -493,6 +503,7 @@ static func card_fits(w, d, card: Dictionary) -> bool:
 
 ## Route a card to the answer it calls for. Returns {lines, facts, outcome, mode}.
 static func press_card(w, d, card: Dictionary, grounds: bool) -> Dictionary:
+	CaughtOut.note_shown(w, d, card)
 	var kind: String = card.get("kind", "")
 	if kind == "claim" and card.get("source", "") != d.id and d.claim_public and card.get("role", "") == d.claimed_role:
 		var rival = w.by_id.get(card["source"])
@@ -564,7 +575,7 @@ static func press_card(w, d, card: Dictionary, grounds: bool) -> Dictionary:
 ## readings already went out through the public claim paths; sightings go through the
 ## usual public-sighting delivery; alibis, refusals, hints and confessions are heard here,
 ## weighted by each listener's trust in the speaker (as the defence is).
-static func _town_hears(w, d, facts: Array) -> void:
+static func _town_hears(w, d, facts: Array, to: Array = []) -> void:
 	for f in facts:
 		var kind: String = f.get("kind", "")
 		if kind == "sighting":
@@ -573,12 +584,14 @@ static func _town_hears(w, d, facts: Array) -> void:
 			continue
 		if not (kind in ["alibi", "refusal", "hint", "secret", "own_face"]):
 			continue
+		if kind == "alibi" and bool(f.get("home", false)) and f.get("subject", []) == [d.id]:
+			CaughtOut.note_home_told(w, d, int(f.get("day", -1)))
 		var card: Dictionary = f.duplicate(true)
 		card["day"] = int(f.get("day", w.day))
 		card["phase"] = int(f.get("phase", w.phase))
 		var receipt: Dictionary = WorkshopLedger.Evidence.normalize_card(card)
 		var eid: String = "podium:%s:%s" % [d.id, receipt.id]
-		for l in w.living():
+		for l in (w.living() if to.is_empty() else to):  # `to`: only these (Burdens.town_keeps)
 			if l == d:
 				continue
 			# "tell" + workshop_card is the kind the shared model reads as testimony

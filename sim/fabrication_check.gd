@@ -18,7 +18,7 @@
 ## Every outcome is logged (`think`, topic `lie`), and stored on the entry as `vet` for the
 ## measurement tools.
 ##
-## Scope: report-shaped readings only. Night Watch, Wakeman and Medium fabrications become sighting
+## Scope: report-shaped readings only. Night Watch and Medium fabrications become sighting
 ## cards in the judge and aren't checked (or used as public context) here.
 extends RefCounted
 
@@ -29,7 +29,7 @@ const CaseEval = preload("res://workshop/case_eval.gd")
 const Gifts = preload("res://sim/gifts.gd")
 const ReasonAttribution = preload("res://workshop/reason_attribution.gd")
 
-const SKIP_ROLES: Array = ["nightwatch", "wakeman", "medium"]
+const SKIP_ROLES: Array = ["nightwatch", "medium"]
 
 ## Public events that can change how a reading is judged. Talk (votes, accusations) isn't here.
 const RECORD_EVENTS: Array = ["demon_death", "silenced", "martyr", "martyr_declared", "ward_announced", "curse", "curse_lifted", "omen_hanged"]
@@ -137,6 +137,9 @@ static func assess(w, n, entry: Dictionary, extra: Array = []) -> Dictionary:
 	var rv: String = load("res://sim/evil_frames.gd").revenant_frame(w)
 	if rv != "" and rv != n.id:
 		team.erase(rv)
+	# Nor a teammate its Psychologist bluff gives up on purpose (Michael, Dec 30: bus one "already bound for the gallows"; Psychologist.given_up).
+	if str(entry.get("bused", "")) != n.id:
+		team.erase(str(entry.get("bused", "")))
 	if not (n.id in team):
 		team.append(n.id)
 	var ids: Array = team.duplicate()
@@ -392,8 +395,7 @@ static func believed_true(w, entry: Dictionary, as_taken: bool = false, holder_i
 ## (Evil.update_poison_keep) and nothing else: 1, 0 or -1 as believed_true, which it is for the gifts
 ## that one judges. Two more (Michael, Dec 23: "Add both"), kept apart because evil can only judge part
 ## of them, too little to take the reader for Delusional:
-## - Night Watch: by its own people alone. False when it names one of them who wasn't there, or misses
-##   one who was; else it holds up. The good names on it evil can't check.
+## - Night Watch: only when it speaks of one of evil's own, by whether that face was there. A good name evil can't check.
 ## - Confessor: by whom it names, or by the place when it can't remember. Someone evil remembered as good
 ##   is false, someone good is true. Forgetting is false at a place none of evil's people use: whoever
 ##   came was good. At one they do use, evil can't say, as nobody remembers a summons.
@@ -404,11 +406,9 @@ static func keep_true(w, e: Dictionary, holder_id: String) -> int:
 			var note: Dictionary = team_then(w, holder_id, e)
 			if not note.has("faces"):
 				return -1
-			var seen: Array = d.get("seen", [])
-			var ours: Array = note.faces.filter(func(id): return id != holder_id)   # its own face is told beside the list
-			var missed: bool = ours.any(func(id): return not (id in seen))
-			var wrongly_named: bool = seen.any(func(id): return id in note.evil and not (id in ours))
-			return 0 if missed or wrongly_named else 1
+			if not str(d.get("who", "")) in note.evil:
+				return -1   # someone good, whom evil can't check
+			return 1 if (str(d.who) in note.faces) == bool(d.get("out", false)) else 0
 		"confessor":
 			var note: Dictionary = team_then(w, holder_id, e)
 			if note.is_empty():

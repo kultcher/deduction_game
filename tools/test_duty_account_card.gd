@@ -32,20 +32,14 @@ func _init() -> void:
 func _account(role: String) -> Dictionary:
 	if role in ["lamplighter", "nightwatch"]:
 		return FixtureSeeds.search_deal(func(g): return _told(g, role, [0]), 10)
-	if role == "wakeman":   # experimental, so it needs a script with it
-		return FixtureSeeds.search_deal(func(g): return _told(g, role, [0]), 10, FixtureSeeds.SEEDS_FROM, FixtureSeeds.SEEDS_COUNT, func():
-			var s = ScriptDef.default_script()
-			s.town = s.town.map(func(r): return "wakeman" if r == "nightwatch" else r)
-			s.forced = ["wakeman"]
-			return s)
 	for seed_v in range(FixtureSeeds.SEEDS_FROM, FixtureSeeds.SEEDS_FROM + FixtureSeeds.SEEDS_COUNT):
 		var deal = Game.new()
 		deal.detailed_logging = false
 		deal.new_case(seed_v, 7)
 		if not deal.w.living_good().any(func(n): return n.role == role):
 			continue
-		var g = FixtureSeeds.play_to_meeting(seed_v, 3 if role == "medium" else 2, 7)
-		var found: Dictionary = _told(g, role, [1, 2] if role == "medium" else [1]) if g != null else {}
+		var g = FixtureSeeds.play_to_meeting(seed_v, 3, 7)
+		var found: Dictionary = _told(g, role, [1, 2]) if g != null else {}
 		if not found.is_empty():
 			return found
 	return {}
@@ -61,8 +55,8 @@ func _told(g, role: String, nights: Array) -> Dictionary:
 					return {"g": g, "n": n, "fact": fact}
 	return {}
 
-## Beside their own claim of the gift, the account of its work doesn't make them evil: a Wakeman's was read as a Night
-## Watch's, two gifts for one person, and went from 48% to certain (stand-in review of #1408).
+## Beside their own claim of the gift, the account of its work doesn't make them evil: the Wakeman's, once its own gift, was read as a
+## Night Watch's, two gifts for one person, and went from 48% to certain (stand-in review of #1408).
 func _convicts(g, n, role: String, number: int) -> void:
 	var claim: int = GameBoard.add_card(g, {"kind": "claim", "role": role, "source": n.id, "subject": [n.id], "day": 1, "phase": 1, "text": "%s claims the %s." % [n.name, role]})
 	var ids: Array = [claim, number].map(func(k): return "e:" + str(Live.Evidence.normalize_card(g.board[k - 1]).id))
@@ -80,7 +74,7 @@ func _convicts(g, n, role: String, number: int) -> void:
 
 
 func _run() -> void:
-	for role in ["lamplighter", "nightwatch", "wakeman", "medium", "sexton"]:
+	for role in ["lamplighter", "nightwatch", "medium", "sexton"]:
 		var found: Dictionary = _account(role)
 		check(not found.is_empty(), "a real %s tells of a night out on their gift's work" % role)
 		if found.is_empty():

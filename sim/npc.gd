@@ -30,7 +30,7 @@ var loc = ""             # current location id, "home", or "night:<block>"
 var working = false      # at work this phase
 var busy_with = ""       # npc id they're in conversation with this phase
 var pair_day = -1        # day they last had an NPC conversation (max one per day)
-var confided = false     # has privately told someone their gift (or bluff): the day-1 confidant window is closed
+var confided = false     # has privately told someone their gift (or bluff): the need to tell one person is met
 var night_block = ""
 var night_path: Array = []   # blocks walked through last night (home -> destination)
 var out_last_night = false
@@ -52,8 +52,9 @@ var gift_request = {}        # an agreed player request for tonight: {night, rol
 
 ## Gift state.
 var vet_used = false         # Veteran: survived their one attack
-var executor_target = ""     # Executor: person learned at case start
-var executor_resolved = false # Executor: whether post-death role reading has fired
+var coroner_target = ""     # Coroner: whom it secretly chose
+var coroner_day = -1        # Coroner: the day it chose them
+var coroner_resolved = false # Coroner: whether it has had its reading
 var registrar_roles: Array = [] # Registrar: three-role slate learned at case start
 var gift_used = false        # one-shot gifts spent (Sexton's knell)
 var medium_visited: Array = []   # Medium: the dead whose homes they've visited
@@ -140,6 +141,10 @@ var player_cases: Array = [] # cards the player used to make a case to them
 ## {person id: {"push": signed log-odds at full credibility, "day": int}} (the latest per person).
 var player_answers: Array = []
 var player_words: Dictionary = {}
+## What the player's cases earned by reading their cards right (game/card_picks.gd): person ->
+## {"told": {pick: {case that told it: its worth}}, "cases": {case: {toward, day, at, most}}}.
+## Nobody knows of it, so it is never cited.
+var case_merit: Dictionary = {}
 var lied_nights: Array = []  # nights they said they were home when they weren't (good NPCs hiding a gift or secret; evil hiding its work)
 var told_to = {}             # "listener|key" -> true: what they've already told whom
 var dialogue_memory = {}     # presentation only: delivered statements / variant counts per audience

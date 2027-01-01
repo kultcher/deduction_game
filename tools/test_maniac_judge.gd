@@ -64,6 +64,9 @@ func _with(deaths: Array, hangings: Array, minions: Array = ["maniac", "poisoner
 	var v: Dictionary = view.duplicate(true)
 	v["script_minions"] = minions
 	v["script_demons"] = demons
+	# A script with one kind of Demon starts with it declared (World.setup).
+	var hexers: int = demons.filter(func(d): return d == "daykiller").size()
+	v["declared_demon_type"] = "walker" if hexers == 0 else ("hexer" if hexers == demons.size() else "")
 	var events: Array = []
 	for d in deaths:
 		events.append({"kind": "demon_death", "subjects": [d[0]], "at": {"day": d[1], "phase": "night"}, "by": ""})
@@ -99,6 +102,41 @@ func _scores(v: Dictionary, cards: Array) -> PackedFloat64Array:
 	Caches.clear_all()
 	var f: Array = LiveActivity.factors(v, cards, {})
 	return LiveActivity.scores(towns, f[0])
+
+
+## A Coroner's list names whoever came for the dead (docs/roles/coroner.md): someone seen at the victim's door that night is then the
+## Maniac, or the Demon. Someone hanged says nothing of who was hunting.
+func _listed() -> void:
+	var v: Dictionary = _with([[victim, 1]], [])
+	var seen: Dictionary = _saw("s", 1, a, _home(victim))
+	var list := func(roles: Array) -> Dictionary:
+		return _card("list", -1, {"kind": "report", "source": teller, "role": "coroner", "data": {"target": victim, "chosen": 1, "align": "good", "roles": roles}, "observed_at": {"day": 2, "phase": "morning"}, "reported_at": {"day": 2, "phase": "evening"}})
+	var none: float = _odds(v, [seen], b, a)
+	var by_maniac: float = _odds(v, [seen, list.call(["maniac"])], b, a)
+	var by_demon: float = _odds(v, [seen, list.call(["demon"])], b, a)
+	print("  the one seen at the door the Minion rather than the Demon: x%.2f with no list, x%.2f with the Maniac on it, x%.2f with the Demon" % [none, by_maniac, by_demon])
+	check(by_maniac > none and by_demon < none, "a Coroner's list says whether the one at the door was the Maniac or the Demon")
+	check(is_equal_approx(_odds(v, [seen, list.call(["demon", "maniac"])], b, a), none), "with both on it, it doesn't")
+	# Hanged the day after the killing, they were still hunting the night of it.
+	var late: Dictionary = _with([[victim, 1]], [[a, 2]])
+	var after: float = _odds(late, [seen, list.call(["maniac"])], b, a)
+	print("  the same one hanged the next day: x%.2f with no list, x%.2f with the Maniac on it" % [_odds(late, [seen], b, a), after])
+	check(after > 3.0 * _odds(late, [seen], b, a), "nor does it matter that they hanged the day after")
+	# A Breathstealer's victim dies the night after it came for them. A bell told of on the night it came agrees with the list.
+	var bs: Dictionary = _with([[victim, 2], [me, 3]], [], ["maniac", "poisoner", "revenant"], ["breathstealer"], [[victim, 2]])
+	check(Maniac.came_on(bs, victim) == 1 and Maniac.came_on(bs, me) == 3 and Maniac.came_on(v, victim) == 1 and Maniac.came_on(bs, a) == -1, "the Demon came for a silenced victim the night before they died, and the Maniac the night they did")
+	var rung: Array = [_saw("s3", 3, a, _home(me)), _card("bell", 1, {"kind": "report", "source": victim, "role": "sexton", "data": {"night": 1}})]
+	var untold: float = _odds(bs, rung, b, a)
+	var told: float = _odds(bs, rung + [list.call(["breathstealer"])], b, a)
+	print("  the one at the door of the Maniac's victim the Maniac, with a bell the night the Demon came for another: x%.2f, x%.2f with the Demon on that one's list" % [untold, told])
+	check(told > 0.95 * untold, "so a list naming the Demon doesn't tell against a Maniac hunting by the night of the death")
+	var h: Dictionary = _with([], [[victim, 1]])
+	check(is_equal_approx(_odds(h, [seen, list.call(["demon"])], b, a), _odds(h, [seen], b, a)), "nor does the list of someone hanged")
+	# A Martyr who died in someone's place, having been attacked on an earlier night: the event is the game's own (Martyr.on_substitute_execution).
+	var m: Dictionary = _with([], [])
+	m.timeline = load("res://workshop/live_history.gd").from_events([{"kind": "martyr", "subjects": [victim, b], "by": victim, "at": {"day": 2, "phase": "evening"}}])
+	check(not Maniac.killed_at_night(m, victim) and Maniac.killed_at_night(v, victim), "a Martyr who died in someone's place wasn't killed at night")
+	check(is_equal_approx(_odds(m, [seen, list.call(["demon"])], b, a), _odds(m, [seen], b, a)) and is_equal_approx(_odds(m, [seen, list.call(["maniac"])], b, a), _odds(m, [seen], b, a)), "so their list doesn't say who was hunting the night before (Codex on #1517)")
 
 
 ## How much likelier the town with this Demon and Minion is than the one with them the other way round.
@@ -145,6 +183,7 @@ func _run() -> void:
 	towns = Solver.universe(view)
 	ids = view.people.map(func(p): return str(p.id))
 	check(_town(a, b) >= 0 and _town(b, a) >= 0, "both ways round are possible towns")
+	_listed()
 	_nothing_said()
 	_movement()
 	_alibi()
@@ -157,6 +196,8 @@ func _run() -> void:
 	_words()
 	_breathstealer()
 	_vindictus()
+	_hexer()
+	_two_demons()
 	_others()
 
 
@@ -453,13 +494,10 @@ func _breathstealer() -> void:
 	# A quiet night after the Maniac's killing has no guard of the night before to thank.
 	var quiet: Dictionary = bs.call([[victim, 1]], [[a, 2]], [[b, 3]])
 	check(Protection.cause_nights(quiet, 2) == [2] and Protection.cause_nights(quiet, 4) == [3, 4], "a quiet night when the killing changes hands credits nobody for the night before")
-	# One Demon to a script.
 	var s = ScriptDef.default_script()
 	s.minions = ["maniac", "poisoner", "revenant", "changeling"]
 	s.demons = ["breathstealer"]
 	check(s.check(7).errors.is_empty(), "a script may pair the two now")
-	s.demons = ["demon", "breathstealer"]
-	check(s.check(7).errors == ["The Maniac can't share a script with more than one Demon (the townsfolk can't yet reason about them together)."] and ScriptBuilder.jinxed("maniac", ["demon", "breathstealer"]) and ScriptBuilder.jinxed("breathstealer", ["maniac", "demon"]) and not ScriptBuilder.jinxed("breathstealer", ["maniac"]), "but not with a second Demon (%s)" % [s.check(7).errors])
 
 
 ## Beside a Vindictus, hanging the Maniac does two things that night: the killing changes hands, and nobody can be seen. Whether it was dark goes by
@@ -493,12 +531,128 @@ func _vindictus() -> void:
 	check(s.check(7).errors.is_empty(), "a script may pair the two now")
 
 
+## Beside a Hexer, nothing marks whose a killing was. The Maniac walks to the door and the hex accounts for nothing on its nights; on the others
+## nobody walks, and where the Demon spent the day is what tells (LiveActivityKernel.HexFactor).
+func _hexer() -> void:
+	var on := func(deaths: Array, hangings: Array, minions: Array = ["maniac"]) -> Dictionary: return _with(deaths, hangings, minions, ["daykiller"])
+	var one: Dictionary = on.call([[victim, 1]], [])
+	check(Maniac.possible(one) and Maniac.hunted(one) == {"maniac": 0, "demon": 0}, "a Maniac is weighed beside a Hexer, and no killing shows whose it was")
+	# At the victim's door. The Maniac moves there as a walking Demon does; a Hexer's Minion has no reason to be there.
+	var door: Array = [_saw("s1", 1, a, _home(victim))]
+	var at: int = _town(b, a)
+	var hunts: float = _scores(one, door)[at]
+	var walks: float = _scores(_with([[victim, 1]], [], ["revenant"]), door)[_town(a, b)]
+	var idle: float = _scores(on.call([[victim, 1]], [], ["revenant"]), door)[at]
+	print("  seen at the victim's door: x%.2f as the Maniac beside a Hexer, x%.2f as a walking Demon, x%.2f as a Hexer's other Minion" % [hunts, walks, idle])
+	check(is_equal_approx(hunts, walks) and hunts > 2.0 * idle, "at the victim's door, they fit the Maniac beside a Hexer as they'd fit a walking Demon")
+	# Where b spent the day: at the victim's workplace all day, or never near it.
+	var work: String = str(view.people.filter(func(p): return p.id == victim)[0].work)
+	var day := func(d: int, who: String, loc: String) -> Array:
+		return range(3).map(func(p): return _card("day%d%d%s" % [d, p, who], -1, {"kind": "location", "source": "player", "subject": who, "loc": loc, "day": d, "phase": ["morning", "afternoon", "evening"][p], "observed_at": {"day": d, "phase": ["morning", "afternoon", "evening"][p]}}))
+	var elsewhere: String = "graveyard" if work != "graveyard" else "well"
+	var tells := func(v: Dictionary, d: int, extra: Array = []) -> float:
+		return _scores(v, day.call(d, b, work) + extra)[at] / _scores(v, day.call(d, b, elsewhere) + extra)[at]
+	var plain: float = tells.call(on.call([[victim, 1]], [], ["revenant"]), 1)
+	var living: float = tells.call(one, 1)
+	# The same killing on the second night, after the Maniac hanged that day, or with a bell told of.
+	var after: float = tells.call(on.call([[victim, 2]], [[a, 2]]), 2)
+	var bell: Dictionary = _card("bell", 2, {"kind": "report", "source": teller, "role": "sexton", "data": {"night": 2}})
+	var rung: float = tells.call(on.call([[victim, 2]], []), 2, [bell])
+	var unsure: float = tells.call(on.call([[victim, 1]], [], ["maniac", "poisoner", "revenant"]), 1)
+	print("  the Hexer by the victim's workplace all day, against nowhere near: x%.2f with no Maniac, x%.2f with one hunting, x%.2f after it hangs, x%.2f on a bell night, x%.2f where it may have been dealt" % [plain, living, after, rung, unsure])
+	check(plain > 2.0, "with no Maniac, a Hexer's day by the victim tells against it")
+	check(is_equal_approx(living, 1.0), "on a Maniac's night it says nothing, since no hex did it")
+	check(is_equal_approx(after, plain) and is_equal_approx(rung, plain), "after the Maniac hangs, and on a night the bell rang, it says as much as ever")
+	check(unsure > 1.2 and unsure < plain, "and where a Maniac may have been dealt, it says something in between")
+	# A Hexer keeps no particular night at home: being seen out says no more of it than of any Minion.
+	var out: Array = [_saw("s2", 1, b, _home(teller))]
+	check(is_equal_approx(_scores(one, out)[at], _scores(on.call([], [], ["maniac"]), out)[at]), "a Hexer out on the Maniac's night is no stranger than on a quiet one")
+	# Two traces are the Maniac's, and the killings after it hangs leave one.
+	var pair: Array = [_trace("t1", 1, 0, 2, a), _trace("t2", 1, 1, 2, a)]
+	var many: Dictionary = on.call([[victim, 1]], [], ["maniac", "poisoner", "revenant"])
+	check(_odds(many, pair, b, a) > 1.5 * _odds(many, [_trace("t1", 1, 0, 1, a)], b, a), "two traces of one soul say the Minion more than one trace does")
+	# The same soul walks every one of its nights, so a listener reads them together, beside the days.
+	check(Connections.row(one) == "hunted" and Connections.row(on.call([], [], ["revenant"])) == "hexer", "its nights are read together, not one by one as a lone Hexer's are")
+	var by_id: Dictionary = {}
+	for c in [_saw("s1", 1, a, _home(victim)), _saw("s3", 3, a, _home(teller))] + day.call(1, b, work):
+		by_id[c.id] = c
+	var kinds: Array = Connections.items(by_id, by_id.keys(), ids, "hunted").map(func(it): return it.kind)
+	check(kinds.count("movement") == 1 and kinds.count("day") == 1 and not "unit" in kinds, "with the days counted once beside them (%s)" % [kinds])
+	# As a listener weighs it, connection by connection: a told bell reaches the walks and the days (Codex on #1483).
+	var gained := func(v: Dictionary, cards: Array, key: String) -> Dictionary:
+		v = v.duplicate(true)
+		v.cards = cards
+		v["live_activity"] = true
+		v.world_options["roles"] = true
+		Caches.clear_all()
+		var run: Dictionary = Connections.begin(v, Solver.empty_case(), CaseEval.neutral_listener(v))
+		var by: Dictionary = {}
+		for c in cards:
+			by[c.id] = c
+		var it: Array = Connections.items(by, by.keys(), run.people, run.row, Maniac.possible(v)).filter(func(x): return x.key == key)
+		return Connections.value(run, it[0]).lean
+	var quiet_day: Dictionary = gained.call(on.call([[victim, 2]], []), day.call(2, b, work), "day")
+	var bell_day: Dictionary = gained.call(on.call([[victim, 2]], []), day.call(2, b, work) + [bell], "day")
+	print("  a day by the victim's workplace, as a listener weighs it: %+.2f on b, %+.2f with a bell told of that night" % [quiet_day.get(b, 0.0), bell_day.get(b, 0.0)])
+	check(bell_day.get(b, 0.0) > quiet_day.get(b, 0.0) + 0.3, "a listener told of the bell counts that day against a Hexer")
+	# One at the door of each killing, and the first of them home for the second: only a bell lets them be the Maniac and the Demon.
+	var steps: Array = [_saw("s1", 1, a, _home(teller)), _kept_home(2, a), _saw("s2", 2, b, _home(victim))]
+	var two: Dictionary = _with([[teller, 1], [victim, 2]], [], ["maniac"])
+	bell["source"] = me
+	var walk_alone: Dictionary = gained.call(two, steps, "movement")
+	var walk_bell: Dictionary = gained.call(two, steps + [bell], "movement")
+	print("  one at each door, beside an ordinary Demon, as a listener weighs it: %+.2f and %+.2f, or %+.2f and %+.2f with the bell" % [walk_alone.get(a, 0.0), walk_alone.get(b, 0.0), walk_bell.get(a, 0.0), walk_bell.get(b, 0.0)])
+	check(walk_bell.get(a, 0.0) + walk_bell.get(b, 0.0) > walk_alone.get(a, 0.0) + walk_alone.get(b, 0.0) + 0.3, "and can take both walkers for the killers, one on each night")
+	check(Connections.items(by_id.merged({"bell": bell}), by_id.keys() + ["bell"], ids, "hunted", true).filter(func(it): return "bell" in it.ids).size() == 1, "the bell itself still counts once")
+	# A quiet night: a Hexer's hex may find nobody, but a Maniac always comes.
+	var rivals := func(v: Dictionary, night: int) -> float: return LiveActivity.quiet_rivals(v, {}, teller, night)
+	var hung: Dictionary = on.call([], [[a, 1]], ["maniac", "poisoner"])
+	print("  what else explains a quiet night: %.2f with a lone Hexer, %.2f beside a Maniac, %.2f once somebody has hanged" % [rivals.call(on.call([], [], ["poisoner", "revenant"]), 1), rivals.call(on.call([], [], ["maniac", "poisoner"]), 1), rivals.call(hung, 2)])
+	check(rivals.call(on.call([], [], ["maniac", "poisoner"]), 1) < rivals.call(hung, 2) and rivals.call(hung, 2) < rivals.call(on.call([], [], ["poisoner", "revenant"]), 1), "a guard explains a quiet night better where a Maniac may hunt, and less so once somebody has hanged")
+	var s = ScriptDef.default_script()
+	s.minions = ["maniac", "poisoner", "revenant", "changeling"]
+	s.demons = ["daykiller"]
+	check(s.check(7).errors.is_empty() and not ScriptBuilder.jinxed("maniac", ["daykiller"]), "a script may pair the two now")
+
+
+## Two kinds of Demon on the script: which it is stays one hidden fact for the whole game, and each is weighed with its own Maniac.
+func _two_demons() -> void:
+	var minions: Array = ["maniac", "poisoner", "revenant"]
+	var on := func(demons: Array, deaths: Array, hangings: Array, silenced: Array = []) -> Dictionary: return _with(deaths, hangings, minions, demons, silenced)
+	var cards: Array = [_saw("s1", 1, a, _home(victim)), _trace("t1", 1, 0, 2, a), _saw("s2", 2, b, _home(teller))]
+	var near := func(x: PackedFloat64Array, y: PackedFloat64Array) -> bool: return x.size() == y.size() and range(x.size()).all(func(i): return absf(x[i] - y[i]) <= 1e-6 * maxf(1.0, absf(y[i])))
+	for other in ["vindictus", "daykiller"]:
+		var one: PackedFloat64Array = _scores(on.call(["demon"], [[victim, 1], [teller, 2]], [[a, 2]]), cards)
+		var two: PackedFloat64Array = _scores(on.call([other], [[victim, 1], [teller, 2]], [[a, 2]]), cards)
+		var both: PackedFloat64Array = _scores(on.call(["demon", other], [[victim, 1], [teller, 2]], [[a, 2]]), cards)
+		check(Maniac.possible(on.call(["demon", other], [], [])) and near.call(both, PackedFloat64Array(range(one.size()).map(func(i): return 0.5 * (one[i] + two[i])))), "beside an ordinary Demon or a %s, a town is weighed halfway between the two" % other)
+	var said: Dictionary = on.call(["demon", "daykiller"], [[victim, 1], [teller, 2]], [[a, 2]])
+	said["declared_demon_type"] = "hexer"
+	check(near.call(_scores(said, cards), _scores(on.call(["daykiller"], [[victim, 1], [teller, 2]], [[a, 2]]), cards)) and Connections.row(said) == "hunted", "and once the town declares a Hexer, as beside a Hexer alone")
+	# A Breathstealer beside another. Nothing says whose a killing was until someone wakes silenced; then it's the Breathstealer, and was all along.
+	for other in ["demon", "vindictus", "daykiller"]:
+		var pair: Array = [other, "breathstealer"]
+		check(Maniac.hunted(on.call(pair, [[victim, 1]], [[a, 2]])) == {"maniac": 0, "demon": 0}, "beside a %s or a Breathstealer, a killing shows nothing by itself" % other)
+		var told: Dictionary = on.call(pair, [[victim, 1]], [[a, 2]], [[b, 3]])
+		var alone: Dictionary = on.call(["breathstealer"], [[victim, 1]], [[a, 2]], [[b, 3]])
+		check(Maniac.hunted(told) == Maniac.hunted(alone) and Maniac.hanged_odds(told) == Maniac.hanged_odds(alone) and near.call(_scores(told, cards), _scores(alone, cards)), "until someone wakes silenced: then the first killing was the Maniac's, and the one hanged is blamed as beside a Breathstealer alone")
+	# So it is on a script with no Maniac.
+	var quiet: Array = ["poisoner", "revenant"]
+	check(near.call(_scores(_with([[victim, 2]], [], quiet, ["daykiller", "breathstealer"], [[victim, 2]]), cards), _scores(_with([[victim, 2]], [], quiet, ["breathstealer"], [[victim, 2]]), cards)), "with no Maniac either, someone silenced means it's no Hexer")
+	# Undeclared, a listener reads each night by itself, with what it's been told of who hunted beside it.
+	var bell: Dictionary = _card("bell", 2, {"kind": "report", "source": teller, "role": "sexton", "data": {"night": 2}})
+	var by_id: Dictionary = {}
+	for c in cards + [bell]:
+		by_id[c.id] = c
+	var nights: Array = Connections.items(by_id, by_id.keys(), ids, Connections.row(on.call(["demon", "daykiller"], [], [])), true).filter(func(it): return str(it.key).begins_with("night:") or str(it.key).begins_with("trace:"))
+	check(nights.size() == 3 and nights.all(func(it): return "bell" in it.ctx), "undeclared, a told bell is read beside every night and trace")
+	var s = ScriptDef.default_script()
+	s.minions = ["maniac", "poisoner", "revenant", "changeling"]
+	s.demons = ["demon", "daykiller", "breathstealer", "vindictus"]
+	check(s.jinx_problems().is_empty() and not ScriptBuilder.jinxed("maniac", s.demons), "a script may hold a Maniac with any Demons")
+
+
 func _others() -> void:
 	var cards: Array = [_saw("s1", 1, a, _home(victim)), _trace("t1", 1, 0, 2, a)]
-	for demons in [["daykiller"], ["demon", "vindictus"], ["demon", "breathstealer"]]:
-		var v: Dictionary = _with([[victim, 1]], [], ["maniac", "poisoner"], demons)
-		check(not Maniac.possible(v) and not LiveActivity.factors(v, cards, {})[0].has("maniac"), "not weighed with %s: the judge isn't ready" % " and ".join(demons))
 	check(not LiveActivity.factors(_with([[victim, 1]], [], ["poisoner", "scion"]), cards, {})[0].has("maniac"), "nor on a script without one")
 	check(not LiveActivity.factors(_with([[victim, 1]], [], []), cards, {})[0].has("maniac"), "nor where the script isn't known")
-	for d in ["daykiller"]:
-		check(ScriptDef.JINXES.any(func(j): return j.roles == ["maniac", d]), "and no script can pair it with the %s" % d)

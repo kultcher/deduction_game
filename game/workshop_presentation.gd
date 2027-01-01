@@ -145,7 +145,7 @@ static func _present(g, n, card: Dictionary, targets: Array, direction: String, 
 	# meeting puts its subject on the town's topic (sim/recency.gd). Settled before the
 	# capture, so this presentation is judged with the attention it creates and an
 	# unchanged repeat finds the same inputs.
-	Recency.refresh_cards(g.w, n, snapshot.selected)
+	Recency.refresh_cards(g.w, n, snapshot.selected, Shared.accused_by(snapshot))
 	if venue != "private":
 		var argued_root: Array = snapshot.arguments.filter(func(a): return a.board_number == snapshot.root)
 		var argued: String = str(argued_root[0].conclusion.get("a", argued_root[0].conclusion.get("target", ""))) if not argued_root.is_empty() else ""
@@ -238,7 +238,7 @@ static func _present(g, n, card: Dictionary, targets: Array, direction: String, 
 	var trapped_voiced: String = ""
 	if not repeated and not n.is_shadow and n.secret_mod != "sleepwalker":
 		for dispute in snapshot.arguments[0].get("workshop_case", {}).get("disputes", []):
-			var alibis: Array = snapshot.evidence.filter(func(e): return e.id == dispute.challenged and n.id in e.subjects)
+			var alibis: Array = snapshot.evidence.filter(func(e): return e.id == dispute.challenged and e.kind == "alibi" and n.id in e.subjects)
 			if not alibis.is_empty() and str(n.history.get(g.w.time_key(alibis[0].observed_at.day, 3), "")).begins_with("night:") and dispute.preferred in assessment.reasoning.considered:
 				trapped_canonical = "Fine, I was out. Doesn't mean I was doing anything wrong."
 				trapped_voiced = Mind.Dialogue.voice_line(n.id, "trapped_night_out", trapped_canonical)
@@ -297,6 +297,7 @@ static func _present(g, n, card: Dictionary, targets: Array, direction: String, 
 			influence_before, {"venue": venue, "card": card.get("n", 0), "key": key, "repeat": repeated,
 			"selected": original_ids, "newly_endorsed": fresh})
 	var already_aligned: bool = false
+	var unmoved: bool = false  # agreement kept though the case moved their belief no further
 	var fell: bool = false  # the case moved their belief away from the claim
 	var stance_after: float = -1.0  # the belief the voiced stance was read from, for the log
 	# The stored and acting values beside it, snapshotted here: the trust, wrong-premise and
@@ -321,6 +322,7 @@ static func _present(g, n, card: Dictionary, targets: Array, direction: String, 
 			# 2.6: Agnes said "I'm convinced" as her suspicion fell slightly).
 			var slipped: bool = toward < -STANCE_SLIP
 			voiced_stance = assessment.stance if (b_stance == "reject" and not fell and not slipped and (fresh.is_empty() or already_aligned) and assessment.stance == "accept") else b_stance
+			unmoved = voiced_stance == "accept" and b_stance == "reject"
 	if not state.has("rewarded_facts"):
 		state.rewarded_facts = {}
 	for id in snapshot.selected:
@@ -454,7 +456,7 @@ static func _present(g, n, card: Dictionary, targets: Array, direction: String, 
 		var answer := func(why: Dictionary) -> Dictionary:
 			return Presentations.render_workshop_reply(g.w, n, Presentations.with_cause(root.conclusion, root.get("workshop_case", {})), targets, assessment, plan.prepared.view, snapshot, voiced_stance, already_aligned and not fell, fresh.is_empty() and not fell, base_canonical, tic_mem, _partial_vote_gap(g, n, root.conclusion, targets, voiced_stance),
 				_vote_beside_answer(g, n, root.conclusion, targets, voiced_stance, hang_before),
-				why)
+				why, unmoved)
 		spoken_line = answer.call(reason)
 		if n.is_shadow:   # for its evil self, should it answer otherwise (Presentations.render_evil_override)
 			causes = _causes_each_way(judged_before, judged_after, plan.prepared.view, stance_subject, snapshot.selected)
@@ -555,7 +557,18 @@ static func _partial_vote_gap(g, n, conclusion: Dictionary, targets: Array, voic
 	var dv: Dictionary = _hang_vote(g, n, conclusion, targets)
 	if dv.is_empty() or bool(dv.get("yes", false)) or dv.get("margin") == null:
 		return null
+	if _evil_means_otherwise(g, n, conclusion, targets, false):
+		return null
 	return float(dv.margin)
+
+## Whether evil, speaking through its good self `n`, means to vote other than that good self would (`good_yes`) on the
+## case's subject. It then doesn't say how it will vote: it gives the plain answer (Michael, Dec 27; playtest 70821).
+static func _evil_means_otherwise(g, n, conclusion: Dictionary, targets: Array, good_yes: bool) -> bool:
+	var host = g.w.by_id.get(n.id) if n.is_shadow else null
+	if host == null or not host.is_evil():
+		return false
+	var subject: String = str(targets[0]) if targets.size() == 1 else str(conclusion.get("a", conclusion.get("target", "")))
+	return preload("res://sim/mind_vote.gd").evil_means_to_hang(g.w, host, subject, good_yes) != good_yes
 
 ## The listener's vote to hang the one person a case accuses, as a dry run (MindVote.dry_vote), or {}
 ## when the case isn't an accusation of one living person other than them.
@@ -592,13 +605,13 @@ static func _vote_beside_answer(g, n, conclusion: Dictionary, targets: Array, vo
 		return ""
 	var yes: bool = bool(dv.get("yes", false))
 	if voiced_stance == "reject":
-		return "would_hang" if hang_before and yes else ""
+		return "would_hang" if hang_before and yes and not _evil_means_otherwise(g, n, conclusion, targets, true) else ""
 	if yes or dv.get("margin") == null:
 		return ""
 	var margin: float = float(dv.margin)
 	for k in VOTE_COSTS_NOT_EVIDENCE:
 		margin -= float(dv.get("parts", {}).get(k, 0.0))
-	return "no_hang" if margin < 0.0 else ""
+	return "no_hang" if margin < 0.0 and not _evil_means_otherwise(g, n, conclusion, targets, false) else ""
 
 ## The cards a listener weighed and believed: what they attended to, less the reports their
 ## own knowledge rejected (as the jury drops them; Codex P2 on #215).

@@ -54,7 +54,7 @@ func _run() -> void:
 	title.new_case_requested.emit()
 	await _frames()
 	check(not title.visible and scene.new_case_screen.visible, "New case opens the New Case screen")
-	check(scene.new_case_screen.cancel_btn.visible and scene.new_case_screen.cancel_btn.text == "Back" and not scene.new_case_screen.warn_label.visible,
+	check(scene.new_case_screen.select.back_btn.is_visible_in_tree() and scene.new_case_screen.select.back_btn.text == "Back" and not scene.new_case_screen.warn_label.visible,
 		"from the title it offers Back, with no abandoned-case warning")
 	scene.new_case_screen.hide()
 	title.how_to_play_requested.emit()
@@ -281,7 +281,7 @@ func _run() -> void:
 	scene.notes_dir = NotesStore.NOTES_DIR
 
 	# Quit asks first.
-	check(QuitConfirm.message(true) == "Leave Hollowmere? This case isn't saved." and QuitConfirm.message(false) == "Quit No Saints at Sundown?", "the quit question, mid-case and from the title")
+	check(QuitConfirm.message(true) == "Leave Vesper's Cross? This case isn't saved." and QuitConfirm.message(false) == "Quit No Saints at Sundown?", "the quit question, mid-case and from the title")
 	scene._request_quit()
 	await _frames()
 	var q = scene.get_node_or_null("QuitConfirm")

@@ -25,6 +25,7 @@ func _init() -> void:
 	_answer()
 	_on_trial()
 	_fake()
+	_not_a_liar()
 	print("Own face: %d checks, %d failures" % [checks, fails])
 	quit(1 if fails else 0)
 
@@ -84,27 +85,67 @@ func _watch() -> void:
 	w.changeling_face = nw.id
 	nw.poisoned = false
 	nw.beliefs = []
-	var rd: Dictionary = C.role_def("nightwatch").generate_reading(w, nw, {"watch_block": blk}, Mind)
-	check(rd.data.seen.is_empty() and rd["true"] and _own(nw).size() == 1 and _own(nw)[0].how == "watch", "a Night Watch sees its own face, and leaves it out of its list (%s)" % rd.text)
-	check(not (f.cl.id in rd.data.seen), "and the list doesn't give the Changeling away")
-	# Told only once that night's list is.
-	var lines: Array = []
-	var facts: Array = []
-	w.day = 2
-	nw.info_log = [{"role": "nightwatch", "day": 1, "data": rd.data, "text": rd.text, "true": true, "shared": false}]
-	OwnFace.tell_town(w, nw, lines, facts)
-	check(lines.is_empty(), "with its gift unclaimed, it says nothing before the town")
-	Seeds.inject_claim(nw, "nightwatch")
-	nw.claim_public = true
-	nw.info_log[0]["shared"] = true
-	OwnFace.tell_town(w, nw, lines, facts)
-	check(lines.size() == 1 and "watched" in str(lines[0].get("statement", lines[0].text)), "once its list is told, it tells of its own face too")
+	var def = C.role_def("nightwatch")
+	var st = w.storyteller
+	st.mode = "auto"
+	st.lean = st.GOOD
+	# Its own face is the night's one report (Michael, Dec 28).
+	var rd: Dictionary = def.generate_reading(w, nw, {"watch_block": blk}, Mind)
+	check(rd.data == {"block": blk, "own_face": true} and rd["true"] and _own(nw).size() == 1 and _own(nw)[0].how == "watch", "a Night Watch who meets its own face reports that, and names nobody (%s)" % rd.text)
+	# Injected: who else walked there, and where the kill was.
+	var good = w.living_good().filter(func(m): return m != nw)[0]
+	w.night_walkers.append({"id": good.id, "block": blk, "path": [blk]})
+	nw.beliefs = []
+	check(def.generate_reading(w, nw, {"watch_block": blk}, Mind).data.has("own_face"), "ahead of someone good out there")
+	w.night_walkers.append({"id": w.demon_id, "block": blk, "path": [blk]})
+	nw.beliefs = []
+	var at_kill: Dictionary = def.generate_reading(w, nw, {"watch_block": blk}, Mind)
+	check(at_kill.data.get("out", false) and w.by_id[at_kill.data.who].is_evil() and _own(nw).is_empty(), "but not of someone evil out at the murder, and then it says nothing of its face (%s)" % at_kill.text)
+	w.night_walkers.pop_back()
+	st.lean = st.EVIL
+	var kinds: Dictionary = {}
+	for i in range(40):
+		nw.beliefs = []
+		kinds["own" if def.generate_reading(w, nw, {"watch_block": blk}, Mind).data.has("own_face") else "name"] = true
+	check(kinds.size() == 2, "leaning evil, it's one sighting among the rest (%s)" % str(kinds.keys()))
+	st.lean = st.GOOD
 	nw.poisoned = true
 	nw.beliefs = []
+	check(nw.gift_broken() and range(20).all(func(_i): return not def.generate_reading(w, nw, {"watch_block": blk}, Mind).data.has("own_face")) and _own(nw).is_empty(), "a broken Night Watch never reports it")
+	nw.poisoned = false
+	# In the street on its round it doesn't meet its face a second way: that's the gift's to say.
+	w.night_walkers = [{"id": f.cl.id, "block": blk, "path": C.BLOCKS.keys()}]
+	nw.out_last_night = true
+	nw.night_block = blk
+	for d in range(1, 41):
+		w.day = d
+		w._night_sightings()
+	check(_own(nw).is_empty(), "nor does it glimpse its own face besides its report")
+	# Telling of it.
 	w.day = 1
-	if nw.gift_broken():
-		C.role_def("nightwatch").generate_reading(w, nw, {"watch_block": blk}, Mind)
-		check(_own(nw).is_empty(), "a broken Night Watch can't produce it")
+	nw.beliefs = []
+	rd = def.generate_reading(w, nw, {"watch_block": blk}, Mind)
+	nw.info_log = [{"role": "nightwatch", "day": 1, "data": rd.data, "text": rd.text, "true": true, "shared": false}]
+	nw.history[w.time_key(1, C.NIGHT)] = "night:" + blk
+	w.day = 2
+	var lines: Array = []
+	var facts: Array = []
+	OwnFace.tell_town(w, nw, lines, facts)
+	check(lines.is_empty() and facts.is_empty(), "with its gift unclaimed, it says nothing before the town")
+	check(not OwnFace.answer(w, nw, 1, "", false, [], []), "nor in private, while its report is untold")
+	nw.claimed_role = "nightwatch"
+	var asked: Dictionary = Mind.answer_night(w, nw, 1)
+	check(not asked.facts.any(func(x): return x.kind == "own_face") and not "Changeling" in str(asked.lines), "asked about that night, it holds its report back without giving it away")
+	var told: Array = Mind.info_lines(w, nw, nw.info_log, "player")
+	check(told.size() == 1 and "Changeling" in str(told[0].text), "told, it's in its own words (%s)" % str(told[0].text))
+	check(load("res://sim/roles/psychologist.gd").companion_facts(w, nw, nw.info_log[0]).map(func(x): return x.kind) == ["own_face"], "and the Changeling's card goes with it")
+	Seeds.inject_claim(nw, "nightwatch")
+	Mind._public_disclosure(w, nw, lines, facts)
+	check(facts.filter(func(x): return x.kind == "own_face").size() == 1 and facts.filter(func(x): return x.kind == "info").size() == 1, "before the town, one report and one card for the face")
+	check(str(lines.map(func(l): return l.text)).count("Changeling") == 1, "said once (%s)" % str(lines.map(func(l): return l.text)))
+	var knows: Array = w.living_good().filter(func(o): return o != nw and o.ledger.keys().any(func(k): return str(k).begins_with("podium:%s:" % nw.id)))
+	check(knows.size() == w.living_good().size() - 1, "and everyone weighs it")
+	check(def.may_tell_sighting(nw, {"day": 1, "who": good.id, "block": blk}, Mind), "the report denies nobody")
 
 func _belief(n, nd: int, how: String, block: String) -> Dictionary:
 	return {"kind": "own_face", "who": n.id, "loc": "", "block": block, "day": nd, "phase": C.NIGHT, "how": how}
@@ -153,7 +194,7 @@ func _answer() -> void:
 	n.dialogue_memory["face_blamed"] = {"1": false}  # even having answered otherwise before
 	var blk: String = C.BLOCKS.keys().filter(func(b): return b != n.home_block)[0]
 	for public in [true, false]:
-		var a: Dictionary = Confront.town_blames_face(w, n, 1, blk, "x") if public else Confront.sighting(w, n, 1, blk, "x")
+		var a: Dictionary = Confront.town_blames_face(w, n, 1, blk, "x") if public else Confront.sighting(w, n, 1, blk, "x", "x")
 		check("I saw it wearing my face" in str(a.get("statement", a.get("text", ""))), "seen out that night, it says it saw the Changeling (%s)" % ("before the town" if public else "in private"))
 	var lines: Array = []
 	var facts: Array = []
@@ -245,3 +286,37 @@ func _fake() -> void:
 	var again: Array = []
 	OwnFace.tell_town(w, d, again, [])
 	check(again.is_empty(), "once a game")
+
+## Someone who met their own face doesn't take a report of it for a lie (Michael, Dec 26; playtest 70821: Edda and Agnes). Placed: the meeting of it, that
+## they were home, and a teller at whom they'd surely set a stolen face aside (as sure of themselves and as little trusting as can be).
+func _not_a_liar() -> void:
+	const LieGuilt = preload("res://sim/lie_guilt.gd")
+	const Social = preload("res://sim/social.gd")
+	var f: Dictionary = _deal(true)
+	if f.is_empty():
+		return
+	var w = f.w
+	var n = f.n
+	var teller = w.living_good().filter(func(m): return m != n)[0]
+	w.day = 3
+	for nd in [1, 2]:
+		n.history[w.time_key(nd, C.NIGHT)] = "home:" + n.home_block
+	n.traits["confidence"] = 1.0
+	n.npc_trust[teller.id] = 0.3
+	n.beliefs = [_belief(n, 1, "window", n.home_block)]
+	var other: String = C.BLOCKS.keys().filter(func(b): return b != n.home_block)[0]
+	check(not Social.caught_lying(w, n, teller.id, "sighting", {"day": 1, "block": other}) and is_equal_approx(n.npc_trust[teller.id], 0.3), "having met its own face, it thinks no worse of someone who saw it out that night, on whatever block")
+	check(not Social.caught_lying(w, n, teller.id, "sighting", {"day": 1, "block": other, "watch": true}) and LieGuilt.guilt(w, n, teller.id, {"kind": "nightwatch", "night": 1, "block": other}) < 0.0, "nor of a watch's report of it")
+	check(Social.caught_lying(w, n, teller.id, "sighting", {"day": 2, "block": other}) and n.npc_trust[teller.id] < 0.3, "another night it's a lie as before")
+	# Someone who never met it still goes by the roll (Michael, Dec 6 and 7).
+	n.beliefs = []
+	n.npc_trust[teller.id] = 0.3
+	check(Social.caught_lying(w, n, teller.id, "sighting", {"day": 1, "block": other}) and n.npc_trust[teller.id] < 0.3, "and so it is to someone who never met it")
+	# Evil's made-up meeting: once the town has been told of it.
+	var e = w.evil_team().filter(func(m): return m.role != "changeling")[0]
+	var b: Dictionary = _belief(e, 1, "window", e.home_block)
+	b["fake"] = true
+	e.beliefs = [b]
+	check(not LieGuilt.met_own_face(e, 1), "evil's made-up meeting counts for nothing while it's untold")
+	e.told_to["town|own_face:1"] = true
+	check(LieGuilt.met_own_face(e, 1) and LieGuilt.guilt(w, e, teller.id, {"kind": "sighting", "night": 1, "block": other}) < 0.0, "told to the town, it calls nobody who saw it that night a liar")

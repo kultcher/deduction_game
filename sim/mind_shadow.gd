@@ -68,7 +68,7 @@ static func _shadow_sync(w, n, s) -> void:
 			"pressure", "claimed_role", "claim_public", "max_tier", "told_readings", "night_block", "out_last_night",
 			# The player's answers to this NPC's questions: its good self heard them too
 			# (docs/design/npc_questions.md). Shared, not copied: only the real NPC writes them.
-			"player_answers", "player_words"]:
+			"player_answers", "player_words", "case_merit"]:
 		s.set(f, n.get(f))
 	for k in n.npc_trust:
 		s.npc_trust[k] = n.npc_trust[k]

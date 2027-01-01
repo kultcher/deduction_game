@@ -21,7 +21,6 @@ const UITheme = preload("res://ui/theme.gd")
 const TermDefs = preload("res://ui/term_defs.gd")
 const CardModel = preload("res://game/card_model.gd")
 const BoardView = preload("res://ui/board_view.gd")
-const DeductionTray = preload("res://ui/deduction_tray.gd")
 const ProfilePanel = preload("res://ui/profile_panel.gd")
 const BoardPanel = preload("res://ui/board_panel.gd")
 const WorkshopDrawer = preload("res://ui/workshop_drawer.gd")
@@ -49,7 +48,6 @@ var status_label: Label
 var chip_row: HFlowContainer
 var card_list
 var board                     # ui/board_view.gd
-var tray                      # ui/deduction_tray.gd
 var view_tabs: Array = []
 var hide_unselected: CheckBox
 var rows_btn: Button
@@ -71,20 +69,22 @@ var trace_solver              # ui/trace_solver_panel.gd
 var circumstantial           # ui/circumstantial_panel.gd
 var location_solver           # ui/location_solver_panel.gd
 var workshop_execute: Callable  # runs a workshop command through the main screen
+var solver_busy: Callable       # ui/main.gd solver_busy
 var canvas: Control
 var panels: Dictionary = {}
 var panel_buttons: Dictionary = {}
 var _panels_placed = false
 var _panel_layout_pending = false
-var dock: HFlowContainer
-var filter_bar: HBoxContainer
+var dock: HBoxContainer
+var filter_bar: HBoxContainer   # one thin row: the tool buttons, the filters in force, how many cards show
+var fold_btn: Button
 var clear_btn: Button
 var card_menu: PopupMenu
 var _context_card = 0
 var _card_terms := TextTerms.new()
 var _manual_actions: Dictionary = {}
 const MANUAL_ACTION_START = 100
-enum CardAction { HIDE, DELETE, UNPIN, WORKSHOP }
+enum CardAction { HIDE, WORKSHOP }   # a filed case can be hidden, never deleted (Michael, Dec 31)
 
 
 func _init() -> void:
@@ -189,6 +189,10 @@ func build(font: Font) -> void:
 	day_label.add_theme_color_override("font_color", UITheme.color("accent"))
 	navigation.add_child(day_label)
 	_btn(navigation, "▶", func(): _goto_day(board.day_in_view() + 1)).tooltip_text = TermDefs.TIPS.day_after
+	fold_btn = _btn(navigation, OPEN_NOMINATIONS, func():
+		board.open_all_nominations(fold_btn.text == OPEN_NOMINATIONS)
+		_sync_fold())
+	fold_btn.tooltip_text = TermDefs.TIPS.nominations_open
 	_btn(navigation, "Fit day", func(): _goto_day(board.day_in_view())).tooltip_text = TermDefs.TIPS.fit_day
 	_btn(navigation, "Fit selection", func(): board.fit_selection()).tooltip_text = TermDefs.TIPS.fit_selection
 	_btn(navigation, "Whole case", func(): board.fit_all()).tooltip_text = TermDefs.TIPS.whole_case
@@ -199,12 +203,14 @@ func build(font: Font) -> void:
 	canvas.clip_contents = true
 	root.add_child(canvas)
 	canvas.resized.connect(_queue_panel_layout)
-	# Independent bottom rows: removable filters, tool buttons, then deductions.
+	# One bar along the bottom, no taller than its buttons (Michael, Dec 29): the tools, removable filters, and the count.
 	filter_bar = HBoxContainer.new()
 	filter_bar.add_theme_constant_override("separation", 8)
 	root.add_child(filter_bar)
+	dock = HBoxContainer.new()
+	dock.add_theme_constant_override("separation", 8)
+	filter_bar.add_child(dock)
 	chip_row = HFlowContainer.new()
-	chip_row.custom_minimum_size.y = 44
 	chip_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	chip_row.add_theme_constant_override("v_separation", 4)
 	filter_bar.add_child(chip_row)
@@ -215,18 +221,18 @@ func build(font: Font) -> void:
 	status_label.add_theme_font_size_override("font_size", 14)
 	status_label.add_theme_color_override("font_color", UITheme.color("muted"))
 	filter_bar.add_child(status_label)
-	dock = HFlowContainer.new()
-	dock.add_theme_constant_override("h_separation", 8)
-	dock.add_theme_constant_override("v_separation", 4)
-	root.add_child(dock)
-	for entry in [["cards", "Card List"], ["profile", "Profile"], ["traces", "Trace Solver"], ["whereabouts", "Whereabouts"]]:
+	# The Trace Solver and Whereabouts open from the Workshop's Evidence Tools, and from their cards (Michael, Dec 29).
+	for entry in [["cards", "Card List"], ["profile", "Profile"]]:
 		var key: String = entry[0]
 		var toggle = _btn(dock, entry[1], func(): set_panel_open(key, not panels[key].visible))
 		toggle.toggle_mode = true
+		toggle.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 		toggle.tooltip_text = TermDefs.TIPS["dock_" + key]
 		panel_buttons[key] = toggle
-	_btn(dock, "Notes", func(): notes_requested.emit())
-	_btn(dock, "Roles", func(): roles_requested.emit()).tooltip_text = TermDefs.TIPS.roles
+	_btn(dock, "Notes", func(): notes_requested.emit()).size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	var roles_btn: Button = _btn(dock, "Roles", func(): roles_requested.emit())
+	roles_btn.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	roles_btn.tooltip_text = TermDefs.TIPS.roles
 	card_menu = PopupMenu.new()
 	card_menu.id_pressed.connect(_on_card_action)
 	add_child(card_menu)
@@ -269,13 +275,11 @@ func build(font: Font) -> void:
 			state.select_person(id)
 			show_profile(id, true))
 	board.person_context_requested.connect(_toggle_profile)
-	tray = DeductionTray.new()
-	tray.card_context_requested.connect(show_card_menu)
-	root.add_child(tray)
 	board.tooltip_text = "Drag the background to pan; wheel to zoom. Double-click a card, or drag it onto the Case Workshop on the right, to add it to your case."
 	# The Workshop sheet sits over the board, under the floating panels.
 	workshop = WorkshopDrawer.new()
 	workshop.execute = workshop_execute
+	workshop.busy = solver_busy
 	canvas.add_child(workshop)
 	canvas.move_child(workshop, 1)
 	workshop.filed.connect(func():
@@ -284,9 +288,10 @@ func build(font: Font) -> void:
 	workshop.changed.connect(_refresh_staged)
 	workshop.changed.connect(_sync_board_cover)
 	workshop.resized.connect(_sync_board_cover)
+	board.laid_out.connect(_sync_fold)
 	state.selection_changed.connect(func():
-		board.queue_redraw()
-		tray.queue_redraw())
+		board.show_selected()
+		board.queue_redraw())
 
 	# The profile stays synchronized even while its panel is minimized.
 	var profile_panel = _make_panel("profile", "Profile", Vector2(540, 800))
@@ -357,7 +362,7 @@ func _make_panel(key: String, title: String, initial_size: Vector2):
 	panel.size = initial_size
 	panel.set_meta("initial_size", initial_size)
 	panels[key] = panel
-	if panel_buttons.has(key):   # the Circumstantial panel opens from the Workshop alone
+	if panel_buttons.has(key):   # the evidence tools open from the Workshop alone
 		panel.visibility_changed.connect(func(): panel_buttons[key].set_pressed_no_signal(panel.visible))
 	return panel
 
@@ -415,11 +420,6 @@ func show_card_menu(num: int, at: Vector2i) -> void:
 	card_menu.add_item("Unhide" if card.get("hidden", false) else "Hide", CardAction.HIDE)
 	if gate_m != "":
 		card_menu.set_item_disabled(card_menu.item_count - 1, true)
-	if card.get("kind", "") == "deduction":
-		if card.get("pins", {}).has(board.board_view()):
-			card_menu.add_item("Unpin from board", CardAction.UNPIN)
-		card_menu.add_separator()
-		card_menu.add_item("Delete deduction", CardAction.DELETE)
 	_add_card_manual_actions(card)
 	card_menu.popup(Rect2i(at, Vector2i.ZERO))
 
@@ -460,10 +460,6 @@ func _on_card_action(action: int) -> void:
 				add_to_workshop(num)
 		CardAction.HIDE:
 			_hide_selected(not g.board[num - 1].get("hidden", false), [num])
-		CardAction.DELETE:
-			_delete_selected([num])
-		CardAction.UNPIN:
-			board.unpin(num)
 
 func _layout_panels() -> void:
 	if panels.size() < 2 or canvas.size.x <= 0 or canvas.size.y <= 0:
@@ -509,6 +505,16 @@ func _goto_day(d: int) -> void:
 	board.fit_day(clampi(d, 0, g.w.day))
 	_update_day_label()
 
+## Wording approved (Michael, Dec 26).
+const OPEN_NOMINATIONS = "Open nominations"
+const CLOSE_NOMINATIONS = "Close nominations"
+
+## The button that opens or closes every nomination on Statements at once.
+func _sync_fold() -> void:
+	var all: Array = board.foldable() if g != null and state.view == "statements" else []
+	fold_btn.visible = not all.is_empty()
+	fold_btn.text = CLOSE_NOMINATIONS if all.any(func(n): return state.open_nominations.has(n)) else OPEN_NOMINATIONS
+
 func _update_day_label() -> void:
 	if board != null and g != null:
 		var d: int = clampi(board.day_in_view(), 0, g.w.day)
@@ -535,9 +541,8 @@ func set_game(game) -> void:
 	g = game
 	for key in panels:
 		set_panel_open(key, false)
-	tray.set_open(false)
+	state.open_nominations.clear()   # card numbers from the last case
 	board.setup(g, state)
-	tray.setup(g, state)
 	var pp: PopupMenu = person_menu.get_popup()
 	pp.clear()
 	state.people.clear()
@@ -657,7 +662,7 @@ func reveal(n: int) -> void:
 		return
 	var card: Dictionary = g.board[n - 1]
 	if card.get("kind", "") != "deduction" and not state.in_view(card):
-		state.set_view(card.get("view", CardModel.view_of(card)))
+		state.set_view(CardModel.shown_in(card))
 	if card.get("hidden", false) and not g.show_hidden:
 		g.show_hidden = true
 	var shown: Array = state.apply(g).map(func(c): return c["n"])
@@ -741,9 +746,8 @@ func _refresh_board() -> void:
 	var selected: Dictionary = state.people if people_rows else state.places
 	hide_unselected.disabled = selected.is_empty()
 	hide_unselected.set_pressed_no_signal(state.hide_unselected)
-	hide_unselected.tooltip_text = ("Select people filters first." if people_rows else "Select place filters first.") if selected.is_empty() else "Show rows matching any selected filter. Pinned cards remain visible."
+	hide_unselected.tooltip_text = ("Select people filters first." if people_rows else "Select place filters first.") if selected.is_empty() else "Show rows matching any selected filter."
 	board.rebuild()
-	tray.queue_redraw()
 	_update_day_label()
 	if g.has_meta("tutorial"):
 		var tut = g.get_meta("tutorial")
@@ -867,20 +871,6 @@ func _hide_selected(on: bool, nums: Array = []) -> void:
 		g.hide_card(x, on)
 		preload("res://ui/tutorial.gd").note(g, "hide", [x, on])
 	status_label.text = "%s %s.%s" % ["Hid" if on else "Unhid", _nums(sel), " Tick 'Show hidden' to see hidden cards." if on and not g.show_hidden else ""]
-	card_list.deselect_all()
-	refresh()
-	changed.emit()
-
-func _delete_selected(nums: Array = []) -> void:
-	var candidates: Array = card_list.selected_metas() if nums.is_empty() else nums
-	var sel = candidates.filter(func(x): return g.board[x - 1]["kind"] == "deduction")
-	if sel.is_empty():
-		status_label.text = "Select one of your deductions to delete. (Other cards can only be hidden.)"
-		return
-	for x in sel:
-		g.delete_deduction(x)
-		preload("res://ui/tutorial.gd").note(g, "delete", [x])
-	status_label.text = "Deleted deduction %s." % _nums(sel)
 	card_list.deselect_all()
 	refresh()
 	changed.emit()

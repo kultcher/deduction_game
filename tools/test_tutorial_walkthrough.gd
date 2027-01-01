@@ -81,14 +81,76 @@ func file_case(target: String, pick: Callable) -> int:
 
 ## Hollis is evil: the night 1 lookout saw him go out, and he wouldn't say where he was.
 func file_case_on_hollis() -> int:
-	return file_case("hollis", func(c): return ("lookout" in str(c.get("text", "")) and "Hollis go out" in str(c.get("text", ""))) or (c.get("kind", "") == "alibi" and "hollis" in Array(c.get("subject", []))))
+	return file_case("hollis", func(c): return ("lookout" in str(c.get("text", "")) and "Howell go out" in str(c.get("text", ""))) or (c.get("kind", "") == "alibi" and "hollis" in Array(c.get("subject", []))))
 
 ## Dorian is evil: he says he saw Constance out on night 2, and the lookout saw no one leave
 ## Chapel Hill; Constance's reading names him or Agnes.
 func file_case_on_dorian() -> int:
 	return file_case("dorian", func(c):
 		var txt: String = str(c.get("text", ""))
-		return txt.begins_with("Night 2 lookout") or (txt.begins_with("Dorian says they saw Constance")) or (txt.begins_with("Constance (as Seer, night 2)")))
+		return txt.begins_with("Night 2 lookout") or (txt.begins_with("Desmond says they saw Constance")) or (txt.begins_with("Constance (as Seer, night 2)")))
+
+## Lost with nobody hanged: day 3 is waited out, then on day 4 the player goes after Agnes, and votes for Greta once Desmond nominates her, which ties
+## with the town's vote on Desmond. (Nominating Agnes was enough until the town knew the Demon must be alive: Michael, Dec 29. Now the town hangs Desmond
+## unless the player helps him, the "free win" Michael chose to leave, Dec 28.) Day 3 begins again with its own note, as nobody was the wrong person (Michael, Dec 28).
+func _lose_with_nobody_hanged(at_checkpoint: int) -> void:
+	act("bye")
+	var hanged: bool = false
+	for _i in range(60):
+		if t.resets > 1 or scene.g.w.game_over:
+			break
+		var w = scene.g.w
+		hanged = hanged or w.npcs.any(func(n): return n.death_cause == "executed" and n.death_day >= 3)
+		match str(scene.g.state):
+			"approach":
+				act("decline")
+			"talk":
+				act("bye")
+			"night":
+				act("sleep")
+			"nomination":
+				var wrong: bool = w.meeting["pending"]["nominee"] != "dorian"
+				act("hear")
+				act("vote yes" if wrong else "vote no")
+			"meeting":
+				if w.day == 4 and not ("player" in w.meeting["nominators"]):
+					act("nominate agnes raw")
+				else:
+					act("wait")
+					if scene.g.state == "meeting":
+						act("done")
+			_:
+				act("wait")
+	await _frames(2)
+	check(not hanged and t.resets == 2 and id() == "d3" and scene.g.w.day == 3 and t.history.size() == at_checkpoint, "evil winning with nobody hanged deals day 3 again")
+	check(t.panel_text.text == Text.COACH["d3_unhanged_reset"], "and its note doesn't call anyone the wrong person (%s)" % t.panel_text.text)
+	ack()
+
+
+## Day 3's three hints (Michael, Dec 26): offered once the note is read, each opened and closed as often as the player likes. What they lean on has
+## to be something the player has seen or been told by then.
+func _hints() -> void:
+	check(t.panel_text.visible and t.panel_text.text == Text.COACH["d3"] and t.panel_button.text == Text.CONTINUE_LABEL and not t.hint_box.visible, "d3 opens on its note")
+	ack()
+	check(id() == "d3" and t.hint_box.get_children().map(func(b): return b.text) == Text.HINTS["d3"].map(func(h): return h.ask) and t.panel_button.text == Text.END_TUTORIAL_LABEL, "then offers three hints, and Hide note")
+	for i in 3:
+		t.hint_box.get_child(i).pressed.emit()
+		check(t.panel_text.visible and t.panel_text.text == Text.HINTS["d3"][i].say and not t.hint_box.visible and not t.panel_button.visible, "hint %d opens" % (i + 1))
+		t.panel_back.pressed.emit()
+		check(t.hint_box.visible and not t.panel_back.visible, "and Back lists them again")
+	t.nav_prev()
+	check(t.panel_text.visible and t.panel_text.text == Text.COACH["d3"], "◀ goes back to the note")
+	ack()
+	var said: String = "\n".join(PackedStringArray(scene.g.board.map(func(c): return str(c.get("text", "")))))
+	for fact in ["Night 1 lookout on the Market: you saw Howell leave", "Night 2 lookout on Chapel Hill: you saw nobody go out", "Howell publicly claims to be the Clerk",
+			"Howell (as Clerk, the night before you arrived): I learned that one of Desmond and Greta is the Magistrate", "Greta (as Gravedigger, night 2)", "Howell was executed on day 2"]:
+		check(fact in said, "the hints lean on what the player knows: %s" % fact)
+	var w = scene.g.w
+	check(w.by_id["bart"].home_block == "docks" and w.by_id["nisha"].home_block == "square" and not w.by_id["nisha"].alive, "Bartholomew died on the Docks and Nisha on the Square")
+
+func _frames(n: int = 4) -> void:
+	for i in n:
+		await process_frame
 
 ## Waits out the day (waving off any approach or leaving a talk) until the meeting opens.
 func to_meeting() -> void:
@@ -115,10 +177,12 @@ func _run() -> void:
 	ack()
 	check(id() == "script" and t.spotlight_rect().has_area(), "the script step points at the Roles button")
 	ack()
+	check(id() == "script_2" and t.panel_text.text == Text.COACH["script_2"], "and a second note says not every role is dealt (Michael, Dec 26)")
+	ack()
 
 	# ---- Day 1 ----
 	check(id() == "d1_morning", "day 1 morning is next")
-	check(act("go docks").begins_with("REFUSED") and act("go hollis").begins_with("REFUSED"), "the first morning refuses other trips, Hollis's too")
+	check(act("go docks").begins_with("REFUSED") and act("go hollis").begins_with("REFUSED"), "the first morning refuses other trips, Howell's too")
 	act("go agnes")
 	var agnes_open: String = act("talk agnes")
 	check(not agnes_open.contains("watch the Market") and scene.g.pending_request.is_empty(), "Agnes doesn't ask for a lookout as the talk opens")
@@ -139,13 +203,14 @@ func _run() -> void:
 	check(gift_ok and guess_off, "the gift submenu lets you ask about her gift and greys out role guesses")
 	act("ask gift")
 	check(id() == "d1_talk_rest", "asking about her gift moves to the rest of the talk")
+	check(t.panel.visible and t.panel_text.text == Text.COACH["d1_talk"] and t.at_latest(), "the window stays up with the last note, where it used to vanish (Michael, Dec 26)")
 	check(act("bye").begins_with("REFUSED") and act("offer lookout").begins_with("REFUSED"), "cannot leave Agnes or offer a lookout early")
 	act("ask about hollis")
 	act("ask night")
-	check(id() == "d1_promise" and scene.g.state == "talk" and scene.g.pending_request.get("kind", "") == "lookout", "after question 3 Agnes asks to watch Hollis and d1_promise takes over")
+	check(id() == "d1_promise" and scene.g.state == "talk" and scene.g.pending_request.get("kind", "") == "lookout", "after question 3 Agnes asks to watch Howell and d1_promise takes over")
 	scene.refresh_actions()
 	var talk_btns: Array = scene.conversation_view.controls.get_children().filter(func(c): return c is Button and not c.is_queued_for_deletion())
-	var agree_btn = talk_btns.filter(func(b): return b.text.begins_with("Watch Hollis"))
+	var agree_btn = talk_btns.filter(func(b): return b.text.begins_with("Watch Howell"))
 	var decl_btn = talk_btns.filter(func(b): return b.text.begins_with("Not tonight"))
 	check(talk_btns.size() == 2 and agree_btn.size() == 1 and not agree_btn[0].disabled and decl_btn.size() == 1 and decl_btn[0].disabled, "only the forced lookout agreement stays enabled at the end of the talk")
 	check(act("no").begins_with("REFUSED") and act("bye").begins_with("REFUSED"), "cannot decline Agnes's lookout request or leave without agreeing")
@@ -168,7 +233,7 @@ func _run() -> void:
 	check(not t.spotlight_rects().is_empty(), "and ringed")
 	act("go tavern")
 	act("gossip")
-	check("tavern" in scene.g.known_haunts.get("hollis", []), "day 1 evening gossip notes Hollis's tavern haunt")
+	check("tavern" in scene.g.known_haunts.get("hollis", []), "day 1 evening gossip notes Howell's tavern haunt")
 	check(id() == "d1_meeting" and scene.g.state == "meeting", "the gossip leads into the meeting")
 	check(not t.spotlight_rect().has_area() and not t.panel_button.visible, "day 1 meeting has no spotlight and no Continue gating")
 	check(act("nominate hollis").begins_with("REFUSED"), "the player can't nominate on day 1")
@@ -200,7 +265,7 @@ func _run() -> void:
 	t.sync_visibility()
 	check(t.panel.visible, "tutorial narrator returns when the cutscene finishes")
 	ack()
-	check(id() == "d2_morning" and not t.spotlight_rect().has_area() and act("go hollis").begins_with("REFUSED"), "day 2 morning has no highlight and sends the player to the Town Hall, not Hollis")
+	check(id() == "d2_morning" and not t.spotlight_rect().has_area() and act("go hollis").begins_with("REFUSED"), "day 2 morning has no highlight and sends the player to the Town Hall, not Howell")
 	act("go town hall")
 	var th_out: String = act("records")
 	check("Warden" in th_out and "Lamplighter" in th_out, "day 2 Town Hall narrows Warden vs Lamplighter (%s)" % th_out)
@@ -210,7 +275,7 @@ func _run() -> void:
 	check(id() == "d2_afternoon" and act("go market").begins_with("REFUSED"), "closing the Town Hall reading auto-advances to d2_afternoon")
 	act("go tavern")
 	act("talk hollis")
-	check(id() == "d2_talk" and not t.spotlight_rect().has_area() and act("ask gift").begins_with("REFUSED") and act("ask seen today").begins_with("REFUSED") and act("bye").begins_with("REFUSED"), "Hollis talk has no highlight and forces asking last night first")
+	check(id() == "d2_talk" and not t.spotlight_rect().has_area() and act("ask gift").begins_with("REFUSED") and act("ask seen today").begins_with("REFUSED") and act("bye").begins_with("REFUSED"), "Howell talk has no highlight and forces asking last night first")
 	act("ask night")
 	check(id() == "d2_talk_rest" and t.panel.visible and t.panel_text.text == Text.COACH["d2_talk_rest"], "after asking his alibi, the narrator prompts using remaining questions and leaving")
 	act("bye")
@@ -220,10 +285,14 @@ func _run() -> void:
 	scene._open_case_view()
 	_note_step()
 	check(id() == "d2_board_sections" and cv.visible and t.spotlight_rect().has_area() and cv.back_button.disabled and t.panel.position.y > 200.0, "opening the case board enters d2_board_sections, highlights the 3 section tabs, locks Back, and places narrator at bottom")
+	await _frames()
+	var two: float = cv.board.zoom
+	cv.board.fit_day(2)
+	check(is_equal_approx(two, cv.board.zoom), "the board opens on day 2, not on the whole case (%.2f)" % two)
 	ack()
 	await process_frame
 	_note_step()
-	check(id() == "d2_board_add" and t.spotlight_rect().has_area(), "d2_board_add highlights Hollis's Night 1 area on Places & sightings")
+	check(id() == "d2_board_add" and t.spotlight_rect().has_area(), "d2_board_add highlights Howell's Night 1 area on Places & sightings")
 	var hollis_pair: Array[int] = t.hollis_n1_cards(scene.g)
 	var other_card: int = 1
 	for c in scene.g.board:
@@ -235,7 +304,7 @@ func _run() -> void:
 	for hn in hollis_pair:
 		cv.add_to_workshop(hn)
 	_note_step()
-	check(id() == "d2_board_drawer" and t.spotlight_rect().has_area(), "staging both Hollis Night 1 cards moves to d2_board_drawer and highlights the Workshop pullout")
+	check(id() == "d2_board_drawer" and t.spotlight_rect().has_area(), "staging both Howell Night 1 cards moves to d2_board_drawer and highlights the Workshop pullout")
 	cv.workshop.set_fraction(0.25)
 	check(id() == "d2_board_drawer", "dragging drawer less than halfway does not advance")
 	cv.workshop.set_fraction(0.5)
@@ -259,7 +328,7 @@ func _run() -> void:
 	if not unlinked.is_empty():
 		ed.board.nodes[unlinked[0]].at = [ed.board.nodes[unlinked[0]].at[0] + 60.0, ed.board.nodes[unlinked[0]].at[1] + 30.0]
 	var ev_rects_after: Array[Rect2] = t.spotlight_rects()
-	check(id() == "d2_workshop_link" and ev_rects_before.size() == 2 and ev_rects_after.size() == 2 and ev_rects_after[0] != ev_rects_before[0], "d2_workshop_link dynamically highlights both unlinked Hollis evidence cards")
+	check(id() == "d2_workshop_link" and ev_rects_before.size() == 2 and ev_rects_after.size() == 2 and ev_rects_after[0] != ev_rects_before[0], "d2_workshop_link dynamically highlights both unlinked Howell evidence cards")
 	ed.board.connect_cards(unlinked[0], sel_p)
 	ed._edit()
 	_note_step()
@@ -281,11 +350,14 @@ func _run() -> void:
 	check(filed > 0 and id() == "d2_board_statements" and cv.workshop.is_collapsed() and st_tab != null and t.spotlight_rect().encloses(st_tab.get_global_rect()) and not st_tab.disabled and cv.back_button.disabled, "filing the case collapses the workshop and highlights the Statements tab while keeping Back locked")
 	cv.state.set_view("statements")
 	_note_step()
+	await _frames()
+	var seen_of: Rect2 = cv.board._visible_rect()
+	check(cv.board._items.size() > 0 and cv.board._items.all(func(it): return seen_of.grow(4.0).encloses(it.rect)), "the Statements board opens with its cards in view (Michael, Dec 26)")
 	check(id() == "d2_evening" and not cv.back_button.disabled and t.panel.visible and t.panel_text.text == Text.COACH["d2_evening"], "switching to Statements enters d2_evening and unlocks returning to the town map")
 	cv.visible = false
 	act("wait")
 	check(id() == "d2_meeting" and not t.spotlight_rect().has_area() and act("wait").begins_with("REFUSED"), "the day 2 meeting has no highlight and waits for the player's nomination")
-	check(act("nominate hollis raw").begins_with("REFUSED"), "day 2 meeting refuses nominating Hollis without a case")
+	check(act("nominate hollis raw").begins_with("REFUSED"), "day 2 meeting refuses nominating Howell without a case")
 	Pickers.nomination_menu(scene, null, "hollis")
 	var nom_btns: Array = scene.popup.find_children("*", "Button", true, false).filter(func(b): return b is Button)
 	var nom_case_ok: bool = nom_btns.any(func(b): return b.text.begins_with("Nominate on case") and not b.disabled)
@@ -293,15 +365,17 @@ func _run() -> void:
 	scene.popup.hide()
 	check(nom_case_ok and nom_raw_off, "nomination picker allows nominating on case and greys out 'Nominate without a case'")
 	act("nominate hollis")
-	check(id() == "d2_vote", "nominating Hollis moves to the vote")
+	check(id() == "d2_vote", "nominating Howell moves to the vote")
 	act("hear")
 	act("vote no")
 	act("wait")
-	check(id() == "d2_counter_nom" and t.panel.visible and t.panel_text.text == Text.COACH["d2_counter_nom"], "Hollis counter-nominating Nisha triggers the explanation beat")
+	check(id() == "d2_counter_nom" and t.panel.visible and t.panel_text.text == Text.COACH["d2_counter_nom"], "Howell counter-nominating Nisha triggers the explanation beat")
 	for c in ["hear", "vote no", "wait", "done"]:
 		act(c)
-	check(not scene.g.w.by_id["hollis"].alive and scene.g.w.by_id["hollis"].death_cause == "executed", "Hollis hangs even though the player voted no")
+	check(not scene.g.w.by_id["hollis"].alive and scene.g.w.by_id["hollis"].death_cause == "executed", "Howell hangs even though the player voted no")
 	check(not scene.g.w.by_id["constance"].claim_public and scene.g.w.by_id["constance"].info_log.all(func(e): return not e.get("shared", false)), "Constance kept her Seer claim and readings private through day 2 meeting")
+	check(id() == "d2_hanging" and scene.g.state == "night" and act("lookout hill").begins_with("REFUSED"), "a note on the hanging comes before the night (Michael, Dec 26)")
+	ack()
 	check(id() == "d2_night" and not t.spotlight_rect().has_area() and act("lookout market").begins_with("REFUSED"), "night 2 has no highlight and allows only Chapel Hill's lookout")
 	act("lookout hill")
 
@@ -314,15 +388,35 @@ func _run() -> void:
 	var wave_btns: Array = scene.conversation_view.controls.get_children().filter(func(b): return b is Button and not b.is_queued_for_deletion() and b.text.begins_with("Wave them off"))
 	var hear_btns: Array = scene.conversation_view.controls.get_children().filter(func(b): return b is Button and not b.is_queued_for_deletion() and b.text.begins_with("Hear them out"))
 	check(hear_btns.size() == 1 and not hear_btns[0].disabled and wave_btns.size() == 1 and wave_btns[0].disabled, "Greta approach keeps Hear them out enabled and greys out Wave them off")
-	act("accept")
-	check(id() == "d3" and scene.g.w.by_id["greta"].told_readings > 0 and not t.checkpoint.is_empty(), "hearing Greta out shares her Gravedigger info, enters d3, and sets the checkpoint")
-	check(t.panel.visible and t.panel_button.visible and t.panel_button.text == Text.END_TUTORIAL_LABEL, "d3 offers the 'End tutorial' button on the narrator panel")
+	# Through the screen's own path, with her greeting already read: her news is on its way to the screen when the step begins (Codex on #1515).
+	scene.conversation_view.reveal_all()
+	scene._run("accept")
+	_note_step()
+	check(id() == "d3_greta2" and t.panel_text.text == Text.COACH["d3_greta"] and not t.panel_button.visible, "her news doesn't come with the note on it")
+	await _frames(6)
+	check(t._speaking(), "(setup) she's mid-sentence")
+	check(t.panel_text.text == Text.COACH["d3_greta"] and not t.panel_button.visible, "while she's still speaking, the last note stays up")
+	scene.conversation_view.reveal_all()
+	await _frames(2)
+	check(t.panel_text.text == Text.COACH["d3_greta2"] and t.panel_button.visible, "the note on it comes once she's done")
+	check(id() == "d3_greta2" and scene.g.w.by_id["greta"].told_readings > 0 and act("ask gift").begins_with("REFUSED"), "hearing Greta out shares her Gravedigger info, and a note on it comes before the day opens up (Michael, Dec 26)")
 	ack()
-	check(not t.panel.visible and t.active() and id() == "d3", "'End tutorial' clears the tutorial window without ending the checkpoint")
+	check(id() == "d3" and not t.checkpoint.is_empty(), "then d3, which sets the checkpoint")
+	_hints()
+	ack()
+	check(t.panel.visible and not t.panel_body.visible and t.panel_show.visible and t.active() and id() == "d3", "'Hide note' leaves only the title bar, without ending the checkpoint")
+	t.panel_show.pressed.emit()
+	check(t.panel_body.visible and t.hint_box.visible, "and its button brings the hints back")
 	check(t.refuse("search") == "" and t.refuse("ward") == Text.OFF_REASON and t.refuse("clemency") == Text.OFF_REASON, "day 3 unlocks searching while ward and Clemency stay off")
 	var at_checkpoint: int = t.history.size()
 	to_meeting()
 	check(scene.g.state == "meeting", "day 3's meeting (%s)" % scene.g.state)
+	# A player who only waits: nobody nominates, the day moves on, and the hints are still there (Michael, Dec 28).
+	act("wait")
+	check(scene.g.state == "meeting" and scene.g.town_quiet, "the town leaves day 3's first nomination to the player")
+	act("done")
+	check(scene.g.state == "night" and act("sleep") != "" and scene.g.w.day == 4 and id() == "d3" and t.resets == 0, "closing the meeting without one goes on to day 4, on the same step")
+	check(t.panel.visible and t.hint_box.visible and t.hint_box.get_child_count() == 3, "with the three hints still on offer")
 	# The town won't hang an innocent on the player's word alone, so the wrong hanging is
 	# made directly: the reset is the step list's to handle, whatever brought it about.
 	var greta = scene.g.w.by_id["greta"]
@@ -332,11 +426,15 @@ func _run() -> void:
 	await t.after_command("done")
 	await process_frame
 	check(id() == "d3" and scene.g.w.day == 3 and scene.g.w.by_id["greta"].alive and t.resets == 1 and t.history.size() == at_checkpoint, "hanging Greta deals day 3 again")
-	check(t.panel.visible and t.panel_text.text == Text.COACH["d3_reset"], "the reset says why")
+	check(t.panel.visible and t.panel_text.visible and t.panel_text.text == Text.COACH["d3_reset"], "the reset says why")
+	ack()
+	check(t.hint_box.visible and t.hint_box.get_child_count() == 3, "and offers the hints again")
+	t.show_hint(-1)
 	t.nav_prev()
 	check(t.panel_text.text == Text.COACH["d3"], "the day 3 note stays in the scrollable history after reset")
 	t.nav_latest()
 	check(t.panel_text.text == Text.COACH["d3_reset"], "fast-forwarding returns to the reset note")
+	await _lose_with_nobody_hanged(at_checkpoint)
 	act("bye")
 	act("go nisha")
 	scene.refresh_actions()
@@ -348,7 +446,7 @@ func _run() -> void:
 	act("nominate dorian")
 	act("hear")
 	var dv_out: String = act("vote yes")
-	check(dv_out.contains("Constance, Greta, you"), "the town backs the case on Dorian (Lantern's #749, Beadle's #748): %s" % dv_out)
+	check(dv_out.contains("Constance, Greta, you"), "the town backs the case on Desmond (Lantern's #749, Beadle's #748): %s" % dv_out)
 	# Dorian may answer with a nomination of his own; the town lets it fail.
 	for _i in range(12):
 		if scene.g.state in ["night", "over"] or scene.g.w.game_over:
@@ -358,7 +456,12 @@ func _run() -> void:
 			act("vote no")
 		elif "No one else rises" in act("wait") or scene.g.state == "meeting":
 			act("done")
-	check(scene.g.w.game_over and str(scene.g.w.winner) == "good" and id() == "end", "hanging Dorian wins, and the narrator closes the case")
+	check(scene.g.w.game_over and str(scene.g.w.winner) == "good" and id() == "end", "hanging Desmond wins, and the narrator closes the case")
+	scene.open_reveal()
+	check(scene.has_node("GrimReveal") and not t.panel.visible, "the last note stays off the grim reveal")
+	scene.get_node("GrimReveal").queue_free()
+	await _frames()
+	check(t.panel.visible and t.panel_text.text == Text.COACH["end"], "and shows once the reveal is closed")
 	ack()
 	check(not t.active(), "Continue ends the tutorial")
 

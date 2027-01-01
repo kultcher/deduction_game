@@ -14,7 +14,6 @@ const Evil = preload("res://sim/evil.gd")
 const C = preload("res://sim/content.gd")
 const MindMeeting = preload("res://sim/mind_meeting.gd")
 const Mind = preload("res://sim/mind.gd")
-const EvilFrames = preload("res://sim/evil_frames.gd")
 const Social = preload("res://sim/social.gd")
 const RelayContest = preload("res://sim/relay_contest.gd")
 const FixtureSeeds = preload("res://tools/fixture_seeds.gd")
@@ -81,7 +80,7 @@ func _find_invention() -> Dictionary:
 					continue
 				var night: int = int(rec["entry"].get("day", -1))
 				if dd.info_log.any(func(x): return x is Dictionary and str(x.get("role", "")) == str(dd.role) and int(x.get("day", -1)) == night and not RelayContest.same_data(x, rec["entry"])):
-					return {"ok": true, "evil": n.id, "dead": dd.id}
+					return {"ok": true, "evil": n.id, "dead": dd.id, "rec": rec}
 		return {}, 7, FixtureSeeds.SEEDS_FROM, 60)
 
 
@@ -98,8 +97,9 @@ func _good_contest() -> Dictionary:
 	# Injected: the two talked on the dead's last day. Play produces it (the Dec 21 cohort: 3 times in 20
 	# seven-soul games) but too rarely for a bounded search (test_dead_invention).
 	n.talked_with[dd.id] = int(dd.death_day)  # as the search found it
-	if w.evil_plan.has("dead_inventions"):
-		w.evil_plan["dead_inventions"].erase("%s:%s" % [n.id, dd.id])  # play may have drawn already; drawn afresh
+	# The very reading the search checked against the real one (drawn again, it may match it), with its draw coming up.
+	found["rec"]["on"] = true
+	w.evil_plan["dead_inventions"] = {"%s:%s" % [n.id, dd.id]: found["rec"]}
 	var rec: Dictionary = Evil.dead_invention(w, n)
 	if rec.is_empty() or str(rec.get("dead", "")) != dd.id:
 		check(false, "an invention for the dead to tell (none fit: %s)" % str(rec))
@@ -117,9 +117,13 @@ func _good_contest() -> Dictionary:
 	# Injected: the dead telling it privately before dying, through the gossip delivery itself (play
 	# produces private tellings; the search can't also require one to this listener).
 	Social._deliver(w, dd, knows, {"kind": "reading", "entry": real, "about": "", "from": dd.id, "key": "reading:%d:%s" % [night, str(real["role"])]})
+	# Nor has the fresh listener heard of that night already (reset for the test): in some deals the dead had told it too.
+	for k in RelayContest.held_versions(fresh, dd.id, night, str(e.get("role", ""))):
+		fresh.ledger.erase(k)
 	# The fresh listener trusts the teller more than the answer (set for the test: the siding rule).
 	fresh.npc_trust[n.id] = 0.9
 	fresh.npc_trust[knows.id] = 0.3
+	knows.npc_trust[n.id] = 0.5   # set for the test: in some deals it has none left to lose
 	var trust_before: float = float(knows.npc_trust.get(n.id, 0.5))
 	n.told_to.erase("town|late:%s:%d:%s" % [dd.id, night, str(e.get("role", ""))])
 	n.silenced = false
@@ -202,17 +206,12 @@ func _find_true_relay() -> Dictionary:
 				var nt: int = int(e.get("day", -1))
 				if nt > Evil.invention_night(dd, int(dd.death_day), str(e.get("role", ""))):
 					continue
-				# A gift whose made-up reading can be dated that night (some, like the Dowser's, pick
-				# their own date, and evil then has nothing to answer with): setup only.
-				var tgt: String = EvilFrames.bluff_target(w, str(dd.role), false, evil[0].id)
-				if tgt == "":
-					tgt = str(w.evil_plan.get("scapegoat", ""))
-				if tgt == "" or not w.by_id.has(tgt):
+				# Evil has something to say instead, by its own rules (setup only; whether it then says it is the draw's). Not in a gift that picks
+				# its own date, like the Dowser's, nor while everyone it would accuse is one it's holding back from, nor clearing its Demon frame.
+				var alt: Dictionary = RelayContest._evil_version(w, evil[0], dd, str(dd.role), nt)
+				if alt.is_empty() or RelayContest.same_data(alt["entry"], e):
 					continue
-				var fake: Dictionary = Evil._fake_dead_reading(w, evil[0], dd, str(dd.role), tgt, nt, true)
-				if fake.is_empty() or int(fake.get("entry", {}).get("day", -1)) != nt:
-					continue
-				return {"ok": true, "evil": evil[0].id, "dead": dd.id, "night": nt}
+				return {"ok": true, "evil": evil[0].id, "dead": dd.id, "night": nt, "alt": alt}
 		return {}, 7, FixtureSeeds.SEEDS_FROM, 40)
 
 
@@ -256,6 +255,8 @@ func _evil_contest(good_card: Dictionary) -> void:
 	if w.evil_plan.has("relay_contests"):
 		w.evil_plan.erase("relay_contests")
 	m.silenced = false
+	# The very answer the search found it has, as one it has settled on: drawn afresh, it finds nothing that fits about one time in four.
+	w.evil_plan["dead_inventions"] = {"%s:%s" % [m.id, dd.id]: {"on": true, "night": night, "entry": found["alt"]["entry"], "why": str(found["alt"]["why"])}}
 	contest_draw = 0.99
 	var c0: Dictionary = RelayContest.find(w, teller, dd, e, true)
 	check(c0.is_empty() or str(c0.get("who", "")) != m.id, "the draw says no: evil doesn't answer")

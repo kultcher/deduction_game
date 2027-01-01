@@ -38,7 +38,7 @@ func _init() -> void:
 	_heard_from()
 	_masks()
 	_night_watch()
-	_wakeman()
+	_seen_or_not()
 	_counts_and_monitors()
 	_seed_3003()
 	print("Second-hand readings: %d checks, %d failures" % [checks, fails])
@@ -196,7 +196,7 @@ func _night_watch() -> void:
 		"timeline": {"events": [], "deaths": {}, "death_ticks": {}, "executions": {}}}
 	var night := {"day": 1, "phase": "night"}
 	var list := {"id": "nw", "fact_id": "nw", "kind": "report", "source": "e", "role": "nightwatch", "subject": "", "subjects": [], "night": 1, "block": "docks",
-		"data": {"block": "docks", "seen": ["c"]}, "observed_at": night, "reported_at": night}
+		"data": {"block": "docks", "who": "c", "out": true}, "observed_at": night, "reported_at": night}
 	var home := {"id": "hc", "fact_id": "hc", "kind": "alibi", "source": "c", "role": "", "subject": "c", "subjects": ["c"], "night": 1, "block": "market", "data": {}, "observed_at": night}
 	var chance := func(who: String, passed_by: Dictionary) -> float:
 		Caches.clear_all()
@@ -212,15 +212,15 @@ func _night_watch() -> void:
 	var said := {"day": 2, "phase": "evening"}
 	var own := {"c": chance.call("c", {}), "b": chance.call("b", {})}
 	var on := {"c": chance.call("c", {"b": said}), "b": chance.call("b", {"b": said})}
-	print("  a list naming c out, c saying home: heard from its watcher %s; only from b %s" % [own, on])
-	check(on.b > own.b + 0.01 and on.c < own.c - 0.01, "a list heard only from b: some of the suspicion of the one it names moves to b, whom it no longer clears")
+	print("  a watch who saw c out, c saying home: heard from its watcher %s; only from b %s" % [own, on])
+	check(on.b > own.b + 0.01 and on.c < own.c - 0.01, "a report heard only from b: some of the suspicion of the one it names moves to b, whom it no longer clears")
 	# The passer is doubted beside the watcher, never in their place: where the watcher is evil the list still says nothing, of
-	# someone it leaves out as of someone it names, whoever passed it on (Codex on #1406).
+	# someone it didn't see as of someone it did, whoever passed it on (Codex on #1406).
 	var towns: Array = Solver.universe(view)
-	var weigh := func(who: Array, passed_by: Dictionary) -> PackedFloat64Array:
+	var weigh := func(saw: bool, passed_by: Dictionary) -> PackedFloat64Array:
 		Caches.clear_all()
 		var l: Dictionary = list.duplicate(true)
-		l.data.seen = who
+		l.data.out = saw
 		if not passed_by.is_empty():
 			l["passed_by"] = passed_by
 		var v: Dictionary = view.duplicate()
@@ -235,25 +235,25 @@ func _night_watch() -> void:
 		var out: PackedFloat64Array = CaseEval.captured[-1].worlds
 		CaseEval.captured = []
 		return out
-	for who in [[], ["c"]]:
-		var first: PackedFloat64Array = weigh.call(who, {})
-		var second: PackedFloat64Array = weigh.call(who, {"b": said})
+	for saw in [false, true]:
+		var first: PackedFloat64Array = weigh.call(saw, {})
+		var second: PackedFloat64Array = weigh.call(saw, {"b": said})
 		var apart: int = range(towns.size()).filter(func(i): return int(towns[i].evil) & 2 == 0 and absf(first[i] - second[i]) > 1e-9 * absf(first[i])).size()
-		check(apart == 0, "a list naming %s, passed on by an honest b: as first-hand in every town, the watcher evil or not (%d apart)" % [str(who), apart])
+		check(apart == 0, "a watch who %s c, passed on by an honest b: as first-hand in every town, the watcher evil or not (%d apart)" % ["saw" if saw else "didn't see", apart])
 
 
-## A Wakeman's reading passed on, "saw c" and "didn't see c" (Michael, Dec 23 and 24): an evil passer may have made up either,
+## A Night Watch's report passed on, "saw c" and "didn't see c" (Michael, Dec 23 and 24): an evil passer may have made up either,
 ## an honest one can't have. Built by hand, as above, on the movement model.
-func _wakeman() -> void:
+func _seen_or_not() -> void:
 	var homes := {"a": "hill", "b": "docks", "c": "market", "d": "square", "e": "market", "f": "square", "g": "docks"}
 	var view := {"people": homes.keys().map(func(id): return {"id": id, "name": id, "home": homes[id], "alive": true, "work": ""}),
 		"evil_count": 2, "day": 3, "live_activity": true, "world_options": {"roles": true, "identities": true, "modifiers": ["marked"]},
-		"script_town": ["dowser", "wakeman", "seer", "archivist", "warden", "medium", "surveyor"], "script_minions": ["poisoner"], "script_demons": ["demon"],
+		"script_town": ["dowser", "nightwatch", "seer", "archivist", "warden", "medium", "surveyor"], "script_minions": ["poisoner"], "script_demons": ["demon"],
 		"timeline": {"events": [], "deaths": {}, "death_ticks": {}, "executions": {}}}
 	var night := {"day": 1, "phase": "night"}
 	var weigh := func(data: Dictionary, passed_by: Dictionary, duty: bool = false) -> PackedFloat64Array:
 		Caches.clear_all()
-		var card := {"id": "wk", "fact_id": "wk", "kind": "report", "source": "e", "role": "wakeman", "subject": "", "subjects": [], "night": 1, "data": data, "observed_at": night, "reported_at": night}
+		var card := {"id": "wk", "fact_id": "wk", "kind": "report", "source": "e", "role": "nightwatch", "subject": "", "subjects": [], "night": 1, "data": data, "observed_at": night, "reported_at": night}
 		if not passed_by.is_empty():
 			card["passed_by"] = passed_by
 		if duty:
@@ -288,7 +288,7 @@ func _wakeman() -> void:
 		var apart: int = range(towns.size()).filter(func(i): return int(towns[i].evil) & 2 == 0 and absf(own[i] - on[i]) > 1e-9 * absf(own[i])).size()
 		var real: float = spread.call(own, weigh.call(said, {}, true))
 		var made_up: float = spread.call(on, weigh.call(said, by, true))
-		var what: String = "a Wakeman who %s c" % ("saw" if out else "didn't see")
+		var what: String = "a Night Watch who %s c" % ("saw" if out else "didn't see")
 		print("  %s, honest: tells towns apart by %.3f; passed on by an evil b, %.3f" % [what, real, made_up])
 		check(apart == 0, "%s, passed on by an honest b: as first-hand in every town (%d apart)" % [what, apart])
 		check(real > 0.01 and made_up < 0.4 * real, "%s, passed on by an evil b: b may have made it up, so it tells little of c" % what)
@@ -370,9 +370,9 @@ func _seed_3003() -> void:
 	var after: Dictionary = _judge(a)
 	told[0]["passed_by"] = {"lian": {"day": 3, "phase": "evening"}, "dorian": {"day": 3, "phase": "evening"}}
 	var both: Dictionary = _judge(a)
-	print("  Nisha %.2f -> %.2f, Lian %.2f -> %.2f; also passed on by Dorian: Nisha %.2f, Lian %.2f, Dorian %.2f" % [before.nisha, after.nisha, before.lian, after.lian, both.nisha, both.lian, both.dorian])
-	check(before.nisha > 0.7, "taken as Nisha's own words, Isolde blames Nisha")
-	check(after.nisha < 0.2, "heard only from Lian, Isolde no longer does")
+	print("  Nisha %.2f -> %.2f, Lian %.2f -> %.2f; also passed on by Desmond: Nisha %.2f, Lian %.2f, Desmond %.2f" % [before.nisha, after.nisha, before.lian, after.lian, both.nisha, both.lian, both.dorian])
+	check(before.nisha > 0.7, "taken as Nisha's own words, Isobel blames Nisha")
+	check(after.nisha < 0.2, "heard only from Lian, Isobel no longer does")
 	check(after.lian > before.lian, "and suspects Lian more")
 	check(both.nisha > after.nisha, "with an unlikely liar passing it on as well, Nisha is suspected more than with Lian alone")
 
@@ -455,9 +455,9 @@ func _says_nothing(a: Array) -> void:
 		"veteran": [{"attacked": quiet, "block": "square"}, {"day": quiet, "phase": "night"}], "martyr": [{"target": x, "evil": true}, {"day": 2, "phase": "evening"}],
 		"sexton": [{"night": 2}, {"day": 2, "phase": "evening"}], "chronicler": [{"trio": [x, y, living[4]]}, {"day": 1, "phase": "night"}],
 		"augur": [{"level": "hot", "phase": 0, "loc": "tavern"}, {"day": 2, "phase": "evening"}],
-		"magistrate": [{"nominator": x, "nominee": y, "same": false}, night], "executor": [{"target": x, "assigned": true}, {"day": 0, "phase": "night"}],
+		"magistrate": [{"nominator": x, "nominee": y, "same": false}, night], "coroner": [{"target": x, "chosen": 1, "assigned": true}, {"day": 1, "phase": "evening"}],
 		"registrar": [{"roles": ["seer", "clerk", str(view.script_minions[0])], "target": x, "yes": true}, night],
-		"nightwatch": [{"block": "square", "seen": [x, x]}, night], "wakeman": [{"block": "square", "who": x, "out": true}, night],
+		"nightwatch": [{"block": "square", "who": x, "out": true}, night],
 		"lamplighter": [{"count": 2}, night], "warden": [{"target": x}, night],
 		"monitor": [{"block": "square", "walked": true, "role": "scion"}, night], "confessor": [{"target": x, "good": true, "loc": "chapel"}, night],
 	}
@@ -467,13 +467,13 @@ func _says_nothing(a: Array) -> void:
 	kinds["psychologist"] = [{"mode": "pair", "day_heard": 2, "statements": [x, y].map(func(p): return {"fact_id": "said_" + p, "kind": "info", "source": p, "role": "dowser", "day": 1, "phase": "afternoon", "data": {"group": [src, living[4]], "count": 0}})}, night]
 	var missing: Array = C.GOOD_ROLES.filter(func(r): return C.has_readings(r) and not kinds.has(r))
 	check(missing.is_empty(), "every kind of reading is tried %s" % str(missing))
-	var walks: Array = ["nightwatch", "wakeman", "lamplighter", "warden", "monitor", "confessor"]
+	var walks: Array = ["nightwatch", "lamplighter", "warden", "monitor", "confessor"]
 	var kept: Array = view.cards
 	var wrong: Dictionary = {"passed on": [], "the reader's own": []}
 	var said: int = 0
 	for role in kinds:
 		var card: Dictionary = {"id": "made_up", "fact_id": "made_up", "kind": "report", "source": src, "role": role, "data": kinds[role][0],
-			"night": int(kinds[role][1].day) if str(kinds[role][1].phase) == "night" or role in ["martyr", "sexton"] else -1, "observed_at": kinds[role][1], "block": "square" if role in ["nightwatch", "wakeman", "monitor", "warden"] else "", "text": role}
+			"night": int(kinds[role][1].day) if str(kinds[role][1].phase) == "night" or role in ["martyr", "sexton"] else -1, "observed_at": kinds[role][1], "block": "square" if role in ["nightwatch", "monitor", "warden"] else "", "text": role}
 		if role == "medium":
 			card.merge({"role": "archivist", "source": hanged, "relay_source": src, "relay_observed_at": night}, true)
 		var first: Dictionary = card.duplicate(true)
@@ -511,11 +511,25 @@ func _says_nothing(a: Array) -> void:
 					wrong[how].append("%s: %.4f to %.4f" % [named, lo, hi])
 	view.cards = kept
 	check(said == 2 * (kinds.size() + 2) and wrong["passed on"].is_empty(), "a reading its passer made up tells no two towns apart %s" % str(wrong["passed on"]))
-	# Known, not looked into yet: the judge matches a Medium's account against the town even where the Medium is evil,
-	# tempered only by the listener's trust in them.
-	var known: Array = wrong["the reader's own"].filter(func(w): return w.begins_with("medium"))
-	print("  told by an evil reader, known: ", known)
-	check(known.size() == wrong["the reader's own"].size(), "nor does one an evil reader told %s" % str(wrong["the reader's own"].filter(func(w): return not w in known)))
+	# A Medium's account of a dead person's reading included, since Dec 28 (Michael: "Fix the Medium"): there the Medium made it up.
+	check(wrong["the reader's own"].is_empty(), "nor does one an evil reader told, or an evil Medium passed on from the dead %s" % str(wrong["the reader's own"]))
+	# Where people walked is weighed apart. An evil Medium's account of a dead Monitor's night, or a dead Lamplighter's count, says nothing either
+	# (Lantern, Dec 29: the Monitor's told towns apart by up to six times). A tenth is allowed, for the walk the count itself says its reader made.
+	# Not the Night Watch or Confessor: whom they name is contested one person at a time, and an evil reader's own varies as much.
+	for told in [["monitor", {"block": "square", "walked": true, "role": "scion"}], ["lamplighter", {"count": 0}], ["lamplighter", {"count": 5}]]:
+		var dead_word: Dictionary = {"id": "made_up", "fact_id": "made_up", "kind": "report", "source": hanged, "role": told[0], "data": told[1], "night": 1, "observed_at": {"day": 1, "phase": "night"},
+			"block": "square" if told[0] == "monitor" else "", "text": told[0], "relay_source": src, "relay_observed_at": night}
+		view.cards = kept + [dead_word]
+		var got: PackedFloat64Array = _worlds(a, ["made_up"])
+		var never: PackedFloat64Array = _worlds(a, [])
+		var lo: float = INF
+		var hi: float = 0.0
+		for i in range(towns.size()):
+			if int(towns[i].evil) & (1 << Solver.person_index(view, src)) != 0 and never[i] > 0.0:
+				lo = minf(lo, got[i] / never[i])
+				hi = maxf(hi, got[i] / never[i])
+		check(hi > 0.0 and hi <= 1.1 * lo, "nor does a dead %s's account from an evil Medium %s (%.3f to %.3f)" % [told[0], str(told[1]), lo, hi])
+	view.cards = kept
 
 
 ## The judge's weight on every town, holding `held`.

@@ -21,7 +21,7 @@ static func _break_confidences(g, nums: Array) -> void:
 			continue
 		var n = g.w.by_id[g.confidences[num]]
 		g.confidences.erase(num)
-		if not n.alive or n.claim_public:
+		if not n.alive or not load("res://sim/safety_lie.gd").hidden(n):
 			continue
 		# 0.05 for the open, 0.15 typical, 0.25 for the very private.
 		var loss: float = Tuning.Trust.CONFIDENCE_BROKEN_BASE + Tuning.Trust.CONFIDENCE_BROKEN_PRIVACY * n.traits.get("privacy", 0.5)
@@ -30,6 +30,10 @@ static func _break_confidences(g, nums: Array) -> void:
 		Mind.set_trust(g.w, n, n.trust - loss, "the Demonologist broke my confidence (card #%d) at the meeting" % num)
 		g.w.dlog.add("player_confidence_broken", "player", n.id, {"card": num})
 		g._narr("%s stiffens. You promised to keep that between you." % n.name)
+
+
+## Profile receipts are numbered down from here, below zero, so they never clash with the board.
+const PROFILE_RECEIPT_BASE = 10000
 
 
 static func _facts(g, facts: Array) -> void:
@@ -98,7 +102,6 @@ static func add_profile_receipt(g, fact: Dictionary) -> int:
 	var disc: Dictionary = _disclosure(g, fact)
 	if fact.get("source", "") == "town":
 		disc = {"day": 0, "phase": 0, "via": "town", "public": true}
-	const PROFILE_RECEIPT_BASE = 10000
 	if g._profile_card_keys.has(key):
 		var existing_num: int = g._profile_card_keys[key]
 		_disclose(g.profile_receipts[-existing_num - PROFILE_RECEIPT_BASE - 1], disc)
@@ -127,7 +130,6 @@ static func add_profile_receipt(g, fact: Dictionary) -> int:
 
 
 static func receipt_by_number(g, num: int) -> Dictionary:
-	const PROFILE_RECEIPT_BASE = 10000
 	if num >= 1 and num <= g.board.size():
 		return g.board[num - 1]
 	var idx: int = -num - PROFILE_RECEIPT_BASE - 1
@@ -443,7 +445,8 @@ static func file_deduction(g, conclusion: Dictionary, supports: Array, workshop_
 	return n
 
 
-## Hide a card from views (any card), or delete one of your own deductions.
+## Hide a card from views, or show it again. No card can be deleted: a case someone passes on is looked up here (Michael, Dec 31). One deleted
+## before that still has "deleted" in an old save, and stays out of sight.
 static func hide_card(g, num: int, on: bool) -> String:
 	if num < 1 or num > g.board.size() or g.board[num - 1].get("deleted", false):
 		return "No such card."
@@ -454,11 +457,3 @@ static func hide_card(g, num: int, on: bool) -> String:
 		g.w.dlog.add("card_hidden" if on else "card_unhidden", "player", "", {"card": num, "kind": str(c.get("kind", ""))}, str(c.get("text", "")))
 	c["hidden"] = on
 	return "Card #%d %s." % [num, "hidden ('showhidden' to see hidden cards)" if on else "shown again"]
-
-
-static func delete_deduction(g, num: int) -> String:
-	if num < 1 or num > g.board.size() or g.board[num - 1]["kind"] != "deduction" or g.board[num - 1].get("deleted", false):
-		return "You can only delete your own deductions."
-	g.board[num - 1]["deleted"] = true
-	g.w.dlog.add("deduction_deleted", "player", "", {"card": num})
-	return "Deduction #%d deleted." % num

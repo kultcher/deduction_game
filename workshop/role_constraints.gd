@@ -5,6 +5,8 @@ const C = preload("res://sim/content.gd")
 const Activity = preload("res://workshop/live_activity.gd")
 const History = preload("res://workshop/live_history.gd")
 const Maniac = preload("res://workshop/maniac.gd")
+const CoronerList = preload("res://workshop/coroner_list.gd")
+const MediumTold = preload("res://workshop/medium_told.gd")
 const Chronology = preload("res://workshop/chronology.gd")
 const Domain = preload("res://workshop/world_domain.gd")
 const ScriptDef = preload("res://sim/script_def.gd")
@@ -151,10 +153,10 @@ const _FIXED_ROLES = {
 	"nightwatch": 8,
 	"demon": 9,
 	"scion": 10,
-	"executor": 11,
+	"coroner": 11,
 	"registrar": 12,
 }
-const _CARD_STRIDE = 25
+const _CARD_STRIDE = 26
 
 static func fits(view: Dictionary, world: Dictionary, cards: Array, knowledge: Dictionary, answers: Dictionary = {}) -> bool:
 	return fit_weight(view, world, cards, knowledge, answers) > 0.0
@@ -185,6 +187,8 @@ static func _fit_weight_dispatch(view: Dictionary, world: Dictionary, cards: Arr
 	return _eval_cs_weights(view, ids, [world], -1, PackedInt32Array(), cards, knowledge, answers, bluffs, false, -1)[0]
 
 const BLUFF_WEIGHT = Tuning.Workshop.BLUFF_WEIGHT
+## Tuning.Workshop.LISTED_GIFT_BLUFF_ODDS; a probe may set another (clear the caches with it).
+static var listed_bluff_odds: float = Tuning.Workshop.LISTED_GIFT_BLUFF_ODDS
 
 static func fits_table(view: Dictionary, universe: Array, cards: Array, knowledge: Dictionary, answers: Dictionary = {}, bluffs: bool = false, u_handle: int = -1, sub_indices: PackedInt32Array = PackedInt32Array()) -> PackedByteArray:
 	var weights: PackedFloat64Array = fits_weights(view, universe, cards, knowledge, answers, bluffs, u_handle, sub_indices)
@@ -271,7 +275,7 @@ static func _pack_eval_inputs(view: Dictionary, ids: Array, cards: Array, knowle
 	var role_map: Dictionary = _FIXED_ROLES.duplicate()
 	var src_tokens: Dictionary = {}
 	var martyr_tokens: Dictionary = {}
-	var executor_tokens: Dictionary = {}
+	var coroner_tokens: Dictionary = {}
 
 	var view_empty: bool = view.is_empty()
 	var chrono: Dictionary = view.get("chronology", {})
@@ -335,12 +339,20 @@ static func _pack_eval_inputs(view: Dictionary, ids: Array, cards: Array, knowle
 		non_curse_exec,
 		non_curse_rev_milli,
 		# A Marked soul's chance of registering evil to the Archivist (the judge's Marked check
-		# chance; the Gravedigger and Executor read it in C#), and the Archivist's chance of then
+		# chance; the Gravedigger and Coroner read it in C#), and the Archivist's chance of then
 		# naming a real Minion's role (sim/roles/archivist.gd), in thousandths.
 		int(round(Tuning.Setup.MARKED_CHECK_CHANCE * 1000.0)),
 		int(round(float(Tuning.Roles.ARCHIVIST.marked_real_role_chance) * 1000.0)),
 		Maniac.kinds(view),  # who else may have attacked a Veteran (0: no Maniac on the script)
+		# Whether a Coroner has told a whole list, which a reading may be missing from (slot 25).
+		1 if live_cards.any(func(c): return not c.get("quoted", false) and CoronerList.told(c) and CoronerList.whole(c.data)) else 0,
+		# How much less likely evil is to claim a gift that's really in play, for the gifts on a Coroner's list; 1000 (no matter) without one.
+		int(round(listed_bluff_odds * 1000.0)) if live_cards.any(func(c): return not c.get("quoted", false) and CoronerList.told(c) and c.data.has("roles")) else 1000,
 	])
+	# Whom today's Demon may have risen after, and who was alive then: the pasts the kernel weighs (RoleConstraints.FitsViewSingle).
+	for lh in _seer_later_hangings(view, ids, 0):
+		header.append(int(lh[0]))
+		header.append(int(lh[1]))
 
 	var events: Array = view.get("timeline", {}).get("events", [])
 	var has_timeline: bool = view.has("timeline")
@@ -365,6 +377,8 @@ static func _pack_eval_inputs(view: Dictionary, ids: Array, cards: Array, knowle
 			kind_code = 5
 		elif k_str == "town_hall":
 			kind_code = 6
+		elif k_str == "own_face":
+			kind_code = 7
 		card_ints[off] = kind_code
 
 		var quoted: bool = bool(card.get("quoted", false))
@@ -401,6 +415,8 @@ static func _pack_eval_inputs(view: Dictionary, ids: Array, cards: Array, knowle
 		card_ints[off + 4] = int(id_idx.get(subj_val, -1)) if subj_val is String else -1
 
 		var role_str: String = str(card.get("role", ""))
+		if kind_code == 7:
+			role_str = "changeling"  # what it says is in play (RoleConstraints.KindOwnFace)
 		var role_id: int = _intern_role(role_map, role_str) if role_str != "" else -1
 		card_ints[off + 5] = role_id
 
@@ -435,25 +451,6 @@ static func _pack_eval_inputs(view: Dictionary, ids: Array, cards: Array, knowle
 				var sx_night: int = int(data.get("night", -1))
 				if sx_night >= 1:
 					flags |= (1 << 12)
-			elif role_str == "nightwatch":
-				# The same face named twice on one block (Michael, Dec 12: read it literally): a
-				# living Changeling was out there that night. Who may hold it, in slot 11: anyone
-				# alive that night, if the script can deal one; nobody, so the list can't hold as
-				# told, if it can't (RoleConstraints, FlagSameFace).
-				var nw_seen: Array = data.get("seen", []) if data.get("seen") is Array else []
-				var nw_unique: Dictionary = {}
-				for nw_p in nw_seen:
-					nw_unique[str(nw_p)] = true
-				if nw_unique.size() < nw_seen.size():
-					flags |= (1 << 17)
-					var cl_mask: int = 0
-					var script_minions: Array = view.get("script_minions", [])
-					if script_minions.is_empty() or "changeling" in script_minions:
-						for nw_i in range(ids.size()):
-							if History.alive_at_night(view, str(ids[nw_i]), c_night):
-								cl_mask |= (1 << nw_i)
-					card_ints[off + 11] = cl_mask
-					card_ints[off + 15] = _intern_role(role_map, "changeling")
 			elif role_str == "veteran":
 				var vet_mask: int = 0
 				var demon_ev_v: bool = events.any(func(e): return e.kind in ["demon_death", "demon_attack"] and e.at.day == c_night)
@@ -464,6 +461,8 @@ static func _pack_eval_inputs(view: Dictionary, ids: Array, cards: Array, knowle
 						if view.people[d_i].home == blk:
 							vet_mask |= (1 << d_i)
 				card_ints[off + 11] = vet_mask
+				# The attacker was the Demon of that night: who has been hanged since, whom today's may have risen after (Michael, Dec 28; maintenance A1).
+				card_ints[off + 22] = hanged_since(view, ids, c_night)
 				if Maniac.possible(view):
 					card_ints[off + 20] = Maniac.can_hunt(view, ids, c_night)
 					card_ints[off + 21] = Maniac.barred(view, ids)
@@ -556,36 +555,60 @@ static func _pack_eval_inputs(view: Dictionary, ids: Array, cards: Array, knowle
 				var read_role: String = str(data.get("role", ""))
 				if C.ROLES.get(read_role, {}).get("align") == "evil":
 					flags |= (1 << 9)
-				card_ints[off + 18] = _intern_role(role_map, read_role)
-				if C.is_demon(read_role) and rdef.role_group_key != "pair":
-					card_ints[off + 11] = _scion_exec_alive_demon_mask(view, ids, str(data.get(rdef.role_group_key, "")))
+				# Any kind of Demon is the Demon here: one place, whichever kind a Gravedigger found (Codex on #1571).
+				card_ints[off + 18] = _intern_role(role_map, "demon" if C.is_demon(read_role) else read_role)
+				if rdef.role_group_key == "pair" and rdef.role_target_pool == "minion":
+					# Who was hanged since: one of them may have been the Demon then, and today's Demon the Scion (Michael, Dec 25 and 27).
+					card_ints[off + 11] = hanged_since(view, ids, c_night if c_night >= 0 else int(card.get("observed_at", {}).get("day", -1)))
+			elif MediumTold.gift(card) != "":
+				# The dead person held this gift (medium_told.gd), as a Gravedigger's reading of one person says.
+				flags |= (1 << 7)
+				card_ints[off + 15] = 1
+				card_ints[off + 16] = int(id_idx.get(str(data.dead), -1))
+				card_ints[off + 17] = 0
+				card_ints[off + 18] = _intern_role(role_map, MediumTold.gift(card))
+			elif role_str == "chronicler":
+				# Its three hold a Minion of the case's beginning, so it says who the first Demon can't have been.
+				for tp in data.get("trio", []):
+					if id_idx.has(tp):
+						card_ints[off + 20] |= 1 << int(id_idx[tp])
+				flags |= (1 << 22) # FlagStartTrio
 			elif role_str == "gainsayer":
 				if C.is_minion(str(data.get("minion", ""))):
 					flags |= (1 << 20) # FlagExcludesRole
 					card_ints[off + 18] = _intern_role(role_map, str(data.minion))
-			elif role_str == "executor":
+			elif role_str == "coroner":
 				var e_tgt: String = str(data.get("target", ""))
 				card_ints[off + 16] = int(id_idx.get(e_tgt, -1))
-				card_ints[off + 17] = _intern_token(executor_tokens, e_tgt) if e_tgt != "" else 0
-				if data.has("role") and not bool(data.get("assigned", false)):
+				card_ints[off + 17] = _intern_token(coroner_tokens, e_tgt) if e_tgt != "" else 0
+				card_ints[off + 18] = int(data.get("chosen", 0))  # it chooses once: a second day is a clash
+				if CoronerList.reads(data):
 					flags |= (1 << 14)
-					flags |= (1 << 8)
-					var e_role: String = str(data.get("role", ""))
-					if C.ROLES.get(e_role, {}).get("align") == "evil":
-						flags |= (1 << 9)
-					card_ints[off + 18] = _intern_role(role_map, e_role)
-					if C.is_demon(e_role):
-						card_ints[off + 11] = _scion_exec_alive_demon_mask(view, ids, e_tgt)
+					if data.has("align"):
+						flags |= (1 << 8)
+						if str(data.align) == "evil":
+							flags |= (1 << 9)
+					if CoronerList.whole(data):
+						flags |= (1 << 21) # FlagCoronerWhole
 					var ex_obs_day: int = int(card.get("observed_at", {}).get("day", -1))
 					if not has_timeline or History.died_before_morning(view, e_tgt, ex_obs_day):
 						flags |= (1 << 13)
-				elif bool(data.get("assigned", false)) and not data.has("role"):
+					card_ints[off + 19] = int(view.get("timeline", {}).get("death_ticks", {}).get(e_tgt, -1))
+					# The roles on it, 30 to a slot: all in 20-21, the Minions' again in 22-23. A Demon is always in play,
+					# whoever holds it now, so it asks nothing of the town.
+					for lr in data.get("roles", []):
+						if C.is_demon(str(lr)):
+							continue
+						var lr_id: int = _intern_role(role_map, str(lr))
+						if lr_id >= 60:
+							continue
+						card_ints[off + 20 + lr_id / 30] |= 1 << (lr_id % 30)
+						if C.is_minion(str(lr)):
+							card_ints[off + 22 + lr_id / 30] |= 1 << (lr_id % 30)
+				elif bool(data.get("assigned", false)):
 					flags |= (1 << 15)
 			elif role_str == "registrar":
 				var reg_meta: int = _pack_registrar_card(data, ids, role_map, card_ints, off)
-				if data.get("roles") is Array and "scion" in data.roles:
-					for lh in _seer_later_hangings(view, ids, c_night if c_night >= 0 else int(card.get("observed_at", {}).get("day", -1))):
-						card_ints[off + 11] |= 1 << int(lh[0])  # a Scion on the register may have risen after them
 				card_ints[off + 23] = reg_meta
 			elif role_str == "martyr":
 				var m_tgt: String = str(data.get("target", ""))
@@ -607,13 +630,17 @@ static func _pack_eval_inputs(view: Dictionary, ids: Array, cards: Array, knowle
 				elif reg == "marked":
 					reg_code = 3
 				card_ints[off + 19] = reg_code
-				# A reading from before a Scion rose reads the Demon of its night (reading-note
-				# gap 1, Nov 21): the hangings after it that a succession could follow, latest
-				# first, as (hanged, alive mask) in slots 20-23 (Gravedigger's Scion mask).
-				var later: Array = _seer_later_hangings(view, ids, c_night)
-				for k in range(2):
-					card_ints[off + 20 + 2 * k] = int(later[k][0]) if k < later.size() else -1
-					card_ints[off + 21 + 2 * k] = int(later[k][1]) if k < later.size() else 0
+				# A reading from before a Scion rose reads the Demon of its night (reading-note gap 1, Nov 21): who was hanged since.
+				card_ints[off + 11] = hanged_since(view, ids, c_night)
+
+		# Whom its gift chose while they lived, for a Coroner's list to bear out (RoleConstraints.SlotChose).
+		if header[21] != 0 and kind_code == 1 and not quoted:
+			var chose_m: int = 0
+			for cp in CoronerList.chose(view, card):
+				var cp_i: int = int(id_idx.get(cp, -1))
+				if cp_i >= 0:
+					chose_m |= 1 << cp_i
+			card_ints[off + 25] = chose_m
 
 		card_ints[off + 1] = flags
 
@@ -861,6 +888,28 @@ static func passed_masks(view: Dictionary, card: Dictionary) -> PackedInt32Array
 			out[1] |= 1 << i
 	return out
 
+## The Medium who told what a dead person had read, packed as passed_masks: where that Medium is evil the account is made up, and says nothing
+## of the town (Michael, Dec 28: "Fix the Medium"). [0, 0] for any other card. In puzzles a relay stays hard, as in the role check.
+static func relay_masks(view: Dictionary, card: Dictionary) -> PackedInt32Array:
+	var out := PackedInt32Array([0, 0])
+	# A claim too: a doubted reading is swapped for the bare claim it leaves, which came through that Medium as well (Lantern, Dec 29; #1666).
+	if not card.has("relay_source") or str(card.get("kind", "")) not in ["report", "claim"] or card.get("quoted", false) or card.get("content_only", false) \
+			or card.get("testimony_only", false) or not Domain.live(view):
+		return out
+	for j in range(view.people.size()):
+		if str(view.people[j].id) == str(card.relay_source):
+			out[0] = 1 << j
+			var curse: Dictionary = view.get("chronology", {}).get("curse", {})
+			var t: int = Chronology.tick(card.get("relay_observed_at", {"day": 0}))
+			if not curse.is_empty() and t >= int(curse.from) and t < int(curse.until):
+				out[1] = 1 << j
+	return out
+
+## Who must all be evil for `card` to be made up, for what can hold only one such group: who passed it on, or else its Medium.
+static func inventors(view: Dictionary, card: Dictionary) -> PackedInt32Array:
+	var passed: PackedInt32Array = passed_masks(view, card)
+	return passed if passed[0] != 0 else relay_masks(view, card)
+
 ## Keeps `card`, a gift declared only second-hand, with the others for the same reader and gift: the most it's
 ## heard at, and everyone who passed any of them on. A passer counts as under the curse only if each telling was.
 static func _add_passed_on(into: Dictionary, dkey: String, card: Dictionary, by: PackedInt32Array) -> void:
@@ -917,7 +966,7 @@ static func marked_mask(ids: Array, cards: Array) -> int:
 				var pi: int = ids.find(str(person))
 				if pi >= 0:
 					mask |= 1 << pi
-		elif role == "martyr" or role == "executor" or role == "registrar":
+		elif role == "martyr" or role == "coroner" or role == "registrar":
 			var ti: int = ids.find(str(data.get("target", "")))
 			if ti >= 0:
 				mask |= 1 << ti
@@ -937,7 +986,7 @@ static func marked_mask(ids: Array, cards: Array) -> int:
 
 static func seer_flag(cards: Array) -> bool:
 	# Counting readings a Marked person sways read world.marked too (Solver.marked_counts).
-	return cards.any(func(c): return not c.get("quoted", false) and (c.get("role") in ["seer", "archivist", "gravedigger", "martyr", "augur", "executor", "registrar", "dowser", "hearthwitch", "surveyor", "magistrate"]
+	return cards.any(func(c): return not c.get("quoted", false) and (c.get("role") in ["seer", "archivist", "gravedigger", "martyr", "augur", "coroner", "registrar", "dowser", "hearthwitch", "surveyor", "magistrate"]
 		or (burden_claims_bind and c.get("kind", "") == "secret_claim" and str(c.get("data", {}).get("secret_kind", "")) == "marked")))
 
 const FORBIDDEN_STRIDE = 5  # RoleConstraints.ForbiddenStride
@@ -1179,9 +1228,14 @@ static func burden_claim_factors(view: Dictionary, cards: Array) -> Array:
 		for c in held + cards:
 			if burden_code(c) == code and str(c.get("source", "")) == ids[who]:
 				first = mini(first, _first_told_tick(c))
+		# Giving up an Unrequited love always counts as unprompted (Michael, Dec 28): evil never gives one up (Burdens.spell_breaks), so it's no
+		# excuse, whatever came before it. An earlier telling of the same love is then no bluff either.
+		var given_up: bool = (held + cards).any(func(c): return bool(c.get("data", {}).get("spell_broken", false)) and burden_code(c) == code and str(c.get("source", "")) == ids[who])
 		var reactive: bool = false
 		var by_reading: bool = false
 		for r in held + cards:
+			if given_up:
+				break
 			if _reading_known_tick(r) <= first and explains_against(view, card, r, who):
 				reactive = true
 				if names_evil(view, r, who):
@@ -1201,15 +1255,14 @@ static func burden_claim_factors(view: Dictionary, cards: Array) -> Array:
 	return out
 
 ## The town grows doubtful of a Sexton that never tolls (Michael, Nov 30, BACKLOG "Sexton
-## bluffs"; option (a), Dec 4). A real Sexton tolls once, deciding each night from what anyone
-## can see (Sexton.toll_parts_for: the living, the dead, a hanging that day), and tells the town
-## at a meeting once the bell has worn off (from the second morning after). So a listener
-## expects a claimed Sexton who lived to tell (to the meeting two days after each night) through
-## nights 1 .. day - 3 to have told of a
-## toll by now with chance 1 - P, P the product over those nights of (1 - that night's chance).
-## A claimant who hasn't told of one is weighed by it: the worlds where they're evil take 1 / P
-## (an evil bluffer may say anything), which is P on the worlds where they're the real Sexton.
-## No new constant: the chances are the sim's own toll weighing, read from the public record.
+## bluffs"; option (a), Dec 4). A real Sexton tolls once, and tells the town at a meeting once the
+## bell has worn off (from the second morning after). So a listener expects a claimed Sexton who
+## lived to tell (to the meeting two days after each night) through nights 1 .. day - 3 to have told
+## of a toll by now with the chance the sim gives for those nights (Sexton.rung_by): from what anyone
+## can see (the living, the dead, a hanging that day) and the script, since a Sexton that thinks
+## waits for a night that matters (Michael, Dec 31). That's never quite certain, so a real one that
+## rings late isn't damned for it. A claimant who hasn't told of one is weighed by it: the worlds
+## where they're evil take 1 / P (an evil bluffer may say anything), P the chance it hasn't rung.
 ## [who, factor, statement tick, false] per claimant, as burden_claim_factors.
 static func sexton_silence_factors(view: Dictionary, cards: Array) -> Array:
 	var out: Array = []
@@ -1240,7 +1293,6 @@ static func sexton_silence_factors(view: Dictionary, cards: Array) -> Array:
 	var deaths: Dictionary = tl.get("deaths", {})
 	var executions: Dictionary = tl.get("executions", {})
 	var n_people: int = ids.size()
-	var slope: float = Tuning.Mind.SIGMOID_SLOPE
 	var srcs: Array = first_tick.keys()
 	srcs.sort()
 	for src in srcs:
@@ -1248,7 +1300,7 @@ static func sexton_silence_factors(view: Dictionary, cards: Array) -> Array:
 		for e in tl.get("events", []):
 			if str(e.get("kind", "")) == "silenced" and src in e.get("subjects", []):
 				silenced[int(e.get("at", {}).get("day", -1))] = true
-		var p_none: float = 1.0
+		var nights: Array = []  # those whose toll it would have told of by now
 		for night in range(1, day - 2):
 			# A toll on this night is told at a meeting from day night + 2 on. The night counts
 			# only once such a meeting has passed with the claimant alive and free to speak: dead
@@ -1268,17 +1320,14 @@ static func sexton_silence_factors(view: Dictionary, cards: Array) -> Array:
 			for pid in ids:
 				if int(deaths.get(pid, 2147483647)) > night:
 					living += 1
-			var parts: Dictionary = SextonRole.toll_parts_for(living, n_people - living, not executions.get(str(night), []).is_empty())
-			var total: float = 0.0
-			for k in parts:
-				total += float(parts[k])
-			p_none *= 1.0 - 1.0 / (1.0 + exp(-total * slope))
-		if p_none < 1.0 - 1e-9 and p_none > 0.0:
-			out.append([ids.find(src), 1.0 / p_none, int(first_tick[src]), false])
+			nights.append({"living": living, "dead": n_people - living, "executed_today": not executions.get(str(night), []).is_empty()})
+		var rung: float = SextonRole.rung_by(nights, view.get("script_minions", []))
+		if rung > 1e-9 and rung < 1.0:
+			out.append([ids.find(src), 1.0 / (1.0 - rung), int(first_tick[src]), false])
 	return out
 
 ## The hangings after a Seer reading's night that a Scion's rise could follow: [hanged index,
-## alive-before mask], latest first (at most two are packed).
+## alive-before mask], latest first.
 static func _seer_later_hangings(view: Dictionary, ids: Array, night: int) -> Array:
 	var out: Array = []
 	var minions: Array = view.get("script_minions", [])
@@ -1297,6 +1346,25 @@ static func _seer_later_hangings(view: Dictionary, ids: Array, night: int) -> Ar
 			if idx >= 0 and mask != 0:
 				out.append([idx, mask])
 	return out
+
+## Who has been hanged since `night` with a Scion there to rise after them, as a mask.
+static func hanged_since(view: Dictionary, ids: Array, night: int) -> int:
+	var hanged: int = 0
+	for lh in _seer_later_hangings(view, ids, night):
+		hanged |= 1 << int(lh[0])
+	return hanged
+
+## What lets today's Demon have been the Scion a reading found on `night`: those hanged since in bits 0 to 14, and in bits 15 up
+## who could have risen, everyone still alive at the last of those hangings. Someone dead by then never took over (Codex on #1558).
+static func risen_since(view: Dictionary, ids: Array, night: int) -> int:
+	var hanged: int = 0
+	var could: int = 0
+	for lh in _seer_later_hangings(view, ids, night):
+		if int(lh[0]) >= 0:
+			hanged |= 1 << int(lh[0])
+			if could == 0:
+				could = int(lh[1])  # latest first
+	return hanged | (could << 15)
 
 static func _scion_exec_alive_demon_mask(view: Dictionary, ids: Array, target_id: String) -> int:
 	if target_id == "" or not view.has("timeline"):
@@ -1396,7 +1464,7 @@ static func _bluff_weights_cs(view: Dictionary, universe: Array, cards: Array, u
 	var has_curse: bool = view.get("chronology", {}).has("curse")
 	var has_hw: bool = cards.any(func(c): return c.has("hearing_weight") and c.kind in ["claim", "report"])
 	var burdens: Array = burden_claim_factors(view, cards)
-	var second_hand: bool = cards.any(func(c): return c.has("passed_by"))
+	var second_hand: bool = cards.any(func(c): return c.has("passed_by") or c.has("relay_source"))
 	if not has_curse and not has_hw and burdens.is_empty() and not second_hand:
 		var declared := PackedInt32Array()
 		var seen: Dictionary = {}
@@ -1434,7 +1502,7 @@ static func _bluff_weights_cs(view: Dictionary, universe: Array, cards: Array, u
 	for card in cards:
 		if card.kind in ["report", "claim"] and not card.get("quoted", false) and not card.get("inferred", false) and not card.get("testimony_only", false):
 			var dkey: String = Chronology.source_key(view, card) + ":" + card.role
-			var by: PackedInt32Array = passed_masks(view, card)
+			var by: PackedInt32Array = inventors(view, card)
 			if by[0] != 0:
 				_add_passed_on(passed_on, dkey, card, by)
 			elif not declarations.has(dkey) or float(card.get("hearing_weight", 1.0)) > float(declarations[dkey].get("hearing_weight", 1.0)):

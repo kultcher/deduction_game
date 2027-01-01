@@ -40,12 +40,12 @@ static func _evil_tells(w, n, t_id: String, direction: String) -> bool:
 
 ## Its own unshared, untold reading that names or clears t: {"kind": "reading", "i", "e", "direction"}.
 static func _reading(w, n, t_id: String) -> Dictionary:
-	if not (n.max_tier >= 3 or n.claim_public) or load("res://sim/scripted_case.gd").holds_readings(w, n):
+	if not load("res://sim/safety_lie.gd").player_knows(n) or load("res://sim/scripted_case.gd").holds_readings(w, n):
 		return {}
 	var told: Dictionary = n.dialogue_memory.get("told_player_readings", {})
 	for i in range(n.info_log.size() - 1, -1, -1):
 		var e: Dictionary = n.info_log[i]
-		if e.get("disowned", false) or e.get("shared", false) or i < n.told_readings or told.has(str(i)):
+		if e.get("disowned", false) or e.get("shared", false) or load("res://sim/safety_lie.gd").is_made_up(e) or i < n.told_readings or told.has(str(i)):
 			continue
 		if n.is_evil() and not e.get("fake", false):
 			continue
@@ -77,7 +77,7 @@ static func _sighting(w, n, t_id: String) -> Dictionary:
 	if n.is_evil():
 		for k in w.evil_plan.get("fake_sightings", {}):
 			var fs = w.evil_plan["fake_sightings"][k]
-			if fs is Dictionary and str(k).begins_with(n.id + ":") and str(fs.get("who", "")) == t_id and _evil().street_story_fits(n, fs):
+			if fs is Dictionary and str(k).begins_with(n.id + ":") and str(fs.get("who", "")) == t_id and _evil().street_story_fits(n, fs) and load("res://sim/invented_sightings.gd").tells(w, n, fs):
 				var b: Dictionary = fs.duplicate(true)
 				if not b.has("kind"):
 					b["kind"] = "saw"

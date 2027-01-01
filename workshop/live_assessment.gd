@@ -98,6 +98,8 @@ static func prepare(snapshot: Dictionary) -> Dictionary:
 			"observed_at": e.observed_at, "reported_at": e.reported_at, "learned_at": e.learned_at,
 			"acquired_day": e.learned_at.day if e.learned_at != null else e.observed_at.day,
 			"provenance": e.provenance, "text": e.text})
+		if WatchReports.own_face(role, data):
+			cards[-1]["duty_only"] = true  # it says only that its watcher was there; the "own_face" card beside it says the rest
 	# A direct copy and a Medium relay share original health but have separate
 	# hearing routes. Keep health keys apart from receipt ids before route weighting.
 	var relayed_origins: Array = cards.filter(func(c): return c.has("relay_source")).map(func(c): return c.logical_origin)
@@ -116,7 +118,7 @@ static func prepare(snapshot: Dictionary) -> Dictionary:
 	# A townsperson's own judgement only: the Demonologist decides for themselves what a second story means.
 	if snapshot.rules.get("good_lies", false) and str(snapshot.get("listener", {}).get("id", "")) != "":
 		Withdrawn.confide(cards, snapshot.get("public_claim_events", []))
-	_mark_excuses(cards, int(snapshot.now.day))
+	_mark_excuses(cards, int(snapshot.now.day), told_ticks(snapshot.evidence))
 	if not cards.any(func(c): return c.id in snapshot.selected):
 		result.issues.append("No supported reading is presented.")
 	# Supported questions concern original alignment. Advancing the day must not
@@ -150,6 +152,10 @@ static func prepare(snapshot: Dictionary) -> Dictionary:
 		view["good_lies"] = true  # everyone knows it (workshop/good_liars.gd)
 	if not history.value.is_empty():
 		view["chronology"] = history.value
+	if snapshot.rules.get("demon_lives", false):
+		view.world_options["demon_lives"] = true
+		if not view.timeline.death_ticks.is_empty():
+			view.world_options["identities"] = true  # the towns must say who the Demon is
 	# Ill-Omened (burdens prototype): a claimed Ill-Omened hanged after restating it at the
 	# nomination may have poisoned every good person from that night until the next night
 	# starts. Each reading observed inside such a window carries the claimants whose hanging it
@@ -186,12 +192,12 @@ static func prepare(snapshot: Dictionary) -> Dictionary:
 	if bool(snapshot.get("presented", false)) and not view.public_claim_events.is_empty():
 		view.timeline.events.append_array(view.public_claim_events)
 		view.world_options["roles"] = true  # the claims are role evidence, cited or not (Codex on #814)
-	if cards.any(func(c): return c.has("relay_source") or c.kind in ["sighting", "alibi", "own_face", "coverage", "evening", "trace", "quiet", "event", "secret_claim", "attack"] or c.get("role") in ["nightwatch", "wakeman", "warden", "veteran", "lamplighter", "medium", "sexton", "martyr"]) \
+	if cards.any(func(c): return c.has("relay_source") or c.kind in ["sighting", "alibi", "own_face", "coverage", "evening", "trace", "quiet", "event", "secret_claim", "attack"] or c.get("role") in ["nightwatch", "warden", "veteran", "lamplighter", "medium", "sexton", "martyr"]) \
 			or (LiveActivity.day_demon_share(view) > 0.0 and LiveActivity.has_day_evidence(cards)):
 		view["live_activity"] = true
 		view.world_options["roles"] = true
 		view.world_options["identities"] = true
-	if cards.any(func(c): return c.has("relay_source") or c.kind in ["claim", "totem", "town_hall"] or c.get("role", "") in ["gainsayer", "clerk", "archivist", "seer", "gravedigger", "nightwatch", "wakeman", "chronicler", "augur", "magistrate", "surveyor", "executor", "registrar", "psychologist"]):
+	if cards.any(func(c): return c.has("relay_source") or c.kind in ["claim", "totem", "town_hall"] or c.get("role", "") in ["gainsayer", "clerk", "archivist", "seer", "gravedigger", "nightwatch", "chronicler", "augur", "magistrate", "surveyor", "coroner", "registrar", "psychologist"]):
 		view.world_options["roles"] = true
 	if snapshot.arguments.any(func(a): return a.conclusion.get("type") in ["notrole", "misled", "unreliable"]):
 		view.world_options["roles"] = true
@@ -210,7 +216,7 @@ static func prepare(snapshot: Dictionary) -> Dictionary:
 			result.issues.append_array(canvas_issues(argument.workshop_case, scope))
 			for dispute in argument.workshop_case.get("disputes", []):
 				if not Solver.Graph.valid_dispute(view, dispute):
-					result.issues.append("Invalid or unsupported disputes: cite a home alibi and a sighting of that person on the same night.")
+					result.issues.append("Invalid or unsupported disputes: cite a home alibi and a sighting of that person on the same night, or a Gainsayer's reading and what it rules out.")
 			for id in argument.workshop_case.get("reading_challenges", {}):
 				var challenge = argument.workshop_case.reading_challenges[id]
 				if not preload("res://workshop/reading_challenges.gd").valid(view, id, challenge) or id not in argument.workshop_case.cards or not challenge.get("supports", []).all(func(s): return s in argument.workshop_case.cards):
@@ -309,7 +315,7 @@ static func canvas_issues(value: Dictionary, snapshot: Dictionary) -> Array:
 	var claims: Array = [value] + value.get("arguments", []).map(func(a): return a.case)
 	if claims.size() > 7:
 		issues.append("Canvas exceeds the initial six-claim budget.")
-	var fields: Array = Solver.empty_case().keys() + ["arguments", "argument_root", "circumstantial", "trace_assessments"]
+	var fields: Array = Solver.empty_case().keys() + ["arguments", "argument_root", "circumstantial", "trace_assessments", "revises"]
 	for claim in claims:
 		for field in claim:
 			if field not in fields:

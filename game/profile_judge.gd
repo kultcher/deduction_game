@@ -45,6 +45,15 @@ const AVERAGE = {"credibility": 0.5, "npc_trust": 0.5, "confidence": 0.5, "insig
 ##     as well as the case), keeping the public claims about the people it names; how strong
 ##     the case is to a listener who hears its cards as it would (the Test juror's badge;
 ##     Quill, Nov 19). `after` is the same either way.
+## `profile.believes_lies`: readings this listener takes for lies once it hears the case, which calls them that (WorkshopCanvas.if_believed).
+## `profile.stands_for`: board numbers of the filed case `value` is a changed copy of (case_pulls.gd takes a card out): it's
+## judged in that case's place, as if that case had been put this way.
+## `profile.without`: cards this listener has never heard of, in any case of the player's, before or after (case_pulls.gd: what a
+## case would be without a card, not what it would be to a town that remembers it from the last version; Bailiff's reviewer on #1547).
+## `profile.hearing_only`: just what the listener would hold with the case, not what they'd conclude: {"ready", "issues",
+## "plan_after", "doubt_after"}, the same as in the full answer, for a caller that asks its own question of them (card_picks.gd).
+## `profile.everything`: a listener who has heard every public card, not only those the case is about, and thinks it over
+## as people do between cases (case_news.gd).
 static func judge(g, value: Dictionary, profile: Dictionary = {}) -> Dictionary:
 	var Canvas = preload("res://game/workshop_canvas.gd")
 	var p: Dictionary = AVERAGE.duplicate()
@@ -70,11 +79,12 @@ static func judge(g, value: Dictionary, profile: Dictionary = {}) -> Dictionary:
 		_ancestors(g, int(g.board[number - 1].get("revises", 0)), replaced)
 	# What this case would replace if it were put now: the versions it revises. Its `revises`
 	# lives on its filed board card, not in the Workshop value (Codex on #326). Left out of the
-	# after-state only: until it is heard, the town still holds them.
+	# after-state only: until it is heard, the town still holds them. (For the grade, out of both: below.)
 	var draft_replaces: Dictionary = {}
 	_ancestors(g, int(value.get("revises", 0)), draft_replaces)
+	var stands_for: Array = p.get("stands_for", [])
 	for card in g.board:
-		if card.get("kind", "") == "deduction" and card.get("workshop_case", {}) == value:
+		if card.get("kind", "") == "deduction" and (card.get("workshop_case", {}) == value or int(card.get("n", 0)) in stands_for):
 			_ancestors(g, int(card.get("revises", 0)), draft_replaces)
 	var earlier: Dictionary = {}
 	var same_key: String = ""
@@ -98,7 +108,7 @@ static func judge(g, value: Dictionary, profile: Dictionary = {}) -> Dictionary:
 			_kept_receipts(g, number, listener, kept)
 		if filed.get("kind", "") != "deduction" or not filed.has("workshop_case") or filed.get("withdrawn", false) or replaced.has(number):
 			continue
-		if filed.workshop_case == value:
+		if filed.workshop_case == value or int(number) in stands_for:
 			same_key = str(number)  # the same case put again: it takes its own place, renewed
 		var snap: Dictionary = _as_heard(Canvas.snapshot(g, filed.workshop_case, "", "meeting"), listener)
 		if not Assess.prepare(snap).ready:
@@ -112,11 +122,24 @@ static func judge(g, value: Dictionary, profile: Dictionary = {}) -> Dictionary:
 			with_case[key] = earlier[key]
 	with_case[same_key if same_key != "" else "draft"] = draft
 	var current: Dictionary = Bridge.capture(g, [], "", "meeting")
-	current["presented"] = true  # the Test juror judges a presented case: the town's public claims count (Codex on #814)
+	# The Test juror judges a presented case: the town's public claims count (Codex on #814). What the town already knows is read as its own
+	# thinking goes, where they don't (Michael, Dec 7; Assessor on #1587: 54667's Isobel would read 33% old news, not 82%).
+	current["presented"] = not p.get("everything", false)
 	current.listener = listener.duplicate(true)
 	current["watched"] = []  # the player's own watch record: never heard by the town (Codex on #326)
-	var ledger: Dictionary = _public_hearing(g, value)
+	var ledger: Dictionary = _everything_public(g) if p.get("everything", false) else _public_hearing(g, value)
 	ledger.merge(kept)
+	var gone: Array = p.get("without", [])
+	if not gone.is_empty():
+		for eid in ledger.keys():
+			if str(ledger[eid].get("meta", {}).get("workshop_card", {}).get("id", "")) in gone:
+				ledger.erase(eid)
+		for snap in earlier.values():
+			snap.selected = snap.selected.filter(func(id): return not str(id) in gone)
+			for argument in snap.get("arguments", []):
+				if argument.get("workshop_case", {}).has("trace_assessments"):
+					argument.workshop_case = argument.workshop_case.duplicate(true)
+					preload("res://workshop/trace_solver.gd").drop_traces(argument.workshop_case, gone)
 	var before_ledger: Dictionary = ledger
 	var before_cases: Dictionary = earlier
 	if str(p.get("baseline", "marginal")) == "without_cards":
@@ -129,15 +152,21 @@ static func judge(g, value: Dictionary, profile: Dictionary = {}) -> Dictionary:
 				before_ledger[eid] = ledger[eid]
 		before_cases = {}
 		for key in earlier:
-			if key == same_key:
+			# Nor through a version it replaces: putting this one takes that back, so it's no part of how strong this one is.
+			if key == same_key or draft_replaces.has(int(key)):
 				continue
 			var snap: Dictionary = earlier[key].duplicate(true)
 			snap.selected = snap.selected.filter(func(id): return not (str(id) in own))
 			before_cases[key] = snap
 	# "X holds a Burden": each stored case's strength for this listener, as a real one keeps it, in the order heard.
-	_weigh_burdens(current, before_cases, before_ledger)
+	var unheard: Dictionary = current.duplicate()   # before the case, nobody has been told what it calls a lie
+	unheard.listener = current.listener.duplicate(true)
+	unheard.listener.erase("believes_lies")
+	_weigh_burdens(unheard, before_cases, before_ledger)
 	_weigh_burdens(current, with_case, ledger)
-	var before: Dictionary = _evaluate(current, before_cases, before_ledger, [])
+	if p.get("hearing_only", false):
+		return _hearing(current, with_case, ledger, draft.selected)
+	var before: Dictionary = _evaluate(unheard, before_cases, before_ledger, [])
 	var after: Dictionary = _evaluate(current, with_case, ledger, draft.selected)
 	if not after.ready:
 		return fail.call(after.issues)
@@ -158,6 +187,12 @@ static func judge(g, value: Dictionary, profile: Dictionary = {}) -> Dictionary:
 		"requested_before": before.get("requested", {}), "requested_after": after.get("requested", {}),
 		"plan_before": before.plan, "plan_after": after.plan, "doubt_before": before.get("doubt", {}), "doubt_after": after.get("doubt", {}),
 		"counted_before": before.cases.get("entries", []), "counted_after": after.cases.get("entries", [])}
+
+
+## Whether the average listener could weigh `value` at all. Quick: it checks the cards and judges nothing.
+static func can_hear(g, value: Dictionary) -> bool:
+	return not value.get("cards", []).is_empty() \
+		and Assess.prepare(_as_heard(preload("res://game/workshop_canvas.gd").snapshot(g, value, "", "meeting"), _listener(g, AVERAGE, int(g.w.day)))).ready
 
 
 ## A presentation snapshot as this listener hears it: nothing private of its own.
@@ -226,7 +261,7 @@ static func _listener(g, p: Dictionary, day: int) -> Dictionary:
 		"confidence": float(p.confidence), "insight": float(p.insight), "reasoning_mode": "full",
 		"confidence_mode": "scale", "theories": {}, "source_doubt": {}, "known_claims": {},
 		"own_outings": {}, "role_beliefs": {}, "disowned_reports": [],
-		"connections": {"day": day, "core": {}, "nominations": []}}
+		"connections": {"day": day, "core": {}, "nominations": []}}.merged({"believes_lies": p.believes_lies} if p.has("believes_lies") else {})
 
 
 ## What everyone heard in public, from its teller: each card the case cites that is already
@@ -242,18 +277,31 @@ static func _public_hearing(g, value: Dictionary) -> Dictionary:
 		if not (x in numbers):
 			numbers.append(x)
 	for number in numbers:
-		var card: Dictionary = GameBoard.receipt_by_number(g, int(number))
-		if card.is_empty() or card.get("kind", "") == "deduction" or not Meeting.already_public(g, card):
-			continue
-		var receipt: Dictionary = Evidence.normalize_card(card)
-		var teller: String = str(receipt.get("source", ""))
-		if teller == "" or teller == "player":
-			continue  # the player's own word reaches it through the case, at its credibility
-		var eid: String = "tell:public:%s" % str(receipt.id)
-		ledger[eid] = {"eid": eid, "effects": [], "weight": 1.0, "rel": [teller, int(card.get("day", g.w.day)), "tell"],
-			"day": int(card.get("day", g.w.day)), "times": 1, "justs": [],
-			"meta": {"kind": "tell", "workshop_card": receipt, "workshop_teller": teller, "text": str(receipt.get("text", ""))}}
+		_hear_public(g, Meeting, GameBoard.receipt_by_number(g, int(number)), ledger)
 	return ledger
+
+
+## Every card the town has heard, from its teller.
+static func _everything_public(g) -> Dictionary:
+	var Meeting = preload("res://game/game_meeting.gd")
+	var ledger: Dictionary = {}
+	for card in g.board:
+		if not card.get("deleted", false) and card.get("kind", "") != "hint":
+			_hear_public(g, Meeting, card, ledger)
+	return ledger
+
+
+static func _hear_public(g, Meeting, card: Dictionary, ledger: Dictionary) -> void:
+	if card.is_empty() or card.get("kind", "") == "deduction" or not Meeting.already_public(g, card):
+		return
+	var receipt: Dictionary = Evidence.normalize_card(card)
+	var teller: String = str(receipt.get("source", ""))
+	if teller == "" or teller == "player":
+		return  # the player's own word reaches it through the case, at its credibility
+	var eid: String = "tell:public:%s" % str(receipt.id)
+	ledger[eid] = {"eid": eid, "effects": [], "weight": 1.0, "rel": [teller, int(card.get("day", g.w.day)), "tell"],
+		"day": int(card.get("day", g.w.day)), "times": 1, "justs": [],
+		"meta": {"kind": "tell", "workshop_card": receipt, "workshop_teller": teller, "text": str(receipt.get("text", ""))}}
 
 
 static func _weigh_burdens(current: Dictionary, presentations: Dictionary, ledger: Dictionary) -> void:
@@ -267,6 +315,13 @@ static func _weigh_burdens(current: Dictionary, presentations: Dictionary, ledge
 		presentations[key].erase("burden_strength")
 		heard[key] = presentations[key]
 		presentations[key]["burden_strength"] = Shared.BurdenCase.strength(Shared.prepare(current, heard, ledger, {}, []), str(key), claims, ledger, Shared.holder_word_id)
+
+
+static func _hearing(current: Dictionary, presentations: Dictionary, ledger: Dictionary, focus: Array) -> Dictionary:
+	var plan: Dictionary = Shared.prepare(current, presentations, ledger, {}, focus)
+	if not plan.get("ready", false):
+		return {"ready": false, "issues": plan.get("issues", []).duplicate()}
+	return {"ready": true, "issues": [], "plan_after": plan, "doubt_after": SourceDoubt.derive(plan, ledger) if derived_doubt else {}}
 
 
 static func _evaluate(current: Dictionary, presentations: Dictionary, ledger: Dictionary, focus: Array) -> Dictionary:

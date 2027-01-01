@@ -20,7 +20,7 @@ static func _vote_impl(w, v, nominee: String, nominator: String, player_yes: boo
 	if v.id == nominee:
 		w.dlog.think(v.id, "vote", "Votes no on own execution.", {"nominee": nominee, "yes": false})
 		return false
-	var holds: String = MartyrDeclare.holds_vote(w, v, nominee, nominator)
+	var holds: String = MartyrDeclare.holds_vote(w, v, nominee, nominator, yes_so_far + int(player_yes))
 	if holds != "":
 		# Lever (b) (Michael, Nov 29): one that means to declare for them can't have voted yes.
 		w.dlog.think(v.id, "vote", "Votes no on %s, to keep the Martyr's declaration open%s." % [nominee, " (its bluff)" if holds == "bluff" else ""], {"martyr_holds": holds, "yes": false})
@@ -66,6 +66,9 @@ static func _vote_impl(w, v, nominee: String, nominator: String, player_yes: boo
 		if Evil.said_side(w, v, nominee) == "for" and not (evil_yes and Evil.demon_needs_rescue(w)):
 			w.dlog.think(v.id, "vote", "no on %s. Evil: spoke up for them at this meeting, and votes as it spoke." % nominee, {"evil": true, "use": "said_for"})
 			return false
+		if Evil.said_yes(w, v, nominee):
+			w.dlog.think(v.id, "vote", "YES on %s. Evil: said at this meeting that it would vote to hang them, and does." % nominee, {"evil": true, "use": "said_yes"})
+			return true
 		# Shadow self (step 2): vote as their good self would, unless breaking cover is worth it.
 		# A dry run (refresh false) doesn't wake the shadow, whose sync and creation would stay behind.
 		var sh_yes = shadow_eval(w, v, func(sh): return vote(w, sh, nominee, nominator, player_yes, statement, yes_so_far)) if refresh else null
@@ -80,18 +83,8 @@ static func _vote_impl(w, v, nominee: String, nominator: String, player_yes: boo
 			rescue = (Tuning.Meeting.EVIL_VOTE_RESCUE_MINION * (0.5 if v.role == "scion" else 1.0)) if scion_safe else Tuning.Meeting.EVIL_VOTE_RESCUE_DEMON
 		elif mate_on_block:
 			rescue = Tuning.Meeting.EVIL_VOTE_RESCUE_MINION
-		var stakes = 0.3
-		if Evil.is_teammate(w, v, nominee) or C.is_demon(w.by_id[nominee].role):
-			if not evil_yes:
-				var mate_pivot: float = 1.0 if pivot >= 1.0 else (Tuning.Meeting.EVIL_VOTE_LANDSLIDE_PIVOT if landslide else Tuning.Meeting.EVIL_VOTE_NONPIVOTAL_TEAMMATE)
-				stakes = Evil.teammate_value(w, nominee) * mate_pivot
-				if scion_safe and C.is_demon(w.by_id[nominee].role) and v.role == "scion":
-					stakes *= Tuning.Meeting.EVIL_VOTE_SCION_COVER_MULT
-			else:
-				stakes = 0.75
-		elif evil_yes:
-			var omen_push: float = Tuning.Evil.OMEN_PUSH_STAKES if Burdens.omen_push(w, v, nominee) else 0.0  # a real Ill-Omened (Michael, Nov 21)
-			stakes = (0.55 + (0.30 if Evil.EvilFrames.is_frame(w, nominee) else 0.0) + omen_push) * pivot + rescue
+		var mate_pivot: float = 1.0 if pivot >= 1.0 else (Tuning.Meeting.EVIL_VOTE_LANDSLIDE_PIVOT if landslide else Tuning.Meeting.EVIL_VOTE_NONPIVOTAL_TEAMMATE)
+		var stakes: float = _evil_vote_stakes(w, v, nominee, evil_yes, pivot, mate_pivot, rescue)
 		var detail = "%s on %s (good self: %s)" % ["YES" if evil_yes else "no", nominee, "yes" if sh_yes else "no"]
 		return evil_yes if evil_override(w, v, "vote", stakes, 0.6, detail) else sh_yes
 	if refresh:
@@ -229,9 +222,9 @@ static func score_ballot(ctx: Dictionary, player_yes: bool, alternate: Dictionar
 static func revenant_fear_cost(w, v, nominee: String) -> float:
 	if not revenant_curse_feared(w, v, nominee):
 		return 0.0
-	if w.living().size() <= 4:
+	if w.living().size() <= Tuning.Meeting.REVENANT_FEAR_MAX_ALIVE_LIFTED:
 		return 0.0
-	if float(load("res://workshop/demon_candidates.gd").demon_chances_of_npc(v).get(nominee, 0.0)) >= 0.5:
+	if float(load("res://workshop/demon_candidates.gd").demon_chances_of_npc(v).get(nominee, 0.0)) >= Tuning.Meeting.REVENANT_FEAR_DEMON_CHANCE_LIFTED:
 		return 0.0
 	return Tuning.Meeting.REVENANT_CURSE_FEAR
 
@@ -319,7 +312,9 @@ static func _names_revenant(role: String, data: Dictionary, id: String, depth: i
 ## is whether the good yes votes alone reach it.
 static func would_vote(w, nominee: String, nominator: String = "") -> Dictionary:
 	var rng_state = w.rng.state
-	var meeting_was: Dictionary = w.meeting.duplicate(true)
+	# Run on a copy, and the real one put back, so whoever holds it (the pending nomination, the day's results) still does (found on #1576).
+	var meeting_was: Dictionary = w.meeting
+	w.meeting = meeting_was.duplicate(true)
 	var log_size: int = w.dlog.entries.size()
 	var log_seq = w.dlog._seq
 	# The detailed trace and the live decision feed don't take these votes either (Codex on #347).
@@ -355,7 +350,8 @@ static func would_vote(w, nominee: String, nominator: String = "") -> Dictionary
 ## The player's vote isn't known yet, so it isn't counted.
 static func dry_margin(w, v, nominee: String, nominator: String = "") -> float:
 	var rng_state = w.rng.state
-	var meeting_was: Dictionary = w.meeting.duplicate(true)
+	var meeting_was: Dictionary = w.meeting
+	w.meeting = meeting_was.duplicate(true)
 	# A switch of evil's Revenant frame noted in here would lose its log line with the rest: put back, so
 	# the next real look notes and logs it (Steward A3, Dec 21).
 	var frame_was = w.evil_plan.get("revenant_frame", null)
@@ -400,7 +396,8 @@ static func dry_vote(w, v, nominee: String, nominator: String = "", player_yes =
 	if v == null or not v.alive or v.id == nominee:
 		return {}
 	var rng_state = w.rng.state
-	var meeting_was: Dictionary = w.meeting.duplicate(true)
+	var meeting_was: Dictionary = w.meeting
+	w.meeting = meeting_was.duplicate(true)
 	# Evil's plan holds caches a vote can fill (a Martyr bluff's intent for the day and nominee,
 	# drawn once): restored in place, so a real vote that follows draws as it would have (Codex on #1031).
 	var plan_was: Dictionary = w.evil_plan.duplicate(true)
@@ -521,6 +518,8 @@ static func _evil_surely_yes(w, v, nominee: String, by: String) -> bool:
 		return false
 	if Evil.said_side(w, v, nominee) == "for":
 		return false
+	if Evil.said_yes(w, v, nominee):
+		return true
 	var mate: bool = Evil.is_teammate(w, v, nominee)
 	if v.id == by and not mate:
 		return true
@@ -541,6 +540,46 @@ static func _evil_surely_yes(w, v, nominee: String, by: String) -> bool:
 	if mate or C.is_demon(w.by_id[nominee].role):
 		stakes = Evil.teammate_value(w, nominee)
 	return not evil_override(w, v, "vote", stakes, 0.6, "whether its yes is sure")
+
+
+## What evil `v` has at stake in voting its own way on `nominee`, where that differs from its good self's vote.
+## `pivot` and `mate_pivot`: how likely its vote is to decide it, for a good nominee and for a teammate.
+static func _evil_vote_stakes(w, v, nominee: String, evil_yes: bool, pivot: float, mate_pivot: float, rescue: float) -> float:
+	if Evil.is_teammate(w, v, nominee) or C.is_demon(w.by_id[nominee].role):
+		if evil_yes:
+			return 0.75
+		var stakes: float = Evil.teammate_value(w, nominee) * mate_pivot
+		if Evil.scion_fallback_active(w) and C.is_demon(w.by_id[nominee].role) and v.role == "scion":
+			stakes *= Tuning.Meeting.EVIL_VOTE_SCION_COVER_MULT
+		return stakes
+	if evil_yes:
+		var omen_push: float = Tuning.Evil.OMEN_PUSH_STAKES if Burdens.omen_push(w, v, nominee) else 0.0  # a real Ill-Omened (Michael, Nov 21)
+		return (0.55 + (0.30 if Evil.EvilFrames.is_frame(w, nominee) else 0.0) + omen_push) * pivot + rescue
+	return 0.3
+
+
+## How evil `v` means to vote on `nominee`, settled before it says anything about its vote (Michael, Dec 27; playtest
+## 70821, case #91: "Not convinced. Voting to hang anyway" was its good self's vote, on a teammate). `good_yes`: its good
+## self's vote. It weighs its vote as if it were the one that hangs them, since the count isn't known yet: so a yes it
+## announces is one it can keep however the count goes. Leaves no trace.
+static func evil_means_to_hang(w, v, nominee: String, good_yes: bool) -> bool:
+	var box := {"yes": false}
+	_untraced(w, func():
+		w.meeting.get_or_add("block", "")
+		w.meeting.get_or_add("block_count", 0)
+		box.yes = _evil_means_to_hang(w, v, nominee, good_yes))
+	return box.yes
+
+
+static func _evil_means_to_hang(w, v, nominee: String, good_yes: bool) -> bool:
+	if C.is_demon(w.by_id[nominee].role) and not Evil.scion_fallback_active(w):
+		return false
+	if _with_draws(w, 0.0, func(): return MartyrDeclare.holds_vote(w, v, nominee, "") != ""):
+		return false
+	var evil_yes: bool = _with_draws(w, 1.0, func(): return Evil.evil_vote(w, v, nominee, 0, false))
+	if evil_yes == good_yes:
+		return good_yes
+	return evil_yes if evil_override(w, v, "vote", _evil_vote_stakes(w, v, nominee, evil_yes, 1.0, 1.0, 0.0), 0.6, "what it means to do") else good_yes
 
 
 ## `f` with every decision draw fixed at `draw`, and only for `f`: the next voter is looked at with the
@@ -757,6 +796,7 @@ static func vote_resistance_lines(w, res: Dictionary) -> Array:
 					var swing_use: int = _vote_line_use(w, sv, swing_key, swing_key + ":" + why) if why != "" else -1
 					if swing_use >= 0:
 						yes_swing_spoke = true
+						why = _meeting()._spoken(w, sv, t, why, "town", why)
 						var slots: Dictionary = {"nominee": t.name, "reason": why}
 						# Only just over the line: the reason, and that it was close (Michael, Dec 18).
 						if swing_key == "vote_yes_swing_close":

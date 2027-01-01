@@ -141,6 +141,8 @@ func _medium_hearths() -> void:
 		victim.suspicion = {}
 		victim.info_log = []
 		victim.warden_log = {}
+		victim.claimed_role = victim.role   # their gift is no news (row 5's own checks are test_medium_picks')
+		victim.claim_public = true
 	older.death_cause = "demon"
 	older.death_day = 1
 	recent.death_cause = "demon"
@@ -152,8 +154,14 @@ func _medium_hearths() -> void:
 	recent.info_log = [{"role": "seer", "day": 1, "shared": false, "text": "first", "data": {}}, {"role": "seer", "day": 2, "shared": false, "text": "second", "data": {}}]
 	var first = w._medium_item(m, recent, false)
 	var second = w._medium_item(m, recent, false)
-	check(first.type == "reading" and second.type == "reading" and first.entry.text == "first" and second.entry.text == "second", "a revisited hearth can reveal another untold reading")
-	check(w._medium_item(m, recent, false).type == "nothing" and w._medium_item(m, older, false).type == "nothing", "exhausted and empty hearths report nothing new")
+	# Two readings worth the same are the Storyteller's to choose between, so either may come first (Michael, Dec 29: docs/roles/medium.md).
+	var heard: Array = [first, second].map(func(it): return str(it.get("entry", {}).get("text", it.type)))
+	heard.sort()
+	check(heard == ["first", "second"], "a revisited hearth can reveal another untold reading: %s" % [heard])
+	# Then that they were home on their last night, once, and only then nothing (Michael, Dec 29).
+	for victim in [recent, older]:
+		var left: Array = [w._medium_item(m, victim, false), w._medium_item(m, victim, false)]
+		check(left[0].type == "home" and left[0].night == victim.death_day - 1 and left[1].type == "nothing", "a hearth with nothing else left tells they were home, once, then nothing new: %s" % [left])
 	var fake = w.minion()
 	w.evil_plan.bluffs = {fake.id: "medium"}
 	w.evil_plan.scapegoat = goods[4].id
@@ -320,7 +328,7 @@ func _test_2_7_night0_nightwatch_impairment_and_cleanups() -> void:
 		"timeline": {"events": [{"kind": "demon_death", "subjects": ["g"], "at": {"day": 1}}]},
 		"world_options": {"roles": true, "identities": true, "modifiers": ["marked", "delusional"]},
 	}
-	var n0_watch = {"id": "nw0", "fact_id": "nw0", "kind": "report", "source": "b", "role": "nightwatch", "night": 0, "data": {"block": "market", "seen": ["a"]}, "observed_at": {"day": 0, "phase": "night"}}
+	var n0_watch = {"id": "nw0", "fact_id": "nw0", "kind": "report", "source": "b", "role": "nightwatch", "night": 0, "data": {"block": "market", "who": "a", "out": true}, "observed_at": {"day": 0, "phase": "night"}}
 	var n1_sight = {"id": "s1", "fact_id": "s1", "kind": "sighting", "source": "player", "subject": "a", "subjects": ["a"], "night": 1, "block": "square", "data": {}, "role": "", "observed_at": {"day": 1, "phase": "night"}}
 	view.cards = [n0_watch, n1_sight]
 	var factors: Array = Activity.factors(view, view.cards, {})

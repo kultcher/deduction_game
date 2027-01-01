@@ -95,6 +95,8 @@ func _run() -> void:
 		check(not vote_labels.has("Vote to execute") and not vote_labels.has("Vote to spare"), "the vote buttons still wait until Proceed")
 		if put != null:
 			scene.case_view.visible = false
+			# Past the moment when the row ignores a stray second click (playtest 70821).
+			scene._vote_row_built_ms = Time.get_ticks_msec() - MainActions.VOTE_SETTLE_MS - 1
 			put.pressed.emit()
 			await process_frame
 			check(not scene.case_view.visible, "it stays on the meeting, not the Workshop")

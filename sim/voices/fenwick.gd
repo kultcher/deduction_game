@@ -1,4 +1,4 @@
-## Fenwick's voice lines. Authored presentation only: no roles, secrets, alignment or decision rules.
+## Finnegan's voice lines. Authored presentation only: no roles, secrets, alignment or decision rules.
 ## Assembled into DialogueVoices.VOICES (sim/dialogue_voices.gd).
 extends RefCounted
 
@@ -37,7 +37,7 @@ const LINES = {
 	"doubted": ["Ah, you wound me to the quick! Criticize the performance if you must, my friend, but the fact remains:", "A harsh critic! Still, whatever you think of the telling, I stand by the tale:"],
 	"doubted_visual": ["Come now, a storyteller knows a neighbour's stride at twenty paces! Hear it plain:", "Doubt my flair if you must, yet never doubt these eyes when the lantern catches a face:"],
 	"friend": ["Now, {subject} is a dear friend of mine, though a good storyteller never lets fondness ruin the plot.", "I'll freely admit a fondness for {subject}—weigh that as you see fit."],
-	"conceal": ["A magician never reveals every trick in the first act.", "Some chapters are not yet ready for publication, my friend."],
+	"conceal": ["A magician never reveals every trick in the first act.", "That scene isn't ready for an audience, my friend."],
 	"revise": ["Every good chronicle requires an occasional revision.", "I confess, the plot has thickened since we last spoke."],
 	"repeat": ["An encore already? Very well, word for word:", "The tale hasn't changed since the first performance:"],
 	"guarded": ["You'll forgive a little brevity until we know each other better:", "A short verse for a cautious audience:"],
@@ -51,7 +51,7 @@ const LINES = {
 	"flow_contrast": ["Yet every coin has its reverse:", "Ah, but here is the twist:"],
 	"flow_transition": ["Turning the page to another matter:", "Now, for a different subplot altogether:"],
 	"flow_correction": ["Wait—let the chronicler strike that last line:", "Ah, a slip of the tongue! To be exact:"],
-	"whereabouts": ["Where I wander after curtain-call is my own affair, my friend.", "A gentleman's nocturnal itinerary is hardly public property."],
+	"whereabouts": ["Where I wander after curtain-call is my own affair, my friend.", "A gentleman's nocturnal itinerary ought not be a public affair."],
 	"gift_refusal": ["Ah, you'd have me spoil the third act in the prologue! My gift stays with me, my friend.", "Give away the twist in the first chapter? My gift stays under wraps for now."],
 	"alibi": ["My grand adventure last night? Home, the whole night through. A tragedy for the bards, I grant you, but every hero needs an off-evening.", "At home all last night, I'm afraid. Not a single dragon slain before breakfast."],
 	"reconsideration": ["I've been replaying {argument} in my head. A finer twist than I first realized—you may be onto something.", "I scoffed at {argument} too soon, my friend. The piece fits the puzzle after all."],
@@ -76,6 +76,7 @@ const LINES = {
 	"vote_yes_close": "Aye, though for me the tale nearly turned the other way!",   # Michael, Dec 18
 	"call_on_share": "Since you ask, a chapter I've not yet read aloud:",
 	"call_on_nothing": "That's all the tale I'm willing to tell, my friend. There'll be no encore.",
+	"call_on_nothing_unclaimed": "I've no tale I'm willing to tell, my friend.",
 	"withheld_defer_friend": "There's more, but it touches a dear friend, and I'll not misread the scene. Let me be sure.",
 	"withheld_defer_burden": "It isn't mine alone to tell. Some stories belong to others.",
 	"withheld_defer_distrust": "I'll tell it when the moment's right, {asker}, not on your cue.",
@@ -85,8 +86,8 @@ const LINES = {
 	"opinion_readings_agree": "{subject}'s readings play true to what I know, my friend. Wrong casting for a villain!",
 	"opinion_fine": "{subject} seems all right to me; no villainy in that chapter.",
 	"opinion_unfamiliar": "Alas, I don't really know {subject} that well—a minor character in my circles!",
-	"opinion_vibes": "Call it a storyteller's instinct—I can't put my finger on it, but something's off about {subject}.",
-	"opinion_doubt": "Between us, my friend, I have my doubts about {subject}.",
+	"opinion_vibes": "Every story has someone in it you oughtn't to trust, and I keep glancing at {subject}. Don't ask me why.",
+	"opinion_doubt": "Between us, my friend, I'd believe about half of what {subject} tells me. And I'm generous.",
 	"opinion_accuse": "If you want the villain of the piece, look no further than {subject}.",
 	"opinion_word_doubt": "Though I'd not print every line {subject} feeds you without checking the proofs.",
 	"opinion_friend_clear": "{subject} is a dear friend of mine, and I'd wager my best tale they've no part in this—fondness duly noted.",
@@ -119,13 +120,13 @@ const LINES = {
 	"apology_skeptical": "A charmingly performed apology! Though I suspect you'd play the exact same hand again.",
 	"apology_grudging": "Ah, words are cheap coin in this tavern, my friend, though I heard you.",
 	"guess_1": "Ah, a guessing game! Sadly, what my gift is remains behind the curtain.",
-	"guess_2": "My friend, you're grasping at straws—it quite spoils the suspense, and my patience!",
-	"guess_3": "Why do you keep shouting titles from the script at me?",
+	"guess_2": "I knew a fellow who guessed at the end of every story. Nobody told him a second one. Leave it be, my friend.",
+	"guess_3": "You can't shout out every part in the play and wait for me to bow!",
 	"hint_stall_watch": "Patience, my friend! Give the story a day or two to ripen, and watch {subject}.",
 	"hint_stall_wait": "A storyteller cannot be rushed before the cue! Ask me again another time.",
 	"fear_gift_refusal": "Were I to name my role in the first act, my friend, I wouldn't survive to the finale! I'll save the reveal for when it matters most.",
 	"request_ward": "Grace my door with your ward tonight, and the curtain rises on my gift!",
-	"request_vigil": "Mark my words, {name} has a part in this play we've yet to see. Watch their house on {block} tonight, and see if they make an exit in the dark. Do that, and the curtain rises on my gift!",
+	"request_vigil": "Mark my words, {name} has a part in this we've yet to see. Watch their house on {block} tonight, and see if they go out. Do that, and the curtain rises on my gift!",
 	"request_confidence": "I shall share the secret, my friend, if you swear not to spoil it to the crowd just yet!",
 	"request_declined": "Alas, then the secret stays behind the curtain!",
 	"protect_wait_tomorrow": "Guard the stage tonight, my friend, and tomorrow morning you shall have the whole tale!",
@@ -153,21 +154,21 @@ const LINES = {
 	"release_confidence_public": "Secrets belong on the stage tonight—let the whole hall hear it!",
 	"gallows_confirm_role": "I leave the stage as I lived upon it: I am the {role}!",
 	"gallows_parting_suspect": "When the curtain falls on me, look to {suspect}!",
-	"trace_fit_locations": "Half our cast parades through {places} every week! Producing {item} is a prop, my friend, not a confession!",
+	"trace_fit_locations": "Half our cast parades through {places} every week! Finding {item} doesn't give me the leading role in a murder.",
 	"trace_fit_connection": "Sharing scenes or civil acquaintance with {victim} hardly casts me as the villain!",
 	"trace_not_me": "Ah, a clue from someone else's wardrobe entirely!",
 	"trace_point_haunt": "Should your search lead to {loc}, cast your eye toward {target}, a regular fixture there off-duty.",
 	"trace_point_work": "{target} plies their trade at {loc}; the prop fits their hand as well as any!",
 	"trace_point_connection": "{target} had ties to that very cottage as well, if you're surveying the players.",
 	"pressed_multi_trace_case": "You stitch stray stage-props from half the village into a noose! Any shadow abroad that night could have tracked them in or planted them as a frame-up!",
-	"circumstantial_hub_landed": "Paired with your main act, those shadowy dealings around {target} are devilishly hard to wave aside!",
+	"circumstantial_hub_landed": "On its own it fades into the background, but with the rest of your case behind it, I can't wave {target}'s dealings away!",
 	"circumstantial_smear_pushback": "Atmosphere and side-glances make lively theater, my friend, not a real case.",
 	"opinion_refuse": "Ah, a gentleman never reviews the rest of the cast unprompted!",
 	"tell_haunt": "When {subject} steps offstage from work, check {places}.",
 	"tell_haunt_dead": "Whether it serves the plot I can't say, but {subject} used to while away their offstage hours at {places}.",
 	"tell_sighting_dead": "Whether it serves the plot I can't say, but here's {subject}'s last scene as I saw it:",
 	"admitted_plain_account": "I was abroad {when}, on {block}—that much of the tale is yours. The rest stays in the wings.",
-	"ask_about_dead": "{subject} has taken their final bow, alas.",
+	"ask_about_dead": "{subject}'s gone. I keep telling stories about them. It helps, a little.",
 	"tell_trait_friend": "A gem, our {subject}—thoroughly {words}!",
 	"tell_trait_neutral": "By my read of the room, {subject} is {words}.",
 	"tell_trait_rival": "Between us, {subject} plays the part a touch {words}.",
@@ -194,6 +195,8 @@ const LINES = {
 	"chime_other": "Pretty tale! I'd cast {name} instead.",
 	"chime_no_hang": "A true tale, but no gallows!",   # Michael, Dec 22
 	"chime_would_hang": "A shaky tale, but the gallows all the same!",   # Michael, Dec 22
+	"chime_moved_on": "Ah, but the plot turns to {name}!",   # Michael, Dec 29
+	"reply_moved_on": "But here's the twist: it's {name} I'm watching now, more than {target}!",   # Michael, Dec 29
 	"augur_reading_hot": "Hot, friends! In the {phase} of {day}, at {building}, the Demon shared the very stage with me!",
 	"augur_reading_warm": "Warm! In the {phase} of {day}, at {building}, evil lurked just off stage.",
 	"augur_reading_cold": "Cold. In the {phase} of {day}, at {building}, no villain set foot in my scene.",
@@ -208,16 +211,23 @@ const LINES = {
 	"gainsayer_minion": "You can strike one name off the list of horrors: there's no {minion} in this town!",
 	"gainsayer_burden": "Here's a curious bit of news: nobody here is {burden}. Not one of us!",
 	"gainsayer_person": "Would you like to know who isn't the Demon? {person}! What else they may be, I couldn't tell you.",
+	# The Coroner (Michael, Dec 25; docs/design/coroner_lines.md).
+	"coroner_chose": "A secret, my friend: I've chosen {target}! If their tale ends too soon, I'll learn every gift that had a part in it.",
+	"coroner_wont_say": "I've chosen, but the name stays in the wings! If the Demon learns whose ending I'm waiting for, it'll write a different one, and I'll have no tale to tell.",
+	"coroner_good": "{target} was good, a true heart to the last!",
+	"coroner_evil": "{target} was evil, for all the fine show they gave us!",
+	"coroner_list": "And these gifts had a part in their tale: {roles}.",
+	"coroner_none": "And no gift ever had a part in their tale. Not so much as a walk-on!",
+	"coroner_off_list": "{claimant} says they read {target}? Then somebody's missing from my cast, because there's no {role} in it!",
+	"coroner_vouch": "I can vouch for that, friends! {coroner} whispered {target}'s name to me on {day}, before the curtain ever fell!",
 	"gainsayer_callout": "It's a fine tale, {claimant}, but nobody here is {burden}. My gift told me so the very first night.",
 	"gainsayer_callout_objection": "Nobody {burden}? Well, that's awkward, because I am! I'm afraid your gift has spun you a tale.",
 	"gainsayer_callout_answer": "I'd love to be wrong, for your sake. But that's what I learned, and one of us has the story crooked.",
 	"day_only_here": "Only the good company you see right before you!",
 	"day_you_were_there": "And who should be there beside me but you! Was my company so dull?",   # Michael, Dec 22
 	"duty_warden": "Standing sentinel at {target}'s door beneath the stars!",
-	"duty_nightwatch": "Keeping faithful watch over {block}!",
-	"nightwatch_withhold": "You have the stage I watched; the players I saw upon it must wait!",
-	"duty_wakeman": "Keeping the wake upon {block}, a lone figure in the dark!",
-	"wakeman_withhold": "The stage I'll grant you! The name I carried off it must wait for a later act.",
+	"duty_nightwatch": "Keeping the watch upon {block}, a lone figure in the dark!",
+	"nightwatch_withhold": "The stage I'll grant you! The name I carried off it must wait for a later act.",
 	"duty_lamplighter": "Tending the lamps from lane to lane to hold back the dark!",
 	"duty_medium_hearth": "Keeping solemn company at {target}'s cold hearth, communing with the departed.",
 	"duty_medium_plain": "Keeping solemn company with the departed, as my gift asks.",
@@ -228,7 +238,6 @@ const LINES = {
 	"approach_open_gossip": "Lean in—this next bit is too good to miss.",
 	"approach_frame_warn": "And keep {subject} in your sights! {reason}",
 	"gossip_secret": "A delicious little secret between us: {subject} {secret}! That explains the midnight strolls.",
-	"gossip_empty": "...Alas, my grand scoop evaporated into tavern grumbling over the price of bread!",
 	"gossip_reading": "{source} let slip they play the {role}, and told me {report}!",
 	"gossip_sighting": "{source} tells me {subject} was spotted out on {block} {night}!",
 	"gossip_meeting": "{source} tells me {a} and {b} were seen chatting at {place}, {when}!",
@@ -246,6 +255,8 @@ const LINES = {
 	"present_reject_would_hang": "I've heard better tales, friend. No matter: I already mean to see {target} hang!",   # Michael, Dec 22
 	"present_unmoved": "A neat bit of staging, yet those accounts don't shift my view of {target}.",
 	"present_already": "You're preaching to the converted on {target}; I'd already written them into that very part!",
+	"present_nothing_new": "Well told, my friend! But I'd already heard every verse of it.",   # Michael, Dec 27
+	"present_nothing_new_no_hang": "Well told, my friend! But I knew every verse of it already, and I'd still not hang {target}.",   # Michael, Dec 27
 	"present_alt_accept": "Mind you, {demon} could still be our Demon with {accomplice} playing accomplice, yet your case rings true enough to change how I see {target}!",
 	"present_alt_partial": "You've moved me a touch on {target}, though I still cast {demon} as the likelier Demon, with {accomplice} in the dark plot too.",
 	"present_alt_reject": "For my coin, I still suspect {demon} is the Demon of this piece, and {accomplice} is likely evil too!",
@@ -260,6 +271,7 @@ const LINES = {
 	"present_points_elsewhere": "Far from pinning {target}, those clues swing the spotlight straight toward {rival}!",
 	"present_points_elsewhere_clear": "Far from clearing {target}, those clues swing the spotlight straight toward {rival}!",
 	"present_weighs_against": "Alas, those clues point away from that conclusion on {target}!",
+	"present_still_would_hang": "And yet, friend, I still mean to see {target} hang!",   # Michael, Dec 27
 	"present_conflict_weighing": "Those tales collide head-on, so I'm weighing which narrator has led us astray.",
 	"present_conditional": "The finale only lands if we grant the extra leaps you've written in!",
 	"present_lost_thread": "A labyrinthine plot! Halfway through the turns you lost me, though perhaps a sharper eye sees it.",
@@ -274,6 +286,7 @@ const LINES = {
 	# What moved them, after their answer to a case: approved by Michael, Dec 23.
 	"reason_cards": "The turn in the tale, for me, is {cause}.",
 	"reason_two": "The turn in the tale is {cause}, with {second} hard on its heels.",
+	"reason_clash": "The turn in the tale is {cause}, for it quarrels with {second}.",
 	"reason_beside_own": "You see, I came to your tale already knowing something, and the two belong together.",
 	"reason_together": "No single scene does it, my friend. It's the whole tale, told at once.",
 	"reason_cards_against": "Ah, but {cause} turns the tale the other way for me.",
@@ -291,9 +304,9 @@ const LINES = {
 	"greet_neutral": ["Ah, our investigator enters stage left! What's the inquiry?", "Well met! Gathering threads for the next act?", "Step closer! What puzzle brings you round this hour?"],
 	"greet_cold": ["Back for an encore, are we? Keep it brisk, then.", "Not my favorite scene partner today, I confess. State your business."],
 	"greet_warm": ["Aha, the very soul I hoped would drop by! Pull up a chair and talk to me.", "Welcome, my friend! Always a pleasure comparing notes with a sharp mind."],
-	"greet_friend_killed": "No curtain call for poor {victim}... a dear friend gone in the dark. Help me see this fiend unmasked.",
-	"greet_after_murder": "A grim dawn after losing {victim}. Even my spirits are hard-pressed to find a light note this morning.",
-	"greet_after_execution": "Watching {executed} take that final drop... a heavy chapter for this town. Where does our inquiry turn?",
+	"greet_friend_killed": "I had a story saved up for {victim}. I'd been looking forward to telling it. Ask me what you came to ask.",
+	"greet_after_murder": "{victim}'s dead. I've a story for most mornings, but not for this one.",
+	"greet_after_execution": "We hanged {executed}. I've told a great many stories with a hanging in them. It's another thing when you knew them.",
 	"greet_after_friction": "Ah. After the turn you played on me earlier, forgive me if the applause is muted. What now?",
 	"greet_after_protection": "Still drawing breath thanks to good warding! You've earned a front-row seat to anything I can help with.",
 	"hint_why_empty_1": "Alas, there is no encore to that tale; I've nothing more to tell!",
@@ -415,6 +428,7 @@ const LINES = {
 	"ward_thanks_quiet": "And happily, the Demon never took the stage at my door.",
 	"ward_thanks_other_victim": "But it did nothing for poor {name}, and there's no fine way to say that.",
 	"sighting_borrowed_face": "And yet {name} is proven good! So who was playing the part of {name} that night?",
+	"sighting_hanged_lead": "{subject}'s story is over, I know, but I never told you about the night I saw them out:",
 	"own_face_watch": "I kept watch on {block} {when}, and there upon the stage walked... myself! A Changeling is playing me!",   # Michael, Dec 22
 	"own_face_seen": "On {block} {when}, I saw a figure with a most familiar face: mine! A Changeling, playing me!",   # Michael, Dec 22
 	"own_face_answer": "The figure on {block} {when} was my understudy, a Changeling in my face! I watched the performance myself!",   # Michael, Dec 22
@@ -444,6 +458,7 @@ const LINES = {
 	"back_sighting_against": "{witness} told us {target} was abroad on {night}, friends, and I believe the tale!",
 	"back_contradiction_against": "There's a hole in the plot of {target}'s tale, friends, and it's already been pointed out!",
 	"back_reading_for": "Remember {reader}'s reading, friends! I believe it, and it flatters {target}.",
+	"back_pair_for": "Remember {reader}'s reading, friends! I believe it, and it may well flatter {target}.",
 	"back_home_for": "By {witness}'s account, {target} never made an entrance on {night}! I believe it, friends.",
 	"confront_deny": ["No, my friend. Whatever {reader} says about {night}, it never happened."],
 	"confront_deny_to_town": ["No, my friends. Whatever {reader} says about {night}, there's no truth in it."],   # Michael, Dec 23
@@ -469,6 +484,11 @@ const LINES = {
 	"question_reply_agree": "Ha! Great minds. I'd thought the very same of {target}.",
 	"question_reply_contradict": "{target}? Now that's a twist I can't follow.",
 	"question_reply_neutral": "Hm! I'll mull that over.",
+	"question_reply_killed": "Ah. {name}, on their last night. There's a story in that, and I don't like how it ends.",
+	# Shown last night's Lookout: someone it saw go out, against what they've claimed (Michael, Jan 1; playtest 54238).
+	"question_seen_fits": "{subject}, you say? The {role} walks at night, so it seems they're playing the part they claimed!",
+	"question_seen_clash": "{subject}? But they've cast themselves as the {role}, my friend, and the {role} has no scene at night!",
+	"question_seen_unclaimed": "{subject}, out at night! I can't tell what sort of story that is yet, my friend.",
 	"question_reply_named_me": "Me? You wound me! You can't mean it.",
 	"question_reply_named_me_good": "Me? Well! That's a kindness I shan't forget.",
 	"question_reply_vote_yes": "Splendid. I'll hold you to it.",

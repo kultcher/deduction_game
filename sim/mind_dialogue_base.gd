@@ -131,6 +131,9 @@ static func reveal_cost(w, n) -> Dictionary:
 static func say(n, text: String) -> Dictionary:
 	return _mind().say(n, text)
 
+static func say_all(n, texts: Array) -> Dictionary:
+	return _mind().say_all(n, texts)
+
 static func say_voiced(n, key: String, fallback: String, slots: Dictionary = {}) -> Dictionary:
 	return _mind().say_voiced(n, key, fallback, slots)
 

@@ -1,5 +1,6 @@
 ## Player-raised questions about a report. Never consult referee truth.
 extends RefCounted
+const CoronerList = preload("res://workshop/coroner_list.gd")
 const WatchReports = preload("res://workshop/watch_reports.gd")
 const Tuning = preload("res://sim/tuning.gd")
 const Solver = preload("res://workshop/solver.gd")
@@ -91,10 +92,13 @@ static func cause_reaches(cause: String, card: Dictionary, transmission: bool = 
 
 ## Whether poison or delusion could have reached this reading (Steward A10): every gift but a
 ## Registrar's night-0 register, which is always a valid slate (sim/roles/registrar.gd; the same
-## rule as SourceDoubt's). A Medium's transmission of it can still be mistaken.
+## rule as SourceDoubt's), and a Veteran's word of the attack it lived through, since a broken one dies of it: poisoned, Ill-Omened or
+## Delusional alike (Michael, Dec 29: "Go ahead with greying out the mistaken thing"). A Medium's transmission of either can still be mistaken.
 static func poison_reaches(card: Dictionary, transmission: bool = false) -> bool:
 	if transmission:
 		return true
+	if str(card.get("role", "")) == "veteran":
+		return false
 	var day: int = int(card.get("observed_at", {}).get("day", card.get("night", -1)))
 	return not (str(card.get("role", "")) == "registrar" and day == 0 and not card.has("relay_source"))
 
@@ -103,6 +107,9 @@ static func poison_reaches(card: Dictionary, transmission: bool = false) -> bool
 ## the reading itself, since a Seer's reading means a Seer is on the script (and it reaches
 ## only a "yes").
 static func honest_allowed(view: Dictionary, card: Dictionary, attribution: String = "") -> bool:
+	# A relay with no side picked yet: open if either side could be mistaken.
+	if card.has("relay_source") and attribution == "":
+		return honest_allowed(view, card, "original") or honest_allowed(view, card, "transmission")
 	var transmission: bool = card.has("relay_source") and attribution == "transmission"
 	var mods: Array = view.get("world_options", {}).get("modifiers", ["marked"])
 	var causes: Array = ["red_herring"]
@@ -162,6 +169,11 @@ static func passing_on_mode(view: Dictionary, card: Dictionary, mode: String) ->
 static func delusion_possible(view: Dictionary) -> bool:
 	return "delusional" in view.get("world_options", {}).get("modifiers", ["delusional"])
 
+## Whether the reader of `card` could have been Delusional all along: on the script, and not a Veteran who lived to tell of an attack
+## (Michael, Dec 29). A Registrar's night-0 register is still open to it, since the call covers its other readings.
+static func delusional_allowed(view: Dictionary, card: Dictionary) -> bool:
+	return delusion_possible(view) and str(card.get("role", "")) != "veteran"
+
 ## The readings a "Delusional all along" call on `id` covers: every reading in `cards` the
 ## same reader told themselves (relays aside), the called one first. A reading Delusion can't
 ## reach is left out: a Registrar's night-0 register is always a valid slate (#729), so the call
@@ -180,7 +192,7 @@ static func valid(view: Dictionary, id: String, value) -> bool:
 	# "Delusional all along" (Michael, Nov 22): on one reading it covers all of that reader's
 	# readings in the case (assess groups them), so it needs no group, but it needs Delusional
 	# on the script.
-	if value is Dictionary and value.get("mode") == "delusional" and not delusion_possible(view):
+	if value is Dictionary and value.get("mode") == "delusional" and not delusional_allowed(view, card):
 		return false
 	if card.has("relay_source"):
 		var attribution: String = str(value.get("attribution", "")) if value is Dictionary else ""
@@ -215,6 +227,9 @@ static func assess(view: Dictionary, value: Dictionary, listener: Dictionary, ca
 	var selected: Dictionary = value.get("reading_challenges", {})
 	if selected.is_empty():
 		return {"reports": {}, "sources": {}, "results": []}
+	# The player's word that a reading is a lie (SharedLedger._add_lie_word) counts by itself. It's no ground for the
+	# call it repeats: read here, a call with nothing behind it would prove itself.
+	cards = cards.filter(func(c): return not c.has("lies"))
 	var input = [view.people, view.get("timeline", {}), view.get("live_activity", false), view.get("world_options", {}), view.evil_count, selected, cards, listener.knowledge, listener.suspicion, listener.npc_trust, listener.trust,
 		listener.get("reading_reliability", {}), view.get("script_minions", []), value.get("reasons", {}), listener.get("player_credibility", -1.0), player_judgement, preload("res://workshop/live_activity.gd").summon_reach(view), value.get("cards", [])]
 	var key = hash(input)
@@ -234,7 +249,7 @@ static func assess(view: Dictionary, value: Dictionary, listener: Dictionary, ca
 		var teller: String = str(report.relay_source) if attribution == "transmission" else str(report.source)
 		var teller_night: int = int(report.get("relay_observed_at", {}).get("day", -1)) if attribution == "transmission" else int(report.get("night", -1))
 		if teller_night < 0 and attribution == "original":
-			# A relayed morning reading (an Executor's) carries night -1: its day is when it was
+			# A relayed morning reading (a Coroner's) carries night -1: its day is when it was
 			# read (Codex, #195), as for a Gravedigger's day below.
 			teller_night = int(report.get("observed_at", {}).get("day", -1))
 		# All challenges share the listener's baseline. Filter the hypothetical good
@@ -281,7 +296,7 @@ static func assess(view: Dictionary, value: Dictionary, listener: Dictionary, ca
 			# listener's own, against it). Lie calls only (Michael, Dec 21; playtest 73956).
 			if not conflict and challenge.mode == "lying" and str(report.get("role", "")) == "lamplighter" and report.get("data", {}).has("count"):
 				conflict = not alone.worlds.is_empty() and alone.movement_ok and LiveFactors.count_ruled_out(view, report, grounds + [report], str(listener.get("id", "")))
-			if conflict and attribution != "transmission" and report.get("role", "") in ["nightwatch", "wakeman", "warden", "medium", "lamplighter"]:
+			if conflict and attribution != "transmission" and report.get("role", "") in ["nightwatch", "warden", "medium", "lamplighter"]:
 				var duty_probe: Dictionary = report.duplicate(true)
 				duty_probe["duty_only"] = true
 				var duty_together = Solver.solve(view, grounds + [duty_probe], {}, {}, listener.knowledge)
@@ -385,12 +400,12 @@ static func assess(view: Dictionary, value: Dictionary, listener: Dictionary, ca
 					accuracy_agreement = maxf(accuracy_agreement, 0.9 * hearing)
 					cause_agreement = accuracy_agreement
 					note = "No such public execution happened that night; impairment cannot explain that Gravedigger report."
-			if attribution != "transmission" and report.role == "executor" and report.data.has("role") and view.has("timeline"):
+			if attribution != "transmission" and CoronerList.told(report) and view.has("timeline"):
 				var ex_obs_d: int = int(report.get("observed_at", {}).get("day", -1))
 				if not preload("res://workshop/live_history.gd").died_before_morning(view, str(report.data.get("target", "")), ex_obs_d):
 					accuracy_agreement = maxf(accuracy_agreement, 0.9 * hearing)
 					cause_agreement = accuracy_agreement
-					note = "That person had not just died before that morning; impairment cannot explain that Executor report."
+					note = "That person had not just died before that morning; impairment cannot explain that Coroner report."
 			if attribution != "transmission" and report.source != listener.id and report.role == listener.knowledge.get("own_role", ""):
 				cause_agreement = hearing # firsthand knowledge of a unique gift claim
 				note = "They claim the unique gift I know I hold. Impairment cannot explain that role claim."
@@ -586,7 +601,33 @@ static func poison_chance(view: Dictionary, listener: Dictionary, night: int, re
 	var base: float = _base_poison_chance(view, listener, night)
 	if reader == "" or base <= 0.0:
 		return base
-	return _outing_poison_chance(view, listener, night, reader, base)
+	return _listed_poison_chance(view, listener, night, reader, _outing_poison_chance(view, listener, night, reader, base))
+
+## `p`, the chance `reader` was poisoned on `night`, after a Coroner's list of the abilities that worked on them (docs/roles/coroner.md;
+## Michael, Dec 25), as far as the listener trusts that Coroner and whoever passed the list on. With the Poisoner on it they were poisoned at least once, no telling
+## when, so each night's chance is shared out over the nights they lived. A whole list without it says they never were.
+static func _listed_poison_chance(view: Dictionary, listener: Dictionary, night: int, reader: String, p: float) -> float:
+	var me: String = str(listener.get("id", listener.get("knowledge", {}).get("self", "")))
+	var best: Dictionary = {}
+	var trust: float = 0.0
+	for c in view.get("cards", []):
+		if c.get("quoted", false) or c.get("testimony_only", false) or not CoronerList.told(c) or str(c.data.target) != reader or not c.data.has("roles"):
+			continue
+		var t: float = CoronerList.trusted(c, me, listener.get("npc_trust", {}))
+		if t > trust:
+			trust = t
+			best = c.data
+	if best.is_empty() or not ("poisoner" in best.roles or CoronerList.whole(best)):
+		return p
+	if not "poisoner" in best.roles:
+		return p * (1.0 - trust)
+	var History = preload("res://workshop/live_history.gd")
+	var never: float = 1.0
+	var n: int = 0
+	while n <= int(view.get("day", 0)) and History.alive_at_night(view, reader, n):
+		never *= 1.0 - (p if n == night else _base_poison_chance(view, listener, n))
+		n += 1
+	return lerpf(p, clampf(p / maxf(1.0 - never, 0.000001), 0.0, 1.0), trust)
 
 static func _base_poison_chance(view: Dictionary, listener: Dictionary, night: int) -> float:
 	if night < 0 or not poisoner_possible(view):

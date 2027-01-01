@@ -35,6 +35,7 @@ func _init() -> void:
 	_test_declared_demon_and_scion_split()
 	_test_case_eval_end_to_end()
 	_test_smarter_evil_bluffs()
+	_test_keeps_its_cover()
 	if failures.is_empty():
 		print("ALL PASS (test_monitor_rework)")
 		quit(0)
@@ -403,6 +404,7 @@ func _test_smarter_evil_bluffs() -> void:
 	dead_good.death_day = 1
 
 	var mdef = C.role_def("monitor")
+	mn.talked_with.clear()   # by hand: once they've talked, a teammate's agreed bluff may be named (_backs_a_teammate; Michael, Dec 30)
 	var leaked_sg: bool = false
 	var named_dead: bool = false
 	var named_mate_bluff: bool = false
@@ -527,3 +529,70 @@ func _test_smarter_evil_bluffs() -> void:
 	var sw_town: bool = MindMeeting.switch_taken_bluff(w, mn)
 	_check(not sw_player and not sw_town and str(w.evil_plan["bluffs"][mn.id]) == "archivist",
 		"Evil that shared a window sighting via player|saw: or town|sighting: does not audible into Monitor")
+
+
+## Someone has claimed the Lamplighter before the town, who passes every house: a bluffing Monitor names one rather than say nobody walked
+## (Michael, Dec 27; playtest 76676, Constance). Unless evil is framing that person.
+func _test_keeps_its_cover() -> void:
+	const FixtureSeeds = preload("res://tools/fixture_seeds.gd")
+	var found: Dictionary = FixtureSeeds.search_deal(func(g):
+		var lamp: Array = g.w.living_good().filter(func(m): return m.role == "lamplighter")
+		return {"lamp": lamp[0].id} if not lamp.is_empty() else {}, 10)
+	_check(not found.is_empty(), "a deal with a Lamplighter")
+	if found.is_empty():
+		return
+	var w = found.g.w
+	var lamp = w.by_id[found.lamp]
+	var n = w.evil_team().filter(func(m): return m.id != w.demon_id)[0]
+	w.evil_plan["bluffs"][n.id] = "monitor"   # injected: the deal may have given it another
+	w.day = 1
+	w.phase = C.NIGHT
+	var mdef = C.role_def("monitor")
+	var other = w.living_good().filter(func(m): return m != lamp and m.home_block != n.home_block)[0]
+	for id in ["demon_frame", "minion_frame", "scapegoat"]:
+		w.evil_plan[id] = other.id   # injected: whom evil frames, first someone else, then the Lamplighter
+	var tell := func() -> Dictionary:
+		var c: Dictionary = {"nobody": 0, "lamplighter": 0}
+		for i in 60:
+			var d: Dictionary = mdef.generate_bluff_reading(w, n, w.evil_plan, str(w.evil_plan.scapegoat), w.demon(), []).entry.data
+			var k: String = str(d.get("role", "")) if d.walked else "nobody"
+			c[k] = int(c.get(k, 0)) + 1
+		return c
+	var before: Dictionary = tell.call()
+	_check(before.nobody > 0, "nobody has claimed it: it may say nobody walked (%s)" % str(before))
+	FixtureSeeds.inject_claim(lamp, "lamplighter")
+	var after: Dictionary = tell.call()
+	_check(after.nobody == 0 and after.lamplighter == 60, "one has: it says a Lamplighter passed (%s)" % str(after))
+	for id in ["demon_frame", "minion_frame", "scapegoat"]:
+		w.evil_plan[id] = lamp.id
+	var framed: Dictionary = tell.call()
+	_check(framed.nobody > 0, "evil frames the Lamplighter: it may still say nobody walked (%s)" % str(framed))
+	_backs_a_teammate(mdef, w, n, other)
+
+
+## A teammate's agreed bluff counts before it's claimed, once the two have talked (Michael, Dec 30: "Go with option A on Monitor"; playtest 97629, note 9).
+func _backs_a_teammate(mdef, w, n, frame) -> void:
+	var mate = w.evil_team().filter(func(m): return m != n)[0]
+	for m in w.npcs:   # set by hand: nobody has claimed anything
+		m.claim_public = false
+		m.claimed_role = ""
+		m.max_tier = 0
+	for id in ["demon_frame", "minion_frame", "scapegoat"]:
+		w.evil_plan[id] = frame.id
+	w.public_claims.clear()
+	n.known_claims.clear()
+	n.intel.clear()
+	n.info_log.clear()
+	w.evil_plan["bluffs"][mate.id] = "lamplighter"   # injected: the agreed bluff
+	var tell := func() -> Array:
+		return range(60).map(func(_i):
+			var d: Dictionary = mdef.generate_bluff_reading(w, n, w.evil_plan, frame.id, w.demon(), []).entry.data
+			return str(d.get("role", "")) if d.walked else "nobody")
+	n.talked_with.erase(mate.id)
+	var apart: Array = tell.call()
+	_check(apart.has("nobody") and not apart.has("lamplighter"), "they haven't talked: it may say nobody walked, and never names the teammate's bluff")
+	n.talked_with[mate.id] = 0
+	_check(tell.call().all(func(x): return x == "lamplighter"), "they have: it says a Lamplighter passed")
+	for id in ["demon_frame", "minion_frame", "scapegoat"]:
+		w.evil_plan[id] = mate.id   # injected: evil has given the teammate up
+	_check(tell.call().has("nobody"), "not for one evil is framing")

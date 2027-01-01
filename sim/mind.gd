@@ -18,6 +18,26 @@ extends "res://sim/mind_ledger.gd"
 static func say(n, text: String) -> Dictionary:
 	return {"speaker": n.id, "name": n.name, "text": Dialogue.apply_tics(n.id, text, _tic_memory(n))}
 
+## Several reports said as one line. The words are `say`'s; `parts` is the same text cut where each report begins, so a
+## dialogue window can set them apart (Michael, Dec 31: "it's easy to miss some lines").
+static func say_all(n, texts: Array) -> Dictionary:
+	var line: Dictionary = say(n, " ".join(PackedStringArray(texts)))
+	var parts: Array = []
+	var from: int = 0
+	var due: int = 0   # where the next report should begin; a trimmed verbal habit can bring it forward a little
+	for i in range(1, texts.size()):
+		due += str(texts[i - 1]).length()
+		var at: int = line.text.find(" " + str(texts[i]).left(12), maxi(from + 1, due - 24)) if str(texts[i]) != "" else -1
+		if at > 0:   # not found: how it opens was trimmed too, so it stays with the one before
+			parts.append(line.text.substr(from, at - from))
+			from = at + 1
+			due = from
+		else:
+			due += 1
+	if not parts.is_empty():
+		line["parts"] = parts + [line.text.substr(from)]
+	return line
+
 ## Tic counts live with the speaker's dialogue memory; a bare speaker record (tools, UI
 ## previews) has none, so nothing is capped for it.
 static func _tic_memory(n) -> Dictionary:
@@ -94,7 +114,7 @@ static func _challenged(n, response: Dictionary, card: Dictionary) -> Dictionary
 			# sighting. Someone else's sighting of the speaker (the player's vigil, a
 			# neighbour's window) gets the plain opener (playtest 89077, finding 2).
 			var own_sighting: bool = str(card.get("source", "")) == n.id
-			var is_visual: bool = own_sighting and (card.get("kind", "") in ["sighting", "vigil"] or (card.get("kind", "") == "info" and card.get("role", "") in ["nightwatch", "wakeman"]))
+			var is_visual: bool = own_sighting and (card.get("kind", "") in ["sighting", "vigil"] or (card.get("kind", "") == "info" and card.get("role", "") == "nightwatch"))
 			var rephrased: Dictionary = line.duplicate(true)
 			rephrased["text"] = voiced(n, "doubted", line["text"], fact_id(card), {"challenged": true, "visual": is_visual})["text"]
 			response["lines"][i] = rephrased

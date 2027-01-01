@@ -9,9 +9,11 @@ signal cards_dropped(numbers: Array)     # board cards dragged onto the Workshop
 signal removal_requested(id: String)     # a card dragged out past the left edge
 signal file_requested(id: String)        # a premise's own File button
 signal link_cancelled
+signal cut_requested(edge: Dictionary, at: Vector2)   # a string right-clicked (Michael, Dec 26)
 signal field_requested(id: String, field: String)  # a field on a card was clicked
 signal group_removal_requested(ids: Array)   # Delete with a box selection (Nov 10)
 signal background_context_requested(at: Vector2)   # a right-click (not a drag) on empty canvas
+const CaseNews = preload("res://game/case_news.gd")
 const CardLayout = preload("res://ui/workshop_card_layout.gd")
 const CanvasSkin = preload("res://ui/theme.gd")
 const EvidenceContext = preload("res://ui/evidence_context.gd")
@@ -22,8 +24,12 @@ const UITheme = preload("res://ui/theme.gd")
 const TraceSolver = preload("res://workshop/trace_solver.gd")
 const LocationSolver = preload("res://workshop/location_solver.gd")
 const TraceTooltip = preload("res://ui/trace_tooltip.gd")
+const WorkerGuard = preload("res://ui/worker_guard.gd")
+const GradeTip = preload("res://ui/workshop_grade_tip.gd")
 const TermDefs = preload("res://ui/term_defs.gd")
 const AssumptionCards = preload("res://ui/workshop_assumptions.gd")
+const WorkshopString = preload("res://ui/workshop_string.gd")
+var strings: WorkshopString = WorkshopString.new()   # the links, as string and tacks (Michael, Dec 26)
 var model
 var zoom = 0.85
 var pan = Vector2(50, 10)
@@ -59,12 +65,19 @@ var put_away: Dictionary = {}       # assumption id -> true (a tab) or false (op
 var assumed_at: Array = []          # where each is on screen
 var needed: Dictionary = {}         # card id -> the unmade choices on it that can matter (game/case_choices.gd)
 var badges: Dictionary = {}   # id -> {category, text, reason, ready, issues} from the test juror
+var _tip_case: String = ""        # the premise whose grade the tooltip under the pointer is for
+var _grade_tip: Dictionary = {}   # that tooltip, while it's up: {"case", "text", "label"}
 var clashing: Dictionary = {} # card ids the test juror says clash with the chosen explanation
 var gather_set: Callable     # (person) -> their circumstantial record (game/circumstantial_set.gd), for a card that holds some
 var detail_label: Callable    # (node) -> {text, icon}: the premise's extra field, if any
 const PREMISE_H = 236.0
 const STRENGTH_COLORS = {"empty": Color("8a8378"), "contradicts": Color("b55a4c"), "none": Color("8a8378"), "weak": Color("c98a3d"), "moderate": Color("c9b03d"), "strong": Color("5f9a55"), "damning": Color("3e7f47")}
 const STRENGTH_TEXT = {"empty": "No evidence", "contradicts": "Argues against", "none": "Negligible", "weak": "Weak", "moderate": "Moderate", "strong": "Strong", "damning": "Damning"}
+
+## The grade in words, first in its tooltip (Michael, Dec 27).
+const GRADE_SAYS = {"contradicts": "To an average townsperson, this case argues against the premise.", "none": "To an average townsperson, this case doesn't support the premise.",
+	"weak": "To an average townsperson, this case weakly supports the premise.", "moderate": "To an average townsperson, this case moderately supports the premise.",
+	"strong": "To an average townsperson, this case strongly supports the premise."}
 
 ## The top tier (Michael, Nov 19): "Damning" on an accusing premise, "Conclusive" on any other,
 ## a deeper green with the gold of the portrait ring around it.
@@ -75,10 +88,23 @@ const CONCLUSIVE_LINE = "This case is conclusive: an ordinary townsperson would 
 ## A lie call the town weighs as one word against another (Lantern's draw; Michael, Nov 19).
 ## A weak or contrary accusation whose evidence points more at someone else (Michael, Nov 20).
 const POINTS_ELSEWHERE_TIP = "This evidence may say more about someone else than about %s."
+## A card the case doesn't use: nothing ties it to the premise. It looks set aside, and says so on hover (the look and the words: Michael, Dec 31; playtest 54238).
+const OUTSIDE = "This card isn't in your case yet."
+const SET_ASIDE = Color(0.17, 0.11, 0.08, 0.34)   # the board showing through it
+var outside: Dictionary = {}   # the cards that are, by id, since the canvas was last drawn
+const LOOSE = "Not linked: this challenge does nothing"   # approved by Michael, Dec 29
+const LOOSE_TIP = "No string joins this challenge to anything, so your case leaves it out. Link it to the premise it supports, or remove it."   # approved by Michael, Dec 29
 const STAND_OFF = "Stand-off"
 const STAND_OFF_TIP = "One word against another. Most will wait for more, but a few may take your side."
 var font: Font = CanvasSkin.serif()
 const WIDTH = 300.0
+
+func _init() -> void:
+	strings.setup(self)
+	add_child(strings)
+	mouse_exited.connect(func():
+		if strings.point_at(null):
+			strings.render())
 
 func _ready() -> void:
 	clip_contents = true
@@ -137,7 +163,7 @@ func body(id: String) -> Array:
 		if card.role == "seer":
 			result.append("Registration: " + str(node.answers.get(card.id, {}).get("registration", "? Any valid cause")).replace("_", " ").capitalize())
 	for edge in model.links:
-		if edge.to == id and edge.kind == "explains_outing":
+		if edge.kind == "explains_outing" and id in [edge.from, edge.to] and model.outing_ends(edge)[-1] == id:
 			result.append("Linked role claim could explain this outing.")
 	return result
 
@@ -189,12 +215,11 @@ func _screen(rect: Rect2) -> Rect2:
 	return Rect2(rect.position * zoom + pan, rect.size * zoom)
 
 func _draw() -> void:
-	draw_rect(Rect2(Vector2.ZERO, size), Color("171f29"))
-	var spacing = 40.0 * zoom
-	for x in range(int(fposmod(pan.x, spacing)), int(size.x), maxi(1, int(spacing))):
-		for y in range(int(fposmod(pan.y, spacing)), int(size.y), maxi(1, int(spacing))):
-			draw_circle(Vector2(x, y), 1.0, Color("2b3540"))
+	if WorkerGuard.stands_in(self):
+		return   # looking cards up fills the solver's caches, which the command uses too (Argon on #1583)
+	strings.board()
 	if model == null:
+		strings.render()
 		return
 	hit.clear()
 	fields.clear()
@@ -204,33 +229,19 @@ func _draw() -> void:
 	for id in model.nodes:
 		if not model.nodes[id].has("merged"):
 			hit[id] = _screen(world_rect(id))
+	outside = _set_aside()
+	strings.refresh()
+	strings.render()
 	var link_labels: Array = []
-	for edge in model.links:
-		if not hit.has(edge.from) or not hit.has(edge.to):
-			continue
-		var a: Rect2 = hit[edge.from]
-		var b: Rect2 = hit[edge.to]
-		var up = a.get_center().y > b.get_center().y
-		var start = Vector2(a.get_center().x, a.position.y if up else a.end.y)
-		var end = Vector2(b.get_center().x, b.end.y if up else b.position.y)
-		var color = Color("c5a869") if edge.kind == "supports" else (Color("c0392b") if edge.kind == "contradicts" else Color("6aabb1"))
-		var points = PackedVector2Array()
-		for i in range(25):
-			var t = float(i) / 24.0
-			points.append(start.bezier_interpolate(start + Vector2(0, -65 if up else 65), end + Vector2(0, 65 if up else -65), end, t))
-		draw_polyline(points, color, 2.0, true)
-		var direction = (end - points[23]).normalized()
-		draw_colored_polygon(PackedVector2Array([end, end - direction * 10 + direction.orthogonal() * 5, end - direction * 10 - direction.orthogonal() * 5]), color)
-		if edge.kind == "explains_outing":
-			link_labels.append({"at": points[12], "text": "could explain outing", "fs": 14, "color": color})
-		elif edge.kind == "read_together":
-			link_labels.append({"at": points[12], "text": "read together", "fs": 13, "color": color})
-		elif edge.kind == "contradicts":
-			link_labels.append({"at": points[12], "text": "contradicts", "fs": 13, "color": color})
-		elif edge.kind == "given":
-			link_labels.append({"at": points[12], "text": "given " + model.title(edge.from), "fs": 13, "color": color})
+	for l in strings.labels:
+		var words: Array = {"explains_outing": ["could explain outing", 14], "read_together": ["read together", 13],
+			"contradicts": ["contradicts", 13], "given": ["given " + model.title(l.edge.from), 13]}.get(l.edge.kind, [])
+		if not words.is_empty():
+			link_labels.append({"at": l.at, "text": words[0], "fs": roundi(words[1] * clampf(zoom * 1.25, 0.75, 1.0)), "color": l.color})
 	for id in hit:
 		_draw_card(id, hit[id])
+		if outside.has(id):
+			draw_style_box(CanvasSkin.flat(SET_ASIDE, Color.TRANSPARENT, 0, 6, 0), hit[id].grow(5.0 * zoom))   # its gold frame too
 		for ring in needed_rings(id):
 			draw_style_box(CanvasSkin.flat(Color.TRANSPARENT, NEEDED_GOLD, 3, 8, 0), ring)
 	AssumptionCards.draw(self)
@@ -241,8 +252,6 @@ func _draw() -> void:
 		var lrect = Rect2(lbl["at"] - Vector2(lw / 2.0, lh / 2.0), Vector2(lw, lh))
 		draw_style_box(CanvasSkin.flat(Color(0.09, 0.12, 0.16, 0.9), lbl["color"].darkened(0.35), 1, 6, 0), lrect)
 		draw_string(font, Vector2(lrect.position.x + 6.0, lrect.position.y + lfs + 1.0), lbl["text"], HORIZONTAL_ALIGNMENT_LEFT, -1, lfs, lbl["color"])
-	if linking != "" and hit.has(linking):
-		draw_line(hit[linking].get_center(), get_local_mouse_position(), Color("f3d484"), 2, true)
 	for gid in group:
 		if hit.has(gid):
 			draw_rect(hit[gid].grow(5.0), Color("7fc4ff"), false, 2.0)
@@ -258,6 +267,18 @@ func _draw() -> void:
 	if drag_out:
 		draw_rect(Rect2(Vector2.ZERO, Vector2(10, size.y)), Color(0.85, 0.3, 0.25, 0.9))
 		draw_string(font, Vector2(18, 30), "Release to remove from the Workshop", HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color(1, 0.75, 0.7))
+
+## The cards on the canvas that filing the case would leave out.
+func _set_aside() -> Dictionary:
+	var used: Array = []
+	for id in hit:
+		if model.nodes[id].kind == "premise":
+			used.append_array(model.ancestors(id))
+	var out: Dictionary = {}
+	for id in hit:
+		if not id in used:
+			out[id] = true
+	return out
 
 func _draw_card(id: String, rect: Rect2) -> void:
 	var node: Dictionary = model.nodes[id]
@@ -337,6 +358,8 @@ func _draw_premise(id: String, rect: Rect2) -> void:
 			chip_text = STRENGTH_TEXT.get(badge.category, badge.category)
 			chip_color = STRENGTH_COLORS.get(badge.category, chip_color)
 			var juror_text: String = badge.get("text", "")
+			var shown_grade: String = badge.category
+			var top_line: String = ""
 			if badge.category == "damning":
 				var top: Dictionary = top_tier(id)
 				if top.is_empty():
@@ -345,42 +368,46 @@ func _draw_premise(id: String, rect: Rect2) -> void:
 					var earned: String = CaseEval.category(float(badge.get("lr", 1.0)))
 					chip_text = STRENGTH_TEXT.get(earned, earned)
 					chip_color = STRENGTH_COLORS.get(earned, chip_color)
-					juror_text = CaseEval.category_text(earned)
+					shown_grade = earned
 				else:
 					chip_text = top.label
-					juror_text = top.line
+					top_line = top.line
 					ring = TOP_RING
-			var notes: Array = []
+			var points_away: bool = badge.get("points_elsewhere", false) and badge.get("headline", "") == ""
 			if badge.get("headline", "") != "":
 				chip_text = "Doesn't fit"
 				chip_color = Color("b55a4c")
-				notes.append(badge.headline + " The clashing cards are outlined in red.")
-			# The top tier's own lines already say who they're about, and an empty case has nobody to judge it.
-			if ring == null and juror_text != "" and badge.category != "empty":
-				juror_text = "To an ordinary townsperson, " + juror_text[0].to_lower() + juror_text.substr(1)
-			notes.append(juror_text + ("\n" + badge.reason if badge.get("reason", "") != "" else ""))
-			for c in badge.get("listener", {}).get("challenges", []):
-				notes.append(Live.lie_call_line(c, func(pid): return Solver.person_name(model.view, pid)))
-			if badge.get("change", "") != "":
-				notes.append(badge.change)
-			if badge.get("points_elsewhere", false) and badge.get("headline", "") == "":
+			if points_away:
 				chip_text += " · points elsewhere"
-				notes.append(POINTS_ELSEWHERE_TIP % Solver.person_name(model.view, str(conclusion.get("target", ""))))
 			if badge.get("town_note", "") != "":
 				# The one warning shown beside the strength itself (connections model only).
-				chip_text += " · " + {"refresh": "Refresh", "presses": "No new belief", "mostly": "Mostly heard"}.get(badge.get("town_note_kind", ""), "Already heard")
-				notes.append(badge.town_note)
-			if badge.get("raises_text", "") != "":
-				notes.append(badge.raises_text)
-			for gl in badge.get("guard_lines", []):
-				notes.append(gl)
-			notes.append("As an average townsperson would take it, hearing these cards from you: not how any one person will react.")
-			tip = "\n".join(PackedStringArray(notes))
+				chip_text += " · No new belief"
+			elif int(badge.get("old_news", -1)) > 0:   # all new says nothing (small call on Michael's behalf, Dec 28)
+				chip_text += " · " + CaseNews.SHOWN % int(badge.old_news)
+			tip = GradeTip.plain(GradeTip.lines(badge, top_line if ring != null else GRADE_SAYS.get(shown_grade, juror_text),
+				func(pid): return Solver.person_name(model.view, pid), POINTS_ELSEWHERE_TIP % Solver.person_name(model.view, str(conclusion.get("target", ""))) if points_away else "", believed_word(id, badge)))
 		var cw: float = font.get_string_size(chip_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x + 18
+		var slip_tip: Dictionary = {}
+		var room: float = WIDTH - 10.0 - 14.0 - font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x - 8.0
+		if cw > room and " · " in chip_text:
+			# Too long to sit beside the case's number: what follows the grade goes on a slip of its own, on the card's top edge.
+			var rest: String = chip_text.substr(chip_text.find(" · ") + 3)
+			chip_text = chip_text.get_slice(" · ", 0)
+			cw = font.get_string_size(chip_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x + 18
+			var rw: float = font.get_string_size(rest, HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x + 18
+			var slip = Rect2(rect.position + Vector2(rect.size.x - (rw + 10) * zoom, -20 * zoom), Vector2(rw, 24) * zoom)
+			draw_style_box(CanvasSkin.flat(chip_color, chip_color.darkened(0.3), 1, 10, 0), slip)
+			draw_string(font, slip.position + Vector2(9, 17) * zoom, rest, HORIZONTAL_ALIGNMENT_LEFT, -1, _fs(13), Color("fbf6ea"))
+			slip_tip = {"rect": slip, "text": tip, "case": id, "slip": rest}
 		var chip = Rect2(rect.position + Vector2(rect.size.x - (cw + 10) * zoom, 7 * zoom), Vector2(cw, 24) * zoom)
 		draw_style_box(CanvasSkin.flat(chip_color, ring if ring != null else chip_color.darkened(0.3), 2 if ring != null else 1, 10, 0), chip)
 		draw_string(font, chip.position + Vector2(9, 17) * zoom, chip_text, HORIZONTAL_ALIGNMENT_LEFT, -1, _fs(13), Color("fbf6ea"))
-		tips.append({"rect": chip, "text": tip, "chip": chip_text})
+		tips.append({"rect": chip, "text": tip, "chip": chip_text, "case": id})
+		if not slip_tip.is_empty():
+			tips.append(slip_tip)
+		if _grade_tip.get("case", "") == id and is_instance_valid(_grade_tip.label) and _grade_tip.text != tip:
+			_grade_tip.text = tip   # the cards that pull hardest came in while it was being read
+			GradeTip.say(_grade_tip.label, tip)
 	var rows: Array = []
 	# Who: portrait and name.
 	var shown: Dictionary = node.get("pick", {}) if draft else conclusion
@@ -578,7 +605,15 @@ func _gui_input(event: InputEvent) -> void:
 			_right_from = null
 			if still:
 				panning = false
-				background_context_requested.emit(event.position)
+				var string: Dictionary = strings.string_at(event.position)
+				if string.is_empty():
+					background_context_requested.emit(event.position)
+				elif linking != "":   # with a string in hand, that one is let go first, as Esc does (Herald on #1505)
+					link_cancelled.emit()
+					linking = ""
+					queue_redraw()
+				else:
+					cut_requested.emit(string, event.position)
 				accept_event()
 				return
 		if not event.pressed:
@@ -668,7 +703,12 @@ func _gui_input(event: InputEvent) -> void:
 				node.at = [next.x, next.y]
 			drag_out = event.position.x < 0.0 and movers.size() == 1
 		last_mouse = event.position
-		queue_redraw()
+		if linking != "" and box_from == null and not panning and drag == "":
+			strings.refresh()
+			strings.render()   # only the string in hand moves: leave the cards as they are
+		else:
+			strings.point_at(null if panning or drag != "" or box_from != null or _card_at(event.position) != "" else event.position)
+			queue_redraw()
 	elif event is InputEventKey and event.pressed and event.keycode == KEY_ESCAPE and (linking != "" or not group.is_empty() or box_from != null):
 		# Something to cancel: cancel it and keep the key. With nothing to cancel, Esc goes on
 		# to the Case board (it closes, or leaves fullscreen).
@@ -685,6 +725,13 @@ func _gui_input(event: InputEvent) -> void:
 		group_removal_requested.emit(ids_g)
 		accept_event()
 		queue_redraw()
+
+func _card_at(at: Vector2) -> String:
+	var top: String = ""
+	for id in hit:
+		if hit[id].has_point(at):
+			top = id
+	return top
 
 ## The middle of the canvas, where fits and centring aim.
 func view_centre() -> Vector2:
@@ -731,13 +778,23 @@ func _drop_data(_at: Vector2, data) -> void:
 var _tip_chain: String = ""
 
 func _get_tooltip(at: Vector2) -> String:
+	var over: String = _card_at(at)
+	var said: String = _card_tooltip(at)
+	# A challenge tied to nothing has its own tag for this (LOOSE).
+	if not outside.has(over) or said == LOOSE_TIP:
+		return said
+	return OUTSIDE + ("\n" + said if said != "" else "")
+
+func _card_tooltip(at: Vector2) -> String:
 	_tip_chain = ""
+	_tip_case = ""
 	var context = false
 	for id in hit:
 		if hit[id].has_point(at) and EvidenceContext.is_context(_evidence_card(id)):
 			context = true
 	for i in range(tips.size() - 1, -1, -1):
 		if tips[i].rect.has_point(at):
+			_tip_case = str(tips[i].get("case", ""))
 			return tips[i].text + ("\n" + EvidenceContext.EXPLANATION if context else "")
 	# The two buttons drawn on a card: the topmost card under the pointer, as a click takes it.
 	var top: String = ""
@@ -755,10 +812,15 @@ func _get_tooltip(at: Vector2) -> String:
 			if not traces.is_empty():
 				_tip_chain = id
 				return "\n".join(PackedStringArray(traces.map(func(tr): return CardLayout.chain_trace_text(self, tr))))
+	if top == "" and not strings.string_at(at).is_empty():
+		return TermDefs.TIPS.cut_string
 	return EvidenceContext.EXPLANATION if context else ""
 
 ## A Trace Chain's tooltip lists every trace it bundles, each with its artwork.
 func _make_custom_tooltip(for_text: String) -> Object:
+	if _tip_case != "":
+		_grade_tip = {"case": _tip_case, "text": for_text, "label": GradeTip.build(for_text)}
+		return _grade_tip.label
 	if _tip_chain == "" or not model.nodes.has(_tip_chain):
 		return null
 	var rows: Array = CardLayout.chain_traces(self, _tip_chain).map(func(tr): return {"trace": tr, "text": CardLayout.chain_trace_text(self, tr)})
@@ -790,6 +852,18 @@ func top_tier(id: String) -> Dictionary:
 	if type in CONCLUSIVE_TYPES:
 		return {"label": "Conclusive", "line": CONCLUSIVE_LINE % model.title(id)}
 	return {}
+
+## The grade premise `id` would have if the town believed its lie calls, in the chip's words, or "" when it makes none.
+func believed_word(id: String, badge: Dictionary) -> String:
+	var believed: Dictionary = badge.get("if_believed", {})
+	if believed.is_empty():
+		return ""
+	if believed.category == "damning":
+		var top: Dictionary = top_tier(id)
+		if not top.is_empty():
+			return top.label
+		return STRENGTH_TEXT[preload("res://workshop/case_eval.gd").category(float(believed.lr))]   # as the chip does
+	return STRENGTH_TEXT[believed.category]
 
 ## How the test juror weighed a lie call on the card with Workshop id `card_id`, from any
 ## premise's badge ({} when no badge carries it).
@@ -935,12 +1009,18 @@ func _draw_evidence(id: String, rect: Rect2) -> void:
 	if contradicted_by != "" and model.nodes.has(contradicted_by):
 		# Premises step 2: both cards stay; the contradicted one says what contradicts it.
 		var tag_text: String = "Contradicted by " + model.title(contradicted_by)
-		var tag = Rect2(rect.position + Vector2(0, -24) * zoom, Vector2(rect.size.x, 22) * zoom)
+		var tag = Rect2(rect.position + Vector2(0, -24) * zoom, Vector2(WIDTH, 22) * zoom)
 		draw_style_box(CanvasSkin.flat(Color("c0392b"), Color("7d2a20"), 1, 6, 0), tag)
 		draw_string(font, tag.position + Vector2(8, 16) * zoom, tag_text, HORIZONTAL_ALIGNMENT_LEFT, tag.size.x - 16 * zoom, _fs(13), Color("fbf6ea"))
-		tips.append({"rect": tag, "text": tag_text + ". If that card is accurate, this one is false. Right-click this card to doubt the other instead, or to remove the contradiction."})
-	if node.kind == "modifier" and str(lie_call(str(card.get("id", ""))).get("kind", "")) == "draw" and contradicted_by == "":
-		var so = Rect2(rect.position + Vector2(0, -24) * zoom, Vector2(rect.size.x, 22) * zoom)
+		tips.append({"rect": tag, "text": tag_text + ". If that card is accurate, this one is false. Right-click this card to %sremove the contradiction." % ("doubt the other instead, or to " if model.report_doubtable(id) else "")})   # only a gift's report can be doubted, not a Lookout (Quill on #1765)
+	# A challenge with no strings changes nothing, which is easy to miss (Michael, Dec 27; playtest 54667).
+	if node.kind == "modifier" and not model.links.any(func(e): return id in [e.from, e.to]):
+		var out = Rect2(rect.position + Vector2(0, -24) * zoom, Vector2(WIDTH, 22) * zoom)
+		draw_style_box(CanvasSkin.flat(Color("b55a4c"), Color("7d3a30"), 1, 6, 0), out)
+		draw_string(font, out.position + Vector2(8, 16) * zoom, LOOSE, HORIZONTAL_ALIGNMENT_LEFT, out.size.x - 16 * zoom, _fs(13), Color("fbf6ea"))
+		tips.append({"rect": out, "text": LOOSE_TIP})
+	elif node.kind == "modifier" and str(lie_call(str(card.get("id", ""))).get("kind", "")) == "draw" and contradicted_by == "":
+		var so = Rect2(rect.position + Vector2(0, -24) * zoom, Vector2(WIDTH, 22) * zoom)
 		draw_style_box(CanvasSkin.flat(Color("8c795c"), TOP_RING, 1, 6, 0), so)
 		draw_string(font, so.position + Vector2(8, 16) * zoom, STAND_OFF, HORIZONTAL_ALIGNMENT_LEFT, so.size.x - 16 * zoom, _fs(13), Color("fbf6ea"))
 		tips.append({"rect": so, "text": STAND_OFF_TIP})
@@ -964,18 +1044,20 @@ func _draw_evidence(id: String, rect: Rect2) -> void:
 		draw_string(font, chip.position + Vector2(7, 15) * zoom, time_text, HORIZONTAL_ALIGNMENT_LEFT, -1, _fs(12), ink)
 	var note: String = str(card.get("support_note", ""))
 	var gift: String = CardLayout.gift_note(card)
-	var said: String = card.get("text", "") + ("\n" + gift if gift != "" else "")
+	var said: String = card.get("text", "") + ("\n" + gift if gift != "" else "") + ("\n" + lay.risk if lay.risk != "" else "")
 	tips.append({"rect": head, "text": said + ("\n" + note if note != "" else "")})
 	if CardLayout.unsupported(self, card):
-		var bad = Rect2(rect.position + Vector2(0, 40) * zoom, Vector2(rect.size.x, 4) * zoom)
+		var bad = Rect2(rect.position + Vector2(0, 40) * zoom, Vector2(WIDTH, 4) * zoom)
 		draw_rect(bad, Color("b55a4c"))
 		var badge = Rect2(rect.position + Vector2(WIDTH - 118, 46) * zoom, Vector2(110, 20) * zoom)
 		draw_style_box(CanvasSkin.flat(Color("b55a4c"), Color("7d3a30"), 1, 8, 0), badge)
 		draw_string(font, badge.position + Vector2(8, 15) * zoom, "Can't be judged", HORIZONTAL_ALIGNMENT_LEFT, -1, _fs(12), Color("fbf6ea"))
 		tips.append({"rect": badge, "text": "The town can't judge this card yet, so a case that uses it can't be presented:\n" + note})
 	var y: float = 50.0
+	if lay.icon != "":
+		draw_texture_rect(CanvasSkin.tex("ui/roles/" + lay.icon, 0.05), Rect2(rect.position + Vector2(16, y - 3) * zoom, Vector2(20, 20) * zoom), false)
 	for line in lay.text:
-		_draw_named(line, rect.position + Vector2(16, y + 12) * zoom, _fs(14), ink)
+		_draw_named(line, rect.position + Vector2(16 + lay.indent, y + 12) * zoom, _fs(14), ink)
 		y += 18.0
 	tips.append({"rect": Rect2(rect.position + Vector2(0, 46) * zoom, Vector2(WIDTH, maxf(y - 46, 4)) * zoom), "text": said})
 	fields[id] = []
@@ -991,7 +1073,7 @@ func _draw_element(id: String, origin: Vector2, el: Dictionary) -> void:
 		"label":
 			if el.get("icon") != null:
 				draw_texture_rect(el.icon, Rect2(origin + (el.at - Vector2(26, 15)) * zoom, Vector2(20, 20) * zoom), false)
-			draw_string(font, origin + el.at * zoom, el.text, HORIZONTAL_ALIGNMENT_LEFT, (WIDTH - el.at.x - 10) * zoom, _fs(int(el.get("fs", 14))), Color("5a4c38"))
+			draw_string(font, origin + el.at * zoom, el.text, HORIZONTAL_ALIGNMENT_LEFT, (WIDTH - el.at.x - 10) * zoom, _fs(int(el.get("fs", 14))), el.get("color", CardLayout.LABEL_INK))
 			if el.get("tip", "") != "":
 				tips.append({"rect": Rect2(origin + (el.at - Vector2(0, 14)) * zoom, Vector2(WIDTH - el.at.x - 10, 18) * zoom), "text": el.tip})
 		"chip":

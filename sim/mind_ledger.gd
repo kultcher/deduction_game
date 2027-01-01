@@ -23,7 +23,10 @@ static func hear_claim(w, l, who: String, role: String, weight: float, how: Stri
 	var rn = C.role_name(role)
 	var nm: String = w.by_id[who].name
 	var eid: String = claim_eid(who, role)
-	var receipt: Dictionary = original if not original.is_empty() else l.ledger.get(eid, {}).get("meta", {}).get("workshop_card", {})
+	# What they said of themselves is kept whatever else they tell (Lantern; playtest 54238, finding 6): a reading heard later, or earlier, used to stand in
+	# its place. Most readings name their gift, but what a Medium passes on is the dead's word, so Isobel forgot Nisha had claimed to be one.
+	var held: Dictionary = l.ledger.get(eid, {}).get("meta", {}).get("workshop_card", {})
+	var receipt: Dictionary = held if str(held.get("kind", "")) == "claim" else original
 	if receipt.is_empty():
 		receipt = WorkshopLedger.Evidence.normalize_card({"kind": "claim", "source": who, "subject": [who], "role": role, "day": w.day, "phase": w.phase, "text": "%s claims the %s." % [nm, rn]})
 	ledger_hear(w, l, eid, [], weight, [who, -1, "role"], {"kind": "role_claim", "how": how, "role": role, "who": who, "workshop_card": receipt})
@@ -362,6 +365,7 @@ static func apply_info(w, listener, source, entry: Dictionary, weight: float, vi
 	if listener.is_evil():
 		shadow_run(w, listener, func(sh): apply_info(w, sh, source, entry, weight, via, anonymous, public, hearing))
 		return
+	var no_news: bool = w.good_lies and source != listener and load("res://sim/take_back.gd").already_held(listener, source.id, entry)  # before it's weighed
 	var receipt = WorkshopLedger.reading(source.id, entry, via)
 	var eid = WorkshopLedger.reading_key(receipt)
 	var named: bool = not anonymous or listener.ledger.has(eid)
@@ -390,6 +394,8 @@ static func apply_info(w, listener, source, entry: Dictionary, weight: float, vi
 				if pth not in prior.provenance_paths:
 					prior.provenance_paths.append(pth)
 			prior.heard_in_public = prior.heard_in_public or r.get("heard_in_public", false)
+			if r.get("no_news", false):
+				prior["no_news"] = true   # settled when they first heard it (Codex on #1686)
 		receipts = {receipt.id: prior}
 	if not folded.is_empty():
 		# Only the named receipt stays (Lantern, Nov 28): with both, the model would see the named
@@ -416,10 +422,21 @@ static func apply_info(w, listener, source, entry: Dictionary, weight: float, vi
 		# Kept in case it's named later; until then nothing reads it.
 		receipt["unnamed_by"] = earlier.get("unnamed_by", {}).duplicate(true)
 		_note_telling(w, receipt.unnamed_by, via)
+	# What it told them is settled the first time they hear it, however it comes again, or if it's named only later (Lantern, Dec 29).
+	for r in receipts.values() + folded.get("meta", {}).get("workshop_receipts", {}).values():
+		no_news = bool(r.get("no_news", false))
+	if no_news:
+		receipt["no_news"] = true
 	receipts[receipt.id] = receipt
 	ledger_hear(w, listener, eid, [], weight, [source.id if named else via, entry["day"], "reading"], {"kind": "reading", "workshop_receipts": receipts})
 	if fresh and named and source != listener and weight > 0.2:
 		w.on_execution_reading_heard(listener, source, entry, weight)
+	# A Night Watch's own face, told in private: the Changeling's card goes with the report (Michael, Dec 28). Before the town, OwnFace.tell_now gives it.
+	var face: Dictionary = load("res://sim/own_face.gd").of_reading(w, source, entry) if named and source != listener and via in ["", source.id] and not public and not entry.get("shared", false) else {}
+	if not face.is_empty():
+		var card: Dictionary = WorkshopLedger.Evidence.normalize_card(face)
+		ledger_hear(w, listener, "podium:%s:%s" % [source.id, card.id], [], weight, [source.id, -1, "report"],
+			{"kind": "tell", "podium": "own_face", "text": str(face.text), "workshop_card": card, "workshop_teller": source.id, "workshop_public": false})
 
 ## `via` tells it now: their first telling is kept and, when they repeat it another time, their last. Someone the
 ## Revenant turned made it up only if they never told it as themselves (Codex on #1376).
@@ -447,7 +464,8 @@ static func update_from_own_info(w) -> void:
 		while n.applied_info < n.info_log.size():
 			var e: Dictionary = n.info_log[n.applied_info]
 			n.applied_info += 1
-			apply_info(w, n, n, e, 1.0)
+			if not load("res://sim/safety_lie.gd").is_made_up(e):
+				apply_info(w, n, n, e, 1.0)
 
 ## How much a reading heard first-hand from its giver counts, before credibility. The
 ## giver's credibility is applied live by the ledger (it changes as evidence comes in).

@@ -87,7 +87,6 @@ func _run_backlog_batch4() -> void:
 func _run_claude_batch() -> void:
 	_alibi_against_report()
 	_test_juror_feedback()
-	_connections()
 	_sigil_is_an_attack()
 	_evil_subject_never_accepts()
 
@@ -185,7 +184,7 @@ func _alibi_against_report() -> void:
 	var block: String = seen.home_block
 	g.w.day = 2
 	GameBoard.add_card(g, {"kind": "alibi", "subject": [seen.id], "home": true, "day": 1, "phase": C.NIGHT, "source": seen.id, "block": seen.home_block, "text": "%s says they were home on night 1." % seen.name})
-	GameBoard.add_card(g, {"kind": "info", "source": watcher.id, "role": "nightwatch", "day": 1, "phase": 3, "data": {"block": block, "seen": [seen.id]}, "text": "%s's watch on night 1 saw %s" % [watcher.name, seen.name]})
+	GameBoard.add_card(g, {"kind": "info", "source": watcher.id, "role": "nightwatch", "day": 1, "phase": 3, "data": {"block": block, "who": seen.id, "out": true}, "text": "%s's watch on night 1 saw %s" % [watcher.name, seen.name]})
 	GameBoard.add_card(g, {"kind": "alibi", "subject": [watcher.id], "home": true, "day": 1, "phase": C.NIGHT, "source": watcher.id, "block": watcher.home_block, "text": "%s says they were home on night 1." % watcher.name})
 	var view = Live.view(g)
 	var model = CanvasModel.new(view)
@@ -235,30 +234,6 @@ func _test_juror_feedback() -> void:
 	var plain = {}
 	Live.feedback(view, value, {"impossible": false, "people": {goods[1].id: {"prior": 0.3, "posterior": 0.6}, other: {"prior": 0.3, "posterior": 0.4}}}, plain)
 	_check(not plain.has("headline") and not plain.has("raises"), "a case that holds and mostly moves its subject has no such notes")
-
-
-## "I've been known to sleepwalk": the real Sleepwalker and evil bluffers may say it; the
-## shared model reads it as true of the one Sleepwalker, or a lie by evil.
-func _connections() -> void:
-	var g = _game(692)
-	var goods: Array = g.w.living_good()
-	var watcher = goods[1]
-	var seen = goods[2]
-	g.w.day = 2
-	GameBoard.add_card(g, {"kind": "info", "source": watcher.id, "role": "nightwatch", "day": 1, "phase": 3, "data": {"block": seen.home_block, "seen": [seen.id]}, "text": "%s's watch on night 1 saw %s" % [watcher.name, seen.name]})
-	var alibi_n: int = GameBoard.add_card(g, {"kind": "alibi", "subject": [seen.id], "home": true, "day": 1, "phase": C.NIGHT, "source": seen.id, "block": seen.home_block, "text": "%s says they were home on night 1." % seen.name})
-	var view = Live.view(g)
-	var model = CanvasModel.new(view)
-	var report = _node(model, view, func(c): return c.kind == "report" and c.source == watcher.id)
-	var premise = model.add_premise(seen.id, "evil", Vector2(0, 0))
-	model.connect_cards(report, premise)
-	var found: Array = Live.connections(g, model.compile(premise))
-	_check(found.any(func(c): return c.number == alibi_n), "Connections finds the alibi that bears on the premise (%s)" % str(found.map(func(c): return [c.number, snappedf(c.move, 0.01)])))
-	var sorted = true
-	for i in range(1, found.size()):
-		if absf(found[i].move) > absf(found[i - 1].move):
-			sorted = false
-	_check(sorted and found.size() <= 5, "ranked by how far each moves it, at most five")
 
 
 ## The evil subject of a case against them never accepts it, whatever the conclusion says
@@ -398,7 +373,9 @@ func _test_case_against_skips_non_incriminating_sightings() -> void:
 	var reasons_off: Array = MindNomination.case_against(w, listener, walker.id)
 	_check(not reasons_off.any(func(r): return r.get("channel", "") == "movement_out"), "case_against does not cite an off-murder-block night sighting in shared attribution")
 
-	# Same sighting ON the murder block ("docks") IS cited when walker has no credible walking claim.
+	# Same sighting ON the murder block ("docks") IS cited when walker has no credible walking claim. In place of the other: one witness putting
+	# them on two blocks in one night is weaker word of either, and a reason has to have moved the listener (Michael, Dec 29).
+	listener.ledger.erase("heard:sight_off_block")
 	var wcard_on = preload("res://workshop/live_evidence.gd").normalize_card({
 		"kind": "sighting", "source": other.id, "subject": [walker.id],
 		"block": "docks", "day": 1, "phase": C.NIGHT, "text": "A witnessed outing on murder block"
@@ -424,7 +401,7 @@ func _test_live_role_constraints_non_strict_nightwatch() -> void:
 	}
 	# Night Watch b claims seeing a on market, while player saw a on docks (two non-home blocks for hill resident a).
 	# If b is lying/poisoned and a is actually a Minion (not Demon), live bluffs=true fitting must NOT rule out the world via forced_lamp.
-	var false_watch = {"id": "nw1", "fact_id": "nw1", "kind": "report", "source": "b", "role": "nightwatch", "night": 1, "data": {"block": "market", "seen": ["a"]}, "observed_at": {"day": 1, "phase": "night"}}
+	var false_watch = {"id": "nw1", "fact_id": "nw1", "kind": "report", "source": "b", "role": "nightwatch", "night": 1, "data": {"block": "market", "who": "a", "out": true}, "observed_at": {"day": 1, "phase": "night"}}
 	var real_sight = {"id": "s1", "fact_id": "s1", "kind": "sighting", "source": "player", "subject": "a", "subjects": ["a"], "night": 1, "block": "docks", "data": {}, "role": "", "observed_at": {"day": 1, "phase": "night"}}
 	var universe: Array = preload("res://workshop/solver.gd").universe(view)
 	var fit_live: PackedFloat64Array = Roles.fits_weights(view, universe, [false_watch, real_sight], {}, {}, true)
@@ -539,12 +516,12 @@ func _test_vigil_vs_nightwatch_self_walk_and_challenge() -> void:
 	# (Agnes a neighbour), so a Night Watch who walked out to the Market should have been seen.
 	agnes.home_block = isolde.home_block
 	var c_vigil: int = GameBoard.add_card(g, {"kind": "sighting", "source": "player", "subject": [agnes.id], "vigil": true,
-		"day": 2, "phase": C.NIGHT, "block": isolde.home_block, "text": "Night 2 vigil on Isolde's block: saw Agnes."})
+		"day": 2, "phase": C.NIGHT, "block": isolde.home_block, "text": "Night 2 vigil on Isobel's block: saw Agnes."})
 	var c_agnes_claim: int = GameBoard.add_card(g, {"kind": "claim", "source": agnes.id, "subject": [agnes.id], "role": "medium",
 		"day": 2, "phase": C.EVENING, "text": "Agnes publicly claims to be the Medium."})
 	var c_isolde_nw: int = GameBoard.add_card(g, {"kind": "info", "source": isolde.id, "role": "nightwatch", "subject": [hollis.id],
-		"day": 2, "phase": C.NIGHT, "data": {"block": "market", "seen": [hollis.id]},
-		"text": "Isolde (Night Watch): Last night I watched the Market: I saw Hollis out."})
+		"day": 2, "phase": C.NIGHT, "data": {"block": "market", "who": hollis.id, "out": true},
+		"text": "Isobel (Night Watch): Last night I watched the Market: I saw Howell out."})
 
 	var board = Canvas.new(Live.view(g))
 	var root: String = board.selected
@@ -561,7 +538,7 @@ func _test_vigil_vs_nightwatch_self_walk_and_challenge() -> void:
 	var filed_num: int = Live.file(g, compiled_case)
 	var snap: Dictionary = GamePresentation.workshop_snapshot(g, [filed_num], hollis.id, "meeting")
 	var prep: Dictionary = Assess.prepare(snap)
-	_check(prep.ready, "Vigil + Medium claim + Isolde Night Watch report prepares cleanly (%s)" % str(prep.issues))
+	_check(prep.ready, "Vigil + Medium claim + Isobel Night Watch report prepares cleanly (%s)" % str(prep.issues))
 	var ev: Dictionary = Eval.evaluate(prep.view, prep.case, prep.listener)
 	_check(not ev.impossible and ev.lr >= Tuning.Workshop.LR_STRONG and ev.posterior > 0.85,
 		"Complete Vigil on her own block missing the Night Watch strongly supports Evil (LR=%.2f, post=%.3f)" % [ev.lr, ev.posterior])

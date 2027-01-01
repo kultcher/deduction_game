@@ -1,5 +1,7 @@
 # Dowser
 
+**Being replaced by its rework, the [Diviner](diviner.md),** which takes the name and the place on the default script (Michael, Dec 31). Quill leads. This one is deleted, and this file with it. Until that's built, this is the Dowser in the game.
+
 **Status:** Michael has read it and had no notes (Dec 22, 2026). Beadle has
 checked behaviour and evil's side, Quill the Storyteller and broken readings, and Lantern the judge.
 Written by Claude-Vicar.
@@ -60,8 +62,8 @@ can't ask it to look anywhere.
 
 ## Hiding and revealing
 
-Still cautious, but a little earlier than the Seer: around day 2 on average. *Deferred (Nov 21) to an
-overhaul of every role's reveal timing.*
+Still cautious, but a little earlier than the Seer: around day 2 on average. *The overhaul of every role's
+timing (Dec 29; [reveal_timing.md](../design/reveal_timing.md)) leaves the Dowser out, since Michael expects it will probably go. Until then it keeps today's timing.*
 
 ## With other readings
 

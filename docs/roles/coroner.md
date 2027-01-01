@@ -1,12 +1,10 @@
 # Coroner
 
-**Status:** designed with Michael, and **cleared to build** (Michael, Dec 25, 2026, through Seneschal). Not built yet. It replaces the Executor, which is what the
-game has today. Lantern has read the design for the judge's side, and Beadle for the rest. Written by Claude-Vicar.
+**Status:** designed with Michael (Dec 25 and 26, 2026) and **built** (Beadle, #1517), replacing the Executor. It's experimental. Written by Claude-Vicar.
 
-- **Part 1 is how it should work:** Michael's rulings. He has approved how it chooses, what goes on the list, what a broken gift does, its secrecy and
-  the role text. What's still marked *(proposed)* follows from those: how people read a list, and how evil uses one.
-- **Part 2 is how the Executor works today,** read from the code (Dec 25).
-- **Part 3 is what has to change.**
+- **Part 1 is how it should work:** Michael's rulings, all settled by Dec 26. What's still marked *(proposed)* is only how people read a list.
+- **Part 2 is how it works today,** where Part 1 leaves it open (Beadle).
+- **Part 3 lists what was built, and when.**
 
 The rules every role shares are in [general_rules.md](general_rules.md).
 
@@ -15,8 +13,8 @@ The rules every role shares are in [general_rules.md](general_rules.md).
 | **Side and kind** | Good; information, once per game |
 | **In game** | "Once per case, before a meeting, secretly chooses someone. The morning after they die, learns their alignment, and every role whose ability chose them." |
 | **Walks at night** | No |
-| **Code** | `sim/roles/executor.gd` today |
-| **On a script** | Not on the default one |
+| **Code** | `sim/roles/coroner.gd` |
+| **On a script** | **Experimental** (Michael, Dec 26). Not on the default script. Dynamic scripts include it only if the player allows experimental Townsfolk ([new_case_flow.md](../design/new_case_flow.md)) |
 
 ---
 
@@ -55,7 +53,7 @@ that goes by who was at a place doesn't count.
 
 | Not on the list | Why |
 |---|---|
-| Night Watch, Monitor, Wakeman, Lamplighter, Surveyor, Dowser, Diviner, Augur | It goes by a place, and who was there |
+| Night Watch, Monitor, Lamplighter, Surveyor, Dowser, Diviner, Augur | It goes by a place, and who was there |
 | Magistrate, Gravedigger | It goes by who nominated, or who was hanged |
 | Psychologist | It goes by statements |
 | Medium | It comes after the death |
@@ -83,7 +81,7 @@ that goes by who was at a place doesn't count.
 - **By the day 2 meeting it chooses anyway:** the most tempting claimant it knows of, or else someone it trusts who has claimed
   nothing. Waiting longer risks dying first.
 - **It goes by the town's idea of a valuable gift,** not the Demon's own list.
-- **A hanging at the meeting straight after counts.** If its person is hanged that evening, it learns the next morning *(proposed, Beadle)*.
+- **A hanging at the meeting straight after counts.** If its person is hanged that evening, it learns the next morning (Beadle).
 - **It will often miss.** In a small count (18 nights), the Demon killed someone claiming a strong gift on about 7 in 10 of the nights one was alive, but not
   always the same one.
 
@@ -106,8 +104,12 @@ Or the Coroner is poisoned, Delusional, or an evil bluffer.
 
 ## Hiding and revealing
 
+**When it reveals (Michael, Dec 29):** Not volunteered while the person it chose is alive, and told at once when they die. Under real pressure, above all a nomination, most still claim it. A Coroner might also claim early and say its person is dead when they aren't, to throw off the Demon; that goes with the other good lies. A claimed Coroner still waiting for its reading is a better target than the person it named. If it has named nobody, it's worth about as much to the Demon as a Gravedigger. See [reveal_timing.md](../design/reveal_timing.md). Built, except the lie.
+
 - **Before its person dies, it keeps quiet about the choice,** so evil can't play around it.
 - **It may tell one person it trusts whom it chose,** and that can be the player (Michael, Dec 25, in Herald's approved lines). If that person dies, somebody can back up the Coroner's word. A bluffer can't easily match that.
+  - **The friend speaks up at the meeting** once the list is told (Michael, Dec 26): "They told me on the first day that they'd chosen Desmond." Herald drafts the line in all fifteen
+    voices, for Michael to approve.
 - **Once it has its list, it tells the town.** Its gift is spent, so it has little left to protect.
 - **The list has a cost.** Saying a Warden guarded that door also tells the Demon there's a Warden.
 
@@ -120,12 +122,12 @@ A gift that's poisoned or Delusional on the morning it reads goes wrong like thi
 - **Leaning evil:** it goes wrong the way an evil bluffer would lie, to implicate someone evil is framing or to support a bluff. For example, it leaves out a reader evil is
   framing, or adds the role a teammate claims. When there's such a lie to tell, it's always told. When there isn't, the list is wrong three times in four, as usual (Quill, following
   the Surveyor and Registrar).
-- **It has to stay believable, either way.** If the list has more than one role, at least one is correct. *(Proposed, from that rule, with Quill:)*
+- **It has to stay believable, either way.** If the list has more than one role, at least one is correct. From that rule, with Quill (Michael, Dec 26):
   - someone who died at night always has a killer on their list, since a list without one would be plainly wrong;
   - if the killer is the only role on it, a wrong list keeps them and adds a false role beside them;
   - if nothing is on it, a wrong list just adds a false role;
   - a second killer is never added, since that would suggest a Maniac who may not exist.
-- **The alignment** can be wrong too. *(How often is proposed, from Quill:)*
+- **The alignment** can be wrong too (Quill; Michael, Dec 26):
   - one roll covers the whole reading. Three times in four something is wrong: always the list, and about half of those times the alignment as well. Otherwise it's all true. With
     separate rolls, nearly every broken reading would be wrong somewhere, and people could turn it round;
   - it never says "evil" of someone the Demon killed or the town saw proven good (Michael's Dec 11 rule for the Gravedigger and Executor);
@@ -152,36 +154,39 @@ It doesn't overlap the Gravedigger much. That one learns the exact role of every
 **"Anything good can gain, evil can use to sow disruption."** Evil can also lie about whom it chose, "so it will 'fire' for them more often". A real Coroner often
 misses. A bluffer can always say it chose whoever just died.
 
-**What a bluffer can do with a list** *(proposed)*:
+**What a bluffer can do with a list** (Michael, Dec 26):
 - leave out an honest reader, who then looks like a liar;
 - add a teammate's bluff, which then looks real;
 - add the Poisoner, to throw doubt on what the dead person read, or leave it out, to back a reading evil knows was false;
 - call a good person who was hanged evil, so the town thinks it's ahead.
 
-**A bluffer keeps to a name it has given** *(proposed, Beadle)*. Once it has told someone whom it "chose", it can't switch to whoever just died.
+**A bluffer keeps to a name it has given** (Beadle). Once it has told someone whom it "chose", it can't switch to whoever just died.
 
-**How it's caught** *(proposed)*: each lie can clash with someone else's word. That may be the reader it left out, whoever really holds the gift it added, or a
+**How it's caught:** each lie can clash with someone else's word. That may be the reader it left out, whoever really holds the gift it added, or a
 Gravedigger.
 
-**Killing it** *(proposed)*. It's worth a kill to the Demon until its person has died, and nothing after. Evil doesn't know whom it chose.
+**Killing it** (Michael, Dec 26). It's a high priority for the Demon until it has shared its reading, and worth nothing after. If its person has died and it hasn't told its list yet, it stays high.
+Evil doesn't know whom it chose.
 
 ---
 
 # Part 2. How it works today
 
-This is the Executor (`sim/roles/executor.gd`).
+Built as Part 1 says (`sim/roles/coroner.gd`; Beadle, Dec 26). What Part 1 leaves open:
 
-- **On the first night** it's given one random person, and knows who.
-- **The morning after they die,** however they die, it learns their role.
-- **A Marked person** can register as evil, at the Storyteller's rate, as for the Gravedigger. The role shown is then a Demon or a Minion.
-- **If its gift is broken,** it gets a wrong role. It's never an evil one for someone the Demon killed or the town saw proven good. A Martyr who died in someone's
-  place reads true 9 times in 10.
-- **What it's worth to the Demon:** an information gift, until its person has died.
-- **Bluffing it:** evil names someone as its charge on the first night. It gives a reading when that person dies, or, if it hasn't told anyone the name yet, 65% of the time it
-  switches to whoever just did.
-- **The hints it can give:** "a gift of the dead", "a gift of the gallows" and "a gift of true callings".
+- **When it chooses:** before the first meeting at which it knows of someone claiming a gift worth taking from the town, told in public or to it in private. By the second day's meeting it
+  chooses anyway: someone it trusts who has claimed nothing, or failing that whoever it trusts most.
+- **The friend it tells** is someone it trusts, in a private talk, as it would trust them to pass on a reading. They keep it to themselves while the person lives.
+  Passed on after that, it's told as what the Coroner did: "they chose Edda, before the meeting on the first day".
+- **Turned by the Revenant's curse,** it goes on claiming its own gift, but gives no second list if the town has heard its real one, and keeps to whoever it has named in private.
+- **When it tells its list,** it remarks on anyone who has told the town a reading of the dead person in a gift that isn't on it. It never says they lied.
+- **A Marked person** can register as evil, at the Storyteller's rate, as for the Gravedigger.
+- **What it's worth to the Demon:** an information gift until the town has heard its list, then nothing.
+- **Bluffing it:** evil gives nobody a name beforehand. The morning after a death it may say the dead were whom it chose: always when the list helps evil, otherwise about two times
+  in three. The list starts from what an honest one would show, as far as evil can tell, then changes as Part 1 says.
+- **An old save** made with the Executor loads under the new name, and its readings still show.
 
-**Tests:** `test_roles_dead`, `test_roles_official`, `test_proven_good_never_evil`.
+**Tests:** `test_coroner`, `test_coroner_lists`, `test_coroner_judge`, `test_coroner_voiced`, `test_roles_dead`, `test_proven_good_never_evil`.
 
 ---
 
@@ -189,20 +194,29 @@ This is the Executor (`sim/roles/executor.gd`).
 
 | | Should | Does today | Who |
 |---|---|---|---|
-| 1 | Named the Coroner | The Executor. Old saves need to keep loading, as for the Maniac (#1440) | Quill |
-| 2 | Chooses someone once, before a meeting | Given a random person on the first night | Beadle |
-| 3 | Learns every role that chose them, and their alignment | Learns their role | Beadle |
-| 4 | The game keeps a record of which working abilities chose whom | **Built** (Dec 25): `AbilityLog.roles_on` in `sim/ability_log.gd`. No role reads it yet | Quill |
-| 5 | A bluffer builds a list, and can say it chose whoever just died | Names a charge, then a role | Beadle |
-| 6 | The town weighs a list | Weighs a single role | Lantern |
-| 7 | Cards, voices, the role text and the manual | Written for the Executor | Herald |
-| 8 | Storyteller choices, in [storyteller.md](../design/storyteller.md) | Written for the Executor | Quill |
+| 1 | Named the Coroner | **Built** (Dec 25). Old scripts, cases and logs load under the new name | Quill |
+| 2 | Chooses someone once, before a meeting | **Built** (Dec 26) | Beadle |
+| 3 | Learns every role that chose them, and their alignment | **Built** (Dec 26) | Beadle |
+| 4 | The game keeps a record of which working abilities chose whom | **Built** (Dec 25): `AbilityLog.roles_on` in `sim/ability_log.gd` | Quill |
+| 5 | A bluffer builds a list, and can say it chose whoever just died | **Built** (Dec 26) | Beadle |
+| 6 | The town weighs a list | **Built** (Dec 25), but for the Changeling on it (below) | Lantern |
+| 7 | Cards, voices, the role text and the manual | **Built** (Dec 25 and 26) | Herald |
+| 8 | Storyteller choices, in [storyteller.md](../design/storyteller.md) | **Written** (Dec 25) | Quill |
 
 **Lantern on the judge** (from the design and the code; nothing run): a fair cost.
 - **Easy:** a role on the list being in play. The Registrar's three roles already work this way.
 - **Medium:** a missing role counting against whoever claimed to have read the person, and the Poisoner raising the doubt on each of the dead person's nights.
 - **Most of the work:** getting townsfolk to weigh the list together with every reading by or about the dead person. Otherwise it says little.
-- **Speed:** a small cost, mostly on the morning the list is told. To be measured.
+- **Speed:** a small cost, mostly on the morning the list is told: about a tenth more for a listener's judgement that day (28 listeners in 10-person towns).
+
+**What it does now** (Lantern, Dec 25; the same 28 listeners, each hearing from a Seer who says they read the dead person): with the Seer missing from the list,
+the Seer goes from about 27% likely to be evil to 34%, and the Coroner from 26% to 43%. "Evil" about someone the Demon killed at night is held against the Coroner.
+- **A role on the list backs whoever claims it** (Michael, Dec 25: a moderate boost, about as strong as a missing role is against them). The Seer, listed, goes from
+  26% to 20%. People take evil to be a third as likely to claim a gift that's really in play (`Tuning.Workshop.LISTED_GIFT_BLUFF_ODDS`, 0.33).
+- **It helps evil too.** An evil claimant of a gift that somebody quiet really holds, and is on the list, goes from 61% to 55% (18 listeners).
+- **A broken list can mislead.** Where the Seer has been swapped for a teammate's bluff, the bluffer goes from 43% to 39%. To a listener who thinks the Coroner's gift was
+  as likely broken as not, they stay at 43%.
+- **The Changeling on a list** doesn't yet explain sightings of the dead person.
 
 **How long the lists are** (Beadle, Dec 25; 60 ordinary games on the default script with no player, 25 with ten people and 35 with seven). For everyone who died, this
 is how many roles a working Coroner would have learned:

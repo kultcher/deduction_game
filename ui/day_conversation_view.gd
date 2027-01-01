@@ -22,6 +22,8 @@ const REVEAL_PER_SECOND = 90.0
 ## The speaker's name: its size, as a serif size the headline face matches (UITheme.headline_size),
 ## and the rule under it (Michael, Dec 19).
 const NAME_SIZE = 28
+## Between the lines someone says in a row, here and in the town meeting: an empty line (Michael, Dec 31).
+const LINE_GAP = "\n\n"
 ## How much of the panel's height the options have, and how much they may take from the paper above when they need more:
 ## on a small screen even the usual ones do.
 const OPTIONS_SHARE = 0.28
@@ -85,6 +87,7 @@ var person_id = ""
 var lines: Array = []
 ## The cards the shown line filed, newest last, and how to look one up by number (set by main).
 var line_cards: Array = []
+var _card_lines: Array = []       # for each of line_cards, the line it was filed after
 var card_info: Callable
 var case_script: Callable   # -> the case's script, for the hint caption's gifts on it
 ## Where a filed card flies: returns the Case board button (or null to fade in place).
@@ -104,6 +107,22 @@ var _frame: Array = PORTRAIT_FRAME
 
 func _ready() -> void:
 	_build()
+
+## What one speech event says, with a gap between the reports in it (Mind.say_all), as there is between two lines.
+static func spaced(event: Dictionary) -> String:
+	return LINE_GAP.join(PackedStringArray(event.get("parts", [event.get("text", "")])))
+
+## The name over its gold rule, as [label, rule]: the town meeting's window has the same (Michael, Dec 31).
+static func name_plate() -> Array:
+	var name_label = Label.new()
+	name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	UITheme.set_headline(name_label, NAME_SIZE)
+	var rule = ColorRect.new()
+	rule.color = NAME_RULE_COLOR
+	rule.custom_minimum_size = NAME_RULE_SIZE
+	rule.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	rule.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return [name_label, rule]
 
 ## Build the child nodes once. Public entry points call this too, so the view works even
 ## before it enters a running tree (headless tests, or a caller that begins it early).
@@ -186,15 +205,10 @@ void fragment() {
 	bubble.add_child(content)
 	# The speaker's name centred in the header face, a step larger, over a short gold rule,
 	# like a title on a card (Michael, Dec 19, option B of Limner's mock-up).
-	speaker = Label.new()
-	speaker.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	UITheme.set_headline(speaker, NAME_SIZE)
+	var plate: Array = name_plate()
+	speaker = plate[0]
+	name_rule = plate[1]
 	content.add_child(speaker)
-	name_rule = ColorRect.new()
-	name_rule.color = NAME_RULE_COLOR
-	name_rule.custom_minimum_size = NAME_RULE_SIZE
-	name_rule.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	name_rule.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	content.add_child(name_rule)
 	speech = FormattedLabel.new()
 	speech.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -539,6 +553,7 @@ func consume(events: Array) -> void:
 	var expression = "neutral"
 	var strength = 0
 	var cards: Array = []
+	var owners: Array = []   # for each card, which of the lines it was filed after
 	# A card belongs to the line just before it, as the log tags it (Game.render): only cards
 	# filed right after this person spoke join their row. Cards from moving somewhere in the
 	# same command (the sightings on arriving at the Tavern) aren't theirs (playtest 35941, U11).
@@ -548,12 +563,13 @@ func consume(events: Array) -> void:
 		if k == "card":
 			if after_mine:
 				cards.append(int(event.get("n", 0)))
+				owners.append(spoken.size() - 1)
 			continue
 		if k == "headline":
 			continue   # a side channel, never between a line and its cards
 		after_mine = k == "speech" and event.get("speaker") == person_id
 		if event.get("k") == "speech" and event.get("speaker") == person_id:
-			spoken.append(str(event.get("text", "")))
+			spoken.append(spaced(event))
 			var cue: String = event.get("expression", "")
 			var cue_strength = int(event.get("expression_strength", 1))
 			if cue in EXPRESSIONS and cue != "neutral" and cue_strength > 0 and cue_strength >= strength:
@@ -562,26 +578,39 @@ func consume(events: Array) -> void:
 	if not spoken.is_empty():
 		lines = spoken
 		line_cards = cards
+		_card_lines = owners
 		set_expression(expression)
 		_render()
 		if puppet_host != null:
 			puppet_host.on_line()
 
+## The cards filed after line `i`.
+func _cards_of(i: int) -> Array:
+	return range(line_cards.size()).filter(func(k): return k < _card_lines.size() and _card_lines[k] == i).map(func(k): return line_cards[k])
+
 func _render() -> void:
 	speech.reset_hover()
 	speech.clear()
 	card_room.visible = not line_cards.is_empty()
-	var text = "\n\n".join(PackedStringArray(lines))
-	renderer.append_to(speech, formatter.format_text(text, {
-		"surface": "paper", "speaker_id": person_id, "font_size": 20, "icon_size": 20}))
-	# A role hint's family, as a small grey caption under the line, unspoken (Michael, Dec 21;
-	# playtest 35941, U3; ui/hint_caption.gd).
-	var cap: String = HintCaption.for_numbers(line_cards, card_info, case_script.call() if case_script.is_valid() else null)
-	if cap != "":
-		speech.add_text("\n")
-		speech.push_italics()
-		renderer.append_to(speech, formatter.format_text(cap, {"surface": "paper", "font_size": 15, "icon_size": 15, "base_color": Color("7d7468")}))
-		speech.pop()
+	# A role hint's family, as a small grey caption, unspoken (Michael, Dec 21; playtest 35941, U3;
+	# ui/hint_caption.gd). It goes under the line that gave the hint, ahead of anything said after it
+	# (Michael, Dec 26; playtest 70821).
+	var said: Array = []
+	for i in lines.size():
+		said.append(lines[i])
+		var cap: String = HintCaption.for_numbers(_cards_of(i), card_info, case_script.call() if case_script.is_valid() else null)
+		if cap == "" and i < lines.size() - 1:
+			continue
+		renderer.append_to(speech, formatter.format_text(LINE_GAP.join(PackedStringArray(said)), {
+			"surface": "paper", "speaker_id": person_id, "font_size": 20, "icon_size": 20}))
+		said = []
+		if cap != "":
+			speech.add_text("\n")
+			speech.push_italics()
+			renderer.append_to(speech, formatter.format_text(cap, {"surface": "paper", "font_size": 15, "icon_size": 15, "base_color": Color("7d7468")}))
+			speech.pop()
+			if i < lines.size() - 1:
+				speech.add_text(LINE_GAP)
 	reveal_total = speech.get_total_character_count()
 	reveal_position = 0.0
 	_file_card_tag()   # the last line's card goes to the board; the new one lands once shown

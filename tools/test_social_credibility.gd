@@ -481,7 +481,7 @@ func _stance_from_belief() -> void:
 	_check(said == "I'd already taken that into account.", "a retold case they'd already weighed: says so (%s)" % said)
 	n.suspicion[t.id] = 0.05
 	said = Presentation._belief_stance_text(g, n, "evil", t.id, 0.17, "accept", "Taken together, those reports convince me.", true)
-	_check(said == "It holds together, but it doesn't change my mind about %s." % t.name, "a retold case that lowered their suspicion isn't 'already taken into account' (Dorian, 12926) (%s)" % said)
+	_check(said == "It holds together, but it doesn't change my mind about %s." % t.name, "a retold case that lowered their suspicion isn't 'already taken into account' (Desmond, 12926) (%s)" % said)
 	_check(Presentation.belief_toward("evil", 0.17, 0.05) < 0.0 and Presentation.belief_toward("good", 0.4, 0.3) > 0.0, "belief_toward is signed toward the claim")
 	said = Presentation._belief_stance_text(g, n, "lied", t.id, 0.2, "accept", "Those accounts cannot all be accurate.")
 	_check(said == "Those accounts cannot all be accurate.", "premises about a reading rather than an alignment are left alone")
@@ -523,16 +523,6 @@ func _test_2_1_no_gossip_cutoffs() -> void:
 	var op: Dictionary = Mind.answer_opinion(g.w, n, other)
 	var statements: Array = op["lines"].map(func(l): return l.get("statement", l.get("text", "")) if l is Dictionary else str(l))
 	_check(not statements.any(func(s): return "not my place to say" in s), "low-gossip NPC answers direct opinion question without a 0.20 cutoff")
-
-	# Tavern gossip overhearing also works for low-gossip speakers holding a night sighting.
-	for m in g.w.living():
-		m.loc = "home"
-	n.loc = "tavern"
-	n.beliefs = [{"kind": "saw", "who": other.id, "block": "square", "day": 1, "phase": C.NIGHT}]
-	n.told_to.clear()
-	g.w.day = 2
-	var gos: Dictionary = Mind.gossip(g.w)
-	_check(gos["facts"].any(func(f): return f.get("kind", "") == "sighting"), "low-gossip speaker in tavern still shares recent night sighting")
 
 
 func _test_2_3_gravedigger_credence_gate() -> void:

@@ -44,7 +44,7 @@ func _init() -> void:
 	# Night Watch and Lamplighter speak of a night's walkers: judged only while that night's are held.
 	var latest: int = FakeTruth._latest_night(w)
 	check(FakeTruth.judge(w, "lamplighter", {"count": 0}, "", latest - 1).is_empty()
-		and FakeTruth.judge(w, "nightwatch", {"block": demon.home_block, "seen": []}, "", latest - 1).is_empty(),
+		and FakeTruth.judge(w, "nightwatch", {"block": demon.home_block, "who": demon.id, "out": false}, "", latest - 1).is_empty(),
 		"an older night's walkers aren't judged")
 	var walkers: int = w.night_walkers.filter(func(wk): return wk["id"] != good[0].id).size()
 	check(FakeTruth.judge(w, "lamplighter", {"count": walkers}, good[0].id, latest).truth, "a Lamplighter count of last night's walkers is true")

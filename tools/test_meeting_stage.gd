@@ -10,6 +10,7 @@
 extends SceneTree
 
 const C = preload("res://sim/content.gd")
+const PuppetPortrait = preload("res://ui/puppet_portrait.gd")
 const VNPortraits = preload("res://ui/vn_portraits.gd")
 const CourtroomStage = preload("res://ui/courtroom_stage.gd")
 
@@ -43,6 +44,8 @@ func _run() -> void:
 	await process_frame
 	_test_portraits(scene)
 	await _test_stage()
+	await _test_like_daytime()
+	await _test_puppets()
 	await _test_block_panel()
 	await _test_meeting(scene)
 	print("Meeting stage: %d checks, %d failures" % [_checks, _fails])
@@ -63,11 +66,63 @@ func _test_portraits(scene) -> void:
 ## Who's on the block, set before the section joins the tree (a new meeting): the portrait still shows.
 func _test_block_panel() -> void:
 	var panel = preload("res://ui/block_panel.gd").new()
-	panel.show_block("isolde", "Isolde", 3)
+	panel.show_block("isolde", "Isobel", 3)
 	root.add_child(panel)
 	await process_frame
 	_check(panel.face.photo.size.x > 30.0 and panel.face.photo.texture != null, "the portrait is laid out at once (%s)" % panel.face.photo.size)
 	panel.queue_free()
+
+## The meeting's window is the daytime one (Michael, Dec 31): the name centred in the header face over the gold rule,
+## and a gap between the lines someone says in a row, which still fit.
+func _test_like_daytime() -> void:
+	var day = preload("res://ui/day_conversation_view.gd").new()
+	root.add_child(day)
+	for wide in [974.0, 486.0]:
+		var holder = Control.new()
+		holder.size = Vector2(wide, 720.0 if wide > 900.0 else 520.0)
+		root.add_child(holder)
+		var stage = CourtroomStage.new()
+		holder.add_child(stage)
+		await process_frame
+		var said: Array = ["I watched the mill on the second night, from the lane, until the bell went.", "Howell went out. I didn't see Constance leave.",
+			"I don't know what to make of it yet, but it's not nothing.", "You asked me about Greta before. I've not changed my mind: I trust her.", "Ask Howell where that walk went."]
+		stage.push(said.map(func(t): return _speech("isolde", "Isobel", t)))
+		await process_frame
+		var a: Label = stage.speaker_label
+		var b: Label = day.speaker
+		_check(a.get_theme_font("font") == b.get_theme_font("font") and a.get_theme_font_size("font_size") == b.get_theme_font_size("font_size")
+			and a.horizontal_alignment == b.horizontal_alignment, "at %d wide the name is set as the daytime window sets it" % int(wide))
+		_check(stage.name_rule.visible == a.visible and stage.name_rule.color == day.name_rule.color and stage.name_rule.custom_minimum_size == day.name_rule.custom_minimum_size, "over the same gold rule")
+		if wide > 900.0:   # the narrow window holds one line of this length at a time
+			_check(said[0] + "\n\n" + said[1] in stage.current.text, "an empty line parts two lines said in a row")
+		var heard: Array = []
+		var over: Array = []
+		for i in said.size():
+			if stage.current.is_empty():
+				break
+			await process_frame
+			if stage.speech.get_content_height() > stage.speech.size.y:
+				over.append([stage.current.text, stage.speech.get_content_height(), stage.speech.size.y])
+			heard.append_array(Array(stage.current.text.split("\n\n")))
+			stage.advance()
+			stage.advance()
+		_check(heard == said, "a long run is all said, in order (%d of %d)" % [heard.size(), said.size()])
+		var one: Dictionary = _speech("isolde", "Isobel", " ".join(PackedStringArray(said)))
+		one["parts"] = said
+		var logged: Array = []
+		stage.logged.connect(func(evs): logged.append_array(evs))
+		stage.push([one])
+		var together: Array = []
+		for i in said.size():
+			if stage.current.is_empty():
+				break
+			together.append_array(Array(stage.current.text.split("\n\n")))
+			stage.advance()
+			stage.advance()
+		_check(together == said and logged == [one], "several reports in one line are set apart the same way, and the log has the line once")
+		_check(over.is_empty(), "and each window of it fits without scrolling (%s)" % [over])
+		holder.queue_free()
+	day.queue_free()
 
 func _test_stage() -> void:
 	var holder = Control.new()
@@ -79,12 +134,12 @@ func _test_stage() -> void:
 	var done: Array = [0]
 	stage.finished.connect(func(): done[0] += 1)
 	var n: int = stage.push([{"k": "narration", "text": "The town gathers."}, _speech("player", "You", "I have a case."),
-		_speech("isolde", "Isolde", "I was at the chapel all night.", "concerned"), _speech("bart", "Bart", "Hm.")])
+		_speech("isolde", "Isobel", "I was at the chapel all night.", "concerned"), _speech("bart", "Bart", "Hm.")])
 	_check(n == 2 and stage.busy() and stage.visible, "townsfolk speech comes forward; narration and your own lines stay in the log")
-	_check(stage.speaker_label.text == "Isolde" and stage.portrait.texture == VNPortraits.texture("isolde", "neutral"), "the speaker comes forward neutral while expression switching is disconnected")
+	_check(stage.speaker_label.text == "Isobel" and stage.portrait.texture == VNPortraits.texture("isolde", "neutral"), "the speaker comes forward neutral while expression switching is disconnected")
 	_check(stage.speech.visible_characters == 0, "the line starts unrevealed")
 	stage.advance()
-	_check(stage.speech.visible_characters == -1 and stage.speaker_label.text == "Isolde", "a click finishes the line")
+	_check(stage.speech.visible_characters == -1 and stage.speaker_label.text == "Isobel", "a click finishes the line")
 	stage.advance()
 	_check(stage.speaker_label.text == "Bart" and stage.continue_button.text == "Done", "a second click brings on the next speaker")
 	# Left alone, the line reveals and waits for Continue (Nov 7).
@@ -110,9 +165,9 @@ func _test_stage() -> void:
 	# One speaker's consecutive lines share a window; the log follows the stage.
 	var logged: Array = []
 	stage.logged.connect(func(evs): logged.append(evs.map(func(e): return str(e.get("text", "")))))
-	stage.push([{"k": "narration", "text": "The town gathers."}, _speech("isolde", "Isolde", "I was at the chapel."),
-		_speech("isolde", "Isolde", "All night."), {"k": "card", "n": 3}, {"k": "narration", "text": "Bart stands."}, _speech("bart", "Bart", "Hm.")])
-	_check(stage.speaker_label.text == "Isolde" and "I was at the chapel." in stage.current.text and "All night." in stage.current.text and stage.waiting() == 1,
+	stage.push([{"k": "narration", "text": "The town gathers."}, _speech("isolde", "Isobel", "I was at the chapel."),
+		_speech("isolde", "Isobel", "All night."), {"k": "card", "n": 3}, {"k": "narration", "text": "Bart stands."}, _speech("bart", "Bart", "Hm.")])
+	_check(stage.speaker_label.text == "Isobel" and "I was at the chapel." in stage.current.text and "All night." in stage.current.text and stage.waiting() == 1,
 		"one speaker's consecutive lines share a window (%d waiting)" % stage.waiting())
 	_check(logged.size() == 1 and logged[0] == ["The town gathers.", "I was at the chapel.", "All night.", ""],
 		"the log gets what's on stage, and what led up to it, as it comes forward (%s)" % str(logged))
@@ -123,12 +178,95 @@ func _test_stage() -> void:
 	stage.clear()
 	_check(logged.size() == 5 and logged[3] == ["Two."] and logged[4] == ["The end."], "skipping to the circle logs the rest at once, in order (%s)" % str(logged))
 	var long_a: String = "x".repeat(300)
-	stage.push([_speech("isolde", "Isolde", long_a), _speech("isolde", "Isolde", long_a)])
+	stage.push([_speech("isolde", "Isobel", long_a), _speech("isolde", "Isobel", long_a)])
 	_check(stage.waiting() == 1, "lines too long to share a window get their own")
 	stage.clear()
 	holder.queue_free()
 	await process_frame
 
+
+## Whoever speaks at the meeting is their paper puppet (Michael, Dec 29).
+func _test_puppets() -> void:
+	var holder = Control.new()
+	holder.size = Vector2(1200, 700)
+	root.add_child(holder)
+	var stage = CourtroomStage.new()
+	holder.add_child(stage)
+	await process_frame
+	stage.push([_speech("isolde", "Isobel", "I was at the chapel all night, and I saw nobody at all. ".repeat(20), "concerned"),
+		_speech("bart", "Bart", "Hm. ".repeat(60), "harsh"), _speech("bart", "Bart", "Enough. ".repeat(50), "sorrowful"), _speech("agnes", "Agnes", "...")])
+	_check(stage.puppet_host == null and stage.portrait.texture == VNPortraits.texture("isolde"), "the flat portrait stands in while the rig loads")
+	var waited: int = 0
+	while (stage._rigs.size() < 3 or stage._puppet_frames > 0) and waited < 3000:
+		waited += 1
+		await process_frame
+	_check(stage._rigs.size() == 3 and stage._rigs_coming.is_empty(), "everyone queued has their rig loaded ahead (%s)" % str(stage._rigs.keys()))
+	_check(stage.puppet_host != null and stage.puppet_host.id == "isolde" and stage.portrait.texture == stage.puppet_host.texture(), "then the puppet takes the portrait's place")
+	stage.speech.visible_characters = 0
+	stage._reveal_position = 0.0
+	stage._tend_puppet()
+	_check(stage.puppet_host.puppet.talking and stage.puppet_host.puppet.mood == "concerned", "it talks while the line is revealed, in the line's mood")
+	stage.advance()
+	stage._tend_puppet()
+	_check(not stage.puppet_host.puppet.talking, "and stops when the line is all there")
+	stage.advance()
+	_check(stage.puppet_host.id == "bart" and stage.puppet_host.puppet.mood == "harsh", "the next speaker's puppet comes with them")
+	_check(stage.portrait.texture == VNPortraits.texture("bart"), "their flat portrait shows until it has drawn itself")
+	stage._tend_puppet()
+	stage._tend_puppet()
+	_check(stage.portrait.texture == stage.puppet_host.texture(), "a couple of frames")
+	await process_frame
+	_check(stage.get_children().filter(func(c): return c.get_script() == PuppetPortrait).size() == 1, "one puppet at a time")
+	var bart = stage.puppet_host
+	stage.advance()
+	stage.advance()
+	_check(stage.puppet_host == bart and bart.puppet.mood == "sorrowful", "someone with more to say keeps their puppet, which changes mood")
+	stage.set_reduced_motion(true)
+	_check(bart.puppet.reduced, "reduced motion reaches the puppet showing now")
+	holder.hide()
+	stage._tend_puppet()
+	_check(bart.viewport.render_target_update_mode == SubViewport.UPDATE_DISABLED and not bart.puppet.talking, "hidden, it rests")
+	stage.rest_puppets()
+	_check(stage.puppet_host == null and stage._rigs.is_empty() and stage.portrait.texture == VNPortraits.texture("bart"), "out of sight, the rigs are let go")
+	holder.show()
+	waited = 0
+	while stage.puppet_host == null and waited < 3000:
+		waited += 1
+		await process_frame
+	_check(stage.puppet_host != null and stage.puppet_host.id == "bart" and stage.puppet_host.puppet.reduced, "and it comes back with the speaker, still with reduced motion")
+	stage.advance()
+	stage.advance()
+	waited = 0
+	while stage.puppet_host == null and waited < 3000:
+		waited += 1
+		await process_frame
+	stage.speech.visible_characters = 0
+	stage._reveal_position = 0.0
+	stage._tend_puppet()
+	_check(stage.muted_banner.visible and stage.puppet_host != null and not stage.puppet_host.puppet.talking, "a silenced speaker's mouth stays shut")
+	stage.clear()
+	_check(stage.puppet_host == null and stage.portrait.texture == VNPortraits.texture("agnes"), "clearing the stage takes the puppet with it")
+	stage.push([_speech("greta", "Greta", "Goodbye.")])
+	stage.clear()
+	holder.hide()
+	stage.rest_puppets()
+	_check(stage._rigs_coming.has("greta"), "the meeting closes while a rig is still loading")
+	waited = 0
+	while not stage._rigs_coming.is_empty() and waited < 3000:
+		waited += 1
+		await process_frame
+	_check(stage._rigs_coming.is_empty() and stage._rigs.is_empty(), "and it isn't kept when it arrives")
+	holder.queue_free()
+	await process_frame
+
+
+## Nothing about the block or the votes while the town gives its opening testimony (Michael, Dec 26; playtest 70821).
+func _test_opening(scene) -> void:
+	var mv = scene.meeting_view
+	_check(scene.g.meeting_streaming(), "the meeting opens on the town's testimony")
+	mv.stage._process(10.0)   # past the dusk arrival, if it's still held
+	mv.refresh()
+	_check(mv.opening_testimony() and not mv.block_panel.visible, "who's on the block stays away during it")
 
 func _test_meeting(scene) -> void:
 	var g = scene.g
@@ -144,6 +282,8 @@ func _test_meeting(scene) -> void:
 				scene._run("bye")
 			_:
 				scene._run("wait")
+		if g.state == "meeting":
+			_test_opening(scene)
 		scene.finish_streaming()
 		if scene.conversation_finished:
 			scene._leave_finished_conversation()
@@ -152,6 +292,8 @@ func _test_meeting(scene) -> void:
 	if g.state != "meeting":
 		return
 	mv.stage.clear()
+	mv.refresh()
+	_check(not mv.opening_testimony() and mv.block_panel.visible, "and it's there once the testimony is over")
 	# The command that opens the meeting can carry the day's last conversation line (the
 	# evening's last question): that stays in the conversation view, not on the stage.
 	var other = g.w.living()[0]

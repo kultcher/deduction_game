@@ -233,9 +233,9 @@ internal static class WorldDomainKernel
         {
             return obsDay >= minGiftDay && obsPhase == "evening";
         }
-        if (roleId == "executor")
+        if (roleId == "coroner")
         {
-            return (obsDay == 0 && obsPhase == "night") || (obsDay >= 1 && obsPhase == "morning");
+            return obsDay >= 1;  // its reading comes in the morning; whom it chose, whenever it tells
         }
         if (roleId == "registrar")
         {

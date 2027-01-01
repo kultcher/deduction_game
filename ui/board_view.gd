@@ -2,8 +2,7 @@
 ## (people or places) against time, drawn with _draw(). Pan by dragging the background,
 ## zoom with the wheel; three levels of detail (dots and chips, one-line cards, full text).
 ## Hover or click a card to see its strings: who said it, whom it's about, what a
-## deduction rests on. Cards can be dragged out (to the working set); deductions dragged in
-## from the tray are pinned where they're dropped.
+## deduction rests on. Cards can be dragged out (to the working set).
 ##
 ## Reads the layout from BoardModel and the filters from the shared CaseState, so the board
 ## always shows what the card list shows.
@@ -11,10 +10,13 @@ extends Control
 
 signal card_activated(num)          # double-click: add to the working set
 signal row_clicked(kind, id)        # a row label: person | place
+signal laid_out                   # the cards were laid out again
 signal view_changed                # pan/zoom or the initial fit changed
 signal person_context_requested(id) # right-click a person's row label
 signal card_context_requested(num, at)
 
+const StandIn = preload("res://ui/stand_in.gd")
+const WorkerGuard = preload("res://ui/worker_guard.gd")
 const GameBoard = preload("res://game/game_board.gd")
 const C = preload("res://sim/content.gd")
 const CardModel = preload("res://game/card_model.gd")
@@ -51,13 +53,14 @@ var row_y = {}                   # row id -> world y
 var row_h = {}                   # row id -> world height
 var col_x = {}                   # col key -> world x
 var world_size = Vector2.ZERO
-var _items: Array = []           # drawn items: {rect (screen), n, item index, pinned}
+var _items: Array = []           # drawn items: {rect (screen), n, item index}
 var _row_hits: Array = []        # {rect, row}
+var _fold_hits: Array = []       # {rect, n}: the strips that open and close a nomination
+var _slip_hits: Array = []       # {rect, it}: where a folded card is also about someone else
 var _extra_hits: Array = []      # {rect, count}: the "+n" unknowns badges (Places by place)
 var context_numbers: Dictionary = {}
 var _hover = 0                   # card number under the mouse
 var _panning = false
-var _moving_pin = 0
 var _press_pos = Vector2.ZERO
 var _font: Font
 var _plaque_font: Font
@@ -98,16 +101,22 @@ func rebuild() -> void:
 		return
 	context_numbers = EvidenceContext.numbers(g)
 	var cards: Array = state.apply(g)
-	cards += g.board.filter(func(c): return c.get("kind", "") == "deduction" and not c.get("deleted", false) and (g.show_hidden or not c.get("hidden", false)) and c.get("pins", {}).has(board_view()))
 	var ctx = {"day": g.w.day, "phase": GameBoard._phase_now(g), "rows_by": state.rows_by,
 		"people": g.w.npcs.map(func(n): return {"id": n.id, "name": n.name, "alive": n.alive}),
 		"blocks": C.BLOCKS.keys(), "hide_unselected": state.hide_unselected, "selected_people": state.people.keys(),
 		"selected_blocks": state.places.keys().map(func(key): return key if C.BLOCKS.has(key) else g.w.loc_block(key)),
-		"presence": presence(g)}
+		"presence": presence(g), "nominations": g.nomination_cards, "nomination_open": state.nomination_open}
 	lay = BoardModel.layout(cards, board_view(), ctx)
 	_measure()
 	_schedule_initial_fit()
 	queue_redraw()
+	laid_out.emit()
+
+## Shows today, as the board does when it first opens: once it's laid out, since just before that it has no size to fit to and shows the
+## whole case, tiny.
+func fit_as_opened() -> void:
+	_fitted = false
+	_schedule_initial_fit()
 
 func _schedule_initial_fit() -> void:
 	if g == null or _fitted or _fit_pending or not is_visible_in_tree():
@@ -122,6 +131,29 @@ func _fit_after_layout() -> void:
 		fit_day(g.w.day)
 
 ## Row heights grow with the busiest cell; places rows hold dots, others hold cards.
+## After "Fit day", rows are only as tall as the days in view need, and follow the view as it moves (Michael, Dec 26).
+var _to_view: bool = false
+var _measured_for: Array = []    # the columns they were last sized to
+
+func _cols_in_view() -> Array:
+	var left: float = pan.x
+	var right: float = pan.x + _visible_rect().size.x / zoom
+	return lay["cols"].filter(func(c): return col_x[c["key"]] + COL_W > left + 24.0 and col_x[c["key"]] < right - 24.0).map(func(c): return c["key"])
+
+## Size the rows again if other columns have come into view, keeping the row at the top where it is.
+func _follow_view() -> void:
+	if not _to_view or lay.get("view", "") == "places" or _cols_in_view() == _measured_for:
+		return
+	var top_row: String = ""
+	for r in lay["rows"]:
+		if row_y[r["id"]] <= pan.y + 1.0:
+			top_row = r["id"]
+	var into: float = pan.y - row_y.get(top_row, 0.0)
+	_measure()
+	if top_row != "":
+		pan.y = row_y[top_row] + minf(into, maxf(0.0, row_h[top_row] - 1.0))
+	_clamp_pan()
+
 func _measure() -> void:
 	row_y.clear()
 	row_h.clear()
@@ -130,18 +162,25 @@ func _measure() -> void:
 	for c in lay["cols"]:
 		col_x[c["key"]] = x
 		x += COL_W
+	var sizing: Array = lay["cols"].map(func(c): return c["key"])
+	if _to_view and lay["view"] != "places":
+		sizing = _cols_in_view()
+	_measured_for = sizing
 	var per_line = maxi(1, int((COL_W - 8.0) / (DOT + 6.0)))
 	var y = 0.0
 	for r in lay["rows"]:
 		var most = 0
+		var tall: float = 0.0
 		for c in lay["cols"]:
 			var ck: String = "%s|%s" % [r["id"], c["key"]]
+			if c["key"] in sizing:
+				tall = maxf(tall, _stack_h(ck, lay["cells"].get(ck, []).size()))
 			most = maxi(most, lay["cells"].get(ck, []).size() + (1 if lay.get("extras", {}).has(ck) else 0))
 		var h = maxf(MIN_ROW, MIN_ROW_SCREEN / zoom)
 		if lay["view"] == "places":
 			h = maxf(h, ceil(float(most) / per_line) * (DOT + 18.0) + ROW_PAD)
 		else:
-			h = maxf(h, most * (CARD_H + GAP) + ROW_PAD)
+			h = maxf(h, tall + ROW_PAD)
 		row_y[r["id"]] = y
 		row_h[r["id"]] = h
 		y += h
@@ -188,6 +227,7 @@ func zoom_at(screen: Vector2, factor: float) -> void:
 	_measure()
 	pan = before - (screen - Vector2(HEAD_W, HEAD_H)) / zoom
 	_clamp_pan()
+	_follow_view()
 	queue_redraw()
 	view_changed.emit()
 
@@ -203,14 +243,16 @@ func fit_day(d: int) -> void:
 	var span = COL_W * maxf(5.0, keys.size())
 	var cr = _visible_rect()
 	zoom = clampf(cr.size.x / (span + 20.0), ZOOM_MIN, ZOOM_MAX)
-	_measure()
+	_to_view = true
 	pan = Vector2(x0 - 10.0, 0)
+	_measure()
 	_clamp_pan()
 	queue_redraw()
 	view_changed.emit()
 
 func fit_all() -> void:
 	_fitted = true
+	_to_view = false
 	var cr = _visible_rect()
 	if world_size.x <= 0:
 		return
@@ -225,23 +267,38 @@ func fit_all() -> void:
 ## Fit the selected card (all its places on the board).
 func fit_selection() -> void:
 	_fitted = true
-	var n: int = state.selected_card
-	var pts: Array = []
-	for it in lay.get("items", []):
-		if it["card"] == n:
-			pts.append(Vector2(col_x.get(it["col"], 0.0), row_y.get(it["row"], 0.0)))
-	if pts.is_empty():
+	if _to_view:   # its row's place depends on every day until the view is there
+		_to_view = false
+		_measure()
+	var r: Rect2 = _selection_bounds()
+	if r.size == Vector2.ZERO:
 		return
-	var r = Rect2(pts[0], Vector2.ZERO)
-	for p in pts:
-		r = r.expand(p)
-	r = r.grow(COL_W * 0.6)
 	var cr = _visible_rect()
 	zoom = clampf(minf(cr.size.x / r.size.x, cr.size.y / maxf(r.size.y, 1.0)), ZOOM_MIN, 1.6)
-	_measure()
-	pan = r.position
+	_measure()   # rows have a least height on screen, so a new zoom can move them
+	pan = _selection_bounds().position
 	queue_redraw()
 	view_changed.emit()
+
+## Where the selected card is on the board, with a margin: each place it's drawn, down its stack, and not the slips that
+## only lead to it (Codex on #1530).
+func _selection_bounds() -> Rect2:
+	var out := Rect2()
+	for ck in lay.get("cells", {}):
+		var row: String = ck.get_slice("|", 0)
+		var col: String = ck.get_slice("|", 1)
+		if not row_y.has(row) or not col_x.has(col):
+			continue
+		var idxs: Array = lay["cells"][ck]
+		for k in idxs.size():
+			var it: Dictionary = lay["items"][idxs[k]]
+			if it["card"] != state.selected_card or it["mark"] == "slip":
+				continue
+			var at := Rect2(col_x[col], row_y[row], COL_W, MIN_ROW)
+			if lay["view"] != "places":
+				at = Rect2(col_x[col], row_y[row] + ROW_PAD / 2.0 + _stack_h(ck, k), COL_W, _card_h(it))
+			out = at if out.size == Vector2.ZERO else out.merge(at)
+	return out.grow(COL_W * 0.3) if out.size != Vector2.ZERO else out
 
 ## The day whose columns are mostly in view.
 func day_in_view() -> int:
@@ -257,9 +314,13 @@ func _lod() -> int:
 	return 0 if zoom < 0.55 else (1 if zoom < 1.3 else 2)
 
 func _draw() -> void:
+	if WorkerGuard.stands_in(self):
+		return
 	_items = []
 	_row_hits = []
 	_extra_hits = []
+	_fold_hits = []
+	_slip_hits = []
 	draw_rect(Rect2(Vector2.ZERO, size), UITheme.color("bg"))
 	if lay.is_empty():
 		return
@@ -355,21 +416,40 @@ func _draw() -> void:
 		else:
 			for k in range(idxs.size()):
 				_draw_card_item(lay["items"][idxs[k]], row, col, k)
-	# Deductions pinned to this view.
-	for n in lay.get("pinned", []):
-		_draw_pinned(n)
 	# Headers over the content, then the strings on top (they run to the row labels).
 	_draw_headers()
 	var focus_n = _hover if _hover > 0 else state.selected_card
 	if focus_n > 0:
 		_draw_strings(focus_n)
-	if lay["items"].is_empty() and lay.get("pinned", []).is_empty():
+	if lay["items"].is_empty():
 		var msg = state.status_text(g, 0) if state.is_filtered() else "Nothing on this board yet."
 		draw_multiline_string(_font, cr.position + Vector2(20, 40), msg, HORIZONTAL_ALIGNMENT_LEFT, cr.size.x - 40, 15, -1, UITheme.color("accent"))
 
 func _item_rect(row: String, col: String, k: int) -> Rect2:
-	var p = Vector2(col_x[col] + (COL_W - CARD_W) / 2.0, row_y[row] + ROW_PAD / 2.0 + k * (CARD_H + GAP))
-	return Rect2(to_screen(p), Vector2(CARD_W, CARD_H) * zoom)
+	var ck: String = "%s|%s" % [row, col]
+	var p = Vector2(col_x[col] + (COL_W - CARD_W) / 2.0, row_y[row] + ROW_PAD / 2.0 + _stack_h(ck, k))
+	var it: Dictionary = lay["items"][lay["cells"][ck][k]]
+	var inset: float = INSET if it.has("nomination") and it["mark"] != "slip" else 0.0
+	return Rect2(to_screen(p + Vector2(inset, 0)), Vector2(CARD_W - inset, _card_h(it)) * zoom)
+
+## A nomination's card is taller, for the votes for and against.
+const NOMINATION_H = 142.0
+const FOLD_H = 18.0
+const SLIP_H = 22.0
+const INSET = 10.0       # a card filed during a nomination sits in from its nomination's edge
+
+func _card_h(it: Dictionary) -> float:
+	if it["mark"] == "slip":
+		return SLIP_H
+	return NOMINATION_H + (FOLD_H if not it.get("inside", []).is_empty() else 0.0) if it["mark"] == "nominated" else CARD_H
+
+## The height of a cell's first `k` cards, with the gaps after them.
+func _stack_h(ck: String, k: int) -> float:
+	var h: float = 0.0
+	var idxs: Array = lay["cells"].get(ck, [])
+	for i in mini(k, idxs.size()):
+		h += _card_h(lay["items"][idxs[i]]) + GAP
+	return h
 
 func _card_tex(n: int):
 	return _cards_tex[(n * 7) % _cards_tex.size()] if not _cards_tex.is_empty() else null
@@ -388,6 +468,12 @@ func _draw_card_item(it: Dictionary, row: String, col: String, k: int) -> void:
 	var fade = UITheme.card_color(card)
 	if not r.intersects(Rect2(Vector2.ZERO, size)):
 		return
+	if it["mark"] == "slip":
+		_draw_slip(it, r, fade)
+		return
+	if it.has("nomination"):   # tied to its nomination by a line down the side
+		var gx0: float = r.position.x - INSET * 0.6 * zoom
+		draw_line(Vector2(gx0, r.position.y - GAP * zoom), Vector2(gx0, r.end.y), UITheme.color("red"), maxf(1.5, 2.5 * zoom))
 	_items.append({"rect": r, "n": n})
 	var selected = n == state.selected_card
 	var hovered = n == _hover
@@ -400,10 +486,6 @@ func _draw_card_item(it: Dictionary, row: String, col: String, k: int) -> void:
 		match it["mark"]:
 			"nominated":
 				chip = UITheme.color("red")
-			"voted_yes", "nominator":
-				chip = UITheme.color("paper_dim")
-			"voted_no":
-				chip = UITheme.color("paper").darkened(0.15)
 		if card.get("kind", "") in ["death", "execution"]:
 			chip = Color(0.25, 0.22, 0.24)
 		draw_rect(r, chip * fade)
@@ -417,6 +499,21 @@ func _draw_card_item(it: Dictionary, row: String, col: String, k: int) -> void:
 	elif n in _staged("staged_elsewhere"):   # in another Workshop tab (Michael, Dec 23)
 		draw_circle(r.position + Vector2(r.size.x - 4, 4), 4.5, Color(0.2, 0.17, 0.12, 0.6))
 		draw_arc(r.position + Vector2(r.size.x - 4, 4), 4, 0, TAU, 24, UITheme.color("accent"), 1.5, true)
+
+## On the row of someone a folded card is also about: how many there are, and whose nomination has them. A click goes there.
+func _draw_slip(it: Dictionary, r: Rect2, fade: Color) -> void:
+	_slip_hits.append({"rect": r, "it": it})
+	draw_style_box(UITheme.flat(UITheme.color("paper_dim") * fade, UITheme.color("border"), 1, 3, 0), r)
+	if _lod() > 0:
+		var nominee: String = str(g.board[it["nomination"] - 1].get("nominee", ""))
+		var fs: int = UITheme.card_size(clampf(10.5 * zoom, 8, 21))
+		_draw_fitted(slip_label(it["cards"].size(), g.w.by_id[nominee].name if g.w.by_id.has(nominee) else "?"), r.position + Vector2(6, 2) * zoom, r.size.x - 12 * zoom, fs, 1, _ink * fade)
+
+func _open_slip(it: Dictionary) -> void:
+	state.open_nominations[it["nomination"]] = true
+	rebuild()
+	state.select_card(it["cards"][0])
+	fit_selection()
 
 ## A card at reading zoom (option B, Michael, Nov 18): the speaker's colour bar on the
 ## left; a gutter down the right with the kind icon on top and the role or place icon
@@ -437,14 +534,8 @@ func _draw_card_face(it: Dictionary, card: Dictionary, n: int, r: Rect2, fade: C
 	var residents: String = residents_line(card, g.w)
 	if residents != "" and not text.contains("\n"):
 		text += "\n" + residents
-	# A voter's or nominator's own copy of a nomination card (wording approved, Michael, Dec 7).
-	match it["mark"]:
-		"voted_yes":
-			text = "Voted to hang %s" % names.get(card.get("nominee", ""), "?")
-		"voted_no":
-			text = "Voted against hanging %s" % names.get(card.get("nominee", ""), "?")
-		"nominator":
-			text = "Nominated %s" % names.get(card.get("nominee", ""), "?")
+	if it["mark"] == "nominated":   # the votes are listed below, so the count goes
+		text = CardModel.nomination_head(card, func(id): return names.get(id, id))
 	# The card text, 2px up from 13.5 once the card face was in (Michael, Nov 29).
 	# Almendra since Dec 19 (Michael), in place of Dumbledor.
 	var fs = UITheme.card_size(clampf(15.5 * zoom, 14, 30))
@@ -482,11 +573,12 @@ func _draw_card_face(it: Dictionary, card: Dictionary, n: int, r: Rect2, fade: C
 	# taken back (Michael, Dec 24).
 	if card.get("withdrawn", false) or TakenBack.day_of(g.w, card) > 0:
 		draw_line(Vector2(r.position.x + pad, r.get_center().y), Vector2(r.end.x - pad, r.get_center().y), _ink * fade, maxf(1.5, 2.0 * zoom))
-	var heard: String = _heard_line(card) if lod == 2 else ""
+	var heard: String = _heard_line(card) if lod == 2 and it["mark"] != "nominated" else ""
 	var heard_h: float = small * 1.5 if heard != "" else 0.0
 	var width: float = r.size.x - 20 * zoom - gutter
 	var top: float = r.position.y + pad + bar_h
-	var max_lines: int = maxi(1, int(floor((r.end.y - pad - heard_h - top) / _card_font.get_height(fs))))
+	var votes_h: float = _draw_votes(it, card, r, fade) + _draw_fold(it, r, fade) if it["mark"] == "nominated" else 0.0
+	var max_lines: int = maxi(1, int(floor((r.end.y - pad - heard_h - votes_h - top) / _card_font.get_height(fs))))
 	# A second line after "\n" is a reminder (the Seer's "(Marked or Red Herring?)"), in the
 	# small type below the main text, so it fits beside the gutter (Michael, Nov 19).
 	var note: String = ""
@@ -496,6 +588,9 @@ func _draw_card_face(it: Dictionary, card: Dictionary, n: int, r: Rect2, fade: C
 	# Reserve room for the reminder: the main text gives up a line if it must, and the reminder
 	# is left out when even that doesn't fit, so nothing spills off the card (Codex on #294).
 	var main_lines: int = mini(max_lines, 2) if note != "" else max_lines
+	# A main text of one line keeps only that one, so a long reminder (a Coroner's list) has the rest.
+	if note != "" and _card_font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x <= width * 0.97:
+		main_lines = mini(max_lines, 1)
 	var note_lines: int = 0
 	if note != "":
 		var room: float = r.end.y - pad - heard_h - top
@@ -509,11 +604,6 @@ func _draw_card_face(it: Dictionary, card: Dictionary, n: int, r: Rect2, fade: C
 		_draw_fitted(note, Vector2(tx, note_top), width, small, note_lines, UITheme.color("ink_soft") * fade)
 	if heard != "":
 		_draw_fitted(heard, Vector2(tx, r.end.y - pad - _card_font.get_height(small)), width, small, 1, UITheme.color("ink_soft") * fade)
-	if it["mark"] == "nominated":
-		var seal = UITheme.tex("ui/wax_seal", 0.25)
-		if seal != null:
-			var ss = 18.0 * zoom
-			draw_texture_rect(seal, Rect2(r.end - Vector2(ss + 4 * zoom, ss + 4 * zoom), Vector2(ss, ss)), false, fade)
 
 ## Badges a card carries (names approved by Michael, Nov 18): "private" (told to you
 ## privately), "in confidence" (you promised to keep it quiet), "context" (background that
@@ -553,8 +643,107 @@ static func residents_line(card: Dictionary, w) -> String:
 
 const RESIDENTS_PREFIX = "Residents: "   # Approved by Michael (Nov 30)
 
+## Who voted for and against, along the bottom of a nomination's card, as the coloured initials Places uses (Michael, Dec 26; the
+## tooltip gives the names); returns the height it took.
+func _draw_votes(it: Dictionary, card: Dictionary, r: Rect2, fade: Color) -> float:
+	if str(card.get("vote_outcome", "")) == "struck":
+		return 0.0
+	var h: float = 68.0 * zoom
+	var y: float = r.end.y - h - (FOLD_H * zoom if not it.get("inside", []).is_empty() else 0.0)
+	var x: float = r.position.x + 10 * zoom
+	var w: float = r.size.x - 20 * zoom
+	var fs: int = UITheme.card_size(clampf(10.5 * zoom, 8, 21))
+	var pv: String = str(card.get("player_vote", ""))
+	for side in ["yes", "no"]:
+		var ids: Array = card.get(side, []) + (["player"] if pv == side else [])
+		var head: String = "For" if side == "yes" else "Against"
+		draw_line(Vector2(x, y), Vector2(x + w, y), Color(_ink, 0.25) * fade, 1.0)
+		var tint: Color = Color(0.2, 0.42, 0.22) if side == "yes" else UITheme.color("red").darkened(0.1)
+		_draw_fitted("%s (%d)" % [head, ids.size()], Vector2(x, y + 2 * zoom), w, fs, 1, tint * fade)
+		var d: float = minf(15.0, 138.0 / maxf(1.0, ids.size()) - 1.0)
+		for i in ids.size():
+			var c := Vector2(x + (d * 0.5 + i * (d + 1.0)) * zoom, y + 23.0 * zoom)
+			var you: bool = ids[i] == "player"
+			draw_circle(c, d * 0.5 * zoom, (UITheme.color("ink") if you else C.npc_color(ids[i])) * fade)
+			var ifs: int = int(maxf(6.0, d * 0.62 * zoom))
+			draw_string(_font, c + Vector2(-d * zoom, ifs * 0.36), "You" if you else g.w.by_id[ids[i]].name.left(1), HORIZONTAL_ALIGNMENT_CENTER, d * 2.0 * zoom, ifs if not you else int(ifs * 0.7), (UITheme.color("paper") if you else _ink) * fade)
+		y += h * 0.5
+	return h
+
+## The strip along the bottom of a nomination that opens it to show what was filed during it, or folds that away.
+func _draw_fold(it: Dictionary, r: Rect2, fade: Color) -> float:
+	var many: int = it.get("inside", []).size()
+	if many == 0:
+		return 0.0
+	var h: float = FOLD_H * zoom
+	var strip := Rect2(r.position.x + 5 * zoom, r.end.y - h - 2 * zoom, r.size.x - 10 * zoom, h)
+	draw_rect(strip, Color(_ink, 0.1) * fade)
+	_fold_hits.append({"rect": strip, "n": it["card"]})
+	var fs: int = UITheme.card_size(clampf(11.0 * zoom, 8, 22))
+	_draw_fitted(fold_label(many, it.get("open", false)), Vector2(strip.position.x + 6 * zoom, strip.position.y + 1 * zoom), strip.size.x - 12 * zoom, fs, 1, _ink * fade)
+	return h
+
+## Wording approved (Michael, Dec 26).
+static func fold_label(many: int, opened: bool) -> String:
+	return "Close" if opened else "Open: %d card%s" % [many, "" if many == 1 else "s"]
+static func slip_label(many: int, nominee: String) -> String:
+	return "%d more in %s's nomination" % [many, nominee]
+
+func toggle_nomination(n: int) -> void:
+	if state.open_nominations.has(n):
+		state.open_nominations.erase(n)
+	else:
+		state.open_nominations[n] = true
+	rebuild()
+
+## Every nomination with cards in it, for the button that opens or closes them all.
+func foldable() -> Array:
+	return lay.get("items", []).filter(func(it): return not it.get("inside", []).is_empty()).map(func(it): return it["card"])
+
+func open_all_nominations(on: bool) -> void:
+	for n in foldable():
+		if on:
+			state.open_nominations[n] = true
+		else:
+			state.open_nominations.erase(n)
+	rebuild()
+
+## A card picked somewhere else (the list, a profile, the log) opens the nomination it's folded into, and it stays open.
+func show_selected() -> void:
+	for it in lay.get("items", []):
+		if state.selected_card in it.get("inside", []) and not it.get("open", false):
+			state.open_nominations[it["card"]] = true
+			rebuild()
+			return
+
+## The nights an omen may have fallen: the night after a claimed Ill-Omened was hanged, and the day that follows it.
+func _omens() -> Dictionary:
+	var out: Dictionary = {}
+	for c in g.board:
+		if c.get("kind", "") == "omen" and not c.get("deleted", false):
+			out[int(c.get("from_night", c.get("day", 0)))] = c
+	return out
+
+## A gift's reading from a night (or the day after it) when the omen may have been poisoning gifts.
+func _under_omen(card: Dictionary) -> bool:
+	if str(card.get("kind", "")) != "info":
+		return false
+	var t: Dictionary = card.get("when", {})
+	var d: int = int(t.get("day", -1))
+	return _omens().has(d if int(t.get("phase", -1)) == C.NIGHT else d - 1)
+
+const OMEN_TAB = "may be poisoned"   # approved (Michael, Dec 26)
+
 func _badges(card: Dictionary, n: int) -> Array:
 	var out: Array = []
+	if _under_omen(card):
+		out.append([OMEN_TAB, Color(0.36, 0.2, 0.42)])
+	var sel: String = str(state.selected_person)
+	if str(card.get("kind", "")) == "nomination" and sel != "":
+		if sel in card.get("yes", []):
+			out.append(["voted for", Color(0.2, 0.42, 0.22)])
+		elif sel in card.get("no", []):
+			out.append(["voted against", UITheme.color("red").darkened(0.15)])
 	for b in CardModel.badges(card, g.confidences):
 		match b:
 			"tavern_gossip":
@@ -686,7 +875,7 @@ func _heard_line(card: Dictionary) -> String:
 	for d in ls.slice(0, 3):
 		var who: String = d.get("via", "")
 		var nm: String = g.w.by_id[who].name if g.w.by_id.has(who) else ("you" if who in ["player", "evidence", ""] else who)
-		parts.append("%s %s%s" % [CardModel.time_label({"day": d["day"], "phase": d["phase"]}), nm, " (public)" if d.get("public", false) else ""])
+		parts.append("%s %s" % ["D%d Meeting" % d["day"] if d.get("public", false) else CardModel.time_label({"day": d["day"], "phase": d["phase"]}), nm])
 	return "heard: " + "; ".join(PackedStringArray(parts))
 
 func src_id(card: Dictionary) -> String:
@@ -699,7 +888,7 @@ func _draw_face(id: String, center: Vector2, radius: float, fade: Color) -> bool
 	if tex == null:
 		return false
 	var dims: Vector2 = tex.get_size()
-	var frame: Vector3 = PortraitBadge.FACE_FRAMES.get(id, Vector3(0.5, dims.x * 0.58 / dims.y, 1.08))
+	var frame: Vector3 = PortraitBadge.face_frame(id, dims)
 	var span: Vector2 = Vector2(dims.x, dims.x) * frame.z / dims
 	var origin: Vector2 = Vector2(frame.x, frame.y) - span / 2
 	var pts := PackedVector2Array()
@@ -865,6 +1054,8 @@ func _draw_dot(it: Dictionary, row: String, col: String, k: int) -> void:
 			if dt != null:
 				var isz: float = rad * 1.35
 				draw_texture_rect(dt, Rect2(c - Vector2(isz, isz) / 2.0, Vector2(isz, isz)), false, Color(1, 1, 1, 1) * fade)
+			else:   # a build without the art: the gift's name, cut short
+				draw_string(_font, c + Vector2(-rad, -rad * 0.05), C.role_name(str(g.board[n - 1].get("role", "dowser"))).left(3), HORIZONTAL_ALIGNMENT_CENTER, rad * 2, int(rad * 0.8), UITheme.color("ink") * fade)
 		"ability":
 			draw_circle(c, rad, col_c.darkened(0.15))
 			draw_arc(c, rad + 2 * zoom, 0, TAU, 28, UITheme.color("border") * fade, maxf(1.5, 2.5 * zoom))
@@ -907,31 +1098,6 @@ func _draw_dot(it: Dictionary, row: String, col: String, k: int) -> void:
 		draw_circle(pc, pr, UITheme.color("red").darkened(0.35) * fade)
 	if n == state.selected_card or n == _hover:
 		draw_arc(c, rad + 4 * zoom, 0, TAU, 28, UITheme.color("string") if n == state.selected_card else UITheme.color("accent"), 2.0)
-
-func _pin_rect(n: int) -> Rect2:
-	var p: Vector2 = g.board[n - 1].get("pins", {}).get(board_view(), Vector2.ZERO)
-	return Rect2(to_screen(p), Vector2(CARD_W * 1.15, CARD_H * 1.3) * zoom)
-
-func _draw_pinned(n: int) -> void:
-	var card: Dictionary = g.board[n - 1]
-	var fade = UITheme.card_color(card)
-	var r = _pin_rect(n)
-	_items.append({"rect": r, "n": n, "pinned": true})
-	draw_rect(Rect2(r.position + Vector2(4, 5) * zoom, r.size), Color(0, 0, 0, 0.4) * fade)
-	_draw_paper(r, n + 3, Color(1.0, 0.95, 0.85) * fade)
-	var seal = UITheme.tex("ui/wax_seal", 0.2)
-	if seal != null:
-		var ss = 22.0 * zoom
-		draw_texture_rect(seal, Rect2(r.position + Vector2(r.size.x / 2 - ss / 2, -ss * 0.4), Vector2(ss, ss)), false, fade)
-	var fs = int(clampf(12.5 * zoom, 10, 28))
-	draw_multiline_string(_font, r.position + Vector2(10 * zoom, fs + 14 * zoom), card.get("text", "").trim_prefix("Deduction: "),
-		HORIZONTAL_ALIGNMENT_LEFT, r.size.x - 18 * zoom, fs, 2 if _lod() < 2 else 6, UITheme.color("red").darkened(0.3) * fade)
-	if n == state.selected_card or n == _hover:
-		draw_rect(r.grow(2), UITheme.color("string"), false, 2.0)
-	# A deduction's own strings to its supports are always shown, faintly.
-	for s in card.get("supports", []):
-		for rr in _rects_of(s):
-			_string(r.get_center(), rr.get_center(), Color(UITheme.color("string"), 0.35) * fade, 1.5)
 
 func _rects_of(n: int) -> Array:
 	return _items.filter(func(x): return x["n"] == n).map(func(x): return x["rect"])
@@ -990,10 +1156,10 @@ func _draw_headers() -> void:
 			continue
 		var lab: String = c["label"]
 		if zoom >= 0.7:
-			lab = ("Night %d" % c["day"]) if c["phase"] == C.NIGHT else "Day %d · %s" % [c["day"], C.PHASES[c["phase"]]]
+			lab = ("Night %d" % c["day"]) if c["phase"] == C.NIGHT else "Day %d · %s" % [c["day"], "Meeting" if c["phase"] == CardModel.MEETING else C.PHASES[c["phase"]]]
 		var night = c["phase"] == C.NIGHT
 		draw_rect(Rect2(x0, 0, w, HEAD_H), Icons.phase_shade(c["phase"]))
-		var icon = Icons.texture("sunrise" if c["phase"] == C.MORNING else "sunset") if c["phase"] in [C.MORNING, C.EVENING] else UITheme.tex("ui/moon" if night else "ui/sun", 0.09)
+		var icon = Icons.texture("sunrise" if c["phase"] == C.MORNING else "sunset") if c["phase"] in [C.MORNING, C.EVENING] else UITheme.tex("art/decor/gallows", 0.2) if c["phase"] == CardModel.MEETING else UITheme.tex("ui/moon" if night else "ui/sun", 0.09)
 		var tx = x0 + 8
 		if icon != null and zoom >= 0.45:
 			var tint = Color.WHITE
@@ -1003,8 +1169,17 @@ func _draw_headers() -> void:
 				tint = Color(0.83, 0.8, 0.75)
 			draw_texture_rect(icon, Rect2(x0 + 6, (HEAD_H - 20) / 2, 20, 20), false, tint)
 			tx += 24
-		draw_string(_font, Vector2(tx, HEAD_H - 11), lab, HORIZONTAL_ALIGNMENT_LEFT, maxf(10.0, w - (tx - x0) - 4), 13,
+		var head_fs: int = 13
+		if _font.get_string_size(lab, HORIZONTAL_ALIGNMENT_LEFT, -1, head_fs).x > w - (tx - x0) - 4:
+			tx = minf(tx, x0 + 3) if icon == null or zoom < 0.45 else tx
+			while head_fs > 9 and _font.get_string_size(lab, HORIZONTAL_ALIGNMENT_LEFT, -1, head_fs).x > w - (tx - x0) - 2:
+				head_fs -= 1
+		draw_string(_font, Vector2(tx, HEAD_H - 11), lab, HORIZONTAL_ALIGNMENT_LEFT, maxf(10.0, w - (tx - x0) - 2), head_fs,
 			UITheme.color("accent") if not night else text)
+		# The omen may have fallen this night: said at the top too, since the town's row can be off the bottom (playtest 70821).
+		if night and _omens().has(c["day"]) and zoom >= 0.45:
+			var ow: float = _font.get_string_size("omen?", HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x + 12.0
+			_draw_tab(Vector2(x0 + w - ow - 4.0, HEAD_H - 8.0), "omen?", Color(0.36, 0.2, 0.42), 12, Color.WHITE)
 	draw_line(Vector2(0, HEAD_H), Vector2(size.x, HEAD_H), UITheme.color("border"), 1.5)
 	# Row labels.
 	draw_rect(Rect2(0, HEAD_H, HEAD_W, size.y - HEAD_H), UITheme.color("panel"))
@@ -1036,7 +1211,7 @@ func _draw_headers() -> void:
 		_row_hits.append({"rect": box, "row": r})
 	draw_line(Vector2(HEAD_W, HEAD_H), Vector2(HEAD_W, size.y), UITheme.color("border"), 1.5)
 	draw_rect(Rect2(0, 0, HEAD_W, HEAD_H), UITheme.color("panel"))
-	var corner = {"places": "Places" if state.rows_by == "place" else "People", "statements": "About", "process": "People"}
+	var corner = {"places": "Places" if state.rows_by == "place" else "People", "statements": "About"}
 	draw_string(_font, Vector2(10, HEAD_H - 11), corner.get(lay["view"], ""), HORIZONTAL_ALIGNMENT_LEFT, HEAD_W - 14, 14, UITheme.color("muted"))
 
 func _staged(which: String = "staged") -> Array:
@@ -1060,6 +1235,7 @@ func _gui_input(ev: InputEvent) -> void:
 			if mb.shift_pressed:
 				pan.x += (-60.0 if mb.button_index == MOUSE_BUTTON_WHEEL_UP else 60.0) / zoom
 				_clamp_pan()
+				_follow_view()
 				queue_redraw()
 				view_changed.emit()
 			else:
@@ -1069,6 +1245,16 @@ func _gui_input(ev: InputEvent) -> void:
 		if mb.button_index == MOUSE_BUTTON_LEFT:
 			if mb.pressed:
 				_press_pos = mb.position
+				for fh in _fold_hits:
+					if fh["rect"].has_point(mb.position) and mb.position.y > HEAD_H and mb.position.x > HEAD_W:
+						toggle_nomination(fh["n"])
+						accept_event()
+						return
+				for sh in _slip_hits:
+					if sh["rect"].has_point(mb.position) and mb.position.y > HEAD_H and mb.position.x > HEAD_W:
+						_open_slip(sh["it"])
+						accept_event()
+						return
 				for rh in _row_hits:
 					if rh["rect"].has_point(mb.position):
 						row_clicked.emit(rh["row"]["kind"], rh["row"]["id"])
@@ -1079,9 +1265,6 @@ func _gui_input(ev: InputEvent) -> void:
 					if not mb.double_click:
 						state.select_card(0)
 						queue_redraw()
-				elif h.get("pinned", false):
-					_moving_pin = h["n"]
-					state.select_card(h["n"])
 				else:
 					state.select_card(h["n"])
 					if mb.double_click:
@@ -1089,7 +1272,6 @@ func _gui_input(ev: InputEvent) -> void:
 					queue_redraw()
 			else:
 				_panning = false
-				_moving_pin = 0
 		elif mb.button_index == MOUSE_BUTTON_RIGHT and mb.pressed:
 			for rh in _row_hits:
 				if rh["row"]["kind"] == "person" and rh["rect"].has_point(mb.position):
@@ -1104,14 +1286,10 @@ func _gui_input(ev: InputEvent) -> void:
 			_panning = mb.pressed
 	elif ev is InputEventMouseMotion:
 		var mm: InputEventMouseMotion = ev
-		if _moving_pin > 0:
-			var pins: Dictionary = g.board[_moving_pin - 1].get("pins", {})
-			pins[board_view()] = pins.get(board_view(), Vector2.ZERO) + mm.relative / zoom
-			queue_redraw()
-			return
 		if _panning:
 			pan -= mm.relative / zoom
 			_clamp_pan()
+			_follow_view()
 			queue_redraw()
 			view_changed.emit()
 			return
@@ -1135,6 +1313,9 @@ func _get_tooltip(at: Vector2) -> String:
 	_tip_card = {}
 	var h = _hit(at)
 	if h.is_empty():
+		for sh in _slip_hits:
+			if sh["rect"].has_point(at):
+				return "\n".join(PackedStringArray(sh["it"]["cards"].map(func(n): return "#%d  %s" % [n, g.board[n - 1].get("text", "")])))
 		for eh in _extra_hits:
 			if eh["rect"].has_point(at):
 				return extras_tip(int(eh["count"]))
@@ -1164,10 +1345,10 @@ func _get_tooltip(at: Vector2) -> String:
 	t += "\n(double-click or drag to add to your working set; right-click for card actions)"
 	return t
 
-## Dragging a card off the board (to the working set). Pinned deductions move instead.
+## Dragging a card off the board (to the working set).
 func _get_drag_data(at: Vector2):
 	var h = _hit(at)
-	if h.is_empty() or h.get("pinned", false):
+	if h.is_empty():
 		return null
 	var l = Label.new()
 	l.text = "#%d" % h["n"]
@@ -1178,24 +1359,6 @@ func _get_drag_data(at: Vector2):
 	set_drag_preview(pc)
 	_panning = false
 	return {"cards": [h["n"]]}
-
-## Deductions dropped from the tray are pinned where they land.
-func _can_drop_data(_at: Vector2, data) -> bool:
-	return data is Dictionary and data.has("pin")
-
-func _drop_data(at: Vector2, data) -> void:
-	var n: int = data["pin"]
-	var c: Dictionary = g.board[n - 1]
-	var pins: Dictionary = c.get("pins", {})
-	pins[board_view()] = to_world(at) - Vector2(CARD_W, CARD_H) * 0.5
-	c["pins"] = pins
-	state.select_card(n)
-	rebuild()
-
-func unpin(n: int) -> void:
-	var c: Dictionary = g.board[n - 1]
-	c.get("pins", {}).erase(board_view())
-	rebuild()
 
 func _notification(what: int) -> void:
 	if what in [NOTIFICATION_RESIZED, NOTIFICATION_VISIBILITY_CHANGED]:

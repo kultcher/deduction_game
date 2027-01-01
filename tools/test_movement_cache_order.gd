@@ -11,6 +11,11 @@ const Game = preload("res://game/game.gd")
 const Live = preload("res://game/workshop_canvas.gd")
 const LiveActivity = preload("res://workshop/live_activity.gd")
 const C = preload("res://sim/content.gd")
+const ScriptDef = preload("res://sim/script_def.gd")
+const Solver = preload("res://workshop/solver.gd")
+const CaseEval = preload("res://workshop/case_eval.gd")
+const WorkshopCaches = preload("res://workshop/caches.gd")
+const Seeds = preload("res://tools/fixture_seeds.gd")
 
 var checks = 0
 var fails = 0
@@ -120,7 +125,9 @@ func _init() -> void:
 		"regular_haunts": {},
 		"evil_count": 2,
 	}
-	var nw_relay: Dictionary = {"id": "cr_nw", "kind": "report", "source": x.id, "relay_source": y.id, "role": "nightwatch", "night": 1, "hearing_weight": 0.9, "relay_observed_at": {"day": 2}, "data": {"block": other, "seen": []}}
+	var nw_relay: Dictionary = {"id": "cr_nw", "kind": "report", "source": x.id, "relay_source": y.id, "role": "nightwatch", "night": 1, "hearing_weight": 0.9, "relay_observed_at": {"day": 2}, "data": {"block": other, "who": z.id, "out": false}}
+	# The same dead soul, through the same Medium, on another night: x is contested by y, whose relays go together where y is evil.
+	var home_relay: Dictionary = {"id": "cr_hm", "kind": "alibi", "source": x.id, "subject": x.id, "subjects": [x.id], "relay_source": y.id, "night": 0, "hearing_weight": 0.9, "relay_observed_at": {"day": 2}, "block": other}
 	var seer_weak: Dictionary = {"id": "cr_c1", "kind": "claim", "source": x.id, "role": "seer", "hearing_weight": 0.2}
 	var seer_strong: Dictionary = {"id": "cr_c1", "kind": "claim", "source": x.id, "role": "seer", "hearing_weight": 0.9}
 	var seen_x_c: Dictionary = {"id": "cr_s1", "kind": "sighting", "source": z.id, "subject": x.id, "subjects": [x.id], "block": other, "night": 1}
@@ -129,11 +136,11 @@ func _init() -> void:
 	LiveActivity._core_cache.clear()
 	LiveActivity._log_good_cache.clear()
 	LiveActivity._factor_handles.clear()
-	var f_weak: Array = LiveActivity._factors_core(c_view, [nw_relay, seer_weak, seen_x_c], [])
-	var f_strong_cached: Array = LiveActivity._factors_core(c_view, [nw_relay, seer_strong, seen_x_c], [])
+	var f_weak: Array = LiveActivity._factors_core(c_view, [nw_relay, home_relay, seer_weak, seen_x_c], [])
+	var f_strong_cached: Array = LiveActivity._factors_core(c_view, [nw_relay, home_relay, seer_strong, seen_x_c], [])
 	LiveActivity._contests_result_cache.clear()
 	LiveActivity._core_cache.clear()
-	var f_strong_fresh: Array = LiveActivity._factors_core(c_view, [nw_relay, seer_strong, seen_x_c], [])
+	var f_strong_fresh: Array = LiveActivity._factors_core(c_view, [nw_relay, home_relay, seer_strong, seen_x_c], [])
 	var c_weak: Array = f_weak[0].get("contests", [])
 	var c_strong_cached: Array = f_strong_cached[0].get("contests", [])
 	var c_strong_fresh: Array = f_strong_fresh[0].get("contests", [])
@@ -148,15 +155,15 @@ func _init() -> void:
 	var clerk_strong: Dictionary = {"id": "cr_clk", "kind": "claim", "source": x.id, "role": "clerk", "hearing_weight": 0.9}
 	LiveActivity._contests_result_cache.clear()
 	LiveActivity._core_cache.clear()
-	var f_no_clk: Array = LiveActivity._factors_core(c_view, [nw_relay, seen_x_c], [])
-	var f_clk_weak_cached: Array = LiveActivity._factors_core(c_view, [nw_relay, clerk_weak, seen_x_c], [])
+	var f_no_clk: Array = LiveActivity._factors_core(c_view, [nw_relay, home_relay, seen_x_c], [])
+	var f_clk_weak_cached: Array = LiveActivity._factors_core(c_view, [nw_relay, home_relay, clerk_weak, seen_x_c], [])
 	LiveActivity._contests_result_cache.clear()
 	LiveActivity._core_cache.clear()
-	var f_clk_weak_fresh: Array = LiveActivity._factors_core(c_view, [nw_relay, clerk_weak, seen_x_c], [])
-	var f_clk_strong_cached: Array = LiveActivity._factors_core(c_view, [nw_relay, clerk_strong, seen_x_c], [])
+	var f_clk_weak_fresh: Array = LiveActivity._factors_core(c_view, [nw_relay, home_relay, clerk_weak, seen_x_c], [])
+	var f_clk_strong_cached: Array = LiveActivity._factors_core(c_view, [nw_relay, home_relay, clerk_strong, seen_x_c], [])
 	LiveActivity._contests_result_cache.clear()
 	LiveActivity._core_cache.clear()
-	var f_clk_strong_fresh: Array = LiveActivity._factors_core(c_view, [nw_relay, clerk_strong, seen_x_c], [])
+	var f_clk_strong_fresh: Array = LiveActivity._factors_core(c_view, [nw_relay, home_relay, clerk_strong, seen_x_c], [])
 	var c_no_clk: Array = f_no_clk[0].get("contests", [])
 	var c_clk_wc: Array = f_clk_weak_cached[0].get("contests", [])
 	var c_clk_wf: Array = f_clk_weak_fresh[0].get("contests", [])
@@ -169,8 +176,8 @@ func _init() -> void:
 
 	# _list_mix cache parity (_core_cache + _log_good_cache):
 	# 1. Night Watch broken_chance changes reuse _core_cache and _log_good_cache and match fresh.
-	var nw_b1: Dictionary = {"id": "lm_nw", "kind": "report", "source": y.id, "role": "nightwatch", "night": 1, "broken_chance": 0.1, "data": {"block": other, "seen": [x.id]}}
-	var nw_b2: Dictionary = {"id": "lm_nw", "kind": "report", "source": y.id, "role": "nightwatch", "night": 1, "broken_chance": 0.35, "data": {"block": other, "seen": [x.id]}}
+	var nw_b1: Dictionary = {"id": "lm_nw", "kind": "report", "source": y.id, "role": "nightwatch", "night": 1, "broken_chance": 0.1, "data": {"block": other, "who": x.id, "out": true}}
+	var nw_b2: Dictionary = {"id": "lm_nw", "kind": "report", "source": y.id, "role": "nightwatch", "night": 1, "broken_chance": 0.35, "data": {"block": other, "who": x.id, "out": true}}
 	var lm_obs: Array = [nw_b1, seen_x_c]
 	var lm_obs2: Array = [nw_b2, seen_x_c]
 	LiveActivity._core_cache.clear()
@@ -301,6 +308,217 @@ func _init() -> void:
 	var fa_fresh: Array = LiveActivity._factors_cs(fa_view_2, [nw_b1, seen_x_c], [nw_b1, seen_x_c])
 	check(fa_cc_1 == 2 and fa_cc_2 == 4 and var_to_bytes(fa_cached) == var_to_bytes(fa_fresh),
 		"_core_cache separates view.faces_after when faces_end is set (#1405, cc=%d->%d)" % [fa_cc_1, fa_cc_2])
+
+	# 9. Maniac _home_variant_cache and _ensure_factor_handle key isolation (argon/maniac-perf):
+	#    - _home_variant with skip_balance=true produces identical scores to uncached full contests,
+	#      separates different nights masks and guard sets, and clears with WorkshopCaches.clear_all().
+	#    - Parent Maniac handle key separates different bell `broken` values, different `norm` scales,
+	#      and different variant `_handle_key`s, while reusing identical factors.
+	var mz_view: Dictionary = c_view.duplicate(true)
+	mz_view["script_minions"] = ["maniac", "poisoner"]
+	mz_view["timeline"] = {"deaths": {x.id: 2}, "executions": {2: [y.id]}, "death_ticks": {x.id: 6}, "events": []}
+	var mz_cards: Array = [nw_b1, seen_x_c]
+	var mz_ids: Array = mz_view.people.map(func(p): return str(p.id))
+	var mz_env: Dictionary = LiveActivity._pack_view_env(mz_view, mz_ids)
+	var mz_packed: Dictionary = LiveActivity._pack_activity_cards(mz_ids, mz_env.homes, mz_cards, {}, {}, {}, [], {})
+	var mz_stride: int = 4 if mz_env.has_curse else 3
+	var mz_raw: PackedFloat64Array = SolverBackend._bridge().LiveAllProfiles(mz_env.has_curse, mz_env.homes, mz_env.deaths, mz_env.demon_events, mz_env.has_curse, mz_env.curse_from, mz_env.curse_until, mz_packed.ints, mz_packed.doubles)
+	var mz_profs: Array = []
+	for i in range(mz_ids.size()):
+		mz_profs.append({"good": mz_raw[i * mz_stride], "minion": mz_raw[i * mz_stride + 1], "demon": mz_raw[i * mz_stride + 2]})
+	var mz_fm: Dictionary = {}
+	var mz_base_c: Array = LiveActivity._sighting_contests(mz_view, mz_ids, mz_env, mz_cards, mz_cards, mz_profs, [], mz_packed, mz_fm, false)
+	LiveActivity._home_variant_cache.clear()
+	LiveActivity._contests_result_cache.clear()
+	var hv_pair: Array = LiveActivity._home_variants_batch(mz_view, mz_ids, mz_env, mz_cards, mz_cards, mz_packed, mz_fm, [], mz_profs, mz_base_c, mz_stride, [1 << 1, 1 << 2])
+	var hv_n1: Dictionary = hv_pair[0]
+	var hv_n2: Dictionary = hv_pair[1]
+	var hv_sz2: int = LiveActivity._home_variant_cache.size()
+	var hv_n1_hit: Dictionary = LiveActivity._home_variants_batch(mz_view, mz_ids, mz_env, mz_cards, mz_cards, mz_packed, mz_fm, [], mz_profs, mz_base_c, mz_stride, [1 << 1])[0]
+	var hv_guard: Dictionary = LiveActivity._home_variants_batch(mz_view, mz_ids, mz_env, mz_cards, mz_cards, mz_packed, mz_fm, [{"source": 0, "target": 1, "night": 1, "r": 0.5}], mz_profs, mz_base_c, mz_stride, [1 << 1])[0]
+	var hv_sz3: int = LiveActivity._home_variant_cache.size()
+	check(hv_sz2 == 2 and hv_sz3 == 3 and hv_n1._handle_key == hv_n1_hit._handle_key and hv_n1._handle_key != hv_n2._handle_key and hv_n1._handle_key != hv_guard._handle_key,
+		"_home_variant_cache separates nights and guard_items and hits on repeat (%d->%d)" % [hv_sz2, hv_sz3])
+	var mz_full_c: Array = LiveActivity._sighting_contests(mz_view, mz_ids, mz_env, mz_cards, mz_cards, mz_profs, [], mz_packed, mz_fm, false)
+	var mz_skip_c: Array = LiveActivity._sighting_contests(mz_view, mz_ids, mz_env, mz_cards, mz_cards, mz_profs, [], mz_packed, mz_fm, true)
+	var same_shape: bool = mz_full_c.size() == mz_skip_c.size()
+	if same_shape:
+		for ci in range(mz_full_c.size()):
+			if int(mz_full_c[ci].person) != int(mz_skip_c[ci].person) or mz_full_c[ci].sighters != mz_skip_c[ci].sighters or mz_full_c[ci].subsets.size() != mz_skip_c[ci].subsets.size():
+				same_shape = false
+	check(same_shape, "_sighting_contests skip_balance preserves person, sighters order, and subset counts")
+	# Parent Maniac handle key isolation (broken bell, norm scale, variant key).
+	var mz_fs: Array = LiveActivity.factors(mz_view, mz_cards, {})
+	if not mz_fs.is_empty() and mz_fs[0].has("maniac"):
+		var mf1: Dictionary = mz_fs[0].duplicate(false)
+		var m1: Dictionary = mf1.maniac.duplicate(false)
+		m1["bells"] = [{"night": 1, "source": 0, "relay": -1, "cursed": false, "passers": 0, "omen": 0, "broken": 0.1}]
+		m1["hunter"] = [m1.hunter[0], m1.hunter[0]]
+		m1["home"] = [m1.home[0], m1.home[0]]
+		mf1["maniac"] = m1
+		var mf2: Dictionary = mf1.duplicate(false)
+		var m2: Dictionary = mf1.maniac.duplicate(false)
+		m2["bells"] = [{"night": 1, "source": 0, "relay": -1, "cursed": false, "passers": 0, "omen": 0, "broken": 0.4}]
+		mf2["maniac"] = m2
+		var h_b1: int = LiveActivity._ensure_factor_handle(mf1, 0)
+		var h_b1_rep: int = LiveActivity._ensure_factor_handle(mf1.duplicate(false), 0)
+		var h_b2: int = LiveActivity._ensure_factor_handle(mf2, 0)
+		var h_norm: int = LiveActivity._ensure_factor_handle(mf1, 42)
+		var mf_v: Dictionary = mf1.duplicate(false)
+		var m_v: Dictionary = mf1.maniac.duplicate(false)
+		if not m_v.variants.is_empty():
+			var vs: Array = m_v.variants.duplicate(false)
+			var v0: Dictionary = vs[0].duplicate(false)
+			v0["_handle_key"] = str(v0._handle_key) + "_mutated"
+			vs[0] = v0
+			m_v["variants"] = vs
+			mf_v["maniac"] = m_v
+			var h_v: int = LiveActivity._ensure_factor_handle(mf_v, 0)
+			check(h_b1 == h_b1_rep and h_b1 != h_b2 and h_b1 != h_norm and h_b1 != h_v,
+				"Maniac parent handle key reuses identical and separates broken, norm, and variant key (%d %d %d %d %d)" % [h_b1, h_b1_rep, h_b2, h_norm, h_v])
+		else:
+			check(h_b1 == h_b1_rep and h_b1 != h_b2 and h_b1 != h_norm,
+				"Maniac parent handle key reuses identical and separates broken and norm (%d %d %d %d)" % [h_b1, h_b1_rep, h_b2, h_norm])
+	else:
+		check(true, "Maniac factor not present on synthetic view (skipped handle key sub-check)")
+
+	# 10. Safe report_error split (Lantern): two listeners who doubt the same Sexton bell (or
+	#     Gravedigger reading naming a Minion) differently MUST share the same cached walk in
+	#     LiveActivity.cache, while keeping distinct `broken` values, distinct C# factor handles,
+	#     distinct compiled cases (case_eval_classes.gd:78-79 / connections.gd:711-712 untouched),
+	#     and matching cold evaluations in both orders.
+	#     Setup-only fixture search deals a real Sexton and a real Gravedigger on a Maniac script.
+	#     The two `report_error` values (0.05 vs 0.40) and night-2 timeline/cards are pinned on those
+	#     real holders' reports solely to isolate walk-cache sharing vs per-listener doubt without
+	#     depending on SourceDoubt heuristics producing the exact same two error numbers.
+	var rpt_script_fn := func():
+		var s = ScriptDef.default_script()
+		s.minions = ["maniac", "poisoner", "revenant", "changeling"]
+		s.forced = ["sexton", "gravedigger"]
+		return s
+	var found_mz: Dictionary = Seeds.search(2, func(g):
+		var sxt = null
+		var gd = null
+		for n in g.w.npcs:
+			if str(n.role) == "sexton" and n.alignment == "good":
+				sxt = n
+			elif str(n.role) == "gravedigger" and n.alignment == "good":
+				gd = n
+		if sxt == null or gd == null:
+			return {}
+		var others: Array = g.w.living_good().filter(func(n): return n.id != sxt.id and n.id != gd.id)
+		var m_rest: Array = g.w.npcs.filter(func(n): return n.id != sxt.id and n.id != gd.id)
+		if others.size() < 2 or m_rest.size() < 4:
+			return {}
+		var la = others[0]
+		var lb = others[1]
+		var pick_pool: Array = m_rest.filter(func(n): return n.id != la.id and n.id != lb.id)
+		if pick_pool.size() < 2:
+			return {}
+		return {"sxt": sxt, "gd": gd, "la": la, "lb": lb, "vic": pick_pool[0], "target": pick_pool[1]}
+		, 7, Seeds.SEEDS_FROM, 30, rpt_script_fn)
+	check(not found_mz.is_empty(), "found a real Maniac deal with both a good Sexton and a good Gravedigger")
+	if found_mz.is_empty():
+		print("Movement cache order: %d checks, %d failures" % [checks, fails])
+		quit(1 if fails > 0 else 0)
+		return
+	var gm = found_mz.g
+	var m_sxt = found_mz.sxt
+	var m_gd = found_mz.gd
+	var m_la = found_mz.la
+	var m_lb = found_mz.lb
+	var m_vic = found_mz.vic
+	var m_target = found_mz.target
+	var lst_a: Dictionary = {"id": m_la.id, "knowledge": {"self": m_la.id, "good": [m_la.id]}}
+	var lst_b: Dictionary = {"id": m_lb.id, "knowledge": {"self": m_lb.id, "good": [m_lb.id]}}
+	var m_view: Dictionary = Live.view(gm).duplicate(true)
+	m_view["script_minions"] = ["maniac", "poisoner", "revenant", "changeling"]
+	m_view["script_demons"] = ["demon"]
+	m_view["declared_demon_type"] = "walker"
+	m_view["world_options"] = {"modifiers": ["delusional", "marked", "ill_omened", "unrequited"], "roles": true, "identities": true, "bluffs": true}
+	var m_other_block: String = m_vic.home_block
+	m_view["timeline"] = {"deaths": {m_vic.id: 2}, "executions": {}, "events": [{"kind": "demon_death", "subjects": [m_vic.id], "at": {"day": 2, "phase": "night"}}]}
+	var m_seen: Dictionary = {"id": "ms1", "fact_id": "ms1", "kind": "sighting", "source": m_la.id, "subject": m_target.id, "subjects": [m_target.id], "block": m_other_block, "night": 2, "observed_at": {"day": 2, "phase": "night"}, "reported_at": {"day": 3, "phase": "morning"}, "text": "ms1"}
+	var m_bell_a: Dictionary = {"id": "mb1", "fact_id": "mb1", "kind": "report", "role": "sexton", "source": m_sxt.id, "night": 2, "observed_at": {"day": 2, "phase": "night"}, "reported_at": {"day": 3, "phase": "morning"}, "data": {"night": 2}, "report_error": 0.05, "text": "bell"}
+	var m_bell_b: Dictionary = m_bell_a.duplicate(true)
+	m_bell_b["report_error"] = 0.40
+	var m_towns: Array = Solver.universe(m_view)
+	var m_case: Dictionary = Solver.empty_case()
+	m_case.cards = ["ms1", "mb1"]
+	m_case.conclusion = {"type": "evil", "target": m_target.id, "at": "Original alignment"}
+	var m_view_a: Dictionary = m_view.duplicate(true)
+	m_view_a["cards"] = [m_seen, m_bell_a]
+	var m_view_b: Dictionary = m_view.duplicate(true)
+	m_view_b["cards"] = [m_seen, m_bell_b]
+	# Cold baselines for A (0.05) and B (0.40)
+	WorkshopCaches.clear_all()
+	var fa_cold: Array = LiveActivity.factors(m_view, [m_seen, m_bell_a], {})
+	var sa_cold: PackedFloat64Array = LiveActivity.scores(m_towns, fa_cold[0])
+	var eva_cold: Dictionary = CaseEval.evaluate(m_view_a, m_case, lst_a)
+	WorkshopCaches.clear_all()
+	var fb_cold: Array = LiveActivity.factors(m_view, [m_seen, m_bell_b], {})
+	var sb_cold: PackedFloat64Array = LiveActivity.scores(m_towns, fb_cold[0])
+	var evb_cold: Dictionary = CaseEval.evaluate(m_view_b, m_case, lst_b)
+	# Warm A then B: must share 1 LiveActivity.cache walk entry, keep distinct broken values and handles.
+	WorkshopCaches.clear_all()
+	var fa_w1: Array = LiveActivity.factors(m_view, [m_seen, m_bell_a], {})
+	var cache_after_a: int = LiveActivity.cache.size()
+	var fb_w1: Array = LiveActivity.factors(m_view, [m_seen, m_bell_b], {})
+	var cache_after_b: int = LiveActivity.cache.size()
+	var ha_w1: int = LiveActivity._ensure_factor_handle(fa_w1[0])
+	var hb_w1: int = LiveActivity._ensure_factor_handle(fb_w1[0])
+	var sa_w1: PackedFloat64Array = LiveActivity.scores(m_towns, fa_w1[0])
+	var sb_w1: PackedFloat64Array = LiveActivity.scores(m_towns, fb_w1[0])
+	var max_ab_diff: float = 0.0
+	var max_a_err: float = 0.0
+	var max_b_err: float = 0.0
+	for ti in range(m_towns.size()):
+		max_ab_diff = maxf(max_ab_diff, absf(sa_w1[ti] - sb_w1[ti]))
+		max_a_err = maxf(max_a_err, absf(sa_w1[ti] - sa_cold[ti]))
+		max_b_err = maxf(max_b_err, absf(sb_w1[ti] - sb_cold[ti]))
+	check(cache_after_a == 1 and cache_after_b == 1, "two listeners doubting the same bell differently share 1 LiveActivity.cache walk entry (%d->%d)" % [cache_after_a, cache_after_b])
+	check(is_equal_approx(float(fa_w1[0].maniac.bells[0].broken), 0.05) and is_equal_approx(float(fb_w1[0].maniac.bells[0].broken), 0.40) and ha_w1 != hb_w1,
+		"attached bell keeps each listener's own broken value (%.2f vs %.2f) and distinct C# handles (%d vs %d)" % [float(fa_w1[0].maniac.bells[0].broken), float(fb_w1[0].maniac.bells[0].broken), ha_w1, hb_w1])
+	check(max_ab_diff > 1e-6 and max_a_err == 0.0 and max_b_err == 0.0,
+		"bell doubt scores differ (%.6f) and match cold exactly (a_err=%s, b_err=%s)" % [max_ab_diff, String.num_scientific(max_a_err), String.num_scientific(max_b_err)])
+	# Reversed warm order B then A via CaseEval as well (distinct compiled cases for different report_error).
+	WorkshopCaches.clear_all()
+	var fb_w2: Array = LiveActivity.factors(m_view, [m_seen, m_bell_b], {})
+	var fa_w2: Array = LiveActivity.factors(m_view, [m_seen, m_bell_a], {})
+	var sb_w2: PackedFloat64Array = LiveActivity.scores(m_towns, fb_w2[0])
+	var sa_w2: PackedFloat64Array = LiveActivity.scores(m_towns, fa_w2[0])
+	var rev_ok: bool = sa_w2 == sa_cold and sb_w2 == sb_cold
+	check(rev_ok, "reversed warm order (B then A) matches cold bell-doubt scores exactly")
+	# Gravedigger reading naming a Minion with two different report_error values.
+	var m_gd_a: Dictionary = {"id": "mg1", "fact_id": "mg1", "kind": "report", "role": "gravedigger", "source": m_gd.id, "night": 2, "observed_at": {"day": 2, "phase": "night"}, "reported_at": {"day": 3, "phase": "morning"}, "data": {"executed": m_target.id, "role": "maniac"}, "report_error": 0.05, "text": "gd"}
+	var m_gd_b: Dictionary = m_gd_a.duplicate(true)
+	m_gd_b["report_error"] = 0.40
+	WorkshopCaches.clear_all()
+	var ga_cold: Array = LiveActivity.factors(m_view, [m_seen, m_gd_a], {})
+	var gsa_cold: PackedFloat64Array = LiveActivity.scores(m_towns, ga_cold[0])
+	WorkshopCaches.clear_all()
+	var gb_cold: Array = LiveActivity.factors(m_view, [m_seen, m_gd_b], {})
+	var gsb_cold: PackedFloat64Array = LiveActivity.scores(m_towns, gb_cold[0])
+	WorkshopCaches.clear_all()
+	var ga_w: Array = LiveActivity.factors(m_view, [m_seen, m_gd_a], {})
+	var gb_w: Array = LiveActivity.factors(m_view, [m_seen, m_gd_b], {})
+	var gsa_w: PackedFloat64Array = LiveActivity.scores(m_towns, ga_w[0])
+	var gsb_w: PackedFloat64Array = LiveActivity.scores(m_towns, gb_w[0])
+	var g_diff: float = 0.0
+	for ti in range(m_towns.size()):
+		g_diff = maxf(g_diff, absf(gsa_w[ti] - gsb_w[ti]))
+	check(LiveActivity.cache.size() == 1 and LiveActivity._ensure_factor_handle(ga_w[0]) != LiveActivity._ensure_factor_handle(gb_w[0]) and g_diff > 1e-6 and gsa_w == gsa_cold and gsb_w == gsb_cold,
+		"two listeners doubting the same Gravedigger reading differently share 1 walk entry, keep distinct handles, differ (%.6f), and match cold (cache=%d, reads=%s, ha=%d, hb=%d, eq=%s/%s)" % [g_diff, LiveActivity.cache.size(), str(ga_w[0].maniac.readings.size()), LiveActivity._ensure_factor_handle(ga_w[0]), LiveActivity._ensure_factor_handle(gb_w[0]), str(gsa_w == gsa_cold), str(gsb_w == gsb_cold)])
+	# Confirm CaseEval._compile keeps distinct entries for different report_error (case_eval_classes.gd:78-79 untouched).
+	WorkshopCaches.clear_all()
+	var ce_a: Dictionary = CaseEval.compile(m_view_a, [m_seen, m_bell_a], m_case)
+	var ce_b: Dictionary = CaseEval.compile(m_view_b, [m_seen, m_bell_b], m_case)
+	var ev_a_post: float = float(CaseEval.evaluate(m_view_a, m_case, lst_a).people[m_target.id].posterior)
+	var ev_b_post: float = float(CaseEval.evaluate(m_view_b, m_case, lst_b).people[m_target.id].posterior)
+	var ev_a_cold_p: float = float(eva_cold.people[m_target.id].posterior)
+	var ev_b_cold_p: float = float(evb_cold.people[m_target.id].posterior)
+	check(not is_same(ce_a, ce_b) and CaseEval._compiled.size() >= 2 and is_equal_approx(ev_a_post, ev_a_cold_p) and is_equal_approx(ev_b_post, ev_b_cold_p),
+		"CaseEval compiles distinct entries for differing bell report_error and warm matches cold (compiled=%d, A=%.6f/%.6f B=%.6f/%.6f)" % [CaseEval._compiled.size(), ev_a_post, ev_a_cold_p, ev_b_post, ev_b_cold_p])
 
 	print("Movement cache order: %d checks, %d failures" % [checks, fails])
 	quit(1 if fails > 0 else 0)

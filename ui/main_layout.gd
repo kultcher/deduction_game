@@ -234,7 +234,7 @@ static func build(m) -> void:
 	# never show in the same phase, so they share the Travel button's place.
 	m.town_hall_button = Button.new()
 	m.town_hall_button.name = "TownHallButton"
-	m.town_hall_button.text = "Check the Town Hall Records (3/3)"
+	m.town_hall_button.text = "Check the Town Hall Records"   # with the uses left once it shows (main.gd)
 	m.town_hall_button.visible = false
 	m.town_hall_button.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
 	m.town_hall_button.grow_horizontal = Control.GROW_DIRECTION_BOTH
@@ -470,6 +470,7 @@ static func build(m) -> void:
 	m.case_view.visible = false
 	m.add_child(m.case_view)
 	m.case_view.workshop_execute = m._run_workshop
+	m.case_view.solver_busy = m.solver_busy
 	m.case_view.manual_requested.connect(m.open_field_manual)
 	m.case_view.build(m.mono)
 	m.case_view.changed.connect(m._refresh_side)
@@ -498,6 +499,7 @@ static func build(m) -> void:
 	m.cmd_blocker.set_anchors_preset(Control.PRESET_FULL_RECT)
 	m.cmd_blocker.mouse_filter = Control.MOUSE_FILTER_STOP
 	m.cmd_blocker.visible = false
+	m.cmd_blocker.gui_input.connect(m._on_blocked_click)
 	m.add_child(m.cmd_blocker)
 	m.deliberating = preload("res://ui/deliberating_overlay.gd").new()
 	m.add_child(m.deliberating)
@@ -534,6 +536,9 @@ static func build(m) -> void:
 	m.headlines.reduced_motion = m.reduced_motion
 	m.new_case_screen = NewCaseScreen.new()
 	m.new_case_screen.hide()
+	m.first_case = preload("res://ui/first_case.gd").new(m)
+	m.add_child(m.first_case)
+	m.new_case_screen.before_start = m.first_case.offer_tutorial
 	m.new_case_screen.start_requested.connect(m._on_new_case_start)
 	m.add_child(m.new_case_screen)
 	m.new_case_screen.cancelled.connect(func():

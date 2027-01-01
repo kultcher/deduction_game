@@ -69,6 +69,11 @@ func generate_reading(w, n, _ctx: Dictionary, _mind) -> Dictionary:
 		# Batch 3 (Michael, Dec 6): which walker is read is the Storyteller's. Leaning evil, a good
 		# walker (an evil one's real role would expose it); leaning good, an evil one.
 		chosen = st.choose(w, "monitor_walker", walkers, func(m): return -1.0 if m.is_evil() else 1.0, {"for": n.id}) if st != null else w.pick(walkers)
+		# Then, on that side, someone whose gift normally stays home comes first: the town can check later why they were out (Michael, Dec 28).
+		if st != null and st.is_active() and not _stays_home(str(chosen.role)):
+			var odd: Array = walkers.filter(func(m): return m.is_evil() == chosen.is_evil() and _stays_home(str(m.role)))
+			if not odd.is_empty():
+				chosen = st.choose(w, "monitor_stays_home", odd, Callable(), {"for": n.id})
 		true_role = chosen.role
 		real_role = chosen.role
 		# One roll, as everywhere else: a Marked soul registers at the Storyteller's per-lean rate
@@ -87,7 +92,7 @@ func generate_reading(w, n, _ctx: Dictionary, _mind) -> Dictionary:
 
 	if broken and st != null and st.is_active():
 		why = "poisoned" if n.poisoned else "delusional"
-		var got: Array = _broken_reading(w, n, chosen, true_walked, true_role, active_script_roles, st)
+		var got: Array = _broken_reading(w, n, walkers, true_role, active_script_roles, st)
 		walked = bool(got[0])
 		role = str(got[1])
 		st.note_reading(w, st.broken_cause(n), n, [chosen.id] if chosen != null else [], role if walked else "nobody", real_role if true_walked else "nobody")
@@ -161,6 +166,45 @@ static func _known_walker(w, n, target) -> bool:
 	return false
 
 
+## The gifts claimed by people who, by their claim, would have crossed `blk` tonight, so that a real Monitor there would have learned of one
+## (Michael, Dec 27; playtest 76676, for the Lamplighter; Dec 28 for every gift that walks, a teammate's claim included). Not someone evil
+## frames, whom "nobody walked" would catch out, nor a gift the dead claimed. A teammate's agreed bluff counts before it's claimed too, once the two have
+## talked (Michael, Dec 30: "Go with option A on Monitor"; playtest 97629, note 9: Constance said nobody had walked by, the night before Desmond claimed to
+## be the Lamplighter, and that was the most of what turned the town on Desmond). A pair who never talked can still clash.
+static func _claimed_past(w, n, s: String, blk: String) -> Array:
+	var Frames = load("res://sim/evil_frames.gd")
+	var dead: Dictionary = _dead_claims(w)
+	var out: Array = []
+	for m in w.living():
+		if m == n or m.id == s or Frames.is_frame(w, m.id):
+			continue
+		var r: String = ""
+		if not m.is_evil():
+			r = _known_role_of(w, n, m)
+		elif m.claim_public:
+			r = str(m.claimed_role)
+		elif n.talked_with.has(m.id):
+			r = str(w.evil_plan.get("bluffs", {}).get(m.id, ""))
+		if r != "" and r != "monitor" and not dead.has(r) and not r in out and _would_cross(w, m, r, blk):
+			out.append(r)
+	return out
+
+
+## Whether `m`, claiming `r`, would have been on `blk` tonight: a Lamplighter passes every house, and any other gift that walks sets out from
+## its own door. A Medium has somewhere to go only after the Demon's first kill, and with one victim, everyone knows where. A teammate's own
+## made-up report says where it was. Where anyone else went isn't known yet tonight.
+static func _would_cross(w, m, r: String, blk: String) -> bool:
+	if r == "lamplighter":
+		return true
+	if not bool(content().ROLES.get(r, {}).get("night_walk", false)):
+		return false
+	if r == "medium":
+		var victims: Array = w.npcs.filter(func(x): return not x.alive and str(x.death_cause) == "demon" and int(x.death_day) < w.day)
+		return not victims.is_empty() and (str(m.home_block) == blk or (victims.size() == 1 and str(victims[0].home_block) == blk))
+	return str(m.home_block) == blk or (m.is_evil() and m.info_log.any(func(e): return e.get("fake", false) and str(e.get("role", "")) == r \
+		and int(e.get("day", -1)) == w.day and str(e.get("data", {}).get("block", "")) == blk))
+
+
 static func _seen_on_block_tonight(w, n, blk: String) -> Array:
 	var out: Array = []
 	if n == null or blk == "":
@@ -179,11 +223,18 @@ static func _seen_on_block_tonight(w, n, blk: String) -> Array:
 	return out
 
 
-static func _forbidden_bluff_roles(w, n, plan: Dictionary, blk: String = "") -> Dictionary:
-	var forbid: Dictionary = {"monitor": true}
+## The gifts claimed by people who died before today: they can't have been out.
+static func _dead_claims(w) -> Dictionary:
+	var out: Dictionary = {}
 	for m in w.npcs:
 		if not m.alive and int(m.death_day) < w.day and m.claim_public and str(m.claimed_role) != "":
-			forbid[str(m.claimed_role)] = true
+			out[str(m.claimed_role)] = true
+	return out
+
+
+static func _forbidden_bluff_roles(w, n, plan: Dictionary, blk: String = "") -> Dictionary:
+	var forbid: Dictionary = _dead_claims(w)
+	forbid["monitor"] = true
 	var bluffs: Dictionary = plan.get("bluffs", {})
 	for m in w.evil_team():
 		if m != n:
@@ -196,26 +247,14 @@ static func _forbidden_bluff_roles(w, n, plan: Dictionary, blk: String = "") -> 
 	return forbid
 
 
-static func _valid_bluff_roles(w, n, plan: Dictionary, active_script_roles: Array, forbid: Dictionary) -> Array:
-	var C = content()
-	var known_walker_roles: Dictionary = {}
-	for m in w.npcs:
-		if m.alive and m != n and _known_walker(w, n, m):
-			var kr: String = _known_role_of(w, n, m)
-			if kr != "":
-				known_walker_roles[kr] = true
-	var valid: Array = []
-	for r in active_script_roles:
-		var rs: String = str(r)
-		if forbid.has(rs):
-			continue
-		var rinfo: Dictionary = C.ROLES.get(rs, {})
-		if str(rinfo.get("align", "")) == "good":
-			if bool(rinfo.get("night_walk", false)) or known_walker_roles.has(rs):
-				valid.append(rs)
-		else:
-			valid.append(rs)
-	return valid
+## The evil role a lie names to point at `s`, who lives on `blk`: for the Demon frame, the Demon this town has, if it walked to a kill that
+## night; otherwise a Minion that fits (FalseMinion). Never one at random (Michael, Dec 28).
+static func _framing_roles(w, s: String, fits: Array, forbid: Dictionary, night: int) -> Array:
+	var d = w.demon()
+	if d != null and s != "" and s == load("res://sim/evil_frames.gd").frame(w, "demon") and not content().is_day_demon(str(d.role)) and not forbid.has(str(d.role)) \
+			and not w.evil_team().any(func(m): return m.role == "maniac") and load("res://sim/evil.gd").strike_block(w, night) != "":
+		return [str(d.role)]
+	return fits
 
 
 func generate_bluff_reading(w, n, plan: Dictionary, s: String, mate, _asked: Array) -> Dictionary:
@@ -223,9 +262,9 @@ func generate_bluff_reading(w, n, plan: Dictionary, s: String, mate, _asked: Arr
 		return {}
 	var C = content()
 	var blk: String = n.home_block
-	var active_script_roles: Array = (w.case_script.town + w.case_script.minions + w.case_script.demons) if (w.case_script != null and not w.case_script.town.is_empty()) else (C.GOOD_ROLES + C.EVIL_ROLES)
 	var forbid: Dictionary = _forbidden_bluff_roles(w, n, plan, blk)
-	var valid_roles: Array = _valid_bluff_roles(w, n, plan, active_script_roles, forbid)
+	var fits: Array = load("res://sim/false_minion.gd").for_night(w, n, blk, w.day).filter(func(r): return not forbid.has(r))
+	var past: Array = _claimed_past(w, n, s, blk)
 
 	var seen_tonight: Array = _seen_on_block_tonight(w, n, blk)
 	var seen_claimed: Array = []
@@ -242,13 +281,14 @@ func generate_bluff_reading(w, n, plan: Dictionary, s: String, mate, _asked: Arr
 		if kr != "" and not forbid.has(kr) and (bool(C.ROLES.get(kr, {}).get("night_walk", false)) or _known_walker(w, n, sg)):
 			sg_role = kr
 
-	# Prior fake Monitor readings: prefer staying consistent with an earlier named walker role
-	# when it is still valid (living / night-walking / not a teammate bluff).
+	var framing: Array = _framing_roles(w, s, fits, forbid, w.day) if sg_on_blk else []
+
+	# Prior fake Monitor readings: prefer staying consistent with an earlier named Minion while it still fits.
 	var prior_valid: Array = []
 	for e in n.info_log:
 		if e.get("fake", false) and str(e.get("role", "")) == "monitor":
 			var pr: String = str(e.get("data", {}).get("role", ""))
-			if pr != "" and pr in valid_roles and not (pr in prior_valid):
+			if pr != "" and pr in fits and not (pr in prior_valid):
 				prior_valid.append(pr)
 
 	var why: String = ""
@@ -264,35 +304,43 @@ func generate_bluff_reading(w, n, plan: Dictionary, s: String, mate, _asked: Arr
 			walked = true
 			role = sg_role
 			why = "claimed a %s was abroad on %s, pointing at %s's claimed gift" % [C.role_name(role), C.block_name(blk), s]
-		elif not valid_roles.is_empty():
+		elif not past.is_empty():
 			walked = true
-			role = str(w.pick(valid_roles))
+			role = str(w.pick(past))
+			why = "claimed a %s was abroad on %s, as someone who claims to be one would have passed" % [C.role_name(role), C.block_name(blk)]
+		elif not fits.is_empty():
+			walked = true
+			role = str(w.pick(fits))
 			why = "claimed a %s was abroad on %s (someone was seen there)" % [C.role_name(role), C.block_name(blk)]
 		else:
 			walked = false
-			why = "claimed nobody walked on %s (no valid walker role left to name)" % C.block_name(blk)
-	elif sg_on_blk and (sg_role != "" or not valid_roles.is_empty()) and w.chance(0.6):
+			why = "claimed nobody walked on %s (no role it could safely name)" % C.block_name(blk)
+	elif sg_on_blk and (sg_role != "" or not framing.is_empty()) and w.chance(0.6):
 		walked = true
 		if sg_role != "":
 			role = sg_role
 			why = "claimed a %s was abroad on %s, matching %s's claimed gift" % [C.role_name(role), C.block_name(blk), s]
 		else:
-			var evil_pool: Array = valid_roles.filter(func(r): return str(C.ROLES.get(str(r), {}).get("align", "")) != "good")
 			if not prior_valid.is_empty() and w.chance(0.4):
 				role = str(w.pick(prior_valid))
-			elif not evil_pool.is_empty():
-				role = str(w.pick(evil_pool))
 			else:
-				role = str(w.pick(valid_roles))
+				role = str(w.pick(framing))
 			why = "claimed a %s was abroad on %s, to point at %s, evil's scapegoat" % [C.role_name(role), C.block_name(blk), s]
+	elif not past.is_empty():
+		# Its cover: a real Monitor would have learned of whoever passed (_claimed_past). This is instead of "nobody", whichever way it came to that.
+		walked = true
+		role = str(w.pick(past))
+		why = "claimed a %s was abroad on %s, as someone who claims to be one would have passed" % [C.role_name(role), C.block_name(blk)]
 	elif mate != null and mate != n and mate.alive and w.chance(0.4):
 		walked = false
 		why = "claimed nobody walked on %s, to cover %s, a fellow evil" % [C.block_name(blk), mate.id]
 	else:
-		walked = (not valid_roles.is_empty()) and w.chance(0.5)
+		# Nobody to account for and nobody to frame: nobody walked, or a Minion that isn't in play and fits the night, never any role at random
+		# (Michael, Dec 28).
+		walked = (not fits.is_empty()) and w.chance(0.5)
 		if walked:
-			role = str(w.pick(prior_valid)) if (not prior_valid.is_empty() and w.chance(0.4)) else str(w.pick(valid_roles))
-			why = "claimed a %s was abroad on %s" % [C.role_name(role), C.block_name(blk)]
+			role = str(w.pick(prior_valid)) if (not prior_valid.is_empty() and w.chance(0.4)) else str(w.pick(fits))
+			why = "claimed a %s was abroad on %s, a Minion that isn't in play" % [C.role_name(role), C.block_name(blk)]
 		else:
 			why = "claimed nobody walked on %s" % C.block_name(blk)
 
@@ -309,16 +357,18 @@ func generate_bluff_reading(w, n, plan: Dictionary, s: String, mate, _asked: Arr
 func fake_medium_reading(w, n, dd, s: String, sg, _d, _goods: Array, _other: Callable, e: Dictionary, _demon_implicated: bool) -> Dictionary:
 	var C = content()
 	var blk: String = dd.home_block
-	var active_script_roles: Array = (w.case_script.town + w.case_script.minions + w.case_script.demons) if (w.case_script != null and not w.case_script.town.is_empty()) else (C.GOOD_ROLES + C.EVIL_ROLES)
 	var forbid: Dictionary = _forbidden_bluff_roles(w, n, w.evil_plan, blk)
-	var valid_roles: Array = _valid_bluff_roles(w, n, w.evil_plan, active_script_roles, forbid)
+	var night: int = int(e.get("day", w.day))
+	var fits: Array = load("res://sim/false_minion.gd").for_night(w, n, blk, night).filter(func(r): return not forbid.has(r))
+	if sg != null and str(sg.home_block) == blk:
+		fits = _framing_roles(w, s, fits, forbid, night)
 	var sg_known: String = _known_role_of(w, n, sg) if (sg != null and str(sg.home_block) == blk) else ""
 	var sg_ok: bool = sg_known != "" and not forbid.has(sg_known) and (bool(C.ROLES.get(sg_known, {}).get("night_walk", false)) or _known_walker(w, n, sg))
 	var role: String = ""
-	if sg_ok and (valid_roles.is_empty() or w.chance(0.6)):
+	if sg_ok and (fits.is_empty() or w.chance(0.6)):
 		role = sg_known
-	elif not valid_roles.is_empty():
-		role = str(w.pick(valid_roles))
+	elif not fits.is_empty():
+		role = str(w.pick(fits))
 	else:
 		return {}
 	e["data"] = {"block": blk, "walked": true, "role": role}
@@ -341,31 +391,61 @@ func override_night_sightings(_w, n, nd: int, reported: Array = []) -> Dictionar
 	return {"handled": true, "reported": filtered}
 
 
-## A broken Monitor's reading under the Storyteller (batch 3): never what really passed.
-## Plausible readings are Michael's evil-lean ones (Dec 7): a real passer framed as a Minion; with
-## nobody out, a made-up Poisoner or Changeling, to confuse the town's read of its Minion. The
-## rest are the old draw's: nobody, or another role in play. [walked, role].
-func _broken_reading(w, n, chosen, true_walked: bool, true_role: String, roles: Array, st) -> Array:
-	var C = content()
-	var NONE: String = "~nobody"
-	var minions: Array = roles.filter(func(r): return C.is_minion(str(r)))
-	var plausible: Array = []
-	if true_walked:
-		plausible = minions.filter(func(r): return r != true_role)
-	else:
-		plausible = minions.filter(func(r): return r in ["poisoner", "changeling"])
-		if plausible.is_empty():
-			plausible = minions.duplicate()
-	var arbitrary: Array = []
-	if true_walked:
-		arbitrary.append(NONE)
-	for r in roles:
-		if r != true_role and r not in plausible and r not in arbitrary:
-			arbitrary.append(r)
-	arbitrary = arbitrary.filter(func(x): return x not in plausible)
-	var picked = st.choose_mistaken(w, "monitor_broken", plausible, arbitrary, {"for": n.id, "truth": true_role if true_walked else "nobody"})
-	if picked == null or str(picked) == NONE:
-		if not true_walked:
-			return [true, str(roles[0]) if not roles.is_empty() else ""]  # nothing else to say: a role it never saw
-		return [false, ""]
-	return [true, str(picked)]
+## Whether whoever has `role` normally stays home: a gift that doesn't walk, or a Demon that kills from where it sleeps (Codex on #1668).
+static func _stays_home(role: String) -> bool:
+	return not _walks(role) and (not content().is_demon(role) or content().is_day_demon(role))
+
+
+static func _walks(role: String) -> bool:
+	return bool(content().ROLES.get(role, {}).get("night_walk", false))
+
+
+## A broken Monitor's reading, [walked, role] (Michael, Dec 28; docs/roles/monitor.md, Part 1). `passers`: everyone who crossed its street. Never "a
+## Monitor", nor the role of anyone who passed, nor `read`, which its gift would have shown. Every false reading has a purpose:
+##   - an evil passer bluffing a gift that walks is backed up: it names that gift;
+##   - it names a Minion that isn't in play and fits the night, by the rules evil's bluff keeps (FalseMinion.for_night);
+##   - or it casts doubt on a good person (_doubts). Leaning evil, only on one the town already suspects.
+func _broken_reading(w, n, passers: Array, read: String, roles: Array, st) -> Array:
+	var ctx: Dictionary = {"for": n.id, "truth": read if not passers.is_empty() else "nobody"}
+	var pools: Dictionary = broken_pools(w, n, passers, read, st)
+	var picked = st.choose_mistaken(w, "monitor_broken", pools.plausible, pools.arbitrary, ctx)
+	if picked == null:
+		# Nothing with a purpose fits: "nobody" if someone passed, else a role that walks.
+		var left: Array = roles.filter(func(r): return not r in _never(passers, read))
+		var walking: Array = left.filter(func(r): return _walks(str(r)))
+		picked = NOBODY if not passers.is_empty() else st.choose_mistaken(w, "monitor_broken", walking if not walking.is_empty() else left, [], ctx)
+	return [false, ""] if picked == null or str(picked) == NOBODY else [true, str(picked)]
+
+
+const NOBODY = "~nobody"
+
+## What it draws from: {plausible, arbitrary}, as Storyteller.choose_mistaken takes them. Leaning evil it's a plausible one.
+static func broken_pools(w, n, passers: Array, read: String, st) -> Dictionary:
+	var never: Array = _never(passers, read)
+	var backed: Array = []
+	for m in passers.filter(func(x): return x.is_evil()):
+		var bluff: String = str(m.claimed_role) if m.claim_public else str(w.evil_plan.get("bluffs", {}).get(m.id, ""))
+		if _walks(bluff) and not bluff in never and not bluff in backed:
+			backed.append(bluff)
+	if not backed.is_empty():
+		return {"plausible": backed, "arbitrary": []}
+	var minions: Array = load("res://sim/false_minion.gd").for_night(w, n, n.home_block, w.day).filter(func(r): return not r in never)
+	var rank: Array = st.town_rank(w)
+	var doubts: Array = _doubts(w, n, passers, never, func(_m): return true)
+	return {"plausible": minions + _doubts(w, n, passers, never, func(m): return st.is_suspected(rank, m.id)), "arbitrary": doubts if not doubts.is_empty() else minions}
+
+static func _never(passers: Array, read: String) -> Array:
+	return ["monitor", read] + passers.map(func(m): return str(m.role))
+
+## What would cast doubt on a good person `on` picks (Michael, Dec 28): "nobody", when one whose gift walks did pass, so that they look like a liar; or
+## the walking gift of one who was elsewhere, so that their account of the night looks wrong. Not a gift that stays home, which only an Unrequited
+## would explain, so the story would soon fall apart; nor of someone the town has seen proven good.
+static func _doubts(w, n, passers: Array, never: Array, on: Callable) -> Array:
+	var able: Callable = func(m): return m != n and not m.is_evil() and _walks(str(m.role)) and not w.proven_good(m.id) and on.call(m)
+	var out: Array = []
+	if passers.any(able):
+		out.append(NOBODY)
+	for m in w.living():
+		if not m in passers and able.call(m) and not str(m.role) in never and not str(m.role) in out:
+			out.append(str(m.role))
+	return out

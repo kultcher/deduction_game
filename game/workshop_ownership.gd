@@ -250,7 +250,23 @@ static func _refresh(g, n, phase: String) -> void:
 		# Reasons are attributed lazily (reasons_for): most refreshes are never asked for one.
 		state.reasons = {}
 		state.reasons_pending = true
-		g._workshop_reason_ctx[key] = {"rctx": reason_ctx, "chubs": chubs, "view": plan.prepared.view}
+		g._workshop_reason_ctx[key] = {
+			"rctx": reason_ctx,
+			"chubs": chubs,
+			"view": plan.prepared.view,
+			"reasons_done": {},
+			"reasons_asked": false,
+			# Snapshot live fields read by circumstantial/elimination passes so a suspect asked
+			# later sees what it would have seen at the first ask (Lantern on per-target attribution).
+			"frozen": {
+				"circumstantial_incidents": state.get("circumstantial_incidents", {}).duplicate(true),
+				"presentations": state.get("presentations", {}).duplicate(true),
+				"requested": state.get("requested", {}).duplicate(true),
+				"circumstantial_requested": state.get("circumstantial_requested", {}).duplicate(true),
+				"considered": state.get("reasoning", {}).get("considered", []).duplicate(),
+				"public_good": state.get("public_good", []).duplicate(),
+			},
+		}
 		state.active = true
 		var owned_trace: Dictionary = {"owned": state.owned, "facts": state.facts,
 			"owners": state.owners, "requested": state.requested, "applied": state.applied,
@@ -262,36 +278,132 @@ static func _refresh(g, n, phase: String) -> void:
 			owned_trace["connections"] = Connections.summary(proposal.connections)
 		g.w.dlog.trace_event("workshop_ownership", n.id, "", owned_trace, "One joint vector sets suspicion; preferences and role beliefs keep their owners.")
 
-## Attribute this mind's reasons from its latest refresh, once (purge 2a, deferred).
-static func reasons_for(g, n) -> void:
+## What this mind's suspicion of `target` really rests on, for the words it gives `audience` (SuspicionCause.of). Worked out when asked, once a refresh.
+static func cause_for(g, n, target: String, audience: String, tests: bool, told: Callable, walked: Callable) -> Dictionary:
+	var rctx: Dictionary = g._workshop_reason_ctx.get(n.id + (":cover" if n.is_shadow else ":good"), {}).get("rctx", {})
+	var ins: Array = rctx.get("inputs", [])
+	if ins.size() < 10 or ins[9].is_empty():
+		return {}
+	if not rctx.has("causes"):
+		rctx["causes"] = {}
+	var key: String = "%s:%s:%s" % [target, audience, tests]
+	if not rctx.causes.has(key):
+		rctx.causes[key] = preload("res://workshop/suspicion_cause.gd").of(ins[9], target, n.id, tests, told, walked)
+	return rctx.causes[key]
+
+## What eases this mind about `target` (SuspicionCause.easing).
+static func easing_for(g, n, target: String, told: Callable) -> Dictionary:
+	var ins: Array = g._workshop_reason_ctx.get(n.id + (":cover" if n.is_shadow else ":good"), {}).get("rctx", {}).get("inputs", [])
+	return preload("res://workshop/suspicion_cause.gd").easing(ins[9], target, n.id, told) if ins.size() >= 10 and not ins[9].is_empty() else {}
+
+## Attribute this mind's reasons from its latest refresh, once per target when `target` is given
+## or across all suspects when empty (purge 2a, deferred; per-target: Argon, Dec 30; case_97629).
+## `mode == "if_asked"` returns immediately unless the mind was already asked since its last refresh,
+## keeping unasked minds empty for card_weight_against / card_already_weighed and golden captures.
+static func reasons_for(g, n, target: String = "", mode: String = "") -> void:
 	var state: Dictionary = n.workshop_state
 	if not state.get("reasons_pending", false):
 		return
-	state.reasons_pending = false
 	var key = n.id + (":cover" if n.is_shadow else ":good")
 	var ctx: Dictionary = g._workshop_reason_ctx.get(key, {})
 	if ctx.is_empty():
+		if target == "" and mode != "if_asked":
+			state.reasons_pending = false
+		return
+	if mode == "if_asked" and not ctx.get("reasons_asked", false):
+		return
+	if mode != "if_asked":
+		ctx["reasons_asked"] = true
+	if not ctx.has("reasons_done"):
+		ctx["reasons_done"] = {}
+	var done_map: Dictionary = ctx["reasons_done"]
+	if target != "" and done_map.has(target):
 		return
 	var rctx: Dictionary = ctx.rctx
-	var refresh_reasons: Dictionary = rctx.get("computed", {})
+	var ins: Array = rctx.get("inputs", [])
+	var pub_good: Array = rctx.get("public_good", [])
+	var owners: Dictionary = rctx.get("owners", {})
+	var frozen: Dictionary = ctx.get("frozen", {})
+	var circ_inc: Dictionary = frozen.get("circumstantial_incidents", state.get("circumstantial_incidents", {}))
+	var presentations: Dictionary = frozen.get("presentations", state.get("presentations", {}))
+	var requested: Dictionary = frozen.get("requested", state.get("requested", {}))
+	var circ_req: Dictionary = frozen.get("circumstantial_requested", state.get("circumstantial_requested", {}))
+	var considered: Array = frozen.get("considered", state.get("reasoning", {}).get("considered", []))
+	var state_pub_good: Array = frozen.get("public_good", state.get("public_good", []))
+	# If a test or caller cleared `computed`, reset per-target tracking too.
 	if not rctx.has("computed"):
-		var ins: Array = rctx.get("inputs", [])
-		var raw: Dictionary = ReasonAttribution.attribute_refresh(ins[0], ins[1], ins[2], ins[3], ins[4], ins[5], ins[6], ins[7], ins[8], ins[9] if ins.size() >= 10 else {}) if ins.size() >= 9 else {}
-		refresh_reasons = ReasonAttribution.attach_owners(raw, rctx.get("owners", {}), rctx.get("public_good", []))
-		rctx["computed"] = refresh_reasons # a cached proposal reuses its attribution
-	refresh_reasons = refresh_reasons.duplicate(true)
-	if not state.get("circumstantial_incidents", {}).is_empty():
-		ReasonAttribution.append_circumstantial(refresh_reasons, state.circumstantial_incidents, ctx.chubs, state.get("presentations", {}))
+		rctx["computed"] = {}
+		rctx["computed_targets"] = {}
+		rctx["computed_all"] = false
+		rctx.erase("prep")
+		done_map = {}
+		ctx["reasons_done"] = done_map
+	if target != "":
+		if not rctx.get("computed_all", false) and not rctx.computed_targets.has(target):
+			if ins.size() >= 9 and not (target in pub_good):
+				var ev: Dictionary = ins[7]
+				var cx: Dictionary = ins[9] if ins.size() >= 10 else {}
+				var self_id: String = str(ins[5].get("id", ""))
+				var suspects: Array = ReasonAttribution.suspect_ids_for(ins[0], self_id, ins[8], cx) if not ev.get("impossible", false) else []
+				if target in suspects:
+					if not rctx.has("prep"):
+						rctx["prep"] = ReasonAttribution.prepare_refresh(ins[0], ins[1], ins[2], ins[3], ins[4], ins[5], ins[6], ins[7], ins[8], cx)
+					if not rctx.prep.is_empty():
+						var raw_one: Dictionary = ReasonAttribution.attribute_target(rctx.prep, target)
+						var attached: Dictionary = ReasonAttribution.attach_owners(raw_one, owners, pub_good)
+						if attached.has(target):
+							rctx.computed[target] = attached[target]
+			rctx.computed_targets[target] = true
+		var one: Dictionary = {}
+		if rctx.computed.has(target):
+			one[target] = rctx.computed[target].duplicate(true)
+		if circ_inc.has(target):
+			ReasonAttribution.append_circumstantial(one, {target: circ_inc[target]}, ctx.chubs, presentations)
+		if requested.has(target):
+			ReasonAttribution.append_elimination_fallbacks(
+				one,
+				{target: requested[target]},
+				circ_req,
+				considered,
+				ctx.view,
+				n.id,
+				state_pub_good
+			)
+		if one.has(target):
+			state.reasons[target] = one[target]
+		done_map[target] = true
+		ctx["reasons_done"] = done_map
+		return
+	state.reasons_pending = false
+	if not rctx.get("computed_all", false):
+		if ins.size() >= 9:
+			var cx: Dictionary = ins[9] if ins.size() >= 10 else {}
+			if not rctx.has("prep"):
+				rctx["prep"] = ReasonAttribution.prepare_refresh(ins[0], ins[1], ins[2], ins[3], ins[4], ins[5], ins[6], ins[7], ins[8], cx)
+			if not rctx.prep.is_empty():
+				for pid in rctx.prep.suspect_ids:
+					if rctx.computed_targets.has(pid):
+						continue
+					var raw_one: Dictionary = ReasonAttribution.attribute_target(rctx.prep, pid)
+					var attached: Dictionary = ReasonAttribution.attach_owners(raw_one, owners, pub_good)
+					if attached.has(pid):
+						rctx.computed[pid] = attached[pid]
+					rctx.computed_targets[pid] = true
+		rctx["computed_all"] = true
+	var refresh_reasons: Dictionary = rctx.computed.duplicate(true)
+	if not circ_inc.is_empty():
+		ReasonAttribution.append_circumstantial(refresh_reasons, circ_inc, ctx.chubs, presentations)
 	ReasonAttribution.append_elimination_fallbacks(
 		refresh_reasons,
-		state.get("requested", {}),
-		state.get("circumstantial_requested", {}),
-		state.get("reasoning", {}).get("considered", []),
+		requested,
+		circ_req,
+		considered,
 		ctx.view,
 		n.id,
-		state.get("public_good", [])
+		state_pub_good
 	)
 	state.reasons = refresh_reasons
+	ctx["reasons_done"] = {}
 
 static func unprepared(g, n, point: String, issues: Array, card: int = 0) -> void:
 	var entry = {"listener": n.id, "point": point, "issues": issues.duplicate(true), "card": card, "day": g.w.day, "phase": g.w.phase}

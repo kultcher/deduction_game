@@ -1,5 +1,5 @@
 ## Role registry and definitions: RoleDef hooks, pools and hint packages, the deal (setup sizes, homes, bluffs) and the C# report tables every role compiles to.
-## Merged from: test_chunk2_world_mask_roles, test_chunk3_executor_registrar, test_chunk5_cs_tables, test_role_def_poc, test_roster.
+## Merged from: test_chunk2_world_mask_roles, test_chunk3_coroner_registrar, test_chunk5_cs_tables, test_role_def_poc, test_roster.
 extends SceneTree
 
 const Gifts = preload("res://sim/gifts.gd")
@@ -32,7 +32,7 @@ func _init() -> void:
 func _main() -> void:
 	_run_role_def_poc()
 	_run_chunk2_world_mask_roles()
-	_run_chunk3_executor_registra()
+	_run_chunk3_coroner_registra()
 	_run_roster()
 	_run_chunk5_cs_tables()
 	print("Roles: registry: %d checks, %d failures" % [checks, fails])
@@ -76,9 +76,9 @@ func _run_chunk2_world_mask_roles() -> void:
 	_test_pools_hints_and_seer_solo_bluff()
 
 
-# ---------------------------------------------------------------- from test_chunk3_executor_registrar
+# ---------------------------------------------------------------- from test_chunk3_coroner_registrar
 
-func _run_chunk3_executor_registra() -> void:
+func _run_chunk3_coroner_registra() -> void:
 	_test_pools_hints_and_scripts()
 
 
@@ -195,7 +195,7 @@ func _test_registry_and_metadata() -> void:
 	_check(C.role_def("medium").shape == "ROLE_AT_SITE" and C.role_def("medium").site_mode == "hearth_relay" and C.role_def("medium").night_walk, "Medium RoleDef registered with ROLE_AT_SITE hearth_relay metadata")
 	_check(C.role_def("surveyor").shape == "GROUP_COUNT" and C.role_def("surveyor").count_mode == "blocks" and C.role_def("surveyor").first_night and C.role_def("surveyor").marked_registers, "Surveyor RoleDef registered with GROUP_COUNT blocks metadata")
 	_check(C.role_def("lamplighter").shape == "GROUP_COUNT" and C.role_def("lamplighter").count_mode == "walkers" and C.role_def("lamplighter").night_walk, "Lamplighter RoleDef registered with GROUP_COUNT walkers metadata")
-	_check(C.role_def("nightwatch").shape == "NIGHT_ROUTE" and C.role_def("nightwatch").night_walk, "Night Watch RoleDef registered with NIGHT_ROUTE metadata")
+	_check(C.role_def("nightwatch").shape == "NIGHT_SPOT" and C.role_def("nightwatch").night_walk, "Night Watch RoleDef registered with NIGHT_SPOT metadata")
 	_check(C.role_def("rumormonger").shape == "SECRET_PAIR" and C.role_def("rumormonger").first_night, "Rumormonger RoleDef registered with SECRET_PAIR metadata")
 	_check(C.role_def("psychologist").shape == "PSYCH_STATEMENTS" and C.role_def("psychologist").min_gift_day == 1, "Psychologist RoleDef registered with PSYCH_STATEMENTS and Night-1+ metadata")
 	_check(C.role_def("veteran").shape == "NIGHT_EVENT" and C.role_def("veteran").can_cause_quiet_night and is_equal_approx(C.role_def("veteran").quiet_night_effect, -0.06), "Veteran RoleDef registered with NIGHT_EVENT quiet night metadata")
@@ -428,16 +428,16 @@ func _test_count_and_route_hooks() -> void:
 	var lamp_night: Dictionary = Mind.answer_night(w, lamp, 1)
 	_check(lamp_night["facts"].size() >= 1 and lamp_night["facts"][0].get("duty", "") == "lamplighter", "Lamplighter night_duty_alibi reports walking the lamp route")
 
-	# 3. Night Watch (NIGHT_ROUTE)
+	# 3. Night Watch (NIGHT_SPOT)
 	w.day = 1
 	watch.trust = 0.95
 	var target_block: String = walker.home_block
 	var req = Mind.consider_gift_request(w, watch, "nightwatch", [target_block])
 	_check(req.get("agreed", false) and Mind.watch_block(w, watch) == target_block, "Night Watch RoleDef agrees to watch requested block and picks it")
 	var watch_r: Dictionary = C.role_def("nightwatch").generate_reading(w, watch, {"watch_block": target_block}, Mind)
-	_check(watch_r.get("data", {}).get("block", "") == target_block and walker.id in watch_r.get("data", {}).get("seen", []), "Night Watch generate_reading records walkers on watched block")
+	_check(watch_r.get("data", {}).get("block", "") == target_block and watch_r.get("data", {}).get("who", "") == walker.id and watch_r.data.out, "Night Watch generate_reading tells of the walker on the watched block")
 	var watch_entry = {"role": "nightwatch", "day": 1, "data": watch_r["data"], "text": watch_r["text"]}
-	_check(Gifts.implicated(watch_entry) == [walker.id] and Gifts.clears(watch_entry).is_empty(), "Night Watch NIGHT_ROUTE shape implicates seen walkers")
+	_check(Gifts.implicated(watch_entry) == [walker.id] and Gifts.clears(watch_entry).is_empty(), "Night Watch NIGHT_SPOT shape implicates the one it saw out")
 
 	# 4. Workshop solver & live assessment for Surveyor, Lamplighter, Night Watch
 	var s_card = GameBoard.add_card(g, {"kind": "info", "source": surv.id, "role": "surveyor", "day": 0, "data": surv_r["data"], "subject": [], "text": surv_r["text"]})
@@ -483,6 +483,8 @@ func _test_final_roles_hooks() -> void:
 	w.day = 1
 	var PR = preload("res://sim/roles/psychologist.gd")
 	PR.record_heard(w, psych, vet.id, {"kind": "alibi", "source": vet.id, "subject": [vet.id], "home": true, "block": vet.home_block, "day": 0, "phase": C.NIGHT, "text": "home"}, false)
+	_check(C.role_def("psychologist").generate_reading(w, psych, {}, Mind).is_empty(), "with one statement heard, the Psychologist has no reading (Michael, Dec 30)")
+	PR.record_heard(w, psych, sexton.id, {"kind": "alibi", "source": sexton.id, "subject": [sexton.id], "home": true, "block": sexton.home_block, "day": 0, "phase": C.NIGHT, "text": "home"}, false)
 	var psych_nf: Dictionary = C.role_def("psychologist").generate_reading(w, psych, {}, Mind)
 	_check(psych_nf.get("data", {}).get("mode", "") == "none_false" and int(psych_nf.get("data", {}).get("day_heard", -1)) == 1, "Psychologist generate_reading reports none_false when all heard statements are true")
 	PR.record_heard(w, psych, martyr.id, {"kind": "sighting", "source": martyr.id, "subject": [rumor.id], "block": rumor.home_block, "day": 0, "phase": C.NIGHT, "text": "saw"}, true, "lying")
@@ -517,15 +519,19 @@ func _test_final_roles_hooks() -> void:
 
 	# 5. Mind disclosure, alibis, press, defence & Domain.gift_time hooks (Parts 1-3)
 	w.day = 1
-	var seer_claim_parts: Dictionary = {}
-	C.role_def("seer").score_public_claim(w, rumor, seer_claim_parts)
-	_check(is_equal_approx(seer_claim_parts.get("gift_keeps_giving", 0.0), Tuning.Roles.ONGOING_INFO_EARLY_CLAIM), "Ongoing info RoleDef sets gift_keeps_giving = -0.45 on Day 1")
-	var clerk_claim_parts: Dictionary = {}
-	C.role_def("clerk").score_public_claim(w, rumor, clerk_claim_parts)
-	_check(is_equal_approx(clerk_claim_parts.get("one_shot_gift", 0.0), 0.3), "First-night RoleDef sets one_shot_gift = 0.3")
-	var martyr_claim_parts: Dictionary = {}
-	C.role_def("martyr").score_public_claim(w, martyr, martyr_claim_parts)
-	_check(is_equal_approx(martyr_claim_parts.get("hides_from_demon", 0.0), -0.5) and not martyr_claim_parts.has("martyr_chosen"), "Martyr RoleDef sets hides_from_demon, and no chosen bonus (its secret choice is retired)")
+	# In private the shared terms stand; before the town every gift but the Dowser has its own usual day (RevealTiming; Michael, Dec 29).
+	var seer_parts: Dictionary = {}
+	C.role_def("seer").score_disclosure_tier(w, rumor, seer_parts)
+	_check(is_equal_approx(seer_parts.get("gift_keeps_giving", 0.0), Tuning.Roles.ONGOING_INFO_EARLY_CLAIM), "a gift that keeps giving is held back in private on Day 1")
+	var clerk_parts: Dictionary = {}
+	C.role_def("clerk").score_disclosure_tier(w, rumor, clerk_parts)
+	_check(is_equal_approx(clerk_parts.get("one_shot_gift", 0.0), 0.3), "a first-night gift is readier")
+	var martyr_parts: Dictionary = {}
+	C.role_def("martyr").score_disclosure_tier(w, martyr, martyr_parts)
+	_check(is_equal_approx(martyr_parts.get("hides_from_demon", 0.0), -0.5) and not martyr_parts.has("martyr_chosen"), "a Martyr hides from the Demon, with no chosen bonus (its secret choice is retired)")
+	var before_town: Dictionary = {}
+	C.role_def("seer").score_public_claim(w, rumor, before_town)
+	_check(before_town.has("usual_day") and not before_town.has("gift_keeps_giving"), "before the town it goes by its usual day")
 	_check(C.role_def("clerk").names_good_role_in_pair() and not C.role_def("archivist").names_good_role_in_pair(), "Clerk RoleDef names_good_role_in_pair is true only for good pair ROLE_IN_GROUP")
 	_check("keeping watch" in C.role_def("nightwatch").pressed_night_line(w, rumor, {"block": rumor.home_block}, 1, "on night 1", true, C.block_name), "Night Watch RoleDef formats pressed_night_line")
 	_check(Domain.gift_time({"role": "dowser", "observed_at": {"day": 1, "phase": "morning"}}) and not Domain.gift_time({"role": "dowser", "observed_at": {"day": 1, "phase": "night"}}), "Domain.gift_time delegates Dowser day-only timing to RoleDef")
@@ -628,34 +634,34 @@ func _test_pools_hints_and_seer_solo_bluff() -> void:
 		"Solo-evil Seer bluffer never includes themselves in data.pair on even nights")
 
 
-# ---- test_chunk3_executor_registrar
+# ---- test_chunk3_coroner_registrar
 
 
 func _test_pools_hints_and_scripts() -> void:
-	_check("executor" in C.GOOD_ROLES and "registrar" in C.GOOD_ROLES and C.GOOD_ROLES.size() >= 20,
-		"GOOD_ROLES includes executor and registrar (20+ ready town roles; 22 after patch_014)")
-	_check("registrar" in C.IDENTIFIER_ROLES and "registrar" not in C.START_ROLES and "executor" not in C.START_ROLES,
-		"registrar is in IDENTIFIER_ROLES and neither executor nor registrar is in START_ROLES")
-	_check("executor" in C.HINT_PACKAGES["the_dead"].roles and "registrar" in C.HINT_PACKAGES["official"].roles,
-		"HINT_PACKAGES wires executor to the_dead and registrar to official")
-	_check("role_id" in ScriptDef.tags_of("executor") and "role_id" in ScriptDef.tags_of("registrar"),
-		"ScriptDef tags classify both executor and registrar under role_id")
+	_check("coroner" in C.GOOD_ROLES and "registrar" in C.GOOD_ROLES and C.GOOD_ROLES.size() >= 20,
+		"GOOD_ROLES includes coroner and registrar (20+ ready town roles; 22 after patch_014)")
+	_check("registrar" in C.IDENTIFIER_ROLES and "registrar" not in C.START_ROLES and "coroner" not in C.START_ROLES,
+		"registrar is in IDENTIFIER_ROLES and neither coroner nor registrar is in START_ROLES")
+	_check("coroner" in C.HINT_PACKAGES["the_dead"].roles and "registrar" in C.HINT_PACKAGES["official"].roles,
+		"HINT_PACKAGES wires coroner to the_dead and registrar to official")
+	_check("role_id" in ScriptDef.tags_of("coroner") and "role_id" in ScriptDef.tags_of("registrar"),
+		"ScriptDef tags classify both coroner and registrar under role_id")
 
 	var custom = ScriptDef.default_script()
 	custom.town.erase("warden")
 	custom.town.erase("veteran")
-	custom.town.append("executor")
+	custom.town.append("coroner")
 	custom.town.append("registrar")
-	custom.forced = ["executor", "registrar"]
+	custom.forced = ["coroner", "registrar"]
 	var g = Game.new()
 	g.detailed_logging = false
 	g.new_case(9300, 7, custom)
-	var ex_n = g.w.npc_with_role("executor")
+	var ex_n = g.w.npc_with_role("coroner")
 	var rg_n = g.w.npc_with_role("registrar")
 	_check(ex_n != null and rg_n != null,
-		"Custom script deals forced Executor and Registrar")
-	_check(ex_n.info_log.size() == 1 and ex_n.info_log[0].get("data", {}).get("assigned", false) and ex_n.executor_target != ex_n.id,
-		"Dealt Executor starts Night 0 with a shareable charge reading on another person")
+		"Custom script deals forced Coroner and Registrar")
+	_check(ex_n.info_log.is_empty() and ex_n.coroner_target == "",
+		"Dealt Coroner knows nothing on Night 0: it chooses before a meeting (Michael, Dec 25)")
 	_check(rg_n.info_log.size() == 1 and rg_n.registrar_roles.size() == 3 and not rg_n.info_log[0].get("data", {}).has("target"),
 		"Dealt Registrar starts Night 0 knowing 3 roles without a Night 0 person check")
 

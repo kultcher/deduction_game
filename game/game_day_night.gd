@@ -178,6 +178,10 @@ static func _day_command(g, verb: String, rest: String) -> void:
 			if C.is_player_building(g.loc):
 				g._err("There are no personal drops or crime scenes inside %s; use 'records' to check the town register." % g.w.loc_name(g.loc))
 				return
+			# Not again, and no time spent on it (Michael, Dec 30; playtest 57096: an evening went on a cottage searched two days before).
+			if searched_scene(g, g.loc):
+				g._err(ALREADY_SEARCHED % g.w.loc_name(g.loc))
+				return
 			g.last_search_clue = {}
 			_search(g)
 			_end_phase(g, "")
@@ -295,7 +299,7 @@ static func _observe(g) -> void:
 	if not l.begins_with("home_"):
 		_note_haunt_sightings(g, l)
 	if g.w.scenes.has(l):
-		g._narr("This is where %s was killed. ('search' to examine it.)" % g.w.by_id[g.w.scenes[l]["victim"]].name)
+		g._narr("This is where %s was killed.%s" % [g.w.by_id[g.w.scenes[l]["victim"]].name, "" if g.w.scenes[l]["searched"] else " ('search' to examine it.)"])
 	var acts = "Actions: talk <name> | search%s | wait" % (" | gossip" if (l == "tavern" and g.w.phase == C.EVENING) else "")
 	if l == "town_hall":
 		var rec_opt: String = ("records (%d left) | " % g.w.town_hall_uses_left) if (g.w.phase in [C.MORNING, C.AFTERNOON] and g.w.town_hall_open_today()) else ""
@@ -340,13 +344,17 @@ static func _apply_tavern_profile_gossip(g, r: Dictionary) -> void:
 		g.w.dlog.add("player_learns_relationship", "rumour", people[0], {"kind": bkind, "people": people, "via": "tavern_gossip"})
 
 
+const ALREADY_SEARCHED := "You've already searched %s."
+
+## Whether a place is a crime scene the player has searched. Anywhere else a second search can still find something: a Revenant's totem.
+static func searched_scene(g, loc: String) -> bool:
+	return g.w.scenes.has(loc) and bool(g.w.scenes[loc].get("searched", false))
+
+
 static func _search(g) -> void:
 	var l = g.loc
 	if g.w.scenes.has(l):
 		var sc: Dictionary = g.w.scenes[l]
-		if sc["searched"]:
-			g._narr("You go over the scene again. Nothing new.")
-			return
 		sc["searched"] = true
 		var scene_traces: Array = sc.get("traces", [])
 		if scene_traces.is_empty():
@@ -605,7 +613,7 @@ static func _resolve_night(g) -> void:
 				"text": "Night %d: the Sexton tolled the death knell (no gift that walks abroad should work)." % g.w.day}])
 	if vig != "":
 		# Everyone who lives there is in one list or the other (Michael, Dec 24; playtest 73956). That includes someone who
-		# was out unseen, such as a walker killed out there: a name in neither would give that away.
+		# was out unseen: a name in neither would give that away. A walker killed out there was seen leaving (Michael, Dec 29).
 		var seen: Array = g.w.player_vigil_seen.duplicate()
 		var unseen_line: String = lookout_line(g.w, watched.filter(func(i): return not i in seen), false)
 		var result: String = "You saw nobody go out." if seen.is_empty() else lookout_line(g.w, seen, true)

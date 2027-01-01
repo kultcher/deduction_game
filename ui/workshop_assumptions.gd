@@ -12,7 +12,10 @@ const CanvasSkin = preload("res://ui/theme.gd")
 
 const W := 262.0
 const GAP := 16.0        # between an open card and the card it belongs to
-const TAB := Vector2(35, 66)
+const TAB := Vector2(35, 66)   # as tall as a tab gets; they shorten to fit their card (Michael, Dec 27; playtest 76676)
+const TAB_TOP := 48.0          # below the card's header
+const TAB_LEAST := 28.0        # room for a face; past this they go into another column, further left
+const TAB_FULL := 60.0         # tall enough for the arrow under the face; shorter, it goes beside it
 const PAPER := Color("c9d0d6")
 const HEAD := Color("8696a5")
 const EDGE := Color("e9eef2")
@@ -91,7 +94,8 @@ static func why(model, a: Dictionary, who: String) -> String:
 ## header of a card beside it. One the player hasn't touched is open only where it covers no card.
 static func seats(m, cards: Dictionary) -> Array:
 	var out: Array = []
-	var down: Dictionary = {}    # host -> {"open": y, "tab": y}
+	var down: Dictionary = {}    # host -> the open ones' next y
+	var tabs: Dictionary = {}    # host -> its tabs
 	var taken: Array = []        # open ones already placed
 	for a in m.assumed:
 		var host: String = ""
@@ -105,22 +109,31 @@ static func seats(m, cards: Dictionary) -> Array:
 		if host == "":
 			continue
 		var said: Dictionary = words(m.model, a)
-		var at: Dictionary = down.get(host, {"open": 0.0, "tab": 48.0})
 		var top: Vector2 = cards[host].position
-		var full := Rect2(top + Vector2(-W - GAP - TAB.x, at.open), Vector2(W, height(m, said)))
+		var full := Rect2(top + Vector2(-W - GAP - TAB.x, down.get(host, 0.0)), Vector2(W, height(m, said)))
 		var open: bool = m.put_away.get(a.id, null) == false
 		if not m.put_away.has(a.id):
 			open = not cards.values().any(func(r): return r.intersects(full)) and not taken.any(func(r): return r.intersects(full))
 		var rect := full
 		if open:
-			at.open += full.size.y + 10.0
+			down[host] = down.get(host, 0.0) + full.size.y + 10.0
 			taken.append(full)
-		else:
-			rect = Rect2(top + Vector2(1.0 - TAB.x, at.tab), TAB)
-			at.tab += TAB.y + 6.0
-		down[host] = at
 		out.append({"a": a, "words": said, "rect": rect, "open": open, "host": host})
+		if not open:
+			tabs[host] = tabs.get(host, []) + [out[-1]]
+	for host in tabs:
+		_seat_tabs(tabs[host], cards[host])
 	return out
+
+
+## The tabs of one card, down its left side and never past its end.
+static func _seat_tabs(tabs: Array, card: Rect2) -> void:
+	var room: float = maxf(card.size.y - TAB_TOP - 6.0, TAB_LEAST)
+	var gap: float = 6.0 if tabs.size() * (TAB_LEAST + 6.0) - 6.0 <= room else 3.0
+	var rows: int = mini(tabs.size(), maxi(1, int((room + gap) / (TAB_LEAST + gap))))
+	var tall: float = minf(TAB.y, (room - gap * (rows - 1)) / rows)
+	for i in tabs.size():
+		tabs[i].rect = Rect2(card.position + Vector2(1.0 - TAB.x - (i / rows) * (TAB.x + 3.0), TAB_TOP + (i % rows) * (tall + gap)), Vector2(TAB.x, tall))
 
 
 static func height(m, said: Dictionary) -> float:
@@ -183,8 +196,13 @@ static func _draw_tab(m, seat: Dictionary, r: Rect2) -> void:
 	var z: float = m.zoom
 	m.draw_style_box(CanvasSkin.flat(PAPER, PAPER, 0, 6, 0), r)
 	_dashes(m, r)
-	m._draw_face(seat.a.person, r.position + Vector2(17, 20) * z, 12 * z)
-	m.draw_colored_polygon(PackedVector2Array([r.position + Vector2(22, 42) * z, r.position + Vector2(22, 56) * z, r.position + Vector2(12, 49) * z]), INK)
+	if r.size.y >= TAB_FULL * z:
+		m._draw_face(seat.a.person, r.position + Vector2(17, 20) * z, 12 * z)
+		m.draw_colored_polygon(PackedVector2Array([r.position + Vector2(22, 42) * z, r.position + Vector2(22, 56) * z, r.position + Vector2(12, 49) * z]), INK)
+	else:
+		var mid: float = r.position.y + r.size.y * 0.5
+		m._draw_face(seat.a.person, Vector2(r.position.x + 22 * z, mid), 10 * z)
+		m.draw_colored_polygon(PackedVector2Array([Vector2(r.position.x + 8 * z, mid - 5 * z), Vector2(r.position.x + 8 * z, mid + 5 * z), Vector2(r.position.x + 2 * z, mid)]), INK)
 	m.tips.append({"rect": r, "text": "%s: %s\n%s\n%s" % [TAG, seat.words.title, seat.words.says, seat.words.why]})
 
 

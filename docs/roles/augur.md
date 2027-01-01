@@ -18,7 +18,7 @@ The rules every role shares are in [general_rules.md](general_rules.md). The rew
 | **In game** | "Each night, learns how close they came to evil that day. Hot: the Demon was at the same building as them. The Demon also learns this. Warm: the Demon was on their block, or a Minion was at the same building. Cold: Neither." |
 | **Walks at night** | No |
 | **Code** | `sim/roles/augur.gd`; the judge's side in `Solver.augur_*` (`workshop/solver.gd`) |
-| **On a script** | At most one of the Seer and the Augur. The default script has the Seer, so the Augur only turns up on other scripts. |
+| **On a script** | Experimental (Michael, Dec 26): on custom scripts, and on Dynamic ones with experimental Townsfolk allowed ([new_case_flow.md](../design/new_case_flow.md)). At most one of the Seer and the Augur. |
 
 ---
 
@@ -95,6 +95,8 @@ A should look at the other people who fit before calling the Augur a liar (Nov 2
 It doesn't. The reading follows the Augur's ordinary day, and it doesn't go looking for company (Nov 29).
 
 ## Hiding and revealing *(proposed)*
+
+**When it reveals (Michael, Dec 29):** As the [Seer](seer.md): about day 3 at the earliest, sooner after a Hot. See [reveal_timing.md](../design/reveal_timing.md). Built in `sim/reveal_timing.gd`.
 
 As cautious as the Seer, since its gift keeps giving and can point at the Demon. After a Hot it has a reason to hurry:
 the Demon already suspects someone who was near it.
@@ -198,7 +200,7 @@ get all of it. It only counts when the Demon was really there, so a Marked soul'
 **If that leaves only one person it could be, they're that night's first target** (`Evil.augur_target`; Dec 23), ahead of
 everyone on the Demon's list. The usual reasons to spare someone still hold: they're the person framed as the Demon, a ward
 was promised them that night, their gift is being kept poisoned, or an attack on them has failed and would again. A claim of the Augur counts the same whether it was made before the town or told to evil in
-private.
+private. The Demon doesn't fake a quiet night (`Evil.fake_quiet_target`) while it has such a target.
 
 **Killing it.** A claim is worth 4.0, as a Seer's is. A Hot on the Demon adds 1.0, shared as above.
 

@@ -18,7 +18,7 @@ The rules every role shares are in [general_rules.md](general_rules.md). The rew
 | **In game** | "Each night, summons one living person to confess at their workplace or one of their haunts, and learns whether their spirit is good. The summoned remembers nothing and believes they stayed home. Evil souls leave the Confessor no memory of who came, only of where." |
 | **Walks at night** | Yes, every night from the first |
 | **Code** | `sim/roles/confessor.gd` (the gift), `sim/confessor_excuse.gd` ("perhaps the Confessor called me"); the judge's side in `Solver.confessor_*` (`workshop/solver.gd`) |
-| **On a script** | Not on the default one, so it only turns up on other scripts. |
+| **On a script** | Experimental (Michael, Dec 26): on custom scripts, and on Dynamic ones with experimental Townsfolk allowed ([new_case_flow.md](../design/new_case_flow.md)). |
 
 ---
 
@@ -84,6 +84,8 @@ honest guess. For evil, it's a lie that hides its night's work. The real Confess
 - **Never the same person two nights running.** Later is fine.
 
 ## Hiding and revealing
+
+**When it reveals (Michael, Dec 29):** About day 3. See [reveal_timing.md](../design/reveal_timing.md). Built in `sim/reveal_timing.gd`.
 
 - **It holds back early,** and more than it first did (Nov 29).
 - **It comes forward for someone it called** when they're in real danger, more readily as the days pass (Nov 29).

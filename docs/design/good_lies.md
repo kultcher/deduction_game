@@ -30,7 +30,7 @@ available. Someone hiding for safety doesn't volunteer the lie.
 
 - **A good person's claim is always true.** They can refuse, hint, or hide where they were, but never name a false gift.
 - **Hardly anyone takes back a public claim.** It happens only in last words, when a condemned person whose claim wasn't their real answer
-  corrects it. Evil swaps a bluff only before claiming it, or to declare as the Martyr.
+  corrects it. Evil swaps a bluff only before claiming it.
 - **Evil sometimes double-claims on purpose,** taking a gift someone else has claimed. So not every double claim is one it wants to escape.
 - **The judge can't make sense of a change** (Lantern confirms). Two different gifts claimed by one person, or one gift claimed by two, can't both
   be honest. So with nothing else changed, anyone who switched would look like a certain liar, and liars are evil. One part is ready:
@@ -71,12 +71,17 @@ Good and evil both need this, and it's useful without the rest, so it comes firs
 | Looks more honest | Looks more like evil |
 |---|---|
 | The old claim was modest and hurt nobody | The old claim accused someone, or cleared a suspect |
+| The old reading only told you what you already believed (Michael, Dec 29) | |
 | They came forward on their own | They were caught first |
 | The new gift explains why they'd hide | The new gift happens to explain the very thing they were caught in |
 | Someone they confided in backs them up | |
 
 Lantern would have the judge start with the first and third rows, which it can read from the claims and sightings themselves. The second needs the game to
 note why someone changed their claim. The fourth is that person's word, which a teammate can fake. Each row needs a number, for Michael to approve.
+
+**How much it costs (Michael, Dec 29):** it should bring "increased scrutiny on that person, but not damn them", and "good getting hanged by this sometimes is perfectly acceptable". Owning up to a modest lie takes someone
+from 33% suspected to 38%, and to 67% if the lie cleared or hurt someone. The second is for whoever it told something new: a reading that only said what a listener already believed (they held everyone it clears at 15% or less) costs what a
+modest lie does. In 175 games with nobody playing, 22 good people took a lie back. At the first value, 50% in place of 38%, that decided 6 hangings; at this one, 2. Evil's 19 were hanged as often as before.
 
 **When evil uses it (*proposed*, from Beadle):**
 - it was seen out at night while claiming a gift that stays home;
@@ -164,17 +169,29 @@ second. Evil took a claim back 10 times in 50 games, so if good people almost ne
 **Decided (Michael, Dec 26):** the second, for a lie in about 1 game in 5 or 6. The chance is their confidence times `SAFETY_LIE_INSTEAD`. They name their real gift all the same
 when someone else claims it, four or fewer are left, or they hold a reading the town needs.
 
-**As built** (Beadle, Dec 26; 100 games with the switch on, no player, and `SAFETY_LIE_INSTEAD` at 1.0, which waits for Michael's approval):
+**As built** (Beadle, Dec 26; 100 games with the switch on, no player, and `SAFETY_LIE_INSTEAD` at 1.0, approved by Michael, Dec 26):
 - **How often:** 17 games of 100 had a lie, 11 of 60 with seven people and 6 of 40 with ten. There were 19 lies: 15 claimed the Martyr and 4 the Sexton.
 - **How they end:** 4 were contradicted (3 by a sighting, 1 by someone claiming the same gift), 6 were taken back because the town didn't believe them, 3 were taken back for
   a new reading or because four were left, and 6 were never taken back.
 - **The liars:** 7 were hanged, 10 were killed by the Demon and 2 survived. Played again with the switch off, the same 17 deals had the same winner every time, and 7 of the 19 were hanged.
 - **What a changed claim says:** good people changed theirs 13 times and evil 18.
+- **The gift is now drawn at random** from those that fit (Michael, Dec 26). In those games it was always the first that did, so nearly always the Martyr.
+
+**Counted again** (Beadle, Dec 26) on the same 100 deals, with evil's new bluff rules (#1486), the random gift, and a dead person's claim counted as a rival's:
+- **How often:** 21 games of 100 had a lie, 8 of 60 with seven people and 13 of 40 with ten. There were 21 lies: 9 claimed the Martyr, 8 the Veteran and 4 the Sexton.
+- **How they end:** 5 were contradicted (4 by a sighting, 1 by someone claiming the same gift), 7 were taken back because the town didn't believe them, 4 were taken back to
+  share a reading, and 5 were never taken back.
+- **The liars:** 10 were hanged, 9 were killed by the Demon and 2 survived.
+- **What a changed claim says:** good people changed theirs 16 times and evil 20. Of 28 false claims of these three gifts, 21 came from good people.
+
+**More gifts to hide behind** (Michael, Dec 29; built, switched off). The Clerk, the Rumormonger and the Surveyor, whose reading is spent by the first day. They keep it back at first. Asked for it before the town, called on or in private, they make up one
+that says only what they already believe, about people they hold at 15% or less, and keep to it; with none to be had, they go on keeping it back. It waits for the judge to allow that a claim of one may be a good person's lie (`SafetyLie.with_readings`), and
+for the new [reveal timing](reveal_timing.md). The Magistrate, the Psychologist and the Monitor come after.
 
 **A claimed Martyr has a job.** When someone good is about to hang, the town may ask why the Martyr doesn't step in. That's a fair way for the
 player to catch the lie.
 
-**Danger:** if they die first, the town believes the lie. A Gravedigger, an Executor or a Medium could put that right, and so could
+**Danger:** if they die first, the town believes the lie. A Gravedigger, a Coroner or a Medium could put that right, and so could
 whoever they confided in. That's a good job for the confidant.
 
 ## 7. What a good liar may say about readings
@@ -270,7 +287,7 @@ step 2 is in.
 - **Night movement.** Someone hiding a walking gift behind one that stays home looks nearly certain to be lying once they're seen out.
 - **Quiet nights.** Every living Veteran claimant counts as a full explanation for one.
 - **Burdens.** Someone good is taken not to hold a Burden that their claimed gift never comes with.
-- **Readings of someone's gift,** such as a Gravedigger's, an Executor's or a Medium's. If one clashes with a dead person's claim, one of them looks like a liar.
+- **Readings of someone's gift,** such as a Gravedigger's, a Coroner's or a Medium's. If one clashes with a dead person's claim, one of them looks like a liar.
 - **The Confessor's excuse** counts who hasn't claimed yet.
 - **Whoever really holds the gift** is certain the other claimant is evil. This matters most, since good liars will sometimes take a gift someone good holds.
 - **Not checked yet:** the Psychologist, the Registrar and the Town Hall record.

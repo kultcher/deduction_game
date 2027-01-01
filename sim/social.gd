@@ -9,6 +9,7 @@
 ## is unchanged for callers.
 extends "res://sim/social_tavern.gd"
 
+const RevealTiming = preload("res://sim/reveal_timing.gd")
 const PlayerWords = preload("res://sim/player_words.gd")
 const ValueTally = preload("res://sim/value_tally.gd")  # the sweep's source tracker (log-only)
 
@@ -68,6 +69,9 @@ static func converse(w, a, b, when: String) -> void:
 	for p in [[a, b], [b, a]]:
 		SocialSeed.maybe_seed(w, p[0], p[1])
 		SocialSeed.maybe_pass_seed(w, p[0], p[1])
+		if str(p[0].role) == "coroner":
+			C.role_def("coroner").maybe_confide(w, p[0], p[1])
+		C.role_def("clerk").maybe_tell_pair(w, p[0], p[1])
 	# Each side can pass on several things; every further item needs more trust, and each
 	# pick keeps the idle-chat chance, so a conversation can trail off (Nov 5).
 	for p in [[a, b], [b, a]]:
@@ -92,6 +96,16 @@ static func _reading_weight(s, priv: float, bond: float) -> float:
 ## the sightings of that night, not the death night's.
 static func scene_walk_night(scene: Dictionary) -> int:
 	return int(scene.get("trace_day", scene.get("day", -2)))
+
+
+## Whether evil `s` saw `b` from somewhere it has said it wasn't: it has told `l`, the Demonologist or the town that it was home that night. Telling
+## it would give the lie away, so it keeps it back, as it does at the meeting (MindMeeting._public_sighting_allowed). In private nothing stopped it
+## (playtest 97629: Lian told Kiran they'd stayed home, and in the same talk that Merritt was out on the Market; Kiran went from 26 to 81 on them).
+static func _away_from_story(s, l, b: Dictionary) -> bool:
+	if not s.is_evil() or b["block"] == s.home_block:
+		return false
+	var account: Dictionary = s.dialogue_memory.get("night_accounts", {}).get(str(b["day"]), {})
+	return _told(s, l, "alibi:%s:%d" % [s.id, b["day"]]) or (str(account.get("kind", "")) == "alibi" and bool(account.get("home", false)))
 
 
 static func _pick_item(w, s, l):
@@ -142,7 +156,7 @@ static func _pick_item(w, s, l):
 			# Lying about its gift to stay safe, it tells its readings only to someone who already knows the truth.
 			if load("res://sim/safety_lie.gd").standing(s) != "" and not load("res://sim/safety_lie.gd").keeps_secret(s, l):
 				continue
-			if not e["shared"] and not Gifts.withdrawn(e) and not _told(s, l, key) and Gifts.follows_on(s, l, e) and not Burdens.withholds_for_beloved(w, s, e) and not load("res://sim/scripted_case.gd").holds_readings(w, s):
+			if not e["shared"] and not Gifts.withdrawn(e) and not load("res://sim/safety_lie.gd").is_made_up(e) and not _told(s, l, key) and Gifts.follows_on(s, l, e) and not Burdens.withholds_for_beloved(w, s, e) and not load("res://sim/scripted_case.gd").holds_readings(w, s):
 				var wgt = _reading_weight(s, priv, bond) * unclaimed_mult
 				cands.append([wgt, {"kind": "reading", "entry": e, "about": "", "from": s.id, "key": key}])
 		if not s.secret.is_empty() and not l.known_secrets.has(s.id):
@@ -210,6 +224,8 @@ static func _pick_item(w, s, l):
 		if b["kind"] == "saw" and b["phase"] == C.NIGHT and b["day"] >= w.day - 2 and b["who"] != l.id and w.by_id[b["who"]].alive:
 			if s.is_evil() and w.by_id[b["who"]].is_evil():
 				continue
+			if _away_from_story(s, l, b):
+				continue
 			# Held for the beloved: not counted as a recent night sighting either, so day gossip
 			# still comes up (Codex on #654).
 			if Burdens.withholds_info_on_beloved(w, s, [str(b["who"])], "a sighting"):
@@ -232,6 +248,9 @@ static func _pick_item(w, s, l):
 			var where_a: String = str(s.history.get(w.time_key(nd_alibi, C.NIGHT), "home:" + s.home_block))
 			var claims_walk_duty: bool = C.has_role_def(s.claimed_role) and C.role_def(s.claimed_role).uses_night_duty_alibi(w, s, nd_alibi, where_a.begins_with("night:"))
 			var claims_home: bool = not claims_walk_duty and (not where_a.begins_with("night:") or s.is_evil())
+			# Nor, having told them of someone it saw from elsewhere that night (as below).
+			if claims_home and s.is_evil() and s.beliefs.any(func(b): return b["kind"] == "saw" and b["phase"] == C.NIGHT and int(b["day"]) == nd_alibi and b["block"] != s.home_block and _told(s, l, "sighting:%s:%d" % [b["who"], b["day"]])):
+				claims_home = false
 			if claims_home:
 				cands.append([gos * Tuning.Social.SHARE_ALIBI_WEIGHT, {"kind": "alibi", "about": s.id, "block": s.home_block, "day": nd_alibi, "from": s.id, "key": akey, "lie": where_a.begins_with("night:") and s.is_evil()}])
 	# Low-walker daytime rumor fuel (Phase 4.1): when `s` holds no recent untold night sightings,
@@ -305,7 +324,7 @@ static func _pick_item(w, s, l):
 	if not s.is_evil():
 		var dead_keys := {}
 		for h in s.hearsay:
-			if h.get("public", false) or h.get("anon", false) or str(h.get("kind", "")) != "reading" or Gifts.withdrawn(h.get("entry", {})) or not w.by_id.has(str(h.get("from", ""))):
+			if h.get("public", false) or h.get("anon", false) or str(h.get("kind", "")) != "reading" or Gifts.withdrawn(h.get("entry", {})) or not Gifts.may_pass_on(w, h.get("entry")) or not w.by_id.has(str(h.get("from", ""))):
 				continue
 			var src = w.by_id[str(h["from"])]
 			if src.alive or src.id == l.id or dead_keys.has(h["key"]):
@@ -332,7 +351,7 @@ static func _pick_item(w, s, l):
 					{"kind": "reading", "entry": ie, "about": "", "from": dsrc.id, "key": ikey, "relay": true, "late": true, "lie": true,
 						"via": dsrc.id, "day_heard": int(inv.get("drawn", w.day)), "public": false}])
 	for h in s.hearsay.slice(-4):
-		if h.get("public", false) or h["from"] == l.id or Gifts.withdrawn(h.get("entry", {})) or h.get("about", "") in [s.id, l.id] or h["kind"] in ["secret", "day_sighting", "meeting", "unease", "role_hint", "role_claim"]:
+		if h.get("public", false) or h["from"] == l.id or Gifts.withdrawn(h.get("entry", {})) or not Gifts.may_pass_on(w, h.get("entry")) or h.get("about", "") in [s.id, l.id] or h["kind"] in ["secret", "day_sighting", "meeting", "unease", "role_hint", "role_claim"]:
 			continue
 		if str(h.get("kind", "")) == "player_word" and str(h.get("via", "")) == l.id:
 			continue
@@ -384,9 +403,9 @@ static func _pick_item(w, s, l):
 ## The gift topic came up: one openness score picks the tier, as with the Demonologist
 ## (`MindDialogue._target_tier`): below TIER_VAGUE nothing, then a hint, then the gift (a
 ## full-tier answer is the gift too; their readings travel as their own items). The score
-## uses trust in this listener and a random draw in place of the daily mood. On day 1, until
-## they've told someone and while the town has had fewer than CONFIDE_MAX_PER_GAME confidings,
-## the confidant bonus is added: a confided claim warms the pair (see `_deliver`).
+## uses trust in this listener and a random draw in place of the daily mood. Until
+## they've told someone, the need to tell one person is added: "The longer someone goes without revealing in public, the more they look for one person
+## to tell in private" (Michael, Dec 29; docs/design/reveal_timing.md). A confided claim warms the pair (see `_deliver`).
 static func _gift_disclosure(w, s, l, topic: Dictionary, bond: float):
 	var role: String = str(topic.role)
 	var jitter: float = (w.rng.randf() - 0.5) * 2.0 * Tuning.Social.SHARE_GIFT_JITTER
@@ -397,9 +416,12 @@ static func _gift_disclosure(w, s, l, topic: Dictionary, bond: float):
 		"day": Tuning.Dialogue.OPENNESS_DAY_SLOPE * (w.day - 1), "base": Tuning.Dialogue.OPENNESS_BASE_OFFSET + Tuning.Social.SHARE_GIFT_PEER_OFFSET, "roll": jitter}
 	if C.has_role_def(role):
 		C.role_def(role).score_disclosure_tier(w, s, parts)
-	var confide: bool = w.day <= 1 and not s.confided and w.confides_made < Tuning.Social.CONFIDE_MAX_PER_GAME
-	if confide:
-		parts["confidant"] = Tuning.Social.SHARE_ROLE_CONFIDE_BONUS
+	var need: float = RevealTiming.need_to_tell(w, s)
+	if need > 0.0:
+		parts["confidant"] = need
+	# The first neighbour told warms to them, whether or not the player already knows the gift: "it shouldn't be dependent on what the player
+	# knows" (Michael, Dec 31, through Seneschal). The need above does look at the player. A gift the town knows never comes up here (_pick_item).
+	var confide: bool = not s.confided
 	var openness: float = 0.0
 	for v in parts.values():
 		openness += float(v)
@@ -427,6 +449,7 @@ static func deliver_public_sighting(w, speaker, fact: Dictionary) -> void:
 		return
 	var who: String = fact.subject[0]
 	if who == speaker.id or not w.by_id.has(who): return
+	if _heard_today(w, speaker, fact): return
 	# An evil speaker's sighting it never saw is a planted one: a lie, logged as such on each
 	# hearing as a private telling is (playtest 94541: Hollis's window sighting of Lian was
 	# logged as true to every listener, and read as true by a Psychologist).
@@ -443,6 +466,19 @@ static func deliver_public_sighting(w, speaker, fact: Dictionary) -> void:
 		# public evidence too, through the same receipt path and its own ledger.
 		if listener.is_evil():
 			Mind.shadow_run(w, listener, func(sh): _deliver(w, speaker, sh, item, true, fact))
+
+## Whether everyone here already heard this same telling before the town today: some of what's said at a meeting is delivered where it's
+## said, and comes round again with the rest of that turn's cards (Beadle, Dec 27).
+static func _heard_today(w, speaker, fact: Dictionary) -> bool:
+	var eid: String = "heard:" + Mind.WorkshopLedger.Evidence.normalize_card(fact).id
+	var any: bool = false
+	for l in w.living():
+		if l == speaker: continue
+		var meta: Dictionary = (l.shadow if l.is_evil() and l.shadow != null else l).ledger.get(eid, {}).get("meta", {})
+		if not meta.get("workshop_public", false) or int(meta.get("workshop_card", {}).get("learned_at", {}).get("day", -1)) != int(w.day):
+			return false
+		any = true
+	return any
 
 static func _record_direct_statement_for_listener(w, s, l, item: Dictionary, original: Dictionary = {}) -> void:
 	if l == null or l.is_shadow or item.get("relay", false) or str(item.get("from", s.id)) != s.id:
@@ -627,7 +663,6 @@ static func _deliver(w, s, l, item: Dictionary, public: bool = false, original: 
 			if not public and not item.get("relay", false) and item.get("about", "") == s.id:
 				s.confided = true
 				if item.get("confide", false):
-					w.confides_made += 1
 					# Trusted with a secret, the listener warms to them; the confider a little too.
 					ValueTally.set_npc(l, s.id, clampf(l.npc_trust.get(s.id, 0.5) + Tuning.Social.CONFIDE_TRUST_LISTENER, 0.0, 1.0), "confided in (listener)")
 					ValueTally.set_npc(s, l.id, clampf(s.npc_trust.get(l.id, 0.5) + Tuning.Social.CONFIDE_TRUST_TELLER, 0.0, 1.0), "confided in (teller)")
@@ -854,7 +889,7 @@ static func caught_lying_about_other(w, l, teller_id: String, subject_id: String
 ## It can't tell a lie from a mistake (a poisoned reader, say), so it reacts to the falsehood
 ## itself. Once per teller and claim. Returns whether it reacted.
 const EVIL_ASSERTING_SHAPES = ["PING", "GROUP_COUNT", "ROLE_AT_SITE", "ROLE_IN_GROUP"]
-const EVIL_ASSERTING_GIFTS = ["martyr", "executor"]
+const EVIL_ASSERTING_GIFTS = ["martyr", "coroner"]
 
 static func _asserts_evil(e: Dictionary) -> bool:
 	var role: String = str(e.get("role", ""))
@@ -903,17 +938,19 @@ static func caught_lying(w, target, teller_id: String, kind: String, data: Dicti
 		var nd: int = int(data.get("day", -1))
 		if nd < 0 or not str(target.history.get(w.time_key(nd, C.NIGHT), "")).begins_with("home:"):
 			return false
+		if load("res://sim/lie_guilt.gd").met_own_face(target, nd):
+			return false   # it met that face itself: the teller saw the Changeling
 		key = "caught:%s:sighting:%d" % [teller_id, nd]
 		what = "said I was out on night %d, and I was home" % nd
 	elif kind == "reading":
 		var e: Dictionary = data.get("entry", {})
-		# A movement report (a Night Watch's route, a Wakeman's one person) names who was out, not who is evil: it's a
+		# A movement report (a Night Watch's) names who was out, not who is evil: it's a
 		# sighting, false only if it puts them out on a night they spent at home (Codex on #506).
 		var rdef = C.role_def(str(e.get("role", ""))) if C.has_role_def(str(e.get("role", ""))) else null
-		if rdef != null and str(rdef.get("shape")) in ["NIGHT_ROUTE", "NIGHT_SPOT"]:
+		if rdef != null and str(rdef.get("shape")) == "NIGHT_SPOT":
 			if not target.id in load("res://sim/gifts.gd").seen_out(e):
 				return false
-			return caught_lying(w, target, teller_id, "sighting", {"day": int(e.get("day", -1)), "block": str(e.get("data", {}).get("block", "")), "role": str(e.get("role", "")), "nightwatch_seen": load("res://sim/gifts.gd").seen_out(e).duplicate()}, firsthand)
+			return caught_lying(w, target, teller_id, "sighting", {"day": int(e.get("day", -1)), "block": str(e.get("data", {}).get("block", "")), "watch": true}, firsthand)
 		# Only a reading that asserts evil counts (Codex and Bailiff on #506): an allow-list of
 		# the shapes whose implicated() means "evil among these", plus the bespoke gifts that say
 		# so outright. A Medium relays what it heard; a Registrar's yes says it holds one of the
@@ -955,8 +992,8 @@ static func caught_lying(w, target, teller_id: String, kind: String, data: Dicti
 		# The block it named (a glimpse's, or the block the watch kept) places the teller there, so
 		# the judge weighs where an honest teller would have had to be (Codex on #780).
 		var claim: Dictionary = {"kind": "sighting", "night": int(data.get("day", -1)), "block": str(data.get("block", ""))}
-		if data.has("nightwatch_seen"):
-			claim = {"kind": "nightwatch", "role": str(data.get("role", "nightwatch")), "night": int(data.get("day", -1)), "block": str(data.get("block", "")), "seen": data["nightwatch_seen"]}
+		if data.get("watch", false):
+			claim = {"kind": "nightwatch", "night": int(data.get("day", -1)), "block": str(data.get("block", ""))}
 		guilt = load("res://sim/lie_guilt.gd").guilt(w, target, teller_id, claim)
 	elif kind == "reading":
 		guilt = reading_guilt

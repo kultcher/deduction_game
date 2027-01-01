@@ -28,6 +28,7 @@ const PlayerWords = preload("res://sim/player_words.gd")
 static func _start_meeting(g) -> void:
 	g.state = "meeting"
 	g.town_quiet = false
+	g.nothing_since_quiet = false
 	g.presented_today = false
 	g._hdr("Day %d: the town meeting" % g.w.day)
 	g.w.open_meeting()
@@ -95,6 +96,17 @@ static func testimony_step(g) -> String:
 	return g._finish_command("testimony", "testimony")
 
 
+## Everyone living hears the night sightings just told before the town, whichever way they came to be said: in testimony, called on,
+## as a reason to nominate, in a defence, for or against a nominee, or as last words. Only testimony and the podium's press used to be
+## heard, so the rest was on the player's board and in nobody's memory (Michael, Dec 27; playtest 54667). Claims, readings and accounts
+## of a night reach the town where they're said. `speaker`: only what they saw themselves; otherwise each card's own witness.
+static func _town_told(g, facts: Array, speaker = null) -> void:
+	for fact in facts:
+		var who = speaker if speaker != null else g.w.by_id.get(str(fact.get("source", "")))
+		if who != null and (speaker != null or not fact.has("via")):
+			Social.deliver_public_sighting(g.w, who, fact)
+
+
 static func _testimony_turn(g) -> void:
 	var t: Dictionary = Mind.testimony_step(g.w, g._testimony)
 	if not t.get("lines", []).is_empty():
@@ -102,8 +114,7 @@ static func _testimony_turn(g) -> void:
 		# Board cards are player knowledge. Give listeners the spoken report before
 		# the next speaker reacts; both streamed and immediate meetings use this turn.
 		var speaker = g.w.by_id[t.who]
-		for fact in t.get("facts", []):
-			Social.deliver_public_sighting(g.w, speaker, fact)
+		_town_told(g, t.get("facts", []), speaker)
 		g._lines(t["lines"])
 		GameBoard._facts(g, t["facts"])
 	if not g._testimony["done"]:
@@ -192,9 +203,12 @@ static func _meeting_command(g, verb: String, rest: String) -> void:
 			var err: String = Declaration.declare(g, rest)
 			if err != "":
 				g._err(err)
+			else:
+				g.nothing_since_quiet = false
 		"wait":
 			if not _next_npc_nomination(g):
 				g.town_quiet = true
+				g.nothing_since_quiet = true
 				g._narr("No one else rises to nominate.")
 				var pres = "" if g.presented_today else "'present <deduction#>', "
 				if "player" in g.w.meeting["nominators"]:
@@ -235,10 +249,12 @@ static func call_on(g, rest: String) -> void:
 		g._err(why)
 		return
 	g.w.meeting["called_on"] = n.id
+	g.nothing_since_quiet = false
 	g._narr("You call on %s to share anything they haven't yet told the town." % n.name)
 	var res: Dictionary = MindCallOn.respond(g.w, n)
 	load("res://sim/stayed_in.gd").answer_now(g.w, n, res.get("lines", []), res.get("facts", []))
 	g._lines(res.get("lines", []))
+	_town_told(g, res.get("facts", []))
 	GameBoard._facts(g, res.get("facts", []))
 
 ## The player's nomination (meeting plan M2a). 'nominate <name>' rests on the on-deck case
@@ -273,6 +289,7 @@ static func _player_nomination(g, rest: String, progress: Callable = Callable())
 			return
 	if not card.is_empty() and not GamePresentation._presentation_gate(g, card, g.w.living().filter(func(v): return v != n), [n.id], "deduction", "nomination"):
 		return
+	g._nom_from = g.board.size() + 1
 	g.w.open_nomination("player", n.id)
 	g.influence.nomination(g.w, "player", n.id, [], [], int(card.get("n", 0)))
 	Credibility.record_public(g, "evil", n.id, Tuning.Trust.CRED_WEIGHT_FORMAL if not card.is_empty() else Tuning.Trust.CRED_WEIGHT_BARE_NOMINATION, "nomination" if not card.is_empty() else "bare nomination")
@@ -386,6 +403,7 @@ static func _next_npc_nomination(g) -> bool:
 	var cursed_by: Dictionary = Mind.curse_remark(g.w, str(nm["by"]))
 	if not cursed_by.is_empty():
 		g._line(cursed_by)
+	g._nom_from = g.board.size() + 1
 	g.w.open_nomination(nm["by"], nm["nominee"], nm["reason"])
 	g.influence.nomination(g.w, nm.by, nm.nominee, nm.get("case_facts", []), nm.get("spoken_facts", []))
 	g.w.meeting["pending"]["case_facts"] = nm.get("case_facts", []).duplicate(true)
@@ -395,6 +413,7 @@ static func _next_npc_nomination(g) -> bool:
 	g._line(nm["speech"])
 	for l in nm.get("case_lines", []):
 		g._line(l)
+	_town_told(g, nm.get("case_facts", []))
 	GameBoard._facts(g, nm.get("case_facts", []))
 	_defend_pending(g)
 	_show_nomination(g)
@@ -416,6 +435,7 @@ static func _defend_pending(g) -> void:
 	load("res://sim/stayed_in.gd").answer_now(g.w, g.w.by_id[nm["nominee"]], df["lines"], df["facts"])
 	for l in df["lines"]:
 		g._line(l)
+	_town_told(g, df["facts"])
 	GameBoard._facts(g, df["facts"])
 	g.answered_reading = str(df.get("answered", ""))
 
@@ -462,7 +482,7 @@ static func _show_nomination(g) -> void:
 		blk = " %s is on the block with %d votes." % [g.w.by_id[g.w.meeting["block"]].name, g.w.meeting["block_count"]]
 	var opts: String = ""
 	if nm.get("proceeded", false):
-		opts = "'vote yes' / 'vote no'"
+		opts = "%s'vote yes' / 'vote no'" % ("'case <case#>', " if _case_waits(g, nm) else "")
 	else:
 		var bits: Array = []
 		if not g.statement_used and int(nm.get("case_card", 0)) == 0:
@@ -572,10 +592,14 @@ static func _nomination_command(g, verb: String, rest: String, progress: Callabl
 			_run_supporters(g)
 			GameScreens.capture_prediction(g, "before_vote", {"nominee": t.id, "player_yes": yes})
 			var comparisons := {}
+			var picks := {}
 			var observe := func(v, nominee, by, actual):
 				comparisons[v.id] = g.influence.compare(g, v, nominee, by, actual)
+				var effect: String = preload("res://game/influence_attribution.gd").picks_effect(g, v, nominee, by, actual)
+				if effect != "":
+					picks[v.id] = effect
 			var res: Dictionary = g.w.vote_pending(yes, observe)
-			g.influence.ballot(g.w, res, g.prediction_snapshots[-1].id, comparisons)
+			g.influence.ballot(g.w, res, g.prediction_snapshots[-1].id, comparisons, picks)
 			# A yes is a weak public claim that the nominee is evil, for the track record (Michael,
 			# Nov 19). A no claims nothing: it's the default. Your own nominee is already on record.
 			if res["player_yes"] and res["by"] != "player":
@@ -690,8 +714,9 @@ static func _press(g, t, r: String) -> void:
 				return
 			g._narr("You hold up card #%d and turn to %s: %s" % [num, t.name, card.get("text", "")])
 			GameBoard._break_confidences(g, [num])
-			if not already_public(g, card):
-				g.public_citations[num] = true
+			var news: bool = not already_public(g, card)
+			g.public_citations[num] = int(g.w.day)   # the day the town last had it held up to them (case_news.gd)
+			if news:
 				Mind.public_case(g.w, t, card, "accuse")
 			res = MindPodium.press_card(g.w, t, card, true)
 		_:
@@ -726,20 +751,27 @@ static func _auto_proceed(g) -> void:
 		g.w.meeting["pending"]["proceeded"] = true
 
 
+## Whether the player has a filed case about the nominee and hasn't put one on this nomination.
+static func _case_waits(g, nm: Dictionary) -> bool:
+	return not g.statement_used and not nomination_cases(g, nm["nominee"]).is_empty()
+
 ## Step 5, the player's turn: once the town has spoken, a filed case about the nominee
 ## (once), Clemency, or the vote.
 static func _player_turn_prompt(g) -> void:
 	var nm: Dictionary = g.w.meeting["pending"]
 	var opts: Array = []
 	if nm.get("proceeded", false):
-		# After Proceed (or auto-Proceed): the vote, and Clemency.
+		# After Proceed (or auto-Proceed): a case, if one can still be put (Michael, Dec 26; playtest 70821), the
+		# vote, and Clemency.
+		if _case_waits(g, nm):
+			opts.append("'case <case#>' (put a filed case about them to the town; once)")
 		if g.w.tools["clemency"] > 0 and nm["by"] != "player":
 			opts.append("'clemency'")
 		opts.append("'vote yes' or 'vote no'")
 	else:
 		# After a press that hasn't proceeded: a case, Clemency, or Proceed.
 		# The vote itself isn't offered until Proceed.
-		if not g.statement_used and not nomination_cases(g, nm["nominee"]).is_empty():
+		if _case_waits(g, nm):
 			opts.append("'case <case#>' (put a filed case about them to the town; once)")
 		if g.w.tools["clemency"] > 0 and nm["by"] != "player":
 			opts.append("'clemency'")
@@ -768,6 +800,7 @@ static func _run_supporters(g) -> void:
 		g._narr("No one rises to speak for or against %s." % g.w.by_id[nm["nominee"]].name)
 		return
 	g._lines(res.lines)
+	_town_told(g, res.get("facts", []))
 	GameBoard._facts(g, res.get("facts", []))
 
 
@@ -788,7 +821,7 @@ static func _press_night_default(g, nm: Dictionary) -> int:
 ## count at the vote (on_block, tie, short_of_block, fails; "struck" for Clemency); `outcome`
 ## (hanged, failed, spared) is filled when the meeting closes and is left out of the card's
 ## evidence identity, so a case citing the card still finds it. `order`: the nomination's place
-## in the day. The text is a DRAFT (wording is Michael's).
+## in the day. Its wording is approved (Michael, Dec 28).
 static func nomination_card(g, nominee: String, by: String, yes: Array, no: Array, player_vote: String,
 		count: int, threshold: int, vote_outcome: String) -> Dictionary:
 	var nm := func(id: String) -> String: return "you" if id == "player" else str(g.w.by_id[id].name)
@@ -805,7 +838,7 @@ static func nomination_card(g, nominee: String, by: String, yes: Array, no: Arra
 		against.append("you")
 	var text: String = "Day %d: %s nominated %s." % [g.w.day, nm.call(by), nm.call(nominee)]
 	if vote_outcome == "struck":
-		text += " Clemency was invoked and the nomination struck."
+		text += " You granted Clemency."
 	else:
 		text += " For: %s. Against: %s." % [", ".join(PackedStringArray(for_names)) if not for_names.is_empty() else "nobody",
 			", ".join(PackedStringArray(against)) if not against.is_empty() else "nobody"]
@@ -825,7 +858,22 @@ static func _settle_nominations(g, hanged: String, saved: String) -> void:
 		c["outcome"] = "hanged" if who == hanged and hanged != "" else ("spared" if who == saved and saved != "" else "failed")
 
 
+## What was filed from card `from` on belongs to a nomination: the day's last one, or the last on `who`. Kept beside the
+## cards, never on them, so it's no part of the evidence (Michael, Dec 26).
+static func _file_under_nomination(g, from: int, who: String = "") -> void:
+	var noms: Array = g.board.filter(func(c): return str(c.get("kind", "")) == "nomination" and int(c.get("day", -1)) == g.w.day and (who == "" or str(c.get("nominee", "")) == who))
+	if noms.is_empty() or from < 1:
+		return
+	var n: int = int(noms.back()["n"])
+	var inside: Array = g.nomination_cards.get(n, [])
+	for k in range(from, g.board.size() + 1):
+		if k != n and str(g.board[k - 1].get("kind", "")) != "nomination":
+			inside.append(k)
+	g.nomination_cards[n] = inside
+
 static func _after_vote(g) -> void:
+	_file_under_nomination(g, g._nom_from)
+	g._nom_from = 0
 	g.state = "meeting"
 	var pres = "" if g.presented_today else "'present <deduction#>', "
 	g._prompt("%s%s'wait' for the town." % [pres, "" if "player" in g.w.meeting["nominators"] else "'nominate <name>', or "])
@@ -834,6 +882,7 @@ static func _after_vote(g) -> void:
 static func _last_words(g, n) -> void:
 	var response = Mind.last_words(g.w, n)
 	g._lines(response.lines)
+	_town_told(g, response.facts)
 	GameBoard._facts(g, response.facts)
 
 
@@ -861,6 +910,7 @@ static func _show_martyr_declaration(g) -> void:
 		return
 	decl["shown"] = true
 	g._lines(decl.get("lines", []))
+	_town_told(g, decl.get("facts", []))
 	GameBoard._facts(g, decl.get("facts", []))
 
 
@@ -872,6 +922,7 @@ static func _close_meeting(g) -> void:
 		g.w.dlog.add("player_execution_context", "player", g.w.meeting["block"], {"prediction_id": frozen["id"],
 			"known_cards": g.board.filter(func(c): return not c.get("deleted", false)).map(func(c): return c["n"])},
 			"Evidence and private theory available before execution; no automatic judgement of whether a mistake was reasonable.")
+	var closing_from: int = g.board.size() + 1
 	var ex = g.w.end_meeting(func(n): _show_martyr_declaration(g); _last_words(g, n))
 	g.influence.resolution(g.w, ex, g.w.meeting.get("martyr", {}))
 	_show_martyr_declaration(g)
@@ -884,6 +935,7 @@ static func _close_meeting(g) -> void:
 		g._headline("martyr", "%s dies in %s's place" % [mt.name, sv.name])
 		GameBoard._facts(g, [{"kind": "martyr", "subject": [mt.id, sv.id], "martyr": mt.id, "saved": sv.id, "source": "player", "day": g.w.day, "phase": C.EVENING,
 			"text": "Day %d: %s died in %s's place at the gallows. Both are proven good." % [g.w.day, mt.name, sv.name]}])
+		_file_under_nomination(g, closing_from, sv.id)
 	elif ex != "":
 		var n = g.w.by_id[ex]
 		# A Martyr declared for them and nothing came of it (Michael, Dec 7): said the same
@@ -903,10 +955,11 @@ static func _close_meeting(g) -> void:
 		# How many were alive at the hanging: with five or more, a Scion could have taken over.
 		GameBoard._facts(g, [exec_card])
 		if g.w.meeting.get("curse", false):
-			g._narr("As %s swings, a cold wind moans through Hollowmere. A Revenant's curse has taken one of those who voted to hang them: someone among you has turned." % n.name)
+			g._narr("As %s swings, a cold wind moans through Vesper's Cross. A Revenant's curse has taken one of those who voted to hang them: someone among you has turned." % n.name)
 			g._headline("curse", "A Revenant's curse takes hold", "One of the voters has turned.")
 			GameBoard._facts(g, [{"kind": "curse", "subject": [ex], "source": "player", "day": g.w.day, "phase": C.EVENING,
 				"text": "Day %d: as %s was hanged, a Revenant's curse turned one of those who voted for it. Find its totem to break the curse." % [g.w.day, n.name]}])
+		_file_under_nomination(g, closing_from, str(ex))
 		_omen_marker(g, n)
 	else:
 		g._narr("The meeting closes with nobody on the block. Nobody is executed.")

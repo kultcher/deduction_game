@@ -54,7 +54,10 @@ func _select_card(id: String) -> void:
 		var from: String = canvas.linking
 		canvas.linking = ""
 		var error: String = board.connect_cards(from, id)
-		Sfx.cue(self, "link" if error == "" else "refuse")   # the string tied (sfx catalog §3; Michael, Dec 19)
+		if error == "":
+			canvas.strings.tack(from, id, func(): Sfx.cue(self, "link"))   # the tack going in (sfx catalog §3; Michael, Dec 26)
+		else:
+			Sfx.cue(self, "refuse")
 		_session_changed()
 		say(error)   # "" clears the note: the string on the canvas shows the link (Michael, Dec 22)
 		return
@@ -97,7 +100,7 @@ func _context(id: String) -> void:
 	for i in range(edges.size()):
 		var other: String = edges[i].to if edges[i].from == id else edges[i].from
 		context_menu.add_item("Unlink: " + board.title(other), 10 + i)
-		if board._gift_link(board.nodes[edges[i].from], board.nodes[edges[i].to]):
+		if not board.outing_ends(edges[i]).is_empty():
 			context_menu.add_item(("Use as context: " if edges[i].kind == "explains_outing" else "Use as gift explanation: ") + board.title(other), 1000 + i)
 	_extend_context(id)
 	context_menu.position = Vector2i(get_viewport().get_mouse_position())

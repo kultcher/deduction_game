@@ -52,6 +52,9 @@ static func clear_all() -> void:
 	Jury._eval_memo.clear()
 	LiveActivity.cache.clear()
 	LiveActivity.route_cache.clear()
+	LiveActivity._route_night_cache.clear()
+	LiveActivity._monitor_crossing_cache.clear()
+	LiveActivity._scene_crossing_cache.clear()
 	LiveActivity.demon_route_cache.clear()
 	LiveActivity._factor_handles.clear()
 	LiveActivity._mru_factor = null
@@ -60,6 +63,7 @@ static func clear_all() -> void:
 	LiveActivity._mru_epoch = -1
 	LiveActivity._factor_clear_pending = false
 	LiveActivity._contests_result_cache.clear()
+	LiveActivity._home_variant_cache.clear()
 	LiveActivity._log_good_cache.clear()
 	LiveActivity._core_cache.clear()
 	LiveActivity._env_cache.clear()

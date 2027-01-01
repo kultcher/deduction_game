@@ -2,8 +2,8 @@
 ## and evil can each do it once a game, only with "Good townsfolk may lie" on. For whoever heard it:
 ##   - the old claim, and every reading told under it, stops asserting anything. The cards stay, quoted, as a statement known
 ##     to be false is, so every part of the judge that reads a claim or a reading already passes them over;
-##   - the person looks worse for having lied, not guilty: the more so if the lie hurt or cleared someone, or if the new gift
-##     happens to explain something they were caught in.
+##   - the person looks worse for having lied, not guilty: the more so if the lie hurt or cleared someone (unless it only repeated what
+##     this listener already believed), or if the new gift happens to explain something they were caught in.
 ## The simulation records it (Beadle); each hearer holds a "claim_withdrawn" card. The judge never learns why they did it.
 extends RefCounted
 const C = preload("res://sim/content.gd")
@@ -18,8 +18,11 @@ static func card(e: Dictionary, ids: Array) -> Dictionary:
 	var now: String = str(e.content.get("now", ""))
 	if not e.source in ids or e.subjects != [e.source] or not was in C.GOOD_ROLES or (now != "" and not now in C.GOOD_ROLES) or now == was or int(e.observed_at.day) < 0:
 		return {}
+	var data: Dictionary = {"was": was, "now": now}
+	if not e.content.get("repeated", []).is_empty():
+		data["repeated"] = e.content.repeated.duplicate()  # the readings that had told this listener nothing new (TakeBack.already_held)
 	return {"id": e.id, "fact_id": e.fact_id, "kind": KIND, "source": e.source, "subject": e.source, "subjects": [e.source], "role": "", "night": -1,
-		"block": "", "data": {"was": was, "now": now}, "observed_at": e.observed_at, "text": e.text}
+		"block": "", "data": data, "observed_at": e.observed_at, "text": e.text}
 
 ## Quotes what these cards take back, in place. Only what was told by then: someone who takes the same gift up again later
 ## is claiming it afresh. Readings are taken back at their source, so one a Medium or a gossip passed on falls too.
@@ -34,6 +37,11 @@ static func apply(cards: Array, public_events: Array = []) -> void:
 		# Written on the card, since a judgement may read it without the rest.
 		w.data["harm"] = _touched_someone(w, cards)
 		w.data["excuse"] = _explains_outing(w, cards, public_events)
+
+## Whether `who` has since taken back this claim to `role`, in a view `apply` hasn't been through (the Workshop's).
+static func taken_back(view: Dictionary, who: String, role: String, claim: Dictionary) -> bool:
+	return view.get("cards", []).any(func(w): return str(w.get("kind", "")) == KIND and str(w.source) == who and str(w.data.was) == role \
+		and Chronology.tick(Chronology.statement_time(claim)) <= Chronology.tick(w.observed_at))
 
 ## Someone told in private "I'm the Seer", who then hears the same person claim the Martyr before the town, takes it for hiding, not for two
 ## claims of which one must be a lie (Beadle, Dec 25; good_lies.md, section 9): the public claim is quoted, in place, and the private one stands.
@@ -80,9 +88,11 @@ static func factors(cards: Array) -> Array:
 	return out
 
 ## Whether a reading told under the old gift pointed at someone else, or cleared them (Gifts.implicated, Gifts.clears: someone
-## a Night Watch list named as out counts).
+## a Night Watch list named as out counts). Not one that only told this listener what they already believed: that lie brings more scrutiny,
+## and doesn't damn (Michael, Dec 29). The player's board and the Test have no listener to ask, so there every one counts.
 static func _touched_someone(w: Dictionary, cards: Array) -> bool:
-	return cards.any(func(c): return str(c.get("taken_back", "")) == str(w.id) and str(c.kind) == "report" \
+	var repeated: Array = w.data.get("repeated", [])
+	return cards.any(func(c): return str(c.get("taken_back", "")) == str(w.id) and str(c.kind) == "report" and not str(c.id) in repeated \
 		and (Gifts.implicated(c) + Gifts.clears(c)).any(func(x): return str(x) != str(w.source)))
 
 ## Whether someone had seen them out by then, on a night the new gift takes its holder out and the old one didn't. A Medium

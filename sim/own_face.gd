@@ -1,14 +1,17 @@
-## "I saw my own face" (Michael, Dec 22; held from main until he says so): telling of having met the Changeling
+## "I saw my own face" (Michael, Dec 22 and 23): telling of having met the Changeling
 ## in one's own stolen face. World.note_own_face makes the belief; the judge weighs the telling
 ## (LiveActivityBase.own_faces, Lantern): as far as the teller is believed it explains sightings of them that
 ## night, and earns no trust by itself.
-##   - **When it's told to the town:** seen from the window, at the next meeting; on a watch, once that night's
-##     list is told; met out of doors, once the teller has owned the walk. Privately, whenever they tell the
+##   - **When it's told to the town:** seen from the window, at the next meeting; as a Night Watch's one report for
+##     the night, with that report (Michael, Dec 28); met out of doors, once the teller has owned the walk. Privately, whenever they tell the
 ##     Demonologist what they saw that night.
 ##   - **Evil's lie:** it was out that night on work it must hide, and says a stolen face was seen from its window.
 ##     At most once a game, on 1 in 4 (Tuning.Evil.OWN_FACE_FAKE_CHANCE) of the nights that would pay; it may come
 ##     before anyone reports having seen it, since it knows it walked. Never with a Changeling of its own alive then
 ##     or now, nor once it really knows the town hanged the Changeling.
+##     The same liar may blame a stolen face for another night as well (Confront), the "that wasn't me" story beside this one: "Changeling: leave it"
+##     (Michael, Dec 30, on playtest 97629, where Lian told both). Evil used one or the other in 49 of 80 ten-person games, 13 of them with one liar
+##     on two nights or more; good people honestly blamed one in 39 (docs/design/changeling.md).
 extends RefCounted
 
 const C = preload("res://sim/content.gd")
@@ -40,16 +43,26 @@ static func note_answer(w, n, nd: int, public: bool) -> void:
 	if public:
 		n.dialogue_memory["own_face_answered"] = {"night": nd, "day": w.day}
 
-static func fact(w, n, b: Dictionary) -> Dictionary:
+static func fact(_w, n, b: Dictionary) -> Dictionary:
 	return {"kind": "own_face", "source": n.id, "subject": [n.id], "block": b["block"], "day": int(b["day"]), "phase": C.NIGHT,
 		"text": "%s says they saw their own face on %s on night %d, worn by the Changeling." % [n.name, C.block_name(b["block"]), int(b["day"])]}
+
+## The card that goes with a Night Watch's report when its own face is all it tells of (Michael, Dec 28), or {}.
+static func of_reading(w, src, e: Dictionary) -> Dictionary:
+	if str(e.get("role", "")) != "nightwatch" or not bool(e.get("data", {}).get("own_face", false)):
+		return {}
+	return fact(w, src, {"block": str(e.data.block), "day": int(e.day)})
+
+## Met on its watch, it is the night's report: told with that, never apart from it.
+static func _on_watch(b: Dictionary) -> bool:
+	return str(b.get("how", "")) == "watch"
 
 static func line(w, n, b: Dictionary, public: bool) -> Dictionary:
 	var when: String = C.spoken_when(int(b["day"]), w.day)
 	if public:
 		when = C.public_nights(when)
 	var block: String = C.block_name(b["block"])
-	if str(b.get("how", "")) == "watch":
+	if _on_watch(b):
 		return _mind().say_voiced(n, "own_face_watch", "I watched %s %s, and I saw my own face go by. A Changeling is wearing it." % [block, when], {"block": block, "when": when})
 	return _mind().say_voiced(n, "own_face_seen", "I saw my own face on %s %s. It wasn't me. A Changeling is wearing it." % [block, when], {"block": block, "when": when})
 
@@ -89,7 +102,7 @@ static func tell_now(w, n, lines: Array, facts: Array) -> void:
 		n.told_to[_key(nd)] = true
 		var f: Dictionary = fact(w, n, b)
 		f["public"] = true
-		if n.dialogue_memory.get("own_face_answered", {}) != {"night": nd, "day": w.day}:
+		if not _on_watch(b) and n.dialogue_memory.get("own_face_answered", {}) != {"night": nd, "day": w.day}:   # its report has said it
 			lines.append(line(w, n, b, true))
 		facts.append(f)
 		load("res://sim/mind_podium.gd")._town_hears(w, n, [f])
@@ -113,8 +126,8 @@ static func fake_pays(w, n, nd: int) -> bool:
 		return false
 	if nd < 0 or not str(n.history.get(w.time_key(nd, C.NIGHT), "")).begins_with("night:"):
 		return false
-	if load("res://sim/evil.gd").knows_dark(w, nd):
-		return false   # nobody could be seen out that night, faces included (the stand-in review of #1409)
+	if w.hidden_on(nd, n.id) and load("res://sim/evil.gd").knows_dark(w, nd):
+		return false   # nobody can have seen it out, so there's nothing to explain
 	for m in w.npcs:
 		if m.role == "changeling" and (m.alive or int(m.death_day) > nd or (int(m.death_day) == nd and str(m.death_cause) != "executed")):
 			return false
@@ -126,7 +139,8 @@ static func fake_pays(w, n, nd: int) -> bool:
 		return false
 	if load("res://sim/borrowed_face.gd").known_toll(w, n, nd):
 		return false
-	return not load("res://sim/confront.gd").knows_changeling_dead(w, n, nd)
+	# Nor when the town has been told there's none, if it minds (Michael, Dec 27; playtest 76676).
+	return not load("res://sim/confront.gd").knows_changeling_dead(w, n, nd) and not load("res://sim/denied_excuse.gd").avoids(w, n, "changeling", nd)
 
 ## Last night, if it would pay: one draw for each evil soul and night, on its own seeded stream.
 static func _consider_fake(w, n) -> void:
@@ -152,6 +166,8 @@ static func answer(w, n, nd: int, vantage: String, refused: bool, lines: Array, 
 	var b: Dictionary = of_night(n, nd)
 	if b.is_empty() or (vantage != "" and str(b["block"]) != vantage) or (refused and str(b["block"]) != n.home_block):
 		return false
+	if _on_watch(b) and not n.info_log.any(func(e): return not of_reading(w, n, e).is_empty() and int(e.day) == nd and _mind().reading_disclosed(n, e)):
+		return false   # its report for that night, which it hasn't told
 	lines.append(line(w, n, b, false))
 	facts.append(fact(w, n, b))
 	n.told_to["player|own_face:%d" % nd] = true

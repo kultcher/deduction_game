@@ -19,6 +19,7 @@ extends Control
 signal finished
 signal logged(events: Array)
 
+const WorkerGuard = preload("res://ui/worker_guard.gd")
 const C = preload("res://sim/content.gd")
 const UITheme = preload("res://ui/theme.gd")
 const VNPortraits = preload("res://ui/vn_portraits.gd")
@@ -26,6 +27,8 @@ const Formatter = preload("res://ui/text_formatter.gd")
 const Renderer = preload("res://ui/rich_text_renderer.gd")
 const FormattedLabel = preload("res://ui/formatted_text_label.gd")
 const PortraitBadge = preload("res://ui/portrait_badge.gd")
+const PuppetPortrait = preload("res://ui/puppet_portrait.gd")
+const DayView = preload("res://ui/day_conversation_view.gd")
 
 const REVEAL_PER_SECOND = 90.0
 const FADE_SECONDS = 0.15
@@ -33,6 +36,8 @@ const HOLD_BASE = 2.0          # auto-advance: seconds a fully shown line stays 
 const HOLD_PER_CHAR = 0.03
 const HOLD_MAX = 9.0
 const MERGE_MAX = 420          # one speaker's consecutive lines share a window up to this many characters
+const MERGE_MAX_NARROW = 120    # in a narrow view, where the window holds five or six short rows
+const GAP_CHARS = 45           # what the gap between two lines takes of that: about a row of words
 const SETTINGS_PATH = "user://settings.cfg"
 
 ## The widest and narrowest a chime-in's column gets. Every column in a row is one width, so the
@@ -53,7 +58,17 @@ var renderer = Renderer.new()
 var portrait: TextureRect
 var previous_portrait: TextureRect
 var portrait_tween: Tween
+## The speaker's paper puppet, in the portrait's place, as in the day's conversations (Michael, Dec 29: "NPCs VN portraits
+## don't animate during the town meeting"). One at a time. Someone's rig takes up to a third of a second to read the first
+## time, so it's loaded in the background from the moment they're queued, and the flat portrait stands in until it's ready:
+## at rest they're the same picture. The rigs stay loaded until the meeting closes (rest_puppets), about 11 MB each.
+var puppet_host: Node
+var _rigs: Dictionary = {}         # person id -> their loaded scene
+var _rigs_coming: Dictionary = {}  # person id -> whether it's still wanted, while theirs loads
+var _puppet_frames: int = 0        # frames until the new puppet has drawn itself and can be shown
+var _reduced = null                # as last told, or null for the saved setting
 var speaker_label: Label
+var name_rule: ColorRect   # the gold rule under the name
 var speech: FormattedLabel
 var muted_banner: Label
 var status_pill: Label
@@ -187,9 +202,12 @@ void fragment() {
 	var content = VBoxContainer.new()
 	content.add_theme_constant_override("separation", 8)
 	bubble.add_child(content)
-	speaker_label = Label.new()
-	speaker_label.add_theme_font_size_override("font_size", 24)
+	# The name and its rule as the daytime window has them (Michael, Dec 31).
+	var plate: Array = DayView.name_plate()
+	speaker_label = plate[0]
+	name_rule = plate[1]
 	content.add_child(speaker_label)
+	content.add_child(name_rule)
 	speech = FormattedLabel.new()
 	speech.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	speech.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -292,21 +310,26 @@ func push(events: Array) -> int:
 		var id: String = str(e.get("speaker", ""))
 		if id == "" or id == "player":
 			continue
-		var text: String = str(e.get("text", ""))
 		var expr: String = str(e.get("expression", "neutral")) if int(e.get("expression_strength", 1)) > 0 else "neutral"
-		var tail: Dictionary = queue.back() if not queue.is_empty() else {}
-		if not tail.is_empty() and tail.speaker == id and chunk.size() == 1 and not _silent(tail.text) and not _silent(text) \
-				and tail.text.length() + text.length() + 1 <= MERGE_MAX and not e.has("room") and tail.get("room", {}).is_empty():
-			tail.text += "\n" + text
-			tail.expression = expr
-			tail.log.append_array(chunk)
-			last = tail
-		else:
-			last = {"speaker": id, "name": str(e.get("name", id)), "text": text, "expression": expr, "log": chunk,
-				"room": e.get("room", {}), "room_hold": e.get("room_hold", false)}
-			queue.append(last)
-			added += 1
-		chunk = []
+		# The reports in one line are set apart like separate lines, over as many windows as they need; the log has the line once,
+		# with the first of them. A line with the room's answers under it keeps to one window.
+		var texts: Array = [DayView.spaced(e)] if e.has("room") else e.get("parts", [str(e.get("text", ""))])
+		for text in texts:
+			var tail: Dictionary = queue.back() if not queue.is_empty() else {}
+			if not tail.is_empty() and tail.speaker == id and chunk.size() <= 1 and not _silent(tail.text) and not _silent(text) \
+					and tail.text.length() + text.length() + GAP_CHARS * int(tail.said) <= (MERGE_MAX_NARROW if narrow() else MERGE_MAX) and not e.has("room") and tail.get("room", {}).is_empty():
+				tail.text += DayView.LINE_GAP + text
+				tail.said += 1
+				tail.expression = expr
+				tail.log.append_array(chunk)
+				last = tail
+			else:
+				last = {"speaker": id, "name": str(e.get("name", id)), "text": text, "expression": expr, "log": chunk, "said": 1,
+					"room": e.get("room", {}), "room_hold": e.get("room_hold", false)}
+				queue.append(last)
+				_load_rig(id)
+				added += 1
+			chunk = []
 	if not chunk.is_empty():
 		queue.append({"speaker": "", "log": chunk})
 	if current.is_empty():
@@ -385,6 +408,14 @@ const SPEECH_ROOM := 150.0
 const TIGHT_SPEECH := 110.0
 const SHORT_VIEW := 450.0
 
+var _block_shown: bool = true
+
+## No room is kept for who's on the block while it's hidden (opening testimony).
+func set_block_shown(on: bool) -> void:
+	if on != _block_shown:
+		_block_shown = on
+		_fit_pill()
+
 func narrow() -> bool:
 	return size.x * 0.52 < NARROW_PILL
 
@@ -399,8 +430,8 @@ func _fit_pill() -> void:
 	if not _built or size.y <= 0.0:
 		return
 	var style: StyleBoxFlat = status_pill.get_theme_stylebox("normal")
-	style.content_margin_left = 8.0 if narrow() else BlockPanel.SIZE.x + 8.0
-	style.content_margin_top = PILL_CRUMB_ROOM + (BlockPanel.LINE_HEIGHT if narrow() else 0.0)
+	style.content_margin_left = 8.0 if narrow() or not _block_shown else BlockPanel.SIZE.x + 8.0
+	style.content_margin_top = PILL_CRUMB_ROOM + (BlockPanel.LINE_HEIGHT if narrow() and _block_shown else 0.0)
 	var wide: float = size.x * 0.52
 	var tall: float = maxf(size.y * 0.10, style.content_margin_top + 34.0)
 	# Where the speech has to end: above the strip, when it's up.
@@ -414,6 +445,7 @@ func _fit_pill() -> void:
 		style.content_margin_top -= 26.0
 	status_pill.visible_ratio = 0.0 if tight else 1.0
 	speaker_label.visible = not tight
+	name_rule.visible = not tight
 	var votes_h: float = 0.0
 	if votes_line.text != "":
 		votes_h = votes_line.get_theme_font("font").get_multiline_string_size(votes_line.text, HORIZONTAL_ALIGNMENT_CENTER, wide - 24.0, 14).y + 8.0
@@ -447,6 +479,7 @@ func reset() -> void:
 	room = {}
 	_delay = 0.0
 	_hold = 0.0
+	_drop_puppet()
 	hide()
 
 
@@ -477,7 +510,14 @@ func _next() -> void:
 	var expr: String = current.expression
 	if silent and expr == "neutral":
 		expr = "concerned"
-	_set_portrait(VNPortraits.texture(id, expr), prev_speaker != id)
+	if puppet_host != null and puppet_host.id != id:
+		_drop_puppet()
+	if puppet_host != null:
+		puppet_host.set_mood(expr)
+		puppet_host.on_line()
+	else:
+		_set_portrait(VNPortraits.texture(id, expr), prev_speaker != id)
+		_bring_puppet()
 	muted_banner.visible = silent
 	speaker_label.text = current.name
 	if status_for.is_valid():
@@ -615,9 +655,83 @@ func _finish(was_busy: bool) -> void:
 	current = {}
 	room = {}
 	_hold = 0.0
+	_drop_puppet()
 	hide()
 	if was_busy:
 		finished.emit()
+
+
+func _load_rig(id: String) -> void:
+	if _rigs_coming.has(id):
+		_rigs_coming[id] = true
+		return
+	if _rigs.has(id) or not PuppetPortrait.has(id):
+		return
+	if ResourceLoader.load_threaded_request(PuppetPortrait.SCENES[id]) == OK:
+		_rigs_coming[id] = true
+
+
+## The speaker's puppet, once their rig is loaded.
+func _bring_puppet() -> void:
+	var id: String = str(current.get("speaker", ""))
+	if puppet_host != null or not _rigs.has(id):
+		return
+	puppet_host = PuppetPortrait.make(id, _reduced)
+	add_child(puppet_host)
+	puppet_host.set_mood("concerned" if _silent(current.text) and current.expression == "neutral" else current.expression)
+	_puppet_frames = 2
+
+
+func _drop_puppet() -> void:
+	if puppet_host == null:
+		return
+	if portrait.texture == puppet_host.texture():
+		portrait.texture = VNPortraits.texture(puppet_host.id)
+	puppet_host.queue_free()
+	puppet_host = null
+
+
+## The meeting is over or out of sight for the day: the rigs are let go, and any still loading are dropped when they
+## arrive (Codex on #1700).
+func rest_puppets() -> void:
+	_drop_puppet()
+	_rigs = {}
+	for id in _rigs_coming:
+		_rigs_coming[id] = false
+
+
+## Reduced motion changed (More or Settings): the puppet showing now, and any made later.
+func set_reduced_motion(on: bool) -> void:
+	_reduced = on
+	if puppet_host != null:
+		puppet_host.set_reduced_motion(on)
+
+
+## Each frame: rigs that have finished loading, and the speaker's puppet kept in step with their line.
+func _tend_puppet() -> void:
+	for id in _rigs_coming.keys():
+		var path: String = PuppetPortrait.SCENES[id]
+		var state: int = ResourceLoader.load_threaded_get_status(path)
+		if state == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
+			continue
+		var wanted: bool = _rigs_coming[id]
+		_rigs_coming.erase(id)
+		if state == ResourceLoader.THREAD_LOAD_LOADED:
+			var rig = ResourceLoader.load_threaded_get(path)   # taken either way, or the loader keeps it
+			if wanted:
+				_rigs[id] = rig
+	var seen: bool = is_visible_in_tree()
+	if puppet_host == null and seen and not current.is_empty():
+		_load_rig(current.speaker)   # let go while the player looked at the map, say
+		_bring_puppet()
+	if puppet_host == null:
+		return
+	puppet_host.set_active(seen)
+	puppet_host.set_talking(seen and speech.visible_characters >= 0 and speech.visible_characters < _reveal_total and not muted_banner.visible)
+	if seen and _puppet_frames > 0:
+		_puppet_frames -= 1
+		if _puppet_frames == 0:
+			_set_portrait(puppet_host.texture(), true)
 
 
 func _set_portrait(tex: Texture2D, new_speaker: bool) -> void:
@@ -644,11 +758,15 @@ func _reveal_all() -> void:
 
 
 func _process(delta: float) -> void:
+	_tend_puppet()
 	# Nothing moves on while the stage can't be seen (the day's last conversation still up).
 	if get_parent() is CanvasItem and not get_parent().is_visible_in_tree():
 		return
 	if _delay > 0.0:
 		_delay -= delta
+		if _delay <= 0.0 and WorkerGuard.running():
+			_delay = delta   # the next speaker's line reads the game: the frame after
+			return
 		if _delay <= 0.0 and current.is_empty() and not queue.is_empty():
 			_next()
 		return
@@ -660,7 +778,7 @@ func _process(delta: float) -> void:
 		return
 	if auto_advance:
 		_hold += delta
-		if _hold >= minf(HOLD_MAX, HOLD_BASE + HOLD_PER_CHAR * float(_reveal_total)):
+		if _hold >= minf(HOLD_MAX, HOLD_BASE + HOLD_PER_CHAR * float(_reveal_total)) and not WorkerGuard.running():
 			_next()
 
 

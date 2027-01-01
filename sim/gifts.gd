@@ -5,14 +5,13 @@
 ##   {pair, role}              Archivist (a minion), Clerk (a gift): one of two holds it
 ##   {pair, secret}            Rumormonger: one of two carries a secret
 ##   {nbrs|group, count}       Hearthwitch, Dowser: how many of these are evil
-##   {block, seen}             Night Watch: who passed
-##   {block, who, out}         Wakeman: one person seen out there, or not
+##   {block, who, out}         Night Watch: one person seen out there, or not; or {block, own_face}: its own face
 ##   {executed, role}          Gravedigger: what the hanged really were
 ##   {block, same} / {count}   Surveyor (block alignment parity), Lamplighter (others out)
 ##   {trio}                    Chronicler: case-start townsfolk, secret-holder, and minion
 ##   {yes}                     Augur: daytime public-block Demon crossing
 ##   {nominator, nominee, same} Magistrate: first eligible nomination alignment parity
-##   {target, assigned|role}   Executor: case-start charge, or post-death role learned
+##   {target, assigned|role}   Coroner: case-start charge, or post-death role learned
 ##   {roles[, target, yes]}    Registrar: 3-role slate, or nightly check against slate
 ##   {dead, item}              Medium: something the dead knew (item: reading, sighting,
 ##                             suspicion, home)
@@ -61,6 +60,10 @@ static func follows_on(s, l, e: Dictionary) -> bool:
 	return s.info_log.any(func(o): return not o.get("late", false) and str(o.get("role", "")) == str(e.get("role", "")) and int(o.get("day", -1)) == int(e.get("day", -1)) \
 		and (o.get("shared", false) or load("res://sim/social.gd")._told(s, l, telling_key(o))))
 
+## Whether whoever heard this in private may pass it on yet (RoleDef.may_pass_on).
+static func may_pass_on(w, entry) -> bool:
+	return not (entry is Dictionary) or not C.has_role_def(str(entry.get("role", ""))) or C.role_def(str(entry.get("role", ""))).may_pass_on(w, entry)
+
 ## Whether its teller has taken this one back with the claim it was told under (sim/take_back.gd). Nobody cites it, passes it on or
 ## answers for it again (Bailiff on #1468). Apart from "disowned", which also marks what someone said while turned.
 static func withdrawn(e: Dictionary) -> bool:
@@ -84,8 +87,16 @@ static func clears(e: Dictionary) -> Array:
 		return rdef.clears(d)
 	return []
 
-## Whom the reading says its reader saw out on its block that night: a Night Watch's list, or the one a Wakeman saw. To
-## anyone named, it's a sighting of them (Michael, Dec 24: the Wakeman is the Night Watch reworked).
+## What a reading clears people of being, when it isn't everything: "demon" for a Gainsayer's "not the Demon", "minion" for a Diviner's "no Minion", which
+## leaves anyone free to be the Demon (Michael, Dec 24; maintenance report, Dec 28, A7); "" for the rest. A Medium's word of one is worth the same.
+static func clears_only(e: Dictionary) -> String:
+	var item: Dictionary = e.get("data", {}).get("item", {})
+	if str(e.get("role", "")) == "medium" and str(item.get("type", "")) == "reading" and item.get("entry") is Dictionary:
+		return clears_only(item["entry"])
+	return {"gainsayer": "demon", "diviner": "minion"}.get(str(e.get("role", "")), "")
+
+## Whom the reading says its reader saw out on its block that night (a Night Watch's). To
+## anyone named, it's a sighting of them (Michael, Dec 24).
 static func seen_out(e: Dictionary) -> Array:
 	return WatchReports.seen_in(str(e.get("role", "")), e.get("data", {}))
 
@@ -93,7 +104,7 @@ static func seen_out(e: Dictionary) -> Array:
 static func subjects(e: Dictionary) -> Array:
 	var d: Dictionary = e.get("data", {})
 	var out: Array = []
-	for k in ["nbrs", "group", "pair", "seen", "trio"]:
+	for k in ["nbrs", "group", "pair", "trio"]:
 		for x in d.get(k, []):
 			if not (x in out):
 				out.append(x)
@@ -101,10 +112,10 @@ static func subjects(e: Dictionary) -> Array:
 		var v: String = d.get(k, "")
 		if v != "" and not (v in out):
 			out.append(v)
-	if str(e.get("role", "")) == "wakeman" and d.has("who"):
+	if str(e.get("role", "")) == "nightwatch" and d.has("who"):
 		out.append(d.who)
 	var it: Dictionary = d.get("item", {})
-	for x in subjects(it["entry"]) if it.get("type", "") == "reading" else ([it.get("who", ""), it.get("about", "")]):
+	for x in subjects(it["entry"]) if it.get("type", "") == "reading" else ([it.get("who", ""), it.get("about", ""), it.get("beloved", "")]):
 		if x != "" and not (x in out):
 			out.append(x)
 	return out

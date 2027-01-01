@@ -11,7 +11,7 @@ in two variants, **soft** and **strong**.
 
 | # | Sound | What it says without words | Examples to generate | Pri | Lines |
 |---|---|---|---|---|---|
-| 1 | **Acknowledge** | "I hear you", and here's what I know: a greeting, a plain answer, sharing what they saw | "Mm.", "Hm?", "Ah.", a breath in before speaking, a throat cleared | 1 | 73 |
+| 1 | **Acknowledge** | "I hear you", and here's what I know: a greeting, a plain answer, sharing what they saw | "Mm.", "Hm?", "Ah.", a breath in before speaking, a throat cleared | 1 | 72 |
 | 2 | **Agree** | Yes, I'm with you | "Mm-hm!", "Aye.", a nod in the voice | 1 | 16 |
 | 3 | **Doubt** | Not convinced; partial agreement; "I'm not sure about them" | A drawn-out, sceptical "Hmm…", "Mm-mm.", a tongue click | 1 | 28 |
 | 4 | **Indignant** | How dare you: an accusation, being called a liar, a defence, anger at what the player did | "Hmph!", a sharp scoff, an offended "Ha!", a tut | 1 | 66 |
@@ -60,15 +60,15 @@ sound, and the joined fragments are marked "No sound" in the appendix.
 2. **Otherwise the line's key decides**, by the table in the appendix.
 3. **Soft or strong:**
    - **Strong** when the line's expression strength is 2.
-   - **Soft** when the character's composure is high (0.7 or more: Bartholomew, Edda, Hollis,
+   - **Soft** when the character's composure is high (0.7 or more: Bartholomew, Edda, Howell,
      Kiran, Lian, Nisha), unless it's a strong expression.
-   - **Strong** when composure is low (0.3 or less: Agnes, Dorian, Isolde, Merrin) and the sound
+   - **Strong** when composure is low (0.3 or less: Agnes, Desmond, Isobel, Merritt) and the sound
      is Indignant, Fear, Sorrow or the gasp.
    - **Soft** otherwise.
 4. **Composure also mutes some Acknowledges.** The game already rolls composure to decide
    whether a mood shows on the face at a greeting (`greeting_cue`). Acknowledge follows the same
    result: when the face stays neutral and composed, so does the voice. This keeps
-   Bartholomew mostly silent and Merrin always audible.
+   Bartholomew mostly silent and Merritt always audible.
 
 None of this reads anything hidden. A lying NPC gets the sound its line and face already show,
 and an evil NPC answers as its good self, with that self's sounds.
@@ -96,16 +96,16 @@ art guide and the voice files:
 | Agnes | 0.30 | Older woman, warm and maternal; clucks, "oh"s, "dear" in the breath | Sorrow, Warm |
 | Bartholomew | 0.70 | Deep, terse man; grunts and "hm"s, almost no voice | Indignant (a low growl) |
 | Constance | 0.50 | Older woman, crisp and dignified; cool "hm", restrained sighs | Indignant (an offended "Well!") |
-| Dorian | 0.15 | Twitchy young man; quick breaths, nervous swallowing | Fear |
+| Desmond | 0.15 | Twitchy young man; quick breaths, nervous swallowing | Fear |
 | Edda | 0.85 | Cheerful, practical woman; bright "ah!", rarely rattled | Warm, Agree |
-| Fenwick | 0.40 | Jovial older storyteller; chuckles, theatrical sighs | Warm (a laugh), Sorrow |
+| Finnegan | 0.40 | Jovial older storyteller; chuckles, theatrical sighs | Warm (a laugh), Sorrow |
 | Greta | 0.60 | Sharp-eyed woman; clipped "hmph", tuts | Doubt, Indignant |
-| Hollis | 0.80 | Old scholar; long, thoughtful "hmm", rarely more | Doubt |
-| Isolde | 0.25 | Soft-spoken, easily frightened woman; small gasps, quiet | Fear, Sorrow |
+| Howell | 0.80 | Old scholar; long, thoughtful "hmm", rarely more | Doubt |
+| Isobel | 0.25 | Soft-spoken, easily frightened woman; small gasps, quiet | Fear, Sorrow |
 | Jory | 0.45 | Cheerful lad, breathless and quick; a quick laugh | Warm, Fear |
 | Kiran | 0.70 | Affable wit; a dry chuckle for nearly everything, even Doubt | Warm |
 | Lian | 0.70 | Blunt, practical woman; short exhales, no fuss | Refuse, Indignant |
-| Merrin | 0.15 | Comic catastrophist; big gasps, dramatic wails and sighs | Fear, Sorrow, Gasp |
+| Merritt | 0.15 | Comic catastrophist; big gasps, dramatic wails and sighs | Fear, Sorrow, Gasp |
 | Nisha | 0.75 | Patient, observant woman; measured "mm" | Doubt |
 | Odette | 0.60 | Quiet, dry woman; a sparse, low "huh" | Refuse |
 
@@ -129,7 +129,7 @@ All presentation, so golden can't move.
 
 Generated from the line keys every voice defines (`sim/voices/*.gd`, 330 keys). Regenerate it if keys are added. Where a line carries a portrait expression, the expression overrides the key's sound (see "How a sound is chosen").
 
-**Acknowledge** (73): `alibi`, `approach_open_gift`, `approach_open_gossip`, `approach_word`, `augur_reading_cold`, `augur_reading_hot`, `augur_reading_warm`, `circumstantial_hub_landed`, `confessor_came_elsewhere`, `confessor_came_here`, `confessor_reading_remembered`, `conversation_gift_after_challenge`, `conversation_opinion_after_accusation`, `conversation_opinion_again`, `day_only_here`, `day_saw_nobody`, `defence_night_no_death`, `duty_lamplighter`, `duty_medium_hearth`, `duty_medium_plain`, `duty_nightwatch`, `duty_warden`, `gossip_empty`, `gossip_meeting`, `gossip_reading`, `gossip_reading_anon`, `gossip_sighting`, `gossip_sighting_anon`, `greet_neutral`, `guess_1`, `guess_2`, `guess_3`, `lookout_none`, `meeting_note_anon`, `meeting_relay_reading`, `night_saw_nobody`, `nomination_held_reason`, `presence_first`, `press_withheld`, `pressed_lamplighter_night`, `pressed_lamplighter_night_alt`, `pressed_medium_night`, `pressed_medium_night_alt`, `pressed_nightwatch_night`, `pressed_nightwatch_night_alt`, `pressed_warden_night`, `pressed_warden_night_alt`, `private_night_no_death`, `private_night_other_block`, `public_claim`, `readings_stand`, `role_already_claimed_none`, `role_query_claim_anon`, `role_query_heard_tier0`, `role_query_not_me_leadin`, `role_query_private_direct`, `role_query_private_via`, `role_query_public`, `role_query_reading`, `role_query_reading_anon`, `role_query_self`, `role_query_source_only`, `silence_breaker`, `tell_haunt`, `tell_trait_neutral`, `tell_trait_self`, `trace_fit_connection`, `trace_fit_locations`, `trace_point_connection`, `trace_point_haunt`, `trace_point_work`, `warden_doors_report`, `warden_saves_claim`
+**Acknowledge** (72): `alibi`, `approach_open_gift`, `approach_open_gossip`, `approach_word`, `augur_reading_cold`, `augur_reading_hot`, `augur_reading_warm`, `circumstantial_hub_landed`, `confessor_came_elsewhere`, `confessor_came_here`, `confessor_reading_remembered`, `conversation_gift_after_challenge`, `conversation_opinion_after_accusation`, `conversation_opinion_again`, `day_only_here`, `day_saw_nobody`, `defence_night_no_death`, `duty_lamplighter`, `duty_medium_hearth`, `duty_medium_plain`, `duty_nightwatch`, `duty_warden`, `gossip_meeting`, `gossip_reading`, `gossip_reading_anon`, `gossip_sighting`, `gossip_sighting_anon`, `greet_neutral`, `guess_1`, `guess_2`, `guess_3`, `lookout_none`, `meeting_note_anon`, `meeting_relay_reading`, `night_saw_nobody`, `nomination_held_reason`, `presence_first`, `press_withheld`, `pressed_lamplighter_night`, `pressed_lamplighter_night_alt`, `pressed_medium_night`, `pressed_medium_night_alt`, `pressed_nightwatch_night`, `pressed_nightwatch_night_alt`, `pressed_warden_night`, `pressed_warden_night_alt`, `private_night_no_death`, `private_night_other_block`, `public_claim`, `readings_stand`, `role_already_claimed_none`, `role_query_claim_anon`, `role_query_heard_tier0`, `role_query_not_me_leadin`, `role_query_private_direct`, `role_query_private_via`, `role_query_public`, `role_query_reading`, `role_query_reading_anon`, `role_query_self`, `role_query_source_only`, `silence_breaker`, `tell_haunt`, `tell_trait_neutral`, `tell_trait_self`, `trace_fit_connection`, `trace_fit_locations`, `trace_point_connection`, `trace_point_haunt`, `trace_point_work`, `warden_doors_report`, `warden_saves_claim`
 
 **Agree** (16): `agree_short_a`, `agree_short_b`, `call_on_share`, `confessor_confirm`, `gift_req_agree_seer`, `gift_req_agree_warden`, `gift_req_agree_watch`, `meeting_agree_accuse`, `opinion_readings_agree`, `present_accept_open`, `present_accept_solid`, `present_already`, `present_alt_accept`, `present_alt_accept_solo`, `report_answer_warm`, `report_volunteer_warm`
 

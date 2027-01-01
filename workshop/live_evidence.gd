@@ -9,7 +9,7 @@ const REPORT_FIELDS = {
 	"diviner": ["group", "yes", "block"],
 	"hearthwitch": ["nbrs", "count"], "rumormonger": ["pair", "secret"],
 	"gainsayer": ["minion", "secret", "person"],
-	"nightwatch": ["block", "seen"], "wakeman": ["block", "who", "out"], "lamplighter": ["count"],
+	"nightwatch": ["block", "who", "out", "own_face"], "lamplighter": ["count"],
 	"seer": ["pair", "yes"], "archivist": ["pair", "role"], "clerk": ["pair", "role"],
 	"gravedigger": ["executed", "role"], "psychologist": ["subject", "trusts", "suspects", "mode", "day_heard", "statements"],
 	"veteran": ["attacked", "block"], "martyr": ["target", "evil"],
@@ -18,7 +18,7 @@ const REPORT_FIELDS = {
 	"chronicler": ["trio"],
 	"augur": ["level", "phase", "loc"],
 	"magistrate": ["nominator", "nominee", "same"],
-	"executor": ["target", "assigned", "role"],
+	"coroner": ["target", "chosen", "assigned", "align", "roles", "partial"],
 	"registrar": ["roles", "target", "yes"],
 	"monitor": ["block", "walked", "role"],
 	"confessor": ["target", "good", "forgot", "loc"],
@@ -27,7 +27,7 @@ const FIELDS = ["assigned", "block", "loc", "locs", "home", "night", "role", "se
 	"nominee", "by", "nominator", "yes", "no", "player_vote", "count", "threshold", "vote_outcome", "order", "alive_before", "owner", "material", "crime_night", "scene", "scene_block", "victim", "ward", "guard_claim", "save_claim", "watch_claim", "target",
 	"work_phases", "occupation", "trait", "tier", "withdrawn", "bond_kind", "tavern_gossip", "workshop_usable", "pressable",
 	"trace_family", "trace_subtype", "trace_slot", "trace_scene_count", "scene_trace_count", "trace_key", "trace_home_block", "trace_evening_block", "victim_block", "item_label", "walked", "good", "forgot", "watches", "crowd_unseen", "partner",
-	"excuse", "excuses_night", "duty_role", "beloved", "spell_broken", "hearing", "now"]
+	"excuse", "excuses_night", "duty_role", "beloved", "spell_broken", "hearing", "now", "chosen", "align", "partial", "repeated"]
 const KINDS = ["home", "work", "haunt", "trait", "bond", "info", "claim", "town_hall", "sighting", "conversation", "vigil", "alibi", "own_face",
 	"trace", "totem", "death", "execution", "quiet", "nomination", "martyr", "curse",
 	"curse_lifted", "silenced", "knell", "secret", "hint", "refusal", "opinion", "accusation", "case", "ward", "scorched_sigil", "watch_log", "claim_withdrawn"]
@@ -105,6 +105,8 @@ static func normalize(input: Dictionary) -> Dictionary:
 	return result
 
 static func normalize_card(card: Dictionary) -> Dictionary:
+	if card.has("as_read"):
+		return card.as_read.duplicate(true)   # already in this form (CaseLift.beyond_board)
 	var kind: String = card.get("kind", "unknown")
 	# A burden fact carries when it was first said (burdens prototype: a relay keeps the
 	# holder's own telling), which dates the claim for the judge (RoleConstraints).
@@ -198,7 +200,7 @@ static func report_data(role: String, data: Dictionary) -> Dictionary:
 		result["dead"] = data.get("dead", "")
 		var item: Dictionary = data.get("item", {}) if data.get("item") is Dictionary else {}
 		result["item"] = {"type": item.get("type", "")}
-		for field in ["who", "block", "night", "about"]:
+		for field in ["who", "block", "night", "about", "role", "secret", "beloved"]:   # the last three: the dead's gift or Burden (Michael, Dec 30)
 			if item.has(field):
 				result.item[field] = item[field]
 		if item.get("type") == "reading" and item.get("entry") is Dictionary:

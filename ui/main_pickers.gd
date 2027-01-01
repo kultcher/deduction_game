@@ -91,7 +91,7 @@ static func nomination_menu(m, anchor: Control, id: String) -> void:
 	if not others.is_empty():
 		m._button(v, "Nominate on another case…", func():
 			m.popup.hide()
-			card(m, "Nominate %s on which case?" % who.name, func(c): return c.n in others, func(num, _x): m._run("nominate %s #%d" % [id, num]), false))
+			card(m, "Nominate %s on which case?" % who.name, func(c): return c.n in others, func(num): m._run("nominate %s #%d" % [id, num]), false))
 	if deck.is_empty():
 		m._button(v, "File a case against %s in the Workshop" % who.name, func():
 			m.popup.hide()
@@ -129,10 +129,10 @@ static func press_menu(m, anchor: Control, id: String) -> void:
 	if case_cards.any(func(n): return n >= 1 and n <= m.g.board.size() and fits.call(m.g.board[n - 1])):
 		m._button(v, "Press a card from case #%d…" % case_n, func():
 			m.popup.hide()
-			card(m, "Press %s with which card from the case?" % t.name, func(c): return int(c.n) in case_cards and fits.call(c), func(num, _x): m._run("press card %d" % num), false, false, "", false, just))
+			card(m, "Press %s with which card from the case?" % t.name, func(c): return int(c.n) in case_cards and fits.call(c), func(num): m._run("press card %d" % num), false, "", false, just))
 	var press_card_btn = m._button(v, "Press them with a card…", func():
 		m.popup.hide()
-		card(m, "Press %s with which card?" % t.name, fits, func(num, _x): m._run("press card %d" % num), false, false, "", false, just))
+		card(m, "Press %s with which card?" % t.name, fits, func(num): m._run("press card %d" % num), false, "", false, just))
 	if not m.g.board.any(fits):
 		press_card_btn.disabled = true
 		press_card_btn.tooltip_text = "No cards on the board give %s something specific to answer." % t.name
@@ -180,6 +180,8 @@ static func confirm_withdraw(m, num: int) -> ConfirmationDialog:
 	var dialog = ConfirmationDialog.new()
 	Sfx.mark(dialog.get_ok_button(), "commit")
 	dialog.dialog_text = "Take back case #%d in public? If the town still thinks it was wrong at dawn, it may cost you some of their trust." % num
+	dialog.dialog_autowrap = true   # or it's one line, wider than half the screen
+	dialog.min_size.x = 560
 	m.add_child(dialog)
 	dialog.confirmed.connect(func():
 		m._run("withdraw %d" % num)
@@ -289,7 +291,7 @@ static func hint_into(box: Control, t: String) -> void:
 	l.add_theme_color_override("font_color", Color(0.75, 0.75, 0.8))
 	box.add_child(l)
 
-## DRAFT (Michael's): the vibe-check button.
+## The vibe-check button (approved by Michael, Dec 28).
 const THIS_CASE := "This case"
 
 ## "Ask about others…": opinion on a person, or whether they've heard of anyone holding a gift.
@@ -339,12 +341,12 @@ static func list(m, anchor: Control, title: String, items: Array) -> void:
 				m._run(it[1]), it[2])
 	show(m, v, anchor)
 
-## Pick a card from the board. allow_none: offer "without a card". with_target: offer the
-## optional for/against override for 'present'.
+## Pick a card from the board. allow_none: offer "without a card". There's no choosing how someone takes a card any more: only
+## cards about them are offered, so the card says it (Michael, Dec 29; playtest 97629).
 ## `note`: a line under the title, such as why the list is empty.
 ## `workshop` adds a button that opens the Case Workshop, for the case pickers: a case can be
 ## built there and then presented from the picker (playtest 35941, U10).
-static func card(m, title: String, keep: Callable, cb: Callable, allow_none: bool, with_target: bool = false, note: String = "", workshop: bool = false, refusal: Callable = Callable()) -> void:
+static func card(m, title: String, keep: Callable, cb: Callable, allow_none: bool, note: String = "", workshop: bool = false, refusal: Callable = Callable()) -> void:
 	var v = VBoxContainer.new()
 	v.custom_minimum_size = CARD_PICKER
 	var t = Label.new()
@@ -386,8 +388,6 @@ static func card(m, title: String, keep: Callable, cb: Callable, allow_none: boo
 			var hidden: bool = c.get("hidden", false)
 			if hidden and not was_showing and c["kind"] != "deduction":
 				continue
-			if with_target and not m.show_day_sightings and m.is_day_sighting(c):
-				continue
 			if keep.call(c):
 				# Greyed out with its reason: about them, but not to be used (Michael, Dec 23).
 				var why_not: String = refusal.call(c) if refusal.is_valid() else ""
@@ -401,38 +401,12 @@ static func card(m, title: String, keep: Callable, cb: Callable, allow_none: boo
 	var rows: int = lst.get_root().get_child_count() if lst.get_root() != null else 0
 	v.custom_minimum_size.y = clampf(170.0 + rows * 46.0, 260.0, CARD_PICKER.y)
 	f.text_changed.connect(func(_x): fill.call())
-	if with_target:
-		var sight_check: CheckBox = m._day_sightings_check(func(): fill.call())
-		v.add_child(sight_check)
-		v.move_child(sight_check, f.get_index() + 1)
-	var mode: OptionButton = null
-	var who: OptionButton = null
-	if with_target:
-		var row = HBoxContainer.new()
-		v.add_child(row)
-		mode = OptionButton.new()
-		for choice in ["Let them read it", "Speak for…", "Speak against…"]:
-			mode.add_item(choice)
-		mode.tooltip_text = TermDefs.TIPS.card_stance
-		row.add_child(mode)
-		who = OptionButton.new()
-		for n in m.g.w.living():
-			who.add_item(n.name)
-			who.set_item_metadata(who.item_count - 1, n.id)
-		row.add_child(who)
-		# Whom to speak for or against only matters once you pick one of those.
-		who.visible = false
-		mode.item_selected.connect(func(i): who.visible = i > 0)
-	var extra = func() -> String:
-		if mode == null or mode.selected == 0 or who.selected < 0:
-			return ""
-		return (" for " if mode.selected == 1 else " against ") + str(who.get_item_metadata(who.selected))
 	var go = func():
 		var sel: Array = lst.selected_metas()
 		if sel.is_empty():
 			return
 		m.popup.hide()
-		cb.call(sel[0], extra.call())
+		cb.call(sel[0])
 	lst.card_activated.connect(func(_n): go.call())
 	var row2 = HBoxContainer.new()
 	v.add_child(row2)
@@ -440,7 +414,7 @@ static func card(m, title: String, keep: Callable, cb: Callable, allow_none: boo
 	if allow_none:
 		m._button(row2, "Without a card", func():
 			m.popup.hide()
-			cb.call(0, ""))
+			cb.call(0))
 	if workshop:
 		# Wording approved (Michael, Dec 21; playtest 35941, U10).
 		var open_ws = m._button(row2, "Open the Case Workshop", func():
@@ -489,7 +463,8 @@ static func reacts_to(n, c: Dictionary) -> bool:
 				return blk != "" and blk == n.home_block
 			return false
 		"claim":
-			return str(c.get("source", "")) != n.id and n.claim_public and str(c.get("role", "")) == str(n.claimed_role)
+			# One from someone unnamed puts nobody to them (Codex on #1699).
+			return not str(c.get("source", "")) in [n.id, "", "rumour"] and n.claim_public and str(c.get("role", "")) == str(n.claimed_role)
 		"trace":
 			return str(c.get("trace_family", "")) != ""
 	return false

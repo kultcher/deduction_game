@@ -43,6 +43,8 @@ public partial class SolverBridge : RefCounted
     public static int GetRegisteredHandleCount() => SolverContext.RegisteredHandleCount;
     public static int GetRegisteredMovementFactorCount() => SolverContext.RegisteredMovementFactorCount;
     public static int GetRegisteredCompiledCaseCount() => SolverContext.RegisteredCompiledCaseCount;
+    public static void LiveSetNightSliceCacheEnabled(bool enabled) => SolverContext.NightSliceCacheEnabled = enabled;
+    public static long[] LiveGetNightSliceCacheStats() => SolverContext.GetNightSliceCacheStats();
     public static int GetWorldEntryByteSize() => Unsafe.SizeOf<WorldEntry>();
     public static double GetGdFloor1e30() => SolverContext.GdFloor1e30;
 
@@ -267,10 +269,11 @@ public partial class SolverBridge : RefCounted
         double walkerClaimGift,
         double walkerClaimHome,
         double stayHomeWalk,
-        double monitorBrokenWalkedChance)
+        double monitorBrokenWalkedChance,
+        double ownFaceExcuseMax)
     {
         RoleConstraintsKernel.MarkedCheckChance = markedCheckChance;
-        LiveActivityKernel.ConfigureTuning(vigilMiss, walkerClaimGift, walkerClaimHome, stayHomeWalk, monitorBrokenWalkedChance);
+        LiveActivityKernel.ConfigureTuning(vigilMiss, walkerClaimGift, walkerClaimHome, stayHomeWalk, monitorBrokenWalkedChance, ownFaceExcuseMax);
     }
 
     public static bool IsTuningConfigured() =>
@@ -284,6 +287,7 @@ public partial class SolverBridge : RefCounted
         ["walker_claim_home"] = LiveActivityKernel.WalkerClaimHome,
         ["stay_home_walk"] = LiveActivityKernel.StayHomeWalk,
         ["monitor_broken_walked_chance"] = LiveActivityKernel.MonitorBrokenWalkedChance,
+        ["own_face_excuse_max"] = LiveActivityKernel.OwnFaceExcuseMax,
     };
 
     public static Godot.Collections.Dictionary GetModifierCodes() => new()
@@ -307,6 +311,7 @@ public partial class SolverBridge : RefCounted
         double savedHome = LiveActivityKernel.WalkerClaimHome;
         double savedStay = LiveActivityKernel.StayHomeWalk;
         double savedMonitorBroken = LiveActivityKernel.MonitorBrokenWalkedChance;
+        double savedOwnFaceExcuseMax = LiveActivityKernel.OwnFaceExcuseMax;
         try
         {
             RoleConstraintsKernel.ClearTuningForTest();
@@ -329,19 +334,27 @@ public partial class SolverBridge : RefCounted
             try { _ = LiveActivityKernel.MonitorBrokenWalkedChance; }
             catch (InvalidOperationException) { threwMonitor = true; }
 
+            bool threwOwnFace = false;
+            try { _ = LiveActivityKernel.OwnFaceExcuseMax; }
+            catch (InvalidOperationException) { threwOwnFace = true; }
+
             bool threwNan = false;
-            try { ConfigureTuning(double.NaN, savedVigil, savedGift, savedHome, savedStay, savedMonitorBroken); }
+            try { ConfigureTuning(double.NaN, savedVigil, savedGift, savedHome, savedStay, savedMonitorBroken, savedOwnFaceExcuseMax); }
             catch (ArgumentOutOfRangeException) { threwNan = true; }
 
             bool threwInf = false;
-            try { ConfigureTuning(savedMarkedCheck, double.PositiveInfinity, savedGift, savedHome, savedStay, savedMonitorBroken); }
+            try { ConfigureTuning(savedMarkedCheck, double.PositiveInfinity, savedGift, savedHome, savedStay, savedMonitorBroken, savedOwnFaceExcuseMax); }
             catch (ArgumentOutOfRangeException) { threwInf = true; }
 
-            return threwMarkedCheck && threwVigil && threwGift && threwMonitor && threwNan && threwInf;
+            bool threwOwnFaceNan = false;
+            try { ConfigureTuning(savedMarkedCheck, savedVigil, savedGift, savedHome, savedStay, savedMonitorBroken, double.NaN); }
+            catch (ArgumentOutOfRangeException) { threwOwnFaceNan = true; }
+
+            return threwMarkedCheck && threwVigil && threwGift && threwMonitor && threwOwnFace && threwNan && threwInf && threwOwnFaceNan;
         }
         finally
         {
-            ConfigureTuning(savedMarkedCheck, savedVigil, savedGift, savedHome, savedStay, savedMonitorBroken);
+            ConfigureTuning(savedMarkedCheck, savedVigil, savedGift, savedHome, savedStay, savedMonitorBroken, savedOwnFaceExcuseMax);
         }
     }
 
@@ -609,6 +622,45 @@ public partial class SolverBridge : RefCounted
 
     public static void LiveAttachContests(int factorHandle, int[] ints, double[] doubles) =>
         LiveActivityKernel.AttachContests(factorHandle, ints, doubles);
+
+    public static double[] LiveComputeManiacVariantsBatch(
+        int[] homeNightsList,
+        int[] personHomes,
+        int[] personDeaths,
+        int[] demonEvents,
+        bool hasCurse,
+        int curseFrom,
+        int curseUntil,
+        double nwErr,
+        double goodOwnAlibiOut,
+        double stayHomeAlibiOut,
+        double faceShare,
+        int faceEnds,
+        double faceAfterEnd,
+        int innocentsMask,
+        int[] faceIdleByRole,
+        double[] baseCardReportErrs,
+        int[] cardMeta,
+        int baseCardCount,
+        int summonOffset,
+        int summonCount,
+        int nextIncTok,
+        int[] baseInts,
+        double[] baseDoubles,
+        int[] cardRemoveMask,
+        int[] cardCursedMask,
+        int[] cardPassers,
+        bool delayedDemon,
+        int[] guardNights,
+        int[] guardTargets,
+        int[] altQueries) =>
+        LiveActivityKernel.ComputeManiacVariantsBatch(
+            homeNightsList, personHomes, personDeaths, demonEvents, hasCurse, curseFrom, curseUntil,
+            nwErr, goodOwnAlibiOut, stayHomeAlibiOut,
+            faceShare, faceEnds, faceAfterEnd, innocentsMask, faceIdleByRole, baseCardReportErrs, cardMeta,
+            baseCardCount, summonOffset, summonCount, nextIncTok, baseInts, baseDoubles,
+            cardRemoveMask, cardCursedMask, cardPassers,
+            delayedDemon, guardNights, guardTargets, altQueries);
 
     public static double[] LiveComputeContestBatch(
         bool includeConverted,

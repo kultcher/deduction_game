@@ -3,7 +3,7 @@
 **Status: promoted to ready (Michael, Dec 6, 2026).** The Changeling takes the fourth
 Default Minion slot, so it's dealt in normal games; the Dec 6 sweep showed it plays like an
 ordinary Minion. The player declaration ([changeling_declaration.md](changeling_declaration.md))
-stays on hold. It began as an exploration with Michael (Nov 30), on the backlog as "The
+stays on hold. **How it should work now is in [the role document](../roles/changeling.md);** this note is how it got there. It began as an exploration with Michael (Nov 30), on the backlog as "The
 Changeling (Minion)", with a playable mock (#769, `mock/changeling`, Dec 6). Written by Claude-Vicar.
 
 **Decided for the mock (Michael, Dec 6):** the most aggressive model, to test first.
@@ -15,7 +15,7 @@ Changeling (Minion)", with a playable mock (#769, `mock/changeling`, Dec 6). Wri
     probably the face, so the others seen that night were probably really there
     (`docs/belief_model.md`, "One stolen face a night").
 - **No limits on whose face or how often:** the "never the Demon's face" suggestion (section 4)
-  and "a face only once" are both off.
+  and "a face only once" are both off. (Later: never a teammate's. The Demon's only rarely; Michael, Jan 1, 2027.)
 - **It walks on night 0 too.**
 - **Traces stay as they are for now,** as "an interesting alternative to existing clue
   profiles".
@@ -127,11 +127,27 @@ rather than forbidding it.
    about another good soul's night. The stronger reaction is its own change. The Changeling
    only sets a condition on it.
 
-## 6. Open for Michael
+## 5b. How often evil blames one (Michael, Dec 30: "Changeling: leave it")
 
-1. **The weakness:** 3.1 (a), (b) or the middle path, with or without 3.2.
-2. **Whose faces:** teammates or not.
-3. **Every night, or by choice.**
+In playtest 97629 Lian blamed a stolen face for one night and said they'd seen their own face on another, in one testimony. Michael: "This might be fine since it was two
+different days, it just read a little strangely. Also worth looking at how often evil deflects with Changeling." After the figures below, the decision was to leave evil's use of it as it is, telling both stories included.
+
+80 ten-person games on the standard script with nobody playing the Demonologist (seeds from 100000, `main` at `fc59eacd0`), counting what's said before the town:
+
+| | All 80 | Changeling in play (39) | No Changeling (41) |
+|---|---|---|---|
+| Evil blamed one | 49 | 16 | 33 |
+| ...one liar, for two nights or more | 13 | 3 | 10 |
+| ...of those, telling both stories | 10 | 2 | 8 |
+| A good person honestly blamed one | 39 | 26 | 13 |
+
+The first came on day 1 in 12 games, day 2 in 19, day 3 in 10 and later in 8. Good people say it in half of all games, so if evil hardly did, it would become a sign of innocence.
+
+## 6. What was open, and what came of it
+
+1. **The weakness:** 3.2. It leaves its own street as itself (Michael, Dec 12).
+2. **Whose faces:** not a teammate's, apart from the Demon's, rarely (Michael, Jan 1, 2027).
+3. **Every night, or by choice:** every night.
 4. ~~**Whether it goes on the backlog**~~: yes, `[open]`, owners Beadle and Lantern (Michael,
    Nov 30).
 

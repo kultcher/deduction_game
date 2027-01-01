@@ -16,18 +16,20 @@ const Gifts = preload("res://sim/gifts.gd")
 
 const C = preload("res://sim/content.gd")
 
-## Board views. "theory" (your deductions) lives in the tray and can be pinned to any view.
-const VIEWS = ["places", "statements", "process"]
-const VIEW_NAMES = {"places": "Places & sightings", "statements": "Statements", "process": "Process", "all": "All cards"}
+## Board views. "theory" (your filed cases) is on none of them: the Card List and the Workshop have those.
+const VIEWS = ["places", "statements"]
+const VIEW_NAMES = {"places": "Places & sightings", "statements": "Statements", "all": "All cards"}
 
 ## Kinds the filter menus offer in each view.
 const VIEW_KINDS = {
 	"places": ["sighting", "conversation", "vigil", "alibi", "trace", "totem", "ward", "scorched_sigil"],
-	"statements": ["home", "haunt", "info", "claim", "claim_withdrawn", "town_hall", "hint", "refusal", "opinion", "accusation", "secret", "case"],
-	"process": ["nomination", "execution", "death", "quiet", "martyr", "curse", "curse_lifted", "omen", "silenced", "knell"],
+	"statements": ["home", "haunt", "info", "claim", "claim_withdrawn", "town_hall", "hint", "refusal", "opinion", "accusation", "secret", "case",
+		"nomination", "execution", "death", "quiet", "martyr", "curse", "curse_lifted", "omen", "silenced", "knell"],
 	"all": ["home", "haunt", "sighting", "conversation", "vigil", "alibi", "trace", "totem", "ward", "scorched_sigil", "info", "claim", "claim_withdrawn", "town_hall", "hint", "refusal",
 		"opinion", "accusation", "secret", "nomination", "execution", "death", "quiet", "martyr", "curse", "curse_lifted", "omen", "silenced", "knell", "deduction"],
 }
+
+const PROCESS_KINDS = ["nomination", "execution", "death", "quiet", "martyr", "curse", "curse_lifted", "omen", "silenced", "knell"]
 
 ## Kinds with no filter of their own: they show under another's. A scorched sigil is what a ward
 ## leaves when someone is attacked, so "ward" shows both (Michael, Dec 22).
@@ -70,10 +72,18 @@ static func view_of(card: Dictionary) -> String:
 	var k: String = card.get("kind", "")
 	if k == "deduction":
 		return "theory"
+	if k in PROCESS_KINDS:
+		return "process"
 	for v in VIEWS:
 		if k in VIEW_KINDS[v]:
 			return v
 	return "statements"
+
+## The view that shows a card. Cards still record "process" for the town's business, as they did when that was a view of its
+## own; Statements shows it now (Michael, Dec 26).
+static func shown_in(card: Dictionary) -> String:
+	var v: String = str(card.get("view", view_of(card)))
+	return "statements" if v == "process" else v
 
 ## The canonical time: when it happened.
 static func when(card: Dictionary, learned_day: int, learned_phase: int) -> Dictionary:
@@ -86,6 +96,27 @@ static func when(card: Dictionary, learned_day: int, learned_phase: int) -> Dict
 		return {"day": card["day"], "phase": card["phase"]}
 	return {"day": learned_day, "phase": learned_phase}
 
+## The board's Meeting column, between Evening and Night (Michael, Dec 26). Only a place on the board: the simulation has
+## no such phase, and no card stores it.
+const MEETING = 4
+const MEETING_KINDS = ["nomination", "execution", "martyr", "curse", "silenced"]
+const NIGHT_KINDS = ["omen", "knell"]
+
+## Where Statements shows a card that happened at `t`: what was said or done at the town meeting goes in the Meeting column.
+static func board_time(card: Dictionary, t: Dictionary) -> Dictionary:
+	var k: String = str(card.get("kind", ""))
+	if k in NIGHT_KINDS:
+		return {"day": int(card.get("from_night", card.get("day", t["day"]))), "phase": C.NIGHT}
+	if k in MEETING_KINDS and int(t["phase"]) == C.EVENING:   # someone found silenced on waking stays in the morning (Codex on #1530)
+		return {"day": card.get("day", t["day"]), "phase": MEETING}
+	if int(t["phase"]) != C.EVENING:
+		return t
+	# Told in private that evening and again at the meeting, it stays with the evening.
+	for d in card.get("learned", []):
+		if int(d.get("day", -1)) == int(t["day"]) and int(d.get("phase", -1)) == C.EVENING:
+			return {"day": t["day"], "phase": MEETING} if d.get("public", false) else t
+	return t
+
 ## Sort key / column key for a time.
 static func time_key(t: Dictionary) -> String:
 	return "%d:%d" % [t["day"], t["phase"]]
@@ -96,6 +127,8 @@ static func time_order(t: Dictionary) -> int:
 static func time_label(t: Dictionary) -> String:
 	if t["phase"] == C.NIGHT:
 		return "N%d" % t["day"]
+	if t["phase"] == MEETING:
+		return "D%d Mtg" % t["day"]
 	return "D%d%s" % [t["day"], ["M", "A", "E"][clampi(t["phase"], 0, 2)]]
 
 ## People a card is about (not who said it): subjects, plus everyone a reading names.
@@ -113,11 +146,11 @@ static func about(card: Dictionary) -> Array:
 				if homes[id] == blk and not (id in out):
 					out.append(id)
 	var d: Dictionary = card.get("data", {})
-	for key in ["pair", "nbrs", "seen", "trio"]:
+	for key in ["pair", "nbrs", "trio"]:
 		for x in d.get(key, []):
 			if not (x in out):
 				out.append(x)
-	if str(card.get("role", "")) == "wakeman" and str(d.get("who", "")) != "" and not (d["who"] in out):
+	if str(card.get("role", "")) == "nightwatch" and str(d.get("who", "")) != "" and not (d["who"] in out):
 		out.append(d["who"])   # seen out or not, it's about them
 	for key2 in ["executed", "nominator", "nominee", "person"]:
 		if d.has(key2) and str(d[key2]) != "" and not (d[key2] in out):
@@ -128,7 +161,7 @@ static func about(card: Dictionary) -> Array:
 
 ## Where people were, as markers for the Places & sightings view:
 ## [{who, block, loc, time, mark}] with mark "solid" (you saw it), "hollow" (someone told
-## you), "ability" (a gift's report: a Night Watch's list of who passed), "trace" (physical
+## you), "ability" (a gift's report: someone a Night Watch saw out), "trace" (physical
 ## evidence, no person).
 static func place_markers(card: Dictionary, learned_day: int = -1, learned_phase: int = -1) -> Array:
 	var k: String = card.get("kind", "")
@@ -157,9 +190,6 @@ static func place_markers(card: Dictionary, learned_day: int = -1, learned_phase
 		"info":
 			var d: Dictionary = card.get("data", {})
 			if card.get("role", "") == "nightwatch" and d.has("block"):
-				for who3 in d.get("seen", []):
-					out.append({"who": who3, "block": d["block"], "loc": "", "time": t, "mark": "dotted" if is_rumour else "ability"})
-			elif card.get("role", "") == "wakeman" and d.has("block"):
 				if d.get("out", false):   # someone not seen out is placed nowhere
 					out.append({"who": str(d.get("who", "")), "block": d["block"], "loc": "", "time": t, "mark": "dotted" if is_rumour else "ability"})
 			elif card.get("role", "") in ["dowser", "diviner"] and d.has("block"):
@@ -182,21 +212,16 @@ static func rows_for(card: Dictionary, view: String, rows_by: String = "place") 
 				out.append("town")
 			return out
 		"statements":
+			# A nomination and its vote are one card, on the nominee's row (Michael, Dec 26; replaces his Dec 7 choice to
+			# show it on the nominator's and every voter's row too).
+			if card.get("kind", "") == "nomination" and card.get("nominee", "") != "":
+				return [card["nominee"]]
+			if card.get("kind", "") == "omen":
+				return ["town"]
 			var ab: Array = about(card)
 			if ab.is_empty():
 				ab = card.get("beside", [])   # a fact told late sits with the first of that reading
 			return ab if not ab.is_empty() else ["town"]
-		"process":
-			# A nomination card sits on the nominee's row, the nominator's, and every voter's,
-			# for or against (Michael, Dec 7: the no votes shown).
-			var nom: bool = card.get("kind", "") == "nomination" and card.get("nominee", "") != ""
-			var out2: Array = [card.get("nominee", "")] if nom else about(card)
-			var by: String = str(card.get("nominator", ""))
-			var also: Array = ([by] if nom and by != "" and by != "player" else []) + card.get("yes", []) + (card.get("no", []) if nom else [])
-			for x in also:
-				if not (x in out2):
-					out2.append(x)
-			return out2 if not out2.is_empty() else ["town"]
 	return []
 
 ## Cards with each fact told late moved to just after the first card from its reading (Michael, Dec 25).
@@ -322,6 +347,13 @@ static func _subjects(card: Dictionary, nm: Callable) -> String:
 const NOMINATION_OUTCOME = {"hanged": "hanged", "failed": "not hanged", "spared": "on the block; a Martyr died instead",
 	"on_block": "on the block", "tie": "tied", "short_of_block": "short of the block", "fails": "too few votes",
 	"struck": "granted Clemency"}
+
+## "Edda nominated Nisha", with how it ended as the small second line.
+static func nomination_head(card: Dictionary, nm: Callable) -> String:
+	var by: String = str(card.get("nominator", ""))
+	var out: String = str(card.get("outcome", ""))
+	var end: String = NOMINATION_OUTCOME.get("struck" if str(card.get("vote_outcome", "")) == "struck" else out if out != "" else str(card.get("vote_outcome", "")), "")
+	return "%s nominated %s" % ["You" if by == "player" else str(nm.call(by)), nm.call(card.get("nominee", ""))] + ("\n(%s)" % end if end != "" else "")
 
 static func nomination_text(card: Dictionary, nm: Callable) -> String:
 	var by: String = str(card.get("nominator", ""))
