@@ -163,7 +163,7 @@ func body(id: String) -> Array:
 		if card.role == "seer":
 			result.append("Registration: " + str(node.answers.get(card.id, {}).get("registration", "? Any valid cause")).replace("_", " ").capitalize())
 	for edge in model.links:
-		if edge.to == id and edge.kind == "explains_outing":
+		if edge.kind == "explains_outing" and id in [edge.from, edge.to] and model.outing_ends(edge)[-1] == id:
 			result.append("Linked role claim could explain this outing.")
 	return result
 

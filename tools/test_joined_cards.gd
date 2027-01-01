@@ -135,6 +135,14 @@ func _outing() -> void:
 		m.connect_cards("e:" + pair[1].id, "e:" + pair[0].id) if out else m.connect_cards("e:" + pair[0].id, "e:" + pair[1].id)
 		check(m.links[-1].kind == "explains_outing" and m.links[-1].from == "e:" + pair[0].id, "the claim explains the outing")
 		got.append(_filed(m))
+	# With other strings already leading from the sighting to the claim (Codex on #1765).
+	var between: Dictionary = _card(func(c): return c.kind == "report" and not c.has("relay_source"))
+	var round_about = _canvas(str(pair[0].subject))
+	round_about.connect_cards("e:" + pair[1].id, _root(round_about))
+	round_about.connect_cards("e:" + pair[1].id, "e:" + between.id)
+	round_about.connect_cards("e:" + between.id, "e:" + pair[0].id)
+	check(round_about.connect_cards("e:" + pair[0].id, "e:" + pair[1].id) == "" and round_about.links[-1].kind == "explains_outing" and _filed(round_about).reasons == got[0].reasons and _filed(round_about).citations == got[0].citations,
+		"and where the two were already joined by way of another card, it still explains it")
 	check(got[0] == got[1] and "gift" in got[0].reasons.values(), "the same case, drawn either way (%s)" % got[0].reasons)
 
 ## Three cards joined in a ring: every string is taken.

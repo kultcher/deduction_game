@@ -504,7 +504,7 @@ func connect_cards(from: String, to: String) -> String:
 	var relation = "supports"
 	if a.kind in CARD_KINDS and b.kind in CARD_KINDS:
 		relation = "read_together"
-	if _gift_link(a, b):
+	if not outing_ends({"from": from, "to": to}).is_empty():
 		relation = "explains_outing"
 	if given:
 		relation = "given"
@@ -637,6 +637,14 @@ func _auto_citations(result: Dictionary) -> void:
 func _gift_link(a: Dictionary, b: Dictionary) -> bool:
 	return not _gift_observations(a, b).is_empty()
 
+## The two ends of a string between a walker's claim and an outing it could explain, the claim first, or []. It's kept the other way round where
+## other strings already lead from the sighting to the claim, and explains it just the same (Codex on #1765).
+func outing_ends(edge: Dictionary) -> Array:
+	for ends in [[edge.from, edge.to], [edge.to, edge.from]]:
+		if _gift_link(nodes[ends[0]], nodes[ends[1]]):
+			return ends
+	return []
+
 ## A composite keeps the original sighting's identity for gift explanations.
 ## The same resolution is used when connecting, compiling and restoring its edge.
 func _gift_observations(a: Dictionary, b: Dictionary) -> Array:
@@ -710,7 +718,7 @@ func unmerge(id: String) -> void:
 	# Retain incoming links added after the merge as well as the original links.
 	for edge in incoming:
 		for child in group.children:
-			if edge.kind == "explains_outing" and not _gift_link(nodes[edge.from], nodes[child]):
+			if edge.kind == "explains_outing" and outing_ends({"from": edge.from, "to": child}).is_empty():
 				continue
 			if not _reaches(child, edge.from) and not links.any(func(e): return e.from == edge.from and e.to == child):
 				links.append({"from": edge.from, "to": child, "kind": edge.kind})
@@ -845,8 +853,11 @@ func compile(root: String, include_arguments: bool = true) -> Dictionary:
 			result.disputes.append(edge.dispute.duplicate(true))
 	for edge in links:
 		if edge.kind == "explains_outing" and edge.from in all and edge.to in all:
-			var claim = Solver.card_by_id(view, nodes[edge.from].card)
-			for observation in _gift_observations(nodes[edge.from], nodes[edge.to]):
+			var ends: Array = outing_ends(edge)
+			if ends.is_empty():
+				continue
+			var claim = Solver.card_by_id(view, nodes[ends[0]].card)
+			for observation in _gift_observations(nodes[ends[0]], nodes[ends[1]]):
 				var key = "%s:%d" % [claim.subject, observation.night]
 				if not result.reasons.has(key):
 					result.reasons[key] = "gift"
@@ -1186,7 +1197,7 @@ func restore(value, session) -> String:
 			if not cd is Dictionary or not Graph.valid_dispute(candidate.view, cd) or candidate.nodes[edge.to].get("card", "") != cd.get("challenged", "") or candidate.nodes[edge.from].get("card", "") != cd.get("preferred", ""):
 				return "Invalid contradiction link."
 		if edge.kind == "explains_outing":
-			if not candidate._gift_link(candidate.nodes[edge.from], candidate.nodes[edge.to]):
+			if candidate.outing_ends(edge).is_empty():
 				return "Invalid gift explanation."
 		if edge.kind == "given" and (candidate.nodes[edge.from].kind != "premise" or candidate.nodes[edge.to].kind == "premise"):
 			return "Invalid given link."  # premise -> card only (triage 5.1)
