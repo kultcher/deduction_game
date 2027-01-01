@@ -2005,6 +2005,9 @@ class Workshop:
 	## REASON_MIN_SUSPECT_REQUESTED, since an incident's applied push is measured on what the NPC acts on.
 	const REASON_CIRCUMSTANTIAL_MIN_APPLIED = 0.007
 	const REASON_ELIMINATION_MIN_REQ = 0.15
+	## A reason someone can name is faint when it did less than this share of their suspicion. If something they can't name did more, they say it's the
+	## reports considered together first, and that reason after it (Michael, Dec 30; playtest 80217, note 7). Higher, and more people say only that.
+	const REASON_FAINT_SHARE = 0.2
 	## Someone's spoken reason (workshop/suspicion_cause.gd): how much of the suspicion must go without a card for it to be named, how many
 	## cards are tried, for the card itself and for what it doesn't fit, and the most of one night's accounts there may be to try one of them: each try
 	## takes a fifth of a second or so, and seconds with more. Proposed.

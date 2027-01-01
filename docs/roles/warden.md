@@ -95,7 +95,7 @@ What it's worth depends on what else could explain the quiet night (Michael, Dec
 - **It drops a save** where it has heard the player's ward stood (Dec 22).
 - **It chooses whose save to claim** (Michael, Dec 31):
   - never either of evil's frames, since a save speaks for the person guarded;
-  - sometimes a teammate under suspicion;
+  - a teammate under suspicion 1 time in 4, when it could have guarded them that night;
   - otherwise a good person the town already trusts, whose thanks help the bluff.
 
 ---
@@ -171,8 +171,10 @@ As in Part 1, for a save. A guard on a night with no death also places the Demon
 |---|---|---|---|
 | 1 | Choosing a door, it leans towards gifts with more to learn, and counts what it's been told in private. | Any information gift claimed before the town counts the same, spent or not. A private confidence counts only as trust. | Beadle |
 | 2 | When the person it guarded dies, it keeps quiet at first, then owns up in private to someone it trusts, or before the town under pressure. | It says so only when asked about its gift or its nights. | Beadle, with Herald for any new line |
-| 3 | Evil's Warden never claims to have saved a frame. It sometimes claims a teammate under suspicion, and otherwise a good person the town trusts. | Somebody at random on the block where it was, or anybody if it stayed in. | Beadle |
+| 3 | Evil's Warden never claims to have saved a frame. It claims a teammate under suspicion 1 time in 4, when it could have guarded them, and otherwise a good person the town trusts. | Somebody at random on the block where it was, or anybody if it stayed in. | Beadle |
 
-**For Beadle, on row 3:** the door still has to fit where the bluffer was seen that night, and the story mustn't change once told.
+**Verger builds all three,** under Beadle. The 1 in 4 in row 3 is a starting point for testing (Michael, Dec 31).
+
+**On row 3:** the door still has to fit where the bluffer was seen that night, and the story mustn't change once told.
 
 *When it reveals is part of [reveal_timing.md](../design/reveal_timing.md), also Beadle's.*

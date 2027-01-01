@@ -19,7 +19,7 @@ It's a ready role now, on The Usual Sinners, Lesser Evils, Dynamic and custom sc
   that isn't there ("Repeated face can go", Michael, Dec 28).
 - **What it kept:** the player can still ask it to watch a block. And a working one can still meet a Changeling wearing its own face: "let's keep 'own face' if
   it's the most interesting thing that could be seen that night" (Michael, Dec 28). That's then its one report for the night, in place of a name.
-- Whether the Diviner replaces the Dowser is still open.
+- The Diviner is replacing the Dowser and taking its name (Michael, Dec 31). Quill leads. See [the role](../roles/diviner.md).
 
 ---
 

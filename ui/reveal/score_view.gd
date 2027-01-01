@@ -71,7 +71,7 @@ func show_why(why: Dictionary, fade: bool = false) -> void:
 		_why.add_child(gap)
 		_wrapped(_why, group.line, 19, "ink")
 		for c in group.cards:
-			_quote(str(c.text))
+			_quote(str(c.text), str(c.get("why", "")))
 	if not why.missing.is_empty():
 		_wrapped(_why, WHY_MISSING, 19, "ink")
 		for m in why.missing:
@@ -89,8 +89,8 @@ func _wrapped(parent: Node, words: String, points: int, tint: String) -> Label:
 	return l
 
 
-## A card's words, set off on a paler slip.
-func _quote(words: String) -> void:
+## A card's words, set off on a paler slip, with why it pointed away from them in small type below, where there's a reason to give (Michael, Dec 31).
+func _quote(words: String, why: String = "") -> void:
 	var slip := PanelContainer.new()
 	slip.name = "Card"
 	slip.size_flags_horizontal = SIZE_SHRINK_CENTER
@@ -105,9 +105,11 @@ func _quote(words: String) -> void:
 	sb.content_margin_bottom = 6
 	slip.add_theme_stylebox_override("panel", sb)
 	_why.add_child(slip)
-	var l := _label(slip, words, 17, "ink")
-	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	l.custom_minimum_size.x = minf(760.0, custom_minimum_size.x - 100.0)
+	var lines := _box(slip, true, 2)
+	for x in [[words, 17, "ink"]] + ([[why, 15, "ink_soft"]] if why != "" else []):
+		var l := _label(lines, x[0], x[1], x[2])
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		l.custom_minimum_size.x = minf(760.0, custom_minimum_size.x - 100.0)
 
 
 func _count_up(to: int) -> void:
