@@ -45,11 +45,22 @@ static func toll_parts_for(living: int, dead: int, executed_today: bool) -> Dict
 ## trusts has a reading to come, with a Poisoner possible. It goes by what it could know: the script, the town's talk, and what
 ## it has been told. A dull one rings by _toll_parts, and so does any with none of those Minions possible.
 static func tonight_parts(w, sx) -> Dictionary:
-	var minions: Array = w.case_script.minions if w.case_script != null else load("res://sim/script_def.gd").default_minions()
-	if float(sx.traits.get("insight", 0.5)) < Tuning.Roles.SEER.sharp_insight_threshold or not (_spoilers(minions) or "poisoner" in minions):
+	if not _holds_on(w, sx):
 		return _toll_parts(w)
+	var minions: Array = _script_minions(w)
 	var living: int = w.living().size()
 	return _waiting_parts(living, w.npcs.size() - living, _spoilers(minions) and hanging_ahead(w, sx) != "", "poisoner" in minions and reading_ahead(w, sx) != "")
+
+
+static func _script_minions(w) -> Array:
+	return w.case_script.minions if w.case_script != null else load("res://sim/script_def.gd").default_minions()
+
+
+## Whether `n`, a real Sexton or an evil one faking it, waits for its night: one that thinks, on a script with something to wait for. The
+## same test for both, or the fake's silence would give it away (Beadle on #1781).
+static func _holds_on(w, n) -> bool:
+	var minions: Array = _script_minions(w)
+	return float(n.traits.get("insight", 0.5)) >= Tuning.Roles.SEER.sharp_insight_threshold and (_spoilers(minions) or "poisoner" in minions)
 
 
 ## Whether one of `minions` can spoil a hanging.
@@ -158,8 +169,13 @@ static func toll_window_over(w) -> bool:
 	return w.sexton_tolled_night >= 0 and w.day >= w.sexton_tolled_night + 2
 
 
+## Whether `n` really rang it, since turned evil or not. One turned afterwards keeps that toll as its story, and fakes no second (Beadle on #1781).
+static func _really_rang(w, n) -> bool:
+	return n != null and n.role == "sexton" and n.gift_used and w.sexton_tolled_night >= 0
+
+
 func _tolled_on(w, n, nd: int) -> bool:
-	return n != null and n.role == "sexton" and not n.is_evil() and n.gift_used and nd == w.sexton_tolled_night
+	return _really_rang(w, n) and nd == w.sexton_tolled_night
 
 
 ## Evil bluffing the Sexton fakes one toll (Michael, Nov 30; playtest 90470). The bell isn't rung: no minion is suppressed
@@ -167,9 +183,9 @@ func _tolled_on(w, n, nd: int) -> bool:
 ## or covers a night its Poisoner struck, so that the town trusts the poisoned reading. With neither it holds on as a real one
 ## would, under the same hurry, so neither its timing nor its silence is a tell. A dull one goes by a dull Sexton's weighing.
 func generate_bluff_reading(w, n, _plan: Dictionary, _s: String, _mate, _asked: Array) -> Dictionary:
-	var walked: int = _walk_to_cover(w, n)
-	if walked >= 0:
-		_settle_on(w, n, walked)
+	if _really_rang(w, n):
+		return {}
+	on_taken_as_cover(w, n)
 	if w.day < 1 or int(n.dialogue_memory.get("fake_toll_night", -1)) >= 0:
 		return {}
 	var mind = load("res://sim/mind.gd")
@@ -182,9 +198,16 @@ func generate_bluff_reading(w, n, _plan: Dictionary, _s: String, _mate, _asked: 
 			else "said it tolled the church bell on a night a real Sexton might have, to fit its Sexton bluff"}
 
 
+## Its toll falls on the night it was seen out, if it has one to explain, so that it's told with the claim (Beadle on #1781).
+func on_taken_as_cover(w, n) -> void:
+	var walked: int = _walk_to_cover(w, n)
+	if walked >= 0:
+		_settle_on(w, n, walked)
+
+
 ## What weighs on evil `n` faking its toll tonight.
 static func _fake_parts(w, n) -> Dictionary:
-	if float(n.traits.get("insight", 0.5)) < Tuning.Roles.SEER.sharp_insight_threshold:
+	if not _holds_on(w, n):
 		return _toll_parts(w)
 	var living: int = w.living().size()
 	var parts: Dictionary = _waiting_parts(living, w.npcs.size() - living, false, false)
@@ -216,11 +239,13 @@ static func _fake_at(n) -> int:
 
 
 ## The night out a fake toll should explain: the latest that evil `n` knows it was seen on. -1 for none, before the bell
-## could ring, or once its toll is told.
+## could ring, or once its toll is told. Never one it told the town it was home: a real Sexton asked of its toll tells or refuses, and
+## never says that (Beadle on #1781). "I was home" said in private doesn't bind it, as when it switches gifts (CaughtOut).
 static func _walk_to_cover(w, n) -> int:
-	if not n.is_evil() or _fake_told(n):
+	if not n.is_evil() or _really_rang(w, n) or _fake_told(n):
 		return -1
-	var out: Array = load("res://sim/caught_out.gd").nights(w, n).filter(func(nd): return nd >= 1)
+	var caught = load("res://sim/caught_out.gd")
+	var out: Array = caught.nights(w, n).filter(func(nd): return nd >= 1 and not caught._home_told_town(n, nd))
 	return out.max() if not out.is_empty() else -1
 
 
@@ -244,7 +269,7 @@ func _fake_tolled_on(n, nd: int) -> bool:
 ## Asked where they were on a night they were out: "reveal" (tell of the toll and the
 ## gift), "withhold" (refuse to say; never a lie) or "" (not this role's business).
 func honest_outing(w, n, nd: int, mind, public: bool) -> String:
-	if not _tolled_on(w, n, nd):
+	if n.is_evil() or not _tolled_on(w, n, nd):
 		return ""
 	if toll_window_over(w) or n.claimed_role == "sexton":
 		return "reveal"
@@ -271,7 +296,7 @@ func uses_night_duty_alibi(w, n, nd: int, was_out: bool) -> bool:
 func night_duty_alibi(w, n, nd: int, was_out: bool, block: String, mind, block_name_fn: Callable) -> Dictionary:
 	if not uses_night_duty_alibi(w, n, nd, was_out):
 		return {}
-	if n.is_evil():
+	if n.is_evil() and not _really_rang(w, n):
 		_settle_on(w, n, nd)
 		n.dialogue_memory["toll_story_told"] = nd
 	var C = content()
@@ -337,6 +362,9 @@ func on_public_update(w, n, lines: Array, facts: Array, mind) -> void:
 ## Evil out as the Sexton tells the town of its faked toll as a real Sexton tells of its own:
 ## once the bell would have worn off (Codex on #741). The same words and card.
 func on_bluff_public(w, n, lines: Array, facts: Array, mind) -> void:
+	if _really_rang(w, n):
+		on_public_update(w, n, lines, facts, mind)  # turned since: it tells of its own toll
+		return
 	var nd: int = int(n.dialogue_memory.get("fake_toll_night", -1))
 	if nd < 0 or n.dialogue_memory.get("toll_told_public", false) or w.day < nd + 2:
 		return
@@ -360,7 +388,7 @@ func on_public_duty_account(w, n, nd: int) -> void:
 
 
 func _tell_toll(w, n, lines: Array, facts: Array, mind) -> void:
-	if n.role != "sexton" or n.is_evil() or not n.gift_used or w.sexton_tolled_night < 0:
+	if not _really_rang(w, n):
 		return
 	w.evil_plan["bell_believed"] = w.sexton_tolled_night
 	if n.dialogue_memory.get("toll_told_public", false):

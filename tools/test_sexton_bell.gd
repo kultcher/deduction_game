@@ -2,6 +2,8 @@
 ##   - a real Sexton waits for a night that matters: somebody it suspects may hang tomorrow, with a Scion or Revenant possible, or
 ##     somebody it trusts reads tonight, with a Poisoner possible. Each death hurries it. A dull one rings as before;
 ##   - evil's fake toll explains a night it knows it was seen out, or covers one its Poisoner struck a reader;
+##     Never one it told the town it was home. Taken as a new claim, the night is explained with it. One turned evil after it really
+##     rang keeps that toll, and where a real one wouldn't wait, nor does the fake (Beadle on #1781);
 ##   - the town's odds that a real one has rung grow by the night, and never reach certain.
 ##   godot --headless --path . --script res://tools/test_sexton_bell.gd
 extends SceneTree
@@ -12,6 +14,9 @@ const Evil = preload("res://sim/evil.gd")
 const Mind = preload("res://sim/mind.gd")
 const Tuning = preload("res://sim/tuning.gd")
 const Gifts = preload("res://sim/gifts.gd")
+const CaughtOut = preload("res://sim/caught_out.gd")
+const MindMeeting = preload("res://sim/mind_meeting.gd")
+const TakeBack = preload("res://sim/take_back.gd")
 const Seeds = preload("res://tools/fixture_seeds.gd")
 
 var checks: int = 0
@@ -26,6 +31,9 @@ func check(ok: bool, label: String) -> void:
 func _init() -> void:
 	_real()
 	_fake()
+	_told_home()
+	_taken_as_cover()
+	_turned()
 	_odds()
 	print("Sexton bell: %d checks, %d failures" % [checks, fails])
 	quit(1 if fails else 0)
@@ -87,6 +95,10 @@ func _fake() -> void:
 	n.traits["insight"] = 0.9
 	w.day = 2
 	w.phase = C.NIGHT
+	var minions: Array = w.case_script.minions
+	w.case_script.minions = ["changeling", "maniac"]
+	check(Sexton._fake_parts(w, n) == Sexton._toll_parts(w) and Sexton._fake_parts(w, n) == Sexton.tonight_parts(w, n), "on a script with nothing to wait for, it weighs the night as a real one would")
+	w.case_script.minions = minions
 	check(float(Sexton._fake_parts(w, n).covers) == 0.0, "no Poisoner's work to cover: it holds on")
 	var rd = w.living_good().filter(func(x): return C.role_def(x.role).is_ongoing_info())[0]
 	Seeds.inject_claim(rd, rd.role)
@@ -131,6 +143,101 @@ func _fake() -> void:
 	n.history[w.time_key(2, C.NIGHT)] = "night:" + block
 	g1.told_to["town|sighting:%s:%s:2:%d:%s" % [g1.id, n.id, C.NIGHT, block]] = true
 	check(not def.uses_night_duty_alibi(w, n, 2, true), "once told, it can't move again")
+
+## Injected: a neighbour tells the town they saw `n` out on `night`, and it was.
+func _seen_out(w, n, night: int) -> void:
+	var block: String = C.BLOCKS.keys().filter(func(b): return b != n.home_block)[0]
+	n.history[w.time_key(night, C.NIGHT)] = "night:" + block
+	var by = w.living_good().filter(func(g): return g != n)[0]
+	by.told_to["town|sighting:%s:%s:%d:%d:%s" % [by.id, n.id, night, C.NIGHT, block]] = true
+
+func _tolls(n) -> Array:
+	return n.info_log.filter(func(e): return str(e.get("role", "")) == "sexton" and not e.get("disowned", false))
+
+## A Minion with a gift that stays home and the Sexton both in evil's pool, so nobody good holds either.
+func _spare_deal() -> Dictionary:
+	return Seeds.search_deal(func(g):
+		var ms: Array = g.w.evil_team().filter(func(m): return m.id != g.w.demon_id)
+		var stays: Array = g.w.bluffs.filter(func(r): return r in ["seer", "dowser", "archivist", "clerk", "augur", "surveyor", "magistrate"])
+		return {} if ms.is_empty() or stays.is_empty() or not "sexton" in g.w.bluffs else {"m": ms[0], "was": stays[0]}, 10)
+
+func _told_home() -> void:
+	var s: Dictionary = _spare_deal()
+	check(not s.is_empty(), "a Minion with the Sexton in evil's pool (setup only)")
+	if s.is_empty():
+		return
+	var w = s.g.w
+	var m = s.m
+	w.evil_plan["bluffs"][m.id] = "sexton"
+	m.claimed_role = "sexton"
+	w.day = 4
+	_seen_out(w, m, 1)
+	_seen_out(w, m, 2)
+	var def = C.role_def("sexton")
+	var before: bool = def.uses_night_duty_alibi(w, m, 2, true)
+	CaughtOut.note_home_told(m, 2)
+	check(before and not def.uses_night_duty_alibi(w, m, 2, true), "the bell can't explain a night it told the town it was home")
+	check(Sexton._walk_to_cover(w, m) == 1, "another night it was seen out, it still can")
+
+func _taken_as_cover() -> void:
+	# Before the town: a claim taken back for the Sexton.
+	var s: Dictionary = _spare_deal()
+	if s.is_empty():
+		return
+	var w = s.g.w
+	var m = s.m
+	w.good_lies = true
+	w.day = 4
+	w.phase = C.EVENING
+	w.meeting = {"nominated": [], "block": "", "accusations": []}
+	w.evil_plan["bluffs"][m.id] = s.was
+	MindMeeting._go_public(w, m, [], [], true, true, true)
+	_seen_out(w, m, 2)
+	check(TakeBack._fits(w, m, "sexton"), "the Sexton would explain the night it was seen out")
+	var lines: Array = []
+	var facts: Array = []
+	TakeBack.take_back(w, m, "sexton", "test", lines, facts)
+	var told: Array = facts.filter(func(f): return str(f.get("duty", "")) == "sexton")
+	check(_tolls(m).size() == 1 and int(_tolls(m)[0].day) == 2 and told.size() == 1 and int(told[0].day) == 2, "taking its claim back for the Sexton, it tells of the bell on that night")
+	# Before it has claimed anything: the gift it switches to.
+	s = _spare_deal()
+	w = s.g.w
+	m = s.m
+	w.day = 4
+	w.evil_plan["bluffs"][m.id] = s.was
+	_seen_out(w, m, 2)
+	CaughtOut.take(w, m, "sexton", [2], "test")
+	check(_tolls(m).size() == 1 and int(m.dialogue_memory.get("fake_toll_night", -1)) == 2, "nor does one that switches to it unclaimed leave the night unexplained")
+
+func _turned() -> void:
+	var s: Dictionary = Seeds.search_deal(func(g):
+		var sx: Array = g.w.living_good().filter(func(n): return n.role == "sexton")
+		return {} if sx.is_empty() else {"sx": sx[0]}, 10)
+	check(not s.is_empty(), "a deal with a real Sexton (setup only)")
+	if s.is_empty():
+		return
+	var w = s.g.w
+	var sx = s.sx
+	var def = C.role_def("sexton")
+	w.day = 1
+	w.phase = C.NIGHT
+	w.decision_draw_override = func(_d, _p, _id, topic, _t, _e, draw, _c): return 0.0 if topic == "sexton_toll" else draw
+	check(def.try_toll(w, sx, Mind), "it rings on the first night")
+	sx.history[w.time_key(1, C.NIGHT)] = "night:" + sx.home_block
+	w.turn_evil(sx, "test")
+	w.day = 2
+	check(def.generate_bluff_reading(w, sx, w.evil_plan, "", null, []).is_empty(), "turned evil, it fakes no second toll")
+	w.day = 4
+	w.phase = C.EVENING
+	_seen_out(w, sx, 2)
+	sx.claimed_role = "sexton"
+	check(Sexton._walk_to_cover(w, sx) == -1 and not def.uses_night_duty_alibi(w, sx, 2, true), "nor moves it to another night it was seen out")
+	check(def.uses_night_duty_alibi(w, sx, 1, true), "the night it really rang is still explained")
+	var line: Dictionary = def.night_duty_alibi(w, sx, 1, true, sx.home_block, Mind, C.block_name)
+	check(int(line.fact.day) == 1 and _tolls(sx).size() == 1 and not _tolls(sx)[0].get("fake", false) and not sx.dialogue_memory.has("fake_toll_night"), "by its one real toll")
+	var facts: Array = []
+	def.on_bluff_public(w, sx, [], facts, Mind)
+	check(facts.size() == 1 and int(facts[0].day) == 1, "which it tells the town of once the bell has worn off")
 
 func _odds() -> void:
 	var nights: Array = [{"living": 9, "dead": 1, "executed_today": false}, {"living": 7, "dead": 3, "executed_today": true},

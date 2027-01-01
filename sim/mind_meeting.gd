@@ -888,6 +888,8 @@ static func _change_bluff(w, n, old: String, new: String) -> void:
 		s.applied_info = s.info_log.size()
 		s.role = new if C.ROLES.has(new) and C.ROLES[new]["align"] == "good" else ""
 	Evil.backfill_start_reading(w, n, new)
+	if C.has_role_def(new):
+		C.role_def(new).on_taken_as_cover(w, n)
 
 ## A Minion's one roll per game on whether it's looking to double-claim at all (Michael, Nov 20).
 static func double_claim_draw(w, l) -> float:

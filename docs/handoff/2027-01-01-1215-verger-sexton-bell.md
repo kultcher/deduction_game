@@ -6,6 +6,7 @@
 
 - **A clever Sexton waits for a night that matters.** It leans towards ringing when somebody the town has been talking against, whom it suspects too, may hang tomorrow and a Scion or Revenant is possible. It also does when somebody it trusts reads tonight and a Poisoner is possible. Each death still hurries it, and so does a small town. A dull one rings as before.
 - **Evil's fake toll explains a walk, or covers a poisoned reading.** Once evil hears its bluffer was seen out, the toll it hasn't told of yet moves to that night. Otherwise a clever fake leans towards a night its Poisoner struck somebody who claims to read every night, but never the first night.
+- **What the fake keeps to** (Codex and Beadle on #1781). Once anyone has heard of its toll, in private too, the night stays put. It never falls on a night it told the town it was home. Evil that takes the Sexton in place of another gift prepares the toll for the night it was seen out, so the claim explains it. A real Sexton turned evil after ringing keeps its real toll and fakes no second. On a script where a clever real one wouldn't wait, nor does the fake.
 - **The town gives a silent Sexton longer** (Lantern). The doubt now follows how a real one rings, through `Sexton.rung_by`, and is never more than 9 in 10 sure that one would have rung by now.
 
 Row 2, confiding in one person while the bell holds, waits for reveal timing and for a line Michael approves.
