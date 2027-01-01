@@ -24,6 +24,7 @@ func _init() -> void:
 	if not s.is_empty():
 		_told(s)
 		_refusals()
+		_staged()
 		_odds()
 	print("Veteran's stopped attack: %d checks, %d failures" % [checks, fails])
 	quit(1 if fails else 0)
@@ -97,6 +98,36 @@ func _refusals() -> void:
 	s.w.public_claims.append({"day": 3, "who": s.warden.id, "role": "warden"})
 	s.w.public_event("accusation", [s.warden.id], s.victim.id)
 	check(vet.claim_stopped_attack(s.w, s.n), "but it does against one the town talks against more")
+
+	# Seen out that night: told the town, or owned up to. A sighting nobody has told it of doesn't stop it.
+	for told in [false, true]:
+		s = _setup()
+		var block: String = C.BLOCKS.keys().filter(func(b): return b != s.n.home_block)[0]
+		s.n.history[s.w.time_key(2, C.NIGHT)] = "night:" + block
+		s.victim.beliefs.append({"kind": "saw", "who": s.n.id, "loc": "", "block": block, "day": 2, "phase": C.NIGHT, "how": "window", "detail": "street"})
+		if told:
+			s.victim.told_to["town|sighting:%s:%s:2:%d:%s" % [s.victim.id, s.n.id, C.NIGHT, block]] = true
+		check(vet.claim_stopped_attack(s.w, s.n) == not told, "the town has heard it was out that night: nothing" if told else "seen out, but nobody has said so: it claims")
+	s = _setup()
+	s.n.history[s.w.time_key(2, C.NIGHT)] = "night:" + C.BLOCKS.keys().filter(func(b): return b != s.n.home_block)[0]
+	s.n.dialogue_memory["night_accounts"] = {"2": {"kind": "alibi", "home": false}}
+	check(not vet.claim_stopped_attack(s.w, s.n), "nor when it has said itself that it was out")
+
+## The Demon stages no quiet night for a Veteran that has already told of an attack (Codex on #1772).
+func _staged() -> void:
+	var s: Dictionary = _setup()
+	var w = s.w
+	# Somebody already dead, off the bluffer's own block.
+	w._kill(w.living_good().filter(func(m): return m != s.warden and m.home_block != s.n.home_block)[0], w.demon())
+	w.phase = C.NIGHT
+	w.decision_draw_override = func(_d, _p, _id, topic, _t, _e, draw, _c): return 0.0 if topic in ["fake_quiet", "veteran_stopped_attack"] else draw
+	var kill_t: String = s.warden.id
+	var staged: bool = Evil.fake_quiet_target(w, kill_t) != "" and str(w.evil_plan.fake_quiet.who) == s.n.id
+	check(staged, "(setup) the Demon would fake a quiet night for it")
+	w.evil_plan.erase("fake_quiet")
+	check(vet.claim_stopped_attack(w, s.n) and Evil.fake_quiet_target(w, kill_t) == "", "not once it has claimed a stopped attack")
+	w.evil_plan["fake_quiet"] = {"night": w.day, "who": s.n.id, "role": "veteran"}
+	check(vet.generate_bluff_reading(w, s.n, w.evil_plan, "", null, []).is_empty(), "and one staged anyway gives it no second story")
 
 func _odds() -> void:
 	var s: Dictionary = _setup()
