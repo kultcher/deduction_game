@@ -8,6 +8,43 @@ decisions that haven't reached main.
 Dates are Michael's (US Eastern). The log starts on Dec 6, 2026. For earlier work, see
 `BACKLOG_COMPLETED.md` and `docs/handoff/`.
 
+## Dec 31, 2026
+
+### What people say (Herald, Lantern, Beadle)
+- **Two clues that clash are said to clash** (Michael; playtest 57096). Isobel was moved by two readings that contradict each other, and said "I might have doubted one, but not the two together". Each voice now has a line such as "I can't make the two agree, and I've
+  tried." #1714
+- **A faint reason isn't given as the real one** (Michael; playtest 80217). If the best clue someone can name did less than a fifth of their suspicion, they usually start with "the reports considered together point toward them". Golden re-baselined; no vote or
+  hanging changes. #1719
+- **Someone who brings up seeing a person who has since been hanged says so first** (Michael; playtest 90566), so that it doesn't sound like a defence: "Greta is hanged, but I left something out." #1731, #1735
+- **Howell's view of someone "shifts",** where it used to be "tempered" even as suspicion rose (Michael; playtest 97629). #1731
+
+### Gossip (Beadle)
+- **Nobody comes to you with gossip you've already heard,** from anyone (Michael).
+- **The "price of bread" is gone.** If the news goes stale after it's offered, they tell you something small and true instead: where they saw somebody by day, what somebody is like, or where somebody spends their time. #1750
+
+### Evil's behaviour (Beadle)
+- **A bluffing Monitor backs a teammate's agreed bluff before it's claimed,** once the two have talked (Michael; playtest 97629). In 34 matched games with such a pair, that teammate was hanged in 6, down from 13, and the Demon was caught in 6, down from 11. The pair comes up
+  in about 1 town in 10 on Michael's New Sinners script, and never on the default one. #1728
+
+### Why you lost (Quill)
+- **It gives a reason under each card that pointed away from someone,** where there's a clear one (Michael): "A Minion was hanged that day, so the Vindictus couldn't be seen that night, and this says they were." #1741
+- **"This card"** when there's only one (Michael). #1726
+
+### Art and tests (Limner and others)
+- **The game has an icon:** the Demon's mask on the setting sun (Michael). The version without the art keeps a plain one. Not yet seen on Windows. #1732
+- **The full test run's four groups are evened out,** after one hit its time limit. No test was dropped. #1734
+
+### Decided, not yet built
+- **The Diviner replaces the Dowser** and takes its name, on the default script too (Michael). It learns whether a Minion is in the crowd, with no count. The old Dowser is deleted, and evil's bluff will sound more like a real one. Quill, with Verger. #1748, #1749
+- **Evil's Psychologist bluff** usually gives up a teammate who's bound for the gallows, and the Storyteller chooses a real one's pair (Michael). Quill and Verger. #1727, #1746
+- **The protective gifts** (Michael), built as one batch by Verger, Beadle's new helper:
+  - **Warden:** it leans towards guarding gifts with more to learn, and owns up when the person it guarded dies. Evil chooses whose save it claims. #1729
+  - **Martyr:** evil only bluffs it when it's one of its own bluffs, and chooses its moment. #1733
+  - **Sexton:** it saves the bell for when it matters, and can confide in one person while it holds. #1739
+  - **Veteran:** surviving an attack always brings it out. Evil can claim an attack that a Warden stopped. #1742, #1743
+- **Reasoning styles, a smaller version** (Michael): five of ten people weigh clues differently, some trusting sightings more and some trusting readings more. Lantern builds it, and Michael sees the tests first. #1738
+- **For the backlog, still open:** an icon for the version without the art (Michael). #1736
+
 ## Dec 30, 2026
 
 ### Your cases (Lantern)

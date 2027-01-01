@@ -36,6 +36,7 @@ take assigned work and coordinate with the listed owner when it crosses domains.
 | **Bailiff** (integrator) | Reviews PRs, checks CI and golden, re-baselines, and **merges any green, reviewed PR to `main`** (green = the build, the suites, golden, and every Codex finding answered). Nothing waits for Michael at merge. |
 | **Lantern** | The belief model (`workshop/connections.gd`, `docs/belief_model.md`), including the purge of what connections replaced. |
 | **Beadle** | NPC behaviour: how beliefs become what NPCs say, do, vote and lie about. Nominations and votes, accusations and defences, disclosure and hiding a gift, evil-team play (bluffs, fabricated readings, the scapegoat plan, evil meetings), night movement and searching (mostly `sim/mind*.gd`, `sim/evil.gd`, `sim/social.gd`). Lantern owns the beliefs; Herald owns the wording. |
+| **Verger** (gifts, under Beadle) | Builds the agreed changes to individual gifts from Part 3 of `docs/roles/`: how people with a gift act, and how evil fakes it. Takes work from Beadle, Seneschal or Michael. One gift per PR. Beadle still owns NPC behaviour, and reviews Verger's PRs before Bailiff. |
 | **Quill** | Evidence and challenges: reading challenges, the graded test, evidence types, the Test juror. |
 | **Herald** | What the player sees and reads: UI, the case board and Workshop UI, art integration, dialogue and voices (`docs/DIALOGUE_DESIGN.md`), and onboarding and the guided tutorial. |
 | **Limner** (visuals) | Visual art and effects: shaders, portrait art treatment, paper-puppet rigs and movement, animation, and putting art in the game. Directs Artisan's work and reviews its PRs for look and fit. Presentation only: never touches the simulation, and golden stays identical. Herald keeps the UI, layout and wiring screens together; Limner coordinates with Herald wherever its work, or Artisan's, lands in a UI scene. Keeps shaders cheap and says what they cost (speed belongs to Argon). |
@@ -236,6 +237,8 @@ reveal at the end is part of the payoff.
   true probabilities. A change that makes NPCs more accurate isn't better for that reason
   alone.
 - General mechanics over per-role special cases.
+- **What the player knows never directly affects how NPCs deal with each other** (Michael, Dec 31: "let's just set a general rule that what the player knows should never directly affect NPC-to-NPC interactions").
+  *How Seneschal reads it, not Michael's words:* an NPC may still act on what it did or heard itself, such as having told the player its gift, or having heard the player speak at a meeting.
 - NPCs model a person's uncertainty, not a perfect reasoner; only a listener's own
   readings are strong alone. NPCs mustn't become sheep (no "unanimous but the nominee"
   votes as the norm). The town can win alone but needs the player to lead.

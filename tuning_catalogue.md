@@ -350,7 +350,6 @@ reads through another tuning constant. An unindexed value is not necessarily unu
 | `SHARE_RELAY_SECRET_COMPOSURE_BASE` | `1.3` |  | `sim/social.gd` |
 | `TAVERN_WHISPER_MIN_CROWD` | `4` |  | `sim/social.gd` |
 | `TAVERN_WHISPER_CHANCE` | `0.5` |  | `sim/social.gd` |
-| `TAVERN_OVERHEAR_MIN_SUSP` | `0.4` |  | `sim/mind_cases.gd` |
 | `TAVERN_GOSSIP_MIN_ITEMS` | `3` |  | `sim/social_tavern.gd` |
 | `TAVERN_GOSSIP_MAX_ITEMS` | `5` |  | `sim/social_tavern.gd` |
 | `TAVERN_TIER1_TARGET` | `2` | Graded gossip (Michael, Nov 19): each tavern evening first draws up to TAVERN_TIER1_TARGET unheard items of tier 1 (something the player can file or check) and TAVERN_TIER2_TARGET of tier 2 (useful but softer), then fills the rest by weight as before (Social.gossip_tier). | `sim/social_tavern.gd`, `tools/measure_gossip_tiers.gd` |
@@ -745,7 +744,6 @@ reads through another tuning constant. An unindexed value is not necessarily unu
 | `FABRICATION_NOTICE_INSIGHT` | `0.6` |  | `sim/evil_frames.gd`, `sim/fabrication_check.gd`, `sim/invented_sightings.gd`, `sim/roles/chronicler.gd` |
 | `TOWN_NEARLY_SURE` | `0.75` | The town is nearly sure someone is evil once its good people average this. Then a liar tells no made-up sighting unless it's cornered, and none joins its story (sim/invented_sightings.gd). Michael, Dec 29. | `sim/invented_sightings.gd` |
 | `QUIET_LIE_BLAME_GIFT` | `0.5` | Asked for a made-up reading it was keeping quiet, with nothing better to tell, the chance a liar tells it and says its gift may have been turned (Michael, Dec 11: "like a 50/50 chance"). | `sim/evil.gd` |
-| `FAKE_GOSSIP_PROB` | `0.6` |  | `sim/evil.gd` |
 | `FRAME_MEMORY_BASE` | `0.2` |  | `sim/evil.gd` |
 | `FRAME_MEMORY_TRAITS` | `0.7` |  | `sim/evil.gd` |
 | `BLUFF_BLEND_PROB` | `0.35` |  | `sim/evil.gd`, `sim/roles/clerk.gd`, `sim/roles/confessor.gd`, `sim/roles/rumormonger.gd` |
@@ -949,6 +947,7 @@ reads through another tuning constant. An unindexed value is not necessarily unu
 | `REASON_LOO_MAX_OTHER_CARDS` | `6` |  | `workshop/reason_attribution_base.gd` |
 | `REASON_CIRCUMSTANTIAL_MIN_APPLIED` | `0.007` | Was 0.01: scaled by the acting squash (0.7) with the acting layer, as REASON_MIN_SUSPECT_REQUESTED, since an incident's applied push is measured on what the NPC acts on. | `workshop/reason_attribution.gd` |
 | `REASON_ELIMINATION_MIN_REQ` | `0.15` |  | `workshop/reason_attribution.gd` |
+| `REASON_FAINT_SHARE` | `0.2` | A reason someone can name is faint when it did less than this share of their suspicion. If something they can't name did more, they say it's the reports considered together first, and that reason after it (Michael, Dec 30; playtest 80217, note 7). Higher, and more people say only that. | `workshop/reason_attribution.gd` |
 | `SPOKEN_CAUSE_MIN_SHARE` | `0.25` | Someone's spoken reason (workshop/suspicion_cause.gd): how much of the suspicion must go without a card for it to be named, how many cards are tried, for the card itself and for what it doesn't fit, and the most of one night's accounts there may be to try one of them: each try takes a fifth of a second or so, and seconds with more. Proposed. | `workshop/suspicion_cause.gd` |
 | `SPOKEN_CAUSE_TESTS` | `2` |  | `workshop/suspicion_cause.gd` |
 | `SPOKEN_BESIDE_TESTS` | `2` |  | `workshop/suspicion_cause.gd` |

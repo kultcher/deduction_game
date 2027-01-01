@@ -219,7 +219,6 @@ const LINES = {
 	"approach_open_gossip": "Okay, check this out—you're gonna want this!",
 	"approach_frame_warn": "Oh, and keep an eye on {subject}! {reason}",
 	"gossip_secret": "Okay, keep this between us: {subject} {secret}! That's why they sneak out at night!",
-	"gossip_empty": "...Wait, never mind—thought I had a clue and it was literally just talk about bread!",
 	"gossip_reading": "{source} told me they're the {role}, and said {report}!",
 	"gossip_sighting": "{source} says {subject} was out on {block} {night}!",
 	"gossip_meeting": "{source} says {a} and {b} were talking at {place}, {when}!",
