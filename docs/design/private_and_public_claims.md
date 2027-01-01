@@ -82,6 +82,14 @@ So with the switch off this is a rare, sharp catch, and with it on it's a more c
 | The speaker explains, when the lie was the private one | "I didn't trust you with it yet." |
 | The speaker denies it | "I never told you that, {listener}. You've misheard me, or you'd like us to think so." |
 
+## The smallest useful fix
+
+Michael asked for no new features for now (Jan 1), and hasn't said whether this is one. If only part of it goes in, I'd pick this:
+- **Whoever was told something different suspects the speaker more** (Lantern; small).
+- **They say so at the meeting,** in one line, unless they trust the speaker (Beadle and Herald).
+
+The rest can wait: coming to you in private, the speaker's explanation, the clash on the board, evil weighing who has heard, and evil making it up.
+
 ## Questions for Michael
 
 1. **Should a friend keep quiet when it looks like hiding?** I'd say yes, if they trust the person.
