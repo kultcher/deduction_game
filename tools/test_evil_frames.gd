@@ -328,7 +328,10 @@ func _init() -> void:
 	# The kill: the Demon frame spared as the scapegoat was, the Minion frame half as much.
 	var parts_d: Dictionary = _kill_parts(w, df)
 	var parts_m: Dictionary = _kill_parts(w, sg)
-	check(is_equal_approx(float(parts_d.get("keep_demon_frame", 0.0)), Tuning.Evil.KILL_KEEP_SCAPEGOAT), "the Demon frame is spared at night as the scapegoat was")
+	# More so for each night a claimant worth killing has lived through, unless their reading named the Demon (Michael, Dec 13; test_spared_frame): this
+	# deal's may have claimed already.
+	var outlived: int = 0 if Evil.intel_threat(w.demon(), df) > 0.0 else Evil.spared_frame_nights(w, w.by_id[df])
+	check(is_equal_approx(float(parts_d.get("keep_demon_frame", 0.0)), Tuning.Evil.KILL_KEEP_SCAPEGOAT * (1.0 + Tuning.Evil.SPARED_FRAME_NIGHT_GROWTH * outlived)), "the Demon frame is spared at night as the scapegoat was (%d nights outlived)" % outlived)
 	check(is_equal_approx(float(parts_m.get("keep_scapegoat", 0.0)), Tuning.Evil.KILL_KEEP_SCAPEGOAT * Tuning.Evil.MINION_FRAME_KILL_SPARE), "the Minion frame half as much")
 	# Votes: evil hangs either frame.
 	check(Evil.evil_vote(w, w.evil_team()[0], df, 0) == true or w.evil_team()[0].id == df, "evil votes to hang its Demon frame if the town turns on it")

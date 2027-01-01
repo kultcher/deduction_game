@@ -51,6 +51,10 @@
 ##   presented ungraded (no lift), and what the badge adds must also keep 0.4 of what it added on
 ##   day 1. The case's own push can hold the first floor up by itself: with the lift switched off on
 ##   day 5 alone, greta still kept half of day 1's move (Claude review of #1251, Dec 22).
+##   Someone whose push is below zero by no more than 0.05 still counts for that share, and for covering the day, though not for the first floor or
+##   "never backward" (Lantern, Jan 1; #1747): what the badge adds doesn't depend on what the cards say together. Seed 100058, day 4: once the
+##   Psychologist's bluff changed what's said there, Lian's -0.01 left the day with nobody, and none of some 450 deals searched from 100001 on covered it. For the
+##   first floor they stay out: seed 100056, day 3, Edda at -0.01 was moved on day 1 as much by the cards together as by the badge.
 ##   The acting layer weakens nothing on day k (the presentation refreshes the cited cards, and
 ##   the lift fades from the day the case is stored, day k); the residual decline is the judge's:
 ##   by then the listener holds more cards and the same ones add less (Lantern, Dec 16; today's arm
@@ -60,12 +64,18 @@
 ##   fault in play, the case hardly moved anyone on day 1, which leaves that check nothing to measure against). 100162: day 2
 ##   +0.0118, day 1 -0.0039. 100165: days 3 to 5 +0.0170, +0.0219 and +0.0491, day 1 +0.0005. Under the lift 100162 passed;
 ##   100165 wasn't run. Read this before widening the search.
+## And once people came out on days of their own (#1751; Jan 1, deals 100001 to 100480 searched), more that fail:
+##   Under today's judge only, which the game never uses, and not traced: 100088, 100150, 100408 and 100424, each on "moves no more than day 1".
+##   Under the lift, "never backward": 100441 on days 4 and 5, 100462 on days 3 and 5, and 100093 on day 5 until #1737 changed its play. The
+##   badge lifts what speaks for the accused, in the night's evidence the case cites from, as well as what speaks against them (traced by Lantern).
+##   Whether it should is with Michael. Read this before choosing other towns.
 extends SceneTree
 
 const S = preload("res://tools/agency_scenarios.gd")
 const Connections = preload("res://workshop/connections.gd")
 const CaseLift = preload("res://game/case_lift.gd")
 const Seeds = preload("res://tools/fixture_seeds.gd")
+const Mind = preload("res://sim/mind.gd")
 const MindMeeting = preload("res://sim/mind_meeting.gd")
 const GameBoard = preload("res://game/game_board.gd")
 const Caches = preload("res://workshop/caches.gd")
@@ -75,11 +85,13 @@ const DEALS = 3
 ## Deals that fitted, found with the search below, under each rule. Tried first; where play has since changed one, or they no longer cover
 ## every day or give a comparison with today's judge, the search goes on from the start, which took a quarter of the suite's time once the
 ## Night Watch switch (#1642) had put two of them out of date (Dec 29), and again half of it, past CI's limit on a slow machine, once the Clerk's
-## lead had changed 100502 (Dec 30). Under the first rule 100029 gives the comparison and day 3, 100056 day 5 and 100058 day 4; under the
-## second 100129 gives the comparison. A run that goes on to other towns prints them: put those that fit here.
-const FOUND = {true: [100029, 100056, 100058], false: [100129, 100105]}
+## lead had changed 100502 (Dec 30). Once people came out on days of their own (#1751), 100029 and 100056 no longer fitted either. Under the
+## first rule 100093 comes first: it gives the comparison, on every day, and each late day a listener. A run that goes on to other towns prints
+## them: put those that fit here.
+const FOUND = {true: [100093, 100104, 100055], false: [100093, 100121]}
 const SEARCH = 160
 const LAST_DAY = 5
+const SLIGHT = 0.05  # how far below zero the case's push on someone may be for the badge's floor still to count them
 const BADGES = ["strong", "moderate"]
 
 var today: Dictionary = {}  # seed -> {moved: today's move by day, target}, under today's judge
@@ -165,12 +177,12 @@ func _open(rows: Array, i: int, l: String) -> bool:
 
 
 ## Why this listener counts in none of a later day's checks, or "".
-func _why_out(rows: Array, i: int, l: String) -> String:
+func _why_out(rows: Array, i: int, l: String, slight: float = 0.0) -> String:
 	if bool(rows[i][l].proved):
 		return "knows for certain that the accused is good"
 	if not rows[0].has(l) or rows[0][l].shift <= 0.01:
 		return "day 1's telling didn't move them either"
-	if rows[i][l].push < 0.0:
+	if rows[i][l].push < -slight:
 		return "weighed together, the case's cards say less against the accused than they do apart, %+.2f" % rows[i][l].push
 	return "already past the case's level" if rows[i][l].susp_before >= rows[0][l].susp_after else ""
 
@@ -240,8 +252,11 @@ func _deal(seed_v: int) -> bool:
 			onward[i + 1] = int(onward.get(i + 1, 0)) + on.size()
 			if i >= 2:
 				# The same listeners, and only those the case still has something to bring (see the header).
-				var ids: Array = on.filter(func(l): return not rows[i][l].together)
-				for l in on:
+				# With them, for the badge's floor alone and for covering the day: anyone left out only because the cards say a hair less together
+				# than apart. What the badge adds doesn't depend on that (Lantern, Jan 1; #1747).
+				var near: Array = rows[i].keys().filter(func(l): return _why_out(rows, i, l, SLIGHT) == "")
+				var ids: Array = near.filter(func(l): return not rows[i][l].together)
+				for l in near:
 					if not l in ids:
 						print("    day %d: %s had already put the case's cards together, moved %+.4f from %.4f" % [i + 1, l, rows[i][l].shift, rows[i][l].susp_before])
 				# What the cited evidence is worth to each of them that day, against day 1 (see the header).
@@ -254,9 +269,11 @@ func _deal(seed_v: int) -> bool:
 					print("    day %d: every listener had already come to the case's level, had put its cards together, or holds what it cites as speaking for the accused" % (i + 1))
 					continue
 				owed[i + 1] = int(owed.get(i + 1, 0)) + ids.size()
-				var now: float = S.mean(ids.map(func(l): return float(rows[i][l].shift)))
-				var first: float = S.mean(ids.map(func(l): return float(rows[0][l].shift) * float(worth[l])))
-				print("    day %d: %s move %+.4f, against %+.4f on day 1, at that worth" % [i + 1, ", ".join(PackedStringArray(ids)), now, first])
+				var whole: Array = ids.filter(func(l): return l in on)  # the overall floor's: nobody below zero, however slightly
+				var now: float = S.mean(whole.map(func(l): return float(rows[i][l].shift)))
+				var first: float = S.mean(whole.map(func(l): return float(rows[0][l].shift) * float(worth[l])))
+				if not whole.is_empty():
+					print("    day %d: %s move %+.4f, against %+.4f on day 1, at that worth" % [i + 1, ", ".join(PackedStringArray(whole)), now, first])
 				var added: Array = []
 				var raw: float = 0.0  # what the badge adds on day 1, before it's scaled to day k's worth
 				for d in [0, i]:
@@ -269,12 +286,13 @@ func _deal(seed_v: int) -> bool:
 					if d == 0:
 						raw = S.mean(ids.map(func(l): return float(rows[0][l].shift) - float(plain[0][l].shift)))
 					added.append(S.mean(ids.map(func(l): return (float(rows[d][l].shift) - float(plain[d][l].shift)) * (float(worth[l]) if d == 0 else 1.0))))
-				print("      of that, the badge adds %+.4f, against %+.4f on day 1 (%+.4f before scaling to that worth)" % [added[1], added[0], raw])
+				print("    day %d: the badge adds %+.4f for %s, against %+.4f on day 1 (%+.4f before scaling to that worth)" % [i + 1, added[1], ", ".join(PackedStringArray(ids)), added[0], raw])
 				# The unscaled figure (Lantern, Dec 29): this only shows that the badge did something on day 1, so that the floor below
 				# has something to hold. Scaled, it fails wherever the evidence has faded: seed 100129, Kiran on day 4, 0.0041.
 				check(raw > 0.01, "seed %d: the badge adds something on day 1 (%+.4f)" % [seed_v, raw])
 				check(added[1] >= 0.4 * added[0], "seed %d: day %d keeps at least 0.4 of what the badge added on day 1 (%+.4f vs %+.4f)" % [seed_v, i + 1, added[1], added[0]])
-				check(now >= 0.4 * first - 0.005, "seed %d: day %d keeps at least 0.4 of day 1's move for %s (%+.4f vs %+.4f)" % [seed_v, i + 1, str(ids), now, first])
+				if not whole.is_empty():
+					check(now >= 0.4 * first - 0.005, "seed %d: day %d keeps at least 0.4 of day 1's move for %s (%+.4f vs %+.4f)" % [seed_v, i + 1, str(whole), now, first])
 		else:
 			_backward(seed_v, i, rows)
 			# Over those it still has something to bring, on both days, as for the floors above (_together; Lantern, Dec 29). Someone who had already put
@@ -352,6 +370,10 @@ func _replay(seed_v: int, k: int, ungraded: bool = false):
 		CaseLift.presentation_cat(g, card)
 		for key in CaseLift._cache:
 			CaseLift._cache[key] = ""
+	# Everyone takes in what the meeting has said so far, as each speaker does before their turn, or it's counted as the case's doing (Lantern,
+	# Jan 1): seed 100441, day 5, where somebody had just cited readings that speak for the accused, and half of the fall was that.
+	for l in lids:
+		Mind.flush_beliefs(g.w, g.w.by_id[l])
 	# Proof only, not a suspicion of zero: that's also where one far below its start is cut off (Michael, Dec 24; seed 100065).
 	var proved: Dictionary = {}
 	var together: Dictionary = {}

@@ -308,6 +308,11 @@ static func can_check(w, x: Dictionary) -> bool:
 ## an alibi, and words that point at an evil soul (a reading naming one, a sighting of one out)
 ## outweigh the rest. Ties are the Storyteller's draw.
 static func weightiest(w, stmts: Array, st) -> Array:
+	return by_weight(w, stmts, st).slice(0, 2)
+
+
+## All of `stmts` in that order. `draws` has the stream the ties are drawn from: the Storyteller, or the world for evil's own choice.
+static func by_weight(w, stmts: Array, draws) -> Array:
 	var Gifts = load("res://sim/gifts.gd")
 	var scored: Array = []
 	for x in stmts:
@@ -321,49 +326,70 @@ static func weightiest(w, stmts: Array, st) -> Array:
 			named = ps.get("subject", [])
 		if named.any(func(id): return w.by_id.has(str(id)) and w.by_id[str(id)].is_evil()):
 			sc += 2.0
-		scored.append([sc, st.rng.randf(), x])
+		scored.append([sc, draws.rng.randf(), x])
 	scored.sort_custom(func(a, b): return a[0] > b[0] if a[0] != b[0] else a[1] < b[1])
-	return [scored[0][2], scored[1][2]]
+	return scored.map(func(s): return s[2])
 
 
+## Evil's bluff, from what was really said that day: the first of these that fits (Michael, Dec 30 and 31; docs/roles/psychologist.md, "Evil's side"):
+##   1. usually, bus a teammate hanged that day or given up on (given_up): something false they said, beside a good person's words;
+##   2. its frame's words, beside those of whoever the town trusts most, so that the doubt falls on the frame;
+##   3. now and then, that nothing was false; never when a teammate's lie was among what it heard, since a caught lie would undo it;
+##   4. two good people's words: those that hurt evil first, and readings before sightings.
 func generate_bluff_reading(w, n, _plan: Dictionary, s: String, _mate, _asked: Array) -> Dictionary:
 	if w.day < 1:
 		return {}
-	var todays: Array = n.heard_statements.filter(func(x): return int(x.get("day_heard", -1)) == w.day)
+	var Evil = load("res://sim/evil.gd")
+	var todays: Array = n.heard_statements.filter(func(x): return int(x.get("day_heard", -1)) == w.day and w.by_id.has(_speaker(x)))
 	if todays.size() < STATEMENTS_NEEDED:
 		return {}   # as a real one, or its reading would give it away (Michael, Dec 30)
-	var by_sg: Array = todays.filter(func(x): return str(x.get("public_stmt", {}).get("source", "")) == s)
-	var non_evil: Array = todays.filter(func(x):
-		var src_id: String = str(x.get("public_stmt", {}).get("source", ""))
-		return w.by_id.has(src_id) and not w.by_id[src_id].is_evil())
-	if not by_sg.is_empty():
-		var first_s: Dictionary = w.pick(by_sg)
-		var pool_other: Array = non_evil.filter(func(x): return str(x.get("fact_id", "")) != str(first_s.get("fact_id", "")))
-		if pool_other.is_empty():
-			pool_other = todays.filter(func(x): return str(x.get("fact_id", "")) != str(first_s.get("fact_id", "")))
-		if not pool_other.is_empty():
-			var second_s: Dictionary = w.pick(pool_other)
-			var pair_b: Array = w.shuffled([first_s, second_s])
-			var entry_b: Dictionary = _pair_reading_dict(w.day, pair_b[0], pair_b[1], false, "evil fabrication")
-			entry_b.erase("true")
-			entry_b.erase("why")
-			return {"entry": entry_b, "why": "named the words of %s, evil's scapegoat, as a likely lie" % s}
-	# A fellow evil's lie was among what it heard: swearing nobody lied would give the day a
-	# clean bill that a caught lie undoes (the Dowser's guideline, #160: stay close to the
-	# truth). With two good people's words to hand it casts doubt on those instead.
-	var ally_lied: bool = todays.any(func(x):
-		var src_id: String = str(x.get("public_stmt", {}).get("source", ""))
-		return bool(x.get("is_false", false)) and src_id != n.id and w.by_id.has(src_id) and w.by_id[src_id].is_evil())
-	if non_evil.size() >= 2 and (ally_lied or w.chance(0.6)):
-		var sh_ne: Array = w.shuffled(non_evil)
-		var entry_ne: Dictionary = _pair_reading_dict(w.day, sh_ne[0], sh_ne[1], false, "evil fabrication")
-		entry_ne.erase("true")
-		entry_ne.erase("why")
-		return {"entry": entry_ne, "why": "cast doubt on two good people's words from %s" % content().spoken_day(w.day)}
-	var entry_nf: Dictionary = _none_false_dict(w.day, false, "evil fabrication")
-	entry_nf.erase("true")
-	entry_nf.erase("why")
-	return {"entry": entry_nf, "why": "swore nobody lied on %s" % content().spoken_day(w.day)}
+	var T: Dictionary = Tuning.Roles.PSYCHOLOGIST
+	var good: Array = todays.filter(func(x): return not w.by_id[_speaker(x)].is_evil())
+	var team_lies: Array = todays.filter(func(x): return bool(x.get("is_false", false)) and _speaker(x) != n.id and w.by_id[_speaker(x)].is_evil())
+	var spent: Array = team_lies.filter(func(x): return _speaker(x) == str(w.executed_today) or given_up(w, n, w.by_id[_speaker(x)]))
+	if not spent.is_empty() and not good.is_empty() and w.decision_roll(n, "psychologist_bus", T.bluff_bus_chance, {"lies": spent.size()}):
+		var lie: Dictionary = w.pick(spent)
+		var bused = w.by_id[_speaker(lie)]
+		var r: Dictionary = _bluff_pair(w, lie, w.pick(good), "named a lie told by %s, its own teammate, who was %s, to look like a real Psychologist" % [bused.id, "hanged that day" if bused.id == str(w.executed_today) else "past saving"])
+		r.entry["bused"] = bused.id   # meant to be suspected: FabricationCheck.assess doesn't count it against the lie
+		return r
+	var framed: Array = todays.filter(func(x): return _speaker(x) == s)
+	if s != "" and not framed.is_empty():
+		var first: Dictionary = w.pick(framed)
+		var beside: Array = good.filter(func(x): return _speaker(x) != s)
+		if beside.is_empty():
+			beside = todays.filter(func(x): return str(x.fact_id) != str(first.fact_id))
+		# What evil can see of the town's trust: the least talk against the speaker.
+		var heat: Callable = func(x): return Evil.public_heat(w, w.by_id[_speaker(x)])
+		var least: float = beside.map(heat).min()
+		return _bluff_pair(w, first, w.pick(beside.filter(func(x): return heat.call(x) == least)), "named the words of %s, evil's scapegoat, as a likely lie" % s)
+	var clean: float = T.bluff_none_false_day1 if w.day == 1 else T.bluff_none_false_later
+	if team_lies.is_empty() and (good.size() < 2 or w.decision_roll(n, "psychologist_none_false", clean, {"day": w.day})):
+		var e: Dictionary = _none_false_dict(w.day, false)
+		e.erase("true")
+		return {"entry": e, "why": "swore nobody lied on %s" % content().spoken_day(w.day)}
+	if good.size() < 2:
+		return {}   # a teammate's lie is out, and there aren't two good people's words to doubt instead: it says it has no reading
+	var ranked: Array = by_weight(w, good, w)
+	var others: Array = ranked.filter(func(x): return _speaker(x) != _speaker(ranked[0]))
+	return _bluff_pair(w, ranked[0], others[0] if not others.is_empty() else ranked[1], "cast doubt on two good people's words from %s" % content().spoken_day(w.day))
+
+
+static func _speaker(x: Dictionary) -> String:
+	return str(x.get("public_stmt", {}).get("source", ""))
+
+
+## A living teammate evil has given up on saving: a Minion the town is nearly sure of, as the Magistrate's bluff judges it (Beadle, Dec 31). Never the
+## Demon, nor a Scion, who may yet take its place.
+static func given_up(w, n, m) -> bool:
+	return m != n and m.alive and m.is_evil() and m.id != w.demon_id and m.role != "scion" and load("res://sim/invented_sightings.gd").nearly_sure(w, m.id)
+
+
+static func _bluff_pair(w, a: Dictionary, b: Dictionary, why: String) -> Dictionary:
+	var two: Array = w.shuffled([a, b])
+	var e: Dictionary = _pair_reading_dict(w.day, two[0], two[1], false)
+	e.erase("true")
+	return {"entry": e, "why": why}
 
 
 func fake_medium_reading(w, _n, dd, s: String, _sg, _d, _goods: Array, _other: Callable, e: Dictionary, _demon_implicated: bool) -> Dictionary:
