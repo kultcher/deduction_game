@@ -94,6 +94,7 @@ Matched deals, the same ones on main and with this.
 ## Tests
 
 - `test_reveal_timing` (86 checks), on the fast list.
+- `test_evil_frames`: its deal's Demon frame is now a Seer who has claimed and outlived a kill night, whom the Demon spares harder (Michael, Dec 13). The check allows for that.
 - `test_coroner_judge` asks its question over 30 fixed deals in place of ten, since fewer listeners had heard enough by day 2 (Lantern told).
 - Suites that checked the old timing now check the new one: `test_conversation_gifts`, `test_coroner`, `test_npc_chatter`, `test_podium_reading`, `test_roles_dead`, `test_roles_official`,
   `test_roles_registry`.
