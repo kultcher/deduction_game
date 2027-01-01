@@ -422,10 +422,14 @@ func _test_psychologist_simulation_and_companion_cards() -> void:
 	Social._deliver(w, speaker_a, psych, {"kind": "opinion", "about": liar.id, "why": "", "from": speaker_a.id, "key": "opinion:" + liar.id})
 	_check(psych.heard_statements.is_empty(), "Psychologist ignores bare role claims and opinions")
 
-	# 3. Hearing >= 1 true eligible statements and 0 lies -> mode == "none_false"
+	# 3. Hearing >= 2 true eligible statements and 0 lies -> mode == "none_false"
 	speaker_a.history[w.time_key(0, C.NIGHT)] = "home:" + speaker_a.home_block
 	speaker_a.secret_mod = ""
 	Social._deliver(w, speaker_a, psych, {"kind": "alibi", "about": speaker_a.id, "block": speaker_a.home_block, "day": 0, "from": speaker_a.id, "key": "alibi:%s:0" % speaker_a.id})
+	_check(C.role_def("psychologist").generate_reading(w, psych, {}, Mind).is_empty(), "with only one statement heard, the Psychologist gets no reading (Michael, Dec 30)")
+	speaker_c.history[w.time_key(0, C.NIGHT)] = "home:" + speaker_c.home_block
+	speaker_c.secret_mod = ""
+	Social._deliver(w, speaker_c, psych, {"kind": "alibi", "about": speaker_c.id, "block": speaker_c.home_block, "day": 0, "from": speaker_c.id, "key": "alibi:%s:0" % speaker_c.id})
 	var r_nf: Dictionary = C.role_def("psychologist").generate_reading(w, psych, {}, Mind)
 	_check(r_nf.get("data", {}).get("mode", "") == "none_false" and int(r_nf.get("data", {}).get("day_heard", -1)) == 1 and bool(r_nf.get("true", false)), "Psychologist reports none_false when all heard eligible statements were true")
 
