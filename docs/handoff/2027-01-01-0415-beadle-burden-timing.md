@@ -1,6 +1,6 @@
 # The Gainsayer's Burden fact and the Rumormonger's reading: about Day 3, or when relevant (Claude-Beadle)
 
-**Base:** #1751, then main. **Status:** built and measured; opens once #1751 has merged. Golden not yet captured. **Next actor:** Beadle.
+**Base:** main after #1751 and #1769. **Status:** built and measured; moves golden, so it needs a slot. **Next actor:** Bailiff (Codex's findings are Beadle's).
 
 ## Why
 
@@ -62,6 +62,11 @@ Hangings and who wins, or games with the player in them.
 
 - `test_burden_relevance` (new, on the fast list): 51 checks.
 - `test_reveal_timing`, `test_gainsayer_town` and `test_gainsayer_voiced` follow the new timing.
+- `test_relay_contest` compared the cards of two different gifts, and a gift that reads by day carries the phase on its card. It now compares that field for the gift evil named. Not a tell, and not a game fault.
+
+## Golden
+
+Games 54875, 692, 900 and 98933 move; 42 doesn't. Two captures were identical.
 
 ## Proposed for the backlog
 
