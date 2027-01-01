@@ -46,36 +46,70 @@ static func toll_parts_for(living: int, dead: int, executed_today: bool) -> Dict
 ## it has been told. A dull one rings by _toll_parts, and so does any with none of those Minions possible.
 static func tonight_parts(w, sx) -> Dictionary:
 	var minions: Array = w.case_script.minions if w.case_script != null else load("res://sim/script_def.gd").default_minions()
-	var spoilers: bool = "scion" in minions or "revenant" in minions
-	if float(sx.traits.get("insight", 0.5)) < Tuning.Roles.SEER.sharp_insight_threshold or not (spoilers or "poisoner" in minions):
+	if float(sx.traits.get("insight", 0.5)) < Tuning.Roles.SEER.sharp_insight_threshold or not (_spoilers(minions) or "poisoner" in minions):
 		return _toll_parts(w)
-	var T: Dictionary = Tuning.Roles.SEXTON
 	var living: int = w.living().size()
+	return _waiting_parts(living, w.npcs.size() - living, _spoilers(minions) and hanging_ahead(w, sx) != "", "poisoner" in minions and reading_ahead(w, sx) != "")
+
+
+## Whether one of `minions` can spoil a hanging.
+static func _spoilers(minions: Array) -> bool:
+	return "scion" in minions or "revenant" in minions
+
+
+static func _waiting_parts(living: int, dead: int, hanging: bool, reading: bool) -> Dictionary:
+	var T: Dictionary = Tuning.Roles.SEXTON
 	return {
 		"waits": -T.toll_waits,
-		"deaths": T.toll_per_dead * (w.npcs.size() - living),
+		"deaths": T.toll_per_dead * dead,
 		"few_left": T.toll_few_left if living <= 4 else 0.0,
-		"hanging": T.toll_hanging if spoilers and hanging_ahead(w, sx) != "" else 0.0,
-		"reading": T.toll_reading if "poisoner" in minions and reading_ahead(w, sx) != "" else 0.0,
+		"hanging": T.toll_hanging if hanging else 0.0,
+		"reading": T.toll_reading if reading else 0.0,
 	}
 
 
-## Whom the town looks settled on hanging next, by all that has been said in public, evil's talk included: it can't tell. "" for nobody.
+## The chance that a real Sexton has rung on one of `nights`, each {living, dead, executed_today}, as the town would reckon it: the average of a
+## dull one and one that waits, from the public record and the script's `minions` ([] when unknown). Whom that Sexton trusts or suspects
+## stays out of it, so the average of such nights stands in. Never quite sure, so an honest late ringer isn't damned (Lantern).
+static func rung_by(nights: Array, minions: Array) -> float:
+	var T: Dictionary = Tuning.Roles.SEXTON
+	var spoil: float = T.toll_hanging_nights if minions.is_empty() or _spoilers(minions) else 0.0
+	var poison: float = T.toll_reading_nights if minions.is_empty() or "poisoner" in minions else 0.0
+	var dull: float = 1.0
+	var waits: float = 1.0
+	for nt in nights:
+		var d: float = _odds(toll_parts_for(int(nt.living), int(nt.dead), bool(nt.executed_today)))
+		dull *= 1.0 - d
+		if spoil + poison <= 0.0:
+			waits *= 1.0 - d
+			continue
+		var p: float = 0.0
+		for h in [true, false]:
+			for r in [true, false]:
+				p += (spoil if h else 1.0 - spoil) * (poison if r else 1.0 - poison) * _odds(_waiting_parts(int(nt.living), int(nt.dead), h, r))
+		waits *= 1.0 - p
+	return minf(1.0 - lerpf(dull, waits, T.toll_sharp_share), T.toll_sure_at_most)
+
+
+static func _odds(parts: Dictionary) -> float:
+	return 1.0 / (1.0 + exp(-parts.values().reduce(func(a, b): return a + b, 0.0) * Tuning.Mind.SIGMOID_SLOPE))
+
+
+## Somebody the town has been talking against, evil's talk included since it can't tell, whom it also suspects itself: if they hang
+## tomorrow, a Scion could rise or a Revenant curse. "" for nobody. Hangings come most days, so the town's talk alone says little.
 static func hanging_ahead(w, sx) -> String:
 	var Evil = load("res://sim/evil.gd")
-	var best: String = ""
-	var top: float = Tuning.Roles.SEXTON.toll_settled_on
+	var T: Dictionary = Tuning.Roles.SEXTON
 	for x in w.living():
-		if x == sx:
+		if x == sx or load("res://sim/mind.gd").susp(sx, x.id) < T.toll_suspects:
 			continue
 		var talk: float = 0.0
 		for e in w.public_log:
 			if x.id in e["subjects"]:
 				talk += Evil._heat_of(e, x.id) * pow(Evil.HEAT_FADE, w.day - e["day"])
-		if talk >= top:
-			top = talk
-			best = x.id
-	return best
+		if talk >= T.toll_talked_of:
+			return x.id
+	return ""
 
 
 ## Somebody it trusts, and doesn't suspect, whose gift it has heard of and will read again tonight. "" for nobody.
@@ -152,14 +186,10 @@ func generate_bluff_reading(w, n, _plan: Dictionary, _s: String, _mate, _asked: 
 static func _fake_parts(w, n) -> Dictionary:
 	if float(n.traits.get("insight", 0.5)) < Tuning.Roles.SEER.sharp_insight_threshold:
 		return _toll_parts(w)
-	var T: Dictionary = Tuning.Roles.SEXTON
 	var living: int = w.living().size()
-	return {
-		"waits": -T.toll_waits,
-		"deaths": T.toll_per_dead * (w.npcs.size() - living),
-		"few_left": T.toll_few_left if living <= 4 else 0.0,
-		"covers": T.toll_covers if _poisoned_reader(w, n) else 0.0,
-	}
+	var parts: Dictionary = _waiting_parts(living, w.npcs.size() - living, false, false)
+	parts["covers"] = Tuning.Roles.SEXTON.toll_hanging if _poisoned_reader(w, n) else 0.0
+	return parts
 
 
 ## Whether evil's Poisoner struck somebody tonight whom it knows to read every night.
