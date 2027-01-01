@@ -65,3 +65,14 @@ func _run(w, voter, mate) -> void:
 	check(not MindVote._evil_means_to_hang(w, voter, mate.id, false), "and never hangs one its good self wouldn't")
 	_accused(w, w.demon_id, 5)
 	check(not MindVote._evil_means_to_hang(w, voter, w.demon_id, true), "but with no Scion, always the Demon")
+
+	# What the count says when it comes to them (Codex on #1802).
+	var order: Array = w.vote_order(mate.id)
+	var seat: int = order.find("player")
+	check(seat > 0 and seat < order.size() - 2, "(setup) people vote before the player's seat and after it")
+	check(MindVote._cast_before(w, w.by_id[order[0]], mate.id) == 1, "the first asked: only the player's vote is in, declared up front")
+	check(MindVote._cast_before(w, w.by_id[order[seat + 1]], mate.id) == seat + 1, "after the player's seat, it's counted once, not twice")
+	var need: int = w.vote_threshold()
+	check(MindVote._would_block(w, need) and not MindVote._would_block(w, need - 1), "enough votes put a nominee on an empty block")
+	w.meeting["block_count"] = need
+	check(not MindVote._would_block(w, need) and MindVote._would_block(w, need + 1), "level with whoever is there isn't enough: a tie hangs nobody")

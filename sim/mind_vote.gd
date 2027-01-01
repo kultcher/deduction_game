@@ -86,7 +86,7 @@ static func _vote_impl(w, v, nominee: String, nominator: String, player_yes: boo
 		var mate_pivot: float = 1.0 if pivot >= 1.0 else (Tuning.Meeting.EVIL_VOTE_LANDSLIDE_PIVOT if landslide else Tuning.Meeting.EVIL_VOTE_NONPIVOTAL_TEAMMATE)
 		var stakes: float = _evil_vote_stakes(w, v, nominee, evil_yes, pivot, mate_pivot, rescue)
 		if Evil.is_teammate(w, v, nominee) and not evil_yes:
-			stakes = Evil.worth_saving(w, nominee, stakes, yes_so_far + int(player_yes), my_idx + 1 if my_idx >= 0 else 0, have >= target_votes)
+			stakes = Evil.worth_saving(w, nominee, stakes, have, _cast_before(w, v, nominee), _would_block(w, have))
 		var detail = "%s on %s (good self: %s)" % ["YES" if evil_yes else "no", nominee, "yes" if sh_yes else "no"]
 		return evil_yes if evil_override(w, v, "vote", stakes, 0.6, detail) else sh_yes
 	if refresh:
@@ -585,6 +585,18 @@ static func _evil_means_to_hang(w, v, nominee: String, good_yes: bool) -> bool:
 	if Evil.is_teammate(w, v, nominee) and not evil_yes:
 		stakes = Evil.worth_saving(w, nominee, stakes)   # so that what it says fits how it will vote
 	return evil_yes if evil_override(w, v, "vote", stakes, 0.6, "what it means to do") else good_yes
+
+
+## How many votes are in when it comes to `v`: everyone counted before them, and the player's, which is declared first wherever their seat is (Codex on #1802).
+static func _cast_before(w, v, nominee: String) -> int:
+	var order: Array = w.vote_order(nominee)
+	var at: int = order.find(v.id)
+	return order.slice(0, at).filter(func(id): return id != "player").size() + 1 if at >= 0 else 0
+
+
+## Whether `count` votes put a nominee on the block. Level with whoever is there, nobody hangs (World.vote_pending; Codex on #1802).
+static func _would_block(w, count: int) -> bool:
+	return count >= w.vote_threshold() and count > int(w.meeting.get("block_count", 0))
 
 
 ## `f` with every decision draw fixed at `draw`, and only for `f`: the next voter is looked at with the

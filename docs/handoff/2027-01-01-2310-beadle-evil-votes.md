@@ -52,7 +52,7 @@ Seven-person games, games with nobody playing, and this together with tactical v
 
 ## Tests
 
-The 36 suites that touch votes, cases and evil's play pass. `test_worth_saving` (new): 10 checks. It takes too long for the fast list, so it runs on main and the nightly run.
+The 36 suites that touch votes, cases and evil's play pass. `test_worth_saving` (new): 15 checks. It takes too long for the fast list, so it runs on main and the nightly run.
 
 ## Golden
 
