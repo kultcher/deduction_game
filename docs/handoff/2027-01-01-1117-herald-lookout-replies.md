@@ -13,9 +13,12 @@ seen walking." The 45 lines are approved (Michael, Jan 1).
 - A Lookout often names several people, so the reply is about the one worth remarking on: a clash first, then someone
   unclaimed, then someone who fits. Ties go to whoever the speaker suspects more.
 - Only what the town has heard claimed is used. What they believe changes exactly as before; only the reply differs.
+- A claim fits only on a night the gift could go out by the town's rules: a Confessor or an ordinary Warden clashes on the
+  first night, a Medium before the Demon has killed, and an Unrequited once the spell has broken before the town (Bailiff's
+  review).
 - The dead, the speaker and a Lookout that saw nobody go out get the replies they had.
 
-**Measured:** golden identical at tolerance 0 on all five seeds, with main merged. test_present_card (26 checks, new
+**Measured:** golden identical at tolerance 0 on all five seeds, with main merged. test_present_card (33 checks, new
 ones for these replies), test_dialogue_voices, test_dialogue, test_answer_disclosure, test_player_words,
 test_taking_stock and test_npc_questions pass.
 

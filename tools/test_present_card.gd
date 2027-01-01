@@ -140,6 +140,27 @@ func _who_was_out(g, found: Dictionary) -> void:
 	tell.call(a, "medium")
 	var early: Dictionary = {"source": "player", "kind": "sighting", "vigil": true, "day": 0, "subject": [a.id]}
 	check(line.call("clash", a, "medium") in Questions.seen_reply(g.w, n, early).text, "a Medium has nowhere to go before the Demon has killed")
+	# The nights a gift keeps in by the town's rules (Claude-Bailiff on #1778).
+	var on := func(night: int) -> String: return Questions.seen_reply(g.w, n, {"source": "player", "kind": "sighting", "vigil": true, "day": night, "subject": [a.id]}).text
+	tell.call(a, "confessor")
+	check(line.call("clash", a, "confessor") in on.call(0), "a Confessor stays in on the first night: %s" % on.call(0))
+	check(line.call("fits", a, "confessor") in on.call(1), "and goes out from the next")
+	tell.call(a, "warden")
+	var guards: int = C.role_def("warden").first_guard_night(g.w)
+	check(line.call("fits", a, "warden") in on.call(guards), "a Warden's out from its first guard (night %d)" % guards)
+	if guards > 0:
+		check(line.call("clash", a, "warden") in on.call(guards - 1), "and not before it")
+	check(guards > 0, "this town's Warden starts after the first night, so that was tried")
+	# An Unrequited claimed to the town explains it, until the spell breaks before the town. The claim is put in by hand: this town may hold no such love.
+	tell.call(a, "clerk")
+	g.w.burden_claims["unrequited:public"] = g.w.burden_claims.get("unrequited:public", []) + [a.id]
+	check(voice.question_seen_fits.format({"subject": a.name, "role": C.secret_name("unrequited")}) in on.call(2), "an Unrequited goes out every night")
+	a.dialogue_memory["unrequited_spell_broken"] = true
+	a.dialogue_memory["unrequited_spell_broken_day"] = 2
+	check(line.call("clash", a, "clerk") in on.call(2), "until the spell breaks")
+	a.dialogue_memory.erase("unrequited_spell_broken")
+	a.dialogue_memory.erase("unrequited_spell_broken_day")
+	g.w.burden_claims["unrequited:public"] = g.w.burden_claims["unrequited:public"].filter(func(x): return x != a.id)
 	check(Questions.seen_reply(g.w, n, {"source": "player", "kind": "sighting", "vigil": true, "day": 1, "subject": [n.id]}).is_empty(), "nothing to say of themselves this way: it's put to them, as before")
 	check(Questions.seen_reply(g.w, n, {"source": a.id, "kind": "sighting", "day": 1, "subject": [b.id]}).is_empty(), "nor of anyone else's sighting")
 

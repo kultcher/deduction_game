@@ -494,7 +494,8 @@ static func seen_reply(w, n, card: Dictionary) -> Dictionary:
 		var role: String = told.get(str(id), "")
 		var kind: String = "unclaimed"
 		var called: String = ""
-		if str(id) in w.burden_claims.get("unrequited:public", []):   # goes out to their beloved's door, whatever their gift
+		# Out to their beloved's door whatever their gift, until the spell breaks before the town (Claude-Bailiff on #1778).
+		if str(id) in w.burden_claims.get("unrequited:public", []) and not preload("res://sim/borrowed_face.gd")._visits_ended(w.by_id[str(id)], night):
 			kind = "fits"
 			called = C.secret_name("unrequited")
 		elif C.ROLES.has(role):
@@ -512,10 +513,11 @@ static func seen_reply(w, n, card: Dictionary) -> Dictionary:
 	return _mind().say_voiced(n, "question_seen_" + best.kind, plain, {"subject": name, "role": best.role})
 
 
-## Whether a gift could have taken its holder out on `night`: a Medium has no hearth to sit at before the Demon has killed.
+## Whether a gift could have taken its holder out on `night`, by the town's rules (BorrowedFace.walks_on: no Confessor on the first night,
+## say, nor a Warden before its first guard; Claude-Bailiff on #1778). A gift that walks only some nights could have, any night.
 static func _takes_out(w, role: String, night: int) -> bool:
-	if role == "medium":
-		return w.npcs.any(func(m): return not m.alive and m.death_cause == "demon" and int(m.death_day) < night)
+	if bool(C.ROLES.get(role, {}).get("night_walk", false)):
+		return preload("res://sim/borrowed_face.gd").walks_on(w, role, night)
 	return preload("res://workshop/lamp_answer.gd").walks(role)
 
 
