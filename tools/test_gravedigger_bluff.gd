@@ -33,6 +33,7 @@ func _init() -> void:
 	var digger = evil[0]
 	var hanged = good[0]
 	hanged.claimed_role = "medium"
+	hanged.claim_public = true
 	w.executed_today = hanged.id
 	var voters: Array = good.slice(1).map(func(n): return n.id) + evil.map(func(n): return n.id)
 	var role_def = C.role_def("gravedigger")
@@ -72,6 +73,20 @@ func _init() -> void:
 	var timid: Dictionary = run.call(half, n_votes - half, 0.0, true)
 	check(bold.framed > timid.framed, "a bolder evil NPC frames more often (%.2f against %.2f)" % [bold.framed, timid.framed])
 	check(sure.framed + sure.confirmed > 0.999, "every report is a Minion or their own claim")
+
+	# A gift the hanged named to the player alone: evil never heard it, so it can only guess (Michael, Dec 31: what the player knows never affects what NPCs
+	# do among themselves). Once they've told evil itself, in private, it can confirm it.
+	hanged.claim_public = false
+	hanged.max_tier = 3
+	# Its roll to frame them is set to no, so that what it knows decides the rest.
+	w.decision_draw_override = func(_d, _p, _who, topic, _target, _event, draw, _n): return 1.0 if topic == "gravedigger_frame" else draw
+	var confirms := func() -> bool: return "confirmed" in str(role_def.generate_bluff_reading(w, digger, {"bluffs": {}}, "", null, []).why)
+	var entry := {"data": {"executed": hanged.id, "role": "clerk"}}
+	check(not confirms.call() and not role_def.bluff_alternatives(w, digger, {"bluffs": {}}, "", null, entry).any(func(x): return "own claim" in str(x.why)), "told only to the Demonologist, their gift isn't evil's to confirm")
+	digger.intel["test_claim"] = {"kind": "heard_claim", "about": hanged.id, "teller": hanged.id, "role": "medium", "day": w.day}   # as a private telling leaves it
+	check(confirms.call() and role_def.bluff_alternatives(w, digger, {"bluffs": {}}, "", null, entry).any(func(x): return "own claim" in str(x.why)), "told to evil in private, it is")
+	digger.intel.erase("test_claim")
+	w.decision_draw_override = Callable()
 
 	# A hanged teammate: covered with their bluff, or named as their true role (Michael, Nov 18:
 	# a Demon or Scion leans toward blending in on its first reading, a Minion toward covering).
