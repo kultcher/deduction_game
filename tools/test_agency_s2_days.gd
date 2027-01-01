@@ -56,6 +56,9 @@
 ##   fault in play, the case hardly moved anyone on day 1, which leaves that check nothing to measure against). 100162: day 2
 ##   +0.0118, day 1 -0.0039. 100165: days 3 to 5 +0.0170, +0.0219 and +0.0491, day 1 +0.0005. Under the lift 100162 passed;
 ##   100165 wasn't run. Read this before widening the search.
+##   Three more once people came out on days of their own (#1751; Jan 1, deals 100001 to 100320 searched). Under today's judge only, 100088 (day 2
+##   +0.0663, day 1 +0.0252) and 100150 (day 5 +0.0406, day 1 +0.0225). Under the lift, 100093, day 5: the case moves Constance back 0.0997, when
+##   what it cites has come to speak for the accused to them (-1.72, from +1.06 on day 1) but the case's own push on them hasn't. Lantern is asked.
 extends SceneTree
 
 const S = preload("res://tools/agency_scenarios.gd")
@@ -71,9 +74,10 @@ const DEALS = 3
 ## Deals that fitted, found with the search below, under each rule. Tried first; where play has since changed one, or they no longer cover
 ## every day or give a comparison with today's judge, the search goes on from the start, which took a quarter of the suite's time once the
 ## Night Watch switch (#1642) had put two of them out of date (Dec 29), and again half of it, past CI's limit on a slow machine, once the Clerk's
-## lead had changed 100502 (Dec 30). Under the first rule 100029 gives the comparison and day 3, 100056 day 5 and 100058 day 4; under the
-## second 100129 gives the comparison. A run that goes on to other towns prints them: put those that fit here.
-const FOUND = {true: [100029, 100056, 100058], false: [100129, 100105]}
+## lead had changed 100502 (Dec 30). Once people came out on days of their own (#1751), 100029 and 100056 no longer fitted either. Under the
+## first rule 100104 gives the comparison and days 3 and 4, 100055 day 5, and 100286 is a Strong case; under the second either gives the
+## comparison. A run that goes on to other towns prints them: put those that fit here.
+const FOUND = {true: [100104, 100055, 100286], false: [100093, 100121]}
 const SEARCH = 160
 const LAST_DAY = 5
 const BADGES = ["strong", "moderate"]
