@@ -1,4 +1,4 @@
-## Evil and the Dowser (experimental; Michael, Dec 24): its made-up answers, the frame they go to, and how evil, which
+## Evil and the Dowser (Michael, Dec 24): its made-up answers, the frame they go to, and how evil, which
 ## knows its own team, judges a real Dowser's readings.
 ##   godot --headless --path . --script res://tools/test_dowser_bluff.gd
 extends SceneTree
@@ -84,11 +84,11 @@ func _run() -> void:
 	# What it says of the frames.
 	var no_df: Dictionary = {"role": "dowser", "day": w.day, "data": {"group": [found.df.id, good[0].id], "block": "market", "yes": false}}
 	check(not EvilFrames.clears_demon_frame(w, no_df), "a 'no' about the Demon frame doesn't clear it: the Demon isn't read")
-	check(EvilFrames.clears_demon_frame(w, {"role": "dowser", "day": w.day, "data": {"group": [found.df.id, good[0].id], "block": "market", "count": 0}}), "(a Dowser's 0 does)")
+	check(EvilFrames.clears_demon_frame(w, {"role": "confessor", "day": w.day, "data": {"target": found.df.id, "good": true}}), "(a Confessor who found them good does)")
 	# The same passed on by a Medium (Codex on #1401).
 	var relayed := func(entry: Dictionary) -> Dictionary: return {"role": "medium", "day": w.day, "fake": true, "shared": true, "data": {"dead": good[2].id, "item": {"type": "reading", "entry": entry}}}
 	check(not EvilFrames.clears_demon_frame(w, relayed.call(no_df)), "nor when a Medium passes it on")
-	check(EvilFrames.clears_demon_frame(w, relayed.call({"role": "dowser", "day": w.day, "data": {"group": [found.df.id, good[0].id], "block": "market", "count": 0}})), "(a relayed Dowser's 0 does)")
+	check(EvilFrames.clears_demon_frame(w, relayed.call({"role": "confessor", "day": w.day, "data": {"target": found.df.id, "good": true}})), "(a relayed one does)")
 	# Injected: a told reading in the liar's log, to read back what evil has called someone.
 	liar.info_log.append({"role": "dowser", "day": w.day, "fake": true, "shared": true, "data": {"group": [good[0].id, good[1].id, good[2].id], "block": "market", "yes": true}})
 	check(EvilFrames.called_as(w, good[0].id) == "", "a 'yes' over three calls none of them a Minion")

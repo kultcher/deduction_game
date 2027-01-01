@@ -10,7 +10,6 @@ const Tuning = preload("res://sim/tuning.gd")
 const ScriptDef = preload("res://sim/script_def.gd")
 const C = preload("res://sim/content.gd")
 const Social = preload("res://sim/social.gd")
-const Frames = preload("res://sim/evil_frames.gd")
 const Mind = preload("res://sim/mind.gd")
 const Caches = preload("res://workshop/caches.gd")
 
@@ -32,9 +31,9 @@ func _init() -> void:
 		_threshold()
 		_repeat_reading(true)
 		_repeat_reading(false)
-		_seer(false, true)
-		_seer(true, true)
-		_seer(true, false)
+		_archivist(false, true)
+		_archivist(true, true)
+		_archivist(true, false)
 		_veteran()
 		_lamplighter()
 	print("Own gift doubt: %d checks, %d failures" % [checks, fails])
@@ -50,7 +49,7 @@ func _threshold() -> void:
 	check(SourceDoubt.doubts_own_gift(n) == [2, 3], "include equality and above in chronological order")
 
 
-func _deal(sc, seer: bool = false) -> Dictionary:
+func _deal(sc, archivist: bool = false) -> Dictionary:
 	Caches.clear_all()
 	sc.secrets = ["unrequited"]  # isolate poison from Delusion, Marked and Ill-Omened
 	if not sc.ok(7):
@@ -60,8 +59,12 @@ func _deal(sc, seer: bool = false) -> Dictionary:
 		var n = g.w.living_with_role("dowser")
 		if n == null or n.poisoned or not n.info_log.is_empty():
 			return {}
-		if seer and Frames.bluff_target(g.w, "seer") in ["", n.id]:
-			return {}
+		if archivist:
+			# An evil Archivist who has made up a pair of two good people, neither of them the Dowser, and two more to read.
+			var liar = g.w.by_id.get(g.w.evil_plan.bluffs.find_key("archivist"))
+			var fake: Array = liar.info_log.filter(func(e): return str(e.get("role", "")) == "archivist") if liar != null else []
+			if fake.is_empty() or not fake[0].data.pair.all(func(id): return id != n.id and not g.w.by_id[id].is_evil()):
+				return {}
 		return {"reader": n}
 	var found := Seeds.search_deal(pick, 7, Seeds.SEEDS_FROM, 16, sc)
 	if found.is_empty():
@@ -201,7 +204,7 @@ func _lamplighter() -> void:
 
 # Use the world's scripted choices for places and targets only. Both nights
 # resolve normally, including poison wearing off. The evil lean picks the
-# plausible wrong count (one) for the poisoned all-good pair.
+# wrong answer for the poisoned all-good pair: a gift turned this way is wrong three times in four, and the deal is one where it is.
 func _repeat_reading(clash: bool) -> void:
 	var sc = ScriptDef.default_script()
 	sc.forced = ["dowser", "poisoner"]
@@ -215,7 +218,7 @@ func _repeat_reading(clash: bool) -> void:
 	if others.size() < 4 or w.living_with_role("poisoner") == null:
 		check(false, "need four other good NPCs and a living Poisoner")
 		return
-	var pair := [others[0], others[1] if clash else w.demon()]
+	var pair := [others[0], others[1] if clash else w.by_id[w.initial_minion_ids[0]]]
 	var places := {}
 	for p in w.npcs:
 		places[p.id] = "well" if p == n or p in pair else "smithy"
@@ -238,9 +241,9 @@ func _repeat_reading(clash: bool) -> void:
 	if n.info_log.size() != 3 or not n.info_log.all(func(e): return e.role == "dowser"):
 		check(false, "expected exactly three Dowser readings")
 		return
-	var counts: Array = n.info_log.map(func(e): return e.data.count)
+	var said: Array = n.info_log.map(func(e): return e.data.yes)
 	var same_pair: bool = n.info_log.all(func(e): return e.data.group.size() == 2 and pair.all(func(p): return p.id in e.data.group))
-	check(same_pair and counts == ([0, 1, 0] if clash else [1, 1, 1]), "same pair each day, counts %s" % str(counts))
+	check(same_pair and said == ([false, true, false] if clash else [true, true, true]), "same pair each day, a Minion there: %s" % str(said))
 	var r := _judge(deal, [1, 2, 3])
 	if r.is_empty():
 		return
@@ -253,10 +256,11 @@ func _repeat_reading(clash: bool) -> void:
 			"day %d doubt moves %s its prior" % [day, "above" if rises else "below"])
 
 
-# A contradictory sequence of own counts would be impossible without poison.
-# Instead compare a legal bluff against the same true zero on both scripts.
+# A contradictory sequence of own readings would be impossible without poison. Instead compare a legal bluff against the
+# same true "no Minion" on both scripts: an Archivist who put a Minion between the two the Dowser read, or between two
+# others. (A Seer did this against the first Dowser's 0, which said that neither was the Demon; a "no Minion" doesn't.)
 # The actual Scion keeps the reader sober even when poison is publicly possible.
-func _seer(poison_possible: bool, clash: bool) -> void:
+func _archivist(poison_possible: bool, clash: bool) -> void:
 	var sc = ScriptDef.default_script()
 	sc.forced = ["dowser", "scion"]
 	sc.forced_bluffs = ["seer", "archivist"]
@@ -267,45 +271,22 @@ func _seer(poison_possible: bool, clash: bool) -> void:
 		return
 	var w = deal.g.w
 	var n = deal.reader
-	var teller = w.by_id.get(w.evil_plan.bluffs.find_key("seer"))
-	if teller == null or not teller.is_evil():
-		check(false, "need an evil Seer bluffer")
+	var teller = w.by_id.get(w.evil_plan.bluffs.find_key("archivist"))
+	var told: Array = teller.info_log.filter(func(x): return str(x.get("role", "")) == "archivist" and x.get("fake", false)) if teller != null else []
+	if told.is_empty():
+		check(false, "need an evil Archivist bluffer with a made-up pair")
 		return
-	# A requested Seer pair gets a yes exactly when it includes the Demon
-	# frame. Choose the inputs before the night, never search for a verdict.
-	var frame = w.by_id[Frames.bluff_target(w, "seer")]
-	var others: Array = w.living_good().filter(func(p): return p != n and p != frame)
-	# Don't ask for a no that clears someone implicated by the night-zero bluff.
-	var fresh: Array = others.filter(func(p): return p.id not in teller.bluff_frame.get(frame.id, []))
-	if fresh.size() < 2:
-		check(false, "need two good subjects outside the previous frame")
-		return
-	var pair := [fresh[0], frame if clash else fresh[1]]
-	# Judge both reports together, before the zero shifts suspicion on its own.
+	var e: Dictionary = told[0]
+	var others: Array = w.living_good().filter(func(p): return p != n and p.id not in e.data.pair)
+	var pair: Array = e.data.pair.map(func(id): return w.by_id[id]) if clash else others.slice(0, 2)
+	# Judge both reports together, before the "no" shifts suspicion on its own.
 	w.defer_beliefs = true
 	w.phase = C.AFTERNOON
 	for p in w.npcs:
 		p.loc = "well" if p == n or p in pair else "smithy"
 	w._day_gifts()
-	if n.info_log.size() != 1 or n.info_log[0].data.count != 0:
-		check(false, "expected one real Dowser zero")
-		return
-	var ids: Array = n.info_log[0].data.group
-	# Exercise the role's requested-pair generator directly. The full night
-	# can rewrite a bluff or add unrelated sightings before the judge runs.
-	w.phase = C.NIGHT
-	var bluff: Dictionary = C.role_def("seer").generate_bluff_reading(w, teller, w.evil_plan, frame.id,
-		Seeds.Evil.mate(w, teller), ids.duplicate())
-	if bluff.is_empty():
-		check(false, "the planned Seer could not answer the request")
-		return
-	var e := Seeds.Evil._stamp_fake(w, bluff.entry, "seer", false)
-	Seeds.Evil._mark_fake(e)
-	e["why"] = "evil fabrication: " + bluff.why
-	teller.info_log.append(e)
-	Mind.update_from_own_info(w)
-	if e.data.yes != clash or e.data.pair.size() != 2 or not ids.all(func(id): return id in e.data.pair):
-		check(false, "expected the requested Seer bluff on %s, got %s" % [ids, e])
+	if n.info_log.size() != 1 or n.info_log[0].data.yes:
+		check(false, "expected one real \"no Minion\" from the Dowser")
 		return
 	w.day += 1
 	w.phase = C.MORNING
@@ -314,18 +295,18 @@ func _seer(poison_possible: bool, clash: bool) -> void:
 	var expected_id: String = Mind.WorkshopLedger.reading(teller.id, e, teller.id).id
 	Social._deliver(w, teller, n, {"kind": "reading", "entry": e, "about": "", "from": teller.id,
 		"key": "reading:%d:%s" % [e.day, e.role], "lie": true})
-	check(n.known_claims.get(teller.id, {}).get("role") == "seer", "the Dowser heard the Seer claim")
+	check(n.known_claims.get(teller.id, {}).get("role") == "archivist", "the Dowser heard the Archivist claim")
 	var r := _judge(deal, [1])
 	if r.is_empty():
 		return
 	var staged: Dictionary = n.get_meta(OwnGiftDoubt.META)
 	var heard := func(c):
-		return c.id == expected_id and c.id in staged.held and c.kind == "report" and c.source == teller.id and c.role == "seer" and c.data.yes == clash
-	check(staged.view.cards.any(heard), "the judge holds the intended Seer report")
+		return c.id == expected_id and c.id in staged.held and c.kind == "report" and c.source == teller.id and c.role == "archivist"
+	check(staged.view.cards.any(heard), "the judge holds the intended Archivist report")
 	var prior: float = r.prior.get(1, 0.0)
 	if poison_possible:
 		check(prior > 0.0 and (r.judged[1] > prior if clash else r.judged[1] < prior),
-			"Seer clash raises doubt, agreement lowers it (clash=%s)" % clash)
+			"an Archivist's clash raises doubt, a pair elsewhere lowers it (clash=%s: %.4f, prior %.4f)" % [clash, r.judged[1], prior])
 	else:
 		# OWN_ERR leaves a small residual even with no honest failure route.
 		check(prior == 0.0 and r.judged[1] < 0.02 and r.nights.is_empty(), "no break route leaves near-zero doubt")

@@ -1,4 +1,4 @@
-## The judge's half of the Dowser (experimental; Michael, Dec 24): whether a crowd held a Minion.
+## The judge's half of the Dowser (Michael, Dec 24): whether a crowd held a Minion.
 ##   - A "yes" fits towns where someone in the crowd was a Minion, or was Marked (at the judge's usual rate).
 ##   - The Demon never counts, so a "no" clears nobody of being the Demon.
 ##   - A Scion counts until it rises: after a hanging, today's Demon may have been a Minion on the reading's day.

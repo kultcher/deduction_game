@@ -1,4 +1,4 @@
-## The Dowser (experimental; Michael, Dec 24): whether at least one of the crowd is a Minion. Who counts, the Marked,
+## The Dowser (Michael, Dec 24; the Diviner until Dec 31): whether at least one of the crowd is a Minion. Who counts, the Marked,
 ## a broken gift, and the reading as evidence.
 ##   godot --headless --path . --script res://tools/test_dowser.gd
 extends SceneTree
@@ -38,7 +38,7 @@ func _read(w, dv, crowd: Array) -> Dictionary:
 	return C.role_def("dowser").generate_reading(w, dv, {"day_phase": true}, Mind)
 
 func _run() -> void:
-	check(ScriptDef.status_of("dowser") == "experimental" and not ("dowser" in ScriptDef.default_script().town), "experimental, and not on the Default script")
+	check(ScriptDef.status_of("dowser") != "experimental" and "dowser" in ScriptDef.default_script().town and not C.ROLES.has("diviner"), "a ready role, on the Default script, and the only gift of its kind")
 	var found: Dictionary = Seeds.search(1, func(g):
 		var dv = g.w.living_with_role("dowser")
 		var good: Array = g.w.living_good().filter(func(n): return n != dv and n.secret_mod != "marked")

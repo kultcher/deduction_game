@@ -173,9 +173,9 @@ func _not_for_full_counts_or_relayed_lists() -> void:
 	var d = goods[1]
 	var a = goods[2]
 	var b = goods[3]
-	var full: Dictionary = {"role": "dowser", "data": {"group": [d.id, a.id], "yes": true, "block": "hill"}}
+	var full: Dictionary = {"role": "hearthwitch", "data": {"nbrs": [d.id, a.id], "count": 2}}   # the counting gift
 	_check(not (d.id in MindDefence._reading_group(w, full)), "two evil among two: no 'another of us'")
-	var part: Dictionary = {"role": "dowser", "data": {"group": [d.id, a.id, b.id], "yes": true, "block": "hill"}}
+	var part: Dictionary = {"role": "hearthwitch", "data": {"nbrs": [d.id, a.id, b.id], "count": 2}}
 	_check(d.id in MindDefence._reading_group(w, part), "two evil among three: still a group")
 	var watch: Dictionary = {"role": "nightwatch", "day": 1, "data": {"block": "hill", "who": d.id, "out": true}}
 	var relayed: Dictionary = {"role": "medium", "data": {"item": {"type": "reading", "entry": watch}}}
