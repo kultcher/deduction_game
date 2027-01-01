@@ -443,7 +443,8 @@ static func file_deduction(g, conclusion: Dictionary, supports: Array, workshop_
 	return n
 
 
-## Hide a card from views (any card), or delete one of your own deductions.
+## Hide a card from views, or show it again. No card can be deleted: a case someone passes on is looked up here (Michael, Dec 31). One deleted
+## before that still has "deleted" in an old save, and stays out of sight.
 static func hide_card(g, num: int, on: bool) -> String:
 	if num < 1 or num > g.board.size() or g.board[num - 1].get("deleted", false):
 		return "No such card."
@@ -454,11 +455,3 @@ static func hide_card(g, num: int, on: bool) -> String:
 		g.w.dlog.add("card_hidden" if on else "card_unhidden", "player", "", {"card": num, "kind": str(c.get("kind", ""))}, str(c.get("text", "")))
 	c["hidden"] = on
 	return "Card #%d %s." % [num, "hidden ('showhidden' to see hidden cards)" if on else "shown again"]
-
-
-static func delete_deduction(g, num: int) -> String:
-	if num < 1 or num > g.board.size() or g.board[num - 1]["kind"] != "deduction" or g.board[num - 1].get("deleted", false):
-		return "You can only delete your own deductions."
-	g.board[num - 1]["deleted"] = true
-	g.w.dlog.add("deduction_deleted", "player", "", {"card": num})
-	return "Deduction #%d deleted." % num
