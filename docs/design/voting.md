@@ -1,10 +1,10 @@
 # Voting: hands, tactics and peer pressure (design note)
 
-**Status (Dec 24): exploratory (Michael).** Only step 1 is built. Every part that changes a vote needs testing before
+**Status (Jan 1): step 1 is built, and step 2 is approved to build (Michael).** The rest is exploratory. Every part that changes a vote needs testing before
 it goes in: "we don't want to mess with the sim too much without more testing."
 
 **Step 1 is built (Dec 24; #1390, #1396):** the raised hands, waiting, waffling and the two tallies. No vote changes. **Step 2, tactical voting, is
-cleared for a test** (Michael, Dec 24), with Beadle, but not to merge. Steps 3 and 4 aren't approved to build yet.
+approved for building** (Michael, Jan 1), with Beadle, after [Beadle's test](#what-the-test-showed-jan-1). Steps 3 and 4 aren't approved to build yet.
 
 Written by Claude-Vicar from a conversation with Michael, Dec 23. Owners: **Beadle** (the votes), with **Herald** (the
 tally, the hands and the lines). Lines marked *(proposed)* are Vicar's and wait for Michael.
@@ -148,6 +148,11 @@ and a dull one on 20 or more.
 So with Insight setting the gap, about once every four games. The nominee still had enough votes every time, and never more
 than one person dropped out of the same vote. If voters counted only votes already cast, it would have happened twice.
 
+### What the test showed (Jan 1)
+
+Beadle tried it in ten-person games with the test player. Votes where everyone but the nominee said yes fell from 52 to 40. Hangings and
+wins barely moved. **Michael approved it for how a vote feels,** not for balance.
+
 ---
 
 ## 7. Peer pressure (Michael, Dec 23: to investigate)
@@ -238,7 +243,7 @@ voter names their suspect only if they've already accused them in public, on thi
 Each step is its own change, and Michael sees the result before the next.
 
 1. **Hands, waiting and waffling, with the two tallies.** Presentation only: no vote changes, and golden stays the same.
-2. **Tactical voting,** with its lines.
+2. **Tactical voting,** with its lines. Approved for building (Michael, Jan 1).
 3. **Peer pressure,** first as a trial on a branch.
 4. **Wanting a hanging,** if Michael still wants it after 2 and 3.
 

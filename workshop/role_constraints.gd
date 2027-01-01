@@ -6,6 +6,7 @@ const Activity = preload("res://workshop/live_activity.gd")
 const History = preload("res://workshop/live_history.gd")
 const Maniac = preload("res://workshop/maniac.gd")
 const CoronerList = preload("res://workshop/coroner_list.gd")
+const MediumTold = preload("res://workshop/medium_told.gd")
 const Chronology = preload("res://workshop/chronology.gd")
 const Domain = preload("res://workshop/world_domain.gd")
 const ScriptDef = preload("res://sim/script_def.gd")
@@ -559,6 +560,13 @@ static func _pack_eval_inputs(view: Dictionary, ids: Array, cards: Array, knowle
 				if rdef.role_group_key == "pair" and rdef.role_target_pool == "minion":
 					# Who was hanged since: one of them may have been the Demon then, and today's Demon the Scion (Michael, Dec 25 and 27).
 					card_ints[off + 11] = hanged_since(view, ids, c_night if c_night >= 0 else int(card.get("observed_at", {}).get("day", -1)))
+			elif MediumTold.gift(card) != "":
+				# The dead person held this gift (medium_told.gd), as a Gravedigger's reading of one person says.
+				flags |= (1 << 7)
+				card_ints[off + 15] = 1
+				card_ints[off + 16] = int(id_idx.get(str(data.dead), -1))
+				card_ints[off + 17] = 0
+				card_ints[off + 18] = _intern_role(role_map, MediumTold.gift(card))
 			elif role_str == "chronicler":
 				# Its three hold a Minion of the case's beginning, so it says who the first Demon can't have been.
 				for tp in data.get("trio", []):

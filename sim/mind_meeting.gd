@@ -66,13 +66,15 @@ static func testimony_step(w, st: Dictionary) -> Dictionary:
 		var facts: Array = []
 		flush_beliefs(w, n)  # a speaker reacts to everything said before their turn
 		Evil.recheck_lies(w, n)  # and a liar looks again at what it meant to say
+		# Evil's Veteran decides here, once the ward's news is out, whether last night's attack was on it (Michael, Dec 31).
+		var attacked: bool = C.role_def("veteran").claim_stopped_attack(w, n)
 		var reacting: bool = st["reactive"].has(n.id)
 		_rebut_lies(w, st, n, lines, facts)  # a lie about it just told: answered first
 		# With "Good townsfolk may lie" on, a claim can be taken back for another, once a game (Michael, Dec 24; sim/take_back.gd).
 		var change: Dictionary = TakeBack.wants(w, n) if w.good_lies else {}
 		if not change.is_empty():
 			TakeBack.take_back(w, n, change.now, change.why, lines, facts, change.how, change.rival)
-		elif not n.claim_public and _public_claim_decision(w, n) != "":
+		elif not n.claim_public and (attacked or _public_claim_decision(w, n) != ""):
 			# Under pressure, someone good may name a modest gift in place of its own ("Good townsfolk may lie"; Michael, Dec 26).
 			var lie: String = load("res://sim/safety_lie.gd").instead(w, n)
 			if lie != "":
@@ -315,7 +317,8 @@ static func _queue_rebuttals(w, st: Dictionary, s, facts: Array) -> void:
 ## `decide_now`, as when asked (mind_answers: lie outright or stonewall, the same weights): on a
 ## lie it says home and rebuts a true sighting; else it leaves it to its defences. The decision
 ## stands for that night, so it is taken once.
-static func says_home(w, v, nd: int, decide_now: bool = false) -> bool:
+## `town`: by what it has told the town alone, for another NPC's use.
+static func says_home(w, v, nd: int, decide_now: bool = false, town: bool = false) -> bool:
 	# A routine walk it has owned explains every night it could have walked: nothing to deny (Michael, Dec 22).
 	if load("res://sim/borrowed_face.gd").routine_covers(w, v, nd):
 		return false
@@ -323,7 +326,7 @@ static func says_home(w, v, nd: int, decide_now: bool = false) -> bool:
 	if not v.is_evil():
 		return home
 	var acct: Dictionary = v.dialogue_memory.get("night_accounts", {}).get(str(nd), {})
-	if not acct.is_empty():
+	if not acct.is_empty() and (acct.get("public", false) or not town):
 		return str(acct.get("kind", "")) == "alibi" and bool(acct.get("home", false))
 	if C.has_role_def(v.claimed_role) and C.role_def(v.claimed_role).uses_night_duty_alibi(w, v, nd, not home):
 		return false

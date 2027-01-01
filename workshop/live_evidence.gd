@@ -105,6 +105,8 @@ static func normalize(input: Dictionary) -> Dictionary:
 	return result
 
 static func normalize_card(card: Dictionary) -> Dictionary:
+	if card.has("as_read"):
+		return card.as_read.duplicate(true)   # already in this form (CaseLift.beyond_board)
 	var kind: String = card.get("kind", "unknown")
 	# A burden fact carries when it was first said (burdens prototype: a relay keeps the
 	# holder's own telling), which dates the claim for the judge (RoleConstraints).
@@ -198,7 +200,7 @@ static func report_data(role: String, data: Dictionary) -> Dictionary:
 		result["dead"] = data.get("dead", "")
 		var item: Dictionary = data.get("item", {}) if data.get("item") is Dictionary else {}
 		result["item"] = {"type": item.get("type", "")}
-		for field in ["who", "block", "night", "about"]:
+		for field in ["who", "block", "night", "about", "role", "secret", "beloved"]:   # the last three: the dead's gift or Burden (Michael, Dec 30)
 			if item.has(field):
 				result.item[field] = item[field]
 		if item.get("type") == "reading" and item.get("entry") is Dictionary:

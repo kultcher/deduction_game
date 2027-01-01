@@ -115,7 +115,7 @@ static func subjects(e: Dictionary) -> Array:
 	if str(e.get("role", "")) == "nightwatch" and d.has("who"):
 		out.append(d.who)
 	var it: Dictionary = d.get("item", {})
-	for x in subjects(it["entry"]) if it.get("type", "") == "reading" else ([it.get("who", ""), it.get("about", "")]):
+	for x in subjects(it["entry"]) if it.get("type", "") == "reading" else ([it.get("who", ""), it.get("about", ""), it.get("beloved", "")]):
 		if x != "" and not (x in out):
 			out.append(x)
 	return out

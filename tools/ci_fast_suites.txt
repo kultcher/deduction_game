@@ -115,6 +115,7 @@ test_experimental_role_cards
 test_face_switch_cache
 test_factor_norm_handles
 test_failed_kill_memory
+test_false_dead_secret
 test_false_minion
 test_field_manual
 test_first_case
@@ -210,8 +211,11 @@ test_mechanics_defences
 test_mechanics_relays
 test_mechanics_sharing
 test_mechanics_sightings
+test_medium_claim_kept
+test_medium_learned_card
 test_medium_picks
 test_medium_relay_challenge
+test_medium_told
 test_meeting_gossip
 test_meeting_green
 test_meeting_m2a
@@ -288,6 +292,7 @@ test_prior_mapping
 test_private_share_boost
 test_profile_entries
 test_proven_good_never_evil
+test_psychologist_bluff
 test_psychologist_pair
 test_psychologist_picks
 test_public_claims
@@ -393,13 +398,16 @@ test_uncertain_yes
 test_unrequited_counterclaim
 test_veteran_home_block
 test_veteran_not_poisoned
+test_veteran_stopped_attack
 test_vote_callouts
 test_vote_hands
 test_vote_shape
+test_vouch_confided
 test_walker_read
 test_walker_self_conviction
 test_ward_thanks
 test_warden_challenge
+test_warden_door_choice
 test_warden_quiet_route
 test_warden_save_worth
 test_warden_saves

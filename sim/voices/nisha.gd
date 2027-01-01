@@ -464,6 +464,10 @@ const LINES = {
 	"question_reply_contradict": "{target}? That doesn't fit what I have.",
 	"question_reply_neutral": "All right. I'll weigh that against the rest.",
 	"question_reply_killed": "{name}, on the night they died. Then the question is why they went out. Thank you.",
+	# Shown last night's Lookout: someone it saw go out, against what they've claimed (Michael, Jan 1; playtest 54238).
+	"question_seen_fits": "{subject} claims to be the {role}, and the {role} goes out at night. That seems to match.",
+	"question_seen_clash": "{subject} claims to be the {role}. Nothing about the {role} explains being out at night. That doesn't match.",
+	"question_seen_unclaimed": "{subject}. They haven't claimed anything, so I'm not sure what to make of that yet.",
 	"question_reply_named_me": "Me? Then something in your reasoning has gone astray.",
 	"question_reply_named_me_good": "Me? Thank you. I'll remember you said so.",
 	"question_reply_vote_yes": "Good. I'll note that, and hold you to it.",

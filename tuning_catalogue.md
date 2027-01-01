@@ -139,7 +139,7 @@ reads through another tuning constant. An unindexed value is not necessarily unu
 | `CONFESSOR` | `{ "early_vouch_cost": 0.6, }` | Per-role tuning blocks (`sim/roles/*.gd`) A hidden Confessor coming forward to vouch for one it called (sim/confessor_excuse.gd): early_vouch_cost counts against it on the second day (and before), half on the third, nothing from the fourth (Michael, Nov 29: more withholding early; value approved by him). | `sim/confessor_excuse.gd` |
 | `SEER` | `{ "red_herring_defence_eff": -0.12, "focus_base": 0.3, "focus_insight_scale":...` |  | `sim/roles/magistrate.gd`, `sim/roles/registrar.gd`, `sim/roles/seer.gd` |
 | `WARDEN` | `{ "quiet_night_effect": -0.15, "quiet_night_claim_weight": 0.06, "pick_noise"...` |  | `sim/roles/warden.gd` |
-| `DOWSER` | `{ # A bluffing Dowser's count (sim/roles/dowser.gd generate_bluff_reading; tr...` |  | `sim/roles/diviner.gd`, `sim/roles/dowser.gd` |
+| `DOWSER` | `{ # A bluffing Dowser's count (sim/roles/dowser.gd generate_bluff_reading; tr...` |  | `sim/roles/diviner.gd`, `sim/roles/dowser.gd`, `sim/roles/warden.gd` |
 | `HEARTHWITCH` | `{ }` |  | **Removal candidate:** no tracked call site in the audit |
 | `CLERK` | `{ # How much slower a careful Clerk is to claim before the town while it hasn...` |  | `sim/roles/clerk.gd`, `sim/world.gd` |
 | `GAINSAYER` | `{ # A Marked soul is named only when the Mark doesn't register as the Demon, ...` | The Gainsayer (docs/roles/gainsayer.md; Michael, Dec 24; experimental). | `sim/roles/gainsayer.gd` |
@@ -148,11 +148,11 @@ reads through another tuning constant. An unindexed value is not necessarily unu
 | `NIGHTWATCH` | `{ "req_already_wondering": 0.3, }` |  | `sim/roles/nightwatch.gd` |
 | `RUMORMONGER` | `{ }` |  | **Removal candidate:** no tracked call site in the audit |
 | `MEDIUM` | `{ "relay_reading_scale": 0.6, "dead_suspicion_min": 0.35, }` |  | `sim/roles/medium.gd` |
-| `VETERAN` | `{ "quiet_night_effect": -0.06, "quiet_night_claim_weight": 0.025, }` |  | `sim/roles/veteran.gd` |
+| `VETERAN` | `{ "quiet_night_effect": -0.06, "quiet_night_claim_weight": 0.025, "bluff_stop...` |  | `sim/roles/veteran.gd` |
 | `MARTYR` | `{ "trust_min": 0.45, "sure_start": 0.60, "sure_end": 0.40, "spent_gift": 0.1,...` | The Martyr's public declaration (docs/design/martyr_rework.md; Michael, Nov 22 and 28; thresholds approved by Michael Nov 29, via Seneschal; retuned Dec 1). At the meeting's end, once a hanging is decided, a good Martyr declares for the condemned when it trusts them at least trust_min and believes them good at least the bar: sure_start with the whole town, falling in a line to sure_end as the living fall to four. The bar rises by spent_gift for a condemned whose claimed gift was first-night-only, falls by it for an ongoing reader, and falls by a player-credibility bump when the player votes no (player_no_base at starting credibility 0.5, scaling linearly to player_no_max at 0.9, clamped at 0 below). Never for one of its top_suspects most suspected, once it thinks them suspect_from or more likely evil (Michael, Dec 10): early on, with suspicion spread thin, it stays open to anyone it trusts; late, a near tie rules out both. An evil NPC given the Martyr as its bluff settles once per nominee and day whether to declare for a good one, and votes no so it still can (Michael, Dec 31). One that stops to think (as evil checks its other lies) always means to for a frame, and otherwise only if the vote is close: just enough hands, or up to close_over more. With a claimed Gravedigger alive it goes ahead only bluff_gravedigger of the time at average_confidence (the cast's mean), rising by bluff_gravedigger_confidence per point of Confidence. A careless one means to bluff_chance of the time. | `sim/martyr_declare.gd` |
 | `SEXTON` | `{ "toll_few_left": 0.35, "toll_per_dead": 0.1, # Telling of the toll. The bel...` |  | `sim/roles/sexton.gd` |
 | `REGISTRAR` | `{ "public_threat_bonus": 0.75, # the Demon's extra interest in a claimed Regi...` |  | `sim/roles/registrar.gd` |
-| `PSYCHOLOGIST` | `{ "conversation_nudge": 0.5, }` |  | `sim/roles/psychologist.gd` |
+| `PSYCHOLOGIST` | `{ "conversation_nudge": 0.5, ## Evil's bluff (docs/roles/psychologist.md, Par...` |  | `sim/roles/psychologist.gd` |
 | `SURVEYOR_SAME_WITH_DEMON` | `0.65` | A Surveyor bluffer speaking of the block its frame shares with the Demon says "same" this often, "mixed" the rest (Michael, Dec 22), against 35% beside any other teammate. On a block of just the two it never says "mixed" (surveyor.gd mixed_points_at_demon). | `sim/roles/surveyor.gd` |
 | `HEXER` | `{"phase_probs": [0.25, 0.4, 0.6], "threat_slope": 0.3, "busy_slope": 0.08, "o...` | The Hexer, a day-killing demon (sim/roles/daykiller.gd): its chance to hex where it stands, by phase, before threat and crowd; the evening floor so it isn't trapped by its own schedule. | `sim/roles/daykiller.gd`, `workshop/live_activity_factors.gd` |
 | `REVENANT` | `{ "place_totem_probs": [0.45, 0.6, 1.0], "curse_voter_eff": 0.15, "evil_vote_...` |  | `sim/roles/revenant.gd` |
@@ -427,7 +427,7 @@ reads through another tuning constant. An unindexed value is not necessarily unu
 | `SUPPORT_PILE_ON_MIN_SUSP` | `0.35` | Was 0.45, set before the Dec 16 acting layer lowered everyone's suspicion; the vote's own bar came down then and this one didn't (Beadle, Dec 23; Muse on 38229 and 84166: hardly anyone spoke against a nominee). | `sim/mind_support.gd` |
 | `SUPPORT_PILE_ON_BASE` | `-0.8` |  | `sim/mind_support.gd` |
 | `SUPPORT_PILE_ON_SLOPE` | `4.0` |  | `sim/mind_support.gd` |
-| `PROTECT_VALUE_ONGOING` | `1.2` | What the nominee's role is still worth (RoleDef.score_protect_value). | `sim/role_def.gd` |
+| `PROTECT_VALUE_ONGOING` | `1.2` | What the nominee's role is still worth (RoleDef.score_protect_value). | `sim/role_def.gd`, `sim/roles/warden.gd` |
 | `PROTECT_VALUE_PROTECTION` | `0.8` |  | `sim/role_def.gd` |
 | `PROTECT_VALUE_SPENT` | `0.15` |  | `sim/role_def.gd`, `sim/roles/chronicler.gd` |
 | `PROTECT_VALUE_OTHER` | `0.4` |  | `sim/role_def.gd` |

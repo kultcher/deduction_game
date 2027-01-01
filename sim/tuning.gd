@@ -265,6 +265,7 @@ class Roles:
 		# A save the Warden believes in, as a reason to claim at the meeting (Michael, Nov 20;
 		# 0.3 approved Nov 20). It offsets most of the Warden's hiding floor.
 		"save_claim_bonus": 0.3,
+		"bluff_save_mate": 0.25,      # evil's Warden claims its save at a suspected teammate's door, when one fits (Michael, Dec 31)
 	}
 
 	const DOWSER = {
@@ -359,6 +360,7 @@ class Roles:
 	const VETERAN = {
 		"quiet_night_effect": -0.06,
 		"quiet_night_claim_weight": 0.025,
+		"bluff_stopped_attack": 0.4,  # evil's Veteran claims the attack a Warden turned away (Michael, Dec 31: 2 times in 5)
 	}
 
 	## The Martyr's public declaration (docs/design/martyr_rework.md; Michael, Nov 22 and 28;
@@ -421,6 +423,12 @@ class Roles:
 
 	const PSYCHOLOGIST = {
 		"conversation_nudge": 0.5,
+		## Evil's bluff (docs/roles/psychologist.md, Part 3, rows 3 and 5). How often it names the lie of a teammate hanged that day, or past
+		## saving, when it heard one: "usually", 3 times in 4 (Michael, Dec 31).
+		"bluff_bus_chance": 0.75,
+		## With nobody to bus or frame, how often it says nothing was false: "about 1 night in 4 on Day 1, and 1 in 10 after" (Michael, Dec 31).
+		"bluff_none_false_day1": 0.25,
+		"bluff_none_false_later": 0.1,
 	}
 
 	## A Surveyor bluffer speaking of the block its frame shares with the Demon says "same" this often, "mixed"

@@ -91,6 +91,7 @@ A Martyr that means to step in has to vote no. So someone who votes no on a hang
   - **when the condemned is one of its frames,** always, unless the Gravedigger puts it off;
   - **when the town was split,** meaning the hanging passed with exactly enough votes or one more (5 or 6 where 5 are needed);
   - **a claimed Gravedigger who's alive usually puts it off,** since that night's reading could expose it. Whether it dares goes by its Confidence: about 1 time in 5 for someone average. *(This replaces "never while one is alive", from earlier the same day.)*
+  - **it won't offer once a sighting of it out at night is public,** since a real Martyr stays in (Michael, Dec 31). Nor once somebody has told it so themselves, or the Demonologist has shown it the sighting. A careless one still might. A sighting nobody has told yet doesn't stop it;
   - **a careless one doesn't stop to think,** and does it for 3 in 10 good nominees, as today.
 
 ---
@@ -131,6 +132,7 @@ It hides like other gifts that aren't information: a good deal on day 1, less on
 - **One that thinks** always means to offer for a frame. For anyone else it offers only after a close vote.
   - It counts hands as its turn comes. Once too many are up for a close vote, or the hanging can't pass without its own yes, it votes as it otherwise would.
   - With a claimed Gravedigger alive it rolls on its Confidence first: from about 1 in 100 for the least confident townsfolk to 1 in 3 for the most. A teammate's claim doesn't count, nor does a Gravedigger who is the one to hang.
+  - **It gives up its offer once it knows it was spotted out at night:** the town has heard so, somebody has told it so, or the Demonologist has shown it the sighting. It looks again at the hanging, since a sighting can come out during the trial. What nobody has told it, it doesn't know.
 - **A careless one** means to offer for 3 in 10 good nominees, whatever the vote and whoever has claimed.
 
 **How often, and whether it works.** 43 ten-person games, three of them cut short, nobody playing, a Minion always given the Martyr as its bluff (Dec 31):
@@ -138,6 +140,7 @@ It hides like other gifts that aren't information: a good deal on day 1, less on
 - **The town mostly didn't believe it.** By the next meeting, good people suspected the hanged person clearly less in 3 of the 7, about the same in 3 and more in 1.
 - **They suspected the bluffer more every time,** from about 19% to 33% on average.
 - *There was nothing to compare with, so some of that may come from the rest of the day's news.*
+- **Seven of these games were played again with the spotted rule.** Two bluffers that had offered now held back all game. Four offered, and suspicion of them rose by 2 to 8 points. The seventh played out differently and had no offer.
 - **Michael is content with it as built** (Dec 31). Lantern is looking at how the town reads a failed offer.
 
 ## The values
@@ -163,6 +166,6 @@ It hides like other gifts that aren't information: a good deal on day 1, less on
 
 # Part 3. Where they differ
 
-*Both of the changes Michael asked for on Dec 31 are built: evil bluffs the Martyr only from its own pool, and it chooses its moment. The numbers are starting points for testing.*
+*The changes Michael asked for on Dec 31 are built: evil bluffs the Martyr only from its own pool, it chooses its moment, and it makes no offer once it knows it was spotted out at night. The numbers are starting points for testing.*
 
 *When it reveals is part of [reveal_timing.md](../design/reveal_timing.md), also Beadle's.*

@@ -73,7 +73,7 @@
   - **supports something:** one of the two claims that Burden;
   - **explains something about one of the two:** for Marked, a reading calls them evil; for Unrequited, they're said to have been out at night; for Ill-Omened, they're nominated; for Delusional, someone disputes their reading.
   - Other claims or accusations about the two don't count.
-  - **A quiet day 1 still hurries it** (Michael, Dec 31: "Leave it"), as it does any first-night gift.
+  - It keeps the extra push to speak up on a quiet Day 1 ("Leave it", Michael, Dec 31).
 
 **The Veteran's attack is built separately** (Michael, Dec 31). Always coming out after surviving one isn't part of the timing version being measured now. It goes in Beadle's batch with the other Warden, Martyr, Sexton and Veteran changes, after the Psychologist's. See [the role](../roles/veteran.md).
 
