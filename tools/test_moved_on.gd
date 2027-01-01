@@ -80,3 +80,22 @@ func _said() -> void:
 	check(said.jory == "Quite so.", "nor does the accused compare themselves")
 	for id in voices:
 		check("{name}" in voices[id].chime_moved_on and "{name}" in voices[id].reply_moved_on and "{target}" in voices[id].reply_moved_on, "%s has both lines" % id)
+	# A case that someone's good: the strip is about them, and of the full answers only the two it moved most name somebody else, after
+	# their answer (Michael, Jan 1; playtest 79944: six of nine answered only about Merritt).
+	var town: Array = []
+	var stands: Array = ["accept", "partial", "reject"]
+	var ids: Array = ["agnes", "bart", "constance", "edda", "greta", "nisha", "odette", "lian"]
+	for i in ids.size():
+		var e: Dictionary = entry.call(ids[i], 0.9 - 0.05 * i, "merrin")
+		e.stance = stands[i % 3]
+		e.holds = i % 3 == 0
+		e["moved_by"] = 0.2 + 0.05 * i
+		e.lines[0]["reply_suspects"] = []
+		town.append(e)
+	var lines: Array = RB.arrange(town, "jory", "On the case:", false).filter(func(l): return l.has("speaker"))
+	var spoken: Array = lines.filter(func(l): return not l.get("bundled", false))
+	var naming: Array = spoken.filter(func(l): return "Merritt" in l.text)
+	check(spoken.size() == 3 and naming.size() == 2 and naming.all(func(l): return str(l.text).begins_with("Quite so. ")), "two full answers turn to Merritt, after answering (%s)" % [spoken.map(func(l): return l.text)])
+	check(not spoken[0] in naming, "the two it moved most: not %s" % spoken[0].speaker)
+	check(lines.filter(func(l): return l.get("bundled", false)).all(func(l): return not "Merritt" in l.text), "nobody in the strip does (%s)" % [lines.filter(func(l): return l.get("bundled", false)).map(func(l): return l.text)])
+	check(RB.arrange(town, "jory", "On the case:", true).any(func(l): return l.get("bundled", false) and "Merritt" in l.text), "a case against somebody is answered as before")

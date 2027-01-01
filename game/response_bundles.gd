@@ -17,6 +17,8 @@ const C = preload("res://sim/content.gd")
 
 ## Answers said in full, the target's included (Michael, Dec 6).
 const MAX_FULL = 3
+## How many of them may turn to somebody else after answering a case that someone is good (Michael, Jan 1).
+const NAMES_MOST = 2
 const STANCE_RANK = {"accept": 2, "partial": 1, "reject": 0}
 const BAND_RANK = {"fell": 0, "still": 1, "rose": 2, "rose_lot": 3}
 ## Where someone stands on the case, in the order the strip shows them.
@@ -89,13 +91,21 @@ static func arrange(entries: Array, target: String, heading: String = "", accuse
 			var low: int = ranks.back()
 			groups.append(others.filter(func(e): return _rank(e) != low))
 			groups.append(others.filter(func(e): return _rank(e) == low))
+		var reps: Array = groups.map(func(b): return _representative(b))
+		if not accuses:
+			# Hearing that someone's good, people answer about them: a full answer may end on whom it turned them against, for the
+			# NAMES_MOST it moved most, and nobody in the strip does (Michael, Jan 1; playtest 79944: six of nine spoke only of Merritt).
+			var turned: Array = reps.filter(func(e): return str(e.get("moved_on", "")) != "")
+			turned.sort_custom(func(x, y): return float(x.get("moved_by", 0.0)) > float(y.get("moved_by", 0.0)))
+			var named: Array = turned.slice(0, NAMES_MOST).map(func(e): return e.id)
+			groups = groups.map(func(b): return b.map(func(e): return e if e.id in named else e.merged({"moved_on": ""}, true)))
 		for b in groups:
-			var rep: Dictionary = _representative(b)
+			var rep: Dictionary = b.filter(func(e): return reps.any(func(r): return r.id == e.id))[0]
 			var rest: Array = b.filter(func(e): return e != rep)
 			var spoken: Array = _with_moved_on(rep, target, accuses)
 			var chimes: Array = []
 			for o in rest:
-				var said: String = chime(o, room.size(), target)
+				var said: String = chime(o, room.size(), target, accuses)
 				chimes.append({"speaker": o.id, "name": o.name, "text": said, "statement": said, "bundled": true})
 				room.append({"speaker": o.id, "name": o.name, "text": said, "own": said, "kind": room_kind(o)})
 				if not o.facts.is_empty():
@@ -151,8 +161,8 @@ static func room_kind(e: Dictionary) -> String:
 	return "partly" if str(e.get("stance", "")) == "partial" else "unconvinced"
 
 ## A chime-in: a short line on the case in the speaker's voice. Someone unconvinced says whom
-## they suspect instead, when that's someone other than the case's target.
-static func chime(o: Dictionary, i: int, target: String = "") -> String:
+## they suspect instead, when that's someone other than the case's target, unless `names` is off.
+static func chime(o: Dictionary, i: int, target: String = "", names: bool = true) -> String:
 	if str(o.get("moved_on", "")) != "":
 		return _moved_on_short(o)
 	var vote: String = str(o.get("vote_reply", ""))
@@ -164,7 +174,7 @@ static func chime(o: Dictionary, i: int, target: String = "") -> String:
 		"partly":
 			return Dialogue.voice_line(o.id, "chime_partly", CHIME_PARTLY)
 		"unconvinced":
-			for s in _suspects(o):
+			for s in _suspects(o) if names else []:
 				if str(s) != target:
 					var who: String = _cast_name(str(s))
 					return Dialogue.voice_line(o.id, "chime_other", CHIME_OTHER.replace("{name}", who), {"name": who})

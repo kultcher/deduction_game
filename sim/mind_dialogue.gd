@@ -374,7 +374,8 @@ static func secrecy_request(w, n, role: String, tier: int, refusal: Dictionary) 
 ## costing a question (the question was spent asking).
 static func keep_request(w, n, tier: int) -> Dictionary:
 	# Accepting an NPC's own secrecy deal spends no new question and never triggers question-4 fatigue.
-	return _answers().answer_gift(w, n, tier, false)
+	# Nor do they set a new condition on it: what they'd still keep back, they just keep (Michael, Jan 1; playtest 79944, Isobel).
+	return _answers().answer_gift(w, n, tier, false, false, true)
 
 ## Below this credit for someone's word (Mind honesty, evidence-based), an opinion that
 ## clears them adds a caveat about relying on what they say.
@@ -551,7 +552,8 @@ static func answer_opinion(w, n, t) -> Dictionary:
 	# An uncombined friend or rival gets the voice's partiality note after the opinion.
 	var tail_kind: String = bond if (bond != "" and not combined) else "friend"
 	var opinion_reply: Dictionary = voiced(n, tail_kind, text, "opinion:" + t.id,
-		{"close": bond == "friend" and not combined, "rival": bond == "rival" and not combined, "subject": t.name})
+		{"close": bond == "friend" and not combined, "rival": bond == "rival" and not combined, "subject": t.name,
+			"bond_first": opinion_key in ["opinion_vibes", "opinion_accuse"]})
 	var opinion_cue: String = Dialogue.exchange_cue(n.dialogue_memory, "opinion", t.id)
 	opinion_reply["text"] = Dialogue.contextualize(n.id, opinion_reply["text"], opinion_cue, t.name)
 	opinion_reply["statement"] = canonical_opinion

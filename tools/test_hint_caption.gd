@@ -55,6 +55,21 @@ func _run() -> void:
 	_check(HintCaption.caption({"kind": "sighting"}, w.case_script) == "", "other cards get no caption")
 	var lookup := func(k): return card if int(k) == 999 else {}
 
+	# A reading about everyone on a block names them, living or dead (Michael, Jan 1; playtest 79944).
+	var block: String = C.BLOCKS.keys().filter(func(b): return w.npcs.filter(func(x): return x.home_block == b).size() >= 2)[0]
+	var near: Array = w.npcs.filter(func(x): return x.home_block == block).map(func(x): return x.name)
+	var parity: Dictionary = {"kind": "info", "role": "surveyor", "source": holder.id, "data": {"block": block, "same": true}}
+	var who: String = HintCaption.caption(parity, w.case_script)
+	_check(near.all(func(x): return x in who) and who.ends_with("live on %s." % C.block_name(block)) and w.npcs.all(func(x): return (x.name in who) == (x.name in near)), "a reading about a block names who lives there: %s" % who)
+	_check(HintCaption.caption({"kind": "info", "role": "surveyor", "data": {"count": 2}}, w.case_script) == "" and HintCaption.caption({"kind": "info", "role": "seer", "data": {}}, w.case_script) == "", "a reading that names no block has none")
+	var stage = preload("res://ui/courtroom_stage.gd").new()
+	stage.size = Vector2(1000, 700)
+	root.add_child(stage)
+	stage.card_info = func(k): return parity if int(k) == 7 else {}
+	stage.push([{"k": "speech", "speaker": holder.id, "name": holder.name, "text": "They share the same alignment."}, {"k": "card", "n": 7}, {"k": "speech", "speaker": holder.id, "name": holder.name, "text": "That's all."}])
+	_check(_plain(who) in _plain(stage.speech.get_parsed_text()), "the town meeting's window has it under the line")
+	stage.queue_free()
+
 	# The log: the line, then the caption under it.
 	var log = LogText.new()
 	log.card_info = lookup
