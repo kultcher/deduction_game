@@ -24,7 +24,7 @@ Golden, five games: 54875, 692, 900 and 42 don't move. In 98933 one line changes
 
 ## Tests
 
-- `test_gift_excuse_night` (new, on the fast list): 9 checks, 2 of which fail without the fix.
+- `test_gift_excuse_night` (new; too slow for the fast list, so it runs on main and the nightly run): 9 checks, 2 of which fail without the fix.
 - The 33 suites that touch defences or revealing a gift pass.
 
 ## Not measured

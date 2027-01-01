@@ -47,7 +47,7 @@ func _evil(bluff: String, says: bool) -> void:
 	var s: Dictionary = Seeds.search(2, func(g):
 		var ms: Array = g.w.evil_team().filter(func(m): return m.alive and m.id != g.w.demon_id and m.claimed_role == "" and m.dialogue_memory.get("night_accounts", {}).is_empty())
 		# Nobody had died before that night, and nobody good holds or claims the gift.
-		return {} if ms.is_empty() or g.w.npcs.any(func(n): return bluff in [n.role, n.claimed_role] or (not n.alive and int(n.death_day) < 1)) else {"m": ms[0]}, 10)
+		return {} if ms.is_empty() or g.w.npcs.any(func(n): return bluff in [n.role, n.claimed_role] or (not n.alive and int(n.death_day) < 1)) else {"m": ms[0]}, 7, Seeds.SEEDS_FROM, Seeds.SEEDS_COUNT, null, func(g): return not g.w.npcs.any(func(n): return n.role == bluff))
 	check(not s.is_empty(), "a Minion who could bluff the %s (setup only)" % C.role_name(bluff))
 	if s.is_empty():
 		return
@@ -67,7 +67,7 @@ func _evil(bluff: String, says: bool) -> void:
 func _good(errand: bool) -> void:
 	var s: Dictionary = Seeds.search(2, func(g):
 		var ms: Array = g.w.living_good().filter(func(n): return n.role == "medium" and n.dialogue_memory.get("night_accounts", {}).is_empty())
-		return {} if ms.is_empty() else {"m": ms[0]}, 10)
+		return {} if ms.is_empty() else {"m": ms[0]}, 7, Seeds.SEEDS_FROM, Seeds.SEEDS_COUNT, null, func(g): return g.w.npcs.any(func(n): return n.role == "medium"))
 	check(not s.is_empty(), "a living Medium (setup only)")
 	if s.is_empty():
 		return
