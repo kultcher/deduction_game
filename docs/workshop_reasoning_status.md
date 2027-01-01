@@ -8,7 +8,7 @@ It records **current behaviour**, not proposals. Design intent and history live 
 `docs/belief_model.md`, `docs/premises_plan.md`, `DESIGN.md`, and `BACKLOG.md`; where those
 disagree with this file, check the code anchors named here and fix whichever is stale.
 
-**Last verified:** 8 December 2026, against `main` at `fab62b4a`. Whom a badge lifts a clue for (section 2): 1 January 2027, against `5e64252a`. A silent Sexton (section 4): 1 January 2027, against `55f82854`. Readings heard only
+**Last verified:** 8 December 2026, against `main` at `fab62b4a`. A case's own push (section 2): 1 January 2027, against `12c42501`. Whom a badge lifts a clue for (section 2): 1 January 2027, against `5e64252a`. A silent Sexton (section 4): 1 January 2027, against `55f82854`. Readings heard only
 second-hand (section 2): 24 December 2026, against `168bf0e7`. One premise to a tab (section 5):
 24 December 2026, against `main` with #1378 and #1383. Where cards ask their questions (section 3):
 24 December 2026, against `dc47cc2d`. The premise menu and "holds a Burden"
@@ -203,7 +203,8 @@ exact deduction. Three parts, all in `Connections.refresh` (constants in `sim/tu
   gives it (`Connections.lift_spared`). Everyone else gets the whole of a night's evidence lifted. A revised case's badge is
   the one it would have in a town that never heard the version it replaces, while it's being edited and once
   it's filed (`WorkshopCanvas.revising`, `ProfileJudge`); the "old news" figure (`case_news.gd`) still counts that version. The case's own joint
-  push counts in full, as before. The lift fades by the case fade (0.5) a day since it was
+  push counts in full, as before, but never against the person it accuses (Michael, Jan 1; `Connections.cases`): clues that one thing explains say
+  less together than apart, and that isn't taken off them. The lift fades by the case fade (0.5) a day since it was
   stored. The badge is the Test juror's category on the case, graded on the acting value, so it says
   how hard the case will land rather than the bare deduction (Michael, Dec 16; about 1 case in 4
   shows one badge weaker than the judge alone would give, none stronger): the one the player saw for a
@@ -1499,3 +1500,6 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
   In test town 100441 (#1751), day 5, a case against an evil soul took Lian from 22% to 7%. → What speaks for whoever a case accuses gets only the lift another case gives it (`Connections.lift_spared`). Nothing changes for anyone else. `test_case_freshens`.
 - **2027-01-01 (a silent Sexton; Michael, Dec 31):** People expected a real Sexton to ring by the night's hangings and deaths alone, so one that saved the bell was soon taken for a liar. → The doubt uses the same odds as the Sexton's own new weighing
   (`Sexton.rung_by`), and never counts a toll as more than 9 in 10 likely by now. In a typical ten-person town, someone at 20% who claims the Sexton and never tells of a toll goes to 57% on day 5 (it was 75%) and stays at 71% from day 6 (it was 98%). `test_sexton_silence`.
+- **2027-01-01 (a case's own push never counts against the person it accuses; Michael, Jan 1: "Sure, let's fix the overlap"):** Two clues that one thing explains, that they're evil, say less together than added up. Presenting them in a case made listeners notice, so a good case
+  could ease their suspicion of its target. In test town 100441 (#1751), day 5, that took Lian from 22% to 11% on Constance even with the badge put right. → Against whoever a case accuses, its push is never less than nothing. What it says of anyone else is as before, and a new clue that clears
+  them still counts in full. `test_case_freshens`.
