@@ -1463,3 +1463,6 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
 - **2026-12-30 (how a sighting fits a claim is counted once; Michael, Dec 30):** Where the nights are weighed as one group, they're read beside the claims of whoever they name. A case citing a sighting and such a claim read the two together again and added
   the result a second time: in seed 300009 Finnegan's own Warden claim excused them being out twice. → A case adds nothing for that fit, whether it helps the person or hurts them. What those cards say beside the case's other cards still counts.
   `test_claim_fit_once`, `test_connections_cases`.
+- **2027-01-01 (a Medium's claim is kept; playtest 54238, finding 6):** Told a Medium's reading in private, a listener stored it in place of the claim they'd heard. What a Medium passes on is the dead's word, so nothing was left to say how far they were believed, and their gift stopped
+  explaining a night out: Isobel went from 32% to 54% on Nisha for an honest sighting. → A claim is held beside any reading of the same gift, whichever comes first. Passing on the dead's word also declares the Medium, as far as that word was believed
+  (`LiveActivityKernel.RoleHearing`, `LiveActivity.role_hearing`). On the same game the sighting no longer counts against Nisha. `test_medium_claim_kept`.

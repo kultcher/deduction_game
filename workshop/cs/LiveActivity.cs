@@ -622,6 +622,24 @@ internal static class LiveActivityKernel
         return (MoveRoleEmpty, 0, false);
     }
 
+    /// <summary>
+    /// Whether any heard card of this person's says how far it's believed: their own, or one a Medium passes on from the dead.
+    /// </summary>
+    private static bool AnyHearing(int personIdx, int[] cardInts, int cardCount)
+    {
+        for (int c = 0; c < cardCount; c++)
+        {
+            int off = c * CardStride;
+            int flags = cardInts[off + 1];
+            if ((flags & FlagHasHearingWeight) != 0
+                && (cardInts[off + 2] == personIdx || ((flags & FlagHasRelaySource) != 0 && (flags & FlagQuoted) == 0 && cardInts[off + 12] == personIdx)))
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+
     private static double RoleHearing(
         int personIdx,
         int roleToken,
@@ -636,6 +654,11 @@ internal static class LiveActivityKernel
             int off = c * CardStride;
             int flags = cardInts[off + 1];
             int kind = cardInts[off];
+            // Passing on the dead's word declares the Medium as much as claiming it does, and is believed as far as it was heard (playtest 54238).
+            if (moveRoleCode == MoveRoleMedium && (flags & FlagHasRelaySource) != 0 && (flags & FlagQuoted) == 0 && cardInts[off + 12] == personIdx)
+            {
+                strength = Math.Max(strength, cardDoubles[c * 2]);
+            }
             if ((flags & FlagQuoted) == 0 && (flags & FlagTestimonyOnly) == 0
                 && cardInts[off + 2] == personIdx
                 && (kind == KindClaim || kind == KindReport))
@@ -1045,19 +1068,7 @@ internal static class LiveActivityKernel
             return;
         }
 
-        bool hasSourceHw = false;
-        if (roleCode != MoveRoleEmpty)
-        {
-            for (int c = 0; c < cardCount; c++)
-            {
-                int off = c * CardStride;
-                if (cardInts[off + 2] == personIdx && (cardInts[off + 1] & FlagHasHearingWeight) != 0)
-                {
-                    hasSourceHw = true;
-                    break;
-                }
-            }
-        }
+        bool hasSourceHw = roleCode != MoveRoleEmpty && AnyHearing(personIdx, cardInts, cardCount);
 
         // A good person is home or out on a walking gift, nothing else: the generic "night secret"
         // (a good soul out on an errand of their own) is gone, its share kept home (Michael, Dec 21:
@@ -4489,17 +4500,7 @@ internal static class LiveActivityKernel
                 double strength = 0.0;
                 if (hasRole)
                 {
-                    bool anyHw = false;
-                    for (int c = 0; c < cardCount; c++)
-                    {
-                        int off = c * CardStride;
-                        if (ints[off + 2] == who && (ints[off + 1] & FlagHasHearingWeight) != 0)
-                        {
-                            anyHw = true;
-                            break;
-                        }
-                    }
-                    strength = anyHw ? RoleHearing(who, ri.RoleToken, ri.MoveRoleCode, ints, doubles, cardCount) : 1.0;
+                    strength = AnyHearing(who, ints, cardCount) ? RoleHearing(who, ri.RoleToken, ri.MoveRoleCode, ints, doubles, cardCount) : 1.0;
                 }
                 double wHome = hasRole ? (0.85 + ((ri.IsNightWalk ? WalkerClaimHome : 1.0) - 0.85) * strength) : 0.85;
                 double wGift = hasRole ? (0.15 + ((ri.IsNightWalk ? WalkerClaimGift : 0.0) - 0.15) * strength) : 0.15;
