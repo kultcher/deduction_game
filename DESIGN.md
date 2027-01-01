@@ -1719,9 +1719,9 @@ log, never in `w.npcs`. Plan and history: `docs/archive/shadow_self_plan.md`.
   Demon frame (the scapegoat with one frame) and frames every night once five or fewer remain; a lone evil Seer bluffer
   never puts itself in its own pair. Each gift has its own bluff rule
   (`generate_bluff_reading`), built around the scapegoat and the team. A Dowser bluff says "a
-  Minion" of two or three people only when the Minion frame is there (and not when that
-  would expose an ally the town already suspects); of four or more, when the frame is there, and otherwise
-  three times in four, or the truth.
+  Minion" of any crowd its Minion frame is in. Without the frame it says so 1 time in 4 about two or three
+  people and 3 times in 4 about four or more. It never does about two or three when that would expose an
+  ally the town already suspects.
 - **Selective honesty (#1097, #1106, #1111):** evil can borrow a public reason for
   its frame or hold a bare accusation. It can suppress fake doubt about its gift
   rather than point the town at a teammate. For supported gifts it can tell a safe,

@@ -110,17 +110,19 @@ It matches Part 1, apart from when it reveals and what Part 3 asks.
 
 **Poisoning it.** Evil knows its own team, so it can tell when a reading is wrong. It may keep a misled Dowser alive.
 
-**Bluffing it.** In a crowd of two or three it says "yes" only when its frame is there, unless that would expose a teammate the town already suspects. With four or more it says "yes" when the frame is there, and otherwise three times in four or the truth.
+**Bluffing it.** It says "yes" when its frame is there. Otherwise it says "yes" 1 time in 4 about two or three people, and 3 times in 4 about four or more. It never says "yes" about two or three when that would expose a teammate the town already suspects.
 
 **How close that comes to a real one,** in the crowds evil people really stood in:
 
-| Crowd | A real one's "yes" | The bluff's "yes" |
-|---|---:|---:|
-| Two | 55% | 28% |
-| Three | 51% | 40% |
-| Four or more | 70% | 99% |
+| Crowd | A real one's "yes" | The old bluff's "yes" | The bluff's "yes" |
+|---|---:|---:|---:|
+| Two | 55% | 29% | 43% |
+| Three | 51% | 35% | 48% |
+| Four or more | 70% | 95% | 92% |
 
-**So a bluffer says "no" too often about small crowds, and almost always "yes" about big ones.**
+*The bluff's figures are worked out for 421 crowds that evil people stood in, in about 35 ten-person games with nobody playing (Dec 31). They leave out evil's check on its own lies, which can change an answer.*
+
+**Small crowds now sound close to a real one. Big ones still get "yes" too often,** because evil's frame is in 2 big crowds in 3, and it always names its frame.
 
 ## The values
 
@@ -128,6 +130,7 @@ It matches Part 1, apart from when it reveals and what Part 3 asks.
 
 | Constant | Value | What it does |
 |---|---|---|
+| `DOWSER.bluff_small_yes` | 0.25 | With two or three, how often a bluffer says "yes" without its frame there |
 | `DOWSER.bluff_pad_prob` | 0.75 | With four or more, how often a bluffer says "yes" without its frame there |
 | `DOWSER.ally_hot_heat` | 0.35 | How suspected a teammate must be before a bluffer won't point at a small crowd with them in it |
 | `Storyteller.SEER_BROKEN_WRONG` | 0.75 | How often a broken one is wrong |
@@ -139,12 +142,8 @@ It matches Part 1, apart from when it reveals and what Part 3 asks.
 
 # Part 3. Where they differ
 
-*Michael agreed with the draft's suggestions on Dec 31. The gift took the first Dowser's name and place the same day. This is what's left.*
+*Michael agreed with the draft's suggestions on Dec 31, and all are built: the gift has the first Dowser's name and place, and its bluff sounds more like a real one.*
 
-| | Should | Does today | Who |
-|---|---|---|---|
-| 1 | With nobody it's framing there, evil's bluff says "yes" about 1 small crowd in 4, and "no" about 1 big crowd in 4. | A small crowd without its frame always gets "no". A big one gets "yes" 99% of the time. | Verger, with the swap |
-
-**On row 1:** aim for the real one's figures in Part 2, and measure it the same way.
+**Still open:** a bluffer says "yes" about 92% of big crowds, against about 70% for a real one. Bringing it down would mean sometimes saying "no" with its frame there.
 
 *When it reveals is part of [reveal_timing.md](../design/reveal_timing.md), also Beadle's.*

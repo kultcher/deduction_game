@@ -272,7 +272,8 @@ class Roles:
 
 	const DOWSER = {
 		# A bluffing Dowser's answer (sim/roles/dowser.gd generate_bluff_reading; triage 6).
-		"bluff_pad_prob": 0.75,       # a crowd of 4+ without the frame: "yes" rather than the truth
+		"bluff_small_yes": 0.25,      # a crowd of 2 or 3 without the frame: "yes" (Michael, Dec 31)
+		"bluff_pad_prob": 0.75,       # a crowd of 4+ without the frame: "yes" (Michael, Dec 31: "no" about 1 in 4)
 		"ally_hot_heat": 0.35,        # a teammate this hot (Evil.public_heat) isn't pointed at in a crowd of 2 or 3
 	}
 

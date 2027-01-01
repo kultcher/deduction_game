@@ -64,7 +64,13 @@ func _run() -> void:
 	check(EvilFrames.bluff_target(w, "dowser", true) == fr.id, "a made-up Dowser aims at the Minion frame")
 	var e: Dictionary = _bluff(w, liar, [good[0], fr], fr.id)
 	check(e.data.yes and e.data.group.size() == 2, "the frame in a small crowd: yes (%s)" % e.text)
-	check(not _bluff(w, liar, [good[0], good[1]], fr.id).data.yes, "no frame in a small crowd: no")
+	# How often it says yes of a crowd its frame isn't in, over 400 rolls.
+	var rate := func(crowd: Array) -> float:
+		return range(400).filter(func(_i): return _bluff(w, liar, crowd, fr.id).data.yes).size() / 400.0
+	var small: float = float(Tuning.Roles.DOWSER.bluff_small_yes)
+	for crowd in [good.slice(0, 2), good.slice(0, 3), [ally, good[0]]]:
+		var r: float = rate.call(crowd)
+		check(absf(r - small) < 0.07, "no frame among %d%s: yes about 1 time in 4 (%.2f)" % [crowd.size(), ", a Minion nobody suspects there" if ally in crowd else "", r])
 	check(_bluff(w, liar, [ally, fr], fr.id).data.yes, "a Minion nobody suspects doesn't stop it")
 	# Two good people accuse the ally before the town, as the public log records it.
 	var before: int = w.public_log.size()
@@ -72,13 +78,12 @@ func _run() -> void:
 		w.public_event("accusation", [ally.id], g.id)
 	check(Evil.public_heat(w, ally) >= float(Tuning.Roles.DOWSER.ally_hot_heat), "(the town suspects the ally)")
 	check(not _bluff(w, liar, [ally, fr], fr.id).data.yes, "one the town already suspects does")
+	check(rate.call([ally, good[0]]) == 0.0, "nor does it ever say yes of that one and someone it isn't framing")
 	check(_bluff(w, liar, [ally, fr, good[0], good[1]], fr.id).data.yes, "but not in a crowd of four")
 	w.public_log.resize(before)
-	var yes := 0
-	for i in range(400):
-		yes += int(_bluff(w, liar, good.slice(0, 4), fr.id).data.yes)
-	check(absf(yes / 400.0 - float(Tuning.Roles.DOWSER.bluff_pad_prob)) < 0.07, "four good people: usually yes (%d of 400)" % yes)
-	check(_bluff(w, liar, [ally] + good.slice(0, 3), fr.id).data.yes, "a Minion among four: yes, the truth")
+	for crowd in [good.slice(0, 4), [ally] + good.slice(0, 3)]:
+		var r: float = rate.call(crowd)
+		check(absf(r - float(Tuning.Roles.DOWSER.bluff_pad_prob)) < 0.07, "no frame among four%s: no about 1 time in 4 (yes %.2f)" % [", a Minion there" if ally in crowd else "", r])
 	_stand(w, liar, [good[0]])
 	check(C.role_def("dowser").generate_bluff_reading(w, liar, w.evil_plan, fr.id, null, []).is_empty(), "no crowd, no reading")
 	# What it says of the frames.

@@ -85,12 +85,11 @@ func generate_reading(w, n, ctx: Dictionary, _mind) -> Dictionary:
 	return out
 
 
-## Evil's made-up answer about the crowd everyone saw, by the first Dowser's guidelines (triage 6; Michael, Nov 13) and with
-## its numbers, so covering an ally isn't always a too-clean "no" (small calls, Beadle, Dec 24):
-##   2 or 3 people: "yes" when evil's Minion frame `s` is there, unless that points at a real Minion the town already
-##             suspects; otherwise "no";
-##   4 or more: "yes" when the frame is there, since a crowd that size hides an ally. Otherwise usually "yes", which
-##             casts a little doubt on everyone, and sometimes the truth.
+## Evil's made-up answer about the crowd everyone saw, meant to sound like a real one's (Michael, Dec 31; docs/roles/dowser.md):
+##   2 or 3 people: "yes" when evil's Minion frame `s` is there, and 1 time in 4 when it isn't; never when that points at
+##             a real Minion the town already suspects;
+##   4 or more: "yes" when the frame is there, since a crowd that size hides an ally; otherwise "no" 1 time in 4,
+##             whether or not a Minion is there.
 ## The Demon in the crowd changes nothing: the gift doesn't read it.
 func generate_bluff_reading(w, n, _plan: Dictionary, s: String, _mate, _asked: Array) -> Dictionary:
 	var others: Array = _crowd(w, n)
@@ -101,10 +100,10 @@ func generate_bluff_reading(w, n, _plan: Dictionary, s: String, _mate, _asked: A
 	var ids: Array = others.map(func(m): return m.id)
 	var minions: Array = others.filter(func(m): return is_minion_now(w, m))
 	var yes: bool = s in ids
-	if others.size() <= 3:
-		yes = yes and not minions.any(func(m): return Evil.public_heat(w, m) >= float(tune.ally_hot_heat))
-	elif not yes:
-		yes = w.chance(tune.bluff_pad_prob) or not minions.is_empty()
+	if not yes:
+		yes = w.decision_roll(n, "dowser_bluff_yes", float(tune.bluff_small_yes if others.size() <= 3 else tune.bluff_pad_prob))
+	if others.size() <= 3 and minions.any(func(m): return Evil.public_heat(w, m) >= float(tune.ally_hot_heat)):
+		yes = false
 	n.dowsed_day = w.day
 	var blk: String = w.loc_block(n.loc)
 	return {"entry": _entry(w, blk, ids, yes),
