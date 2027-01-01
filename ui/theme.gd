@@ -154,6 +154,11 @@ static func set_density(screen_scale: float) -> void:
 		if img != null:
 			_fill(t, img, made[2], made[3])
 	_shrunk = alive
+	# The grey copies are made again from the new pixels when next drawn.
+	_grey_cache.clear()
+	for key in _nine_cache.keys():
+		if str(key).begins_with("grey|"):
+			_nine_cache.erase(key)
 
 ## Puts `img` in `t` at `scale` (and inside `box`), at this screen's density.
 static func _fill(t: ImageTexture, img: Image, scale: float, box: Vector2i) -> void:
@@ -224,6 +229,7 @@ static func greyed(t: Texture2D) -> Texture2D:
 	img.convert(Image.FORMAT_RGBA8)
 	img.adjust_bcs(1.0, 1.0, 0.0)
 	var out := ImageTexture.create_from_image(img)
+	out.set_size_override(Vector2i(t.get_size()))   # it may hold more pixels than it's shown at (_fill; Codex on #1791)
 	_remember(_grey_cache, key, [weakref(t), out], TEX_CACHE_MAX)
 	return out
 

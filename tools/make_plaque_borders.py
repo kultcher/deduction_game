@@ -24,6 +24,8 @@ for name in ["cream", "gold"]:
             if at not in band and 0 <= at[0] < w and 0 <= at[1] < h and light(*at) and near(*at, REACH):
                 band.add(at)
                 todo.append(at)
+    # And the gold's own shaded specks by the outline.
+    band |= {(x, y) for x in range(w) for y in range(h) if px[x, y][3] > 0 and max(px[x, y][:3]) > 80 and near(x, y, 6)}
     for mark, (hue, sat, dim) in MARKS.items():
         out = src.copy()
         o = out.load()
