@@ -465,6 +465,10 @@ const LINES = {
 	"question_reply_contradict": "{target}? I… I can't see it, myself.",
 	"question_reply_neutral": "I'll keep that in mind. Thank you.",
 	"question_reply_killed": "{name}... so you saw them, that last night. I'm glad somebody did. Thank you for telling me.",
+	# Shown last night's Lookout: someone it saw go out, against what they've claimed (Michael, Jan 1; playtest 54238).
+	"question_seen_fits": "{subject}... they told us they're the {role}, so they'd have to be out. It seems to fit. I hope it does.",
+	"question_seen_clash": "{subject}? Oh. But they told us they're the {role}. I can't think why the {role} would be out.",
+	"question_seen_unclaimed": "{subject}? I'm not sure what to make of that yet. I'd rather ask them than guess.",
 	"question_reply_named_me": "Me? Please, you can't mean that.",
 	"question_reply_named_me_good": "Me? Oh, thank you. I won't forget it.",
 	"question_reply_vote_yes": "All right. I'll hold you to that.",

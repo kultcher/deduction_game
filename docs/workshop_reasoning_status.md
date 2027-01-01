@@ -912,6 +912,9 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
 
 ## Change log
 
+- **2027-01-01 (shown a Lookout on its own; Michael, Jan 1; playtest 54238):** The answer was a line about "your case", though you'd made none. → They say whether someone you saw out fits the gift
+  they've claimed, clashes with it, or has claimed nothing (`NpcQuestions.seen_reply`), from public claims only. Wording only: what the card does to beliefs hasn't changed. Golden doesn't move.
+  `test_present_card`.
 - **2027-01-01 (an evil Warden's choice of save; Michael, Dec 31; #1773):** An evil Warden claimed to have saved whoever lived at the door it had been seen near, evil's own frame included. → It never claims a frame, claims a suspected
   teammate 1 time in 4, and otherwise the good person the town has talked against least. With nobody like that there, it says nothing and remembers that it did (`saves_kept_quiet`, section 2). A real Warden leans to
   gifts with more to learn. How listeners weigh a claimed save hasn't changed. Golden doesn't move. `test_warden_door_choice`, `test_fake_quiet`.
