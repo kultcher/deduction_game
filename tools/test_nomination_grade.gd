@@ -29,7 +29,7 @@ func _init() -> void:
 
 
 ## Setup only: a good person holding somebody else's reading, about a third person, that the player has never heard: one that
-## points at two people (an Archivist's, or a Seer's or Diviner's "yes"), so there's something to grade.
+## points at two people (an Archivist's, or a Seer's or Dowser's "yes"), so there's something to grade.
 func _unheard() -> void:
 	var f: Dictionary = Seeds.search(2, func(g):
 		var on_board: Dictionary = {}

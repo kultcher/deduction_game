@@ -140,7 +140,7 @@ reads through another tuning constant. An unindexed value is not necessarily unu
 | `CONFESSOR` | `{ "early_vouch_cost": 0.6, }` | Per-role tuning blocks (`sim/roles/*.gd`) A hidden Confessor coming forward to vouch for one it called (sim/confessor_excuse.gd): early_vouch_cost counts against it on the second day (and before), half on the third, nothing from the fourth (Michael, Nov 29: more withholding early; value approved by him). | `sim/confessor_excuse.gd` |
 | `SEER` | `{ "red_herring_defence_eff": -0.12, "focus_base": 0.3, "focus_insight_scale":...` |  | `sim/roles/magistrate.gd`, `sim/roles/registrar.gd`, `sim/roles/seer.gd` |
 | `WARDEN` | `{ "quiet_night_effect": -0.15, "quiet_night_claim_weight": 0.06, "pick_noise"...` |  | `sim/roles/warden.gd` |
-| `DOWSER` | `{ # A bluffing Dowser's answer (sim/roles/dowser.gd generate_bluff_reading; t...` |  | `sim/roles/dowser.gd` |
+| `DOWSER` | `{ # A bluffing Dowser's answer (sim/roles/dowser.gd generate_bluff_reading; t...` |  | `sim/roles/dowser.gd`, `sim/roles/warden.gd` |
 | `HEARTHWITCH` | `{ }` |  | **Removal candidate:** no tracked call site in the audit |
 | `CLERK` | `{ # How much slower a careful Clerk is to claim before the town while it hasn...` |  | `sim/roles/clerk.gd`, `sim/world.gd` |
 | `GAINSAYER` | `{ # A Marked soul is named only when the Mark doesn't register as the Demon, ...` | The Gainsayer (docs/roles/gainsayer.md; Michael, Dec 24; experimental). | `sim/roles/gainsayer.gd` |
@@ -430,7 +430,7 @@ reads through another tuning constant. An unindexed value is not necessarily unu
 | `SUPPORT_PILE_ON_MIN_SUSP` | `0.35` | Was 0.45, set before the Dec 16 acting layer lowered everyone's suspicion; the vote's own bar came down then and this one didn't (Beadle, Dec 23; Muse on 38229 and 84166: hardly anyone spoke against a nominee). | `sim/mind_support.gd` |
 | `SUPPORT_PILE_ON_BASE` | `-0.8` |  | `sim/mind_support.gd` |
 | `SUPPORT_PILE_ON_SLOPE` | `4.0` |  | `sim/mind_support.gd` |
-| `PROTECT_VALUE_ONGOING` | `1.2` | What the nominee's role is still worth (RoleDef.score_protect_value). | `sim/role_def.gd` |
+| `PROTECT_VALUE_ONGOING` | `1.2` | What the nominee's role is still worth (RoleDef.score_protect_value). | `sim/role_def.gd`, `sim/roles/warden.gd` |
 | `PROTECT_VALUE_PROTECTION` | `0.8` |  | `sim/role_def.gd` |
 | `PROTECT_VALUE_SPENT` | `0.15` |  | `sim/role_def.gd`, `sim/roles/chronicler.gd` |
 | `PROTECT_VALUE_OTHER` | `0.4` |  | `sim/role_def.gd` |
