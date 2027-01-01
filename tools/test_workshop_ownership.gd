@@ -108,7 +108,7 @@ func _init() -> void:
 	Mind.refresh_beliefs(g.w, n, "chronology cleared")
 	# Distinct originals have exact native keys; old coarse records stay ambiguous.
 	var variant = entry.duplicate(true)
-	variant.data.count = 1
+	variant.data.yes = false
 	Mind.apply_info(g.w, n, source, variant, 0.5)
 	var variant_eid = Mind.info_eid(source.id, variant)
 	check(n.workshop_state.active and eid != variant_eid and n.workshop_state.owned.has(eid) and n.workshop_state.owned.has(variant_eid), "different original readings sharing source/day/role acquire separate exact owners")
