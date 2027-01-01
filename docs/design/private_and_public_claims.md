@@ -2,9 +2,9 @@
 
 **Status: a proposal for Michael.** Nothing here is decided or built, apart from what Michael is quoted as saying.
 
-**What Michael asked for** (Jan 1): "if someone has only claimed privately, and then they later claim something different publicly, that should cause a reaction. We can work out the details if we don't already have this in place."
+**What Michael asked for** (Jan 1; playtest 79944, note 5): "if someone has only claimed privately, and then they later claim something different publicly, that should cause a reaction. We can work out the details if we don't already have this in place."
 
-**Today nobody reacts** (Beadle, from the code). Nothing compares what someone tells the town with what they told you, a neighbour or evil in private. The one exception agreed so far is that evil goes by the private claim where the two differ ([good_lies.md](good_lies.md), section 9; Michael, Dec 24).
+**Today nobody reacts** (Beadle, from the code). Nothing compares what someone tells the town with what they told you, a neighbour or evil in private. Lantern tried it in three ten-person towns: in two, the person told both things suspected the speaker no more than before (33% to 33%, and 32% to 33%). In the third it jumped from 49% to 96%, for a reason that wasn't traced. The one exception agreed so far is that evil goes by the private claim where the two differ ([good_lies.md](good_lies.md), section 9; Michael, Dec 24).
 
 ---
 
@@ -33,13 +33,14 @@
 - **He keeps quiet** if he trusts her and it looks like hiding. That's what being confided in is for.
 - **He tells you** if he isn't sure: "Agnes told the town she's the Martyr. That isn't what she told me."
 - **He says so at the meeting** if he doesn't trust her, if it looks like being caught, or if someone good could hang because of it.
+- **It varies by person** (Beadle's suggestion): a bold one speaks up at the meeting, and others come to you.
 - **A gossip is likelier to let it out,** and a discreet person less.
 
 **Once it's said at the meeting, everyone weighs his word against hers.** He could be lying, so it isn't proof to anyone but him.
 
 ## 3. How Agnes answers
 
-- **If she's good,** she explains: she was frightened, or she's hiding from the Demon. Under "Good townsfolk may lie", she may also take the false claim back, which is her one change of story.
+- **If she's good,** she explains: she was frightened, she's hiding from the Demon, or she didn't trust him with it yet. Under "Good townsfolk may lie", she may also take the false claim back, which is her one change of story.
 - **If she's evil,** she says the same kind of thing, or denies ever telling him.
 - **The words are the same on both sides,** so the answer doesn't give her away.
 
@@ -78,6 +79,7 @@ So with the switch off this is a rare, sharp catch, and with it on it's a more c
 | Said at the meeting | "That isn't what you told me, {speaker}. You told me you were the {old gift}." |
 | Told to you in private | "{speaker} told the town they're the {new gift}. That isn't what they told me." |
 | The speaker explains | "I told you one thing and the town another. I was frightened of who might be listening." |
+| The speaker explains, when the lie was the private one | "I didn't trust you with it yet." |
 | The speaker denies it | "I never told you that, {listener}. You've misheard me, or you'd like us to think so." |
 
 ## Questions for Michael
@@ -89,8 +91,8 @@ So with the switch off this is a rare, sharp catch, and with it on it's a more c
 
 ## Who would build it
 
-- **Beadle:** who notices, what they do about it, and evil weighing the risk.
-- **Lantern:** how far it counts in suspicion, and whether the judge already does any of this.
+- **Lantern:** weighs one person's two claims together, as already happens when two people claim one gift. It's a small change, but it moves beliefs.
+- **Beadle:** who notices, what they do about it, and evil weighing the risk. People already say "That isn't what they told me" about a reading passed on wrongly.
 - **Herald:** the lines, and the clash on the board.
 
 Any new number would come to Michael.
