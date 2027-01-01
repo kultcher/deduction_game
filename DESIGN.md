@@ -527,7 +527,10 @@ someone, the Warden believes they made the save with confidence 1 / (1 + living 
 Veteran claims other than themselves). At 0.5 or more they believe it: their trust in the
 protectee rises, and if they trust the protectee enough they tell them. Coming out before the
 town, a Warden tells of the saves so far, and once out tells each new one at the next meeting. An evil
-Warden bluff tells its made-up ones the same way (Michael, Dec 22).
+Warden bluff tells its made-up ones the same way (Michael, Dec 22). Whose: a teammate the town
+suspects 1 time in 4, otherwise the good person the town has talked against least, and never one of
+evil's frames (Michael, Dec 31). Choosing a door, a real Warden leans to information gifts with
+readings still to come, told to the town or to it in private (Michael, Dec 31).
 
 What a listener makes of a claimed save (Michael, Dec 22; it was a flat 70%) depends on what else
 could explain the quiet night:
