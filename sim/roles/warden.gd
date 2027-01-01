@@ -25,7 +25,8 @@ func _init() -> void:
 	request_agree_slot = "target"
 
 
-## Pick whom the Warden guards tonight (trusted info claimants, trusted people).
+## Pick whom the Warden guards tonight: trusted people, and those whose reading gift, claimed before the town or
+## confided to it, still has something to learn (Michael, Dec 31), so a Seer before a Clerk whose reading is spent.
 func pick_targets(w, n, mind):
 	var asked: Array = mind.requested_targets(w, n, "warden")
 	if not asked.is_empty() and w.by_id[asked[0]].alive:
@@ -41,8 +42,8 @@ func pick_targets(w, n, mind):
 		var noise_draw: float = w.rng.randf()
 		var noise: float = noise_draw * Tuning.Roles.WARDEN.pick_noise
 		var s: float = noise
-		if m.claim_public and m.claimed_role in mind.C.INFO_ROLES:
-			s += 1.0 - mind.susp(n, m.id)
+		var worth: float = _gift_worth(w, n, m)
+		s += worth * (1.0 - mind.susp(n, m.id))
 		s += (n.npc_trust.get(m.id, 0.5) - 0.5) * Tuning.Roles.WARDEN.pick_trust_scale
 		s -= mind.susp(n, m.id) * Tuning.Roles.WARDEN.pick_susp_scale
 		s += n.protect_pref.get(m.id, 0.0) * Tuning.Roles.WARDEN.pick_pref_scale
@@ -56,7 +57,7 @@ func pick_targets(w, n, mind):
 					"target_trust": n.npc_trust.get(m.id, 0.5),
 					"target_suspicion": mind.susp(n, m.id),
 					"protection_preference": n.protect_pref.get(m.id, 0.0),
-					"target_info_claim": m.claim_public and m.claimed_role in mind.C.INFO_ROLES,
+					"target_gift_worth": worth,
 				},
 			}
 		scores[m.id] = snappedf(s, 0.01)
@@ -66,6 +67,19 @@ func pick_targets(w, n, mind):
 	w.observe_ranked(n, "warden_target", observed, best, Tuning.Roles.WARDEN.pick_noise)
 	w.dlog.think(n.id, "warden_pick", "Protects whoever scores highest (trusted info claimants, trusted people).", {"scores": scores, "pick": best})
 	return best
+
+
+## What the reading gift `n` knows `m` to claim is still worth to the town (MindSupport.protect_value, as the Coroner
+## reckons it): 1 with readings still to come, on any day, and a share of that for a spent or one-off gift; 0 for any
+## other gift, or none it knows of.
+func _gift_worth(w, n, m) -> float:
+	var role: String = str(m.claimed_role) if m.claim_public else str(n.known_claims.get(m.id, {}).get("role", ""))
+	if not role in content().INFO_ROLES:
+		return 0.0
+	var parts: Dictionary = load("res://sim/mind_support.gd").protect_value(w, n, m)
+	if parts.has("readings_to_come"):
+		return 1.0
+	return parts.values().reduce(func(a, b): return a + b, 0.0) / float(Tuning.Meeting.PROTECT_VALUE_ONGOING)
 
 
 func score_gift_request(_w, n, targets: Array, _top: String, parts: Dictionary, mind) -> void:
@@ -117,10 +131,51 @@ func warden_door(w, n, nd: int) -> String:
 			cands = w.living().filter(func(m): return m != n and m.home_block != w.by_id[fq.dead].home_block)
 	if cands.is_empty():
 		cands = w.living().filter(func(m): return m != n)
+	if _was_quiet(w, nd):
+		cands = _worth_saving(w, n, cands, nd)
 	var guarded: String = w.decision_pick(n, "bluffed_guard_door", cands).id if not cands.is_empty() else ""
 	n.warden_log[str(nd)] = guarded
 	w.dlog.think(n.id, "lie", "Claimed to have guarded %s %s, as the Warden." % [w.by_id[guarded].name if w.by_id.has(guarded) else "no one", content().spoken_when(nd, -1)], {"lie": true})
 	return guarded
+
+
+## Whether nobody died on the night a guard on night `nd` speaks to, as far as the town knows yet.
+static func _was_quiet(w, nd: int) -> bool:
+	return w.dlog.entries.any(func(e): return e["type"] == "quiet_night" and int(e["data"].get("credits", e["data"].get("night", -1))) == nd)
+
+
+## Of the doors its story fits on a quiet night, those evil would claim a save at (Michael, Dec 31): a teammate the town
+## suspects, 1 time in 4; otherwise a good person, whoever the town has talked against least, whose thanks help the bluff.
+## Never one of its frames, since a save speaks for the person guarded: if nobody else fits, the door is told without a
+## save (_keeps_quiet).
+static func _worth_saving(w, n, cands: Array, nd: int) -> Array:
+	var Evil = load("res://sim/evil.gd")
+	var fits: Array = cands.filter(func(m): return not Evil.EvilFrames.is_frame(w, m.id))  # evil can frame its own, too
+	var hot: Array = fits.filter(func(m): return Evil.is_teammate(w, n, m.id) and Evil.public_heat(w, m) >= float(Tuning.Roles.DOWSER.ally_hot_heat))
+	if not hot.is_empty() and w.decision_roll(n, "warden_saves_mate", float(Tuning.Roles.WARDEN.bluff_save_mate)):
+		return _by_heat(w, hot, true)
+	var good: Array = fits.filter(func(m): return not Evil.is_teammate(w, n, m.id))
+	if good.is_empty():
+		n.dialogue_memory.get_or_add("saves_kept_quiet", {})[str(nd)] = true
+		return cands
+	return _by_heat(w, good, false)
+
+
+## Those of `who` the town has talked against most, or least.
+static func _by_heat(w, who: Array, most: bool) -> Array:
+	var heats: Array = who.map(func(m): return load("res://sim/evil.gd").public_heat(w, m))
+	var edge: float = heats.max() if most else heats.min()
+	return range(who.size()).filter(func(i): return is_equal_approx(heats[i], edge)).map(func(i): return who[i])
+
+
+## Whether evil `n` claims no save at `door` for night `nd`: it's one of its frames (the player can have asked it to guard
+## one), or nobody worth speaking for fitted (_worth_saving). Settled the first time it's weighed, so a story once told doesn't change when its frame does.
+static func _keeps_quiet(w, n, door: String, nd: int) -> bool:
+	var Evil = load("res://sim/evil.gd")
+	var settled: Dictionary = n.dialogue_memory.get_or_add("saves_kept_quiet", {})
+	if not settled.has(str(nd)):
+		settled[str(nd)] = Evil.EvilFrames.is_frame(w, door)
+	return settled[str(nd)]
 
 
 ## The saves a Warden tells of, night -> {target, belief}. A good Warden's are its own
@@ -150,7 +205,7 @@ func told_saves(w, n) -> Dictionary:
 		var door: String = warden_door(w, n, nd)
 		if door == "" or not w.by_id.has(door):
 			continue
-		if _ward_rules_out(w, n, door, nd):
+		if _ward_rules_out(w, n, door, nd) or _keeps_quiet(w, n, door, nd):
 			continue
 		var alternatives: int = w.standing_claims().filter(func(pc): return pc["role"] == "veteran" and pc["who"] != n.id and w.by_id[pc["who"]].alive).size()
 		var belief: float = 1.0 / float(1 + alternatives)

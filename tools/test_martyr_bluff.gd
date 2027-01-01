@@ -3,6 +3,7 @@
 ##   - with a claimed Gravedigger alive, only on a roll of its Confidence, 1 in 5 at the average;
 ##   - a careless one doesn't stop to think: 3 in 10, whatever the vote and whoever has claimed;
 ##   - it counts hands as its turn comes, and stops holding its vote once its chance has gone;
+##   - one that has heard it was seen out at night doesn't offer, unless it's careless; a sighting nobody has told it of doesn't count;
 ##   - evil takes the Martyr as a bluff only from its own pool, by any route.
 ##   godot --headless --path . --script res://tools/test_martyr_bluff.gd
 extends SceneTree
@@ -81,6 +82,7 @@ func _init() -> void:
 		_gravedigger(s)
 		_hands(s)
 		_routes(s)
+		_spotted(s)
 	print("Martyr bluff: %d checks, %d failures" % [checks, fails])
 	quit(1 if fails > 0 else 0)
 
@@ -106,6 +108,46 @@ func _moment(s: Dictionary) -> void:
 	_rolls(w, THINKS)
 	w.evil_plan["martyr_bluffed"] = true
 	check(MartyrDeclare.holds_vote(w, s.e, s.f.id) == "", "never twice in a game")
+
+## Somebody good really saw the bluffer out on the first night, and tells it by different routes.
+func _spotted(s: Dictionary) -> void:
+	var w = s.g.w
+	var e = s.e
+	var need: int = w.vote_threshold()
+	var block: String = C.BLOCKS.keys().filter(func(b): return b != e.home_block)[0]
+	e.history[w.time_key(1, C.NIGHT)] = "night:" + block
+	s.o.beliefs.append({"kind": "saw", "who": e.id, "loc": "", "block": block, "day": 1, "phase": C.NIGHT, "how": "window", "detail": "street"})
+	var offers: Callable = func(thinks: float) -> bool:
+		_rolls(w, {"martyr_bluff_thinks": thinks, "martyr_bluff_intent": 0.0})
+		return MartyrDeclare.holds_vote(w, e, s.f.id) == "bluff" and _declares(s, s.f, need) == e.id
+	check(not MartyrDeclare.spotted(w, e) and offers.call(0.0), "seen out, but nobody has said so: it offers")
+	var fact: Dictionary = {"kind": "sighting", "subject": [e.id], "source": s.o.id, "block": block, "day": 1, "phase": C.NIGHT, "how": "window",
+		"text": "%s says they saw %s on %s on night 1." % [s.o.name, e.name, C.block_name(block)]}
+	# Said to somebody else in private: still unknown to it.
+	var Social = load("res://sim/social.gd")
+	var item: Dictionary = {"kind": "sighting", "about": e.id, "block": block, "day": 1, "from": s.o.id, "key": "sighting:%s:1" % e.id}
+	Social._deliver(w, s.o, s.gd, item, false, fact)
+	check(not MartyrDeclare.spotted(w, e) and offers.call(0.0), "told to somebody else in private: it still offers")
+	# Said to its face, and shown to it by the Demonologist. Each is undone after.
+	var was: Array = [s.o.told_to.duplicate(), e.dialogue_memory.duplicate(true)]
+	var reset: Callable = func() -> void:
+		s.o.told_to = was[0].duplicate()
+		e.dialogue_memory = was[1].duplicate(true)
+	Social._deliver(w, s.o, e, item, false, fact)
+	check(MartyrDeclare.spotted(w, e) and not offers.call(0.0), "told to its face: it doesn't offer")
+	reset.call()
+	load("res://sim/caught_out.gd").note_shown(w, e, fact)
+	check(MartyrDeclare.spotted(w, e) and not offers.call(0.0), "shown the sighting: it doesn't offer")
+	reset.call()
+	check(not MartyrDeclare.spotted(w, e), "(setup) both undone")
+	# It comes out after the vote, before the hanging.
+	_rolls(w, THINKS)
+	var held: bool = MartyrDeclare.holds_vote(w, e, s.f.id) == "bluff"
+	Social.deliver_public_sighting(w, s.o, fact)
+	check(held and MartyrDeclare.spotted(w, e) and _declares(s, s.f, need) == "", "said before the town after its vote: it lets the hanging go")
+	check(not offers.call(0.0) and not offers.call(0.0), "nor does it offer after that")
+	check(w.dlog.entries.any(func(x): return x["type"] == "think" and x["actor"] == e.id and str(x["data"].get("gate", "")) == "martyr_bluff_spotted"), "and its reason is logged")
+	check(offers.call(1.0), "a careless one still does")
 
 func _careless(s: Dictionary) -> void:
 	var w = s.g.w
