@@ -220,7 +220,6 @@ const LINES = {
 	"approach_open_gossip": "You'll want to note this on your board.",
 	"approach_frame_warn": "One related flag: watch {subject}. {reason}",
 	"gossip_secret": "Log this privately so you can filter their night sightings: {subject} {secret}.",
-	"gossip_empty": "...Chatter, nothing of use—just tavern talk about the price of bread.",
 	"gossip_reading": "Relaying {source}'s private claim: they are the {role}, and reported that {report}.",
 	"gossip_sighting": "Secondhand sighting from {source}: {subject} was out on {block} {night}.",
 	"gossip_meeting": "Secondhand from {source}: {a} and {b} were talking at {place}, {when}.",

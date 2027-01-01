@@ -1051,7 +1051,7 @@ Right-clicking a string cuts it, and Undo ties it again (Michael, Dec 26).
 - **Premise → card links** mean "this card's line runs through that premise", and the
   canvas labels them "given <premise>" (#159, triage 5.1). Only cases from before Workshop tabs have
   them (Michael, Dec 23).
-- **File case** turns it into a presentable case, usable as a premise later.
+- **File case** turns it into a presentable case.
 - **Strength while building:** doesn't support / weakly / moderately / strongly, from the
   Test juror, an average listener (Michael, Nov 19, juror fix (a)). The juror hears the
   case as a townsperson with credibility 0.5 in the player and trust 0.5 in everyone would,
@@ -2298,6 +2298,8 @@ Ensure that these remain true (Michael, Dec 16):
 - **The player has enough influence** without being handed the case.
 - **A stated reason makes a vote understandable.**
 - **New gifts and Burdens stay explainable** under the same evidence rules.
+- **What the player knows never directly affects how NPCs deal with each other** (Michael, Dec 31: "let's just set a general rule that what the player knows should never directly affect NPC-to-NPC interactions").
+  *How Seneschal reads it, not Michael's words:* an NPC may still act on what it did or heard itself, such as having told the player its gift, or having heard the player speak at a meeting.
 - **Speed and memory stay within acceptable ranges.**
 - **NPCs don't out-deduce the player,** while keeping their own proactive agency.
 - **Metagame thinking stays reasonable,** for NPCs and the judge alike. NPCs can lean on how

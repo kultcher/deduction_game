@@ -220,7 +220,6 @@ const LINES = {
 	"approach_open_gossip": "Come listen to what reached my ears.",
 	"approach_frame_warn": "And keep a wary eye on {subject}. {reason}",
 	"gossip_secret": "Keep this quiet, now: {subject} {secret}. That's why they're out after dark.",
-	"gossip_empty": "...Well, bless my soul, it slipped clean out of my head. Only chatter about the bread prices.",
 	"gossip_reading": "{source} confided they're the {role}, and said {report}.",
 	"gossip_sighting": "{source} mentioned seeing {subject} out on {block} {night}.",
 	"gossip_meeting": "{source} mentioned seeing {a} and {b} talking at {place}, {when}.",

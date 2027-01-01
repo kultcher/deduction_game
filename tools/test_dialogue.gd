@@ -458,7 +458,6 @@ func _batch4_voices() -> void:
 		"approach_open_gossip": {},
 		"approach_frame_warn": {"subject": "Edda", "reason": "Something's off about them."},
 		"gossip_secret": {"subject": "Desmond", "secret": "goes gambling"},
-		"gossip_empty": {},
 		"gossip_reading": {"source": "Howell", "role": "Seer", "report": "neither was the demon"},
 		"gossip_sighting": {"source": "Jory", "subject": "Odette", "block": "Market Row", "night": "on night 1"},
 		"gift_req_agree_seer": {"target": "Edda"},
