@@ -40,10 +40,59 @@ static func toll_parts_for(living: int, dead: int, executed_today: bool) -> Dict
 	}
 
 
+## What weighs on tolling tonight for the real Sexton `sx` (Michael, Dec 31): it waits for a night that matters, though each death
+## hurries it. Two matter: the night before a likely hanging, with a Scion or Revenant possible, and a night when somebody it
+## trusts has a reading to come, with a Poisoner possible. It goes by what it could know: the script, the town's talk, and what
+## it has been told. A dull one rings by _toll_parts, and so does any with none of those Minions possible.
+static func tonight_parts(w, sx) -> Dictionary:
+	var minions: Array = w.case_script.minions if w.case_script != null else load("res://sim/script_def.gd").default_minions()
+	var spoilers: bool = "scion" in minions or "revenant" in minions
+	if float(sx.traits.get("insight", 0.5)) < Tuning.Roles.SEER.sharp_insight_threshold or not (spoilers or "poisoner" in minions):
+		return _toll_parts(w)
+	var T: Dictionary = Tuning.Roles.SEXTON
+	var living: int = w.living().size()
+	return {
+		"waits": -T.toll_waits,
+		"deaths": T.toll_per_dead * (w.npcs.size() - living),
+		"few_left": T.toll_few_left if living <= 4 else 0.0,
+		"hanging": T.toll_hanging if spoilers and hanging_ahead(w, sx) != "" else 0.0,
+		"reading": T.toll_reading if "poisoner" in minions and reading_ahead(w, sx) != "" else 0.0,
+	}
+
+
+## Whom the town looks settled on hanging next, by all that has been said in public, evil's talk included: it can't tell. "" for nobody.
+static func hanging_ahead(w, sx) -> String:
+	var Evil = load("res://sim/evil.gd")
+	var best: String = ""
+	var top: float = Tuning.Roles.SEXTON.toll_settled_on
+	for x in w.living():
+		if x == sx:
+			continue
+		var talk: float = 0.0
+		for e in w.public_log:
+			if x.id in e["subjects"]:
+				talk += Evil._heat_of(e, x.id) * pow(Evil.HEAT_FADE, w.day - e["day"])
+		if talk >= top:
+			top = talk
+			best = x.id
+	return best
+
+
+## Somebody it trusts, and doesn't suspect, whose gift it has heard of and will read again tonight. "" for nobody.
+static func reading_ahead(w, sx) -> String:
+	var C = content()
+	for x in w.living():
+		var role: String = str(x.claimed_role) if x.claim_public else str(sx.known_claims.get(x.id, {}).get("role", ""))
+		if x != sx and C.has_role_def(role) and C.role_def(role).is_ongoing_info() \
+				and float(sx.npc_trust.get(x.id, 0.5)) >= Tuning.Roles.SEXTON.toll_trust and load("res://sim/mind.gd").susp(sx, x.id) < 0.5:
+			return x.id
+	return ""
+
+
 func try_toll(w, sx, mind) -> bool:
 	if sx == null or sx.is_evil() or sx.gift_used or w.day < 1:
 		return false
-	var toll: bool = mind.decide(w, sx, "sexton_toll", _toll_parts(w), "Toll the church bell tonight to suppress all minions?")
+	var toll: bool = mind.decide(w, sx, "sexton_toll", tonight_parts(w, sx), "Toll the church bell tonight to suppress all minions?")
 	if not toll:
 		return false
 	sx.gift_used = true
@@ -79,19 +128,72 @@ func _tolled_on(w, n, nd: int) -> bool:
 	return n != null and n.role == "sexton" and not n.is_evil() and n.gift_used and nd == w.sexton_tolled_night
 
 
-## Evil bluffing the Sexton fakes one toll (Michael, Nov 30; playtest 90470), on a night a
-## real Sexton would toll: decided each night with the same weighing (`_toll_parts`), so
-## neither its timing nor its silence is a tell. The bell isn't rung: no minion is suppressed
-## and it doesn't walk; it only says it did.
+## Evil bluffing the Sexton fakes one toll (Michael, Nov 30; playtest 90470). The bell isn't rung: no minion is suppressed
+## and it doesn't walk; it only says it did. The fake does a job (Michael, Dec 31): it explains a walk somebody saw (_settle_on),
+## or covers a night its Poisoner struck, so that the town trusts the poisoned reading. With neither it holds on as a real one
+## would, under the same hurry, so neither its timing nor its silence is a tell. A dull one goes by a dull Sexton's weighing.
 func generate_bluff_reading(w, n, _plan: Dictionary, _s: String, _mate, _asked: Array) -> Dictionary:
+	var walked: int = _walk_to_cover(w, n)
+	if walked >= 0:
+		_settle_on(w, n, walked)
 	if w.day < 1 or int(n.dialogue_memory.get("fake_toll_night", -1)) >= 0:
 		return {}
 	var mind = load("res://sim/mind.gd")
-	if not mind.decide(w, n, "sexton_toll", _toll_parts(w), "Bluffing the Sexton: say it tolled the church bell tonight, as a real Sexton might?"):
+	var parts: Dictionary = _fake_parts(w, n)
+	if not mind.decide(w, n, "sexton_toll", parts, "Bluffing the Sexton: say it tolled the church bell tonight, as a real Sexton might?"):
 		return {}
 	n.dialogue_memory["fake_toll_night"] = w.day
 	return {"entry": {"data": {"night": w.day}, "text": "I tolled the church bell"},
-		"why": "said it tolled the church bell on a night a real Sexton would have, to fit its Sexton bluff"}
+		"why": "said it tolled the church bell on a night its Poisoner struck a reader, so the reading would be trusted" if float(parts.get("covers", 0.0)) > 0.0 \
+			else "said it tolled the church bell on a night a real Sexton might have, to fit its Sexton bluff"}
+
+
+## What weighs on evil `n` faking its toll tonight.
+static func _fake_parts(w, n) -> Dictionary:
+	if float(n.traits.get("insight", 0.5)) < Tuning.Roles.SEER.sharp_insight_threshold:
+		return _toll_parts(w)
+	var T: Dictionary = Tuning.Roles.SEXTON
+	var living: int = w.living().size()
+	return {
+		"waits": -T.toll_waits,
+		"deaths": T.toll_per_dead * (w.npcs.size() - living),
+		"few_left": T.toll_few_left if living <= 4 else 0.0,
+		"covers": T.toll_covers if _poisoned_reader(w, n) else 0.0,
+	}
+
+
+## Whether evil's Poisoner struck somebody tonight whom it knows to read every night.
+static func _poisoned_reader(w, n) -> bool:
+	var E = load("res://sim/evil.gd")
+	var C = content()
+	return w.living().any(func(x):
+		var role: String = E.known_role(n, x)
+		return E.poisoned_tonight(w, x.id) and C.has_role_def(role) and C.role_def(role).is_ongoing_info())
+
+
+## Whether evil `n` has told anyone of its fake toll, so the night is settled for good.
+static func _fake_told(n) -> bool:
+	return n.dialogue_memory.get("toll_told_public", false) or n.dialogue_memory.has("toll_story_told") \
+		or n.info_log.any(func(e): return str(e.get("role", "")) == "sexton" and e.get("fake", false) and e.get("shared", false))
+
+
+## The night out a fake toll should explain: the latest that evil `n` knows it was seen on. -1 for none, before the bell
+## could ring, or once its toll is told.
+static func _walk_to_cover(w, n) -> int:
+	if not n.is_evil() or _fake_told(n):
+		return -1
+	var out: Array = load("res://sim/caught_out.gd").nights(w, n).filter(func(nd): return nd >= 1)
+	return out.max() if not out.is_empty() else -1
+
+
+## Evil `n`'s fake toll falls on `nd`, a night it was seen out, in place of any it had chosen but not told of.
+func _settle_on(w, n, nd: int) -> void:
+	if int(n.dialogue_memory.get("fake_toll_night", -1)) == nd:
+		return
+	n.info_log = n.info_log.filter(func(e): return not (str(e.get("role", "")) == id and e.get("fake", false)))
+	n.dialogue_memory["fake_toll_night"] = nd
+	load("res://sim/evil.gd").add_late_story(w, n, id, {"entry": {"data": {"night": nd}, "text": "I tolled the church bell"},
+		"why": "somebody saw it out on night %d, so it said it was tolling the church bell" % nd}, nd)
 
 
 func _fake_tolled_on(n, nd: int) -> bool:
@@ -122,12 +224,15 @@ func uses_night_duty_alibi(w, n, nd: int, was_out: bool) -> bool:
 	if n.claimed_role != "sexton":
 		return false
 	# A faked toll's night gets the same story, wherever the bluffer really was.
-	return (was_out and _tolled_on(w, n, nd)) or _fake_tolled_on(n, nd)
+	return (was_out and _tolled_on(w, n, nd)) or _fake_tolled_on(n, nd) or (was_out and nd >= 0 and _walk_to_cover(w, n) == nd)
 
 
 func night_duty_alibi(w, n, nd: int, was_out: bool, block: String, mind, block_name_fn: Callable) -> Dictionary:
 	if not uses_night_duty_alibi(w, n, nd, was_out):
 		return {}
+	if n.is_evil():
+		_settle_on(w, n, nd)
+		n.dialogue_memory["toll_story_told"] = nd
 	var C = content()
 	var when: String = C.spoken_when(nd, w.day)
 	return {

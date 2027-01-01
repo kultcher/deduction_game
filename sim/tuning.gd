@@ -399,6 +399,13 @@ class Roles:
 	const SEXTON = {
 		"toll_few_left": 0.35,
 		"toll_per_dead": 0.1,
+		# One that thinks saves the bell for a night that matters (Michael, Dec 31).
+		"toll_waits": 0.6,
+		"toll_hanging": 0.7,
+		"toll_reading": 0.45,
+		"toll_settled_on": 0.4,
+		"toll_covers": 0.7,
+		"toll_trust": 0.6,
 		# Telling of the toll. The bell is not public: the Sexton keeps it quiet while the
 		# suppression runs (the toll night and the day after), then is open about it from
 		# the morning after that. Pressure, a nomination or the podium make them tell early.
