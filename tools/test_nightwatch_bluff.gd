@@ -155,7 +155,10 @@ func _dark(w, d, mate, found: Dictionary, night: int, kill: String, seen: Dictio
 		_draws(w, at_kill, false)
 		for s in [found.mf.id, ""]:
 			made.append(rdef.generate_bluff_reading(w, mate, w.evil_plan, s, null, []).entry)
-	check(made.all(func(m): return not m.data.out and not w.by_id[m.data.who].is_evil() and not EvilFrames.is_frame(w, m.data.who)), "its reports are of someone good it didn't see (%s)" % str(made.map(func(m): return m.text)))
+	# Seen out only where it knows they were, as on any night (generate_bluff_reading).
+	var knew := func(m) -> bool:
+		return mate.intel.values().any(func(it): return str(it.kind) == "walker" and int(it.get("night", -1)) == night and str(it.get("about", "")) == str(m.data.who) and str(it.get("block", "")) == str(m.data.block))
+	check(made.all(func(m): return (not m.data.out or knew.call(m)) and not w.by_id[m.data.who].is_evil() and not EvilFrames.is_frame(w, m.data.who)), "its reports are of someone good it didn't see, or knows was out (%s)" % str(made.map(func(m): return m.text)))
 	_draws(w, true, true)
 	check(rdef.generate_bluff_reading(w, mate, w.evil_plan, found.mf.id, null, []).entry.data == {"block": kill, "who": d.id, "out": false}, "or cover its Demon at the murder")
 	w.dark_nights[night].marked = true
