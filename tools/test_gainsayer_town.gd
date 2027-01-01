@@ -221,7 +221,7 @@ func _bluff(at: int) -> void:
 	var listed: Array = w.dlog.entries.filter(func(x): return x.type == "fake_info" and x.actor == m.id and str(x.data.get("role", "")) == "gainsayer")
 	check(not listed.is_empty() and listed.all(func(x): return str(x.data.data.person) == goods[0].id and goods[0].id in str(x.data.why)), "the end-of-case list names whom it told the town about")
 	check(told.size() == 1 and str(told[0].data.person) == goods[0].id and w.by_id[goods[0].id].name in str(told[0].text), "coming out, it clears the one with the spent gift instead")
-	MindMeeting._change_bluff(w, m, "gainsayer", "martyr", true)
+	MindMeeting._change_bluff(w, m, "gainsayer", "clerk")
 	check(not Gainsayer.holding(m), "taking another gift, it has nothing kept back to tell")
 
 func _done() -> void:

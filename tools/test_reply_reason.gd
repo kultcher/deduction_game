@@ -67,6 +67,7 @@ func _run() -> void:
 	check(_of(none, _conn({"seer": [["seer"], 1.0]}), 0.3, []).is_empty(), "nor one the case didn't bring")
 	check(_of(_conn({"seer": [["seer"], 1.0]}), _conn({"seer": [["seer"], 1.5]}), 0.1, ["seer"]).cards == ["seer"], "a card they knew that the case made them weigh more is named")
 	check(_of(none, _conn({"pair": [["seer", "dowse"], 1.0]}), 0.3, ["seer", "dowse"]).cards == ["dowse", "seer"], "two the judge weighs as one thing are named together")
+	_places()
 	_clashes()
 	_override()
 	_teammate()
@@ -74,6 +75,25 @@ func _run() -> void:
 	_real()
 	print("Reply reason: %d checks, %d failures" % [checks, fails])
 	quit(1 if fails else 0)
+
+## A Town Hall record and a Lookout can be what did it, and are named for what they are (Michael, Jan 1; playtest 54238: Odette named her own reading
+## when it was the record, and "your sighting of Bartholomew" when it was that Jory stayed in).
+func _places() -> void:
+	var view: Dictionary = {"cards": [{"id": "hall", "kind": "town_hall", "source": "player", "night": -1, "data": {"roles": ["rumormonger", "gravedigger"]}},
+		{"id": "quiet", "kind": "coverage", "source": "player", "night": 2, "block": "docks"}] + VIEW.cards}
+	for id in ["hall", "quiet"]:
+		check(Reason.of(_conn({}), _conn({id: [[id, "home"], 1.0], "seer": [["seer"], 0.1]}), view, "x", 0.3, [id, "seer"]).cards == [id], "%s did it, and is named" % id)
+	var g = Seeds.search_deal(func(t): return {"n": t.w.npcs[0]}).g
+	g.w.day = 4
+	var ids: Array = g.w.npcs.map(func(n): return n.id)
+	var phrase := func(card: Dictionary) -> String: return Presentations._cause_phrase(g.w, ids[0], card)
+	check(phrase.call(view.cards[0]) == "the Town Hall's record", "the record")
+	var saw: Dictionary = {"kind": "sighting", "source": "player", "subjects": [ids[1]], "night": 3, "block": "docks", "complete": true}
+	check(phrase.call(saw) == "your lookout on the Docks last night", "a Lookout, by its place: %s" % phrase.call(saw))
+	check(phrase.call(view.cards[1].merged({"night": 3}, true)) == "your lookout on the Docks last night", "the same when it saw nobody")
+	check(phrase.call(saw.merged({"complete": false}, true)) == "your sighting of %s last night" % g.w.by_id[ids[1]].name, "anything else you saw, by whom")
+	check(phrase.call(saw.merged({"source": ids[2], "complete": false}, true)).begins_with(g.w.by_id[ids[2]].name + "'s sighting of"), "and someone else's sighting, by theirs")
+
 
 ## Two cards that count together because they contradict each other are worded so, not as "the two together" (Michael, Dec 30; the test for
 ## it is Lantern's: a teller looks worse for the pair, though the other card isn't about them).

@@ -2,7 +2,9 @@
 ## routes (split from `workshop/live_activity.gd`; part of LiveActivity's inheritance chain).
 extends "res://workshop/live_activity_profiles.gd"
 static var route_cache = {}
+static var _route_night_cache: Dictionary = {}
 static var _env_cache: Dictionary = {}
+static var _per_night_stats: Dictionary = {"route_hits": 0, "route_misses": 0, "mon_hits": 0, "mon_misses": 0, "scene_hits": 0, "scene_misses": 0}
 
 const _CARD_STRIDE = 20
 
@@ -704,6 +706,38 @@ static func _routes_dispatch(view: Dictionary, cards: Array, answers: Dictionary
 					return alt
 	return plain
 
+static func _move_role_name(code: int) -> String:
+	match code:
+		1:
+			return "nightwatch"
+		2:
+			return "warden"
+		3:
+			return "lamplighter"
+		4:
+			return "veteran"
+		5:
+			return "medium"
+		6:
+			return "seer"
+		7:
+			return "monitor"
+		8:
+			return "sexton"
+		9:
+			return "confessor"
+		_:
+			return ""
+
+static func _is_relevant_route_card(c: Dictionary) -> bool:
+	var k: String = str(c.get("kind", ""))
+	if k in ["sighting", "trace", "coverage", "alibi"] or is_night_refusal(c):
+		return true
+	if k == "report":
+		var rc: int = _move_role_code(str(c.get("role", "")))
+		return (rc >= 1 and rc <= 5) or rc == 7 or rc == 9
+	return false
+
 static func _routes_plain(view: Dictionary, cards: Array, answers: Dictionary, knowledge: Dictionary, strict_reports: bool) -> Dictionary:
 	if not _has_route_night(cards):
 		return {"okay": true, "nights": {}, "forced_lamp": []}
@@ -730,18 +764,150 @@ static func _routes_plain(view: Dictionary, cards: Array, answers: Dictionary, k
 	var person_roles: PackedInt32Array = _all_move_role_codes(ids, cards, knowledge)
 	# EvaluateRoutes reads no face chance ([18]/[19] or a sighting's second slot), so the
 	# proven innocent stay out of this key (Argon on #911).
-	var input = [people_homes, deaths, person_roles, _route_cache_cards(cards, answers, strict_reports, has_changeling, ids), route_knowledge, strict_reports, has_changeling,
-		summon_reach(view)]  # the Confessor's summons opens three-block routes (#914)
+	var cache_cards: Array = _route_cache_cards(cards, answers, strict_reports, has_changeling, ids)
+	var summon_r = summon_reach(view)
+	var input = [people_homes, deaths, person_roles, cache_cards, route_knowledge, strict_reports, has_changeling,
+		summon_r]  # the Confessor's summons opens three-block routes (#914)
 	var key: String = SolverBackend.cache_key(input)
 	if route_cache.has(key):
 		var hit: Dictionary = route_cache[key]
 		SolverBackend.lru_touch(route_cache, key, hit)
 		return hit
-	var result: Dictionary = _routes_cs(view, cards, answers, knowledge, strict_reports)
+	# Collect nights in exact EvaluateRoutes insertion order so multi-night calls can reuse
+	# unchanged nights verbatim when a single card is dropped or toggled (Pass 1, Dec 31).
+	var nights_order: Array = []
+	var nights_seen: Dictionary = {}
+	for c in cards:
+		if not _is_relevant_route_card(c):
+			continue
+		var nt: int = int(c.get("night", -1))
+		if nt >= 0 and str(c.get("kind", "")) != "trace" and not nights_seen.has(nt):
+			nights_seen[nt] = true
+			nights_order.append(nt)
+	for c in cards:
+		if bool(c.get("quoted", false)) or not c.has("relay_source"):
+			continue
+		var rnt: int = int(c.relay_observed_at.day)
+		if not nights_seen.has(rnt):
+			nights_seen[rnt] = true
+			nights_order.append(rnt)
+	var result: Dictionary
+	if nights_order.size() >= 2:
+		result = _routes_per_night(view, ids, people_homes, deaths, person_roles, cards, cache_cards, answers, knowledge, strict_reports, has_changeling, summon_r, nights_order)
+	else:
+		result = _routes_cs(view, cards, answers, knowledge, strict_reports)
 	if route_cache.size() >= 4096:
 		SolverBackend.evict_half(route_cache)
 	route_cache[key] = result
 	return result
+
+static func _routes_per_night(view: Dictionary, ids: Array, people_homes: Array, deaths: Dictionary, person_roles: PackedInt32Array, cards: Array, cache_cards: Array, answers: Dictionary, knowledge: Dictionary, strict_reports: bool, has_changeling: bool, summon_r, nights_order: Array) -> Dictionary:
+	var night_entries: Dictionary = {}
+	for nt in nights_order:
+		night_entries[nt] = []
+	for entry in cache_cards:
+		var tag: String = str(entry[0])
+		if tag == "relay":
+			var rnt: int = int(entry[2])
+			if night_entries.has(rnt):
+				night_entries[rnt].append(entry)
+		elif tag == "sexton":
+			# The night it tolled opens that walk; the night the card is of has no stolen face
+			# (_pack_activity_cards), so where the two differ it belongs to both.
+			for snt in ([int(entry[3])] if int(entry[1]) == int(entry[3]) else [int(entry[3]), int(entry[1])]):
+				if night_entries.has(snt):
+					night_entries[snt].append(entry)
+		else:
+			var ent: int = int(entry[1])
+			if night_entries.has(ent):
+				night_entries[ent].append(entry)
+	var self_id: String = str(knowledge.get("self", "")) if knowledge.get("self") is String else ""
+	var self_idx: int = ids.find(self_id) if self_id != "" else -1
+	var own_role_str: String = str(knowledge.get("own_role", ""))
+	var own_outings_dict: Dictionary = knowledge.get("own_outings", {})
+	var base_key: Array = [people_homes, deaths, person_roles, strict_reports, has_changeling, summon_r]
+	# Synthetic role prefix so RoleOf inside single-night EvaluateRoutes matches person_roles verbatim.
+	var role_prefix: Array = []
+	var role_prefix_built: bool = false
+	var okay: bool = true
+	var nights_out: Dictionary = {}
+	var forced_lamp: Array = []
+	var forced_lamp_seen: Dictionary = {}
+	for nt in nights_order:
+		var nt_str: String = str(nt)
+		var own_out_nt = [self_id, bool(own_outings_dict[nt_str])] if own_outings_dict.has(nt_str) else null
+		var nkey: String = SolverBackend.cache_key([base_key, nt, own_out_nt, night_entries[nt]])
+		var nres: Dictionary
+		if _route_night_cache.has(nkey):
+			_per_night_stats["route_hits"] = int(_per_night_stats["route_hits"]) + 1
+			nres = _route_night_cache[nkey]
+			SolverBackend.lru_touch(_route_night_cache, nkey, nres)
+		else:
+			_per_night_stats["route_misses"] = int(_per_night_stats["route_misses"]) + 1
+			if not role_prefix_built:
+				role_prefix_built = true
+				for i in range(ids.size()):
+					if i == self_idx or person_roles[i] == 0:
+						continue
+					role_prefix.append({"kind": "claim", "source": ids[i], "role": _move_role_name(person_roles[i]), "night": -1})
+			var nt_cards: Array = role_prefix.duplicate()
+			for c in cards:
+				if bool(c.get("quoted", false)):
+					# It rules nothing out, but a night only quoted cards speak of is still a night (EvaluateRoutes).
+					if int(c.get("night", -1)) == nt and str(c.get("kind", "")) != "trace" and _is_relevant_route_card(c):
+						nt_cards.append(c)
+					continue
+				var ck: String = str(c.get("kind", ""))
+				var cn: int = int(c.get("night", -1))
+				var has_rel: bool = c.has("relay_source")
+				var rnt: int = int(c.relay_observed_at.day) if has_rel else -1
+				if ck == "report" and str(c.get("role", "")) == "sexton":
+					var tnt: int = int(c.get("data", {}).get("night", cn))
+					if tnt == nt or int(c.get("night", tnt)) == nt:
+						if has_rel and rnt != nt:
+							var sc: Dictionary = c.duplicate(false)
+							sc.erase("relay_source")
+							nt_cards.append(sc)
+						else:
+							nt_cards.append(c)
+					elif has_rel and rnt == nt:
+						nt_cards.append({"kind": "claim", "source": c.get("source", ""), "role": "", "night": -1, "testimony_only": true, "relay_source": c.relay_source, "relay_observed_at": c.relay_observed_at})
+					continue
+				var match_card: bool = (cn == nt and ck != "trace" and _is_relevant_route_card(c))
+				var match_rel: bool = (has_rel and rnt == nt)
+				if match_card and match_rel:
+					nt_cards.append(c)
+				elif match_card:
+					if has_rel:
+						var cc: Dictionary = c.duplicate(false)
+						cc.erase("relay_source")
+						nt_cards.append(cc)
+					else:
+						nt_cards.append(c)
+				elif match_rel:
+					nt_cards.append({"kind": "claim", "source": c.get("source", ""), "role": "", "night": -1, "testimony_only": true, "relay_source": c.relay_source, "relay_observed_at": c.relay_observed_at})
+			var nt_outings: Dictionary = {}
+			if own_outings_dict.has(nt_str):
+				nt_outings[nt_str] = own_outings_dict[nt_str]
+			var nt_knowledge: Dictionary = {"self": self_id, "own_role": own_role_str, "own_outings": nt_outings}
+			var single: Dictionary = _routes_cs(view, nt_cards, answers, nt_knowledge, strict_reports)
+			nres = {
+				"okay": bool(single.okay),
+				"night": single.nights.get(nt_str, {"compatible": 0, "forced_out": []}),
+				"forced_lamp": single.forced_lamp,
+			}
+			if _route_night_cache.size() >= 8192:
+				SolverBackend.evict_half(_route_night_cache)
+			_route_night_cache[nkey] = nres
+		if not bool(nres.okay):
+			okay = false
+		nights_out[nt_str] = nres.night
+		for fid in nres.forced_lamp:
+			if not forced_lamp_seen.has(fid):
+				forced_lamp_seen[fid] = true
+				forced_lamp.append(fid)
+	# One Lamplighter at most, over all the nights together (EvaluateRoutes; Codex on #1740).
+	return {"okay": okay and forced_lamp.size() <= 1, "nights": nights_out, "forced_lamp": forced_lamp}
 
 static func _routes_cs(view: Dictionary, cards: Array, answers: Dictionary, knowledge: Dictionary, strict_reports: bool) -> Dictionary:
 	var t0: int = Time.get_ticks_usec() if SolverBackend.profiling_enabled else 0
