@@ -30,6 +30,7 @@ Dates are Michael's (US Eastern). The log starts on Dec 6, 2026. For earlier wor
 - **Tactical voting** (Michael): someone may drop their vote once there are enough, if a far better suspect can still be nominated. In Beadle's test, votes where everyone but the nominee said yes fell from 52 to 40, and hangings and wins barely moved. Approved for how a vote
   feels. Beadle. #1777
 - **A case's badge will strengthen only what tells against the accused** (Michael). Suspicion of everyone else stays as it was. Lantern.
+- **A case's own overlapping clues never count against it** (Michael), unless it brings a listener something new that clears the accused. Lantern.
 - **The Conspiracist gets a real version** for Michael to review before it merges (Michael): two in a ten-person town, who only see a plot against someone they already suspected, and never give away something told in private. Lantern.
 
 ## Dec 31, 2026

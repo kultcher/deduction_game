@@ -1187,6 +1187,8 @@ player's case; it doesn't search for theories.**
     graded case behind it (a meeting accusation, a relay) gets no lift and only refreshes
     attention. The lift halves each day as the case fades. **Decided, not built** (Michael, Jan 1): the badge will strengthen only what tells against
     the accused, and leave suspicion of everyone else as it was. It replaces the Dec 24 ruling that the badge lifts all of a night's evidence.
+  - **Overlapping clues, decided, not built** (Michael, Jan 1: "Sure, let's fix the overlap"): a case's own overlapping clues never count against
+    the person it accuses, unless the case brings a listener something new that clears them. Lantern builds it after the badge.
   - **The declaration** decides how movement is read: before one, each night alone;
     Walker, all nights as one movement connection; Hexer, each night alone plus the
     Hexer's day connection. On a known Hexer script with a possible Maniac, the nights
