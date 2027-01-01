@@ -67,8 +67,9 @@
 ## And once people came out on days of their own (#1751; Jan 1, deals 100001 to 100480 searched), more that fail:
 ##   Under today's judge only, which the game never uses, and not traced: 100088, 100150, 100408 and 100424, each on "moves no more than day 1".
 ##   Under the lift, "never backward": 100441 on days 4 and 5, 100462 on days 3 and 5, and 100093 on day 5 until #1737 changed its play. The
-##   badge lifts what speaks for the accused, in the night's evidence the case cites from, as well as what speaks against them (traced by Lantern).
-##   Whether it should is with Michael. Read this before choosing other towns.
+##   badge lifted what speaks for the accused, in the night's evidence the case cites from, as well as what speaks against them. It no longer
+##   does (Michael, Jan 1; Connections.lift_spared), and both pass that now.
+##   100462 still can't be used: by day 3 its case's badge is Negligible, which the badge's 0.4 floor can't measure. 100441 passes throughout.
 extends SceneTree
 
 const S = preload("res://tools/agency_scenarios.gd")
@@ -363,6 +364,12 @@ func _replay(seed_v: int, k: int, ungraded: bool = false):
 	var lids: Array = S.listeners(g, [holder.id, c.target])
 	if lids.is_empty():
 		return null
+	# Everyone takes in what the meeting has said so far, as each speaker does before their turn, or it's counted as the case's doing (Lantern,
+	# Jan 1): seed 100441, day 5, where somebody had just cited readings that speak for the accused, and half of the fall was that.
+	# Weighed afresh, not only flushed: a clue cited in an accusation is brought back to everyone's mind, and nobody is queued to weigh it (Jan 1).
+	for l in lids:
+		g._workshop_evaluations.erase(l + ":good")
+		Mind.refresh_beliefs(g.w, g.w.by_id[l], " (before the case)")
 	if ungraded:
 		# The grade the presentation will look up (CaseLift.presentation_cat's key), set to none.
 		var card: Dictionary = g.board[int(filed.num) - 1]
@@ -370,10 +377,6 @@ func _replay(seed_v: int, k: int, ungraded: bool = false):
 		CaseLift.presentation_cat(g, card)
 		for key in CaseLift._cache:
 			CaseLift._cache[key] = ""
-	# Everyone takes in what the meeting has said so far, as each speaker does before their turn, or it's counted as the case's doing (Lantern,
-	# Jan 1): seed 100441, day 5, where somebody had just cited readings that speak for the accused, and half of the fall was that.
-	for l in lids:
-		Mind.flush_beliefs(g.w, g.w.by_id[l])
 	# Proof only, not a suspicion of zero: that's also where one far below its start is cut off (Michael, Dec 24; seed 100065).
 	var proved: Dictionary = {}
 	var together: Dictionary = {}

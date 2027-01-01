@@ -739,7 +739,9 @@ static func _fake_medium_item(w, n, dd, s: String, raw: bool = false) -> Diction
 	# Each relay aims at the frame of the lie it carries (two frames; Codex on #955): a reading in
 	# the dead's gift at that gift's frame, a sighting near the death at the Demon frame (the day's
 	# plant). `s`, the Medium bluff's own target, is the fallback.
-	var s_read: String = EvilFrames.bluff_target(w, str(dd.claimed_role), raw, n.id) if dd.claimed_role != "" else s
+	# Their gift as evil knows it, not as they told the player alone (Michael, Dec 31: what the player knows never affects what NPCs do among themselves).
+	var dd_role: String = known_role(n if n.is_evil() else null, dd)
+	var s_read: String = EvilFrames.bluff_target(w, dd_role, raw, n.id) if dd_role != "" else s
 	var s_sight: String = EvilFrames.plant_target(w, raw, n.id)
 	if s_read == "":
 		s_read = s
@@ -3198,15 +3200,15 @@ static func backfill_reading(w, n, role: String, target_day: int, block: String 
 	w.dlog.add("fake_info", n.id, "", entry, "%s (evil, now bluffing %s) prepares %s reading: %s [%s]" % [n.name, role, night_label, entry["text"], entry["why"]])
 	_note_fake_truth(w, "fake_info", n.id, entry, "")
 
-## Evil `n`'s made-up attack for `night`, ready to tell at this meeting (Veteran.claim_stopped_attack). Logged as any lie.
-static func add_attack_story(w, n, story: Dictionary, night: int) -> void:
-	var entry: Dictionary = _stamp_fake(w, story["entry"], "veteran", false)
+## Evil `n`'s made-up story for an earlier `night`, as `role`, ready to tell (Veteran.claim_stopped_attack, Sexton._settle_on). Logged as any lie.
+static func add_late_story(w, n, role: String, story: Dictionary, night: int) -> void:
+	var entry: Dictionary = _stamp_fake(w, story["entry"], role, false)
 	entry["day"] = night
 	_mark_fake(entry)
 	entry["why"] = "evil fabrication: " + str(story["why"])
 	n.info_log.append(entry)
-	_remember_frame(n, entry, EvilFrames.bluff_target(w, "veteran", false, n.id))
-	w.dlog.add("fake_info", n.id, "", entry, "%s (evil, bluffing veteran) prepares: %s [%s]" % [n.name, entry["text"], entry["why"]])
+	_remember_frame(n, entry, EvilFrames.bluff_target(w, role, false, n.id))
+	w.dlog.add("fake_info", n.id, "", entry, "%s (evil, bluffing %s) prepares: %s [%s]" % [n.name, role, entry["text"], entry["why"]])
 	_note_fake_truth(w, "fake_info", n.id, entry, "")
 
 ## A fabricated reading as it will be told: its gift, its night (or day phase).
@@ -3312,13 +3314,13 @@ static func back_walking_claim(w, m) -> void:
 			w.evil_plan["walk_backing"] = {}
 		if w.evil_plan["walk_backing"].has(key):
 			continue
-		# A home account the Demon has given for that night still counts here, whatever it claims since. says_home
+		# A home account the Demon has given the town for that night still counts here, whatever it claims since; one given the player alone
+		# doesn't, since the Minion never heard it (Michael, Dec 31: what the player knows never affects what NPCs do among themselves). says_home
 		# leaves it out for a claimed Night Watch, whose routine explains a sighting (Michael, Dec 22), but a
 		# Minion doesn't back a walk its Demon has denied (Bailiff, Dec 23: main's red suite after #1307).
-		var told: Dictionary = d.dialogue_memory.get("night_accounts", {}).get(str(nd), {})
-		if str(told.get("kind", "")) == "alibi" and bool(told.get("home", false)):
+		if load("res://sim/caught_out.gd").home_told_town(d, nd):
 			continue
-		if not str(m.history.get(w.time_key(nd, C.NIGHT), "home")).begins_with("home") or load("res://sim/mind_meeting.gd").says_home(w, d, nd):
+		if not str(m.history.get(w.time_key(nd, C.NIGHT), "home")).begins_with("home") or load("res://sim/mind_meeting.gd").says_home(w, d, nd, false, true):
 			continue
 		var bluff: String = str(w.evil_plan.get("bluffs", {}).get(m.id, ""))
 		if bluff_forbids_window(bluff, nd) or bluff_forbids_window(str(m.claimed_role), nd):

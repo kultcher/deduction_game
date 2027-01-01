@@ -241,7 +241,8 @@ fresh or fully acting on its implications:
    chance to vote.
 3. **Lift:** a stored case's own joint push is exempt from the squash. A graded case also
    protects a share of the evidence items it cites: weak restores their acting multiplier to
-   0.8, moderate 0.9, strong or damning 1.0 at full lift. The badge-based lift fades after
+   0.8, moderate 0.9, strong or damning 1.0 at full lift. For the person the case accuses, it protects only
+   what tells against them (Michael, Jan 1). The badge-based lift fades after
    filing; overlapping lifts use the largest share, not the sum. Presenter trust scales the
    stored joint push, not the badge-based lift. The player's Workshop badge supplies the
    grade; NPC nominations can earn one from all their cited cards, including evidence the nominator holds that the player does not. Lending it to the grade does not disclose it to the player (#1768). Ungraded citations

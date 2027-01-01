@@ -79,6 +79,7 @@ static func score(w, n, role: String, parts: Dictionary) -> void:
 	var early: float = usual_day(w, n, role) - float(w.day)
 	# Not a gift that can't have read yet (a Confessor, Diviner, Augur or Monitor): "a gift that hasn't fired yet isn't volunteered" (Michael, Dec 29,
 	# rule 6; through Seneschal, Jan 1). By the gift alone, so evil bluffing one keeps to it too.
+	# A quiet Day 1 still hurries the Rumormonger, though its usual day is now Day 3: "Leave it" (Michael, Dec 31).
 	if early > 0.0 and not role in Tuning.Reveal.LATE and can_have_read(w, role) and quiet_first_day(w):
 		early *= 1.0 - Tuning.Reveal.QUIET_EASES
 	parts["usual_day"] = Tuning.Reveal.ON_THE_DAY - (Tuning.Reveal.EARLY_SLOPE if early > 0.0 else Tuning.Meeting.PUBLIC_CLAIM_DAY_SLOPE) * early
@@ -137,6 +138,7 @@ static func silence_share(role: String) -> float:
 		return 1.0
 	if role in Tuning.Reveal.WAITS or role in Tuning.Reveal.LATE:
 		return Tuning.Reveal.SILENCE_LATE
+	# The Rumormonger among them: a quiet Day 1 still hurries it (Michael, Dec 31).
 	return 1.0 if C.role_def(role).first_night else Tuning.Reveal.SILENCE_OTHERS
 
 
@@ -164,6 +166,9 @@ static func key_reading(w, n, role: String) -> float:
 			return 1.0 if held.any(func(e): return e.data.has("target") and w.by_id.has(str(e.data.target)) and _known_claim(w, n, str(e.data.target)) in e.data.get("roles", [])) else 0.0
 		"clerk":
 			return Tuning.Reveal.CLERK_CONFIRMED if held.any(func(e): return _pair_settled(w, e)) else 0.0
+		"rumormonger":
+			# About Day 3, or as soon as it would contradict or support something (Michael, Dec 31).
+			return Tuning.Reveal.CLERK_CONFIRMED if held.any(func(e): return load("res://sim/burden_relevance.gd").for_rumour(w, n, e) != "") else 0.0
 	return 0.0
 
 

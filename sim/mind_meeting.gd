@@ -53,6 +53,8 @@ static func testimony_step(w, st: Dictionary) -> Dictionary:
 			st[k] = {}
 	if not st.has("substantive_turns"):
 		st["substantive_turns"] = 0
+	if not st.has("bears"):
+		st["bears"] = load("res://sim/burden_relevance.gd").holders(w)   # those with something to say already; the rest are stirred when it comes up
 	_sync_testimony_ctx(w, st)
 	while st["i"] < st["speakers"].size():
 		var n = st["speakers"][st["i"]]
@@ -214,6 +216,9 @@ static func _queue_reactions(w, st: Dictionary, s, facts: Array) -> void:
 		elif l.id in named:
 			trigger = 2
 			subject = l.id
+		elif not st.get("bears", {}).has(l.id) and not l.protect_lock and load("res://sim/burden_relevance.gd").bears(w, l):
+			trigger = 2   # what was just said bears on a Burden reading it's keeping: it speaks up there and then (Michael, Dec 31)
+			st.get_or_add("bears", {})[l.id] = true
 		else:
 			for x in accused:
 				if x == l.id or not w.by_id.has(x):
@@ -312,7 +317,8 @@ static func _queue_rebuttals(w, st: Dictionary, s, facts: Array) -> void:
 ## `decide_now`, as when asked (mind_answers: lie outright or stonewall, the same weights): on a
 ## lie it says home and rebuts a true sighting; else it leaves it to its defences. The decision
 ## stands for that night, so it is taken once.
-static func says_home(w, v, nd: int, decide_now: bool = false) -> bool:
+## `town`: by what it has told the town alone, for another NPC's use.
+static func says_home(w, v, nd: int, decide_now: bool = false, town: bool = false) -> bool:
 	# A routine walk it has owned explains every night it could have walked: nothing to deny (Michael, Dec 22).
 	if load("res://sim/borrowed_face.gd").routine_covers(w, v, nd):
 		return false
@@ -320,7 +326,7 @@ static func says_home(w, v, nd: int, decide_now: bool = false) -> bool:
 	if not v.is_evil():
 		return home
 	var acct: Dictionary = v.dialogue_memory.get("night_accounts", {}).get(str(nd), {})
-	if not acct.is_empty():
+	if not acct.is_empty() and (acct.get("public", false) or not town):
 		return str(acct.get("kind", "")) == "alibi" and bool(acct.get("home", false))
 	if C.has_role_def(v.claimed_role) and C.role_def(v.claimed_role).uses_night_duty_alibi(w, v, nd, not home):
 		return false
@@ -679,6 +685,7 @@ static func _offer_late(w, n, src, e: Dictionary, lines: Array, facts: Array, li
 	if lie_why == "":
 		apply_info(w, n, src, e, Tuning.Meeting.LATE_RELAY_TELLER_MARK, "", false, true)  # evil knows its invention false
 	Evil.note_told_town(w, src_id, e)  # the town has now heard that night's reading, true or not
+	w.relayed_readings.append({"by": n.id, "src": src_id, "entry": e.duplicate(true)})
 	w.public_event("reading", Gifts.implicated(e), n.id, {"reading": Gifts.identity(src_id, e), "relayed": true})  # the dead's, not its own (TakeBack._own_reading)
 	if lie_why != "":
 		w.dlog.think(n.id, "lie", "Told the town the late %s's %s reading, which they never gave: %s." % [src.name, rn, lie_why], {"lie": true, "use": "dead_invention", "route": "meeting", "dead": src_id})
@@ -734,6 +741,7 @@ static func _answer_relay(w, n, src, e: Dictionary, contest: Dictionary, lines: 
 		Social.dead_reading_swap(w, c, n.id, src, e)  # it keeps its own and doubts the teller
 	if not n.is_evil():
 		Social.dead_reading_swap(w, n, c.id, src, alt)  # the teller, told otherwise, doubts the answer
+	w.relayed_readings.append({"by": c.id, "src": src.id, "entry": alt.duplicate(true)})
 	w.public_event("reading", Gifts.implicated(alt), c.id, {"reading": Gifts.identity(src.id, alt), "relayed": true})
 	if bool(contest.get("evil", false)):
 		w.dlog.think(c.id, "lie", "Answered %s before the town with a reading the late %s never gave: %s." % [n.name, src.name, str(contest.get("why", ""))],
@@ -889,6 +897,8 @@ static func _change_bluff(w, n, old: String, new: String) -> void:
 		s.applied_info = s.info_log.size()
 		s.role = new if C.ROLES.has(new) and C.ROLES[new]["align"] == "good" else ""
 	Evil.backfill_start_reading(w, n, new)
+	if C.has_role_def(new):
+		C.role_def(new).on_taken_as_cover(w, n)
 
 ## A Minion's one roll per game on whether it's looking to double-claim at all (Michael, Nov 20).
 static func double_claim_draw(w, l) -> float:

@@ -99,7 +99,7 @@ func claim_stopped_attack(w, n) -> bool:
 	plan["stopped_attack"] = {"night": night, "who": n.id, "told": w.decision_roll(n, "veteran_stopped_attack", float(Tuning.Roles.VETERAN.bluff_stopped_attack))}
 	if not plan.stopped_attack.told:
 		return false
-	Evil.add_attack_story(w, n, story, night)
+	Evil.add_late_story(w, n, id, story, night)
 	return true
 
 

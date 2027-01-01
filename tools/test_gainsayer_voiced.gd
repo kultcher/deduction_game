@@ -40,8 +40,8 @@ static func dealt_from():
 func _run() -> void:
 	var found: Dictionary = Seeds.search(1, func(g):
 		var gs = g.w.living_with_role("gainsayer")
-		return {"gs": gs} if gs != null and gs.secret_mod == "" and not gs.gift_broken() else {}, 10, Seeds.SEEDS_FROM, 40, dealt_from)
-	check(not found.is_empty(), "a 10-person town with a sound Gainsayer on day 1")
+		return {"gs": gs} if gs != null and gs.secret_mod == "" and not gs.gift_broken() and not gs.dialogue_memory.has("gainsayer_held") else {}, 10, Seeds.SEEDS_FROM, 40, dealt_from)
+	check(not found.is_empty(), "a 10-person town with a sound Gainsayer on day 1, who kept nothing back in the deal itself")
 	if found.is_empty():
 		_done()
 		return

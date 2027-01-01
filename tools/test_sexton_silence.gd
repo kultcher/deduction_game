@@ -1,9 +1,8 @@
 ## The town grows doubtful of a Sexton that never tolls (Michael, Nov 30, BACKLOG "Sexton
-## bluffs"; option (a), Dec 4). A real Sexton tolls once, deciding each night from what anyone
-## can see, and tells the town once the bell has worn off, so a claimed Sexton who stayed alive
+## bluffs"; option (a), Dec 4). A real Sexton tolls once and tells the town once the bell has worn off, so a claimed Sexton who stayed alive
 ## and never told of a toll is less likely the real one as the days pass
-## (RoleConstraints.sexton_silence_factors). The chances are the sim's own toll weighing
-## (Sexton.toll_parts_for), read from the public record: no new constant.
+## (RoleConstraints.sexton_silence_factors). The chances are the sim's own for a
+## Sexton that waits for a night that matters or doesn't (Sexton.rung_by), from the public record.
 ##   godot --headless --path . --script res://tools/test_sexton_silence.gd
 extends SceneTree
 
@@ -40,12 +39,8 @@ func _claim(src: String, day: int) -> Dictionary:
 		"observed_at": {"day": day, "phase": "evening"}}
 
 
-func _chance(living: int, dead: int, hanged: bool) -> float:
-	var total: float = 0.0
-	var parts: Dictionary = Sexton.toll_parts_for(living, dead, hanged)
-	for k in parts:
-		total += float(parts[k])
-	return 1.0 / (1.0 + exp(-total * Tuning.Mind.SIGMOID_SLOPE))
+func _night(living: int, dead: int, hanged: bool) -> Dictionary:
+	return {"living": living, "dead": dead, "executed_today": hanged}
 
 
 func _init() -> void:
@@ -62,12 +57,18 @@ func _init() -> void:
 	var f5: Array = RC.sexton_silence_factors(_view(5, events), [claim])
 	# Night 1: f was hanged that day, g dead: 5 living. Night 2: e hanged that day, d dies
 	# that night (still alive at its start): 4 living, so "few left" too.
-	var p_none: float = (1.0 - _chance(5, 2, true)) * (1.0 - _chance(4, 3, true))
+	var p_none: float = 1.0 - Sexton.rung_by([_night(5, 2, true), _night(4, 3, true)], ["poisoner"])
 	check(f5.size() == 1 and int(f5[0][0]) == 2, "a claimed Sexton with no toll told is weighed (%s)" % [f5])
 	if f5.size() == 1:
 		check(is_equal_approx(float(f5[0][1]), 1.0 / p_none), "its evil worlds take 1 / P, P the chance a real Sexton hadn't tolled by night 2 (%.4f, P %.4f)" % [float(f5[0][1]), p_none])
 	var f6: Array = RC.sexton_silence_factors(_view(6, events), [claim])
 	check(f6.size() == 1 and float(f6[0][1]) > float(f5[0][1]) if f5.size() == 1 else false, "the doubt grows as the days pass (%s against %s)" % [f6, f5])
+	# A Sexton that thinks holds the bell for a night that matters, so silence says less where there is something to wait for (Michael, Dec 31).
+	var plain: Dictionary = _view(5, events)
+	plain.script_minions = ["changeling"]
+	check(float(RC.sexton_silence_factors(plain, [claim])[0][1]) > float(f5[0][1]), "silence tells more against a Sexton with nothing to wait for (%.2f, against %.2f)" % [float(RC.sexton_silence_factors(plain, [claim])[0][1]), float(f5[0][1])])
+	# However long it goes on, a real one may still be waiting.
+	check(float(RC.sexton_silence_factors(_view(12, events), [claim])[0][1]) <= 1.0 / (1.0 - Tuning.Roles.SEXTON.toll_sure_at_most) + 1e-6, "and a long silence never makes it certain")
 	check(RC.sexton_silence_factors(_view(3, events), [claim]).is_empty(), "on day 3 a first-night toll could still be kept quiet: no doubt yet")
 	var told: Dictionary = {"id": "toll:c", "fact_id": "toll:c", "kind": "report", "role": "sexton", "source": "c", "data": {"night": 1},
 		"observed_at": {"day": 3, "phase": "evening"}}
@@ -86,7 +87,7 @@ func _init() -> void:
 	check(RC.sexton_silence_factors(_view(6, hanged_d3), [claim]).is_empty(), "nor one hanged on day 3, before the meeting that would tell of a first-night toll")
 	var killed_n3: Array = events + [{"kind": "demon_death", "subjects": ["c"], "at": {"day": 3}}]
 	var f_n3: Array = RC.sexton_silence_factors(_view(6, killed_n3), [claim])
-	var p_n1: float = 1.0 - _chance(5, 2, true)
+	var p_n1: float = 1.0 - Sexton.rung_by([_night(5, 2, true)], ["poisoner"])
 	check(f_n3.size() == 1 and is_equal_approx(float(f_n3[0][1]), 1.0 / p_n1), "one killed on the third night counts only the first night, whose toll it lived to tell (%s, expected %.4f)" % [f_n3, 1.0 / p_n1])
 	# Codex on #755: silenced at the meeting that would have told of a first-night toll, the
 	# claimant had no chance to: on day 4 nothing counts; on day 5 the day-4 meeting did.
