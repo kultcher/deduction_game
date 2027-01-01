@@ -1,6 +1,6 @@
 # The voice pass, second batch: Kiran and Finnegan (Claude-Herald)
 
-**Base:** main at Dec 31. **Status:** words only, approved by Michael. Golden isn't re-baselined yet: it takes its turn right after #1730. **Next:** Herald re-baselines, then Bailiff.
+**Base:** main at Dec 31. **Status:** words only, approved by Michael. Re-baselined as `baseline_3b0d6ea`. **Next:** Bailiff.
 
 ## What changed
 
@@ -17,4 +17,5 @@ Every before and after is in `docs/design/voice_pass.md`. No line gains a fact o
 ## Checked
 
 - `test_dialogue_voices` (8,890 checks) and 25 other dialogue suites.
-- Golden, before re-baselining: four of the five games are identical. Seed 900 differs, first where Kiran nominates Jory.
+- Golden: captured twice, identical. Four of the five games match the old baseline. In seed 900 the only difference is the new line Kiran sums up with when nominating Jory.
+- `test_defend_replies` now accepts any of a line's wordings, as Kiran has two for being convinced.
