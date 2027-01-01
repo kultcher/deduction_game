@@ -1,6 +1,7 @@
 """Run with python3 tools/test_runner.py. No Godot install required."""
 import json
 import os
+import signal
 from pathlib import Path
 import subprocess
 import sys
@@ -114,6 +115,33 @@ print("FAIL: bad" if name == "c" else "fine")
             self.assertIn("3/4 suites passed; failures: c", result.stdout)
             times = json.loads((self.root / "times.json").read_text())
             self.assertEqual({k: v["status"] for k, v in times.items()}, {"a": "pass", "b": "pass", "c": "assertion", "d": "pass"})
+
+    @unittest.skipUnless(os.name == "posix", "SIGINT")
+    def test_interrupt(self):
+        """Ctrl-C ends the suites that are playing and starts no more, alone or side by side (Codex on #1797)."""
+        fake = self.root / "godot"
+        fake.write_text(f"""#!{sys.executable}
+import sys, time, pathlib
+name = pathlib.Path(sys.argv[-1]).stem
+open(name + ".started", "w").close()
+time.sleep(4)
+open(name + ".finished", "w").close()
+""")
+        fake.chmod(0o755)
+        runner = str(Path(__file__).with_name("run_gd_tests.py").resolve())
+        for jobs in (1, 2):
+            for old in self.root.glob("*.started"):
+                old.unlink()
+            proc = subprocess.Popen([sys.executable, runner, "--godot", str(fake), "--jobs", str(jobs), "a", "b", "c"],
+                                    cwd=self.root, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            until = time.monotonic() + 10
+            while len(list(self.root.glob("*.started"))) < jobs and time.monotonic() < until:
+                time.sleep(.05)
+            proc.send_signal(signal.SIGINT)
+            self.assertNotEqual(proc.wait(timeout=3), 0)
+            time.sleep(4.5)
+            self.assertEqual(len(list(self.root.glob("*.started"))), jobs)
+            self.assertEqual(list(self.root.glob("*.finished")), [])
 
 
 if __name__ == "__main__":

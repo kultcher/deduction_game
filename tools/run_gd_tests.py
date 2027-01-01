@@ -52,7 +52,8 @@ def stop_tree(proc):
     proc.wait(timeout=5)
 
 
-def run_suite(cmd, cwd, env, log, timeout, stall):
+def run_suite(cmd, cwd, env, log, timeout, stall, stop=None):
+    """`stop`: a threading.Event that ends the suite early, when the run is interrupted."""
     # Both streams go directly to disk. No pipe EOF wait if a descendant inherits them.
     with log.open("wb") as output, log.open("rb") as reader:
         proc = subprocess.Popen(cmd, cwd=cwd, env=env, stdout=output, stderr=subprocess.STDOUT,
@@ -75,6 +76,8 @@ def run_suite(cmd, cwd, env, log, timeout, stall):
                 elif script_error and stall and now - last >= stall:
                     stop_status = "script_error"
                     reason = "output stalled after SCRIPT ERROR"
+                elif stop is not None and stop.is_set():
+                    reason = "run interrupted"
                 if reason:
                     break
                 if len(chunk) < 65536:
@@ -142,9 +145,12 @@ def main():
                 return True
     failed = []
     timings = {}
+    stop = threading.Event()
     lock = threading.Lock()   # timings, failed and what's printed are shared between the jobs
 
     def run_one(suite):
+        if stop.is_set():
+            return
         suite_env, engine_log = env, output / "engine.log"
         if args.jobs > 1:
             # Side by side, one suite's settings, archive and logs mustn't show up in another's.
@@ -163,7 +169,7 @@ def main():
             checkpoint(args.timings, timings)
         log = output / (suite.stem + ".txt")
         try:
-            status, code = run_suite(cmd, project, suite_env, log, args.timeout, args.script_stall)
+            status, code = run_suite(cmd, project, suite_env, log, args.timeout, args.script_stall, stop)
         except (OSError, subprocess.TimeoutExpired) as exc:
             with log.open("a", encoding="utf-8") as out:
                 print(f"Runner error: {exc}", file=out)
@@ -178,8 +184,14 @@ def main():
                 failed.append(suite.stem)
 
     with ThreadPoolExecutor(max_workers=args.jobs) as pool:
-        for job in [pool.submit(run_one, suite) for suite in suites]:
-            job.result()   # an error in the runner itself stops the run, rather than passing a suite that never ran
+        jobs = [pool.submit(run_one, suite) for suite in suites]
+        try:
+            for job in jobs:
+                job.result()   # an error in the runner itself stops the run, rather than passing a suite that never ran
+        except BaseException:
+            # Ctrl-C lands here, not in the jobs: end the suites that are playing and start no more (Codex on #1797).
+            stop.set()
+            raise
     failed.sort(key=[suite.stem for suite in suites].index)
     print(f"{len(suites) - len(failed)}/{len(suites)} suites passed; failures: {', '.join(failed) or 'none'}", flush=True)
     checkpoint(args.timings, timings)
