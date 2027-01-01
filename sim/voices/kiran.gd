@@ -219,7 +219,6 @@ const LINES = {
 	"approach_open_gossip": "Thought I'd pass along a tip before it goes cold.",
 	"approach_frame_warn": "One free tip while we're here: watch {subject}. {reason}",
 	"gossip_secret": "Strictly off the record: {subject} {secret}. Mystery of their late nights solved.",
-	"gossip_empty": "...False alarm, I'm afraid. Nothing livelier at the bar than the price of bread.",
 	"gossip_reading": "{source} showed me their hand—they're the {role}, and said {report}.",
 	"gossip_sighting": "Word from {source} puts {subject} out on {block} {night}.",
 	"gossip_meeting": "Word from {source} puts {a} and {b} together at {place}, {when}.",

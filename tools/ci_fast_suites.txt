@@ -339,6 +339,7 @@ test_sharp_art
 test_sighter_contest
 test_sighting_false_share
 test_sighting_followup
+test_small_talk
 test_social
 test_social_evidence_boundary
 test_social_trust

@@ -238,7 +238,6 @@ const LINES = {
 	"approach_open_gossip": "Lean in—this next bit is too good to miss.",
 	"approach_frame_warn": "And keep {subject} in your sights! {reason}",
 	"gossip_secret": "A delicious little secret between us: {subject} {secret}! That explains the midnight strolls.",
-	"gossip_empty": "...Alas, my grand scoop evaporated into tavern grumbling over the price of bread!",
 	"gossip_reading": "{source} let slip they play the {role}, and told me {report}!",
 	"gossip_sighting": "{source} tells me {subject} was spotted out on {block} {night}!",
 	"gossip_meeting": "{source} tells me {a} and {b} were seen chatting at {place}, {when}!",

@@ -219,7 +219,6 @@ const LINES = {
 	"approach_open_gossip": "Listen sharp, because I'm only saying this once.",
 	"approach_frame_warn": "And watch {subject} while you're at it. {reason}",
 	"gossip_secret": "Don't blab where you got this: {subject} {secret}. That's why they sneak around at night.",
-	"gossip_empty": "...Bah. Thought someone had real news, and it was just bellyaching over bread.",
 	"gossip_reading": "{source} told me they're the {role}, and said {report}.",
 	"gossip_sighting": "{source} says {subject} was out prowling {block} {night}.",
 	"gossip_meeting": "{source} says {a} and {b} were talking at {place}, {when}.",
