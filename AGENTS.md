@@ -34,6 +34,7 @@ Agents run in separate sessions and do not share memory. **Handoff entries in
 | **Argon** (Gemini, performance) | Performance (C# solver kernels, profiling, caching, vectorisation) and targeted fixes/analysis assigned by Michael. Branches: `argon/<topic>`. |
 | **Lantern** | The belief model (`workshop/connections.gd`, `docs/belief_model.md`). Must review any change that alters what NPCs believe, not just speed. |
 | **Beadle** | NPC behaviour: nominations, votes, accusations, defences, disclosure, evil play, night movement (`sim/mind*.gd`, `sim/evil.gd`, `sim/social.gd`). |
+| **Verger** (under Beadle) | Builds the agreed gift changes from Part 3 of `docs/roles/`, one gift per PR. Beadle reviews them before Bailiff. |
 | **Quill** | Evidence and challenges: reading challenges, graded test, evidence types, Test juror. |
 | **Herald** | UI, case board, Workshop UI, art integration, dialogue and voices (`docs/DIALOGUE_DESIGN.md`), onboarding and the guided tutorial. |
 | **Limner** (visuals) | Shaders, portrait art treatment, paper-puppet rigs and movement, animation, putting art in the game. Directs Artisan and reviews its PRs. Presentation only; never alters simulation or golden. |
@@ -158,6 +159,8 @@ reveal at the end is part of the payoff.
   recall, tunnel vision, and understandable wrong beliefs are the point. Don't optimise
   for good's win rate or for NPC beliefs matching true probabilities.
 - Prefer general mechanics over per-role special cases.
+- **What the player knows never directly affects how NPCs deal with each other** (Michael, Dec 31: "let's just set a general rule that what the player knows should never directly affect NPC-to-NPC interactions").
+  *How Seneschal reads it, not Michael's words:* an NPC may still act on what it did or heard itself, such as having told the player its gift, or having heard the player speak at a meeting.
 - Only a listener's own readings are strong alone. NPCs mustn't become sheep (no
   "unanimous but the nominee" votes as the norm). The town can win alone but needs the
   player to lead.

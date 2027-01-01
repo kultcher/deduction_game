@@ -157,6 +157,7 @@ test_influence_evidence
 test_influence_record
 test_influence_reveal
 test_invented_sightings
+test_joined_cards
 test_judge_for_profile
 test_judgement_boost
 test_juror_claims
@@ -179,6 +180,8 @@ test_lied_about_other
 test_lied_gossip
 test_lied_nominate
 test_lied_rebuttal
+test_live_activity_night_slice_cache
+test_live_activity_per_night_cache
 test_location_art
 test_location_solver
 test_log_jump_headlines
@@ -198,6 +201,7 @@ test_map_return
 test_map_scene_marks
 test_map_shortcuts
 test_marked_role_weight
+test_martyr_bluff
 test_martyr_failed_save
 test_mechanics_claims
 test_mechanics_conclusions
@@ -341,6 +345,7 @@ test_sharp_art
 test_sighter_contest
 test_sighting_false_share
 test_sighting_followup
+test_small_talk
 test_social
 test_social_evidence_boundary
 test_social_trust
@@ -398,6 +403,7 @@ test_warden_quiet_route
 test_warden_save_worth
 test_warden_saves
 test_wave_once
+test_why_away
 test_withdraw_ui
 test_withdrawn_claims
 test_withheld_cost

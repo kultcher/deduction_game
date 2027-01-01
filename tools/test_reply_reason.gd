@@ -67,12 +67,67 @@ func _run() -> void:
 	check(_of(none, _conn({"seer": [["seer"], 1.0]}), 0.3, []).is_empty(), "nor one the case didn't bring")
 	check(_of(_conn({"seer": [["seer"], 1.0]}), _conn({"seer": [["seer"], 1.5]}), 0.1, ["seer"]).cards == ["seer"], "a card they knew that the case made them weigh more is named")
 	check(_of(none, _conn({"pair": [["seer", "dowse"], 1.0]}), 0.3, ["seer", "dowse"]).cards == ["dowse", "seer"], "two the judge weighs as one thing are named together")
+	_places()
+	_clashes()
 	_override()
 	_teammate()
 	_again()
 	_real()
 	print("Reply reason: %d checks, %d failures" % [checks, fails])
 	quit(1 if fails else 0)
+
+## A Town Hall record and a Lookout can be what did it, and are named for what they are (Michael, Jan 1; playtest 54238: Odette named her own reading
+## when it was the record, and "your sighting of Bartholomew" when it was that Jory stayed in).
+func _places() -> void:
+	var view: Dictionary = {"cards": [{"id": "hall", "kind": "town_hall", "source": "player", "night": -1, "data": {"roles": ["rumormonger", "gravedigger"]}},
+		{"id": "quiet", "kind": "coverage", "source": "player", "night": 2, "block": "docks"}] + VIEW.cards}
+	for id in ["hall", "quiet"]:
+		check(Reason.of(_conn({}), _conn({id: [[id, "home"], 1.0], "seer": [["seer"], 0.1]}), view, "x", 0.3, [id, "seer"]).cards == [id], "%s did it, and is named" % id)
+	var g = Seeds.search_deal(func(t): return {"n": t.w.npcs[0]}).g
+	g.w.day = 4
+	var ids: Array = g.w.npcs.map(func(n): return n.id)
+	var phrase := func(card: Dictionary) -> String: return Presentations._cause_phrase(g.w, ids[0], card)
+	check(phrase.call(view.cards[0]) == "the Town Hall's record", "the record")
+	var saw: Dictionary = {"kind": "sighting", "source": "player", "subjects": [ids[1]], "night": 3, "block": "docks", "complete": true}
+	check(phrase.call(saw) == "your lookout on the Docks last night", "a Lookout, by its place: %s" % phrase.call(saw))
+	check(phrase.call(view.cards[1].merged({"night": 3}, true)) == "your lookout on the Docks last night", "the same when it saw nobody")
+	check(phrase.call(saw.merged({"complete": false}, true)) == "your sighting of %s last night" % g.w.by_id[ids[1]].name, "anything else you saw, by whom")
+	check(phrase.call(saw.merged({"source": ids[2], "complete": false}, true)).begins_with(g.w.by_id[ids[2]].name + "'s sighting of"), "and someone else's sighting, by theirs")
+
+
+## Two cards that count together because they contradict each other are worded so, not as "the two together" (Michael, Dec 30; the test for
+## it is Lantern's: a teller looks worse for the pair, though the other card isn't about them).
+func _clashes() -> void:
+	var clash := func(leans: Dictionary, cited: Array, view: Dictionary = VIEW, before: Dictionary = _conn({})) -> bool:
+		var after: Dictionary = _conn({})
+		after.cases.lean = leans
+		var got: Dictionary = Reason.of(before, after, view, "x", 0.3 * signf(leans.x), cited)
+		check(got.kind == "together" and got.cards.size() == 2, "two cards, taken together")
+		return got.get("clash", false)
+	check(clash.call({"x": 1.0, "a": 0.6}, ["seer", "dowse"]), "a teller who looks worse for the pair: they clash")
+	check(clash.call({"x": 1.0, "b": 0.6}, ["seer", "dowse"]), "whichever teller it is")
+	check(not clash.call({"x": 1.0, "a": 0.3, "b": -0.4}, ["seer", "dowse"]), "a little worse isn't enough")
+	check(not clash.call({"x": 1.0, "a": -0.6, "b": -0.6}, ["seer", "dowse"]), "two that back each other up don't")
+	check(clash.call({"x": -1.0, "a": 0.6}, ["seer", "dowse"]), "the same when it clears someone")
+	check(not clash.call({"x": 1.0, "a": 0.9}, ["seer", "saw1"]), "nor one person's two accounts")
+	var about: Dictionary = VIEW.duplicate(true)
+	about.cards[1]["data"] = {"group": ["a", "x"]}
+	check(not clash.call({"x": 1.0, "a": 0.9}, ["seer", "dowse"], about), "nor a teller the other card is about, who could look worse for that alone")
+	about.cards[1].erase("data")
+	about.cards[1]["who"] = "a"
+	check(not clash.call({"x": 1.0, "a": 0.9}, ["seer", "dowse"], about), "wherever the card names them")
+	var known: Dictionary = _conn({})
+	known.cases.lean = {"a": 0.5}
+	check(not clash.call({"x": 1.0, "a": 0.6}, ["seer", "dowse"], VIEW, known), "only what this case added counts")
+	var g = Seeds.search_deal(func(t): return {"n": t.w.npcs[0]}).g
+	var ids: Array = g.w.npcs.map(func(n): return n.id)
+	var reason: Dictionary = {"kind": "together", "up": true, "clash": true, "about": [{"kind": "claim", "source": ids[1], "role": "seer"}, {"kind": "claim", "source": ids[2], "role": "warden"}]}
+	var voice: Dictionary = preload("res://sim/dialogue_voices.gd").VOICES[ids[0]]
+	var cause: String = Presentations._cause_phrase(g.w, ids[0], reason.about[0])
+	var second: String = Presentations._cause_phrase(g.w, ids[0], reason.about[1])
+	check(Presentations._reason_line(g.w, ids[0], reason, true) == voice.reason_clash.format({"cause": cause, "second": second}), "said as a clash: %s" % Presentations._reason_line(g.w, ids[0], reason, true))
+	check(Presentations._reason_line(g.w, ids[0], reason, false) == voice.reason_two_against.format({"cause": cause, "second": second}), "one that points the other way says that instead")
+
 
 ## Real listeners on playtest 84166's Day 4 board, hearing Kiran's Archivist reading argued against Agnes.
 func _real() -> void:

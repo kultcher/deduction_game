@@ -170,6 +170,7 @@ static func _pick_rival_pair(w, listener_id: String, suspicion_map: Dictionary, 
 const REASON_LINES = {
 	"reason_cards": "It's {cause} that does it.",
 	"reason_two": "It's {cause} and {second}, taken together, that do it.",
+	"reason_clash": "It's {cause} and {second}. They don't match.",
 	"reason_beside_own": "It's your case set beside something I already knew.",
 	"reason_together": "It's how your pieces fit together that does it.",
 	"reason_cards_against": "If anything, {cause} points me the other way.",
@@ -188,9 +189,11 @@ static func _reason_line(w, listener_id: String, reason: Dictionary, swayed: boo
 		slots["cause"] = cards[0]
 		if cards.size() > 1:
 			slots["second"] = cards[1]
+			if reason.get("clash", false) and (swayed or said_against):
+				kind = "clash"   # two that contradict each other, never "the two together" (Michael, Dec 30; playtest 57096)
 	# An answer that has just said the case points the other way needs only the cause: "If anything, …the other way"
 	# would say it twice.
-	var plain: bool = swayed or (said_against and kind in ["cards", "two", "together"])
+	var plain: bool = swayed or (said_against and kind in ["cards", "two", "clash", "together"])
 	var key: String = "reason_" + kind + ("" if plain else "_against")
 	return Dialogue.voice_line(listener_id, key, str(REASON_LINES[key]).format(slots), slots)
 
@@ -219,7 +222,12 @@ static func _cause_phrase(w, listener_id: String, card: Dictionary) -> String:
 			if str(card.get("relay_source", "")) != "":
 				return "what %s passed on" % ("I" if str(card.relay_source) == listener_id else str(name_of.call(str(card.relay_source))))
 			return "%s %s reading" % [whose.call(teller), C.role_name(str(card.role))]
-		"sighting":
+		"town_hall":
+			return "the Town Hall's record"
+		"sighting", "coverage":
+			# A Lookout by its place, not by whom it saw: who stayed in can be what counted (Michael, Jan 1; playtest 54238).
+			if teller == "player" and (card.kind == "coverage" or card.get("complete", false)) and str(card.get("block", "")) != "":
+				return ("your lookout on %s %s" % [C.block_name(str(card.block)), when]).strip_edges()
 			var seen: Array = card.get("subjects", [card.get("subject", "")]).map(func(p): return name_of.call(str(p)))
 			return ("%s sighting of %s %s" % [whose.call(teller), " and ".join(PackedStringArray(seen)), when]).strip_edges()
 		"alibi":
@@ -651,6 +659,10 @@ static func render_workshop_reply(w, listener, root_conclusion: Dictionary, targ
 	# strip then says it of the same people (ResponseBundles.CHIME_VOTES; Michael, Dec 22).
 	var vote_key: String = _accept_key("", vote) + _reject_key("", vote)
 	if vote_key != "" and [vote_key, "present_nothing_new_no_hang", "present_still_would_hang"].any(func(k): return parts.has(_reply_line(listener.id, ctype, k, canonical, {"target": target_label}))):
+		line["vote_reply"] = vote
+	elif vote == "no_hang" and primary_key not in ["present_false_self", "present_false_known"]:
+		# A full reply that starts with a clash, or with someone else they suspect, has no room to say it, but the short answer does, or it's
+		# plain agreement from someone about to vote no (playtest 54238: Edda's "That's the size of it").
 		line["vote_reply"] = vote
 	return _attach_expression(listener.id, line, primary_key)
 

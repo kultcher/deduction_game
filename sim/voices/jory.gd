@@ -219,7 +219,6 @@ const LINES = {
 	"approach_open_gossip": "Okay, check this out—you're gonna want this!",
 	"approach_frame_warn": "Oh, and keep an eye on {subject}! {reason}",
 	"gossip_secret": "Okay, keep this between us: {subject} {secret}! That's why they sneak out at night!",
-	"gossip_empty": "...Wait, never mind—thought I had a clue and it was literally just talk about bread!",
 	"gossip_reading": "{source} told me they're the {role}, and said {report}!",
 	"gossip_sighting": "{source} says {subject} was out on {block} {night}!",
 	"gossip_meeting": "{source} says {a} and {b} were talking at {place}, {when}!",
@@ -268,6 +267,7 @@ const LINES = {
 	# What moved them, after their answer to a case: approved by Michael, Dec 23.
 	"reason_cards": "It's {cause}. That's the big one!",
 	"reason_two": "It's {cause}, plus {second}. Both together, that's what got me!",
+	"reason_clash": "It's {cause}, plus {second}. They don't match! That's what got me!",
 	"reason_beside_own": "Thing is, I already knew something. Put your bit next to it and, well, there you go!",
 	"reason_together": "Not any one bit. All of it at once!",
 	"reason_cards_against": "Thing is, {cause} sends me the other way.",
@@ -409,6 +409,7 @@ const LINES = {
 	"ward_thanks_quiet": "And the Demon didn't even come!",
 	"ward_thanks_other_victim": "Wish it could've helped {name} too, though!",
 	"sighting_borrowed_face": "But wait, {name}'s proven good! So who was that? Who was wearing their face?",
+	"sighting_hanged_lead": "So, {subject}. Yeah, I know, already hanged! But I saw them out one night and never said:",
 	"own_face_watch": "Watched {block} {when}. Saw me! Walking about! A Changeling's got my face!",   # Michael, Dec 22
 	"own_face_seen": "Saw me! On {block}, {when}! Only it wasn't me! It's a Changeling!",   # Michael, Dec 22
 	"own_face_answer": "That wasn't me on {block} {when}! It was a Changeling! I saw it too, with my face on!",   # Michael, Dec 22

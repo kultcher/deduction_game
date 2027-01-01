@@ -33,8 +33,13 @@ Start with [general_rules.md](general_rules.md), which every role builds on.
 | [Night Watch](nightwatch.md) | The new version (#1642). Michael's comments are in (Dec 29); unchecked by the leads |
 | [Magistrate](magistrate.md) | Michael's comments are in (Dec 29); unchecked by the leads |
 | [Psychologist](psychologist.md) | Michael's comments are in (Dec 31); unchecked by the leads |
+| [Warden](warden.md) | Michael's comments are in (Dec 31); unchecked by the leads |
+| [Martyr](martyr.md) | Michael's comments are in (Dec 31); unchecked by the leads |
+| [Sexton](sexton.md) | Michael's comments are in (Dec 31); unchecked by the leads |
+| [Veteran](veteran.md) | Michael's comments are in (Dec 31); unchecked by the leads |
+| [Diviner](diviner.md) | Replacing the Dowser and taking its name (Michael, Dec 31); not built yet. Unchecked by the leads |
 
 **When each role reveals its gift** is in [reveal_timing.md](../design/reveal_timing.md) (Michael, Dec 29).
 
-The rest follow one at a time, each after Michael has commented on the last. The Storyteller's
+Every good gift now has its file, except the Hearthwitch, which is benched. The Storyteller's
 choices for every role are in [storyteller.md](../design/storyteller.md).

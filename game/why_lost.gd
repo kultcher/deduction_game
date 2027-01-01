@@ -18,6 +18,7 @@ extends RefCounted
 const Tuning = preload("res://sim/tuning.gd")
 const C = preload("res://sim/content.gd")
 const CaseMetrics = preload("res://game/case_metrics.gd")
+const WhyAway = preload("res://game/why_away.gd")
 const Picks = preload("res://game/card_picks.gd")
 const ProfileJudge = preload("res://game/profile_judge.gd")
 const Live = preload("res://game/workshop_canvas.gd")
@@ -42,13 +43,14 @@ const MISSED_CARDS := " These cards told the most:"
 ## Never "cleared": someone who isn't the Demon can still be evil (Michael, Dec 30).
 const MISSED_AWAY := "Your board pointed to %s, the Demon, mostly by ruling out the others."
 const AWAY_CARDS := "These cards pointed away from %s:"
+const AWAY_CARD := "This card pointed away from %s:"   # with only one (Michael, Dec 30)
 const CAVEAT := "This is only an estimate."   # all of it when no cards are shown (Michael, Dec 27)
 const CAVEAT_CARDS := " Showing the town these cards might not have changed the ending."
 
 
 ## A job to step. Its `result` is {} for a win, or when the board can't be judged; otherwise plain data, safe to save:
 ## {"reason", "who" (an id, "" for knew and unclear), "chance", "line", "cards": [{"id", "text"}], "away" (for missed, when it was mostly the others ruled
-## out: [{"who", "line", "cards"}], and then "cards" is empty; a case saved before Dec 30 has none), "missing" (for unclear: true evidence
+## out: [{"who", "line", "cards"}], where each card also has "why", "" for none (why_away.gd), and then "cards" is empty; a case saved before Dec 30 has none), "missing" (for unclear: true evidence
 ## against the Demon that no card of theirs says, in the case summary's words), "caveat"}.
 static func start(g) -> Dictionary:
 	var job := {"g": g, "done": false, "result": {}, "todo": []}
@@ -91,8 +93,10 @@ static func _weigh(job: Dictionary) -> void:
 	job["who"] = _leader(job.odds)
 	job["untrue"] = {}
 	job["about"] = {}   # the cards about the Demon
+	job["raw"] = {}
 	for c in g.board + g.profile_receipts:
 		var id: String = Evidence.normalize_card(c).id
+		job.raw[id] = c
 		if _about_demon(g.w, c):
 			job.about[id] = true
 		if id in job.board.cards and falsehood(g.w, c) != "":
@@ -170,9 +174,11 @@ static func _missed(job: Dictionary) -> void:
 	for m in picked:
 		var same: Array = groups.filter(func(x): return x.who == m.from)
 		if same.is_empty():
-			groups.append({"who": m.from, "line": AWAY_CARDS % job.g.w.by_id[m.from].name, "cards": []})
+			groups.append({"who": m.from, "line": "", "cards": []})
 			same = [groups[-1]]
-		same[0].cards.append({"id": str(m.card.id), "text": str(m.card.text)})
+		same[0].cards.append({"id": str(m.card.id), "text": str(m.card.text), "why": WhyAway.reason(job.g.w, m.from, job.raw.get(m.card.id, {}))})
+	for x in groups:
+		x.line = (AWAY_CARD if x.cards.size() == 1 else AWAY_CARDS) % job.g.w.by_id[x.who].name
 	_finish(job, "missed", [], groups)
 
 

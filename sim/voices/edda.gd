@@ -32,7 +32,7 @@ const LINES = {
 	"flow_contrast": ["Mind you, there's the other side of it:", "Then again, keep your feet on the ground:"],
 	"flow_transition": ["Now, as for the other business:", "Putting that aside:"],
 	"flow_correction": ["Hold on, let me mend that stitch:", "No, let me set that straight:"],
-	"whereabouts": ["Where I take my boots takes no help from you, dear.", "My night business is my own, thank you kindly."],
+	"whereabouts": ["Where my boots take me is no business of yours, dear.", "My night business is my own, thank you kindly."],
 	"gift_refusal": ["I'll be keeping my gift to myself for now, if you don't mind. Plenty of other things we can talk over.", "My gift can stay tucked away for today, dear. We can still talk."],
 	"alibi": ["Home all last night, snug as a bug and quiet as you please.", "Right at home all last night, dear, with the latch down and the hearth banked."],
 	"reconsideration": ["I've been turning {argument} over while I worked. There's more sense in it than I gave you credit for.", "You weren't wrong to bring up {argument}, dear. I'm taking it seriously now."],
@@ -219,7 +219,6 @@ const LINES = {
 	"approach_open_gossip": "Sit tight a second—you'll want this for your notes.",
 	"approach_frame_warn": "And mind {subject} while you're at it. {reason}",
 	"gossip_secret": "Keep this under your hat: {subject} {secret}. That's what has them out at night.",
-	"gossip_empty": "...Well now, thought I had proper news, and it's only folks grousing over bread prices.",
 	"gossip_reading": "{source} let on they're the {role}, and said {report}.",
 	"gossip_sighting": "Word from {source} is {subject} was out on {block} {night}.",
 	"gossip_meeting": "Word from {source} is {a} and {b} were talking at {place}, {when}.",
@@ -267,6 +266,7 @@ const LINES = {
 	# What moved them, after their answer to a case: approved by Michael, Dec 23.
 	"reason_cards": "It's {cause} that's done it.",
 	"reason_two": "It's {cause} and {second} that have done it, the pair of them together.",
+	"reason_clash": "It's {cause} and {second}. Those two won't sit in the one pot.",
 	"reason_beside_own": "There's something I knew already, and your case sits well with it.",
 	"reason_together": "It's no one bit of it. It's the whole lot in the one pot.",
 	"reason_cards_against": "If anything, {cause} tips me the other way.",
@@ -408,6 +408,7 @@ const LINES = {
 	"ward_thanks_quiet": "Demon didn't trouble me, as it turned out.",
 	"ward_thanks_other_victim": "Shame it did nothing for {name}.",
 	"sighting_borrowed_face": "But {name}'s proven good, and I know what I saw. So who'd gone and borrowed their face?",
+	"sighting_hanged_lead": "{subject}'s been hanged, I know, but I saw them out and about one night, and that wants saying:",
 	"own_face_watch": "I was watching {block} {when} and saw myself stroll by. I know where I was standing, so that's a Changeling in my face.",   # Michael, Dec 22
 	"own_face_seen": "On {block} {when}, I saw someone going about with my face on. That'll be a Changeling, and a cheeky one.",   # Michael, Dec 22
 	"own_face_answer": "That was no more me on {block} {when} than the kettle was. A Changeling had my face on, and I saw it go by.",   # Michael, Dec 22

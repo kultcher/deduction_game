@@ -773,6 +773,7 @@ static func _volunteer_night_sightings(w, n, lines: Array, facts: Array, bump: f
 		"threshold_parts": {"base": Tuning.Meeting.VOLUNTEER_SIGHTING_BASE, "paranoia": -panic}, "gate": "Indiscretion + Confidence threshold; eligible untold sightings still require disclosure/cover checks; no random draw"})
 	if score < threshold: return
 	var groups: Array = []
+	var hanged: Dictionary = {}   # someone hanged on an earlier day -> what's said of them, on its own
 	var told: Array = []
 	for b in n.beliefs:
 		if b.get("kind", "") != "saw" or b.get("phase", -1) != C.NIGHT or b.get("day", -1) < 0 or b.day >= w.day or not w.by_id.has(b.get("who", "")): continue
@@ -781,10 +782,25 @@ static func _volunteer_night_sightings(w, n, lines: Array, facts: Array, bump: f
 		n.told_to[_town_sighting_key(n, b)] = true
 		told.append(b)
 		MindWithheld.note_shared(w, n, {"role": "", "day": int(b.day)}, "public")  # a sighting held back from a Call on, now told
-		_add_observation(groups, report.observation)
+		var seen = w.by_id[b.who]
+		var gone: bool = not seen.alive and str(seen.death_cause) == "executed" and int(seen.death_day) < w.day and int(b.day) < int(seen.death_day)   # not their face, seen since
+		_add_observation(hanged.get_or_add(seen.id, []) if gone else groups, report.observation)
 		facts.append(report.fact)
 		w.dlog.add("volunteer_sighting", n.id, b.who, {"night": b.day, "block": b.block, "score": score, "threshold": threshold})
 	lines.append_array(_observation_lines(n, groups, "town", "volunteer", not lines.is_empty()))
+	# Someone already hanged gets a lead of its own, so it's plain why it's said now, and it doesn't sound like a defence of them
+	# (playtest 90566; the words approved by Michael, Dec 31).
+	for id in hanged:
+		var lead: Dictionary = say_voiced(n, "sighting_hanged_lead", "We've hanged %s already, but I saw them out one night:" % w.by_id[id].name, {"subject": w.by_id[id].name})
+		var said: Array = _observation_lines(n, hanged[id], "town", "volunteer", true)
+		for key in ["text", "statement"]:
+			if said[0].has(key):
+				var rest: String = str(said[0][key])
+				var first: String = rest.get_slice(" ", 0)
+				if first != "I" and not w.npcs.any(func(o): return first.begins_with(o.name)):
+					rest = rest[0].to_lower() + rest.substr(1)   # it goes on from the lead's colon
+				said[0][key] = "%s %s" % [lead.get(key, lead.text), rest]
+		lines.append_array(said)
 	lines.append_array(load("res://sim/borrowed_face.gd").after(w, n, told))
 
 ## Who else, as far as n knows, claims `role`: a public claim, or one n heard of (gossip, a
@@ -832,23 +848,16 @@ static func switch_taken_bluff(w, n) -> bool:
 ## untold fabrications of the old gift go, from its log and from those held back a day, and
 ## its shadow (its good self) drops their evidence and takes the new gift as its own, with
 ## its reading cursor moved back past what was removed.
-## keep_told: readings of the old cover it has already told stay (in its log and its shadow's);
-## only the untold ones go (the Martyr's declaration, Codex on #641).
-static func _change_bluff(w, n, old: String, new: String, keep_told: bool = false) -> void:
+static func _change_bluff(w, n, old: String, new: String) -> void:
 	if C.has_role_def(old):
 		C.role_def(old).drop_kept(n)
 	var cursor: int = int(n.shadow_seen.get("fake", 0)) if n.shadow_seen is Dictionary else 0
 	var keep: Array = []
 	var removed_before: int = 0
-	var told: Array = []
 	var dropped: Array = []  # [reading, whether anyone could know of it]
 	for i in range(n.info_log.size()):
 		var e: Dictionary = n.info_log[i]
 		if e.get("fake", false) and e.get("role", "") == old:
-			if keep_told and e.get("shared", false):
-				told.append([e.get("day", -1), e.get("data", {})])
-				keep.append(e)
-				continue
 			if i < cursor:
 				removed_before += 1
 			dropped.append([e, Evil._lie_committed(n, i)])
@@ -869,7 +878,7 @@ static func _change_bluff(w, n, old: String, new: String, keep_told: bool = fals
 	w.evil_plan["bluffs"][n.id] = new
 	if n.shadow != null:
 		var s = n.shadow
-		var drop: Callable = func(e): return e.get("fake", false) and e.get("role", "") == old and not ([e.get("day", -1), e.get("data", {})] in told)
+		var drop: Callable = func(e): return e.get("fake", false) and e.get("role", "") == old
 		for e in s.info_log:
 			if drop.call(e):
 				s.ledger.erase(_mind().info_eid(s.id, e))
@@ -882,7 +891,11 @@ static func _change_bluff(w, n, old: String, new: String, keep_told: bool = fals
 static func double_claim_draw(w, l) -> float:
 	var intent := RandomNumberGenerator.new()
 	intent.seed = hash([w.seed_value, l.id, "minion_double_claim_intent"])
-	return intent.randf()
+	var draw: float = intent.randf()
+	# A test can set it, like any decision draw (Codex on #1763).
+	if w.decision_draw_override.is_valid():
+		return w.decision_draw_override.call(w.day, w.phase, l.id, "minion_double_claim_intent", "", "", draw, 0)
+	return draw
 
 ## A Minion that hears a claim may take that gift as its own bluff: a deliberate double
 ## claim (Michael, Nov 19). Never the Demon or a Scion, never once it has claimed, nor if a
@@ -895,6 +908,8 @@ static func choose_double_claim(w, l, rival, role: String) -> bool:
 	if role == "" or C.ROLES.get(role, {}).get("kind", "") == "evil":
 		return false
 	if role == "monitor" and Evil.has_shared_window_sighting(w, l):
+		return false
+	if not MartyrDeclare.may_bluff(w, role):
 		return false
 	# Never against a teammate's claim (Michael's playtest, Nov 22): the double claim is there to
 	# discredit a good claimant; against an ally it only hangs one of them.
