@@ -104,6 +104,8 @@ static func normalize(input: Dictionary) -> Dictionary:
 	return result
 
 static func normalize_card(card: Dictionary) -> Dictionary:
+	if card.has("as_read"):
+		return card.as_read.duplicate(true)   # already in this form (CaseLift.beyond_board)
 	var kind: String = card.get("kind", "unknown")
 	# A burden fact carries when it was first said (burdens prototype: a relay keeps the
 	# holder's own telling), which dates the claim for the judge (RoleConstraints).
