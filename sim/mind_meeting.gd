@@ -64,13 +64,15 @@ static func testimony_step(w, st: Dictionary) -> Dictionary:
 		var facts: Array = []
 		flush_beliefs(w, n)  # a speaker reacts to everything said before their turn
 		Evil.recheck_lies(w, n)  # and a liar looks again at what it meant to say
+		# Evil's Veteran decides here, once the ward's news is out, whether last night's attack was on it (Michael, Dec 31).
+		var attacked: bool = C.role_def("veteran").claim_stopped_attack(w, n)
 		var reacting: bool = st["reactive"].has(n.id)
 		_rebut_lies(w, st, n, lines, facts)  # a lie about it just told: answered first
 		# With "Good townsfolk may lie" on, a claim can be taken back for another, once a game (Michael, Dec 24; sim/take_back.gd).
 		var change: Dictionary = TakeBack.wants(w, n) if w.good_lies else {}
 		if not change.is_empty():
 			TakeBack.take_back(w, n, change.now, change.why, lines, facts, change.how, change.rival)
-		elif not n.claim_public and _public_claim_decision(w, n) != "":
+		elif not n.claim_public and (attacked or _public_claim_decision(w, n) != ""):
 			# Under pressure, someone good may name a modest gift in place of its own ("Good townsfolk may lie"; Michael, Dec 26).
 			var lie: String = load("res://sim/safety_lie.gd").instead(w, n)
 			if lie != "":
@@ -849,23 +851,16 @@ static func switch_taken_bluff(w, n) -> bool:
 ## untold fabrications of the old gift go, from its log and from those held back a day, and
 ## its shadow (its good self) drops their evidence and takes the new gift as its own, with
 ## its reading cursor moved back past what was removed.
-## keep_told: readings of the old cover it has already told stay (in its log and its shadow's);
-## only the untold ones go (the Martyr's declaration, Codex on #641).
-static func _change_bluff(w, n, old: String, new: String, keep_told: bool = false) -> void:
+static func _change_bluff(w, n, old: String, new: String) -> void:
 	if C.has_role_def(old):
 		C.role_def(old).drop_kept(n)
 	var cursor: int = int(n.shadow_seen.get("fake", 0)) if n.shadow_seen is Dictionary else 0
 	var keep: Array = []
 	var removed_before: int = 0
-	var told: Array = []
 	var dropped: Array = []  # [reading, whether anyone could know of it]
 	for i in range(n.info_log.size()):
 		var e: Dictionary = n.info_log[i]
 		if e.get("fake", false) and e.get("role", "") == old:
-			if keep_told and e.get("shared", false):
-				told.append([e.get("day", -1), e.get("data", {})])
-				keep.append(e)
-				continue
 			if i < cursor:
 				removed_before += 1
 			dropped.append([e, Evil._lie_committed(n, i)])
@@ -886,7 +881,7 @@ static func _change_bluff(w, n, old: String, new: String, keep_told: bool = fals
 	w.evil_plan["bluffs"][n.id] = new
 	if n.shadow != null:
 		var s = n.shadow
-		var drop: Callable = func(e): return e.get("fake", false) and e.get("role", "") == old and not ([e.get("day", -1), e.get("data", {})] in told)
+		var drop: Callable = func(e): return e.get("fake", false) and e.get("role", "") == old
 		for e in s.info_log:
 			if drop.call(e):
 				s.ledger.erase(_mind().info_eid(s.id, e))
@@ -899,7 +894,11 @@ static func _change_bluff(w, n, old: String, new: String, keep_told: bool = fals
 static func double_claim_draw(w, l) -> float:
 	var intent := RandomNumberGenerator.new()
 	intent.seed = hash([w.seed_value, l.id, "minion_double_claim_intent"])
-	return intent.randf()
+	var draw: float = intent.randf()
+	# A test can set it, like any decision draw (Codex on #1763).
+	if w.decision_draw_override.is_valid():
+		return w.decision_draw_override.call(w.day, w.phase, l.id, "minion_double_claim_intent", "", "", draw, 0)
+	return draw
 
 ## A Minion that hears a claim may take that gift as its own bluff: a deliberate double
 ## claim (Michael, Nov 19). Never the Demon or a Scion, never once it has claimed, nor if a
@@ -912,6 +911,8 @@ static func choose_double_claim(w, l, rival, role: String) -> bool:
 	if role == "" or C.ROLES.get(role, {}).get("kind", "") == "evil":
 		return false
 	if role == "monitor" and Evil.has_shared_window_sighting(w, l):
+		return false
+	if not MartyrDeclare.may_bluff(w, role):
 		return false
 	# Never against a teammate's claim (Michael's playtest, Nov 22): the double claim is there to
 	# discredit a good claimant; against an ally it only hangs one of them.

@@ -117,7 +117,11 @@ After surviving an attack it has no rule of its own about when to say so. Of the
 | Its gift is broken that night | 0.6 more |
 | It has already survived once | 0.3 more |
 
-**Bluffing it.** It says nothing of an attack unless the Demon has faked a quiet night for it, which is at most once a game.
+**Bluffing it.** It tells of one attack a game at most, from its frame's block, never the Demon's or its own. Two kinds of night give it one:
+- **The Demon faked a quiet night for it.**
+- **A Warden really turned the Demon away** (Michael, Dec 31). At its turn in the next meeting it claims the attack 2 times in 5, coming out as the Veteran if it hasn't. Evil can tell it was a Warden, because it only bluffs the Veteran when none is in play.
+
+It doesn't claim a stopped attack if the player's ward stopped the Demon, if a good person has claimed the Veteran, if someone claiming the Warden is less suspected than it is, or if it was out that night and the town has heard so, or it knows it was caught out. Once it has an attack to tell of, the Demon fakes no quiet night for it.
 
 ## The values
 
@@ -129,22 +133,20 @@ After surviving an attack it has no rule of its own about when to say so. Of the
 | `Evil.KILL_VETERAN_WITH_POISON` | 0.6 | What it's worth once the gift is broken |
 | `Evil.KILL_VETERAN_SPENT` | 0.3 | What it's worth once the gift is spent |
 | `Evil.FAKE_QUIET_CHANCE` | 0.4 | How likely the Demon is to fake a quiet night, on each night it could |
+| `Roles.VETERAN.bluff_stopped_attack` | 0.4 | How often a bluffer claims an attack a Warden turned away |
 
-**Tests:** `test_veteran_home_block`, `test_veteran_not_poisoned`.
+**Tests:** `test_veteran_home_block`, `test_veteran_not_poisoned`, `test_veteran_stopped_attack`, `test_fake_quiet`.
 
 ---
 
 # Part 3. Where they differ
 
-*Michael answered the draft's two questions on Dec 31. Neither change is built.*
+*Michael answered the draft's two questions on Dec 31. Evil claiming an attack a Warden turned away is built. Row 1 isn't.*
 
 | | Should | Does today | Who |
 |---|---|---|---|
 | 1 | Having survived an attack, it always tells the town at the next meeting, even if it promised to tell the player first. Someone silenced can't. | No rule of its own. Six of eight came out the next day, and two a day later. | Beadle |
-| 2 | When a Warden stops the Demon, evil's Veteran can claim the attack at the meeting, unless somebody has said the player's ward worked. It does so 2 times in 5, once a game, and keeps quiet when a claimed Warden is less suspected than it is. | It can only claim a quiet night the Demon faked for it. | Beadle |
 
-**Verger builds both,** under Beadle. The numbers in row 2 are starting points for testing (Michael, Dec 31).
-
-**On row 2:** the choice is made at the meeting, once the ward's news would be out, not when the night's lies are made up. The block should still be its frame's, never the Demon's own or its own, as for the faked night.
+**Verger builds it,** under Beadle. It waits for reveal timing. The 2 in 5 for a stopped attack is a starting point for testing (Michael, Dec 31).
 
 *When it reveals is part of [reveal_timing.md](../design/reveal_timing.md), also Beadle's.*

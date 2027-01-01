@@ -12,7 +12,8 @@ static func view(g) -> Dictionary:
 	var profile_ids = {}
 	for pr in g.profile_receipts:
 		numbers.append(pr.n)
-		profile_ids[Evidence.normalize_card(pr).id] = true
+		if not pr.has("as_read"):   # lent to a nomination's grade (CaseLift.beyond_board): evidence, not somebody's profile
+			profile_ids[Evidence.normalize_card(pr).id] = true
 	var snapshot = Bridge.capture(g, numbers)
 	# The board's short form for each card, for the canvas's evidence cards (Michael, Nov 18:
 	# the fewest words on a card, the full sentence on hover). Display only.
@@ -948,8 +949,7 @@ static func town_note(g, value: Dictionary, little: float = NOTE_ADDS_LITTLE) ->
 		if int(number) < 1 or int(number) > g.board.size():
 			continue
 		var filed: Dictionary = g.board[int(number) - 1]
-		# A case deleted from your board still stands with the town (GameBoard.delete_deduction
-		# retracts nothing).
+		# A case deleted from your board, as an old save may have, still stands with the town: deleting one retracted nothing.
 		if filed.get("kind", "") != "deduction":
 			continue
 		var ids: Array = Array(filed.get("workshop_case", {}).get("cards", [])).duplicate()

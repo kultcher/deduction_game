@@ -262,20 +262,23 @@ func _deal(seed_v: int) -> bool:
 				check(now >= 0.4 * first - 0.005, "seed %d: day %d keeps at least 0.4 of day 1's move for %s (%+.4f vs %+.4f)" % [seed_v, i + 1, str(ids), now, first])
 		else:
 			_backward(seed_v, i, rows)
+			# Over those it still has something to bring, on both days, as for the floors above (_together; Lantern, Dec 29). Someone who had already put
+			# its cards together can still move, as hearing it changes what else they weigh with them: seed 100105, day 3, Fenwick sets aside a clue
+			# for the accused and rises 0.08 (0.16 before #1654), while the case's own push on them is nothing.
+			var fresh: Array = rows[i].keys().filter(func(l): return rows[0].has(l) and not rows[i][l].together)
+			if i > 0 and fresh.is_empty():
+				print("    day %d: not held to day 1's move, as every listener had already put the case's cards together (%+.4f vs %+.4f)" % [i + 1, moved[i], moved[0]])
+				continue
 			# Only while it's still the same case: where what it cites has come to weigh over half as much again, day 1's move is no longer what it's
 			# worth (Lantern, Dec 29; as in test_agency_s6_repeat). Seed 100105, day 3: worth 1.49 to them on average, from 0.64, and it brought Fenwick round.
-			var then: float = S.mean(rows[0].keys().map(func(l): return float(rows[0][l].worth)))
-			var since: float = S.mean(rows[i].keys().map(func(l): return float(rows[i][l].worth)))
+			# Weighed over the same listeners whose moves are compared, or it answers for other people (Lantern, Dec 31): seed 100029, day 5, once the
+			# Storyteller chose the Psychologist's pairs (#1730). Another person was alive by then, and to the two compared it had grown from 1.07 to
+			# 1.64, which the third, Jory, hid: having put its cards together already, Jory found it worth less.
+			var then: float = S.mean(fresh.map(func(l): return float(rows[0][l].worth)))
+			var since: float = S.mean(fresh.map(func(l): return float(rows[i][l].worth)))
 			if since > 1.5 * maxf(then, 0.0):
 				print("    day %d: not held to day 1's move, as what the case cites is worth %.2f to them, from %.2f (%+.4f vs %+.4f)" % [i + 1, since, then, moved[i], moved[0]])
 			elif i > 0:
-				# Over those it still has something to bring, on both days, as for the floors above (_together; Lantern, Dec 29). Someone who had already put
-				# its cards together can still move, as hearing it changes what else they weigh with them: seed 100105, day 3, Fenwick sets aside a clue
-				# for the accused and rises 0.08 (0.16 before #1654), while the case's own push on them is nothing.
-				var fresh: Array = rows[i].keys().filter(func(l): return rows[0].has(l) and not rows[i][l].together)
-				if fresh.is_empty():
-					print("    day %d: not held to day 1's move, as every listener had already put the case's cards together (%+.4f vs %+.4f)" % [i + 1, moved[i], moved[0]])
-					continue
 				same_case += 1
 				var late: float = S.mean(fresh.map(func(l): return float(rows[i][l].shift)))
 				var early: float = S.mean(fresh.map(func(l): return float(rows[0][l].shift)))
