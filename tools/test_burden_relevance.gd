@@ -103,10 +103,16 @@ func _rumour(kind: String) -> void:
 	w.public_event("nomination", [holder.id], outsider.id)
 	check((_why(f) != "") == (kind == "ill_omened"), "%s: one of the two nominated %s" % [kind, "is" if kind == "ill_omened" else "isn't it"])
 	w.public_log.resize(from)
-	var away: String = C.BLOCKS.keys().filter(func(b): return b != holder.home_block)[0]
-	for at in [holder.home_block, away]:
-		load("res://sim/social.gd").deliver_public_sighting(w, outsider, {"kind": "sighting", "subject": [holder.id], "source": outsider.id, "block": at, "day": 0, "phase": C.NIGHT})
-		check((_why(f) != "") == (kind == "unrequited" and at == away), "%s: one of the two seen at night %s" % [kind, "away from home" if at == away else "by their own door"])
+	# A watch's report, by hand on someone's log: told to the town, and not.
+	var watch: Dictionary = {"role": "nightwatch", "day": 0, "shared": false, "fake": false, "data": {"who": holder.id, "out": true}}
+	outsider.info_log.append(watch)
+	check(_why(f) == "", "%s: a watch's sight of one of the two, kept back, isn't it" % kind)
+	watch["shared"] = true
+	check((_why(f) != "") == (kind == "unrequited"), "%s: told to the town, it %s" % [kind, "is" if kind == "unrequited" else "isn't it"])
+	outsider.info_log.erase(watch)
+	# Somebody calling on a neighbour is out too, so their own block counts (Codex on #1788).
+	load("res://sim/social.gd").deliver_public_sighting(w, outsider, {"kind": "sighting", "subject": [holder.id], "source": outsider.id, "block": holder.home_block, "day": 0, "phase": C.NIGHT})
+	check((_why(f) != "") == (kind == "unrequited"), "%s: one of the two seen out at night, by their own door, %s" % [kind, "is" if kind == "unrequited" else "isn't it"])
 
 func _delusional() -> void:
 	var f: Dictionary = _rumour_town("delusional")

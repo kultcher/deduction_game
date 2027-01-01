@@ -103,15 +103,19 @@ static func _told(w, n, role: String) -> Array:
 	return out
 
 
-## Whether `n` heard it told before the town that `id` was away from home at night.
+## Whether `n` heard it told before the town that `id` was out at night: a sighting, on their own block too, since someone calling on a neighbour still walks
+## (Burdens.unrequited_visit), or what a watch saw (Codex on #1788).
 static func _told_out(w, n, id: String) -> bool:
+	for m in w.npcs:
+		if m != n and m.info_log.any(func(e): return bool(e.get("shared", false)) and not Gifts.withdrawn(e) and id in Gifts.seen_out(e)):
+			return true
 	var mind = n.shadow if n.is_evil() and n.shadow != null else n
 	for l in mind.ledger.values():
 		var meta: Dictionary = l.get("meta", {})
 		var card = meta.get("workshop_card", {})
 		if not meta.get("workshop_public", false) or not card is Dictionary or str(card.get("kind", "")) != "sighting" or str(card.get("observed_at", {}).get("phase", "")) != "night":
 			continue
-		if id in card.content.get("subjects", []) and str(card.content.get("block", "")) != w.by_id[id].home_block:
+		if id in card.content.get("subjects", []):
 			return true
 	return false
 
