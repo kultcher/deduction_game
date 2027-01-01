@@ -14,11 +14,11 @@ static func volunteer_until(n) -> int:
 
 ## `volunteered`: n came to the player with its readings unasked, so it leaves out a lie it's keeping
 ## quiet (Michael, Dec 11; Codex on #916).
-static func answer_gift(w, n, force_tier: int = 0, count_question: bool = true, volunteered: bool = false) -> Dictionary:
+static func answer_gift(w, n, force_tier: int = 0, count_question: bool = true, volunteered: bool = false, keeping_word: bool = false) -> Dictionary:
 	var id = w.dlog.decision(n.id, "gift_disclosure", "start", null,
 		{"force_tier": force_tier, "prior_tier": n.max_tier, "public": n.claim_public,
 			"trust": n.trust, "pressure": n.pressure, "questions_today": n.pressed_today, "count_question": count_question})
-	var result = _answer_gift_impl(w, n, force_tier, id, count_question, volunteered)
+	var result = _answer_gift_impl(w, n, force_tier, id, count_question, volunteered, keeping_word)
 	if result.facts.any(func(f): return f.get("kind", "") == "refusal"):
 		result["refusal_line"] = result.lines.size() - 1
 		_append_distrust(w, n, result.lines)
@@ -27,7 +27,7 @@ static func answer_gift(w, n, force_tier: int = 0, count_question: bool = true, 
 			"role_claim": n.claimed_role, "public": n.claim_public}, "", id)
 	return result
 
-static func _answer_gift_impl(w, n, force_tier: int, trace_id: int, count_question: bool = true, volunteered: bool = false) -> Dictionary:
+static func _answer_gift_impl(w, n, force_tier: int, trace_id: int, count_question: bool = true, volunteered: bool = false, keeping_word: bool = false) -> Dictionary:
 	if count_question:
 		_dialogue().on_question(w, n)
 	var lines: Array = []
@@ -229,13 +229,13 @@ static func _answer_gift_impl(w, n, force_tier: int, trace_id: int, count_questi
 			lines.append(say_voiced(n, "withhold_readings_trust", "I've told you what I knew before. The rest I'll keep, for now."))
 			w.dlog.think(n.id, "withhold", "Trust fell; withholding %d newer reading(s) from the player." % held)
 		elif afraid:
-			ask = _dialogue()._protection_request(w, n, refusal)
+			ask = {} if keeping_word else _dialogue()._protection_request(w, n, refusal)
 			if ask.is_empty():
 				var fear_fb: String = "If word gets round what %s, I'll be dead by morning. Not yet." % ("the rest of my readings show" if not readings.is_empty() else "my gift has shown me")
 				var fear_key: String = "withhold_readings_fear_rest" if not readings.is_empty() else "withhold_readings_fear_all"
 				lines.append(say_voiced(n, fear_key, fear_fb))
 		else:
-			ask = _dialogue()._confidence_request(w, n, 4, refusal)
+			ask = {} if keeping_word else _dialogue()._confidence_request(w, n, 4, refusal)
 			if ask.is_empty():
 				lines.append(say_voiced(n, "withhold_readings_privacy", "What it's shown me, I'll keep to myself for now."))
 		if not ask.is_empty():
@@ -527,6 +527,9 @@ static func answer_night(w, n, night: int = -1) -> Dictionary:
 			w.dlog.think(n.id, "lie", "Left out seeing %s, a fellow evil, at night." % w.by_id[b["who"]].name)
 			continue
 		if b["kind"] == "saw" and Burdens.withholds_info_on_beloved(w, n, [str(b["who"])], "a sighting"):
+			continue
+		if n.is_evil() and C.role_def("confessor").saw_nobody(n, nd):
+			w.dlog.think(n.id, "omit", "Leaves out seeing %s: it says it forgot who confessed to it that night." % b["who"])
 			continue
 		if vantage != "" and b["block"] != vantage:
 			# Seen from somewhere they say they weren't: telling it would give the lie away.
