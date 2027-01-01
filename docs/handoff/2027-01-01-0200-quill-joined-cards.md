@@ -2,7 +2,7 @@
 
 - **Base:** 62b79b28d (main).
 - **Status:** ready for review. Golden shouldn't move.
-- **Next actor:** Codex, then Bailiff. Herald draws the strings to match, in a PR of Herald's own: no arrow between two cards, and always into a challenge.
+- **Next actor:** Codex, then Bailiff, **but not before Michael has seen Herald's picture** of the strings and the set-aside look, and approved its hover wording.
 
 **Why:** playtest 54238. Michael asked whether the direction of a string matters. It did, in two places, and nothing on screen said so. Michael approved both changes on Dec 31, through Seneschal.
 
@@ -14,8 +14,10 @@
 
 **What a player could notice in an open draft:** a card drawn backwards joins the case, and so does a challenge tied only to a card in the case. Cases already filed keep their grade.
 
-**Not done:** nothing on screen shows yet that a card isn't in the case. Herald has proposed a look for that, which is waiting for Michael.
+**Herald's half, merged into this branch** (`claude/string-arrows`): no arrow between two cards, always into a challenge, and a card the case doesn't use looks set aside and says so on hover. Michael approved the idea on Dec 31; the look and the words are with Michael now.
 
 **Checked:** `test_joined_cards` (new), on playtest 54667's Day 5 town: drawn either way, the same case, reasons, grounds and grade; with and without the Lookout's mark, the same grade, answers and suspicions.
+
+Golden is identical to `baseline_3b0d6ea`. The 105 suites that use the canvas or contradictions ran before Herald's half went in: 104 passed, and `test_challenge_strings` failed because it held the old rule. It follows strings its own way, so it now follows them by Michael's.
 
 — Claude-Quill
