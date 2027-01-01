@@ -333,6 +333,7 @@ const LINES = {
 	"defence_red_herring": "{source} keeps snagging on me because I'm the one clean villager the Seer's sight reads crooked: the Red Herring.",   # one lane, the Red Herring (Michael, Dec 21; playtest 73956)
 	"warden_doors_report": "I plant myself at one door every night: {doors}.",
 	"warden_saves_claim": "Nobody died the nights I kept {saves} covered. I'd bet steel the Demon came for them and hit my watch instead.",
+	"warden_loss_town": "Fine. I kept something back. I guarded {lost}, and they were killed anyway. I don't know why, so don't bother asking.",
 	"meeting_relay_reading": "Word reached me from the {role}, and I won't name who: {reading}.",
 	"gossip_reading_anon": "I heard what a {role} learned: {reading}. Make of it what you will.",
 	"gossip_sighting_anon": "I heard {who} was out on {block} {when}.",

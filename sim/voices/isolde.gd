@@ -334,6 +334,7 @@ const LINES = {
 	"defence_red_herring": "Please, {source} keeps finding me only because I'm the one innocent soul the Seer's gift misreads every time. I'm the Red Herring.",   # one lane, the Red Herring (Michael, Dec 21; playtest 73956)
 	"warden_doors_report": "Each night I stand quiet watch at one neighbor's door: {doors}.",
 	"warden_saves_claim": "Everyone survived the nights I watched over {saves}; I believe in my heart the Demon came for them and my watch turned it away.",
+	"warden_loss_town": "Forgive me, I've kept something from you. I guarded {lost}, and they were killed all the same. I don't know what went wrong.",
 	"meeting_relay_reading": "Word reached me quietly from the {role}, neighbors: {reading}.",
 	"gossip_reading_anon": "I heard—please don't ask from whom—what a {role} learned: {reading}.",
 	"gossip_sighting_anon": "I heard {who} was out on {block} {when}.",

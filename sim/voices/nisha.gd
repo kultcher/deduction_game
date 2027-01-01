@@ -333,6 +333,7 @@ const LINES = {
 	"defence_red_herring": "{source}'s gift naming me again and again fits the Seer's Red Herring: one good soul it always reads wrongly. That's me.",   # one lane, the Red Herring (Michael, Dec 21; playtest 73956)
 	"warden_doors_report": "My record covers one guarded door per night: {doors}.",
 	"warden_saves_claim": "No kill resolved on the nights I guarded {saves}; the cleanest explanation is that the Demon targeted them and hit my protection.",
+	"warden_loss_town": "There's something I should have disclosed. I guarded {lost}, and they were killed anyway. I can't account for it.",
 	"meeting_relay_reading": "Passing along an unattributed reading from the {role}: {reading}.",
 	"gossip_reading_anon": "A {role}'s reading reached me second-hand: {reading}.",
 	"gossip_sighting_anon": "I heard {who} was out on {block} {when}.",

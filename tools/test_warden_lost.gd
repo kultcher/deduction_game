@@ -96,6 +96,7 @@ func _town() -> void:
 	MM._go_public(s.w, s.n, lines, facts)
 	check(facts.any(func(f): return str(f.get("guard_claim", "")) == s.v.id and bool(f.get("public", false)) and not f.get("save_claim", false)), "nominated, it owns up to the town")
 	check(lines.any(func(l): return s.v.name in str(l.get("text", ""))) and _heard(s.other, s.n, s.v), "in words, and the town takes it in")
+	check(lines.any(func(l): return "I guarded %s on the second night" % s.v.name in str(l.get("text", ""))), "naming the night as people say it")
 	lines = []
 	facts = []
 	MM._go_public(s.w, s.n, lines, facts)

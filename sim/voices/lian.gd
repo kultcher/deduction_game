@@ -333,6 +333,7 @@ const LINES = {
 	"defence_red_herring": "{source} naming me again is the Seer's known flaw: one townsperson always reads wrongly. That townsperson is me, the Red Herring.",   # one lane, the Red Herring (Michael, Dec 21; playtest 73956)
 	"warden_doors_report": "I cover one door per night on watch: {doors}.",
 	"warden_saves_claim": "Zero kills on the nights I held {saves}'s door. That points straight to the Demon hitting my guard and bouncing off.",
+	"warden_loss_town": "I left something out. I guarded {lost}. They were killed anyway. I don't know why it failed.",
 	"meeting_relay_reading": "Relayed word from the {role}, keeping the source protected: {reading}.",
 	"gossip_reading_anon": "Heard a {role}'s reading: {reading}.",
 	"gossip_sighting_anon": "Heard {who} was out on {block} {when}.",

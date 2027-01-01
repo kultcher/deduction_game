@@ -332,6 +332,7 @@ const LINES = {
 	"defence_red_herring": "{source} repeatedly implicates me only because I am the one blameless soul the Seer's gift persistently misreads: the Red Herring.",   # one lane, the Red Herring (Michael, Dec 21; playtest 73956)
 	"warden_doors_report": "Each night I maintain watch before a single threshold: {doors}.",
 	"warden_saves_claim": "No life was lost on the nights I stood guard over {saves}; I am persuaded the Demon struck there and my vigil repelled it.",
+	"warden_loss_town": "I have withheld something from this meeting. I guarded {lost}, and they were killed regardless. I cannot say why my watch failed.",
 	"meeting_relay_reading": "Word has been conveyed to me in confidence by the {role}: {reading}.",
 	"gossip_reading_anon": "It has come to my attention what a {role} learned: {reading}.",
 	"gossip_sighting_anon": "I am given to understand that {who} was out on {block} {when}.",

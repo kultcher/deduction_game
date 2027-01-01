@@ -333,6 +333,7 @@ const LINES = {
 	"defence_red_herring": "{source} keeps landing on my name because I'm the one innocent soul the Seer's sight always stumbles over, dear: the Red Herring.",   # one lane, the Red Herring (Michael, Dec 21; playtest 73956)
 	"warden_doors_report": "I stand guard over one neighbor's door each night, dear: {doors}.",
 	"warden_saves_claim": "Not a soul died the nights I kept watch over {saves}; I truly believe the Demon came knocking and my vigil turned it back.",
+	"warden_loss_town": "I should have told you all this sooner. I guarded {lost}, and they were killed even so. I can't tell you why, and it's weighed on me.",
 	"meeting_relay_reading": "Quiet word reached me from our {role}, neighbors: {reading}.",
 	"gossip_reading_anon": "A little bird told me what a {role} learned, dear: {reading}.",
 	"gossip_sighting_anon": "I heard {who} was out on {block} {when}.",

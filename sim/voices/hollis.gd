@@ -332,6 +332,7 @@ const LINES = {
 	"defence_red_herring": "{source}'s repeated readings against me are the Seer's old failing: one innocent soul who always reads falsely. I am that soul, the Red Herring.",   # one lane, the Red Herring (Michael, Dec 21; playtest 73956)
 	"warden_doors_report": "My office stations me before one threshold per night: {doors}.",
 	"warden_saves_claim": "No fatality occurred when I kept vigil over {saves}; the soundest inference is that my watch intercepted the Demon's attack.",
+	"warden_loss_town": "I must correct an omission. I guarded {lost}, and they were killed nonetheless. I can offer no explanation for the failure.",
 	"meeting_relay_reading": "A confidential communication has reached me from the {role}: {reading}.",
 	"gossip_reading_anon": "A reading of a {role} has reached me at second hand: {reading}.",
 	"gossip_sighting_anon": "I am informed that {who} was abroad on {block} {when}.",

@@ -332,6 +332,7 @@ const LINES = {
 	"defence_red_herring": "Bless {source}'s eyes, the Seer's gift always catches a crooked glare off one honest neighbour, and clearly that's me: the Red Herring!",   # one lane, the Red Herring (Michael, Dec 21; playtest 73956)
 	"warden_doors_report": "One doorstep a night gets my watch, dear: {doors}.",
 	"warden_saves_claim": "Not a soul perished the nights I stood over {saves}; I reckon the Demon tried that latch and my watch sent it packing.",
+	"warden_loss_town": "I've been sitting on something. I guarded {lost}, and they were killed for all that. Why it did no good, I couldn't tell you.",
 	"meeting_relay_reading": "Word found its way to me from the {role}, neighbors: {reading}.",
 	"gossip_reading_anon": "Word's come round of what a {role} learned: {reading}.",
 	"gossip_sighting_anon": "I heard {who} was out on {block} {when}.",
