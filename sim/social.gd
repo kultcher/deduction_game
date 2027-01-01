@@ -72,6 +72,7 @@ static func converse(w, a, b, when: String) -> void:
 		if str(p[0].role) == "coroner":
 			C.role_def("coroner").maybe_confide(w, p[0], p[1])
 		C.role_def("clerk").maybe_tell_pair(w, p[0], p[1])
+		C.role_def("warden").maybe_own_up(w, p[0], p[1])
 	# Each side can pass on several things; every further item needs more trust, and each
 	# pick keeps the idle-chat chance, so a conversation can trail off (Nov 5).
 	for p in [[a, b], [b, a]]:

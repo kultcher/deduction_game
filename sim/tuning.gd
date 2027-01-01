@@ -266,6 +266,9 @@ class Roles:
 		# 0.3 approved Nov 20). It offsets most of the Warden's hiding floor.
 		"save_claim_bonus": 0.3,
 		"bluff_save_mate": 0.25,      # evil's Warden claims its save at a suspected teammate's door, when one fits (Michael, Dec 31)
+		# On a night somebody was killed, evil's Warden says the victim was the one it guarded, when the door fits where it was. A
+		# real one hardly ever has such a night to own up to (0 of 73 nights counted): "1 in 30" (Michael, Jan 1).
+		"bluff_lost_door": 1.0 / 30.0,
 	}
 
 	const DOWSER = {
