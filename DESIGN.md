@@ -2298,6 +2298,8 @@ Ensure that these remain true (Michael, Dec 16):
 - **The player has enough influence** without being handed the case.
 - **A stated reason makes a vote understandable.**
 - **New gifts and Burdens stay explainable** under the same evidence rules.
+- **What the player knows never directly affects how NPCs deal with each other** (Michael, Dec 31: "let's just set a general rule that what the player knows should never directly affect NPC-to-NPC interactions").
+  *How Seneschal reads it, not Michael's words:* an NPC may still act on what it did or heard itself, such as having told the player its gift, or having heard the player speak at a meeting.
 - **Speed and memory stay within acceptable ranges.**
 - **NPCs don't out-deduce the player,** while keeping their own proactive agency.
 - **Metagame thinking stays reasonable,** for NPCs and the judge alike. NPCs can lean on how

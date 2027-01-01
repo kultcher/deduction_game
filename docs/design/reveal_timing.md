@@ -61,7 +61,11 @@
 - **The Gainsayer's Burden fact** (settled, Michael, Dec 31): about 2 in 3 Gainsayers keep it back, where 1 in 3 do today. The rest tell all three facts at once. Those who keep it back tell it sooner when it:
   - **contradicts something:** someone claims that Burden, or a Rumormonger names it;
   - **supports something:** someone claims a different Burden, or a Rumormonger names one.
-- **The Rumormonger's reading:** what counts as relevant isn't settled yet.
+- **The Rumormonger's reading** (settled, Michael, Dec 31: "Rumormonger list looks good"). It comes out sooner when it:
+  - **contradicts something:** someone else claims any Burden, one of its two people claims a different one, or a Gainsayer rules its Burden out;
+  - **supports something:** one of the two claims that Burden;
+  - **explains something about one of the two:** for Marked, a reading calls them evil; for Unrequited, they're said to have been out at night; for Ill-Omened, they're nominated; for Delusional, someone disputes their reading.
+  - Other claims or accusations about the two don't count.
 
 **The Veteran's attack is built separately** (Michael, Dec 31). Always coming out after surviving one isn't part of the timing version being measured now. It goes in Beadle's batch with the other Warden, Martyr, Sexton and Veteran changes, after the Psychologist's. See [the role](../roles/veteran.md).
 
