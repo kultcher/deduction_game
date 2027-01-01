@@ -101,7 +101,7 @@ func _run() -> void:
 	var got = _run_step(w, {"people": _people(10), "victim": "greta", "kill": true})
 	_check(got.landed.size() == 1 and got.struck.size() == 1 and got.finished.size() == 1, "landed, struck and finished each fire once")
 	_check(got.landed[0] < got.struck[0] and got.struck[0] <= got.finished[0], "in order: landed, struck, finished")
-	_check(w.ends_at() >= 5.0 and w.ends_at() <= 7.5, "a kill takes about 6 s, with its tear (%.2f s)" % w.ends_at())
+	_check(w.ends_at() >= 6.0 and w.ends_at() <= 8.5, "a kill takes about 7.7 s, with its tears starting slow (Michael, Jan 1) (%.2f s)" % w.ends_at())
 	_check(w.landed_at() >= 2.0, "the spin comes first: it lands at %.2f s" % w.landed_at())
 	_check(w.tear != null and w.tear.visible and w.tear.mode == "demon" and not w.slices[w.victim_index].face.visible, "a kill tears the victim's face: the torn paper takes its place")
 	var stage_rect := Rect2(w.global_position, w.size)
@@ -282,6 +282,39 @@ func _run() -> void:
 					squeezed += 1
 		pt.free()
 	_check(squeezed == 0, "Demon tears stay apart and inside the portrait (%d squeezed points, 40 seeds)" % squeezed)
+
+	# The Demon's tears start slow and each comes faster, here and there over the face and never one beside the last
+	# (Michael, Jan 1). With reduced motion they only change places.
+	var orders := {}
+	var unramped := 0
+	var beside := 0
+	var slowed := 0
+	for sd in range(40):
+		for still in [false, true]:
+			var pt = PaperTear.new()
+			pt.mode = "demon"
+			pt.tear_seed = sd
+			pt.reduced_motion = still
+			var rng := RandomNumberGenerator.new()
+			rng.seed = sd
+			var tears: Array = pt._make_tears(rng)
+			var turn: Array = range(tears.size())
+			turn.sort_custom(func(a, b): return tears[a].from < tears[b].from)
+			orders[str(turn)] = true
+			for i in range(1, turn.size()):
+				if absi(turn[i] - turn[i - 1]) < 2:
+					beside += 1
+				if not still:
+					var wait: float = tears[turn[i]].from - tears[turn[i - 1]].from
+					var next: float = tears[turn[i + 1]].from - tears[turn[i]].from if i + 1 < turn.size() else 0.0
+					if next >= wait or tears[turn[i]].to - tears[turn[i]].from >= tears[turn[i - 1]].to - tears[turn[i - 1]].from:
+						unramped += 1
+			if still and tears[turn[-1]].from > 0.8:
+				slowed += 1
+			pt.free()
+	_check(unramped == 0, "each of the Demon's tears comes sooner and runs faster than the last (%d don't, 40 seeds)" % unramped)
+	_check(beside == 0 and orders.size() > 25, "in a scattered order (%d orders in 40 seeds, %d beside the last)" % [orders.size(), beside])
+	_check(slowed == 0, "reduced motion keeps its quick, even tears (%d slowed)" % slowed)
 
 	# A tear never runs straight: over any quarter of its width it leaves the straight line between its ends. And the torn
 	# paper along it is square to it, the same width at a bend as on the level (Michael, Jan 1).

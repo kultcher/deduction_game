@@ -4,8 +4,9 @@
 ##   - Execution: three clean tears, top third left to right, bottom third right to left,
 ##     then the middle left to right a little bigger; the strips drop almost straight down.
 ##     Clean, clinical, a little somber.
-##   - Demon kill: seven jagged, uneven, diagonal tears in quick succession, the torn layer
-##     tinted red, a shudder, and the strips fly apart.
+##   - Demon kill: seven jagged, uneven, diagonal tears, here and there over the face, the first slow
+##     and each after it faster (Michael, Jan 1), the torn layer tinted red, a shudder that builds,
+##     and the strips fly apart.
 ##   - The torn edge shows the paper's grainy white core (red for the Demon), widest on the
 ##     lower lip, with a soft shadow under it, like a real tear.
 ##   - What's left: a faint torn outline of where the portrait was (Michael: try the outline,
@@ -214,7 +215,7 @@ func _make_tears(rng: RandomNumberGenerator) -> Array:
 			# A little askew, each its own way: still clean, but torn and not cut (Michael, Jan 1).
 			out.append({"pts": _tear_line(rng, s[0], rng.randf_range(-0.09, 0.09), s[2], 0.7), "dir": s[1], "from": s[3], "to": s[4]})
 	else:
-		# Seven uneven, diagonal, jagged tears, fast and overlapping (Michael, Dec 19).
+		# Seven uneven, diagonal, jagged tears (Michael, Dec 19). _pace sets when each one comes.
 		# The tears lean every which way, like a hand ripping again and again: the angle swings
 		# from tear to tear (fanning across the stack, with a wild one or two), and the gaps
 		# between them are uneven (Michael, Dec 20: less uniform than the first mock-up).
@@ -237,6 +238,7 @@ func _make_tears(rng: RandomNumberGenerator) -> Array:
 			var dur := rng.randf_range(0.09, 0.15)
 			out.append({"pts": _tear_line(rng, base, slope, 0.03, 1.6), "dir": dir, "from": start, "to": start + dur})
 			start += rng.randf_range(0.05, 0.1)
+		_pace(out)
 	# Top to bottom, never crossing, and inside the portrait, all together: a pass down
 	# keeps each line at least SPACING below the one above (and below the top), then a
 	# pass up keeps it at least SPACING above the one below (and above the bottom), so
@@ -260,6 +262,46 @@ func _make_tears(rng: RandomNumberGenerator) -> Array:
 	for i in range(out.size()):
 		out[i].pts = lines[i]
 	return out   # top to bottom, as the strips between them are; each keeps its own timing and direction
+
+
+## The Demon's tears start about as slow as an execution's, and each comes sooner and runs faster than the last, into a
+## flurry (Michael, Jan 1). They come in no order down the face, and never one beside the last.
+const RAMP_RUN := [0.34, 0.10]    # seconds the first tear takes to cross, and the last
+const RAMP_WAIT := [0.70, 0.075]  # seconds from one starting to the next: the first wait, and the last
+
+func _pace(tears: Array) -> void:
+	var n := tears.size()
+	var order := _scattered(n)
+	if reduced_motion:   # as quick and even as it was: the tears only change places
+		var times: Array = tears.map(func(tr): return [tr.from, tr.to])
+		for i in range(n):
+			tears[order[i]].from = times[i][0]
+			tears[order[i]].to = times[i][1]
+		return
+	var start := 0.15
+	for i in range(n):
+		tears[order[i]].from = start
+		tears[order[i]].to = start + RAMP_RUN[0] * pow(RAMP_RUN[1] / RAMP_RUN[0], float(i) / (n - 1))
+		start += RAMP_WAIT[0] * pow(RAMP_WAIT[1] / RAMP_WAIT[0], float(i) / (n - 2))
+
+
+## 0 to n - 1 shuffled, with no two neighbours one after the other. Its own draw, so it doesn't change the tears' shapes.
+func _scattered(n: int) -> Array:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash([tear_seed, "order"])
+	var out: Array = range(n)
+	for attempt in range(200):
+		for i in range(n - 1, 0, -1):
+			var j := rng.randi_range(0, i)
+			var held = out[i]
+			out[i] = out[j]
+			out[j] = held
+		var apart := true
+		for i in range(1, n):
+			apart = apart and absi(out[i] - out[i - 1]) > 1
+		if apart:
+			break
+	return out
 
 
 ## A tear across the portrait: a few long bends, smaller ones on them, and fine ragged teeth. `jag` sharpens it.
@@ -445,6 +487,7 @@ func _apply() -> void:
 	var shake := Vector2.ZERO
 	if not reduced_motion and _plan.has("shudder") and t >= _plan.shudder[0] and t <= _plan.shudder[1]:
 		var s := 0.012 * _img.size.x
+		s *= 0.15 + 0.95 * pow(clampf((t - _plan.shudder[0]) / (_plan.shudder[1] - _plan.shudder[0]), 0.0, 1.0), 2.0)   # it builds with the tears
 		shake = Vector2(sin(t * 91.0) * s, cos(t * 77.0) * s * 0.6)
 	# The shapes change only while a tear is running: after that the strips keep the meshes they have.
 	var moment: float = clampf(t, 0.0, _plan.torn)
