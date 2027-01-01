@@ -43,6 +43,7 @@ record is `docs/archive/playtest_triage_2026-11-13.md`.
   - [Presentation](#presentation)
     1. An icon for the version without the art
 - [3. Medium features (several days; touch a few systems)](#3-medium-features-several-days-touch-a-few-systems)
+  1. Use a filed case as a card in another case
 - [4. Major structural work (a week or more; design first)](#4-major-structural-work-a-week-or-more-design-first)
   1. Breathstealer integration and support
   2. Multi-demon script buildout
@@ -252,7 +253,15 @@ No known bug that moves golden is waiting.
 
 ## 3. Medium features (several days; touch a few systems)
 
-Nothing open. The last item, the Coroner, was built Dec 27 (Beadle, #1517).
+- **Use a filed case as a card in another case** (Michael, Dec 31): "I feel like we discussed allowing previous cases to be added to other cases as cards." A case that Greta is lying could then be one card in a case against someone Greta cleared.
+  - **The same evidence mustn't count twice.** A filed case's cards may already be in the new one, or known to the listener.
+  - **To work out:** whether the card brings the filed case's evidence, its conclusion, or both; what happens when someone never accepted the filed case; and what taking that case back does to the new one.
+  - **What it's near:** before Workshop tabs, one premise could support another. That was dropped for one case and one premise to a tab (Michael, Dec 23), and it never made the main case depend on how strong the supporting one was
+    (`docs/workshop_reasoning_status.md`, section 5).
+
+  Owners **Quill** (how it's weighed), with **Herald** (how it looks). `[open]`
+
+The Coroner, the last item here before that, was built Dec 27 (Beadle, #1517).
 
 ## 4. Major structural work (a week or more; design first)
 
