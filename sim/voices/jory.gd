@@ -333,6 +333,7 @@ const LINES = {
 	"defence_red_herring": "Hold up, {source} keeps hitting my name because I'm the one good villager the Seer always reads wrong! I'm the Red Herring!",   # one lane, the Red Herring (Michael, Dec 21; playtest 73956)
 	"warden_doors_report": "Every night I post up at one door to keep watch: {doors}.",
 	"warden_saves_claim": "Zero deaths on the nights I guarded {saves}! Pretty sure the Demon took a swing at them and bounced right off my watch!",
+	"sexton_confide_bell": "So, I rang the church bell last night! If it held, the Minions' gifts are stopped till nightfall. If we're hanging anybody, today's the day!",
 	"meeting_relay_reading": "Hey everyone, word got passed to me from the {role}: {reading}!",
 	"gossip_reading_anon": "Guess what I heard! A {role}'s reading: {reading}!",
 	"gossip_sighting_anon": "Heard {who} was out on {block} {when}!",

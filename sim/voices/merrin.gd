@@ -338,6 +338,7 @@ const LINES = {
 	"defence_red_herring": "Cursed luck! I am plainly the hapless innocent whom {source}'s Seer-sight forever misreads: the Red Herring!",   # one lane, the Red Herring (Michael, Dec 21; playtest 73956)
 	"warden_doors_report": "Night by night I keep breathless vigil at a single door: {doors}.",
 	"warden_saves_claim": "Not a drop of blood fell when I shielded {saves}! The fiend itself clawed at that threshold and my watch drove it back!",
+	"sexton_confide_bell": "I rang the church bell last night, all alone in the dark! If it held, the Minions' gifts are stopped until nightfall. If we must hang someone, oh, let it be today!",
 	"meeting_relay_reading": "Hear me, townsfolk, secret word reached me from the {role}: {reading}!",
 	"gossip_reading_anon": "Dreadful news reached me of a {role}'s reading: {reading}!",
 	"gossip_sighting_anon": "I heard {who} was out on {block} {when}! Out, at such an hour!",

@@ -332,6 +332,7 @@ const LINES = {
 	"defence_red_herring": "{source} keeps reading me wrong because I'm the one honest townsperson the Seer always misreads. The Red Herring.",   # one lane, the Red Herring (Michael, Dec 21; playtest 73956)
 	"warden_doors_report": "I guard one door each night: {doors}.",
 	"warden_saves_claim": "Nobody died when I guarded {saves}. Reckon the Demon came for them and my watch turned it away.",
+	"sexton_confide_bell": "Rang the bell last night. If it held, the Minions' gifts are stopped till nightfall. If we're hanging someone, do it today.",
 	"meeting_relay_reading": "Word came to me from the {role}: {reading}.",
 	"gossip_reading_anon": "Heard what a {role} saw: {reading}.",
 	"gossip_sighting_anon": "Heard {who} was out on {block} {when}.",

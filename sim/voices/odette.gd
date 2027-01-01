@@ -332,6 +332,7 @@ const LINES = {
 	"defence_red_herring": "Delightful as it is playing {source}'s favourite vision, I'm simply the one innocent the Seer's gift famously misreads: the Red Herring.",   # one lane, the Red Herring (Michael, Dec 21; playtest 73956)
 	"warden_doors_report": "I spend each night keeping watch at a single door: {doors}.",
 	"warden_saves_claim": "Nobody died the nights I stood over {saves}; I rather suspect the Demon came calling and found the door occupied.",
+	"sexton_confide_bell": "I rang the church bell last night. If it held, the Minions' gifts are stopped until nightfall. If we simply must hang someone, do let's be punctual and make it today.",
 	"meeting_relay_reading": "Word reached me from the {role}, who sensibly prefers to stay unnamed: {reading}.",
 	"gossip_reading_anon": "A {role}'s reading found its way to me, uninvited: {reading}.",
 	"gossip_sighting_anon": "I'm told {who} was out on {block} {when}.",
