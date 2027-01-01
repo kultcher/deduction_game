@@ -1862,7 +1862,7 @@ static func spoken_for(listener: Dictionary, by_id: Dictionary, it: Dictionary, 
 
 ## Reasoning styles (sim/reasoning_style.gd; Michael, Dec 31): how much an item counts on `p` to this listener, for the kinds of clue in it. A night's
 ## pile holds everyone's sightings and alibis, so where any of its cards are about them, only those say. An item with one of the listener's own
-## readings or claims in it is never passed over, except the always-on ones, which hold the whole town's.
+## readings or claims in it is never passed over. A night's clues, and the always-on ones, hold the whole town's, so there it has to be about this person.
 static func styled_share(run: Dictionary, by_id: Dictionary, it: Dictionary, p: String) -> float:
 	var style: Dictionary = run.listener.get("reasoning_style", {})
 	if style.is_empty() or it.ids.is_empty():
@@ -1872,14 +1872,19 @@ static func styled_share(run: Dictionary, by_id: Dictionary, it: Dictionary, p: 
 	for id in it.ids:
 		if not named.has(id):
 			named[id] = _names(by_id, [id], run.people)
+	var town: bool = str(it.kind) in ALWAYS_ON or str(it.key).begins_with("night:")
 	var on: Array = it.ids.filter(func(id): return p in named[id] or str(by_id[id].get("source", "")) == p)
 	if on.is_empty():
-		on = it.ids
+		on = it.ids if not town else it.ids.filter(func(id): return str(by_id[id].get("source", "")) != me)
+	if on.is_empty():
+		return 1.0
 	var share: float = 0.0
 	for id in on:
 		share += ReasoningStyle.weight(style, by_id[id], me, named[id]) / on.size()
-	var theirs: bool = str(it.kind) not in ALWAYS_ON and it.ids.any(func(id): return str(by_id[id].get("source", "")) == me)
-	return maxf(share, 1.0) if theirs else share
+	# In a night's clues only what they saw of this person counts so: then they take what others saw of them seriously too (Lantern, seed 300034: as a
+	# Believer, Lian's own Night Watch report against Agnes was played down with everyone else's sightings).
+	var theirs: bool = (on if town else it.ids).any(func(id): return str(by_id[id].get("source", "")) == me)
+	return maxf(share, 1.0) if theirs and share < 1.0 else share
 
 
 ## What each person's part of an item counts at, once attention (`att`, or `faded` for those it differs for) and a style have both had their say:

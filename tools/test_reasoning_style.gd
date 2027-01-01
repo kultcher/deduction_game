@@ -26,6 +26,7 @@ func check(ok: bool, label: String) -> void:
 func _init() -> void:
 	_deal()
 	_weights()
+	_own_sights()
 	_reaches_them()
 	_in_town()
 	print("Reasoning styles: %d checks, %d failures" % [checks, fails])
@@ -84,6 +85,21 @@ func _weights() -> void:
 	check(w.call(full, read, ["ann"]) == 1.0, "so does what someone else read of them")
 	check(w.call(full, {"kind": "claim", "source": "bob", "role": "seer"}) == 1.0, "and a claim to their own gift")
 	check(w.call(full, {"kind": "event", "source": "town"}) == 1.0 and w.call({}, saw) == 1.0, "what nobody told counts the same to all, and everything does to someone with no style")
+
+
+## A night's clues are weighed in one item. What Ann saw of somebody there is never played down, nor what others saw of them, but the rest of the night still is.
+func _own_sights() -> void:
+	var by_id: Dictionary = {"own": {"id": "own", "kind": "sighting", "source": "ann", "subject": "bob"}, "bobs": {"id": "bobs", "kind": "alibi", "source": "bob", "subject": "bob"},
+		"other": {"id": "other", "kind": "sighting", "source": "dan", "subject": "cat"}, "read": {"id": "read", "kind": "report", "role": "dowser", "source": "ann", "data": {"who": "cat"}},
+		"theirs": {"id": "theirs", "kind": "report", "role": "dowser", "source": "dan", "data": {"who": "cat"}}}
+	for kind in ["movement", "unit"]:
+		var run: Dictionary = {"people": ["ann", "bob", "cat", "dan", "eve"], "listener": {"id": "ann", "reasoning_style": {"kind": Style.BELIEVER, "strength": 1.0, "gift": "dowser"}}}
+		var night: Dictionary = {"key": "movement" if kind == "movement" else "night:1", "kind": kind, "ids": ["own", "bobs", "other"], "ctx": []}
+		check(Connections.styled_share(run, by_id, night, "bob") == 1.0, "a Believer who saw Bob out takes the night's clues about Bob in full (%s)" % night.key)
+		check(is_equal_approx(Connections.styled_share(run, by_id, night, "cat"), Style.passed_over) and is_equal_approx(Connections.styled_share(run, by_id, night, "eve"), Style.passed_over),
+			"but not the ones about anybody else")
+	var reader: Dictionary = {"people": ["ann", "bob", "cat", "dan", "eve"], "listener": {"id": "ann", "reasoning_style": {"kind": Style.EMPIRICIST, "strength": 1.0, "gift": "seer"}}}
+	check(Connections.styled_share(reader, by_id, {"key": "x", "kind": "unit", "ids": ["read", "theirs"], "ctx": []}, "cat") == 1.0, "an Empiricist's own reading, weighed with someone else's, still counts in full")
 
 
 ## In a ten-person town, everyone's own weighing on the first day is done in the style they were dealt, evil's cover included.
