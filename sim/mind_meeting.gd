@@ -312,7 +312,8 @@ static func _queue_rebuttals(w, st: Dictionary, s, facts: Array) -> void:
 ## `decide_now`, as when asked (mind_answers: lie outright or stonewall, the same weights): on a
 ## lie it says home and rebuts a true sighting; else it leaves it to its defences. The decision
 ## stands for that night, so it is taken once.
-static func says_home(w, v, nd: int, decide_now: bool = false) -> bool:
+## `town`: by what it has told the town alone, for another NPC's use.
+static func says_home(w, v, nd: int, decide_now: bool = false, town: bool = false) -> bool:
 	# A routine walk it has owned explains every night it could have walked: nothing to deny (Michael, Dec 22).
 	if load("res://sim/borrowed_face.gd").routine_covers(w, v, nd):
 		return false
@@ -320,7 +321,7 @@ static func says_home(w, v, nd: int, decide_now: bool = false) -> bool:
 	if not v.is_evil():
 		return home
 	var acct: Dictionary = v.dialogue_memory.get("night_accounts", {}).get(str(nd), {})
-	if not acct.is_empty():
+	if not acct.is_empty() and (acct.get("public", false) or not town):
 		return str(acct.get("kind", "")) == "alibi" and bool(acct.get("home", false))
 	if C.has_role_def(v.claimed_role) and C.role_def(v.claimed_role).uses_night_duty_alibi(w, v, nd, not home):
 		return false
