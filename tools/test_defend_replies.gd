@@ -76,8 +76,11 @@ func _init() -> void:
 				["present_points_elsewhere", "reject", "counterexample_found", {"rival": suspect.id}]]:
 			var said: String = _route(w, listener, subject, route[1], route[2], route[3])
 			var want_key: String = Presentations.clear_key(listener.id, route[0])
-			var fill := func(k: String) -> String: return str(v.get(k, "@none")).replace("{target}", subject.name).replace("{rival}", suspect.name)
-			check(fill.call(want_key) in said and (want_key == route[0] or not (fill.call(route[0]) in said)), "%s, %s for a clearing case: %s" % [listener.id, route[0], said])
+			# A line can have more than one wording (Kiran's; Michael, Dec 29): any of them will do.
+			var says := func(k: String) -> bool:
+				var wordings: Array = v.get(k, "@none") if v.get(k) is Array else [v.get(k, "@none")]
+				return wordings.any(func(x): return str(x).replace("{target}", subject.name).replace("{rival}", suspect.name) in said)
+			check(says.call(want_key) and (want_key == route[0] or not says.call(route[0])), "%s, %s for a clearing case: %s" % [listener.id, route[0], said])
 		# "The movements lean your way" never follows "those point away from that", whatever the
 		# case argues; after a reply that isn't against it, it's still said (Michael, Dec 22).
 		var moved := ["Movement / trace: near the scene"]

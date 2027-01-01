@@ -254,10 +254,12 @@ No known bug that moves golden is waiting.
 ## 3. Medium features (several days; touch a few systems)
 
 - **Use a filed case as a card in another case** (Michael, Dec 31): "I feel like we discussed allowing previous cases to be added to other cases as cards." A case that Greta is lying could then be one card in a case against someone Greta cleared.
+  - **Michael ties it to premises** (Dec 31). Since the tabs, a case has one premise, so a player can't argue "Jory is good, so Howell is evil" on one board. A filed case as a card would bring that back.
   - **The same evidence mustn't count twice.** A filed case's cards may already be in the new one, or known to the listener.
   - **To work out:** whether the card brings the filed case's evidence, its conclusion, or both; what happens when someone never accepted the filed case; and what taking that case back does to the new one.
   - **Half of it may exist already** (Herald). The judge can weigh a case that cites a filed one: it counts the original cards once, and gives the inner case's conclusion no extra weight (`test_workshop_nested_cases`). What's missing is bringing a filed case
-    onto the canvas, which the Workshop and the board's drawer refuse now. Quill should confirm the weighing is still what we'd want.
+    onto the canvas, which the Workshop and the board's drawer refuse now. Quill should confirm the weighing is still what we'd want:
+    with no weight for the inner conclusion, "Jory is good" would bring its evidence but not count as settled.
   - **What it's near:** before Workshop tabs, one premise could support another. That was dropped for one case and one premise to a tab (Michael, Dec 23), and it never made the main case depend on how strong the supporting one was
     (`docs/workshop_reasoning_status.md`, section 5).
 
