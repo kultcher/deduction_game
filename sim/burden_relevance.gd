@@ -102,6 +102,10 @@ static func _town_readings(w, n) -> Array:
 			var item: Dictionary = e.get("data", {}).get("item", {})
 			if str(e.get("role", "")) == "medium" and str(item.get("type", "")) == "reading" and item.get("entry") is Dictionary:
 				hearths.append({"by": str(e.data.get("dead", "")), "entry": item.entry, "told": m != n and _said(e)})
+	# Passed on by somebody they'd told: the dead's own log doesn't say so, and evil may have made it up (MindMeeting._late_relay; Codex on #1788).
+	for r in w.relayed_readings:
+		if r.by != n.id:
+			out.append({"by": r.src, "entry": r.entry})
 	for h in hearths:
 		if h.told:
 			out.append({"by": h.by, "entry": h.entry})
@@ -142,15 +146,21 @@ static func _told_out(w, n, id: String) -> bool:
 
 
 ## Whether what `id` read has met another's word before the town: somebody it called evil, cleared by another's reading or proven good; or somebody it
-## cleared, called evil by another's.
+## cleared, called evil by another's. A reading passed on for the dead is theirs, not the teller's (Codex on #1788).
 static func _disputed(w, id: String) -> bool:
 	for ev in w.public_log:
-		if str(ev.by) != id or not str(ev.kind) in ["reading", "clear"]:
+		if not str(ev.kind) in ["reading", "clear"] or _reader(ev) != id:
 			continue
 		var other: String = "clear" if str(ev.kind) == "reading" else "reading"
 		for s in ev.subjects:
 			if other == "clear" and w.proven_good(str(s)):
 				return true
-			if w.public_log.any(func(o): return str(o.kind) == other and str(o.by) != id and s in o.subjects):
+			if w.public_log.any(func(o): return str(o.kind) == other and _reader(o) != id and s in o.subjects):
 				return true
 	return false
+
+
+## Whose reading this public event tells.
+static func _reader(ev: Dictionary) -> String:
+	var d: Dictionary = ev.get("data", {})
+	return str(d.get("reading", {}).get("src", ev.by)) if d.get("relayed", false) else str(ev.by)

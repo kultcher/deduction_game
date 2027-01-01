@@ -131,6 +131,10 @@ func _rumour(kind: String) -> void:
 	check("Gainsayer" in _why(f), "%s: told to the town by the Medium, it is" % kind)
 	medium.info_log.erase(hearth)
 	outsider.info_log.erase(said)
+	# And passed on by somebody they'd told, as a late relay writes it down (Codex on #1788).
+	w.relayed_readings.append({"by": medium.id, "src": outsider.id, "entry": said})
+	check("Gainsayer" in _why(f), "%s: a dead Gainsayer's word, passed on to the town, is" % kind)
+	w.relayed_readings.clear()
 	# Somebody calling on a neighbour is out too, so their own block counts (Codex on #1788).
 	load("res://sim/social.gd").deliver_public_sighting(w, outsider, {"kind": "sighting", "subject": [holder.id], "source": outsider.id, "block": holder.home_block, "day": 0, "phase": C.NIGHT})
 	check((_why(f) != "") == (kind == "unrequited"), "%s: one of the two seen out at night, by their own door, %s" % [kind, "is" if kind == "unrequited" else "isn't it"])
@@ -147,6 +151,11 @@ func _delusional() -> void:
 	check(_why(f) == "", "delusional: a reading from one of the two that nobody disputes isn't it (%s)" % _why(f))
 	w.public_event("clear", [others[0].id], others[1].id)
 	check("disputes" in _why(f), "delusional: one that another's reading goes against is")
+	# One of the two passing on a dead person's reading: it isn't theirs.
+	for ev in w.public_log:
+		if str(ev.by) == pair[0] and str(ev.kind) == "reading":
+			ev.data = {"reading": {"src": others[2].id}, "relayed": true}
+	check(_why(f) == "", "delusional: a disputed reading one of them only passed on isn't")
 
 ## A sound Gainsayer with its burden kept back, on day 1.
 func _gainsayer_town(npcs: int = 10) -> Dictionary:

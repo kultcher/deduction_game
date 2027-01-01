@@ -15,7 +15,7 @@ support, approved the Rumormonger's list ("Rumormonger list looks good"), and on
   - a Gainsayer says nobody has the one it heard of;
   - or that Burden would explain something about one of its two people: a reading against them (Marked), a nomination (Ill-Omened), word they were out at night, near home or not, a watch's report included (Unrequited), or a reading of theirs that another's goes against (Delusional).
 - **Someone who has already spoken speaks up again** when it comes up later in the same meeting, once a meeting.
-- **Evil bluffing either gift goes by the same.** Only what the town has heard counts, never what was told in private. A dead person's reading counts once the Medium has told it, not when the Medium hears it.
+- **Evil bluffing either gift goes by the same.** Only what the town has heard counts, never what was told in private. A dead person's reading counts once the town has been told it, by the Medium or by someone they had told.
 
 All of it is in `sim/burden_relevance.gd`, which draws nothing.
 
@@ -60,7 +60,7 @@ Hangings and who wins, or games with the player in them.
 
 ## Tests
 
-- `test_burden_relevance` (new, on the fast list): 66 checks.
+- `test_burden_relevance` (new, on the fast list): 70 checks.
 - `test_reveal_timing`, `test_gainsayer_town` and `test_gainsayer_voiced` follow the new timing.
 - `test_relay_contest` compared the cards of two different gifts, and a gift that reads by day carries the phase on its card. It now compares that field for the gift evil named. Not a tell, and not a game fault.
 - `test_fake_quiet`'s Poisoner part landed on a town with nobody suitable on a third block. It now sets where two people live, as it already did for one.

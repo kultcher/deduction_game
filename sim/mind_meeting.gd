@@ -685,6 +685,7 @@ static func _offer_late(w, n, src, e: Dictionary, lines: Array, facts: Array, li
 	if lie_why == "":
 		apply_info(w, n, src, e, Tuning.Meeting.LATE_RELAY_TELLER_MARK, "", false, true)  # evil knows its invention false
 	Evil.note_told_town(w, src_id, e)  # the town has now heard that night's reading, true or not
+	w.relayed_readings.append({"by": n.id, "src": src_id, "entry": e.duplicate(true)})
 	w.public_event("reading", Gifts.implicated(e), n.id, {"reading": Gifts.identity(src_id, e), "relayed": true})  # the dead's, not its own (TakeBack._own_reading)
 	if lie_why != "":
 		w.dlog.think(n.id, "lie", "Told the town the late %s's %s reading, which they never gave: %s." % [src.name, rn, lie_why], {"lie": true, "use": "dead_invention", "route": "meeting", "dead": src_id})
@@ -740,6 +741,7 @@ static func _answer_relay(w, n, src, e: Dictionary, contest: Dictionary, lines: 
 		Social.dead_reading_swap(w, c, n.id, src, e)  # it keeps its own and doubts the teller
 	if not n.is_evil():
 		Social.dead_reading_swap(w, n, c.id, src, alt)  # the teller, told otherwise, doubts the answer
+	w.relayed_readings.append({"by": c.id, "src": src.id, "entry": alt.duplicate(true)})
 	w.public_event("reading", Gifts.implicated(alt), c.id, {"reading": Gifts.identity(src.id, alt), "relayed": true})
 	if bool(contest.get("evil", false)):
 		w.dlog.think(c.id, "lie", "Answered %s before the town with a reading the late %s never gave: %s." % [n.name, src.name, str(contest.get("why", ""))],
