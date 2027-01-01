@@ -95,6 +95,9 @@ Matched deals, the same ones on main and with this.
 
 - `test_reveal_timing` (86 checks), on the fast list.
 - `test_evil_frames`: its deal's Demon frame is now a Seer who has claimed and outlived a kill night, whom the Demon spares harder (Michael, Dec 13). The check allows for that.
+- `test_fake_quiet` and `test_relay_contest` (run on main and nightly only) rested on deals the new timing changed. The first now looks through more deals and skips any whose cast rules it out. The second no longer depends on what someone had already heard,
+  or on evil happening to find an answer.
+- 83 related suites: 81 passed on the merged branch, and those two pass as changed.
 - `test_coroner_judge` asks its question over 30 fixed deals in place of ten, since fewer listeners had heard enough by day 2 (Lantern told).
 - Suites that checked the old timing now check the new one: `test_conversation_gifts`, `test_coroner`, `test_npc_chatter`, `test_podium_reading`, `test_roles_dead`, `test_roles_official`,
   `test_roles_registry`.
