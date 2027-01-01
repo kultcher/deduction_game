@@ -45,7 +45,7 @@ static func is_night_refusal(c: Dictionary) -> bool:
 ## differ only in other readings (Dowser, Surveyor, Clerk...) share one cache entry.
 static func movement_inputs(view: Dictionary, cards: Array, knowledge: Dictionary = {}, include_context: bool = false) -> Array:
 	var roles: Array = []
-	var weighted: bool = cards.any(func(c): return c.kind in ["claim", "report"] and c.has("hearing_weight"))
+	var weighted: bool = cards.any(func(c): return (c.kind in ["claim", "report"] or c.has("relay_source")) and c.has("hearing_weight"))
 	for person in view.people:
 		var role: String = role_of(cards, person.id, knowledge)
 		roles.append([role, role_hearing(cards, person.id, role)] if weighted else role)
@@ -65,10 +65,16 @@ static func role_of(cards: Array, person: String, knowledge: Dictionary = {}) ->
 
 static func role_hearing(cards: Array, person: String, role: String) -> float:
 	var strength = 0.0
+	var passed_on = 0.0
+	var claimed := false
 	for card in cards:
+		if role == "medium" and card.get("relay_source") == person and not card.get("quoted", false):
+			passed_on = maxf(passed_on, float(card.get("hearing_weight", 1.0)))
 		if not card.get("quoted", false) and not card.get("testimony_only", false) and card.get("source", "") == person and card.get("role", "") == role and card.kind in ["claim", "report"]:
+			claimed = true
 			strength = maxf(strength, float(card.get("hearing_weight", 1.0)))
-	return strength
+	# Passing on the dead's word declares the Medium too, but only to someone who hasn't heard them claim it (LiveActivityKernel.RoleHearing).
+	return strength if claimed else passed_on
 
 # --- Routes & Paths ---
 
@@ -288,7 +294,7 @@ static func mix_demon(walking: float, still: float, share: float) -> float:
 static func claim_strength(cards: Array, person: String, role: String) -> float:
 	if role == "":
 		return 0.0
-	if cards.any(func(c): return str(c.get("source", "")) == person and c.has("hearing_weight")):
+	if cards.any(func(c): return c.has("hearing_weight") and (str(c.get("source", "")) == person or (c.get("relay_source") == person and not c.get("quoted", false)))):
 		return role_hearing(cards, person, role)
 	return 1.0
 

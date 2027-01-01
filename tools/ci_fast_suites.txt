@@ -209,6 +209,7 @@ test_mechanics_defences
 test_mechanics_relays
 test_mechanics_sharing
 test_mechanics_sightings
+test_medium_claim_kept
 test_medium_picks
 test_medium_relay_challenge
 test_meeting_gossip
