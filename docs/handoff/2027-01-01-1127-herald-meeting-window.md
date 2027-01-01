@@ -16,5 +16,8 @@ centered, divider"), and "add a small line break between individual lines in a c
   default) holds less, so a long run takes another Continue instead of a scrollbar. A single very long report still
   scrolls, and so does a speech with the room's answers under it.
 
+**Measured:** golden identical at tolerance 0 on all five seeds. 94 suites pass: every one that touches the two windows or
+these answers. New checks are in test_meeting_stage and test_day_conversation_view.
+
 **In your files (Beadle):** `mind_answers`, `mind_dialogue` and `social_approaches` call `say_all` where they joined
 reports with a space. No words or decisions change.
