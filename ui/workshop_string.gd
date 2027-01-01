@@ -284,9 +284,10 @@ func points(edge: Dictionary) -> String:
 		return "to"
 	var a: String = str(view.model.nodes[edge.from].kind)
 	var b: String = str(view.model.nodes[edge.to].kind)
-	if a == "evidence" and b == "evidence":
+	var cards: Array = view.model.CARD_KINDS   # a profile, a trace chain and a whereabouts card join as any other does
+	if a in cards and b in cards:
 		return ""
-	return "from" if a == "modifier" and b == "evidence" else "to"
+	return "from" if a == "modifier" and b in cards else "to"
 
 ## A small folded-paper arrow threaded on the string, near the card it leads to.
 func _arrow(pts: PackedVector2Array, card: Rect2, color: Color) -> void:
