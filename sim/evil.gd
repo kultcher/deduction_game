@@ -726,7 +726,8 @@ static func blend_clerk_readings(w) -> void:
 ## - a sighting of the scapegoat near the death (the dead's own block, their last night),
 ##   unless that's the scapegoat's own block;
 ## - "nothing they hadn't already told us" (when they had shared readings), their last
-##   public stance, or that they were home.
+##   public stance, or that they were home;
+## - a gift or a Burden the town never heard they had (sim/false_dead_secret.gd).
 ## Framing (anything that points at the good) isn't every night: after the first, about half.
 ## `raw`: the Storyteller's broken Medium, whose frames aren't braked (Codex on #974).
 static func _fake_medium_item(w, n, dd, s: String, raw: bool = false) -> Dictionary:
@@ -793,6 +794,11 @@ static func _fake_medium_item(w, n, dd, s: String, raw: bool = false) -> Diction
 			"why": "said only that the late %s was at home" % dd.id, "frames": false}])
 	elif not opts.any(func(o): return str(o[1]["item"]["type"]) == "nothing"):
 		opts.append([0.4, {"item": {"type": "nothing", "lie": false}, "why": "said the late %s had nothing new to tell" % dd.id, "frames": false}])
+	# Their gift, or a Burden, that the town never heard of (Michael, Dec 29; docs/roles/medium.md, Part 3, row 5), as often as a distrust.
+	var DeadSecret = load("res://sim/false_dead_secret.gd")
+	var secret: Dictionary = DeadSecret.option(w, n, dd, s_sight if frame_ok else "", raw)
+	if not secret.is_empty():
+		opts.append([0.8, secret])
 	var total = 0.0
 	for o in opts:
 		total += o[0]
@@ -805,6 +811,8 @@ static func _fake_medium_item(w, n, dd, s: String, raw: bool = false) -> Diction
 			break
 	if pick["frames"]:
 		w.evil_plan["medium_frames"] = frames + 1
+	if not raw:
+		DeadSecret.note(w, dd, pick["item"])
 	return pick
 
 ## Smarter evil 3.3, A reading invented for the dead (Michael, Dec 20; scope Dec 21): an evil soul that
@@ -857,7 +865,11 @@ static func dead_invention(w, n, told: Callable = Callable()) -> Dictionary:
 			continue
 		var r: Dictionary = {}
 		var night: int = -1
-		for role in ([known] if known != "" else fitting_dead_gifts(w, n)):
+		var said: String = load("res://sim/false_dead_secret.gd").gift_said(w, dd.id)   # its Medium has named their gift: nothing else will do
+		var elsewhere: Array = load("res://sim/false_dead_secret.gd").gifts_elsewhere(w, dd.id)   # nor one evil has given another of the dead (Codex on #1737)
+		for role in ([known] if known != "" else ([said] if said != "" else fitting_dead_gifts(w, n))):
+			if role in elsewhere:
+				continue
 			night = invention_night(dd, talked, role)
 			if known != "":
 				# Never one it knows was told: the latest night before that it hasn't heard of.

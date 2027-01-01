@@ -18,7 +18,10 @@
 ##   about nothing from day 3; seed 100014.)
 ##   under the lift: at least as much as today's judge on the same deal and day (when today's
 ##   judge finds the deal too, with the same person accused: play differs between the two rules, and can change
-##   whom), never backward (>= -0.005), and from day 3 on at least 0.4 of day 1's move,
+##   whom), over the listeners who are in both games that day and whom the case still has something to bring in both
+##   (_why_out, below): by day 5 of seed 100029 Jory was dead in one game and Merritt in the other, and what each had been
+##   told differed (Lantern, Jan 1, on #1737). A day with nobody left to compare is printed, and at least one later day
+##   must have someone; never backward (>= -0.005), and from day 3 on at least 0.4 of day 1's move,
 ##   compared over the same listeners: those alive on both days who haven't already come to the case's
 ##   level by themselves (their suspicion before it on day k is below where day 1's telling left them).
 ##   Someone who already put the cards together is owed no move: seed 100014 day 4, lian holds every
@@ -35,8 +38,9 @@
 ##   Three kinds of listener count neither here nor in "never backward" (Seneschal, Dec 24; _why_out): one who knows for
 ##   certain that the accused is good (proof, not a suspicion of zero: Michael, Dec 24), one day 1's telling didn't move, and
 ##   one already past the case's level, as above. Each is printed with how far they moved, and each day from 2 on must have
-##   someone left. So is a fourth (Lantern, Dec 29, as test_agency_s2b_reminder has had since Dec 19): someone to whom the case's own cards, weighed
-##   together, speak for the accused that day (its stored push is below zero). Seed 100058, day 3, on the Clerk's branch: lian -0.48.
+##   someone left. So is a fourth (Lantern, Dec 29, as test_agency_s2b_reminder has had since Dec 19): someone to whom the case's cards, weighed
+##   together, say less against the accused that day than they do apart (its stored push is below zero): two that Edda being evil explains at once
+##   are worth less than their sum, and the case takes off what was counted twice (seed 100029). Seed 100058, day 3, on the Clerk's branch: lian -0.48.
 ##   Moves are of suspicion as it's held, which can go below nothing. Read as zero there, a case that moved jory from -0.39 to -0.33 on day 4
 ##   of that town looked like one that did nothing.
 ##   The two 0.4 floors also leave out whoever had already put the case's cards together, before it was presented (_together; Lantern, Dec 26):
@@ -85,6 +89,7 @@ const BADGES = ["strong", "moderate"]
 var today: Dictionary = {}  # seed -> {moved: today's move by day, target}, under today's judge
 var tried: Dictionary = {}  # seeds today's judge has played, fitting or not
 var compared: int = 0  # deals where both rules had the same case
+var compared_later: int = 0  # and the later days of those with a listener to compare
 var skipped: int = 0  # and those where they accused different people
 var checks: int = 0
 var fails: int = 0
@@ -141,6 +146,7 @@ func _run() -> void:
 	if S.lift_on():
 		print("  compared with today's judge: %d deals; skipped, as the accused differs: %d" % [compared, skipped])
 		check(compared > 0, "found a deal where today's judge met the same case")
+		check(compared_later > 0, "found a later day with a listener to compare with today's judge (%d)" % compared_later)
 		for day in range(2, LAST_DAY + 1):
 			check(int(onward.get(day, 0)) > 0, "day %d: found a listener the case shouldn't move backward" % day)
 		for day in range(3, LAST_DAY + 1):
@@ -169,7 +175,7 @@ func _why_out(rows: Array, i: int, l: String) -> String:
 	if not rows[0].has(l) or rows[0][l].shift <= 0.01:
 		return "day 1's telling didn't move them either"
 	if rows[i][l].push < 0.0:
-		return "weighed together, the case's own cards speak for the accused to them, %+.2f" % rows[i][l].push
+		return "weighed together, the case's cards say less against the accused than they do apart, %+.2f" % rows[i][l].push
 	return "already past the case's level" if rows[i][l].susp_before >= rows[0][l].susp_after else ""
 
 
@@ -215,14 +221,23 @@ func _deal(seed_v: int) -> bool:
 	print("  seed %d: target %s, badge %s; mean change by day %s" % [seed_v, info.target, info.badge,
 		str(moved.map(func(x): return snappedf(x, 0.0001)))])
 	if not S.lift_on():
-		today[seed_v] = {"moved": moved.duplicate(), "target": info.target}
+		today[seed_v] = {"moved": moved.duplicate(), "target": info.target, "rows": rows.duplicate()}
 	elif today.has(seed_v) and today[seed_v].target != info.target:
 		skipped += 1
 		print("    not compared with today's judge: under it the player's case was against %s" % today[seed_v].target)
 	elif today.has(seed_v):
 		compared += 1
 		for i in moved.size():
-			check(moved[i] >= today[seed_v].moved[i] - 0.005, "seed %d: day %d moves at least as much as today's judge (%+.4f vs %+.4f)" % [seed_v, i + 1, moved[i], today[seed_v].moved[i]])
+			var theirs: Array = today[seed_v].rows
+			var both: Array = rows[i].keys().filter(func(l): return theirs[i].has(l) and _open(rows, i, l) and _open(theirs, i, l))
+			if both.is_empty():
+				print("    day %d: nobody to compare with today's judge, as no listener is in both games with something left for the case to bring (town %+.4f vs %+.4f)" % [i + 1, moved[i], today[seed_v].moved[i]])
+				continue
+			compared_later += int(i > 0)
+			var ours: float = S.mean(both.map(func(l): return float(rows[i][l].shift)))
+			var old: float = S.mean(both.map(func(l): return float(theirs[i][l].shift)))
+			print("    day %d: %s move %+.4f, against %+.4f under today's judge" % [i + 1, ", ".join(PackedStringArray(both)), ours, old])
+			check(ours >= old - 0.005, "seed %d: day %d moves at least as much as today's judge (%+.4f vs %+.4f, over %d)" % [seed_v, i + 1, ours, old, both.size()])
 	for i in moved.size():
 		if S.lift_on():
 			var on: Array = _backward(seed_v, i, rows)

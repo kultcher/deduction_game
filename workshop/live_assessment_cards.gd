@@ -428,6 +428,8 @@ static func medium_card(e: Dictionary, snapshot: Dictionary) -> Dictionary:
 	if dead not in snapshot.people.map(func(p): return p.id) or History.alive_at_night({"timeline": History.from_events(snapshot.public_events)}, dead, e.observed_at.day):
 		return {}
 	var item: Dictionary = data.get("item", {})
+	if item.get("type") in ["gift", "burden"]:
+		return _medium_told_card(e, snapshot, dead, item)
 	var raw: Dictionary = {"source": dead, "subject": [], "text": e.text}
 	if item.get("type") == "reading" and item.get("entry") is Dictionary:
 		var entry: Dictionary = item.entry
@@ -475,6 +477,25 @@ static func medium_card(e: Dictionary, snapshot: Dictionary) -> Dictionary:
 		"relay_source": e.source, "relay_observed_at": e.observed_at, "relay_role": "medium", "text": e.text,
 		"learned_at": e.learned_at if e.learned_at != null else e.observed_at, "acquired_day": e.observed_at.day}, true)
 	return card
+
+## The dead person's gift, or a Burden of theirs: the Medium's own reading, not something passed on (medium_told.gd).
+static func _medium_told_card(e: Dictionary, snapshot: Dictionary, dead: String, item: Dictionary) -> Dictionary:
+	var said: Dictionary = {"dead": dead, "block": snapshot.people.filter(func(p): return p.id == dead)[0].home}
+	if dead == e.source:
+		return {}
+	if item.type == "gift":
+		if item.get("role") not in C.GOOD_ROLES:
+			return {}
+		said["gift"] = str(item.role)
+	else:
+		if item.get("secret") not in CLAIMABLE_BURDENS:
+			return {}
+		said["secret"] = str(item.secret)
+		if str(item.get("beloved", "")) in snapshot.people.map(func(p): return p.id):
+			said["beloved"] = str(item.beloved)
+	return {"id": e.id, "fact_id": e.fact_id, "kind": "report", "source": e.source, "role": "medium", "data": said, "subject": "", "subjects": [dead],
+		"night": e.observed_at.day, "observed_at": e.observed_at, "reported_at": e.reported_at, "learned_at": e.learned_at,
+		"acquired_day": e.learned_at.day if e.learned_at != null else e.observed_at.day, "provenance": e.provenance, "text": e.text}
 
 ## Unidentified/uncorroborated originals are the teller's fallible account. No
 ## unknown gift holder is added to the domain and the teller does not claim that gift.
