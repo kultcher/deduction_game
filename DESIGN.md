@@ -562,6 +562,8 @@ Behind an evil soul's Warden or Veteran bluff, the ordinary Demon may give up it
 and walk to a dead soul's home instead, unless it knows who the Augur that read it Hot is (#1607). It can be seen on the way, but leaves no trace. The Warden
 bluffer claims the save; the Veteran bluffer claims the attack, from the block where evil's frame
 lives. An evil Warden drops a save at a door where it has heard the player's ward stood that night.
+On a night a real Warden turned the Demon away, evil's Veteran may claim that attack too, 2 times in 5 and never more
+than one attack a game: not if the player's ward did it, nor against a claimed Warden less suspected than it is (Michael, Dec 31).
 A sighting near that door then counts towards the Demon, and a sighting elsewhere counts
 against. The Test juror names the guard when it moves the subject by a reason's weight.
 

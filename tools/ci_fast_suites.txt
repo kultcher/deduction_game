@@ -210,6 +210,7 @@ test_mechanics_defences
 test_mechanics_relays
 test_mechanics_sharing
 test_mechanics_sightings
+test_medium_claim_kept
 test_medium_learned_card
 test_medium_picks
 test_medium_relay_challenge
@@ -394,6 +395,7 @@ test_uncertain_yes
 test_unrequited_counterclaim
 test_veteran_home_block
 test_veteran_not_poisoned
+test_veteran_stopped_attack
 test_vote_callouts
 test_vote_hands
 test_vote_shape

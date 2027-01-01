@@ -34,7 +34,7 @@ the Augur (section 2): 24 December 2026, against `936b23b7`. The Diviner (sectio
 2026, against `1a3bdd82` with #1413. Which roles are possible (section 4): 26 December 2026, against `71eb17c4`. The Maniac's traces (section 3): 25 December 2026, against `a31a61ef`. A neighbour who noticed
 you stay in (section 2): 25 December 2026, against `6b3a5ca2`. Sightings told before the town (section 2): 27 December 2026, against `ba5594d9`. Which sightings a nominee can answer (section 2, memory): 28 December 2026, against `63966769`.
 Owning up to a night out (section 4): 27 December 2026, against `ba5594d9`. A reading evil said it was
-holding back (section 2, memory): 28 December 2026, against `2862f255` with #1596. Burdens told before the town (section 2): 28 December 2026, against `d4dc27da7`. A Lying call on a Coroner's early choice (section 3): 28 December 2026, against `6501972f8`. The living Demon (section 4): 29 December 2026, against `5035e3dcb`.
+holding back (section 2, memory): 28 December 2026, against `2862f255` with #1596. Burdens told before the town (section 2): 28 December 2026, against `d4dc27da7`. A Lying call on a Coroner's early choice (section 3): 28 December 2026, against `6501972f8`. The living Demon (section 4): 29 December 2026, against `5035e3dcb`. A claim kept beside a reading, and how a Medium declares the gift (sections 2 and 4): 1 January 2027, against `c14b78b01`.
 
 ## Keeping this current
 
@@ -205,8 +205,8 @@ exact deduction. Three parts, all in `Connections.refresh` (constants in `sim/tu
   stored. The badge is the Test juror's category on the case, graded on the acting value, so it says
   how hard the case will land rather than the bare deduction (Michael, Dec 16; about 1 case in 4
   shows one badge weaker than the judge alone would give, none stronger): the one the player saw for a
-  presentation, and for an NPC nomination the juror's grade of the nominator's claim from its
-  cited cards on the case board (`game/case_lift.gd`). A citation with no graded case behind it
+  presentation, and for an NPC nomination the juror's grade of the nominator's claim from every card it
+  cited, whether or not the player holds it (`game/case_lift.gd`; Michael, Dec 31). A citation with no graded case behind it
   (a meeting accusation, a relay) only refreshes attention and gets no lift (Michael, Dec 16).
 - Stated reasons are measured on the judge's scale: the leave-one-out behind them
   (`drop_card_posterior`) compares the judge's value with and without a card (attention applied
@@ -275,6 +275,8 @@ Recency is attention-only (`sim/recency.gd`):
 ### Memory that persists
 
 - Held cards persist.
+- **A claimed gift is remembered beside any reading of it** (`MindLedger.hear_claim`; playtest 54238), whichever they heard first and however each was told. Told only the reading, they know
+  the gift by that.
 - **A night sighting told before the town is remembered by everyone there,** whichever way it came to be said: in testimony, called on, as a reason to
   nominate, in a defence, for or against a nominee, as last words, or in a Martyr's declaration (`GameMeeting._town_told`; Michael, Dec 27; playtest
   54667). The same telling heard twice at one meeting counts once (`Social._heard_today`).
@@ -407,6 +409,8 @@ Recency is attention-only (`sim/recency.gd`):
   spared. It happens once a game. A Warden bluffer's door that night and a Veteran bluffer's made-up
   attack follow from it. The judge has no explanation of its own for a faked night yet: it reads one
   as any quiet night.
+- **An attack a Warden turned away** (`evil_plan.stopped_attack`; Michael, Dec 31): evil remembers the last such night its
+  Veteran bluffer looked at, and whether it claimed the attack. Listeners weigh the claim as any Veteran's reading.
 - **What evil has said at this meeting** (`Evil.said_side`; Michael, Dec 22; playtest 32927): evil
   remembers the side it last took aloud about each person, for or against, by speaking up, answering a
   case or accusing. It lasts for that meeting. Speaking up, answering a case, nominating and voting look
@@ -789,6 +793,8 @@ not NPC memory of the answer as a fact.
   1 night in 100, against about 1 in 6 for someone with no claim. A good soul is out only on a
   walking gift, a burden that walks (the Unrequited) or a summons; the judge keeps no "night secret"
   (Michael, Dec 21: night secrets abandoned for strictly mechanical solutions).
+  How far a walking gift explains a night out goes by how far its claim was believed. A Medium declares theirs by claiming it, and to someone who never heard the claim, by passing on
+  the dead's word (`LiveActivityKernel.RoleHearing`; playtest 54238).
 - **Someone seen out may blame a stolen face themselves** (Michael, Dec 22), before the town as in private.
   It's a guess: no card, and it moves no belief beyond their "I was home". They remember the answer they gave
   for that night and keep to it, and they don't go on to call the witness a liar for it. They don't say it once they really know the
@@ -1470,3 +1476,8 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
   challenge didn't count as its grounds. → Two joined cards are both in the case if either is, a card joined to a challenge is its grounds, and a walker's claim explains the outing, whichever way the string was drawn. Cases already filed keep
   their grade; an open one drawn backwards gains the card. And the player's Lookout can contradict a sighting of someone it didn't see leave home that night, with the sighting the doubted card. It changes no grade and no answer.
   `test_joined_cards`.
+- **2027-01-01 (a Medium's claim is kept; playtest 54238, finding 6):** Told a Medium's reading in private, a listener stored it in place of the claim they'd heard. What a Medium passes on is the dead's word, so nothing was left to say how far they were believed, and their gift stopped
+  explaining a night out: Isobel went from 32% to 54% on Nisha for an honest sighting. → A claim is held beside any reading of the same gift, whichever comes first. Passing on the dead's word also declares the Medium to someone who never heard the claim, as far as that word was believed
+  (`LiveActivityKernel.RoleHearing`, `LiveActivity.role_hearing`). Someone who heard the claim goes by how far they believed that, however much is passed on later. On the same game the sighting now moves Isobel from 31% to 35%. `test_medium_claim_kept`.
+- **2027-01-01 (a nomination is graded on what was cited; Michael, Dec 31: "what the player knows should never directly affect NPC-to-NPC interactions"):** How far an NPC's nomination sways the others was graded from the player's board, so anything they'd cited that the player had
+  never heard was left out. → Every cited card counts, taken from the nominator's own memory. It's rare: in four bot games, 1 nomination in 13 cited one. `test_nomination_grade`.

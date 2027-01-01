@@ -12,7 +12,8 @@ static func view(g) -> Dictionary:
 	var profile_ids = {}
 	for pr in g.profile_receipts:
 		numbers.append(pr.n)
-		profile_ids[Evidence.normalize_card(pr).id] = true
+		if not pr.has("as_read"):   # lent to a nomination's grade (CaseLift.beyond_board): evidence, not somebody's profile
+			profile_ids[Evidence.normalize_card(pr).id] = true
 	var snapshot = Bridge.capture(g, numbers)
 	# The board's short form for each card, for the canvas's evidence cards (Michael, Nov 18:
 	# the fewest words on a card, the full sentence on hover). Display only.
