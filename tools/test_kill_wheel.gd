@@ -283,6 +283,37 @@ func _run() -> void:
 		pt.free()
 	_check(squeezed == 0, "Demon tears stay apart and inside the portrait (%d squeezed points, 40 seeds)" % squeezed)
 
+	# A tear never runs straight: over any quarter of its width it leaves the straight line between its ends. And the torn
+	# paper along it is square to it, the same width at a bend as on the level (Michael, Jan 1).
+	var straight := 0
+	var askew := 0
+	for sd in range(40):
+		var pt = PaperTear.new()
+		pt.texture = load("res://assets/art/portraits/greta.png")
+		pt.tear_seed = sd
+		pt.size = Vector2(372, 440)
+		pt.build()
+		pt.set_t(pt.collapse_at())
+		for i in range(pt._tears.size()):
+			var pts: PackedVector2Array = pt._tears[i].pts
+			var quarter: int = PaperTear.STEPS / 4
+			for a in range(0, PaperTear.STEPS - quarter, 4):
+				var off := 0.0
+				for j in range(a, a + quarter):
+					off = maxf(off, absf(pts[j].y - lerpf(pts[a].y, pts[a + quarter].y, float(j - a) / quarter)))
+				if off < 0.003:
+					straight += 1
+			var band: Dictionary = pt._band(i, 1, 10.0, 0.0)
+			var row: int = band.pts.size() / 2
+			for j in range(6, row - 6):
+				var run: Vector2 = (band.pts[j + 6] - band.pts[j - 6]).normalized()
+				var across: Vector2 = band.pts[row + j] - band.pts[j]
+				if absf(across.length() - 20.0) > 0.01 or absf(run.dot(across.normalized())) > 0.35:
+					askew += 1
+		pt.free()
+	_check(straight == 0, "an execution's tears never run straight (%d straight stretches, 40 seeds)" % straight)
+	_check(askew == 0, "and the torn paper follows them round their bends (%d points askew)" % askew)
+
 	# The execution mark: grey, then three clean tears (Michael, Dec 20; it was a blue X).
 	var face = TextureRect.new()
 	face.texture = load("res://assets/art/portraits/greta.png")
