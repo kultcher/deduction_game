@@ -4,7 +4,7 @@
 ##     the Demon there, by the alibi lie's rule (its Insight and the pressure on the Demon);
 ##   - told as any sighting is, logged as a lie, and the only sighting it makes up for that night;
 ##   - never at that night's murder block, with the Minion out or blind at its window, with a sighting made
-##     up already, or once the Demon has said it was home;
+##     up already, or once the Demon has told the town it was home;
 ##   - an honest neighbour who saw the Demon elsewhere that night isn't taken in: it catches the lie, trusts
 ##     the Minion less and answers it.
 ## The deal is found by setup alone. The Demon's Night Watch claim and report are set by hand, on a deal
@@ -166,8 +166,16 @@ func _refusals(w, d, m, nd: int, plan: Dictionary, backs: Callable) -> void:
 	# Its Night Watch claim would explain a sighting of it that night (Michael, Dec 22), so says_home alone
 	# doesn't stop this: the account it gave does.
 	check(not MindMeeting.says_home(w, d, nd), "(setup) its claimed watch explains that night")
-	check(no.call(), "nor when the Demon has said it was home")
+	# Told the player alone, the Minion never heard it, and backs the walk (Michael, Dec 31: what the player knows never affects what NPCs do among
+	# themselves). Undone again for the checks below.
+	check(not no.call() and backs.call(), "having told only the Demonologist it was home doesn't")
+	m.beliefs = m.beliefs.filter(func(b): return not b.get("backs", false))
+	plan["walk_backing"].clear()
+	plan["fake_sightings"].erase("%s:%d" % [m.id, nd])
+	load("res://sim/caught_out.gd").note_home_told(d, nd)   # as the meeting notes it
+	check(no.call(), "but having told the town so does")
 	d.dialogue_memory.erase("night_accounts")
+	d.dialogue_memory.erase("home_told_town")
 	var home_was: String = m.home_block
 	var watch: Dictionary = d.info_log[-1]["data"]
 	m.home_block = Evil.strike_block(w, nd)
