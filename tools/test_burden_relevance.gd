@@ -1,0 +1,208 @@
+## The Gainsayer's kept burden and the Rumormonger's reading come out at about Day 3, or as soon as something the town has heard bears on them (Michael,
+## Dec 31 and Jan 1; docs/design/reveal_timing.md, sim/burden_relevance.gd):
+##   - what contradicts or bears out each, and what the Burden would explain about a Rumormonger's two people;
+##   - what doesn't count;
+##   - the day it comes out anyway, sooner in a seven-person town;
+##   - someone who has already spoken at a meeting speaks up again when it comes up;
+##   - evil bluffing either keeps to the same.
+## Real deals, found by who holds what. Burden claims are made by the game's own claim; where the town's record is written by hand, a comment says so.
+extends SceneTree
+
+const Seeds = preload("res://tools/fixture_seeds.gd")
+const ScriptDef = preload("res://sim/script_def.gd")
+const Relevance = preload("res://sim/burden_relevance.gd")
+const Reveal = preload("res://sim/reveal_timing.gd")
+const Gainsayer = preload("res://sim/roles/gainsayer.gd")
+const Burdens = preload("res://sim/burdens.gd")
+const MindMeeting = preload("res://sim/mind_meeting.gd")
+const Mind = preload("res://sim/mind.gd")
+const C = preload("res://sim/content.gd")
+const T = preload("res://sim/tuning.gd")
+
+var _checks := 0
+var _fails := 0
+
+func check(ok: bool, label: String) -> void:
+	_checks += 1
+	if ok:
+		print("PASS ", label)
+	else:
+		_fails += 1
+		print("FAIL ", label)
+
+func _init() -> void:
+	_run.call_deferred()
+
+func _run() -> void:
+	for kind in ["marked", "unrequited", "ill_omened"]:
+		_rumour(kind)
+	_delusional()
+	_gainsayer()
+	_days()
+	_speaks_up()
+	_bluffs()
+	print("burden relevance: %d checks, %d failures" % [_checks, _fails])
+	quit(1 if _fails > 0 else 0)
+
+## The default script with the gift in it, and with `burden` the only one on it where one is asked for.
+static func _with(role: String, burden: String = "") -> Callable:
+	return func():
+		var s = ScriptDef.default_script()
+		s.name = "Burden relevance test"
+		if not role in s.town:
+			s.town = s.town.map(func(r): return role if r == "surveyor" else r)
+		s.forced = [role]
+		if burden != "":
+			s.secrets = [burden]
+		return s
+
+## A sound Rumormonger whose true reading is of `kind`, on day 1 with nothing said yet.
+func _rumour_town(kind: String, npcs: int = 10) -> Dictionary:
+	var f: Dictionary = Seeds.search(1, func(g):
+		var n = g.w.living_with_role("rumormonger")
+		if n == null or n.gift_broken() or n.claim_public:
+			return {}
+		var e: Array = n.info_log.filter(func(x): return str(x.get("role", "")) == "rumormonger" and str(x.data.secret) == kind and x["true"])
+		return {"n": n, "e": e[0]} if not e.is_empty() else {}, npcs, Seeds.SEEDS_FROM, 120, _with("rumormonger", kind))
+	if not f.is_empty():
+		f.g.w.phase = C.EVENING
+		f.g.w.meeting = {"nominated": [], "block": "", "accusations": [], "pending": {}}
+	return f
+
+func _why(f: Dictionary) -> String:
+	return Relevance.for_rumour(f.g.w, f.n, f.e)
+
+func _rumour(kind: String) -> void:
+	var f: Dictionary = _rumour_town(kind)
+	check(not f.is_empty(), "%s: a Rumormonger who heard of it" % kind)
+	if f.is_empty():
+		return
+	var w = f.g.w
+	var pair: Array = f.e.data.pair
+	var holder = w.by_id[pair.filter(func(id): return w.by_id[id].secret_mod == kind)[0]]
+	var outsider = w.living().filter(func(m): return m != f.n and not m.id in pair)[0]
+	var from: int = w.public_log.size()
+	check(_why(f) == "" and Reveal.key_reading(w, f.n, "rumormonger") == 0.0, "%s: nothing said, nothing to answer" % kind)
+	# The town's record is written by hand below: who was accused, read or nominated is all that matters here.
+	w.public_event("accusation", [holder.id], outsider.id)
+	check(_why(f) == "", "%s: a bare accusation of one of the two isn't it" % kind)
+	w.public_event("reading", [holder.id], outsider.id)
+	check((_why(f) != "") == (kind == "marked"), "%s: a reading against one of the two %s" % [kind, "is" if kind == "marked" else "isn't it"])
+	w.public_log.resize(from)
+	w.public_event("nomination", [holder.id], outsider.id)
+	check((_why(f) != "") == (kind == "ill_omened"), "%s: one of the two nominated %s" % [kind, "is" if kind == "ill_omened" else "isn't it"])
+	w.public_log.resize(from)
+	var away: String = C.BLOCKS.keys().filter(func(b): return b != holder.home_block)[0]
+	for at in [holder.home_block, away]:
+		load("res://sim/social.gd").deliver_public_sighting(w, outsider, {"kind": "sighting", "subject": [holder.id], "source": outsider.id, "block": at, "day": 0, "phase": C.NIGHT})
+		check((_why(f) != "") == (kind == "unrequited" and at == away), "%s: one of the two seen at night %s" % [kind, "away from home" if at == away else "by their own door"])
+	f = _rumour_town(kind)
+	w = f.g.w
+	holder = w.by_id[holder.id]
+	Burdens.claim(w, holder, kind, false, "test")
+	check(_why(f) == "", "%s: told in private, it isn't known to the town" % kind)
+	Burdens.claim(w, holder, kind, true, "test")
+	check("one of the two claimed" in _why(f) and Reveal.key_reading(w, f.n, "rumormonger") >= T.Reveal.CLERK_CONFIRMED, "%s: its holder claiming it is" % kind)
+	f = _rumour_town(kind)
+	w = f.g.w
+	var liar = w.evil_team().filter(func(m): return not m.id in pair)[0]
+	Burdens.claim(w, liar, "marked" if kind != "marked" else "ill_omened", true, "test")
+	check("someone claimed" in _why(f), "%s: and so is somebody else claiming another" % kind)
+
+func _delusional() -> void:
+	var f: Dictionary = _rumour_town("delusional")
+	check(not f.is_empty(), "delusional: a Rumormonger who heard of it")
+	if f.is_empty():
+		return
+	var w = f.g.w
+	var pair: Array = f.e.data.pair
+	var others: Array = w.living().filter(func(m): return m != f.n and not m.id in pair)
+	w.public_event("reading", [others[0].id], pair[0])   # by hand, as above
+	check(_why(f) == "", "delusional: a reading from one of the two that nobody disputes isn't it (%s)" % _why(f))
+	w.public_event("clear", [others[0].id], others[1].id)
+	check("disputes" in _why(f), "delusional: one that another's reading goes against is")
+
+## A sound Gainsayer with its burden kept back, on day 1.
+func _gainsayer_town(npcs: int = 10) -> Dictionary:
+	var f: Dictionary = Seeds.search(1, func(g):
+		var n = g.w.living_with_role("gainsayer")
+		return {"n": n} if n != null and not n.gift_broken() and n.secret_mod == "" and Gainsayer.holding(n) else {}, npcs, Seeds.SEEDS_FROM, 60, _with("gainsayer"))
+	if not f.is_empty():
+		f.g.w.phase = C.EVENING
+		f.g.w.meeting = {"nominated": [], "block": "", "accusations": [], "pending": {}}
+		f["kept"] = str(f.n.dialogue_memory[Gainsayer.HELD].secret)
+	return f
+
+func _gainsayer() -> void:
+	var f: Dictionary = _gainsayer_town()
+	check(not f.is_empty(), "a Gainsayer keeping its burden back")
+	if f.is_empty():
+		return
+	var w = f.g.w
+	check(Gainsayer.release_cause(w, f.n).is_empty(), "with nothing said, it keeps it")
+	var liar = w.evil_team()[0]
+	var other: String = w.case_script.secrets.filter(func(k): return k != f.kept and k != "delusional")[0]
+	Burdens.claim(w, f.n, other, true, "test")
+	check(Gainsayer.release_cause(w, f.n).is_empty(), "its own claim doesn't bring it out")
+	Burdens.claim(w, liar, other, false, "test")
+	check(Gainsayer.release_cause(w, f.n).is_empty(), "nor one told in private")
+	Burdens.claim(w, liar, other, true, "test")
+	var cause: Dictionary = Gainsayer.release_cause(w, f.n)
+	check("bears out" in str(cause.get("why", "")) and cause.key == "few" and cause.by == "", "another burden claimed does, and it speaks of nobody's claim")
+	Burdens.claim(w, liar, f.kept, true, "test")
+	cause = Gainsayer.release_cause(w, f.n)
+	check(cause.key == "claimed" and cause.by == liar.id, "that burden claimed comes first, and it answers who claimed it")
+
+func _days() -> void:
+	for npcs in [10, 7]:
+		var f: Dictionary = _gainsayer_town(npcs)
+		check(not f.is_empty(), "%d people: a Gainsayer keeping its burden back" % npcs)
+		if f.is_empty():
+			continue
+		var last: int = 3 if npcs == 10 else 2
+		f.g.w.day = last - 1
+		check(Gainsayer.release_cause(f.g.w, f.n).is_empty(), "%d people: it keeps it on day %d" % [npcs, last - 1])
+		f.g.w.day = last
+		check(not Gainsayer.release_cause(f.g.w, f.n).is_empty(), "%d people: and tells it by day %d" % [npcs, last])
+
+## The Rumormonger has spoken already, and then one of its two claims the Burden: it's given another turn, once.
+func _speaks_up() -> void:
+	var f: Dictionary = _rumour_town("marked")
+	if f.is_empty():
+		return
+	var w = f.g.w
+	var pair: Array = f.e.data.pair
+	var holder = w.by_id[pair.filter(func(id): return w.by_id[id].secret_mod == "marked")[0]]
+	var rest: Array = w.living().filter(func(m): return m != f.n and m != holder)
+	var st: Dictionary = MindMeeting.testimony_start(w)
+	st["speakers"] = [f.n, holder] + rest
+	st["i"] = 2
+	st["spoke_ids"] = {f.n.id: true, holder.id: true}
+	st["bears"] = Relevance.holders(w)
+	check(st.bears.is_empty(), "nobody had anything to answer as the meeting opened")
+	var told: Dictionary = Burdens.claim(w, holder, "marked", true, "test")
+	MindMeeting._queue_reactions(w, st, holder, [told.fact])
+	check(st["speakers"][2] == f.n and st["reactive"].has(f.n.id), "having spoken already, it speaks up when one of its two claims the Burden")
+	MindMeeting._sync_testimony_ctx(w, st)
+	check(MindMeeting._public_claim_decision(w, f.n) == "rumormonger", "and comes out with what it knows")
+	st["reactive"].erase(f.n.id)
+	st["speakers"] = [f.n, holder] + rest
+	MindMeeting._queue_reactions(w, st, holder, [told.fact])
+	check(not st["reactive"].has(f.n.id), "once a meeting")
+	w.defer_beliefs = false
+
+## Evil bluffing the Rumormonger. The bluff and its made-up reading are placed, as the plan deals other bluffs too; the claim is a good holder's own.
+func _bluffs() -> void:
+	var f: Dictionary = _rumour_town("marked")
+	if f.is_empty():
+		return
+	var w = f.g.w
+	var liar = w.evil_team()[0]
+	w.evil_plan["bluffs"][liar.id] = "rumormonger"
+	var goods: Array = w.living_good().filter(func(m): return m != f.n and m.secret_mod == "")
+	liar.claim_public = false
+	liar.info_log = [{"role": "rumormonger", "day": 0, "text": "test", "fake": true, "shared": false, "data": {"pair": [goods[0].id, goods[1].id], "secret": "marked"}}]
+	check(Reveal.key_reading(w, liar, "rumormonger") == 0.0 and not Relevance.bears(w, liar), "a bluffer waits as a real one would")
+	var holder = w.living_good().filter(func(m): return m.secret_mod == "marked")[0]
+	Burdens.claim(w, holder, "marked", true, "test")
+	check(Reveal.key_reading(w, liar, "rumormonger") > 0.0 and Relevance.bears(w, liar), "and comes out when a real one would")

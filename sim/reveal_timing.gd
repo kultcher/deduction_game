@@ -164,6 +164,9 @@ static func key_reading(w, n, role: String) -> float:
 			return 1.0 if held.any(func(e): return e.data.has("target") and w.by_id.has(str(e.data.target)) and _known_claim(w, n, str(e.data.target)) in e.data.get("roles", [])) else 0.0
 		"clerk":
 			return Tuning.Reveal.CLERK_CONFIRMED if held.any(func(e): return _pair_settled(w, e)) else 0.0
+		"rumormonger":
+			# About Day 3, or as soon as it would contradict or support something (Michael, Dec 31).
+			return Tuning.Reveal.CLERK_CONFIRMED if held.any(func(e): return load("res://sim/burden_relevance.gd").for_rumour(w, n, e) != "") else 0.0
 	return 0.0
 
 

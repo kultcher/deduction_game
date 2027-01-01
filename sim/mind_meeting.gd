@@ -53,6 +53,8 @@ static func testimony_step(w, st: Dictionary) -> Dictionary:
 			st[k] = {}
 	if not st.has("substantive_turns"):
 		st["substantive_turns"] = 0
+	if not st.has("bears"):
+		st["bears"] = load("res://sim/burden_relevance.gd").holders(w)   # those with something to say already; the rest are stirred when it comes up
 	_sync_testimony_ctx(w, st)
 	while st["i"] < st["speakers"].size():
 		var n = st["speakers"][st["i"]]
@@ -212,6 +214,9 @@ static func _queue_reactions(w, st: Dictionary, s, facts: Array) -> void:
 		elif l.id in named:
 			trigger = 2
 			subject = l.id
+		elif not st.get("bears", {}).has(l.id) and not l.protect_lock and load("res://sim/burden_relevance.gd").bears(w, l):
+			trigger = 2   # what was just said bears on a Burden reading it's keeping: it speaks up there and then (Michael, Dec 31)
+			st.get_or_add("bears", {})[l.id] = true
 		else:
 			for x in accused:
 				if x == l.id or not w.by_id.has(x):

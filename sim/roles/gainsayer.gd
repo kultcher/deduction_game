@@ -383,8 +383,8 @@ func drop_kept(n) -> void:
 	n.dialogue_memory.erase(HELD)
 
 
-## Why it would tell the kept fact now, or "" (Beadle, Dec 24): someone has claimed that burden before the
-## town, or a Rumormonger's shared pair names it; it's up for hanging; four or fewer are alive. Asked outright (the
+## Why it would tell the kept fact now, or "" (Beadle, Dec 24; Michael, Dec 31): a claim or a Rumormonger's pair it contradicts
+## or bears out (sim/burden_relevance.gd); it's up for hanging; four or fewer are alive; or it's about Day 3. Asked outright (the
 ## podium, a Call on, the player in private), defending itself, and its last words come through tell_kept.
 static func release_reason(w, n) -> String:
 	return str(release_cause(w, n).get("why", ""))
@@ -395,18 +395,16 @@ static func release_cause(w, n) -> Dictionary:
 	if not holding(n) or not n.alive:
 		return {}
 	var kept: String = str(n.dialogue_memory[HELD].get("secret", ""))
-	var claimants: Array = w.burden_claims.get(kept + ":public", [])
-	if not claimants.is_empty():
-		return {"key": "claimed", "by": str(claimants[-1]), "why": "someone claimed %s" % kept}
-	for m in w.npcs:
-		if m.claim_public and m.claimed_role == "rumormonger":
-			for e in m.info_log:
-				if str(e.get("role", "")) == "rumormonger" and bool(e.get("shared", false)) and str(e.get("data", {}).get("secret", "")) == kept:
-					return {"key": "rumour", "by": m.id, "why": "a Rumormonger named %s" % kept}
+	var heard: Dictionary = load("res://sim/burden_relevance.gd").for_gainsayer(w, n, kept)
+	if not heard.is_empty():
+		return heard
 	if w.meeting is Dictionary and str(w.meeting.get("pending", {}).get("nominee", "")) == n.id:
 		return {"key": "last", "by": "", "why": "it's up for hanging"}
 	if w.living().size() <= 4:
 		return {"key": "few", "by": "", "why": "four or fewer are left"}
+	# "Day 3 *OR* when relevant" (Michael, Dec 31), a day sooner in a seven-person town, as every gift's usual day is.
+	if w.day >= int(Tuning.Roles.GAINSAYER.kept_until_day) - (1 if w.npcs.size() <= 7 else 0):
+		return {"key": "few", "by": "", "why": "it has kept it long enough"}
 	return {}
 
 
