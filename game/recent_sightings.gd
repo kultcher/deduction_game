@@ -23,10 +23,11 @@ static func append_to(w, speaker, target, reply: Dictionary, board: Array, lead_
 	if not one_by_day and (speaker.claim_public or speaker.max_tier >= 3) and C.ROLES.get(speaker.claimed_role, {}).get("night_walk", false):
 		candidates.append_array(_night_candidates(w, speaker, target, board))
 	var now: int = w.day * 4 + w.phase
-	# What you saw yourself (your own sighting cards) isn't worth telling you again; nor, brought to you as news, what anyone has told you.
+	# What you saw yourself (your own sighting cards) isn't worth telling you again; nor, brought to you as news, what anyone has told you,
+	# cards thrown away since included.
 	var mine: Dictionary = {}
 	for c in board:
-		if c.get("kind", "") == "sighting" and (one_by_day or c.get("source", "") == "player") and not c.get("deleted", false) and target.id in c.get("subject", []):
+		if c.get("kind", "") == "sighting" and (one_by_day or c.get("source", "") == "player") and (one_by_day or not c.get("deleted", false)) and target.id in c.get("subject", []):
 			mine["%d|%d|%s" % [int(c.get("day", -1)), int(c.get("phase", -1)), str(c.get("block", ""))]] = true
 	candidates = candidates.filter(func(b):
 		var age: int = now - (int(b.get("day", -1)) * 4 + int(b.get("phase", -1)))

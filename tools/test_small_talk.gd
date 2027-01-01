@@ -10,6 +10,7 @@ const Seeds = preload("res://tools/fixture_seeds.gd")
 const SmallTalk = preload("res://game/small_talk.gd")
 const Social = preload("res://sim/social.gd")
 const Heard = preload("res://game/heard_gossip.gd")
+const Recent = preload("res://game/recent_sightings.gd")
 const C = preload("res://sim/content.gd")
 
 var checks := 0
@@ -22,7 +23,14 @@ func check(ok: bool, label: String) -> void:
 		fails += 1
 
 func _init() -> void:
-	var f: Dictionary = Seeds.search(2, func(_g): return {"found": true}, 10, Seeds.SEEDS_FROM, 1)
+	# Somebody good who has claimed nothing yet, in a gift nobody has claimed, holding a reading they've told nobody: the source of the gossip below.
+	var f: Dictionary = Seeds.search(2, func(g):
+		for m in g.w.living_good():
+			if not m.claim_public and m.max_tier == 0 and not g.w.standing_claims().any(func(pc): return str(pc.role) == m.role) and not g.w.npcs.any(func(o): return o != m and o.claim_public and o.claimed_role == m.role):
+				for e in m.info_log:
+					if str(e.get("role", "")) == m.role and not e.get("shared", false) and m.role != "psychologist":
+						return {"src": m, "entry": e}
+		return {}, 10)
 	var g = f.g
 	var w = g.w
 	var kinds := {}
@@ -58,6 +66,18 @@ func _init() -> void:
 			if any != (kind != "nothing") or r.lines.size() != (2 if any else 0):
 				wrong.append("%s (%s): %s" % [n.id, kind, str(r.lines)])
 	check(kinds.has("sighting") and kinds.has("haunt") and kinds.has("trait"), "it's a daytime sighting, a haunt or a trait (%s)" % str(kinds))
+	# A daytime sighting they've been told of and thrown away isn't told again (Bailiff on #1750).
+	var told: Array = g.board.filter(func(c): return str(c.get("kind", "")) == "sighting" and int(c.get("phase", -1)) != C.NIGHT)
+	for c in told:
+		c["deleted"] = true
+	var again: Array = []
+	for n in w.living():
+		for t in w.living():
+			if t != n:
+				var r: Dictionary = {"lines": [], "facts": []}
+				Recent.append_to(w, n, t, r, g.board, "", true)
+				again.append_array(r.facts.filter(func(x): return told.any(func(c): return x.subject == c.subject and int(x.day) == int(c.day) and int(x.phase) == int(c.phase) and str(x.block) == str(c.block))))
+	check(not told.is_empty() and again.is_empty(), "nor one they've thrown away (%d told, %d again)" % [told.size(), again.size()])
 	check(wrong.is_empty(), "one thing each time, true, by day, of somebody else (%d wrong: %s)" % [wrong.size(), str(wrong.slice(0, 2))])
 	check(kinds.has("nothing"), "and once nothing is new to the player, nothing")
 	# An Unrequited, with nobody else to talk about.
@@ -82,16 +102,15 @@ func _init() -> void:
 	g.state = "approach"
 	var said: String = str(g.command("accept"))
 	check(g.state == "talk" and said != "", "the visit goes on as a talk (%s)" % said.left(300).replace("\n", " | "))
-	_heard(g)
+	_heard(g, f.src, f.entry)
 	print("small talk: %d checks, %d failures" % [checks, fails])
 	quit(1 if fails else 0)
 
 ## What counts as heard, by the cards the player holds.
-func _heard(g) -> void:
+func _heard(g, src, entry: Dictionary) -> void:
 	var w = g.w
-	var good: Array = w.living_good()
+	var good: Array = w.living_good().filter(func(m): return m != src)
 	var n = good[0]
-	var src = good[1]
 	var about = good[2]
 	n.secret_mod = ""
 	src.claim_public = false
@@ -112,14 +131,12 @@ func _heard(g) -> void:
 	check(not offers.call(), "but not the same one")
 	src.alive = true
 	g.board.clear()
-	var entry := {"role": "seer", "day": 1, "data": {"pair": [about.id, n.id], "yes": true}, "shared": false}
 	n.hearsay = [{"kind": "reading", "from": src.id, "about": src.id, "entry": entry, "day_heard": 1, "public": false}]
-	src.info_log = [entry]
 	var fresh: bool = offers.call()
-	g.board.append({"kind": "info", "role": "seer", "day": 1, "data": entry.data.duplicate(true), "source": "rumour", "anonymous": true})
+	g.board.append({"kind": "info", "role": entry.role, "day": entry.day, "data": entry.data.duplicate(true), "source": "rumour", "anonymous": true})
 	check(fresh and not offers.call(), "a reading heard at the tavern isn't brought again without its reader's name")
 	g.board.clear()
-	var gift: String = C.GOOD_ROLES.filter(func(r): return not w.standing_claims().any(func(pc): return str(pc.role) == r))[0]   # one nobody has claimed yet
+	var gift: String = src.role
 	n.hearsay = [{"kind": "role_claim", "from": src.id, "about": src.id, "role": gift, "day_heard": 1, "public": false}]
 	fresh = not knows.call(["hearsay", 0])
 	g.board.append({"kind": "claim", "role": gift, "subject": [src.id], "source": src.id})
