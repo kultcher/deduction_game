@@ -45,6 +45,7 @@ proven good or evil. Once it's shown to be true, the other statement must be the
 ## Reading a pair *(proposed)*
 
 - **At least one is false.** Both may be.
+  - On the Workshop card the player can mark one or both as false. There's no "Neither" (Michael, Dec 31): if both were true, the reading itself was false, so the player calls it Lying or Mistaken.
 - **Evil lies more than good people do,** so suspicion goes to whoever of the two seems likelier to be evil.
 - **Good people say false things too:** a poisoned or Delusional reading, a "yes" on the Seer's Red Herring, or a walk they're hiding for love or for their gift.
 - Or the Psychologist was poisoned that night, is Delusional, or is an evil bluffer.
@@ -93,7 +94,7 @@ What the Storyteller chooses, and why, is in [storyteller.md](../design/storytel
 
 **The bluff should look like the real thing** (Michael, Dec 30: "ensure bluffs stay relatively close"). It has to use statements people really made that day, so it can only choose which. It takes the first of these that fits (Michael, Dec 31):
 
-1. **Usually, bus a teammate** who was hanged that day, or whom evil has given up on saving. It names something false they said, beside a good person's statement. Michael: "preserve the ability to bus another evil who is already bound for the gallows to gain credibility".
+1. **Usually, about 3 times in 4, bus a teammate** who was hanged that day, or whom evil has given up on saving. It names something false they said, beside a good person's statement. Michael: "preserve the ability to bus another evil who is already bound for the gallows to gain credibility".
 2. **Name its frame's words,** beside the statement the town trusts most, so that the doubt falls on the frame.
 3. **Name two good people,** starting with words that hurt evil, and gift readings before sightings.
 
@@ -187,10 +188,10 @@ The hints it can give are "a gift for reading people" and "a gift of light again
 |---|---|---|---|
 | 1 | The Storyteller chooses a working one's pair: a false statement with one the town can check or, leaning evil, one just as believable that nobody can back up. | Both are random. | Quill |
 | 2 | With only one statement heard, there's no reading, for a real one, a broken one or a bluffer. | Silence means it was false. | Quill, and Beadle for the bluff |
-| 3 | Evil's bluff usually busses a teammate hanged that day, or one evil has given up on. | It never does so on purpose. It names a teammate in about 1 pair in 8, when it has little else. | Beadle |
+| 3 | Evil's bluff busses a teammate hanged that day, or one evil has given up on, 3 times in 4. | It never does so on purpose. It names a teammate in about 1 pair in 8, when it has little else. | Beadle |
 | 4 | Naming its frame, it picks the statement the town trusts most to go beside it. | Random. | Beadle |
 | 5 | With nobody to bus or frame, it says "nothing was false" about 1 night in 4 on Day 1 and 1 in 10 after. Otherwise it names two good people, those whose words hurt evil first, and readings before sightings. | 40% "nothing false" on any day, or never if a teammate lied that day. The two people are random. | Beadle |
 
-**For Beadle:** "usually" in row 3 has no number yet. Please propose one, and measure the new bluff against a real Psychologist's readings with the table in Part 2.
+**Rows 3 to 5 are Verger's to build,** under Beadle. The 3 in 4 is a starting point for testing (Michael, Dec 31). Please measure the new bluff against a real Psychologist's readings with the table in Part 2.
 
 *When it reveals is part of [reveal_timing.md](../design/reveal_timing.md), also Beadle's.*

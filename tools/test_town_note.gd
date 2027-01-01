@@ -231,8 +231,7 @@ func _deleted_and_faded() -> void:
 	var both: Dictionary = _value(g, "evil", p[3].id, [seer, dowser])
 	var filed: int = Live.file(g, both)
 	g.public_presentations[filed] = int(g.w.day)
-	g.delete_deduction(filed)
-	check(g.board[filed - 1].get("deleted", false), "(fixture) the case is deleted from the board")
+	g.board[filed - 1]["deleted"] = true   # as an old save may have it: nothing deletes a case now (Michael, Dec 31)
 	check(_kind(g, both) == "repeat", "a deleted case you presented still makes the same draft a repeat (%s)" % _kind(g, both))
 	g.w.day += 8
 	var other: Dictionary = _value(g, "good", p[4].id, [seer, dowser])

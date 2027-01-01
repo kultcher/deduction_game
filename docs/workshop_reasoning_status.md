@@ -903,6 +903,9 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
 
 ## Change log
 
+- **2027-01-01 (what someone can name as their reason; Michael, Jan 1; playtest 54238):** A Town Hall record couldn't be named, so Odette gave her own reading as what turned her on
+  Greta. A Lookout was named by whom it saw, even when what counted was who stayed in. → A record and a Lookout that saw nobody can be named (`ReplyReason.NAMED_KINDS`), and a
+  Lookout is named by its place ("your lookout on the Docks last night"). Wording only: no judgement is run or changed. Golden doesn't move.
 - **2026-12-30 (two clues that clash; Michael, Dec 30; playtest 57096):** A listener moved by two cards contradicting each other said "I might have doubted one, but not the two
   together". → The reason says when the pair makes one of its tellers look worse (`ReplyReason._clash`, Lantern's test), and each voice has a line for it. Wording only: no
   judgement is run or changed. Golden doesn't move.
@@ -1451,6 +1454,9 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
   Demon goes unseen. Missing someone doesn't clear them of being it, seeing them nearly does, and everyone else reads as on any night. Other scripts are unchanged. `test_vindictus_judge`.
 - **2026-12-30 (one love, one confession; found by Lantern in seed 300009):** An Unrequited who told the town of their love, and gave it again in their defence when nominated, was remembered as confessing twice, because the defence left out whom they
   love. The second counted against them all over again. → The defence names the beloved, and a listener who already holds a confession, of any Burden, doesn't count it again. Verified with `test_burden_heard`.
+- **2026-12-30 (a faint reason isn't given as the real one; Michael, Dec 30; playtest 80217, note 7):** Odette nominated Edda over a reading that had hardly moved them, because it was the only clue naming Edda. What had done it, three of Merritt's Dowser readings, never
+  names Edda, so it couldn't be cited. → Where the best clue a person can name did less than a fifth of their suspicion (`REASON_FAINT_SHARE`), and one group of clues did more than everything they can name, they say it's the reports considered together
+  first, and the clue after it. The same goes when all they could name is how someone carried themselves. A stated reason brings its clues back to the town, so others can weigh different ones. `test_outweighed_reason`.
 - **2026-12-30 (a case freshens only what tells against its target, for the target alone; Michael, Dec 29 and 30):** Citing one old night clue against someone brought back everything weighed with it, their alibis included, so a case could leave its target less suspected. → What
   speaks for the accused stays as faded as it was, for them alone; for everyone else the clues are fresh, as before. A clue the case itself brings still counts, even in the target's favour. It covers the player's cases, and the reasons people give when they
   accuse or nominate. A case can still end a point or two lower where the freshened clues tell against others, or where its own clues say less together than apart. `test_case_freshens`.
@@ -1460,3 +1466,7 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
 - **2026-12-31 (a Medium learns what the dead person was; Michael, Dec 29 and 30):** A Medium can learn a dead person's real gift, or a Burden they never told. → The judge reads it as the Medium's own reading (`workshop/medium_told.gd`), not
   something passed on. From a good Medium whose gift worked it's true, and says the dead person was good, so someone living who claims that gift or Burden lied. An evil Medium's says nothing, and a broken gift could have it wrong. It's read
   beside the claims it bears on. Not read: whom an Unrequited person loved, as a reason they were seen out. `test_medium_told`.
+- **2026-12-31 (joined cards count whichever way they're drawn; Michael, Dec 31; playtest 54238):** A string drawn out of the card tied to the premise left the other card out of the case without a word, and one drawn out of a
+  challenge didn't count as its grounds. → Two joined cards are both in the case if either is, a card joined to a challenge is its grounds, and a walker's claim explains the outing, whichever way the string was drawn. Cases already filed keep
+  their grade; an open one drawn backwards gains the card. And the player's Lookout can contradict a sighting of someone it didn't see leave home that night, with the sighting the doubted card. It changes no grade and no answer.
+  `test_joined_cards`.

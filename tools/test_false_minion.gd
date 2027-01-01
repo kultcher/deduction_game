@@ -1,5 +1,6 @@
 ## Which role evil's Monitor and Gravedigger bluffs name (Michael, Dec 28; docs/roles/monitor.md and gravedigger.md, Part 3):
-##   - a bluffed Monitor names the gift of whoever claims to walk and would have crossed its street, a teammate included, but not evil's frame;
+##   - a bluffed Monitor names the gift of whoever claims to walk and would have crossed its street, but not evil's frame; a teammate's agreed bluff
+##     too, before it's claimed, once the two have talked (Michael, Dec 30: option A);
 ##   - otherwise "nobody", or a Minion that isn't in play and fits the night, never a role at random;
 ##   - a bluffed Gravedigger names the Minion a reading has already tied to the hanged, rarely the Changeling, and guesses unclaimed gifts.
 ## Deals are found by cast and homes alone. What's injected is said beside it.
@@ -92,11 +93,20 @@ func _claimed_walkers() -> void:
 	wd.home_block = home
 	wd.claim_public = false
 	wd.claimed_role = ""
-	# A teammate's bluff: named only once it's claimed before the town. Injected: the claim.
+	# A teammate's bluff: once the two have talked it's named before it's claimed, since they've agreed it (Michael, Dec 30: "Go with option A", in
+	# place of Dec 28's "only once it's claimed"). Injected: whether they've talked, then the claim.
 	var d = w.demon()
 	w.evil_plan["bluffs"][d.id] = "lamplighter"
+	n.talked_with.erase(d.id)
+	d.talked_with.erase(n.id)
 	c = _said(w, n, f.others[0].id)
-	check(not c.has("lamplighter"), "a teammate's Lamplighter bluff isn't named before it's claimed (%s)" % str(c))
+	check(not c.has("lamplighter"), "a teammate's Lamplighter bluff isn't named before it's claimed if the two haven't talked (%s)" % str(c))
+	n.talked_with[d.id] = w.day
+	d.talked_with[n.id] = w.day
+	c = _said(w, n, f.others[0].id)
+	check(c.keys() == ["lamplighter"], "once they have, it is, before any claim (%s)" % str(c))
+	n.talked_with.erase(d.id)
+	d.talked_with.erase(n.id)
 	d.claimed_role = "lamplighter"
 	d.claim_public = true
 	c = _said(w, n, f.others[0].id)

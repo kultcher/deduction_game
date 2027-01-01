@@ -130,6 +130,6 @@ func _each() -> void:
 	check(_words(sheet) == ["Why you lost", why.line, why.caveat], "or nothing more, when there's none; and it's drawn afresh")
 	# The others ruled out (Michael, Dec 30): each person's line, then their cards. The case above, like any saved before then, has no "away" and shows as it did.
 	why = {"reason": "missed", "who": "bart", "line": "The line.", "cards": [], "missing": [], "caveat": "An estimate.",
-		"away": [{"who": "merrin", "line": "Away from one:", "cards": [{"id": "a", "text": "A"}]}, {"who": "fenwick", "line": "Away from another:", "cards": [{"id": "b", "text": "B"}, {"id": "c", "text": "C"}]}]}
+		"away": [{"who": "merrin", "line": "Away from one:", "cards": [{"id": "a", "text": "A"}]}, {"who": "fenwick", "line": "Away from another:", "cards": [{"id": "b", "text": "B", "why": "Because."}, {"id": "c", "text": "C", "why": ""}]}]}
 	sheet.show_why(why)
-	check(_words(sheet) == ["Why you lost", "The line.", "Away from one:", "A", "Away from another:", "B", "C", "An estimate."], "whom the board ruled out, one at a time, each with their cards")
+	check(_words(sheet) == ["Why you lost", "The line.", "Away from one:", "A", "Away from another:", "B", "Because.", "C", "An estimate."], "whom the board ruled out, one at a time, each with their cards, and why where there's a reason to give")

@@ -33,7 +33,7 @@ static func _help(g) -> String:
   Anytime : look | map | profile <name> | board [filter] | roles | tools | help | log | fallbacks
             filters: person, block, location, kind, class, d2 / n1, or any text
   Case    : build cases in the Case Workshop; present them at the meeting
-            hide <#> | unhide <#> | showhidden | delete <#> (your own deductions only)
+            hide <#> | unhide <#> | showhidden
             note <name> <text> | guess <name> <role|evil|good> [1-4] | theory
   Day     : go <place | block | person>   (then move freely within the same block)
             then one action: talk <name> | search | gossip (tavern, evening) | records (town hall, morning/afternoon, 3/case) | wait

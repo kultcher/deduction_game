@@ -220,7 +220,6 @@ const LINES = {
 	"approach_open_gossip": "Please hear this quietly—I thought you ought to know.",
 	"approach_frame_warn": "And please be careful around {subject}. {reason}",
 	"gossip_secret": "I hate repeating secrets, but you ought to know {subject} {secret}. That's why they step out at night.",
-	"gossip_empty": "...Oh, forgive me, I thought I'd heard something useful, and it was only talk of bread prices.",
 	"gossip_reading": "{source} trusted me that they're the {role}, and said {report}.",
 	"gossip_sighting": "{source} told me {subject} was out on {block} {night}.",
 	"gossip_meeting": "{source} told me {a} and {b} were talking at {place}, {when}.",
