@@ -193,10 +193,8 @@ func _routes(s: Dictionary) -> void:
 	if d.is_empty():
 		return
 	var v = d.g.w
-	# Whether a Minion is looking to double-claim comes from the case's seed alone, for a few in a hundred: a controlled
-	# draw, not another deal.
-	while MindMeeting.double_claim_draw(v, d.l) >= Tuning.Evil.MINION_DOUBLE_CLAIM_CHANCE:
-		v.seed_value += 1
+	# A Minion that is looking to double-claim.
+	v.decision_draw_override = func(_d, _p, _who, topic, _target, _event, draw, _n): return 0.0 if topic == "minion_double_claim_intent" else draw
 	check(not ("martyr" in v.bluffs) and not MartyrDeclare.may_bluff(v, "martyr"), "a real Martyr's gift is never in evil's pool")
 	Seeds.inject_claim(d.m, "martyr")
 	v.day = 2

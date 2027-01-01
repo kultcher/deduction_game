@@ -891,7 +891,11 @@ static func _change_bluff(w, n, old: String, new: String) -> void:
 static func double_claim_draw(w, l) -> float:
 	var intent := RandomNumberGenerator.new()
 	intent.seed = hash([w.seed_value, l.id, "minion_double_claim_intent"])
-	return intent.randf()
+	var draw: float = intent.randf()
+	# A test can set it, like any decision draw (Codex on #1763).
+	if w.decision_draw_override.is_valid():
+		return w.decision_draw_override.call(w.day, w.phase, l.id, "minion_double_claim_intent", "", "", draw, 0)
+	return draw
 
 ## A Minion that hears a claim may take that gift as its own bluff: a deliberate double
 ## claim (Michael, Nov 19). Never the Demon or a Scion, never once it has claimed, nor if a
