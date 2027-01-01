@@ -253,6 +253,12 @@ func ongoing_info_claim_term(day: int) -> float:
 	return 0.0
 
 
+## Why `n` tells the town of this gift at this meeting whatever else weighs on it, or "" (`MindMeeting._public_claim_decision`, e.g. a
+## Veteran who has survived an attack). Asked of evil bluffing the gift too, or waiting would give the bluff away.
+func must_come_out(_w, _n) -> String:
+	return ""
+
+
 ## Role-specific terms when `n` decides whether to publicly claim this role at a meeting (`Mind._public_claim_decision`).
 func score_public_claim(w, n, parts: Dictionary) -> void:
 	if RevealTiming.has(id):

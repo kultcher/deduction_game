@@ -963,6 +963,12 @@ static func _public_claim_decision(w, n, bump: float = 0.0) -> String:
 			w.dlog.think(n.id, "counterclaim", "%s claimed my gift (the %s): I come out with it at once." % [", ".join(PackedStringArray(rivals.map(func(r): return w.by_id[r].name))), C.role_name(role)], {"rivals": rivals})
 			w.observe_decision(n, "claim", true, {"gate": "counterclaim", "rivals": rivals})
 			return role
+	# Something its gift brought must be told now (a Veteran's attack; Michael, Dec 31): ahead of any promise to tell the Demonologist first.
+	var must: String = C.role_def(role).must_come_out(w, n) if C.has_role_def(role) else ""
+	if must != "":
+		w.dlog.think(n.id, "lie" if n.is_evil() else "claim", "Comes out as the %s: %s." % [C.role_name(role), must], {"bluff": role, "true_role": n.role, "lie": true} if n.is_evil() else {})
+		w.observe_decision(n, "claim", true, {"gate": "must_come_out", "why": must})
+		return role
 	# A Minion's deliberate double claim, chosen when it heard the rival's claim.
 	var dc: Dictionary = n.dialogue_memory.get("double_claim", {}) if n.is_evil() else {}
 	if not dc.is_empty() and int(dc.get("day", -1)) == w.day and str(dc.get("role", "")) == role:
