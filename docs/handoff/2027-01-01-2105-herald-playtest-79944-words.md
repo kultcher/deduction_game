@@ -11,3 +11,6 @@
    lines they already have for that. This holds for every kept promise (`Mind.keep_request`).
 8. **A Confessor names the night once:** "Last night, I heard a confession at the mill, but I can't remember who came."
    A reading also runs on from "Last night," in lower case: it was "Last night, Someone confessed to me".
+
+**Measured:** golden identical at tolerance 0 on all five seeds; 96 suites pass, every one touching these answers. New checks
+are in test_dialogue_opinion_pass and test_conversation_gifts.
