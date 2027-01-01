@@ -81,6 +81,7 @@ var mode: String = "execution"     # or "demon"
 var tear_seed: int = 7
 var leave_outline: bool = true
 var reduced_motion: bool = false
+static var ramp: bool = true   # TEST (Michael, Jan 1): the Demon's first rips are as slow as an execution's, and each comes faster
 ## How grey the portrait is (0 colour, 1 grey), for an execution's greyed portrait.
 var grey: float = 0.0
 ## How far "one portrait" of motion is when the strips fall, in pixels (0: the portrait's own
@@ -237,6 +238,8 @@ func _make_tears(rng: RandomNumberGenerator) -> Array:
 			var dur := rng.randf_range(0.09, 0.15)
 			out.append({"pts": _tear_line(rng, base, slope, 0.03, 1.6), "dir": dir, "from": start, "to": start + dur})
 			start += rng.randf_range(0.05, 0.1)
+		if ramp:
+			_ramp_up(out)
 	# Top to bottom, never crossing, and inside the portrait, all together: a pass down
 	# keeps each line at least SPACING below the one above (and below the top), then a
 	# pass up keeps it at least SPACING above the one below (and above the bottom), so
@@ -260,6 +263,19 @@ func _make_tears(rng: RandomNumberGenerator) -> Array:
 	for i in range(out.size()):
 		out[i].pts = lines[i]
 	return out   # top to bottom, as the strips between them are; each keeps its own timing and direction
+
+
+## The first tear runs, and the second waits, about as long as an execution's. Each after that is quicker by the same share.
+const RAMP_RUN := [0.34, 0.10]    # seconds the first tear takes to cross, and the last
+const RAMP_WAIT := [0.70, 0.075]  # seconds from one starting to the next: the first wait, and the last
+
+func _ramp_up(tears: Array) -> void:
+	var start := 0.15
+	var n := tears.size()
+	for i in range(n):
+		tears[i].from = start
+		tears[i].to = start + RAMP_RUN[0] * pow(RAMP_RUN[1] / RAMP_RUN[0], float(i) / (n - 1))
+		start += RAMP_WAIT[0] * pow(RAMP_WAIT[1] / RAMP_WAIT[0], float(i) / (n - 2))
 
 
 ## A tear across the portrait: a few long bends, smaller ones on them, and fine ragged teeth. `jag` sharpens it.
@@ -445,6 +461,8 @@ func _apply() -> void:
 	var shake := Vector2.ZERO
 	if not reduced_motion and _plan.has("shudder") and t >= _plan.shudder[0] and t <= _plan.shudder[1]:
 		var s := 0.012 * _img.size.x
+		if ramp:   # the shudder builds with the tears
+			s *= 0.15 + 0.95 * pow(clampf((t - _plan.shudder[0]) / (_plan.shudder[1] - _plan.shudder[0]), 0.0, 1.0), 2.0)
 		shake = Vector2(sin(t * 91.0) * s, cos(t * 77.0) * s * 0.6)
 	# The shapes change only while a tear is running: after that the strips keep the meshes they have.
 	var moment: float = clampf(t, 0.0, _plan.torn)
