@@ -407,6 +407,8 @@ Recency is attention-only (`sim/recency.gd`):
   spared. It happens once a game. A Warden bluffer's door that night and a Veteran bluffer's made-up
   attack follow from it. The judge has no explanation of its own for a faked night yet: it reads one
   as any quiet night.
+- **An attack a Warden turned away** (`evil_plan.stopped_attack`; Michael, Dec 31): evil remembers the last such night its
+  Veteran bluffer looked at, and whether it claimed the attack. Listeners weigh the claim as any Veteran's reading.
 - **What evil has said at this meeting** (`Evil.said_side`; Michael, Dec 22; playtest 32927): evil
   remembers the side it last took aloud about each person, for or against, by speaking up, answering a
   case or accusing. It lasts for that meeting. Speaking up, answering a case, nominating and voting look
