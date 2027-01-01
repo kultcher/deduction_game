@@ -94,6 +94,8 @@ static func _fits(w, n, role: String) -> bool:
 		return false
 	if (role == "monitor" or C.ROLES[role].get("night_walk", false)) and _evil().has_shared_window_sighting(w, n):
 		return false
+	if not load("res://sim/martyr_declare.gd").may_bluff(w, role):
+		return false
 	return seen_out(w, n).keys().all(func(nd): return would_cover(w, n, role, nd))
 
 ## A gift from evil's pool, which nobody good was dealt, that nobody it knows of claims.
