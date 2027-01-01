@@ -2,6 +2,8 @@
 ## no Changeling and nobody was Ill-Omened, and was then killed by the Demon. Greta blamed a Changeling and later claimed the omen all the same).
 ## Before evil blames a Changeling or the Confessor, or claims a burden, it weighs what it knows the town has heard:
 ##   - a Gainsayer's word that the Changeling isn't in play, or that nobody holds the burden;
+##   - a Rumormonger's that somebody has another burden, as there's only one in a case (playtest 54238: Howell claimed the Mark, unprompted, the day
+##     after Odette's reading of a Delusional);
 ##   - a Gravedigger's that the one who was hanged before that night was the Changeling;
 ##   - for the Confessor, a Town Hall record it has been shown, when someone has claimed the record's other gift: only one of the two is in play.
 ## It minds on its Insight, less the more the town suspects whoever said it, so a dull liar can still blunder into it. One draw for each excuse and
@@ -85,6 +87,8 @@ static func denials(w, n, kind: String, nd: int = -1) -> Array:
 			var d: Dictionary = e.get("data", {})
 			if str(e.get("role", "")) == "gainsayer" and ((kind == "changeling" and str(d.get("minion", "")) == "changeling") or (kind != "changeling" and str(d.get("secret", "")) == kind)):
 				out.append({"who": src.id, "why": "%s told the town there's no such thing here" % src.name})
+			elif str(e.get("role", "")) == "rumormonger" and kind != "changeling" and str(d.get("secret", "")) != kind and int(w.case_script.secrets_in_play) == 1:
+				out.append({"who": src.id, "why": "%s told the town somebody is %s, and only one burden is in play" % [src.name, C.secret_name(str(d.get("secret", "")))]})
 			elif kind == "changeling" and str(e.get("role", "")) == "gravedigger" and str(d.get("role", "")) == "changeling" and int(e.get("day", -1)) <= nd:
 				out.append({"who": src.id, "why": "%s told the town the Changeling was hanged by then" % src.name})
 	return out
