@@ -21,7 +21,8 @@ func place_totem_now(w, rv) -> bool:
 
 func run_day_gift(w, rv, _mind, _evil) -> void:
 	var C = content()
-	if not rv.is_evil() or not w.totem.is_empty() or w.totem_at_dawn or not C.LOCATIONS.has(rv.loc) or w.is_minion_suppressed():
+	# Nor on a day one was burned, hidden that same day or before it: "once a totem is burned, it can't hide another that day" (Michael, Jan 1).
+	if not rv.is_evil() or not w.totem.is_empty() or w.totem_at_dawn or w.totem_burned_day == w.day or not C.LOCATIONS.has(rv.loc) or w.is_minion_suppressed():
 		return
 	if place_totem_now(w, rv):
 		w.totem = {"loc": rv.loc, "day": w.day, "owner": rv.id, "material": rv.home_block}

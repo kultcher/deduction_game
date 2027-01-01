@@ -384,6 +384,7 @@ test_theme_checkbox
 test_this_case
 test_tooltips
 test_totem_evidence
+test_totem_once
 test_town_hall_evil_lean
 test_town_note
 test_town_ui
