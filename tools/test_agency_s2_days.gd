@@ -60,15 +60,18 @@
 ##   fault in play, the case hardly moved anyone on day 1, which leaves that check nothing to measure against). 100162: day 2
 ##   +0.0118, day 1 -0.0039. 100165: days 3 to 5 +0.0170, +0.0219 and +0.0491, day 1 +0.0005. Under the lift 100162 passed;
 ##   100165 wasn't run. Read this before widening the search.
-##   Three more once people came out on days of their own (#1751; Jan 1, deals 100001 to 100320 searched). Under today's judge only, 100088 (day 2
-##   +0.0663, day 1 +0.0252) and 100150 (day 5 +0.0406, day 1 +0.0225). Under the lift, 100093, day 5: the case moves Constance back 0.0997, when
-##   what it cites has come to speak for the accused to them (-1.72, from +1.06 on day 1) but the case's own push on them hasn't. Lantern is asked.
+## And once people came out on days of their own (#1751; Jan 1, deals 100001 to 100480 searched), more that fail:
+##   Under today's judge only, which the game never uses, and not traced: 100088, 100150, 100408 and 100424, each on "moves no more than day 1".
+##   Under the lift, "never backward": 100441 on days 4 and 5, 100462 on days 3 and 5, and 100093 on day 5 until #1737 changed its play. The
+##   badge lifts what speaks for the accused, in the night's evidence the case cites from, as well as what speaks against them (traced by Lantern).
+##   Whether it should is with Michael. Read this before choosing other towns.
 extends SceneTree
 
 const S = preload("res://tools/agency_scenarios.gd")
 const Connections = preload("res://workshop/connections.gd")
 const CaseLift = preload("res://game/case_lift.gd")
 const Seeds = preload("res://tools/fixture_seeds.gd")
+const Mind = preload("res://sim/mind.gd")
 const MindMeeting = preload("res://sim/mind_meeting.gd")
 const GameBoard = preload("res://game/game_board.gd")
 const Caches = preload("res://workshop/caches.gd")
@@ -79,9 +82,9 @@ const DEALS = 3
 ## every day or give a comparison with today's judge, the search goes on from the start, which took a quarter of the suite's time once the
 ## Night Watch switch (#1642) had put two of them out of date (Dec 29), and again half of it, past CI's limit on a slow machine, once the Clerk's
 ## lead had changed 100502 (Dec 30). Once people came out on days of their own (#1751), 100029 and 100056 no longer fitted either. Under the
-## first rule 100104 gives the comparison and days 3 and 4, 100055 day 5, and 100286 is a Strong case; under the second either gives the
-## comparison. A run that goes on to other towns prints them: put those that fit here.
-const FOUND = {true: [100104, 100055, 100286], false: [100093, 100121]}
+## first rule 100093 comes first: it gives the comparison, on every day, and each late day a listener. A run that goes on to other towns prints
+## them: put those that fit here.
+const FOUND = {true: [100093, 100104, 100055], false: [100093, 100121]}
 const SEARCH = 160
 const LAST_DAY = 5
 const BADGES = ["strong", "moderate"]
@@ -356,6 +359,10 @@ func _replay(seed_v: int, k: int, ungraded: bool = false):
 		CaseLift.presentation_cat(g, card)
 		for key in CaseLift._cache:
 			CaseLift._cache[key] = ""
+	# Everyone takes in what the meeting has said so far, as each speaker does before their turn, or it's counted as the case's doing (Lantern,
+	# Jan 1): seed 100441, day 5, where somebody had just cited readings that speak for the accused, and half of the fall was that.
+	for l in lids:
+		Mind.flush_beliefs(g.w, g.w.by_id[l])
 	# Proof only, not a suspicion of zero: that's also where one far below its start is cut off (Michael, Dec 24; seed 100065).
 	var proved: Dictionary = {}
 	var together: Dictionary = {}
