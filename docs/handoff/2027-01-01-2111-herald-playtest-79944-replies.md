@@ -18,4 +18,4 @@
 **Small call made on Michael's behalf:** in such a case, nobody in the strip names another suspect at all, even someone
 unconvinced, who used to say "I think it's Merritt". They say they're not convinced.
 
-**Measured:** golden identical at tolerance 0 on all five seeds. New: test_register_once, and checks in test_moved_on.
+**Measured:** golden identical at tolerance 0 on all five seeds; 89 suites pass, every one touching these answers. New: test_register_once, and checks in test_moved_on.
