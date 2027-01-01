@@ -80,7 +80,8 @@ It doesn't. The reading is wherever its day takes it, and the player can't ask i
 - **"No Minion" doesn't clear the Demon frame,** so evil is free to say it.
 - **The bluff should sound like a real one** (Michael, Dec 31). It names its frame when it can, and never points at a small crowd that would expose a teammate. Otherwise:
   - about two or three people, with nobody it's framing among them, it says "yes" 1 time in 4 (Michael, Dec 31);
-  - about four or more, it says "no" about 1 time in 4.
+  - about four or more, it says "no" about 1 time in 4, even with its frame there;
+  - about two or three with its frame there, it always says "yes" (Michael, Dec 31).
 
 ---
 
