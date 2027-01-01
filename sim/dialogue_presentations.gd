@@ -655,6 +655,10 @@ static func render_workshop_reply(w, listener, root_conclusion: Dictionary, targ
 	var vote_key: String = _accept_key("", vote) + _reject_key("", vote)
 	if vote_key != "" and [vote_key, "present_nothing_new_no_hang", "present_still_would_hang"].any(func(k): return parts.has(_reply_line(listener.id, ctype, k, canonical, {"target": target_label}))):
 		line["vote_reply"] = vote
+	elif vote == "no_hang" and primary_key not in ["present_false_self", "present_false_known"]:
+		# A full reply that starts with a clash, or with someone else they suspect, has no room to say it, but the short answer does, or it's
+		# plain agreement from someone about to vote no (playtest 54238: Edda's "That's the size of it").
+		line["vote_reply"] = vote
 	return _attach_expression(listener.id, line, primary_key)
 
 
