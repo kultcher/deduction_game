@@ -95,6 +95,14 @@ func _spoken_text(d: Dictionary, nm: Callable, speaker: String = "") -> String:
 	return Dialogue.voice_line(speaker, "confessor_reading_remembered", plain, {"name": who, "place": place}) if speaker != "" and place != "" else plain
 
 
+## The reading without its own "in the night", for a sentence that has already said which night: "Last night, I heard a confession at
+## the mill in the night" (Michael, Jan 1; playtest 79944, Nisha).
+static func without_night(body: String) -> String:
+	for said in [", in the night", " in the night", " in the dark hours", " during the night"]:
+		body = body.replace(said, "")
+	return body
+
+
 ## Passed on, only what was read, never the reader's own flourish: gossip had "Disappointingly pure,
 ## as it happens" (playtest 84166, note 2), and a relay "…in the night. they don't remember who"
 ## (playtest 38229, note 3).
