@@ -2046,9 +2046,12 @@ class Workshop:
 	## them nothing new (TakeBack.already_held; Michael, Dec 29: "Use 15%"). It's the chance their judgement gives, not NPC.suspicion, which votes go by and which
 	## runs far lower: 86% of pairs are at 15% or less on that on day 1, evil ones among them, against 4% on this.
 	const HOLDS_GOOD_BELOW = 0.15
-	## Only with "Good townsfolk may lie" on: how much likelier evil is than someone good to have claimed a modest gift (the Martyr, Sexton
-	## or Veteran) that wasn't theirs. Recommended, and waits for Michael: in play it's about 2.5 (Beadle's 100 games, Dec 26).
+	## Only with "Good townsfolk may lie" on: how much likelier evil is than someone good to have falsely claimed a gift good people hide behind
+	## (GoodLiars.safe). Michael, Jan 1: "Yes". The real Martyr, hearing someone else claim the Martyr, goes from 44% to about 75%, not over 99%.
 	const GOOD_LIAR_ODDS = 4.0
+	## The chance that a good Clerk, Rumormonger or Surveyor who tells a reading isn't one and made it up. Recommended, and waits for Michael: about 5 in 100 of
+	## good people's claims of them are lies, and fewer of the readings they tell (100 games with nobody playing, Jan 1).
+	const GOOD_LIAR_READING_DOUBT = 0.05
 
 	## Consequence & Jury conclusion weights and stance thresholds
 	const CONCLUSION_COEFFS = {

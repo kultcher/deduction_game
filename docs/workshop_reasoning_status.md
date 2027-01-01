@@ -8,7 +8,7 @@ It records **current behaviour**, not proposals. Design intent and history live 
 `docs/belief_model.md`, `docs/premises_plan.md`, `DESIGN.md`, and `BACKLOG.md`; where those
 disagree with this file, check the code anchors named here and fix whichever is stale.
 
-**Last verified:** 8 December 2026, against `main` at `fab62b4a`. A silent Sexton (section 4): 1 January 2027, against `55f82854`. Readings heard only
+**Last verified:** 8 December 2026, against `main` at `fab62b4a`. A silent Sexton (section 4): 1 January 2027, against `55f82854`. Good people's false claims (section 4): 1 January 2027, against `e1640979`. Readings heard only
 second-hand (section 2): 24 December 2026, against `168bf0e7`. One premise to a tab (section 5):
 24 December 2026, against `main` with #1378 and #1383. Where cards ask their questions (section 3):
 24 December 2026, against `dc47cc2d`. The premise menu and "holds a Burden"
@@ -843,6 +843,12 @@ Anchors: `face_used` in `workshop/live_activity_profiles.gd`, `workshop/public_e
   A lie that hurt or cleared someone counts for more, unless all its reading told this listener was what they already believed: it points at nobody, and they'd
   held everyone it clears at a 15% chance of evil or less, by their own judgement (`TakeBack.already_held`, `HOLDS_GOOD_BELOW`; Michael, Dec 29). The player's board and the Test always count it in full.
 
+- **A good person may have claimed a gift to stay safe** (`workshop/good_liars.gd`; Michael, Dec 24 and Jan 1), only with "Good townsfolk may lie" on. Where a claim of the Martyr, Sexton or Veteran
+  can't be true, a town in which its claimant is good is still allowed for, at a quarter of evil's weight, and what they said as its holder then says nothing. Not once they've stood by it through a later meeting
+  after a rival claim. Such a claim is no word on where they spend their nights. The Clerk, Rumormonger and Surveyor are treated alike once `SafetyLie.with_readings` is on, and their
+  readings then carry a small honest doubt, like a poisoned gift's. What a Medium says a dead person was is never taken for that person's lie. Still assumed: a Confessor hiding behind another gift isn't
+  counted among who might have called someone out.
+
 ### Must be explicit
 
 - Private claims, readings, sightings, and profile facts: the listener must hold them, and
@@ -915,6 +921,11 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
 
 ## Change log
 
+- **2027-01-01 (good liars, in the judge; "Good townsfolk may lie", off by default; Michael, Dec 24 and Jan 1):** A modest claim that couldn't be true made its claimant all but certainly
+  evil. → They may be good and lying, which people take evil to do 4 times as often (`GOOD_LIAR_ODDS`; Michael, Jan 1). Not once they've stood by it through a later
+  meeting after someone else claimed the same gift. A claimed Martyr, Sexton or Veteran is no longer taken to stay home at night. The Clerk, Rumormonger and Surveyor get the same once good
+  people may claim them (`SafetyLie.with_readings`, still off), and then a reading told as one of them carries a small extra doubt (`GOOD_LIAR_READING_DOUBT`, waits for Michael), also where a
+  Psychologist names it. Nothing changes with the switch off; golden doesn't move. `workshop/good_liars.gd`, `test_good_liars`.
 - **2027-01-01 (shown a Lookout on its own; Michael, Jan 1; playtest 54238):** The answer was a line about "your case", though you'd made none. → They say whether someone you saw out fits the gift
   they've claimed, clashes with it, or has claimed nothing (`NpcQuestions.seen_reply`), from public claims only. Wording only: what the card does to beliefs hasn't changed. Golden doesn't move.
   `test_present_card`.
@@ -1010,9 +1021,6 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
   on the dead person's own readings, and missing from it lowers that, as far as the listener trusts the Coroner and whoever passed the list on. On a Maniac script it says who came for
   someone killed at night (not someone hanged, nor a Martyr who died in another's place). Townsfolk read
   the list beside those readings and claims. `test_coroner_judge`, `test_maniac_judge`.
-- **2026-12-26 (good liars, in the judge; "Good townsfolk may lie", off by default; Michael, Dec 24):** A modest claim that couldn't be true made its claimant all but certainly
-  evil. → They may be good and lying, which people think evil does more often (`GOOD_LIAR_ODDS`, waits for Michael). Not once they've stood by it through a later
-  meeting after someone else claimed the same gift. A claimed Martyr, Sexton or Veteran is no longer taken to stay home at night. `workshop/good_liars.gd`, `test_good_liars`.
 - **2026-12-26 (good people's safety lies; "Good townsfolk may lie", off by default; Michael, Dec 24 and 26):** A good person's claim was always true. → With the switch on,
   someone good may claim a modest gift under pressure, and take it back for the truth later. Asked in private, they repeat the lie to a Demonologist they don't trust and tell
   the truth to one they do. A friend they told keeps the secret while they live. What a listener makes of the claim is unchanged from the entry on a friend who knew.

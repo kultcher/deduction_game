@@ -6,8 +6,7 @@ const Tuning = preload("res://sim/tuning.gd")
 const SafetyLie = preload("res://sim/safety_lie.gd")
 ## Tests and tools only: another value to try.
 static var odds: float = Tuning.Workshop.GOOD_LIAR_ODDS
-## What a good person's made-up reading counts for, where the claim it goes with could be true.
-static var unnoticed: float = 0.05
+static var made_up: float = Tuning.Workshop.GOOD_LIAR_READING_DOUBT
 
 static func on(view: Dictionary) -> bool:
 	return bool(view.get("good_lies", false))
@@ -15,6 +14,11 @@ static func on(view: Dictionary) -> bool:
 ## Whether a good person might claim `role` to stay safe. The Clerk, Rumormonger and Surveyor only once the townsfolk may (SafetyLie.with_readings).
 static func safe(role: String) -> bool:
 	return role in SafetyLie.MODEST or SafetyLie.with_readings and role in SafetyLie.WITH_READING
+
+## The chance that a good person who tells `role`'s reading made it up to stay safe. People doubt it by that much, as they do a gift that may have been
+## poisoned (SourceDoubt.derive), and so does whoever hears a Psychologist name it as false (CaseEval._psych_statement_broken).
+static func reading_doubt(view: Dictionary, role: String) -> float:
+	return made_up if on(view) and SafetyLie.with_readings and role in SafetyLie.WITH_READING else 0.0
 
 ## What a Medium says a dead person was is the Medium's word, and no claim of theirs.
 static func modest(card: Dictionary) -> bool:
@@ -49,12 +53,8 @@ static func _stood_by(view: Dictionary, who: String, role: String) -> bool:
 		and who in e.get("subjects", []) and int(e.get("at", {}).get("day", -1)) == d))
 
 ## `cards` without what this person said as the holder of this gift. What a Medium says they were stays.
-static func without(cards: Array, pair: Array, kinds: Array = ["claim", "report"]) -> Array:
-	return cards.filter(func(c): return not (str(c.get("kind", "")) in kinds and str(c.get("source", "")) == pair[0] and str(c.get("role", "")) == pair[1] and not c.has("relay_source")))
-
-## Whether `cards` hold a reading this person told as the holder of this gift.
-static func has_reading(cards: Array, pair: Array) -> bool:
-	return pair[1] in SafetyLie.WITH_READING and without(cards, pair, ["report"]).size() < cards.size()
+static func without(cards: Array, pair: Array) -> Array:
+	return cards.filter(func(c): return not (str(c.get("kind", "")) in ["claim", "report"] and str(c.get("source", "")) == pair[0] and str(c.get("role", "")) == pair[1] and not c.has("relay_source")))
 
 ## What the movement model reads: a modest claim may hide a gift that walks, so it's no word on where its claimant spends their nights.
 static func for_walks(view: Dictionary, cards: Array) -> Array:

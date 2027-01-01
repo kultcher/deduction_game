@@ -2,13 +2,18 @@
 ##   - someone whose modest claim can't be true may still be good, only evil does it more often (Tuning.Workshop.GOOD_LIAR_ODDS);
 ##   - someone who has stood by it through a whole meeting they could speak at, since another claimed the same gift, isn't given that;
 ##   - a claim nothing contradicts, and a claim of any other gift, are weighed as ever; and so is everything with the switch off;
-##   - a modest claim is no word on where its claimant spends their nights.
+##   - a modest claim is no word on where its claimant spends their nights;
+##   - a Registrar's answer that clashes with one may have caught someone good lying, too;
+##   - the Clerk, Rumormonger and Surveyor are allowed for in the same way once good people may claim them (SafetyLie.with_readings), and a reading told as
+##     one of them may be made up (Tuning.Workshop.GOOD_LIAR_READING_DOUBT). What a Medium says someone was is never taken for that person's lie.
 ## A real holder of the Martyr, and another good soul who claims it, as a safety lie would (sim/safety_lie.gd).
 ##   godot --headless --path . --script res://tools/test_good_liars.gd
 extends SceneTree
 
 const Seeds = preload("res://tools/fixture_seeds.gd")
 const GoodLiars = preload("res://workshop/good_liars.gd")
+const SafetyLie = preload("res://sim/safety_lie.gd")
+const SourceDoubt = preload("res://workshop/source_doubt.gd")
 const Solver = preload("res://workshop/solver.gd")
 const Connections = preload("res://workshop/connections.gd")
 const Caches = preload("res://workshop/caches.gd")
@@ -60,6 +65,7 @@ func _run() -> void:
 	var script := func():
 		var s = ScriptDef.default_script()
 		s.forced = ["martyr"]
+		s.town.append("registrar")   # for its answer, below
 		return s
 	# Setup only: a good Martyr with a judged view, and two others living.
 	var f: Dictionary = Seeds.search(2, func(g):
@@ -118,3 +124,52 @@ func _run() -> void:
 	var out_off: float = _judge(false, sexton, out)[x]
 	print("  a claimed Sexton seen out: %.3f with the switch off, %.3f on" % [out_off, out_on])
 	check(out_on < out_off, "seen out, a modest claimant may be hiding a gift that walks")
+	# A Registrar's answer. Injected: y may not be one, but claims it.
+	var denies: Dictionary = {"id": "reg", "fact_id": "reg", "kind": "report", "source": y, "subject": y, "subjects": [x], "role": "registrar", "data": {"roles": ["sexton", "martyr", "seer"], "target": x, "yes": false}, "night": 1,
+		"observed_at": {"day": 1, "phase": "night"}, "text": "no Sexton"}
+	var both_said: Array = sexton + [_event("public_claim", y, 2, "registrar")]
+	var reg_on: float = _judge(true, both_said, [_claim(x, "sexton"), denies])[x]
+	var reg_off: float = _judge(false, both_said, [_claim(x, "sexton"), denies])[x]
+	print("  a claimed Sexton a Registrar denies: %.3f with the switch off, %.3f on" % [reg_off, reg_on])
+	check(reg_on < reg_off - 0.01, "a Registrar's denial may have caught someone good lying")
+
+	# The gifts with a reading.
+	for role in SafetyLie.WITH_READING:
+		listener.knowledge["own_role"] = ""
+		var rivals: Array = [_event("public_claim", x, 2, role), _event("public_claim", y, 2, role)]
+		var before: float = _judge(true, rivals)[x]
+		var usual: float = _judge(false, rivals)[x]
+		SafetyLie.with_readings = true
+		var after: float = _judge(true, rivals)[x]
+		var off_still: float = _judge(false, rivals)[x]
+		SafetyLie.with_readings = false
+		print("  two others claiming the %s: %.3f, %.3f once good people may" % [role, before, after])
+		check(is_equal_approx(before, usual) and is_equal_approx(off_still, usual) and after < usual, "%s: a contested claim may be a good person's lie, only once they may tell one, with the switch on" % role)
+	listener.knowledge["own_role"] = theirs
+	# Their readings.
+	var plan: Dictionary = f.g._workshop_plans[me + ":good"]
+	var doubt := func(on: bool, role: String, relay: bool = false) -> float:
+		var p: Dictionary = plan.duplicate(false)
+		p["prepared"] = plan.prepared.duplicate(false)
+		var v: Dictionary = view.duplicate(true)
+		v.erase("good_lies")
+		if on:
+			v["good_lies"] = true
+		var card: Dictionary = {"id": "told", "fact_id": "told", "kind": "report", "source": x, "subject": x, "subjects": [x], "role": role, "data": {}, "night": 0, "observed_at": {"day": 0, "phase": "night"}, "text": "told"}
+		if relay:
+			card["relay_source"] = y
+		v.cards = [card]
+		p.prepared["view"] = v
+		return float(SourceDoubt.derive(p).honest.get(x + ":0", 0.0))
+	SafetyLie.with_readings = true
+	for role in SafetyLie.WITH_READING:
+		var base: float = doubt.call(false, role)
+		var now: float = doubt.call(true, role)
+		check(is_equal_approx(now, 1.0 - (1.0 - base) * (1.0 - GoodLiars.made_up)) and now > base, "%s: its reading may be made up, on top of any poison (%.3f, then %.3f)" % [role, base, now])
+	check(is_equal_approx(doubt.call(true, "seer"), doubt.call(false, "seer")), "a Seer's is doubted as ever")
+	check(is_equal_approx(doubt.call(true, "clerk", true), doubt.call(false, "clerk", true)), "and so is one a Medium passes on from the dead")
+	var told: Dictionary = _claim(x, "clerk")
+	var passed: Dictionary = told.merged({"relay_source": y})
+	check(GoodLiars.modest(told) and not GoodLiars.modest(passed) and GoodLiars.without([told, passed], [x, "clerk"]) == [passed], "what a Medium says someone was isn't that person's lie")
+	SafetyLie.with_readings = false
+	check(not GoodLiars.modest(told) and is_equal_approx(doubt.call(true, "clerk"), doubt.call(false, "clerk")), "until good people may claim these gifts, none of that applies")

@@ -653,7 +653,7 @@ static func _psych_statement_broken(view: Dictionary, st: Dictionary) -> float:
 	var src: String = str(st.get("source", ""))
 	var poison: float = preload("res://workshop/reading_challenges.gd").poison_chance(view, {}, int(st.get("day", -1)))
 	var delusional: float = SourceDoubt._deal_delusion(view, src) if SourceDoubt.could_hold_secret(role, "delusional") else 0.0
-	return clampf(1.0 - (1.0 - poison) * (1.0 - delusional), 0.0, 1.0)
+	return clampf(1.0 - (1.0 - poison) * (1.0 - delusional) * (1.0 - GoodLiars.reading_doubt(view, role)), 0.0, 1.0)
 
 ## Fixture views: sightings and alibis that can't all be true leave no consistent world.
 ## (Live views check routes inside the role check.)
@@ -1633,15 +1633,12 @@ static func _good_liar_fits(view: Dictionary, cc: Dictionary, cards: Array, know
 	for pair in GoodLiars.suspects(view, cards, str(knowledge.get("self", ""))):
 		var bit: int = 1 << Solver.person_ids(view).find(pair[0])
 		var lied: PackedFloat64Array = _class_fits(view, cc, GoodLiars.without(cards, pair), knowledge)
-		# Where they could hold the gift and only the reading is wrong, a lie is no likelier than it is of any claim nobody disputes.
-		var claimed: PackedFloat64Array = _class_fits(view, cc, GoodLiars.without(cards, pair, ["report"]), knowledge) if GoodLiars.has_reading(cards, pair) else PackedFloat64Array()
 		var worlds: Array = Solver.universe(view)
 		if out == fits:
 			out = fits.duplicate()  # never modify a cached table
 		for c in range(out.size()):
 			if int(worlds[cc.rep[c]].evil) & bit == 0:
-				var share: float = GoodLiars.unnoticed if not claimed.is_empty() and claimed[c] > 0.0 else Tuning.Workshop.BLUFF_WEIGHT / GoodLiars.odds
-				out[c] = maxf(out[c], lied[c] * share)
+				out[c] = maxf(out[c], lied[c] * Tuning.Workshop.BLUFF_WEIGHT / GoodLiars.odds)
 	return out
 
 ## Role assignment per class (live views): one check per class representative, since

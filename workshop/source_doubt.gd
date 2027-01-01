@@ -380,6 +380,19 @@ static func derive(plan: Dictionary, ledger: Dictionary = {}, seed_doubt: Dictio
 			pre_eval[k_o] = maxf(float(pre_eval.get(k_o, 0.0)), o_pi)
 			honest[k_o] = maxf(float(honest.get(k_o, 0.0)), o_pi)
 
+	# "Did they make it up to stay safe?" (docs/design/good_lies.md, section 11): the same honest doubt, on top of the poison's, of another person's reading of
+	# a gift good people may hide behind. Nothing unless "Good townsfolk may lie" is on.
+	var GoodLiars = preload("res://workshop/good_liars.gd")
+	var doubted: Dictionary = {}
+	for c in cards:
+		var made_up: float = GoodLiars.reading_doubt(view, str(c.get("role", "")))
+		if made_up <= 0.0 or str(c.get("kind", "")) != "report" or c.get("quoted", false) or c.has("relay_source") or str(c.get("source", "")) == self_id:
+			continue
+		doubted["%s:%d" % [str(c.source), int(c.get("observed_at", {}).get("day", c.get("night", -1)))]] = made_up
+	for k_m in doubted:
+		pre_eval[k_m] = 1.0 - (1.0 - float(pre_eval.get(k_m, 0.0))) * (1.0 - float(doubted[k_m]))
+		honest[k_m] = 1.0 - (1.0 - float(honest.get(k_m, 0.0))) * (1.0 - float(doubted[k_m]))
+
 	var full_doubt: Dictionary = pre_eval.duplicate(true)
 	var rc_case: Dictionary = prepared.get("case", {})
 	if not rc_case.get("reading_challenges", {}).is_empty():
