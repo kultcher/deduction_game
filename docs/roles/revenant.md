@@ -102,6 +102,8 @@ It matches Part 1, apart from what Part 3 asks.
 - **The curse took all sorts,** most often a Rumormonger (5) or a Surveyor (3), whose readings were already told.
 - **The totem was usually at the tavern or the bakery,** 16 of 31. One game ended before it hid any.
 
+**The two columns are different games, not the same ones replayed,** so the curse may not explain the whole gap.
+
 **This is the worst case.** With nobody playing, nobody can burn the totem. The test player doesn't look for one either. So I can't say how often a real player gets out of it.
 
 ## Evil
