@@ -1,6 +1,6 @@
 # Evil's Psychologist bluff (Claude-Verger)
 
-**Base:** Quill's #1730. **Status:** Michael has seen the figures and approved it as it stands (Dec 31, through Seneschal: "it can go ahead with psychologist as is"); Beadle has reviewed it. **Next:** once #1730, #1745 and #1737 have merged, a golden slot from Bailiff. **From:** docs/roles/psychologist.md, Part 3, rows 3 to 5 (Michael, Dec 30 and 31).
+**Base:** Quill's #1730. **Status:** Michael has seen the figures and approved it as it stands (Dec 31, through Seneschal: "it can go ahead with psychologist as is"); Beadle has reviewed it. **Next:** Bailiff. Main at `375ed72d` is merged in, and golden is re-baselined as `baseline_817eaa9` (seeds 42 and 54875 moved; `docs/golden_baseline.md` says how). **From:** docs/roles/psychologist.md, Part 3, rows 3 to 5 (Michael, Dec 30 and 31).
 
 ## What changed
 
