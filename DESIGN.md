@@ -1026,7 +1026,10 @@ Right-clicking a string cuts it, and Undo ties it again (Michael, Dec 26).
   cards by hand would. Accusations are listed there for reference only.
 - **Links** between evidence and the premise; contradicting statements merge into a
   contradiction card that offers the challenges. A sighting contradicts a home alibi, and a Gainsayer's
-  reading contradicts what it rules out: a Changeling excuse, or a claim to that burden (Michael, Dec 27). The judge also reads excluded Minions and Burdens beside conflicting gift results, and Registrar checks beside the checked person's claimed gift; both tellers can become more suspected rather than either being automatically wrong (#1553, #1565). A reading linked to its challenge is filed challenged even if its card was not manually switched to that stance (#1538).
+  reading contradicts what it rules out: a Changeling excuse, or a claim to that burden (Michael, Dec 27). The player's Lookout
+  contradicts a sighting of someone it didn't see leave home that night. That only says what the player means: both are still weighed as they
+  were (Michael, Dec 31). **The direction a string is drawn doesn't matter** (Michael, Dec 31): a card joined to one that's in the case is in the
+  case too, a card joined to a challenge is its grounds, and a walker's claim explains the outing. The judge also reads excluded Minions and Burdens beside conflicting gift results, and Registrar checks beside the checked person's claimed gift; both tellers can become more suspected rather than either being automatically wrong (#1553, #1565). A reading linked to its challenge is filed challenged even if its card was not manually switched to that stance (#1538).
 - **Challenges** on a card: Mistaken or Lying. A
   gift reading against an alibi offers both explanations ("the alibi is false" / "the report
   is false"). The reading labels (Michael, Nov 18): **Mistaken**, an honest mistake (the old
@@ -1876,7 +1879,7 @@ log, never in `w.npcs`. Plan and history: `docs/archive/shadow_self_plan.md`.
     double claim. The new gift must explain every night it's known to have been out, or it stands firm. The sharper its Insight, the sooner it does it, and never while
     nominated. The old readings fall, whoever they named is relieved, and everyone who heard trusts it less, most of all those who had acted
     on the lie. Good people use the same act to take back a safety lie (below).
-  - **The Martyr's declaration:** an evil soul that declares switches its bluff to Martyr.
+  - **Never to the Martyr,** unless it's in evil's own pool (Michael, Dec 31): only one whose bluff is already the Martyr declares.
 
   **Not going ahead:** switching just because another gift would serve better (closed unbuilt, Michael, Nov 20).
 - **Throw a teammate under the bus** beyond what the override gives: a pressured minion
