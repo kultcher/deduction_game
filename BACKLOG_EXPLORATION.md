@@ -41,6 +41,7 @@ needed; **[deferred]** = held for bigger design work.
   16. A bluffing Archivist calls a teammate the Revenant
   17. A Chronicler's three hide the Demon
   18. Eavesdropping on conversations
+  19. Peer pressure in votes
 - [Numbers](#numbers)
   1. Storyteller control over trace types
   2. Window sightings rise as the town grows watchful
@@ -285,6 +286,14 @@ needed; **[deferred]** = held for bigger design work.
     - What's left for the tavern to do?
 
   `[open]`
+
+- **Peer pressure in votes** (Michael, Dec 23; left out of count-aware voting, Jan 1: "Leave out peer pressure"). Someone just short of a yes who sees many
+  hands up may go over, and someone just over the line who sees nobody committed may decide on no. The design, and what to watch, are in
+  [docs/design/voting.md](docs/design/voting.md), section 7. Anything built starts as a trial.
+  - **"Wanting a hanging"** (section 8 there) moved with it, as it was always to come last. That's Vicar's small call. Someone who isn't convinced might
+    vote yes because they want somebody hanged today. Michael likes it as an option and hasn't decided.
+
+  Owner **Beadle**. `[open]`
 
 ## Numbers
 

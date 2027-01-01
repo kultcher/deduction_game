@@ -105,10 +105,10 @@ Each item goes to Michael through Seneschal before it's built, since some still 
      met, they withdraw their vote, to keep the nomination beatable.
 
    **Design note:** [docs/design/voting.md](docs/design/voting.md) (Michael and Vicar, Dec 23). Exploratory: anything that
-   changes a vote is tested first. Presentation comes first, then tactical voting, then peer pressure; "wanting a hanging"
-   is an option for later. **Step 1 is built (Dec 24; #1390, #1396):** raised
+   changes a vote is tested first. Presentation comes first, then tactical voting. **Step 1 is built (Dec 24; #1390, #1396):** raised
    hands, waffling and two tallies, with no change to votes. **Step 2, tactical voting, is approved for building** (Michael, Jan 1),
-   with Beadle. Peer pressure comes after.
+   with Beadle. **This item is finished once that and the fix to how evil votes are in.** Peer pressure is left out (Michael, Jan 1:
+   "Leave out peer pressure") and is in BACKLOG_EXPLORATION.md, with "wanting a hanging".
 
    Owners **Beadle** (votes), with **Herald** (the tally's presentation). `[decided: direction]`
 
@@ -140,6 +140,8 @@ Each item goes to Michael through Seneschal before it's built, since some still 
    2. More roles to hide behind: the Clerk, Rumormonger and Surveyor first, then the Magistrate, then the Psychologist and Monitor.
       A made-up Psychologist or Monitor reading is hard to keep harmless, so Beadle proposes one for each before building them.
    3. Baiting.
+
+   **Going on with it** (Michael, Jan 1): "let's press on with more roles and baiting for now."
 
    **Michael's plan (Dec 24):** two reasons, baiting and safety, gated by Confidence.
    - **Baiting,** mostly the Veteran for now: claim a role the Demon most wants dead, to be attacked.
