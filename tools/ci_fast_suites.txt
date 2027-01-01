@@ -180,6 +180,7 @@ test_lied_about_other
 test_lied_gossip
 test_lied_nominate
 test_lied_rebuttal
+test_live_activity_night_slice_cache
 test_live_activity_per_night_cache
 test_location_art
 test_location_solver
@@ -288,6 +289,7 @@ test_private_share_boost
 test_profile_entries
 test_proven_good_never_evil
 test_psychologist_pair
+test_psychologist_picks
 test_public_claims
 test_public_nights
 test_public_revisions

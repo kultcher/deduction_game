@@ -205,8 +205,8 @@ exact deduction. Three parts, all in `Connections.refresh` (constants in `sim/tu
   stored. The badge is the Test juror's category on the case, graded on the acting value, so it says
   how hard the case will land rather than the bare deduction (Michael, Dec 16; about 1 case in 4
   shows one badge weaker than the judge alone would give, none stronger): the one the player saw for a
-  presentation, and for an NPC nomination the juror's grade of the nominator's claim from its
-  cited cards on the case board (`game/case_lift.gd`). A citation with no graded case behind it
+  presentation, and for an NPC nomination the juror's grade of the nominator's claim from every card it
+  cited, whether or not the player holds it (`game/case_lift.gd`; Michael, Dec 31). A citation with no graded case behind it
   (a meeting accusation, a relay) only refreshes attention and gets no lift (Michael, Dec 16).
 - Stated reasons are measured on the judge's scale: the leave-one-out behind them
   (`drop_card_posterior`) compares the judge's value with and without a card (attention applied
@@ -1474,3 +1474,5 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
 - **2027-01-01 (a Medium's claim is kept; playtest 54238, finding 6):** Told a Medium's reading in private, a listener stored it in place of the claim they'd heard. What a Medium passes on is the dead's word, so nothing was left to say how far they were believed, and their gift stopped
   explaining a night out: Isobel went from 32% to 54% on Nisha for an honest sighting. → A claim is held beside any reading of the same gift, whichever comes first. Passing on the dead's word also declares the Medium to someone who never heard the claim, as far as that word was believed
   (`LiveActivityKernel.RoleHearing`, `LiveActivity.role_hearing`). Someone who heard the claim goes by how far they believed that, however much is passed on later. On the same game the sighting now moves Isobel from 31% to 35%. `test_medium_claim_kept`.
+- **2027-01-01 (a nomination is graded on what was cited; Michael, Dec 31: "what the player knows should never directly affect NPC-to-NPC interactions"):** How far an NPC's nomination sways the others was graded from the player's board, so anything they'd cited that the player had
+  never heard was left out. → Every cited card counts, taken from the nominator's own memory. It's rare: in four bot games, 1 nomination in 13 cited one. `test_nomination_grade`.
