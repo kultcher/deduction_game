@@ -27,20 +27,21 @@ func _init() -> void:
 	quit(1 if fails > 0 else 0)
 
 
-## Setup only: a town with a living good Medium who has a reading, and two others to tell.
+## Setup only: a town dealt a good Medium. What they pass on is hand-made, in the form the game gives a feeling heard at a victim's hearth.
 func _memory() -> void:
-	var f: Dictionary = Seeds.search(3, func(g):
+	var f: Dictionary = Seeds.search_deal(func(g):
 		for n in g.w.living_good():
-			if n.role == "medium" and not n.info_log.is_empty() and g.w.living_good().size() >= 3:
+			if n.role == "medium":
 				return {"medium": n.id}
-		return {}, 7, Seeds.SEEDS_FROM, Seeds.SEEDS_COUNT, null, func(g): return g.w.npcs.any(func(n): return n.role == "medium" and not n.is_evil()))
-	check(not f.is_empty(), "a town with a Medium who has heard from the dead")
+		return {})
+	check(not f.is_empty(), "a town with a good Medium")
 	if f.is_empty():
 		return
 	var w = f.g.w
 	var med = w.by_id[f.medium]
 	var others: Array = w.living_good().filter(func(n): return n.id != med.id)
-	var reading: Dictionary = Mind.WorkshopLedger.reading(med.id, med.info_log[0], med.id)
+	var entry: Dictionary = {"role": "medium", "day": 1, "true": true, "data": {"dead": others[2].id, "item": {"type": "suspicion", "about": others[1].id}}, "text": "communing with the dead, I felt their distrust"}
+	var reading: Dictionary = Mind.WorkshopLedger.reading(med.id, entry, med.id)
 	var eid: String = Mind.claim_eid(med.id, "medium")
 	var held := func(l) -> String: return str(l.ledger.get(eid, {}).get("meta", {}).get("workshop_card", {}).get("kind", ""))
 	for l in others.slice(0, 2):
