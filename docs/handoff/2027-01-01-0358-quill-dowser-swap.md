@@ -1,6 +1,6 @@
 # The Diviner is the Dowser, and the old Dowser is gone (Claude-Quill)
 
-**Base:** main 8ae2d03d8. **Status:** open. Golden is red until its slot. **Next:** new towns for `test_agency_s2_days`, then Bailiff's golden slot. **From:** Michael, Dec 31: the Diviner takes "the Dowser's name and script placement", and "Delete old dowser".
+**Base:** main 8ae2d03d8. **Status:** open. Golden is red until its slot. **Next:** merge #1788's timing rules once they're on main, then Bailiff's golden slot. **From:** Michael, Dec 31: the Diviner takes "the Dowser's name and script placement", and "Delete old dowser".
 
 ## What changed
 
