@@ -83,6 +83,38 @@ else:
         self.assertIn("partial", (self.root / "logs/test-run/hang.txt").read_text())
         self.assertFalse((self.root / "escaped").exists())
 
+    @unittest.skipUnless(os.name == "posix", "a script stands in for Godot")
+    def test_jobs(self):
+        """Side by side: every suite runs once, with a save folder of its own, and a failure in one is still reported."""
+        fake = self.root / "godot"
+        fake.write_text(f"""#!{sys.executable}
+import os, sys, time, pathlib
+name = pathlib.Path(sys.argv[-1]).stem
+home = pathlib.Path(os.environ["XDG_DATA_HOME"])
+assert not (home / "mine").exists()
+(home / "mine").write_text(name)
+open(name + ".started", "w").close()
+# Each of the first two waits for the other, so they pass only if they overlap.
+other = {{"a": "b", "b": "a"}}.get(name)
+until = time.monotonic() + 5
+while other and not os.path.exists(other + ".started"):
+    assert time.monotonic() < until, "ran alone"
+    time.sleep(.05)
+assert (home / "mine").read_text() == name
+print("FAIL: bad" if name == "c" else "fine")
+""")
+        fake.chmod(0o755)
+        runner = str(Path(__file__).with_name("run_gd_tests.py").resolve())
+        for _ in range(2):   # again: a save folder left by the last run isn't carried over
+            for old in self.root.glob("*.started"):
+                old.unlink()
+            result = subprocess.run([sys.executable, runner, "--godot", str(fake), "--jobs", "2", "--timings", "times.json",
+                                     "a", "b", "c", "d"], cwd=self.root, capture_output=True, text=True, timeout=20)
+            self.assertEqual(result.returncode, 1, result.stderr)
+            self.assertIn("3/4 suites passed; failures: c", result.stdout)
+            times = json.loads((self.root / "times.json").read_text())
+            self.assertEqual({k: v["status"] for k, v in times.items()}, {"a": "pass", "b": "pass", "c": "assertion", "d": "pass"})
+
 
 if __name__ == "__main__":
     unittest.main()
