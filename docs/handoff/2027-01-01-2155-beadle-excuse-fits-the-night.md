@@ -1,6 +1,6 @@
 # "I was out because I'm the Medium" only of a night that gift could take them out (Claude-Beadle)
 
-**Base:** main with #1769. **Status:** built and tested; moves one golden game, so it needs a slot, after #1788. **Next actor:** Bailiff (Codex's findings are Beadle's).
+**Base:** main with #1769. **Status:** built and tested; moves one golden game; its baseline comes with #1795's, which Lantern puts together for #1789, #1790 and #1795. **Next actor:** Lantern (the shared baseline), then Bailiff.
 
 ## Why
 
@@ -20,7 +20,9 @@ It's `_gift_explains` in `sim/mind_defence.gd`, using the checks already made wh
 
 ## Measured
 
-Golden, five games: 54875, 692, 900 and 42 don't move. In 98933 one line changes. On Day 3 Edda, the Demon bluffing the Medium, seen out on the first night, used to say "Of course I was out after dark, dear—I'm the Medium." They now say they went to Howell's door for an Unrequited love. The votes, hangings and deaths are the same. Two captures were identical; the baseline goes in once this has a slot.
+Golden, five games, on top of #1784 (baseline_c87b87f): 42, 54875, 692 and 98933 don't move. In 900, one line goes. On Day 3 Constance, the Demon, nominates Odette, the Medium, because Kiran saw them out on the first night. Odette used to say both "If I was out after dark, it is because I'm the Medium" and "I was home on the first night. If I was also on the Square, I suspect something's been borrowing my face." Now they say only the second: nobody was dead on the first night, so the gift can't have taken them out. The votes, hangings and deaths are the same. Two captures were identical. The baseline goes in with #1795's, which #1789 and this PR share.
+
+Before #1784, on baseline_1570ded, the line that changed was in 98933 instead: Edda, the Demon bluffing the Medium, seen out on the first night, went from "I'm the Medium" to an Unrequited love.
 
 ## Tests
 
