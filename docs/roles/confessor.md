@@ -259,3 +259,5 @@ Nothing is open.
 
 *Row 4, on whom it summons: it stays random (Michael, Dec 25). A summons isn't really the Confessor's choice, and it keeps a strong gift in
 check.*
+
+*A night it forgets, it sees nobody else, and a fake one tells of nobody: built Jan 1, from Michael's playtest 79944.*
