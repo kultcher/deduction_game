@@ -110,6 +110,27 @@ func _rumour(kind: String) -> void:
 	watch["shared"] = true
 	check((_why(f) != "") == (kind == "unrequited"), "%s: told to the town, it %s" % [kind, "is" if kind == "unrequited" else "isn't it"])
 	outsider.info_log.erase(watch)
+	# The same from somebody dead, by hand: a Medium marks it shared at the hearth, and the town hears it only when the Medium tells it (Bailiff on #1788).
+	watch["shared"] = true
+	outsider.info_log.append(watch)
+	var medium = w.living().filter(func(m): return m != f.n and m != outsider and not m.id in pair)[0]
+	var hearth: Dictionary = {"role": "medium", "day": 1, "shared": false, "fake": false, "data": {"dead": outsider.id, "item": {"type": "reading", "entry": watch.duplicate(true)}}}
+	medium.info_log.append(hearth)
+	check(_why(f) == "", "%s: a dead watch's report, heard by the Medium alone, isn't it" % kind)
+	hearth["shared"] = true
+	check((_why(f) != "") == (kind == "unrequited"), "%s: told to the town by the Medium, it %s" % [kind, "is" if kind == "unrequited" else "isn't it"])
+	medium.info_log.erase(hearth)
+	outsider.info_log.erase(watch)
+	# A dead Gainsayer's, the same way, against the very Burden.
+	var said: Dictionary = {"role": "gainsayer", "day": 0, "shared": true, "fake": false, "data": {"secret": kind}}
+	outsider.info_log.append(said)
+	hearth = {"role": "medium", "day": 1, "shared": false, "fake": false, "data": {"dead": outsider.id, "item": {"type": "reading", "entry": said.duplicate(true)}}}
+	medium.info_log.append(hearth)
+	check(_why(f) == "", "%s: a dead Gainsayer's word, heard by the Medium alone, isn't it" % kind)
+	hearth["shared"] = true
+	check("Gainsayer" in _why(f), "%s: told to the town by the Medium, it is" % kind)
+	medium.info_log.erase(hearth)
+	outsider.info_log.erase(said)
 	# Somebody calling on a neighbour is out too, so their own block counts (Codex on #1788).
 	load("res://sim/social.gd").deliver_public_sighting(w, outsider, {"kind": "sighting", "subject": [holder.id], "source": outsider.id, "block": holder.home_block, "day": 0, "phase": C.NIGHT})
 	check((_why(f) != "") == (kind == "unrequited"), "%s: one of the two seen out at night, by their own door, %s" % [kind, "is" if kind == "unrequited" else "isn't it"])

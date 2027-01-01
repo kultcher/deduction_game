@@ -92,22 +92,43 @@ static func _claims(w, n) -> Dictionary:
 	return out
 
 
-## The readings others have told the town as the `role`: [{by, entry}].
-static func _told(w, n, role: String) -> Array:
+## Everything others have read before the town: [{by, entry}]. A Medium marks a dead person's reading `shared` at their hearth, before telling anyone, so
+## that one counts only once the Medium has told it (Bailiff on #1788).
+static func _town_readings(w, n) -> Array:
 	var out: Array = []
+	var hearths: Array = []   # [the dead, their reading, whether the town has been told]
 	for m in w.npcs:
-		if m != n and m.claim_public and str(m.claimed_role) == role:
-			for e in m.info_log:
-				if str(e.get("role", "")) == role and bool(e.get("shared", false)) and not Gifts.withdrawn(e) and str(e.get("data", {}).get("secret", "")) != "":
-					out.append({"by": m.id, "entry": e})
+		for e in m.info_log:
+			var item: Dictionary = e.get("data", {}).get("item", {})
+			if str(e.get("role", "")) == "medium" and str(item.get("type", "")) == "reading" and item.get("entry") is Dictionary:
+				hearths.append({"by": str(e.data.get("dead", "")), "entry": item.entry, "told": m != n and _said(e)})
+	for h in hearths:
+		if h.told:
+			out.append({"by": h.by, "entry": h.entry})
+	for m in w.npcs:
+		if m == n:
+			continue
+		for e in m.info_log:
+			if _said(e) and not hearths.any(func(h): return h.by == m.id and ["role", "day", "phase", "data"].all(func(k): return h.entry.get(k) == e.get(k))):
+				out.append({"by": m.id, "entry": e})
 	return out
 
 
+static func _said(e: Dictionary) -> bool:
+	return bool(e.get("shared", false)) and not Gifts.withdrawn(e) and not e.get("disowned", false)
+
+
+## The readings of a Burden others have told the town as the `role`.
+static func _told(w, n, role: String) -> Array:
+	return _town_readings(w, n).filter(func(r): return str(r.entry.get("role", "")) == role and str(r.entry.get("data", {}).get("secret", "")) != "")
+
+
 ## Whether `n` heard it told before the town that `id` was out at night: a sighting, on their own block too, since someone calling on a neighbour still walks
-## (Burdens.unrequited_visit), or what a watch saw (Codex on #1788).
+## (Burdens.unrequited_visit), or what a watch, or someone dead through the Medium, saw (Codex on #1788).
 static func _told_out(w, n, id: String) -> bool:
-	for m in w.npcs:
-		if m != n and m.info_log.any(func(e): return bool(e.get("shared", false)) and not Gifts.withdrawn(e) and id in Gifts.seen_out(e)):
+	for r in _town_readings(w, n):
+		var item: Dictionary = r.entry.get("data", {}).get("item", {})
+		if id in Gifts.seen_out(r.entry) or (str(item.get("type", "")) == "sighting" and str(item.get("who", "")) == id):
 			return true
 	var mind = n.shadow if n.is_evil() and n.shadow != null else n
 	for l in mind.ledger.values():
