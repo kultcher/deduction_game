@@ -43,6 +43,7 @@ func _init() -> void:
 ## A game at nightfall on day 2 or later: the ordinary Demon, a living Minion, a dead soul, five or more
 ## alive, `role` neither in play nor claimed, and nobody evil badly needs dead. `keep`, when given, is
 ## one more condition on the world and the Minion; `script` makes the script it's dealt from.
+## A town whose deal alone rules it out isn't played.
 func _find(role: String, by_demon: bool, keep: Callable = Callable(), script = null) -> Dictionary:
 	return Seeds.search(2, func(g):
 		var guard := 0
@@ -66,7 +67,7 @@ func _find(role: String, by_demon: bool, keep: Callable = Callable(), script = n
 			return {}
 		if Evil._fake_quiet_homes(w, d, m, role).is_empty() or (keep.is_valid() and not keep.call(w, m)):
 			return {}
-		return {"m": m.id}, 7, Seeds.SEEDS_FROM, 60, script)
+		return {"m": m.id}, 7, Seeds.SEEDS_FROM, 200, script, func(g): return str(g.w.demon().role) == "demon" and not g.w.npcs.any(func(n): return n.role == role))
 
 
 ## Whether anyone good could still be the Augur to evil: not its Demon frame, nor known for another gift. _conditions needs one.
