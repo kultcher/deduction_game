@@ -1,7 +1,7 @@
 # A case's own push never counts against the person it accuses
 
-- **Base:** `claude/badge-against-accused` (#1784) at 12c42501f. This is stacked on it.
-- **Status:** ready for review. It will probably move golden, so it waits for a slot from Bailiff.
+- **Base:** `claude/badge-against-accused` (#1784), which this is stacked on. #1789 (at 50abcadb4) and #1790 (at 03e455932) are merged in, to share one golden baseline (Michael, Jan 1). Merging this brings both in.
+- **Status:** ready for review. Golden is re-baselined as `baseline_ed29c19`, for all three.
 - **Next actor:** Codex, then Bailiff.
 
 **Michael, Jan 1** (through Seneschal): "Sure, let's fix the overlap." A case's own push never counts against the person it accuses, and new clues that clear someone still count in full.
@@ -13,6 +13,8 @@
 **What it costs:** that listener goes on counting the overlapping clues separately, so they end a little surer of the accused than they strictly should be.
 
 **Measured:** in 24 bot games played with the badge fix, a case lowered suspicion of its target by more than a point in 7 of 386 hearings. By arithmetic on those games, this leaves 6, all of them new clues that clear the accused. Lian would stay at about 22%.
+
+**Golden:** all five towns move, by up to 9.8 points of suspicion, and a few lines on day 3 differ in 900 and 98933. Every vote, hanging and death is the same. `docs/golden_baseline.md` says what each of the three PRs moved.
 
 **Tests:** `test_case_freshens` (five new checks), `test_connections_cases`, `test_connections`.
 

@@ -68,14 +68,25 @@ harmless, and `Connections.cache_verify` is clean. It then re-baselines like any
 and its entry below says what moved. The full rule is in CLAUDE.md under "Performance belongs
 to Argon".
 
-### Current baseline (Jan 1, a badge strengthens only what tells against the accused): `baseline_c87b87f`
+### Current baseline (Jan 1, three changes together): `baseline_ed29c19`
+
+`tools/golden/baseline_ed29c19/` is a local Linux capture of `claude/case-push-against-accused` at `ed29c19`, captured twice and identical. It covers three PRs, which Michael agreed could share one (Jan 1). Each was also captured
+alone against `baseline_c87b87f`. Nobody's vote, hanging or death changes in any town.
+- **A case's own push never counts against the person it accuses (#1795):** moves all five towns.
+  - **900 (7 NPCs):** suspicion moves by up to 9.8 points. On day 3 Jory also backs Odette against Constance, and Isobel gives their reason for nominating in one line, not two.
+  - **98933 (10 NPCs):** by up to 6.1 points. On day 3 Howell speaks against Edda, where Bartholomew did, and speaks up for Agnes, where nobody did.
+  - **692, 54875 (10 NPCs) and 42 (7 NPCs):** by up to 2.3, 1.7 and 1.0 points. Every word is the same.
+- **An excuse has to fit the night (#1790):** 900 only. Odette, the Medium, no longer says "If I was out after dark, it is because I'm the Medium" of the first night, when nobody was dead. Three listeners hold one fewer thing.
+- **A Veteran who survives an attack always tells (#1789):** moves none.
+
+### Previous baseline (Jan 1, a badge strengthens only what tells against the accused): `baseline_c87b87f` (replaced Jan 1)
 
 `tools/golden/baseline_c87b87f/` is a local Linux capture of `claude/badge-against-accused` at `c87b87f` (#1788 at `5b92e9495` and #1781 merged in), captured twice and identical. A case's badge no longer strengthens what speaks for the person it accuses (Michael, Jan 1).
 - **98933 (10 NPCs) and 900 (7 NPCs):** suspicion moves by up to 6.2 and 5.2 points, from NPC nominations. Every word, vote and death is the same.
 - **42 (7 NPCs) and 54875 (10 NPCs):** suspicion moves by up to 0.3 points. Every word, vote and death is the same.
 - **692 (10 NPCs):** identical to `baseline_e0f9a04`.
 
-### Previous baseline (Jan 1, a kept Burden fact or rumour): `baseline_e0f9a04` (replaced Jan 1)
+### Earlier baseline (Jan 1, a kept Burden fact or rumour): `baseline_e0f9a04` (replaced Jan 1)
 
 `tools/golden/baseline_e0f9a04/` is a local Linux capture of `claude/beadle-burden-timing` at `e0f9a04` (#1781's head `5aeed2980` merged in), captured twice and identical. A Gainsayer's Burden fact and a Rumormonger's reading come out at about Day 3, or as soon as they'd contradict or support something the town has heard (Michael, Dec 31 and Jan 1). Good wins three of the five by the end of day 3, where it won none; five games are too few to say more.
 - **900 (7 NPCs):** nominations start on day 1. Kiran, the Changeling, hangs on day 2 with 4 votes, where it was day 3 with 3, and Constance, the Demon, on day 3 with 3, so good wins.
