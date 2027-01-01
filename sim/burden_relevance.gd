@@ -9,6 +9,7 @@ extends RefCounted
 
 const C = preload("res://sim/content.gd")
 const Gifts = preload("res://sim/gifts.gd")
+const EvilFrames = preload("res://sim/evil_frames.gd")
 
 
 ## The gift `n` has or bluffs, when it's one of the two.
@@ -148,19 +149,29 @@ static func _told_out(w, n, id: String) -> bool:
 ## Whether what `id` read has met another's word before the town: somebody it called evil, cleared by another's reading or proven good; or somebody it
 ## cleared, called evil by another's. A reading passed on for the dead is theirs, not the teller's (Codex on #1788).
 static func _disputed(w, id: String) -> bool:
-	var said: Array = []   # [{by, kind, subjects}]
+	var said: Array = []   # [{by, kind, subjects, as}]: "as" is what an accusing one calls them, or the only thing a clearing one says they aren't
 	for ev in w.public_log:
 		if str(ev.kind) in ["reading", "clear"] and not ev.get("data", {}).get("relayed", false):
-			said.append({"by": str(ev.by), "kind": str(ev.kind), "subjects": ev.subjects})
+			var d: Dictionary = ev.get("data", {})
+			var as_what: String = EvilFrames.entry_frame_kind({"role": str(d.get("reading", {}).get("role", ""))}) if str(ev.kind) == "reading" \
+				else ("demon" if d.get("demon_only", false) else ("minion" if d.get("minion_only", false) else ""))
+			said.append({"by": str(ev.by), "kind": str(ev.kind), "subjects": ev.subjects, "as": as_what})
 	# The public log has only the accusing side of one passed on for the dead, and the teller's name on it (Codex on #1788).
 	for r in w.relayed_readings:
-		said.append({"by": str(r.src), "kind": "reading", "subjects": Gifts.implicated(r.entry)})
-		said.append({"by": str(r.src), "kind": "clear", "subjects": Gifts.clears(r.entry)})
+		said.append({"by": str(r.src), "kind": "reading", "subjects": Gifts.implicated(r.entry), "as": EvilFrames.entry_frame_kind(r.entry)})
+		said.append({"by": str(r.src), "kind": "clear", "subjects": Gifts.clears(r.entry), "as": Gifts.clears_only(r.entry)})
 	for mine in said.filter(func(x): return x.by == id):
 		var other: String = "clear" if mine.kind == "reading" else "reading"
 		for s in mine.subjects:
 			if other == "clear" and w.proven_good(str(s)):
 				return true
-			if said.any(func(o): return o.kind == other and o.by != id and s in o.subjects):
+			if said.any(func(o): return o.kind == other and o.by != id and s in o.subjects and _at_odds(mine, o)):
 				return true
 	return false
+
+
+## Whether one of these accuses somebody of what the other says they aren't: "not the Demon" leaves room for a Minion (Codex on #1788).
+static func _at_odds(a: Dictionary, b: Dictionary) -> bool:
+	var clearing: Dictionary = a if a.kind == "clear" else b
+	var accusing: Dictionary = b if a.kind == "clear" else a
+	return clearing["as"] == "" or clearing["as"] == accusing["as"]

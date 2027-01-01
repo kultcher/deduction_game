@@ -163,6 +163,14 @@ func _delusional() -> void:
 	w.public_event("reading", [others[0].id], pair[0])
 	seen.call(others[1].id, others[2].id, false)
 	check("disputes" in _why(f), "delusional: a dead person's reading, passed on, that clears whom one of them accused is")
+	# "Not the Demon" and "one of these is a Minion" can both be true.
+	w.relayed_readings.clear()
+	w.public_log = w.public_log.filter(func(ev): return not str(ev.kind) in ["reading", "clear"])
+	w.public_event("reading", [others[0].id], pair[0], {"reading": {"role": "archivist", "src": pair[0]}})
+	w.public_event("clear", [others[0].id], others[1].id, {"demon_only": true})
+	check(_why(f) == "", "delusional: called a Minion by one of them and not the Demon by another isn't a dispute")
+	w.public_event("clear", [others[0].id], others[1].id, {"minion_only": true})
+	check("disputes" in _why(f), "delusional: and no Minion by another is")
 	w.relayed_readings.clear()
 
 ## A sound Gainsayer with its burden kept back, on day 1.
