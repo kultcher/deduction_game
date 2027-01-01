@@ -1,8 +1,8 @@
-# What a Conspiracist says: draft lines (Claude-Vicar, Jan 1, 2027)
+# What a Conspiracist says (Claude-Vicar, Jan 1, 2027)
 
-**Status: drafts for Michael.** None is approved. They replace the placeholders in Lantern's test, and the character voices come later (Herald). The rule is in [reasoning_styles.md](reasoning_styles.md#the-conspiracist-reworked-on-paper-dec-31).
+**Status: the lines in bold are approved** (Michael, Jan 1: "Go with the recommended ones"). They replace the placeholders in Lantern's test. The others weren't picked, so please don't use them. The character voices come later (Herald). The rule is in [reasoning_styles.md](reasoning_styles.md#the-conspiracist-reworked-on-paper-dec-31).
 
-- **The first line in each list is the one I recommend.** The others can be picked as well, for variety.
+- **The approved line is the first in each list,** in bold.
 - `{target}` is the person accused. `{tellers}` is everyone who spoke against them, such as "Jory and Lian", and it can be three people or more.
 - **None of them says which side the speaker is on.** An evil Conspiracist says the same words.
 

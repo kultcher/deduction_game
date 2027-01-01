@@ -34,7 +34,7 @@ Seneschal suggested that people tell their readings to fewer others, so the town
 - **They only see a plot against someone they already suspected.**
 - **They never give away something told in private.**
 - **Two in a ten-person town.**
-- **Proper lines,** drafted in [conspiracist_lines.md](conspiracist_lines.md) for Michael.
+- **Proper lines,** approved by Michael (Jan 1): see [conspiracist_lines.md](conspiracist_lines.md).
 
 *How it got there:*
 
@@ -108,7 +108,7 @@ Everyone else wants Desmond hanged. Finnegan now suspects Isobel most. If the pl
 | **Two claims from one person** | They count once. A plot needs two people |
 | **Does a third claim shift more?** | No. The third source joins the plot and shares what has already moved |
 | **How it fades as people die** | As the other styles do: full at nine alive, half at seven, gone by five in a ten-person town |
-| **How the player hears it** | **They say why they doubt it** (the test's settings). Vicar's suggestion for when: as the second claim lands, and whenever they give their reason. The drafts are in [conspiracist_lines.md](conspiracist_lines.md) |
+| **How the player hears it** | **They say why they doubt it** (the test's settings). Vicar's suggestion for when: as the second claim lands, and whenever they give their reason. The approved lines are in [conspiracist_lines.md](conspiracist_lines.md) |
 | **How many in a town** | **Two in a ten-person town** (Michael, Jan 1). Vicar had suggested one. A seven-person town is still open: none at first, I'd say |
 
 ### Testing it, when it comes
