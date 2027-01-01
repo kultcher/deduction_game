@@ -78,16 +78,16 @@ It doesn't. The reading is wherever its day takes it, and the player can't ask i
 - **It reads a crowd everyone really saw,** so it can only choose its answer.
 - **It aims at evil's Minion frame.**
 - **"No Minion" doesn't clear the Demon frame,** so evil is free to say it.
-- **The bluff should sound like a real one** (Michael, Dec 31). It names its frame when it can, and never points at a small crowd that would expose a teammate. Otherwise:
-  - about two or three people, with nobody it's framing among them, it says "yes" 1 time in 4 (Michael, Dec 31);
-  - about four or more, it says "no" about 1 time in 4, even with its frame there;
-  - about two or three with its frame there, it always says "yes" (Michael, Dec 31).
+- **The bluff should sound like a real one** (Michael, Dec 31). It never says "yes" about two or three people when that would expose a teammate the town already suspects. Otherwise:
+  - about two or three with its frame there, it always says "yes" (Michael, Dec 31);
+  - about two or three without its frame, it says "yes" 1 time in 4 (Michael, Dec 31);
+  - about four or more, it says "no" about 1 time in 4, even with its frame there (Michael, Dec 31).
 
 ---
 
 # Part 2. How it works today
 
-It matches Part 1, apart from when it reveals and what Part 3 asks.
+It matches Part 1, apart from when it reveals.
 
 ## What it learns
 
@@ -143,6 +143,4 @@ It matches Part 1, apart from when it reveals and what Part 3 asks.
 
 # Part 3. Where they differ
 
-*Michael agreed with the draft's suggestions on Dec 31, and all are built: the gift has the first Dowser's name and place, and its bluff sounds more like a real one.*
-
-*When it reveals is part of [reveal_timing.md](../design/reveal_timing.md), also Beadle's.*
+*Michael agreed with the draft's suggestions on Dec 31, and they're built: the gift has the first Dowser's name and place, and its bluff sounds more like a real one. One thing is left: when it reveals, which is part of [reveal_timing.md](../design/reveal_timing.md) (Beadle).*

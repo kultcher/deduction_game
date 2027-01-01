@@ -85,7 +85,7 @@ sets. If they counted, nearly every bluff would pass as one that can be caught.
 | Warden | A death at the door it says it guarded; being seen elsewhere, or staying in | Moderate: a death can also mean a broken gift |
 | Confessor | An alibi for the person it says it called | Moderate |
 | Monitor | An alibi for the person it names; a real walker it missed | Moderate |
-| Dowser, Diviner | People it read being proven good or evil. Everyone sees the crowd | Moderate |
+| Dowser | People it read being proven good or evil. Everyone sees the crowd | Moderate |
 | Seer, Augur, Archivist, Clerk, Chronicler, Magistrate, Registrar, Surveyor | People it named being proven good or evil; a true reading that clashes | Moderate, and slow, though a night kill can catch one early |
 | Lamplighter | A Night Watch, a Monitor and other sightings between them showing more people out than it counted | Weak: a Night Watch names one person at most; too high a count is nearly impossible to disprove |
 | Medium | The dead person having told someone otherwise; the hearth's block being watched | Weak for now, because a lying Medium's account still counts as evidence (on the backlog) |

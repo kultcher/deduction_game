@@ -1684,7 +1684,7 @@ log, never in `w.npcs`. Plan and history: `docs/archive/shadow_self_plan.md`.
   scapegoat (a person who leads both takes the frame their told lies fit; someone evil has
   called a Minion by role can't be the Demon frame, and the reverse). Each made-up reading
   goes to its gift's frame: a Seer "yes", an Augur, the day's planted sighting and rumour,
-  and the Changeling's face to the Demon frame; an Archivist to the Minion frame; the rest,
+  and the Changeling's face to the Demon frame; an Archivist and a Dowser's "yes" to the Minion frame; the rest,
   and evil's accusations, nominations and whispers, to the frame evil is pushing: the
   Minion frame while more than five live, the Demon frame from five alive. Evil votes to hang
   either. **No evil plant clears the Demon frame** (a Seer "no", a Clerk's
@@ -1693,7 +1693,7 @@ log, never in `w.npcs`. Plan and history: `docs/archive/shadow_self_plan.md`.
   A scripted case that fixes only the scapegoat keeps one frame, as before.
   **Choosing from readings** (step 2): each morning, a true reading the town has heard that
   could mean a good soul leans them toward the frame its gift speaks to: a Seer "yes" toward
-  the Demon frame, an Archivist pair toward the Minion frame, a Dowser's crowd toward either.
+  the Demon frame, an Archivist pair toward the Minion frame, a Dowser's "yes" toward the Minion frame.
   Evil knows its own team, so a reading that holds one of them still points at the innocent
   beside them. It's a lean, not a rule (`FRAME_READING_LEAN`, fading as public clears do), and
   evil notices each reading on the Demon's Insight roll, so sharper evil follows them more often.
