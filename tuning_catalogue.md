@@ -735,7 +735,7 @@ reads through another tuning constant. An unindexed value is not necessarily unu
 | `TEAMMATE_VALUE_REVENANT_CURSE` | `0.25` | a Revenant with its curse ready: let it hang | `sim/evil.gd` |
 | `PUBLIC_HOSTILITY_VOTE_WEIGHT` | `0.5` |  | `sim/evil.gd` |
 | `PUBLIC_HOSTILITY_CAP` | `2.5` |  | `sim/evil.gd` |
-| `INTEL_THREAT_CAP` | `3.0` |  | `sim/evil.gd` |
+| `INTEL_THREAT_CAP` | `3.0` |  | `sim/evil.gd`, `tools/_probe_fq.gd` |
 | `SCAPEGOAT_WALKER_BONUS` | `1.0` |  | `sim/evil.gd` |
 | `SCAPEGOAT_DISTRUST_CUTOFF` | `0.4` |  | `sim/evil.gd` |
 | `SCAPEGOAT_DISTRUST_BONUS` | `0.5` |  | `sim/evil.gd` |
@@ -835,7 +835,7 @@ reads through another tuning constant. An unindexed value is not necessarily unu
 | `DEAD_INVENTION_KNOWN_MINION` | `2.0` |  | `sim/evil.gd` |
 | `WATCH_BLUFF_AT_KILL` | `0.5` | Where an evil soul bluffing the Night Watch says it watched, on a night with a kill (Michael, Dec 22; Evil.watches_the_kill): the chance it's the murder block, with the Demon frame seen there, rather than the frame's home block. "More or less alternate": the murder is the stronger lie, but too obvious every time. | `sim/evil.gd` |
 | `FAKE_QUIET_CHANCE` | `0.4` | A faked quiet night (Michael, Dec 22; smarter evil 3.4; Evil.fake_quiet_target): the chance the Demon gives up its kill, on a night when an evil soul's Warden or Veteran bluff could use it. Raised from 0.2 (Michael, Dec 21): few nights qualify, and 0.4 shows it in about 1 game in 13. | `sim/evil.gd` |
-| `FAKE_QUIET_MIN_ALIVE` | `5` | Alive at nightfall, at least, for the Demon to give up its kill (approved with the design). | `sim/evil.gd` |
+| `FAKE_QUIET_MIN_ALIVE` | `5` | Alive at nightfall, at least, for the Demon to give up its kill (approved with the design). | `sim/evil.gd`, `tools/_probe_fq.gd` |
 | `FULL_PUSH_ALIVE` | `5` | The Demon frame gets the full push at this many alive or fewer (Michael, Dec 11), where a made-up Seer already frames every night (roles/seer.gd). | `sim/evil_frames.gd` |
 | `CORONER_BLUFF_TELLS_CHANCE` | `0.65` | An evil Coroner bluff the morning after a death: how often it says the dead were whom it chose when the list has no use to evil (always when it has), and how often it calls a good person who was hanged evil (Michael, Dec 26). | `sim/roles/coroner.gd` |
 | `CORONER_BLUFF_CALLS_EVIL_CHANCE` | `0.5` |  | `sim/roles/coroner.gd` |

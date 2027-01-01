@@ -63,10 +63,11 @@ Hangings and who wins, or games with the player in them.
 - `test_burden_relevance` (new, on the fast list): 51 checks.
 - `test_reveal_timing`, `test_gainsayer_town` and `test_gainsayer_voiced` follow the new timing.
 - `test_relay_contest` compared the cards of two different gifts, and a gift that reads by day carries the phase on its card. It now compares that field for the gift evil named. Not a tell, and not a game fault.
+- `test_fake_quiet`'s Poisoner part landed on a town with nobody suitable on a third block. It now sets where two people live, as it already did for one.
 
 ## Golden
 
-Games 54875, 692, 900 and 98933 move; 42 doesn't. Two captures were identical.
+Games 54875, 692, 900 and 98933 move; 42 doesn't. Two captures were identical. The baseline isn't committed yet: that happens in the slot Bailiff gives it.
 
 ## Proposed for the backlog
 
