@@ -1,0 +1,96 @@
+# Claiming one thing in private and another in public (Claude-Vicar, Jan 1, 2027)
+
+**Status: a proposal for Michael.** Nothing here is decided or built, apart from what Michael is quoted as saying.
+
+**What Michael asked for** (Jan 1): "if someone has only claimed privately, and then they later claim something different publicly, that should cause a reaction. We can work out the details if we don't already have this in place."
+
+**Today nobody reacts** (Beadle, from the code). Nothing compares what someone tells the town with what they told you, a neighbour or evil in private. The one exception agreed so far is that evil goes by the private claim where the two differ ([good_lies.md](good_lies.md), section 9; Michael, Dec 24).
+
+---
+
+## In short
+
+**Whoever was told in private notices, and it costs the speaker trust.** What they do about it depends on how much they trust that person, and on whether it looks like hiding or like being caught.
+
+*The example used below:* Agnes told Howell in private that she's the Seer. At the meeting she says she's the Martyr.
+
+## 1. What Howell makes of it
+
+**It depends on which way the story moved:**
+
+| What changed | How it looks |
+|---|---|
+| A gift the Demon wants, then a modest one in public (Seer, then Martyr) | **Like hiding.** She may have told him the truth and be keeping it from the Demon. He loses a little trust in her. |
+| A modest gift, then one the Demon wants (Martyr, then Seer) | **Like coming clean,** if she says so. If she doesn't, it's odd. He loses some trust. |
+| The new gift explains something she was just caught in, such as being seen out at night | **Like a liar.** He loses a lot of trust, and suspects her more. |
+| Between two gifts of about the same worth | **No good reason for it.** He loses a fair amount of trust. |
+
+- **Her readings count for less with him,** under either gift, until she explains herself.
+- **Nearly everyone notices.** It's a plain fact that they heard themselves, and not a deduction.
+
+## 2. What Howell does about it
+
+- **He keeps quiet** if he trusts her and it looks like hiding. That's what being confided in is for.
+- **He tells you** if he isn't sure: "Agnes told the town she's the Martyr. That isn't what she told me."
+- **He says so at the meeting** if he doesn't trust her, if it looks like being caught, or if someone good could hang because of it.
+- **A gossip is likelier to let it out,** and a discreet person less.
+
+**Once it's said at the meeting, everyone weighs his word against hers.** He could be lying, so it isn't proof to anyone but him.
+
+## 3. How Agnes answers
+
+- **If she's good,** she explains: she was frightened, or she's hiding from the Demon. Under "Good townsfolk may lie", she may also take the false claim back, which is her one change of story.
+- **If she's evil,** she says the same kind of thing, or denies ever telling him.
+- **The words are the same on both sides,** so the answer doesn't give her away.
+
+## 4. What you can do
+
+- **You notice as well.** When somebody you were told in private says something else in public, the board marks the two claims as clashing.
+- **You can ask them about it,** and hear their reason.
+- **You can show it to the town,** as a clash in a case. If they told you in confidence, that breaks your promise and costs you, as it does today.
+- **What you were told changes nothing between townsfolk** unless you say it (Michael, Dec 31).
+
+## 5. When evil does it
+
+- **Evil remembers whom it has told.** Changing its bluff is riskier for each living good person who heard the old one. Teammates and the dead don't count.
+- **So it usually sticks to its story,** and a careless one may slip.
+- **That covers changing its bluff when a Town Hall record shows it up,** or for any other reason. It weighs being caught in the old claim against being caught changing it.
+- **When evil is the one who was told,** it keeps quiet and uses it: it goes by the private claim, as agreed on Dec 24.
+
+## 6. With "Good townsfolk may lie" off
+
+It's off for players now. Good people never claim a false gift, so **two different claims can only come from evil.**
+
+- **Howell should be nearly certain of her.** Going easier would be wrong, because everyone in town knows that good people don't do this.
+- **For the rest of the town it's still his word against hers.** An evil Howell could have made it up.
+- **Evil should hardly ever do it,** since one listener is enough to sink it. I'd have it change only when nobody living and good has heard the old claim, or when it's about to hang anyway.
+
+So with the switch off this is a rare, sharp catch, and with it on it's a more common and softer clue.
+
+## 7. Could evil make it up?
+
+"That isn't what you told me" would be a good lie against a frame. **I'd leave it for a second step,** once the honest version has been played. Until then, somebody saying it is always telling the truth, and a player could learn that. So it shouldn't stay out for long.
+
+## 8. Draft lines
+
+| When | Line |
+|---|---|
+| Said at the meeting | "That isn't what you told me, {speaker}. You told me you were the {old gift}." |
+| Told to you in private | "{speaker} told the town they're the {new gift}. That isn't what they told me." |
+| The speaker explains | "I told you one thing and the town another. I was frightened of who might be listening." |
+| The speaker denies it | "I never told you that, {listener}. You've misheard me, or you'd like us to think so." |
+
+## Questions for Michael
+
+1. **Should a friend keep quiet when it looks like hiding?** I'd say yes, if they trust the person.
+2. **With the switch off, should it be close to proof for whoever was told?** I'd say yes, and have evil hardly ever do it.
+3. **Should evil be able to make it up?** I'd say yes, as a second step.
+4. **Are the lines right?**
+
+## Who would build it
+
+- **Beadle:** who notices, what they do about it, and evil weighing the risk.
+- **Lantern:** how far it counts in suspicion, and whether the judge already does any of this.
+- **Herald:** the lines, and the clash on the board.
+
+Any new number would come to Michael.
