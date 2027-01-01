@@ -20,7 +20,7 @@ static func _vote_impl(w, v, nominee: String, nominator: String, player_yes: boo
 	if v.id == nominee:
 		w.dlog.think(v.id, "vote", "Votes no on own execution.", {"nominee": nominee, "yes": false})
 		return false
-	var holds: String = MartyrDeclare.holds_vote(w, v, nominee, nominator)
+	var holds: String = MartyrDeclare.holds_vote(w, v, nominee, nominator, yes_so_far + int(player_yes))
 	if holds != "":
 		# Lever (b) (Michael, Nov 29): one that means to declare for them can't have voted yes.
 		w.dlog.think(v.id, "vote", "Votes no on %s, to keep the Martyr's declaration open%s." % [nominee, " (its bluff)" if holds == "bluff" else ""], {"martyr_holds": holds, "yes": false})

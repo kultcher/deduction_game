@@ -373,10 +373,12 @@ class Roles:
 	## Never for one of its top_suspects most suspected, once it thinks them suspect_from or more likely
 	## evil (Michael, Dec 10): early on, with suspicion spread thin, it stays open to anyone it trusts;
 	## late, a near tie rules out both.
-	## An evil NPC given the Martyr as its bluff plans a declaration on a good nominee
-	## bluff_chance of the time (once per nominee and day), and votes no so it still can; one
-	## that has claimed nothing grabs the Martyr on the spot grab_chance of the time (Michael's
-	## lever (b), Nov 29: rare).
+	## An evil NPC given the Martyr as its bluff settles once per nominee and day whether to declare for a
+	## good one, and votes no so it still can (Michael, Dec 31). One that stops to think (as evil checks its
+	## other lies) always means to for a frame, and otherwise only if the vote is close: just enough hands,
+	## or up to close_over more. With a claimed Gravedigger alive it goes ahead only bluff_gravedigger of the
+	## time at average_confidence (the cast's mean), rising by bluff_gravedigger_confidence per point of
+	## Confidence. A careless one means to bluff_chance of the time.
 	const MARTYR = {
 		"trust_min": 0.45,
 		"sure_start": 0.60,
@@ -387,7 +389,10 @@ class Roles:
 		"player_no_base": 0.03,
 		"player_no_max": 0.12,
 		"bluff_chance": 0.3,
-		"grab_chance": 0.1,
+		"close_over": 1,
+		"bluff_gravedigger": 0.2,
+		"bluff_gravedigger_confidence": 0.4,
+		"average_confidence": 0.58,
 	}
 
 	const SEXTON = {
@@ -743,7 +748,6 @@ class Social:
 	const SHARE_RELAY_SECRET_COMPOSURE_BASE = 1.3
 	const TAVERN_WHISPER_MIN_CROWD = 4
 	const TAVERN_WHISPER_CHANCE = 0.5
-	const TAVERN_OVERHEAR_MIN_SUSP = 0.4
 	const TAVERN_GOSSIP_MIN_ITEMS = 3
 	const TAVERN_GOSSIP_MAX_ITEMS = 5
 	## Graded gossip (Michael, Nov 19): each tavern evening first draws up to TAVERN_TIER1_TARGET
@@ -1409,7 +1413,6 @@ class Evil:
 	## Asked for a made-up reading it was keeping quiet, with nothing better to tell, the chance a liar
 	## tells it and says its gift may have been turned (Michael, Dec 11: "like a 50/50 chance").
 	const QUIET_LIE_BLAME_GIFT = 0.5
-	const FAKE_GOSSIP_PROB = 0.6
 	# A bluffer's frame memory (BACKLOG, Michael, Nov 17): a fresh made-up reading that would
 	# clear someone its own earlier ones implicated, under the same scapegoat, is swapped for
 	# one of the rule's readings that doesn't, with chance BASE + TRAITS x the mean of the

@@ -903,6 +903,9 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
 
 ## Change log
 
+- **2027-01-01 (what someone can name as their reason; Michael, Jan 1; playtest 54238):** A Town Hall record couldn't be named, so Odette gave her own reading as what turned her on
+  Greta. A Lookout was named by whom it saw, even when what counted was who stayed in. → A record and a Lookout that saw nobody can be named (`ReplyReason.NAMED_KINDS`), and a
+  Lookout is named by its place ("your lookout on the Docks last night"). Wording only: no judgement is run or changed. Golden doesn't move.
 - **2026-12-30 (two clues that clash; Michael, Dec 30; playtest 57096):** A listener moved by two cards contradicting each other said "I might have doubted one, but not the two
   together". → The reason says when the pair makes one of its tellers look worse (`ReplyReason._clash`, Lantern's test), and each voice has a line for it. Wording only: no
   judgement is run or changed. Golden doesn't move.
@@ -1460,6 +1463,10 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
 - **2026-12-30 (how a sighting fits a claim is counted once; Michael, Dec 30):** Where the nights are weighed as one group, they're read beside the claims of whoever they name. A case citing a sighting and such a claim read the two together again and added
   the result a second time: in seed 300009 Finnegan's own Warden claim excused them being out twice. → A case adds nothing for that fit, whether it helps the person or hurts them. What those cards say beside the case's other cards still counts.
   `test_claim_fit_once`, `test_connections_cases`.
+- **2026-12-31 (joined cards count whichever way they're drawn; Michael, Dec 31; playtest 54238):** A string drawn out of the card tied to the premise left the other card out of the case without a word, and one drawn out of a
+  challenge didn't count as its grounds. → Two joined cards are both in the case if either is, a card joined to a challenge is its grounds, and a walker's claim explains the outing, whichever way the string was drawn. Cases already filed keep
+  their grade; an open one drawn backwards gains the card. And the player's Lookout can contradict a sighting of someone it didn't see leave home that night, with the sighting the doubted card. It changes no grade and no answer.
+  `test_joined_cards`.
 - **2026-12-31 (the Diviner is the Dowser; Michael, Dec 31):** Two gifts read the crowd by day, and the first Dowser's count could clear a whole crowd or find the whole team. → The Diviner has the Dowser's
   name and place, and the first Dowser is gone. Everything that took a Dowser's count, or its "none" as clearing someone, now takes "a Minion" or "no Minion", and a "no" leaves everyone there as likely to be the Demon.
   Cases saved with a count load with "a Minion" for one or more. `test_dowser_judge`, `test_renamed_roles`.

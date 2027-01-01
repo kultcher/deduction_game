@@ -417,7 +417,8 @@ Walks to a block each night and learns of one person who was out there, or one w
 
 **Batch 5 (decided Dec 7, built in #860), under the evil lean:** a broken one pairs two true statements, preferring high-impact ones.
 
-**Decided, not yet built (Michael, Dec 30):** the Storyteller picks a working one's pair: a false statement beside one the town can check or, leaning evil, one just as believable that nobody can back up. With only one statement heard, there's no reading. See [the role](../roles/psychologist.md).
+**A working one's pair (Michael, Dec 30; built):** beside the false statement, something true the town can check. Leaning evil, something true that nobody can back up, from someone the town
+trusts about as much. With fewer than two statements heard there's no reading at all. The details are in [psychologist.md](../roles/psychologist.md).
 
 ## Registrar
 

@@ -374,8 +374,8 @@ static func evidence_layout(m, id: String) -> Dictionary:
 			var cur_ps_ui: String = str(answer.get("false_slot", ""))
 			var cur_pw_ui: String = str(answer.get("false_reason", ""))
 			var px: float = 14.0
-			for opt in [["", "Either"], ["0", "Stmt 1"], ["1", "Stmt 2"], ["both", "Both"]]:
-				var cw_p: float = 64.0 if opt[0] != "both" else 58.0
+			for opt in [["", "At least one"], ["0", "Stmt 1"], ["1", "Stmt 2"], ["both", "Both"]]:   # both can be false (Michael, Dec 31)
+				var cw_p: float = m.font.get_string_size(opt[1], HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x + 13.0
 				els.append({"t": "chip", "rect": Rect2(px, y, cw_p, 25), "text": opt[1], "on": cur_ps_ui == opt[0], "field": "psych_pick:" + opt[0],
 					"tip": "Which statement was false or misread: " + opt[1]})
 				px += cw_p + 5.0

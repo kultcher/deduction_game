@@ -1,9 +1,8 @@
 ## Michael, Nov 18: evil never tells a night-0 sighting. The Demon doesn't walk on night 0,
 ## so a liar's night-0 sighting would only make honest night-0 sighters look like liars.
-## Checked here, on the two routes that still could:
-##   - Evil.fake_night_sighting repeating a made-up night-0 Night Watch report;
-##   - Evil.fake_gossip's "was out last night" on day 1.
-## Each is checked against the same route a day later, which still works.
+## Checked here, on the route that still could:
+##   - Evil.fake_night_sighting repeating a made-up night-0 Night Watch report.
+## It's checked against the same route a day later, which still works.
 extends SceneTree
 
 const Game = preload("res://game/game.gd")
@@ -26,7 +25,6 @@ func _init() -> void:
 	# Whether a made-up sighting is worth telling has its own suite (test_invented_sightings); here evil tells what it has.
 	preload("res://sim/invented_sightings.gd").enabled = false
 	_watch_report()
-	_gossip()
 	_late_frames()
 	print("Night-0 fake sightings: %d checks, %d failures" % [checks, fails])
 	quit(1 if fails > 0 else 0)
@@ -105,26 +103,3 @@ func _watch_report() -> void:
 			check(r == null, "a made-up night-0 watch report isn't repeated as a sighting")
 		else:
 			check(r is Dictionary and str(r.get("who", "")) == sg, "on night 1 it still is (%s)" % str(r))
-
-
-func _gossip() -> void:
-	var g = _setup()
-	var w = g.w
-	var n = w.evil_team()[0]
-	w.day = 1
-	var tries: int = 0
-	var told: int = 0
-	for i in range(40):
-		tries += 1
-		if Evil.fake_gossip(w, n) != null:
-			told += 1
-	check(told == 0, "no 'was out last night' gossip on day 1 (%d of %d)" % [told, tries])
-	w.day = 2
-	told = 0
-	for i in range(40):
-		var f = Evil.fake_gossip(w, n)
-		if f != null:
-			told += 1
-			check(int(f["facts"][0].get("day", -1)) == 1, "day-2 gossip names night 1")
-			break
-	check(told > 0, "on day 2 the gossip still comes")

@@ -219,7 +219,6 @@ const LINES = {
 	"approach_open_gossip": "Lend me your ear before anyone sees us talking!",
 	"approach_frame_warn": "And beware {subject}, I beg you! {reason}",
 	"gossip_secret": "Swear you won't repeat the scandal: {subject} {secret}! That is what draws them out after dark!",
-	"gossip_empty": "...Alas, false alarm! Only townsfolk wailing over the price of bread!",
 	"gossip_reading": "{source} whispered to me that they are the {role}, and that {report}!",
 	"gossip_sighting": "{source} swears {subject} was abroad on {block} {night}!",
 	"gossip_meeting": "{source} swears {a} and {b} were talking at {place}, {when}!",

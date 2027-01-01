@@ -437,13 +437,10 @@ func _silenced_speakers() -> void:
 	for i in range(60):
 		approached = approached or Social.approach_candidate(w) != null
 	_check(not approached, "a silenced NPC cannot approach, even with fresh gossip")
-	var quiet = Mind.gossip(w)
-	_check(quiet["facts"].is_empty() and "Nobody to overhear" in quiet["lines"][0], "a tavern with only silenced NPCs has no speakers")
 	speaker.silenced = false
 	for i in range(60):
 		approached = approached or Social.approach_candidate(w) != null
 	_check(approached, "an NPC can approach again once silence ends")
-	_check(not Mind.gossip(w)["facts"].is_empty(), "an NPC can supply tavern gossip again once silence ends")
 
 
 func _setup_private_reading(sd: int, size: int = 10):
@@ -662,14 +659,14 @@ func _test_listener_mean_centering_and_tie_symmetry() -> void:
 	_check(is_zero_approx(Mind.execution_priority(seer, p1.id)) and Mind.execution_priority(seer, p2.id) > ep_p2, "dead suspect drops to 0.0 execution_priority while surviving partner concentrates priority")
 	p1.alive = true
 
-	# 3) A 4-way symmetric Dowser count=2 group [p1, p2, p3, bystander] has zero alphabetical ID bias across the 4 tied members.
+	# 3) A 4-way symmetric Dowser "yes" [p1, p2, p3, bystander] has zero alphabetical ID bias across the 4 tied members.
 	var dowser = seer
 	for id in dowser.suspicion:
 		dowser.suspicion[id] = Tuning.Setup.INITIAL_SUSPICION_BASE
 	dowser.role = "dowser"
 	dowser.ledger.clear()
 	dowser.workshop_state = {"reasoning_mode": "full", "confidence_mode": "scale"}
-	dowser.info_log = [{"day": 1, "phase": C.MORNING, "role": "dowser", "data": {"group": [p1.id, p2.id, p3.id, bystander.id], "yes": true, "block": "market"}, "true": true, "shared": false, "text": "dowser 2 of 4"}]
+	dowser.info_log = [{"day": 1, "phase": C.MORNING, "role": "dowser", "data": {"group": [p1.id, p2.id, p3.id, bystander.id], "yes": true, "block": "market"}, "true": true, "shared": false, "text": "a Minion among the four"}]
 	dowser.applied_info = 0
 	Mind.update_from_own_info(g.w)
 	var grp_eps: Array = [p1.id, p2.id, p3.id, bystander.id].map(func(id): return Mind.execution_priority(dowser, id))

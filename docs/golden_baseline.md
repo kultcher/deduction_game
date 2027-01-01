@@ -68,13 +68,25 @@ harmless, and `Connections.cache_verify` is clean. It then re-baselines like any
 and its entry below says what moved. The full rule is in CLAUDE.md under "Performance belongs
 to Argon".
 
-### Current baseline (Dec 31, a faint reason isn't given as the real one): `baseline_9ee504b`
+### Current baseline (Jan 1, the Psychologist's pair): `baseline_d70ce26`
+
+`tools/golden/baseline_d70ce26/` is a local Linux capture of `claude/quill-psychologist-pairs` at `d70ce26` (main at `f7b82bc5` merged in), captured twice and identical. The Storyteller chooses what goes beside the false statement in a working Psychologist's pair, and with one statement heard there's no reading (Michael, Dec 30).
+- **98933 (10 NPCs):** on night 2 Merritt's Psychologist names the same two statements, the other way round. Picking them uses the Storyteller's own draws, so the town's later draws differ, and day 3 goes its own way: Desmond, Lian, Merritt and Agnes nominate, where Agnes, Lian, Isobel and Odette did. Every nomination still fails. On night 3 Merritt's pair is Odette's Clerk reading and Agnes's Dowser reading, where it was Agnes's and a sighting by Desmond. The Demon kills the same people, and it's still running at day 4 in both.
+- **42, 54875, 692 and 900:** identical to `baseline_3b0d6ea`.
+
+### Previous baseline (Jan 1, new lines for Kiran and Finnegan): `baseline_3b0d6ea` (replaced Jan 1)
+
+`tools/golden/baseline_3b0d6ea/` is a local Linux capture of `claude/voice-pass-2` at `3b0d6ea` (main at `94625b8` merged in), captured twice and identical. Words only: 34 lines of Kiran's and 13 of Finnegan's (Michael, Dec 29 and 31).
+- **900 (7 NPCs):** on day 3 Kiran nominates Jory and sums up the case in a new line. That one reply is the only difference in the file: every belief, vote and hanging is the same. Good wins on day 3 in both.
+- **42, 54875, 692 and 98933:** identical to `baseline_9ee504b`.
+
+### Earlier baseline (Dec 31, a faint reason isn't given as the real one): `baseline_9ee504b` (replaced Jan 1)
 
 `tools/golden/baseline_9ee504b/` is a local Linux capture of `claude/strongest-reason-first` at `9ee504b` (main with #1714 merged in), captured twice and identical. When the best clue someone can name did less than a fifth of their suspicion, they say it's the reports considered together first, and the clue after it (Michael, Dec 30; playtest 80217, note 7).
 - **900 (7 NPCs):** on day 2 Isobel gives the general line before their own reading. That brings other clues back to the town's mind, so suspicion moves by up to 8 points. Every vote and hanging is the same. Good wins on day 3 in both.
 - **42, 54875, 692 and 98933:** identical to `baseline_bb5b83a`.
 
-### Previous baseline (Dec 30, five fixes from playtest 97629): `baseline_bb5b83a` (replaced Dec 31)
+### Earlier baseline (Dec 30, five fixes from playtest 97629): `baseline_bb5b83a` (replaced Dec 31)
 
 `tools/golden/baseline_bb5b83a/` is a local Linux capture of `claude/beadle-97629-bugs` at `bb5b83a` (main at `d8d18257` and #1705 at `3f8f18c4` merged in), captured twice and identical. Evil doesn't claim a Burden that proof has ruled out, keeps to one story in private, and nobody speaks up for someone they've accused at the same meeting (Michael, Dec 29-30; playtest 97629).
 - **98933 (10 NPCs):** on day 3 Odette votes yes on Isobel as well, so the nomination fails with 2 votes of 5, where it failed with 1. It starts with someone who had accused a neighbour no longer weighing whether to speak up for them. Still running at day 4.

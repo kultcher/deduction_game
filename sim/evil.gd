@@ -3451,27 +3451,6 @@ static func _covers_demon(w, watch: Dictionary) -> bool:
 static func _own_fake_watch(n, nd: int) -> Dictionary:
 	return _own_fake_reading(n, nd, "nightwatch")
 
-static func fake_gossip(w, speaker):
-	if knows_dark(w, w.day - 1):
-		return null   # a rumour of being out would clear them (knows_dark)
-	# A rumour of being out on the murder block: the Demon frame's (two frames, section 3).
-	var s: String = EvilFrames.plant_target(w, false, speaker.id)
-	# "Was out last night" on day 1 would be night 0, when the Demon doesn't walk (Michael, Nov 18);
-	# a delayed Demon does walk night 0 (Dec 4).
-	if w.day < first_walk_night(w) + 1 or s == "" or not w.by_id[s].alive or not w.decision_roll(speaker, "spread_false_gossip", Tuning.Evil.FAKE_GOSSIP_PROB, {}, s):
-		return null
-	if not InventedSightings.tells(w, speaker, {"who": s, "day": w.day - 1}):
-		return null
-	var block: String = w.by_id[s].home_block
-	var struck: String = strike_block(w, w.day - 1, true)
-	if struck != "":
-		block = struck
-	var sg = w.by_id[s]
-	w.dlog.think(speaker.id, "lie", "Spread a false rumour that %s was out on %s." % [w.by_id[s].name, C.block_name(block)], {"lie": true})
-	return {"lines": ["You overhear %s telling the room that %s was skulking around %s last night." % [speaker.name, sg.name, C.block_name(block)]],
-		"facts": [{"kind": "sighting", "subject": [s], "block": block, "day": w.day - 1, "phase": C.NIGHT, "source": speaker.id,
-			"text": "Gossip from %s: %s was out on %s on night %d." % [speaker.name, sg.name, C.block_name(block), w.day - 1]}]}
-
 # ---------------------------------------------------------------- meeting behaviour
 
 ## Whether a speaker states their reason or keeps it vague ("something's off").

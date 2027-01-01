@@ -222,7 +222,12 @@ static func _cause_phrase(w, listener_id: String, card: Dictionary) -> String:
 			if str(card.get("relay_source", "")) != "":
 				return "what %s passed on" % ("I" if str(card.relay_source) == listener_id else str(name_of.call(str(card.relay_source))))
 			return "%s %s reading" % [whose.call(teller), C.role_name(str(card.role))]
-		"sighting":
+		"town_hall":
+			return "the Town Hall's record"
+		"sighting", "coverage":
+			# A Lookout by its place, not by whom it saw: who stayed in can be what counted (Michael, Jan 1; playtest 54238).
+			if teller == "player" and (card.kind == "coverage" or card.get("complete", false)) and str(card.get("block", "")) != "":
+				return ("your lookout on %s %s" % [C.block_name(str(card.block)), when]).strip_edges()
 			var seen: Array = card.get("subjects", [card.get("subject", "")]).map(func(p): return name_of.call(str(p)))
 			return ("%s sighting of %s %s" % [whose.call(teller), " and ".join(PackedStringArray(seen)), when]).strip_edges()
 		"alibi":
@@ -654,6 +659,10 @@ static func render_workshop_reply(w, listener, root_conclusion: Dictionary, targ
 	# strip then says it of the same people (ResponseBundles.CHIME_VOTES; Michael, Dec 22).
 	var vote_key: String = _accept_key("", vote) + _reject_key("", vote)
 	if vote_key != "" and [vote_key, "present_nothing_new_no_hang", "present_still_would_hang"].any(func(k): return parts.has(_reply_line(listener.id, ctype, k, canonical, {"target": target_label}))):
+		line["vote_reply"] = vote
+	elif vote == "no_hang" and primary_key not in ["present_false_self", "present_false_known"]:
+		# A full reply that starts with a clash, or with someone else they suspect, has no room to say it, but the short answer does, or it's
+		# plain agreement from someone about to vote no (playtest 54238: Edda's "That's the size of it").
 		line["vote_reply"] = vote
 	return _attach_expression(listener.id, line, primary_key)
 
