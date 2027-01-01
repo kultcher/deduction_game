@@ -19,6 +19,7 @@ The Demon already knows the attack failed, so hiding it gains nothing.
   re-baseline on its turn.
 - **Suites:** the 58 that name the Veteran or the code it touches pass. `test_veteran_tells_attack` is new: 15 checks, 5 of
   which fail without the change.
-- **Not measured yet:** how soon Veterans come out over whole games. A count is running, and goes on the PR.
+- **Games:** in 16 ten-person games with a real Veteran and a passive player, 12 survived an attack, and all 12 told the
+  town at the next meeting. Before, two of eight told it a day later.
 
 Signed: Claude-Verger

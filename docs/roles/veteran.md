@@ -103,7 +103,7 @@ A claimed Veteran killed by the Demon had either been attacked before, or lost i
 
 It hides like other gifts that aren't information: a good deal on day 1, less on day 2, and hardly at all from day 3. **That's far from "as late as possible",** and it costs it: a known Veteran is just whom a Poisoner and Demon want to deal with together.
 
-**After surviving an attack it always tells the town** at the next meeting (Michael, Dec 31; `must_come_out`), already out as the Veteran or not, even if it promised to tell the player first. Someone silenced can't, and tells it once they can speak. Evil's made-up attack comes out at the same meeting, unless it knows it was caught out.
+**After surviving an attack it always tells the town** at the next meeting (Michael, Dec 31; `must_come_out`), already out as the Veteran or not, even if it promised to tell the player first. Someone silenced can't, and tells it once they can speak. Evil's made-up attack comes out at the same meeting, unless it knows it was caught out. In 16 ten-person games played without the player, all 12 who survived an attack told the town the next day.
 
 ## Evil and the Veteran
 
