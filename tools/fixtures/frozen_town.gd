@@ -78,12 +78,18 @@ static func thaw(d: Dictionary) -> Dictionary:
 	return {"g": g, "lost": lost}
 
 
+## Fields taken out on purpose since a town was frozen, with why: what they held has nowhere to go and needs none. Name each; anything else is still lost.
+const RETIRED: Dictionary = {
+	"world.confides_made": "how many had confided on day 1, for a cap of its own. Since #1751 the need to tell somebody grows day by day, with no cap (Michael, Dec 29)",
+}
+
+
 static func _fill(o, from: Dictionary, what: String, lost: Array) -> void:
 	var has: Array = _fields(o)
 	for f in from:
 		if f in has:
 			o.set(f, from[f])
-		elif not ("%s.%s" % [what, f]) in lost:
+		elif not ("%s.%s" % [what, f]) in lost and not RETIRED.has("%s.%s" % [what, f]):
 			lost.append("%s.%s" % [what, f])
 
 

@@ -96,7 +96,7 @@ It doesn't. The reading follows the Augur's ordinary day, and it doesn't go look
 
 ## Hiding and revealing *(proposed)*
 
-**When it reveals (Michael, Dec 29):** As the [Seer](seer.md): about day 3 at the earliest, sooner after a Hot. See [reveal_timing.md](../design/reveal_timing.md). Not built.
+**When it reveals (Michael, Dec 29):** As the [Seer](seer.md): about day 3 at the earliest, sooner after a Hot. See [reveal_timing.md](../design/reveal_timing.md). Built in `sim/reveal_timing.gd`.
 
 As cautious as the Seer, since its gift keeps giving and can point at the Demon. After a Hot it has a reason to hurry:
 the Demon already suspects someone who was near it.

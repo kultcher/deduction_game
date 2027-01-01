@@ -55,7 +55,7 @@ It doesn't. The reading is wherever its day takes it, and the player can't ask i
 
 ## Hiding and revealing
 
-**When it reveals (Michael, Dec 29):** About day 3, sooner with several "yes" readings. See [reveal_timing.md](../design/reveal_timing.md). Not built.
+**When it reveals (Michael, Dec 29):** About day 3, sooner with several "yes" readings. See [reveal_timing.md](../design/reveal_timing.md).
 
 ## With other readings *(proposed)*
 
@@ -87,7 +87,7 @@ It doesn't. The reading is wherever its day takes it, and the player can't ask i
 
 # Part 2. How it works today
 
-It matches Part 1, apart from when it reveals.
+It matches Part 1.
 
 ## What it learns
 
@@ -143,4 +143,4 @@ It matches Part 1, apart from when it reveals.
 
 # Part 3. Where they differ
 
-*Michael agreed with the draft's suggestions on Dec 31, and they're built: the gift has the first Dowser's name and place, and its bluff sounds more like a real one. One thing is left: when it reveals, which is part of [reveal_timing.md](../design/reveal_timing.md) (Beadle).*
+*Michael agreed with the draft's suggestions on Dec 31, and they're built: the gift has the first Dowser's name and place, its bluff sounds more like a real one, and it comes out about day 3 (#1751). Nothing is left.*

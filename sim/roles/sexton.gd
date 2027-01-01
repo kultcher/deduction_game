@@ -157,17 +157,6 @@ func pressed_night_slots(_w, _n, _fact: Dictionary, _night: int, when: String, _
 	return {"when": when}
 
 
-## At the meeting: keep quiet while the bell holds, be open once it has worn off.
-func score_public_claim(w, n, parts: Dictionary) -> void:
-	super.score_public_claim(w, n, parts)
-	if n.role != "sexton" or n.is_evil() or not n.gift_used or w.sexton_tolled_night < 0:
-		return
-	if toll_window_over(w):
-		parts["toll_over"] = Tuning.Roles.SEXTON.claim_after_toll
-	else:
-		parts["toll_wait"] = -Tuning.Roles.SEXTON.claim_wait
-
-
 ## Going public, the Sexton tells of the toll. Evil now believes the bell rang that night
 ## (whether or not a broken gift made it work), and plays the suppression accordingly.
 func on_public_claim(w, n, lines: Array, facts: Array, mind) -> void:

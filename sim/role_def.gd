@@ -9,6 +9,7 @@
 extends RefCounted
 
 const Tuning = preload("res://sim/tuning.gd")
+const RevealTiming = preload("res://sim/reveal_timing.gd")
 
 # Core identity & script metadata (mirrors C.ROLES dictionary entries)
 ## Presentation only: the current case's possible burdens, set by Game.new_case, so a card's
@@ -253,7 +254,10 @@ func ongoing_info_claim_term(day: int) -> float:
 
 
 ## Role-specific terms when `n` decides whether to publicly claim this role at a meeting (`Mind._public_claim_decision`).
-func score_public_claim(w, _n, parts: Dictionary) -> void:
+func score_public_claim(w, n, parts: Dictionary) -> void:
+	if RevealTiming.has(id):
+		RevealTiming.score(w, n, id, parts)
+		return
 	var hide: float = hides_from_demon_claim_term(w.day)
 	if hide != 0.0:
 		parts["hides_from_demon"] = hide
@@ -289,7 +293,12 @@ func doubt_means_turned(_n, _night: int) -> bool:
 	return true
 
 
-func score_reveal_cost(w, _n, parts: Dictionary) -> void:
+func score_reveal_cost(w, n, parts: Dictionary) -> void:
+	if RevealTiming.has(id):
+		var not_yet: float = RevealTiming.cost(w, n, id)
+		if not_yet > 0.0:
+			parts["gift_keeps_giving" if is_ongoing_info() else "hides_from_demon"] = not_yet
+		return
 	var hide: float = hides_from_demon_claim_term(w.day)
 	if hide != 0.0:
 		parts["hides_from_demon"] = -hide

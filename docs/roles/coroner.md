@@ -104,7 +104,7 @@ Or the Coroner is poisoned, Delusional, or an evil bluffer.
 
 ## Hiding and revealing
 
-**When it reveals (Michael, Dec 29):** Not volunteered while the person it chose is alive, and told at once when they die. Under real pressure, above all a nomination, most still claim it. A Coroner might also claim early and say its person is dead when they aren't, to throw off the Demon; that goes with the other good lies. A claimed Coroner still waiting for its reading is a better target than the person it named. If it has named nobody, it's worth about as much to the Demon as a Gravedigger. See [reveal_timing.md](../design/reveal_timing.md). Not built.
+**When it reveals (Michael, Dec 29):** Not volunteered while the person it chose is alive, and told at once when they die. Under real pressure, above all a nomination, most still claim it. A Coroner might also claim early and say its person is dead when they aren't, to throw off the Demon; that goes with the other good lies. A claimed Coroner still waiting for its reading is a better target than the person it named. If it has named nobody, it's worth about as much to the Demon as a Gravedigger. See [reveal_timing.md](../design/reveal_timing.md). Built, except the lie.
 
 - **Before its person dies, it keeps quiet about the choice,** so evil can't play around it.
 - **It may tell one person it trusts whom it chose,** and that can be the player (Michael, Dec 25, in Herald's approved lines). If that person dies, somebody can back up the Coroner's word. A bluffer can't easily match that.

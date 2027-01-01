@@ -291,6 +291,7 @@ test_prior_mapping
 test_private_share_boost
 test_profile_entries
 test_proven_good_never_evil
+test_psychologist_bluff
 test_psychologist_pair
 test_psychologist_picks
 test_public_claims
@@ -317,6 +318,7 @@ test_repeat_answers
 test_response_bundles
 test_reveal_card
 test_reveal_solver_hold
+test_reveal_timing
 test_revenant_non_curse
 test_revenant_votes
 test_review_fixes
