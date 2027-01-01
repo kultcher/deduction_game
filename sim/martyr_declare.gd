@@ -120,7 +120,8 @@ static func may_bluff(w, role: String) -> bool:
 	return role != "martyr" or role in w.bluffs
 
 ## What evil `v` makes of bluffing the Martyr on `nominee_id` (Michael, Dec 31): {by, yes, when}, `when` being
-## what it waits for: "frame", "close", or "" for a careless one, which goes by bluff_chance alone.
+## what it waits for: "frame", "close", or "" for a careless one, which goes by bluff_chance alone. In test games it
+## mostly drew suspicion to the bluffer instead; Michael approved it as it is (Dec 31, #1763).
 static func _plan(w, v, nominee_id: String) -> Dictionary:
 	var T: Dictionary = Tuning.Roles.MARTYR
 	# It thinks as often as evil checks its other lies.

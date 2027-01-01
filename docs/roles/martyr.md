@@ -133,11 +133,12 @@ It hides like other gifts that aren't information: a good deal on day 1, less on
   - With a claimed Gravedigger alive it rolls on its Confidence first: from about 1 in 100 for the least confident townsfolk to 1 in 3 for the most. A teammate's claim doesn't count, nor does a Gravedigger who is the one to hang.
 - **A careless one** means to offer for 3 in 10 good nominees, whatever the vote and whoever has claimed.
 
-**How often, and whether it works.** 40 ten-person games, nobody playing, a Minion always given the Martyr as its bluff (Dec 31):
-- **It offered in 7 of 40 games:** 6 times for a frame, once from a careless one. The old rules gave 1 in 17.
+**How often, and whether it works.** 43 ten-person games, three of them cut short, nobody playing, a Minion always given the Martyr as its bluff (Dec 31):
+- **It offered in 7 of 43 games:** 6 times for a frame, once from a careless one. The old rules gave 1 in 17.
 - **The town mostly didn't believe it.** By the next meeting, good people suspected the hanged person clearly less in 3 of the 7, about the same in 3 and more in 1.
 - **They suspected the bluffer more every time,** from about 19% to 33% on average.
 - *There was nothing to compare with, so some of that may come from the rest of the day's news.*
+- **Michael is content with it as built** (Dec 31). Lantern is looking at how the town reads a failed offer.
 
 ## The values
 

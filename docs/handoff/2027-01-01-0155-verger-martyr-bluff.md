@@ -23,9 +23,9 @@
 
 ## Measured
 
-40 ten-person games under the new rules and 17 under the old, nobody playing, a Minion always given the Martyr as its bluff:
-- **How often:** it offered in 7 of 40 games, against 1 of 17. Six were for a frame and one came from a careless bluffer. None came from a close vote.
-- **Whether the town believed it:** mostly not. By the next meeting good people suspected the hanged person clearly less in 3 of the 7, about the same in 3 and more in 1. They suspected the bluffer more in all 7, from about 19% to 33% on average. There was no matched comparison, so some of that may be the rest of the day's news.
+43 ten-person games under the new rules (three cut short) and 17 under the old, nobody playing, a Minion always given the Martyr as its bluff:
+- **How often:** it offered in 7 of 43 games, against 1 of 17. Six were for a frame and one came from a careless bluffer. None came from a close vote.
+- **Whether the town believed it:** mostly not. By the next meeting good people suspected the hanged person clearly less in 3 of the 7, about the same in 3 and more in 1. They suspected the bluffer more in all 7, from about 19% to 33% on average. There was no matched comparison, so some of that may be the rest of the day's news. Michael has seen this and approved merging as built (Dec 31); Lantern is looking at how the town reads a failed offer.
 
 ## Tests
 
