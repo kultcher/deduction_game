@@ -110,10 +110,11 @@ func _init() -> void:
 	# cards stay (Codex on #326).
 	var orig2: int = Live.file(g, tcase)
 	g.public_presentations[orig2] = int(g.w.day)
-	var held_orig: Dictionary = Connections.judge_for_profile(g, both)
+	var on_them: Dictionary = _value(g, "evil", p[1].id, [seer])   # read on the one the original speaks for
+	var held_orig: Dictionary = Connections.judge_for_profile(g, on_them)
 	var rev2: int = Live.file(g, _value(g, "good", p[1].id, [third, seer]), orig2)
 	g.board[rev2 - 1]["withdrawn"] = true
-	var after_rev_withdrawn: Dictionary = Connections.judge_for_profile(g, both)
+	var after_rev_withdrawn: Dictionary = Connections.judge_for_profile(g, on_them)
 	print("original #%d held: before %.4f; after its unput revision #%d is withdrawn: before %.4f" % [orig2, float(held_orig.get("before", -1.0)), rev2, float(after_rev_withdrawn.get("before", -1.0))])
 	check(absf(float(after_rev_withdrawn.get("before", -1.0)) - float(held_orig.get("before", -1.0))) > 1e-6, "withdrawing an unput revision takes back the heard original as well")
 	g.public_presentations.erase(orig2)

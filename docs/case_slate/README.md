@@ -43,7 +43,7 @@ The run is deterministic: on the same build, it reproduces the baseline exactly.
 | kill_sighting | A night-1 killing, plus a witness who saw the Demon on the victim's block that night |
 | vigil_kill | A night-1 killing, plus the player's own vigil, which saw the Demon go out from home that night |
 | alibi_sighting | The Demon's own "at home on night 1", plus a sighting of them out that night |
-| converging | The Seer's "yes" on the Demon and one other, plus the Dowser's "1 evil" among the Demon and a third |
+| converging | The Seer's "yes" on the Demon and one other, plus the Dowser's "a Minion" between the Demon and the real one |
 | impossible | The Demon's Gravedigger reading of a hanging that never happened |
 | double_claim | The Demon claims a gift its real holder also claims |
 | gravedigger | A Minion hanged on day 2, plus the real Gravedigger's reading of the Minion's role (the subject is the Minion) |
@@ -64,7 +64,7 @@ The misleading twins (the subject is the innocent):
 | kill_sighting_innocent | A night-1 killing, plus a sighting of the innocent on the victim's block |
 | vigil_kill_innocent | A night-1 killing, plus the player's vigil, which saw the innocent go out |
 | alibi_sighting_innocent | The innocent's own "at home", plus a Minion's false sighting of them out |
-| converging_innocent | The Seer's "yes" on the innocent and the Demon, plus the Dowser's "1 evil" among the innocent and a Minion |
+| converging_innocent | The Seer's "yes" on the innocent and the Demon, plus the Dowser's "a Minion" between the innocent and the real one |
 | double_claim_innocent | The innocent, the real holder, and the Demon both claim the innocent's gift |
 | gravedigger_innocent | The innocent hanged on day 2, plus a Minion's claimed Gravedigger reading that they were a Minion |
 | lamp_alibis_innocent | The Lamplighter's "1 other out", plus everyone else's home alibi, the Demon's false (premise: suspicious). The same board a poisoned or Delusional Lamplighter's false count gives, with every alibi true |
@@ -130,6 +130,9 @@ card in its real shape and timing. For example, the Dowser reads by day, so a ni
 Dowser card is "not ready".
 
 ## Current baseline
+
+**The Dowser cases changed on Dec 31, 2026,** when the gift stopped counting the evil and said only whether a Minion was there. The figures below are from before that, so
+don't compare those cases with a new run.
 
 `baseline.jsonl`: built on claude/slate-gap (main at 17dd113, with each case presented to
 its sources too and the two_kills_seer case added, Nov 19, Quill). See `baseline.md`.
