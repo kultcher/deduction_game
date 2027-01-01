@@ -1,6 +1,6 @@
 ## The townsfolk list on the town screen: one paper plaque per person with their portrait
 ## in a ring, their colour, what they claim and your guess (pencilled, with a "?"), and where
-## they are if you can see them. Dead townsfolk are greyed with a cross. Click to show
+## they are if you can see them. Dead townsfolk lose all their colour and have a cross. Click to show
 ## their profile and toggle the map highlight; only this panel owns that highlight.
 extends Control
 
@@ -61,23 +61,25 @@ func _draw() -> void:
 		y += ROW_H + GAP
 		_rows.append({"rect": r, "id": n.id})
 		var sel = n.id == selected
-		var plaque = UITheme.nine("ui/plaque_red" if sel else ("ui/plaque_gold" if n.id == _hover else "ui/plaque_cream"), ROW_H - 12, [12, 10, 12, 10])
+		# Your guess is the border's colour: blue for good, red for evil (Michael, Nov 22 and Jan 1). The roster only; the
+		# profile window keeps its own look. The dead lose all their colour, the mark's too (Michael, Jan 1; playtest 79944).
+		var dead: bool = not n.alive
+		var lean: String = guess_lean(g.guesses.get(n.id, {}).get("guess", "?"))
+		var art: String = "ui/plaque_red" if sel else (("ui/plaque_gold" if n.id == _hover else "ui/plaque_cream") + ("_" + lean if lean != "" and not dead else ""))
+		var plaque = UITheme.grey_nine(art, ROW_H - 12, [12, 10, 12, 10]) if dead else UITheme.nine(art, ROW_H - 12, [12, 10, 12, 10])
 		var pr = Rect2(r.position + Vector2(ROW_H * 0.55, 6), Vector2(r.size.x - ROW_H * 0.55, ROW_H - 12))
 		if plaque != null:
 			draw_style_box(plaque, pr)
 		else:
-			draw_rect(pr, UITheme.color("paper"))
-		# Your guess tints the card faintly: blue for good, red for evil (Michael, Nov 22). The
-		# roster only; the profile window keeps its own look.
-		var lean: String = guess_lean(g.guesses.get(n.id, {}).get("guess", "?"))
-		if lean != "" and not sel:
-			draw_rect(pr.grow(-4), GUESS_TINT[lean])
+			draw_rect(pr, _shade(UITheme.color("paper"), dead))
 		var badge = _portraits[n.id]
 		badge.position = r.position + Vector2(2, 2)
 		badge.size = Vector2(ROW_H - 4, ROW_H - 4)
 		badge.show_person(n.id, n.alive)
+		badge.mourn(dead)
 		# Keep text inside the decorative edges; reserve only occupied role slots.
-		var ink = UITheme.color("paper") if sel else UITheme.ink_of(C.npc_color(n.id))
+		var ink = _shade(UITheme.color("paper") if sel else UITheme.ink_of(C.npc_color(n.id)), dead)
+		var soft: Color = _shade(UITheme.color("paper_dim") if sel else UITheme.color("ink_soft"), dead)
 		var tx = r.position.x + ROW_H + 12
 		var slot = 24.0
 		var claim = _claimed(n)
@@ -93,31 +95,32 @@ func _draw() -> void:
 		var words_w: float = _font.get_string_size(in_words, HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x if in_words != "" else 0.0
 		var slots_x = pr.end.x - 20 - slot_count * (slot + 4)
 		var text_w = maxf(0, slots_x - tx - (8 if slot_count > 0 else 0))
-		draw_circle(Vector2(tx + 4, pr.position.y + 21), 4, C.npc_color(n.id))
+		draw_circle(Vector2(tx + 4, pr.position.y + 21), 4, _shade(C.npc_color(n.id), dead))
 		# Their places (workplace, then haunts as you learn them), right of the name: 4 px in
 		# and 2 px down from where they were, clear of the plaque's top corner (Michael, Dec 19).
 		var places_w: float = 3 * PLACE_SIDE + 2 * PLACE_GAP
 		var places_x: float = tx + text_w - places_w - 4
-		PlaceIcons.draw_slots(self, _font, Vector2(places_x, pr.position.y + 11), PLACE_SIDE, PLACE_GAP, PlaceIcons.slots(g, n), UITheme.color("paper_dim") if sel else UITheme.color("ink_soft"), not n.alive)
+		PlaceIcons.draw_slots(self, _font, Vector2(places_x, pr.position.y + 11), PLACE_SIDE, PLACE_GAP, PlaceIcons.slots(g, n), soft, dead)
 		var name_w = maxf(0, text_w - 14 - places_w - 6)
-		draw_string(_font, Vector2(tx + 14, pr.position.y + 26), _fit_text(n.name + ("" if n.alive else "  +"), name_w, 17), HORIZONTAL_ALIGNMENT_LEFT, name_w, 17, ink if (n.alive or sel) else UITheme.color("ink_soft"))
+		draw_string(_font, Vector2(tx + 14, pr.position.y + 26), _fit_text(n.name + ("" if n.alive else "  +"), name_w, 17), HORIZONTAL_ALIGNMENT_LEFT, name_w, 17, ink if (n.alive or sel) else soft)
 		# The status line 2 px higher, off the plaque's bottom edge (Michael, Dec 19).
-		draw_string(_font, Vector2(tx, pr.end.y - 14), _fit_text(_sub_line(n), text_w - (words_w + 8 if words_w > 0.0 else 0.0), 13), HORIZONTAL_ALIGNMENT_LEFT, text_w, 13, UITheme.color("paper_dim") if sel else UITheme.color("ink_soft"))
+		draw_string(_font, Vector2(tx, pr.end.y - 14), _fit_text(_sub_line(n), text_w - (words_w + 8 if words_w > 0.0 else 0.0), 13), HORIZONTAL_ALIGNMENT_LEFT, text_w, 13, soft)
 		var cy = pr.position.y + (pr.size.y - slot) / 2.0
 		if in_words != "":
-			draw_string(_font, Vector2(tx + text_w - words_w, pr.end.y - 14), in_words, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, UITheme.color("paper") if sel else UITheme.color("ink"))
+			draw_string(_font, Vector2(tx + text_w - words_w, pr.end.y - 14), in_words, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, _shade(UITheme.color("paper") if sel else UITheme.color("ink"), dead))
 			continue
 		if claim != "":
-			_role_mark(claim, Rect2(slots_x, cy, slot, slot), Color(1, 1, 1, 0.65) if not relayed.is_empty() else Color.WHITE, sel)
+			_role_mark(claim, Rect2(slots_x, cy, slot, slot), Color(1, 1, 1, 0.65) if not relayed.is_empty() else Color.WHITE, sel, dead)
 			if not relayed.is_empty():
 				draw_string(_font, Vector2(slots_x + slot - 6, cy + slot + 2), "~", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, ink)
 			slots_x += slot + 4
 		if gs != "?":
 			var gr = Rect2(slots_x, cy, slot, slot)
-			_role_mark(gs, gr, Color(1, 1, 1, 0.75), sel)
-			draw_string(_font, Vector2(gr.end.x - 6, gr.end.y + 2), "?", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, UITheme.color("red"))
+			_role_mark(gs, gr, Color(1, 1, 1, 0.75), sel, dead)
+			draw_string(_font, Vector2(gr.end.x - 6, gr.end.y + 2), "?", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, _shade(UITheme.color("red"), dead))
 
-const GUESS_TINT = {"good": Color(0.35, 0.55, 0.95, 0.16), "evil": Color(0.9, 0.25, 0.2, 0.16)}
+static func _shade(col: Color, dead: bool) -> Color:
+	return UITheme.grey_color(col) if dead else col
 
 ## "good", "evil" or "" for a guess: a gift guess counts as good, a Minion or Demon as evil.
 static func guess_lean(gs: String) -> String:
@@ -143,8 +146,10 @@ func _fit_text(text: String, width: float, font_size: int) -> String:
 
 ## A role's icon in a square slot, or (for gifts without art yet, and good/evil guesses) a
 ## small tag with the first letters.
-func _role_mark(role: String, rect: Rect2, tint: Color, sel: bool) -> void:
+func _role_mark(role: String, rect: Rect2, tint: Color, sel: bool, dead: bool = false) -> void:
 	var t = UITheme.tex("ui/roles/" + role, 0.06) if C.ROLES.has(role) or role == "none" else null
+	if dead:
+		t = UITheme.greyed(t)
 	if t != null:
 		var ts = Vector2(t.get_width(), t.get_height())
 		var k = minf(rect.size.x / ts.x, rect.size.y / ts.y)
@@ -153,6 +158,7 @@ func _role_mark(role: String, rect: Rect2, tint: Color, sel: bool) -> void:
 		return
 	var label = (C.role_name(role) if C.ROLES.has(role) else role).substr(0, 4)
 	var col = UITheme.color("red") if role in ["evil", "demon"] or C.is_minion(role) else UITheme.color("ink_soft")
+	col = _shade(col, dead)
 	draw_style_box(UITheme.flat(Color(1, 1, 1, 0.0), col, 1, 3, 1), rect.grow(-3))
 	draw_string(_font, Vector2(rect.position.x, rect.get_center().y + 4), label, HORIZONTAL_ALIGNMENT_CENTER, rect.size.x, 11, UITheme.color("paper") if sel else col)
 

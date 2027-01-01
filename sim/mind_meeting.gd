@@ -890,6 +890,8 @@ static func _change_bluff(w, n, old: String, new: String) -> void:
 		s.applied_info = s.info_log.size()
 		s.role = new if C.ROLES.has(new) and C.ROLES[new]["align"] == "good" else ""
 	Evil.backfill_start_reading(w, n, new)
+	if C.has_role_def(new):
+		C.role_def(new).on_taken_as_cover(w, n)
 
 ## A Minion's one roll per game on whether it's looking to double-claim at all (Michael, Nov 20).
 static func double_claim_draw(w, l) -> float:
@@ -1061,7 +1063,9 @@ static func _info_intent(w, n, e: Dictionary, audience: String = "player") -> Di
 		when = ("This " + C.PHASES[e["phase"]].to_lower()) if e["day"] == w.day else "On %s, in the %s" % [C.spoken_day(int(e["day"])), C.PHASES[e["phase"]].to_lower()]
 	elif body.ends_with(" " + spoken) and not _possessive_night(body, spoken):
 		body = body.substr(0, body.length() - spoken.length() - 1) # the lead already says when
-	return {"kind": "report", "statement": "%s, %s." % [when, body], "event_id": info_eid(n.id, e)}
+	if str(e.get("role", "")) == "confessor":
+		body = C.role_def("confessor").without_night(body)
+	return {"kind": "report", "statement": "%s, %s." % [when, Dialogue._continue_after(when + ",", body)], "event_id": info_eid(n.id, e)}
 
 ## Whether the reading's closing "last night" is someone's own ("home on their last night", the
 ## Medium's): not the night it happened, so the lead's "Last night" doesn't replace it. Stripping

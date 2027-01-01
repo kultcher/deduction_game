@@ -764,6 +764,29 @@ func _test_2_2_keep_request_fatigue_and_protect_lock() -> void:
 	_check(n.pressed_today == 3, "accepting Question-3 secrecy deal does not increment pressed_today to 4")
 	_check(is_equal_approx(n.trust, before_trust + 0.03) and not res["facts"].is_empty(), "accepting secrecy deal grants +0.03 gift-share rapport without fatigue drop")
 
+	# Keeping their word, they set no new condition: what they'd keep back, they just keep (Michael, Jan 1; playtest 79944,
+	# Isobel). The same town each way: a real Seer with its own first-night reading, guarded about it and not afraid today. The
+	# draw says yes to asking for a promise, so only what they're doing differs.
+	var guarded := func(seer_town):
+		for who in seer_town.w.living_good():
+			if who.role == "seer" and not who.info_log.is_empty() and float(who.traits.get("privacy", 0.0)) > 0.5 and not Mind._afraid(seer_town.w, who):
+				return {"n": who.id}
+		return {}
+	var asks: Dictionary = {}
+	for keeping in [true, false]:
+		var found: Dictionary = preload("res://tools/fixture_seeds.gd").search_deal(guarded, 10)
+		_check(not found.is_empty(), "a town with a guarded Seer who has a reading")
+		if found.is_empty():
+			break
+		var w = found.g.w
+		var seer = w.by_id[found.n]
+		w.decision_draw_override = func(_d, _p, _w, topic, _t, _e, draw, _n): return 0.0 if topic == "confidence_request" else draw
+		var r: Dictionary = Mind.keep_request(w, seer, 3) if keeping else Mind.answer_gift(w, seer, 3, false)
+		asks[keeping] = r.has("request")
+		if keeping:
+			_check(r.facts.any(func(f): return f.get("withheld", false)) and seer.request_day != w.day, "keeping their word, they name the gift and say they'll keep the reading: %s" % [r.lines.map(func(l): return l.text)])
+	_check(asks == {true: false, false: true}, "a promise kept asks for none in return; asked the ordinary way, they do (%s)" % [asks])
+
 	# Hard protect_lock blocks voluntary public claim unless nominated, high pressure, or <= 4 alive.
 	n.claim_public = false
 	n.protect_lock = true

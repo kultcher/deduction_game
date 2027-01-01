@@ -238,11 +238,12 @@ func _lines(arr: Array) -> void:
 var confidences = {}
 
 
-static func render(evs: Array) -> String:
+## `asides`: the game's own log has them (the meeting's silence); a command's text answer leaves them out.
+static func render(evs: Array, asides: bool = false) -> String:
 	var lines = PackedStringArray()
 	var pending: Array = []
 	for e in evs:
-		if e["k"] == "headline":
+		if e["k"] == "headline" or (e.get("aside", false) and not asides):
 			continue # UI side channel; never flush/reorder the existing log or card tags.
 		if e["k"] == "card":
 			if not (e["n"] in pending):
