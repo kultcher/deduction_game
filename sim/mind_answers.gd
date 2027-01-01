@@ -196,7 +196,7 @@ static func _answer_gift_impl(w, n, force_tier: int, trace_id: int, count_questi
 	n.dialogue_memory["told_player_readings"] = told
 	var reports = info_lines(w, n, recite, "player", not lines.is_empty())
 	if not reports.is_empty():
-		lines.append(say(n, " ".join(PackedStringArray(reports.map(func(line): return line.text)))))
+		lines.append(say_all(n, reports.map(func(line): return line.text)))
 	var PsychRoleD = preload("res://sim/roles/psychologist.gd")
 	for e in readings:
 		facts.append(info_fact(w, n, e))
@@ -621,7 +621,7 @@ static func _night_gift_result(w, n, nd: int, role: String, lines: Array, facts:
 			w.dlog.think(n.id, "lie", "Repeated its made-up %s reading for %s." % [C.role_name(role), C.spoken_night(nd, -1)])
 		var reports: Array = info_lines(w, n, told, "player", true)
 		if not reports.is_empty():
-			lines.append(say(n, " ".join(PackedStringArray(reports.map(func(line): return line.text)))))
+			lines.append(say_all(n, reports.map(func(line): return line.text)))
 		return false
 	var gate: Dictionary = _dialogue().disclosure_gate(w, n)
 	# The question about one night never opens their readings: someone who hasn't yet told
@@ -651,7 +651,7 @@ static func _night_gift_result(w, n, nd: int, role: String, lines: Array, facts:
 	if not fresh.is_empty():
 		var reports: Array = info_lines(w, n, fresh, "player", true)
 		if not reports.is_empty():
-			lines.append(say(n, " ".join(PackedStringArray(reports.map(func(line): return line.text)))))
+			lines.append(say_all(n, reports.map(func(line): return line.text)))
 	var PsychRoleN = preload("res://sim/roles/psychologist.gd")
 	for e in fresh:
 		facts.append(info_fact(w, n, e))
@@ -885,7 +885,7 @@ static func answer_today(w, n, when: String = "", near_loc: String = "", seen_pa
 			"text": "%s saw %s on %s, day %d %s." % [n.name, who.name, C.block_name(b["block"]), b["day"], C.PHASES[b["phase"]]]})
 	var reports = Dialogue.compose_turn(n.id, parts, {"audience": "player", "speech_act": "answer",
 		"trust": n.trust, "pressure": n.pressure}, n.dialogue_memory, was_s != "")
-	var spoken: String = " ".join(PackedStringArray(reports.map(func(r): return r.text)))
+	var spoken: Array = reports.map(func(r): return r.text)
 	# Honest forgetting (Michael, Nov 19): when memory, not discretion, dropped people they
 	# saw, they say so without naming anyone. Never when Discretion held anyone back, so it
 	# can't stand in for discretion; an evil speaker's teammates never count (skipped above).
@@ -900,8 +900,10 @@ static func answer_today(w, n, when: String = "", near_loc: String = "", seen_pa
 			forgotten += 1
 		if forgotten > 0:
 			w.dlog.think(n.id, "forgot", "Can't place %d more seen in that time (memory %d)." % [forgotten, memory])
-			spoken += " " + Dialogue.voice_line(n.id, "day_forgot_others", "There were others, but I can't place them.")
-	lines.append(say(n, lead_s + spoken))
+			spoken.append(Dialogue.voice_line(n.id, "day_forgot_others", "There were others, but I can't place them."))
+	if lead_s != "":
+		spoken.insert(0, lead_s.trim_suffix(" "))   # where they were themselves, apart from who they saw
+	lines.append(say_all(n, spoken))
 	return {"lines": lines, "facts": facts}
 
 ## Whether the Demonologist was at the same place as `n` at the time `own` (n's account of where they
