@@ -84,6 +84,17 @@ func _init() -> void:
 	check(gives.call(frame.id).keys() == ["none"] and Secret.gift_said(w, dd.id) == "archivist", "said once, it isn't said again, or otherwise")
 	w.evil_plan.erase("dead_gift_said")
 	w.evil_plan.erase("dead_burden_said")
+	# Two people can't hold one gift or Burden, so what it has given another of the dead is out, the frame's claim included (Codex on #1737).
+	var other = good[2]
+	Secret.note(w, other, {"type": "gift", "role": frame.role})
+	Secret.note(w, other, {"type": "burden", "secret": "marked"})
+	var second: Dictionary = gives.call(frame.id)
+	check(not second.has("gift:" + frame.role) and not second.has("burden:marked") and second.keys().any(func(k): return k.begins_with("gift:")), "what it said one of the dead held, it doesn't say of another (%s)" % str(second))
+	w.evil_plan.erase("dead_gift_said")
+	w.evil_plan.erase("dead_burden_said")
+	w.evil_plan["dead_inventions"] = {"%s:%s" % [n.id, other.id]: {"dead": other.id, "on": true, "entry": {"role": frame.role}}}
+	check(not gives.call(frame.id).has("gift:" + frame.role) and Secret.gifts_elsewhere(w, other.id).is_empty(), "nor the gift of a reading it says another of them confided")
+	w.evil_plan.erase("dead_inventions")
 	Seeds.inject_claim(dd, dd.role)
 	dd.secret_public = true
 	check(gives.call(frame.id).keys() == ["none"], "nor what the town already knows of them")

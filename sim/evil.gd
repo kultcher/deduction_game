@@ -866,7 +866,10 @@ static func dead_invention(w, n, told: Callable = Callable()) -> Dictionary:
 		var r: Dictionary = {}
 		var night: int = -1
 		var said: String = load("res://sim/false_dead_secret.gd").gift_said(w, dd.id)   # its Medium has named their gift: nothing else will do
+		var elsewhere: Array = load("res://sim/false_dead_secret.gd").gifts_elsewhere(w, dd.id)   # nor one evil has given another of the dead (Codex on #1737)
 		for role in ([known] if known != "" else ([said] if said != "" else fitting_dead_gifts(w, n))):
+			if role in elsewhere:
+				continue
 			night = invention_night(dd, talked, role)
 			if known != "":
 				# Never one it knows was told: the latest night before that it hasn't heard of.

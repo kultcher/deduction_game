@@ -19,6 +19,25 @@ static func _evil():
 static func gift_said(w, id: String) -> String:
 	return str(w.evil_plan.get("dead_gift_said", {}).get(id, ""))
 
+## The gifts evil has already given the dead other than `id`, in its Medium's words or as a reading they confided. Two people can't hold one gift, so giving it
+## again would prove one of the two a lie (Codex on #1737).
+static func gifts_elsewhere(w, id: String) -> Array:
+	var out: Array = []
+	var said: Dictionary = w.evil_plan.get("dead_gift_said", {})
+	for who in said:
+		if str(who) != id:
+			out.append(str(said[who]))
+	for key in w.evil_plan.get("dead_inventions", {}):
+		var rec: Dictionary = w.evil_plan["dead_inventions"][key]
+		if str(rec.get("dead", "")) != id and bool(rec.get("on", false)):
+			out.append(str(rec.entry.get("role", "")))
+	return out
+
+## The same for a Burden: only its Medium gives those.
+static func _burdens_elsewhere(w, id: String) -> Array:
+	var said: Dictionary = w.evil_plan.get("dead_burden_said", {})
+	return said.keys().filter(func(who): return str(who) != id).map(func(who): return str(said[who]))
+
 ## One message of the kind, {"item", "why", "frames"}, or {}. `frame`: whom it would harm, "" when it's to harm nobody.
 static func option(w, n, dd, frame: String, raw: bool = false) -> Dictionary:
 	if dd.is_evil():
@@ -49,7 +68,8 @@ static func _gift(w, n, dd, frame: String, raw: bool) -> Dictionary:
 	var ours: Array = []
 	for x in _team(w):
 		ours.append_array([str(x.claimed_role), str(w.evil_plan.get("bluffs", {}).get(x.id, ""))])
-	var fits := func(r: String) -> bool: return r != "" and not r in ours and r in C.GOOD_ROLES and not (raw and r == str(dd.role))
+	var elsewhere: Array = [] if raw else gifts_elsewhere(w, dd.id)
+	var fits := func(r: String) -> bool: return r != "" and not r in ours and not r in elsewhere and r in C.GOOD_ROLES and not (raw and r == str(dd.role))
 	var why: String = ""
 	var role: String = "" if raw else _evil().known_role(n, dd)
 	if role == "" and not raw:
@@ -81,6 +101,8 @@ static func _burden(w, n, dd, frame: String, raw: bool) -> Dictionary:
 	if w.case_script == null or dd.secret_public or dd.told_to.has("medium|burden") or (not raw and str(w.evil_plan.get("dead_burden_said", {}).get(dd.id, "")) != ""):
 		return {}
 	var ours: Array = _team(w).map(func(x): return str(w.evil_plan.get("burden_bluffs", {}).get(x.id, "")))
+	if not raw:
+		ours.append_array(_burdens_elsewhere(w, dd.id))
 	var omen: String = str(w.evil_plan.get("omen_holder", ""))   # evil knows who that is
 	var open: Array = TOLD.filter(func(k): return Burdens.on_script(w, k) and not k in ours and not (raw and k == str(dd.secret_mod)) and (raw or k != "ill_omened" or omen in ["", dd.id]))
 	var known: Array = open.filter(func(k): return not raw and dd.id in Burdens.known_claimants(w, n, k))
