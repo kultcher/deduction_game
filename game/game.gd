@@ -177,6 +177,10 @@ var last_events: Array = []
 func _ev(e: Dictionary) -> void:
 	if e.has("text"):
 		e["text"] = C.natural_nights(e["text"])
+		if e.has("parts"):   # the same text, cut up (Mind.say_all)
+			e["parts"] = e["parts"].map(func(t): return C.natural_nights(t))
+			if " ".join(PackedStringArray(e["parts"])) != e["text"]:
+				e.erase("parts")
 	events.append(e)
 
 func _headline(kind: String, text: String, subtitle: String = "") -> void:
@@ -207,9 +211,13 @@ func _line(x) -> void:
 		# The unvoiced statement rides along for logs and tests; the UI shows the text.
 		var text: String = str(x["text"])
 		# What the whole town hears names the Demonologist, not "you" (Michael, Nov 29).
+		var parts: Array = x.get("parts", [])
 		if state in ["meeting", "nomination"] or bool(x.get("public", false)):
 			text = C.public_nights(C.natural_nights(text))
+			parts = parts.map(func(t): return C.public_nights(C.natural_nights(t)))
 		var event = {"k": "speech", "speaker": x["speaker"], "name": x["name"], "text": text, "statement": x.get("statement", x["text"])}
+		if parts.size() > 1:
+			event["parts"] = parts   # where a dialogue window leaves a gap (Mind.say_all)
 		if x.has("expression"):
 			event["expression"] = x["expression"]
 			event["expression_strength"] = x.get("expression_strength", 1)
