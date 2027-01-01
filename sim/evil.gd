@@ -3200,15 +3200,15 @@ static func backfill_reading(w, n, role: String, target_day: int, block: String 
 	w.dlog.add("fake_info", n.id, "", entry, "%s (evil, now bluffing %s) prepares %s reading: %s [%s]" % [n.name, role, night_label, entry["text"], entry["why"]])
 	_note_fake_truth(w, "fake_info", n.id, entry, "")
 
-## Evil `n`'s made-up attack for `night`, ready to tell at this meeting (Veteran.claim_stopped_attack). Logged as any lie.
-static func add_attack_story(w, n, story: Dictionary, night: int) -> void:
-	var entry: Dictionary = _stamp_fake(w, story["entry"], "veteran", false)
+## Evil `n`'s made-up story for an earlier `night`, as `role`, ready to tell (Veteran.claim_stopped_attack, Sexton._settle_on). Logged as any lie.
+static func add_late_story(w, n, role: String, story: Dictionary, night: int) -> void:
+	var entry: Dictionary = _stamp_fake(w, story["entry"], role, false)
 	entry["day"] = night
 	_mark_fake(entry)
 	entry["why"] = "evil fabrication: " + str(story["why"])
 	n.info_log.append(entry)
-	_remember_frame(n, entry, EvilFrames.bluff_target(w, "veteran", false, n.id))
-	w.dlog.add("fake_info", n.id, "", entry, "%s (evil, bluffing veteran) prepares: %s [%s]" % [n.name, entry["text"], entry["why"]])
+	_remember_frame(n, entry, EvilFrames.bluff_target(w, role, false, n.id))
+	w.dlog.add("fake_info", n.id, "", entry, "%s (evil, bluffing %s) prepares: %s [%s]" % [n.name, role, entry["text"], entry["why"]])
 	_note_fake_truth(w, "fake_info", n.id, entry, "")
 
 ## A fabricated reading as it will be told: its gift, its night (or day phase).

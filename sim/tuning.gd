@@ -397,6 +397,18 @@ class Roles:
 	const SEXTON = {
 		"toll_few_left": 0.35,
 		"toll_per_dead": 0.1,
+		# One that thinks saves the bell for a night that matters (Michael, Dec 31; the numbers, Jan 1: "Approve both", as a starting point).
+		"toll_waits": 0.6,      # how hard it holds on, on a night with nothing to ring for
+		"toll_hanging": 0.8,    # somebody it suspects may hang tomorrow; for evil's fake, its Poisoner struck a reader
+		"toll_reading": 0.45,   # somebody it trusts reads tonight
+		"toll_suspects": 0.3,   # how likely evil it must think whoever may hang
+		"toll_talked_of": 0.3,  # and how much the town has talked against them: two or three accusations
+		"toll_trust": 0.6,      # how far it trusts that reader
+		# How the town expects a real one to ring (rung_by), from 28 ten-person games: the share of Sextons that wait, and of nights with each reason to ring.
+		"toll_sharp_share": 0.45,
+		"toll_hanging_nights": 0.25,
+		"toll_reading_nights": 0.3,
+		"toll_sure_at_most": 0.9,  # never surer than this that a real one has rung (Lantern)
 		# Telling of the toll. The bell is not public: the Sexton keeps it quiet while the
 		# suppression runs (the toll night and the day after), then is open about it from
 		# the morning after that. Pressure, a nomination or the podium make them tell early.
