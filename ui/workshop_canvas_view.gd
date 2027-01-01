@@ -88,7 +88,7 @@ const CONCLUSIVE_LINE = "This case is conclusive: an ordinary townsperson would 
 ## A lie call the town weighs as one word against another (Lantern's draw; Michael, Nov 19).
 ## A weak or contrary accusation whose evidence points more at someone else (Michael, Nov 20).
 const POINTS_ELSEWHERE_TIP = "This evidence may say more about someone else than about %s."
-## A card the case doesn't use: nothing ties it to the premise. It looks set aside, and says so on hover (Michael, Dec 31; playtest 54238). DRAFT wording.
+## A card the case doesn't use: nothing ties it to the premise. It looks set aside, and says so on hover (the look and the words: Michael, Dec 31; playtest 54238).
 const OUTSIDE = "This card isn't in your case yet."
 const SET_ASIDE = Color(0.17, 0.11, 0.08, 0.34)   # the board showing through it
 var outside: Dictionary = {}   # the cards that are, by id, since the canvas was last drawn
