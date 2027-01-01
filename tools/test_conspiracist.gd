@@ -21,6 +21,7 @@ func check(ok: bool, label: String) -> void:
 
 
 func _init() -> void:
+	Plots.count = 0
 	_dealt()
 	var found: Dictionary = _find()
 	check(not found.is_empty(), "found a town where somebody hears two people speak against a third")
@@ -33,16 +34,37 @@ func _init() -> void:
 	quit(1 if fails else 0)
 
 
+## Two in a ten-person town, whoever's side they're on.
 func _dealt() -> void:
-	var plain = Seeds.play_to_meeting(Seeds.SEEDS_FROM, 1, 10)
-	check(plain.w.npcs.all(func(n): return not n.plotter), "nobody is one in the real game")
-	Plots.count = 2
-	var styled = load("res://game/game.gd").new()
-	styled.detailed_logging = false
-	styled.new_case(Seeds.SEEDS_FROM, 10)
+	var deal := func(seed_v: int, many: int, npcs: int = 10):
+		Plots.count = many
+		var g = load("res://game/game.gd").new()
+		g.detailed_logging = false
+		g.new_case(seed_v, npcs)
+		Plots.count = 0
+		return g
+	var shape := func(g) -> Array: return g.w.npcs.map(func(n): return [n.id, n.role, n.home_block])
+	var plain = deal.call(Seeds.SEEDS_FROM, 0)
+	var styled = deal.call(Seeds.SEEDS_FROM, -1)
+	check(styled.w.npcs.filter(func(n): return n.plotter).size() == 2, "two in a ten-person town")
+	check(shape.call(styled) == shape.call(plain), "and the rest of the deal is the same")
+	check(deal.call(Seeds.SEEDS_FROM, -1, 7).w.npcs.all(func(n): return not n.plotter), "none in a seven-person town, for now")
+	# A fixed cohort (Michael, Dec 13): 300 deals of the same town, 600 Conspiracists. Three people in ten are evil, so 180 of them should be, give or take 35.
+	var w = plain.w
+	var evil := 0
+	var all := 0
+	var was: int = w.seed_value
+	for s in range(1, 301):
+		w.seed_value = s
+		for n in w.npcs:
+			n.plotter = false
+		Plots.count = 2
+		Plots.deal(w)
+		all += w.npcs.filter(func(n): return n.plotter).size()
+		evil += w.npcs.filter(func(n): return n.plotter and n.is_evil()).size()
+	w.seed_value = was
 	Plots.count = 0
-	check(styled.w.npcs.filter(func(n): return n.plotter).size() == 2, "the experiment deals as many as it's told")
-	check(styled.w.npcs.map(func(n): return [n.id, n.role, n.home_block]) == plain.w.npcs.map(func(n): return [n.id, n.role, n.home_block]), "and the rest of the deal is the same")
+	check(all == 600 and absi(evil - 180) <= 35, "being one says nothing of whose side they're on (%d evil of %d)" % [evil, all])
 
 
 func _inputs(g, n) -> Dictionary:
@@ -88,13 +110,20 @@ func _shift(f: Dictionary) -> void:
 	check(is_equal_approx(trust[0], trust[1]) or (gained[0] > gained[1]) == (trust[0] < trust[1]), "more to the one they trust less (%.2f, %.2f)" % trust)
 	check(was.keys().all(func(p): return p == f.t or p in tellers or is_equal_approx(was[p], now[p])), "nobody else moves")
 
+	# The same claims about somebody they'd not come to suspect.
+	var trusting: Dictionary = f.i.state.duplicate()
+	trusting["plots"] = {}
+	var base: Dictionary = Cx.refresh(f.i.view, f.i.value, f.i.weigher, f.i.held, trusting)
+	base["posterior"] = base.posterior.duplicate()
+	base.posterior[f.t] = float(base.prior[f.t]) + Plots.BAR - 0.01
+	check(Plots.apply(f.i.view, f.i.value, f.i.weigher, f.i.held, trusting, base).plots.is_empty(), "no plot against somebody they don't suspect")
 	check(f.plot.tellers.values().all(func(c): return c.up >= Plots.BAR - 0.001), "each claim raises real suspicion by itself")
 
 
 func _ends(f: Dictionary) -> void:
 	var teller: String = f.plot.tellers.keys()[0]
 	# The claims fade from mind: they still remember the plot.
-	var quiet: Array = f.i.held.filter(func(id): return not f.plot.tellers.values().any(func(c): return c.card == id))
+	var quiet: Array = f.i.held.filter(func(id): return not f.plot.tellers.values().any(func(c): return id in c.cards))
 	var later: Dictionary = _apply(f.i, {f.t: f.plot}, {}, {}, quiet)
 	check(later.plots[f.t].over == "" and later.posterior[f.t] < later.before_plots[f.t] - 0.01, "they remember it when the claims themselves no longer weigh")
 	check(_apply(f.i, {}, {}, {}, quiet).plots.is_empty(), "though they'd not have come to it without them")
@@ -108,7 +137,7 @@ func _ends(f: Dictionary) -> void:
 
 
 func _player(f: Dictionary) -> void:
-	var cards: Array = f.plot.tellers.values().map(func(c): return c.card)
+	var cards: Array = f.plot.tellers.values().map(func(c): return c.cards[0])
 	var state: Dictionary = f.i.state.duplicate(true)
 	var mine: Dictionary = {"key": "case:99", "presenter": "player", "day": int(state.day), "cards": cards, "type": "evil", "target": f.t, "targets": [f.t],
 		"suspicious": false, "challenges": {}, "lift_cat": "strong"}
@@ -132,16 +161,42 @@ func _player(f: Dictionary) -> void:
 
 func _spoken(f: Dictionary) -> void:
 	var n = f.n
+	var w = f.g.w
 	n.plotter = true
-	n.workshop_state["connections"]["plots"] = {f.t: f.plot.duplicate(true)}
-	var teller: String = f.plot.tellers.keys()[0]
-	check(load("res://sim/mind.gd").case_against(f.g.w, n, teller, 1)[0].channel == "plot", "asked why they suspect a teller, the plot is the reason")
-	check(Conspiracist.easing(f.g.w, n, f.t) != "", "asked about the accused, they say why they don't suspect them more")
+	var plot: Dictionary = f.plot.duplicate(true)
+	n.workshop_state["connections"]["plots"] = {f.t: plot}
+	var tellers: Array = plot.tellers.keys()
+	var reason := func() -> Dictionary: return Conspiracist.reason(w, n, tellers[0])
+	# Inorganic: whether the town has heard each claim is set by hand, for every combination of the two.
+	var heard := func(who: Array, to: String) -> void:
+		for id in n.workshop_state.get("disclosures", {}).keys():
+			n.workshop_state.disclosures.erase(id)
+		if not n.workshop_state.has("disclosures"):
+			n.workshop_state["disclosures"] = {}
+		for p in tellers:
+			plot.tellers[p].cards = ["fact:said_by_" + p]
+		for p in who:
+			n.workshop_state.disclosures["fact:said_by_" + p] = {"player": true, "public": to == "town"}
 	var lines: Array = []
-	Conspiracist.speak(f.g.w, n, lines)
-	Conspiracist.speak(f.g.w, n, lines)
-	check(lines.size() == 1, "they tell the meeting of it once")
-	n.workshop_state.connections.plots[f.t]["over"] = "killed:" + teller
-	Conspiracist.speak(f.g.w, n, lines)
-	Conspiracist.speak(f.g.w, n, lines)
-	check(lines.size() == 2, "and once that it's over, when the Demon kills a teller (%s)" % [lines.map(func(l): return l.text)])
+	heard.call([tellers[0]], "town")
+	Conspiracist.speak(w, n, lines)
+	check(lines.is_empty() and reason.call().is_empty() and Conspiracist.easing(w, n, f.t) == "", "with one of the two told to them alone, they keep the plot to themselves")
+	heard.call(tellers, "player")
+	Conspiracist.speak(w, n, lines)
+	check(lines.is_empty() and reason.call().kind == "shared_player" and Conspiracist.easing(w, n, f.t) != "", "what the Demonologist has heard too, they'll say to the Demonologist and not to the town")
+	heard.call(tellers, "town")
+	check(load("res://sim/mind.gd").case_against(w, n, tellers[0], 1)[0].channel == "plot" and reason.call().kind == "public", "once it's all been said openly, it's the reason they give for suspecting a teller")
+	Conspiracist.speak(w, n, lines)
+	Conspiracist.speak(w, n, lines)
+	check(lines.size() == 1, "and they tell the meeting of it once")
+	plot["over"] = "killed:" + tellers[0]
+	n.workshop_state.connections.plots[f.t] = plot
+	Conspiracist.speak(w, n, lines)
+	Conspiracist.speak(w, n, lines)
+	check(lines.size() == 2, "and once that it may be over, when the Demon kills a teller (%s)" % [lines.map(func(l): return l.text)])
+	for how in ["proof:%s:evil" % f.t, "proof:%s:good" % f.t, "proof:%s:evil" % tellers[0], "proof:%s:good" % tellers[1]]:
+		n.dialogue_memory["plots_told"] = {f.t: "seen"}
+		plot["over"] = how
+		lines.clear()
+		Conspiracist.speak(w, n, lines)
+		check(lines.size() == 1, "or when it's settled (%s)" % [lines.map(func(l): return l.text)])

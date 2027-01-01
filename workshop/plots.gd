@@ -1,7 +1,9 @@
-## The Conspiracist (Michael, Dec 31; docs/design/reasoning_styles.md, "The Conspiracist, reworked"). EXPERIMENT: off in the real game.
+## The Conspiracist (Michael, Dec 31; docs/design/reasoning_styles.md, "The Conspiracist, reworked"). For review: not in the real game until Michael has seen it.
 ## One person's word against somebody is a clue. Two people's word is a plot: half of what a Conspiracist suspects of the accused moves to those
 ## who spoke against them, more of it to whoever they trust less.
 ##
+## - They must already suspect the accused: think them likelier to be evil than on the day they were dealt, by as much as one claim has to bring (Michael,
+##   Jan 1: no plots against people they trust).
 ## - Each claim has to raise real suspicion by itself (BAR), and still tell against them beside everything it's weighed with (a walk their gift
 ##   explains is no claim).
 ## - Their own readings and sights, and the player's, never count, nor does what they know only from a player's case, nor the word of anyone the Demon has
@@ -24,24 +26,28 @@ const KINDS := ["report", "sighting", "testimony"]
 ## No one is made surer, or less sure, than this by a plot.
 const SURE := 0.97
 
-## How many in a town are Conspiracists. 0 in the real game. Tests and the experiment set it, or name them in `who`.
-static var count: int = int(OS.get_environment("PLOTTERS")) if OS.get_environment("PLOTTERS") != "" else 0
+## How many Conspiracists a town of each size has (Michael, Jan 1: two in ten). A size that isn't here has none.
+const IN_TOWN := {10: 2}
+## For tests and comparisons: -1 deals as IN_TOWN says. `who` names them instead.
+static var count: int = int(OS.get_environment("PLOTTERS")) if OS.get_environment("PLOTTERS") != "" else -1
 static var who: Array = Array(OS.get_environment("PLOTTER_IDS").split(",", false))
 
 
-## Deals the style from its own draw, without regard to side, so the rest of the deal doesn't move.
+## Deals the style from its own draw, without regard to side: it says nothing of whose side anyone is on, and the rest of the deal doesn't move. An evil one's
+## good self sees the plots (MindBase.SHADOW_SAME), and evil plays the part from that. A scripted case deals none.
 static func deal(w) -> void:
 	if not w.scripted.is_empty():
 		return
 	for id in who:
 		if w.by_id.has(id):
 			w.by_id[id].plotter = true
-	if count <= 0:
+	var many: int = count if count >= 0 else int(IN_TOWN.get(w.npcs.size(), 0))
+	if many <= 0 or not who.is_empty():
 		return
 	var r := RandomNumberGenerator.new()
 	r.seed = hash("%d:conspiracists" % w.seed_value)
 	var ids: Array = w.npcs.map(func(n): return n.id)
-	for i in mini(count, ids.size()):
+	for i in mini(many, ids.size()):
 		w.by_id[ids.pop_at(r.randi_range(0, ids.size() - 1))].plotter = true
 
 
@@ -69,8 +75,11 @@ static func apply(view: Dictionary, value: Dictionary, weigher: Dictionary, held
 		var gone: Array = plot.tellers.keys().filter(func(p): return killed.has(p))
 		if not gone.is_empty():
 			plot["over"] = "killed:" + str(gone[0])
-		elif settled.call(t) or plot.tellers.keys().any(settled):
-			plot["over"] = "proof"
+		else:
+			for p in [t] + plot.tellers.keys():
+				if settled.call(p):
+					plot["over"] = "proof:%s:%s" % [p, "evil" if float(now.get(p, 0.0)) > 0.5 else "good"]
+					break
 	var claims: Dictionary = _claims(view, value, weigher, bare, living, killed)
 	for t in claims:
 		if kept.has(t):
@@ -78,12 +87,14 @@ static func apply(view: Dictionary, value: Dictionary, weigher: Dictionary, held
 				for p in claims[t]:
 					if not kept[t].tellers.has(p) and not settled.call(p):
 						kept[t].tellers[p] = claims[t][p]
+					elif kept[t].tellers.has(p):
+						kept[t].tellers[p]["cards"] = Connections._union(kept[t].tellers[p].cards, claims[t][p].cards)
 			continue
 		var tellers: Dictionary = {}
 		for p in claims[t]:
 			if not settled.call(p):
 				tellers[p] = claims[t][p]
-		if tellers.size() >= 2 and not settled.call(t):
+		if tellers.size() >= 2 and not settled.call(t) and float(now.get(t, 0.0)) >= float(result.get("prior", {}).get(t, 0.0)) + BAR:
 			kept[t] = {"day": day, "tellers": tellers, "over": ""}
 	# 3. The shift, all at once: someone accused by one plot may be a teller in another.
 	var moved: Dictionary = now.duplicate()
@@ -189,7 +200,7 @@ static func _killed(view: Dictionary) -> Dictionary:
 	return out
 
 
-## Who has spoken against whom: {accused: {teller: {"card", "kind", "role", "up"}}}, each teller's heaviest claim.
+## Who has spoken against whom: {accused: {teller: {"cards", "kind", "role", "up"}}}: every claim of theirs that counts, and the heaviest one's kind, gift and weight.
 static func _claims(view: Dictionary, value: Dictionary, weigher: Dictionary, bare: Dictionary, living: Array, killed: Dictionary) -> Dictionary:
 	var me: String = str(weigher.get("id", ""))
 	var by_id: Dictionary = {}
@@ -234,8 +245,11 @@ static func _claims(view: Dictionary, value: Dictionary, weigher: Dictionary, ba
 					continue
 			if not out.has(p):
 				out[p] = {}
-			if not out[p].has(teller) or float(out[p][teller].up) < float(up[p]):
-				out[p][teller] = {"card": id, "kind": str(c.kind), "role": str(c.get("role", "")), "up": snappedf(float(up[p]), 0.001)}
+			var was: Dictionary = out[p].get(teller, {"cards": [], "up": 0.0})
+			if float(was.up) < float(up[p]):
+				was.merge({"kind": str(c.kind), "role": str(c.get("role", "")), "up": snappedf(float(up[p]), 0.001)}, true)
+			was.cards.append(id)
+			out[p][teller] = was
 	return out
 
 
