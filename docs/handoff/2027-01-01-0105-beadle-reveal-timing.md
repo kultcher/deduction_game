@@ -98,10 +98,11 @@ Matched deals, the same ones on main and with this.
 - `test_fake_quiet` and `test_relay_contest` (run on main and nightly only) rested on deals the new timing changed. The first now looks through more deals and skips any whose cast rules it out. The second no longer depends on what someone had already heard,
 - `test_agency_s2_days` (main and nightly only) rested on towns the new timing changed too: it now uses 100093, 100104 and 100055, found among deals 100001 to 100480. Each listener now takes in what the meeting has said before the case is measured (Lantern, Jan 1). Two other deals, 100441 and 100462, fail "never backward": a case's badge lifts what speaks for the accused as well as what speaks against them. That isn't this change; the question is with Michael, and the suite's header lists them.
 - `test_back_walking_claim` (main and nightly only) found a town where the Demon had told the neighbour in private that it was the Lamplighter, so the neighbour rightly allowed that it had passed both places. It now looks for a neighbour who hasn't heard that. The game was right.
-- Three more that run on main and nightly only, found by Bailiff. None was a fault in the game:
+- More that run on main and nightly only, found by Bailiff and the complete run. None was a fault in the game:
   - `test_playtest_84166`: its frozen town still holds the count of day-1 confidences that this PR removed. `FrozenTown.RETIRED` names that field and says why it went; the check is as strict as before for any other. What the town concludes hasn't changed.
   - `test_dead_invention`: in the town it found, the dead person had told a teammate their gift, who passed it on, so evil rightly wouldn't invent another. It now looks for one whose gift evil hasn't heard of by any route.
   - `test_agency_s1_new_vs_held`: in 100003 the case rests on a Clerk's reading that speaks for its target, so it lowers suspicion. The check now compares how far each listener moves, whichever way, in the same words as Quill's #1771 (Lantern agreed both).
+  - `test_watch_bluff_split`: nobody had accused the Demon in the town it found, so its teammate had nothing to cover. One accusation is now injected.
   or on evil happening to find an answer.
 - 83 related suites: 81 passed on the merged branch, and those two pass as changed.
 - `test_coroner_judge` asks its question over 30 fixed deals in place of ten, since fewer listeners had heard enough by day 2 (Lantern told).
